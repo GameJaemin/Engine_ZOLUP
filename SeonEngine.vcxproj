@@ -64,6 +64,7 @@
     <ClCompile Include="Engine\Source\Component\InputComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\AnimationComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\AudioComponent.cpp" />
+    <ClCompile Include="Engine\Source\Component\AudioListenerComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\BoxColliderComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\CameraComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\Component.cpp" />
@@ -153,6 +154,7 @@
     <ClInclude Include="Engine\Source\Component\AmbientLightComponent.h" />
     <ClInclude Include="Engine\Source\Component\AnimationComponent.h" />
     <ClInclude Include="Engine\Source\Component\AudioComponent.h" />
+    <ClInclude Include="Engine\Source\Component\AudioListenerComponent.h" />
     <ClInclude Include="Engine\Source\Component\BoxColliderComponent.h" />
     <ClInclude Include="Engine\Source\Component\CameraComponent.h" />
     <ClInclude Include="Engine\Source\Component\Component.h" />

@@ -67,7 +67,7 @@ private:
 
 	// 오디오
 public:
-	/** 이 월드의 컴포넌트가 쓸 AudioSystem을 지정한다. 비소유이며 nullptr는 해제다. 대상은 월드보다 오래 살아 있어야 한다. */
+	/** 이 월드의 컴포넌트가 쓸 AudioSystem을 지정한다. 비소유이며 nullptr는 해제다. 대상은 월드보다 오래 살아 있어야 한다. 재생 중인 컴포넌트가 있을 때는 바꾸지 않는다. */
 	void SetAudioSystem(AudioSystem* newAudioSystem) { audioSystem = newAudioSystem; }
 
 	/** 지정한 AudioSystem을 빌려준다. 지정하지 않았으면 nullptr이다. */

@@ -102,15 +102,17 @@ void AudioSystem::StopSound(SoundID soundID)
 	}
 }
 
-void AudioSystem::SetSoundLocation(SoundID soundID, const Vector3& position)
+bool AudioSystem::SetSoundLocation(SoundID soundID, const Vector3& position)
 {
 	for (const std::unique_ptr<PlayingSound>& sound : playingSounds)
 	{
 		if (sound->GetSoundID() != soundID) { continue; }
 
 		sound->SetPosition(ToAudioPosition(position));
-		return;
+		return true;
 	}
+
+	return false;
 }
 
 void AudioSystem::SetListenerPose(const Vector3& position, const Vector3& forward, const Vector3& up)

@@ -3,6 +3,7 @@
 #include "Component/AmbientLightComponent.h"
 #include "Component/AnimationComponent.h"
 #include "Component/AudioComponent.h"
+#include "Component/AudioListenerComponent.h"
 #include "Component/BoxColliderComponent.h"
 #include "Component/CameraComponent.h"
 #include "Component/Component.h"
@@ -142,6 +143,7 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	if (!registry.AddField<AnimationComponent>("nodeTransforms", &AnimationComponent::GetNodeTransforms, &AnimationComponent::SetNodeTransforms, { .displayName = "Nodes" })) { return false; }
 
 	if (registry.Register<AudioComponent, Component>("AudioComponent") == nullptr) { return false; }
+	if (registry.Register<AudioListenerComponent, Component>("AudioListenerComponent") == nullptr) { return false; }
 
 	if (registry.Register<SkinComponent, Component>("SkinComponent") == nullptr) { return false; }
 	if (!registry.AddField<SkinComponent>("model", &SkinComponent::GetModel, &SkinComponent::SetModel)) { return false; }

@@ -39,8 +39,8 @@ public:
 	/** 재생을 바로 멈추고 정리한다. 이미 끝났거나 찾을 수 없는 ID이면 아무것도 하지 않는다. */
 	void StopSound(SoundID soundID);
 
-	/** 재생의 월드 위치(cm)를 바꾼다. 찾을 수 없는 ID이면 아무것도 하지 않으며, 2D 재생에는 효과가 없다. */
-	void SetSoundLocation(SoundID soundID, const Vector3& position);
+	/** 재생의 월드 위치(cm)를 바꾼다. 2D 재생에는 효과가 없다. 재생이 끝나 목록에서 정리됐거나 찾을 수 없는 ID이면 false다. */
+	bool SetSoundLocation(SoundID soundID, const Vector3& position);
 
 	/** 기본 청취자의 월드 위치(cm)와 방향을 설정한다. forward와 up은 서로 직교하는 단위 벡터다. */
 	void SetListenerPose(const Vector3& position, const Vector3& forward, const Vector3& up);
