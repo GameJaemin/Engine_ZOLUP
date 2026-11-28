@@ -24,6 +24,14 @@ public:
 	 */
 	bool OpenLevel(const std::filesystem::path& levelPath, EditorSelection& selection);
 
+	/**
+	 * Edit World를 연 맵 파일에 저장한다(SaveLevel). Play 중이거나, 연 맵이 없거나(NewLevel로 시작), 저장에 실패하면 false를 반환한다.
+	 */
+	bool SaveLevel();
+
+	/** 마지막으로 연 맵의 절대 경로다. 연 맵이 없으면 비어 있다. */
+	const std::filesystem::path& GetLevelPath() const { return openedLevelPath; }
+
 	/** 렌더 ID 목록을 비우고 Play World와 Edit World를 파괴한다. 닫힌 세션에서는 아무 일도 하지 않는다. */
 	void Close() noexcept;
 
@@ -33,6 +41,8 @@ public:
 
 private:
 	std::unique_ptr<World> editWorld;
+	// OpenLevel이 성공하면 채운다. NewLevel로 시작한 세션은 비어 있어 저장할 곳이 없다.
+	std::filesystem::path openedLevelPath;
 
 	// Play
 public:

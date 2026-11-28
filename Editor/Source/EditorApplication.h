@@ -38,6 +38,15 @@ private:
 	/** OnUpdate 시작에서 남은 요청을 세션에 전달하고 비운다. */
 	void ProcessPlayRequest();
 
+	/** 편집 중이고 연 맵이 있으면 true다. File > Save 항목과 Ctrl+S가 같은 조건을 쓴다. */
+	bool CanSave() const;
+
+	/** OnGui 맨 앞에서 창 맨 위의 메뉴 막대(File > Save)를 그리고, 고른 항목이나 Ctrl+S의 요청만 남긴다. */
+	void DrawMainMenuBar();
+
+	/** File > Save나 Ctrl+S가 남긴 저장 요청을 처리하고 결과를 로그로 알린다. */
+	void ProcessSaveRequest();
+
 private:
 	// OnInitialize에서 빌리고 OnShutdown에서 비운다. 소유하지 않는다.
 	Engine* engine = nullptr;
@@ -53,4 +62,5 @@ private:
 
 	// 다음 OnUpdate에서 처리할 요청이다. 패널이 World를 순회하는 중에 World를 바꾸지 않도록 미룬다.
 	std::optional<EditorPlayRequest> playRequest;
+	bool saveRequested = false;
 };

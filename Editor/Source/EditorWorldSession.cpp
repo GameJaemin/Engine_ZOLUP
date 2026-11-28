@@ -55,8 +55,18 @@ bool EditorWorldSession::OpenLevel(const std::filesystem::path& levelPath, Edito
 		editWorld->GetRenderScene().ReleaseLightData();
 	}
 	editWorld = std::move(newWorld);
+	openedLevelPath = levelPath;
 
 	return true;
+}
+
+bool EditorWorldSession::SaveLevel()
+{
+	// 저장 대상은 Edit World라 Play 중에 저장하면 화면의 Play 상태가 저장된다고 착각할 수 있어 거절한다.
+	if (playState != EditorPlayState::Editing || !editWorld || openedLevelPath.empty()) { return false; }
+
+	// 엔진의 자유 함수다. 멤버 함수와 이름이 같아 전역 범위로 부른다.
+	return ::SaveLevel(openedLevelPath, *editWorld);
 }
 
 void EditorWorldSession::Close() noexcept

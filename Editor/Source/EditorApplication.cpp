@@ -250,6 +250,7 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 void EditorApplication::OnUpdate(const InputState& input, float deltaTime)
 {
 	ProcessPlayRequest();
+	ProcessSaveRequest();
 	ProcessLevelOpenRequest();
 
 	// Playing에서만 Play World를 진행한다. 플레이어가 없어 입력은 전달하지 않는다.
@@ -274,6 +275,9 @@ void EditorApplication::OnUpdate(const InputState& input, float deltaTime)
 void EditorApplication::OnGui()
 {
 	ImGuizmo::BeginFrame();
+
+	// 메뉴 막대가 창 위쪽을 먼저 차지해야 아래 도킹 공간과 기본 배치가 그 아래 영역(WorkPos, WorkSize)을 기준으로 잡힌다.
+	DrawMainMenuBar();
 
 	const ImGuiViewport* viewport = ImGui::GetMainViewport();
 	const ImGuiID dockSpaceID = ImGui::GetID("EditorDockSpace");
@@ -457,6 +461,57 @@ void EditorApplication::DrawPlayToolbar()
 	}
 	// Begin이 false를 반환해도 End는 항상 호출한다.
 	ImGui::End();
+}
+
+bool EditorApplication::CanSave() const
+{
+	return worldSession.GetPlayState() == EditorPlayState::Editing && !worldSession.GetLevelPath().empty();
+}
+
+void EditorApplication::DrawMainMenuBar()
+{
+	if (!ImGui::BeginMainMenuBar()) { return; }
+
+	// Ctrl+S는 어느 창에 초점이 있어도 받는다. 메뉴 항목 오른쪽의 "Ctrl+S"는 표시용 글자다.
+	const bool canSave = CanSave();
+	if (canSave && ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_S, ImGuiInputFlags_RouteGlobal))
+	{
+		saveRequested = true;
+	}
+
+	if (ImGui::BeginMenu("File"))
+	{
+		if (ImGui::MenuItem("Save", "Ctrl+S", false, canSave)) { saveRequested = true; }
+		ImGui::EndMenu();
+	}
+	ImGui::EndMainMenuBar();
+}
+
+void EditorApplication::ProcessSaveRequest()
+{
+	if (!std::exchange(saveRequested, false)) { return; }
+
+	// 세션도 거절하지만, 원인을 알 수 있도록 먼저 안내한다.
+	if (worldSession.GetPlayState() != EditorPlayState::Editing)
+	{
+		Log::Write(LogLevel::Error, "Editor", "Stop play before saving the map");
+		return;
+	}
+	if (worldSession.GetLevelPath().empty())
+	{
+		Log::Write(LogLevel::Error, "Editor", "This map was not opened from a file, so there is nowhere to save it");
+		return;
+	}
+
+	const std::u8string pathText = worldSession.GetLevelPath().generic_u8string();
+	const std::string pathString(pathText.begin(), pathText.end());
+	// 저장 실패의 자세한 이유는 CaptureWorld, CollapsePrefabInstances, SaveLevelFile이 로그로 남긴다.
+	if (!worldSession.SaveLevel())
+	{
+		Log::Write(LogLevel::Error, "Editor", "Could not save map: " + pathString);
+		return;
+	}
+	Log::Write(LogLevel::Info, "Editor", "Saved map: " + pathString);
 }
 
 void EditorApplication::ProcessPlayRequest()
