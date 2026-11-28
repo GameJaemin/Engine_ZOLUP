@@ -48,6 +48,12 @@ using ComponentFieldValue = std::variant<bool, int, float, Vector2, Vector3, Eul
 
 static_assert(std::variant_size_v<ComponentFieldValue> == std::variant_size_v<ComponentFieldScalar> + 1, "ComponentFieldValue must list every ComponentFieldScalar type plus ComponentFieldList.");
 
+/**
+ * 두 속성 값이 같은 종류이고 같은 값이면 true를 반환한다. 수는 == 로 정확히 비교한다(오차 허용 없음).
+ * 에셋 참조는 같은 타입의 같은 에셋 객체인지, 컴포넌트 참조는 같은 객체 ID와 컴포넌트 타입인지, 목록은 길이와 원소가 차례로 같은지 본다.
+ */
+bool AreFieldValuesEqual(const ComponentFieldValue& a, const ComponentFieldValue& b);
+
 // Value가 shared_ptr<const T>이고 T가 Asset을 상속하면 true다. 이런 getter와 setter는 AssetReference로 감싸 등록한다.
 // Asset 상속 여부와 typeid를 판단하므로, 호출하는 곳에서 에셋 타입의 전체 정의가 보여야 한다.
 template <typename Value>

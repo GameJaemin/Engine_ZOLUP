@@ -21,14 +21,11 @@ bool PhysicsProps::Initialize(World& world, std::shared_ptr<const Model> box, Ga
 		parameters.metallic = 0.0f;
 		parameters.roughness = 0.85f;
 		const std::shared_ptr<const Material> material = std::make_shared<const Material>("Jolt crate", std::string(), std::move(parameters));
-		Prefab prefab;
-		prefab.model = box;
-		prefab.meshMaterialOverrides = { material };
 		Transform spawn;
 		spawn.position = { -1750.0f, config.propDropHeight + index * 20.0f, -1050.0f + index * 170.0f };
 		spawn.scale = { 0.8f, 0.8f, 0.8f };
 		spawn.rotation = Quaternion::CreateFromEulerAngles({ 0.0f, index * 25.0f, index * 8.0f });
-		GameObject* object = world.InstantiatePrefab(prefab, { std::string("Jolt crate"), spawn });
+		GameObject* object = InstantiateModel(world, box, { material }, { std::string("Jolt crate"), spawn });
 		if (!object) { return false; }
 		object->AddComponent(std::make_unique<BoxColliderComponent>());
 		object->AddComponent(std::make_unique<RigidBodyComponent>());

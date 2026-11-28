@@ -18,6 +18,12 @@ struct ObjectID
 	[[nodiscard]] static ObjectID Generate();
 
 	/**
+	 * name에서 항상 같은 ID를 만든다. 다시 만들어도 같은 ID가 필요한 생성기 객체에 쓴다.
+	 * 해시를 계산하지 못하면 무효 ID를 반환한다.
+	 */
+	static ObjectID CreateFromName(std::string_view name);
+
+	/**
 	 * "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" 형식의 16진수를 읽는다. 대문자와 소문자를 모두 받는다.
 	 * 형식이 다르거나 무효 ID이면 nullopt를 반환한다.
 	 */

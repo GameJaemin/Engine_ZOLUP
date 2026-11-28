@@ -22,12 +22,11 @@ bool VoxelDollComponent::Initialize()
 	constexpr const char* names[]{ "Body", "Head", "LeftArm", "RightArm", "LeftLeg", "RightLeg" };
 	for (std::size_t index = 0; index < parts.size(); ++index)
 	{
-		Prefab prefab;
-		prefab.model = AssetManager::Get().LoadModel(std::string("Game/Content/BabyDoll/VoxelDoll/") + names[index] + ".gltf");
-		if (!prefab.model) { return false; }
+		const std::shared_ptr<const Model> model = AssetManager::Get().LoadModel(std::string("Game/Content/BabyDoll/VoxelDoll/") + names[index] + ".gltf");
+		if (!model) { return false; }
 		Transform transform;
 		transform.position = Origins[index];
-		GameObject* part = root->GetWorld().InstantiatePrefab(prefab, { std::string("Voxel ") + names[index], transform });
+		GameObject* part = InstantiateModel(root->GetWorld(), model, {}, { std::string("Voxel ") + names[index], transform });
 		if (!part || !part->SetParent(root)) { return false; }
 		parts[index] = part->GetObjectID();
 	}

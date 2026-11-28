@@ -10,7 +10,6 @@
 #include "Mesh/StaticMesh.h"
 #include "Paths.h"
 #include "Prefab/Prefab.h"
-#include "Prefab/PrefabComponents.h"
 #include "Renderer/Material.h"
 #include "Renderer/MaterialFile.h"
 #include "Texture/ORMImageBuilder.h"
@@ -96,35 +95,6 @@ namespace
 		if (!index.has_value() || *index >= model.materials.size()) { return nullptr; }
 		return model.materials[*index];
 	}
-}
-
-bool LoadPrefabObject(AssetManager& assets, const PrefabObjectDefinition& definition, std::string_view context, PrefabObject& object)
-{
-	object.id = definition.id;
-	object.name = definition.name;
-	object.localTransform = definition.localTransform;
-
-	if (definition.staticMesh.has_value() && !LoadPrefabStaticMesh(assets, *definition.staticMesh, context, object.staticMesh.emplace())) { return false; }
-
-	if (definition.skybox.has_value() && !LoadPrefabSkybox(assets, *definition.skybox, context, object.skybox.emplace())) { return false; }
-
-	if (definition.animation.has_value() && !LoadPrefabAnimation(assets, *definition.animation, context, object.animation.emplace())) { return false; }
-
-	if (definition.skin.has_value() && !LoadPrefabSkin(assets, *definition.skin, context, object.skin.emplace())) { return false; }
-
-	object.light = definition.light;
-	object.camera = definition.camera;
-	object.boxCollider = definition.boxCollider;
-	object.rigidBody = definition.rigidBody;
-
-	object.children.reserve(definition.children.size());
-	for (std::size_t index = 0; index < definition.children.size(); ++index)
-	{
-		const std::string childContext = std::format("{}.children[{}]", context, index);
-		if (!LoadPrefabObject(assets, definition.children[index], childContext, object.children.emplace_back())) { return false; }
-	}
-
-	return true;
 }
 
 Model::Model(std::string newName, std::string newPath)
@@ -660,7 +630,7 @@ std::shared_ptr<const AudioClip> AssetManager::LoadAudioClip(std::string_view re
 	return clip;
 }
 
-std::shared_ptr<const PrefabObjects> AssetManager::LoadPrefab(std::string_view relativePath)
+std::shared_ptr<const Prefab> AssetManager::LoadPrefab(std::string_view relativePath)
 {
 	std::filesystem::path absolutePath;
 	if (!Paths::GetAbsolutePath(relativePath, absolutePath))
@@ -676,27 +646,46 @@ std::shared_ptr<const PrefabObjects> AssetManager::LoadPrefab(std::string_view r
 	const auto cachedPrefab = prefabs.find(cacheKey);
 	if (cachedPrefab != prefabs.end()) { return cachedPrefab->second; }
 
+	// 인스턴스가 자기를 다시 담으면(A가 B를, B가 A를 담는 경우) 끝없이 불러오게 되므로, 불러오는 중인 Prefab을 다시 요청하면 실패한다.
+	if (!loadingPrefabs.insert(cacheKey).second)
+	{
+		Log::Write(LogLevel::Error, "AssetManager", std::format("{}: prefab instance cycle", relativePath));
+		return nullptr;
+	}
+
 	// glTF는 그 모델을 그대로 Prefab으로 만들고, 그 밖의 파일은 Prefab 파일로 읽는다.
 	// 캐시 키는 소문자로 바뀐 경로라 확장자 대소문자와 상관없이 비교된다.
-	std::optional<PrefabObjects> objects;
+	std::optional<Prefab> objects;
 	if (cacheKey.ends_with(".gltf"))
 	{
 		const std::shared_ptr<const Model> model = LoadModel(relativePath);
-		if (model == nullptr)
+		if (model != nullptr)
+		{
+			objects = CreateModelPrefab(model, {});
+		}
+		else
 		{
 			Log::Write(LogLevel::Error, "AssetManager", std::format("{}: could not load the model", relativePath));
-			return nullptr;
 		}
-		objects = CreateModelPrefab(model, {});
 	}
 	else
 	{
 		objects = LoadPrefabFile(absolutePath, *this);
+		// 파일 안의 인스턴스를 펼쳐 캐시에는 일반 객체만 둔다. 놓기(InstantiatePrefab)는 펼친 결과만 받는다.
+		if (objects.has_value() && !ExpandPrefabInstances(objects->objects, *this, relativePath))
+		{
+			objects.reset();
+		}
 	}
-	// 실패 이유는 CreateModelPrefab이나 LoadPrefabFile이 로그로 남긴다.
+	loadingPrefabs.erase(cacheKey);
+	// 실패 이유는 위 로그나 CreateModelPrefab, LoadPrefabFile, ExpandPrefabInstances가 로그로 남긴다.
 	if (!objects.has_value()) { return nullptr; }
 
-	std::shared_ptr<const PrefabObjects> result = std::make_shared<const PrefabObjects>(std::move(*objects));
+	// 놓은 인스턴스가 원본을 다시 찾을 경로다. Model 경로처럼 정리하고 구분자를 /로 맞춘다.
+	const std::u8string prefabPathUtf8 = std::filesystem::path(std::u8string(relativePath.begin(), relativePath.end())).lexically_normal().generic_u8string();
+	objects->path.assign(prefabPathUtf8.begin(), prefabPathUtf8.end());
+
+	std::shared_ptr<const Prefab> result = std::make_shared<const Prefab>(std::move(*objects));
 	prefabs.emplace(cacheKey, result);
 
 	return result;

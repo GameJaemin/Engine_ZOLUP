@@ -61,10 +61,7 @@ public:
 		GameObject* root = world->CreateGameObject("ThirdPersonCharacter", {});
 		if (root == nullptr) { return FailAttach(); }
 		rootID = root->GetObjectID();
-		Prefab prefab;
-		prefab.model = model;
-		prefab.root.name = "XBotVisual";
-		GameObject* visual = world->InstantiatePrefab(prefab, {});
+		GameObject* visual = InstantiateModel(*world, model, {}, { std::string("XBotVisual"), std::nullopt });
 		if (visual == nullptr) { return FailAttach(); }
 		visualID = visual->GetObjectID();
 		if (!visual->SetParent(root)) { return FailAttach(); }

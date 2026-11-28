@@ -1,111 +1,147 @@
 {
-  "objects": [
-    {
-      "transform": {
-        "scale": [
-          1,
-          1,
-          1
-        ],
-        "position": [
-          141.4372694126118,
-          -144.43285465240479,
-          -21.61591248572242
-        ],
-        "rotation": [
-          0,
-          0.7466381387933305,
-          0,
-          0.6652304034687766
-        ]
-      },
-      "name": "BistroInterior",
-      "prefab": "Game/Content/Meshes/BistroInterior/BistroInterior.gltf"
-    },
-    {
-      "name": "BistroDirectionalLight",
-      "transform": {
-        "position": [0, 0, 0],
-        "rotation": [0.29315252, -0.59385832, 0.24598417, 0.70773278],
-        "scale": [1, 1, 1]
-      },
-      "components": [
-        { "type": "directionalLight", "properties": { "color": [1, 1, 1], "intensity": 1 } }
-      ]
-    },
-    {
-      "name": "BistroAmbientLight",
-      "transform": {
-        "position": [0, 0, 0],
-        "rotation": [0, 0, 0, 1],
-        "scale": [1, 1, 1]
-      },
-      "components": [
-        { "type": "ambientLight", "properties": { "color": [1, 1, 1], "intensity": 0.15 } }
-      ]
-    },
-    {
-      "name": "BistroPointLight1",
-      "transform": {
-        "position": [150.268, 158.630, 479.821],
-        "rotation": [0, 0, 0, 1],
-        "scale": [1, 1, 1]
-      },
-      "components": [
-        { "type": "pointLight", "properties": { "color": [1, 0.78, 0.56], "intensity": 1.6, "rangeCm": 380 } }
-      ]
-    },
-    {
-      "name": "BistroPointLight2",
-      "transform": {
-        "position": [334.091, 162.993, 760.301],
-        "rotation": [0, 0, 0, 1],
-        "scale": [1, 1, 1]
-      },
-      "components": [
-        { "type": "pointLight", "properties": { "color": [1, 0.78, 0.56], "intensity": 1.6, "rangeCm": 380 } }
-      ]
-    },
-    {
-      "name": "BistroPointLight3",
-      "transform": {
-        "position": [-298.290, 165.096, 458.407],
-        "rotation": [0, 0, 0, 1],
-        "scale": [1, 1, 1]
-      },
-      "components": [
-        { "type": "pointLight", "properties": { "color": [1, 0.78, 0.56], "intensity": 1.6, "rangeCm": 380 } }
-      ]
-    },
-    {
-      "name": "BistroPointLight4",
-      "transform": {
-        "position": [-629.592, 149.506, 682.358],
-        "rotation": [0, 0, 0, 1],
-        "scale": [1, 1, 1]
-      },
-      "components": [
-        { "type": "pointLight", "properties": { "color": [1, 0.78, 0.56], "intensity": 1.6, "rangeCm": 380 } }
-      ]
-    },
-    {
-      "name": "BistroCamera",
-      "transform": {
-        "position": [0, 0, 0],
-        "rotation": [0.01865954, 0, 0, 0.9998259],
-        "scale": [1, 1, 1]
-      },
-      "components": [
-        {
-          "type": "camera",
-          "properties": {
-            "projection": "perspective",
-            "verticalFovDegrees": 34,
-            "nearClipCm": 5,
-            "farClipCm": 10000
-          }
-        }
-      ]
-    }
-  ]
+	"activeCamera": null,
+	"objects": [{
+			"id": "5c0dbdbc-3101-4b09-8315-b971605b007b",
+			"name": "BistroInterior",
+			"prefab": "Game/Content/Meshes/BistroInterior/BistroInterior.gltf",
+			"transform": {
+				"position": [141.43727, -144.43286, -21.615913],
+				"rotation": [0.0, 0.7466381, 0.0, 0.6652304],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "5b432c5e-037f-46cc-a7a7-5332af66bec9",
+			"name": "BistroDirectionalLight",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.2931525, -0.5938583, 0.24598417, 0.7077328],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "DirectionalLightComponent",
+					"fields": {
+						"color": [1.0, 1.0, 1.0],
+						"intensity": 1.0,
+						"enabled": true
+					}
+				}]
+		}, {
+			"id": "79ed78a7-9c54-43ca-a7b5-9021dddabb02",
+			"name": "BistroAmbientLight",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "AmbientLightComponent",
+					"fields": {
+						"color": [1.0, 1.0, 1.0],
+						"intensity": 0.15,
+						"enabled": true
+					}
+				}]
+		}, {
+			"id": "add14931-b198-417c-9889-ea433e8384e4",
+			"name": "BistroPointLight1",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [150.268, 158.63, 479.821],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.78, 0.56],
+						"intensity": 1.6,
+						"enabled": true,
+						"rangeCm": 380.0
+					}
+				}]
+		}, {
+			"id": "6a9a10a9-d874-4d8e-baa4-cbf29c1fc6e1",
+			"name": "BistroPointLight2",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [334.091, 162.993, 760.301],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.78, 0.56],
+						"intensity": 1.6,
+						"enabled": true,
+						"rangeCm": 380.0
+					}
+				}]
+		}, {
+			"id": "f31d4186-73d3-4273-9290-ff1e8ece062d",
+			"name": "BistroPointLight3",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-298.29, 165.096, 458.407],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.78, 0.56],
+						"intensity": 1.6,
+						"enabled": true,
+						"rangeCm": 380.0
+					}
+				}]
+		}, {
+			"id": "24101897-3280-421c-b7b8-1033001feee0",
+			"name": "BistroPointLight4",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-629.592, 149.506, 682.358],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.78, 0.56],
+						"intensity": 1.6,
+						"enabled": true,
+						"rangeCm": 380.0
+					}
+				}]
+		}, {
+			"id": "8411cec6-52ff-4b37-bc14-a8413ad95d31",
+			"name": "BistroCamera",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.01865954, 0.0, 0.0, 0.9998259],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "CameraComponent",
+					"fields": {
+						"verticalFovDegrees": 34.0,
+						"orthographicHeight": 1000.0,
+						"clipDistances": [5.0, 10000.0],
+						"projectionMode": 0,
+						"saturation": 1.0,
+						"postProcessShaderPath": "",
+						"postProcessParameters": []
+					}
+				}]
+		}]
 }

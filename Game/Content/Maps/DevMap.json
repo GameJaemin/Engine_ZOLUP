@@ -1,6 +1,7 @@
 {
-	"objects": [
-		{
+	"activeCamera": null,
+	"objects": [{
+			"id": "ff10b7d7-4492-4fb9-aead-deb60c24f90e",
 			"name": "MapTeapot",
 			"prefab": "Game/Content/Prefabs/Teapot.prefab.json",
 			"transform": {
@@ -8,8 +9,8 @@
 				"rotation": [0.0, 0.7071068, 0.0, 0.7071068],
 				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
+			"id": "475ec323-b29a-469e-9f5a-88bfb63a6c4c",
 			"name": "AnimatedBox",
 			"prefab": "Game/Content/Prefabs/BoxAnimated.prefab.json",
 			"transform": {
@@ -17,8 +18,8 @@
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [2.0, 2.0, 2.0]
 			}
-		},
-		{
+		}, {
+			"id": "f7a20804-73c5-4199-8cf8-20d1b502835c",
 			"name": "MapCheckerTeapot",
 			"prefab": "Game/Content/Prefabs/CheckerTeapot.prefab.json",
 			"transform": {
@@ -26,8 +27,8 @@
 				"rotation": [0.0, 0.7071068, 0.0, 0.7071068],
 				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
+			"id": "5b24c84d-bb02-4c67-a360-7ed723c959c4",
 			"name": "AlfaRomeo",
 			"prefab": "Game/Content/Meshes/alfa_romeo_8c_corto_touring_spider_1933/scene.gltf",
 			"transform": {
@@ -35,8 +36,8 @@
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
+			"id": "4bd839c1-226c-4a05-831f-ee1319711ad3",
 			"name": "RiggedSimple",
 			"prefab": "Game/Content/Prefabs/RiggedSimple.prefab.json",
 			"transform": {
@@ -44,8 +45,8 @@
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [0.5, 0.5, 0.5]
 			}
-		},
-		{
+		}, {
+			"id": "f67ce9cc-c4b3-4ff9-b5d4-0081bac1bd45",
 			"name": "Sky",
 			"prefab": "Game/Content/Prefabs/DaySky.prefab.json",
 			"transform": {
@@ -53,78 +54,120 @@
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
+			"id": "e410b159-6c6c-453a-8eed-d3f5c6a743c0",
 			"name": "DevDirectionalLight",
-			"transform": {
-				"position": [0, 0, 0],
-				"rotation": [0.29315252, -0.59385832, 0.24598417, 0.70773278],
-				"scale": [1, 1, 1]
-			},
-			"components": [
-				{ "type": "directionalLight", "properties": { "color": [1, 1, 1], "intensity": 1 } }
-			]
-		},
-		{
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.2931525, -0.5938583, 0.24598417, 0.7077328],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "DirectionalLightComponent",
+					"fields": {
+						"color": [1.0, 1.0, 1.0],
+						"intensity": 1.0,
+						"enabled": true
+					}
+				}]
+		}, {
+			"id": "adf04c59-8762-401d-8837-e44d54622658",
 			"name": "DevPointLight",
-			"transform": {
-				"position": [940, 580, 2880],
-				"rotation": [0, 0, 0, 1],
-				"scale": [1, 1, 1]
-			},
-			"components": [
-				{ "type": "pointLight", "properties": { "color": [1, 0.35, 0.1], "intensity": 2, "rangeCm": 300 } }
-			]
-		},
-		{
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [940.0, 580.0, 2880.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.35, 0.1],
+						"intensity": 2.0,
+						"enabled": true,
+						"rangeCm": 300.0
+					}
+				}]
+		}, {
+			"id": "405cc96f-9244-47a3-a407-a3de340ca235",
 			"name": "DevSpotLight",
-			"transform": {
-				"position": [1000, 640, 2450],
-				"rotation": [0, 0, 0, 1],
-				"scale": [1, 1, 1]
-			},
-			"components": [
-				{ "type": "spotLight", "properties": { "color": [0.1, 0.8, 1], "intensity": 3, "rangeCm": 850, "outerConeDegrees": 32 } }
-			]
-		},
-		{
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1000.0, 640.0, 2450.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.1, 0.8, 1.0],
+						"intensity": 3.0,
+						"enabled": true,
+						"rangeCm": 850.0,
+						"outerConeAngleDegrees": 16.0
+					}
+				}]
+		}, {
+			"id": "dec61a3e-600e-4ca8-97eb-90244a04bed4",
 			"name": "DevAmbientLight",
-			"transform": {
-				"position": [0, 0, 0],
-				"rotation": [0, 0, 0, 1],
-				"scale": [1, 1, 1]
-			},
-			"components": [
-				{ "type": "ambientLight", "properties": { "color": [1, 1, 1], "intensity": 0.1 } }
-			]
-		},
-		{
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "AmbientLightComponent",
+					"fields": {
+						"color": [1.0, 1.0, 1.0],
+						"intensity": 0.1,
+						"enabled": true
+					}
+				}]
+		}, {
+			"id": "7cad2606-9ffb-40f6-aec4-a1f5ebd6cd2d",
 			"name": "ShadowTestFloor",
 			"prefab": "Game/Content/Prefabs/ShadowTestFloor.prefab.json",
 			"transform": {
-				"position": [0, 390, 3100],
-				"rotation": [0, 0, 0, 1],
-				"scale": [45, 0.2, 35]
+				"position": [0.0, 390.0, 3100.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [45.0, 0.2, 35.0]
 			}
-		},
-		{
+		}, {
+			"id": "cf647531-6ed2-46af-9f4d-ad6a7a4d17b8",
 			"name": "DevOverviewCamera",
-			"transform": {
-				"position": [0, 500, -500],
-				"rotation": [0, 0, 0, 1],
-				"scale": [1, 1, 1]
-			},
-			"components": [
-				{
-					"type": "camera",
-					"properties": {
-						"projection": "perspective",
-						"verticalFovDegrees": 60,
-						"nearClipCm": 10,
-						"farClipCm": 100000
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 500.0, -500.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				}
-			]
-		}
-	]
+				}, {
+					"type": "CameraComponent",
+					"fields": {
+						"verticalFovDegrees": 60.0,
+						"orthographicHeight": 1000.0,
+						"clipDistances": [10.0, 100000.0],
+						"projectionMode": 0,
+						"saturation": 1.0,
+						"postProcessShaderPath": "",
+						"postProcessParameters": []
+					}
+				}]
+		}, {
+			"id": "33dd8a51-14eb-4197-ae60-bfa9553abe0e",
+			"name": "Teapot",
+			"prefab": "Game/Content/Prefabs/Teapot.prefab.json",
+			"transform": {
+				"position": [-972.2234, 0.0, 0.0],
+				"rotation": [0.0, -0.7071067, 0.0, 0.7071068],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}]
 }

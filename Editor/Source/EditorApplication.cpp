@@ -13,7 +13,7 @@
 #include "GameObject.h"
 #include "Mesh/StaticMesh.h"
 #include "Paths.h"
-#include "Prefab/ModelPrefab.h"
+#include "Prefab/Prefab.h"
 #include "World.h"
 
 #include <imgui.h>
@@ -309,7 +309,7 @@ void EditorApplication::OnGui()
 	}
 	else if (droppedPrefabPath.has_value())
 	{
-		const std::shared_ptr<const PrefabObjects> prefab = AssetManager::Get().LoadPrefab(*droppedPrefabPath);
+		const std::shared_ptr<const Prefab> prefab = AssetManager::Get().LoadPrefab(*droppedPrefabPath);
 		if (prefab == nullptr)
 		{
 			Log::Write(LogLevel::Warning, "Editor", "Failed to load the dropped prefab");

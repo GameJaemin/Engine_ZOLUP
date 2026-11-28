@@ -11,6 +11,7 @@
 #include "Component/InputComponent.h"
 #include "Component/LightComponent.h"
 #include "Component/PointLightComponent.h"
+#include "Component/PrefabInstanceComponent.h"
 #include "Component/RigidBodyComponent.h"
 #include "Component/SceneCapture2DComponent.h"
 #include "Component/SkinComponent.h"
@@ -151,6 +152,10 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 
 	if (registry.Register<GravityComponent, Component>("GravityComponent") == nullptr) { return false; }
 	if (!registry.AddField<GravityComponent>("gravityEnabled", &GravityComponent::IsGravityEnabled, &GravityComponent::SetGravityEnabled)) { return false; }
+
+	if (registry.Register<PrefabInstanceComponent, Component>("PrefabInstanceComponent") == nullptr) { return false; }
+	// 인스턴스 루트의 원본 Prefab 경로다. 저장할 때 인스턴스를 다시 접는 데 쓰므로 편집 창에서는 읽기만 한다.
+	if (!registry.AddField<PrefabInstanceComponent>("prefabPath", &PrefabInstanceComponent::GetPrefabPath, &PrefabInstanceComponent::SetPrefabPath, { .displayName = "Prefab", .visibility = ComponentFieldVisibility::ReadOnly })) { return false; }
 
 	if (registry.Register<BoxColliderComponent, Component>("BoxColliderComponent") == nullptr) { return false; }
 	// 객체 원점 기준의 박스 중심과 반크기다. 반크기는 setter가 양수만 받는다.

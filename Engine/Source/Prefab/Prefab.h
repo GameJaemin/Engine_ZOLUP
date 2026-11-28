@@ -1,175 +1,107 @@
 #pragma once
 
-#include "Core/Math/Transform.h"
-#include "Core/Math/Vector3.h"
-#include "ModelPrefab.h"
+// Prefab 데이터(Prefab), 놓기(InstantiatePrefab, InstantiateModel), 생성기(CreateModelPrefab, CreatePrefabFromWorld),
+// 파일 쓰기와 읽기(SavePrefabFile, LoadPrefabFile), 인스턴스 펼치기(ExpandPrefabInstances)를 담는다.
 
-#include <array>
-#include <cstddef>
+#include "Core/Math/Transform.h"
+#include "ObjectID.h"
+#include "Scene/SceneSnapshot.h"
+
+#include <filesystem>
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
+class AssetManager;
+class GameObject;
 class Material;
 class Model;
-class StaticMesh;
-class Texture;
-enum class CameraProjectionMode : unsigned char;
+class World;
 
-enum class PrefabLightType : unsigned char { Directional, Point, Spot, Ambient };
-
-struct PrefabLightDefinition
-{
-	PrefabLightType type;
-	// 아래 세 값은 JSON에서 생략하면 LightComponent 기본값(흰색, 1, true)이 들어간다.
-	// 선형 RGB다.
-	Vector3 color;
-	float intensity;
-	bool enabled;
-	// Point, Spot에서만 쓴다. 단위는 cm다.
-	float rangeCm = 0.0f;
-	// Spot에서만 쓴다. 원뿔 전체 각도이며 단위는 도다.
-	float outerConeDegrees = 0.0f;
-};
-
-struct PrefabCameraDefinition
-{
-	CameraProjectionMode projection;
-	// Perspective면 세로 시야각(도), Orthographic이면 보이는 영역의 세로 길이(cm)다.
-	float projectionValue;
-	// JSON에서 생략하면 CameraComponent 기본값이 들어간다. 단위는 cm다.
-	float nearClipCm;
-	float farClipCm;
-};
-
-struct PrefabBoxColliderDefinition
-{
-	// 객체 로컬 좌표이며 단위는 cm다. 반크기는 축마다 양수여야 한다.
-	Vector3 centerCm;
-	Vector3 halfExtentsCm;
-};
-
-struct PrefabRigidBodyDefinition
-{
-	// 생략하면 RigidBodyComponent 기본값과 같은 true다.
-	bool simulatePhysics = true;
-};
-
-struct PrefabSkybox
-{
-	// +X, -X, +Y, -Y, +Z, -Z 순서로 로드한 면이다.
-	std::array<std::shared_ptr<const Texture>, 6> faces;
-	bool enabled = true;
-};
-
-struct PrefabStaticMesh
-{
-	std::shared_ptr<const StaticMesh> mesh;
-	std::shared_ptr<const Material> material;
-};
-
-struct PrefabNodeBinding
-{
-	// 모델 배치표의 노드 번호다.
-	std::size_t sourceNode;
-	// 같은 프리팹 안에서 이 노드의 값을 받을 객체의 id다.
-	std::string targetID;
-};
-
-struct PrefabAnimation
-{
-	// 클립과 노드 배치표를 가진 모델이다.
-	std::shared_ptr<const Model> model;
-	// 연결하지 않은 노드는 객체 없이 포즈 배열에만 값이 남는다.
-	std::vector<PrefabNodeBinding> nodeBindings;
-};
-
-struct PrefabSkin
-{
-	// 스킨과 노드 배치표를 가진 모델이다.
-	std::shared_ptr<const Model> model;
-	// 이 객체가 된 메시 노드의 배치표 번호다. 그 노드에는 스킨이 있다.
-	std::size_t sourceNode;
-};
-
-struct PrefabObject
-{
-	// 같은 프리팹 안에서 유일한 객체 이름표다. 표시 이름과 별개다.
-	std::optional<std::string> id;
-	std::optional<std::string> name;
-	// 부모 기준 엔진 좌표계이며 위치 단위는 cm다.
-	Transform localTransform;
-	std::optional<PrefabStaticMesh> staticMesh;
-	std::optional<PrefabSkybox> skybox;
-	std::optional<PrefabAnimation> animation;
-	std::optional<PrefabSkin> skin;
-	// 에셋이 없어 읽은 값을 그대로 쓴다.
-	std::optional<PrefabLightDefinition> light;
-	std::optional<PrefabCameraDefinition> camera;
-	std::optional<PrefabBoxColliderDefinition> boxCollider;
-	std::optional<PrefabRigidBodyDefinition> rigidBody;
-	std::vector<PrefabObject> children;
-};
-
+/**
+ * Prefab 하나의 완성된 객체 상태다. objects의 ID는 이 Prefab 안에서만 쓰는 원본 ID이며, 원본 ID를 그대로 World에 등록하지 않는다.
+ * 놓거나 펼칠 때 사본의 루트는 인스턴스 ID를, 나머지는 "인스턴스 ID|원본 ID"의 해시를 받는다.
+ * glTF에서 만든 Prefab의 원본 ID는 모델 경로와 노드 번호로 정해져 불러올 때마다 같다.
+ */
 struct Prefab
 {
-	PrefabObject root;
-	// 기존 형식의 최상위 model로 전개할 glTF 모델이다.
-	std::shared_ptr<const Model> model;
-
-	// 비어 있으면 모든 메시가 기본 재질을 쓴다. 그 외에는 모델 메시와 같은 순서이며 nullptr는 기본 재질을 뜻한다.
-	std::vector<std::shared_ptr<const Material>> meshMaterialOverrides;
+	// 등록 순서다. 루트도 이 안에 있다.
+	std::vector<GameObjectSnapshot> objects;
+	// objects 안에서 루트 객체의 ID다.
+	ObjectID rootObjectID;
+	// 이 견본을 불러온 저장소 기준 경로다(AssetManager::LoadPrefab이 채움). 비어 있으면 파일에서 오지 않은 견본이며, 놓아도 인스턴스 표시를 붙이지 않는다.
+	std::string path;
 };
 
-struct PrefabSkyboxDefinition
+/** 프리팹 루트의 배치 값이다. 비어 있는 항목은 프리팹 기본값을 쓴다. */
+struct PrefabPlacement
 {
-	// +X, -X, +Y, -Y, +Z, -Z 순서다.
-	std::array<std::string, 6> facePaths;
-	bool enabled = true;
-};
-
-struct PrefabStaticMeshDefinition
-{
-	std::string modelPath;
-	// 0부터 시작하는 모델 메시 번호다.
-	std::size_t meshIndex;
-	// 생략하면 모델의 기본 재질을 사용한다.
-	std::optional<std::string> materialPath;
-};
-
-struct PrefabAnimationDefinition
-{
-	std::string modelPath;
-	// 노드 번호와 대상 id는 각각 한 번씩만 나온다. 노드 번호 범위는 모델을 읽은 뒤 확인한다.
-	std::vector<PrefabNodeBinding> nodeBindings;
-};
-
-struct PrefabSkinDefinition
-{
-	std::string modelPath;
-	// 메시 노드의 배치표 번호다. 범위와 스킨 유무는 모델을 읽은 뒤 확인한다.
-	std::size_t sourceNode;
-};
-
-struct PrefabObjectDefinition
-{
-	std::optional<std::string> id;
 	std::optional<std::string> name;
-	Transform localTransform;
-	std::optional<PrefabStaticMeshDefinition> staticMesh;
-	std::optional<PrefabSkyboxDefinition> skybox;
-	std::optional<PrefabAnimationDefinition> animation;
-	std::optional<PrefabSkinDefinition> skin;
-	std::optional<PrefabLightDefinition> light;
-	std::optional<PrefabCameraDefinition> camera;
-	std::optional<PrefabBoxColliderDefinition> boxCollider;
-	std::optional<PrefabRigidBodyDefinition> rigidBody;
-	std::vector<PrefabObjectDefinition> children;
+	// 루트의 월드 Transform이다. 위치 단위는 cm다.
+	std::optional<Transform> transform;
 };
 
 /**
- * 옛 형식으로 읽은 prefab을 Prefab 객체 상태로 바꾼다. 임시 World에 옛 방식으로 놓은 뒤 찍는다.
- * 루트 이름과 Transform은 prefab.root의 값이다. JoltRuntime 초기화 뒤 메인 스레드에서 부른다. 실패하면 로그를 남기고 nullopt를 반환한다.
+ * prefab의 사본을 world에 만들고 루트를 반환한다. 루트는 새 무작위 ID를, 나머지는 "루트 ID|원본 ID"의 해시를 받고,
+ * prefab.path가 있으면 루트에 PrefabInstanceComponent가 붙는다. placement에서 지정한 루트 이름과 월드 Transform만 덮어쓴다.
+ * World 갱신 중에는 호출하지 않는다. 실패하면 로그를 남기고 이번에 만든 객체를 삭제 예정으로 표시한 뒤 nullptr를 반환한다.
  */
-std::optional<PrefabObjects> ConvertLegacyPrefab(const Prefab& prefab);
+GameObject* InstantiatePrefab(World& world, const Prefab& prefab, const PrefabPlacement& placement);
+
+/**
+ * model의 glTF Prefab(AssetManager::LoadPrefab)을 world에 놓고 루트를 반환한다.
+ * materialOverrides는 비어 있거나 모델 메시 수와 같아야 하며, nullptr 원소는 모델 기본 재질이다.
+ * 놓은 객체의 StaticMeshComponent마다 메시 번호를 찾아 그 번호의 재질로 바꾼다. 바꾼 재질은 실행 중에만 있고 Prefab에는 남지 않는다.
+ * 실패하면 로그를 남기고 이번에 만든 객체를 삭제 예정으로 표시한 뒤 nullptr를 반환한다.
+ */
+GameObject* InstantiateModel(World& world, const std::shared_ptr<const Model>& model, const std::vector<std::shared_ptr<const Material>>& materialOverrides, const PrefabPlacement& placement);
+
+/**
+ * model의 노드 계층을 root 아래에 객체로 만든다. 메시 노드에 StaticMesh, 클립이 있으면 root에 Animation, 스킨 노드에 Skin을 붙인다.
+ * materialOverrides는 비어 있거나 모델 메시 수와 같아야 하며 nullptr 원소는 모델 기본 재질이다.
+ * 성공하면 노드 번호 칸마다 만든 객체를 outNodeObjects에 담는다. 뼈 노드처럼 객체를 만들지 않은 노드는 nullptr다.
+ * 실패하면 이번에 만든 노드 중 root 아래에 연결하지 못한 것만 삭제 예정으로 표시하고 false를 반환한다. 나머지 정리는 호출자가 한다.
+ */
+bool BuildModelHierarchy(GameObject& root, const std::shared_ptr<const Model>& model, const std::vector<std::shared_ptr<const Material>>& materialOverrides, std::vector<GameObject*>& outNodeObjects);
+
+/**
+ * world의 객체를 모두 찍어 root를 루트로 하는 Prefab 객체 상태로 만든다. world에는 root와 그 자손만 있어야 한다.
+ * 실패하면 로그를 남기고 nullopt를 반환한다.
+ */
+std::optional<Prefab> CreatePrefabFromWorld(const World& world, const GameObject& root);
+
+/**
+ * glTF model을 Prefab 객체 상태로 만든다. 모델 이름의 루트 아래에 모델 노드 계층이 붙는다.
+ * 임시 World에 객체를 만든 뒤 찍으므로 JoltRuntime 초기화 뒤 메인 스레드에서 부른다. 실패하면 로그를 남기고 nullopt를 반환한다.
+ */
+std::optional<Prefab> CreateModelPrefab(const std::shared_ptr<const Model>& model, const std::vector<std::shared_ptr<const Material>>& materialOverrides);
+
+/**
+ * prefab을 path(절대 경로)에 저장한다. 맨 위 항목은 rootObject와 objects이며 UTF-8, CRLF, 탭 들여쓰기로 쓴다.
+ * 에셋 참조를 저장할 수 없거나 파일을 쓰지 못하면 로그를 남기고 false를 반환하며, 기존 파일은 그대로다.
+ */
+bool SavePrefabFile(const std::filesystem::path& path, const Prefab& prefab, AssetManager& assets);
+
+/**
+ * path(절대 경로)의 Prefab 파일을 읽는다. 인스턴스 항목은 펼치지 않고 그대로 담는다(펼치기는 ExpandPrefabInstances).
+ * JSON이 아니거나, 맨 위에 rootObject와 objects 외의 항목이 있거나, 루트가 objects 안에 없거나 다른 객체의 자식이거나, 객체를 읽지 못하면 로그를 남기고 nullopt를 반환한다.
+ */
+std::optional<Prefab> LoadPrefabFile(const std::filesystem::path& path, AssetManager& assets);
+
+/**
+ * objects 안의 Prefab 인스턴스 항목을 원본 Prefab의 객체로 바꾼다. 인스턴스 루트는 항목의 ID, 이름, 배치를 받고
+ * 항목의 children은 원본 루트 자식 뒤에 붙는다. 안쪽 객체 ID는 인스턴스 ID와 원본 ID로 계산해 불러올 때마다 같다.
+ * 인스턴스 루트에는 원본 경로를 담은 PrefabInstanceComponent가 붙는다.
+ * 원본을 읽지 못하거나 순환 참조면 로그를 남기고 false를 반환하며, 이때 objects는 쓰지 않아야 한다.
+ */
+bool ExpandPrefabInstances(std::vector<GameObjectSnapshot>& objects, AssetManager& assets, std::string_view context);
+
+/**
+ * objects 안에서 PrefabInstanceComponent가 붙은 바깥 인스턴스 루트마다, 원본 Prefab에서 계산한 안쪽 객체를 빼고 루트를 인스턴스 항목으로 바꾼다.
+ * 항목은 루트의 ID, 이름, 원본 경로, 루트 TransformComponent의 배치를 받고, 원본에 없는 루트의 자식은 children으로 남는다.
+ * 원본과 다른 기존 컴포넌트 속성 값은 overrides로 남긴다(객체와 컴포넌트의 추가, 삭제와 안쪽 객체 이름은 담지 않는다). 원본을 읽지 못하거나, 원본에 없는 객체가 안쪽 객체의 자식이면
+ * 로그를 남기고 false를 반환하며, 이때 objects는 쓰지 않아야 한다.
+ */
+bool CollapsePrefabInstances(std::vector<GameObjectSnapshot>& objects, AssetManager& assets, std::string_view context);

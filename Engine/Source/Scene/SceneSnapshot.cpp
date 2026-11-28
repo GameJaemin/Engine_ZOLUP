@@ -315,6 +315,16 @@ namespace
 		// 이번에 만든 객체만 찾는 표다. world에 원래 있던 객체를 자식으로 붙이거나 컴포넌트를 쓰지 않게 한다.
 		std::unordered_map<ObjectID, GameObject*> createdByID;
 
+		// 펼치지 않은 Prefab 인스턴스는 컴포넌트가 없어 빈 객체로 만들어지므로 객체를 만들기 전에 거절한다.
+		for (const GameObjectSnapshot& data : objects)
+		{
+			if (data.prefabInstance.has_value())
+			{
+				Log::Write(LogLevel::Error, "Snapshot", std::format("{}: prefab instance must be expanded before restore", data.name));
+				return false;
+			}
+		}
+
 		// 1) 모든 객체를 배열 순서대로 만들고 저장된 ID로 등록한다. 등록 순서가 원본과 같아진다.
 		//    계층 연결은 등록된 객체끼리만 가능하므로 모두 등록한 뒤에 한다.
 		for (const GameObjectSnapshot& data : objects)
@@ -424,18 +434,8 @@ bool RestoreGameObjects(const std::vector<GameObjectSnapshot>& objects, World& w
 	return true;
 }
 
-std::unordered_map<ObjectID, ObjectID> RegenerateObjectIDs(std::vector<GameObjectSnapshot>& objects)
+void ReplaceObjectIDs(std::vector<GameObjectSnapshot>& objects, const std::unordered_map<ObjectID, ObjectID>& newIDs)
 {
-	// 1) 객체마다 새 ID를 뽑아 짝 표에 적고 자기 ID를 바꾼다.
-	std::unordered_map<ObjectID, ObjectID> newIDs;
-	newIDs.reserve(objects.size());
-	for (GameObjectSnapshot& data : objects)
-	{
-		const ObjectID newID = ObjectID::Generate();
-		newIDs.emplace(data.objectID, newID);
-		data.objectID = newID;
-	}
-
 	// 짝 표에 있으면 새 ID로 바꾼다. 없으면(무효 ID나 목록 밖) 그대로 둔다.
 	const auto replace = [&newIDs](ObjectID& objectID)
 	{
@@ -446,9 +446,10 @@ std::unordered_map<ObjectID, ObjectID> RegenerateObjectIDs(std::vector<GameObjec
 		}
 	};
 
-	// 2) 모든 새 ID가 정해졌으니 자식 목록과 컴포넌트 참조 안의 옛 ID를 바꾼다.
+	// 짝 표가 미리 다 만들어져 들어오므로 자기 ID, 자식 목록, 컴포넌트 참조를 한 바퀴에 바꿔도 된다.
 	for (GameObjectSnapshot& data : objects)
 	{
+		replace(data.objectID);
 		for (ObjectID& childObjectID : data.childObjectIDs)
 		{
 			replace(childObjectID);
@@ -462,7 +463,6 @@ std::unordered_map<ObjectID, ObjectID> RegenerateObjectIDs(std::vector<GameObjec
 			}
 		}
 	}
-	return newIDs;
 }
 
 bool RestoreWorld(const SceneSnapshot& snapshot, World& world)

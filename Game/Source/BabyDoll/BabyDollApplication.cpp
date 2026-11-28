@@ -79,13 +79,10 @@ GameObject* BabyDollApplication::Box(const std::string& name, const Vector3& cen
 	parameters.metallic = 0.0f;
 	parameters.roughness = 0.95f;
 	const std::shared_ptr<const Material> material = std::make_shared<const Material>(name, std::string(), std::move(parameters));
-	Prefab prefab;
-	prefab.model = boxModel;
-	prefab.meshMaterialOverrides = { material };
 	Transform transform;
 	transform.position = center;
 	transform.scale = size / 100.0f;
-	GameObject* object = world->InstantiatePrefab(prefab, { name, transform });
+	GameObject* object = InstantiateModel(*world, boxModel, { material }, { name, transform });
 	if (object && parent) { object->SetParent(parent); }
 	if (object && collides) { Attach<BoxColliderComponent>(*object); }
 	if(object&&(name.find("ceiling")!=std::string::npos||name=="Upper floor around ladder opening"||(name=="Research room shell"&&size.y<100.0f)))
@@ -259,9 +256,7 @@ bool BabyDollApplication::BuildMonster()
 	monsterFrontFill->SetColor({1.0f, 0.018f, 0.025f});
 	monsterFrontFill->SetRange(235.0f);
 	monsterFrontFill->SetIntensity(0.65f);
-	Prefab prefab;
-	prefab.model = monsterModel;
-	monsterVisual = world->InstantiatePrefab(prefab, { std::string("ScissormanVisual"), Transform{} });
+	monsterVisual = InstantiateModel(*world, monsterModel, {}, { std::string("ScissormanVisual"), Transform{} });
 	if (!monsterVisual || !monsterVisual->SetParent(monsterObject)) { return false; }
 	AnimationComponent* animation = monsterVisual->GetComponent<AnimationComponent>();
 	if (!animation) { return false; }
@@ -383,12 +378,9 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 	Box("Held silver shaft",{0.0f,0.0f,0.0f},{8.0f,35.0f,8.0f},{0.65f,0.8f,0.9f},secondCarriedKey,false);
 	Box("Held silver head",{0.0f,24.0f,0.0f},{25.0f,20.0f,8.0f},{0.65f,0.8f,0.9f},secondCarriedKey,false);
 	if (!secondCarriedKey || !BuildChapter()) { return false; }
-	Prefab ring;
-	ring.model = ringModel;
 	const auto ringMaterial = AssetManager::Get().LoadMaterial("Game/Content/BabyDoll/Materials/SoundRing.material.json");
 	if (!ringMaterial) { return false; }
-	ring.meshMaterialOverrides = { ringMaterial };
-	soundRing = world->InstantiatePrefab(ring, { std::string("Sound radius"), Transform{} });
+	soundRing = InstantiateModel(*world, ringModel, { ringMaterial }, { std::string("Sound radius"), Transform{} });
 	if (!physicsProps.Initialize(*world, boxModel, space, config)) { return false; }
 	ResetRun(false);
 	LoadCheckpoint();

@@ -14,17 +14,16 @@ bool StitchVisualComponent::Initialize(std::shared_ptr<const Model> box)
 	const char* names[]{"StitchTorsoLeft","StitchTorsoRight","StitchHeadLeft","StitchHeadRight","LeftArm","RightArm","LeftLeg","RightLeg"};
 	for(std::size_t index=0;index<parts.size();++index)
 	{
-		Prefab prefab; prefab.model=AssetManager::Get().LoadModel(std::string("Game/Content/BabyDoll/VoxelDoll/")+names[index]+".gltf");
-		if(!prefab.model) {return false;}
-		GameObject* object=world.InstantiatePrefab(prefab,{std::string("Stitch ")+names[index],{}});
+		const std::shared_ptr<const Model> model=AssetManager::Get().LoadModel(std::string("Game/Content/BabyDoll/VoxelDoll/")+names[index]+".gltf");
+		if(!model) {return false;}
+		GameObject* object=InstantiateModel(world,model,{},{std::string("Stitch ")+names[index],Transform{}});
 		if(!object||!object->SetParent(GetGameObject())) {return false;}
 		parts[index]=object->GetObjectID();
 	}
 	const auto cube=[&](const char* name,const Vector3& color)
 	{
 		MaterialParameters p; p.baseColor=color; p.metallic=0.0f; p.roughness=0.8f;
-		Prefab prefab; prefab.model=box; prefab.meshMaterialOverrides={std::make_shared<const Material>(name,std::string(),std::move(p))};
-		GameObject* object=world.InstantiatePrefab(prefab,{std::string(name),{}});
+		GameObject* object=InstantiateModel(world,box,{std::make_shared<const Material>(name,std::string(),std::move(p))},{std::string(name),Transform{}});
 		if(!object||!object->SetParent(GetGameObject())) {return ObjectID{};}
 		return object->GetObjectID();
 	};

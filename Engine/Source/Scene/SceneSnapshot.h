@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Component/ComponentTypeRegistry.h"
+#include "Core/Math/Transform.h"
 #include "ObjectID.h"
 
 #include <optional>
@@ -22,6 +23,33 @@ struct ComponentSnapshot
 	std::vector<std::pair<std::string, ComponentFieldValue>> fields;
 };
 
+/** Prefab 인스턴스 안쪽 객체 하나의 컴포넌트 속성 하나를 원본과 다른 값으로 바꾼 내용이다. */
+struct PrefabOverrideSnapshot
+{
+	// 원본 Prefab 안 대상 객체의 원본 ID다. World에서 쓰는 계산된 ID("인스턴스 ID|원본 ID")가 아니다.
+	ObjectID targetObjectID;
+	// 저장할 때 원본 객체의 이름이다. 적용할 때 원본 Prefab의 지금 이름과 다르면 다른 객체로 보고 건너뛴다.
+	std::string targetName;
+	// 등록부의 컴포넌트 타입 이름과 속성 이름이다.
+	std::string componentType;
+	std::string fieldName;
+	ComponentFieldValue value;
+};
+
+/**
+ * 객체 목록 안에서 Prefab 인스턴스 하나를 나타낸다. 이 항목의 objectID와 name은 놓았을 때 인스턴스 루트가 받는다.
+ * 인스턴스 안쪽 객체는 원본 Prefab에서 가져오므로 담지 않고, 원본과 다른 값만 overrides에 담는다.
+ */
+struct PrefabInstanceSnapshot
+{
+	// 원본 Prefab의 저장소 기준 경로다. .prefab.json 또는 .gltf다.
+	std::string prefabPath;
+	// 인스턴스 루트의 로컬 Transform(배치)이다. 위치 단위는 cm다.
+	Transform transform;
+	// 원본과 다른 속성 값이다. 비어 있으면 원본 그대로다.
+	std::vector<PrefabOverrideSnapshot> overrides;
+};
+
 /** 객체 하나의 상태다. 다른 객체를 가리키는 참조는 속성 값 안의 ObjectID로 담긴다. */
 struct GameObjectSnapshot
 {
@@ -31,6 +59,8 @@ struct GameObjectSnapshot
 	std::vector<ObjectID> childObjectIDs;
 	// 원본 객체에 붙은 순서대로 담는다. TransformComponent도 이 목록에 담긴다.
 	std::vector<ComponentSnapshot> components;
+	// 값이 있으면 이 항목은 Prefab 인스턴스이며 components는 비어 있다. 복원 전에 원본 Prefab을 펼쳐 일반 객체로 바꿔야 한다.
+	std::optional<PrefabInstanceSnapshot> prefabInstance;
 };
 
 /** World 하나의 객체 상태를 메모리에 담는다. */
@@ -58,10 +88,10 @@ struct SceneSnapshot
 bool RestoreGameObjects(const std::vector<GameObjectSnapshot>& objects, World& world, std::vector<GameObject*>& outCreatedObjects);
 
 /**
- * objects의 ObjectID를 모두 새로 만든 ID로 바꾼다. 자식 목록과 컴포넌트 참조 안의 ID도 같은 짝으로 바꾼다.
- * 무효 ID와 objects 밖을 가리키는 ID는 그대로 둔다. 원본 ID에서 새 ID로 가는 짝 표를 반환한다.
+ * objects의 객체 ID, 자식 목록, 컴포넌트 참조 안의 ID를 newIDs 짝 표대로 바꾼다.
+ * 짝 표에 없는 ID(무효 ID나 objects 밖을 가리키는 ID)는 그대로 둔다.
  */
-std::unordered_map<ObjectID, ObjectID> RegenerateObjectIDs(std::vector<GameObjectSnapshot>& objects);
+void ReplaceObjectIDs(std::vector<GameObjectSnapshot>& objects, const std::unordered_map<ObjectID, ObjectID>& newIDs);
 
 /**
  * 객체가 없는 World에 ObjectID를 유지해 복원한다. 컴포넌트 참조 속성은 모든 컴포넌트를 붙인 뒤 연결한다.

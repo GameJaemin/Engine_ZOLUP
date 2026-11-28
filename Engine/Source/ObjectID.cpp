@@ -1,8 +1,10 @@
 #include "ObjectID.h"
 
 #include <Windows.h>
+#include <bcrypt.h>
 #include <objbase.h>
 
+#include <array>
 #include <format>
 
 namespace
@@ -42,6 +44,26 @@ ObjectID ObjectID::Generate()
 	return id;
 }
 
+ObjectID ObjectID::CreateFromName(std::string_view name)
+{
+	// 이름의 UTF-8 바이트를 SHA-256으로 해시한다. 같은 이름이면 항상 같은 해시가 나온다.
+	// BCRYPT_SHA256_ALG_HANDLE은 Windows가 미리 열어 둔 SHA-256 핸들이라 열고 닫을 필요가 없다.
+	// BCryptHash는 입력을 바꿀 수 있는 바이트 포인터로 받지만 읽기만 하므로 const를 벗겨 넘긴다.
+	std::array<unsigned char, 32> hash{};
+	const NTSTATUS status = BCryptHash(BCRYPT_SHA256_ALG_HANDLE, nullptr, 0, reinterpret_cast<PUCHAR>(const_cast<char*>(name.data())), static_cast<ULONG>(name.size()), hash.data(), static_cast<ULONG>(hash.size()));
+	if (!BCRYPT_SUCCESS(status)) { return {}; }
+
+	// 해시 앞 16바이트를 그대로 쓴다. 무작위 ID와 같은 128비트 값이며, 둘이 같아질 확률은 무시할 만큼 작다.
+	// 문자열 표기의 자리 순서대로 앞 8바이트를 high에, 뒤 8바이트를 low에 담는다.
+	ObjectID id;
+	for (std::size_t i = 0; i < 8; ++i)
+	{
+		id.high = (id.high << 8) | hash[i];
+		id.low = (id.low << 8) | hash[i + 8];
+	}
+	return id;
+}
+
 std::optional<ObjectID> ObjectID::Parse(std::string_view text)
 {
 	if (text.size() != TextLength) { return std::nullopt; }
@@ -76,6 +98,6 @@ std::string ObjectID::ToString() const
 
 std::size_t std::hash<ObjectID>::operator()(const ObjectID& id) const noexcept
 {
-	// 두 값 모두 무작위라 합치기만 해도 고르게 퍼진다.
+	// 무작위 ID와 이름 해시로 만든 ID 모두 비트가 고르게 퍼져 있어 합치기만 해도 고르게 퍼진다.
 	return std::hash<std::uint64_t>{}(id.high ^ id.low);
 }

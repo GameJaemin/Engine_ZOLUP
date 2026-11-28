@@ -1,322 +1,748 @@
 #include "Prefab.h"
 
+#include "AssetManager.h"
+#include "Component/AnimationComponent.h"
+#include "Component/SkinComponent.h"
+#include "Component/StaticMeshComponent.h"
+#include "Component/TransformComponent.h"
 #include "Core/Log.h"
-#include "PrefabComponents.h"
+#include "Core/Math/Transform.h"
+#include "GLTF/GLTFLoader.h"
+#include "GameObject.h"
+#include "Mesh/Skin.h"
+#include "Paths.h"
+#include "Scene/SnapshotJson.h"
+#include "World.h"
 
 #include "rapidjson/document.h"
 
 #include <algorithm>
-#include <array>
-#include <cmath>
 #include <cstddef>
 #include <filesystem>
 #include <format>
-#include <limits>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <unordered_set>
 #include <utility>
+#include <variant>
 #include <vector>
-
-std::string_view ValidatePrefabAssetPath(const rapidjson::Value& value)
-{
-	if (!value.IsString()) { return "must be a string"; }
-
-	const std::string_view pathText(value.GetString(), value.GetStringLength());
-	if (pathText.empty() || pathText.find('\0') != std::string_view::npos)
-	{
-		return "must be non-empty and contain no NUL";
-	}
-
-	const std::filesystem::path path(std::u8string(pathText.begin(), pathText.end()));
-	const std::filesystem::path normalizedPath = path.lexically_normal();
-
-	const bool goesOutsideRoot = normalizedPath.begin() != normalizedPath.end() && *normalizedPath.begin() == "..";
-	if (path.has_root_path() || goesOutsideRoot) { return "must be a repository-relative path"; }
-
-	return {};
-}
-
-bool IsPrefabFiniteFloat(const rapidjson::Value& value)
-{
-	if (!value.IsNumber()) { return false; }
-
-	// float로 변환하기 전에 double로 읽어 범위를 확인한다.
-	constexpr double MaxFloat = (std::numeric_limits<float>::max)();
-	const double number = value.GetDouble();
-	return std::isfinite(number) && std::abs(number) <= MaxFloat;
-}
 
 namespace
 {
-	template <std::size_t Size>
-	bool ReadFloatArray(const rapidjson::Value& fields, const char* name, std::string_view context, std::array<float, Size>& out)
+	void LogPrefabFileError(std::string_view context, std::string_view reason)
 	{
-		const auto member = fields.FindMember(name);
-		if (member != fields.MemberEnd() && member->value.IsArray() && member->value.Size() == Size)
-		{
-			std::size_t index = 0;
-			for (const rapidjson::Value& entry : member->value.GetArray())
-			{
-				if (!IsPrefabFiniteFloat(entry)) { break; }
-				out[index++] = entry.GetFloat();
-			}
-			if (index == Size) { return true; }
-		}
-
-		Log::Write(LogLevel::Error, "Prefab", std::format("{}.{} must contain {} finite floats", context, name, Size));
-		return false;
+		Log::Write(LogLevel::Error, "Prefab", std::format("{}: {}", context, reason));
 	}
 
-	bool ReadBoxColliderProperties(const rapidjson::Value& properties, std::string_view context, PrefabBoxColliderDefinition& out)
+	/** component의 name 속성 값을 value로 바꾼다. 없는 속성은 끝에 추가한다. */
+	void SetSnapshotField(ComponentSnapshot& component, std::string_view name, ComponentFieldValue value)
 	{
-		std::array<float, 3> centerCm;
-		std::array<float, 3> halfExtentsCm;
-		if (!ReadFloatArray(properties, "centerCm", context, centerCm)) { return false; }
-		if (!ReadFloatArray(properties, "halfExtentsCm", context, halfExtentsCm)) { return false; }
-		if (halfExtentsCm[0] <= 0.0f || halfExtentsCm[1] <= 0.0f || halfExtentsCm[2] <= 0.0f)
+		std::vector<std::pair<std::string, ComponentFieldValue>>& fields = component.fields;
+		const auto field = std::find_if(fields.begin(), fields.end(), [name](const std::pair<std::string, ComponentFieldValue>& entry) { return entry.first == name; });
+		if (field != fields.end())
 		{
-			Log::Write(LogLevel::Error, "Prefab", std::format("{}.halfExtentsCm must be positive on every axis", context));
+			field->second = std::move(value);
+			return;
+		}
+		fields.emplace_back(std::string(name), std::move(value));
+	}
+
+	/**
+	 * object의 TransformComponent 스냅샷에 transform을 저장 속성(position, rotationQuaternion, scale)으로 적는다.
+	 * 없는 속성은 끝에 추가한다. TransformComponent가 없으면 false를 반환한다.
+	 */
+	bool SetSnapshotTransform(GameObjectSnapshot& object, const Transform& transform)
+	{
+		const auto found = std::find_if(object.components.begin(), object.components.end(), [](const ComponentSnapshot& component) { return component.typeName == "TransformComponent"; });
+		if (found == object.components.end())
+		{
 			return false;
 		}
 
-		out.centerCm = { centerCm[0], centerCm[1], centerCm[2] };
-		out.halfExtentsCm = { halfExtentsCm[0], halfExtentsCm[1], halfExtentsCm[2] };
+		SetSnapshotField(*found, "position", transform.position);
+		SetSnapshotField(*found, "rotationQuaternion", transform.rotation);
+		SetSnapshotField(*found, "scale", transform.scale);
 		return true;
 	}
 
-	bool ReadRigidBodyProperties(const rapidjson::Value& properties, std::string_view context, PrefabRigidBodyDefinition& out)
+	/**
+	 * instanceObjects(MakeInstanceObjects 결과)에 overrides를 적용한다. 대상은 원본 ID로 계산한 인스턴스 안 ID로 찾는다(원본 루트면 instanceID).
+	 * 원본 Prefab에 대상이 없거나, 원본 객체의 지금 이름이 저장할 때와 다르거나, 대상에 그 컴포넌트가 없으면 경고를 남기고 그 항목만 건너뛴다.
+	 */
+	void ApplyPrefabOverrides(std::vector<GameObjectSnapshot>& instanceObjects, const Prefab& prefab, ObjectID instanceID, const std::vector<PrefabOverrideSnapshot>& overrides, std::string_view context)
 	{
-		const auto simulate = properties.FindMember("simulatePhysics");
-		if (simulate == properties.MemberEnd()) { return true; }
-		if (!simulate->value.IsBool())
+		for (const PrefabOverrideSnapshot& entry : overrides)
 		{
-			Log::Write(LogLevel::Error, "Prefab", std::format("{}.simulatePhysics must be a boolean", context));
-			return false;
-		}
+			const std::string entryContext = std::format("{}: override {}.{} on {}", context, entry.componentType, entry.fieldName, entry.targetName);
 
-		out.simulatePhysics = simulate->value.GetBool();
-		return true;
+			// 1) 원본 Prefab에서 대상을 찾고 이름을 확인한다. glTF를 다시 내보내 노드 순서가 바뀌면 같은 원본 ID가 다른 노드를 가리킬 수 있기 때문이다.
+			//    이름이 다르면 조용히 다른 객체에 붙이지 않고 경고로 드러낸다.
+			const auto source = std::find_if(prefab.objects.begin(), prefab.objects.end(), [&entry](const GameObjectSnapshot& object) { return object.objectID == entry.targetObjectID; });
+			if (source == prefab.objects.end())
+			{
+				Log::Write(LogLevel::Warning, "Prefab", std::format("{}: target is not in the prefab, skipped", entryContext));
+				continue;
+			}
+			if (source->name != entry.targetName)
+			{
+				Log::Write(LogLevel::Warning, "Prefab", std::format("{}: target is now named {}, skipped", entryContext, source->name));
+				continue;
+			}
+
+			// 2) 인스턴스 안의 같은 객체를 계산된 ID로 찾는다.
+			const ObjectID objectID = entry.targetObjectID == prefab.rootObjectID ? instanceID : ObjectID::CreateFromName(instanceID.ToString() + "|" + entry.targetObjectID.ToString());
+			const auto object = std::find_if(instanceObjects.begin(), instanceObjects.end(), [objectID](const GameObjectSnapshot& candidate) { return candidate.objectID == objectID; });
+			if (object == instanceObjects.end())
+			{
+				Log::Write(LogLevel::Warning, "Prefab", std::format("{}: target is not in the instance, skipped", entryContext));
+				continue;
+			}
+
+			// 3) 그 객체의 컴포넌트에서 속성 값을 바꾼다. 컴포넌트가 없으면(원본에서 지워짐) 건너뛴다.
+			const auto component = std::find_if(object->components.begin(), object->components.end(), [&entry](const ComponentSnapshot& candidate) { return candidate.typeName == entry.componentType; });
+			if (component == object->components.end())
+			{
+				Log::Write(LogLevel::Warning, "Prefab", std::format("{}: target has no {}, skipped", entryContext, entry.componentType));
+				continue;
+			}
+			SetSnapshotField(*component, entry.fieldName, entry.value);
+		}
 	}
 
-	/** 한 객체에 같은 종류의 컴포넌트가 두 번 나오면 실패한다. 처음이면 slot에 initial을 넣은 뒤 read로 채운다. */
-	template <typename Definition>
-	bool ReadComponentOnce(std::optional<Definition>& slot, bool (*read)(const rapidjson::Value&, std::string_view, Definition&), std::string_view typeName, const rapidjson::Value& properties, const std::string& context, Definition initial = {})
+	/** object에서 typeName 컴포넌트의 스냅샷을 찾는다. 없으면 nullptr다. */
+	const ComponentSnapshot* FindComponentSnapshot(const GameObjectSnapshot& object, std::string_view typeName)
 	{
-		if (slot.has_value())
-		{
-			Log::Write(LogLevel::Error, "Prefab", std::format("{}: duplicate {} component", context, typeName));
-			return false;
-		}
-		return read(properties, context + ".properties", slot.emplace(std::move(initial)));
+		const auto found = std::find_if(object.components.begin(), object.components.end(), [typeName](const ComponentSnapshot& component) { return component.typeName == typeName; });
+		return found != object.components.end() ? &*found : nullptr;
 	}
 
-	bool ReadPrefabComponents(const rapidjson::Value& object, std::string_view objectContext, PrefabObjectDefinition& definition)
+	/** component에서 name 속성 값이 T이면 그 주소를, 속성이 없거나 종류가 다르면 nullptr를 반환한다. */
+	template <typename T>
+	const T* FindFieldValue(const ComponentSnapshot& component, std::string_view name)
 	{
-		const auto components = object.FindMember("components");
-		if (components == object.MemberEnd()) { return true; }
-		if (!components->value.IsArray())
+		for (const auto& [fieldName, value] : component.fields)
 		{
-			Log::Write(LogLevel::Error, "Prefab", std::format("{}.components must be an array", objectContext));
-			return false;
+			if (fieldName == name)
+			{
+				return std::get_if<T>(&value);
+			}
 		}
+		return nullptr;
+	}
 
-		const rapidjson::Value::ConstArray entries = components->value.GetArray();
-		for (rapidjson::SizeType index = 0; index < entries.Size(); ++index)
+	/** object의 TransformComponent 스냅샷에서 저장 속성(position, rotationQuaternion, scale)을 읽는다. 하나라도 없으면 nullopt다. */
+	std::optional<Transform> GetSnapshotTransform(const GameObjectSnapshot& object)
+	{
+		const ComponentSnapshot* component = FindComponentSnapshot(object, "TransformComponent");
+		if (component == nullptr) { return std::nullopt; }
+
+		const Vector3* position = FindFieldValue<Vector3>(*component, "position");
+		const Quaternion* rotation = FindFieldValue<Quaternion>(*component, "rotationQuaternion");
+		const Vector3* scale = FindFieldValue<Vector3>(*component, "scale");
+		if (position == nullptr || rotation == nullptr || scale == nullptr) { return std::nullopt; }
+
+		Transform transform;
+		transform.position = *position;
+		transform.rotation = *rotation;
+		transform.scale = *scale;
+		return transform;
+	}
+
+	/**
+	 * prefab의 사본을 인스턴스 하나의 객체 목록으로 만든다. 루트는 instanceID를, 나머지는 "instanceID|원본 ID"의 해시를 받는다.
+	 * 루트가 맨 앞에 오고 나머지는 원본 순서다. prefab.path가 있으면 루트에 그 경로의 PrefabInstanceComponent를 붙인다(이미 있으면 경로만 바꾼다).
+	 * 원본 루트가 목록에 없으면 nullopt를 반환한다.
+	 */
+	std::optional<std::vector<GameObjectSnapshot>> MakeInstanceObjects(const Prefab& prefab, ObjectID instanceID)
+	{
+		// 1) 원본은 캐시에 남겨 두고 사본을 고친다. 같은 Prefab을 여러 번 놓을 수 있어야 하기 때문이다.
+		std::vector<GameObjectSnapshot> inner = prefab.objects;
+
+		// 2) 사본의 ID를 바꾼다. 인스턴스마다 instanceID가 달라 겹치지 않고, 같은 instanceID면 늘 같은 ID가 나와 저장할 때 다시 알아볼 수 있다.
+		std::unordered_map<ObjectID, ObjectID> newIDs;
+		newIDs.reserve(inner.size());
+		for (const GameObjectSnapshot& object : inner)
 		{
-			const rapidjson::Value& entry = entries[index];
-			const std::string context = std::format("{}.components[{}]", objectContext, index);
-			if (!entry.IsObject())
-			{
-				Log::Write(LogLevel::Error, "Prefab", context + " must be an object");
-				return false;
-			}
+			const ObjectID newID = object.objectID == prefab.rootObjectID ? instanceID : ObjectID::CreateFromName(instanceID.ToString() + "|" + object.objectID.ToString());
+			newIDs.emplace(object.objectID, newID);
+		}
+		ReplaceObjectIDs(inner, newIDs);
 
-			const auto type = entry.FindMember("type");
-			if (type == entry.MemberEnd() || !type->value.IsString())
-			{
-				Log::Write(LogLevel::Error, "Prefab", context + ".type must be a string");
-				return false;
-			}
+		const auto root = std::find_if(inner.begin(), inner.end(), [instanceID](const GameObjectSnapshot& object) { return object.objectID == instanceID; });
+		if (root == inner.end()) { return std::nullopt; }
 
-			const std::string_view typeName(type->value.GetString(), type->value.GetStringLength());
-			const auto properties = entry.FindMember("properties");
-			if (properties == entry.MemberEnd() || !properties->value.IsObject())
+		// 3) 루트에 인스턴스 표시를 붙인다. Prefab 루트가 이미 다른 Prefab의 인스턴스이면 같은 타입이 있으므로 경로만 바꾼다.
+		if (!prefab.path.empty())
+		{
+			std::vector<ComponentSnapshot>& components = root->components;
+			const auto marker = std::find_if(components.begin(), components.end(), [](const ComponentSnapshot& component) { return component.typeName == "PrefabInstanceComponent"; });
+			ComponentSnapshot newMarker{ "PrefabInstanceComponent", { { "prefabPath", ComponentFieldValue(prefab.path) } } };
+			if (marker != components.end())
 			{
-				Log::Write(LogLevel::Error, "Prefab", context + ".properties must be an object");
-				return false;
-			}
-
-			bool isRead = false;
-			if (typeName == "skybox") { isRead = ReadComponentOnce(definition.skybox, &ReadSkyboxProperties, typeName, properties->value, context); }
-			else if (typeName == "staticMesh") { isRead = ReadComponentOnce(definition.staticMesh, &ReadStaticMeshProperties, typeName, properties->value, context); }
-			else if (typeName == "animation") { isRead = ReadComponentOnce(definition.animation, &ReadAnimationProperties, typeName, properties->value, context); }
-			else if (typeName == "skin") { isRead = ReadComponentOnce(definition.skin, &ReadSkinProperties, typeName, properties->value, context); }
-			else if (typeName == "camera") { isRead = ReadComponentOnce(definition.camera, &ReadCameraProperties, typeName, properties->value, context); }
-			else if (typeName == "boxCollider") { isRead = ReadComponentOnce(definition.boxCollider, &ReadBoxColliderProperties, typeName, properties->value, context); }
-			else if (typeName == "rigidBody") { isRead = ReadComponentOnce(definition.rigidBody, &ReadRigidBodyProperties, typeName, properties->value, context); }
-			else if (const std::optional<PrefabLightType> lightType = FindPrefabLightType(typeName); lightType.has_value())
-			{
-				// 조명 4종은 한 칸을 쓴다. 중복 오류는 "duplicate light component"로 나온다.
-				isRead = ReadComponentOnce(definition.light, &ReadLightProperties, "light", properties->value, context, PrefabLightDefinition{ .type = *lightType });
+				*marker = std::move(newMarker);
 			}
 			else
 			{
-				Log::Write(LogLevel::Error, "Prefab", std::format("{}.type: unsupported component type {}", context, typeName));
-				return false;
+				components.push_back(std::move(newMarker));
 			}
-			if (!isRead) { return false; }
 		}
 
-		// RigidBody는 같은 객체의 박스로 바디를 만들므로 콜라이더 없이는 동작하지 않는다.
-		if (definition.rigidBody.has_value() && !definition.boxCollider.has_value())
-		{
-			Log::Write(LogLevel::Error, "Prefab", std::format("{}.components: rigidBody requires boxCollider", objectContext));
-			return false;
-		}
-
-		return true;
+		// 4) 루트를 맨 앞에 두고 나머지는 원본 순서를 지킨다.
+		std::rotate(inner.begin(), root, root + 1);
+		return inner;
 	}
 
-	bool ReadLocalTransform(const rapidjson::Value& fields, std::string_view context, Transform& out)
+	/**
+	 * 루트가 rootID인 인스턴스의 지금 객체(objects)를 원본대로 다시 만든 기대 객체와 속성마다 비교해, 다른 값을 Override로 돌려준다.
+	 * 지금 객체나 컴포넌트나 속성이 없으면(지운 경우) 비교하지 않는다. 루트의 TransformComponent(배치)와 PrefabInstanceComponent(표시)는 비교하지 않는다.
+	 * 원본 루트가 원본 목록에 없으면 nullopt를 반환한다.
+	 */
+	std::optional<std::vector<PrefabOverrideSnapshot>> CollectPrefabOverrides(const std::vector<GameObjectSnapshot>& objects, const std::unordered_map<ObjectID, std::size_t>& indexByID, const Prefab& prefab, ObjectID rootID)
 	{
-		if (!fields.IsObject())
+		// 기대 객체는 펼치기와 같은 함수로 만들어, 참조 속성 안의 ID도 계산된 ID로 바뀌어 있다. 그래서 바꾸지 않은 값은 정확히 같게 나온다.
+		const std::optional<std::vector<GameObjectSnapshot>> expected = MakeInstanceObjects(prefab, rootID);
+		if (!expected.has_value()) { return std::nullopt; }
+
+		// 계산된 ID에서 원본 객체로 가는 표다. Override에는 계산된 ID가 아니라 원본 ID와 원본 이름을 적는다.
+		std::unordered_map<ObjectID, const GameObjectSnapshot*> sourceByID;
+		for (const GameObjectSnapshot& source : prefab.objects)
 		{
-			Log::Write(LogLevel::Error, "Prefab", std::format("{} must be an object", context));
-			return false;
+			const ObjectID instanceObjectID = source.objectID == prefab.rootObjectID ? rootID : ObjectID::CreateFromName(rootID.ToString() + "|" + source.objectID.ToString());
+			sourceByID.emplace(instanceObjectID, &source);
 		}
 
-		std::array<float, 3> position;
-		std::array<float, 4> rotation;
-		std::array<float, 3> scale;
-		if (!ReadFloatArray(fields, "position", context, position)) { return false; }
-		if (!ReadFloatArray(fields, "rotation", context, rotation)) { return false; }
-		if (!ReadFloatArray(fields, "scale", context, scale)) { return false; }
-
-		// 맵과 같은 허용 오차를 써서 반올림된 단위 쿼터니언을 읽는다.
-		constexpr double UnitLengthTolerance = 0.0001;
-		double lengthSquared = 0.0;
-		for (const double component : rotation)
+		std::vector<PrefabOverrideSnapshot> overrides;
+		for (const GameObjectSnapshot& expectedObject : *expected)
 		{
-			lengthSquared += component * component;
-		}
-		if (std::abs(std::sqrt(lengthSquared) - 1.0) > UnitLengthTolerance)
-		{
-			Log::Write(LogLevel::Error, "Prefab", std::format("{}.rotation must be a unit quaternion", context));
-			return false;
-		}
+			const auto current = indexByID.find(expectedObject.objectID);
+			const auto source = sourceByID.find(expectedObject.objectID);
+			if (current == indexByID.end() || source == sourceByID.end()) { continue; }
 
-		out.position = { position[0], position[1], position[2] };
-		out.rotation = { rotation[0], rotation[1], rotation[2], rotation[3] };
-		out.scale = { scale[0], scale[1], scale[2] };
-		return true;
-	}
-
-	bool ReadPrefabObject(const rapidjson::Value& object, std::string_view context, PrefabObjectDefinition& definition)
-	{
-		if (!object.IsObject())
-		{
-			Log::Write(LogLevel::Error, "Prefab", std::format("{} must be an object", context));
-			return false;
-		}
-
-		const auto name = object.FindMember("name");
-		if (name != object.MemberEnd())
-		{
-			if (!name->value.IsString())
+			const GameObjectSnapshot& currentObject = objects[current->second];
+			const bool isRoot = expectedObject.objectID == rootID;
+			for (const ComponentSnapshot& expectedComponent : expectedObject.components)
 			{
-				Log::Write(LogLevel::Error, "Prefab", std::format("{}.name must be a string", context));
-				return false;
-			}
-			definition.name.emplace(name->value.GetString(), name->value.GetStringLength());
-		}
+				if (isRoot && (expectedComponent.typeName == "TransformComponent" || expectedComponent.typeName == "PrefabInstanceComponent")) { continue; }
 
-		const auto id = object.FindMember("id");
-		if (id != object.MemberEnd())
-		{
-			if (!id->value.IsString() || id->value.GetStringLength() == 0)
-			{
-				Log::Write(LogLevel::Error, "Prefab", std::format("{}.id must be a non-empty string", context));
-				return false;
-			}
-			definition.id.emplace(id->value.GetString(), id->value.GetStringLength());
-		}
+				const ComponentSnapshot* currentComponent = FindComponentSnapshot(currentObject, expectedComponent.typeName);
+				if (currentComponent == nullptr) { continue; }
 
-		const auto transform = object.FindMember("transform");
-		if (transform != object.MemberEnd() && !ReadLocalTransform(transform->value, std::format("{}.transform", context), definition.localTransform)) { return false; }
-		if (!ReadPrefabComponents(object, context, definition)) { return false; }
+				for (const auto& [fieldName, expectedValue] : expectedComponent.fields)
+				{
+					const auto currentField = std::find_if(currentComponent->fields.begin(), currentComponent->fields.end(), [&fieldName](const std::pair<std::string, ComponentFieldValue>& entry) { return entry.first == fieldName; });
+					if (currentField == currentComponent->fields.end() || AreFieldValuesEqual(expectedValue, currentField->second)) { continue; }
 
-		const auto member = object.FindMember("children");
-		if (member == object.MemberEnd()) { return true; }
-		if (!member->value.IsArray())
-		{
-			Log::Write(LogLevel::Error, "Prefab", std::format("{}.children must be an array", context));
-			return false;
-		}
-
-		const auto entries = member->value.GetArray();
-		definition.children.reserve(entries.Size());
-		for (rapidjson::SizeType index = 0; index < entries.Size(); ++index)
-		{
-			const std::string childContext = std::format("{}.children[{}]", context, index);
-			if (!ReadPrefabObject(entries[index], childContext, definition.children.emplace_back())) { return false; }
-		}
-
-		return true;
-	}
-
-	/** 루트부터 모든 객체의 id를 모은다. 같은 id가 두 번 나오면 false를 반환한다. */
-	bool CollectObjectIDs(const PrefabObjectDefinition& object, std::string_view context, std::unordered_set<std::string>& ids)
-	{
-		if (object.id.has_value() && !ids.insert(*object.id).second)
-		{
-			Log::Write(LogLevel::Error, "Prefab", std::format("{}: duplicate object id {}", context, *object.id));
-			return false;
-		}
-
-		for (const PrefabObjectDefinition& child : object.children)
-		{
-			if (!CollectObjectIDs(child, context, ids)) { return false; }
-		}
-		return true;
-	}
-
-	/** animation 컴포넌트의 연결 대상 id가 모두 같은 프리팹에 있는지 확인한다. */
-	bool CheckBindingTargets(const PrefabObjectDefinition& object, std::string_view context, const std::unordered_set<std::string>& ids)
-	{
-		if (object.animation.has_value())
-		{
-			for (const PrefabNodeBinding& binding : object.animation->nodeBindings)
-			{
-				if (ids.contains(binding.targetID)) { continue; }
-
-				Log::Write(LogLevel::Error, "Prefab", std::format("{}: animation target {} is not an object id in this prefab", context, binding.targetID));
-				return false;
+					overrides.push_back(PrefabOverrideSnapshot{ source->second->objectID, source->second->name, expectedComponent.typeName, fieldName, currentField->second });
+				}
 			}
 		}
-
-		for (const PrefabObjectDefinition& child : object.children)
-		{
-			if (!CheckBindingTargets(child, context, ids)) { return false; }
-		}
-		return true;
-	}
-
-	/** 객체 id가 프리팹 안에서 유일하고 animation 연결 대상이 모두 있는지 확인한다. */
-	bool ValidateObjectIDs(const PrefabObjectDefinition& root, std::string_view context)
-	{
-		std::unordered_set<std::string> ids;
-		if (!CollectObjectIDs(root, context, ids)) { return false; }
-		return CheckBindingTargets(root, context, ids);
+		return overrides;
 	}
 }
 
-bool ReadPrefabObjectDefinition(const rapidjson::Value& object, std::string_view context, PrefabObjectDefinition& outDefinition)
+GameObject* InstantiatePrefab(World& world, const Prefab& prefab, const PrefabPlacement& placement)
 {
-	PrefabObjectDefinition definition;
-	if (!ReadPrefabObject(object, context, definition)) { return false; }
-	if (!ValidateObjectIDs(definition, context)) { return false; }
-	outDefinition = std::move(definition);
+	// 1) 루트 ID만 무작위로 뽑고 안쪽은 계산식으로 정한다. Level을 불러올 때와 같은 규칙이라 저장할 때 다시 알아볼 수 있다.
+	const ObjectID rootID = ObjectID::Generate();
+	std::optional<std::vector<GameObjectSnapshot>> objects = MakeInstanceObjects(prefab, rootID);
+	if (!objects.has_value())
+	{
+		Log::Write(LogLevel::Error, "Prefab", "prefab root is not in its objects");
+		return nullptr;
+	}
+
+	// 2) 복원한다. 실패하면 RestoreGameObjects가 이번에 만든 객체만 삭제 예정으로 표시한다.
+	std::vector<GameObject*> created;
+	if (!RestoreGameObjects(*objects, world, created)) { return nullptr; }
+
+	// 3) 루트에 배치 값을 적용한다. 루트는 부모가 없으므로 로컬 Transform이 곧 월드 Transform이다.
+	GameObject* root = world.FindGameObject(rootID);
+	if (placement.name.has_value())
+	{
+		root->SetName(*placement.name);
+	}
+	if (placement.transform.has_value())
+	{
+		root->GetComponent<TransformComponent>()->SetTransform(*placement.transform);
+	}
+	return root;
+}
+
+GameObject* InstantiateModel(World& world, const std::shared_ptr<const Model>& model, const std::vector<std::shared_ptr<const Material>>& materialOverrides, const PrefabPlacement& placement)
+{
+	if (model == nullptr)
+	{
+		Log::Write(LogLevel::Error, "Prefab", "InstantiateModel needs a model");
+		return nullptr;
+	}
+	if (!materialOverrides.empty() && materialOverrides.size() != model->meshes.size())
+	{
+		Log::Write(LogLevel::Error, "Prefab", std::format("{}: material overrides must be empty or match the {} meshes", model->GetPath(), model->meshes.size()));
+		return nullptr;
+	}
+
+	// 같은 모델의 Prefab은 캐시되므로 여러 번 놓아도 임시 World는 처음 한 번만 만든다. 실패 이유는 LoadPrefab이 로그로 남긴다.
+	const std::shared_ptr<const Prefab> prefab = AssetManager::Get().LoadPrefab(model->GetPath());
+	if (prefab == nullptr) { return nullptr; }
+	GameObject* root = InstantiatePrefab(world, *prefab, placement);
+	if (root == nullptr || materialOverrides.empty()) { return root; }
+
+	// 놓은 계층을 돌며 메시 컴포넌트가 가진 메시가 모델의 몇 번 메시인지 찾아 그 번호의 재질로 바꾼다. nullptr 칸은 기본 재질 그대로 둔다.
+	std::vector<GameObject*> pending{ root };
+	while (!pending.empty())
+	{
+		GameObject* object = pending.back();
+		pending.pop_back();
+		StaticMeshComponent* meshComponent = object->GetComponent<StaticMeshComponent>();
+		if (meshComponent != nullptr)
+		{
+			const auto found = std::find(model->meshes.begin(), model->meshes.end(), meshComponent->GetStaticMesh());
+			if (found != model->meshes.end())
+			{
+				const std::shared_ptr<const Material>& material = materialOverrides[static_cast<std::size_t>(found - model->meshes.begin())];
+				if (material != nullptr && !meshComponent->SetMaterial(material))
+				{
+					Log::Write(LogLevel::Error, "Prefab", std::format("{}: could not set the override material on {}", model->GetPath(), object->GetName()));
+					world.DestroyGameObject(root);
+					return nullptr;
+				}
+			}
+		}
+		pending.insert(pending.end(), object->GetChildren().begin(), object->GetChildren().end());
+	}
+	return root;
+}
+
+bool BuildModelHierarchy(GameObject& root, const std::shared_ptr<const Model>& modelAsset, const std::vector<std::shared_ptr<const Material>>& materialOverrides, std::vector<GameObject*>& outNodeObjects)
+{
+	if (modelAsset == nullptr) { return false; }
+
+	World& world = root.GetWorld();
+	const Model& model = *modelAsset;
+
+	// 뼈 노드는 GameObject가 아니라 포즈 배열의 칸으로 다룬다. 뼈 아래의 노드도 연결할 부모 GameObject가 없어 만들지 않는다.
+	std::vector<bool> isJoint(model.sceneNodes.size(), false);
+	for (const std::shared_ptr<const Skin>& skin : model.skins)
+	{
+		for (const std::size_t joint : skin->joints)
+		{
+			isJoint[joint] = true;
+		}
+	}
+
+	std::vector<bool> skipsObject(model.sceneNodes.size(), false);
+	std::size_t skippedNonJointCount = 0;
+	for (std::size_t i = 0; i < model.sceneNodes.size(); ++i)
+	{
+		// 자신이나 조상 중에 뼈가 있으면 만들지 않는다.
+		std::optional<std::size_t> current = i;
+		while (current.has_value() && !isJoint[*current])
+		{
+			current = model.sceneNodes[*current].parent;
+		}
+		skipsObject[i] = current.has_value();
+		if (skipsObject[i] && !isJoint[i])
+		{
+			++skippedNonJointCount;
+		}
+	}
+	if (skippedNonJointCount > 0)
+	{
+		Log::Write(LogLevel::Warning, "Level", std::format("{} nodes under skin joints are not created as GameObjects", skippedNonJointCount));
+	}
+
+	std::vector<GameObject*> nodeObjects;
+	nodeObjects.reserve(model.sceneNodes.size());
+
+	for (std::size_t i = 0; i < model.sceneNodes.size(); ++i)
+	{
+		const GLTFSceneNode& sceneNode = model.sceneNodes[i];
+		if (skipsObject[i])
+		{
+			// 노드 번호와 칸 번호를 맞추려고 GameObject가 없는 칸도 남긴다.
+			nodeObjects.push_back(nullptr);
+			continue;
+		}
+
+		std::unique_ptr<GameObject> newNodeObject = std::make_unique<GameObject>(world);
+		// glTF 노드 이름을 객체 이름으로 쓴다. 이름 없는 노드는 기본 이름("GameObject")을 둔다. Override를 적용할 때 원본 객체를 이름으로 확인한다.
+		if (!sceneNode.name.empty())
+		{
+			newNodeObject->SetName(sceneNode.name);
+		}
+		newNodeObject->GetComponent<TransformComponent>()->SetTransform(sceneNode.localTransform);
+
+		if (sceneNode.mesh.has_value())
+		{
+			const std::size_t meshIndex = *sceneNode.mesh;
+			std::unique_ptr<StaticMeshComponent> mesh = std::make_unique<StaticMeshComponent>();
+			mesh->SetStaticMesh(model.meshes[meshIndex]);
+
+			std::shared_ptr<const Material> material = model.meshMaterials[meshIndex];
+			if (!materialOverrides.empty() && materialOverrides[meshIndex] != nullptr)
+			{
+				material = materialOverrides[meshIndex];
+			}
+			mesh->SetMaterial(std::move(material));
+			newNodeObject->AddComponent(std::move(mesh));
+		}
+
+		GameObject* nodeObject = world.AddGameObject(std::move(newNodeObject));
+		if (nodeObject == nullptr)
+		{
+			// 아직 루트 아래에 연결하기 전이라 루트 삭제로 함께 지워지지 않는다.
+			for (GameObject* createdObject : nodeObjects)
+			{
+				if (createdObject != nullptr)
+				{
+					world.DestroyGameObject(createdObject);
+				}
+			}
+			return false;
+		}
+		nodeObjects.push_back(nodeObject);
+	}
+
+	// SetParent는 월드에 등록된 객체끼리만 연결할 수 있다.
+	for (std::size_t i = 0; i < model.sceneNodes.size(); ++i)
+	{
+		// GameObject를 만든 노드의 부모 노드에는 항상 GameObject가 있다. 부모가 뼈였다면 이 노드도 건너뛰었다.
+		if (nodeObjects[i] == nullptr) { continue; }
+
+		const std::optional<std::size_t>& parentIndex = model.sceneNodes[i].parent;
+		GameObject* parent = parentIndex.has_value() ? nodeObjects[*parentIndex] : &root;
+		nodeObjects[i]->SetParent(parent);
+	}
+
+	// 클립이 있으면 재생 컴포넌트를 붙이고 노드 연결까지만 한다. 무엇을 재생할지는 게임 코드가 Play로 정한다.
+	// 스킨 연결이 포즈를 읽도록 주소를 남긴다. 클립이 없으면 nullptr이며 스킨은 원래 값을 쓴다.
+	const AnimationComponent* animation = nullptr;
+	if (!model.animations.empty())
+	{
+		std::vector<TransformComponent*> nodeTransforms;
+		nodeTransforms.reserve(nodeObjects.size());
+		for (GameObject* nodeObject : nodeObjects)
+		{
+			// GameObject가 없는 노드(뼈)는 nullptr로 둔다. 재생 컴포넌트는 그 노드 값을 포즈에만 적는다.
+			nodeTransforms.push_back(nodeObject != nullptr ? nodeObject->GetComponent<TransformComponent>() : nullptr);
+		}
+
+		// 원래 자세는 SetModel이 모델 배치표에서 채운다. SetModel이 노드 연결을 비우므로 연결은 그 뒤에 넣는다.
+		std::unique_ptr<AnimationComponent> animationComponent = std::make_unique<AnimationComponent>();
+		animationComponent->SetModel(modelAsset);
+		// 목록을 모델 노드 수로 만들었으므로 성공해야 한다. 실패하면 호출자가 루트와 함께 만든 노드를 지운다.
+		if (!animationComponent->SetNodeTransforms(std::move(nodeTransforms)))
+		{
+			Log::Write(LogLevel::Error, "Level", std::format("{}: animation node list does not match the model", root.GetName()));
+			return false;
+		}
+		animation = animationComponent.get();
+		root.AddComponent(std::move(animationComponent));
+	}
+
+	// 스킨이 붙은 메시 노드의 GameObject에 스킨 연결을 붙인다.
+	for (std::size_t i = 0; i < model.sceneNodes.size(); ++i)
+	{
+		if (nodeObjects[i] == nullptr || !model.sceneNodes[i].skin.has_value()) { continue; }
+
+		std::unique_ptr<SkinComponent> skin = std::make_unique<SkinComponent>();
+		skin->SetSkin(modelAsset, i, animation);
+		nodeObjects[i]->AddComponent(std::move(skin));
+	}
+
+	// 호출자가 노드 번호로 객체를 찾을 수 있게 넘긴다.
+	outNodeObjects = std::move(nodeObjects);
+	return true;
+}
+
+std::optional<Prefab> CreatePrefabFromWorld(const World& world, const GameObject& root)
+{
+	// CaptureWorld가 실패 원인을 로그로 남긴다.
+	std::optional<SceneSnapshot> snapshot = CaptureWorld(world);
+	if (!snapshot.has_value()) { return std::nullopt; }
+	return Prefab{ std::move(snapshot->objects), root.GetObjectID() };
+}
+
+std::optional<Prefab> CreateModelPrefab(const std::shared_ptr<const Model>& model, const std::vector<std::shared_ptr<const Material>>& materialOverrides)
+{
+	if (model == nullptr)
+	{
+		Log::Write(LogLevel::Error, "Prefab", "cannot create a prefab without a model");
+		return std::nullopt;
+	}
+	// BuildModelHierarchy가 메시 번호로 바로 꺼내므로 길이를 먼저 확인한다.
+	if (!materialOverrides.empty() && materialOverrides.size() != model->meshes.size())
+	{
+		Log::Write(LogLevel::Error, "Prefab", std::format("{}: material override count does not match mesh count", model->GetName()));
+		return std::nullopt;
+	}
+
+	// 객체를 만들어 찍기만 하는 World다. 그리지 않으며 함수가 끝나면 객체와 함께 사라진다.
+	World builder;
+	GameObject* root = builder.CreateGameObject(model->GetName(), Transform{});
+	std::vector<GameObject*> nodeObjects;
+	if (root == nullptr || !BuildModelHierarchy(*root, model, materialOverrides, nodeObjects))
+	{
+		Log::Write(LogLevel::Error, "Prefab", std::format("{}: could not build the model hierarchy", model->GetName()));
+		return std::nullopt;
+	}
+
+	std::optional<Prefab> prefab = CreatePrefabFromWorld(builder, *root);
+	if (!prefab.has_value()) { return std::nullopt; }
+
+	// 임시 World가 뽑은 무작위 ID를 모델 경로와 노드 번호로 정한 원본 ID로 바꾼다.
+	// 불러올 때마다 같은 원본 ID가 나와야 인스턴스와 Override가 Prefab 안 객체를 가리킬 수 있다.
+	// 경로는 대소문자를 맞춘 키를 써서, 같은 모델을 다른 대소문자로 적어도 같은 ID가 나오게 한다.
+	const std::string modelKey = Paths::MakeAssetKey(model->GetPath());
+	std::unordered_map<ObjectID, ObjectID> sourceIDs;
+	sourceIDs.emplace(root->GetObjectID(), ObjectID::CreateFromName(std::format("{}|root", modelKey)));
+	for (std::size_t i = 0; i < nodeObjects.size(); ++i)
+	{
+		if (nodeObjects[i] != nullptr)
+		{
+			sourceIDs.emplace(nodeObjects[i]->GetObjectID(), ObjectID::CreateFromName(std::format("{}|node{}", modelKey, i)));
+		}
+	}
+
+	// 해시를 계산하지 못하면 무효 ID가 나온다. 무효 ID로는 객체를 등록할 수 없어 실패시킨다.
+	const bool hasInvalidID = std::any_of(sourceIDs.begin(), sourceIDs.end(), [](const std::pair<const ObjectID, ObjectID>& pair) { return !pair.second.IsValid(); });
+	if (hasInvalidID)
+	{
+		Log::Write(LogLevel::Error, "Prefab", std::format("{}: could not create source object IDs", model->GetName()));
+		return std::nullopt;
+	}
+
+	ReplaceObjectIDs(prefab->objects, sourceIDs);
+	prefab->rootObjectID = sourceIDs.at(root->GetObjectID());
+	return prefab;
+}
+
+bool SavePrefabFile(const std::filesystem::path& path, const Prefab& prefab, AssetManager& assets)
+{
+	const std::string context = PathToText(path);
+
+	// JSON 트리를 먼저 모두 만든다. 에셋 참조를 저장할 수 없으면 파일을 건드리기 전에 실패한다.
+	rapidjson::Document document(rapidjson::kObjectType);
+	rapidjson::Document::AllocatorType& allocator = document.GetAllocator();
+	const std::string rootText = prefab.rootObjectID.ToString();
+	document.AddMember("rootObject", rapidjson::Value(rootText.c_str(), static_cast<rapidjson::SizeType>(rootText.size()), allocator), allocator);
+	rapidjson::Value objects;
+	if (!WriteGameObjects(prefab.objects, assets, allocator, objects, context)) { return false; }
+	document.AddMember("objects", objects, allocator);
+
+	return WriteJsonFile(path, document, context);
+}
+
+std::optional<Prefab> LoadPrefabFile(const std::filesystem::path& path, AssetManager& assets)
+{
+	const std::string context = PathToText(path);
+	rapidjson::Document document;
+	if (!ReadJsonFile(path, document, context)) { return std::nullopt; }
+
+	// 맨 위는 rootObject와 objects 두 항목만 있어야 한다. 항목이 둘이고 둘 다 찾으면 다른 이름은 끼어 있을 수 없다.
+	// 형식 번호는 두지 않는다. 구조가 바뀌면 옛 파일은 이 검사들로 실패하고, 파일을 한꺼번에 다시 저장해 맞춘다.
+	if (!document.IsObject() || document.MemberCount() != 2)
+	{
+		LogPrefabFileError(context, "top level must be an object with only rootObject and objects");
+		return std::nullopt;
+	}
+	const auto rootJson = document.FindMember("rootObject");
+	const auto objectsJson = document.FindMember("objects");
+	if (rootJson == document.MemberEnd() || objectsJson == document.MemberEnd())
+	{
+		LogPrefabFileError(context, "top level must have rootObject and objects");
+		return std::nullopt;
+	}
+
+	const std::optional<ObjectID> rootObjectID = rootJson->value.IsString() ? ObjectID::Parse(std::string_view(rootJson->value.GetString(), rootJson->value.GetStringLength())) : std::nullopt;
+	if (!rootObjectID.has_value())
+	{
+		LogPrefabFileError(context, "rootObject must be a valid ObjectID string");
+		return std::nullopt;
+	}
+
+	std::optional<std::vector<GameObjectSnapshot>> objects = ReadGameObjects(objectsJson->value, assets, context);
+	if (!objects.has_value()) { return std::nullopt; }
+
+	// 루트는 목록 안에 있어야 하고 누구의 자식도 아니어야 한다. 놓을 때 루트의 로컬 Transform을 월드 Transform으로 쓰기 때문이다.
+	// ID 중복은 ReadGameObjects가, 목록 밖을 가리키는 자식이나 참조는 놓을 때 복원이 거절한다.
+	const bool hasRoot = std::any_of(objects->begin(), objects->end(), [&rootObjectID](const GameObjectSnapshot& object) { return object.objectID == *rootObjectID; });
+	if (!hasRoot)
+	{
+		LogPrefabFileError(context, "rootObject is not in objects");
+		return std::nullopt;
+	}
+	for (const GameObjectSnapshot& object : *objects)
+	{
+		const bool isParentOfRoot = std::find(object.childObjectIDs.begin(), object.childObjectIDs.end(), *rootObjectID) != object.childObjectIDs.end();
+		if (isParentOfRoot)
+		{
+			LogPrefabFileError(context, std::format("rootObject is a child of {}", object.name));
+			return std::nullopt;
+		}
+	}
+
+	return Prefab{ std::move(*objects), *rootObjectID };
+}
+
+bool ExpandPrefabInstances(std::vector<GameObjectSnapshot>& objects, AssetManager& assets, std::string_view context)
+{
+	std::vector<GameObjectSnapshot> expanded;
+	expanded.reserve(objects.size());
+	for (GameObjectSnapshot& entry : objects)
+	{
+		if (!entry.prefabInstance.has_value())
+		{
+			expanded.push_back(std::move(entry));
+			continue;
+		}
+
+		const std::string entryContext = std::format("{}: instance {} ({})", context, entry.name, entry.prefabInstance->prefabPath);
+
+		// 1) 원본을 불러온다. 캐시된 원본은 이미 펼쳐져 있으므로 중첩 인스턴스도 이 한 번으로 끝난다.
+		//    순환 참조는 LoadPrefab이 찾아 실패한다.
+		const std::shared_ptr<const Prefab> prefab = assets.LoadPrefab(entry.prefabInstance->prefabPath);
+		if (prefab == nullptr)
+		{
+			LogPrefabFileError(entryContext, "could not load the prefab");
+			return false;
+		}
+
+		// 2) 인스턴스 객체 목록을 만든다. 루트는 항목 ID를 받아 맨 앞에 오고, 루트에 인스턴스 표시가 붙는다.
+		std::optional<std::vector<GameObjectSnapshot>> inner = MakeInstanceObjects(*prefab, entry.objectID);
+		if (!inner.has_value())
+		{
+			LogPrefabFileError(entryContext, "prefab root is not in its objects");
+			return false;
+		}
+
+		// 3) 원본과 다르게 저장한 값을 넣는다. 배치보다 먼저 넣어 루트 Transform은 항상 항목의 transform이 정하게 한다.
+		ApplyPrefabOverrides(*inner, *prefab, entry.objectID, entry.prefabInstance->overrides, entryContext);
+
+		// 4) 루트에 항목의 이름, 배치, 추가 자식을 넣는다. 추가 자식은 원본 루트의 자식 뒤에 온다.
+		GameObjectSnapshot& root = inner->front();
+		root.name = entry.name;
+		if (!SetSnapshotTransform(root, entry.prefabInstance->transform))
+		{
+			LogPrefabFileError(entryContext, "prefab root has no TransformComponent");
+			return false;
+		}
+		root.childObjectIDs.insert(root.childObjectIDs.end(), entry.childObjectIDs.begin(), entry.childObjectIDs.end());
+
+		// 5) 항목 자리에 루트와 안쪽 객체를 차례로 둔다.
+		for (GameObjectSnapshot& object : *inner)
+		{
+			expanded.push_back(std::move(object));
+		}
+	}
+
+	objects = std::move(expanded);
+	return true;
+}
+
+bool CollapsePrefabInstances(std::vector<GameObjectSnapshot>& objects, AssetManager& assets, std::string_view context)
+{
+	// 표시가 붙은 루트 하나와, 원본 Prefab에서 계산한 그 인스턴스의 안쪽 객체 ID들이다.
+	struct InstanceRoot
+	{
+		std::size_t index;
+		std::string prefabPath;
+		// 안쪽 ID 계산과 Override 비교에 함께 쓰는 원본이다. 캐시와 함께 소유한다.
+		std::shared_ptr<const Prefab> prefab;
+		std::unordered_set<ObjectID> innerIDs;
+	};
+
+	// 1) 표시가 붙은 루트마다 원본을 불러와 안쪽 객체 ID를 계산한다. 놓을 때와 같은 "루트 ID|원본 ID" 규칙이다.
+	std::vector<InstanceRoot> roots;
+	for (std::size_t index = 0; index < objects.size(); ++index)
+	{
+		const GameObjectSnapshot& object = objects[index];
+		const ComponentSnapshot* marker = FindComponentSnapshot(object, "PrefabInstanceComponent");
+		if (marker == nullptr) { continue; }
+
+		const std::string objectContext = std::format("{}: {}", context, object.name);
+		const std::string* prefabPath = FindFieldValue<std::string>(*marker, "prefabPath");
+		if (prefabPath == nullptr || prefabPath->empty())
+		{
+			LogPrefabFileError(objectContext, "PrefabInstanceComponent has no prefabPath");
+			return false;
+		}
+		const std::shared_ptr<const Prefab> prefab = assets.LoadPrefab(*prefabPath);
+		if (prefab == nullptr)
+		{
+			LogPrefabFileError(objectContext, std::format("could not load the prefab {}", *prefabPath));
+			return false;
+		}
+
+		InstanceRoot& root = roots.emplace_back(InstanceRoot{ index, *prefabPath, prefab, {} });
+		for (const GameObjectSnapshot& source : prefab->objects)
+		{
+			if (source.objectID != prefab->rootObjectID)
+			{
+				root.innerIDs.insert(ObjectID::CreateFromName(object.objectID.ToString() + "|" + source.objectID.ToString()));
+			}
+		}
+	}
+
+	// 2) 다른 인스턴스 안쪽에 있는 루트(중첩 인스턴스)는 바깥을 접을 때 함께 빠지므로 건너뛴다. 바깥 루트의 안쪽 ID를 모아 뺄 목록을 만든다.
+	std::vector<const InstanceRoot*> outerRoots;
+	std::unordered_set<ObjectID> removedIDs;
+	for (const InstanceRoot& root : roots)
+	{
+		const ObjectID rootID = objects[root.index].objectID;
+		const bool isNested = std::any_of(roots.begin(), roots.end(), [rootID](const InstanceRoot& other) { return other.innerIDs.contains(rootID); });
+		if (isNested) { continue; }
+
+		outerRoots.push_back(&root);
+		removedIDs.insert(root.innerIDs.begin(), root.innerIDs.end());
+	}
+
+	// 3) 뺄 객체 아래에 원본에 없는 객체가 붙어 있으면 실패한다. 그대로 쓰면 그 객체의 부모 정보가 파일에서 사라져 다시 열면 루트가 된다.
+	for (const GameObjectSnapshot& object : objects)
+	{
+		if (!removedIDs.contains(object.objectID)) { continue; }
+
+		const bool hasAddedChild = std::any_of(object.childObjectIDs.begin(), object.childObjectIDs.end(), [&removedIDs](ObjectID child) { return !removedIDs.contains(child); });
+		if (hasAddedChild)
+		{
+			LogPrefabFileError(std::format("{}: {}", context, object.name), "an object attached inside a prefab instance cannot be saved yet");
+			return false;
+		}
+	}
+
+	// 4) 바깥 루트마다 원본과 다른 값을 Override로 모은 뒤 인스턴스 항목으로 바꾼다. 원본에 없는 자식(나중에 붙인 객체)만 children에 남긴다.
+	//    비교는 안쪽 객체를 빼기 전에 해야 하므로 5) 앞에서 한다. ID에서 지금 객체 위치로 가는 표로 같은 ID의 객체를 찾는다.
+	std::unordered_map<ObjectID, std::size_t> indexByID;
+	indexByID.reserve(objects.size());
+	for (std::size_t index = 0; index < objects.size(); ++index)
+	{
+		indexByID.emplace(objects[index].objectID, index);
+	}
+	for (const InstanceRoot* root : outerRoots)
+	{
+		GameObjectSnapshot& object = objects[root->index];
+		const std::string objectContext = std::format("{}: {}", context, object.name);
+		const std::optional<Transform> transform = GetSnapshotTransform(object);
+		if (!transform.has_value())
+		{
+			LogPrefabFileError(objectContext, "prefab instance root has no TransformComponent values");
+			return false;
+		}
+		std::optional<std::vector<PrefabOverrideSnapshot>> overrides = CollectPrefabOverrides(objects, indexByID, *root->prefab, object.objectID);
+		if (!overrides.has_value())
+		{
+			LogPrefabFileError(objectContext, "prefab root is not in its objects");
+			return false;
+		}
+		object.prefabInstance = PrefabInstanceSnapshot{ root->prefabPath, *transform, std::move(*overrides) };
+		object.components.clear();
+		std::erase_if(object.childObjectIDs, [&removedIDs](ObjectID child) { return removedIDs.contains(child); });
+	}
+
+	// 5) 안쪽 객체를 뺀다. 불러올 때 펼치기가 같은 ID로 다시 만든다.
+	std::erase_if(objects, [&removedIDs](const GameObjectSnapshot& object) { return removedIDs.contains(object.objectID); });
 	return true;
 }

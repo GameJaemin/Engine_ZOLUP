@@ -12,13 +12,14 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
 class AudioClip;
 class Font;
 class Material;
-struct PrefabObjects;
+struct Prefab;
 class StaticMesh;
 class Texture;
 enum class TextureFormat;
@@ -192,12 +193,15 @@ private:
 public:
 	/**
 	 * 저장소 루트 기준 UTF-8 상대 경로에서 프리팹을 불러오고 같은 경로 요청에 재사용한다.
-	 * .gltf 경로는 그 모델을 임시 World에 펼쳐 찍은 결과를, 그 밖의 경로는 Prefab 파일(LoadPrefabFile)을 읽은 결과를 돌려준다.
+	 * .gltf 경로는 그 모델을 임시 World에 펼쳐 찍은 결과를, 그 밖의 경로는 Prefab 파일(LoadPrefabFile)을 읽고 인스턴스를 펼친 결과를 돌려준다.
+	 * 인스턴스가 순환하면(불러오는 중인 Prefab을 다시 요청하면) 실패한다.
 	 * glTF는 임시 World를 쓰므로 JoltRuntime 초기화 뒤 메인 스레드에서 부른다. 읽기나 참조된 에셋 로드에 실패하면 nullptr를 반환한다.
 	 */
-	[[nodiscard]] std::shared_ptr<const PrefabObjects> LoadPrefab(std::string_view relativePath);
+	[[nodiscard]] std::shared_ptr<const Prefab> LoadPrefab(std::string_view relativePath);
 
 private:
 	// 파일 경로 키에서 그 파일을 완성된 객체 상태로 바꾼 결과로 가는 캐시다.
-	std::unordered_map<std::string, std::shared_ptr<const PrefabObjects>> prefabs;
+	std::unordered_map<std::string, std::shared_ptr<const Prefab>> prefabs;
+	// 지금 불러오는 중인 Prefab의 캐시 키다. 인스턴스가 자기 자신을 다시 담는 순환을 찾는다. 불러오기가 끝나면 성공과 실패 모두 빠진다.
+	std::unordered_set<std::string> loadingPrefabs;
 };
