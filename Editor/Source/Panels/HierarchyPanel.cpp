@@ -1,17 +1,29 @@
 #include "HierarchyPanel.h"
 
+#include "Core/Log.h"
+#include "Core/Math/Transform.h"
 #include "EditorSelection.h"
 #include "GameObject.h"
 #include "World.h"
 
 #include <imgui.h>
 
+#include <format>
 #include <memory>
 
 void HierarchyPanel::Draw(World& world, EditorSelection& selection) const
 {
 	if (ImGui::Begin(WindowName))
 	{
+		if (ImGui::Button("Create Empty"))
+		{
+			GameObject* object = world.CreateGameObject("Empty Object", Transform{});
+			if (object != nullptr)
+			{
+				selection.Select(object);
+			}
+		}
+
 		for (const std::unique_ptr<GameObject>& object : world.GetGameObjects())
 		{
 			if (object->GetParent() != nullptr) { continue; }
@@ -55,6 +67,16 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 	if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
 	{
 		selection.Select(&gameObject);
+	}
+
+	if (ImGui::BeginPopupContextItem())
+	{
+		// 삭제 예정으로만 표시한다. 실제 삭제는 호출자가 목록 순회를 마친 뒤 DestroyPendingGameObjects로 한다.
+		if (ImGui::MenuItem("Delete") && !gameObject.Destroy())
+		{
+			Log::Write(LogLevel::Warning, "Editor", std::format("Could not delete {}", gameObject.GetName()));
+		}
+		ImGui::EndPopup();
 	}
 
 	if (isOpen)
