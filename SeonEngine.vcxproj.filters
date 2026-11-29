@@ -891,4 +891,18 @@
     <ClInclude Include="Game\Source\BabyDoll\StitchVisualComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\ChapterTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
   </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\BabyDollAudio.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\BabyDollAudio.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClInclude Include="Game\Source\BabyDoll\SoundVariation.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClInclude Include="Game\Source\BabyDoll\SoundscapeMix.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClInclude Include="Game\Source\BabyDoll\SpatialAudioTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClInclude Include="Game\Source\BabyDoll\BabyDollAudioTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClInclude Include="Engine\Source\Audio\SoundPlaybackOptions.h"><Filter>Engine\Source\Audio</Filter></ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\CheckpointWriter.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\CheckpointWriter.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClInclude Include="Game\Source\BabyDoll\CheckpointWriterTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+  </ItemGroup>
 </Project>

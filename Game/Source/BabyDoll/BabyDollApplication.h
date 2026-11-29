@@ -8,6 +8,7 @@
 #include "DoorComponent.h"
 #include "StitchBrainComponent.h"
 #include "HeartComponent.h"
+#include "BabyDollAudio.h"
 
 #include "IApplication.h"
 #include "ObjectID.h"
@@ -39,6 +40,7 @@ class TraversalComponent;
 class HandInventoryComponent;
 class ObjectSoundComponent;
 class StitchVisualComponent;
+class CheckpointWriter;
 
 struct PrototypeCheckpoint
 {
@@ -99,6 +101,8 @@ private:
 	Engine* engine = nullptr;
 	std::unique_ptr<World> world;
 	PrototypeConfig config;
+	BabyDollAudio audio;
+	std::unique_ptr<CheckpointWriter> checkpointWriter;
 	PrototypeInputAdapter inputAdapter;
 	GameplaySpace space;
 	PhysicsProps physicsProps;
@@ -158,6 +162,8 @@ private:
 	Vector3 previousMonsterPosition;
 	float previousMonsterYaw = 180.0f;
 	float monsterAnimationSpeed = 0.0f;
+	float audioObstructionTimer = 0.0f;
+	bool monsterAudioOccluded = false;
 	bool monsterLocomoting = false;
 	int occupiedTable = -1;
 	float accumulator = 0.0f;

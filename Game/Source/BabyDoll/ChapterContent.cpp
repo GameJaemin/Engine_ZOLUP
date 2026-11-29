@@ -79,6 +79,7 @@ bool BabyDollApplication::BuildChapter()
 
 void BabyDollApplication::TeleportForTest(const Vector3& position)
 {
+	audio.Reset();
 	traversal->Reset(config.hangDuration); player->Reset(position); previousPlayerPosition=position; previousPlayerYaw=0.0f;
 	doll->Reset(position); orbit->Reset(position+Vector3{0.0f,160.0f,0.0f},0.0f,config);
 	inspect=paused=false; SetCaptured(true);

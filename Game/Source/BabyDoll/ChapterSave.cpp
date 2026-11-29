@@ -1,5 +1,6 @@
 #include "BabyDollApplication.h"
 #include "CheckpointIO.h"
+#include "CheckpointWriter.h"
 #include "HandInventoryComponent.h"
 #include "TraversalComponent.h"
 #include "PlayerMoveComponent.h"
@@ -9,7 +10,7 @@
 void BabyDollApplication::ClearCheckpointFile()
 {
 	std::filesystem::path path;
-	if (Paths::GetAbsolutePath("Binaries/BabyDollSave/checkpoint.json",path)) { std::error_code error; std::filesystem::remove(path,error); }
+	if (checkpointWriter && Paths::GetAbsolutePath("Binaries/BabyDollSave/checkpoint.json",path)) { checkpointWriter->Clear(path); }
 }
 
 void BabyDollApplication::SaveCheckpoint()
@@ -20,7 +21,7 @@ void BabyDollApplication::SaveCheckpoint()
 	checkpoint.monster=brain->Capture(); checkpoint.heart=heart->Capture(); checkpoint.soundSequence=hearing->GetSequence();
 	checkpoint.tables={tables[0]->Capture(),tables[1]->Capture()}; checkpoint.props=physicsProps.Capture(*world);
 	std::filesystem::path path;
-	if (Paths::GetAbsolutePath("Binaries/BabyDollSave/checkpoint.json",path) && WritePrototypeCheckpoint(path,checkpoint)) { toast="Checkpoint saved"; toastTime=2.0f; }
+	if (checkpointWriter && Paths::GetAbsolutePath("Binaries/BabyDollSave/checkpoint.json",path) && checkpointWriter->Save(path,checkpoint)) { toast="Saving checkpoint..."; toastTime=2.0f; }
 	else { Log::Write(LogLevel::Error,"BabyDoll","Checkpoint is kept in memory; disk write failed"); }
 }
 

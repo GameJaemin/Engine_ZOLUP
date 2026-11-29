@@ -1,9 +1,11 @@
-﻿#include "PlayingSound.h"
+#include "PlayingSound.h"
 
 #include "AudioClip.h"
+#include "SoundPlaybackOptions.h"
 #include "Core/Math/Vector3.h"
 
 #include <cstdint>
+#include <cmath>
 #include <span>
 #include <utility>
 
@@ -25,19 +27,35 @@ PlayingSound::~PlayingSound()
 	}
 }
 
-bool PlayingSound::Start(ma_engine& engine)
+bool PlayingSound::Start(ma_engine& engine, const SoundPlaybackOptions& options)
 {
+	if (!options.IsValid()) { return false; }
 	if (!InitializeSound(engine, MA_SOUND_FLAG_NO_SPATIALIZATION)) { return false; }
 
+	ma_sound_set_volume(&sound, 1.0f);
+	ma_sound_set_fade_in_milliseconds(&sound, options.volume, options.volume, 0);
+	ma_sound_set_looping(&sound, options.looping ? MA_TRUE : MA_FALSE);
+	ma_sound_set_pitch(&sound, options.pitch);
 	return ma_sound_start(&sound) == MA_SUCCESS;
 }
 
-bool PlayingSound::Start(ma_engine& engine, const Vector3& audioPosition, float minDistanceMeters)
+bool PlayingSound::Start(ma_engine& engine, const Vector3& audioPosition, float minDistanceMeters, const SoundPlaybackOptions& options)
 {
+	if (!options.IsValid()) { return false; }
 	if (!InitializeSound(engine, 0)) { return false; }
 
+	ma_sound_set_volume(&sound, 1.0f);
+	ma_sound_set_fade_in_milliseconds(&sound, options.volume, options.volume, 0);
+	ma_sound_set_looping(&sound, options.looping ? MA_TRUE : MA_FALSE);
+	ma_sound_set_pitch(&sound, options.pitch);
 	SetPosition(audioPosition);
 	ma_sound_set_min_distance(&sound, minDistanceMeters);
+	if (options.maxDistanceCm > 0.0f)
+	{
+		ma_sound_set_attenuation_model(&sound, ma_attenuation_model_linear);
+		ma_sound_set_max_distance(&sound, options.maxDistanceCm * 0.01f);
+		ma_sound_set_rolloff(&sound, 1.0f);
+	}
 	return ma_sound_start(&sound) == MA_SUCCESS;
 }
 
@@ -69,6 +87,13 @@ bool PlayingSound::SetPosition(const Vector3& audioPosition)
 	if (!isSoundInitialized) { return false; }
 
 	ma_sound_set_position(&sound, audioPosition.x, audioPosition.y, audioPosition.z);
+	return true;
+}
+
+bool PlayingSound::SetVolume(float volume, float fadeSeconds)
+{
+	if (!isSoundInitialized || !std::isfinite(volume) || volume < 0.0f || volume > 1.0f || !std::isfinite(fadeSeconds) || fadeSeconds < 0.0f || fadeSeconds > 2.0f) { return false; }
+	ma_sound_set_fade_in_milliseconds(&sound, -1.0f, volume, static_cast<ma_uint64>(fadeSeconds * 1000.0f));
 	return true;
 }
 

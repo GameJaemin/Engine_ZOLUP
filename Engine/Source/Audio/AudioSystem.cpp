@@ -60,34 +60,45 @@ void AudioSystem::Shutdown()
 	Log::Write(LogLevel::Info, "Audio", "Audio engine shut down");
 }
 
-std::optional<SoundID> AudioSystem::PlaySound2D(std::shared_ptr<const AudioClip> clip)
+std::optional<SoundID> AudioSystem::PlaySound2D(std::shared_ptr<const AudioClip> clip, const SoundPlaybackOptions& options)
 {
-	if (!audioEngine || !clip || nextSoundID == 0) { return std::nullopt; }
+	if (!audioEngine || !clip || nextSoundID == 0 || !options.IsValid()) { return std::nullopt; }
 
 	const SoundID soundID{ nextSoundID };
 	std::unique_ptr<PlayingSound> sound = std::make_unique<PlayingSound>(std::move(clip), soundID);
-	if (!sound->Start(*audioEngine)) { return std::nullopt; }
+	if (!sound->Start(*audioEngine, options)) { return std::nullopt; }
 
 	playingSounds.push_back(std::move(sound));
 	++nextSoundID;
 	return soundID;
 }
 
-std::optional<SoundID> AudioSystem::PlaySoundAtLocation(std::shared_ptr<const AudioClip> clip, const Vector3& position, float minDistanceCm)
+std::optional<SoundID> AudioSystem::PlaySoundAtLocation(std::shared_ptr<const AudioClip> clip, const Vector3& position, float minDistanceCm, const SoundPlaybackOptions& options)
 {
-	if (!audioEngine || !clip || nextSoundID == 0) { return std::nullopt; }
+	if (!audioEngine || !clip || nextSoundID == 0 || !options.IsValid()) { return std::nullopt; }
+	if (!std::isfinite(position.x) || !std::isfinite(position.y) || !std::isfinite(position.z)) { return std::nullopt; }
 
 	const float minDistanceMeters = minDistanceCm * centimetersToMeters;
 	if (!std::isfinite(minDistanceMeters) || minDistanceMeters <= 0.0f) { return std::nullopt; }
+	if (options.maxDistanceCm > 0.0f && options.maxDistanceCm <= minDistanceCm) { return std::nullopt; }
 
 	const Vector3 audioPosition = ToAudioPosition(position);
 	const SoundID soundID{ nextSoundID };
 	std::unique_ptr<PlayingSound> sound = std::make_unique<PlayingSound>(std::move(clip), soundID);
-	if (!sound->Start(*audioEngine, audioPosition, minDistanceMeters)) { return std::nullopt; }
+	if (!sound->Start(*audioEngine, audioPosition, minDistanceMeters, options)) { return std::nullopt; }
 
 	playingSounds.push_back(std::move(sound));
 	++nextSoundID;
 	return soundID;
+}
+
+bool AudioSystem::IsSoundPlaying(SoundID soundID) const
+{
+	for (const std::unique_ptr<PlayingSound>& sound : playingSounds)
+	{
+		if (sound->GetSoundID() == soundID) { return !sound->HasEnded(); }
+	}
+	return false;
 }
 
 void AudioSystem::StopSound(SoundID soundID)
@@ -110,6 +121,14 @@ void AudioSystem::SetSoundLocation(SoundID soundID, const Vector3& position)
 
 		sound->SetPosition(ToAudioPosition(position));
 		return;
+	}
+}
+
+void AudioSystem::SetSoundVolume(SoundID soundID, float volume, float fadeSeconds)
+{
+	for (const std::unique_ptr<PlayingSound>& sound : playingSounds)
+	{
+		if (sound->GetSoundID() == soundID) { sound->SetVolume(volume, fadeSeconds); return; }
 	}
 }
 

@@ -13,6 +13,9 @@
 #include "PoseAnimatorComponent.h"
 #include "VoxelDollComponent.h"
 #include "ChapterTests.h"
+#include "BabyDollAudioTests.h"
+#include "CheckpointWriterTests.h"
+#include "SpatialAudioTests.h"
 #include "AssetManager.h"
 #include "Component/AnimationComponent.h"
 #include "Component/StaticMeshComponent.h"
@@ -46,6 +49,10 @@ namespace PrototypeTests
 		};
 		PrototypeConfig config;
 		RunChapterTests(check);
+		std::filesystem::path checkpointTestDirectory;
+		if (Paths::GetAbsolutePath("Intermediate/BabyDoll/Tests", checkpointTestDirectory)) { RunCheckpointWriterTests(checkpointTestDirectory, check); }
+		RunBabyDollAudioTests(check);
+		RunSpatialAudioTests(check);
 		InputState rawInput;
 		rawInput.PressKey(Key::S);
 		rawInput.PressKey(Key::Period);

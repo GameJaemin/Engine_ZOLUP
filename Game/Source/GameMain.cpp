@@ -14,6 +14,10 @@ int wmain(int argc, wchar_t* argv[])
 	for (int index = 1; index < argc; ++index)
 	{
 		const std::wstring_view argument(argv[index]);
+		if (argument == L"--babydoll-audio-test")
+		{
+			return RunBabyDollAudioPreview();
+		}
 		if (argument == L"--babydoll-test")
 		{
 			return PrototypeTests::Run();

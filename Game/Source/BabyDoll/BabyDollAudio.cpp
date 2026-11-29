@@ -1,0 +1,399 @@
+#include "BabyDollAudio.h"
+
+#include "AssetManager.h"
+#include "Audio/AudioClip.h"
+#include "Audio/AudioSystem.h"
+#include "Core/Log.h"
+#include "Paths.h"
+
+#include <rapidjson/document.h>
+
+#include <algorithm>
+#include <cmath>
+#include <fstream>
+#include <iterator>
+#include <utility>
+
+bool BabyDollAudio::Initialize(AudioSystem& system)
+{
+	Shutdown();
+	std::filesystem::path path;
+	if (!Paths::GetAbsolutePath("Game/Content/BabyDoll/Config/AudioCues.json", path)) { return false; }
+	std::ifstream file(path);
+	if (!file) { return false; }
+	const std::string json((std::istreambuf_iterator<char>(file)), {});
+	rapidjson::Document document;
+	document.Parse(json.c_str());
+	if (document.HasParseError() || !document.IsObject()) { return false; }
+	std::unordered_map<std::string, BabyDollSoundCue> candidate;
+	for (rapidjson::Value::ConstMemberIterator member = document.MemberBegin(); member != document.MemberEnd(); ++member)
+	{
+		const rapidjson::Value& row = member->value;
+		if (!row.IsObject() || !row.HasMember("files") || !row["files"].IsArray() || row["files"].Empty()) { return false; }
+		BabyDollSoundCue cue;
+		const std::pair<const char*, float*> fields[] = { {"volumeMin", &cue.volumeMin}, {"volumeMax", &cue.volumeMax}, {"pitchMin", &cue.pitchMin}, {"pitchMax", &cue.pitchMax}, {"minDistanceCm", &cue.minDistanceCm} };
+		for (const std::pair<const char*, float*>& field : fields)
+		{
+			if (!row.HasMember(field.first) || !row[field.first].IsNumber()) { return false; }
+			*field.second = row[field.first].GetFloat();
+		}
+		if (!SoundPlaybackOptions{cue.volumeMin, cue.pitchMin}.IsValid() || !SoundPlaybackOptions{cue.volumeMax, cue.pitchMax}.IsValid()) { return false; }
+		if (cue.volumeMin > cue.volumeMax || cue.pitchMin > cue.pitchMax || !std::isfinite(cue.minDistanceCm) || cue.minDistanceCm <= 0.0f) { return false; }
+		if (!row.HasMember("spatial") || !row["spatial"].IsBool()) { return false; }
+		cue.spatial = row["spatial"].GetBool();
+		if (row.HasMember("followsMonster"))
+		{
+			if (!row["followsMonster"].IsBool()) { return false; }
+			cue.followsMonster = row["followsMonster"].GetBool();
+		}
+		if (cue.followsMonster && !cue.spatial) { return false; }
+		if (row.HasMember("bus"))
+		{
+			if (!row["bus"].IsString()) { return false; }
+			const std::string_view bus = row["bus"].GetString();
+			if (bus == "player") { cue.bus = BabyDollSoundBus::Player; }
+			else if (bus == "threat") { cue.bus = BabyDollSoundBus::Threat; }
+			else if (bus == "world") { cue.bus = BabyDollSoundBus::World; }
+			else if (bus == "heart") { cue.bus = BabyDollSoundBus::Heart; }
+			else if (bus == "room") { cue.bus = BabyDollSoundBus::Room; }
+			else if (bus == "impact") { cue.bus = BabyDollSoundBus::Impact; }
+			else { return false; }
+		}
+		if (row.HasMember("looping"))
+		{
+			if (!row["looping"].IsBool()) { return false; }
+			cue.looping = row["looping"].GetBool();
+			if (cue.looping && cue.bus != BabyDollSoundBus::Room) { return false; }
+		}
+		for (const std::pair<const char*, float*>& field : {std::pair{"cooldownSeconds", &cue.cooldownSeconds}, std::pair{"delaySeconds", &cue.delaySeconds}})
+		{
+			if (!row.HasMember(field.first)) { continue; }
+			if (!row[field.first].IsNumber()) { return false; }
+			*field.second = row[field.first].GetFloat();
+			if (!std::isfinite(*field.second) || *field.second < 0.0f || *field.second > 5.0f) { return false; }
+		}
+		for (const std::pair<const char*, int*>& field : {std::pair{"priority", &cue.priority}, std::pair{"maxInstances", &cue.maxInstances}})
+		{
+			if (!row.HasMember(field.first)) { continue; }
+			if (!row[field.first].IsInt()) { return false; }
+			*field.second = row[field.first].GetInt();
+			if (*field.second < 0 || *field.second > 8 || (field.second == &cue.maxInstances && *field.second == 0)) { return false; }
+		}
+		if (row.HasMember("heightCm"))
+		{
+			if (!row["heightCm"].IsNumber()) { return false; }
+			cue.heightCm = row["heightCm"].GetFloat();
+			if (!std::isfinite(cue.heightCm) || cue.heightCm < 0.0f || cue.heightCm > 500.0f) { return false; }
+		}
+		if (row.HasMember("maxDistanceCm"))
+		{
+			if (!row["maxDistanceCm"].IsNumber()) { return false; }
+			cue.maxDistanceCm = row["maxDistanceCm"].GetFloat();
+			if (!std::isfinite(cue.maxDistanceCm) || cue.maxDistanceCm <= cue.minDistanceCm) { return false; }
+		}
+		for (const rapidjson::Value& clipPath : row["files"].GetArray())
+		{
+			if (!clipPath.IsString()) { return false; }
+			std::shared_ptr<const AudioClip> clip = AssetManager::Get().LoadAudioClip(clipPath.GetString());
+			if (!clip || (cue.spatial && clip->GetChannelCount() != 1)) { return false; }
+			cue.clips.push_back(std::move(clip));
+		}
+		if (row.HasMember("muffledFiles"))
+		{
+			if (!row["muffledFiles"].IsArray() || row["muffledFiles"].Size() != cue.clips.size()) { return false; }
+			for (const rapidjson::Value& clipPath : row["muffledFiles"].GetArray())
+			{
+				if (!clipPath.IsString()) { return false; }
+				std::shared_ptr<const AudioClip> clip = AssetManager::Get().LoadAudioClip(clipPath.GetString());
+				if (!clip || clip->GetChannelCount() != 1) { return false; }
+				cue.muffledClips.push_back(std::move(clip));
+			}
+		}
+		if (!candidate.emplace(member->name.GetString(), std::move(cue)).second) { return false; }
+	}
+	for (const char* required : {"player_step", "crawl_step", "ladder_step", "monster_step", "monster_presence", "monster_strain", "monster_alert", "heartbeat", "mistake", "roar", "caught", "door_open", "door_open_fast", "door_open_slow", "door_close", "table_break", "crate_bump", "room_tone"})
+	{
+		if (!candidate.contains(required)) { return false; }
+	}
+	lampNoise = AssetManager::Get().LoadAudioClip("Game/Content/BabyDoll/Audio/LampNoise.wav");
+	if (!lampNoise || lampNoise->GetChannelCount() != 1) { lampNoise.reset(); return false; }
+	cues = std::move(candidate);
+	audioSystem = &system;
+	return true;
+}
+
+void BabyDollAudio::Shutdown()
+{
+	Reset();
+	cues.clear();
+	lampNoise.reset();
+	audioSystem = nullptr;
+}
+
+void BabyDollAudio::Reset()
+{
+	StopAll();
+	playerSteps.Reset();
+	monsterSteps.Reset();
+	heartPhase = impactFocusTime = 0.0f;
+	monsterVoiceTime = 6.0f;
+	obstructionGain = 1.0f;
+	currentFrame = {};
+	mix = CalculateSoundscapeMix(currentFrame, 0.0f);
+	initializedPosition = false;
+	previousMode = PlayerMode::Moving;
+	previousAction = StitchAction::Moving;
+	previousMonsterState = StitchState::Patrol;
+	for (std::pair<const std::string, BabyDollSoundCue>& cue : cues) { cue.second.cooldownRemaining = 0.0f; }
+}
+
+void BabyDollAudio::StopAll()
+{
+	if (audioSystem)
+	{
+		for (const BabyDollSoundVoice& voice : playing) { audioSystem->StopSound(voice.id); }
+	}
+	for (LampNoiseVoice& voice : lampVoices)
+	{
+		if (audioSystem && voice.id) { audioSystem->StopSound(*voice.id); }
+		voice = {};
+	}
+	playing.clear();
+	pending.clear();
+}
+
+bool BabyDollAudio::Play(std::string_view cueID, const Vector3& position, float volumeScale)
+{
+	return StartCue(cueID, position, volumeScale, false);
+}
+
+void BabyDollAudio::UpdateMonsterPosition(const Vector3& position)
+{
+	if (!audioSystem) { return; }
+	std::erase_if(playing, [this](const BabyDollSoundVoice& voice) { return !audioSystem->IsSoundPlaying(voice.id); });
+	for (const BabyDollSoundVoice& voice : playing)
+	{
+		if (voice.followsMonster) { audioSystem->SetSoundLocation(voice.id, position + Vector3{0.0f, voice.heightCm, 0.0f}); }
+	}
+}
+
+void BabyDollAudio::Step(float deltaTime, const BabyDollAudioFrame& frame)
+{
+	if (!audioSystem || !std::isfinite(deltaTime) || deltaTime <= 0.0f) { return; }
+	currentFrame = frame;
+	for (std::pair<const std::string, BabyDollSoundCue>& cue : cues) { cue.second.cooldownRemaining = (std::max)(0.0f, cue.second.cooldownRemaining - deltaTime); }
+	impactFocusTime = (std::max)(0.0f, impactFocusTime - deltaTime);
+	mix = CalculateSoundscapeMix(frame, std::clamp(impactFocusTime / 0.35f, 0.0f, 1.0f));
+	const float obstructionTarget = !frame.sameFloor ? 0.12f : frame.occluded ? 0.3f : 1.0f;
+	obstructionGain += (obstructionTarget - obstructionGain) * PrototypeMath::Response(8.0f, deltaTime);
+	for (BabyDollSoundVoice& voice : playing)
+	{
+		if (!voice.retiring) { continue; }
+		voice.retireTime -= deltaTime;
+		if (voice.retireTime <= 0.0f) { audioSystem->StopSound(voice.id); }
+	}
+	std::erase_if(playing, [this](const BabyDollSoundVoice& voice) { return !audioSystem->IsSoundPlaying(voice.id); });
+	std::vector<BabyDollPendingSound> ready;
+	for (BabyDollPendingSound& request : pending)
+	{
+		request.remaining -= deltaTime;
+		if (request.remaining <= 0.0f) { ready.push_back(request); }
+	}
+	std::erase_if(pending, [](const BabyDollPendingSound& request) { return request.remaining <= 0.0f; });
+	for (const BabyDollPendingSound& request : ready) { StartCue(request.cueID, request.position, request.volumeScale, true); }
+
+	if (!initializedPosition)
+	{
+		previousPlayer = frame.playerPosition;
+		previousMonster = frame.monsterPosition;
+		initializedPosition = true;
+	}
+	const float distance = PrototypeMath::Distance(frame.playerPosition, previousPlayer);
+	const float monsterDistance = PrototypeMath::Distance(frame.monsterPosition, previousMonster);
+	previousPlayer = frame.playerPosition;
+	previousMonster = frame.monsterPosition;
+	if (frame.mode != previousMode)
+	{
+		playerSteps.Reset();
+		if (frame.mode == PlayerMode::Caught)
+		{
+			StopAll();
+			Play("caught", frame.monsterPosition);
+		}
+	}
+	if (!IsCueActive("room_tone")) { Play("room_tone"); }
+	if (!frame.monsterEnabled)
+	{
+		for (const BabyDollSoundVoice& voice : playing)
+		{
+			if (voice.followsMonster) { audioSystem->StopSound(voice.id); }
+		}
+		std::erase_if(playing, [](const BabyDollSoundVoice& voice) { return voice.followsMonster; });
+	}
+	const bool moving = frame.mode == PlayerMode::Moving || frame.mode == PlayerMode::Ladder || frame.mode == PlayerMode::Crawling;
+	if (moving && distance > 0.001f)
+	{
+		const float speed = distance / deltaTime;
+		const float sprint = std::clamp((speed - 300.0f) / (std::max)(1.0f, frame.maxSpeed - 300.0f), 0.0f, 1.0f);
+		const float stride = frame.mode == PlayerMode::Ladder ? frame.ladderStepCm * 2.0f : frame.strideCm * (1.0f + sprint * 0.7f);
+		if (playerSteps.Advance(distance, stride))
+		{
+			const char* cue = frame.mode == PlayerMode::Ladder ? "ladder_step" : frame.mode == PlayerMode::Crawling ? "crawl_step" : "player_step";
+			Play(cue, frame.playerPosition, 0.65f + 0.35f * sprint);
+		}
+	}
+	else { playerSteps.Reset(); }
+	if (frame.monsterEnabled && frame.action == StitchAction::Moving && frame.mode != PlayerMode::Caught && monsterDistance > 0.001f)
+	{
+		if (monsterSteps.Advance(monsterDistance, 260.0f)) { Play("monster_step", frame.monsterPosition); }
+	}
+	else { monsterSteps.Reset(); }
+	if (frame.monsterState == StitchState::Chase || frame.action == StitchAction::Roaring || frame.action == StitchAction::Smashing || !CanPlayMonsterPresence(frame)) { RetireCue("monster_presence"); }
+	if (frame.monsterEnabled && frame.mode != PlayerMode::Caught)
+	{
+		if (ShouldPlayMonsterAlert(frame, previousMonsterState))
+		{
+			RetireCue("roar");
+			Play("monster_alert", frame.monsterPosition);
+		}
+		else if (frame.action == StitchAction::Roaring && previousAction != StitchAction::Roaring && !IsCueActive("monster_alert")) { Play("roar", frame.monsterPosition); }
+		if (frame.action == StitchAction::Smashing && previousAction != StitchAction::Smashing) { Play("monster_strain", frame.monsterPosition); }
+		monsterVoiceTime -= deltaTime;
+		if (!CanPlayMonsterPresence(frame)) { monsterVoiceTime = (std::max)(monsterVoiceTime, 4.0f); }
+		else if (monsterVoiceTime <= 0.0f)
+		{
+			if (Play("monster_presence", frame.monsterPosition))
+			{
+				std::uniform_real_distribution<float> interval(11.0f, 18.0f);
+				monsterVoiceTime = interval(random);
+			}
+			else { monsterVoiceTime = 2.0f; }
+		}
+	}
+	if (frame.mode != PlayerMode::Caught && std::isfinite(frame.bpm) && frame.bpm > 0.0f)
+	{
+		heartPhase += deltaTime * frame.bpm / 60.0f;
+		if (heartPhase >= 1.0f)
+		{
+			heartPhase = std::fmod(heartPhase, 1.0f);
+			Play("heartbeat", {}, HeartbeatPresentationGain(frame.bpm));
+		}
+	}
+	UpdateMix();
+	previousMode = frame.mode;
+	previousAction = frame.action;
+	previousMonsterState = frame.monsterEnabled ? frame.monsterState : StitchState::Patrol;
+}
+
+bool BabyDollAudio::StartCue(std::string_view cueID, const Vector3& position, float volumeScale, bool fromQueue)
+{
+	if (!audioSystem || !std::isfinite(volumeScale) || volumeScale <= 0.0f) { return false; }
+	const auto found = cues.find(std::string(cueID));
+	if (found == cues.end()) { return false; }
+	BabyDollSoundCue& cue = found->second;
+	if (!fromQueue && cue.cooldownRemaining > 0.0f) { return false; }
+	if (!fromQueue && cue.delaySeconds > 0.0f)
+	{
+		if (pending.size() >= 16 || std::any_of(pending.begin(), pending.end(), [cueID](const BabyDollPendingSound& request) { return request.cueID == cueID; })) { return false; }
+		pending.push_back({std::string(cueID), position, volumeScale, cue.delaySeconds});
+		cue.cooldownRemaining = cue.cooldownSeconds;
+		return true;
+	}
+	std::erase_if(playing, [this](const BabyDollSoundVoice& voice) { return !audioSystem->IsSoundPlaying(voice.id); });
+	const std::size_t instances = std::count_if(playing.begin(), playing.end(), [cueID](const BabyDollSoundVoice& voice) { return voice.cueID == cueID && !voice.retiring; });
+	if (instances >= static_cast<std::size_t>(cue.maxInstances)) { return false; }
+	if (playing.size() >= 12)
+	{
+		const auto lowest = std::min_element(playing.begin(), playing.end(), [](const BabyDollSoundVoice& left, const BabyDollSoundVoice& right) { return (left.looping ? 100 : left.priority) < (right.looping ? 100 : right.priority); });
+		if (lowest == playing.end() || lowest->looping || lowest->priority >= cue.priority) { return false; }
+		audioSystem->StopSound(lowest->id);
+		playing.erase(lowest);
+	}
+	const std::optional<std::size_t> index = ChooseSoundVariant(cue.clips.size(), cue.lastVariant, random);
+	if (!index) { return false; }
+	std::uniform_real_distribution<float> volume(cue.volumeMin, cue.volumeMax);
+	std::uniform_real_distribution<float> pitch(cue.pitchMin, cue.pitchMax);
+	BabyDollSoundVoice voice;
+	voice.followsMonster = cue.followsMonster;
+	voice.heightCm = cue.heightCm;
+	voice.cueID = cueID;
+	voice.bus = cue.bus;
+	voice.priority = cue.priority;
+	voice.looping = cue.looping;
+	voice.baseVolume = std::clamp(volume(random) * volumeScale, 0.0f, 1.0f);
+	voice.requestedVolume = VoiceVolume(voice);
+	const bool muffled = !cue.muffledClips.empty() && (!currentFrame.sameFloor || currentFrame.occluded);
+	const std::shared_ptr<const AudioClip>& clip = muffled ? cue.muffledClips[*index] : cue.clips[*index];
+	const float startVolume = cue.looping ? 0.0f : voice.requestedVolume;
+	const SoundPlaybackOptions options{startVolume, pitch(random), cue.maxDistanceCm, cue.looping};
+	const Vector3 origin = position + Vector3{0.0f, cue.heightCm, 0.0f};
+	const std::optional<SoundID> id = cue.spatial ? audioSystem->PlaySoundAtLocation(clip, origin, cue.minDistanceCm, options) : audioSystem->PlaySound2D(clip, options);
+	if (!id) { return false; }
+	voice.id = *id;
+	playing.push_back(voice);
+	if (cue.looping) { audioSystem->SetSoundVolume(*id, voice.requestedVolume, 0.45f); }
+	if (cue.bus == BabyDollSoundBus::Impact || cueID == "monster_alert")
+	{
+		impactFocusTime = 0.35f;
+		mix = CalculateSoundscapeMix(currentFrame, 1.0f);
+	}
+	if (!fromQueue) { cue.cooldownRemaining = cue.cooldownSeconds; }
+	cue.lastVariant = *index;
+	return true;
+}
+
+bool BabyDollAudio::IsCueActive(std::string_view cueID) const
+{
+	return std::any_of(playing.begin(), playing.end(), [this, cueID](const BabyDollSoundVoice& voice) { return voice.cueID == cueID && !voice.retiring && audioSystem->IsSoundPlaying(voice.id); });
+}
+
+void BabyDollAudio::RetireCue(std::string_view cueID)
+{
+	for (BabyDollSoundVoice& voice : playing)
+	{
+		if (voice.cueID != cueID || voice.retiring) { continue; }
+		voice.retiring = true;
+		voice.retireTime = 0.12f;
+		audioSystem->SetSoundVolume(voice.id, 0.0f, 0.1f);
+	}
+}
+
+void BabyDollAudio::UpdateMix()
+{
+	for (BabyDollSoundVoice& voice : playing)
+	{
+		if (voice.retiring) { continue; }
+		const float target = VoiceVolume(voice);
+		if (std::abs(target - voice.requestedVolume) <= 0.001f) { continue; }
+		voice.requestedVolume = target;
+		audioSystem->SetSoundVolume(voice.id, target, voice.looping ? 0.25f : 0.07f);
+	}
+}
+
+float BabyDollAudio::VoiceVolume(const BabyDollSoundVoice& voice) const
+{
+	const float obstruction = voice.followsMonster && voice.cueID != "caught" ? obstructionGain : 1.0f;
+	return std::clamp(voice.baseVolume * SoundscapeBusGain(voice.bus, mix) * obstruction, 0.0f, 1.0f);
+}
+
+
+bool BabyDollAudio::UpdateLampNoise(std::size_t index, const Vector3& position, float gain)
+{
+	if (!audioSystem || !lampNoise || index >= lampVoices.size() || !std::isfinite(gain) || gain < 0.0f || gain > 1.0f) { return false; }
+	LampNoiseVoice& voice = lampVoices[index];
+	if (voice.id && !audioSystem->IsSoundPlaying(*voice.id)) { voice = {}; }
+	if (!voice.id)
+	{
+		// 가청 범위 밖에서도 무음으로 루프를 진행해 거리 경계에서 처음부터 재생하지 않는다.
+		voice.id = audioSystem->PlaySoundAtLocation(lampNoise, position, LampNoiseNearDistanceCm, {0.0f, 0.98f + static_cast<float>(index) * 0.004f, LampNoiseAttenuationDistanceCm, true});
+		if (!voice.id) { return false; }
+		voice.gain = -1.0f;
+	}
+	audioSystem->SetSoundLocation(*voice.id, position);
+	if (std::abs(gain - voice.gain) > 0.0001f)
+	{
+		audioSystem->SetSoundVolume(*voice.id, gain, LampNoiseFadeSeconds);
+		voice.gain = gain;
+	}
+	return true;
+}

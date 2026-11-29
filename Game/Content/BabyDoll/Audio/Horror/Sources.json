@@ -1,0 +1,1928 @@
+{
+  "license": "SONNISS GameAudioGDC EULA v2.0",
+  "licenseUrl": "https://sonniss.com/gdc-bundle-license/",
+  "downloadDate": "2026-11-28",
+  "design": "quiet exhibition hall / wooden-board doll footsteps / heavy creature footsteps / no cloth friction; shared short early reflections; state-driven mix",
+  "files": [
+    {
+      "file": "doll_step_1.wav",
+      "durationSeconds": 0.44,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -11.732274145578733,
+      "rmsDbFS": -29.423725609568,
+      "gain": 2.2336882176180595,
+      "outputSha256": "e8f68052cae91af2f9ab3e6eab8fa254b3acb018700aed894bb644ebe4ff3bae",
+      "sources": [
+        {
+          "file": "player_barewood.wav",
+          "startSeconds": 1.3050000000000002,
+          "durationSeconds": 0.3,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/Bare_Feet_HW4_MED_WALK.L.wav",
+          "local": "player_barewood.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "Bare_Feet_HW4_MED_WALK.L.wav",
+          "sourceBytes": 3006512,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "46d9cd40ff7d19b1bf88fd9fed15a02ef7777b66ec45fade1cc822ceede6b7cc"
+        }
+      ]
+    },
+    {
+      "file": "doll_step_2.wav",
+      "durationSeconds": 0.44,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -11.178515594800015,
+      "rmsDbFS": -28.158672181779593,
+      "gain": 1.4643161682528996,
+      "outputSha256": "329b050a2e76ccb9c059c3f4a7f5f869c45b93c3471b8f92a37113e06dda10fc",
+      "sources": [
+        {
+          "file": "player_barewood.wav",
+          "startSeconds": 1.8900000000000001,
+          "durationSeconds": 0.3,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/Bare_Feet_HW4_MED_WALK.L.wav",
+          "local": "player_barewood.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "Bare_Feet_HW4_MED_WALK.L.wav",
+          "sourceBytes": 3006512,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "46d9cd40ff7d19b1bf88fd9fed15a02ef7777b66ec45fade1cc822ceede6b7cc"
+        }
+      ]
+    },
+    {
+      "file": "doll_step_3.wav",
+      "durationSeconds": 0.44,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -13.368763125448842,
+      "rmsDbFS": -30.275449187148013,
+      "gain": 1.4798180308048996,
+      "outputSha256": "0d02fb568633d9393e3da0f2744e8f17ae8d6cf702d672dde6e3469bf4fbb1d2",
+      "sources": [
+        {
+          "file": "player_barewood.wav",
+          "startSeconds": 2.515,
+          "durationSeconds": 0.3,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/Bare_Feet_HW4_MED_WALK.L.wav",
+          "local": "player_barewood.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "Bare_Feet_HW4_MED_WALK.L.wav",
+          "sourceBytes": 3006512,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "46d9cd40ff7d19b1bf88fd9fed15a02ef7777b66ec45fade1cc822ceede6b7cc"
+        }
+      ]
+    },
+    {
+      "file": "doll_step_4.wav",
+      "durationSeconds": 0.44,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -10.712162859222667,
+      "rmsDbFS": -27.829647971945096,
+      "gain": 1.1381311759689579,
+      "outputSha256": "f3bc75d6125a50fd87e5faeb53aeb2e21ee959f4b90d4b1743d3712ca4452a3a",
+      "sources": [
+        {
+          "file": "player_barewood.wav",
+          "startSeconds": 3.0900000000000003,
+          "durationSeconds": 0.3,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/Bare_Feet_HW4_MED_WALK.L.wav",
+          "local": "player_barewood.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "Bare_Feet_HW4_MED_WALK.L.wav",
+          "sourceBytes": 3006512,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "46d9cd40ff7d19b1bf88fd9fed15a02ef7777b66ec45fade1cc822ceede6b7cc"
+        }
+      ]
+    },
+    {
+      "file": "doll_step_5.wav",
+      "durationSeconds": 0.44,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -12.125672544776178,
+      "rmsDbFS": -29.51727324628406,
+      "gain": 2.37276574783291,
+      "outputSha256": "c784488826aa82c805ce8d99bc6a37082b1652770982f0c7a3eb421d0c0d8d6d",
+      "sources": [
+        {
+          "file": "player_barewood.wav",
+          "startSeconds": 3.71,
+          "durationSeconds": 0.3,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/Bare_Feet_HW4_MED_WALK.L.wav",
+          "local": "player_barewood.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "Bare_Feet_HW4_MED_WALK.L.wav",
+          "sourceBytes": 3006512,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "46d9cd40ff7d19b1bf88fd9fed15a02ef7777b66ec45fade1cc822ceede6b7cc"
+        }
+      ]
+    },
+    {
+      "file": "doll_step_6.wav",
+      "durationSeconds": 0.44,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -11.955084648838064,
+      "rmsDbFS": -28.777102511675565,
+      "gain": 2.5559921840950643,
+      "outputSha256": "f6674a78cf1fba59912b8e02c8e196d205031031af01cf2b7ca2aaa48dee8f72",
+      "sources": [
+        {
+          "file": "player_barewood.wav",
+          "startSeconds": 4.29,
+          "durationSeconds": 0.3,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/Bare_Feet_HW4_MED_WALK.L.wav",
+          "local": "player_barewood.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "Bare_Feet_HW4_MED_WALK.L.wav",
+          "sourceBytes": 3006512,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "46d9cd40ff7d19b1bf88fd9fed15a02ef7777b66ec45fade1cc822ceede6b7cc"
+        }
+      ]
+    },
+    {
+      "file": "doll_step_7.wav",
+      "durationSeconds": 0.44,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -13.09302582255662,
+      "rmsDbFS": -34.03834844207723,
+      "gain": 1.379625262114735,
+      "outputSha256": "37b9944e0f7d82e7e862acd3636bd90c27d06394d59f157c1d2e2b331e9c8054",
+      "sources": [
+        {
+          "file": "player_barewood.wav",
+          "startSeconds": 4.86,
+          "durationSeconds": 0.3,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/Bare_Feet_HW4_MED_WALK.L.wav",
+          "local": "player_barewood.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "Bare_Feet_HW4_MED_WALK.L.wav",
+          "sourceBytes": 3006512,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "46d9cd40ff7d19b1bf88fd9fed15a02ef7777b66ec45fade1cc822ceede6b7cc"
+        }
+      ]
+    },
+    {
+      "file": "doll_step_8.wav",
+      "durationSeconds": 0.44,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -11.216799315009265,
+      "rmsDbFS": -28.38910097280714,
+      "gain": 1.523063587869622,
+      "outputSha256": "0d901cc93b8dd6615649ee690677f8d0e029c8de51fc1615e55a3e1984dae368",
+      "sources": [
+        {
+          "file": "player_barewood.wav",
+          "startSeconds": 5.46,
+          "durationSeconds": 0.3,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/Bare_Feet_HW4_MED_WALK.L.wav",
+          "local": "player_barewood.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "Bare_Feet_HW4_MED_WALK.L.wav",
+          "sourceBytes": 3006512,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "46d9cd40ff7d19b1bf88fd9fed15a02ef7777b66ec45fade1cc822ceede6b7cc"
+        }
+      ]
+    },
+    {
+      "file": "creature_step_1.wav",
+      "durationSeconds": 0.5,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -8.769268416769663,
+      "rmsDbFS": -32.73423847370689,
+      "gain": 0.7577842049398145,
+      "outputSha256": "4ab855d0cc59c77a780bea8104d3a2a8f709d0ac136ec14c9ec751c2729ce735",
+      "sources": [
+        {
+          "file": "boot_concrete.wav",
+          "startSeconds": 1.0650000000000002,
+          "durationSeconds": 0.36,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/BOOT_CONC CLEAN_WALK.R.wav",
+          "local": "boot_concrete.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "BOOT_CONC CLEAN_WALK.R.wav",
+          "sourceBytes": 2890282,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "af5804543cc032187ecaa06ece964aaf26a1757fe3d8d9d375f297d88daf1c2f"
+        }
+      ]
+    },
+    {
+      "file": "creature_step_2.wav",
+      "durationSeconds": 0.5,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -8.911793022337216,
+      "rmsDbFS": -32.42309554729086,
+      "gain": 0.7450792932494581,
+      "outputSha256": "f5ac02de4b3e167fc55893a463fce99d8e14b024d299195be19a0b442c2a649b",
+      "sources": [
+        {
+          "file": "boot_concrete.wav",
+          "startSeconds": 1.5750000000000002,
+          "durationSeconds": 0.36,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/BOOT_CONC CLEAN_WALK.R.wav",
+          "local": "boot_concrete.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "BOOT_CONC CLEAN_WALK.R.wav",
+          "sourceBytes": 2890282,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "af5804543cc032187ecaa06ece964aaf26a1757fe3d8d9d375f297d88daf1c2f"
+        }
+      ]
+    },
+    {
+      "file": "creature_step_3.wav",
+      "durationSeconds": 0.5,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -8.812152079435721,
+      "rmsDbFS": -33.342430954439386,
+      "gain": 0.6969284599396156,
+      "outputSha256": "e2230c4dab0d767a6013e49c198337ea3c088359136026fa54f88a4fc1a56ac0",
+      "sources": [
+        {
+          "file": "boot_concrete.wav",
+          "startSeconds": 2.085,
+          "durationSeconds": 0.36,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/BOOT_CONC CLEAN_WALK.R.wav",
+          "local": "boot_concrete.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "BOOT_CONC CLEAN_WALK.R.wav",
+          "sourceBytes": 2890282,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "af5804543cc032187ecaa06ece964aaf26a1757fe3d8d9d375f297d88daf1c2f"
+        }
+      ]
+    },
+    {
+      "file": "creature_step_4.wav",
+      "durationSeconds": 0.5,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -8.859540339752765,
+      "rmsDbFS": -34.39201232772439,
+      "gain": 0.5310545897116422,
+      "outputSha256": "78495e838d682fa90ff0603c9116ed92f0029f6ff34644c856030131c5d406c5",
+      "sources": [
+        {
+          "file": "boot_concrete.wav",
+          "startSeconds": 2.58,
+          "durationSeconds": 0.36,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/BOOT_CONC CLEAN_WALK.R.wav",
+          "local": "boot_concrete.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "BOOT_CONC CLEAN_WALK.R.wav",
+          "sourceBytes": 2890282,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "af5804543cc032187ecaa06ece964aaf26a1757fe3d8d9d375f297d88daf1c2f"
+        }
+      ]
+    },
+    {
+      "file": "creature_step_5.wav",
+      "durationSeconds": 0.5,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -8.66094307822167,
+      "rmsDbFS": -32.68901820519892,
+      "gain": 0.8666698464757533,
+      "outputSha256": "689e492bde5b4e03dd3853437eb18a1f48249aaf50e47b4050f53c0d58989ee5",
+      "sources": [
+        {
+          "file": "boot_concrete.wav",
+          "startSeconds": 3.075,
+          "durationSeconds": 0.36,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/BOOT_CONC CLEAN_WALK.R.wav",
+          "local": "boot_concrete.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "BOOT_CONC CLEAN_WALK.R.wav",
+          "sourceBytes": 2890282,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "af5804543cc032187ecaa06ece964aaf26a1757fe3d8d9d375f297d88daf1c2f"
+        }
+      ]
+    },
+    {
+      "file": "creature_step_6.wav",
+      "durationSeconds": 0.5,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -8.76866083715597,
+      "rmsDbFS": -32.668978260339536,
+      "gain": 0.5310545897116422,
+      "outputSha256": "56a9c1c32b7712c7f6fb688265b85f5e3082aa20dba220148c1f503f1ba10518",
+      "sources": [
+        {
+          "file": "boot_concrete.wav",
+          "startSeconds": 3.605,
+          "durationSeconds": 0.36,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/BOOT_CONC CLEAN_WALK.R.wav",
+          "local": "boot_concrete.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "BOOT_CONC CLEAN_WALK.R.wav",
+          "sourceBytes": 2890282,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "af5804543cc032187ecaa06ece964aaf26a1757fe3d8d9d375f297d88daf1c2f"
+        }
+      ]
+    },
+    {
+      "file": "creature_step_7.wav",
+      "durationSeconds": 0.5,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -8.95880678067543,
+      "rmsDbFS": -33.992395424277895,
+      "gain": 0.7507538662632731,
+      "outputSha256": "7a7a20574b3be1820fc0e753e524b9db24dc91e0d2ca6e70511b504a293bd13c",
+      "sources": [
+        {
+          "file": "boot_concrete.wav",
+          "startSeconds": 4.55,
+          "durationSeconds": 0.36,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/BOOT_CONC CLEAN_WALK.R.wav",
+          "local": "boot_concrete.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "BOOT_CONC CLEAN_WALK.R.wav",
+          "sourceBytes": 2890282,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "af5804543cc032187ecaa06ece964aaf26a1757fe3d8d9d375f297d88daf1c2f"
+        }
+      ]
+    },
+    {
+      "file": "creature_step_8.wav",
+      "durationSeconds": 0.5,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -8.492713420753283,
+      "rmsDbFS": -32.29442469334069,
+      "gain": 1.1825578099910565,
+      "outputSha256": "381b446bdde77c5be7eb9c9de850d37f6173a36b772dc520f0641d5655d1473e",
+      "sources": [
+        {
+          "file": "boot_concrete.wav",
+          "startSeconds": 5.04,
+          "durationSeconds": 0.36,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/BOOT_CONC CLEAN_WALK.R.wav",
+          "local": "boot_concrete.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "BOOT_CONC CLEAN_WALK.R.wav",
+          "sourceBytes": 2890282,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "af5804543cc032187ecaa06ece964aaf26a1757fe3d8d9d375f297d88daf1c2f"
+        }
+      ]
+    },
+    {
+      "file": "ladder_contact_1.wav",
+      "durationSeconds": 0.37,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -13.251856763904318,
+      "rmsDbFS": -30.00150839632959,
+      "gain": 1.0855320540516842,
+      "outputSha256": "6a9aea00eba87228f20d7e35ea22105951c1292b977669350d03c7c3c752e374",
+      "sources": [
+        {
+          "file": "bare_metal.wav",
+          "startSeconds": 1.1050000000000002,
+          "durationSeconds": 0.23,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/Bare_Feet_Metal 1_SLOW_MED_WALK.L.wav",
+          "local": "bare_metal.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "Bare_Feet_Metal 1_SLOW_MED_WALK.L.wav",
+          "sourceBytes": 2831584,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "37461380dfc6132be23601a84df80e04a0f0aa23daa64a6b642dd588ac78b402"
+        }
+      ]
+    },
+    {
+      "file": "ladder_contact_2.wav",
+      "durationSeconds": 0.37,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -14.00844474286033,
+      "rmsDbFS": -28.696828176757446,
+      "gain": 0.7753833817608841,
+      "outputSha256": "2f0217639feb4356e28a49184d76752f16a20e76ad75229ad152d753aa1a15b8",
+      "sources": [
+        {
+          "file": "bare_metal.wav",
+          "startSeconds": 2.22,
+          "durationSeconds": 0.23,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/Bare_Feet_Metal 1_SLOW_MED_WALK.L.wav",
+          "local": "bare_metal.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "Bare_Feet_Metal 1_SLOW_MED_WALK.L.wav",
+          "sourceBytes": 2831584,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "37461380dfc6132be23601a84df80e04a0f0aa23daa64a6b642dd588ac78b402"
+        }
+      ]
+    },
+    {
+      "file": "ladder_contact_3.wav",
+      "durationSeconds": 0.37,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -13.782662482404362,
+      "rmsDbFS": -26.654255248150996,
+      "gain": 0.8203490453406387,
+      "outputSha256": "823e6ccfadbbd7d6442a85db99431c7c005ea1718861013a0fcc7d31245ec5d9",
+      "sources": [
+        {
+          "file": "bare_metal.wav",
+          "startSeconds": 3.345,
+          "durationSeconds": 0.23,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/Bare_Feet_Metal 1_SLOW_MED_WALK.L.wav",
+          "local": "bare_metal.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "Bare_Feet_Metal 1_SLOW_MED_WALK.L.wav",
+          "sourceBytes": 2831584,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "37461380dfc6132be23601a84df80e04a0f0aa23daa64a6b642dd588ac78b402"
+        }
+      ]
+    },
+    {
+      "file": "ladder_contact_4.wav",
+      "durationSeconds": 0.37,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -14.86429071191046,
+      "rmsDbFS": -28.75134128445428,
+      "gain": 0.9014285135556767,
+      "outputSha256": "b1f9d100d35c1c237ac74eed9d2eb70094919aa08b78b3c630c37a61db3ec787",
+      "sources": [
+        {
+          "file": "bare_metal.wav",
+          "startSeconds": 4.49,
+          "durationSeconds": 0.23,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/Bare_Feet_Metal 1_SLOW_MED_WALK.L.wav",
+          "local": "bare_metal.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "Bare_Feet_Metal 1_SLOW_MED_WALK.L.wav",
+          "sourceBytes": 2831584,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "37461380dfc6132be23601a84df80e04a0f0aa23daa64a6b642dd588ac78b402"
+        }
+      ]
+    },
+    {
+      "file": "ladder_contact_5.wav",
+      "durationSeconds": 0.37,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -14.50971730802654,
+      "rmsDbFS": -28.332448044363794,
+      "gain": 0.8086119023701285,
+      "outputSha256": "5331c1c3727d922bde823385586a6c7f16330a10a37519c2b8482fb5038cbb59",
+      "sources": [
+        {
+          "file": "bare_metal.wav",
+          "startSeconds": 5.5,
+          "durationSeconds": 0.23,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/Bare_Feet_Metal 1_SLOW_MED_WALK.L.wav",
+          "local": "bare_metal.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "Bare_Feet_Metal 1_SLOW_MED_WALK.L.wav",
+          "sourceBytes": 2831584,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "37461380dfc6132be23601a84df80e04a0f0aa23daa64a6b642dd588ac78b402"
+        }
+      ]
+    },
+    {
+      "file": "ladder_contact_6.wav",
+      "durationSeconds": 0.37,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -13.949040578798545,
+      "rmsDbFS": -28.27981233952961,
+      "gain": 0.7753833817608841,
+      "outputSha256": "53038ec40ca4621a0ea15f370ca43869e27e6f255033fe1e8278f558cb971650",
+      "sources": [
+        {
+          "file": "bare_metal.wav",
+          "startSeconds": 6.53,
+          "durationSeconds": 0.23,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/Bare_Feet_Metal 1_SLOW_MED_WALK.L.wav",
+          "local": "bare_metal.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "Bare_Feet_Metal 1_SLOW_MED_WALK.L.wav",
+          "sourceBytes": 2831584,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "37461380dfc6132be23601a84df80e04a0f0aa23daa64a6b642dd588ac78b402"
+        }
+      ]
+    },
+    {
+      "file": "crawl_wood_1.wav",
+      "durationSeconds": 0.34,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -17.44506081489394,
+      "rmsDbFS": -33.17014997624301,
+      "gain": 1.2933765836221074,
+      "outputSha256": "9be28808f94005dbff2bebefd87b121436536e109486d0d85a5729e22f0b977a",
+      "sources": [
+        {
+          "file": "player_barewood.wav",
+          "startSeconds": 1.3050000000000002,
+          "durationSeconds": 0.2,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/Bare_Feet_HW4_MED_WALK.L.wav",
+          "local": "player_barewood.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "Bare_Feet_HW4_MED_WALK.L.wav",
+          "sourceBytes": 3006512,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "46d9cd40ff7d19b1bf88fd9fed15a02ef7777b66ec45fade1cc822ceede6b7cc"
+        }
+      ]
+    },
+    {
+      "file": "crawl_wood_2.wav",
+      "durationSeconds": 0.34,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -15.959520755230482,
+      "rmsDbFS": -31.809777260234142,
+      "gain": 0.8476058723294823,
+      "outputSha256": "6af949dcbb4812958e92cddbd8ced347443b5963737c35c2b24abaef1d844f5b",
+      "sources": [
+        {
+          "file": "player_barewood.wav",
+          "startSeconds": 1.8900000000000001,
+          "durationSeconds": 0.2,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/Bare_Feet_HW4_MED_WALK.L.wav",
+          "local": "player_barewood.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "Bare_Feet_HW4_MED_WALK.L.wav",
+          "sourceBytes": 3006512,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "46d9cd40ff7d19b1bf88fd9fed15a02ef7777b66ec45fade1cc822ceede6b7cc"
+        }
+      ]
+    },
+    {
+      "file": "crawl_wood_3.wav",
+      "durationSeconds": 0.34,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -18.655179390703967,
+      "rmsDbFS": -34.005331805564964,
+      "gain": 0.8567386668172448,
+      "outputSha256": "188d175be2ce1bdeef00f0ccca277ccb5067cf2c30c7daa4dbe9cd3bde197f90",
+      "sources": [
+        {
+          "file": "player_barewood.wav",
+          "startSeconds": 2.515,
+          "durationSeconds": 0.2,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/Bare_Feet_HW4_MED_WALK.L.wav",
+          "local": "player_barewood.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "Bare_Feet_HW4_MED_WALK.L.wav",
+          "sourceBytes": 3006512,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "46d9cd40ff7d19b1bf88fd9fed15a02ef7777b66ec45fade1cc822ceede6b7cc"
+        }
+      ]
+    },
+    {
+      "file": "crawl_wood_4.wav",
+      "durationSeconds": 0.34,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -15.519374985319189,
+      "rmsDbFS": -31.47817357477456,
+      "gain": 0.6589471640996659,
+      "outputSha256": "b2e822d41f8ccd5edc3c99e389ad78d5c9defe7712d31d4a5abbe033a2327148",
+      "sources": [
+        {
+          "file": "player_barewood.wav",
+          "startSeconds": 3.0900000000000003,
+          "durationSeconds": 0.2,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/Bare_Feet_HW4_MED_WALK.L.wav",
+          "local": "player_barewood.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "Bare_Feet_HW4_MED_WALK.L.wav",
+          "sourceBytes": 3006512,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "46d9cd40ff7d19b1bf88fd9fed15a02ef7777b66ec45fade1cc822ceede6b7cc"
+        }
+      ]
+    },
+    {
+      "file": "crawl_wood_5.wav",
+      "durationSeconds": 0.34,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -16.942779690659613,
+      "rmsDbFS": -33.19595576410423,
+      "gain": 1.373793750152102,
+      "outputSha256": "4917a93550bf2020d7f8d54f9d6a8148ec631aa86b5d00c8ac728466341eaf7c",
+      "sources": [
+        {
+          "file": "player_barewood.wav",
+          "startSeconds": 3.71,
+          "durationSeconds": 0.2,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/Bare_Feet_HW4_MED_WALK.L.wav",
+          "local": "player_barewood.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "Bare_Feet_HW4_MED_WALK.L.wav",
+          "sourceBytes": 3006512,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "46d9cd40ff7d19b1bf88fd9fed15a02ef7777b66ec45fade1cc822ceede6b7cc"
+        }
+      ]
+    },
+    {
+      "file": "crawl_wood_6.wav",
+      "durationSeconds": 0.34,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -16.74886554901168,
+      "rmsDbFS": -32.45217881816023,
+      "gain": 1.4800765085616487,
+      "outputSha256": "e599584fec926b072ac3cc5d85c5e7890261f5318c516bf619e713e77a13e6af",
+      "sources": [
+        {
+          "file": "player_barewood.wav",
+          "startSeconds": 4.29,
+          "durationSeconds": 0.2,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/Bare_Feet_HW4_MED_WALK.L.wav",
+          "local": "player_barewood.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "Bare_Feet_HW4_MED_WALK.L.wav",
+          "sourceBytes": 3006512,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "46d9cd40ff7d19b1bf88fd9fed15a02ef7777b66ec45fade1cc822ceede6b7cc"
+        }
+      ]
+    },
+    {
+      "file": "body_fall_1.wav",
+      "durationSeconds": 0.586,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -6.020599913279624,
+      "rmsDbFS": -25.225597077862098,
+      "gain": 0.6954680787702283,
+      "outputSha256": "efc6c370ea0c97f9b80ef2854cb30670bed530f075f5a789c053916c84b5c094",
+      "sources": [
+        {
+          "file": "body_fall.wav",
+          "startSeconds": 0,
+          "durationSeconds": 0.446,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 6of8/The Chris Alan - Hand-to-Hand Combat - Body Hits & Vocal Excursions/Hand-to-Hand Combat - Body Hits - Body Slam Floor 08.wav",
+          "local": "body_fall.wav",
+          "library": "The Chris Alan - Hand-to-Hand Combat - Body Hits & Vocal Excursions",
+          "sourceFilename": "Hand-to-Hand Combat - Body Hits - Body Slam Floor 08.wav",
+          "sourceBytes": 258126,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%206of8.zip",
+          "sourceSha256": "1c4105509c289b95130c90113029e5ea708e2c182cc28aaeb38e786a42506fa3"
+        }
+      ]
+    },
+    {
+      "file": "body_fall_2.wav",
+      "durationSeconds": 0.574,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -6.020599913279624,
+      "rmsDbFS": -25.136177380511704,
+      "gain": 0.6955605178780839,
+      "outputSha256": "5a2369750f75cef8d3c57ddd2a6ea3057d6d4be3c14da51927dca94e44d3de47",
+      "sources": [
+        {
+          "file": "body_fall.wav",
+          "startSeconds": 0.012,
+          "durationSeconds": 0.434,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 6of8/The Chris Alan - Hand-to-Hand Combat - Body Hits & Vocal Excursions/Hand-to-Hand Combat - Body Hits - Body Slam Floor 08.wav",
+          "local": "body_fall.wav",
+          "library": "The Chris Alan - Hand-to-Hand Combat - Body Hits & Vocal Excursions",
+          "sourceFilename": "Hand-to-Hand Combat - Body Hits - Body Slam Floor 08.wav",
+          "sourceBytes": 258126,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%206of8.zip",
+          "sourceSha256": "1c4105509c289b95130c90113029e5ea708e2c182cc28aaeb38e786a42506fa3"
+        }
+      ]
+    },
+    {
+      "file": "body_fall_3.wav",
+      "durationSeconds": 0.562,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -6.020599913279624,
+      "rmsDbFS": -25.045205875712888,
+      "gain": 0.6955646127549742,
+      "outputSha256": "6a300903293c3237c6a410d4226986a0ec4836c962392935508163a52a9a1b07",
+      "sources": [
+        {
+          "file": "body_fall.wav",
+          "startSeconds": 0.024,
+          "durationSeconds": 0.422,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 6of8/The Chris Alan - Hand-to-Hand Combat - Body Hits & Vocal Excursions/Hand-to-Hand Combat - Body Hits - Body Slam Floor 08.wav",
+          "local": "body_fall.wav",
+          "library": "The Chris Alan - Hand-to-Hand Combat - Body Hits & Vocal Excursions",
+          "sourceFilename": "Hand-to-Hand Combat - Body Hits - Body Slam Floor 08.wav",
+          "sourceBytes": 258126,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%206of8.zip",
+          "sourceSha256": "1c4105509c289b95130c90113029e5ea708e2c182cc28aaeb38e786a42506fa3"
+        }
+      ]
+    },
+    {
+      "file": "crate_wood_1.wav",
+      "durationSeconds": 0.56,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -7.958800173440753,
+      "rmsDbFS": -33.76842232921209,
+      "gain": 4.0268378796788555,
+      "outputSha256": "ed56e308412a53f467a25509295ca417181fc3da7989b700fd022f7454caf2ae",
+      "sources": [
+        {
+          "file": "wood_bumps.wav",
+          "startSeconds": 0.5249999999999999,
+          "durationSeconds": 0.42,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 3of8/Gibson and Ansell - Got Wood/BeechPlank_3x27x100cm_EndDropped30cmOntoMDF_SureSM57_Close.wav",
+          "local": "wood_bumps.wav",
+          "library": "Gibson and Ansell - Got Wood",
+          "sourceFilename": "BeechPlank_3x27x100cm_EndDropped30cmOntoMDF_SureSM57_Close.wav",
+          "sourceBytes": 6951863,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%203of8.zip",
+          "sourceSha256": "b82ad81168657792cd576c91e633c8dc578bf4432d17aebdab9ecc4e42caad9c"
+        }
+      ]
+    },
+    {
+      "file": "crate_wood_2.wav",
+      "durationSeconds": 0.56,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -7.958800173440752,
+      "rmsDbFS": -34.29122023260692,
+      "gain": 2.796449395066419,
+      "outputSha256": "e27b5c243812bb86540cac020ed0c9e72e7cbd4d04bdb2bb31c695e4f5ed3da4",
+      "sources": [
+        {
+          "file": "wood_bumps.wav",
+          "startSeconds": 3.245,
+          "durationSeconds": 0.42,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 3of8/Gibson and Ansell - Got Wood/BeechPlank_3x27x100cm_EndDropped30cmOntoMDF_SureSM57_Close.wav",
+          "local": "wood_bumps.wav",
+          "library": "Gibson and Ansell - Got Wood",
+          "sourceFilename": "BeechPlank_3x27x100cm_EndDropped30cmOntoMDF_SureSM57_Close.wav",
+          "sourceBytes": 6951863,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%203of8.zip",
+          "sourceSha256": "b82ad81168657792cd576c91e633c8dc578bf4432d17aebdab9ecc4e42caad9c"
+        }
+      ]
+    },
+    {
+      "file": "crate_wood_3.wav",
+      "durationSeconds": 0.56,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -7.958800173440752,
+      "rmsDbFS": -31.761780832399992,
+      "gain": 4.480044006779928,
+      "outputSha256": "eb550584a7b327692f35cfd9d96e90cbc4aee363af00739c30f72732b98b6266",
+      "sources": [
+        {
+          "file": "wood_bumps.wav",
+          "startSeconds": 7.53,
+          "durationSeconds": 0.42,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 3of8/Gibson and Ansell - Got Wood/BeechPlank_3x27x100cm_EndDropped30cmOntoMDF_SureSM57_Close.wav",
+          "local": "wood_bumps.wav",
+          "library": "Gibson and Ansell - Got Wood",
+          "sourceFilename": "BeechPlank_3x27x100cm_EndDropped30cmOntoMDF_SureSM57_Close.wav",
+          "sourceBytes": 6951863,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%203of8.zip",
+          "sourceSha256": "b82ad81168657792cd576c91e633c8dc578bf4432d17aebdab9ecc4e42caad9c"
+        }
+      ]
+    },
+    {
+      "file": "crate_wood_4.wav",
+      "durationSeconds": 0.56,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -7.95880017344075,
+      "rmsDbFS": -35.17517568142179,
+      "gain": 2.602761374499236,
+      "outputSha256": "f6056ac3aa6f8d857b981f01decbb05a18540886e951111f214d8d11f89882b2",
+      "sources": [
+        {
+          "file": "wood_bumps.wav",
+          "startSeconds": 13.585,
+          "durationSeconds": 0.42,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 3of8/Gibson and Ansell - Got Wood/BeechPlank_3x27x100cm_EndDropped30cmOntoMDF_SureSM57_Close.wav",
+          "local": "wood_bumps.wav",
+          "library": "Gibson and Ansell - Got Wood",
+          "sourceFilename": "BeechPlank_3x27x100cm_EndDropped30cmOntoMDF_SureSM57_Close.wav",
+          "sourceBytes": 6951863,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%203of8.zip",
+          "sourceSha256": "b82ad81168657792cd576c91e633c8dc578bf4432d17aebdab9ecc4e42caad9c"
+        }
+      ]
+    },
+    {
+      "file": "table_fracture_1.wav",
+      "durationSeconds": 1.16,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -3.741732867142888,
+      "rmsDbFS": -27.848016163598047,
+      "gain": 0.8802809294280486,
+      "outputSha256": "f3f494c5bb6d7d3ded7d7012d719ea62620245380b28c5df091369114fbfc4d7",
+      "sources": [
+        {
+          "file": "wood_crack.wav",
+          "startSeconds": 0,
+          "durationSeconds": 0.45479166666666665,
+          "gain": 0.8,
+          "offsetSeconds": 0,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 3of9/Double Trouble Audio - Wood Impacts and Debris/Impacts Soft - Short, Crack.wav",
+          "local": "wood_crack.wav",
+          "library": "Double Trouble Audio - Wood Impacts and Debris",
+          "sourceFilename": "Impacts Soft - Short, Crack.wav",
+          "sourceBytes": 262690,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%203of9.zip",
+          "sourceSha256": "895b9ac54bcd99660d9ba691b2da43614dc2fc61ccd916adc0d89f9b8e5a0f73"
+        },
+        {
+          "file": "wood_tear.wav",
+          "startSeconds": 0,
+          "durationSeconds": 0.6177083333333333,
+          "gain": 0.48,
+          "offsetSeconds": 0.05,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 3of9/Double Trouble Audio - Tools and Wood/Wooden Tearing 09.wav",
+          "local": "wood_tear.wav",
+          "library": "Double Trouble Audio - Tools and Wood",
+          "sourceFilename": "Wooden Tearing 09.wav",
+          "sourceBytes": 356536,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%203of9.zip",
+          "sourceSha256": "681cc0eb68728cb4b8afe17be4cf13918c78764d55759ad46f5440f4d8e82fb9"
+        },
+        {
+          "file": "wood_debris.wav",
+          "startSeconds": 0,
+          "durationSeconds": 0.659,
+          "gain": 0.65,
+          "offsetSeconds": 0.14,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 3of9/Double Trouble Audio - Wood Impacts and Debris/Rustles - Pile, Debris 22.wav",
+          "local": "wood_debris.wav",
+          "library": "Double Trouble Audio - Wood Impacts and Debris",
+          "sourceFilename": "Rustles - Pile, Debris 22.wav",
+          "sourceBytes": 380314,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%203of9.zip",
+          "sourceSha256": "a94061d20e34f290e98ad298b9aaae1e6caa8441ec8dae0c0c7a9738e3d164aa"
+        }
+      ]
+    },
+    {
+      "file": "table_fracture_2.wav",
+      "durationSeconds": 1.34,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -3.741732867142888,
+      "rmsDbFS": -24.373322319247492,
+      "gain": 0.7487123231090744,
+      "outputSha256": "fced57e9fa2cc4c4e87df4b558b65a52631b7cc72c144d8ae5a3c7f19385f99d",
+      "sources": [
+        {
+          "file": "wood_smash.wav",
+          "startSeconds": 0,
+          "durationSeconds": 1.1,
+          "gain": 0.85,
+          "offsetSeconds": 0,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 3of9/Double Trouble Audio - Tools and Wood/Small Wood Pile, Smash.wav",
+          "local": "wood_smash.wav",
+          "library": "Double Trouble Audio - Tools and Wood",
+          "sourceFilename": "Small Wood Pile, Smash.wav",
+          "sourceBytes": 753496,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%203of9.zip",
+          "sourceSha256": "7c19b64080b8ab2db63463eef2a42de5968b8089ee320fd64c8078ec4ceb9efa"
+        },
+        {
+          "file": "wood_tear.wav",
+          "startSeconds": 0.06,
+          "durationSeconds": 0.55,
+          "gain": 0.3,
+          "offsetSeconds": 0.08,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 3of9/Double Trouble Audio - Tools and Wood/Wooden Tearing 09.wav",
+          "local": "wood_tear.wav",
+          "library": "Double Trouble Audio - Tools and Wood",
+          "sourceFilename": "Wooden Tearing 09.wav",
+          "sourceBytes": 356536,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%203of9.zip",
+          "sourceSha256": "681cc0eb68728cb4b8afe17be4cf13918c78764d55759ad46f5440f4d8e82fb9"
+        }
+      ]
+    },
+    {
+      "file": "table_fracture_3.wav",
+      "durationSeconds": 1.2,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -3.741732867142888,
+      "rmsDbFS": -27.130109217212034,
+      "gain": 0.8893740294431899,
+      "outputSha256": "4cc6153d769459eecf141d1f2a8c58bb1e15591748c52870e273beb367893777",
+      "sources": [
+        {
+          "file": "wood_tear.wav",
+          "startSeconds": 0,
+          "durationSeconds": 0.6177083333333333,
+          "gain": 0.75,
+          "offsetSeconds": 0,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 3of9/Double Trouble Audio - Tools and Wood/Wooden Tearing 09.wav",
+          "local": "wood_tear.wav",
+          "library": "Double Trouble Audio - Tools and Wood",
+          "sourceFilename": "Wooden Tearing 09.wav",
+          "sourceBytes": 356536,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%203of9.zip",
+          "sourceSha256": "681cc0eb68728cb4b8afe17be4cf13918c78764d55759ad46f5440f4d8e82fb9"
+        },
+        {
+          "file": "wood_crack.wav",
+          "startSeconds": 0,
+          "durationSeconds": 0.45479166666666665,
+          "gain": 0.45,
+          "offsetSeconds": 0.12,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 3of9/Double Trouble Audio - Wood Impacts and Debris/Impacts Soft - Short, Crack.wav",
+          "local": "wood_crack.wav",
+          "library": "Double Trouble Audio - Wood Impacts and Debris",
+          "sourceFilename": "Impacts Soft - Short, Crack.wav",
+          "sourceBytes": 262690,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%203of9.zip",
+          "sourceSha256": "895b9ac54bcd99660d9ba691b2da43614dc2fc61ccd916adc0d89f9b8e5a0f73"
+        },
+        {
+          "file": "wood_debris.wav",
+          "startSeconds": 0,
+          "durationSeconds": 0.659,
+          "gain": 0.8,
+          "offsetSeconds": 0.21,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 3of9/Double Trouble Audio - Wood Impacts and Debris/Rustles - Pile, Debris 22.wav",
+          "local": "wood_debris.wav",
+          "library": "Double Trouble Audio - Wood Impacts and Debris",
+          "sourceFilename": "Rustles - Pile, Debris 22.wav",
+          "sourceBytes": 380314,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%203of9.zip",
+          "sourceSha256": "a94061d20e34f290e98ad298b9aaae1e6caa8441ec8dae0c0c7a9738e3d164aa"
+        }
+      ]
+    },
+    {
+      "file": "door_open_1.wav",
+      "durationSeconds": 0.64,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -9.370421659154896,
+      "rmsDbFS": -34.22760936386949,
+      "gain": 0.5823459659224323,
+      "outputSha256": "e659a175308a1d5206a3c7b638855360283ab5fbdf851038394b8ff1eed6ae9a",
+      "sources": [
+        {
+          "file": "door_large.wav",
+          "startSeconds": 0.55,
+          "durationSeconds": 0.5,
+          "gain": 1,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 8of9/The Sound Keeper - Normal Doors/door-industrial open close large 03.wav",
+          "local": "door_large.wav",
+          "library": "The Sound Keeper - Normal Doors",
+          "sourceFilename": "door-industrial open close large 03.wav",
+          "sourceBytes": 16558758,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%208of9.zip",
+          "sourceSha256": "91ceafa14dcfd13d9bdeef2a0ce302d978f63bc708b867de04c03e04df8babba"
+        }
+      ]
+    },
+    {
+      "file": "door_open_2.wav",
+      "durationSeconds": 0.64,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -9.370421659154896,
+      "rmsDbFS": -33.04915425761091,
+      "gain": 0.656803549160782,
+      "outputSha256": "fd38d316c1283b2c76b438d2319d74fbcffd19041063279e13e4b208d0d4c21f",
+      "sources": [
+        {
+          "file": "door_large.wav",
+          "startSeconds": 14.84,
+          "durationSeconds": 0.5,
+          "gain": 1,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 8of9/The Sound Keeper - Normal Doors/door-industrial open close large 03.wav",
+          "local": "door_large.wav",
+          "library": "The Sound Keeper - Normal Doors",
+          "sourceFilename": "door-industrial open close large 03.wav",
+          "sourceBytes": 16558758,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%208of9.zip",
+          "sourceSha256": "91ceafa14dcfd13d9bdeef2a0ce302d978f63bc708b867de04c03e04df8babba"
+        }
+      ]
+    },
+    {
+      "file": "door_open_fast_1.wav",
+      "durationSeconds": 0.34,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -6.935749724493126,
+      "rmsDbFS": -29.0865312808593,
+      "gain": 0.7707524071505759,
+      "outputSha256": "1c3ce102279b337661ce9883d438d32e1add1fcfc2599e41dbbb714392306154",
+      "sources": [
+        {
+          "file": "door_large.wav",
+          "startSeconds": 0.55,
+          "durationSeconds": 0.2,
+          "gain": 1,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 8of9/The Sound Keeper - Normal Doors/door-industrial open close large 03.wav",
+          "local": "door_large.wav",
+          "library": "The Sound Keeper - Normal Doors",
+          "sourceFilename": "door-industrial open close large 03.wav",
+          "sourceBytes": 16558758,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%208of9.zip",
+          "sourceSha256": "91ceafa14dcfd13d9bdeef2a0ce302d978f63bc708b867de04c03e04df8babba"
+        }
+      ]
+    },
+    {
+      "file": "door_open_fast_2.wav",
+      "durationSeconds": 0.34,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -6.935749724493126,
+      "rmsDbFS": -28.065224021466513,
+      "gain": 0.8692990152527361,
+      "outputSha256": "c9e4b2a02286585d7d718bad24185d83be56a091725668192436fdb4a56e71ae",
+      "sources": [
+        {
+          "file": "door_large.wav",
+          "startSeconds": 14.84,
+          "durationSeconds": 0.2,
+          "gain": 1,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 8of9/The Sound Keeper - Normal Doors/door-industrial open close large 03.wav",
+          "local": "door_large.wav",
+          "library": "The Sound Keeper - Normal Doors",
+          "sourceFilename": "door-industrial open close large 03.wav",
+          "sourceBytes": 16558758,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%208of9.zip",
+          "sourceSha256": "91ceafa14dcfd13d9bdeef2a0ce302d978f63bc708b867de04c03e04df8babba"
+        }
+      ]
+    },
+    {
+      "file": "door_open_slow_1.wav",
+      "durationSeconds": 1.64,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -9.370421659154896,
+      "rmsDbFS": -37.20794193963985,
+      "gain": 0.582345906470868,
+      "outputSha256": "279c89c6bdcf6d8f512e1fadfc1b9108454875f6f38e480f7ef9a9b89fe5bfc8",
+      "sources": [
+        {
+          "file": "door_large.wav",
+          "startSeconds": 0.55,
+          "durationSeconds": 1.5,
+          "gain": 1,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 8of9/The Sound Keeper - Normal Doors/door-industrial open close large 03.wav",
+          "local": "door_large.wav",
+          "library": "The Sound Keeper - Normal Doors",
+          "sourceFilename": "door-industrial open close large 03.wav",
+          "sourceBytes": 16558758,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%208of9.zip",
+          "sourceSha256": "91ceafa14dcfd13d9bdeef2a0ce302d978f63bc708b867de04c03e04df8babba"
+        }
+      ]
+    },
+    {
+      "file": "door_open_slow_2.wav",
+      "durationSeconds": 1.64,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -9.370421659154896,
+      "rmsDbFS": -37.11839748021055,
+      "gain": 0.6568037760394029,
+      "outputSha256": "171b273eee7dfdf2f48eb916ffd7dac57edc0dcd095d2baf980aae5b0ba37f8d",
+      "sources": [
+        {
+          "file": "door_large.wav",
+          "startSeconds": 14.84,
+          "durationSeconds": 1.5,
+          "gain": 1,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 8of9/The Sound Keeper - Normal Doors/door-industrial open close large 03.wav",
+          "local": "door_large.wav",
+          "library": "The Sound Keeper - Normal Doors",
+          "sourceFilename": "door-industrial open close large 03.wav",
+          "sourceBytes": 16558758,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%208of9.zip",
+          "sourceSha256": "91ceafa14dcfd13d9bdeef2a0ce302d978f63bc708b867de04c03e04df8babba"
+        }
+      ]
+    },
+    {
+      "file": "gate_close_1.wav",
+      "durationSeconds": 0.49,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -7.958800173440752,
+      "rmsDbFS": -24.31134416028542,
+      "gain": 0.7151025589085162,
+      "outputSha256": "3d9fde9a7bb0aebda8d51353491c11ade3bfaee1c83cb83a1d1fef9e668c9645",
+      "sources": [
+        {
+          "file": "door_large.wav",
+          "startSeconds": 9.76,
+          "durationSeconds": 0.35,
+          "gain": 1,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 8of9/The Sound Keeper - Normal Doors/door-industrial open close large 03.wav",
+          "local": "door_large.wav",
+          "library": "The Sound Keeper - Normal Doors",
+          "sourceFilename": "door-industrial open close large 03.wav",
+          "sourceBytes": 16558758,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%208of9.zip",
+          "sourceSha256": "91ceafa14dcfd13d9bdeef2a0ce302d978f63bc708b867de04c03e04df8babba"
+        }
+      ]
+    },
+    {
+      "file": "gate_close_2.wav",
+      "durationSeconds": 0.49,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -7.958800173440752,
+      "rmsDbFS": -25.20071911718132,
+      "gain": 0.7189991482431847,
+      "outputSha256": "b7190d269006e94f703ec20afce97c18984aa7996ff3b4dd8f98c45c3f256cf3",
+      "sources": [
+        {
+          "file": "door_large.wav",
+          "startSeconds": 9.84,
+          "durationSeconds": 0.35,
+          "gain": 1,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 8of9/The Sound Keeper - Normal Doors/door-industrial open close large 03.wav",
+          "local": "door_large.wav",
+          "library": "The Sound Keeper - Normal Doors",
+          "sourceFilename": "door-industrial open close large 03.wav",
+          "sourceBytes": 16558758,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%208of9.zip",
+          "sourceSha256": "91ceafa14dcfd13d9bdeef2a0ce302d978f63bc708b867de04c03e04df8babba"
+        }
+      ]
+    },
+    {
+      "file": "creature_alert_roar.wav",
+      "durationSeconds": 2.911,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -4.436974992327127,
+      "rmsDbFS": -17.769431274729584,
+      "gain": 0.5714770637191391,
+      "outputSha256": "11a077c25209e236c1e69402349febe941e8fa454228d0202b7ec05b8e3d1558",
+      "sources": [
+        {
+          "file": "creature_roar.wav",
+          "startSeconds": 0,
+          "durationSeconds": 2.771,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 5of8/SoundMorph - Monster Within/Monster Within - Large Beast - Taunt2Stun03.wav",
+          "local": "creature_roar.wav",
+          "library": "SoundMorph - Monster Within",
+          "sourceFilename": "Monster Within - Large Beast - Taunt2Stun03.wav",
+          "sourceBytes": 1659516,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%205of8.zip",
+          "sourceSha256": "bbe0aac37a62a244d597bfa26c14939e4bee1388d0e6c56144fbd815612a50cf"
+        }
+      ]
+    },
+    {
+      "file": "creature_warning.wav",
+      "durationSeconds": 1.79,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -5.192746210115122,
+      "rmsDbFS": -13.416731261850574,
+      "gain": 0.6325974542725273,
+      "outputSha256": "dca41f39afc37c50492bffd43d066d69d366fcade28ac7e3b6e6b4bc49da2dee",
+      "sources": [
+        {
+          "file": "creature_taunt.wav",
+          "startSeconds": 0.05,
+          "durationSeconds": 1.65,
+          "gain": 1,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 4of9/Gamemaster Audio - Troll Monster Vocalizations/troll_monster_taunt_03.wav",
+          "local": "creature_taunt.wav",
+          "library": "Gamemaster Audio - Troll Monster Vocalizations",
+          "sourceFilename": "troll_monster_taunt_03.wav",
+          "sourceBytes": 2937644,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%204of9.zip",
+          "sourceSha256": "a9e12c2e1efb180a8d8a16ee29943302719136fa2435eb296804b30467718579"
+        }
+      ]
+    },
+    {
+      "file": "creature_breath_growl.wav",
+      "durationSeconds": 1.34,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -11.70053304058364,
+      "rmsDbFS": -28.936821147812488,
+      "gain": 1.3746984146493273,
+      "outputSha256": "b48c699dd7f96ee1f5ca930594e76cf2fb152e87218d27392b0dbfa48865db67",
+      "sources": [
+        {
+          "file": "creature_growl.wav",
+          "startSeconds": 2.75,
+          "durationSeconds": 1.2,
+          "gain": 1,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 4of9/Gamemaster Audio - Troll Monster Vocalizations/troll_monster_growl_long_05.wav",
+          "local": "creature_growl.wav",
+          "library": "Gamemaster Audio - Troll Monster Vocalizations",
+          "sourceFilename": "troll_monster_growl_long_05.wav",
+          "sourceBytes": 2361644,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%204of9.zip",
+          "sourceSha256": "917a95969b4e939be23d8c6733291a6323f7d0de7086614e3622507369aace4d"
+        }
+      ]
+    },
+    {
+      "file": "creature_throat_grunt.wav",
+      "durationSeconds": 0.94,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -12.041199826559248,
+      "rmsDbFS": -27.777521004379587,
+      "gain": 0.44380905319661673,
+      "outputSha256": "14dafcdd67c4d389273096dce9fab1e09c57df798b1db486f3db29c514f2cd94",
+      "sources": [
+        {
+          "file": "creature_taunt.wav",
+          "startSeconds": 3.4,
+          "durationSeconds": 0.8,
+          "gain": 1,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 4of9/Gamemaster Audio - Troll Monster Vocalizations/troll_monster_taunt_03.wav",
+          "local": "creature_taunt.wav",
+          "library": "Gamemaster Audio - Troll Monster Vocalizations",
+          "sourceFilename": "troll_monster_taunt_03.wav",
+          "sourceBytes": 2937644,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%204of9.zip",
+          "sourceSha256": "a9e12c2e1efb180a8d8a16ee29943302719136fa2435eb296804b30467718579"
+        }
+      ]
+    },
+    {
+      "file": "creature_effort.wav",
+      "durationSeconds": 0.89,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -7.958800173440752,
+      "rmsDbFS": -20.242580026885516,
+      "gain": 0.5014817088717509,
+      "outputSha256": "46c9451b213b37f545e5f7d57e3564ab829dd893f7b9b709952701ef052dd351",
+      "sources": [
+        {
+          "file": "creature_growl.wav",
+          "startSeconds": 0.35,
+          "durationSeconds": 0.75,
+          "gain": 1,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 4of9/Gamemaster Audio - Troll Monster Vocalizations/troll_monster_growl_long_05.wav",
+          "local": "creature_growl.wav",
+          "library": "Gamemaster Audio - Troll Monster Vocalizations",
+          "sourceFilename": "troll_monster_growl_long_05.wav",
+          "sourceBytes": 2361644,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%204of9.zip",
+          "sourceSha256": "917a95969b4e939be23d8c6733291a6323f7d0de7086614e3622507369aace4d"
+        }
+      ]
+    },
+    {
+      "file": "capture_contact.wav",
+      "durationSeconds": 1.39,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -4.731440128741254,
+      "rmsDbFS": -20.07706467272371,
+      "gain": 1.0295030144653072,
+      "outputSha256": "1754a353594fe670811abe1de79b9969d4d015e645de289494ec2ca6b4868f4d",
+      "sources": [
+        {
+          "file": "creature_taunt.wav",
+          "startSeconds": 4.05,
+          "durationSeconds": 0.95,
+          "gain": 0.65,
+          "offsetSeconds": 0,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 4of9/Gamemaster Audio - Troll Monster Vocalizations/troll_monster_taunt_03.wav",
+          "local": "creature_taunt.wav",
+          "library": "Gamemaster Audio - Troll Monster Vocalizations",
+          "sourceFilename": "troll_monster_taunt_03.wav",
+          "sourceBytes": 2937644,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%204of9.zip",
+          "sourceSha256": "a9e12c2e1efb180a8d8a16ee29943302719136fa2435eb296804b30467718579"
+        },
+        {
+          "file": "body_fall.wav",
+          "startSeconds": 0,
+          "durationSeconds": 0.446,
+          "gain": 0.3,
+          "offsetSeconds": 0.24,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 6of8/The Chris Alan - Hand-to-Hand Combat - Body Hits & Vocal Excursions/Hand-to-Hand Combat - Body Hits - Body Slam Floor 08.wav",
+          "local": "body_fall.wav",
+          "library": "The Chris Alan - Hand-to-Hand Combat - Body Hits & Vocal Excursions",
+          "sourceFilename": "Hand-to-Hand Combat - Body Hits - Body Slam Floor 08.wav",
+          "sourceBytes": 258126,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%206of8.zip",
+          "sourceSha256": "1c4105509c289b95130c90113029e5ea708e2c182cc28aaeb38e786a42506fa3"
+        }
+      ]
+    },
+    {
+      "file": "heart_lub_dub.wav",
+      "durationSeconds": 0.37,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -9.89700043360188,
+      "rmsDbFS": -17.197555355440223,
+      "gain": 0.3931931149319825,
+      "outputSha256": "87790dd1e86363ee96daa209af0f3fcb548e5b5b8107440665ca71c31fe5ef27",
+      "sources": [
+        {
+          "file": "heartbeat.wav",
+          "startSeconds": 0,
+          "durationSeconds": 0.22,
+          "gain": 1,
+          "offsetSeconds": 0,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 1of8/Airborne Sound - Human/Heartbeat,Sound Design,Pulse,Throb,Steady,Accelerate,Panic,Fear.wav",
+          "local": "heartbeat.wav",
+          "library": "Airborne Sound - Human",
+          "sourceFilename": "Heartbeat,Sound Design,Pulse,Throb,Steady,Accelerate,Panic,Fear.wav",
+          "sourceBytes": 16456374,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%201of8.zip",
+          "sourceSha256": "614ddd4f0dc6e9fd75365abee7eacb6d4e1dc7782e26a34c5f1d9d801502a7e0"
+        },
+        {
+          "file": "heartbeat.wav",
+          "startSeconds": 0.36,
+          "durationSeconds": 0.22,
+          "gain": 0.65,
+          "offsetSeconds": 0.14,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 1of8/Airborne Sound - Human/Heartbeat,Sound Design,Pulse,Throb,Steady,Accelerate,Panic,Fear.wav",
+          "local": "heartbeat.wav",
+          "library": "Airborne Sound - Human",
+          "sourceFilename": "Heartbeat,Sound Design,Pulse,Throb,Steady,Accelerate,Panic,Fear.wav",
+          "sourceBytes": 16456374,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%201of8.zip",
+          "sourceSha256": "614ddd4f0dc6e9fd75365abee7eacb6d4e1dc7782e26a34c5f1d9d801502a7e0"
+        }
+      ]
+    },
+    {
+      "file": "exhibition_air.wav",
+      "durationSeconds": 16,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 2,
+      "peakDbFS": -23.741732867142886,
+      "rmsDbFS": -37.94130279669899,
+      "gain": 1.3858197280797218,
+      "outputSha256": "33c9e856816c1ecfdcd045722679ddb557ecf1f28c552864970f6e8dc40707e4",
+      "sources": [
+        {
+          "file": "exhibition_room.wav",
+          "startSeconds": 12,
+          "durationSeconds": 18,
+          "processing": "stereo 16s overlap loop; 110Hz highpass / 1700Hz lowpass",
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 2of8/Borg Sound - Empty School Roomtones/Room tone_Empty School_Dining hall, faint traffic, steady humming ventilation.wav",
+          "local": "exhibition_room.wav",
+          "library": "Borg Sound - Empty School Roomtones",
+          "sourceFilename": "Room tone_Empty School_Dining hall, faint traffic, steady humming ventilation.wav",
+          "sourceBytes": 85866502,
+          "channels": 2,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%202of8.zip",
+          "sourceSha256": "ec55066fe3ccea01245aaf74d289ed25b2ef6cf049ca498730163f3971ac07c7"
+        }
+      ]
+    },
+    {
+      "file": "creature_step_1_wall.wav",
+      "durationSeconds": 0.5,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -11.330619995797031,
+      "rmsDbFS": -34.56380878737385,
+      "gain": 1,
+      "outputSha256": "ba09421e49042385eb13412be6de609233a493d26f9658d23541bb1b2b85a8c4",
+      "sources": [
+        {
+          "file": "boot_concrete.wav",
+          "startSeconds": 1.0650000000000002,
+          "durationSeconds": 0.36,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/BOOT_CONC CLEAN_WALK.R.wav",
+          "local": "boot_concrete.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "BOOT_CONC CLEAN_WALK.R.wav",
+          "sourceBytes": 2890282,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "af5804543cc032187ecaa06ece964aaf26a1757fe3d8d9d375f297d88daf1c2f"
+        }
+      ]
+    },
+    {
+      "file": "creature_step_2_wall.wav",
+      "durationSeconds": 0.5,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -11.77690618419305,
+      "rmsDbFS": -34.20139576494209,
+      "gain": 1,
+      "outputSha256": "6f33deb411a5e4a9900e6703e7d17612cd9053a9581204c03a6368c6fa3e8e29",
+      "sources": [
+        {
+          "file": "boot_concrete.wav",
+          "startSeconds": 1.5750000000000002,
+          "durationSeconds": 0.36,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/BOOT_CONC CLEAN_WALK.R.wav",
+          "local": "boot_concrete.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "BOOT_CONC CLEAN_WALK.R.wav",
+          "sourceBytes": 2890282,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "af5804543cc032187ecaa06ece964aaf26a1757fe3d8d9d375f297d88daf1c2f"
+        }
+      ]
+    },
+    {
+      "file": "creature_step_3_wall.wav",
+      "durationSeconds": 0.5,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -11.479619289947838,
+      "rmsDbFS": -35.10947880991122,
+      "gain": 1,
+      "outputSha256": "7690c018751f1153e73c47b16aa06af237cc450e911b302422c2158cad518936",
+      "sources": [
+        {
+          "file": "boot_concrete.wav",
+          "startSeconds": 2.085,
+          "durationSeconds": 0.36,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/BOOT_CONC CLEAN_WALK.R.wav",
+          "local": "boot_concrete.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "BOOT_CONC CLEAN_WALK.R.wav",
+          "sourceBytes": 2890282,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "af5804543cc032187ecaa06ece964aaf26a1757fe3d8d9d375f297d88daf1c2f"
+        }
+      ]
+    },
+    {
+      "file": "creature_step_4_wall.wav",
+      "durationSeconds": 0.5,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -11.452928732137542,
+      "rmsDbFS": -36.1825914937243,
+      "gain": 1,
+      "outputSha256": "15cbed140f7b13a12a9c09ebd54e51e23688f60f1fbe287918bef32474619ea6",
+      "sources": [
+        {
+          "file": "boot_concrete.wav",
+          "startSeconds": 2.58,
+          "durationSeconds": 0.36,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/BOOT_CONC CLEAN_WALK.R.wav",
+          "local": "boot_concrete.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "BOOT_CONC CLEAN_WALK.R.wav",
+          "sourceBytes": 2890282,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "af5804543cc032187ecaa06ece964aaf26a1757fe3d8d9d375f297d88daf1c2f"
+        }
+      ]
+    },
+    {
+      "file": "creature_step_5_wall.wav",
+      "durationSeconds": 0.5,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -10.958168055761215,
+      "rmsDbFS": -34.594681863045395,
+      "gain": 1,
+      "outputSha256": "e2d5c4c8cde3897503c7097b13daf9d28ffa242731a7d129f40ee6e36ce9ee94",
+      "sources": [
+        {
+          "file": "boot_concrete.wav",
+          "startSeconds": 3.075,
+          "durationSeconds": 0.36,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/BOOT_CONC CLEAN_WALK.R.wav",
+          "local": "boot_concrete.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "BOOT_CONC CLEAN_WALK.R.wav",
+          "sourceBytes": 2890282,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "af5804543cc032187ecaa06ece964aaf26a1757fe3d8d9d375f297d88daf1c2f"
+        }
+      ]
+    },
+    {
+      "file": "creature_step_6_wall.wav",
+      "durationSeconds": 0.5,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -12.753793248872125,
+      "rmsDbFS": -34.536180526061344,
+      "gain": 1,
+      "outputSha256": "61c5b563e4cfd70d84a95c008ed28ef7756b062ae903a1ce4d407384beae1c97",
+      "sources": [
+        {
+          "file": "boot_concrete.wav",
+          "startSeconds": 3.605,
+          "durationSeconds": 0.36,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/BOOT_CONC CLEAN_WALK.R.wav",
+          "local": "boot_concrete.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "BOOT_CONC CLEAN_WALK.R.wav",
+          "sourceBytes": 2890282,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "af5804543cc032187ecaa06ece964aaf26a1757fe3d8d9d375f297d88daf1c2f"
+        }
+      ]
+    },
+    {
+      "file": "creature_step_7_wall.wav",
+      "durationSeconds": 0.5,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -11.80379959153693,
+      "rmsDbFS": -35.77469518628129,
+      "gain": 1,
+      "outputSha256": "f26dcf19044bf9d0f8a5f66f6cf3d8040ae8f3c81b0b5c26f9d3a371c12d5447",
+      "sources": [
+        {
+          "file": "boot_concrete.wav",
+          "startSeconds": 4.55,
+          "durationSeconds": 0.36,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/BOOT_CONC CLEAN_WALK.R.wav",
+          "local": "boot_concrete.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "BOOT_CONC CLEAN_WALK.R.wav",
+          "sourceBytes": 2890282,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "af5804543cc032187ecaa06ece964aaf26a1757fe3d8d9d375f297d88daf1c2f"
+        }
+      ]
+    },
+    {
+      "file": "creature_step_8_wall.wav",
+      "durationSeconds": 0.5,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -10.833012058545643,
+      "rmsDbFS": -34.158076366547036,
+      "gain": 1,
+      "outputSha256": "ed83395a69c4285642642ff639f41ca1a6db802354394198f2009bb39e125ca1",
+      "sources": [
+        {
+          "file": "boot_concrete.wav",
+          "startSeconds": 5.04,
+          "durationSeconds": 0.36,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/BOOT_CONC CLEAN_WALK.R.wav",
+          "local": "boot_concrete.wav",
+          "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+          "sourceFilename": "BOOT_CONC CLEAN_WALK.R.wav",
+          "sourceBytes": 2890282,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+          "sourceSha256": "af5804543cc032187ecaa06ece964aaf26a1757fe3d8d9d375f297d88daf1c2f"
+        }
+      ]
+    },
+    {
+      "file": "creature_breath_growl_wall.wav",
+      "durationSeconds": 1.34,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -19.21186963345199,
+      "rmsDbFS": -34.15394663873918,
+      "gain": 1,
+      "outputSha256": "b23c69209d3aeb74ba617f77bd334718338dcc21145ddfd31f9e2dc0fe812911",
+      "sources": [
+        {
+          "file": "creature_growl.wav",
+          "startSeconds": 2.75,
+          "durationSeconds": 1.2,
+          "gain": 1,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 4of9/Gamemaster Audio - Troll Monster Vocalizations/troll_monster_growl_long_05.wav",
+          "local": "creature_growl.wav",
+          "library": "Gamemaster Audio - Troll Monster Vocalizations",
+          "sourceFilename": "troll_monster_growl_long_05.wav",
+          "sourceBytes": 2361644,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%204of9.zip",
+          "sourceSha256": "917a95969b4e939be23d8c6733291a6323f7d0de7086614e3622507369aace4d"
+        }
+      ]
+    },
+    {
+      "file": "creature_throat_grunt_wall.wav",
+      "durationSeconds": 0.94,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -13.392117002193597,
+      "rmsDbFS": -30.386984246579345,
+      "gain": 1,
+      "outputSha256": "cfe6b409afebbf1198b16d6543d976172815325e8709b7b70adb440f9d370c8a",
+      "sources": [
+        {
+          "file": "creature_taunt.wav",
+          "startSeconds": 3.4,
+          "durationSeconds": 0.8,
+          "gain": 1,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 4of9/Gamemaster Audio - Troll Monster Vocalizations/troll_monster_taunt_03.wav",
+          "local": "creature_taunt.wav",
+          "library": "Gamemaster Audio - Troll Monster Vocalizations",
+          "sourceFilename": "troll_monster_taunt_03.wav",
+          "sourceBytes": 2937644,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%204of9.zip",
+          "sourceSha256": "a9e12c2e1efb180a8d8a16ee29943302719136fa2435eb296804b30467718579"
+        }
+      ]
+    },
+    {
+      "file": "creature_effort_wall.wav",
+      "durationSeconds": 0.89,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -9.982581649193875,
+      "rmsDbFS": -22.71749157691997,
+      "gain": 1,
+      "outputSha256": "3f6574d6f8cbdda8b33acd4212bbb8027205bf6c2ec5e0e4a3c2eb68746b7cb2",
+      "sources": [
+        {
+          "file": "creature_growl.wav",
+          "startSeconds": 0.35,
+          "durationSeconds": 0.75,
+          "gain": 1,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 4of9/Gamemaster Audio - Troll Monster Vocalizations/troll_monster_growl_long_05.wav",
+          "local": "creature_growl.wav",
+          "library": "Gamemaster Audio - Troll Monster Vocalizations",
+          "sourceFilename": "troll_monster_growl_long_05.wav",
+          "sourceBytes": 2361644,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%204of9.zip",
+          "sourceSha256": "917a95969b4e939be23d8c6733291a6323f7d0de7086614e3622507369aace4d"
+        }
+      ]
+    },
+    {
+      "file": "creature_warning_wall.wav",
+      "durationSeconds": 1.79,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -6.647578577147364,
+      "rmsDbFS": -15.009967214945487,
+      "gain": 1,
+      "outputSha256": "4e9012b05500c2472fdf311e6f6690b003fecc356f2f43d9735622a12812c237",
+      "sources": [
+        {
+          "file": "creature_taunt.wav",
+          "startSeconds": 0.05,
+          "durationSeconds": 1.65,
+          "gain": 1,
+          "year": "2017",
+          "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 4of9/Gamemaster Audio - Troll Monster Vocalizations/troll_monster_taunt_03.wav",
+          "local": "creature_taunt.wav",
+          "library": "Gamemaster Audio - Troll Monster Vocalizations",
+          "sourceFilename": "troll_monster_taunt_03.wav",
+          "sourceBytes": 2937644,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%204of9.zip",
+          "sourceSha256": "a9e12c2e1efb180a8d8a16ee29943302719136fa2435eb296804b30467718579"
+        }
+      ]
+    },
+    {
+      "file": "creature_alert_roar_wall.wav",
+      "durationSeconds": 2.911,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peakDbFS": -6.835602047713955,
+      "rmsDbFS": -20.28105937055322,
+      "gain": 1,
+      "outputSha256": "b4f805acce5255730a1a278b5e5ee7f83fd9525b80480929e8f5bfaea86071ef",
+      "sources": [
+        {
+          "file": "creature_roar.wav",
+          "startSeconds": 0,
+          "durationSeconds": 2.771,
+          "gain": 1,
+          "year": "2018",
+          "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 5of8/SoundMorph - Monster Within/Monster Within - Large Beast - Taunt2Stun03.wav",
+          "local": "creature_roar.wav",
+          "library": "SoundMorph - Monster Within",
+          "sourceFilename": "Monster Within - Large Beast - Taunt2Stun03.wav",
+          "sourceBytes": 1659516,
+          "archive": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%205of8.zip",
+          "sourceSha256": "bbe0aac37a62a244d597bfa26c14939e4bee1388d0e6c56144fbd815612a50cf"
+        }
+      ]
+    }
+  ]
+}

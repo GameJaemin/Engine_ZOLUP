@@ -1,6 +1,7 @@
 #pragma once
 
 #include "SoundID.h"
+#include "SoundPlaybackOptions.h"
 
 #include <cstdint>
 #include <memory>
@@ -31,16 +32,21 @@ public:
 	void Shutdown();
 
 	/** 클립을 공간 효과 없이 한 번 재생한다. 종료 시 재생 인스턴스를 정리하며, 시작하지 못하면 nullopt를 반환한다. */
-	std::optional<SoundID> PlaySound2D(std::shared_ptr<const AudioClip> clip);
+	std::optional<SoundID> PlaySound2D(std::shared_ptr<const AudioClip> clip, const SoundPlaybackOptions& options = {});
 
 	/** 월드 위치(cm)에서 클립을 한 번 재생한다. minDistanceCm은 유한한 양수이며 이 거리까지는 감쇠를 적용하지 않는다. 시작하지 못하면 nullopt를 반환한다. */
-	std::optional<SoundID> PlaySoundAtLocation(std::shared_ptr<const AudioClip> clip, const Vector3& position, float minDistanceCm = 100.0f);
+	std::optional<SoundID> PlaySoundAtLocation(std::shared_ptr<const AudioClip> clip, const Vector3& position, float minDistanceCm = 100.0f, const SoundPlaybackOptions& options = {});
+
+	/** 종료된 소리는 Update 이전에도 false다. */
+	bool IsSoundPlaying(SoundID soundID) const;
 
 	/** 재생을 바로 멈추고 정리한다. 이미 끝났거나 찾을 수 없는 ID이면 아무것도 하지 않는다. */
 	void StopSound(SoundID soundID);
 
 	/** 재생의 월드 위치(cm)를 바꾼다. 찾을 수 없는 ID이면 아무것도 하지 않으며, 2D 재생에는 효과가 없다. */
 	void SetSoundLocation(SoundID soundID, const Vector3& position);
+	/** 재생 중인 소리의 절대 음량 [0,1]을 fadeSeconds(0-2초) 동안 부드럽게 바꾼다. */
+	void SetSoundVolume(SoundID soundID, float volume, float fadeSeconds = 0.08f);
 
 	/** 기본 청취자의 월드 위치(cm)와 방향을 설정한다. forward와 up은 서로 직교하는 단위 벡터다. */
 	void SetListenerPose(const Vector3& position, const Vector3& forward, const Vector3& up);

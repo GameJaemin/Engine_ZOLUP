@@ -1,0 +1,118 @@
+#pragma once
+
+#include "PrototypeTypes.h"
+#include "SoundVariation.h"
+#include "SoundscapeMix.h"
+
+#include "Audio/SoundID.h"
+
+#include <array>
+#include <memory>
+#include <optional>
+#include <random>
+#include <string>
+#include <string_view>
+#include <unordered_map>
+#include <vector>
+
+class AudioClip;
+class AudioSystem;
+
+struct BabyDollSoundCue
+{
+	std::vector<std::shared_ptr<const AudioClip>> clips;
+	std::vector<std::shared_ptr<const AudioClip>> muffledClips;
+	std::optional<std::size_t> lastVariant;
+	float volumeMin = 1.0f;
+	float volumeMax = 1.0f;
+	float pitchMin = 1.0f;
+	float pitchMax = 1.0f;
+	float minDistanceCm = 100.0f;
+	float maxDistanceCm = 0.0f;
+	float heightCm = 0.0f;
+	bool spatial = true;
+	bool followsMonster = false;
+	bool looping = false;
+	BabyDollSoundBus bus = BabyDollSoundBus::World;
+	int priority = 2;
+	int maxInstances = 2;
+	float cooldownSeconds = 0.0f;
+	float cooldownRemaining = 0.0f;
+	float delaySeconds = 0.0f;
+};
+
+struct BabyDollSoundVoice
+{
+	SoundID id;
+	bool followsMonster = false;
+	float heightCm = 0.0f;
+	std::string cueID;
+	BabyDollSoundBus bus = BabyDollSoundBus::World;
+	int priority = 2;
+	float baseVolume = 1.0f;
+	float requestedVolume = 1.0f;
+	float retireTime = 0.0f;
+	bool retiring = false;
+	bool looping = false;
+};
+
+struct BabyDollPendingSound
+{
+	std::string cueID;
+	Vector3 position;
+	float volumeScale = 1.0f;
+	float remaining = 0.0f;
+};
+
+/** 게임 청각 판정과 독립적인 표현 계층이다. AudioSystem보다 먼저 Shutdown한다. */
+class BabyDollAudio
+{
+public:
+	bool Initialize(AudioSystem& system);
+	void Shutdown();
+	void Reset();
+	void StopAll();
+	bool Play(std::string_view cueID, const Vector3& position = {}, float volumeScale = 1.0f);
+	/** 화면에 표시하는 보간 위치로 재생 중인 괴물 부착 음원을 이동한다. */
+	void UpdateMonsterPosition(const Vector3& position);
+	/** 고정 시뮬레이션 틱에서 실제 이동량과 BPM을 전달한다. deltaTime은 초다. */
+	void Step(float deltaTime, const BabyDollAudioFrame& frame);
+	/** 전시관 등기구의 고정 모노 루프. 소등/거리 이탈은 부드럽게 음소거한다. */
+	bool UpdateLampNoise(std::size_t index, const Vector3& position, float gain);
+	std::size_t GetCueCount() const { return cues.size(); }
+
+private:
+	bool StartCue(std::string_view cueID, const Vector3& position, float volumeScale, bool fromQueue);
+	bool IsCueActive(std::string_view cueID) const;
+	void RetireCue(std::string_view cueID);
+	void UpdateMix();
+	float VoiceVolume(const BabyDollSoundVoice& voice) const;
+
+private:
+	struct LampNoiseVoice
+	{
+		std::optional<SoundID> id;
+		float gain = 0.0f;
+	};
+	std::shared_ptr<const AudioClip> lampNoise;
+	std::array<LampNoiseVoice, 10> lampVoices;
+	AudioSystem* audioSystem = nullptr;
+	std::unordered_map<std::string, BabyDollSoundCue> cues;
+	std::vector<BabyDollSoundVoice> playing;
+	std::vector<BabyDollPendingSound> pending;
+	std::mt19937 random{ std::random_device{}() };
+	FootstepSoundClock playerSteps;
+	FootstepSoundClock monsterSteps;
+	Vector3 previousPlayer;
+	Vector3 previousMonster;
+	PlayerMode previousMode = PlayerMode::Moving;
+	StitchAction previousAction = StitchAction::Moving;
+	StitchState previousMonsterState = StitchState::Patrol;
+	float heartPhase = 0.0f;
+	float monsterVoiceTime = 6.0f;
+	float impactFocusTime = 0.0f;
+	float obstructionGain = 1.0f;
+	BabyDollAudioFrame currentFrame;
+	SoundscapeMix mix;
+	bool initializedPosition = false;
+};
