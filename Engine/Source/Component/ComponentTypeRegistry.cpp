@@ -116,7 +116,7 @@ ComponentTypeRegistry& ComponentTypeRegistry::Get()
 	return *instance;
 }
 
-const ComponentTypeInfo* ComponentTypeRegistry::AddType(std::string_view name, std::type_index type, const std::type_info* parentType, std::function<std::unique_ptr<Component>()> create, std::function<bool(const Component&)> isInstance)
+const ComponentTypeInfo* ComponentTypeRegistry::AddType(std::string_view name, std::type_index type, const std::type_info* parentType, std::function<std::unique_ptr<Component>()> create, std::function<bool(const Component&)> isInstance, ComponentTypeDisplay display)
 {
 	if (name.empty())
 	{
@@ -154,6 +154,7 @@ const ComponentTypeInfo* ComponentTypeRegistry::AddType(std::string_view name, s
 	info->parent = parent;
 	info->create = std::move(create);
 	info->isInstance = std::move(isInstance);
+	info->display = display;
 
 	ComponentTypeInfo* added = info.get();
 	types.push_back(std::move(info));
@@ -310,4 +311,28 @@ const ComponentFieldInfo* ComponentTypeRegistry::FindField(const ComponentTypeIn
 		current = current->parent;
 	}
 	return nullptr;
+}
+
+void ComponentTypeRegistry::ForEachType(const std::function<void(const ComponentTypeInfo&)>& visit) const
+{
+	// typesByName은 std::map이라 이름 순서로 돈다.
+	for (const auto& [name, type] : typesByName) { visit(*type); }
+}
+
+bool ComponentTypeRegistry::HasSavedField(const ComponentTypeInfo& type)
+{
+	for (const ComponentTypeInfo* current = &type; current != nullptr; current = current->parent)
+	{
+		for (const ComponentFieldInfo& field : current->fields)
+		{
+			if (!field.isTransient) { return true; }
+		}
+	}
+	return false;
+}
+
+bool ComponentTypeRegistry::AreTypesRelated(const ComponentTypeInfo& a, const ComponentTypeInfo& b)
+{
+	// IsInParentChain은 자신부터 보므로 같은 타입도 여기서 걸린다.
+	return IsInParentChain(&a, &b) || IsInParentChain(&b, &a);
 }

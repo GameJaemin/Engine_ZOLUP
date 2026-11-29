@@ -365,6 +365,9 @@ void EditorApplication::OnGui()
 	// 콘텐츠 파일 선택은 패널 내부에서 관리하므로 EditorSelection을 전달하지 않는다.
 	contentBrowserPanel.Draw();
 
+	// Inspector가 남긴 컴포넌트 추가 또는 제거를 패널 순회가 끝난 뒤 적용한다.
+	inspectorPanel.ApplyPendingComponentChange(*world);
+
 	// 에디터의 객체 생성과 삭제 요청은 OnGui에서만 일어난다. 렌더 요청 전에 정리해 삭제 예정 객체가 그려지지 않게 한다.
 	world->DestroyPendingGameObjects();
 	if (worldSession.GetPlayState() == EditorPlayState::Editing &&

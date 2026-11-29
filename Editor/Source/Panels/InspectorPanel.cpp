@@ -3,6 +3,8 @@
 #include "Component/Component.h"
 #include "Component/ComponentTypeRegistry.h"
 #include "Component/SceneCapture2DComponent.h"
+#include "Component/TransformComponent.h"
+#include "Core/Log.h"
 #include "Core/Math/EulerAngles.h"
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector2.h"
@@ -16,15 +18,18 @@
 #include <imgui.h>
 #include <imgui_stdlib.h>
 
+#include <algorithm>
 #include <cctype>
 #include <cfloat>
 #include <cstddef>
+#include <format>
 #include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <type_traits>
 #include <typeinfo>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -294,6 +299,29 @@ namespace
 
 		ImGui::EndTable();
 	}
+
+	/** candidate와 함께 붙일 수 없는 컴포넌트(ComponentTypeRegistry::AreTypesRelated)가 이미 있으면 true다. */
+	bool HasRelatedComponent(const GameObject& gameObject, const ComponentTypeInfo& candidate)
+	{
+		for (const std::unique_ptr<Component>& component : gameObject.GetComponents())
+		{
+			// 등록되지 않은 파생 타입은 등록 정보로 관계를 알 수 없어 isInstance로 먼저 본다.
+			if (candidate.isInstance(*component)) { return true; }
+
+			const ComponentTypeInfo* existing = ComponentTypeRegistry::Get().Find(*component);
+			if (existing != nullptr && ComponentTypeRegistry::AreTypesRelated(*existing, candidate)) { return true; }
+		}
+		return false;
+	}
+
+	/** text에 pattern이 대소문자 구분 없이 들어 있으면 true다. pattern이 비면 항상 true다. ASCII 글자만 대소문자를 맞춘다. */
+	bool ContainsIgnoreCase(std::string_view text, std::string_view pattern)
+	{
+		if (pattern.empty()) { return true; }
+
+		const auto equalIgnoreCase = [](char a, char b) { return std::tolower(static_cast<unsigned char>(a)) == std::tolower(static_cast<unsigned char>(b)); };
+		return std::search(text.begin(), text.end(), pattern.begin(), pattern.end(), equalIgnoreCase) != text.end();
+	}
 }
 
 void InspectorPanel::Draw(EditorSelection& selection)
@@ -334,7 +362,10 @@ void InspectorPanel::Draw(EditorSelection& selection)
 		const char* typeName = typeInfo != nullptr ? typeInfo->name.c_str() : typeid(*component).name();
 		// 같은 타입 컴포넌트가 둘이어도 머리글의 열림 상태가 섞이지 않게 컴포넌트 주소로 구분한다.
 		ImGui::PushID(component.get());
-		if (ImGui::CollapsingHeader(typeName, ImGuiTreeNodeFlags_DefaultOpen))
+		const bool isOpen = ImGui::CollapsingHeader(typeName, ImGuiTreeNodeFlags_DefaultOpen);
+		// 우클릭 메뉴는 방금 그린 머리글에 붙으므로 머리글 바로 뒤에서 그린다.
+		DrawComponentContextMenu(*selected, typeInfo, *component);
+		if (isOpen)
 		{
 			if (typeInfo == nullptr) { ImGui::TextDisabled("Unregistered component type"); }
 			else if (!HasVisibleFields(*typeInfo)) { ImGui::TextDisabled("No properties"); }
@@ -344,6 +375,127 @@ void InspectorPanel::Draw(EditorSelection& selection)
 		ImGui::PopID();
 	}
 
+	// 팝업은 ID 스택으로 짝을 찾으므로 객체 ID 범위 안에서 그린다.
+	DrawAddComponentMenu(*selected);
+
 	ImGui::PopID();
 	ImGui::End();
+}
+
+void InspectorPanel::ApplyPendingComponentChange(World& world)
+{
+	// 꺼내면서 비워, 처리에 실패해도 다음 프레임에 같은 요청을 다시 처리하지 않는다.
+	const std::optional<PendingComponentChange> change = std::exchange(pendingComponentChange, std::nullopt);
+	if (!change.has_value()) { return; }
+
+	// 같은 프레임에 삭제 예정이 됐거나 World가 바뀌었으면 바꾸지 않는다.
+	GameObject* target = world.FindGameObject(change->target);
+	if (target == nullptr || target->IsPendingDestroy()) { return; }
+
+	if (change->kind == ComponentChangeKind::Add)
+	{
+		if (target->AddComponent(change->type->create()) == nullptr)
+		{
+			Log::Write(LogLevel::Warning, "Editor", std::format("Could not add {} to {}", change->type->name, target->GetName()));
+		}
+		return;
+	}
+
+	// 같은 타입은 객체당 하나이므로 실제 타입이 같은 첫 컴포넌트를 뗀다.
+	const ComponentTypeRegistry& registry = ComponentTypeRegistry::Get();
+	const auto& components = target->GetComponents();
+	const auto found = std::find_if(components.begin(), components.end(), [&registry, &change](const std::unique_ptr<Component>& component) { return registry.Find(*component) == change->type; });
+	if (found == components.end() || !target->RemoveComponent(found->get()))
+	{
+		Log::Write(LogLevel::Warning, "Editor", std::format("Could not remove {} from {}", change->type->name, target->GetName()));
+	}
+}
+
+void InspectorPanel::DrawComponentContextMenu(const GameObject& selected, const ComponentTypeInfo* typeInfo, const Component& component)
+{
+	if (!ImGui::BeginPopupContextItem("ComponentContext")) { return; }
+
+	// 등록되지 않은 타입은 요청에 담을 타입 정보가 없고, Transform과 내부용 타입은 떼면 엔진 가정이나 저장이 깨진다.
+	const bool canRemove = typeInfo != nullptr && !typeInfo->display.isInternal && dynamic_cast<const TransformComponent*>(&component) == nullptr;
+	if (ImGui::MenuItem("Remove Component", nullptr, false, canRemove))
+	{
+		pendingComponentChange = PendingComponentChange{ ComponentChangeKind::Remove, selected.GetObjectID(), typeInfo };
+	}
+	ImGui::EndPopup();
+}
+
+void InspectorPanel::DrawAddComponentMenu(const GameObject& selected)
+{
+	constexpr const char* PopupName = "AddComponentPopup";
+	// 버튼과 목록의 너비(px)다.
+	constexpr float ButtonWidth = 200.0f;
+	// 목록이 스크롤 없이 보여 주는 최대 줄 수다. 넘으면 목록 안에서 스크롤한다.
+	constexpr int MaxVisibleRows = 12;
+
+	ImGui::Separator();
+
+	// 남는 가로 공간의 절반만큼 커서를 옮겨 버튼을 가운데에 둔다. 창이 버튼보다 좁으면 왼쪽에 붙인다.
+	const float available = ImGui::GetContentRegionAvail().x;
+	ImGui::SetCursorPosX(ImGui::GetCursorPosX() + std::max(0.0f, (available - ButtonWidth) * 0.5f));
+	// Prefab 인스턴스 안쪽 객체에 붙인 컴포넌트는 Level 저장에서 인스턴스 항목의 addedComponents로 남는다.
+	if (ImGui::Button("Add Component", ImVec2(ButtonWidth, 0.0f)))
+	{
+		addComponentFilter.clear();
+		ImGui::OpenPopup(PopupName);
+	}
+
+	// 목록을 버튼 바로 아래에 버튼 너비로 펼친다. 가장 긴 목록이 화면 아래로 넘치고 위에는 들어가면 버튼 위로 펼친다.
+	// 버튼 사각형을 매 프레임 다시 읽어, 창을 움직이거나 검색으로 목록 높이가 바뀌어도 목록이 버튼에 붙어 있게 한다.
+	// 팝업이 닫혀 있으면 BeginPopup이 아래 설정을 버리므로 다른 창에 옮겨 가지 않는다.
+	const ImVec2 buttonMin = ImGui::GetItemRectMin();
+	const ImVec2 buttonMax = ImGui::GetItemRectMax();
+	const float rowHeight = ImGui::GetTextLineHeightWithSpacing();
+	const float maxPopupHeight = ImGui::GetStyle().WindowPadding.y * 2.0f + ImGui::GetFrameHeightWithSpacing() + rowHeight * MaxVisibleRows;
+	const ImGuiViewport* viewport = ImGui::GetWindowViewport();
+	const bool opensUp = buttonMax.y + maxPopupHeight > viewport->WorkPos.y + viewport->WorkSize.y
+		&& buttonMin.y - maxPopupHeight >= viewport->WorkPos.y;
+	// 위로 펼칠 때는 목록의 아래쪽 가장자리(pivot y = 1)를 버튼 위쪽에 맞춘다. 높이 0은 내용에 맞추라는 뜻이다.
+	ImGui::SetNextWindowPos(opensUp ? buttonMin : ImVec2(buttonMin.x, buttonMax.y), ImGuiCond_Always, ImVec2(0.0f, opensUp ? 1.0f : 0.0f));
+	ImGui::SetNextWindowSize(ImVec2(buttonMax.x - buttonMin.x, 0.0f));
+	if (!ImGui::BeginPopup(PopupName)) { return; }
+
+	// 열린 첫 프레임에 검색 칸으로 입력을 보내 바로 타이핑할 수 있게 한다.
+	if (ImGui::IsWindowAppearing()) { ImGui::SetKeyboardFocusHere(); }
+	ImGui::SetNextItemWidth(-FLT_MIN);
+	ImGui::InputTextWithHint("##Filter", "Search", &addComponentFilter);
+
+	// 보여 줄 타입을 먼저 모아 목록 높이를 정한다.
+	std::vector<const ComponentTypeInfo*> types;
+	ComponentTypeRegistry::Get().ForEachType([this, &types](const ComponentTypeInfo& type)
+	{
+		// 직접 만들 수 없는 기반 타입과 메뉴에서 숨긴 내부용 타입은 뺀다.
+		// 저장되는 속성이 없는 타입은 붙이면 CaptureWorld가 실패해 저장과 Play 시작이 막히므로 뺀다.
+		if (!type.create || type.display.isInternal || !ComponentTypeRegistry::HasSavedField(type)) { return; }
+		if (!ContainsIgnoreCase(type.name, addComponentFilter)) { return; }
+		types.push_back(&type);
+	});
+
+	if (types.empty())
+	{
+		ImGui::TextDisabled("No matching component");
+	}
+	else
+	{
+		// 목록만 스크롤 영역에 넣어 검색 칸은 스크롤해도 남게 한다. 테두리 없는 자식 창은 안쪽 여백이 없어 줄 높이의 합이 곧 높이다.
+		const int visibleRows = std::min(static_cast<int>(types.size()), MaxVisibleRows);
+		if (ImGui::BeginChild("Types", ImVec2(0.0f, rowHeight * static_cast<float>(visibleRows))))
+		{
+			for (const ComponentTypeInfo* type : types)
+			{
+				// 네 번째 인자가 false면 회색으로 보이고 누를 수 없다. 누르면 팝업이 닫힌다(ImGuiItemFlags_AutoClosePopups 기본값).
+				if (ImGui::MenuItem(type->name.c_str(), nullptr, false, !HasRelatedComponent(selected, *type)))
+				{
+					pendingComponentChange = PendingComponentChange{ ComponentChangeKind::Add, selected.GetObjectID(), type };
+				}
+			}
+		}
+		// BeginChild는 반환값과 상관없이 EndChild로 닫는다.
+		ImGui::EndChild();
+	}
+	ImGui::EndPopup();
 }

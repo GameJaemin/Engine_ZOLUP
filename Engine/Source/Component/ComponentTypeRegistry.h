@@ -165,6 +165,13 @@ struct ComponentFieldInfo
 	std::optional<ComponentFieldScalar> elementPrototype;
 };
 
+/** Inspector가 컴포넌트 타입을 다룰 때 쓰는 표시 정보다. 저장, 생성 및 상속 규칙과는 별개다. */
+struct ComponentTypeDisplay
+{
+	// true면 다른 시스템이 붙이고 떼는 내부용 타입이다. Inspector의 Add Component 메뉴에 보이지 않고 Remove Component도 막는다.
+	bool isInternal = false;
+};
+
 /** 컴포넌트 타입 하나의 등록 정보다. ComponentTypeRegistry가 소유한다. */
 struct ComponentTypeInfo
 {
@@ -180,6 +187,8 @@ struct ComponentTypeInfo
 	std::function<bool(const Component&)> isInstance;
 	// 이 타입이 직접 등록한 속성이다. 부모의 속성은 parent를 따라가 얻는다.
 	std::vector<ComponentFieldInfo> fields;
+	// Inspector 표시 정보다. 부모에서 물려받지 않으며 타입마다 따로 정한다.
+	ComponentTypeDisplay display;
 };
 
 /**
@@ -217,10 +226,11 @@ public:
 	 * 이름이 비었거나, 이름이나 타입이 이미 있거나, 부모가 등록되지 않았거나,
 	 * 등록된 중간 부모를 건너뛰었거나, 이미 등록된 자식보다 늦게 등록하면 로그를 남기고 nullptr을 반환한다.
 	 * 상속 검사를 위해 등록 중에 붙이지 않은 임시 객체를 만들고 지우므로, 컴포넌트의 기본 생성과 소멸에는 부작용이 없어야 한다.
+	 * display는 Inspector 표시 정보이며 생략하면 기본값(내부용 아님, Inspector에서 추가와 제거 가능)을 쓴다.
 	 * 반환한 포인터는 등록부가 소멸할 때까지 유효하다.
 	 */
 	template <typename T, typename Parent>
-	const ComponentTypeInfo* Register(std::string_view name);
+	const ComponentTypeInfo* Register(std::string_view name, ComponentTypeDisplay display = {});
 
 	/**
 	 * T의 속성 fieldName을 getter와 setter로 등록한다. T는 먼저 Register되어 있어야 한다.
@@ -234,7 +244,7 @@ public:
 
 private:
 	/** Register의 타입 독립 부분이다. parentType이 nullptr이면 Component를 직접 상속한 타입이다. */
-	const ComponentTypeInfo* AddType(std::string_view name, std::type_index type, const std::type_info* parentType, std::function<std::unique_ptr<Component>()> create, std::function<bool(const Component&)> isInstance);
+	const ComponentTypeInfo* AddType(std::string_view name, std::type_index type, const std::type_info* parentType, std::function<std::unique_ptr<Component>()> create, std::function<bool(const Component&)> isInstance, ComponentTypeDisplay display);
 
 	/**
 	 * 새 타입의 부모 체인이 이미 등록된 타입들과의 실제 상속 관계와 맞는지 임시 객체로 확인한다.
@@ -285,6 +295,18 @@ public:
 	/** type과 그 부모 타입에서 이름이 fieldName인 속성을 찾는다. 이름은 조상과 자손 사이에서 유일하므로 결과는 하나다. 없으면 nullptr를 반환한다. */
 	static const ComponentFieldInfo* FindField(const ComponentTypeInfo& type, std::string_view fieldName);
 
+	/** 등록된 모든 타입을 이름 순서로 visit에 넘긴다. */
+	void ForEachType(const std::function<void(const ComponentTypeInfo&)>& visit) const;
+
+	/** type이나 그 부모에 저장되는 속성(isTransient가 아닌 속성)이 하나라도 있으면 true를 반환한다. 없는 타입은 CaptureWorld가 담지 못한다. */
+	static bool HasSavedField(const ComponentTypeInfo& type);
+
+	/**
+	 * a와 b가 같은 타입이거나 한쪽이 다른 쪽의 조상이면 true를 반환한다. 부모만 같은 형제 타입은 false다.
+	 * ComponentReference가 객체당 같은 타입 하나라는 규칙에 기대므로, 이런 두 타입은 한 객체에 함께 붙이지 않는다.
+	 */
+	static bool AreTypesRelated(const ComponentTypeInfo& a, const ComponentTypeInfo& b);
+
 	/**
 	 * source의 컴포넌트 참조로 referenced를 담을 수 있으면 true를 반환한다.
 	 * referenced가 source와 같은 World에 등록되어 있고 삭제 예정이 아닌 객체에 붙어 있어야 한다. 둘 중 하나라도 객체에 붙어 있지 않으면 false다.
@@ -301,7 +323,7 @@ private:
 };
 
 template <typename T, typename Parent>
-const ComponentTypeInfo* ComponentTypeRegistry::Register(std::string_view name)
+const ComponentTypeInfo* ComponentTypeRegistry::Register(std::string_view name, ComponentTypeDisplay display)
 {
 	static_assert(std::is_base_of_v<Component, T>, "T must derive from Component.");
 	static_assert(std::is_base_of_v<Parent, T>, "Parent must be a base of T.");
@@ -319,7 +341,7 @@ const ComponentTypeInfo* ComponentTypeRegistry::Register(std::string_view name)
 
 	const std::type_info* parentType = std::is_same_v<Parent, Component> ? nullptr : &typeid(Parent);
 
-	return AddType(name, std::type_index(typeid(T)), parentType, std::move(create), std::move(isInstance));
+	return AddType(name, std::type_index(typeid(T)), parentType, std::move(create), std::move(isInstance), display);
 }
 
 template <typename T, typename Getter, typename Setter>

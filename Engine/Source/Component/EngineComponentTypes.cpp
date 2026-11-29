@@ -155,7 +155,9 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	if (registry.Register<GravityComponent, Component>("GravityComponent") == nullptr) { return false; }
 	if (!registry.AddField<GravityComponent>("gravityEnabled", &GravityComponent::IsGravityEnabled, &GravityComponent::SetGravityEnabled)) { return false; }
 
-	if (registry.Register<PrefabInstanceComponent, Component>("PrefabInstanceComponent") == nullptr) { return false; }
+	// 인스턴스 루트 표시는 Prefab 배치가 붙인다. 직접 붙이면 경로 없는 인스턴스가 되어 저장이 실패하고,
+	// 떼면 저장할 때 인스턴스가 일반 객체로 풀리므로 Inspector에서 추가와 제거를 막는다.
+	if (registry.Register<PrefabInstanceComponent, Component>("PrefabInstanceComponent", { .isInternal = true }) == nullptr) { return false; }
 	// 인스턴스 루트의 원본 Prefab 경로다. 저장할 때 인스턴스를 다시 접는 데 쓰므로 편집 창에서는 읽기만 한다.
 	if (!registry.AddField<PrefabInstanceComponent>("prefabPath", &PrefabInstanceComponent::GetPrefabPath, &PrefabInstanceComponent::SetPrefabPath, { .displayName = "Prefab", .visibility = ComponentFieldVisibility::ReadOnly })) { return false; }
 

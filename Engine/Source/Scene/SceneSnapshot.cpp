@@ -19,21 +19,6 @@
 
 namespace
 {
-	/** typeInfo나 그 부모에 저장되는 속성(isTransient가 아닌 속성)이 하나라도 있으면 true를 반환한다. */
-	bool HasSavedField(const ComponentTypeInfo& typeInfo)
-	{
-		const ComponentTypeInfo* current = &typeInfo;
-		while (current != nullptr)
-		{
-			for (const ComponentFieldInfo& field : current->fields)
-			{
-				if (!field.isTransient) { return true; }
-			}
-			current = current->parent;
-		}
-		return false;
-	}
-
 	/** object 하나를 속성 표로 담아 snapshot 끝에 더한다. 담을 수 없는 객체나 컴포넌트를 만나면 로그를 남기고 false를 반환한다. */
 	bool CaptureGameObject(const GameObject& object, SceneSnapshot& snapshot)
 	{
@@ -68,7 +53,7 @@ namespace
 				return false;
 			}
 			// 저장되는 속성이 없는 타입은 상태를 옮길 수 없으므로 빈 컴포넌트로 바꿔 담지 않는다.
-			if (!HasSavedField(*typeInfo))
+			if (!ComponentTypeRegistry::HasSavedField(*typeInfo))
 			{
 				Log::Write(LogLevel::Error, "Snapshot", std::format("{}: component {} has no saved fields", object.GetName(), typeInfo->name));
 				return false;
