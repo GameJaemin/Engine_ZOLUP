@@ -44,6 +44,12 @@ Transform TransformComponent::GetWorldTransform() const
 	return Transform::CreateFromMatrix(GetWorldMatrix());
 }
 
+Vector3 TransformComponent::GetWorldPosition() const
+{
+	const Matrix4x4 worldMatrix = GetWorldMatrix();
+	return Vector3{ worldMatrix.m[3][0], worldMatrix.m[3][1], worldMatrix.m[3][2] };
+}
+
 Vector3 TransformComponent::GetPosition() const
 {
 	return transform.position;

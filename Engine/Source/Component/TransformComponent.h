@@ -27,6 +27,9 @@ public:
 	 */
 	Transform GetWorldTransform() const;
 
+	/** 부모들의 변환을 적용한 월드 위치를 cm 단위로 반환한다. 월드 행렬의 이동 성분만 읽는다. */
+	Vector3 GetWorldPosition() const;
+
 	/** 부모 기준 위치의 복사본을 반환한다. */
 	Vector3 GetPosition() const;
 

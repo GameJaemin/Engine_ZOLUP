@@ -13,7 +13,7 @@ bool SpotLightComponent::GetLightPose(Vector3& outPosition, Vector3& outDirectio
 	const TransformComponent* transform = owner->GetComponent<TransformComponent>();
 	if (transform == nullptr) { return false; }
 
-	outPosition = transform->GetWorldTransform().position;
+	outPosition = transform->GetWorldPosition();
 	outDirection = transform->GetForwardVector();
 
 	return true;

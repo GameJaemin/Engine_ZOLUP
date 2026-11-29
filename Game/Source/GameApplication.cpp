@@ -92,9 +92,10 @@ bool GameApplication::OnInitialize(Engine& inEngine)
 	if (spawnCamera == nullptr) { return false; }
 
 	const GameObject* mapCameraOwner = spawnCamera->GetGameObject();
-	const Vector3 spawnPosition = mapCameraOwner->GetComponent<TransformComponent>()->GetWorldTransform().position;
+	const Transform spawnTransform = mapCameraOwner->GetComponent<TransformComponent>()->GetWorldTransform();
+	const Vector3 spawnPosition = spawnTransform.position;
 	thirdPerson = std::make_unique<ThirdPersonCharacter>();
-	const float spawnYaw = mapCameraOwner->GetComponent<TransformComponent>()->GetWorldTransform().rotation.ToEulerAngles().yaw;
+	const float spawnYaw = spawnTransform.rotation.ToEulerAngles().yaw;
 	if (!thirdPerson->Attach(world, *loadedObjects, spawnPosition, spawnYaw))
 	{
 		Log::Write(LogLevel::Error, "ThirdPerson", "Could not create the third-person character");

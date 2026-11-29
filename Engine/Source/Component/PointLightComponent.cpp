@@ -13,7 +13,7 @@ bool PointLightComponent::GetLightPosition(Vector3& outPosition) const
 	const TransformComponent* transform = owner->GetComponent<TransformComponent>();
 	if (transform == nullptr) { return false; }
 
-	outPosition = transform->GetWorldTransform().position;
+	outPosition = transform->GetWorldPosition();
 	return true;
 }
 

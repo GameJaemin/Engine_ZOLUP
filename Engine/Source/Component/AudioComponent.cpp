@@ -32,7 +32,7 @@ bool AudioComponent::Play()
 	const TransformComponent* transform = owner->GetComponent<TransformComponent>();
 	if (audioSystem == nullptr || transform == nullptr) { return false; }
 
-	const std::optional<SoundID> newSoundID = audioSystem->PlaySoundAtLocation(clip, transform->GetWorldTransform().position);
+	const std::optional<SoundID> newSoundID = audioSystem->PlaySoundAtLocation(clip, transform->GetWorldPosition());
 	if (!newSoundID.has_value()) { return false; }
 
 	soundIDs.push_back(*newSoundID);
@@ -64,7 +64,7 @@ void AudioComponent::Tick(float)
 	const TransformComponent* transform = owner->GetComponent<TransformComponent>();
 	if (audioSystem == nullptr || transform == nullptr) { return; }
 
-	const Vector3 position = transform->GetWorldTransform().position;
+	const Vector3 position = transform->GetWorldPosition();
 	auto iterator = soundIDs.begin();
 	while (iterator != soundIDs.end())
 	{
