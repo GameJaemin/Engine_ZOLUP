@@ -36,6 +36,37 @@ struct PrefabOverrideSnapshot
 	ComponentFieldValue value;
 };
 
+/** Prefab 인스턴스에서 지운 원본 객체 하나다. 이 객체와 그 자손은 펼칠 때 만들지 않는다. */
+struct PrefabRemovedObjectSnapshot
+{
+	// 원본 Prefab 안 대상 객체의 원본 ID다. World에서 쓰는 계산된 ID가 아니다.
+	ObjectID targetObjectID;
+	// 저장할 때 원본 객체의 이름이다. 적용할 때 원본의 지금 이름과 다르면 건너뛴다.
+	std::string targetName;
+};
+
+/** Prefab 인스턴스 안쪽 객체 하나에서 원본 컴포넌트 하나를 뗀 내용이다. 펼칠 때 대상 객체에서 그 타입의 컴포넌트를 뺀다. */
+struct PrefabRemovedComponentSnapshot
+{
+	// 원본 Prefab 안 대상 객체의 원본 ID다. World에서 쓰는 계산된 ID가 아니다.
+	ObjectID targetObjectID;
+	// 저장할 때 원본 객체의 이름이다. 적용할 때 원본의 지금 이름과 다르면 건너뛴다.
+	std::string targetName;
+	// 뗀 컴포넌트의 등록부 타입 이름이다.
+	std::string componentType;
+};
+
+/** Prefab 인스턴스 안쪽 객체 하나에 원본에 없던 컴포넌트를 추가한 내용이다. 펼칠 때 대상 객체의 컴포넌트 끝에 붙인다. */
+struct PrefabAddedComponentSnapshot
+{
+	// 원본 Prefab 안 대상 객체의 원본 ID다. World에서 쓰는 계산된 ID가 아니다.
+	ObjectID targetObjectID;
+	// 저장할 때 원본 객체의 이름이다. 적용할 때 원본의 지금 이름과 다르면 건너뛴다.
+	std::string targetName;
+	// 추가한 컴포넌트의 전체 상태다. 원본에 비교할 값이 없어 차이가 아니라 저장되는 속성을 모두 담는다.
+	ComponentSnapshot component;
+};
+
 /**
  * 객체 목록 안에서 Prefab 인스턴스 하나를 나타낸다. 이 항목의 objectID와 name은 놓았을 때 인스턴스 루트가 받는다.
  * 인스턴스 안쪽 객체는 원본 Prefab에서 가져오므로 담지 않고, 원본과 다른 값만 overrides에 담는다.
@@ -48,6 +79,12 @@ struct PrefabInstanceSnapshot
 	Transform transform;
 	// 원본과 다른 속성 값이다. 비어 있으면 원본 그대로다.
 	std::vector<PrefabOverrideSnapshot> overrides;
+	// 지운 원본 객체 중 부모가 남아 있는 것만 담는다. 비어 있으면 원본 객체를 모두 만든다.
+	std::vector<PrefabRemovedObjectSnapshot> removedObjects;
+	// 남아 있는 원본 객체에서 뗀 원본 컴포넌트다. 객체째 지운 경우는 removedObjects가 맡는다. 비어 있으면 원본 컴포넌트를 모두 둔다.
+	std::vector<PrefabRemovedComponentSnapshot> removedComponents;
+	// 원본에 없던 컴포넌트다. 원본 객체 순서, 객체 안에서는 붙은 순서로 담는다. 비어 있으면 원본 컴포넌트만 있다.
+	std::vector<PrefabAddedComponentSnapshot> addedComponents;
 };
 
 /** 객체 하나의 상태다. 다른 객체를 가리키는 참조는 속성 값 안의 ObjectID로 담긴다. */

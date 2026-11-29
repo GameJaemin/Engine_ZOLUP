@@ -93,7 +93,8 @@ std::optional<Prefab> LoadPrefabFile(const std::filesystem::path& path, AssetMan
 /**
  * objects 안의 Prefab 인스턴스 항목을 원본 Prefab의 객체로 바꾼다. 인스턴스 루트는 항목의 ID, 이름, 배치를 받고
  * 항목의 children은 원본 루트 자식 뒤에 붙는다. 안쪽 객체 ID는 인스턴스 ID와 원본 ID로 계산해 불러올 때마다 같다.
- * 인스턴스 루트에는 원본 경로를 담은 PrefabInstanceComponent가 붙는다.
+ * 인스턴스 루트에는 원본 경로를 담은 PrefabInstanceComponent가 붙는다. 항목의 removedObjects에 적힌 원본 객체와 그 자손은 만들지 않는다.
+ * 항목의 removedComponents에 적힌 원본 컴포넌트는 빼고, addedComponents는 그다음 대상 객체의 컴포넌트 끝에 붙이며, 대상이 없거나 함께 붙일 수 없는 타입이 이미 있으면 경고 후 그 항목만 건너뛴다.
  * 원본을 읽지 못하거나 순환 참조면 로그를 남기고 false를 반환하며, 이때 objects는 쓰지 않아야 한다.
  */
 bool ExpandPrefabInstances(std::vector<GameObjectSnapshot>& objects, AssetManager& assets, std::string_view context);
@@ -101,7 +102,7 @@ bool ExpandPrefabInstances(std::vector<GameObjectSnapshot>& objects, AssetManage
 /**
  * objects 안에서 PrefabInstanceComponent가 붙은 바깥 인스턴스 루트마다, 원본 Prefab에서 계산한 안쪽 객체를 빼고 루트를 인스턴스 항목으로 바꾼다.
  * 항목은 루트의 ID, 이름, 원본 경로, 루트 TransformComponent의 배치를 받고, 원본에 없는 루트의 자식은 children으로 남는다.
- * 원본과 다른 기존 컴포넌트 속성 값은 overrides로 남긴다(객체와 컴포넌트의 추가, 삭제와 안쪽 객체 이름은 담지 않는다). 원본을 읽지 못하거나, 원본에 없는 객체가 안쪽 객체의 자식이면
+ * 원본과 다른 기존 컴포넌트 속성 값은 overrides로, 지운 안쪽 객체는 맨 위 객체만 removedObjects로, 남은 객체에서 뗀 원본 컴포넌트는 removedComponents로, 원본에 없던 컴포넌트는 전체 값으로 addedComponents로 남긴다(안쪽 객체 이름은 담지 않는다). 원본을 읽지 못하거나, 원본에 없는 객체가 안쪽 객체의 자식이면
  * 로그를 남기고 false를 반환하며, 이때 objects는 쓰지 않아야 한다.
  */
 bool CollapsePrefabInstances(std::vector<GameObjectSnapshot>& objects, AssetManager& assets, std::string_view context);
