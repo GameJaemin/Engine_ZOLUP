@@ -160,14 +160,5 @@
 						"postProcessParameters": []
 					}
 				}]
-		}, {
-			"id": "33dd8a51-14eb-4197-ae60-bfa9553abe0e",
-			"name": "Teapot",
-			"prefab": "Game/Content/Prefabs/Teapot.prefab.json",
-			"transform": {
-				"position": [-972.2234, 0.0, 0.0],
-				"rotation": [0.0, -0.7071067, 0.0, 0.7071068],
-				"scale": [1.0, 1.0, 1.0]
-			}
 		}]
 }
