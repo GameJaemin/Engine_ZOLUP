@@ -15,6 +15,7 @@ SkinComponent::~SkinComponent()
 	if (destroyingWorld != nullptr)
 	{
 		destroyingWorld->UnsubscribeGameObjectDestroying(destroyingSubscriptionId);
+		destroyingWorld->UnsubscribeComponentRemoving(removingSubscriptionId);
 	}
 }
 
@@ -28,6 +29,11 @@ void SkinComponent::OnRegister()
 	destroyingSubscriptionId = world.SubscribeGameObjectDestroying([this](const GameObject& destroyed) noexcept
 	{
 		if (animation != nullptr && animation->GetGameObject() == &destroyed) { animation = nullptr; }
+	});
+	// 객체는 남고 재생 컴포넌트만 떼는 경우(Inspector의 Remove Component)도 비운다.
+	removingSubscriptionId = world.SubscribeComponentRemoving([this](const Component& removed) noexcept
+	{
+		if (animation == &removed) { animation = nullptr; }
 	});
 	destroyingWorld = &world;
 }

@@ -209,6 +209,48 @@ const GameObject* World::FindGameObject(const ObjectID& objectID) const
 	return found->second;
 }
 
+std::uint64_t World::SubscribeComponentRemoving(std::function<void(const Component&)> callback)
+{
+	if (isNotifyingComponentRemoving || !callback || nextComponentRemovingSubscriptionId == 0) { return 0; }
+
+	const std::uint64_t subscriptionId = nextComponentRemovingSubscriptionId;
+	componentRemovingSubscriptions.push_back({ subscriptionId, std::move(callback) });
+	++nextComponentRemovingSubscriptionId;
+	return subscriptionId;
+}
+
+void World::UnsubscribeComponentRemoving(std::uint64_t subscriptionId)
+{
+	if (subscriptionId == 0) { return; }
+
+	const auto subscription = std::ranges::find(componentRemovingSubscriptions, subscriptionId, &ComponentRemovingSubscription::id);
+	if (subscription == componentRemovingSubscriptions.end()) { return; }
+
+	if (isNotifyingComponentRemoving)
+	{
+		// 실행 중인 콜백과 반복자가 유효하도록 순회가 끝날 때까지 자리만 유지한다.
+		subscription->id = 0;
+		return;
+	}
+
+	componentRemovingSubscriptions.erase(subscription);
+}
+
+void World::NotifyComponentRemoving(const Component& component) noexcept
+{
+	isNotifyingComponentRemoving = true;
+	for (const ComponentRemovingSubscription& subscription : componentRemovingSubscriptions)
+	{
+		if (subscription.id == 0) { continue; }
+
+		subscription.callback(component);
+	}
+
+	const auto firstUnsubscribed = std::ranges::remove(componentRemovingSubscriptions, std::uint64_t{ 0 }, &ComponentRemovingSubscription::id).begin();
+	componentRemovingSubscriptions.erase(firstUnsubscribed, componentRemovingSubscriptions.end());
+	isNotifyingComponentRemoving = false;
+}
+
 void World::NotifyGameObjectsDestroying() noexcept
 {
 	for (const GameObject* target : pendingDestroyGameObjects)

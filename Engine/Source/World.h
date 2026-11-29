@@ -15,6 +15,7 @@
 
 class AudioSystem;
 class CameraComponent;
+class Component;
 class GameObject;
 struct Transform;
 
@@ -22,6 +23,12 @@ struct GameObjectDestroyingSubscription
 {
 	std::uint64_t id;
 	std::function<void(const GameObject&)> callback;
+};
+
+struct ComponentRemovingSubscription
+{
+	std::uint64_t id;
+	std::function<void(const Component&)> callback;
 };
 
 /** 메인 스레드에서 사용하며 등록한 게임 객체를 단독 소유한다. */
@@ -134,6 +141,16 @@ public:
 	void UnsubscribeGameObjectDestroying(std::uint64_t subscriptionId);
 
 	/**
+	 * 컴포넌트 제거 알림을 구독한다. World 안에서 유효한 구독 번호를 반환하며, 빈 콜백, 알림 처리 중 또는 번호 소진 시 0을 반환한다.
+	 * GameObject::RemoveComponent가 컴포넌트를 파괴하기 직전에 알린다. 객체 삭제로 함께 파괴되는 컴포넌트는 알리지 않으므로 객체 삭제 알림도 함께 쓴다.
+	 * 콜백은 참조를 보관하거나, 컴포넌트를 추가 또는 제거하거나, 예외를 밖으로 내보내지 않는다.
+	 */
+	std::uint64_t SubscribeComponentRemoving(std::function<void(const Component&)> callback);
+
+	/** 해제는 알림 중에도 즉시 적용한다. 0이나 이미 해제된 번호는 무시한다. */
+	void UnsubscribeComponentRemoving(std::uint64_t subscriptionId);
+
+	/**
 	 * 이 World에 등록된 객체인지 확인한다. nullptr는 false다.
 	 * nullptr이거나 살아 있는 객체만 받는다. 이미 파괴된 객체의 주소는 넘기지 않는다.
 	 */
@@ -159,7 +176,17 @@ public:
 private:
 	void NotifyGameObjectsDestroying() noexcept;
 
+	// RemoveComponent가 파괴 직전에 알림을 부르도록 허용한다.
+	friend class GameObject;
+	/** 구독자에게 component가 곧 파괴됨을 등록 순서대로 알린다. GameObject::RemoveComponent만 부른다. */
+	void NotifyComponentRemoving(const Component& component) noexcept;
+
 private:
+	std::vector<ComponentRemovingSubscription> componentRemovingSubscriptions;
+	std::uint64_t nextComponentRemovingSubscriptionId = 1;
+	// 알림 중에는 구독 목록이 늘거나 줄지 않게 해제는 번호만 0으로 바꾸고 끝난 뒤 지운다.
+	bool isNotifyingComponentRemoving = false;
+
 	// World가 소유 중인 삭제 대상의 주소를 빌린다. 실제 파괴 전에 목록을 비운다.
 	std::vector<GameObject*> pendingDestroyGameObjects;
 	std::vector<GameObjectDestroyingSubscription> destroyingSubscriptions;

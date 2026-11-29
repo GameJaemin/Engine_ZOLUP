@@ -119,6 +119,13 @@ public:
 	Component* AddComponent(std::unique_ptr<Component> newComponent);
 
 	/**
+	 * component를 이 객체에서 떼고 파괴한다. 파괴 직전에 World의 컴포넌트 제거 구독자에게 알린다.
+	 * nullptr, TransformComponent, 이 객체에 붙어 있지 않은 컴포넌트면 false를 반환한다.
+	 * 컴포넌트 목록 순회 중(Tick 포함)에는 호출하지 않는다.
+	 */
+	bool RemoveComponent(Component* component);
+
+	/**
 	 * 붙은 컴포넌트를 추가 순서대로 확인해 T 타입인 첫 번째를 빌려준다. 없으면 nullptr이다.
 	 * 반환 포인터는 이 객체의 수명 동안만 유효하다.
 	 */
@@ -133,7 +140,7 @@ public:
 	/**
 	 * 기본 TransformComponent를 포함한 소유 목록을 부착 순서대로 빌려준다.
 	 * 컨테이너 자체는 이 GameObject의 수명 동안 유효하다.
-	 * 컴포넌트 추가 시 원소 참조와 반복자가 무효화될 수 있다.
+	 * 컴포넌트 추가나 제거 시 원소 참조와 반복자가 무효화될 수 있다.
 	 * 컴포넌트 포인터는 해당 컴포넌트의 파괴 전까지만 유효하다.
 	 * const는 컨테이너에 적용되며 내부 Component는 수정할 수 있다.
 	 * 순회 중 컴포넌트 목록의 구조를 변경하지 않는다.

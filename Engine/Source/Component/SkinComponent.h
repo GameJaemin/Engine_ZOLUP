@@ -28,7 +28,7 @@ public:
 
 	// 등록
 public:
-	/** 소속 World의 객체 삭제 알림을 구독한다. GameObject::AddComponent가 호출하며 World의 삭제 처리 중에는 부착하지 않는다. */
+	/** 소속 World의 객체 삭제 알림과 컴포넌트 제거 알림을 구독한다. GameObject::AddComponent가 호출하며 World의 삭제 처리 중에는 부착하지 않는다. */
 	void OnRegister() override;
 
 private:
@@ -36,6 +36,8 @@ private:
 	World* destroyingWorld = nullptr;
 	// 0이면 구독하지 않았다.
 	std::uint64_t destroyingSubscriptionId = 0;
+	// animation만 따로 제거될 때 비우려는 구독이다. 0이면 구독하지 않았다. World는 destroyingWorld와 같다.
+	std::uint64_t removingSubscriptionId = 0;
 
 	// 스킨 연결
 public:
