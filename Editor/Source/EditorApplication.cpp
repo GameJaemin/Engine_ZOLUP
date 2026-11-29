@@ -295,15 +295,15 @@ void EditorApplication::OnGui()
 
 	DrawPlayToolbar();
 
+	World* world = worldSession.GetActiveWorld();
 	editorViewport.ResetRenderRequestState();
-	const std::optional<std::string> droppedPrefabPath = viewportPanel.Draw(editorViewport, selection);
+	const std::optional<std::string> droppedPrefabPath = viewportPanel.Draw(editorViewport, selection, world);
 
 	if (editorViewport.TryBeginCameraControl(viewportPanel.WasImageRightClicked()))
 	{
 		engine->SetCursorVisible(false);
 	}
 
-	World* world = worldSession.GetActiveWorld();
 	if (world == nullptr) { return; }
 
 	// Play World에 만든 객체는 Stop 때 사라지므로 편집으로 착각하지 않게 막는다.

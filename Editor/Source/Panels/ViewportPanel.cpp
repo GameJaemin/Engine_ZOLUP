@@ -1,6 +1,10 @@
 #include "ViewportPanel.h"
 
 #include "Camera/CameraViewInfo.h"
+#include "Component/AudioComponent.h"
+#include "Component/AudioListenerComponent.h"
+#include "Component/CameraComponent.h"
+#include "Component/LightComponent.h"
 #include "Component/TransformComponent.h"
 #include "Core/Math/Matrix4x4.h"
 #include "Core/Math/Quaternion.h"
@@ -12,6 +16,7 @@
 #include "EditorViewport.h"
 #include "GameObject.h"
 #include "Renderer/TextureRenderTarget2D.h"
+#include "World.h"
 
 #include <imgui.h>
 #include <ImGuizmo.h>
@@ -19,11 +24,105 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
+#include <numbers>
 #include <optional>
 #include <string>
 
 namespace
 {
+	enum class ViewportIconKind
+	{
+		Camera,
+		Light,
+		AudioListener,
+		Audio,
+	};
+
+	// 아이콘을 가진 컴포넌트가 없으면 nullopt다. 컴포넌트가 여러 개면 위에서부터 처음 찾은 종류를 쓴다.
+	std::optional<ViewportIconKind> FindIconKind(const GameObject& gameObject)
+	{
+		if (gameObject.GetComponent<CameraComponent>() != nullptr) { return ViewportIconKind::Camera; }
+		if (gameObject.GetComponent<LightComponent>() != nullptr) { return ViewportIconKind::Light; }
+		if (gameObject.GetComponent<AudioListenerComponent>() != nullptr) { return ViewportIconKind::AudioListener; }
+		if (gameObject.GetComponent<AudioComponent>() != nullptr) { return ViewportIconKind::Audio; }
+		return std::nullopt;
+	}
+
+	// (x, y)는 아이콘 중심의 ImGui 화면 좌표이며 y는 아래로 갈수록 커진다.
+	void DrawIconShape(ImDrawList& drawList, ViewportIconKind kind, float x, float y, ImU32 color)
+	{
+		switch (kind)
+		{
+		case ViewportIconKind::Camera:
+			drawList.AddRectFilled(ImVec2{ x - 7.0f, y - 4.0f }, ImVec2{ x + 2.0f, y + 4.0f }, color, 1.0f);
+			drawList.AddQuadFilled(ImVec2{ x + 2.0f, y - 2.0f }, ImVec2{ x + 7.0f, y - 4.0f }, ImVec2{ x + 7.0f, y + 4.0f }, ImVec2{ x + 2.0f, y + 2.0f }, color);
+			break;
+		case ViewportIconKind::Light:
+			// 해 모양: 가운데 원과 상하좌우 빛줄기
+			drawList.AddCircleFilled(ImVec2{ x, y }, 3.5f, color);
+			drawList.AddLine(ImVec2{ x, y - 8.0f }, ImVec2{ x, y - 5.5f }, color, 1.5f);
+			drawList.AddLine(ImVec2{ x, y + 5.5f }, ImVec2{ x, y + 8.0f }, color, 1.5f);
+			drawList.AddLine(ImVec2{ x - 8.0f, y }, ImVec2{ x - 5.5f, y }, color, 1.5f);
+			drawList.AddLine(ImVec2{ x + 5.5f, y }, ImVec2{ x + 8.0f, y }, color, 1.5f);
+			break;
+		case ViewportIconKind::AudioListener:
+			// 헤드폰 모양: 머리띠 반원과 양쪽 귀덮개. pi부터 2 * pi까지가 화면 위쪽 반원이다.
+			drawList.PathArcTo(ImVec2{ x, y + 1.0f }, 6.0f, std::numbers::pi_v<float>, 2.0f * std::numbers::pi_v<float>);
+			drawList.PathStroke(color, 0, 1.5f);
+			drawList.AddRectFilled(ImVec2{ x - 7.5f, y }, ImVec2{ x - 4.0f, y + 6.0f }, color, 1.0f);
+			drawList.AddRectFilled(ImVec2{ x + 4.0f, y }, ImVec2{ x + 7.5f, y + 6.0f }, color, 1.0f);
+			break;
+		case ViewportIconKind::Audio:
+			// 스피커 모양
+			drawList.AddRectFilled(ImVec2{ x - 6.0f, y - 3.0f }, ImVec2{ x - 2.0f, y + 3.0f }, color);
+			drawList.AddQuadFilled(ImVec2{ x - 2.0f, y - 3.0f }, ImVec2{ x + 4.0f, y - 7.0f }, ImVec2{ x + 4.0f, y + 7.0f }, ImVec2{ x - 2.0f, y + 3.0f }, color);
+			break;
+		}
+	}
+
+	void DrawObjectIcons(const World& world, const CameraViewInfo& cameraViewInfo, const ImVec2& imageMin, const ImVec2& imageMax)
+	{
+		const float imageWidth = imageMax.x - imageMin.x;
+		const float imageHeight = imageMax.y - imageMin.y;
+		if (imageWidth <= 0.0f || imageHeight <= 0.0f) { return; }
+
+		Matrix4x4 projection;
+		if (!cameraViewInfo.CalculateProjectionMatrix(imageWidth / imageHeight, projection)) { return; }
+		const Matrix4x4 viewProjection = cameraViewInfo.CalculateViewMatrix() * projection;
+
+		ImDrawList* drawList = ImGui::GetWindowDrawList();
+		drawList->PushClipRect(imageMin, imageMax, true);
+		for (const std::unique_ptr<GameObject>& object : world.GetGameObjects())
+		{
+			const GameObject& gameObject = *object;
+			if (gameObject.IsPendingDestroy()) { continue; }
+			const std::optional<ViewportIconKind> kind = FindIconKind(gameObject);
+			if (!kind.has_value()) { continue; }
+			const TransformComponent* transform = gameObject.GetComponent<TransformComponent>();
+			if (transform == nullptr) { continue; }
+
+			// 행 벡터 규약에서 마지막 행은 오브젝트 원점의 클립 좌표다.
+			const Matrix4x4 clip = transform->GetWorldMatrix() * viewProjection;
+			const float w = clip.m[3][3];
+			if (!std::isfinite(w) || w <= 0.0f) { continue; }
+
+			const float ndcX = clip.m[3][0] / w;
+			const float ndcY = clip.m[3][1] / w;
+			const float ndcZ = clip.m[3][2] / w;
+			const bool isInside = ndcX >= -1.0f && ndcX <= 1.0f && ndcY >= -1.0f && ndcY <= 1.0f && ndcZ >= 0.0f && ndcZ <= 1.0f;
+			if (!isInside) { continue; }
+
+			const float x = imageMin.x + (ndcX + 1.0f) * 0.5f * imageWidth;
+			const float y = imageMin.y + (1.0f - ndcY) * 0.5f * imageHeight;
+			constexpr ImU32 IconBackground = IM_COL32(25, 30, 38, 230);
+			constexpr ImU32 IconForeground = IM_COL32(244, 220, 144, 255);
+			drawList->AddCircleFilled(ImVec2{ x, y }, 11.0f, IconBackground);
+			DrawIconShape(*drawList, *kind, x, y, IconForeground);
+		}
+		drawList->PopClipRect();
+	}
+
 	Matrix4x4 CalculateParentWorldRotation(const GameObject& object)
 	{
 		Matrix4x4 parentWorldRotation;
@@ -202,7 +301,7 @@ namespace
 	}
 }
 
-std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorSelection& selection)
+std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorSelection& selection, const World* world)
 {
 	wasImageRightClicked = false;
 	pickClick.reset();
@@ -278,6 +377,10 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorS
 					ImGui::EndDragDropTarget();
 				}
 
+				if (world != nullptr)
+				{
+					DrawObjectIcons(*world, viewport.GetCameraViewInfo(), imageMin, imageMax);
+				}
 				drewGizmo = DrawTransformGizmo(selection, viewport, gizmoMode, scaleAtDragStart, imageMin, imageMax);
 				const bool gizmoClaimsClick = ImGuizmo::IsUsingAny() || (drewGizmo && ImGuizmo::IsOver());
 				const bool canPick = !isGizmoModeLocked && !gizmoClaimsClick && !hasDragPayload;
