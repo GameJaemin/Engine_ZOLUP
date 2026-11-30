@@ -1,0 +1,344 @@
+{
+  "player_step": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/doll_step_1.wav",
+      "Game/Content/BabyDoll/Audio/Horror/doll_step_2.wav",
+      "Game/Content/BabyDoll/Audio/Horror/doll_step_3.wav",
+      "Game/Content/BabyDoll/Audio/Horror/doll_step_4.wav",
+      "Game/Content/BabyDoll/Audio/Horror/doll_step_5.wav",
+      "Game/Content/BabyDoll/Audio/Horror/doll_step_6.wav",
+      "Game/Content/BabyDoll/Audio/Horror/doll_step_7.wav",
+      "Game/Content/BabyDoll/Audio/Horror/doll_step_8.wav"
+    ],
+    "volumeMin": 0.376,
+    "volumeMax": 0.4,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": false,
+    "minDistanceCm": 200,
+    "bus": "player",
+    "priority": 2,
+    "maxInstances": 2
+  },
+  "crawl_step": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/crawl_wood_1.wav",
+      "Game/Content/BabyDoll/Audio/Horror/crawl_wood_2.wav",
+      "Game/Content/BabyDoll/Audio/Horror/crawl_wood_3.wav",
+      "Game/Content/BabyDoll/Audio/Horror/crawl_wood_4.wav",
+      "Game/Content/BabyDoll/Audio/Horror/crawl_wood_5.wav",
+      "Game/Content/BabyDoll/Audio/Horror/crawl_wood_6.wav"
+    ],
+    "volumeMin": 0.3196,
+    "volumeMax": 0.34,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": false,
+    "minDistanceCm": 200,
+    "bus": "player",
+    "priority": 2,
+    "maxInstances": 2
+  },
+  "ladder_step": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/ladder_contact_1.wav",
+      "Game/Content/BabyDoll/Audio/Horror/ladder_contact_2.wav",
+      "Game/Content/BabyDoll/Audio/Horror/ladder_contact_3.wav",
+      "Game/Content/BabyDoll/Audio/Horror/ladder_contact_4.wav",
+      "Game/Content/BabyDoll/Audio/Horror/ladder_contact_5.wav",
+      "Game/Content/BabyDoll/Audio/Horror/ladder_contact_6.wav"
+    ],
+    "volumeMin": 0.35719999999999996,
+    "volumeMax": 0.38,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": false,
+    "minDistanceCm": 200,
+    "bus": "player",
+    "priority": 2,
+    "maxInstances": 2
+  },
+  "monster_step": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/creature_step_1.wav",
+      "Game/Content/BabyDoll/Audio/Horror/creature_step_2.wav",
+      "Game/Content/BabyDoll/Audio/Horror/creature_step_3.wav",
+      "Game/Content/BabyDoll/Audio/Horror/creature_step_4.wav",
+      "Game/Content/BabyDoll/Audio/Horror/creature_step_5.wav",
+      "Game/Content/BabyDoll/Audio/Horror/creature_step_6.wav",
+      "Game/Content/BabyDoll/Audio/Horror/creature_step_7.wav",
+      "Game/Content/BabyDoll/Audio/Horror/creature_step_8.wav"
+    ],
+    "volumeMin": 0.6204,
+    "volumeMax": 0.66,
+    "pitchMin": 0.94,
+    "pitchMax": 0.98,
+    "spatial": true,
+    "minDistanceCm": 150,
+    "bus": "threat",
+    "priority": 5,
+    "maxInstances": 2,
+    "followsMonster": true,
+    "heightCm": 20,
+    "maxDistanceCm": 2000,
+    "muffledFiles": [
+      "Game/Content/BabyDoll/Audio/Horror/creature_step_1_wall.wav",
+      "Game/Content/BabyDoll/Audio/Horror/creature_step_2_wall.wav",
+      "Game/Content/BabyDoll/Audio/Horror/creature_step_3_wall.wav",
+      "Game/Content/BabyDoll/Audio/Horror/creature_step_4_wall.wav",
+      "Game/Content/BabyDoll/Audio/Horror/creature_step_5_wall.wav",
+      "Game/Content/BabyDoll/Audio/Horror/creature_step_6_wall.wav",
+      "Game/Content/BabyDoll/Audio/Horror/creature_step_7_wall.wav",
+      "Game/Content/BabyDoll/Audio/Horror/creature_step_8_wall.wav"
+    ]
+  },
+  "monster_presence": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/creature_breath_growl.wav",
+      "Game/Content/BabyDoll/Audio/Horror/creature_throat_grunt.wav"
+    ],
+    "volumeMin": 0.3008,
+    "volumeMax": 0.32,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": true,
+    "minDistanceCm": 150,
+    "bus": "threat",
+    "priority": 5,
+    "maxInstances": 1,
+    "followsMonster": true,
+    "heightCm": 200,
+    "maxDistanceCm": 2000,
+    "muffledFiles": [
+      "Game/Content/BabyDoll/Audio/Horror/creature_breath_growl_wall.wav",
+      "Game/Content/BabyDoll/Audio/Horror/creature_throat_grunt_wall.wav"
+    ],
+    "cooldownSeconds": 5
+  },
+  "monster_strain": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/creature_effort.wav"
+    ],
+    "volumeMin": 0.47,
+    "volumeMax": 0.5,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": true,
+    "minDistanceCm": 150,
+    "bus": "threat",
+    "priority": 5,
+    "maxInstances": 1,
+    "followsMonster": true,
+    "heightCm": 200,
+    "maxDistanceCm": 2000,
+    "muffledFiles": [
+      "Game/Content/BabyDoll/Audio/Horror/creature_effort_wall.wav"
+    ],
+    "cooldownSeconds": 0.5
+  },
+  "monster_alert": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/creature_alert_roar.wav"
+    ],
+    "volumeMin": 0.6204,
+    "volumeMax": 0.66,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": true,
+    "minDistanceCm": 250,
+    "bus": "threat",
+    "priority": 8,
+    "maxInstances": 1,
+    "followsMonster": true,
+    "heightCm": 200,
+    "maxDistanceCm": 3200,
+    "muffledFiles": [
+      "Game/Content/BabyDoll/Audio/Horror/creature_alert_roar_wall.wav"
+    ],
+    "cooldownSeconds": 4
+  },
+  "roar": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/creature_warning.wav"
+    ],
+    "volumeMin": 0.564,
+    "volumeMax": 0.6,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": true,
+    "minDistanceCm": 150,
+    "bus": "threat",
+    "priority": 7,
+    "maxInstances": 1,
+    "followsMonster": true,
+    "heightCm": 200,
+    "maxDistanceCm": 2800,
+    "muffledFiles": [
+      "Game/Content/BabyDoll/Audio/Horror/creature_warning_wall.wav"
+    ],
+    "cooldownSeconds": 0.8
+  },
+  "caught": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/capture_contact.wav"
+    ],
+    "volumeMin": 0.611,
+    "volumeMax": 0.65,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": true,
+    "minDistanceCm": 100,
+    "bus": "impact",
+    "priority": 8,
+    "maxInstances": 1,
+    "followsMonster": true,
+    "heightCm": 200,
+    "maxDistanceCm": 2000
+  },
+  "heartbeat": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/heart_lub_dub.wav"
+    ],
+    "volumeMin": 0.3008,
+    "volumeMax": 0.32,
+    "pitchMin": 1,
+    "pitchMax": 1,
+    "spatial": false,
+    "minDistanceCm": 200,
+    "bus": "heart",
+    "priority": 3,
+    "maxInstances": 1
+  },
+  "mistake": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/body_fall_1.wav",
+      "Game/Content/BabyDoll/Audio/Horror/body_fall_2.wav",
+      "Game/Content/BabyDoll/Audio/Horror/body_fall_3.wav"
+    ],
+    "volumeMin": 0.611,
+    "volumeMax": 0.65,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": false,
+    "minDistanceCm": 200,
+    "bus": "impact",
+    "priority": 6,
+    "maxInstances": 2,
+    "cooldownSeconds": 0.25
+  },
+  "door_open": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/door_open_1.wav",
+      "Game/Content/BabyDoll/Audio/Horror/door_open_2.wav"
+    ],
+    "volumeMin": 0.47,
+    "volumeMax": 0.5,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": true,
+    "minDistanceCm": 200,
+    "bus": "world",
+    "priority": 2,
+    "maxInstances": 2,
+    "cooldownSeconds": 0.3
+  },
+  "door_open_fast": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/door_open_fast_1.wav",
+      "Game/Content/BabyDoll/Audio/Horror/door_open_fast_2.wav"
+    ],
+    "volumeMin": 0.564,
+    "volumeMax": 0.6,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": true,
+    "minDistanceCm": 200,
+    "bus": "world",
+    "priority": 2,
+    "maxInstances": 2,
+    "cooldownSeconds": 0.3
+  },
+  "door_open_slow": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/door_open_slow_1.wav",
+      "Game/Content/BabyDoll/Audio/Horror/door_open_slow_2.wav"
+    ],
+    "volumeMin": 0.47,
+    "volumeMax": 0.5,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": true,
+    "minDistanceCm": 200,
+    "bus": "world",
+    "priority": 2,
+    "maxInstances": 2,
+    "cooldownSeconds": 0.3
+  },
+  "door_close": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/gate_close_1.wav",
+      "Game/Content/BabyDoll/Audio/Horror/gate_close_2.wav"
+    ],
+    "volumeMin": 0.517,
+    "volumeMax": 0.55,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": true,
+    "minDistanceCm": 200,
+    "bus": "world",
+    "priority": 2,
+    "maxInstances": 2,
+    "delaySeconds": 0.32,
+    "cooldownSeconds": 0.45
+  },
+  "table_break": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/table_fracture_1.wav",
+      "Game/Content/BabyDoll/Audio/Horror/table_fracture_2.wav",
+      "Game/Content/BabyDoll/Audio/Horror/table_fracture_3.wav"
+    ],
+    "volumeMin": 0.705,
+    "volumeMax": 0.75,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": true,
+    "minDistanceCm": 300,
+    "bus": "impact",
+    "priority": 7,
+    "maxInstances": 2,
+    "cooldownSeconds": 0.3
+  },
+  "crate_bump": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/crate_wood_1.wav",
+      "Game/Content/BabyDoll/Audio/Horror/crate_wood_2.wav",
+      "Game/Content/BabyDoll/Audio/Horror/crate_wood_3.wav",
+      "Game/Content/BabyDoll/Audio/Horror/crate_wood_4.wav"
+    ],
+    "volumeMin": 0.45119999999999993,
+    "volumeMax": 0.48,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": true,
+    "minDistanceCm": 200,
+    "bus": "world",
+    "priority": 2,
+    "maxInstances": 2,
+    "cooldownSeconds": 0.15
+  },
+  "room_tone": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/exhibition_air.wav"
+    ],
+    "volumeMin": 0.188,
+    "volumeMax": 0.2,
+    "pitchMin": 1,
+    "pitchMax": 1,
+    "spatial": false,
+    "minDistanceCm": 200,
+    "bus": "room",
+    "priority": 0,
+    "maxInstances": 1,
+    "looping": true
+  }
+}

@@ -1,0 +1,25 @@
+BabyDoll production audio - SONNISS #GameAudioGDC Bundle
+
+Downloaded: 2026-11-28
+Applicable license: SONNISS GameAudioGDC EULA version 2.0,
+effective 27 August 2026.
+Authoritative terms: https://sonniss.com/gdc-bundle-license/
+Official collection and mirror links: https://sonniss.com/gameaudiogdc/
+
+Copyright remains with the original recordists and publishers identified in
+Sources.json. These sounds are licensed material, NOT CC0 or public domain.
+
+The license permits editing and use in personal and commercial audiovisual
+projects, including games, with unlimited projects and no mandatory attribution.
+Team members may access the sounds while working on the licensee's projects.
+
+Redistribution as sound effects, a sound library, sample pack, asset pack,
+project template, SDK, or a similar standalone supply is not permitted.
+Finished games and other finished creative projects may be distributed normally.
+AI/ML training, development, or enhancement using these sounds is prohibited.
+The editing tools in this project perform deterministic audio editing solely
+for this game's media production; the recordings are not training material.
+
+This file is a summary and source record, not a substitute for the linked EULA.
+Archive-included older license copies do not replace the current published
+license applicable on the download date.

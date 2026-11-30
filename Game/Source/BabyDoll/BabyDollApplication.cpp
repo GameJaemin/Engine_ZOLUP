@@ -2,6 +2,7 @@
 #define NOMINMAX
 #endif
 #include "BabyDollApplication.h"
+#include "CheckpointWriter.h"
 
 #include "HeartComponent.h"
 #include "HearingComponent.h"
@@ -324,6 +325,7 @@ bool BabyDollApplication::BuildMonster()
 bool BabyDollApplication::OnInitialize(Engine& inEngine)
 {
 	engine = &inEngine;
+	if (!audio.Initialize(engine->GetAudioSystem())) { Log::Write(LogLevel::Warning, "BabyDoll", "Audio cues could not be loaded; continuing without SFX"); }
 	if (!RegisterPrototypeLightType()) { return false; }
 	if (!LoadPrototypeConfig(config)) { Log::Write(LogLevel::Error, "BabyDoll", "Invalid or missing Prototype.json"); return false; }
 	if (!LoadEscapeLayout(layout)) { Log::Write(LogLevel::Error, "BabyDoll", "Invalid or missing Escape.json"); return false; }
@@ -382,6 +384,7 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 	if (!ringMaterial) { return false; }
 	soundRing = InstantiateModel(*world, ringModel, { ringMaterial }, { std::string("Sound radius"), Transform{} });
 	if (!physicsProps.Initialize(*world, boxModel, space, config)) { return false; }
+	checkpointWriter = std::make_unique<CheckpointWriter>();
 	ResetRun(false);
 	LoadCheckpoint();
 	physicsHealthy = world->GetPhysicsScene().Update(0.0f);
@@ -406,9 +409,13 @@ void BabyDollApplication::SetCaptured(bool newCaptured)
 
 void BabyDollApplication::ResetRun(bool clearSaved)
 {
+	audio.Reset();
+	audioObstructionTimer = 0.0f;
+	monsterAudioOccluded = false;
 	chaseViewWeight = 0.0f;
 	if (clearSaved) { ClearCheckpointFile(); }
 	progress = {};
+	checkpointRequested = false;
 	inventory->Restore({});
 	traversal->Reset(config.hangDuration);
 	objectSounds->Reset();
@@ -475,6 +482,9 @@ void BabyDollApplication::ApplyProgressVisuals()
 
 void BabyDollApplication::RestoreCheckpoint()
 {
+	audio.Reset();
+	audioObstructionTimer = 0.0f;
+	monsterAudioOccluded = false;
 	chaseViewWeight = 0.0f;
 	progress = checkpoint.progress;
 	inventory->Restore(checkpoint.hands);
@@ -729,12 +739,21 @@ void BabyDollApplication::Simulate(const PrototypeCommand& command, float deltaT
 	footRadius = hidden ? 0.0f : HearingComponent::FootRadius(traversal->IsActive() ? traversal->GetSpeed() : player->GetSpeed(), config.maxSpeed, &config);
 	hearing->Emit(player->GetPosition(), footRadius, SoundKind::Foot, true, playerFloor);
 	hearing->Emit(player->GetPosition(), heart->GetSoundRadius(), SoundKind::Heart, true, playerFloor);
-	if (player->HasMistake() || traversal->MadeMistake() || command.pulse) { hearing->Emit(player->GetPosition(), config.wrongSoundRadius, SoundKind::Mistake, true, playerFloor); soundPulseTime = 0.8f; }
+	if (player->HasMistake() || traversal->MadeMistake() || command.pulse)
+	{
+		hearing->Emit(player->GetPosition(), config.wrongSoundRadius, SoundKind::Mistake, true, playerFloor);
+		audio.Play("mistake", player->GetPosition());
+		soundPulseTime = 0.8f;
+	}
 	physicsProps.EmitPlayerBumps(*world,player->GetPosition(),player->GetAttemptedSpeed(),*objectSounds);
 	objectSounds->Step(deltaTime, *hearing);
 	const bool sameDoorFloor = std::abs(brain->GetPosition().y - layout.doorPosition.y) < 100.0f;
 	const bool monsterAtDoor = sameDoorFloor && PrototypeMath::Distance(brain->GetPosition(), layout.doorPosition) < 370.0f;
-	if (monsterAtDoor) { exitDoor->OpenForMonster(brain->GetState() == StitchState::Patrol); }
+	if (monsterAtDoor)
+	{
+		if (!exitDoor->state.targetOpen) { audio.Play(brain->GetState() == StitchState::Patrol ? "door_open_slow" : "door_open_fast", layout.doorPosition); }
+		exitDoor->OpenForMonster(brain->GetState() == StitchState::Patrol);
+	}
 	exitDoor->Step(deltaTime, PrototypeMath::Distance(player->GetPosition(), layout.doorPosition) < 100.0f || monsterAtDoor);
 	ApplyProgressVisuals();
 	soundRadius = (std::max)(footRadius, heart->GetSoundRadius());
@@ -765,8 +784,38 @@ void BabyDollApplication::Simulate(const PrototypeCommand& command, float deltaT
 			BeginCaught();
 		}
 	}
-	if (checkpointRequested && player->GetMode() == PlayerMode::Moving) { SaveCheckpoint(); checkpointRequested = false; }
-	if (!upperCheckpointSaved && playerFloor == 1 && player->GetMode() == PlayerMode::Moving) { upperCheckpointSaved = true; SaveCheckpoint(); }
+	for (const ObjectAudioEvent& event : objectSounds->DrainAudioEvents()) { audio.Play(event.sfxID, event.position); }
+	BabyDollAudioFrame soundFrame;
+	soundFrame.playerPosition = player->GetPosition();
+	soundFrame.monsterPosition = brain->GetPosition();
+	soundFrame.mode = player->GetMode();
+	soundFrame.action = brain->GetAction();
+	soundFrame.monsterState = brain->GetState();
+	soundFrame.bpm = heart->GetBPM();
+	soundFrame.strideCm = config.dollStrideLength;
+	soundFrame.ladderStepCm = config.ladderStep;
+	soundFrame.maxSpeed = config.maxSpeed;
+	soundFrame.monsterEnabled = aiEnabled;
+	soundFrame.hidden = hidden;
+	soundFrame.sameFloor = playerFloor == static_cast<int>(std::floor((brain->GetPosition().y + 1.0f) / 640.0f));
+	audioObstructionTimer -= deltaTime;
+	if (audioObstructionTimer <= 0.0f)
+	{
+		audioObstructionTimer = 0.1f;
+		const Vector3 ear = player->GetPosition() + Vector3{0.0f, hidden || player->GetMode() == PlayerMode::Crawling ? 55.0f : 105.0f, 0.0f};
+		const Vector3 ray = brain->GetPosition() + Vector3{0.0f, 200.0f, 0.0f} - ear;
+		const float distance = ray.Length();
+		monsterAudioOccluded = !soundFrame.sameFloor || (aiEnabled && distance > 15.0f && distance < 3200.0f && space.CameraDistance(ear, ray / distance, distance, 4.0f) < distance - 15.0f);
+	}
+	soundFrame.occluded = monsterAudioOccluded;
+	audio.Step(deltaTime, soundFrame);
+	const bool reachedUpperCheckpoint = !upperCheckpointSaved && playerFloor == 1 && player->GetMode() == PlayerMode::Moving;
+	if (reachedUpperCheckpoint) { upperCheckpointSaved = true; }
+	if ((checkpointRequested || reachedUpperCheckpoint) && player->GetMode() == PlayerMode::Moving)
+	{
+		SaveCheckpoint();
+		checkpointRequested = false;
+	}
 }
 
 void BabyDollApplication::Present(float deltaTime)
@@ -774,12 +823,21 @@ void BabyDollApplication::Present(float deltaTime)
 	const float interpolation = paused || inspect ? 1.0f : std::clamp(accumulator / FixedStep, 0.0f, 1.0f);
 	const Vector3 playerPosition = Vector3::Lerp(previousPlayerPosition, player->GetPosition(), interpolation);
 	const Vector3 monsterPosition = Vector3::Lerp(previousMonsterPosition, brain->GetPosition(), interpolation);
+	audio.UpdateMonsterPosition(monsterPosition);
 	if (inspect || player->GetMode() == PlayerMode::Caught) { rearView->Clear(); }
 	else if (progress.stage != EscapeStage::Cleared && !rearView->Step(brain->GetState() == StitchState::Chase, previewRear, playerPosition, monsterPosition, brain->GetYaw(), paused ? 0.0f : deltaTime, config, space))
 	{
 		toast = "Rear camera setup failed"; toastTime = 3.0f;
 	}
-	for (ProximityLightComponent* lamp : lamps) { lamp->Step(monsterPosition, paused ? 0.0f : deltaTime, lightsEnabled && !inspect); }
+	for (std::size_t index = 0; index < lamps.size(); ++index)
+	{
+		ProximityLightComponent* lamp = lamps[index];
+		lamp->Step(monsterPosition, paused ? 0.0f : deltaTime, lightsEnabled && !inspect);
+		const Vector3 source = GrayboxLayout::Lamps[index] + Vector3{0.0f, 29.0f, 0.0f};
+		const bool audible = !paused && !inspect && captured && progress.stage != EscapeStage::Cleared;
+		const float gain = CalculateLampNoiseGain(lamp->GetOutputIntensity(), lamp->GetBaseIntensity(), source, playerPosition, audible);
+		audio.UpdateLampNoise(index, source, gain);
+	}
 	playerObject->GetComponent<TransformComponent>()->SetPosition(playerPosition);
 	const float playerYaw = player->GetMode()==PlayerMode::Ladder ? player->GetYaw() : PrototypeMath::ApproachAngle(previousPlayerYaw, player->GetYaw(), interpolation);
 	playerObject->GetComponent<TransformComponent>()->SetRotation({ 0.0f, playerYaw, 0.0f });
@@ -889,6 +947,17 @@ void BabyDollApplication::Present(float deltaTime)
 void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 {
 	if (!world || !std::isfinite(deltaTime) || deltaTime <= 0.0f) { return; }
+	if (checkpointWriter)
+	{
+		const std::optional<CheckpointWriteResult> result = checkpointWriter->Poll();
+		if (result && !result->cleared)
+		{
+			toast = result->success ? "Checkpoint saved" : "Checkpoint saved in memory; disk write failed";
+			toastTime = result->success ? 2.0f : 5.0f;
+			if (!result->success) { Log::Write(LogLevel::Error, "BabyDoll", toast); }
+		}
+		else if (result && !result->success) { Log::Write(LogLevel::Error, "BabyDoll", "Checkpoint file could not be cleared"); }
+	}
 	const float elapsed = (std::min)(deltaTime, 0.1f);
 	DWORD process = 0;
 	GetWindowThreadProcessId(GetForegroundWindow(), &process);
@@ -938,6 +1007,15 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 	else { pending = {}; accumulator = 0.0f; }
 	world->Tick(paused ? 0.0f : elapsed);
 	Present(elapsed);
+	CameraViewInfo audioView;
+	if (camera->GetCameraViewInfo(audioView))
+	{
+		const Matrix4x4 rotation = Matrix4x4::CreateFromQuaternion(audioView.rotation);
+		const bool lowListener = player->GetMode() == PlayerMode::Hidden || player->GetMode() == PlayerMode::Crawling;
+		const Vector3 earPosition = playerObject->GetComponent<TransformComponent>()->GetPosition() + Vector3{0.0f, lowListener ? 55.0f : 105.0f, 0.0f};
+		engine->GetAudioSystem().SetListenerPose(earPosition, {rotation.m[2][0], rotation.m[2][1], rotation.m[2][2]}, {rotation.m[1][0], rotation.m[1][1], rotation.m[1][2]});
+	}
+	if (paused || inspect || !captured || progress.stage == EscapeStage::Cleared) { audio.StopAll(); }
 	world->DestroyPendingGameObjects();
 	toastTime = (std::max)(0.0f, toastTime - elapsed);
 	justCaptured = false;
@@ -970,6 +1048,8 @@ std::optional<SceneRenderRequest> BabyDollApplication::GetRenderRequest()
 
 void BabyDollApplication::OnShutdown() noexcept
 {
+	if (checkpointWriter) { checkpointWriter->Shutdown(); checkpointWriter.reset(); }
+	audio.Shutdown();
 	if (engine) { engine->SetCursorVisible(true); engine->SetCursorConfined(false); }
 	if (rearView) { rearView->Clear(); }
 	if (world) { world->DestroyPendingGameObjects(); }

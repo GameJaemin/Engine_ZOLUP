@@ -53,8 +53,16 @@ void ObjectSoundComponent::Trigger(const std::string& instance, const std::strin
 		const bool impact=event=="Step"||event=="Bump"||event=="Fall";
 		if (rule.objectID != kind || rule.event != event || rule.ignore || (impact&&impactSpeed < rule.minImpactSpeed)) { continue; }
 		active.push_back({ rule, position, (std::max)(rule.duration, 0.00001f) });
+		if (!rule.sfxID.empty()) { audioEvents.push_back({rule.sfxID, position}); }
 		cooldowns.push_back({ key, rule.cooldown });
 	}
+}
+
+std::vector<ObjectAudioEvent> ObjectSoundComponent::DrainAudioEvents()
+{
+	std::vector<ObjectAudioEvent> result;
+	result.swap(audioEvents);
+	return result;
 }
 
 void ObjectSoundComponent::Step(float deltaTime, HearingComponent& hearing)

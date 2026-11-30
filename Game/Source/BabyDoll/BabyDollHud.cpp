@@ -212,7 +212,7 @@ void BabyDollApplication::DrawPanel()
 	}
 	ImGui::TextWrapped("One body. Two players. Explore the exhibition and reach the hidden elevator upstairs.");
 	ImGui::TextWrapped("GRAYBOX WALKTHROUGH: arrival > exhibition loop > key gallery > locked gate > upper gallery. Slow steps stay quiet; tables and the low passage offer escape routes.");
-	ImGui::TextDisabled("Audio is not available in this build.");
+	ImGui::TextWrapped("Listen for footsteps and low growls to locate the creature. Turn the view to judge its direction.");
 	ImGui::TextWrapped("Use the noise ring, threat cue, lights and rear CCTV to read danger. Space makes a loud distraction.");
 	ImGui::Separator();
 	if (inspect)

@@ -67,7 +67,7 @@ void VoxelDollComponent::Present(const Vector3& position, float speed, float bod
 		if(lastFoot>=0 && lastFoot!=previousFoot) {stepPulse=lastFoot==0?1.0f:-1.0f;}
 		previousFoot=lastFoot;
 		// 실제 전진 거리로 보폭을 맞춘다. 벽에 막히거나 정지하면 제자리 달리기를 하지 않는다.
-		const float stride = config.dollStrideLength * (1.0f + sprint * 0.7f);
+		const float stride = mode == PlayerMode::Ladder ? config.ladderStep * 2.0f : config.dollStrideLength * (1.0f + sprint * 0.7f);
 		if (moving && distance < 100.0f) { phase = std::fmod(phase + distance / stride * 6.2831853f, 6.2831853f); }
 		const float response = PrototypeMath::Response(12.0f, deltaTime);
 		crawlAmount+=((crawlConstrained||mode==PlayerMode::Crawling?1.0f:0.0f)-crawlAmount)*response;

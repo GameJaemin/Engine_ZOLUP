@@ -1,0 +1,195 @@
+[
+  {
+    "year": "2018",
+    "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/Bare_Feet_HW4_MED_WALK.L.wav",
+    "local": "player_barewood.wav",
+    "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+    "sourceFilename": "Bare_Feet_HW4_MED_WALK.L.wav",
+    "sourceBytes": 3006512
+  },
+  {
+    "year": "2018",
+    "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/BOOT_CONC CLEAN_WALK.R.wav",
+    "local": "boot_concrete.wav",
+    "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+    "sourceFilename": "BOOT_CONC CLEAN_WALK.R.wav",
+    "sourceBytes": 2890282
+  },
+  {
+    "year": "2018",
+    "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Joshua Reinhardt - Ultimate Bare Feet Expansion/Bare_Feet_Metal 1_SLOW_MED_WALK.L.wav",
+    "local": "bare_metal.wav",
+    "library": "Joshua Reinhardt - Ultimate Bare Feet Expansion",
+    "sourceFilename": "Bare_Feet_Metal 1_SLOW_MED_WALK.L.wav",
+    "sourceBytes": 2831584
+  },
+  {
+    "year": "2017",
+    "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 8of9/Tovusound - Edward – Foleyart Collection Add-On Extended Footsteps/015_Foley_Footsteps_Asphalt_Boot_Walk_Fast_Run_Jog_Close.wav",
+    "local": "heavy_boots.wav",
+    "library": "Tovusound - Edward – Foleyart Collection Add-On Extended Footsteps",
+    "sourceFilename": "015_Foley_Footsteps_Asphalt_Boot_Walk_Fast_Run_Jog_Close.wav",
+    "sourceBytes": 7048630
+  },
+  {
+    "year": "2018",
+    "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 6of8/TheWorkRoom Audio Post - Cloths & Sponges Foley/Cloth 29.wav",
+    "local": "cloth_29.wav",
+    "library": "TheWorkRoom Audio Post - Cloths & Sponges Foley",
+    "sourceFilename": "Cloth 29.wav",
+    "sourceBytes": 2409454
+  },
+  {
+    "year": "2018",
+    "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 6of8/TheWorkRoom Audio Post - Cloths & Sponges Foley/Cloth 61.wav",
+    "local": "cloth_61.wav",
+    "library": "TheWorkRoom Audio Post - Cloths & Sponges Foley",
+    "sourceFilename": "Cloth 61.wav",
+    "sourceBytes": 2845114
+  },
+  {
+    "year": "2018",
+    "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 6of8/TheWorkRoom Audio Post - Cloths & Sponges Foley/Sponge 05.wav",
+    "local": "soft_drag.wav",
+    "library": "TheWorkRoom Audio Post - Cloths & Sponges Foley",
+    "sourceFilename": "Sponge 05.wav",
+    "sourceBytes": 3039630
+  },
+  {
+    "year": "2018",
+    "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 6of8/The Chris Alan - Hand-to-Hand Combat - Body Hits & Vocal Excursions/Hand-to-Hand Combat - Body Hits - Body Slam Floor 08.wav",
+    "local": "body_fall.wav",
+    "library": "The Chris Alan - Hand-to-Hand Combat - Body Hits & Vocal Excursions",
+    "sourceFilename": "Hand-to-Hand Combat - Body Hits - Body Slam Floor 08.wav",
+    "sourceBytes": 258126
+  },
+  {
+    "year": "2017",
+    "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 3of9/Double Trouble Audio - Tools and Wood/Wooden Tearing 09.wav",
+    "local": "wood_tear.wav",
+    "library": "Double Trouble Audio - Tools and Wood",
+    "sourceFilename": "Wooden Tearing 09.wav",
+    "sourceBytes": 356536
+  },
+  {
+    "year": "2017",
+    "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 3of9/Double Trouble Audio - Tools and Wood/Small Wood Pile, Smash.wav",
+    "local": "wood_smash.wav",
+    "library": "Double Trouble Audio - Tools and Wood",
+    "sourceFilename": "Small Wood Pile, Smash.wav",
+    "sourceBytes": 753496
+  },
+  {
+    "year": "2017",
+    "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 3of9/Double Trouble Audio - Wood Impacts and Debris/Impacts Soft - Short, Crack.wav",
+    "local": "wood_crack.wav",
+    "library": "Double Trouble Audio - Wood Impacts and Debris",
+    "sourceFilename": "Impacts Soft - Short, Crack.wav",
+    "sourceBytes": 262690
+  },
+  {
+    "year": "2017",
+    "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 3of9/Double Trouble Audio - Wood Impacts and Debris/Rustles - Pile, Debris 22.wav",
+    "local": "wood_debris.wav",
+    "library": "Double Trouble Audio - Wood Impacts and Debris",
+    "sourceFilename": "Rustles - Pile, Debris 22.wav",
+    "sourceBytes": 380314
+  },
+  {
+    "year": "2018",
+    "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 3of8/Gibson and Ansell - Got Wood/BeechPlank_3x27x100cm_EndDropped30cmOntoMDF_SureSM57_Close.wav",
+    "local": "wood_bumps.wav",
+    "library": "Gibson and Ansell - Got Wood",
+    "sourceFilename": "BeechPlank_3x27x100cm_EndDropped30cmOntoMDF_SureSM57_Close.wav",
+    "sourceBytes": 6951863
+  },
+  {
+    "year": "2017",
+    "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 8of9/The Sound Keeper - Normal Doors/door-industrial open close large 03.wav",
+    "local": "door_large.wav",
+    "library": "The Sound Keeper - Normal Doors",
+    "sourceFilename": "door-industrial open close large 03.wav",
+    "sourceBytes": 16558758
+  },
+  {
+    "year": "2017",
+    "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 8of9/The Sound Keeper - Normal Doors/door-industrial open close office 03.wav",
+    "local": "door_office.wav",
+    "library": "The Sound Keeper - Normal Doors",
+    "sourceFilename": "door-industrial open close office 03.wav",
+    "sourceBytes": 9800824
+  },
+  {
+    "year": "2017",
+    "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 8of9/The Sound Keeper - Normal Doors/door-household creaks squeaks 06.wav",
+    "local": "door_creak.wav",
+    "library": "The Sound Keeper - Normal Doors",
+    "sourceFilename": "door-household creaks squeaks 06.wav",
+    "sourceBytes": 8176460
+  },
+  {
+    "year": "2018",
+    "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 5of8/SoundMorph - Monster Within/Monster Within - Large Beast - Taunt2Stun03.wav",
+    "local": "creature_roar.wav",
+    "library": "SoundMorph - Monster Within",
+    "sourceFilename": "Monster Within - Large Beast - Taunt2Stun03.wav",
+    "sourceBytes": 1659516
+  },
+  {
+    "year": "2018",
+    "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 5of8/SoundMorph - Monster Within/Monster Within - Hunter - Fley_Attack02.wav",
+    "local": "creature_attack.wav",
+    "library": "SoundMorph - Monster Within",
+    "sourceFilename": "Monster Within - Hunter - Fley_Attack02.wav",
+    "sourceBytes": 917344
+  },
+  {
+    "year": "2017",
+    "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 4of9/Gamemaster Audio - Troll Monster Vocalizations/troll_monster_growl_long_05.wav",
+    "local": "creature_growl.wav",
+    "library": "Gamemaster Audio - Troll Monster Vocalizations",
+    "sourceFilename": "troll_monster_growl_long_05.wav",
+    "sourceBytes": 2361644
+  },
+  {
+    "year": "2017",
+    "member": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 4of9/Gamemaster Audio - Troll Monster Vocalizations/troll_monster_taunt_03.wav",
+    "local": "creature_taunt.wav",
+    "library": "Gamemaster Audio - Troll Monster Vocalizations",
+    "sourceFilename": "troll_monster_taunt_03.wav",
+    "sourceBytes": 2937644
+  },
+  {
+    "year": "2018",
+    "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 5of8/Sir Bedlam Productions – Bedlam Stingers - Cinematic Horror Sound FX/Stinger-Breath2.wav",
+    "local": "capture_stinger.wav",
+    "library": "Sir Bedlam Productions – Bedlam Stingers - Cinematic Horror Sound FX",
+    "sourceFilename": "Stinger-Breath2.wav",
+    "sourceBytes": 1679236
+  },
+  {
+    "year": "2018",
+    "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 5of8/Sir Bedlam Productions – Bedlam Stingers - Cinematic Horror Sound FX/Stinger-Low13.wav",
+    "local": "capture_low.wav",
+    "library": "Sir Bedlam Productions – Bedlam Stingers - Cinematic Horror Sound FX",
+    "sourceFilename": "Stinger-Low13.wav",
+    "sourceBytes": 2044724
+  },
+  {
+    "year": "2018",
+    "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 1of8/Airborne Sound - Human/Heartbeat,Sound Design,Pulse,Throb,Steady,Accelerate,Panic,Fear.wav",
+    "local": "heartbeat.wav",
+    "library": "Airborne Sound - Human",
+    "sourceFilename": "Heartbeat,Sound Design,Pulse,Throb,Steady,Accelerate,Panic,Fear.wav",
+    "sourceBytes": 16456374
+  },
+  {
+    "year": "2018",
+    "member": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 2of8/Borg Sound - Empty School Roomtones/Room tone_Empty School_Dining hall, faint traffic, steady humming ventilation.wav",
+    "local": "exhibition_room.wav",
+    "library": "Borg Sound - Empty School Roomtones",
+    "sourceFilename": "Room tone_Empty School_Dining hall, faint traffic, steady humming ventilation.wav",
+    "sourceBytes": 85866502,
+    "channels": 2
+  }
+]
