@@ -127,3 +127,25 @@ bool ExpandPrefab(Prefab& prefab, AssetManager& assets, std::string_view context
  * 로그를 남기고 false를 반환하며, 이때 objects는 쓰지 않아야 한다.
  */
 bool CollapsePrefabInstances(std::vector<GameObjectSnapshot>& objects, AssetManager& assets, std::string_view context);
+
+/** 인스턴스 풀기의 범위다. */
+enum class PrefabUnpackMode
+{
+	// 이 루트의 표시만 뗀다. 안쪽에 든 중첩 인스턴스는 인스턴스로 남는다.
+	OneLevel,
+	// 이 루트와 안쪽에 든 모든 중첩 인스턴스의 표시를 뗀다. 나중에 붙인 별도 인스턴스는 그대로 둔다.
+	Completely,
+};
+
+/**
+ * object가 다른 Prefab 인스턴스의 안쪽 객체(원본에서 온 객체)이면 true를 반환한다. 나중에 붙인 객체는 안쪽이 아니다.
+ * 조상 중 표시가 붙은 루트마다 원본을 불러와 안쪽 ID를 계산해 비교한다. 원본을 읽지 못하면 로그를 남기고 true를 반환한다.
+ */
+bool IsInsidePrefabInstance(const GameObject& object, AssetManager& assets);
+
+/**
+ * root의 Prefab 인스턴스 연결을 끊어 일반 객체로 바꾼다. 객체, ID, 값은 그대로이고 PrefabInstanceComponent만 떼므로 다음 저장부터 일반 객체로 저장된다.
+ * root에 표시가 없거나, 다른 인스턴스의 안쪽 객체이거나, 원본을 읽지 못하면 아무것도 바꾸지 않고 로그를 남긴 뒤 false를 반환한다.
+ * 컴포넌트 목록 순회 중에는 호출하지 않는다.
+ */
+bool UnpackPrefabInstance(GameObject& root, PrefabUnpackMode mode, AssetManager& assets);

@@ -1068,3 +1068,97 @@ bool CollapsePrefabInstances(std::vector<GameObjectSnapshot>& objects, AssetMana
 	std::erase_if(objects, [&removedIDs](const GameObjectSnapshot& object) { return removedIDs.contains(object.objectID); });
 	return true;
 }
+
+namespace
+{
+	/**
+	 * 루트 ID가 instanceRootID이고 원본이 prefabPath인 인스턴스의 안쪽 객체 ID(루트 제외)를 모은다. 살아 있는 객체와 스냅샷이 함께 쓴다.
+	 * 원본을 읽지 못하면 objectName(로그용)으로 로그를 남기고 nullopt를 반환한다.
+	 */
+	std::optional<std::unordered_set<ObjectID>> CollectInstanceInnerIDs(ObjectID instanceRootID, const std::string& prefabPath, std::string_view objectName, AssetManager& assets)
+	{
+		const std::shared_ptr<const Prefab> prefab = assets.LoadPrefab(prefabPath);
+		if (prefab == nullptr)
+		{
+			Log::Write(LogLevel::Error, "Prefab", std::format("{}: could not load the prefab {}", objectName, prefabPath));
+			return std::nullopt;
+		}
+
+		std::unordered_set<ObjectID> innerIDs;
+		for (const auto& [sourceID, innerID] : MakeInstanceObjectIDs(*prefab, instanceRootID))
+		{
+			if (sourceID != prefab->rootObjectID)
+			{
+				innerIDs.insert(innerID);
+			}
+		}
+		return innerIDs;
+	}
+}
+
+bool IsInsidePrefabInstance(const GameObject& object, AssetManager& assets)
+{
+	// 안쪽 객체는 원본 계층을 따라 인스턴스 루트 아래에 있으므로 조상만 보면 된다. ID로 비교해, 나중에 붙인 객체는 안쪽으로 보지 않는다.
+	for (const GameObject* ancestor = object.GetParent(); ancestor != nullptr; ancestor = ancestor->GetParent())
+	{
+		const PrefabInstanceComponent* marker = ancestor->GetComponent<PrefabInstanceComponent>();
+		if (marker == nullptr) { continue; }
+
+		// 원본을 읽지 못하면 안쪽인지 알 수 없다. 풀기가 바깥 인스턴스의 저장을 깨지 않도록 안쪽으로 본다.
+		const std::optional<std::unordered_set<ObjectID>> innerIDs = CollectInstanceInnerIDs(ancestor->GetObjectID(), marker->GetPrefabPath(), ancestor->GetName(), assets);
+		if (!innerIDs.has_value() || innerIDs->contains(object.GetObjectID())) { return true; }
+	}
+	return false;
+}
+
+bool UnpackPrefabInstance(GameObject& root, PrefabUnpackMode mode, AssetManager& assets)
+{
+	PrefabInstanceComponent* rootMarker = root.GetComponent<PrefabInstanceComponent>();
+	if (rootMarker == nullptr)
+	{
+		Log::Write(LogLevel::Warning, "Prefab", std::format("{}: not a prefab instance root", root.GetName()));
+		return false;
+	}
+	// 바깥 인스턴스 안의 중첩 인스턴스만 풀면, 바깥 인스턴스 기준으로는 원본과 다른 상태가 되어 바깥 인스턴스의 Override로 담아야 한다. 그런 형식이 없으므로 거절한다.
+	if (IsInsidePrefabInstance(root, assets))
+	{
+		Log::Write(LogLevel::Warning, "Prefab", std::format("{}: inside another prefab instance, unpack the outer instance first", root.GetName()));
+		return false;
+	}
+
+	// 1) 뗄 표시를 모두 모은다. 원본 읽기를 표시를 떼기 전에 끝내, 실패하면 아무것도 바뀌지 않게 한다.
+	std::vector<std::pair<GameObject*, PrefabInstanceComponent*>> targets{ { &root, rootMarker } };
+	if (mode == PrefabUnpackMode::Completely)
+	{
+		const std::optional<std::unordered_set<ObjectID>> innerIDs = CollectInstanceInnerIDs(root.GetObjectID(), rootMarker->GetPrefabPath(), root.GetName(), assets);
+		if (!innerIDs.has_value()) { return false; }
+
+		// 계층별 ID 규칙이라 깊은 중첩의 안쪽 객체도 이 집합에 든다. 집합 밖의 자식은 나중에 붙인 객체이므로 그 아래로 내려가지 않는다.
+		std::vector<GameObject*> pending(root.GetChildren().begin(), root.GetChildren().end());
+		while (!pending.empty())
+		{
+			GameObject* current = pending.back();
+			pending.pop_back();
+			if (!innerIDs->contains(current->GetObjectID())) { continue; }
+
+			PrefabInstanceComponent* marker = current->GetComponent<PrefabInstanceComponent>();
+			if (marker != nullptr)
+			{
+				targets.emplace_back(current, marker);
+			}
+			pending.insert(pending.end(), current->GetChildren().begin(), current->GetChildren().end());
+		}
+	}
+
+	// 2) 표시를 뗀다. 객체, ID, 값은 그대로이고, 남은 중첩 인스턴스의 안쪽 ID도 계층별 규칙이라 바뀌지 않는다.
+	//    대상은 모두 붙어 있는 PrefabInstanceComponent라 RemoveComponent가 거절할 경우가 없다.
+	for (const auto& [object, marker] : targets)
+	{
+		if (!object->RemoveComponent(marker))
+		{
+			Log::Write(LogLevel::Error, "Prefab", std::format("{}: could not remove PrefabInstanceComponent", object->GetName()));
+			return false;
+		}
+	}
+	return true;
+}
