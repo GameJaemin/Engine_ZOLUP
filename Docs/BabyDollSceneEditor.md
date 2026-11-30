@@ -1,6 +1,6 @@
 # BabyDoll 씬 편집
 
-엔진·렌더러·셰이더 변경 없이 BabyDoll 컨텐츠 계층에 연결한 편집 모드다. `--editor` 또는 `--babydoll-editor`로 실제 BabyDoll의 배치와 실행 흐름을 편집한다. 기존 범용 에셋 에디터는 `--asset-editor`로 실행한다.
+엔진, 렌더러 및 셰이더 변경 없이 BabyDoll 컨텐츠 계층에 연결한 편집 모드다. `--babydoll-editor`로 실제 BabyDoll의 배치와 실행 흐름을 편집한다. 기존 범용 에셋 에디터는 `--editor` 또는 `--asset-editor`로 실행한다.
 
 ## 실행
 
@@ -12,7 +12,7 @@
 ./Tools/AssetPipeline/EditBabyDoll.ps1 -Build
 ```
 
-전용 Debug 출력은 `Binaries/v143/x64/ContentEditor/SeonEngine.exe`다. 직접 `--editor` 또는 `--babydoll-editor` 인자로 실행해도 된다. Visual Studio의 기본 F5 실행도 BabyDoll 편집 모드다. 일반 게임의 시작/일시정지 메뉴에서도 **Edit scene**으로 들어갈 수 있다.
+전용 Debug 출력은 `Binaries/v143/x64/ContentEditor/SeonEngine.exe`다. `--babydoll-editor` 인자로 직접 실행하거나 Visual Studio의 디버깅 명령 인수에 지정할 수 있다. 일반 게임의 시작/일시정지 메뉴에서도 **Edit scene**으로 들어갈 수 있다.
 
 ## 편집과 플레이
 

@@ -21,7 +21,7 @@
 
 ## 실행과 기능별 확인
 
-Visual Studio에서 F5를 누르면 기본 인자 `--editor`로 에디터가 열린다. [Visual Studio 실행 설정](../../../Docs/BuildSetup.md#visual-studio에서-실행)
+Visual Studio에서 F5를 누르면 기본 인자 `--editor`로 범용 에디터가 열린다. BabyDoll 씬 편집기를 열려면 디버깅 명령 인수에 `--babydoll-editor`를 지정한다. [Visual Studio 실행 설정](../../../Docs/BuildSetup.md#visual-studio에서-실행)
 
 `Binaries/v143/x64/Debug/SeonEngine.exe`를 인자 없이 실행하면 BabyDoll 시작 화면이 열린다. `Single player (S / D)` 또는 `Co-op (S / period)`을 선택한 뒤 `Begin escape`를 누른다. `Esc`로 일시정지하거나 재개할 수 있고, 완주 화면에서 `Play again`을 누르면 새 판이 시작된다.
 
@@ -328,6 +328,6 @@ ZIP 전체를 풀고 `Play.cmd`를 실행한다. EXE, DXC/VC 런타임 DLL, 런�
 
 ## 씬에서 배치 편집
 
-시작점, 오브젝트, 라이트, 체크포인트, 공간 음향, 몬스터 순찰을 편집하는 모드는 [BabyDoll 씬 편집 안내](../../../Docs/BabyDollSceneEditor.md)를 따른다. `--editor`와 `--babydoll-editor`는 이 모드로 진입하며, 기존 범용 에셋 에디터는 `--asset-editor`로 실행한다. 배치 저장과 진행 체크포인트는 별도 파일로 관리한다.
+`--babydoll-editor`로 열리는 씬 편집기에서 시작점, 오브젝트, 라이트, 체크포인트, 공간 음향 및 몬스터 순찰을 편집한다. 배치 저장과 진행 체크포인트는 별도 파일로 관리한다. [BabyDoll 씬 편집 안내](../../../Docs/BabyDollSceneEditor.md)
 
 BabyDoll의 볼륨·피치·거리 제한·루프·페이드는 게임 폴더의 `BabyDollAudioSystem`, `BabyDollPlayingSound`, `BabyDollPlaybackOptions`에서 처리한다. 게임과 씬 편집기의 청취자 위치 및 재생 수명도 이 시스템이 관리한다. 엔진의 `AudioSystem`과 `PlayingSound`를 수정하지 않고, 엔진이 제공하는 `AudioClip` PCM 데이터와 기존 miniaudio 구현을 사용한다.

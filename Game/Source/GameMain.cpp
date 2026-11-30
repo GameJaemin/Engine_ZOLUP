@@ -33,9 +33,11 @@ int wmain(int argc, wchar_t* argv[])
 		{
 			return ThirdPersonTests::Run();
 		}
-		if (argument == L"--babydoll-editor") { runContentEditor=true; }
-		if (argument == L"--editor") { runContentEditor=true; }
-		if (argument == L"--asset-editor")
+		if (argument == L"--babydoll-editor")
+		{
+			runContentEditor = true;
+		}
+		if (argument == L"--editor" || argument == L"--asset-editor")
 		{
 			runEditor = true;
 		}
