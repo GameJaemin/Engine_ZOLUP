@@ -42,11 +42,20 @@ public:
 	/** 재생의 월드 위치(cm)를 바꾼다. 2D 재생에는 효과가 없다. 재생이 끝나 목록에서 정리됐거나 찾을 수 없는 ID이면 false다. */
 	bool SetSoundLocation(SoundID soundID, const Vector3& position);
 
+	/** 재생 볼륨 배율을 바로 바꾼다. 1이 원래 크기이고 1보다 크면 증폭한다. 진행 중인 페이드는 취소된다. 유한한 0 이상이 아니거나 찾을 수 없는 ID이면 false다. */
+	bool SetSoundVolume(SoundID soundID, float volume);
+
+	/** 재생 볼륨 배율을 fadeSeconds초 동안 현재 값에서 volume까지 선형으로 바꾼다. 0초이면 바로 적용한다. 값이 유한한 0 이상이 아니거나 찾을 수 없는 ID이면 false다. */
+	bool FadeSoundVolume(SoundID soundID, float volume, float fadeSeconds);
+
 	/** 기본 청취자의 월드 위치(cm)와 방향을 설정한다. forward와 up은 서로 직교하는 단위 벡터다. */
 	void SetListenerPose(const Vector3& position, const Vector3& forward, const Vector3& up);
 
 	/** 재생이 끝난 인스턴스를 목록에서 제거한다. */
 	void Update();
+
+private:
+	PlayingSound* FindPlayingSound(SoundID soundID);
 
 private:
 	// 초기화에 성공한 엔진만 소유한다. nullptr이면 장치가 열려 있지 않다.

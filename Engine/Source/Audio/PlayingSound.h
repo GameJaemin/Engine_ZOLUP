@@ -29,6 +29,9 @@ public:
 	/** 초기화된 소리의 위치를 바꾼다. 위치는 miniaudio 좌표계의 미터 단위다. */
 	bool SetPosition(const Vector3& audioPosition);
 
+	/** 볼륨 배율을 fadeMilliseconds 동안 현재 값에서 volume까지 바꾼다. 0이면 바로 적용한다. */
+	bool SetVolume(float volume, ma_uint64 fadeMilliseconds);
+
 	/** 재생이 클립의 끝에 도달했으면 true를 반환한다. */
 	bool HasEnded() const;
 	SoundID GetSoundID() const noexcept { return soundID; }

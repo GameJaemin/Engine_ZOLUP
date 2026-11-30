@@ -1,11 +1,13 @@
 #include "ContentBrowserPanel.h"
 
+#include "AssetManager.h"
 #include "Core/Log.h"
 #include "DataHub_Interface.h"
 #include "EditorAssetDragDrop.h"
 #include "Image/Image.h"
 #include "Image/ImageLoader.h"
 #include "Paths.h"
+#include "Scene/LevelFile.h"
 
 #include <imgui.h>
 #include <Windows.h>
@@ -23,6 +25,33 @@ namespace
 	constexpr std::uint32_t ThumbnailMaxEdge = 96;
 	constexpr int ThumbnailLoadsPerFrame = 2;
 	constexpr std::size_t BytesPerPixel = 4;
+
+	// ###뒤만 ID로 쓰므로 제목이 바뀌어도 같은 창이다.
+	constexpr const char* CreateFolderPopupTitle = "New Folder###ContentCreate";
+	constexpr const char* CreateMapPopupTitle = "New Map###ContentCreate";
+
+	/** 경로의 폴더 구간 중 Maps가 있으면 true를 반환한다. 맵 분류와 New Map 메뉴가 같은 규칙을 쓴다. */
+	bool HasMapsFolder(const std::filesystem::path& directory)
+	{
+		for (const std::filesystem::path& part : directory)
+		{
+			if (CompareStringOrdinal(part.c_str(), -1, L"Maps", -1, TRUE) == CSTR_EQUAL) { return true; }
+		}
+
+		return false;
+	}
+
+	/** 새 항목의 디스크 이름이다. 맵은 Level 파일 확장자를 붙인다. */
+	std::string MakeCreateFileName(ContentBrowserCreateKind kind, std::string_view name)
+	{
+		std::string fileName(name);
+		if (kind == ContentBrowserCreateKind::Map)
+		{
+			fileName += ".json";
+		}
+
+		return fileName;
+	}
 
 	Image CreateThumbnailImage(Image&& source)
 	{
@@ -148,15 +177,9 @@ namespace
 		if (key.ends_with(".prefab.json")) { return ContentBrowserEntryType::Prefab; }
 		if (key.ends_with(".gltf")) { return ContentBrowserEntryType::Model; }
 
-		if (key.ends_with(".json"))
+		if (key.ends_with(".json") && HasMapsFolder(relativePath.parent_path()))
 		{
-			const std::filesystem::path parentPath = relativePath.parent_path();
-
-			for (const std::filesystem::path& part : parentPath)
-			{
-				const bool isMaps = CompareStringOrdinal(part.c_str(), -1, L"Maps", -1, TRUE) == CSTR_EQUAL;
-				if (isMaps) { return ContentBrowserEntryType::Map; }
-			}
+			return ContentBrowserEntryType::Map;
 		}
 
 		if (key.ends_with(".png") || key.ends_with(".jpg") || key.ends_with(".jpeg"))
@@ -343,6 +366,7 @@ void ContentBrowserPanel::Draw()
 				}
 
 				contentError = DrawContentGrid();
+				DrawContentContextMenu();
 			}
 			ImGui::EndChild();
 		}
@@ -350,8 +374,11 @@ void ContentBrowserPanel::Draw()
 		// 트리와 타일의 입력 처리 후 선택 상태를 표시한다.
 		ImGui::Text("Selected: %s", selectedFilePath.empty() ? "(none)" : selectedFilePath.c_str());
 
-		// 툴바, 폴더 트리와 콘텐츠 조작 실패를 공통 팝업으로 알린다.
-		if (toolbarError || folderError || contentError)
+		// 우클릭 메뉴는 자식 영역 안에 있으므로, 이름 창은 오류 팝업과 같은 창 단계에서 연다.
+		const std::error_code createError = DrawCreatePopup();
+
+		// 툴바, 폴더 트리, 콘텐츠 조작과 항목 만들기 실패를 공통 팝업으로 알린다.
+		if (toolbarError || folderError || contentError || createError)
 		{
 			ImGui::OpenPopup("Content Browser Error");
 		}
@@ -899,6 +926,148 @@ void ContentBrowserPanel::DrawFolderNode(std::string_view relativePath, std::str
 
 		ImGui::TreePop();
 	}
+}
+
+void ContentBrowserPanel::DrawContentContextMenu()
+{
+	if (currentDirectory.empty()) { return; }
+
+	// 타일 위 우클릭은 나중에 붙일 항목 메뉴를 위해 비워 둔다.
+	if (!ImGui::BeginPopupContextWindow("ContentContextMenu", ImGuiPopupFlags_MouseButtonRight | ImGuiPopupFlags_NoOpenOverItems)) { return; }
+
+	if (ImGui::MenuItem("New Folder..."))
+	{
+		createPopupRequest = ContentBrowserCreateKind::Folder;
+	}
+
+	const std::u8string directoryUtf8(currentDirectory.begin(), currentDirectory.end());
+	const bool canCreateMap = HasMapsFolder(std::filesystem::path(directoryUtf8));
+	if (ImGui::MenuItem("New Map...", nullptr, false, canCreateMap))
+	{
+		createPopupRequest = ContentBrowserCreateKind::Map;
+	}
+	// Maps 밖의 .json은 맵으로 분류되지 않아 만든 맵을 열 수 없으므로 막는다.
+	if (!canCreateMap) { ImGui::SetItemTooltip("Maps can only be created inside a Maps folder."); }
+
+	ImGui::EndPopup();
+}
+
+std::error_code ContentBrowserPanel::DrawCreatePopup()
+{
+	std::error_code error;
+
+	if (createPopupRequest)
+	{
+		createKind = *std::exchange(createPopupRequest, std::nullopt);
+
+		const std::string_view defaultName = createKind == ContentBrowserCreateKind::Folder ? "NewFolder" : "NewMap";
+		createNameBuffer.fill('\0');
+		std::copy(defaultName.begin(), defaultName.end(), createNameBuffer.begin());
+
+		ImGui::OpenPopup(createKind == ContentBrowserCreateKind::Folder ? CreateFolderPopupTitle : CreateMapPopupTitle);
+	}
+
+	const char* title = createKind == ContentBrowserCreateKind::Folder ? CreateFolderPopupTitle : CreateMapPopupTitle;
+	if (!ImGui::BeginPopupModal(title, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) { return error; }
+
+	if (ImGui::IsWindowAppearing()) { ImGui::SetKeyboardFocusHere(); }
+	const bool enterPressed = ImGui::InputText("Name", createNameBuffer.data(), createNameBuffer.size(), ImGuiInputTextFlags_EnterReturnsTrue);
+
+	const std::string name = createNameBuffer.data();
+	const std::string relativePath = currentDirectory + "/" + MakeCreateFileName(createKind, name);
+
+	// 미리 보기용 검사다. 실제 만들 때 CreateEntry가 경로 경계와 함께 다시 검사한다.
+	const char* problem = Paths::FindFileNameProblem(name);
+	if (problem == nullptr)
+	{
+		const std::u8string relativePathUtf8(relativePath.begin(), relativePath.end());
+		std::error_code existsError;
+		if (std::filesystem::exists(rootDirectory / std::filesystem::path(relativePathUtf8), existsError)) { problem = "An item with this name already exists."; }
+		else if (existsError) { problem = "Could not check whether the item exists."; }
+	}
+	ImGui::TextDisabled("%s", problem != nullptr ? problem : relativePath.c_str());
+
+	ImGui::BeginDisabled(problem != nullptr);
+	if (ImGui::Button("Create") || (enterPressed && problem == nullptr))
+	{
+		CreateEntry(createKind, name, error);
+		ImGui::CloseCurrentPopup();
+	}
+	ImGui::EndDisabled();
+	ImGui::SameLine();
+	if (ImGui::Button("Cancel") || ImGui::IsKeyPressed(ImGuiKey_Escape)) { ImGui::CloseCurrentPopup(); }
+
+	ImGui::EndPopup();
+
+	return error;
+}
+
+bool ContentBrowserPanel::CreateEntry(ContentBrowserCreateKind kind, std::string_view name, std::error_code& outError)
+{
+	if (Paths::FindFileNameProblem(name) != nullptr)
+	{
+		outError = std::make_error_code(std::errc::invalid_argument);
+		return false;
+	}
+
+	const std::u8string directoryUtf8(currentDirectory.begin(), currentDirectory.end());
+	if (kind == ContentBrowserCreateKind::Map && !HasMapsFolder(std::filesystem::path(directoryUtf8)))
+	{
+		outError = std::make_error_code(std::errc::invalid_argument);
+		return false;
+	}
+
+	// 폴더 이동과 같은 경계 검사를 거쳐 Content 밖이나 링크 너머에 만들지 않는다.
+	std::filesystem::path directory;
+	if (!ResolveDirectory(currentDirectory, directory, outError)) { return false; }
+
+	const std::string fileName = MakeCreateFileName(kind, name);
+	const std::u8string fileNameUtf8(fileName.begin(), fileName.end());
+	const std::filesystem::path target = directory / std::filesystem::path(fileNameUtf8);
+
+	// 덮어쓰면 기존 맵이나 폴더 내용이 바뀌므로 거절한다. Windows는 대소문자만 다른 이름도 같은 항목으로 찾는다.
+	const bool exists = std::filesystem::exists(target, outError);
+	if (outError) { return false; }
+	if (exists)
+	{
+		outError = std::make_error_code(std::errc::file_exists);
+		return false;
+	}
+
+	if (kind == ContentBrowserCreateKind::Folder)
+	{
+		// 검사와 만들기 사이에 다른 프로그램이 같은 이름을 만들면 오류 없이 false가 나온다.
+		if (!std::filesystem::create_directory(target, outError))
+		{
+			if (!outError) { outError = std::make_error_code(std::errc::file_exists); }
+			return false;
+		}
+	}
+	else
+	{
+		// 객체가 없는 빈 Level이라 에셋 참조를 쓰지 않는다. 실패 이유는 SaveLevelFile이 로그로 남긴다.
+		if (!SaveLevelFile(target, SceneSnapshot{}, AssetManager::Get()))
+		{
+			outError = std::make_error_code(std::errc::io_error);
+			return false;
+		}
+	}
+
+	// 항목은 이미 만들어졌으므로 새로고침이나 선택 실패는 로그만 남기고 성공으로 본다.
+	std::error_code refreshError;
+	if (!Refresh(refreshError))
+	{
+		Log::Write(LogLevel::Warning, "ContentBrowser", "Could not refresh after creating: " + fileName);
+		return true;
+	}
+
+	if (kind == ContentBrowserCreateKind::Map)
+	{
+		std::error_code selectError;
+		SelectFile(currentDirectory + "/" + fileName, selectError);
+	}
+
+	return true;
 }
 
 std::error_code ContentBrowserPanel::DrawFolderTree()

@@ -29,23 +29,7 @@ namespace
 	// 이름에 문제가 있으면 창에 보일 이유를, 없으면 nullptr를 돌려준다.
 	const char* FindPrefabNameProblem(std::string_view name, const std::string& prefabPath)
 	{
-		if (name.empty()) { return "Enter a name."; }
-
-		// '/'와 '\\'를 막아 다른 폴더에 쓰는 일도 막는다. 제어 문자도 Windows 파일 이름에 쓸 수 없다.
-		constexpr std::string_view InvalidCharacters = "<>:\"/\\|?*";
-		for (const char character : name)
-		{
-			if (static_cast<unsigned char>(character) < 0x20 || InvalidCharacters.find(character) != std::string_view::npos)
-			{
-				return "Names cannot contain < > : \" / \\ | ? * or control characters.";
-			}
-		}
-
-		// Windows는 앞뒤 공백이나 끝의 점을 조용히 다르게 저장하므로 막는다.
-		if (name.front() == ' ' || name.back() == ' ' || name.back() == '.')
-		{
-			return "Names cannot start or end with a space or end with a period.";
-		}
+		if (const char* problem = Paths::FindFileNameProblem(name)) { return problem; }
 
 		std::filesystem::path absolutePath;
 		if (!Paths::GetAbsolutePath(prefabPath, absolutePath)) { return "Could not resolve the prefab path."; }
