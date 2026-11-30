@@ -1,6 +1,7 @@
 #pragma once
 
 #include "SoundID.h"
+#include "SoundPlayOptions.h"
 
 #include <cstdint>
 #include <memory>
@@ -24,17 +25,20 @@ public:
 	AudioSystem(AudioSystem&&) = delete;
 	AudioSystem& operator=(AudioSystem&&) = delete;
 
+	/** 볼륨 배율로 쓸 수 있는 값이면 true다. 유한한 0 이상이어야 하며 상한은 없다. */
+	static bool IsValidVolume(float volume);
+
 	/** 기본 출력 장치를 연다. 이미 열었거나 장치를 열지 못하면 false를 반환한다. */
 	bool Initialize();
 
 	/** 재생 중인 소리를 모두 멈추고 장치를 닫는다. 열지 않았으면 바로 반환한다. */
 	void Shutdown();
 
-	/** 클립을 공간 효과 없이 한 번 재생한다. 종료 시 재생 인스턴스를 정리하며, 시작하지 못하면 nullopt를 반환한다. */
-	std::optional<SoundID> PlaySound2D(std::shared_ptr<const AudioClip> clip);
+	/** 클립을 공간 효과 없이 재생한다. 끝난 재생 인스턴스는 정리하며, 반복 재생은 StopSound 또는 Shutdown 전까지 끝나지 않으므로 반환된 ID를 보관해야 한다. 옵션이 잘못됐거나 시작하지 못하면 nullopt를 반환한다. */
+	std::optional<SoundID> PlaySound2D(std::shared_ptr<const AudioClip> clip, const SoundPlayOptions& options = {});
 
-	/** 월드 위치(cm)에서 클립을 한 번 재생한다. minDistanceCm은 유한한 양수이며 이 거리까지는 감쇠를 적용하지 않는다. 시작하지 못하면 nullopt를 반환한다. */
-	std::optional<SoundID> PlaySoundAtLocation(std::shared_ptr<const AudioClip> clip, const Vector3& position, float minDistanceCm = 100.0f);
+	/** 월드 위치(cm)에서 클립을 재생한다. minDistanceCm은 유한한 양수이며 이 거리까지는 감쇠를 적용하지 않는다. 반복 재생은 StopSound 또는 Shutdown 전까지 끝나지 않으므로 반환된 ID를 보관해야 한다. 옵션이 잘못됐거나 시작하지 못하면 nullopt를 반환한다. */
+	std::optional<SoundID> PlaySoundAtLocation(std::shared_ptr<const AudioClip> clip, const Vector3& position, const SoundPlayOptions& options = {}, float minDistanceCm = 100.0f);
 
 	/** 재생을 바로 멈추고 정리한다. 이미 끝났거나 찾을 수 없는 ID이면 아무것도 하지 않는다. */
 	void StopSound(SoundID soundID);
@@ -47,6 +51,9 @@ public:
 
 	/** 재생 볼륨 배율을 fadeSeconds초 동안 현재 값에서 volume까지 선형으로 바꾼다. 0초이면 바로 적용한다. 값이 유한한 0 이상이 아니거나 찾을 수 없는 ID이면 false다. */
 	bool FadeSoundVolume(SoundID soundID, float volume, float fadeSeconds);
+
+	/** 재생의 반복 여부를 바꾼다. 끄면 지금 회차를 끝까지 재생한 뒤 끝난다. 찾을 수 없는 ID이면 false다. */
+	bool SetSoundLooping(SoundID soundID, bool isLooping);
 
 	/** 기본 청취자의 월드 위치(cm)와 방향을 설정한다. forward와 up은 서로 직교하는 단위 벡터다. */
 	void SetListenerPose(const Vector3& position, const Vector3& forward, const Vector3& up);

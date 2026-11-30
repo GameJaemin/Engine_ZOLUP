@@ -25,20 +25,28 @@ PlayingSound::~PlayingSound()
 	}
 }
 
-bool PlayingSound::Start(ma_engine& engine)
+bool PlayingSound::Start(ma_engine& engine, const SoundPlayOptions& options)
 {
 	if (!InitializeSound(engine, MA_SOUND_FLAG_NO_SPATIALIZATION)) { return false; }
 
+	ApplyPlayOptions(options);
 	return ma_sound_start(&sound) == MA_SUCCESS;
 }
 
-bool PlayingSound::Start(ma_engine& engine, const Vector3& audioPosition, float minDistanceMeters)
+bool PlayingSound::Start(ma_engine& engine, const Vector3& audioPosition, float minDistanceMeters, const SoundPlayOptions& options)
 {
 	if (!InitializeSound(engine, 0)) { return false; }
 
 	SetPosition(audioPosition);
 	ma_sound_set_min_distance(&sound, minDistanceMeters);
+	ApplyPlayOptions(options);
 	return ma_sound_start(&sound) == MA_SUCCESS;
+}
+
+void PlayingSound::ApplyPlayOptions(const SoundPlayOptions& options)
+{
+	SetVolume(options.volume, 0);
+	SetLooping(options.isLooping);
 }
 
 bool PlayingSound::InitializeSound(ma_engine& engine, ma_uint32 soundFlags)
@@ -79,6 +87,14 @@ bool PlayingSound::SetVolume(float volume, ma_uint64 fadeMilliseconds)
 	// 볼륨은 페이더로만 다룬다. ma_sound_set_volume과 섞으면 두 값이 곱해진다.
 	const float startVolume = fadeMilliseconds == 0 ? volume : -1.0f;
 	ma_sound_set_fade_in_milliseconds(&sound, startVolume, volume, fadeMilliseconds);
+	return true;
+}
+
+bool PlayingSound::SetLooping(bool isLooping)
+{
+	if (!isSoundInitialized) { return false; }
+
+	ma_sound_set_looping(&sound, isLooping ? MA_TRUE : MA_FALSE);
 	return true;
 }
 

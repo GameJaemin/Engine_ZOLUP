@@ -23,6 +23,35 @@ void AudioComponent::SetClip(std::shared_ptr<const AudioClip> newClip)
 	clip = std::move(newClip);
 }
 
+bool AudioComponent::SetVolume(float newVolume)
+{
+	if (!AudioSystem::IsValidVolume(newVolume)) { return false; }
+
+	volume = newVolume;
+	AudioSystem* audioSystem = FindAudioSystem();
+	if (audioSystem == nullptr) { return true; }
+
+	// 끝난 재생의 ID는 false를 반환하고, Tick에서 정리된다.
+	for (const SoundID soundID : soundIDs)
+	{
+		audioSystem->SetSoundVolume(soundID, volume);
+	}
+	return true;
+}
+
+void AudioComponent::SetLooping(bool newIsLooping)
+{
+	isLooping = newIsLooping;
+	AudioSystem* audioSystem = FindAudioSystem();
+	if (audioSystem == nullptr) { return; }
+
+	// 끝난 재생의 ID는 false를 반환하고, Tick에서 정리된다.
+	for (const SoundID soundID : soundIDs)
+	{
+		audioSystem->SetSoundLooping(soundID, isLooping);
+	}
+}
+
 bool AudioComponent::Play()
 {
 	GameObject* owner = GetGameObject();
@@ -32,7 +61,7 @@ bool AudioComponent::Play()
 	const TransformComponent* transform = owner->GetComponent<TransformComponent>();
 	if (audioSystem == nullptr || transform == nullptr) { return false; }
 
-	const std::optional<SoundID> newSoundID = audioSystem->PlaySoundAtLocation(clip, transform->GetWorldPosition());
+	const std::optional<SoundID> newSoundID = audioSystem->PlaySoundAtLocation(clip, transform->GetWorldPosition(), { .volume = volume, .isLooping = isLooping });
 	if (!newSoundID.has_value()) { return false; }
 
 	soundIDs.push_back(*newSoundID);
@@ -41,8 +70,7 @@ bool AudioComponent::Play()
 
 void AudioComponent::StopAll()
 {
-	GameObject* owner = GetGameObject();
-	AudioSystem* audioSystem = owner != nullptr ? owner->GetWorld().GetAudioSystem() : nullptr;
+	AudioSystem* audioSystem = FindAudioSystem();
 	if (audioSystem != nullptr)
 	{
 		for (const SoundID soundID : soundIDs)
@@ -77,4 +105,10 @@ void AudioComponent::Tick(float)
 
 		++iterator;
 	}
+}
+
+AudioSystem* AudioComponent::FindAudioSystem()
+{
+	GameObject* owner = GetGameObject();
+	return owner != nullptr ? owner->GetWorld().GetAudioSystem() : nullptr;
 }
