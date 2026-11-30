@@ -160,5 +160,14 @@
 						"postProcessParameters": []
 					}
 				}]
+		}, {
+			"id": "ede1ba02-3e6a-4f99-ba5e-f985eae9ad0c",
+			"name": "CheckerTeapot",
+			"prefab": "Game/Content/Prefabs/CheckerTeapot.prefab.json",
+			"transform": {
+				"position": [-736.00464, 0.0, 0.0],
+				"rotation": [0.0, -0.7071067, 0.0, 0.7071068],
+				"scale": [1.0, 1.0, 1.0]
+			}
 		}]
 }
