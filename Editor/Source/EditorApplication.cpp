@@ -252,6 +252,7 @@ void EditorApplication::OnUpdate(const InputState& input, float deltaTime)
 	ProcessPlayRequest();
 	ProcessSaveRequest();
 	ProcessLevelOpenRequest();
+	ProcessCreatePrefabRequest();
 
 	// Playing에서만 Play World를 진행한다. 플레이어가 없어 입력은 전달하지 않는다.
 	if (worldSession.GetPlayState() == EditorPlayState::Playing)
@@ -428,6 +429,34 @@ void EditorApplication::ProcessLevelOpenRequest()
 	if (!worldSession.OpenLevel(absolutePath, selection))
 	{
 		Log::Write(LogLevel::Error, "Editor", "Could not open map: " + *relativePath);
+	}
+}
+
+void EditorApplication::ProcessCreatePrefabRequest()
+{
+	const std::optional<HierarchyCreatePrefabRequest> request = hierarchyPanel.TakeCreatePrefabRequest();
+	if (!request) { return; }
+
+	// 세션도 거절하지만, 원인을 알 수 있도록 먼저 안내한다. 요청은 꺼냈으므로 Stop 뒤에 다시 실행되지 않는다.
+	if (worldSession.GetPlayState() != EditorPlayState::Editing)
+	{
+		Log::Write(LogLevel::Warning, "Editor", "Stop play before creating a prefab");
+		return;
+	}
+
+	// 자세한 실패 이유는 CreatePrefabFromSubtree, ReplaceSubtreeWithInstance, SavePrefabFile이 로그로 남긴다.
+	if (!worldSession.CreatePrefab(request->rootID, request->prefabPath, selection))
+	{
+		Log::Write(LogLevel::Error, "Editor", "Could not create prefab: " + request->prefabPath);
+		return;
+	}
+	Log::Write(LogLevel::Info, "Editor", "Created prefab: " + request->prefabPath);
+
+	// 새 파일이 보이도록 목록을 다시 읽는다. 실패해도 Prefab은 이미 만들어졌으므로 경고만 남긴다.
+	std::error_code refreshError;
+	if (!contentBrowserPanel.Refresh(refreshError))
+	{
+		Log::Write(LogLevel::Warning, "Editor", "Could not refresh the content browser: " + refreshError.message());
 	}
 }
 

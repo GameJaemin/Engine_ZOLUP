@@ -29,6 +29,9 @@ public:
 private:
 	void ProcessLevelOpenRequest();
 
+	/** Hierarchy의 Prefab 만들기 요청을 세션에 전달하고, 성공하면 콘텐츠 브라우저를 새로고침한다. */
+	void ProcessCreatePrefabRequest();
+
 	// 툴바 버튼이 남기는 요청이다. Paused에서 Play 버튼은 Resume을 남긴다.
 	enum class EditorPlayRequest : unsigned char { Play, Pause, Resume, Stop };
 

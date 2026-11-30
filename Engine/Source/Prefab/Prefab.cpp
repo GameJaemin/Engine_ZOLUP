@@ -1162,3 +1162,244 @@ bool UnpackPrefabInstance(GameObject& root, PrefabUnpackMode mode, AssetManager&
 	}
 	return true;
 }
+
+std::optional<PrefabFromSubtree> CreatePrefabFromSubtree(const SceneSnapshot& snapshot, ObjectID rootID, const std::string& prefabPath, AssetManager& assets)
+{
+	const std::vector<GameObjectSnapshot>& objects = snapshot.objects;
+	const std::string context = std::format("create prefab {}", prefabPath);
+	if (prefabPath.empty())
+	{
+		LogPrefabFileError(context, "prefab path is empty");
+		return std::nullopt;
+	}
+
+	// ID에서 위치로, 자식 ID에서 부모 ID로 가는 표다.
+	std::unordered_map<ObjectID, std::size_t> indexByID;
+	std::unordered_map<ObjectID, ObjectID> parentByID;
+	for (std::size_t index = 0; index < objects.size(); ++index)
+	{
+		indexByID.emplace(objects[index].objectID, index);
+		for (ObjectID child : objects[index].childObjectIDs)
+		{
+			parentByID.emplace(child, objects[index].objectID);
+		}
+	}
+
+	// 인스턴스 루트이면 표시의 원본 경로를, 아니면 nullopt를 돌려준다. 표시에 경로가 없으면 빈 경로라 원본 읽기가 실패로 드러낸다.
+	const auto findInstancePrefabPath = [](const GameObjectSnapshot& object) -> std::optional<std::string>
+	{
+		const ComponentSnapshot* marker = FindComponentSnapshot(object, "PrefabInstanceComponent");
+		if (marker == nullptr) { return std::nullopt; }
+		const std::string* path = FindFieldValue<std::string>(*marker, "prefabPath");
+		return path != nullptr ? *path : std::string{};
+	};
+
+	// 1) 루트를 검사한다.
+	const auto rootIndex = indexByID.find(rootID);
+	if (rootIndex == indexByID.end())
+	{
+		LogPrefabFileError(context, "root is not in the snapshot");
+		return std::nullopt;
+	}
+	const GameObjectSnapshot& root = objects[rootIndex->second];
+	// 루트가 인스턴스면 Prefab Variant가 되는데, 놓을 때 루트 표시의 경로를 덮어써 안쪽 원본 경로가 사라지는 한계가 있어 지원하지 않는다.
+	if (findInstancePrefabPath(root).has_value())
+	{
+		LogPrefabFileError(context, std::format("{} is already a prefab instance", root.name));
+		return std::nullopt;
+	}
+	// 다른 인스턴스의 안쪽이면, 바깥 인스턴스에서 빠진 객체와 안쪽 아래에 붙은 새 인스턴스를 저장할 형식이 없어 거절한다.
+	// IsInsidePrefabInstance와 같은 판단을 스냅샷의 부모 표로 한다. 원본을 읽지 못하면 안쪽인지 알 수 없어 거절한다.
+	for (auto parent = parentByID.find(rootID); parent != parentByID.end(); parent = parentByID.find(parent->second))
+	{
+		const GameObjectSnapshot& ancestor = objects[indexByID.at(parent->second)];
+		const std::optional<std::string> ancestorPath = findInstancePrefabPath(ancestor);
+		if (!ancestorPath.has_value()) { continue; }
+
+		const std::optional<std::unordered_set<ObjectID>> innerIDs = CollectInstanceInnerIDs(ancestor.objectID, *ancestorPath, ancestor.name, assets);
+		if (!innerIDs.has_value() || innerIDs->contains(rootID))
+		{
+			LogPrefabFileError(context, std::format("{} is inside the prefab instance {}", root.name, ancestor.name));
+			return std::nullopt;
+		}
+	}
+
+	// 2) 루트와 자손을 모은다.
+	std::unordered_set<ObjectID> subtreeIDs;
+	std::vector<ObjectID> pending{ rootID };
+	while (!pending.empty())
+	{
+		const ObjectID current = pending.back();
+		pending.pop_back();
+		if (!subtreeIDs.insert(current).second) { continue; }
+
+		const auto found = indexByID.find(current);
+		if (found != indexByID.end())
+		{
+			const std::vector<ObjectID>& children = objects[found->second].childObjectIDs;
+			pending.insert(pending.end(), children.begin(), children.end());
+		}
+	}
+
+	// 3) 옛 ID -> Prefab 안 ID 짝 표를 만든다.
+	//    자손 인스턴스의 안쪽 ID는 펼칠 때와 같은 계산이어야 6)의 접기가 알아본다. 그래서 가장 바깥 인스턴스 루트마다 새 원본 ID를 뽑고,
+	//    그 원본을 옛 루트 ID로 계산한 ID와 새 원본 ID로 계산한 ID를 같은 원본 객체끼리 짝짓는다. 깊은 중첩도 이 계산에 함께 든다.
+	struct NestedInstance
+	{
+		ObjectID rootID;
+		// 캐시와 함께 소유한다. oldIDs를 만든 원본이다.
+		std::shared_ptr<const Prefab> prefab;
+		// 원본 ID -> 옛 계산된 ID
+		std::unordered_map<ObjectID, ObjectID> oldIDs;
+	};
+	std::vector<NestedInstance> nestedInstances;
+	std::unordered_set<ObjectID> nestedInnerIDs;
+	for (const GameObjectSnapshot& object : objects)
+	{
+		if (!subtreeIDs.contains(object.objectID)) { continue; }
+		const std::optional<std::string> path = findInstancePrefabPath(object);
+		if (!path.has_value()) { continue; }
+
+		const std::shared_ptr<const Prefab> prefab = assets.LoadPrefab(*path);
+		if (prefab == nullptr)
+		{
+			LogPrefabFileError(context, std::format("{}: could not load the prefab {}", object.name, *path));
+			return std::nullopt;
+		}
+		const NestedInstance& instance = nestedInstances.emplace_back(NestedInstance{ object.objectID, prefab, MakeInstanceObjectIDs(*prefab, object.objectID) });
+		for (const auto& [sourceID, oldID] : instance.oldIDs)
+		{
+			if (sourceID != prefab->rootObjectID)
+			{
+				nestedInnerIDs.insert(oldID);
+			}
+		}
+	}
+
+	std::unordered_map<ObjectID, ObjectID> prefabIDByOldID;
+	for (const NestedInstance& instance : nestedInstances)
+	{
+		// 다른 자손 인스턴스 안쪽의 중첩은 바깥 인스턴스의 계산에 이미 든다.
+		if (nestedInnerIDs.contains(instance.rootID)) { continue; }
+
+		const std::unordered_map<ObjectID, ObjectID> newIDs = MakeInstanceObjectIDs(*instance.prefab, ObjectID::Generate());
+		for (const auto& [sourceID, oldID] : instance.oldIDs)
+		{
+			// 지운 원본 객체(removedObjects)는 자손에 없으므로 짝 표에 넣지 않는다.
+			if (subtreeIDs.contains(oldID))
+			{
+				prefabIDByOldID.emplace(oldID, newIDs.at(sourceID));
+			}
+		}
+	}
+	// 나머지(루트, 일반 객체, 인스턴스에 나중에 붙인 객체)는 새로 뽑는다. Prefab 파일이 Level의 ID와 무관하게 하기 위해서다.
+	for (ObjectID oldID : subtreeIDs)
+	{
+		if (!prefabIDByOldID.contains(oldID))
+		{
+			prefabIDByOldID.emplace(oldID, ObjectID::Generate());
+		}
+	}
+
+	// 4) 자손 사본의 ID를 바꾼다. snapshot 순서를 지켜 파일이 World 등록 순서를 따르게 하고, 컴포넌트 참조 안의 ID도 같은 짝 표로 바꾼다.
+	SceneSnapshot prefabSnapshot;
+	for (const GameObjectSnapshot& object : objects)
+	{
+		if (subtreeIDs.contains(object.objectID))
+		{
+			prefabSnapshot.objects.push_back(object);
+		}
+	}
+	ReplaceObjectIDs(prefabSnapshot.objects, prefabIDByOldID);
+
+	// 5) 바깥을 가리키는 참조를 찾는다. 짝 표에 없던 옛 ID는 그대로 남아 목록 밖이 된다. 펼친 상태라 중첩 안쪽을 가리키는 참조도 함께 확인된다.
+	if (!ValidateSnapshotReferences(prefabSnapshot))
+	{
+		LogPrefabFileError(context, "an object refers to an object outside the prefab");
+		return std::nullopt;
+	}
+
+	// 6) 자손 인스턴스를 인스턴스 항목으로 접는다. 그 인스턴스의 Override도 이때 새 Prefab 기준으로 계산된다.
+	if (!CollapsePrefabInstances(prefabSnapshot.objects, assets, context)) { return std::nullopt; }
+
+	const ObjectID prefabRootID = prefabIDByOldID.at(rootID);
+	return PrefabFromSubtree{ Prefab{ std::move(prefabSnapshot.objects), prefabRootID, prefabPath, {} }, std::move(prefabIDByOldID) };
+}
+
+bool ReplaceSubtreeWithInstance(SceneSnapshot& snapshot, ObjectID rootID, const PrefabFromSubtree& created, AssetManager& assets)
+{
+	const std::string context = std::format("create prefab {}", created.prefab.path);
+	const bool hasRoot = std::any_of(snapshot.objects.begin(), snapshot.objects.end(), [rootID](const GameObjectSnapshot& object) { return object.objectID == rootID; });
+	if (!hasRoot)
+	{
+		LogPrefabFileError(context, "root is not in the snapshot");
+		return false;
+	}
+
+	// 1) 파일 모양을 LoadPrefab과 같은 ExpandPrefab으로 펼친다. 파일을 저장한 뒤 처음 불러올 때와 같은 결과다.
+	Prefab expanded = created.prefab;
+	if (!ExpandPrefab(expanded, assets, context)) { return false; }
+
+	// 2) 인스턴스 객체를 만든다. 루트는 rootID를 받고 표시가 붙는다. 이름과 Transform은 CreatePrefabFromSubtree가 원래 루트 값을 담았으므로 그대로다.
+	std::optional<PrefabInstanceObjects> instance = MakeInstanceObjects(expanded, rootID);
+	if (!instance.has_value())
+	{
+		LogPrefabFileError(context, "prefab root is not in its objects");
+		return false;
+	}
+
+	// 3) 옛 ID -> 새 ID 표를 만든다. 옛 ID -> Prefab 안 ID -> 이 인스턴스의 계산된 ID 순서로 잇는다. 루트는 rootID 그대로다.
+	std::unordered_map<ObjectID, ObjectID> newIDByOldID;
+	newIDByOldID.reserve(created.prefabIDByOldID.size());
+	for (const auto& [oldID, prefabID] : created.prefabIDByOldID)
+	{
+		// CreatePrefabFromSubtree와 같은 계산이라 없으면 내부 오류다.
+		const auto newID = instance->idBySource.find(prefabID);
+		if (newID == instance->idBySource.end())
+		{
+			LogPrefabFileError(context, "an object is missing from the expanded prefab");
+			return false;
+		}
+		newIDByOldID.emplace(oldID, newID->second);
+	}
+
+	// 4) 밖의 객체(자손이 아닌 객체)를 모아, 자손을 가리키던 참조를 새 ID로 바꾼다. 자손 목록은 짝 표의 키다(CreatePrefabFromSubtree가 모은 자손).
+	//    짝 표의 키는 자손 ID뿐이라 밖의 객체 자기 ID는 바뀌지 않고, 부모의 자식 목록에 든 rootID는 rootID 그대로다.
+	std::vector<GameObjectSnapshot> outsideObjects;
+	outsideObjects.reserve(snapshot.objects.size());
+	for (const GameObjectSnapshot& object : snapshot.objects)
+	{
+		if (!created.prefabIDByOldID.contains(object.objectID))
+		{
+			outsideObjects.push_back(object);
+		}
+	}
+	ReplaceObjectIDs(outsideObjects, newIDByOldID);
+
+	// 5) 원래 순서대로 새 목록을 만든다. 루트 자리에 인스턴스 객체(루트, 안쪽 순서)를 두고, 다른 자손은 빼고, 밖의 객체는 4)의 결과를 쓴다.
+	std::vector<GameObjectSnapshot> objects;
+	objects.reserve(outsideObjects.size() + instance->objects.size());
+	auto outside = outsideObjects.begin();
+	for (const GameObjectSnapshot& object : snapshot.objects)
+	{
+		if (object.objectID == rootID)
+		{
+			objects.insert(objects.end(), std::make_move_iterator(instance->objects.begin()), std::make_move_iterator(instance->objects.end()));
+			continue;
+		}
+		if (created.prefabIDByOldID.contains(object.objectID)) { continue; }
+
+		objects.push_back(std::move(*outside));
+		++outside;
+	}
+
+	// 6) 활성 카메라가 자손 안에 있었으면 새 ID로 바꾼다.
+	const auto camera = newIDByOldID.find(snapshot.activeCameraObjectID);
+	if (camera != newIDByOldID.end())
+	{
+		snapshot.activeCameraObjectID = camera->second;
+	}
+
+	snapshot.objects = std::move(objects);
+	return true;
+}

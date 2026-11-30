@@ -2,8 +2,10 @@
 
 #include <filesystem>
 #include <memory>
+#include <string>
 
 class EditorSelection;
+struct ObjectID;
 class World;
 
 // Paused는 Play World를 유지한 채 Tick만 멈춘 상태다.
@@ -38,6 +40,14 @@ public:
 	/** 비소유 포인터를 반환한다. 닫힌 세션에서는 nullptr이며, 다음 맵 교체 성공 또는 Close 전까지 유효하다. */
 	World* GetEditWorld();
 	const World* GetEditWorld() const;
+
+	/**
+	 * Edit World의 rootID 객체와 자손으로 저장소 기준 경로 prefabPath(예: Game/Content/Prefabs/Door.prefab.json)에 Prefab 파일을 만들고,
+	 * 그 자리를 새 Prefab의 인스턴스로 바꾼 World로 교체한다. 루트는 ID를 유지하고 선택된다. 맵 파일은 저장하지 않는다.
+	 * Play 중이거나, 파일이 이미 있거나, Prefab으로 만들 수 없거나, 복원, 선택 연결 또는 파일 저장에 실패하면
+	 * 기존 Edit World와 선택을 유지하고 false를 반환한다.
+	 */
+	bool CreatePrefab(const ObjectID& rootID, const std::string& prefabPath, EditorSelection& selection);
 
 private:
 	std::unique_ptr<World> editWorld;

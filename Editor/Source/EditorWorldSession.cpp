@@ -1,13 +1,18 @@
 #include "EditorWorldSession.h"
 
+#include "AssetManager.h"
+#include "Core/Log.h"
 #include "EditorSelection.h"
 #include "GameObject.h"
 #include "Scene/LevelLoader.h"
 #include "ObjectID.h"
+#include "Paths.h"
+#include "Prefab/Prefab.h"
 #include "Scene/SceneSnapshot.h"
 #include "World.h"
 
 #include <optional>
+#include <string>
 #include <utility>
 
 namespace
@@ -93,6 +98,59 @@ World* EditorWorldSession::GetEditWorld()
 const World* EditorWorldSession::GetEditWorld() const
 {
 	return editWorld.get();
+}
+
+bool EditorWorldSession::CreatePrefab(const ObjectID& rootID, const std::string& prefabPath, EditorSelection& selection)
+{
+	// Play World는 Edit World의 복사본이라, Play 중에 Edit World를 바꾸면 둘이 어긋난다.
+	if (playState != EditorPlayState::Editing || !editWorld) { return false; }
+
+	// 같은 이름의 파일을 덮어쓰면 그 Prefab을 쓰는 다른 맵이 조용히 바뀌므로 거절한다.
+	std::filesystem::path absolutePath;
+	if (!Paths::GetAbsolutePath(prefabPath, absolutePath))
+	{
+		Log::Write(LogLevel::Error, "Editor", prefabPath + ": could not resolve the prefab path");
+		return false;
+	}
+	std::error_code existsError;
+	if (std::filesystem::exists(absolutePath, existsError) || existsError)
+	{
+		Log::Write(LogLevel::Warning, "Editor", prefabPath + ": prefab file already exists or could not be checked");
+		return false;
+	}
+
+	AssetManager& assets = AssetManager::Get();
+
+	// 여기까지는 메모리 안의 사본만 바꾼다. 실패하면 Edit World와 파일은 그대로다. 실패 이유는 각 함수가 로그로 남긴다.
+	std::optional<SceneSnapshot> snapshot = CaptureWorld(*editWorld);
+	if (!snapshot.has_value()) { return false; }
+
+	const std::optional<PrefabFromSubtree> created = CreatePrefabFromSubtree(*snapshot, rootID, prefabPath, assets);
+	if (!created.has_value()) { return false; }
+	if (!ReplaceSubtreeWithInstance(*snapshot, rootID, *created, assets)) { return false; }
+
+	// 실패한 새 World는 한 번도 그리지 않았으므로 렌더 자원을 정리할 필요 없이 버린다.
+	std::unique_ptr<World> newWorld = std::make_unique<World>();
+	if (!RestoreWorld(*snapshot, *newWorld)) { return false; }
+
+	// 파일 저장보다 먼저 옮긴다. 저장 뒤에 실패하면 쓴 파일을 지워야 하지만, 지금 실패하면 선택이 기존 World에 그대로 있다.
+	if (!selection.SetWorld(newWorld.get())) { return false; }
+
+	if (!SavePrefabFile(absolutePath, created->prefab, assets))
+	{
+		if (!selection.SetWorld(editWorld.get()))
+		{
+			// 파괴할 새 World를 계속 관찰하지 않도록 분리한다. nullptr 분리는 실패하지 않는다.
+			selection.SetWorld(nullptr);
+		}
+		return false;
+	}
+
+	// 루트는 ID를 유지하므로 같은 ID로 다시 선택한다. 맵 교체와 같이 공용 조명 슬롯을 비운 뒤 교체한다.
+	SelectByObjectID(selection, *newWorld, rootID);
+	editWorld->GetRenderScene().ReleaseLightData();
+	editWorld = std::move(newWorld);
+	return true;
 }
 
 bool EditorWorldSession::StartPlay(EditorSelection& selection)

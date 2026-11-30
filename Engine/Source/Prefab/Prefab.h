@@ -149,3 +149,26 @@ bool IsInsidePrefabInstance(const GameObject& object, AssetManager& assets);
  * 컴포넌트 목록 순회 중에는 호출하지 않는다.
  */
 bool UnpackPrefabInstance(GameObject& root, PrefabUnpackMode mode, AssetManager& assets);
+
+/** CreatePrefabFromSubtree의 결과다. */
+struct PrefabFromSubtree
+{
+	// 파일에 쓸 모양이다. 원본 ID는 새로 뽑았고, 자손 중 인스턴스는 인스턴스 항목(중첩)으로 접혀 있다. path는 받은 경로다.
+	Prefab prefab;
+	// snapshot 안 옛 ID에서 이 Prefab 안 ID로 가는 표다. 자손 인스턴스의 안쪽 객체는 새 Prefab을 펼칠 때 받을 ID로 간다.
+	std::unordered_map<ObjectID, ObjectID> prefabIDByOldID;
+};
+
+/**
+ * snapshot 안 rootID 객체와 그 자손으로 저장소 기준 경로 prefabPath의 Prefab을 만든다. snapshot과 파일은 바꾸지 않는다.
+ * 루트가 없거나, 루트가 인스턴스 루트이거나 다른 인스턴스의 안쪽이거나, 자손이 바깥 객체를 참조하거나,
+ * 원본을 읽지 못하거나 접기에 실패하면 로그를 남기고 nullopt를 반환한다.
+ */
+std::optional<PrefabFromSubtree> CreatePrefabFromSubtree(const SceneSnapshot& snapshot, ObjectID rootID, const std::string& prefabPath, AssetManager& assets);
+
+/**
+ * snapshot에서 rootID 객체와 자손(created.prefabIDByOldID의 키)을 created.prefab의 인스턴스로 바꾼다. Prefab 파일은 없어도 된다.
+ * 인스턴스 루트는 rootID를 그대로 쓰고 안쪽은 계산된 ID를 받으며, 밖의 참조와 활성 카메라도 새 ID로 바꾼다.
+ * 루트가 없거나 펼치기에 실패하거나 짝 표의 ID가 펼친 결과에 없으면 로그를 남기고 snapshot을 바꾸지 않은 채 false를 반환한다.
+ */
+bool ReplaceSubtreeWithInstance(SceneSnapshot& snapshot, ObjectID rootID, const PrefabFromSubtree& created, AssetManager& assets);
