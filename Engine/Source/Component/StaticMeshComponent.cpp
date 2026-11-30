@@ -1,6 +1,7 @@
 #include "StaticMeshComponent.h"
 
 #include "GameObject.h"
+#include "Mesh/StaticMesh.h"
 #include "Renderer/Material.h"
 #include "Renderer/RenderScene.h"
 #include "World.h"
@@ -51,4 +52,10 @@ bool StaticMeshComponent::SetMaterial(std::shared_ptr<const Material> newMateria
 
 	material = std::move(newMaterial);
 	return true;
+}
+
+const std::shared_ptr<const Material>& StaticMeshComponent::GetActiveMaterial() const
+{
+	if (material != nullptr || staticMesh == nullptr) { return material; }
+	return staticMesh->material;
 }

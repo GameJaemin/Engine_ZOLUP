@@ -10,6 +10,7 @@ class StaticMesh;
 
 /**
  * 그릴 정적 메시를 공유 참조로 보관한다. 위치, 회전, 크기는 같은 객체의 TransformComponent를 따른다.
+ * 재질을 덮어쓰지 않으면 메시에 지정된 재질로 그리므로, 메시를 바꾸면 재질도 그 메시의 재질로 바뀐다.
  * 부착 시 소속 World의 RenderScene에 추가되고 소멸 시 제거된다.
  */
 class StaticMeshComponent : public Component
@@ -44,16 +45,20 @@ private:
 	// 재질
 public:
 	/**
-	 * 재질을 공유 참조로 보관한다. nullptr는 정상적인 지정 해제이며 true를 반환한다.
+	 * 메시의 재질 대신 쓸 재질을 공유 참조로 보관한다. nullptr는 덮어쓰지 않음이며 true를 반환한다.
 	 * 색상의 각 성분, 거칠기와 금속성은 모두 유한한 0 이상 1 이하의 값이어야 한다.
-	 * 잘못된 값이 있으면 기존 재질 지정을 해제하고 false를 반환한다.
+	 * 잘못된 값이 있으면 기존 덮어쓰기를 해제하고 false를 반환한다.
 	 * 지정한 재질의 데이터는 공유하는 동안 외부에서도 바꾸지 않는다.
 	 */
 	bool SetMaterial(std::shared_ptr<const Material> newMaterial);
 
-	/** 지정한 재질의 공유 참조를 빌려준다. 미지정이면 비어 있다. */
+	/** 덮어쓴 재질의 공유 참조를 빌려준다. 덮어쓰지 않았으면 비어 있다. 실제로 그릴 재질은 GetActiveMaterial로 얻는다. */
 	const std::shared_ptr<const Material>& GetMaterial() const { return material; }
 
+	/** 그릴 때 쓸 재질을 빌려준다. 덮어쓴 재질이 있으면 그것을, 없으면 메시의 재질을 돌려준다. 둘 다 없으면 비어 있다. */
+	const std::shared_ptr<const Material>& GetActiveMaterial() const;
+
 private:
+	// 덮어쓴 재질이다. nullptr면 메시의 재질을 쓴다.
 	std::shared_ptr<const Material> material;
 };

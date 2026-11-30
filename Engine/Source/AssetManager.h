@@ -39,15 +39,13 @@ public:
 
 public:
 	// glTF meshes 번호 순서다. 각 경로는 "파일경로|번호"이며, 이 경로로 같은 메시를 다시 얻고 저장한다.
+	// 각 메시의 material은 nullptr가 아니며 materials나 defaultMaterial의 객체를 함께 가리킨다. 같은 재질을 쓰는 메시끼리 같은 객체를 공유한다.
 	std::vector<std::shared_ptr<const StaticMesh>> meshes;
 	// glTF 파일의 재질 목록과 같은 순서다. i번 재질의 경로는 "파일경로|i"다. 어느 메시도 쓰지 않는 재질도 들어 있다.
 	std::vector<std::shared_ptr<const Material>> materials;
 	// 재질을 지정하지 않은 메시가 쓰는 glTF 기본 재질(흰색, 금속성 1, 거칠기 1)이다. 경로는 "파일경로|default"다.
 	// 그런 메시가 없으면 nullptr이다.
 	std::shared_ptr<const Material> defaultMaterial;
-	// meshes와 같은 순서로 각 메시가 쓰는 재질이며 nullptr가 아니다.
-	// 새 객체가 아니라 materials나 defaultMaterial의 객체를 함께 가리키므로, 같은 재질을 쓰는 메시끼리 같은 객체를 공유한다.
-	std::vector<std::shared_ptr<const Material>> meshMaterials;
 	// glTF nodes 번호 순서다. 각 노드의 mesh 번호로 meshes를 찾는다.
 	std::vector<GLTFSceneNode> sceneNodes;
 	// glTF animations 번호 순서다. 각 경로는 "파일경로|번호"다. 클립의 node 번호로 sceneNodes를 찾는다.

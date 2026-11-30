@@ -628,7 +628,7 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 		objectData.roughness = 0.5f;
 		objectData.metalic = 0.0f;
 
-		const std::shared_ptr<const Material>& material = component->GetMaterial();
+		const std::shared_ptr<const Material>& material = component->GetActiveMaterial();
 		const bool isBlended = material != nullptr && material->parameters.alphaMode == MaterialAlphaMode::Blend;
 		const bool usesObjectLights = isBlended || Hakko::DataHub::LayerList[layer].pipelineType == Hakko::DataHub::Layer_PipelineType_Forward;
 		Vector3 localBoundsCenter;
