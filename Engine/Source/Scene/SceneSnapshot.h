@@ -26,7 +26,7 @@ struct ComponentSnapshot
 /** Prefab 인스턴스 안쪽 객체 하나의 컴포넌트 속성 하나를 원본과 다른 값으로 바꾼 내용이다. */
 struct PrefabOverrideSnapshot
 {
-	// 원본 Prefab 안 대상 객체의 원본 ID다. World에서 쓰는 계산된 ID("인스턴스 ID|원본 ID")가 아니다.
+	// 원본 Prefab 안 대상 객체의 원본 ID다. World에서 쓰는 계산된 ID("직접 소유한 인스턴스의 ID|원본 ID")가 아니다.
 	ObjectID targetObjectID;
 	// 저장할 때 원본 객체의 이름이다. 적용할 때 원본 Prefab의 지금 이름과 다르면 다른 객체로 보고 건너뛴다.
 	std::string targetName;
@@ -129,6 +129,12 @@ bool RestoreGameObjects(const std::vector<GameObjectSnapshot>& objects, World& w
  * 짝 표에 없는 ID(무효 ID나 objects 밖을 가리키는 ID)는 그대로 둔다.
  */
 void ReplaceObjectIDs(std::vector<GameObjectSnapshot>& objects, const std::unordered_map<ObjectID, ObjectID>& newIDs);
+
+/**
+ * snapshot 안 모든 컴포넌트 참조가 snapshot 안 객체의 해당 타입 컴포넌트를 가리키면 true를 반환한다.
+ * 아니면 로그를 남기고 false를 반환한다. 무효 참조(가리키지 않음)는 통과한다.
+ */
+bool ValidateSnapshotReferences(const SceneSnapshot& snapshot);
 
 /**
  * 객체가 없는 World에 ObjectID를 유지해 복원한다. 컴포넌트 참조 속성은 모든 컴포넌트를 붙인 뒤 연결한다.

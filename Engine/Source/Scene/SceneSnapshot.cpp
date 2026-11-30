@@ -148,30 +148,31 @@ namespace
 		return true;
 	}
 
-	/**
-	 * 모든 속성 값 안의 컴포넌트 참조가 스냅샷 안을 가리키는지 확인한다. 아니면 로그를 남기고 false를 반환한다.
-	 * 다른 World나 등록되지 않은 객체를 가리킨 참조는 속성을 담을 때(field.get) 이미 걸러진다.
-	 */
-	bool ValidateReferences(const SceneSnapshot& snapshot)
+}
+
+// Capture에서는 다른 World나 등록되지 않은 객체를 가리킨 참조가 속성을 담을 때(field.get) 이미 걸러지므로, 여기서는 스냅샷 안인지만 본다.
+bool ValidateSnapshotReferences(const SceneSnapshot& snapshot)
+{
+	const ObjectSnapshotMap objectsByID = MapObjectsByID(snapshot);
+
+	for (const GameObjectSnapshot& object : snapshot.objects)
 	{
-		const ObjectSnapshotMap objectsByID = MapObjectsByID(snapshot);
-
-		for (const GameObjectSnapshot& object : snapshot.objects)
+		for (const ComponentSnapshot& component : object.components)
 		{
-			for (const ComponentSnapshot& component : object.components)
+			for (const std::pair<std::string, ComponentFieldValue>& field : component.fields)
 			{
-				for (const std::pair<std::string, ComponentFieldValue>& field : component.fields)
-				{
-					if (AreReferencesInSnapshot(field.second, objectsByID)) { continue; }
+				if (AreReferencesInSnapshot(field.second, objectsByID)) { continue; }
 
-					Log::Write(LogLevel::Error, "Snapshot", std::format("{}: {}.{} refers to a component outside the snapshot", object.name, component.typeName, field.first));
-					return false;
-				}
+				Log::Write(LogLevel::Error, "Snapshot", std::format("{}: {}.{} refers to a component outside the snapshot", object.name, component.typeName, field.first));
+				return false;
 			}
 		}
-		return true;
 	}
+	return true;
+}
 
+namespace
+{
 	/** 컴포넌트 참조이거나 컴포넌트 참조의 목록이면 true다. 이런 속성은 모든 컴포넌트를 붙인 뒤에 쓴다. */
 	bool IsDeferredField(const ComponentFieldInfo& field, const ComponentFieldValue& value)
 	{
@@ -390,7 +391,7 @@ std::optional<SceneSnapshot> CaptureWorld(const World& world)
 		if (object->IsPendingDestroy()) { continue; }
 		if (!CaptureGameObject(*object, snapshot)) { return std::nullopt; }
 	}
-	if (!ValidateReferences(snapshot)) { return std::nullopt; }
+	if (!ValidateSnapshotReferences(snapshot)) { return std::nullopt; }
 
 	if (const CameraComponent* camera = world.GetActiveCamera())
 	{

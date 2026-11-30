@@ -18,8 +18,8 @@ std::optional<std::vector<GameObject*>> LoadLevel(const std::filesystem::path& p
 	std::optional<SceneSnapshot> snapshot = LoadLevelFile(path, AssetManager::Get());
 	if (!snapshot.has_value()) { return std::nullopt; }
 
-	// 2) 인스턴스를 원본 Prefab의 객체로 펼친다. 실패 이유는 각 함수가 로그로 남긴다.
-	if (!ExpandPrefabInstances(snapshot->objects, AssetManager::Get(), PathToText(path))) { return std::nullopt; }
+	// 2) 인스턴스를 원본 Prefab의 객체로 펼친다. Level은 다시 놓을 견본이 아니므로 소유 정보는 받지 않는다. 실패 이유는 각 함수가 로그로 남긴다.
+	if (!ExpandPrefabInstances(snapshot->objects, nullptr, AssetManager::Get(), PathToText(path))) { return std::nullopt; }
 
 	// 3) 저장된 ID 그대로 복원하고 활성 카메라를 지정한다. 실패하면 RestoreWorld가 world를 빈 상태로 되돌린다.
 	if (!RestoreWorld(*snapshot, world)) { return std::nullopt; }

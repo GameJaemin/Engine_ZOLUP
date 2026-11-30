@@ -1,7 +1,8 @@
 #pragma once
 
 // Prefab 데이터(Prefab), 놓기(InstantiatePrefab, InstantiateModel), 생성기(CreateModelPrefab, CreatePrefabFromWorld),
-// 파일 쓰기와 읽기(SavePrefabFile, LoadPrefabFile), 인스턴스 펼치기(ExpandPrefabInstances)를 담는다.
+// 파일 쓰기와 읽기(SavePrefabFile, LoadPrefabFile), 인스턴스 펼치기와 접기(ExpandPrefabInstances, CollapsePrefabInstances),
+// 인스턴스 풀기(UnpackPrefabInstance)를 담는다.
 
 #include "Core/Math/Transform.h"
 #include "ObjectID.h"
@@ -12,6 +13,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <vector>
 
 class AssetManager;
@@ -20,9 +22,18 @@ class Material;
 class Model;
 class World;
 
+/** 중첩 인스턴스가 소유한 객체 하나의 소유 정보다. 그 객체의 ID는 항상 "ownerID|sourceID"의 해시다. */
+struct PrefabObjectOwner
+{
+	// 이 객체를 직접 소유한 중첩 인스턴스 루트의 ID다. 같은 Prefab 안의 ID다.
+	ObjectID ownerID;
+	// 소유한 인스턴스의 원본 Prefab 안에서 이 객체의 ID다.
+	ObjectID sourceID;
+};
+
 /**
  * Prefab 하나의 완성된 객체 상태다. objects의 ID는 이 Prefab 안에서만 쓰는 원본 ID이며, 원본 ID를 그대로 World에 등록하지 않는다.
- * 놓거나 펼칠 때 사본의 루트는 인스턴스 ID를, 나머지는 "인스턴스 ID|원본 ID"의 해시를 받는다.
+ * 놓거나 펼칠 때 사본의 루트는 인스턴스 ID를, 나머지는 "그 객체를 직접 소유한 인스턴스의 ID|그 인스턴스 원본 안의 ID"의 해시를 받는다.
  * glTF에서 만든 Prefab의 원본 ID는 모델 경로와 노드 번호로 정해져 불러올 때마다 같다.
  */
 struct Prefab
@@ -33,6 +44,9 @@ struct Prefab
 	ObjectID rootObjectID;
 	// 이 견본을 불러온 저장소 기준 경로다(AssetManager::LoadPrefab이 채움). 비어 있으면 파일에서 오지 않은 견본이며, 놓아도 인스턴스 표시를 붙이지 않는다.
 	std::string path;
+	// 중첩 인스턴스가 소유한 객체의 소유 정보다. 키는 objects 안의 ID이고, 표에 없는 객체는 이 Prefab이 직접 소유한다.
+	// 파일에 저장하지 않으며 ExpandPrefab이 채운다.
+	std::unordered_map<ObjectID, PrefabObjectOwner> nestedOwners;
 };
 
 /** 프리팹 루트의 배치 값이다. 비어 있는 항목은 프리팹 기본값을 쓴다. */
@@ -44,7 +58,7 @@ struct PrefabPlacement
 };
 
 /**
- * prefab의 사본을 world에 만들고 루트를 반환한다. 루트는 새 무작위 ID를, 나머지는 "루트 ID|원본 ID"의 해시를 받고,
+ * prefab의 사본을 world에 만들고 루트를 반환한다. 루트는 새 무작위 ID를, 나머지는 "직접 소유한 인스턴스의 ID|원본 ID"의 해시를 받고,
  * prefab.path가 있으면 루트에 PrefabInstanceComponent가 붙는다. placement에서 지정한 루트 이름과 월드 Transform만 덮어쓴다.
  * World 갱신 중에는 호출하지 않는다. 실패하면 로그를 남기고 이번에 만든 객체를 삭제 예정으로 표시한 뒤 nullptr를 반환한다.
  */
@@ -92,12 +106,19 @@ std::optional<Prefab> LoadPrefabFile(const std::filesystem::path& path, AssetMan
 
 /**
  * objects 안의 Prefab 인스턴스 항목을 원본 Prefab의 객체로 바꾼다. 인스턴스 루트는 항목의 ID, 이름, 배치를 받고
- * 항목의 children은 원본 루트 자식 뒤에 붙는다. 안쪽 객체 ID는 인스턴스 ID와 원본 ID로 계산해 불러올 때마다 같다.
+ * 항목의 children은 원본 루트 자식 뒤에 붙는다. 안쪽 객체 ID는 직접 소유한 인스턴스의 ID와 원본 ID로 계산해 불러올 때마다 같다.
+ * outNestedOwners가 있으면 펼친 안쪽 객체(인스턴스 루트 제외)의 소유 정보를 담는다. Prefab은 ExpandPrefab이 Prefab::nestedOwners를 넘긴다.
  * 인스턴스 루트에는 원본 경로를 담은 PrefabInstanceComponent가 붙는다. 항목의 removedObjects에 적힌 원본 객체와 그 자손은 만들지 않는다.
  * 항목의 removedComponents에 적힌 원본 컴포넌트는 빼고, addedComponents는 그다음 대상 객체의 컴포넌트 끝에 붙이며, 대상이 없거나 함께 붙일 수 없는 타입이 이미 있으면 경고 후 그 항목만 건너뛴다.
  * 원본을 읽지 못하거나 순환 참조면 로그를 남기고 false를 반환하며, 이때 objects는 쓰지 않아야 한다.
  */
-bool ExpandPrefabInstances(std::vector<GameObjectSnapshot>& objects, AssetManager& assets, std::string_view context);
+bool ExpandPrefabInstances(std::vector<GameObjectSnapshot>& objects, std::unordered_map<ObjectID, PrefabObjectOwner>* outNestedOwners, AssetManager& assets, std::string_view context);
+
+/**
+ * 파일 모양의 prefab(인스턴스 항목 포함)을 놓을 수 있는 모양으로 바꾼다. 인스턴스를 펼치고 nestedOwners를 채운다.
+ * 실패하면 로그를 남기고 false를 반환하며, 이때 prefab은 쓰지 않아야 한다.
+ */
+bool ExpandPrefab(Prefab& prefab, AssetManager& assets, std::string_view context);
 
 /**
  * objects 안에서 PrefabInstanceComponent가 붙은 바깥 인스턴스 루트마다, 원본 Prefab에서 계산한 안쪽 객체를 빼고 루트를 인스턴스 항목으로 바꾼다.

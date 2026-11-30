@@ -3,6 +3,7 @@
 #include "AssetManager.h"
 #include "Component/AnimationComponent.h"
 #include "Component/ComponentTypeRegistry.h"
+#include "Component/PrefabInstanceComponent.h"
 #include "Component/SkinComponent.h"
 #include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
@@ -21,6 +22,7 @@
 #include <cstddef>
 #include <filesystem>
 #include <format>
+#include <iterator>
 #include <memory>
 #include <optional>
 #include <string>
@@ -69,17 +71,66 @@ namespace
 		return true;
 	}
 
-	/** 원본 ID가 sourceID인 객체가 인스턴스 instanceID 안에서 받는 ID다. 원본 루트는 instanceID를 그대로 받고, 나머지는 "instanceID|원본 ID"의 해시다. */
-	ObjectID MakeInstanceObjectID(const Prefab& prefab, ObjectID instanceID, ObjectID sourceID)
+	/** 인스턴스 ownerID가 직접 소유한 객체 중 원본 ID가 sourceID인 객체의 ID다. "ownerID|sourceID"의 해시다. */
+	ObjectID MakeOwnedObjectID(ObjectID ownerID, ObjectID sourceID)
 	{
-		return sourceID == prefab.rootObjectID ? instanceID : ObjectID::CreateFromName(instanceID.ToString() + "|" + sourceID.ToString());
+		return ObjectID::CreateFromName(ownerID.ToString() + "|" + sourceID.ToString());
 	}
 
 	/**
-	 * 인스턴스 항목이 가리키는 원본 객체(원본 ID와 저장할 때의 이름)를 확인하고, instanceObjects에서 같은 객체를 계산된 ID로 찾는다.
+	 * prefab을 루트 ID instanceID로 놓을 때 객체마다 받는 ID를 원본 ID에서 계산된 ID로 가는 표로 돌려준다.
+	 * 루트는 instanceID, prefab이 직접 소유한 객체는 "instanceID|원본 ID", 중첩 인스턴스가 소유한 객체는 "소유 루트의 계산된 ID|소유 원본 안의 ID"의 해시다.
+	 * 한 단계 풀어 중첩 인스턴스가 바깥에 직접 놓여도 같은 ID가 나오게 하려고, 객체마다 직접 소유한 인스턴스를 기준으로 계산한다.
+	 */
+	std::unordered_map<ObjectID, ObjectID> MakeInstanceObjectIDs(const Prefab& prefab, ObjectID instanceID)
+	{
+		std::unordered_map<ObjectID, ObjectID> ids;
+		ids.reserve(prefab.objects.size());
+
+		// 소유 루트의 ID를 먼저 알아야 하므로 소유자를 따라 올라간다. 재귀 깊이는 중첩 깊이다.
+		const auto resolve = [&](const auto& self, ObjectID sourceID) -> ObjectID
+		{
+			const auto found = ids.find(sourceID);
+			if (found != ids.end()) { return found->second; }
+
+			ObjectID id;
+			const auto owner = prefab.nestedOwners.find(sourceID);
+			if (sourceID == prefab.rootObjectID)
+			{
+				id = instanceID;
+			}
+			else if (owner != prefab.nestedOwners.end())
+			{
+				id = MakeOwnedObjectID(self(self, owner->second.ownerID), owner->second.sourceID);
+			}
+			else
+			{
+				id = MakeOwnedObjectID(instanceID, sourceID);
+			}
+			ids.emplace(sourceID, id);
+			return id;
+		};
+		for (const GameObjectSnapshot& object : prefab.objects)
+		{
+			resolve(resolve, object.objectID);
+		}
+		return ids;
+	}
+
+	/** 인스턴스 하나로 만든 객체 목록과, 원본 ID에서 계산된 ID로 가는 표다. 대상 찾기와 저장 비교가 ID를 다시 계산하지 않고 이 표를 쓴다. */
+	struct PrefabInstanceObjects
+	{
+		// 루트가 맨 앞에 오고 나머지는 원본 순서다. 지운 객체(removedObjects)를 뺀 뒤에도 루트는 남는다.
+		std::vector<GameObjectSnapshot> objects;
+		// 원본 Prefab의 모든 객체를 담는다. 지운 객체도 남아 있으므로, 인스턴스에 있는지는 objects에서 확인한다.
+		std::unordered_map<ObjectID, ObjectID> idBySource;
+	};
+
+	/**
+	 * 인스턴스 항목이 가리키는 원본 객체(원본 ID와 저장할 때의 이름)를 확인하고, instance에서 같은 객체를 계산된 ID로 찾는다.
 	 * 원본에 대상이 없거나, 원본 객체의 지금 이름이 targetName과 다르거나, 인스턴스에 대상이 없으면 경고를 남기고 nullptr를 반환한다.
 	 */
-	GameObjectSnapshot* FindPrefabTargetObject(std::vector<GameObjectSnapshot>& instanceObjects, const Prefab& prefab, ObjectID instanceID, ObjectID targetObjectID, std::string_view targetName, std::string_view entryContext)
+	GameObjectSnapshot* FindPrefabTargetObject(PrefabInstanceObjects& instance, const Prefab& prefab, ObjectID targetObjectID, std::string_view targetName, std::string_view entryContext)
 	{
 		// 1) 원본 Prefab에서 대상을 찾고 이름을 확인한다. glTF를 다시 내보내 노드 순서가 바뀌면 같은 원본 ID가 다른 노드를 가리킬 수 있기 때문이다.
 		//    이름이 다르면 조용히 다른 객체를 고치지 않고 경고로 드러낸다.
@@ -96,9 +147,10 @@ namespace
 		}
 
 		// 2) 인스턴스 안의 같은 객체를 계산된 ID로 찾는다. 지운 객체(removedObjects)면 없다.
-		const ObjectID objectID = MakeInstanceObjectID(prefab, instanceID, targetObjectID);
-		const auto object = std::find_if(instanceObjects.begin(), instanceObjects.end(), [objectID](const GameObjectSnapshot& candidate) { return candidate.objectID == objectID; });
-		if (object == instanceObjects.end())
+		//    1)에서 원본에 있음을 확인했으므로 표에도 있다.
+		const ObjectID objectID = instance.idBySource.at(targetObjectID);
+		const auto object = std::find_if(instance.objects.begin(), instance.objects.end(), [objectID](const GameObjectSnapshot& candidate) { return candidate.objectID == objectID; });
+		if (object == instance.objects.end())
 		{
 			Log::Write(LogLevel::Warning, "Prefab", std::format("{}: target is not in the instance, skipped", entryContext));
 			return nullptr;
@@ -107,16 +159,16 @@ namespace
 	}
 
 	/**
-	 * instanceObjects(MakeInstanceObjects 결과)에 overrides를 적용한다. 대상은 FindPrefabTargetObject로 찾는다.
+	 * instance(MakeInstanceObjects 결과)에 overrides를 적용한다. 대상은 FindPrefabTargetObject로 찾는다.
 	 * 대상을 찾지 못하거나 대상에 그 컴포넌트가 없으면 경고를 남기고 그 항목만 건너뛴다.
 	 */
-	void ApplyPrefabOverrides(std::vector<GameObjectSnapshot>& instanceObjects, const Prefab& prefab, ObjectID instanceID, const std::vector<PrefabOverrideSnapshot>& overrides, std::string_view context)
+	void ApplyPrefabOverrides(PrefabInstanceObjects& instance, const Prefab& prefab, const std::vector<PrefabOverrideSnapshot>& overrides, std::string_view context)
 	{
 		for (const PrefabOverrideSnapshot& entry : overrides)
 		{
 			const std::string entryContext = std::format("{}: override {}.{} on {}", context, entry.componentType, entry.fieldName, entry.targetName);
 
-			GameObjectSnapshot* object = FindPrefabTargetObject(instanceObjects, prefab, instanceID, entry.targetObjectID, entry.targetName, entryContext);
+			GameObjectSnapshot* object = FindPrefabTargetObject(instance, prefab, entry.targetObjectID, entry.targetName, entryContext);
 			if (object == nullptr) { continue; }
 
 			// 그 객체의 컴포넌트에서 속성 값을 바꾼다. 컴포넌트가 없으면(원본에서 지워짐) 건너뛴다.
@@ -131,11 +183,12 @@ namespace
 	}
 
 	/**
-	 * instanceObjects(MakeInstanceObjects 결과)에서 removedObjects의 대상과 그 자손을 빼고, 남는 객체의 자식 목록에서도 지운다.
+	 * instance(MakeInstanceObjects 결과)에서 removedObjects의 대상과 그 자손을 빼고, 남는 객체의 자식 목록에서도 지운다.
 	 * 원본 Prefab에 대상이 없거나, 원본 객체의 지금 이름이 저장할 때와 다르거나, 대상이 원본 루트이면 경고를 남기고 그 항목만 건너뛴다.
 	 */
-	void ApplyPrefabRemovedObjects(std::vector<GameObjectSnapshot>& instanceObjects, const Prefab& prefab, ObjectID instanceID, const std::vector<PrefabRemovedObjectSnapshot>& removedObjects, std::string_view context)
+	void ApplyPrefabRemovedObjects(PrefabInstanceObjects& instance, const Prefab& prefab, const std::vector<PrefabRemovedObjectSnapshot>& removedObjects, std::string_view context)
 	{
+		std::vector<GameObjectSnapshot>& instanceObjects = instance.objects;
 		// 뺄 객체의 계산된 ID다. 모두 모은 뒤 한 번에 지운다.
 		std::unordered_set<ObjectID> removedIDs;
 		for (const PrefabRemovedObjectSnapshot& entry : removedObjects)
@@ -162,7 +215,7 @@ namespace
 			}
 
 			// 2) 대상부터 자식을 따라가며 계산된 ID를 모은다. 이미 모은 ID는 다시 따라가지 않는다.
-			std::vector<ObjectID> pending{ ObjectID::CreateFromName(instanceID.ToString() + "|" + entry.targetObjectID.ToString()) };
+			std::vector<ObjectID> pending{ instance.idBySource.at(entry.targetObjectID) };
 			while (!pending.empty())
 			{
 				const ObjectID current = pending.back();
@@ -187,10 +240,10 @@ namespace
 	}
 
 	/**
-	 * instanceObjects(MakeInstanceObjects 결과)에서 removedComponents의 대상 객체가 가진 그 타입의 컴포넌트를 뺀다. 대상은 FindPrefabTargetObject로 찾는다.
+	 * instance(MakeInstanceObjects 결과)에서 removedComponents의 대상 객체가 가진 그 타입의 컴포넌트를 뺀다. 대상은 FindPrefabTargetObject로 찾는다.
 	 * 대상을 찾지 못하거나, 대상에 그 컴포넌트가 없거나(원본에서 지워짐), 인스턴스 루트의 TransformComponent 또는 PrefabInstanceComponent이면 경고를 남기고 그 항목만 건너뛴다.
 	 */
-	void ApplyPrefabRemovedComponents(std::vector<GameObjectSnapshot>& instanceObjects, const Prefab& prefab, ObjectID instanceID, const std::vector<PrefabRemovedComponentSnapshot>& removedComponents, std::string_view context)
+	void ApplyPrefabRemovedComponents(PrefabInstanceObjects& instance, const Prefab& prefab, const std::vector<PrefabRemovedComponentSnapshot>& removedComponents, std::string_view context)
 	{
 		for (const PrefabRemovedComponentSnapshot& entry : removedComponents)
 		{
@@ -203,7 +256,7 @@ namespace
 				continue;
 			}
 
-			GameObjectSnapshot* object = FindPrefabTargetObject(instanceObjects, prefab, instanceID, entry.targetObjectID, entry.targetName, entryContext);
+			GameObjectSnapshot* object = FindPrefabTargetObject(instance, prefab, entry.targetObjectID, entry.targetName, entryContext);
 			if (object == nullptr) { continue; }
 
 			const auto component = std::find_if(object->components.begin(), object->components.end(), [&entry](const ComponentSnapshot& candidate) { return candidate.typeName == entry.componentType; });
@@ -217,17 +270,17 @@ namespace
 	}
 
 	/**
-	 * instanceObjects(MakeInstanceObjects 결과)에 addedComponents를 대상 객체의 컴포넌트 끝에 붙인다. 대상은 FindPrefabTargetObject로 찾는다.
+	 * instance(MakeInstanceObjects 결과)에 addedComponents를 대상 객체의 컴포넌트 끝에 붙인다. 대상은 FindPrefabTargetObject로 찾는다.
 	 * 대상을 찾지 못하거나, 대상에 함께 붙일 수 없는 타입(ComponentTypeRegistry::AreTypesRelated)이 이미 있으면(원본에 나중에 생긴 경우) 경고를 남기고 그 항목만 건너뛴다.
 	 */
-	void ApplyPrefabAddedComponents(std::vector<GameObjectSnapshot>& instanceObjects, const Prefab& prefab, ObjectID instanceID, const std::vector<PrefabAddedComponentSnapshot>& addedComponents, std::string_view context)
+	void ApplyPrefabAddedComponents(PrefabInstanceObjects& instance, const Prefab& prefab, const std::vector<PrefabAddedComponentSnapshot>& addedComponents, std::string_view context)
 	{
 		const ComponentTypeRegistry& registry = ComponentTypeRegistry::Get();
 		for (const PrefabAddedComponentSnapshot& entry : addedComponents)
 		{
 			const std::string entryContext = std::format("{}: added component {} on {}", context, entry.component.typeName, entry.targetName);
 
-			GameObjectSnapshot* object = FindPrefabTargetObject(instanceObjects, prefab, instanceID, entry.targetObjectID, entry.targetName, entryContext);
+			GameObjectSnapshot* object = FindPrefabTargetObject(instance, prefab, entry.targetObjectID, entry.targetName, entryContext);
 			if (object == nullptr) { continue; }
 
 			// 파일에서 읽을 때 등록부 이름을 확인했지만, 코드에서 만든 스냅샷도 받으므로 다시 찾는다.
@@ -291,23 +344,18 @@ namespace
 	}
 
 	/**
-	 * prefab의 사본을 인스턴스 하나의 객체 목록으로 만든다. 루트는 instanceID를, 나머지는 "instanceID|원본 ID"의 해시를 받는다.
+	 * prefab의 사본을 인스턴스 하나의 객체 목록으로 만든다. ID는 MakeInstanceObjectIDs로 계산하며 루트는 instanceID를 받는다.
 	 * 루트가 맨 앞에 오고 나머지는 원본 순서다. prefab.path가 있으면 루트에 그 경로의 PrefabInstanceComponent를 붙인다(이미 있으면 경로만 바꾼다).
 	 * 원본 루트가 목록에 없으면 nullopt를 반환한다.
 	 */
-	std::optional<std::vector<GameObjectSnapshot>> MakeInstanceObjects(const Prefab& prefab, ObjectID instanceID)
+	std::optional<PrefabInstanceObjects> MakeInstanceObjects(const Prefab& prefab, ObjectID instanceID)
 	{
 		// 1) 원본은 캐시에 남겨 두고 사본을 고친다. 같은 Prefab을 여러 번 놓을 수 있어야 하기 때문이다.
 		std::vector<GameObjectSnapshot> inner = prefab.objects;
 
 		// 2) 사본의 ID를 바꾼다. 인스턴스마다 instanceID가 달라 겹치지 않고, 같은 instanceID면 늘 같은 ID가 나와 저장할 때 다시 알아볼 수 있다.
-		std::unordered_map<ObjectID, ObjectID> newIDs;
-		newIDs.reserve(inner.size());
-		for (const GameObjectSnapshot& object : inner)
-		{
-			newIDs.emplace(object.objectID, MakeInstanceObjectID(prefab, instanceID, object.objectID));
-		}
-		ReplaceObjectIDs(inner, newIDs);
+		std::unordered_map<ObjectID, ObjectID> idBySource = MakeInstanceObjectIDs(prefab, instanceID);
+		ReplaceObjectIDs(inner, idBySource);
 
 		const auto root = std::find_if(inner.begin(), inner.end(), [instanceID](const GameObjectSnapshot& object) { return object.objectID == instanceID; });
 		if (root == inner.end()) { return std::nullopt; }
@@ -330,14 +378,14 @@ namespace
 
 		// 4) 루트를 맨 앞에 두고 나머지는 원본 순서를 지킨다.
 		std::rotate(inner.begin(), root, root + 1);
-		return inner;
+		return PrefabInstanceObjects{ std::move(inner), std::move(idBySource) };
 	}
 
 	/** 인스턴스 하나를 원본대로 다시 만든 기대 객체와, 계산된 ID에서 원본 객체로 가는 표다. 저장할 때 지금 객체와 비교하는 데 쓴다. */
 	struct ExpectedPrefabInstance
 	{
 		// MakeInstanceObjects 결과다. 펼치기와 같은 함수로 만들어 참조 속성 안의 ID도 계산된 ID로 바뀌어 있다.
-		std::vector<GameObjectSnapshot> objects;
+		PrefabInstanceObjects instance;
 		// 원본 객체는 prefab.objects(캐시가 소유)를 가리킨다. Override에는 계산된 ID가 아니라 원본 ID와 원본 이름을 적는다.
 		std::unordered_map<ObjectID, const GameObjectSnapshot*> sourceByID;
 	};
@@ -345,13 +393,13 @@ namespace
 	/** 루트가 rootID인 인스턴스의 기대 객체를 만든다. 원본 루트가 원본 목록에 없으면 nullopt를 반환한다. 결과는 prefab보다 오래 쓰지 않는다. */
 	std::optional<ExpectedPrefabInstance> MakeExpectedPrefabInstance(const Prefab& prefab, ObjectID rootID)
 	{
-		std::optional<std::vector<GameObjectSnapshot>> objects = MakeInstanceObjects(prefab, rootID);
-		if (!objects.has_value()) { return std::nullopt; }
+		std::optional<PrefabInstanceObjects> instance = MakeInstanceObjects(prefab, rootID);
+		if (!instance.has_value()) { return std::nullopt; }
 
-		ExpectedPrefabInstance expected{ std::move(*objects), {} };
+		ExpectedPrefabInstance expected{ std::move(*instance), {} };
 		for (const GameObjectSnapshot& source : prefab.objects)
 		{
-			expected.sourceByID.emplace(MakeInstanceObjectID(prefab, rootID, source.objectID), &source);
+			expected.sourceByID.emplace(expected.instance.idBySource.at(source.objectID), &source);
 		}
 		return expected;
 	}
@@ -364,7 +412,7 @@ namespace
 	std::vector<PrefabOverrideSnapshot> CollectPrefabOverrides(const std::vector<GameObjectSnapshot>& objects, const std::unordered_map<ObjectID, std::size_t>& indexByID, const ExpectedPrefabInstance& expected, ObjectID rootID)
 	{
 		std::vector<PrefabOverrideSnapshot> overrides;
-		for (const GameObjectSnapshot& expectedObject : expected.objects)
+		for (const GameObjectSnapshot& expectedObject : expected.instance.objects)
 		{
 			const auto current = indexByID.find(expectedObject.objectID);
 			const auto source = expected.sourceByID.find(expectedObject.objectID);
@@ -398,7 +446,7 @@ namespace
 	std::vector<PrefabRemovedComponentSnapshot> CollectPrefabRemovedComponents(const std::vector<GameObjectSnapshot>& objects, const std::unordered_map<ObjectID, std::size_t>& indexByID, const ExpectedPrefabInstance& expected)
 	{
 		std::vector<PrefabRemovedComponentSnapshot> removedComponents;
-		for (const GameObjectSnapshot& expectedObject : expected.objects)
+		for (const GameObjectSnapshot& expectedObject : expected.instance.objects)
 		{
 			const auto current = indexByID.find(expectedObject.objectID);
 			const auto source = expected.sourceByID.find(expectedObject.objectID);
@@ -421,7 +469,7 @@ namespace
 	std::vector<PrefabAddedComponentSnapshot> CollectPrefabAddedComponents(const std::vector<GameObjectSnapshot>& objects, const std::unordered_map<ObjectID, std::size_t>& indexByID, const ExpectedPrefabInstance& expected)
 	{
 		std::vector<PrefabAddedComponentSnapshot> addedComponents;
-		for (const GameObjectSnapshot& expectedObject : expected.objects)
+		for (const GameObjectSnapshot& expectedObject : expected.instance.objects)
 		{
 			const auto current = indexByID.find(expectedObject.objectID);
 			const auto source = expected.sourceByID.find(expectedObject.objectID);
@@ -439,10 +487,10 @@ namespace
 	}
 
 	/**
-	 * 루트가 rootID인 인스턴스에서, 원본 Prefab에는 있는데 지금 객체(indexByID)에는 없는 안쪽 객체를 찾는다.
+	 * expected 인스턴스에서, 원본 Prefab에는 있는데 지금 객체(indexByID)에는 없는 안쪽 객체를 찾는다.
 	 * 부모가 남아 있는 맨 위 객체만 원본 순서로 돌려준다. 자손은 펼칠 때 함께 빠지기 때문이다.
 	 */
-	std::vector<PrefabRemovedObjectSnapshot> CollectPrefabRemovedObjects(const std::unordered_map<ObjectID, std::size_t>& indexByID, const Prefab& prefab, ObjectID rootID)
+	std::vector<PrefabRemovedObjectSnapshot> CollectPrefabRemovedObjects(const std::unordered_map<ObjectID, std::size_t>& indexByID, const Prefab& prefab, const ExpectedPrefabInstance& expected)
 	{
 		// 원본 ID에서 원본 부모 ID로 가는 표다. 지운 객체 중 맨 위인지 판단하는 데 쓴다.
 		std::unordered_map<ObjectID, ObjectID> parentByID;
@@ -458,7 +506,7 @@ namespace
 		const auto isPresent = [&](ObjectID sourceID)
 		{
 			if (sourceID == prefab.rootObjectID) { return true; }
-			return indexByID.contains(ObjectID::CreateFromName(rootID.ToString() + "|" + sourceID.ToString()));
+			return indexByID.contains(expected.instance.idBySource.at(sourceID));
 		};
 
 		std::vector<PrefabRemovedObjectSnapshot> removedObjects;
@@ -480,8 +528,8 @@ GameObject* InstantiatePrefab(World& world, const Prefab& prefab, const PrefabPl
 {
 	// 1) 루트 ID만 무작위로 뽑고 안쪽은 계산식으로 정한다. Level을 불러올 때와 같은 규칙이라 저장할 때 다시 알아볼 수 있다.
 	const ObjectID rootID = ObjectID::Generate();
-	std::optional<std::vector<GameObjectSnapshot>> objects = MakeInstanceObjects(prefab, rootID);
-	if (!objects.has_value())
+	std::optional<PrefabInstanceObjects> instance = MakeInstanceObjects(prefab, rootID);
+	if (!instance.has_value())
 	{
 		Log::Write(LogLevel::Error, "Prefab", "prefab root is not in its objects");
 		return nullptr;
@@ -489,7 +537,7 @@ GameObject* InstantiatePrefab(World& world, const Prefab& prefab, const PrefabPl
 
 	// 2) 복원한다. 실패하면 RestoreGameObjects가 이번에 만든 객체만 삭제 예정으로 표시한다.
 	std::vector<GameObject*> created;
-	if (!RestoreGameObjects(*objects, world, created)) { return nullptr; }
+	if (!RestoreGameObjects(instance->objects, world, created)) { return nullptr; }
 
 	// 3) 루트에 배치 값을 적용한다. 루트는 부모가 없으므로 로컬 Transform이 곧 월드 Transform이다.
 	GameObject* root = world.FindGameObject(rootID);
@@ -820,7 +868,7 @@ std::optional<Prefab> LoadPrefabFile(const std::filesystem::path& path, AssetMan
 	return Prefab{ std::move(*objects), *rootObjectID };
 }
 
-bool ExpandPrefabInstances(std::vector<GameObjectSnapshot>& objects, AssetManager& assets, std::string_view context)
+bool ExpandPrefabInstances(std::vector<GameObjectSnapshot>& objects, std::unordered_map<ObjectID, PrefabObjectOwner>* outNestedOwners, AssetManager& assets, std::string_view context)
 {
 	std::vector<GameObjectSnapshot> expanded;
 	expanded.reserve(objects.size());
@@ -834,7 +882,7 @@ bool ExpandPrefabInstances(std::vector<GameObjectSnapshot>& objects, AssetManage
 
 		const std::string entryContext = std::format("{}: instance {} ({})", context, entry.name, entry.prefabInstance->prefabPath);
 
-		// 1) 원본을 불러온다. 캐시된 원본은 이미 펼쳐져 있으므로 중첩 인스턴스도 이 한 번으로 끝난다.
+		// 1) 원본을 불러온다. 캐시된 원본은 이미 펼쳐져 있고 중첩 소유 정보(nestedOwners)도 담고 있으므로 중첩 인스턴스도 이 한 번으로 끝난다.
 		//    순환 참조는 LoadPrefab이 찾아 실패한다.
 		const std::shared_ptr<const Prefab> prefab = assets.LoadPrefab(entry.prefabInstance->prefabPath);
 		if (prefab == nullptr)
@@ -844,7 +892,7 @@ bool ExpandPrefabInstances(std::vector<GameObjectSnapshot>& objects, AssetManage
 		}
 
 		// 2) 인스턴스 객체 목록을 만든다. 루트는 항목 ID를 받아 맨 앞에 오고, 루트에 인스턴스 표시가 붙는다.
-		std::optional<std::vector<GameObjectSnapshot>> inner = MakeInstanceObjects(*prefab, entry.objectID);
+		std::optional<PrefabInstanceObjects> inner = MakeInstanceObjects(*prefab, entry.objectID);
 		if (!inner.has_value())
 		{
 			LogPrefabFileError(entryContext, "prefab root is not in its objects");
@@ -852,16 +900,38 @@ bool ExpandPrefabInstances(std::vector<GameObjectSnapshot>& objects, AssetManage
 		}
 
 		// 3) 원본과 다르게 저장한 값을 넣는다. 배치보다 먼저 넣어 루트 Transform은 항상 항목의 transform이 정하게 한다.
-		ApplyPrefabOverrides(*inner, *prefab, entry.objectID, entry.prefabInstance->overrides, entryContext);
-		// 지운 원본 객체와 그 자손을 뺀다. 루트는 빼지 않으므로 아래 inner->front()는 여전히 루트다.
-		ApplyPrefabRemovedObjects(*inner, *prefab, entry.objectID, entry.prefabInstance->removedObjects, entryContext);
+		ApplyPrefabOverrides(*inner, *prefab, entry.prefabInstance->overrides, entryContext);
+		// 지운 원본 객체와 그 자손을 뺀다. 루트는 빼지 않으므로 아래 inner->objects.front()는 여전히 루트다.
+		ApplyPrefabRemovedObjects(*inner, *prefab, entry.prefabInstance->removedObjects, entryContext);
 		// 뗀 원본 컴포넌트를 빼고 원본에 없던 컴포넌트를 붙인다. 객체를 뺀 뒤에 해서, 지운 객체를 가리키는 항목은 대상이 없다는 경고로 드러난다.
 		// 빼기를 먼저 해, 원본 컴포넌트를 떼고 관계된 타입을 붙인 경우에도 붙이기가 거절되지 않게 한다.
-		ApplyPrefabRemovedComponents(*inner, *prefab, entry.objectID, entry.prefabInstance->removedComponents, entryContext);
-		ApplyPrefabAddedComponents(*inner, *prefab, entry.objectID, entry.prefabInstance->addedComponents, entryContext);
+		ApplyPrefabRemovedComponents(*inner, *prefab, entry.prefabInstance->removedComponents, entryContext);
+		ApplyPrefabAddedComponents(*inner, *prefab, entry.prefabInstance->addedComponents, entryContext);
 
-		// 4) 루트에 항목의 이름, 배치, 추가 자식을 넣는다. 추가 자식은 원본 루트의 자식 뒤에 온다.
-		GameObjectSnapshot& root = inner->front();
+		// 4) 남은 안쪽 객체의 소유 정보를 남긴다. 이 Prefab을 다시 놓을 때 객체마다 직접 소유한 인스턴스를 기준으로 ID를 계산하기 위해서다.
+		//    원본이 직접 소유한 객체는 이 항목이, 원본 안에서도 중첩 소유인 객체는 그 소유 루트의 계산된 ID가 소유자다.
+		//    루트는 이 목록을 담은 파일이 직접 소유하므로 남기지 않는다.
+		if (outNestedOwners != nullptr)
+		{
+			std::unordered_set<ObjectID> remainingIDs;
+			for (const GameObjectSnapshot& object : inner->objects)
+			{
+				remainingIDs.insert(object.objectID);
+			}
+			for (const auto& [sourceID, objectID] : inner->idBySource)
+			{
+				if (objectID == entry.objectID || !remainingIDs.contains(objectID)) { continue; }
+
+				const auto nestedOwner = prefab->nestedOwners.find(sourceID);
+				const PrefabObjectOwner owner = nestedOwner != prefab->nestedOwners.end()
+					? PrefabObjectOwner{ inner->idBySource.at(nestedOwner->second.ownerID), nestedOwner->second.sourceID }
+					: PrefabObjectOwner{ entry.objectID, sourceID };
+				outNestedOwners->insert_or_assign(objectID, owner);
+			}
+		}
+
+		// 5) 루트에 항목의 이름, 배치, 추가 자식을 넣는다. 추가 자식은 원본 루트의 자식 뒤에 온다.
+		GameObjectSnapshot& root = inner->objects.front();
 		root.name = entry.name;
 		if (!SetSnapshotTransform(root, entry.prefabInstance->transform))
 		{
@@ -870,8 +940,8 @@ bool ExpandPrefabInstances(std::vector<GameObjectSnapshot>& objects, AssetManage
 		}
 		root.childObjectIDs.insert(root.childObjectIDs.end(), entry.childObjectIDs.begin(), entry.childObjectIDs.end());
 
-		// 5) 항목 자리에 루트와 안쪽 객체를 차례로 둔다.
-		for (GameObjectSnapshot& object : *inner)
+		// 6) 항목 자리에 루트와 안쪽 객체를 차례로 둔다.
+		for (GameObjectSnapshot& object : inner->objects)
 		{
 			expanded.push_back(std::move(object));
 		}
@@ -879,6 +949,13 @@ bool ExpandPrefabInstances(std::vector<GameObjectSnapshot>& objects, AssetManage
 
 	objects = std::move(expanded);
 	return true;
+}
+
+bool ExpandPrefab(Prefab& prefab, AssetManager& assets, std::string_view context)
+{
+	// 펼친 안쪽 객체의 소유 정보를 nestedOwners에 담아, 놓을 때 객체마다 직접 소유한 인스턴스를 기준으로 ID를 계산하게 한다.
+	// LoadPrefab과 메모리에서 만든 Prefab이 이 함수 하나를 거쳐, 같은 파일 모양이면 같은 결과가 나오게 한다.
+	return ExpandPrefabInstances(prefab.objects, &prefab.nestedOwners, assets, context);
 }
 
 bool CollapsePrefabInstances(std::vector<GameObjectSnapshot>& objects, AssetManager& assets, std::string_view context)
@@ -893,7 +970,7 @@ bool CollapsePrefabInstances(std::vector<GameObjectSnapshot>& objects, AssetMana
 		std::unordered_set<ObjectID> innerIDs;
 	};
 
-	// 1) 표시가 붙은 루트마다 원본을 불러와 안쪽 객체 ID를 계산한다. 놓을 때와 같은 "루트 ID|원본 ID" 규칙이다.
+	// 1) 표시가 붙은 루트마다 원본을 불러와 안쪽 객체 ID를 계산한다. 놓을 때와 같은 MakeInstanceObjectIDs를 쓴다.
 	std::vector<InstanceRoot> roots;
 	for (std::size_t index = 0; index < objects.size(); ++index)
 	{
@@ -916,11 +993,11 @@ bool CollapsePrefabInstances(std::vector<GameObjectSnapshot>& objects, AssetMana
 		}
 
 		InstanceRoot& root = roots.emplace_back(InstanceRoot{ index, *prefabPath, prefab, {} });
-		for (const GameObjectSnapshot& source : prefab->objects)
+		for (const auto& [sourceID, innerID] : MakeInstanceObjectIDs(*prefab, object.objectID))
 		{
-			if (source.objectID != prefab->rootObjectID)
+			if (sourceID != prefab->rootObjectID)
 			{
-				root.innerIDs.insert(ObjectID::CreateFromName(object.objectID.ToString() + "|" + source.objectID.ToString()));
+				root.innerIDs.insert(innerID);
 			}
 		}
 	}
@@ -980,7 +1057,7 @@ bool CollapsePrefabInstances(std::vector<GameObjectSnapshot>& objects, AssetMana
 			root->prefabPath,
 			*transform,
 			CollectPrefabOverrides(objects, indexByID, *expected, object.objectID),
-			CollectPrefabRemovedObjects(indexByID, *root->prefab, object.objectID),
+			CollectPrefabRemovedObjects(indexByID, *root->prefab, *expected),
 			CollectPrefabRemovedComponents(objects, indexByID, *expected),
 			CollectPrefabAddedComponents(objects, indexByID, *expected) };
 		object.components.clear();

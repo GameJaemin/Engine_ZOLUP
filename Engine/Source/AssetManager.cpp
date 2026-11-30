@@ -672,7 +672,7 @@ std::shared_ptr<const Prefab> AssetManager::LoadPrefab(std::string_view relative
 	{
 		objects = LoadPrefabFile(absolutePath, *this);
 		// 파일 안의 인스턴스를 펼쳐 캐시에는 일반 객체만 둔다. 놓기(InstantiatePrefab)는 펼친 결과만 받는다.
-		if (objects.has_value() && !ExpandPrefabInstances(objects->objects, *this, relativePath))
+		if (objects.has_value() && !ExpandPrefab(*objects, *this, relativePath))
 		{
 			objects.reset();
 		}
