@@ -77,7 +77,7 @@ namespace
 
 	/** 값 하나를 종류에 맞는 입력 칸으로 그리고 바뀌면 true를 반환한다. 칸 폭은 부르는 쪽이 정한다. 목록은 다루지 않는다. */
 	template <typename Value>
-	bool DrawValueEditor(const ComponentFieldDisplay& display, const Component& component, Value& edited)
+	bool EditValue(const ComponentFieldDisplay& display, const Component& component, Value& edited)
 	{
 		// 직접 입력한 값도 범위로 맞춘다. AlwaysClamp는 범위가 0~0인 칸도 0에 묶으므로(ClampZeroRange 포함) 쓰지 않는다.
 		constexpr ImGuiSliderFlags dragFlags = ImGuiSliderFlags_ClampOnInput;
@@ -154,7 +154,7 @@ namespace
 		}
 		else if constexpr (std::is_same_v<Value, AssetReference>)
 		{
-			return DrawAssetPicker(edited);
+			return PickAsset(edited);
 		}
 		else if constexpr (std::is_same_v<Value, ComponentReference>)
 		{
@@ -176,7 +176,7 @@ namespace
 	 * 목록을 접어서 개수를 보여 주고, 펼치면 원소마다 입력 칸을 그린다.
 	 * canResize이고 원소 기본값이 있으면 원소 추가와 삭제 버튼도 그린다. 바뀌면 true를 반환한다.
 	 */
-	bool DrawListEditor(const ComponentFieldInfo& field, const Component& component, ComponentFieldList& list)
+	bool EditList(const ComponentFieldInfo& field, const Component& component, ComponentFieldList& list)
 	{
 		if (!ImGui::TreeNode("##List", "%zu elements", list.elements.size())) { return false; }
 
@@ -192,7 +192,7 @@ namespace
 
 			// 삭제 버튼이 있으면 그 자리를 남긴다.
 			ImGui::SetNextItemWidth(canResize ? -ImGui::GetFrameHeightWithSpacing() : -FLT_MIN);
-			changed |= std::visit([&field, &component](auto& element) { return DrawValueEditor(field.display, component, element); }, list.elements[index]);
+			changed |= std::visit([&field, &component](auto& element) { return EditValue(field.display, component, element); }, list.elements[index]);
 
 			if (canResize)
 			{
@@ -219,7 +219,7 @@ namespace
 	}
 
 	/** field의 현재 값을 값 종류에 맞는 입력 칸으로 그리고, 바뀌면 set으로 쓴다. setter가 거부하면 다음 프레임에 원래 값이 보인다. */
-	void DrawFieldEditor(const ComponentFieldInfo& field, Component& component)
+	void EditField(const ComponentFieldInfo& field, Component& component)
 	{
 		const std::optional<ComponentFieldValue> value = field.get(component);
 		if (!value.has_value())
@@ -237,13 +237,13 @@ namespace
 
 			if constexpr (std::is_same_v<Value, ComponentFieldList>)
 			{
-				changed = DrawListEditor(field, component, edited);
+				changed = EditList(field, component, edited);
 			}
 			else
 			{
 				// 입력 칸을 값 열의 남은 폭만큼 넓힌다. 체크박스는 폭의 영향을 받지 않는다.
 				ImGui::SetNextItemWidth(-FLT_MIN);
-				changed = DrawValueEditor(field.display, component, edited);
+				changed = EditValue(field.display, component, edited);
 			}
 
 			if (changed) { field.set(component, ComponentFieldValue(edited)); }
@@ -267,7 +267,7 @@ namespace
 	}
 
 	/** typeInfo의 속성(부모 속성 포함)을 이름과 값의 2열 표로 그린다. */
-	void DrawFieldTable(const ComponentTypeInfo& typeInfo, Component& component)
+	void EditFieldTable(const ComponentTypeInfo& typeInfo, Component& component)
 	{
 		// 표가 보이지 않아 그릴 필요가 없으면 false이며, 이때는 EndTable을 부르지 않는다.
 		if (!ImGui::BeginTable("Fields", 2, ImGuiTableFlags_SizingStretchProp)) { return; }
@@ -290,7 +290,7 @@ namespace
 			// 읽기 전용이면 편집 칸을 흐리게 그리고 입력을 막는다.
 			const bool readOnly = field.display.visibility == ComponentFieldVisibility::ReadOnly;
 			if (readOnly) { ImGui::BeginDisabled(); }
-			DrawFieldEditor(field, component);
+			EditField(field, component);
 			if (readOnly) { ImGui::EndDisabled(); }
 
 			ImGui::PopID();
@@ -368,7 +368,7 @@ void InspectorPanel::Draw(EditorSelection& selection)
 		{
 			if (typeInfo == nullptr) { ImGui::TextDisabled("Unregistered component type"); }
 			else if (!HasVisibleFields(*typeInfo)) { ImGui::TextDisabled("No properties"); }
-			else { DrawFieldTable(*typeInfo, *component); }
+			else { EditFieldTable(*typeInfo, *component); }
 			DrawCapturePreview(*component);
 		}
 		ImGui::PopID();

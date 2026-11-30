@@ -69,8 +69,8 @@ namespace
 		io.FontDefault = font;
 	}
 
-	// label 버튼을 color 계열로 그린다. 마우스를 올리면 밝게, 누르는 동안 어둡게 한다.
-	bool DrawColoredButton(const char* label, const ImVec4& color)
+	// label 버튼을 color 계열로 그리고, 눌렸으면 true를 반환한다(ImGui::Button과 같음). 마우스를 올리면 밝게, 누르는 동안 어둡게 한다.
+	bool ColoredButton(const char* label, const ImVec4& color)
 	{
 		ImGui::PushStyleColor(ImGuiCol_Button, color);
 		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(color.x * 1.2f, color.y * 1.2f, color.z * 1.2f, 1.0f));
@@ -475,7 +475,7 @@ void EditorApplication::DrawPlayToolbar()
 
 		// Paused에서는 Play가 Resume으로 동작한다.
 		ImGui::BeginDisabled(state == EditorPlayState::Playing);
-		if (DrawColoredButton("Play", ImVec4(0.20f, 0.55f, 0.25f, 1.0f)))
+		if (ColoredButton("Play", ImVec4(0.20f, 0.55f, 0.25f, 1.0f)))
 		{
 			playRequest = state == EditorPlayState::Paused ? EditorPlayRequest::Resume : EditorPlayRequest::Play;
 		}
@@ -483,12 +483,12 @@ void EditorApplication::DrawPlayToolbar()
 
 		ImGui::SameLine();
 		ImGui::BeginDisabled(state != EditorPlayState::Playing);
-		if (DrawColoredButton("Pause", ImVec4(0.70f, 0.50f, 0.15f, 1.0f))) { playRequest = EditorPlayRequest::Pause; }
+		if (ColoredButton("Pause", ImVec4(0.70f, 0.50f, 0.15f, 1.0f))) { playRequest = EditorPlayRequest::Pause; }
 		ImGui::EndDisabled();
 
 		ImGui::SameLine();
 		ImGui::BeginDisabled(state == EditorPlayState::Editing);
-		if (DrawColoredButton("Stop", ImVec4(0.65f, 0.20f, 0.20f, 1.0f))) { playRequest = EditorPlayRequest::Stop; }
+		if (ColoredButton("Stop", ImVec4(0.65f, 0.20f, 0.20f, 1.0f))) { playRequest = EditorPlayRequest::Stop; }
 		ImGui::EndDisabled();
 	}
 	// Begin이 false를 반환해도 End는 항상 호출한다.

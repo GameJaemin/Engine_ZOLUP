@@ -72,7 +72,7 @@ namespace
 	}
 
 	/** 메시 칸을 버튼으로 그리고, 팝업에서 glTF 파일과 그 안의 메시를 고르면 edited를 바꾸고 true를 반환한다. */
-	bool DrawStaticMeshPicker(AssetReference& edited)
+	bool PickStaticMesh(AssetReference& edited)
 	{
 		const std::shared_ptr<const Asset>& current = edited.GetAsset();
 		// 이름 없는 메시도 있으므로 경로를 함께 보여 준다.
@@ -145,9 +145,9 @@ namespace
 	}
 }
 
-bool DrawAssetPicker(AssetReference& edited)
+bool PickAsset(AssetReference& edited)
 {
-	if (edited.GetType() == typeid(StaticMesh)) { return DrawStaticMeshPicker(edited); }
+	if (edited.GetType() == typeid(StaticMesh)) { return PickStaticMesh(edited); }
 
 	// 아직 고르는 창이 없는 타입은 지정 여부만 읽기 전용으로 보여 준다.
 	ImGui::TextDisabled("%s", edited.GetAsset() != nullptr ? "Assigned" : "None");

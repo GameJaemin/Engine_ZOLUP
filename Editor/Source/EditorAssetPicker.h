@@ -7,4 +7,4 @@ class AssetReference;
  * 지금은 StaticMesh만 고를 수 있고 다른 타입은 지정 여부만 읽기 전용으로 보여 준다.
  * 팝업 ID가 행마다 섞이지 않게 호출하는 쪽이 PushID로 구분한다.
  */
-bool DrawAssetPicker(AssetReference& edited);
+bool PickAsset(AssetReference& edited);

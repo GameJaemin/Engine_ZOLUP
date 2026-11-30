@@ -22,6 +22,7 @@
 - 지역 변수, 매개변수와 멤버 변수에는 camelCase를 사용합니다. 멤버 변수에 별도 접두사는 붙이지 않습니다. 예: `instance`, `window`.
 - 매개변수는 멤버 변수와 다른 이름을 사용하고 값의 역할을 드러냅니다. 예: 멤버 `width`에 설정할 값은 `newWidth`로 씁니다.
 - `bool` 변수에는 `b` 접두사를 붙이지 않고 의미가 드러나는 이름을 사용합니다. 예: `isVisible`, `hasFocus`. `bool` 반환 함수도 함수의 PascalCase 규칙을 따릅니다. 예: `IsVisible()`, `HasFocus()`.
+- `Draw`로 시작하는 함수는 그리기만 하며, `bool`을 반환하면 그렸는지(보이는지)를 뜻합니다. 사용자 입력의 결과를 반환하는 UI 함수는 결과가 드러나는 이름을 사용합니다. 값을 바꿨는지는 `Edit`, 골랐는지는 `Pick`으로 시작하고, 눌렸는지를 반환하는 버튼은 `ImGui::Button`처럼 위젯 이름을 씁니다. 예: `EditValue`, `PickAsset`, `ColoredButton`.
 - 약어는 대문자를 유지합니다. camelCase 이름이 약어로 시작하면 첫 약어 전체를 소문자로 씁니다. 예: `GPUBuffer`, `textureID`, `gpuBuffer`. 외부 API 이름은 원래 표기를 유지합니다.
 - 고정된 의미를 가진 이름 붙인 상수에는 PascalCase를 사용합니다. 예: `WindowClassName`. 일반 지역 변수는 변경을 막기 위해 `const`를 붙여도 camelCase를 사용합니다. 예: `windowWidth`.
 - 프레임 경과 시간은 `deltaTime`으로 씁니다. 단위는 초이며, 이름에 단위가 드러나지 않으므로 선언 주석에 단위를 밝힙니다. 예: `void Tick(float deltaTime);`
