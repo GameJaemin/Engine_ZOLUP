@@ -486,10 +486,12 @@ void InspectorPanel::DrawAddComponentMenu(const GameObject& selected)
 		{
 			for (const ComponentTypeInfo* type : types)
 			{
-				// 네 번째 인자가 false면 회색으로 보이고 누를 수 없다. 누르면 팝업이 닫힌다(ImGuiItemFlags_AutoClosePopups 기본값).
+				// 네 번째 인자가 false면 회색으로 보이고 누를 수 없다.
+				// 자식 창(BeginChild) 안의 항목은 팝업을 자동으로 닫지 않으므로 직접 닫는다.
 				if (ImGui::MenuItem(type->name.c_str(), nullptr, false, !HasRelatedComponent(selected, *type)))
 				{
 					pendingComponentChange = PendingComponentChange{ ComponentChangeKind::Add, selected.GetObjectID(), type };
+					ImGui::CloseCurrentPopup();
 				}
 			}
 		}
