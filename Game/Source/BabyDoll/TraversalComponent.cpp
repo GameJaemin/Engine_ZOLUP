@@ -31,7 +31,7 @@ int TraversalComponent::Find(const Vector3& position, float yaw, const GameplayS
 		const Vector3 target = link.kind != TraversalKind::Bar && Distance3(position, landing) < Distance3(position, link.start) ? landing : link.start;
 		const Vector3 delta = target - position;
 		const float distance = Distance3(position, target);
-		if (distance > 180.0f) { continue; }
+		if (distance > link.width) { continue; }
 		if(space && distance>1.0f && space->CameraDistance(position+Vector3{0.0f,60.0f,0.0f},delta/distance,distance,0.0f)<distance-5.0f) {continue;}
 		const float horizontal = PrototypeMath::Distance(position, target);
 		Vector3 facingDirection=delta/(std::max)(horizontal,0.001f);
@@ -55,7 +55,7 @@ bool TraversalComponent::Begin(int index, PlayerMoveComponent& player, const Pro
 	const Vector3 upperLanding=link.end+link.exitOffset;
 	const bool fromEnd = link.kind != TraversalKind::Bar && Distance3(player.GetPosition(), upperLanding) < Distance3(player.GetPosition(), link.start);
 	const Vector3 entry = fromEnd ? upperLanding : link.start;
-	if (Distance3(player.GetPosition(), entry) > 180.0f) { return false; }
+	if (Distance3(player.GetPosition(), entry) > link.width) { return false; }
 	float initialProgress=fromEnd?1.0f:0.0f;
 	Vector3 initialPosition=link.kind==TraversalKind::Bar||fromEnd?link.end:entry;
 	if(link.kind==TraversalKind::Crawl)

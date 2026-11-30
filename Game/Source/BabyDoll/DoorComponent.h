@@ -22,7 +22,7 @@ public:
 		if (state.locked && heldItem != keyID) { return false; }
 		state.locked = false;
 		state.targetOpen = !state.targetOpen;
-		duration = 0.5f;
+		duration = useDuration;
 		return true;
 	}
 	void OpenForMonster(bool patrol)

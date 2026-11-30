@@ -31,12 +31,12 @@ struct ContentBaseBinding
 };
 struct ContentGameplayBinding
 {
-    ContentItem item;
-    ObjectID root;
-    DoorComponent* door=nullptr;
-    std::size_t obstacle=static_cast<std::size_t>(-1);
-    int table=-1;
-    bool acquired=false;
+	ContentItem item;
+	ObjectID root;
+	DoorComponent* door = nullptr;
+	std::size_t obstacle = static_cast<std::size_t>(-1);
+	int table = -1;
+	bool acquired = false;
 };
 struct ContentSceneEditor
 {
@@ -62,13 +62,13 @@ struct ContentSceneEditor
 	bool initialized = false, editing = false, testing = false, rebuild = false, beginTest = false;
 	bool cameraControl = false, showIcons = true, showBounds = true, showDeleted = false, hideRoofs = true, showInfrastructure = true;
 	int gizmo = 0;
-	int editPoint=0;
+	int editPoint = 0;
 	float snap = 50.0f;
 	bool showMoveGrid = true;
 	std::string filter, assetPath;
-	std::string prefabName="ReusableObject";
+	std::string prefabName = "ReusableObject";
 	std::vector<ContentGameplayBinding> gameplay;
-	std::unordered_map<std::string,ObjectID> runtimeRoots;
+	std::unordered_map<std::string, ObjectID> runtimeRoots;
 	ContentItem* Selected();
 	bool IsSelected(const std::string& id) const;
 	void Select(const std::string& id, bool add = false, bool remove = false);

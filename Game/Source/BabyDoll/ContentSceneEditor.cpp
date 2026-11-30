@@ -87,11 +87,23 @@ namespace
 	};
 	const char* Icon(const ContentItem& item)
 	{
-		if(item.behavior==ContentBehavior::Key)return "K";
-        if(item.behavior==ContentBehavior::Door)return "D";
-        if(item.behavior==ContentBehavior::Hiding)return "H";
-        if(item.behavior==ContentBehavior::Passage)return "T";
-        if (IsContentKey(item))
+		if (item.behavior == ContentBehavior::Key)
+		{
+			return "K";
+		}
+		if (item.behavior == ContentBehavior::Door)
+		{
+			return "D";
+		}
+		if (item.behavior == ContentBehavior::Hiding)
+		{
+			return "H";
+		}
+		if (item.behavior == ContentBehavior::Passage)
+		{
+			return "T";
+		}
+		if (IsContentKey(item))
 		{
 			return "K";
 		}
@@ -360,14 +372,25 @@ void BabyDollApplication::DrawContentEditor()
 	}
 	ImGui::InputText("Asset path", &e.assetPath);
 	ImGui::TextWrapped("For models/prefabs and WAV: repository-relative path, or drag a file below.");
-    if(e.assetPath.ends_with(".content.json")&&ImGui::Button("Place content prefab"))
-    {
-        ContentItem instance;std::string error;const auto disk=Paths::FindDiskPath(e.assetPath);
-        if(disk&&LoadContentPrefab(*disk,instance,error))
-        {
-            const auto before=e.document;instance.id=NextID(e.document);instance.transform.position={cameraView.position.x,0,cameraView.position.z+400};e.document.items.push_back(instance);e.Select(instance.id);commit(before);
-        }else e.status=error.empty()?"Content prefab not found.":error;
-    }
+	if (e.assetPath.ends_with(".content.json") && ImGui::Button("Place content prefab"))
+	{
+		ContentItem instance;
+		std::string error;
+		const auto disk = Paths::FindDiskPath(e.assetPath);
+		if (disk && LoadContentPrefab(*disk, instance, error))
+		{
+			const auto before = e.document;
+			instance.id = NextID(e.document);
+			instance.transform.position = {cameraView.position.x, 0, cameraView.position.z + 400};
+			e.document.items.push_back(instance);
+			e.Select(instance.id);
+			commit(before);
+		}
+		else
+		{
+			e.status = error.empty() ? "Content prefab not found." : error;
+		}
+	}
 	// A small searchable asset catalog is sufficient to place real project assets without external dialogs.
 	if (ImGui::CollapsingHeader("Asset browser"))
 	{
@@ -546,70 +569,122 @@ void BabyDollApplication::DrawContentEditor()
 		{
 			ImGui::TextWrapped(IsContentKey(i) ? "Move the key to change its pickup position." : "Move this gameplay placement as a complete group.");
 		}
-        if(i.kind==ContentKind::Model||i.kind==ContentKind::Box||!i.source.empty()||!i.templateSource.empty())
-        {
-            ImGui::SeparatorText("Visual model replacement");
-            changed|=ImGui::InputText("Replacement model",&i.visualAsset);
-            if(ImGui::Button("Replace with browser model")){if(!e.assetPath.ends_with(".content.json")&&!e.assetPath.ends_with(".wav")){i.visualAsset=e.assetPath;changed=true;}}
-            ImGui::SameLine();if(ImGui::Button("Original visual")){i.visualAsset.clear();changed=true;}
-            if(!i.visualAsset.empty()||i.kind==ContentKind::Model)
-            {
-                changed|=ImGui::DragFloat3("Visual offset",&i.visualTransform.position.x,1);
-                auto rotation=i.visualTransform.rotation.ToEulerAngles();if(ImGui::DragFloat3("Visual rotation",&rotation.pitch,0.5f)){i.visualTransform.rotation=Quaternion::CreateFromEulerAngles(rotation);changed=true;}
-                changed|=ImGui::DragFloat3("Visual scale",&i.visualTransform.scale.x,0.01f,0.001f,1000,"%.3f",ImGuiSliderFlags_AlwaysClamp);
-            }
-        }
-        if(i.source.empty()&&i.templateSource.empty()&&(i.kind==ContentKind::Model||i.kind==ContentKind::Box))
-        {
-            ImGui::SeparatorText("Gameplay behavior");
-            int behavior=static_cast<int>(i.behavior);
-            if(ImGui::Combo("Attach behavior",&behavior,"None\0Hiding space\0Key pickup\0Door\0Passage\0"))
-            {
-                i.behavior=static_cast<ContentBehavior>(behavior);changed=true;e.editPoint=0;
-                if(i.behavior==ContentBehavior::Hiding){i.collision=true;i.collisionOffset={0,100,0};i.halfExtents={160,80,120};i.entryPoint={0,0,-200};i.exitPoint={0,0,-230};}
-                if(i.behavior==ContentBehavior::Door){i.collision=true;i.collisionOffset={0,100,0};i.halfExtents={50,100,15};i.entryPoint={0,60,0};}
-                if(i.behavior==ContentBehavior::Key||i.behavior==ContentBehavior::Passage)i.collision=false;
-            }
-            if(i.behavior!=ContentBehavior::None)
-            {
-                changed|=ImGui::DragFloat("Interaction range",&i.interactionRadius,1,1,10000,"%.0f",ImGuiSliderFlags_AlwaysClamp);
-                changed|=ImGui::DragFloat3("Entry / interaction point",&i.entryPoint.x,1);
-                ImGui::Combo("Move anchor",&e.editPoint,"Object\0Entry\0Hide\0Exit\0Collision center\0");
-                if(e.editPoint)e.gizmo=0;
-            }
-            if(i.behavior==ContentBehavior::Key)changed|=ImGui::InputInt("Key ID",&i.keyID);
-            if(i.behavior==ContentBehavior::Door)
-            {
-                changed|=ImGui::InputInt("Required key ID (0 = none)",&i.requiredKeyID);
-                changed|=ImGui::Checkbox("Initially locked",&i.initiallyLocked);
-                changed|=ImGui::DragFloat3("Door open offset",&i.openOffset.x,1);
-                changed|=ImGui::DragFloat("Door open yaw",&i.openYaw,0.5f,-360,360);
-                changed|=ImGui::DragFloat("Open seconds",&i.openSeconds,0.05f,0.05f,60);
-                ImGui::TextWrapped("Object origin is the rotation pivot. Align the mesh with Visual offset.");
-            }
-            if(i.behavior==ContentBehavior::Hiding)
-            {
-                changed|=ImGui::DragFloat3("Hidden position",&i.hidePoint.x,1);
-                changed|=ImGui::DragFloat3("Exit position",&i.exitPoint.x,1);
-                changed|=ImGui::Checkbox("Breakable after uses",&i.breakable);
-                changed|=ImGui::InputInt("Safe chase uses",&i.hidingUses);
-            }
-            if(i.behavior==ContentBehavior::Passage)
-            {
-                changed|=ImGui::Combo("Passage type",&i.passageKind,"Ladder\0Crawl\0Hanging bar\0");
-                changed|=ImGui::DragFloat3("Passage endpoint",&i.exitPoint.x,1);
-            }
-            changed|=ImGui::DragFloat3("Collision center",&i.collisionOffset.x,1);
-            ImGui::SeparatorText("Reusable content prefab");
-            ImGui::InputText("Prefab name",&e.prefabName);
-            if(ImGui::Button("Save content prefab"))
-            {
-                std::string error;std::filesystem::path path;
-                if(e.prefabName.empty()||e.prefabName=="."||e.prefabName==".."||e.prefabName.size()>100||e.prefabName.find_first_of("/\\:*?\"<>|")!=std::string::npos)e.status="Use a file name without path separators.";
-                else if(Paths::GetAbsolutePath("Game/Content/BabyDoll/ContentPrefabs/"+e.prefabName+".content.json",path)&&SaveContentPrefab(path,i,error)){e.assetPath="Game/Content/BabyDoll/ContentPrefabs/"+e.prefabName+".content.json";e.status="Content prefab saved. Use Place content prefab or drag it from the refreshed browser.";}
-                else e.status=error;
-            }
-        }
+		if (i.kind == ContentKind::Model || i.kind == ContentKind::Box || !i.source.empty() || !i.templateSource.empty())
+		{
+			ImGui::SeparatorText("Visual model replacement");
+			changed |= ImGui::InputText("Replacement model", &i.visualAsset);
+			if (ImGui::Button("Replace with browser model"))
+			{
+				if (!e.assetPath.ends_with(".content.json") && !e.assetPath.ends_with(".wav"))
+				{
+					i.visualAsset = e.assetPath;
+					changed = true;
+				}
+			}
+			ImGui::SameLine();
+			if (ImGui::Button("Original visual"))
+			{
+				i.visualAsset.clear();
+				changed = true;
+			}
+			if (!i.visualAsset.empty() || i.kind == ContentKind::Model)
+			{
+				changed |= ImGui::DragFloat3("Visual offset", &i.visualTransform.position.x, 1);
+				auto rotation = i.visualTransform.rotation.ToEulerAngles();
+				if (ImGui::DragFloat3("Visual rotation", &rotation.pitch, 0.5f))
+				{
+					i.visualTransform.rotation = Quaternion::CreateFromEulerAngles(rotation);
+					changed = true;
+				}
+				changed |= ImGui::DragFloat3("Visual scale", &i.visualTransform.scale.x, 0.01f, 0.001f, 1000, "%.3f", ImGuiSliderFlags_AlwaysClamp);
+			}
+		}
+		if (i.source.empty() && i.templateSource.empty() && (i.kind == ContentKind::Model || i.kind == ContentKind::Box))
+		{
+			ImGui::SeparatorText("Gameplay behavior");
+			int behavior = static_cast<int>(i.behavior);
+			if (ImGui::Combo("Attach behavior", &behavior, "None\0Hiding space\0Key pickup\0Door\0Passage\0"))
+			{
+				i.behavior = static_cast<ContentBehavior>(behavior);
+				changed = true;
+				e.editPoint = 0;
+				if (i.behavior == ContentBehavior::Hiding)
+				{
+					i.collision = true;
+					i.collisionOffset = {0, 100, 0};
+					i.halfExtents = {160, 80, 120};
+					i.entryPoint = {0, 0, -200};
+					i.exitPoint = {0, 0, -230};
+				}
+				if (i.behavior == ContentBehavior::Door)
+				{
+					i.collision = true;
+					i.collisionOffset = {0, 100, 0};
+					i.halfExtents = {50, 100, 15};
+					i.entryPoint = {0, 60, 0};
+				}
+				if (i.behavior == ContentBehavior::Key || i.behavior == ContentBehavior::Passage)
+				{
+					i.collision = false;
+				}
+			}
+			if (i.behavior != ContentBehavior::None)
+			{
+				changed |= ImGui::DragFloat("Interaction range", &i.interactionRadius, 1, 1, 10000, "%.0f", ImGuiSliderFlags_AlwaysClamp);
+				changed |= ImGui::DragFloat3("Entry / interaction point", &i.entryPoint.x, 1);
+				ImGui::Combo("Move anchor", &e.editPoint, "Object\0Entry\0Hide\0Exit\0Collision center\0");
+				if (e.editPoint)
+				{
+					e.gizmo = 0;
+				}
+			}
+			if (i.behavior == ContentBehavior::Key)
+			{
+				changed |= ImGui::InputInt("Key ID", &i.keyID);
+			}
+			if (i.behavior == ContentBehavior::Door)
+			{
+				changed |= ImGui::InputInt("Required key ID (0 = none)", &i.requiredKeyID);
+				changed |= ImGui::Checkbox("Initially locked", &i.initiallyLocked);
+				changed |= ImGui::DragFloat3("Door open offset", &i.openOffset.x, 1);
+				changed |= ImGui::DragFloat("Door open yaw", &i.openYaw, 0.5f, -360, 360);
+				changed |= ImGui::DragFloat("Open seconds", &i.openSeconds, 0.05f, 0.05f, 60);
+				ImGui::TextWrapped("Object origin is the rotation pivot. Align the mesh with Visual offset.");
+			}
+			if (i.behavior == ContentBehavior::Hiding)
+			{
+				changed |= ImGui::DragFloat3("Hidden position", &i.hidePoint.x, 1);
+				changed |= ImGui::DragFloat3("Exit position", &i.exitPoint.x, 1);
+				changed |= ImGui::Checkbox("Breakable after uses", &i.breakable);
+				changed |= ImGui::InputInt("Safe chase uses", &i.hidingUses);
+			}
+			if (i.behavior == ContentBehavior::Passage)
+			{
+				changed |= ImGui::Combo("Passage type", &i.passageKind, "Ladder\0Crawl\0Hanging bar\0");
+				changed |= ImGui::DragFloat3("Passage endpoint", &i.exitPoint.x, 1);
+			}
+			changed |= ImGui::DragFloat3("Collision center", &i.collisionOffset.x, 1);
+			ImGui::SeparatorText("Reusable content prefab");
+			ImGui::InputText("Prefab name", &e.prefabName);
+			if (ImGui::Button("Save content prefab"))
+			{
+				std::string error;
+				std::filesystem::path path;
+				if (e.prefabName.empty() || e.prefabName == "." || e.prefabName == ".." || e.prefabName.size() > 100 || e.prefabName.find_first_of("/\\:*?\"<>|") != std::string::npos)
+				{
+					e.status = "Use a file name without path separators.";
+				}
+				else if (Paths::GetAbsolutePath("Game/Content/BabyDoll/ContentPrefabs/" + e.prefabName + ".content.json", path) && SaveContentPrefab(path, i, error))
+				{
+					e.assetPath = "Game/Content/BabyDoll/ContentPrefabs/" + e.prefabName + ".content.json";
+					e.status = "Content prefab saved. Use Place content prefab or drag it from the refreshed browser.";
+				}
+				else
+				{
+					e.status = error;
+				}
+			}
+		}
 		if (i.kind == ContentKind::PointLight || i.kind == ContentKind::SpotLight)
 		{
 			ImGui::SeparatorText("Light");
@@ -835,15 +910,34 @@ void BabyDollApplication::DrawContentEditor()
 			i.asset = path;
 			i.name = std::filesystem::path(path).stem().string();
 			i.kind = path.ends_with(".wav") ? ContentKind::Sound : ContentKind::Model;
-            bool validDrop=true;
-            if(path.ends_with(".content.json")){const auto disk=Paths::FindDiskPath(path);std::string error;validDrop=disk&&LoadContentPrefab(*disk,i,error);if(validDrop)i.id=NextID(e.document);else e.status=error;}
+			bool validDrop = true;
+			if (path.ends_with(".content.json"))
+			{
+				const auto disk = Paths::FindDiskPath(path);
+				std::string error;
+				validDrop = disk && LoadContentPrefab(*disk, i, error);
+				if (validDrop)
+				{
+					i.id = NextID(e.document);
+				}
+				else
+				{
+					e.status = error;
+				}
+			}
 			const auto rot = Matrix4x4::CreateFromQuaternion(cameraView.rotation);
 			const float tan = std::tan(cameraView.verticalFovDegrees * 3.14159265f / 360);
 			const auto dir = rot.TransformPoint({((mouse.x - origin.x) / size.x * 2 - 1) * tan * size.x / size.y, (1 - (mouse.y - origin.y) / size.y * 2) * tan, 1}).Normalized();
 			const float t = std::abs(dir.y) > 0.001f ? -cameraView.position.y / dir.y : 500;
 			i.transform.position = cameraView.position + dir * (t > 0 ? t : 500);
 			const auto before = e.document;
-			if(validDrop){e.Select(i.id);e.document.items.push_back(i);commit(before);RebuildContentPreview();}
+			if (validDrop)
+			{
+				e.Select(i.id);
+				e.document.items.push_back(i);
+				commit(before);
+				RebuildContentPreview();
+			}
 		}
 		ImGui::EndDragDropTarget();
 	}
@@ -935,17 +1029,32 @@ void BabyDollApplication::DrawContentEditor()
 			}
 			if (i.source.empty() && i.templateSource.empty() && i.collision)
 			{
-				screen.GameplayBox(*draw, worldTransform.ToMatrix(), i.collisionOffset-i.halfExtents, i.collisionOffset+i.halfExtents, IM_COL32(255, 160, 70, 210));
+				screen.GameplayBox(*draw, worldTransform.ToMatrix(), i.collisionOffset - i.halfExtents, i.collisionOffset + i.halfExtents, IM_COL32(255, 160, 70, 210));
 			}
 		}
-        if(selected&&i.behavior!=ContentBehavior::None)
-        {
-            const auto point=[&](const Vector3& local,const char* name){const auto p=screen.Project(worldTransform.ToMatrix().TransformPoint(local));if(p){draw->AddCircleFilled(*p,6,IM_COL32(100,255,180,255));draw->AddText(ImVec2(p->x+8,p->y),IM_COL32(100,255,180,255),name);}};
-            point(i.entryPoint,"Entry");
-            if(i.behavior==ContentBehavior::Hiding)point(i.hidePoint,"Hide");
-            if(i.behavior==ContentBehavior::Hiding||i.behavior==ContentBehavior::Passage){point(i.exitPoint,"Exit");const auto a=screen.Project(worldTransform.ToMatrix().TransformPoint(i.entryPoint)),b=screen.Project(worldTransform.ToMatrix().TransformPoint(i.exitPoint));if(a&&b)draw->AddLine(*a,*b,IM_COL32(100,255,180,180),2);}
-            if(e.showBounds)screen.Ring(*draw,worldTransform.ToMatrix().TransformPoint(i.entryPoint),i.interactionRadius,tint);
-        }
+		if (selected && i.behavior != ContentBehavior::None)
+		{
+			const auto point = [&](const Vector3& local, const char* name)
+			{const auto p=screen.Project(worldTransform.ToMatrix().TransformPoint(local));if(p){draw->AddCircleFilled(*p,6,IM_COL32(100,255,180,255));draw->AddText(ImVec2(p->x+8,p->y),IM_COL32(100,255,180,255),name);} };
+			point(i.entryPoint, "Entry");
+			if (i.behavior == ContentBehavior::Hiding)
+			{
+				point(i.hidePoint, "Hide");
+			}
+			if (i.behavior == ContentBehavior::Hiding || i.behavior == ContentBehavior::Passage)
+			{
+				point(i.exitPoint, "Exit");
+				const auto a = screen.Project(worldTransform.ToMatrix().TransformPoint(i.entryPoint)), b = screen.Project(worldTransform.ToMatrix().TransformPoint(i.exitPoint));
+				if (a && b)
+				{
+					draw->AddLine(*a, *b, IM_COL32(100, 255, 180, 180), 2);
+				}
+			}
+			if (e.showBounds)
+			{
+				screen.Ring(*draw, worldTransform.ToMatrix().TransformPoint(i.entryPoint), i.interactionRadius, tint);
+			}
+		}
 		if (i.kind == ContentKind::Checkpoint && e.showBounds && selected)
 		{
 			const auto p = screen.Project(worldTransform.ToMatrix().TransformPoint(i.respawnOffset));
@@ -1023,14 +1132,16 @@ void BabyDollApplication::DrawContentEditor()
 		const bool table = ((i->templateSource.empty() ? i->source : i->templateSource).starts_with("Hide table#") || IsContentKey(*i) || IsContentDoor(*i) || IsContentExit(*i) || i->kind == ContentKind::Traversal), start = i->kind == ContentKind::PlayerStart || i->kind == ContentKind::MonsterStart;
 		const bool locked = (e.gizmo != 0 && e.SelectionSnapshot().size() > 1) || (e.gizmo != 0 && table) || (e.gizmo == 1 && i->kind == ContentKind::Ground) || (e.gizmo == 2 && start);
 		ImGuizmo::Enable(!locked && !e.cameraControl && !ImGui::GetIO().KeyShift && !ImGui::GetIO().KeyCtrl && (overScene || ImGuizmo::IsUsing()));
-		const Transform selectedTransform=ContentWorldTransform(e,*i);
-        auto matrix = selectedTransform.ToMatrix();
-        Vector3* anchor=nullptr;
-        if(e.SelectionSnapshot().size()==1&&i->behavior!=ContentBehavior::None&&e.editPoint!=0)
-        {
-            anchor=e.editPoint==1?&i->entryPoint:e.editPoint==2?&i->hidePoint:e.editPoint==3?&i->exitPoint:&i->collisionOffset;
-            matrix=Matrix4x4::CreateTranslation(selectedTransform.ToMatrix().TransformPoint(*anchor));
-        }
+		const Transform selectedTransform = ContentWorldTransform(e, *i);
+		auto matrix = selectedTransform.ToMatrix();
+		Vector3* anchor = nullptr;
+		if (e.SelectionSnapshot().size() == 1 && i->behavior != ContentBehavior::None && e.editPoint != 0)
+		{
+			anchor = e.editPoint == 1 ? &i->entryPoint : e.editPoint == 2 ? &i->hidePoint
+													 : e.editPoint == 3	  ? &i->exitPoint
+																		  : &i->collisionOffset;
+			matrix = Matrix4x4::CreateTranslation(selectedTransform.ToMatrix().TransformPoint(*anchor));
+		}
 		float snap[3]{e.snap, e.snap, e.snap};
 		const auto operation = e.gizmo == 0 ? ImGuizmo::TRANSLATE : e.gizmo == 1 ? (start ? ImGuizmo::ROTATE_Y : ImGuizmo::ROTATE)
 																				 : ImGuizmo::SCALE;
@@ -1045,8 +1156,19 @@ void BabyDollApplication::DrawContentEditor()
 			transformed.scale = {(std::max)(0.001f, transformed.scale.x), (std::max)(0.001f, transformed.scale.y), (std::max)(0.001f, transformed.scale.z)};
 			if (e.gizmo == 0)
 			{
-				if(anchor){Matrix4x4 inverse;if(selectedTransform.ToMatrix().GetAffineInverse(inverse))*anchor=inverse.TransformPoint(transformed.position);rebuild=true;}
-                else e.MoveSelection(transformed.position - ContentWorldTransform(e, *i).position);
+				if (anchor)
+				{
+					Matrix4x4 inverse;
+					if (selectedTransform.ToMatrix().GetAffineInverse(inverse))
+					{
+						*anchor = inverse.TransformPoint(transformed.position);
+					}
+					rebuild = true;
+				}
+				else
+				{
+					e.MoveSelection(transformed.position - ContentWorldTransform(e, *i).position);
+				}
 			}
 			else if (e.gizmo == 1)
 			{

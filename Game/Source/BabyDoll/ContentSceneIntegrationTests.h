@@ -52,7 +52,7 @@ struct ContentSceneIntegrationTests final : IApplication
 			e.document = document;
 			e.document.items.push_back(item);
 			Check(!prototype.ValidateContentPlay(error) && error.find("requires Gameplay collision") != std::string::npos,
-				behavior == ContentBehavior::Door ? "authored door rejects a missing gameplay collider" : "authored hiding space rejects a missing gameplay collider");
+				  behavior == ContentBehavior::Door ? "authored door rejects a missing gameplay collider" : "authored hiding space rejects a missing gameplay collider");
 		}
 		e.document = document;
 
@@ -74,6 +74,12 @@ struct ContentSceneIntegrationTests final : IApplication
 			auto component = std::make_unique<DoorComponent>();
 			auto* door = component.get();
 			root->AddComponent(std::move(component));
+			door->useDuration = 2.0f;
+			door->Restore({false, false, 0.0f});
+			Check(door->Use(0), "unlocked authored door accepts interaction");
+			door->Step(0.5f, false);
+			Check(std::abs(door->state.opening - 0.25f) < 0.001f, "door interaction respects the authored opening duration");
+			door->useDuration = 0.5f;
 			ContentGameplayBinding binding;
 			binding.item = item;
 			binding.item.behavior = ContentBehavior::Door;
@@ -92,11 +98,11 @@ struct ContentSceneIntegrationTests final : IApplication
 				Check(door->state.targetOpen == reopens, name);
 			};
 			checkClosing({10100 + prototype.config.playerRadius + 20, 0, 10050}, false,
-				"nearby player outside the door collider does not prevent closing");
+						 "nearby player outside the door collider does not prevent closing");
 			checkClosing({10050, 0, 10050}, true,
-				"door reopens when the player overlaps its collision volume");
+						 "door reopens when the player overlaps its collision volume");
 			checkClosing({10050, 201, 10050}, false,
-				"player above the door collider does not prevent closing");
+						 "player above the door collider does not prevent closing");
 			prototype.space.obstacles.pop_back();
 			(void)prototype.world->DestroyGameObject(root);
 			prototype.world->DestroyPendingGameObjects();
@@ -537,6 +543,176 @@ struct ContentSceneIntegrationTests final : IApplication
 		authoredDocument = authored;
 		return true;
 	}
+	void CheckReusableGameplay()
+	{
+		auto& e = *prototype.contentEditor;
+		const auto kept = e.document;
+		const auto defaults = e.original;
+		prototype.OnShutdown();
+		e.document = defaults;
+		e.editing = false;
+		e.testing = true;
+		const std::string model = "Game/Content/BabyDoll/Geometry/Box.gltf";
+		ContentItem key;
+		key.id = "reuse:key3";
+		key.name = "Reusable key 3";
+		key.kind = ContentKind::Model;
+		key.asset = model;
+		key.behavior = ContentBehavior::Key;
+		key.keyID = 3;
+		key.transform.position = {-1900, 100, -1400};
+		key.visualTransform.scale = {0.1f, 0.3f, 0.1f};
+		e.document.items.push_back(key);
+		key.id = "reuse:key4";
+		key.name = "Reusable key 4";
+		key.keyID = 4;
+		key.transform.position.x = -1400;
+		e.document.items.push_back(key);
+		ContentItem door;
+		door.id = "reuse:door3";
+		door.name = "Reusable door 3";
+		door.kind = ContentKind::Model;
+		door.asset = model;
+		door.behavior = ContentBehavior::Door;
+		door.requiredKeyID = 3;
+		door.collision = true;
+		door.collisionOffset = {0, 100, 0};
+		door.halfExtents = {100, 100, 15};
+		door.visualTransform.position = {0, 100, 0};
+		door.visualTransform.scale = {2, 2, 0.3f};
+		door.transform.position = {-1900, 0, -900};
+		e.document.items.push_back(door);
+		std::filesystem::path prefabPath;
+		Paths::GetAbsolutePath("Intermediate/BabyDoll/Tests/reusable-native.content.json", prefabPath);
+		std::string prefabError;
+		ContentItem reloadedDoor;
+		const bool prefabReused = SaveContentPrefab(prefabPath, door, prefabError) && LoadContentPrefab(prefabPath, reloadedDoor, prefabError);
+		Check(prefabReused, "native content prefab saves and reloads the complete modeled door recipe");
+		if (prefabReused)
+		{
+			door = reloadedDoor;
+		}
+		door.transform.position = {-1400, 0, -900};
+		door.id = "reuse:door4";
+		door.name = "Reusable door 4";
+		door.requiredKeyID = 4;
+		door.transform.position.x = -1400;
+		e.document.items.push_back(door);
+		ContentItem hide;
+		hide.id = "reuse:hide";
+		hide.name = "Reusable hide";
+		hide.kind = ContentKind::Model;
+		hide.asset = model;
+		hide.behavior = ContentBehavior::Hiding;
+		hide.transform.position = {-1700, 0, -400};
+		hide.collision = true;
+		hide.halfExtents = {150, 80, 100};
+		hide.collisionOffset = {0, 100, 0};
+		hide.entryPoint = {0, 0, -220};
+		hide.exitPoint = {0, 0, -250};
+		hide.hidingUses = 3;
+		e.document.items.push_back(hide);
+		ContentItem passage;
+		passage.id = "reuse:passage";
+		passage.name = "Reusable passage";
+		passage.kind = ContentKind::Box;
+		passage.behavior = ContentBehavior::Passage;
+		passage.passageKind = 1;
+		passage.transform.position = {-1200, 0, 350};
+		passage.exitPoint = {0, 0, 300};
+		e.document.items.push_back(passage);
+		for (auto& item : e.document.items)
+		{
+			if (IsContentKey(item) || IsContentDoor(item) || item.name == "Hide table")
+			{
+				item.visualAsset = model;
+				item.visualTransform.scale = {0.3f, 0.3f, 0.3f};
+			}
+		}
+		Check(prototype.OnInitialize(*activeEngine), "reusable scene initializes with multiple modeled keys doors hiding and passage");
+		Check(!e.editing && e.gameplay.size() == 6 && prototype.tables.size() == 3 && prototype.traversal->links.size() == 4, "standalone model behaviors register independently of legacy map templates");
+		if (e.editing || e.gameplay.size() != 6)
+		{
+			std::printf("DETAIL %s\n", e.status.c_str());
+			prototype.OnShutdown();
+			e.document = kept;
+			e.editing = true;
+			e.testing = false;
+			prototype.OnInitialize(*activeEngine);
+			return;
+		}
+		auto binding = [&](const std::string& id) -> ContentGameplayBinding&
+		{ return *std::find_if(e.gameplay.begin(), e.gameplay.end(), [&](const auto& b)
+							   { return b.item.id == id; }); };
+		const auto face = [&](const Vector3& p)
+		{prototype.player->SetMode(PlayerMode::Moving);prototype.player->Teleport(p);prototype.orbit->Reset(p+Vector3{0,160,0},0,prototype.config); };
+		face({-1900, 0, -1500});
+		prototype.UseHand(0);
+		Check(prototype.inventory->Contains(3) && binding("reuse:key3").acquired && !binding("reuse:key4").acquired, "first custom key uses real input and only its own pickup state");
+		face({-1400, 0, -1500});
+		prototype.UseHand(1);
+		Check(prototype.inventory->Get(0) == 3 && prototype.inventory->Get(1) == 4, "two different authored key IDs occupy separate hands");
+		face({-1400, 0, -1050});
+		prototype.UseHand(0);
+		Check(binding("reuse:door4").door->state.locked, "wrong key leaves the selected custom door locked");
+		prototype.UseHand(1);
+		prototype.StepContentGameplay(0.6f);
+		Check(binding("reuse:door4").door->IsPassable() && binding("reuse:door3").door->state.locked && !prototype.space.obstacles[binding("reuse:door4").obstacle].enabled, "matching key opens only its own door and releases gameplay collision");
+		face({-1900, 0, -1050});
+		prototype.UseHand(0);
+		prototype.StepContentGameplay(0.6f);
+		Check(binding("reuse:door3").door->IsPassable(), "another custom door operates independently with its matching key");
+		const int hiding = binding("reuse:hide").table;
+		face({-1700, 0, -620});
+		prototype.Interact();
+		Check(prototype.player->GetMode() == PlayerMode::Hidden && prototype.occupiedTable == hiding, "imported table model becomes a real hiding space through authored behavior");
+		Vector3 exit;
+		Check(prototype.tables[hiding]->FindExit(0, {-1000, 0, 0}, prototype.space, exit) && (exit - Vector3{-1700, 0, -650}).Length() < 0.01f, "authored hiding exit uses its local anchor and floor checks");
+		face({-1200, 0, 350});
+		const int link = prototype.traversal->Find(prototype.player->GetPosition(), 0, &prototype.space);
+		Check(link == 3 && prototype.traversal->Begin(link, *prototype.player, prototype.config, &prototype.space), "model passage behavior registers a usable crawl traversal link");
+		prototype.traversal->Reset();
+		face({-1900, 0, -1050});
+		prototype.tables[hiding]->Restore({2, false});
+		prototype.SaveCheckpoint(false);
+		const auto saved = prototype.checkpoint;
+		std::filesystem::path path;
+		Paths::GetAbsolutePath("Intermediate/BabyDoll/Tests/reusable-checkpoint.json", path);
+		PrototypeCheckpoint disk;
+		Check(WritePrototypeCheckpoint(path, saved) && ReadPrototypeCheckpoint(path, disk) && disk.gameplay.size() == 6 && disk.hands[0] == 3 && disk.hands[1] == 4, "disk checkpoint preserves all custom states and key IDs above the legacy pair");
+		prototype.ResetRun(false);
+		Check(!binding("reuse:key3").acquired && binding("reuse:door4").door->state.locked, "new run resets each authored pickup and door");
+		std::filesystem::path livePath;
+		Paths::GetAbsolutePath(prototype.CheckpointPath(), livePath);
+		Check(WritePrototypeCheckpoint(livePath, disk) && prototype.LoadCheckpoint(), "normal checkpoint load validates and restores the reusable scene from disk");
+		Check(binding("reuse:key3").acquired && binding("reuse:key4").acquired && binding("reuse:door3").door->IsPassable() && binding("reuse:door4").door->IsPassable() && prototype.inventory->Contains(4) && prototype.tables[hiding]->GetRemainingUses() == 2, "checkpoint recovery restores independent keys doors inventory and hiding uses by placement ID");
+		int replacements = 0;
+		for (const auto& [id, rootID] : e.runtimeRoots)
+		{
+			if (auto* root = prototype.world->FindGameObject(rootID))
+			{
+				for (auto* child : root->GetChildren())
+				{
+					if (child->GetName() == "Content visual")
+					{
+						++replacements;
+					}
+				}
+			}
+		}
+		Check(prototype.world->GetPhysicsScene().Update(0), "custom door and hiding collision shapes fit the real physics registration budget");
+		prototype.tables[hiding]->Break();
+		prototype.ApplyTableVisuals();
+		prototype.StepContentGameplay(0);
+		const auto* brokenRoot = prototype.world->FindGameObject(binding("reuse:hide").root);
+		Check(!prototype.space.obstacles[binding("reuse:hide").obstacle].enabled && brokenRoot->GetComponent<TransformComponent>()->GetTransform().position.y < -10000, "broken reusable hiding space removes both gameplay collision and physical geometry from the room");
+		Check(replacements >= 10, "replacement and imported models are separate visual children of gameplay roots");
+		prototype.OnShutdown();
+		e.document = kept;
+		e.editing = true;
+		e.testing = false;
+		Check(prototype.OnInitialize(*activeEngine), "return from reusable gameplay test preserves the user's editing document");
+	}
 	void OnUpdate(const InputState&, float) override
 	{
 		++frame;
@@ -574,6 +750,10 @@ struct ContentSceneIntegrationTests final : IApplication
 				}
 			}
 		}
+		if (frame == 3)
+		{
+			CheckReusableGameplay();
+		}
 		if (frame == 4)
 		{
 			auto& e = *prototype.contentEditor;
@@ -591,6 +771,25 @@ struct ContentSceneIntegrationTests final : IApplication
 				}
 			}
 			Check(e.SelectionSnapshot().size() == 2, "native editor shows a multiple selection with a shared move gizmo");
+		}
+		if (frame == 5)
+		{
+			auto& e = *prototype.contentEditor;
+			ContentItem sample;
+			sample.id = "gui:behavior";
+			sample.name = "Reusable inspector preview";
+			sample.kind = ContentKind::Model;
+			sample.asset = "Game/Content/BabyDoll/Geometry/Box.gltf";
+			sample.behavior = ContentBehavior::Hiding;
+			sample.transform.position = {-1700, 0, -400};
+			sample.collision = true;
+			sample.collisionOffset = {0, 100, 0};
+			sample.halfExtents = {150, 80, 100};
+			sample.entryPoint = {0, 0, -220};
+			e.document.items.push_back(sample);
+			e.Select(sample.id);
+			e.editPoint = 1;
+			prototype.RebuildContentPreview();
 		}
 		if (frame == 6)
 		{

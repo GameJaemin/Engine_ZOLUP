@@ -89,8 +89,13 @@ bool ValidateContentDocument(const ContentDocument& doc, std::string& error)
 	for (const auto& i : doc.items)
 	{
 		const auto& t = i.transform;
-        const auto& vt=i.visualTransform;const auto& vq=vt.rotation;
-        if(static_cast<int>(i.behavior)<0||static_cast<int>(i.behavior)>4||!Relative(i.visualAsset)||!Finite(vt.position)||!Finite(vt.scale)||vt.scale.x<0.001f||vt.scale.y<0.001f||vt.scale.z<0.001f||!Finite(vq.x)||!Finite(vq.y)||!Finite(vq.z)||!Finite(vq.w)||std::abs(vq.x*vq.x+vq.y*vq.y+vq.z*vq.z+vq.w*vq.w-1)>0.001f||!Finite(i.collisionOffset)||!Finite(i.entryPoint)||!Finite(i.hidePoint)||!Finite(i.exitPoint)||!Finite(i.openOffset)||!Finite(i.interactionRadius)||i.interactionRadius<=0||!Finite(i.openSeconds)||i.openSeconds<0.05f||!Finite(i.openYaw)||std::abs(i.openYaw)>360||i.keyID<1||i.keyID>65535||i.requiredKeyID<0||i.requiredKeyID>65535||i.hidingUses<0||i.hidingUses>1000||i.passageKind<0||i.passageKind>2){error="Invalid gameplay/visual settings: "+i.name;return false;}
+		const auto& vt = i.visualTransform;
+		const auto& vq = vt.rotation;
+		if (static_cast<int>(i.behavior) < 0 || static_cast<int>(i.behavior) > 4 || !Relative(i.visualAsset) || !Finite(vt.position) || !Finite(vt.scale) || vt.scale.x < 0.001f || vt.scale.y < 0.001f || vt.scale.z < 0.001f || !Finite(vq.x) || !Finite(vq.y) || !Finite(vq.z) || !Finite(vq.w) || std::abs(vq.x * vq.x + vq.y * vq.y + vq.z * vq.z + vq.w * vq.w - 1) > 0.001f || !Finite(i.collisionOffset) || !Finite(i.entryPoint) || !Finite(i.hidePoint) || !Finite(i.exitPoint) || !Finite(i.openOffset) || !Finite(i.interactionRadius) || i.interactionRadius <= 0 || !Finite(i.openSeconds) || i.openSeconds < 0.05f || !Finite(i.openYaw) || std::abs(i.openYaw) > 360 || i.keyID < 1 || i.keyID > 65535 || i.requiredKeyID < 0 || i.requiredKeyID > 65535 || i.hidingUses < 0 || i.hidingUses > 1000 || i.passageKind < 0 || i.passageKind > 2)
+		{
+			error = "Invalid gameplay/visual settings: " + i.name;
+			return false;
+		}
 		const float q = t.rotation.x * t.rotation.x + t.rotation.y * t.rotation.y + t.rotation.z * t.rotation.z + t.rotation.w * t.rotation.w;
 		if (i.id.empty() || i.id.size() > 256 || !ids.insert(i.id).second || i.name.size() > 512 || i.asset.size() > 2048 || static_cast<int>(i.kind) < 0 || static_cast<int>(i.kind) > static_cast<int>(ContentKind::Traversal) || !Finite(t.position) || !Finite(t.scale) || t.scale.x < 0.001f || t.scale.y < 0.001f || t.scale.z < 0.001f || !std::isfinite(q) || std::abs(q - 1.0f) > 0.001f || !Finite(i.groundRise) || !Finite(i.color) || i.color.x < 0 || i.color.y < 0 || i.color.z < 0 || !Finite(i.halfExtents) || i.halfExtents.x <= 0 || i.halfExtents.y <= 0 || i.halfExtents.z <= 0 || !Finite(i.respawnOffset) || !Finite(i.intensity) || i.intensity < 0 || i.intensity > 20 || !Finite(i.range) || i.range <= 0 || !Finite(i.cone) || i.cone <= 0 || i.cone > 90 || !Finite(i.volume) || i.volume < 0 || i.volume > 1 || !Finite(i.minDistance) || i.minDistance <= 0 || !Finite(i.maxDistance) || i.maxDistance <= i.minDistance || !Finite(i.darkRadius) || i.darkRadius < 50 || i.darkRadius > 5000 || !Finite(i.flickerTime) || i.flickerTime < 0.05f || i.flickerTime > 5 || i.order < 0 || i.order > 4095 || !Relative(i.asset) || i.templateSource.size() > 512 || (!i.templateSource.empty() && !i.source.empty()) || (!i.source.empty() && !sources.insert(i.source).second))
 		{
@@ -144,19 +149,42 @@ std::string EncodeContentDocument(const ContentDocument& doc)
 			str("templateSource", i.templateSource);
 		}
 		str("asset", i.asset);
-        if(!i.visualAsset.empty())
-        {
-            str("visualAsset",i.visualAsset);vec("visualPosition",i.visualTransform.position);vec("visualScale",i.visualTransform.scale);
-            w.Key("visualRotation");w.StartArray();for(float v:{i.visualTransform.rotation.x,i.visualTransform.rotation.y,i.visualTransform.rotation.z,i.visualTransform.rotation.w})w.Double(v);w.EndArray();
-        }
-        if(i.behavior!=ContentBehavior::None)
-        {
-            w.Key("behavior");w.Int(static_cast<int>(i.behavior));
-            vec("collisionOffset",i.collisionOffset);vec("entryPoint",i.entryPoint);vec("hidePoint",i.hidePoint);vec("exitPoint",i.exitPoint);vec("openOffset",i.openOffset);
-            number("interactionRadius",i.interactionRadius);number("openSeconds",i.openSeconds);number("openYaw",i.openYaw);
-            w.Key("keyID");w.Int(i.keyID);w.Key("requiredKeyID");w.Int(i.requiredKeyID);w.Key("hidingUses");w.Int(i.hidingUses);w.Key("passageKind");w.Int(i.passageKind);
-            boolean("initiallyLocked",i.initiallyLocked);boolean("breakable",i.breakable);
-        }
+		if (!i.visualAsset.empty() || i.visualTransform.position.Length() > 0.00001f || (i.visualTransform.scale - Vector3{1, 1, 1}).Length() > 0.00001f || std::abs(i.visualTransform.rotation.x) + std::abs(i.visualTransform.rotation.y) + std::abs(i.visualTransform.rotation.z) > 0.00001f)
+		{
+			str("visualAsset", i.visualAsset);
+			vec("visualPosition", i.visualTransform.position);
+			vec("visualScale", i.visualTransform.scale);
+			w.Key("visualRotation");
+			w.StartArray();
+			for (float v : {i.visualTransform.rotation.x, i.visualTransform.rotation.y, i.visualTransform.rotation.z, i.visualTransform.rotation.w})
+			{
+				w.Double(v);
+			}
+			w.EndArray();
+		}
+		if (i.behavior != ContentBehavior::None)
+		{
+			w.Key("behavior");
+			w.Int(static_cast<int>(i.behavior));
+			vec("collisionOffset", i.collisionOffset);
+			vec("entryPoint", i.entryPoint);
+			vec("hidePoint", i.hidePoint);
+			vec("exitPoint", i.exitPoint);
+			vec("openOffset", i.openOffset);
+			number("interactionRadius", i.interactionRadius);
+			number("openSeconds", i.openSeconds);
+			number("openYaw", i.openYaw);
+			w.Key("keyID");
+			w.Int(i.keyID);
+			w.Key("requiredKeyID");
+			w.Int(i.requiredKeyID);
+			w.Key("hidingUses");
+			w.Int(i.hidingUses);
+			w.Key("passageKind");
+			w.Int(i.passageKind);
+			boolean("initiallyLocked", i.initiallyLocked);
+			boolean("breakable", i.breakable);
+		}
 		w.Key("kind");
 		w.Int(static_cast<int>(i.kind));
 		vec("position", i.transform.position);
@@ -222,21 +250,50 @@ bool DecodeContentDocument(const std::string& json, ContentDocument& output, std
 			str("templateSource", i.templateSource);
 		}
 		str("asset", i.asset);
-        if(v.HasMember("visualAsset"))
-        {
-            str("visualAsset",i.visualAsset);vec("visualPosition",i.visualTransform.position);vec("visualScale",i.visualTransform.scale);
-            if(!v.HasMember("visualRotation")||!v["visualRotation"].IsArray()||v["visualRotation"].Size()!=4){error="Invalid visual rotation.";return false;}
-            float q[4];for(int n=0;n<4;++n){if(!v["visualRotation"][n].IsNumber()){error="Invalid visual rotation.";return false;}q[n]=v["visualRotation"][n].GetFloat();}i.visualTransform.rotation={q[0],q[1],q[2],q[3]};
-        }
-        if(v.HasMember("behavior"))
-        {
-            const auto integer=[&](const char* key,int& value){if(!v.HasMember(key)||!v[key].IsInt()){ok=false;return;}value=v[key].GetInt();};
-            int behavior=0;integer("behavior",behavior);i.behavior=static_cast<ContentBehavior>(behavior);
-            vec("collisionOffset",i.collisionOffset);vec("entryPoint",i.entryPoint);vec("hidePoint",i.hidePoint);vec("exitPoint",i.exitPoint);vec("openOffset",i.openOffset);
-            number("interactionRadius",i.interactionRadius);number("openSeconds",i.openSeconds);number("openYaw",i.openYaw);
-            integer("keyID",i.keyID);integer("requiredKeyID",i.requiredKeyID);integer("hidingUses",i.hidingUses);integer("passageKind",i.passageKind);
-            boolean("initiallyLocked",i.initiallyLocked);boolean("breakable",i.breakable);
-        }
+		if (v.HasMember("visualAsset"))
+		{
+			str("visualAsset", i.visualAsset);
+			vec("visualPosition", i.visualTransform.position);
+			vec("visualScale", i.visualTransform.scale);
+			if (!v.HasMember("visualRotation") || !v["visualRotation"].IsArray() || v["visualRotation"].Size() != 4)
+			{
+				error = "Invalid visual rotation.";
+				return false;
+			}
+			float q[4];
+			for (int n = 0; n < 4; ++n)
+			{
+				if (!v["visualRotation"][n].IsNumber())
+				{
+					error = "Invalid visual rotation.";
+					return false;
+				}
+				q[n] = v["visualRotation"][n].GetFloat();
+			}
+			i.visualTransform.rotation = {q[0], q[1], q[2], q[3]};
+		}
+		if (v.HasMember("behavior"))
+		{
+			const auto integer = [&](const char* key, int& value)
+			{if(!v.HasMember(key)||!v[key].IsInt()){ok=false;return;}value=v[key].GetInt(); };
+			int behavior = 0;
+			integer("behavior", behavior);
+			i.behavior = static_cast<ContentBehavior>(behavior);
+			vec("collisionOffset", i.collisionOffset);
+			vec("entryPoint", i.entryPoint);
+			vec("hidePoint", i.hidePoint);
+			vec("exitPoint", i.exitPoint);
+			vec("openOffset", i.openOffset);
+			number("interactionRadius", i.interactionRadius);
+			number("openSeconds", i.openSeconds);
+			number("openYaw", i.openYaw);
+			integer("keyID", i.keyID);
+			integer("requiredKeyID", i.requiredKeyID);
+			integer("hidingUses", i.hidingUses);
+			integer("passageKind", i.passageKind);
+			boolean("initiallyLocked", i.initiallyLocked);
+			boolean("breakable", i.breakable);
+		}
 		if (!ok || !v.HasMember("kind") || !v["kind"].IsInt() || !v.HasMember("order") || !v["order"].IsInt())
 		{
 			error = "Missing item kind/order.";
@@ -440,17 +497,36 @@ bool ContentHistory::Redo(ContentDocument& doc)
 	return true;
 }
 
-bool SaveContentPrefab(const std::filesystem::path& path,const ContentItem& item,std::string& error)
+bool SaveContentPrefab(const std::filesystem::path& path, const ContentItem& item, std::string& error)
 {
-    ContentItem reusable=item;
-    if(!item.source.empty()||!item.templateSource.empty()){error="Use a standalone model/box with a gameplay behavior for a reusable content prefab.";return false;}
-    if(item.kind!=ContentKind::Model&&item.kind!=ContentKind::Box){error="Content prefabs support model and box placements.";return false;}
-    reusable.id="prefab";reusable.transform.position={};reusable.enabled=true;
-    return SaveContentDocument(path,ContentDocument{{reusable}},error);
+	ContentItem reusable = item;
+	if (!item.source.empty() || !item.templateSource.empty())
+	{
+		error = "Use a standalone model/box with a gameplay behavior for a reusable content prefab.";
+		return false;
+	}
+	if (item.kind != ContentKind::Model && item.kind != ContentKind::Box)
+	{
+		error = "Content prefabs support model and box placements.";
+		return false;
+	}
+	reusable.id = "prefab";
+	reusable.transform.position = {};
+	reusable.enabled = true;
+	return SaveContentDocument(path, ContentDocument{{reusable}}, error);
 }
-bool LoadContentPrefab(const std::filesystem::path& path,ContentItem& item,std::string& error)
+bool LoadContentPrefab(const std::filesystem::path& path, ContentItem& item, std::string& error)
 {
-    ContentDocument doc;if(!LoadContentDocument(path,doc,error))return false;
-    if(doc.items.size()!=1||!doc.items[0].source.empty()||!doc.items[0].templateSource.empty()||(doc.items[0].kind!=ContentKind::Model&&doc.items[0].kind!=ContentKind::Box)){error="Invalid standalone content prefab.";return false;}
-    item=doc.items[0];return true;
+	ContentDocument doc;
+	if (!LoadContentDocument(path, doc, error))
+	{
+		return false;
+	}
+	if (doc.items.size() != 1 || !doc.items[0].source.empty() || !doc.items[0].templateSource.empty() || (doc.items[0].kind != ContentKind::Model && doc.items[0].kind != ContentKind::Box))
+	{
+		error = "Invalid standalone content prefab.";
+		return false;
+	}
+	item = doc.items[0];
+	return true;
 }

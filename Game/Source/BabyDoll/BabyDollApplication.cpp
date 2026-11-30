@@ -711,7 +711,12 @@ void BabyDollApplication::ApplyTableVisuals()
 	{
 		if (deletedTables[index]) { space.obstacles[tables[index]->obstacleIndex].enabled=false; continue; }
 		const bool broken = tables[index]->IsBroken();
-		if(tables[index]->customVisual){space.obstacles[tables[index]->obstacleIndex].enabled=!broken;continue;}
+		if(tables[index]->customVisual)
+        {
+            space.obstacles[tables[index]->obstacleIndex].enabled=!broken;
+            if(!tables[index]->authored)tables[index]->GetGameObject()->GetComponent<TransformComponent>()->SetPosition(tables[index]->center+Vector3{0,broken?-100000.0f:0.0f,0});
+            continue;
+        }
 		space.obstacles[tables[index]->obstacleIndex].enabled = !broken;
 		BoxColliderComponent* collider = tableVisuals[index]->GetComponent<BoxColliderComponent>();
 		if ((broken && collider) || (!broken && !collider))

@@ -158,6 +158,7 @@ void BabyDollApplication::DrawHud()
 		draw->AddCircleFilled(center, 2.0f, IM_COL32(235, 240, 245, 180));
 		const int target = FindInteraction();
 		const int objective = FindObjectiveInteraction();
+		const int contentTarget=FindContentGameplayInteraction();
 		const int link=traversal->Find(player->GetPosition(),orbit->GetYaw(),&space);
 		if(traversal->IsActive()||link>=0)
 		{
@@ -168,9 +169,11 @@ void BabyDollApplication::DrawHud()
 			char prompt[160]; std::snprintf(prompt,sizeof(prompt),"[ %s ]  %s",keys,action);
 			draw->AddText(ImVec2(center.x-120.0f,center.y+55.0f),Cyan,prompt);
 		}
+		if(contentTarget>=0)
+		{const auto& item=contentEditor->gameplay[contentTarget].item;const std::string prompt=std::string("[ ")+(soloControls?"Left / Right click":"R / T")+" ] "+(item.behavior==ContentBehavior::Key?"Take ":"Use ")+item.name;draw->AddText(ImVec2(center.x-120,center.y+80),Cyan,prompt.c_str());}
 		if (target >= 0 || objective || player->GetMode() == PlayerMode::Hidden)
 		{
-			const char* action = player->GetMode() == PlayerMode::Hidden ? "Leave hiding place" : objective == 1 ? "Take brass key" : objective == 2 ? "Open gate" : objective == 3 ? "Locked - use the hand holding the key" : objective==4?"Close gate":"Hide under table";
+			const char* action = player->GetMode() == PlayerMode::Hidden ? "Leave hiding place" : objective == 1 ? "Take brass key" : objective == 2 ? "Open gate" : objective == 3 ? "Locked - use the hand holding the key" : objective==4?"Close gate":"Enter hiding space";
 			char prompt[128];
 			std::snprintf(prompt, sizeof(prompt), "[ %s ]  %s",objective?(soloControls?"Left / Right click":"R / T"):(soloControls ? "Right click" : "T"), action);
 			const char* text = prompt;

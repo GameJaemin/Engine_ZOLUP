@@ -122,6 +122,7 @@ private:
 	void CheckContentCheckpoints();
     void BuildContentGameplay();
     bool UseContentGameplay(int hand);
+	int FindContentGameplayInteraction() const;
     void StepContentGameplay(float dt);
     void ResetContentGameplay();
     std::vector<ContentGameplaySnapshot> CaptureContentGameplay() const;
