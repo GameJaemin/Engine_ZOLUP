@@ -218,18 +218,21 @@ namespace
 		return changed;
 	}
 
-	/** field의 현재 값을 값 종류에 맞는 입력 칸으로 그리고, 바뀌면 set으로 쓴다. setter가 거부하면 다음 프레임에 원래 값이 보인다. */
-	void EditField(const ComponentFieldInfo& field, Component& component)
+	/**
+	 * field의 현재 값을 값 종류에 맞는 입력 칸으로 그리고, 바뀌면 set으로 쓴다. setter가 거부하면 다음 프레임에 원래 값이 보인다.
+	 * 바뀐 값을 set이 받아들여 컴포넌트에 썼으면 true를 반환한다.
+	 */
+	bool EditField(const ComponentFieldInfo& field, Component& component)
 	{
 		const std::optional<ComponentFieldValue> value = field.get(component);
 		if (!value.has_value())
 		{
 			// 다른 World나 등록되지 않은 객체의 컴포넌트를 가리키는 참조다. 빈 참조(None)와 구분해 보여 주고 편집하지 않는다.
 			ImGui::TextDisabled("Invalid");
-			return;
+			return false;
 		}
 
-		std::visit([&field, &component](const auto& current)
+		return std::visit([&field, &component](const auto& current)
 		{
 			using Value = std::decay_t<decltype(current)>;
 			Value edited = current;
@@ -246,7 +249,10 @@ namespace
 				changed = EditValue(field.display, component, edited);
 			}
 
-			if (changed) { field.set(component, ComponentFieldValue(edited)); }
+			if (!changed) { return false; }
+
+			// setter가 거부하면 값이 그대로이므로 썼다고 보지 않는다.
+			return field.set(component, ComponentFieldValue(edited));
 		}, *value);
 	}
 
@@ -266,16 +272,17 @@ namespace
 		ImGui::Image(static_cast<ImTextureID>(textureID), ImVec2(width, height));
 	}
 
-	/** typeInfo의 속성(부모 속성 포함)을 이름과 값의 2열 표로 그린다. */
-	void EditFieldTable(const ComponentTypeInfo& typeInfo, Component& component)
+	/** typeInfo의 속성(부모 속성 포함)을 이름과 값의 2열 표로 그리고 편집을 적용한다. 속성 하나라도 컴포넌트에 썼으면 true를 반환한다. */
+	bool EditFieldTable(const ComponentTypeInfo& typeInfo, Component& component)
 	{
 		// 표가 보이지 않아 그릴 필요가 없으면 false이며, 이때는 EndTable을 부르지 않는다.
-		if (!ImGui::BeginTable("Fields", 2, ImGuiTableFlags_SizingStretchProp)) { return; }
+		if (!ImGui::BeginTable("Fields", 2, ImGuiTableFlags_SizingStretchProp)) { return false; }
 
 		ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthStretch, 0.4f);
 		ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthStretch, 0.6f);
 
-		ComponentTypeRegistry::ForEachField(typeInfo, [&component](const ComponentFieldInfo& field)
+		bool modified = false;
+		ComponentTypeRegistry::ForEachField(typeInfo, [&component, &modified](const ComponentFieldInfo& field)
 		{
 			if (field.display.visibility == ComponentFieldVisibility::Hidden) { return; }
 
@@ -290,13 +297,14 @@ namespace
 			// 읽기 전용이면 편집 칸을 흐리게 그리고 입력을 막는다.
 			const bool readOnly = field.display.visibility == ComponentFieldVisibility::ReadOnly;
 			if (readOnly) { ImGui::BeginDisabled(); }
-			EditField(field, component);
+			modified |= EditField(field, component);
 			if (readOnly) { ImGui::EndDisabled(); }
 
 			ImGui::PopID();
 		});
 
 		ImGui::EndTable();
+		return modified;
 	}
 
 	/** candidate와 함께 붙일 수 없는 컴포넌트(ComponentTypeRegistry::AreTypesRelated)가 이미 있으면 true다. */
@@ -325,6 +333,9 @@ namespace
 
 void InspectorPanel::Draw(EditorSelection& selection)
 {
+	// 창이 접히거나 선택이 없어 일찍 끝나도 지난 프레임의 결과가 남지 않게 맨 앞에서 비운다.
+	didModifyWorld = false;
+
 	if (!ImGui::Begin(WindowName))
 	{
 		ImGui::End();
@@ -345,6 +356,7 @@ void InspectorPanel::Draw(EditorSelection& selection)
 	if (ImGui::InputText("Name", &name))
 	{
 		selected->SetName(name);
+		didModifyWorld = true;
 	}
 
 	const GameObject* parent = selected->GetParent();
@@ -368,7 +380,7 @@ void InspectorPanel::Draw(EditorSelection& selection)
 		{
 			if (typeInfo == nullptr) { ImGui::TextDisabled("Unregistered component type"); }
 			else if (!HasVisibleFields(*typeInfo)) { ImGui::TextDisabled("No properties"); }
-			else { EditFieldTable(*typeInfo, *component); }
+			else { didModifyWorld |= EditFieldTable(*typeInfo, *component); }
 			DrawCapturePreview(*component);
 		}
 		ImGui::PopID();

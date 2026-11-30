@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <filesystem>
 #include <memory>
 #include <string>
@@ -34,6 +35,15 @@ public:
 	/** 마지막으로 연 맵의 절대 경로다. 연 맵이 없으면 비어 있다. */
 	const std::filesystem::path& GetLevelPath() const { return openedLevelPath; }
 
+	/**
+	 * world가 Edit World면 편집 번호를 올린다. Play World나 이미 교체된 World면 아무 일도 하지 않는다.
+	 * 편집이 실제로 적용된 뒤에 호출한다.
+	 */
+	void NotifyWorldModified(const World& world);
+
+	/** 맵을 열거나 저장한 뒤 Edit World가 편집되었으면 true다. */
+	bool HasUnsavedChanges() const { return editVersion != savedVersion; }
+
 	/** 렌더 ID 목록을 비우고 Play World와 Edit World를 파괴한다. 닫힌 세션에서는 아무 일도 하지 않는다. */
 	void Close() noexcept;
 
@@ -53,6 +63,11 @@ private:
 	std::unique_ptr<World> editWorld;
 	// OpenLevel이 성공하면 채운다. NewLevel로 시작한 세션은 비어 있어 저장할 곳이 없다.
 	std::filesystem::path openedLevelPath;
+	// Edit World를 편집할 때마다 1씩 올린다. 맵을 열거나 새로 시작하면 0이다.
+	// Undo가 생기면 저장 시점으로 되돌아왔을 때 savedVersion과 다시 같아질 수 있게 bool 대신 번호로 둔다.
+	std::uint64_t editVersion = 0;
+	// 마지막으로 맵을 열거나 저장에 성공했을 때의 editVersion이다.
+	std::uint64_t savedVersion = 0;
 
 	// Play
 public:

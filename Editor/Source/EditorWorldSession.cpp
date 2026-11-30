@@ -44,6 +44,8 @@ void EditorWorldSession::NewLevel()
 	if (editWorld) { return; }
 
 	editWorld = std::make_unique<World>();
+	editVersion = 0;
+	savedVersion = 0;
 }
 
 bool EditorWorldSession::OpenLevel(const std::filesystem::path& levelPath, EditorSelection& selection)
@@ -61,6 +63,9 @@ bool EditorWorldSession::OpenLevel(const std::filesystem::path& levelPath, Edito
 	}
 	editWorld = std::move(newWorld);
 	openedLevelPath = levelPath;
+	// 방금 읽은 파일과 Edit World가 같다.
+	editVersion = 0;
+	savedVersion = 0;
 
 	return true;
 }
@@ -71,7 +76,19 @@ bool EditorWorldSession::SaveLevel()
 	if (playState != EditorPlayState::Editing || !editWorld || openedLevelPath.empty()) { return false; }
 
 	// 엔진의 자유 함수다. 멤버 함수와 이름이 같아 전역 범위로 부른다.
-	return ::SaveLevel(openedLevelPath, *editWorld);
+	if (!::SaveLevel(openedLevelPath, *editWorld)) { return false; }
+
+	// 실패하면 파일은 이전 내용 그대로이므로 번호를 맞추지 않아 변경이 남은 것으로 둔다.
+	savedVersion = editVersion;
+	return true;
+}
+
+void EditorWorldSession::NotifyWorldModified(const World& world)
+{
+	// Play World의 편집은 Stop에서 사라지므로 저장할 변경이 아니다.
+	if (&world != editWorld.get()) { return; }
+
+	++editVersion;
 }
 
 void EditorWorldSession::Close() noexcept
@@ -83,6 +100,8 @@ void EditorWorldSession::Close() noexcept
 		playWorld.reset();
 	}
 	playState = EditorPlayState::Editing;
+	editVersion = 0;
+	savedVersion = 0;
 
 	if (!editWorld) { return; }
 

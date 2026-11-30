@@ -22,6 +22,9 @@ public:
 	 */
 	void Draw(EditorSelection& selection);
 
+	/** 바로 앞 Draw에서 선택 객체의 이름이나 속성 값을 바꿨으면 true다. Draw를 시작할 때 비운다. */
+	bool DidModifyWorld() const { return didModifyWorld; }
+
 	/**
 	 * Draw가 남긴 컴포넌트 추가 또는 제거 요청을 world에서 처리하고 비운다. 패널 순회가 끝난 뒤 호출한다.
 	 * 대상 객체가 world에 없거나 삭제 예정이면 아무 일도 하지 않는다.
@@ -58,4 +61,6 @@ private:
 	std::optional<PendingComponentChange> pendingComponentChange;
 	// Add Component 목록의 검색어다. 목록을 열 때마다 비운다.
 	std::string addComponentFilter;
+	// Draw 시작에서 비우고 편집이 적용되면 true로 둔다. 호출자가 세션에 알릴지 판단하는 데 쓴다.
+	bool didModifyWorld = false;
 };

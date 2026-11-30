@@ -69,6 +69,16 @@ namespace
 		io.FontDefault = font;
 	}
 
+	// 메뉴 막대와 저장 확인 창에 보일 맵 이름이다. 파일 없이 시작한 맵은 Untitled다.
+	std::string MakeLevelDisplayName(const std::filesystem::path& levelPath)
+	{
+		if (levelPath.empty()) { return "Untitled"; }
+
+		// ImGui는 UTF-8 글자를 받으므로 u8string의 바이트를 그대로 옮긴다.
+		const std::u8string fileName = levelPath.filename().u8string();
+		return std::string(fileName.begin(), fileName.end());
+	}
+
 	// label 버튼을 color 계열로 그리고, 눌렸으면 true를 반환한다(ImGui::Button과 같음). 마우스를 올리면 밝게, 누르는 동안 어둡게 한다.
 	bool ColoredButton(const char* label, const ImVec4& color)
 	{
@@ -330,6 +340,8 @@ void EditorApplication::OnGui()
 			{
 				// 루트의 회전과 크기는 Prefab 값을 유지하고 위치만 원점에 둔다.
 				root->GetComponent<TransformComponent>()->SetPosition(Vector3{ 0.0f, 0.0f, 0.0f });
+				// 객체가 생겼으므로 저장할 변경이다. 선택은 편집이 아니므로 선택 결과와 상관없이 알린다.
+				worldSession.NotifyWorldModified(*world);
 				if (!selection.Select(root))
 				{
 					Log::Write(LogLevel::Warning, "Editor", "Could not select the dropped prefab instance");
@@ -362,6 +374,8 @@ void EditorApplication::OnGui()
 	// Hierarchy에서 바뀐 선택을 같은 프레임의 Inspector가 읽도록 먼저 그린다.
 	hierarchyPanel.Draw(*world, selection);
 	inspectorPanel.Draw(selection);
+	// 패널은 넘겨받은 World가 Play World인지 모른다. 판단은 세션이 한다.
+	if (inspectorPanel.DidModifyWorld()) { worldSession.NotifyWorldModified(*world); }
 
 	// 콘텐츠 파일 선택은 패널 내부에서 관리하므로 EditorSelection을 전달하지 않는다.
 	contentBrowserPanel.Draw();
@@ -516,6 +530,12 @@ void EditorApplication::DrawMainMenuBar()
 		if (ImGui::MenuItem("Save", "Ctrl+S", false, canSave)) { saveRequested = true; }
 		ImGui::EndMenu();
 	}
+
+	// 메뉴 막대 안의 Separator는 세로 줄로 그려진다. 이름에 %가 있어도 형식 문자로 읽지 않게 인자로 넘긴다.
+	ImGui::Separator();
+	const std::string levelName = MakeLevelDisplayName(worldSession.GetLevelPath());
+	ImGui::TextDisabled("%s%s", levelName.c_str(), worldSession.HasUnsavedChanges() ? "*" : "");
+
 	ImGui::EndMainMenuBar();
 }
 
