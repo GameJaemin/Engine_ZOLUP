@@ -72,6 +72,16 @@ bool PlayingSound::SetPosition(const Vector3& audioPosition)
 	return true;
 }
 
+bool PlayingSound::SetVolume(float volume, ma_uint64 fadeMilliseconds)
+{
+	if (!isSoundInitialized) { return false; }
+
+	// 볼륨은 페이더로만 다룬다. ma_sound_set_volume과 섞으면 두 값이 곱해진다.
+	const float startVolume = fadeMilliseconds == 0 ? volume : -1.0f;
+	ma_sound_set_fade_in_milliseconds(&sound, startVolume, volume, fadeMilliseconds);
+	return true;
+}
+
 bool PlayingSound::HasEnded() const
 {
 	return isSoundInitialized && ma_sound_at_end(&sound) == MA_TRUE;

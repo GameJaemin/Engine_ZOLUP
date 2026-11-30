@@ -6,8 +6,10 @@
 
 #include <miniaudio.h>
 
+#include <algorithm>
 #include <cmath>
 #include <format>
+#include <limits>
 
 namespace
 {
@@ -17,6 +19,14 @@ namespace
 	Vector3 ToAudioPosition(const Vector3& position)
 	{
 		return Vector3{ position.x * centimetersToMeters, position.y * centimetersToMeters, -position.z * centimetersToMeters };
+	}
+
+	/** 페이드 시간(초)을 miniaudio가 받는 밀리초로 바꾼다. 정수 변환이 넘치지 않도록 32비트 최대값으로 제한한다. */
+	ma_uint64 ToFadeMilliseconds(float fadeSeconds)
+	{
+		constexpr double maxFadeMilliseconds = std::numeric_limits<ma_uint32>::max();
+		const double fadeMilliseconds = static_cast<double>(fadeSeconds) * 1000.0;
+		return static_cast<ma_uint64>(std::min(fadeMilliseconds, maxFadeMilliseconds));
 	}
 }
 
@@ -115,6 +125,22 @@ bool AudioSystem::SetSoundLocation(SoundID soundID, const Vector3& position)
 	return false;
 }
 
+bool AudioSystem::SetSoundVolume(SoundID soundID, float volume)
+{
+	return FadeSoundVolume(soundID, volume, 0.0f);
+}
+
+bool AudioSystem::FadeSoundVolume(SoundID soundID, float volume, float fadeSeconds)
+{
+	if (!std::isfinite(volume) || volume < 0.0f) { return false; }
+	if (!std::isfinite(fadeSeconds) || fadeSeconds < 0.0f) { return false; }
+
+	PlayingSound* sound = FindPlayingSound(soundID);
+	if (!sound) { return false; }
+
+	return sound->SetVolume(volume, ToFadeMilliseconds(fadeSeconds));
+}
+
 void AudioSystem::SetListenerPose(const Vector3& position, const Vector3& forward, const Vector3& up)
 {
 	if (!audioEngine) { return; }
@@ -141,4 +167,14 @@ void AudioSystem::Update()
 
 		++iterator;
 	}
+}
+
+PlayingSound* AudioSystem::FindPlayingSound(SoundID soundID)
+{
+	for (const std::unique_ptr<PlayingSound>& sound : playingSounds)
+	{
+		if (sound->GetSoundID() == soundID) { return sound.get(); }
+	}
+
+	return nullptr;
 }
