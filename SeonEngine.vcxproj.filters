@@ -833,6 +833,13 @@
   <ItemGroup>
     <ClCompile Include="Game\Source\BabyDoll\BabyDollApplication.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\BabyDollApplication.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClInclude Include="Game\Source\BabyDoll\ContentScene.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClInclude Include="Game\Source\BabyDoll\ContentSceneEditor.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClInclude Include="Game\Source\BabyDoll\ContentSceneTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClInclude Include="Game\Source\BabyDoll\ContentSceneIntegrationTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\ContentScene.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\ContentSceneRuntime.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\ContentSceneEditor.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\BabyDollHud.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\GameplaySpace.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\GameplaySpace.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
@@ -897,5 +904,12 @@
     <ClCompile Include="Game\Source\BabyDoll\CheckpointWriter.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\CheckpointWriter.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\CheckpointWriterTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\BabyDollAudioSystem.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\BabyDollAudioSystem.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\BabyDollPlayingSound.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\BabyDollPlayingSound.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\BabyDollPlaybackOptions.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
   </ItemGroup>
 </Project>

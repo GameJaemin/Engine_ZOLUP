@@ -3,8 +3,8 @@
 void HideTableComponent::Enter(bool chasing, const Vector3& entry)
 {
 	entryPosition = entry;
-	breakableOccupancy = remainingUses == 0;
-	if (chasing && remainingUses > 0) { --remainingUses; }
+	breakableOccupancy = breakable && remainingUses == 0;
+	if (breakable && chasing && remainingUses > 0) { --remainingUses; }
 }
 
 void HideTableComponent::Leave() { breakableOccupancy = false; }
@@ -19,6 +19,14 @@ void HideTableComponent::Restore(const HideTableSnapshot& snapshot)
 
 bool HideTableComponent::FindExit(float viewYaw, const Vector3& monster, const GameplaySpace& space, Vector3& exit, bool forced) const
 {
+    if(authored)
+    {
+        GameplaySpace candidateSpace=space;
+        if(obstacleIndex<candidateSpace.obstacles.size())candidateSpace.obstacles[obstacleIndex].enabled=false;
+        const auto ground=candidateSpace.GroundHeight(authoredExit,authoredExit.y);
+        if(ground&&std::abs(*ground-authoredExit.y)<1&&candidateSpace.IsFree(authoredExit,30,120)&&candidateSpace.CanTraverse(center,authoredExit,30,45)){exit=authoredExit;return true;}
+        if(forced&&broken&&candidateSpace.IsFree(center,30,120)){exit=center;return true;}return false;
+    }
 	Vector3 away = center - monster;
 	away.y = 0.0f;
 	const float length = PrototypeMath::Length(away);

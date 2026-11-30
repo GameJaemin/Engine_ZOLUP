@@ -9,6 +9,7 @@
 #include "StitchBrainComponent.h"
 #include "HeartComponent.h"
 #include "BabyDollAudio.h"
+#include "BabyDollAudioSystem.h"
 
 #include "IApplication.h"
 #include "ObjectID.h"
@@ -41,12 +42,20 @@ class HandInventoryComponent;
 class ObjectSoundComponent;
 class StitchVisualComponent;
 class CheckpointWriter;
+struct ContentSceneEditor;
 
+struct ContentGameplaySnapshot
+{
+    std::string id;
+    bool acquired=false;
+    DoorState door;
+    HideTableSnapshot hiding;
+};
 struct PrototypeCheckpoint
 {
 	Vector3 playerPosition;
 	Vector3 monsterPosition;
-	std::array<HideTableSnapshot, 2> tables;
+	std::vector<HideTableSnapshot> tables = std::vector<HideTableSnapshot>(2);
 	bool valid = false;
 	EscapeProgress progress;
 	std::array<int, 2> hands{};
@@ -56,13 +65,18 @@ struct PrototypeCheckpoint
 	std::vector<Transform> props;
 	HeartComponent::Snapshot heart;
 	std::uint64_t soundSequence = 0;
+	std::string contentRevision;
+	std::string checkpointID;
+	float facingYaw = 0.0f;
+	std::vector<ContentGameplaySnapshot> gameplay;
 };
 
 /** 조립과 실행 순서만 담당한다. 컴포넌트는 World 소유이며 이 앱이 World보다 먼저 참조를 비운다. */
 class BabyDollApplication final : public IApplication
 {
+	friend struct ContentSceneIntegrationTests;
 public:
-	BabyDollApplication();
+	explicit BabyDollApplication(bool openEditor = false);
 	~BabyDollApplication() override;
 	bool UsesGui() const noexcept override { return true; }
 	bool OnInitialize(Engine& inEngine) override;
@@ -78,7 +92,7 @@ private:
 	bool BuildChapter();
 	void UseHand(int hand);
 	void TeleportForTest(const Vector3& position);
-	void SaveCheckpoint();
+	void SaveCheckpoint(bool writeDisk = true);
 	bool LoadCheckpoint();
 	void SetCaptured(bool captured);
 	void ResetRun(bool clearSaved = true);
@@ -98,9 +112,41 @@ private:
 	int FindInteraction() const;
 
 private:
+	void InitializeContentScene();
+	void RegisterContentObjects(const std::vector<ObjectID>& before);
+	void RebuildContentPreview();
+	bool ApplyContentScene();
+	void DrawContentEditor();
+	void UpdateContentAudio();
+	void StopContentAudio();
+	void CheckContentCheckpoints();
+    void BuildContentGameplay();
+    bool UseContentGameplay(int hand);
+    void StepContentGameplay(float dt);
+    void ResetContentGameplay();
+    std::vector<ContentGameplaySnapshot> CaptureContentGameplay() const;
+    void RestoreContentGameplay(const std::vector<ContentGameplaySnapshot>& states);
+	bool ValidateContentPlay(std::string& error,bool requirePlayer=true) const;
+	std::string CheckpointPath() const;
+	std::unique_ptr<ContentSceneEditor> contentEditor;
+	std::vector<ObjectID> authoringRoots;
+	std::vector<ObjectID> contentBuildObjects;
+	bool collectingContent = false;
+	bool openContentEditor = false;
+	Vector3 playerStart{0.0f,0.0f,-1100.0f};
+	Vector3 monsterStart{0.0f,0.0f,850.0f};
+	float playerStartYaw = 0.0f;
+	Vector3 silverKeyPosition{1200.0f,640.0f,1200.0f};
+	bool brassKeyEnabled=true,silverKeyEnabled=true;
+	bool doorEnabled=true,monsterPlaced=true;
+	bool exitGoalEnabled=true;
+	Transform exitGoalTransform;
+	std::vector<bool> deletedTables = std::vector<bool>(2,false);
+	std::vector<bool> deletedLamps;
 	Engine* engine = nullptr;
 	std::unique_ptr<World> world;
 	PrototypeConfig config;
+	BabyDollAudioSystem gameAudio;
 	BabyDollAudio audio;
 	std::unique_ptr<CheckpointWriter> checkpointWriter;
 	PrototypeInputAdapter inputAdapter;
@@ -133,16 +179,14 @@ private:
 	bool useVoxelStitch = true;
 	GameObject* secondKeyVisual = nullptr;
 	GameObject* secondCarriedKey = nullptr;
-	bool upperCheckpointSaved = false;
-	bool checkpointRequested = false;
 	PointLightComponent* caughtLight = nullptr;
 	SpotLightComponent* monsterFrontLight = nullptr;
 	PointLightComponent* monsterFrontFill = nullptr;
 	PointLightComponent* playerFillLight = nullptr;
 	float chaseViewWeight = 0.0f;
 	std::vector<ProximityLightComponent*> lamps;
-	std::array<HideTableComponent*, 2> tables{};
-	std::array<GameObject*, 2> tableVisuals{};
+	std::vector<HideTableComponent*> tables = std::vector<HideTableComponent*>(2,nullptr);
+	std::vector<GameObject*> tableVisuals = std::vector<GameObject*>(2,nullptr);
 	PrototypeCheckpoint checkpoint;
 	EscapeLayout layout;
 	EscapeProgress progress;

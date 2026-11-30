@@ -1,0 +1,1565 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include "AssetManager.h"
+#include "Audio/AudioSystem.h"
+#include "BabyDollApplication.h"
+#include "CheckpointWriter.h"
+#include "Component/AmbientLightComponent.h"
+#include "Component/BoxColliderComponent.h"
+#include "Component/DirectionalLightComponent.h"
+#include "Component/PointLightComponent.h"
+#include "Component/RigidBodyComponent.h"
+#include "Component/SkyboxComponent.h"
+#include "Component/SpotLightComponent.h"
+#include "Component/StaticMeshComponent.h"
+#include "Component/TransformComponent.h"
+#include "ContentSceneEditor.h"
+#include "Core/Log.h"
+#include "Engine.h"
+#include "Font.h"
+#include "GameObject.h"
+#include "OrbitCameraComponent.h"
+#include "HandInventoryComponent.h"
+#include "VoxelDollComponent.h"
+#include "Paths.h"
+#include "PlayerMoveComponent.h"
+#include "Prefab/Prefab.h"
+#include "Prefab/Prefab.h"
+#include "ProximityLightComponent.h"
+#include "World.h"
+#include <algorithm>
+#include <imgui.h>
+#include <limits>
+#include <map>
+
+ContentSceneEditor::ContentSceneEditor() = default;
+ContentSceneEditor::~ContentSceneEditor() = default;
+ContentItem* ContentSceneEditor::Selected()
+{
+	for (auto& i : document.items)
+	{
+		if (i.id == selected)
+		{
+			return &i;
+		}
+	}
+	return nullptr;
+}
+bool ContentSceneEditor::IsSelected(const std::string& id) const
+{
+	return !id.empty() && (selected == id || selection.contains(id));
+}
+void ContentSceneEditor::Select(const std::string& id, bool add, bool remove)
+{
+	if (!selected.empty())
+	{
+		selection.insert(selected);
+	}
+	if (remove)
+	{
+		selection.erase(id);
+		if (selected == id)
+		{
+			selected.clear();
+			for (const auto& item : document.items)
+			{
+				if (selection.contains(item.id))
+				{
+					selected = item.id;
+					break;
+				}
+			}
+		}
+		return;
+	}
+	if (!add)
+	{
+		selection.clear();
+	}
+	if (!id.empty())
+	{
+		selection.insert(id);
+		selected = id;
+		editPoint=0;
+		if (selection.size() > 1)
+		{
+			gizmo = 0;
+		}
+	}
+	else if (!add)
+	{
+		selected.clear();
+	}
+}
+std::vector<ContentItem> ContentSceneEditor::SelectionSnapshot() const
+{
+	std::vector<ContentItem> result;
+	for (const auto& item : document.items)
+	{
+		if (IsSelected(item.id) && ContentPlacementEnabled(*this, item))
+		{
+			result.push_back(item);
+			result.back().transform = ContentWorldTransform(*this, item);
+		}
+	}
+	return result;
+}
+void ContentSceneEditor::MoveSelection(const Vector3& delta)
+{
+	std::unordered_set<std::string> drivers;
+	for (const auto& item : document.items)
+	{
+		if (IsSelected(item.id) && ContentPlacementEnabled(*this, item) && !item.source.empty())
+		{
+			drivers.insert(item.source);
+		}
+	}
+	for (auto& item : document.items)
+	{
+		if (IsSelected(item.id) && ContentPlacementEnabled(*this, item))
+		{
+			const auto binding = bases.find(item.source);
+			if (binding != bases.end() && drivers.contains(binding->second.driverSource))
+			{
+				continue;
+			}
+			item.transform.position += delta;
+		}
+	}
+}
+void ContentSceneEditor::DeleteSelection()
+{
+	const auto before = document;
+	for (auto& item : document.items)
+	{
+		if (IsSelected(item.id))
+		{
+			item.enabled = false;
+		}
+	}
+	history.Commit(before, document);
+}
+namespace
+{
+	bool InsertContentCopies(ContentSceneEditor& editor, const std::vector<ContentItem>& items, std::string& error)
+	{
+		if (items.empty())
+		{
+			error = "Select an active object first.";
+			return false;
+		}
+		ContentDocument next = editor.document;
+		std::vector<std::string> ids;
+		for (const auto& item : items)
+		{
+			auto copy = MakeContentCopy(item, next, {}, error);
+			if (!copy)
+			{
+				error = item.name + ": " + error;
+				return false;
+			}
+			ids.push_back(copy->id);
+			next.items.push_back(*copy);
+		}
+		if (editor.interactionBefore)
+		{
+			editor.history.Commit(*editor.interactionBefore, editor.document);
+			editor.interactionBefore.reset();
+		}
+		const auto before = editor.document;
+		editor.document = std::move(next);
+		editor.Select("");
+		for (const auto& id : ids)
+		{
+			editor.Select(id, true);
+		}
+		editor.history.Commit(before, editor.document);
+		error.clear();
+		return true;
+	}
+} // namespace
+bool ContentSceneEditor::CopySelection(std::string& error)
+{
+	const auto items = SelectionSnapshot();
+	if (items.empty())
+	{
+		error = "Select an active object first.";
+		return false;
+	}
+	for (const auto& item : items)
+	{
+		if (!MakeContentCopy(item, ContentDocument{}, {}, error))
+		{
+			error = item.name + ": " + error;
+			return false;
+		}
+	}
+	clipboard = items;
+	error.clear();
+	return true;
+}
+bool ContentSceneEditor::PasteSelection(std::string& error)
+{
+	if (!clipboard)
+	{
+		error = "Copy objects first (Ctrl+C).";
+		return false;
+	}
+	return InsertContentCopies(*this, *clipboard, error);
+}
+bool ContentSceneEditor::DuplicateSelection(std::string& error)
+{
+	return InsertContentCopies(*this, SelectionSnapshot(), error);
+}
+namespace
+{
+	const ContentItem* SourceItem(const ContentDocument& document, const std::string& source)
+	{
+		for (const ContentItem& item : document.items)
+		{
+			if (item.source == source)
+			{
+				return &item;
+			}
+		}
+		return nullptr;
+	}
+} // namespace
+Transform ContentWorldTransform(const ContentSceneEditor& editor, const ContentItem& item)
+{
+	Transform result = item.transform;
+	const auto binding = editor.bases.find(item.source);
+	if (!item.source.empty() && binding != editor.bases.end() && !binding->second.driverSource.empty())
+	{
+		const ContentItem* driver = SourceItem(editor.document, binding->second.driverSource);
+		const ContentItem* initial = SourceItem(editor.original, binding->second.driverSource);
+		if (driver && initial)
+		{
+			result.position += driver->transform.position - initial->transform.position;
+		}
+	}
+	return result;
+}
+bool ContentPlacementEnabled(const ContentSceneEditor& editor, const ContentItem& item)
+{
+	if (!item.enabled)
+	{
+		return false;
+	}
+	const auto binding = editor.bases.find(item.source);
+	if (!item.source.empty() && binding != editor.bases.end() && !binding->second.driverSource.empty())
+	{
+		if (const ContentItem* driver = SourceItem(editor.document, binding->second.driverSource))
+		{
+			return driver->enabled;
+		}
+	}
+	return true;
+}
+namespace
+{
+	template <class T>
+	T* Add(GameObject& o)
+	{
+		auto p = std::make_unique<T>();
+		auto* result = p.get();
+		o.AddComponent(std::move(p));
+		return result;
+	}
+	std::vector<GameObject*> Tree(GameObject& root)
+	{
+		std::vector<GameObject*> result{&root};
+		for (std::size_t n = 0; n < result.size(); ++n)
+		{
+			const auto& c = result[n]->GetChildren();
+			result.insert(result.end(), c.begin(), c.end());
+		}
+		return result;
+	}
+	void Bounds(const Vector3& low, const Vector3& high, const Matrix4x4& m, Vector3& a, Vector3& b)
+	{
+		a = {1e9f, 1e9f, 1e9f};
+		b = {-1e9f, -1e9f, -1e9f};
+		for (int n = 0; n < 8; ++n)
+		{
+			const auto p = m.TransformPoint({n & 1 ? high.x : low.x, n & 2 ? high.y : low.y, n & 4 ? high.z : low.z});
+			a = {(std::min)(a.x, p.x), (std::min)(a.y, p.y), (std::min)(a.z, p.z)};
+			b = {(std::max)(b.x, p.x), (std::max)(b.y, p.y), (std::max)(b.z, p.z)};
+		}
+	}
+	GameObject* CopyVisual(World& target, GameObject& source, GameObject* parent = nullptr)
+	{
+		auto* o = target.CreateGameObject(source.GetName(), source.GetComponent<TransformComponent>()->GetTransform());
+		if (!o)
+		{
+			return nullptr;
+		}
+		if (parent)
+		{
+			o->SetParent(parent);
+		}
+		if (auto* c = source.GetComponent<StaticMeshComponent>())
+		{
+			auto* d = Add<StaticMeshComponent>(*o);
+			d->SetStaticMesh(c->GetStaticMesh());
+			d->SetMaterial(c->GetMaterial());
+		}
+		const auto copyLight = [&](LightComponent* src, LightComponent* dst)
+		{dst->SetColor(src->GetColor());dst->SetIntensity(src->GetIntensity());dst->SetEnabled(src->IsEnabled()); };
+		if (auto* c = source.GetComponent<PointLightComponent>())
+		{
+			auto* d = Add<PointLightComponent>(*o);
+			copyLight(c, d);
+			d->SetRange(c->GetRange());
+		}
+		if (auto* c = source.GetComponent<SpotLightComponent>())
+		{
+			auto* d = Add<SpotLightComponent>(*o);
+			copyLight(c, d);
+			d->SetRange(c->GetRange());
+			d->SetOuterConeAngleDegrees(c->GetOuterConeAngleDegrees());
+		}
+		if (auto* c = source.GetComponent<AmbientLightComponent>())
+		{
+			copyLight(c, Add<AmbientLightComponent>(*o));
+		}
+		if (auto* c = source.GetComponent<DirectionalLightComponent>())
+		{
+			copyLight(c, Add<DirectionalLightComponent>(*o));
+		}
+		if (auto* c = source.GetComponent<SkyboxComponent>())
+		{
+			auto* d = Add<SkyboxComponent>(*o);
+			d->SetFaces(c->GetFaces());
+			d->SetEnabled(c->IsEnabled());
+		}
+		for (auto* child : source.GetChildren())
+		{
+			CopyVisual(target, *child, o);
+		}
+		return o;
+	}
+	void CopyPhysical(GameObject& source, GameObject& destination)
+	{
+		const std::vector<GameObject*> originals = Tree(source), copies = Tree(destination);
+		for (std::size_t n = 0; n < originals.size(); ++n)
+		{
+			if (const BoxColliderComponent* box = originals[n]->GetComponent<BoxColliderComponent>())
+			{
+				BoxColliderComponent* clone = Add<BoxColliderComponent>(*copies[n]);
+				(void)clone->SetLocalBox(box->GetLocalCenter(), box->GetLocalHalfExtents());
+			}
+			if (const RigidBodyComponent* body = originals[n]->GetComponent<RigidBodyComponent>())
+			{
+				Add<RigidBodyComponent>(*copies[n])->SetSimulatePhysics(body->IsSimulatingPhysics());
+			}
+		}
+	}
+	void BindCopiedLamp(GameObject& root, std::vector<ProximityLightComponent*>& lamps, std::vector<bool>& deleted)
+	{
+		GameObject* diffuser = nullptr;
+		for (GameObject* node : Tree(root))
+		{
+			if (node->GetName() == "Emissive lamp diffuser")
+			{
+				diffuser = node;
+			}
+		}
+		for (GameObject* node : Tree(root))
+		{
+			if (node->GetComponent<PointLightComponent>())
+			{
+				ProximityLightComponent* proximity = Add<ProximityLightComponent>(*node);
+				lamps.push_back(proximity);
+				deleted.push_back(false);
+				if (diffuser)
+				{
+					std::array<std::shared_ptr<const Material>, 3> materials;
+					const char* names[]{"LampOff", "LampWarmDim", "LampWarmOn"};
+					for (int n = 0; n < 3; ++n)
+					{
+						materials[n] = AssetManager::Get().LoadMaterial(std::string("Game/Content/BabyDoll/Materials/") + names[n] + ".material.json");
+					}
+					proximity->BindEmissiveVisual(*diffuser, materials);
+				}
+			}
+		}
+	}
+	std::optional<Prefab> VisualPrefab(const std::string& asset)
+	{
+		const auto prefab = AssetManager::Get().LoadPrefab(asset);
+		if (!prefab)
+		{
+			return std::nullopt;
+		}
+		Prefab result = *prefab;
+		for (auto& object : result.objects)
+		{
+			std::erase_if(object.components, [](const ComponentSnapshot& c)
+						  { return c.typeName == "BoxColliderComponent" || c.typeName == "RigidBodyComponent"; });
+		}
+		return result;
+	}
+    void ContentVisual(World& target,GameObject& root,const ContentItem& item)
+    {
+        const std::string path=!item.visualAsset.empty()?item.visualAsset:(item.kind==ContentKind::Model?item.asset:"");
+        if(path.empty())return;
+        const auto prefab=VisualPrefab(path);if(!prefab)return;
+        for(GameObject* node:Tree(root))if(auto* mesh=node->GetComponent<StaticMeshComponent>())mesh->SetStaticMesh(nullptr);
+        if(GameObject* visual=InstantiatePrefab(target,*prefab,{})){visual->SetParent(&root);visual->GetComponent<TransformComponent>()->SetTransform(item.visualTransform);visual->SetName("Content visual");}
+    }
+	void LightSettings(GameObject& root, const ContentItem& i)
+	{
+		if (i.kind != ContentKind::PointLight && i.kind != ContentKind::SpotLight)
+		{
+			return;
+		}
+		for (auto* o : Tree(root))
+		{
+			if (auto* l = o->GetComponent<LightComponent>())
+			{
+				l->SetColor(i.color);
+				l->SetIntensity(i.intensity);
+				l->SetEnabled(i.enabled);
+			}
+			if (auto* l = o->GetComponent<PointLightComponent>())
+			{
+				l->SetRange(i.range);
+			}
+			if (auto* l = o->GetComponent<SpotLightComponent>())
+			{
+				l->SetRange(i.range);
+				l->SetOuterConeAngleDegrees(i.cone);
+			}
+			if (auto* l = o->GetComponent<ProximityLightComponent>())
+			{
+				l->SetProximityEnabled(i.proximity);
+				l->SetDarkRadius(i.darkRadius);
+				l->SetFlickerTime(i.flickerTime);
+				l->SetBaseIntensity(i.intensity);
+			}
+		}
+	}
+	ContentItem Marker(const std::string& id, ContentKind kind, const Vector3& p)
+	{
+		ContentItem i;
+		i.id = id;
+		i.name = id;
+		i.kind = kind;
+		i.transform.position = p;
+		return i;
+	}
+	void ComposeSpace(const ContentSceneEditor& e, GameplaySpace& result)
+	{
+		result = e.originalSpace;
+		for (ContentItem i : e.document.items)
+		{
+			i.transform = ContentWorldTransform(e, i);
+			i.enabled = ContentPlacementEnabled(e, i);
+			if (i.source == "Ground floor#0")
+			{
+				result.baseGroundEnabled = i.enabled;
+				result.baseGroundTransform = i.transform;
+			}
+			if (auto b = e.bases.find(i.source); b != e.bases.end())
+			{
+				for (const auto& ob : b->second.obstacles)
+				{
+					Vector3 low, high;
+					Bounds(i.kind == ContentKind::Obstacle ? i.halfExtents * -1.0f : ob.minimum, i.kind == ContentKind::Obstacle ? i.halfExtents : ob.maximum, i.transform.ToMatrix(), low, high);
+					result.obstacles[ob.index] = {low, high, i.enabled && i.collision, ob.groundOnly, ob.passHeight};
+				}
+			}
+			if (i.enabled && !i.templateSource.empty())
+			{
+				if (i.templateSource == "Ground floor#0")
+				{
+					result.additionalGroundFloors.push_back(i.transform);
+				}
+				if (i.collision)
+				{
+					if (auto binding = e.bases.find(i.templateSource); binding != e.bases.end())
+					{
+						for (const ContentObstacleBinding& ob : binding->second.obstacles)
+						{
+							Vector3 low, high;
+							Bounds(i.kind == ContentKind::Obstacle ? i.halfExtents * -1.0f : ob.minimum, i.kind == ContentKind::Obstacle ? i.halfExtents : ob.maximum, i.transform.ToMatrix(), low, high);
+							result.obstacles.push_back({low, high, true, ob.groundOnly, ob.passHeight});
+						}
+					}
+				}
+			}
+			if (i.kind == ContentKind::Ground)
+			{
+				for (std::size_t n = 0; n < result.groundPatches.size(); ++n)
+				{
+					if (i.source == "ground:" + std::to_string(n))
+					{
+						auto& p = result.groundPatches[n];
+						const Vector3 ext{i.halfExtents.x * i.transform.scale.x, 1, i.halfExtents.z * i.transform.scale.z};
+						p.minimum = i.transform.position - ext;
+						p.maximum = i.transform.position + ext;
+						p.startHeight = i.transform.position.y;
+						p.endHeight = p.startHeight + i.groundRise * i.transform.scale.y;
+						p.steps = i.order;
+						p.treadThickness = GroundPatch::StairTreadThickness * i.transform.scale.y;
+						if (!i.enabled)
+						{
+							p.minimum = {100000, 0, 100000};
+							p.maximum = {100001, 0, 100001};
+						}
+					}
+				}
+			}
+			if (i.enabled && i.kind == ContentKind::Ground && i.source.empty())
+			{
+				const Vector3 ext{i.halfExtents.x * i.transform.scale.x, 1, i.halfExtents.z * i.transform.scale.z};
+				result.groundPatches.push_back({i.transform.position - ext, i.transform.position + ext, i.transform.position.y, i.transform.position.y + i.groundRise * i.transform.scale.y, i.order, GroundPatch::StairTreadThickness * i.transform.scale.y});
+			}
+			if (i.enabled && i.source.empty() && i.templateSource.empty() && i.collision && (i.kind == ContentKind::Box || i.kind == ContentKind::Model || i.kind == ContentKind::Obstacle))
+			{
+				Vector3 low, high;
+				Bounds(i.collisionOffset-i.halfExtents, i.collisionOffset+i.halfExtents, i.transform.ToMatrix(), low, high);
+				result.obstacles.push_back({low, high, true,false,i.behavior==ContentBehavior::Hiding?45.0f:0.0f});
+			}
+		}
+	}
+} // namespace
+
+void BabyDollApplication::InitializeContentScene()
+{
+	if (!contentEditor)
+	{
+		contentEditor = std::make_unique<ContentSceneEditor>();
+		contentEditor->editing = openContentEditor;
+	}
+	auto& e = *contentEditor;
+	e.originalSpace = space;
+	e.originalTraversal = traversal->links;
+	ContentDocument defaults;
+	std::map<std::string, int> ordinals;
+	std::vector<bool> owned(space.obstacles.size(), false);
+	for (const auto& id : authoringRoots)
+	{
+		auto* o = world->FindGameObject(id);
+		if (!o)
+		{
+			continue;
+		}
+		ContentItem i;
+		i.source = o->GetName() + "#" + std::to_string(ordinals[o->GetName()]++);
+		i.id = "base:" + i.source;
+		i.name = o->GetName();
+		i.kind = ContentKind::Existing;
+		i.transform = o->GetComponent<TransformComponent>()->GetTransform();
+		if (o->GetName() == "Ground floor")
+		{
+			i.collision = true;
+			i.halfExtents = {2200, 1, 1800};
+		}
+		ContentBaseBinding binding;
+		binding.object = id;
+		binding.initial = i.transform;
+		if (i.name == "Ladder rail" || i.name == "Ladder rung")
+		{
+			binding.driverSource = "traversal:0";
+		}
+		if (i.name == "Doll passage")
+		{
+			binding.driverSource = "traversal:1";
+		}
+		if (i.name == "Hanging bar")
+		{
+			binding.driverSource = "traversal:2";
+		}
+		if (i.name == "Stair tread")
+		{
+			binding.driverSource = "ground:4";
+		}
+		if (i.name == "Elevator frame" || i.name == "Elevator header")
+		{
+			binding.driverSource = "Elevator floor#0";
+		}
+		if (i.name == "Upper floor around ladder opening")
+		{
+			binding.driverSource = "ground:" + i.source.substr(i.source.find_last_of('#') + 1);
+		}
+		for (int t = 0; t < 2; ++t)
+		{
+			if (tables[t]->GetGameObject() == o)
+			{
+				binding.table = t;
+			}
+		}
+		for (auto* node : Tree(*o))
+		{
+			if (auto* l = node->GetComponent<PointLightComponent>())
+			{
+				i.kind = ContentKind::PointLight;
+				i.color = l->GetColor();
+				i.intensity = l->GetIntensity();
+				i.range = l->GetRange();
+				if (auto* p = node->GetComponent<ProximityLightComponent>())
+				{
+					i.proximity = true;
+					i.darkRadius = p->GetDarkRadius();
+					i.flickerTime = p->GetFlickerTime();
+					i.intensity = p->GetBaseIntensity();
+				}
+				break;
+			}
+		}
+		Vector3 low, high;
+		Bounds({-50, -50, -50}, {50, 50, 50}, i.transform.ToMatrix(), low, high);
+		Matrix4x4 inverse;
+		i.transform.ToMatrix().GetAffineInverse(inverse);
+		for (std::size_t n = 0; n < space.obstacles.size(); ++n)
+		{
+			if (owned[n])
+			{
+				continue;
+			}
+			const auto& ob = space.obstacles[n];
+			const bool table = binding.table >= 0 && tables[binding.table]->obstacleIndex == n;
+			const float difference = (ob.minimum - low).Length() + (ob.maximum - high).Length();
+			const bool plinth = o->GetName() == "Display plinth" && std::abs((ob.minimum.x + ob.maximum.x) * 0.5f - i.transform.position.x) < 1 && std::abs((ob.minimum.z + ob.maximum.z) * 0.5f - i.transform.position.z) < 1;
+			if (table || (o == doorVisual && n == doorObstacle) || difference < 2.0f || plinth)
+			{
+				Vector3 a, b;
+				Bounds(ob.minimum, ob.maximum, inverse, a, b);
+				binding.obstacles.push_back({n, a, b, ob.groundOnly, ob.passHeight});
+				owned[n] = true;
+				i.collision = true;
+			}
+		}
+		e.bases[i.source] = std::move(binding);
+		defaults.items.push_back(std::move(i));
+	}
+	// Unmatched gameplay volumes remain explicit editable authoring objects, never hidden stale AABBs.
+	for (std::size_t n = 0; n < space.obstacles.size(); ++n)
+	{
+		if (owned[n] || n == doorObstacle || n + physicsProps.GetCount() >= space.obstacles.size())
+		{
+			continue;
+		}
+		const auto& ob = space.obstacles[n];
+		auto i = Marker("Collision " + std::to_string(n), ContentKind::Obstacle, (ob.minimum + ob.maximum) * 0.5f);
+		i.source = "obstacle:" + std::to_string(n);
+		i.halfExtents = (ob.maximum - ob.minimum) * 0.5f;
+		i.collision = true;
+		ContentBaseBinding b;
+		b.initial = i.transform;
+		if (ob.passHeight > 0)
+		{
+			b.driverSource = "traversal:1";
+		}
+		b.obstacles.push_back({n, i.halfExtents * -1.0f, i.halfExtents, ob.groundOnly, ob.passHeight});
+		e.bases[i.source] = b;
+		defaults.items.push_back(i);
+	}
+	for (std::size_t n = 0; n < space.groundPatches.size(); ++n)
+	{
+		const auto& p = space.groundPatches[n];
+		auto i = Marker("Ground " + std::to_string(n), ContentKind::Ground, {(p.minimum.x + p.maximum.x) * 0.5f, p.startHeight, (p.minimum.z + p.maximum.z) * 0.5f});
+		i.source = "ground:" + std::to_string(n);
+		i.halfExtents = {(p.maximum.x - p.minimum.x) * 0.5f, 1, (p.maximum.z - p.minimum.z) * 0.5f};
+		i.groundRise = p.endHeight - p.startHeight;
+		i.order = p.steps;
+		defaults.items.push_back(i);
+	}
+	for (std::size_t index = 0; index < e.originalTraversal.size(); ++index)
+	{
+		const TraversalLink& link = e.originalTraversal[index];
+		ContentItem item = Marker(index == 0 ? "Ladder interaction" : index == 1 ? "Crawl interaction"
+																				 : "Hanging interaction",
+								  ContentKind::Traversal, link.start);
+		item.source = "traversal:" + std::to_string(index);
+		item.id = "base:" + item.source;
+		item.respawnOffset = link.end - link.start;
+		item.range = link.width;
+		item.order = static_cast<int>(link.kind);
+		ContentBaseBinding binding;
+		binding.initial = item.transform;
+		e.bases[item.source] = binding;
+		defaults.items.push_back(item);
+	}
+	defaults.items.push_back(Marker("Player start", ContentKind::PlayerStart, {0, 0, -1100}));
+	defaults.items.push_back(Marker("Monster start", ContentKind::MonsterStart, {0, 0, 850}));
+	const auto safePatrol = [&](Vector3 point)
+	{
+		if (space.IsFree(point, 72, 296))
+		{
+			return point;
+		}
+		for (int radius = 50; radius <= 600; radius += 50)
+		{
+			for (int x = -radius; x <= radius; x += 50)
+			{
+				for (int z = -radius; z <= radius; z += 50)
+				{
+					if (std::abs(x) != radius && std::abs(z) != radius)
+					{
+						continue;
+					}
+					const auto p = point + Vector3{static_cast<float>(x), 0, static_cast<float>(z)};
+					if (space.GroundHeight(p, p.y) && space.IsFree(p, 72, 296))
+					{
+						return p;
+					}
+				}
+			}
+		}
+		return point;
+	};
+	int n = 0;
+	for (auto p : StitchBrainComponent::PatrolRoute)
+	{
+		auto i = Marker("Patrol " + std::to_string(n), ContentKind::Patrol, safePatrol(p));
+		i.order = n++;
+		defaults.items.push_back(i);
+	}
+	for (auto p : StitchBrainComponent::UpperPatrolRoute)
+	{
+		auto i = Marker("Patrol " + std::to_string(n), ContentKind::Patrol, p);
+		i.order = n++;
+		defaults.items.push_back(i);
+	}
+	auto checkpoint = Marker("Upper checkpoint", ContentKind::Checkpoint, {1300, 640, 700});
+	checkpoint.halfExtents = {200, 120, 200};
+	defaults.items.push_back(checkpoint);
+	e.original = defaults;
+	if (!e.initialized)
+	{
+		if (Paths::FindDiskPath("Editor/Content/Fonts/NotoSansCJKkr-Regular.otf"))
+		{
+			const std::shared_ptr<const Font> font = AssetManager::Get().LoadFont("Editor/Content/Fonts/NotoSansCJKkr-Regular.otf");
+			if (font && font->GetBytes().size() <= static_cast<std::size_t>((std::numeric_limits<int>::max)()))
+			{
+				const std::span<const std::byte> bytes = font->GetBytes();
+				ImFontConfig fontConfig;
+				fontConfig.FontDataOwnedByAtlas = false;
+				fontConfig.Flags |= ImFontFlags_NoLoadError;
+				if (ImFont* loadedFont = ImGui::GetIO().Fonts->AddFontFromMemoryTTF(const_cast<std::byte*>(bytes.data()), static_cast<int>(bytes.size()), 0, &fontConfig))
+				{
+					ImGui::GetIO().FontDefault = loadedFont;
+				}
+			}
+		}
+
+		e.document = defaults;
+		Paths::GetAbsolutePath("Game/Content/BabyDoll/Scenes/Gallery.scene.json", e.path);
+		std::error_code ec;
+		if (std::filesystem::exists(e.path, ec))
+		{
+			ContentDocument loaded;
+			std::string error;
+			if (LoadContentDocument(e.path, loaded, error))
+			{
+				e.document = std::move(loaded);
+				e.saved = EncodeContentDocument(e.document);
+				e.status = "Scene loaded.";
+			}
+			else
+			{
+				e.status = error + " Opened the original layout.";
+				e.editing = true;
+			}
+		}
+		e.camera.SetPosition({0, 1300, -2600});
+		e.camera.SetRotation(Quaternion::CreateFromEulerAngles({25, 0, 0}));
+		e.camera.SetClipDistances(5, 30000);
+		e.initialized = true;
+	}
+	MergeNewContentDefaults(e.document, e.original);
+	RebuildContentPreview();
+}
+
+void BabyDollApplication::RebuildContentPreview()
+{
+	auto& e = *contentEditor;
+	e.preview = std::make_unique<World>();
+	e.proxies.clear();
+	for (const auto& i : e.document.items)
+	{
+		if (!ContentPlacementEnabled(e, i))
+		{
+			continue;
+		}
+		GameObject* o = nullptr;
+		if (e.hideRoofs && (i.name.find("ceiling") != std::string::npos || i.name == "Upper floor around ladder opening" || (i.name == "Research room shell" && i.transform.scale.y < 1.0f)))
+		{
+			continue;
+		}
+		if (auto b = e.bases.find(i.templateSource.empty() ? i.source : i.templateSource); b != e.bases.end() && b->second.object.IsValid())
+		{
+			if (auto* source = world->FindGameObject(b->second.object))
+			{
+				o = CopyVisual(*e.preview, *source);
+			}
+		}
+		else if (i.kind == ContentKind::Model && !i.asset.empty())
+		{
+			if (auto prefab = VisualPrefab(i.asset))
+			{
+				o = e.preview->CreateGameObject(i.name,{});
+			}
+		}
+		else if (i.kind == ContentKind::Box)
+		{
+			o = InstantiateModel(*e.preview, boxModel, {}, {i.name, Transform{}});
+		}
+		if (!o)
+		{
+			o = e.preview->CreateGameObject(i.name, {});
+		}
+		o->SetName(i.name);
+		o->GetComponent<TransformComponent>()->SetTransform(ContentWorldTransform(e, i));
+		if (i.source.empty() && i.kind == ContentKind::PointLight && !o->GetComponent<PointLightComponent>())
+		{
+			Add<PointLightComponent>(*o);
+		}
+		if (i.source.empty() && i.kind == ContentKind::SpotLight && !o->GetComponent<SpotLightComponent>())
+		{
+			Add<SpotLightComponent>(*o);
+		}
+		if (i.kind == ContentKind::PlayerStart && playerVisual)
+		{
+			GameObject* visual = CopyVisual(*e.preview, *playerVisual, o);
+			if (visual)
+			{
+				visual->GetComponent<TransformComponent>()->SetTransform({});
+			}
+		}
+		if (i.kind == ContentKind::MonsterStart && stitchVisualObject)
+		{
+			GameObject* visual = CopyVisual(*e.preview, *stitchVisualObject, o);
+			if (visual)
+			{
+				visual->GetComponent<TransformComponent>()->SetTransform({});
+			}
+		}
+		ContentVisual(*e.preview,*o,i);
+		LightSettings(*o, i);
+		e.proxies[i.id] = o->GetObjectID();
+	}
+}
+
+bool BabyDollApplication::ApplyContentScene()
+{
+	auto& e = *contentEditor;
+	std::string error;
+	if (!ValidateContentPlay(error))
+	{
+		e.status = error;
+		e.editing = true;
+		e.testing = false;
+		return true;
+	}
+	std::vector<std::pair<int, Vector3>> ordered;
+	std::vector<TraversalLink> placedLinks;
+	monsterPlaced = false;
+	e.gameplay.clear();e.runtimeRoots.clear();
+	deletedLamps.assign(lamps.size(), false);
+	std::unordered_map<std::string, GameObject*> clones;
+	// Build copies before original placements can be hidden or marked for destruction.
+	for (const ContentItem& item : e.document.items)
+	{
+		if (item.enabled && !item.templateSource.empty())
+		{
+			const ContentBaseBinding& binding = e.bases.at(item.templateSource);
+			if (GameObject* source = world->FindGameObject(binding.object))
+			{
+				GameObject* copy = CopyVisual(*world, *source);
+				copy->SetName(item.name);
+				copy->GetComponent<TransformComponent>()->SetTransform(item.transform);
+				CopyPhysical(*source, *copy);
+				clones[item.id] = copy;
+				bool lamp = false;
+				for (GameObject* node : Tree(*source))
+				{
+					if (node->GetComponent<ProximityLightComponent>())
+					{
+						lamp = true;
+					}
+				}
+				if (lamp)
+				{
+					BindCopiedLamp(*copy, lamps, deletedLamps);
+				}
+			}
+		}
+	}
+	std::size_t copyObstacleIndex = e.originalSpace.obstacles.size();
+	for (ContentItem i : e.document.items)
+	{
+		i.transform = ContentWorldTransform(e, i);
+		i.enabled = ContentPlacementEnabled(e, i);
+		const auto b = e.bases.find(i.source);
+		if (IsContentDoor(i))
+		{
+			doorEnabled = i.enabled;
+			layout.doorPosition = i.transform.position - Vector3{0, 215, 0};
+			exitDoor->position = layout.doorPosition;
+		}
+		if (IsContentExit(i))
+		{
+			exitGoalEnabled = i.enabled;
+			exitGoalTransform = i.transform;
+			exitGoalTransform.position = i.transform.ToMatrix().TransformPoint({0, -50, 0});
+			exitGoalTransform.scale = {50 * i.transform.scale.x, 5, 50 * i.transform.scale.z};
+		}
+		if (i.source == "Ground floor#0")
+		{
+			space.baseGroundEnabled = i.enabled;
+			space.baseGroundTransform = i.transform;
+		}
+		if (!i.source.empty() && b == e.bases.end() && i.kind != ContentKind::Ground)
+		{
+			e.status = "Unknown source: " + i.source;
+			e.editing = true;
+			continue;
+		}
+		if (b != e.bases.end())
+		{
+			const auto& binding = b->second;
+			GameObject* root = world->FindGameObject(binding.object);
+			if (root)
+			{
+				e.runtimeRoots[i.id]=root->GetObjectID();
+				root->GetComponent<TransformComponent>()->SetTransform(i.transform);
+				if (root == keyVisual)
+				{
+					brassKeyEnabled = i.enabled;
+					layout.keyPosition = i.transform.position - Vector3{0, 100, 0};
+				}
+				if (root == secondKeyVisual)
+				{
+					silverKeyEnabled = i.enabled;
+					silverKeyPosition = i.transform.position - Vector3{0, 100, 0};
+				}
+				LightSettings(*root, i);
+				if (i.source.starts_with("Jolt crate#"))
+				{
+					physicsProps.SetSpawn(root->GetObjectID(), i.transform);
+				}
+				if (binding.table >= 0)
+				{
+					tables[binding.table]->center = i.transform.position;
+					deletedTables[binding.table] = !i.enabled;
+				}
+				if (!i.enabled)
+				{
+					for (auto* node : Tree(*root))
+					{
+						if (auto* mesh = node->GetComponent<StaticMeshComponent>())
+						{
+							mesh->SetStaticMesh(nullptr);
+						}
+						if (auto* sky = node->GetComponent<SkyboxComponent>())
+						{
+							sky->SetEnabled(false);
+						}
+						if (auto* light = node->GetComponent<LightComponent>())
+						{
+							light->SetEnabled(false);
+						}
+						if (auto* box = node->GetComponent<BoxColliderComponent>())
+						{
+							box->UnregisterStaticBody();
+							node->Destroy();
+						}
+						for (std::size_t k = 0; k < lamps.size(); ++k)
+						{
+							if (lamps[k]->GetGameObject() == node)
+							{
+								deletedLamps[k] = true;
+							}
+						}
+					}
+				}
+			}
+			for (const auto& ob : binding.obstacles)
+			{
+				auto& target = space.obstacles[ob.index];
+				Vector3 low, high;
+				if (i.kind == ContentKind::Obstacle)
+				{
+					Bounds(i.halfExtents * -1.0f, i.halfExtents, i.transform.ToMatrix(), low, high);
+				}
+				else
+				{
+					Bounds(ob.minimum, ob.maximum, i.transform.ToMatrix(), low, high);
+				}
+				target = {low, high, i.enabled && i.collision, ob.groundOnly, ob.passHeight};
+			}
+		}
+
+		if (!i.enabled)
+		{
+			continue;
+		}
+		if (i.kind == ContentKind::PlayerStart)
+		{
+			playerStart = i.transform.position;
+			playerStartYaw = i.transform.rotation.ToEulerAngles().yaw;
+		}
+		if (i.kind == ContentKind::MonsterStart)
+		{
+			monsterStart = i.transform.position;
+			brain->SetStartYaw(i.transform.rotation.ToEulerAngles().yaw);
+			monsterPlaced = true;
+		}
+		if (i.kind == ContentKind::Traversal)
+		{
+			TraversalLink link;
+			for (std::size_t index = 0; index < e.originalTraversal.size(); ++index)
+			{
+				if ((i.templateSource.empty() ? i.source : i.templateSource) == "traversal:" + std::to_string(index))
+				{
+					link = e.originalTraversal[index];
+				}
+			}
+			const Vector3 delta = i.transform.position - link.start;
+			link.start = i.transform.position;
+			link.end = i.transform.position + i.respawnOffset;
+			link.cameraPosition += delta;
+			link.cameraTarget += delta;
+			link.kind = static_cast<TraversalKind>((std::clamp)(i.order, 0, 2));
+			link.width = i.range;
+			placedLinks.push_back(link);
+		}
+		if (i.kind == ContentKind::Patrol)
+		{
+			ordered.push_back({i.order, i.transform.position});
+		}
+		if (i.source.empty())
+		{
+			GameObject* added = nullptr;
+			if (!i.templateSource.empty())
+			{
+				const ContentBaseBinding& binding = e.bases.at(i.templateSource);
+				const auto clone = clones.find(i.id);
+				if (clone != clones.end())
+				{
+					added = clone->second;
+				}
+				if (binding.table >= 0 && added)
+				{
+					HideTableComponent* table = Add<HideTableComponent>(*added);
+					table->center = i.transform.position;
+					table->obstacleIndex = copyObstacleIndex;
+					tables.push_back(table);
+					deletedTables.push_back(false);
+					GameObject* top = nullptr;
+					for (GameObject* node : Tree(*added))
+					{
+						if (node->GetName() == "Table top")
+						{
+							top = node;
+						}
+					}
+					if (!top)
+					{
+						return false;
+					}
+					tableVisuals.push_back(top);
+				}
+				if (added && added->GetComponent<RigidBodyComponent>())
+				{
+					physicsProps.AddAuthored(added->GetObjectID(), i.transform, copyObstacleIndex);
+				}
+				if (added)
+				{
+					LightSettings(*added, i);
+				}
+				if (i.collision)
+				{
+					copyObstacleIndex += binding.obstacles.size();
+				}
+				if(added)e.runtimeRoots[i.id]=added->GetObjectID();
+				// A standalone copied collision marker has no visual assembly.
+				if (!added && i.kind == ContentKind::Obstacle)
+				{
+					added = world->CreateGameObject(i.name, i.transform);
+				}
+				continue;
+			}
+			if (i.kind == ContentKind::Box)
+			{
+				added = Box(i.name, i.transform.position, i.transform.scale * 100.0f, {0.4f, 0.4f, 0.4f}, nullptr, false);
+			}
+			if (i.kind == ContentKind::Model && !i.asset.empty())
+			{
+				if (auto prefab = VisualPrefab(i.asset))
+				{
+					added = world->CreateGameObject(i.name,{});
+				}
+				else
+				{
+					e.status = "Missing model/prefab: " + i.asset;
+					e.editing = true;
+				}
+			}
+			if (i.kind == ContentKind::Obstacle)
+			{
+				added = world->CreateGameObject(i.name, {});
+			}
+			if (i.kind == ContentKind::PointLight || i.kind == ContentKind::SpotLight)
+			{
+				added = world->CreateGameObject(i.name, {});
+				if (i.kind == ContentKind::PointLight)
+				{
+					Add<PointLightComponent>(*added);
+				}
+				else
+				{
+					Add<SpotLightComponent>(*added);
+				}
+				if (i.proximity && i.kind == ContentKind::PointLight)
+				{
+					auto* p = Add<ProximityLightComponent>(*added);
+					lamps.push_back(p);
+					deletedLamps.push_back(false);
+				}
+			}
+			if (added)
+			{
+				e.runtimeRoots[i.id]=added->GetObjectID();
+				added->GetComponent<TransformComponent>()->SetTransform(i.transform);
+				LightSettings(*added, i);
+			}
+			if (i.collision && (i.kind == ContentKind::Box || i.kind == ContentKind::Model || i.kind == ContentKind::Obstacle))
+			{
+				Vector3 low, high;
+				Bounds(i.halfExtents * -1.0f, i.halfExtents, i.transform.ToMatrix(), low, high);
+				space.obstacles.push_back({low, high, true});
+				++copyObstacleIndex;
+				// Character and AI use GameplaySpace. Jolt registration is budgeted independently.
+				if (added)
+				{
+					auto* c = Add<BoxColliderComponent>(*added);
+					if (!c->SetLocalBox(i.collisionOffset,i.halfExtents))
+					{
+						return false;
+					}
+				}
+			}
+		}
+	}
+	ComposeSpace(e, space);
+	std::stable_sort(ordered.begin(), ordered.end(), [](const auto& a, const auto& b)
+					 { return a.first < b.first; });
+	std::vector<Vector3> route;
+	for (const auto& p : ordered)
+	{
+		route.push_back(p.second);
+	}
+	brain->SetPatrolRoute(std::move(route));
+	traversal->links = std::move(placedLinks);
+	aiEnabled = monsterPlaced;
+	BuildContentGameplay();
+	return true;
+}
+
+bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePlayer) const
+{
+	const auto& e = *contentEditor;
+	if (!ValidateContentDocument(e.document, error))
+	{
+		return false;
+	}
+	bool hasPlayer = false;
+	for (const ContentItem& item : e.document.items)
+	{
+		if (item.enabled && item.kind == ContentKind::PlayerStart)
+		{
+			hasPlayer = true;
+		}
+	}
+	if (requirePlayer && !hasPlayer)
+	{
+		error = "Place an enabled player start before Play.";
+		return false;
+	}
+	std::unordered_map<std::string, const ContentItem*> expected;
+	for (const auto& i : e.original.items)
+	{
+		if (!i.source.empty())
+		{
+			expected[i.source] = &i;
+		}
+	}
+	std::unordered_set<const GameObject*> removed;
+	std::size_t extraBodies = 0;
+	for (const auto& i : e.document.items)
+	{
+		if (!i.source.empty())
+		{
+			auto b = expected.find(i.source);
+			if (b == expected.end() || b->second->kind != i.kind)
+			{
+				error = "Unknown or incompatible base item: " + i.source;
+				return false;
+			}
+			expected.erase(b);
+			if (!ContentPlacementEnabled(e, i))
+			{
+				if (auto b = e.bases.find(i.source); b != e.bases.end())
+				{
+					if (auto* root = world->FindGameObject(b->second.object))
+					{
+						for (auto* node : Tree(*root))
+						{
+							removed.insert(node);
+						}
+					}
+				}
+			}
+		}
+		if (!i.templateSource.empty())
+		{
+			const auto source = std::find_if(e.original.items.begin(), e.original.items.end(), [&](const ContentItem& entry)
+											 { return entry.source == i.templateSource; });
+			const auto binding = e.bases.find(i.templateSource);
+			if (source == e.original.items.end() || source->kind != i.kind || binding == e.bases.end())
+			{
+				error = "Unknown copy template: " + i.templateSource;
+				return false;
+			}
+			if (i.enabled)
+			{
+				if (GameObject* root = world->FindGameObject(binding->second.object))
+				{
+					for (GameObject* node : Tree(*root))
+					{
+						if (node->GetComponent<BoxColliderComponent>())
+						{
+							++extraBodies;
+						}
+					}
+				}
+			}
+		}
+		if (!i.enabled)
+		{
+			continue;
+		}
+		if (IsContentKey(i) && i.source.empty())
+		{
+			error = "Quest key copies are not supported.";
+			return false;
+		}
+		if ((i.templateSource.empty() ? i.source : i.templateSource).starts_with("Hide table#") || IsContentKey(i) || IsContentDoor(i))
+		{
+			const auto& initial = e.bases.at(i.templateSource.empty() ? i.source : i.templateSource).initial;
+			if ((i.transform.scale - initial.scale).Length() > 0.001f || std::abs(i.transform.rotation.x) + std::abs(i.transform.rotation.y) + std::abs(i.transform.rotation.z) > 0.00001f)
+			{
+				error = std::string("This gameplay placement supports translation only: ") + i.name;
+				return false;
+			}
+		}
+		if ((i.kind == ContentKind::PlayerStart || i.kind == ContentKind::MonsterStart) && ((i.transform.scale - Vector3{1, 1, 1}).Length() > 0.001f || std::abs(i.transform.rotation.x) + std::abs(i.transform.rotation.z) > 0.00001f))
+		{
+			error = "Start markers use position and yaw only: " + i.name;
+			return false;
+		}
+		if (i.kind == ContentKind::Traversal && (i.order > 2 || (i.transform.scale - Vector3{1, 1, 1}).Length() > 0.001f || std::abs(i.transform.rotation.x) + std::abs(i.transform.rotation.y) + std::abs(i.transform.rotation.z) > 0.00001f))
+		{
+			error = "Traversal links use translation, endpoint offset and kind 0/1/2 only: " + i.name;
+			return false;
+		}
+		if (i.kind == ContentKind::Ground && std::abs(i.transform.rotation.x) + std::abs(i.transform.rotation.y) + std::abs(i.transform.rotation.z) > 0.00001f)
+		{
+			error = "Ground regions use world axes. Move/resize the region; rotation is not supported: " + i.name;
+			return false;
+		}
+		if (i.source.empty() && i.templateSource.empty() && i.collision && (i.kind == ContentKind::Box || i.kind == ContentKind::Model || i.kind == ContentKind::Obstacle))
+		{
+			++extraBodies;
+		}
+		if(i.behavior!=ContentBehavior::None&&(!i.source.empty()||!i.templateSource.empty()||(i.kind!=ContentKind::Model&&i.kind!=ContentKind::Box))){error="Attach gameplay to a standalone model or box: "+i.name;return false;}
+        if(!i.visualAsset.empty()&&(!Paths::FindDiskPath(i.visualAsset)||!AssetManager::Get().LoadPrefab(i.visualAsset))){error="Missing replacement model: "+i.visualAsset;return false;}
+        if ((i.kind == ContentKind::Model || i.kind == ContentKind::Sound) && (i.asset.empty() || !Paths::FindDiskPath(i.asset)))
+		{
+			error = "Missing asset: " + i.asset;
+			return false;
+		}
+		if (i.kind == ContentKind::Model && !AssetManager::Get().LoadPrefab(i.asset))
+		{
+			error = "Could not load model/prefab: " + i.asset;
+			return false;
+		}
+	}
+	if (!expected.empty())
+	{
+		error = "Scene is missing base items; use Enabled/Delete to remove them.";
+		return false;
+	}
+	std::size_t bodies = extraBodies;
+	for (const auto& o : world->GetGameObjects())
+	{
+		if (o->GetComponent<BoxColliderComponent>() && !removed.contains(o.get()))
+		{
+			++bodies;
+		}
+	}
+	if (bodies > 64)
+	{
+		error = "Physics budget exceeded: " + std::to_string(bodies) + " / 64 bodies. Remove collision from decorations or delete unused colliders.";
+		return false;
+	}
+	if (!requirePlayer)
+	{
+		error.clear();
+		return true;
+	}
+	GameplaySpace candidate;
+	ComposeSpace(e, candidate);
+	for (const auto& i : e.document.items)
+	{
+		if (!i.enabled)
+		{
+			continue;
+		}
+		if (i.kind == ContentKind::PlayerStart || i.kind == ContentKind::MonsterStart || i.kind == ContentKind::Checkpoint || i.kind == ContentKind::Patrol)
+		{
+			const auto p = i.kind == ContentKind::Checkpoint ? i.transform.ToMatrix().TransformPoint(i.respawnOffset) : i.transform.position;
+			const auto ground = candidate.GroundHeight(p, p.y);
+			const bool monster = i.kind == ContentKind::MonsterStart || i.kind == ContentKind::Patrol;
+			if (!ground || std::abs(*ground - p.y) > 1 || !candidate.IsFree(p, monster ? 72.0f : config.playerRadius, monster ? 296.0f : config.playerHeight))
+			{
+				error = "Position has no floor or overlaps an obstacle: " + i.name;
+				return false;
+			}
+		}
+	}
+	error.clear();
+	return true;
+}
+std::string BabyDollApplication::CheckpointPath() const
+{
+	if (!contentEditor)
+	{
+		return "Binaries/BabyDollSave/checkpoint.json";
+	}
+	return "Binaries/BabyDollSave/" + std::string(contentEditor->testing ? "editor-test-" : "scene-") + ContentFingerprint(contentEditor->document) + ".json";
+}
+void BabyDollApplication::CheckContentCheckpoints()
+{
+	if (!contentEditor || player->GetMode() != PlayerMode::Moving)
+	{
+		return;
+	}
+	for (const auto& i : contentEditor->document.items)
+	{
+		if (i.kind != ContentKind::Checkpoint || !i.enabled || contentEditor->activatedCheckpoints.contains(i.id))
+		{
+			continue;
+		}
+		Matrix4x4 inverse;
+		if (!i.transform.ToMatrix().GetAffineInverse(inverse))
+		{
+			continue;
+		}
+		const auto p = inverse.TransformPoint(player->GetPosition());
+		if (std::abs(p.x) > i.halfExtents.x || std::abs(p.y) > i.halfExtents.y || std::abs(p.z) > i.halfExtents.z)
+		{
+			continue;
+		}
+		const auto respawn = i.transform.ToMatrix().TransformPoint(i.respawnOffset);
+		const auto ground = space.GroundHeight(respawn, respawn.y);
+		if (!ground || std::abs(*ground - respawn.y) > 1 || !space.IsFree(respawn, config.playerRadius, config.playerHeight))
+		{
+			continue;
+		}
+		contentEditor->activatedCheckpoints.insert(i.id);
+		SaveCheckpoint(false);
+		checkpoint.playerPosition = respawn;
+		checkpoint.checkpointID = i.id;
+		checkpoint.facingYaw = i.transform.rotation.ToEulerAngles().yaw;
+		// SaveCheckpoint captures progress first; write the authored respawn rather than the trigger entry position.
+		checkpoint.contentRevision = ContentFingerprint(contentEditor->document);
+		std::filesystem::path path;
+		if (Paths::GetAbsolutePath(CheckpointPath(), path) && checkpointWriter)
+		{
+			checkpointWriter->Save(path, checkpoint);
+		}
+		break;
+	}
+}
+void BabyDollApplication::StopContentAudio()
+{
+	if (!contentEditor || !engine)
+	{
+		return;
+	}
+	for (auto& [key, id] : contentEditor->sounds)
+	{
+		if (id)
+		{
+			gameAudio.StopSound(*id);
+		}
+	}
+	contentEditor->sounds.clear();
+}
+void BabyDollApplication::UpdateContentAudio()
+{
+	if (!contentEditor)
+	{
+		return;
+	}
+	if (paused || inspect || !captured || progress.stage == EscapeStage::Cleared)
+	{
+		StopContentAudio();
+		return;
+	}
+	auto& system = gameAudio;
+	for (const auto& i : contentEditor->document.items)
+	{
+		if (i.enabled && i.kind == ContentKind::Sound && !i.asset.empty())
+		{
+			auto found = contentEditor->sounds.find(i.id);
+			if (found != contentEditor->sounds.end())
+			{
+				if (found->second)
+				{
+					system.SetSoundLocation(*found->second, i.transform.position);
+				}
+				continue;
+			}
+			if (auto clip = AssetManager::Get().LoadAudioClip(i.asset))
+			{
+				contentEditor->sounds[i.id] = system.PlaySoundAtLocation(clip, i.transform.position, i.minDistance, {i.volume, 1.0f, i.maxDistance, i.looping});
+			}
+		}
+	}
+}
+
+void BabyDollApplication::BuildContentGameplay()
+{
+    auto& e=*contentEditor;
+    std::size_t obstacle=e.originalSpace.obstacles.size();
+    for(ContentItem item:e.document.items)
+    {
+        item.transform=ContentWorldTransform(e,item);item.enabled=ContentPlacementEnabled(e,item);if(!item.enabled)continue;
+        std::size_t own=static_cast<std::size_t>(-1);
+        if(item.source.empty()&&!item.templateSource.empty()&&item.collision)obstacle+=e.bases.at(item.templateSource).obstacles.size();
+        if(item.source.empty()&&item.templateSource.empty()&&item.collision&&(item.kind==ContentKind::Model||item.kind==ContentKind::Box||item.kind==ContentKind::Obstacle))own=obstacle++;
+        const auto rootIt=e.runtimeRoots.find(item.id);if(rootIt==e.runtimeRoots.end())continue;
+        GameObject* root=world->FindGameObject(rootIt->second);if(!root)continue;
+        ContentVisual(*world,*root,item);
+        if(!item.visualAsset.empty())
+        {
+            for(auto* table:tables)if(table->GetGameObject()==root)table->customVisual=true;
+            if(item.source=="Storage brass key#0"&&carriedKeyVisual)ContentVisual(*world,*carriedKeyVisual,item);
+            if(item.source=="Silver key#0"&&secondCarriedKey)ContentVisual(*world,*secondCarriedKey,item);
+        }
+        if(item.behavior==ContentBehavior::None)continue;
+        ContentGameplayBinding binding;binding.item=item;binding.root=root->GetObjectID();binding.obstacle=own;
+        if(item.behavior==ContentBehavior::Door)
+        {
+            binding.door=Add<DoorComponent>(*root);binding.door->keyID=item.requiredKeyID;binding.door->useDuration=item.openSeconds;
+            binding.door->Restore({item.initiallyLocked&&item.requiredKeyID!=0,false,0});
+        }
+        if(item.behavior==ContentBehavior::Hiding)
+        {
+            auto* hide=Add<HideTableComponent>(*root);hide->authored=true;hide->customVisual=true;hide->breakable=item.breakable;hide->initialUses=item.hidingUses;
+            hide->center=item.transform.ToMatrix().TransformPoint(item.hidePoint);hide->interactionPosition=item.transform.ToMatrix().TransformPoint(item.entryPoint);hide->authoredExit=item.transform.ToMatrix().TransformPoint(item.exitPoint);hide->interactionRadius=item.interactionRadius;hide->obstacleIndex=own;
+            hide->Restore({item.hidingUses,false});binding.table=static_cast<int>(tables.size());tables.push_back(hide);tableVisuals.push_back(root);deletedTables.push_back(false);
+        }
+        if(item.behavior==ContentBehavior::Passage)
+        {
+            TraversalLink link;link.kind=static_cast<TraversalKind>(item.passageKind);link.start=item.transform.ToMatrix().TransformPoint(item.entryPoint);link.end=item.transform.ToMatrix().TransformPoint(item.exitPoint);link.width=item.interactionRadius;
+            link.cameraPosition=link.start+Vector3{0,150,-300};link.cameraTarget=(link.start+link.end)*0.5f+Vector3{0,60,0};traversal->links.push_back(link);
+        }
+        e.gameplay.push_back(binding);
+    }
+}
+bool BabyDollApplication::UseContentGameplay(int hand)
+{
+    if(!contentEditor||player->GetMode()!=PlayerMode::Moving)return false;
+    ContentGameplayBinding* selected=nullptr;float best=1e9f;
+    for(auto& binding:contentEditor->gameplay)
+    {
+        const auto& item=binding.item;
+        if(item.behavior!=ContentBehavior::Key&&item.behavior!=ContentBehavior::Door)continue;
+        if(binding.acquired)continue;
+        const Vector3 target=item.transform.ToMatrix().TransformPoint(item.entryPoint);
+        Vector3 delta=target-player->GetPosition();if(std::abs(delta.y)>180)continue;delta.y=0;const float distance=delta.Length();
+        if(distance>item.interactionRadius||distance>=best)continue;
+        if(distance>30&&(delta/distance).Dot(PrototypeMath::Direction(orbit->GetYaw()))<0.15f)continue;
+        const Vector3 origin=player->GetPosition()+Vector3{0,60,0};const Vector3 ray=target-origin;const float length=ray.Length();
+        const std::optional<std::size_t> ignored=binding.obstacle<space.obstacles.size()?std::optional<std::size_t>{binding.obstacle}:std::nullopt;
+        if(length>1&&space.CameraDistance(origin,ray/length,length,0,ignored)<length-5)continue;
+        best=distance;selected=&binding;
+    }
+    if(!selected)return false;
+    if(selected->item.behavior==ContentBehavior::Key)
+    {
+        if(inventory->Take(selected->item.keyID,hand)){selected->acquired=true;toast="Key acquired: "+selected->item.name;}
+        else toast="This hand is occupied or already holds this key type.";
+    }
+    else if(!selected->door->Use(inventory->Get(hand)))toast="Use the hand holding key ID "+std::to_string(selected->item.requiredKeyID)+".";
+    else toast=selected->door->state.targetOpen?"Door opened.":"Door closed.";
+    toastTime=2;StepContentGameplay(0);return true;
+}
+void BabyDollApplication::StepContentGameplay(float dt)
+{
+    if(!contentEditor)return;
+    for(auto& binding:contentEditor->gameplay)
+    {
+        GameObject* root=world->FindGameObject(binding.root);if(!root)continue;
+        const auto& item=binding.item;Transform transform=item.transform;
+        if(item.behavior==ContentBehavior::Key&&binding.acquired)
+        {
+            const int hand=inventory->Get(0)==item.keyID?0:inventory->Get(1)==item.keyID?1:-1;
+            root->SetParent(hand>=0?doll->GetHandAnchor(hand):nullptr);
+            if(hand>=0){transform.position={0,-32,12};transform.rotation={};}else transform.scale={0.00001f,0.00001f,0.00001f};
+        }
+        if(binding.door)
+        {
+            const bool occupied=PrototypeMath::Distance(player->GetPosition(),item.transform.position)<item.interactionRadius;
+            binding.door->Step(dt,occupied);
+            const float alpha=binding.door->state.opening;
+            transform.position=item.transform.ToMatrix().TransformPoint(item.openOffset*alpha);
+            transform.rotation=Quaternion::CreateFromRotationMatrix(
+                Matrix4x4::CreateFromQuaternion(item.transform.rotation) *
+                Matrix4x4::CreateFromQuaternion(Quaternion::CreateFromEulerAngles({0,item.openYaw*alpha,0})));
+            if(binding.obstacle<space.obstacles.size())space.obstacles[binding.obstacle].enabled=!binding.door->IsPassable();
+        }
+        if(binding.table>=0&&tables[binding.table]->IsBroken())transform.scale={0.00001f,0.00001f,0.00001f};
+        root->GetComponent<TransformComponent>()->SetTransform(transform);
+    }
+}
+void BabyDollApplication::ResetContentGameplay()
+{
+    if(!contentEditor)return;
+    for(auto& binding:contentEditor->gameplay)
+    {
+        binding.acquired=false;
+        if(auto* root=world->FindGameObject(binding.root))root->SetParent(nullptr);
+        if(binding.door)binding.door->Restore({binding.item.initiallyLocked&&binding.item.requiredKeyID!=0,false,0});
+    }
+    StepContentGameplay(0);
+}
+std::vector<ContentGameplaySnapshot> BabyDollApplication::CaptureContentGameplay() const
+{
+    std::vector<ContentGameplaySnapshot> states;if(!contentEditor)return states;
+    for(const auto& binding:contentEditor->gameplay)
+    {
+        ContentGameplaySnapshot state;state.id=binding.item.id;state.acquired=binding.acquired;
+        if(binding.door)state.door=binding.door->state;if(binding.table>=0)state.hiding=tables[binding.table]->Capture();states.push_back(state);
+    }
+    return states;
+}
+void BabyDollApplication::RestoreContentGameplay(const std::vector<ContentGameplaySnapshot>& states)
+{
+    if(!contentEditor)return;
+    ResetContentGameplay();
+    for(auto& binding:contentEditor->gameplay)for(const auto& state:states)if(binding.item.id==state.id)
+    {
+        binding.acquired=state.acquired;if(binding.door)binding.door->Restore(state.door);if(binding.table>=0)tables[binding.table]->Restore(state.hiding);
+    }
+    StepContentGameplay(0);
+}

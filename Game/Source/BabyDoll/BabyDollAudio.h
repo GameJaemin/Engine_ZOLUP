@@ -16,7 +16,7 @@
 #include <vector>
 
 class AudioClip;
-class AudioSystem;
+class BabyDollAudioSystem;
 
 struct BabyDollSoundCue
 {
@@ -64,11 +64,11 @@ struct BabyDollPendingSound
 	float remaining = 0.0f;
 };
 
-/** 게임 청각 판정과 독립적인 표현 계층이다. AudioSystem보다 먼저 Shutdown한다. */
+/** 게임 청각 판정과 독립적인 표현 계층이다. BabyDollAudioSystem보다 먼저 Shutdown한다. */
 class BabyDollAudio
 {
 public:
-	bool Initialize(AudioSystem& system);
+	bool Initialize(BabyDollAudioSystem& system);
 	void Shutdown();
 	void Reset();
 	void StopAll();
@@ -95,8 +95,8 @@ private:
 		float gain = 0.0f;
 	};
 	std::shared_ptr<const AudioClip> lampNoise;
-	std::array<LampNoiseVoice, 10> lampVoices;
-	AudioSystem* audioSystem = nullptr;
+	std::vector<LampNoiseVoice> lampVoices = std::vector<LampNoiseVoice>(10);
+	BabyDollAudioSystem* audioSystem = nullptr;
 	std::unordered_map<std::string, BabyDollSoundCue> cues;
 	std::vector<BabyDollSoundVoice> playing;
 	std::vector<BabyDollPendingSound> pending;

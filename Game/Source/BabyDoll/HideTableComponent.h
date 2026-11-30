@@ -15,6 +15,10 @@ class HideTableComponent final : public Component
 {
 public:
 	Vector3 center;
+	bool authored=false,customVisual=false,breakable=true;
+	float interactionRadius=330;
+	int initialUses=1;
+	Vector3 interactionPosition,authoredExit;
 	std::size_t obstacleIndex = 0;
 
 	void Enter(bool chasing, const Vector3& entry);

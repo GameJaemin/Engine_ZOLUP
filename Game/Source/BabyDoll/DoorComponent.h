@@ -14,6 +14,7 @@ class DoorComponent final : public Component
 {
 public:
 	int keyID = 1;
+	float useDuration=0.5f;
 	Vector3 position;
 	DoorState state;
 	bool Use(int heldItem)
@@ -38,7 +39,7 @@ public:
 		state.opening += std::clamp(target - state.opening, -deltaTime / duration, deltaTime / duration);
 	}
 	bool IsPassable() const { return state.opening >= 0.999f; }
-	void Restore(const DoorState& value) { state = value; duration = 0.5f; }
+	void Restore(const DoorState& value) { state = value; duration = useDuration; }
 private:
 	float duration = 0.5f;
 };

@@ -24,6 +24,8 @@ class PhysicsProps
 public:
 	bool Initialize(World& world, std::shared_ptr<const Model> box, GameplaySpace& space, const PrototypeConfig& config);
 	void Reset(World& world);
+	void AddAuthored(const ObjectID& objectID,const Transform& spawn,std::size_t obstacleIndex);
+	void SetSpawn(const ObjectID& objectID,const Transform& transform);
 	void SyncSpace(const World& world, GameplaySpace& space) const;
 	std::size_t GetCount() const { return bindings.size(); }
 	std::vector<Transform> Capture(const World& world) const;

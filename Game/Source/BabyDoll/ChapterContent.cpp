@@ -100,16 +100,17 @@ void BabyDollApplication::UseHand(int hand)
 	if (player->GetMode() != PlayerMode::Moving) { return; }
 	const int link = traversal->Find(player->GetPosition(),orbit->GetYaw(),&space);
 	if (link >= 0 && (traversal->links[link].kind!=TraversalKind::Bar || hand==0) && traversal->Begin(link,*player,config,&space)) { return; }
-	const Vector3 silverPosition{1200.0f,640.0f,1200.0f};
-	if (!inventory->Contains(2) && std::abs(player->GetPosition().y - silverPosition.y) < 80.0f && PrototypeMath::Distance(player->GetPosition(),silverPosition) < 150.0f)
+	if(UseContentGameplay(hand))return;
+	const Vector3 silverPosition=silverKeyPosition;
+	if (silverKeyEnabled && !inventory->Contains(2) && std::abs(player->GetPosition().y - silverPosition.y) < 80.0f && PrototypeMath::Distance(player->GetPosition(),silverPosition) < 150.0f)
 	{
-		if (inventory->Take(2,hand)) { ApplyProgressVisuals(); checkpointRequested = true; }
+		if (inventory->Take(2,hand)) { ApplyProgressVisuals(); }
 		return;
 	}
 	const int objective = FindObjectiveInteraction();
 	if (objective == 1)
 	{
-		if (inventory->Take(1,hand) && progress.TakeKey()) { ApplyProgressVisuals(); checkpointRequested = true; }
+		if (inventory->Take(1,hand) && progress.TakeKey()) { ApplyProgressVisuals(); }
 		return;
 	}
 	const auto bounds = layout.Door();
@@ -117,7 +118,7 @@ void BabyDollApplication::UseHand(int hand)
 	const Vector3 delta = nearest - player->GetPosition();
 	const float distance = PrototypeMath::Distance(nearest,player->GetPosition());
 	const bool facing = distance < 30.0f || (delta/(std::max)(distance,1.0f)).Dot(PrototypeMath::Direction(orbit->GetYaw())) > 0.15f;
-	if (std::abs(player->GetPosition().y) < 80.0f && distance <= layout.interactionDistance && facing
+	if (doorEnabled && std::abs(player->GetPosition().y) < 80.0f && distance <= layout.interactionDistance && facing
 		&& (distance < 1.0f || space.CameraDistance(player->GetPosition()+Vector3{0.0f,65.0f,0.0f},delta/distance,distance,0.0f,doorObstacle) >= distance-5.0f))
 	{
 		if (exitDoor->Use(inventory->Get(hand)))

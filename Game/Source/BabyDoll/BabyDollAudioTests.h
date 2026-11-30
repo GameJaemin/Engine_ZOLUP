@@ -4,7 +4,7 @@
 #include "ObjectSoundComponent.h"
 
 #include "AssetManager.h"
-#include "Audio/AudioSystem.h"
+#include "BabyDollAudioSystem.h"
 
 #include <algorithm>
 #include <array>
@@ -51,8 +51,8 @@ inline void RunBabyDollAudioTests(const std::function<void(bool, const char*)>& 
 	check(!steps.Advance(1000.0f, 100.0f) && !steps.Advance(1.0f, 100.0f), "teleports discard accumulated footstep distance");
 	steps.Reset();
 	check(!steps.Advance(0.0f, 0.0f), "invalid stride does not produce a sound");
-	check(!SoundPlaybackOptions{0.5f, std::numeric_limits<float>::quiet_NaN()}.IsValid(), "NaN pitch is rejected");
-	check(!SoundPlaybackOptions{1.1f, 1.0f}.IsValid() && !SoundPlaybackOptions{0.5f, 0.0f}.IsValid(), "unsafe volume and pitch are rejected");
+	check(!BabyDollPlaybackOptions{0.5f, std::numeric_limits<float>::quiet_NaN()}.IsValid(), "NaN pitch is rejected");
+	check(!BabyDollPlaybackOptions{1.1f, 1.0f}.IsValid() && !BabyDollPlaybackOptions{0.5f, 0.0f}.IsValid(), "unsafe volume and pitch are rejected");
 	BabyDollAudioFrame frame;
 	const SoundscapeMix calm = CalculateSoundscapeMix(frame, 0.0f);
 	frame.monsterState = StitchState::Chase;
@@ -96,7 +96,7 @@ inline void RunBabyDollAudioTests(const std::function<void(bool, const char*)>& 
 	const float afterOldEdge = CalculateLampNoiseGain(2.0f, 2.0f, fixture, {1001.0f, 0.0f, 0.0f}, true);
 	check(atOldEdge > 0.0f && afterOldEdge > 0.0f && std::abs(atOldEdge - afterOldEdge) < 0.001f, "crossing the old ten-meter boundary does not switch lamp audio off");
 	AssetManager assets;
-	AudioSystem silent;
+	BabyDollAudioSystem silent;
 	BabyDollAudio audio;
 	check(audio.Initialize(silent) && audio.GetCueCount() == 18, "all 18 sound cues and their WAV variants load without an output device");
 	check(!audio.Play("player_step") && !audio.Play("missing"), "unavailable output or cue fails without changing game state");
@@ -118,7 +118,7 @@ inline void RunBabyDollAudioTests(const std::function<void(bool, const char*)>& 
 inline int RunBabyDollAudioPreview()
 {
 	AssetManager assets;
-	AudioSystem system;
+	BabyDollAudioSystem system;
 	if (!system.Initialize()) { return 1; }
 	BabyDollAudio audio;
 	if (!audio.Initialize(system)) { return 2; }

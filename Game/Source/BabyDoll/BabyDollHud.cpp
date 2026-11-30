@@ -2,6 +2,7 @@
 #define NOMINMAX
 #endif
 #include "BabyDollApplication.h"
+#include "ContentSceneEditor.h"
 
 #include "HeartComponent.h"
 #include "HearingComponent.h"
@@ -243,6 +244,7 @@ void BabyDollApplication::DrawPanel()
 		pending = {};
 	}
 	ImGui::TextWrapped(soloControls ? "Alternate S and D to walk. Mouse looks; T or right-click hides / leaves." : "P1: S / R / T. P2: period / mouse. T hides; R is reserved for hand actions.");
+	if (ImGui::Button("Edit scene", ImVec2(-1.0f, 30.0f))) { SetCaptured(false); contentEditor->editing=true; contentEditor->rebuild=true; contentEditor->beginTest=false; }
 	if (ImGui::Button(inspect || gameTime == 0.0f ? "Begin escape" : "Resume", ImVec2(-1.0f, 36.0f)))
 	{
 		if (inspect) { ResetRun(); }
@@ -294,6 +296,14 @@ void BabyDollApplication::DrawPanel()
 
 void BabyDollApplication::OnGui()
 {
+	if(contentEditor && contentEditor->editing) { DrawContentEditor(); return; }
+	if(contentEditor && contentEditor->testing)
+	{
+		ImGui::SetNextWindowPos(ImVec2(ImGui::GetMainViewport()->Pos.x+12,ImGui::GetMainViewport()->Pos.y+4));
+		ImGui::Begin("Scene test",nullptr,ImGuiWindowFlags_AlwaysAutoResize|ImGuiWindowFlags_NoSavedSettings);
+		if(ImGui::Button("Stop / Return to scene")) {contentEditor->rebuild=true;contentEditor->beginTest=false;SetCaptured(false);}
+		ImGui::SameLine();ImGui::TextUnformatted("Play changes are discarded. Esc releases mouse.");ImGui::End();
+	}
 	if (!world || !player || !brain) { return; }
 	ImGuiStyle& style = ImGui::GetStyle();
 	style.WindowRounding = 12.0f;

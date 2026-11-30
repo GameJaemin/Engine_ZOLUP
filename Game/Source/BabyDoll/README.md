@@ -324,3 +324,10 @@ ZIP 전체를 풀고 `Play.cmd`를 실행한다. EXE, DXC/VC 런타임 DLL, 런�
 시작 또는 일시정지 메뉴의 Layout overview (for review)를 누르면 지붕을 치운 2m 격자 조감도가 열린다. 시뮬레이션은 일시정지 상태다. Return to gameplay view에서 원래 조명을 복원한다. GrayboxLayout.h에서 칸막이와 전등 위치를 조정하고 Prototype.json에서 주변광·방향광·전등 세기와 범위를 조정한다. 전등 근접 반응 반경은 15m다.
 
 빠른 입력이 끊기면 관측한 입력 간격에 맞춰 감속을 일찍 시작한다. 느린 교대 보행의 최소 속도와 같은 발 반복 실수는 유지한다. 카메라 방향으로 즉시 조향하고 이동 속도는 보간한다.
+
+
+## 씬에서 배치 편집
+
+시작점, 오브젝트, 라이트, 체크포인트, 공간 음향, 몬스터 순찰을 편집하는 모드는 [BabyDoll 씬 편집 안내](../../../Docs/BabyDollSceneEditor.md)를 따른다. `--editor`와 `--babydoll-editor`는 이 모드로 진입하며, 기존 범용 에셋 에디터는 `--asset-editor`로 실행한다. 배치 저장과 진행 체크포인트는 별도 파일로 관리한다.
+
+BabyDoll의 볼륨·피치·거리 제한·루프·페이드는 게임 폴더의 `BabyDollAudioSystem`, `BabyDollPlayingSound`, `BabyDollPlaybackOptions`에서 처리한다. 게임과 씬 편집기의 청취자 위치 및 재생 수명도 이 시스템이 관리한다. 엔진의 `AudioSystem`과 `PlayingSound`를 수정하지 않고, 엔진이 제공하는 `AudioClip` PCM 데이터와 기존 miniaudio 구현을 사용한다.

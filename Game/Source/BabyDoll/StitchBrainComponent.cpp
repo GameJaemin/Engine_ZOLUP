@@ -22,19 +22,20 @@ bool StitchBrainComponent::RestartPatrol(const Vector3& savedPosition, const Vec
 			}
 		};
 		// 가능하면 저장 당시 층의 순찰 지점을 사용한다.
-		if (savedPosition.y>=640.0f) { choose(UpperPatrolRoute); } else { choose(PatrolRoute); }
-		if (!spawn) { choose(PatrolRoute); choose(UpperPatrolRoute); }
+		if (savedPosition.y>=640.0f) { choose(Route(640.0f)); } else { choose(Route(0.0f)); }
+		if (!spawn) { choose(Route(0.0f)); choose(Route(640.0f)); }
 	}
 	if (!spawn) { return false; }
 	Reset(*spawn);
-	if (spawn->y>=640.0f) { destination=UpperPatrolRoute[0]; }
+	if (spawn->y>=640.0f) { destination=PatrolDestination(); }
 	return true;
 }
 
 void StitchBrainComponent::Reset(const Vector3& spawn)
 {
-	movement.Reset(spawn, 180.0f);
-	destination = PatrolRoute[0];
+	movement.Reset(spawn, startYaw);
+	patrolIndex=0;
+	destination = PatrolDestination();
 	state = StitchState::Patrol;
 	action = StitchAction::Moving;
 	stateTime = actionTime = hiddenTime = unreachableTime = 0.0f;
@@ -57,7 +58,7 @@ void StitchBrainComponent::ChangeState(StitchState nextState)
 	hiddenTime = unreachableTime = stateTime = 0.0f;
 	state = nextState;
 	BeginAction(StitchAction::Moving);
-	if (state == StitchState::Patrol) { destination = PatrolRoute[patrolIndex]; }
+	if (state == StitchState::Patrol) { destination = PatrolDestination(); }
 }
 
 void StitchBrainComponent::Roar(bool resumeChase)
@@ -153,7 +154,7 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 		if (!sameFloor && state != StitchState::Patrol) { destination = observation.playerPosition; }
 		else if (state == StitchState::Patrol && ownFloor == 1)
 		{
-			destination = UpperPatrolRoute[patrolIndex];
+			destination = PatrolDestination();
 		}
 		float targetSpeed = state == StitchState::Patrol ? config.patrolSpeed : config.chaseSpeed;
 		if (state == StitchState::Suspicious && playerDistance > 500.0f) { targetSpeed = config.suspiciousSpeed; }
@@ -170,8 +171,8 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 		movement.Stop(deltaTime, config, space);
 		if (action == StitchAction::Waiting && actionTime >= config.patrolWait)
 		{
-			patrolIndex = (patrolIndex + 1) % 4;
-			destination = PatrolRoute[patrolIndex];
+			patrolIndex = (patrolIndex + 1) % static_cast<int>((std::max)(std::size_t{1},Route(movement.GetPosition().y).size()));
+			destination = PatrolDestination();
 			movement.InvalidatePath();
 			BeginAction(StitchAction::Moving);
 		}

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "PrototypeTypes.h"
+#include "Core/Math/Transform.h"
 #include <optional>
 
 struct PrototypeObstacle
@@ -15,11 +16,13 @@ struct PrototypeObstacle
 
 struct GroundPatch
 {
+	static constexpr float StairTreadThickness = 20.0f;
 	Vector3 minimum;
 	Vector3 maximum;
 	float startHeight = 0.0f;
 	float endHeight = 0.0f;
 	int steps = 0;
+	float treadThickness = StairTreadThickness;
 	bool Contains(const Vector3& point) const { return point.x >= minimum.x && point.x <= maximum.x && point.z >= minimum.z && point.z <= maximum.z; }
 	float Height(const Vector3& point) const
 	{
@@ -34,6 +37,10 @@ class GameplaySpace
 public:
 	std::vector<PrototypeObstacle> obstacles;
 	std::vector<GroundPatch> groundPatches;
+	// The authored ground-floor group shares one visual/physics/support transform.
+	bool baseGroundEnabled = true;
+	Transform baseGroundTransform;
+	std::vector<Transform> additionalGroundFloors;
 	std::optional<float> GroundHeight(const Vector3& point, float previousHeight) const;
 	float halfWidth = 2200.0f;
 	float halfDepth = 1800.0f;

@@ -2,7 +2,7 @@
 
 #include "AssetManager.h"
 #include "Audio/AudioClip.h"
-#include "Audio/AudioSystem.h"
+#include "BabyDollAudioSystem.h"
 #include "Core/Log.h"
 #include "Paths.h"
 
@@ -14,7 +14,7 @@
 #include <iterator>
 #include <utility>
 
-bool BabyDollAudio::Initialize(AudioSystem& system)
+bool BabyDollAudio::Initialize(BabyDollAudioSystem& system)
 {
 	Shutdown();
 	std::filesystem::path path;
@@ -37,7 +37,7 @@ bool BabyDollAudio::Initialize(AudioSystem& system)
 			if (!row.HasMember(field.first) || !row[field.first].IsNumber()) { return false; }
 			*field.second = row[field.first].GetFloat();
 		}
-		if (!SoundPlaybackOptions{cue.volumeMin, cue.pitchMin}.IsValid() || !SoundPlaybackOptions{cue.volumeMax, cue.pitchMax}.IsValid()) { return false; }
+		if (!BabyDollPlaybackOptions{cue.volumeMin, cue.pitchMin}.IsValid() || !BabyDollPlaybackOptions{cue.volumeMax, cue.pitchMax}.IsValid()) { return false; }
 		if (cue.volumeMin > cue.volumeMax || cue.pitchMin > cue.pitchMax || !std::isfinite(cue.minDistanceCm) || cue.minDistanceCm <= 0.0f) { return false; }
 		if (!row.HasMember("spatial") || !row["spatial"].IsBool()) { return false; }
 		cue.spatial = row["spatial"].GetBool();
@@ -325,7 +325,7 @@ bool BabyDollAudio::StartCue(std::string_view cueID, const Vector3& position, fl
 	const bool muffled = !cue.muffledClips.empty() && (!currentFrame.sameFloor || currentFrame.occluded);
 	const std::shared_ptr<const AudioClip>& clip = muffled ? cue.muffledClips[*index] : cue.clips[*index];
 	const float startVolume = cue.looping ? 0.0f : voice.requestedVolume;
-	const SoundPlaybackOptions options{startVolume, pitch(random), cue.maxDistanceCm, cue.looping};
+	const BabyDollPlaybackOptions options{startVolume, pitch(random), cue.maxDistanceCm, cue.looping};
 	const Vector3 origin = position + Vector3{0.0f, cue.heightCm, 0.0f};
 	const std::optional<SoundID> id = cue.spatial ? audioSystem->PlaySoundAtLocation(clip, origin, cue.minDistanceCm, options) : audioSystem->PlaySound2D(clip, options);
 	if (!id) { return false; }
@@ -379,7 +379,8 @@ float BabyDollAudio::VoiceVolume(const BabyDollSoundVoice& voice) const
 
 bool BabyDollAudio::UpdateLampNoise(std::size_t index, const Vector3& position, float gain)
 {
-	if (!audioSystem || !lampNoise || index >= lampVoices.size() || !std::isfinite(gain) || gain < 0.0f || gain > 1.0f) { return false; }
+	if (!audioSystem || !lampNoise || index >= 256 || !std::isfinite(gain) || gain < 0.0f || gain > 1.0f) { return false; }
+	if(index>=lampVoices.size())lampVoices.resize(index+1);
 	LampNoiseVoice& voice = lampVoices[index];
 	if (voice.id && !audioSystem->IsSoundPlaying(*voice.id)) { voice = {}; }
 	if (!voice.id)

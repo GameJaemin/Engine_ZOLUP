@@ -16,6 +16,7 @@
 #include "BabyDollAudioTests.h"
 #include "CheckpointWriterTests.h"
 #include "SpatialAudioTests.h"
+#include "ContentSceneTests.h"
 #include "AssetManager.h"
 #include "Component/AnimationComponent.h"
 #include "Component/StaticMeshComponent.h"
@@ -53,6 +54,7 @@ namespace PrototypeTests
 		if (Paths::GetAbsolutePath("Intermediate/BabyDoll/Tests", checkpointTestDirectory)) { RunCheckpointWriterTests(checkpointTestDirectory, check); }
 		RunBabyDollAudioTests(check);
 		RunSpatialAudioTests(check);
+		if(!checkpointTestDirectory.empty())RunContentSceneTests(checkpointTestDirectory,check);
 		InputState rawInput;
 		rawInput.PressKey(Key::S);
 		rawInput.PressKey(Key::Period);

@@ -26,7 +26,7 @@ Debug 및 Release x64에서 로컬 Windows 디버거로 F5를 누르면 기본 �
 
 ## 소스와 헤더 경로
 
-프로세스 진입점은 `Game/Source/GameMain.cpp`에 둡니다. `SeonEngine.exe`를 인자 없이 직접 실행하면 BabyDoll 시작 화면이 열리고, `--editor` 인자를 주면 `EditorApplication`이 실행됩니다. 하나의 실행 프로젝트에서 `Engine/Source`, `Game/Source` 및 `Editor/Source`의 소스를 함께 빌드합니다.
+프로세스 진입점은 `Game/Source/GameMain.cpp`에 둡니다. `SeonEngine.exe`를 인자 없이 직접 실행하면 BabyDoll 시작 화면이 열리고, `--editor` 또는 `--babydoll-editor` 인자를 주면 BabyDoll 씬 편집 모드가 실행됩니다. 기존 범용 `EditorApplication`은 `--asset-editor`로 실행합니다. 편집 조작과 저장/플레이 흐름은 [BabyDoll 씬 편집](BabyDollSceneEditor.md)을 참고합니다. 하나의 실행 프로젝트에서 `Engine/Source`, `Game/Source` 및 `Editor/Source`의 소스를 함께 빌드합니다.
 
 Debug, Release의 추가 포함 디렉터리에 `$(ProjectDir)Engine\Source`와 `$(ProjectDir)Editor\Source`를 지정합니다. 엔진 공용 수학 코드는 `Engine/Source/Core/Math`에 두고, 다른 폴더에서 사용할 때는 `#include "Core/Math/Vector3.h"`처럼 소스 루트 기준 경로로 포함합니다.
 

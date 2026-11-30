@@ -9,6 +9,7 @@
 #include <Windows.h>
 #include <fstream>
 #include <iterator>
+#include <set>
 
 bool WritePrototypeCheckpoint(const std::filesystem::path& path, const PrototypeCheckpoint& state)
 {
@@ -20,6 +21,8 @@ bool WritePrototypeCheckpoint(const std::filesystem::path& path, const Prototype
 	};
 	writer.StartObject(); writer.Key("version"); writer.Int(2);
 	writer.Key("layout"); writer.String("babydoll-graybox-1");
+	writer.Key("contentRevision");writer.String(state.contentRevision.c_str());writer.Key("checkpointID");writer.String(state.checkpointID.c_str());
+	writer.Key("facingYaw");writer.Double(state.facingYaw);
 	array("player",{state.playerPosition.x,state.playerPosition.y,state.playerPosition.z,static_cast<double>(state.playerLastFoot),static_cast<double>(state.progress.stage)});
 	array("hands",{static_cast<double>(state.hands[0]),static_cast<double>(state.hands[1])});
 	array("door",{state.door.locked?1.0:0.0,state.door.targetOpen?1.0:0.0,state.door.opening});
@@ -36,7 +39,10 @@ bool WritePrototypeCheckpoint(const std::filesystem::path& path, const Prototype
 	}
 	writer.Key("tables"); writer.StartArray();
 	for (const auto& table:state.tables) { writer.StartArray(); writer.Int(table.remainingUses); writer.Bool(table.broken); writer.EndArray(); }
-	writer.EndArray(); writer.Key("props"); writer.StartArray();
+	writer.EndArray();
+    writer.Key("gameplay");writer.StartArray();
+    for(const auto& state:state.gameplay){writer.StartObject();writer.Key("id");writer.String(state.id.c_str());writer.Key("acquired");writer.Bool(state.acquired);array("door",{state.door.locked?1.0:0.0,state.door.targetOpen?1.0:0.0,state.door.opening});writer.Key("uses");writer.Int(state.hiding.remainingUses);writer.Key("broken");writer.Bool(state.hiding.broken);writer.EndObject();}
+    writer.EndArray(); writer.Key("props"); writer.StartArray();
 	for (const auto& prop:state.props)
 	{
 		writer.StartArray();
@@ -73,12 +79,15 @@ bool ReadPrototypeCheckpoint(const std::filesystem::path& path, PrototypeCheckpo
 	};
 	if (!valid("player",5)||!valid("hands",2)||!valid("door",3)||!valid("heart",5)||!valid("motion",7)||!valid("ai",11)) { return false; }
 	const auto integer=[](const rapidjson::Value& v,int low,int high) { const double n=v.GetDouble(); return n>=low&&n<=high&&std::floor(n)==n; };
-	if (!integer(d["player"][3],-1,1)||!integer(d["player"][4],0,2)||!integer(d["hands"][0],0,2)||!integer(d["hands"][1],0,2)
+	if (!integer(d["player"][3],-1,1)||!integer(d["player"][4],0,2)||!integer(d["hands"][0],0,65535)||!integer(d["hands"][1],0,65535)
 		|| !integer(d["door"][0],0,1)||!integer(d["door"][1],0,1)||d["door"][2].GetDouble()<0||d["door"][2].GetDouble()>1
-		||!integer(d["ai"][0],0,2)||!integer(d["ai"][1],0,5)||!integer(d["ai"][2],0,3)||!integer(d["ai"][7],0,1)
+		||!integer(d["ai"][0],0,2)||!integer(d["ai"][1],0,5)||!integer(d["ai"][2],0,4095)||!integer(d["ai"][7],0,1)
 		||d["heart"][0].GetDouble()<1||d["heart"][0].GetDouble()>300||!integer(d["heart"][4],0,1)
 		||!d.HasMember("sequence")||!d["sequence"].IsUint64()) { return false; }
 	PrototypeCheckpoint state;
+	if(d.HasMember("facingYaw")){if(!d["facingYaw"].IsNumber()||!std::isfinite(d["facingYaw"].GetDouble())||std::abs(d["facingYaw"].GetDouble())>360.0)return false;state.facingYaw=d["facingYaw"].GetFloat();}
+	if(d.HasMember("contentRevision")){if(!d["contentRevision"].IsString())return false;state.contentRevision=d["contentRevision"].GetString();}
+	if(d.HasMember("checkpointID")){if(!d["checkpointID"].IsString())return false;state.checkpointID=d["checkpointID"].GetString();}
 	const auto vector=[](const rapidjson::Value& a,unsigned offset=0) { return Vector3{a[offset].GetFloat(),a[offset+1].GetFloat(),a[offset+2].GetFloat()}; };
 	state.playerPosition=vector(d["player"]); state.playerLastFoot=static_cast<int>(d["player"][3].GetDouble()); state.progress.stage=static_cast<EscapeStage>(static_cast<int>(d["player"][4].GetDouble()));
 	state.hands={static_cast<int>(d["hands"][0].GetDouble()),static_cast<int>(d["hands"][1].GetDouble())};
@@ -99,11 +108,12 @@ bool ReadPrototypeCheckpoint(const std::filesystem::path& path, PrototypeCheckpo
 		if (a[11].GetDouble()>=0) { s.reaction=static_cast<StitchState>(static_cast<int>(a[11].GetDouble())); }
 		state.monster.deferredSound=s;
 	}
-	if (!d.HasMember("tables")||!d["tables"].IsArray()||d["tables"].Size()!=2||!d.HasMember("props")||!d["props"].IsArray()||d["props"].Size()>64) { return false; }
-	for (unsigned index=0;index<2;++index)
+	if (!d.HasMember("tables")||!d["tables"].IsArray()||d["tables"].Size()>64||!d.HasMember("props")||!d["props"].IsArray()||d["props"].Size()>64) { return false; }
+	state.tables.resize(d["tables"].Size());
+	for (unsigned index=0;index<d["tables"].Size();++index)
 	{
 		const auto& row=d["tables"][index];
-		if (!row.IsArray()||row.Size()!=2||!row[0].IsInt()||row[0].GetInt()<0||row[0].GetInt()>1||!row[1].IsBool()) { return false; }
+		if (!row.IsArray()||row.Size()!=2||!row[0].IsInt()||row[0].GetInt()<0||row[0].GetInt()>1000||!row[1].IsBool()) { return false; }
 		state.tables[index]={row[0].GetInt(),row[1].GetBool()};
 	}
 	for (const auto& row:d["props"].GetArray())
@@ -115,5 +125,18 @@ bool ReadPrototypeCheckpoint(const std::filesystem::path& path, PrototypeCheckpo
 		if (std::abs(norm-1.0f)>0.001f||t.scale.x<=0||t.scale.y<=0||t.scale.z<=0) { return false; }
 		state.props.push_back(t);
 	}
-	state.valid=true; output=std::move(state); return true;
+	if(d.HasMember("gameplay"))
+    {
+        if(!d["gameplay"].IsArray()||d["gameplay"].Size()>4096)return false;
+        std::set<std::string> ids;
+        for(const auto& v:d["gameplay"].GetArray())
+        {
+            if(!v.IsObject()||!v.HasMember("id")||!v["id"].IsString()||!v.HasMember("acquired")||!v["acquired"].IsBool()||!v.HasMember("door")||!v["door"].IsArray()||v["door"].Size()!=3||!v.HasMember("uses")||!v["uses"].IsInt()||v["uses"].GetInt()<0||v["uses"].GetInt()>1000||!v.HasMember("broken")||!v["broken"].IsBool())return false;
+            const auto& door=v["door"];for(const auto& n:door.GetArray())if(!n.IsNumber()||!std::isfinite(n.GetDouble()))return false;
+            if(!integer(door[0],0,1)||!integer(door[1],0,1)||door[2].GetDouble()<0||door[2].GetDouble()>1)return false;
+            ContentGameplaySnapshot item;item.id=v["id"].GetString();if(item.id.empty()||item.id.size()>256||!ids.insert(item.id).second)return false;
+            item.acquired=v["acquired"].GetBool();item.door={door[0].GetDouble()!=0,door[1].GetDouble()!=0,door[2].GetFloat()};item.hiding={v["uses"].GetInt(),v["broken"].GetBool()};state.gameplay.push_back(item);
+        }
+    }
+    state.valid=true; output=std::move(state); return true;
 }

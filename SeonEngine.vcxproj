@@ -16,6 +16,9 @@
     <ClCompile Include="Engine\Source\Core\Math\Quaternion.cpp" />
     <ClCompile Include="Engine\Source\Core\Math\Transform.cpp" />
     <ClCompile Include="Game\Source\GameMain.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\ContentScene.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\ContentSceneRuntime.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\ContentSceneEditor.cpp" />
     <ClCompile Include="Game\Source\GameApplication.cpp" />
     <ClCompile Include="Editor\Source\EditorApplication.cpp" />
     <ClCompile Include="Editor\Source\EditorAssetPicker.cpp" />
@@ -390,6 +393,10 @@
     <ClInclude Include="Game\Source\BabyDoll\SpatialAudioTests.h" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollAudioTests.h" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollApplication.h" />
+    <ClInclude Include="Game\Source\BabyDoll\ContentScene.h" />
+    <ClInclude Include="Game\Source\BabyDoll\ContentSceneEditor.h" />
+    <ClInclude Include="Game\Source\BabyDoll\ContentSceneTests.h" />
+    <ClInclude Include="Game\Source\BabyDoll\ContentSceneIntegrationTests.h" />
     <ClCompile Include="Game\Source\BabyDoll\BabyDollHud.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\GameplaySpace.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\GameplaySpace.h" />
@@ -441,5 +448,12 @@
     <ClCompile Include="Game\Source\BabyDoll\StitchVisualComponent.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\StitchVisualComponent.h" />
     <ClInclude Include="Game\Source\BabyDoll\ChapterTests.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\BabyDollAudioSystem.h" />
+    <ClCompile Include="Game\Source\BabyDoll\BabyDollAudioSystem.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\BabyDollPlayingSound.h" />
+    <ClCompile Include="Game\Source\BabyDoll\BabyDollPlayingSound.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\BabyDollPlaybackOptions.h" />
   </ItemGroup>
 </Project>

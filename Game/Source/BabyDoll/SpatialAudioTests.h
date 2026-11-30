@@ -3,8 +3,8 @@
 #include "Audio/AudioClip.h"
 #include "AssetManager.h"
 #include "SoundscapeMix.h"
-#include "Audio/PlayingSound.h"
-#include "Audio/SoundPlaybackOptions.h"
+#include "BabyDollPlayingSound.h"
+#include "BabyDollPlaybackOptions.h"
 #include "Core/Math/Vector3.h"
 
 #include <array>
@@ -44,7 +44,7 @@ inline void RunSpatialAudioTests(const std::function<void(bool, const char*)>& c
 	};
 	const std::function<std::array<double, 2>(const Vector3&)> renderAt = [&](const Vector3& position)
 	{
-		PlayingSound sound(clip, SoundID{1});
+		BabyDollPlayingSound sound(clip, SoundID{1});
 		if (!sound.Start(engine, position, 1.0f, {0.4f, 1.0f, 2000.0f})) { return std::array<double, 2>{}; }
 		return readEnergy();
 	};
@@ -62,7 +62,7 @@ inline void RunSpatialAudioTests(const std::function<void(bool, const char*)>& c
 	check(turned[0] > turned[1] * 1.5, "turning the listener reverses the perceived side");
 	ma_engine_listener_set_direction(&engine, 0, 0.0f, 0.0f, -1.0f);
 	{
-		PlayingSound moving(clip, SoundID{2});
+		BabyDollPlayingSound moving(clip, SoundID{2});
 		const bool started = moving.Start(engine, {3.0f, 0.0f, 0.0f}, 1.0f, {0.4f, 1.0f, 2000.0f});
 		readEnergy();
 		moving.SetPosition({-3.0f, 0.0f, 0.0f});
@@ -70,7 +70,7 @@ inline void RunSpatialAudioTests(const std::function<void(bool, const char*)>& c
 		check(started && moved[0] > moved[1] * 1.5, "an already-playing attached sound follows a moving source");
 	}
 	{
-		PlayingSound loop(clip, SoundID{3});
+		BabyDollPlayingSound loop(clip, SoundID{3});
 		const bool started = loop.Start(engine, {0.4f, 1.0f, 0.0f, true});
 		for (int i = 0; i < 15; ++i) { readEnergy(); }
 		const auto audible = readEnergy();
@@ -90,7 +90,7 @@ inline void RunSpatialAudioTests(const std::function<void(bool, const char*)>& c
 		check(lampClip && lampClip->GetChannelCount() == 1, "lamp noise decodes as a localized mono emitter");
 		if (lampClip)
 		{
-			PlayingSound lamp(lampClip, SoundID{4});
+			BabyDollPlayingSound lamp(lampClip, SoundID{4});
 			const bool started = lamp.Start(engine, {3.0f, 3.84f, 0.0f}, 2.0f, {0.22f, 1.0f, LampNoiseAttenuationDistanceCm, true});
 			const auto rightLamp = readEnergy();
 			ma_engine_listener_set_direction(&engine, 0, 0.0f, 0.0f, 1.0f);

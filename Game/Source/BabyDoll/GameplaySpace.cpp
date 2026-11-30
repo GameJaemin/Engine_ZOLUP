@@ -11,7 +11,15 @@ bool GameplaySpace::IsFree(const Vector3& position, float radius, float height) 
 	if (std::abs(position.x) > halfWidth - radius || std::abs(position.z) > halfDepth - radius) { return false; }
 	for(const auto& patch:groundPatches)
 	{
-		if(patch.steps>0&&patch.Contains(position)&&patch.Height(position)>position.y+25.0f) {return false;}
+		if(patch.steps<=0)continue;
+        Vector3 closest{std::clamp(position.x,patch.minimum.x,patch.maximum.x),position.y,std::clamp(position.z,patch.minimum.z,patch.maximum.z)};
+        const float dx=position.x-closest.x,dz=position.z-closest.z;
+        if(dx*dx+dz*dz>=radius*radius || patch.Height(closest)<=position.y+25.0f)continue;
+        // Support at the player's feet permits normal stair climbing. Below the flight,
+        // use the lowest tread over the body footprint as the overhead clearance.
+        closest.z=std::clamp(position.z+(patch.endHeight>=patch.startHeight?-radius:radius),patch.minimum.z,patch.maximum.z);
+        const float underside=patch.Height(closest)-patch.treadThickness;
+        if(position.y+height>underside)return false;
 	}
 	for (const PrototypeObstacle& obstacle : obstacles)
 	{
@@ -194,7 +202,24 @@ std::vector<Vector3> GameplaySpace::FindPath(const Vector3& start, const Vector3
 std::optional<float> GameplaySpace::GroundHeight(const Vector3& point, float previousHeight) const
 {
 	std::optional<float> selected;
-	if (std::abs(previousHeight) <= 25.0f) { selected = 0.0f; }
+	const auto evaluateFloor=[&](const Transform& transform)
+	{
+		const auto matrix=transform.ToMatrix();
+		const auto origin=matrix.TransformPoint({});
+		const auto normal=(matrix.TransformPoint({0,0,1})-origin).Cross(matrix.TransformPoint({1,0,0})-origin);
+		if(std::abs(normal.y)>0.00001f)
+		{
+			const float height=origin.y-(normal.x*(point.x-origin.x)+normal.z*(point.z-origin.z))/normal.y;
+			Matrix4x4 inverse;
+			if(std::abs(height-previousHeight)<=25.0f&&matrix.GetAffineInverse(inverse))
+			{
+				const auto local=inverse.TransformPoint({point.x,height,point.z});
+				if(std::abs(local.x)<=2200.0f&&std::abs(local.z)<=1800.0f&&(!selected||height>*selected))selected=height;
+			}
+		}
+	};
+	if(baseGroundEnabled)evaluateFloor(baseGroundTransform);
+	for(const Transform& transform:additionalGroundFloors)evaluateFloor(transform);
 	for (const GroundPatch& patch : groundPatches)
 	{
 		if (!patch.Contains(point)) { continue; }

@@ -36,6 +36,16 @@ bool PhysicsProps::Initialize(World& world, std::shared_ptr<const Model> box, Ga
 	return true;
 }
 
+void PhysicsProps::AddAuthored(const ObjectID& objectID,const Transform& spawn,std::size_t obstacleIndex)
+{
+	bindings.push_back({objectID,spawn,obstacleIndex});
+}
+
+void PhysicsProps::SetSpawn(const ObjectID& objectID,const Transform& transform)
+{
+	for(auto& binding:bindings)if(binding.objectID==objectID){binding.spawn=transform;return;}
+}
+
 void PhysicsProps::Reset(World& world)
 {
 	for (const PhysicsPropBinding& binding : bindings)
