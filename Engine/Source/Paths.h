@@ -44,4 +44,10 @@ namespace Paths
 
 	/** 마지막 구분 기호로 파일 경로와 하위 이름을 나눈다. 구분 기호가 없으면(파일 하나가 에셋 하나) nullopt를 반환한다. */
 	std::optional<std::pair<std::string_view, std::string_view>> SplitSubAssetPath(std::string_view path);
+
+	/**
+	 * 확장자를 뺀 파일 또는 폴더 이름 하나를 검사한다. 문제가 있으면 창에 보일 영어 이유를, 없으면 nullptr를 반환한다.
+	 * 디스크는 조회하지 않으므로 같은 이름이 이미 있는지는 호출자가 확인한다.
+	 */
+	const char* FindFileNameProblem(std::string_view name);
 }

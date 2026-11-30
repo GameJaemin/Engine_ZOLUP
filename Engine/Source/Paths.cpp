@@ -107,3 +107,26 @@ std::optional<std::pair<std::string_view, std::string_view>> Paths::SplitSubAsse
 	if (separator == std::string_view::npos) { return std::nullopt; }
 	return std::pair{ path.substr(0, separator), path.substr(separator + 1) };
 }
+
+const char* Paths::FindFileNameProblem(std::string_view name)
+{
+	if (name.empty()) { return "Enter a name."; }
+
+	// '/'와 '\\'를 막아 다른 폴더에 쓰는 일도 막는다. 제어 문자도 Windows 파일 이름에 쓸 수 없다.
+	constexpr std::string_view InvalidCharacters = "<>:\"/\\|?*";
+	for (const char character : name)
+	{
+		if (static_cast<unsigned char>(character) < 0x20 || InvalidCharacters.find(character) != std::string_view::npos)
+		{
+			return "Names cannot contain < > : \" / \\ | ? * or control characters.";
+		}
+	}
+
+	// Windows는 앞뒤 공백이나 끝의 점을 조용히 다르게 저장하므로 막는다. "."과 ".."도 여기서 걸린다.
+	if (name.front() == ' ' || name.back() == ' ' || name.back() == '.')
+	{
+		return "Names cannot start or end with a space or end with a period.";
+	}
+
+	return nullptr;
+}
