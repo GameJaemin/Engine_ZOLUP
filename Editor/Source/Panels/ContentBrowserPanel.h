@@ -23,6 +23,13 @@ enum class ContentBrowserEntryType
 	File
 };
 
+/** 콘텐츠 영역 우클릭 메뉴로 만들 수 있는 항목이다. */
+enum class ContentBrowserCreateKind
+{
+	Folder,
+	Map
+};
+
 struct ContentBrowserEntry
 {
 	// 확장자를 포함한 UTF-8 파일명 또는 폴더명.
@@ -186,6 +193,22 @@ private:
 	void DrawFolderNode(std::string_view relativePath, std::string_view displayName, std::string& outRequestedDirectory);
 
 	/**
+	 * 콘텐츠 영역 빈 곳의 우클릭 메뉴를 그린다. 타일 위에서는 열지 않는다.
+	 * 항목을 고르면 이름 창 열기만 요청한다. New Map은 Maps 폴더 안에서만 켜진다.
+	 */
+	void DrawContentContextMenu();
+
+	/** 요청된 이름 창을 열고 그린다. Create를 누르면 CreateEntry를 부르고, 실패하면 오류를 반환한다. */
+	std::error_code DrawCreatePopup();
+
+	/**
+	 * 현재 폴더에 kind의 새 항목을 만든다. 맵은 name에 .json을 붙여 빈 Level 파일로 쓴다.
+	 * outError는 오류가 없는 상태로 전달한다. 이름이 잘못됐거나 같은 이름이 있으면 아무것도 만들지 않고 실패한다.
+	 * 항목을 만들면 true를 반환한다. 이어서 현재 폴더를 새로고침하고 맵이면 새 파일을 선택하며, 이 둘의 실패는 로그만 남긴다.
+	 */
+	bool CreateEntry(ContentBrowserCreateKind kind, std::string_view name, std::error_code& outError);
+
+	/**
 	 * Game과 Engine의 Content 루트를 폴더 트리로 표시한다.
 	 * 유효한 ImGui 프레임과 폴더 영역 내부에서 호출한다.
 	 * 두 루트의 트리 순회가 끝난 뒤 요청한 폴더로 이동한다.
@@ -343,4 +366,11 @@ private:
 
 	// 널 종료 문자를 포함한 UTF-8 검색어 버퍼. 초기 상태는 빈 문자열이다.
 	std::array<char, 256> searchText{};
+
+	// 다음 DrawCreatePopup에서 이름 창을 열도록 요청한다. 비어 있으면 요청이 없다.
+	std::optional<ContentBrowserCreateKind> createPopupRequest;
+	// 열린 이름 창이 만들 항목이다.
+	ContentBrowserCreateKind createKind = ContentBrowserCreateKind::Folder;
+	// 널 종료 문자를 포함한 UTF-8 이름 버퍼다. 확장자는 넣지 않는다.
+	std::array<char, 128> createNameBuffer{};
 };
