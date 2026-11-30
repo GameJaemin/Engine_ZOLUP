@@ -935,9 +935,17 @@ void BabyDollApplication::DrawContentEditor()
 			}
 			if (i.source.empty() && i.templateSource.empty() && i.collision)
 			{
-				screen.GameplayBox(*draw, worldTransform.ToMatrix(), i.halfExtents * -1.0f, i.halfExtents, IM_COL32(255, 160, 70, 210));
+				screen.GameplayBox(*draw, worldTransform.ToMatrix(), i.collisionOffset-i.halfExtents, i.collisionOffset+i.halfExtents, IM_COL32(255, 160, 70, 210));
 			}
 		}
+        if(selected&&i.behavior!=ContentBehavior::None)
+        {
+            const auto point=[&](const Vector3& local,const char* name){const auto p=screen.Project(worldTransform.ToMatrix().TransformPoint(local));if(p){draw->AddCircleFilled(*p,6,IM_COL32(100,255,180,255));draw->AddText(ImVec2(p->x+8,p->y),IM_COL32(100,255,180,255),name);}};
+            point(i.entryPoint,"Entry");
+            if(i.behavior==ContentBehavior::Hiding)point(i.hidePoint,"Hide");
+            if(i.behavior==ContentBehavior::Hiding||i.behavior==ContentBehavior::Passage){point(i.exitPoint,"Exit");const auto a=screen.Project(worldTransform.ToMatrix().TransformPoint(i.entryPoint)),b=screen.Project(worldTransform.ToMatrix().TransformPoint(i.exitPoint));if(a&&b)draw->AddLine(*a,*b,IM_COL32(100,255,180,180),2);}
+            if(e.showBounds)screen.Ring(*draw,worldTransform.ToMatrix().TransformPoint(i.entryPoint),i.interactionRadius,tint);
+        }
 		if (i.kind == ContentKind::Checkpoint && e.showBounds && selected)
 		{
 			const auto p = screen.Project(worldTransform.ToMatrix().TransformPoint(i.respawnOffset));
@@ -1015,7 +1023,14 @@ void BabyDollApplication::DrawContentEditor()
 		const bool table = ((i->templateSource.empty() ? i->source : i->templateSource).starts_with("Hide table#") || IsContentKey(*i) || IsContentDoor(*i) || IsContentExit(*i) || i->kind == ContentKind::Traversal), start = i->kind == ContentKind::PlayerStart || i->kind == ContentKind::MonsterStart;
 		const bool locked = (e.gizmo != 0 && e.SelectionSnapshot().size() > 1) || (e.gizmo != 0 && table) || (e.gizmo == 1 && i->kind == ContentKind::Ground) || (e.gizmo == 2 && start);
 		ImGuizmo::Enable(!locked && !e.cameraControl && !ImGui::GetIO().KeyShift && !ImGui::GetIO().KeyCtrl && (overScene || ImGuizmo::IsUsing()));
-		auto matrix = ContentWorldTransform(e, *i).ToMatrix();
+		const Transform selectedTransform=ContentWorldTransform(e,*i);
+        auto matrix = selectedTransform.ToMatrix();
+        Vector3* anchor=nullptr;
+        if(e.SelectionSnapshot().size()==1&&i->behavior!=ContentBehavior::None&&e.editPoint!=0)
+        {
+            anchor=e.editPoint==1?&i->entryPoint:e.editPoint==2?&i->hidePoint:e.editPoint==3?&i->exitPoint:&i->collisionOffset;
+            matrix=Matrix4x4::CreateTranslation(selectedTransform.ToMatrix().TransformPoint(*anchor));
+        }
 		float snap[3]{e.snap, e.snap, e.snap};
 		const auto operation = e.gizmo == 0 ? ImGuizmo::TRANSLATE : e.gizmo == 1 ? (start ? ImGuizmo::ROTATE_Y : ImGuizmo::ROTATE)
 																				 : ImGuizmo::SCALE;
@@ -1030,7 +1045,8 @@ void BabyDollApplication::DrawContentEditor()
 			transformed.scale = {(std::max)(0.001f, transformed.scale.x), (std::max)(0.001f, transformed.scale.y), (std::max)(0.001f, transformed.scale.z)};
 			if (e.gizmo == 0)
 			{
-				e.MoveSelection(transformed.position - ContentWorldTransform(e, *i).position);
+				if(anchor){Matrix4x4 inverse;if(selectedTransform.ToMatrix().GetAffineInverse(inverse))*anchor=inverse.TransformPoint(transformed.position);rebuild=true;}
+                else e.MoveSelection(transformed.position - ContentWorldTransform(e, *i).position);
 			}
 			else if (e.gizmo == 1)
 			{

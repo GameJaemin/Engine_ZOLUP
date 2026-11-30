@@ -602,7 +602,8 @@ int BabyDollApplication::FindInteraction() const
 		if (deletedTables[index] || tables[index]->IsBroken()) { continue; }
 		Vector3 toTable = (tables[index]->authored?tables[index]->interactionPosition:tables[index]->center) - player->GetPosition();
 		const float distance = PrototypeMath::Length(toTable);
-		if (distance > tables[index]->interactionRadius || distance < 0.001f) { continue; }
+		if (distance > tables[index]->interactionRadius) { continue; }
+		if(distance<0.001f){if(tables[index]->authored)return static_cast<int>(index);continue;}
 		const float visibleDistance = space.CameraDistance(player->GetPosition() + Vector3{ 0.0f, 60.0f, 0.0f }, toTable / distance, distance, 0.0f,tables[index]->authored?std::optional<std::size_t>{tables[index]->obstacleIndex}:std::nullopt);
 		if (visibleDistance < distance - 5.0f) { continue; }
 		const float score = (toTable / distance).Dot(forward);

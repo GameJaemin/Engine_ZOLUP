@@ -1278,7 +1278,8 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 		{
 			++extraBodies;
 		}
-		if(i.behavior!=ContentBehavior::None&&(!i.source.empty()||!i.templateSource.empty()||(i.kind!=ContentKind::Model&&i.kind!=ContentKind::Box))){error="Attach gameplay to a standalone model or box: "+i.name;return false;}
+		if((i.behavior==ContentBehavior::Door||i.behavior==ContentBehavior::Hiding)&&!i.collision){error="Door/hiding space requires Gameplay collision: "+i.name;return false;}
+        if(i.behavior!=ContentBehavior::None&&(!i.source.empty()||!i.templateSource.empty()||(i.kind!=ContentKind::Model&&i.kind!=ContentKind::Box))){error="Attach gameplay to a standalone model or box: "+i.name;return false;}
         if(!i.visualAsset.empty()&&(!Paths::FindDiskPath(i.visualAsset)||!AssetManager::Get().LoadPrefab(i.visualAsset))){error="Missing replacement model: "+i.visualAsset;return false;}
         if ((i.kind == ContentKind::Model || i.kind == ContentKind::Sound) && (i.asset.empty() || !Paths::FindDiskPath(i.asset)))
 		{
@@ -1519,7 +1520,13 @@ void BabyDollApplication::StepContentGameplay(float dt)
         }
         if(binding.door)
         {
-            const bool occupied=PrototypeMath::Distance(player->GetPosition(),item.transform.position)<item.interactionRadius;
+            bool occupied=false;
+            if(binding.obstacle<space.obstacles.size())
+            {
+                const auto& ob=space.obstacles[binding.obstacle];const auto p=player->GetPosition();
+                const float dx=p.x-std::clamp(p.x,ob.minimum.x,ob.maximum.x),dz=p.z-std::clamp(p.z,ob.minimum.z,ob.maximum.z);
+                occupied=p.y+config.playerHeight>ob.minimum.y&&p.y<ob.maximum.y&&dx*dx+dz*dz<config.playerRadius*config.playerRadius;
+            }
             binding.door->Step(dt,occupied);
             const float alpha=binding.door->state.opening;
             transform.position=item.transform.ToMatrix().TransformPoint(item.openOffset*alpha);

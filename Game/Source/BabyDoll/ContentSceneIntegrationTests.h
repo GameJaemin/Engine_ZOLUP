@@ -36,6 +36,74 @@ struct ContentSceneIntegrationTests final : IApplication
 			++failures;
 		}
 	}
+	void CheckGameplayRegressions()
+	{
+		auto& e = *prototype.contentEditor;
+		const auto document = e.document;
+		ContentItem item;
+		item.id = "regression:gameplay";
+		item.name = "Gameplay regression";
+		item.kind = ContentKind::Box;
+		item.collision = false;
+		std::string error;
+		for (const auto behavior : {ContentBehavior::Door, ContentBehavior::Hiding})
+		{
+			item.behavior = behavior;
+			e.document = document;
+			e.document.items.push_back(item);
+			Check(!prototype.ValidateContentPlay(error) && error.find("requires Gameplay collision") != std::string::npos,
+				behavior == ContentBehavior::Door ? "authored door rejects a missing gameplay collider" : "authored hiding space rejects a missing gameplay collider");
+		}
+		e.document = document;
+
+		auto* table = prototype.tables.front();
+		const bool authored = table->authored;
+		const auto interactionPosition = table->interactionPosition;
+		table->authored = true;
+		table->interactionPosition = prototype.player->GetPosition();
+		Check(prototype.FindInteraction() == 0, "standing exactly on an authored hiding entry still permits interaction");
+		table->authored = authored;
+		table->interactionPosition = interactionPosition;
+
+		const auto playerPosition = prototype.player->GetPosition();
+		auto gameplay = std::move(e.gameplay);
+		auto* root = prototype.world->CreateGameObject("Door regression", {});
+		Check(root != nullptr, "door collision regression object initializes");
+		if (root)
+		{
+			auto component = std::make_unique<DoorComponent>();
+			auto* door = component.get();
+			root->AddComponent(std::move(component));
+			ContentGameplayBinding binding;
+			binding.item = item;
+			binding.item.behavior = ContentBehavior::Door;
+			binding.item.transform.position = {10050, 0, 10050};
+			binding.item.interactionRadius = 1000;
+			binding.root = root->GetObjectID();
+			binding.door = door;
+			binding.obstacle = prototype.space.obstacles.size();
+			prototype.space.obstacles.push_back({{10000, 0, 10000}, {10100, 200, 10100}});
+			e.gameplay = {binding};
+			const auto checkClosing = [&](const Vector3& position, bool reopens, const char* name)
+			{
+				prototype.player->Teleport(position);
+				door->Restore({false, false, 1.0f});
+				prototype.StepContentGameplay(0.01f);
+				Check(door->state.targetOpen == reopens, name);
+			};
+			checkClosing({10100 + prototype.config.playerRadius + 20, 0, 10050}, false,
+				"nearby player outside the door collider does not prevent closing");
+			checkClosing({10050, 0, 10050}, true,
+				"door reopens when the player overlaps its collision volume");
+			checkClosing({10050, 201, 10050}, false,
+				"player above the door collider does not prevent closing");
+			prototype.space.obstacles.pop_back();
+			(void)prototype.world->DestroyGameObject(root);
+			prototype.world->DestroyPendingGameObjects();
+		}
+		e.gameplay = std::move(gameplay);
+		prototype.player->Teleport(playerPosition);
+	}
 	bool OnInitialize(Engine& engine) override
 	{
 		std::setvbuf(stdout, nullptr, _IONBF, 0);
@@ -58,6 +126,7 @@ struct ContentSceneIntegrationTests final : IApplication
 		Check(prototype.space.CanTraverse({1250, 0, 0}, {1750, 0, 0}, prototype.config.playerRadius, prototype.config.playerHeight), "real map permits a ground-floor crossing under the stairs");
 		Check(!prototype.space.IsFree({1500, 0, -800}, prototype.config.playerRadius, prototype.config.playerHeight), "real staircase still blocks its low underside");
 		const auto original = e.document;
+		CheckGameplayRegressions();
 		{
 			ContentSceneEditor group;
 			ContentItem a, b;
