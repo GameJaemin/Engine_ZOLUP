@@ -18,6 +18,7 @@
     <ClCompile Include="Game\Source\GameMain.cpp" />
     <ClCompile Include="Game\Source\GameApplication.cpp" />
     <ClCompile Include="Editor\Source\EditorApplication.cpp" />
+    <ClCompile Include="Editor\Source\EditorAssetPicker.cpp" />
     <ClCompile Include="Editor\Source\EditorCamera.cpp" />
     <ClCompile Include="Editor\Source\EditorCameraController.cpp" />
     <ClCompile Include="Editor\Source\EditorSelection.cpp" />
@@ -137,6 +138,7 @@
     <ClInclude Include="Game\Source\ThirdPerson\ThirdPersonTests.h" />
     <ClInclude Include="Editor\Source\EditorApplication.h" />
     <ClInclude Include="Editor\Source\EditorAssetDragDrop.h" />
+    <ClInclude Include="Editor\Source\EditorAssetPicker.h" />
     <ClInclude Include="Editor\Source\EditorCamera.h" />
     <ClInclude Include="Editor\Source\EditorCameraController.h" />
     <ClInclude Include="Editor\Source\EditorSelection.h" />

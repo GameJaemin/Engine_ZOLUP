@@ -10,6 +10,7 @@
 #include "Core/Math/Vector2.h"
 #include "Core/Math/Vector3.h"
 #include "DataHub_Resource.h"
+#include "EditorAssetPicker.h"
 #include "EditorSelection.h"
 #include "GameObject.h"
 #include "Renderer/TextureRenderTarget2D.h"
@@ -153,9 +154,7 @@ namespace
 		}
 		else if constexpr (std::is_same_v<Value, AssetReference>)
 		{
-			// 에셋을 고르는 창이 아직 없어 지정 여부만 읽기 전용으로 보여 준다.
-			ImGui::TextDisabled("%s", edited.GetAsset() != nullptr ? "Assigned" : "None");
-			return false;
+			return DrawAssetPicker(edited);
 		}
 		else if constexpr (std::is_same_v<Value, ComponentReference>)
 		{

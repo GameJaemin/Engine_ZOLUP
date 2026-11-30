@@ -1,0 +1,155 @@
+#include "EditorAssetPicker.h"
+
+#include "AssetManager.h"
+#include "AssetReference.h"
+#include "Core/Log.h"
+#include "Mesh/StaticMesh.h"
+#include "Paths.h"
+
+#include <imgui.h>
+
+#include <algorithm>
+#include <cfloat>
+#include <cstddef>
+#include <filesystem>
+#include <format>
+#include <memory>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <system_error>
+#include <typeinfo>
+#include <utility>
+#include <vector>
+
+namespace
+{
+	// 팝업 ID다. 행마다 호출하는 쪽이 PushID로 구분하므로 이름은 하나로 둔다.
+	constexpr const char* PopupID = "AssetPicker";
+
+	struct ModelFileEntry
+	{
+		// 저장소 루트 기준 UTF-8 경로이며 구분자는 /다. LoadModel과 메시 경로의 앞부분에 그대로 쓴다.
+		std::string path;
+		// 펼쳤을 때 불러온 모델이다. 소유하지 않는다(AssetManager가 소유). 비어 있으면 아직 불러오지 않았다.
+		std::weak_ptr<const Model> model;
+		// LoadModel은 실패를 캐시하지 않으므로, 실패한 파일을 매 프레임 다시 읽지 않으려고 기록한다.
+		bool loadFailed = false;
+	};
+
+	// ImGui 팝업은 한 번에 하나만 열리므로 상태도 하나만 둔다. 팝업을 열 때 다시 채운다.
+	std::vector<ModelFileEntry> modelFiles;
+
+	/** Game/Content와 Engine/Content 아래의 .gltf 파일을 저장소 루트 기준 경로로 찾아 경로순으로 돌려준다. 읽지 못한 폴더는 로그를 남기고 건너뛴다. */
+	std::vector<ModelFileEntry> FindModelFiles()
+	{
+		std::vector<ModelFileEntry> found;
+		std::filesystem::path root;
+		if (!Paths::GetRootDirectory(root)) { return found; }
+
+		for (const char* contentFolder : { "Game/Content", "Engine/Content" })
+		{
+			std::error_code error;
+			std::filesystem::recursive_directory_iterator iterator(root / contentFolder, error);
+			const std::filesystem::recursive_directory_iterator end;
+			for (; !error && iterator != end; iterator.increment(error))
+			{
+				if (!iterator->is_regular_file(error)) { continue; }
+
+				// 저장소 루트 기준 UTF-8 경로(구분자 /)로 바꾼다.
+				const std::u8string relative = iterator->path().lexically_relative(root).generic_u8string();
+				std::string path(relative.begin(), relative.end());
+
+				// 확장자 대소문자는 Content Browser와 같은 기준(MakeAssetKey)으로 비교한다.
+				if (Paths::MakeAssetKey(path).ends_with(".gltf")) { found.push_back(ModelFileEntry{ std::move(path) }); }
+			}
+
+			if (error) { Log::Write(LogLevel::Warning, "AssetPicker", std::format("Failed to read {}: {}", contentFolder, error.message())); }
+		}
+
+		std::sort(found.begin(), found.end(), [](const ModelFileEntry& a, const ModelFileEntry& b) { return a.path < b.path; });
+		return found;
+	}
+
+	/** 메시 칸을 버튼으로 그리고, 팝업에서 glTF 파일과 그 안의 메시를 고르면 edited를 바꾸고 true를 반환한다. */
+	bool DrawStaticMeshPicker(AssetReference& edited)
+	{
+		const std::shared_ptr<const Asset>& current = edited.GetAsset();
+		// 이름 없는 메시도 있으므로 경로를 함께 보여 준다.
+		const std::string label = current == nullptr ? std::string("None") : std::format("{} ({})", current->GetName(), current->GetPath());
+
+		if (ImGui::Button(label.c_str(), ImVec2(-FLT_MIN, 0.0f)))
+		{
+			modelFiles = FindModelFiles();
+			ImGui::OpenPopup(PopupID);
+		}
+
+		// 목록이 길면 스크롤하도록 높이를 제한한다.
+		ImGui::SetNextWindowSizeConstraints(ImVec2(0.0f, 0.0f), ImVec2(FLT_MAX, 400.0f));
+		if (!ImGui::BeginPopup(PopupID)) { return false; }
+
+		bool changed = false;
+		// 팝업 안의 Selectable은 누르면 팝업을 닫는다(ImGui 기본 동작).
+		if (ImGui::Selectable("None", current == nullptr))
+		{
+			edited = AssetReference(std::shared_ptr<const StaticMesh>());
+			changed = true;
+		}
+
+		// 현재 메시가 든 파일은 팝업을 처음 열 때 펼쳐 둔다.
+		std::string_view currentFile;
+		if (current != nullptr)
+		{
+			const std::optional<std::pair<std::string_view, std::string_view>> split = Paths::SplitSubAssetPath(current->GetPath());
+			if (split.has_value()) { currentFile = split->first; }
+		}
+		const bool appearing = ImGui::IsWindowAppearing();
+
+		for (ModelFileEntry& file : modelFiles)
+		{
+			if (appearing && file.path == currentFile) { ImGui::SetNextItemOpen(true); }
+			if (!ImGui::TreeNode(file.path.c_str())) { continue; }
+
+			std::shared_ptr<const Model> model = file.model.lock();
+			if (model == nullptr && !file.loadFailed)
+			{
+				// 펼쳐서 보일 때만 불러온다. 실패 이유는 LoadModel이 로그로 남긴다.
+				model = AssetManager::Get().LoadModel(file.path);
+				file.model = model;
+				file.loadFailed = model == nullptr;
+			}
+
+			if (model == nullptr)
+			{
+				ImGui::TextDisabled("Failed to load");
+			}
+			else
+			{
+				for (std::size_t index = 0; index < model->meshes.size(); ++index)
+				{
+					const std::shared_ptr<const StaticMesh>& mesh = model->meshes[index];
+					const std::string meshLabel = std::format("[{}] {}", index, mesh->GetName());
+					if (ImGui::Selectable(meshLabel.c_str(), mesh == current))
+					{
+						edited = AssetReference(mesh);
+						changed = true;
+					}
+				}
+			}
+
+			ImGui::TreePop();
+		}
+
+		ImGui::EndPopup();
+		return changed;
+	}
+}
+
+bool DrawAssetPicker(AssetReference& edited)
+{
+	if (edited.GetType() == typeid(StaticMesh)) { return DrawStaticMeshPicker(edited); }
+
+	// 아직 고르는 창이 없는 타입은 지정 여부만 읽기 전용으로 보여 준다.
+	ImGui::TextDisabled("%s", edited.GetAsset() != nullptr ? "Assigned" : "None");
+	return false;
+}
