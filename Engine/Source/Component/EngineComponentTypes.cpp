@@ -17,6 +17,7 @@
 #include "Component/SceneCapture2DComponent.h"
 #include "Component/SkinComponent.h"
 #include "Component/SkyboxComponent.h"
+#include "Component/SkyLightComponent.h"
 #include "Component/SpotLightComponent.h"
 #include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
@@ -139,6 +140,10 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 		if (!added) { return false; }
 	}
 
+	if (registry.Register<SkyLightComponent, Component>("SkyLightComponent") == nullptr) { return false; }
+	if (!registry.AddField<SkyLightComponent>("enabled", &SkyLightComponent::IsEnabled, &SkyLightComponent::SetEnabled)) { return false; }
+	if (!registry.AddField<SkyLightComponent>("cubemap", &SkyLightComponent::GetCubemap, &SkyLightComponent::SetCubemap)) { return false; }
+	if (!registry.AddField<SkyLightComponent>("intensity", &SkyLightComponent::GetIntensity, &SkyLightComponent::SetIntensity, { .dragSpeed = 0.05f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
 
 	if (registry.Register<AnimationComponent, Component>("AnimationComponent") == nullptr) { return false; }
 	// 노드 배치표와 클립을 가진 모델이다. 원래 자세는 이 모델에서 계산하므로 따로 저장하지 않는다.

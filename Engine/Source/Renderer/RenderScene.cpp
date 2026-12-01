@@ -1,4 +1,7 @@
 #include "RenderScene.h"
+#include "Texture/BakedEnvironment.h"
+#include "Component/SkyLightComponent.h"
+#include "AssetManager.h"
 
 #include "Camera/CameraViewInfo.h"
 #include "Component/AmbientLightComponent.h"
@@ -308,6 +311,19 @@ void RenderScene::RemoveSkyboxComponent(SkyboxComponent* component)
 	std::erase(skyboxComponents, component);
 }
 
+void RenderScene::AddSkyLightComponent(SkyLightComponent* component)
+{
+	if (component == nullptr) { return; }
+	if (std::find(skyLightComponents.begin(), skyLightComponents.end(), component) != skyLightComponents.end()) { return; }
+
+	skyLightComponents.push_back(component);
+}
+
+void RenderScene::RemoveSkyLightComponent(SkyLightComponent* component)
+{
+	std::erase(skyLightComponents, component);
+}
+
 void RenderScene::AddSceneCaptureComponent(SceneCapture2DComponent* component)
 {
 	if (component == nullptr) { return; }
@@ -368,6 +384,36 @@ void RenderScene::PrepareBackground(std::uint8_t layer) const
 	Hakko::DataHub::SetLayerBackgroundColor(1.0f, 1.0f, 1.0f, 1.0f, layer);
 }
 
+void RenderScene::PrepareEnvironmentLighting(std::uint8_t layer) const
+{
+	// 0은 렌더러 기본값이다. 반사와 확산은 검정 큐브, BRDF LUT는 렌더러가 만든 기본 표가 묶인다.
+	Hakko::DataHub::Layer_IBL ibl{};
+	float intensity = 1.0f;
+	for (const SkyLightComponent* component : skyLightComponents)
+	{
+		if (!component->IsEnabled()) { continue; }
+		const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap();
+		if (cubemap == nullptr) { continue; }
+
+		// 처음 요청한 원본은 여기서 구운 파일을 읽는다. 이후에는 캐시 조회만 한다.
+		const std::shared_ptr<const BakedEnvironment> baked = AssetManager::Get().LoadBakedEnvironment(*cubemap);
+		if (baked == nullptr) { continue; }
+
+		Hakko::DataHub::TexID specularID = 0;
+		Hakko::DataHub::TexID diffuseID = 0;
+		if (!HakkoResources::PrepareBakedEnvironment(*baked, specularID, diffuseID)) { continue; }
+
+		ibl.specularTexId = specularID;
+		ibl.diffuseTexId = diffuseID;
+		intensity = component->GetIntensity();
+		break;
+	}
+
+	// 매 프레임 보내 SkyLight를 떼거나 끈 다음 프레임에 이전 값이 남지 않게 한다.
+	Hakko::DataHub::SetLayerIBL(ibl, layer);
+	Hakko::DataHub::SetLayerEnvIntensity(intensity, layer);
+}
+
 FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraViewInfo, const ViewportRect& viewport, float projectionAspectRatio, const Hakko::DataHub::ShadowAtlas& shadowAtlas, std::uint8_t layer)
 {
 	if (layer >= localLightsByLayer.size() || layer >= Hakko::DataHub::LayerList.size())
@@ -392,6 +438,7 @@ FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraVie
 	}
 
 	PrepareBackground(layer);
+	PrepareEnvironmentLighting(layer);
 	const std::optional<Vector3> directionalLightDirection = PrepareGlobalLight(layer);
 
 	if (!PrepareLocalLights(cameraViewInfo, viewMatrix, projectionAspectRatio, layer))

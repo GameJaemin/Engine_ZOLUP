@@ -16,6 +16,7 @@
 class LightComponent;
 class SceneCapture2DComponent;
 class SkyboxComponent;
+class SkyLightComponent;
 class StaticMeshComponent;
 struct CameraViewInfo;
 struct Matrix4x4;
@@ -100,6 +101,21 @@ private:
 
 	// 비소유이며 등록 순서를 유지한다. 각 컴포넌트는 소멸 시 목록에서 자신을 제거한다.
 	std::vector<SkyboxComponent*> skyboxComponents;
+
+	// 하늘빛(IBL)
+public:
+	/** IBL 후보로 추가한다. nullptr와 중복 등록은 무시한다. 할당 실패 예외는 전파한다. */
+	void AddSkyLightComponent(SkyLightComponent* component);
+
+	/** IBL 후보에서 제거한다. 등록되지 않은 대상은 무시한다. */
+	void RemoveSkyLightComponent(SkyLightComponent* component);
+
+private:
+	/** 등록 순서대로 켜진 첫 SkyLight의 구운 환경을 지정한 레이어의 IBL로 적용한다. 없거나 준비에 실패하면 IBL을 렌더러 기본값(없음)으로 되돌린다. */
+	void PrepareEnvironmentLighting(std::uint8_t layer) const;
+
+	// 비소유이며 등록 순서를 유지한다. 각 컴포넌트는 소멸 시 목록에서 자신을 제거한다.
+	std::vector<SkyLightComponent*> skyLightComponents;
 
 	// 캡처
 public:

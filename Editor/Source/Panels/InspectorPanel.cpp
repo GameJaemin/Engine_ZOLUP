@@ -3,6 +3,7 @@
 #include "Component/Component.h"
 #include "Component/ComponentTypeRegistry.h"
 #include "Component/SceneCapture2DComponent.h"
+#include "Component/SkyLightComponent.h"
 #include "Component/TransformComponent.h"
 #include "Core/Log.h"
 #include "Core/Math/EulerAngles.h"
@@ -12,8 +13,11 @@
 #include "DataHub_Resource.h"
 #include "EditorAssetPicker.h"
 #include "EditorSelection.h"
+#include "EnvironmentBake.h"
 #include "GameObject.h"
+#include "Paths.h"
 #include "Renderer/TextureRenderTarget2D.h"
+#include "Texture/TextureCube.h"
 #include "World.h"
 
 #include <imgui.h>
@@ -28,6 +32,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <type_traits>
 #include <typeinfo>
 #include <utility>
@@ -382,6 +387,7 @@ void InspectorPanel::Draw(EditorSelection& selection)
 			else if (!HasVisibleFields(*typeInfo)) { ImGui::TextDisabled("No properties"); }
 			else { didModifyWorld |= EditFieldTable(*typeInfo, *component); }
 			DrawCapturePreview(*component);
+			DrawSkyLightBake(*component);
 		}
 		ImGui::PopID();
 	}
@@ -511,4 +517,57 @@ void InspectorPanel::DrawAddComponentMenu(const GameObject& selected)
 		ImGui::EndChild();
 	}
 	ImGui::EndPopup();
+}
+
+void InspectorPanel::DrawSkyLightBake(const Component& component)
+{
+	const auto* skyLight = dynamic_cast<const SkyLightComponent*>(&component);
+	if (skyLight == nullptr) { return; }
+
+	// 원본 큐브가 없거나 코드로 만든 큐브(경로 없음)면 구울 대상이 없다.
+	const std::shared_ptr<const TextureCube>& cubemap = skyLight->GetCubemap();
+	if (cubemap == nullptr || cubemap->GetPath().empty()) { return; }
+	const std::string& sourceAssetPath = cubemap->GetPath();
+
+	// 수정 시각은 다시 확인할 신호로만 쓴다. 최신인지는 CheckBakedEnvironmentFile이 내용 해시로 판단한다.
+	std::filesystem::file_time_type sourceWriteTime{};
+	std::optional<std::filesystem::file_time_type> bakedWriteTime;
+	std::filesystem::path sourcePath;
+	if (Paths::GetAbsolutePath(sourceAssetPath, sourcePath))
+	{
+		std::error_code error;
+		const std::filesystem::file_time_type writeTime = std::filesystem::last_write_time(sourcePath, error);
+		if (!error) { sourceWriteTime = writeTime; }
+		bakedWriteTime = GetBakedEnvironmentFileWriteTime(sourcePath);
+	}
+
+	// 확인은 원본 전체를 읽으므로 경로나 두 파일의 수정 시각이 달라졌을 때만 한다.
+	if (bakedEnvironmentCheck.sourceAssetPath != sourceAssetPath || bakedEnvironmentCheck.sourceWriteTime != sourceWriteTime ||
+		bakedEnvironmentCheck.bakedWriteTime != bakedWriteTime)
+	{
+		bakedEnvironmentCheck = { sourceAssetPath, sourceWriteTime, bakedWriteTime, CheckBakedEnvironmentFile(sourceAssetPath) };
+	}
+
+	const char* statusText = "IBL: Source not found";
+	if (bakedEnvironmentCheck.status.has_value())
+	{
+		switch (*bakedEnvironmentCheck.status)
+		{
+		case BakedEnvironmentFileStatus::Missing: statusText = "IBL: Not baked"; break;
+		case BakedEnvironmentFileStatus::Stale: statusText = "IBL: Out of date"; break;
+		case BakedEnvironmentFileStatus::UpToDate: statusText = "IBL: Up to date"; break;
+		}
+	}
+	ImGui::TextUnformatted(statusText);
+
+	// 원본을 읽지 못하면 구울 수 없으므로 버튼을 잠근다.
+	ImGui::SameLine();
+	ImGui::BeginDisabled(!bakedEnvironmentCheck.status.has_value());
+	if (ImGui::Button("Bake"))
+	{
+		// 끝날 때까지 에디터가 멈춘다. 성공과 실패 모두 다음 프레임에 상태를 다시 확인하게 기억을 비운다.
+		BakeEnvironmentFile(sourceAssetPath);
+		bakedEnvironmentCheck = {};
+	}
+	ImGui::EndDisabled();
 }
