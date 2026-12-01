@@ -33,7 +33,7 @@ namespace
 		static const std::array<SavedAssetType, 4> types = { {
 			{ typeid(StaticMesh), "StaticMesh", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadStaticMesh(saved.path)); } },
 			{ typeid(Material), "Material", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadMaterial(saved.path)); } },
-			{ typeid(Texture), "Texture", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadTexture(saved.path, saved.textureFormat)); } },
+			{ typeid(Texture2D), "Texture", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadTexture2D(saved.path, saved.textureFormat)); } },
 			{ typeid(Model), "Model", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadModel(saved.path)); } },
 		} };
 		return types;
@@ -116,10 +116,10 @@ std::optional<SavedAssetReference> SaveAssetReference(const AssetReference& refe
 	// 파일 안의 번호로 가리키는 에셋만 이름을 남겨, 다시 내보낸 파일에서 번호가 바뀐 것을 알아챈다.
 	// 파일 하나가 에셋 하나면 이름이 파일 이름에서 나오므로 남기지 않는다.
 	if (Paths::SplitSubAssetPath(saved.path).has_value()) { saved.name = asset->GetName(); }
-	if (assetType->type == std::type_index(typeid(Texture)))
+	if (assetType->type == std::type_index(typeid(Texture2D)))
 	{
 		// AssetReference 생성자가 보장하므로 type이 Texture면 asset도 Texture다.
-		saved.textureFormat = static_cast<const Texture&>(*asset).GetFormat();
+		saved.textureFormat = static_cast<const Texture2D&>(*asset).GetFormat();
 	}
 
 	// 경로 모양으로 추측하지 않고, 저장한 정보로 실제로 다시 얻어 같은 객체인지 확인한다.
@@ -145,7 +145,7 @@ std::optional<AssetReference> LoadAssetReference(const SavedAssetReference& save
 
 	if (saved.path.empty()) { return AssetReference(assetType->type); }
 
-	if (assetType->type == std::type_index(typeid(Texture)) && saved.textureFormat == TextureFormat::Unknown)
+	if (assetType->type == std::type_index(typeid(Texture2D)) && saved.textureFormat == TextureFormat::Unknown)
 	{
 		LogFailure(context, std::format("texture '{}' has no format", saved.path));
 		return std::nullopt;

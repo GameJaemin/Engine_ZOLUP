@@ -337,8 +337,8 @@ void RenderScene::PrepareBackground(std::uint8_t layer) const
 	{
 		if (!component->IsEnabled()) { continue; }
 
-		const std::array<std::shared_ptr<const Texture>, 6>& faces = component->GetFaces();
-		std::array<const Texture*, 6> textureFaces{};
+		const std::array<std::shared_ptr<const Texture2D>, 6>& faces = component->GetFaces();
+		std::array<const Texture2D*, 6> textureFaces{};
 		for (std::size_t index = 0; index < faces.size(); ++index)
 		{
 			textureFaces[index] = faces[index].get();

@@ -13,7 +13,7 @@
 #include "Renderer/Material.h"
 #include "Renderer/MaterialFile.h"
 #include "Texture/ORMImageBuilder.h"
-#include "Texture/Texture.h"
+#include "Texture/Texture2D.h"
 
 #include <array>
 #include <cassert>
@@ -310,10 +310,10 @@ std::shared_ptr<const Material> AssetManager::LoadMaterialFile(std::string_view 
 	}
 
 	// 적힌 텍스처만 칸에 맞는 형식으로 불러와 바꾼다. 실패 이유는 LoadTexture가 먼저 남긴다.
-	const auto replaceTexture = [this](const std::optional<std::string>& texturePath, TextureFormat format, std::shared_ptr<const Texture>& target)
+	const auto replaceTexture = [this](const std::optional<std::string>& texturePath, TextureFormat format, std::shared_ptr<const Texture2D>& target)
 	{
 		if (!texturePath.has_value()) { return true; }
-		target = LoadTexture(*texturePath, format);
+		target = LoadTexture2D(*texturePath, format);
 		return target != nullptr;
 	};
 	const bool texturesLoaded = replaceTexture(definition.baseColorTexturePath, TextureFormat::RGBA8SRGB, parameters.baseColorTexture)
@@ -356,14 +356,14 @@ std::shared_ptr<const Material> AssetManager::CreateMaterial(const GLTFModelMate
 	if (!source.baseColorImageUri.empty())
 	{
 		// glTF 색 텍스처의 RGB는 sRGB 값이다. 같은 이미지는 LoadTexture가 캐시해 공유한다.
-		parameters.baseColorTexture = LoadTexture(MakeModelImagePath(modelDirectory, source.baseColorImageUri), TextureFormat::RGBA8SRGB);
+		parameters.baseColorTexture = LoadTexture2D(MakeModelImagePath(modelDirectory, source.baseColorImageUri), TextureFormat::RGBA8SRGB);
 		if (parameters.baseColorTexture == nullptr) { return nullptr; }
 	}
 
 	if (!source.normalImageUri.empty())
 	{
 		// 노멀 텍스처의 RGB는 색이 아니라 방향 값이라 sRGB 변환 없이 선형으로 읽는다.
-		parameters.normalTexture = LoadTexture(MakeModelImagePath(modelDirectory, source.normalImageUri), TextureFormat::RGBA8UNorm);
+		parameters.normalTexture = LoadTexture2D(MakeModelImagePath(modelDirectory, source.normalImageUri), TextureFormat::RGBA8UNorm);
 		if (parameters.normalTexture == nullptr) { return nullptr; }
 	}
 
@@ -405,7 +405,7 @@ std::shared_ptr<const Material> AssetManager::CreateMaterial(const GLTFModelMate
 	return std::make_shared<const Material>(source.name, std::move(path), std::move(parameters));
 }
 
-std::shared_ptr<const Texture> AssetManager::LoadTexture(std::string_view relativePath, TextureFormat format)
+std::shared_ptr<const Texture2D> AssetManager::LoadTexture2D(std::string_view relativePath, TextureFormat format)
 {
 	const bool isSupportedFormat = format == TextureFormat::RGBA8UNorm || format == TextureFormat::RGBA8SRGB;
 	if (!isSupportedFormat)
@@ -443,21 +443,21 @@ std::shared_ptr<const Texture> AssetManager::LoadTexture(std::string_view relati
 	const std::string assetName(assetNameUtf8.begin(), assetNameUtf8.end());
 	const std::string assetRelativePath(assetPathUtf8.begin(), assetPathUtf8.end());
 
-	Texture textureData(assetName, assetRelativePath);
+	Texture2D textureData(assetName, assetRelativePath);
 	if (!textureData.Initialize(std::move(image), format))
 	{
 		Log::Write(LogLevel::Error, "AssetManager", "Failed to initialize texture: " + std::string(relativePath));
 		return nullptr;
 	}
 
-	std::shared_ptr<const Texture> texture;
-	texture = std::make_shared<const Texture>(std::move(textureData));
+	std::shared_ptr<const Texture2D> texture;
+	texture = std::make_shared<const Texture2D>(std::move(textureData));
 
 	textures.emplace(cacheKey, texture);
 	return texture;
 }
 
-std::shared_ptr<const Texture> AssetManager::LoadORMTexture(std::string_view occlusionPath, std::string_view metallicRoughnessPath)
+std::shared_ptr<const Texture2D> AssetManager::LoadORMTexture(std::string_view occlusionPath, std::string_view metallicRoughnessPath)
 {
 	if (occlusionPath.empty() && metallicRoughnessPath.empty()) { return nullptr; }
 
@@ -520,32 +520,32 @@ std::shared_ptr<const Texture> AssetManager::LoadORMTexture(std::string_view occ
 	}
 
 	// 파일에서 다시 만들 수 없는 텍스처라 빈 경로다. 같은 입력의 재사용은 ormTextures가 맡는다.
-	Texture textureData("ORM", std::string());
+	Texture2D textureData("ORM", std::string());
 	if (!textureData.Initialize(std::move(ormImage), TextureFormat::RGBA8UNorm))
 	{
 		Log::Write(LogLevel::Error, "AssetManager", std::format("Failed to initialize ORM texture: occlusion='{}', metallicRoughness='{}'", occlusionPath, metallicRoughnessPath));
 		return nullptr;
 	}
 
-	std::shared_ptr<const Texture> texture = std::make_shared<const Texture>(std::move(textureData));
+	std::shared_ptr<const Texture2D> texture = std::make_shared<const Texture2D>(std::move(textureData));
 	ormTextures.emplace(cacheKey, texture);
 	return texture;
 }
 
-std::shared_ptr<const Texture> AssetManager::LoadEmissiveTexture(std::string_view texturePath, const Vector3& factor)
+std::shared_ptr<const Texture2D> AssetManager::LoadEmissiveTexture(std::string_view texturePath, const Vector3& factor)
 {
 	constexpr TextureFormat format = TextureFormat::RGBA8SRGB;
-	std::shared_ptr<const Texture> source;
+	std::shared_ptr<const Texture2D> source;
 	if (!texturePath.empty())
 	{
-		source = LoadTexture(texturePath, format);
+		source = LoadTexture2D(texturePath, format);
 		if (source == nullptr) { return nullptr; }
 
 		const bool usesOriginalColor = factor.x == 1.0f && factor.y == 1.0f && factor.z == 1.0f;
 		if (usesOriginalColor) { return source; }
 	}
 
-	// 같은 파일은 같은 Texture 객체로 돌려받으므로 원본은 객체 번호로 구분한다.
+	// 같은 파일은 같은 Texture2D 객체로 돌려받으므로 원본은 객체 번호로 구분한다.
 	const EmissiveTextureKey cacheKey{ source != nullptr ? source->GetInstanceID() : 0, factor.x, factor.y, factor.z };
 	const auto cachedTexture = emissiveTextures.find(cacheKey);
 	if (cachedTexture != emissiveTextures.end()) { return cachedTexture->second; }
@@ -554,7 +554,7 @@ std::shared_ptr<const Texture> AssetManager::LoadEmissiveTexture(std::string_vie
 	Image image{ 1, 1, { white, white, white, white } };
 	if (source != nullptr)
 	{
-		image = Image{ source->GetWidth(), source->GetHeight(), source->GetPixels() };
+		image = Image{ source->GetWidth(), source->GetHeight(), source->GetPixelData().pixels };
 	}
 
 	const std::array<std::byte, 256> red = MakeEmissiveChannelTable(factor.x);
@@ -568,10 +568,10 @@ std::shared_ptr<const Texture> AssetManager::LoadEmissiveTexture(std::string_vie
 	}
 
 	// 파일에서 다시 만들 수 없는 텍스처라 빈 경로다.
-	Texture textureData("Emissive", std::string());
+	Texture2D textureData("Emissive", std::string());
 	if (!textureData.Initialize(std::move(image), format)) { return nullptr; }
 
-	std::shared_ptr<const Texture> texture = std::make_shared<const Texture>(std::move(textureData));
+	std::shared_ptr<const Texture2D> texture = std::make_shared<const Texture2D>(std::move(textureData));
 	emissiveTextures.emplace(cacheKey, texture);
 	return texture;
 }

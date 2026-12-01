@@ -41,7 +41,7 @@
 #include "Prefab/Prefab.h"
 #include "Renderer/Material.h"
 #include "Renderer/RenderScene.h"
-#include "Texture/Texture.h"
+#include "Texture/Texture2D.h"
 #include "World.h"
 
 #include <imgui.h>
@@ -111,7 +111,7 @@ GameObject* BabyDollApplication::Box(const std::string& name, const Vector3& cen
 
 bool BabyDollApplication::BuildRoom()
 {
-	const auto backdrop = AssetManager::Get().LoadTexture("Game/Content/BabyDoll/Materials/GrayboxBackdrop.png", TextureFormat::RGBA8SRGB);
+	const auto backdrop = AssetManager::Get().LoadTexture2D("Game/Content/BabyDoll/Materials/GrayboxBackdrop.png", TextureFormat::RGBA8SRGB);
 	GameObject* background = world->CreateGameObject("Graybox backdrop", {});
 	if (!backdrop || !background) { return false; }
 	Attach<SkyboxComponent>(*background)->SetFaces({backdrop, backdrop, backdrop, backdrop, backdrop, backdrop});

@@ -142,7 +142,13 @@
     <ClCompile Include="Engine\Source\Mesh\StaticMesh.cpp">
       <Filter>Engine\Source\Mesh</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Source\Texture\Texture.cpp">
+    <ClCompile Include="Engine\Source\Texture\Texture2D.cpp">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Texture\TexturePixelData.cpp">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Texture\TextureCube.cpp">
       <Filter>Engine\Source\Texture</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Texture\ORMImageBuilder.cpp">
@@ -319,13 +325,13 @@
     <ClCompile Include="Engine\Source\Core\FileHelper.cpp">
       <Filter>Engine\Source\Core</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Core\Hash.cpp">
+      <Filter>Engine\Source\Core</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Core\FrameTimer.cpp">
       <Filter>Engine\Source\Core</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Core\Log.cpp">
-      <Filter>Engine\Source\Core</Filter>
-    </ClCompile>
-    <ClCompile Include="Engine\Source\Core\Hash.cpp">
       <Filter>Engine\Source\Core</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Paths.cpp">
@@ -597,7 +603,13 @@
     <ClInclude Include="Engine\Source\Mesh\StaticMesh.h">
       <Filter>Engine\Source\Mesh</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Source\Texture\Texture.h">
+    <ClInclude Include="Engine\Source\Texture\Texture2D.h">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Texture\TexturePixelData.h">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Texture\TextureCube.h">
       <Filter>Engine\Source\Texture</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Texture\ORMImageBuilder.h">
@@ -639,13 +651,13 @@
     <ClInclude Include="Engine\Source\Core\FileHelper.h">
       <Filter>Engine\Source\Core</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\Core\Hash.h">
+      <Filter>Engine\Source\Core</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\Core\FrameTimer.h">
       <Filter>Engine\Source\Core</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Core\Log.h">
-      <Filter>Engine\Source\Core</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Source\Core\Hash.h">
       <Filter>Engine\Source\Core</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Paths.h">

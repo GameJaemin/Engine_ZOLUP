@@ -25,7 +25,7 @@
 #include "AssetManager.h"
 #include "Mesh/StaticMesh.h"
 #include "Renderer/Material.h"
-#include "Texture/Texture.h"
+#include "Texture/Texture2D.h"
 
 #include <array>
 #include <cfloat>
@@ -132,7 +132,7 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 		const SkyboxFace face = faceField.face;
 		const bool added = registry.AddField<SkyboxComponent>(faceField.name,
 			[face](const SkyboxComponent& skybox) { return skybox.GetFace(face); },
-			[face](SkyboxComponent& skybox, const std::shared_ptr<const Texture>& texture) { return skybox.SetFace(face, texture); });
+			[face](SkyboxComponent& skybox, const std::shared_ptr<const Texture2D>& texture) { return skybox.SetFace(face, texture); });
 		if (!added) { return false; }
 	}
 

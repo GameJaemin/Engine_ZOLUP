@@ -6,7 +6,7 @@
 #include <string>
 
 class StaticMesh;
-class Texture;
+class Texture2D;
 class Material;
 
 namespace HakkoResources
@@ -41,7 +41,7 @@ namespace HakkoResources
 	 * 실패 시 outTextureID는 0이다. 성공은 GPU 업로드 완료를 뜻하지 않는다.
 	 * 할당 실패 예외는 전파한다.
 	 */
-	bool PrepareSkyboxTexture(const std::array<const Texture*, 6>& faces, Hakko::DataHub::TexID& outTextureID);
+	bool PrepareSkyboxTexture(const std::array<const Texture2D*, 6>& faces, Hakko::DataHub::TexID& outTextureID);
 
 	/**
 	 * DataHub 초기화 후 메인 스레드에서 호출한다. 저장소 루트 기준 경로의 픽셀 셰이더를 화면 전체 후처리용 그리기 설정으로 등록한다.

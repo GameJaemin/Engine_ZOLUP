@@ -25,19 +25,19 @@ void SkyboxComponent::OnRegister()
 	registeredRenderScene = &scene;
 }
 
-void SkyboxComponent::SetFaces(std::array<std::shared_ptr<const Texture>, 6> newFaces)
+void SkyboxComponent::SetFaces(std::array<std::shared_ptr<const Texture2D>, 6> newFaces)
 {
 	faces = std::move(newFaces);
 }
 
-std::shared_ptr<const Texture> SkyboxComponent::GetFace(SkyboxFace face) const
+std::shared_ptr<const Texture2D> SkyboxComponent::GetFace(SkyboxFace face) const
 {
 	const std::size_t index = static_cast<std::size_t>(face);
 	if (index >= faces.size()) { return nullptr; }
 	return faces[index];
 }
 
-bool SkyboxComponent::SetFace(SkyboxFace face, std::shared_ptr<const Texture> newFace)
+bool SkyboxComponent::SetFace(SkyboxFace face, std::shared_ptr<const Texture2D> newFace)
 {
 	const std::size_t index = static_cast<std::size_t>(face);
 	if (index >= faces.size()) { return false; }

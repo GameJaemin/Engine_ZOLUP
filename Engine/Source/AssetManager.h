@@ -21,7 +21,7 @@ class Font;
 class Material;
 struct Prefab;
 class StaticMesh;
-class Texture;
+class Texture2D;
 enum class TextureFormat;
 
 /**
@@ -132,7 +132,7 @@ public:
 	 * format은 RGBA8UNorm 또는 RGBA8SRGB이다. GPU 준비는 렌더링 단계에서 수행한다.
 	 * 잘못된 형식이나 로딩 실패는 nullptr를 반환하며, 경로 변환과 할당 예외는 전파한다.
 	 */
-	std::shared_ptr<const Texture> LoadTexture(std::string_view relativePath, TextureFormat format);
+	std::shared_ptr<const Texture2D> LoadTexture2D(std::string_view relativePath, TextureFormat format);
 
 private:
 	/**
@@ -141,13 +141,13 @@ private:
 	 * 두 경로가 모두 비었거나 로딩, 합성 또는 초기화에 실패하면 nullptr를 반환한다.
 	 * 만든 텍스처는 파일에서 다시 만들 수 없어 빈 경로다. 경로 변환과 할당 예외는 전파한다.
 	 */
-	std::shared_ptr<const Texture> LoadORMTexture(std::string_view occlusionPath, std::string_view metallicRoughnessPath);
+	std::shared_ptr<const Texture2D> LoadORMTexture(std::string_view occlusionPath, std::string_view metallicRoughnessPath);
 
 	/**
 	 * 원본 이미지 또는 흰색 한 픽셀에 선형 RGB 발광 계수(0~1)를 적용한 sRGB 텍스처를 준비해 공유한다.
 	 * 원본이 있고 계수가 모두 1이면 원본 텍스처를 그대로 돌려준다. 새로 만든 텍스처는 파일에서 다시 만들 수 없어 빈 경로다.
 	 */
-	std::shared_ptr<const Texture> LoadEmissiveTexture(std::string_view texturePath, const Vector3& factor);
+	std::shared_ptr<const Texture2D> LoadEmissiveTexture(std::string_view texturePath, const Vector3& factor);
 
 private:
 	// 발광 텍스처 하나를 구분하는 값이다. 원본 텍스처 객체와 곱한 계수가 같으면 같은 텍스처다.
@@ -163,10 +163,10 @@ private:
 		auto operator<=>(const EmissiveTextureKey&) const = default;
 	};
 
-	std::map<std::pair<std::string, TextureFormat>, std::shared_ptr<const Texture>> textures;
+	std::map<std::pair<std::string, TextureFormat>, std::shared_ptr<const Texture2D>> textures;
 	// 정규화한 절대 경로를 차폐, 금속성-거칠기 순서로 묶는다. 빈 키는 입력 없음이다.
-	std::map<std::pair<std::string, std::string>, std::shared_ptr<const Texture>> ormTextures;
-	std::map<EmissiveTextureKey, std::shared_ptr<const Texture>> emissiveTextures;
+	std::map<std::pair<std::string, std::string>, std::shared_ptr<const Texture2D>> ormTextures;
+	std::map<EmissiveTextureKey, std::shared_ptr<const Texture2D>> emissiveTextures;
 
 	// 폰트
 public:

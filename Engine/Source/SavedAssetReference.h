@@ -1,7 +1,7 @@
 #pragma once
 
 #include "AssetReference.h"
-#include "Texture/Texture.h"
+#include "Texture/Texture2D.h"
 
 #include <optional>
 #include <string>

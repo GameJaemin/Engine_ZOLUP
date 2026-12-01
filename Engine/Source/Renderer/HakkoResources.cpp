@@ -5,7 +5,7 @@
 #include "Mesh/StaticMesh.h"
 #include "Paths.h"
 #include "Renderer/Material.h"
-#include "Texture/Texture.h"
+#include "Texture/Texture2D.h"
 
 #include "DataHub.h"
 #include "DataHub_Interface.h"
@@ -35,7 +35,7 @@ namespace
 		return std::wstring(name.begin(), name.end());
 	}
 
-	bool PrepareTexture(const Texture& texture, Hakko::DataHub::TexID& outTextureID)
+	bool PrepareTexture(const Texture2D& texture, Hakko::DataHub::TexID& outTextureID)
 	{
 		outTextureID = 0;
 
@@ -52,7 +52,7 @@ namespace
 
 		if (texture.GetWidth() == 0 || texture.GetHeight() == 0)
 		{
-			Log::Write(LogLevel::Error, "RenderScene", "Texture dimensions must be nonzero");
+			Log::Write(LogLevel::Error, "RenderScene", "Texture2D dimensions must be nonzero");
 			return false;
 		}
 
@@ -61,23 +61,23 @@ namespace
 		const std::uint32_t maxPitch = (std::numeric_limits<std::uint32_t>::max)();
 		if (rowPitch > maxPitch)
 		{
-			Log::Write(LogLevel::Error, "RenderScene", "Texture row pitch exceeds the Hakko limit");
+			Log::Write(LogLevel::Error, "RenderScene", "Texture2D row pitch exceeds the Hakko limit");
 			return false;
 		}
 
 		const std::uint64_t slicePitch = rowPitch * texture.GetHeight();
 		if (slicePitch > maxPitch)
 		{
-			Log::Write(LogLevel::Error, "RenderScene", "Texture slice pitch exceeds the Hakko limit");
+			Log::Write(LogLevel::Error, "RenderScene", "Texture2D slice pitch exceeds the Hakko limit");
 			return false;
 		}
-		if (slicePitch != texture.GetPixels().size())
+		if (slicePitch != texture.GetPixelData().pixels.size())
 		{
-			Log::Write(LogLevel::Error, "RenderScene", "Texture pixel size does not match its dimensions");
+			Log::Write(LogLevel::Error, "RenderScene", "Texture2D pixel size does not match its dimensions");
 			return false;
 		}
 
-		// 같은 파일도 형식이 다르면 서로 다른 Texture 객체라 번호만으로 구분된다.
+		// 같은 파일도 형식이 다르면 서로 다른 Texture2D 객체라 번호만으로 구분된다.
 		const std::string hakkoName = MakeHakkoAssetName("Texture", texture);
 		const std::wstring name = ToWideName(hakkoName);
 
@@ -111,7 +111,7 @@ namespace
 		renderTexture.usage = Hakko::DataHub::TextureUsage_ReadOnly;
 
 		// 공유 CPU 에셋의 픽셀은 유지하고 업로드용 복사본을 만든다.
-		renderTexture.rawData = texture.GetPixels();
+		renderTexture.rawData = texture.GetPixelData().pixels;
 
 		// 원본 해상도의 2D 이미지 한 장이며 픽셀 배열의 처음부터 읽는다.
 		renderTexture.subresources.push_back({
@@ -218,7 +218,7 @@ bool HakkoResources::PrepareTextureProp(const Material* material, Hakko::DataHub
 	std::string name = "__DEFAULT_BASE_COLOR";
 	if (material->parameters.baseColorTexture != nullptr)
 	{
-		const Texture& texture = *material->parameters.baseColorTexture;
+		const Texture2D& texture = *material->parameters.baseColorTexture;
 		if (!PrepareTexture(texture, baseColorTextureID)) { return false; }
 		name = MakeHakkoAssetName("Texture", texture);
 	}
@@ -228,7 +228,7 @@ bool HakkoResources::PrepareTextureProp(const Material* material, Hakko::DataHub
 	Hakko::DataHub::TexID normalTextureID = RESERVED_TEX_NONE_NORMAL_ID;
 	if (material->parameters.normalTexture != nullptr)
 	{
-		const Texture& normalTexture = *material->parameters.normalTexture;
+		const Texture2D& normalTexture = *material->parameters.normalTexture;
 		if (!PrepareTexture(normalTexture, normalTextureID)) { return false; }
 		name += "|N=" + MakeHakkoAssetName("Texture", normalTexture);
 	}
@@ -239,7 +239,7 @@ bool HakkoResources::PrepareTextureProp(const Material* material, Hakko::DataHub
 	Hakko::DataHub::TexID ormTextureID = RESERVED_TEX_NONE_DIFFUSE_ID;
 	if (material->parameters.ormTexture != nullptr)
 	{
-		const Texture& ormTexture = *material->parameters.ormTexture;
+		const Texture2D& ormTexture = *material->parameters.ormTexture;
 		if (!PrepareTexture(ormTexture, ormTextureID)) { return false; }
 		name += "|O=" + MakeHakkoAssetName("Texture", ormTexture);
 	}
@@ -247,7 +247,7 @@ bool HakkoResources::PrepareTextureProp(const Material* material, Hakko::DataHub
 	Hakko::DataHub::TexID emissiveTextureID = RESERVED_TEX_NONE_EMISSION_ID;
 	if (material->parameters.emissiveTexture != nullptr)
 	{
-		const Texture& emissiveTexture = *material->parameters.emissiveTexture;
+		const Texture2D& emissiveTexture = *material->parameters.emissiveTexture;
 		if (!PrepareTexture(emissiveTexture, emissiveTextureID)) { return false; }
 		name += "|E=" + MakeHakkoAssetName("Texture", emissiveTexture);
 	}
@@ -281,11 +281,11 @@ bool HakkoResources::PrepareTextureProp(const Material* material, Hakko::DataHub
 	return true;
 }
 
-bool HakkoResources::PrepareSkyboxTexture(const std::array<const Texture*, 6>& faces, Hakko::DataHub::TexID& outTextureID)
+bool HakkoResources::PrepareSkyboxTexture(const std::array<const Texture2D*, 6>& faces, Hakko::DataHub::TexID& outTextureID)
 {
 	outTextureID = 0;
 
-	const Texture* firstFace = faces.front();
+	const Texture2D* firstFace = faces.front();
 	if (firstFace == nullptr)
 	{
 		Log::Write(LogLevel::Error, "RenderScene", "Skybox is missing the +X face");
@@ -303,7 +303,7 @@ bool HakkoResources::PrepareSkyboxTexture(const std::array<const Texture*, 6>& f
 
 	for (std::size_t index = 0; index < faces.size(); ++index)
 	{
-		const Texture* face = faces[index];
+		const Texture2D* face = faces[index];
 		if (face == nullptr ||
 			face->GetWidth() != size || face->GetHeight() != size ||
 			face->GetFormat() != format)
@@ -316,7 +316,7 @@ bool HakkoResources::PrepareSkyboxTexture(const std::array<const Texture*, 6>& f
 	// 면 순서대로 번호를 이어 붙인다. 번호는 숫자뿐이라 경계를 따로 표시할 필요가 없다.
 	// 형식은 면 텍스처 객체가 정하므로 이름에 넣지 않는다.
 	std::string skyboxName = "Asset.Skybox";
-	for (const Texture* face : faces)
+	for (const Texture2D* face : faces)
 	{
 		skyboxName += "." + std::to_string(face->GetInstanceID());
 	}
@@ -366,14 +366,14 @@ bool HakkoResources::PrepareSkyboxTexture(const std::array<const Texture*, 6>& f
 	cube.rawData.reserve(static_cast<std::size_t>(slicePitch) * faces.size());
 	cube.subresources.reserve(faces.size());
 
-	for (const Texture* face : faces)
+	for (const Texture2D* face : faces)
 	{
 		// 현재 면의 픽셀을 붙이기 전의 바이트 수가 그 면의 시작 위치다.
 		const std::size_t faceOffset = cube.rawData.size();
 		const Hakko::DataHub::SubresourceData subresource{ .offset = faceOffset, .rowPitch = faceRowPitch, .slicePitch = faceSlicePitch };
 		cube.subresources.push_back(subresource);
 
-		const std::vector<std::byte>& pixels = face->GetPixels();
+		const std::vector<std::byte>& pixels = face->GetPixelData().pixels;
 		cube.rawData.insert(cube.rawData.end(), pixels.begin(), pixels.end());
 	}
 
