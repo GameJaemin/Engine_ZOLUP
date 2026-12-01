@@ -22,6 +22,7 @@ class Material;
 struct Prefab;
 class StaticMesh;
 class Texture2D;
+class TextureCube;
 enum class TextureFormat;
 
 /**
@@ -134,6 +135,14 @@ public:
 	 */
 	std::shared_ptr<const Texture2D> LoadTexture2D(std::string_view relativePath, TextureFormat format);
 
+	/**
+	 * 저장소 루트 기준 UTF-8 경로의 Radiance HDR(.hdr) equirect 이미지를 큐브(RGBA16Float)로 바꿔 불러오며, 같은 경로는 캐시해 재사용한다.
+	 * 면 크기는 GetEquirectCubeFaceSize를 따른다. 실패하면 로그를 남기고 nullptr를 반환하며, 경로 변환과 할당 예외는 전파한다.
+	 */
+	std::shared_ptr<const TextureCube> LoadTextureCube(std::string_view relativePath);
+
+
+
 private:
 	/**
 	 * 저장소 루트 기준 UTF-8 경로의 이미지를 합쳐 선형 ORM 텍스처를 만든다.
@@ -167,7 +176,8 @@ private:
 	// 정규화한 절대 경로를 차폐, 금속성-거칠기 순서로 묶는다. 빈 키는 입력 없음이다.
 	std::map<std::pair<std::string, std::string>, std::shared_ptr<const Texture2D>> ormTextures;
 	std::map<EmissiveTextureKey, std::shared_ptr<const Texture2D>> emissiveTextures;
-
+	// 정규화한 절대 경로의 캐시 키에서 그 파일로 만든 큐브로 가는 캐시다.
+	std::unordered_map<std::string, std::shared_ptr<const TextureCube>> textureCubes;
 	// 폰트
 public:
 	/**

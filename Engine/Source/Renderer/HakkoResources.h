@@ -7,6 +7,7 @@
 
 class StaticMesh;
 class Texture2D;
+class TextureCube;
 class Material;
 
 namespace HakkoResources
@@ -34,9 +35,16 @@ namespace HakkoResources
 	bool PrepareTextureProp(const Material* material, Hakko::DataHub::TexPropID& outTexturePropID);
 
 	/**
+	 * DataHub 초기화 후 메인 스레드에서 호출한다. 큐브 에셋을 Hakko 큐브 텍스처로 등록하고 현재 ID를 출력한다.
+	 * 텍스처 해제로 ID가 바뀔 수 있으므로 프레임 사이에 저장하지 않는다. 실패하면 outTextureID는 0이다. 성공은 GPU 업로드 완료를 뜻하지 않는다.
+	 */
+	bool PrepareTextureCube(const TextureCube& cube, Hakko::DataHub::TexID& outTextureID);
+
+
+	/**
 	 * DataHub 초기화 후 메인 스레드에서 호출한다.
 	 * faces 순서는 +X, -X, +Y, -Y, +Z, -Z다.
-	 * 각 Texture는 호출이 끝날 때까지 유효해야 한다.
+	 * 각 Texture2D는 호출이 끝날 때까지 유효해야 한다.
 	 * 성공 시 현재 텍스처 ID를 출력한다. 텍스처 해제로 ID가 바뀔 수 있으므로 프레임 사이에 저장하지 않는다.
 	 * 실패 시 outTextureID는 0이다. 성공은 GPU 업로드 완료를 뜻하지 않는다.
 	 * 할당 실패 예외는 전파한다.
@@ -48,4 +56,5 @@ namespace HakkoResources
 	 * 같은 경로는 등록된 ID를 재사용한다. 성공은 셰이더 컴파일 성공을 뜻하지 않는다. 실패하면 false를 반환하고 출력값은 0이다.
 	 */
 	bool PreparePostProcessShader(const std::string& shaderPath, Hakko::DataHub::DrawPropID& outDrawPropID);
+
 }

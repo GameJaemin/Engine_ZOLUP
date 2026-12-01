@@ -6,6 +6,8 @@
 #include "Paths.h"
 #include "Renderer/Material.h"
 #include "Texture/Texture2D.h"
+#include "Texture/TextureCube.h"
+#include "Texture/TexturePixelData.h"
 
 #include "DataHub.h"
 #include "DataHub_Interface.h"
@@ -35,50 +37,98 @@ namespace
 		return std::wstring(name.begin(), name.end());
 	}
 
-	bool PrepareTexture(const Texture2D& texture, Hakko::DataHub::TexID& outTextureID)
+	/**
+	 * 픽셀 데이터를 읽기 전용 Hakko 텍스처로 옮긴다. textureType은 2D(면 1개) 또는 큐브(면 6개)이고 면 수와 맞아야 한다.
+	 * 성공하면 outTexture에 업로드용 복사본을 담는다. 실패하면 오류를 기록하고 false를 반환하며 outTexture는 바꾸지 않는다.
+	 */
+	bool MakeHakkoTexture(const TexturePixelData& data, Hakko::DataHub::TextureType textureType, Hakko::DataHub::Texture& outTexture)
 	{
-		outTextureID = 0;
+		if (!data.IsValid())
+		{
+			Log::Write(LogLevel::Error, "RenderScene", "Invalid texture pixel data");
+			return false;
+		}
 
-		const TextureFormat format = texture.GetFormat();
-		switch (format)
+		const bool is2D = textureType == Hakko::DataHub::TextureType_2D && data.faceCount == 1;
+		const bool isCube = textureType == Hakko::DataHub::TextureType_Cube && data.faceCount == 6;
+		if (!is2D && !isCube)
+		{
+			Log::Write(LogLevel::Error, "RenderScene", "Texture face count does not match its texture type");
+			return false;
+		}
+
+		Hakko::DataHub::Texture renderTexture{};
+		switch (data.format)
 		{
 		case TextureFormat::RGBA8UNorm:
+			renderTexture.data.format = Hakko::DataHub::TextureReadFormat::RGBA8_UNorm;
+			break;
 		case TextureFormat::RGBA8SRGB:
+			renderTexture.data.format = Hakko::DataHub::TextureReadFormat::RGBA8_SRGB;
+			break;
+		case TextureFormat::RGBA16Float:
+			renderTexture.data.format = Hakko::DataHub::TextureReadFormat::RGBA16_Float;
+			break;
+		case TextureFormat::RGBA32Float:
+			renderTexture.data.format = Hakko::DataHub::TextureReadFormat::RGBA32_Float;
 			break;
 		default:
 			Log::Write(LogLevel::Error, "RenderScene", "Unsupported texture format");
 			return false;
 		}
 
-		if (texture.GetWidth() == 0 || texture.GetHeight() == 0)
+		renderTexture.data.textureType = textureType;
+		renderTexture.data.width = data.width;
+		renderTexture.data.height = data.height;
+		renderTexture.data.depth = 1;
+		renderTexture.data.mipLevels = data.mipLevels;
+		renderTexture.data.arraySize = data.faceCount;
+		renderTexture.usage = Hakko::DataHub::TextureUsage_ReadOnly;
+
+		// Hakko는 면마다 밉 0부터 차례로 받는다. TexturePixelData의 배치와 같은 순서라 위치만 옮겨 적는다.
+		// 행 바이트 수는 IsValid가 uint32 범위를 보장하고, 한 장의 바이트 수는 Hakko 한계를 여기서 확인한다.
+		constexpr std::size_t maxPitch = (std::numeric_limits<std::uint32_t>::max)();
+		renderTexture.subresources.reserve(static_cast<std::size_t>(data.faceCount) * data.mipLevels);
+		for (std::uint32_t face = 0; face < data.faceCount; ++face)
 		{
-			Log::Write(LogLevel::Error, "RenderScene", "Texture2D dimensions must be nonzero");
-			return false;
+			for (std::uint32_t mip = 0; mip < data.mipLevels; ++mip)
+			{
+				TextureSubresourceLayout layout;
+				if (!data.GetSubresourceLayout(face, mip, layout))
+				{
+					Log::Write(LogLevel::Error, "RenderScene", "Failed to compute texture subresource layout");
+					return false;
+				}
+				if (layout.size > maxPitch)
+				{
+					Log::Write(LogLevel::Error, "RenderScene", "Texture slice pitch exceeds the Hakko limit");
+					return false;
+				}
+				renderTexture.subresources.push_back({
+					.offset = layout.offset,
+					.rowPitch = layout.rowPitch,
+					.slicePitch = static_cast<std::uint32_t>(layout.size)
+				});
+			}
 		}
 
-		// RGBA8의 행과 전체 이미지 크기를 바이트 단위로 계산한다.
-		const std::uint64_t rowPitch = static_cast<std::uint64_t>(texture.GetWidth()) * 4;
-		const std::uint32_t maxPitch = (std::numeric_limits<std::uint32_t>::max)();
-		if (rowPitch > maxPitch)
-		{
-			Log::Write(LogLevel::Error, "RenderScene", "Texture2D row pitch exceeds the Hakko limit");
-			return false;
-		}
+		// 공유 CPU 에셋의 픽셀은 유지하고 업로드용 복사본을 만든다.
+		renderTexture.rawData = data.pixels;
 
-		const std::uint64_t slicePitch = rowPitch * texture.GetHeight();
-		if (slicePitch > maxPitch)
-		{
-			Log::Write(LogLevel::Error, "RenderScene", "Texture2D slice pitch exceeds the Hakko limit");
-			return false;
-		}
-		if (slicePitch != texture.GetPixelData().pixels.size())
-		{
-			Log::Write(LogLevel::Error, "RenderScene", "Texture2D pixel size does not match its dimensions");
-			return false;
-		}
+		outTexture = std::move(renderTexture);
+		return true;
+	}
 
-		// 같은 파일도 형식이 다르면 서로 다른 Texture2D 객체라 번호만으로 구분된다.
-		const std::string hakkoName = MakeHakkoAssetName("Texture", texture);
+	/**
+	 * 에셋의 픽셀 데이터를 "Asset.<kind>.<번호>" 이름의 Hakko 텍스처로 등록하고 ID를 출력한다. 이미 등록돼 있으면 그 ID를 재사용한다.
+	 * 실패하면 오류를 기록하고 false를 반환하며 outTextureID는 0이다. 성공은 GPU 업로드 완료를 뜻하지 않는다.
+	 */
+	bool RegisterAssetTexture(std::string_view kind, const Asset& asset, const TexturePixelData& pixelData,
+		Hakko::DataHub::TextureType textureType, Hakko::DataHub::TexID& outTextureID)
+	{
+		outTextureID = 0;
+
+		const std::string hakkoName = MakeHakkoAssetName(kind, asset);
 		const std::wstring name = ToWideName(hakkoName);
 
 		const Hakko::DataHub::TexID existingTextureID = Hakko::DataHub::GetTexId(name);
@@ -89,42 +139,13 @@ namespace
 		}
 
 		Hakko::DataHub::Texture renderTexture{};
-
-		switch (format)
-		{
-		case TextureFormat::RGBA8UNorm:
-			renderTexture.data.format = Hakko::DataHub::TextureReadFormat::RGBA8_UNorm;
-			break;
-		case TextureFormat::RGBA8SRGB:
-			renderTexture.data.format = Hakko::DataHub::TextureReadFormat::RGBA8_SRGB;
-			break;
-		default:
-			return false;
-		}
-
-		renderTexture.data.textureType = Hakko::DataHub::TextureType_2D;
-		renderTexture.data.width = texture.GetWidth();
-		renderTexture.data.height = texture.GetHeight();
-		renderTexture.data.depth = 1;
-		renderTexture.data.mipLevels = 1;
-		renderTexture.data.arraySize = 1;
-		renderTexture.usage = Hakko::DataHub::TextureUsage_ReadOnly;
-
-		// 공유 CPU 에셋의 픽셀은 유지하고 업로드용 복사본을 만든다.
-		renderTexture.rawData = texture.GetPixelData().pixels;
-
-		// 원본 해상도의 2D 이미지 한 장이며 픽셀 배열의 처음부터 읽는다.
-		renderTexture.subresources.push_back({
-			.offset = 0,
-			.rowPitch = static_cast<std::uint32_t>(rowPitch),
-			.slicePitch = static_cast<std::uint32_t>(slicePitch)
-		});
+		if (!MakeHakkoTexture(pixelData, textureType, renderTexture)) { return false; }
 
 		const Hakko::DataHub::TexID textureID = Hakko::DataHub::CreateTexture(name.c_str(), std::move(renderTexture));
 		if (textureID == 0)
 		{
 			// 파일 없이 만든 텍스처는 경로가 비어 있어 이름과 경로를 함께 남긴다.
-			Log::Write(LogLevel::Error, "RenderScene", std::format("Failed to register texture {} ('{}')", hakkoName, texture.GetPath()));
+			Log::Write(LogLevel::Error, "RenderScene", std::format("Failed to register texture {} ('{}')", hakkoName, asset.GetPath()));
 			return false;
 		}
 
@@ -135,6 +156,12 @@ namespace
 
 		outTextureID = textureID;
 		return true;
+	}
+
+	bool PrepareTexture(const Texture2D& texture, Hakko::DataHub::TexID& outTextureID)
+	{
+		// 같은 파일도 형식이 다르면 서로 다른 Texture2D 객체라 번호만으로 구분된다.
+		return RegisterAssetTexture("Texture", texture, texture.GetPixelData(), Hakko::DataHub::TextureType_2D, outTextureID);
 	}
 }
 
@@ -281,6 +308,12 @@ bool HakkoResources::PrepareTextureProp(const Material* material, Hakko::DataHub
 	return true;
 }
 
+bool HakkoResources::PrepareTextureCube(const TextureCube& cube, Hakko::DataHub::TexID& outTextureID)
+{
+	return RegisterAssetTexture("TextureCube", cube, cube.GetPixelData(), Hakko::DataHub::TextureType_Cube, outTextureID);
+}
+
+
 bool HakkoResources::PrepareSkyboxTexture(const std::array<const Texture2D*, 6>& faces, Hakko::DataHub::TexID& outTextureID)
 {
 	outTextureID = 0;
@@ -304,9 +337,10 @@ bool HakkoResources::PrepareSkyboxTexture(const std::array<const Texture2D*, 6>&
 	for (std::size_t index = 0; index < faces.size(); ++index)
 	{
 		const Texture2D* face = faces[index];
+		// 아래 계산은 면마다 RGBA8 한 장을 가정하므로 밉이 있는 면은 받지 않는다.
 		if (face == nullptr ||
 			face->GetWidth() != size || face->GetHeight() != size ||
-			face->GetFormat() != format)
+			face->GetFormat() != format || face->GetMipLevels() != 1)
 		{
 			Log::Write(LogLevel::Error, "RenderScene", "Invalid skybox face at index " + std::to_string(index));
 			return false;
@@ -373,8 +407,15 @@ bool HakkoResources::PrepareSkyboxTexture(const std::array<const Texture2D*, 6>&
 		const Hakko::DataHub::SubresourceData subresource{ .offset = faceOffset, .rowPitch = faceRowPitch, .slicePitch = faceSlicePitch };
 		cube.subresources.push_back(subresource);
 
-		const std::vector<std::byte>& pixels = face->GetPixelData().pixels;
-		cube.rawData.insert(cube.rawData.end(), pixels.begin(), pixels.end());
+		const TexturePixelData& faceData = face->GetPixelData();
+		TextureSubresourceLayout faceLayout;
+		if (!faceData.GetSubresourceLayout(0, 0, faceLayout))
+		{
+			Log::Write(LogLevel::Error, "RenderScene", "Invalid skybox face pixel data");
+			return false;
+		}
+		const auto faceBegin = faceData.pixels.begin() + static_cast<std::ptrdiff_t>(faceLayout.offset);
+		cube.rawData.insert(cube.rawData.end(), faceBegin, faceBegin + static_cast<std::ptrdiff_t>(faceLayout.size));
 	}
 
 	const Hakko::DataHub::TexID textureID = Hakko::DataHub::CreateTexture(name.c_str(), std::move(cube));

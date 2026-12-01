@@ -40,6 +40,8 @@
     <ClCompile Include="Engine\Source\Texture\Texture2D.cpp" />
     <ClCompile Include="Engine\Source\Texture\TexturePixelData.cpp" />
     <ClCompile Include="Engine\Source\Texture\TextureCube.cpp" />
+    <ClCompile Include="Engine\Source\Texture\CubemapUtility.cpp" />
+    <ClCompile Include="Engine\Source\Texture\EquirectToCube.cpp" />
     <ClCompile Include="Engine\Source\Texture\ORMImageBuilder.cpp" />
     <ClCompile Include="Engine\Source\AssetManager.cpp" />
     <ClCompile Include="Engine\Source\Engine.cpp" />
@@ -102,6 +104,7 @@
     <ClCompile Include="Engine\Source\Scene\SceneSnapshot.cpp" />
     <ClCompile Include="Engine\Source\Scene\SnapshotJson.cpp" />
     <ClCompile Include="Engine\Source\Image\ImageLoader.cpp" />
+    <ClCompile Include="Engine\Source\Image\HDRImageLoader.cpp" />
     <ClCompile Include="Engine\Source\WindowsApplication.cpp" />
     <ClCompile Include="Engine\Source\World.cpp" />
     <ClCompile Include="Engine\Source\Renderer\RenderScene.cpp" />
@@ -119,6 +122,7 @@
     <ClInclude Include="Engine\Source\SavedAssetReference.h" />
     <ClInclude Include="Engine\Source\Image\Image.h" />
     <ClInclude Include="Engine\Source\Image\ImageLoader.h" />
+    <ClInclude Include="Engine\Source\Image\HDRImageLoader.h" />
     <ClInclude Include="Engine\Source\AssetManager.h" />
     <ClInclude Include="Engine\Source\Engine.h" />
     <ClInclude Include="Engine\Source\Audio\AudioClip.h" />
@@ -220,6 +224,8 @@
     <ClInclude Include="Engine\Source\Texture\Texture2D.h" />
     <ClInclude Include="Engine\Source\Texture\TexturePixelData.h" />
     <ClInclude Include="Engine\Source\Texture\TextureCube.h" />
+    <ClInclude Include="Engine\Source\Texture\CubemapUtility.h" />
+    <ClInclude Include="Engine\Source\Texture\EquirectToCube.h" />
     <ClInclude Include="Engine\Source\Texture\ORMImageBuilder.h" />
   </ItemGroup>
   <ItemGroup>

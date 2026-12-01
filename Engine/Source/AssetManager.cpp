@@ -5,6 +5,7 @@
 #include "Core/Log.h"
 #include "Font.h"
 #include "GLTF/GLTFLoader.h"
+#include "Image/HDRImageLoader.h"
 #include "Image/Image.h"
 #include "Image/ImageLoader.h"
 #include "Mesh/StaticMesh.h"
@@ -12,8 +13,11 @@
 #include "Prefab/Prefab.h"
 #include "Renderer/Material.h"
 #include "Renderer/MaterialFile.h"
+#include "Texture/EquirectToCube.h"
 #include "Texture/ORMImageBuilder.h"
 #include "Texture/Texture2D.h"
+#include "Texture/TextureCube.h"
+#include "Texture/TexturePixelData.h"
 
 #include <array>
 #include <cassert>
@@ -309,7 +313,7 @@ std::shared_ptr<const Material> AssetManager::LoadMaterialFile(std::string_view 
 		parameters = baseMaterial->parameters;
 	}
 
-	// 적힌 텍스처만 칸에 맞는 형식으로 불러와 바꾼다. 실패 이유는 LoadTexture가 먼저 남긴다.
+	// 적힌 텍스처만 칸에 맞는 형식으로 불러와 바꾼다. 실패 이유는 LoadTexture2D가 먼저 남긴다.
 	const auto replaceTexture = [this](const std::optional<std::string>& texturePath, TextureFormat format, std::shared_ptr<const Texture2D>& target)
 	{
 		if (!texturePath.has_value()) { return true; }
@@ -332,7 +336,7 @@ std::shared_ptr<const Material> AssetManager::LoadMaterialFile(std::string_view 
 	if (definition.roughness.has_value()) { parameters.roughness = *definition.roughness; }
 	if (definition.metallic.has_value()) { parameters.metallic = *definition.metallic; }
 
-	// 경로는 LoadTexture처럼 요청 경로를 정리한 값이다. 이름은 파일 이름에서 확장자를 뺀 부분이다.
+	// 경로는 LoadTexture2D처럼 요청 경로를 정리한 값이다. 이름은 파일 이름에서 확장자를 뺀 부분이다.
 	const std::filesystem::path requestedPath = std::filesystem::path(std::u8string(relativePath.begin(), relativePath.end())).lexically_normal();
 	const std::u8string fileNameUtf8 = requestedPath.filename().u8string();
 	const std::u8string nameUtf8 = fileNameUtf8.substr(0, fileNameUtf8.size() - MaterialFileExtension.size());
@@ -355,7 +359,7 @@ std::shared_ptr<const Material> AssetManager::CreateMaterial(const GLTFModelMate
 
 	if (!source.baseColorImageUri.empty())
 	{
-		// glTF 색 텍스처의 RGB는 sRGB 값이다. 같은 이미지는 LoadTexture가 캐시해 공유한다.
+		// glTF 색 텍스처의 RGB는 sRGB 값이다. 같은 이미지는 LoadTexture2D가 캐시해 공유한다.
 		parameters.baseColorTexture = LoadTexture2D(MakeModelImagePath(modelDirectory, source.baseColorImageUri), TextureFormat::RGBA8SRGB);
 		if (parameters.baseColorTexture == nullptr) { return nullptr; }
 	}
@@ -457,6 +461,49 @@ std::shared_ptr<const Texture2D> AssetManager::LoadTexture2D(std::string_view re
 	return texture;
 }
 
+std::shared_ptr<const TextureCube> AssetManager::LoadTextureCube(std::string_view relativePath)
+{
+	const std::optional<ResolvedAssetPath> resolved = ResolveAssetPath(relativePath);
+	if (!resolved.has_value())
+	{
+		Log::Write(LogLevel::Error, "AssetManager", "Failed to resolve texture cube path: " + std::string(relativePath));
+		return nullptr;
+	}
+
+	// 형식과 면 크기가 파일 내용만으로 정해지므로 경로가 같으면 같은 큐브다.
+	const auto cached = textureCubes.find(resolved->cacheKey);
+	if (cached != textureCubes.end()) { return cached->second; }
+
+	// 실패 이유와 경로는 LoadHDRImageFile이 먼저 남긴다. equirect는 이 함수가 끝나면 해제된다.
+	TexturePixelData equirect;
+	if (!HDRImageLoader::LoadHDRImageFile(resolved->absolutePath, equirect)) { return nullptr; }
+
+	TexturePixelData cubeData;
+	if (!ConvertEquirectToCube(equirect, GetEquirectCubeFaceSize(equirect.width), cubeData))
+	{
+		Log::Write(LogLevel::Error, "AssetManager", "Failed to create texture cube: " + std::string(relativePath));
+		return nullptr;
+	}
+
+	// 경로는 다른 로더처럼 요청 경로를 정리한 값이다. 이름은 파일 이름에서 확장자를 뺀 부분이다.
+	const std::filesystem::path assetPath = std::filesystem::path(std::u8string(relativePath.begin(), relativePath.end())).lexically_normal();
+	const std::u8string assetNameUtf8 = assetPath.stem().u8string();
+	const std::u8string assetPathUtf8 = assetPath.generic_u8string();
+
+	TextureCube cube(std::string(assetNameUtf8.begin(), assetNameUtf8.end()), std::string(assetPathUtf8.begin(), assetPathUtf8.end()));
+	if (!cube.Initialize(std::move(cubeData)))
+	{
+		Log::Write(LogLevel::Error, "AssetManager", "Failed to create texture cube: " + std::string(relativePath));
+		return nullptr;
+	}
+
+	std::shared_ptr<const TextureCube> texture = std::make_shared<const TextureCube>(std::move(cube));
+	textureCubes.emplace(resolved->cacheKey, texture);
+	return texture;
+}
+
+
+
 std::shared_ptr<const Texture2D> AssetManager::LoadORMTexture(std::string_view occlusionPath, std::string_view metallicRoughnessPath)
 {
 	if (occlusionPath.empty() && metallicRoughnessPath.empty()) { return nullptr; }
@@ -554,7 +601,18 @@ std::shared_ptr<const Texture2D> AssetManager::LoadEmissiveTexture(std::string_v
 	Image image{ 1, 1, { white, white, white, white } };
 	if (source != nullptr)
 	{
-		image = Image{ source->GetWidth(), source->GetHeight(), source->GetPixelData().pixels };
+		// 아래 색 표는 8비트 채널 전용이다. 원본에 밉이 있어도 밉 0만 쓴다.
+		const TexturePixelData& sourceData = source->GetPixelData();
+		const bool isRGBA8 = sourceData.format == TextureFormat::RGBA8UNorm || sourceData.format == TextureFormat::RGBA8SRGB;
+		TextureSubresourceLayout mip0;
+		if (!isRGBA8 || !sourceData.GetSubresourceLayout(0, 0, mip0))
+		{
+			Log::Write(LogLevel::Error, "AssetManager", "Emissive source texture must be RGBA8: " + std::string(texturePath));
+			return nullptr;
+		}
+
+		const auto mip0Begin = sourceData.pixels.begin() + static_cast<std::ptrdiff_t>(mip0.offset);
+		image = Image{ mip0.width, mip0.height, std::vector<std::byte>(mip0Begin, mip0Begin + static_cast<std::ptrdiff_t>(mip0.size)) };
 	}
 
 	const std::array<std::byte, 256> red = MakeEmissiveChannelTable(factor.x);

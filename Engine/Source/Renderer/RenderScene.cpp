@@ -21,6 +21,8 @@
 #include "Renderer/SceneRenderRequest.h"
 #include "Renderer/ViewportRect.h"
 
+#include "Texture/TextureCube.h"
+
 #include "DataHub.h"
 #include "DataHub_Interface.h"
 
@@ -336,6 +338,13 @@ void RenderScene::PrepareBackground(std::uint8_t layer) const
 	for (const SkyboxComponent* component : skyboxComponents)
 	{
 		if (!component->IsEnabled()) { continue; }
+
+		// 큐브가 지정되면 6면은 보지 않는다. 등록에 실패하면 다음 컴포넌트로 넘어간다.
+		if (const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap())
+		{
+			if (HakkoResources::PrepareTextureCube(*cubemap, skyboxTextureID)) { break; }
+			continue;
+		}
 
 		const std::array<std::shared_ptr<const Texture2D>, 6>& faces = component->GetFaces();
 		std::array<const Texture2D*, 6> textureFaces{};

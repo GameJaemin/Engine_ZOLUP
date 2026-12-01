@@ -26,6 +26,7 @@
 #include "Mesh/StaticMesh.h"
 #include "Renderer/Material.h"
 #include "Texture/Texture2D.h"
+#include "Texture/TextureCube.h"
 
 #include <array>
 #include <cfloat>
@@ -120,6 +121,8 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 
 	if (registry.Register<SkyboxComponent, Component>("SkyboxComponent") == nullptr) { return false; }
 	if (!registry.AddField<SkyboxComponent>("enabled", &SkyboxComponent::IsEnabled, &SkyboxComponent::SetEnabled)) { return false; }
+	// 지정하면 아래 6면보다 우선한다.
+	if (!registry.AddField<SkyboxComponent>("cubemap", &SkyboxComponent::GetCubemap, &SkyboxComponent::SetCubemap)) { return false; }
 
 	// 면마다 에셋 참조 속성 하나로 등록한다.
 	struct SkyboxFaceField { const char* name; SkyboxFace face; };
@@ -135,6 +138,7 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 			[face](SkyboxComponent& skybox, const std::shared_ptr<const Texture2D>& texture) { return skybox.SetFace(face, texture); });
 		if (!added) { return false; }
 	}
+
 
 	if (registry.Register<AnimationComponent, Component>("AnimationComponent") == nullptr) { return false; }
 	// 노드 배치표와 클립을 가진 모델이다. 원래 자세는 이 모델에서 계산하므로 따로 저장하지 않는다.

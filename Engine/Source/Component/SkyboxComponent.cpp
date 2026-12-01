@@ -46,6 +46,11 @@ bool SkyboxComponent::SetFace(SkyboxFace face, std::shared_ptr<const Texture2D> 
 	return true;
 }
 
+void SkyboxComponent::SetCubemap(std::shared_ptr<const TextureCube> newCubemap)
+{
+	cubemap = std::move(newCubemap);
+}
+
 void SkyboxComponent::SetEnabled(bool enabled)
 {
 	isEnabled = enabled;

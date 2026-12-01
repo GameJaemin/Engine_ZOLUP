@@ -151,6 +151,12 @@
     <ClCompile Include="Engine\Source\Texture\TextureCube.cpp">
       <Filter>Engine\Source\Texture</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Texture\CubemapUtility.cpp">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Texture\EquirectToCube.cpp">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Texture\ORMImageBuilder.cpp">
       <Filter>Engine\Source\Texture</Filter>
     </ClCompile>
@@ -322,6 +328,9 @@
     <ClCompile Include="Engine\Source\Image\ImageLoader.cpp">
       <Filter>Engine\Source\Image</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Image\HDRImageLoader.cpp">
+      <Filter>Engine\Source\Image</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Core\FileHelper.cpp">
       <Filter>Engine\Source\Core</Filter>
     </ClCompile>
@@ -424,6 +433,9 @@
       <Filter>Engine\Source\Image</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Image\ImageLoader.h">
+      <Filter>Engine\Source\Image</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Image\HDRImageLoader.h">
       <Filter>Engine\Source\Image</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\AssetManager.h">
@@ -610,6 +622,12 @@
       <Filter>Engine\Source\Texture</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Texture\TextureCube.h">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Texture\CubemapUtility.h">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Texture\EquirectToCube.h">
       <Filter>Engine\Source\Texture</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Texture\ORMImageBuilder.h">
