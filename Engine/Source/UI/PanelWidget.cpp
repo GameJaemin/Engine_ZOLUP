@@ -52,3 +52,13 @@ const PanelSlot& PanelWidget::GetSlotAt(std::size_t index) const
 	assert(index < slots.size() && "슬롯 번호가 범위 밖이다.");
 	return *slots[index];
 }
+
+Widget& PanelWidget::GetChildAt(std::size_t index)
+{
+	return GetSlotAt(index).GetContent();
+}
+
+const Widget& PanelWidget::GetChildAt(std::size_t index) const
+{
+	return GetSlotAt(index).GetContent();
+}

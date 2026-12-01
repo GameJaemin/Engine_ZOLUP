@@ -193,13 +193,28 @@
     <ClCompile Include="Engine\Source\Audio\PlayingSound.cpp">
       <Filter>Engine\Source\Audio</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\UI\CanvasPanel.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\UI\CanvasPanelSlot.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\UI\Geometry.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\UI\PanelSlot.cpp">
       <Filter>Engine\Source\UI</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\UI\PanelWidget.cpp">
       <Filter>Engine\Source\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\UI\UIScale.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\UI\Widget.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\UI\WidgetLayer.cpp">
       <Filter>Engine\Source\UI</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Physics\JoltBroadPhaseLayers.cpp">
@@ -483,13 +498,31 @@
     <ClInclude Include="Engine\Source\Audio\SoundPlayOptions.h">
       <Filter>Engine\Source\Audio</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\UI\CanvasPanel.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\UI\CanvasPanelSlot.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\UI\Geometry.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\UI\Margin.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\UI\PanelSlot.h">
       <Filter>Engine\Source\UI</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\UI\PanelWidget.h">
       <Filter>Engine\Source\UI</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\UI\UIScale.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\UI\Widget.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\UI\WidgetLayer.h">
       <Filter>Engine\Source\UI</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Physics\JoltBroadPhaseLayers.h">

@@ -5,6 +5,7 @@
 #include "Physics/JoltPhysicsScene.h"
 #include "Renderer/RenderScene.h"
 #include "TickGroup.h"
+#include "UI/WidgetLayer.h"
 
 #include <cstdint>
 #include <functional>
@@ -196,6 +197,15 @@ private:
 	// gameObjects가 소유한 객체를 ID로 찾는 비소유 인덱스다. 삭제 예정 객체도 실제 파괴 직전까지 남아 있다.
 	std::unordered_map<ObjectID, GameObject*> gameObjectsByID;
 	std::vector<std::unique_ptr<GameObject>> gameObjects;
+
+	// UI
+public:
+	/** 이 World에 속한 최상위 위젯 층을 빌려준다. World와 함께 파괴되므로 이 World의 객체를 가리키는 위젯을 둔다. */
+	WidgetLayer& GetWidgetLayer() { return widgetLayer; }
+
+private:
+	// gameObjects보다 나중에 선언해 먼저 파괴한다. 위젯이 소멸하는 동안 가리키던 게임 객체가 남아 있게 하기 위해서다.
+	WidgetLayer widgetLayer;
 
 	// 갱신
 public:

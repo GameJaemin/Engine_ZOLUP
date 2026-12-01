@@ -27,12 +27,21 @@ public:
 	PanelSlot& GetSlotAt(std::size_t index);
 	const PanelSlot& GetSlotAt(std::size_t index) const;
 
+	std::size_t GetChildCount() const override { return slots.size(); }
+
+	/** index번째 슬롯의 내용이다. GetSlotAt과 순서가 같다. */
+	Widget& GetChildAt(std::size_t index) override;
+	const Widget& GetChildAt(std::size_t index) const override;
+
 protected:
 	/** 이 패널을 부모로, newChild를 내용으로 하는 파생 슬롯을 만든다. nullptr를 반환하지 않는다. */
 	virtual std::unique_ptr<PanelSlot> CreateSlot(std::unique_ptr<Widget> newChild) = 0;
 
 	/** 자식을 더 받을 수 있으면 true다. 기본은 제한 없음이며, 자식 하나짜리 패널이 재정의한다. */
 	virtual bool CanAddMoreChildren() const { return true; }
+
+	/** 슬롯 설정으로 자식 자리를 정한다. 파생 패널이 반드시 구현한다. */
+	void ArrangeChildren(const Geometry& allottedGeometry, std::vector<Geometry>& outChildGeometries) const override = 0;
 
 private:
 	// 추가 순서대로 보관한다. 슬롯이 자식을 소유한다.

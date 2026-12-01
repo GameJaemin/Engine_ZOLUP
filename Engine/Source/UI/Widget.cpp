@@ -2,6 +2,9 @@
 
 #include "UI/PanelSlot.h"
 
+#include <cassert>
+#include <cstdlib>
+
 PanelWidget* Widget::GetParent()
 {
 	if (slot == nullptr) { return nullptr; }
@@ -17,4 +20,47 @@ const PanelWidget* Widget::GetParent() const
 void Widget::SetSlot(PanelSlot* newSlot)
 {
 	slot = newSlot;
+}
+
+Widget& Widget::GetChildAt(std::size_t)
+{
+	assert(false && "자식이 없는 위젯이다.");
+	std::abort();
+}
+
+const Widget& Widget::GetChildAt(std::size_t) const
+{
+	assert(false && "자식이 없는 위젯이다.");
+	std::abort();
+}
+
+void Widget::Prepass()
+{
+	// 부모의 원하는 크기는 자식의 원하는 크기로 정해지므로 자식을 먼저 계산한다.
+	const std::size_t childCount = GetChildCount();
+	for (std::size_t index = 0; index < childCount; ++index)
+	{
+		GetChildAt(index).Prepass();
+	}
+
+	desiredSize = ComputeDesiredSize();
+}
+
+void Widget::Layout(const Geometry& allottedGeometry)
+{
+	cachedGeometry = allottedGeometry;
+
+	const std::size_t childCount = GetChildCount();
+	if (childCount == 0) { return; }
+
+	// 자식의 자리는 부모의 자리 안에서 정해지므로 부모를 먼저 배치한다.
+	std::vector<Geometry> childGeometries;
+	childGeometries.reserve(childCount);
+	ArrangeChildren(allottedGeometry, childGeometries);
+	assert(childGeometries.size() == childCount && "ArrangeChildren은 자식마다 Geometry를 하나씩 넣어야 한다.");
+
+	for (std::size_t index = 0; index < childCount; ++index)
+	{
+		GetChildAt(index).Layout(childGeometries[index]);
+	}
 }

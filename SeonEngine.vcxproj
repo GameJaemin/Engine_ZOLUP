@@ -54,9 +54,14 @@
     <ClCompile Include="Engine\Source\Audio\AudioSystem.cpp" />
     <ClCompile Include="Engine\Source\Audio\MiniaudioImplementation.cpp" />
     <ClCompile Include="Engine\Source\Audio\PlayingSound.cpp" />
+    <ClCompile Include="Engine\Source\UI\CanvasPanel.cpp" />
+    <ClCompile Include="Engine\Source\UI\CanvasPanelSlot.cpp" />
+    <ClCompile Include="Engine\Source\UI\Geometry.cpp" />
     <ClCompile Include="Engine\Source\UI\PanelSlot.cpp" />
     <ClCompile Include="Engine\Source\UI\PanelWidget.cpp" />
+    <ClCompile Include="Engine\Source\UI\UIScale.cpp" />
     <ClCompile Include="Engine\Source\UI\Widget.cpp" />
+    <ClCompile Include="Engine\Source\UI\WidgetLayer.cpp" />
     <ClCompile Include="Engine\Source\Physics\JoltBroadPhaseLayers.cpp">
       <PreprocessorDefinitions>JPH_OBJECT_STREAM;JPH_FLOATING_POINT_EXCEPTIONS_ENABLED;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
@@ -137,9 +142,15 @@
     <ClInclude Include="Engine\Source\Audio\PlayingSound.h" />
     <ClInclude Include="Engine\Source\Audio\SoundID.h" />
     <ClInclude Include="Engine\Source\Audio\SoundPlayOptions.h" />
+    <ClInclude Include="Engine\Source\UI\CanvasPanel.h" />
+    <ClInclude Include="Engine\Source\UI\CanvasPanelSlot.h" />
+    <ClInclude Include="Engine\Source\UI\Geometry.h" />
+    <ClInclude Include="Engine\Source\UI\Margin.h" />
     <ClInclude Include="Engine\Source\UI\PanelSlot.h" />
     <ClInclude Include="Engine\Source\UI\PanelWidget.h" />
+    <ClInclude Include="Engine\Source\UI\UIScale.h" />
     <ClInclude Include="Engine\Source\UI\Widget.h" />
+    <ClInclude Include="Engine\Source\UI\WidgetLayer.h" />
     <ClInclude Include="Engine\Source\Physics\JoltBroadPhaseLayers.h" />
     <ClInclude Include="Engine\Source\Physics\JoltObjectLayers.h" />
     <ClInclude Include="Engine\Source\Physics\JoltPhysicsScene.h" />
