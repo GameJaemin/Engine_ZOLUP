@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <optional>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 class LightComponent;
@@ -19,6 +20,7 @@ class SkyboxComponent;
 class SkyLightComponent;
 class StaticMeshComponent;
 struct CameraViewInfo;
+struct DebugDrawList;
 struct Matrix4x4;
 struct SceneRenderRequest;
 struct ViewportRect;
@@ -138,12 +140,13 @@ public:
 	 * DataHub 초기화 후 지정한 레이어의 장면을 준비한다. viewport는 중간 렌더 타깃 안에서 그릴 픽셀 영역이다.
 	 * projectionAspectRatio는 최종 출력 대상의 너비를 높이로 나눈 값이다.
 	 * shadowAtlas는 레이어 0에서 사용하는 등록된 방향광 깊이 텍스처다. 레이어 0을 준비하기 전에 캐스케이드 0을 꺼 둔다.
+	 * debugDraws는 이 레이어에만 덧그리며 같은 프레임의 렌더러 요청 소비까지만 쓴다.
 	 * 영역 크기가 양수가 아니거나, 투영 비율이 유한한 양수가 아니거나,
 	 * 카메라 투영 계산에 실패하면 SkipFrame을 반환한다.
 	 * 레이어가 등록되지 않았거나 조명, 리소스 또는 그리기 요청 준비에 실패하면 Failed를 반환한다.
 	 * Ready를 반환한 프레임은 Sketch에서 준비한 요청을 소비해야 한다.
 	 */
-	FramePreparationResult PrepareFrame(const CameraViewInfo& cameraViewInfo, const ViewportRect& viewport, float projectionAspectRatio, const Hakko::DataHub::ShadowAtlas& shadowAtlas, std::uint8_t layer);
+	FramePreparationResult PrepareFrame(const CameraViewInfo& cameraViewInfo, const ViewportRect& viewport, float projectionAspectRatio, const Hakko::DataHub::ShadowAtlas& shadowAtlas, const DebugDrawList& debugDraws, std::uint8_t layer);
 
 	// Hakko 메시 등록
 private:
@@ -189,26 +192,31 @@ private:
 private:
 	// Hakko 그리기 요청 준비
 	/**
-	 * DataHub 초기화와 메시 준비 성공 후 Sketch 전에 호출한다. 등록된 레이어의 불투명 및 투명 요청 목록을 채운다.
+	 * DataHub 초기화와 메시 준비 성공 후 Sketch 전에 호출한다. 등록된 레이어의 불투명, 투명 및 디버그 요청 목록을 채운다.
 	 * 메시와 TransformComponent가 있는 대상의 객체 데이터를 갱신하고 첫 서브메시의 그리기 요청을 추가한다.
 	 * 메시 ID는 에셋 경로로 매번 조회하며 재질의 텍스처 조합을 준비해 요청에 연결한다.
 	 * 투명 및 포워드 불투명 요청은 경계 상자에 대한 기여도가 큰 로컬 조명을 최대 8개 사용한다.
 	 * 투명 요청은 메시 경계 상자 중심의 카메라 공간 Z를 near부터 far 범위의 16비트 정렬 키로 변환한다.
 	 * 지정한 레이어에 방향광 그림자가 활성화되면 불투명 요청을 그 레이어의 캐스케이드 0에도 제출한다.
-	 * 준비 실패 시 지정한 레이어의 불투명, 투명 및 그림자 요청 목록을 비우고 false를 반환한다.
+	 * debugDraws의 메시 와이어는 그 컴포넌트의 요청을 제출할 때 같은 객체 데이터로 추가하며 깊이 검사 없이 그린다.
+	 * 와이어 색 데이터 등록에 실패하면 경고를 남기고 그 와이어만 건너뛴다. 깊이 검사 없는 설정 등록에 실패하면 경고 후 기본 와이어로 그린다.
+	 * 준비 실패 시 지정한 레이어의 불투명, 투명, 그림자 및 디버그 요청 목록을 비우고 false를 반환한다.
 	 * 요청 생성부터 렌더러의 요청 소비까지 메시, 텍스처와 조합 ID를 재배치하거나 DataHub를 종료하면 안 된다.
 	 * 새 텍스처와 조합의 업로드 요청은 같은 프레임에 렌더러가 처리해야 한다.
 	 * 경로 변환과 할당 실패 예외는 전파한다.
 	 * 재질 미지정은 오류용 조합 0을 사용한다. 색상 텍스처가 없는 재질은 기본 흰색에 재질 색상 계수를 적용한다.
 	 */
-	bool PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, bool hasDirectionalShadow, std::uint8_t layer);
+	bool PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, bool hasDirectionalShadow, const DebugDrawList& debugDraws, std::uint8_t layer);
+
+	/** color의 디버그 색 데이터 ID를 찾고 없으면 등록한다. 등록에 실패하면 0을 반환한다. */
+	Hakko::DataHub::DataBoxID FindOrAddDebugColorId(const Vector3& color);
 
 public:
 	/** 이 장면을 교체할 때 활성 DataHub의 로컬 조명 슬롯을 비우고 재사용하던 ID를 반환한다. */
 	void ReleaseLightData();
 
 	/**
-	 * 종료 시 장면 제출을 중단한 뒤 객체 및 뼈 행렬 데이터 ID와 메시 경계 상자 캐시를 비운다. 이후 이 장면을 제출하지 않는다.
+	 * 종료 시 장면 제출을 중단한 뒤 객체, 뼈 행렬 및 디버그 색 데이터 ID와 메시 경계 상자 캐시를 비운다. 이후 이 장면을 제출하지 않는다.
 	 * 실제 객체 데이터는 DataHub에 남으며 GPU 작업 완료 뒤 DataHub 종료에서 정리한다.
 	 */
 	void ClearObjectDataIds();
@@ -220,4 +228,6 @@ private:
 	std::unordered_map<const StaticMeshComponent*, Hakko::DataHub::DataBoxID> boneDataIds;
 	// 조명 선택 및 투명 정렬에 쓰는 메시 로컬 경계 상자다. 스킨 메시는 원본 정점 기준이다.
 	std::unordered_map<Hakko::DataHub::MeshID, DirectX::BoundingBox> meshBounds;
+	// 색별 디버그 색 데이터 ID다. 색 종류가 적다고 보고 순서대로 찾으며 쓴 색의 종류만큼 커진다.
+	std::vector<std::pair<Vector3, Hakko::DataHub::DataBoxID>> debugColorIds;
 };

@@ -365,12 +365,26 @@ void HierarchyPanel::Draw(World& world, EditorSelection& selection)
 		// 선택 번호가 바뀐 뒤 창이 처음 그려질 때만 선택 객체와 조상들을 모은다. 맨 앞이 선택 객체다.
 		// 가려진 탭은 여기까지 오지 않으므로 다음에 보일 때 드러난다.
 		std::vector<const GameObject*> revealPath;
+		if (selection.GetSelectionVersion() != revealedSelectionVersion)
+		{
+			for (const GameObject* object = selection.GetSelectedGameObject(); object != nullptr; object = object->GetParent())
+			{
+				revealPath.push_back(object);
+			}
+		}
+
+		// 루트 객체를 폴더별로 먼저 모은 뒤 그린다. 등록 순서대로 바로 그리면 같은 폴더의 객체가 흩어지기 때문이다.
+		const FolderNode rootFolder = BuildFolderTree(world);
+
+		// revealPath의 마지막은 선택 객체의 루트 조상이다. 폴더는 루트에만 있으므로 그 경로로 펼칠 폴더를 정한다.
 		std::string revealFolderPath;
+		if (!revealPath.empty()) { revealFolderPath = JoinFolderPath(SplitFolderPath(revealPath.back()->GetFolderPath())); }
 
 		DrawFolderNode(rootFolder, selection, revealPath, revealFolderPath);
 
 		// 선택 객체를 찾지 못했어도(삭제 예정 등) 한 번만 시도한다. 그래야 다음 프레임부터 사용자가 조상 노드를 접을 수 있다.
 		// 순회 중 노드 클릭으로 바뀐 선택은 이미 보이는 줄이므로 함께 처리된 것으로 본다.
+		revealedSelectionVersion = selection.GetSelectionVersion();
 
 		// 목록 아래 남은 공간에 놓으면 루트로 뗀다. 목록이 창을 채워도 놓을 수 있게 한 줄 높이는 남긴다.
 		const float rootDropHeight = std::max(ImGui::GetContentRegionAvail().y, ImGui::GetFrameHeight());

@@ -109,6 +109,9 @@
     <ClCompile Include="Editor\Source\EnvironmentBake.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
+    <ClCompile Include="Editor\Source\SelectionHighlight.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
     <ClCompile Include="Editor\Source\EditorViewport.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
@@ -435,6 +438,9 @@
     <ClInclude Include="Editor\Source\EnvironmentBake.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
+    <ClInclude Include="Editor\Source\SelectionHighlight.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
     <ClInclude Include="Editor\Source\EditorViewport.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
@@ -554,6 +560,9 @@
     </ClInclude>
     <ClInclude Include="Engine\Source\TickGroup.h">
       <Filter>Engine\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Renderer\DebugDrawList.h">
+      <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\Material.h">
       <Filter>Engine\Source\Renderer</Filter>

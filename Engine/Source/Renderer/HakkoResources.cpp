@@ -508,3 +508,60 @@ bool HakkoResources::PreparePostProcessShader(const std::string& shaderPath, Hak
 	outDrawPropID = drawPropID;
 	return true;
 }
+
+namespace
+{
+	/**
+	 * name으로 찾고 없으면 렌더러 기본 와이어와 같은 설정에서 깊이 검사만 끈 그리기 설정을 등록한다.
+	 * 실패하면 0을 반환한다. 새로 등록했으면 outCreated를 true로 바꾼다.
+	 */
+	Hakko::DataHub::DrawPropID FindOrCreateAlwaysVisibleWireframe(const char* name, Hakko::DataHub::VertexType vertexType, bool& outCreated)
+	{
+		const Hakko::DataHub::DrawPropID existingID = Hakko::DataHub::GetDrawPropId(name);
+		if (existingID != 0) { return existingID; }
+
+		// 렌더러 기본 와이어(Default_Debug_Wire)와 같은 값이다. 깊이만 Background에서 Screen(검사와 기록 끔)으로 바꾼다.
+		Hakko::DataHub::DrawProp prop{};
+		prop.depthUsage = Hakko::DataHub::DrawProp_DepthUsage_Screen;
+		prop.cullType = Hakko::DataHub::DrawProp_CullType_None;
+		prop.blendType = Hakko::DataHub::DrawProp_BlendType_None;
+		prop.fillType = Hakko::DataHub::DrawProp_FillType_Wireframe;
+		prop.depthBias = Hakko::DataHub::DrawProp_DepthBias_Decal;
+		prop.topology = Hakko::DataHub::DrawProp_Topology_TriangleList;
+		prop.vertexType = vertexType;
+		prop.VSId = RESERVED_SHADER_WORLD_VS_ID;
+		prop.PSId = RESERVED_SHADER_DEBUG_PS_ID;
+
+		const Hakko::DataHub::DrawPropID createdID = Hakko::DataHub::CreateDrawProp(name, prop);
+		if (createdID != 0) { outCreated = true; }
+		return createdID;
+	}
+}
+
+bool HakkoResources::PrepareAlwaysVisibleWireframe(Hakko::DataHub::DrawPropID& outStaticID, Hakko::DataHub::DrawPropID& outSkinnedID)
+{
+	outStaticID = 0;
+	outSkinnedID = 0;
+
+	bool created = false;
+	const Hakko::DataHub::DrawPropID staticID = FindOrCreateAlwaysVisibleWireframe("__DEBUG_WIRE_ALWAYS_VISIBLE", Hakko::DataHub::VertexType_Static, created);
+	const Hakko::DataHub::DrawPropID skinnedID = FindOrCreateAlwaysVisibleWireframe("__DEBUG_WIRE_ALWAYS_VISIBLE_SKINNED", Hakko::DataHub::VertexType_Skinned, created);
+
+	// 하나만 등록된 경우에도 그 설정을 이번 프레임에 올려야 다음 시도에서 재사용할 수 있다.
+	if (created)
+	{
+		Hakko::DataHub::RTB_UpdateResources upload{};
+		upload.command = Hakko::DataHub::RTBCMD_Upload_Prop;
+		Hakko::DataHub::SendRTB(upload);
+	}
+
+	if (staticID == 0 || skinnedID == 0)
+	{
+		Log::Write(LogLevel::Error, "RenderScene", "Failed to register always visible wireframe draw setting");
+		return false;
+	}
+
+	outStaticID = staticID;
+	outSkinnedID = skinnedID;
+	return true;
+}

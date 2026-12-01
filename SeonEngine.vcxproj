@@ -26,6 +26,7 @@
     <ClCompile Include="Editor\Source\EditorCameraController.cpp" />
     <ClCompile Include="Editor\Source\EditorSelection.cpp" />
     <ClCompile Include="Editor\Source\EnvironmentBake.cpp" />
+    <ClCompile Include="Editor\Source\SelectionHighlight.cpp" />
     <ClCompile Include="Editor\Source\EditorViewport.cpp" />
     <ClCompile Include="Editor\Source\EditorWorldSession.cpp" />
     <ClCompile Include="Editor\Source\Panels\ContentBrowserPanel.cpp" />
@@ -178,6 +179,7 @@
     <ClInclude Include="Editor\Source\EditorCameraController.h" />
     <ClInclude Include="Editor\Source\EditorSelection.h" />
     <ClInclude Include="Editor\Source\EnvironmentBake.h" />
+    <ClInclude Include="Editor\Source\SelectionHighlight.h" />
     <ClInclude Include="Editor\Source\EditorViewport.h" />
     <ClInclude Include="Editor\Source\EditorWorldSession.h" />
     <ClInclude Include="Editor\Source\Panels\ContentBrowserPanel.h" />
@@ -230,6 +232,7 @@
     <ClInclude Include="Engine\Source\World.h" />
     <ClInclude Include="Engine\Source\WorldContext.h" />
     <ClInclude Include="Engine\Source\TickGroup.h" />
+    <ClInclude Include="Engine\Source\Renderer\DebugDrawList.h" />
     <ClInclude Include="Engine\Source\Renderer\Material.h" />
     <ClInclude Include="Engine\Source\Renderer\MaterialFile.h" />
     <ClInclude Include="Engine\Source\Renderer\RenderScene.h" />

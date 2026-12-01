@@ -14,6 +14,7 @@
 #include "Mesh/StaticMesh.h"
 #include "Paths.h"
 #include "Prefab/Prefab.h"
+#include "SelectionHighlight.h"
 #include "World.h"
 
 #include <imgui.h>
@@ -397,7 +398,13 @@ std::optional<SceneRenderRequest> EditorApplication::GetRenderRequest()
 	World* world = worldSession.GetActiveWorld();
 
 	if (world == nullptr) { return std::nullopt; }
-	return editorViewport.BuildRenderRequest(world->GetRenderScene());
+
+	std::optional<SceneRenderRequest> request = editorViewport.BuildRenderRequest(world->GetRenderScene());
+	if (request.has_value())
+	{
+		AppendSelectionHighlight(selection, request->debugDraws);
+	}
+	return request;
 }
 
 void EditorApplication::OnShutdown() noexcept

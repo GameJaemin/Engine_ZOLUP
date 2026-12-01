@@ -43,11 +43,18 @@ bool EditorSelection::Select(GameObject* gameObject)
 	if (observedWorld == nullptr || !observedWorld->ContainsGameObject(gameObject)) { return false; }
 	if (gameObject->IsPendingDestroy()) { return false; }
 
-	selectedGameObject = gameObject;
+	if (selectedGameObject != gameObject)
+	{
+		selectedGameObject = gameObject;
+		++selectionVersion;
+	}
 	return true;
 }
 
 void EditorSelection::ClearSelection() noexcept
 {
+	if (selectedGameObject == nullptr) { return; }
+
 	selectedGameObject = nullptr;
+	++selectionVersion;
 }

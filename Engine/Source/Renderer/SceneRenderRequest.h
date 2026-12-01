@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Camera/CameraViewInfo.h"
+#include "Renderer/DebugDrawList.h"
 
 #include <cstddef>
 #include <functional>
@@ -23,7 +24,7 @@ struct PostProcessPass
 	std::vector<float> parameters;
 };
 
-/** 이번 프레임에 그릴 장면, 카메라, 출력 대상과 채도 및 후처리 설정이다. */
+/** 이번 프레임에 그릴 장면, 카메라, 출력 대상, 채도, 후처리 설정 및 디버그 그리기 목록이다. */
 struct SceneRenderRequest
 {
 	// 같은 프레임의 렌더 제출 처리가 끝날 때까지 빌린다.
@@ -40,4 +41,7 @@ struct SceneRenderRequest
 
 	// 내장 후처리 뒤에 순서대로 실행한다. 비어 있으면 추가 후처리가 없다.
 	std::vector<PostProcessPass> postProcessPasses;
+
+	// 이 요청의 시점에만 덧그린다. 비어 있으면 디버그 그리기가 없다.
+	DebugDrawList debugDraws;
 };

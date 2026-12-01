@@ -102,7 +102,7 @@ namespace
 		}
 
 		RenderScene& scene = request.scene.get();
-		const FramePreparationResult result = scene.PrepareFrame(request.camera, renderArea, projectionAspectRatio, shadowAtlas, layer);
+		const FramePreparationResult result = scene.PrepareFrame(request.camera, renderArea, projectionAspectRatio, shadowAtlas, request.debugDraws, layer);
 		if (result == FramePreparationResult::Ready)
 		{
 			Hakko::DataHub::SetLayerCompositeTarget(output, layer);
@@ -340,6 +340,8 @@ int Engine::RunFrameLoop(IApplication& application)
 		Hakko::DataHub::ClearTranslucentDrawRequests();
 		Hakko::DataHub::ClearScreenDrawRequests();
 		Hakko::DataHub::ClearShadowDrawRequests();
+		// 렌더러는 디버그 요청 목록을 스스로 비우지 않으므로 지난 프레임의 와이어가 남지 않게 비운다.
+		Hakko::DataHub::ClearDebugDrawRequests();
 		// 그리기 요청을 비운 뒤에도 남는 깊이 출력과 캐스케이드 범위를 초기화한다.
 		Hakko::DataHub::RTB_SetShadowCascade shadow{};
 		shadow.enable = false;
