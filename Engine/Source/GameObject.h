@@ -37,6 +37,18 @@ public:
 private:
 	std::string name = "GameObject";
 
+	// 에디터 폴더
+public:
+	/** Hierarchy에서 이 객체를 묶어 보여 줄 폴더 경로다. /로 구분하고 빈 문자열은 폴더 없음이다. 게임 실행에는 쓰지 않는다. */
+	const std::string& GetFolderPath() const { return folderPath; }
+
+	/** 폴더 경로를 바꾼다. 부모가 있는 객체는 부모를 따라가므로 바꾸지 않고 false를 반환한다. */
+	bool SetFolderPath(std::string newFolderPath);
+
+private:
+	// 루트 객체에만 값이 있다. 부모가 생기면 SetParent가 비운다.
+	std::string folderPath;
+
 	// 식별자
 public:
 	/** 등록 전에는 무효 ID다. World에 등록된 뒤에는 바뀌지 않는다. */

@@ -694,6 +694,11 @@ bool WriteGameObjects(const std::vector<GameObjectSnapshot>& objects, AssetManag
 		rapidjson::Value objectJson(rapidjson::kObjectType);
 		objectJson.AddMember("id", MakeString(object.objectID.ToString(), allocator), allocator);
 		objectJson.AddMember("name", MakeString(object.name, allocator), allocator);
+		// 폴더가 없으면 적지 않는다. 폴더를 쓰지 않는 파일은 이 기능 전과 같은 모양이다.
+		if (!object.folderPath.empty())
+		{
+			objectJson.AddMember("folder", MakeString(object.folderPath, allocator), allocator);
+		}
 		// 자식이 없으면 적지 않아 파일을 짧게 한다.
 		if (!object.childObjectIDs.empty())
 		{
@@ -804,13 +809,13 @@ std::optional<std::vector<GameObjectSnapshot>> ReadGameObjects(const rapidjson::
 	{
 		const std::string objectContext = std::format("{}: objects[{}]", context, objects.size());
 		GameObjectSnapshot& object = objects.emplace_back();
-		// prefab이 있으면 인스턴스 항목이다. 인스턴스는 id, name, children, prefab, transform, overrides, removedObjects, removedComponents, addedComponents만,
-		// 일반 객체는 id, name, children, components만 받는다. 오타를 조용히 넘기지 않으려고 그 밖의 항목은 실패한다.
+		// prefab이 있으면 인스턴스 항목이다. 인스턴스는 id, name, folder, children, prefab, transform, overrides, removedObjects, removedComponents, addedComponents만,
+		// 일반 객체는 id, name, folder, children, components만 받는다. 오타를 조용히 넘기지 않으려고 그 밖의 항목은 실패한다.
 		const bool isInstance = objectJson.IsObject() && objectJson.HasMember("prefab");
-		const bool hasKnownMembers = isInstance ? HasOnlyMembers(objectJson, { "id", "name", "children", "prefab", "transform", "overrides", "removedObjects", "removedComponents", "addedComponents" }) : HasOnlyMembers(objectJson, { "id", "name", "children", "components" });
+		const bool hasKnownMembers = isInstance ? HasOnlyMembers(objectJson, { "id", "name", "folder", "children", "prefab", "transform", "overrides", "removedObjects", "removedComponents", "addedComponents" }) : HasOnlyMembers(objectJson, { "id", "name", "folder", "children", "components" });
 		if (!hasKnownMembers)
 		{
-			LogFormatError(objectContext, isInstance ? "prefab instance must be an object with only id, name, children, prefab, transform, overrides, removedObjects, removedComponents and addedComponents" : "object must be an object with only id, name, children and components");
+			LogFormatError(objectContext, isInstance ? "prefab instance must be an object with only id, name, folder, children, prefab, transform, overrides, removedObjects, removedComponents and addedComponents" : "object must be an object with only id, name, folder, children and components");
 			return std::nullopt;
 		}
 		const auto id = objectJson.FindMember("id");
@@ -829,6 +834,12 @@ std::optional<std::vector<GameObjectSnapshot>> ReadGameObjects(const rapidjson::
 		if (!ReadStringMember(objectJson, "name", object.name))
 		{
 			LogFormatError(objectContext, "name must be a string");
+			return std::nullopt;
+		}
+		// folder는 생략할 수 있다. 생략하면 폴더가 없다.
+		if (objectJson.HasMember("folder") && !ReadStringMember(objectJson, "folder", object.folderPath))
+		{
+			LogFormatError(objectContext, "folder must be a string");
 			return std::nullopt;
 		}
 

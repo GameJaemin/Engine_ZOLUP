@@ -27,6 +27,13 @@ void GameObject::SetName(std::string newName)
 	name = std::move(newName);
 }
 
+bool GameObject::SetFolderPath(std::string newFolderPath)
+{
+	if (parent != nullptr) { return false; }
+
+	folderPath = std::move(newFolderPath);
+	return true;
+}
 
 bool GameObject::SetObjectID(const ObjectID& newObjectID)
 {
@@ -92,6 +99,8 @@ bool GameObject::SetParent(GameObject* newParent)
 	}
 
 	parent = newParent;
+	// 자식은 부모의 폴더를 따라가므로 자기 폴더를 갖지 않는다.
+	if (parent != nullptr) { folderPath.clear(); }
 	return true;
 }
 

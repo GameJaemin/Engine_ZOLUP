@@ -81,7 +81,7 @@ GameObject* InstantiateModel(World& world, const std::shared_ptr<const Model>& m
 bool BuildModelHierarchy(GameObject& root, const std::shared_ptr<const Model>& model, const std::vector<std::shared_ptr<const Material>>& materialOverrides, std::vector<GameObject*>& outNodeObjects);
 
 /**
- * world의 객체를 모두 찍어 root를 루트로 하는 Prefab 객체 상태로 만든다. world에는 root와 그 자손만 있어야 한다.
+ * world의 객체를 모두 찍어 root를 루트로 하는 Prefab 객체 상태로 만든다. world에는 root와 그 자손만 있어야 한다. 객체의 폴더 경로는 담지 않는다.
  * 실패하면 로그를 남기고 nullopt를 반환한다.
  */
 std::optional<Prefab> CreatePrefabFromWorld(const World& world, const GameObject& root);

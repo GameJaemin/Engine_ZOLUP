@@ -24,6 +24,7 @@
 #include <string_view>
 #include <system_error>
 #include <utility>
+#include <vector>
 
 namespace
 {
@@ -96,6 +97,247 @@ namespace
 		std::copy_n(text.data(), length, buffer.data());
 		buffer[length] = '\0';
 	}
+
+	// 폴더 경로를 /로 잘라 빈 칸은 버린다. "/Lights//Interior/" -> Lights, Interior. 반환 값은 folderPath를 빌려 쓴다.
+	std::vector<std::string_view> SplitFolderPath(std::string_view folderPath)
+	{
+		std::vector<std::string_view> segments;
+		std::size_t start = 0;
+		while (start <= folderPath.size())
+		{
+			std::size_t end = folderPath.find('/', start);
+			if (end == std::string_view::npos) { end = folderPath.size(); }
+			if (end > start) { segments.push_back(folderPath.substr(start, end - start)); }
+			start = end + 1;
+		}
+		return segments;
+	}
+
+	// 잘라 낸 칸을 /로 잇는다. 나무의 폴더 경로와 드러낼 경로를 같은 규칙으로 만들어 비교하기 위해 쓴다.
+	std::string JoinFolderPath(const std::vector<std::string_view>& segments)
+	{
+		std::string path;
+		for (const std::string_view segment : segments)
+		{
+			if (!path.empty()) { path += '/'; }
+			path += segment;
+		}
+		return path;
+	}
+
+	// folderPath가 revealFolderPath와 같거나 그 위쪽 폴더면 true다. /까지 비교해 Light 폴더가 Lights/... 를 펼치지 않게 한다.
+	bool IsSameOrParentFolder(std::string_view folderPath, std::string_view revealFolderPath)
+	{
+		if (revealFolderPath == folderPath) { return true; }
+		return revealFolderPath.size() > folderPath.size()
+			&& revealFolderPath.starts_with(folderPath)
+			&& revealFolderPath[folderPath.size()] == '/';
+	}
+
+	// 폴더 이름 한 칸에 문제가 있으면 창에 보일 이유를, 없으면 nullptr를 돌려준다. nameExists는 같은 위치에 같은 이름 폴더가 있는지다.
+	const char* FindFolderNameProblem(std::string_view name, bool nameExists)
+	{
+		if (name.find_first_not_of(' ') == std::string_view::npos) { return "Name is empty."; }
+		if (name.find('/') != std::string_view::npos) { return "Folder names cannot contain /."; }
+		// 같은 이름을 허용하면 두 폴더가 말없이 합쳐지고, 되돌리기가 없어 나눌 수 없다.
+		if (nameExists) { return "A folder with this name already exists here."; }
+		return nullptr;
+	}
+
+	// 모드마다 제목은 다르지만 ### 뒤가 같아 ImGui는 같은 창으로 본다.
+	constexpr const char* NewFolderPopupTitle = "Move to New Folder###HierarchyFolderName";
+	constexpr const char* RenameFolderPopupTitle = "Rename Folder###HierarchyFolderName";
+}
+
+struct HierarchyPanel::FolderNode
+{
+	// 경로 한 칸의 이름이다. 줄에 보일 글자이자 같은 부모 안에서 줄을 구분하는 ImGui ID다. 맨 위 노드는 빈 문자열이다.
+	std::string name;
+	// 맨 위부터 이은 정리된 경로다. 예: Lights/Interior. 선택 객체를 드러낼 때 비교에만 쓴다.
+	std::string path;
+	// 하위 폴더다. 이름순(바이트 비교)으로 둔다.
+	std::vector<FolderNode> folders;
+	// 이 폴더에 바로 들어 있는 루트 객체다. World 등록 순서이며 이 Draw 동안만 빌려 쓴다.
+	std::vector<GameObject*> objects;
+};
+
+HierarchyPanel::FolderNode HierarchyPanel::BuildFolderTree(World& world)
+{
+	FolderNode root;
+	for (const std::unique_ptr<GameObject>& object : world.GetGameObjects())
+	{
+		if (object->GetParent() != nullptr) { continue; }
+		if (object->IsPendingDestroy()) { continue; }
+
+		// 맨 위에서 출발해 경로 한 칸씩 내려간다. 없는 폴더는 이름순 자리에 만든다.
+		FolderNode* current = &root;
+		for (const std::string_view segment : SplitFolderPath(object->GetFolderPath()))
+		{
+			std::vector<FolderNode>& folders = current->folders;
+			auto found = std::lower_bound(folders.begin(), folders.end(), segment, [](const FolderNode& folder, std::string_view name) { return folder.name < name; });
+			if (found == folders.end() || found->name != segment)
+			{
+				FolderNode folder;
+				folder.name = std::string(segment);
+				folder.path = current->path.empty() ? folder.name : std::format("{}/{}", current->path, folder.name);
+				found = folders.insert(found, std::move(folder));
+			}
+			current = &*found;
+		}
+		current->objects.push_back(object.get());
+	}
+	return root;
+}
+
+void HierarchyPanel::DrawFolderNode(const FolderNode& folder, EditorSelection& selection, const std::vector<const GameObject*>& revealPath, const std::string& revealFolderPath)
+{
+	for (const FolderNode& child : folder.folders)
+	{
+		// 선택 객체가 이 폴더 안(더 깊은 폴더 포함)에 있으면 펼친다.
+		if (!revealFolderPath.empty() && IsSameOrParentFolder(child.path, revealFolderPath))
+		{
+			ImGui::SetNextItemOpen(true);
+		}
+
+		// 처음에는 펼쳐 두어 객체가 접힌 폴더에 숨지 않게 한다. 아이콘이 없어 이름 뒤 /로 폴더임을 표시한다.
+		const bool isOpen = ImGui::TreeNodeEx(child.name.c_str(), ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth, "%s/", child.name.c_str());
+
+		// 객체를 폴더 줄에 놓으면 그 폴더로 옮기는 요청만 남긴다. 적용은 Draw의 순회가 끝난 뒤에 한다.
+		if (ImGui::BeginDragDropTarget())
+		{
+			if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(GameObjectDragPayloadType))
+			{
+				folderMoveRequest = FolderMoveRequest{ ReadDraggedObjectID(*payload), child.path };
+			}
+			ImGui::EndDragDropTarget();
+		}
+
+		// 이름 창은 메뉴 안에서 바로 열지 않고 다음 Draw에서 연다. 메뉴 안에서 열면 창 ID가 이 폴더 줄 범위에 묶인다.
+		if (ImGui::BeginPopupContextItem())
+		{
+			if (ImGui::MenuItem("Rename..."))
+			{
+				folderNamePopup = FolderNamePopup{ FolderNamePopupMode::Rename, ObjectID{}, folder.path, child.path };
+				CopyToBuffer(child.name, folderNameBuffer);
+				openFolderNamePopup = true;
+			}
+			ImGui::EndPopup();
+		}
+
+		if (isOpen)
+		{
+			DrawFolderNode(child, selection, revealPath, revealFolderPath);
+			ImGui::TreePop();
+		}
+	}
+
+	for (GameObject* object : folder.objects)
+	{
+		DrawGameObjectNode(*object, selection, revealPath);
+	}
+}
+
+const HierarchyPanel::FolderNode* HierarchyPanel::FindFolder(const FolderNode& rootFolder, std::string_view path)
+{
+	const FolderNode* current = &rootFolder;
+	for (const std::string_view segment : SplitFolderPath(path))
+	{
+		const auto found = std::find_if(current->folders.begin(), current->folders.end(), [segment](const FolderNode& folder) { return folder.name == segment; });
+		if (found == current->folders.end()) { return nullptr; }
+		current = &*found;
+	}
+	return current;
+}
+
+void HierarchyPanel::DrawFolderNamePopup(const FolderNode& rootFolder)
+{
+	if (!folderNamePopup.has_value()) { return; }
+
+	// 창이 열려 있는 동안 메뉴가 folderNamePopup을 바꿀 수 없지만, 닫을 때 비우므로 복사해 둔다.
+	const FolderNamePopup popup = *folderNamePopup;
+	const bool isRename = popup.mode == FolderNamePopupMode::Rename;
+	const char* title = isRename ? RenameFolderPopupTitle : NewFolderPopupTitle;
+	if (std::exchange(openFolderNamePopup, false)) { ImGui::OpenPopup(title); }
+	if (!ImGui::BeginPopupModal(title, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) { return; }
+
+	if (ImGui::IsWindowAppearing()) { ImGui::SetKeyboardFocusHere(); }
+	const bool enterPressed = ImGui::InputText("Name", folderNameBuffer.data(), folderNameBuffer.size(), ImGuiInputTextFlags_EnterReturnsTrue);
+
+	const std::string name = folderNameBuffer.data();
+	const std::string newPath = popup.parentPath.empty() ? name : std::format("{}/{}", popup.parentPath, name);
+
+	// 부모 폴더가 그사이 사라졌으면(객체가 모두 빠짐) 같은 이름 폴더도 없다.
+	const FolderNode* parent = FindFolder(rootFolder, popup.parentPath);
+	const bool nameExists = parent != nullptr && std::any_of(parent->folders.begin(), parent->folders.end(), [&name](const FolderNode& folder) { return folder.name == name; });
+	const char* problem = FindFolderNameProblem(name, nameExists);
+	ImGui::TextDisabled("%s", problem != nullptr ? problem : newPath.c_str());
+
+	ImGui::BeginDisabled(problem != nullptr);
+	if (ImGui::Button(isRename ? "Rename" : "Create") || (enterPressed && problem == nullptr))
+	{
+		if (isRename) { folderRenameRequest = FolderRenameRequest{ popup.oldPath, newPath }; }
+		else { folderMoveRequest = FolderMoveRequest{ popup.objectID, newPath }; }
+		folderNamePopup.reset();
+		ImGui::CloseCurrentPopup();
+	}
+	ImGui::EndDisabled();
+	ImGui::SameLine();
+	if (ImGui::Button("Cancel") || ImGui::IsKeyPressed(ImGuiKey_Escape))
+	{
+		folderNamePopup.reset();
+		ImGui::CloseCurrentPopup();
+	}
+
+	ImGui::EndPopup();
+}
+
+void HierarchyPanel::ApplyFolderMoveRequest(World& world)
+{
+	const std::optional<FolderMoveRequest> request = std::exchange(folderMoveRequest, std::nullopt);
+	if (!request) { return; }
+
+	// 같은 프레임에 삭제되었거나 다른 World의 객체면 아무것도 바꾸지 않는다.
+	GameObject* object = world.FindGameObject(request->objectID);
+	if (object == nullptr || object->IsPendingDestroy()) { return; }
+
+	// 폴더는 루트 객체에만 있으므로 자식이면 먼저 뗀다. 프리팹 인스턴스 안쪽을 떼면 저장할 때 인스턴스를 접을 수 없다.
+	if (object->GetParent() != nullptr)
+	{
+		if (IsInsidePrefabInstance(*object, AssetManager::Get()))
+		{
+			Log::Write(LogLevel::Warning, "Editor", std::format("Could not move {} to a folder: inside a prefab instance", object->GetName()));
+			return;
+		}
+		if (!SetParentKeepingWorldTransform(*object, nullptr))
+		{
+			Log::Write(LogLevel::Warning, "Editor", std::format("Could not move {} to a folder: could not detach it from its parent", object->GetName()));
+			return;
+		}
+		didModifyWorld = true;
+	}
+
+	if (object->GetFolderPath() == request->folderPath) { return; }
+	// 위에서 루트로 만들었으므로 항상 받아들인다.
+	object->SetFolderPath(request->folderPath);
+	didModifyWorld = true;
+}
+
+void HierarchyPanel::ApplyFolderRenameRequest(World& world)
+{
+	const std::optional<FolderRenameRequest> request = std::exchange(folderRenameRequest, std::nullopt);
+	if (!request) { return; }
+
+	for (const std::unique_ptr<GameObject>& object : world.GetGameObjects())
+	{
+		if (object->GetParent() != nullptr || object->IsPendingDestroy()) { continue; }
+
+		// 표시와 같은 규칙으로 정리한 경로로 비교한다. 예: 옛 경로 Lights, 새 경로 Light이면 Lights/Interior -> Light/Interior
+		const std::string current = JoinFolderPath(SplitFolderPath(object->GetFolderPath()));
+		if (!IsSameOrParentFolder(request->oldPath, current)) { continue; }
+
+		object->SetFolderPath(request->newPath + current.substr(request->oldPath.size()));
+		didModifyWorld = true;
+	}
 }
 
 std::optional<HierarchyCreatePrefabRequest> HierarchyPanel::TakeCreatePrefabRequest()
@@ -105,6 +347,9 @@ std::optional<HierarchyCreatePrefabRequest> HierarchyPanel::TakeCreatePrefabRequ
 
 void HierarchyPanel::Draw(World& world, EditorSelection& selection)
 {
+	// 창이 접혀 일찍 끝나도 지난 프레임의 결과가 남지 않게 맨 앞에서 비운다.
+	didModifyWorld = false;
+
 	if (ImGui::Begin(WindowName))
 	{
 		if (ImGui::Button("Create Empty"))
@@ -112,17 +357,20 @@ void HierarchyPanel::Draw(World& world, EditorSelection& selection)
 			GameObject* object = world.CreateGameObject("Empty Object", Transform{});
 			if (object != nullptr)
 			{
+				didModifyWorld = true;
 				selection.Select(object);
 			}
 		}
 
-		for (const std::unique_ptr<GameObject>& object : world.GetGameObjects())
-		{
-			if (object->GetParent() != nullptr) { continue; }
-			if (object->IsPendingDestroy()) { continue; }
+		// 선택 번호가 바뀐 뒤 창이 처음 그려질 때만 선택 객체와 조상들을 모은다. 맨 앞이 선택 객체다.
+		// 가려진 탭은 여기까지 오지 않으므로 다음에 보일 때 드러난다.
+		std::vector<const GameObject*> revealPath;
+		std::string revealFolderPath;
 
-			DrawGameObjectNode(*object, selection);
-		}
+		DrawFolderNode(rootFolder, selection, revealPath, revealFolderPath);
+
+		// 선택 객체를 찾지 못했어도(삭제 예정 등) 한 번만 시도한다. 그래야 다음 프레임부터 사용자가 조상 노드를 접을 수 있다.
+		// 순회 중 노드 클릭으로 바뀐 선택은 이미 보이는 줄이므로 함께 처리된 것으로 본다.
 
 		// 목록 아래 남은 공간에 놓으면 루트로 뗀다. 목록이 창을 채워도 놓을 수 있게 한 줄 높이는 남긴다.
 		const float rootDropHeight = std::max(ImGui::GetContentRegionAvail().y, ImGui::GetFrameHeight());
@@ -137,7 +385,10 @@ void HierarchyPanel::Draw(World& world, EditorSelection& selection)
 		}
 
 		DrawCreatePrefabPopup();
+		DrawFolderNamePopup(rootFolder);
 		ApplyReparentRequest(world);
+		ApplyFolderMoveRequest(world);
+		ApplyFolderRenameRequest(world);
 	}
 
 	ImGui::End();
@@ -180,6 +431,18 @@ void HierarchyPanel::ApplyReparentRequest(World& world)
 	GameObject* newParent = request->newParentID.IsValid() ? world.FindGameObject(request->newParentID) : nullptr;
 	if (child == nullptr || (request->newParentID.IsValid() && newParent == nullptr)) { return; }
 
+	// 지금 부모 위에 다시 놓으면 관계는 바뀌지 않으므로 검사와 로그 없이 끝낸다.
+	// 다만 이미 루트인 객체를 빈 곳에 놓은 것은 폴더에서 빼 맨 위로 보내라는 뜻으로 본다.
+	if (newParent == child->GetParent())
+	{
+		if (newParent == nullptr && !child->GetFolderPath().empty())
+		{
+			child->SetFolderPath({});
+			didModifyWorld = true;
+		}
+		return;
+	}
+
 	// 프리팹 인스턴스 안쪽 객체를 옮기거나 그 아래에 붙이면 저장할 때 인스턴스를 접을 수 없다. 인스턴스 루트 아래는 허용한다.
 	AssetManager& assets = AssetManager::Get();
 	if (IsInsidePrefabInstance(*child, assets) || (newParent != nullptr && IsInsidePrefabInstance(*newParent, assets)))
@@ -203,10 +466,12 @@ void HierarchyPanel::ApplyReparentRequest(World& world)
 		Log::Write(LogLevel::Warning, "Editor", std::format("Could not move {} under {}", child->GetName(), parentName));
 		return;
 	}
+	// 위에서 같은 부모를 걸렀으므로 여기까지 오면 부모가 실제로 바뀌었다.
+	didModifyWorld = true;
 	if (newParent != nullptr) { openParentID = newParent->GetObjectID(); }
 }
 
-void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection& selection)
+void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection& selection, const std::vector<const GameObject*>& revealPath)
 {
 	if (gameObject.IsPendingDestroy()) { return; }
 
@@ -238,8 +503,21 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 		openParentID = ObjectID{};
 	}
 
+	// 드러낼 선택 객체의 조상이면 펼친다. 부모가 자식보다 먼저 그려지므로 같은 프레임에 선택 객체까지 그려진다.
+	const bool isRevealTarget = !revealPath.empty() && revealPath.front() == &gameObject;
+	if (!isRevealTarget && std::find(revealPath.begin(), revealPath.end(), &gameObject) != revealPath.end())
+	{
+		ImGui::SetNextItemOpen(true);
+	}
+
 	// 이름과 별개로 객체 주소를 ID에 사용해 같은 이름의 객체를 구분한다.
 	const bool isOpen = ImGui::TreeNodeEx(&gameObject, flags, "%s", gameObject.GetName().c_str());
+
+	// 드러낼 선택 객체가 창 밖에 있으면 그 줄이 창 가운데 오도록 스크롤한다.
+	if (isRevealTarget && !ImGui::IsItemVisible())
+	{
+		ImGui::SetScrollHereY(0.5f);
+	}
 
 	if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
 	{
@@ -266,10 +544,22 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 	if (ImGui::BeginPopupContextItem())
 	{
 		// 삭제 예정으로만 표시한다. 실제 삭제는 호출자가 목록 순회를 마친 뒤 DestroyPendingGameObjects로 한다.
-		if (ImGui::MenuItem("Delete") && !gameObject.Destroy())
+		if (ImGui::MenuItem("Delete"))
 		{
-			Log::Write(LogLevel::Warning, "Editor", std::format("Could not delete {}", gameObject.GetName()));
+			const bool destroyed = gameObject.Destroy();
+			if (destroyed) { didModifyWorld = true; }
+			else { Log::Write(LogLevel::Warning, "Editor", std::format("Could not delete {}", gameObject.GetName())); }
 		}
+
+		// 새 폴더는 객체가 지금 있는 폴더 안에 만든다. 자식은 부모를 따라가므로 비활성으로 두고 이유를 툴팁으로 알린다.
+		const bool isRoot = gameObject.GetParent() == nullptr;
+		if (ImGui::MenuItem("Move to New Folder...", nullptr, false, isRoot))
+		{
+			folderNamePopup = FolderNamePopup{ FolderNamePopupMode::MoveToNewFolder, gameObject.GetObjectID(), JoinFolderPath(SplitFolderPath(gameObject.GetFolderPath())), {} };
+			CopyToBuffer("New Folder", folderNameBuffer);
+			openFolderNamePopup = true;
+		}
+		if (!isRoot) { ImGui::SetItemTooltip("Only root objects can be in folders. Drag it onto a folder or empty space first."); }
 
 		// 만들기는 이름 창만 연다. World를 통째로 바꾸므로 실제 처리는 호출자가 다음 갱신에서 한다.
 		// 인스턴스 루트(Variant는 지원하지 않음)나 인스턴스 안쪽은 거절되므로 비활성으로 두고 이유를 툴팁으로 알린다.
@@ -294,12 +584,14 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 			ImGui::Separator();
 			if (ImGui::MenuItem("Unpack Prefab", nullptr, false, canUnpack))
 			{
-				UnpackPrefabInstance(gameObject, PrefabUnpackMode::OneLevel, AssetManager::Get());
+				const bool unpacked = UnpackPrefabInstance(gameObject, PrefabUnpackMode::OneLevel, AssetManager::Get());
+				if (unpacked) { didModifyWorld = true; }
 			}
 			if (!canUnpack) { ImGui::SetItemTooltip("%s", InsideTooltip); }
 			if (ImGui::MenuItem("Unpack Prefab Completely", nullptr, false, canUnpack))
 			{
-				UnpackPrefabInstance(gameObject, PrefabUnpackMode::Completely, AssetManager::Get());
+				const bool unpacked = UnpackPrefabInstance(gameObject, PrefabUnpackMode::Completely, AssetManager::Get());
+				if (unpacked) { didModifyWorld = true; }
 			}
 			if (!canUnpack) { ImGui::SetItemTooltip("%s", InsideTooltip); }
 		}
@@ -310,7 +602,7 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 	{
 		for (GameObject* child : gameObject.GetChildren())
 		{
-			DrawGameObjectNode(*child, selection);
+			DrawGameObjectNode(*child, selection, revealPath);
 		}
 
 		ImGui::TreePop();
