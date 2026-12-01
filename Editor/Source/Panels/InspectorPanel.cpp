@@ -399,23 +399,24 @@ void InspectorPanel::Draw(EditorSelection& selection)
 	ImGui::End();
 }
 
-void InspectorPanel::ApplyPendingComponentChange(World& world)
+bool InspectorPanel::ApplyPendingComponentChange(World& world)
 {
 	// 꺼내면서 비워, 처리에 실패해도 다음 프레임에 같은 요청을 다시 처리하지 않는다.
 	const std::optional<PendingComponentChange> change = std::exchange(pendingComponentChange, std::nullopt);
-	if (!change.has_value()) { return; }
+	if (!change.has_value()) { return false; }
 
 	// 같은 프레임에 삭제 예정이 됐거나 World가 바뀌었으면 바꾸지 않는다.
 	GameObject* target = world.FindGameObject(change->target);
-	if (target == nullptr || target->IsPendingDestroy()) { return; }
+	if (target == nullptr || target->IsPendingDestroy()) { return false; }
 
 	if (change->kind == ComponentChangeKind::Add)
 	{
 		if (target->AddComponent(change->type->create()) == nullptr)
 		{
 			Log::Write(LogLevel::Warning, "Editor", std::format("Could not add {} to {}", change->type->name, target->GetName()));
+			return false;
 		}
-		return;
+		return true;
 	}
 
 	// 같은 타입은 객체당 하나이므로 실제 타입이 같은 첫 컴포넌트를 뗀다.
@@ -425,7 +426,9 @@ void InspectorPanel::ApplyPendingComponentChange(World& world)
 	if (found == components.end() || !target->RemoveComponent(found->get()))
 	{
 		Log::Write(LogLevel::Warning, "Editor", std::format("Could not remove {} from {}", change->type->name, target->GetName()));
+		return false;
 	}
+	return true;
 }
 
 void InspectorPanel::DrawComponentContextMenu(const GameObject& selected, const ComponentTypeInfo* typeInfo, const Component& component)

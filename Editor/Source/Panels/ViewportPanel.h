@@ -53,6 +53,9 @@ public:
 	/** 바로 앞 Draw의 좌클릭 결과다. 기즈모, 카메라 또는 드롭 입력에 사용한 클릭은 비워 둔다. */
 	std::optional<ViewportPickClick> GetPickClick() const { return pickClick; }
 
+	/** 바로 앞 Draw에서 기즈모로 선택 객체의 Transform을 바꿨으면 true다. Draw를 시작할 때 비운다. */
+	bool DidModifyWorld() const { return didModifyWorld; }
+
 public:
 	// 기본 도킹 배치와 창 생성에서 같은 이름을 사용한다.
 	static constexpr const char* WindowName = "Viewport";
@@ -63,4 +66,6 @@ private:
 	Vector3 scaleAtDragStart{ 1.0f, 1.0f, 1.0f };
 	bool wasImageRightClicked = false;
 	std::optional<ViewportPickClick> pickClick;
+	// Draw 시작에서 비우고 기즈모가 Transform을 바꾸면 true로 둔다. 호출자가 세션에 알릴지 판단하는 데 쓴다.
+	bool didModifyWorld = false;
 };

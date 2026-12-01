@@ -145,21 +145,30 @@ namespace
 		return std::abs(ratio - 1.0f) <= UnitRatioTolerance ? initialScale : initialScale * ratio;
 	}
 
-	bool DrawTransformGizmo(EditorSelection& selection, const EditorViewport& viewport, ViewportGizmoMode gizmoMode, Vector3& scaleAtDragStart, const ImVec2& imageMin, const ImVec2& imageMax)
+	// DrawTransformGizmo가 한 프레임 동안 한 일이다.
+	struct TransformGizmoResult
+	{
+		// 기즈모를 그렸으면 true다. false면 호출자가 ImGuizmo 입력을 끄고, 클릭을 기즈모가 가져가지 않은 것으로 본다.
+		bool wasDrawn = false;
+		// 드래그로 선택 객체의 Transform을 바꿨으면 true다.
+		bool didChangeTransform = false;
+	};
+
+	TransformGizmoResult DrawTransformGizmo(EditorSelection& selection, const EditorViewport& viewport, ViewportGizmoMode gizmoMode, Vector3& scaleAtDragStart, const ImVec2& imageMin, const ImVec2& imageMax)
 	{
 		GameObject* selected = selection.GetSelectedGameObject();
-		if (selected == nullptr || selected->IsPendingDestroy()) { return false; }
+		if (selected == nullptr || selected->IsPendingDestroy()) { return {}; }
 
 		TransformComponent* transform = selected->GetComponent<TransformComponent>();
-		if (transform == nullptr) { return false; }
+		if (transform == nullptr) { return {}; }
 
 		const float imageWidth = imageMax.x - imageMin.x;
 		const float imageHeight = imageMax.y - imageMin.y;
-		if (imageWidth <= 0.0f || imageHeight <= 0.0f) { return false; }
+		if (imageWidth <= 0.0f || imageHeight <= 0.0f) { return {}; }
 
 		const CameraViewInfo cameraViewInfo = viewport.GetCameraViewInfo();
 		Matrix4x4 projection;
-		if (!cameraViewInfo.CalculateProjectionMatrix(imageWidth / imageHeight, projection)) { return false; }
+		if (!cameraViewInfo.CalculateProjectionMatrix(imageWidth / imageHeight, projection)) { return {}; }
 
 		const Matrix4x4 view = cameraViewInfo.CalculateViewMatrix();
 		const Matrix4x4 worldMatrix = transform->GetWorldMatrix();
@@ -170,7 +179,7 @@ namespace
 		// ImGuizmo 1.10은 원근 투영의 이 깊이에서 내부 클립 영역을 해제하지 않고 반환한다.
 		const Matrix4x4 clipMatrix = worldTranslation * (view * projection);
 		constexpr float ImGuizmoMinClipZ = 0.001f;
-		if (!isOrthographic && clipMatrix.m[3][2] < ImGuizmoMinClipZ) { return false; }
+		if (!isOrthographic && clipMatrix.m[3][2] < ImGuizmoMinClipZ) { return {}; }
 
 		const bool isMoveMode = gizmoMode == ViewportGizmoMode::Move;
 		const bool isRotateMode = gizmoMode == ViewportGizmoMode::Rotate;
@@ -265,7 +274,7 @@ namespace
 		ImGuizmo::PopID();
 		drawList->PopClipRect();
 
-		if (!canUseGizmo || !changed) { return true; }
+		if (!canUseGizmo || !changed) { return { .wasDrawn = true }; }
 
 		if (isScaleMode)
 		{
@@ -273,31 +282,31 @@ namespace
 			const float x = ApplyScaleRatio(scaleAtDragStart.x, scaleDelta.m[0][0]);
 			const float y = ApplyScaleRatio(scaleAtDragStart.y, scaleDelta.m[1][1]);
 			const float z = ApplyScaleRatio(scaleAtDragStart.z, scaleDelta.m[2][2]);
-			if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) { return true; }
+			if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) { return { .wasDrawn = true }; }
 
 			transform->SetScale(Vector3{ x, y, z });
-			return true;
+			return { .wasDrawn = true, .didChangeTransform = true };
 		}
 
 		const Matrix4x4 localMatrix = gizmoMatrix * inverseParentMatrix;
 		if (isMoveMode)
 		{
 			const Vector3 localPosition{ localMatrix.m[3][0], localMatrix.m[3][1], localMatrix.m[3][2] };
-			if (!std::isfinite(localPosition.x) || !std::isfinite(localPosition.y) || !std::isfinite(localPosition.z)) { return true; }
+			if (!std::isfinite(localPosition.x) || !std::isfinite(localPosition.y) || !std::isfinite(localPosition.z)) { return { .wasDrawn = true }; }
 
 			transform->SetPosition(localPosition);
-			return true;
+			return { .wasDrawn = true, .didChangeTransform = true };
 		}
 
 		const Quaternion rotation = Quaternion::CreateFromRotationMatrix(localMatrix);
 		const float lengthSquared = rotation.x * rotation.x + rotation.y * rotation.y + rotation.z * rotation.z + rotation.w * rotation.w;
-		if (lengthSquared <= 0.0f || !std::isfinite(lengthSquared)) { return true; }
+		if (lengthSquared <= 0.0f || !std::isfinite(lengthSquared)) { return { .wasDrawn = true }; }
 
 		const float inverseLength = 1.0f / std::sqrt(lengthSquared);
 		Transform localTransform = transform->GetTransform();
 		localTransform.rotation = Quaternion{ rotation.x * inverseLength, rotation.y * inverseLength, rotation.z * inverseLength, rotation.w * inverseLength };
 		transform->SetTransform(localTransform);
-		return true;
+		return { .wasDrawn = true, .didChangeTransform = true };
 	}
 }
 
@@ -305,6 +314,7 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorS
 {
 	wasImageRightClicked = false;
 	pickClick.reset();
+	didModifyWorld = false;
 
 	if (!ImGui::Begin(WindowName))
 	{
@@ -332,7 +342,7 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorS
 	ImGui::EndDisabled();
 
 	std::optional<std::string> droppedPrefabPath;
-	bool drewGizmo = false;
+	TransformGizmoResult gizmoResult;
 	const ImVec2 availableSize = ImGui::GetContentRegionAvail();
 
 	// 정수 픽셀로 바꿨을 때 너비와 높이가 모두 1 이상인 경우만 준비한다.
@@ -381,8 +391,9 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorS
 				{
 					DrawObjectIcons(*world, viewport.GetCameraViewInfo(), imageMin, imageMax);
 				}
-				drewGizmo = DrawTransformGizmo(selection, viewport, gizmoMode, scaleAtDragStart, imageMin, imageMax);
-				const bool gizmoClaimsClick = ImGuizmo::IsUsingAny() || (drewGizmo && ImGuizmo::IsOver());
+				gizmoResult = DrawTransformGizmo(selection, viewport, gizmoMode, scaleAtDragStart, imageMin, imageMax);
+				didModifyWorld = gizmoResult.didChangeTransform;
+				const bool gizmoClaimsClick = ImGuizmo::IsUsingAny() || (gizmoResult.wasDrawn && ImGuizmo::IsOver());
 				const bool canPick = !isGizmoModeLocked && !gizmoClaimsClick && !hasDragPayload;
 				if (imageLeftClicked && canPick)
 				{
@@ -399,7 +410,7 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorS
 		}
 	}
 
-	if (!drewGizmo)
+	if (!gizmoResult.wasDrawn)
 	{
 		ImGuizmo::Enable(false);
 	}

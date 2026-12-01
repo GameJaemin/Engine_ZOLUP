@@ -29,9 +29,9 @@ public:
 
 	/**
 	 * Draw가 남긴 컴포넌트 추가 또는 제거 요청을 world에서 처리하고 비운다. 패널 순회가 끝난 뒤 호출한다.
-	 * 대상 객체가 world에 없거나 삭제 예정이면 아무 일도 하지 않는다.
+	 * 대상 객체가 world에 없거나 삭제 예정이면 아무 일도 하지 않는다. 추가나 제거를 적용했으면 true를 반환한다.
 	 */
-	void ApplyPendingComponentChange(World& world);
+	bool ApplyPendingComponentChange(World& world);
 
 public:
 	// ImGui 창 이름이다. 도킹 기본 배치도 이 이름으로 창을 찾으므로 같은 상수를 쓴다.

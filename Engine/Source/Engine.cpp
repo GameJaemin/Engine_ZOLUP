@@ -121,6 +121,11 @@ namespace
 	}
 }
 
+// IApplication.h는 Engine을 전방 선언만 하므로 기본 구현은 Engine 정의를 아는 여기에 둔다.
+void IApplication::OnCloseRequested(Engine& engine)
+{
+	engine.RequestExit();
+}
 
 Engine::Engine() = default;
 
@@ -278,6 +283,13 @@ int Engine::RunFrameLoop(IApplication& application)
 
 	while (windowsApplication.ProcessMessages(exitCode))
 	{
+		// ----------
+		// 종료 확인
+		// ----------
+		// 창 닫기에 답하는 것은 앱이다. 바로 닫지 않으려는 앱(예: 저장 여부를 묻는 에디터)은 나중에 RequestExit를 부른다.
+		if (windowsApplication.TakeCloseRequest()) { application.OnCloseRequested(*this); }
+		if (exitRequested) { break; }
+
 		// ----------
 		// 렌더 가능 여부와 크기 반영
 		// ----------

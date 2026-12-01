@@ -58,6 +58,11 @@ public:
 	 */
 	void SetCursorVisible(bool visible);
 
+	/**
+	 * 프레임 루프 종료를 요청한다. 거절되지 않으며, 루프가 다음 프레임을 시작하기 전에 끝내고 정상 종료 코드 0으로 정리한다.
+	 * 메인 스레드에서 OnInitialize부터 OnShutdown까지 호출할 수 있다.
+	 */
+	void RequestExit() { exitRequested = true; }
 
 	/** 엔진이 소유한 오디오 시스템을 빌려준다. OnInitialize부터 OnShutdown까지 메인 스레드에서 사용한다. */
 	AudioSystem& GetAudioSystem() { return audioSystem; }
@@ -111,4 +116,6 @@ private:
 	// Init이 실패하거나 예외를 던져도 부분적으로 채워진 DataHub를 정리한다.
 	bool shouldFinalizeDataHub = false;
 	bool hasRun = false;
+	// RequestExit가 설정한다. 프레임 루프가 프레임마다 처음에 확인한다.
+	bool exitRequested = false;
 };

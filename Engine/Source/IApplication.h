@@ -27,6 +27,12 @@ public:
 	virtual bool OnInitialize(Engine& engine) = 0;
 
 	/**
+	 * 창 닫기(X 버튼, Alt+F4)가 요청되면 다음 프레임의 OnUpdate 전에 호출한다.
+	 * 기본 동작은 바로 engine.RequestExit()이다. 재정의한 앱은 확인이 끝난 뒤 직접 RequestExit를 부른다.
+	 */
+	virtual void OnCloseRequested(Engine& engine);
+
+	/**
 	 * 메시지 처리 뒤 호출한다. input은 호출 중에 빌리며 deltaTime은 초 단위다.
 	 * GUI를 쓰는 앱은 렌더 가능한 프레임에서 ImGui 프레임이 열린 채 호출되지만, UI 호출은 OnGui에서 한다.
 	 */

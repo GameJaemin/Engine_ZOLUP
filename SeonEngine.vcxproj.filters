@@ -97,6 +97,9 @@
     <ClCompile Include="Editor\Source\EditorAssetPicker.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
+    <ClCompile Include="Editor\Source\UnsavedChangesDialog.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
     <ClCompile Include="Editor\Source\EditorCamera.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
@@ -424,6 +427,9 @@
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\EditorAssetPicker.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\UnsavedChangesDialog.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\EditorCamera.h">
