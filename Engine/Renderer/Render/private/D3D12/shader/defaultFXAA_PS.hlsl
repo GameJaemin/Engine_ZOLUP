@@ -1,5 +1,5 @@
 #define REGISTERS_NO_BUILTIN_OBJECT
-#include "common/registers.hlsli"
+#include "common/registers_graphics.hlsli"
 
 cbuffer FXAACB : ACTION_DATA_CB
 {

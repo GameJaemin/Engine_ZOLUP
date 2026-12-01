@@ -10,11 +10,15 @@
 namespace Hakko::DataHub
 {
 
-    // (미구현) Structured 는 등록 시 리포트 후 Constant 로 취급
+    // Structured: 64KB 를 넘는 박스용, 셰이더는 박스 한 칸을 원소 배열로 읽음 (범위 검사 없음)
+    // 드로우 데이터 칸: DRAW_BUFFER, 액션당 한 칸 (컴퓨트 버퍼 칸과 같이 못 씀)
+    // 컴퓨트 액션의 액션 데이터: ACTION_DATA_SB
+    // 미구현: 드로우 / 에딧 액션의 액션 데이터, 레이어 데이터 (리포트 후 무시됨)
     enum DataBoxUploadMode
     {
         DataBoxUploadMode_Constant,
         DataBoxUploadMode_Structured,
+        DataBoxUploadMode_None,
     };
 
     struct IDtBProvider
@@ -150,13 +154,6 @@ DataBoxTID DataBoxCustomizer::GetTypeId()
 template <std::derived_from<DataBox_Custom> CustomDataBox>
 void DataBoxCustomizer::RegisterCustomDataBox(DataBoxUploadMode uploadMode)
 {
-    // 미구현
-    if (uploadMode == DataBoxUploadMode_Structured)
-    {
-        DataHub::Internal::PushHubReport(HubReport_Contract, L"[Hub] 데이터박스 구조버퍼 업로드 모드 미구현 (Constant 로 취급)");
-        uploadMode = DataBoxUploadMode_Constant;
-    }
-
     DataBoxTID tid = GetTypeId<CustomDataBox>();
 
     if (providerList.size() > tid && providerList[tid] != nullptr)

@@ -187,6 +187,17 @@ inline static void FillRenderActionBase(DX12_RenderAction& action, DX12_RenderAc
 		DebugReport(DataHub::RenderReport_Contract, L"[Read] 액션 데이터 tid 에 프로바이더 없음 (무시됨)");
 		action.actionDataTid = 0;
 	}
+	if (action.actionDataTid != 0 && DataHub::DataBoxCustomizer::GetProvider(action.actionDataTid)->uploadMode == DataHub::DataBoxUploadMode_None)
+	{
+		DebugReport(DataHub::RenderReport_Contract, L"[Read] 액션 데이터 tid 가 렌더러에 안 올리는 타입 (무시됨)");
+		action.actionDataTid = 0;
+	}
+	if (action.actionDataTid != 0 && type != DX12_RenderActionType_Compute
+		&& DataHub::DataBoxCustomizer::GetProvider(action.actionDataTid)->uploadMode == DataHub::DataBoxUploadMode_Structured)
+	{
+		DebugReport(DataHub::RenderReport_Contract, L"[Read] 구조버퍼 타입 액션 데이터는 컴퓨트 액션만 (미구현, 무시됨)");
+		action.actionDataTid = 0;
+	}
 	action.actionRenderData = {};
 
 	action.dataTids.fill(0);
@@ -222,6 +233,20 @@ inline static void FillRenderAction(DX12_RenderAction& action, const DataHub::RT
 		{
 			DebugReport(DataHub::RenderReport_Contract, L"[Read] 드로우 데이터 칸 tid 에 프로바이더 없음 (칸 무시됨)");
 			action.dataTids[k] = 0;
+		}
+		else if (DataHub::DataBoxCustomizer::GetProvider(tid)->uploadMode == DataHub::DataBoxUploadMode_None)
+		{
+			DebugReport(DataHub::RenderReport_Contract, L"[Read] 드로우 데이터 칸 tid 가 렌더러에 안 올리는 타입 (칸 무시됨)");
+			action.dataTids[k] = 0;
+		}
+		else if (DataHub::DataBoxCustomizer::GetProvider(tid)->uploadMode == DataHub::DataBoxUploadMode_Structured)
+		{
+			if (sbTaken)
+			{
+				DebugReport(DataHub::RenderReport_Contract, L"[Read] 구조버퍼 칸 (컴퓨트 버퍼 / 구조버퍼 타입 데이터박스) 은 액션당 하나 (추가 칸 무시됨)");
+				action.dataTids[k] = 0;
+			}
+			sbTaken = true;
 		}
 	}
 }
@@ -376,7 +401,8 @@ inline static void BuildBuiltinFrontTables()
 		table[DX12_BuiltinActionId_AO][0] = deferred ? DX12_BuiltinActionId_GBuffer : DX12_BuiltinActionId_EarlyZ;
 		table[DX12_BuiltinActionId_AOBlur][0] = DX12_BuiltinActionId_AO;
 
-		const ActionID shadowChainEnd = DX12_BuiltinActionId_LocalSDW0 + RENDER_BUILTIN_LOCAL_SDW_MAX - 1;
+		const ActionID localShadowEnd = DX12_BuiltinActionId_LocalSDW0 + RENDER_BUILTIN_LOCAL_SDW_MAX - 1;
+		const ActionID shadowChainEnd = DX12_BuiltinActionId_FogCompute0 + RENDER_BUILTIN_FOG_COMPUTE_MAX - 1;
 
 		table[DX12_BuiltinActionId_GlobalSDW0][0] = DX12_BuiltinActionId_AOBlur;
 		for (uint32_t i = 1; i < RENDER_BUILTIN_CSM_MAX; i++)
@@ -386,6 +412,10 @@ inline static void BuildBuiltinFrontTables()
 		for (uint32_t i = 1; i < RENDER_BUILTIN_LOCAL_SDW_MAX; i++)
 			table[DX12_BuiltinActionId_LocalSDW0 + i][0] = DX12_BuiltinActionId_LocalSDW0 + i - 1;
 
+		table[DX12_BuiltinActionId_FogCompute0][0] = localShadowEnd;
+		for (uint32_t i = 1; i < RENDER_BUILTIN_FOG_COMPUTE_MAX; i++)
+			table[DX12_BuiltinActionId_FogCompute0 + i][0] = DX12_BuiltinActionId_FogCompute0 + i - 1;
+
 		table[DX12_BuiltinActionId_OPQ][0] = DX12_BuiltinActionId_EarlyZ;
 		table[DX12_BuiltinActionId_OPQ][1] = DX12_BuiltinActionId_AOBlur;
 		table[DX12_BuiltinActionId_OPQ][2] = shadowChainEnd;
@@ -394,7 +424,8 @@ inline static void BuildBuiltinFrontTables()
 		table[DX12_BuiltinActionId_Lighting][2] = shadowChainEnd;
 
 		table[DX12_BuiltinActionId_Background][0] = deferred ? DX12_BuiltinActionId_Lighting : DX12_BuiltinActionId_OPQ;
-		table[DX12_BuiltinActionId_TP][0] = DX12_BuiltinActionId_Background;
+		table[DX12_BuiltinActionId_Fog][0] = DX12_BuiltinActionId_Background;
+		table[DX12_BuiltinActionId_TP][0] = DX12_BuiltinActionId_Fog;
 
 		table[DX12_BuiltinActionId_PP0][0] = DX12_BuiltinActionId_TP;
 		for (uint32_t i = 1; i < RENDER_BUILTIN_PP_MAX; i++)
@@ -403,6 +434,9 @@ inline static void BuildBuiltinFrontTables()
 		table[DX12_BuiltinActionId_SC][0] = DX12_BuiltinActionId_PP0 + RENDER_BUILTIN_PP_MAX - 1;
 		table[DX12_BuiltinActionId_SC][1] = DX12_BuiltinActionId_TP;
 		table[DX12_BuiltinActionId_Debug][0] = DX12_BuiltinActionId_SC;
+		table[DX12_BuiltinActionId_DebugMask][0] = DX12_BuiltinActionId_Debug;
+		table[DX12_BuiltinActionId_DebugHighlight][0] = DX12_BuiltinActionId_Debug;
+		table[DX12_BuiltinActionId_DebugHighlight][1] = DX12_BuiltinActionId_DebugMask;
 
 
 		uint32_t* depthTable = builtinDepthTables[t];
@@ -710,6 +744,7 @@ void D3D12Renderer::ReadLayerOption()
 			LayerList[i].localShadowTexId,
 			LayerList[i].ibl.diffuseTexId,
 			LayerList[i].ibl.brdfLutTexId,
+			LayerList[i].volumeTexId,
 		};
 
 		for (size_t s = 0; s < LAYER_TEX_SLOT_MAX; s++)
@@ -726,16 +761,22 @@ void D3D12Renderer::ReadLayerOption()
 				DebugReport(RenderReport_Contract, L"[Layer] 삭제된 텍스처를 레이어 텍스처 칸에 지정 (무시됨)");
 				layerTexIdNew = 0;
 			}
-			else if (layerTexIdNew != 0 && LAYER_TEX_SLOT_INFOS[s].isCube
+			else if (layerTexIdNew != 0 && LAYER_TEX_SLOT_INFOS[s].textureType == TextureType_Cube
 				&& (!textureList[layerTexIdNew].IsCube || textureList[layerTexIdNew].ArraySize != 6))
 			{
 				DebugReport(RenderReport_Contract, L"[Layer] 큐브 칸에 넣은 레이어 텍스처가 큐브맵 한 장이 아님 (무시됨)");
 				layerTexIdNew = 0;
 			}
-			else if (layerTexIdNew != 0 && !LAYER_TEX_SLOT_INFOS[s].isCube
+			else if (layerTexIdNew != 0 && LAYER_TEX_SLOT_INFOS[s].textureType == TextureType_2D
 				&& (textureList[layerTexIdNew].Dimension != D3D12_RESOURCE_DIMENSION_TEXTURE2D || textureList[layerTexIdNew].IsCube || textureList[layerTexIdNew].ArraySize > 1))
 			{
 				DebugReport(RenderReport_Contract, L"[Layer] 2D 칸에 넣은 레이어 텍스처가 2D 한 장이 아님 (무시됨)");
+				layerTexIdNew = 0;
+			}
+			else if (layerTexIdNew != 0 && LAYER_TEX_SLOT_INFOS[s].textureType == TextureType_3D
+				&& textureList[layerTexIdNew].Dimension != D3D12_RESOURCE_DIMENSION_TEXTURE3D)
+			{
+				DebugReport(RenderReport_Contract, L"[Layer] 3D 칸에 넣은 레이어 텍스처가 3D 가 아님 (무시됨)");
 				layerTexIdNew = 0;
 			}
 			else if (layerTexIdNew != 0 && !MarkOrBuildSingleTexture(layerTexIdNew))
@@ -790,6 +831,16 @@ void D3D12Renderer::ReadLayerOption()
 		if (renderFrame.layerList[i].layerDataTid != 0 && DataBoxCustomizer::GetProvider(renderFrame.layerList[i].layerDataTid) == nullptr)
 		{
 			DebugReport(RenderReport_Contract, L"[Read] 레이어 데이터 tid 에 프로바이더 없음 (무시됨)");
+			renderFrame.layerList[i].layerDataTid = 0;
+		}
+		if (renderFrame.layerList[i].layerDataTid != 0 && DataBoxCustomizer::GetProvider(renderFrame.layerList[i].layerDataTid)->uploadMode == DataBoxUploadMode_None)
+		{
+			DebugReport(RenderReport_Contract, L"[Read] 레이어 데이터 tid 가 렌더러에 안 올리는 타입 (무시됨)");
+			renderFrame.layerList[i].layerDataTid = 0;
+		}
+		if (renderFrame.layerList[i].layerDataTid != 0 && DataBoxCustomizer::GetProvider(renderFrame.layerList[i].layerDataTid)->uploadMode == DataBoxUploadMode_Structured)
+		{
+			DebugReport(RenderReport_Contract, L"[Read] 구조버퍼 타입 레이어 데이터는 미구현 (무시됨)");
 			renderFrame.layerList[i].layerDataTid = 0;
 		}
 	}
@@ -933,6 +984,19 @@ void D3D12Renderer::ReadActionNode()
 			n++;
 		}
 
+		for (uint32_t i = 0; i < RENDER_BUILTIN_FOG_COMPUTE_MAX; i++)
+		{
+			const RTB_ActionCompute& src = layerDesc.actionFogComputes[i];
+			if (src.csId == 0)
+				continue;
+
+			nodeList[n] = DX12_RenderActionNode{1,DX12_BuiltinActionId_FogCompute0 + i};
+			FillRenderAction(actionList[n], src, layerVp);
+			ReadActionComputeRequest(src, layer, n);
+			RegisterActionNode(layer, n, depthTable, nodeOfId);
+			n++;
+		}
+
 		if (deferred)
 		{
 			const RTB_ActionEdit& src = layerDesc.actionLighting;
@@ -966,6 +1030,15 @@ void D3D12Renderer::ReadActionNode()
 			FillRenderAction(actionList[n], layerDesc.actionBackground, layerVp);
 			requestList[n].clear();
 			sortedList[n].clear();
+			RegisterActionNode(layer, n, depthTable, nodeOfId);
+			n++;
+		}
+
+		if (layerDesc.actionFog.drawProp != 0)
+		{
+			nodeList[n] = DX12_RenderActionNode{1,DX12_BuiltinActionId_Fog};
+			FillRenderAction(actionList[n], layerDesc.actionFog, layerVp);
+			ReadActionEditRequest(layerDesc.actionFog, layer, n);
 			RegisterActionNode(layer, n, depthTable, nodeOfId);
 			n++;
 		}
@@ -1006,6 +1079,24 @@ void D3D12Renderer::ReadActionNode()
 			nodeList[n] = DX12_RenderActionNode{1,DX12_BuiltinActionId_Debug};
 			FillRenderAction(actionList[n], layerDesc.actionDebug, layerVp);
 			ReadActionDrawRequests(layerDesc.actionDebug, layer, n);
+			RegisterActionNode(layer, n, depthTable, nodeOfId);
+			n++;
+		}
+
+		if (!IsEmpty(layerDesc.actionDebugMask.output))
+		{
+			nodeList[n] = DX12_RenderActionNode{1,DX12_BuiltinActionId_DebugMask};
+			FillRenderAction(actionList[n], layerDesc.actionDebugMask, layerVp);
+			ReadActionDrawRequests(layerDesc.actionDebugMask, layer, n);
+			RegisterActionNode(layer, n, depthTable, nodeOfId);
+			n++;
+		}
+
+		if (layerDesc.actionDebugHighlight.drawProp != 0)
+		{
+			nodeList[n] = DX12_RenderActionNode{1,DX12_BuiltinActionId_DebugHighlight};
+			FillRenderAction(actionList[n], layerDesc.actionDebugHighlight, layerVp);
+			ReadActionEditRequest(layerDesc.actionDebugHighlight, layer, n);
 			RegisterActionNode(layer, n, depthTable, nodeOfId);
 			n++;
 		}
@@ -1256,9 +1347,12 @@ const DataHub::RTB_Action& D3D12Renderer::GetActionSource(const DataHub::RTB_Lay
 	case DX12_BuiltinActionId_OPQ:			return layerDesc.actionOPQ;
 	case DX12_BuiltinActionId_Lighting:		return layerDesc.actionLighting;
 	case DX12_BuiltinActionId_Background:	return layerDesc.actionBackground;
+	case DX12_BuiltinActionId_Fog:			return layerDesc.actionFog;
 	case DX12_BuiltinActionId_TP:			return layerDesc.actionTP;
 	case DX12_BuiltinActionId_SC:			return layerDesc.actionSC;
 	case DX12_BuiltinActionId_Debug:		return layerDesc.actionDebug;
+	case DX12_BuiltinActionId_DebugMask:	return layerDesc.actionDebugMask;
+	case DX12_BuiltinActionId_DebugHighlight:	return layerDesc.actionDebugHighlight;
 	default:								break;
 	}
 
@@ -1266,8 +1360,10 @@ const DataHub::RTB_Action& D3D12Renderer::GetActionSource(const DataHub::RTB_Lay
 		return layerDesc.actionPreComputes[id - DX12_BuiltinActionId_PreCompute0];
 	if (id >= DX12_BuiltinActionId_GlobalSDW0 && id < DX12_BuiltinActionId_LocalSDW0)
 		return layerDesc.actionGlobalSDWs[id - DX12_BuiltinActionId_GlobalSDW0];
-	if (id >= DX12_BuiltinActionId_LocalSDW0 && id < DX12_BuiltinActionId_OPQ)
+	if (id >= DX12_BuiltinActionId_LocalSDW0 && id < DX12_BuiltinActionId_FogCompute0)
 		return layerDesc.actionLocalSDWs[id - DX12_BuiltinActionId_LocalSDW0];
+	if (id >= DX12_BuiltinActionId_FogCompute0 && id < DX12_BuiltinActionId_OPQ)
+		return layerDesc.actionFogComputes[id - DX12_BuiltinActionId_FogCompute0];
 	if (id >= DX12_BuiltinActionId_PP0 && id < DX12_BuiltinActionId_SC)
 		return layerDesc.actionPPs[id - DX12_BuiltinActionId_PP0];
 

@@ -4,6 +4,7 @@
 
 // 데이터허브 사용에 도움을 주는 조작 헬퍼들입니다
 // 선택 기능 헤더
+// Create~ 공통: 리소스를 만들어 등록 (업로드 RTB 는 서비스가 같은 프레임에)
 
 
 namespace Hakko::DataHub
@@ -72,6 +73,49 @@ namespace Hakko::DataHub
     typedef RenderTransferBox_SetRenderLight RTB_SetRenderLight, RTB_SetLight;
 
 
+    // 조명 박스 만들기 도우미: 익숙한 입력 (세기 / 단위 / 색온도 / 반각) 을 DataBox_RenderLight 값으로 변환만 함
+    // 박스 추가 / 갱신 / 레이어 칸 세팅은 그대로 직접 (AddDataBox / UpdateDataBox / RTB_SetLight)
+    enum LightUnit
+    {
+        LightUnit_Unitless,     // intensity 를 색에 그대로 곱함
+        LightUnit_Candela,
+        LightUnit_Lumen,
+        LightUnit_EV,
+    };
+
+    struct LightDesc
+    {
+        uint8_t type = 2;                       // DataBox_RenderLight.type 과 같음
+        LightUnit unit = LightUnit_Unitless;    // 물리 단위는 inverseSquared 인 Point / Spot 에서만, 그 외엔 Unitless 로 취급
+        bool inverseSquared = true;             // 거리 제곱 반비례 감쇠 (끄면 범위 창 + falloffExponent)
+        bool useTemperature = false;            // 켜면 color 에 색온도 색을 곱함
+
+        DirectX::XMFLOAT3 position = { 0.0f, 0.0f, 0.0f };
+        DirectX::XMFLOAT3 direction = { 0.0f, -1.0f, 0.0f };
+        DirectX::XMFLOAT3 color = { 1.0f, 1.0f, 1.0f };
+        float intensity = 1.0f;
+        float temperature = 6500.0f;            // 켈빈, 6500 = 흰색
+
+        float attenuationRadius = 10.0f;
+        float falloffExponent = 8.0f;
+        float innerConeAngle = 0.0f;            // 반각, 도 단위
+        float outerConeAngle = 44.0f;           // 반각, 도 단위
+
+        float specularScale = 1.0f;
+        float volumetricScale = 1.0f;
+
+        float sourceRadius = 0.0f;              // 광원 반지름 (Point, Spot), 0 = 점
+        float sourceLength = 0.0f;              // 광원 길이 (Point, direction 축), 0 = 구 / 점
+
+        float unitsPerMeter = 1.0f;             // 월드 단위로 1미터가 몇인지 (물리 단위 환산용)
+    };
+
+    DataBox_RenderLight MakeLight(const LightDesc& desc);
+
+    // 색온도 (켈빈, 1000 ~ 15000) 의 색, 밝기는 유지하고 색조만 (6500 = 1, 1, 1)
+    DirectX::XMFLOAT3 ColorFromTemperature(float kelvin);
+
+
 
     // 레이어 그림자 프리셋 칸에 프리셋 세팅, 칸 0 = 레이어 기본 프리셋
     struct RenderTransferBox_SetRenderShadowPreset : public RTB
@@ -92,6 +136,8 @@ namespace Hakko::DataHub
 
     void SetLayerEnvIntensity(float intensity, uint8_t layer = 0U);     // 환경광 (IBL) 배율, 기본 1
 
+    void SetLayerVolume(TexID texId, uint8_t layer = 0U);       // 레이어 3D 텍스처 자율칸 (g_LayerVolume), 3D 텍스처만, 0 이면 없음 (빈 3D 로 묶임)
+
     void SetLayerViewport(const Layer_Viewport& viewport, uint8_t layer = 0U);
 
 
@@ -104,19 +150,19 @@ namespace Hakko::DataHub
         uint32_t height = 0;
     };
 
-    // RGBA8_SRGB RT 텍스처를 만들어 등록 (업로드 RTB 는 서비스가 같은 프레임에), 실패하면 width 0
+    // RGBA8_SRGB RT 텍스처, 실패하면 width 0
     ViewTarget CreateViewTarget(const wchar_t* name, uint32_t width, uint32_t height);
 
     // 이름으로 id 를 찾아 레이어 합성 대상에 꽂음 (id 는 밀릴 수 있으니 매 프레임), 빈 타깃이면 백버퍼로
     void SetLayerCompositeTarget(const ViewTarget& target, uint8_t layer = 0U);
 
 
+    // 아래 둘은 해당 프레임 요청을 보내기 전에 호출 (불투명 요청이 설정을 따라 OPQ / GBuffer / EarlyZ 액션으로 자동 입력)
+
     // 포워드 / 디퍼드 전환 (디퍼드면 기본 제공 라이팅 셰이더도 세팅)
-    // 해당 프레임 요청을 보내기 전에 호출해서 토글해야 함 (불투명 요청이 파이프라인 종류를 따라 OPQ / GBuffer 액션으로 자동 입력)
     void SetLayerPipelineType(Layer_PipelineType type, uint8_t layer = 0U);
 
     // 포워드 뎁스 프리패스 켜고 끄기 (포워드에서 끄면 SSAO도 무효)
-    // 해당 프레임 요청을 보내기 전에 호출해서 토글해야 함 (불투명 요청이 EarlyZ 에 자동으로 같이 들어감)
     void SetLayerEarlyZ(bool enable, uint8_t layer = 0U);
 
 
@@ -180,6 +226,70 @@ namespace Hakko::DataHub
     typedef RenderTransferBox_SetActionAOBlur RTB_SetActionAOBlur, RTB_SetAOBlur;
 
 
+    // 높이 포그: actionFog + 레이어 컨디션의 포그 칸 (fog_*) 을 세팅 (반투명은 기본 제공 TP 셰이더가 직접 바름)
+    // enable = false 면 끔, RTB_SetCondition 으로 컨디션을 통째로 보내면 포그 칸이 덮어써짐
+    struct RenderTransferBox_SetFog : public RTB
+    {
+        bool enable = true;
+
+        DirectX::XMFLOAT3 color = { 0.5f, 0.6f, 0.7f };
+        float density = 0.02f;
+        float heightFalloff = 0.2f;
+        float baseHeight = 0.0f;
+        float startDistance = 0.0f;
+        float cutoffDistance = 0.0f;
+        float maxOpacity = 1.0f;
+
+        DirectX::XMFLOAT3 inscatterColor = { 0.0f, 0.0f, 0.0f };
+        float inscatterExponent = 4.0f;
+        float inscatterStartDistance = 0.0f;
+    };
+    typedef RenderTransferBox_SetFog RTB_SetFog;
+
+
+    // 볼륨 포그 세트: 조명 / 그림자를 받는 안개 (빛줄기) 용 격자 3D 텍스처 둘, 격자 크기는 창 크기와 무관
+    struct VolumeFog
+    {
+        std::wstring_view name;     // 텍스처 이름의 앞부분 (뒤에 0 / 1 이 붙음)
+        uint32_t width = 0;         // 격자 크기
+        uint32_t height = 0;
+        uint32_t depth = 0;
+    };
+
+    // 3D 텍스처 (RGBA16_Float, Compute) 둘, 실패하면 width 0
+    VolumeFog CreateVolumeFog(const wchar_t* name, uint32_t width = 160, uint32_t height = 90, uint32_t depth = 64);
+
+
+    // 볼륨 포그: 높이 포그 (RTB_SetFog 와 같은 값, 같은 동작) + 그 위에 격자 계산을 한번에 세팅
+    // 그림자 헬퍼 (RTB_SetShadowCascade / RTB_SetShadowLocal) 를 먼저 보낸 뒤에 보낼 것, 아틀라스를 바꿨으면 다시 보낼 것
+    // 그림자는 레이어 기본 프리셋 (칸 0) 기준, 조명별 세기는 조명 박스의 volumetricScale
+    // enable = false 면 볼륨 쪽만 끔 (높이 포그는 RTB_SetFog 로)
+    struct RenderTransferBox_SetVolumeFog : public RTB
+    {
+        bool enable = true;
+
+        VolumeFog volume;
+
+        float volumeDistance = 60.0f;
+        float volumeIntensity = 1.0f;
+        float volumeAnisotropy = 0.3f;
+        DirectX::XMFLOAT3 volumeAlbedo = { 1.0f, 1.0f, 1.0f };
+
+        DirectX::XMFLOAT3 color = { 0.5f, 0.6f, 0.7f };
+        float density = 0.02f;
+        float heightFalloff = 0.2f;
+        float baseHeight = 0.0f;
+        float startDistance = 0.0f;
+        float cutoffDistance = 0.0f;
+        float maxOpacity = 1.0f;
+
+        DirectX::XMFLOAT3 inscatterColor = { 0.0f, 0.0f, 0.0f };
+        float inscatterExponent = 4.0f;
+        float inscatterStartDistance = 0.0f;
+    };
+    typedef RenderTransferBox_SetVolumeFog RTB_SetVolumeFog;
+
+
     // 블룸 세트: 줄인 RT 텍스처들과 그걸 읽는 texProp 묶음 (단계 i 의 크기 = 기준 크기의 1 / 2^(i + 1))
     // 크기는 만들 때 고정 (창 크기가 바뀌어도 돌긴 함, 해상도만 안 맞음)
     #define RENDER_BLOOM_LEVEL_MAX 6
@@ -192,7 +302,7 @@ namespace Hakko::DataHub
         uint32_t height = 0;
     };
 
-    // 텍스처 / texProp 을 만들어 등록 (이름 = name + 단계 번호, 업로드 RTB 는 서비스가 같은 프레임에), 실패하면 levels 0
+    // 텍스처 / texProp (이름 = name + 단계 번호), 실패하면 levels 0
     BloomChain CreateBloomChain(const char* name, uint32_t width, uint32_t height, uint32_t levels = 3);
 
     // actionPPs[ppSlot] 부터 단계 수 x 2 칸 차지, 톤맵보다 앞 칸에 둘 것
@@ -226,7 +336,7 @@ namespace Hakko::DataHub
         uint32_t grid = 1;      // 한 변을 몇 칸으로 나누는지 (2 = 타일 4장)
     };
 
-    // DS 텍스처를 만들어 등록 (업로드 RTB 는 서비스가 같은 프레임에), 실패하면 size 0
+    // DS 텍스처, 실패하면 size 0
     ShadowAtlas CreateShadowAtlas(const wchar_t* name, uint32_t size, uint32_t grid = 1);
 
 
@@ -253,17 +363,21 @@ namespace Hakko::DataHub
 
         ShadowAtlas atlas;
 
-        DirectX::XMMATRIX lightViewProj;
+        DirectX::XMMATRIX lightViewProj;    // point 면 6면 공용 프로젝션 (종횡비 1, 시야각 90도를 조금 넘게)
         uint16_t lightSlot = 0;             // 이 그림자를 내는 조명칸 (0 은 빈 자리라 불가)
         uint16_t presetSlot = 0;            // 레이어 프리셋 칸 (0 = 기본 프리셋)
         uint8_t entry = 0;                  // 프리셋 안의 칸
+
+        // 점광원 그림자: 타일 tile ~ tile + 5 를 씀 (+X, -X, +Y, -Y, +Z, -Z 순서), 프리셋 칸은 하나
+        // 조명 박스를 조명칸 lightSlot 에 먼저 꽂을 것 (위치를 거기서 읽음), 조명이 움직이면 다시 보낼 것
+        bool point = false;
     };
     typedef RenderTransferBox_SetShadowLocal RTB_SetShadowLocal;
 
     #pragma endregion
 
 
-    // 피킹: 화면의 한 픽셀에 그려진 물체의 id 를 읽어옴 (1x1 텍스처에 그 픽셀만 그려서 리드백, 결과는 몇 프레임 뒤)
+    // 피킹: 화면의 한 픽셀에 그려진 물체의 id 를 읽어옴 (결과는 몇 프레임 뒤)
     // 물체마다 DataBox_RenderPickId 를 하나씩 만들어 두고 (AddDataBox), 피킹할 물체만 MakePickRequest 로 만들어 SendRTB
     #pragma region PickCommand
 
@@ -273,13 +387,12 @@ namespace Hakko::DataHub
         std::wstring_view depthName;    // 뎁스 텍스처 이름 (1x1 DS)
     };
 
-    // 텍스처 두 장을 만들어 등록 (업로드 RTB 는 서비스가 같은 프레임에), 실패하면 이름이 빔
+    // 텍스처 두 장, 실패하면 이름이 빔
     PickTarget CreatePickTarget(const wchar_t* idName, const wchar_t* depthName);
 
 
-    // 이번 프레임에 찍을 픽셀: actionPick 의 출력 / 뷰포트 / 시저를 맞추고 id 텍스처 리드백 요청까지 보냄
-    // 매 프레임 다시 보내기 (리드백 요청은 다른 것과 같이 ClearReadbackRequests 로 비움)
-    // 끄거나 픽셀이 창 밖이면 그 프레임은 피킹 안 함
+    // 이번 프레임에 찍을 픽셀 (actionPick 세팅 + id 텍스처 리드백 요청까지), 매 프레임 다시 보낼 것
+    // 리드백 요청은 ClearReadbackRequests 로 비움, 끄거나 픽셀이 창 밖이면 그 프레임은 피킹 안 함
     struct RenderTransferBox_SetActionPick : public RTB
     {
         bool enable = true;
@@ -299,6 +412,24 @@ namespace Hakko::DataHub
     #pragma endregion
 
 
+    #pragma region DebugCommand
+
+    // 디버그 하이라이트 (외곽선): actionDebugMask 의 마스크 칸을 켜고 actionDebugHighlight 에 꽂음
+    // 외곽선을 두를 물체는 MakeDebugMaskRequest 로 만들어 SendRTB (색은 요청마다 DataBox_RenderDebugColor 로)
+    // enable = false 면 두 액션 다 끔
+    struct RenderTransferBox_SetActionDebugHighlight : public RTB
+    {
+        bool enable = true;
+
+        float width = 4.0f;
+        float strength = 1.0f;
+        float fill = 0.0f;
+    };
+    typedef RenderTransferBox_SetActionDebugHighlight RTB_SetActionDebugHighlight, RTB_SetDebugHighlight;
+
+    #pragma endregion
+    
+
     // 기본 제공 파티클 (가산 블렌드 사각형, 방출 모양 3종): 시뮬은 컴퓨트 선계산 칸, 그리기는 반투명 요청
     #pragma region ParticleCommand
 
@@ -311,7 +442,7 @@ namespace Hakko::DataHub
         uint32_t count = 0;         // 파티클 수
     };
 
-    // 파티클 버퍼를 만들어 등록 (count 는 그룹 배수로 올림, 업로드 RTB 는 서비스가 같은 프레임에), 실패하면 count 0
+    // 파티클 버퍼 (count 는 그룹 배수로 올림), 실패하면 count 0
     ParticleBuffer CreateParticleBuffer(const wchar_t* name, uint32_t count);
 
     enum Particle_Shape
@@ -354,9 +485,10 @@ namespace Hakko::DataHub
     };
     typedef RenderTransferBox_SetActionParticle RTB_SetActionParticle, RTB_SetParticle;
 
-    // (반투명)파티클 그리기 요청 (파티클 drawProp + 사각형 메쉬 + 인스턴스 수 + 버퍼)
-    // drawProp 0 = 디폴트 가산 블렌드, texProp 0 = 디폴트 둥근 점으로 (0번 칸에 텍스처를 넣은 texProp 을 넘기면 그 텍스처로)
-    // 요청에 든 버퍼 id 는 만든 시점 것 (다른 요청처럼 보내기 전에 다시 만들거나 id 를 다시 얻을 것)
+    // (반투명)파티클 그리기 요청
+    // drawProp 0 = 발광 (RESERVED_DRAWPROP_PARTICLE_NAME, 가산 블렌드) / 먼지 = RESERVED_DRAWPROP_PARTICLE_DUST_NAME (색 = 파티클 색 x 받은 빛)
+    // texProp 0 = 둥근 점 (0번 칸에 텍스처를 넣은 texProp 을 넘기면 그 텍스처로)
+    // 요청에 든 버퍼 id 는 만든 시점 것 (보내기 전에 다시 만들거나 id 를 다시 얻을 것)
     RTB_DrawTP MakeParticleRequest(const ParticleBuffer& buffer, DrawPropID drawProp = 0, TexPropID texProp = 0);
 
     #pragma endregion
@@ -375,8 +507,8 @@ namespace Hakko::DataHub
         uint32_t count = 0;             // 그룹 배수로 올린 정점 수
     };
 
-    // 스킨드 메쉬를 받아 원본 버퍼 / 결과 버퍼 / 결과를 가리키는 메쉬를 만들어 등록 (업로드 RTB 는 서비스가 같은 프레임에), 실패하면 count 0
-    // 메쉬와 결과 버퍼는 name, 원본 버퍼는 sourceName 으로 등록됨 (안 넘기면 기본 이름). 셋 중 하나라도 이름이 겹치면 아무것도 안 만듦
+    // 스킨드 메쉬를 받아 원본 버퍼 / 결과 버퍼 / 결과를 가리키는 메쉬, 실패하면 count 0
+    // 메쉬 / 결과 버퍼 = name, 원본 버퍼 = sourceName (안 넘기면 기본 이름), 이름이 하나라도 겹치면 실패
     SkinnedMesh CreateSkinnedMesh(const wchar_t* name, Mesh&& mesh, const wchar_t* sourceName = nullptr);
 
     // 원본 버퍼의 실제 이름 (넘긴 이름 또는 기본 이름)
@@ -416,32 +548,38 @@ namespace Hakko::DataHub
 
     RTB_DrawRequest MakeDrawRequest(const RTB_DrawDebug& RTB);
 
+    RTB_DrawRequest MakeDrawRequest(const RTB_DrawDebugMask& RTB);
+
+
+    // Make~Request: 기본 제공 drawProp 은 알아서 그 용도 drawProp 으로 변환, 직접 만든 drawProp 이면 그 용도 drawProp 을 넘길 것
 
     // 드로우 요청에서 그림자 요청 만들기
-    // 기본 제공 drawProp 은 알아서 섀도우 drawProp 으로 변환
-    // 직접 만든 drawProp 이면 섀도우용 drawProp 을 넘길 것
     RTB_DrawSDW MakeShadowRequest(const RTB_DrawOPQ& RTB, DrawPropID shadowDrawProp = 0);
 
     RTB_DrawSDW MakeShadowRequest(const RTB_DrawTP& RTB, DrawPropID shadowDrawProp = 0);
 
 
     // 드로우 요청에서 피킹 요청 만들기 (pickDataId = 그 물체의 DataBox_RenderPickId)
-    // 기본 제공 drawProp 은 알아서 피킹 drawProp 으로 변환
-    // 직접 만든 drawProp 이면 피킹용 drawProp 을 넘길 것
     RTB_DrawPick MakePickRequest(const RTB_DrawOPQ& RTB, DataBoxID pickDataId, DrawPropID pickDrawProp = 0);
 
     RTB_DrawPick MakePickRequest(const RTB_DrawTP& RTB, DataBoxID pickDataId, DrawPropID pickDrawProp = 0);
 
 
     // 드로우 요청에서 디버그 요청 만들기: 그 물체의 메쉬를 와이어프레임으로 한 번 더 (colorId = 색을 담은 DataBox_RenderDebugColor)
-    // 기본 제공 drawProp 은 알아서 디버그 drawProp 으로 변환
-    // 직접 만든 drawProp 이면 디버그용 drawProp 을 넘길 것 (Default_Debug_Wire / Default_Debug_Wire_Skinned)
+    // 직접 만든 drawProp 용: Default_Debug_Wire / Default_Debug_Wire_Skinned
     RTB_DrawDebug MakeDebugRequest(const RTB_DrawOPQ& RTB, DataBoxID colorId, DrawPropID debugDrawProp = 0);
 
     RTB_DrawDebug MakeDebugRequest(const RTB_DrawTP& RTB, DataBoxID colorId, DrawPropID debugDrawProp = 0);
 
     // 박스 선 요청: 예약 선 박스 (한 변 1, 중심 원점) 를 generalId 의 월드 행렬로 놓음
     RTB_DrawDebug MakeDebugBoxRequest(DataBoxID generalId, DataBoxID colorId);
+
+
+    // 드로우 요청에서 디버그 마스크 요청 만들기: 그 물체에 외곽선을 두름 (colorId = 외곽선 색을 담은 DataBox_RenderDebugColor)
+    // 직접 만든 drawProp 용: Default_Debug_Fill / Default_Debug_Fill_Skinned
+    RTB_DrawDebugMask MakeDebugMaskRequest(const RTB_DrawOPQ& RTB, DataBoxID colorId, DrawPropID fillDrawProp = 0);
+
+    RTB_DrawDebugMask MakeDebugMaskRequest(const RTB_DrawTP& RTB, DataBoxID colorId, DrawPropID fillDrawProp = 0);
 
 
     void SendRTB(const RTB_DrawRequest& RTB, RTB_ActionDraw& action);
@@ -527,6 +665,8 @@ namespace Hakko::DataHub
 
     void ClearDebugDrawRequests(uint8_t layer = 0U);
 
+    void ClearDebugMaskDrawRequests(uint8_t layer = 0U);
+
     // 액션을 직접 지정 (SendRTB(요청, 액션) 으로 넣은 것)
     void ClearDrawRequests(RTB_ActionDraw& action);
 
@@ -602,6 +742,12 @@ template <>
 void DataHub::SendRTB<DataHub::RTB_SetAOBlur>(const RTB_SetAOBlur& RTB, uint8_t layer);
 
 template <>
+void DataHub::SendRTB<DataHub::RTB_SetFog>(const RTB_SetFog& RTB, uint8_t layer);
+
+template <>
+void DataHub::SendRTB<DataHub::RTB_SetVolumeFog>(const RTB_SetVolumeFog& RTB, uint8_t layer);
+
+template <>
 void DataHub::SendRTB<DataHub::RTB_SetBloom>(const RTB_SetBloom& RTB, uint8_t layer);
 
 
@@ -614,6 +760,9 @@ void DataHub::SendRTB<DataHub::RTB_SetShadowLocal>(const RTB_SetShadowLocal& RTB
 
 template <>
 void DataHub::SendRTB<DataHub::RTB_SetActionPick>(const RTB_SetActionPick& RTB, uint8_t layer);
+
+template <>
+void DataHub::SendRTB<DataHub::RTB_SetDebugHighlight>(const RTB_SetDebugHighlight& RTB, uint8_t layer);
 
 
 template <>
@@ -637,6 +786,9 @@ void DataHub::SendRTB<DataHub::RTB_DrawPick>(const RTB_DrawPick& RTB, uint8_t la
 
 template <>
 void DataHub::SendRTB<DataHub::RTB_DrawDebug>(const RTB_DrawDebug& RTB, uint8_t layer);
+
+template <>
+void DataHub::SendRTB<DataHub::RTB_DrawDebugMask>(const RTB_DrawDebugMask& RTB, uint8_t layer);
 
 #pragma endregion
 

@@ -377,7 +377,7 @@ bool D3D12Renderer::InitResource()
 
 	// --- 칸 다뚫어놓는 디폴트 시그니처 (그래픽스 공용, 인덱스는 DX12_RootParam) ---
 	// t space0 : 선행 출력 인스턴트 t0~t8 (RT 8 + DS), 1칸 테이블 x 9 -> 9개 하나씩 바인딩 (STex)
-	// t space1 : CTex / STex (언바운드)	t space2 : 구조버퍼 (루트 SRV, 드로우 칸 tid CSBuffer)	t space4 : 레이어 전역 텍스처 (t0 스페큘러 환경맵 / t1 전역 섀도우맵 / t2 로컬 섀도우맵 / t4 디퓨즈 환경맵 / t5 BRDF LUT, 1칸 테이블씩) + t3 그림자 프리셋 구조버퍼 (루트 SRV)
+	// t space1 : CTex / STex (언바운드)	t space2 : 구조버퍼 (루트 SRV, 드로우 칸 tid CSBuffer)	t space4 : 레이어 전역 텍스처 (t0 스페큘러 환경맵 / t1 전역 섀도우맵 / t2 로컬 섀도우맵 / t4 디퓨즈 환경맵 / t5 BRDF LUT / t6 3D 자율칸, 1칸 테이블씩) + t3 그림자 프리셋 구조버퍼 (루트 SRV)
 	// b space0 : 레이어 고정칸 (b0 카메라, b1 조명, b4 루트상수)
 	// b space1 : 레이어 데이터		b space2 : 액션 데이터		b space3 : 물체 칸 b0~b4 (= DRAWREQ_DATABOX_MAX)
 	CD3DX12_ROOT_PARAMETER1 defaultRenderRootParams[RootParam_Count];
@@ -452,7 +452,9 @@ bool D3D12Renderer::InitResource()
 	// t space0 : 읽기 버퍼 t0~t3 (루트 SRV)		u space0 : 쓰기 버퍼 u0~u3 (루트 UAV)
 	// t space1 : 읽기 텍스처 t0~t3 (1칸 테이블)	u space1 : 쓰기 텍스처 u0~u3 (1칸 테이블)
 	// t space2 : 선행 출력 인스턴트 t0~t8 (1칸 테이블 x 9)
-	// b space0 : 카메라 등 b0	b space1 : 레이어 데이터 b0	b space2 : 액션 데이터 b0	(그래픽스와 같은 자리)
+	// b space0 : 카메라 등 b0 / 조명 b1	b space1 : 레이어 데이터 b0	b space2 : 액션 데이터 b0	(그래픽스와 같은 자리)
+	// t space4 : 그림자 프리셋 구조버퍼 t3 (루트 SRV, 그래픽스와 같은 자리). 섀도우맵 텍스처는 읽기 텍스처 칸으로 직접 넘길 것
+	// t space3 : 구조버퍼 타입 액션 데이터 t0 (루트 SRV)
 	CD3DX12_ROOT_PARAMETER1 computeRootParams[RootParamCS_Count];
 
 	for (UINT k = 0; k < COMPUTE_BINDING_MAX; k++)
@@ -485,6 +487,9 @@ bool D3D12Renderer::InitResource()
 	computeRootParams[RootParamCS_ActionCB].InitAsConstantBufferView(0, 2U);
 	computeRootParams[RootParamCS_LayerDataCB].InitAsConstantBufferView(0, 1U);
 	computeRootParams[RootParamCS_ConditionCB].InitAsConstantBufferView(0, 0U);
+	computeRootParams[RootParamCS_LightCB].InitAsConstantBufferView(1, 0U);
+	computeRootParams[RootParamCS_ShadowPresetSB].InitAsShaderResourceView(3, 4U);
+	computeRootParams[RootParamCS_ActionSB].InitAsShaderResourceView(0, 3U);
 
 	D3D12_STATIC_SAMPLER_DESC computeSamplers[_countof(samplers)];
 	for (UINT s = 0; s < _countof(samplers); s++)
@@ -557,6 +562,8 @@ bool D3D12Renderer::InitResource()
 			DataHub::IDtBProvider* provider = DataHub::DataBoxCustomizer::GetProvider(tid);
 			if (provider == nullptr)
 				continue;
+			if (provider->uploadMode == DataHub::DataBoxUploadMode_None)
+				continue;
 
 			const bool ok = cbArea_DataBox[i][tid].Init((UINT)provider->sizeofType, CB_AREA_INIT_SIZE_DEFAULT, CB_AREA_SHRINK_FREQ, CB_AREA_SHRINK_THRESHOLD);
 			if (!ok)
@@ -566,6 +573,14 @@ bool D3D12Renderer::InitResource()
 
 	dataSlotLUTList.resize(DataHub::DataBoxCustomizer::GetProviderCount());
 	dataSlotStampList.resize(DataHub::DataBoxCustomizer::GetProviderCount());
+
+	dataStructuredList.assign(DataHub::DataBoxCustomizer::GetProviderCount(), 0);
+	for (uint32_t tid = 0; tid < DataHub::DataBoxCustomizer::GetProviderCount(); tid++)
+	{
+		DataHub::IDtBProvider* provider = DataHub::DataBoxCustomizer::GetProvider(tid);
+		if (provider != nullptr && provider->uploadMode == DataHub::DataBoxUploadMode_Structured)
+			dataStructuredList[tid] = 1;
+	}
 
 	#pragma endregion
 
@@ -1373,6 +1388,68 @@ bool D3D12Renderer::InitGraphicResource()
 	uploadBufferList.push_back(std::move(uploadTexture7));
 
 
+	const uint8_t None_VolumeRaw[4] = { 0, 0, 0, 255 };
+
+	D3D12_SUBRESOURCE_DATA None_VolumeData = {};
+	None_VolumeData.pData = None_VolumeRaw;
+	None_VolumeData.RowPitch = sizeof(None_VolumeRaw);
+	None_VolumeData.SlicePitch = None_VolumeData.RowPitch;
+
+	D3D12_RESOURCE_DESC volumeTextureDesc = textureDesc;
+	volumeTextureDesc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE3D;
+	volumeTextureDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+
+	ComPtr<ID3D12Resource> None_VolumeTexture;
+
+	if (FAILED(device->CreateCommittedResource(
+		&DEFAULT_HEAP_PROPS,
+		D3D12_HEAP_FLAG_NONE,
+		&volumeTextureDesc,
+		D3D12_RESOURCE_STATE_COPY_DEST,
+		nullptr,
+		IID_PPV_ARGS(&None_VolumeTexture))))
+		return false;
+
+
+	const UINT64 uploadTextureSize8 = GetRequiredIntermediateSize(None_VolumeTexture.Get(), 0, 1);
+	ComPtr<ID3D12Resource> uploadTexture8;
+
+	auto volumeUploadResDesc = CD3DX12_RESOURCE_DESC::Buffer(uploadTextureSize8);
+
+	if (FAILED(device->CreateCommittedResource(
+		&UPLOAD_HEAP_PROPS,
+		D3D12_HEAP_FLAG_NONE,
+		&volumeUploadResDesc,
+		D3D12_RESOURCE_STATE_GENERIC_READ,
+		nullptr,
+		IID_PPV_ARGS(&uploadTexture8))))
+		return false;
+
+
+	UpdateSubresources(renderCMDList_Master.Get(), None_VolumeTexture.Get(), uploadTexture8.Get(), 0, 0, 1, &None_VolumeData);
+
+	auto volumeResBar = CD3DX12_RESOURCE_BARRIER::Transition(
+		None_VolumeTexture.Get(),
+		D3D12_RESOURCE_STATE_COPY_DEST,
+		D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE
+	);
+
+	renderCMDList_Master->ResourceBarrier(1, &volumeResBar);
+
+	textureList.emplace_back(
+		DX12_Texture{
+			std::move(None_VolumeTexture),
+			1,
+			1,
+			volumeTextureDesc.Format,
+			D3D12_RESOURCE_DIMENSION_TEXTURE3D,
+			false
+		}
+	);
+
+	uploadBufferList.push_back(std::move(uploadTexture8));
+
+
 	texRefList_CTex.assign(DEFAULT_RES_TEX_COUNT, {});
 	texRefMask_STex.assign(DEFAULT_RES_TEX_COUNT, false);
 	singleTextureList.assign(DEFAULT_RES_TEX_COUNT, {});
@@ -1417,6 +1494,7 @@ bool D3D12Renderer::InitGraphicResource()
 	shaderList[DEFAULT_SHADER_WORLD_TP_PS] = std::make_pair(defaultShaderDir + L"/defaultWorldTP_PS.hlsl", ShaderType_PS);
 	shaderList[DEFAULT_SHADER_PARTICLE_VS] = std::make_pair(defaultShaderDir + L"/defaultParticle_VS.hlsl", ShaderType_VS);
 	shaderList[DEFAULT_SHADER_PARTICLE_PS] = std::make_pair(defaultShaderDir + L"/defaultParticle_PS.hlsl", ShaderType_PS);
+	shaderList[DEFAULT_SHADER_PARTICLE_DUST_PS] = std::make_pair(defaultShaderDir + L"/defaultParticleDust_PS.hlsl", ShaderType_PS);
 	shaderList[DEFAULT_SHADER_SHADOW_VS] = std::make_pair(defaultShaderDir + L"/defaultShadow_VS.hlsl", ShaderType_VS);
 	shaderList[DEFAULT_SHADER_PP_VS] = std::make_pair(defaultShaderDir + L"/defaultPP_VS.hlsl", ShaderType_VS);
 	shaderList[DEFAULT_SHADER_SSAO_PS] = std::make_pair(defaultShaderDir + L"/defaultSSAO_PS.hlsl", ShaderType_PS);
@@ -1432,6 +1510,10 @@ bool D3D12Renderer::InitGraphicResource()
 	shaderList[DEFAULT_SHADER_PARTICLE_CS] = std::make_pair(defaultShaderDir + L"/defaultParticle_CS.hlsl", ShaderType_CS);
 	shaderList[DEFAULT_SHADER_PICK_PS] = std::make_pair(defaultShaderDir + L"/defaultPick_PS.hlsl", ShaderType_PS);
 	shaderList[DEFAULT_SHADER_DEBUG_PS] = std::make_pair(defaultShaderDir + L"/defaultDebug_PS.hlsl", ShaderType_PS);
+	shaderList[DEFAULT_SHADER_DEBUG_HIGHLIGHT_PS] = std::make_pair(defaultShaderDir + L"/defaultDebugHighlight_PS.hlsl", ShaderType_PS);
+	shaderList[DEFAULT_SHADER_FOG_PS] = std::make_pair(defaultShaderDir + L"/defaultFog_PS.hlsl", ShaderType_PS);
+	shaderList[DEFAULT_SHADER_FOG_LIGHT_CS] = std::make_pair(defaultShaderDir + L"/defaultFogLight_CS.hlsl", ShaderType_CS);
+	shaderList[DEFAULT_SHADER_FOG_INTEGRATE_CS] = std::make_pair(defaultShaderDir + L"/defaultFogIntegrate_CS.hlsl", ShaderType_CS);
 
 
 	ComPtr<IDxcBlob> defaultPP_VSRaw;
@@ -1479,6 +1561,9 @@ bool D3D12Renderer::InitGraphicResource()
 	DrawProp& particle = psoGeneratorList[RESERVED_DRAWPROP_PARTICLE_ID].psoBody;
 	particle.depthUsage = DrawProp_DepthUsage_Translucent;	particle.cullType = DrawProp_CullType_None;	particle.blendType = DrawProp_BlendType_Addtive;
 	particle.vertexType = VertexType_Simple;				particle.VSId = DEFAULT_SHADER_PARTICLE_VS;	particle.PSId = DEFAULT_SHADER_PARTICLE_PS;
+
+	DrawProp& particleDust = psoGeneratorList[RESERVED_DRAWPROP_PARTICLE_DUST_ID].psoBody;
+	particleDust = particle;	particleDust.PSId = DEFAULT_SHADER_PARTICLE_DUST_PS;
 
 	DrawProp& sdw = psoGeneratorList[RESERVED_DRAWPROP_SHADOW_ID].psoBody;
 	sdw.depthUsage = DrawProp_DepthUsage_Opaque;		sdw.cullType = DrawProp_CullType_Back;	sdw.blendType = DrawProp_BlendType_None;
@@ -1545,6 +1630,18 @@ bool D3D12Renderer::InitGraphicResource()
 
 	DrawProp& debugWireSkin = psoGeneratorList[RESERVED_DRAWPROP_DEBUG_WIRE_SKINNED_ID].psoBody;
 	debugWireSkin = debugWire;	debugWireSkin.vertexType = VertexType_Skinned;
+
+	DrawProp& debugFill = psoGeneratorList[RESERVED_DRAWPROP_DEBUG_FILL_ID].psoBody;
+	debugFill = debugLine;	debugFill.topology = DrawProp_Topology_TriangleList;
+
+	DrawProp& debugFillSkin = psoGeneratorList[RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_ID].psoBody;
+	debugFillSkin = debugFill;	debugFillSkin.vertexType = VertexType_Skinned;
+
+	DrawProp& debugHighlight = psoGeneratorList[RESERVED_DRAWPROP_DEBUG_HIGHLIGHT_ID].psoBody;
+	debugHighlight = ssao;	debugHighlight.PSId = DEFAULT_SHADER_DEBUG_HIGHLIGHT_PS;	debugHighlight.blendType = DrawProp_BlendType_Alpha;
+
+	DrawProp& fog = psoGeneratorList[RESERVED_DRAWPROP_FOG_ID].psoBody;
+	fog = ssao;	fog.PSId = DEFAULT_SHADER_FOG_PS;	fog.blendType = DrawProp_BlendType_Alpha;
 
 	#pragma endregion
 
@@ -3033,6 +3130,7 @@ void D3D12Renderer::ResizeTextureInstant()
 
 	#pragma endregion
 
+
 	for (uint16_t i = 0; i < rtExpandNeed; i++)
 	{
 		DX12_TextureInstant rtInstant = {};
@@ -3176,9 +3274,11 @@ void D3D12Renderer::BuildWritableTexture(const DX12_Texture& texture, const Data
 		return;
 	}
 
-	if (texture.Dimension != D3D12_RESOURCE_DIMENSION_TEXTURE2D)
+	const bool is3DCompute = (texture.Dimension == D3D12_RESOURCE_DIMENSION_TEXTURE3D && newUsage == DX12_TextureUsage_UAV);
+
+	if (texture.Dimension != D3D12_RESOURCE_DIMENSION_TEXTURE2D && !is3DCompute)
 	{
-		DebugReport(DataHub::RenderReport_Contract, L"[WTex] 2D 가 아닌 텍스처의 쓰기 뷰 미지원 (쓰기 뷰 없이)");
+		DebugReport(DataHub::RenderReport_Contract, L"[WTex] 2D 가 아닌 텍스처의 쓰기 뷰 미지원 (3D 는 Compute 용도만, 쓰기 뷰 없이)");
 		ReleaseWritableTexture(ref);
 		return;
 	}
@@ -3225,7 +3325,12 @@ void D3D12Renderer::BuildWritableTexture(const DX12_Texture& texture, const Data
 		home = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE | D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
 		write = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
 
-		if (texture.ArraySize > 1)
+		if (is3DCompute)
+		{
+			uavDesc.ViewDimension = D3D12_UAV_DIMENSION_TEXTURE3D;
+			uavDesc.Texture3D.WSize = texture.ArraySize;
+		}
+		else if (texture.ArraySize > 1)
 		{
 			uavDesc.ViewDimension = D3D12_UAV_DIMENSION_TEXTURE2DARRAY;
 			uavDesc.Texture2DArray.ArraySize = texture.ArraySize;
@@ -3814,7 +3919,7 @@ bool D3D12Renderer::CreateTextureResource(const DataHub::Texture& src, DX12_Text
 		}
 
 
-		vector<D3D12_SUBRESOURCE_DATA> subResData(numSubresources);
+		vector<D3D12_SUBRESOURCE_DATA> subResData(numSubresources, {});
 
 		const std::byte* base = src.rawData.data();
 		for (size_t i = 0; i < numSubresources; ++i)
@@ -3899,6 +4004,53 @@ bool D3D12Renderer::BuildCombinedView(const DataHub::TextureProp& prop, UINT& rv
 	return rvHeap->SetCombinedSRV(subresList, srvDescList, CTEX_COMBINED_SIZE, rvStartIndex);
 }
 
+bool D3D12Renderer::CheckTextureTypes(PSOID psoId, OutputSignatureID sigId, CTexID cTexId)
+{
+	using namespace DataHub;
+
+	if (psoId >= psoGeneratorList.size() || sigId >= outputSigCount || cTexId >= combinedTextureBodyList.size())
+		return true;
+
+	const PSOBody& body = psoGeneratorList[psoId].psoBody;
+	const Action_OutputLayout layout = UnpackOutputSignature(outputSigIds[sigId]).outputLayout;
+	const uint8_t variant = ShaderVariantPS(layout, body.blendType == DrawProp_BlendType_AlphaClip);
+
+	const uint8_t* shaderTypes = nullptr;
+
+	for (size_t i = 0; i < compiledShaderList.size(); i++)
+	{
+		if (compiledShaderList[i].shaderId == body.PSId && compiledShaderList[i].variant == variant)
+		{
+			shaderTypes = compiledShaderList[i].texTypes;
+			break;
+		}
+	}
+
+	if (shaderTypes == nullptr)
+		return true;
+
+	const TextureProp& prop = combinedTextureBodyList[cTexId];
+
+	for (size_t s = 0; s < CTEX_COMBINED_SIZE; s++)
+	{
+		if (shaderTypes[s] == 0)
+			continue;
+
+		const TexID texId = prop.texId[s];
+
+		D3D12_SHADER_RESOURCE_VIEW_DESC desc = {};
+		desc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+
+		if (texId < textureList.size() && !(texId < releaseTexIdMask.size() && releaseTexIdMask[texId]))
+			FillTextureSRVDesc(textureList[texId], desc);
+
+		if ((uint8_t)desc.ViewDimension != shaderTypes[s])
+			return false;
+	}
+
+	return true;
+}
+
 
 bool D3D12Renderer::CompileShader(ShaderID shaderId, uint8_t variant, ComPtr<IDxcBlob>& outBlob)
 {
@@ -3970,6 +4122,7 @@ bool D3D12Renderer::CompileShader(ShaderID shaderId, uint8_t variant, ComPtr<IDx
 			case OutputLayout_ColorId:		macro = L"OUTPUT_COLORID=1";	break;
 			case OutputLayout_GBuffer:		macro = L"OUTPUT_GBUFFER=1";	break;
 			case OutputLayout_Id:			macro = L"OUTPUT_ID=1";		break;
+			case OutputLayout_DebugMask:	macro = L"OUTPUT_DEBUGMASK=1";	break;
 			default: break;
 			}
 
@@ -3999,6 +4152,11 @@ bool D3D12Renderer::CompileShader(ShaderID shaderId, uint8_t variant, ComPtr<IDx
 	#else
 	args.push_back(L"-O3");
 	#endif
+
+	wchar_t slotMacro[40];
+	swprintf_s(slotMacro, L"TEXPROP_SLOT_COUNT=%u", (UINT)CTEX_COMBINED_SIZE);
+	args.push_back(L"-D");
+	args.push_back(slotMacro);
 
 	if (macro != nullptr)
 	{
@@ -4075,18 +4233,46 @@ IDxcBlob* D3D12Renderer::GetCompiledShader(ShaderID shaderId, uint8_t variant)
 
 	const uint8_t layoutVariant = (uint8_t)(variant & ~SHADER_VARIANT_PS_ALPHACLIP);
 
-	if (!entry.failed && layoutVariant != SHADER_VARIANT_NONE && shaderList[shaderId].second == ShaderType_PS)
+	if (!entry.failed && shaderList[shaderId].second == ShaderType_PS)
 	{
 		DxcBuffer objectBuffer = { entry.blob->GetBufferPointer(), entry.blob->GetBufferSize(), 0 };
 		ComPtr<ID3D12ShaderReflection> reflection;
 		HRESULT hr = dxcUtils->CreateReflection(&objectBuffer, IID_PPV_ARGS(&reflection));
 
-		uint8_t writtenMask = 0;
+		D3D12_SHADER_DESC shaderDesc = {};
 
 		if (SUCCEEDED(hr))
-		{
-			D3D12_SHADER_DESC shaderDesc = {};
 			reflection->GetDesc(&shaderDesc);
+
+		bool slotOver = false;
+
+		for (UINT r = 0; r < shaderDesc.BoundResources; r++)
+		{
+			D3D12_SHADER_INPUT_BIND_DESC bind = {};
+			reflection->GetResourceBindingDesc(r, &bind);
+
+			if (bind.Type != D3D_SIT_TEXTURE || bind.Space != 1)
+				continue;
+
+			const bool unbounded = bind.BindCount == 0 || bind.BindCount == UINT_MAX;
+			const UINT64 bindEnd = unbounded ? CTEX_COMBINED_SIZE : (UINT64)bind.BindPoint + bind.BindCount;
+
+			if (bind.BindPoint >= CTEX_COMBINED_SIZE || bindEnd > CTEX_COMBINED_SIZE)
+				slotOver = true;
+
+			for (UINT64 s = bind.BindPoint; s < bindEnd && s < CTEX_COMBINED_SIZE; s++)
+				entry.texTypes[s] = (uint8_t)bind.Dimension;
+		}
+
+		if (slotOver)
+		{
+			DebugReport(DataHub::RenderReport_Contract, L"[Shader] PS 가 texProp 칸 수 (TEXPROP_SLOT_COUNT) 를 넘는 칸을 선언함 (셰이더 무효)");
+			entry.failed = true;
+		}
+
+		if (!entry.failed && layoutVariant != SHADER_VARIANT_NONE)
+		{
+			uint8_t writtenMask = 0;
 
 			for (UINT p = 0; p < shaderDesc.OutputParameters; p++)
 			{
@@ -4096,14 +4282,14 @@ IDxcBlob* D3D12Renderer::GetCompiledShader(ShaderID shaderId, uint8_t variant)
 				if (param.SystemValueType == D3D_NAME_TARGET && param.Register < RENDER_TARGET_MAX)
 					writtenMask |= (uint8_t)(1 << param.Register);
 			}
-		}
 
-		const uint8_t expectMask = OutputLayoutTargetMask((Action_OutputLayout)layoutVariant);
+			const uint8_t expectMask = OutputLayoutTargetMask((Action_OutputLayout)layoutVariant);
 
-		if (FAILED(hr) || writtenMask != expectMask)
-		{
-			DebugReport(DataHub::RenderReport_Contract, L"[Shader] PS 의 SV_TARGET 집합이 출력 레이아웃과 다름 (변형 무효)");
-			entry.failed = true;
+			if (FAILED(hr) || writtenMask != expectMask)
+			{
+				DebugReport(DataHub::RenderReport_Contract, L"[Shader] PS 의 SV_TARGET 집합이 출력 레이아웃과 다름 (변형 무효)");
+				entry.failed = true;
+			}
 		}
 	}
 

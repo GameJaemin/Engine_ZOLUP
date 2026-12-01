@@ -1,4 +1,5 @@
 #define REGISTERS_NO_BUILTIN_OBJECT
+#include "common/registers_graphics.hlsli"
 #include "common/depth.hlsli"
 #include "common/lighting.hlsli"
 

@@ -238,6 +238,8 @@
     <ClInclude Include="Engine\Renderer\Render\private\D3D12\D3D12Renderer.h" />
     <ClCompile Include="Engine\Renderer\Render\private\D3D12\D3D12Renderer_Allocator.cpp" />
     <ClInclude Include="Engine\Renderer\Render\private\D3D12\D3D12Renderer_Allocator.h" />
+    <ClCompile Include="Engine\Renderer\Core\private\Thread\ThreadAllocator.cpp" />
+    <ClInclude Include="Engine\Renderer\Core\private\Thread\ThreadAllocator.h" />
     <ClCompile Include="Engine\Renderer\Render\private\D3D12\D3D12Renderer_BasicImpl.cpp" />
     <ClCompile Include="Engine\Renderer\Render\private\D3D12\D3D12Renderer_FrameNPass.cpp" />
     <ClCompile Include="Engine\Renderer\Render\private\D3D12\D3D12Renderer_ImGui.cpp" />
@@ -250,8 +252,15 @@
     <None Include="Engine\Renderer\Render\private\D3D12\shader\common\depth.hlsli" />
     <None Include="Engine\Renderer\Render\private\D3D12\shader\common\lighting.hlsli" />
     <None Include="Engine\Renderer\Render\private\D3D12\shader\common\particle.hlsli" />
-    <None Include="Engine\Renderer\Render\private\D3D12\shader\common\registers.hlsli" />
     <None Include="Engine\Renderer\Render\private\D3D12\shader\common\registers_compute.hlsli" />
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\common\attenuation.hlsli" />
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\common\brdf.hlsli" />
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\common\fog.hlsli" />
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\common\registers_common.hlsli" />
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\common\registers_graphics.hlsli" />
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\common\scenefog.hlsli" />
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\common\shadow.hlsli" />
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\common\volumefog.hlsli" />
     <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultAOBlur_PS.hlsl" />
     <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultBG_PS.hlsl" />
     <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultBloomCombine_PS.hlsl" />
@@ -263,6 +272,7 @@
     <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultDeferredLighting_PS.hlsl" />
     <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultFXAA_PS.hlsl" />
     <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultPP_VS.hlsl" />
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultParticleDust_PS.hlsl" />
     <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultParticle_CS.hlsl" />
     <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultParticle_PS.hlsl" />
     <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultParticle_VS.hlsl" />
@@ -276,6 +286,10 @@
     <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultWorldOPQ_PS.hlsl" />
     <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultWorldTP_PS.hlsl" />
     <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultWorld_VS.hlsl" />
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultDebugHighlight_PS.hlsl" />
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultFogIntegrate_CS.hlsl" />
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultFogLight_CS.hlsl" />
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultFog_PS.hlsl" />
     <None Include="Engine\Renderer\Render\private\D3D12\shader\imgui_PS.hlsl" />
     <None Include="Engine\Renderer\Render\private\D3D12\shader\imgui_VS.hlsl" />
     <ClCompile Include="Engine\Renderer\Render\private\RenderFactory.cpp" />
@@ -363,7 +377,7 @@
     <ClCompile>
       <!-- ImGui 렌더러 모듈 ON (imgui 패키지는 Engine/ThirdParty/vcpkg.json 매니페스트, include/lib는 vcpkg 자동 연결) -->
       <PreprocessorDefinitions>RENDER_IMGUI_MODE=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>$(ProjectDir)Engine\Renderer\Data\public;$(ProjectDir)Engine\Renderer\Render\public;$(ProjectDir)Engine\Renderer\Core\private\D3D12;$(ProjectDir)Engine\Renderer\Render\private\D3D12;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Engine\Renderer\Data\public;$(ProjectDir)Engine\Renderer\Render\public;$(ProjectDir)Engine\Renderer\Core\private\D3D12;$(ProjectDir)Engine\Renderer\Core\private\Thread;$(ProjectDir)Engine\Renderer\Render\private\D3D12;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <AdditionalDependencies>d3d12.lib;dxgi.lib;dxguid.lib;ole32.lib;windowscodecs.lib;bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies>

@@ -1,43 +1,12 @@
 #ifndef LIGHTING_HLSLI
 #define LIGHTING_HLSLI
 
-#include "registers.hlsli"
+#include "registers_graphics.hlsli"
+#include "brdf.hlsli"
+#include "attenuation.hlsli"
+#include "shadow.hlsli"
 
-static const float PI = 3.14159265f;
 static const float ENV_DIFFUSE_LOD = 16.0f;
-
-float3 FresnelSchlick(float cosTheta, float3 F0)
-{
-    return F0 + (1.0f - F0) * pow(1.0f - cosTheta, 5.0f);
-}
-
-float DistributionGGX(float NdotH, float alpha)
-{
-    const float a2 = alpha * alpha;
-    const float d = NdotH * NdotH * (a2 - 1.0f) + 1.0f;
-    return a2 / max(PI * d * d, 1e-6f);
-}
-
-float GeometrySmith(float NdotV, float NdotL, float rough)
-{
-    const float k = (rough + 1.0f) * (rough + 1.0f) / 8.0f;
-    const float gv = NdotV / (NdotV * (1.0f - k) + k);
-    const float gl = NdotL / (NdotL * (1.0f - k) + k);
-    return gv * gl;
-}
-
-float SpecularAA(float3 N, float rough)
-{
-    const float3 dx = ddx(N);
-    const float3 dy = ddy(N);
-
-    const float variance = 0.25f * (dot(dx, dx) + dot(dy, dy));
-    const float kernel = min(2.0f * variance, 0.18f);
-
-    const float alpha = saturate(rough) * saturate(rough);
-
-    return sqrt(sqrt(saturate(alpha * alpha + kernel)));
-}
 
 float3 SpecularEnergy(float3 N, float3 V, float3 albedo, float rough, float metal)
 {
@@ -45,133 +14,6 @@ float3 SpecularEnergy(float3 N, float3 V, float3 albedo, float rough, float meta
     const float2 envBRDF = g_EnvBRDF.SampleLevel(g_SamplerLinearClamp, float2(saturate(dot(N, V)), rough), 0.0f).rg;
 
     return 1.0f + F0 * (1.0f / max(envBRDF.x + envBRDF.y, 1e-3f) - 1.0f);
-}
-
-float3 BRDF(float3 N, float3 V, float3 L, float3 albedo, float rough, float metal, float3 energy)
-{
-    const float3 H = normalize(V + L);
-    const float NdotL = saturate(dot(N, L));
-    const float NdotV = max(dot(N, V), 1e-4f);
-    const float NdotH = saturate(dot(N, H));
-    const float VdotH = saturate(dot(V, H));
-
-    const float3 F0 = lerp(0.04f.xxx, albedo, metal);
-    const float3 F = FresnelSchlick(VdotH, F0);
-    const float D = DistributionGGX(NdotH, rough * rough);
-    const float G = GeometrySmith(NdotV, NdotL, rough);
-
-    const float3 spec = (D * G * F) / max(4.0f * NdotV * NdotL, 1e-4f) * energy;
-    const float3 kd = (1.0f - F) * (1.0f - metal);
-
-    return (kd * albedo / PI + spec) * NdotL;
-}
-
-float3 BRDF(float3 N, float3 V, float3 L, float3 albedo, float rough, float metal)
-{
-    return BRDF(N, V, L, albedo, rough, metal, 1.0f.xxx);
-}
-
-float SampleShadowTile(Texture2D atlas, float3 P, matrix lightVP, float4 tile)
-{
-    const float4 posL = mul(float4(P, 1.0f), lightVP);
-
-    if (posL.w <= 0.0f)
-        return 1.0f;
-
-    const float3 ndc = posL.xyz / posL.w;
-
-    float2 uv = ndc.xy * float2(0.5f, -0.5f) + 0.5f;
-
-    if (any(uv < 0.0f) || any(uv > 1.0f) || ndc.z > 1.0f)
-        return 1.0f;
-
-    float2 atlasSize;
-    atlas.GetDimensions(atlasSize.x, atlasSize.y);
-
-    const float2 halfTexel = 0.5f / atlasSize;
-
-    uv = clamp(uv * tile.xy + tile.zw, tile.zw + halfTexel, tile.zw + tile.xy - halfTexel);
-
-    return atlas.SampleCmpLevelZero(g_SamplerShadow, uv, ndc.z);
-}
-
-float GlobalShadow(float3 P)
-{
-    const float viewDepth = mul(float4(P, 1.0f), g_V).z;
-
-    int cascade = -1;
-
-    [unroll]
-    for (int i = 3; i >= 0; i--)
-    {
-        if (g_LSplit[i] > 0.0f && viewDepth <= g_LSplit[i])
-            cascade = i;
-    }
-
-    if (cascade < 0)
-        return 1.0f;
-
-    return SampleShadowTile(g_ShadowGlobal, P, g_LVP[cascade], g_LTile[cascade]);
-}
-
-float PresetShadow(uint index, float3 P)
-{
-    const float4 tile = g_ShadowPresets[index].tile;
-
-    if (tile.x <= 0.0f)
-        return 1.0f;
-
-    return SampleShadowTile(g_ShadowLocal, P, g_ShadowPresets[index].vp, tile);
-}
-
-float GlobalShadowPreset(float3 P, uint preset)
-{
-    const uint index = preset * SHADOW_PRESET_ENTRY_MAX + SHADOW_PRESET_GLOBAL;
-
-    if (g_ShadowPresets[index].lightSlot == 0)
-        return GlobalShadow(P);
-
-    return PresetShadow(index, P);
-}
-
-uint2 PresetLightMask(uint preset)
-{
-    uint2 mask = uint2(0, 0);
-
-    [unroll]
-    for (uint k = 0; k < SHADOW_PRESET_LOCAL_MAX; k++)
-    {
-        const uint lightId = g_ShadowPresets[preset * SHADOW_PRESET_ENTRY_MAX + k].lightSlot;
-
-        if (lightId != 0 && lightId < 32)
-            mask.x |= 1u << lightId;
-        else if (lightId >= 32 && lightId < 64)
-            mask.y |= 1u << (lightId - 32);
-    }
-
-    return mask;
-}
-
-float LocalShadow(uint lightId, float3 P, uint preset, uint2 presetMask)
-{
-    const uint bits = lightId < 32 ? presetMask.x : presetMask.y;
-
-    if (lightId >= 64 || ((bits >> (lightId & 31)) & 1) == 0)
-        return 1.0f;
-
-    uint index = preset * SHADOW_PRESET_ENTRY_MAX;
-
-    [loop]
-    for (uint k = 0; k < SHADOW_PRESET_LOCAL_MAX; k++)
-    {
-        if (g_ShadowPresets[preset * SHADOW_PRESET_ENTRY_MAX + k].lightSlot == lightId)
-        {
-            index = preset * SHADOW_PRESET_ENTRY_MAX + k;
-            break;
-        }
-    }
-
-    return PresetShadow(index, P);
 }
 
 
@@ -210,51 +52,35 @@ float3 LocalLightColor(uint lightId, float3 P, float3 N, float3 V, float3 albedo
 {
     const Light light = g_Lights[lightId];
     const uint type = light.l_Type & 0xFF;
-    const uint falloffType = (light.l_Type >> 8) & 0xFF;
-
-    if (type == 0)
-        return 0.0f.xxx;
 
     float3 L;
-    float atten = 1.0f;
+    float3 d;
+    const float atten = LocalLightAtten(light, P, L, d);
 
-    if (type == 1)
+    if (atten <= 0.0f)
+        return 0.0f.xxx;
+
+    const bool useLength = type == 2 && light.l_SrcLength > 0.0f && dot(light.l_Dir, light.l_Dir) > 1e-8f;
+
+    if (type == 1 || (light.l_SrcRadius <= 0.0f && !useLength))
+        return BRDF(N, V, L, albedo, rough, metal, energy * light.l_SpecScale) * light.l_Col * atten * PI;
+
+    float3 axis = 0.0f.xxx;
+    float len = 0.0f;
+
+    if (useLength)
     {
-        L = normalize(-light.l_Dir);
-    }
-    else
-    {
-        const float3 d = light.l_Pos - P;
-        const float dist = length(d);
-        L = d / max(dist, 1e-4f);
-
-        const float r = max(light.l_Range, 1e-4f);
-        const float ratio2 = (dist * dist) / (r * r);
-
-        if (ratio2 >= 1.0f)
-            return 0.0f.xxx;
-
-        if (falloffType == 1)
-        {
-            const float window = 1.0f - ratio2 * ratio2;
-            atten = window * window / max(dist * dist, 1e-4f);
-        }
-        else
-            atten = pow(1.0f - ratio2, light.l_Falloff);
-
-        if (type == 3)
-        {
-            const float cosOuter = cos(light.l_Angle * 0.5f);
-            const float cosInner = light.l_InnerAngle > 0.0f ? cos(min(light.l_InnerAngle, light.l_Angle) * 0.5f) : cosOuter + 0.05f;
-            const float cd = dot(-L, normalize(light.l_Dir));
-            atten *= smoothstep(cosOuter, max(cosInner, cosOuter + 1e-4f), cd);
-        }
-
-        if (atten <= 0.0f)
-            return 0.0f.xxx;
+        axis = normalize(light.l_Dir);
+        len = light.l_SrcLength;
     }
 
-    return BRDF(N, V, L, albedo, rough, metal, energy) * light.l_Col * atten * PI;
+    float norm;
+    const float3 specL = AreaLightSpecularL(d, reflect(-V, N), axis, max(light.l_SrcRadius, 0.0f), len, rough, norm);
+
+    const float3 diffuse = BRDFDiffuse(N, V, L, albedo, metal);
+    const float3 specular = BRDFSpecular(N, V, specL, albedo, rough, metal) * energy * (light.l_SpecScale * norm);
+
+    return (diffuse + specular) * light.l_Col * atten * PI;
 }
 
 float3 LocalLightColor(uint lightId, float3 P, float3 N, float3 V, float3 albedo, float rough, float metal)

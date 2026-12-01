@@ -486,6 +486,24 @@ namespace Hakko::DataHub
         DirectX::XMMATRIX global_LightViewProj[RENDER_BUILTIN_CSM_MAX];     // 전역조명 캐스케이드별 뷰프로젝션 (하나만 쓰면 [0])
         DirectX::XMFLOAT4 global_LightCascadeSplit;                         // 캐스케이드 i 가 덮는 뷰 깊이의 끝 (안 쓰는 칸 0)
         DirectX::XMFLOAT4 global_LightCascadeTile[RENDER_BUILTIN_CSM_MAX];  // 섀도우 아틀라스 타일 (xy = uv 스케일, zw = uv 오프셋)
+
+        // 높이 포그 (빌트인 Fog 액션 + 반투명 셰이더가 읽음), 위쪽은 월드 +Y
+        DirectX::XMFLOAT3 fog_Color = { 0.0f, 0.0f, 0.0f };
+        float fog_Density = 0.0f;                   // 기준 높이에서의 밀도, 0 = 포그 없음
+        float fog_HeightFalloff = 0.2f;             // 높이에 따라 옅어지는 정도 (클수록 바닥에 깔림)
+        float fog_BaseHeight = 0.0f;                // 기준 높이
+        float fog_StartDistance = 0.0f;             // 이 거리까지는 포그 없음
+        float fog_CutoffDistance = 0.0f;            // 이 거리 너머는 포그 없음 (배경 제외용), 0 = 끝없음
+        DirectX::XMFLOAT3 fog_InscatterColor = { 0.0f, 0.0f, 0.0f };   // 전역조명 쪽을 볼 때 더해지는 색
+        float fog_InscatterExponent = 4.0f;         // 클수록 조명 방향 근처에만 몰림
+        float fog_InscatterStartDistance = 0.0f;
+        float fog_MaxOpacity = 1.0f;                // 포그가 덮는 최대치
+
+        // 볼륨 포그 (조명 / 그림자를 받는 안개), 밀도 / 높이는 위 높이 포그 값을 같이 씀
+        float fog_VolumeDistance = 0.0f;            // 카메라 앞 이 거리까지 볼륨 포그 (그 너머는 높이 포그), 0 = 볼륨 포그 없음
+        float fog_VolumeAnisotropy = 0.3f;          // 빛을 마주 볼 때 더 밝아지는 정도 (-1 ~ 1, 0 = 방향 무관)
+        DirectX::XMFLOAT3 fog_VolumeAlbedo = { 1.0f, 1.0f, 1.0f };     // 안개가 조명을 튕길 때의 색
+        float fog_VolumeIntensity = 1.0f;           // 조명을 받아 밝아지는 정도 (빛줄기 세기)
     };
     typedef DataBox_RenderCondition RenderCondition, DtB_Condition;
 
@@ -498,13 +516,16 @@ namespace Hakko::DataHub
         DirectX::XMFLOAT3 position;     // 위치 (Point, Spot)
         
         float range;                    // 최대 거리 (Point, Spot)
-        DirectX::XMFLOAT3 color;        // 색상
-        
+        DirectX::XMFLOAT3 color;        // 색상        
         DirectX::XMFLOAT3 direction;    // 빛이 향하는 방향 (Directional, Spot)
         float spotAngle;                // 원뿔 각도 (Spot)
-
         float spotInnerAngle = 0.0f;    // 안쪽 원뿔 각도 (Spot), 이 안은 최대 밝기. 0 = 가장자리만 좁게 번짐
         float falloff = 2.0f;           // 범위 창의 지수 (falloffType 0), 클수록 빛이 조명 근처에 몰림
+        float specularScale = 1.0f;     // 스페큘러 (하이라이트) 배율, 1 = 그대로 / 0 = 디퓨즈만
+        float volumetricScale = 1.0f;   // 볼류메트릭 산란 배율 (볼륨 포그 / 먼지 파티클이 이 조명을 받는 정도), 0 = 안 받음
+
+        float sourceRadius = 0.0f;      // 광원 반지름 (Point, Spot), 하이라이트가 그 크기의 구로 비침. 0 = 점
+        float sourceLength = 0.0f;      // 광원 길이 (Point), direction 축으로 늘어난 막대. 0 = 구 / 점
         float _1[2];
     };
     typedef DataBox_RenderLight DtB_Light;
@@ -525,7 +546,8 @@ namespace Hakko::DataHub
         DirectX::XMMATRIX lightViewProj;
         DirectX::XMFLOAT4 shadowTile;   // 섀도우 아틀라스 타일 (xy = uv 스케일, zw = uv 오프셋), 스케일 0 = 그림자 없음
         uint32_t lightSlot;
-        uint32_t _[3];
+        uint32_t type;                  // 0: 한 장 / 1: 점광원 6면 (lightViewProj 는 6면 공용, shadowTile 은 0번 면이고 나머지는 타일 번호 순, 위치는 조명칸 lightSlot 에서)
+        uint32_t _[2];
     };
 
     struct DataBox_RenderShadowPreset : DataBox

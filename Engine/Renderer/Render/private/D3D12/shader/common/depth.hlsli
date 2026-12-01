@@ -1,7 +1,7 @@
 #ifndef DEPTH_HLSLI
 #define DEPTH_HLSLI
 
-#include "registers.hlsli"
+#include "registers_common.hlsli"
 
 float ViewDepth(float depth)
 {

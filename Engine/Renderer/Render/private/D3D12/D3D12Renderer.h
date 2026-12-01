@@ -65,6 +65,13 @@ private:
 	static constexpr FLOAT	DEPTH_BIAS_SLOPE_DECAL = DEPTHBIAS_DECAL_SLOPE;
 	static constexpr FLOAT	DEPTH_BIAS_CLAMP_DECAL = DEPTHBIAS_DECAL_CLAMP;
 
+#if RENDER_THREAD_MODE == RENDER_THREAD_ENABLE
+	static constexpr uint32_t	RECORD_CHUNK_WEIGHT = 2048;
+	static constexpr uint32_t	RECORD_THREAD_MIN_WEIGHT = RECORD_CHUNK_WEIGHT * 2;
+	static constexpr uint32_t	GETDATA_CHUNK_DRAW = 4096;
+	static constexpr uint32_t	GETDATA_THREAD_MIN_DRAW = GETDATA_CHUNK_DRAW * 2;
+#endif
+
 
 	const CD3DX12_HEAP_PROPERTIES 	DEFAULT_HEAP_PROPS;
 	const CD3DX12_HEAP_PROPERTIES 	UPLOAD_HEAP_PROPS;
@@ -85,9 +92,17 @@ private:
 	ComPtr<IDXGISwapChain3> 			swapChain;
 
 	ID3D12CommandQueue* 				renderCMDQueue = nullptr;
-	ComPtr<ID3D12CommandAllocator> 		renderCMDAllocators[FRAME_COUNT];
-	ComPtr<ID3D12CommandAllocator> 		uploadCMDAllocator;
+	ComPtr<ID3D12CommandAllocator> 		renderCMDAllocators_Master[FRAME_COUNT];
 	ComPtr<ID3D12GraphicsCommandList> 	renderCMDList_Master;
+	ComPtr<ID3D12CommandAllocator> 		uploadCMDAllocator;
+
+	class CommandAllocatorAllocator;
+	typedef CommandAllocatorAllocator CMDAllocators;
+
+#if RENDER_THREAD_MODE == RENDER_THREAD_ENABLE
+	unique_ptr<CMDAllocators>			cmdAllocators;
+
+#endif
 
 
 	ComPtr<IDxcUtils>					dxcUtils;
@@ -148,7 +163,7 @@ private:
 
 	#pragma region RenderResource
 private:
-	ComPtr<ID3D12RootSignature> 			defaultRenderRootSig;	// 파라미터 배치는 DX12_RootParam, 셰이더 쪽은 common/registers.hlsli 참조
+	ComPtr<ID3D12RootSignature> 			defaultRenderRootSig;	// 파라미터 배치는 DX12_RootParam, 셰이더 쪽은 common/registers_graphics.hlsli 참조
 
 	
 	vector<DataHub::ShaderInfo> 			shaderList;
@@ -238,6 +253,7 @@ private:
 
 	vector<vector<uint32_t>>						dataSlotLUTList;
 	vector<vector<uint32_t>>						dataSlotStampList;
+	vector<uint8_t>									dataStructuredList;
 
 	#pragma endregion
 
@@ -248,6 +264,21 @@ private:
 	class ImGuiModule;
 
 	unique_ptr<ImGuiModule>					imguiModule;
+
+	#pragma endregion
+#endif
+
+
+#if RENDER_PROFILE_MODE == RENDER_PROFILE_ENABLE
+	#pragma region Profile
+private:
+	LONGLONG								profileStamp = 0;
+	LONGLONG								profileWindowStamp = 0;
+	LONGLONG								profileAccum[ProfileSection_Count] = {};
+	float									profileResult[ProfileSection_Count] = {};
+	float									profileFrameMs = 0.0f;
+	UINT64									profileDrawCount = 0;
+	UINT									profileFrameCount = 0;
 
 	#pragma endregion
 #endif
@@ -279,6 +310,15 @@ private:
 	void PrepareReadback();
 
 	// Render 하위 동작
+#if RENDER_THREAD_MODE == RENDER_THREAD_ENABLE
+	uint32_t GetRecordWeight(const DX12_RenderFrame& renderFrame);
+	void BuildRecordSegments(const DX12_RenderFrame& renderFrame, uint32_t chunkWeight, vector<DX12_RecordSegment>& segmentList);
+#endif
+	void RecordListBegin(ID3D12GraphicsCommandList* cmdList, DX12_RecordState& state);
+	void RecordSegment(ID3D12GraphicsCommandList* cmdList, DX12_RecordState& state, const DX12_RecordSegment& segment, UINT frameIdx,
+		vector<D3D12_RESOURCE_BARRIER>& barrierScratch);
+	D3D12_GPU_DESCRIPTOR_HANDLE GetLayerResultHandle(const DX12_RenderLayer& layer, UINT frameIdx);
+	
 	void RecordActionBarriers(ID3D12GraphicsCommandList* cmdList, const DX12_RenderLayer& layer, const vector<DX12_ActionBarrier>& barriers, UINT frameIdx,
 		vector<D3D12_RESOURCE_BARRIER>& barrierScratch);
 	void RecordComputeAction(ID3D12GraphicsCommandList* cmdList, const DX12_RenderLayer& layer, size_t actionIdx, UINT frameIdx, D3D12_GPU_DESCRIPTOR_HANDLE defaultSRHandle);
@@ -292,6 +332,17 @@ private:
 	void SignalFence();
 
 	#pragma endregion
+
+
+#if RENDER_PROFILE_MODE == RENDER_PROFILE_ENABLE
+	#pragma region Profile
+private:
+	void ProfileStart();
+	void ProfileLap(DX12_ProfileSection section);
+	void ProfileFrameEnd();
+
+	#pragma endregion
+#endif
 
 
 	#pragma region LayerControl
@@ -361,6 +412,7 @@ private:
 	bool CreateTextureResource(const DataHub::Texture& src, DX12_Texture& texture, vector<ComPtr<ID3D12Resource>>& uploadBufferList);
 	bool CreateBufferResource(const DataHub::ComputeBuffer& src, DX12_Buffer& buffer, DX12_BufferView& view, vector<ComPtr<ID3D12Resource>>& uploadBufferList);
 	bool BuildCombinedView(const DataHub::TextureProp& prop, UINT& rvStartIndex);
+	bool CheckTextureTypes(PSOID psoId, OutputSignatureID sigId, CTexID cTexId);
 
 	bool CompileShader(ShaderID shaderId, uint8_t variant, ComPtr<IDxcBlob>& outBlob);
 	IDxcBlob* GetCompiledShader(ShaderID shaderId, uint8_t variant);

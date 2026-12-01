@@ -2,7 +2,7 @@
 #error "defaultBG_PS: Color 레이아웃만 지원"
 #endif
 #define REGISTERS_NO_BUILTIN_OBJECT
-#include "common/registers.hlsli"
+#include "common/registers_graphics.hlsli"
 
 struct PSInput
 {

@@ -16,6 +16,14 @@
 // 레이어 간 데이터 인터페이스 / 프로토콜 을 정의합니다
 
 // ------
+// v0.2.3-alpha: 포그 / 점광원 그림자 / 조명 옵션 (스페큘러 배율, 광원 크기) + MakeLight / 먼지 파티클 / 구조버퍼 데이터박스 / 디버그 하이라이트 (외곽선)
+
+// 큰 변경점, 유의사항:
+// DataBox_RenderLight 크기 변경 (64 -> 80): specularScale / volumetricScale / sourceRadius / sourceLength 추가
+// DataBox_RenderCondition 에 포그 칸 (fog_*) 추가, DataBox_RenderShadowPreset 칸에 type 추가 (점광 그림자)
+// 셰이더 공용 헤더 registers.hlsli -> registers_common.hlsli / registers_graphics.hlsli 로 분리
+
+// ------
 // v0.2.2-alpha: 텍스처 리드백 (RTB 요청 / STB 결과) / 컬러 피킹 / 디버그 그리기 (박스 선, 와이어프레임)
 
 // ------

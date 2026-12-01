@@ -29,6 +29,7 @@ namespace Hakko::DataHub
         textureIdLUT.emplace(HashString(std::wstring_view(RESERVED_TEX_NONE_SHADOW_NAME)), RESERVED_TEX_NONE_SHADOW_ID);
         textureIdLUT.emplace(HashString(std::wstring_view(RESERVED_TEX_NONE_CUBE_NAME)), RESERVED_TEX_NONE_CUBE_ID);
         textureIdLUT.emplace(HashString(std::wstring_view(RESERVED_TEX_BRDF_LUT_NAME)), RESERVED_TEX_BRDF_LUT_ID);
+        textureIdLUT.emplace(HashString(std::wstring_view(RESERVED_TEX_NONE_VOLUME_NAME)), RESERVED_TEX_NONE_VOLUME_ID);
 
         csBufferIdLUT.emplace(HashString(std::wstring_view(L"__CSBUFFERDEFAULT")), 0);
 
@@ -45,6 +46,7 @@ namespace Hakko::DataHub
         shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_WORLD_TP_PS_NAME)), RESERVED_SHADER_WORLD_TP_PS_ID);
         shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_PARTICLE_VS_NAME)), RESERVED_SHADER_PARTICLE_VS_ID);
         shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_PARTICLE_PS_NAME)), RESERVED_SHADER_PARTICLE_PS_ID);
+        shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_PARTICLE_DUST_PS_NAME)), RESERVED_SHADER_PARTICLE_DUST_PS_ID);
         shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_SHADOW_VS_NAME)), RESERVED_SHADER_SHADOW_VS_ID);
         shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_PP_VS_NAME)), RESERVED_SHADER_PP_VS_ID);
         shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_SSAO_PS_NAME)), RESERVED_SHADER_SSAO_PS_ID);
@@ -58,8 +60,12 @@ namespace Hakko::DataHub
         shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_FXAA_PS_NAME)), RESERVED_SHADER_FXAA_PS_ID);
         shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_SKINNING_CS_NAME)), RESERVED_SHADER_SKINNING_CS_ID);
         shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_PARTICLE_CS_NAME)), RESERVED_SHADER_PARTICLE_CS_ID);
+        shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_FOG_LIGHT_CS_NAME)), RESERVED_SHADER_FOG_LIGHT_CS_ID);
+        shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_FOG_INTEGRATE_CS_NAME)), RESERVED_SHADER_FOG_INTEGRATE_CS_ID);
         shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_PICK_PS_NAME)), RESERVED_SHADER_PICK_PS_ID);
         shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_DEBUG_PS_NAME)), RESERVED_SHADER_DEBUG_PS_ID);
+        shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_DEBUG_HIGHLIGHT_PS_NAME)), RESERVED_SHADER_DEBUG_HIGHLIGHT_PS_ID);
+        shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_FOG_PS_NAME)), RESERVED_SHADER_FOG_PS_ID);
 
         drawPropIdLUT.emplace(HashString(std::string_view("__DRAWPROPDEFAULT")), 0U);
         drawPropIdLUT.emplace(HashString(std::string_view("__DRAWPROPSKYBOX")), RESERVED_DRAWPROP_SKYBOX_ID);
@@ -71,6 +77,7 @@ namespace Hakko::DataHub
         drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_TRANSLUCENT_NAME)), RESERVED_DRAWPROP_TRANSLUCENT_ID);
         drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_TRANSLUCENT_SKINNED_NAME)), RESERVED_DRAWPROP_TRANSLUCENT_SKINNED_ID);
         drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_PARTICLE_NAME)), RESERVED_DRAWPROP_PARTICLE_ID);
+        drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_PARTICLE_DUST_NAME)), RESERVED_DRAWPROP_PARTICLE_DUST_ID);
         drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_SHADOW_NAME)), RESERVED_DRAWPROP_SHADOW_ID);
         drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_SHADOW_SKINNED_NAME)), RESERVED_DRAWPROP_SHADOW_SKINNED_ID);
         drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_SHADOW_CLIP_NAME)), RESERVED_DRAWPROP_SHADOW_CLIP_ID);
@@ -91,6 +98,10 @@ namespace Hakko::DataHub
         drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_DEBUG_LINE_NAME)), RESERVED_DRAWPROP_DEBUG_LINE_ID);
         drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_DEBUG_WIRE_NAME)), RESERVED_DRAWPROP_DEBUG_WIRE_ID);
         drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_DEBUG_WIRE_SKINNED_NAME)), RESERVED_DRAWPROP_DEBUG_WIRE_SKINNED_ID);
+        drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_DEBUG_FILL_NAME)), RESERVED_DRAWPROP_DEBUG_FILL_ID);
+        drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_NAME)), RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_ID);
+        drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_DEBUG_HIGHLIGHT_NAME)), RESERVED_DRAWPROP_DEBUG_HIGHLIGHT_ID);
+        drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_FOG_NAME)), RESERVED_DRAWPROP_FOG_ID);
 
         texPropIdLUT.emplace(HashString(std::string_view("__TEXPROPDEFAULT")), 0U);
 

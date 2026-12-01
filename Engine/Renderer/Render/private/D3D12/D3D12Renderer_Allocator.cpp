@@ -462,18 +462,6 @@ void D3D12Renderer::CBAreaRaw::Allocate(UINT newCapacity, std::vector<ComPtr<ID3
 {
 	auto device = D3D12Core::getInstance().GetDevice();
 
-	if (cbArea != nullptr)
-	{
-		cbArea->Unmap(0, nullptr);
-		retired.push_back(std::move(cbArea));
-		cbArea = nullptr;
-	}
-
-	pCBAreaData = nullptr;
-	cbAreaGPUAddress = 0;
-	capacity = 0;
-
-
 	const CD3DX12_RANGE readRange(0, 0);
 	ComPtr<ID3D12Resource> CB;
 	UINT8* pCBBegin = nullptr;
@@ -490,14 +478,21 @@ void D3D12Renderer::CBAreaRaw::Allocate(UINT newCapacity, std::vector<ComPtr<ID3
 		IID_PPV_ARGS(&CB)
 	);
 
+	if (SUCCEEDED(hr))
+		hr = CB->Map(0, &readRange, (void**)&pCBBegin);
+
 	if (FAILED(hr))
 	{
-		DebugReport(DataHub::RenderReport_Limit, L"[CBArea] 상수버퍼 영역 할당 실패 (이 타입은 이번 프레임 비활성)");
+		DebugReport(DataHub::RenderReport_Limit, L"[CBArea] 상수버퍼 영역 할당 실패 (이전 크기 유지, 넘치는 데이터는 0번 칸 데이터로 그려짐)");
+		shrinkCount = 0;
 		return;
 	}
 
-	CB->Map(0, &readRange, (void**)&pCBBegin);
-
+	if (cbArea != nullptr)
+	{
+		cbArea->Unmap(0, nullptr);
+		retired.push_back(std::move(cbArea));
+	}
 
 	cbArea = std::move(CB);
 	pCBAreaData = pCBBegin;
@@ -564,6 +559,7 @@ bool D3D12Renderer::CBAreaRaw::SetCBData(DX12_RenderData& data, const void* rawD
 {
 	if (stride == 0 || count >= capacity)
 	{
+		data.CBAreaIndex = 0;
 		return false;
 	}
 
@@ -582,6 +578,81 @@ void D3D12Renderer::CBAreaRaw::FlushCB()
 		memcpy(pCBAreaData, dataCopyList.data(), (size_t)count * stride);
 
 	count = 0;
+}
+
+#pragma endregion
+
+
+
+#pragma region CommandAllocatorAllocator
+
+bool D3D12Renderer::CommandAllocatorAllocator::Init(uint32_t slotNum)
+{
+	auto device = D3D12Core::getInstance().GetDevice();
+
+	Finalize();
+
+	bool ok = SUCCEEDED(device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&listCreateAllocator)));
+
+	allocatorList.resize((size_t)slotNum * FRAME_COUNT);
+	for (size_t i = 0; i < allocatorList.size(); i++)
+		ok = ok && SUCCEEDED(device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&allocatorList[i])));
+
+	if (!ok)
+	{
+		DebugReport(DataHub::RenderReport_Init, L"[CMDAllocators] 커맨드 할당자 생성 실패");
+		Finalize();
+		return false;
+	}
+
+	slotCount = slotNum;
+
+	return true;
+}
+
+void D3D12Renderer::CommandAllocatorAllocator::Finalize()
+{
+	listList.clear();
+	allocatorList.clear();
+	listCreateAllocator.Reset();
+	slotCount = 0;
+}
+
+void D3D12Renderer::CommandAllocatorAllocator::ResetAllocators(uint32_t frameIndex)
+{
+	for (uint32_t i = 0; i < slotCount; i++)
+		allocatorList[(size_t)i * FRAME_COUNT + frameIndex]->Reset();
+}
+
+bool D3D12Renderer::CommandAllocatorAllocator::ReserveLists(uint32_t listNum)
+{
+	if (listNum <= listList.size())
+		return true;
+
+	if (listCreateAllocator == nullptr)
+		return false;
+
+	auto device = D3D12Core::getInstance().GetDevice();
+
+	listList.reserve(listNum);
+	while (listList.size() < listNum)
+	{
+		ComPtr<ID3D12GraphicsCommandList> list;
+		HRESULT hr = device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, listCreateAllocator.Get(), nullptr, IID_PPV_ARGS(&list));
+
+		if (SUCCEEDED(hr))
+			hr = list->Close();
+
+		if (FAILED(hr))
+		{
+			DebugReport(DataHub::RenderReport_Limit, L"[CMDAllocators] 커맨드 리스트 생성 실패 (이전 개수 유지)");
+			return false;
+		}
+
+		listList.push_back(std::move(list));
+	}
+
+	return true;
 }
 
 #pragma endregion

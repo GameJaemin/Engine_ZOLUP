@@ -1,5 +1,5 @@
 #define REGISTERS_NO_BUILTIN_OBJECT
-#include "common/registers.hlsli"
+#include "common/registers_graphics.hlsli"
 #include "common/particle.hlsli"
 
 
@@ -11,6 +11,7 @@ struct PSInput
     float4 Pos : SV_POSITION;
     float2 Local : TEXCOORD0;
     float3 Color : TEXCOORD1;
+    nointerpolation float3 CenterW : TEXCOORD2;
 };
 
 
@@ -25,6 +26,7 @@ PSInput VSMain(float4 position : POSITION, uint instanceId : SV_InstanceID)
     result.Pos = mul(posV, g_P);
     result.Local = position.xy;
     result.Color = p.color.rgb;
+    result.CenterW = p.pos;
 
     return result;
 }

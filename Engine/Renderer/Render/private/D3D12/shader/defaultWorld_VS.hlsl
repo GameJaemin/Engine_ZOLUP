@@ -1,4 +1,4 @@
-#include "common/registers.hlsli"
+#include "common/registers_graphics.hlsli"
 
 
 #if VERTEX_SKINNED

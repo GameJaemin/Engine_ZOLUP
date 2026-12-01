@@ -721,6 +721,12 @@
     <ClInclude Include="Engine\Renderer\Render\private\D3D12\D3D12Renderer_Allocator.h">
       <Filter>Engine\Renderer</Filter>
     </ClInclude>
+    <ClCompile Include="Engine\Renderer\Core\private\Thread\ThreadAllocator.cpp">
+      <Filter>Engine\Renderer</Filter>
+    </ClCompile>
+    <ClInclude Include="Engine\Renderer\Core\private\Thread\ThreadAllocator.h">
+      <Filter>Engine\Renderer</Filter>
+    </ClInclude>
     <ClCompile Include="Engine\Renderer\Render\private\D3D12\D3D12Renderer_BasicImpl.cpp">
       <Filter>Engine\Renderer</Filter>
     </ClCompile>
@@ -757,10 +763,31 @@
     <None Include="Engine\Renderer\Render\private\D3D12\shader\common\particle.hlsli">
       <Filter>Engine\Renderer</Filter>
     </None>
-    <None Include="Engine\Renderer\Render\private\D3D12\shader\common\registers.hlsli">
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\common\registers_compute.hlsli">
       <Filter>Engine\Renderer</Filter>
     </None>
-    <None Include="Engine\Renderer\Render\private\D3D12\shader\common\registers_compute.hlsli">
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\common\attenuation.hlsli">
+      <Filter>Engine\Renderer</Filter>
+    </None>
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\common\brdf.hlsli">
+      <Filter>Engine\Renderer</Filter>
+    </None>
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\common\fog.hlsli">
+      <Filter>Engine\Renderer</Filter>
+    </None>
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\common\registers_common.hlsli">
+      <Filter>Engine\Renderer</Filter>
+    </None>
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\common\registers_graphics.hlsli">
+      <Filter>Engine\Renderer</Filter>
+    </None>
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\common\scenefog.hlsli">
+      <Filter>Engine\Renderer</Filter>
+    </None>
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\common\shadow.hlsli">
+      <Filter>Engine\Renderer</Filter>
+    </None>
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\common\volumefog.hlsli">
       <Filter>Engine\Renderer</Filter>
     </None>
     <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultAOBlur_PS.hlsl">
@@ -785,6 +812,21 @@
       <Filter>Engine\Renderer</Filter>
     </None>
     <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultDebug_PS.hlsl">
+      <Filter>Engine\Renderer</Filter>
+    </None>
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultDebugHighlight_PS.hlsl">
+      <Filter>Engine\Renderer</Filter>
+    </None>
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultFogIntegrate_CS.hlsl">
+      <Filter>Engine\Renderer</Filter>
+    </None>
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultFogLight_CS.hlsl">
+      <Filter>Engine\Renderer</Filter>
+    </None>
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultFog_PS.hlsl">
+      <Filter>Engine\Renderer</Filter>
+    </None>
+    <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultParticleDust_PS.hlsl">
       <Filter>Engine\Renderer</Filter>
     </None>
     <None Include="Engine\Renderer\Render\private\D3D12\shader\defaultDeferredLighting_PS.hlsl">

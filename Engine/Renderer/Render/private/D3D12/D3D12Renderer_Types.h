@@ -5,6 +5,7 @@
 #include "DataHub.h"
 
 #include <memory>
+#include <cwchar>
 
 
 namespace Hakko
@@ -58,6 +59,7 @@ constexpr uint32_t DEFAULT_SHADER_WORLD_OPQ_PS = RESERVED_SHADER_WORLD_OPQ_PS_ID
 constexpr uint32_t DEFAULT_SHADER_WORLD_TP_PS = RESERVED_SHADER_WORLD_TP_PS_ID;
 constexpr uint32_t DEFAULT_SHADER_PARTICLE_VS = RESERVED_SHADER_PARTICLE_VS_ID;
 constexpr uint32_t DEFAULT_SHADER_PARTICLE_PS = RESERVED_SHADER_PARTICLE_PS_ID;
+constexpr uint32_t DEFAULT_SHADER_PARTICLE_DUST_PS = RESERVED_SHADER_PARTICLE_DUST_PS_ID;
 constexpr uint32_t DEFAULT_SHADER_SHADOW_VS = RESERVED_SHADER_SHADOW_VS_ID;
 constexpr uint32_t DEFAULT_SHADER_PP_VS = RESERVED_SHADER_PP_VS_ID;
 constexpr uint32_t DEFAULT_SHADER_SSAO_PS = RESERVED_SHADER_SSAO_PS_ID;
@@ -73,8 +75,12 @@ constexpr uint32_t DEFAULT_SHADER_SKINNING_CS = RESERVED_SHADER_SKINNING_CS_ID;
 constexpr uint32_t DEFAULT_SHADER_PARTICLE_CS = RESERVED_SHADER_PARTICLE_CS_ID;
 constexpr uint32_t DEFAULT_SHADER_PICK_PS = RESERVED_SHADER_PICK_PS_ID;
 constexpr uint32_t DEFAULT_SHADER_DEBUG_PS = RESERVED_SHADER_DEBUG_PS_ID;
+constexpr uint32_t DEFAULT_SHADER_DEBUG_HIGHLIGHT_PS = RESERVED_SHADER_DEBUG_HIGHLIGHT_PS_ID;
+constexpr uint32_t DEFAULT_SHADER_FOG_PS = RESERVED_SHADER_FOG_PS_ID;
+constexpr uint32_t DEFAULT_SHADER_FOG_LIGHT_CS = RESERVED_SHADER_FOG_LIGHT_CS_ID;
+constexpr uint32_t DEFAULT_SHADER_FOG_INTEGRATE_CS = RESERVED_SHADER_FOG_INTEGRATE_CS_ID;
 static_assert(DEFAULT_SHADER_BG_PS + 1 == DEFAULT_SHADER_WORLD_VS, "렌더러 내부 셰이더 칸과 허브 기본 제공 셰이더 칸이 안 이어짐");
-static_assert(DEFAULT_SHADER_DEBUG_PS + 1 == DEFAULT_RES_SHADER_COUNT, "빌트인 셰이더 수가 허브 예약 (RESERVED_SHADER_COUNT) 과 다름");
+static_assert(DEFAULT_SHADER_DEBUG_HIGHLIGHT_PS + 1 == DEFAULT_RES_SHADER_COUNT, "빌트인 셰이더 수가 허브 예약 (RESERVED_SHADER_COUNT) 과 다름");
 
 constexpr uint16_t DEFAULT_MESH_WIREBOX = RESERVED_MESH_WIREBOX_ID;
 static_assert(DEFAULT_MESH_WIREBOX + 1 == DEFAULT_RES_MESH_COUNT, "빌트인 메쉬 수가 허브 예약 (RESERVED_MESH_COUNT) 과 다름");
@@ -83,7 +89,8 @@ constexpr uint16_t DEFAULT_TEX_TRANSPARENT = RESERVED_TEX_TRANSPARENT_ID;
 constexpr uint16_t DEFAULT_TEX_NONE_SHADOW = RESERVED_TEX_NONE_SHADOW_ID;
 constexpr uint16_t DEFAULT_TEX_NONE_CUBE = RESERVED_TEX_NONE_CUBE_ID;
 constexpr uint16_t DEFAULT_TEX_BRDF_LUT = RESERVED_TEX_BRDF_LUT_ID;
-static_assert(DEFAULT_TEX_BRDF_LUT + 1 == DEFAULT_RES_TEX_COUNT, "빌트인 텍스처 수가 허브 예약 (RESERVED_TEXTURE_COUNT) 과 다름");
+constexpr uint16_t DEFAULT_TEX_NONE_VOLUME = RESERVED_TEX_NONE_VOLUME_ID;
+static_assert(DEFAULT_TEX_NONE_VOLUME + 1 == DEFAULT_RES_TEX_COUNT, "빌트인 텍스처 수가 허브 예약 (RESERVED_TEXTURE_COUNT) 과 다름");
 
 constexpr size_t READBACK_REQUEST_MAX = RENDER_READBACK_MAX;
 
@@ -223,6 +230,7 @@ struct DX12_CompiledShader{
 	ShaderID shaderId;
 	uint8_t variant;
 	bool failed;
+	uint8_t texTypes[CTEX_COMBINED_SIZE];
 	ComPtr<IDxcBlob> blob;
 };
 
@@ -274,24 +282,25 @@ struct DX12_ComputePSO{
 struct DX12_LayerTexSlotInfo
 {
 	UINT shaderRegister;
-	bool isCube;
+	DataHub::TextureType textureType;
 	uint16_t defaultTexId;
 };
 
-constexpr size_t LAYER_TEX_SLOT_MAX = 5;
+constexpr size_t LAYER_TEX_SLOT_MAX = 6;
 
 constexpr DX12_LayerTexSlotInfo LAYER_TEX_SLOT_INFOS[LAYER_TEX_SLOT_MAX] =
 {
-	{ 0, true,	DEFAULT_TEX_NONE_CUBE },
-	{ 1, false,	DEFAULT_TEX_NONE_SHADOW },
-	{ 2, false,	DEFAULT_TEX_NONE_SHADOW },
-	{ 4, true,	DEFAULT_TEX_NONE_CUBE },
-	{ 5, false,	DEFAULT_TEX_BRDF_LUT },
+	{ 0, DataHub::TextureType_Cube,	DEFAULT_TEX_NONE_CUBE },
+	{ 1, DataHub::TextureType_2D,	DEFAULT_TEX_NONE_SHADOW },
+	{ 2, DataHub::TextureType_2D,	DEFAULT_TEX_NONE_SHADOW },
+	{ 4, DataHub::TextureType_Cube,	DEFAULT_TEX_NONE_CUBE },
+	{ 5, DataHub::TextureType_2D,	DEFAULT_TEX_BRDF_LUT },
+	{ 6, DataHub::TextureType_3D,	DEFAULT_TEX_NONE_VOLUME },
 };
 static_assert(LAYER_TEX_SLOT_MAX <= 8, "레이어 텍스처 칸 수가 가림 마스크 (layerTexHideMask, 8 비트) 를 넘음");
 
 static_assert(sizeof(DataHub::ShadowPreset_Entry) == 96 && sizeof(DataHub::DataBox_RenderShadowPreset) == 96 * (RENDER_SHADOW_PRESET_LOCAL_MAX + 1),
-	"그림자 프리셋 배치가 셰이더 (registers.hlsli 의 ShadowPresetEntry / SHADOW_PRESET_ENTRY_MAX) 와 다름");
+	"그림자 프리셋 배치가 셰이더 (registers_graphics.hlsli 의 ShadowPresetEntry / SHADOW_PRESET_ENTRY_MAX) 와 다름");
 static_assert((RENDER_SHADOW_PRESET_MAX * sizeof(DataHub::DataBox_RenderShadowPreset)) % 256 == 0,
 	"레이어 그림자 프리셋 묶음이 256 배수가 아님 (RENDER_SHADOW_PRESET_MAX 는 8 의 배수로)");
 
@@ -299,13 +308,13 @@ enum DX12_RootParam
 {
 	RootParam_ObjectCB0			= 0,								// b0~b4 space3 : 물체 칸 k = ObjectCB0 + k (DRAWREQ_DATABOX_MAX 개, CBV 2 DWORD 씩)
 	RootParam_CTexTable			= RootParam_ObjectCB0 + DRAWREQ_DATABOX_MAX,	// t0.. space1 : CTex 언바운드 테이블 (1)
-	RootParam_StructuredSB,											// t0 space2 : 구조버퍼 (루트 SRV 2 DWORD), 드로우 데이터 칸 tid = DataBoxType_CSBuffer (액션당 한 칸)
+	RootParam_StructuredSB,											// t0 space2 : 구조버퍼 (루트 SRV 2 DWORD), 드로우 데이터 칸 tid = DataBoxType_CSBuffer 또는 구조버퍼 타입 데이터박스 (액션당 한 칸)
 	RootParam_InstantSR0,											// t0~t8 space0 : 선행 출력 인스턴트, 1칸 테이블 x 9 (칸 s = InstantSR0 + s)
 	RootParam_ActionCB			= RootParam_InstantSR0 + INSTANT_SLOT_MAX,	// b0 space2 : 액션 데이터 (2)
 	RootParam_LayerDataCB,											// b0 space1 : 레이어 데이터 (2)
 	RootParam_ConditionCB,											// b0 space0 : 카메라 등 (2)
 	RootParam_LightCB,												// b1 space0 : 조명 64 (2)
-	RootParam_LayerTex0,											// t0~t2, t4~t5 space4 : 레이어 전역 텍스처, 1칸 테이블 x 5 (칸 s = LayerTex0 + s, 레지스터 / 차원 / 기본값은 LAYER_TEX_SLOT_INFOS)
+	RootParam_LayerTex0,											// t0~t2, t4~t6 space4 : 레이어 전역 텍스처, 1칸 테이블 x 6 (칸 s = LayerTex0 + s, 레지스터 / 차원 / 기본값은 LAYER_TEX_SLOT_INFOS)
 	RootParam_ShadowPresetSB	= RootParam_LayerTex0 + LAYER_TEX_SLOT_MAX,	// t3 space4 : 레이어 그림자 프리셋 묶음 (루트 SRV 2 DWORD)
 	RootParam_Constants,											// b4 space0 : 루트 상수 4 DWORD (배경 틴트 등)
 	RootParam_Count,
@@ -321,6 +330,9 @@ enum DX12_RootParamCompute
 	RootParamCS_ActionCB		= RootParamCS_InstantSR0 + INSTANT_SLOT_MAX,		// b0 space2 : 액션 데이터 (2)
 	RootParamCS_LayerDataCB,														// b0 space1 : 레이어 데이터 (2)
 	RootParamCS_ConditionCB,														// b0 space0 : 카메라 등 (2)
+	RootParamCS_LightCB,															// b1 space0 : 조명 64 (2), 그래픽스와 같은 자리
+	RootParamCS_ShadowPresetSB,														// t3 space4 : 레이어 그림자 프리셋 묶음 (루트 SRV 2), 그래픽스와 같은 자리
+	RootParamCS_ActionSB,															// t0 space3 : 구조버퍼 타입 액션 데이터 (루트 SRV 2 DWORD), 이때 b0 space2 는 안 묶임
 	RootParamCS_Count,
 };
 
@@ -399,13 +411,17 @@ enum DX12_BuiltinActionId : uint32_t{
 	DX12_BuiltinActionId_AOBlur,
 	DX12_BuiltinActionId_GlobalSDW0,
 	DX12_BuiltinActionId_LocalSDW0 = DX12_BuiltinActionId_GlobalSDW0 + RENDER_BUILTIN_CSM_MAX,
-	DX12_BuiltinActionId_OPQ = DX12_BuiltinActionId_LocalSDW0 + RENDER_BUILTIN_LOCAL_SDW_MAX,
+	DX12_BuiltinActionId_FogCompute0 = DX12_BuiltinActionId_LocalSDW0 + RENDER_BUILTIN_LOCAL_SDW_MAX,
+	DX12_BuiltinActionId_OPQ = DX12_BuiltinActionId_FogCompute0 + RENDER_BUILTIN_FOG_COMPUTE_MAX,
 	DX12_BuiltinActionId_Lighting,
 	DX12_BuiltinActionId_Background,
+	DX12_BuiltinActionId_Fog,
 	DX12_BuiltinActionId_TP,
 	DX12_BuiltinActionId_PP0,
 	DX12_BuiltinActionId_SC = DX12_BuiltinActionId_PP0 + RENDER_BUILTIN_PP_MAX,
 	DX12_BuiltinActionId_Debug,
+	DX12_BuiltinActionId_DebugMask,
+	DX12_BuiltinActionId_DebugHighlight,
 
 	DX12_BuiltinActionId_Count,
 };
@@ -524,7 +540,112 @@ struct DX12_ReadbackEntry
 
 #pragma endregion
 
+
+#pragma region RenderRecord
+
+struct DX12_RecordState
+{
+	D3D12_GPU_DESCRIPTOR_HANDLE boundSRs[INSTANT_SLOT_MAX];
+	D3D12_GPU_DESCRIPTOR_HANDLE boundLayerTexSRs[LAYER_TEX_SLOT_MAX];
+	D3D12_CPU_DESCRIPTOR_HANDLE boundRTVs[RENDER_TARGET_MAX];
+	D3D12_CPU_DESCRIPTOR_HANDLE boundDSV;
+	UINT boundRTVCount;
+	D3D12_VIEWPORT boundViewport;
+	D3D12_RECT boundScissor;
+	D3D_PRIMITIVE_TOPOLOGY boundTopology;
+};
+
+enum DX12_RecordSegmentFlag : uint8_t
+{
+	RecordSegmentFlag_SkipActionHead	= 1 << 0,
+	RecordSegmentFlag_SkipActionTail	= 1 << 1,
+	RecordSegmentFlag_LayerEnd			= 1 << 2,
+};
+
+struct DX12_RecordSegment
+{
+	uint16_t layerIndex;
+	uint16_t actionBegin;
+	uint16_t actionEnd;
+	uint16_t depthGroupBegin;
+	uint32_t drawBegin;
+	uint32_t drawEnd;
+	uint8_t flags;
+};
+
 #pragma endregion
+
+#pragma endregion
+
+
+
+#pragma region Profile
+
+#if RENDER_PROFILE_MODE == RENDER_PROFILE_ENABLE
+
+#define PROFILE_WINDOW_FRAMES 120
+
+enum DX12_ProfileSection
+{
+	ProfileSection_ReadTransferBox,
+	ProfileSection_SortRenderId,
+	ProfileSection_GetConditionData,
+	ProfileSection_GetData,
+	ProfileSection_WaitGPU,
+	ProfileSection_UploadData,
+	ProfileSection_SketchEtc,
+	ProfileSection_Record,
+	ProfileSection_Execute,
+	ProfileSection_Present,
+	ProfileSection_Release,
+	ProfileSection_Count
+};
+
+inline static void GetActionMarkerName(uint32_t actionId, wchar_t* out, size_t outCount)
+{
+	if (actionId >= DX12_BuiltinActionId_Count)				swprintf_s(out, outCount, L"Action %u", actionId);
+	else if (actionId >= DX12_BuiltinActionId_DebugHighlight)	swprintf_s(out, outCount, L"DebugHighlight");
+	else if (actionId >= DX12_BuiltinActionId_DebugMask)	swprintf_s(out, outCount, L"DebugMask");
+	else if (actionId >= DX12_BuiltinActionId_Debug)		swprintf_s(out, outCount, L"Debug");
+	else if (actionId >= DX12_BuiltinActionId_SC)			swprintf_s(out, outCount, L"SC");
+	else if (actionId >= DX12_BuiltinActionId_PP0)			swprintf_s(out, outCount, L"PP %u", actionId - DX12_BuiltinActionId_PP0);
+	else if (actionId >= DX12_BuiltinActionId_TP)			swprintf_s(out, outCount, L"TP");
+	else if (actionId >= DX12_BuiltinActionId_Fog)			swprintf_s(out, outCount, L"Fog");
+	else if (actionId >= DX12_BuiltinActionId_Background)	swprintf_s(out, outCount, L"Background");
+	else if (actionId >= DX12_BuiltinActionId_Lighting)		swprintf_s(out, outCount, L"Lighting");
+	else if (actionId >= DX12_BuiltinActionId_OPQ)			swprintf_s(out, outCount, L"OPQ");
+	else if (actionId >= DX12_BuiltinActionId_FogCompute0)	swprintf_s(out, outCount, L"FogCompute %u", actionId - DX12_BuiltinActionId_FogCompute0);
+	else if (actionId >= DX12_BuiltinActionId_LocalSDW0)	swprintf_s(out, outCount, L"LocalSDW %u", actionId - DX12_BuiltinActionId_LocalSDW0);
+	else if (actionId >= DX12_BuiltinActionId_GlobalSDW0)	swprintf_s(out, outCount, L"GlobalSDW %u", actionId - DX12_BuiltinActionId_GlobalSDW0);
+	else if (actionId >= DX12_BuiltinActionId_AOBlur)		swprintf_s(out, outCount, L"AOBlur");
+	else if (actionId >= DX12_BuiltinActionId_AO)			swprintf_s(out, outCount, L"AO");
+	else if (actionId >= DX12_BuiltinActionId_Pick)			swprintf_s(out, outCount, L"Pick");
+	else if (actionId >= DX12_BuiltinActionId_GBuffer)		swprintf_s(out, outCount, L"GBuffer");
+	else if (actionId >= DX12_BuiltinActionId_EarlyZ)		swprintf_s(out, outCount, L"EarlyZ");
+	else if (actionId >= DX12_BuiltinActionId_PreCompute0)	swprintf_s(out, outCount, L"PreCompute %u", actionId - DX12_BuiltinActionId_PreCompute0);
+	else													swprintf_s(out, outCount, L"Base");
+}
+
+#define PROFILE_START()					ProfileStart()
+#define PROFILE_LAP(section)			ProfileLap(section)
+#define PROFILE_COUNT_DRAW(count)		profileDrawCount += (UINT64)(count)
+#define PROFILE_FRAME_END()				ProfileFrameEnd()
+#define PROFILE_MARK_BEGIN(cmd, name)	(cmd)->BeginEvent(0, (name), (UINT)((wcslen(name) + 1) * sizeof(wchar_t)))
+#define PROFILE_MARK_END(cmd)			(cmd)->EndEvent()
+
+#else
+
+#define PROFILE_START()
+#define PROFILE_LAP(section)
+#define PROFILE_COUNT_DRAW(count)
+#define PROFILE_FRAME_END()
+#define PROFILE_MARK_BEGIN(cmd, name)
+#define PROFILE_MARK_END(cmd)
+
+#endif
+
+#pragma endregion
+
 
 
 #pragma region Helper

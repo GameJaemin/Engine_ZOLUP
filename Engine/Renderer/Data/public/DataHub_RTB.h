@@ -134,6 +134,22 @@ namespace Hakko::DataHub
     };
     typedef RenderTransferBox_DrawRequestDebug RTB_DrawRequestDebug, RTB_DrawDebug;
 
+
+    struct RenderTransferBox_DrawRequestDebugMask : public RTB
+    {
+        // 알파(1, 안 씀) 레이어(7, 안 씀) psoBody(16) 텍스처조합(16) 메쉬(16) 뎁스(8): 불투명 요청과 같은 배치
+        DrawPropID drawProp;    // 마스크용 drawProp (Default_Debug_Fill 계열)
+        TexPropID texProp;      // 기본 제공 디버그 셰이더는 안 읽음 (직접 만든 셰이더용)
+        MeshID meshId;
+        uint8_t depth;
+
+        SubMeshID subMeshId;
+        DataBoxID generalId;
+        DataBoxID optionalId;
+        DataBoxID colorId;      // 그 물체의 외곽선 색 (DataBox_RenderDebugColor)
+    };
+    typedef RenderTransferBox_DrawRequestDebugMask RTB_DrawRequestDebugMask, RTB_DrawDebugMask;
+
     #pragma endregion
 
     #pragma endregion
@@ -274,6 +290,7 @@ namespace Hakko::DataHub
         OutputLayout_ColorId,       // RT0 = 색, RT1 = id (UI / 피킹)
         OutputLayout_GBuffer,       // RT0 알베도, RT1 노멀, RT2 ORM (a = 그림자 프리셋 칸 번호), RT3 이미션 (나머지 a 예약)
         OutputLayout_Id,            // RT0 = id (정수 포맷 텍스처, 피킹)
+        OutputLayout_DebugMask,     // RT7 = 하이라이트 마스크 (rgb = 색, a = 덮임, 디버그)
 
         OutputLayout_Count,
     };
@@ -286,6 +303,7 @@ namespace Hakko::DataHub
         case OutputLayout_ColorId:  return 0b0011;
         case OutputLayout_GBuffer:  return 0b1111;
         case OutputLayout_Id:       return 0b0001;
+        case OutputLayout_DebugMask:    return 0b10000000;
         default:                    return 0;
         }
     }
@@ -442,11 +460,13 @@ namespace Hakko::DataHub
     #define RENDER_LIGHT_MAX 64
     #define RENDER_SHADOW_PRESET_MAX 16     // 레이어당 그림자 프리셋 칸 수 (8 의 배수)
 
-    #define RENDER_BUILTIN_PRECOMPUTE_MAX 4
+    #define RENDER_BUILTIN_PRECOMPUTE_MAX 8
+    #define RENDER_BUILTIN_FOG_COMPUTE_MAX 2
     #define RENDER_BUILTIN_LOCAL_SDW_MAX (RENDER_SHADOW_PRESET_MAX * (RENDER_SHADOW_PRESET_LOCAL_MAX + 1))
     #define RENDER_BUILTIN_PP_MAX 16
 
     #define RENDER_BUILTIN_AO_SLOT 4        // AO 결과가 흐르는 RT 칸 (GBuffer 가 안 쓰는 칸, 포워드 / 디퍼드 공통)
+    #define RENDER_BUILTIN_DEBUG_MASK_SLOT 7    // 디버그 마스크가 흐르는 RT 칸 (DebugMask -> DebugHighlight, 맨 끝 칸)
     
     struct Layer_BackGround
     {
@@ -499,6 +519,7 @@ namespace Hakko::DataHub
 
         TexID globalShadowTexId;    // 아래 섀도우 액션에서 그린거 여기다 끼우세요
         TexID localShadowTexId;
+        TexID volumeTexId;          // 3D 텍스처 자율칸 겸 빌트인 포그용
 
         TexID compositeTexId;       // 레이어 결과를 합성할 텍스처, 0 이면 백버퍼 (RGBA8_SRGB RT 텍스처 2D 한 장, 텍스처 하나에 레이어 하나)
 
@@ -517,10 +538,14 @@ namespace Hakko::DataHub
         std::array<RTB_ActionDraw, RENDER_BUILTIN_CSM_MAX> actionGlobalSDWs;        // CSM
         std::array<RTB_ActionDraw, RENDER_BUILTIN_LOCAL_SDW_MAX> actionLocalSDWs;   // 섀도맵 아틀라스 타일별 그리기
 
+        std::array<RTB_ActionCompute, RENDER_BUILTIN_FOG_COMPUTE_MAX> actionFogComputes;    // 볼륨 포그 계산 (섀도우 뒤, 불투명 앞)
+
         RTB_ActionDraw actionOPQ;                       // 포워드용
         RTB_ActionEdit actionLighting;                  // 디퍼드용 
 
         RTB_ActionBuiltin actionBackground;             // OPQ 뒤 고정
+
+        RTB_ActionEdit actionFog;                       // 불투명 + 배경 위에 덧그리는 화면 패스 (포그 등), TP 앞
 
         RTB_ActionDraw actionTP;
 
@@ -528,7 +553,10 @@ namespace Hakko::DataHub
 
         RTB_ActionDraw actionSC;                        // 미구현
 
-        RTB_ActionDraw actionDebug;                     // 미구현 PP 안 먹는 3D 오버레이 (기즈모 / 와이어 등)
+        RTB_ActionDraw actionDebug;                     // PP 안 먹는 3D 오버레이 (기즈모 / 와이어 등)
+
+        RTB_ActionDraw actionDebugMask;                 // 하이라이트할 물체를 마스크 칸에 단색으로 그림
+        RTB_ActionEdit actionDebugHighlight;            // 마스크 가장자리를 화면 위에 덧그림 (외곽선)
 
         RTB_ActionDraw actionPick;                      // 피킹용 id 그리기 (다른 액션과 주고받는 것 없음)
 
@@ -550,6 +578,7 @@ namespace Hakko::DataHub
 
         globalShadowTexId = 0;
         localShadowTexId = 0;
+        volumeTexId = 0;
 
         compositeTexId = 0;
 
@@ -631,6 +660,13 @@ namespace Hakko::DataHub
         }
         
 
+        // 포그 컴퓨트 (볼륨 포그 계산): 섀도우 줄 뒤, 불투명 (OPQ | Lighting) 앞
+        // csId 를 넣어야 노드가 생김, 칸 0 다음에 칸 1 이 돎
+        // 섀도우맵 / 조명을 읽는 컴퓨트용, 섀도우맵 텍스처는 reads 에 직접 넣을 것
+        // actionFogComputes[i].inputs[0].RTInputType.fill(Action_Input_OrderOnly);     // @public Compute 기본값 (순서만)
+        // actionFogComputes[i].inputs[0].DSInputType = Action_Input_OrderOnly;
+
+
         // 포워드 불투명 그리기
         // inputs[0] = EarlyZ (순서만 지정, 아무것도 안 받음)
         actionOPQ.inputs[0].RTInputType.fill(Action_Input_OrderOnly);
@@ -639,7 +675,7 @@ namespace Hakko::DataHub
         actionOPQ.inputs[1].RTInputType.fill(Action_Input_OrderOnly);
         actionOPQ.inputs[1].RTInputType[RENDER_BUILTIN_AO_SLOT] = Action_InputType_Convert;
         actionOPQ.inputs[1].DSInputType = Action_InputType_NoConvert;
-        // inputs[2] = 섀도우 줄의 끝 (순서만 지정, 아무것도 안 받음)
+        // inputs[2] = 섀도우 줄 / 포그 컴퓨트의 끝 (순서만 지정, 아무것도 안 받음)
         actionOPQ.inputs[2].RTInputType.fill(Action_Input_OrderOnly);
         actionOPQ.inputs[2].DSInputType = Action_Input_OrderOnly;
         // actionOPQ.output.outputLayout = OutputLayout_Color;      // @public Draw 기본값
@@ -656,7 +692,7 @@ namespace Hakko::DataHub
         actionLighting.inputs[1].RTInputType.fill(Action_Input_OrderOnly);
         actionLighting.inputs[1].RTInputType[RENDER_BUILTIN_AO_SLOT] = Action_InputType_Convert;
         actionLighting.inputs[1].DSInputType = Action_InputType_Convert;
-        // inputs[2] = 섀도우 줄의 끝 (순서만 지정, 아무것도 안 받음)
+        // inputs[2] = 섀도우 줄 / 포그 컴퓨트의 끝 (순서만 지정, 아무것도 안 받음)
         actionLighting.inputs[2].RTInputType.fill(Action_Input_OrderOnly);
         actionLighting.inputs[2].DSInputType = Action_Input_OrderOnly;
         actionLighting.output.useRT[0] = true;
@@ -667,6 +703,16 @@ namespace Hakko::DataHub
         // 빌트인 배경 그리기
         // AO 는 OPQ | Lighting 까지만 읽음 (뒤로 안 물려줌)
         actionBackground.inputs[0].RTInputType[RENDER_BUILTIN_AO_SLOT] = Action_Input_OrderOnly;
+
+
+        // 포그 (Edit): Background 와 TP 사이, drawProp 을 넣어야 노드가 생김
+        // inputs[0] = Background (RT 는 이어 그리기, AO 칸은 안 받음, DS 는 읽으면서 다음 노드로 넘김)
+        actionFog.inputs[0].RTInputType.fill(Action_InputType_NoConvert);
+        actionFog.inputs[0].RTInputType[RENDER_BUILTIN_AO_SLOT] = Action_Input_OrderOnly;
+        actionFog.inputs[0].DSInputType = Action_InputType_Convert;
+        actionFog.output.useRT[0] = true;
+        actionFog.output.useDS = true;
+        actionFog.output.depthOpt = Action_Output_DepthOption_ForceDepthRead;
 
 
         // 반투명 물체 그리기
@@ -708,6 +754,33 @@ namespace Hakko::DataHub
         actionDebug.dataBoxTypeIds[2] = DataBoxType_DataBox_RenderDebugColor;
 
 
+        // 디버그 마스크 그리기: inputs[0] = Debug (순서만 지정, 아무것도 안 받음), DS 없음 (가려진 물체도 마스크에 그려짐)
+        // 피킹처럼 기본 출력 없음! useRT[RENDER_BUILTIN_DEBUG_MASK_SLOT] 을 켜면 임시 리소스에 그림
+        // 요청의 데이터 칸 2 = DataBox_RenderDebugColor (그 물체의 외곽선 색), drawProp 은 Default_Debug_Fill 계열
+        actionDebugMask.inputs[0].RTInputType.fill(Action_Input_OrderOnly);
+        actionDebugMask.inputs[0].DSInputType = Action_Input_OrderOnly;
+        actionDebugMask.output.outputLayout = OutputLayout_DebugMask;
+        actionDebugMask.output.useRT[0] = false;
+        actionDebugMask.output.useDS = false;
+        actionDebugMask.output.blendOpt[RENDER_BUILTIN_DEBUG_MASK_SLOT] = Action_Output_BlendOption_ForceNone;
+        actionDebugMask.renderIdType = RenderIdType_Opaque;
+        actionDebugMask.dataBoxTypeIds[0] = DataBoxType_DataBox_Render3DGeneral;
+        actionDebugMask.dataBoxTypeIds[1] = DataBoxType_DataBox_Render3DOptional;
+        actionDebugMask.dataBoxTypeIds[2] = DataBoxType_DataBox_RenderDebugColor;
+
+
+        // 디버그 하이라이트 (Edit): 레이어의 맨 끝, drawProp 을 넣어야 노드가 생김
+        // inputs[0] = Debug (RT0 이어 그리기), inputs[1] = DebugMask (마스크 칸만 읽음)
+        // 기본 제공 Default_Debug_Highlight drawProp 의 액션 데이터 (DataBox_RenderEditCustom): values[0] 폭 (픽셀) / [1] 진하기 / [2] 안쪽 덮기
+        actionDebugHighlight.inputs[0].RTInputType.fill(Action_InputType_NoConvert);
+        actionDebugHighlight.inputs[0].DSInputType = Action_Input_OrderOnly;
+        actionDebugHighlight.inputs[1].RTInputType.fill(Action_Input_OrderOnly);
+        actionDebugHighlight.inputs[1].RTInputType[RENDER_BUILTIN_DEBUG_MASK_SLOT] = Action_InputType_Convert;
+        actionDebugHighlight.inputs[1].DSInputType = Action_Input_OrderOnly;
+        actionDebugHighlight.output.useRT[0] = true;
+        actionDebugHighlight.output.blendOpt[0] = Action_Output_BlendOption_ForceAlpha;
+
+
         // 피킹용 id 그리기: inputs[k] = PreCompute 칸 전부 (순서만 지정, 아무것도 안 받음)
         // 섀도우처럼 기본 출력 없음! id 텍스처 (정수 포맷 RT) 와 DS 텍스처를 직접 넣고, useRT[0] / useDS 를 켜세요
         // 요청의 데이터 칸 2 = DataBox_RenderPickId (그 물체의 id)
@@ -741,6 +814,7 @@ namespace Hakko::DataHub
 
         TexID globalShadowTexId;
         TexID localShadowTexId;
+        TexID volumeTexId;
 
         TexID compositeTexId;
 

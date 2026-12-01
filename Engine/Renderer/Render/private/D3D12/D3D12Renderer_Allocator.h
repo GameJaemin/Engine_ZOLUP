@@ -209,6 +209,32 @@ public:
 	D3D12_GPU_VIRTUAL_ADDRESS GetGPUAddress(uint32_t dataIdx) const { return cbAreaGPUAddress + (UINT64)dataIdx * stride; }
 };
 
+
+class D3D12Renderer::CommandAllocatorAllocator{
+public:
+	CommandAllocatorAllocator() = default;
+
+private:
+	std::vector<ComPtr<ID3D12CommandAllocator>> allocatorList;
+	std::vector<ComPtr<ID3D12GraphicsCommandList>> listList;
+	ComPtr<ID3D12CommandAllocator> listCreateAllocator;
+	uint32_t slotCount = 0;
+
+public:
+	bool Init(uint32_t slotNum);
+	void Finalize();
+
+	uint32_t GetSlotCount() const { return slotCount; }
+	uint32_t GetListCount() const { return (uint32_t)listList.size(); }
+
+	void ResetAllocators(uint32_t frameIndex);
+
+	bool ReserveLists(uint32_t listNum);
+
+	ID3D12CommandAllocator* GetAllocator(uint32_t slotIndex, uint32_t frameIndex) { return allocatorList[(size_t)slotIndex * FRAME_COUNT + frameIndex].Get(); }
+	ID3D12GraphicsCommandList* GetList(uint32_t listIndex) { return listList[listIndex].Get(); }
+};
+
 #pragma endregion
 
 
