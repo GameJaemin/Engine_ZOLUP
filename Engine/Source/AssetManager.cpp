@@ -13,6 +13,8 @@
 #include "Prefab/Prefab.h"
 #include "Renderer/Material.h"
 #include "Renderer/MaterialFile.h"
+#include "Texture/BakedEnvironment.h"
+#include "Texture/BakedEnvironmentFile.h"
 #include "Texture/EquirectToCube.h"
 #include "Texture/ORMImageBuilder.h"
 #include "Texture/Texture2D.h"
@@ -502,7 +504,59 @@ std::shared_ptr<const TextureCube> AssetManager::LoadTextureCube(std::string_vie
 	return texture;
 }
 
+std::shared_ptr<const BakedEnvironment> AssetManager::LoadBakedEnvironment(const TextureCube& source)
+{
+	// 코드로 만든 큐브는 경로가 없어 같은 원본인지 알 수 없고, 나중에 구운 파일 이름도 정할 수 없다.
+	if (source.GetPath().empty())
+	{
+		Log::Write(LogLevel::Error, "AssetManager", std::format("Texture cube '{}' has no path to bake an environment from", source.GetName()));
+		return nullptr;
+	}
 
+	const std::optional<ResolvedAssetPath> resolved = ResolveAssetPath(source.GetPath());
+	if (!resolved.has_value())
+	{
+		Log::Write(LogLevel::Error, "AssetManager", "Failed to resolve baked environment source path: " + source.GetPath());
+		return nullptr;
+	}
+
+	const auto cached = bakedEnvironments.find(resolved->cacheKey);
+	if (cached != bakedEnvironments.end()) { return cached->second; }
+	if (failedBakedEnvironments.contains(resolved->cacheKey)) { return nullptr; }
+
+	// 구운 파일이 원본과 맞는지(해시)는 확인하지 않는다. 그 확인은 에디터의 상태 표시가 한다.
+	std::array<std::uint8_t, 32> sourceHash{};
+	TexturePixelData specular;
+	TexturePixelData diffuse;
+	if (!LoadBakedEnvironmentFile(resolved->absolutePath, sourceHash, specular, diffuse))
+	{
+		Log::Write(LogLevel::Warning, "AssetManager", std::format("No usable baked environment for '{}'. Bake it in the editor Inspector; IBL is off for this sky light", source.GetPath()));
+		failedBakedEnvironments.insert(resolved->cacheKey);
+		return nullptr;
+	}
+
+	// 구운 파일의 경로 규칙은 BakedEnvironmentFile 안에만 있어 경로는 비워 둔다. 이름은 원본 큐브의 이름을 쓴다.
+	BakedEnvironment environment(source.GetName(), std::string());
+	if (!environment.Initialize(std::move(specular), std::move(diffuse)))
+	{
+		Log::Write(LogLevel::Error, "AssetManager", "Baked environment data is invalid: " + source.GetPath());
+		failedBakedEnvironments.insert(resolved->cacheKey);
+		return nullptr;
+	}
+
+	std::shared_ptr<const BakedEnvironment> baked = std::make_shared<const BakedEnvironment>(std::move(environment));
+	bakedEnvironments.emplace(resolved->cacheKey, baked);
+	return baked;
+}
+
+void AssetManager::UnloadBakedEnvironment(std::string_view sourceAssetPath)
+{
+	const std::optional<ResolvedAssetPath> resolved = ResolveAssetPath(sourceAssetPath);
+	if (!resolved.has_value()) { return; }
+
+	bakedEnvironments.erase(resolved->cacheKey);
+	failedBakedEnvironments.erase(resolved->cacheKey);
+}
 
 std::shared_ptr<const Texture2D> AssetManager::LoadORMTexture(std::string_view occlusionPath, std::string_view metallicRoughnessPath)
 {

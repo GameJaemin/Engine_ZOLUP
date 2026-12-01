@@ -5,6 +5,7 @@
 #include "Mesh/StaticMesh.h"
 #include "Paths.h"
 #include "Renderer/Material.h"
+#include "Texture/BakedEnvironment.h"
 #include "Texture/Texture2D.h"
 #include "Texture/TextureCube.h"
 #include "Texture/TexturePixelData.h"
@@ -313,6 +314,22 @@ bool HakkoResources::PrepareTextureCube(const TextureCube& cube, Hakko::DataHub:
 	return RegisterAssetTexture("TextureCube", cube, cube.GetPixelData(), Hakko::DataHub::TextureType_Cube, outTextureID);
 }
 
+bool HakkoResources::PrepareBakedEnvironment(const BakedEnvironment& environment, Hakko::DataHub::TexID& outSpecularID, Hakko::DataHub::TexID& outDiffuseID)
+{
+	outSpecularID = 0;
+	outDiffuseID = 0;
+
+	// 한 에셋에서 두 텍스처가 나오므로 종류 이름으로 구분한다. 둘 다 성공해야 출력해 반쪽 IBL을 쓰지 않게 한다.
+	// 먼저 등록한 반사 큐브는 확산 큐브가 실패해도 렌더러에 남고 다음 호출에서 이름으로 재사용된다.
+	Hakko::DataHub::TexID specularID = 0;
+	Hakko::DataHub::TexID diffuseID = 0;
+	if (!RegisterAssetTexture("EnvironmentSpecular", environment, environment.GetSpecular(), Hakko::DataHub::TextureType_Cube, specularID)) { return false; }
+	if (!RegisterAssetTexture("EnvironmentDiffuse", environment, environment.GetDiffuse(), Hakko::DataHub::TextureType_Cube, diffuseID)) { return false; }
+
+	outSpecularID = specularID;
+	outDiffuseID = diffuseID;
+	return true;
+}
 
 bool HakkoResources::PrepareSkyboxTexture(const std::array<const Texture2D*, 6>& faces, Hakko::DataHub::TexID& outTextureID)
 {

@@ -17,6 +17,7 @@
 #include <vector>
 
 class AudioClip;
+class BakedEnvironment;
 class Font;
 class Material;
 struct Prefab;
@@ -141,7 +142,19 @@ public:
 	 */
 	std::shared_ptr<const TextureCube> LoadTextureCube(std::string_view relativePath);
 
+	/**
+	 * source 큐브의 구운 반사 큐브와 확산 큐브를 원본 옆의 구운 파일(.ibl)에서 읽는다. 같은 경로의 원본이면 캐시한 같은 객체다.
+	 * 굽지 않으며, 구운 파일이 지금 원본으로 구운 것인지도 확인하지 않는다. 굽기와 그 확인은 에디터가 한다.
+	 * source의 경로가 비어 있거나 구운 파일이 없거나 읽지 못하면 로그를 남기고 nullptr를 반환한다. 실패한 원본은 다시 읽지 않고 로그도 다시 남기지 않는다.
+	 * 할당 예외는 전파한다.
+	 */
+	std::shared_ptr<const BakedEnvironment> LoadBakedEnvironment(const TextureCube& source);
 
+	/**
+	 * 저장소 루트 기준 UTF-8 경로의 원본 큐브에 대해 기억한 구운 결과와 실패 기록을 지운다. 다음 LoadBakedEnvironment가 파일을 다시 읽는다.
+	 * 구운 파일을 새로 쓴 뒤에 부른다. 이미 렌더러에 올라간 이전 텍스처는 해제하지 않는다.
+	 */
+	void UnloadBakedEnvironment(std::string_view sourceAssetPath);
 
 private:
 	/**
@@ -178,6 +191,11 @@ private:
 	std::map<EmissiveTextureKey, std::shared_ptr<const Texture2D>> emissiveTextures;
 	// 정규화한 절대 경로의 캐시 키에서 그 파일로 만든 큐브로 가는 캐시다.
 	std::unordered_map<std::string, std::shared_ptr<const TextureCube>> textureCubes;
+	// 원본 큐브 경로의 캐시 키에서 그 큐브로 구운 결과로 가는 캐시다.
+	std::unordered_map<std::string, std::shared_ptr<const BakedEnvironment>> bakedEnvironments;
+	// 굽기에 실패한 원본 큐브 경로의 캐시 키다. 매 프레임 불려도 같은 원본을 다시 굽거나 로그를 쌓지 않게 한다.
+	std::unordered_set<std::string> failedBakedEnvironments;
+
 	// 폰트
 public:
 	/**

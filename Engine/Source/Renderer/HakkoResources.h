@@ -5,6 +5,7 @@
 #include <array>
 #include <string>
 
+class BakedEnvironment;
 class StaticMesh;
 class Texture2D;
 class TextureCube;
@@ -40,6 +41,11 @@ namespace HakkoResources
 	 */
 	bool PrepareTextureCube(const TextureCube& cube, Hakko::DataHub::TexID& outTextureID);
 
+	/**
+	 * DataHub 초기화 후 메인 스레드에서 호출한다. 구운 반사 큐브와 확산 큐브를 Hakko 큐브 텍스처로 등록하고 현재 ID를 출력한다.
+	 * 텍스처 해제로 ID가 바뀔 수 있으므로 프레임 사이에 저장하지 않는다. 실패하면 두 ID는 0이다. 성공은 GPU 업로드 완료를 뜻하지 않는다.
+	 */
+	bool PrepareBakedEnvironment(const BakedEnvironment& environment, Hakko::DataHub::TexID& outSpecularID, Hakko::DataHub::TexID& outDiffuseID);
 
 	/**
 	 * DataHub 초기화 후 메인 스레드에서 호출한다.

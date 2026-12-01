@@ -42,6 +42,9 @@
     <ClCompile Include="Engine\Source\Texture\TextureCube.cpp" />
     <ClCompile Include="Engine\Source\Texture\CubemapUtility.cpp" />
     <ClCompile Include="Engine\Source\Texture\EquirectToCube.cpp" />
+    <ClCompile Include="Engine\Source\Texture\EnvironmentBaker.cpp" />
+    <ClCompile Include="Engine\Source\Texture\BakedEnvironment.cpp" />
+    <ClCompile Include="Engine\Source\Texture\BakedEnvironmentFile.cpp" />
     <ClCompile Include="Engine\Source\Texture\ORMImageBuilder.cpp" />
     <ClCompile Include="Engine\Source\AssetManager.cpp" />
     <ClCompile Include="Engine\Source\Engine.cpp" />
@@ -226,6 +229,9 @@
     <ClInclude Include="Engine\Source\Texture\TextureCube.h" />
     <ClInclude Include="Engine\Source\Texture\CubemapUtility.h" />
     <ClInclude Include="Engine\Source\Texture\EquirectToCube.h" />
+    <ClInclude Include="Engine\Source\Texture\EnvironmentBaker.h" />
+    <ClInclude Include="Engine\Source\Texture\BakedEnvironment.h" />
+    <ClInclude Include="Engine\Source\Texture\BakedEnvironmentFile.h" />
     <ClInclude Include="Engine\Source\Texture\ORMImageBuilder.h" />
   </ItemGroup>
   <ItemGroup>

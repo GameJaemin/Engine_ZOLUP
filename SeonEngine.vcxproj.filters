@@ -157,6 +157,15 @@
     <ClCompile Include="Engine\Source\Texture\EquirectToCube.cpp">
       <Filter>Engine\Source\Texture</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Texture\EnvironmentBaker.cpp">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Texture\BakedEnvironment.cpp">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Texture\BakedEnvironmentFile.cpp">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Texture\ORMImageBuilder.cpp">
       <Filter>Engine\Source\Texture</Filter>
     </ClCompile>
@@ -628,6 +637,15 @@
       <Filter>Engine\Source\Texture</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Texture\EquirectToCube.h">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Texture\EnvironmentBaker.h">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Texture\BakedEnvironment.h">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Texture\BakedEnvironmentFile.h">
       <Filter>Engine\Source\Texture</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Texture\ORMImageBuilder.h">
