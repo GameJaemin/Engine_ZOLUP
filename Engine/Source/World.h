@@ -4,6 +4,7 @@
 #include "ObjectID.h"
 #include "Physics/JoltPhysicsScene.h"
 #include "Renderer/RenderScene.h"
+#include "TickGroup.h"
 
 #include <cstdint>
 #include <functional>
@@ -199,8 +200,11 @@ private:
 	// 갱신
 public:
 	/**
-	 * 삭제 예정 객체는 건너뛰고 등록 순서대로 갱신한다. deltaTime는 초 단위다.
+	 * 삭제 예정 객체는 건너뛰고 등록 순서대로, currentTickGroup에 속한 것만 갱신한다. deltaTime는 초 단위다.
 	 * 콜백에서 객체 등록과 같은 월드의 Tick 재호출을 하지 않는다.
 	 */
+	void Tick(float deltaTime, TickGroup currentTickGroup);
+
+	/** PrePhysics, PostPhysics 순으로 이어서 갱신한다. 두 단계 사이에 물리 갱신을 두지 않는 호출자가 쓴다. */
 	void Tick(float deltaTime);
 };

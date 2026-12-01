@@ -20,7 +20,7 @@ class AnimationComponent : public Component
 {
 	// 생성과 소멸
 public:
-	AnimationComponent() = default;
+	AnimationComponent();
 
 	/** 구독한 World가 있으면 객체 삭제 알림 구독을 해제한다. */
 	~AnimationComponent() override;

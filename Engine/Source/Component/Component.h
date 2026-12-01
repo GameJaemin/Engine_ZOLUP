@@ -1,5 +1,7 @@
 #pragma once
 
+#include "TickGroup.h"
+
 class GameObject;
 
 class Component
@@ -37,8 +39,37 @@ public:
 private:
 	GameObject* gameObject = nullptr;
 
+	// 플레이 시작과 끝
+public:
+	/**
+	 * 소속 World가 플레이를 시작한 뒤 이 컴포넌트의 첫 Tick 전에 한 번 호출한다. 편집 중인 World에서는 호출하지 않는다.
+	 * 재정의한 타입은 기반 함수를 호출한다.
+	 */
+	virtual void BeginPlay();
+
+	/**
+	 * BeginPlay를 받은 컴포넌트가 제거되거나 플레이가 끝날 때 한 번 호출한다.
+	 * 재정의한 타입은 기반 함수를 호출한다.
+	 */
+	virtual void EndPlay();
+
+	/** BeginPlay를 받았고 아직 EndPlay를 받지 않았으면 true다. */
+	bool HasBegunPlay() const { return hasBegunPlay; }
+
+private:
+	bool hasBegunPlay = false;
+
 	// 갱신
 public:
 	/** 프레임 경과 시간은 초 단위다. */
 	virtual void Tick(float deltaTime);
+
+	/** Tick이 불리는 단계다. 기본은 PrePhysics다. */
+	TickGroup GetTickGroup() const { return tickGroup; }
+
+	/** 파생 타입은 생성자에서 정한다. World가 갱신하는 중에는 바꾸지 않는다. */
+	void SetTickGroup(TickGroup newTickGroup) { tickGroup = newTickGroup; }
+
+private:
+	TickGroup tickGroup = TickGroup::PrePhysics;
 };

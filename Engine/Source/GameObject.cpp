@@ -5,6 +5,8 @@
 #include "World.h"
 
 #include <algorithm>
+#include <cassert>
+#include <cstddef>
 #include <utility>
 
 GameObject::GameObject(World& targetWorld)
@@ -24,6 +26,7 @@ void GameObject::SetName(std::string newName)
 {
 	name = std::move(newName);
 }
+
 
 bool GameObject::SetObjectID(const ObjectID& newObjectID)
 {
@@ -122,14 +125,37 @@ bool GameObject::RemoveComponent(Component* component)
 	return true;
 }
 
+void GameObject::BeginPlay()
+{
+	// BeginPlay 안에서 이 객체에 컴포넌트를 붙이면 목록이 늘어난다. 반복자가 무효가 되지 않게 번호로 돈다.
+	for (std::size_t index = 0; index < components.size(); ++index)
+	{
+		Component* component = components[index].get();
+		if (component->HasBegunPlay()) { continue; }
+
+		component->BeginPlay();
+		assert(component->HasBegunPlay() && "재정의한 BeginPlay가 Component::BeginPlay를 호출하지 않았다.");
+	}
+
+	hasBegunPlay = true;
+}
+
+void GameObject::EndPlay()
+{
+	for (const std::unique_ptr<Component>& component : components)
+	{
+		if (!component->HasBegunPlay()) { continue; }
+
+		component->EndPlay();
+		assert(!component->HasBegunPlay() && "재정의한 EndPlay가 Component::EndPlay를 호출하지 않았다.");
+	}
+
+	hasBegunPlay = false;
+}
+
 void GameObject::Tick(float deltaTime)
 {
 	OnTick(deltaTime);
-
-	for (const std::unique_ptr<Component>& component : components)
-	{
-		component->Tick(deltaTime);
-	}
 }
 
 void GameObject::OnTick(float)

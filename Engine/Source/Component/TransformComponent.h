@@ -51,8 +51,8 @@ public:
 	bool SetRotationQuaternion(const Quaternion& newRotation);
 
 	/**
-	 * 부모들의 회전까지 합친 월드 회전으로 로컬 +Z를 회전한 단위 전방 벡터를 반환한다. 위치와 크기는 무시한다.
-	 * 회전은 GetWorldTransform()에서 얻으며, 저장된 회전은 유한한 단위 쿼터니언이어야 한다.
+	 * GetWorldTransform()이 월드 행렬에서 추출한 회전으로 로컬 +Z를 돌려 전방 방향을 구한다.
+	 * 월드 행렬에 전단이 있으면 방향은 근삿값이다. 저장된 회전은 유한한 단위 쿼터니언이어야 한다.
 	 */
 	Vector3 GetForwardVector() const;
 

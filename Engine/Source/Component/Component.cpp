@@ -26,6 +26,16 @@ void Component::OnRegister()
 
 }
 
+void Component::BeginPlay()
+{
+	hasBegunPlay = true;
+}
+
+void Component::EndPlay()
+{
+	hasBegunPlay = false;
+}
+
 void Component::Tick(float)
 {
 

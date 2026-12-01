@@ -513,6 +513,9 @@
     <ClInclude Include="Engine\Source\World.h">
       <Filter>Engine\Source</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\TickGroup.h">
+      <Filter>Engine\Source</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\Material.h">
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>

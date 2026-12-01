@@ -283,12 +283,29 @@ bool World::SetActiveCamera(CameraComponent* camera)
 	return true;
 }
 
-void World::Tick(float deltaTime)
+void World::Tick(float deltaTime, TickGroup currentTickGroup)
 {
 	for (const std::unique_ptr<GameObject>& gameObject : gameObjects)
 	{
 		if (gameObject->IsPendingDestroy()) { continue; }
 
-		gameObject->Tick(deltaTime);
+		if (gameObject->GetTickGroup() == currentTickGroup)
+		{
+			gameObject->Tick(deltaTime);
+		}
+
+		for (const std::unique_ptr<Component>& component : gameObject->GetComponents())
+		{
+			if (component->GetTickGroup() == currentTickGroup)
+			{
+				component->Tick(deltaTime);
+			}
+		}
 	}
+}
+
+void World::Tick(float deltaTime)
+{
+	Tick(deltaTime, TickGroup::PrePhysics);
+	Tick(deltaTime, TickGroup::PostPhysics);
 }
