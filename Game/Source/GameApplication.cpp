@@ -16,6 +16,7 @@
 #include "Renderer/RenderScene.h"
 #include "ThirdPerson/ThirdPersonCharacter.h"
 #include "World.h"
+#include "WorldContext.h"
 
 #include <filesystem>
 #include <format>
@@ -64,8 +65,9 @@ bool GameApplication::OnInitialize(Engine& inEngine)
 {
 	engine = &inEngine;
 
-	gameWorld = std::make_unique<World>();
-	World& world = *gameWorld;
+	gameContext = &engine->CreateWorldContext();
+	gameContext->SetWorld(std::make_unique<World>());
+	World& world = *gameContext->GetWorld();
 	constexpr std::string_view startupLevelPath = "Game/Content/Maps/BistroMap.json";
 	constexpr std::string_view spawnCameraName = "BistroCamera";
 	std::filesystem::path levelPath;
@@ -129,15 +131,16 @@ void GameApplication::OnUpdate(const InputState& input, float deltaTime)
 			engine->SetCursorVisible(false);
 		}
 	}
+	World& world = *gameContext->GetWorld();
 	// 월드의 자동 Tick 뒤에 이동 -> 포즈 -> 카메라를 한 번 적용한다.
-	gameWorld->GetInputDispatcher().Dispatch(input, deltaTime);
-	gameWorld->Tick(deltaTime);
+	world.GetInputDispatcher().Dispatch(input, deltaTime);
+	world.Tick(deltaTime);
 	if (thirdPerson)
 	{
 		thirdPerson->Update(input, deltaTime, cursorCaptured && !justCaptured);
 	}
-	gameWorld->DestroyPendingGameObjects();
-	if (!gameWorld->GetPhysicsScene().Update(deltaTime))
+	world.DestroyPendingGameObjects();
+	if (!world.GetPhysicsScene().Update(deltaTime))
 	{
 		Log::Write(LogLevel::Warning, "Physics", "Failed to update game physics");
 	}
@@ -145,13 +148,14 @@ void GameApplication::OnUpdate(const InputState& input, float deltaTime)
 
 std::optional<SceneRenderRequest> GameApplication::GetRenderRequest()
 {
-	const CameraComponent* camera = gameWorld->GetActiveCamera();
+	World& world = *gameContext->GetWorld();
+	const CameraComponent* camera = world.GetActiveCamera();
 	if (camera == nullptr) { return std::nullopt; }
 
 	CameraViewInfo cameraViewInfo;
 	if (!camera->GetCameraViewInfo(cameraViewInfo)) { return std::nullopt; }
 
-	SceneRenderRequest request{ gameWorld->GetRenderScene(), cameraViewInfo, nullptr, camera->GetSaturation() };
+	SceneRenderRequest request{ world.GetRenderScene(), cameraViewInfo, nullptr, camera->GetSaturation() };
 	request.postProcessPasses = camera->MakePostProcessPasses();
 	return request;
 }
@@ -159,13 +163,12 @@ std::optional<SceneRenderRequest> GameApplication::GetRenderRequest()
 void GameApplication::OnShutdown() noexcept
 {
 	thirdPerson.reset();
-	if (gameWorld)
+	if (gameContext != nullptr)
 	{
-		gameWorld->DestroyPendingGameObjects();
-		// 종료 시 DataHub가 데이터를 일괄 해제한다. 소멸자에서 ID를 반환하며 할당할 가능성을 없앤다.
-		gameWorld->GetRenderScene().ClearObjectDataIds();
+		// World 파괴와 종료 정리는 Engine이 한다. 삭제 예정 객체의 알림만 먼저 보낸다.
+		gameContext->GetWorld()->DestroyPendingGameObjects();
 	}
-	gameWorld.reset();
+	gameContext = nullptr;
 
 	if (engine != nullptr)
 	{

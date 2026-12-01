@@ -9,11 +9,15 @@
 #include "Renderer/SceneRenderRequest.h"
 #include "Renderer/TextureRenderTarget2D.h"
 #include "Renderer/ViewportRect.h"
+#include "World.h"
+#include "WorldContext.h"
 
 #include "D3D12Renderer.h"
 #include "DataHub.h"
 #include "DataHub_Interface.h"
 
+#include <algorithm>
+#include <cassert>
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -112,6 +116,7 @@ namespace
 	}
 }
 
+
 Engine::Engine() = default;
 
 Engine::~Engine()
@@ -151,6 +156,24 @@ void Engine::SetCursorConfined(bool confined)
 void Engine::SetCursorVisible(bool visible)
 {
 	windowsApplication.SetCursorVisible(visible);
+}
+
+WorldContext& Engine::CreateWorldContext()
+{
+	worldContexts.push_back(std::make_unique<WorldContext>());
+	return *worldContexts.back();
+}
+
+void Engine::DestroyWorldContext(WorldContext& context)
+{
+	const auto found = std::find_if(worldContexts.begin(), worldContexts.end(),
+		[&context](const std::unique_ptr<WorldContext>& owned) { return owned.get() == &context; });
+	assert(found != worldContexts.end() && "이 Engine이 만든 WorldContext가 아니다.");
+	if (found == worldContexts.end()) { return; }
+
+	// 실행 중 파괴는 교체와 같은 정리를 한다.
+	(*found)->SetWorld(nullptr);
+	worldContexts.erase(found);
 }
 
 bool Engine::Initialize(bool enableGui)
@@ -368,6 +391,13 @@ int Engine::RunFrameLoop(IApplication& application)
 
 bool Engine::Shutdown()
 {
+	// 앱 정리 뒤 남은 World를 파괴한다. 종료 중이므로 장면 제출만 멈추고, 데이터는 DataHub 종료에서 정리한다.
+	for (const std::unique_ptr<WorldContext>& context : worldContexts)
+	{
+		if (World* world = context->GetWorld()) { world->GetRenderScene().ClearObjectDataIds(); }
+	}
+	worldContexts.clear();
+
 	if (renderer)
 	{
 		renderer->Finalize();

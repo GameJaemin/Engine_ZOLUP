@@ -10,6 +10,7 @@
 #include "DataHub_Interface.h"
 
 #include <memory>
+#include <vector>
 
 namespace Hakko
 {
@@ -17,6 +18,7 @@ namespace Hakko
 }
 
 class IApplication;
+class WorldContext;
 
 /**
  * 창, 렌더러, AssetManager, ComponentTypeRegistry, JoltRuntime 및 AudioSystem을 소유하고 메인 스레드에서 공통 프레임 순서를 실행한다.
@@ -56,8 +58,15 @@ public:
 	 */
 	void SetCursorVisible(bool visible);
 
+
 	/** 엔진이 소유한 오디오 시스템을 빌려준다. OnInitialize부터 OnShutdown까지 메인 스레드에서 사용한다. */
 	AudioSystem& GetAudioSystem() { return audioSystem; }
+
+	/** 빈 WorldContext를 만들어 빌려준다. 주소는 DestroyWorldContext까지 유지된다. OnInitialize부터 OnShutdown까지 메인 스레드에서 사용한다. */
+	WorldContext& CreateWorldContext();
+
+	/** context와 그 안의 World를 파괴한다. context는 이 Engine이 만든 것이어야 한다. */
+	void DestroyWorldContext(WorldContext& context);
 
 private:
 	/**
@@ -85,6 +94,9 @@ private:
 
 	// 장치를 열지 못해도 엔진은 계속 실행하므로 초기화 상태와 무관하게 Shutdown을 호출할 수 있다.
 	AudioSystem audioSystem;
+
+	// 앱이 요청해 만든 World 칸이다. 칸 주소가 바뀌지 않도록 unique_ptr로 둔다. Shutdown에서 렌더러 정리 전에 비운다.
+	std::vector<std::unique_ptr<WorldContext>> worldContexts;
 
 	// 초기화에 성공한 렌더러만 소유한다. nullptr이면 Finalize할 렌더러가 없다.
 	std::unique_ptr<Hakko::D3D12Renderer> renderer;
