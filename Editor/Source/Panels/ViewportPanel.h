@@ -2,6 +2,7 @@
 
 #include "Core/Math/Vector2.h"
 #include "Core/Math/Vector3.h"
+#include "ObjectID.h"
 
 #include <optional>
 #include <string>
@@ -22,6 +23,8 @@ struct ViewportPickClick
 	// 장면 이미지의 왼쪽 위를 (0, 0)으로 하는 0 이상 1 미만의 클릭 좌표다.
 	Vector2 imageUV;
 	float aspectRatio;
+	// 클릭한 자리에 아이콘이 있으면 그 객체다. 메시 선택보다 우선한다.
+	std::optional<ObjectID> iconObjectID;
 };
 
 class ViewportPanel
@@ -38,7 +41,7 @@ public:
 	 * DataHub와 ImGui가 준비된 상태에서 ImGuizmo::BeginFrame 이후, ImGui::Render 전에 호출한다.
 	 * 같은 프레임에 viewport.ResetRenderRequestState()를 먼저 호출한다.
 	 * 생성 및 크기 변경 요청은 같은 프레임의 Sketch에서 소비해야 한다.
-	 * world가 있으면 메시가 연결된 StaticMeshComponent가 없는 객체의 월드 원점에 아이콘을 표시한다. nullptr이면 아이콘을 생략한다.
+	 * world가 있으면 Camera, Light, AudioListener 또는 Audio 컴포넌트를 가진 객체의 월드 원점에 아이콘을 표시한다. nullptr이면 아이콘을 생략한다.
 	 * 선택된 객체의 원점에 Move와 Rotate는 월드 축, Scale은 로컬 축 기즈모를 표시한다.
 	 * Move와 Rotate의 드래그 결과는 각각 부모 기준 위치와 회전으로 저장한다.
 	 * Scale 드래그는 시작 시 로컬 크기에 축별 배율을 곱해 저장한다.

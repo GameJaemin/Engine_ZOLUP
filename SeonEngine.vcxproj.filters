@@ -118,6 +118,9 @@
     <ClCompile Include="Editor\Source\SelectionBounds.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
+    <ClCompile Include="Editor\Source\LightGizmo.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
     <ClCompile Include="Editor\Source\EditorViewport.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
@@ -457,6 +460,9 @@
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\SelectionBounds.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\LightGizmo.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\EditorViewport.h">

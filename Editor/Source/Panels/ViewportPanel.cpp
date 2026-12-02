@@ -15,6 +15,8 @@
 #include "EditorSelection.h"
 #include "EditorViewport.h"
 #include "GameObject.h"
+#include "LightGizmo.h"
+#include "ObjectID.h"
 #include "Renderer/TextureRenderTarget2D.h"
 #include "World.h"
 
@@ -28,6 +30,7 @@
 #include <numbers>
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace
 {
@@ -81,19 +84,32 @@ namespace
 		}
 	}
 
-	void DrawObjectIcons(const World& world, const CameraViewInfo& cameraViewInfo, const ImVec2& imageMin, const ImVec2& imageMax)
+	// 아이콘 배경 원의 반지름(픽셀)이다. 클릭 판정도 같은 값을 쓴다.
+	constexpr float IconRadius = 11.0f;
+
+	struct ObjectIcon
 	{
+		ObjectID objectID;
+		ViewportIconKind kind;
+		// 아이콘 중심의 ImGui 화면 좌표다.
+		ImVec2 center;
+	};
+
+	/** 화면 안에 원점이 보이는 아이콘 객체를 World의 객체 순서대로 돌려준다. 이 순서가 그리는 순서다. world가 nullptr이면 빈 목록이다. */
+	std::vector<ObjectIcon> CollectObjectIcons(const World* world, const CameraViewInfo& cameraViewInfo, const ImVec2& imageMin, const ImVec2& imageMax)
+	{
+		std::vector<ObjectIcon> icons;
+		if (world == nullptr) { return icons; }
+
 		const float imageWidth = imageMax.x - imageMin.x;
 		const float imageHeight = imageMax.y - imageMin.y;
-		if (imageWidth <= 0.0f || imageHeight <= 0.0f) { return; }
+		if (imageWidth <= 0.0f || imageHeight <= 0.0f) { return icons; }
 
 		Matrix4x4 projection;
-		if (!cameraViewInfo.CalculateProjectionMatrix(imageWidth / imageHeight, projection)) { return; }
+		if (!cameraViewInfo.CalculateProjectionMatrix(imageWidth / imageHeight, projection)) { return icons; }
 		const Matrix4x4 viewProjection = cameraViewInfo.CalculateViewMatrix() * projection;
 
-		ImDrawList* drawList = ImGui::GetWindowDrawList();
-		drawList->PushClipRect(imageMin, imageMax, true);
-		for (const std::unique_ptr<GameObject>& object : world.GetGameObjects())
+		for (const std::unique_ptr<GameObject>& object : world->GetGameObjects())
 		{
 			const GameObject& gameObject = *object;
 			if (gameObject.IsPendingDestroy()) { continue; }
@@ -115,12 +131,39 @@ namespace
 
 			const float x = imageMin.x + (ndcX + 1.0f) * 0.5f * imageWidth;
 			const float y = imageMin.y + (1.0f - ndcY) * 0.5f * imageHeight;
-			constexpr ImU32 IconBackground = IM_COL32(25, 30, 38, 230);
-			constexpr ImU32 IconForeground = IM_COL32(244, 220, 144, 255);
-			drawList->AddCircleFilled(ImVec2{ x, y }, 11.0f, IconBackground);
-			DrawIconShape(*drawList, *kind, x, y, IconForeground);
+			icons.push_back(ObjectIcon{ gameObject.GetObjectID(), *kind, ImVec2{ x, y } });
+		}
+		return icons;
+	}
+
+	/** 아이콘을 받은 순서대로 그린다. 뒤의 것이 위에 그려진다. */
+	void DrawObjectIcons(const std::vector<ObjectIcon>& icons, const ImVec2& imageMin, const ImVec2& imageMax)
+	{
+		constexpr ImU32 IconBackground = IM_COL32(25, 30, 38, 230);
+		constexpr ImU32 IconForeground = IM_COL32(244, 220, 144, 255);
+
+		ImDrawList* drawList = ImGui::GetWindowDrawList();
+		drawList->PushClipRect(imageMin, imageMax, true);
+		for (const ObjectIcon& icon : icons)
+		{
+			drawList->AddCircleFilled(icon.center, IconRadius, IconBackground);
+			DrawIconShape(*drawList, icon.kind, icon.center.x, icon.center.y, IconForeground);
 		}
 		drawList->PopClipRect();
+	}
+
+	/** point(ImGui 화면 좌표)가 아이콘 원 안이면 그 객체의 ID를 돌려준다. 겹치면 맨 위에 그려진 것이다. 없으면 nullopt다. */
+	std::optional<ObjectID> FindIconAt(const std::vector<ObjectIcon>& icons, const ImVec2& point)
+	{
+		std::optional<ObjectID> found;
+		for (const ObjectIcon& icon : icons)
+		{
+			const float dx = point.x - icon.center.x;
+			const float dy = point.y - icon.center.y;
+			// 뒤의 아이콘이 위에 그려지므로 마지막으로 맞은 것을 남긴다.
+			if (dx * dx + dy * dy <= IconRadius * IconRadius) { found = icon.objectID; }
+		}
+		return found;
 	}
 
 	Matrix4x4 CalculateParentWorldRotation(const GameObject& object)
@@ -144,6 +187,10 @@ namespace
 		constexpr float UnitRatioTolerance = 1.0e-6f;
 		return std::abs(ratio - 1.0f) <= UnitRatioTolerance ? initialScale : initialScale * ratio;
 	}
+
+	// 고를 수 있는 스냅 간격이다. 이동은 월드 단위, 회전은 도, 크기는 드래그 시작 크기에 대한 배율이다.
+
+	/** 앞 항목과 같은 줄에 라벨 없는 스냅 체크박스와 간격 콤보를 그린다. id는 창 안에서 고유해야 한다. */
 
 	// DrawTransformGizmo가 한 프레임 동안 한 일이다.
 	struct TransformGizmoResult
@@ -390,10 +437,9 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorS
 					ImGui::EndDragDropTarget();
 				}
 
-				if (world != nullptr)
-				{
-					DrawObjectIcons(*world, viewport.GetCameraViewInfo(), imageMin, imageMax);
-				}
+				const std::vector<ObjectIcon> icons = CollectObjectIcons(world, viewport.GetCameraViewInfo(), imageMin, imageMax);
+				DrawObjectIcons(icons, imageMin, imageMax);
+				DrawSelectedLightGizmo(selection, viewport.GetCameraViewInfo(), imageMin, imageMax);
 				gizmoResult = DrawTransformGizmo(selection, viewport, gizmoMode, scaleAtDragStart, imageMin, imageMax);
 				didModifyWorld = gizmoResult.didChangeTransform;
 				const bool gizmoClaimsClick = ImGuizmo::IsUsingAny() || (gizmoResult.wasDrawn && ImGuizmo::IsOver());
@@ -406,7 +452,11 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorS
 					if (isInsideX && isInsideY)
 					{
 						const Vector2 imageUV{ (clickPosition.x - imageMin.x) / imageSize.x, (clickPosition.y - imageMin.y) / imageSize.y };
-						pickClick = ViewportPickClick{ imageUV, imageSize.x / imageSize.y };
+						pickClick = ViewportPickClick{
+							.imageUV = imageUV,
+							.aspectRatio = imageSize.x / imageSize.y,
+							.iconObjectID = FindIconAt(icons, clickPosition),
+						};
 					}
 				}
 			}

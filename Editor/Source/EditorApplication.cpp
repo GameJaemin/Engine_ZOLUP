@@ -193,6 +193,17 @@ namespace
 	/** 뷰포트 좌클릭으로 선택을 바꾼다. 아이콘, 메시 순으로 찾고 둘 다 없으면 선택을 해제한다. */
 	void SelectFromViewportClick(World& world, EditorSelection& selection, const ViewportPickClick& click, const CameraViewInfo& camera)
 	{
+		// 아이콘은 메시 위에 그려지므로 먼저 본다.
+		if (click.iconObjectID.has_value())
+		{
+			GameObject* iconObject = world.FindGameObject(*click.iconObjectID);
+			if (iconObject != nullptr)
+			{
+				selection.Select(iconObject);
+				return;
+			}
+		}
+
 		// 선분을 만들지 못하면 선택을 그대로 둔다.
 		const std::optional<PickSegment> segment = BuildPickSegment(click, camera);
 		if (!segment.has_value()) { return; }
