@@ -126,13 +126,14 @@ private:
 public:
 	/**
 	 * 소유권을 받아 등록하고 이 객체를 소속으로 설정한 뒤 컴포넌트의 OnRegister를 호출한다.
+	 * 이 객체가 이미 BeginPlay를 받았으면 컴포넌트의 BeginPlay도 바로 호출한다. 값은 붙이기 전에 채운다.
 	 * 반환 포인터는 이 객체의 수명 동안만 빌려 쓴다.
 	 * 빈 입력은 nullptr를 반환한다.
 	 */
 	Component* AddComponent(std::unique_ptr<Component> newComponent);
 
 	/**
-	 * component를 이 객체에서 떼고 파괴한다. 파괴 직전에 World의 컴포넌트 제거 구독자에게 알린다.
+	 * component를 이 객체에서 떼고 파괴한다. BeginPlay를 받았으면 먼저 EndPlay를 부르고, 파괴 직전에 World의 컴포넌트 제거 구독자에게 알린다.
 	 * nullptr, TransformComponent, 이 객체에 붙어 있지 않은 컴포넌트면 false를 반환한다.
 	 * 컴포넌트 목록 순회 중(Tick 포함)에는 호출하지 않는다.
 	 */

@@ -2,10 +2,12 @@
 
 #include "Component/CameraComponent.h"
 #include "Component/TransformComponent.h"
+#include "Core/Log.h"
 #include "Core/Math/Transform.h"
 #include "GameObject.h"
 
 #include <algorithm>
+#include <cassert>
 #include <cstddef>
 #include <memory>
 #include <optional>
@@ -22,6 +24,9 @@ namespace
 World::World() = default;
 World::~World()
 {
+	// 플레이 중에 파괴되어도 BeginPlay를 받은 객체가 EndPlay를 받게 한다. ID 조회가 되도록 인덱스를 비우기 전에 부른다.
+	EndPlay();
+
 	// 객체 파괴 도중 들어오는 ID 조회가 파괴 중인 객체를 돌려주지 않게 인덱스를 먼저 비운다.
 	gameObjectsByID.clear();
 }
@@ -29,6 +34,13 @@ World::~World()
 InputDispatcher& World::GetInputDispatcher()
 {
 	return inputDispatcher;
+}
+
+void World::ReleaseInput()
+{
+	input.ClearFrameEvents();
+	input.ReleaseAllKeys();
+	input.ResetMouseInput();
 }
 
 RenderScene& World::GetRenderScene()
@@ -77,6 +89,9 @@ GameObject* World::AddGameObject(std::unique_ptr<GameObject> newGameObject, cons
 	gameObject->SetObjectID(objectID);
 	// 공간을 확보했으므로 여기서는 실패하지 않는다.
 	gameObjects.push_back(std::move(newGameObject));
+
+	// 플레이 중이면 등록이 끝난 이 자리에서 바로 받는다.
+	if (hasBegunPlay) { BeginPlayGameObject(*gameObject); }
 	return gameObject;
 }
 
@@ -123,6 +138,13 @@ bool World::DestroyGameObject(GameObject* gameObject)
 void World::DestroyPendingGameObjects()
 {
 	if (isDestroyingPendingGameObjects || pendingDestroyGameObjects.empty()) { return; }
+
+	// EndPlay 안에서 다른 객체의 삭제를 요청하면 대기 목록이 늘어난다. 그것까지 받도록 번호로 돈다.
+	for (std::size_t index = 0; index < pendingDestroyGameObjects.size(); ++index)
+	{
+		GameObject* target = pendingDestroyGameObjects[index];
+		if (target->HasBegunPlay()) { EndPlayGameObject(*target); }
+	}
 
 	std::vector<std::unique_ptr<GameObject>> removedObjects;
 	removedObjects.reserve(pendingDestroyGameObjects.size());
@@ -281,6 +303,68 @@ bool World::SetActiveCamera(CameraComponent* camera)
 
 	activeCamera = camera;
 	return true;
+}
+
+void World::BeginPlay()
+{
+	if (hasBegunPlay) { return; }
+
+	hasBegunPlay = true;
+
+	// BeginPlay 안에서 객체를 등록하면 목록이 늘어난다. 반복자가 무효가 되지 않게 번호로 돈다.
+	for (std::size_t index = 0; index < gameObjects.size(); ++index)
+	{
+		GameObject* gameObject = gameObjects[index].get();
+		// 도는 중에 등록된 객체는 등록될 때 이미 받았다.
+		if (gameObject->IsPendingDestroy() || gameObject->HasBegunPlay()) { continue; }
+
+		BeginPlayGameObject(*gameObject);
+	}
+}
+
+void World::EndPlay()
+{
+	if (!hasBegunPlay) { return; }
+
+	// 끝나는 중에 등록되는 객체가 BeginPlay를 받지 않게 값을 먼저 바꾼다.
+	hasBegunPlay = false;
+
+	// EndPlay 안에서 객체를 등록하면 목록이 늘어난다. 반복자가 무효가 되지 않게 번호로 돈다.
+	for (std::size_t index = 0; index < gameObjects.size(); ++index)
+	{
+		GameObject* gameObject = gameObjects[index].get();
+		if (!gameObject->HasBegunPlay()) { continue; }
+
+		EndPlayGameObject(*gameObject);
+	}
+}
+
+void World::BeginPlayGameObject(GameObject& gameObject)
+{
+	gameObject.BeginPlay();
+	assert(gameObject.HasBegunPlay() && "재정의한 BeginPlay가 GameObject::BeginPlay를 호출하지 않았다.");
+}
+
+void World::EndPlayGameObject(GameObject& gameObject)
+{
+	gameObject.EndPlay();
+	assert(!gameObject.HasBegunPlay() && "재정의한 EndPlay가 GameObject::EndPlay를 호출하지 않았다.");
+}
+
+void World::Update(float deltaTime)
+{
+	inputDispatcher.Dispatch(input, deltaTime);
+
+	Tick(deltaTime, TickGroup::PrePhysics);
+
+	if (!physicsScene.Update(deltaTime))
+	{
+		Log::Write(LogLevel::Warning, "Physics", "Failed to update physics");
+	}
+
+	Tick(deltaTime, TickGroup::PostPhysics);
+
+	DestroyPendingGameObjects();
 }
 
 void World::Tick(float deltaTime, TickGroup currentTickGroup)

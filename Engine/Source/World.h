@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Input/InputDispatcher.h"
+#include "Input/InputState.h"
 #include "ObjectID.h"
 #include "Physics/JoltPhysicsScene.h"
 #include "Renderer/RenderScene.h"
@@ -52,9 +53,20 @@ public:
 	/** 이 월드의 입력 전달자를 빌려준다. 월드 수명 동안 유효하다. */
 	InputDispatcher& GetInputDispatcher();
 
+	/** 이 World의 게임 코드가 읽는 이번 프레임의 입력이다. 엔진이 프레임마다 채운다. 월드 수명 동안 유효하다. */
+	const InputState& GetInput() const { return input; }
+
+	/** 엔진이 이번 프레임의 입력을 건넨다. 게임 코드에서 호출하지 않는다. */
+	void SetInput(const InputState& newInput) { input = newInput; }
+
+	/** 엔진이 이번 프레임에 입력을 건네지 않을 때 호출한다. 누르던 키마다 뗌 이벤트를 만들고 마우스 입력을 비운다. */
+	void ReleaseInput();
+
 private:
 	// gameObjects보다 먼저 선언해 더 늦게 파괴한다. 소멸하는 InputComponent가 전달자에서 자신을 제거할 수 있게 하기 위해서다.
 	InputDispatcher inputDispatcher;
+	// 엔진이 건넨 입력의 사본이다. 건네받기 전에는 아무 키도 눌리지 않은 상태다.
+	InputState input;
 
 	// 렌더
 public:
@@ -108,6 +120,7 @@ public:
 	 * 발급한 ID가 이 World의 기존 ID와 겹치면 다시 발급한다.
 	 * 빈 입력, 소속 불일치, 이미 ID를 가진 객체, ID 발급 실패와 재발급 횟수 초과는 nullptr를 반환하고 입력 객체는 정리한다.
 	 * 갱신 중에는 호출하지 않는다. 할당 실패 예외는 전파한다.
+	 * 플레이 중인 World에서는 등록 직후 BeginPlay를 부른다. 컴포넌트와 값은 등록 전에 채운다.
 	 */
 	GameObject* AddGameObject(std::unique_ptr<GameObject> newGameObject);
 
@@ -207,8 +220,35 @@ private:
 	// gameObjects보다 나중에 선언해 먼저 파괴한다. 위젯이 소멸하는 동안 가리키던 게임 객체가 남아 있게 하기 위해서다.
 	WidgetLayer widgetLayer;
 
+	// 플레이 시작과 끝
+public:
+	/** 플레이를 시작한다. 지금 등록된 객체가 등록 순서대로 BeginPlay를 받는다. 이미 시작했으면 아무것도 하지 않는다. */
+	void BeginPlay();
+
+	/** BeginPlay를 받았으면 true다. 편집 중인 World는 계속 false다. */
+	bool HasBegunPlay() const { return hasBegunPlay; }
+
+	/**
+	 * 플레이를 끝낸다. BeginPlay를 받았던 객체가 등록 순서대로 EndPlay를 받는다. 시작하지 않았으면 아무것도 하지 않는다.
+	 * World가 파괴될 때도 호출되므로 직접 부르지 않아도 짝은 맞는다.
+	 */
+	void EndPlay();
+
+private:
+	void BeginPlayGameObject(GameObject& gameObject);
+	void EndPlayGameObject(GameObject& gameObject);
+
+private:
+	bool hasBegunPlay = false;
+
 	// 갱신
 public:
+	/**
+	 * 한 프레임을 갱신한다. 입력 전달, PrePhysics Tick, 물리, PostPhysics Tick, 삭제 처리 순이다. deltaTime는 초 단위다.
+	 * 엔진이 칸마다 프레임에 한 번 호출한다.
+	 */
+	void Update(float deltaTime);
+
 	/**
 	 * 삭제 예정 객체는 건너뛰고 등록 순서대로, currentTickGroup에 속한 것만 갱신한다. deltaTime는 초 단위다.
 	 * 콜백에서 객체 등록과 같은 월드의 Tick 재호출을 하지 않는다.

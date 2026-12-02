@@ -113,6 +113,13 @@ Component* GameObject::AddComponent(std::unique_ptr<Component> newComponent)
 	component->SetGameObject(this);
 	component->OnRegister();
 
+	// 이미 BeginPlay를 받은 객체에 붙인 컴포넌트는 바로 받는다. 받기 전인 객체는 자기 BeginPlay가 넘긴다.
+	if (hasBegunPlay)
+	{
+		component->BeginPlay();
+		assert(component->HasBegunPlay() && "재정의한 BeginPlay가 Component::BeginPlay를 호출하지 않았다.");
+	}
+
 	return component;
 }
 
@@ -120,6 +127,16 @@ bool GameObject::RemoveComponent(Component* component)
 {
 	// 생성자가 붙이는 Transform은 엔진 곳곳이 항상 있다고 가정하므로 떼지 않는다.
 	if (component == nullptr || dynamic_cast<const TransformComponent*>(component) != nullptr) { return false; }
+
+	// 이 객체에 붙어 있지 않은 컴포넌트는 건드리지 않는다.
+	if (component->GetGameObject() != this) { return false; }
+
+	// 떼기 전에 플레이를 끝낸다. EndPlay 안에서 컴포넌트를 붙이면 목록이 바뀌므로 위치는 그 뒤에 찾는다.
+	if (component->HasBegunPlay())
+	{
+		component->EndPlay();
+		assert(!component->HasBegunPlay() && "재정의한 EndPlay가 Component::EndPlay를 호출하지 않았다.");
+	}
 
 	const auto found = std::ranges::find(components, component, &std::unique_ptr<Component>::get);
 	if (found == components.end()) { return false; }
