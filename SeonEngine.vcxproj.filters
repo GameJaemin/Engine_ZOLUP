@@ -115,6 +115,9 @@
     <ClCompile Include="Editor\Source\SelectionHighlight.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
+    <ClCompile Include="Editor\Source\SelectionBounds.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
     <ClCompile Include="Editor\Source\EditorViewport.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
@@ -453,6 +456,9 @@
     <ClInclude Include="Editor\Source\SelectionHighlight.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
+    <ClInclude Include="Editor\Source\SelectionBounds.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
     <ClInclude Include="Editor\Source\EditorViewport.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
@@ -691,6 +697,9 @@
       <Filter>Engine\Source\Core\Math</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Core\Math\Vector3.h">
+      <Filter>Engine\Source\Core\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Core\Math\AABB.h">
       <Filter>Engine\Source\Core\Math</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Animation\AnimationClip.h">

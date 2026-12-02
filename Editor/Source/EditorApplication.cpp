@@ -14,6 +14,7 @@
 #include "Mesh/StaticMesh.h"
 #include "Paths.h"
 #include "Prefab/Prefab.h"
+#include "SelectionBounds.h"
 #include "SelectionHighlight.h"
 #include "World.h"
 
@@ -361,6 +362,16 @@ void EditorApplication::OnGui()
 
 	if (world == nullptr) { return; }
 
+	// 글자 입력 중이 아니면 어느 창에 초점이 있어도 받는다. 카메라를 조작하는 동안은 무시한다.
+	if (ImGui::Shortcut(ImGuiKey_F, ImGuiInputFlags_RouteGlobal) && !editorViewport->IsCameraControlActive())
+	{
+		if (const GameObject* selected = selection.GetSelectedGameObject())
+		{
+			FocusViewportOnGameObject(*selected);
+		}
+	}
+
+	// 패널은 넘겨받은 World가 Play World인지 모른다. 판단은 세션이 한다.
 	if (viewportPanel.DidModifyWorld()) { worldSession->NotifyWorldModified(*world); }
 
 	// Play World에 만든 객체는 Stop 때 사라지므로 편집으로 착각하지 않게 막는다.
@@ -540,6 +551,22 @@ void EditorApplication::OpenRequestedLevel(const std::string& relativePath)
 	}
 }
 
+void EditorApplication::FocusViewportOnGameObject(const GameObject& gameObject)
+{
+	std::optional<AABB> bounds = CalculateSelectionBounds(gameObject);
+	if (!bounds.has_value())
+	{
+		const TransformComponent* transform = gameObject.GetComponent<TransformComponent>();
+		if (transform == nullptr) { return; }
+
+		// 메시가 없는 객체를 볼 때 쓰는 상자의 절반 크기(cm)다.
+		const Vector3 defaultExtent{ 50.0f, 50.0f, 50.0f };
+		const Vector3 position = transform->GetWorldPosition();
+		bounds = AABB{ position - defaultExtent, position + defaultExtent };
+	}
+
+	editorViewport->FocusOn(*bounds);
+}
 
 void EditorApplication::ProcessCreatePrefabRequest()
 {

@@ -16,6 +16,7 @@
 #include <string>
 
 class Engine;
+class GameObject;
 
 class EditorApplication final : public IApplication
 {
@@ -78,6 +79,8 @@ private:
 	/** 콘텐츠 기준 경로의 맵을 열고, 실패하면 로그로 알린다. 저장하지 않은 변경은 확인하지 않는다. */
 	void OpenRequestedLevel(const std::string& relativePath);
 
+	/** gameObject와 자손의 메시 범위로 에디터 뷰포트의 카메라를 옮긴다. 메시가 없으면 월드 위치 주변의 기본 크기를 쓴다. */
+	void FocusViewportOnGameObject(const GameObject& gameObject);
 
 private:
 	// OnInitialize에서 빌리고 OnShutdown에서 비운다. 소유하지 않는다.

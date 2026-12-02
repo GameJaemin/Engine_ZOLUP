@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Math/AABB.h"
 #include "EditorCamera.h"
 #include "EditorCameraController.h"
 #include "Renderer/SceneRenderRequest.h"
@@ -40,10 +41,28 @@ public:
 	bool IsCameraControlActive() const { return isViewportCameraActive; }
 	/** 장면 렌더 요청에 쓰는 카메라 시점의 복사본을 반환한다. */
 	CameraViewInfo GetCameraViewInfo() const { return camera.GetCameraViewInfo(); }
+	/**
+	 * 현재 회전을 유지한 채 월드 기준 bounds가 화면에 들어오는 위치로 카메라를 옮기기 시작한다.
+	 * 실제 이동은 이후의 UpdateCamera가 진행한다. 직교 투영의 세로 범위는 바로 바꾼다.
+	 */
+	void FocusOn(const AABB& bounds);
 
 private:
+	struct FocusTransition
+	{
+		Vector3 startPosition;
+		Vector3 targetPosition;
+		// FocusOn을 부른 뒤 지난 시간(초)이다.
+		float elapsedSeconds = 0.0f;
+	};
+
+	/** 진행 중인 FocusOn 이동을 deltaTime(초)만큼 진행한다. 카메라 조작 중이면 이동을 취소한다. */
+	void UpdateFocusTransition(float deltaTime);
+
 	EditorCamera camera;
 	EditorCameraController cameraController;
+	// FocusOn이 시작한 이동이다. 도착하거나 우클릭 카메라 조작을 시작하면 비운다.
+	std::optional<FocusTransition> focusTransition;
 
 	// 이번 입력 갱신에서 받은 우클릭 시작을 같은 프레임의 이미지 클릭과 대조한다.
 	bool hasViewportCameraPress = false;
