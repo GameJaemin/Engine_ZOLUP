@@ -18,6 +18,13 @@ enum class ViewportGizmoMode
 	Scale,
 };
 
+// 기즈모 한 모드의 스냅 설정이다. step은 드래그 시작 값에서의 변화량에 적용한다.
+struct ViewportSnapSetting
+{
+	bool isEnabled = false;
+	float step = 0.0f;
+};
+
 struct ViewportPickClick
 {
 	// 장면 이미지의 왼쪽 위를 (0, 0)으로 하는 0 이상 1 미만의 클릭 좌표다.
@@ -45,6 +52,7 @@ public:
 	 * 선택된 객체의 원점에 Move와 Rotate는 월드 축, Scale은 로컬 축 기즈모를 표시한다.
 	 * Move와 Rotate의 드래그 결과는 각각 부모 기준 위치와 회전으로 저장한다.
 	 * Scale 드래그는 시작 시 로컬 크기에 축별 배율을 곱해 저장한다.
+	 * 스냅을 켠 모드는 드래그 시작 값에서의 변화량을 간격 단위로 끊는다. Ctrl을 누르는 동안은 현재 모드의 토글과 반대로 동작한다.
 	 * 카메라 조작 중이거나 현재 모드에 필요한 부모 역행렬을 구할 수 없으면 기즈모 입력을 비활성화한다.
 	 * 이미지에서 프리팹 드롭이 확정되면 저장소 기준 UTF-8 상대 경로를 반환한다.
 	 */
@@ -65,6 +73,9 @@ public:
 
 private:
 	ViewportGizmoMode gizmoMode = ViewportGizmoMode::Move;
+	ViewportSnapSetting moveSnap{ .step = 0.5f }; // 월드 단위
+	ViewportSnapSetting rotateSnap{ .step = 15.0f }; // 도
+	ViewportSnapSetting scaleSnap{ .step = 0.1f }; // 드래그 시작 크기에 대한 배율
 	// 현재 Scale 드래그의 기준값이다. 다음 드래그를 시작할 때 다시 읽는다.
 	Vector3 scaleAtDragStart{ 1.0f, 1.0f, 1.0f };
 	bool wasImageRightClicked = false;

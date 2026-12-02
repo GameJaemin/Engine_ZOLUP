@@ -26,9 +26,11 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <memory>
 #include <numbers>
 #include <optional>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -189,8 +191,34 @@ namespace
 	}
 
 	// 고를 수 있는 스냅 간격이다. 이동은 월드 단위, 회전은 도, 크기는 드래그 시작 크기에 대한 배율이다.
+	constexpr float MoveSnapSteps[] = { 0.1f, 0.25f, 0.5f, 1.0f, 2.0f, 5.0f };
+	constexpr float RotateSnapSteps[] = { 5.0f, 10.0f, 15.0f, 30.0f, 45.0f, 90.0f };
+	constexpr float ScaleSnapSteps[] = { 0.1f, 0.25f, 0.5f, 1.0f };
 
 	/** 앞 항목과 같은 줄에 라벨 없는 스냅 체크박스와 간격 콤보를 그린다. id는 창 안에서 고유해야 한다. */
+	void DrawSnapControl(const char* id, ViewportSnapSetting& setting, std::span<const float> steps)
+	{
+		ImGui::PushID(id);
+		ImGui::SameLine();
+		ImGui::Checkbox("##Enabled", &setting.isEnabled);
+		ImGui::SetItemTooltip("Snap");
+
+		ImGui::SameLine(0.0f, ImGui::GetStyle().ItemInnerSpacing.x);
+		char preview[16];
+		std::snprintf(preview, sizeof(preview), "%g", setting.step);
+		ImGui::SetNextItemWidth(ImGui::GetFontSize() * 4.0f);
+		if (ImGui::BeginCombo("##Step", preview))
+		{
+			for (const float step : steps)
+			{
+				char text[16];
+				std::snprintf(text, sizeof(text), "%g", step);
+				if (ImGui::Selectable(text, step == setting.step)) { setting.step = step; }
+			}
+			ImGui::EndCombo();
+		}
+		ImGui::PopID();
+	}
 
 	// DrawTransformGizmo가 한 프레임 동안 한 일이다.
 	struct TransformGizmoResult
@@ -201,7 +229,8 @@ namespace
 		bool didChangeTransform = false;
 	};
 
-	TransformGizmoResult DrawTransformGizmo(EditorSelection& selection, const EditorViewport& viewport, ViewportGizmoMode gizmoMode, Vector3& scaleAtDragStart, const ImVec2& imageMin, const ImVec2& imageMax)
+	/** snapStep은 gizmoMode에 맞는 스냅 간격이다. nullopt면 스냅 없이 움직인다. */
+	TransformGizmoResult DrawTransformGizmo(EditorSelection& selection, const EditorViewport& viewport, ViewportGizmoMode gizmoMode, std::optional<float> snapStep, Vector3& scaleAtDragStart, const ImVec2& imageMin, const ImVec2& imageMax)
 	{
 		GameObject* selected = selection.GetSelectedGameObject();
 		if (selected == nullptr || selected->IsPendingDestroy()) { return {}; }
@@ -306,7 +335,11 @@ namespace
 
 		Matrix4x4 scaleDelta;
 		float* deltaMatrix = isScaleMode ? &scaleDelta.m[0][0] : nullptr;
-		const bool changed = ImGuizmo::Manipulate(&view.m[0][0], &projection.m[0][0], operation, coordinateMode, &gizmoMatrix.m[0][0], deltaMatrix);
+		// ImGuizmo는 이동에 축별 값 3개를, 회전과 크기에 첫 번째 값만 읽는다.
+		const float snapValue = snapStep.value_or(0.0f);
+		const float snapValues[3] = { snapValue, snapValue, snapValue };
+		const float* snap = snapStep.has_value() ? snapValues : nullptr;
+		const bool changed = ImGuizmo::Manipulate(&view.m[0][0], &projection.m[0][0], operation, coordinateMode, &gizmoMatrix.m[0][0], deltaMatrix, snap);
 		if (originalStyle.has_value())
 		{
 			// ImGuizmo 스타일은 Move와 공유하므로 회전 링을 그린 뒤 복원한다.
@@ -374,22 +407,38 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorS
 	viewport.SetPanelFocused(ImGui::IsWindowFocused());
 
 	const bool isGizmoModeLocked = ImGuizmo::IsUsingAny() || viewport.IsCameraControlActive();
+	// 모드 전환만 조작 중에 막는다. 각 모드 옆의 스냅 설정은 항상 바꿀 수 있다.
+	const float modeGroupSpacing = ImGui::GetFontSize();
 	ImGui::BeginDisabled(isGizmoModeLocked);
 	if (ImGui::RadioButton("Move", gizmoMode == ViewportGizmoMode::Move))
 	{
 		gizmoMode = ViewportGizmoMode::Move;
 	}
-	ImGui::SameLine();
+	ImGui::EndDisabled();
+	DrawSnapControl("MoveSnap", moveSnap, MoveSnapSteps);
+
+	ImGui::SameLine(0.0f, modeGroupSpacing);
+	ImGui::BeginDisabled(isGizmoModeLocked);
 	if (ImGui::RadioButton("Rotate", gizmoMode == ViewportGizmoMode::Rotate))
 	{
 		gizmoMode = ViewportGizmoMode::Rotate;
 	}
-	ImGui::SameLine();
+	ImGui::EndDisabled();
+	DrawSnapControl("RotateSnap", rotateSnap, RotateSnapSteps);
+
+	ImGui::SameLine(0.0f, modeGroupSpacing);
+	ImGui::BeginDisabled(isGizmoModeLocked);
 	if (ImGui::RadioButton("Scale", gizmoMode == ViewportGizmoMode::Scale))
 	{
 		gizmoMode = ViewportGizmoMode::Scale;
 	}
 	ImGui::EndDisabled();
+	DrawSnapControl("ScaleSnap", scaleSnap, ScaleSnapSteps);
+
+	const ViewportSnapSetting& currentSnap = gizmoMode == ViewportGizmoMode::Move ? moveSnap : (gizmoMode == ViewportGizmoMode::Rotate ? rotateSnap : scaleSnap);
+	// Ctrl을 누르는 동안은 현재 모드의 토글과 반대로 동작한다.
+	const bool useSnap = currentSnap.isEnabled != ImGui::GetIO().KeyCtrl;
+	const std::optional<float> snapStep = useSnap ? std::optional<float>(currentSnap.step) : std::nullopt;
 
 	std::optional<std::string> droppedPrefabPath;
 	TransformGizmoResult gizmoResult;
@@ -440,7 +489,7 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorS
 				const std::vector<ObjectIcon> icons = CollectObjectIcons(world, viewport.GetCameraViewInfo(), imageMin, imageMax);
 				DrawObjectIcons(icons, imageMin, imageMax);
 				DrawSelectedLightGizmo(selection, viewport.GetCameraViewInfo(), imageMin, imageMax);
-				gizmoResult = DrawTransformGizmo(selection, viewport, gizmoMode, scaleAtDragStart, imageMin, imageMax);
+				gizmoResult = DrawTransformGizmo(selection, viewport, gizmoMode, snapStep, scaleAtDragStart, imageMin, imageMax);
 				didModifyWorld = gizmoResult.didChangeTransform;
 				const bool gizmoClaimsClick = ImGuizmo::IsUsingAny() || (gizmoResult.wasDrawn && ImGuizmo::IsOver());
 				const bool canPick = !isGizmoModeLocked && !gizmoClaimsClick && !hasDragPayload;
