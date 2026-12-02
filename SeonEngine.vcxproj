@@ -94,6 +94,7 @@
     <ClCompile Include="Engine\Source\Component\CameraComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\Component.cpp" />
     <ClCompile Include="Engine\Source\Component\DirectionalLightComponent.cpp" />
+    <ClCompile Include="Engine\Source\Component\ExponentialHeightFogComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\GravityComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\PrefabInstanceComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\LightComponent.cpp" />
@@ -208,6 +209,7 @@
     <ClInclude Include="Engine\Source\Component\CameraComponent.h" />
     <ClInclude Include="Engine\Source\Component\Component.h" />
     <ClInclude Include="Engine\Source\Component\DirectionalLightComponent.h" />
+    <ClInclude Include="Engine\Source\Component\ExponentialHeightFogComponent.h" />
     <ClInclude Include="Engine\Source\Component\GravityComponent.h" />
     <ClInclude Include="Engine\Source\Component\PrefabInstanceComponent.h" />
     <ClInclude Include="Engine\Source\Component\LightComponent.h" />

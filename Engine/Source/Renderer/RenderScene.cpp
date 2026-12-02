@@ -4,6 +4,7 @@
 #include "Camera/CameraViewInfo.h"
 #include "Component/AmbientLightComponent.h"
 #include "Component/DirectionalLightComponent.h"
+#include "Component/ExponentialHeightFogComponent.h"
 #include "Component/LightComponent.h"
 #include "Component/PointLightComponent.h"
 #include "Component/SceneCapture2DComponent.h"
@@ -341,6 +342,19 @@ void RenderScene::RemoveSkyLightComponent(SkyLightComponent* component)
 	std::erase(skyLightComponents, component);
 }
 
+void RenderScene::AddExponentialHeightFogComponent(ExponentialHeightFogComponent* component)
+{
+	if (component == nullptr) { return; }
+	if (std::find(exponentialHeightFogComponents.begin(), exponentialHeightFogComponents.end(), component) != exponentialHeightFogComponents.end()) { return; }
+
+	exponentialHeightFogComponents.push_back(component);
+}
+
+void RenderScene::RemoveExponentialHeightFogComponent(ExponentialHeightFogComponent* component)
+{
+	std::erase(exponentialHeightFogComponents, component);
+}
+
 void RenderScene::AddSceneCaptureComponent(SceneCapture2DComponent* component)
 {
 	if (component == nullptr) { return; }
@@ -431,6 +445,33 @@ void RenderScene::PrepareEnvironmentLighting(std::uint8_t layer) const
 	Hakko::DataHub::SetLayerEnvIntensity(intensity, layer);
 }
 
+void RenderScene::PrepareFog(std::uint8_t layer) const
+{
+	// 컴포넌트의 density와 heightFalloff를 cm당 값으로 바꾸는 배율이다.
+	constexpr float FogValueScale = 0.001f;
+
+	Hakko::DataHub::RTB_SetFog fog{};
+	fog.enable = false;
+	for (const ExponentialHeightFogComponent* component : exponentialHeightFogComponents)
+	{
+		if (!component->IsEnabled()) { continue; }
+
+		const Vector3 color = component->GetColor();
+		fog.enable = true;
+		fog.color = { color.x, color.y, color.z };
+		fog.density = component->GetDensity() * FogValueScale;
+		fog.heightFalloff = component->GetHeightFalloff() * FogValueScale;
+		fog.baseHeight = component->GetBaseHeight();
+		fog.startDistance = component->GetStartDistance();
+		fog.cutoffDistance = component->GetCutoffDistance();
+		fog.maxOpacity = component->GetMaxOpacity();
+		break;
+	}
+
+	// 매 프레임 보내 안개를 떼거나 끈 다음 프레임에 이전 값이 남지 않게 한다.
+	Hakko::DataHub::SendRTB(fog, layer);
+}
+
 FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraViewInfo, const ViewportRect& viewport, float projectionAspectRatio, const Hakko::DataHub::ShadowAtlas& shadowAtlas, const DebugDrawList& debugDraws, std::uint8_t layer)
 {
 	if (layer >= localLightsByLayer.size() || layer >= Hakko::DataHub::LayerList.size())
@@ -456,6 +497,7 @@ FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraVie
 
 	PrepareBackground(layer);
 	PrepareEnvironmentLighting(layer);
+	PrepareFog(layer);
 	const std::optional<Vector3> directionalLightDirection = PrepareGlobalLight(layer);
 
 	if (!PrepareLocalLights(cameraViewInfo, viewMatrix, projectionAspectRatio, layer))

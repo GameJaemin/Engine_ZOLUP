@@ -8,6 +8,7 @@
 #include "Component/CameraComponent.h"
 #include "Component/Component.h"
 #include "Component/DirectionalLightComponent.h"
+#include "Component/ExponentialHeightFogComponent.h"
 #include "Component/GravityComponent.h"
 #include "Component/InputComponent.h"
 #include "Component/LightComponent.h"
@@ -144,6 +145,17 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	if (!registry.AddField<SkyLightComponent>("enabled", &SkyLightComponent::IsEnabled, &SkyLightComponent::SetEnabled)) { return false; }
 	if (!registry.AddField<SkyLightComponent>("cubemap", &SkyLightComponent::GetCubemap, &SkyLightComponent::SetCubemap)) { return false; }
 	if (!registry.AddField<SkyLightComponent>("intensity", &SkyLightComponent::GetIntensity, &SkyLightComponent::SetIntensity, { .dragSpeed = 0.05f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
+
+	if (registry.Register<ExponentialHeightFogComponent, Component>("ExponentialHeightFogComponent") == nullptr) { return false; }
+	if (!registry.AddField<ExponentialHeightFogComponent>("enabled", &ExponentialHeightFogComponent::IsEnabled, &ExponentialHeightFogComponent::SetEnabled)) { return false; }
+	if (!registry.AddField<ExponentialHeightFogComponent>("color", &ExponentialHeightFogComponent::GetColor, &ExponentialHeightFogComponent::SetColor, { .isColor = true })) { return false; }
+	if (!registry.AddField<ExponentialHeightFogComponent>("density", &ExponentialHeightFogComponent::GetDensity, &ExponentialHeightFogComponent::SetDensity, { .dragSpeed = 0.001f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
+	if (!registry.AddField<ExponentialHeightFogComponent>("heightFalloff", &ExponentialHeightFogComponent::GetHeightFalloff, &ExponentialHeightFogComponent::SetHeightFalloff, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
+	if (!registry.AddField<ExponentialHeightFogComponent>("baseHeight", &ExponentialHeightFogComponent::GetBaseHeight, &ExponentialHeightFogComponent::SetBaseHeight, { .displayName = "Base Height (cm)", .dragSpeed = 1.0f })) { return false; }
+	if (!registry.AddField<ExponentialHeightFogComponent>("startDistance", &ExponentialHeightFogComponent::GetStartDistance, &ExponentialHeightFogComponent::SetStartDistance, { .displayName = "Start Distance (cm)", .dragSpeed = 10.0f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
+	// 0이면 끊는 거리가 없다.
+	if (!registry.AddField<ExponentialHeightFogComponent>("cutoffDistance", &ExponentialHeightFogComponent::GetCutoffDistance, &ExponentialHeightFogComponent::SetCutoffDistance, { .displayName = "Cutoff Distance (cm)", .dragSpeed = 10.0f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
+	if (!registry.AddField<ExponentialHeightFogComponent>("maxOpacity", &ExponentialHeightFogComponent::GetMaxOpacity, &ExponentialHeightFogComponent::SetMaxOpacity, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 1.0f })) { return false; }
 
 	if (registry.Register<AnimationComponent, Component>("AnimationComponent") == nullptr) { return false; }
 	// 노드 배치표와 클립을 가진 모델이다. 원래 자세는 이 모델에서 계산하므로 따로 저장하지 않는다.
