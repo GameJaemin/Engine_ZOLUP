@@ -124,6 +124,7 @@ bool ReadMaterialFileDefinition(const std::filesystem::path& absolutePath, Mater
 		else if (name == "normalTexture") { assigned = Assign(definition.normalTexturePath, ReadRelativePath(value)); }
 		else if (name == "ormTexture") { assigned = Assign(definition.ormTexturePath, ReadRelativePath(value)); }
 		else if (name == "emissiveTexture") { assigned = Assign(definition.emissiveTexturePath, ReadRelativePath(value)); }
+		else if (name == "pixelShader") { assigned = Assign(definition.pixelShaderPath, ReadRelativePath(value)); }
 		else if (name == "baseColor") { assigned = Assign(definition.baseColor, ReadUnitVector3(value)); }
 		else if (name == "alphaMode") { assigned = Assign(definition.alphaMode, ReadAlphaMode(value)); }
 		else if (name == "baseColorAlpha") { assigned = Assign(definition.baseColorAlpha, ReadUnitFloat(value)); }

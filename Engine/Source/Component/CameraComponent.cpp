@@ -75,7 +75,7 @@ bool CameraComponent::SetSaturation(float newSaturation)
 
 bool CameraComponent::SetPostProcessShaderPath(const std::string& newPath)
 {
-	// 없는 파일을 받으면 그릴 때마다 등록에 실패하므로 지정할 때 거른다.
+	// 렌더러는 처음 그릴 때 파일을 열고 그 실패를 엔진에 알리지 않으므로 지정할 때 거른다.
 	if (!newPath.empty())
 	{
 		std::filesystem::path absolutePath;

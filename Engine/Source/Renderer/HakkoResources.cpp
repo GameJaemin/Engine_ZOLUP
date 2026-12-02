@@ -451,6 +451,86 @@ bool HakkoResources::PrepareSkyboxTexture(const std::array<const Texture2D*, 6>&
 	return true;
 }
 
+namespace
+{
+	/** 저장소 루트 기준 경로의 픽셀 셰이더 ID를 반환한다. 미등록이면 등록한다. 실패하면 오류를 기록하고 0을 반환한다. */
+	Hakko::DataHub::ShaderID FindOrRegisterPixelShader(const std::string& shaderPath)
+	{
+		std::filesystem::path absolutePath;
+		if (!Paths::GetAbsolutePath(shaderPath, absolutePath))
+		{
+			Log::Write(LogLevel::Error, "RenderScene", "Failed to resolve pixel shader path: " + shaderPath);
+			return 0;
+		}
+
+		// 셰이더 등록 후 그리기 설정 등록만 실패했던 경로는 셰이더를 다시 등록하지 않고 재사용한다.
+		const std::wstring shaderName = absolutePath.wstring();
+		Hakko::DataHub::ShaderID pixelShaderID = Hakko::DataHub::GetShaderId(shaderName);
+		if (pixelShaderID == 0)
+		{
+			pixelShaderID = Hakko::DataHub::RegisterShader(shaderName.c_str(), Hakko::DataHub::ShaderType_PS);
+		}
+		if (pixelShaderID == 0)
+		{
+			Log::Write(LogLevel::Error, "RenderScene", "Failed to register pixel shader: " + shaderPath);
+		}
+		return pixelShaderID;
+	}
+}
+
+bool HakkoResources::PrepareMaterialDrawProp(const Material* material, bool isSkinned, Hakko::DataHub::DrawPropID& outDrawPropID)
+{
+	outDrawPropID = 0;
+
+	const bool isBlended = material != nullptr && material->parameters.alphaMode == MaterialAlphaMode::Blend;
+	if (material == nullptr || material->parameters.pixelShaderPath.empty())
+	{
+		if (isBlended) { outDrawPropID = isSkinned ? RESERVED_DRAWPROP_TRANSLUCENT_SKINNED_ID : RESERVED_DRAWPROP_TRANSLUCENT_ID; }
+		else { outDrawPropID = isSkinned ? RESERVED_DRAWPROP_OPAQUE_SKINNED_ID : RESERVED_DRAWPROP_OPAQUE_ID; }
+		return true;
+	}
+
+	// 같은 셰이더라도 알파 처리와 정점 종류가 다르면 그리기 설정이 다르므로 이름에 함께 넣는다.
+	const std::string& shaderPath = material->parameters.pixelShaderPath;
+	const std::string drawPropName = std::format("__MATERIAL|{}|{}|{}", isBlended ? "Blend" : "Opaque", isSkinned ? "Skinned" : "Static", Paths::MakeAssetKey(shaderPath));
+	const Hakko::DataHub::DrawPropID existingDrawPropID = Hakko::DataHub::GetDrawPropId(drawPropName);
+	if (existingDrawPropID != 0)
+	{
+		outDrawPropID = existingDrawPropID;
+		return true;
+	}
+
+	const Hakko::DataHub::ShaderID pixelShaderID = FindOrRegisterPixelShader(shaderPath);
+	if (pixelShaderID == 0) { return false; }
+
+	// 렌더러 기본 설정에서 픽셀 셰이더만 바꾼다.
+	Hakko::DataHub::DrawProp prop{};
+	prop.depthUsage = isBlended ? Hakko::DataHub::DrawProp_DepthUsage_Translucent : Hakko::DataHub::DrawProp_DepthUsage_Opaque;
+	prop.cullType = Hakko::DataHub::DrawProp_CullType_Back;
+	prop.blendType = isBlended ? Hakko::DataHub::DrawProp_BlendType_Alpha : Hakko::DataHub::DrawProp_BlendType_None;
+	prop.fillType = Hakko::DataHub::DrawProp_FillType_Solid;
+	prop.depthBias = Hakko::DataHub::DrawProp_DepthBias_None;
+	prop.topology = Hakko::DataHub::DrawProp_Topology_TriangleList;
+	prop.vertexType = isSkinned ? Hakko::DataHub::VertexType_Skinned : Hakko::DataHub::VertexType_Static;
+	prop.VSId = RESERVED_SHADER_WORLD_VS_ID;
+	prop.PSId = pixelShaderID;
+
+	const Hakko::DataHub::DrawPropID drawPropID = Hakko::DataHub::CreateDrawProp(drawPropName.c_str(), prop);
+	if (drawPropID == 0)
+	{
+		Log::Write(LogLevel::Error, "RenderScene", "Failed to register material draw setting: " + shaderPath);
+		return false;
+	}
+
+	// 셰이더(자원)와 그리기 설정(Prop)을 모두 이번 프레임에 올린다.
+	Hakko::DataHub::RTB_UpdateResources upload{};
+	upload.command = Hakko::DataHub::RTBCMD_Upload;
+	Hakko::DataHub::SendRTB(upload);
+
+	outDrawPropID = drawPropID;
+	return true;
+}
+
 bool HakkoResources::PreparePostProcessShader(const std::string& shaderPath, Hakko::DataHub::DrawPropID& outDrawPropID)
 {
 	outDrawPropID = 0;
@@ -464,25 +544,8 @@ bool HakkoResources::PreparePostProcessShader(const std::string& shaderPath, Hak
 		return true;
 	}
 
-	std::filesystem::path absolutePath;
-	if (!Paths::GetAbsolutePath(shaderPath, absolutePath))
-	{
-		Log::Write(LogLevel::Error, "RenderScene", "Failed to resolve post process shader path: " + shaderPath);
-		return false;
-	}
-
-	// 셰이더 등록 후 그리기 설정 등록만 실패했던 경로는 셰이더를 다시 등록하지 않고 재사용한다.
-	const std::wstring shaderName = absolutePath.wstring();
-	Hakko::DataHub::ShaderID pixelShaderID = Hakko::DataHub::GetShaderId(shaderName);
-	if (pixelShaderID == 0)
-	{
-		pixelShaderID = Hakko::DataHub::RegisterShader(shaderName.c_str(), Hakko::DataHub::ShaderType_PS);
-	}
-	if (pixelShaderID == 0)
-	{
-		Log::Write(LogLevel::Error, "RenderScene", "Failed to register post process shader: " + shaderPath);
-		return false;
-	}
+	const Hakko::DataHub::ShaderID pixelShaderID = FindOrRegisterPixelShader(shaderPath);
+	if (pixelShaderID == 0) { return false; }
 
 	// 렌더러 기본 후처리와 같은 설정이다. 화면 전체 삼각형으로 그리고 깊이와 블렌드는 쓰지 않는다.
 	Hakko::DataHub::DrawProp prop{};

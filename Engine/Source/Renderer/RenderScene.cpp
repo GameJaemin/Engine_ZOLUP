@@ -797,6 +797,14 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 		// HakkoResources::PrepareStaticMesh와 같은 기준이다. 스킨 정점으로 등록한 메시는 스킨용 설정과 뼈 행렬로 그린다.
 		const bool isSkinned = !mesh->skinWeights.empty();
 
+		// 실패 이유는 PrepareMaterialDrawProp이 먼저 남긴다.
+		Hakko::DataHub::DrawPropID drawPropID = 0;
+		if (!HakkoResources::PrepareMaterialDrawProp(material.get(), isSkinned, drawPropID))
+		{
+			ClearDrawRequests(layer);
+			return false;
+		}
+
 		// 0은 뼈 행렬 없음이다. 스킨 메시가 아니면 그대로 둔다.
 		Hakko::DataHub::DataBoxID boneDataId = 0;
 		if (isSkinned)
@@ -848,7 +856,7 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 		if (isBlended)
 		{
 			Hakko::DataHub::RTB_DrawTP request{};
-			request.drawProp = isSkinned ? RESERVED_DRAWPROP_TRANSLUCENT_SKINNED_ID : RESERVED_DRAWPROP_TRANSLUCENT_ID;
+			request.drawProp = drawPropID;
 			request.depth = CalculateTranslucentDepth(localBoundsCenter, worldMatrix, viewMatrix, cameraViewInfo.nearClipDistance, cameraViewInfo.farClipDistance);
 			request.texProp = texturePropID;
 			request.meshId = meshId;
@@ -861,7 +869,7 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 		else
 		{
 			Hakko::DataHub::RTB_DrawOPQ request{};
-			request.drawProp = isSkinned ? RESERVED_DRAWPROP_OPAQUE_SKINNED_ID : RESERVED_DRAWPROP_OPAQUE_ID;
+			request.drawProp = drawPropID;
 			request.texProp = texturePropID;
 			request.meshId = meshId;
 			request.subMeshId = 0;
@@ -872,7 +880,9 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 
 			if (hasDirectionalShadow)
 			{
-				const Hakko::DataHub::RTB_DrawSDW shadowRequest = Hakko::DataHub::MakeShadowRequest(request);
+				// 직접 만든 그리기 설정에는 짝이 되는 그림자 설정이 없어서 정점 종류에 맞는 기본 그림자 설정을 넘긴다.
+				const Hakko::DataHub::DrawPropID shadowDrawPropID = isSkinned ? RESERVED_DRAWPROP_SHADOW_SKINNED_ID : RESERVED_DRAWPROP_SHADOW_ID;
+				const Hakko::DataHub::RTB_DrawSDW shadowRequest = Hakko::DataHub::MakeShadowRequest(request, shadowDrawPropID);
 				Hakko::DataHub::SendRTB(shadowRequest, Hakko::DataHub::LayerList[layer].actionGlobalSDWs[0]);
 			}
 		}

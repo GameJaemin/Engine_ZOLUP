@@ -335,6 +335,18 @@ std::shared_ptr<const Material> AssetManager::LoadMaterialFile(std::string_view 
 	if (definition.roughness.has_value()) { parameters.roughness = *definition.roughness; }
 	if (definition.metallic.has_value()) { parameters.metallic = *definition.metallic; }
 
+	if (definition.pixelShaderPath.has_value())
+	{
+		// 렌더러는 처음 그릴 때 파일을 열고 그 실패를 엔진에 알리지 않으므로 불러올 때 거른다.
+		std::filesystem::path shaderAbsolutePath;
+		std::error_code error;
+		if (!Paths::GetAbsolutePath(*definition.pixelShaderPath, shaderAbsolutePath) || !std::filesystem::is_regular_file(shaderAbsolutePath, error))
+		{
+			Log::Write(LogLevel::Error, "AssetManager", std::format("{}: pixel shader file not found: {}", relativePath, *definition.pixelShaderPath));
+			return nullptr;
+		}
+		parameters.pixelShaderPath = *definition.pixelShaderPath;
+	}
 
 	// 경로는 LoadTexture2D처럼 요청 경로를 정리한 값이다. 이름은 파일 이름에서 확장자를 뺀 부분이다.
 	const std::filesystem::path requestedPath = std::filesystem::path(std::u8string(relativePath.begin(), relativePath.end())).lexically_normal();

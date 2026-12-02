@@ -50,6 +50,9 @@ struct MaterialParameters
 	// ORM의 B에 곱할 금속성 계수다. 범위는 0부터 1까지다.
 	// 1이면 텍스처 값을 유지하고, 0이면 최종 금속성이 0이 된다.
 	float metallic = 1.0f;
+
+	// 저장소 루트 기준 픽셀 셰이더(.hlsl) 경로다. 비어 있으면 렌더러의 기본 픽셀 셰이더로 그린다.
+	std::string pixelShaderPath;
 };
 
 /**

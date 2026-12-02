@@ -17,6 +17,8 @@ struct MaterialFileDefinition
 	std::optional<std::string> normalTexturePath;
 	std::optional<std::string> ormTexturePath;
 	std::optional<std::string> emissiveTexturePath;
+	// 저장소 루트 기준 픽셀 셰이더(.hlsl) 경로다.
+	std::optional<std::string> pixelShaderPath;
 	// 성분마다 0부터 1까지의 선형 RGB다.
 	std::optional<Vector3> baseColor;
 	std::optional<MaterialAlphaMode> alphaMode;
