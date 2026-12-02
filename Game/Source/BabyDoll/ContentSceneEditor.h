@@ -1,6 +1,8 @@
 #pragma once
 #include "Audio/SoundID.h"
+#include "CharacterContent.h"
 #include "ContentScene.h"
+#include "ContextWorld.h"
 #include "DoorComponent.h"
 #include "EditorCamera.h"
 #include "EditorCameraController.h"
@@ -14,6 +16,7 @@
 
 class World;
 class GameObject;
+class Model;
 struct ContentObstacleBinding
 {
 	std::size_t index;
@@ -52,12 +55,14 @@ struct ContentSceneEditor
 	std::vector<TraversalLink> originalTraversal;
 	ContentHistory history;
 	std::optional<PrototypeConfig> playTuning;
+	std::optional<BabyDollCharacters> characterDraft;
+	std::array<std::shared_ptr<const Model>, 2> characterModels;
 	std::optional<ContentDocument> interactionBefore;
 	std::optional<std::vector<ContentItem>> clipboard;
 	std::unordered_set<std::string> selection;
 	std::string saved, selected, status;
 	std::filesystem::path path;
-	std::unique_ptr<World> preview;
+	ContextWorld preview;
 	std::unordered_map<std::string, ContentBaseBinding> bases;
 	std::unordered_map<std::string, ObjectID> proxies;
 	std::unordered_map<std::string, std::optional<SoundID>> sounds;
@@ -71,6 +76,12 @@ struct ContentSceneEditor
 	float snap = 50.0f;
 	bool showMoveGrid = true;
 	std::string filter, assetPath;
+	std::vector<std::string> assets;
+	std::vector<std::filesystem::path> pendingModels;
+	void* dropWindow = nullptr;
+	std::array<long, 4> modelDropArea{};
+	void EnableModelDrop();
+	void DisableModelDrop() noexcept;
 	std::string prefabName = "ReusableObject";
 	std::vector<ContentGameplayBinding> gameplay;
 	std::unordered_map<std::string, ObjectID> runtimeRoots;
@@ -87,3 +98,4 @@ struct ContentSceneEditor
 
 Transform ContentWorldTransform(const ContentSceneEditor& editor, const ContentItem& item);
 bool ContentPlacementEnabled(const ContentSceneEditor& editor, const ContentItem& item);
+std::string ImportBabyDollModel(const std::filesystem::path& root, const std::filesystem::path& source, std::string& error);

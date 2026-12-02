@@ -19,10 +19,93 @@
 #include <imgui.h>
 #include <ImGuizmo.h>
 #include <imgui_stdlib.h>
+#include <commctrl.h>
+#include <commdlg.h>
+#include <shellapi.h>
+#include <rapidjson/document.h>
+#include <charconv>
+#include <fstream>
+#include <iterator>
 #include <limits>
+#include <map>
+#include <cwctype>
+
+#pragma comment(lib, "comctl32.lib")
+#pragma comment(lib, "comdlg32.lib")
+#pragma comment(lib, "shell32.lib")
 
 namespace
 {
+	std::string Utf8Path(const std::filesystem::path& path)
+	{
+		const auto value = path.generic_u8string();
+		return {value.begin(), value.end()};
+	}
+
+	LRESULT CALLBACK BabyDollModelDrop(HWND window, UINT message, WPARAM wParam, LPARAM lParam, UINT_PTR, DWORD_PTR context)
+	{
+		if (message != WM_DROPFILES) { return DefSubclassProc(window, message, wParam, lParam); }
+		const auto files = reinterpret_cast<HDROP>(wParam);
+		auto& editor = *reinterpret_cast<ContentSceneEditor*>(context);
+		POINT point{};
+		const auto& area = editor.modelDropArea;
+		if (DragQueryPoint(files, &point) && point.x >= area[0] && point.y >= area[1] && point.x < area[2] && point.y < area[3])
+		{
+			const UINT count = DragQueryFileW(files, 0xFFFFFFFF, nullptr, 0);
+			for (UINT index = 0; index < count; ++index)
+			{
+				const UINT length = DragQueryFileW(files, index, nullptr, 0);
+				std::wstring path(length + 1, L'\0');
+				if (length && DragQueryFileW(files, index, path.data(), length + 1))
+				{
+					path.resize(length);
+					editor.pendingModels.emplace_back(path);
+				}
+			}
+		}
+		DragFinish(files);
+		return 0;
+	}
+
+	std::filesystem::path PickBabyDollModel(HWND owner)
+	{
+		std::wstring path(32768, L'\0');
+		OPENFILENAMEW dialog{};
+		dialog.lStructSize = sizeof(dialog);
+		dialog.hwndOwner = owner;
+		dialog.lpstrFilter = L"glTF models (*.gltf)\0*.gltf\0\0";
+		dialog.lpstrFile = path.data();
+		dialog.nMaxFile = static_cast<DWORD>(path.size());
+		dialog.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
+		return GetOpenFileNameW(&dialog) ? std::filesystem::path(path.c_str()) : std::filesystem::path{};
+	}
+
+	std::filesystem::path LocalModelUri(std::string_view uri)
+	{
+		std::string decoded;
+		for (std::size_t i = 0; i < uri.size(); ++i)
+		{
+			if (uri[i] != '%') { decoded += uri[i]; continue; }
+			if (i + 2 >= uri.size()) { return {}; }
+			unsigned byte{};
+			const char* end = uri.data() + i + 3;
+			const auto parsed = std::from_chars(uri.data() + i + 1, end, byte, 16);
+			if (parsed.ec != std::errc{} || parsed.ptr != end) { return {}; }
+			decoded += static_cast<char>(byte);
+			i += 2;
+		}
+		const auto path = std::filesystem::path(std::u8string(decoded.begin(), decoded.end()));
+		if (path.has_root_path() || decoded.find_first_of(":?#") != std::string::npos ||
+			decoded.find('\0') != std::string::npos ||
+			std::any_of(path.begin(), path.end(), [](const auto& part) { return part == ".."; })) { return {}; }
+		return path.lexically_normal();
+	}
+
+	bool Under(const std::filesystem::path& path, const std::filesystem::path& folder)
+	{
+		const auto relative = path.lexically_relative(folder);
+		return !relative.empty() && !relative.has_root_path() && *relative.begin() != "..";
+	}
 	struct Screen
 	{
 		Matrix4x4 view, projection;
@@ -210,6 +293,142 @@ namespace
 	}
 } // namespace
 
+std::string ImportBabyDollModel(const std::filesystem::path& root, const std::filesystem::path& source, std::string& error)
+{
+	namespace fs = std::filesystem;
+	fs::path created;
+	try
+	{
+		error.clear();
+		auto file = fs::canonical(source);
+		auto ext = file.extension().wstring();
+		std::transform(ext.begin(), ext.end(), ext.begin(), [](wchar_t c) { return static_cast<wchar_t>(std::towlower(c)); });
+		if (ext != L".gltf" || !fs::is_regular_file(file))
+		{
+			error = "Choose a .gltf model with external BIN and texture files.";
+			return {};
+		}
+		const auto content = fs::canonical(root / "Game/Content");
+		const auto parent = file.parent_path();
+		std::ifstream input(file, std::ios::binary);
+		const std::string json((std::istreambuf_iterator<char>(input)), {});
+		rapidjson::Document document;
+		if (document.Parse(json.c_str()).HasParseError() || !document.IsObject() ||
+			!document.HasMember("asset") || !document["asset"].IsObject())
+		{
+			error = "Could not read the glTF model.";
+			return {};
+		}
+		std::map<fs::path, fs::path> dependencies;
+		for (const char* field : {"buffers", "images"})
+		{
+			if (!document.HasMember(field)) { continue; }
+			const auto& rows = document[field];
+			if (!rows.IsArray()) { error = "Invalid glTF resource list."; return {}; }
+			for (const auto& row : rows.GetArray())
+			{
+				if (!row.IsObject() || !row.HasMember("uri") || !row["uri"].IsString())
+				{
+					error = "Use external BIN and texture files for this glTF.";
+					return {};
+				}
+				const std::string uri(row["uri"].GetString(), row["uri"].GetStringLength());
+				const auto decoded = LocalModelUri(uri);
+				if (decoded.empty() || uri.find_first_of(":?#") != std::string::npos || uri.find('\0') != std::string::npos)
+				{
+					error = "glTF resources must be files in the model folder or its subfolders.";
+					return {};
+				}
+				const auto raw = fs::path(std::u8string(uri.begin(), uri.end())).lexically_normal();
+				const auto sourceAsset = fs::canonical(parent / (fs::is_regular_file(parent / raw) ? raw : decoded));
+				if (!Under(sourceAsset, parent) || !fs::is_regular_file(sourceAsset) || raw == file.filename())
+				{
+					error = "Invalid glTF resource: " + uri;
+					return {};
+				}
+				dependencies.emplace(raw, sourceAsset);
+			}
+		}
+		if (Under(file, content) && file.extension() == L".gltf" &&
+			std::all_of(dependencies.begin(), dependencies.end(),
+				[&](const auto& resource) { return fs::exists(parent / resource.first); }))
+		{
+			return "Game/Content/" + Utf8Path(file.lexically_relative(content));
+		}
+
+		auto destination = content / "BabyDoll/ImportedModels";
+		fs::create_directories(destination);
+		destination = fs::canonical(destination);
+		if (!Under(destination, content))
+		{
+			error = "The import folder must be inside Game/Content.";
+			return {};
+		}
+		for (unsigned index = 1; created.empty(); ++index)
+		{
+			const auto candidate = destination / ("Model-" + std::to_string(index));
+			if (fs::create_directory(candidate)) { created = candidate; }
+		}
+		for (const auto& [relative, original] : dependencies)
+		{
+			fs::create_directories((created / relative).parent_path());
+			fs::copy_file(original, created / relative);
+		}
+		const auto filename = fs::path(file.filename()).replace_extension(L".gltf");
+		fs::copy_file(file, created / filename);
+		return "Game/Content/" + Utf8Path((created / filename).lexically_relative(content));
+	}
+	catch (const fs::filesystem_error& failure)
+	{
+		error = "Could not import model: " + failure.code().message();
+		if (!created.empty())
+		{
+			std::error_code ignored;
+			fs::remove_all(created, ignored);
+		}
+		return {};
+	}
+}
+
+void ContentSceneEditor::EnableModelDrop()
+{
+	if (dropWindow) { return; }
+	const auto window = static_cast<HWND>(ImGui::GetMainViewport()->PlatformHandleRaw);
+	if (window && SetWindowSubclass(window, BabyDollModelDrop, 1, reinterpret_cast<DWORD_PTR>(this)))
+	{
+		DragAcceptFiles(window, TRUE);
+		dropWindow = window;
+	}
+}
+
+void ContentSceneEditor::DisableModelDrop() noexcept
+{
+	if (const auto window = static_cast<HWND>(dropWindow))
+	{
+		DragAcceptFiles(window, FALSE);
+		RemoveWindowSubclass(window, BabyDollModelDrop, 1);
+		dropWindow = nullptr;
+	}
+	modelDropArea = {};
+	pendingModels.clear();
+}
+
+bool BabyDollApplication::RequestContentPlay()
+{
+	auto& e = *contentEditor;
+	std::string error;
+	if ((e.characterDraft && !ValidateBabyDollCharacters(*e.characterDraft, error)) || !ValidateContentPlay(error))
+	{
+		e.status = error;
+		return false;
+	}
+	e.rebuild = true;
+	e.beginTest = true;
+	e.cameraControl = false;
+	StopContentAudio();
+	return true;
+}
+
 void BabyDollApplication::DrawContentEditor()
 {
 	auto& e = *contentEditor;
@@ -294,18 +513,106 @@ void BabyDollApplication::DrawContentEditor()
 	ImGui::SameLine();
 	if (ImGui::Button("Play scene"))
 	{
-		std::string error;
-		if (ValidateContentPlay(error))
+		RequestContentPlay();
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("Characters"))
+	{
+		if (!e.characterDraft) { e.characterDraft = BabyDollCharacters{playerCharacter, stitchCharacter}; }
+		ImGui::OpenPopup("BabyDoll characters");
+	}
+	ImGui::SetNextWindowSize(ImVec2((std::min)(600.0f, size.x - 32), (std::min)(570.0f, size.y - 32)), ImGuiCond_Appearing);
+	if (ImGui::BeginPopupModal("BabyDoll characters", nullptr, ImGuiWindowFlags_NoSavedSettings))
+	{
+		auto& draft = *e.characterDraft;
+		ImGui::TextWrapped("Select a glTF in the Asset browser before opening this panel. Clips come from the selected model.");
+		if (ImGui::BeginTabBar("Actors"))
 		{
-			e.rebuild = true;
-			e.beginTest = true;
-			e.cameraControl = false;
-			StopContentAudio();
+			for (const bool stitch : {false, true})
+			{
+				if (!ImGui::BeginTabItem(stitch ? "Stitch" : "Player")) { continue; }
+				auto& character = stitch ? draft.stitch : draft.player;
+				auto& model = e.characterModels[stitch ? 1 : 0];
+				ImGui::TextWrapped("%s", character.IsCustom() ? character.modelPath.c_str() : "BabyDoll default model");
+				ImGui::BeginDisabled(!e.assetPath.ends_with(".gltf"));
+				if (ImGui::Button("Use selected browser model"))
+				{
+					const auto asset = AssetManager::Get().LoadModel(e.assetPath);
+					if (asset)
+					{
+						if (character.modelPath != e.assetPath)
+						{
+							character = {};
+							character.modelPath = e.assetPath;
+							character.height = stitch ? 275.0f : 123.0f;
+						}
+						model = asset;
+					}
+					else { e.status = "Could not load the selected model."; }
+				}
+				ImGui::EndDisabled();
+				ImGui::SameLine();
+				if (ImGui::Button("Restore default")) { character = {}; model.reset(); }
+				if (character.IsCustom())
+				{
+					if (!model) { model = AssetManager::Get().LoadModel(character.modelPath); }
+					if (model)
+					{
+						ImGui::BeginChild("Character bindings", ImVec2(0, -ImGui::GetFrameHeightWithSpacing() * 3));
+						for (const char* role : BabyDollCharacterRoles(stitch))
+						{
+							const auto clip = character.clips.find(role);
+							const bool required = std::string_view(role) == "idle" || std::string_view(role) == "walk" || std::string_view(role) == "run";
+							const char* fallback = required ? "Required" : std::string_view(role) == "jog" ? "Use Walk / Run" : "Use Idle";
+							if (ImGui::BeginCombo(role, clip == character.clips.end() ? fallback : clip->second.c_str()))
+							{
+								if (ImGui::Selectable(fallback, clip == character.clips.end())) { character.clips.erase(role); }
+								for (const auto& animation : model->animations)
+								{
+									const auto& name = animation->GetName();
+									if (name.empty() || animation->duration <= 0.0f ||
+										std::count_if(model->animations.begin(), model->animations.end(), [&](const auto& other)
+											{ return other->GetName() == name && other->duration > 0.0f; }) != 1) { continue; }
+									if (ImGui::Selectable(name.c_str(), character.clips.contains(role) && character.clips.at(role) == name))
+									{ character.clips[role] = name; }
+								}
+								ImGui::EndCombo();
+							}
+						}
+						if (ImGui::BeginCombo(stitch ? "Caught camera anchor" : "Item hand anchor", character.anchorNode.empty() ? "Default" : character.anchorNode.c_str()))
+						{
+							if (ImGui::Selectable("Default", character.anchorNode.empty())) { character.anchorNode.clear(); }
+							for (const auto& node : model->sceneNodes)
+							{
+								if (node.name.empty() || std::count_if(model->sceneNodes.begin(), model->sceneNodes.end(),
+									[&](const auto& other) { return other.name == node.name; }) != 1) { continue; }
+								if (ImGui::Selectable(node.name.c_str(), character.anchorNode == node.name)) { character.anchorNode = node.name; }
+							}
+							ImGui::EndCombo();
+						}
+						ImGui::DragFloat("Height (cm)", &character.height, 1, 10, 2000, "%.1f", ImGuiSliderFlags_AlwaysClamp);
+						ImGui::DragFloat("Facing yaw", &character.yaw, 1, -360, 360, "%.1f", ImGuiSliderFlags_AlwaysClamp);
+						ImGui::DragFloat("Ground offset (cm)", &character.groundOffset, 1, -500, 500, "%.1f", ImGuiSliderFlags_AlwaysClamp);
+						ImGui::EndChild();
+					}
+					else { ImGui::TextWrapped("The assigned model could not be loaded."); }
+				}
+				ImGui::EndTabItem();
+			}
+			ImGui::EndTabBar();
 		}
-		else
+		if (ImGui::Button("Save characters"))
 		{
-			e.status = error;
+			std::filesystem::path path;
+			std::string error;
+			const bool saved = Paths::GetAbsolutePath("Game/Content/BabyDoll/Config/Characters.json", path) &&
+				SaveBabyDollCharacters(path, draft, error);
+			e.status = saved ? "Character settings saved." : error.empty() ? "Could not locate Characters.json." : error;
 		}
+		ImGui::SameLine();
+		if (ImGui::Button("Close")) { ImGui::CloseCurrentPopup(); }
+		ImGui::TextWrapped("%s", e.status.c_str());
+		ImGui::EndPopup();
 	}
 	ImGui::SameLine();
 	if (ImGui::Button("V3 tuning"))
@@ -404,7 +711,7 @@ void BabyDollApplication::DrawContentEditor()
 		ImGui::EndPopup();
 	}
 	ImGui::InputText("Asset path", &e.assetPath);
-	ImGui::TextWrapped("For models/prefabs and WAV: repository-relative path, or drag a file below.");
+	ImGui::TextWrapped("For models, prefabs and WAV, use a repository-relative path or select an asset below.");
 	if (e.assetPath.ends_with(".content.json") && ImGui::Button("Place content prefab"))
 	{
 		ContentItem instance;
@@ -424,13 +731,20 @@ void BabyDollApplication::DrawContentEditor()
 			e.status = error.empty() ? "Content prefab not found." : error;
 		}
 	}
-	// A small searchable asset catalog is sufficient to place real project assets without external dialogs.
+	e.modelDropArea = {};
 	if (ImGui::CollapsingHeader("Asset browser"))
 	{
-		static std::vector<std::string> assets;
-		if (assets.empty() || ImGui::Button("Refresh assets"))
+		e.EnableModelDrop();
+		if (ImGui::Button("Import glTF..."))
 		{
-			assets.clear();
+			auto source = PickBabyDollModel(static_cast<HWND>(viewport->PlatformHandleRaw));
+			if (!source.empty()) { e.pendingModels.push_back(std::move(source)); }
+		}
+		ImGui::SameLine();
+		const bool refresh = ImGui::Button("Refresh assets");
+		if (refresh || e.assets.empty())
+		{
+			e.assets.clear();
 			std::filesystem::path root;
 			if (Paths::GetRootDirectory(root))
 			{
@@ -451,20 +765,38 @@ void BabyDollApplication::DrawContentEditor()
 					const auto ext = path.extension().string();
 					if (ext == ".gltf" || ext == ".wav" || path.filename().string().ends_with(".prefab.json") || path.filename().string().ends_with(".content.json"))
 					{
-						assets.push_back(std::filesystem::relative(path, root).generic_string());
+						e.assets.push_back(Utf8Path(std::filesystem::relative(path, root)));
 					}
 				}
 			}
 		}
+		for (const auto& source : e.pendingModels)
+		{
+			std::filesystem::path root;
+			std::string error;
+			const auto imported = Paths::GetRootDirectory(root) ? ImportBabyDollModel(root, source, error) : std::string{};
+			if (imported.empty())
+			{
+				e.status = error.empty() ? "Could not locate the project content directory." : error;
+				continue;
+			}
+			e.assetPath = imported;
+			if (std::find(e.assets.begin(), e.assets.end(), imported) == e.assets.end()) { e.assets.insert(e.assets.begin(), imported); }
+			e.status = "Model available in Asset browser: " + imported;
+		}
+		e.pendingModels.clear();
+		const auto dropStart = ImGui::GetCursorScreenPos();
+		ImGui::TextWrapped("Drop a .gltf from File Explorer here or into the list below.");
 		ImGui::BeginChild("Assets", ImVec2(0, 150));
-		for (const auto& path : assets)
+		for (const auto& path : e.assets)
 		{
 			if (!e.filter.empty() && path.find(e.filter) == std::string::npos)
 			{
 				continue;
 			}
 			ImGui::PushID(path.c_str());
-			if (ImGui::Selectable(std::filesystem::path(path).filename().string().c_str(), e.assetPath == path))
+			const auto filename = path.substr(path.find_last_of('/') + 1);
+			if (ImGui::Selectable(filename.c_str(), e.assetPath == path))
 			{
 				e.assetPath = path;
 			}
@@ -477,6 +809,9 @@ void BabyDollApplication::DrawContentEditor()
 			ImGui::PopID();
 		}
 		ImGui::EndChild();
+		const auto dropEnd = ImGui::GetItemRectMax();
+		e.modelDropArea = {static_cast<long>(dropStart.x - origin.x), static_cast<long>(dropStart.y - origin.y),
+			static_cast<long>(dropEnd.x - origin.x), static_cast<long>(dropEnd.y - origin.y)};
 	}
 	ImGui::Separator();
 	ImGui::BeginChild("Items");
@@ -577,11 +912,12 @@ void BabyDollApplication::DrawContentEditor()
 		displayed.position += placementOffset;
 		changed |= ImGui::DragFloat3("Position", &displayed.position.x, 2.0f, -100000, 100000, "%.1f", ImGuiSliderFlags_AlwaysClamp);
 		const bool table = ((i.templateSource.empty() ? i.source : i.templateSource).starts_with("Hide table#") || IsContentKey(i) || IsContentDoor(i) || IsContentExit(i) || i.kind == ContentKind::Traversal), start = i.kind == ContentKind::PlayerStart || i.kind == ContentKind::MonsterStart;
-		ImGui::BeginDisabled(table || i.kind == ContentKind::Ground);
+		const bool gate = IsContentDoor(i);
+		ImGui::BeginDisabled((table && !gate) || i.kind == ContentKind::Ground);
 		auto angles = displayed.rotation.ToEulerAngles();
-		if (start)
+		if (start || gate)
 		{
-			if (ImGui::DragFloat("Facing yaw", &angles.yaw, 0.5f))
+			if (ImGui::DragFloat(gate ? "Door yaw" : "Facing yaw", &angles.yaw, 0.5f))
 			{
 				displayed.rotation = Quaternion::CreateFromEulerAngles({0, angles.yaw, 0});
 				changed = true;
@@ -598,6 +934,20 @@ void BabyDollApplication::DrawContentEditor()
 		ImGui::EndDisabled();
 		i.transform = displayed;
 		i.transform.position = i.transform.position - placementOffset;
+		if (gate)
+		{
+			ImGui::SeparatorText("Door sound effects");
+			ImGui::TextWrapped("Choose a mono WAV in the Asset browser, or enter its Game/Content path. Leave blank for the default.");
+			const auto editWav = [&](const char* label, const char* button, std::string& path)
+			{
+				changed |= ImGui::InputText(label, &path);
+				ImGui::BeginDisabled(!e.assetPath.ends_with(".wav"));
+				if (ImGui::Button(button)) { path = e.assetPath; changed = true; }
+				ImGui::EndDisabled();
+			};
+			editWav("Open WAV", "Use browser WAV for open", i.doorOpenWav);
+			editWav("Close WAV", "Use browser WAV for close", i.doorCloseWav);
+		}
 		if (table)
 		{
 			ImGui::TextWrapped(IsContentKey(i) ? "Move the key to change its pickup position." : "Move this gameplay placement as a complete group.");
@@ -1165,7 +1515,10 @@ void BabyDollApplication::DrawContentEditor()
 		ImGuizmo::SetRect(origin.x, origin.y, size.x, size.y);
 		ImGuizmo::SetOrthographic(false);
 		const bool table = ((i->templateSource.empty() ? i->source : i->templateSource).starts_with("Hide table#") || IsContentKey(*i) || IsContentDoor(*i) || IsContentExit(*i) || i->kind == ContentKind::Traversal), start = i->kind == ContentKind::PlayerStart || i->kind == ContentKind::MonsterStart;
-		const bool locked = (e.gizmo != 0 && e.SelectionSnapshot().size() > 1) || (e.gizmo != 0 && table) || (e.gizmo == 1 && i->kind == ContentKind::Ground) || (e.gizmo == 2 && start);
+		const bool gate = IsContentDoor(*i);
+		const bool locked = (e.gizmo != 0 && e.SelectionSnapshot().size() > 1) ||
+			(e.gizmo != 0 && table && !(gate && e.gizmo == 1)) ||
+			(e.gizmo == 1 && i->kind == ContentKind::Ground) || (e.gizmo == 2 && start);
 		ImGuizmo::Enable(!locked && !e.cameraControl && !ImGui::GetIO().KeyShift && !ImGui::GetIO().KeyCtrl && (overScene || ImGuizmo::IsUsing()));
 		const Transform selectedTransform = ContentWorldTransform(e, *i);
 		auto matrix = selectedTransform.ToMatrix();
@@ -1178,7 +1531,7 @@ void BabyDollApplication::DrawContentEditor()
 			matrix = Matrix4x4::CreateTranslation(selectedTransform.ToMatrix().TransformPoint(*anchor));
 		}
 		float snap[3]{e.snap, e.snap, e.snap};
-		const auto operation = e.gizmo == 0 ? ImGuizmo::TRANSLATE : e.gizmo == 1 ? (start ? ImGuizmo::ROTATE_Y : ImGuizmo::ROTATE)
+		const auto operation = e.gizmo == 0 ? ImGuizmo::TRANSLATE : e.gizmo == 1 ? (start || gate ? ImGuizmo::ROTATE_Y : ImGuizmo::ROTATE)
 																				 : ImGuizmo::SCALE;
 		const auto before = e.document;
 		if (ImGuizmo::Manipulate(&screen.view.m[0][0], &screen.projection.m[0][0], operation, e.gizmo == 2 ? ImGuizmo::LOCAL : ImGuizmo::WORLD, &matrix.m[0][0], nullptr, e.gizmo == 0 && e.snap > 0 ? snap : nullptr))
@@ -1207,7 +1560,9 @@ void BabyDollApplication::DrawContentEditor()
 			}
 			else if (e.gizmo == 1)
 			{
-				i->transform.rotation = transformed.rotation;
+				i->transform.rotation = gate
+					? Quaternion::CreateFromEulerAngles({0, transformed.rotation.ToEulerAngles().yaw, 0})
+					: transformed.rotation;
 			}
 			else
 			{

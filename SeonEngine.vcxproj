@@ -465,6 +465,7 @@
     <ClInclude Include="Game\Source\BabyDoll\SpatialAudioTests.h" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollAudioTests.h" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollApplication.h" />
+    <ClInclude Include="Game\Source\BabyDoll\ContextWorld.h" />
     <ClInclude Include="Game\Source\BabyDoll\ContentScene.h" />
     <ClInclude Include="Game\Source\BabyDoll\ContentSceneEditor.h" />
     <ClInclude Include="Game\Source\BabyDoll\ContentSceneTests.h" />

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { newProject, openProject, updateProject, reimport, summary, saveProject, exportProject, play, rejectEngineDestination } from './zolup.mjs';
+import { newProject, openProject, updateProject, reimport, summary, saveProject, exportProject, play, rejectEngineDestination, inspectCharacter } from './zolup.mjs';
 
 const workspace = fileURLToPath(new URL('../../', import.meta.url));
 try {
@@ -14,6 +14,9 @@ try {
   }
   let result;
   switch (action) {
+    case 'inspect-character':
+      result = inspectCharacter(request.modelFile);
+      break;
     case 'import':
       saveProject(projectFile, newProject(root, sceneFile || undefined));
       result = summary(openProject(projectFile));

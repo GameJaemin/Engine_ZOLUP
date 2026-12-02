@@ -2,6 +2,7 @@
 #define NOMINMAX
 #endif
 #include "AssetManager.h"
+#include "Audio/AudioClip.h"
 #include "Audio/AudioSystem.h"
 #include "BabyDollApplication.h"
 #include "CheckpointWriter.h"
@@ -553,6 +554,8 @@ void BabyDollApplication::InitializeContentScene()
 		contentEditor = std::make_unique<ContentSceneEditor>();
 		contentEditor->editing = openContentEditor;
 	}
+	// 편집 미리보기 World도 엔진 칸에 두어야 엔진 뷰포트가 그린다.
+	if (previewWorldContext) { contentEditor->preview.Bind(previewWorldContext); }
 	auto& e = *contentEditor;
 	e.originalSpace = space;
 	e.originalTraversal = traversal->links;
@@ -925,7 +928,9 @@ bool BabyDollApplication::ApplyContentScene()
 		{
 			doorEnabled = i.enabled;
 			layout.doorPosition = i.transform.position - Vector3{0, 215, 0};
+			layout.doorYaw = i.transform.rotation.ToEulerAngles().yaw;
 			exitDoor->position = layout.doorPosition;
+			audio.SetDoorCueOverrides(i.doorOpenWav, i.doorCloseWav);
 		}
 		if (IsContentExit(i))
 		{
@@ -1281,9 +1286,11 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 		if ((i.templateSource.empty() ? i.source : i.templateSource).starts_with("Hide table#") || IsContentKey(i) || IsContentDoor(i))
 		{
 			const auto& initial = e.bases.at(i.templateSource.empty() ? i.source : i.templateSource).initial;
-			if ((i.transform.scale - initial.scale).Length() > 0.001f || std::abs(i.transform.rotation.x) + std::abs(i.transform.rotation.y) + std::abs(i.transform.rotation.z) > 0.00001f)
+			const auto& q = i.transform.rotation;
+			const float invalidRotation = std::abs(q.x) + std::abs(q.z) + (IsContentDoor(i) ? 0.0f : std::abs(q.y));
+			if ((i.transform.scale - initial.scale).Length() > 0.001f || invalidRotation > 0.00001f)
 			{
-				error = std::string("This gameplay placement supports translation only: ") + i.name;
+				error = std::string(IsContentDoor(i) ? "Gate supports translation and yaw only: " : "This gameplay placement supports translation only: ") + i.name;
 				return false;
 			}
 		}
@@ -1325,6 +1332,16 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 		{
 			error = "Missing replacement model: " + i.visualAsset;
 			return false;
+		}
+		for (const auto* path : {&i.doorOpenWav, &i.doorCloseWav})
+		{
+			if (path->empty()) { continue; }
+			const auto clip = AssetManager::Get().LoadAudioClip(*path);
+			if (!clip || clip->GetChannelCount() != 1)
+			{
+				error = "Cannot load mono door WAV: " + *path;
+				return false;
+			}
 		}
 		if ((i.kind == ContentKind::Model || i.kind == ContentKind::Sound) && (i.asset.empty() || !Paths::FindDiskPath(i.asset)))
 		{
@@ -1756,7 +1773,7 @@ void BabyDollApplication::StepContentGameplay(float dt)
 		{
 			const int hand = inventory->Get(0) == item.keyID ? 0 : inventory->Get(1) == item.keyID ? 1
 																								   : -1;
-			root->SetParent(hand >= 0 ? doll->GetHandAnchor(hand) : nullptr);
+			root->SetParent(hand >= 0 ? GetPlayerHandAnchor(hand) : nullptr);
 			if (hand >= 0)
 			{
 				transform.position = {0, -32, 12};

@@ -89,7 +89,9 @@ void BabyDollApplication::TeleportForTest(const Vector3& position)
 {
 	audio.Reset();
 	traversal->Reset(config.hangDuration); player->Reset(position); previousPlayerPosition=position; previousPlayerYaw=0.0f;
-	doll->Reset(position); orbit->Reset(position+Vector3{0.0f,160.0f,0.0f},0.0f,config);
+	if (doll) { doll->Reset(position); }
+	playerActionRemaining = 0;
+	orbit->Reset(position+Vector3{0.0f,160.0f,0.0f},0.0f,config);
 	inspect=paused=false; SetCaptured(true);
 }
 
@@ -127,9 +129,7 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectInteraction() 
 	if (objective == 1) { consider(InteractionKind::BrassKey, 0, layout.keyPosition); }
 	if (objective >= 2)
 	{
-		const auto bounds = layout.Door();
-		consider(InteractionKind::Gate, objective, {std::clamp(position.x, bounds.minimum.x, bounds.maximum.x), position.y,
-			std::clamp(position.z, bounds.minimum.z, bounds.maximum.z)});
+		consider(InteractionKind::Gate, objective, layout.ClosestDoorPoint(position));
 	}
 	const Vector3 delta = silverKeyPosition - position;
 	const float distance = PrototypeMath::Distance(position, silverKeyPosition);
@@ -142,7 +142,8 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectInteraction() 
 void BabyDollApplication::UseHand(int hand)
 {
 	if (hand != 1) { return; }
-	doll->UseHand(hand);
+	if (doll) { doll->UseHand(hand); }
+	playerActionRemaining = 0.45f;
 	if (traversal->IsActive())
 	{
 		if(traversal->GetLink()->kind==TraversalKind::Ladder)

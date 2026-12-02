@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 
 export const configPath = 'Game/Content/BabyDoll/Config';
 const contentPath = 'Game/Content';
@@ -15,6 +15,10 @@ export const tuning = {
 };
 const defaultTuning = [0.28, 100, 2, 500, 2.5, 0];
 const cueNames = ['door_open', 'door_close'];
+const characterRoles = {
+  player: ['idle', 'walk', 'run', 'jog', 'stumble', 'interact', 'hide', 'crawl', 'ladder', 'hang', 'caught'],
+  stitch: ['idle', 'walk', 'run', 'look', 'roar', 'smash', 'catch'],
+};
 
 function requireValue(condition, message) {
   if (!condition) throw Error(message);
@@ -51,6 +55,42 @@ function filesInGltf(bytes) {
   return [...new Set([...(gltf.buffers ?? []), ...(gltf.images ?? [])]
     .map(entry => entry.uri).filter(uri => uri && !uri.startsWith('data:')).map(uri => relative(decodeURIComponent(uri))))];
 }
+function modelInfo(bytes) {
+  filesInGltf(bytes);
+  const gltf = JSON.parse(bytes.toString('utf8').replace(/^\uFEFF/, ''));
+  const names = (gltf.animations ?? []).map(animation => animation.name);
+  const nodes = (gltf.nodes ?? []).map(node => node.name);
+  const unique = list => list.filter((name, index) => typeof name === 'string' && name.length
+    && list.indexOf(name) === index && list.lastIndexOf(name) === index);
+  return { clips: unique(names), nodes: unique(nodes) };
+}
+export function inspectCharacter(file) {
+  requireValue(path.extname(file).toLowerCase() === '.gltf', 'Choose a .gltf model.');
+  const info = modelInfo(fs.readFileSync(file));
+  requireValue(info.clips.length, 'This model has no uniquely named animation clips. Export a glTF with named clips.');
+  return info;
+}
+function characterBindings(actor, entry, asset) {
+  requireValue(Object.hasOwn(characterRoles, actor), 'Unknown character: ' + actor);
+  requireValue(asset?.entry === 'model.gltf' && asset.files?.[asset.entry], 'Character model is missing: ' + actor);
+  const info = modelInfo(Buffer.from(asset.files[asset.entry], 'base64'));
+  const clips = {};
+  for (const role of characterRoles[actor]) {
+    const clip = entry.clips?.[role];
+    if (!clip && !['idle', 'walk', 'run'].includes(role)) continue;
+    requireValue(info.clips.includes(clip), `${actor} / ${role}: choose a clip from this model.`);
+    clips[role] = clip;
+  }
+  const anchor = entry.anchor || '';
+  requireValue(!anchor || info.nodes.includes(anchor), actor + ': anchor node is not unique in this model.');
+  const values = {};
+  for (const [key, min, max] of [['height', 10, 2000], ['yaw', -360, 360], ['groundOffset', -500, 500]]) {
+    const value = entry[key];
+    requireValue(Number.isFinite(value) && value >= min && value <= max, actor + ': out of range: ' + key);
+    values[key] = value;
+  }
+  return { ...values, anchor, clips };
+}
 function verifyWav(bytes) {
   requireValue(bytes.length >= 44 && bytes.toString('ascii', 0, 4) === 'RIFF'
     && bytes.toString('ascii', 8, 12) === 'WAVE', 'Choose a RIFF/WAVE audio file.');
@@ -71,6 +111,22 @@ function bundle(file, kind) {
   return { id, entry, name: path.basename(file), files: Object.fromEntries(sources.map(([name, data]) => [name, data.toString('base64')])) };
 }
 function isDoor(item) { return item.source === 'Locked exit gate#0' || item.behavior === 3; }
+function doorTransform(edit) {
+  requireValue(Array.isArray(edit?.position) && edit.position.length === 3
+    && edit.position.every(n => Number.isFinite(n) && Math.abs(n) <= 100000) && Number.isFinite(edit.yaw),
+  'Door transform requires a position (cm) and yaw (degrees).');
+  return { position: [...edit.position], yaw: ((edit.yaw + 180) % 360 + 360) % 360 - 180 };
+}
+export function sceneItems(project) {
+  return project.baseline.scene.items.map(item => {
+    const edit = project.edits.transforms?.[item.id];
+    const half = edit ? doorTransform(edit).yaw * Math.PI / 360 : 0;
+    return {
+      ...item, ...(edit ? { position: edit.position, rotation: [0, Math.sin(half), 0, Math.cos(half)] } : {}),
+      editable: isDoor(item), modelOverride: project.edits.models[item.id] ?? null,
+    };
+  });
+}
 function readBaseline(root, file) {
   const scene = read(file);
   requireValue(scene.version === 1 && scene.baseLayout === 'babydoll-graybox-1' && Array.isArray(scene.items),
@@ -97,6 +153,12 @@ export function openProject(file) {
 }
 export function updateProject(project, draft) {
   const updated = structuredClone(project);
+  updated.edits.transforms ??= {};
+  for (const [id, edit] of Object.entries(draft.transforms ?? {})) {
+    requireValue(updated.baseline.scene.items.some(item => isDoor(item) && item.id === id), 'Unknown door: ' + id);
+    if (edit === null) delete updated.edits.transforms[id];
+    else updated.edits.transforms[id] = doorTransform(edit);
+  }
   for (const [id, file] of Object.entries(draft.models ?? {})) {
     const item = updated.baseline.scene.items.find(item => item.id === id && isDoor(item));
     requireValue(item, 'The selected door ID does not exist: ' + id);
@@ -117,14 +179,27 @@ export function updateProject(project, draft) {
     if (value === summary({ ...updated, edits: { ...updated.edits, tuning: {} } }).values[key]) delete updated.edits.tuning[key];
     else updated.edits.tuning[key] = value;
   }
+  updated.edits.characters ??= {};
+  for (const [actor, entry] of Object.entries(draft.characters ?? {})) {
+    requireValue(Object.hasOwn(characterRoles, actor), 'Unknown character: ' + actor);
+    if (entry === null || entry.reset) { delete updated.edits.characters[actor]; continue; }
+    let asset = updated.assets[updated.edits.characters[actor]?.asset];
+    if (entry.file) {
+      asset = bundle(entry.file, 'model');
+      updated.assets[asset.id] = asset;
+    }
+    updated.edits.characters[actor] = { asset: asset?.id, ...characterBindings(actor, entry, asset) };
+  }
   const keep = new Set([...Object.values(updated.edits.models), ...Object.values(updated.edits.cues)]);
+  for (const character of Object.values(updated.edits.characters)) keep.add(character.asset);
   updated.assets = Object.fromEntries(Object.entries(updated.assets).filter(([key]) => keep.has(key)));
   return updated;
 }
 export function reimport(project, root, file) {
   const updated = structuredClone(project);
   const baseline = readBaseline(root, file);
-  const missing = Object.keys(updated.edits.models).filter(id => !baseline.scene.items.some(item => item.id === id && isDoor(item)));
+  const editedDoors = new Set([...Object.keys(updated.edits.models), ...Object.keys(updated.edits.transforms ?? {})]);
+  const missing = [...editedDoors].filter(id => !baseline.scene.items.some(item => item.id === id && isDoor(item)));
   requireValue(!missing.length, 'Door ID changed. Existing project was preserved. Missing: ' + missing.join(', '));
   updated.baseline = baseline;
   return updated;
@@ -139,6 +214,15 @@ export function summary(project) {
     })),
     cues: Object.fromEntries(cueNames.map(name => [name, edits.cues[name] ? [assetName(edits.cues[name])] : baseline.audio[name].files])),
     values: Object.fromEntries(Object.keys(tuning).map((key, index) => [key, edits.tuning[key] ?? baseline.prototype[key] ?? defaultTuning[index]])),
+    characters: Object.fromEntries(Object.entries(characterRoles).map(([actor, roles]) => {
+      const entry = edits.characters?.[actor];
+      const asset = entry && assets[entry.asset];
+      const info = asset ? modelInfo(Buffer.from(asset.files[asset.entry], 'base64')) : { clips: [], nodes: [] };
+      return [actor, {
+        roles, info, name: asset ? assetName(entry.asset) : '',
+        bindings: entry ?? { height: actor === 'player' ? 120 : 296, yaw: 0, groundOffset: 0, anchor: '', clips: {} },
+      }];
+    })),
   };
 }
 export function saveProject(file, project) {
@@ -152,6 +236,20 @@ export function exportProject(project, root, parent, runtime = path.join(root, r
   requireValue(baseline.adapter === adapter, 'This project needs a compatible ZOLUP adapter.');
   for (const file of ['SeonEngine.exe', 'dxcompiler.dll', 'dxil.dll', 'Render/D3D12/shader/defaultWorld_VS.hlsl']) {
     requireValue(fs.existsSync(path.join(runtime, file)), 'Missing ZOLUP runtime file: ' + path.join(runtime, file));
+  }
+  for (const [id, edit] of Object.entries(edits.transforms ?? {})) {
+    const item = scene.items.find(item => item.id === id && isDoor(item));
+    requireValue(item, 'Door no longer exists: ' + id);
+    const { position, yaw } = doorTransform(edit);
+    item.position = position;
+    item.rotation = [0, Math.sin(yaw * Math.PI / 360), 0, Math.cos(yaw * Math.PI / 360)];
+  }
+  if (Object.keys(edits.transforms ?? {}).length) {
+    const version = spawnSync(path.resolve(runtime, 'SeonEngine.exe'), ['--babydoll-scene-transform-version'], {
+      encoding: 'utf8', windowsHide: true, timeout: 5000,
+    });
+    requireValue(version.status === 0 && version.stdout?.trim() === 'BabyDoll scene transforms: 1',
+      'This ZOLUP Release does not support scene door transforms. Build the updated BabyDoll game.');
   }
   const assetPath = (id, entry) => {
     requireValue(/^[a-f0-9]{20}$/.test(id) && assets[id]?.entry === entry && assets[id].files[entry], 'Missing or invalid bundled asset: ' + id);
@@ -169,6 +267,19 @@ export function exportProject(project, root, parent, runtime = path.join(root, r
     requireValue(cueNames.includes(name), 'Unsupported door cue: ' + name);
     audio[name].files = [assetPath(key, 'sound.wav')];
   }
+  const characters = { version: 1 };
+  const characterAssets = [];
+  for (const [actor, entry] of Object.entries(edits.characters ?? {})) {
+    characters[actor] = { model: assetPath(entry.asset, 'model.gltf'), ...characterBindings(actor, entry, assets[entry.asset]) };
+    characterAssets.push(entry.asset);
+  }
+  if (characterAssets.length) {
+    const version = spawnSync(path.resolve(runtime, 'SeonEngine.exe'), ['--babydoll-character-content-version'], {
+      encoding: 'utf8', windowsHide: true, timeout: 5000,
+    });
+    requireValue(version.status === 0 && version.stdout?.trim() === 'BabyDoll character content: 1',
+      'This ZOLUP Release does not support character bindings. Build the updated BabyDoll game and try again.');
+  }
   const validatedTuning = updateProject(project, { tuning: edits.tuning }).edits.tuning;
   const prototype = { ...baseline.prototype, ...validatedTuning, sceneFile: 'Gallery.scene.json' };
   const rootPath = fs.realpathSync(root);
@@ -185,7 +296,8 @@ export function exportProject(project, root, parent, runtime = path.join(root, r
     };
     copy(path.join(rootPath, contentPath, 'BabyDoll'), path.join(output, contentPath, 'BabyDoll'));
     // Assets beyond the BabyDoll folder can carry their own glTF/prefab dependencies.
-    const external = [...scene.items.flatMap(item => [item.asset, item.visualAsset]), ...Object.values(audio).flatMap(cue => cue.files ?? [])]
+  const external = [...scene.items.flatMap(item => [item.asset, item.visualAsset, item.doorOpenWav, item.doorCloseWav]),
+    ...Object.values(audio).flatMap(cue => cue.files ?? [])]
       .filter(value => value && !value.startsWith(contentPath + '/BabyDoll/EditorImported/'));
     for (const ref of new Set(external)) {
       contentRef(ref);
@@ -195,7 +307,7 @@ export function exportProject(project, root, parent, runtime = path.join(root, r
         copy(path.join(rootPath, contentPath, group), path.join(output, contentPath, group));
       }
     }
-    for (const id of new Set([...Object.values(edits.models), ...Object.values(edits.cues)])) {
+    for (const id of new Set([...Object.values(edits.models), ...Object.values(edits.cues), ...characterAssets])) {
       for (const [file, encoded] of Object.entries(assets[id].files)) {
         const target = path.join(output, contentPath, 'BabyDoll', 'EditorImported', id, relative(file));
         fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -213,6 +325,8 @@ export function exportProject(project, root, parent, runtime = path.join(root, r
     for (const [file, data] of Object.entries({ Prototype: prototype, AudioCues: audio, ObjectSounds: baseline.sounds, Escape: baseline.escape })) {
       write(path.join(output, configPath, file + '.json'), data);
     }
+    if (characterAssets.length) write(path.join(output, configPath, 'Characters.json'), characters);
+    else fs.rmSync(path.join(output, configPath, 'Characters.json'), { force: true });
     fs.writeFileSync(path.join(output, 'Play.cmd'), '@echo off\r\ncd /d "%~dp0"\r\n"%~dp0Binaries\\v143\\x64\\Release\\SeonEngine.exe"\r\n');
     write(path.join(output, 'BabyDollExport.json'), { adapter, project: project.name, entry: runtimePath + '/SeonEngine.exe' });
     return output;

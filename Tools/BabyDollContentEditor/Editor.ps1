@@ -12,6 +12,7 @@ $script:exportFolder = $null
 $script:root = $repo
 $script:models = @{}
 $script:cues = @{}
+$script:characters = @{}
 $script:settings = @{}
 
 function Invoke-Adapter([hashtable]$Request) {
@@ -98,12 +99,12 @@ function Get-Draft {
         $value = [double]$script:settings[$key].Value
         if ($value -ne [double]$script:data.values.$key) { $values[$key] = $value }
     }
-    return @{ models = $script:models; cues = $script:cues; tuning = $values }
+    return @{ models = $script:models; cues = $script:cues; tuning = $values; characters = $script:characters }
 }
 function Has-Changes {
     if (-not $script:data) { return $false }
     $draft = Get-Draft
-    return $draft.models.Count + $draft.cues.Count + $draft.tuning.Count -gt 0
+    return $draft.models.Count + $draft.cues.Count + $draft.tuning.Count + $draft.characters.Count -gt 0
 }
 function Confirm-Discard {
     return (-not (Has-Changes)) -or ([Windows.Forms.MessageBox]::Show($form, '저장하지 않은 변경을 버릴까요?', '프로젝트 변경', 'YesNo', 'Question') -eq 'Yes')
@@ -122,11 +123,20 @@ function Show-References {
             if ($script:cues[$cue]) { '저장 대기 · ' + $script:cues[$cue] } else { '저장 대기 · 원래 소리 복원' }
         } else { @($script:data.cues.$cue) -join '  |  ' }
     }
+    foreach ($actor in @('player', 'stitch')) {
+        $entry = $script:characters[$actor]
+        $text = if ($entry -and $entry.reset) { '저장 대기 · 기본 모델' }
+            elseif ($entry) { '저장 대기 · ' + $entry.display }
+            elseif ($script:data.characters.$actor.name) { $script:data.characters.$actor.name }
+            else { '기본 모델' }
+        $characterStatus[$actor].Text = $text
+    }
 }
 function Show-Project($data) {
     $script:data = $data
     $script:models = @{}
     $script:cues = @{}
+    $script:characters = @{}
     $doorChoice.Items.Clear()
     foreach ($door in @($data.doors)) { [void]$doorChoice.Items.Add($door.name + ' · ' + $door.id) }
     $doorChoice.SelectedIndex = 0
@@ -134,6 +144,145 @@ function Show-Project($data) {
     $editorPanel.Enabled = $true
     $projectStatus.Text = "$($data.name)  ·  배치 $($data.itemCount)개  ·  $script:projectFile"
     Show-References
+}
+function Show-CharacterEditor([string]$actor, [string]$testModel) {
+    $base = $script:data.characters.$actor
+    $pending = $script:characters[$actor]
+    if ($pending -and $pending.reset) { $pending = $null }
+    $values = if ($pending) { $pending } else { $base.bindings }
+    $state = @{
+        file = $(if ($pending) { $pending.file })
+        display = $(if ($pending) { $pending.display } else { $base.name })
+        info = $(if ($pending) { $pending.info } else { $base.info })
+        bindings = @{}
+    }
+    foreach ($role in $base.roles) { $state.bindings[$role] = [string]$values.clips.$role }
+    $dialog = New-Object Windows.Forms.Form
+    $dialog.Text = if ($actor -eq 'player') { '플레이어 · 모델과 클립 연결' } else { '스티치 · 모델과 클립 연결' }
+    $dialog.StartPosition = 'CenterParent'
+    $dialog.Size = [Drawing.Size]::new(730, 690)
+    $dialog.MinimumSize = [Drawing.Size]::new(620, 520)
+    $dialog.Font = $form.Font
+    $layout = New-Object Windows.Forms.TableLayoutPanel
+    $layout.Dock = 'Fill'
+    $layout.AutoScroll = $true
+    $layout.Padding = [Windows.Forms.Padding]::new(16)
+    $layout.ColumnCount = 2
+    [void]$layout.ColumnStyles.Add([Windows.Forms.ColumnStyle]::new('Absolute', 220))
+    [void]$layout.ColumnStyles.Add([Windows.Forms.ColumnStyle]::new('Percent', 100))
+    $dialog.Controls.Add($layout)
+    $pick = New-Object Windows.Forms.Button
+    $pick.Text = '캐릭터 glTF 선택'
+    $pick.AutoSize = $true
+    $layout.Controls.Add($pick, 0, 0)
+    $modelLabel = New-Object Windows.Forms.Label
+    $modelLabel.AutoSize = $true
+    $layout.Controls.Add($modelLabel, 1, 0)
+    $roles = @{}
+    $rowIndex = 1
+    foreach ($role in $base.roles) {
+        $label = New-Object Windows.Forms.Label
+        $label.AutoSize = $true
+        $label.Text = if ($role -in @('idle','walk','run')) { "$role (필수)" } else { $role }
+        $layout.Controls.Add($label, 0, $rowIndex)
+        $box = New-Object Windows.Forms.ComboBox
+        $box.Dock = 'Top'
+        $box.DropDownStyle = 'DropDownList'
+        $layout.Controls.Add($box, 1, $rowIndex++)
+        $roles[$role] = $box
+    }
+    $anchorLabel = New-Object Windows.Forms.Label
+    $anchorLabel.AutoSize = $true
+    $anchorLabel.Text = if ($actor -eq 'player') { '아이템 손 기준 노드' } else { '잡힘 카메라 기준 노드' }
+    $layout.Controls.Add($anchorLabel, 0, $rowIndex)
+    $anchor = New-Object Windows.Forms.ComboBox
+    $anchor.Dock = 'Top'
+    $anchor.DropDownStyle = 'DropDownList'
+    $layout.Controls.Add($anchor, 1, $rowIndex++)
+    $numbers = @{}
+    foreach ($field in @(@('height','외형 높이 (cm)',10,2000), @('yaw','정면 보정 (°)',-360,360), @('groundOffset','접지 보정 (cm)',-500,500))) {
+        $key, $label, $min, $max = $field
+        $labelControl = New-Object Windows.Forms.Label
+        $labelControl.Text = $label
+        $labelControl.AutoSize = $true
+        $layout.Controls.Add($labelControl, 0, $rowIndex)
+        $control = New-Object Windows.Forms.NumericUpDown
+        $control.DecimalPlaces = 2
+        $control.Minimum = $min
+        $control.Maximum = $max
+        $control.Value = $values.$key
+        $layout.Controls.Add($control, 1, $rowIndex++)
+        $numbers[$key] = $control
+    }
+    $refresh = {
+        $modelLabel.Text = if ($state.display) { $state.display } else { '모델을 선택하세요.' }
+        foreach ($role in $roles.Keys) {
+            $box = $roles[$role]
+            $box.Items.Clear()
+            [void]$box.Items.Add('')
+            foreach ($clip in $state.info.clips) { [void]$box.Items.Add($clip) }
+            $clip = $state.bindings[$role]
+            if (-not $clip -or $box.Items.IndexOf($clip) -lt 0) {
+                $clip = $state.info.clips | Where-Object { $_ -match "(^|[_ -])$role$" } | Select-Object -First 1
+            }
+            $index = if ($clip) { $box.Items.IndexOf($clip) } else { 0 }
+            $box.SelectedIndex = [Math]::Max(0, $index)
+        }
+        $anchor.Items.Clear()
+        [void]$anchor.Items.Add('')
+        foreach ($nodeName in $state.info.nodes) { [void]$anchor.Items.Add($nodeName) }
+        $anchor.SelectedIndex = [Math]::Max(0, $anchor.Items.IndexOf([string]$state.anchor))
+    }.GetNewClosure()
+    $state.anchor = $values.anchor
+    if ($testModel) {
+        $state.file = $testModel
+        $state.info = Invoke-Adapter @{ action = 'inspect-character'; modelFile = $testModel }
+        $state.display = [IO.Path]::GetFileName($testModel)
+    }
+    & $refresh
+    $pick.add_Click({
+        try {
+            $file = Choose-File 'glTF (*.gltf)|*.gltf' '애니메이션이 포함된 캐릭터 모델 선택'
+            if (-not $file) { return }
+            $info = Invoke-Adapter @{ action = 'inspect-character'; modelFile = $file }
+            foreach ($role in $roles.Keys) { $state.bindings[$role] = [string]$roles[$role].SelectedItem }
+            $state.anchor = [string]$anchor.SelectedItem
+            $state.file = $file
+            $state.info = $info
+            $state.display = [IO.Path]::GetFileName($file)
+            & $refresh
+        } catch { [void][Windows.Forms.MessageBox]::Show($dialog, $_.Exception.Message) }
+    }.GetNewClosure())
+    $apply = New-Object Windows.Forms.Button
+    $apply.AutoSize = $true
+    $apply.Text = '변경 적용'
+    $layout.Controls.Add($apply, 0, $rowIndex)
+    $reset = New-Object Windows.Forms.Button
+    $reset.AutoSize = $true
+    $reset.Text = 'BabyDoll 기본 모델로 복원'
+    $layout.Controls.Add($reset, 1, $rowIndex)
+    $apply.add_Click({
+        if (-not $state.display -or @('idle','walk','run').Where({ -not [string]$roles[$_].SelectedItem }).Count) {
+            [void][Windows.Forms.MessageBox]::Show($dialog, '모델과 idle, walk, run 클립을 지정하세요.')
+            return
+        }
+        $state.result = @{
+            file = $state.file; display = $state.display; info = $state.info
+            clips = @{}; anchor = [string]$anchor.SelectedItem
+            height = [double]$numbers.height.Value; yaw = [double]$numbers.yaw.Value
+            groundOffset = [double]$numbers.groundOffset.Value
+        }
+        foreach ($role in $roles.Keys) { $state.result.clips[$role] = [string]$roles[$role].SelectedItem }
+        $dialog.DialogResult = 'OK'
+    }.GetNewClosure())
+    $reset.add_Click({ $state.result = @{ reset = $true }; $dialog.DialogResult = 'OK' }.GetNewClosure())
+    if ($testModel) { $dialog.add_Shown({ $apply.PerformClick() }.GetNewClosure()) }
+    try {
+        if ($dialog.ShowDialog($form) -eq 'OK') {
+            $script:characters[$actor] = $state.result
+            Show-References
+        }
+    } finally { $dialog.Dispose() }
 }
 function Save-Current {
     if (-not $script:projectFile) { return }
@@ -261,6 +410,15 @@ for ($i = 0; $i -lt $fields.Count; $i++) {
     $script:settings[$key] = $value
 }
 
+Add-Heading '캐릭터 모델과 클립'
+$characterStatus = @{}
+$row = Add-Row
+$null = Add-Button $row '플레이어 편집' { Show-CharacterEditor 'player' }
+$characterStatus.player = Add-Label $row '' 365
+$row = Add-Row
+$null = Add-Button $row '스티치 편집' { Show-CharacterEditor 'stitch' }
+$characterStatus.stitch = Add-Label $row '' 365
+
 $row = Add-Row
 $saveButton = Add-Button $row '프로젝트 저장' { Save-Current }
 $null = Add-Button $row 'Gallery 다시 가져오기' {
@@ -293,8 +451,12 @@ if ($SmokeTest) {
         [Windows.Forms.Application]::DoEvents()
         if (-not $editorPanel.Enabled -or $doorChoice.Items.Count -lt 1 -or $script:settings.Count -ne 6) { throw 'Editor controls did not initialize.' }
         $script:settings['stumbleTime'].Value = 0.45
+        Show-CharacterEditor 'player' (Join-Path $repo 'Game/Content/Characters/XBot/XBot.gltf')
+        Show-CharacterEditor 'stitch' (Join-Path $repo 'Game/Content/BabyDoll/Scissorman/Scissorman.gltf')
         $saveButton.PerformClick()
-        if ((Invoke-Adapter @{ action = 'open'; projectFile = $sample }).values.stumbleTime -ne 0.45) { throw 'Editor did not persist the edited value.' }
+        $reopened = Invoke-Adapter @{ action = 'open'; projectFile = $sample }
+        if ($reopened.values.stumbleTime -ne 0.45 -or $reopened.characters.player.bindings.clips.walk -ne 'Walk' -or
+            $reopened.characters.stitch.bindings.clips.walk -ne 'Scissorman_Walk') { throw 'Editor did not persist tuning and both character bindings.' }
         $form.Close()
         Write-Output 'BabyDoll editor UI smoke test passed.'
     } finally { if (Test-Path -LiteralPath $sample) { [IO.File]::Delete($sample) } }

@@ -7,16 +7,38 @@
 #include "BabyDoll/ContentSceneIntegrationTests.h"
 
 #include <string_view>
+#include <cstdio>
 
 int wmain(int argc, wchar_t* argv[])
 {
+	bool runContents = false;
 	bool runEditor = false;
 	bool runContentEditor = false;
 	bool runThirdPerson = false;
 	for (int index = 1; index < argc; ++index)
 	{
 		const std::wstring_view argument(argv[index]);
+		if (argument == L"--contents")
+		{
+			runContents = true;
+		}
+		if (argument == L"--babydoll-scene-transform-version")
+		{
+			std::puts("BabyDoll scene transforms: 1");
+			return 0;
+		}
+		if (argument == L"--babydoll-character-content-version")
+		{
+			std::puts("BabyDoll character content: 1");
+			return 0;
+		}
 		if(argument==L"--babydoll-scene-test") {Engine testEngine;ContentSceneIntegrationTests tests;return testEngine.Run(tests);}
+		if (argument == L"--babydoll-gallery-export-test")
+		{
+			Engine testEngine;
+			ContentSceneIntegrationTests tests(true);
+			return testEngine.Run(tests);
+		}
 		if (argument == L"--babydoll-audio-test")
 		{
 			return RunBabyDollAudioPreview();
@@ -44,17 +66,17 @@ int wmain(int argc, wchar_t* argv[])
 	}
 
 	Engine engine;
-	if (runEditor)
+	if (!runContents && runEditor)
 	{
 		EditorApplication editor;
 		return engine.Run(editor);
 	}
 
-	if (runThirdPerson)
+	if (!runContents && runThirdPerson)
 	{
 		GameApplication game;
 		return engine.Run(game);
 	}
-	BabyDollApplication prototype(runContentEditor);
+	BabyDollApplication prototype(!runContents && runContentEditor);
 	return engine.Run(prototype);
 }

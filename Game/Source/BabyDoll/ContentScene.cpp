@@ -91,6 +91,16 @@ bool ValidateContentDocument(const ContentDocument& doc, std::string& error)
 		const auto& t = i.transform;
 		const auto& vt = i.visualTransform;
 		const auto& vq = vt.rotation;
+		for (const auto* wav : {&i.doorOpenWav, &i.doorCloseWav})
+		{
+			if (wav->empty()) { continue; }
+			if (!IsContentDoor(i) || wav->size() > 2048 || !Relative(*wav) ||
+				!wav->starts_with("Game/Content/") || !wav->ends_with(".wav"))
+			{
+				error = "Door audio must be a WAV under Game/Content: " + i.name;
+				return false;
+			}
+		}
 		if (static_cast<int>(i.behavior) < 0 || i.behavior > ContentBehavior::Lure || !Relative(i.visualAsset) || !Finite(vt.position) || !Finite(vt.scale) || vt.scale.x < 0.001f || vt.scale.y < 0.001f || vt.scale.z < 0.001f || !Finite(vq.x) || !Finite(vq.y) || !Finite(vq.z) || !Finite(vq.w) || std::abs(vq.x * vq.x + vq.y * vq.y + vq.z * vq.z + vq.w * vq.w - 1) > 0.001f || !Finite(i.collisionOffset) || !Finite(i.entryPoint) || !Finite(i.hidePoint) || !Finite(i.exitPoint) || !Finite(i.openOffset) || !Finite(i.interactionRadius) || i.interactionRadius <= 0 || !Finite(i.openSeconds) || i.openSeconds < 0.05f || !Finite(i.openYaw) || std::abs(i.openYaw) > 360 || i.keyID < 1 || i.keyID > 65535 || i.requiredKeyID < 0 || i.requiredKeyID > 65535 || i.hidingUses < 0 || i.hidingUses > 1000 || i.passageKind < 0 || i.passageKind > 2)
 		{
 			error = "Invalid gameplay/visual settings: " + i.name;
@@ -149,6 +159,8 @@ std::string EncodeContentDocument(const ContentDocument& doc)
 			str("templateSource", i.templateSource);
 		}
 		str("asset", i.asset);
+		if (!i.doorOpenWav.empty()) { str("doorOpenWav", i.doorOpenWav); }
+		if (!i.doorCloseWav.empty()) { str("doorCloseWav", i.doorCloseWav); }
 		if (!i.visualAsset.empty() || i.visualTransform.position.Length() > 0.00001f || (i.visualTransform.scale - Vector3{1, 1, 1}).Length() > 0.00001f || std::abs(i.visualTransform.rotation.x) + std::abs(i.visualTransform.rotation.y) + std::abs(i.visualTransform.rotation.z) > 0.00001f)
 		{
 			str("visualAsset", i.visualAsset);
@@ -250,6 +262,8 @@ bool DecodeContentDocument(const std::string& json, ContentDocument& output, std
 			str("templateSource", i.templateSource);
 		}
 		str("asset", i.asset);
+		if (v.HasMember("doorOpenWav")) { str("doorOpenWav", i.doorOpenWav); }
+		if (v.HasMember("doorCloseWav")) { str("doorCloseWav", i.doorCloseWav); }
 		if (v.HasMember("visualAsset"))
 		{
 			str("visualAsset", i.visualAsset);

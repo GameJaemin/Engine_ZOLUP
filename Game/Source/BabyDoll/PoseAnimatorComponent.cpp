@@ -22,9 +22,9 @@ bool PoseAnimatorComponent::Initialize(std::shared_ptr<const Model> source, Anim
 	return true;
 }
 
-bool PoseAnimatorComponent::Play(std::string_view name, float blendSeconds, bool loop, bool synchronizePhase)
+bool PoseAnimatorComponent::Play(std::string_view name, float blendSeconds, bool loop, bool synchronizePhase, bool restart)
 {
-	if (clip && clip->GetName() == name) { return true; }
+	if (!restart && clip && clip->GetName() == name && loop == looping) { return true; }
 	for (const std::shared_ptr<const AnimationClip>& candidate : model->animations)
 	{
 		if (candidate->GetName() != name) { continue; }

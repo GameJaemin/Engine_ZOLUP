@@ -122,6 +122,16 @@ bool BabyDollAudio::Initialize(BabyDollAudioSystem& system)
 	return true;
 }
 
+void BabyDollAudio::SetDoorCueOverrides(const std::string& openWav, const std::string& closeWav)
+{
+	for (const auto& [id, path] : {std::pair{"door_open", &openWav}, {"door_close", &closeWav}})
+	{
+		const auto cue = cues.find(id);
+		if (cue == cues.end()) { continue; }
+		cue->second.replacement = path->empty() ? nullptr : AssetManager::Get().LoadAudioClip(*path);
+	}
+}
+
 void BabyDollAudio::Shutdown()
 {
 	Reset();
@@ -323,7 +333,7 @@ bool BabyDollAudio::StartCue(std::string_view cueID, const Vector3& position, fl
 	voice.baseVolume = std::clamp(volume(random) * volumeScale, 0.0f, 1.0f);
 	voice.requestedVolume = VoiceVolume(voice);
 	const bool muffled = !cue.muffledClips.empty() && (!currentFrame.sameFloor || currentFrame.occluded);
-	const std::shared_ptr<const AudioClip>& clip = muffled ? cue.muffledClips[*index] : cue.clips[*index];
+	const auto& clip = cue.replacement ? cue.replacement : (muffled ? cue.muffledClips[*index] : cue.clips[*index]);
 	const float startVolume = cue.looping ? 0.0f : voice.requestedVolume;
 	const BabyDollPlaybackOptions options{startVolume, pitch(random), cue.maxDistanceCm, cue.looping};
 	const Vector3 origin = position + Vector3{0.0f, cue.heightCm, 0.0f};

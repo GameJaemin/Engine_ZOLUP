@@ -1,4 +1,5 @@
 #pragma once
+#include "AssetManager.h"
 #include "BabyDollApplication.h"
 #include "CheckpointWriter.h"
 #include "Component/BoxColliderComponent.h"
@@ -10,18 +11,24 @@
 #include "Engine.h"
 #include "GameObject.h"
 #include "HandInventoryComponent.h"
+#include "Input/InputState.h"
 #include "OrbitCameraComponent.h"
+#include "ObjectSoundComponent.h"
 #include "Paths.h"
 #include "PlayerMoveComponent.h"
 #include "ProximityLightComponent.h"
+#include "PoseAnimatorComponent.h"
 #include "World.h"
 #include <Windows.h>
+#include <shlobj_core.h>
 #include <cstdio>
 
 // GPU-backed integration checks intentionally execute against the real prototype assembler.
 struct ContentSceneIntegrationTests final : IApplication
 {
-	BabyDollApplication prototype{true};
+	explicit ContentSceneIntegrationTests(bool exportedGallery = false) : prototype(!exportedGallery), exportedGallery(exportedGallery) {}
+	BabyDollApplication prototype;
+	bool exportedGallery;
 	int failures = 0;
 	int frame = 0;
 	int editorGuiFrames = 0;
@@ -35,6 +42,89 @@ struct ContentSceneIntegrationTests final : IApplication
 		{
 			++failures;
 		}
+	}
+
+	void CheckNativeCharacterEditor()
+	{
+		auto& editor = *prototype.contentEditor;
+		std::filesystem::path root;
+		Check(Paths::GetRootDirectory(root), "find content editor repository root");
+		const auto temp = root / "Intermediate/BabyDoll/Tests/NativeCharacters";
+		std::filesystem::create_directories(temp / "Game/Content");
+		const auto box = root / "Game/Content/BabyDoll/Geometry/Box.gltf";
+		std::string error;
+		const auto imported = ImportBabyDollModel(temp, box, error);
+		Check(!imported.empty() && std::filesystem::exists(temp / imported) &&
+			std::filesystem::exists((temp / imported).parent_path() / "Box.bin"),
+			"external glTF import copies the model and its BIN dependency");
+		editor.EnableModelDrop();
+		Check(editor.dropWindow != nullptr, "native editor accepts File Explorer drops");
+		if (const auto window = static_cast<HWND>(editor.dropWindow))
+		{
+			editor.modelDropArea = {0, 0, 100, 100};
+			const auto path = box.wstring();
+			const auto bytes = sizeof(DROPFILES) + (path.size() + 2) * sizeof(wchar_t);
+			const auto handle = GlobalAlloc(GHND, bytes);
+			if (auto* header = static_cast<DROPFILES*>(GlobalLock(handle)))
+			{
+				header->pFiles = sizeof(DROPFILES);
+				header->pt = {10, 10};
+				header->fWide = TRUE;
+				auto* names = reinterpret_cast<wchar_t*>(header + 1);
+				std::copy(path.begin(), path.end(), names);
+				GlobalUnlock(handle);
+				SendMessageW(window, WM_DROPFILES, reinterpret_cast<WPARAM>(handle), 0);
+				Check(editor.pendingModels.size() == 1 && editor.pendingModels.front() == box,
+					"Windows model drop reaches the content-browser import queue");
+			}
+			else { Check(false, "allocate a model drop fixture"); }
+		}
+		editor.DisableModelDrop();
+
+		BabyDollCharacters draft;
+		draft.player = {"Game/Content/Characters/XBot/XBot.gltf", {{"idle", "Idle"}, {"walk", "Run"}, {"run", "Walk"}},
+			"mixamorig:RightHand", 123, 10, 1};
+		draft.stitch = {"Game/Content/BabyDoll/Scissorman/Scissorman.gltf",
+			{{"idle", "Scissorman_Idle"}, {"walk", "Scissorman_Walk"}, {"run", "Scissorman_Run"},
+			 {"roar", "Scissorman_ChargeAttack"}, {"catch", "Scissorman_SimplesAttack2"}},
+			"Head2", 275, 90, 0};
+		const auto config = temp / "Characters.json";
+		Check(SaveBabyDollCharacters(config, draft, error), "native character editor saves both actors");
+		auto invalid = draft;
+		invalid.player.clips["walk"] = "Missing clip";
+		Check(!SaveBabyDollCharacters(config, invalid, error), "invalid clip cannot overwrite character settings");
+		BabyDollCharacters reopened;
+		if (!LoadBabyDollCharacters(config, reopened) || !reopened.player.IsCustom() || !reopened.stitch.IsCustom())
+		{
+			Check(false, "saved character settings reopen");
+			return;
+		}
+		Check(reopened.player.Clip("walk") == "Run" && reopened.stitch.Clip("roar") == "Scissorman_ChargeAttack",
+			"native character settings preserve remapped clips after reloading");
+		editor.document = editor.original;
+		editor.characterDraft = reopened;
+		if (!prototype.RequestContentPlay())
+		{
+			Check(false, "Play scene accepts the saved character settings");
+			return;
+		}
+		prototype.OnUpdate(InputState{}, 0.016f);
+		Check(editor.testing && !editor.editing && !prototype.paused && prototype.playerAnimator && prototype.animator &&
+			prototype.playerCharacter.modelPath == reopened.player.modelPath && prototype.stitchCharacter.modelPath == reopened.stitch.modelPath,
+			"Play scene rebuilds both characters using their authored models");
+		if (!prototype.playerAnimator || !prototype.animator || !prototype.brain) { return; }
+		prototype.PresentPlayerCharacter(0.1f, 170.0f);
+		Check(prototype.playerAnimator->GetClipName() == "Run", "player movement plays the remapped Walk clip");
+		auto stitch = prototype.brain->Capture();
+		stitch.action = StitchAction::Roaring;
+		prototype.brain->Restore(stitch);
+		prototype.Present(0.1f);
+		Check(prototype.animator->GetClipName() == "Scissorman_ChargeAttack", "Stitch roar plays the selected clip");
+		editor.rebuild = true;
+		editor.beginTest = false;
+		prototype.OnUpdate(InputState{}, 0.016f);
+		Check(editor.editing && editor.characterDraft && editor.characterDraft->player.Clip("walk") == "Run",
+			"returning from Play scene preserves character edits");
 	}
 	void CheckGameplayRegressions()
 	{
@@ -117,6 +207,63 @@ struct ContentSceneIntegrationTests final : IApplication
 		if (!prototype.OnInitialize(engine))
 		{
 			return false;
+		}
+		if (exportedGallery)
+		{
+			const auto& editor = *prototype.contentEditor;
+			const auto gate = std::find_if(editor.document.items.begin(), editor.document.items.end(), IsContentDoor);
+			Check(!editor.editing && gate != editor.document.items.end() && gate->enabled, "exported Gallery starts in gameplay with its enabled gate");
+			if (gate == editor.document.items.end() || editor.editing) { return true; }
+			const auto& placed = prototype.doorVisual->GetComponent<TransformComponent>()->GetTransform();
+			const float yaw = gate->transform.rotation.ToEulerAngles().yaw;
+			Check((placed.position - gate->transform.position).Length() < 0.01f &&
+				std::abs(placed.rotation.ToEulerAngles().yaw - yaw) < 0.01f &&
+				std::abs(prototype.layout.doorYaw - yaw) < 0.01f &&
+				(prototype.exitDoor->position + Vector3{0, 215, 0} - placed.position).Length() < 0.01f,
+				"exported gate translation and yaw drive the visual and interaction");
+			const auto& collision = prototype.space.obstacles[prototype.doorObstacle];
+			const auto expected = prototype.layout.Door();
+			Check(collision.enabled && (collision.minimum - expected.minimum).Length() < 1.0f &&
+				(collision.maximum - expected.maximum).Length() < 1.0f, "exported gate collision follows the transform");
+			const auto& children = prototype.doorVisual->GetChildren();
+			Check(!gate->visualAsset.empty() && std::any_of(children.begin(), children.end(),
+				[](const GameObject* child) { return child && child->GetName() == "Content visual"; }),
+				"exported replacement model is instantiated under the gate");
+			for (const auto& [event, cue] : {std::pair{"Open", "door_open"}, {"Close", "door_close"}})
+			{
+				prototype.objectSounds->Trigger("exit", "door", event, prototype.layout.doorPosition);
+				const auto events = prototype.objectSounds->DrainAudioEvents();
+				Check(events.size() == 1 && events.front().sfxID == cue && prototype.audio.Play(cue, events.front().position),
+					event);
+			}
+			return true;
+		}
+		if (prototype.playerCharacter.IsCustom())
+		{
+			Check(prototype.playerAnimator && !prototype.doll && prototype.playerHandAnchor,
+				"exported player model and hand anchor replace the voxel presentation");
+			for (const auto& [speed, role] : {std::pair{0.0f, "idle"}, {170.0f, "walk"}, {500.0f, "run"}})
+			{
+				prototype.PresentPlayerCharacter(0.1f, speed);
+				Check(prototype.playerAnimator->GetClipName() == prototype.playerCharacter.Clip(role), role);
+			}
+			prototype.PresentPlayerCharacter(0.1f, 0);
+		}
+		if (prototype.stitchCharacter.IsCustom())
+		{
+			Check(prototype.animator->GetClipName() == prototype.stitchCharacter.Clip("idle"), "exported Stitch starts with its mapped idle");
+			const auto original = prototype.brain->Capture();
+			auto state = original;
+			state.action = StitchAction::Roaring;
+			prototype.brain->Restore(state);
+			prototype.Present(0.1f);
+			Check(prototype.animator->GetClipName() == prototype.stitchCharacter.Clip("roar"),
+				"Stitch roar state selects the exported clip binding");
+			prototype.BeginCaught();
+			Check(prototype.animator->GetClipName() == prototype.stitchCharacter.Clip("catch"),
+				"Stitch catch selects the exported one-shot clip");
+			prototype.brain->Restore(original);
+			prototype.ResetRun(false);
 		}
 		auto& e = *prototype.contentEditor;
 		// Always test the current base map, independent of the user's saved authoring file.
@@ -299,6 +446,13 @@ struct ContentSceneIntegrationTests final : IApplication
 			{
 				i.transform.position.z += 100;
 			}
+			if (IsContentDoor(i))
+			{
+				i.transform.rotation = Quaternion::CreateFromEulerAngles({0, 90, 0});
+				i.visualAsset = "Game/Content/BabyDoll/Geometry/Box.gltf";
+				i.doorOpenWav = "Game/Content/BabyDoll/Audio/Horror/gate_close_1.wav";
+				i.doorCloseWav = "Game/Content/BabyDoll/Audio/Horror/door_open_1.wav";
+			}
 			if (i.name == "Escape beacon" || i.name == "Graybox backdrop")
 			{
 				i.enabled = false;
@@ -455,7 +609,26 @@ struct ContentSceneIntegrationTests final : IApplication
 		e.testing = true;
 		Check(prototype.ApplyContentScene(), "edited content applies to real prototype world");
 		prototype.ResetRun(false);
-		Check((prototype.exitDoor->position - prototype.layout.doorPosition).Length() < 0.01f && std::abs(prototype.space.obstacles[prototype.doorObstacle].minimum.z - e.originalSpace.obstacles[prototype.doorObstacle].minimum.z - 100) < 1, "moving the door updates its real interaction and collision");
+		const auto& gateCollision = prototype.space.obstacles[prototype.doorObstacle];
+		const auto gateBounds = prototype.layout.Door();
+		Check((prototype.exitDoor->position - prototype.layout.doorPosition).Length() < 0.01f &&
+			std::abs(prototype.layout.doorYaw - 90) < 0.01f &&
+			(gateCollision.minimum - gateBounds.minimum).Length() < 1 &&
+			(gateCollision.maximum - gateBounds.maximum).Length() < 1,
+			"moving and rotating the door updates its real interaction and collision");
+		const auto& gateVisuals = prototype.doorVisual->GetChildren();
+		Check(std::any_of(gateVisuals.begin(), gateVisuals.end(), [](const GameObject* child)
+			{ return child && child->GetName() == "Content visual"; }),
+			"native scene plays with the replacement gate model");
+		for (const auto& [cueId, path] : {
+			std::pair{"door_open", "Game/Content/BabyDoll/Audio/Horror/gate_close_1.wav"},
+			{"door_close", "Game/Content/BabyDoll/Audio/Horror/door_open_1.wav"}})
+		{
+			const auto clip = AssetManager::Get().LoadAudioClip(path);
+			const auto cue = prototype.audio.cues.find(cueId);
+			Check(clip && cue != prototype.audio.cues.end() && cue->second.replacement == clip &&
+				prototype.audio.Play(cueId, prototype.layout.doorPosition), cueId);
+		}
 		Check(prototype.traversal->links.size() == 3 && std::abs(prototype.traversal->links[0].start.z - e.originalTraversal[0].start.z - 100) < 0.01f, "moved traversal link reaches actual gameplay");
 		Check(prototype.exitGoalEnabled && std::abs(prototype.exitGoalTransform.position.z - 1450) < 0.01f, "moving elevator floor moves the real exit trigger");
 		prototype.world->DestroyPendingGameObjects();
@@ -732,6 +905,12 @@ struct ContentSceneIntegrationTests final : IApplication
 	}
 	void OnUpdate(const InputState&, float) override
 	{
+		if (exportedGallery)
+		{
+			std::printf("Gallery export integration: %d failure(s)\n", failures);
+			PostQuitMessage(failures ? 1 : 0);
+			return;
+		}
 		++frame;
 		if (frame == 3)
 		{
@@ -823,6 +1002,7 @@ struct ContentSceneIntegrationTests final : IApplication
 		if (frame == 8)
 		{
 			Check(editorGuiFrames >= 4, "scene editor GUI renders icons, inspector, bounds and selected transform gizmo");
+			CheckNativeCharacterEditor();
 			std::printf("Content scene integration: %d failure(s)\n", failures);
 			PostQuitMessage(failures ? 1 : 0);
 		}

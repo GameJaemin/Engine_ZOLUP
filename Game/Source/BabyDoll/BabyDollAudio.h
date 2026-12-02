@@ -22,6 +22,7 @@ struct BabyDollSoundCue
 {
 	std::vector<std::shared_ptr<const AudioClip>> clips;
 	std::vector<std::shared_ptr<const AudioClip>> muffledClips;
+	std::shared_ptr<const AudioClip> replacement;
 	std::optional<std::size_t> lastVariant;
 	float volumeMin = 1.0f;
 	float volumeMax = 1.0f;
@@ -69,6 +70,7 @@ class BabyDollAudio
 {
 public:
 	bool Initialize(BabyDollAudioSystem& system);
+	void SetDoorCueOverrides(const std::string& openWav, const std::string& closeWav);
 	void Shutdown();
 	void Reset();
 	void StopAll();
@@ -82,6 +84,7 @@ public:
 	std::size_t GetCueCount() const { return cues.size(); }
 
 private:
+	friend struct ContentSceneIntegrationTests;
 	bool StartCue(std::string_view cueID, const Vector3& position, float volumeScale, bool fromQueue);
 	bool IsCueActive(std::string_view cueID) const;
 	void RetireCue(std::string_view cueID);

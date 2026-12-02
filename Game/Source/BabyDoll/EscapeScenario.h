@@ -12,6 +12,7 @@ struct EscapeLayout
 	Vector3 escapePosition{ 1750.0f, 0.0f, -1100.0f };
 	float interactionDistance = 220.0f;
 	float escapeRadius = 180.0f;
+	float doorYaw = 0.0f;
 	static constexpr Vector3 ElevatorPosition{1700.0f, 640.0f, 1350.0f};
 	static constexpr float ElevatorHalfWidth = 130.0f;
 	static constexpr std::array<Vector3, 4> Exhibits{{ {-1100.0f, 0.0f, -200.0f}, {1100.0f, 0.0f, 200.0f}, {-300.0f, 0.0f, 700.0f}, {500.0f, 0.0f, -700.0f} }};
@@ -28,7 +29,23 @@ struct EscapeLayout
 		result.insert(result.end(),GrayboxLayout::Screens.begin(),GrayboxLayout::Screens.end());
 		return result;
 	}
-	PrototypeObstacle Door() const { return { doorPosition + Vector3{-25.0f, 0.0f, -300.0f}, doorPosition + Vector3{25.0f, 430.0f, 300.0f} }; }
+	Vector3 ClosestDoorPoint(const Vector3& point) const
+	{
+		const auto across = PrototypeMath::Direction(doorYaw + 90.0f);
+		const auto along = PrototypeMath::Direction(doorYaw);
+		const auto delta = point - doorPosition;
+		auto closest = doorPosition + across * std::clamp(delta.Dot(across), -25.0f, 25.0f)
+			+ along * std::clamp(delta.Dot(along), -300.0f, 300.0f);
+		closest.y = point.y;
+		return closest;
+	}
+	PrototypeObstacle Door() const
+	{
+		const auto along = PrototypeMath::Direction(doorYaw);
+		const Vector3 extent{25 * std::abs(along.z) + 300 * std::abs(along.x), 0,
+			25 * std::abs(along.x) + 300 * std::abs(along.z)};
+		return {doorPosition - extent, doorPosition + extent + Vector3{0, 430, 0}};
+	}
 };
 
 enum class EscapeStage { FindKey, ReturnToExit, ReachExit, Cleared };
@@ -74,11 +91,8 @@ inline int FindEscapeInteraction(const EscapeProgress& progress, const EscapeLay
 {
 	if (mode != PlayerMode::Moving || progress.stage == EscapeStage::Cleared || progress.IsDoorOpen()) { return 0; }
 	const bool keyTarget = !progress.HasKey() && PrototypeMath::Distance(position, layout.keyPosition) <= layout.interactionDistance;
-	const PrototypeObstacle door = layout.Door();
 	// 넓은 문은 중심이 아닌 가장 가까운 표면을 선택한다. 달려와 붙어도 같은 거리/시야 규칙을 쓴다.
-	const Vector3 target = keyTarget ? layout.keyPosition : Vector3{
-		std::clamp(position.x, door.minimum.x, door.maximum.x), 0.0f,
-		std::clamp(position.z, door.minimum.z, door.maximum.z)};
+	const Vector3 target = keyTarget ? layout.keyPosition : layout.ClosestDoorPoint(position);
 	Vector3 delta = target - position;
 	delta.y = 0.0f;
 	const float distance = PrototypeMath::Length(delta);

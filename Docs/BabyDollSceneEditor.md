@@ -4,6 +4,10 @@
 
 ## 실행
 
+Visual Studio의 **Debug | x64** 또는 **Release | x64**에서 명령 인수를 `--contents`로 지정하고 실행하면 BabyDoll 시작 화면이 열린다. **Begin escape**로 게임을 시작하거나 **Edit scene**으로 Gallery를 열 수 있다. 편집기에서 **Play scene**을 누르면 현재 배치로 플레이하고, **Stop / Return to scene**으로 편집을 계속한다.
+
+Visual Studio에서 `SeonEngine.slnx`를 열고 **Debug | x64**로 빌드한 뒤 **F5** 또는 **Ctrl+F5**를 누른다. 프로젝트 속성의 **Debugging → Command Arguments**에 `--babydoll-editor`, **Working Directory**에 `$(ProjectDir)`를 지정하면 ZOLUP에서 Gallery가 바로 열린다. 이 실행 설정은 로컬 사용자 설정에 저장된다. 일반 게임 시작 화면에서도 **Edit scene**으로 열 수 있다.
+
 저장소 루트에서 실행한다.
 
 ```powershell
@@ -22,6 +26,7 @@
 - 왼쪽 Hierarchy에서 이름으로 검색하거나 씬의 아이콘/메시를 클릭한다. Shift+클릭은 선택에 추가하고 Ctrl+클릭은 해당 항목만 선택 해제한다. 일반 클릭은 단일 선택, 빈 공간 일반 클릭은 전체 선택 해제다. F 또는 Inspector의 Focus로 마지막 선택 위치를 찾는다.
 - 우클릭을 누른 채 WASD/QE로 카메라를 이동한다. 씬 위에서 W/E/R로 이동/회전/크기 기즈모를 선택한다. 위치 단위는 cm다.
 - Inspector에서 이름·위치·방향·크기와 컨텐츠 속성을 편집한다. 기본적으로 지붕/상층 바닥판을 편집 화면에서만 숨겨 실내를 볼 수 있다. **Hide roofs / upper slabs**를 끄면 전체 외형을 본다. 플레이 중에는 정상적으로 표시한다.
+- **Locked exit gate**는 씬에서 직접 선택하고 W로 이동, E로 Y축 회전한다. Inspector의 **Replacement model**로 glTF를, **Open WAV / Close WAV**로 열기·닫기 모노 WAV를 지정한다. 에셋은 `Game/Content`에 두고 Asset browser에서 선택할 수 있다. 비운 음원 필드는 기본 효과음을 사용하며, 교체한 음원은 Gallery에서 같은 효과음 큐를 사용하는 문에 적용된다. 저장하면 일반 게임도 이 씬 파일을 읽는다.
 - **Add...**에서 박스, 모델/프리팹, Point/Spot 라이트, 체크포인트, 공간 음향, 순찰점, 충돌 볼륨을 추가한다. Asset browser에서 glTF/프리팹/WAV를 선택하거나 씬의 바닥 평면 위로 드래그한다.
 - Delete는 배치를 비활성화한다. 기존 사물도 Undo로 복원할 수 있고, Show deleted를 켜면 다시 선택해 Enabled를 켤 수 있다. 시작점은 종류별 하나를 유지한다.
 - Ctrl+Z / Ctrl+Y는 Undo/Redo, Ctrl+S는 저장이다. 기즈모 드래그나 입력 필드 편집 한 번이 하나의 변경으로 기록된다. Ctrl+D는 선택한 객체를 즉시 복제한다. Ctrl+C로 선택 객체의 현재 설정을 복사하고 Ctrl+V로 독립된 객체를 붙여넣는다. 기존 벽·소품·전등·숨기 테이블·물리 상자도 지원한다. Inspector의 Duplicate / Copy / Paste 버튼과 Hierarchy의 우클릭 메뉴에서도 실행할 수 있다.
@@ -37,7 +42,7 @@
 | M | 몬스터 시작점 | 시작 위치와 방향 |
 | R | 순찰점 | 위치와 Route order. 정렬한 순서대로 순찰하며 계단으로 층 사이를 이동한다. 점이 없으면 제자리에 머문다 |
 | L | 라이트 | 색·밝기·범위, Spot 원뿔 각도, 근접 소등 여부·반경·깜빡임 시간 |
-| D | 출구 문 | 이동·삭제. 문 상호작용과 충돌도 함께 반영 |
+| D | 출구 문 | 이동·Y축 회전·삭제, 모델·열기/닫기 효과음 교체. 상호작용과 충돌도 함께 반영 |
 | E | 탈출 바닥 | 이동·삭제. 프레임과 클리어 판정 함께 이동 |
 | T | 특수 이동 구간 | 사다리·기어가기·매달리기 시작점, 도착 오프셋, 상호작용 폭 |
 | K | 황동/은색 열쇠 | 위치·활성 여부. 이동한 위치에 실제 획득 판정 반영 |
@@ -63,6 +68,15 @@ Play/Save 전에 에셋 경로와 타입, 기본 배치와의 호환성, 물리 
 문서는 버전, 기본 맵 ID, 안정적인 배치 ID, 원래 배치의 source 키, Transform과 컨텐츠 파라미터를 저장한다. 기본 맵을 다시 조립한 뒤 이 문서의 변경을 적용하는 형식이므로, 기본 맵 생성 코드를 크게 바꾸면 source 호환성도 검토해야 한다. 삭제한 원래 배치는 Enabled=false로 유지한다. 기존 객체를 복제하면 source 대신 templateSource에 기본 조립 참조를 저장하고 독립된 ID·Transform·설정을 기록한다. 복제된 숨기 테이블의 상호작용/파괴 상태와 물리 상자의 시작 포즈·체크포인트 상태도 게임에 연결한다. templateSource가 없는 기존 씬 파일도 그대로 읽으며, 복제 전 문서의 fingerprint는 유지한다. 파일은 임시 파일 작성 후 교체하며, 잘못된 파일을 읽으면 현재 문서를 교체하지 않는다.
 
 게임 체크포인트는 배치 저장과 별개다. 배치 내용의 fingerprint로 진행 저장을 구분하므로 다른 배치의 과거 위치가 적용되지 않는다. 테스트 플레이는 `Binaries/BabyDollSave/editor-test-<fingerprint>.json`, 일반 플레이는 `scene-<fingerprint>.json`을 사용한다. 기존 `checkpoint.json`은 덮어쓰지 않는다. 체크포인트는 플레이 도중 각 배치당 한 번 발동하며 사망 시 손·문·테이블·진행과 지정한 부활 위치/방향을 복원한다.
+
+## 플레이어와 스티치 모델 및 클립
+
+1. 왼쪽 **Asset browser**를 펼친다. 윈도우 탐색기의 `.gltf` 파일을 안내 문구나 에셋 목록에 놓거나 **Import glTF...**로 선택한다. 프로젝트 외부의 파일은 `Game/Content/BabyDoll/ImportedModels`에 복사된다. glTF가 참조하는 외부 BIN·텍스처는 원본 모델 폴더 또는 하위 폴더에 함께 둔다. 이미 `Game/Content` 안에 있는 모델은 그 경로를 사용한다.
+2. Asset browser에서 가져온 모델을 선택하고 상단 **Characters**를 연다. **Player** 또는 **Stitch** 탭에서 **Use selected browser model**을 누른다. 다른 캐릭터에 다른 모델을 쓰려면 창을 닫고 해당 모델을 선택한 뒤 다시 연다.
+3. 모델에 포함된 클립을 역할에 배정한다. 두 캐릭터 모두 `idle`, `walk`, `run`을 지정해야 한다. 드롭다운에는 재생 가능한 고유 이름만 표시된다. 선택 동작을 비우면 Idle을 쓰며, Player의 `jog`를 비우면 Walk와 Run으로 전환한다. 필요하면 외형 높이·방향·바닥 오프셋과 Player의 아이템 손 또는 Stitch의 잡힘 카메라 기준 노드를 조정한다.
+4. **Save characters**는 `Game/Content/BabyDoll/Config/Characters.json`에 저장한다. **Play scene**은 열린 에디터의 유효한 캐릭터 설정을 적용해 바로 테스트한다. 일반 게임 실행은 저장된 설정을 읽는다. **Restore default**를 누르고 저장하면 해당 캐릭터가 기본 외형으로 돌아간다.
+
+캐릭터 모델과 애니메이션은 같은 `.gltf`에 포함되어 있어야 한다. 이 가져오기 흐름은 외부 BIN을 사용하는 glTF를 지원한다.
 
 ## 검증
 

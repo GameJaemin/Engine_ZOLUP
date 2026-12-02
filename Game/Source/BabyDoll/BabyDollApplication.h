@@ -10,6 +10,8 @@
 #include "HeartComponent.h"
 #include "BabyDollAudio.h"
 #include "BabyDollAudioSystem.h"
+#include "CharacterContent.h"
+#include "ContextWorld.h"
 
 #include "IApplication.h"
 #include "ObjectID.h"
@@ -94,6 +96,10 @@ private:
 	GameObject* Box(const std::string& name, const Vector3& center, const Vector3& size, const Vector3& color, GameObject* parent = nullptr, bool collides = true);
 	bool BuildRoom();
 	bool BuildMonster();
+	bool LoadCharacterContent();
+	bool BuildPlayerCharacter();
+	void PresentPlayerCharacter(float deltaTime, float speed);
+	GameObject* GetPlayerHandAnchor(int hand);
 	bool BuildChapter();
 	void UseHand(int hand);
 	bool ReleaseLure();
@@ -126,6 +132,7 @@ private:
 	void RebuildContentPreview();
 	bool ApplyContentScene();
 	void DrawContentEditor();
+	bool RequestContentPlay();
 	void UpdateContentAudio();
 	void StopContentAudio();
 	void CheckContentCheckpoints();
@@ -154,7 +161,13 @@ private:
 	std::vector<bool> deletedTables = std::vector<bool>(2,false);
 	std::vector<bool> deletedLamps;
 	Engine* engine = nullptr;
-	std::unique_ptr<World> world;
+	ContextWorld world;
+	// 엔진이 소유하는 칸과 뷰포트다. 같은 엔진에 한 번만 만든다. 편집 미리보기 칸은 contentEditor->preview가 쓴다.
+	Engine* viewportEngine = nullptr;
+	WorldContext* mainWorldContext = nullptr;
+	WorldContext* previewWorldContext = nullptr;
+	void EnsureEngineViewports(Engine& inEngine);
+	friend class BabyDollViewport;
 	PrototypeConfig config;
 	BabyDollAudioSystem gameAudio;
 	BabyDollAudio audio;
@@ -180,6 +193,11 @@ private:
 	RearCameraComponent* rearView = nullptr;
 	CaughtCameraComponent* caughtCamera = nullptr;
 	VoxelDollComponent* doll = nullptr;
+	BabyDollCharacter playerCharacter, stitchCharacter;
+	PoseAnimatorComponent* playerAnimator = nullptr;
+	GameObject* playerHandAnchor = nullptr;
+	std::string_view playerAnimationRole, stitchAnimationRole;
+	float playerActionRemaining = 0.0f;
 	TraversalComponent* traversal = nullptr;
 	HandInventoryComponent* inventory = nullptr;
 	ObjectSoundComponent* objectSounds = nullptr;

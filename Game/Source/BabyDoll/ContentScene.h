@@ -44,6 +44,7 @@ struct ContentItem
 	ContentKind kind = ContentKind::Box;
 	ContentBehavior behavior = ContentBehavior::None;
 	std::string visualAsset;
+	std::string doorOpenWav, doorCloseWav;
 	Transform visualTransform;
 	Vector3 collisionOffset, entryPoint, hidePoint, exitPoint{0, 0, -230}, openOffset{0, 300, 0};
 	float interactionRadius = 200, openSeconds = 0.5f, openYaw = 0;

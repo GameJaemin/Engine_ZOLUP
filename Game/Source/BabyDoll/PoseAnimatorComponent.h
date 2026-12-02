@@ -16,7 +16,7 @@ class PoseAnimatorComponent final : public Component
 {
 public:
 	bool Initialize(std::shared_ptr<const Model> source, AnimationComponent& output);
-	bool Play(std::string_view name, float blendSeconds = 0.18f, bool loop = true, bool synchronizePhase = false);
+	bool Play(std::string_view name, float blendSeconds = 0.18f, bool loop = true, bool synchronizePhase = false, bool restart = false);
 	void Step(float deltaTime, float playbackRate = 1.0f);
 	std::string_view GetClipName() const;
 	bool TryGetNodeWorldPosition(std::string_view name, Vector3& position) const;

@@ -262,7 +262,7 @@ void BabyDollApplication::DrawPanel()
 	ImGui::SetNextWindowSize(ImVec2(355.0f, 0.0f), ImGuiCond_Always);
 	ImGui::SetNextWindowSizeConstraints(ImVec2(355.0f, 100.0f), ImVec2(355.0f, (std::max)(200.0f, viewport->WorkSize.y - 120.0f)));
 	ImGui::SetNextWindowBgAlpha(0.94f);
-	ImGui::Begin("Exhibition escape", nullptr, ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse);
+	ImGui::Begin("BabyDoll | Exhibition escape", nullptr, ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse);
 	if (progress.stage == EscapeStage::Cleared)
 	{
 		ImGui::TextColored(ImVec4(0.4f, 1.0f, 0.7f, 1.0f), "YOU ESCAPED");
@@ -274,9 +274,6 @@ void BabyDollApplication::DrawPanel()
 		return;
 	}
 	ImGui::TextWrapped("One body. Two players. Explore the exhibition and reach the hidden elevator upstairs.");
-	ImGui::TextWrapped("GRAYBOX WALKTHROUGH: arrival > exhibition loop > key gallery > locked gate > upper gallery. Slow steps stay quiet; tables and the low passage offer escape routes.");
-	ImGui::TextWrapped("Listen for footsteps and low growls to locate the creature. Turn the view to judge its direction.");
-	ImGui::TextWrapped("Use the noise ring, threat cue, lights and rear CCTV to read danger. Space makes a loud distraction.");
 	ImGui::Separator();
 	if (inspect)
 	{
@@ -293,10 +290,6 @@ void BabyDollApplication::DrawPanel()
 		}
 	}
 	ImGui::SeparatorText("Play mode");
-	if(ImGui::Button("Layout overview (for review)",ImVec2(-1.0f,28.0f)))
-	{
-		grayboxReview=true; paused=true; inspect=false; SetCaptured(false);
-	}
 	const bool wasSolo = soloControls;
 	if (ImGui::RadioButton("Single player (S / D)", soloControls)) { soloControls = true; }
 	if (ImGui::RadioButton("Co-op (S / period)", !soloControls)) { soloControls = false; }
@@ -305,12 +298,6 @@ void BabyDollApplication::DrawPanel()
 		freeMove = false;
 		pending = {};
 	}
-	if (ImGui::CollapsingHeader("Controls guide"))
-	{
-		ImGui::TextWrapped(soloControls ? "Alternate S and D. Right click to interact; hold to hide or hang." :
-			"P1: S for the left foot, T to interact. P2: period for the right foot, mouse to look. Hold T to hide or hang.");
-	}
-	if (ImGui::Button("Edit scene", ImVec2(-1.0f, 30.0f))) { SetCaptured(false); contentEditor->editing=true; contentEditor->rebuild=true; contentEditor->beginTest=false; }
 	if (ImGui::Button(inspect || gameTime == 0.0f ? "Begin escape" : "Continue", ImVec2(-1.0f, 36.0f)))
 	{
 		if (inspect) { ResetRun(); }
@@ -318,13 +305,29 @@ void BabyDollApplication::DrawPanel()
 		inspect = paused = false;
 		SetCaptured(true);
 	}
+	if (ImGui::Button("Edit scene", ImVec2(-1.0f, 30.0f))) { SetCaptured(false); contentEditor->editing=true; contentEditor->rebuild=true; contentEditor->beginTest=false; }
 	if (gameTime > 0.0f && ImGui::Button("Restart from entrance", ImVec2(-1.0f, 28.0f))) { ResetRun(); inspect = paused = false; SetCaptured(true); }
+	if (ImGui::CollapsingHeader("Controls guide"))
+	{
+		ImGui::TextWrapped(soloControls ? "Alternate S and D. Right click to interact; hold to hide or hang." :
+			"P1: S for the left foot, T to interact. P2: period for the right foot, mouse to look. Hold T to hide or hang.");
+		ImGui::TextWrapped("GRAYBOX WALKTHROUGH: arrival > exhibition loop > key gallery > locked gate > upper gallery. Slow steps stay quiet; tables and the low passage offer escape routes.");
+		ImGui::TextWrapped("Listen for footsteps and low growls to locate the creature. Turn the view to judge its direction.");
+		ImGui::TextWrapped("Use the noise ring, threat cue, lights and rear CCTV to read danger. Space makes a loud distraction.");
+	}
 	if (ImGui::CollapsingHeader("Settings / Quit"))
 	{
 		ImGui::SliderFloat("Mouse sensitivity", &config.mouseSensitivity, 0.03f, 0.30f, "%.2f");
 		if (ImGui::Button("Quit game")) { PostQuitMessage(0); }
 	}
 	if (!ImGui::CollapsingHeader("Developer tools")) { ImGui::End(); return; }
+	if (ImGui::Button("Layout overview (for review)", ImVec2(-1.0f, 28.0f)))
+	{
+		grayboxReview = true;
+		paused = true;
+		inspect = false;
+		SetCaptured(false);
+	}
 	if (progress.stage != EscapeStage::Cleared && ImGui::Button("Preview jumpscare", ImVec2(-1.0f, 28.0f))) { previewCaughtRequested = true; }
 	if (!inspect && ImGui::Button("Model preview", ImVec2(-1.0f, 28.0f)))
 	{
@@ -346,7 +349,8 @@ void BabyDollApplication::DrawPanel()
 	ImGui::Checkbox("Preview CCTV (debug)", &previewRear);
 	ImGui::SliderFloat("CCTV saturation", &config.rearSaturation, 0.0f, 1.0f, "%.2f");
 	ImGui::Checkbox("Proximity lamps", &lightsEnabled);
-	ImGui::Checkbox("Voxel Stitches / imported Scissorman",&useVoxelStitch);
+	if (stitchCharacter.IsCustom()) { ImGui::TextUnformatted("Stitch uses the authored character model."); }
+	else { ImGui::Checkbox("Voxel Stitches / imported Scissorman", &useVoxelStitch); }
 	if(ImGui::TreeNode("Feature test positions"))
 	{
 		if(ImGui::Button("Ladder bottom")) {TeleportForTest({1700.0f,0.0f,400.0f});}
@@ -439,6 +443,8 @@ void BabyDollApplication::OnGui()
 		ImGui::Text("Hearing  foot %.0f | final %.0f cm", footRadius, soundRadius);
 		ImGui::Text("StitchBrain  %s | %.2f s", PrototypeMath::StateName(brain->GetState()), brain->GetStateTime());
 		ImGui::Text("Action %d | path nodes %zu", static_cast<int>(brain->GetAction()), brain->GetPath().size());
+		if (playerAnimator) { ImGui::Text("Player clip: %s", std::string(playerAnimator->GetClipName()).c_str()); }
+		if (stitchCharacter.IsCustom()) { ImGui::Text("Stitch clip: %s", std::string(animator->GetClipName()).c_str()); }
 		ImGui::Text("OrbitCamera  FOV %.1f", orbit->GetFov());
 		ImGui::Text("RearView  %s | hold %.2f", rearView->IsVisible() ? "active" : "off", rearView->GetRemaining());
 		int darkCount = 0;

@@ -34,10 +34,13 @@
 #include "Component/TransformComponent.h"
 #include "Core/Log.h"
 #include "Engine.h"
+#include "Viewport.h"
+#include "WorldContext.h"
 #include "GameObject.h"
 #include "Input/InputState.h"
 #include "Input/Key.h"
 #include "Mesh/StaticMesh.h"
+#include "Paths.h"
 #include "Prefab/Prefab.h"
 #include "Renderer/Material.h"
 #include "Renderer/RenderScene.h"
@@ -45,13 +48,24 @@
 #include "World.h"
 
 #include <imgui.h>
+#include <rapidjson/document.h>
+#include <rapidjson/prettywriter.h>
+#include <rapidjson/stringbuffer.h>
 
 #include <cstdio>
 #include <algorithm>
+#include <fstream>
+#include <iterator>
 #include <limits>
 
 namespace
 {
+	bool CharacterModelPath(const std::string& value)
+	{
+		return value.starts_with("Game/Content/") && value.ends_with(".gltf") &&
+			value.find("..") == std::string::npos && value.find_first_of("\\:") == std::string::npos &&
+			value.find('\0') == std::string::npos;
+	}
 	std::vector<ObjectID> SnapshotObjects(const World& world)
 	{
 		std::vector<ObjectID> ids;for(const auto& object:world.GetGameObjects())ids.push_back(object->GetObjectID());return ids;
@@ -260,10 +274,278 @@ bool BabyDollApplication::BuildRoom()
 	return doorVisual && escapeVisual;
 }
 
+namespace
+{
+	bool ValidateCharacterModel(const Model& model, const BabyDollCharacter& character, const std::string& name)
+	{
+		for (const auto& [role, clip] : character.clips)
+		{
+			if (std::count_if(model.animations.begin(), model.animations.end(),
+				[&](const auto& animation) { return animation->GetName() == clip && animation->duration > 0.0f; }) == 1) { continue; }
+			Log::Write(LogLevel::Error, "BabyDoll Character", name + ": " + role + " requires one playable clip named " + clip);
+			return false;
+		}
+		if (!character.anchorNode.empty() && std::count_if(model.sceneNodes.begin(), model.sceneNodes.end(),
+			[&](const auto& node) { return node.name == character.anchorNode; }) != 1)
+		{
+			Log::Write(LogLevel::Error, "BabyDoll Character", name + ": missing or ambiguous anchor " + character.anchorNode);
+			return false;
+		}
+		return true;
+	}
+
+	void LogCharacter(const BabyDollCharacter& character, const std::string& name)
+	{
+		Log::Write(LogLevel::Info, "BabyDoll Character", name + " model: " + character.modelPath);
+		for (const auto& [role, clip] : character.clips)
+			Log::Write(LogLevel::Info, "BabyDoll Character", name + " " + role + " -> " + clip);
+	}
+
+	std::pair<Vector3, Vector3> CharacterBounds(const Model& model)
+	{
+		Vector3 minimum{1e9f, 1e9f, 1e9f}, maximum{-1e9f, -1e9f, -1e9f};
+		for (const auto& node : model.sceneNodes)
+		{
+			if (!node.mesh) { continue; }
+			Matrix4x4 matrix = node.localTransform.ToMatrix();
+			for (auto parent = node.parent; parent; parent = model.sceneNodes[*parent].parent)
+				matrix = matrix * model.sceneNodes[*parent].localTransform.ToMatrix();
+			for (const auto& vertex : model.meshes[*node.mesh]->vertices)
+			{
+				const auto p = ModelPoint(vertex.position, matrix);
+				minimum = {(std::min)(minimum.x, p.x), (std::min)(minimum.y, p.y), (std::min)(minimum.z, p.z)};
+				maximum = {(std::max)(maximum.x, p.x), (std::max)(maximum.y, p.y), (std::max)(maximum.z, p.z)};
+			}
+		}
+		return {minimum, maximum};
+	}
+}
+
+bool LoadBabyDollCharacters(const std::filesystem::path& path, BabyDollCharacters& characters)
+{
+	BabyDollCharacters candidate;
+	std::error_code error;
+	if (!std::filesystem::exists(path, error))
+	{
+		if (!error) { characters = {}; }
+		return !error;
+	}
+	std::ifstream file(path, std::ios::binary);
+	const std::string json((std::istreambuf_iterator<char>(file)), {});
+	rapidjson::Document doc;
+	if (doc.Parse(json.c_str()).HasParseError() || !doc.IsObject() || !doc.HasMember("version")
+		|| !doc["version"].IsInt() || doc["version"].GetInt() != 1) { return false; }
+	const auto read = [&](const char* name, BabyDollCharacter& character, bool stitch)
+	{
+		const auto roles = BabyDollCharacterRoles(stitch);
+		if (!doc.HasMember(name)) { return true; }
+		const auto& row = doc[name];
+		if (!row.IsObject() || !row.HasMember("model") || !row["model"].IsString()
+			|| !row.HasMember("clips") || !row["clips"].IsObject()) { return false; }
+		character.modelPath.assign(row["model"].GetString(), row["model"].GetStringLength());
+		if (!CharacterModelPath(character.modelPath)) { return false; }
+		const auto& bindings = row["clips"];
+		for (auto clip = bindings.MemberBegin(); clip != bindings.MemberEnd(); ++clip)
+		{
+			const std::string role = clip->name.GetString();
+			if (std::find(roles.begin(), roles.end(), role) == roles.end() || !clip->value.IsString()
+				|| clip->value.GetStringLength() == 0 || !character.clips.emplace(role, clip->value.GetString()).second) { return false; }
+		}
+		for (const char* required : {"idle", "walk", "run"})
+			if (!character.clips.contains(required)) { return false; }
+		if (row.HasMember("anchor"))
+		{
+			if (!row["anchor"].IsString()) { return false; }
+			character.anchorNode = row["anchor"].GetString();
+		}
+		const auto number = [&](const char* key, float& target, float low, float high)
+		{
+			if (!row.HasMember(key) || !row[key].IsNumber()) { return false; }
+			target = row[key].GetFloat();
+			return std::isfinite(target) && target >= low && target <= high;
+		};
+		return number("height", character.height, 10, 2000) && number("yaw", character.yaw, -360, 360)
+			&& number("groundOffset", character.groundOffset, -500, 500);
+	};
+	if (!read("player", candidate.player, false) || !read("stitch", candidate.stitch, true)) { return false; }
+	characters = std::move(candidate);
+	return true;
+}
+
+bool ValidateBabyDollCharacters(const BabyDollCharacters& characters, std::string& error)
+{
+	for (const bool stitch : {false, true})
+	{
+		const auto& character = stitch ? characters.stitch : characters.player;
+		if (!character.IsCustom()) { continue; }
+		const std::string name = stitch ? "Stitch" : "Player";
+		if (!CharacterModelPath(character.modelPath) ||
+			!(character.height >= 10 && character.height <= 2000 &&
+			  character.yaw >= -360 && character.yaw <= 360 &&
+			  character.groundOffset >= -500 && character.groundOffset <= 500))
+		{
+			error = name + ": invalid glTF path or visual dimensions.";
+			return false;
+		}
+		const auto model = AssetManager::Get().LoadModel(character.modelPath);
+		const auto bounds = model ? CharacterBounds(*model) : std::pair<Vector3, Vector3>{};
+		if (!model || !(bounds.second.y - bounds.first.y > 0.001f))
+		{
+			error = name + ": model could not be loaded or has no visible height.";
+			return false;
+		}
+		const auto roles = BabyDollCharacterRoles(stitch);
+		if (!character.clips.contains("idle") || !character.clips.contains("walk") || !character.clips.contains("run"))
+		{
+			error = name + ": assign the required Idle, Walk and Run clips.";
+			return false;
+		}
+		for (const auto& [role, clip] : character.clips)
+		{
+			if (std::find(roles.begin(), roles.end(), role) == roles.end() || clip.empty() ||
+				std::count_if(model->animations.begin(), model->animations.end(),
+					[&](const auto& animation) { return animation->GetName() == clip && animation->duration > 0.0f; }) != 1)
+			{
+				error = name + ": select a playable clip for " + role + ".";
+				return false;
+			}
+		}
+		if (!character.anchorNode.empty() && std::count_if(model->sceneNodes.begin(), model->sceneNodes.end(),
+			[&](const auto& node) { return node.name == character.anchorNode; }) != 1)
+		{
+			error = name + ": choose a unique anchor node.";
+			return false;
+		}
+	}
+	error.clear();
+	return true;
+}
+
+bool SaveBabyDollCharacters(const std::filesystem::path& path, const BabyDollCharacters& characters, std::string& error)
+{
+	if (!ValidateBabyDollCharacters(characters, error)) { return false; }
+	rapidjson::StringBuffer json;
+	rapidjson::PrettyWriter writer(json);
+	const auto save = [&](const char* name, const BabyDollCharacter& character, bool stitch)
+	{
+		if (!character.IsCustom()) { return; }
+		writer.Key(name);
+		writer.StartObject();
+		writer.Key("model"); writer.String(character.modelPath.c_str());
+		writer.Key("height"); writer.Double(character.height);
+		writer.Key("yaw"); writer.Double(character.yaw);
+		writer.Key("groundOffset"); writer.Double(character.groundOffset);
+		writer.Key("anchor"); writer.String(character.anchorNode.c_str());
+		writer.Key("clips");
+		writer.StartObject();
+		for (const char* role : BabyDollCharacterRoles(stitch))
+		{
+			if (const auto it = character.clips.find(role); it != character.clips.end())
+			{
+				writer.Key(role); writer.String(it->second.c_str());
+			}
+		}
+		writer.EndObject();
+		writer.EndObject();
+	};
+	writer.StartObject();
+	writer.Key("version"); writer.Int(1);
+	save("player", characters.player, false);
+	save("stitch", characters.stitch, true);
+	writer.EndObject();
+	const auto temporary = path.wstring() + L"." + std::to_wstring(GetCurrentProcessId()) + L".tmp";
+	std::ofstream output(temporary, std::ios::binary | std::ios::trunc);
+	output.write(json.GetString(), json.GetSize());
+	output.close();
+	if (!output || !MoveFileExW(temporary.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+	{
+		std::error_code ignored;
+		std::filesystem::remove(temporary, ignored);
+		error = "Could not save Characters.json.";
+		return false;
+	}
+	return true;
+}
+
+bool BabyDollApplication::LoadCharacterContent()
+{
+	BabyDollCharacters characters;
+	if (contentEditor && contentEditor->testing && contentEditor->characterDraft)
+	{
+		characters = *contentEditor->characterDraft;
+	}
+	else
+	{
+		std::filesystem::path path;
+		if (!Paths::GetAbsolutePath("Game/Content/BabyDoll/Config/Characters.json", path) ||
+			!LoadBabyDollCharacters(path, characters)) { return false; }
+	}
+	playerCharacter = std::move(characters.player);
+	stitchCharacter = std::move(characters.stitch);
+	return true;
+}
+
+bool BabyDollApplication::BuildPlayerCharacter()
+{
+	const auto model = AssetManager::Get().LoadModel(playerCharacter.modelPath);
+	if (!model || !ValidateCharacterModel(*model, playerCharacter, "Player")) { return false; }
+	const auto [minimum, maximum] = CharacterBounds(*model);
+	if (maximum.y - minimum.y < 0.001f) { return false; }
+	const float scale = playerCharacter.height / (maximum.y - minimum.y);
+	Transform transform;
+	transform.position = {-0.5f * (minimum.x + maximum.x) * scale, -minimum.y * scale + playerCharacter.groundOffset,
+		-0.5f * (minimum.z + maximum.z) * scale};
+	transform.scale = {scale, scale, scale};
+	transform.rotation = Quaternion::CreateFromEulerAngles({0, playerCharacter.yaw, 0});
+	auto* visual = InstantiateModel(*world, model, {}, {std::string("Authored Player model"), transform});
+	if (!visual || !visual->SetParent(playerVisual)) { return false; }
+	auto* animation = visual->GetComponent<AnimationComponent>();
+	if (!animation) { return false; }
+	playerAnimator = Attach<PoseAnimatorComponent>(*visual);
+	if (!playerAnimator->Initialize(model, *animation) || !playerAnimator->Play(playerCharacter.Clip("idle"), 0)) { return false; }
+	playerHandAnchor = world->CreateGameObject("Authored player hand anchor", {});
+	if (!playerHandAnchor || !playerHandAnchor->SetParent(playerObject)) { return false; }
+	playerHandAnchor->GetComponent<TransformComponent>()->SetPosition({31, 76, 0});
+	LogCharacter(playerCharacter, "Player");
+	return true;
+}
+
+GameObject* BabyDollApplication::GetPlayerHandAnchor(int hand)
+{
+	return playerHandAnchor ? playerHandAnchor : doll->GetHandAnchor(hand);
+}
+
+void BabyDollApplication::PresentPlayerCharacter(float deltaTime, float speed)
+{
+	const auto mode = player->GetMode();
+	std::string_view role = speed < 15.0f ? "idle" : speed >= 480.0f ? "run" : speed >= 300.0f && playerCharacter.clips.contains("jog") ? "jog" : "walk";
+	bool loop = true;
+	if (mode == PlayerMode::Caught) { role = "caught"; loop = false; }
+	else if (mode == PlayerMode::Hidden || mode == PlayerMode::Exiting) { role = "hide"; }
+	else if (mode == PlayerMode::Hanging) { role = "hang"; }
+	else if (mode == PlayerMode::Ladder) { role = "ladder"; }
+	else if (mode == PlayerMode::Crawling) { role = "crawl"; }
+	else if (player->IsStumbling() || mode == PlayerMode::Fallen) { role = "stumble"; loop = false; }
+	else if (playerActionRemaining > 0 && playerCharacter.clips.contains("interact")) { role = "interact"; loop = false; }
+	playerActionRemaining = (std::max)(0.0f, playerActionRemaining - deltaTime);
+	if (!playerCharacter.clips.contains(std::string(role))) { role = "idle"; loop = true; }
+	const bool locomotion = role == "walk" || role == "jog" || role == "run";
+	const bool previousLocomotion = playerAnimationRole == "walk" || playerAnimationRole == "jog" || playerAnimationRole == "run";
+	playerAnimator->Play(playerCharacter.Clip(role), 0.15f, loop, locomotion && previousLocomotion, !loop && role != playerAnimationRole);
+	playerAnimationRole = role;
+	playerAnimator->Step(deltaTime);
+	Vector3 worldAnchor;
+	Matrix4x4 inverse;
+	if (!playerCharacter.anchorNode.empty() && playerAnimator->TryGetNodeWorldPosition(playerCharacter.anchorNode, worldAnchor)
+		&& playerObject->GetComponent<TransformComponent>()->GetWorldMatrix().GetAffineInverse(inverse))
+		playerHandAnchor->GetComponent<TransformComponent>()->SetPosition(inverse.TransformPoint(worldAnchor));
+}
+
 bool BabyDollApplication::BuildMonster()
 {
-	monsterModel = AssetManager::Get().LoadModel("Game/Content/BabyDoll/Scissorman/Scissorman.gltf");
+	monsterModel = AssetManager::Get().LoadModel(stitchCharacter.IsCustom() ? stitchCharacter.modelPath : "Game/Content/BabyDoll/Scissorman/Scissorman.gltf");
 	if (!monsterModel) { return false; }
+	if (stitchCharacter.IsCustom() && !ValidateCharacterModel(*monsterModel, stitchCharacter, "Stitch")) { return false; }
 	monsterObject = world->CreateGameObject("SCISSORMAN", {});
 	if (!monsterObject) { return false; }
 	brain = Attach<StitchBrainComponent>(*monsterObject);
@@ -285,10 +567,12 @@ bool BabyDollApplication::BuildMonster()
 	AnimationComponent* animation = monsterVisual->GetComponent<AnimationComponent>();
 	if (!animation) { return false; }
 	animator = Attach<PoseAnimatorComponent>(*monsterVisual);
-	if (!animator->Initialize(monsterModel, *animation) || !animator->Play("Scissorman_Idle", 0.0f)) { return false; }
+	const auto idle = stitchCharacter.IsCustom() ? stitchCharacter.Clip("idle") : std::string_view("Scissorman_Idle");
+	if (!animator->Initialize(monsterModel, *animation) || !animator->Play(idle, 0.0f)) { return false; }
+	inspectClip = 0;
 	for (std::size_t index = 0; index < monsterModel->animations.size(); ++index)
 	{
-		if (monsterModel->animations[index]->GetName() == "Scissorman_Idle") { inspectClip = static_cast<int>(index); }
+		if (monsterModel->animations[index]->GetName() == idle) { inspectClip = static_cast<int>(index); }
 	}
 	Vector3 minimum{ 1e9f, 1e9f, 1e9f };
 	Vector3 maximum{ -1e9f, -1e9f, -1e9f };
@@ -306,7 +590,7 @@ bool BabyDollApplication::BuildMonster()
 		}
 	}
 	if (maximum.y - minimum.y < 0.001f) { return false; }
-	monsterScale = 296.0f / (maximum.y - minimum.y);
+	monsterScale = (stitchCharacter.IsCustom() ? stitchCharacter.height : 296.0f) / (maximum.y - minimum.y);
 	monsterFloorOffset = -minimum.y * monsterScale;
 	monsterVisual->GetComponent<TransformComponent>()->SetScale({ monsterScale, monsterScale, monsterScale });
 	monsterVisual->GetComponent<TransformComponent>()->SetPosition({ -(minimum.x + maximum.x) * 0.5f * monsterScale, monsterFloorOffset, -(minimum.z + maximum.z) * 0.5f * monsterScale });
@@ -323,6 +607,7 @@ bool BabyDollApplication::BuildMonster()
 		std::vector<Matrix4x4> bones;
 		if (!skin || !meshComponent || !meshComponent->GetStaticMesh() || !skin->CalculateBoneMatrices(bones)) { continue; }
 		const StaticMesh& mesh = *meshComponent->GetStaticMesh();
+		if (mesh.skinWeights.size() != mesh.vertices.size()) { continue; }
 		const Matrix4x4 matrix = object->GetComponent<TransformComponent>()->GetWorldMatrix();
 		for (std::size_t vertex = 0; vertex < mesh.vertices.size(); ++vertex)
 		{
@@ -342,7 +627,55 @@ bool BabyDollApplication::BuildMonster()
 		offset.y -= posedMinimumY;
 		visualTransform->SetPosition(offset);
 	}
+	if (stitchCharacter.IsCustom())
+	{
+		auto* visualTransform = monsterVisual->GetComponent<TransformComponent>();
+		visualTransform->SetPosition(visualTransform->GetPosition() + Vector3{0, stitchCharacter.groundOffset, 0});
+		LogCharacter(stitchCharacter, "Stitch");
+	}
 	return true;
+}
+
+// 엔진은 Viewport가 가리키는 WorldContext의 World만 그린다. 기존 GetRenderRequest 결과를 그 형식으로 옮긴다.
+// 칸의 자동 갱신은 꺼 두고(SetRunning(false)) 지금처럼 이 앱이 직접 고정 스텝으로 Tick과 물리를 돌린다.
+class BabyDollViewport final : public Viewport
+{
+public:
+	explicit BabyDollViewport(BabyDollApplication& inApp) : app(inApp) {}
+
+	bool BuildSceneView(SceneView& view) override
+	{
+		WorldContext* context = GetWorldContext();
+		World* shown = context != nullptr ? context->GetWorld() : nullptr;
+		if (shown == nullptr) { return false; }
+		std::optional<SceneRenderRequest> request = app.GetRenderRequest();
+		// 앱이 이번 프레임에 고른 장면(편집 미리보기 또는 플레이 World)이 이 뷰포트의 World일 때만 그린다.
+		if (!request.has_value() || &request->scene.get() != &shown->GetRenderScene()) { return false; }
+		view.camera = request->camera;
+		view.saturation = request->saturation;
+		view.postProcessPasses = std::move(request->postProcessPasses);
+		view.debugDraws = std::move(request->debugDraws);
+		return true;
+	}
+
+private:
+	BabyDollApplication& app;
+};
+
+void BabyDollApplication::EnsureEngineViewports(Engine& inEngine)
+{
+	// 엔진에는 뷰포트를 떼는 API가 없으므로 같은 엔진에는 한 번만 만든다. 에디터 재구성(OnShutdown→OnInitialize)도 재사용한다.
+	if (viewportEngine == &inEngine) { return; }
+	viewportEngine = &inEngine;
+	previewWorldContext = &inEngine.CreateWorldContext();
+	mainWorldContext = &inEngine.CreateWorldContext();
+	previewWorldContext->SetRunning(false);
+	mainWorldContext->SetRunning(false);
+	// 엔진은 장면을 만든 첫 뷰포트만 그린다. 편집 중이면 미리보기, 아니면 플레이 World가 그려진다.
+	inEngine.AddViewport(std::make_unique<BabyDollViewport>(*this)).SetWorldContext(previewWorldContext);
+	inEngine.AddViewport(std::make_unique<BabyDollViewport>(*this)).SetWorldContext(mainWorldContext);
+	world.Bind(mainWorldContext);
+	if (contentEditor) { contentEditor->preview.Bind(previewWorldContext); }
 }
 
 bool BabyDollApplication::OnInitialize(Engine& inEngine)
@@ -362,8 +695,11 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 		config.lureDuration = tuning.lureDuration;
 		config.approachRoarDistance = tuning.approachRoarDistance;
 	}
+	layout = {};
 	if (!LoadEscapeLayout(layout)) { Log::Write(LogLevel::Error, "BabyDoll", "Invalid or missing Escape.json"); return false; }
-	visualYawOffset = config.monsterVisualYawOffset;
+	if (!LoadCharacterContent()) { Log::Write(LogLevel::Error, "BabyDoll", "Invalid Characters.json"); return false; }
+	visualYawOffset = stitchCharacter.IsCustom() ? stitchCharacter.yaw : config.monsterVisualYawOffset;
+	EnsureEngineViewports(inEngine);
 	world = std::make_unique<World>();
 	boxModel = AssetManager::Get().LoadModel("Game/Content/BabyDoll/Geometry/Box.gltf");
 	ringModel = AssetManager::Get().LoadModel("Game/Content/BabyDoll/Geometry/Ring.gltf");
@@ -407,8 +743,15 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 	if (!world->SetActiveCamera(camera)) { Log::Write(LogLevel::Error, "BabyDoll", "Active camera registration failed"); return false; }
 	playerVisual = world->CreateGameObject("Voxel teddy visual", {});
 	if (!playerVisual || !playerVisual->SetParent(playerObject)) { return false; }
-	doll = Attach<VoxelDollComponent>(*playerVisual);
-	if (!doll->Initialize()) { Log::Write(LogLevel::Error, "BabyDoll", "Voxel teddy assets could not be loaded"); return false; }
+	if (playerCharacter.IsCustom())
+	{
+		if (!BuildPlayerCharacter()) { Log::Write(LogLevel::Error, "BabyDoll", "Authored player construction failed"); return false; }
+	}
+	else
+	{
+		doll = Attach<VoxelDollComponent>(*playerVisual);
+		if (!doll->Initialize()) { Log::Write(LogLevel::Error, "BabyDoll", "Voxel teddy assets could not be loaded"); return false; }
+	}
 	carriedKeyVisual = world->CreateGameObject("Carried brass key",{});
 	if (!carriedKeyVisual||!carriedKeyVisual->SetParent(playerVisual)) { return false; }
 	Box("Held brass shaft",{0.0f,0.0f,0.0f},{8.0f,35.0f,8.0f},{0.95f,0.7f,0.15f},carriedKeyVisual,false);
@@ -482,7 +825,8 @@ void BabyDollApplication::ResetRun(bool clearSaved)
 	for (std::size_t k=0;k<lamps.size();++k) { if(k>=deletedLamps.size()||!deletedLamps[k])lamps[k]->Reset(); }
 	previousPlayerPosition = playerStart;
 	previousPlayerYaw = player->GetYaw();
-	doll->Reset(playerStart);
+	if (doll) { doll->Reset(playerStart); }
+	playerActionRemaining = 0;
 	previousMonsterPosition = monsterStart;
 	previousMonsterYaw = brain->GetYaw();
 	monsterAnimationSpeed = 0.0f;
@@ -521,14 +865,14 @@ void BabyDollApplication::ApplyProgressVisuals()
 	const float carried = inventory->Contains(1) ? 1.0f : 0.001f;
 	carriedKeyVisual->GetComponent<TransformComponent>()->SetScale({carried, carried, carried});
 	const int brassHand = inventory->Get(0) == 1 ? 0 : 1;
-	if(GameObject* hand=doll->GetHandAnchor(brassHand)) {carriedKeyVisual->SetParent(hand);}
+	if(GameObject* hand=GetPlayerHandAnchor(brassHand)) {carriedKeyVisual->SetParent(hand);}
 	carriedKeyVisual->GetComponent<TransformComponent>()->SetPosition({0.0f,-32.0f,12.0f});
 	const bool silver = inventory->Get(0) == 2 || inventory->Get(1) == 2;
 	if (secondKeyVisual) { secondKeyVisual->GetComponent<TransformComponent>()->SetScale(silver ? Vector3{0.001f,0.001f,0.001f} : Vector3{1.0f,1.0f,1.0f}); }
 	if (secondCarriedKey)
 	{
 		secondCarriedKey->GetComponent<TransformComponent>()->SetScale(silver ? Vector3{1.0f,1.0f,1.0f} : Vector3{0.001f,0.001f,0.001f});
-		if(GameObject* hand=doll->GetHandAnchor(inventory->Get(0)==2?0:1)) {secondCarriedKey->SetParent(hand);}
+		if(GameObject* hand=GetPlayerHandAnchor(inventory->Get(0)==2?0:1)) {secondCarriedKey->SetParent(hand);}
 		secondCarriedKey->GetComponent<TransformComponent>()->SetPosition({0.0f,-32.0f,12.0f});
 	}
 }
@@ -563,7 +907,8 @@ void BabyDollApplication::RestoreCheckpoint()
 	pending = {};
 	previousPlayerPosition = checkpoint.playerPosition;
 	previousPlayerYaw = player->GetYaw();
-	doll->Reset(checkpoint.playerPosition);
+	if (doll) { doll->Reset(checkpoint.playerPosition); }
+	playerActionRemaining = 0;
 	monsterAnimationSpeed = 0.0f;
 	monsterLocomoting = false;
 	ApplyTableVisuals();
@@ -592,12 +937,11 @@ int BabyDollApplication::FindObjectiveInteraction() const
 	const int selected=FindEscapeInteraction(progress, layout, space, player->GetPosition(), player->GetMode(), orbit->GetYaw(), doorObstacle);
 	if(selected==1 && brassKeyEnabled) {return 1;}
 	if(!doorEnabled)return 0;
-	const auto bounds=layout.Door();
 	const Vector3 position=player->GetPosition();
-	const Vector3 nearest{std::clamp(position.x,bounds.minimum.x,bounds.maximum.x),0.0f,std::clamp(position.z,bounds.minimum.z,bounds.maximum.z)};
+	const Vector3 nearest=layout.ClosestDoorPoint(position);
 	const Vector3 delta=nearest-position;
 	const float distance=PrototypeMath::Distance(position,nearest);
-	if(std::abs(position.y)>80.0f||distance>layout.interactionDistance) {return 0;}
+	if(std::abs(position.y-layout.doorPosition.y)>80.0f||distance>layout.interactionDistance) {return 0;}
 	if(distance>30.0f&&(delta/distance).Dot(PrototypeMath::Direction(orbit->GetYaw()))<0.15f) {return 0;}
 	if(distance>1.0f&&space.CameraDistance(position+Vector3{0.0f,65.0f,0.0f},delta/distance,distance,0.0f,doorObstacle)<distance-5.0f) {return 0;}
 	return exitDoor->state.locked?3:exitDoor->state.targetOpen?4:2;
@@ -628,7 +972,7 @@ void BabyDollApplication::BeginCaught()
 {
 	if (player->GetMode() == PlayerMode::Caught) { return; }
 	caughtCamera->Begin(brain->GetPosition(), player->GetPosition(), brain->GetYaw());
-	if(useVoxelStitch)
+	if(useVoxelStitch && !stitchCharacter.IsCustom())
 	{
 		// 촉수 바깥의 구도가 벽에 막히면 가까운 방향부터 빈 구도를 찾는다.
 		const Vector3 origin=brain->GetPosition()+Vector3{0.0f,config.caughtTentacleAimHeight,0.0f};
@@ -652,7 +996,7 @@ void BabyDollApplication::BeginCaught()
 	pending = {};
 	rearView->Clear();
 	toastTime = 0.0f;
-	animator->Play("Scissorman_SimplesAttack", 0.06f, false);
+	animator->Play(stitchCharacter.IsCustom() ? stitchCharacter.Clip("catch") : "Scissorman_SimplesAttack", 0.06f, false, false, true);
 }
 
 void BabyDollApplication::Interact()
@@ -933,7 +1277,9 @@ void BabyDollApplication::Present(float deltaTime)
 	playerFillTransform->SetPosition({0.0f, lowPose ? 86.0f : 138.0f, 0.0f});
 	playerFillLight->SetRange(lowPose ? 125.0f : 180.0f);
 	playerFillLight->SetEnabled(!inspect && !grayboxReview && mode != PlayerMode::Caught);
-	doll->Present(playerPosition, traversal->IsActive()?traversal->GetSpeed():player->GetSpeed(), playerYaw, traversal->UsesFixedCamera()?playerYaw:orbit->GetYaw(), mode, paused ? 0.0f : deltaTime, config,
+	const float playerSpeed = traversal->IsActive() ? traversal->GetSpeed() : player->GetSpeed();
+	if (playerAnimator) { PresentPlayerCharacter(paused ? 0.0f : deltaTime, playerSpeed); }
+	else doll->Present(playerPosition, playerSpeed, playerYaw, traversal->UsesFixedCamera()?playerYaw:orbit->GetYaw(), mode, paused ? 0.0f : deltaTime, config,
 		std::clamp((heart->GetBPM()-90.0f)/30.0f,0.0f,1.0f),player->GetLastFoot(),traversal->GetLink()&&traversal->GetLink()->kind==TraversalKind::Crawl,
 		player->IsStumbling() ? (footErrorTime[1] - footErrorTime[0]) / 0.32f : 0.0f);
 	monsterObject->GetComponent<TransformComponent>()->SetPosition(monsterPosition);
@@ -958,18 +1304,28 @@ void BabyDollApplication::Present(float deltaTime)
 		if (monsterAnimationSpeed > 35.0f) { monsterLocomoting = true; }
 		else if (monsterAnimationSpeed < 15.0f) { monsterLocomoting = false; }
 		const StitchAction action = brain->GetAction();
-		const char* clip = !monsterLocomoting ? "Scissorman_Idle" : brain->GetState() == StitchState::Patrol ? "Scissorman_Walk" : "Scissorman_Run";
-		if (action == StitchAction::Smashing) { clip = "Scissorman_SimplesAttack"; }
-		if (action == StitchAction::Looking || action == StitchAction::Roaring) { clip = "Scissorman_ReactPlayer"; }
-		const std::string_view nextClip = clip;
-		const std::string_view previousClip = animator->GetClipName();
-		const bool locomotion = nextClip == "Scissorman_Walk" || nextClip == "Scissorman_Run";
-		const bool wasLocomotion = previousClip == "Scissorman_Walk" || previousClip == "Scissorman_Run";
-		animator->Play(clip, 0.22f, true, locomotion && wasLocomotion);
-		if (locomotion) { playbackRate = std::clamp(monsterAnimationSpeed / (nextClip == "Scissorman_Walk" ? config.patrolSpeed : config.chaseSpeed), 0.55f, 1.6f); }
+		std::string_view role = !monsterLocomoting ? "idle" : brain->GetState() == StitchState::Patrol ? "walk" : "run";
+		std::string_view clip = role == "idle" ? "Scissorman_Idle" : role == "walk" ? "Scissorman_Walk" : "Scissorman_Run";
+		if (action == StitchAction::Smashing) { role = "smash"; clip = "Scissorman_SimplesAttack"; }
+		if (action == StitchAction::Looking || action == StitchAction::Roaring)
+		{
+			role = action == StitchAction::Looking ? "look" : "roar";
+			clip = "Scissorman_ReactPlayer";
+		}
+		if (stitchCharacter.IsCustom())
+		{
+			if (!stitchCharacter.clips.contains(std::string(role))) { role = "idle"; }
+			clip = stitchCharacter.Clip(role);
+		}
+		const bool locomotion = role == "walk" || role == "run";
+		const bool wasLocomotion = stitchAnimationRole == "walk" || stitchAnimationRole == "run";
+		const bool loop = !stitchCharacter.IsCustom() || locomotion || role == "idle";
+		animator->Play(clip, 0.22f, loop, locomotion && wasLocomotion, !loop && role != stitchAnimationRole);
+		stitchAnimationRole = role;
+		if (locomotion) { playbackRate = std::clamp(monsterAnimationSpeed / (role == "walk" ? config.patrolSpeed : config.chaseSpeed), 0.55f, 1.6f); }
 	}
 	animator->Step(paused && !inspect ? 0.0f : deltaTime, playbackRate);
-	const bool voxelMonster=useVoxelStitch&&!inspect;
+	const bool voxelMonster=useVoxelStitch&&!inspect&&!stitchCharacter.IsCustom();
 	const float importedScale=voxelMonster?0.001f:monsterScale;
 	monsterVisual->GetComponent<TransformComponent>()->SetScale({importedScale,importedScale,importedScale});
 	const float stitchScale=voxelMonster?1.0f:0.001f;
@@ -996,7 +1352,9 @@ void BabyDollApplication::Present(float deltaTime)
 	{
 		Vector3 head;
 		// 곰돌이는 촉수와 벌어진 몸을 담고, 가져온 모델은 애니메이션 머리를 추적한다.
-		const std::optional<Vector3> face = voxelMonster ? std::optional<Vector3>{monsterPosition+Vector3{0.0f,config.caughtTentacleAimHeight,0.0f}+PrototypeMath::Direction(caughtCamera->GetFacingYaw())*35.0f} : (animator->TryGetNodeWorldPosition("Head2", head) || animator->TryGetNodeWorldPosition("Head", head))
+		const bool hasHead = (!stitchCharacter.anchorNode.empty() && animator->TryGetNodeWorldPosition(stitchCharacter.anchorNode, head))
+			|| animator->TryGetNodeWorldPosition("Head2", head) || animator->TryGetNodeWorldPosition("Head", head);
+		const std::optional<Vector3> face = voxelMonster ? std::optional<Vector3>{monsterPosition+Vector3{0.0f,config.caughtTentacleAimHeight,0.0f}+PrototypeMath::Direction(caughtCamera->GetFacingYaw())*35.0f} : hasHead
 			? std::optional<Vector3>{ head + Vector3{ 0.0f, 12.0f, 0.0f } } : std::nullopt;
 		const std::optional<CaughtCameraFraming> framing = voxelMonster ? std::optional<CaughtCameraFraming>{
 			CaughtCameraFraming{config.caughtTentacleDistance,config.caughtTentacleMinimumDistance,config.caughtTentacleFov,4.0f}} : std::nullopt;
@@ -1167,6 +1525,7 @@ std::optional<SceneRenderRequest> BabyDollApplication::GetRenderRequest()
 void BabyDollApplication::OnShutdown() noexcept
 {
 	StopContentAudio();
+	if (contentEditor) { contentEditor->DisableModelDrop(); }
 	if(contentEditor) { contentEditor->preview.reset();contentEditor->proxies.clear();contentEditor->bases.clear();contentEditor->gameplay.clear();contentEditor->runtimeRoots.clear(); }
 	authoringRoots.clear();contentBuildObjects.clear();doorEnabled=monsterPlaced=exitGoalEnabled=true;brassKeyEnabled=silverKeyEnabled=true;silverKeyPosition={1200,640,1200};deletedTables.assign(2,false);deletedLamps.clear();space=GameplaySpace{};
 	if (checkpointWriter) { checkpointWriter->Shutdown(); checkpointWriter.reset(); }
@@ -1178,6 +1537,9 @@ void BabyDollApplication::OnShutdown() noexcept
 	rearView = nullptr;
 	caughtCamera = nullptr;
 	doll = nullptr;
+	playerAnimator = nullptr;
+	playerHandAnchor = nullptr;
+	playerAnimationRole = stitchAnimationRole = {};
 	traversal=nullptr; inventory=nullptr; objectSounds=nullptr; exitDoor=nullptr; stitchVisual=nullptr; stitchVisualObject=nullptr;
 	caughtLight = nullptr;
 	monsterFrontLight = nullptr;
