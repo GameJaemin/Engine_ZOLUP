@@ -74,7 +74,7 @@ bool TraversalComponent::Begin(int index, PlayerMoveComponent& player, const Pro
 	slips = 0;
 	sinceFoot = 10.0f;
 	stamina = (std::min)(stamina,config.hangDuration);
-	floor = static_cast<int>(std::floor((entry.y + 1.0f) / 640.0f));
+	floor = config.FloorAt(entry.y);
 	player.SetMode(link.kind == TraversalKind::Ladder ? PlayerMode::Ladder : link.kind == TraversalKind::Crawl ? PlayerMode::Crawling : PlayerMode::Hanging);
 	if(link.kind==TraversalKind::Crawl)
 	{
@@ -89,7 +89,6 @@ bool TraversalComponent::Begin(int index, PlayerMoveComponent& player, const Pro
 bool TraversalComponent::Leave(PlayerMoveComponent& player, const GameplaySpace& space)
 {
 	if (!IsActive()) { return false; }
-	if(stumbleTime>0.0f) {return false;}
 	const TraversalLink& link = links[active];
 	Vector3 landing = link.kind == TraversalKind::Bar ? link.start : player.GetPosition();
 	// 통로 안에서는 해제해도 서지 않는다. 양 끝의 안전한 외부 지점에서만 이탈한다.
@@ -115,12 +114,19 @@ bool TraversalComponent::Leave(PlayerMoveComponent& player, const GameplaySpace&
 void TraversalComponent::Step(const PrototypeCommand& command, float deltaTime, const PrototypeConfig& config, const GameplaySpace& space, PlayerMoveComponent& player)
 {
 	mistake = false;
+	mistakeFoot = -1;
 	speed = 0.0f;
-	// 지상 회복 속도는 기획 미정이므로 추가하지 않는다. 새 판/복귀 때 용량을 초기화한다.
-	if (!IsActive()) { return; }
+	if (!IsActive())
+	{
+		if (player.GetMode() == PlayerMode::Moving)
+		{
+			stamina = (std::min)(config.hangDuration, stamina + config.gripRecoverRate * deltaTime);
+		}
+		return;
+	}
 	const TraversalLink& link = links[active];
 	if(link.kind==TraversalKind::Ladder) { player.SetYaw(link.ladderFacingYaw); }
-	if(stumbleTime>0.0f) {stumbleTime=(std::max)(0.0f,stumbleTime-deltaTime); if(stumbleTime<=0.0f) {player.SetMode(PlayerMode::Crawling);} return;}
+	stumbleTime = (std::max)(0.0f, stumbleTime - deltaTime);
 	if (link.kind == TraversalKind::Bar)
 	{
 		stamina = (std::max)(0.0f, stamina - deltaTime);
@@ -139,13 +145,14 @@ void TraversalComponent::Step(const PrototypeCommand& command, float deltaTime, 
 	{
 		if (foot == lastFoot)
 		{
+			mistakeFoot = foot;
 			if (link.kind == TraversalKind::Ladder)
 			{
 				++slips;
 				targetProgress = (std::max)(0.0f, targetProgress - config.ladderSlip / length);
-				mistake = slips >= static_cast<int>(config.ladderNoiseCount);
+				mistake = mistake || slips >= static_cast<int>(config.ladderNoiseCount);
 			}
-			else { player.SetMode(PlayerMode::Fallen); stumbleTime=config.fallenTime; mistake = true; return; }
+			else { stumbleTime = config.stumbleTime; mistake = true; }
 		}
 		else if (link.kind == TraversalKind::Ladder) { targetProgress += (reverse ? -config.ladderStep : config.ladderStep) / length; }
 		lastFoot = foot;
@@ -153,7 +160,8 @@ void TraversalComponent::Step(const PrototypeCommand& command, float deltaTime, 
 	}
 	if (link.kind == TraversalKind::Crawl && lastFoot >= 0 && sinceFoot <= config.rhythmWindow)
 	{
-		progress += (reverse ? -1.0f : 1.0f) * config.crawlSpeed * deltaTime / length;
+		const float crawlSpeed = stumbleTime > 0.0f ? (std::min)(config.crawlSpeed, config.stumbleMashSpeed) : config.crawlSpeed;
+		progress += (reverse ? -1.0f : 1.0f) * crawlSpeed * deltaTime / length;
 	}
 	targetProgress=std::clamp(targetProgress,0.0f,1.0f);
 	if(link.kind==TraversalKind::Ladder) {progress+=std::clamp(targetProgress-progress,-300.0f*deltaTime/length,300.0f*deltaTime/length);}

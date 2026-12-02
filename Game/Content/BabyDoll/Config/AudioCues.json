@@ -326,6 +326,54 @@
     "maxInstances": 2,
     "cooldownSeconds": 0.15
   },
+  "glass_step": {
+    "files": ["Game/Content/BabyDoll/Audio/Horror/ladder_contact_1.wav"],
+    "volumeMin": 0.27,
+    "volumeMax": 0.34,
+    "pitchMin": 1.2,
+    "pitchMax": 1.35,
+    "spatial": true,
+    "minDistanceCm": 160,
+    "bus": "world",
+    "priority": 3,
+    "maxInstances": 2
+  },
+  "pot_break": {
+    "files": ["Game/Content/BabyDoll/Audio/Horror/table_fracture_1.wav"],
+    "volumeMin": 0.36,
+    "volumeMax": 0.45,
+    "pitchMin": 1.12,
+    "pitchMax": 1.26,
+    "spatial": true,
+    "minDistanceCm": 210,
+    "bus": "world",
+    "priority": 4,
+    "maxInstances": 2
+  },
+  "cymbal_toy": {
+    "files": ["Game/Content/BabyDoll/Audio/Horror/ladder_contact_2.wav"],
+    "volumeMin": 0.35,
+    "volumeMax": 0.42,
+    "pitchMin": 1.35,
+    "pitchMax": 1.5,
+    "spatial": true,
+    "minDistanceCm": 180,
+    "bus": "world",
+    "priority": 4,
+    "maxInstances": 2
+  },
+  "lure_tick": {
+    "files": ["Game/Content/BabyDoll/Audio/Horror/ladder_contact_3.wav"],
+    "volumeMin": 0.25,
+    "volumeMax": 0.31,
+    "pitchMin": 0.9,
+    "pitchMax": 0.98,
+    "spatial": true,
+    "minDistanceCm": 180,
+    "bus": "world",
+    "priority": 4,
+    "maxInstances": 4
+  },
   "room_tone": {
     "files": [
       "Game/Content/BabyDoll/Audio/Horror/exhibition_air.wav"

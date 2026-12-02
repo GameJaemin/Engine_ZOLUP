@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <string>
 #include <vector>
 
 enum class StitchState { Patrol, Suspicious, Chase };
@@ -26,6 +27,18 @@ struct PrototypeConfig
 	float playerRadius = 30.0f;
 	float playerHeight = 120.0f;
 	float fallenTime = 1.5f;
+	float stumbleTime = 0.28f;
+	float stumbleMashSpeed = 100.0f;
+	float gripRecoverRate = 2.0f;
+	float lureDistance = 500.0f;
+	float lureDuration = 2.5f;
+	float approachRoarDistance = 0.0f;
+	std::vector<float> floorHeights{0.0f, 640.0f};
+	std::string sceneFile = "Gallery.scene.json";
+	int FloorAt(float height) const
+	{
+		return (std::max)(0, static_cast<int>(std::upper_bound(floorHeights.begin(), floorHeights.end(), height + 1.0f) - floorHeights.begin()) - 1);
+	}
 	float heartRest = 72.0f;
 	float heartAudible = 100.0f;
 	float heartRunPeak = 120.0f;
@@ -121,7 +134,7 @@ struct PrototypeCommand
 	float right = 0.0f;
 	bool run = false;
 	bool interact = false;
-	std::vector<int> hands;
+	bool interactHeld = false;
 	bool pulse = false;
 };
 
@@ -166,3 +179,4 @@ namespace PrototypeMath
 
 /** 실패 시 부분 적용하지 않고 기본값을 보존한다. JSON 경로는 저장소 루트 기준이다. */
 bool LoadPrototypeConfig(PrototypeConfig& config);
+bool SavePrototypePlayTuning(const PrototypeConfig& config);

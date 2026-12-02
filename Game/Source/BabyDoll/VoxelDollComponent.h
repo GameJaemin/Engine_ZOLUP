@@ -13,7 +13,7 @@ public:
 	bool Initialize();
 	void Reset(const Vector3& position);
 	void Present(const Vector3& position, float speed, float bodyYaw, float viewYaw, PlayerMode mode,
-		float deltaTime, const PrototypeConfig& config, float fear = 0.0f, int lastFoot = -1, bool crawlConstrained = false);
+		float deltaTime, const PrototypeConfig& config, float fear = 0.0f, int lastFoot = -1, bool crawlConstrained = false, float stumble = 0.0f);
 	void UseHand(int hand) { actionHand=hand; actionTime=0.45f; }
 	GameObject* GetHandAnchor(int hand);
 	float GetPhase() const { return phase; }

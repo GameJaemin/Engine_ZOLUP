@@ -352,6 +352,16 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 	if (!audio.Initialize(gameAudio)) { Log::Write(LogLevel::Warning, "BabyDoll", "Audio cues could not be loaded; continuing without SFX"); }
 	if (!RegisterPrototypeLightType()) { return false; }
 	if (!LoadPrototypeConfig(config)) { Log::Write(LogLevel::Error, "BabyDoll", "Invalid or missing Prototype.json"); return false; }
+	if (contentEditor && contentEditor->testing && contentEditor->playTuning)
+	{
+		const auto& tuning = *contentEditor->playTuning;
+		config.stumbleTime = tuning.stumbleTime;
+		config.stumbleMashSpeed = tuning.stumbleMashSpeed;
+		config.gripRecoverRate = tuning.gripRecoverRate;
+		config.lureDistance = tuning.lureDistance;
+		config.lureDuration = tuning.lureDuration;
+		config.approachRoarDistance = tuning.approachRoarDistance;
+	}
 	if (!LoadEscapeLayout(layout)) { Log::Write(LogLevel::Error, "BabyDoll", "Invalid or missing Escape.json"); return false; }
 	visualYawOffset = config.monsterVisualYawOffset;
 	world = std::make_unique<World>();
@@ -459,6 +469,8 @@ void BabyDollApplication::ResetRun(bool clearSaved)
 	deaths = 0;
 	clearTime = 0.0f;
 	soundPulseTime = 0.0f;
+	footErrorTime = {};
+	evacuationMapOpen = false;
 	player->Reset(playerStart);
 	player->SetYaw(playerStartYaw);
 	heart->Reset(config);
@@ -506,7 +518,7 @@ void BabyDollApplication::ApplyProgressVisuals()
 	doorVisual->GetComponent<TransformComponent>()->SetPosition(layout.doorPosition + Vector3{0.0f, 215.0f + exitDoor->state.opening * 650.0f, 0.0f});
 	const float visible = progress.HasKey() ? 0.001f : 1.0f;
 	keyVisual->GetComponent<TransformComponent>()->SetScale({visible, visible, visible});
-	const float carried = progress.HasKey() ? 1.0f : 0.001f;
+	const float carried = inventory->Contains(1) ? 1.0f : 0.001f;
 	carriedKeyVisual->GetComponent<TransformComponent>()->SetScale({carried, carried, carried});
 	const int brassHand = inventory->Get(0) == 1 ? 0 : 1;
 	if(GameObject* hand=doll->GetHandAnchor(brassHand)) {carriedKeyVisual->SetParent(hand);}
@@ -650,22 +662,6 @@ void BabyDollApplication::Interact()
 		if (brain->GetAction() != StitchAction::Smashing) { LeaveTable(false); }
 		return;
 	}
-	const int objective = FindObjectiveInteraction();
-	if (objective == 3) { toast = "Locked. Find the brass key in west storage."; toastTime = 4.0f; return; }
-	if (objective == 1 && progress.TakeKey())
-	{
-		ApplyProgressVisuals();
-		toast = "Brass key acquired. Return through the gold doorway to the red exit gate.";
-		toastTime = 5.0f;
-		return;
-	}
-	if (objective == 2 && progress.UnlockExit())
-	{
-		ApplyProgressVisuals();
-		toast = "Exit unlocked. Cross the gate and reach the green beacon.";
-		toastTime = 4.0f;
-		return;
-	}
 	const int index = FindInteraction();
 	if (index < 0) { return; }
 	occupiedTable = index;
@@ -701,7 +697,7 @@ void BabyDollApplication::LeaveTable(bool forced)
 	exitDestination = destination;
 	exitTime = 0.0f;
 	player->SetMode(PlayerMode::Exiting);
-	hearing->Emit(exitStart, 50.0f, SoundKind::Foot);
+	hearing->Emit(exitStart, 50.0f, SoundKind::Foot, true, config.FloorAt(exitStart.y));
 	if (forced) { toast = "TABLE BROKEN - escape while it recovers!"; toastTime = 2.0f; }
 }
 
@@ -745,6 +741,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& command, float deltaT
 	if (progress.stage == EscapeStage::Cleared) { return; }
 	gameTime += deltaTime;
 	soundPulseTime = (std::max)(0.0f, soundPulseTime - deltaTime);
+	for (auto& time : footErrorTime) { time = (std::max)(0.0f, time - deltaTime); }
 	previousPlayerPosition = player->GetPosition();
 	previousPlayerYaw = player->GetYaw();
 	previousMonsterPosition = brain->GetPosition();
@@ -759,10 +756,19 @@ void BabyDollApplication::Simulate(const PrototypeCommand& command, float deltaT
 		}
 		return;
 	}
-	for (int hand : command.hands) { UseHand(hand); }
-	if (command.hands.empty() && command.interact) { UseHand(1); }
+	if (command.interact) { UseHand(1); }
+	if (evacuationMapOpen) { return; }
+	if (!command.interactHeld)
+	{
+		if (player->GetMode() == PlayerMode::Hidden && brain->GetAction() != StitchAction::Smashing) { LeaveTable(false); }
+		if (player->GetMode() == PlayerMode::Hanging) { traversal->Leave(*player, space); }
+	}
 	if(!traversal->IsActive()) {player->Step(command, orbit->GetYaw(), deltaTime, config, space, freeMove);}
 	traversal->Step(command, deltaTime, config, space, *player);
+	for (int mistakeFoot : {player->GetMistakeFoot(), traversal->GetMistakeFoot()})
+	{
+		if (mistakeFoot >= 0) { footErrorTime[mistakeFoot] = 0.32f; }
+	}
 	if (player->GetMode() == PlayerMode::Exiting)
 	{
 		exitTime += deltaTime;
@@ -788,29 +794,47 @@ void BabyDollApplication::Simulate(const PrototypeCommand& command, float deltaT
 		return;
 	}
 	const bool hidden = player->GetMode() == PlayerMode::Hidden || traversal->IsHidden();
-	const int playerFloor = static_cast<int>(std::floor((player->GetPosition().y + 1.0f) / 640.0f));
-	const int monsterFloor = static_cast<int>(std::floor((brain->GetPosition().y + 1.0f) / 640.0f));
+	const int playerFloor = player->GetMode() == PlayerMode::Hanging ? traversal->GetFloor() : config.FloorAt(player->GetPosition().y);
+	const int monsterFloor = config.FloorAt(brain->GetPosition().y);
 	heart->Step(traversal->IsActive()?traversal->GetSpeed():player->GetSpeed(), hidden, brain->GetState() == StitchState::Chase, brain->GetState() == StitchState::Suspicious,
 		playerFloor==monsterFloor&&monsterPlaced?PrototypeMath::Distance(player->GetPosition(),brain->GetPosition()):100000.0f,deltaTime,config);
 	footRadius = hidden ? 0.0f : HearingComponent::FootRadius(traversal->IsActive() ? traversal->GetSpeed() : player->GetSpeed(), config.maxSpeed, &config);
 	hearing->Emit(player->GetPosition(), footRadius, SoundKind::Foot, true, playerFloor);
 	hearing->Emit(player->GetPosition(), heart->GetSoundRadius(), SoundKind::Heart, true, playerFloor);
-	if (player->HasMistake() || traversal->MadeMistake() || command.pulse)
+	const int mistakeCount = (traversal->IsActive() ? 0 : player->GetMistakeCount())
+		+ static_cast<int>(traversal->MadeMistake()) + static_cast<int>(command.pulse);
+	for (int i = 0; i < mistakeCount; ++i)
 	{
 		hearing->Emit(player->GetPosition(), config.wrongSoundRadius, SoundKind::Mistake, true, playerFloor);
 		audio.Play("mistake", player->GetPosition());
 		soundPulseTime = 0.8f;
 	}
 	physicsProps.EmitPlayerBumps(*world,player->GetPosition(),player->GetAttemptedSpeed(),*objectSounds);
-	objectSounds->Step(deltaTime, *hearing);
 	const bool sameDoorFloor = std::abs(brain->GetPosition().y - layout.doorPosition.y) < 100.0f;
-	const bool monsterAtDoor = doorEnabled && monsterPlaced && sameDoorFloor && PrototypeMath::Distance(brain->GetPosition(), layout.doorPosition) < 370.0f;
+	const bool monsterAtDoor = doorEnabled && aiEnabled && monsterPlaced && sameDoorFloor && PrototypeMath::Distance(brain->GetPosition(), layout.doorPosition) < 370.0f;
 	if (monsterAtDoor)
 	{
-		if (!exitDoor->state.targetOpen) { audio.Play(brain->GetState() == StitchState::Patrol ? "door_open_slow" : "door_open_fast", layout.doorPosition); }
+		if (!exitDoor->state.targetOpen) { objectSounds->Trigger("exit", "door", "Open", layout.doorPosition); }
 		exitDoor->OpenForMonster(brain->GetState() == StitchState::Patrol);
 	}
+	const bool monsterPatrolling = brain->GetState() == StitchState::Patrol;
+	bool waitForAuthoredDoor = false;
+	if (contentEditor && aiEnabled && monsterPlaced)
+	{
+		for (auto& binding : contentEditor->gameplay)
+		{
+			if (!binding.door || config.FloorAt(binding.item.transform.position.y) != monsterFloor
+				|| PrototypeMath::Distance(brain->GetPosition(), binding.item.transform.position) > 185.0f) { continue; }
+			if (!binding.door->state.targetOpen)
+			{
+				binding.door->OpenForMonster(monsterPatrolling);
+				objectSounds->Trigger(binding.item.id, "door", "Open", binding.item.transform.position);
+			}
+			waitForAuthoredDoor = waitForAuthoredDoor || (monsterPatrolling && !binding.door->IsPassable());
+		}
+	}
 	StepContentGameplay(deltaTime);
+	objectSounds->Step(deltaTime, *hearing, config);
 	exitDoor->Step(deltaTime, PrototypeMath::Distance(player->GetPosition(), layout.doorPosition) < 100.0f || monsterAtDoor);
 	ApplyProgressVisuals();
 	soundRadius = (std::max)(footRadius, heart->GetSoundRadius());
@@ -818,6 +842,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& command, float deltaT
 	{
 		StitchObservation observation;
 		observation.playerPosition = player->GetPosition();
+		observation.playerFloor = playerFloor;
 		observation.hidden = hidden;
 		observation.breakableTable = occupiedTable >= 0 && tables[occupiedTable]->IsBreakableOccupancy();
 		observation.heartBPM = heart->GetBPM();
@@ -826,7 +851,15 @@ void BabyDollApplication::Simulate(const PrototypeCommand& command, float deltaT
 		observation.onLadder = player->GetMode() == PlayerMode::Ladder;
 		GameplaySpace navigation = space;
 		navigation.obstacles[doorObstacle].enabled = false;
-		if (monsterAtDoor && !exitDoor->IsPassable()) { brain->Hold(deltaTime, config, space); }
+		if (!monsterPatrolling && contentEditor)
+		{
+			for (const auto& binding : contentEditor->gameplay)
+			{
+				if (binding.door && binding.door->state.targetOpen && binding.obstacle < navigation.obstacles.size())
+					navigation.obstacles[binding.obstacle].enabled = false;
+			}
+		}
+		if ((monsterPatrolling && monsterAtDoor && !exitDoor->IsPassable()) || waitForAuthoredDoor) { brain->Hold(deltaTime, config, space); }
 		else { brain->Step(observation, deltaTime, config, navigation); }
 		if (brain->GetState() == StitchState::Chase) { heart->OnDetected(); }
 		if (brain->DidBreakTable() && occupiedTable >= 0)
@@ -854,7 +887,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& command, float deltaT
 	soundFrame.maxSpeed = config.maxSpeed;
 	soundFrame.monsterEnabled = aiEnabled&&monsterPlaced;
 	soundFrame.hidden = hidden;
-	soundFrame.sameFloor = playerFloor == static_cast<int>(std::floor((brain->GetPosition().y + 1.0f) / 640.0f));
+	soundFrame.sameFloor = playerFloor == config.FloorAt(brain->GetPosition().y);
 	audioObstructionTimer -= deltaTime;
 	if (audioObstructionTimer <= 0.0f)
 	{
@@ -884,7 +917,7 @@ void BabyDollApplication::Present(float deltaTime)
 	{
 		ProximityLightComponent* lamp = lamps[index];
 		if (index < deletedLamps.size() && deletedLamps[index]) { continue; }
-		lamp->Step(monsterPosition, paused ? 0.0f : deltaTime, lightsEnabled && !inspect && monsterPlaced);
+		lamp->Step(monsterPosition, paused ? 0.0f : deltaTime, lightsEnabled && !inspect && monsterPlaced, config);
 		const Vector3 source = lamp->GetGameObject()->GetComponent<TransformComponent>()->GetWorldTransform().position;
 		const bool audible = !paused && !inspect && captured && progress.stage != EscapeStage::Cleared;
 		const float gain = CalculateLampNoiseGain(lamp->GetOutputIntensity(), lamp->GetBaseIntensity(), source, playerPosition, audible);
@@ -901,7 +934,8 @@ void BabyDollApplication::Present(float deltaTime)
 	playerFillLight->SetRange(lowPose ? 125.0f : 180.0f);
 	playerFillLight->SetEnabled(!inspect && !grayboxReview && mode != PlayerMode::Caught);
 	doll->Present(playerPosition, traversal->IsActive()?traversal->GetSpeed():player->GetSpeed(), playerYaw, traversal->UsesFixedCamera()?playerYaw:orbit->GetYaw(), mode, paused ? 0.0f : deltaTime, config,
-		std::clamp((heart->GetBPM()-90.0f)/30.0f,0.0f,1.0f),player->GetLastFoot(),traversal->GetLink()&&traversal->GetLink()->kind==TraversalKind::Crawl);
+		std::clamp((heart->GetBPM()-90.0f)/30.0f,0.0f,1.0f),player->GetLastFoot(),traversal->GetLink()&&traversal->GetLink()->kind==TraversalKind::Crawl,
+		player->IsStumbling() ? (footErrorTime[1] - footErrorTime[0]) / 0.32f : 0.0f);
 	monsterObject->GetComponent<TransformComponent>()->SetPosition(monsterPosition);
 	const float monsterYaw = PrototypeMath::ApproachAngle(previousMonsterYaw, brain->GetYaw(), interpolation);
 	const bool chasing = brain->GetState() == StitchState::Chase;
@@ -1009,7 +1043,7 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 		contentEditor->editing=!play;contentEditor->testing=play;
 		OnShutdown();
 		if(!OnInitialize(*activeEngine)) { Log::Write(LogLevel::Error,"ContentEditor","Could not rebuild scene"); return; }
-		if(play&&!contentEditor->editing) { inspect=false;paused=false;soloControls=true;SetCaptured(true); }
+		if(play&&!contentEditor->editing) { inspect=false;paused=false;SetCaptured(true); }
 		return;
 	}
 	if(contentEditor && contentEditor->editing)
@@ -1046,7 +1080,13 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 	const PrototypeInputFrame frame = inputAdapter.Read(input, soloControls);
 	leftFootDown = frame.leftDown;
 	rightFootDown = frame.rightDown;
-	if (frame.togglePause && progress.stage != EscapeStage::Cleared)
+	if (evacuationMapOpen && (frame.togglePause || frame.command.interact))
+	{
+		evacuationMapOpen = false;
+		paused = false;
+		SetCaptured(true);
+	}
+	else if (frame.togglePause && progress.stage != EscapeStage::Cleared)
 	{
 		if (captured) { paused = true; SetCaptured(false); }
 		else if (!inspect) { grayboxReview=false; paused = false; SetCaptured(true); }
@@ -1057,7 +1097,7 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 	if (!paused && !inspect && captured && !justCaptured)
 	{
 		pending.feet.insert(pending.feet.end(), frame.command.feet.begin(), frame.command.feet.end());
-		pending.hands.insert(pending.hands.end(), frame.command.hands.begin(), frame.command.hands.end());
+			pending.interactHeld = frame.command.interactHeld;
 		pending.interact = pending.interact || frame.command.interact;
 		pending.pulse = pending.pulse || frame.command.pulse;
 		pending.forward = frame.command.forward;
@@ -1067,10 +1107,10 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 		while (accumulator >= FixedStep)
 		{
 			Simulate(pending, FixedStep);
+			if (evacuationMapOpen) { accumulator = 0.0f; break; }
 			if (!world->GetPhysicsScene().Update(FixedStep)) { physicsHealthy = false; paused = true; SetCaptured(false); break; }
 			physicsProps.SyncSpace(*world, space);
 			pending.feet.clear();
-			pending.hands.clear();
 			pending.interact = pending.pulse = false;
 			accumulator -= FixedStep;
 			if (paused) { accumulator = 0.0f; break; }

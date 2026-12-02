@@ -39,7 +39,7 @@ public:
 	void Reset(float capacity=10.0f) { active = -1; progress = sinceFoot = stumbleTime = 0.0f; stamina=capacity; lastFoot = -1; slips = 0; }
 	bool IsActive() const { return active >= 0; }
 	bool IsHidden() const { return active >= 0 && links[active].kind != TraversalKind::Ladder; }
-	bool UsesFixedCamera() const { return active >= 0 && links[active].kind != TraversalKind::Bar; }
+	bool UsesFixedCamera() const { return active >= 0 && (links[active].kind == TraversalKind::Crawl || (links[active].kind == TraversalKind::Ladder && reverse)); }
 	std::optional<TraversalCameraShot> GetCameraShot(const Vector3& playerPosition) const;
 	const TraversalLink* GetLink() const { return active >= 0 ? &links[active] : nullptr; }
 	float GetStamina() const { return stamina; }
@@ -47,9 +47,11 @@ public:
 	bool MadeMistake() const { return mistake; }
 	int GetFloor() const { return floor; }
 	int GetLastFoot() const { return lastFoot; }
+	int GetMistakeFoot() const { return mistakeFoot; }
 private:
 	int active = -1;
 	int lastFoot = -1;
+	int mistakeFoot = -1;
 	int slips = 0;
 	int floor = 0;
 	float progress = 0.0f;

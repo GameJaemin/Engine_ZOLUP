@@ -28,6 +28,7 @@ public:
 	HideTableSnapshot Capture() const { return { remainingUses, broken }; }
 	/** 파괴 후 강제 탈출은 세 방향이 막혀도 현재 자리에 설 수 있으면 숨기 상태를 해제한다. */
 	bool FindExit(float viewYaw, const Vector3& monster, const GameplaySpace& space, Vector3& exit, bool forced = false) const;
+	std::vector<Vector3> AvailableExits(const GameplaySpace& space) const;
 	bool IsBroken() const { return broken; }
 	bool IsBreakableOccupancy() const { return breakableOccupancy; }
 	int GetRemainingUses() const { return remainingUses; }

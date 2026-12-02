@@ -21,6 +21,7 @@
 #include "GameObject.h"
 #include "OrbitCameraComponent.h"
 #include "HandInventoryComponent.h"
+#include "ObjectSoundComponent.h"
 #include "VoxelDollComponent.h"
 #include "Paths.h"
 #include "PlayerMoveComponent.h"
@@ -571,6 +572,11 @@ void BabyDollApplication::InitializeContentScene()
 		i.name = o->GetName();
 		i.kind = ContentKind::Existing;
 		i.transform = o->GetComponent<TransformComponent>()->GetTransform();
+		if (i.name.starts_with("Evacuation map ")) { i.behavior = ContentBehavior::EvacuationMap; i.interactionRadius = 160; }
+		if (i.name == "Glass tile sample") { i.behavior = ContentBehavior::GlassTile; i.interactionRadius = 75; }
+		if (i.name == "Breakable pot sample") { i.behavior = ContentBehavior::BreakablePot; i.interactionRadius = 55; }
+		if (i.name == "Cymbal toy sample") { i.behavior = ContentBehavior::CymbalToy; i.interactionRadius = 55; }
+		if (i.name == "Lure sample") { i.behavior = ContentBehavior::Lure; i.keyID = 60000; i.interactionRadius = 120; }
 		if (o->GetName() == "Ground floor")
 		{
 			i.collision = true;
@@ -766,7 +772,7 @@ void BabyDollApplication::InitializeContentScene()
 		}
 
 		e.document = defaults;
-		Paths::GetAbsolutePath("Game/Content/BabyDoll/Scenes/Gallery.scene.json", e.path);
+		Paths::GetAbsolutePath("Game/Content/BabyDoll/Scenes/" + config.sceneFile, e.path);
 		std::error_code ec;
 		if (std::filesystem::exists(e.path, ec))
 		{
@@ -1305,7 +1311,12 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 			error = "Door/hiding space requires Gameplay collision: " + i.name;
 			return false;
 		}
-		if (i.behavior != ContentBehavior::None && (!i.source.empty() || !i.templateSource.empty() || (i.kind != ContentKind::Model && i.kind != ContentKind::Box)))
+		const std::string& baseSource = i.source.empty() ? i.templateSource : i.source;
+		const bool builtInPrototypeProp = i.behavior >= ContentBehavior::EvacuationMap && !baseSource.empty() && !i.collision
+			&& std::any_of(e.original.items.begin(), e.original.items.end(), [&](const auto& original)
+				{ return original.source == baseSource && original.behavior >= ContentBehavior::EvacuationMap; });
+		if (i.behavior != ContentBehavior::None && !builtInPrototypeProp
+			&& (!baseSource.empty() || (i.kind != ContentKind::Model && i.kind != ContentKind::Box)))
 		{
 			error = "Attach gameplay to a standalone model or box: " + i.name;
 			return false;
@@ -1474,6 +1485,13 @@ void BabyDollApplication::UpdateContentAudio()
 void BabyDollApplication::BuildContentGameplay()
 {
 	auto& e = *contentEditor;
+	std::array<bool, 65536> usedPickupIDs{};
+	for (const auto& item : e.document.items)
+	{
+		if (item.behavior == ContentBehavior::Key) { usedPickupIDs[item.keyID] = true; }
+		if (item.behavior == ContentBehavior::Door) { usedPickupIDs[item.requiredKeyID] = true; }
+	}
+	int nextLureID = 65535;
 	std::size_t obstacle = e.originalSpace.obstacles.size();
 	for (ContentItem item : e.document.items)
 	{
@@ -1527,6 +1545,12 @@ void BabyDollApplication::BuildContentGameplay()
 		}
 		ContentGameplayBinding binding;
 		binding.item = item;
+		if (item.behavior == ContentBehavior::Lure)
+		{
+			while (usedPickupIDs[nextLureID]) { --nextLureID; }
+			binding.item.keyID = nextLureID;
+			usedPickupIDs[nextLureID] = true;
+		}
 		binding.root = root->GetObjectID();
 		binding.obstacle = own;
 		if (item.behavior == ContentBehavior::Door)
@@ -1575,11 +1599,12 @@ int BabyDollApplication::FindContentGameplayInteraction() const
 		return -1;
 	}
 	int selected = -1;
-	float best = 1e9f;
+	float best = -2.0f;
 	for (const auto& binding : contentEditor->gameplay)
 	{
 		const auto& item = binding.item;
-		if (item.behavior != ContentBehavior::Key && item.behavior != ContentBehavior::Door)
+		if (item.behavior != ContentBehavior::Key && item.behavior != ContentBehavior::Door
+			&& item.behavior != ContentBehavior::EvacuationMap && item.behavior != ContentBehavior::Lure)
 		{
 			continue;
 		}
@@ -1595,11 +1620,13 @@ int BabyDollApplication::FindContentGameplayInteraction() const
 		}
 		delta.y = 0;
 		const float distance = delta.Length();
-		if (distance > item.interactionRadius || distance >= best)
+		if (distance > item.interactionRadius)
 		{
 			continue;
 		}
-		if (distance > 30 && (delta / distance).Dot(PrototypeMath::Direction(orbit->GetYaw())) < 0.15f)
+		const float facing = distance < 30 ? 1.0f : (delta / distance).Dot(PrototypeMath::Direction(orbit->GetYaw()));
+		const float score = facing - distance * 0.00001f;
+		if (facing < 0.15f || score <= best)
 		{
 			continue;
 		}
@@ -1611,7 +1638,7 @@ int BabyDollApplication::FindContentGameplayInteraction() const
 		{
 			continue;
 		}
-		best = distance;
+		best = score;
 		selected = static_cast<int>(&binding - contentEditor->gameplay.data());
 	}
 	return selected;
@@ -1624,30 +1651,58 @@ bool BabyDollApplication::UseContentGameplay(int hand)
 		return false;
 	}
 	auto* selected = &contentEditor->gameplay[target];
-	if (selected->item.behavior == ContentBehavior::Key)
+	if (selected->item.behavior == ContentBehavior::EvacuationMap)
+	{
+		evacuationMapOpen = paused = true;
+		captured = false;
+		engine->SetCursorConfined(false);
+		engine->SetCursorVisible(true);
+		return true;
+	}
+	if (selected->item.behavior == ContentBehavior::Key || selected->item.behavior == ContentBehavior::Lure)
 	{
 		if (inventory->Take(selected->item.keyID, hand))
 		{
 			selected->acquired = true;
-			toast = "Key acquired: " + selected->item.name;
+			toast = "Picked up: " + selected->item.name;
 		}
 		else
 		{
-			toast = "This hand is occupied or already holds this key type.";
+			toast = "You can carry one item.";
 		}
-	}
-	else if (!selected->door->Use(inventory->Get(hand)))
-	{
-		toast = "Use the hand holding key ID " + std::to_string(selected->item.requiredKeyID) + ".";
 	}
 	else
 	{
-		toast = selected->door->state.targetOpen ? "Door opened." : "Door closed.";
+		const bool wasLocked = selected->door->state.locked;
+		if (selected->door->Use(inventory->Get(hand)))
+		{
+			if (wasLocked && selected->door->keyID > 0) { inventory->Consume(); }
+			const bool opened = selected->door->state.targetOpen;
+			objectSounds->Trigger(selected->item.id, "door", opened ? "Open" : "Close", selected->item.transform.position);
+			toast = opened ? "Door opened." : "Door closed.";
+		}
+		else { toast = "The matching key is required."; }
 	}
 	toastTime = 2;
 	StepContentGameplay(0);
 	return true;
 }
+bool BabyDollApplication::ReleaseLure()
+{
+	if (!contentEditor) { return false; }
+	for (auto& binding : contentEditor->gameplay)
+	{
+		if (binding.item.behavior != ContentBehavior::Lure || !binding.acquired || !inventory->Contains(binding.item.keyID)) { continue; }
+		inventory->Consume();
+		binding.lurePosition = player->GetPosition();
+		binding.lureDirection = PrototypeMath::Direction(orbit->GetYaw());
+		binding.lureRemaining = config.lureDuration;
+		if (auto* root = world->FindGameObject(binding.root)) { root->SetParent(nullptr); }
+		return true;
+	}
+	return false;
+}
+
 void BabyDollApplication::StepContentGameplay(float dt)
 {
 	if (!contentEditor)
@@ -1663,7 +1718,41 @@ void BabyDollApplication::StepContentGameplay(float dt)
 		}
 		const auto& item = binding.item;
 		Transform transform = item.transform;
-		if (item.behavior == ContentBehavior::Key && binding.acquired)
+		if (dt > 0.0f && (item.behavior == ContentBehavior::GlassTile || item.behavior == ContentBehavior::BreakablePot || item.behavior == ContentBehavior::CymbalToy))
+		{
+			const auto position = player->GetPosition();
+			const bool touching = std::abs(position.y - item.transform.position.y) < 100.0f
+				&& PrototypeMath::Distance(position, item.transform.position) <= item.interactionRadius;
+			if (touching && !binding.playerTouching && !binding.acquired && player->GetAttemptedSpeed() > 1.0f)
+			{
+				const float speed = player->GetAttemptedSpeed();
+				if (item.behavior == ContentBehavior::GlassTile)
+					objectSounds->Trigger(item.id, "glass", "Step", position, speed);
+				else if (item.behavior == ContentBehavior::CymbalToy)
+					objectSounds->Trigger(item.id, "cymbal_toy", "Bump", item.transform.position, speed);
+				else
+				{
+					objectSounds->Trigger(item.id, "breakable_pot", "Break", item.transform.position);
+					binding.acquired = true;
+				}
+			}
+			binding.playerTouching = touching;
+		}
+		if (item.behavior == ContentBehavior::BreakablePot)
+		{
+			if (binding.acquired) { transform.scale.y *= 0.12f; }
+			if (binding.obstacle < space.obstacles.size()) { space.obstacles[binding.obstacle].enabled = !binding.acquired; }
+		}
+		if (item.behavior == ContentBehavior::Lure && binding.lureRemaining > 0.0f)
+		{
+			const float step = (std::min)(dt, binding.lureRemaining);
+			binding.lureRemaining -= step;
+			binding.lurePosition = space.Move(binding.lurePosition,
+				binding.lureDirection * (config.lureDistance * step / config.lureDuration), 15.0f, 25.0f);
+			transform.position = binding.lurePosition + Vector3{0, 20, 0};
+			if (step > 0.0f) { objectSounds->Trigger(item.id, "lure", "Loop", binding.lurePosition); }
+		}
+		else if ((item.behavior == ContentBehavior::Key || item.behavior == ContentBehavior::Lure) && binding.acquired)
 		{
 			const int hand = inventory->Get(0) == item.keyID ? 0 : inventory->Get(1) == item.keyID ? 1
 																								   : -1;
@@ -1715,6 +1804,10 @@ void BabyDollApplication::ResetContentGameplay()
 	for (auto& binding : contentEditor->gameplay)
 	{
 		binding.acquired = false;
+		binding.playerTouching = false;
+		binding.lureRemaining = 0.0f;
+		if (binding.item.behavior == ContentBehavior::BreakablePot && binding.obstacle < space.obstacles.size())
+			space.obstacles[binding.obstacle].enabled = true;
 		if (auto* root = world->FindGameObject(binding.root))
 		{
 			root->SetParent(nullptr);
@@ -1738,6 +1831,9 @@ std::vector<ContentGameplaySnapshot> BabyDollApplication::CaptureContentGameplay
 		ContentGameplaySnapshot state;
 		state.id = binding.item.id;
 		state.acquired = binding.acquired;
+		state.lurePosition = binding.lurePosition;
+		state.lureDirection = binding.lureDirection;
+		state.lureRemaining = binding.lureRemaining;
 		if (binding.door)
 		{
 			state.door = binding.door->state;
@@ -1764,6 +1860,12 @@ void BabyDollApplication::RestoreContentGameplay(const std::vector<ContentGamepl
 			if (binding.item.id == state.id)
 			{
 				binding.acquired = state.acquired;
+				if (binding.item.behavior == ContentBehavior::Lure)
+				{
+					binding.lurePosition = state.lurePosition;
+					binding.lureDirection = state.lureDirection;
+					binding.lureRemaining = state.lureRemaining;
+				}
 				if (binding.door)
 				{
 					binding.door->Restore(state.door);

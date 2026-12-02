@@ -24,14 +24,13 @@ public:
 	PrototypeInputFrame Read(const InputState& input, bool solo = false) const
 	{
 		PrototypeInputFrame frame;
+		const Key useKey = solo ? Key::MouseRight : Key::T;
 		for (const KeyEvent& event : input.GetFrameEvents())
 		{
 			if (event.type != KeyEventType::Pressed) { continue; }
 			if (event.key == leftFoot) { frame.command.feet.push_back(0); }
 			if (event.key == (solo ? Key::D : rightFoot)) { frame.command.feet.push_back(1); }
-			if (event.key == Key::T || (solo && event.key == Key::MouseRight)) { frame.command.interact = true; }
-			if (event.key == Key::R || (solo && event.key == Key::MouseLeft)) { frame.command.hands.push_back(0); }
-			if (event.key == Key::T || (solo && event.key == Key::MouseRight)) { frame.command.hands.push_back(1); }
+			if (event.key == useKey) { frame.command.interact = true; }
 			if (event.key == Key::Space) { frame.command.pulse = true; }
 			if (event.key == Key::Escape) { frame.togglePause = true; }
 			if (event.key == Key::Tab) { frame.toggleDiagnostics = true; }
@@ -44,6 +43,7 @@ public:
 		frame.command.run = input.IsKeyDown(Key::Shift);
 		frame.leftDown = input.IsKeyDown(leftFoot);
 		frame.rightDown = input.IsKeyDown(solo ? Key::D : rightFoot);
+		frame.command.interactHeld = input.IsKeyDown(useKey);
 		return frame;
 	}
 };

@@ -5,6 +5,9 @@
 #include "Paths.h"
 
 #include <rapidjson/document.h>
+#include <rapidjson/prettywriter.h>
+#include <rapidjson/stringbuffer.h>
+#include <Windows.h>
 
 #include <filesystem>
 #include <fstream>
@@ -22,6 +25,27 @@ bool LoadPrototypeConfig(PrototypeConfig& config)
 	document.Parse(json.c_str());
 	if (document.HasParseError() || !document.IsObject()) { return false; }
 	PrototypeConfig candidate = config;
+	if (document.HasMember("sceneFile"))
+	{
+		const auto& value = document["sceneFile"];
+		if (!value.IsString()) { return false; }
+		candidate.sceneFile.assign(value.GetString(), value.GetStringLength());
+		if (candidate.sceneFile.size() > 160 || !candidate.sceneFile.ends_with(".scene.json")
+			|| candidate.sceneFile.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-. ") != std::string::npos
+			|| candidate.sceneFile.find("..") != std::string::npos) { return false; }
+	}
+	if (document.HasMember("floorHeights"))
+	{
+		const auto& heights = document["floorHeights"];
+		if (!heights.IsArray() || heights.Empty() || heights.Size() > 32) { return false; }
+		candidate.floorHeights.clear();
+		for (const auto& height : heights.GetArray())
+		{
+			if (!height.IsNumber() || !std::isfinite(height.GetFloat()) || std::abs(height.GetFloat()) > 100000.0f
+				|| (!candidate.floorHeights.empty() && height.GetFloat() <= candidate.floorHeights.back() + 1.0f)) { return false; }
+			candidate.floorHeights.push_back(height.GetFloat());
+		}
+	}
 	struct ConfigField { const char* name; float* value; float minimum; float maximum; };
 	const ConfigField fields[]{
 		{ "maxSpeed", &candidate.maxSpeed, 1.0f, 2000.0f },
@@ -37,6 +61,12 @@ bool LoadPrototypeConfig(PrototypeConfig& config)
 		{ "playerRadius", &candidate.playerRadius, 5.0f, 50.0f },
 		{ "playerHeight", &candidate.playerHeight, 60.0f, 150.0f },
 		{ "fallenTime", &candidate.fallenTime, 0.1f, 10.0f },
+		{ "stumbleTime", &candidate.stumbleTime, 0.01f, 3.0f },
+		{ "stumbleMashSpeed", &candidate.stumbleMashSpeed, 1.0f, 680.0f },
+		{ "gripRecoverRate", &candidate.gripRecoverRate, 0.0f, 60.0f },
+		{ "lureDistance", &candidate.lureDistance, 1.0f, 4000.0f },
+		{ "lureDuration", &candidate.lureDuration, 0.1f, 30.0f },
+		{ "approachRoarDistance", &candidate.approachRoarDistance, 0.0f, 3000.0f },
 		{ "heartRest", &candidate.heartRest, 1.0f, 300.0f },
 		{ "heartAudible", &candidate.heartAudible, 1.0f, 300.0f },
 		{ "heartRunPeak", &candidate.heartRunPeak, 1.0f, 300.0f },
@@ -145,6 +175,37 @@ bool LoadPrototypeConfig(PrototypeConfig& config)
 	config = candidate;
 	Log::Write(LogLevel::Info, "BabyDoll", "Loaded prototype tuning");
 	return true;
+}
+
+bool SavePrototypePlayTuning(const PrototypeConfig& config)
+{
+	std::filesystem::path path;
+	if (!Paths::GetAbsolutePath("Game/Content/BabyDoll/Config/Prototype.json", path)) { return false; }
+	std::ifstream file(path);
+	const std::string json((std::istreambuf_iterator<char>(file)), {});
+	file.close();
+	rapidjson::Document document;
+	if (document.Parse(json.c_str()).HasParseError() || !document.IsObject()) { return false; }
+	const std::pair<const char*, float> fields[]{
+		{"stumbleTime", config.stumbleTime}, {"stumbleMashSpeed", config.stumbleMashSpeed},
+		{"gripRecoverRate", config.gripRecoverRate}, {"lureDistance", config.lureDistance},
+		{"lureDuration", config.lureDuration}, {"approachRoarDistance", config.approachRoarDistance}};
+	for (const auto& [key, value] : fields)
+	{
+		if (!std::isfinite(value)) { return false; }
+		const auto field = document.FindMember(key);
+		if (field != document.MemberEnd()) { field->value.SetFloat(value); }
+		else { document.AddMember(rapidjson::Value(key, document.GetAllocator()), rapidjson::Value(value), document.GetAllocator()); }
+	}
+	rapidjson::StringBuffer buffer;
+	rapidjson::PrettyWriter<rapidjson::StringBuffer> writer(buffer);
+	if (!document.Accept(writer)) { return false; }
+	const std::filesystem::path temporary = path.wstring() + L".tmp";
+	std::ofstream output(temporary, std::ios::binary | std::ios::trunc);
+	output.write(buffer.GetString(), buffer.GetSize());
+	output.put('\n');
+	output.close();
+	return output && MoveFileExW(temporary.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != FALSE;
 }
 
 bool LoadEscapeLayout(EscapeLayout& layout)

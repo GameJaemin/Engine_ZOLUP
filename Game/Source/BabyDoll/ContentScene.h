@@ -29,7 +29,12 @@ enum class ContentBehavior
 	Hiding,
 	Key,
 	Door,
-	Passage
+	Passage,
+	EvacuationMap,
+	GlassTile,
+	BreakablePot,
+	CymbalToy,
+	Lure
 };
 struct ContentItem
 {

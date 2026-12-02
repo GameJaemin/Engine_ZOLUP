@@ -68,11 +68,11 @@ void ProximityLightComponent::ApplyOutput()
 	}
 	appliedVisualLevel = level;
 }
-void ProximityLightComponent::Step(const Vector3& monster, float deltaTime, bool enabled)
+void ProximityLightComponent::Step(const Vector3& monster, float deltaTime, bool enabled, const PrototypeConfig& config)
 {
 	if (!GetGameObject()) { return; }
 	const Vector3 position = GetGameObject()->GetComponent<TransformComponent>()->GetWorldPosition();
-	const bool sameFloor = std::floor((position.y + 1.0f) / 640.0f) == std::floor((monster.y + 1.0f) / 640.0f);
+	const bool sameFloor = config.FloorAt(position.y) == config.FloorAt(monster.y);
 	if (!proximityEnabled || !enabled || !sameFloor || PrototypeMath::Distance(position, monster) > darkRadius) { Reset(); }
 	else
 	{

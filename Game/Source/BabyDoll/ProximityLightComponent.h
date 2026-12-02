@@ -14,7 +14,7 @@ class ProximityLightComponent final : public Component
 {
 public:
 	void SetProximityEnabled(bool value) { proximityEnabled=value; }
-	void Step(const Vector3& monster, float deltaTime, bool enabled);
+	void Step(const Vector3& monster, float deltaTime, bool enabled, const PrototypeConfig& config = {});
 	void Reset();
 	/** 같은 월드의 발광 메시를 연결한다. 재질 순서는 소등/약광/점등이며 상태 변경 때만 교체한다. */
 	bool BindEmissiveVisual(GameObject& visual, const std::array<std::shared_ptr<const Material>, 3>& materials);

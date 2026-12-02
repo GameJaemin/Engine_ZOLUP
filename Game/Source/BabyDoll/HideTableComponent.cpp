@@ -17,30 +17,38 @@ void HideTableComponent::Restore(const HideTableSnapshot& snapshot)
 	breakableOccupancy = false;
 }
 
-bool HideTableComponent::FindExit(float viewYaw, const Vector3& monster, const GameplaySpace& space, Vector3& exit, bool forced) const
+std::vector<Vector3> HideTableComponent::AvailableExits(const GameplaySpace& space) const
 {
-    if(authored)
-    {
-        GameplaySpace candidateSpace=space;
-        if(obstacleIndex<candidateSpace.obstacles.size())candidateSpace.obstacles[obstacleIndex].enabled=false;
-        const auto ground=candidateSpace.GroundHeight(authoredExit,authoredExit.y);
-        if(ground&&std::abs(*ground-authoredExit.y)<1&&candidateSpace.IsFree(authoredExit,30,120)&&candidateSpace.CanTraverse(center,authoredExit,30,45)){exit=authoredExit;return true;}
-        if(forced&&broken&&candidateSpace.IsFree(center,30,120)){exit=center;return true;}return false;
-    }
-	Vector3 away = center - monster;
-	away.y = 0.0f;
-	const float length = PrototypeMath::Length(away);
-	away = length > 0.001f ? away / length : PrototypeMath::Direction(viewYaw);
-	const Vector3 candidates[]{ center + PrototypeMath::Direction(viewYaw) * 230.0f, entryPosition, center + away * 230.0f };
-	for (const Vector3& candidate : candidates)
+	std::vector<Vector3> exits;
+	GameplaySpace candidateSpace = space;
+	if (authored && obstacleIndex < candidateSpace.obstacles.size()) { candidateSpace.obstacles[obstacleIndex].enabled = false; }
+	const Vector3 anchor = authored ? authoredExit : center + Vector3{0, 0, 230};
+	const Vector3 axis = anchor - center;
+	for (Vector3 offset : {axis, Vector3{axis.z, 0, -axis.x}, axis * -1.0f, Vector3{-axis.z, 0, axis.x}})
 	{
-		if (!space.IsFree(candidate, 30.0f, 120.0f)) { continue; }
-		bool clear = true;
-		for (int step = 1; step <= 12; ++step)
+		const Vector3 candidate = center + offset;
+		const auto ground = candidateSpace.GroundHeight(candidate, candidate.y);
+		if (ground && std::abs(*ground - candidate.y) < 1.0f && candidateSpace.IsFree(candidate, 30, 120)
+			&& candidateSpace.CanTraverse(center, candidate, 30, 45))
 		{
-			if (!space.IsFree(Vector3::Lerp(center, candidate, static_cast<float>(step) / 12.0f), 30.0f, 45.0f)) { clear = false; break; }
+			exits.push_back(candidate);
 		}
-		if (clear) { exit = candidate; return true; }
+	}
+	return exits;
+}
+
+bool HideTableComponent::FindExit(float viewYaw, const Vector3&, const GameplaySpace& space, Vector3& exit, bool forced) const
+{
+	const auto exits = AvailableExits(space);
+	const Vector3 facing = PrototypeMath::Direction(viewYaw);
+	const auto score = [&](const Vector3& candidate)
+	{
+		return (candidate - center).Dot(facing) / (std::max)(1.0f, PrototypeMath::Distance(candidate, center));
+	};
+	if (!exits.empty())
+	{
+		exit = *std::max_element(exits.begin(), exits.end(), [&](const auto& a, const auto& b) { return score(a) < score(b); });
+		return true;
 	}
 	if (forced && broken && space.IsFree(center, 30.0f, 120.0f)) { exit = center; return true; }
 	return false;

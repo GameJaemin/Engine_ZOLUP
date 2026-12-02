@@ -464,7 +464,7 @@ struct ContentSceneIntegrationTests final : IApplication
 		Check((prototype.layout.keyPosition - Vector3{200, 0, -950}).Length() < 0.01f && prototype.FindObjectiveInteraction() == 1, "moved brass key updates the real pickup location");
 		const Vector3 keyTestPlayer = prototype.player->GetPosition();
 		prototype.player->Teleport({1850, 640, 850});
-		prototype.UseHand(0);
+		prototype.UseHand(1);
 		Check(prototype.inventory->Contains(2) && std::abs(prototype.silverKeyPosition.z - 900) < 0.01f, "moved silver key can be picked up at its authored location");
 		prototype.inventory->Restore({});
 		prototype.player->Teleport(keyTestPlayer);
@@ -630,8 +630,9 @@ struct ContentSceneIntegrationTests final : IApplication
 			}
 		}
 		Check(prototype.OnInitialize(*activeEngine), "reusable scene initializes with multiple modeled keys doors hiding and passage");
-		Check(!e.editing && e.gameplay.size() == 6 && prototype.tables.size() == 3 && prototype.traversal->links.size() == 4, "standalone model behaviors register independently of legacy map templates");
-		if (e.editing || e.gameplay.size() != 6)
+		const auto reusableCount = std::count_if(e.gameplay.begin(), e.gameplay.end(), [](const auto& entry) { return entry.item.id.starts_with("reuse:"); });
+		Check(!e.editing && reusableCount == 6 && prototype.tables.size() == 3 && prototype.traversal->links.size() == 4, "standalone model behaviors register independently of legacy map templates");
+		if (e.editing || reusableCount != 6)
 		{
 			std::printf("DETAIL %s\n", e.status.c_str());
 			prototype.OnShutdown();
@@ -647,27 +648,30 @@ struct ContentSceneIntegrationTests final : IApplication
 		const auto face = [&](const Vector3& p)
 		{prototype.player->SetMode(PlayerMode::Moving);prototype.player->Teleport(p);prototype.orbit->Reset(p+Vector3{0,160,0},0,prototype.config); };
 		face({-1900, 0, -1500});
-		prototype.UseHand(0);
+		prototype.UseHand(1);
 		Check(prototype.inventory->Contains(3) && binding("reuse:key3").acquired && !binding("reuse:key4").acquired, "first custom key uses real input and only its own pickup state");
 		face({-1400, 0, -1500});
 		prototype.UseHand(1);
-		Check(prototype.inventory->Get(0) == 3 && prototype.inventory->Get(1) == 4, "two different authored key IDs occupy separate hands");
+		Check(prototype.inventory->Contains(3) && !binding("reuse:key4").acquired, "a full slot leaves the second authored key in the world");
 		face({-1400, 0, -1050});
-		prototype.UseHand(0);
+		prototype.UseHand(1);
 		Check(binding("reuse:door4").door->state.locked, "wrong key leaves the selected custom door locked");
+		face({-1900, 0, -1050});
 		prototype.UseHand(1);
 		prototype.StepContentGameplay(0.6f);
-		Check(binding("reuse:door4").door->IsPassable() && binding("reuse:door3").door->state.locked && !prototype.space.obstacles[binding("reuse:door4").obstacle].enabled, "matching key opens only its own door and releases gameplay collision");
-		face({-1900, 0, -1050});
-		prototype.UseHand(0);
+		Check(binding("reuse:door3").door->IsPassable() && !prototype.inventory->Contains(3), "matching key opens the first door and frees the slot");
+		face({-1400, 0, -1500});
+		prototype.UseHand(1);
+		face({-1400, 0, -1050});
+		prototype.UseHand(1);
 		prototype.StepContentGameplay(0.6f);
-		Check(binding("reuse:door3").door->IsPassable(), "another custom door operates independently with its matching key");
+		Check(binding("reuse:door4").door->IsPassable() && !prototype.space.obstacles[binding("reuse:door4").obstacle].enabled, "the second matching key releases its door collision");
 		const int hiding = binding("reuse:hide").table;
 		face({-1700, 0, -620});
 		prototype.Interact();
 		Check(prototype.player->GetMode() == PlayerMode::Hidden && prototype.occupiedTable == hiding, "imported table model becomes a real hiding space through authored behavior");
 		Vector3 exit;
-		Check(prototype.tables[hiding]->FindExit(0, {-1000, 0, 0}, prototype.space, exit) && (exit - Vector3{-1700, 0, -650}).Length() < 0.01f, "authored hiding exit uses its local anchor and floor checks");
+		Check(prototype.tables[hiding]->FindExit(180, {-1000, 0, 0}, prototype.space, exit) && (exit - Vector3{-1700, 0, -650}).Length() < 0.01f, "authored hiding exit uses its local anchor and floor checks");
 		face({-1200, 0, 350});
 		const int link = prototype.traversal->Find(prototype.player->GetPosition(), 0, &prototype.space);
 		Check(link == 3 && prototype.traversal->Begin(link, *prototype.player, prototype.config, &prototype.space), "model passage behavior registers a usable crawl traversal link");
@@ -679,13 +683,14 @@ struct ContentSceneIntegrationTests final : IApplication
 		std::filesystem::path path;
 		Paths::GetAbsolutePath("Intermediate/BabyDoll/Tests/reusable-checkpoint.json", path);
 		PrototypeCheckpoint disk;
-		Check(WritePrototypeCheckpoint(path, saved) && ReadPrototypeCheckpoint(path, disk) && disk.gameplay.size() == 6 && disk.hands[0] == 3 && disk.hands[1] == 4, "disk checkpoint preserves all custom states and key IDs above the legacy pair");
+		Check(WritePrototypeCheckpoint(path, saved) && ReadPrototypeCheckpoint(path, disk) && disk.gameplay.size() == e.gameplay.size()
+			&& disk.hands == std::array<int, 2>{}, "disk checkpoint preserves all custom states and the empty slot after both keys are used");
 		prototype.ResetRun(false);
 		Check(!binding("reuse:key3").acquired && binding("reuse:door4").door->state.locked, "new run resets each authored pickup and door");
 		std::filesystem::path livePath;
 		Paths::GetAbsolutePath(prototype.CheckpointPath(), livePath);
 		Check(WritePrototypeCheckpoint(livePath, disk) && prototype.LoadCheckpoint(), "normal checkpoint load validates and restores the reusable scene from disk");
-		Check(binding("reuse:key3").acquired && binding("reuse:key4").acquired && binding("reuse:door3").door->IsPassable() && binding("reuse:door4").door->IsPassable() && prototype.inventory->Contains(4) && prototype.tables[hiding]->GetRemainingUses() == 2, "checkpoint recovery restores independent keys doors inventory and hiding uses by placement ID");
+		Check(binding("reuse:key3").acquired && binding("reuse:key4").acquired && binding("reuse:door3").door->IsPassable() && binding("reuse:door4").door->IsPassable() && !prototype.inventory->Contains(4) && prototype.tables[hiding]->GetRemainingUses() == 2, "checkpoint recovery restores independent keys doors inventory and hiding uses by placement ID");
 		int replacements = 0;
 		for (const auto& [id, rootID] : e.runtimeRoots)
 		{
@@ -707,6 +712,18 @@ struct ContentSceneIntegrationTests final : IApplication
 		const auto* brokenRoot = prototype.world->FindGameObject(binding("reuse:hide").root);
 		Check(!prototype.space.obstacles[binding("reuse:hide").obstacle].enabled && brokenRoot->GetComponent<TransformComponent>()->GetTransform().position.y < -10000, "broken reusable hiding space removes both gameplay collision and physical geometry from the room");
 		Check(replacements >= 10, "replacement and imported models are separate visual children of gameplay roots");
+		const auto board = std::find_if(e.gameplay.begin(), e.gameplay.end(), [](const auto& entry)
+		{
+			return entry.item.behavior == ContentBehavior::EvacuationMap && entry.item.transform.position.y < 300;
+		});
+		Check(board != e.gameplay.end(), "v3 evacuation map is registered from the scene document");
+		if (board != e.gameplay.end())
+		{
+			const auto position = board->item.transform.position;
+			face({position.x, 0, position.z - 100});
+			prototype.UseHand(1);
+			Check(prototype.evacuationMapOpen && prototype.paused, "T opens the selected evacuation map and pauses live gameplay");
+		}
 		prototype.OnShutdown();
 		e.document = kept;
 		e.editing = true;

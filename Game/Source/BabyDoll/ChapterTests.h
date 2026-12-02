@@ -19,8 +19,8 @@ inline void RunChapterTests(const std::function<void(bool,const char*)>& check)
 		{TraversalKind::Crawl,{500.0f,0.0f,0.0f},{1000.0f,0.0f,0.0f},{}},
 		{TraversalKind::Bar,{},{0.0f,330.0f,0.0f},{}} };
 	check(travel.Begin(0,player),"ladder can only begin from moving state at an endpoint");
-	check(travel.UsesFixedCamera()&&player.GetYaw()==0.0f&&travel.GetCameraShot(player.GetPosition())->position.z<player.GetPosition().z,
-		"ascending ladder faces its rungs and selects a camera behind the doll");
+	check(!travel.UsesFixedCamera() && player.GetYaw() == 0.0f,
+		"ascending ladder faces its rungs and keeps the main camera");
 	PrototypeCommand foot; foot.feet={0}; travel.Step(foot,1.0f/120.0f,config,flat,player);
 	for(int frame=0;frame<18;++frame) {travel.Step({},1.0f/120.0f,config,flat,player);}
 	check(std::abs(player.GetPosition().y-42.0f)<0.01f,"alternating ladder input climbs exactly 42 cm");
@@ -44,9 +44,9 @@ inline void RunChapterTests(const std::function<void(bool,const char*)>& check)
 			climber.SetYaw(facing+120.0f); oriented.Reset(); oriented.Begin(0,climber);
 			climber.SetYaw(facing+60.0f); oriented.Step(foot,1.0f/120.0f,config,flat,climber);
 			const auto shot=oriented.GetCameraShot(climber.GetPosition());
-			check(std::abs(std::remainder(climber.GetYaw()-facing,360.0f))<0.01f&&shot
-				&&(shot->position-shot->target).Dot(PrototypeMath::Direction(facing))<-299.0f,
-				"ladder keeps its facing and rear camera for either travel direction and rotated placement");
+			check(std::abs(std::remainder(climber.GetYaw()-facing,360.0f))<0.01f
+				&& (descending ? shot && (shot->position-shot->target).Dot(PrototypeMath::Direction(facing)) < -299.0f : !shot),
+				"ladder keeps its facing and only uses a fixed camera when descending");
 		}
 	}
 	player.Reset({}); travel.Reset(); travel.Begin(0,player);
@@ -69,8 +69,9 @@ inline void RunChapterTests(const std::function<void(bool,const char*)>& check)
 	check(!travel.IsActive() && player.GetPosition().x>999.0f,"crawl link carries alternating input to its exit");
 	player.Reset({500.0f,0.0f,0.0f}); travel.Reset(); travel.Begin(1,player);
 	foot.feet={0}; travel.Step(foot,1.0f/120.0f,config,flat,player); travel.Step(foot,1.0f/120.0f,config,flat,player);
-	check(travel.IsActive()&&travel.IsHidden()&&player.GetMode()==PlayerMode::Fallen,"stumbling inside a crawl link preserves its protected traversal state");
-	travel.Step({},config.fallenTime+0.01f,config,flat,player);
+	check(travel.IsActive() && travel.IsHidden() && player.GetMode() == PlayerMode::Crawling && travel.MadeMistake() && travel.GetSpeed() > 0,
+		"stumbling in a crawl link makes a mistake sound and continues moving");
+	travel.Step({},config.stumbleTime+0.01f,config,flat,player);
 	check(player.GetMode()==PlayerMode::Crawling,"crawl stumble recovers to crawling rather than standing inside the passage");
 	GameplaySpace passage;
 	passage.obstacles={
@@ -116,7 +117,9 @@ inline void RunChapterTests(const std::function<void(bool,const char*)>& check)
 	for(int frame=0;frame<2000;++frame) {crawlFrame(frame);}
 	check(crawl.IsActive()&&player.GetPosition().x<-239.0f,"blocked crawl progress cannot advance invisibly and teleport past an obstacle");
 	HandInventoryComponent hands;
-	check(hands.Take(1,0)&&hands.Take(2,1)&&!hands.Take(3,0)&&!hands.CanUse(1,1),"two hands hold distinct items and only the matching hand can use a key");
+	check(hands.Take(1, 1) && !hands.Take(2, 1) && hands.CanUse(1, 1), "only one item fits in the shared interaction slot");
+	hands.Consume();
+	check(hands.Take(2, 1), "using the key frees the slot for the next item");
 	DoorComponent door;
 	door.Step(1.0f,true); check(door.state.locked&&!door.state.targetOpen&&!door.IsPassable(),"standing beside a closed locked door does not automatically open it");
 	check(!door.Use(2)&&door.Use(1)&&!door.state.locked,"door rejects a wrong key and remembers unlocking");

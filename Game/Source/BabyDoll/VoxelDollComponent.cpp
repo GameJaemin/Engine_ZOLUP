@@ -50,7 +50,7 @@ GameObject* VoxelDollComponent::GetHandAnchor(int hand)
 }
 
 void VoxelDollComponent::Present(const Vector3& position, float speed, float bodyYaw, float viewYaw, PlayerMode mode,
-	float deltaTime, const PrototypeConfig& config, float fear, int lastFoot, bool crawlConstrained)
+	float deltaTime, const PrototypeConfig& config, float fear, int lastFoot, bool crawlConstrained, float stumble)
 {
 	if (!GetGameObject()) { return; }
 	const bool moving = mode == PlayerMode::Moving || mode==PlayerMode::Ladder || mode==PlayerMode::Crawling;
@@ -83,7 +83,8 @@ void VoxelDollComponent::Present(const Vector3& position, float speed, float bod
 	const float scared=std::clamp(fear,0.0f,1.0f)*(1.0f-movement);
 	TransformComponent* root = GetGameObject()->GetComponent<TransformComponent>();
 	root->SetPosition({ 0.0f, std::abs(std::sin(phase)) * config.dollBodyBob * movement + fall * 12.0f + crawlAmount*26.0f, 0.0f });
-	root->SetRotation({ crouch * 57.0f + crawlAmount*21.0f + (std::max)(fall * 82.0f,wakeTime*60.0f)*(1.0f-crawlAmount) + sprint * 7.0f, 0.0f, lean+std::sin(elapsed*19.0f)*scared*1.2f });
+	root->SetRotation({ crouch * 57.0f + crawlAmount*21.0f + (std::max)(fall * 82.0f,wakeTime*60.0f)*(1.0f-crawlAmount) + sprint * 7.0f + std::abs(stumble) * 11.0f,
+		0.0f, lean + std::sin(elapsed * 19.0f) * scared * 1.2f + stumble * 10.0f });
 	root->SetScale({ 1.0f, 1.0f - crouch * 0.43f + crawlAmount*0.23f, 1.0f });
 	for (std::size_t index = 0; index < parts.size(); ++index)
 	{

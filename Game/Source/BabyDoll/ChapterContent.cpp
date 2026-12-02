@@ -1,4 +1,5 @@
 #include "BabyDollApplication.h"
+#include "ContentSceneEditor.h"
 #include "TraversalComponent.h"
 #include "HandInventoryComponent.h"
 #include "ObjectSoundComponent.h"
@@ -74,6 +75,13 @@ bool BabyDollApplication::BuildChapter()
 	for (float x : {-140.0f,140.0f}) { Box("Elevator frame",elevatorPosition+Vector3{x,180.0f,100.0f},{20.0f,360.0f,220.0f},{0.35f,0.25f,0.12f},nullptr,false); }
 	Box("Elevator header",elevatorPosition+Vector3{0.0f,360.0f,100.0f},{300.0f,20.0f,220.0f},{0.35f,0.25f,0.12f},nullptr,false);
 	escapeVisual->GetComponent<TransformComponent>()->SetScale({0.001f,0.001f,0.001f});
+	// 정식 배치와 모델을 받기 전에 v3 기믹을 검증하는 임시 프랍이다.
+	Box("Evacuation map 1F", { -290, 100, -1360 }, { 72, 52, 10 }, { 0.2f, 0.9f, 0.8f }, nullptr, false);
+	Box("Evacuation map 2F", { 1350, 750, 820 }, { 72, 52, 10 }, { 0.2f, 0.9f, 0.8f }, nullptr, false);
+	Box("Glass tile sample", { -500, 2, -1180 }, { 140, 4, 140 }, { 0.5f, 0.8f, 0.9f }, nullptr, false);
+	Box("Breakable pot sample", { -650, 30, -1160 }, { 48, 60, 48 }, { 0.9f, 0.5f, 0.3f }, nullptr, false);
+	Box("Cymbal toy sample", { -340, 32, -1100 }, { 50, 64, 50 }, { 0.9f, 0.8f, 0.2f }, nullptr, false);
+	Box("Lure sample", { -250, 20, -1200 }, { 35, 40, 35 }, { 0.8f, 0.7f, 0.3f }, nullptr, false);
 	return secondKeyVisual != nullptr;
 }
 
@@ -85,49 +93,97 @@ void BabyDollApplication::TeleportForTest(const Vector3& position)
 	inspect=paused=false; SetCaptured(true);
 }
 
+BabyDollApplication::InteractionTarget BabyDollApplication::SelectInteraction() const
+{
+	InteractionTarget best;
+	if (player->GetMode() != PlayerMode::Moving) { return best; }
+	const Vector3 position = player->GetPosition();
+	const Vector3 forward = PrototypeMath::Direction(orbit->GetYaw());
+	float bestScore = -2.0f;
+	const auto consider = [&](InteractionKind kind, int index, const Vector3& point)
+	{
+		const Vector3 delta{point.x - position.x, 0, point.z - position.z};
+		const float distance = delta.Length();
+		const float score = (distance < 30.0f ? 1.0f : delta.Dot(forward) / distance) - distance * 0.00001f;
+		if (score > bestScore) { bestScore = score; best = {kind, index}; }
+	};
+	const int table = FindInteraction();
+	if (table >= 0) { consider(InteractionKind::Table, table, tables[table]->authored ? tables[table]->interactionPosition : tables[table]->center); }
+	const int link = traversal->Find(position, orbit->GetYaw(), &space);
+	if (link >= 0)
+	{
+		const auto& route = traversal->links[link];
+		const auto end = route.end + route.exitOffset;
+		const auto point = route.kind != TraversalKind::Bar && PrototypeMath::Length(position - end) < PrototypeMath::Length(position - route.start) ? end : route.start;
+		consider(InteractionKind::Traversal, link, point);
+	}
+	const int authored = FindContentGameplayInteraction();
+	if (authored >= 0)
+	{
+		const auto& item = contentEditor->gameplay[authored].item;
+		consider(InteractionKind::Authored, authored, item.transform.ToMatrix().TransformPoint(item.entryPoint));
+	}
+	const int objective = FindObjectiveInteraction();
+	if (objective == 1) { consider(InteractionKind::BrassKey, 0, layout.keyPosition); }
+	if (objective >= 2)
+	{
+		const auto bounds = layout.Door();
+		consider(InteractionKind::Gate, objective, {std::clamp(position.x, bounds.minimum.x, bounds.maximum.x), position.y,
+			std::clamp(position.z, bounds.minimum.z, bounds.maximum.z)});
+	}
+	const Vector3 delta = silverKeyPosition - position;
+	const float distance = PrototypeMath::Distance(position, silverKeyPosition);
+	if (silverKeyEnabled && !inventory->Contains(2) && std::abs(delta.y) < 80.0f && distance < 150.0f
+		&& (distance < 30.0f || Vector3{delta.x, 0, delta.z}.Dot(forward) > distance * 0.15f))
+		consider(InteractionKind::SilverKey, 0, silverKeyPosition);
+	return best;
+}
+
 void BabyDollApplication::UseHand(int hand)
 {
+	if (hand != 1) { return; }
 	doll->UseHand(hand);
 	if (traversal->IsActive())
 	{
-		if(traversal->GetLink()->kind!=TraversalKind::Bar||hand==0)
+		if(traversal->GetLink()->kind==TraversalKind::Ladder)
 		{
 			if(!traversal->Leave(*player,space)&&traversal->GetLink()->kind==TraversalKind::Crawl) {toast="Keep crawling to an exit before standing up."; toastTime=2.0f;}
 		}
 		return;
 	}
-	if (player->GetMode() == PlayerMode::Hidden) { if (hand == 1) { Interact(); } return; }
+	if (player->GetMode() == PlayerMode::Hidden) { return; }
 	if (player->GetMode() != PlayerMode::Moving) { return; }
-	const int link = traversal->Find(player->GetPosition(),orbit->GetYaw(),&space);
-	if (link >= 0 && (traversal->links[link].kind!=TraversalKind::Bar || hand==0) && traversal->Begin(link,*player,config,&space)) { return; }
-	if(UseContentGameplay(hand))return;
-	const Vector3 silverPosition=silverKeyPosition;
-	if (silverKeyEnabled && !inventory->Contains(2) && std::abs(player->GetPosition().y - silverPosition.y) < 80.0f && PrototypeMath::Distance(player->GetPosition(),silverPosition) < 150.0f)
+	const auto target = SelectInteraction();
+	if (target.kind == InteractionKind::Traversal) { traversal->Begin(target.index, *player, config, &space); return; }
+	if (target.kind == InteractionKind::Authored) { UseContentGameplay(hand); return; }
+	if (target.kind == InteractionKind::SilverKey)
 	{
 		if (inventory->Take(2,hand)) { ApplyProgressVisuals(); }
 		return;
 	}
-	const int objective = FindObjectiveInteraction();
-	if (objective == 1)
+	if (target.kind == InteractionKind::BrassKey)
 	{
 		if (inventory->Take(1,hand) && progress.TakeKey()) { ApplyProgressVisuals(); }
 		return;
 	}
-	const auto bounds = layout.Door();
-	const Vector3 nearest{std::clamp(player->GetPosition().x,bounds.minimum.x,bounds.maximum.x),0.0f,std::clamp(player->GetPosition().z,bounds.minimum.z,bounds.maximum.z)};
-	const Vector3 delta = nearest - player->GetPosition();
-	const float distance = PrototypeMath::Distance(nearest,player->GetPosition());
-	const bool facing = distance < 30.0f || (delta/(std::max)(distance,1.0f)).Dot(PrototypeMath::Direction(orbit->GetYaw())) > 0.15f;
-	if (doorEnabled && std::abs(player->GetPosition().y) < 80.0f && distance <= layout.interactionDistance && facing
-		&& (distance < 1.0f || space.CameraDistance(player->GetPosition()+Vector3{0.0f,65.0f,0.0f},delta/distance,distance,0.0f,doorObstacle) >= distance-5.0f))
+	if (target.kind == InteractionKind::Gate)
 	{
+		const bool wasLocked = exitDoor->state.locked;
 		if (exitDoor->Use(inventory->Get(hand)))
 		{
+			if (wasLocked && exitDoor->keyID > 0) { inventory->Consume(); }
 			if (progress.HasKey()) { progress.stage = exitDoor->state.targetOpen ? EscapeStage::ReachExit : EscapeStage::ReturnToExit; }
 			objectSounds->Trigger("exit","door",exitDoor->state.targetOpen ? "Open" : "Close",layout.doorPosition);
 		}
-		else { toast = "Use the hand holding the matching key."; toastTime = 2.0f; }
+		else { toast = "The matching key is required."; toastTime = 2.0f; }
 		return;
 	}
-	if (hand == 1) { Interact(); }
+	if (target.kind == InteractionKind::Table) { Interact(); return; }
+	if (!ReleaseLure() && inventory->Contains(2))
+	{
+		inventory->Consume();
+		ApplyProgressVisuals();
+		toast = "Silver key returned to its display.";
+		toastTime = 2;
+	}
 }

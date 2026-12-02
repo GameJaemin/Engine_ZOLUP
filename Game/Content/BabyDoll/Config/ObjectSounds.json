@@ -50,5 +50,57 @@
     "IgnoreRadius": false,
     "Priority": 1,
     "SfxId": "crate_bump"
+  },
+  {
+    "ObjectId": "glass",
+    "SoundEvent": "Step",
+    "Radius": 650,
+    "MinImpactSpeed": 0,
+    "Duration": 0,
+    "Cooldown": 0.4,
+    "StitchReaction": "Suspicious",
+    "CrossFloor": false,
+    "IgnoreRadius": false,
+    "Priority": 1,
+    "SfxId": "glass_step"
+  },
+  {
+    "ObjectId": "breakable_pot",
+    "SoundEvent": "Break",
+    "Radius": 1100,
+    "MinImpactSpeed": 0,
+    "Duration": 0,
+    "Cooldown": 1,
+    "StitchReaction": "Suspicious",
+    "CrossFloor": false,
+    "IgnoreRadius": false,
+    "Priority": 1,
+    "SfxId": "pot_break"
+  },
+  {
+    "ObjectId": "cymbal_toy",
+    "SoundEvent": "Bump",
+    "Radius": 800,
+    "MinImpactSpeed": 0,
+    "Duration": 0.35,
+    "Cooldown": 0.8,
+    "StitchReaction": "Suspicious",
+    "CrossFloor": false,
+    "IgnoreRadius": false,
+    "Priority": 1,
+    "SfxId": "cymbal_toy"
+  },
+  {
+    "ObjectId": "lure",
+    "SoundEvent": "Loop",
+    "Radius": 1050,
+    "MinImpactSpeed": 0,
+    "Duration": 0.25,
+    "Cooldown": 0.3,
+    "StitchReaction": "Suspicious",
+    "CrossFloor": false,
+    "IgnoreRadius": false,
+    "Priority": 1,
+    "SfxId": "lure_tick"
   }
 ]

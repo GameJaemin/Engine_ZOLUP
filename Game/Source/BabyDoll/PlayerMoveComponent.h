@@ -21,7 +21,10 @@ public:
 	float GetMomentum() const { return momentum; }
 	int GetLastFoot() const { return lastFoot; }
 	void RestoreFoot(int foot) { if (foot >= -1 && foot <= 1) { lastFoot = foot; sinceFoot = 10.0f; } }
-	bool HasMistake() const { return mistake; }
+	bool HasMistake() const { return mistakeCount > 0; }
+	int GetMistakeCount() const { return mistakeCount; }
+	int GetMistakeFoot() const { return mistakeFoot; }
+	bool IsStumbling() const { return stumbleRemaining > 0.0f; }
 
 private:
 	Vector3 position;
@@ -34,5 +37,7 @@ private:
 	float stepInterval = 0.6f;
 	float stateTime = 0.0f;
 	int lastFoot = -1;
-	bool mistake = false;
+	int mistakeCount = 0;
+	int mistakeFoot = -1;
+	float stumbleRemaining = 0.0f;
 };

@@ -308,6 +308,39 @@ void BabyDollApplication::DrawContentEditor()
 		}
 	}
 	ImGui::SameLine();
+	if (ImGui::Button("V3 tuning"))
+	{
+		if (!e.playTuning) { e.playTuning = config; }
+		ImGui::OpenPopup("Prototype tuning");
+	}
+	if (ImGui::BeginPopup("Prototype tuning"))
+	{
+		auto& tuning = *e.playTuning;
+		const auto edit = [](const char* name, float& value, float step, float minimum, float maximum, const char* format)
+		{
+			ImGui::DragFloat(name, &value, step, minimum, maximum, format, ImGuiSliderFlags_AlwaysClamp);
+		};
+		ImGui::TextUnformatted("Play scene uses these values before saving.");
+		edit("Stumble duration (s)", tuning.stumbleTime, 0.01f, 0.01f, 3, "%.2f");
+		edit("Stumble speed (cm/s)", tuning.stumbleMashSpeed, 1, 1, 680, "%.0f");
+		edit("Grip recovery (s/s)", tuning.gripRecoverRate, 0.1f, 0, 60, "%.1f");
+		edit("Lure distance (cm)", tuning.lureDistance, 1, 1, 4000, "%.0f");
+		edit("Lure duration (s)", tuning.lureDuration, 0.1f, 0.1f, 30, "%.1f");
+		edit("Approach roar (cm, 0 = off)", tuning.approachRoarDistance, 1, 0, 3000, "%.0f");
+		if (ImGui::Button("Save tuning"))
+		{
+			e.status = SavePrototypePlayTuning(tuning) ? "Tuning saved to Prototype.json." : "Could not save prototype tuning.";
+			ImGui::CloseCurrentPopup();
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Discard edits"))
+		{
+			e.playTuning.reset();
+			ImGui::CloseCurrentPopup();
+		}
+		ImGui::EndPopup();
+	}
+	ImGui::SameLine();
 	ImGui::Checkbox("Icons", &e.showIcons);
 	ImGui::SameLine();
 	ImGui::Checkbox("Selected bounds", &e.showBounds);
@@ -599,13 +632,15 @@ void BabyDollApplication::DrawContentEditor()
 				changed |= ImGui::DragFloat3("Visual scale", &i.visualTransform.scale.x, 0.01f, 0.001f, 1000, "%.3f", ImGuiSliderFlags_AlwaysClamp);
 			}
 		}
-		if (i.source.empty() && i.templateSource.empty() && (i.kind == ContentKind::Model || i.kind == ContentKind::Box))
+		if ((i.source.empty() && i.templateSource.empty() && (i.kind == ContentKind::Model || i.kind == ContentKind::Box))
+			|| i.behavior >= ContentBehavior::EvacuationMap)
 		{
 			ImGui::SeparatorText("Gameplay behavior");
 			int behavior = static_cast<int>(i.behavior);
-			if (ImGui::Combo("Attach behavior", &behavior, "None\0Hiding space\0Key pickup\0Door\0Passage\0"))
+			if (ImGui::Combo("Attach behavior", &behavior, "None\0Hiding space\0Key pickup\0Door\0Passage\0Evacuation map\0Glass tile\0Breakable pot\0Cymbal toy\0Lure\0"))
 			{
 				i.behavior = static_cast<ContentBehavior>(behavior);
+				if (i.behavior == ContentBehavior::Lure) { i.keyID = 60000; }
 				changed = true;
 				e.editPoint = 0;
 				if (i.behavior == ContentBehavior::Hiding)

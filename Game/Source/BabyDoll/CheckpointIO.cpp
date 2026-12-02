@@ -41,7 +41,21 @@ bool WritePrototypeCheckpoint(const std::filesystem::path& path, const Prototype
 	for (const auto& table:state.tables) { writer.StartArray(); writer.Int(table.remainingUses); writer.Bool(table.broken); writer.EndArray(); }
 	writer.EndArray();
     writer.Key("gameplay");writer.StartArray();
-    for(const auto& state:state.gameplay){writer.StartObject();writer.Key("id");writer.String(state.id.c_str());writer.Key("acquired");writer.Bool(state.acquired);array("door",{state.door.locked?1.0:0.0,state.door.targetOpen?1.0:0.0,state.door.opening});writer.Key("uses");writer.Int(state.hiding.remainingUses);writer.Key("broken");writer.Bool(state.hiding.broken);writer.EndObject();}
+	for (const auto& item : state.gameplay)
+	{
+		writer.StartObject();
+		writer.Key("id"); writer.String(item.id.c_str());
+		writer.Key("acquired"); writer.Bool(item.acquired);
+		array("door", {item.door.locked ? 1.0 : 0.0, item.door.targetOpen ? 1.0 : 0.0, item.door.opening});
+		writer.Key("uses"); writer.Int(item.hiding.remainingUses);
+		writer.Key("broken"); writer.Bool(item.hiding.broken);
+		if (item.lureRemaining > 0)
+		{
+			array("lure", {item.lurePosition.x, item.lurePosition.y, item.lurePosition.z,
+				item.lureDirection.x, item.lureDirection.y, item.lureDirection.z, item.lureRemaining});
+		}
+		writer.EndObject();
+	}
     writer.EndArray(); writer.Key("props"); writer.StartArray();
 	for (const auto& prop:state.props)
 	{
@@ -135,7 +149,24 @@ bool ReadPrototypeCheckpoint(const std::filesystem::path& path, PrototypeCheckpo
             const auto& door=v["door"];for(const auto& n:door.GetArray())if(!n.IsNumber()||!std::isfinite(n.GetDouble()))return false;
             if(!integer(door[0],0,1)||!integer(door[1],0,1)||door[2].GetDouble()<0||door[2].GetDouble()>1)return false;
             ContentGameplaySnapshot item;item.id=v["id"].GetString();if(item.id.empty()||item.id.size()>256||!ids.insert(item.id).second)return false;
-            item.acquired=v["acquired"].GetBool();item.door={door[0].GetDouble()!=0,door[1].GetDouble()!=0,door[2].GetFloat()};item.hiding={v["uses"].GetInt(),v["broken"].GetBool()};state.gameplay.push_back(item);
+			item.acquired = v["acquired"].GetBool();
+			item.door = {door[0].GetDouble() != 0, door[1].GetDouble() != 0, door[2].GetFloat()};
+			item.hiding = {v["uses"].GetInt(), v["broken"].GetBool()};
+			if (v.HasMember("lure"))
+			{
+				const auto& lure = v["lure"];
+				if (!lure.IsArray() || lure.Size() != 7) { return false; }
+				for (const auto& value : lure.GetArray())
+				{
+					if (!value.IsNumber() || !std::isfinite(value.GetDouble()) || std::abs(value.GetDouble()) > 100000.0) { return false; }
+				}
+				item.lurePosition = vector(lure);
+				item.lureDirection = vector(lure, 3);
+				item.lureRemaining = lure[6].GetFloat();
+				if (item.lureRemaining <= 0 || item.lureRemaining > 30 || std::abs(item.lureDirection.y) > 0.001f
+					|| std::abs(item.lureDirection.Length() - 1.0f) > 0.01f) { return false; }
+			}
+			state.gameplay.push_back(std::move(item));
         }
     }
     state.valid=true; output=std::move(state); return true;

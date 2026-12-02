@@ -50,6 +50,9 @@ struct ContentGameplaySnapshot
     bool acquired=false;
     DoorState door;
     HideTableSnapshot hiding;
+	Vector3 lurePosition;
+	Vector3 lureDirection;
+	float lureRemaining = 0.0f;
 };
 struct PrototypeCheckpoint
 {
@@ -91,6 +94,10 @@ private:
 	bool BuildMonster();
 	bool BuildChapter();
 	void UseHand(int hand);
+	bool ReleaseLure();
+	enum class InteractionKind { None, Table, Traversal, Authored, BrassKey, SilverKey, Gate };
+	struct InteractionTarget { InteractionKind kind = InteractionKind::None; int index = -1; };
+	InteractionTarget SelectInteraction() const;
 	void TeleportForTest(const Vector3& position);
 	void SaveCheckpoint(bool writeDisk = true);
 	bool LoadCheckpoint();
@@ -199,6 +206,8 @@ private:
 	int deaths = 0;
 	float clearTime = 0.0f;
 	float soundPulseTime = 0.0f;
+	std::array<float, 2> footErrorTime{};
+	bool evacuationMapOpen = false;
 	PrototypeCommand pending;
 	Vector3 exitStart;
 	Vector3 exitDestination;

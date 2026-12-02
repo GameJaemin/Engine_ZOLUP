@@ -32,7 +32,7 @@ public:
 	bool Load();
 	std::vector<ObjectSoundRule> rules;
 	void Trigger(const std::string& instance, const std::string& kind, const std::string& event, const Vector3& position, float impactSpeed = 0.0f);
-	void Step(float deltaTime, HearingComponent& hearing);
+	void Step(float deltaTime, HearingComponent& hearing, const PrototypeConfig& config = {});
 	/** 재생 사건은 Trigger당 한 번만 전달한다. Duration은 AI 자극 수명이다. */
 	std::vector<ObjectAudioEvent> DrainAudioEvents();
 	void Reset() { active.clear(); cooldowns.clear(); audioEvents.clear(); }

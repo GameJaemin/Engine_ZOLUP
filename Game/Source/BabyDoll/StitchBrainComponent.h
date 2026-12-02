@@ -16,6 +16,7 @@ struct StitchObservation
 	bool onLadder = false;
 	float heartBPM = 72.0f;
 	std::optional<SoundStimulus> sound;
+	std::optional<int> playerFloor;
 };
 
 struct StitchSnapshot
@@ -87,5 +88,6 @@ private:
 	bool resumeAfterRoar = false;
 	bool brokeTable = false;
 	bool caught = false;
+	bool insideRoarRange = false;
 	std::optional<SoundStimulus> deferredSound;
 };

@@ -51,8 +51,8 @@ void ObjectSoundComponent::Trigger(const std::string& instance, const std::strin
 	for (const auto& rule : rules)
 	{
 		const bool impact=event=="Step"||event=="Bump"||event=="Fall";
-		if (rule.objectID != kind || rule.event != event || rule.ignore || (impact&&impactSpeed < rule.minImpactSpeed)) { continue; }
-		active.push_back({ rule, position, (std::max)(rule.duration, 0.00001f) });
+		if (rule.objectID != kind || rule.event != event || (impact&&impactSpeed < rule.minImpactSpeed)) { continue; }
+		if (!rule.ignore) { active.push_back({ rule, position, (std::max)(rule.duration, 0.00001f) }); }
 		if (!rule.sfxID.empty()) { audioEvents.push_back({rule.sfxID, position}); }
 		cooldowns.push_back({ key, rule.cooldown });
 	}
@@ -65,11 +65,11 @@ std::vector<ObjectAudioEvent> ObjectSoundComponent::DrainAudioEvents()
 	return result;
 }
 
-void ObjectSoundComponent::Step(float deltaTime, HearingComponent& hearing)
+void ObjectSoundComponent::Step(float deltaTime, HearingComponent& hearing, const PrototypeConfig& config)
 {
 	for (auto& event : active)
 	{
-		hearing.Emit(event.position, event.rule.radius, SoundKind::Object, false, static_cast<int>(std::floor((event.position.y + 1.0f) / 640.0f)),
+		hearing.Emit(event.position, event.rule.radius, SoundKind::Object, false, config.FloorAt(event.position.y),
 			event.rule.crossFloor, event.rule.ignoreRadius, event.rule.priority, event.rule.reaction);
 		event.remaining -= deltaTime;
 	}

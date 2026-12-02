@@ -41,6 +41,7 @@ void StitchBrainComponent::Reset(const Vector3& spawn)
 	stateTime = actionTime = hiddenTime = unreachableTime = 0.0f;
 	patrolIndex = 0;
 	resumeAfterRoar = brokeTable = caught = false;
+	insideRoarRange = false;
 	deferredSound.reset();
 }
 
@@ -73,9 +74,15 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 	stateTime += deltaTime;
 	actionTime += deltaTime;
 	const float playerDistance = PrototypeMath::Distance(movement.GetPosition(), observation.playerPosition);
-	const int playerFloor = static_cast<int>(std::floor((observation.playerPosition.y + 1.0f) / 640.0f));
-	const int ownFloor = static_cast<int>(std::floor((movement.GetPosition().y + 1.0f) / 640.0f));
+	const int playerFloor = observation.playerFloor.value_or(config.FloorAt(observation.playerPosition.y));
+	const int ownFloor = config.FloorAt(movement.GetPosition().y);
 	const bool sameFloor = playerFloor == ownFloor;
+	const bool inRoarRange = sameFloor && config.approachRoarDistance > 0.0f && playerDistance <= config.approachRoarDistance;
+	if (inRoarRange && !insideRoarRange && action != StitchAction::Roaring && action != StitchAction::Smashing)
+	{
+		Roar(state == StitchState::Chase);
+	}
+	insideRoarRange = inRoarRange;
 	if(!sameFloor && state!=StitchState::Patrol && (action==StitchAction::Waiting||action==StitchAction::Listening||action==StitchAction::Looking)) {BeginAction(StitchAction::Moving);}
 	if (state == StitchState::Chase && action != StitchAction::Roaring && (observation.inCrawl || (!sameFloor && observation.onLadder)))
 	{
@@ -124,7 +131,7 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 			destination = sound.position;
 			if(observation.hidden&&!observation.inCrawl)
 			{
-				const auto ground=space.GroundHeight(sound.position,static_cast<float>(playerFloor)*640.0f);
+				const auto ground=space.GroundHeight(sound.position, config.floorHeights[playerFloor]);
 				if(ground) {destination.y=*ground;}
 			}
 			if (action != StitchAction::Moving) { BeginAction(StitchAction::Moving); }

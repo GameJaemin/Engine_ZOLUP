@@ -176,6 +176,11 @@ inline void RunEscapeScenarioTests(const std::function<void(bool, const char*)>&
 		{{-50.0f, 0.0f, -280.0f}, {50.0f, 200.0f, -180.0f}}
 	};
 	Vector3 landing;
+	check(brokenTable.AvailableExits(exitsBlocked).size() == 2
+		&& brokenTable.FindExit(90.0f, {}, exitsBlocked, landing) && landing.x > 200.0f,
+		"table only offers clear sides and exits on the side nearest the camera direction");
+	exitsBlocked.obstacles.push_back({{180.0f, 0.0f, -50.0f}, {280.0f, 200.0f, 50.0f}});
+	exitsBlocked.obstacles.push_back({{-280.0f, 0.0f, -50.0f}, {-180.0f, 200.0f, 50.0f}});
 	check(!brokenTable.FindExit(0.0f, {0.0f, 0.0f, 100.0f}, exitsBlocked, landing), "ordinary table exit respects blocked preferred and fallback directions");
 	check(brokenTable.FindExit(0.0f, {0.0f, 0.0f, 100.0f}, exitsBlocked, landing, true) && PrototypeMath::Length(landing) < 0.01f,
 		"destroyed table can release the player in place when all exit directions are blocked");

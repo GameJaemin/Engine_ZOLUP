@@ -63,6 +63,15 @@ namespace PrototypeTests
 		const PrototypeInputFrame inputFrame = adapter.Read(rawInput);
 		check(inputFrame.command.feet == std::vector<int>{ 0, 1 }, "input adapter preserves foot order and rejects key repeat");
 		check(inputFrame.leftDown && inputFrame.rightDown, "co-op key guide receives held S and Period state");
+		InputState interaction;
+		interaction.PressKey(Key::R);
+		check(!adapter.Read(interaction).command.interact, "R cannot interact in the v3 profile");
+		interaction.PressKey(Key::T);
+		check(adapter.Read(interaction).command.interact && adapter.Read(interaction).command.interactHeld, "T sends one press and a held state");
+		interaction.ClearFrameEvents();
+		check(!adapter.Read(interaction).command.interact && adapter.Read(interaction).command.interactHeld, "holding T does not repeat a press");
+		interaction.ReleaseKey(Key::T);
+		check(!adapter.Read(interaction).command.interactHeld, "releasing T clears the held state");
 		InputState soloInput;
 		soloInput.PressKey(Key::D);
 		check(adapter.Read(soloInput).command.feet.empty() && adapter.Read(soloInput, true).command.feet == std::vector<int>{ 1 }, "D is only a right foot in the explicit solo profile");
@@ -73,15 +82,21 @@ namespace PrototypeTests
 		left.feet = { 0 };
 		player.Step(left, 0.0f, 1.0f / 120.0f, config, space, false);
 		player.Step(left, 0.0f, 1.0f / 120.0f, config, space, false);
-		check(player.GetMode() == PlayerMode::Fallen && player.HasMistake(), "same foot causes one stumble");
+		check(player.GetMode() == PlayerMode::Moving && player.IsStumbling() && player.HasMistake() && player.GetSpeed() > 0, "same foot causes one stumble without stopping movement");
 		player.Step({}, 0.0f, 0.01f, config, space, false);
 		check(!player.HasMistake(), "mistake is not emitted every frame");
+		PrototypeCommand mash;
+		mash.feet = {0, 0, 0};
+		const float beforeMash = player.GetPosition().z;
+		player.Step(mash, 0.0f, 1.0f / 120.0f, config, space, false);
+		check(player.GetMistakeCount() == 3 && player.GetPosition().z > beforeMash,
+			"every queued same-foot press produces a mistake while the doll advances");
 		player.Reset({});
 		player.Step(left, 0.0f, 1.0f / 120.0f, config, space, false);
 		for (int frame = 0; frame < 240; ++frame) { player.Step({}, 0.0f, 1.0f / 120.0f, config, space, false); }
 		check(player.GetLastFoot() == 0 && player.GetSpeed() < 0.1f, "stopping clears speed but remembers the last foot");
 		player.Step(left, 0.0f, 1.0f / 120.0f, config, space, false);
-		check(player.GetMode() == PlayerMode::Fallen && player.HasMistake(), "same foot after a long pause still causes a stumble");
+		check(player.GetMode() == PlayerMode::Moving && player.IsStumbling() && player.HasMistake(), "same foot after a long pause still causes a stumble");
 		player.Reset({});
 		player.Step(left, 0.0f, 1.0f / 120.0f, config, space, false);
 		for (int frame = 0; frame < 240; ++frame) { player.Step({}, 0.0f, 1.0f / 120.0f, config, space, false); }

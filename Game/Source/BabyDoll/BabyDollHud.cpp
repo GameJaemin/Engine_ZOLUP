@@ -17,10 +17,13 @@
 #include "HandInventoryComponent.h"
 
 #include "AssetManager.h"
+#include "Camera/CameraViewInfo.h"
+#include "Component/CameraComponent.h"
 #include "Component/SceneCapture2DComponent.h"
 #include "Core/Math/Vector3.h"
 
 #include <imgui.h>
+#include <Windows.h>
 
 #include <cstdio>
 #include <functional>
@@ -63,6 +66,15 @@ void BabyDollApplication::DrawHud()
 	const ImVec2 origin = viewport->WorkPos;
 	const ImVec2 size = viewport->WorkSize;
 	ImDrawList* draw = ImGui::GetForegroundDrawList();
+	for (int foot = 0; foot < 2; ++foot)
+	{
+		const int alpha = static_cast<int>(160.0f * footErrorTime[foot] / 0.32f);
+		if (alpha <= 0) { continue; }
+		const ImU32 red = IM_COL32(190, 18, 37, alpha), clear = IM_COL32(190, 18, 37, 0);
+		const float left = origin.x + (foot == 0 ? 0.0f : size.x * 0.5f);
+		draw->AddRectFilledMultiColor({left, origin.y}, {left + size.x * 0.5f, origin.y + size.y},
+			foot == 0 ? red : clear, foot == 0 ? clear : red, foot == 0 ? clear : red, foot == 0 ? red : clear);
+	}
 	if (player->GetMode() == PlayerMode::Caught && !inspect)
 	{
 		const ImVec2 end(origin.x + size.x, origin.y + size.y);
@@ -132,7 +144,7 @@ void BabyDollApplication::DrawHud()
 	ImGui::SetNextWindowPos(ImVec2(centerX, bottom), ImGuiCond_Always, ImVec2(0.5f, 1.0f));
 	ImGui::SetNextWindowBgAlpha(0.8f);
 	ImGui::Begin("Controls", nullptr, OverlayFlags | ImGuiWindowFlags_NoInputs);
-	if (mode == PlayerMode::Fallen) { ImGui::TextColored(ImVec4(1.0f, 0.65f, 0.55f, 1.0f), "Same foot twice - recovering..."); }
+	if (player->IsStumbling()) { ImGui::TextColored(ImVec4(1.0f, 0.65f, 0.55f, 1.0f), "Stumble - alternate feet"); }
 	else if (freeMove && !traversalSteps) { ImGui::TextUnformatted("W A S D   Move    Shift   Run"); }
 	ImGui::TextDisabled(soloControls ? "Mouse  Look    Right click  Use / Hide / Leave" : "Mouse  Look    T  Use / Hide / Leave");
 	ImGui::TextDisabled("Esc  Pause    Tab  Diagnostics");
@@ -156,29 +168,76 @@ void BabyDollApplication::DrawHud()
 	{
 		const ImVec2 center(origin.x + size.x * 0.5f, origin.y + size.y * 0.5f);
 		draw->AddCircleFilled(center, 2.0f, IM_COL32(235, 240, 245, 180));
-		const int target = FindInteraction();
-		const int objective = FindObjectiveInteraction();
-		const int contentTarget=FindContentGameplayInteraction();
-		const int link=traversal->Find(player->GetPosition(),orbit->GetYaw(),&space);
+		const auto selected = SelectInteraction();
+		const int target = selected.kind == InteractionKind::Table ? selected.index : -1;
+		const int objective = selected.kind == InteractionKind::Gate ? selected.index : selected.kind == InteractionKind::BrassKey ? 1 : 0;
+		const int contentTarget = selected.kind == InteractionKind::Authored ? selected.index : -1;
+		const int link = selected.kind == InteractionKind::Traversal ? selected.index : -1;
 		if(traversal->IsActive()||link>=0)
 		{
 			const auto* active=traversal->GetLink();
 			const auto kind=active?active->kind:traversal->links[link].kind;
-			const char* action=kind==TraversalKind::Bar?(active?"Release bar":"Hang from bar"):kind==TraversalKind::Ladder?"Ladder - alternate feet":active?"Crawl to the exit":"Enter crawl passage";
-			const char* keys=kind==TraversalKind::Bar?(soloControls?"Left click":"R"):kind==TraversalKind::Crawl&&active?(soloControls?"S / D":"S / ."):(soloControls?"Left / Right click":"R / T");
+			const char* action=kind==TraversalKind::Bar?(active?"Release to drop":"Hold to hang"):kind==TraversalKind::Ladder?"Ladder - alternate feet":active?"Crawl to the exit":"Enter crawl passage";
+			const char* keys=kind==TraversalKind::Crawl&&active?(soloControls?"S / D":"S / ."):(soloControls?"Right click":"T");
 			char prompt[160]; std::snprintf(prompt,sizeof(prompt),"[ %s ]  %s",keys,action);
 			draw->AddText(ImVec2(center.x-120.0f,center.y+55.0f),Cyan,prompt);
 		}
 		if(contentTarget>=0)
-		{const auto& item=contentEditor->gameplay[contentTarget].item;const std::string prompt=std::string("[ ")+(soloControls?"Left / Right click":"R / T")+" ] "+(item.behavior==ContentBehavior::Key?"Take ":"Use ")+item.name;draw->AddText(ImVec2(center.x-120,center.y+80),Cyan,prompt.c_str());}
+		{
+			const auto& binding = contentEditor->gameplay[contentTarget];
+			const bool locked = binding.door && binding.door->state.locked && !inventory->Contains(binding.door->keyID);
+			const char* action = locked ? "Locked: " : binding.item.behavior == ContentBehavior::EvacuationMap ? "Read " :
+				binding.item.behavior == ContentBehavior::Key || binding.item.behavior == ContentBehavior::Lure ? "Take " : "Use ";
+			const std::string prompt = std::string("[ ") + (soloControls ? "Right click" : "T") + " ] " + action + binding.item.name;
+			draw->AddText(ImVec2(center.x - 120, center.y + 80), locked ? Muted : Cyan, prompt.c_str());
+		}
 		if (target >= 0 || objective || player->GetMode() == PlayerMode::Hidden)
 		{
-			const char* action = player->GetMode() == PlayerMode::Hidden ? "Leave hiding place" : objective == 1 ? "Take brass key" : objective == 2 ? "Open gate" : objective == 3 ? "Locked - use the hand holding the key" : objective==4?"Close gate":"Enter hiding space";
+			const bool locked = objective == 3 && !inventory->Contains(exitDoor->keyID);
+			const char* action = player->GetMode() == PlayerMode::Hidden ? "Release to exit" : objective == 1 ? "Take brass key" : locked ? "Locked gate" : objective == 4 ? "Close gate" : objective ? "Open gate" : "Hold to hide";
 			char prompt[128];
-			std::snprintf(prompt, sizeof(prompt), "[ %s ]  %s",objective?(soloControls?"Left / Right click":"R / T"):(soloControls ? "Right click" : "T"), action);
+			std::snprintf(prompt, sizeof(prompt), "[ %s ]  %s", soloControls ? "Right click" : "T", action);
 			const char* text = prompt;
 			const ImVec2 textSize = ImGui::CalcTextSize(text);
-			draw->AddText(ImVec2(center.x - textSize.x * 0.5f, center.y + 34.0f), Cyan, text);
+			draw->AddText(ImVec2(center.x - textSize.x * 0.5f, center.y + 34.0f), locked ? Muted : Cyan, text);
+		}
+		if (selected.kind == InteractionKind::SilverKey)
+		{
+			draw->AddText({center.x - 90, center.y + 34}, Cyan, soloControls ? "[ Right click ] Take silver key" : "[ T ] Take silver key");
+		}
+		if (selected.kind == InteractionKind::None && player->GetMode() == PlayerMode::Moving && contentEditor
+			&& std::any_of(contentEditor->gameplay.begin(), contentEditor->gameplay.end(), [&](const auto& binding)
+				{ return binding.item.behavior == ContentBehavior::Lure && binding.acquired && inventory->Contains(binding.item.keyID); }))
+		{
+			draw->AddText({center.x - 85, center.y + 34}, Cyan, soloControls ? "[ Right click ] Release lure" : "[ T ] Release lure");
+		}
+		if (player->GetMode() == PlayerMode::Hidden && occupiedTable >= 0)
+		{
+			CameraViewInfo view;
+			Matrix4x4 projection;
+			if (camera->GetCameraViewInfo(view) && size.y > 0 && view.CalculateProjectionMatrix(size.x / size.y, projection))
+			{
+				const auto matrix = view.CalculateViewMatrix() * projection;
+				const auto project = [&](const Vector3& p) -> std::optional<ImVec2>
+				{
+					const float x = p.x * matrix.m[0][0] + p.y * matrix.m[1][0] + p.z * matrix.m[2][0] + matrix.m[3][0];
+					const float y = p.x * matrix.m[0][1] + p.y * matrix.m[1][1] + p.z * matrix.m[2][1] + matrix.m[3][1];
+					const float w = p.x * matrix.m[0][3] + p.y * matrix.m[1][3] + p.z * matrix.m[2][3] + matrix.m[3][3];
+					if (w <= 0.01f) { return std::nullopt; }
+					return ImVec2(origin.x + (x / w + 1) * size.x * 0.5f, origin.y + (1 - y / w) * size.y * 0.5f);
+				};
+				const auto* table = tables[occupiedTable];
+				for (const auto& exit : table->AvailableExits(space))
+				{
+					const auto a = project(Vector3::Lerp(table->center, exit, 0.73f) + Vector3{0, 3, 0});
+					const auto b = project(exit + Vector3{0, 3, 0});
+					if (!a || !b) { continue; }
+					const float dx = b->x - a->x, dy = b->y - a->y;
+					draw->AddLine(*a, *b, Cyan, 2.5f);
+					draw->AddTriangleFilled(*b, {b->x - 0.35f * dx - 0.25f * dy, b->y - 0.35f * dy + 0.25f * dx},
+						{b->x - 0.35f * dx + 0.25f * dy, b->y - 0.35f * dy - 0.25f * dx}, Cyan);
+				}
+			}
 		}
 	}
 	if (toastTime > 0.0f)
@@ -246,9 +305,13 @@ void BabyDollApplication::DrawPanel()
 		freeMove = false;
 		pending = {};
 	}
-	ImGui::TextWrapped(soloControls ? "Alternate S and D to walk. Mouse looks; T or right-click hides / leaves." : "P1: S / R / T. P2: period / mouse. T hides; R is reserved for hand actions.");
+	if (ImGui::CollapsingHeader("Controls guide"))
+	{
+		ImGui::TextWrapped(soloControls ? "Alternate S and D. Right click to interact; hold to hide or hang." :
+			"P1: S for the left foot, T to interact. P2: period for the right foot, mouse to look. Hold T to hide or hang.");
+	}
 	if (ImGui::Button("Edit scene", ImVec2(-1.0f, 30.0f))) { SetCaptured(false); contentEditor->editing=true; contentEditor->rebuild=true; contentEditor->beginTest=false; }
-	if (ImGui::Button(inspect || gameTime == 0.0f ? "Begin escape" : "Resume", ImVec2(-1.0f, 36.0f)))
+	if (ImGui::Button(inspect || gameTime == 0.0f ? "Begin escape" : "Continue", ImVec2(-1.0f, 36.0f)))
 	{
 		if (inspect) { ResetRun(); }
 		grayboxReview=false;
@@ -256,6 +319,11 @@ void BabyDollApplication::DrawPanel()
 		SetCaptured(true);
 	}
 	if (gameTime > 0.0f && ImGui::Button("Restart from entrance", ImVec2(-1.0f, 28.0f))) { ResetRun(); inspect = paused = false; SetCaptured(true); }
+	if (ImGui::CollapsingHeader("Settings / Quit"))
+	{
+		ImGui::SliderFloat("Mouse sensitivity", &config.mouseSensitivity, 0.03f, 0.30f, "%.2f");
+		if (ImGui::Button("Quit game")) { PostQuitMessage(0); }
+	}
 	if (!ImGui::CollapsingHeader("Developer tools")) { ImGui::End(); return; }
 	if (progress.stage != EscapeStage::Cleared && ImGui::Button("Preview jumpscare", ImVec2(-1.0f, 28.0f))) { previewCaughtRequested = true; }
 	if (!inspect && ImGui::Button("Model preview", ImVec2(-1.0f, 28.0f)))
@@ -316,6 +384,48 @@ void BabyDollApplication::OnGui()
 	style.Colors[ImGuiCol_WindowBg] = ImVec4(0.035f, 0.045f, 0.065f, 0.95f);
 	style.Colors[ImGuiCol_Button] = ImVec4(0.18f, 0.34f, 0.38f, 1.0f);
 	style.Colors[ImGuiCol_ButtonHovered] = ImVec4(0.25f, 0.47f, 0.49f, 1.0f);
+	if (evacuationMapOpen)
+	{
+		const Vector3 playerPosition = player->GetPosition();
+		const int floorIndex = config.FloorAt(playerPosition.y);
+		const float floor = config.floorHeights[floorIndex];
+		const bool upper = floor > 1.0f;
+		const ImGuiViewport* viewport = ImGui::GetMainViewport();
+		ImGui::SetNextWindowPos(viewport->GetCenter(), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+		ImGui::Begin(upper ? "2F Evacuation map" : "1F Evacuation map", nullptr, OverlayFlags);
+		ImGui::TextUnformatted(soloControls ? "Paused  |  Right click or Esc to close" : "Paused  |  T or Esc to close");
+		const ImVec2 start = ImGui::GetCursorScreenPos();
+		const ImVec2 dimensions{(std::min)(620.0f, viewport->WorkSize.x * 0.82f), (std::min)(480.0f, viewport->WorkSize.y * 0.70f)};
+		const Vector3 low = upper ? Vector3{1000, 0, 240} : Vector3{-2200, 0, -1800};
+		const Vector3 high = upper ? Vector3{2100, 0, 1750} : Vector3{2200, 0, 1800};
+		const auto point = [&](const Vector3& p) { return ImVec2(start.x + dimensions.x * (p.x - low.x) / (high.x - low.x),
+			start.y + dimensions.y * (high.z - p.z) / (high.z - low.z)); };
+		auto* foreground = ImGui::GetWindowDrawList();
+		const ImVec2 finish{start.x + dimensions.x, start.y + dimensions.y};
+		foreground->PushClipRect(start, finish, true);
+		foreground->AddRectFilled(start, finish, IM_COL32(21, 38, 45, 255));
+		for (const auto& obstacle : space.obstacles)
+		{
+			if (!obstacle.enabled || obstacle.groundOnly || obstacle.minimum.y > floor + 120 || obstacle.maximum.y < floor + 20) { continue; }
+			const ImVec2 a = point({obstacle.minimum.x, 0, obstacle.maximum.z}), b = point({obstacle.maximum.x, 0, obstacle.minimum.z});
+			foreground->AddRectFilled(a, b, IM_COL32(110, 138, 146, 255));
+		}
+		if (upper) { foreground->AddText(point({1260,0,1450}), Cyan, "Upper gallery"); }
+		else
+		{
+			foreground->AddText(point({-1960,0,1400}), Cyan, "Key gallery");
+			foreground->AddText(point({-600,0,550}), Cyan, "Exhibition hall");
+			foreground->AddText(point({-500,0,-1150}), Cyan, "Arrival");
+			foreground->AddText(point({1000,0,900}), Cyan, "Service access");
+		}
+		const ImVec2 location = point(playerPosition);
+		foreground->AddCircleFilled(location, 6, Pink);
+		foreground->PopClipRect();
+		ImGui::Dummy(dimensions);
+		ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(Pink), "You are here");
+		ImGui::End();
+		return;
+	}
 	DrawHud();
 	if (player->GetMode() == PlayerMode::Caught && !inspect) { return; }
 	DrawRearView();
