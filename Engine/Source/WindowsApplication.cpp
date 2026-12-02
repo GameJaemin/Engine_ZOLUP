@@ -9,6 +9,7 @@
 #undef IsMinimized
 
 #include <cstdio>
+#include <utility>
 
 namespace
 {
@@ -224,7 +225,7 @@ WindowsApplication::~WindowsApplication()
 
 bool WindowsApplication::Initialize()
 {
-	if (closeRequested) { return false; }
+	if (shutdownStarted) { return false; }
 	if (!Create()) { return false; }
 
 	return RegisterRawMouseInput();
@@ -232,7 +233,7 @@ bool WindowsApplication::Initialize()
 
 bool WindowsApplication::Shutdown()
 {
-	closeRequested = true;
+	shutdownStarted = true;
 
 	SetCursorVisible(true);
 
@@ -362,6 +363,11 @@ bool WindowsApplication::ProcessMessages(int& outExitCode)
 	return true;
 }
 
+bool WindowsApplication::TakeCloseRequest()
+{
+	return std::exchange(closeRequestPending, false);
+}
+
 HWND WindowsApplication::GetWindowHandle() const
 {
 	return window;
@@ -403,7 +409,7 @@ LRESULT WindowsApplication::WindowProc(HWND windowHandle, UINT message, WPARAM w
 	{
 		switch (message)
 		{
-		case WM_CLOSE:
+		// WM_CLOSE는 앱이 거절할 수 있으므로 커서 설정을 바꾸지 않는다. 실제 종료 때는 Shutdown이 되돌린다.
 		case WM_DESTROY:
 			windowsApplication->SetCursorVisible(true);
 			windowsApplication->SetCursorConfined(false);
@@ -455,18 +461,14 @@ LRESULT WindowsApplication::WindowProc(HWND windowHandle, UINT message, WPARAM w
 
 	if (message == WM_CLOSE && windowsApplication != nullptr)
 	{
-		// 렌더러가 창을 사용하는 동안은 창을 유지하고 프레임 루프의 종료만 요청한다.
-		if (!windowsApplication->closeRequested)
-		{
-			windowsApplication->closeRequested = true;
-			PostQuitMessage(0);
-		}
+		// 앱이 닫기를 거절할 수 있으므로 요청만 기록한다. 창은 프레임 루프를 마친 뒤 Shutdown이 파괴한다.
+		windowsApplication->closeRequestPending = true;
 		return 0;
 	}
 
 	if (message == WM_DESTROY)
 	{
-		if (windowsApplication == nullptr || !windowsApplication->closeRequested)
+		if (windowsApplication == nullptr || !windowsApplication->shutdownStarted)
 		{
 			PostQuitMessage(0);
 		}

@@ -5,7 +5,10 @@
 #include "Mesh/StaticMesh.h"
 #include "Paths.h"
 #include "Renderer/Material.h"
-#include "Texture/Texture.h"
+#include "Texture/BakedEnvironment.h"
+#include "Texture/Texture2D.h"
+#include "Texture/TextureCube.h"
+#include "Texture/TexturePixelData.h"
 
 #include "DataHub.h"
 #include "DataHub_Interface.h"
@@ -35,50 +38,98 @@ namespace
 		return std::wstring(name.begin(), name.end());
 	}
 
-	bool PrepareTexture(const Texture& texture, Hakko::DataHub::TexID& outTextureID)
+	/**
+	 * 픽셀 데이터를 읽기 전용 Hakko 텍스처로 옮긴다. textureType은 2D(면 1개) 또는 큐브(면 6개)이고 면 수와 맞아야 한다.
+	 * 성공하면 outTexture에 업로드용 복사본을 담는다. 실패하면 오류를 기록하고 false를 반환하며 outTexture는 바꾸지 않는다.
+	 */
+	bool MakeHakkoTexture(const TexturePixelData& data, Hakko::DataHub::TextureType textureType, Hakko::DataHub::Texture& outTexture)
 	{
-		outTextureID = 0;
+		if (!data.IsValid())
+		{
+			Log::Write(LogLevel::Error, "RenderScene", "Invalid texture pixel data");
+			return false;
+		}
 
-		const TextureFormat format = texture.GetFormat();
-		switch (format)
+		const bool is2D = textureType == Hakko::DataHub::TextureType_2D && data.faceCount == 1;
+		const bool isCube = textureType == Hakko::DataHub::TextureType_Cube && data.faceCount == 6;
+		if (!is2D && !isCube)
+		{
+			Log::Write(LogLevel::Error, "RenderScene", "Texture face count does not match its texture type");
+			return false;
+		}
+
+		Hakko::DataHub::Texture renderTexture{};
+		switch (data.format)
 		{
 		case TextureFormat::RGBA8UNorm:
+			renderTexture.data.format = Hakko::DataHub::TextureReadFormat::RGBA8_UNorm;
+			break;
 		case TextureFormat::RGBA8SRGB:
+			renderTexture.data.format = Hakko::DataHub::TextureReadFormat::RGBA8_SRGB;
+			break;
+		case TextureFormat::RGBA16Float:
+			renderTexture.data.format = Hakko::DataHub::TextureReadFormat::RGBA16_Float;
+			break;
+		case TextureFormat::RGBA32Float:
+			renderTexture.data.format = Hakko::DataHub::TextureReadFormat::RGBA32_Float;
 			break;
 		default:
 			Log::Write(LogLevel::Error, "RenderScene", "Unsupported texture format");
 			return false;
 		}
 
-		if (texture.GetWidth() == 0 || texture.GetHeight() == 0)
+		renderTexture.data.textureType = textureType;
+		renderTexture.data.width = data.width;
+		renderTexture.data.height = data.height;
+		renderTexture.data.depth = 1;
+		renderTexture.data.mipLevels = data.mipLevels;
+		renderTexture.data.arraySize = data.faceCount;
+		renderTexture.usage = Hakko::DataHub::TextureUsage_ReadOnly;
+
+		// Hakko는 면마다 밉 0부터 차례로 받는다. TexturePixelData의 배치와 같은 순서라 위치만 옮겨 적는다.
+		// 행 바이트 수는 IsValid가 uint32 범위를 보장하고, 한 장의 바이트 수는 Hakko 한계를 여기서 확인한다.
+		constexpr std::size_t maxPitch = (std::numeric_limits<std::uint32_t>::max)();
+		renderTexture.subresources.reserve(static_cast<std::size_t>(data.faceCount) * data.mipLevels);
+		for (std::uint32_t face = 0; face < data.faceCount; ++face)
 		{
-			Log::Write(LogLevel::Error, "RenderScene", "Texture dimensions must be nonzero");
-			return false;
+			for (std::uint32_t mip = 0; mip < data.mipLevels; ++mip)
+			{
+				TextureSubresourceLayout layout;
+				if (!data.GetSubresourceLayout(face, mip, layout))
+				{
+					Log::Write(LogLevel::Error, "RenderScene", "Failed to compute texture subresource layout");
+					return false;
+				}
+				if (layout.size > maxPitch)
+				{
+					Log::Write(LogLevel::Error, "RenderScene", "Texture slice pitch exceeds the Hakko limit");
+					return false;
+				}
+				renderTexture.subresources.push_back({
+					.offset = layout.offset,
+					.rowPitch = layout.rowPitch,
+					.slicePitch = static_cast<std::uint32_t>(layout.size)
+				});
+			}
 		}
 
-		// RGBA8의 행과 전체 이미지 크기를 바이트 단위로 계산한다.
-		const std::uint64_t rowPitch = static_cast<std::uint64_t>(texture.GetWidth()) * 4;
-		const std::uint32_t maxPitch = (std::numeric_limits<std::uint32_t>::max)();
-		if (rowPitch > maxPitch)
-		{
-			Log::Write(LogLevel::Error, "RenderScene", "Texture row pitch exceeds the Hakko limit");
-			return false;
-		}
+		// 공유 CPU 에셋의 픽셀은 유지하고 업로드용 복사본을 만든다.
+		renderTexture.rawData = data.pixels;
 
-		const std::uint64_t slicePitch = rowPitch * texture.GetHeight();
-		if (slicePitch > maxPitch)
-		{
-			Log::Write(LogLevel::Error, "RenderScene", "Texture slice pitch exceeds the Hakko limit");
-			return false;
-		}
-		if (slicePitch != texture.GetPixels().size())
-		{
-			Log::Write(LogLevel::Error, "RenderScene", "Texture pixel size does not match its dimensions");
-			return false;
-		}
+		outTexture = std::move(renderTexture);
+		return true;
+	}
 
-		// 같은 파일도 형식이 다르면 서로 다른 Texture 객체라 번호만으로 구분된다.
-		const std::string hakkoName = MakeHakkoAssetName("Texture", texture);
+	/**
+	 * 에셋의 픽셀 데이터를 "Asset.<kind>.<번호>" 이름의 Hakko 텍스처로 등록하고 ID를 출력한다. 이미 등록돼 있으면 그 ID를 재사용한다.
+	 * 실패하면 오류를 기록하고 false를 반환하며 outTextureID는 0이다. 성공은 GPU 업로드 완료를 뜻하지 않는다.
+	 */
+	bool RegisterAssetTexture(std::string_view kind, const Asset& asset, const TexturePixelData& pixelData,
+		Hakko::DataHub::TextureType textureType, Hakko::DataHub::TexID& outTextureID)
+	{
+		outTextureID = 0;
+
+		const std::string hakkoName = MakeHakkoAssetName(kind, asset);
 		const std::wstring name = ToWideName(hakkoName);
 
 		const Hakko::DataHub::TexID existingTextureID = Hakko::DataHub::GetTexId(name);
@@ -89,42 +140,13 @@ namespace
 		}
 
 		Hakko::DataHub::Texture renderTexture{};
-
-		switch (format)
-		{
-		case TextureFormat::RGBA8UNorm:
-			renderTexture.data.format = Hakko::DataHub::TextureReadFormat::RGBA8_UNorm;
-			break;
-		case TextureFormat::RGBA8SRGB:
-			renderTexture.data.format = Hakko::DataHub::TextureReadFormat::RGBA8_SRGB;
-			break;
-		default:
-			return false;
-		}
-
-		renderTexture.data.textureType = Hakko::DataHub::TextureType_2D;
-		renderTexture.data.width = texture.GetWidth();
-		renderTexture.data.height = texture.GetHeight();
-		renderTexture.data.depth = 1;
-		renderTexture.data.mipLevels = 1;
-		renderTexture.data.arraySize = 1;
-		renderTexture.usage = Hakko::DataHub::TextureUsage_ReadOnly;
-
-		// 공유 CPU 에셋의 픽셀은 유지하고 업로드용 복사본을 만든다.
-		renderTexture.rawData = texture.GetPixels();
-
-		// 원본 해상도의 2D 이미지 한 장이며 픽셀 배열의 처음부터 읽는다.
-		renderTexture.subresources.push_back({
-			.offset = 0,
-			.rowPitch = static_cast<std::uint32_t>(rowPitch),
-			.slicePitch = static_cast<std::uint32_t>(slicePitch)
-		});
+		if (!MakeHakkoTexture(pixelData, textureType, renderTexture)) { return false; }
 
 		const Hakko::DataHub::TexID textureID = Hakko::DataHub::CreateTexture(name.c_str(), std::move(renderTexture));
 		if (textureID == 0)
 		{
 			// 파일 없이 만든 텍스처는 경로가 비어 있어 이름과 경로를 함께 남긴다.
-			Log::Write(LogLevel::Error, "RenderScene", std::format("Failed to register texture {} ('{}')", hakkoName, texture.GetPath()));
+			Log::Write(LogLevel::Error, "RenderScene", std::format("Failed to register texture {} ('{}')", hakkoName, asset.GetPath()));
 			return false;
 		}
 
@@ -135,6 +157,12 @@ namespace
 
 		outTextureID = textureID;
 		return true;
+	}
+
+	bool PrepareTexture(const Texture2D& texture, Hakko::DataHub::TexID& outTextureID)
+	{
+		// 같은 파일도 형식이 다르면 서로 다른 Texture2D 객체라 번호만으로 구분된다.
+		return RegisterAssetTexture("Texture", texture, texture.GetPixelData(), Hakko::DataHub::TextureType_2D, outTextureID);
 	}
 }
 
@@ -218,7 +246,7 @@ bool HakkoResources::PrepareTextureProp(const Material* material, Hakko::DataHub
 	std::string name = "__DEFAULT_BASE_COLOR";
 	if (material->parameters.baseColorTexture != nullptr)
 	{
-		const Texture& texture = *material->parameters.baseColorTexture;
+		const Texture2D& texture = *material->parameters.baseColorTexture;
 		if (!PrepareTexture(texture, baseColorTextureID)) { return false; }
 		name = MakeHakkoAssetName("Texture", texture);
 	}
@@ -228,7 +256,7 @@ bool HakkoResources::PrepareTextureProp(const Material* material, Hakko::DataHub
 	Hakko::DataHub::TexID normalTextureID = RESERVED_TEX_NONE_NORMAL_ID;
 	if (material->parameters.normalTexture != nullptr)
 	{
-		const Texture& normalTexture = *material->parameters.normalTexture;
+		const Texture2D& normalTexture = *material->parameters.normalTexture;
 		if (!PrepareTexture(normalTexture, normalTextureID)) { return false; }
 		name += "|N=" + MakeHakkoAssetName("Texture", normalTexture);
 	}
@@ -239,7 +267,7 @@ bool HakkoResources::PrepareTextureProp(const Material* material, Hakko::DataHub
 	Hakko::DataHub::TexID ormTextureID = RESERVED_TEX_NONE_DIFFUSE_ID;
 	if (material->parameters.ormTexture != nullptr)
 	{
-		const Texture& ormTexture = *material->parameters.ormTexture;
+		const Texture2D& ormTexture = *material->parameters.ormTexture;
 		if (!PrepareTexture(ormTexture, ormTextureID)) { return false; }
 		name += "|O=" + MakeHakkoAssetName("Texture", ormTexture);
 	}
@@ -247,7 +275,7 @@ bool HakkoResources::PrepareTextureProp(const Material* material, Hakko::DataHub
 	Hakko::DataHub::TexID emissiveTextureID = RESERVED_TEX_NONE_EMISSION_ID;
 	if (material->parameters.emissiveTexture != nullptr)
 	{
-		const Texture& emissiveTexture = *material->parameters.emissiveTexture;
+		const Texture2D& emissiveTexture = *material->parameters.emissiveTexture;
 		if (!PrepareTexture(emissiveTexture, emissiveTextureID)) { return false; }
 		name += "|E=" + MakeHakkoAssetName("Texture", emissiveTexture);
 	}
@@ -281,11 +309,33 @@ bool HakkoResources::PrepareTextureProp(const Material* material, Hakko::DataHub
 	return true;
 }
 
-bool HakkoResources::PrepareSkyboxTexture(const std::array<const Texture*, 6>& faces, Hakko::DataHub::TexID& outTextureID)
+bool HakkoResources::PrepareTextureCube(const TextureCube& cube, Hakko::DataHub::TexID& outTextureID)
+{
+	return RegisterAssetTexture("TextureCube", cube, cube.GetPixelData(), Hakko::DataHub::TextureType_Cube, outTextureID);
+}
+
+bool HakkoResources::PrepareBakedEnvironment(const BakedEnvironment& environment, Hakko::DataHub::TexID& outSpecularID, Hakko::DataHub::TexID& outDiffuseID)
+{
+	outSpecularID = 0;
+	outDiffuseID = 0;
+
+	// 한 에셋에서 두 텍스처가 나오므로 종류 이름으로 구분한다. 둘 다 성공해야 출력해 반쪽 IBL을 쓰지 않게 한다.
+	// 먼저 등록한 반사 큐브는 확산 큐브가 실패해도 렌더러에 남고 다음 호출에서 이름으로 재사용된다.
+	Hakko::DataHub::TexID specularID = 0;
+	Hakko::DataHub::TexID diffuseID = 0;
+	if (!RegisterAssetTexture("EnvironmentSpecular", environment, environment.GetSpecular(), Hakko::DataHub::TextureType_Cube, specularID)) { return false; }
+	if (!RegisterAssetTexture("EnvironmentDiffuse", environment, environment.GetDiffuse(), Hakko::DataHub::TextureType_Cube, diffuseID)) { return false; }
+
+	outSpecularID = specularID;
+	outDiffuseID = diffuseID;
+	return true;
+}
+
+bool HakkoResources::PrepareSkyboxTexture(const std::array<const Texture2D*, 6>& faces, Hakko::DataHub::TexID& outTextureID)
 {
 	outTextureID = 0;
 
-	const Texture* firstFace = faces.front();
+	const Texture2D* firstFace = faces.front();
 	if (firstFace == nullptr)
 	{
 		Log::Write(LogLevel::Error, "RenderScene", "Skybox is missing the +X face");
@@ -303,10 +353,11 @@ bool HakkoResources::PrepareSkyboxTexture(const std::array<const Texture*, 6>& f
 
 	for (std::size_t index = 0; index < faces.size(); ++index)
 	{
-		const Texture* face = faces[index];
+		const Texture2D* face = faces[index];
+		// 아래 계산은 면마다 RGBA8 한 장을 가정하므로 밉이 있는 면은 받지 않는다.
 		if (face == nullptr ||
 			face->GetWidth() != size || face->GetHeight() != size ||
-			face->GetFormat() != format)
+			face->GetFormat() != format || face->GetMipLevels() != 1)
 		{
 			Log::Write(LogLevel::Error, "RenderScene", "Invalid skybox face at index " + std::to_string(index));
 			return false;
@@ -316,7 +367,7 @@ bool HakkoResources::PrepareSkyboxTexture(const std::array<const Texture*, 6>& f
 	// 면 순서대로 번호를 이어 붙인다. 번호는 숫자뿐이라 경계를 따로 표시할 필요가 없다.
 	// 형식은 면 텍스처 객체가 정하므로 이름에 넣지 않는다.
 	std::string skyboxName = "Asset.Skybox";
-	for (const Texture* face : faces)
+	for (const Texture2D* face : faces)
 	{
 		skyboxName += "." + std::to_string(face->GetInstanceID());
 	}
@@ -366,15 +417,22 @@ bool HakkoResources::PrepareSkyboxTexture(const std::array<const Texture*, 6>& f
 	cube.rawData.reserve(static_cast<std::size_t>(slicePitch) * faces.size());
 	cube.subresources.reserve(faces.size());
 
-	for (const Texture* face : faces)
+	for (const Texture2D* face : faces)
 	{
 		// 현재 면의 픽셀을 붙이기 전의 바이트 수가 그 면의 시작 위치다.
 		const std::size_t faceOffset = cube.rawData.size();
 		const Hakko::DataHub::SubresourceData subresource{ .offset = faceOffset, .rowPitch = faceRowPitch, .slicePitch = faceSlicePitch };
 		cube.subresources.push_back(subresource);
 
-		const std::vector<std::byte>& pixels = face->GetPixels();
-		cube.rawData.insert(cube.rawData.end(), pixels.begin(), pixels.end());
+		const TexturePixelData& faceData = face->GetPixelData();
+		TextureSubresourceLayout faceLayout;
+		if (!faceData.GetSubresourceLayout(0, 0, faceLayout))
+		{
+			Log::Write(LogLevel::Error, "RenderScene", "Invalid skybox face pixel data");
+			return false;
+		}
+		const auto faceBegin = faceData.pixels.begin() + static_cast<std::ptrdiff_t>(faceLayout.offset);
+		cube.rawData.insert(cube.rawData.end(), faceBegin, faceBegin + static_cast<std::ptrdiff_t>(faceLayout.size));
 	}
 
 	const Hakko::DataHub::TexID textureID = Hakko::DataHub::CreateTexture(name.c_str(), std::move(cube));
@@ -448,5 +506,62 @@ bool HakkoResources::PreparePostProcessShader(const std::string& shaderPath, Hak
 	Hakko::DataHub::SendRTB(upload);
 
 	outDrawPropID = drawPropID;
+	return true;
+}
+
+namespace
+{
+	/**
+	 * name으로 찾고 없으면 렌더러 기본 와이어와 같은 설정에서 깊이 검사만 끈 그리기 설정을 등록한다.
+	 * 실패하면 0을 반환한다. 새로 등록했으면 outCreated를 true로 바꾼다.
+	 */
+	Hakko::DataHub::DrawPropID FindOrCreateAlwaysVisibleWireframe(const char* name, Hakko::DataHub::VertexType vertexType, bool& outCreated)
+	{
+		const Hakko::DataHub::DrawPropID existingID = Hakko::DataHub::GetDrawPropId(name);
+		if (existingID != 0) { return existingID; }
+
+		// 렌더러 기본 와이어(Default_Debug_Wire)와 같은 값이다. 깊이만 Background에서 Screen(검사와 기록 끔)으로 바꾼다.
+		Hakko::DataHub::DrawProp prop{};
+		prop.depthUsage = Hakko::DataHub::DrawProp_DepthUsage_Screen;
+		prop.cullType = Hakko::DataHub::DrawProp_CullType_None;
+		prop.blendType = Hakko::DataHub::DrawProp_BlendType_None;
+		prop.fillType = Hakko::DataHub::DrawProp_FillType_Wireframe;
+		prop.depthBias = Hakko::DataHub::DrawProp_DepthBias_Decal;
+		prop.topology = Hakko::DataHub::DrawProp_Topology_TriangleList;
+		prop.vertexType = vertexType;
+		prop.VSId = RESERVED_SHADER_WORLD_VS_ID;
+		prop.PSId = RESERVED_SHADER_DEBUG_PS_ID;
+
+		const Hakko::DataHub::DrawPropID createdID = Hakko::DataHub::CreateDrawProp(name, prop);
+		if (createdID != 0) { outCreated = true; }
+		return createdID;
+	}
+}
+
+bool HakkoResources::PrepareAlwaysVisibleWireframe(Hakko::DataHub::DrawPropID& outStaticID, Hakko::DataHub::DrawPropID& outSkinnedID)
+{
+	outStaticID = 0;
+	outSkinnedID = 0;
+
+	bool created = false;
+	const Hakko::DataHub::DrawPropID staticID = FindOrCreateAlwaysVisibleWireframe("__DEBUG_WIRE_ALWAYS_VISIBLE", Hakko::DataHub::VertexType_Static, created);
+	const Hakko::DataHub::DrawPropID skinnedID = FindOrCreateAlwaysVisibleWireframe("__DEBUG_WIRE_ALWAYS_VISIBLE_SKINNED", Hakko::DataHub::VertexType_Skinned, created);
+
+	// 하나만 등록된 경우에도 그 설정을 이번 프레임에 올려야 다음 시도에서 재사용할 수 있다.
+	if (created)
+	{
+		Hakko::DataHub::RTB_UpdateResources upload{};
+		upload.command = Hakko::DataHub::RTBCMD_Upload_Prop;
+		Hakko::DataHub::SendRTB(upload);
+	}
+
+	if (staticID == 0 || skinnedID == 0)
+	{
+		Log::Write(LogLevel::Error, "RenderScene", "Failed to register always visible wireframe draw setting");
+		return false;
+	}
+
+	outStaticID = staticID;
+	outSkinnedID = skinnedID;
 	return true;
 }

@@ -169,6 +169,8 @@ bool EditorWorldSession::CreatePrefab(const ObjectID& rootID, const std::string&
 	SelectByObjectID(selection, *newWorld, rootID);
 	editWorld->GetRenderScene().ReleaseLightData();
 	editWorld = std::move(newWorld);
+	// 맵의 객체가 인스턴스로 바뀌었지만 맵 파일은 저장하지 않았으므로 저장할 변경이다.
+	++editVersion;
 	return true;
 }
 

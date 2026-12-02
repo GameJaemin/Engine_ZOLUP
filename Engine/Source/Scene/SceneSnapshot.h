@@ -92,6 +92,8 @@ struct GameObjectSnapshot
 {
 	ObjectID objectID;
 	std::string name;
+	// Hierarchy 폴더 경로다. /로 구분하고 빈 문자열은 폴더 없음이다. 루트 객체에만 의미가 있으며 Prefab 파일에는 담지 않는다.
+	std::string folderPath;
 	// 자식 순서대로 담는다. 삭제 예정 자식은 빠지며 비어 있으면 자식이 없다.
 	std::vector<ObjectID> childObjectIDs;
 	// 원본 객체에 붙은 순서대로 담는다. TransformComponent도 이 목록에 담긴다.

@@ -1,11 +1,13 @@
 #include "ObjectID.h"
 
+#include "Core/Hash.h"
+
 #include <Windows.h>
-#include <bcrypt.h>
 #include <objbase.h>
 
 #include <array>
 #include <format>
+#include <span>
 
 namespace
 {
@@ -47,11 +49,8 @@ ObjectID ObjectID::Generate()
 ObjectID ObjectID::CreateFromName(std::string_view name)
 {
 	// 이름의 UTF-8 바이트를 SHA-256으로 해시한다. 같은 이름이면 항상 같은 해시가 나온다.
-	// BCRYPT_SHA256_ALG_HANDLE은 Windows가 미리 열어 둔 SHA-256 핸들이라 열고 닫을 필요가 없다.
-	// BCryptHash는 입력을 바꿀 수 있는 바이트 포인터로 받지만 읽기만 하므로 const를 벗겨 넘긴다.
-	std::array<unsigned char, 32> hash{};
-	const NTSTATUS status = BCryptHash(BCRYPT_SHA256_ALG_HANDLE, nullptr, 0, reinterpret_cast<PUCHAR>(const_cast<char*>(name.data())), static_cast<ULONG>(name.size()), hash.data(), static_cast<ULONG>(hash.size()));
-	if (!BCRYPT_SUCCESS(status)) { return {}; }
+	std::array<std::uint8_t, 32> hash{};
+	if (!HashSHA256(std::as_bytes(std::span(name.data(), name.size())), hash)) { return {}; }
 
 	// 해시 앞 16바이트를 그대로 쓴다. 무작위 ID와 같은 128비트 값이며, 둘이 같아질 확률은 무시할 만큼 작다.
 	// 문자열 표기의 자리 순서대로 앞 8바이트를 high에, 뒤 8바이트를 low에 담는다.

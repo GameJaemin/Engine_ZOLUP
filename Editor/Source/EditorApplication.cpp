@@ -14,6 +14,7 @@
 #include "Mesh/StaticMesh.h"
 #include "Paths.h"
 #include "Prefab/Prefab.h"
+#include "SelectionHighlight.h"
 #include "World.h"
 
 #include <imgui.h>
@@ -257,10 +258,24 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 	return true;
 }
 
+void EditorApplication::OnCloseRequested(Engine& inEngine)
+{
+	if (!worldSession.HasUnsavedChanges())
+	{
+		inEngine.RequestExit();
+		return;
+	}
+
+	// 저장은 편집 중에만 되므로 Play를 먼저 끝낸다. 취소해도 Play로 돌아가지 않는다.
+	worldSession.StopPlay(selection);
+	AskToSaveBefore({ PendingActionType::Exit, {} });
+}
+
 void EditorApplication::OnUpdate(const InputState& input, float deltaTime)
 {
 	ProcessPlayRequest();
 	ProcessSaveRequest();
+	ProcessUnsavedChangesChoice();
 	ProcessLevelOpenRequest();
 	ProcessCreatePrefabRequest();
 
@@ -305,6 +320,8 @@ void EditorApplication::OnGui()
 	ImGui::DockSpaceOverViewport(dockSpaceID, viewport, ImGuiDockNodeFlags_PassthruCentralNode);
 
 	DrawPlayToolbar();
+	// World가 없어도 창을 닫을 수 있게 world 확인보다 먼저 그린다.
+	unsavedChangesDialog.Draw();
 
 	World* world = worldSession.GetActiveWorld();
 	editorViewport.ResetRenderRequestState();
@@ -316,6 +333,9 @@ void EditorApplication::OnGui()
 	}
 
 	if (world == nullptr) { return; }
+
+	// 패널은 넘겨받은 World가 Play World인지 모른다. 판단은 세션이 한다.
+	if (viewportPanel.DidModifyWorld()) { worldSession.NotifyWorldModified(*world); }
 
 	// Play World에 만든 객체는 Stop 때 사라지므로 편집으로 착각하지 않게 막는다.
 	if (droppedPrefabPath.has_value() && worldSession.GetPlayState() != EditorPlayState::Editing)
@@ -373,15 +393,17 @@ void EditorApplication::OnGui()
 	// 프리팹 생성을 마친 뒤 World의 객체 목록을 순회한다.
 	// Hierarchy에서 바뀐 선택을 같은 프레임의 Inspector가 읽도록 먼저 그린다.
 	hierarchyPanel.Draw(*world, selection);
-	inspectorPanel.Draw(selection);
 	// 패널은 넘겨받은 World가 Play World인지 모른다. 판단은 세션이 한다.
+	if (hierarchyPanel.DidModifyWorld()) { worldSession.NotifyWorldModified(*world); }
+	inspectorPanel.Draw(selection);
 	if (inspectorPanel.DidModifyWorld()) { worldSession.NotifyWorldModified(*world); }
 
 	// 콘텐츠 파일 선택은 패널 내부에서 관리하므로 EditorSelection을 전달하지 않는다.
 	contentBrowserPanel.Draw();
 
 	// Inspector가 남긴 컴포넌트 추가 또는 제거를 패널 순회가 끝난 뒤 적용한다.
-	inspectorPanel.ApplyPendingComponentChange(*world);
+	const bool componentChangeApplied = inspectorPanel.ApplyPendingComponentChange(*world);
+	if (componentChangeApplied) { worldSession.NotifyWorldModified(*world); }
 
 	// 에디터의 객체 생성과 삭제 요청은 OnGui에서만 일어난다. 렌더 요청 전에 정리해 삭제 예정 객체가 그려지지 않게 한다.
 	world->DestroyPendingGameObjects();
@@ -397,7 +419,13 @@ std::optional<SceneRenderRequest> EditorApplication::GetRenderRequest()
 	World* world = worldSession.GetActiveWorld();
 
 	if (world == nullptr) { return std::nullopt; }
-	return editorViewport.BuildRenderRequest(world->GetRenderScene());
+
+	std::optional<SceneRenderRequest> request = editorViewport.BuildRenderRequest(world->GetRenderScene());
+	if (request.has_value())
+	{
+		AppendSelectionHighlight(selection, request->debugDraws);
+	}
+	return request;
 }
 
 void EditorApplication::OnShutdown() noexcept
@@ -421,6 +449,59 @@ void EditorApplication::OnShutdown() noexcept
 	engine = nullptr;
 }
 
+void EditorApplication::AskToSaveBefore(PendingAction action)
+{
+	// 보류 작업은 하나만 둔다. 이미 기다리는 작업이 있으면 새 작업으로 바꾸고 창도 새로 묻는다.
+	pendingAction = std::move(action);
+	unsavedChangesDialog.Open(MakeLevelDisplayName(worldSession.GetLevelPath()), CanSave());
+}
+
+void EditorApplication::ProcessUnsavedChangesChoice()
+{
+	const std::optional<UnsavedChangesChoice> choice = unsavedChangesDialog.TakeChoice();
+	if (!choice) { return; }
+
+	// 답을 받으면 결과와 상관없이 보류를 끝낸다. 저장에 실패하면 다시 묻지 않고 지금 맵에 남는다.
+	const std::optional<PendingAction> action = std::exchange(pendingAction, std::nullopt);
+	if (!action) { return; }
+
+	switch (*choice)
+	{
+	case UnsavedChangesChoice::Save:
+	{
+		// 저장 실패의 이유는 SaveCurrentLevel이 로그로 남긴다.
+		const bool saved = SaveCurrentLevel();
+		if (saved)
+		{
+			ContinuePendingAction(*action);
+		}
+		else
+		{
+			Log::Write(LogLevel::Warning, "Editor", "Stayed on the current map because saving failed");
+		}
+		break;
+	}
+	case UnsavedChangesChoice::DontSave:
+		ContinuePendingAction(*action);
+		break;
+	case UnsavedChangesChoice::Cancel:
+		break;
+	}
+}
+
+void EditorApplication::ContinuePendingAction(const PendingAction& action)
+{
+	switch (action.type)
+	{
+	case PendingActionType::OpenLevel:
+		OpenRequestedLevel(action.levelPath);
+		break;
+	case PendingActionType::Exit:
+		engine->RequestExit();
+		break;
+	}
+}
+
 void EditorApplication::ProcessLevelOpenRequest()
 {
 	const std::optional<std::string> relativePath = contentBrowserPanel.TakeLevelOpenRequest();
@@ -433,16 +514,28 @@ void EditorApplication::ProcessLevelOpenRequest()
 		return;
 	}
 
-	std::filesystem::path absolutePath;
-	if (!Paths::GetAbsolutePath(*relativePath, absolutePath))
+	// 바로 열면 편집이 사라지므로 답을 받을 때까지 미룬다.
+	if (worldSession.HasUnsavedChanges())
 	{
-		Log::Write(LogLevel::Error, "Editor", "Could not resolve map path: " + *relativePath);
+		AskToSaveBefore({ PendingActionType::OpenLevel, *relativePath });
+		return;
+	}
+
+	OpenRequestedLevel(*relativePath);
+}
+
+void EditorApplication::OpenRequestedLevel(const std::string& relativePath)
+{
+	std::filesystem::path absolutePath;
+	if (!Paths::GetAbsolutePath(relativePath, absolutePath))
+	{
+		Log::Write(LogLevel::Error, "Editor", "Could not resolve map path: " + relativePath);
 		return;
 	}
 
 	if (!worldSession.OpenLevel(absolutePath, selection))
 	{
-		Log::Write(LogLevel::Error, "Editor", "Could not open map: " + *relativePath);
+		Log::Write(LogLevel::Error, "Editor", "Could not open map: " + relativePath);
 	}
 }
 
@@ -542,17 +635,22 @@ void EditorApplication::DrawMainMenuBar()
 void EditorApplication::ProcessSaveRequest()
 {
 	if (!std::exchange(saveRequested, false)) { return; }
+	// 결과는 SaveCurrentLevel이 로그로 알린다.
+	SaveCurrentLevel();
+}
 
+bool EditorApplication::SaveCurrentLevel()
+{
 	// 세션도 거절하지만, 원인을 알 수 있도록 먼저 안내한다.
 	if (worldSession.GetPlayState() != EditorPlayState::Editing)
 	{
 		Log::Write(LogLevel::Error, "Editor", "Stop play before saving the map");
-		return;
+		return false;
 	}
 	if (worldSession.GetLevelPath().empty())
 	{
 		Log::Write(LogLevel::Error, "Editor", "This map was not opened from a file, so there is nowhere to save it");
-		return;
+		return false;
 	}
 
 	const std::u8string pathText = worldSession.GetLevelPath().generic_u8string();
@@ -561,9 +659,10 @@ void EditorApplication::ProcessSaveRequest()
 	if (!worldSession.SaveLevel())
 	{
 		Log::Write(LogLevel::Error, "Editor", "Could not save map: " + pathString);
-		return;
+		return false;
 	}
 	Log::Write(LogLevel::Info, "Editor", "Saved map: " + pathString);
+	return true;
 }
 
 void EditorApplication::ProcessPlayRequest()

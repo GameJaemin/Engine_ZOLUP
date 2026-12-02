@@ -2,6 +2,7 @@
 
 #include "Core/FrameTimer.h"
 #include "Core/Log.h"
+#include "Core/Math/Vector2.h"
 #include "Component/EngineComponentTypes.h"
 #include "IApplication.h"
 #include "Renderer/PostProcessPasses.h"
@@ -9,11 +10,15 @@
 #include "Renderer/SceneRenderRequest.h"
 #include "Renderer/TextureRenderTarget2D.h"
 #include "Renderer/ViewportRect.h"
+#include "World.h"
+#include "WorldContext.h"
 
 #include "D3D12Renderer.h"
 #include "DataHub.h"
 #include "DataHub_Interface.h"
 
+#include <algorithm>
+#include <cassert>
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -22,6 +27,10 @@
 
 namespace
 {
+	// 게임 UI를 설계한 기준 해상도(픽셀)다. 게임과 에디터가 같은 값을 쓰도록 엔진 한 곳에만 둔다.
+	// 게임마다 바꿔야 하면 프로젝트 설정 파일에서 읽도록 옮긴다.
+	constexpr Vector2 UIDesignSize{ 1920.0f, 1080.0f };
+
 	// 후처리 슬롯 0에 ACES 톤매핑을 설정한다. saturation은 0이면 흑백, 1이면 기본 채도다.
 	void ConfigureTonemap(std::uint8_t layer, float saturation)
 	{
@@ -93,7 +102,7 @@ namespace
 		}
 
 		RenderScene& scene = request.scene.get();
-		const FramePreparationResult result = scene.PrepareFrame(request.camera, renderArea, projectionAspectRatio, shadowAtlas, layer);
+		const FramePreparationResult result = scene.PrepareFrame(request.camera, renderArea, projectionAspectRatio, shadowAtlas, request.debugDraws, layer);
 		if (result == FramePreparationResult::Ready)
 		{
 			Hakko::DataHub::SetLayerCompositeTarget(output, layer);
@@ -110,6 +119,12 @@ namespace
 
 		return result;
 	}
+}
+
+// IApplication.h는 Engine을 전방 선언만 하므로 기본 구현은 Engine 정의를 아는 여기에 둔다.
+void IApplication::OnCloseRequested(Engine& engine)
+{
+	engine.RequestExit();
 }
 
 Engine::Engine() = default;
@@ -151,6 +166,24 @@ void Engine::SetCursorConfined(bool confined)
 void Engine::SetCursorVisible(bool visible)
 {
 	windowsApplication.SetCursorVisible(visible);
+}
+
+WorldContext& Engine::CreateWorldContext()
+{
+	worldContexts.push_back(std::make_unique<WorldContext>());
+	return *worldContexts.back();
+}
+
+void Engine::DestroyWorldContext(WorldContext& context)
+{
+	const auto found = std::find_if(worldContexts.begin(), worldContexts.end(),
+		[&context](const std::unique_ptr<WorldContext>& owned) { return owned.get() == &context; });
+	assert(found != worldContexts.end() && "이 Engine이 만든 WorldContext가 아니다.");
+	if (found == worldContexts.end()) { return; }
+
+	// 실행 중 파괴는 교체와 같은 정리를 한다.
+	(*found)->SetWorld(nullptr);
+	worldContexts.erase(found);
 }
 
 bool Engine::Initialize(bool enableGui)
@@ -251,6 +284,13 @@ int Engine::RunFrameLoop(IApplication& application)
 	while (windowsApplication.ProcessMessages(exitCode))
 	{
 		// ----------
+		// 종료 확인
+		// ----------
+		// 창 닫기에 답하는 것은 앱이다. 바로 닫지 않으려는 앱(예: 저장 여부를 묻는 에디터)은 나중에 RequestExit를 부른다.
+		if (windowsApplication.TakeCloseRequest()) { application.OnCloseRequested(*this); }
+		if (exitRequested) { break; }
+
+		// ----------
 		// 렌더 가능 여부와 크기 반영
 		// ----------
 		// 최소화 중이거나 클라이언트 크기가 0이면 이번 프레임은 그리지 않는다.
@@ -312,6 +352,8 @@ int Engine::RunFrameLoop(IApplication& application)
 		Hakko::DataHub::ClearTranslucentDrawRequests();
 		Hakko::DataHub::ClearScreenDrawRequests();
 		Hakko::DataHub::ClearShadowDrawRequests();
+		// 렌더러는 디버그 요청 목록을 스스로 비우지 않으므로 지난 프레임의 와이어가 남지 않게 비운다.
+		Hakko::DataHub::ClearDebugDrawRequests();
 		// 그리기 요청을 비운 뒤에도 남는 깊이 출력과 캐스케이드 범위를 초기화한다.
 		Hakko::DataHub::RTB_SetShadowCascade shadow{};
 		shadow.enable = false;
@@ -368,6 +410,13 @@ int Engine::RunFrameLoop(IApplication& application)
 
 bool Engine::Shutdown()
 {
+	// 앱 정리 뒤 남은 World를 파괴한다. 종료 중이므로 장면 제출만 멈추고, 데이터는 DataHub 종료에서 정리한다.
+	for (const std::unique_ptr<WorldContext>& context : worldContexts)
+	{
+		if (World* world = context->GetWorld()) { world->GetRenderScene().ClearObjectDataIds(); }
+	}
+	worldContexts.clear();
+
 	if (renderer)
 	{
 		renderer->Finalize();

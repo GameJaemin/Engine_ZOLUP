@@ -5,6 +5,7 @@
 #include "Mesh/StaticMesh.h"
 #include "Paths.h"
 #include "Renderer/Material.h"
+#include "Texture/TextureCube.h"
 
 #include <array>
 #include <format>
@@ -28,12 +29,14 @@ namespace
 	};
 
 	// type_index는 컴파일 시점 상수가 될 수 없어, 처음 부를 때 한 번 만드는 지역 정적 변수로 둔다.
-	const std::array<SavedAssetType, 4>& GetSavedAssetTypes()
+	const std::array<SavedAssetType, 5>& GetSavedAssetTypes()
 	{
-		static const std::array<SavedAssetType, 4> types = { {
+		// Texture2D의 저장 이름은 클래스 이름을 Texture에서 바꾸기 전에 저장한 파일을 그대로 읽도록 "Texture"로 둔다.
+		static const std::array<SavedAssetType, 5> types = { {
 			{ typeid(StaticMesh), "StaticMesh", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadStaticMesh(saved.path)); } },
 			{ typeid(Material), "Material", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadMaterial(saved.path)); } },
-			{ typeid(Texture), "Texture", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadTexture(saved.path, saved.textureFormat)); } },
+			{ typeid(Texture2D), "Texture", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadTexture2D(saved.path, saved.textureFormat)); } },
+			{ typeid(TextureCube), "TextureCube", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadTextureCube(saved.path)); } },
 			{ typeid(Model), "Model", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadModel(saved.path)); } },
 		} };
 		return types;
@@ -116,10 +119,10 @@ std::optional<SavedAssetReference> SaveAssetReference(const AssetReference& refe
 	// 파일 안의 번호로 가리키는 에셋만 이름을 남겨, 다시 내보낸 파일에서 번호가 바뀐 것을 알아챈다.
 	// 파일 하나가 에셋 하나면 이름이 파일 이름에서 나오므로 남기지 않는다.
 	if (Paths::SplitSubAssetPath(saved.path).has_value()) { saved.name = asset->GetName(); }
-	if (assetType->type == std::type_index(typeid(Texture)))
+	if (assetType->type == std::type_index(typeid(Texture2D)))
 	{
-		// AssetReference 생성자가 보장하므로 type이 Texture면 asset도 Texture다.
-		saved.textureFormat = static_cast<const Texture&>(*asset).GetFormat();
+		// AssetReference 생성자가 보장하므로 type이 Texture2D면 asset도 Texture2D다.
+		saved.textureFormat = static_cast<const Texture2D&>(*asset).GetFormat();
 	}
 
 	// 경로 모양으로 추측하지 않고, 저장한 정보로 실제로 다시 얻어 같은 객체인지 확인한다.
@@ -145,7 +148,7 @@ std::optional<AssetReference> LoadAssetReference(const SavedAssetReference& save
 
 	if (saved.path.empty()) { return AssetReference(assetType->type); }
 
-	if (assetType->type == std::type_index(typeid(Texture)) && saved.textureFormat == TextureFormat::Unknown)
+	if (assetType->type == std::type_index(typeid(Texture2D)) && saved.textureFormat == TextureFormat::Unknown)
 	{
 		LogFailure(context, std::format("texture '{}' has no format", saved.path));
 		return std::nullopt;

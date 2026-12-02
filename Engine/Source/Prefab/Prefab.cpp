@@ -743,6 +743,8 @@ std::optional<Prefab> CreatePrefabFromWorld(const World& world, const GameObject
 	// CaptureWorld가 실패 원인을 로그로 남긴다.
 	std::optional<SceneSnapshot> snapshot = CaptureWorld(world);
 	if (!snapshot.has_value()) { return std::nullopt; }
+	// 폴더는 레벨의 Hierarchy 정리용이라 Prefab에는 담지 않는다.
+	for (GameObjectSnapshot& object : snapshot->objects) { object.folderPath.clear(); }
 	return Prefab{ std::move(snapshot->objects), root.GetObjectID() };
 }
 
@@ -930,9 +932,10 @@ bool ExpandPrefabInstances(std::vector<GameObjectSnapshot>& objects, std::unorde
 			}
 		}
 
-		// 5) 루트에 항목의 이름, 배치, 추가 자식을 넣는다. 추가 자식은 원본 루트의 자식 뒤에 온다.
+		// 5) 루트에 항목의 이름, 폴더, 배치, 추가 자식을 넣는다. 추가 자식은 원본 루트의 자식 뒤에 온다.
 		GameObjectSnapshot& root = inner->objects.front();
 		root.name = entry.name;
+		root.folderPath = entry.folderPath;
 		if (!SetSnapshotTransform(root, entry.prefabInstance->transform))
 		{
 			LogPrefabFileError(entryContext, "prefab root has no TransformComponent");

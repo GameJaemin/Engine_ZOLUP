@@ -97,6 +97,9 @@
     <ClCompile Include="Editor\Source\EditorAssetPicker.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
+    <ClCompile Include="Editor\Source\UnsavedChangesDialog.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
     <ClCompile Include="Editor\Source\EditorCamera.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
@@ -104,6 +107,12 @@
       <Filter>Editor\Source</Filter>
     </ClCompile>
     <ClCompile Include="Editor\Source\EditorSelection.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Editor\Source\EnvironmentBake.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Editor\Source\SelectionHighlight.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
     <ClCompile Include="Editor\Source\EditorViewport.cpp">
@@ -142,7 +151,28 @@
     <ClCompile Include="Engine\Source\Mesh\StaticMesh.cpp">
       <Filter>Engine\Source\Mesh</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Source\Texture\Texture.cpp">
+    <ClCompile Include="Engine\Source\Texture\Texture2D.cpp">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Texture\TexturePixelData.cpp">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Texture\TextureCube.cpp">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Texture\CubemapUtility.cpp">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Texture\EquirectToCube.cpp">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Texture\EnvironmentBaker.cpp">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Texture\BakedEnvironment.cpp">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Texture\BakedEnvironmentFile.cpp">
       <Filter>Engine\Source\Texture</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Texture\ORMImageBuilder.cpp">
@@ -169,13 +199,28 @@
     <ClCompile Include="Engine\Source\Audio\PlayingSound.cpp">
       <Filter>Engine\Source\Audio</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\UI\CanvasPanel.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\UI\CanvasPanelSlot.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\UI\Geometry.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\UI\PanelSlot.cpp">
       <Filter>Engine\Source\UI</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\UI\PanelWidget.cpp">
       <Filter>Engine\Source\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\UI\UIScale.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\UI\Widget.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\UI\WidgetLayer.cpp">
       <Filter>Engine\Source\UI</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Physics\JoltBroadPhaseLayers.cpp">
@@ -194,6 +239,9 @@
       <Filter>Engine\Source</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\World.cpp">
+      <Filter>Engine\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\WorldContext.cpp">
       <Filter>Engine\Source</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\WindowsApplication.cpp">
@@ -262,6 +310,9 @@
     <ClCompile Include="Engine\Source\Component\SkyboxComponent.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Component\SkyLightComponent.cpp">
+      <Filter>Engine\Source\Component</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Component\SpotLightComponent.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
@@ -316,7 +367,13 @@
     <ClCompile Include="Engine\Source\Image\ImageLoader.cpp">
       <Filter>Engine\Source\Image</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Image\HDRImageLoader.cpp">
+      <Filter>Engine\Source\Image</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Core\FileHelper.cpp">
+      <Filter>Engine\Source\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Core\Hash.cpp">
       <Filter>Engine\Source\Core</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Core\FrameTimer.cpp">
@@ -372,6 +429,9 @@
     <ClInclude Include="Editor\Source\EditorAssetPicker.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
+    <ClInclude Include="Editor\Source\UnsavedChangesDialog.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
     <ClInclude Include="Editor\Source\EditorCamera.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
@@ -379,6 +439,12 @@
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\EditorSelection.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\EnvironmentBake.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\SelectionHighlight.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\EditorViewport.h">
@@ -417,6 +483,9 @@
     <ClInclude Include="Engine\Source\Image\ImageLoader.h">
       <Filter>Engine\Source\Image</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\Image\HDRImageLoader.h">
+      <Filter>Engine\Source\Image</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\AssetManager.h">
       <Filter>Engine\Source</Filter>
     </ClInclude>
@@ -441,13 +510,31 @@
     <ClInclude Include="Engine\Source\Audio\SoundPlayOptions.h">
       <Filter>Engine\Source\Audio</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\UI\CanvasPanel.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\UI\CanvasPanelSlot.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\UI\Geometry.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\UI\Margin.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\UI\PanelSlot.h">
       <Filter>Engine\Source\UI</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\UI\PanelWidget.h">
       <Filter>Engine\Source\UI</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\UI\UIScale.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\UI\Widget.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\UI\WidgetLayer.h">
       <Filter>Engine\Source\UI</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Physics\JoltBroadPhaseLayers.h">
@@ -473,6 +560,15 @@
     </ClInclude>
     <ClInclude Include="Engine\Source\World.h">
       <Filter>Engine\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\WorldContext.h">
+      <Filter>Engine\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\TickGroup.h">
+      <Filter>Engine\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Renderer\DebugDrawList.h">
+      <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\Material.h">
       <Filter>Engine\Source\Renderer</Filter>
@@ -552,6 +648,9 @@
     <ClInclude Include="Engine\Source\Component\SkyboxComponent.h">
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\Component\SkyLightComponent.h">
+      <Filter>Engine\Source\Component</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\Component\SpotLightComponent.h">
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
@@ -594,7 +693,28 @@
     <ClInclude Include="Engine\Source\Mesh\StaticMesh.h">
       <Filter>Engine\Source\Mesh</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Source\Texture\Texture.h">
+    <ClInclude Include="Engine\Source\Texture\Texture2D.h">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Texture\TexturePixelData.h">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Texture\TextureCube.h">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Texture\CubemapUtility.h">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Texture\EquirectToCube.h">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Texture\EnvironmentBaker.h">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Texture\BakedEnvironment.h">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Texture\BakedEnvironmentFile.h">
       <Filter>Engine\Source\Texture</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Texture\ORMImageBuilder.h">
@@ -634,6 +754,9 @@
       <Filter>Engine\Source\Scene</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Core\FileHelper.h">
+      <Filter>Engine\Source\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Core\Hash.h">
       <Filter>Engine\Source\Core</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Core\FrameTimer.h">

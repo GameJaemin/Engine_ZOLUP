@@ -17,6 +17,7 @@
 #include "Component/SceneCapture2DComponent.h"
 #include "Component/SkinComponent.h"
 #include "Component/SkyboxComponent.h"
+#include "Component/SkyLightComponent.h"
 #include "Component/SpotLightComponent.h"
 #include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
@@ -25,7 +26,8 @@
 #include "AssetManager.h"
 #include "Mesh/StaticMesh.h"
 #include "Renderer/Material.h"
-#include "Texture/Texture.h"
+#include "Texture/Texture2D.h"
+#include "Texture/TextureCube.h"
 
 #include <array>
 #include <cfloat>
@@ -120,6 +122,8 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 
 	if (registry.Register<SkyboxComponent, Component>("SkyboxComponent") == nullptr) { return false; }
 	if (!registry.AddField<SkyboxComponent>("enabled", &SkyboxComponent::IsEnabled, &SkyboxComponent::SetEnabled)) { return false; }
+	// 지정하면 아래 6면보다 우선한다.
+	if (!registry.AddField<SkyboxComponent>("cubemap", &SkyboxComponent::GetCubemap, &SkyboxComponent::SetCubemap)) { return false; }
 
 	// 면마다 에셋 참조 속성 하나로 등록한다.
 	struct SkyboxFaceField { const char* name; SkyboxFace face; };
@@ -132,9 +136,14 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 		const SkyboxFace face = faceField.face;
 		const bool added = registry.AddField<SkyboxComponent>(faceField.name,
 			[face](const SkyboxComponent& skybox) { return skybox.GetFace(face); },
-			[face](SkyboxComponent& skybox, const std::shared_ptr<const Texture>& texture) { return skybox.SetFace(face, texture); });
+			[face](SkyboxComponent& skybox, const std::shared_ptr<const Texture2D>& texture) { return skybox.SetFace(face, texture); });
 		if (!added) { return false; }
 	}
+
+	if (registry.Register<SkyLightComponent, Component>("SkyLightComponent") == nullptr) { return false; }
+	if (!registry.AddField<SkyLightComponent>("enabled", &SkyLightComponent::IsEnabled, &SkyLightComponent::SetEnabled)) { return false; }
+	if (!registry.AddField<SkyLightComponent>("cubemap", &SkyLightComponent::GetCubemap, &SkyLightComponent::SetCubemap)) { return false; }
+	if (!registry.AddField<SkyLightComponent>("intensity", &SkyLightComponent::GetIntensity, &SkyLightComponent::SetIntensity, { .dragSpeed = 0.05f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
 
 	if (registry.Register<AnimationComponent, Component>("AnimationComponent") == nullptr) { return false; }
 	// 노드 배치표와 클립을 가진 모델이다. 원래 자세는 이 모델에서 계산하므로 따로 저장하지 않는다.

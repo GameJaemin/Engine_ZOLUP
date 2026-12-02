@@ -11,6 +11,12 @@
 #include <cstddef>
 #include <utility>
 
+AnimationComponent::AnimationComponent()
+{
+	// 이동과 물리가 끝난 뒤의 값으로 포즈를 진행한다.
+	SetTickGroup(TickGroup::PostPhysics);
+}
+
 AnimationComponent::~AnimationComponent()
 {
 	if (destroyingWorld != nullptr)

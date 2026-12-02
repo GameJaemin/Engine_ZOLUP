@@ -32,7 +32,6 @@ Matrix4x4 TransformComponent::GetWorldMatrix() const
 		const TransformComponent* parentTransform = parent->GetComponent<TransformComponent>();
 		worldMatrix = worldMatrix * parentTransform->GetTransform().ToMatrix();
 
-		// 한 단계 위로 올라간다.
 		parent = parent->GetParent();
 	}
 

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "AssetReference.h"
-#include "Texture/Texture.h"
+#include "Texture/Texture2D.h"
 
 #include <optional>
 #include <string>
@@ -13,14 +13,15 @@ class AssetManager;
 /** 파일에 적을 수 있는 에셋 참조다. path가 비어 있으면 "지정 안 함"이다. */
 struct SavedAssetReference
 {
-	// 에셋 타입 이름이다. "StaticMesh", "Material", "Texture", "Model" 중 하나다.
+	// 에셋 타입 이름이다. "StaticMesh", "Material", "Texture"(Texture2D), "TextureCube", "Model" 중 하나다.
 	std::string type;
 	// 에셋 경로(Asset::GetPath)의 파일 부분을 디스크의 실제 표기로 바꾼 값이다. 비어 있으면 가리키지 않는 참조다.
 	std::string path;
 	// 파일 안의 에셋(경로에 '|'가 있는 에셋)만 쓰는 에셋의 이름(Asset::GetName)이다. 불러온 에셋의 이름과 다르면 실패해, 다시 내보낸 glTF의 번호가 바뀐 것을 알아챈다.
 	// 파일 하나가 에셋 하나면 이름도 파일 이름에서 나오므로 비워 두고 비교하지 않는다.
 	std::string name;
-	// Texture만 쓴다. 같은 파일도 형식이 다르면 다른 Texture라서 경로와 함께 정체성이 된다. 다른 타입은 Unknown이다.
+	// Texture2D만 쓴다. 같은 파일도 형식이 다르면 다른 Texture2D라서 경로와 함께 정체성이 된다. 다른 타입은 Unknown이다.
+	// TextureCube는 형식과 면 크기가 파일 내용으로 정해져 경로만으로 정체성이 정해진다.
 	TextureFormat textureFormat = TextureFormat::Unknown;
 };
 

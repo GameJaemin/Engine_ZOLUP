@@ -53,7 +53,8 @@ public:
 
 	/**
 	 * Edit World의 rootID 객체와 자손으로 저장소 기준 경로 prefabPath(예: Game/Content/Prefabs/Door.prefab.json)에 Prefab 파일을 만들고,
-	 * 그 자리를 새 Prefab의 인스턴스로 바꾼 World로 교체한다. 루트는 ID를 유지하고 선택된다. 맵 파일은 저장하지 않는다.
+	 * 그 자리를 새 Prefab의 인스턴스로 바꾼 World로 교체한다. 루트는 ID를 유지하고 선택된다.
+	 * 맵 파일은 저장하지 않으므로 성공하면 저장하지 않은 변경으로 센다(HasUnsavedChanges).
 	 * Play 중이거나, 파일이 이미 있거나, Prefab으로 만들 수 없거나, 복원, 선택 연결 또는 파일 저장에 실패하면
 	 * 기존 Edit World와 선택을 유지하고 false를 반환한다.
 	 */

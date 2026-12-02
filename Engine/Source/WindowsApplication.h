@@ -38,10 +38,13 @@ private:
 public:
 	/**
 	 * 대기 중인 메시지를 처리한다. 프레임당 한 번 호출하며 시작할 때 이전 프레임의 키 이벤트를 비운다.
-	 * 종료 요청 시 outExitCode에 종료 코드를 저장하고 false를 반환한다.
-	 * WM_CLOSE는 종료만 요청한다. 루프를 마친 호출자가 Shutdown으로 창을 파괴한다.
+	 * WM_QUIT을 받으면 outExitCode에 종료 코드를 저장하고 false를 반환한다.
+	 * WM_CLOSE는 닫기 요청만 기록한다(TakeCloseRequest). 루프를 마친 호출자가 Shutdown으로 창을 파괴한다.
 	 */
 	bool ProcessMessages(int& outExitCode);
+
+	/** 마지막 호출 뒤 창 닫기(WM_CLOSE)가 요청되었으면 true를 반환하고 기록을 비운다. */
+	bool TakeCloseRequest();
 
 	/**
 	 * 소유한 창 핸들을 빌려주며 창이 없으면 nullptr이다.
@@ -71,8 +74,10 @@ private:
 
 	// 창 생성에 실패해도, 자신이 등록한 창 클래스는 소멸 시 해제한다.
 	bool isWindowClassRegistered = false;
-	// 닫기 요청 또는 명시적 정리를 시작했으면 창 파괴 시 종료 메시지를 다시 올리지 않는다.
-	bool closeRequested = false;
+	// Shutdown을 시작했으면 true다. 창 파괴 시 종료 메시지를 다시 올리지 않고, Initialize 재호출을 막는다.
+	bool shutdownStarted = false;
+	// WM_CLOSE를 받으면 true다. TakeCloseRequest가 비운다. 닫을지는 호출자가 정한다.
+	bool closeRequestPending = false;
 	// 엔진보다 먼저 메시지를 받을 함수다. nullptr이면 호출하지 않는다.
 	WindowMessageHook messageHook = nullptr;
 

@@ -31,8 +31,12 @@ public:
 	GameObject* GetSelectedGameObject() { return selectedGameObject; }
 	const GameObject* GetSelectedGameObject() const { return selectedGameObject; }
 
+	/** 선택한 객체가 실제로 바뀔 때만 1씩 커진다. 같은 객체를 다시 선택하면 그대로다. 패널은 지난 값과 비교해 선택 변경을 알아낸다. */
+	std::uint64_t GetSelectionVersion() const { return selectionVersion; }
+
 private:
 	World* observedWorld = nullptr;
 	GameObject* selectedGameObject = nullptr;
+	std::uint64_t selectionVersion = 0;
 	std::uint64_t destroyingSubscriptionId = 0;
 };

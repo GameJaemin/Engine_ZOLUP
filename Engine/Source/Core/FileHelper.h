@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <filesystem>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -20,4 +21,10 @@ namespace FileHelper
 	 * 쓰거나 바꾸지 못하면 임시 파일을 지우고 false를 반환한다.
 	 */
 	bool WriteAllText(const std::filesystem::path& path, std::string_view text);
+
+	/**
+	 * bytes를 그대로 path에 쓴다. 같은 폴더의 path.tmp에 모두 쓴 뒤 바꿔치기하므로 실패해도 기존 파일은 그대로다.
+	 * 쓰거나 바꾸지 못하면 임시 파일을 지우고 false를 반환한다.
+	 */
+	bool WriteAllBytes(const std::filesystem::path& path, std::span<const std::byte> bytes);
 }

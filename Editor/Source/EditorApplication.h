@@ -9,8 +9,10 @@
 #include "Panels/InspectorPanel.h"
 #include "Panels/ViewportPanel.h"
 #include "Renderer/SceneRenderRequest.h"
+#include "UnsavedChangesDialog.h"
 
 #include <optional>
+#include <string>
 
 class Engine;
 
@@ -21,13 +23,33 @@ public:
 	bool UsesGui() const noexcept override { return true; }
 
 	bool OnInitialize(Engine& inEngine) override;
+	void OnCloseRequested(Engine& inEngine) override;
 	void OnUpdate(const InputState& input, float deltaTime) override;
 	void OnGui() override;
 	std::optional<SceneRenderRequest> GetRenderRequest() override;
 	void OnShutdown() noexcept override;
 
 private:
+	// 저장 확인 창의 답을 기다리는 작업의 종류다.
+	enum class PendingActionType : unsigned char { OpenLevel, Exit };
+
+	struct PendingAction
+	{
+		PendingActionType type;
+		// 열려던 맵의 콘텐츠 기준 경로다. OpenLevel일 때만 쓴다.
+		std::string levelPath;
+	};
+
 	void ProcessLevelOpenRequest();
+
+	/** action을 보류하고 저장 확인 창을 연다. 답은 ProcessUnsavedChangesChoice가 처리한다. */
+	void AskToSaveBefore(PendingAction action);
+
+	/** 저장 확인 창의 답을 꺼내 보류한 작업을 이어 가거나 취소한다. */
+	void ProcessUnsavedChangesChoice();
+
+	/** 저장 확인이 끝난 action을 실행한다. */
+	void ContinuePendingAction(const PendingAction& action);
 
 	/** Hierarchy의 Prefab 만들기 요청을 세션에 전달하고, 성공하면 콘텐츠 브라우저를 새로고침한다. */
 	void ProcessCreatePrefabRequest();
@@ -50,6 +72,12 @@ private:
 	/** File > Save나 Ctrl+S가 남긴 저장 요청을 처리하고 결과를 로그로 알린다. */
 	void ProcessSaveRequest();
 
+	/** 연 맵을 저장하고 결과를 로그로 알린다. 저장했으면 true다. File > Save, Ctrl+S와 저장 확인 창의 Save가 함께 쓴다. */
+	bool SaveCurrentLevel();
+
+	/** 콘텐츠 기준 경로의 맵을 열고, 실패하면 로그로 알린다. 저장하지 않은 변경은 확인하지 않는다. */
+	void OpenRequestedLevel(const std::string& relativePath);
+
 private:
 	// OnInitialize에서 빌리고 OnShutdown에서 비운다. 소유하지 않는다.
 	Engine* engine = nullptr;
@@ -66,4 +94,8 @@ private:
 	// 다음 OnUpdate에서 처리할 요청이다. 패널이 World를 순회하는 중에 World를 바꾸지 않도록 미룬다.
 	std::optional<EditorPlayRequest> playRequest;
 	bool saveRequested = false;
+
+	UnsavedChangesDialog unsavedChangesDialog;
+	// 저장 확인 창의 답을 기다리는 작업이다. 답을 처리하면 비운다.
+	std::optional<PendingAction> pendingAction;
 };

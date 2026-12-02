@@ -1,7 +1,9 @@
 #pragma once
 
 #include "ObjectID.h"
+#include "Texture/BakedEnvironmentFile.h"
 
+#include <filesystem>
 #include <optional>
 #include <string>
 
@@ -27,9 +29,9 @@ public:
 
 	/**
 	 * Draw가 남긴 컴포넌트 추가 또는 제거 요청을 world에서 처리하고 비운다. 패널 순회가 끝난 뒤 호출한다.
-	 * 대상 객체가 world에 없거나 삭제 예정이면 아무 일도 하지 않는다.
+	 * 대상 객체가 world에 없거나 삭제 예정이면 아무 일도 하지 않는다. 추가나 제거를 적용했으면 true를 반환한다.
 	 */
-	void ApplyPendingComponentChange(World& world);
+	bool ApplyPendingComponentChange(World& world);
 
 public:
 	// ImGui 창 이름이다. 도킹 기본 배치도 이 이름으로 창을 찾으므로 같은 상수를 쓴다.
@@ -45,6 +47,9 @@ private:
 	 */
 	void DrawComponentContextMenu(const GameObject& selected, const ComponentTypeInfo* typeInfo, const Component& component);
 
+	/** component가 SkyLightComponent이고 원본 큐브가 있으면 구운 환경 파일의 상태와 Bake 버튼을 그린다. */
+	void DrawSkyLightBake(const Component& component);
+
 private:
 	enum class ComponentChangeKind : unsigned char { Add, Remove };
 
@@ -57,10 +62,24 @@ private:
 		const ComponentTypeInfo* type;
 	};
 
+	/** 마지막으로 확인한 구운 환경 파일 상태다. 원본 경로나 원본, 구운 파일의 수정 시각이 달라지면 다시 확인한다. */
+	struct BakedEnvironmentCheck
+	{
+		// 확인한 원본 큐브의 저장소 기준 경로다. 비어 있으면 아직 확인하지 않았다.
+		std::string sourceAssetPath;
+		// 확인할 때 원본 파일의 수정 시각이다. 파일을 찾지 못하면 기본값이다.
+		std::filesystem::file_time_type sourceWriteTime{};
+		// 확인할 때 구운 파일의 수정 시각이다. nullopt면 구운 파일이 없었다.
+		std::optional<std::filesystem::file_time_type> bakedWriteTime;
+		// nullopt면 원본을 읽지 못했다.
+		std::optional<BakedEnvironmentFileStatus> status;
+	};
+
 	// 한 프레임에 하나만 받는다. 마우스로 메뉴 항목 두 개를 같은 프레임에 고를 수 없기 때문이다.
 	std::optional<PendingComponentChange> pendingComponentChange;
 	// Add Component 목록의 검색어다. 목록을 열 때마다 비운다.
 	std::string addComponentFilter;
+	BakedEnvironmentCheck bakedEnvironmentCheck;
 	// Draw 시작에서 비우고 편집이 적용되면 true로 둔다. 호출자가 세션에 알릴지 판단하는 데 쓴다.
 	bool didModifyWorld = false;
 };

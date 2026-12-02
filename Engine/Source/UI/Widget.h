@@ -1,5 +1,11 @@
 #pragma once
 
+#include "Core/Math/Vector2.h"
+#include "UI/Geometry.h"
+
+#include <cstddef>
+#include <vector>
+
 class PanelSlot;
 class PanelWidget;
 
@@ -32,4 +38,44 @@ public:
 private:
 	// 이 위젯을 소유한 슬롯이다. 비소유.
 	PanelSlot* slot = nullptr;
+
+	// 자식
+public:
+	/** 자식 위젯 수다. 자식을 가질 수 없는 위젯은 0이다. */
+	virtual std::size_t GetChildCount() const { return 0; }
+
+	/** index번째 자식을 빌려준다. index는 GetChildCount()보다 작아야 한다. */
+	virtual Widget& GetChildAt(std::size_t index);
+	virtual const Widget& GetChildAt(std::size_t index) const;
+
+	// 레이아웃
+public:
+	/** 자식부터 원하는 크기를 계산해 저장한다. 레이아웃 때 루트 위젯에 호출한다. */
+	void Prepass();
+
+	/** 마지막 Prepass에서 계산한 원하는 크기다. 위젯 기준 단위다. */
+	const Vector2& GetDesiredSize() const { return desiredSize; }
+
+	/** allottedGeometry를 이 위젯의 배치 결과로 저장하고 자식을 배치한다. Prepass 뒤에 루트 위젯에 호출한다. */
+	void Layout(const Geometry& allottedGeometry);
+
+	/** 마지막 Layout에서 받은 배치 결과다. Layout 전에는 크기 0, 항등 변환이다. */
+	const Geometry& GetCachedGeometry() const { return cachedGeometry; }
+
+protected:
+	/** 자식의 원하는 크기가 이미 계산된 상태에서 이 위젯의 원하는 크기를 반환한다. */
+	virtual Vector2 ComputeDesiredSize() const = 0;
+
+	/**
+	 * 자식마다 Geometry를 계산해 자식 순서대로 outChildGeometries에 넣는다. 호출될 때 비어 있다.
+	 * 자식이 없는 위젯은 아무것도 넣지 않는다.
+	 */
+	virtual void ArrangeChildren(const Geometry&, std::vector<Geometry>&) const {}
+
+private:
+	// 위젯 기준 단위다. Prepass 전에는 0이다.
+	Vector2 desiredSize;
+
+	// 마지막 Layout 결과다. 입력 판정과 그리기가 읽는다.
+	Geometry cachedGeometry;
 };

@@ -1,5 +1,6 @@
 #include "RenderScene.h"
 
+#include "AssetManager.h"
 #include "Camera/CameraViewInfo.h"
 #include "Component/AmbientLightComponent.h"
 #include "Component/DirectionalLightComponent.h"
@@ -8,6 +9,7 @@
 #include "Component/SceneCapture2DComponent.h"
 #include "Component/SkinComponent.h"
 #include "Component/SkyboxComponent.h"
+#include "Component/SkyLightComponent.h"
 #include "Component/SpotLightComponent.h"
 #include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
@@ -17,9 +19,12 @@
 #include "GameObject.h"
 #include "HakkoResources.h"
 #include "Mesh/StaticMesh.h"
+#include "Renderer/DebugDrawList.h"
 #include "Renderer/Material.h"
 #include "Renderer/SceneRenderRequest.h"
 #include "Renderer/ViewportRect.h"
+#include "Texture/BakedEnvironment.h"
+#include "Texture/TextureCube.h"
 
 #include "DataHub.h"
 #include "DataHub_Interface.h"
@@ -50,6 +55,33 @@ namespace
 		Hakko::DataHub::ClearOpaqueDrawRequests(layer);
 		Hakko::DataHub::ClearTranslucentDrawRequests(layer);
 		Hakko::DataHub::ClearShadowDrawRequests(layer);
+		Hakko::DataHub::ClearDebugDrawRequests(layer);
+	}
+
+	// 와이어를 덧그릴 컴포넌트와 그 색 데이터 ID다. 컴포넌트 키는 비소유이며 역참조하지 않는다.
+	using MeshWireframeColorIds = std::unordered_map<const StaticMeshComponent*, Hakko::DataHub::DataBoxID>;
+
+	// 깊이 검사 없이 그리는 와이어 그리기 설정이다. 0이면 준비에 실패해 렌더러 기본 와이어를 쓴다.
+	struct AlwaysVisibleWireframeIds
+	{
+		Hakko::DataHub::DrawPropID staticId = 0;
+		Hakko::DataHub::DrawPropID skinnedId = 0;
+	};
+
+	/** component가 colorIds에 있으면 방금 제출한 request와 같은 메시와 객체 데이터로 와이어 요청을 보낸다. */
+	template <typename DrawRequest>
+	void SendMeshWireframe(const DrawRequest& request, const StaticMeshComponent* component, const MeshWireframeColorIds& colorIds, const AlwaysVisibleWireframeIds& wireframeIds, std::uint8_t layer)
+	{
+		const auto found = colorIds.find(component);
+		if (found == colorIds.end()) { return; }
+
+		// MakeDebugRequest가 정적과 스킨 중 맞는 기본 와이어를 고르면, 같은 종류의 깊이 검사 없는 설정으로 바꾼다.
+		Hakko::DataHub::RTB_DrawDebug debug = Hakko::DataHub::MakeDebugRequest(request, found->second);
+		if (wireframeIds.staticId != 0)
+		{
+			debug.drawProp = (debug.drawProp == RESERVED_DRAWPROP_DEBUG_WIRE_SKINNED_ID) ? wireframeIds.skinnedId : wireframeIds.staticId;
+		}
+		Hakko::DataHub::SendRTB(debug, layer);
 	}
 
 	DirectX::BoundingBox CalculateLocalBounds(const StaticMesh& mesh)
@@ -306,6 +338,19 @@ void RenderScene::RemoveSkyboxComponent(SkyboxComponent* component)
 	std::erase(skyboxComponents, component);
 }
 
+void RenderScene::AddSkyLightComponent(SkyLightComponent* component)
+{
+	if (component == nullptr) { return; }
+	if (std::find(skyLightComponents.begin(), skyLightComponents.end(), component) != skyLightComponents.end()) { return; }
+
+	skyLightComponents.push_back(component);
+}
+
+void RenderScene::RemoveSkyLightComponent(SkyLightComponent* component)
+{
+	std::erase(skyLightComponents, component);
+}
+
 void RenderScene::AddSceneCaptureComponent(SceneCapture2DComponent* component)
 {
 	if (component == nullptr) { return; }
@@ -337,8 +382,15 @@ void RenderScene::PrepareBackground(std::uint8_t layer) const
 	{
 		if (!component->IsEnabled()) { continue; }
 
-		const std::array<std::shared_ptr<const Texture>, 6>& faces = component->GetFaces();
-		std::array<const Texture*, 6> textureFaces{};
+		// 큐브가 지정되면 6면은 보지 않는다. 등록에 실패하면 다음 컴포넌트로 넘어간다.
+		if (const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap())
+		{
+			if (HakkoResources::PrepareTextureCube(*cubemap, skyboxTextureID)) { break; }
+			continue;
+		}
+
+		const std::array<std::shared_ptr<const Texture2D>, 6>& faces = component->GetFaces();
+		std::array<const Texture2D*, 6> textureFaces{};
 		for (std::size_t index = 0; index < faces.size(); ++index)
 		{
 			textureFaces[index] = faces[index].get();
@@ -359,7 +411,37 @@ void RenderScene::PrepareBackground(std::uint8_t layer) const
 	Hakko::DataHub::SetLayerBackgroundColor(1.0f, 1.0f, 1.0f, 1.0f, layer);
 }
 
-FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraViewInfo, const ViewportRect& viewport, float projectionAspectRatio, const Hakko::DataHub::ShadowAtlas& shadowAtlas, std::uint8_t layer)
+void RenderScene::PrepareEnvironmentLighting(std::uint8_t layer) const
+{
+	// 0은 렌더러 기본값이다. 반사와 확산은 검정 큐브, BRDF LUT는 렌더러가 만든 기본 표가 묶인다.
+	Hakko::DataHub::Layer_IBL ibl{};
+	float intensity = 1.0f;
+	for (const SkyLightComponent* component : skyLightComponents)
+	{
+		if (!component->IsEnabled()) { continue; }
+		const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap();
+		if (cubemap == nullptr) { continue; }
+
+		// 처음 요청한 원본은 여기서 구운 파일을 읽는다. 이후에는 캐시 조회만 한다.
+		const std::shared_ptr<const BakedEnvironment> baked = AssetManager::Get().LoadBakedEnvironment(*cubemap);
+		if (baked == nullptr) { continue; }
+
+		Hakko::DataHub::TexID specularID = 0;
+		Hakko::DataHub::TexID diffuseID = 0;
+		if (!HakkoResources::PrepareBakedEnvironment(*baked, specularID, diffuseID)) { continue; }
+
+		ibl.specularTexId = specularID;
+		ibl.diffuseTexId = diffuseID;
+		intensity = component->GetIntensity();
+		break;
+	}
+
+	// 매 프레임 보내 SkyLight를 떼거나 끈 다음 프레임에 이전 값이 남지 않게 한다.
+	Hakko::DataHub::SetLayerIBL(ibl, layer);
+	Hakko::DataHub::SetLayerEnvIntensity(intensity, layer);
+}
+
+FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraViewInfo, const ViewportRect& viewport, float projectionAspectRatio, const Hakko::DataHub::ShadowAtlas& shadowAtlas, const DebugDrawList& debugDraws, std::uint8_t layer)
 {
 	if (layer >= localLightsByLayer.size() || layer >= Hakko::DataHub::LayerList.size())
 	{
@@ -383,6 +465,7 @@ FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraVie
 	}
 
 	PrepareBackground(layer);
+	PrepareEnvironmentLighting(layer);
 	const std::optional<Vector3> directionalLightDirection = PrepareGlobalLight(layer);
 
 	if (!PrepareLocalLights(cameraViewInfo, viewMatrix, projectionAspectRatio, layer))
@@ -404,7 +487,7 @@ FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraVie
 		return FramePreparationResult::Failed;
 	}
 
-	if (!PrepareDrawRequests(cameraViewInfo, viewMatrix, hasDirectionalShadow, layer))
+	if (!PrepareDrawRequests(cameraViewInfo, viewMatrix, hasDirectionalShadow, debugDraws, layer))
 	{
 		return FramePreparationResult::Failed;
 	}
@@ -599,8 +682,34 @@ bool RenderScene::PrepareLocalLights(const CameraViewInfo& cameraViewInfo, const
 	return true;
 }
 
-bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, bool hasDirectionalShadow, std::uint8_t layer)
+bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, bool hasDirectionalShadow, const DebugDrawList& debugDraws, std::uint8_t layer)
 {
+	// 와이어 요청은 메인 요청의 객체 데이터와 뼈 행렬을 그대로 써야 하므로 메인 요청을 제출할 때 함께 보낸다.
+	MeshWireframeColorIds wireframeColorIds;
+	for (const DebugDrawList::MeshWireframe& wireframe : debugDraws.meshWireframes)
+	{
+		if (wireframe.component == nullptr) { continue; }
+
+		const Hakko::DataHub::DataBoxID colorId = FindOrAddDebugColorId(wireframe.color);
+		if (colorId == 0)
+		{
+			// 디버그 표시가 실패해도 장면은 그린다.
+			Log::Write(LogLevel::Warning, "RenderScene", "Failed to register debug wireframe color");
+			continue;
+		}
+
+		// 같은 컴포넌트가 여러 번 있으면 마지막 색을 쓴다.
+		wireframeColorIds.insert_or_assign(wireframe.component, colorId);
+	}
+
+	// 와이어가 있을 때만 깊이 검사 없는 그리기 설정을 준비한다. 실패해도 기본 와이어로 선택 표시는 남긴다.
+	AlwaysVisibleWireframeIds wireframeIds;
+	if (!wireframeColorIds.empty()
+		&& !HakkoResources::PrepareAlwaysVisibleWireframe(wireframeIds.staticId, wireframeIds.skinnedId))
+	{
+		Log::Write(LogLevel::Warning, "RenderScene", "Debug wireframes fall back to depth tested drawing");
+	}
+
 	for (const StaticMeshComponent* component : staticMeshComponents)
 	{
 		const std::shared_ptr<const StaticMesh>& mesh = component->GetStaticMesh();
@@ -747,6 +856,7 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 			request.generalId = objectDataId;
 			request.optionalId = boneDataId;
 			Hakko::DataHub::SendRTB(request, layer);
+			SendMeshWireframe(request, component, wireframeColorIds, wireframeIds, layer);
 		}
 		else
 		{
@@ -758,6 +868,7 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 			request.generalId = objectDataId;
 			request.optionalId = boneDataId;
 			Hakko::DataHub::SendRTB(request, layer);
+			SendMeshWireframe(request, component, wireframeColorIds, wireframeIds, layer);
 
 			if (hasDirectionalShadow)
 			{
@@ -803,4 +914,22 @@ void RenderScene::ClearObjectDataIds()
 	}
 	boneDataIds.clear();
 	meshBounds.clear();
+	debugColorIds.clear();
+}
+
+Hakko::DataHub::DataBoxID RenderScene::FindOrAddDebugColorId(const Vector3& color)
+{
+	for (const std::pair<Vector3, Hakko::DataHub::DataBoxID>& entry : debugColorIds)
+	{
+		const Vector3& cached = entry.first;
+		if (cached.x == color.x && cached.y == color.y && cached.z == color.z) { return entry.second; }
+	}
+
+	Hakko::DataHub::DtB_DebugColor colorData{};
+	colorData.color = { color.x, color.y, color.z, 1.0f };
+	const Hakko::DataHub::DataBoxID colorId = Hakko::DataHub::AddDataBox(colorData);
+	if (colorId == 0) { return 0; }
+
+	debugColorIds.emplace_back(color, colorId);
+	return colorId;
 }

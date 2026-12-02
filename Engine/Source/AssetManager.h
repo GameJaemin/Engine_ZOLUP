@@ -17,11 +17,13 @@
 #include <vector>
 
 class AudioClip;
+class BakedEnvironment;
 class Font;
 class Material;
 struct Prefab;
 class StaticMesh;
-class Texture;
+class Texture2D;
+class TextureCube;
 enum class TextureFormat;
 
 /**
@@ -132,7 +134,27 @@ public:
 	 * format은 RGBA8UNorm 또는 RGBA8SRGB이다. GPU 준비는 렌더링 단계에서 수행한다.
 	 * 잘못된 형식이나 로딩 실패는 nullptr를 반환하며, 경로 변환과 할당 예외는 전파한다.
 	 */
-	std::shared_ptr<const Texture> LoadTexture(std::string_view relativePath, TextureFormat format);
+	std::shared_ptr<const Texture2D> LoadTexture2D(std::string_view relativePath, TextureFormat format);
+
+	/**
+	 * 저장소 루트 기준 UTF-8 경로의 Radiance HDR(.hdr) equirect 이미지를 큐브(RGBA16Float)로 바꿔 불러오며, 같은 경로는 캐시해 재사용한다.
+	 * 면 크기는 GetEquirectCubeFaceSize를 따른다. 실패하면 로그를 남기고 nullptr를 반환하며, 경로 변환과 할당 예외는 전파한다.
+	 */
+	std::shared_ptr<const TextureCube> LoadTextureCube(std::string_view relativePath);
+
+	/**
+	 * source 큐브의 구운 반사 큐브와 확산 큐브를 원본 옆의 구운 파일(.ibl)에서 읽는다. 같은 경로의 원본이면 캐시한 같은 객체다.
+	 * 굽지 않으며, 구운 파일이 지금 원본으로 구운 것인지도 확인하지 않는다. 굽기와 그 확인은 에디터가 한다.
+	 * source의 경로가 비어 있거나 구운 파일이 없거나 읽지 못하면 로그를 남기고 nullptr를 반환한다. 실패한 원본은 다시 읽지 않고 로그도 다시 남기지 않는다.
+	 * 할당 예외는 전파한다.
+	 */
+	std::shared_ptr<const BakedEnvironment> LoadBakedEnvironment(const TextureCube& source);
+
+	/**
+	 * 저장소 루트 기준 UTF-8 경로의 원본 큐브에 대해 기억한 구운 결과와 실패 기록을 지운다. 다음 LoadBakedEnvironment가 파일을 다시 읽는다.
+	 * 구운 파일을 새로 쓴 뒤에 부른다. 이미 렌더러에 올라간 이전 텍스처는 해제하지 않는다.
+	 */
+	void UnloadBakedEnvironment(std::string_view sourceAssetPath);
 
 private:
 	/**
@@ -141,13 +163,13 @@ private:
 	 * 두 경로가 모두 비었거나 로딩, 합성 또는 초기화에 실패하면 nullptr를 반환한다.
 	 * 만든 텍스처는 파일에서 다시 만들 수 없어 빈 경로다. 경로 변환과 할당 예외는 전파한다.
 	 */
-	std::shared_ptr<const Texture> LoadORMTexture(std::string_view occlusionPath, std::string_view metallicRoughnessPath);
+	std::shared_ptr<const Texture2D> LoadORMTexture(std::string_view occlusionPath, std::string_view metallicRoughnessPath);
 
 	/**
 	 * 원본 이미지 또는 흰색 한 픽셀에 선형 RGB 발광 계수(0~1)를 적용한 sRGB 텍스처를 준비해 공유한다.
 	 * 원본이 있고 계수가 모두 1이면 원본 텍스처를 그대로 돌려준다. 새로 만든 텍스처는 파일에서 다시 만들 수 없어 빈 경로다.
 	 */
-	std::shared_ptr<const Texture> LoadEmissiveTexture(std::string_view texturePath, const Vector3& factor);
+	std::shared_ptr<const Texture2D> LoadEmissiveTexture(std::string_view texturePath, const Vector3& factor);
 
 private:
 	// 발광 텍스처 하나를 구분하는 값이다. 원본 텍스처 객체와 곱한 계수가 같으면 같은 텍스처다.
@@ -163,10 +185,16 @@ private:
 		auto operator<=>(const EmissiveTextureKey&) const = default;
 	};
 
-	std::map<std::pair<std::string, TextureFormat>, std::shared_ptr<const Texture>> textures;
+	std::map<std::pair<std::string, TextureFormat>, std::shared_ptr<const Texture2D>> textures;
 	// 정규화한 절대 경로를 차폐, 금속성-거칠기 순서로 묶는다. 빈 키는 입력 없음이다.
-	std::map<std::pair<std::string, std::string>, std::shared_ptr<const Texture>> ormTextures;
-	std::map<EmissiveTextureKey, std::shared_ptr<const Texture>> emissiveTextures;
+	std::map<std::pair<std::string, std::string>, std::shared_ptr<const Texture2D>> ormTextures;
+	std::map<EmissiveTextureKey, std::shared_ptr<const Texture2D>> emissiveTextures;
+	// 정규화한 절대 경로의 캐시 키에서 그 파일로 만든 큐브로 가는 캐시다.
+	std::unordered_map<std::string, std::shared_ptr<const TextureCube>> textureCubes;
+	// 원본 큐브 경로의 캐시 키에서 그 큐브로 구운 결과로 가는 캐시다.
+	std::unordered_map<std::string, std::shared_ptr<const BakedEnvironment>> bakedEnvironments;
+	// 굽기에 실패한 원본 큐브 경로의 캐시 키다. 매 프레임 불려도 같은 원본을 다시 굽거나 로그를 쌓지 않게 한다.
+	std::unordered_set<std::string> failedBakedEnvironments;
 
 	// 폰트
 public:

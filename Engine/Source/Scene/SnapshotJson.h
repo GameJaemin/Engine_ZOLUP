@@ -26,7 +26,7 @@ bool WriteFieldValue(const ComponentFieldValue& value, AssetManager& assets, rap
 std::optional<ComponentFieldValue> ReadFieldValue(const rapidjson::Value& json, const ComponentFieldInfo& field, AssetManager& assets, std::string_view context);
 
 /**
- * objects를 JSON 배열로 쓴다. 객체마다 id, name, 자식이 있으면 children, components를 적고, 속성은 담긴 순서대로 적는다.
+ * objects를 JSON 배열로 쓴다. 객체마다 id, name, 폴더가 있으면 folder, 자식이 있으면 children, components를 적고, 속성은 담긴 순서대로 적는다.
  * Prefab 인스턴스 항목은 components 대신 prefab(원본 경로)과 transform(배치)을 적고, 원본과 다른 값이 있으면 overrides를 더한다.
  * 지운 원본 객체가 있으면 removedObjects(target, targetName)를, 뗀 원본 컴포넌트가 있으면 removedComponents(target, targetName, type)를, 원본에 없던 컴포넌트가 있으면 addedComponents(target, targetName, type, fields)를 더한다.
  * 에셋 참조를 저장할 수 없으면 context와 이유를 로그로 남기고 false를 반환한다.
