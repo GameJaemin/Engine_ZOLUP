@@ -118,6 +118,7 @@
     <ClCompile Include="Engine\Source\Image\ImageLoader.cpp" />
     <ClCompile Include="Engine\Source\Image\HDRImageLoader.cpp" />
     <ClCompile Include="Engine\Source\WindowsApplication.cpp" />
+    <ClCompile Include="Engine\Source\WindowsFileDropTarget.cpp" />
     <ClCompile Include="Engine\Source\World.cpp" />
     <ClCompile Include="Engine\Source\WorldContext.cpp" />
     <ClCompile Include="Engine\Source\Viewport.cpp" />
@@ -190,6 +191,7 @@
     <ClInclude Include="Editor\Source\Panels\InspectorPanel.h" />
     <ClInclude Include="Editor\Source\Panels\ViewportPanel.h" />
     <ClInclude Include="Engine\Source\Input\InputState.h" />
+    <ClInclude Include="Engine\Source\Input\FileDragState.h" />
     <ClInclude Include="Engine\Source\Input\Key.h" />
     <ClInclude Include="Engine\Source\Input\InputDispatcher.h" />
     <ClInclude Include="Engine\Source\Input\KeyBinding.h" />
@@ -232,6 +234,7 @@
     <ClInclude Include="Engine\Source\Scene\SceneSnapshot.h" />
     <ClInclude Include="Engine\Source\Scene\SnapshotJson.h" />
     <ClInclude Include="Engine\Source\WindowsApplication.h" />
+    <ClInclude Include="Engine\Source\WindowsFileDropTarget.h" />
     <ClInclude Include="Engine\Source\World.h" />
     <ClInclude Include="Engine\Source\WorldContext.h" />
     <ClInclude Include="Engine\Source\Viewport.h" />

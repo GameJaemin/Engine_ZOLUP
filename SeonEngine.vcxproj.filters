@@ -250,6 +250,9 @@
     <ClCompile Include="Engine\Source\WindowsApplication.cpp">
       <Filter>Engine\Source</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\WindowsFileDropTarget.cpp">
+      <Filter>Engine\Source</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Camera\CameraViewInfo.cpp">
       <Filter>Engine\Source\Camera</Filter>
     </ClCompile>
@@ -603,6 +606,9 @@
     <ClInclude Include="Engine\Source\WindowsApplication.h">
       <Filter>Engine\Source</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\WindowsFileDropTarget.h">
+      <Filter>Engine\Source</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\Camera\CameraViewInfo.h">
       <Filter>Engine\Source\Camera</Filter>
     </ClInclude>
@@ -775,6 +781,9 @@
       <Filter>Engine\Source</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Input\InputState.h">
+      <Filter>Engine\Source\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Input\FileDragState.h">
       <Filter>Engine\Source\Input</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Input\Key.h">

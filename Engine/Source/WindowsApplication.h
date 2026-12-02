@@ -1,9 +1,12 @@
 #pragma once
 
 #include "CursorShape.h"
+#include "Input/FileDragState.h"
 #include "Input/InputState.h"
 
 #include <Windows.h>
+
+class WindowsFileDropTarget;
 
 /** 엔진보다 먼저 창 메시지를 보는 함수다. 엔진의 메시지 처리는 바꾸지 않는다. */
 using WindowMessageHook = void (*)(HWND windowHandle, UINT message, WPARAM wParam, LPARAM lParam);
@@ -21,7 +24,10 @@ public:
 	WindowsApplication(WindowsApplication&&) = delete;
 	WindowsApplication& operator=(WindowsApplication&&) = delete;
 
-	/** 창 클래스를 등록하고 창을 만든다. 이미 등록했거나 종료를 시작한 객체의 재호출은 실패한다. */
+	/**
+	 * 창 클래스를 등록하고 창을 만든다. 이미 등록했거나 종료를 시작한 객체의 재호출은 실패한다.
+	 * 호출한 스레드의 COM 방식을 STA로 정하므로, 같은 스레드에서 COM을 초기화하는 다른 코드보다 먼저 호출한다.
+	 */
 	bool Initialize();
 
 	/**
@@ -65,8 +71,23 @@ public:
 	 */
 	void SetMessageHook(WindowMessageHook hook);
 
+	/**
+	 * 탐색기에서 끌어온 파일을 이 창이 받을지 정한다. 기본은 받지 않는다. 창을 만든 뒤 메인 스레드에서 호출한다.
+	 * 켜기에 실패하면 로그를 남기고 false를 반환하며 받지 않는 상태로 남는다. 같은 값의 반복 호출은 성공한다.
+	 */
+	bool SetFileDropEnabled(bool enabled);
+
+	/** 창 위로 끌고 있는 파일의 상태를 읽기 전용으로 빌려준다. 이 객체가 살아 있는 동안 유효하며 ProcessMessages 호출 중에 갱신된다. */
+	const FileDragState& GetFileDragState() const;
+
+	/** 지금 커서 위치에 파일을 놓아도 되는지 알린다. 기본은 false이며, false인 동안 금지 커서를 보이고 놓아도 받지 않는다. */
+	void SetFileDropAccepted(bool accepted);
+
 private:
 	static LRESULT CALLBACK WindowProc(HWND windowHandle, UINT message, WPARAM wParam, LPARAM lParam);
+
+	/** 드롭 대상의 창 등록을 해제하고 객체를 놓는다. 등록하지 않았으면 아무것도 하지 않는다. */
+	void ReleaseFileDropTarget();
 
 private:
 	HWND window = nullptr;
@@ -80,6 +101,14 @@ private:
 	bool closeRequestPending = false;
 	// 엔진보다 먼저 메시지를 받을 함수다. nullptr이면 호출하지 않는다.
 	WindowMessageHook messageHook = nullptr;
+
+	FileDragState fileDragState;
+	// 앱이 SetFileDropAccepted로 정한 값이다. 드롭 대상이 참조로 읽는다.
+	bool fileDropAccepted = false;
+	// 창에 등록한 드롭 대상이다. 참조 하나를 갖고 있으며, 등록하지 않았으면 nullptr이다.
+	WindowsFileDropTarget* fileDropTarget = nullptr;
+	// Initialize에서 OleInitialize에 성공하면 true다. Shutdown이 OleUninitialize로 짝을 맞춘다.
+	bool oleInitialized = false;
 
 	// 입력
 public:

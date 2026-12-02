@@ -59,6 +59,9 @@ public:
 	 */
 	static void HandleWindowMessage(HWND windowHandle, UINT message, WPARAM wParam, LPARAM lParam);
 
+	/** 창 메시지로 오지 않은 커서 위치를 ImGui에 알린다. 클라이언트 좌표이며 BeginFrame 전에 호출한다. */
+	void SetMousePosition(int x, int y);
+
 	// 렌더러 연결 확인
 public:
 	/** 렌더러 Init 뒤 호출한다. 렌더러가 이 Context에 ImGui 출력 백엔드를 등록했으면 true다. */

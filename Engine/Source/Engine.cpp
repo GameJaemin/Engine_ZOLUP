@@ -206,6 +206,21 @@ void Engine::SetCursorVisible(bool visible)
 	windowsApplication.SetCursorVisible(visible);
 }
 
+bool Engine::SetFileDropEnabled(bool enabled)
+{
+	return windowsApplication.SetFileDropEnabled(enabled);
+}
+
+const FileDragState& Engine::GetFileDragState() const
+{
+	return windowsApplication.GetFileDragState();
+}
+
+void Engine::SetFileDropAccepted(bool accepted)
+{
+	windowsApplication.SetFileDropAccepted(accepted);
+}
+
 WorldContext& Engine::CreateWorldContext()
 {
 	worldContexts.push_back(std::make_unique<WorldContext>());
@@ -241,13 +256,14 @@ bool Engine::Initialize(bool enableGui)
 
 	if (!joltRuntime.Initialize()) { return false; }
 
+	// 창 초기화가 메인 스레드의 COM 방식을 정하므로, COM을 쓰는 오디오보다 먼저 한다.
+	if (!windowsApplication.Initialize()) { return false; }
+
 	// 출력 장치가 없어도 화면과 입력은 동작해야 하므로 경고만 남기고 계속한다.
 	if (!audioSystem.Initialize())
 	{
 		Log::Write(LogLevel::Warning, "Engine", "Audio is disabled");
 	}
-
-	if (!windowsApplication.Initialize()) { return false; }
 
 	int clientWidth = 0;
 	int clientHeight = 0;
@@ -367,8 +383,18 @@ int Engine::RunFrameLoop(IApplication& application)
 		const bool runsGuiFrame = canRender && imguiSystem.IsInitialized();
 		if (runsGuiFrame)
 		{
+			// 파일을 끄는 동안에는 창에 마우스 이동 메시지가 오지 않으므로 드래그 좌표를 ImGui에 직접 알린다.
+			const FileDragState& fileDrag = windowsApplication.GetFileDragState();
+			if (fileDrag.isDragging || fileDrag.wasDropped)
+			{
+				imguiSystem.SetMousePosition(fileDrag.position.x, fileDrag.position.y);
+			}
+
 			imguiSystem.BeginFrame();
 		}
+
+		// 놓아도 되는지는 앱이 프레임마다 OnGui에서 다시 알린다. 알리지 않은 프레임은 받지 않는다.
+		windowsApplication.SetFileDropAccepted(false);
 
 		// 그리지 않는 프레임에도 애플리케이션과 시간을 갱신한다.
 		const float deltaSeconds = frameTimer.Tick();

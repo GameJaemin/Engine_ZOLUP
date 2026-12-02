@@ -2,6 +2,7 @@
 
 #include "Core/Log.h"
 #include "Input/Key.h"
+#include "WindowsFileDropTarget.h"
 
 #include <Windowsx.h>
 
@@ -20,6 +21,14 @@ namespace
 	{
 		char message[160] = {};
 		std::snprintf(message, sizeof(message), "%s failed. Windows error: %lu", operation, static_cast<unsigned long>(errorCode));
+		Log::Write(LogLevel::Error, "WindowsApplication", message);
+	}
+
+	/** COM과 OLE 호출의 실패 값을 찾아보기 쉬운 16진수로 출력한다. */
+	void LogHResult(const char* operation, HRESULT result)
+	{
+		char message[160] = {};
+		std::snprintf(message, sizeof(message), "%s failed. HRESULT: 0x%08lX", operation, static_cast<unsigned long>(result));
 		Log::Write(LogLevel::Error, "WindowsApplication", message);
 	}
 
@@ -226,6 +235,19 @@ WindowsApplication::~WindowsApplication()
 bool WindowsApplication::Initialize()
 {
 	if (shutdownStarted) { return false; }
+
+	// 이 스레드의 COM 방식은 처음 정한 것으로 고정되므로 창을 만들기 전에 먼저 잡는다.
+	// 실패해도 창과 입력은 쓸 수 있으므로 계속하고, 파일 드롭만 쓰지 못한다.
+	const HRESULT oleResult = OleInitialize(nullptr);
+	if (SUCCEEDED(oleResult))
+	{
+		oleInitialized = true;
+	}
+	else
+	{
+		LogHResult("OleInitialize", oleResult);
+	}
+
 	if (!Create()) { return false; }
 
 	return RegisterRawMouseInput();
@@ -240,6 +262,9 @@ bool WindowsApplication::Shutdown()
 	cursorConfinementRequested = false;
 	const bool cursorReleased = UpdateCursorConfinement();
 	const bool rawInputUnregistered = UnregisterRawMouseInput();
+
+	// 창을 파괴하기 전에 드롭 대상 등록을 해제한다.
+	ReleaseFileDropTarget();
 
 	if (window != nullptr)
 	{
@@ -260,6 +285,12 @@ bool WindowsApplication::Shutdown()
 			return false;
 		}
 		isWindowClassRegistered = false;
+	}
+
+	if (oleInitialized)
+	{
+		OleUninitialize();
+		oleInitialized = false;
 	}
 
 	return cursorReleased && rawInputUnregistered;
@@ -346,6 +377,13 @@ bool WindowsApplication::ProcessMessages(int& outExitCode)
 {
 	inputState.ClearFrameEvents();
 
+	// 놓인 파일은 한 프레임 동안만 보인다.
+	if (fileDragState.wasDropped)
+	{
+		fileDragState.wasDropped = false;
+		fileDragState.paths.clear();
+	}
+
 	MSG message = {};
 
 	while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE))
@@ -393,6 +431,59 @@ bool WindowsApplication::IsMinimized() const
 void WindowsApplication::SetMessageHook(WindowMessageHook hook)
 {
 	messageHook = hook;
+}
+
+bool WindowsApplication::SetFileDropEnabled(bool enabled)
+{
+	if (window == nullptr) { return false; }
+	// 이미 원하는 상태면 다시 등록하거나 해제하지 않는다.
+	if (enabled == (fileDropTarget != nullptr)) { return true; }
+
+	if (!enabled)
+	{
+		ReleaseFileDropTarget();
+		return true;
+	}
+
+	// Initialize에서 OLE를 준비하지 못했으면 등록할 수 없다. 실패 이유는 그때 로그로 남겼다.
+	if (!oleInitialized) { return false; }
+
+	WindowsFileDropTarget* target = new WindowsFileDropTarget(window, fileDragState, fileDropAccepted);
+	const HRESULT registerResult = RegisterDragDrop(window, target);
+	if (FAILED(registerResult))
+	{
+		// 등록되지 않았으므로 우리 참조만 놓으면 객체가 사라진다.
+		target->Release();
+		LogHResult("RegisterDragDrop", registerResult);
+		return false;
+	}
+
+	fileDropTarget = target;
+	return true;
+}
+
+const FileDragState& WindowsApplication::GetFileDragState() const
+{
+	return fileDragState;
+}
+
+void WindowsApplication::SetFileDropAccepted(bool accepted)
+{
+	fileDropAccepted = accepted;
+}
+
+void WindowsApplication::ReleaseFileDropTarget()
+{
+	if (fileDropTarget == nullptr) { return; }
+
+	// 창이 살아 있는 동안 해제해야 한다. 해제하면 Windows가 자기 참조를 놓는다.
+	const HRESULT revokeResult = RevokeDragDrop(window);
+	if (FAILED(revokeResult)) { LogHResult("RevokeDragDrop", revokeResult); }
+
+	fileDropTarget->Release();
+	fileDropTarget = nullptr;
+	// 끄는 도중에 꺼져도 다음에 읽는 쪽이 오래된 상태를 보지 않게 한다.
+	fileDragState = {};
 }
 
 LRESULT WindowsApplication::WindowProc(HWND windowHandle, UINT message, WPARAM wParam, LPARAM lParam)

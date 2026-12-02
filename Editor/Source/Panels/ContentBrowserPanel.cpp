@@ -29,6 +29,7 @@ namespace
 	// ###뒤만 ID로 쓰므로 제목이 바뀌어도 같은 창이다.
 	constexpr const char* CreateFolderPopupTitle = "New Folder###ContentCreate";
 	constexpr const char* CreateMapPopupTitle = "New Map###ContentCreate";
+	constexpr const char* ImportPopupTitle = "Replace Files?###ContentImport";
 
 	/** 경로의 폴더 구간 중 Maps가 있으면 true를 반환한다. 맵 분류와 New Map 메뉴가 같은 규칙을 쓴다. */
 	bool HasMapsFolder(const std::filesystem::path& directory)
@@ -39,6 +40,33 @@ namespace
 		}
 
 		return false;
+	}
+
+	/** 경로를 로그에 쓸 UTF-8 문자열로 바꾼다. */
+	std::string ToUtf8(const std::filesystem::path& path)
+	{
+		const std::u8string text = path.u8string();
+		return std::string(text.begin(), text.end());
+	}
+
+	/**
+	 * directory가 source와 같은 폴더에 있거나(source가 이미 그 폴더의 항목), source 안에 있으면 true다.
+	 * 경로를 확인하지 못하면 outError에 이유를 담고 false를 반환한다.
+	 */
+	bool IsSameOrInside(const std::filesystem::path& directory, const std::filesystem::path& source, std::error_code& outError)
+	{
+		// 대소문자와 . 또는 .. 구간이 달라도 같은 위치면 같은 경로가 되도록 실제 디스크 기준으로 맞춘다.
+		const std::filesystem::path canonicalDirectory = std::filesystem::canonical(directory, outError);
+		if (outError) { return false; }
+
+		const std::filesystem::path canonicalSource = std::filesystem::canonical(source, outError);
+		if (outError) { return false; }
+
+		if (canonicalSource.parent_path() == canonicalDirectory) { return true; }
+
+		// directory가 source와 같거나 그 안에 있으면 source 기준 상대 경로가 ..으로 시작하지 않는다.
+		const std::filesystem::path relative = canonicalDirectory.lexically_relative(canonicalSource);
+		return !relative.empty() && *relative.begin() != "..";
 	}
 
 	/** 새 항목의 디스크 이름이다. 맵은 Level 파일 확장자를 붙인다. */
@@ -313,8 +341,12 @@ std::string ContentBrowserPanel::GetSelectedFilePath()
 	return selectedFilePath;
 }
 
-void ContentBrowserPanel::Draw()
+void ContentBrowserPanel::Draw(const FileDragState& fileDrag)
 {
+	// 놓인 프레임에도 판정해야 어느 폴더에 놓였는지 알 수 있다.
+	const bool isFileDragActive = fileDrag.isDragging || fileDrag.wasDropped;
+	fileDropDirectory.clear();
+
 	if (shouldClearThumbnails)
 	{
 		ClearThumbnails();
@@ -355,6 +387,8 @@ void ContentBrowserPanel::Draw()
 
 			ImGui::SameLine();
 
+			bool dropsIntoCurrentDirectory = false;
+
 			// 트리에서 이동한 결과를 같은 프레임의 오른쪽 목록에 반영한다.
 			if (ImGui::BeginChild("ContentArea", ImVec2(0.0f, areaHeight), ImGuiChildFlags_Borders))
 			{
@@ -367,8 +401,21 @@ void ContentBrowserPanel::Draw()
 
 				contentError = DrawContentGrid();
 				DrawContentContextMenu();
+
+				// 콘텐츠 영역 위에 끌고 있으면 현재 폴더가 놓일 곳이다.
+				if (isFileDragActive && !currentDirectory.empty() && ImGui::IsWindowHovered())
+				{
+					fileDropDirectory = currentDirectory;
+					dropsIntoCurrentDirectory = true;
+				}
 			}
 			ImGui::EndChild();
+
+			if (dropsIntoCurrentDirectory)
+			{
+				// EndChild 직후의 마지막 항목은 자식 영역 전체다.
+				ImGui::GetWindowDrawList()->AddRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax(), ImGui::GetColorU32(ImGuiCol_DragDropTarget), 0.0f, ImDrawFlags_None, 2.0f);
+			}
 		}
 
 		// 트리와 타일의 입력 처리 후 선택 상태를 표시한다.
@@ -377,8 +424,27 @@ void ContentBrowserPanel::Draw()
 		// 우클릭 메뉴는 자식 영역 안에 있으므로, 이름 창은 오류 팝업과 같은 창 단계에서 연다.
 		const std::error_code createError = DrawCreatePopup();
 
-		// 툴바, 폴더 트리, 콘텐츠 조작과 항목 만들기 실패를 공통 팝업으로 알린다.
-		if (toolbarError || folderError || contentError || createError)
+		// 받는 위치에 놓였으면 그 폴더로 가져온다. 목록을 다시 읽으므로 항목을 모두 그린 뒤에 한다.
+		std::error_code importError;
+		if (fileDrag.wasDropped && !fileDropDirectory.empty())
+		{
+			std::vector<std::string> conflictNames = FindImportConflicts(fileDrag.paths, fileDropDirectory);
+			if (conflictNames.empty())
+			{
+				ImportFiles(fileDrag.paths, fileDropDirectory, false, importError);
+			}
+			else
+			{
+				// 놓인 경로는 다음 프레임에 지워지므로 묻는 동안 쓸 수 있게 옮겨 담는다.
+				pendingImport = PendingImport{ fileDrag.paths, fileDropDirectory, std::move(conflictNames) };
+				importPopupRequest = true;
+			}
+		}
+
+		const std::error_code importPopupError = DrawImportPopup();
+
+		// 툴바, 폴더 트리, 콘텐츠 조작, 항목 만들기와 가져오기 실패를 공통 팝업으로 알린다.
+		if (toolbarError || folderError || contentError || createError || importError || importPopupError)
 		{
 			ImGui::OpenPopup("Content Browser Error");
 		}
@@ -399,6 +465,11 @@ void ContentBrowserPanel::Draw()
 
 	// Begin의 반환값과 관계없이 End를 호출해야 한다.
 	ImGui::End();
+}
+
+const std::string& ContentBrowserPanel::GetFileDropDirectory() const
+{
+	return fileDropDirectory;
 }
 
 std::optional<std::string> ContentBrowserPanel::TakeLevelOpenRequest()
@@ -1068,6 +1139,123 @@ bool ContentBrowserPanel::CreateEntry(ContentBrowserCreateKind kind, std::string
 	}
 
 	return true;
+}
+
+bool ContentBrowserPanel::ImportFiles(const std::vector<std::filesystem::path>& sourcePaths, std::string_view directory, bool overwriteExisting, std::error_code& outError)
+{
+	// 폴더 이동과 같은 경계 검사를 거쳐 Content 밖이나 링크 너머로 복사하지 않는다.
+	std::filesystem::path targetDirectory;
+	if (!ResolveDirectory(directory, targetDirectory, outError)) { return false; }
+
+	const std::filesystem::copy_options options = std::filesystem::copy_options::recursive
+		| (overwriteExisting ? std::filesystem::copy_options::overwrite_existing : std::filesystem::copy_options::skip_existing);
+
+	for (const std::filesystem::path& source : sourcePaths)
+	{
+		// 드라이브 루트(D:\)는 이름이 없어 복사할 대상 이름을 정할 수 없다.
+		if (!source.has_filename()) { continue; }
+
+		std::error_code itemError;
+		// 이미 대상 폴더에 있는 항목과, 대상 폴더를 품은 폴더는 자기 자신으로 복사하게 되므로 건너뛴다.
+		if (IsSameOrInside(targetDirectory, source, itemError)) { continue; }
+
+		if (!itemError)
+		{
+			std::filesystem::copy(source, targetDirectory / source.filename(), options, itemError);
+		}
+
+		if (itemError)
+		{
+			Log::Write(LogLevel::Warning, "ContentBrowser", "Could not import '" + ToUtf8(source) + "': " + itemError.message());
+			if (!outError) { outError = itemError; }
+		}
+	}
+
+	// 일부만 복사된 경우에도 새 파일이 보이도록 다시 읽는다. 실패해도 복사 결과는 그대로다.
+	std::error_code refreshError;
+	if (!Refresh(refreshError))
+	{
+		Log::Write(LogLevel::Warning, "ContentBrowser", "Could not refresh after importing.");
+	}
+
+	return !outError;
+}
+
+std::vector<std::string> ContentBrowserPanel::FindImportConflicts(const std::vector<std::filesystem::path>& sourcePaths, std::string_view directory) const
+{
+	std::vector<std::string> conflictNames;
+
+	// 폴더를 확인하지 못하면 겹침 없이 돌려준다. 이어지는 ImportFiles가 같은 이유로 실패해 오류를 알린다.
+	std::error_code error;
+	std::filesystem::path targetDirectory;
+	if (!ResolveDirectory(directory, targetDirectory, error)) { return conflictNames; }
+
+	for (const std::filesystem::path& source : sourcePaths)
+	{
+		if (!source.has_filename()) { continue; }
+
+		// ImportFiles가 건너뛰는 항목은 묻지 않는다.
+		std::error_code itemError;
+		if (IsSameOrInside(targetDirectory, source, itemError) || itemError) { continue; }
+
+		if (std::filesystem::exists(targetDirectory / source.filename(), itemError))
+		{
+			conflictNames.push_back(ToUtf8(source.filename()));
+		}
+	}
+
+	return conflictNames;
+}
+
+std::error_code ContentBrowserPanel::DrawImportPopup()
+{
+	std::error_code error;
+
+	if (importPopupRequest)
+	{
+		importPopupRequest = false;
+		ImGui::OpenPopup(ImportPopupTitle);
+	}
+
+	if (!ImGui::BeginPopupModal(ImportPopupTitle, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) { return error; }
+
+	ImGui::Text("%zu of %zu items already exist in this folder:", pendingImport.conflictNames.size(), pendingImport.sourcePaths.size());
+
+	// 이름이 많으면 창이 화면을 넘지 않도록 앞의 몇 개만 보여 준다.
+	constexpr std::size_t MaxListedNames = 8;
+	for (std::size_t index = 0; index < pendingImport.conflictNames.size() && index < MaxListedNames; ++index)
+	{
+		ImGui::BulletText("%s", pendingImport.conflictNames[index].c_str());
+	}
+	if (pendingImport.conflictNames.size() > MaxListedNames)
+	{
+		ImGui::TextDisabled("... and %zu more", pendingImport.conflictNames.size() - MaxListedNames);
+	}
+
+	bool shouldClose = false;
+	if (ImGui::Button("Overwrite"))
+	{
+		ImportFiles(pendingImport.sourcePaths, pendingImport.directory, true, error);
+		shouldClose = true;
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("Skip"))
+	{
+		ImportFiles(pendingImport.sourcePaths, pendingImport.directory, false, error);
+		shouldClose = true;
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("Cancel") || ImGui::IsKeyPressed(ImGuiKey_Escape)) { shouldClose = true; }
+
+	if (shouldClose)
+	{
+		pendingImport = PendingImport{};
+		ImGui::CloseCurrentPopup();
+	}
+
+	ImGui::EndPopup();
+
+	return error;
 }
 
 std::error_code ContentBrowserPanel::DrawFolderTree()

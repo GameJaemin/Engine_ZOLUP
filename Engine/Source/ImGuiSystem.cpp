@@ -107,6 +107,11 @@ void ImGuiSystem::HandleWindowMessage(HWND windowHandle, UINT message, WPARAM wP
 	ImGui_ImplWin32_WndProcHandler(windowHandle, message, wParam, lParam);
 }
 
+void ImGuiSystem::SetMousePosition(int x, int y)
+{
+	ImGui::GetIO().AddMousePosEvent(static_cast<float>(x), static_cast<float>(y));
+}
+
 bool ImGuiSystem::IsRendererBackendReady() const
 {
 	if (context == nullptr || ImGui::GetCurrentContext() != context) { return false; }

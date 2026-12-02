@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Input/FileDragState.h"
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -90,8 +92,12 @@ public:
 	 * 파일 탐색 초기화는 호출자가 Initialize로 수행한다.
 	 * 창 표시 전에 선택을 검증해 삭제되거나 접근할 수 없는 파일의 선택을 해제한다.
 	 * 맵 더블클릭으로 파일 선택에 성공하면 맵 열기 요청을 기록한다.
+	 * fileDrag는 탐색기에서 창 위로 끌고 있는 파일의 상태다. 끌고 있는 동안 놓일 폴더를 판정하고 강조한다.
 	 */
-	void Draw();
+	void Draw(const FileDragState& fileDrag);
+
+	/** 마지막 Draw에서 판정한, 끌고 있는 파일이 놓일 폴더의 저장소 기준 UTF-8 상대 경로다. 받을 위치가 아니면 빈 문자열이다. */
+	const std::string& GetFileDropDirectory() const;
 
 	/** 저장소 기준 UTF-8 상대 경로를 반환하고 요청을 비운다. 요청이 없으면 std::nullopt다. */
 	std::optional<std::string> TakeLevelOpenRequest();
@@ -207,6 +213,23 @@ private:
 	 * 항목을 만들면 true를 반환한다. 이어서 현재 폴더를 새로고침하고 맵이면 새 파일을 선택하며, 이 둘의 실패는 로그만 남긴다.
 	 */
 	bool CreateEntry(ContentBrowserCreateKind kind, std::string_view name, std::error_code& outError);
+
+	/**
+	 * 절대 경로의 파일과 폴더를 저장소 기준 UTF-8 상대 경로인 directory로 복사한다. 폴더는 안의 내용까지 복사한다.
+	 * 같은 이름의 파일이 있으면 overwriteExisting일 때 덮어쓰고 아니면 그 파일만 건너뛴다.
+	 * outError는 오류가 없는 상태로 전달한다. 실패한 항목은 로그를 남기고 나머지를 계속하며, 하나라도 실패하면 첫 오류를 담고 false를 반환한다.
+	 * 복사를 시도했으면 성공 여부와 관계없이 현재 폴더를 새로고침한다.
+	 */
+	bool ImportFiles(const std::vector<std::filesystem::path>& sourcePaths, std::string_view directory, bool overwriteExisting, std::error_code& outError);
+
+	/**
+	 * sourcePaths 중 directory에 같은 이름이 이미 있는 항목의 이름을 UTF-8로 반환한다. 겹치는 것이 없으면 빈 목록이다.
+	 * ImportFiles가 건너뛰는 항목(이미 그 폴더에 있는 것 등)은 넣지 않는다.
+	 */
+	std::vector<std::string> FindImportConflicts(const std::vector<std::filesystem::path>& sourcePaths, std::string_view directory) const;
+
+	/** 덮어쓸지 묻는 창을 열고 그린다. 고른 대로 ImportFiles를 부르고, 실패하면 오류를 반환한다. */
+	std::error_code DrawImportPopup();
 
 	/**
 	 * Game과 Engine의 Content 루트를 폴더 트리로 표시한다.
@@ -363,6 +386,25 @@ private:
 
 	// 맵 열기 요청이 있으면 저장소 기준 UTF-8 상대 경로를 보관한다.
 	std::optional<std::string> requestedLevelPath;
+
+	// 마지막 Draw에서 판정한 놓일 폴더다. 비어 있으면 받을 위치가 아니다.
+	std::string fileDropDirectory;
+
+	/** 덮어쓸지 묻는 동안 보관하는 가져오기 요청이다. */
+	struct PendingImport
+	{
+		// 놓인 파일과 폴더의 절대 경로다.
+		std::vector<std::filesystem::path> sourcePaths;
+		// 가져올 폴더의 저장소 기준 UTF-8 상대 경로다.
+		std::string directory;
+		// 대상 폴더에 이미 있는 이름이다. 묻는 창에 보여 준다.
+		std::vector<std::string> conflictNames;
+	};
+
+	// 묻는 창이 열려 있는 동안의 요청이다. 창을 닫으면 비운다.
+	PendingImport pendingImport;
+	// 다음 DrawImportPopup에서 묻는 창을 열도록 요청한다.
+	bool importPopupRequest = false;
 
 	// 널 종료 문자를 포함한 UTF-8 검색어 버퍼. 초기 상태는 빈 문자열이다.
 	std::array<char, 256> searchText{};

@@ -59,8 +59,19 @@ public:
 	 */
 	void SetCursorVisible(bool visible);
 
+	/**
+	 * 탐색기에서 끌어온 파일을 창이 받을지 정한다. 기본은 받지 않는다.
+	 * 켜기에 실패하면 false를 반환하고 받지 않는 상태로 남는다. OnInitialize부터 OnShutdown까지 메인 스레드에서 호출한다.
+	 */
+	bool SetFileDropEnabled(bool enabled);
 
+	/** 창 위로 끌고 있는 파일의 상태를 읽기 전용으로 빌려준다. OnInitialize부터 OnShutdown까지 유효하다. */
+	const FileDragState& GetFileDragState() const;
 
+	/**
+	 * 지금 커서 위치에 파일을 놓아도 되는지 알린다. 엔진이 프레임마다 false로 되돌리므로 받을 프레임마다 OnGui에서 다시 호출한다.
+	 */
+	void SetFileDropAccepted(bool accepted);
 
 	/**
 	 * 프레임 루프 종료를 요청한다. 거절되지 않으며, 루프가 다음 프레임을 시작하기 전에 끝내고 정상 종료 코드 0으로 정리한다.
@@ -82,7 +93,8 @@ public:
 
 private:
 	/**
-	 * 엔진 컴포넌트 타입, Jolt 및 오디오를 초기화한 뒤 창, (enableGui면 ImGui), DataHub와 렌더러를 준비하고 방향광 섀도 맵을 등록한다.
+	 * 엔진 컴포넌트 타입, Jolt, 창 및 오디오를 초기화한 뒤 (enableGui면 ImGui), DataHub와 렌더러를 준비하고 방향광 섀도 맵을 등록한다.
+	 * 창이 메인 스레드의 COM 방식을 정하므로 오디오보다 먼저 초기화한다.
 	 * 오디오 초기화에 실패하면 경고를 남기고 소리 없이 계속한다.
 	 * enableGui면 렌더러가 ImGui 출력 백엔드를 등록했는지까지 확인한다.
 	 */

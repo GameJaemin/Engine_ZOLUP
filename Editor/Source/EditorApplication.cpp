@@ -254,6 +254,12 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 	editorViewport = viewport.get();
 	engine->AddViewport(std::move(viewport));
 
+	// 실패해도 드롭만 못 쓸 뿐이므로 계속한다. 실패 이유는 창이 로그로 남긴다.
+	if (!inEngine.SetFileDropEnabled(true))
+	{
+		Log::Write(LogLevel::Warning, "Editor", "File drop is disabled");
+	}
+
 	// Engine이 Run 초기화에서 ImGui Context를 만든 뒤 호출하므로 UI 호출이 아닌 설정 변경은 여기서 할 수 있다.
 	// 패널을 탭과 칸으로 붙일 수 있게 한다. 렌더러가 창 밖 출력을 지원하지 않아 멀티 뷰포트는 켜지 않는다.
 	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
@@ -404,7 +410,9 @@ void EditorApplication::OnGui()
 	if (inspectorPanel.DidModifyWorld()) { worldSession->NotifyWorldModified(*world); }
 
 	// 콘텐츠 파일 선택은 패널 내부에서 관리하므로 EditorSelection을 전달하지 않는다.
-	contentBrowserPanel.Draw();
+	contentBrowserPanel.Draw(engine->GetFileDragState());
+	// 놓일 폴더가 정해진 프레임에만 받는다. 엔진이 프레임마다 되돌리므로 매번 알린다.
+	engine->SetFileDropAccepted(!contentBrowserPanel.GetFileDropDirectory().empty());
 
 	// Inspector가 남긴 컴포넌트 추가 또는 제거를 패널 순회가 끝난 뒤 적용한다.
 	const bool componentChangeApplied = inspectorPanel.ApplyPendingComponentChange(*world);
