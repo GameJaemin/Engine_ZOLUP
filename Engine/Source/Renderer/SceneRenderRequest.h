@@ -17,7 +17,7 @@ inline constexpr std::size_t MaxPostProcessParameters = 64;
 /** 내장 후처리(톤맵, FXAA) 뒤에 실행할 화면 전체 후처리 하나다. */
 struct PostProcessPass
 {
-	// 저장소 루트 기준 픽셀 셰이더 경로다. 셰이더는 g_SR0으로 이전 결과를 읽고 결과 색 하나를 출력한다.
+	// 저장소 루트 기준 픽셀 셰이더 경로다. 셰이더는 g_SR0으로 이전 결과를, g_SR8로 장면 깊이를 읽고 결과 색 하나를 출력한다.
 	std::string shaderPath;
 
 	// 셰이더의 ACTION_DATA_CB에 앞에서부터 순서대로 들어간다. 최대 MaxPostProcessParameters개다.
