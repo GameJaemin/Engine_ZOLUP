@@ -4,15 +4,31 @@
 #include "EditorCameraController.h"
 #include "Renderer/SceneRenderRequest.h"
 #include "Renderer/TextureRenderTarget2D.h"
+#include "Viewport.h"
 
 #include <cstdint>
 #include <optional>
 
+class EditorSelection;
 class InputState;
-class RenderScene;
 
-class EditorViewport
+/** 에디터의 장면 패널에 World를 에디터 카메라로 보여 주는 뷰포트다. */
+class EditorViewport final : public Viewport
 {
+public:
+	/** 자기 렌더 타깃을 출력 대상으로 지정한다. inSelection은 이 뷰포트보다 오래 살아야 한다. */
+	explicit EditorViewport(const EditorSelection& inSelection);
+
+	/** 패널이 이번 프레임에 렌더 타깃을 준비했을 때만 에디터 카메라와 선택 외곽선으로 채운다. */
+	bool BuildSceneView(SceneView& view) override;
+
+	/** 장면 패널이 포커스를 갖고 에디터 카메라를 조작하는 중이 아닐 때만 준다. */
+	bool BuildGameInput(const InputState& windowInput, InputState& gameInput) override;
+
+private:
+	// 선택 외곽선을 그릴 때 읽는다. 비소유다.
+	const EditorSelection& selection;
+
 public:
 	/** 입력과 카메라를 갱신하고, 이번 갱신에서 조작이 끝났으면 true를 반환한다. deltaTime은 초 단위다. */
 	bool UpdateCamera(const InputState& input, float deltaTime);
@@ -35,14 +51,12 @@ private:
 	bool isViewportCameraActive = false;
 
 public:
-	/** 패널을 그리기 전에 호출해 이번 프레임의 렌더 요청 여부를 초기화한다. */
-	void ResetRenderRequestState();
+	/** 패널을 그리기 전에 호출해 패널이 프레임마다 알려 주는 값(렌더 타깃 준비 여부, 포커스)을 초기화한다. */
+	void ResetPanelFrameState();
+	/** 패널이 그릴 때마다 포커스를 가졌는지 알린다. */
+	void SetPanelFocused(bool focused) { isPanelFocused = focused; }
 	/** DataHub 초기화 후 양수인 픽셀 크기로 호출한다. true는 준비 요청 접수를 뜻한다. */
 	bool PrepareRenderTarget(std::uint32_t width, std::uint32_t height);
-	/** 뷰포트 수명 동안 빌린다. 초기화 전에도 반환한다. */
-	const TextureRenderTarget2D& GetRenderTarget() const { return renderTarget; }
-	/** 이번 프레임의 타깃 준비 요청이 접수된 경우에만 장면과 타깃을 빌려 요청을 만든다. */
-	std::optional<SceneRenderRequest> BuildRenderRequest(RenderScene& scene) const;
 	/** DataHub 종료 전에 호출한다. 해제 요청이 실패하면 타깃 상태를 유지한다. */
 	bool ShutdownRenderTarget();
 
@@ -50,6 +64,9 @@ private:
 	// 현재 단일 에디터 뷰포트가 사용하는 등록 이름이다.
 	static constexpr const wchar_t* RenderTargetName = L"Editor.SceneViewport";
 
+	// 기반 Viewport의 출력 대상으로 지정한 렌더 타깃이다.
 	TextureRenderTarget2D renderTarget;
 	bool shouldRenderScene = false;
+	// 장면 패널이 지난번에 그려질 때 포커스를 갖고 있었으면 true다.
+	bool isPanelFocused = false;
 };

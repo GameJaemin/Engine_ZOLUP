@@ -11,6 +11,7 @@
 #include "Renderer/SceneRenderRequest.h"
 #include "UnsavedChangesDialog.h"
 
+#include <memory>
 #include <optional>
 #include <string>
 
@@ -26,7 +27,6 @@ public:
 	void OnCloseRequested(Engine& inEngine) override;
 	void OnUpdate(const InputState& input, float deltaTime) override;
 	void OnGui() override;
-	std::optional<SceneRenderRequest> GetRenderRequest() override;
 	void OnShutdown() noexcept override;
 
 private:
@@ -78,13 +78,16 @@ private:
 	/** 콘텐츠 기준 경로의 맵을 열고, 실패하면 로그로 알린다. 저장하지 않은 변경은 확인하지 않는다. */
 	void OpenRequestedLevel(const std::string& relativePath);
 
+
 private:
 	// OnInitialize에서 빌리고 OnShutdown에서 비운다. 소유하지 않는다.
 	Engine* engine = nullptr;
 
-	EditorWorldSession worldSession;
+	// OnInitialize에서 엔진의 칸을 받아 만들고 OnShutdown에서 파괴한다. 그 사이에는 항상 유효하다.
+	std::unique_ptr<EditorWorldSession> worldSession;
 	EditorSelection selection;
-	EditorViewport editorViewport;
+	// OnInitialize에서 만들어 엔진에 넘긴다. 엔진이 소유하며 OnShutdown에서 포인터를 비운다.
+	EditorViewport* editorViewport = nullptr;
 	HierarchyPanel hierarchyPanel;
 	InspectorPanel inspectorPanel;
 	// 콘텐츠 파일 선택은 GameObject 전용 EditorSelection과 별도로 관리한다.

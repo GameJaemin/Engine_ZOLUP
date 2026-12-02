@@ -10,6 +10,8 @@
 #include "Renderer/SceneRenderRequest.h"
 #include "Renderer/TextureRenderTarget2D.h"
 #include "Renderer/ViewportRect.h"
+#include "UI/UIScale.h"
+#include "Viewport.h"
 #include "World.h"
 #include "WorldContext.h"
 
@@ -119,6 +121,40 @@ namespace
 
 		return result;
 	}
+
+	// 뷰포트 하나가 이번 프레임에 그릴 장면 요청을 만든다. 보여 줄 World가 없거나 뷰포트가 그리지 않겠다고 하면 비어 있다.
+	std::optional<SceneRenderRequest> BuildSceneRenderRequest(Viewport& viewport)
+	{
+		WorldContext* context = viewport.GetWorldContext();
+		World* world = context != nullptr ? context->GetWorld() : nullptr;
+		if (world == nullptr) { return std::nullopt; }
+
+		SceneView view;
+		if (!viewport.BuildSceneView(view)) { return std::nullopt; }
+
+		SceneRenderRequest request{ world->GetRenderScene(), view.camera, viewport.GetRenderTarget(), view.saturation };
+		request.postProcessPasses = std::move(view.postProcessPasses);
+		request.debugDraws = std::move(view.debugDraws);
+		return request;
+	}
+
+	// 뷰포트가 보여 주는 World의 위젯 층을 출력 대상 크기에 맞춰 배치한다. 출력 대상이 없으면 창 크기(clientSize)를 쓴다.
+	void LayoutViewportWidgets(Viewport& viewport, const Vector2& clientSize)
+	{
+		WorldContext* context = viewport.GetWorldContext();
+		World* world = context != nullptr ? context->GetWorld() : nullptr;
+		if (world == nullptr) { return; }
+
+		Vector2 viewportSize = clientSize;
+		if (const TextureRenderTarget2D* target = viewport.GetRenderTarget())
+		{
+			viewportSize = Vector2{ static_cast<float>(target->GetWidth()), static_cast<float>(target->GetHeight()) };
+		}
+
+		// 위젯의 절대 좌표는 출력 대상의 왼쪽 위가 (0, 0)이다.
+		const float uiScale = ComputeUIScale(viewportSize, UIDesignSize);
+		world->GetWidgetLayer().Layout(MakeRootGeometry(Vector2{ 0.0f, 0.0f }, viewportSize, uiScale));
+	}
 }
 
 // IApplication.h는 Engine을 전방 선언만 하므로 기본 구현은 Engine 정의를 아는 여기에 둔다.
@@ -150,6 +186,8 @@ int Engine::Run(IApplication& application)
 			exitCode = RunFrameLoop(application);
 		}
 
+		// 앱이 자기 객체를 정리하기 전에 플레이를 끝낸다. EndPlay가 앱의 객체를 쓸 수 있게 하기 위해서다.
+		EndPlayWorldContexts();
 		application.OnShutdown();
 	}
 
@@ -184,6 +222,13 @@ void Engine::DestroyWorldContext(WorldContext& context)
 	// 실행 중 파괴는 교체와 같은 정리를 한다.
 	(*found)->SetWorld(nullptr);
 	worldContexts.erase(found);
+}
+
+Viewport& Engine::AddViewport(std::unique_ptr<Viewport> viewport)
+{
+	assert(viewport != nullptr && "빈 뷰포트는 넘기지 않는다.");
+	viewports.push_back(std::move(viewport));
+	return *viewports.back();
 }
 
 bool Engine::Initialize(bool enableGui)
@@ -329,6 +374,7 @@ int Engine::RunFrameLoop(IApplication& application)
 		const float deltaSeconds = frameTimer.Tick();
 		elapsedSeconds += deltaSeconds;
 		application.OnUpdate(windowsApplication.GetInputState(), deltaSeconds);
+		UpdateWorldContexts(deltaSeconds);
 		audioSystem.Update();
 
 		if (runsGuiFrame)
@@ -362,7 +408,14 @@ int Engine::RunFrameLoop(IApplication& application)
 		Hakko::DataHub::SetLayerCompositeTarget({});
 		Hakko::DataHub::SetLayerViewport(Hakko::DataHub::Layer_Viewport{ renderArea.x, renderArea.y, renderArea.width, renderArea.height });
 
-		const std::optional<SceneRenderRequest> request = application.GetRenderRequest();
+		// 뷰포트가 이번 프레임에 그릴 장면을 만든다. 메인 레이어가 하나라 지금은 한 프레임에 뷰포트 하나의 장면만 그린다.
+		std::optional<SceneRenderRequest> request;
+		for (const std::unique_ptr<Viewport>& viewport : viewports)
+		{
+			request = BuildSceneRenderRequest(*viewport);
+			if (request.has_value()) { break; }
+		}
+
 		if (request.has_value())
 		{
 			const FramePreparationResult result = PrepareRenderRequest(*request, renderArea, directionalShadowAtlas, 0U, static_cast<float>(elapsedSeconds));
@@ -400,12 +453,60 @@ int Engine::RunFrameLoop(IApplication& application)
 		// 이번 프레임에 쓰지 않은 캡처 레이어를 없애 이전 영상이 백버퍼에 합성되지 않게 한다.
 		ResizeRenderLayers(nextLayer);
 
+		// ----------
+		// UI 배치
+		// ----------
+		// 앱과 World가 이번 프레임에 바꾼 위젯을 같은 프레임에 배치한다.
+		const Vector2 clientSize{ static_cast<float>(clientWidth), static_cast<float>(clientHeight) };
+		for (const std::unique_ptr<Viewport>& viewport : viewports)
+		{
+			LayoutViewportWidgets(*viewport, clientSize);
+		}
+
 		// 장면이 없어도 같은 프레임의 자원 요청과 GUI를 처리한다.
 		renderer->Sketch();
 		renderer->Render();
 	}
 
 	return exitCode;
+}
+
+void Engine::UpdateWorldContexts(float deltaSeconds)
+{
+	// 갱신 중에 칸이 만들어지면 목록이 늘어난다. 반복자가 무효가 되지 않게 번호로 돈다.
+	for (std::size_t index = 0; index < worldContexts.size(); ++index)
+	{
+		WorldContext& context = *worldContexts[index];
+		World* world = context.GetWorld();
+		// 빈 칸과 멈춘 칸은 건드리지 않는다. 멈춘 칸은 편집 중이거나 일시정지한 World다.
+		if (world == nullptr || !context.IsRunning()) { continue; }
+
+		// 이 칸을 보여 주는 뷰포트가 만든 입력을 건넨다. 그런 뷰포트가 없거나 입력을 주지 않으면 누르던 키를 뗀다.
+		bool receivedInput = false;
+		for (const std::unique_ptr<Viewport>& viewport : viewports)
+		{
+			if (viewport->GetWorldContext() != &context) { continue; }
+
+			InputState gameInput;
+			if (viewport->BuildGameInput(windowsApplication.GetInputState(), gameInput))
+			{
+				world->SetInput(gameInput);
+				receivedInput = true;
+				break;
+			}
+		}
+		if (!receivedInput) { world->ReleaseInput(); }
+		if (!world->HasBegunPlay()) { world->BeginPlay(); }
+		world->Update(deltaSeconds);
+	}
+}
+
+void Engine::EndPlayWorldContexts()
+{
+	for (const std::unique_ptr<WorldContext>& context : worldContexts)
+	{
+		if (World* world = context->GetWorld()) { world->EndPlay(); }
+	}
 }
 
 bool Engine::Shutdown()
@@ -415,6 +516,8 @@ bool Engine::Shutdown()
 	{
 		if (World* world = context->GetWorld()) { world->GetRenderScene().ClearObjectDataIds(); }
 	}
+	// 뷰포트는 칸을 가리키므로 칸보다 먼저 파괴한다.
+	viewports.clear();
 	worldContexts.clear();
 
 	if (renderer)

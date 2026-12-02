@@ -323,6 +323,9 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorS
 		return std::nullopt;
 	}
 
+	// Play World가 게임 입력을 받을지는 이 패널의 포커스로 정한다.
+	viewport.SetPanelFocused(ImGui::IsWindowFocused());
+
 	const bool isGizmoModeLocked = ImGuizmo::IsUsingAny() || viewport.IsCameraControlActive();
 	ImGui::BeginDisabled(isGizmoModeLocked);
 	if (ImGui::RadioButton("Move", gizmoMode == ViewportGizmoMode::Move))
@@ -357,7 +360,7 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorS
 		}
 		else
 		{
-			const Hakko::DataHub::TexID textureID = viewport.GetRenderTarget().FindTextureID();
+			const Hakko::DataHub::TexID textureID = viewport.GetRenderTarget()->FindTextureID();
 
 			if (textureID != 0)
 			{

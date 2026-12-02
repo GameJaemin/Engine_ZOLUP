@@ -18,7 +18,6 @@ public:
 
 	bool OnInitialize(Engine& inEngine) override;
 	void OnUpdate(const InputState& input, float deltaTime) override;
-	std::optional<SceneRenderRequest> GetRenderRequest() override;
 	void OnShutdown() noexcept override;
 
 private:

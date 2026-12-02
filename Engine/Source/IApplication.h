@@ -1,9 +1,5 @@
 #pragma once
 
-#include "Renderer/SceneRenderRequest.h"
-
-#include <optional>
-
 class Engine;
 class InputState;
 
@@ -43,13 +39,6 @@ public:
 	 * ImGui 프레임이 열려 있는 동안 호출하므로 ImGui UI 호출은 이 함수 안에서만 한다.
 	 */
 	virtual void OnGui() {}
-
-	/**
-	 * 렌더 가능한 프레임에서 OnGui 이후 호출한다.
-	 * nullopt면 장면을 그리지 않는다. 반환한 참조와 포인터는 같은 프레임에 소비한다.
-	 * 요청한 scene에 등록된 캡처 컴포넌트도 같은 프레임에 각자의 타깃에 그린다.
-	 */
-	virtual std::optional<SceneRenderRequest> GetRenderRequest() = 0;
 
 	/**
 	 * OnInitialize가 반환했다면 정상 종료 또는 실패 반환 경로에서 한 번 호출한다.

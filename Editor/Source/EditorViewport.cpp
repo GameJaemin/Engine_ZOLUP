@@ -2,6 +2,32 @@
 
 #include "Input/InputState.h"
 #include "Input/Key.h"
+#include "SelectionHighlight.h"
+
+
+EditorViewport::EditorViewport(const EditorSelection& inSelection)
+	: selection(inSelection)
+{
+	SetRenderTarget(&renderTarget);
+}
+
+bool EditorViewport::BuildSceneView(SceneView& view)
+{
+	// 패널이 이번 프레임에 렌더 타깃을 준비했을 때만 그린다.
+	if (!shouldRenderScene) { return false; }
+
+	// Play 중에도 World의 활성 카메라가 아니라 에디터 카메라로 본다.
+	view.camera = camera.GetCameraViewInfo();
+	AppendSelectionHighlight(selection, view.debugDraws);
+	return true;
+}
+
+bool EditorViewport::BuildGameInput(const InputState& windowInput, InputState& gameInput)
+{
+	if (!isPanelFocused || isViewportCameraActive) { return false; }
+
+	return Viewport::BuildGameInput(windowInput, gameInput);
+}
 
 bool EditorViewport::UpdateCamera(const InputState& input, float deltaTime)
 {
@@ -40,9 +66,12 @@ bool EditorViewport::StopCameraControl() noexcept
 	return wasViewportCameraActive;
 }
 
-void EditorViewport::ResetRenderRequestState()
+
+
+void EditorViewport::ResetPanelFrameState()
 {
 	shouldRenderScene = false;
+	isPanelFocused = false;
 }
 
 bool EditorViewport::PrepareRenderTarget(std::uint32_t width, std::uint32_t height)
@@ -57,13 +86,6 @@ bool EditorViewport::PrepareRenderTarget(std::uint32_t width, std::uint32_t heig
 	}
 
 	return shouldRenderScene;
-}
-
-std::optional<SceneRenderRequest> EditorViewport::BuildRenderRequest(RenderScene& scene) const
-{
-	if (!shouldRenderScene) { return std::nullopt; }
-
-	return SceneRenderRequest{ scene, camera.GetCameraViewInfo(), &renderTarget };
 }
 
 bool EditorViewport::ShutdownRenderTarget()

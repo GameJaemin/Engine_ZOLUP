@@ -8,6 +8,7 @@
 class EditorSelection;
 struct ObjectID;
 class World;
+class WorldContext;
 
 // Paused는 Play World를 유지한 채 Tick만 멈춘 상태다.
 enum class EditorPlayState : unsigned char { Editing, Playing, Paused };
@@ -15,11 +16,11 @@ enum class EditorPlayState : unsigned char { Editing, Playing, Paused };
 class EditorWorldSession
 {
 public:
-	EditorWorldSession();
-	~EditorWorldSession();
-
-	/** 세션이 닫혀 있으면 빈 Edit World로 세션을 시작한다. 이미 열려 있으면 아무 일도 하지 않는다. */
-	void NewLevel();
+	/**
+	 * editContext에 빈 World를 넣고 멈춘 칸으로 둔다. 편집 중인 World는 엔진이 갱신하지 않는다.
+	 * playContext는 Play 중에만 World를 담는다. 두 칸은 세션보다 오래 살아야 한다.
+	 */
+	EditorWorldSession(WorldContext& inEditContext, WorldContext& inPlayContext);
 
 	/**
 	 * 절대 경로의 맵을 불러오고 선택을 새 World에 연결한 뒤 Edit World를 교체한다.
@@ -28,7 +29,7 @@ public:
 	bool OpenLevel(const std::filesystem::path& levelPath, EditorSelection& selection);
 
 	/**
-	 * Edit World를 연 맵 파일에 저장한다(SaveLevel). Play 중이거나, 연 맵이 없거나(NewLevel로 시작), 저장에 실패하면 false를 반환한다.
+	 * Edit World를 연 맵 파일에 저장한다(SaveLevel). Play 중이거나, 연 맵이 없거나(빈 World로 시작), 저장에 실패하면 false를 반환한다.
 	 */
 	bool SaveLevel();
 
@@ -44,10 +45,7 @@ public:
 	/** 맵을 열거나 저장한 뒤 Edit World가 편집되었으면 true다. */
 	bool HasUnsavedChanges() const { return editVersion != savedVersion; }
 
-	/** 렌더 ID 목록을 비우고 Play World와 Edit World를 파괴한다. 닫힌 세션에서는 아무 일도 하지 않는다. */
-	void Close() noexcept;
-
-	/** 비소유 포인터를 반환한다. 닫힌 세션에서는 nullptr이며, 다음 맵 교체 성공 또는 Close 전까지 유효하다. */
+	/** 비소유 포인터를 반환한다. 항상 유효하며, 다음 맵 교체 성공 전까지 같은 World를 가리킨다. */
 	World* GetEditWorld();
 	const World* GetEditWorld() const;
 
@@ -61,8 +59,9 @@ public:
 	bool CreatePrefab(const ObjectID& rootID, const std::string& prefabPath, EditorSelection& selection);
 
 private:
-	std::unique_ptr<World> editWorld;
-	// OpenLevel이 성공하면 채운다. NewLevel로 시작한 세션은 비어 있어 저장할 곳이 없다.
+	// Edit World를 담는 엔진의 칸이다. 비소유이며 항상 World가 들어 있다.
+	WorldContext& editContext;
+	// OpenLevel이 성공하면 채운다. 빈 World로 시작한 세션은 비어 있어 저장할 곳이 없다.
 	std::filesystem::path openedLevelPath;
 	// Edit World를 편집할 때마다 1씩 올린다. 맵을 열거나 새로 시작하면 0이다.
 	// Undo가 생기면 저장 시점으로 되돌아왔을 때 savedVersion과 다시 같아질 수 있게 bool 대신 번호로 둔다.
@@ -81,7 +80,7 @@ public:
 	/** Play World를 버리고 선택을 Edit World의 같은 ObjectID 객체로 되돌린다. 편집 중이면 아무 일도 하지 않는다. */
 	void StopPlay(EditorSelection& selection);
 
-	/** Playing과 Paused 사이만 바꾼다. 편집 중이면 false를 반환한다. */
+	/** Playing과 Paused 사이만 바꾸고 Play 칸을 돌리거나 멈춘다. 편집 중이면 false를 반환한다. */
 	bool SetPaused(bool paused);
 
 	EditorPlayState GetPlayState() const { return playState; }
@@ -89,8 +88,12 @@ public:
 	/** 패널, 선택 및 렌더가 쓸 World다. Play 중에는 Play World, 그 밖에는 Edit World이며 비소유다. */
 	World* GetActiveWorld();
 
+	/** 패널, 선택 및 렌더가 쓸 칸이다. Play 중에는 Play 칸, 그 밖에는 Edit 칸이다. */
+	WorldContext& GetActiveContext();
+
 private:
-	// Play 중에만 있다. Edit World와 ObjectID가 같은 독립 복사본이며 StopPlay 또는 Close에서 파괴한다.
-	std::unique_ptr<World> playWorld;
+	// Play World를 담는 엔진의 칸이다. 비소유이며 Play 중에만 World가 들어 있다.
+	// 그 World는 Edit World와 ObjectID가 같은 독립 복사본이고 StopPlay에서 파괴한다.
+	WorldContext& playContext;
 	EditorPlayState playState = EditorPlayState::Editing;
 };

@@ -120,6 +120,7 @@
     <ClCompile Include="Engine\Source\WindowsApplication.cpp" />
     <ClCompile Include="Engine\Source\World.cpp" />
     <ClCompile Include="Engine\Source\WorldContext.cpp" />
+    <ClCompile Include="Engine\Source\Viewport.cpp" />
     <ClCompile Include="Engine\Source\Renderer\RenderScene.cpp" />
     <ClCompile Include="Engine\Source\Renderer\HakkoResources.cpp" />
     <ClCompile Include="Engine\Source\Renderer\PostProcessPasses.cpp" />
@@ -233,6 +234,7 @@
     <ClInclude Include="Engine\Source\WindowsApplication.h" />
     <ClInclude Include="Engine\Source\World.h" />
     <ClInclude Include="Engine\Source\WorldContext.h" />
+    <ClInclude Include="Engine\Source\Viewport.h" />
     <ClInclude Include="Engine\Source\TickGroup.h" />
     <ClInclude Include="Engine\Source\Renderer\DebugDrawList.h" />
     <ClInclude Include="Engine\Source\Renderer\Material.h" />

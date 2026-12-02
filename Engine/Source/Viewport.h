@@ -1,0 +1,67 @@
+#pragma once
+
+#include "Camera/CameraViewInfo.h"
+#include "Renderer/DebugDrawList.h"
+#include "Renderer/SceneRenderRequest.h"
+
+#include <vector>
+
+class InputState;
+class TextureRenderTarget2D;
+class WorldContext;
+
+/** 뷰포트가 이번 프레임의 장면을 그리는 데 쓰는 값이다. Viewport::BuildSceneView가 프레임마다 새로 채운다. */
+struct SceneView
+{
+	CameraViewInfo camera;
+
+	// 0은 흑백, 1은 기본 채도다.
+	float saturation = 1.0f;
+
+	// 내장 후처리 뒤에 순서대로 실행한다.
+	std::vector<PostProcessPass> postProcessPasses;
+
+	// 이 뷰포트의 시점에만 덧그린다.
+	DebugDrawList debugDraws;
+};
+
+/**
+ * 칸 하나의 World를 출력 대상 하나에 보여 주는 단위다. Engine::AddViewport로 넘기면 Engine이 소유한다.
+ * 메인 스레드에서 사용한다.
+ */
+class Viewport
+{
+public:
+	Viewport();
+	virtual ~Viewport();
+
+	Viewport(const Viewport&) = delete;
+	Viewport& operator=(const Viewport&) = delete;
+	Viewport(Viewport&&) = delete;
+	Viewport& operator=(Viewport&&) = delete;
+
+	/** 보여 줄 칸이다. nullptr면 아무것도 보여 주지 않는다. 칸은 이 뷰포트보다 오래 살아야 한다. */
+	void SetWorldContext(WorldContext* newContext) { context = newContext; }
+	WorldContext* GetWorldContext() const { return context; }
+
+	/** 출력 대상이다. nullptr면 창의 백버퍼다. 대상은 이 뷰포트보다 오래 살아야 한다. */
+	void SetRenderTarget(const TextureRenderTarget2D* newTarget) { target = newTarget; }
+	const TextureRenderTarget2D* GetRenderTarget() const { return target; }
+
+	/**
+	 * 엔진이 장면을 준비할 때 프레임마다 호출한다. 그릴 값을 view에 채우고 true를 반환한다. 이번 프레임에 그리지 않으려면 false다.
+	 * 기본 구현은 칸 World의 활성 카메라가 가진 시점, 채도, 후처리를 쓰고, 활성 카메라가 없으면 false다.
+	 */
+	virtual bool BuildSceneView(SceneView& view);
+
+	/**
+	 * 엔진이 칸을 갱신하기 전에 프레임마다 호출한다. 창 입력에서 이 뷰포트의 World가 볼 입력을 gameInput에 만들고 true를 반환한다.
+	 * 이번 프레임에 입력을 주지 않으려면 false다. 기본 구현은 창 입력을 그대로 준다.
+	 */
+	virtual bool BuildGameInput(const InputState& windowInput, InputState& gameInput);
+
+private:
+	// 둘 다 비소유다.
+	WorldContext* context = nullptr;
+	const TextureRenderTarget2D* target = nullptr;
+};

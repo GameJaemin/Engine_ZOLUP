@@ -189,6 +189,24 @@ namespace
 		return closestObject;
 	}
 
+	/** 뷰포트 좌클릭으로 선택을 바꾼다. 아이콘, 메시 순으로 찾고 둘 다 없으면 선택을 해제한다. */
+	void SelectFromViewportClick(World& world, EditorSelection& selection, const ViewportPickClick& click, const CameraViewInfo& camera)
+	{
+		// 선분을 만들지 못하면 선택을 그대로 둔다.
+		const std::optional<PickSegment> segment = BuildPickSegment(click, camera);
+		if (!segment.has_value()) { return; }
+
+		GameObject* pickedObject = PickGameObject(world, *segment);
+		if (pickedObject != nullptr)
+		{
+			selection.Select(pickedObject);
+		}
+		else
+		{
+			selection.ClearSelection();
+		}
+	}
+
 	/**
 	 * 도킹 공간을 오른쪽 Inspector, 아래 Content Browser, 왼쪽 Hierarchy와 가운데 Viewport로 나눈다.
 	 * 비율은 viewport 작업 영역 기준이다.
@@ -226,6 +244,16 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 {
 	engine = &inEngine;
 
+	// Edit World와 Play World를 담을 칸을 엔진에서 받아 세션에 넘긴다. 칸은 엔진이 소유한다.
+	WorldContext& editContext = engine->CreateWorldContext();
+	WorldContext& playContext = engine->CreateWorldContext();
+	worldSession = std::make_unique<EditorWorldSession>(editContext, playContext);
+
+	// 장면 패널에 그리는 뷰포트다. 엔진에 넘겨 엔진이 소유하고, 여기서는 빌려 쓴다.
+	std::unique_ptr<EditorViewport> viewport = std::make_unique<EditorViewport>(selection);
+	editorViewport = viewport.get();
+	engine->AddViewport(std::move(viewport));
+
 	// Engine이 Run 초기화에서 ImGui Context를 만든 뒤 호출하므로 UI 호출이 아닌 설정 변경은 여기서 할 수 있다.
 	// 패널을 탭과 칸으로 붙일 수 있게 한다. 렌더러가 창 밖 출력을 지원하지 않아 멀티 뷰포트는 켜지 않는다.
 	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
@@ -233,21 +261,22 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 
 	// TODO: 맵 열기 기능이 생기면 기본 맵 대신 사용자가 고른 맵을 연다.
 	std::filesystem::path levelPath;
+	bool levelOpened = false;
 	if (!Paths::GetAbsolutePath(DefaultLevelPath, levelPath))
 	{
 		Log::Write(LogLevel::Error, "Editor", "Could not resolve the default level path from the repository root");
 	}
-	else if (!worldSession.OpenLevel(levelPath, selection))
+	else if (worldSession->OpenLevel(levelPath, selection))
+	{
+		levelOpened = true;
+	}
+	else
 	{
 		Log::Write(LogLevel::Error, "Editor", "Failed to open the default level");
 	}
 
-	// 기본 맵을 열지 못해도 패널과 콘텐츠 브라우저는 쓸 수 있으므로 빈 World로 시작한다.
-	if (worldSession.GetEditWorld() == nullptr)
-	{
-		worldSession.NewLevel();
-		if (!selection.SetWorld(worldSession.GetEditWorld())) { return false; }
-	}
+	// 기본 맵을 열지 못하면 세션이 처음에 넣어 둔 빈 World로 시작한다. 패널과 콘텐츠 브라우저는 쓸 수 있다.
+	if (!levelOpened && !selection.SetWorld(worldSession->GetEditWorld())) { return false; }
 
 	// 파일시스템 탐색만 초기화하므로 ImGui Context나 프레임은 필요하지 않다.
 	if (!contentBrowserPanel.Initialize())
@@ -260,14 +289,14 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 
 void EditorApplication::OnCloseRequested(Engine& inEngine)
 {
-	if (!worldSession.HasUnsavedChanges())
+	if (!worldSession->HasUnsavedChanges())
 	{
 		inEngine.RequestExit();
 		return;
 	}
 
 	// 저장은 편집 중에만 되므로 Play를 먼저 끝낸다. 취소해도 Play로 돌아가지 않는다.
-	worldSession.StopPlay(selection);
+	worldSession->StopPlay(selection);
 	AskToSaveBefore({ PendingActionType::Exit, {} });
 }
 
@@ -279,20 +308,12 @@ void EditorApplication::OnUpdate(const InputState& input, float deltaTime)
 	ProcessLevelOpenRequest();
 	ProcessCreatePrefabRequest();
 
-	// Playing에서만 Play World를 진행한다. 플레이어가 없어 입력은 전달하지 않는다.
-	if (worldSession.GetPlayState() == EditorPlayState::Playing)
-	{
-		World* playWorld = worldSession.GetActiveWorld();
-		playWorld->Tick(deltaTime);
-		// OnGui는 그릴 수 있는 프레임에만 불리므로, Tick이 만든 삭제 요청은 여기서도 처리한다.
-		playWorld->DestroyPendingGameObjects();
-		if (!playWorld->GetPhysicsScene().Update(deltaTime))
-		{
-			Log::Write(LogLevel::Warning, "Physics", "Failed to update play world physics");
-		}
-	}
+	// Play World의 갱신은 엔진이 OnUpdate 뒤에 한다. 일시정지는 세션이 칸을 멈춰서 한다.
 
-	if (editorViewport.UpdateCamera(input, deltaTime))
+	// 지금 보여 줄 칸을 매 프레임 맞춘다. Play 중이면 Play 칸, 아니면 Edit 칸이다.
+	editorViewport->SetWorldContext(&worldSession->GetActiveContext());
+
+	if (editorViewport->UpdateCamera(input, deltaTime))
 	{
 		engine->SetCursorVisible(true);
 	}
@@ -323,22 +344,21 @@ void EditorApplication::OnGui()
 	// World가 없어도 창을 닫을 수 있게 world 확인보다 먼저 그린다.
 	unsavedChangesDialog.Draw();
 
-	World* world = worldSession.GetActiveWorld();
-	editorViewport.ResetRenderRequestState();
-	const std::optional<std::string> droppedPrefabPath = viewportPanel.Draw(editorViewport, selection, world);
+	World* world = worldSession->GetActiveWorld();
+	editorViewport->ResetPanelFrameState();
+	const std::optional<std::string> droppedPrefabPath = viewportPanel.Draw(*editorViewport, selection, world);
 
-	if (editorViewport.TryBeginCameraControl(viewportPanel.WasImageRightClicked()))
+	if (editorViewport->TryBeginCameraControl(viewportPanel.WasImageRightClicked()))
 	{
 		engine->SetCursorVisible(false);
 	}
 
 	if (world == nullptr) { return; }
 
-	// 패널은 넘겨받은 World가 Play World인지 모른다. 판단은 세션이 한다.
-	if (viewportPanel.DidModifyWorld()) { worldSession.NotifyWorldModified(*world); }
+	if (viewportPanel.DidModifyWorld()) { worldSession->NotifyWorldModified(*world); }
 
 	// Play World에 만든 객체는 Stop 때 사라지므로 편집으로 착각하지 않게 막는다.
-	if (droppedPrefabPath.has_value() && worldSession.GetPlayState() != EditorPlayState::Editing)
+	if (droppedPrefabPath.has_value() && worldSession->GetPlayState() != EditorPlayState::Editing)
 	{
 		Log::Write(LogLevel::Warning, "Editor", "Stop play before placing a prefab");
 	}
@@ -361,7 +381,7 @@ void EditorApplication::OnGui()
 				// 루트의 회전과 크기는 Prefab 값을 유지하고 위치만 원점에 둔다.
 				root->GetComponent<TransformComponent>()->SetPosition(Vector3{ 0.0f, 0.0f, 0.0f });
 				// 객체가 생겼으므로 저장할 변경이다. 선택은 편집이 아니므로 선택 결과와 상관없이 알린다.
-				worldSession.NotifyWorldModified(*world);
+				worldSession->NotifyWorldModified(*world);
 				if (!selection.Select(root))
 				{
 					Log::Write(LogLevel::Warning, "Editor", "Could not select the dropped prefab instance");
@@ -369,74 +389,45 @@ void EditorApplication::OnGui()
 			}
 		}
 	}
-	else if (!editorViewport.IsCameraControlActive())
+	else if (!editorViewport->IsCameraControlActive())
 	{
 		const std::optional<ViewportPickClick> click = viewportPanel.GetPickClick();
-		if (click.has_value())
-		{
-			const std::optional<PickSegment> segment = BuildPickSegment(*click, editorViewport.GetCameraViewInfo());
-			if (segment.has_value())
-			{
-				GameObject* pickedObject = PickGameObject(*world, *segment);
-				if (pickedObject != nullptr)
-				{
-					selection.Select(pickedObject);
-				}
-				else
-				{
-					selection.ClearSelection();
-				}
-			}
-		}
+		if (click.has_value()) { SelectFromViewportClick(*world, selection, *click, editorViewport->GetCameraViewInfo()); }
 	}
 
 	// 프리팹 생성을 마친 뒤 World의 객체 목록을 순회한다.
 	// Hierarchy에서 바뀐 선택을 같은 프레임의 Inspector가 읽도록 먼저 그린다.
 	hierarchyPanel.Draw(*world, selection);
 	// 패널은 넘겨받은 World가 Play World인지 모른다. 판단은 세션이 한다.
-	if (hierarchyPanel.DidModifyWorld()) { worldSession.NotifyWorldModified(*world); }
+	if (hierarchyPanel.DidModifyWorld()) { worldSession->NotifyWorldModified(*world); }
 	inspectorPanel.Draw(selection);
-	if (inspectorPanel.DidModifyWorld()) { worldSession.NotifyWorldModified(*world); }
+	if (inspectorPanel.DidModifyWorld()) { worldSession->NotifyWorldModified(*world); }
 
 	// 콘텐츠 파일 선택은 패널 내부에서 관리하므로 EditorSelection을 전달하지 않는다.
 	contentBrowserPanel.Draw();
 
 	// Inspector가 남긴 컴포넌트 추가 또는 제거를 패널 순회가 끝난 뒤 적용한다.
 	const bool componentChangeApplied = inspectorPanel.ApplyPendingComponentChange(*world);
-	if (componentChangeApplied) { worldSession.NotifyWorldModified(*world); }
+	if (componentChangeApplied) { worldSession->NotifyWorldModified(*world); }
 
 	// 에디터의 객체 생성과 삭제 요청은 OnGui에서만 일어난다. 렌더 요청 전에 정리해 삭제 예정 객체가 그려지지 않게 한다.
 	world->DestroyPendingGameObjects();
-	if (worldSession.GetPlayState() == EditorPlayState::Editing &&
+	if (worldSession->GetPlayState() == EditorPlayState::Editing &&
 		!world->GetPhysicsScene().PrepareStaticBodies())
 	{
 		Log::Write(LogLevel::Warning, "Physics", "Failed to prepare one or more editor static bodies");
 	}
 }
 
-std::optional<SceneRenderRequest> EditorApplication::GetRenderRequest()
-{
-	World* world = worldSession.GetActiveWorld();
-
-	if (world == nullptr) { return std::nullopt; }
-
-	std::optional<SceneRenderRequest> request = editorViewport.BuildRenderRequest(world->GetRenderScene());
-	if (request.has_value())
-	{
-		AppendSelectionHighlight(selection, request->debugDraws);
-	}
-	return request;
-}
-
 void EditorApplication::OnShutdown() noexcept
 {
 	// 조작 중에 종료되면 숨긴 커서가 남지 않도록 되돌린다.
-	if (editorViewport.StopCameraControl())
+	if (editorViewport->StopCameraControl())
 	{
 		engine->SetCursorVisible(true);
 	}
 
-	if (!editorViewport.ShutdownRenderTarget())
+	if (!editorViewport->ShutdownRenderTarget())
 	{
 		Log::Write(LogLevel::Error, "Editor", "Failed to request viewport render target release");
 	}
@@ -444,8 +435,10 @@ void EditorApplication::OnShutdown() noexcept
 	contentBrowserPanel.ShutdownThumbnails();
 
 	selection.SetWorld(nullptr);
-	worldSession.Close();
+	worldSession.reset();
 
+	// 뷰포트는 엔진이 종료 정리에서 파괴한다.
+	editorViewport = nullptr;
 	engine = nullptr;
 }
 
@@ -453,7 +446,7 @@ void EditorApplication::AskToSaveBefore(PendingAction action)
 {
 	// 보류 작업은 하나만 둔다. 이미 기다리는 작업이 있으면 새 작업으로 바꾸고 창도 새로 묻는다.
 	pendingAction = std::move(action);
-	unsavedChangesDialog.Open(MakeLevelDisplayName(worldSession.GetLevelPath()), CanSave());
+	unsavedChangesDialog.Open(MakeLevelDisplayName(worldSession->GetLevelPath()), CanSave());
 }
 
 void EditorApplication::ProcessUnsavedChangesChoice()
@@ -508,14 +501,14 @@ void EditorApplication::ProcessLevelOpenRequest()
 	if (!relativePath) { return; }
 
 	// 세션도 거절하지만, 원인을 알 수 있도록 먼저 안내한다. 요청은 꺼냈으므로 Stop 뒤에 다시 실행되지 않는다.
-	if (worldSession.GetPlayState() != EditorPlayState::Editing)
+	if (worldSession->GetPlayState() != EditorPlayState::Editing)
 	{
 		Log::Write(LogLevel::Warning, "Editor", "Stop play before opening a map: " + *relativePath);
 		return;
 	}
 
 	// 바로 열면 편집이 사라지므로 답을 받을 때까지 미룬다.
-	if (worldSession.HasUnsavedChanges())
+	if (worldSession->HasUnsavedChanges())
 	{
 		AskToSaveBefore({ PendingActionType::OpenLevel, *relativePath });
 		return;
@@ -533,11 +526,12 @@ void EditorApplication::OpenRequestedLevel(const std::string& relativePath)
 		return;
 	}
 
-	if (!worldSession.OpenLevel(absolutePath, selection))
+	if (!worldSession->OpenLevel(absolutePath, selection))
 	{
 		Log::Write(LogLevel::Error, "Editor", "Could not open map: " + relativePath);
 	}
 }
+
 
 void EditorApplication::ProcessCreatePrefabRequest()
 {
@@ -545,14 +539,14 @@ void EditorApplication::ProcessCreatePrefabRequest()
 	if (!request) { return; }
 
 	// 세션도 거절하지만, 원인을 알 수 있도록 먼저 안내한다. 요청은 꺼냈으므로 Stop 뒤에 다시 실행되지 않는다.
-	if (worldSession.GetPlayState() != EditorPlayState::Editing)
+	if (worldSession->GetPlayState() != EditorPlayState::Editing)
 	{
 		Log::Write(LogLevel::Warning, "Editor", "Stop play before creating a prefab");
 		return;
 	}
 
 	// 자세한 실패 이유는 CreatePrefabFromSubtree, ReplaceSubtreeWithInstance, SavePrefabFile이 로그로 남긴다.
-	if (!worldSession.CreatePrefab(request->rootID, request->prefabPath, selection))
+	if (!worldSession->CreatePrefab(request->rootID, request->prefabPath, selection))
 	{
 		Log::Write(LogLevel::Error, "Editor", "Could not create prefab: " + request->prefabPath);
 		return;
@@ -571,7 +565,7 @@ void EditorApplication::DrawPlayToolbar()
 {
 	if (ImGui::Begin(PlayToolbarWindowName, nullptr, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse))
 	{
-		const EditorPlayState state = worldSession.GetPlayState();
+		const EditorPlayState state = worldSession->GetPlayState();
 
 		// 세 버튼 너비(글자 + 좌우 여백)와 사이 간격 두 개를 더해 가운데에서 시작한다. 창이 좁으면 왼쪽부터 그린다.
 		const ImGuiStyle& style = ImGui::GetStyle();
@@ -604,7 +598,7 @@ void EditorApplication::DrawPlayToolbar()
 
 bool EditorApplication::CanSave() const
 {
-	return worldSession.GetPlayState() == EditorPlayState::Editing && !worldSession.GetLevelPath().empty();
+	return worldSession->GetPlayState() == EditorPlayState::Editing && !worldSession->GetLevelPath().empty();
 }
 
 void EditorApplication::DrawMainMenuBar()
@@ -626,8 +620,8 @@ void EditorApplication::DrawMainMenuBar()
 
 	// 메뉴 막대 안의 Separator는 세로 줄로 그려진다. 이름에 %가 있어도 형식 문자로 읽지 않게 인자로 넘긴다.
 	ImGui::Separator();
-	const std::string levelName = MakeLevelDisplayName(worldSession.GetLevelPath());
-	ImGui::TextDisabled("%s%s", levelName.c_str(), worldSession.HasUnsavedChanges() ? "*" : "");
+	const std::string levelName = MakeLevelDisplayName(worldSession->GetLevelPath());
+	ImGui::TextDisabled("%s%s", levelName.c_str(), worldSession->HasUnsavedChanges() ? "*" : "");
 
 	ImGui::EndMainMenuBar();
 }
@@ -642,21 +636,21 @@ void EditorApplication::ProcessSaveRequest()
 bool EditorApplication::SaveCurrentLevel()
 {
 	// 세션도 거절하지만, 원인을 알 수 있도록 먼저 안내한다.
-	if (worldSession.GetPlayState() != EditorPlayState::Editing)
+	if (worldSession->GetPlayState() != EditorPlayState::Editing)
 	{
 		Log::Write(LogLevel::Error, "Editor", "Stop play before saving the map");
 		return false;
 	}
-	if (worldSession.GetLevelPath().empty())
+	if (worldSession->GetLevelPath().empty())
 	{
 		Log::Write(LogLevel::Error, "Editor", "This map was not opened from a file, so there is nowhere to save it");
 		return false;
 	}
 
-	const std::u8string pathText = worldSession.GetLevelPath().generic_u8string();
+	const std::u8string pathText = worldSession->GetLevelPath().generic_u8string();
 	const std::string pathString(pathText.begin(), pathText.end());
 	// 저장 실패의 자세한 이유는 CaptureWorld, CollapsePrefabInstances, SaveLevelFile이 로그로 남긴다.
-	if (!worldSession.SaveLevel())
+	if (!worldSession->SaveLevel())
 	{
 		Log::Write(LogLevel::Error, "Editor", "Could not save map: " + pathString);
 		return false;
@@ -674,19 +668,19 @@ void EditorApplication::ProcessPlayRequest()
 	{
 	case EditorPlayRequest::Play:
 		// 실패 이유는 Capture, Restore가 로그로 남긴다.
-		if (!worldSession.StartPlay(selection))
+		if (!worldSession->StartPlay(selection))
 		{
 			Log::Write(LogLevel::Error, "Editor", "Could not start play");
 		}
 		break;
 	case EditorPlayRequest::Pause:
-		worldSession.SetPaused(true);
+		worldSession->SetPaused(true);
 		break;
 	case EditorPlayRequest::Resume:
-		worldSession.SetPaused(false);
+		worldSession->SetPaused(false);
 		break;
 	case EditorPlayRequest::Stop:
-		worldSession.StopPlay(selection);
+		worldSession->StopPlay(selection);
 		break;
 	}
 }

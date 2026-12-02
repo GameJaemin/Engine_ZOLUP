@@ -13,9 +13,11 @@
 
 #include "IApplication.h"
 #include "ObjectID.h"
+#include "Renderer/SceneRenderRequest.h"
 
 #include <array>
 #include <memory>
+#include <optional>
 #include <string>
 
 class Engine;
@@ -85,7 +87,7 @@ public:
 	bool OnInitialize(Engine& inEngine) override;
 	void OnUpdate(const InputState& input, float deltaTime) override;
 	void OnGui() override;
-	std::optional<SceneRenderRequest> GetRenderRequest() override;
+	std::optional<SceneRenderRequest> GetRenderRequest();
 	void OnShutdown() noexcept override;
 
 private:

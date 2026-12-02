@@ -15,6 +15,7 @@
 #include "Paths.h"
 #include "Renderer/RenderScene.h"
 #include "ThirdPerson/ThirdPersonCharacter.h"
+#include "Viewport.h"
 #include "World.h"
 #include "WorldContext.h"
 
@@ -68,6 +69,10 @@ bool GameApplication::OnInitialize(Engine& inEngine)
 	gameContext = &engine->CreateWorldContext();
 	gameContext->SetWorld(std::make_unique<World>());
 	World& world = *gameContext->GetWorld();
+
+	// 창 전체에 게임 World를 활성 카메라로 그린다. 뷰포트는 엔진이 소유한다.
+	Viewport& viewport = engine->AddViewport(std::make_unique<Viewport>());
+	viewport.SetWorldContext(gameContext);
 	constexpr std::string_view startupLevelPath = "Game/Content/Maps/BistroMap.json";
 	constexpr std::string_view spawnCameraName = "BistroCamera";
 	std::filesystem::path levelPath;
@@ -131,33 +136,11 @@ void GameApplication::OnUpdate(const InputState& input, float deltaTime)
 			engine->SetCursorVisible(false);
 		}
 	}
-	World& world = *gameContext->GetWorld();
-	// 월드의 자동 Tick 뒤에 이동 -> 포즈 -> 카메라를 한 번 적용한다.
-	world.GetInputDispatcher().Dispatch(input, deltaTime);
-	world.Tick(deltaTime);
+	// World 갱신은 엔진이 OnUpdate 뒤에 한다. 여기서는 그 전에 캐릭터의 이동, 포즈 선택, 카메라를 적용한다.
 	if (thirdPerson)
 	{
 		thirdPerson->Update(input, deltaTime, cursorCaptured && !justCaptured);
 	}
-	world.DestroyPendingGameObjects();
-	if (!world.GetPhysicsScene().Update(deltaTime))
-	{
-		Log::Write(LogLevel::Warning, "Physics", "Failed to update game physics");
-	}
-}
-
-std::optional<SceneRenderRequest> GameApplication::GetRenderRequest()
-{
-	World& world = *gameContext->GetWorld();
-	const CameraComponent* camera = world.GetActiveCamera();
-	if (camera == nullptr) { return std::nullopt; }
-
-	CameraViewInfo cameraViewInfo;
-	if (!camera->GetCameraViewInfo(cameraViewInfo)) { return std::nullopt; }
-
-	SceneRenderRequest request{ world.GetRenderScene(), cameraViewInfo, nullptr, camera->GetSaturation() };
-	request.postProcessPasses = camera->MakePostProcessPasses();
-	return request;
 }
 
 void GameApplication::OnShutdown() noexcept

@@ -18,6 +18,7 @@ namespace Hakko
 }
 
 class IApplication;
+class Viewport;
 class WorldContext;
 
 /**
@@ -58,6 +59,9 @@ public:
 	 */
 	void SetCursorVisible(bool visible);
 
+
+
+
 	/**
 	 * 프레임 루프 종료를 요청한다. 거절되지 않으며, 루프가 다음 프레임을 시작하기 전에 끝내고 정상 종료 코드 0으로 정리한다.
 	 * 메인 스레드에서 OnInitialize부터 OnShutdown까지 호출할 수 있다.
@@ -73,6 +77,9 @@ public:
 	/** context와 그 안의 World를 파괴한다. context는 이 Engine이 만든 것이어야 한다. */
 	void DestroyWorldContext(WorldContext& context);
 
+	/** viewport의 소유권을 받아 프레임마다 그린다. 반환 참조는 Shutdown까지 유효하다. OnInitialize부터 OnShutdown까지 메인 스레드에서 사용한다. */
+	Viewport& AddViewport(std::unique_ptr<Viewport> viewport);
+
 private:
 	/**
 	 * 엔진 컴포넌트 타입, Jolt 및 오디오를 초기화한 뒤 창, (enableGui면 ImGui), DataHub와 렌더러를 준비하고 방향광 섀도 맵을 등록한다.
@@ -81,6 +88,10 @@ private:
 	 */
 	bool Initialize(bool enableGui);
 	int RunFrameLoop(IApplication& application);
+	/** 칸마다 창 입력을 건네고, 처음이면 플레이를 시작한 뒤 한 프레임을 갱신한다. */
+	void UpdateWorldContexts(float deltaSeconds);
+	/** 모든 칸의 World에 플레이 끝을 알린다. 앱이 정리되기 전에 호출한다. */
+	void EndPlayWorldContexts();
 	bool Shutdown();
 
 private:
@@ -102,6 +113,9 @@ private:
 
 	// 앱이 요청해 만든 World 칸이다. 칸 주소가 바뀌지 않도록 unique_ptr로 둔다. Shutdown에서 렌더러 정리 전에 비운다.
 	std::vector<std::unique_ptr<WorldContext>> worldContexts;
+
+	// 앱이 넘긴 뷰포트다. 칸을 가리키므로 Shutdown에서 칸보다 먼저 비운다.
+	std::vector<std::unique_ptr<Viewport>> viewports;
 
 	// 초기화에 성공한 렌더러만 소유한다. nullptr이면 Finalize할 렌더러가 없다.
 	std::unique_ptr<Hakko::D3D12Renderer> renderer;
