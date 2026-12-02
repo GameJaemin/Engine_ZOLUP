@@ -41,6 +41,14 @@ void WidgetLayer::Layout(const Geometry& rootGeometry)
 	}
 }
 
+void WidgetLayer::Paint(WidgetDrawList& drawList) const
+{
+	for (const std::unique_ptr<Widget>& rootWidget : rootWidgets)
+	{
+		rootWidget->Paint(drawList);
+	}
+}
+
 Widget& WidgetLayer::GetRootWidgetAt(std::size_t index)
 {
 	assert(index < rootWidgets.size() && "최상위 위젯 index가 범위를 벗어났다.");

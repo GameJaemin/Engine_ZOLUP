@@ -2,6 +2,7 @@
 
 #include "Core/Math/Vector2.h"
 #include "UI/Geometry.h"
+#include "UI/WidgetDrawList.h"
 
 #include <cstddef>
 #include <vector>
@@ -78,4 +79,13 @@ private:
 
 	// 마지막 Layout 결과다. 입력 판정과 그리기가 읽는다.
 	Geometry cachedGeometry;
+
+	// 그리기
+public:
+	/** 이 위젯과 자손의 그리기 요소를 아래에서 위 순서로 drawList 뒤에 넣는다. Layout 뒤에 루트 위젯에 호출한다. */
+	void Paint(WidgetDrawList& drawList) const;
+
+protected:
+	/** 이 위젯 자신의 그리기 요소를 drawList 뒤에 넣는다. 자식은 넣지 않는다. 자리는 GetCachedGeometry로 읽는다. */
+	virtual void PaintSelf(WidgetDrawList&) const {}
 };

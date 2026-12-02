@@ -46,6 +46,12 @@ public:
 	/** 위젯 기준 단위의 크기다. */
 	const Vector2& GetLocalSize() const { return localSize; }
 
+	/** 절대 좌표에서의 왼쪽 위다. */
+	Vector2 GetAbsolutePosition() const;
+
+	/** 절대 좌표에서의 크기다. 위젯 기준 크기에 배율을 곱한 값이다. */
+	Vector2 GetAbsoluteSize() const;
+
 	/** 절대 좌표의 점이 이 위젯 영역 안이면 true다. 왼쪽과 위 경계는 포함하고 오른쪽과 아래 경계는 제외한다. */
 	bool IsUnderLocation(const Vector2& absolutePoint) const;
 

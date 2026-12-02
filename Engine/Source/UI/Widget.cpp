@@ -64,3 +64,15 @@ void Widget::Layout(const Geometry& allottedGeometry)
 		GetChildAt(index).Layout(childGeometries[index]);
 	}
 }
+
+void Widget::Paint(WidgetDrawList& drawList) const
+{
+	// 먼저 넣은 요소가 아래에 깔리므로 자신을 넣은 뒤 자식을 넣는다.
+	PaintSelf(drawList);
+
+	const std::size_t childCount = GetChildCount();
+	for (std::size_t index = 0; index < childCount; ++index)
+	{
+		GetChildAt(index).Paint(drawList);
+	}
+}

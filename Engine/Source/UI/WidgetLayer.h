@@ -1,5 +1,7 @@
 #pragma once
 
+#include "UI/WidgetDrawList.h"
+
 #include <cstddef>
 #include <memory>
 #include <vector>
@@ -30,6 +32,9 @@ public:
 
 	/** 모든 최상위 위젯을 rootGeometry 영역 전체에 배치한다. 위젯마다 Prepass 뒤 Layout한다. */
 	void Layout(const Geometry& rootGeometry);
+
+	/** 모든 최상위 위젯의 그리기 요소를 아래에서 위 순서로 drawList 뒤에 넣는다. Layout 뒤에 호출한다. */
+	void Paint(WidgetDrawList& drawList) const;
 
 	std::size_t GetRootWidgetCount() const { return rootWidgets.size(); }
 
