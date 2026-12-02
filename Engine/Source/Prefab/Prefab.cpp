@@ -35,6 +35,9 @@
 
 namespace
 {
+	// glTF Prefab의 루트 객체를 가리키는 하위 이름이다. '#'로 시작해 파일의 노드 이름과 겹치지 않는다.
+	constexpr std::string_view ModelRootSubAssetName = "#root";
+
 	void LogPrefabFileError(std::string_view context, std::string_view reason)
 	{
 		Log::Write(LogLevel::Error, "Prefab", std::format("{}: {}", context, reason));
@@ -132,8 +135,9 @@ namespace
 	 */
 	GameObjectSnapshot* FindPrefabTargetObject(PrefabInstanceObjects& instance, const Prefab& prefab, ObjectID targetObjectID, std::string_view targetName, std::string_view entryContext)
 	{
-		// 1) 원본 Prefab에서 대상을 찾고 이름을 확인한다. glTF를 다시 내보내 노드 순서가 바뀌면 같은 원본 ID가 다른 노드를 가리킬 수 있기 때문이다.
-		//    이름이 다르면 조용히 다른 객체를 고치지 않고 경고로 드러낸다.
+		// 1) 원본 Prefab에서 대상을 찾고 이름을 확인한다. 원본 객체의 이름이 저장할 때와 다르면 조용히 다른 객체를 고치지 않고 경고로 드러낸다.
+		//    glTF 노드 중 이름에 '|'나 '#'가 든 것은 순서로 원본 ID가 정해져 같은 ID가 다른 노드를 가리킬 수 있다.
+		//    이름 없는 노드는 객체 이름이 모두 같아 이 확인으로 드러나지 않는다.
 		const auto source = std::find_if(prefab.objects.begin(), prefab.objects.end(), [targetObjectID](const GameObjectSnapshot& object) { return object.objectID == targetObjectID; });
 		if (source == prefab.objects.end())
 		{
@@ -775,17 +779,17 @@ std::optional<Prefab> CreateModelPrefab(const std::shared_ptr<const Model>& mode
 	std::optional<Prefab> prefab = CreatePrefabFromWorld(builder, *root);
 	if (!prefab.has_value()) { return std::nullopt; }
 
-	// 임시 World가 뽑은 무작위 ID를 모델 경로와 노드 번호로 정한 원본 ID로 바꾼다.
+	// 임시 World가 뽑은 무작위 ID를 모델 경로와 노드의 하위 이름으로 정한 원본 ID로 바꾼다.
 	// 불러올 때마다 같은 원본 ID가 나와야 인스턴스와 Override가 Prefab 안 객체를 가리킬 수 있다.
 	// 경로는 대소문자를 맞춘 키를 써서, 같은 모델을 다른 대소문자로 적어도 같은 ID가 나오게 한다.
 	const std::string modelKey = Paths::MakeAssetKey(model->GetPath());
 	std::unordered_map<ObjectID, ObjectID> sourceIDs;
-	sourceIDs.emplace(root->GetObjectID(), ObjectID::CreateFromName(std::format("{}|root", modelKey)));
+	sourceIDs.emplace(root->GetObjectID(), ObjectID::CreateFromName(Paths::MakeSubAssetPath(modelKey, ModelRootSubAssetName)));
 	for (std::size_t i = 0; i < nodeObjects.size(); ++i)
 	{
 		if (nodeObjects[i] != nullptr)
 		{
-			sourceIDs.emplace(nodeObjects[i]->GetObjectID(), ObjectID::CreateFromName(std::format("{}|node{}", modelKey, i)));
+			sourceIDs.emplace(nodeObjects[i]->GetObjectID(), ObjectID::CreateFromName(Paths::MakeSubAssetPath(modelKey, model->sceneNodes[i].subAssetName)));
 		}
 	}
 

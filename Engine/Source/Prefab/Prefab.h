@@ -34,7 +34,7 @@ struct PrefabObjectOwner
 /**
  * Prefab 하나의 완성된 객체 상태다. objects의 ID는 이 Prefab 안에서만 쓰는 원본 ID이며, 원본 ID를 그대로 World에 등록하지 않는다.
  * 놓거나 펼칠 때 사본의 루트는 인스턴스 ID를, 나머지는 "그 객체를 직접 소유한 인스턴스의 ID|그 인스턴스 원본 안의 ID"의 해시를 받는다.
- * glTF에서 만든 Prefab의 원본 ID는 모델 경로와 노드 번호로 정해져 불러올 때마다 같다.
+ * glTF에서 만든 Prefab의 원본 ID는 모델 경로와 노드의 하위 이름(GLTFSceneNode::subAssetName)으로 정해져 불러올 때마다 같다.
  */
 struct Prefab
 {

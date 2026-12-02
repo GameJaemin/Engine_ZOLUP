@@ -827,7 +827,7 @@ struct ContentSceneIntegrationTests final : IApplication
 			PostQuitMessage(failures ? 1 : 0);
 		}
 	}
-	std::optional<SceneRenderRequest> GetRenderRequest() override { return prototype.GetRenderRequest(); }
+	std::optional<SceneRenderRequest> GetRenderRequest() { return prototype.GetRenderRequest(); }
 	void OnGui() override
 	{
 		if (frame >= 3)

@@ -5,6 +5,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 /** 자산 파일 경로와 조회 키를 다룬다. */
 namespace Paths
@@ -44,6 +45,16 @@ namespace Paths
 
 	/** 마지막 구분 기호로 파일 경로와 하위 이름을 나눈다. 구분 기호가 없으면(파일 하나가 에셋 하나) nullopt를 반환한다. */
 	std::optional<std::pair<std::string_view, std::string_view>> SplitSubAssetPath(std::string_view path);
+
+	// 엔진이 만든 하위 이름에 쓰는 글자다. "#3"은 이름 없는 3번, "Arm#2"는 Arm이라는 이름의 둘째다.
+	inline constexpr char SubAssetNumberMarker = '#';
+
+	/**
+	 * 파일 안 에셋들의 이름을 받아 같은 순서로 하위 이름을 만든다. 메시끼리, 재질끼리처럼 같은 종류의 이름만 넘긴다.
+	 * 이름이 처음 나오면 이름 그대로, 다시 나오면 "이름#순서"(2부터)다.
+	 * 비었거나 '|' 또는 '#'가 든 이름은 쓰지 않고 "#번호"(names 안의 위치, 0부터)로 만든다. 대소문자가 다르면 다른 이름이다.
+	 */
+	std::vector<std::string> MakeSubAssetNames(const std::vector<std::string>& names);
 
 	/**
 	 * 확장자를 뺀 파일 또는 폴더 이름 하나를 검사한다. 문제가 있으면 창에 보일 영어 이유를, 없으면 nullptr를 반환한다.

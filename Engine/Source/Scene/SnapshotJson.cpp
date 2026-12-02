@@ -163,11 +163,7 @@ namespace
 		}
 		out.SetObject();
 		out.AddMember("path", MakeString(saved->path, allocator), allocator);
-		// name은 파일 안의 에셋('|'가 있는 경로)만, format은 텍스처만 쓴다.
-		if (!saved->name.empty())
-		{
-			out.AddMember("name", MakeString(saved->name, allocator), allocator);
-		}
+		// format은 텍스처만 쓴다.
 		if (saved->textureFormat != TextureFormat::Unknown)
 		{
 			out.AddMember("format", rapidjson::StringRef(ToTextureFormatName(saved->textureFormat)), allocator);
@@ -220,7 +216,7 @@ namespace
 		return transform;
 	}
 
-	/** 에셋 참조 객체를 읽는다. path는 필수이고 name과 format은 선택이며, 그 밖의 항목이 있으면 실패한다. */
+	/** 에셋 참조 객체를 읽는다. path는 필수이고 format은 선택이며, 그 밖의 항목이 있으면 실패한다. */
 	std::optional<AssetReference> ReadAssetReference(const rapidjson::Value& json, std::type_index assetType, AssetManager& assets, std::string_view context)
 	{
 		if (json.IsNull()) { return AssetReference(assetType); }
@@ -238,10 +234,6 @@ namespace
 			{
 				saved.path = text;
 				hasPath = true;
-			}
-			else if (key == "name")
-			{
-				saved.name = text;
 			}
 			else if (key == "format")
 			{

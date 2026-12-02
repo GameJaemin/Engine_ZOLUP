@@ -23,7 +23,6 @@
 
 #include <array>
 #include <cassert>
-#include <charconv>
 #include <cmath>
 #include <cstddef>
 #include <filesystem>
@@ -62,13 +61,19 @@ namespace
 		return std::string(imagePathUtf8.begin(), imagePathUtf8.end());
 	}
 
-	/** 표시 전체가 십진 숫자면 그 값을, 비었거나 숫자 뒤에 다른 글자가 있으면 nullopt를 반환한다. */
-	std::optional<std::size_t> ParseSubAssetIndex(std::string_view label)
+	// 재질을 지정하지 않은 메시가 쓰는 기본 재질의 하위 이름이다. '#'로 시작해 파일의 재질 이름과 겹치지 않는다.
+	constexpr std::string_view DefaultMaterialSubAssetName = "#default";
+
+	/** assets에서 경로의 하위 이름이 subAssetName인 에셋을 찾는다. 없으면 nullptr를 반환한다. */
+	template <typename T>
+	std::shared_ptr<const T> FindSubAsset(const std::vector<std::shared_ptr<const T>>& assets, std::string_view subAssetName)
 	{
-		std::size_t index = 0;
-		const auto [end, error] = std::from_chars(label.data(), label.data() + label.size(), index);
-		if (error != std::errc() || end != label.data() + label.size()) { return std::nullopt; }
-		return index;
+		for (const std::shared_ptr<const T>& asset : assets)
+		{
+			const std::optional<std::pair<std::string_view, std::string_view>> parts = Paths::SplitSubAssetPath(asset->GetPath());
+			if (parts.has_value() && parts->second == subAssetName) { return asset; }
+		}
+		return nullptr;
 	}
 
 	// 저장소 루트 기준 경로를 정리한 절대 경로와 캐시 키다.
@@ -92,14 +97,11 @@ namespace
 		return ResolvedAssetPath{ std::move(absolutePath), std::move(cacheKey) };
 	}
 
-	/** model에서 하위 이름이 가리키는 재질을 고른다. "default"는 기본 재질, 십진 숫자는 그 번호의 재질이다. 없으면 로그 없이 nullptr를 반환한다. */
-	std::shared_ptr<const Material> SelectModelMaterial(const Model& model, std::string_view label)
+	/** model에서 하위 이름이 가리키는 재질을 고른다. "#default"는 기본 재질이다. 없으면 로그 없이 nullptr를 반환한다. */
+	std::shared_ptr<const Material> SelectModelMaterial(const Model& model, std::string_view subAssetName)
 	{
-		if (label == "default") { return model.defaultMaterial; }
-
-		const std::optional<std::size_t> index = ParseSubAssetIndex(label);
-		if (!index.has_value() || *index >= model.materials.size()) { return nullptr; }
-		return model.materials[*index];
+		if (subAssetName == DefaultMaterialSubAssetName) { return model.defaultMaterial; }
+		return FindSubAsset(model.materials, subAssetName);
 	}
 }
 
@@ -155,12 +157,12 @@ std::shared_ptr<const Model> AssetManager::LoadModel(std::string_view relativePa
 	Model model(std::string(modelNameUtf8.begin(), modelNameUtf8.end()), modelPath);
 
 	// 메시는 만든 뒤 바꿀 수 없으므로, 메시에 넣을 재질을 먼저 만든다.
-	// glTF 재질마다 "파일경로|번호" 경로의 Material을 만든다. 텍스처 경로의 기준은 모델 파일이 있는 폴더다.
+	// glTF 재질마다 "파일경로|하위이름" 경로의 Material을 만든다. 텍스처 경로의 기준은 모델 파일이 있는 폴더다.
 	const std::filesystem::path modelDirectory = assetPath.parent_path();
 	model.materials.reserve(gltfModel.materials.size());
 	for (std::size_t i = 0; i < gltfModel.materials.size(); ++i)
 	{
-		std::shared_ptr<const Material> material = CreateMaterial(gltfModel.materials[i], modelDirectory, Paths::MakeSubAssetPath(modelPath, std::to_string(i)));
+		std::shared_ptr<const Material> material = CreateMaterial(gltfModel.materials[i], modelDirectory, Paths::MakeSubAssetPath(modelPath, gltfModel.materials[i].subAssetName));
 		if (material == nullptr)
 		{
 			Log::Write(LogLevel::Error, "AssetManager", "Failed to create material for model: " + std::string(relativePath));
@@ -175,8 +177,8 @@ std::shared_ptr<const Model> AssetManager::LoadModel(std::string_view relativePa
 	{
 		StaticMesh& source = gltfModel.meshes[i];
 
-		// 경로는 만든 뒤 바꿀 수 없으므로, 이름과 "파일경로|번호" 경로로 메시를 새로 만든다.
-		StaticMesh meshData(source.GetName(), Paths::MakeSubAssetPath(modelPath, std::to_string(i)));
+		// 경로는 만든 뒤 바꿀 수 없으므로, 이름과 "파일경로|하위이름" 경로로 메시를 새로 만든다.
+		StaticMesh meshData(source.GetName(), Paths::MakeSubAssetPath(modelPath, gltfModel.meshSubAssetNames[i]));
 
 		// 정점, 인덱스와 정점별 뼈 가중치는 복사하지 않고 옮겨 담는다.
 		meshData.vertices = std::move(source.vertices);
@@ -185,7 +187,7 @@ std::shared_ptr<const Model> AssetManager::LoadModel(std::string_view relativePa
 
 		// 메시의 재질을 정한다. 재질 번호는 로더가 범위를 확인했다.
 		// 재질이 없는 메시는 glTF 기본 재질을 쓰며, MaterialParameters의 기본값(흰색, 금속성 1, 거칠기 1, 텍스처 없음)이 이와 같다.
-		// 기본 재질은 필요할 때 한 번만 "파일경로|default" 경로로 만들어 공유한다.
+		// 기본 재질은 필요할 때 한 번만 "파일경로|#default" 경로로 만들어 공유한다.
 		const std::optional<std::size_t>& materialIndex = gltfModel.meshMaterials[i];
 		if (materialIndex.has_value())
 		{
@@ -193,7 +195,7 @@ std::shared_ptr<const Model> AssetManager::LoadModel(std::string_view relativePa
 		}
 		else
 		{
-			if (model.defaultMaterial == nullptr) { model.defaultMaterial = std::make_shared<const Material>("DefaultMaterial", Paths::MakeSubAssetPath(modelPath, "default"), MaterialParameters{}); }
+			if (model.defaultMaterial == nullptr) { model.defaultMaterial = std::make_shared<const Material>("DefaultMaterial", Paths::MakeSubAssetPath(modelPath, DefaultMaterialSubAssetName), MaterialParameters{}); }
 			meshData.material = model.defaultMaterial;
 		}
 
@@ -205,8 +207,8 @@ std::shared_ptr<const Model> AssetManager::LoadModel(std::string_view relativePa
 	{
 		AnimationClip& source = gltfModel.animations[i];
 
-		// 경로는 만든 뒤 바꿀 수 없으므로, 이름과 "파일경로|번호" 경로로 클립을 새로 만든다.
-		AnimationClip clip(source.GetName(), Paths::MakeSubAssetPath(modelPath, std::to_string(i)));
+		// 경로는 만든 뒤 바꿀 수 없으므로, 이름과 "파일경로|하위이름" 경로로 클립을 새로 만든다.
+		AnimationClip clip(source.GetName(), Paths::MakeSubAssetPath(modelPath, gltfModel.animationSubAssetNames[i]));
 
 		// 트랙은 복사하지 않고 옮겨 담는다.
 		clip.tracks = std::move(source.tracks);
@@ -242,14 +244,9 @@ std::shared_ptr<const StaticMesh> AssetManager::LoadStaticMesh(std::string_view 
 	const std::shared_ptr<const Model> model = LoadModel(parts->first);
 	if (model == nullptr) { return nullptr; }
 
-	const std::optional<std::size_t> index = ParseSubAssetIndex(parts->second);
-	if (!index.has_value() || *index >= model->meshes.size())
-	{
-		Log::Write(LogLevel::Error, "AssetManager", "Invalid mesh path: " + std::string(path));
-		return nullptr;
-	}
-
-	return model->meshes[*index];
+	std::shared_ptr<const StaticMesh> mesh = FindSubAsset(model->meshes, parts->second);
+	if (mesh == nullptr) { Log::Write(LogLevel::Error, "AssetManager", "Invalid mesh path: " + std::string(path)); }
+	return mesh;
 }
 
 std::shared_ptr<const Material> AssetManager::LoadMaterial(std::string_view path)
@@ -265,7 +262,7 @@ std::shared_ptr<const Material> AssetManager::LoadMaterial(std::string_view path
 	std::shared_ptr<const Material> material = SelectModelMaterial(*model, parts->second);
 	if (material == nullptr)
 	{
-		const std::string_view reason = parts->second == "default" ? "Model has no default material: " : "Invalid material path: ";
+		const std::string_view reason = parts->second == DefaultMaterialSubAssetName ?"Model has no default material: " : "Invalid material path: ";
 		Log::Write(LogLevel::Error, "AssetManager", std::string(reason) + std::string(path));
 	}
 	return material;
@@ -337,6 +334,7 @@ std::shared_ptr<const Material> AssetManager::LoadMaterialFile(std::string_view 
 	if (definition.baseColorAlpha.has_value()) { parameters.baseColorAlpha = *definition.baseColorAlpha; }
 	if (definition.roughness.has_value()) { parameters.roughness = *definition.roughness; }
 	if (definition.metallic.has_value()) { parameters.metallic = *definition.metallic; }
+
 
 	// 경로는 LoadTexture2D처럼 요청 경로를 정리한 값이다. 이름은 파일 이름에서 확장자를 뺀 부분이다.
 	const std::filesystem::path requestedPath = std::filesystem::path(std::u8string(relativePath.begin(), relativePath.end())).lexically_normal();

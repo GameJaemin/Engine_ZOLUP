@@ -58,12 +58,10 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/Meshes/RiggedSimple/RiggedSimple.gltf|0",
-							"name": "Cylinder"
+							"path": "Game/Content/Meshes/RiggedSimple/RiggedSimple.gltf|Cylinder"
 						},
 						"material": {
-							"path": "Game/Content/Meshes/RiggedSimple/RiggedSimple.gltf|0",
-							"name": "Material_001-effect"
+							"path": "Game/Content/Meshes/RiggedSimple/RiggedSimple.gltf|Material_001-effect"
 						}
 					}
 				}, {

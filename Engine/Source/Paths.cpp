@@ -2,7 +2,10 @@
 
 #include <Windows.h>
 
+#include <cstddef>
+#include <format>
 #include <string>
+#include <unordered_map>
 
 bool Paths::GetRootDirectory(std::filesystem::path& outPath)
 {
@@ -106,6 +109,32 @@ std::optional<std::pair<std::string_view, std::string_view>> Paths::SplitSubAsse
 	const std::size_t separator = path.rfind(SubAssetSeparator);
 	if (separator == std::string_view::npos) { return std::nullopt; }
 	return std::pair{ path.substr(0, separator), path.substr(separator + 1) };
+}
+
+std::vector<std::string> Paths::MakeSubAssetNames(const std::vector<std::string>& names)
+{
+	std::vector<std::string> subAssetNames;
+	subAssetNames.reserve(names.size());
+
+	// 이름마다 지금까지 나온 횟수다. 키는 names의 문자열을 가리키며 names는 이 함수 안에서 바뀌지 않는다.
+	std::unordered_map<std::string_view, std::size_t> nameCounts;
+	for (std::size_t i = 0; i < names.size(); ++i)
+	{
+		const std::string& name = names[i];
+
+		// 구분 글자가 든 이름을 그대로 쓰면 경로를 나누거나 엔진이 만든 하위 이름과 구별할 수 없다.
+		const bool isUsable = !name.empty() && name.find(SubAssetSeparator) == std::string::npos && name.find(SubAssetNumberMarker) == std::string::npos;
+		if (!isUsable)
+		{
+			subAssetNames.push_back(std::format("{}{}", SubAssetNumberMarker, i));
+			continue;
+		}
+
+		const std::size_t count = ++nameCounts[name];
+		subAssetNames.push_back(count == 1 ? name : std::format("{}{}{}", name, SubAssetNumberMarker, count));
+	}
+
+	return subAssetNames;
 }
 
 const char* Paths::FindFileNameProblem(std::string_view name)

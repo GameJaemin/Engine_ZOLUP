@@ -10,7 +10,7 @@ public:
 	/**
 	 * UTF-8 이름과 저장소 루트 기준 상대 경로를 보관한다. 이름은 중복될 수 있다.
 	 * 파일 없이 생성한 에셋은 빈 경로를 사용한다. 경로 정규화와 파일 로딩은 호출하는 쪽에서 처리한다.
-	 * 파일 안의 일부인 에셋은 "파일경로|번호" 또는 "파일경로|default" 모양이라 실제 파일 경로가 아니다(Paths::SplitSubAssetPath).
+	 * 파일 안의 일부인 에셋은 "파일경로|하위이름" 모양이라 실제 파일 경로가 아니다(Paths::SplitSubAssetPath).
 	 * 코드가 합성한 텍스처(ORM, 발광)도 파일에서 다시 만들 수 없어 빈 경로를 쓴다.
 	 */
 	Asset(std::string newName, std::string newPath);

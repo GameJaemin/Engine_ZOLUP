@@ -35,22 +35,22 @@ class Model : public Asset
 public:
 	/**
 	 * 파일 이름에서 확장자를 뺀 UTF-8 이름과 저장소 루트 기준 UTF-8 상대 경로(구분자 /)를 받는다.
-	 * 경로는 메시와 클립 경로의 "|번호" 앞부분과 같으며, AssetManager의 캐시 키(정규화한 절대 경로로 만든 키)와는 다르다.
+	 * 경로는 메시와 클립 경로의 "|하위이름" 앞부분과 같으며, AssetManager의 캐시 키(정규화한 절대 경로로 만든 키)와는 다르다.
 	 */
 	Model(std::string newName, std::string newPath);
 
 public:
-	// glTF meshes 번호 순서다. 각 경로는 "파일경로|번호"이며, 이 경로로 같은 메시를 다시 얻고 저장한다.
+	// glTF meshes 번호 순서다. 각 경로는 "파일경로|하위이름"(Paths::MakeSubAssetNames)이며, 이 경로로 같은 메시를 다시 얻고 저장한다.
 	// 각 메시의 material은 nullptr가 아니며 materials나 defaultMaterial의 객체를 함께 가리킨다. 같은 재질을 쓰는 메시끼리 같은 객체를 공유한다.
 	std::vector<std::shared_ptr<const StaticMesh>> meshes;
-	// glTF 파일의 재질 목록과 같은 순서다. i번 재질의 경로는 "파일경로|i"다. 어느 메시도 쓰지 않는 재질도 들어 있다.
+	// glTF 파일의 재질 목록과 같은 순서다. 각 경로는 "파일경로|하위이름"이다. 어느 메시도 쓰지 않는 재질도 들어 있다.
 	std::vector<std::shared_ptr<const Material>> materials;
-	// 재질을 지정하지 않은 메시가 쓰는 glTF 기본 재질(흰색, 금속성 1, 거칠기 1)이다. 경로는 "파일경로|default"다.
+	// 재질을 지정하지 않은 메시가 쓰는 glTF 기본 재질(흰색, 금속성 1, 거칠기 1)이다. 경로는 "파일경로|#default"다.
 	// 그런 메시가 없으면 nullptr이다.
 	std::shared_ptr<const Material> defaultMaterial;
 	// glTF nodes 번호 순서다. 각 노드의 mesh 번호로 meshes를 찾는다.
 	std::vector<GLTFSceneNode> sceneNodes;
-	// glTF animations 번호 순서다. 각 경로는 "파일경로|번호"다. 클립의 node 번호로 sceneNodes를 찾는다.
+	// glTF animations 번호 순서다. 각 경로는 "파일경로|하위이름"이다. 클립의 node 번호로 sceneNodes를 찾는다.
 	std::vector<std::shared_ptr<const AnimationClip>> animations;
 	// glTF skins 번호 순서다. sceneNodes의 skin 번호로 찾고, 각 스킨의 joints는 sceneNodes 번호다.
 	std::vector<std::shared_ptr<const Skin>> skins;
@@ -94,16 +94,16 @@ public:
 	std::shared_ptr<const Model> LoadModel(std::string_view relativePath);
 
 	/**
-	 * "모델경로|번호" 경로의 메시를 돌려준다. 모델을 아직 불러오지 않았으면 불러온다.
-	 * 모델을 불러오지 못하거나, 경로 형식이 틀리거나, 번호가 범위를 벗어나면 로그를 남기고 nullptr를 반환한다.
+	 * "모델경로|하위이름" 경로의 메시를 돌려준다. 모델을 아직 불러오지 않았으면 불러온다.
+	 * 모델을 불러오지 못하거나, 경로 형식이 틀리거나, 그 하위 이름의 메시가 없으면 로그를 남기고 nullptr를 반환한다.
 	 */
 	[[nodiscard]] std::shared_ptr<const StaticMesh> LoadStaticMesh(std::string_view path);
 
 	/**
-	 * "모델경로|번호" 또는 "모델경로|default" 경로의 모델 재질을 돌려준다.
+	 * "모델경로|하위이름" 또는 "모델경로|#default"(기본 재질) 경로의 모델 재질을 돌려준다.
 	 * 하위 이름이 없는 경로는 재질 파일(.material.json)로 읽는다(LoadMaterialFile 참고).
 	 * 모델이나 텍스처를 아직 불러오지 않았으면 불러온다.
-	 * 모델이나 텍스처를 불러오지 못하거나, 경로 형식이 틀리거나, 번호가 범위를 벗어나거나, 기본 재질을 쓰는 메시가 없으면 로그를 남기고 nullptr를 반환한다.
+	 * 모델이나 텍스처를 불러오지 못하거나, 경로 형식이 틀리거나, 그 하위 이름의 재질이 없거나, 기본 재질을 쓰는 메시가 없으면 로그를 남기고 nullptr를 반환한다.
 	 */
 	[[nodiscard]] std::shared_ptr<const Material> LoadMaterial(std::string_view path);
 

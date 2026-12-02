@@ -14,8 +14,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/Meshes/UtahTeapot/UtahTeapot.gltf|0",
-							"name": "Utah Teapot.001"
+							"path": "Game/Content/Meshes/UtahTeapot/UtahTeapot.gltf|Utah Teapot.001"
 						},
 						"material": {
 							"path": "Game/Content/Materials/CheckerTeapot.material.json"

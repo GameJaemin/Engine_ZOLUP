@@ -17,9 +17,6 @@ struct SavedAssetReference
 	std::string type;
 	// 에셋 경로(Asset::GetPath)의 파일 부분을 디스크의 실제 표기로 바꾼 값이다. 비어 있으면 가리키지 않는 참조다.
 	std::string path;
-	// 파일 안의 에셋(경로에 '|'가 있는 에셋)만 쓰는 에셋의 이름(Asset::GetName)이다. 불러온 에셋의 이름과 다르면 실패해, 다시 내보낸 glTF의 번호가 바뀐 것을 알아챈다.
-	// 파일 하나가 에셋 하나면 이름도 파일 이름에서 나오므로 비워 두고 비교하지 않는다.
-	std::string name;
 	// Texture2D만 쓴다. 같은 파일도 형식이 다르면 다른 Texture2D라서 경로와 함께 정체성이 된다. 다른 타입은 Unknown이다.
 	// TextureCube는 형식과 면 크기가 파일 내용으로 정해져 경로만으로 정체성이 정해진다.
 	TextureFormat textureFormat = TextureFormat::Unknown;
@@ -37,6 +34,6 @@ std::string_view GetSavedAssetTypeName(std::type_index type);
 
 /**
  * 저장한 참조로 에셋을 다시 얻는다. 같은 경로면 AssetManager가 캐시한 같은 객체다. 빈 경로는 가리키지 않는 참조로 성공한다.
- * 타입 이름이 틀리거나, 에셋을 얻지 못하거나, 파일 안의 에셋의 이름이 저장한 이름과 다르면 context와 이유를 로그로 남기고 nullopt를 반환한다.
+ * 타입 이름이 틀리거나 에셋을 얻지 못하면 context와 이유를 로그로 남기고 nullopt를 반환한다.
  */
 [[nodiscard]] std::optional<AssetReference> LoadAssetReference(const SavedAssetReference& saved, AssetManager& assets, std::string_view context);

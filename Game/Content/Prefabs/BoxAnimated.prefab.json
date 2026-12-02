@@ -34,12 +34,10 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/Meshes/BoxAnimated/BoxAnimated.gltf|1",
-							"name": "outer_box"
+							"path": "Game/Content/Meshes/BoxAnimated/BoxAnimated.gltf|outer_box"
 						},
 						"material": {
-							"path": "Game/Content/Meshes/BoxAnimated/BoxAnimated.gltf|1",
-							"name": "outer"
+							"path": "Game/Content/Meshes/BoxAnimated/BoxAnimated.gltf|outer"
 						}
 					}
 				}]
@@ -81,12 +79,10 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/Meshes/BoxAnimated/BoxAnimated.gltf|0",
-							"name": "inner_box"
+							"path": "Game/Content/Meshes/BoxAnimated/BoxAnimated.gltf|inner_box"
 						},
 						"material": {
-							"path": "Game/Content/Meshes/BoxAnimated/BoxAnimated.gltf|0",
-							"name": "inner"
+							"path": "Game/Content/Meshes/BoxAnimated/BoxAnimated.gltf|inner"
 						}
 					}
 				}]

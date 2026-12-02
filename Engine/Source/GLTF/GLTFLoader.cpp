@@ -8,6 +8,7 @@
 #include "GLTFDocument.h"
 #include "Mesh/MeshVertex.h"
 #include "Mesh/StaticMesh.h"
+#include "Paths.h"
 
 #include "rapidjson/document.h"
 
@@ -21,6 +22,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -1595,6 +1597,34 @@ namespace
 
 		return true;
 	}
+
+	/**
+	 * items의 name으로 하위 이름을 만든다(Paths::MakeSubAssetNames). kind는 로그에 쓸 종류 이름(예: "mesh")이다.
+	 * 이름이 있는데 그대로 쓰지 못한 것(겹치거나 '|', '#'가 든 이름)이 있으면 그 개수를 경고로 남긴다.
+	 */
+	template <typename T>
+	std::vector<std::string> MakeDocumentSubAssetNames(const std::filesystem::path& path, std::string_view kind, const std::vector<T>& items)
+	{
+		std::vector<std::string> names;
+		names.reserve(items.size());
+		for (const T& item : items) { names.push_back(item.name); }
+
+		std::vector<std::string> subAssetNames = Paths::MakeSubAssetNames(names);
+
+		// 이런 항목은 순서로 식별되므로, 원본에서 순서가 바뀌면 저장된 참조가 어긋난다.
+		std::size_t changedCount = 0;
+		for (std::size_t i = 0; i < names.size(); ++i)
+		{
+			if (!names[i].empty() && subAssetNames[i] != names[i]) { ++changedCount; }
+		}
+		if (changedCount > 0)
+		{
+			const std::u8string fileName = path.filename().u8string();
+			Log::Write(LogLevel::Warning, "GLTFLoader", std::format("{}: {} {} names are duplicated or contain '|' or '#'; they are identified by order", std::string(fileName.begin(), fileName.end()), changedCount, kind));
+		}
+
+		return subAssetNames;
+	}
 }
 
 bool GLTFLoader::LoadModel(const std::filesystem::path& path, GLTFModel& outModel)
@@ -1610,10 +1640,12 @@ bool GLTFLoader::LoadModel(const std::filesystem::path& path, GLTFModel& outMode
 	// ----------
 	// 재질마다 설명 만들기
 	// ----------
+	const std::vector<std::string> materialSubAssetNames = MakeDocumentSubAssetNames(path, "material", gltfDocument.materials);
 	model.materials.resize(gltfDocument.materials.size());
 	for (std::size_t i = 0; i < gltfDocument.materials.size(); ++i)
 	{
 		if (!ConvertMaterial(gltfDocument, i, model.materials[i])) { return false; }
+		model.materials[i].subAssetName = materialSubAssetNames[i];
 	}
 
 	// ----------
@@ -1621,6 +1653,7 @@ bool GLTFLoader::LoadModel(const std::filesystem::path& path, GLTFModel& outMode
 	// ----------
 	// 이름은 glTF 메시 이름을 쓰고, 비어 있으면 "파일이름_mesh_번호"로 정한다. 경로는 받는 쪽이 정하므로 비워 둔다.
 	const std::u8string fileStem = path.stem().u8string();
+	model.meshSubAssetNames = MakeDocumentSubAssetNames(path, "mesh", gltfDocument.meshes);
 	model.meshes.reserve(gltfDocument.meshes.size());
 	model.meshMaterials.reserve(gltfDocument.meshes.size());
 	for (std::size_t i = 0; i < gltfDocument.meshes.size(); ++i)
@@ -1644,6 +1677,10 @@ bool GLTFLoader::LoadModel(const std::filesystem::path& path, GLTFModel& outMode
 	// 배치표 만들기
 	// ----------
 	if (!ConvertSceneNodes(gltfDocument, model.sceneNodes)) { return false; }
+
+	// 배치표는 glTF nodes와 같은 개수와 순서다.
+	const std::vector<std::string> nodeSubAssetNames = MakeDocumentSubAssetNames(path, "node", gltfDocument.nodes);
+	for (std::size_t i = 0; i < model.sceneNodes.size(); ++i) { model.sceneNodes[i].subAssetName = nodeSubAssetNames[i]; }
 
 	// ----------
 	// 스킨마다 뼈 목록과 역바인드 행렬 만들기
@@ -1680,6 +1717,7 @@ bool GLTFLoader::LoadModel(const std::filesystem::path& path, GLTFModel& outMode
 	// ----------
 	// 이름은 glTF 애니메이션 이름을 쓰고, 비어 있으면 "파일이름_animation_번호"로 정한다. 경로는 받는 쪽이 정하므로 비워 둔다.
 	// 트랙이 남지 않은 애니메이션도 빈 클립으로 남겨 glTF animations 번호 순서를 지킨다.
+	model.animationSubAssetNames = MakeDocumentSubAssetNames(path, "animation", gltfDocument.animations);
 	model.animations.reserve(gltfDocument.animations.size());
 	for (std::size_t i = 0; i < gltfDocument.animations.size(); ++i)
 	{

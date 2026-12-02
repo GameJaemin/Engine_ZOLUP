@@ -31,6 +31,8 @@ struct GLTFSceneNode
 	Transform localTransform;
 	// 사람이 보기 위한 이름
 	std::string name;
+	// 파일 안에서 이 노드를 가리키는 하위 이름이다(Paths::MakeSubAssetNames). 노드끼리 겹치지 않는다.
+	std::string subAssetName;
 };
 
 /**
@@ -68,6 +70,8 @@ struct GLTFModelMaterial
 	float roughness = 1.0f;
 	// 사람이 보기 위한 이름
 	std::string name;
+	// 파일 안에서 이 재질을 가리키는 하위 이름이다(Paths::MakeSubAssetNames). 재질끼리 겹치지 않는다.
+	std::string subAssetName;
 };
 
 /**
@@ -79,12 +83,16 @@ struct GLTFModelMaterial
 struct GLTFModel
 {
 	std::vector<StaticMesh> meshes;
+	// meshes와 같은 순서인 하위 이름이다(Paths::MakeSubAssetNames). 받는 쪽이 메시 경로를 만들 때 쓴다.
+	std::vector<std::string> meshSubAssetNames;
 	std::vector<GLTFModelMaterial> materials;
 	// meshes와 같은 순서이며, 각 메시 첫 프리미티브의 materials 번호다. 없으면 glTF 기본 재질을 쓴다는 뜻이다.
 	std::vector<std::optional<std::size_t>> meshMaterials;
 	std::vector<GLTFSceneNode> sceneNodes;
 	// glTF animations 번호 순서다. 각 클립의 node 번호는 sceneNodes 번호와 같다.
 	std::vector<AnimationClip> animations;
+	// animations와 같은 순서인 하위 이름이다(Paths::MakeSubAssetNames). 받는 쪽이 클립 경로를 만들 때 쓴다.
+	std::vector<std::string> animationSubAssetNames;
 	// glTF skins 번호 순서다. 각 스킨의 joints는 sceneNodes 번호다.
 	std::vector<Skin> skins;
 };

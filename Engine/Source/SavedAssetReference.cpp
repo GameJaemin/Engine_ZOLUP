@@ -116,9 +116,6 @@ std::optional<SavedAssetReference> SaveAssetReference(const AssetReference& refe
 	}
 	saved.path = *diskPath;
 
-	// 파일 안의 번호로 가리키는 에셋만 이름을 남겨, 다시 내보낸 파일에서 번호가 바뀐 것을 알아챈다.
-	// 파일 하나가 에셋 하나면 이름이 파일 이름에서 나오므로 남기지 않는다.
-	if (Paths::SplitSubAssetPath(saved.path).has_value()) { saved.name = asset->GetName(); }
 	if (assetType->type == std::type_index(typeid(Texture2D)))
 	{
 		// AssetReference 생성자가 보장하므로 type이 Texture2D면 asset도 Texture2D다.
@@ -160,13 +157,6 @@ std::optional<AssetReference> LoadAssetReference(const SavedAssetReference& save
 	if (asset == nullptr)
 	{
 		LogFailure(context, std::format("could not load {} '{}'", saved.type, saved.path));
-		return std::nullopt;
-	}
-
-	// 번호로 가리키는 경로는 glTF를 다시 내보내 순서가 바뀌어도 오류 없이 다른 에셋을 얻을 수 있어 이름으로 한 번 더 확인한다.
-	if (Paths::SplitSubAssetPath(saved.path).has_value() && asset->GetName() != saved.name)
-	{
-		LogFailure(context, std::format("{} '{}' name mismatch: saved '{}', loaded '{}'", saved.type, saved.path, saved.name, asset->GetName()));
 		return std::nullopt;
 	}
 
