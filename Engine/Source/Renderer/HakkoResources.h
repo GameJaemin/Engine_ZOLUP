@@ -69,11 +69,4 @@ namespace HakkoResources
 	 * 같은 경로는 등록된 ID를 재사용한다. 성공은 셰이더 컴파일 성공을 뜻하지 않는다. 실패하면 false를 반환하고 출력값은 0이다.
 	 */
 	bool PreparePostProcessShader(const std::string& shaderPath, Hakko::DataHub::DrawPropID& outDrawPropID);
-
-	/**
-	 * DataHub 초기화 후 메인 스레드에서 호출한다. 깊이 검사 없이 그리는 디버그 와이어 그리기 설정을
-	 * 정적 메시용과 스킨 메시용으로 등록하고 ID를 출력한다. 이미 등록돼 있으면 재사용한다.
-	 * 실패하면 false를 반환하고 출력값은 0이다.
-	 */
-	bool PrepareAlwaysVisibleWireframe(Hakko::DataHub::DrawPropID& outStaticID, Hakko::DataHub::DrawPropID& outSkinnedID);
 }

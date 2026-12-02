@@ -424,8 +424,9 @@ int Engine::RunFrameLoop(IApplication& application)
 		Hakko::DataHub::ClearTranslucentDrawRequests();
 		Hakko::DataHub::ClearScreenDrawRequests();
 		Hakko::DataHub::ClearShadowDrawRequests();
-		// 렌더러는 디버그 요청 목록을 스스로 비우지 않으므로 지난 프레임의 와이어가 남지 않게 비운다.
+		// 렌더러는 디버그 요청 목록을 스스로 비우지 않으므로 지난 프레임의 디버그 도형과 외곽선이 남지 않게 비운다.
 		Hakko::DataHub::ClearDebugDrawRequests();
+		Hakko::DataHub::ClearDebugMaskDrawRequests();
 		// 그리기 요청을 비운 뒤에도 남는 깊이 출력과 캐스케이드 범위를 초기화한다.
 		Hakko::DataHub::RTB_SetShadowCascade shadow{};
 		shadow.enable = false;

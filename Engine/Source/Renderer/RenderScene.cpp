@@ -56,32 +56,22 @@ namespace
 		Hakko::DataHub::ClearTranslucentDrawRequests(layer);
 		Hakko::DataHub::ClearShadowDrawRequests(layer);
 		Hakko::DataHub::ClearDebugDrawRequests(layer);
+		Hakko::DataHub::ClearDebugMaskDrawRequests(layer);
 	}
 
-	// 와이어를 덧그릴 컴포넌트와 그 색 데이터 ID다. 컴포넌트 키는 비소유이며 역참조하지 않는다.
-	using MeshWireframeColorIds = std::unordered_map<const StaticMeshComponent*, Hakko::DataHub::DataBoxID>;
+	// 외곽선을 두를 컴포넌트와 그 색 데이터 ID다. 컴포넌트 키는 비소유이며 역참조하지 않는다.
+	using MeshOutlineColorIds = std::unordered_map<const StaticMeshComponent*, Hakko::DataHub::DataBoxID>;
 
-	// 깊이 검사 없이 그리는 와이어 그리기 설정이다. 0이면 준비에 실패해 렌더러 기본 와이어를 쓴다.
-	struct AlwaysVisibleWireframeIds
-	{
-		Hakko::DataHub::DrawPropID staticId = 0;
-		Hakko::DataHub::DrawPropID skinnedId = 0;
-	};
-
-	/** component가 colorIds에 있으면 방금 제출한 request와 같은 메시와 객체 데이터로 와이어 요청을 보낸다. */
+	/** component가 colorIds에 있으면 방금 제출한 request와 같은 메시와 객체 데이터로 외곽선 마스크 요청을 보낸다. */
 	template <typename DrawRequest>
-	void SendMeshWireframe(const DrawRequest& request, const StaticMeshComponent* component, const MeshWireframeColorIds& colorIds, const AlwaysVisibleWireframeIds& wireframeIds, std::uint8_t layer)
+	void SendMeshOutline(const DrawRequest& request, bool isSkinned, const StaticMeshComponent* component, const MeshOutlineColorIds& colorIds, std::uint8_t layer)
 	{
 		const auto found = colorIds.find(component);
 		if (found == colorIds.end()) { return; }
 
-		// MakeDebugRequest가 정적과 스킨 중 맞는 기본 와이어를 고르면, 같은 종류의 깊이 검사 없는 설정으로 바꾼다.
-		Hakko::DataHub::RTB_DrawDebug debug = Hakko::DataHub::MakeDebugRequest(request, found->second);
-		if (wireframeIds.staticId != 0)
-		{
-			debug.drawProp = (debug.drawProp == RESERVED_DRAWPROP_DEBUG_WIRE_SKINNED_ID) ? wireframeIds.skinnedId : wireframeIds.staticId;
-		}
-		Hakko::DataHub::SendRTB(debug, layer);
+		// 직접 만든 그리기 설정에는 짝이 되는 채우기 설정이 없어서 정점 종류에 맞는 기본 채우기 설정을 넘긴다.
+		const Hakko::DataHub::DrawPropID fillDrawPropID = isSkinned ? RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_ID : RESERVED_DRAWPROP_DEBUG_FILL_ID;
+		Hakko::DataHub::SendRTB(Hakko::DataHub::MakeDebugMaskRequest(request, found->second, fillDrawPropID), layer);
 	}
 
 	DirectX::BoundingBox CalculateLocalBounds(const StaticMesh& mesh)
@@ -684,31 +674,28 @@ bool RenderScene::PrepareLocalLights(const CameraViewInfo& cameraViewInfo, const
 
 bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, bool hasDirectionalShadow, const DebugDrawList& debugDraws, std::uint8_t layer)
 {
-	// 와이어 요청은 메인 요청의 객체 데이터와 뼈 행렬을 그대로 써야 하므로 메인 요청을 제출할 때 함께 보낸다.
-	MeshWireframeColorIds wireframeColorIds;
-	for (const DebugDrawList::MeshWireframe& wireframe : debugDraws.meshWireframes)
+	// 외곽선 마스크 요청은 메인 요청의 객체 데이터와 뼈 행렬을 그대로 써야 하므로 메인 요청을 제출할 때 함께 보낸다.
+	MeshOutlineColorIds outlineColorIds;
+	for (const DebugDrawList::MeshOutline& outline : debugDraws.meshOutlines)
 	{
-		if (wireframe.component == nullptr) { continue; }
+		if (outline.component == nullptr) { continue; }
 
-		const Hakko::DataHub::DataBoxID colorId = FindOrAddDebugColorId(wireframe.color);
+		const Hakko::DataHub::DataBoxID colorId = FindOrAddDebugColorId(outline.color);
 		if (colorId == 0)
 		{
 			// 디버그 표시가 실패해도 장면은 그린다.
-			Log::Write(LogLevel::Warning, "RenderScene", "Failed to register debug wireframe color");
+			Log::Write(LogLevel::Warning, "RenderScene", "Failed to register debug outline color");
 			continue;
 		}
 
 		// 같은 컴포넌트가 여러 번 있으면 마지막 색을 쓴다.
-		wireframeColorIds.insert_or_assign(wireframe.component, colorId);
+		outlineColorIds.insert_or_assign(outline.component, colorId);
 	}
 
-	// 와이어가 있을 때만 깊이 검사 없는 그리기 설정을 준비한다. 실패해도 기본 와이어로 선택 표시는 남긴다.
-	AlwaysVisibleWireframeIds wireframeIds;
-	if (!wireframeColorIds.empty()
-		&& !HakkoResources::PrepareAlwaysVisibleWireframe(wireframeIds.staticId, wireframeIds.skinnedId))
-	{
-		Log::Write(LogLevel::Warning, "RenderScene", "Debug wireframes fall back to depth tested drawing");
-	}
+	// 외곽선 설정은 레이어에 남으므로 매 프레임 보낸다. 외곽선이 없으면 마스크 그리기와 덧그리기를 끈다.
+	Hakko::DataHub::RTB_SetDebugHighlight highlight{};
+	highlight.enable = !outlineColorIds.empty();
+	Hakko::DataHub::SendRTB(highlight, layer);
 
 	for (const StaticMeshComponent* component : staticMeshComponents)
 	{
@@ -864,7 +851,7 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 			request.generalId = objectDataId;
 			request.optionalId = boneDataId;
 			Hakko::DataHub::SendRTB(request, layer);
-			SendMeshWireframe(request, component, wireframeColorIds, wireframeIds, layer);
+			SendMeshOutline(request, isSkinned, component, outlineColorIds, layer);
 		}
 		else
 		{
@@ -876,7 +863,7 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 			request.generalId = objectDataId;
 			request.optionalId = boneDataId;
 			Hakko::DataHub::SendRTB(request, layer);
-			SendMeshWireframe(request, component, wireframeColorIds, wireframeIds, layer);
+			SendMeshOutline(request, isSkinned, component, outlineColorIds, layer);
 
 			if (hasDirectionalShadow)
 			{
