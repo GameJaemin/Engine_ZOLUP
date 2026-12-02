@@ -5,6 +5,7 @@
 #include "Core/Log.h"
 #include "Mesh/StaticMesh.h"
 #include "Paths.h"
+#include "Texture/TextureCube.h"
 
 #include <imgui.h>
 
@@ -39,11 +40,13 @@ namespace
 
 	// ImGui 팝업은 한 번에 하나만 열리므로 상태도 하나만 둔다. 팝업을 열 때 다시 채운다.
 	std::vector<ModelFileEntry> modelFiles;
+	// 큐브 팝업에 보여 줄 .hdr 파일 경로다. 팝업을 열 때 다시 채운다.
+	std::vector<std::string> cubeFiles;
 
-	/** Game/Content와 Engine/Content 아래의 .gltf 파일을 저장소 루트 기준 경로로 찾아 경로순으로 돌려준다. 읽지 못한 폴더는 로그를 남기고 건너뛴다. */
-	std::vector<ModelFileEntry> FindModelFiles()
+	/** Game/Content와 Engine/Content 아래에서 이름이 extension(소문자, 점 포함)으로 끝나는 파일을 저장소 루트 기준 경로로 찾아 경로순으로 돌려준다. 읽지 못한 폴더는 로그를 남기고 건너뛴다. */
+	std::vector<std::string> FindContentFiles(std::string_view extension)
 	{
-		std::vector<ModelFileEntry> found;
+		std::vector<std::string> found;
 		std::filesystem::path root;
 		if (!Paths::GetRootDirectory(root)) { return found; }
 
@@ -61,13 +64,13 @@ namespace
 				std::string path(relative.begin(), relative.end());
 
 				// 확장자 대소문자는 Content Browser와 같은 기준(MakeAssetKey)으로 비교한다.
-				if (Paths::MakeAssetKey(path).ends_with(".gltf")) { found.push_back(ModelFileEntry{ std::move(path) }); }
+				if (Paths::MakeAssetKey(path).ends_with(extension)) { found.push_back(std::move(path)); }
 			}
 
 			if (error) { Log::Write(LogLevel::Warning, "AssetPicker", std::format("Failed to read {}: {}", contentFolder, error.message())); }
 		}
 
-		std::sort(found.begin(), found.end(), [](const ModelFileEntry& a, const ModelFileEntry& b) { return a.path < b.path; });
+		std::sort(found.begin(), found.end());
 		return found;
 	}
 
@@ -80,7 +83,8 @@ namespace
 
 		if (ImGui::Button(label.c_str(), ImVec2(-FLT_MIN, 0.0f)))
 		{
-			modelFiles = FindModelFiles();
+			modelFiles.clear();
+			for (std::string& path : FindContentFiles(".gltf")) { modelFiles.push_back(ModelFileEntry{ std::move(path) }); }
 			ImGui::OpenPopup(PopupID);
 		}
 
@@ -143,11 +147,52 @@ namespace
 		ImGui::EndPopup();
 		return changed;
 	}
+
+	/** 큐브 칸을 버튼으로 그리고, 팝업에서 .hdr 파일을 고르면 불러와 edited를 바꾸고 true를 반환한다. */
+	bool PickTextureCube(AssetReference& edited)
+	{
+		const std::shared_ptr<const Asset>& current = edited.GetAsset();
+		const std::string label = current == nullptr ? std::string("None") : std::format("{} ({})", current->GetName(), current->GetPath());
+
+		if (ImGui::Button(label.c_str(), ImVec2(-FLT_MIN, 0.0f)))
+		{
+			cubeFiles = FindContentFiles(".hdr");
+			ImGui::OpenPopup(PopupID);
+		}
+
+		// 목록이 길면 스크롤하도록 높이를 제한한다.
+		ImGui::SetNextWindowSizeConstraints(ImVec2(0.0f, 0.0f), ImVec2(FLT_MAX, 400.0f));
+		if (!ImGui::BeginPopup(PopupID)) { return false; }
+
+		bool changed = false;
+		if (ImGui::Selectable("None", current == nullptr))
+		{
+			edited = AssetReference(std::shared_ptr<const TextureCube>());
+			changed = true;
+		}
+
+		for (const std::string& path : cubeFiles)
+		{
+			// 이미 지정된 파일을 다시 누르면 바꾸지 않는다.
+			const bool isCurrent = current != nullptr && current->GetPath() == path;
+			if (!ImGui::Selectable(path.c_str(), isCurrent) || isCurrent) { continue; }
+
+			// 고른 파일만 불러온다. 큰 .hdr은 큐브로 바꾸는 동안 에디터가 잠깐 멈춘다. 실패 이유는 로더가 로그로 남긴다.
+			std::shared_ptr<const TextureCube> cube = AssetManager::Get().LoadTextureCube(path);
+			if (cube == nullptr) { continue; }
+			edited = AssetReference(std::move(cube));
+			changed = true;
+		}
+
+		ImGui::EndPopup();
+		return changed;
+	}
 }
 
 bool PickAsset(AssetReference& edited)
 {
 	if (edited.GetType() == typeid(StaticMesh)) { return PickStaticMesh(edited); }
+	if (edited.GetType() == typeid(TextureCube)) { return PickTextureCube(edited); }
 
 	// 아직 고르는 창이 없는 타입은 지정 여부만 읽기 전용으로 보여 준다.
 	ImGui::TextDisabled("%s", edited.GetAsset() != nullptr ? "Assigned" : "None");
