@@ -3,6 +3,7 @@
 #include <utility>
 #include <string>
 #include <cstring>
+#include <cmath>
 
 
 namespace Hakko::DataHub
@@ -73,6 +74,17 @@ namespace Hakko::DataHub
         }
 
         LayerList[layer].condition.global_EnvIntensity = intensity;
+    }
+
+    void SetLayerVolume(TexID texId, uint8_t layer)
+    {
+        if (layer >= LayerList.size() || texId >= textureIdLUT.size())
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SetLayerVolume: 레이어 / 텍스처 id 범위 밖 (무시됨)");
+            return;
+        }
+
+        LayerList[layer].volumeTexId = texId;
     }
 
     void SetLayerViewport(const Layer_Viewport& viewport, uint8_t layer)
@@ -240,6 +252,118 @@ namespace Hakko::DataHub
         LayerList[layer].lights[RTB.slot] = RTB.light;
     }
 
+    static DirectX::XMFLOAT3 TemperatureToRGB(float kelvin)
+    {
+        float t = kelvin;
+
+        if (t < 1000.0f)
+            t = 1000.0f;
+
+        if (t > 15000.0f)
+            t = 15000.0f;
+
+        const float u = (0.860117757f + 1.54118254e-4f * t + 1.28641212e-7f * t * t) / (1.0f + 8.42420235e-4f * t + 7.08145163e-7f * t * t);
+        const float v = (0.317398726f + 4.22806245e-5f * t + 4.20481691e-8f * t * t) / (1.0f - 2.89741816e-5f * t + 1.61456053e-7f * t * t);
+
+        const float d = 2.0f * u - 8.0f * v + 4.0f;
+        const float x = 3.0f * u / d;
+        const float y = 2.0f * v / d;
+
+        const float X = x / y;
+        const float Z = (1.0f - x - y) / y;
+
+        DirectX::XMFLOAT3 rgb;
+        rgb.x = 3.2404542f * X - 1.5371385f - 0.4985314f * Z;
+        rgb.y = -0.9692660f * X + 1.8760108f + 0.0415560f * Z;
+        rgb.z = 0.0556434f * X - 0.2040259f + 1.0572252f * Z;
+
+        if (rgb.x < 0.0f)
+            rgb.x = 0.0f;
+
+        if (rgb.y < 0.0f)
+            rgb.y = 0.0f;
+
+        if (rgb.z < 0.0f)
+            rgb.z = 0.0f;
+
+        return rgb;
+    }
+
+    DataBox_RenderLight MakeLight(const LightDesc& desc)
+    {
+        const float pi = 3.14159265f;
+        const float degToRad = pi / 180.0f;
+
+        DataBox_RenderLight light = DataBox_RenderLight();
+
+        light.type = desc.type;
+        light.falloffType = desc.inverseSquared ? 1 : 0;
+        light.position = desc.position;
+        light.range = desc.attenuationRadius;
+        light.direction = desc.direction;
+        light.spotAngle = desc.outerConeAngle * 2.0f * degToRad;
+        light.spotInnerAngle = desc.innerConeAngle * 2.0f * degToRad;
+        light.falloff = desc.falloffExponent;
+        light.specularScale = desc.specularScale;
+        light.volumetricScale = desc.volumetricScale;
+        light.sourceRadius = desc.sourceRadius;
+        light.sourceLength = desc.sourceLength;
+
+        float scale = desc.intensity;
+
+        if (desc.unit != LightUnit_Unitless && desc.inverseSquared && (desc.type == 2 || desc.type == 3))
+        {
+            float candela = desc.intensity;
+
+            if (desc.unit == LightUnit_Lumen)
+            {
+                float solidAngle = 4.0f * pi;
+
+                if (desc.type == 3)
+                    solidAngle = 2.0f * pi * (1.0f - cosf(desc.outerConeAngle * degToRad));
+
+                if (solidAngle < 1e-4f)
+                    solidAngle = 1e-4f;
+
+                candela = desc.intensity / solidAngle;
+            }
+            else if (desc.unit == LightUnit_EV)
+                candela = powf(2.0f, desc.intensity - 3.0f);
+
+            scale = candela * desc.unitsPerMeter * desc.unitsPerMeter / pi;
+        }
+
+        DirectX::XMFLOAT3 color = desc.color;
+
+        if (desc.useTemperature)
+        {
+            const DirectX::XMFLOAT3 tint = ColorFromTemperature(desc.temperature);
+
+            color.x *= tint.x;
+            color.y *= tint.y;
+            color.z *= tint.z;
+        }
+
+        light.color.x = color.x * scale;
+        light.color.y = color.y * scale;
+        light.color.z = color.z * scale;
+
+        return light;
+    }
+
+    DirectX::XMFLOAT3 ColorFromTemperature(float kelvin)
+    {
+        const DirectX::XMFLOAT3 rgb = TemperatureToRGB(kelvin);
+        const DirectX::XMFLOAT3 white = TemperatureToRGB(6500.0f);
+
+        DirectX::XMFLOAT3 color;
+        color.x = rgb.x / white.x;
+        color.y = rgb.y / white.y;
+        color.z = rgb.z / white.z;
+
+        return color;
+    }
+
     template <>
     void DataHub::SendRTB<DataHub::RTB_SetShadowPreset>(const RTB_SetShadowPreset& RTB, uint8_t layer)
     {
@@ -381,6 +505,151 @@ namespace Hakko::DataHub
         data.values[0] = RTB.depthThresholdScale;
 
         SetEditActionData(action, RESERVED_DRAWPROP_AOBLUR_ID, data);
+    }
+
+    template <>
+    void DataHub::SendRTB<DataHub::RTB_SetFog>(const RTB_SetFog& RTB, uint8_t layer)
+    {
+        if (layer >= LayerList.size())
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SendRTB: 레이어 범위 밖");
+            return;
+        }
+
+        RTB_ActionEdit& action = LayerList[layer].actionFog;
+        RenderCondition& condition = LayerList[layer].condition;
+
+        if (!RTB.enable)
+        {
+            action.drawProp = 0;
+            condition.fog_Density = 0.0f;
+            return;
+        }
+
+        condition.fog_Color = RTB.color;
+        condition.fog_Density = RTB.density;
+        condition.fog_HeightFalloff = RTB.heightFalloff;
+        condition.fog_BaseHeight = RTB.baseHeight;
+        condition.fog_StartDistance = RTB.startDistance;
+        condition.fog_CutoffDistance = RTB.cutoffDistance;
+        condition.fog_InscatterColor = RTB.inscatterColor;
+        condition.fog_InscatterExponent = RTB.inscatterExponent;
+        condition.fog_InscatterStartDistance = RTB.inscatterStartDistance;
+        condition.fog_MaxOpacity = RTB.maxOpacity;
+
+        action.drawProp = RESERVED_DRAWPROP_FOG_ID;
+    }
+
+    VolumeFog CreateVolumeFog(const wchar_t* name, uint32_t width, uint32_t height, uint32_t depth)
+    {
+        VolumeFog volume;
+
+        if (name == nullptr || width == 0 || height == 0 || depth == 0)
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] CreateVolumeFog: 이름 / 격자 크기가 잘못됨");
+            return volume;
+        }
+
+        for (uint32_t i = 0; i < 2; i++)
+        {
+            const std::wstring texName = std::wstring(name) + std::to_wstring(i);
+
+            Texture tex = {};
+            tex.data.format = TextureReadFormat::RGBA16_Float;
+            tex.data.textureType = TextureType_3D;
+            tex.data.width = width;
+            tex.data.height = height;
+            tex.data.depth = depth;
+            tex.usage = TextureUsage_Compute;
+
+            if (CreateTexture(texName.c_str(), std::move(tex)) == 0)
+            {
+                Internal::PushHubReport(HubReport_Contract, L"[Hub] CreateVolumeFog: 텍스처 생성 실패");
+                return volume;
+            }
+        }
+
+        volume.name = name;
+        volume.width = width;
+        volume.height = height;
+        volume.depth = depth;
+
+        return volume;
+    }
+
+    template <>
+    void DataHub::SendRTB<DataHub::RTB_SetVolumeFog>(const RTB_SetVolumeFog& RTB, uint8_t layer)
+    {
+        if (layer >= LayerList.size())
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SendRTB: 레이어 범위 밖");
+            return;
+        }
+
+        RTB_ActionCompute& lightAction = LayerList[layer].actionFogComputes[0];
+        RTB_ActionCompute& integrateAction = LayerList[layer].actionFogComputes[1];
+        RenderCondition& condition = LayerList[layer].condition;
+
+        if (!RTB.enable)
+        {
+            lightAction.csId = 0;
+            integrateAction.csId = 0;
+            LayerList[layer].volumeTexId = 0;
+            condition.fog_VolumeDistance = 0.0f;
+            return;
+        }
+
+        const TexID scatterTexId = GetTexId(std::wstring(RTB.volume.name) + L"0");
+        const TexID resultTexId = GetTexId(std::wstring(RTB.volume.name) + L"1");
+
+        if (scatterTexId == 0 || resultTexId == 0 || RTB.volume.width == 0 || RTB.volume.height == 0 || RTB.volume.depth == 0)
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SetVolumeFog: 격자 텍스처 / 크기가 비어 있음 (무시됨)");
+            return;
+        }
+
+        RTB_SetFog fog;
+        fog.color = RTB.color;
+        fog.density = RTB.density;
+        fog.heightFalloff = RTB.heightFalloff;
+        fog.baseHeight = RTB.baseHeight;
+        fog.startDistance = RTB.startDistance;
+        fog.cutoffDistance = RTB.cutoffDistance;
+        fog.maxOpacity = RTB.maxOpacity;
+        fog.inscatterColor = RTB.inscatterColor;
+        fog.inscatterExponent = RTB.inscatterExponent;
+        fog.inscatterStartDistance = RTB.inscatterStartDistance;
+
+        SendRTB(fog, layer);
+
+        condition.fog_VolumeDistance = RTB.volumeDistance;
+        condition.fog_VolumeIntensity = RTB.volumeIntensity;
+        condition.fog_VolumeAnisotropy = RTB.volumeAnisotropy;
+        condition.fog_VolumeAlbedo = RTB.volumeAlbedo;
+
+        const TexID globalShadowTexId = LayerList[layer].globalShadowTexId != 0 ? LayerList[layer].globalShadowTexId : (TexID)RESERVED_TEX_NONE_SHADOW_ID;
+        const TexID localShadowTexId = LayerList[layer].localShadowTexId != 0 ? LayerList[layer].localShadowTexId : (TexID)RESERVED_TEX_NONE_SHADOW_ID;
+
+        lightAction.csId = RESERVED_SHADER_FOG_LIGHT_CS_ID;
+        lightAction.dispatchX = (RTB.volume.width + 7) / 8;
+        lightAction.dispatchY = (RTB.volume.height + 7) / 8;
+        lightAction.dispatchZ = (RTB.volume.depth + 7) / 8;
+        lightAction.reads.fill({});
+        lightAction.writes.fill({});
+        lightAction.reads[0] = ActionCompute_Binding{ActionCompute_Binding_Type_Texture, globalShadowTexId};
+        lightAction.reads[1] = ActionCompute_Binding{ActionCompute_Binding_Type_Texture, localShadowTexId};
+        lightAction.writes[0] = ActionCompute_Binding{ActionCompute_Binding_Type_Texture, scatterTexId};
+
+        integrateAction.csId = RESERVED_SHADER_FOG_INTEGRATE_CS_ID;
+        integrateAction.dispatchX = (RTB.volume.width + 7) / 8;
+        integrateAction.dispatchY = (RTB.volume.height + 7) / 8;
+        integrateAction.dispatchZ = 1;
+        integrateAction.reads.fill({});
+        integrateAction.writes.fill({});
+        integrateAction.reads[0] = ActionCompute_Binding{ActionCompute_Binding_Type_Texture, scatterTexId};
+        integrateAction.writes[0] = ActionCompute_Binding{ActionCompute_Binding_Type_Texture, resultTexId};
+
+        LayerList[layer].volumeTexId = resultTexId;
     }
 
     BloomChain CreateBloomChain(const char* name, uint32_t width, uint32_t height, uint32_t levels)
@@ -532,6 +801,33 @@ namespace Hakko::DataHub
         SetEditActionData(pps[last], RESERVED_DRAWPROP_BLOOM_COMBINE_ID, combineData);
     }
 
+    template <>
+    void DataHub::SendRTB<DataHub::RTB_SetDebugHighlight>(const RTB_SetDebugHighlight& RTB, uint8_t layer)
+    {
+        if (layer >= LayerList.size())
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SendRTB: 레이어 범위 밖");
+            return;
+        }
+
+        RTB_ActionDraw& maskAction = LayerList[layer].actionDebugMask;
+        RTB_ActionEdit& action = LayerList[layer].actionDebugHighlight;
+
+        maskAction.output.useRT[RENDER_BUILTIN_DEBUG_MASK_SLOT] = RTB.enable;
+        if (!RTB.enable)
+        {
+            action.drawProp = 0;
+            return;
+        }
+
+        DtB_EditCustom data = DtB_EditCustom();
+        data.values[0] = RTB.width;
+        data.values[1] = RTB.strength;
+        data.values[2] = RTB.fill;
+
+        SetEditActionData(action, RESERVED_DRAWPROP_DEBUG_HIGHLIGHT_ID, data);
+    }
+
     #pragma endregion
 
 
@@ -647,7 +943,9 @@ namespace Hakko::DataHub
             return;
         }
 
-        if (RTB.tile >= RENDER_BUILTIN_LOCAL_SDW_MAX || RTB.presetSlot >= RENDER_SHADOW_PRESET_MAX || RTB.entry >= RENDER_SHADOW_PRESET_LOCAL_MAX)
+        const uint32_t tileCount = RTB.point ? 6 : 1;
+
+        if ((uint32_t)RTB.tile + tileCount > RENDER_BUILTIN_LOCAL_SDW_MAX || RTB.presetSlot >= RENDER_SHADOW_PRESET_MAX || RTB.entry >= RENDER_SHADOW_PRESET_LOCAL_MAX)
         {
             Internal::PushHubReport(HubReport_Contract, L"[Hub] SetShadowLocal: 타일 / 프리셋 칸 / 프리셋 안의 칸 범위 밖 (무시됨)");
             return;
@@ -658,7 +956,9 @@ namespace Hakko::DataHub
 
         if (!RTB.enable)
         {
-            action.output.useDS = false;
+            for (uint32_t f = 0; f < tileCount; f++)
+                LayerList[layer].actionLocalSDWs[RTB.tile + f].output.useDS = false;
+
             if (presetId != 0 && presetId < RenderShadowPresetList.size())
                 RenderShadowPresetList[presetId].locals[RTB.entry] = ShadowPreset_Entry();
             return;
@@ -672,8 +972,16 @@ namespace Hakko::DataHub
 
         const TexID texId = GetTexId(RTB.atlas.name);
 
-        if (!CheckShadowTile(RTB.atlas, texId, RTB.tile))
+        if (!CheckShadowTile(RTB.atlas, texId, RTB.tile + tileCount - 1))
             return;
+
+        const DataBoxID lightId = LayerList[layer].lights[RTB.lightSlot];
+
+        if (RTB.point && (lightId == 0 || lightId >= RenderLightList.size()))
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SetShadowLocal: 점광원 그림자는 조명칸에 조명 박스가 먼저 꽂혀 있어야 함 (위치를 거기서 읽음, 무시됨)");
+            return;
+        }
 
         if (presetId == 0)
             presetId = AddDataBox(DtB_ShadowPreset());
@@ -683,12 +991,29 @@ namespace Hakko::DataHub
             return;
         }
 
-        SetShadowActionTile(action, RTB.atlas, texId, RTB.tile, RTB.lightViewProj);
+        if (RTB.point)
+        {
+            static const DirectX::XMFLOAT3 faceDirs[6] = {{1.0f, 0.0f, 0.0f}, {-1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, -1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, -1.0f}};
+            static const DirectX::XMFLOAT3 faceUps[6] = {{0.0f, 1.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, -1.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 1.0f, 0.0f}};
+
+            const DirectX::XMVECTOR eye = DirectX::XMLoadFloat3(&RenderLightList[lightId].position);
+            const DirectX::XMMATRIX proj = DirectX::XMMatrixTranspose(RTB.lightViewProj);
+
+            for (uint32_t f = 0; f < 6; f++)
+            {
+                const DirectX::XMMATRIX view = DirectX::XMMatrixLookToLH(eye, DirectX::XMLoadFloat3(&faceDirs[f]), DirectX::XMLoadFloat3(&faceUps[f]));
+
+                SetShadowActionTile(LayerList[layer].actionLocalSDWs[RTB.tile + f], RTB.atlas, texId, RTB.tile + f, DirectX::XMMatrixTranspose(view * proj));
+            }
+        }
+        else
+            SetShadowActionTile(action, RTB.atlas, texId, RTB.tile, RTB.lightViewProj);
 
         ShadowPreset_Entry& presetEntry = RenderShadowPresetList[presetId].locals[RTB.entry];
         presetEntry.lightViewProj = RTB.lightViewProj;
         presetEntry.shadowTile = ShadowTileUV(RTB.atlas, RTB.tile);
         presetEntry.lightSlot = RTB.lightSlot;
+        presetEntry.type = RTB.point ? 1 : 0;
 
         LayerList[layer].localShadowTexId = texId;
     }
@@ -1155,6 +1480,23 @@ namespace Hakko::DataHub
         return req;
     }
 
+    RTB_DrawRequest MakeDrawRequest(const RTB_DrawDebugMask& RTB)
+    {
+        RenderIdOpaque idp;
+        idp.drawProp = RTB.drawProp;    idp.texProp = RTB.texProp;
+        idp.meshId = RTB.meshId;        idp.depth = RTB.depth;
+
+        RTB_DrawRequest req = {};
+        req.renderId = idp;
+        req.meshId = RTB.meshId;
+        req.subMeshId = RTB.subMeshId;
+        req.dataBoxIds[0] = RTB.generalId;
+        req.dataBoxIds[1] = RTB.optionalId;
+        req.dataBoxIds[2] = RTB.colorId;
+
+        return req;
+    }
+
     static DrawPropID ShadowDrawPropOf(DrawPropID drawProp)
     {
         switch (drawProp)
@@ -1324,6 +1666,59 @@ namespace Hakko::DataHub
         debug.colorId = colorId;
 
         return debug;
+    }
+
+    static DrawPropID DebugFillDrawPropOf(DrawPropID drawProp)
+    {
+        switch (drawProp)
+        {
+        case RESERVED_DRAWPROP_OPAQUE_ID:               return RESERVED_DRAWPROP_DEBUG_FILL_ID;
+        case RESERVED_DRAWPROP_OPAQUE_SKINNED_ID:       return RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_ID;
+        case RESERVED_DRAWPROP_OPAQUE_CLIP_ID:          return RESERVED_DRAWPROP_DEBUG_FILL_ID;
+        case RESERVED_DRAWPROP_OPAQUE_SKINNED_CLIP_ID:  return RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_ID;
+        case RESERVED_DRAWPROP_TRANSLUCENT_ID:          return RESERVED_DRAWPROP_DEBUG_FILL_ID;
+        case RESERVED_DRAWPROP_TRANSLUCENT_SKINNED_ID:  return RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_ID;
+        default:                                        return 0;
+        }
+    }
+
+    RTB_DrawDebugMask MakeDebugMaskRequest(const RTB_DrawOPQ& RTB, DataBoxID colorId, DrawPropID fillDrawProp)
+    {
+        if (fillDrawProp == 0)
+            fillDrawProp = DebugFillDrawPropOf(RTB.drawProp);
+        if (fillDrawProp == 0)
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] MakeDebugMaskRequest: 짝 채우기가 없는 drawProp (채우기 drawProp 을 직접 넘길 것, 요청은 안 그려짐)");
+
+        RTB_DrawDebugMask mask = {};
+        mask.drawProp = fillDrawProp;
+        mask.texProp = RTB.texProp;
+        mask.meshId = RTB.meshId;
+        mask.depth = RTB.depth;
+        mask.subMeshId = RTB.subMeshId;
+        mask.generalId = RTB.generalId;
+        mask.optionalId = RTB.optionalId;
+        mask.colorId = colorId;
+
+        return mask;
+    }
+
+    RTB_DrawDebugMask MakeDebugMaskRequest(const RTB_DrawTP& RTB, DataBoxID colorId, DrawPropID fillDrawProp)
+    {
+        if (fillDrawProp == 0)
+            fillDrawProp = DebugFillDrawPropOf(RTB.drawProp);
+        if (fillDrawProp == 0)
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] MakeDebugMaskRequest: 짝 채우기가 없는 drawProp (채우기 drawProp 을 직접 넘길 것, 요청은 안 그려짐)");
+
+        RTB_DrawDebugMask mask = {};
+        mask.drawProp = fillDrawProp;
+        mask.texProp = RTB.texProp;
+        mask.meshId = RTB.meshId;
+        mask.subMeshId = RTB.subMeshId;
+        mask.generalId = RTB.generalId;
+        mask.optionalId = RTB.optionalId;
+        mask.colorId = colorId;
+
+        return mask;
     }
 
     void SendRTB(const RTB_DrawRequest& RTB, RTB_ActionDraw& action)
@@ -1519,6 +1914,30 @@ namespace Hakko::DataHub
 
         RTB_DrawRequest req = MakeDrawRequest(RTB);
         LayerList[layer].actionDebug.drawReqList.push_back(req);
+    }
+
+    template <>
+    void DataHub::SendRTB<DataHub::RTB_DrawDebugMask>(const RTB_DrawDebugMask& RTB, uint8_t layer)
+    {
+        if (layer >= LayerList.size())
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SendRTB: 레이어 범위 밖");
+            return;
+        }
+
+        if (RTB.meshId >= meshIdLUT.size() || RTB.subMeshId >= meshSubMeshCountList[RTB.meshId])
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] DrawRequest: 메쉬 / 서브메쉬 id 범위 밖 (요청 버림)");
+            return;
+        }
+        if (RTB.drawProp >= drawPropIdLUT.size() || RTB.texProp >= texPropIdLUT.size())
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] DrawRequest: drawProp / texProp id 범위 밖 (요청 버림)");
+            return;
+        }
+
+        RTB_DrawRequest req = MakeDrawRequest(RTB);
+        LayerList[layer].actionDebugMask.drawReqList.push_back(req);
     }
 
     #pragma endregion
@@ -1842,6 +2261,17 @@ namespace Hakko::DataHub
         }
 
         LayerList[layer].actionDebug.drawReqList.clear();
+    }
+
+    void ClearDebugMaskDrawRequests(uint8_t layer)
+    {
+        if (layer >= LayerList.size())
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] ClearDrawRequests: 레이어 범위 밖");
+            return;
+        }
+
+        LayerList[layer].actionDebugMask.drawReqList.clear();
     }
 
     void ClearDrawRequests(RTB_ActionDraw& action)

@@ -4,6 +4,7 @@
 
 
 #include "common/lighting.hlsli"
+#include "common/scenefog.hlsli"
 
 
 struct PSInput
@@ -32,5 +33,5 @@ float4 PSMain(PSInput input) : SV_TARGET
     const float3 V = normalize(g_EyePos - input.worldPos);
     const float3 color = ShadeSurface(input.worldPos, worldNormal, V, albedo.rgb, rough, orm.b * obj_Metal, orm.r) + emission;
 
-    return float4(color, albedo.a);
+    return float4(ApplyFog(color, input.worldPos), albedo.a);
 }

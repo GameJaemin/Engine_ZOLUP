@@ -1,4 +1,4 @@
-#include "common/registers.hlsli"
+#include "common/registers_graphics.hlsli"
 
 
 cbuffer ShadowViewCB : ACTION_DATA_CB

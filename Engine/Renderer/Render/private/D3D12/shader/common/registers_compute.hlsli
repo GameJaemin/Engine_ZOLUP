@@ -1,18 +1,24 @@
 // 렌더러 computeRootSig 와 1:1 (DX12_RootParamCompute / D3D12Renderer_ResCtrl.cpp)
-// 컴퓨트 셰이더는 registers.hlsli 대신 이걸 include (그래픽스와 t / u 칸 배치가 달라서 같이 못 씀)
+// 컴퓨트 셰이더는 registers_graphics.hlsli 대신 이걸 include (그래픽스와 t / u 칸 배치가 달라서 같이 못 씀)
 #ifndef REGISTERS_COMPUTE_HLSLI
 #define REGISTERS_COMPUTE_HLSLI
 
+// 그래픽스와 자리가 같은 것 (ConditionCB / 조명 g_Lights / 그림자 프리셋 g_ShadowPresets / 샘플러 / LAYER_DATA_CB, ACTION_DATA_CB) 은 여기서
+// 섀도우맵 텍스처는 자동으로 안 묶임: 액션의 reads[k] 에 아틀라스 텍스처를 넣고 CS_READ_TEX(k) 로 선언
+#include "registers_common.hlsli"
+
 // =====================================================================
-// b, space1 / space2 : 레이어 데이터 / 액션 데이터 (그래픽스와 같은 자리, 내용은 사용 측 정의)
-// 미구현 레이어 고정칸 (b0 space0, registers.hlsli 의 ConditionCB) 은 묶여 있지만 여기 선언은 아직 없음
+// t0, space3 : 구조버퍼 타입 (DataBoxUploadMode_Structured) 액션 데이터. 이때 ACTION_DATA_CB 는 안 묶임
+// 박스 한 칸이 통째로 옴: 원소 타입은 사용 측이 선언. 예) StructuredBuffer<float4> g_Data : ACTION_DATA_SB;
+// 범위 검사 없이 주소로 묶임: 박스 크기 밖을 읽지 않는 건 셰이더 책임. 구조버퍼 타입이 아닌 액션은 더미 버퍼 (256B)
 // =====================================================================
-#define LAYER_DATA_CB   register(b0, space1)
-#define ACTION_DATA_CB  register(b0, space2)
+#define ACTION_DATA_SB  register(t0, space3)
 
 // =====================================================================
 // 액션의 reads[k] / writes[k] (k = 0~3) 가 오는 자리. 타입은 사용 측이 선언
 // 예) StructuredBuffer<MyData> g_In : CS_READ_BUFFER(0);     RWStructuredBuffer<MyData> g_Out : CS_WRITE_BUFFER(0);
+// Texture3D<float4> g_Vol : CS_READ_TEX(0);          RWTexture3D<float4> g_OutVol : CS_WRITE_TEX(0);
+// 텍스처는 2D / 2D 배열 / 3D 를 쓸 수 있음 (3D 는 깊이 전체가 한 번에 묶임, 밉 0). 선언한 종류와 넣은 텍스처 종류를 맞추는 건 사용 측
 // 버퍼는 범위 검사 없이 주소로 묶임: 버퍼 밖을 읽고 쓰지 않는 건 셰이더와 디스패치 수를 넣는 쪽 책임
 // =====================================================================
 #define CS_READ_BUFFER(k)   register(t##k, space0)
@@ -32,16 +38,5 @@ Texture2D g_SR5 : register(t5, space2);
 Texture2D g_SR6 : register(t6, space2);
 Texture2D g_SR7 : register(t7, space2);
 Texture2D g_SR8 : register(t8, space2);
-
-// =====================================================================
-// s : 정적 샘플러 (그래픽스와 같음)
-// =====================================================================
-SamplerState           g_SamplerAnisoWrap   : register(s0);
-SamplerState           g_SamplerLinearClamp : register(s1);
-SamplerState           g_SamplerPointClamp  : register(s2);
-SamplerState           g_SamplerLinearWrap  : register(s3);
-SamplerState           g_SamplerPointWrap   : register(s4);
-SamplerComparisonState g_SamplerShadow      : register(s5);
-SamplerState           g_SamplerAnisoClamp  : register(s6);
 
 #endif
