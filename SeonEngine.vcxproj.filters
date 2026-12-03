@@ -777,6 +777,9 @@
     <ClInclude Include="Engine\Source\GLTF\GLTFLoader.h">
       <Filter>Engine\Source\GLTF</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\GLTF\GLTFSceneNode.h">
+      <Filter>Engine\Source\GLTF</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\Scene\LevelFile.h">
       <Filter>Engine\Source\Scene</Filter>
     </ClInclude>

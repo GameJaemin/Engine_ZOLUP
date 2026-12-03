@@ -8,6 +8,7 @@
 #include "Image/HDRImageLoader.h"
 #include "Image/Image.h"
 #include "Image/ImageLoader.h"
+#include "Mesh/Skin.h"
 #include "Mesh/StaticMesh.h"
 #include "Paths.h"
 #include "Prefab/Prefab.h"
@@ -160,9 +161,69 @@ std::shared_ptr<const Model> AssetManager::LoadModel(std::string_view relativePa
 	// glTF 재질마다 "파일경로|하위이름" 경로의 Material을 만든다. 텍스처 경로의 기준은 모델 파일이 있는 폴더다.
 	const std::filesystem::path modelDirectory = assetPath.parent_path();
 	model.materials.reserve(gltfModel.materials.size());
-	for (std::size_t i = 0; i < gltfModel.materials.size(); ++i)
+	for (const GLTFModelMaterial& source : gltfModel.materials)
 	{
-		std::shared_ptr<const Material> material = CreateMaterial(gltfModel.materials[i], modelDirectory, Paths::MakeSubAssetPath(modelPath, gltfModel.materials[i].subAssetName));
+		std::shared_ptr<const Material> material = [this, &source, &modelDirectory](std::string path) -> std::shared_ptr<const Material>
+		{
+			// 계수는 로더가 범위를 확인했고 의미가 같으므로 그대로 옮긴다.
+			MaterialParameters parameters;
+			parameters.baseColor = source.baseColor;
+			parameters.alphaMode = source.alphaMode;
+			parameters.baseColorAlpha = source.baseColorAlpha;
+			parameters.roughness = source.roughness;
+			parameters.metallic = source.metallic;
+
+			if (!source.baseColorImageUri.empty())
+			{
+				// glTF 색 텍스처의 RGB는 sRGB 값이다. 같은 이미지는 LoadTexture2D가 캐시해 공유한다.
+				parameters.baseColorTexture = LoadTexture2D(MakeModelImagePath(modelDirectory, source.baseColorImageUri), TextureFormat::RGBA8SRGB);
+				if (parameters.baseColorTexture == nullptr) { return nullptr; }
+			}
+
+			if (!source.normalImageUri.empty())
+			{
+				// 노멀 텍스처의 RGB는 색이 아니라 방향 값이라 sRGB 변환 없이 선형으로 읽는다.
+				parameters.normalTexture = LoadTexture2D(MakeModelImagePath(modelDirectory, source.normalImageUri), TextureFormat::RGBA8UNorm);
+				if (parameters.normalTexture == nullptr) { return nullptr; }
+			}
+
+			if (!source.occlusionImageUri.empty() || !source.metallicRoughnessImageUri.empty())
+			{
+				std::string occlusionPath;
+				std::string metallicRoughnessPath;
+
+				if (!source.occlusionImageUri.empty())
+				{
+					occlusionPath = MakeModelImagePath(modelDirectory, source.occlusionImageUri);
+				}
+
+				if (!source.metallicRoughnessImageUri.empty())
+				{
+					metallicRoughnessPath = MakeModelImagePath(modelDirectory, source.metallicRoughnessImageUri);
+				}
+
+				parameters.ormTexture = LoadORMTexture(occlusionPath, metallicRoughnessPath);
+				if (parameters.ormTexture == nullptr) { return nullptr; }
+			}
+
+			const Vector3& factor = source.emissiveFactor;
+			if (factor.x > 0.0f || factor.y > 0.0f || factor.z > 0.0f)
+			{
+				std::string texturePath;
+				if (!source.emissiveImageUri.empty())
+				{
+					texturePath = MakeModelImagePath(modelDirectory, source.emissiveImageUri);
+				}
+
+				parameters.emissiveTexture = LoadEmissiveTexture(texturePath, factor);
+				if (parameters.emissiveTexture == nullptr)
+				{
+					Log::Write(LogLevel::Warning, "AssetManager", std::format("Material '{}': could not prepare emissive texture", source.name));
+				}
+			}
+
+			return std::make_shared<const Material>(source.name, std::move(path), std::move(parameters));
+		}(Paths::MakeSubAssetPath(modelPath, source.subAssetName));
 		if (material == nullptr)
 		{
 			Log::Write(LogLevel::Error, "AssetManager", "Failed to create material for model: " + std::string(relativePath));
@@ -357,68 +418,6 @@ std::shared_ptr<const Material> AssetManager::LoadMaterialFile(std::string_view 
 	std::shared_ptr<const Material> material = std::make_shared<const Material>(std::string(nameUtf8.begin(), nameUtf8.end()), std::string(pathUtf8.begin(), pathUtf8.end()), std::move(parameters));
 	materialFiles.emplace(resolved->cacheKey, material);
 	return material;
-}
-
-std::shared_ptr<const Material> AssetManager::CreateMaterial(const GLTFModelMaterial& source, const std::filesystem::path& modelDirectory, std::string path)
-{
-	// 계수는 로더가 범위를 확인했고 의미가 같으므로 그대로 옮긴다.
-	MaterialParameters parameters;
-	parameters.baseColor = source.baseColor;
-	parameters.alphaMode = source.alphaMode;
-	parameters.baseColorAlpha = source.baseColorAlpha;
-	parameters.roughness = source.roughness;
-	parameters.metallic = source.metallic;
-
-	if (!source.baseColorImageUri.empty())
-	{
-		// glTF 색 텍스처의 RGB는 sRGB 값이다. 같은 이미지는 LoadTexture2D가 캐시해 공유한다.
-		parameters.baseColorTexture = LoadTexture2D(MakeModelImagePath(modelDirectory, source.baseColorImageUri), TextureFormat::RGBA8SRGB);
-		if (parameters.baseColorTexture == nullptr) { return nullptr; }
-	}
-
-	if (!source.normalImageUri.empty())
-	{
-		// 노멀 텍스처의 RGB는 색이 아니라 방향 값이라 sRGB 변환 없이 선형으로 읽는다.
-		parameters.normalTexture = LoadTexture2D(MakeModelImagePath(modelDirectory, source.normalImageUri), TextureFormat::RGBA8UNorm);
-		if (parameters.normalTexture == nullptr) { return nullptr; }
-	}
-
-	if (!source.occlusionImageUri.empty() || !source.metallicRoughnessImageUri.empty())
-	{
-		std::string occlusionPath;
-		std::string metallicRoughnessPath;
-
-		if (!source.occlusionImageUri.empty())
-		{
-			occlusionPath = MakeModelImagePath(modelDirectory, source.occlusionImageUri);
-		}
-
-		if (!source.metallicRoughnessImageUri.empty())
-		{
-			metallicRoughnessPath = MakeModelImagePath(modelDirectory, source.metallicRoughnessImageUri);
-		}
-
-		parameters.ormTexture = LoadORMTexture(occlusionPath, metallicRoughnessPath);
-		if (parameters.ormTexture == nullptr) { return nullptr; }
-	}
-
-	const Vector3& factor = source.emissiveFactor;
-	if (factor.x > 0.0f || factor.y > 0.0f || factor.z > 0.0f)
-	{
-		std::string texturePath;
-		if (!source.emissiveImageUri.empty())
-		{
-			texturePath = MakeModelImagePath(modelDirectory, source.emissiveImageUri);
-		}
-
-		parameters.emissiveTexture = LoadEmissiveTexture(texturePath, factor);
-		if (parameters.emissiveTexture == nullptr)
-		{
-			Log::Write(LogLevel::Warning, "AssetManager", std::format("Material '{}': could not prepare emissive texture", source.name));
-		}
-	}
-
-	return std::make_shared<const Material>(source.name, std::move(path), std::move(parameters));
 }
 
 std::shared_ptr<const Texture2D> AssetManager::LoadTexture2D(std::string_view relativePath, TextureFormat format)

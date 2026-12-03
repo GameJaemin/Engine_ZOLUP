@@ -2,11 +2,11 @@
 
 #include "Animation/AnimationClip.h"
 #include "Asset.h"
-#include "GLTF/GLTFLoader.h"
+#include "Core/Math/Vector3.h"
+#include "GLTF/GLTFSceneNode.h"
 
 #include <compare>
 #include <cstdint>
-#include <filesystem>
 #include <map>
 #include <memory>
 #include <string>
@@ -21,6 +21,7 @@ class BakedEnvironment;
 class Font;
 class Material;
 struct Prefab;
+struct Skin;
 class StaticMesh;
 class Texture2D;
 class TextureCube;
@@ -108,15 +109,6 @@ public:
 	[[nodiscard]] std::shared_ptr<const Material> LoadMaterial(std::string_view path);
 
 private:
-	/**
-	 * glTF 재질 설명으로 path 경로의 Material을 만든다. 색 텍스처(sRGB), 노멀 텍스처와 ORM 텍스처(선형)는 modelDirectory(저장소 루트 기준 모델 폴더) 기준으로 불러온다.
-	 * 차폐의 R과 금속성-거칠기의 G, B를 ORM으로 합성하며, 없는 입력의 채널은 1로 채운다.
-	 * 두 입력이 모두 없으면 ORM 텍스처 없이 계수만 사용한다.
-	 * 색, 노멀 또는 ORM 준비에 실패하면 nullptr를 반환한다. ORM 입력 이미지의 크기는 같아야 한다.
-	 * 발광 계수가 0이 아니면 발광 텍스처를 준비한다. 실패하면 경고하고 발광 텍스처를 비워 둔다.
-	 */
-	std::shared_ptr<const Material> CreateMaterial(const GLTFModelMaterial& source, const std::filesystem::path& modelDirectory, std::string path);
-
 	/**
 	 * 재질 파일(.material.json)로 재질을 만든다. 같은 파일은 처음 만든 객체를 돌려준다.
 	 * 이름이 .material.json으로 끝나지 않거나, 파일이 틀렸거나, base가 모델 재질이 아니거나, base나 텍스처를 불러오지 못하면 로그를 남기고 nullptr를 반환한다.

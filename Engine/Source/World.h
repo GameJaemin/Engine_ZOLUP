@@ -4,7 +4,6 @@
 #include "Input/InputState.h"
 #include "ObjectID.h"
 #include "Physics/JoltPhysicsScene.h"
-#include "Renderer/RenderScene.h"
 #include "TickGroup.h"
 #include "UI/WidgetLayer.h"
 
@@ -20,6 +19,7 @@ class AudioSystem;
 class CameraComponent;
 class Component;
 class GameObject;
+class RenderScene;
 struct Transform;
 
 struct GameObjectDestroyingSubscription
@@ -75,7 +75,7 @@ public:
 
 private:
 	// gameObjects보다 먼저 선언해 더 늦게 파괴한다. 이후 소멸하는 렌더 컴포넌트가 자신을 해제할 수 있게 하기 위해서다.
-	RenderScene renderScene;
+	std::unique_ptr<RenderScene> renderScene;
 
 	// 물리
 public:

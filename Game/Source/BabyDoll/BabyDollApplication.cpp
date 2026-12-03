@@ -37,6 +37,7 @@
 #include "Engine.h"
 #include "Viewport.h"
 #include "WorldContext.h"
+#include "GLTF/GLTFSceneNode.h"
 #include "GameObject.h"
 #include "Input/InputState.h"
 #include "Input/Key.h"

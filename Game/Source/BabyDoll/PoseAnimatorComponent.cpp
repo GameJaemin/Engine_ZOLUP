@@ -5,6 +5,7 @@
 #include "Component/AnimationComponent.h"
 #include "Component/TransformComponent.h"
 #include "Core/Math/Quaternion.h"
+#include "GLTF/GLTFSceneNode.h"
 #include "GameObject.h"
 
 #include <algorithm>

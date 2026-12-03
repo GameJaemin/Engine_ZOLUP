@@ -1,5 +1,6 @@
 #include "WorldContext.h"
 
+#include "Renderer/RenderScene.h"
 #include "World.h"
 
 #include <utility>

@@ -237,6 +237,7 @@
     <ClInclude Include="Engine\Source\GameObject.h" />
     <ClInclude Include="Engine\Source\GLTF\GLTFDocument.h" />
     <ClInclude Include="Engine\Source\GLTF\GLTFLoader.h" />
+    <ClInclude Include="Engine\Source\GLTF\GLTFSceneNode.h" />
     <ClInclude Include="Engine\Source\Scene\LevelFile.h" />
     <ClInclude Include="Engine\Source\Scene\LevelLoader.h" />
     <ClInclude Include="Engine\Source\ObjectID.h" />

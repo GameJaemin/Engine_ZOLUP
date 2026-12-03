@@ -9,7 +9,7 @@
 #include "Component/TransformComponent.h"
 #include "Core/Log.h"
 #include "Core/Math/Transform.h"
-#include "GLTF/GLTFLoader.h"
+#include "GLTF/GLTFSceneNode.h"
 #include "GameObject.h"
 #include "Mesh/Skin.h"
 #include "Paths.h"
