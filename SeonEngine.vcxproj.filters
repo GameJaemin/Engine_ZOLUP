@@ -1053,6 +1053,10 @@
     <ClCompile Include="Game\Source\BabyDoll\BabyDollApplication.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\BabyDollApplication.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\ContextWorld.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\BabyDollNet.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\BabyDollNet.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\BabyDollOnline.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\BabyDollOnline.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\ContentScene.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\ContentSceneEditor.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\ContentSceneTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>

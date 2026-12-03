@@ -3,9 +3,11 @@
 #include "GameApplication.h"
 #include "ThirdPerson/ThirdPersonTests.h"
 #include "BabyDoll/BabyDollApplication.h"
+#include "BabyDoll/BabyDollOnline.h"
 #include "BabyDoll/PrototypeTests.h"
 #include "BabyDoll/ContentSceneIntegrationTests.h"
 
+#include <string>
 #include <string_view>
 #include <cstdio>
 
@@ -15,9 +17,26 @@ int wmain(int argc, wchar_t* argv[])
 	bool runEditor = false;
 	bool runContentEditor = false;
 	bool runThirdPerson = false;
+	BabyDollOnlineLaunch onlineLaunch;
 	for (int index = 1; index < argc; ++index)
 	{
 		const std::wstring_view argument(argv[index]);
+		// BabyDoll 온라인 협동: --net-host, --net-join=<IPv4>, --net-autotest[=초]
+		if (argument == L"--net-host") { onlineLaunch.host = true; }
+		if (argument.starts_with(L"--net-join"))
+		{
+			onlineLaunch.join = true;
+			if (argument.size() > 11 && argument[10] == L'=')
+			{
+				const std::wstring_view address = argument.substr(11);
+				onlineLaunch.address.assign(address.begin(), address.end());
+			}
+		}
+		if (argument.starts_with(L"--net-autotest"))
+		{
+			onlineLaunch.autoTest = true;
+			if (argument.size() > 15 && argument[14] == L'=') { onlineLaunch.autoTestSeconds = std::stof(std::wstring(argument.substr(15))); }
+		}
 		if (argument == L"--contents")
 		{
 			runContents = true;
@@ -78,5 +97,6 @@ int wmain(int argc, wchar_t* argv[])
 		return engine.Run(game);
 	}
 	BabyDollApplication prototype(!runContents && runContentEditor);
+	if (onlineLaunch.host || onlineLaunch.join) { prototype.ConfigureOnlineLaunch(onlineLaunch); }
 	return engine.Run(prototype);
 }

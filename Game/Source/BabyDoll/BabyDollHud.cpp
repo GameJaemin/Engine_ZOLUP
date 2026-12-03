@@ -293,6 +293,7 @@ void BabyDollApplication::DrawPanel()
 	const bool wasSolo = soloControls;
 	if (ImGui::RadioButton("Single player (S / D)", soloControls)) { soloControls = true; }
 	if (ImGui::RadioButton("Co-op (S / period)", !soloControls)) { soloControls = false; }
+	if (ImGui::RadioButton("Online co-op (2 PCs, LAN / hotspot)", false)) { onlineMode = true; paused = true; }
 	if (wasSolo != soloControls)
 	{
 		freeMove = false;
@@ -431,9 +432,14 @@ void BabyDollApplication::OnGui()
 		return;
 	}
 	DrawHud();
+	DrawOnlineOverlay();
 	if (player->GetMode() == PlayerMode::Caught && !inspect) { return; }
 	DrawRearView();
-	if (!captured) { DrawPanel(); }
+	if (!captured)
+	{
+		if (onlineMode) { DrawOnlinePanel(); }
+		else { DrawPanel(); }
+	}
 	if (showDebug)
 	{
 		ImGui::SetNextWindowPos(ImVec2(28.0f, 90.0f), ImGuiCond_FirstUseEver);

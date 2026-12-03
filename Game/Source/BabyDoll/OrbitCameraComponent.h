@@ -13,6 +13,8 @@ class OrbitCameraComponent final : public Component
 public:
 	void Reset(const Vector3& target, float initialYaw, const PrototypeConfig& config);
 	void Look(float mouseX, float mouseY, float deltaTime, const PrototypeConfig& config);
+	/** 감도를 이미 곱한 각도(도)로 시야를 돌린다. 온라인에서는 참가자가 자기 감도로 계산한 각도를 두 PC가 똑같이 적용한다. */
+	void LookDegrees(float yawDegrees, float pitchDegrees, float deltaTime, const PrototypeConfig& config);
 	void Present(CameraComponent& camera, const Vector3& target, float speedRatio, float deltaTime, const PrototypeConfig& config, const GameplaySpace& space, bool inspect);
 	float GetYaw() const { return view.yaw; }
 	const Vector3& GetPosition() const { return position; }

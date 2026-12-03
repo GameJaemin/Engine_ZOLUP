@@ -2,6 +2,7 @@
 #define NOMINMAX
 #endif
 #include "BabyDollApplication.h"
+#include "BabyDollOnline.h"
 #include "ContentSceneEditor.h"
 #include "CheckpointWriter.h"
 
@@ -70,7 +71,7 @@ namespace
 	{
 		std::vector<ObjectID> ids;for(const auto& object:world.GetGameObjects())ids.push_back(object->GetObjectID());return ids;
 	}
-	constexpr float FixedStep = 1.0f / 120.0f;
+	constexpr float FixedStep = BabyDollApplication::SimulationStep;
 
 	template <typename T>
 	T* Attach(GameObject& object)
@@ -783,6 +784,13 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 	Present(1.0f);
 	if(contentEditor->editing)RebuildContentPreview();
 	Log::Write(LogLevel::Info, "BabyDoll", "Ready: S/Period cooperative input, rear CCTV, proximity lamps, Jolt props");
+	// 명령줄 온라인 시작(--net-host / --net-join)은 처음 한 번만 적용한다.
+	if (onlineLaunch && !online && !contentEditor->editing && !contentEditor->testing)
+	{
+		const BabyDollOnlineLaunch launch = *onlineLaunch;
+		if (OpenOnline(launch.host) && launch.join) { online->net.Connect(launch.address); }
+		onlineLaunch.reset();
+	}
 	return soundRing != nullptr;
 }
 
@@ -1425,7 +1433,12 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 	const float elapsed = (std::min)(deltaTime, 0.1f);
 	DWORD process = 0;
 	GetWindowThreadProcessId(GetForegroundWindow(), &process);
-	if (captured && process != GetCurrentProcessId()) { paused = true; SetCaptured(false); }
+	if (captured && process != GetCurrentProcessId() && !OnlineAutoTest())
+	{
+		// 온라인 참가자는 판을 멈추지 않고 마우스만 놓는다. 일시정지는 호스트가 정한다.
+		if (!OnlineGuest()) { paused = true; }
+		SetCaptured(false);
+	}
 	if (resetRequested) { ResetRun(); }
 	if (previewCaughtRequested)
 	{
@@ -1435,9 +1448,12 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 		SetCaptured(true);
 	}
 	if (dropPropsRequested) { physicsProps.Reset(*world); physicsProps.SyncSpace(*world, space); dropPropsRequested = false; }
-	const PrototypeInputFrame frame = inputAdapter.Read(input, soloControls);
+	const PrototypeInputFrame frame = inputAdapter.Read(input, soloControls && !OnlineActive());
 	leftFootDown = frame.leftDown;
 	rightFootDown = frame.rightDown;
+	if (OnlineActive()) { UpdateOnline(frame, elapsed); }
+	else
+	{
 	if (evacuationMapOpen && (frame.togglePause || frame.command.interact))
 	{
 		evacuationMapOpen = false;
@@ -1475,6 +1491,8 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 		}
 	}
 	else { pending = {}; accumulator = 0.0f; }
+	}
+	if (!world || !player) { return; }
 	world->Tick(paused ? 0.0f : elapsed);
 	Present(elapsed);
 	CameraViewInfo audioView;
@@ -1485,7 +1503,7 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 		const Vector3 earPosition = playerObject->GetComponent<TransformComponent>()->GetPosition() + Vector3{0.0f, lowListener ? 55.0f : 105.0f, 0.0f};
 		gameAudio.SetListenerPose(earPosition, {rotation.m[2][0], rotation.m[2][1], rotation.m[2][2]}, {rotation.m[1][0], rotation.m[1][1], rotation.m[1][2]});
 	}
-	if (paused || inspect || !captured || progress.stage == EscapeStage::Cleared) { audio.StopAll(); }
+	if (paused || inspect || !OnlineAudioLive() || progress.stage == EscapeStage::Cleared) { audio.StopAll(); }
 	UpdateContentAudio();
 	world->DestroyPendingGameObjects();
 	toastTime = (std::max)(0.0f, toastTime - elapsed);
@@ -1524,6 +1542,7 @@ std::optional<SceneRenderRequest> BabyDollApplication::GetRenderRequest()
 
 void BabyDollApplication::OnShutdown() noexcept
 {
+	online.reset();
 	StopContentAudio();
 	if (contentEditor) { contentEditor->DisableModelDrop(); }
 	if(contentEditor) { contentEditor->preview.reset();contentEditor->proxies.clear();contentEditor->bases.clear();contentEditor->gameplay.clear();contentEditor->runtimeRoots.clear(); }

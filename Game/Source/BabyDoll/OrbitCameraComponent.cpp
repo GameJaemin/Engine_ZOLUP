@@ -58,8 +58,13 @@ void OrbitCameraComponent::BlendFixed(CameraComponent& camera, const std::option
 
 void OrbitCameraComponent::Look(float mouseX, float mouseY, float deltaTime, const PrototypeConfig& config)
 {
-	targetYaw = std::remainder(targetYaw + mouseX * config.mouseSensitivity, 360.0f);
-	targetPitch = std::clamp(targetPitch + mouseY * config.mouseSensitivity, -45.0f, 65.0f);
+	LookDegrees(mouseX * config.mouseSensitivity, mouseY * config.mouseSensitivity, deltaTime, config);
+}
+
+void OrbitCameraComponent::LookDegrees(float yawDegrees, float pitchDegrees, float deltaTime, const PrototypeConfig& config)
+{
+	targetYaw = std::remainder(targetYaw + yawDegrees, 360.0f);
+	targetPitch = std::clamp(targetPitch + pitchDegrees, -45.0f, 65.0f);
 	view.yaw = PrototypeMath::ApproachAngle(view.yaw, targetYaw, PrototypeMath::Response(config.cameraLookResponse, deltaTime));
 	view.pitch += (targetPitch - view.pitch) * PrototypeMath::Response(config.cameraLookResponse, deltaTime);
 }

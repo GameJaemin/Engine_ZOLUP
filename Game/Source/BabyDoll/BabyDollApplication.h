@@ -47,6 +47,10 @@ class ObjectSoundComponent;
 class StitchVisualComponent;
 class CheckpointWriter;
 struct ContentSceneEditor;
+struct BabyDollOnline;
+struct BabyDollOnlineLaunch;
+struct OnlineTick;
+struct OnlineEvent;
 
 struct ContentGameplaySnapshot
 {
@@ -83,6 +87,8 @@ class BabyDollApplication final : public IApplication
 {
 	friend struct ContentSceneIntegrationTests;
 public:
+	// 게임 규칙의 고정 시뮬레이션 간격이다. 온라인 두 PC도 이 틱 단위로 맞춘다.
+	static constexpr float SimulationStep = 1.0f / 120.0f;
 	explicit BabyDollApplication(bool openEditor = false);
 	~BabyDollApplication() override;
 	bool UsesGui() const noexcept override { return true; }
@@ -91,8 +97,32 @@ public:
 	void OnGui() override;
 	std::optional<SceneRenderRequest> GetRenderRequest();
 	void OnShutdown() noexcept override;
+	/** 명령줄로 받은 온라인 시작 설정이다. Engine::Run 전에 호출한다. */
+	void ConfigureOnlineLaunch(const BabyDollOnlineLaunch& launch);
 
 private:
+	// 온라인 협동(LAN). BabyDollOnline.cpp에 구현한다. online이 없으면 기존 로컬 플레이 그대로다.
+	bool OnlineActive() const;
+	bool OnlineGuest() const;
+	bool OnlineAutoTest() const;
+	bool OnlineAudioLive() const;
+	bool OpenOnline(bool host);
+	void LeaveOnline();
+	void UpdateOnline(const PrototypeInputFrame& frame, float elapsed);
+	void UpdateOnlineHost(const PrototypeInputFrame& frame, float elapsed);
+	void UpdateOnlineGuest(const PrototypeInputFrame& frame, float elapsed);
+	void HandleOnlineMessage(const std::vector<std::uint8_t>& message);
+	void ApplyOnlineEvent(const OnlineEvent& event);
+	void RunOnlineTick(const OnlineTick& tick);
+	void StartOnlineRun();
+	void SetOnlineCaptured(bool value);
+	std::uint64_t OnlineStateHash() const;
+	void DrawOnlinePanel();
+	void DrawOnlineOverlay();
+	void FinishOnlineAutoTest(const char* reason);
+	std::unique_ptr<BabyDollOnline> online;
+	std::unique_ptr<BabyDollOnlineLaunch> onlineLaunch;
+	bool onlineMode = false;
 	GameObject* Box(const std::string& name, const Vector3& center, const Vector3& size, const Vector3& color, GameObject* parent = nullptr, bool collides = true);
 	bool BuildRoom();
 	bool BuildMonster();
