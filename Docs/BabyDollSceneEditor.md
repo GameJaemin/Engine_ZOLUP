@@ -22,7 +22,8 @@ Visual Studio에서 `SeonEngine.slnx`를 열고 **Debug | x64**로 빌드한 뒤
 
 - **v3 조작** — 협동은 S/마침표와 T, 개발용 솔로는 S/D와 오른쪽 클릭을 사용한다. T 또는 오른쪽 클릭을 누른 동안 숨거나 매달리고, 떼면 나온다. 키를 같은 발로 반복하면 이동하면서 삐끗한다.
 - **V3 tuning** — 삐끗 시간·속도, 매달리기 회복, 유인 아이템 거리·시간, 접근 포효 범위를 편집한다. **Play scene**에서 미저장 값까지 시험하고, **Save tuning**으로 `Game/Content/BabyDoll/Config/Prototype.json`에 저장한다. 접근 포효는 범위가 확정되기 전까지 기본값 0으로 비활성화한다.
-- **신규 기믹 샘플** — Gallery의 대피도, 유리 타일, 화분, 심벌즈 장난감, 유인 아이템을 배치·교체할 수 있다. 같은 동작은 새 모델/박스의 **Attach behavior**에서 선택한다. 소리 반경과 AI 반응은 `ObjectSounds.json`, 샘플 효과음 WAV는 `AudioCues.json`의 `glass_step`, `pot_break`, `cymbal_toy`, `lure_tick`에서 교체한다. 샘플 대피도는 Gallery의 지형과 임시 방 이름을 표시한다.
+- **신규 기믹 샘플** — Gallery의 대피도, 유리 타일, 화분, 심벌즈 장난감, 유인 아이템을 배치·교체할 수 있다. 같은 동작은 새 모델/박스의 **Attach behavior**에서 선택한다. 샘플 대피도는 Gallery의 지형과 임시 방 이름을 표시한다.
+- **소리 기믹** — 유리 타일·화분·심벌즈 장난감·유인 아이템을 선택하면 Inspector의 **Sound gimmick**에서 배치별로 **Override Stitch hearing radius**, **Playback volume**과 **Replacement WAV**를 설정한다. 반경 0cm는 스티치 청각을 끄고, 음량 0%는 재생만 끈다. 100%는 기존 큐 음량이다. 모노 WAV는 `Game/Content` 아래에 두고 **Use browser WAV**로 지정한다. 교체 칸을 비우면 기본 WAV를 쓴다. **Ctrl+S**로 씬에 저장하고 **Play scene**으로 미저장 값도 시험할 수 있다. 공용 기본값과 AI 반응은 `ObjectSounds.json` 및 `AudioCues.json`에 있다.
 - 왼쪽 Hierarchy에서 이름으로 검색하거나 씬의 아이콘/메시를 클릭한다. Shift+클릭은 선택에 추가하고 Ctrl+클릭은 해당 항목만 선택 해제한다. 일반 클릭은 단일 선택, 빈 공간 일반 클릭은 전체 선택 해제다. F 또는 Inspector의 Focus로 마지막 선택 위치를 찾는다.
 - 우클릭을 누른 채 WASD/QE로 카메라를 이동한다. 씬 위에서 W/E/R로 이동/회전/크기 기즈모를 선택한다. 위치 단위는 cm다.
 - Inspector에서 이름·위치·방향·크기와 컨텐츠 속성을 편집한다. 기본적으로 지붕/상층 바닥판을 편집 화면에서만 숨겨 실내를 볼 수 있다. **Hide roofs / upper slabs**를 끄면 전체 외형을 본다. 플레이 중에는 정상적으로 표시한다.
@@ -63,7 +64,9 @@ Play/Save 전에 에셋 경로와 타입, 기본 배치와의 호환성, 물리 
 
 기본 저장 파일은 `Game/Content/BabyDoll/Scenes/Gallery.scene.json`이다. 파일이 없으면 현재 프로토타입으로 편집 문서를 생성한다. 기존 씬에 없는 새 기본 배치 항목은 자동으로 병합하며, 기존 위치·파라미터와 명시적으로 삭제한 항목은 유지한다. 저장한 파일은 다음 에디터 실행과 일반 BabyDoll 게임 실행에서 읽는다. 기존 게임용 설정 JSON은 계속 사용한다.
 
-`Prototype.json`의 `sceneFile`에 같은 Scenes 폴더의 다른 씬 파일명을 지정할 수 있다. 현재 씬은 Gallery 기본 조립을 이어받는 형식이다. 아트팀에서 별도의 맵을 받아 기존 조립 없이 여는 흐름은 [v3 정식 레벨 인계 설계](BabyDollV3ContentAuthoring.md#4-정식-레벨-인계와-전환)를 따른다.
+`Prototype.json`의 `sceneFile`은 일반 실행에서 열 맵을 정한다. 기본값은 Gallery다. 편집기에서는 상단 맵 목록에서 **Gallery.scene.json**과 **IndependentSample.scene.json**을 전환할 수 있다. 편집 내용을 유지하려면 먼저 Ctrl+S로 현재 맵을 저장한다.
+
+Gallery는 `babydoll-graybox-1`로 기존 기본 조립을 읽고, `babydoll-independent-1`은 맵의 배치만 사용한다. 독립 맵에서 바닥·벽은 배치로 만들고, **Ground region**으로 보행 바닥을 연결한다. **Player start**, **Checkpoint**의 발동 박스와 로컬 복귀 오프셋, **Chapter exit**의 발동 박스를 배치해 **Play scene**에서 검증한다. 샘플은 입구에서 호박색 체크포인트를 거쳐 녹색 조명이 있는 탈출 지점으로 이어지는 단층 맵이다. 독립 맵의 체크포인트 파일은 맵 파일명과 배치 지문으로 구분한다. [v3 정식 레벨 인계 설계](BabyDollV3ContentAuthoring.md#4-정식-레벨-인계와-전환)
 
 문서는 버전, 기본 맵 ID, 안정적인 배치 ID, 원래 배치의 source 키, Transform과 컨텐츠 파라미터를 저장한다. 기본 맵을 다시 조립한 뒤 이 문서의 변경을 적용하는 형식이므로, 기본 맵 생성 코드를 크게 바꾸면 source 호환성도 검토해야 한다. 삭제한 원래 배치는 Enabled=false로 유지한다. 기존 객체를 복제하면 source 대신 templateSource에 기본 조립 참조를 저장하고 독립된 ID·Transform·설정을 기록한다. 복제된 숨기 테이블의 상호작용/파괴 상태와 물리 상자의 시작 포즈·체크포인트 상태도 게임에 연결한다. templateSource가 없는 기존 씬 파일도 그대로 읽으며, 복제 전 문서의 fingerprint는 유지한다. 파일은 임시 파일 작성 후 교체하며, 잘못된 파일을 읽으면 현재 문서를 교체하지 않는다.
 

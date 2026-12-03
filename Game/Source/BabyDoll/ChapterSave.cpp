@@ -22,7 +22,7 @@ void BabyDollApplication::SaveCheckpoint(bool writeDisk)
 	checkpoint.contentRevision=contentEditor?ContentFingerprint(contentEditor->document):"";
 	checkpoint.facingYaw=player->GetYaw();
 	checkpoint.playerPosition=player->GetPosition(); checkpoint.monsterPosition=brain->GetPosition(); checkpoint.valid=true;
-	checkpoint.progress=progress; checkpoint.hands=inventory->Capture(); checkpoint.door=exitDoor->state; checkpoint.playerLastFoot=player->GetLastFoot();
+	checkpoint.progress=progress; checkpoint.hands=inventory->Capture(); if (exitDoor) { checkpoint.door=exitDoor->state; } checkpoint.playerLastFoot=player->GetLastFoot();
 	checkpoint.monster=brain->Capture(); checkpoint.heart=heart->Capture(); checkpoint.soundSequence=hearing->GetSequence();
 	checkpoint.tables.clear();for(const HideTableComponent* table:tables)checkpoint.tables.push_back(table->Capture()); checkpoint.props=physicsProps.Capture(*world);
 	checkpoint.gameplay=CaptureContentGameplay();

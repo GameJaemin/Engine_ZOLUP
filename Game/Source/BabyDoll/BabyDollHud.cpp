@@ -90,16 +90,19 @@ void BabyDollApplication::DrawHud()
 		return;
 	}
 	draw->AddText(ImVec2(origin.x + 28.0f, origin.y + 22.0f), Pink, "B A B Y D O L L");
-	draw->AddText(ImVec2(origin.x + 28.0f, origin.y + 43.0f), Muted, grayboxReview?"LAYOUT REVIEW / 200cm GRID / SIMULATION PAUSED":GrayboxLayout::Zone(player->GetPosition()));
+	const bool independent = contentEditor && contentEditor->document.independent;
+	const auto mapName = independent ? contentEditor->path.stem().string() : std::string{};
+	draw->AddText(ImVec2(origin.x + 28.0f, origin.y + 43.0f), Muted,
+		independent ? mapName.c_str() : grayboxReview ? "LAYOUT REVIEW / 200cm GRID / SIMULATION PAUSED" : GrayboxLayout::Zone(player->GetPosition()));
 	if(grayboxReview) {return;}
 	if (!inspect && showDebug)
 	{
-		draw->AddText(ImVec2(origin.x + 28.0f, origin.y + 68.0f), Cyan, progress.Objective());
-		const Vector3 goal = !progress.HasKey() ? layout.keyPosition : progress.IsDoorOpen() ? EscapeLayout::ElevatorPosition : layout.doorPosition;
+		draw->AddText(ImVec2(origin.x + 28.0f, origin.y + 68.0f), Cyan, independent ? "Reach the marked chapter exit" : progress.Objective());
+		const Vector3 goal = independent ? exitGoalTransform.position : !progress.HasKey() ? layout.keyPosition : progress.IsDoorOpen() ? EscapeLayout::ElevatorPosition : layout.doorPosition;
 		const Vector3 delta = goal - player->GetPosition();
 		const float angle = std::remainder(std::atan2(delta.x, delta.z) * 57.2957795f - orbit->GetYaw(), 360.0f);
 		char guide[160];
-		std::snprintf(guide, sizeof(guide), "%s  |  %.1f m  |  %s", !progress.HasKey() ? "BRASS KEY" : progress.IsDoorOpen() ? "ELEVATOR" : "EXIT GATE", PrototypeMath::Length(delta) / 100.0f,
+		std::snprintf(guide, sizeof(guide), "%s  |  %.1f m  |  %s", independent ? "CHAPTER EXIT" : !progress.HasKey() ? "BRASS KEY" : progress.IsDoorOpen() ? "ELEVATOR" : "EXIT GATE", PrototypeMath::Length(delta) / 100.0f,
 			std::abs(angle) < 20.0f ? "AHEAD" : std::abs(angle) > 150.0f ? "BEHIND" : angle > 0.0f ? "RIGHT" : "LEFT");
 		draw->AddText(ImVec2(origin.x + 28.0f, origin.y + 88.0f), Muted, guide);
 		if (soundPulseTime > 0.0f) { draw->AddText(ImVec2(origin.x + 28.0f, origin.y + 113.0f), Pink, "LOUD NOISE - the creature may have heard you"); }
@@ -268,12 +271,13 @@ void BabyDollApplication::DrawPanel()
 		ImGui::TextColored(ImVec4(0.4f, 1.0f, 0.7f, 1.0f), "YOU ESCAPED");
 		ImGui::Text("Time  %02d:%02d", static_cast<int>(clearTime) / 60, static_cast<int>(clearTime) % 60);
 		ImGui::Text("Caught  %d time(s)", deaths);
-		ImGui::TextWrapped("You reached the hidden elevator and escaped the exhibition.");
+		ImGui::TextWrapped(contentEditor->document.independent ? "You reached the chapter exit." : "You reached the hidden elevator and escaped the exhibition.");
 		if (ImGui::Button("Play again", ImVec2(-1.0f, 36.0f))) { ResetRun(); inspect = paused = false; SetCaptured(true); }
 		ImGui::End();
 		return;
 	}
-	ImGui::TextWrapped("One body. Two players. Explore the exhibition and reach the hidden elevator upstairs.");
+	ImGui::TextWrapped(contentEditor->document.independent ? "Follow the marked route to the chapter exit." :
+		"One body. Two players. Explore the exhibition and reach the hidden elevator upstairs.");
 	ImGui::Separator();
 	if (inspect)
 	{

@@ -536,6 +536,11 @@ namespace
 			{
 				const Vector3 ext{i.halfExtents.x * i.transform.scale.x, 1, i.halfExtents.z * i.transform.scale.z};
 				result.groundPatches.push_back({i.transform.position - ext, i.transform.position + ext, i.transform.position.y, i.transform.position.y + i.groundRise * i.transform.scale.y, i.order, GroundPatch::StairTreadThickness * i.transform.scale.y});
+				if (e.document.independent)
+				{
+					result.halfWidth = (std::max)(result.halfWidth, std::abs(i.transform.position.x) + ext.x);
+					result.halfDepth = (std::max)(result.halfDepth, std::abs(i.transform.position.z) + ext.z);
+				}
 			}
 			if (i.enabled && i.source.empty() && i.templateSource.empty() && i.collision && (i.kind == ContentKind::Box || i.kind == ContentKind::Model || i.kind == ContentKind::Obstacle))
 			{
@@ -559,6 +564,20 @@ void BabyDollApplication::InitializeContentScene()
 	auto& e = *contentEditor;
 	e.originalSpace = space;
 	e.originalTraversal = traversal->links;
+	if (e.document.independent)
+	{
+		e.original = {};
+		e.original.independent = true;
+		if (!e.initialized)
+		{
+			e.camera.SetPosition({0, 1300, -2400});
+			e.camera.SetRotation(Quaternion::CreateFromEulerAngles({25, 0, 0}));
+			e.camera.SetClipDistances(5, 30000);
+			e.initialized = true;
+		}
+		RebuildContentPreview();
+		return;
+	}
 	ContentDocument defaults;
 	std::map<std::string, int> ordinals;
 	std::vector<bool> owned(space.obstacles.size(), false);
@@ -774,30 +793,12 @@ void BabyDollApplication::InitializeContentScene()
 			}
 		}
 
-		e.document = defaults;
-		Paths::GetAbsolutePath("Game/Content/BabyDoll/Scenes/" + config.sceneFile, e.path);
-		std::error_code ec;
-		if (std::filesystem::exists(e.path, ec))
-		{
-			ContentDocument loaded;
-			std::string error;
-			if (LoadContentDocument(e.path, loaded, error))
-			{
-				e.document = std::move(loaded);
-				e.saved = EncodeContentDocument(e.document);
-				e.status = "Scene loaded.";
-			}
-			else
-			{
-				e.status = error + " Opened the original layout.";
-				e.editing = true;
-			}
-		}
 		e.camera.SetPosition({0, 1300, -2600});
 		e.camera.SetRotation(Quaternion::CreateFromEulerAngles({25, 0, 0}));
 		e.camera.SetClipDistances(5, 30000);
 		e.initialized = true;
 	}
+	if (e.document.items.empty() && e.saved.empty()) { e.document = defaults; }
 	MergeNewContentDefaults(e.document, e.original);
 	RebuildContentPreview();
 }
@@ -886,6 +887,7 @@ bool BabyDollApplication::ApplyContentScene()
 	std::vector<std::pair<int, Vector3>> ordered;
 	std::vector<TraversalLink> placedLinks;
 	monsterPlaced = false;
+	if (e.document.independent) { exitGoalEnabled = false; }
 	e.gameplay.clear();
 	e.runtimeRoots.clear();
 	deletedLamps.assign(lamps.size(), false);
@@ -932,7 +934,17 @@ bool BabyDollApplication::ApplyContentScene()
 			exitDoor->position = layout.doorPosition;
 			audio.SetDoorCueOverrides(i.doorOpenWav, i.doorCloseWav);
 		}
-		if (IsContentExit(i))
+		if (i.kind == ContentKind::Exit && e.document.independent)
+		{
+			if (i.enabled)
+			{
+				exitGoalEnabled = true;
+				exitGoalTransform = i.transform;
+				exitGoalTransform.scale = {i.halfExtents.x * i.transform.scale.x,
+					i.halfExtents.y * i.transform.scale.y, i.halfExtents.z * i.transform.scale.z};
+			}
+		}
+		else if (IsContentExit(i))
 		{
 			exitGoalEnabled = i.enabled;
 			exitGoalTransform = i.transform;
@@ -1120,7 +1132,8 @@ bool BabyDollApplication::ApplyContentScene()
 			}
 			if (i.kind == ContentKind::Box)
 			{
-				added = Box(i.name, i.transform.position, i.transform.scale * 100.0f, {0.4f, 0.4f, 0.4f}, nullptr, false);
+				const Vector3 color = e.document.independent ? i.color : Vector3{0.4f, 0.4f, 0.4f};
+				added = Box(i.name, i.transform.position, i.transform.scale * 100.0f, color, nullptr, false);
 			}
 			if (i.kind == ContentKind::Model && !i.asset.empty())
 			{
@@ -1213,6 +1226,12 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 	if (requirePlayer && !hasPlayer)
 	{
 		error = "Place an enabled player start before Play.";
+		return false;
+	}
+	if (requirePlayer && e.document.independent && std::none_of(e.document.items.begin(), e.document.items.end(),
+		[](const ContentItem& item) { return item.enabled && item.kind == ContentKind::Exit; }))
+	{
+		error = "Place an enabled chapter exit before Play.";
 		return false;
 	}
 	std::unordered_map<std::string, const ContentItem*> expected;
@@ -1333,13 +1352,13 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 			error = "Missing replacement model: " + i.visualAsset;
 			return false;
 		}
-		for (const auto* path : {&i.doorOpenWav, &i.doorCloseWav})
+		for (const auto* path : {&i.doorOpenWav, &i.doorCloseWav, &i.sound.wav})
 		{
 			if (path->empty()) { continue; }
 			const auto clip = AssetManager::Get().LoadAudioClip(*path);
 			if (!clip || clip->GetChannelCount() != 1)
 			{
-				error = "Cannot load mono door WAV: " + *path;
+				error = "Cannot load mono WAV for " + i.name + ": " + *path;
 				return false;
 			}
 		}
@@ -1385,7 +1404,7 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 		{
 			continue;
 		}
-		if (i.kind == ContentKind::PlayerStart || i.kind == ContentKind::MonsterStart || i.kind == ContentKind::Checkpoint || i.kind == ContentKind::Patrol)
+		if (i.kind == ContentKind::PlayerStart || i.kind == ContentKind::MonsterStart || i.kind == ContentKind::Checkpoint || i.kind == ContentKind::Patrol || i.kind == ContentKind::Exit)
 		{
 			const auto p = i.kind == ContentKind::Checkpoint ? i.transform.ToMatrix().TransformPoint(i.respawnOffset) : i.transform.position;
 			const auto ground = candidate.GroundHeight(p, p.y);
@@ -1406,7 +1425,8 @@ std::string BabyDollApplication::CheckpointPath() const
 	{
 		return "Binaries/BabyDollSave/checkpoint.json";
 	}
-	return "Binaries/BabyDollSave/" + std::string(contentEditor->testing ? "editor-test-" : "scene-") + ContentFingerprint(contentEditor->document) + ".json";
+	const std::string map = contentEditor->document.independent ? contentEditor->path.stem().string() + "-" : "";
+	return "Binaries/BabyDollSave/" + std::string(contentEditor->testing ? "editor-test-" : "scene-") + map + ContentFingerprint(contentEditor->document) + ".json";
 }
 void BabyDollApplication::CheckContentCheckpoints()
 {
@@ -1743,15 +1763,10 @@ void BabyDollApplication::StepContentGameplay(float dt)
 			if (touching && !binding.playerTouching && !binding.acquired && player->GetAttemptedSpeed() > 1.0f)
 			{
 				const float speed = player->GetAttemptedSpeed();
-				if (item.behavior == ContentBehavior::GlassTile)
-					objectSounds->Trigger(item.id, "glass", "Step", position, speed);
-				else if (item.behavior == ContentBehavior::CymbalToy)
-					objectSounds->Trigger(item.id, "cymbal_toy", "Bump", item.transform.position, speed);
-				else
-				{
-					objectSounds->Trigger(item.id, "breakable_pot", "Break", item.transform.position);
-					binding.acquired = true;
-				}
+				const auto sound = GetContentSoundEvent(item.behavior);
+				const auto origin = item.behavior == ContentBehavior::GlassTile ? position : item.transform.position;
+				objectSounds->Trigger(item.id, sound->kind, sound->event, origin, speed, &item.sound);
+				if (item.behavior == ContentBehavior::BreakablePot) { binding.acquired = true; }
 			}
 			binding.playerTouching = touching;
 		}
@@ -1767,7 +1782,11 @@ void BabyDollApplication::StepContentGameplay(float dt)
 			binding.lurePosition = space.Move(binding.lurePosition,
 				binding.lureDirection * (config.lureDistance * step / config.lureDuration), 15.0f, 25.0f);
 			transform.position = binding.lurePosition + Vector3{0, 20, 0};
-			if (step > 0.0f) { objectSounds->Trigger(item.id, "lure", "Loop", binding.lurePosition); }
+			if (step > 0.0f)
+			{
+				const auto sound = GetContentSoundEvent(item.behavior);
+				objectSounds->Trigger(item.id, sound->kind, sound->event, binding.lurePosition, 0.0f, &item.sound);
+			}
 		}
 		else if ((item.behavior == ContentBehavior::Key || item.behavior == ContentBehavior::Lure) && binding.acquired)
 		{

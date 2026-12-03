@@ -10,6 +10,7 @@
 #include "Component/TransformComponent.h"
 #include "Core/Math/EulerAngles.h"
 #include "Engine.h"
+#include "ObjectSoundComponent.h"
 #include "GameObject.h"
 #include "Mesh/StaticMesh.h"
 #include "Paths.h"
@@ -413,6 +414,34 @@ void ContentSceneEditor::DisableModelDrop() noexcept
 	pendingModels.clear();
 }
 
+bool BabyDollApplication::OpenContentMap(const std::filesystem::path& path)
+{
+	auto& e = *contentEditor;
+	ContentDocument next;
+	std::string error;
+	if (!LoadContentDocument(path, next, error))
+	{
+		e.status = error;
+		return false;
+	}
+	StopContentAudio();
+	e.path = path;
+	e.document = std::move(next);
+	e.saved = EncodeContentDocument(e.document);
+	e.history = {};
+	e.interactionBefore.reset();
+	e.clipboard.reset();
+	e.Select("");
+	e.filter.clear();
+	e.camera.SetPosition({0, 1300, -2400});
+	e.camera.SetRotation(Quaternion::CreateFromEulerAngles({25, 0, 0}));
+	e.status = "Opened " + Utf8Path(path.filename());
+	e.rebuild = true;
+	e.beginTest = false;
+	e.cameraControl = false;
+	return true;
+}
+
 bool BabyDollApplication::RequestContentPlay()
 {
 	auto& e = *contentEditor;
@@ -455,8 +484,18 @@ void BabyDollApplication::DrawContentEditor()
 	{std::string error;if(ValidateContentPlay(error,false)&&SaveContentDocument(e.path,e.document,error)){e.saved=EncodeContentDocument(e.document);e.status="Scene saved: "+e.path.filename().string();}else{ e.status=error;
 } };
 	const auto load = [&]()
-	{ContentDocument next;std::string error;if(LoadContentDocument(e.path,next,error)){const std::string encodedFile=EncodeContentDocument(next);MergeNewContentDefaults(next,e.original);const auto before=e.document;e.document=std::move(next);commit(before);e.saved=encodedFile;e.status="Scene loaded. Undo restores the previous scene.";}else{ e.status=error;
-} };
+	{
+		ContentDocument next;
+		std::string error;
+		if (!LoadContentDocument(e.path, next, error)) { e.status = error; return; }
+		if (next.independent != e.document.independent) { OpenContentMap(e.path); return; }
+		e.saved = EncodeContentDocument(next);
+		MergeNewContentDefaults(next, e.original);
+		const auto before = e.document;
+		e.document = std::move(next);
+		commit(before);
+		e.status = "Scene loaded. Undo restores the previous scene.";
+	};
 	const auto focus = [&](const ContentItem& i)
 	{const Vector3 target=ContentWorldTransform(e,i).position;const auto r=Matrix4x4::CreateFromQuaternion(Quaternion::CreateFromEulerAngles({20,0,0}));e.camera.SetRotation(Quaternion::CreateFromEulerAngles({20,0,0}));e.camera.SetPosition(target-r.TransformPoint({0,0,650})+Vector3{0,100,0}); };
 	const auto remove = [&]()
@@ -469,6 +508,42 @@ void BabyDollApplication::DrawContentEditor()
 	ImGui::SetNextWindowSize(ImVec2(size.x, top));
 	const auto fixed = ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings;
 	ImGui::Begin("BabyDoll Scene Editor", nullptr, fixed | ImGuiWindowFlags_NoTitleBar);
+	ImGui::SetNextItemWidth(210.0f);
+	const auto mapName = Utf8Path(e.path.filename());
+	bool confirmSwitch = false;
+	if (ImGui::BeginCombo("##Open map", mapName.c_str()))
+	{
+		std::vector<std::filesystem::path> maps;
+		std::error_code ec;
+		for (std::filesystem::directory_iterator it(e.path.parent_path(), ec), end; !ec && it != end; it.increment(ec))
+		{
+			if (it->is_regular_file(ec) && Utf8Path(it->path().filename()).ends_with(".scene.json")) { maps.push_back(it->path()); }
+		}
+		std::sort(maps.begin(), maps.end());
+		for (const auto& map : maps)
+		{
+			if (ImGui::Selectable(Utf8Path(map.filename()).c_str(), map == e.path) && map != e.path)
+			{
+				if (EncodeContentDocument(e.document) == e.saved) { OpenContentMap(map); }
+				else { e.pendingMap = map; confirmSwitch = true; }
+			}
+		}
+		ImGui::EndCombo();
+	}
+	if (confirmSwitch) { ImGui::OpenPopup("Switch map?"); }
+	if (ImGui::BeginPopupModal("Switch map?", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		ImGui::TextUnformatted("The current map has unsaved changes.");
+		if (ImGui::Button("Discard scene edits and open"))
+		{
+			OpenContentMap(e.pendingMap);
+			ImGui::CloseCurrentPopup();
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Cancel")) { ImGui::CloseCurrentPopup(); }
+		ImGui::EndPopup();
+	}
+	ImGui::SameLine();
 	if (ImGui::Button("Save  Ctrl+S"))
 	{
 		save();
@@ -674,9 +749,10 @@ void BabyDollApplication::DrawContentEditor()
 	}
 	if (ImGui::BeginPopup("Create content"))
 	{
-		for (auto kind : {ContentKind::Box, ContentKind::Model, ContentKind::PointLight, ContentKind::SpotLight, ContentKind::Checkpoint, ContentKind::Sound, ContentKind::Patrol, ContentKind::Obstacle, ContentKind::Traversal, ContentKind::PlayerStart, ContentKind::MonsterStart})
+		for (auto kind : {ContentKind::Box, ContentKind::Model, ContentKind::PointLight, ContentKind::SpotLight, ContentKind::Checkpoint, ContentKind::Sound, ContentKind::Patrol, ContentKind::Obstacle, ContentKind::Traversal, ContentKind::PlayerStart, ContentKind::MonsterStart, ContentKind::Ground, ContentKind::Exit})
 		{
-			const bool singleton = kind == ContentKind::PlayerStart || kind == ContentKind::MonsterStart;
+			if (kind == ContentKind::Exit && !e.document.independent) { continue; }
+			const bool singleton = kind == ContentKind::PlayerStart || kind == ContentKind::MonsterStart || kind == ContentKind::Exit;
 			const bool exists = singleton && std::any_of(e.document.items.begin(), e.document.items.end(), [&](const ContentItem& item)
 														 { return item.enabled && item.kind == kind; });
 			if (ImGui::MenuItem(ContentKindName(kind), nullptr, false, !exists))
@@ -698,6 +774,7 @@ void BabyDollApplication::DrawContentEditor()
 				{
 					i.halfExtents = {150, 100, 150};
 				}
+				if (kind == ContentKind::Exit) { i.halfExtents = {100, 30, 100}; }
 				if (kind == ContentKind::Patrol)
 				{
 					i.order = static_cast<int>(e.document.items.size());
@@ -911,7 +988,7 @@ void BabyDollApplication::DrawContentEditor()
 		Transform displayed = i.transform;
 		displayed.position += placementOffset;
 		changed |= ImGui::DragFloat3("Position", &displayed.position.x, 2.0f, -100000, 100000, "%.1f", ImGuiSliderFlags_AlwaysClamp);
-		const bool table = ((i.templateSource.empty() ? i.source : i.templateSource).starts_with("Hide table#") || IsContentKey(i) || IsContentDoor(i) || IsContentExit(i) || i.kind == ContentKind::Traversal), start = i.kind == ContentKind::PlayerStart || i.kind == ContentKind::MonsterStart;
+		const bool table = ((i.templateSource.empty() ? i.source : i.templateSource).starts_with("Hide table#") || IsContentKey(i) || IsContentDoor(i) || (IsContentExit(i) && i.kind != ContentKind::Exit) || i.kind == ContentKind::Traversal), start = i.kind == ContentKind::PlayerStart || i.kind == ContentKind::MonsterStart;
 		const bool gate = IsContentDoor(i);
 		ImGui::BeginDisabled((table && !gate) || i.kind == ContentKind::Ground);
 		auto angles = displayed.rotation.ToEulerAngles();
@@ -934,6 +1011,41 @@ void BabyDollApplication::DrawContentEditor()
 		ImGui::EndDisabled();
 		i.transform = displayed;
 		i.transform.position = i.transform.position - placementOffset;
+		if (const auto event = GetContentSoundEvent(i.behavior))
+		{
+			ImGui::SeparatorText("Sound gimmick");
+			const auto& rules = objectSounds->rules;
+			const auto rule = std::find_if(rules.begin(), rules.end(), [&](const auto& candidate)
+				{ return candidate.objectID == event->kind && candidate.event == event->event; });
+			const float defaultRadius = rule == rules.end() ? 0.0f : rule->radius;
+			bool customRadius = i.sound.hearingRadius.has_value();
+			if (ImGui::Checkbox("Override Stitch hearing radius", &customRadius))
+			{
+				if (customRadius) { i.sound.hearingRadius = defaultRadius; }
+				else { i.sound.hearingRadius.reset(); }
+				changed = true;
+			}
+			if (i.sound.hearingRadius)
+			{
+				changed |= ImGui::DragFloat("Hearing radius (cm)", &*i.sound.hearingRadius, 5, 0, 100000, "%.0f", ImGuiSliderFlags_AlwaysClamp);
+			}
+			else { ImGui::Text("Default hearing radius: %.0f cm", defaultRadius); }
+			ImGui::TextWrapped("0 cm disables AI hearing for this placement. Playback volume is independent.");
+			float percent = i.sound.volume * 100.0f;
+			if (ImGui::DragFloat("Playback volume (%)", &percent, 1, 0, 100, "%.0f", ImGuiSliderFlags_AlwaysClamp))
+			{
+				i.sound.volume = percent / 100.0f;
+				changed = true;
+			}
+			ImGui::TextWrapped("100%% uses the cue's normal level. 0%% mutes playback.");
+			if (rule != rules.end()) { ImGui::Text("Default cue: %s", rule->sfxID.c_str()); }
+			changed |= ImGui::InputText("Replacement WAV", &i.sound.wav);
+			ImGui::BeginDisabled(!e.assetPath.ends_with(".wav"));
+			if (ImGui::Button("Use browser WAV")) { i.sound.wav = e.assetPath; changed = true; }
+			ImGui::EndDisabled();
+			ImGui::SameLine();
+			if (ImGui::Button("Use default WAV")) { i.sound.wav.clear(); changed = true; }
+		}
 		if (gate)
 		{
 			ImGui::SeparatorText("Door sound effects");
@@ -990,6 +1102,7 @@ void BabyDollApplication::DrawContentEditor()
 			if (ImGui::Combo("Attach behavior", &behavior, "None\0Hiding space\0Key pickup\0Door\0Passage\0Evacuation map\0Glass tile\0Breakable pot\0Cymbal toy\0Lure\0"))
 			{
 				i.behavior = static_cast<ContentBehavior>(behavior);
+				if (!GetContentSoundEvent(i.behavior)) { i.sound = {}; }
 				if (i.behavior == ContentBehavior::Lure) { i.keyID = 60000; }
 				changed = true;
 				e.editPoint = 0;
@@ -1130,6 +1243,10 @@ void BabyDollApplication::DrawContentEditor()
 			changed |= ImGui::DragFloat3("Trigger half size", &i.halfExtents.x, 2, 1, 10000, "%.0f", ImGuiSliderFlags_AlwaysClamp);
 			changed |= ImGui::DragFloat3("Respawn local offset", &i.respawnOffset.x, 2);
 			ImGui::TextWrapped("Marker rotation sets respawn facing. Blue box triggers once per run; cyan dot is the respawn position.");
+		}
+		if (i.kind == ContentKind::Exit)
+		{
+			changed |= ImGui::DragFloat3("Exit trigger half size (cm)", &i.halfExtents.x, 2, 1, 10000, "%.0f", ImGuiSliderFlags_AlwaysClamp);
 		}
 		if (i.kind == ContentKind::Patrol)
 		{
@@ -1514,7 +1631,7 @@ void BabyDollApplication::DrawContentEditor()
 		ImGuizmo::SetDrawlist(gizmoDraw);
 		ImGuizmo::SetRect(origin.x, origin.y, size.x, size.y);
 		ImGuizmo::SetOrthographic(false);
-		const bool table = ((i->templateSource.empty() ? i->source : i->templateSource).starts_with("Hide table#") || IsContentKey(*i) || IsContentDoor(*i) || IsContentExit(*i) || i->kind == ContentKind::Traversal), start = i->kind == ContentKind::PlayerStart || i->kind == ContentKind::MonsterStart;
+		const bool table = ((i->templateSource.empty() ? i->source : i->templateSource).starts_with("Hide table#") || IsContentKey(*i) || IsContentDoor(*i) || (IsContentExit(*i) && i->kind != ContentKind::Exit) || i->kind == ContentKind::Traversal), start = i->kind == ContentKind::PlayerStart || i->kind == ContentKind::MonsterStart;
 		const bool gate = IsContentDoor(*i);
 		const bool locked = (e.gizmo != 0 && e.SelectionSnapshot().size() > 1) ||
 			(e.gizmo != 0 && table && !(gate && e.gizmo == 1)) ||

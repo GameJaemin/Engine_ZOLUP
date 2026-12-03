@@ -296,7 +296,7 @@ export function exportProject(project, root, parent, runtime = path.join(root, r
     };
     copy(path.join(rootPath, contentPath, 'BabyDoll'), path.join(output, contentPath, 'BabyDoll'));
     // Assets beyond the BabyDoll folder can carry their own glTF/prefab dependencies.
-  const external = [...scene.items.flatMap(item => [item.asset, item.visualAsset, item.doorOpenWav, item.doorCloseWav]),
+  const external = [...scene.items.flatMap(item => [item.asset, item.visualAsset, item.doorOpenWav, item.doorCloseWav, item.soundWav]),
     ...Object.values(audio).flatMap(cue => cue.files ?? [])]
       .filter(value => value && !value.startsWith(contentPath + '/BabyDoll/EditorImported/'));
     for (const ref of new Set(external)) {

@@ -14,7 +14,7 @@
 
 const char* ContentKindName(ContentKind kind)
 {
-	static constexpr const char* names[]{"Existing", "Box", "Model", "Point light", "Spot light", "Player start", "Monster start", "Patrol point", "Checkpoint", "Spatial sound", "Collision volume", "Ground region", "Traversal link"};
+	static constexpr const char* names[]{"Existing", "Box", "Model", "Point light", "Spot light", "Player start", "Monster start", "Patrol point", "Checkpoint", "Spatial sound", "Collision volume", "Ground region", "Traversal link", "Chapter exit"};
 	return names[static_cast<int>(kind)];
 }
 bool IsContentKey(const ContentItem& item)
@@ -28,10 +28,11 @@ bool IsContentDoor(const ContentItem& item)
 }
 bool IsContentExit(const ContentItem& item)
 {
-	return (item.templateSource.empty() ? item.source : item.templateSource) == "Elevator floor#0";
+	return item.kind == ContentKind::Exit || (item.templateSource.empty() ? item.source : item.templateSource) == "Elevator floor#0";
 }
 void MergeNewContentDefaults(ContentDocument& document, const ContentDocument& defaults)
 {
+	if (document.independent) { return; }
 	for (const ContentItem& item : defaults.items)
 	{
 		if (item.source.empty())
@@ -77,6 +78,18 @@ namespace
 		return true;
 	}
 } // namespace
+std::optional<ContentSoundEvent> GetContentSoundEvent(ContentBehavior behavior)
+{
+	switch (behavior)
+	{
+	case ContentBehavior::GlassTile: return ContentSoundEvent{"glass", "Step"};
+	case ContentBehavior::BreakablePot: return ContentSoundEvent{"breakable_pot", "Break"};
+	case ContentBehavior::CymbalToy: return ContentSoundEvent{"cymbal_toy", "Bump"};
+	case ContentBehavior::Lure: return ContentSoundEvent{"lure", "Loop"};
+	default: return std::nullopt;
+	}
+}
+
 bool ValidateContentDocument(const ContentDocument& doc, std::string& error)
 {
 	if (doc.items.size() > 4096)
@@ -85,12 +98,33 @@ bool ValidateContentDocument(const ContentDocument& doc, std::string& error)
 		return false;
 	}
 	std::set<std::string> ids, sources;
+	int exits = 0;
 	int players = 0, monsters = 0;
 	for (const auto& i : doc.items)
 	{
+		if (doc.independent && (i.kind == ContentKind::Existing || !i.source.empty() || !i.templateSource.empty()))
+		{
+			error = "Independent maps cannot reference a Gallery placement: " + i.name;
+			return false;
+		}
+		if (i.kind == ContentKind::Exit && (!doc.independent || (i.enabled && ++exits > 1)))
+		{
+			error = "An independent map supports one active chapter exit.";
+			return false;
+		}
 		const auto& t = i.transform;
 		const auto& vt = i.visualTransform;
 		const auto& vq = vt.rotation;
+		const auto& sound = i.sound;
+		if (((sound.hearingRadius || !sound.wav.empty() || sound.volume != 1.0f) && !GetContentSoundEvent(i.behavior)) ||
+			(sound.hearingRadius && !(Finite(*sound.hearingRadius) && *sound.hearingRadius >= 0 && *sound.hearingRadius <= 100000)) ||
+			!(Finite(sound.volume) && sound.volume >= 0 && sound.volume <= 1) ||
+			(!sound.wav.empty() && (!Relative(sound.wav) || sound.wav.size() > 2048 ||
+				!sound.wav.starts_with("Game/Content/") || !sound.wav.ends_with(".wav"))))
+		{
+			error = "Invalid sound gimmick settings: " + i.name;
+			return false;
+		}
 		for (const auto* wav : {&i.doorOpenWav, &i.doorCloseWav})
 		{
 			if (wav->empty()) { continue; }
@@ -107,7 +141,7 @@ bool ValidateContentDocument(const ContentDocument& doc, std::string& error)
 			return false;
 		}
 		const float q = t.rotation.x * t.rotation.x + t.rotation.y * t.rotation.y + t.rotation.z * t.rotation.z + t.rotation.w * t.rotation.w;
-		if (i.id.empty() || i.id.size() > 256 || !ids.insert(i.id).second || i.name.size() > 512 || i.asset.size() > 2048 || static_cast<int>(i.kind) < 0 || static_cast<int>(i.kind) > static_cast<int>(ContentKind::Traversal) || !Finite(t.position) || !Finite(t.scale) || t.scale.x < 0.001f || t.scale.y < 0.001f || t.scale.z < 0.001f || !std::isfinite(q) || std::abs(q - 1.0f) > 0.001f || !Finite(i.groundRise) || !Finite(i.color) || i.color.x < 0 || i.color.y < 0 || i.color.z < 0 || !Finite(i.halfExtents) || i.halfExtents.x <= 0 || i.halfExtents.y <= 0 || i.halfExtents.z <= 0 || !Finite(i.respawnOffset) || !Finite(i.intensity) || i.intensity < 0 || i.intensity > 20 || !Finite(i.range) || i.range <= 0 || !Finite(i.cone) || i.cone <= 0 || i.cone > 90 || !Finite(i.volume) || i.volume < 0 || i.volume > 1 || !Finite(i.minDistance) || i.minDistance <= 0 || !Finite(i.maxDistance) || i.maxDistance <= i.minDistance || !Finite(i.darkRadius) || i.darkRadius < 50 || i.darkRadius > 5000 || !Finite(i.flickerTime) || i.flickerTime < 0.05f || i.flickerTime > 5 || i.order < 0 || i.order > 4095 || !Relative(i.asset) || i.templateSource.size() > 512 || (!i.templateSource.empty() && !i.source.empty()) || (!i.source.empty() && !sources.insert(i.source).second))
+		if (i.id.empty() || i.id.size() > 256 || !ids.insert(i.id).second || i.name.size() > 512 || i.asset.size() > 2048 || static_cast<int>(i.kind) < 0 || static_cast<int>(i.kind) > static_cast<int>(ContentKind::Exit) || !Finite(t.position) || !Finite(t.scale) || t.scale.x < 0.001f || t.scale.y < 0.001f || t.scale.z < 0.001f || !std::isfinite(q) || std::abs(q - 1.0f) > 0.001f || !Finite(i.groundRise) || !Finite(i.color) || i.color.x < 0 || i.color.y < 0 || i.color.z < 0 || !Finite(i.halfExtents) || i.halfExtents.x <= 0 || i.halfExtents.y <= 0 || i.halfExtents.z <= 0 || !Finite(i.respawnOffset) || !Finite(i.intensity) || i.intensity < 0 || i.intensity > 20 || !Finite(i.range) || i.range <= 0 || !Finite(i.cone) || i.cone <= 0 || i.cone > 90 || !Finite(i.volume) || i.volume < 0 || i.volume > 1 || !Finite(i.minDistance) || i.minDistance <= 0 || !Finite(i.maxDistance) || i.maxDistance <= i.minDistance || !Finite(i.darkRadius) || i.darkRadius < 50 || i.darkRadius > 5000 || !Finite(i.flickerTime) || i.flickerTime < 0.05f || i.flickerTime > 5 || i.order < 0 || i.order > 4095 || !Relative(i.asset) || i.templateSource.size() > 512 || (!i.templateSource.empty() && !i.source.empty()) || (!i.source.empty() && !sources.insert(i.source).second))
 		{
 			error = "Invalid or duplicate scene item: " + i.name;
 			return false;
@@ -137,7 +171,7 @@ std::string EncodeContentDocument(const ContentDocument& doc)
 	w.Key("version");
 	w.Int(1);
 	w.Key("baseLayout");
-	w.String("babydoll-graybox-1");
+	w.String(doc.independent ? "babydoll-independent-1" : "babydoll-graybox-1");
 	w.Key("items");
 	w.StartArray();
 	for (const auto& i : doc.items)
@@ -161,6 +195,9 @@ std::string EncodeContentDocument(const ContentDocument& doc)
 		str("asset", i.asset);
 		if (!i.doorOpenWav.empty()) { str("doorOpenWav", i.doorOpenWav); }
 		if (!i.doorCloseWav.empty()) { str("doorCloseWav", i.doorCloseWav); }
+		if (i.sound.hearingRadius) { w.Key("soundHearingRadius"); w.Double(*i.sound.hearingRadius); }
+		if (!i.sound.wav.empty()) { str("soundWav", i.sound.wav); }
+		if (i.sound.volume != 1.0f) { w.Key("soundVolume"); w.Double(i.sound.volume); }
 		if (!i.visualAsset.empty() || i.visualTransform.position.Length() > 0.00001f || (i.visualTransform.scale - Vector3{1, 1, 1}).Length() > 0.00001f || std::abs(i.visualTransform.rotation.x) + std::abs(i.visualTransform.rotation.y) + std::abs(i.visualTransform.rotation.z) > 0.00001f)
 		{
 			str("visualAsset", i.visualAsset);
@@ -236,12 +273,13 @@ bool DecodeContentDocument(const std::string& json, ContentDocument& output, std
 {
 	rapidjson::Document d;
 	d.Parse(json.data(), json.size());
-	if (d.HasParseError() || !d.IsObject() || !d.HasMember("version") || !d["version"].IsInt() || d["version"].GetInt() != 1 || !d.HasMember("baseLayout") || !d["baseLayout"].IsString() || std::string_view(d["baseLayout"].GetString()) != "babydoll-graybox-1" || !d.HasMember("items") || !d["items"].IsArray() || d["items"].Size() > 4096)
+	if (d.HasParseError() || !d.IsObject() || !d.HasMember("version") || !d["version"].IsInt() || d["version"].GetInt() != 1 || !d.HasMember("baseLayout") || !d["baseLayout"].IsString() || (std::string_view(d["baseLayout"].GetString()) != "babydoll-graybox-1" && std::string_view(d["baseLayout"].GetString()) != "babydoll-independent-1") || !d.HasMember("items") || !d["items"].IsArray() || d["items"].Size() > 4096)
 	{
 		error = "Invalid scene format or incompatible base layout.";
 		return false;
 	}
 	ContentDocument next;
+	next.independent = std::string_view(d["baseLayout"].GetString()) == "babydoll-independent-1";
 	for (const auto& v : d["items"].GetArray())
 	{
 		ContentItem i;
@@ -264,6 +302,9 @@ bool DecodeContentDocument(const std::string& json, ContentDocument& output, std
 		str("asset", i.asset);
 		if (v.HasMember("doorOpenWav")) { str("doorOpenWav", i.doorOpenWav); }
 		if (v.HasMember("doorCloseWav")) { str("doorCloseWav", i.doorCloseWav); }
+		if (v.HasMember("soundHearingRadius")) { number("soundHearingRadius", i.sound.hearingRadius.emplace()); }
+		if (v.HasMember("soundWav")) { str("soundWav", i.sound.wav); }
+		if (v.HasMember("soundVolume")) { number("soundVolume", i.sound.volume); }
 		if (v.HasMember("visualAsset"))
 		{
 			str("visualAsset", i.visualAsset);

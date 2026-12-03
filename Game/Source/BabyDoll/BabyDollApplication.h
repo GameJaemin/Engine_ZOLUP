@@ -18,6 +18,7 @@
 #include "Renderer/SceneRenderRequest.h"
 
 #include <array>
+#include <filesystem>
 #include <memory>
 #include <optional>
 #include <string>
@@ -163,6 +164,7 @@ private:
 	bool ApplyContentScene();
 	void DrawContentEditor();
 	bool RequestContentPlay();
+	bool OpenContentMap(const std::filesystem::path& path);
 	void UpdateContentAudio();
 	void StopContentAudio();
 	void CheckContentCheckpoints();

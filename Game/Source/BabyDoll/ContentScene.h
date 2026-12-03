@@ -21,7 +21,8 @@ enum class ContentKind
 	Sound,
 	Obstacle,
 	Ground,
-	Traversal
+	Traversal,
+	Exit
 };
 enum class ContentBehavior
 {
@@ -36,6 +37,14 @@ enum class ContentBehavior
 	CymbalToy,
 	Lure
 };
+struct ContentSoundEvent { const char* kind; const char* event; };
+std::optional<ContentSoundEvent> GetContentSoundEvent(ContentBehavior behavior);
+struct ContentSoundSettings
+{
+	std::optional<float> hearingRadius;
+	std::string wav;
+	float volume = 1.0f;
+};
 struct ContentItem
 {
 	std::string id, name, source, asset;
@@ -45,6 +54,7 @@ struct ContentItem
 	ContentBehavior behavior = ContentBehavior::None;
 	std::string visualAsset;
 	std::string doorOpenWav, doorCloseWav;
+	ContentSoundSettings sound;
 	Transform visualTransform;
 	Vector3 collisionOffset, entryPoint, hidePoint, exitPoint{0, 0, -230}, openOffset{0, 300, 0};
 	float interactionRadius = 200, openSeconds = 0.5f, openYaw = 0;
@@ -64,6 +74,7 @@ struct ContentItem
 struct ContentDocument
 {
 	std::vector<ContentItem> items;
+	bool independent = false;
 };
 
 const char* ContentKindName(ContentKind kind);

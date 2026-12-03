@@ -102,6 +102,22 @@ struct ContentSceneIntegrationTests final : IApplication
 		Check(reopened.player.Clip("walk") == "Run" && reopened.stitch.Clip("roar") == "Scissorman_ChargeAttack",
 			"native character settings preserve remapped clips after reloading");
 		editor.document = editor.original;
+		const std::string wav = "Game/Content/BabyDoll/Audio/Horror/gate_close_1.wav";
+		for (auto& item : editor.document.items)
+		{
+			if (item.behavior == ContentBehavior::GlassTile) { item.sound = {1400.0f, wav, 0.4f}; }
+			if (item.behavior == ContentBehavior::BreakablePot) { item.sound = {3000.0f, {}, 0.0f}; }
+		}
+		const auto scene = temp / "SoundGimmicks.scene.json";
+		ContentDocument savedScene;
+		if (!SaveContentDocument(scene, editor.document, error) || !LoadContentDocument(scene, savedScene, error))
+		{
+			Check(false, "sound gimmick settings survive saving and reopening");
+			return;
+		}
+		Check(EncodeContentDocument(savedScene) == EncodeContentDocument(editor.document),
+			"sound gimmick settings survive saving and reopening");
+		editor.document = std::move(savedScene);
 		editor.characterDraft = reopened;
 		if (!prototype.RequestContentPlay())
 		{
@@ -120,11 +136,122 @@ struct ContentSceneIntegrationTests final : IApplication
 		prototype.brain->Restore(stitch);
 		prototype.Present(0.1f);
 		Check(prototype.animator->GetClipName() == "Scissorman_ChargeAttack", "Stitch roar plays the selected clip");
+		CheckSoundGimmickPlay(wav);
 		editor.rebuild = true;
 		editor.beginTest = false;
 		prototype.OnUpdate(InputState{}, 0.016f);
 		Check(editor.editing && editor.characterDraft && editor.characterDraft->player.Clip("walk") == "Run",
 			"returning from Play scene preserves character edits");
+	}
+	void CheckSoundGimmickPlay(const std::string& wav)
+	{
+		prototype.aiEnabled = false;
+		prototype.freeMove = true;
+		const auto& bindings = prototype.contentEditor->gameplay;
+		const auto walkOnto = [&](ContentBehavior behavior)
+		{
+			const auto item = std::find_if(bindings.begin(), bindings.end(), [&](const auto& binding)
+				{ return binding.item.behavior == behavior; });
+			if (item == bindings.end()) { return false; }
+			prototype.player->Teleport(item->item.transform.position);
+			PrototypeCommand command;
+			command.forward = 1;
+			prototype.Simulate(command, 0.016f);
+			return true;
+		};
+		if (walkOnto(ContentBehavior::GlassTile))
+		{
+			const auto position = prototype.player->GetPosition();
+			const auto heard = prototype.hearing->Hear(position + Vector3{1100, 0, 0});
+			Check(heard && heard->kind == SoundKind::Object && heard->radius == 1400.0f &&
+				!prototype.hearing->Hear(position + Vector3{1450, 0, 0}),
+				"Play scene glass tile uses the saved AI hearing radius");
+			const auto& voices = prototype.audio.playing;
+			const auto voice = std::find_if(voices.begin(), voices.end(), [](const auto& item) { return item.cueID == "glass_step"; });
+			Check(voice != voices.end() && voice->baseVolume >= 0.27f * 0.4f && voice->baseVolume <= 0.34f * 0.4f &&
+				prototype.gameAudio.IsSoundPlaying(voice->id),
+				"Play scene starts the glass cue at the saved playback level");
+			ObjectSoundComponent events;
+			events.rules = prototype.objectSounds->rules;
+			const ContentSoundSettings settings{1400.0f, wav, 0.4f};
+			events.Trigger("fixture:glass", "glass", "Step", position, 100, &settings);
+			const auto queued = events.DrainAudioEvents();
+			Check(queued.size() == 1 && queued.front().wav == wav && queued.front().volumeScale == 0.4f,
+				"glass event carries its replacement WAV to the audio player");
+		}
+		else { Check(false, "Play scene loads the edited glass tile"); }
+		prototype.objectSounds->Reset();
+		if (walkOnto(ContentBehavior::BreakablePot))
+		{
+			const auto heard = prototype.hearing->Hear(prototype.player->GetPosition() + Vector3{2500, 0, 0});
+			const auto& voices = prototype.audio.playing;
+			Check(heard && heard->kind == SoundKind::Object && heard->radius == 3000.0f &&
+				std::none_of(voices.begin(), voices.end(), [](const auto& item) { return item.cueID == "pot_break"; }),
+				"muted pot still triggers the authored AI hearing radius");
+		}
+		else { Check(false, "Play scene loads the edited breakable pot"); }
+	}
+	void CheckIndependentSample()
+	{
+		auto& editor = *prototype.contentEditor;
+		const auto gallery = editor.path;
+		const auto galleryCheckpointPath = prototype.CheckpointPath();
+		if (!prototype.OpenContentMap(gallery.parent_path() / "IndependentSample.scene.json"))
+		{
+			Check(false, "editor opens the independent sample map");
+			return;
+		}
+		prototype.OnUpdate(InputState{}, 0.016f);
+		Check(editor.editing && editor.document.independent && editor.bases.empty() &&
+			prototype.authoringRoots.empty() && !prototype.doorVisual && prototype.tables.empty() &&
+			editor.proxies.contains("sample:start"),
+			"independent scene preview assembles no Gallery objects");
+		if (!prototype.RequestContentPlay())
+		{
+			std::printf("DETAIL %s\n", editor.status.c_str());
+			Check(false, "independent sample passes Play scene validation");
+			return;
+		}
+		prototype.OnUpdate(InputState{}, 0.016f);
+		Check(editor.testing && !editor.editing && prototype.exitGoalEnabled &&
+			(prototype.player->GetPosition() - Vector3{0, 0, -590}).Length() < 0.01f &&
+			prototype.space.GroundHeight({0, 0, 0}, 0) &&
+			!prototype.space.GroundHeight({1800, 0, 1400}, 0) &&
+			prototype.CheckpointPath() != galleryCheckpointPath && prototype.CheckpointPath().find("IndependentSample") != std::string::npos,
+			"Play scene spawns at the sample start with independent ground and save path");
+		if (editor.editing || !editor.testing) { return; }
+		prototype.freeMove = true;
+		PrototypeCommand move;
+		move.forward = 1;
+		for (int tick = 0; tick < 1200 && prototype.checkpoint.checkpointID.empty(); ++tick)
+		{
+			prototype.Simulate(move, 1.0f / 120.0f);
+		}
+		Check(prototype.checkpoint.checkpointID == "sample:checkpoint" && prototype.progress.stage != EscapeStage::Cleared,
+			"walking into the middle checkpoint records a respawn without clearing the chapter");
+		prototype.RestoreCheckpoint();
+		Check((prototype.player->GetPosition() - Vector3{0, 0, 70}).Length() < 0.01f,
+			"independent checkpoint restores the authored respawn offset");
+		for (int tick = 0; tick < 1200 && prototype.progress.stage != EscapeStage::Cleared; ++tick)
+		{
+			prototype.Simulate(move, 1.0f / 120.0f);
+		}
+		Check(prototype.progress.stage == EscapeStage::Cleared && prototype.paused,
+			"walking into the sample exit clears the chapter");
+		editor.rebuild = true;
+		editor.beginTest = false;
+		prototype.OnUpdate(InputState{}, 0.016f);
+		Check(editor.editing && editor.document.independent && editor.proxies.contains("sample:exit"),
+			"Stop returns to the independent scene");
+		if (!prototype.OpenContentMap(gallery))
+		{
+			Check(false, "Gallery can be reopened after playing the sample");
+			return;
+		}
+		prototype.OnUpdate(InputState{}, 0.016f);
+		Check(editor.editing && !editor.document.independent && !editor.bases.empty() &&
+			prototype.doorVisual && !editor.proxies.contains("sample:exit"),
+			"switching back to Gallery restores its own layout");
 	}
 	void CheckGameplayRegressions()
 	{
@@ -999,10 +1126,19 @@ struct ContentSceneIntegrationTests final : IApplication
 				}
 			}
 		}
+		if (frame == 7)
+		{
+			auto& e = *prototype.contentEditor;
+			const auto glass = std::find_if(e.document.items.begin(), e.document.items.end(), [](const auto& item)
+				{ return item.behavior == ContentBehavior::GlassTile; });
+			Check(glass != e.document.items.end(), "glass tile is selectable in the scene inspector");
+			if (glass != e.document.items.end()) { e.Select(glass->id); }
+		}
 		if (frame == 8)
 		{
 			Check(editorGuiFrames >= 4, "scene editor GUI renders icons, inspector, bounds and selected transform gizmo");
 			CheckNativeCharacterEditor();
+			CheckIndependentSample();
 			std::printf("Content scene integration: %d failure(s)\n", failures);
 			PostQuitMessage(failures ? 1 : 0);
 		}

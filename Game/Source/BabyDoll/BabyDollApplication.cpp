@@ -686,6 +686,29 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 	if (!audio.Initialize(gameAudio)) { Log::Write(LogLevel::Warning, "BabyDoll", "Audio cues could not be loaded; continuing without SFX"); }
 	if (!RegisterPrototypeLightType()) { return false; }
 	if (!LoadPrototypeConfig(config)) { Log::Write(LogLevel::Error, "BabyDoll", "Invalid or missing Prototype.json"); return false; }
+	if (!contentEditor)
+	{
+		contentEditor = std::make_unique<ContentSceneEditor>();
+		contentEditor->editing = openContentEditor;
+		auto& editor = *contentEditor;
+		if (!Paths::GetAbsolutePath("Game/Content/BabyDoll/Scenes/" + config.sceneFile, editor.path)) { return false; }
+		std::string error;
+		if (LoadContentDocument(editor.path, editor.document, error))
+		{
+			editor.saved = EncodeContentDocument(editor.document);
+			editor.status = "Scene loaded.";
+		}
+		else if (config.sceneFile == "Gallery.scene.json")
+		{
+			editor.status = error + " Opened the original Gallery layout.";
+			editor.editing = true;
+		}
+		else
+		{
+			Log::Write(LogLevel::Error, "BabyDoll", "Could not load " + config.sceneFile + ": " + error);
+			return false;
+		}
+	}
 	if (contentEditor && contentEditor->testing && contentEditor->playTuning)
 	{
 		const auto& tuning = *contentEditor->playTuning;
@@ -696,8 +719,9 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 		config.lureDuration = tuning.lureDuration;
 		config.approachRoarDistance = tuning.approachRoarDistance;
 	}
+	const bool independent = contentEditor->document.independent;
 	layout = {};
-	if (!LoadEscapeLayout(layout)) { Log::Write(LogLevel::Error, "BabyDoll", "Invalid or missing Escape.json"); return false; }
+	if (!independent && !LoadEscapeLayout(layout)) { Log::Write(LogLevel::Error, "BabyDoll", "Invalid or missing Escape.json"); return false; }
 	if (!LoadCharacterContent()) { Log::Write(LogLevel::Error, "BabyDoll", "Invalid Characters.json"); return false; }
 	visualYawOffset = stitchCharacter.IsCustom() ? stitchCharacter.yaw : config.monsterVisualYawOffset;
 	EnsureEngineViewports(inEngine);
@@ -705,11 +729,26 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 	boxModel = AssetManager::Get().LoadModel("Game/Content/BabyDoll/Geometry/Box.gltf");
 	ringModel = AssetManager::Get().LoadModel("Game/Content/BabyDoll/Geometry/Ring.gltf");
 	if (!boxModel || !ringModel) { Log::Write(LogLevel::Error, "BabyDoll", "Geometry assets could not be loaded"); return false; }
-	const std::vector<ObjectID> beforeRoom=SnapshotObjects(*world);
-	collectingContent = true;
-	if (!BuildRoom()) { Log::Write(LogLevel::Error, "BabyDoll", "Room construction failed"); return false; }
-	collectingContent = false;
-	RegisterContentObjects(beforeRoom);
+	if (independent)
+	{
+		space.baseGroundEnabled = false;
+		tables.clear();
+		tableVisuals.clear();
+		deletedTables.clear();
+		doorEnabled = brassKeyEnabled = silverKeyEnabled = exitGoalEnabled = false;
+		GameObject* ambient = world->CreateGameObject("Map ambient lighting", {});
+		if (!ambient) { return false; }
+		sceneAmbient = Attach<AmbientLightComponent>(*ambient);
+		sceneAmbient->SetIntensity(config.ambientIntensity);
+	}
+	else
+	{
+		const auto beforeRoom = SnapshotObjects(*world);
+		collectingContent = true;
+		if (!BuildRoom()) { Log::Write(LogLevel::Error, "BabyDoll", "Room construction failed"); return false; }
+		collectingContent = false;
+		RegisterContentObjects(beforeRoom);
+	}
 	if (!BuildMonster()) { Log::Write(LogLevel::Error, "BabyDoll", "Monster construction failed"); return false; }
 	stitchVisualObject = world->CreateGameObject("Voxel Stitches visual",{});
 	if(!stitchVisualObject || !stitchVisualObject->SetParent(monsterObject)) {return false;}
@@ -763,14 +802,14 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 	Box("Held silver head",{0.0f,24.0f,0.0f},{25.0f,20.0f,8.0f},{0.65f,0.8f,0.9f},secondCarriedKey,false);
 	const std::vector<ObjectID> beforeChapter=SnapshotObjects(*world);
 	collectingContent = true;
-	if (!secondCarriedKey || !BuildChapter()) { return false; }
+	if (!secondCarriedKey || (!independent && !BuildChapter())) { return false; }
 	collectingContent = false;
 	RegisterContentObjects(beforeChapter);
 	const auto ringMaterial = AssetManager::Get().LoadMaterial("Game/Content/BabyDoll/Materials/SoundRing.material.json");
 	if (!ringMaterial) { return false; }
 	soundRing = InstantiateModel(*world, ringModel, { ringMaterial }, { std::string("Sound radius"), Transform{} });
 	const std::vector<ObjectID> beforeProps=SnapshotObjects(*world);
-	if (!physicsProps.Initialize(*world, boxModel, space, config)) { return false; }
+	if (!independent && !physicsProps.Initialize(*world, boxModel, space, config)) { return false; }
 	RegisterContentObjects(beforeProps);
 	checkpointWriter = std::make_unique<CheckpointWriter>();
 	InitializeContentScene();
@@ -816,7 +855,7 @@ void BabyDollApplication::ResetRun(bool clearSaved)
 	inventory->Restore({});
 	traversal->Reset(config.hangDuration);
 	objectSounds->Reset();
-	exitDoor->Restore({});
+	if (exitDoor) { exitDoor->Restore({}); }
 	deaths = 0;
 	clearTime = 0.0f;
 	soundPulseTime = 0.0f;
@@ -852,7 +891,7 @@ void BabyDollApplication::ResetRun(bool clearSaved)
 	if(contentEditor) { contentEditor->activatedCheckpoints.clear(); }
 	checkpoint.progress = progress;
 	checkpoint.hands = inventory->Capture();
-	checkpoint.door = exitDoor->state;
+	if (exitDoor) { checkpoint.door = exitDoor->state; }
 	checkpoint.gameplay=CaptureContentGameplay();
 	checkpoint.monster = brain->Capture();
 	checkpoint.props = physicsProps.Capture(*world);
@@ -866,10 +905,13 @@ void BabyDollApplication::ResetRun(bool clearSaved)
 
 void BabyDollApplication::ApplyProgressVisuals()
 {
-	space.obstacles[doorObstacle].enabled = doorEnabled && !exitDoor->IsPassable();
-	doorVisual->GetComponent<TransformComponent>()->SetPosition(layout.doorPosition + Vector3{0.0f, 215.0f + exitDoor->state.opening * 650.0f, 0.0f});
+	if (exitDoor)
+	{
+		space.obstacles[doorObstacle].enabled = doorEnabled && !exitDoor->IsPassable();
+		doorVisual->GetComponent<TransformComponent>()->SetPosition(layout.doorPosition + Vector3{0.0f, 215.0f + exitDoor->state.opening * 650.0f, 0.0f});
+	}
 	const float visible = progress.HasKey() ? 0.001f : 1.0f;
-	keyVisual->GetComponent<TransformComponent>()->SetScale({visible, visible, visible});
+	if (keyVisual) { keyVisual->GetComponent<TransformComponent>()->SetScale({visible, visible, visible}); }
 	const float carried = inventory->Contains(1) ? 1.0f : 0.001f;
 	carriedKeyVisual->GetComponent<TransformComponent>()->SetScale({carried, carried, carried});
 	const int brassHand = inventory->Get(0) == 1 ? 0 : 1;
@@ -893,7 +935,7 @@ void BabyDollApplication::RestoreCheckpoint()
 	chaseViewWeight = 0.0f;
 	progress = checkpoint.progress;
 	inventory->Restore(checkpoint.hands);
-	exitDoor->Restore(checkpoint.door);
+	if (exitDoor) { exitDoor->Restore(checkpoint.door); }
 	RestoreContentGameplay(checkpoint.gameplay);
 	traversal->Reset(config.hangDuration);
 	objectSounds->Reset();
@@ -941,6 +983,7 @@ void BabyDollApplication::RestoreCheckpoint()
 
 int BabyDollApplication::FindObjectiveInteraction() const
 {
+	if (!exitDoor) { return 0; }
 	if(player->GetMode()!=PlayerMode::Moving) {return 0;}
 	const int selected=FindEscapeInteraction(progress, layout, space, player->GetPosition(), player->GetMode(), orbit->GetYaw(), doorObstacle);
 	if(selected==1 && brassKeyEnabled) {return 1;}
@@ -1187,7 +1230,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& command, float deltaT
 	}
 	StepContentGameplay(deltaTime);
 	objectSounds->Step(deltaTime, *hearing, config);
-	exitDoor->Step(deltaTime, PrototypeMath::Distance(player->GetPosition(), layout.doorPosition) < 100.0f || monsterAtDoor);
+	if (exitDoor) { exitDoor->Step(deltaTime, PrototypeMath::Distance(player->GetPosition(), layout.doorPosition) < 100.0f || monsterAtDoor); }
 	ApplyProgressVisuals();
 	soundRadius = (std::max)(footRadius, heart->GetSoundRadius());
 	if (aiEnabled&&monsterPlaced)
@@ -1202,7 +1245,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& command, float deltaT
 		observation.inCrawl = traversal->GetLink()&&traversal->GetLink()->kind==TraversalKind::Crawl;
 		observation.onLadder = player->GetMode() == PlayerMode::Ladder;
 		GameplaySpace navigation = space;
-		navigation.obstacles[doorObstacle].enabled = false;
+		if (exitDoor) { navigation.obstacles[doorObstacle].enabled = false; }
 		if (!monsterPatrolling && contentEditor)
 		{
 			for (const auto& binding : contentEditor->gameplay)
@@ -1226,7 +1269,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& command, float deltaT
 			BeginCaught();
 		}
 	}
-	for (const ObjectAudioEvent& event : objectSounds->DrainAudioEvents()) { audio.Play(event.sfxID, event.position); }
+	for (const ObjectAudioEvent& event : objectSounds->DrainAudioEvents()) { audio.Play(event.sfxID, event.position, event.volumeScale, event.wav); }
 	BabyDollAudioFrame soundFrame;
 	soundFrame.playerPosition = player->GetPosition();
 	soundFrame.monsterPosition = brain->GetPosition();
@@ -1343,7 +1386,7 @@ void BabyDollApplication::Present(float deltaTime)
 	{
 		stitchVisual->Present(brain->GetState(),brain->GetAction(),PrototypeMath::Distance(playerPosition,monsterPosition),brain->GetSpeed(),paused?0.0f:deltaTime);
 	}
-	if (!progress.HasKey())
+	if (keyVisual && !progress.HasKey())
 	{
 		keyVisual->GetComponent<TransformComponent>()->SetPosition(layout.keyPosition + Vector3{0.0f, 105.0f + 12.0f * std::sin(gameTime * 2.0f), 0.0f});
 		keyVisual->GetComponent<TransformComponent>()->SetRotation({0.0f, gameTime * 45.0f, 0.0f});
@@ -1547,6 +1590,7 @@ void BabyDollApplication::OnShutdown() noexcept
 	if (contentEditor) { contentEditor->DisableModelDrop(); }
 	if(contentEditor) { contentEditor->preview.reset();contentEditor->proxies.clear();contentEditor->bases.clear();contentEditor->gameplay.clear();contentEditor->runtimeRoots.clear(); }
 	authoringRoots.clear();contentBuildObjects.clear();doorEnabled=monsterPlaced=exitGoalEnabled=true;brassKeyEnabled=silverKeyEnabled=true;silverKeyPosition={1200,640,1200};deletedTables.assign(2,false);deletedLamps.clear();space=GameplaySpace{};
+	physicsProps = {};
 	if (checkpointWriter) { checkpointWriter->Shutdown(); checkpointWriter.reset(); }
 	audio.Shutdown();
 	gameAudio.Shutdown();
@@ -1560,6 +1604,7 @@ void BabyDollApplication::OnShutdown() noexcept
 	playerHandAnchor = nullptr;
 	playerAnimationRole = stitchAnimationRole = {};
 	traversal=nullptr; inventory=nullptr; objectSounds=nullptr; exitDoor=nullptr; stitchVisual=nullptr; stitchVisualObject=nullptr;
+	doorVisual = keyVisual = secondKeyVisual = escapeVisual = nullptr;
 	caughtLight = nullptr;
 	monsterFrontLight = nullptr;
 	monsterFrontFill = nullptr;

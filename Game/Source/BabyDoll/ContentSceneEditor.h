@@ -62,6 +62,7 @@ struct ContentSceneEditor
 	std::unordered_set<std::string> selection;
 	std::string saved, selected, status;
 	std::filesystem::path path;
+	std::filesystem::path pendingMap;
 	ContextWorld preview;
 	std::unordered_map<std::string, ContentBaseBinding> bases;
 	std::unordered_map<std::string, ObjectID> proxies;
