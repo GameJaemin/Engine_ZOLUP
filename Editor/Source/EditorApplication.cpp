@@ -408,6 +408,8 @@ void EditorApplication::OnCloseRequested(Engine& inEngine)
 void EditorApplication::OnUpdate(const InputState& input, float deltaTime)
 {
 	ProcessPlayRequest();
+	ProcessUndoRequest();
+	ProcessRedoRequest();
 	ProcessSaveRequest();
 	ProcessUnsavedChangesChoice();
 	ProcessLevelOpenRequest();
@@ -549,6 +551,10 @@ void EditorApplication::OnGui()
 	{
 		Log::Write(LogLevel::Warning, "Physics", "Failed to prepare one or more editor static bodies");
 	}
+
+	// 드래그나 글자 입력 중에는 미뤘다가 끝난 프레임에 한 번만 기록해, 조작 하나가 Undo 한 번이 되게 한다.
+	const bool isEditInProgress = ImGuizmo::IsUsingAny() || ImGui::IsAnyItemActive();
+	if (!isEditInProgress) { worldSession->RecordUndoState(); }
 }
 
 void EditorApplication::OnShutdown() noexcept
@@ -760,9 +766,29 @@ void EditorApplication::DrawMainMenuBar()
 		saveRequested = true;
 	}
 
+	// 글자 입력 칸에 커서가 있으면 ImGui의 글자 되돌리기가 먼저 받는다. Gizmo를 끄는 중이거나 저장 확인 창이 답을 기다리는 중에는 World를 바꾸지 않는다.
+	const bool canReplaceWorld = !ImGuizmo::IsUsingAny() && !pendingAction.has_value();
+	const bool canUndo = canReplaceWorld && worldSession->CanUndo();
+	const bool canRedo = canReplaceWorld && worldSession->CanRedo();
+	if (canUndo && ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_Z, ImGuiInputFlags_RouteGlobal))
+	{
+		undoRequested = true;
+	}
+	if (canRedo && ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_Y, ImGuiInputFlags_RouteGlobal))
+	{
+		redoRequested = true;
+	}
+
 	if (ImGui::BeginMenu("File"))
 	{
 		if (ImGui::MenuItem("Save", "Ctrl+S", false, canSave)) { saveRequested = true; }
+		ImGui::EndMenu();
+	}
+
+	if (ImGui::BeginMenu("Edit"))
+	{
+		if (ImGui::MenuItem("Undo", "Ctrl+Z", false, canUndo)) { undoRequested = true; }
+		if (ImGui::MenuItem("Redo", "Ctrl+Y", false, canRedo)) { redoRequested = true; }
 		ImGui::EndMenu();
 	}
 
@@ -779,6 +805,26 @@ void EditorApplication::ProcessSaveRequest()
 	if (!std::exchange(saveRequested, false)) { return; }
 	// 결과는 SaveCurrentLevel이 로그로 알린다.
 	SaveCurrentLevel();
+}
+
+void EditorApplication::ProcessUndoRequest()
+{
+	if (!std::exchange(undoRequested, false)) { return; }
+	// 복원 실패의 이유는 RestoreWorld가 로그로 남긴다.
+	if (!worldSession->Undo(selection))
+	{
+		Log::Write(LogLevel::Warning, "Editor", "Could not undo");
+	}
+}
+
+void EditorApplication::ProcessRedoRequest()
+{
+	if (!std::exchange(redoRequested, false)) { return; }
+	// 복원 실패의 이유는 RestoreWorld가 로그로 남긴다.
+	if (!worldSession->Redo(selection))
+	{
+		Log::Write(LogLevel::Warning, "Editor", "Could not redo");
+	}
 }
 
 bool EditorApplication::SaveCurrentLevel()

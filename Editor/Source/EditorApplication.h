@@ -67,11 +67,17 @@ private:
 	/** 편집 중이고 연 맵이 있으면 true다. File > Save 항목과 Ctrl+S가 같은 조건을 쓴다. */
 	bool CanSave() const;
 
-	/** OnGui 맨 앞에서 창 맨 위의 메뉴 막대(File > Save)를 그리고, 고른 항목이나 Ctrl+S의 요청만 남긴다. */
+	/** OnGui 맨 앞에서 창 맨 위의 메뉴 막대(File > Save, Edit > Undo, Redo)를 그리고, 고른 항목이나 단축키의 요청만 남긴다. */
 	void DrawMainMenuBar();
 
 	/** File > Save나 Ctrl+S가 남긴 저장 요청을 처리하고 결과를 로그로 알린다. */
 	void ProcessSaveRequest();
+
+	/** Edit > Undo나 Ctrl+Z가 남긴 요청으로 Edit World를 한 칸 앞 상태로 되돌리고, 실패하면 로그로 알린다. */
+	void ProcessUndoRequest();
+
+	/** Edit > Redo나 Ctrl+Y가 남긴 요청으로 Undo로 되돌린 Edit World를 한 칸 뒤 상태로 다시 옮기고, 실패하면 로그로 알린다. */
+	void ProcessRedoRequest();
 
 	/** 연 맵을 저장하고 결과를 로그로 알린다. 저장했으면 true다. File > Save, Ctrl+S와 저장 확인 창의 Save가 함께 쓴다. */
 	bool SaveCurrentLevel();
@@ -100,6 +106,8 @@ private:
 	// 다음 OnUpdate에서 처리할 요청이다. 패널이 World를 순회하는 중에 World를 바꾸지 않도록 미룬다.
 	std::optional<EditorPlayRequest> playRequest;
 	bool saveRequested = false;
+	bool undoRequested = false;
+	bool redoRequested = false;
 
 	UnsavedChangesDialog unsavedChangesDialog;
 	// 저장 확인 창의 답을 기다리는 작업이다. 답을 처리하면 비운다.

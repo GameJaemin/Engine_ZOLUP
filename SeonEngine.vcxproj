@@ -23,6 +23,7 @@
     <ClCompile Include="Editor\Source\EditorApplication.cpp" />
     <ClCompile Include="Editor\Source\EditorAssetPicker.cpp" />
     <ClCompile Include="Editor\Source\UnsavedChangesDialog.cpp" />
+    <ClCompile Include="Editor\Source\EditorUndoHistory.cpp" />
     <ClCompile Include="Editor\Source\EditorCamera.cpp" />
     <ClCompile Include="Editor\Source\EditorCameraController.cpp" />
     <ClCompile Include="Editor\Source\EditorSelection.cpp" />
@@ -191,6 +192,7 @@
     <ClInclude Include="Editor\Source\EditorAssetDragDrop.h" />
     <ClInclude Include="Editor\Source\EditorAssetPicker.h" />
     <ClInclude Include="Editor\Source\UnsavedChangesDialog.h" />
+    <ClInclude Include="Editor\Source\EditorUndoHistory.h" />
     <ClInclude Include="Editor\Source\EditorCamera.h" />
     <ClInclude Include="Editor\Source\EditorCameraController.h" />
     <ClInclude Include="Editor\Source\EditorSelection.h" />
