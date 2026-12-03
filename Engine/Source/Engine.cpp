@@ -163,7 +163,10 @@ void IApplication::OnCloseRequested(Engine& engine)
 	engine.RequestExit();
 }
 
-Engine::Engine() = default;
+Engine::Engine(ComponentTypeRegistration registerGameComponentTypes)
+	: registerGameComponentTypes(registerGameComponentTypes)
+{
+}
 
 Engine::~Engine()
 {
@@ -251,6 +254,13 @@ bool Engine::Initialize(bool enableGui)
 	if (!RegisterEngineComponentTypes(componentTypeRegistry))
 	{
 		Log::Write(LogLevel::Error, "Engine", "Component type registration failed");
+		return false;
+	}
+
+	// 게임 타입이 엔진 타입을 부모로 삼을 수 있으므로 엔진 타입 뒤에 등록한다.
+	if (registerGameComponentTypes != nullptr && !registerGameComponentTypes(componentTypeRegistry))
+	{
+		Log::Write(LogLevel::Error, "Engine", "Game component type registration failed");
 		return false;
 	}
 

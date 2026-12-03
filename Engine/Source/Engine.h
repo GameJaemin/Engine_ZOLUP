@@ -22,6 +22,9 @@ class IApplication;
 class Viewport;
 class WorldContext;
 
+/** 게임 컴포넌트 타입을 등록하는 함수다. 하나라도 실패하면 false를 반환한다. 게임 충돌 채널도 이 함수 안에서 정의한다. */
+using ComponentTypeRegistration = bool (*)(ComponentTypeRegistry& registry);
+
 /**
  * 창, 렌더러, AssetManager, ComponentTypeRegistry, JoltRuntime 및 AudioSystem을 소유하고 메인 스레드에서 공통 프레임 순서를 실행한다.
  */
@@ -29,7 +32,11 @@ class Engine
 {
 	// 생성과 소멸
 public:
-	Engine();
+	/**
+	 * registerGameComponentTypes는 Run이 엔진 컴포넌트 타입 등록 직후에 한 번 호출한다.
+	 * 게임 타입이 없으면 nullptr을 넘긴다.
+	 */
+	explicit Engine(ComponentTypeRegistration registerGameComponentTypes = nullptr);
 	~Engine();
 
 	Engine(const Engine&) = delete;
@@ -94,7 +101,7 @@ public:
 
 private:
 	/**
-	 * 엔진 컴포넌트 타입, Jolt, 창 및 오디오를 초기화한 뒤 (enableGui면 ImGui), DataHub와 렌더러를 준비하고 방향광 섀도 맵을 등록한다.
+	 * 엔진과 게임 컴포넌트 타입, Jolt, 창 및 오디오를 초기화한 뒤 (enableGui면 ImGui), DataHub와 렌더러를 준비하고 방향광 섀도 맵을 등록한다.
 	 * 창이 메인 스레드의 COM 방식을 정하므로 오디오보다 먼저 초기화한다.
 	 * 오디오 초기화에 실패하면 경고를 남기고 소리 없이 계속한다.
 	 * enableGui면 렌더러가 ImGui 출력 백엔드를 등록했는지까지 확인한다.
@@ -121,6 +128,9 @@ private:
 
 	// 창, ImGui와 렌더러에 의존하지 않으므로 기존 소멸 순서 제약과 무관하다.
 	ComponentTypeRegistry componentTypeRegistry;
+
+	// 비소유 함수 포인터. nullptr이면 게임 타입 등록을 건너뛴다.
+	ComponentTypeRegistration registerGameComponentTypes = nullptr;
 
 	JoltRuntime joltRuntime;
 

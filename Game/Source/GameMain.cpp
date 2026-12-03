@@ -11,6 +11,15 @@
 #include <string_view>
 #include <cstdio>
 
+namespace
+{
+	/** 게임 컴포넌트 타입을 모두 등록한다. 어떤 Application으로 실행하든 Engine이 호출한다. */
+	bool RegisterGameComponentTypes(ComponentTypeRegistry&)
+	{
+		return RegisterPrototypeLightType();
+	}
+}
+
 int wmain(int argc, wchar_t* argv[])
 {
 	bool runContents = false;
@@ -84,7 +93,7 @@ int wmain(int argc, wchar_t* argv[])
 		}
 	}
 
-	Engine engine;
+	Engine engine(&RegisterGameComponentTypes);
 	if (!runContents && runEditor)
 	{
 		EditorApplication editor;
