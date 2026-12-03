@@ -66,6 +66,20 @@ namespace
 		}
 
 		io.FontDefault = font;
+
+		// 아이콘 글자를 기본 폰트에 합쳐 Hierarchy 라벨 문자열 안에서 바로 쓸 수 있게 한다. 실패해도 글자만 빈 칸으로 보인다.
+		const std::shared_ptr<const Font> iconFont = AssetManager::Get().LoadFont("Editor/Content/Fonts/FontAwesome/Font Awesome 7 Free-Solid-900.otf");
+		if (iconFont == nullptr) { return; }
+
+		const std::span<const std::byte> iconBytes = iconFont->GetBytes();
+		ImFontConfig iconConfig;
+		iconConfig.MergeMode = true;
+		iconConfig.FontDataOwnedByAtlas = false;
+		iconConfig.Flags |= ImFontFlags_NoLoadError;
+		if (io.Fonts->AddFontFromMemoryTTF(const_cast<std::byte*>(iconBytes.data()), static_cast<int>(iconBytes.size()), 0.0f, &iconConfig) == nullptr)
+		{
+			Log::Write(LogLevel::Warning, "Editor", "Failed to merge the editor icon font");
+		}
 	}
 
 	// 메뉴 막대와 저장 확인 창에 보일 맵 이름이다. 파일 없이 시작한 맵은 Untitled다.

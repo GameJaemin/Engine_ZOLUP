@@ -35,6 +35,9 @@ namespace
 	constexpr std::string_view PrefabFolder = "Game/Content/Prefabs";
 	// Hierarchy 안에서만 주고받는 드래그 데이터 종류다. 데이터는 끈 객체의 ObjectID다.
 	constexpr const char* GameObjectDragPayloadType = "EDITOR_GAMEOBJECT";
+	// LoadEditorFont가 합친 Font Awesome 7 Free Solid의 글자를 UTF-8로 적은 것이다.
+	constexpr const char* FolderIcon = "\xEF\x81\xBB";     // U+F07B folder
+	constexpr const char* GameObjectIcon = "\xEF\x86\xB2"; // U+F1B2 cube
 
 	// 놓은 데이터에서 객체 ID를 꺼낸다. 크기가 다르면 무효 ID다.
 	ObjectID ReadDraggedObjectID(const ImGuiPayload& payload)
@@ -233,7 +236,7 @@ void HierarchyPanel::DrawFolderNode(const FolderNode& folder, EditorSelection& s
 		ImGuiTreeNodeFlags folderFlags = ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth
 			| ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick;
 		if (selection.IsFolderSelected(child.path)) { folderFlags |= ImGuiTreeNodeFlags_Selected; }
-		const bool isOpen = ImGui::TreeNodeEx(child.name.c_str(), folderFlags, "%s", child.name.c_str());
+		const bool isOpen = ImGui::TreeNodeEx(child.name.c_str(), folderFlags, "%s %s", FolderIcon, child.name.c_str());
 		visibleRows.push_back({ nullptr, child.path });
 
 		// 화살표나 더블클릭으로 펼친 클릭은 선택으로 보지 않는다. Shift면 범위 선택을 순회 뒤로 미룬다.
@@ -761,7 +764,7 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 	}
 
 	// 이름과 별개로 객체 주소를 ID에 사용해 같은 이름의 객체를 구분한다.
-	const bool isOpen = ImGui::TreeNodeEx(&gameObject, flags, "%s", gameObject.GetName().c_str());
+	const bool isOpen = ImGui::TreeNodeEx(&gameObject, flags, "%s %s", GameObjectIcon, gameObject.GetName().c_str());
 
 	// 드러낼 선택 객체가 창 밖에 있으면 그 줄이 창 가운데 오도록 스크롤한다.
 	if (isRevealTarget && !ImGui::IsItemVisible())
