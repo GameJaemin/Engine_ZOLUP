@@ -5,3 +5,6 @@
 # 빌드 출력 (Directory.Build.props의 OutDir, IntDir)
 /Binaries/
 /Intermediate/
+
+# 에디터의 로컬 패널 배치
+/Saved/Editor/imgui.ini

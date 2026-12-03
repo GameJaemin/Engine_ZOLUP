@@ -32,6 +32,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <system_error>
 #include <utility>
 #include <vector>
 
@@ -39,6 +40,27 @@ namespace
 {
 	// 기본 도킹 배치와 창 생성에서 같은 이름을 사용한다.
 	constexpr const char* PlayToolbarWindowName = "Play Toolbar";
+
+	std::string ResolveLayoutIniPath()
+	{
+		std::filesystem::path iniPath;
+		if (!Paths::GetAbsolutePath("Saved/Editor/imgui.ini", iniPath))
+		{
+			Log::Write(LogLevel::Warning, "Editor", "Could not resolve the editor layout path");
+			return {};
+		}
+
+		std::error_code error;
+		std::filesystem::create_directories(iniPath.parent_path(), error);
+		if (error)
+		{
+			Log::Write(LogLevel::Warning, "Editor", "Could not create the editor layout directory: " + error.message());
+			return {};
+		}
+
+		const std::u8string utf8Path = iniPath.u8string();
+		return std::string(utf8Path.begin(), utf8Path.end());
+	}
 
 	void LoadEditorFont()
 	{
@@ -403,6 +425,12 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 		return false;
 	}
 
+	layoutIniPath = ResolveLayoutIniPath();
+	if (!layoutIniPath.empty())
+	{
+		ImGui::GetIO().IniFilename = layoutIniPath.c_str();
+	}
+
 	return true;
 }
 
@@ -450,8 +478,7 @@ void EditorApplication::OnGui()
 	const ImGuiViewport* viewport = ImGui::GetMainViewport();
 	const ImGuiID dockSpaceID = ImGui::GetID("EditorDockSpace");
 
-	// imgui.ini를 꺼 두어 실행할 때마다 도킹 공간이 없으므로 첫 프레임에 기본 배치를 만든다.
-	// 이후 프레임에는 노드가 있으므로 다시 만들지 않고, 사용자가 바꾼 배치를 유지한다.
+	// ImGui가 첫 프레임을 시작할 때 ini를 읽는다. 복원된 도킹 노드가 없을 때만 기본 배치를 만든다.
 	if (ImGui::DockBuilderGetNode(dockSpaceID) == nullptr)
 	{
 		BuildDefaultDockLayout(dockSpaceID, *viewport);

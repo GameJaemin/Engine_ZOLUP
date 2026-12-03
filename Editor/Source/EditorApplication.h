@@ -103,6 +103,9 @@ private:
 	ContentBrowserPanel contentBrowserPanel;
 	ViewportPanel viewportPanel;
 
+	// ImGui가 이 문자열을 빌려 쓰며, OnShutdown 뒤 Context를 파괴할 때도 사용한다.
+	std::string layoutIniPath;
+
 	// 다음 OnUpdate에서 처리할 요청이다. 패널이 World를 순회하는 중에 World를 바꾸지 않도록 미룬다.
 	std::optional<EditorPlayRequest> playRequest;
 	bool saveRequested = false;
