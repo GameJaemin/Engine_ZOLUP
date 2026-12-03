@@ -401,6 +401,7 @@ std::optional<SceneSnapshot> CaptureWorld(const World& world)
 		// 삭제 예정 객체는 담지 않으므로 그 카메라도 활성으로 담지 않는다.
 		if (!owner->IsPendingDestroy()) { snapshot.activeCameraObjectID = owner->GetObjectID(); }
 	}
+	snapshot.folderPaths = world.GetFolderPaths();
 	return snapshot;
 }
 
@@ -465,7 +466,11 @@ bool RestoreWorld(const SceneSnapshot& snapshot, World& world)
 	std::vector<GameObject*> created;
 	if (RestoreGameObjects(snapshot.objects, world, created))
 	{
-		if (RestoreActiveCamera(snapshot.activeCameraObjectID, world)) { return true; }
+		if (RestoreActiveCamera(snapshot.activeCameraObjectID, world))
+		{
+			world.SetFolderPaths(snapshot.folderPaths);
+			return true;
+		}
 
 		// 객체는 만들었지만 카메라를 정하지 못했으면 만든 객체를 지운다. 활성 카메라는 정해지지 않은 상태다.
 		for (GameObject* object : created)

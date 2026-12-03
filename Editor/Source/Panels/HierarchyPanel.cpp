@@ -17,9 +17,11 @@
 #include <algorithm>
 #include <cfloat>
 #include <cmath>
+#include <cstddef>
 #include <cstring>
 #include <filesystem>
 #include <format>
+#include <functional>
 #include <memory>
 #include <string_view>
 #include <system_error>
@@ -134,6 +136,13 @@ namespace
 			&& revealFolderPath[folderPath.size()] == '/';
 	}
 
+	// 정리된 경로의 부모 경로를 돌려준다. 맨 위 폴더면 빈 문자열이다. 예: Lights/Interior -> Lights
+	std::string ParentFolderPath(std::string_view folderPath)
+	{
+		const std::size_t slash = folderPath.rfind('/');
+		return (slash == std::string_view::npos) ? std::string() : std::string(folderPath.substr(0, slash));
+	}
+
 	// 폴더 이름 한 칸에 문제가 있으면 창에 보일 이유를, 없으면 nullptr를 돌려준다. nameExists는 같은 위치에 같은 이름 폴더가 있는지다.
 	const char* FindFolderNameProblem(std::string_view name, bool nameExists)
 	{
@@ -145,8 +154,16 @@ namespace
 	}
 
 	// 모드마다 제목은 다르지만 ### 뒤가 같아 ImGui는 같은 창으로 본다.
-	constexpr const char* NewFolderPopupTitle = "Move to New Folder###HierarchyFolderName";
+	constexpr const char* MoveToNewFolderPopupTitle = "Move to New Folder###HierarchyFolderName";
+	constexpr const char* NewFolderPopupTitle = "New Folder###HierarchyFolderName";
 	constexpr const char* RenameFolderPopupTitle = "Rename Folder###HierarchyFolderName";
+
+	// 선택에 없으면 끝에 더하고, 이미 있으면 뺐다가 다시 넣어 끝으로 옮긴다. 목록 끝이 대표 객체다.
+	void AddAsPrimary(EditorSelection& selection, GameObject& gameObject)
+	{
+		if (selection.IsSelected(&gameObject)) { selection.ToggleSelection(&gameObject); }
+		selection.ToggleSelection(&gameObject);
+	}
 }
 
 struct HierarchyPanel::FolderNode
@@ -164,14 +181,13 @@ struct HierarchyPanel::FolderNode
 HierarchyPanel::FolderNode HierarchyPanel::BuildFolderTree(World& world)
 {
 	FolderNode root;
-	for (const std::unique_ptr<GameObject>& object : world.GetGameObjects())
-	{
-		if (object->GetParent() != nullptr) { continue; }
-		if (object->IsPendingDestroy()) { continue; }
 
-		// 맨 위에서 출발해 경로 한 칸씩 내려간다. 없는 폴더는 이름순 자리에 만든다.
+	// 맨 위에서 출발해 경로 한 칸씩 내려간다. 없는 폴더는 이름순 자리에 만든다.
+	// 돌려준 참조는 다음 호출이 같은 folders에 폴더를 끼워 넣기 전까지만 쓴다.
+	const auto findOrAddFolder = [&root](std::string_view folderPath) -> FolderNode&
+	{
 		FolderNode* current = &root;
-		for (const std::string_view segment : SplitFolderPath(object->GetFolderPath()))
+		for (const std::string_view segment : SplitFolderPath(folderPath))
 		{
 			std::vector<FolderNode>& folders = current->folders;
 			auto found = std::lower_bound(folders.begin(), folders.end(), segment, [](const FolderNode& folder, std::string_view name) { return folder.name < name; });
@@ -184,7 +200,20 @@ HierarchyPanel::FolderNode HierarchyPanel::BuildFolderTree(World& world)
 			}
 			current = &*found;
 		}
-		current->objects.push_back(object.get());
+		return *current;
+	};
+
+	// World 목록의 폴더는 객체가 없어도 보인다.
+	for (const std::string& folderPath : world.GetFolderPaths())
+	{
+		findOrAddFolder(folderPath);
+	}
+
+	for (const std::unique_ptr<GameObject>& object : world.GetGameObjects())
+	{
+		if (object->GetParent() != nullptr) { continue; }
+		if (object->IsPendingDestroy()) { continue; }
+		findOrAddFolder(object->GetFolderPath()).objects.push_back(object.get());
 	}
 	return root;
 }
@@ -199,8 +228,27 @@ void HierarchyPanel::DrawFolderNode(const FolderNode& folder, EditorSelection& s
 			ImGui::SetNextItemOpen(true);
 		}
 
-		// 처음에는 펼쳐 두어 객체가 접힌 폴더에 숨지 않게 한다. 아이콘이 없어 이름 뒤 /로 폴더임을 표시한다.
-		const bool isOpen = ImGui::TreeNodeEx(child.name.c_str(), ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth, "%s/", child.name.c_str());
+		// 처음에는 펼쳐 두어 객체가 접힌 폴더에 숨지 않게 한다. 폴더 아이콘으로 객체 줄과 구분한다.
+		// 한 번 클릭은 선택에 쓰므로 펼치기와 접기는 화살표나 더블클릭으로 한다(Unreal Outliner와 같다).
+		ImGuiTreeNodeFlags folderFlags = ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth
+			| ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick;
+		if (selection.IsFolderSelected(child.path)) { folderFlags |= ImGuiTreeNodeFlags_Selected; }
+		const bool isOpen = ImGui::TreeNodeEx(child.name.c_str(), folderFlags, "%s", child.name.c_str());
+		visibleRows.push_back({ nullptr, child.path });
+
+		// 화살표나 더블클릭으로 펼친 클릭은 선택으로 보지 않는다. Shift면 범위 선택을 순회 뒤로 미룬다.
+		if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && !ImGui::IsItemToggledOpen())
+		{
+			const ImGuiIO& io = ImGui::GetIO();
+			if (io.KeyShift) { rangeSelectEnd = VisibleRow{ nullptr, child.path }; }
+			else
+			{
+				if (io.KeyCtrl) { selection.ToggleFolderSelection(child.path); }
+				else { selection.SelectFolder(child.path); }
+				rangeAnchorID = ObjectID{};
+				rangeAnchorFolderPath = child.path;
+			}
+		}
 
 		// 객체를 폴더 줄에 놓으면 그 폴더로 옮기는 요청만 남긴다. 적용은 Draw의 순회가 끝난 뒤에 한다.
 		if (ImGui::BeginDragDropTarget())
@@ -215,11 +263,23 @@ void HierarchyPanel::DrawFolderNode(const FolderNode& folder, EditorSelection& s
 		// 이름 창은 메뉴 안에서 바로 열지 않고 다음 Draw에서 연다. 메뉴 안에서 열면 창 ID가 이 폴더 줄 범위에 묶인다.
 		if (ImGui::BeginPopupContextItem())
 		{
+			if (ImGui::MenuItem("New Folder..."))
+			{
+				folderNamePopup = FolderNamePopup{ FolderNamePopupMode::NewFolder, ObjectID{}, child.path, {} };
+				CopyToBuffer("New Folder", folderNameBuffer);
+				openFolderNamePopup = true;
+			}
 			if (ImGui::MenuItem("Rename..."))
 			{
 				folderNamePopup = FolderNamePopup{ FolderNamePopupMode::Rename, ObjectID{}, folder.path, child.path };
 				CopyToBuffer(child.name, folderNameBuffer);
 				openFolderNamePopup = true;
+			}
+			// 선택된 폴더를 우클릭했으면 선택 전체를, 아니면 이 폴더만 지운다. 객체 줄의 Delete와 같은 규칙이다.
+			if (ImGui::MenuItem("Delete Folder"))
+			{
+				if (selection.IsFolderSelected(child.path)) { deleteSelectionRequested = true; }
+				else { folderDeleteRequest = FolderDeleteRequest{ child.path, folder.path }; }
 			}
 			ImGui::EndPopup();
 		}
@@ -256,7 +316,7 @@ void HierarchyPanel::DrawFolderNamePopup(const FolderNode& rootFolder)
 	// 창이 열려 있는 동안 메뉴가 folderNamePopup을 바꿀 수 없지만, 닫을 때 비우므로 복사해 둔다.
 	const FolderNamePopup popup = *folderNamePopup;
 	const bool isRename = popup.mode == FolderNamePopupMode::Rename;
-	const char* title = isRename ? RenameFolderPopupTitle : NewFolderPopupTitle;
+	const char* title = isRename ? RenameFolderPopupTitle : (popup.mode == FolderNamePopupMode::NewFolder ? NewFolderPopupTitle : MoveToNewFolderPopupTitle);
 	if (std::exchange(openFolderNamePopup, false)) { ImGui::OpenPopup(title); }
 	if (!ImGui::BeginPopupModal(title, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) { return; }
 
@@ -276,7 +336,12 @@ void HierarchyPanel::DrawFolderNamePopup(const FolderNode& rootFolder)
 	if (ImGui::Button(isRename ? "Rename" : "Create") || (enterPressed && problem == nullptr))
 	{
 		if (isRename) { folderRenameRequest = FolderRenameRequest{ popup.oldPath, newPath }; }
-		else { folderMoveRequest = FolderMoveRequest{ popup.objectID, newPath }; }
+		else
+		{
+			// 만든 폴더는 목록에 남겨, 나중에 객체가 모두 빠져도 사라지지 않게 한다.
+			folderCreateRequest = newPath;
+			if (popup.mode == FolderNamePopupMode::MoveToNewFolder) { folderMoveRequest = FolderMoveRequest{ popup.objectID, newPath }; }
+		}
 		folderNamePopup.reset();
 		ImGui::CloseCurrentPopup();
 	}
@@ -289,6 +354,21 @@ void HierarchyPanel::DrawFolderNamePopup(const FolderNode& rootFolder)
 	}
 
 	ImGui::EndPopup();
+}
+
+void HierarchyPanel::ApplyFolderCreateRequest(World& world)
+{
+	const std::optional<std::string> request = std::exchange(folderCreateRequest, std::nullopt);
+	if (!request) { return; }
+
+	// 파일에서 읽은 경로는 정리되지 않았을 수 있으므로 정리한 모양으로 비교한다.
+	std::vector<std::string> folderPaths = world.GetFolderPaths();
+	const bool exists = std::any_of(folderPaths.begin(), folderPaths.end(), [&request](const std::string& folderPath) { return JoinFolderPath(SplitFolderPath(folderPath)) == *request; });
+	if (exists) { return; }
+
+	folderPaths.push_back(*request);
+	world.SetFolderPaths(std::move(folderPaths));
+	didModifyWorld = true;
 }
 
 void HierarchyPanel::ApplyFolderMoveRequest(World& world)
@@ -327,22 +407,85 @@ void HierarchyPanel::ApplyFolderRenameRequest(World& world)
 	const std::optional<FolderRenameRequest> request = std::exchange(folderRenameRequest, std::nullopt);
 	if (!request) { return; }
 
+	if (ReplaceFolderPathPrefix(world, request->oldPath, request->newPath)) { didModifyWorld = true; }
+}
+
+void HierarchyPanel::ApplyFolderDeleteRequest(World& world)
+{
+	const std::optional<FolderDeleteRequest> request = std::exchange(folderDeleteRequest, std::nullopt);
+	if (!request) { return; }
+
+	// 폴더 지우기는 안의 경로를 부모 경로로 바꾸는 것과 같다. 예: Lights/Interior를 지우면 Lights/Interior/Lamp -> Lights/Lamp
+	if (ReplaceFolderPathPrefix(world, request->path, request->parentPath)) { didModifyWorld = true; }
+}
+
+bool HierarchyPanel::ReplaceFolderPathPrefix(World& world, const std::string& oldPath, const std::string& newPath)
+{
+	// 새 경로가 빈 문자열이면 앞에 /가 남으므로 다시 정리한다. 예: "" + "/Lamp" -> Lamp
+	const auto replacePrefix = [&oldPath, &newPath](const std::string& current)
+	{
+		return JoinFolderPath(SplitFolderPath(newPath + current.substr(oldPath.size())));
+	};
+
+	bool didChange = false;
 	for (const std::unique_ptr<GameObject>& object : world.GetGameObjects())
 	{
 		if (object->GetParent() != nullptr || object->IsPendingDestroy()) { continue; }
 
 		// 표시와 같은 규칙으로 정리한 경로로 비교한다. 예: 옛 경로 Lights, 새 경로 Light이면 Lights/Interior -> Light/Interior
 		const std::string current = JoinFolderPath(SplitFolderPath(object->GetFolderPath()));
-		if (!IsSameOrParentFolder(request->oldPath, current)) { continue; }
+		if (!IsSameOrParentFolder(oldPath, current)) { continue; }
 
-		object->SetFolderPath(request->newPath + current.substr(request->oldPath.size()));
-		didModifyWorld = true;
+		object->SetFolderPath(replacePrefix(current));
+		didChange = true;
 	}
+
+	// 목록의 빈 폴더도 같은 규칙으로 바꾼다. 지우기로 같은 이름 폴더와 합쳐지면 겹치는 경로는 하나만, 맨 위(빈 경로)가 되면 빼고 남긴다.
+	std::vector<std::string> folderPaths;
+	bool didChangeListedFolder = false;
+	for (const std::string& folderPath : world.GetFolderPaths())
+	{
+		std::string current = JoinFolderPath(SplitFolderPath(folderPath));
+		if (IsSameOrParentFolder(oldPath, current))
+		{
+			current = replacePrefix(current);
+			didChangeListedFolder = true;
+		}
+		if (current.empty() || std::find(folderPaths.begin(), folderPaths.end(), current) != folderPaths.end()) { continue; }
+		folderPaths.push_back(std::move(current));
+	}
+	if (didChangeListedFolder)
+	{
+		world.SetFolderPaths(std::move(folderPaths));
+		didChange = true;
+	}
+	return didChange;
 }
 
 std::optional<HierarchyCreatePrefabRequest> HierarchyPanel::TakeCreatePrefabRequest()
 {
 	return std::exchange(createPrefabRequest, std::nullopt);
+}
+
+bool HierarchyPanel::DeleteSelectedFolders(World& world, EditorSelection& selection)
+{
+	std::vector<std::string> paths = selection.GetSelectedFolderPaths();
+	if (paths.empty()) { return false; }
+
+	// 지운 경로에 하위 폴더가 올라와 합쳐질 수 있으므로, 지우기 전에 선택에서 뺀다.
+	for (const std::string& path : paths) { selection.ToggleFolderSelection(path); }
+
+	// 자식 경로는 부모 경로보다 사전순으로 뒤이므로, 내림차순이면 깊은 폴더부터 지운다(Unreal DeleteFoldersEnd와 같다).
+	std::ranges::sort(paths, std::ranges::greater{});
+	bool didChange = false;
+	for (const std::string& path : paths)
+	{
+		// 함께 지우는 폴더를 건너뛰고, 남는 가장 가까운 상위 폴더를 찾는다. 빈 문자열은 맨 위다.
+		std::string parentPath = ParentFolderPath(path);
+		while (!parentPath.empty() && std::ranges::find(paths, parentPath) != paths.end()) { parentPath = ParentFolderPath(parentPath); }
+		if (ReplaceFolderPathPrefix(world, path, parentPath)) { didChange = true; }
+	}
+	return didChange;
 }
 
 void HierarchyPanel::Draw(World& world, EditorSelection& selection)
@@ -376,11 +519,21 @@ void HierarchyPanel::Draw(World& world, EditorSelection& selection)
 		// 루트 객체를 폴더별로 먼저 모은 뒤 그린다. 등록 순서대로 바로 그리면 같은 폴더의 객체가 흩어지기 때문이다.
 		const FolderNode rootFolder = BuildFolderTree(world);
 
+		// 사라진 폴더(마지막 객체가 빠졌거나 Undo, Stop으로 경로가 없어진 폴더)는 선택에서 뺀다.
+		// 남겨 두면 같은 경로의 폴더가 다시 생길 때 클릭 없이 선택된다.
+		const std::vector<std::string> selectedFolderPaths = selection.GetSelectedFolderPaths(); // 빼는 동안 원본이 바뀌므로 복사한다
+		for (const std::string& folderPath : selectedFolderPaths)
+		{
+			if (FindFolder(rootFolder, folderPath) == nullptr) { selection.ToggleFolderSelection(folderPath); }
+		}
+
 		// revealPath의 마지막은 선택 객체의 루트 조상이다. 폴더는 루트에만 있으므로 그 경로로 펼칠 폴더를 정한다.
 		std::string revealFolderPath;
 		if (!revealPath.empty()) { revealFolderPath = JoinFolderPath(SplitFolderPath(revealPath.back()->GetFolderPath())); }
 
+		visibleRows.clear();
 		DrawFolderNode(rootFolder, selection, revealPath, revealFolderPath);
+		ApplyRangeSelection(selection);
 
 		// 선택 객체를 찾지 못했어도(삭제 예정 등) 한 번만 시도한다. 그래야 다음 프레임부터 사용자가 조상 노드를 접을 수 있다.
 		// 순회 중 노드 클릭으로 바뀐 선택은 이미 보이는 줄이므로 함께 처리된 것으로 본다.
@@ -398,14 +551,95 @@ void HierarchyPanel::Draw(World& world, EditorSelection& selection)
 			ImGui::EndDragDropTarget();
 		}
 
+		// 빈 곳 우클릭은 맨 위에 폴더를 만든다. 창은 폴더 줄 메뉴와 같이 다음 Draw에서 연다.
+		if (ImGui::BeginPopupContextItem())
+		{
+			if (ImGui::MenuItem("New Folder..."))
+			{
+				folderNamePopup = FolderNamePopup{ FolderNamePopupMode::NewFolder, ObjectID{}, {}, {} };
+				CopyToBuffer("New Folder", folderNameBuffer);
+				openFolderNamePopup = true;
+			}
+			ImGui::EndPopup();
+		}
+
 		DrawCreatePrefabPopup();
 		DrawFolderNamePopup(rootFolder);
 		ApplyReparentRequest(world);
+		ApplyFolderCreateRequest(world);
 		ApplyFolderMoveRequest(world);
+		// 이름 바꾸기는 거절되는 경우가 없으므로 적용 전에 선택 경로를 같이 바꿔 강조를 유지한다.
+		if (folderRenameRequest.has_value()) { selection.RenameSelectedFolders(folderRenameRequest->oldPath, folderRenameRequest->newPath); }
 		ApplyFolderRenameRequest(world);
+		// 지운 경로에 하위 폴더가 올라올 수 있어(Props/Props에서 바깥 Props 지우기) 그릴 때의 정리에 맡기지 않고 적용 전에 뺀다.
+		if (folderDeleteRequest.has_value())
+		{
+			const std::vector<std::string> pathsBeforeDelete = selection.GetSelectedFolderPaths(); // 빼는 동안 원본이 바뀌므로 복사한다
+			for (const std::string& folderPath : pathsBeforeDelete)
+			{
+				if (IsSameOrParentFolder(folderDeleteRequest->path, folderPath)) { selection.ToggleFolderSelection(folderPath); }
+			}
+		}
+		ApplyFolderDeleteRequest(world);
+		// 선택된 객체는 삭제 예정으로 표시하고(실패한 객체는 함수가 로그로 남긴다) 선택된 폴더는 지운다. Delete 키와 같은 처리다.
+		if (std::exchange(deleteSelectionRequested, false))
+		{
+			if (DestroySelectedGameObjects(selection)) { didModifyWorld = true; }
+			if (DeleteSelectedFolders(world, selection)) { didModifyWorld = true; }
+		}
 	}
 
 	ImGui::End();
+}
+
+void HierarchyPanel::ApplyRangeSelection(EditorSelection& selection)
+{
+	const std::optional<VisibleRow> end = std::exchange(rangeSelectEnd, std::nullopt);
+	if (!end.has_value()) { return; }
+
+	// 객체 줄은 주소로, 폴더 줄은 경로로 같은 줄인지 본다.
+	const auto endIt = std::ranges::find_if(visibleRows, [&end](const VisibleRow& row)
+	{
+		return row.object == end->object && (row.object != nullptr || row.folderPath == end->folderPath);
+	});
+	if (endIt == visibleRows.end()) { return; }
+
+	// 이미 선택된 줄은 그대로 둔다.
+	const auto addRow = [&selection](const VisibleRow& row)
+	{
+		if (row.object == nullptr)
+		{
+			if (!selection.IsFolderSelected(row.folderPath)) { selection.ToggleFolderSelection(row.folderPath); }
+		}
+		else if (!selection.IsSelected(row.object)) { selection.ToggleSelection(row.object); }
+	};
+	// 클릭한 줄은 마지막에 넣는다. 객체면 목록 끝으로 옮겨 대표 객체가 되게 한다.
+	const auto addEndRow = [&selection, &addRow](const VisibleRow& row)
+	{
+		if (row.object != nullptr) { AddAsPrimary(selection, *row.object); }
+		else { addRow(row); }
+	};
+
+	const auto anchorIt = std::ranges::find_if(visibleRows, [this](const VisibleRow& row)
+	{
+		if (row.object == nullptr) { return !rangeAnchorFolderPath.empty() && row.folderPath == rangeAnchorFolderPath; }
+		return rangeAnchorID.IsValid() && row.object->GetObjectID() == rangeAnchorID;
+	});
+	if (anchorIt == visibleRows.end())
+	{
+		// Unreal은 맨 위 줄부터 고르지만, 뜻하지 않게 많이 선택되지 않도록 클릭한 줄만 더한다.
+		addEndRow(*endIt);
+		rangeAnchorID = (endIt->object != nullptr) ? endIt->object->GetObjectID() : ObjectID{};
+		rangeAnchorFolderPath = endIt->folderPath;
+		return;
+	}
+
+	const std::ptrdiff_t step = (endIt >= anchorIt) ? 1 : -1;
+	for (auto it = anchorIt; it != endIt; it += step)
+	{
+		addRow(*it);
+	}
+	addEndRow(*endIt);
 }
 
 void HierarchyPanel::DrawCreatePrefabPopup()
@@ -489,6 +723,8 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 {
 	if (gameObject.IsPendingDestroy()) { return; }
 
+	visibleRows.push_back({ &gameObject, {} });
+
 	bool hasVisibleChild = false;
 	for (GameObject* child : gameObject.GetChildren())
 	{
@@ -505,7 +741,7 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 		flags |= ImGuiTreeNodeFlags_Leaf;
 	}
 
-	if (selection.GetSelectedGameObject() == &gameObject)
+	if (selection.IsSelected(&gameObject))
 	{
 		flags |= ImGuiTreeNodeFlags_Selected;
 	}
@@ -533,9 +769,18 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 		ImGui::SetScrollHereY(0.5f);
 	}
 
+	// Shift면 범위 선택을 순회 뒤로 미룬다. Ctrl이면 선택에 추가하거나 빼고, 아니면 이 객체 하나만 선택한다.
 	if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
 	{
-		selection.Select(&gameObject);
+		const ImGuiIO& io = ImGui::GetIO();
+		if (io.KeyShift) { rangeSelectEnd = VisibleRow{ &gameObject, {} }; }
+		else
+		{
+			if (io.KeyCtrl) { selection.ToggleSelection(&gameObject); }
+			else { selection.Select(&gameObject); }
+			rangeAnchorID = gameObject.GetObjectID();
+			rangeAnchorFolderPath.clear();
+		}
 	}
 
 	// 끌면 객체 ID를 싣고, 다른 노드 위에 놓으면 그 노드의 자식으로 요청한다. 적용은 Draw의 순회가 끝난 뒤에 한다.
@@ -558,10 +803,15 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 	if (ImGui::BeginPopupContextItem())
 	{
 		// 삭제 예정으로만 표시한다. 실제 삭제는 호출자가 목록 순회를 마친 뒤 DestroyPendingGameObjects로 한다.
+		// 선택된 객체를 우클릭했으면 선택 전체를, 아니면 우클릭한 객체만 지운다.
 		if (ImGui::MenuItem("Delete"))
 		{
-			const bool destroyed = gameObject.Destroy();
-			if (destroyed) { didModifyWorld = true; }
+			if (selection.IsSelected(&gameObject))
+			{
+				// 선택된 폴더도 함께 지우므로 순회가 끝난 뒤 처리한다.
+				deleteSelectionRequested = true;
+			}
+			else if (gameObject.Destroy()) { didModifyWorld = true; }
 			else { Log::Write(LogLevel::Warning, "Editor", std::format("Could not delete {}", gameObject.GetName())); }
 		}
 

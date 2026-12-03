@@ -469,6 +469,19 @@ void EditorApplication::OnGui()
 		}
 	}
 
+	// 글자 입력 중에는 ImGui 입력 칸이 Delete 키를 가져가지만, 지우기는 실수 피해가 커서 한 번 더 막는다. 카메라나 기즈모 조작 중에는 무시한다.
+	// 전역 단축키는 모달 창이 떠 있어도 반응하므로, 모달 창이 답을 기다리는 동안 뒤쪽 장면을 바꾸지 않게 막는다.
+	// 아래의 DestroyPendingGameObjects보다 먼저 표시하므로 같은 프레임에 지워진다.
+	if (ImGui::Shortcut(ImGuiKey_Delete, ImGuiInputFlags_RouteGlobal) && !ImGui::GetIO().WantTextInput
+		&& ImGui::GetTopMostPopupModal() == nullptr
+		&& !editorViewport->IsCameraControlActive() && !ImGuizmo::IsUsingAny())
+	{
+		// 선택된 폴더도 함께 지운다(안의 내용은 상위 폴더로). 같은 프레임에 바꾸므로 Undo 기록은 하나다.
+		bool didDelete = DestroySelectedGameObjects(selection);
+		if (HierarchyPanel::DeleteSelectedFolders(*world, selection)) { didDelete = true; }
+		if (didDelete) { worldSession->NotifyWorldModified(*world); }
+	}
+
 	// 패널은 넘겨받은 World가 Play World인지 모른다. 판단은 세션이 한다.
 	if (viewportPanel.DidModifyWorld()) { worldSession->NotifyWorldModified(*world); }
 

@@ -6,6 +6,7 @@
 
 #include "rapidjson/document.h"
 
+#include <algorithm>
 #include <format>
 #include <string>
 #include <string_view>
@@ -34,6 +35,16 @@ bool SaveLevelFile(const std::filesystem::path& path, const SceneSnapshot& snaps
 		activeCamera.SetString(cameraText.c_str(), static_cast<rapidjson::SizeType>(cameraText.size()), allocator);
 	}
 	document.AddMember("activeCamera", activeCamera, allocator);
+	// 폴더가 없으면 항목을 쓰지 않는다. 그래서 폴더를 쓰지 않는 맵은 다시 저장해도 파일이 바뀌지 않는다.
+	if (!snapshot.folderPaths.empty())
+	{
+		rapidjson::Value folders(rapidjson::kArrayType);
+		for (const std::string& folderPath : snapshot.folderPaths)
+		{
+			folders.PushBack(rapidjson::Value(folderPath.c_str(), static_cast<rapidjson::SizeType>(folderPath.size()), allocator), allocator);
+		}
+		document.AddMember("folders", folders, allocator);
+	}
 	rapidjson::Value objects;
 	if (!WriteGameObjects(snapshot.objects, assets, allocator, objects, context)) { return false; }
 	document.AddMember("objects", objects, allocator);
@@ -47,18 +58,20 @@ std::optional<SceneSnapshot> LoadLevelFile(const std::filesystem::path& path, As
 	rapidjson::Document document;
 	if (!ReadJsonFile(path, document, context)) { return std::nullopt; }
 
-	// 맨 위는 activeCamera와 objects 두 항목만 있어야 한다. 항목이 둘이고 둘 다 찾으면 다른 이름은 끼어 있을 수 없다.
+	// 맨 위는 activeCamera와 objects가 꼭 있고 folders는 생략할 수 있다. 찾은 항목 수와 전체 항목 수가 같으면 다른 이름은 끼어 있을 수 없다.
 	// 형식 번호는 두지 않는다. Prefab 파일과 같이 구조가 바뀌면 옛 파일은 이 검사로 실패하고, 파일을 한꺼번에 다시 저장해 맞춘다.
-	if (!document.IsObject() || document.MemberCount() != 2)
+	if (!document.IsObject())
 	{
-		LogLevelFileError(context, "top level must be an object with only activeCamera and objects");
+		LogLevelFileError(context, "top level must be an object");
 		return std::nullopt;
 	}
 	const auto cameraJson = document.FindMember("activeCamera");
+	const auto foldersJson = document.FindMember("folders");
 	const auto objectsJson = document.FindMember("objects");
-	if (cameraJson == document.MemberEnd() || objectsJson == document.MemberEnd())
+	const bool hasFolders = foldersJson != document.MemberEnd();
+	if (cameraJson == document.MemberEnd() || objectsJson == document.MemberEnd() || document.MemberCount() != (hasFolders ? 3u : 2u))
 	{
-		LogLevelFileError(context, "top level must have activeCamera and objects");
+		LogLevelFileError(context, "top level must have activeCamera and objects, may have folders, and nothing else");
 		return std::nullopt;
 	}
 
@@ -73,6 +86,21 @@ std::optional<SceneSnapshot> LoadLevelFile(const std::filesystem::path& path, As
 			return std::nullopt;
 		}
 		snapshot.activeCameraObjectID = *cameraObjectID;
+	}
+
+	if (hasFolders)
+	{
+		const rapidjson::Value& folders = foldersJson->value;
+		const bool allStrings = folders.IsArray() && std::all_of(folders.Begin(), folders.End(), [](const rapidjson::Value& folder) { return folder.IsString(); });
+		if (!allStrings)
+		{
+			LogLevelFileError(context, "folders must be an array of strings");
+			return std::nullopt;
+		}
+		for (const rapidjson::Value& folder : folders.GetArray())
+		{
+			snapshot.folderPaths.emplace_back(folder.GetString(), folder.GetStringLength());
+		}
 	}
 
 	std::optional<std::vector<GameObjectSnapshot>> objects = ReadGameObjects(objectsJson->value, assets, context);

@@ -109,10 +109,12 @@ struct SceneSnapshot
 	std::vector<GameObjectSnapshot> objects;
 	// 활성 카메라를 가진 객체다. 무효면 활성 카메라가 없다.
 	ObjectID activeCameraObjectID;
+	// World의 Hierarchy 폴더 목록이다. 객체가 없는 빈 폴더도 담긴다.
+	std::vector<std::string> folderPaths;
 };
 
 /**
- * 삭제 예정이 아닌 객체를 컴포넌트 속성 표로 담는다.
+ * 삭제 예정이 아닌 객체를 컴포넌트 속성 표로 담고, Hierarchy 폴더 목록도 함께 담는다.
  * 파생 GameObject, 등록되지 않았거나 만들 수 없거나 저장되는 속성이 없는 컴포넌트, 같은 타입 컴포넌트 중복,
  * 다른 World나 등록되지 않은 객체 또는 스냅샷 밖을 가리키는 컴포넌트 참조가 있으면 로그를 남기고 nullopt를 반환한다.
  */
@@ -140,7 +142,8 @@ bool ValidateSnapshotReferences(const SceneSnapshot& snapshot);
 
 /**
  * 객체가 없는 World에 ObjectID를 유지해 복원한다. 컴포넌트 참조 속성은 모든 컴포넌트를 붙인 뒤 연결한다.
- * 실패하면 로그를 남기고, 이번에 만든 객체를 모두 지워 빈 World로 되돌린 뒤 false를 반환한다.
+ * 성공하면 World의 Hierarchy 폴더 목록을 snapshot의 목록으로 바꾼다.
+ * 실패하면 로그를 남기고, 이번에 만든 객체를 모두 지워 빈 World로 되돌린 뒤 false를 반환한다. 폴더 목록은 바꾸지 않는다.
  * 실패 정리에서 삭제를 바로 처리하므로 그 World의 객체 목록을 순회하는 중에는 호출하지 않는다.
  */
 [[nodiscard]] bool RestoreWorld(const SceneSnapshot& snapshot, World& world);
