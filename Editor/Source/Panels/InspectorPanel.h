@@ -47,8 +47,8 @@ private:
 	 */
 	void DrawComponentContextMenu(const GameObject& selected, const ComponentTypeInfo* typeInfo, const Component& component);
 
-	/** component가 SkyLightComponent이고 원본 큐브가 있으면 구운 환경 파일의 상태와 Bake 버튼을 그린다. */
-	void DrawSkyLightBake(const Component& component);
+	/** component가 SkyLightComponent 또는 ReflectionCaptureComponent이고 원본 큐브가 있으면 구운 환경 파일의 상태와 Bake 버튼을 그린다. */
+	void DrawEnvironmentBake(const Component& component);
 
 private:
 	enum class ComponentChangeKind : unsigned char { Add, Remove };

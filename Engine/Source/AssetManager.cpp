@@ -539,7 +539,7 @@ std::shared_ptr<const BakedEnvironment> AssetManager::LoadBakedEnvironment(const
 	TexturePixelData diffuse;
 	if (!LoadBakedEnvironmentFile(resolved->absolutePath, sourceHash, specular, diffuse))
 	{
-		Log::Write(LogLevel::Warning, "AssetManager", std::format("No usable baked environment for '{}'. Bake it in the editor Inspector; IBL is off for this sky light", source.GetPath()));
+		Log::Write(LogLevel::Warning, "AssetManager", std::format("No usable baked environment for '{}'. Bake it in the editor Inspector; IBL from this source is off", source.GetPath()));
 		failedBakedEnvironments.insert(resolved->cacheKey);
 		return nullptr;
 	}

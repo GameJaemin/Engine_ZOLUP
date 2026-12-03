@@ -16,6 +16,7 @@
 
 class ExponentialHeightFogComponent;
 class LightComponent;
+class ReflectionCaptureComponent;
 class SceneCapture2DComponent;
 class SkyboxComponent;
 class SkyLightComponent;
@@ -113,12 +114,23 @@ public:
 	/** IBL 후보에서 제거한다. 등록되지 않은 대상은 무시한다. */
 	void RemoveSkyLightComponent(SkyLightComponent* component);
 
+	/** 범위 IBL 후보로 추가한다. nullptr와 중복 등록은 무시한다. 할당 실패 예외는 전파한다. */
+	void AddReflectionCaptureComponent(ReflectionCaptureComponent* component);
+
+	/** 범위 IBL 후보에서 제거한다. 등록되지 않은 대상은 무시한다. */
+	void RemoveReflectionCaptureComponent(ReflectionCaptureComponent* component);
+
 private:
-	/** 등록 순서대로 켜진 첫 SkyLight의 구운 환경을 지정한 레이어의 IBL로 적용한다. 없거나 준비에 실패하면 IBL을 렌더러 기본값(없음)으로 되돌린다. */
-	void PrepareEnvironmentLighting(std::uint8_t layer) const;
+	/**
+	 * 지정한 레이어의 IBL을 정한다. viewPosition(월드, cm)이 들어 있는 켜진 ReflectionCapture를 등록 순서대로 먼저 찾고,
+	 * 없으면 켜진 첫 SkyLight를 쓴다. 구운 환경이 없거나 준비에 실패한 후보는 건너뛴다. 쓸 후보가 없으면 IBL을 렌더러 기본값(없음)으로 되돌린다.
+	 */
+	void PrepareEnvironmentLighting(const Vector3& viewPosition, std::uint8_t layer) const;
 
 	// 비소유이며 등록 순서를 유지한다. 각 컴포넌트는 소멸 시 목록에서 자신을 제거한다.
 	std::vector<SkyLightComponent*> skyLightComponents;
+	// 비소유이며 등록 순서를 유지한다. 각 컴포넌트는 소멸 시 목록에서 자신을 제거한다.
+	std::vector<ReflectionCaptureComponent*> reflectionCaptureComponents;
 
 	// 안개
 public:

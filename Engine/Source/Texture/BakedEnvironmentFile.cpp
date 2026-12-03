@@ -137,6 +137,11 @@ bool SaveBakedEnvironmentFile(const std::filesystem::path& sourcePath, const std
 bool LoadBakedEnvironmentFile(const std::filesystem::path& sourcePath, std::array<std::uint8_t, 32>& outSourceHash, TexturePixelData& outSpecular, TexturePixelData& outDiffuse)
 {
 	const std::filesystem::path path = GetBakedFilePath(sourcePath);
+
+	// 없는 파일은 아직 굽지 않은 정상 상태다. 무엇을 알릴지는 부르는 쪽이 정하므로 로그 없이 false다.
+	std::error_code error;
+	if (!std::filesystem::is_regular_file(path, error)) { return false; }
+
 	std::vector<std::byte> bytes;
 	if (!FileHelper::ReadAllBytes(path, bytes))
 	{

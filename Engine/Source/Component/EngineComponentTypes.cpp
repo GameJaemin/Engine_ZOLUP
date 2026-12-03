@@ -14,6 +14,7 @@
 #include "Component/LightComponent.h"
 #include "Component/PointLightComponent.h"
 #include "Component/PrefabInstanceComponent.h"
+#include "Component/ReflectionCaptureComponent.h"
 #include "Component/RigidBodyComponent.h"
 #include "Component/SceneCapture2DComponent.h"
 #include "Component/SkinComponent.h"
@@ -233,6 +234,12 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	if (!registry.AddField<SkyLightComponent>("enabled", &SkyLightComponent::IsEnabled, &SkyLightComponent::SetEnabled)) { return false; }
 	if (!registry.AddField<SkyLightComponent>("cubemap", &SkyLightComponent::GetCubemap, &SkyLightComponent::SetCubemap)) { return false; }
 	if (!registry.AddField<SkyLightComponent>("intensity", &SkyLightComponent::GetIntensity, &SkyLightComponent::SetIntensity, { .dragSpeed = 0.05f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
+
+	if (registry.Register<ReflectionCaptureComponent, Component>("ReflectionCaptureComponent") == nullptr) { return false; }
+	if (!registry.AddField<ReflectionCaptureComponent>("enabled", &ReflectionCaptureComponent::IsEnabled, &ReflectionCaptureComponent::SetEnabled)) { return false; }
+	if (!registry.AddField<ReflectionCaptureComponent>("cubemap", &ReflectionCaptureComponent::GetCubemap, &ReflectionCaptureComponent::SetCubemap)) { return false; }
+	if (!registry.AddField<ReflectionCaptureComponent>("intensity", &ReflectionCaptureComponent::GetIntensity, &ReflectionCaptureComponent::SetIntensity, { .dragSpeed = 0.05f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
+	if (!registry.AddField<ReflectionCaptureComponent>("boxHalfExtents", &ReflectionCaptureComponent::GetBoxHalfExtents, &ReflectionCaptureComponent::SetBoxHalfExtents, { .displayName = "Box Half Extents (cm)", .dragSpeed = 1.0f })) { return false; }
 
 	if (registry.Register<ExponentialHeightFogComponent, Component>("ExponentialHeightFogComponent") == nullptr) { return false; }
 	if (!registry.AddField<ExponentialHeightFogComponent>("enabled", &ExponentialHeightFogComponent::IsEnabled, &ExponentialHeightFogComponent::SetEnabled)) { return false; }

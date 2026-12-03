@@ -7,6 +7,7 @@
 #include "Component/ExponentialHeightFogComponent.h"
 #include "Component/LightComponent.h"
 #include "Component/PointLightComponent.h"
+#include "Component/ReflectionCaptureComponent.h"
 #include "Component/SceneCapture2DComponent.h"
 #include "Component/SkinComponent.h"
 #include "Component/SkyboxComponent.h"
@@ -265,6 +266,22 @@ namespace
 		}
 		return boneData;
 	}
+
+	/** 원본 큐브의 구운 환경을 Hakko에 준비해 outIBL의 반사와 확산 ID를 채운다. 구운 환경이 없거나 준비에 실패하면 outIBL을 바꾸지 않고 false다. */
+	bool PrepareBakedIBL(const TextureCube& cubemap, Hakko::DataHub::Layer_IBL& outIBL)
+	{
+		// 처음 요청한 원본은 여기서 구운 파일을 읽는다. 이후에는 캐시 조회만 한다.
+		const std::shared_ptr<const BakedEnvironment> baked = AssetManager::Get().LoadBakedEnvironment(cubemap);
+		if (baked == nullptr) { return false; }
+
+		Hakko::DataHub::TexID specularID = 0;
+		Hakko::DataHub::TexID diffuseID = 0;
+		if (!HakkoResources::PrepareBakedEnvironment(*baked, specularID, diffuseID)) { return false; }
+
+		outIBL.specularTexId = specularID;
+		outIBL.diffuseTexId = diffuseID;
+		return true;
+	}
 }
 
 void RenderScene::AddStaticMeshComponent(StaticMeshComponent* component)
@@ -342,6 +359,19 @@ void RenderScene::RemoveSkyLightComponent(SkyLightComponent* component)
 	std::erase(skyLightComponents, component);
 }
 
+void RenderScene::AddReflectionCaptureComponent(ReflectionCaptureComponent* component)
+{
+	if (component == nullptr) { return; }
+	if (std::find(reflectionCaptureComponents.begin(), reflectionCaptureComponents.end(), component) != reflectionCaptureComponents.end()) { return; }
+
+	reflectionCaptureComponents.push_back(component);
+}
+
+void RenderScene::RemoveReflectionCaptureComponent(ReflectionCaptureComponent* component)
+{
+	std::erase(reflectionCaptureComponents, component);
+}
+
 void RenderScene::AddExponentialHeightFogComponent(ExponentialHeightFogComponent* component)
 {
 	if (component == nullptr) { return; }
@@ -415,32 +445,42 @@ void RenderScene::PrepareBackground(std::uint8_t layer) const
 	Hakko::DataHub::SetLayerBackgroundColor(1.0f, 1.0f, 1.0f, 1.0f, layer);
 }
 
-void RenderScene::PrepareEnvironmentLighting(std::uint8_t layer) const
+void RenderScene::PrepareEnvironmentLighting(const Vector3& viewPosition, std::uint8_t layer) const
 {
 	// 0은 렌더러 기본값이다. 반사와 확산은 검정 큐브, BRDF LUT는 렌더러가 만든 기본 표가 묶인다.
 	Hakko::DataHub::Layer_IBL ibl{};
 	float intensity = 1.0f;
-	for (const SkyLightComponent* component : skyLightComponents)
+	bool hasIBL = false;
+
+	// 렌더러가 레이어마다 IBL 한 벌만 받으므로, 보는 위치가 들어 있는 범위 하나를 화면 전체에 쓴다.
+	for (const ReflectionCaptureComponent* component : reflectionCaptureComponents)
 	{
 		if (!component->IsEnabled()) { continue; }
 		const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap();
 		if (cubemap == nullptr) { continue; }
+		if (!component->ContainsWorldPoint(viewPosition)) { continue; }
+		if (!PrepareBakedIBL(*cubemap, ibl)) { continue; }
 
-		// 처음 요청한 원본은 여기서 구운 파일을 읽는다. 이후에는 캐시 조회만 한다.
-		const std::shared_ptr<const BakedEnvironment> baked = AssetManager::Get().LoadBakedEnvironment(*cubemap);
-		if (baked == nullptr) { continue; }
-
-		Hakko::DataHub::TexID specularID = 0;
-		Hakko::DataHub::TexID diffuseID = 0;
-		if (!HakkoResources::PrepareBakedEnvironment(*baked, specularID, diffuseID)) { continue; }
-
-		ibl.specularTexId = specularID;
-		ibl.diffuseTexId = diffuseID;
 		intensity = component->GetIntensity();
+		hasIBL = true;
 		break;
 	}
 
-	// 매 프레임 보내 SkyLight를 떼거나 끈 다음 프레임에 이전 값이 남지 않게 한다.
+	if (!hasIBL)
+	{
+		for (const SkyLightComponent* component : skyLightComponents)
+		{
+			if (!component->IsEnabled()) { continue; }
+			const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap();
+			if (cubemap == nullptr) { continue; }
+			if (!PrepareBakedIBL(*cubemap, ibl)) { continue; }
+
+			intensity = component->GetIntensity();
+			break;
+		}
+	}
+
+	// 매 프레임 보내 컴포넌트를 떼거나 끄거나 범위를 벗어난 다음 프레임에 이전 값이 남지 않게 한다.
 	Hakko::DataHub::SetLayerIBL(ibl, layer);
 	Hakko::DataHub::SetLayerEnvIntensity(intensity, layer);
 }
@@ -496,7 +536,7 @@ FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraVie
 	}
 
 	PrepareBackground(layer);
-	PrepareEnvironmentLighting(layer);
+	PrepareEnvironmentLighting(cameraViewInfo.position, layer);
 	PrepareFog(layer);
 	const std::optional<Vector3> directionalLightDirection = PrepareGlobalLight(layer);
 

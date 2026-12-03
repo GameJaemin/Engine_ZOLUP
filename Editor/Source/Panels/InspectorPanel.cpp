@@ -3,6 +3,7 @@
 #include "Component/BoxColliderComponent.h"
 #include "Component/Component.h"
 #include "Component/ComponentTypeRegistry.h"
+#include "Component/ReflectionCaptureComponent.h"
 #include "Component/SceneCapture2DComponent.h"
 #include "Component/SkyLightComponent.h"
 #include "Component/TransformComponent.h"
@@ -508,7 +509,7 @@ void InspectorPanel::Draw(EditorSelection& selection)
 			else { didModifyWorld |= EditFieldTable(*typeInfo, *component); }
 			didModifyWorld |= EditCollisionSettings(*component);
 			DrawCapturePreview(*component);
-			DrawSkyLightBake(*component);
+			DrawEnvironmentBake(*component);
 		}
 		ImGui::PopID();
 	}
@@ -643,10 +644,12 @@ void InspectorPanel::DrawAddComponentMenu(const GameObject& selected)
 	ImGui::EndPopup();
 }
 
-void InspectorPanel::DrawSkyLightBake(const Component& component)
+void InspectorPanel::DrawEnvironmentBake(const Component& component)
 {
-	const auto* skyLight = dynamic_cast<const SkyLightComponent*>(&component);
-	if (skyLight == nullptr) { return; }
+	// 구운 환경을 쓰는 두 타입에서 원본 큐브를 꺼낸다. 다른 타입이면 cubemap이 nullptr로 남는다.
+	std::shared_ptr<const TextureCube> cubemap;
+	if (const auto* skyLight = dynamic_cast<const SkyLightComponent*>(&component)) { cubemap = skyLight->GetCubemap(); }
+	else if (const auto* reflectionCapture = dynamic_cast<const ReflectionCaptureComponent*>(&component)) { cubemap = reflectionCapture->GetCubemap(); }
 
 	// 원본 큐브가 없거나 코드로 만든 큐브(경로 없음)면 구울 대상이 없다.
 	if (cubemap == nullptr || cubemap->GetPath().empty()) { return; }

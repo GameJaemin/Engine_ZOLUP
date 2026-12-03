@@ -105,6 +105,7 @@
     <ClCompile Include="Engine\Source\Component\SceneCapture2DComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\SkinComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\SkyboxComponent.cpp" />
+    <ClCompile Include="Engine\Source\Component\ReflectionCaptureComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\SkyLightComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\SpotLightComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\StaticMeshComponent.cpp" />
@@ -226,6 +227,7 @@
     <ClInclude Include="Engine\Source\Component\SceneCapture2DComponent.h" />
     <ClInclude Include="Engine\Source\Component\SkinComponent.h" />
     <ClInclude Include="Engine\Source\Component\SkyboxComponent.h" />
+    <ClInclude Include="Engine\Source\Component\ReflectionCaptureComponent.h" />
     <ClInclude Include="Engine\Source\Component\SkyLightComponent.h" />
     <ClInclude Include="Engine\Source\Component\SpotLightComponent.h" />
     <ClInclude Include="Engine\Source\Component\StaticMeshComponent.h" />
