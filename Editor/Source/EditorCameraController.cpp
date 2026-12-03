@@ -18,19 +18,22 @@ namespace
 	constexpr float MinOrthographicHeight = 1.0f;
 	constexpr float MaxOrthographicHeight = 100000.0f;
 
+	/** 이번 프레임에 button을 새로 눌렀으면 true다. 누른 프레임의 Raw 이동량에는 누르기 전 이동량이 섞일 수 있다. */
+	bool WasPressedThisFrame(const InputState& input, Key button)
+	{
+		const std::vector<KeyEvent>& frameEvents = input.GetFrameEvents();
+		return std::any_of(frameEvents.begin(), frameEvents.end(), [button](const KeyEvent& event)
+		{
+			return event.key == button && event.type == KeyEventType::Pressed;
+		});
+	}
+
 	/** 이번 프레임의 Raw 이동량으로 회전을 계산한다. 회전할 것이 없으면 nullopt다. */
 	std::optional<Quaternion> CalculateLookRotation(const Quaternion& currentRotation, const InputState& input, float mouseSensitivity)
 	{
 		const RawMouseDelta mouseDelta = input.GetRawMouseDelta();
 		if (mouseDelta.x == 0 && mouseDelta.y == 0) { return std::nullopt; }
-
-		// 우클릭을 새로 시작한 프레임에는 클릭 전 이동량이 섞일 수 있다.
-		const std::vector<KeyEvent>& frameEvents = input.GetFrameEvents();
-		const bool startedMouseLook = std::any_of(frameEvents.begin(), frameEvents.end(), [](const KeyEvent& event)
-		{
-			return event.key == Key::MouseRight && event.type == KeyEventType::Pressed;
-		});
-		if (startedMouseLook) { return std::nullopt; }
+		if (WasPressedThisFrame(input, Key::MouseRight)) { return std::nullopt; }
 
 		EulerAngles angles = currentRotation.ToEulerAngles();
 		angles.yaw = std::remainder(angles.yaw + static_cast<float>(mouseDelta.x) * mouseSensitivity, 360.0f);
@@ -53,26 +56,48 @@ namespace
 		const Vector3 normalizedDirection = direction / std::sqrt(directionLengthSquared);
 		return normalizedDirection * (moveSpeed * deltaTime);
 	}
+
+	/** 이번 프레임의 Raw 이동량으로 카메라의 오른쪽과 위쪽 방향 평행 이동을 계산한다. 카메라가 마우스를 따라간다. */
+	Vector3 CalculatePanDelta(const InputState& input, const Vector3& right, const Vector3& up, float panDistancePerUnit)
+	{
+		if (WasPressedThisFrame(input, Key::MouseMiddle)) { return {}; }
+
+		// Raw 이동량의 y는 아래가 양수이므로 위쪽 방향에는 부호를 뒤집는다.
+		const RawMouseDelta mouseDelta = input.GetRawMouseDelta();
+		return right * (static_cast<float>(mouseDelta.x) * panDistancePerUnit) - up * (static_cast<float>(mouseDelta.y) * panDistancePerUnit);
+	}
 }
 
-void EditorCameraController::Update(EditorCamera& camera, const InputState& input, float deltaTime, bool allowInput) const
+void EditorCameraController::Update(EditorCamera& camera, const InputState& input, float deltaTime, bool allowDrag, bool allowWheel) const
 {
-	if (!allowInput || !input.IsKeyDown(Key::MouseRight)) { return; }
+	// 두 버튼을 함께 누르면 회전이 우선이다.
+	const bool isLooking = allowDrag && input.IsKeyDown(Key::MouseRight);
+	const bool isPanning = allowDrag && !isLooking && input.IsKeyDown(Key::MouseMiddle);
+	const float wheelDelta = allowWheel ? input.GetMouseWheelDelta() : 0.0f;
+	if (!isLooking && !isPanning && wheelDelta == 0.0f) { return; }
 
 	const CameraViewInfo view = camera.GetCameraViewInfo();
-	const std::optional<Quaternion> lookRotation = CalculateLookRotation(view.rotation, input, mouseSensitivity);
-	if (lookRotation.has_value())
+	std::optional<Quaternion> lookRotation;
+	if (isLooking)
 	{
-		camera.SetRotation(*lookRotation);
+		lookRotation = CalculateLookRotation(view.rotation, input, mouseSensitivity);
+		if (lookRotation.has_value())
+		{
+			camera.SetRotation(*lookRotation);
+		}
 	}
 
 	// 이동 방향은 이번 프레임에 회전한 뒤의 방향을 쓴다.
 	const Matrix4x4 rotation = Matrix4x4::CreateFromQuaternion(lookRotation.value_or(view.rotation));
 	const Vector3 right{ rotation.m[0][0], rotation.m[0][1], rotation.m[0][2] };
 	const Vector3 forward{ rotation.m[2][0], rotation.m[2][1], rotation.m[2][2] };
-	Vector3 positionDelta = CalculateMoveDelta(input, forward, right, deltaTime, moveSpeed);
+	Vector3 positionDelta = isLooking ? CalculateMoveDelta(input, forward, right, deltaTime, moveSpeed) : Vector3{};
+	if (isPanning)
+	{
+		const Vector3 up{ rotation.m[1][0], rotation.m[1][1], rotation.m[1][2] };
+		positionDelta += CalculatePanDelta(input, right, up, panDistancePerUnit);
+	}
 
-	const float wheelDelta = input.GetMouseWheelDelta();
 	if (wheelDelta != 0.0f)
 	{
 		if (view.projectionMode == CameraProjectionMode::Perspective)

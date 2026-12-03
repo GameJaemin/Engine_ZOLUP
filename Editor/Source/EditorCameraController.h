@@ -8,15 +8,19 @@ class EditorCameraController
 {
 public:
 	/**
-	 * 호출부에서 입력을 허용하고 마우스 오른쪽 버튼을 누르는 동안 Raw 이동량으로 회전하고 키와 휠로 이동한다.
+	 * allowDrag가 true이고 마우스 오른쪽 버튼을 누르는 동안 Raw 이동량으로 회전하고 키로 이동한다.
+	 * 오른쪽 버튼 없이 휠 버튼만 누르는 동안은 Raw 이동량으로 카메라의 오른쪽과 위쪽 방향으로 평행 이동한다.
+	 * allowWheel이 true면 버튼과 관계없이 휠로 앞뒤 이동(원근 투영) 또는 확대와 축소(직교 투영)를 한다.
 	 * deltaTime은 초 단위이며 키보드 이동 거리를 계산할 때 사용한다.
 	 */
-	void Update(EditorCamera& camera, const InputState& input, float deltaTime, bool allowInput) const;
+	void Update(EditorCamera& camera, const InputState& input, float deltaTime, bool allowDrag, bool allowWheel) const;
 
 private:
 	float moveSpeed = 500.0f;
 	// Raw 이동량 한 단위당 회전 각도(도)다. 게임 시점과 같은 값으로 시작한다.
 	float mouseSensitivity = 0.15f;
+	// 휠 버튼 평행 이동에서 Raw 이동량 한 단위당 이동하는 거리(cm)다.
+	float panDistancePerUnit = 1.0f;
 	// 원근 투영에서 휠을 앞으로 한 칸 굴릴 때 전진하는 거리(cm)다.
 	float dollyDistancePerNotch = 100.0f;
 	// 직교 투영에서 휠을 앞으로 한 칸 굴릴 때 세로 범위에 곱하는 배율이다.

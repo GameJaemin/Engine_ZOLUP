@@ -561,7 +561,7 @@ namespace
 
 std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorSelection& selection, const World* world)
 {
-	wasImageRightClicked = false;
+	wasImageCameraPressed = false;
 	pickClick.reset();
 	boxSelect.reset();
 	didModifyWorld = false;
@@ -641,13 +641,16 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorS
 				const bool imageLeftClicked = ImGui::IsItemClicked(ImGuiMouseButton_Left);
 				const bool hasDragPayload = ImGui::GetDragDropPayload() != nullptr;
 
-				if (ImGui::IsItemClicked(ImGuiMouseButton_Right))
+				// 오른쪽 버튼(회전)과 휠 버튼(평행 이동)이 카메라 조작을 시작한다.
+				for (const ImGuiMouseButton button : { ImGuiMouseButton_Right, ImGuiMouseButton_Middle })
 				{
+					if (!ImGui::IsItemClicked(button)) { continue; }
+
 					// 클릭 뒤 같은 프레임에 이미지 안으로 이동한 경우를 거른다.
-					const ImVec2 clickPosition = ImGui::GetIO().MouseClickedPos[ImGuiMouseButton_Right];
+					const ImVec2 clickPosition = ImGui::GetIO().MouseClickedPos[button];
 					const bool isInsideX = clickPosition.x >= imageMin.x && clickPosition.x < imageMax.x;
 					const bool isInsideY = clickPosition.y >= imageMin.y && clickPosition.y < imageMax.y;
-					wasImageRightClicked = isInsideX && isInsideY;
+					wasImageCameraPressed = wasImageCameraPressed || (isInsideX && isInsideY);
 				}
 
 				if (ImGui::BeginDragDropTarget())
@@ -730,7 +733,9 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorS
 	{
 		ImGuizmo::Enable(false);
 	}
-	wasImageRightClicked = wasImageRightClicked && !ImGuizmo::IsUsingAny();
+	wasImageCameraPressed = wasImageCameraPressed && !ImGuizmo::IsUsingAny();
+	// 기즈모를 끄는 중에는 카메라가 움직이면 끌던 기준이 달라지므로 휠을 받지 않는다.
+	viewport.SetImageHovered(isImageHovered && !ImGuizmo::IsUsingAny());
 
 	ImGui::End();
 	return droppedPrefabPath;

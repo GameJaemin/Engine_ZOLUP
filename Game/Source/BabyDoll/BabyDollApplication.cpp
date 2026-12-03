@@ -1458,7 +1458,7 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 	}
 	if(contentEditor && contentEditor->editing)
 	{
-		contentEditor->controller.Update(contentEditor->camera,input,deltaTime,contentEditor->cameraControl);
+		contentEditor->controller.Update(contentEditor->camera,input,deltaTime,contentEditor->cameraControl,contentEditor->cameraControl&&input.IsKeyDown(Key::MouseRight));
 		const auto view=contentEditor->camera.GetCameraViewInfo();const auto rotation=Matrix4x4::CreateFromQuaternion(view.rotation);
 		gameAudio.SetListenerPose(view.position,{rotation.m[2][0],rotation.m[2][1],rotation.m[2][2]},{rotation.m[1][0],rotation.m[1][1],rotation.m[1][2]});
 		return;

@@ -93,7 +93,7 @@ public:
 	[[nodiscard]] std::optional<std::string> Draw(EditorViewport& viewport, EditorSelection& selection, const World* world);
 
 	/** 바로 앞 Draw에서 장면 이미지 위의 오른쪽 버튼 또는 휠 버튼 누름을 감지했고 기즈모를 조작 중이 아니면 true다. */
-	bool WasImageRightClicked() const { return wasImageRightClicked; }
+	bool WasImageCameraPressed() const { return wasImageCameraPressed; }
 
 	/** 바로 앞 Draw의 좌클릭 결과다. 기즈모, 카메라 또는 드롭 입력에 사용한 클릭은 비워 둔다. */
 	std::optional<ViewportPickClick> GetPickClick() const { return pickClick; }
@@ -115,7 +115,7 @@ private:
 	ViewportSnapSetting scaleSnap{ .step = 0.1f }; // 드래그 시작 크기에 대한 배율
 	// 현재 Scale 드래그의 객체별 기준값이다. 다음 드래그를 시작할 때 다시 채운다.
 	std::vector<ViewportScaleDragStart> scaleDragStarts;
-	bool wasImageRightClicked = false;
+	bool wasImageCameraPressed = false;
 	std::optional<ViewportPickClick> pickClick;
 	std::optional<ViewportBoxSelect> boxSelect;
 	// 고를 수 있는 자리에서 왼쪽 버튼을 누른 ImGui 화면 좌표다. 놓거나 이미지가 그려지지 않으면 비운다.

@@ -48,24 +48,26 @@ bool EditorViewport::UpdateCamera(const InputState& input, float deltaTime)
 
 	for (const KeyEvent& event : input.GetFrameEvents())
 	{
-		if (event.key != Key::MouseRight) { continue; }
-
-		hasViewportCameraPress = event.type == KeyEventType::Pressed;
-		isViewportCameraActive = false;
+		const bool isCameraButton = event.key == Key::MouseRight || event.key == Key::MouseMiddle;
+		hasViewportCameraPress = hasViewportCameraPress || (isCameraButton && event.type == KeyEventType::Pressed);
 	}
 
-	const bool isRightButtonDown = input.IsKeyDown(Key::MouseRight);
-	hasViewportCameraPress = hasViewportCameraPress && isRightButtonDown;
-	isViewportCameraActive = isViewportCameraActive && isRightButtonDown;
+	// 둘 중 하나라도 눌려 있으면 조작을 유지한다. 회전하다가 휠 버튼을 더 눌렀다 떼도 끊기지 않는다.
+	const bool isCameraButtonDown = input.IsKeyDown(Key::MouseRight) || input.IsKeyDown(Key::MouseMiddle);
+	hasViewportCameraPress = hasViewportCameraPress && isCameraButtonDown;
+	isViewportCameraActive = isViewportCameraActive && isCameraButtonDown;
 
-	cameraController.Update(camera, input, deltaTime, isViewportCameraActive);
+	// 휠은 패널의 포커스와 관계없이 마우스가 이미지 위에 있으면 받는다.
+	// 카메라 조작 중에는 커서를 숨기므로 이미지 위가 아니어도 받는다.
+	const bool allowWheel = isImageHovered || isViewportCameraActive;
+	cameraController.Update(camera, input, deltaTime, isViewportCameraActive, allowWheel);
 	UpdateFocusTransition(deltaTime);
 	return wasViewportCameraActive && !isViewportCameraActive;
 }
 
-bool EditorViewport::TryBeginCameraControl(bool wasImageRightClicked)
+bool EditorViewport::TryBeginCameraControl(bool wasImageCameraPressed)
 {
-	if (!hasViewportCameraPress || !wasImageRightClicked) { return false; }
+	if (!hasViewportCameraPress || !wasImageCameraPressed) { return false; }
 
 	isViewportCameraActive = true;
 	return true;
@@ -140,6 +142,7 @@ void EditorViewport::ResetPanelFrameState()
 {
 	shouldRenderScene = false;
 	isPanelFocused = false;
+	isImageHovered = false;
 }
 
 bool EditorViewport::PrepareRenderTarget(std::uint32_t width, std::uint32_t height)

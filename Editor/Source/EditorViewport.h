@@ -33,11 +33,11 @@ private:
 public:
 	/** 입력과 카메라를 갱신하고, 이번 갱신에서 조작이 끝났으면 true를 반환한다. deltaTime은 초 단위다. */
 	bool UpdateCamera(const InputState& input, float deltaTime);
-	/** UpdateCamera 이후 같은 프레임의 이미지 우클릭을 전달한다. 조작이 시작되면 true를 반환한다. */
-	bool TryBeginCameraControl(bool wasImageRightClicked);
+	/** UpdateCamera 이후 같은 프레임에 이미지 위에서 오른쪽 버튼 또는 휠 버튼을 눌렀는지 전달한다. 조작이 시작되면 true를 반환한다. */
+	bool TryBeginCameraControl(bool wasImageCameraPressed);
 	/** 조작 상태를 초기화하고, 조작 중이었다면 true를 반환한다. */
 	bool StopCameraControl() noexcept;
-	/** 장면 이미지에서 시작한 우클릭 카메라 조작이 계속되고 있으면 true다. */
+	/** 장면 이미지에서 오른쪽 버튼 또는 휠 버튼으로 시작한 카메라 조작이 계속되고 있으면 true다. */
 	bool IsCameraControlActive() const { return isViewportCameraActive; }
 	/** 장면 렌더 요청에 쓰는 카메라 시점의 복사본을 반환한다. */
 	CameraViewInfo GetCameraViewInfo() const { return camera.GetCameraViewInfo(); }
@@ -61,19 +61,21 @@ private:
 
 	EditorCamera camera;
 	EditorCameraController cameraController;
-	// FocusOn이 시작한 이동이다. 도착하거나 우클릭 카메라 조작을 시작하면 비운다.
+	// FocusOn이 시작한 이동이다. 도착하거나 카메라 조작을 시작하면 비운다.
 	std::optional<FocusTransition> focusTransition;
 
-	// 이번 입력 갱신에서 받은 우클릭 시작을 같은 프레임의 이미지 클릭과 대조한다.
+	// 이번 입력 갱신에서 받은 오른쪽 버튼 또는 휠 버튼 누름을 같은 프레임의 이미지 클릭과 대조한다.
 	bool hasViewportCameraPress = false;
-	// 장면 이미지 위에서 오른쪽 버튼을 누른 뒤 뗄 때까지 카메라 입력을 허용한다.
+	// 장면 이미지 위에서 두 버튼 중 하나를 누른 뒤 둘 다 뗄 때까지 카메라 입력을 허용한다.
 	bool isViewportCameraActive = false;
 
 public:
-	/** 패널을 그리기 전에 호출해 패널이 프레임마다 알려 주는 값(렌더 타깃 준비 여부, 포커스)을 초기화한다. */
+	/** 패널을 그리기 전에 호출해 패널이 프레임마다 알려 주는 값(렌더 타깃 준비 여부, 포커스, 이미지 hover)을 초기화한다. */
 	void ResetPanelFrameState();
 	/** 패널이 그릴 때마다 포커스를 가졌는지 알린다. */
 	void SetPanelFocused(bool focused) { isPanelFocused = focused; }
+	/** 패널이 그릴 때마다 마우스가 장면 이미지 위에 있어 휠을 받을 수 있는지 알린다. */
+	void SetImageHovered(bool hovered) { isImageHovered = hovered; }
 	/** DataHub 초기화 후 양수인 픽셀 크기로 호출한다. true는 준비 요청 접수를 뜻한다. */
 	bool PrepareRenderTarget(std::uint32_t width, std::uint32_t height);
 	/** DataHub 종료 전에 호출한다. 해제 요청이 실패하면 타깃 상태를 유지한다. */
@@ -88,4 +90,6 @@ private:
 	bool shouldRenderScene = false;
 	// 장면 패널이 지난번에 그려질 때 포커스를 갖고 있었으면 true다.
 	bool isPanelFocused = false;
+	// 장면 패널이 지난번에 그려질 때 마우스가 장면 이미지 위에 있었으면 true다.
+	bool isImageHovered = false;
 };

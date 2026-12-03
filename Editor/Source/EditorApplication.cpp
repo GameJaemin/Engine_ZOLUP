@@ -455,7 +455,7 @@ void EditorApplication::OnGui()
 	editorViewport->ResetPanelFrameState();
 	const std::optional<std::string> droppedPrefabPath = viewportPanel.Draw(*editorViewport, selection, world);
 
-	if (editorViewport->TryBeginCameraControl(viewportPanel.WasImageRightClicked()))
+	if (editorViewport->TryBeginCameraControl(viewportPanel.WasImageCameraPressed()))
 	{
 		engine->SetCursorVisible(false);
 	}
