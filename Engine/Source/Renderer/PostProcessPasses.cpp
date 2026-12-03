@@ -50,6 +50,14 @@ void PostProcessPasses::Configure(std::uint8_t layer, const std::vector<PostProc
 		++slot;
 	}
 
+	// 사용자 후처리가 있으면 마지막으로 쓴 칸까지 장면 깊이를 g_SR8로 넘긴다.
+	// 칸 0이 반투명 액션의 깊이를 읽기용으로 받고 뒤 칸은 앞 칸의 것을 물려받는다. 없으면 렌더러 기본값(받지 않음)으로 둔다.
+	const std::size_t depthSlotCount = slot > FirstCustomPostProcessSlot ? slot : 0;
+	for (std::size_t index = 0; index < slots.size(); ++index)
+	{
+		slots[index].inputs[0].DSInputType = index < depthSlotCount ? Hakko::DataHub::Action_InputType_Convert : Hakko::DataHub::Action_Input_OrderOnly;
+	}
+
 	// 지난 프레임에 이 레이어를 쓴 다른 요청의 후처리가 남지 않게 한다.
 	for (; slot < slots.size(); ++slot) { slots[slot].drawProp = 0; }
 }

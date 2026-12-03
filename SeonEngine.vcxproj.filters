@@ -229,6 +229,9 @@
     <ClCompile Include="Engine\Source\UI\WidgetLayer.cpp">
       <Filter>Engine\Source\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\UI\ImageWidget.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Physics\JoltBroadPhaseLayers.cpp">
       <Filter>Engine\Source\Physics</Filter>
     </ClCompile>
@@ -296,6 +299,9 @@
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Component\DirectionalLightComponent.cpp">
+      <Filter>Engine\Source\Component</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Component\ExponentialHeightFogComponent.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Component\GravityComponent.cpp">
@@ -555,6 +561,12 @@
     <ClInclude Include="Engine\Source\UI\WidgetLayer.h">
       <Filter>Engine\Source\UI</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\UI\WidgetDrawList.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\UI\ImageWidget.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\Physics\JoltBroadPhaseLayers.h">
       <Filter>Engine\Source\Physics</Filter>
     </ClInclude>
@@ -646,6 +658,9 @@
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Component\DirectionalLightComponent.h">
+      <Filter>Engine\Source\Component</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Component\ExponentialHeightFogComponent.h">
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Component\GravityComponent.h">

@@ -47,6 +47,16 @@ Vector2 Geometry::AbsoluteToLocal(const Vector2& absolutePoint) const
 	return localToAbsolute.Inverse().TransformPoint(absolutePoint);
 }
 
+Vector2 Geometry::GetAbsolutePosition() const
+{
+	return localToAbsolute.translation;
+}
+
+Vector2 Geometry::GetAbsoluteSize() const
+{
+	return Vector2{ localSize.x * localToAbsolute.scale, localSize.y * localToAbsolute.scale };
+}
+
 bool Geometry::IsUnderLocation(const Vector2& absolutePoint) const
 {
 	const Vector2 localPoint = AbsoluteToLocal(absolutePoint);

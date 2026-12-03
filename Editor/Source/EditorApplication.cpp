@@ -31,15 +31,11 @@
 #include <optional>
 #include <span>
 #include <string>
-#include <string_view>
 #include <utility>
 #include <vector>
 
 namespace
 {
-	// 맵 열기 기능이 생기기 전까지 에디터가 시작할 때 여는 맵이다. 저장소 루트 기준 경로다.
-	constexpr std::string_view DefaultLevelPath = "Game/Content/Maps/DevMap.json";
-
 	// 기본 도킹 배치와 창 생성에서 같은 이름을 사용한다.
 	constexpr const char* PlayToolbarWindowName = "Play Toolbar";
 
@@ -277,24 +273,7 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 	LoadEditorFont();
 
-	// TODO: 맵 열기 기능이 생기면 기본 맵 대신 사용자가 고른 맵을 연다.
-	std::filesystem::path levelPath;
-	bool levelOpened = false;
-	if (!Paths::GetAbsolutePath(DefaultLevelPath, levelPath))
-	{
-		Log::Write(LogLevel::Error, "Editor", "Could not resolve the default level path from the repository root");
-	}
-	else if (worldSession->OpenLevel(levelPath, selection))
-	{
-		levelOpened = true;
-	}
-	else
-	{
-		Log::Write(LogLevel::Error, "Editor", "Failed to open the default level");
-	}
-
-	// 기본 맵을 열지 못하면 세션이 처음에 넣어 둔 빈 World로 시작한다. 패널과 콘텐츠 브라우저는 쓸 수 있다.
-	if (!levelOpened && !selection.SetWorld(worldSession->GetEditWorld())) { return false; }
+	if (!selection.SetWorld(worldSession->GetEditWorld())) { return false; }
 
 	// 파일시스템 탐색만 초기화하므로 ImGui Context나 프레임은 필요하지 않다.
 	if (!contentBrowserPanel.Initialize())

@@ -14,6 +14,7 @@
 #include <utility>
 #include <vector>
 
+class ExponentialHeightFogComponent;
 class LightComponent;
 class SceneCapture2DComponent;
 class SkyboxComponent;
@@ -118,6 +119,21 @@ private:
 
 	// 비소유이며 등록 순서를 유지한다. 각 컴포넌트는 소멸 시 목록에서 자신을 제거한다.
 	std::vector<SkyLightComponent*> skyLightComponents;
+
+	// 안개
+public:
+	/** 안개 후보로 추가한다. nullptr와 중복 등록은 무시한다. 할당 실패 예외는 전파한다. */
+	void AddExponentialHeightFogComponent(ExponentialHeightFogComponent* component);
+
+	/** 안개 후보에서 제거한다. 등록되지 않은 대상은 무시한다. */
+	void RemoveExponentialHeightFogComponent(ExponentialHeightFogComponent* component);
+
+private:
+	/** 등록 순서대로 켜진 첫 안개 컴포넌트의 값을 지정한 레이어의 높이 안개로 적용한다. 없으면 안개를 끈다. */
+	void PrepareFog(std::uint8_t layer) const;
+
+	// 비소유이며 등록 순서를 유지한다. 각 컴포넌트는 소멸 시 목록에서 자신을 제거한다.
+	std::vector<ExponentialHeightFogComponent*> exponentialHeightFogComponents;
 
 	// 캡처
 public:
