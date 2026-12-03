@@ -33,8 +33,10 @@ namespace
 
 void AppendSelectionHighlight(const EditorSelection& selection, DebugDrawList& debugDraws)
 {
-	const GameObject* selected = selection.GetSelectedGameObject();
-	if (selected == nullptr) { return; }
-
-	AppendMeshOutlines(*selected, debugDraws);
+	for (const GameObject* selected : selection.GetSelectedGameObjects())
+	{
+		// 선택된 조상이 자손까지 그리므로 같은 메시를 두 번 넣지 않는다.
+		if (selection.HasSelectedAncestor(*selected)) { continue; }
+		AppendMeshOutlines(*selected, debugDraws);
+	}
 }

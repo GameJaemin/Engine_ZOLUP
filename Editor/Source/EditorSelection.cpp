@@ -1,7 +1,21 @@
 #include "EditorSelection.h"
 
+#include "Core/Log.h"
 #include "GameObject.h"
 #include "World.h"
+
+#include <algorithm>
+#include <format>
+
+namespace
+{
+	// 관찰 중인 World에 등록되어 있고 삭제 예정이 아니면 선택할 수 있다.
+	bool CanSelect(const World* world, const GameObject* gameObject)
+	{
+		if (world == nullptr || !world->ContainsGameObject(gameObject)) { return false; }
+		return !gameObject->IsPendingDestroy();
+	}
+}
 
 EditorSelection::~EditorSelection()
 {
@@ -17,9 +31,10 @@ bool EditorSelection::SetWorld(World* newWorld)
 	{
 		newSubscriptionId = newWorld->SubscribeGameObjectDestroying([this](const GameObject& gameObject) noexcept
 		{
-			if (&gameObject == selectedGameObject)
+			// 파괴되는 객체만 목록에서 빼고 나머지 선택은 유지한다.
+			if (std::erase(selectedGameObjects, &gameObject) > 0)
 			{
-				ClearSelection();
+				++selectionVersion;
 			}
 		});
 
@@ -40,21 +55,103 @@ bool EditorSelection::SetWorld(World* newWorld)
 
 bool EditorSelection::Select(GameObject* gameObject)
 {
-	if (observedWorld == nullptr || !observedWorld->ContainsGameObject(gameObject)) { return false; }
-	if (gameObject->IsPendingDestroy()) { return false; }
+	if (!CanSelect(observedWorld, gameObject)) { return false; }
 
-	if (selectedGameObject != gameObject)
+	// 이미 이 객체 하나만 선택되어 있으면 바뀐 것이 없다.
+	if (selectedGameObjects.size() == 1 && selectedGameObjects.front() == gameObject && selectedFolderPaths.empty()) { return true; }
+
+	selectedGameObjects.clear();
+	selectedFolderPaths.clear();
+	selectedGameObjects.push_back(gameObject);
+	++selectionVersion;
+	return true;
+}
+
+void EditorSelection::SelectFolder(const std::string& folderPath)
+{
+	// 이미 이 폴더 하나만 선택되어 있으면 바뀐 것이 없다.
+	if (selectedGameObjects.empty() && selectedFolderPaths.size() == 1 && selectedFolderPaths.front() == folderPath) { return; }
+
+	selectedGameObjects.clear();
+	selectedFolderPaths.clear();
+	selectedFolderPaths.push_back(folderPath);
+	++selectionVersion;
+}
+
+void EditorSelection::ToggleFolderSelection(const std::string& folderPath)
+{
+	if (std::erase(selectedFolderPaths, folderPath) == 0) { selectedFolderPaths.push_back(folderPath); }
+	++selectionVersion;
+}
+
+bool EditorSelection::IsFolderSelected(std::string_view folderPath) const
+{
+	return std::ranges::find(selectedFolderPaths, folderPath) != selectedFolderPaths.end();
+}
+
+void EditorSelection::RenameSelectedFolders(std::string_view oldPath, std::string_view newPath)
+{
+	bool renamedAny = false;
+	for (std::string& path : selectedFolderPaths)
 	{
-		selectedGameObject = gameObject;
-		++selectionVersion;
+		// oldPath 자신이거나 "oldPath/"로 시작하는 아래 폴더만 바꾼다. "Props2"는 "Props" 아래가 아니다.
+		const bool isSame = path == oldPath;
+		const bool isBelow = path.size() > oldPath.size() && path.starts_with(oldPath) && path[oldPath.size()] == '/';
+		if (!isSame && !isBelow) { continue; }
+
+		path = std::string(newPath) + path.substr(oldPath.size());
+		renamedAny = true;
 	}
+	if (renamedAny) { ++selectionVersion; }
+}
+
+bool EditorSelection::ToggleSelection(GameObject* gameObject)
+{
+	// 빼기는 World 확인 없이 한다. 목록에 있는 객체는 파괴 알림으로 이미 걸러져 있다.
+	if (std::erase(selectedGameObjects, gameObject) > 0)
+	{
+		++selectionVersion;
+		return true;
+	}
+
+	if (!CanSelect(observedWorld, gameObject)) { return false; }
+
+	selectedGameObjects.push_back(gameObject);
+	++selectionVersion;
 	return true;
 }
 
 void EditorSelection::ClearSelection() noexcept
 {
-	if (selectedGameObject == nullptr) { return; }
+	if (selectedGameObjects.empty() && selectedFolderPaths.empty()) { return; }
 
-	selectedGameObject = nullptr;
+	selectedGameObjects.clear();
+	selectedFolderPaths.clear();
 	++selectionVersion;
+}
+
+bool EditorSelection::IsSelected(const GameObject* gameObject) const
+{
+	return std::ranges::find(selectedGameObjects, gameObject) != selectedGameObjects.end();
+}
+
+bool EditorSelection::HasSelectedAncestor(const GameObject& gameObject) const
+{
+	for (const GameObject* parent = gameObject.GetParent(); parent != nullptr; parent = parent->GetParent())
+	{
+		if (IsSelected(parent)) { return true; }
+	}
+	return false;
+}
+
+bool DestroySelectedGameObjects(const EditorSelection& selection)
+{
+	// Destroy는 표시만 하고 선택 목록을 바꾸지 않으므로 목록을 그대로 돌아도 된다.
+	bool destroyedAny = false;
+	for (GameObject* gameObject : selection.GetSelectedGameObjects())
+	{
+		if (gameObject->Destroy()) { destroyedAny = true; }
+		else { Log::Write(LogLevel::Warning, "Editor", std::format("Could not delete {}", gameObject->GetName())); }
+	}
+	return destroyedAny;
 }

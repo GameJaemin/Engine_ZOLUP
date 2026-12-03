@@ -23,6 +23,7 @@
 #include <imgui.h>
 #include <ImGuizmo.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -168,6 +169,38 @@ namespace
 		return found;
 	}
 
+	/** 아이콘 중심이 사각형(ImGui 화면 좌표, 경계 포함) 안인 객체의 ID를 그리는 순서대로 돌려준다. */
+	std::vector<ObjectID> FindIconsInBox(const std::vector<ObjectIcon>& icons, const ImVec2& boxMin, const ImVec2& boxMax)
+	{
+		std::vector<ObjectID> found;
+		for (const ObjectIcon& icon : icons)
+		{
+			const bool isInsideX = icon.center.x >= boxMin.x && icon.center.x <= boxMax.x;
+			const bool isInsideY = icon.center.y >= boxMin.y && icon.center.y <= boxMax.y;
+			if (isInsideX && isInsideY) { found.push_back(icon.objectID); }
+		}
+		return found;
+	}
+
+	/** ImGui 화면 좌표를 이미지 왼쪽 위가 (0, 0), 오른쪽 아래가 (1, 1)인 좌표로 바꾼다. */
+	Vector2 ToImageUV(const ImVec2& point, const ImVec2& imageMin, const ImVec2& imageSize)
+	{
+		return Vector2{ (point.x - imageMin.x) / imageSize.x, (point.y - imageMin.y) / imageSize.y };
+	}
+
+	/** 끌고 있는 선택 사각형을 이미지 안으로 잘라 그린다. */
+	void DrawSelectionBox(const ImVec2& boxMin, const ImVec2& boxMax, const ImVec2& imageMin, const ImVec2& imageMax)
+	{
+		constexpr ImU32 BoxFill = IM_COL32(80, 140, 230, 40);
+		constexpr ImU32 BoxBorder = IM_COL32(80, 140, 230, 220);
+
+		ImDrawList* drawList = ImGui::GetWindowDrawList();
+		drawList->PushClipRect(imageMin, imageMax, true);
+		drawList->AddRectFilled(boxMin, boxMax, BoxFill);
+		drawList->AddRect(boxMin, boxMax, BoxBorder);
+		drawList->PopClipRect();
+	}
+
 	Matrix4x4 CalculateParentWorldRotation(const GameObject& object)
 	{
 		Matrix4x4 parentWorldRotation;
@@ -188,6 +221,95 @@ namespace
 		// ImGuizmo의 행렬 계산에서 생긴 1배 주변 오차로 다른 축이 바뀌지 않게 한다.
 		constexpr float UnitRatioTolerance = 1.0e-6f;
 		return std::abs(ratio - 1.0f) <= UnitRatioTolerance ? initialScale : initialScale * ratio;
+	}
+
+	Vector3 GetWorldPosition(const TransformComponent& transform)
+	{
+		const Matrix4x4 worldMatrix = transform.GetWorldMatrix();
+		return Vector3{ worldMatrix.m[3][0], worldMatrix.m[3][1], worldMatrix.m[3][2] };
+	}
+
+	/** 월드 위치를 부모 기준 위치로 바꿔 넣는다. Transform이 없거나 부모의 역행렬을 못 구하면 그대로 두고 false를 반환한다. */
+	bool SetWorldPosition(GameObject& gameObject, const Vector3& worldPosition)
+	{
+		TransformComponent* transform = gameObject.GetComponent<TransformComponent>();
+		if (transform == nullptr) { return false; }
+
+		// 위치는 부모 기준으로 저장되므로 부모 월드 행렬의 역행렬로 바꾼다. 루트면 월드 위치가 곧 로컬 위치다.
+		Vector3 localPosition = worldPosition;
+		if (const GameObject* parent = gameObject.GetParent())
+		{
+			const TransformComponent* parentTransform = parent->GetComponent<TransformComponent>();
+			if (parentTransform == nullptr) { return false; }
+
+			Matrix4x4 inverseParentMatrix;
+			if (!parentTransform->GetWorldMatrix().GetAffineInverse(inverseParentMatrix)) { return false; }
+			localPosition = inverseParentMatrix.TransformPoint(worldPosition);
+		}
+		if (!std::isfinite(localPosition.x) || !std::isfinite(localPosition.y) || !std::isfinite(localPosition.z)) { return false; }
+
+		transform->SetPosition(localPosition);
+		return true;
+	}
+
+	/** 객체의 월드 위치를 worldDelta만큼 옮긴다. 실패 조건은 SetWorldPosition과 같다. */
+	bool MoveByWorldDelta(GameObject& gameObject, const Vector3& worldDelta)
+	{
+		const TransformComponent* transform = gameObject.GetComponent<TransformComponent>();
+		if (transform == nullptr) { return false; }
+
+		return SetWorldPosition(gameObject, GetWorldPosition(*transform) + worldDelta);
+	}
+
+	/** 회전 행렬을 정규화한 쿼터니언으로 바꾼다. 길이가 0이거나 유한하지 않으면 nullopt다. */
+	std::optional<Quaternion> ToNormalizedRotation(const Matrix4x4& rotationMatrix)
+	{
+		const Quaternion rotation = Quaternion::CreateFromRotationMatrix(rotationMatrix);
+		const float lengthSquared = rotation.x * rotation.x + rotation.y * rotation.y + rotation.z * rotation.z + rotation.w * rotation.w;
+		if (lengthSquared <= 0.0f || !std::isfinite(lengthSquared)) { return std::nullopt; }
+
+		const float inverseLength = 1.0f / std::sqrt(lengthSquared);
+		return Quaternion{ rotation.x * inverseLength, rotation.y * inverseLength, rotation.z * inverseLength, rotation.w * inverseLength };
+	}
+
+	/**
+	 * 객체를 pivot을 중심으로 worldDeltaRotation만큼 공전시키고, 자기 회전에도 같은 회전을 더한다.
+	 * worldDeltaRotation은 위치 이동이 없는 월드 기준 회전 행렬이다. 실패하면 위치와 회전 모두 그대로 두고 false를 반환한다.
+	 */
+	bool RotateAroundPivot(GameObject& gameObject, const Matrix4x4& worldDeltaRotation, const Vector3& pivot)
+	{
+		TransformComponent* transform = gameObject.GetComponent<TransformComponent>();
+		if (transform == nullptr) { return false; }
+
+		// 축별 크기나 반전이 섞이지 않도록 계층의 회전만 합성한다. 행 벡터 규칙이라 새 월드 회전 = 지금 월드 회전 * 변화량이다.
+		const Matrix4x4 parentWorldRotation = CalculateParentWorldRotation(gameObject);
+		Matrix4x4 inverseParentRotation;
+		if (!parentWorldRotation.GetAffineInverse(inverseParentRotation)) { return false; }
+
+		const Matrix4x4 localRotation = Matrix4x4::CreateFromQuaternion(transform->GetTransform().rotation);
+		const std::optional<Quaternion> newLocalRotation = ToNormalizedRotation(localRotation * parentWorldRotation * worldDeltaRotation * inverseParentRotation);
+		if (!newLocalRotation.has_value()) { return false; }
+
+		// 피벗에 있는 객체(대표 객체)는 위치를 다시 쓰지 않는다. 역행렬 계산의 작은 오차가 프레임마다 쌓이지 않게 하기 위해서다.
+		const Vector3 offset = GetWorldPosition(*transform) - pivot;
+		if (offset.x != 0.0f || offset.y != 0.0f || offset.z != 0.0f)
+		{
+			if (!SetWorldPosition(gameObject, pivot + worldDeltaRotation.TransformPoint(offset))) { return false; }
+		}
+
+		Transform localTransform = transform->GetTransform();
+		localTransform.rotation = *newLocalRotation;
+		transform->SetTransform(localTransform);
+		return true;
+	}
+
+	/** 위치 칸을 비운 행렬이다. 회전만 비교하거나 합성할 때 쓴다. */
+	Matrix4x4 RemoveTranslation(Matrix4x4 matrix)
+	{
+		matrix.m[3][0] = 0.0f;
+		matrix.m[3][1] = 0.0f;
+		matrix.m[3][2] = 0.0f;
+		return matrix;
 	}
 
 	// 고를 수 있는 스냅 간격이다. 이동은 월드 단위, 회전은 도, 크기는 드래그 시작 크기에 대한 배율이다.
@@ -230,7 +352,7 @@ namespace
 	};
 
 	/** snapStep은 gizmoMode에 맞는 스냅 간격이다. nullopt면 스냅 없이 움직인다. */
-	TransformGizmoResult DrawTransformGizmo(EditorSelection& selection, const EditorViewport& viewport, ViewportGizmoMode gizmoMode, std::optional<float> snapStep, Vector3& scaleAtDragStart, const ImVec2& imageMin, const ImVec2& imageMax)
+	TransformGizmoResult DrawTransformGizmo(EditorSelection& selection, const EditorViewport& viewport, ViewportGizmoMode gizmoMode, std::optional<float> snapStep, std::vector<ViewportScaleDragStart>& scaleDragStarts, const ImVec2& imageMin, const ImVec2& imageMax)
 	{
 		GameObject* selected = selection.GetSelectedGameObject();
 		if (selected == nullptr || selected->IsPendingDestroy()) { return {}; }
@@ -304,6 +426,8 @@ namespace
 		ImGuizmo::SetRect(imageMin.x, imageMin.y, imageWidth, imageHeight);
 		ImGuizmo::SetOrthographic(isOrthographic);
 		ImGuizmo::PushID(selected);
+		// 지난 프레임에 이 기즈모를 끌고 있지 않았으면 이번이 드래그 시작 프레임이다.
+		const bool isDragStartFrame = !ImGuizmo::IsUsing();
 		if (ImGuizmo::IsUsingAny() && !ImGuizmo::IsUsing())
 		{
 			// 다른 객체에서 시작한 드래그가 새 선택으로 이어지지 않게 한다.
@@ -315,7 +439,16 @@ namespace
 
 		if (isScaleMode && canUseGizmo && !ImGuizmo::IsUsing() && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
 		{
-			scaleAtDragStart = transform->GetScale();
+			// 조상이 선택된 객체는 조상을 따라 커지므로 넣지 않는다.
+			scaleDragStarts.clear();
+			for (GameObject* object : selection.GetSelectedGameObjects())
+			{
+				if (object->IsPendingDestroy() || selection.HasSelectedAncestor(*object)) { continue; }
+				if (const TransformComponent* objectTransform = object->GetComponent<TransformComponent>())
+				{
+					scaleDragStarts.push_back({ object, objectTransform->GetScale() });
+				}
+			}
 		}
 
 		std::optional<ImGuizmo::Style> originalStyle;
@@ -339,6 +472,8 @@ namespace
 		const float snapValue = snapStep.value_or(0.0f);
 		const float snapValues[3] = { snapValue, snapValue, snapValue };
 		const float* snap = snapStep.has_value() ? snapValues : nullptr;
+		// 회전 변화량을 구하려고 Manipulate가 바꾸기 전 값을 남긴다.
+		const Matrix4x4 gizmoMatrixBefore = gizmoMatrix;
 		const bool changed = ImGuizmo::Manipulate(&view.m[0][0], &projection.m[0][0], operation, coordinateMode, &gizmoMatrix.m[0][0], deltaMatrix, snap);
 		if (originalStyle.has_value())
 		{
@@ -358,35 +493,69 @@ namespace
 
 		if (isScaleMode)
 		{
-			// 배율은 누적값이므로 직전 프레임의 크기 대신 드래그 시작값에 적용한다.
-			const float x = ApplyScaleRatio(scaleAtDragStart.x, scaleDelta.m[0][0]);
-			const float y = ApplyScaleRatio(scaleAtDragStart.y, scaleDelta.m[1][1]);
-			const float z = ApplyScaleRatio(scaleAtDragStart.z, scaleDelta.m[2][2]);
-			if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) { return { .wasDrawn = true }; }
+			// 배율은 누적값이므로 직전 프레임의 크기 대신 드래그 시작값에 적용한다. 각 객체의 자기 로컬 축에 같은 배율을 곱한다.
+			bool scaledAny = false;
+			for (const ViewportScaleDragStart& start : scaleDragStarts)
+			{
+				// 선택에서 빠진 객체는 파괴되었을 수 있으므로 포인터를 따라가지 않는다. IsSelected는 주소만 비교한다.
+				if (!selection.IsSelected(start.gameObject) || start.gameObject->IsPendingDestroy()) { continue; }
+				TransformComponent* objectTransform = start.gameObject->GetComponent<TransformComponent>();
+				if (objectTransform == nullptr) { continue; }
 
-			transform->SetScale(Vector3{ x, y, z });
-			return { .wasDrawn = true, .didChangeTransform = true };
+				const Vector3 newScale{
+					ApplyScaleRatio(start.scale.x, scaleDelta.m[0][0]),
+					ApplyScaleRatio(start.scale.y, scaleDelta.m[1][1]),
+					ApplyScaleRatio(start.scale.z, scaleDelta.m[2][2]),
+				};
+				if (!std::isfinite(newScale.x) || !std::isfinite(newScale.y) || !std::isfinite(newScale.z)) { continue; }
+
+				// ImGuizmo는 실제 배율 변화가 없어도 changed를 돌려줄 수 있다. 같은 값이면 쓰지 않아 편집으로 알리지 않는다.
+				const Vector3 currentScale = objectTransform->GetScale();
+				if (newScale.x == currentScale.x && newScale.y == currentScale.y && newScale.z == currentScale.z) { continue; }
+
+				objectTransform->SetScale(newScale);
+				scaledAny = true;
+			}
+			return { .wasDrawn = true, .didChangeTransform = scaledAny };
 		}
 
-		const Matrix4x4 localMatrix = gizmoMatrix * inverseParentMatrix;
 		if (isMoveMode)
 		{
-			const Vector3 localPosition{ localMatrix.m[3][0], localMatrix.m[3][1], localMatrix.m[3][2] };
-			if (!std::isfinite(localPosition.x) || !std::isfinite(localPosition.y) || !std::isfinite(localPosition.z)) { return { .wasDrawn = true }; }
+			// 대표 객체가 이번 프레임에 움직인 월드 거리다.
+			const Vector3 worldDelta = Vector3{ gizmoMatrix.m[3][0], gizmoMatrix.m[3][1], gizmoMatrix.m[3][2] } - worldPosition;
+			if (!std::isfinite(worldDelta.x) || !std::isfinite(worldDelta.y) || !std::isfinite(worldDelta.z)) { return { .wasDrawn = true }; }
+			// ImGuizmo는 실제 이동이 없어도 changed를 돌려줄 수 있다. 바뀐 것이 없으면 편집으로 알리지 않는다.
+			if (worldDelta.x == 0.0f && worldDelta.y == 0.0f && worldDelta.z == 0.0f) { return { .wasDrawn = true }; }
 
-			transform->SetPosition(localPosition);
-			return { .wasDrawn = true, .didChangeTransform = true };
+			// 대표 객체를 포함해 조상이 선택되지 않은 객체를 모두 같은 거리만큼 옮긴다. 조상이 선택된 객체는 조상을 따라 움직인다.
+			bool movedAny = false;
+			for (GameObject* object : selection.GetSelectedGameObjects())
+			{
+				if (object->IsPendingDestroy() || selection.HasSelectedAncestor(*object)) { continue; }
+				if (MoveByWorldDelta(*object, worldDelta)) { movedAny = true; }
+			}
+			return { .wasDrawn = true, .didChangeTransform = movedAny };
 		}
 
-		const Quaternion rotation = Quaternion::CreateFromRotationMatrix(localMatrix);
-		const float lengthSquared = rotation.x * rotation.x + rotation.y * rotation.y + rotation.z * rotation.z + rotation.w * rotation.w;
-		if (lengthSquared <= 0.0f || !std::isfinite(lengthSquared)) { return { .wasDrawn = true }; }
+		// ImGuizmo 1.10은 회전 드래그 시작 프레임에 기준각의 float 오차를 스냅과 함께 적용할 수 있다. 이 프레임은 마우스가 움직이기 전이므로 버린다.
+		if (isDragStartFrame) { return { .wasDrawn = true }; }
 
-		const float inverseLength = 1.0f / std::sqrt(lengthSquared);
-		Transform localTransform = transform->GetTransform();
-		localTransform.rotation = Quaternion{ rotation.x * inverseLength, rotation.y * inverseLength, rotation.z * inverseLength, rotation.w * inverseLength };
-		transform->SetTransform(localTransform);
-		return { .wasDrawn = true, .didChangeTransform = true };
+		// ImGuizmo는 실제 회전이 없어도 changed를 돌려줄 수 있다. 바뀐 것이 없으면 편집으로 알리지 않는다.
+		if (std::equal(&gizmoMatrix.m[0][0], &gizmoMatrix.m[0][0] + 16, &gizmoMatrixBefore.m[0][0])) { return { .wasDrawn = true }; }
+
+		// 대표 객체의 월드 회전이 이번 프레임에 바뀐 양이다. 새 월드 회전 = 이전 월드 회전 * 변화량이므로 이전 회전의 역행렬을 앞에 곱한다.
+		Matrix4x4 inverseOldWorldRotation;
+		if (!RemoveTranslation(gizmoMatrixBefore).GetAffineInverse(inverseOldWorldRotation)) { return { .wasDrawn = true }; }
+		const Matrix4x4 worldDeltaRotation = inverseOldWorldRotation * RemoveTranslation(gizmoMatrix);
+
+		// 대표 객체를 포함해 조상이 선택되지 않은 객체를 모두 대표 객체 위치를 중심으로 돌린다. 조상이 선택된 객체는 조상을 따라 돈다.
+		bool rotatedAny = false;
+		for (GameObject* object : selection.GetSelectedGameObjects())
+		{
+			if (object->IsPendingDestroy() || selection.HasSelectedAncestor(*object)) { continue; }
+			if (RotateAroundPivot(*object, worldDeltaRotation, worldPosition)) { rotatedAny = true; }
+		}
+		return { .wasDrawn = true, .didChangeTransform = rotatedAny };
 	}
 }
 
@@ -394,10 +563,12 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorS
 {
 	wasImageRightClicked = false;
 	pickClick.reset();
+	boxSelect.reset();
 	didModifyWorld = false;
 
 	if (!ImGui::Begin(WindowName))
 	{
+		leftPressPosition.reset();
 		ImGuizmo::Enable(false);
 		ImGui::End();
 		return std::nullopt;
@@ -442,6 +613,8 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorS
 
 	std::optional<std::string> droppedPrefabPath;
 	TransformGizmoResult gizmoResult;
+	bool isImageHovered = false;
+	bool isImageDrawn = false;
 	const ImVec2 availableSize = ImGui::GetContentRegionAvail();
 
 	// 정수 픽셀로 바꿨을 때 너비와 높이가 모두 1 이상인 경우만 준비한다.
@@ -462,6 +635,7 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorS
 			{
 				const ImVec2 imageSize{ static_cast<float>(width), static_cast<float>(height) };
 				ImGui::Image(static_cast<ImTextureID>(textureID), imageSize);
+				isImageHovered = ImGui::IsItemHovered();
 				const ImVec2 imageMin = ImGui::GetItemRectMin();
 				const ImVec2 imageMax = ImGui::GetItemRectMax();
 				const bool imageLeftClicked = ImGui::IsItemClicked(ImGuiMouseButton_Left);
@@ -489,28 +663,68 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorS
 				const std::vector<ObjectIcon> icons = CollectObjectIcons(world, viewport.GetCameraViewInfo(), imageMin, imageMax);
 				DrawObjectIcons(icons, imageMin, imageMax);
 				DrawSelectedLightGizmo(selection, viewport.GetCameraViewInfo(), imageMin, imageMax);
-				gizmoResult = DrawTransformGizmo(selection, viewport, gizmoMode, snapStep, scaleAtDragStart, imageMin, imageMax);
+				gizmoResult = DrawTransformGizmo(selection, viewport, gizmoMode, snapStep, scaleDragStarts, imageMin, imageMax);
 				didModifyWorld = gizmoResult.didChangeTransform;
 				const bool gizmoClaimsClick = ImGuizmo::IsUsingAny() || (gizmoResult.wasDrawn && ImGuizmo::IsOver());
 				const bool canPick = !isGizmoModeLocked && !gizmoClaimsClick && !hasDragPayload;
+				isImageDrawn = true;
+
+				// 누른 순간에는 클릭인지 끌기인지 알 수 없으므로 위치만 기억하고 놓을 때 판단한다.
+				const ImGuiIO& io = ImGui::GetIO();
 				if (imageLeftClicked && canPick)
 				{
-					const ImVec2 clickPosition = ImGui::GetIO().MouseClickedPos[ImGuiMouseButton_Left];
+					const ImVec2 clickPosition = io.MouseClickedPos[ImGuiMouseButton_Left];
 					const bool isInsideX = clickPosition.x >= imageMin.x && clickPosition.x < imageMax.x;
 					const bool isInsideY = clickPosition.y >= imageMin.y && clickPosition.y < imageMax.y;
 					if (isInsideX && isInsideY)
 					{
-						const Vector2 imageUV{ (clickPosition.x - imageMin.x) / imageSize.x, (clickPosition.y - imageMin.y) / imageSize.y };
-						pickClick = ViewportPickClick{
-							.imageUV = imageUV,
-							.aspectRatio = imageSize.x / imageSize.y,
-							.iconObjectID = FindIconAt(icons, clickPosition),
-						};
+						leftPressPosition = Vector2{ clickPosition.x, clickPosition.y };
+						didDragPastThreshold = false;
+					}
+				}
+
+				if (leftPressPosition.has_value())
+				{
+					if (ImGui::IsMouseDragging(ImGuiMouseButton_Left)) { didDragPastThreshold = true; }
+
+					// 사각형은 이미지 안으로 자른다. 마우스가 앱 창 밖이면 MousePos가 매우 작은 값이어도 잘린다.
+					const ImVec2 pressPosition{ leftPressPosition->x, leftPressPosition->y };
+					const ImVec2 currentPosition{ std::clamp(io.MousePos.x, imageMin.x, imageMax.x), std::clamp(io.MousePos.y, imageMin.y, imageMax.y) };
+					const ImVec2 boxMin{ std::min(pressPosition.x, currentPosition.x), std::min(pressPosition.y, currentPosition.y) };
+					const ImVec2 boxMax{ std::max(pressPosition.x, currentPosition.x), std::max(pressPosition.y, currentPosition.y) };
+					if (didDragPastThreshold) { DrawSelectionBox(boxMin, boxMax, imageMin, imageMax); }
+
+					if (ImGui::IsMouseReleased(ImGuiMouseButton_Left))
+					{
+						const float aspectRatio = imageSize.x / imageSize.y;
+						if (!didDragPastThreshold)
+						{
+							pickClick = ViewportPickClick{
+								.imageUV = ToImageUV(pressPosition, imageMin, imageSize),
+								.aspectRatio = aspectRatio,
+								.iconObjectID = FindIconAt(icons, pressPosition),
+								.isToggle = io.KeyCtrl,
+							};
+						}
+						else
+						{
+							boxSelect = ViewportBoxSelect{
+								.minUV = ToImageUV(boxMin, imageMin, imageSize),
+								.maxUV = ToImageUV(boxMax, imageMin, imageSize),
+								.aspectRatio = aspectRatio,
+								.iconObjectIDs = FindIconsInBox(icons, boxMin, boxMax),
+								.mode = io.KeyCtrl ? ViewportBoxSelectMode::Remove : (io.KeyShift ? ViewportBoxSelectMode::Add : ViewportBoxSelectMode::Replace),
+							};
+						}
+						leftPressPosition.reset();
 					}
 				}
 			}
 		}
 	}
+
+	// 이미지가 없는 프레임에는 놓기를 판단할 수 없으므로 누름을 버린다.
+	if (!isImageDrawn) { leftPressPosition.reset(); }
 
 	if (!gizmoResult.wasDrawn)
 	{

@@ -22,6 +22,7 @@
 #include <imgui_internal.h>
 #include <ImGuizmo.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -186,7 +187,14 @@ namespace
 		return closestObject;
 	}
 
-	/** 뷰포트 좌클릭으로 선택을 바꾼다. 아이콘, 메시 순으로 찾고 둘 다 없으면 선택을 해제한다. */
+	/** 클릭으로 찾은 객체를 선택한다. Ctrl 클릭이면 선택에 추가하거나 빼고, 아니면 그 객체 하나만 선택한다. */
+	void ApplyViewportPick(EditorSelection& selection, GameObject& pickedObject, bool isToggle)
+	{
+		if (isToggle) { selection.ToggleSelection(&pickedObject); }
+		else { selection.Select(&pickedObject); }
+	}
+
+	/** 뷰포트 좌클릭으로 선택을 바꾼다. 아이콘, 메시 순으로 찾고 둘 다 없으면 선택을 해제한다. Ctrl 클릭이면 해제하지 않는다. */
 	void SelectFromViewportClick(World& world, EditorSelection& selection, const ViewportPickClick& click, const CameraViewInfo& camera)
 	{
 		// 아이콘은 메시 위에 그려지므로 먼저 본다.
@@ -195,7 +203,7 @@ namespace
 			GameObject* iconObject = world.FindGameObject(*click.iconObjectID);
 			if (iconObject != nullptr)
 			{
-				selection.Select(iconObject);
+				ApplyViewportPick(selection, *iconObject, click.isToggle);
 				return;
 			}
 		}
@@ -207,11 +215,109 @@ namespace
 		GameObject* pickedObject = PickGameObject(world, *segment);
 		if (pickedObject != nullptr)
 		{
-			selection.Select(pickedObject);
+			ApplyViewportPick(selection, *pickedObject, click.isToggle);
 		}
-		else
+		else if (!click.isToggle)
 		{
+			// Ctrl로 여러 개를 고르다 빈 곳을 눌러도 선택이 사라지지 않게 한다.
 			selection.ClearSelection();
+		}
+	}
+
+	/** mesh의 모든 정점이 카메라 앞에 있고 box 사각형(경계 포함) 안에 그려지면 true다. worldViewProjection은 객체의 월드, 뷰, 투영을 곱한 행렬이다. */
+	bool IsMeshInsideBox(const StaticMesh& mesh, const Matrix4x4& worldViewProjection, const ViewportBoxSelect& box)
+	{
+		const Matrix4x4& m = worldViewProjection;
+		for (const MeshVertex& vertex : mesh.vertices)
+		{
+			// 행 벡터 규약이라 (x, y, z, 1) * m이 클립 좌표다. w는 카메라 앞쪽 거리로, 0 이하면 카메라 뒤다.
+			const Vector3& p = vertex.position;
+			const float clipX = p.x * m.m[0][0] + p.y * m.m[1][0] + p.z * m.m[2][0] + m.m[3][0];
+			const float clipY = p.x * m.m[0][1] + p.y * m.m[1][1] + p.z * m.m[2][1] + m.m[3][1];
+			const float clipZ = p.x * m.m[0][2] + p.y * m.m[1][2] + p.z * m.m[2][2] + m.m[3][2];
+			const float clipW = p.x * m.m[0][3] + p.y * m.m[1][3] + p.z * m.m[2][3] + m.m[3][3];
+			if (!std::isfinite(clipW) || clipW <= 0.0f) { return false; }
+
+			const float ndcZ = clipZ / clipW;
+			if (!(ndcZ >= 0.0f && ndcZ <= 1.0f)) { return false; }
+
+			const float u = (clipX / clipW + 1.0f) * 0.5f;
+			const float v = (1.0f - clipY / clipW) * 0.5f;
+			const bool isInsideU = u >= box.minUV.x && u <= box.maxUV.x;
+			const bool isInsideV = v >= box.minUV.y && v <= box.maxUV.y;
+			if (!(isInsideU && isInsideV)) { return false; }
+		}
+		return true;
+	}
+
+	/**
+	 * 사각형 안의 객체를 World 순서대로 돌려준다. 메시가 있으면 모든 메시의 정점이 사각형 안이어야 하고(Unreal의 Strict 박스 선택과 같은 기준),
+	 * 아이콘 중심이 사각형 안이어도 고른다. 가려졌는지는 보지 않는다. 클릭 선택과 같이 스킨 메시는 건너뛴다.
+	 * 투영 행렬을 만들 수 없으면 std::nullopt다.
+	 */
+	std::optional<std::vector<GameObject*>> FindGameObjectsInBox(World& world, const ViewportBoxSelect& box, const CameraViewInfo& camera)
+	{
+		Matrix4x4 projection;
+		if (!camera.CalculateProjectionMatrix(box.aspectRatio, projection)) { return std::nullopt; }
+		const Matrix4x4 viewProjection = camera.CalculateViewMatrix() * projection;
+
+		std::vector<GameObject*> found;
+		for (const std::unique_ptr<GameObject>& object : world.GetGameObjects())
+		{
+			if (object->IsPendingDestroy()) { continue; }
+
+			const bool isIconInside = std::ranges::find(box.iconObjectIDs, object->GetObjectID()) != box.iconObjectIDs.end();
+			bool hasMesh = false;
+			bool areMeshesInside = true;
+			if (const TransformComponent* transform = object->GetComponent<TransformComponent>())
+			{
+				const Matrix4x4 worldViewProjection = transform->GetWorldMatrix() * viewProjection;
+				for (const std::unique_ptr<Component>& component : object->GetComponents())
+				{
+					const StaticMeshComponent* meshComponent = dynamic_cast<const StaticMeshComponent*>(component.get());
+					if (meshComponent == nullptr) { continue; }
+					const std::shared_ptr<const StaticMesh>& mesh = meshComponent->GetStaticMesh();
+					if (mesh == nullptr || mesh->vertices.empty() || !mesh->skinWeights.empty()) { continue; }
+
+					hasMesh = true;
+					if (!IsMeshInsideBox(*mesh, worldViewProjection, box))
+					{
+						areMeshesInside = false;
+						break;
+					}
+				}
+			}
+
+			if ((hasMesh && areMeshesInside) || isIconInside) { found.push_back(object.get()); }
+		}
+		return found;
+	}
+
+	/** 뷰포트에서 끌어 그린 사각형으로 선택을 바꾼다. 투영 행렬을 만들 수 없으면 선택을 그대로 둔다. */
+	void SelectFromViewportBox(World& world, EditorSelection& selection, const ViewportBoxSelect& box, const CameraViewInfo& camera)
+	{
+		const std::optional<std::vector<GameObject*>> found = FindGameObjectsInBox(world, box, camera);
+		if (!found.has_value()) { return; }
+
+		switch (box.mode)
+		{
+		case ViewportBoxSelectMode::Replace:
+			// 비운 선택에 넣으므로 ToggleSelection은 항상 끝에 더하고, 마지막 객체가 대표 객체가 된다.
+			selection.ClearSelection();
+			for (GameObject* object : *found) { selection.ToggleSelection(object); }
+			break;
+		case ViewportBoxSelectMode::Add:
+			for (GameObject* object : *found)
+			{
+				if (!selection.IsSelected(object)) { selection.ToggleSelection(object); }
+			}
+			break;
+		case ViewportBoxSelectMode::Remove:
+			for (GameObject* object : *found)
+			{
+				if (selection.IsSelected(object)) { selection.ToggleSelection(object); }
+			}
+			break;
 		}
 	}
 
@@ -271,6 +377,8 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 	// Engine이 Run 초기화에서 ImGui Context를 만든 뒤 호출하므로 UI 호출이 아닌 설정 변경은 여기서 할 수 있다.
 	// 패널을 탭과 칸으로 붙일 수 있게 한다. 렌더러가 창 밖 출력을 지원하지 않아 멀티 뷰포트는 켜지 않는다.
 	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+	// 떠 있는 창은 본문을 끌어도 움직이므로, 떠 있는 Viewport에서 선택 사각형을 끌면 창이 따라 움직인다. 제목 막대로만 옮기게 한다.
+	ImGui::GetIO().ConfigWindowsMoveFromTitleBarOnly = true;
 	LoadEditorFont();
 
 	if (!selection.SetWorld(worldSession->GetEditWorld())) { return false; }
@@ -400,6 +508,8 @@ void EditorApplication::OnGui()
 	{
 		const std::optional<ViewportPickClick> click = viewportPanel.GetPickClick();
 		if (click.has_value()) { SelectFromViewportClick(*world, selection, *click, editorViewport->GetCameraViewInfo()); }
+		const std::optional<ViewportBoxSelect>& box = viewportPanel.GetBoxSelect();
+		if (box.has_value()) { SelectFromViewportBox(*world, selection, *box, editorViewport->GetCameraViewInfo()); }
 	}
 
 	// 프리팹 생성을 마친 뒤 World의 객체 목록을 순회한다.

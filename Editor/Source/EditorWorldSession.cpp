@@ -15,14 +15,37 @@
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace
 {
-	// 선택이 없으면 무효 ID다.
-	ObjectID GetSelectedObjectID(const EditorSelection& selection)
+	// World를 바꾸기 전에 적어 두는 선택이다. 둘 다 선택 순서대로 담고, objectIDs의 마지막이 대표 객체다.
+	struct SelectionRecord
 	{
-		const GameObject* selected = selection.GetSelectedGameObject();
-		return selected != nullptr ? selected->GetObjectID() : ObjectID{};
+		std::vector<ObjectID> objectIDs;
+		std::vector<std::string> folderPaths;
+	};
+
+	SelectionRecord RecordSelection(const EditorSelection& selection)
+	{
+		SelectionRecord record{ .folderPaths = selection.GetSelectedFolderPaths() };
+		for (const GameObject* object : selection.GetSelectedGameObjects())
+		{
+			record.objectIDs.push_back(object->GetObjectID());
+		}
+		return record;
+	}
+
+	// SetWorld로 선택이 비워진 직후에 부른다. world에 없는 ID는 건너뛰므로 그 객체만 선택에서 빠진다.
+	// 비어 있는 선택에 서로 다른 객체를 넣으므로 ToggleSelection은 항상 끝에 추가하고, 마지막 ID가 다시 대표 객체가 된다.
+	// 폴더 경로는 World 객체가 아니므로 그대로 다시 넣는다. world에 없는 경로는 Hierarchy가 그릴 때 뺀다.
+	void RestoreSelection(EditorSelection& selection, World& world, const SelectionRecord& record)
+	{
+		for (const ObjectID& objectID : record.objectIDs)
+		{
+			if (GameObject* object = world.FindGameObject(objectID)) { selection.ToggleSelection(object); }
+		}
+		for (const std::string& folderPath : record.folderPaths) { selection.ToggleFolderSelection(folderPath); }
 	}
 
 	// 무효 ID이거나 world에 없으면 선택이 비어 있는 채로 둔다.
@@ -157,9 +180,9 @@ bool EditorWorldSession::StartPlay(EditorSelection& selection)
 	std::unique_ptr<World> newWorld = std::make_unique<World>();
 	if (!RestoreWorld(*snapshot, *newWorld)) { return false; }
 
-	const ObjectID selectedObjectID = GetSelectedObjectID(selection);
+	const SelectionRecord selectionRecord = RecordSelection(selection);
 	if (!selection.SetWorld(newWorld.get())) { return false; }
-	SelectByObjectID(selection, *newWorld, selectedObjectID);
+	RestoreSelection(selection, *newWorld, selectionRecord);
 
 	// 다음 엔진 갱신에서 BeginPlay를 받고 돌기 시작한다.
 	playContext.SetWorld(std::move(newWorld));
@@ -172,11 +195,11 @@ void EditorWorldSession::StopPlay(EditorSelection& selection)
 {
 	if (playState == EditorPlayState::Editing) { return; }
 
-	const ObjectID selectedObjectID = GetSelectedObjectID(selection);
+	const SelectionRecord selectionRecord = RecordSelection(selection);
 	World* editWorld = editContext.GetWorld();
 	if (selection.SetWorld(editWorld))
 	{
-		SelectByObjectID(selection, *editWorld, selectedObjectID);
+		RestoreSelection(selection, *editWorld, selectionRecord);
 	}
 	else
 	{
