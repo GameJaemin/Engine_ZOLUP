@@ -67,6 +67,7 @@
     <ClCompile Include="Engine\Source\UI\Widget.cpp" />
     <ClCompile Include="Engine\Source\UI\WidgetLayer.cpp" />
     <ClCompile Include="Engine\Source\UI\ImageWidget.cpp" />
+    <ClCompile Include="Engine\Source\Physics\CollisionProfile.cpp" />
     <ClCompile Include="Engine\Source\Physics\JoltBroadPhaseLayers.cpp">
       <PreprocessorDefinitions>JPH_OBJECT_STREAM;JPH_FLOATING_POINT_EXCEPTIONS_ENABLED;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
@@ -161,6 +162,10 @@
     <ClInclude Include="Engine\Source\UI\WidgetLayer.h" />
     <ClInclude Include="Engine\Source\UI\WidgetDrawList.h" />
     <ClInclude Include="Engine\Source\UI\ImageWidget.h" />
+    <ClInclude Include="Engine\Source\Physics\CollisionChannel.h" />
+    <ClInclude Include="Engine\Source\Physics\CollisionProfile.h" />
+    <ClInclude Include="Engine\Source\Physics\OverlapInfo.h" />
+    <ClInclude Include="Engine\Source\Physics\HitInfo.h" />
     <ClInclude Include="Engine\Source\Physics\JoltBroadPhaseLayers.h" />
     <ClInclude Include="Engine\Source\Physics\JoltObjectLayers.h" />
     <ClInclude Include="Engine\Source\Physics\JoltPhysicsScene.h" />

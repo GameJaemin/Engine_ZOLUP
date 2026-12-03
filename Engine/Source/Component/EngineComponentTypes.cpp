@@ -29,11 +29,14 @@
 #include "Renderer/Material.h"
 #include "Texture/Texture2D.h"
 #include "Texture/TextureCube.h"
+#include "Core/Log.h"
+#include "Physics/CollisionProfile.h"
 
 #include <array>
 #include <cfloat>
 #include <cstddef>
 #include <cstdint>
+#include <format>
 #include <memory>
 
 // 속성 표가 담을 수 있는 int로 컴포넌트 값을 바꿔 읽고 쓰는 함수들이다.
@@ -64,6 +67,91 @@ namespace
 	{
 		if (value < 0) { return false; }
 		skin.SetNodeIndex(static_cast<std::size_t>(value));
+		return true;
+	}
+
+	/** 콜라이더의 프리셋 이름을 읽는다. 채널이나 응답을 직접 고쳤으면 Custom이다. */
+	std::string GetBoxColliderPreset(const BoxColliderComponent& collider)
+	{
+		return std::string(collider.GetCollisionPresetName());
+	}
+
+	/**
+	 * 프리셋 이름을 쓴다. Custom이면 값은 customCollision이 채우므로 그대로 둔다.
+	 * 없는 프리셋이면 경고하고 채널 WorldStatic과 모든 칸의 채널 기본 응답으로 된 Custom으로 바꾼다.
+	 */
+	bool SetBoxColliderPreset(BoxColliderComponent& collider, const std::string& name)
+	{
+		if (name == CustomCollisionPresetName) { return true; }
+		if (collider.SetCollisionPreset(name)) { return true; }
+
+		Log::Write(LogLevel::Warning, "Collision", std::format("Collision preset {} is not found, using Custom", name));
+		collider.SetCustomCollision(CollisionChannel::WorldStatic, {});
+		return true;
+	}
+
+	/**
+	 * Custom이면 [채널, 칸, 응답, 칸, 응답, ...]으로 읽고, 프리셋을 쓰면 빈 목록이다.
+	 * 칸과 응답 짝은 채널 기본 응답과 다른 칸만 담는다. 값은 CollisionChannel과 CollisionResponse의 번호다.
+	 */
+	std::vector<int> GetBoxColliderCustomCollision(const BoxColliderComponent& collider)
+	{
+		if (collider.GetCollisionPresetName() != CustomCollisionPresetName) { return {}; }
+
+		const CollisionProfile& profile = CollisionProfile::Get();
+		std::vector<int> values{ static_cast<int>(collider.GetCollisionChannel()) };
+		for (std::size_t index = 0; index < MaxCollisionChannelCount; ++index)
+		{
+			const CollisionChannel channel = static_cast<CollisionChannel>(index);
+			if (!profile.IsChannelDefined(channel)) { continue; }
+
+			const CollisionResponse response = collider.GetResponseToChannel(channel);
+			if (response == profile.GetDefaultResponse(channel)) { continue; }
+
+			values.push_back(static_cast<int>(index));
+			values.push_back(static_cast<int>(response));
+		}
+		return values;
+	}
+
+	/**
+	 * GetBoxColliderCustomCollision의 목록을 쓴다. 빈 목록이면 프리셋을 쓰는 콜라이더라 아무것도 하지 않는다.
+	 * 정의되지 않은 채널은 경고하고 WorldStatic을, 정의되지 않은 칸의 응답은 경고하고 건너뛴다.
+	 * 짝이 맞지 않거나 칸 번호나 응답이 범위 밖이면 거부한다.
+	 */
+	bool SetBoxColliderCustomCollision(BoxColliderComponent& collider, const std::vector<int>& values)
+	{
+		if (values.empty()) { return true; }
+		if (values.size() % 2 == 0) { return false; }
+
+		// 1바이트 열거형으로 바꾸면 256 이상의 값이 유효한 번호로 잘리므로 먼저 범위를 본다.
+		auto isChannelIndex = [](int value) { return value >= 0 && value < static_cast<int>(MaxCollisionChannelCount); };
+		auto isResponse = [](int value) { return value >= 0 && value <= static_cast<int>(CollisionResponse::Block); };
+
+		const CollisionProfile& profile = CollisionProfile::Get();
+		if (!isChannelIndex(values[0])) { return false; }
+		CollisionChannel channel = static_cast<CollisionChannel>(values[0]);
+		if (!profile.IsChannelDefined(channel))
+		{
+			Log::Write(LogLevel::Warning, "Collision", std::format("Collision channel {} is not defined, using WorldStatic", values[0]));
+			channel = CollisionChannel::WorldStatic;
+		}
+
+		std::vector<ChannelResponse> customResponses;
+		for (std::size_t index = 1; index < values.size(); index += 2)
+		{
+			if (!isChannelIndex(values[index]) || !isResponse(values[index + 1])) { return false; }
+
+			const CollisionChannel responseChannel = static_cast<CollisionChannel>(values[index]);
+			if (!profile.IsChannelDefined(responseChannel))
+			{
+				Log::Write(LogLevel::Warning, "Collision", std::format("Response to undefined collision channel {} is ignored", values[index]));
+				continue;
+			}
+			customResponses.push_back({ responseChannel, static_cast<CollisionResponse>(values[index + 1]) });
+		}
+
+		collider.SetCustomCollision(channel, customResponses);
 		return true;
 	}
 
@@ -186,6 +274,10 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	// 객체 원점 기준의 박스 중심과 반크기다. 반크기는 setter가 양수만 받는다.
 	if (!registry.AddField<BoxColliderComponent>("localCenter", &BoxColliderComponent::GetLocalCenter, &BoxColliderComponent::SetLocalCenter, { .displayName = "Center (cm)", .dragSpeed = 1.0f })) { return false; }
 	if (!registry.AddField<BoxColliderComponent>("localHalfExtents", &BoxColliderComponent::GetLocalHalfExtents, &BoxColliderComponent::SetLocalHalfExtents, { .displayName = "Half Extents (cm)", .dragSpeed = 1.0f, .minValue = 0.1f, .maxValue = FLT_MAX })) { return false; }
+	// 프리셋을 쓰면 이름과 빈 목록, Custom이면 Custom과 채널 및 다른 칸 목록을 저장한다. 두 setter는 서로의 값에 기대지 않아 읽는 순서와 상관없다.
+	// Inspector는 콜라이더 전용 구역에서 드롭다운으로 편집하므로 속성 표에서는 숨긴다.
+	if (!registry.AddField<BoxColliderComponent>("collisionPreset", &GetBoxColliderPreset, &SetBoxColliderPreset, { .displayName = "Collision Preset", .visibility = ComponentFieldVisibility::Hidden })) { return false; }
+	if (!registry.AddField<BoxColliderComponent>("customCollision", &GetBoxColliderCustomCollision, &SetBoxColliderCustomCollision, { .displayName = "Custom Collision", .visibility = ComponentFieldVisibility::Hidden })) { return false; }
 
 	if (registry.Register<RigidBodyComponent, Component>("RigidBodyComponent") == nullptr) { return false; }
 	if (!registry.AddField<RigidBodyComponent>("simulatePhysics", &RigidBodyComponent::IsSimulatingPhysics, &RigidBodyComponent::SetSimulatePhysics, { .displayName = "Simulate Physics" })) { return false; }

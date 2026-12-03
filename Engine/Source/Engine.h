@@ -4,6 +4,7 @@
 #include "Audio/AudioSystem.h"
 #include "Component/ComponentTypeRegistry.h"
 #include "ImGuiSystem.h"
+#include "Physics/CollisionProfile.h"
 #include "Physics/JoltRuntime.h"
 #include "WindowsApplication.h"
 
@@ -114,6 +115,9 @@ private:
 	ImGuiSystem imguiSystem;
 
 	AssetManager assetManager;
+
+	// 게임 등록 함수가 채널을 정의하므로 등록 전에 만들어져 있어야 한다.
+	CollisionProfile collisionProfile;
 
 	// 창, ImGui와 렌더러에 의존하지 않으므로 기존 소멸 순서 제약과 무관하다.
 	ComponentTypeRegistry componentTypeRegistry;

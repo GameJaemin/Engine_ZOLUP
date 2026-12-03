@@ -1,5 +1,6 @@
 #include "InspectorPanel.h"
 
+#include "Component/BoxColliderComponent.h"
 #include "Component/Component.h"
 #include "Component/ComponentTypeRegistry.h"
 #include "Component/SceneCapture2DComponent.h"
@@ -16,6 +17,7 @@
 #include "EnvironmentBake.h"
 #include "GameObject.h"
 #include "Paths.h"
+#include "Physics/CollisionProfile.h"
 #include "Renderer/TextureRenderTarget2D.h"
 #include "Texture/TextureCube.h"
 #include "World.h"
@@ -277,6 +279,124 @@ namespace
 		ImGui::Image(static_cast<ImTextureID>(textureID), ImVec2(width, height));
 	}
 
+	// 응답 드롭다운의 이름이다. CollisionResponse의 번호 순서와 같다.
+	constexpr const char* CollisionResponseNames[] = { "Ignore", "Overlap", "Block" };
+
+	/** 2열 표에 새 줄을 열고 이름 열에 label을 쓴 뒤, 값 열을 남은 폭으로 채울 준비를 한다. */
+	void BeginCollisionRow(const char* label)
+	{
+		ImGui::TableNextRow();
+		ImGui::TableSetColumnIndex(0);
+		ImGui::TextUnformatted(label);
+		ImGui::TableSetColumnIndex(1);
+		ImGui::SetNextItemWidth(-FLT_MIN);
+	}
+
+	/**
+	 * component가 BoxColliderComponent면 프리셋, 채널, 채널별 응답을 드롭다운으로 그리고 편집을 적용한다.
+	 * 프리셋을 쓰는 동안 채널과 응답은 잠긴다. 값을 하나라도 바꿨으면 true를 반환한다.
+	 */
+	bool EditCollisionSettings(Component& component)
+	{
+		auto* collider = dynamic_cast<BoxColliderComponent*>(&component);
+		if (collider == nullptr) { return false; }
+
+		// 표가 보이지 않아 그릴 필요가 없으면 false이며, 이때는 EndTable을 부르지 않는다.
+		if (!ImGui::BeginTable("Collision", 2, ImGuiTableFlags_SizingStretchProp)) { return false; }
+
+		// 속성 표와 열 비율을 맞춰 이름 열이 나란히 보이게 한다.
+		ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthStretch, 0.4f);
+		ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthStretch, 0.6f);
+
+		const CollisionProfile& profile = CollisionProfile::Get();
+		const std::string customName(CustomCollisionPresetName);
+		bool modified = false;
+
+		BeginCollisionRow("Collision Preset");
+		const std::string presetName(collider->GetCollisionPresetName());
+		if (ImGui::BeginCombo("##Preset", presetName.c_str()))
+		{
+			for (const CollisionPreset& preset : profile.GetPresets())
+			{
+				const bool isSelected = preset.name == presetName;
+				if (ImGui::Selectable(preset.name.c_str(), isSelected) && !isSelected) { modified |= collider->SetCollisionPreset(preset.name); }
+				if (isSelected) { ImGui::SetItemDefaultFocus(); }
+			}
+
+			const bool isCustom = presetName == customName;
+			if (ImGui::Selectable(customName.c_str(), isCustom) && !isCustom)
+			{
+				// 값은 그대로 두고 이름만 Custom으로 바꿔 아래 칸을 푼다.
+				std::vector<ChannelResponse> responses;
+				for (std::size_t index = 0; index < MaxCollisionChannelCount; ++index)
+				{
+					const CollisionChannel channel = static_cast<CollisionChannel>(index);
+					if (profile.IsChannelDefined(channel)) { responses.push_back({ channel, collider->GetResponseToChannel(channel) }); }
+				}
+				collider->SetCustomCollision(collider->GetCollisionChannel(), responses);
+				modified = true;
+			}
+			if (isCustom) { ImGui::SetItemDefaultFocus(); }
+			ImGui::EndCombo();
+		}
+
+		// 위에서 프리셋을 바꿨을 수 있으므로 이름을 다시 읽는다.
+		const bool locked = collider->GetCollisionPresetName() != CustomCollisionPresetName;
+		if (locked) { ImGui::BeginDisabled(); }
+
+		BeginCollisionRow("Channel");
+		const CollisionChannel currentChannel = collider->GetCollisionChannel();
+		const std::string channelName(profile.GetChannelName(currentChannel));
+		if (ImGui::BeginCombo("##Channel", channelName.c_str()))
+		{
+			for (std::size_t index = 0; index < MaxCollisionChannelCount; ++index)
+			{
+				const CollisionChannel channel = static_cast<CollisionChannel>(index);
+				if (!profile.IsChannelDefined(channel)) { continue; }
+
+				const std::string name(profile.GetChannelName(channel));
+				const bool isSelected = channel == currentChannel;
+				if (ImGui::Selectable(name.c_str(), isSelected) && !isSelected) { modified |= collider->SetCollisionChannel(channel); }
+				if (isSelected) { ImGui::SetItemDefaultFocus(); }
+			}
+			ImGui::EndCombo();
+		}
+
+		for (std::size_t index = 0; index < MaxCollisionChannelCount; ++index)
+		{
+			const CollisionChannel channel = static_cast<CollisionChannel>(index);
+			if (!profile.IsChannelDefined(channel)) { continue; }
+
+			// 줄마다 드롭다운의 ID가 섞이지 않게 칸 번호로 구분한다.
+			ImGui::PushID(static_cast<int>(index));
+			ImGui::TableNextRow();
+			ImGui::TableSetColumnIndex(0);
+			ImGui::Indent();
+			ImGui::TextUnformatted(std::string(profile.GetChannelName(channel)).c_str());
+			ImGui::Unindent();
+			ImGui::TableSetColumnIndex(1);
+			ImGui::SetNextItemWidth(-FLT_MIN);
+
+			const CollisionResponse current = collider->GetResponseToChannel(channel);
+			if (ImGui::BeginCombo("##Response", CollisionResponseNames[static_cast<std::size_t>(current)]))
+			{
+				for (std::size_t responseIndex = 0; responseIndex < std::size(CollisionResponseNames); ++responseIndex)
+				{
+					const CollisionResponse response = static_cast<CollisionResponse>(responseIndex);
+					const bool isSelected = response == current;
+					if (ImGui::Selectable(CollisionResponseNames[responseIndex], isSelected) && !isSelected) { modified |= collider->SetResponseToChannel(channel, response); }
+					if (isSelected) { ImGui::SetItemDefaultFocus(); }
+				}
+				ImGui::EndCombo();
+			}
+			ImGui::PopID();
+		}
+
+		if (locked) { ImGui::EndDisabled(); }
+		ImGui::EndTable();
+		return modified;
+	}
+
 	/** typeInfo의 속성(부모 속성 포함)을 이름과 값의 2열 표로 그리고 편집을 적용한다. 속성 하나라도 컴포넌트에 썼으면 true를 반환한다. */
 	bool EditFieldTable(const ComponentTypeInfo& typeInfo, Component& component)
 	{
@@ -386,6 +506,7 @@ void InspectorPanel::Draw(EditorSelection& selection)
 			if (typeInfo == nullptr) { ImGui::TextDisabled("Unregistered component type"); }
 			else if (!HasVisibleFields(*typeInfo)) { ImGui::TextDisabled("No properties"); }
 			else { didModifyWorld |= EditFieldTable(*typeInfo, *component); }
+			didModifyWorld |= EditCollisionSettings(*component);
 			DrawCapturePreview(*component);
 			DrawSkyLightBake(*component);
 		}
@@ -528,7 +649,6 @@ void InspectorPanel::DrawSkyLightBake(const Component& component)
 	if (skyLight == nullptr) { return; }
 
 	// 원본 큐브가 없거나 코드로 만든 큐브(경로 없음)면 구울 대상이 없다.
-	const std::shared_ptr<const TextureCube>& cubemap = skyLight->GetCubemap();
 	if (cubemap == nullptr || cubemap->GetPath().empty()) { return; }
 	const std::string& sourceAssetPath = cubemap->GetPath();
 

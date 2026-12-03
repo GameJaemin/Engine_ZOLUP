@@ -8,4 +8,5 @@ JoltBroadPhaseLayerMapping::JoltBroadPhaseLayerMapping()
 	MapObjectToBroadPhaseLayer(JoltObjectLayers::Static, JoltBroadPhaseLayers::Static);
 	MapObjectToBroadPhaseLayer(JoltObjectLayers::Character, JoltBroadPhaseLayers::Character);
 	MapObjectToBroadPhaseLayer(JoltObjectLayers::Dynamic, JoltBroadPhaseLayers::Dynamic);
+	MapObjectToBroadPhaseLayer(JoltObjectLayers::Sensor, JoltBroadPhaseLayers::Sensor);
 }
