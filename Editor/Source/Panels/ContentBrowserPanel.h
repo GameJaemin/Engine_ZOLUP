@@ -30,7 +30,8 @@ enum class ContentBrowserEntryType
 enum class ContentBrowserCreateKind
 {
 	Folder,
-	Map
+	Map,
+	Material
 };
 
 struct ContentBrowserEntry
@@ -225,9 +226,9 @@ private:
 	std::error_code DrawCreatePopup();
 
 	/**
-	 * 현재 폴더에 kind의 새 항목을 만든다. 맵은 name에 .json을 붙여 빈 Level 파일로 쓴다.
+	 * 현재 폴더에 kind의 새 항목을 만든다. 맵은 name에 .json을 붙여 빈 Level 파일로, 재질은 .material.json을 붙여 값이 없는 재질 파일로 쓴다.
 	 * outError는 오류가 없는 상태로 전달한다. 이름이 잘못됐거나 같은 이름이 있으면 아무것도 만들지 않고 실패한다.
-	 * 항목을 만들면 true를 반환한다. 이어서 현재 폴더를 새로고침하고 맵이면 새 파일을 선택하며, 이 둘의 실패는 로그만 남긴다.
+	 * 항목을 만들면 true를 반환한다. 이어서 현재 폴더를 새로고침하고 폴더가 아니면 새 파일을 선택하며, 이 둘의 실패는 로그만 남긴다.
 	 */
 	bool CreateEntry(ContentBrowserCreateKind kind, std::string_view name, std::error_code& outError);
 

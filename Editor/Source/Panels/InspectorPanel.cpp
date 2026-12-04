@@ -6,7 +6,9 @@
 #include "Component/ReflectionCaptureComponent.h"
 #include "Component/SceneCapture2DComponent.h"
 #include "Component/SkyLightComponent.h"
+#include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
+#include "AssetManager.h"
 #include "Core/Log.h"
 #include "Core/Math/EulerAngles.h"
 #include "Core/Math/Quaternion.h"
@@ -19,6 +21,8 @@
 #include "GameObject.h"
 #include "Paths.h"
 #include "Physics/CollisionProfile.h"
+#include "Renderer/Material.h"
+#include "Renderer/MaterialFile.h"
 #include "Renderer/TextureRenderTarget2D.h"
 #include "Texture/TextureCube.h"
 #include "World.h"
@@ -30,6 +34,7 @@
 #include <cctype>
 #include <cfloat>
 #include <cstddef>
+#include <filesystem>
 #include <format>
 #include <memory>
 #include <optional>
@@ -278,6 +283,104 @@ namespace
 		const float width = ImGui::GetContentRegionAvail().x;
 		const float height = width * static_cast<float>(target.GetHeight()) / static_cast<float>(target.GetWidth());
 		ImGui::Image(static_cast<ImTextureID>(textureID), ImVec2(width, height));
+	}
+
+	// Base 칸 라벨에 쓸 base 경로다. 매 프레임 파일을 읽지 않으려고 마지막으로 본 재질 파일 하나만 기억한다.
+	struct BasePathCache
+	{
+		std::string materialPath;
+		std::optional<std::string> basePath;
+	};
+	BasePathCache basePathCache;
+
+	/** 재질 파일의 base 경로를 반환한다. 기억한 재질과 다를 때만 파일을 읽고, 읽지 못하면(이유는 읽는 함수가 남김) base가 없는 것으로 기억한다. */
+	const std::optional<std::string>& GetCachedBasePath(const std::string& materialPath)
+	{
+		if (basePathCache.materialPath != materialPath)
+		{
+			std::filesystem::path absolutePath;
+			MaterialFileDefinition definition;
+			if (Paths::GetAbsolutePath(materialPath, absolutePath)) { ReadMaterialFileDefinition(absolutePath, definition); }
+			basePathCache = BasePathCache{ materialPath, definition.basePath };
+		}
+		return basePathCache.basePath;
+	}
+
+	/**
+	 * component가 StaticMeshComponent이고 덮어쓴 재질이 재질 파일이면 Base 칸과 텍스처 네 칸을 그린다.
+	 * 고르면 파일을 고쳐 같은 재질 객체에 다시 읽는다. 파일은 바로 저장되므로 World 수정으로 알리지 않는다.
+	 */
+	void DrawMaterialFileFields(Component& component)
+	{
+		auto* meshComponent = dynamic_cast<StaticMeshComponent*>(&component);
+		if (meshComponent == nullptr) { return; }
+
+		const std::shared_ptr<const Material> material = meshComponent->GetMaterial();
+		if (material == nullptr || material->GetPath().empty() || Paths::SplitSubAssetPath(material->GetPath()).has_value())
+		{
+			// 좁은 Inspector에서도 문장이 잘리지 않게 칸 폭에서 줄을 바꾼다.
+			ImGui::PushTextWrapPos(0.0f);
+			ImGui::TextDisabled("텍스처를 바꾸려면 Content Browser에서 새 재질을 만들어 지정하세요.");
+			ImGui::PopTextWrapPos();
+			return;
+		}
+
+		// 칸 이름, 지금 텍스처, 재질 파일 항목이다.
+		struct TextureSlot
+		{
+			const char* label;
+			const Texture2D* current;
+			std::optional<std::string> MaterialFileDefinition::* path;
+		};
+		const MaterialParameters& parameters = material->parameters;
+		const TextureSlot slots[] = {
+			{ "색상", parameters.baseColorTexture.get(), &MaterialFileDefinition::baseColorTexturePath },
+			{ "노멀", parameters.normalTexture.get(), &MaterialFileDefinition::normalTexturePath },
+			{ "ORM", parameters.ormTexture.get(), &MaterialFileDefinition::ormTexturePath },
+			{ "발광", parameters.emissiveTexture.get(), &MaterialFileDefinition::emissiveTexturePath },
+		};
+
+		const std::optional<std::string>& currentBase = GetCachedBasePath(material->GetPath());
+		bool baseChosen = false;
+		std::optional<std::string> chosenBase;
+		const TextureSlot* chosenSlot = nullptr;
+		std::optional<std::string> chosenPath;
+		if (ImGui::BeginTable("MaterialTextures", 2, ImGuiTableFlags_SizingStretchProp))
+		{
+			ImGui::PushID("Base");
+			ImGui::TableNextRow();
+			ImGui::TableSetColumnIndex(0);
+			ImGui::AlignTextToFramePadding();
+			ImGui::TextUnformatted("Base");
+			ImGui::TableSetColumnIndex(1);
+			if (PickBaseMaterial(currentBase.has_value() ? std::string_view(*currentBase) : std::string_view(), chosenBase)) { baseChosen = true; }
+			ImGui::PopID();
+
+			for (const TextureSlot& slot : slots)
+			{
+				ImGui::PushID(slot.label);
+				ImGui::TableNextRow();
+				ImGui::TableSetColumnIndex(0);
+				ImGui::AlignTextToFramePadding();
+				ImGui::TextUnformatted(slot.label);
+				ImGui::TableSetColumnIndex(1);
+				if (PickTextureFile(slot.current, chosenPath)) { chosenSlot = &slot; }
+				ImGui::PopID();
+			}
+			ImGui::EndTable();
+		}
+		if (!baseChosen && chosenSlot == nullptr) { return; }
+
+		// 실패 이유는 읽기, 쓰기, 다시 읽기 함수가 남긴다.
+		std::filesystem::path absolutePath;
+		MaterialFileDefinition definition;
+		if (!Paths::GetAbsolutePath(material->GetPath(), absolutePath) || !ReadMaterialFileDefinition(absolutePath, definition)) { return; }
+		if (baseChosen) { definition.basePath = chosenBase; }
+		else { definition.*(chosenSlot->path) = chosenPath; }
+		if (!WriteMaterialFileDefinition(absolutePath, definition)) { return; }
+		if (baseChosen) { basePathCache.basePath = chosenBase; }
+		// 같은 객체의 값이 바뀌므로 이 재질을 쥔 곳은 다시 지정하지 않아도 다음 프레임부터 새 텍스처로 그린다.
+		AssetManager::Get().ReloadMaterialFile(material->GetPath());
 	}
 
 	// 응답 드롭다운의 이름이다. CollisionResponse의 번호 순서와 같다.
@@ -554,6 +657,7 @@ void InspectorPanel::Draw(EditorSelection& selection)
 			didModifyWorld |= EditCollisionSettings(*component);
 			DrawCapturePreview(*component);
 			DrawEnvironmentBake(*component);
+			DrawMaterialFileFields(*component);
 		}
 		ImGui::PopID();
 	}

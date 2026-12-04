@@ -7,6 +7,7 @@
 #include "Image/Image.h"
 #include "Image/ImageLoader.h"
 #include "Paths.h"
+#include "Renderer/MaterialFile.h"
 #include "Scene/LevelFile.h"
 
 #include <imgui.h>
@@ -29,6 +30,7 @@ namespace
 	// ###뒤만 ID로 쓰므로 제목이 바뀌어도 같은 창이다.
 	constexpr const char* CreateFolderPopupTitle = "새 폴더###ContentCreate";
 	constexpr const char* CreateMapPopupTitle = "새 맵###ContentCreate";
+	constexpr const char* CreateMaterialPopupTitle = "새 재질###ContentCreate";
 	constexpr const char* ImportPopupTitle = "파일을 덮어쓰시겠습니까?###ContentImport";
 
 	/** 경로의 폴더 구간 중 Maps가 있으면 true를 반환한다. 맵 분류와 New Map 메뉴가 같은 규칙을 쓴다. */
@@ -69,7 +71,7 @@ namespace
 		return !relative.empty() && *relative.begin() != "..";
 	}
 
-	/** 새 항목의 디스크 이름이다. 맵은 Level 파일 확장자를 붙인다. */
+	/** 새 항목의 디스크 이름이다. 맵은 Level 파일, 재질은 재질 파일 확장자를 붙인다. */
 	std::string MakeCreateFileName(ContentBrowserCreateKind kind, std::string_view name)
 	{
 		std::string fileName(name);
@@ -77,8 +79,34 @@ namespace
 		{
 			fileName += ".json";
 		}
+		else if (kind == ContentBrowserCreateKind::Material)
+		{
+			fileName += ".material.json";
+		}
 
 		return fileName;
+	}
+
+	/** 새 항목 이름 창의 제목이다. 세 창은 같은 ID를 써서 한 번에 하나만 열린다. */
+	const char* GetCreatePopupTitle(ContentBrowserCreateKind kind)
+	{
+		switch (kind)
+		{
+		case ContentBrowserCreateKind::Map: return CreateMapPopupTitle;
+		case ContentBrowserCreateKind::Material: return CreateMaterialPopupTitle;
+		default: return CreateFolderPopupTitle;
+		}
+	}
+
+	/** 새 항목 이름 창에 처음 채우는 이름이다. */
+	std::string_view GetCreateDefaultName(ContentBrowserCreateKind kind)
+	{
+		switch (kind)
+		{
+		case ContentBrowserCreateKind::Map: return "NewMap";
+		case ContentBrowserCreateKind::Material: return "NewMaterial";
+		default: return "NewFolder";
+		}
 	}
 
 	Image CreateThumbnailImage(Image&& source)
@@ -204,6 +232,8 @@ namespace
 
 		if (key.ends_with(".prefab.json")) { return ContentBrowserEntryType::Prefab; }
 		if (key.ends_with(".gltf")) { return ContentBrowserEntryType::Model; }
+		// Maps 폴더 안에서 만든 재질 파일을 맵으로 분류하지 않도록 맵 검사보다 먼저 본다.
+		if (key.ends_with(".material.json")) { return ContentBrowserEntryType::File; }
 
 		if (key.ends_with(".json") && HasMapsFolder(relativePath.parent_path()))
 		{
@@ -1036,6 +1066,11 @@ void ContentBrowserPanel::DrawContentContextMenu()
 	// Maps 밖의 .json은 맵으로 분류되지 않아 만든 맵을 열 수 없으므로 막는다.
 	if (!canCreateMap) { ImGui::SetItemTooltip("맵은 Maps 폴더 안에서만 만들 수 있습니다."); }
 
+	if (ImGui::MenuItem("새 재질..."))
+	{
+		createPopupRequest = ContentBrowserCreateKind::Material;
+	}
+
 	ImGui::EndPopup();
 }
 
@@ -1047,14 +1082,14 @@ std::error_code ContentBrowserPanel::DrawCreatePopup()
 	{
 		createKind = *std::exchange(createPopupRequest, std::nullopt);
 
-		const std::string_view defaultName = createKind == ContentBrowserCreateKind::Folder ? "NewFolder" : "NewMap";
+		const std::string_view defaultName = GetCreateDefaultName(createKind);
 		createNameBuffer.fill('\0');
 		std::copy(defaultName.begin(), defaultName.end(), createNameBuffer.begin());
 
-		ImGui::OpenPopup(createKind == ContentBrowserCreateKind::Folder ? CreateFolderPopupTitle : CreateMapPopupTitle);
+		ImGui::OpenPopup(GetCreatePopupTitle(createKind));
 	}
 
-	const char* title = createKind == ContentBrowserCreateKind::Folder ? CreateFolderPopupTitle : CreateMapPopupTitle;
+	const char* title = GetCreatePopupTitle(createKind);
 	if (!ImGui::BeginPopupModal(title, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) { return error; }
 
 	if (ImGui::IsWindowAppearing()) { ImGui::SetKeyboardFocusHere(); }
@@ -1130,10 +1165,19 @@ bool ContentBrowserPanel::CreateEntry(ContentBrowserCreateKind kind, std::string
 			return false;
 		}
 	}
-	else
+	else if (kind == ContentBrowserCreateKind::Map)
 	{
 		// 객체가 없는 빈 Level이라 에셋 참조를 쓰지 않는다. 실패 이유는 SaveLevelFile이 로그로 남긴다.
 		if (!SaveLevelFile(target, SceneSnapshot{}, AssetManager::Get()))
+		{
+			outError = std::make_error_code(std::errc::io_error);
+			return false;
+		}
+	}
+	else
+	{
+		// 값이 없는 재질이라 base와 텍스처 없이 기본값으로 그린다.
+		if (!WriteMaterialFileDefinition(target, MaterialFileDefinition{}))
 		{
 			outError = std::make_error_code(std::errc::io_error);
 			return false;
@@ -1148,7 +1192,7 @@ bool ContentBrowserPanel::CreateEntry(ContentBrowserCreateKind kind, std::string
 		return true;
 	}
 
-	if (kind == ContentBrowserCreateKind::Map)
+	if (kind != ContentBrowserCreateKind::Folder)
 	{
 		std::error_code selectError;
 		SelectFile(currentDirectory + "/" + fileName, selectError);

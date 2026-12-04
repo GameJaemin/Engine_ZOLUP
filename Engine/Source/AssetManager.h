@@ -108,6 +108,13 @@ public:
 	 */
 	[[nodiscard]] std::shared_ptr<const Material> LoadMaterial(std::string_view path);
 
+	/**
+	 * 재질 파일을 다시 읽어, 이미 불러온 재질이면 같은 객체의 값만 바꾸고 그 객체를 돌려준다. 쥔 곳은 다시 지정하지 않아도 된다.
+	 * 메인 스레드에서 프레임 사이에 부른다. 아직 불러오지 않았으면 처음 불러온다.
+	 * 다시 읽지 못하면 로그를 남기고 값을 바꾸지 않은 채 nullptr를 반환한다.
+	 */
+	std::shared_ptr<const Material> ReloadMaterialFile(std::string_view relativePath);
+
 private:
 	/**
 	 * 재질 파일(.material.json)로 재질을 만든다. 같은 파일은 처음 만든 객체를 돌려준다.
@@ -116,8 +123,8 @@ private:
 	std::shared_ptr<const Material> LoadMaterialFile(std::string_view relativePath);
 
 	std::unordered_map<std::string, std::shared_ptr<const Model>> models;
-	// 재질 파일의 캐시 키에서 그 파일로 만든 재질로 가는 캐시다.
-	std::unordered_map<std::string, std::shared_ptr<const Material>> materialFiles;
+	// 재질 파일의 캐시 키에서 그 파일로 만든 재질로 가는 캐시다. ReloadMaterialFile이 값을 바꾸므로 const가 아니다.
+	std::unordered_map<std::string, std::shared_ptr<Material>> materialFiles;
 
 	// 텍스처
 public:
