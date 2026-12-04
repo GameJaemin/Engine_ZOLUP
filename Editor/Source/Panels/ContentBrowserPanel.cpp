@@ -411,6 +411,16 @@ void ContentBrowserPanel::Draw(const FileDragState& fileDrag)
 			}
 			ImGui::EndChild();
 
+			// Hierarchy 객체를 콘텐츠 영역에 놓으면 현재 폴더에 Prefab을 만들도록 요청한다. EndChild 직후의 마지막 항목은 자식 영역 전체다.
+			if (!currentDirectory.empty() && ImGui::BeginDragDropTarget())
+			{
+				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(GameObjectDragPayloadType))
+				{
+					prefabDropRequest = ContentBrowserPrefabDrop{ ReadDraggedObjectID(*payload), currentDirectory };
+				}
+				ImGui::EndDragDropTarget();
+			}
+
 			if (dropsIntoCurrentDirectory)
 			{
 				// EndChild 직후의 마지막 항목은 자식 영역 전체다.
@@ -475,6 +485,11 @@ const std::string& ContentBrowserPanel::GetFileDropDirectory() const
 std::optional<std::string> ContentBrowserPanel::TakeLevelOpenRequest()
 {
 	return std::exchange(requestedLevelPath, std::nullopt);
+}
+
+std::optional<ContentBrowserPrefabDrop> ContentBrowserPanel::TakePrefabDropRequest()
+{
+	return std::exchange(prefabDropRequest, std::nullopt);
 }
 
 std::error_code ContentBrowserPanel::DrawToolbar()

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Input/FileDragState.h"
+#include "ObjectID.h"
 
 #include <array>
 #include <cstddef>
@@ -56,6 +57,13 @@ struct ContentBrowserDirectoryCache
 	std::error_code error;
 };
 
+/** Hierarchy 객체를 콘텐츠 영역에 놓은 요청이다. folder는 놓을 때 보고 있던 폴더의 저장소 기준 UTF-8 경로다. */
+struct ContentBrowserPrefabDrop
+{
+	ObjectID objectID;
+	std::string folder;
+};
+
 class ContentBrowserPanel
 {
 public:
@@ -99,8 +107,17 @@ public:
 	/** 마지막 Draw에서 판정한, 끌고 있는 파일이 놓일 폴더의 저장소 기준 UTF-8 상대 경로다. 받을 위치가 아니면 빈 문자열이다. */
 	const std::string& GetFileDropDirectory() const;
 
+	/**
+	 * 지금 보고 있는 폴더의 저장소 기준 UTF-8 상대 경로다. 열린 폴더가 없으면 빈 문자열이다.
+	 * GetCurrentDirectory는 windows.h 매크로와 겹쳐 이 이름을 쓴다.
+	 */
+	const std::string& GetCurrentDirectoryPath() const { return currentDirectory; }
+
 	/** 저장소 기준 UTF-8 상대 경로를 반환하고 요청을 비운다. 요청이 없으면 std::nullopt다. */
 	std::optional<std::string> TakeLevelOpenRequest();
+
+	/** 놓은 요청을 반환하고 비운다. 요청이 없으면 std::nullopt다. */
+	std::optional<ContentBrowserPrefabDrop> TakePrefabDropRequest();
 
 	/** 렌더러가 살아 있고 이 패널을 더 그리지 않는 시점에 썸네일 해제를 요청한다. */
 	void ShutdownThumbnails();
@@ -386,6 +403,9 @@ private:
 
 	// 맵 열기 요청이 있으면 저장소 기준 UTF-8 상대 경로를 보관한다.
 	std::optional<std::string> requestedLevelPath;
+
+	// Hierarchy 객체를 놓은 요청이 있으면 보관한다. EditorApplication이 다음 프레임에 꺼낸다.
+	std::optional<ContentBrowserPrefabDrop> prefabDropRequest;
 
 	// 마지막 Draw에서 판정한 놓일 폴더다. 비어 있으면 받을 위치가 아니다.
 	std::string fileDropDirectory;

@@ -34,8 +34,11 @@
 
 namespace
 {
-	constexpr std::string_view PrefabFolder = "Game/Content/Prefabs";
 	constexpr const char* CreatePrefabPopupName = "프리팹 만들기###Create Prefab";
+	// Prefab을 저장할 수 있는 저장소 기준 폴더다. 저장 폴더 나무의 맨 위다.
+	constexpr std::string_view PrefabContentRoot = "Game/Content";
+	// 처음 고를 폴더가 PrefabContentRoot 아래가 아닐 때 대신 고르는 폴더다.
+	constexpr std::string_view FallbackPrefabFolder = "Game/Content/Prefabs";
 	// LoadEditorFont가 합친 Font Awesome 7 Free Solid의 글자를 UTF-8로 적은 것이다.
 	constexpr const char* FolderIcon = "\xEF\x81\xBB";     // U+F07B folder
 	constexpr const char* GameObjectIcon = "\xEF\x86\xB2"; // U+F1B2 cube
@@ -465,6 +468,20 @@ std::optional<HierarchyCreatePrefabRequest> HierarchyPanel::TakeCreatePrefabRequ
 	return std::exchange(createPrefabRequest, std::nullopt);
 }
 
+void HierarchyPanel::OpenCreatePrefabPopup(const GameObject& root, std::string_view folder)
+{
+	// 메뉴는 이 경우를 비활성으로 막지만, 콘텐츠 브라우저에 놓을 때는 아무 객체나 올 수 있어 여기서도 거절한다.
+	if (root.GetComponent<PrefabInstanceComponent>() != nullptr || IsInsidePrefabInstance(root, AssetManager::Get()))
+	{
+		Log::Write(LogLevel::Warning, "Editor", std::format("Cannot create a prefab from {}: it is a prefab instance or inside one", root.GetName()));
+		return;
+	}
+
+	createPrefabRootID = root.GetObjectID();
+	createPrefabFolder = IsSameOrParentFolder(PrefabContentRoot, folder) ? std::string(folder) : std::string(FallbackPrefabFolder);
+	CopyToBuffer(root.GetName(), prefabNameBuffer);
+	openCreatePrefabPopup = true;
+}
 
 bool HierarchyPanel::DeleteSelectedFolders(World& world, EditorSelection& selection)
 {
@@ -676,26 +693,107 @@ void HierarchyPanel::DrawCreatePrefabPopup()
 	if (std::exchange(openCreatePrefabPopup, false)) { ImGui::OpenPopup(CreatePrefabPopupName); }
 	if (!ImGui::BeginPopupModal(CreatePrefabPopupName, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) { return; }
 
-	if (ImGui::IsWindowAppearing()) { ImGui::SetKeyboardFocusHere(); }
-	const bool enterPressed = ImGui::InputText("Name", prefabNameBuffer.data(), prefabNameBuffer.size(), ImGuiInputTextFlags_EnterReturnsTrue);
+	// 창이 열린 첫 프레임에만 폴더를 읽고, 고른 폴더가 보이게 펼친다.
+	const bool isAppearing = ImGui::IsWindowAppearing();
+	if (isAppearing) { prefabFolderTree = BuildPrefabFolderTree(); }
+
+	ImGui::TextUnformatted("폴더");
+	const float fontSize = ImGui::GetFontSize();
+	if (ImGui::BeginChild("PrefabFolders", ImVec2(fontSize * 24.0f, fontSize * 14.0f), ImGuiChildFlags_Borders))
+	{
+		DrawPrefabFolderNode(prefabFolderTree, isAppearing);
+	}
+	ImGui::EndChild();
+
+	if (isAppearing) { ImGui::SetKeyboardFocusHere(); }
+	const bool enterPressed = ImGui::InputText("이름", prefabNameBuffer.data(), prefabNameBuffer.size(), ImGuiInputTextFlags_EnterReturnsTrue);
 
 	const std::string name = prefabNameBuffer.data();
-	const std::string prefabPath = std::format("{}/{}.prefab.json", PrefabFolder, name);
+	const std::string prefabPath = std::format("{}/{}.prefab.json", createPrefabFolder, name);
 	// 이름이 비었거나 쓸 수 없는 글자가 있거나 파일이 이미 있으면 이유를 보여 주고 Create를 막는다. 세션도 같은 파일 검사를 한다.
 	const char* problem = FindPrefabNameProblem(name, prefabPath);
 	ImGui::TextDisabled("%s", problem != nullptr ? problem : prefabPath.c_str());
 
 	ImGui::BeginDisabled(problem != nullptr);
-	if (ImGui::Button("Create") || (enterPressed && problem == nullptr))
+	if (ImGui::Button("만들기") || (enterPressed && problem == nullptr))
 	{
 		createPrefabRequest = HierarchyCreatePrefabRequest{ createPrefabRootID, prefabPath };
 		ImGui::CloseCurrentPopup();
 	}
 	ImGui::EndDisabled();
 	ImGui::SameLine();
-	if (ImGui::Button("Cancel") || ImGui::IsKeyPressed(ImGuiKey_Escape)) { ImGui::CloseCurrentPopup(); }
+	if (ImGui::Button("취소") || ImGui::IsKeyPressed(ImGuiKey_Escape)) { ImGui::CloseCurrentPopup(); }
 
 	ImGui::EndPopup();
+}
+
+HierarchyPanel::PrefabFolderNode HierarchyPanel::BuildPrefabFolderTree()
+{
+	PrefabFolderNode root{ std::string(PrefabContentRoot), std::string(PrefabContentRoot), {} };
+	ReadPrefabFolderChildren(root);
+	return root;
+}
+
+void HierarchyPanel::ReadPrefabFolderChildren(PrefabFolderNode& node)
+{
+	std::filesystem::path directory;
+	if (!Paths::GetAbsolutePath(node.path, directory))
+	{
+		Log::Write(LogLevel::Warning, "Editor", std::format("Could not resolve the folder {}", node.path));
+		return;
+	}
+
+	std::error_code error;
+	std::filesystem::directory_iterator iterator(directory, error);
+	for (const std::filesystem::directory_iterator end; !error && iterator != end; iterator.increment(error))
+	{
+		// 링크를 따라가지 않고 항목 자체의 종류를 본다. 링크와 junction은 폴더로 보지 않아
+		// 자기 위쪽을 가리키는 링크가 있어도 끝없이 읽지 않는다. 콘텐츠 브라우저도 이런 항목을 뺀다.
+		std::error_code typeError;
+		if (iterator->symlink_status(typeError).type() != std::filesystem::file_type::directory) { continue; }
+
+		// Windows의 시스템 코드 페이지 대신 UTF-8로 이름을 받는다.
+		const std::u8string nameUtf8 = iterator->path().filename().generic_u8string();
+		std::string name(nameUtf8.begin(), nameUtf8.end());
+		std::string path = std::format("{}/{}", node.path, name);
+		node.children.push_back(PrefabFolderNode{ std::move(name), std::move(path), {} });
+	}
+	// 실패하면 그때까지 읽은 폴더만 쓴다.
+	if (error) { Log::Write(LogLevel::Warning, "Editor", std::format("Could not read the folder {}: {}", node.path, error.message())); }
+
+	std::ranges::sort(node.children, {}, &PrefabFolderNode::name);
+	for (PrefabFolderNode& child : node.children)
+	{
+		ReadPrefabFolderChildren(child);
+	}
+}
+
+void HierarchyPanel::DrawPrefabFolderNode(const PrefabFolderNode& node, bool reveal)
+{
+	const bool isSelected = node.path == createPrefabFolder;
+
+	// 고른 폴더의 위쪽 폴더는 창이 열릴 때 펼친다. 그 뒤로는 사용자가 펼치고 접은 상태를 따른다.
+	if (reveal && !isSelected && IsSameOrParentFolder(node.path, createPrefabFolder)) { ImGui::SetNextItemOpen(true); }
+
+	// 한 번 클릭은 폴더 고르기에 쓰므로 펼치기와 접기는 화살표나 더블클릭으로 한다. Hierarchy 폴더 줄과 같다.
+	ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_SpanAvailWidth | ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick;
+	if (node.children.empty()) { flags |= ImGuiTreeNodeFlags_Leaf; }
+	if (isSelected) { flags |= ImGuiTreeNodeFlags_Selected; }
+	// 맨 위 폴더는 처음에 펼쳐 둔다. 고른 폴더가 맨 위 폴더이면 펼칠 위쪽이 없어 나무가 접힌 채 보이기 때문이다.
+	if (node.path == PrefabContentRoot) { flags |= ImGuiTreeNodeFlags_DefaultOpen; }
+	// 경로는 나무 안에서 겹치지 않으므로 줄 ID로 쓴다.
+	const bool isOpen = ImGui::TreeNodeEx(node.path.c_str(), flags, "%s %s", FolderIcon, node.name.c_str());
+
+	if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && !ImGui::IsItemToggledOpen()) { createPrefabFolder = node.path; }
+	// 폴더가 많으면 위쪽을 펼쳐도 고른 줄이 상자 밖에 있을 수 있다.
+	if (reveal && isSelected) { ImGui::SetScrollHereY(); }
+
+	if (!isOpen) { return; }
+	for (const PrefabFolderNode& child : node.children)
+	{
+		DrawPrefabFolderNode(child, reveal);
+	}
+	ImGui::TreePop();
 }
 
 void HierarchyPanel::ApplyReparentRequest(World& world)
@@ -889,9 +987,7 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 		const bool isInsideInstance = IsInsidePrefabInstance(gameObject, AssetManager::Get());
 		if (ImGui::MenuItem("프리팹 만들기...", nullptr, false, !isInstanceRoot && !isInsideInstance))
 		{
-			createPrefabRootID = gameObject.GetObjectID();
-			CopyToBuffer(gameObject.GetName(), prefabNameBuffer);
-			openCreatePrefabPopup = true;
+			OpenCreatePrefabPopup(gameObject, defaultPrefabFolder);
 		}
 		if (isInstanceRoot) { ImGui::SetItemTooltip("이미 프리팹 인스턴스입니다. 프리팹 변형은 지원하지 않습니다."); }
 		else if (isInsideInstance) { ImGui::SetItemTooltip("프리팹 인스턴스 안에 있습니다. 먼저 프리팹 연결을 해제하세요."); }

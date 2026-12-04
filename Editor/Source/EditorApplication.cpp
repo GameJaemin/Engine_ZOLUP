@@ -576,6 +576,13 @@ void EditorApplication::OnGui()
 
 	// 프리팹 생성을 마친 뒤 World의 객체 목록을 순회한다.
 	// Hierarchy에서 바뀐 선택을 같은 프레임의 Inspector가 읽도록 먼저 그린다.
+	// Create Prefab 창은 콘텐츠 브라우저에서 보고 있는 폴더를 먼저 고른다. 브라우저는 뒤에 그리므로 지난 프레임의 폴더다.
+	hierarchyPanel.SetDefaultPrefabFolder(contentBrowserPanel.GetCurrentDirectoryPath());
+	// 콘텐츠 브라우저에 지난 프레임에 놓인 객체로 Create Prefab 창을 연다. 그사이 맵이 바뀌어 객체가 없으면 무시한다.
+	if (const std::optional<ContentBrowserPrefabDrop> drop = contentBrowserPanel.TakePrefabDropRequest())
+	{
+		if (const GameObject* root = world->FindGameObject(drop->objectID)) { hierarchyPanel.OpenCreatePrefabPopup(*root, drop->folder); }
+	}
 	hierarchyPanel.Draw(*world, selection, visibility);
 	// 패널은 넘겨받은 World가 Play World인지 모른다. 판단은 세션이 한다.
 	if (hierarchyPanel.DidModifyWorld()) { worldSession->NotifyWorldModified(*world); }

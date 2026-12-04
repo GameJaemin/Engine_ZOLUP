@@ -53,6 +53,15 @@ public:
 	/** 남은 Prefab 만들기 요청을 꺼내고 비운다. 없으면 std::nullopt다. */
 	std::optional<HierarchyCreatePrefabRequest> TakeCreatePrefabRequest();
 
+	/** Create Prefab 창을 열 때 처음 고를 저장소 기준 폴더다. Game/Content 아래가 아니면 Game/Content/Prefabs를 고른다. */
+	void SetDefaultPrefabFolder(std::string_view folder) { defaultPrefabFolder = folder; }
+
+	/**
+	 * root로 Prefab을 만드는 창을 다음 Draw에서 연다. folder가 Game/Content 아래가 아니면 Game/Content/Prefabs를 고른다.
+	 * root가 인스턴스 루트이거나 인스턴스 안쪽이면 열지 않고 경고 로그를 남긴다.
+	 */
+	void OpenCreatePrefabPopup(const GameObject& root, std::string_view folder);
+
 	/**
 	 * 선택된 폴더를 모두 지우고 선택에서 뺀다. 깊은 폴더부터, 안의 객체와 하위 폴더를 함께 지우지 않는 가장 가까운 상위 폴더로 올린다.
 	 * 객체는 지우지 않는다. World를 바꿨으면 true다. Draw의 목록 순회 중에는 부르지 않는다.
@@ -87,6 +96,23 @@ private:
 
 	/** 이름 창을 그린다. 창은 Draw의 창 범위에서 열어야 하므로 목록 순회 뒤에 부른다. */
 	void DrawCreatePrefabPopup();
+
+	// Create Prefab 창의 저장 폴더 나무 한 칸이다. path는 저장소 기준 경로이고 children은 이름순이다.
+	struct PrefabFolderNode
+	{
+		std::string name;
+		std::string path;
+		std::vector<PrefabFolderNode> children;
+	};
+
+	/** Game/Content와 그 아래 폴더를 디스크에서 읽어 나무로 돌려준다. 읽지 못한 폴더는 빼고 로그를 남긴다. */
+	static PrefabFolderNode BuildPrefabFolderTree();
+
+	/** node.path 폴더의 하위 폴더를 이름순으로 채우고 하위 폴더도 같은 방식으로 채운다. 링크와 junction은 넣지 않는다. */
+	static void ReadPrefabFolderChildren(PrefabFolderNode& node);
+
+	/** node와 펼쳐진 하위 폴더를 그리고, 클릭한 폴더를 createPrefabFolder로 고른다. reveal이면 고른 폴더의 위쪽을 펼치고 그 줄로 스크롤한다. */
+	void DrawPrefabFolderNode(const PrefabFolderNode& node, bool reveal);
 
 	/**
 	 * 순회가 끝난 뒤 남은 부모 바꾸기 요청을 적용한다. 거절되면 이유를 로그로 남긴다.
@@ -175,6 +201,13 @@ private:
 	// 널 종료 UTF-8 파일 이름이다. 확장자는 붙이지 않는다.
 	std::array<char, 128> prefabNameBuffer{};
 	std::optional<HierarchyCreatePrefabRequest> createPrefabRequest;
+	// 호출자가 알려 준 처음 고를 폴더다. 창을 열 때 createPrefabFolder로 옮긴다.
+	std::string defaultPrefabFolder;
+	// 창에서 고른 저장소 기준 저장 폴더다. 창이 열려 있는 동안 유지한다.
+	std::string createPrefabFolder;
+	// 창이 열릴 때 한 번 읽는다. 매 프레임 디스크를 읽지 않기 위해서다.
+	PrefabFolderNode prefabFolderTree;
+
 	std::optional<ReparentRequest> reparentRequest;
 	std::optional<FolderMoveRequest> folderMoveRequest;
 	std::optional<FolderRenameRequest> folderRenameRequest;
