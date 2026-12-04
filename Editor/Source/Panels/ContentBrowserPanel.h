@@ -141,8 +141,8 @@ private:
 	void PrepareThumbnail(const ContentBrowserEntry& entry, Thumbnail& thumbnail) const;
 	void ClearThumbnails();
 
-	/** 현재 목록 항목의 실제 파일 경로를 검사한다. 성공 시에만 outFile을 갱신한다. */
-	bool ResolveEntryFile(const ContentBrowserEntry& entry, std::filesystem::path& outFile, std::error_code& outError) const;
+	/** 저장소 기준 UTF-8 상대 경로의 파일을 검사한다. 부모 폴더가 Content 안이고 링크가 아닌 일반 파일일 때만 성공하며 outFile을 갱신한다. */
+	bool ResolveFile(std::string_view relativePath, std::filesystem::path& outFile, std::error_code& outError) const;
 
 	/**
 	 * 이동 버튼, Breadcrumb, 검색과 새로고침을 한 줄에 배치한다.
@@ -190,6 +190,9 @@ private:
 	 */
 	bool MatchesSearch(const ContentBrowserEntry& entry) const;
 
+	/** relativePath 폴더와 그 아래 모든 폴더에서 검색어에 맞는 파일과 폴더를 outEntries에 더한다. 읽지 못한 폴더는 건너뛴다. */
+	void CollectSearchResults(std::string_view relativePath, std::vector<ContentBrowserEntry>& outEntries);
+
 	/**
 	 * 콘텐츠 항목 하나를 지정한 너비의 타일로 그린다. tileWidth는 여백 합계인 12보다 커야 한다.
 	 * 유효한 ImGui 프레임과 콘텐츠 영역 내부에서 호출한다.
@@ -200,9 +203,9 @@ private:
 	std::error_code DrawEntryTile(const ContentBrowserEntry& entry, float tileWidth, std::string& outRequestedDirectory);
 
 	/**
-	 * 현재 폴더의 직계 항목을 검색어로 필터링해 타일 그리드로 표시한다.
+	 * 검색어가 없으면 현재 폴더의 직계 항목을, 있으면 현재 폴더 아래 전체의 검색 결과를 타일 그리드로 표시한다.
 	 * 유효한 ImGui 프레임과 콘텐츠 영역 내부에서 호출한다.
-	 * 영역 너비에 맞춰 열 개수를 계산하며, 폴더 이동은 순회 종료 후 수행한다.
+	 * 영역 너비에 맞춰 열 개수를 계산하며, 폴더 이동은 순회 종료 후 수행한다. 검색 결과의 폴더로 들어가면 검색어를 비운다.
 	 * 파일 선택 또는 폴더 이동 실패 시 오류를 반환한다.
 	 */
 	std::error_code DrawContentGrid();
@@ -353,7 +356,7 @@ private:
 	void RecordCurrentDirectory();
 
 	/**
-	 * 현재 목록에 있는 파일을 선택한다. 폴더는 선택하지 않는다.
+	 * 현재 폴더 아래에 있는 파일을 선택한다. 검색 결과처럼 하위 폴더의 파일도 선택할 수 있다. 폴더는 선택하지 않는다.
 	 * relativePath는 저장소 기준 UTF-8 상대 경로다.
 	 * outError는 오류가 없는 상태로 전달한다.
 	 * 실제 파일과 부모 경로를 검사하며 reparse point는 허용하지 않는다.
@@ -362,7 +365,7 @@ private:
 	bool SelectFile(std::string_view relativePath, std::error_code& outError);
 
 	/**
-	 * 선택한 파일이 현재 목록에 있고 실제로 접근 가능한 일반 파일인지 확인한다.
+	 * 선택한 파일이 현재 폴더 아래에 있고 실제로 접근 가능한 일반 파일인지 확인한다.
 	 * 삭제, 이동, 접근 오류 또는 reparse point 검사 실패 시 선택을 해제한다.
 	 * 선택이 없으면 아무 작업도 하지 않는다.
 	 */

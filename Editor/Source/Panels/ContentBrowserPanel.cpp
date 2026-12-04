@@ -311,6 +311,27 @@ namespace
 		// 알 수 없는 유형도 일반 파일로 표시한다.
 		return "File";
 	}
+
+	/**
+	 * 콘텐츠 항목의 유형 아이콘 글자(UTF-8)를 반환한다.
+	 * Font Awesome이 기본 폰트에 합쳐져 있어야 보인다. 반환 문자열은 문자열 리터럴이다.
+	 */
+	const char* GetEntryTypeIcon(ContentBrowserEntryType type)
+	{
+		switch (type)
+		{
+		case ContentBrowserEntryType::Folder: return "\xEF\x81\xBB"; // U+F07B folder
+		case ContentBrowserEntryType::Model: return "\xEF\x86\xB2";  // U+F1B2 cube
+		case ContentBrowserEntryType::Prefab: return "\xEF\x86\xB3"; // U+F1B3 cubes
+		case ContentBrowserEntryType::Map: return "\xEF\x89\xB9";    // U+F279 map
+		case ContentBrowserEntryType::Image: return "\xEF\x80\xBE";  // U+F03E image
+		case ContentBrowserEntryType::Binary: return "\xEF\x87\x86"; // U+F1C6 file-zipper
+		case ContentBrowserEntryType::File: return "\xEF\x85\x9B";   // U+F15B file
+		}
+
+		// 알 수 없는 유형도 일반 파일로 표시한다.
+		return "\xEF\x85\x9B";
+	}
 }
 
 bool ContentBrowserPanel::Initialize()
@@ -722,6 +743,21 @@ bool ContentBrowserPanel::MatchesSearch(const ContentBrowserEntry& entry) const
 	return name.find(query) != std::string::npos;
 }
 
+void ContentBrowserPanel::CollectSearchResults(std::string_view relativePath, std::vector<ContentBrowserEntry>& outEntries)
+{
+	// 캐시에 폴더가 추가되어도 unordered_map 원소의 참조는 유지되므로 순회 중 재귀 호출이 안전하다.
+	const ContentBrowserDirectoryCache& cache = GetDirectoryEntries(relativePath);
+	if (cache.error) { return; }
+
+	for (const ContentBrowserEntry& entry : cache.entries)
+	{
+		if (MatchesSearch(entry)) { outEntries.push_back(entry); }
+
+		// ReadDirectory가 링크를 제외하므로 폴더가 서로를 가리켜 끝없이 도는 일은 없다.
+		if (entry.type == ContentBrowserEntryType::Folder) { CollectSearchResults(entry.relativePath, outEntries); }
+	}
+}
+
 const ContentBrowserPanel::Thumbnail* ContentBrowserPanel::FindOrPrepareThumbnail(const ContentBrowserEntry& entry)
 {
 	if (shouldClearThumbnails) { return nullptr; }
@@ -745,7 +781,7 @@ void ContentBrowserPanel::PrepareThumbnail(const ContentBrowserEntry& entry, Thu
 {
 	std::filesystem::path filePath;
 	std::error_code error;
-	if (!ResolveEntryFile(entry, filePath, error)) { return; }
+	if (!ResolveFile(entry.relativePath, filePath, error)) { return; }
 
 	Image original;
 	if (!ImageLoader::LoadImageFile(filePath, original)) { return; }
@@ -857,6 +893,9 @@ std::error_code ContentBrowserPanel::DrawEntryTile(const ContentBrowserEntry& en
 		}
 	}
 
+	// 타일에는 아이콘만 그리므로 유형 이름을 알리고, 검색 결과의 같은 이름 항목을 구별하도록 전체 경로를 함께 보여 준다.
+	ImGui::SetItemTooltip("%s\n%s", GetEntryTypeLabel(entry.type), entry.relativePath.c_str());
+
 	// glTF 모델도 LoadPrefab이 그대로 Prefab으로 만들므로 Prefab 파일처럼 뷰포트에 놓을 수 있다.
 	const bool canPlace = entry.type == ContentBrowserEntryType::Prefab || entry.type == ContentBrowserEntryType::Model;
 	if (canPlace && ImGui::BeginDragDropSource())
@@ -878,10 +917,9 @@ std::error_code ContentBrowserPanel::DrawEntryTile(const ContentBrowserEntry& en
 	}
 
 	const Hakko::DataHub::TexID textureID = thumbnail != nullptr ? Hakko::DataHub::GetTexId(thumbnail->textureName) : 0;
-	std::string text;
+	constexpr float thumbnailHeight = 42.0f;
 	if (textureID != 0)
 	{
-		constexpr float thumbnailHeight = 42.0f;
 		const float availableWidth = tileWidth - 12.0f;
 		const float imageWidth = static_cast<float>(thumbnail->width);
 		const float imageHeight = static_cast<float>(thumbnail->height);
@@ -890,16 +928,20 @@ std::error_code ContentBrowserPanel::DrawEntryTile(const ContentBrowserEntry& en
 		const ImVec2 imageMin(tilePosition.x + (tileWidth - imageSize.x) * 0.5f, textPosition.y + (thumbnailHeight - imageSize.y) * 0.5f);
 		const ImVec2 imageMax(imageMin.x + imageSize.x, imageMin.y + imageSize.y);
 		drawList->AddImage(static_cast<ImTextureID>(textureID), imageMin, imageMax);
-		textPosition.y += thumbnailHeight + 4.0f;
 	}
 	else
 	{
-		text = GetEntryTypeLabel(entry.type);
-		text += "\n";
+		// 썸네일이 없거나 아직 읽지 않았으면 같은 자리에 유형 아이콘을 그린다.
+		constexpr float iconSize = 32.0f;
+		const char* icon = GetEntryTypeIcon(entry.type);
+		const ImVec2 iconExtent = ImGui::GetFont()->CalcTextSizeA(iconSize, FLT_MAX, 0.0f, icon);
+		const ImVec2 iconPosition(tilePosition.x + (tileWidth - iconExtent.x) * 0.5f, textPosition.y + (thumbnailHeight - iconExtent.y) * 0.5f);
+		drawList->AddText(ImGui::GetFont(), iconSize, iconPosition, ImGui::GetColorU32(ImGuiCol_Text), icon);
 	}
+	textPosition.y += thumbnailHeight + 4.0f;
 
 	// 이름에 ## 같은 문자가 있어도 그대로 표시하도록 버튼 라벨과 분리한다.
-	text += entry.name;
+	const std::string& text = entry.name;
 
 	// 긴 이름은 타일 안에서 줄바꿈하고 타일 밖으로 그리지 않는다.
 	drawList->PushClipRect(tilePosition, tileEnd, true);
@@ -942,10 +984,13 @@ std::error_code ContentBrowserPanel::DrawContentGrid()
 	int visibleCount = 0;
 	std::string requestedDirectory;
 
-	for (const ContentBrowserEntry& entry : currentEntries)
-	{
-		if (!MatchesSearch(entry)) { continue; }
+	// 검색어가 있으면 하위 폴더까지 모은 결과를 그린다. 아래의 폴더 이동이 캐시를 바꾸므로 참조가 아닌 복사본으로 둔다.
+	const bool isSearching = searchText[0] != '\0';
+	std::vector<ContentBrowserEntry> searchResults;
+	if (isSearching) { CollectSearchResults(currentDirectory, searchResults); }
 
+	for (const ContentBrowserEntry& entry : isSearching ? searchResults : currentEntries)
+	{
 		if (column > 0)
 		{
 			ImGui::SameLine();
@@ -977,7 +1022,9 @@ std::error_code ContentBrowserPanel::DrawContentGrid()
 	if (!requestedDirectory.empty())
 	{
 		std::error_code navigationError;
-		NavigateTo(requestedDirectory, navigationError, true);
+
+		// 검색 결과의 폴더로 들어가면 그 폴더의 전체 내용을 보여 주도록 검색어를 비운다.
+		if (NavigateTo(requestedDirectory, navigationError, true) && isSearching) { searchText[0] = '\0'; }
 
 		if (!error)
 		{
@@ -1693,14 +1740,18 @@ void ContentBrowserPanel::RecordCurrentDirectory()
 	historyIndex = history.size() - 1;
 }
 
-bool ContentBrowserPanel::ResolveEntryFile(const ContentBrowserEntry& entry, std::filesystem::path& outFile, std::error_code& outError) const
+bool ContentBrowserPanel::ResolveFile(std::string_view relativePath, std::filesystem::path& outFile, std::error_code& outError) const
 {
-	// 캐시된 목록과 별개로 현재 부모 폴더가 여전히 탐색 가능한지 확인한다.
-	std::filesystem::path directory;
-	if (!ResolveDirectory(currentDirectory, directory, outError)) { return false; }
+	// 검색 결과는 하위 폴더에서도 오므로 현재 폴더가 아니라 파일 자신의 부모 폴더를 검사한다.
+	const std::u8string pathUtf8(relativePath.begin(), relativePath.end());
+	const std::filesystem::path requestedPath(pathUtf8);
+	const std::u8string parentUtf8 = requestedPath.parent_path().generic_u8string();
+	const std::string parent(parentUtf8.begin(), parentUtf8.end());
 
-	const std::u8string nameUtf8(entry.name.begin(), entry.name.end());
-	std::filesystem::path filePath = directory / std::filesystem::path(nameUtf8);
+	std::filesystem::path directory;
+	if (!ResolveDirectory(parent, directory, outError)) { return false; }
+
+	std::filesystem::path filePath = directory / requestedPath.filename();
 	const DWORD attributes = GetFileAttributesW(filePath.c_str());
 
 	if (attributes == INVALID_FILE_ATTRIBUTES)
@@ -1732,23 +1783,22 @@ bool ContentBrowserPanel::ResolveEntryFile(const ContentBrowserEntry& entry, std
 
 bool ContentBrowserPanel::SelectFile(std::string_view relativePath, std::error_code& outError)
 {
-	const std::string key = Paths::MakeAssetKey(relativePath);
+	// 현재 폴더 아래의 파일만 선택한다. 검색 결과는 하위 폴더에서도 온다.
+	std::string directoryKey = Paths::MakeAssetKey(currentDirectory);
+	if (directoryKey.empty() || directoryKey.back() != '/') { directoryKey += '/'; }
 
-	for (const ContentBrowserEntry& entry : currentEntries)
+	if (!Paths::MakeAssetKey(relativePath).starts_with(directoryKey))
 	{
-		if (entry.type == ContentBrowserEntryType::Folder) { continue; }
-		if (Paths::MakeAssetKey(entry.relativePath) != key) { continue; }
-
-		std::filesystem::path filePath;
-		if (!ResolveEntryFile(entry, filePath, outError)) { return false; }
-
-		// 입력 표기 대신 목록에 보관한 파일 경로를 선택 상태로 저장한다.
-		selectedFilePath = entry.relativePath;
-		return true;
+		outError = std::make_error_code(std::errc::invalid_argument);
+		return false;
 	}
 
-	outError = std::make_error_code(std::errc::invalid_argument);
-	return false;
+	// 실제 파일, 링크 여부와 Content 밖 경로는 ResolveFile이 검사한다.
+	std::filesystem::path filePath;
+	if (!ResolveFile(relativePath, filePath, outError)) { return false; }
+
+	selectedFilePath = relativePath;
+	return true;
 }
 
 void ContentBrowserPanel::ValidateSelection()
@@ -1757,7 +1807,7 @@ void ContentBrowserPanel::ValidateSelection()
 
 	std::error_code error;
 
-	// 기존 선택 함수를 재사용해 목록 소속, 부모 경로와 실제 파일을 검사한다.
+	// 기존 선택 함수를 재사용해 현재 폴더 소속, 부모 경로와 실제 파일을 검사한다.
 	if (!SelectFile(selectedFilePath, error))
 	{
 		selectedFilePath.clear();
