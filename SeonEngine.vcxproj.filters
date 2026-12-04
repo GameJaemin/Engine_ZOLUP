@@ -307,6 +307,9 @@
     <ClCompile Include="Engine\Source\Component\CapsuleColliderComponent.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Component\KinematicCapsuleComponent.cpp">
+      <Filter>Engine\Source\Component</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Component\CameraComponent.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
@@ -691,6 +694,9 @@
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Component\CapsuleColliderComponent.h">
+      <Filter>Engine\Source\Component</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Component\KinematicCapsuleComponent.h">
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Component\CameraComponent.h">

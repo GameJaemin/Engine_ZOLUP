@@ -39,6 +39,7 @@ public:
 	 * 부모 배율이 축마다 다르고 자식이 회전해 월드 행렬이 기울어지면 모양은 근삿값이 된다.
 	 * 정의된 채널에 대한 응답 중 가장 강한 값이 Block이면 정적 바디, Overlap이면 센서 바디를 만들고 Ignore면 바디를 두지 않는다.
 	 * 시뮬레이션이 켜진 RigidBodyComponent가 있으면 응답과 상관없이 동적 바디가 쓰인다.
+	 * 그렇지 않고 UsesKinematicBody가 true면 응답과 상관없이 Kinematic 바디를 만들고, 모양이 바뀔 때만 다시 만든다.
 	 */
 	[[nodiscard]] bool SyncStaticBody();
 
@@ -53,7 +54,10 @@ public:
 	PhysicsBodySettings MakeBodySettings(const Transform& bodyTransform) const;
 
 	/** 이 컴포넌트가 등록한 정적 바디나 센서 바디가 있는지 반환한다. */
-	bool HasStaticBody() const { return registeredBodyID.has_value() && registeredBodyKind != PhysicsBodyKind::Dynamic; }
+	bool HasStaticBody() const
+	{
+		return registeredBodyID.has_value() && (registeredBodyKind == PhysicsBodyKind::Static || registeredBodyKind == PhysicsBodyKind::Sensor);
+	}
 
 	/** 이 컴포넌트가 등록한 동적 바디가 있는지 반환한다. */
 	bool HasDynamicBody() const { return registeredBodyID.has_value() && registeredBodyKind == PhysicsBodyKind::Dynamic; }
@@ -114,6 +118,7 @@ public:
 
 	/**
 	 * 다른 콜라이더와 막는 접촉이 있는 동안 물리 갱신마다 실행할 함수를 추가한다. 여러 개를 추가하면 추가 순서로 실행한다.
+	 * Kinematic 바디는 Move에서 부딪힐 때마다 기록해 그 프레임의 물리 갱신 끝에 실행한다.
 	 * 빈 함수는 추가하지 않고 false를 반환한다. Hit 알림을 받는 함수 안에서는 호출하지 않는다.
 	 */
 	bool BindHit(std::function<void(const HitInfo&)> callback);
@@ -127,6 +132,15 @@ public:
 protected:
 	/** 객체 배율 scale을 적용한 이 콜라이더의 모양과, 객체 원점에서 모양 중심까지의 거리를 반환한다. */
 	virtual PhysicsShapeSettings MakeScaledShape(const Vector3& scale) const = 0;
+
+	/** true면 정적 바디나 센서 바디 대신 코드가 옮기는 Kinematic 바디를 쓴다. */
+	virtual bool UsesKinematicBody() const { return false; }
+
+	/**
+	 * Kinematic 바디를 velocity(cm/s)로 deltaTime(초)만큼 옮기고 결과 위치를 객체 Transform에 쓴다. 회전과 배율은 유지한다.
+	 * 루트 객체가 아니거나 Kinematic 바디를 만들 수 없거나 입력이 유효하지 않으면 nullopt다.
+	 */
+	std::optional<PhysicsMoveResult> MoveKinematicBody(const Vector3& velocityCmPerSecond, float deltaTime, const PhysicsMoveSettings& settings);
 
 private:
 	/** 정의된 채널에 대한 응답 중 가장 강한 값을 반환한다. */

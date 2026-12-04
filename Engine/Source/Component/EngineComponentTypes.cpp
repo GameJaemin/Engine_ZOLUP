@@ -13,6 +13,7 @@
 #include "Component/ExponentialHeightFogComponent.h"
 #include "Component/GravityComponent.h"
 #include "Component/InputComponent.h"
+#include "Component/KinematicCapsuleComponent.h"
 #include "Component/LightComponent.h"
 #include "Component/PointLightComponent.h"
 #include "Component/PrefabInstanceComponent.h"
@@ -295,6 +296,11 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	// 반지름과 중심에서 끝까지(반구 포함)의 거리다. setter가 서로의 값을 고치지 않아 읽는 순서와 상관없다.
 	if (!registry.AddField<CapsuleColliderComponent>("radius", &CapsuleColliderComponent::GetRadius, &CapsuleColliderComponent::SetRadius, { .displayName = "Radius (cm)", .dragSpeed = 1.0f, .minValue = 0.1f, .maxValue = FLT_MAX })) { return false; }
 	if (!registry.AddField<CapsuleColliderComponent>("halfHeight", &CapsuleColliderComponent::GetHalfHeight, &CapsuleColliderComponent::SetHalfHeight, { .displayName = "Half Height (cm)", .dragSpeed = 1.0f, .minValue = 0.1f, .maxValue = FLT_MAX })) { return false; }
+
+	if (registry.Register<KinematicCapsuleComponent, CapsuleColliderComponent>("KinematicCapsuleComponent", { .description = "코드가 Move로 옮기고 벽과 바닥에 막히는 캡슐 콜라이더다. 중력은 호출하는 쪽이 속도에 넣는다." }) == nullptr) { return false; }
+	if (!registry.AddField<KinematicCapsuleComponent>("maxSlopeAngle", &KinematicCapsuleComponent::GetMaxSlopeAngle, &KinematicCapsuleComponent::SetMaxSlopeAngle, { .displayName = "Max Slope Angle (deg)", .dragSpeed = 0.5f, .minValue = 0.0f, .maxValue = 90.0f })) { return false; }
+	if (!registry.AddField<KinematicCapsuleComponent>("maxStepHeight", &KinematicCapsuleComponent::GetMaxStepHeight, &KinematicCapsuleComponent::SetMaxStepHeight, { .displayName = "Max Step Height (cm)", .dragSpeed = 1.0f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
+	if (!registry.AddField<KinematicCapsuleComponent>("stickToFloorDistance", &KinematicCapsuleComponent::GetStickToFloorDistance, &KinematicCapsuleComponent::SetStickToFloorDistance, { .displayName = "Stick To Floor Distance (cm)", .dragSpeed = 1.0f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
 
 	if (registry.Register<RigidBodyComponent, Component>("RigidBodyComponent", { .description = "같은 객체의 콜라이더를 동적 바디로 물리 시뮬레이션한다. 콜라이더가 함께 있어야 한다." }) == nullptr) { return false; }
 	if (!registry.AddField<RigidBodyComponent>("simulatePhysics", &RigidBodyComponent::IsSimulatingPhysics, &RigidBodyComponent::SetSimulatePhysics, { .displayName = "Simulate Physics" })) { return false; }
