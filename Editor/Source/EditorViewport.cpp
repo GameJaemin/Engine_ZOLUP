@@ -21,9 +21,10 @@ namespace
 	constexpr float FocusTransitionSeconds = 0.25f;
 }
 
-EditorViewport::EditorViewport(const EditorSelection& inSelection, const EditorVisibility& inVisibility)
+EditorViewport::EditorViewport(const EditorSelection& inSelection, const EditorVisibility& inVisibility, int index)
 	: selection(inSelection)
 	, visibility(inVisibility)
+	, renderTargetName(L"Editor.SceneViewport" + std::to_wstring(index + 1))
 {
 	SetRenderTarget(&renderTarget);
 }
@@ -166,7 +167,7 @@ bool EditorViewport::PrepareRenderTarget(std::uint32_t width, std::uint32_t heig
 {
 	if (renderTarget.GetName().empty())
 	{
-		shouldRenderScene = renderTarget.Initialize(RenderTargetName, width, height);
+		shouldRenderScene = renderTarget.Initialize(renderTargetName, width, height);
 	}
 	else
 	{

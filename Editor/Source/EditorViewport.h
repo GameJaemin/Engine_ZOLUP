@@ -9,6 +9,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <string>
 
 class EditorSelection;
 class EditorVisibility;
@@ -18,8 +19,11 @@ class InputState;
 class EditorViewport final : public Viewport
 {
 public:
-	/** 자기 렌더 타깃을 출력 대상으로 지정한다. inSelection과 inVisibility는 이 뷰포트보다 오래 살아야 한다. */
-	EditorViewport(const EditorSelection& inSelection, const EditorVisibility& inVisibility);
+	/**
+	 * 자기 렌더 타깃을 출력 대상으로 지정한다. inSelection과 inVisibility는 이 뷰포트보다 오래 살아야 한다.
+	 * index는 0부터인 창 번호이며 렌더 타깃 등록 이름을 창마다 다르게 만든다.
+	 */
+	EditorViewport(const EditorSelection& inSelection, const EditorVisibility& inVisibility, int index);
 
 	/** 패널이 이번 프레임에 렌더 타깃을 준비했을 때만 에디터 카메라, 선택 외곽선 및 에디터 숨김 객체로 채운다. */
 	bool BuildSceneView(SceneView& view) override;
@@ -77,6 +81,8 @@ public:
 	void ResetPanelFrameState();
 	/** 패널이 그릴 때마다 포커스를 가졌는지 알린다. */
 	void SetPanelFocused(bool focused) { isPanelFocused = focused; }
+	/** 패널이 이번 프레임에 그릴 때 포커스를 가졌으면 true다. ResetPanelFrameState가 비운다. */
+	bool IsPanelFocused() const { return isPanelFocused; }
 	/** 패널이 그릴 때마다 마우스가 장면 이미지 위에 있어 휠을 받을 수 있는지 알린다. */
 	void SetImageHovered(bool hovered) { isImageHovered = hovered; }
 	/** DataHub 초기화 후 양수인 픽셀 크기로 호출한다. true는 준비 요청 접수를 뜻한다. */
@@ -85,8 +91,8 @@ public:
 	bool ShutdownRenderTarget();
 
 private:
-	// 현재 단일 에디터 뷰포트가 사용하는 등록 이름이다.
-	static constexpr const wchar_t* RenderTargetName = L"Editor.SceneViewport";
+	// 렌더 타깃 등록 이름이다. 창 번호를 붙여 창끼리 겹치지 않게 한다.
+	std::wstring renderTargetName;
 
 	// 기반 Viewport의 출력 대상으로 지정한 렌더 타깃이다.
 	TextureRenderTarget2D renderTarget;
