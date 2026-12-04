@@ -79,7 +79,7 @@ namespace
 	{
 		const std::shared_ptr<const Asset>& current = edited.GetAsset();
 		// 이름 없는 메시도 있으므로 경로를 함께 보여 준다.
-		const std::string label = current == nullptr ? std::string("None") : std::format("{} ({})", current->GetName(), current->GetPath());
+		const std::string label = current == nullptr ? std::string("없음") : std::format("{} ({})", current->GetName(), current->GetPath());
 
 		if (ImGui::Button(label.c_str(), ImVec2(-FLT_MIN, 0.0f)))
 		{
@@ -94,7 +94,7 @@ namespace
 
 		bool changed = false;
 		// 팝업 안의 Selectable은 누르면 팝업을 닫는다(ImGui 기본 동작).
-		if (ImGui::Selectable("None", current == nullptr))
+		if (ImGui::Selectable("없음", current == nullptr))
 		{
 			edited = AssetReference(std::shared_ptr<const StaticMesh>());
 			changed = true;
@@ -125,7 +125,7 @@ namespace
 
 			if (model == nullptr)
 			{
-				ImGui::TextDisabled("Failed to load");
+				ImGui::TextDisabled("불러오지 못했습니다.");
 			}
 			else
 			{
@@ -152,7 +152,7 @@ namespace
 	bool PickTextureCube(AssetReference& edited)
 	{
 		const std::shared_ptr<const Asset>& current = edited.GetAsset();
-		const std::string label = current == nullptr ? std::string("None") : std::format("{} ({})", current->GetName(), current->GetPath());
+		const std::string label = current == nullptr ? std::string("없음") : std::format("{} ({})", current->GetName(), current->GetPath());
 
 		if (ImGui::Button(label.c_str(), ImVec2(-FLT_MIN, 0.0f)))
 		{
@@ -165,7 +165,7 @@ namespace
 		if (!ImGui::BeginPopup(PopupID)) { return false; }
 
 		bool changed = false;
-		if (ImGui::Selectable("None", current == nullptr))
+		if (ImGui::Selectable("없음", current == nullptr))
 		{
 			edited = AssetReference(std::shared_ptr<const TextureCube>());
 			changed = true;
@@ -195,6 +195,6 @@ bool PickAsset(AssetReference& edited)
 	if (edited.GetType() == typeid(TextureCube)) { return PickTextureCube(edited); }
 
 	// 아직 고르는 창이 없는 타입은 지정 여부만 읽기 전용으로 보여 준다.
-	ImGui::TextDisabled("%s", edited.GetAsset() != nullptr ? "Assigned" : "None");
+	ImGui::TextDisabled("%s", edited.GetAsset() != nullptr ? "할당됨" : "없음");
 	return false;
 }

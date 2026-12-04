@@ -27,9 +27,9 @@ namespace
 	constexpr std::size_t BytesPerPixel = 4;
 
 	// ###뒤만 ID로 쓰므로 제목이 바뀌어도 같은 창이다.
-	constexpr const char* CreateFolderPopupTitle = "New Folder###ContentCreate";
-	constexpr const char* CreateMapPopupTitle = "New Map###ContentCreate";
-	constexpr const char* ImportPopupTitle = "Replace Files?###ContentImport";
+	constexpr const char* CreateFolderPopupTitle = "새 폴더###ContentCreate";
+	constexpr const char* CreateMapPopupTitle = "새 맵###ContentCreate";
+	constexpr const char* ImportPopupTitle = "파일을 덮어쓰시겠습니까?###ContentImport";
 
 	/** 경로의 폴더 구간 중 Maps가 있으면 true를 반환한다. 맵 분류와 New Map 메뉴가 같은 규칙을 쓴다. */
 	bool HasMapsFolder(const std::filesystem::path& directory)
@@ -429,7 +429,8 @@ void ContentBrowserPanel::Draw(const FileDragState& fileDrag)
 		}
 
 		// 트리와 타일의 입력 처리 후 선택 상태를 표시한다.
-		ImGui::Text("Selected: %s", selectedFilePath.empty() ? "(none)" : selectedFilePath.c_str());
+		if (selectedFilePath.empty()) { ImGui::TextUnformatted("선택 항목 없음"); }
+		else { ImGui::Text("선택: %s", selectedFilePath.c_str()); }
 
 		// 우클릭 메뉴는 자식 영역 안에 있으므로, 이름 창은 오류 팝업과 같은 창 단계에서 연다.
 		const std::error_code createError = DrawCreatePopup();
@@ -462,9 +463,9 @@ void ContentBrowserPanel::Draw(const FileDragState& fileDrag)
 		// 상세 오류를 보관하지 않고 작업 실패 사실만 표시한다.
 		if (ImGui::BeginPopup("Content Browser Error"))
 		{
-			ImGui::TextUnformatted("Could not complete the content browser operation.");
+			ImGui::TextUnformatted("콘텐츠 브라우저 작업을 완료할 수 없습니다.");
 
-			if (ImGui::Button("Close"))
+			if (ImGui::Button("닫기"))
 			{
 				ImGui::CloseCurrentPopup();
 			}
@@ -561,7 +562,7 @@ std::error_code ContentBrowserPanel::DrawNavigationButtons()
 
 	// Content 루트에서는 상위 폴더 이동 버튼을 비활성화한다.
 	ImGui::BeginDisabled(!CanGoUp());
-	if (ImGui::Button("Up"))
+	if (ImGui::Button("상위 폴더"))
 	{
 		GoUp(error);
 	}
@@ -577,7 +578,7 @@ std::error_code ContentBrowserPanel::DrawRefreshButton()
 	// 다시 조회할 현재 폴더가 있을 때만 버튼 입력을 허용한다.
 	ImGui::BeginDisabled(currentDirectory.empty());
 
-	if (ImGui::Button("Refresh"))
+	if (ImGui::Button("새로 고침"))
 	{
 		Refresh(error);
 	}
@@ -593,7 +594,7 @@ std::error_code ContentBrowserPanel::DrawBreadcrumb()
 
 	if (currentDirectory.empty())
 	{
-		ImGui::TextUnformatted("(none)");
+		ImGui::TextUnformatted("선택한 폴더 없음");
 		return error;
 	}
 
@@ -660,7 +661,7 @@ void ContentBrowserPanel::DrawSearchInput()
 	// 툴바 전체 배치를 구성하기 전까지 사용할 입력창 너비다.
 	ImGui::SetNextItemWidth(200.0f);
 
-	ImGui::InputTextWithHint("##ContentSearch", "Search...", searchText.data(), searchText.size());
+	ImGui::InputTextWithHint("##ContentSearch", "검색...", searchText.data(), searchText.size());
 }
 
 bool ContentBrowserPanel::MatchesSearch(const ContentBrowserEntry& entry) const
@@ -886,7 +887,7 @@ std::error_code ContentBrowserPanel::DrawContentGrid()
 
 	if (currentDirectory.empty())
 	{
-		ImGui::TextUnformatted("No folder selected.");
+		ImGui::TextUnformatted("선택한 폴더가 없습니다.");
 		return error;
 	}
 
@@ -939,7 +940,7 @@ std::error_code ContentBrowserPanel::DrawContentGrid()
 
 	if (visibleCount == 0)
 	{
-		ImGui::TextUnformatted(currentEntries.empty() ? "This folder is empty." : "No matching items.");
+		ImGui::TextUnformatted(currentEntries.empty() ? "이 폴더는 비어 있습니다." : "검색 결과가 없습니다.");
 	}
 
 	// NavigateTo가 현재 목록을 교체하므로 항목 순회가 끝난 뒤 호출한다.
@@ -998,7 +999,7 @@ void ContentBrowserPanel::DrawFolderNode(std::string_view relativePath, std::str
 
 		if (cache.error)
 		{
-			ImGui::TextDisabled("Unable to read this folder.");
+			ImGui::TextDisabled("이 폴더를 읽을 수 없습니다.");
 		}
 		else
 		{
@@ -1021,19 +1022,19 @@ void ContentBrowserPanel::DrawContentContextMenu()
 	// 타일 위 우클릭은 나중에 붙일 항목 메뉴를 위해 비워 둔다.
 	if (!ImGui::BeginPopupContextWindow("ContentContextMenu", ImGuiPopupFlags_MouseButtonRight | ImGuiPopupFlags_NoOpenOverItems)) { return; }
 
-	if (ImGui::MenuItem("New Folder..."))
+	if (ImGui::MenuItem("새 폴더..."))
 	{
 		createPopupRequest = ContentBrowserCreateKind::Folder;
 	}
 
 	const std::u8string directoryUtf8(currentDirectory.begin(), currentDirectory.end());
 	const bool canCreateMap = HasMapsFolder(std::filesystem::path(directoryUtf8));
-	if (ImGui::MenuItem("New Map...", nullptr, false, canCreateMap))
+	if (ImGui::MenuItem("새 맵...", nullptr, false, canCreateMap))
 	{
 		createPopupRequest = ContentBrowserCreateKind::Map;
 	}
 	// Maps 밖의 .json은 맵으로 분류되지 않아 만든 맵을 열 수 없으므로 막는다.
-	if (!canCreateMap) { ImGui::SetItemTooltip("Maps can only be created inside a Maps folder."); }
+	if (!canCreateMap) { ImGui::SetItemTooltip("맵은 Maps 폴더 안에서만 만들 수 있습니다."); }
 
 	ImGui::EndPopup();
 }
@@ -1057,7 +1058,7 @@ std::error_code ContentBrowserPanel::DrawCreatePopup()
 	if (!ImGui::BeginPopupModal(title, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) { return error; }
 
 	if (ImGui::IsWindowAppearing()) { ImGui::SetKeyboardFocusHere(); }
-	const bool enterPressed = ImGui::InputText("Name", createNameBuffer.data(), createNameBuffer.size(), ImGuiInputTextFlags_EnterReturnsTrue);
+	const bool enterPressed = ImGui::InputText("이름", createNameBuffer.data(), createNameBuffer.size(), ImGuiInputTextFlags_EnterReturnsTrue);
 
 	const std::string name = createNameBuffer.data();
 	const std::string relativePath = currentDirectory + "/" + MakeCreateFileName(createKind, name);
@@ -1068,20 +1069,20 @@ std::error_code ContentBrowserPanel::DrawCreatePopup()
 	{
 		const std::u8string relativePathUtf8(relativePath.begin(), relativePath.end());
 		std::error_code existsError;
-		if (std::filesystem::exists(rootDirectory / std::filesystem::path(relativePathUtf8), existsError)) { problem = "An item with this name already exists."; }
-		else if (existsError) { problem = "Could not check whether the item exists."; }
+		if (std::filesystem::exists(rootDirectory / std::filesystem::path(relativePathUtf8), existsError)) { problem = "같은 이름의 항목이 이미 있습니다."; }
+		else if (existsError) { problem = "같은 이름의 항목이 있는지 확인할 수 없습니다."; }
 	}
 	ImGui::TextDisabled("%s", problem != nullptr ? problem : relativePath.c_str());
 
 	ImGui::BeginDisabled(problem != nullptr);
-	if (ImGui::Button("Create") || (enterPressed && problem == nullptr))
+	if (ImGui::Button("만들기") || (enterPressed && problem == nullptr))
 	{
 		CreateEntry(createKind, name, error);
 		ImGui::CloseCurrentPopup();
 	}
 	ImGui::EndDisabled();
 	ImGui::SameLine();
-	if (ImGui::Button("Cancel") || ImGui::IsKeyPressed(ImGuiKey_Escape)) { ImGui::CloseCurrentPopup(); }
+	if (ImGui::Button("취소") || ImGui::IsKeyPressed(ImGuiKey_Escape)) { ImGui::CloseCurrentPopup(); }
 
 	ImGui::EndPopup();
 
@@ -1234,7 +1235,7 @@ std::error_code ContentBrowserPanel::DrawImportPopup()
 
 	if (!ImGui::BeginPopupModal(ImportPopupTitle, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) { return error; }
 
-	ImGui::Text("%zu of %zu items already exist in this folder:", pendingImport.conflictNames.size(), pendingImport.sourcePaths.size());
+	ImGui::Text("가져올 항목 %zu개 중 %zu개가 이 폴더에 이미 있습니다.", pendingImport.sourcePaths.size(), pendingImport.conflictNames.size());
 
 	// 이름이 많으면 창이 화면을 넘지 않도록 앞의 몇 개만 보여 준다.
 	constexpr std::size_t MaxListedNames = 8;
@@ -1244,23 +1245,23 @@ std::error_code ContentBrowserPanel::DrawImportPopup()
 	}
 	if (pendingImport.conflictNames.size() > MaxListedNames)
 	{
-		ImGui::TextDisabled("... and %zu more", pendingImport.conflictNames.size() - MaxListedNames);
+		ImGui::TextDisabled("외 %zu개", pendingImport.conflictNames.size() - MaxListedNames);
 	}
 
 	bool shouldClose = false;
-	if (ImGui::Button("Overwrite"))
+	if (ImGui::Button("덮어쓰기"))
 	{
 		ImportFiles(pendingImport.sourcePaths, pendingImport.directory, true, error);
 		shouldClose = true;
 	}
 	ImGui::SameLine();
-	if (ImGui::Button("Skip"))
+	if (ImGui::Button("건너뛰기"))
 	{
 		ImportFiles(pendingImport.sourcePaths, pendingImport.directory, false, error);
 		shouldClose = true;
 	}
 	ImGui::SameLine();
-	if (ImGui::Button("Cancel") || ImGui::IsKeyPressed(ImGuiKey_Escape)) { shouldClose = true; }
+	if (ImGui::Button("취소") || ImGui::IsKeyPressed(ImGuiKey_Escape)) { shouldClose = true; }
 
 	if (shouldClose)
 	{
@@ -1278,7 +1279,7 @@ std::error_code ContentBrowserPanel::DrawFolderTree()
 	std::error_code error;
 	std::string requestedDirectory;
 
-	ImGui::TextUnformatted("Folders");
+	ImGui::TextUnformatted("폴더");
 	ImGui::Separator();
 
 	// 표시 이름에도 Content를 포함해 실제 탐색 시작 위치를 명확히 한다.

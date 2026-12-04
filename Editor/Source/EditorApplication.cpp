@@ -778,30 +778,33 @@ void EditorApplication::DrawPlayToolbar()
 	if (ImGui::Begin(PlayToolbarWindowName, nullptr, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse))
 	{
 		const EditorPlayState state = worldSession->GetPlayState();
+		const bool isPaused = state == EditorPlayState::Paused;
+		const char* playLabel = isPaused ? "계속 실행###Play" : "실행###Play";
+		constexpr const char* PauseLabel = "일시 정지";
+		constexpr const char* StopLabel = "중지";
 
 		// 세 버튼 너비(글자 + 좌우 여백)와 사이 간격 두 개를 더해 가운데에서 시작한다. 창이 좁으면 왼쪽부터 그린다.
 		const ImGuiStyle& style = ImGui::GetStyle();
-		const float buttonsWidth = ImGui::CalcTextSize("Play").x + ImGui::CalcTextSize("Pause").x + ImGui::CalcTextSize("Stop").x
+		const float buttonsWidth = ImGui::CalcTextSize(playLabel, nullptr, true).x + ImGui::CalcTextSize(PauseLabel).x + ImGui::CalcTextSize(StopLabel).x
 			+ style.FramePadding.x * 6.0f + style.ItemSpacing.x * 2.0f;
 		const float offset = (ImGui::GetContentRegionAvail().x - buttonsWidth) * 0.5f;
 		if (offset > 0.0f) { ImGui::SetCursorPosX(ImGui::GetCursorPosX() + offset); }
 
-		// Paused에서는 Play가 Resume으로 동작한다.
 		ImGui::BeginDisabled(state == EditorPlayState::Playing);
-		if (ColoredButton("Play", ImVec4(0.20f, 0.55f, 0.25f, 1.0f)))
+		if (ColoredButton(playLabel, ImVec4(0.20f, 0.55f, 0.25f, 1.0f)))
 		{
-			playRequest = state == EditorPlayState::Paused ? EditorPlayRequest::Resume : EditorPlayRequest::Play;
+			playRequest = isPaused ? EditorPlayRequest::Resume : EditorPlayRequest::Play;
 		}
 		ImGui::EndDisabled();
 
 		ImGui::SameLine();
 		ImGui::BeginDisabled(state != EditorPlayState::Playing);
-		if (ColoredButton("Pause", ImVec4(0.70f, 0.50f, 0.15f, 1.0f))) { playRequest = EditorPlayRequest::Pause; }
+		if (ColoredButton(PauseLabel, ImVec4(0.70f, 0.50f, 0.15f, 1.0f))) { playRequest = EditorPlayRequest::Pause; }
 		ImGui::EndDisabled();
 
 		ImGui::SameLine();
 		ImGui::BeginDisabled(state == EditorPlayState::Editing);
-		if (ColoredButton("Stop", ImVec4(0.65f, 0.20f, 0.20f, 1.0f))) { playRequest = EditorPlayRequest::Stop; }
+		if (ColoredButton(StopLabel, ImVec4(0.65f, 0.20f, 0.20f, 1.0f))) { playRequest = EditorPlayRequest::Stop; }
 		ImGui::EndDisabled();
 	}
 	// Begin이 false를 반환해도 End는 항상 호출한다.
@@ -837,16 +840,16 @@ void EditorApplication::DrawMainMenuBar()
 		redoRequested = true;
 	}
 
-	if (ImGui::BeginMenu("File"))
+	if (ImGui::BeginMenu("파일"))
 	{
-		if (ImGui::MenuItem("Save", "Ctrl+S", false, canSave)) { saveRequested = true; }
+		if (ImGui::MenuItem("저장", "Ctrl+S", false, canSave)) { saveRequested = true; }
 		ImGui::EndMenu();
 	}
 
-	if (ImGui::BeginMenu("Edit"))
+	if (ImGui::BeginMenu("편집"))
 	{
-		if (ImGui::MenuItem("Undo", "Ctrl+Z", false, canUndo)) { undoRequested = true; }
-		if (ImGui::MenuItem("Redo", "Ctrl+Y", false, canRedo)) { redoRequested = true; }
+		if (ImGui::MenuItem("실행 취소", "Ctrl+Z", false, canUndo)) { undoRequested = true; }
+		if (ImGui::MenuItem("다시 실행", "Ctrl+Y", false, canRedo)) { redoRequested = true; }
 		ImGui::EndMenu();
 	}
 

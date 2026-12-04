@@ -519,16 +519,20 @@ void InspectorPanel::Draw(EditorSelection& selection)
 
 	// 편집 결과를 매 프레임 이름에 반영하고, 입력 항목의 편집 상태는 객체별 ImGui ID로 구분한다.
 	std::string name = selected->GetName();
-	if (ImGui::InputText("Name", &name))
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextUnformatted("이름");
+	ImGui::SameLine();
+	ImGui::SetNextItemWidth(-FLT_MIN);
+	if (ImGui::InputText("##이름", &name))
 	{
 		selected->SetName(name);
 		didModifyWorld = true;
 	}
 
 	const GameObject* parent = selected->GetParent();
-	ImGui::TextUnformatted("Parent");
+	ImGui::TextUnformatted("부모 오브젝트");
 	ImGui::SameLine();
-	ImGui::TextUnformatted(parent != nullptr ? parent->GetName().c_str() : "None");
+	ImGui::TextUnformatted(parent != nullptr ? parent->GetName().c_str() : "없음");
 
 	ImGui::SeparatorText("Components");
 
@@ -545,7 +549,7 @@ void InspectorPanel::Draw(EditorSelection& selection)
 		if (isOpen)
 		{
 			if (typeInfo == nullptr) { ImGui::TextDisabled("Unregistered component type"); }
-			else if (!HasVisibleFields(*typeInfo)) { ImGui::TextDisabled("No properties"); }
+			else if (!HasVisibleFields(*typeInfo)) { ImGui::TextDisabled("표시할 속성이 없습니다."); }
 			else { didModifyWorld |= EditFieldTable(*typeInfo, *component); }
 			didModifyWorld |= EditCollisionSettings(*component);
 			DrawCapturePreview(*component);
@@ -626,7 +630,7 @@ void InspectorPanel::DrawComponentContextMenu(const GameObject& selected, const 
 
 	// 등록되지 않은 타입은 요청에 담을 타입 정보가 없고, Transform과 내부용 타입은 떼면 엔진 가정이나 저장이 깨진다.
 	const bool canRemove = typeInfo != nullptr && !typeInfo->display.isInternal && dynamic_cast<const TransformComponent*>(&component) == nullptr;
-	if (ImGui::MenuItem("Remove Component", nullptr, false, canRemove))
+	if (ImGui::MenuItem("컴포넌트 제거", nullptr, false, canRemove))
 	{
 		pendingComponentChange = PendingComponentChange{ ComponentChangeKind::Remove, selected.GetObjectID(), typeInfo };
 	}
@@ -647,7 +651,7 @@ void InspectorPanel::DrawAddComponentMenu(const GameObject& selected)
 	const float available = ImGui::GetContentRegionAvail().x;
 	ImGui::SetCursorPosX(ImGui::GetCursorPosX() + std::max(0.0f, (available - ButtonWidth) * 0.5f));
 	// Prefab 인스턴스 안쪽 객체에 붙인 컴포넌트는 Level 저장에서 인스턴스 항목의 addedComponents로 남는다.
-	if (ImGui::Button("Add Component", ImVec2(ButtonWidth, 0.0f)))
+	if (ImGui::Button("컴포넌트 추가", ImVec2(ButtonWidth, 0.0f)))
 	{
 		addComponentFilter.clear();
 		ImGui::OpenPopup(PopupName);
@@ -671,7 +675,7 @@ void InspectorPanel::DrawAddComponentMenu(const GameObject& selected)
 	// 열린 첫 프레임에 검색 칸으로 입력을 보내 바로 타이핑할 수 있게 한다.
 	if (ImGui::IsWindowAppearing()) { ImGui::SetKeyboardFocusHere(); }
 	ImGui::SetNextItemWidth(-FLT_MIN);
-	ImGui::InputTextWithHint("##Filter", "Search", &addComponentFilter);
+	ImGui::InputTextWithHint("##Filter", "검색", &addComponentFilter);
 
 	// 보여 줄 타입을 먼저 모아 목록 높이를 정한다.
 	std::vector<const ComponentTypeInfo*> types;
@@ -686,7 +690,7 @@ void InspectorPanel::DrawAddComponentMenu(const GameObject& selected)
 
 	if (types.empty())
 	{
-		ImGui::TextDisabled("No matching component");
+		ImGui::TextDisabled("검색 결과가 없습니다.");
 	}
 	else
 	{
@@ -703,6 +707,8 @@ void InspectorPanel::DrawAddComponentMenu(const GameObject& selected)
 					pendingComponentChange = PendingComponentChange{ ComponentChangeKind::Add, selected.GetObjectID(), type };
 					ImGui::CloseCurrentPopup();
 				}
+				// 회색으로 막힌 항목에도 뜬다. 설명 문자열에 %가 있어도 서식으로 읽지 않게 "%s"로 넘긴다.
+				if (!type->display.description.empty()) { ImGui::SetItemTooltip("%s", type->display.description.c_str()); }
 			}
 		}
 		// BeginChild는 반환값과 상관없이 EndChild로 닫는다.
@@ -741,14 +747,14 @@ void InspectorPanel::DrawEnvironmentBake(const Component& component)
 		bakedEnvironmentCheck = { sourceAssetPath, sourceWriteTime, bakedWriteTime, CheckBakedEnvironmentFile(sourceAssetPath) };
 	}
 
-	const char* statusText = "IBL: Source not found";
+	const char* statusText = "IBL: 원본을 찾을 수 없음";
 	if (bakedEnvironmentCheck.status.has_value())
 	{
 		switch (*bakedEnvironmentCheck.status)
 		{
-		case BakedEnvironmentFileStatus::Missing: statusText = "IBL: Not baked"; break;
-		case BakedEnvironmentFileStatus::Stale: statusText = "IBL: Out of date"; break;
-		case BakedEnvironmentFileStatus::UpToDate: statusText = "IBL: Up to date"; break;
+		case BakedEnvironmentFileStatus::Missing: statusText = "IBL: 베이크 필요"; break;
+		case BakedEnvironmentFileStatus::Stale: statusText = "IBL: 다시 베이크 필요"; break;
+		case BakedEnvironmentFileStatus::UpToDate: statusText = "IBL: 최신 상태"; break;
 		}
 	}
 	ImGui::TextUnformatted(statusText);
@@ -756,7 +762,7 @@ void InspectorPanel::DrawEnvironmentBake(const Component& component)
 	// 원본을 읽지 못하면 구울 수 없으므로 버튼을 잠근다.
 	ImGui::SameLine();
 	ImGui::BeginDisabled(!bakedEnvironmentCheck.status.has_value());
-	if (ImGui::Button("Bake"))
+	if (ImGui::Button("베이크"))
 	{
 		// 끝날 때까지 에디터가 멈춘다. 성공과 실패 모두 다음 프레임에 상태를 다시 확인하게 기억을 비운다.
 		BakeEnvironmentFile(sourceAssetPath);

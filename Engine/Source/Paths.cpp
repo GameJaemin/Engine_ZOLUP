@@ -139,7 +139,7 @@ std::vector<std::string> Paths::MakeSubAssetNames(const std::vector<std::string>
 
 const char* Paths::FindFileNameProblem(std::string_view name)
 {
-	if (name.empty()) { return "Enter a name."; }
+	if (name.empty()) { return "이름을 입력해 주세요."; }
 
 	// '/'와 '\\'를 막아 다른 폴더에 쓰는 일도 막는다. 제어 문자도 Windows 파일 이름에 쓸 수 없다.
 	constexpr std::string_view InvalidCharacters = "<>:\"/\\|?*";
@@ -147,14 +147,14 @@ const char* Paths::FindFileNameProblem(std::string_view name)
 	{
 		if (static_cast<unsigned char>(character) < 0x20 || InvalidCharacters.find(character) != std::string_view::npos)
 		{
-			return "Names cannot contain < > : \" / \\ | ? * or control characters.";
+			return "이름에 < > : \" / \\ | ? * 또는 제어 문자를 사용할 수 없습니다.";
 		}
 	}
 
 	// Windows는 앞뒤 공백이나 끝의 점을 조용히 다르게 저장하므로 막는다. "."과 ".."도 여기서 걸린다.
 	if (name.front() == ' ' || name.back() == ' ' || name.back() == '.')
 	{
-		return "Names cannot start or end with a space or end with a period.";
+		return "이름 앞뒤에 공백을 넣거나 끝에 마침표를 붙일 수 없습니다.";
 	}
 
 	return nullptr;
