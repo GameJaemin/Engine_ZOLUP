@@ -6,6 +6,7 @@
 #include "Component/AudioListenerComponent.h"
 #include "Component/BoxColliderComponent.h"
 #include "Component/CameraComponent.h"
+#include "Component/CapsuleColliderComponent.h"
 #include "Component/ColliderComponent.h"
 #include "Component/Component.h"
 #include "Component/DirectionalLightComponent.h"
@@ -289,6 +290,11 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	// 객체 원점 기준의 박스 중심과 반크기다. 반크기는 setter가 양수만 받는다.
 	if (!registry.AddField<BoxColliderComponent>("localCenter", &BoxColliderComponent::GetLocalCenter, &BoxColliderComponent::SetLocalCenter, { .displayName = "Center (cm)", .dragSpeed = 1.0f })) { return false; }
 	if (!registry.AddField<BoxColliderComponent>("localHalfExtents", &BoxColliderComponent::GetLocalHalfExtents, &BoxColliderComponent::SetLocalHalfExtents, { .displayName = "Half Extents (cm)", .dragSpeed = 1.0f, .minValue = 0.1f, .maxValue = FLT_MAX })) { return false; }
+
+	if (registry.Register<CapsuleColliderComponent, ColliderComponent>("CapsuleColliderComponent") == nullptr) { return false; }
+	// 반지름과 중심에서 끝까지(반구 포함)의 거리다. setter가 서로의 값을 고치지 않아 읽는 순서와 상관없다.
+	if (!registry.AddField<CapsuleColliderComponent>("radius", &CapsuleColliderComponent::GetRadius, &CapsuleColliderComponent::SetRadius, { .displayName = "Radius (cm)", .dragSpeed = 1.0f, .minValue = 0.1f, .maxValue = FLT_MAX })) { return false; }
+	if (!registry.AddField<CapsuleColliderComponent>("halfHeight", &CapsuleColliderComponent::GetHalfHeight, &CapsuleColliderComponent::SetHalfHeight, { .displayName = "Half Height (cm)", .dragSpeed = 1.0f, .minValue = 0.1f, .maxValue = FLT_MAX })) { return false; }
 
 	if (registry.Register<RigidBodyComponent, Component>("RigidBodyComponent") == nullptr) { return false; }
 	if (!registry.AddField<RigidBodyComponent>("simulatePhysics", &RigidBodyComponent::IsSimulatingPhysics, &RigidBodyComponent::SetSimulatePhysics, { .displayName = "Simulate Physics" })) { return false; }

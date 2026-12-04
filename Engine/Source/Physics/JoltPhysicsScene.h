@@ -19,7 +19,9 @@ enum class PhysicsBodyKind : unsigned char
 	// 물리 시뮬레이션으로 움직이고 다른 바디를 막는다.
 	Dynamic,
 	// 막지 않고 겹침만 감지한다. 멈춰서 잠든 바디도 계속 감지한다.
-	Sensor
+	Sensor,
+	// 코드가 MoveBody로 옮기고 다른 바디에 막히며 동적 바디를 민다. Jolt 키네마틱 바디가 아니라 CharacterVirtual로 구현한다.
+	Kinematic
 };
 
 /** 등록한 바디의 ID다. 발급한 물리 씬에서만 사용한다. */
@@ -67,6 +69,25 @@ struct PhysicsBodyPose
 	Quaternion rotation;
 };
 
+/** Kinematic 바디를 한 번 옮길 때의 설정이다. 모두 유한하고 0 이상이어야 한다. */
+struct PhysicsMoveSettings
+{
+	// 걸어 오를 수 있는 최대 경사(도)다. 90 이하여야 한다.
+	float maxSlopeAngleDegrees = 0.0f;
+	// 걸어 오를 수 있는 턱 높이(cm)다. 0이면 턱을 오르지 않는다.
+	float maxStepHeightCm = 0.0f;
+	// 내리막이나 턱에서 바닥으로 끌어내리는 최대 거리(cm)다. 0이면 끌어내리지 않는다.
+	float stickToFloorDistanceCm = 0.0f;
+};
+
+/** Kinematic 바디를 옮긴 결과다. */
+struct PhysicsMoveResult
+{
+	Vector3 positionCm;
+	// 걸을 수 있는 경사의 바닥에 서 있으면 true다.
+	bool onGround = false;
+};
+
 /** JoltRuntime 초기화 뒤 생성하고 런타임 종료 전에 소멸해야 한다. */
 class JoltPhysicsScene final
 {
@@ -107,7 +128,7 @@ public:
 	[[nodiscard]] bool Update(float deltaTime);
 
 	/**
-	 * 바디를 하나 등록한다. Dynamic의 질량 중심은 모양 중심이다.
+	 * 바디를 하나 등록한다. Dynamic의 질량 중심은 모양 중심이다. Kinematic은 MoveBody로만 옮긴다.
 	 * collider는 이 바디를 등록하는 콜라이더이며 nullptr이 아니어야 한다. 소멸 전에 반환된 ID로 바디를 해제한다.
 	 * Dynamic이면 물리 스텝 뒤에 collider로 위치와 회전을 반영한다.
 	 * 성공하면 씬에서 사용할 ID를 반환한다. 입력이 유효하지 않거나 바디를 등록할 수 없으면 nullopt다.
@@ -129,7 +150,12 @@ public:
 	 */
 	bool SetBodyPose(PhysicsBodyID bodyID, const PhysicsBodyPose& pose);
 
-
+	/**
+	 * Kinematic 바디를 start에 놓고 velocity(cm/s)로 deltaTime(초)만큼 옮긴다. 벽과 바닥에 막혀 미끄러지고 턱을 오른다.
+	 * Kinematic으로 등록한 ID가 아니거나 입력이 유효하지 않으면 nullopt다. deltaTime이 0이면 옮기지 않는다.
+	 */
+	std::optional<PhysicsMoveResult> MoveBody(PhysicsBodyID bodyID, const PhysicsBodyPose& start,
+		const Vector3& velocityCmPerSecond, float deltaTime, const PhysicsMoveSettings& settings);
 
 	/** 바디에 적용하는 중력 가속도(cm/s^2)다. */
 	Vector3 GetGravity() const;

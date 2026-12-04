@@ -13,6 +13,7 @@
 #include <Jolt/Physics/Body/BodyCreationSettings.h>
 #include <Jolt/Physics/Body/BodyID.h>
 #include <Jolt/Physics/Body/BodyInterface.h>
+#include <Jolt/Physics/Character/CharacterVirtual.h>
 #include <Jolt/Physics/Collision/BroadPhase/ObjectVsBroadPhaseLayerFilterTable.h>
 #include <Jolt/Physics/Collision/ContactListener.h>
 #include <Jolt/Physics/Collision/Shape/BoxShape.h>
@@ -170,6 +171,14 @@ struct BodyRegistration
 	ColliderComponent* collider = nullptr;
 };
 
+struct KinematicRegistration
+{
+	PhysicsBodyID bodyID;
+	// Kinematic 바디의 구현이다. PhysicsSystem의 주소를 갖는다.
+	JPH::Ref<JPH::CharacterVirtual> virtualBody;
+	// 비소유. BodyRegistration::collider와 같은 수명 계약이다.
+	ColliderComponent* collider = nullptr;
+};
 
 /**
  * 물리 스텝 중 두 콜라이더의 응답으로 접촉을 거르거나 밀지 않는 접촉으로 바꾸고, 겹침의 시작과 끝 및 막는 접촉을 기록만 한다.
@@ -320,6 +329,8 @@ struct JoltPhysicsSceneState
 	JPH::JobSystemSingleThreaded jobSystem{ JPH::cMaxPhysicsJobs };
 	// PhysicsSystem이 매핑과 필터를 참조하므로 그것들보다 먼저 소멸하도록 뒤에 둔다.
 	JPH::PhysicsSystem physicsSystem;
+	// CharacterVirtual이 PhysicsSystem을 참조하므로 그보다 먼저 소멸하도록 마지막에 둔다.
+	std::vector<KinematicRegistration> kinematicBodies;
 
 	JoltPhysicsSceneState()
 	{
@@ -540,6 +551,25 @@ std::optional<PhysicsBodyID> JoltPhysicsScene::AddBody(const PhysicsBodySettings
 {
 	if (collider == nullptr || state->nextBodyID == 0) { return std::nullopt; }
 
+	if (kind == PhysicsBodyKind::Kinematic)
+	{
+		constexpr float CmToMeters = 0.01f;
+		const Vector3 position = settings.positionCm * CmToMeters;
+		const std::optional<JPH::Quat> rotation = MakeUnitRotation(settings.rotation);
+		const JPH::RefConst<JPH::Shape> shape = MakeLocalShape(settings.shape);
+		if (!IsFinite(position) || !rotation.has_value() || shape == nullptr) { return std::nullopt; }
+
+		// 위쪽, 경사와 밀기 값은 CharacterVirtual 기본값을 쓴다. 위쪽 +Y는 엔진의 위쪽과 같다.
+		const JPH::Ref<JPH::CharacterVirtualSettings> virtualSettings = new JPH::CharacterVirtualSettings();
+		virtualSettings->mShape = shape;
+		const JPH::Ref<JPH::CharacterVirtual> virtualBody = new JPH::CharacterVirtual(
+			virtualSettings, JPH::RVec3(position.x, position.y, position.z), *rotation, 0, &state->physicsSystem);
+
+		const PhysicsBodyID bodyID{ state->nextBodyID };
+		state->kinematicBodies.push_back(KinematicRegistration{ bodyID, virtualBody, collider });
+		++state->nextBodyID;
+		return bodyID;
+	}
 
 	JPH::EMotionType motionType = JPH::EMotionType::Static;
 	JPH::ObjectLayer layer = JoltObjectLayers::Static;
@@ -580,6 +610,15 @@ std::optional<PhysicsBodyID> JoltPhysicsScene::AddBody(const PhysicsBodySettings
 
 void JoltPhysicsScene::RemoveBody(PhysicsBodyID bodyID, bool notifyEndOverlap)
 {
+	const auto kinematic = std::ranges::find(state->kinematicBodies, bodyID, &KinematicRegistration::bodyID);
+	if (kinematic != state->kinematicBodies.end())
+	{
+		// Kinematic 바디는 Jolt 바디가 아니라 겹침 쌍에 들어가지 않으므로 목록에서만 지운다.
+		*kinematic = state->kinematicBodies.back();
+		state->kinematicBodies.pop_back();
+		return;
+	}
+
 	const auto registration = std::ranges::find(state->bodies, bodyID, &BodyRegistration::bodyID);
 	if (registration == state->bodies.end()) { return; }
 
@@ -657,6 +696,50 @@ bool JoltPhysicsScene::SetBodyPose(PhysicsBodyID bodyID, const PhysicsBodyPose& 
 	return true;
 }
 
+std::optional<PhysicsMoveResult> JoltPhysicsScene::MoveBody(PhysicsBodyID bodyID, const PhysicsBodyPose& start,
+	const Vector3& velocityCmPerSecond, float deltaTime, const PhysicsMoveSettings& settings)
+{
+	const auto registration = std::ranges::find(state->kinematicBodies, bodyID, &KinematicRegistration::bodyID);
+	if (registration == state->kinematicBodies.end()) { return std::nullopt; }
+
+	constexpr float CmToMeters = 0.01f;
+	const Vector3 position = start.positionCm * CmToMeters;
+	const Vector3 velocity = velocityCmPerSecond * CmToMeters;
+	const std::optional<JPH::Quat> rotation = MakeUnitRotation(start.rotation);
+	if (!IsFinite(position) || !IsFinite(velocity) || !rotation.has_value()) { return std::nullopt; }
+	if (!std::isfinite(deltaTime) || deltaTime < 0.0f) { return std::nullopt; }
+
+	const float maxSlopeAngle = settings.maxSlopeAngleDegrees;
+	const float stepHeight = settings.maxStepHeightCm * CmToMeters;
+	const float stickToFloorDistance = settings.stickToFloorDistanceCm * CmToMeters;
+	if (!std::isfinite(maxSlopeAngle) || maxSlopeAngle < 0.0f || maxSlopeAngle > 90.0f) { return std::nullopt; }
+	if (!std::isfinite(stepHeight) || stepHeight < 0.0f || !std::isfinite(stickToFloorDistance) || stickToFloorDistance < 0.0f) { return std::nullopt; }
+
+	// Transform을 직접 옮긴 경우도 반영하도록 매번 시작 위치와 회전을 넣는다.
+	JPH::CharacterVirtual& virtualBody = *registration->virtualBody;
+	virtualBody.SetPosition(JPH::RVec3(position.x, position.y, position.z));
+	virtualBody.SetRotation(*rotation);
+	if (deltaTime > 0.0f)
+	{
+		virtualBody.SetMaxSlopeAngle(JPH::DegreesToRadians(maxSlopeAngle));
+		virtualBody.SetLinearVelocity(JPH::Vec3(velocity.x, velocity.y, velocity.z));
+
+		JPH::CharacterVirtual::ExtendedUpdateSettings update;
+		update.mStickToFloorStepDown = JPH::Vec3(0.0f, -stickToFloorDistance, 0.0f);
+		update.mWalkStairsStepUp = JPH::Vec3(0.0f, stepHeight, 0.0f);
+		// 중력은 다른 바디 위에 섰을 때 그 바디를 누르는 데만 쓰인다. 이동 속도의 중력은 호출자가 넣는다.
+		virtualBody.ExtendedUpdate(deltaTime, state->physicsSystem.GetGravity(), update,
+			state->physicsSystem.GetDefaultBroadPhaseLayerFilter(JoltObjectLayers::Kinematic),
+			state->physicsSystem.GetDefaultLayerFilter(JoltObjectLayers::Kinematic),
+			JPH::BodyFilter(), JPH::ShapeFilter(), state->tempAllocator);
+	}
+
+	const JPH::RVec3 newPosition = virtualBody.GetPosition();
+	return PhysicsMoveResult{
+		.positionCm = Vector3{ static_cast<float>(newPosition.GetX()), static_cast<float>(newPosition.GetY()), static_cast<float>(newPosition.GetZ()) } * MetersToCm,
+		.onGround = virtualBody.GetGroundState() == JPH::CharacterBase::EGroundState::OnGround
+	};
+}
 
 Vector3 JoltPhysicsScene::GetGravity() const
 {

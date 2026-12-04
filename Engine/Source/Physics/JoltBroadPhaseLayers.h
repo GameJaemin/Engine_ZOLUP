@@ -6,7 +6,7 @@
 namespace JoltBroadPhaseLayers
 {
 	inline constexpr JPH::BroadPhaseLayer Static{ 0 };
-	inline constexpr JPH::BroadPhaseLayer Character{ 1 };
+	inline constexpr JPH::BroadPhaseLayer Kinematic{ 1 };
 	inline constexpr JPH::BroadPhaseLayer Dynamic{ 2 };
 	inline constexpr JPH::BroadPhaseLayer Sensor{ 3 };
 	inline constexpr JPH::uint Count = 4;
