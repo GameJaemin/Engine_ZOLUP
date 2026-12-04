@@ -32,6 +32,8 @@
     <ClCompile Include="Editor\Source\SelectionHighlight.cpp" />
     <ClCompile Include="Editor\Source\SelectionBounds.cpp" />
     <ClCompile Include="Editor\Source\LightGizmo.cpp" />
+    <ClCompile Include="Editor\Source\GizmoDrawing.cpp" />
+    <ClCompile Include="Editor\Source\ColliderGizmo.cpp" />
     <ClCompile Include="Editor\Source\EditorViewport.cpp" />
     <ClCompile Include="Editor\Source\EditorWorldSession.cpp" />
     <ClCompile Include="Editor\Source\Panels\ContentBrowserPanel.cpp" />
@@ -205,6 +207,8 @@
     <ClInclude Include="Editor\Source\SelectionHighlight.h" />
     <ClInclude Include="Editor\Source\SelectionBounds.h" />
     <ClInclude Include="Editor\Source\LightGizmo.h" />
+    <ClInclude Include="Editor\Source\GizmoDrawing.h" />
+    <ClInclude Include="Editor\Source\ColliderGizmo.h" />
     <ClInclude Include="Editor\Source\EditorViewport.h" />
     <ClInclude Include="Editor\Source\EditorWorldSession.h" />
     <ClInclude Include="Editor\Source\Panels\ContentBrowserPanel.h" />

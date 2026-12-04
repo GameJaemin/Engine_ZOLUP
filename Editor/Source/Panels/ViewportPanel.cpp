@@ -17,6 +17,7 @@
 #include "EditorVisibility.h"
 #include "GameObject.h"
 #include "LightGizmo.h"
+#include "ColliderGizmo.h"
 #include "ObjectID.h"
 #include "Renderer/TextureRenderTarget2D.h"
 #include "World.h"
@@ -672,6 +673,7 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorS
 				const std::vector<ObjectIcon> icons = CollectObjectIcons(world, visibility, viewport.GetCameraViewInfo(), imageMin, imageMax);
 				DrawObjectIcons(icons, imageMin, imageMax);
 				DrawSelectedLightGizmo(selection, viewport.GetCameraViewInfo(), imageMin, imageMax);
+				DrawSelectedColliderGizmo(selection, visibility, viewport.GetCameraViewInfo(), imageMin, imageMax);
 				gizmoResult = DrawTransformGizmo(selection, viewport, gizmoMode, snapStep, scaleDragStarts, imageMin, imageMax);
 				didModifyWorld = gizmoResult.didChangeTransform;
 				const bool gizmoClaimsClick = ImGuizmo::IsUsingAny() || (gizmoResult.wasDrawn && ImGuizmo::IsOver());
