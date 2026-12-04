@@ -6,6 +6,7 @@
 #include "Component/AudioListenerComponent.h"
 #include "Component/BoxColliderComponent.h"
 #include "Component/CameraComponent.h"
+#include "Component/ColliderComponent.h"
 #include "Component/Component.h"
 #include "Component/DirectionalLightComponent.h"
 #include "Component/ExponentialHeightFogComponent.h"
@@ -72,7 +73,7 @@ namespace
 	}
 
 	/** 콜라이더의 프리셋 이름을 읽는다. 채널이나 응답을 직접 고쳤으면 Custom이다. */
-	std::string GetBoxColliderPreset(const BoxColliderComponent& collider)
+	std::string GetColliderPreset(const ColliderComponent& collider)
 	{
 		return std::string(collider.GetCollisionPresetName());
 	}
@@ -81,7 +82,7 @@ namespace
 	 * 프리셋 이름을 쓴다. Custom이면 값은 customCollision이 채우므로 그대로 둔다.
 	 * 없는 프리셋이면 경고하고 채널 WorldStatic과 모든 칸의 채널 기본 응답으로 된 Custom으로 바꾼다.
 	 */
-	bool SetBoxColliderPreset(BoxColliderComponent& collider, const std::string& name)
+	bool SetColliderPreset(ColliderComponent& collider, const std::string& name)
 	{
 		if (name == CustomCollisionPresetName) { return true; }
 		if (collider.SetCollisionPreset(name)) { return true; }
@@ -95,7 +96,7 @@ namespace
 	 * Custom이면 [채널, 칸, 응답, 칸, 응답, ...]으로 읽고, 프리셋을 쓰면 빈 목록이다.
 	 * 칸과 응답 짝은 채널 기본 응답과 다른 칸만 담는다. 값은 CollisionChannel과 CollisionResponse의 번호다.
 	 */
-	std::vector<int> GetBoxColliderCustomCollision(const BoxColliderComponent& collider)
+	std::vector<int> GetColliderCustomCollision(const ColliderComponent& collider)
 	{
 		if (collider.GetCollisionPresetName() != CustomCollisionPresetName) { return {}; }
 
@@ -116,11 +117,11 @@ namespace
 	}
 
 	/**
-	 * GetBoxColliderCustomCollision의 목록을 쓴다. 빈 목록이면 프리셋을 쓰는 콜라이더라 아무것도 하지 않는다.
+	 * GetColliderCustomCollision의 목록을 쓴다. 빈 목록이면 프리셋을 쓰는 콜라이더라 아무것도 하지 않는다.
 	 * 정의되지 않은 채널은 경고하고 WorldStatic을, 정의되지 않은 칸의 응답은 경고하고 건너뛴다.
 	 * 짝이 맞지 않거나 칸 번호나 응답이 범위 밖이면 거부한다.
 	 */
-	bool SetBoxColliderCustomCollision(BoxColliderComponent& collider, const std::vector<int>& values)
+	bool SetColliderCustomCollision(ColliderComponent& collider, const std::vector<int>& values)
 	{
 		if (values.empty()) { return true; }
 		if (values.size() % 2 == 0) { return false; }
@@ -277,14 +278,17 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	// 인스턴스 루트의 원본 Prefab 경로다. 저장할 때 인스턴스를 다시 접는 데 쓰므로 편집 창에서는 읽기만 한다.
 	if (!registry.AddField<PrefabInstanceComponent>("prefabPath", &PrefabInstanceComponent::GetPrefabPath, &PrefabInstanceComponent::SetPrefabPath, { .displayName = "Prefab", .visibility = ComponentFieldVisibility::ReadOnly })) { return false; }
 
-	if (registry.Register<BoxColliderComponent, Component>("BoxColliderComponent") == nullptr) { return false; }
+	// 콜라이더 모양들은 부모 정보를 찾으므로 ColliderComponent를 먼저 등록한다. 충돌 설정 속성은 ColliderComponent에만 등록한다.
+	if (registry.Register<ColliderComponent, Component>("ColliderComponent") == nullptr) { return false; }
+	// 프리셋을 쓰면 이름과 빈 목록, Custom이면 Custom과 채널 및 다른 칸 목록을 저장한다. 두 setter는 서로의 값에 기대지 않아 읽는 순서와 상관없다.
+	// Inspector는 콜라이더 전용 구역에서 드롭다운으로 편집하므로 속성 표에서는 숨긴다.
+	if (!registry.AddField<ColliderComponent>("collisionPreset", &GetColliderPreset, &SetColliderPreset, { .displayName = "Collision Preset", .visibility = ComponentFieldVisibility::Hidden })) { return false; }
+	if (!registry.AddField<ColliderComponent>("customCollision", &GetColliderCustomCollision, &SetColliderCustomCollision, { .displayName = "Custom Collision", .visibility = ComponentFieldVisibility::Hidden })) { return false; }
+
+	if (registry.Register<BoxColliderComponent, ColliderComponent>("BoxColliderComponent") == nullptr) { return false; }
 	// 객체 원점 기준의 박스 중심과 반크기다. 반크기는 setter가 양수만 받는다.
 	if (!registry.AddField<BoxColliderComponent>("localCenter", &BoxColliderComponent::GetLocalCenter, &BoxColliderComponent::SetLocalCenter, { .displayName = "Center (cm)", .dragSpeed = 1.0f })) { return false; }
 	if (!registry.AddField<BoxColliderComponent>("localHalfExtents", &BoxColliderComponent::GetLocalHalfExtents, &BoxColliderComponent::SetLocalHalfExtents, { .displayName = "Half Extents (cm)", .dragSpeed = 1.0f, .minValue = 0.1f, .maxValue = FLT_MAX })) { return false; }
-	// 프리셋을 쓰면 이름과 빈 목록, Custom이면 Custom과 채널 및 다른 칸 목록을 저장한다. 두 setter는 서로의 값에 기대지 않아 읽는 순서와 상관없다.
-	// Inspector는 콜라이더 전용 구역에서 드롭다운으로 편집하므로 속성 표에서는 숨긴다.
-	if (!registry.AddField<BoxColliderComponent>("collisionPreset", &GetBoxColliderPreset, &SetBoxColliderPreset, { .displayName = "Collision Preset", .visibility = ComponentFieldVisibility::Hidden })) { return false; }
-	if (!registry.AddField<BoxColliderComponent>("customCollision", &GetBoxColliderCustomCollision, &SetBoxColliderCustomCollision, { .displayName = "Custom Collision", .visibility = ComponentFieldVisibility::Hidden })) { return false; }
 
 	if (registry.Register<RigidBodyComponent, Component>("RigidBodyComponent") == nullptr) { return false; }
 	if (!registry.AddField<RigidBodyComponent>("simulatePhysics", &RigidBodyComponent::IsSimulatingPhysics, &RigidBodyComponent::SetSimulatePhysics, { .displayName = "Simulate Physics" })) { return false; }

@@ -1,6 +1,6 @@
 #include "JoltPhysicsScene.h"
 
-#include "Component/BoxColliderComponent.h"
+#include "Component/ColliderComponent.h"
 #include "Component/RigidBodyComponent.h"
 #include "GameObject.h"
 #include "JoltBroadPhaseLayers.h"
@@ -16,7 +16,9 @@
 #include <Jolt/Physics/Collision/BroadPhase/ObjectVsBroadPhaseLayerFilterTable.h>
 #include <Jolt/Physics/Collision/ContactListener.h>
 #include <Jolt/Physics/Collision/Shape/BoxShape.h>
+#include <Jolt/Physics/Collision/Shape/CapsuleShape.h>
 #include <Jolt/Physics/Collision/Shape/RotatedTranslatedShape.h>
+#include <Jolt/Physics/Collision/Shape/SphereShape.h>
 #include <Jolt/Physics/Collision/Shape/SubShapeIDPair.h>
 #include <Jolt/Physics/EPhysicsUpdateError.h>
 #include <Jolt/Physics/PhysicsSettings.h>
@@ -25,6 +27,7 @@
 #include <algorithm>
 #include <cmath>
 #include <iterator>
+#include <variant>
 #include <vector>
 
 namespace
@@ -36,28 +39,73 @@ namespace
 		return std::isfinite(value.x) && std::isfinite(value.y) && std::isfinite(value.z);
 	}
 
-	/** 입력이 유효하면 바디 원점에 회전과 중심 오프셋을 적용한 박스 바디 설정을 만든다. 아니면 nullopt다. */
-	std::optional<JPH::BodyCreationSettings> MakeBoxCreationSettings(
-		const BoxBodySettings& settings, JPH::EMotionType motionType, JPH::ObjectLayer layer)
+	/** 모양 입력이 유효하면 m 단위의 Jolt 모양을 만든다. 아니면 nullptr다. */
+	JPH::RefConst<JPH::Shape> MakeJoltShape(const PhysicsBoxShape& box)
+	{
+		constexpr float CmToMeters = 0.01f;
+		const Vector3 halfExtents = box.halfExtentsCm * CmToMeters;
+		if (!IsFinite(halfExtents)) { return nullptr; }
+		if (halfExtents.x <= 0.0f || halfExtents.y <= 0.0f || halfExtents.z <= 0.0f) { return nullptr; }
+
+		return new JPH::BoxShape(JPH::Vec3(halfExtents.x, halfExtents.y, halfExtents.z));
+	}
+
+	/** 모양 입력이 유효하면 m 단위의 Jolt 캡슐을 만든다. 원통 부분이 없으면 구다. 입력이 유효하지 않으면 nullptr다. */
+	JPH::RefConst<JPH::Shape> MakeJoltShape(const PhysicsCapsuleShape& capsule)
+	{
+		constexpr float CmToMeters = 0.01f;
+		const float radius = capsule.radiusCm * CmToMeters;
+		const float halfHeight = capsule.halfHeightCm * CmToMeters;
+		if (!std::isfinite(radius) || !std::isfinite(halfHeight) || radius <= 0.0f) { return nullptr; }
+
+		// Jolt 캡슐은 원통 부분의 절반 높이를 받고 0을 허용하지 않는다.
+		const float cylinderHalfHeight = halfHeight - radius;
+		if (cylinderHalfHeight <= 0.0f) { return new JPH::SphereShape(radius); }
+		return new JPH::CapsuleShape(cylinderHalfHeight, radius);
+	}
+
+	/** 입력이 유효하면 바디 원점에서 중심 오프셋만큼 옮긴 m 단위의 Jolt 모양을 만든다. 아니면 nullptr다. */
+	JPH::RefConst<JPH::Shape> MakeLocalShape(const PhysicsShapeSettings& settings)
+	{
+		constexpr float CmToMeters = 0.01f;
+		const Vector3 shapeCenter = settings.centerCm * CmToMeters;
+		if (!IsFinite(shapeCenter)) { return nullptr; }
+
+		const JPH::RefConst<JPH::Shape> localShape = std::visit([](const auto& shape) { return MakeJoltShape(shape); }, settings.shape);
+		if (localShape == nullptr) { return nullptr; }
+
+		// 바디 원점은 객체 원점에 두고, 모양은 원점에서 중심 오프셋만큼 옮겨 감싼다.
+		return new JPH::RotatedTranslatedShape(
+			JPH::Vec3(shapeCenter.x, shapeCenter.y, shapeCenter.z), JPH::Quat::sIdentity(), localShape);
+	}
+
+	/** 길이가 유한한 양수인 회전을 단위 쿼터니언으로 바꾼다. 아니면 nullopt다. */
+	std::optional<JPH::Quat> MakeUnitRotation(const Quaternion& rotation)
+	{
+		const JPH::Quat joltRotation(rotation.x, rotation.y, rotation.z, rotation.w);
+		const float rotationLength = joltRotation.Length();
+		if (!std::isfinite(rotationLength) || rotationLength <= 0.0f) { return std::nullopt; }
+
+		// 행렬에서 분해한 회전은 길이가 1에서 조금 벗어날 수 있고, Jolt는 단위 쿼터니언을 요구한다.
+		return joltRotation / rotationLength;
+	}
+
+	/** 입력이 유효하면 바디 원점에 회전과 중심 오프셋을 적용한 바디 설정을 만든다. 아니면 nullopt다. */
+	std::optional<JPH::BodyCreationSettings> MakeBodyCreationSettings(
+		const PhysicsBodySettings& settings, JPH::EMotionType motionType, JPH::ObjectLayer layer)
 	{
 		constexpr float CmToMeters = 0.01f;
 		const Vector3 position = settings.positionCm * CmToMeters;
-		const Vector3 boxCenter = settings.boxCenterCm * CmToMeters;
-		const Vector3 halfExtents = settings.halfExtentsCm * CmToMeters;
-		if (!IsFinite(position) || !IsFinite(boxCenter) || !IsFinite(halfExtents)) { return std::nullopt; }
-		if (halfExtents.x <= 0.0f || halfExtents.y <= 0.0f || halfExtents.z <= 0.0f) { return std::nullopt; }
+		if (!IsFinite(position)) { return std::nullopt; }
 
-		const JPH::Quat rotation(settings.rotation.x, settings.rotation.y, settings.rotation.z, settings.rotation.w);
-		const float rotationLength = rotation.Length();
-		if (!std::isfinite(rotationLength) || rotationLength <= 0.0f) { return std::nullopt; }
+		const std::optional<JPH::Quat> rotation = MakeUnitRotation(settings.rotation);
+		if (!rotation.has_value()) { return std::nullopt; }
 
-		const JPH::RefConst<JPH::Shape> box = new JPH::BoxShape(JPH::Vec3(halfExtents.x, halfExtents.y, halfExtents.z));
-		// 바디 원점은 객체 원점에 두고, 박스는 원점에서 중심 오프셋만큼 옮긴 모양으로 감싼다.
-		const JPH::RefConst<JPH::Shape> shape = new JPH::RotatedTranslatedShape(
-			JPH::Vec3(boxCenter.x, boxCenter.y, boxCenter.z), JPH::Quat::sIdentity(), box);
-		// 행렬에서 분해한 회전은 길이가 1에서 조금 벗어날 수 있고, Jolt는 단위 쿼터니언을 요구한다.
+		const JPH::RefConst<JPH::Shape> shape = MakeLocalShape(settings.shape);
+		if (shape == nullptr) { return std::nullopt; }
+
 		return JPH::BodyCreationSettings(
-			shape.GetPtr(), JPH::RVec3(position.x, position.y, position.z), rotation / rotationLength, motionType, layer);
+			shape.GetPtr(), JPH::RVec3(position.x, position.y, position.z), *rotation, motionType, layer);
 	}
 
 	PhysicsBodyPose ReadBodyPose(const JPH::BodyInterface& bodies, const JPH::BodyID& bodyID)
@@ -77,7 +125,7 @@ namespace
 	}
 
 	/** 두 콜라이더가 만났을 때의 응답이다. 서로의 응답 중 약한 쪽이며, 같은 객체의 콜라이더끼리는 Ignore다. */
-	CollisionResponse GetPairResponse(const BoxColliderComponent& a, const BoxColliderComponent& b)
+	CollisionResponse GetPairResponse(const ColliderComponent& a, const ColliderComponent& b)
 	{
 		if (a.GetGameObject() == b.GetGameObject()) { return CollisionResponse::Ignore; }
 
@@ -87,7 +135,7 @@ namespace
 	}
 
 	/** 두 콜라이더가 만났을 때 겹침을 알려야 하는지 반환한다. */
-	bool ShouldNotifyOverlap(const BoxColliderComponent& a, const BoxColliderComponent& b)
+	bool ShouldNotifyOverlap(const ColliderComponent& a, const ColliderComponent& b)
 	{
 		return GetPairResponse(a, b) == CollisionResponse::Overlap;
 	}
@@ -119,8 +167,9 @@ struct BodyRegistration
 	JPH::BodyID joltBodyID;
 	PhysicsBodyKind kind;
 	// 비소유. 이 바디를 등록한 콜라이더다. 콜라이더는 소멸 전에 바디를 해제하므로 바디가 있는 동안 유효하다.
-	BoxColliderComponent* collider = nullptr;
+	ColliderComponent* collider = nullptr;
 };
+
 
 /**
  * 물리 스텝 중 두 콜라이더의 응답으로 접촉을 거르거나 밀지 않는 접촉으로 바꾸고, 겹침의 시작과 끝 및 막는 접촉을 기록만 한다.
@@ -173,8 +222,8 @@ private:
 	/** 어느 쪽이든 Hit 함수가 있으면 막는 접촉을 기록한다. 한 갱신 안의 같은 쌍은 다가오는 속도가 큰 기록 하나만 남긴다. */
 	void RecordHit(const JPH::Body& body1, const JPH::Body& body2, const JPH::ContactManifold& manifold)
 	{
-		const BoxColliderComponent* collider1 = FindCollider(body1.GetID());
-		const BoxColliderComponent* collider2 = FindCollider(body2.GetID());
+		const ColliderComponent* collider1 = FindCollider(body1.GetID());
+		const ColliderComponent* collider2 = FindCollider(body2.GetID());
 		if (collider1 == nullptr || collider2 == nullptr) { return; }
 		if (!collider1->HasHitCallbacks() && !collider2->HasHitCallbacks()) { return; }
 		if (manifold.mRelativeContactPointsOn1.empty()) { return; }
@@ -217,13 +266,13 @@ private:
 	/** 두 바디를 등록한 콜라이더의 쌍 응답이다. 콜라이더를 찾지 못하면 Jolt 기본 동작인 Block이다. */
 	CollisionResponse GetResponse(const JPH::Body& body1, const JPH::Body& body2) const
 	{
-		const BoxColliderComponent* collider1 = FindCollider(body1.GetID());
-		const BoxColliderComponent* collider2 = FindCollider(body2.GetID());
+		const ColliderComponent* collider1 = FindCollider(body1.GetID());
+		const ColliderComponent* collider2 = FindCollider(body2.GetID());
 		if (collider1 == nullptr || collider2 == nullptr) { return CollisionResponse::Block; }
 		return GetPairResponse(*collider1, *collider2);
 	}
 
-	const BoxColliderComponent* FindCollider(const JPH::BodyID& joltBodyID) const
+	const ColliderComponent* FindCollider(const JPH::BodyID& joltBodyID) const
 	{
 		if (bodies == nullptr) { return nullptr; }
 		const auto registration = std::ranges::find(*bodies, joltBodyID, &BodyRegistration::joltBodyID);
@@ -245,8 +294,8 @@ struct OverlapPair
 /** 스텝 뒤에 양쪽 콜라이더에 보낼 겹침 알림 하나다. */
 struct OverlapNotification
 {
-	BoxColliderComponent* collider1 = nullptr;
-	BoxColliderComponent* collider2 = nullptr;
+	ColliderComponent* collider1 = nullptr;
+	ColliderComponent* collider2 = nullptr;
 	// true면 겹침 시작, false면 겹침 끝이다.
 	bool begin = false;
 };
@@ -258,7 +307,7 @@ struct JoltPhysicsSceneState
 	// 검색 표는 생성 시 매핑과 충돌 쌍 규칙을 읽으므로 두 설정을 먼저 생성한다.
 	JPH::ObjectVsBroadPhaseLayerFilterTable objectVsBroadPhaseLayerFilter{ broadPhaseLayerMapping, JoltBroadPhaseLayers::Count, objectLayerPairFilter, JoltObjectLayers::Count };
 	// 비소유. 컴포넌트가 부착 및 소멸 시 등록과 해제를 요청한다.
-	std::vector<BoxColliderComponent*> boxColliderComponents;
+	std::vector<ColliderComponent*> colliderComponents;
 	std::vector<BodyRegistration> bodies;
 	std::vector<OverlapPair> overlaps;
 	// PhysicsSystem이 주소를 참조하므로 그보다 먼저 선언해 나중에 소멸시킨다.
@@ -269,7 +318,7 @@ struct JoltPhysicsSceneState
 	// 물리 스텝에서 사용할 임시 메모리 할당기와 호출 스레드의 작업 실행기를 씬이 소유한다.
 	JPH::TempAllocatorMalloc tempAllocator;
 	JPH::JobSystemSingleThreaded jobSystem{ JPH::cMaxPhysicsJobs };
-	// PhysicsSystem이 매핑과 필터를 참조하므로 가장 먼저 소멸하도록 마지막에 둔다.
+	// PhysicsSystem이 매핑과 필터를 참조하므로 그것들보다 먼저 소멸하도록 뒤에 둔다.
 	JPH::PhysicsSystem physicsSystem;
 
 	JoltPhysicsSceneState()
@@ -289,7 +338,7 @@ struct JoltPhysicsSceneState
 namespace
 {
 	/** Jolt 바디 ID로 그 바디를 등록한 콜라이더를 찾는다. 이미 제거된 바디면 nullptr다. */
-	BoxColliderComponent* FindCollider(const JoltPhysicsSceneState& state, const JPH::BodyID& joltBodyID)
+	ColliderComponent* FindCollider(const JoltPhysicsSceneState& state, const JPH::BodyID& joltBodyID)
 	{
 		const auto registration = std::ranges::find(state.bodies, joltBodyID, &BodyRegistration::joltBodyID);
 		return registration != state.bodies.end() ? registration->collider : nullptr;
@@ -317,8 +366,8 @@ namespace
 				// 한 쌍 사이에 접촉이 여럿일 수 있어 첫 접촉에서만 시작을 알린다.
 				if (++pair->contactCount != 1) { continue; }
 
-				BoxColliderComponent* collider1 = FindCollider(state, event.body1);
-				BoxColliderComponent* collider2 = FindCollider(state, event.body2);
+				ColliderComponent* collider1 = FindCollider(state, event.body1);
+				ColliderComponent* collider2 = FindCollider(state, event.body2);
 				if (collider1 == nullptr || collider2 == nullptr || !ShouldNotifyOverlap(*collider1, *collider2)) { continue; }
 
 				pair->notified = true;
@@ -335,8 +384,8 @@ namespace
 			if (!notified) { continue; }
 
 			// 바디가 이미 제거된 쌍은 콜라이더를 찾을 수 없어 여기서 알리지 않는다.
-			BoxColliderComponent* collider1 = FindCollider(state, event.body1);
-			BoxColliderComponent* collider2 = FindCollider(state, event.body2);
+			ColliderComponent* collider1 = FindCollider(state, event.body1);
+			ColliderComponent* collider2 = FindCollider(state, event.body2);
 			if (collider1 == nullptr || collider2 == nullptr) { continue; }
 
 			notifications.push_back(OverlapNotification{ collider1, collider2, false });
@@ -366,8 +415,8 @@ namespace
 	void NotifyHitSide(const JoltPhysicsSceneState& state, const JPH::BodyID& receiverBody, const JPH::BodyID& otherBody,
 		const Vector3& contactPointCm, const Vector3& normal, float approachSpeedCmPerSecond)
 	{
-		BoxColliderComponent* receiver = FindCollider(state, receiverBody);
-		BoxColliderComponent* other = FindCollider(state, otherBody);
+		ColliderComponent* receiver = FindCollider(state, receiverBody);
+		ColliderComponent* other = FindCollider(state, otherBody);
 		if (receiver == nullptr || other == nullptr) { return; }
 
 		GameObject* otherOwner = other->GetGameObject();
@@ -405,25 +454,25 @@ JoltPhysicsScene::~JoltPhysicsScene()
 	}
 }
 
-void JoltPhysicsScene::AddBoxColliderComponent(BoxColliderComponent* component)
+void JoltPhysicsScene::AddColliderComponent(ColliderComponent* component)
 {
 	if (component == nullptr) { return; }
 
-	std::vector<BoxColliderComponent*>& components = state->boxColliderComponents;
+	std::vector<ColliderComponent*>& components = state->colliderComponents;
 	if (std::ranges::find(components, component) != components.end()) { return; }
 
 	components.push_back(component);
 }
 
-void JoltPhysicsScene::RemoveBoxColliderComponent(BoxColliderComponent* component)
+void JoltPhysicsScene::RemoveColliderComponent(ColliderComponent* component)
 {
-	std::erase(state->boxColliderComponents, component);
+	std::erase(state->colliderComponents, component);
 }
 
 bool JoltPhysicsScene::PrepareStaticBodies()
 {
 	bool allBodiesReady = true;
-	for (BoxColliderComponent* collider : state->boxColliderComponents)
+	for (ColliderComponent* collider : state->colliderComponents)
 	{
 		// 등록 대상 판단과 변경 감지는 콜라이더가 맡는다.
 		if (!collider->SyncStaticBody())
@@ -437,7 +486,7 @@ bool JoltPhysicsScene::PrepareStaticBodies()
 bool JoltPhysicsScene::PrepareDynamicBodies()
 {
 	bool allBodiesReady = true;
-	for (BoxColliderComponent* collider : state->boxColliderComponents)
+	for (ColliderComponent* collider : state->colliderComponents)
 	{
 		GameObject* owner = collider->GetGameObject();
 		if (owner == nullptr || owner->IsPendingDestroy() || !owner->GetWorld().ContainsGameObject(owner)) { continue; }
@@ -457,7 +506,7 @@ bool JoltPhysicsScene::Update(float deltaTime)
 {
 	if (!std::isfinite(deltaTime) || deltaTime < 0.0f) { return false; }
 
-	// 물리 스텝이 없는 프레임에도 새로 배치된 박스를 등록한다. 앞쪽이 실패해도 동적 바디 준비를 진행한다.
+	// 물리 스텝이 없는 프레임에도 새로 배치된 콜라이더를 등록한다. 앞쪽이 실패해도 동적 바디 준비를 진행한다.
 	const bool staticPrepared = PrepareStaticBodies();
 	const bool dynamicPrepared = PrepareDynamicBodies();
 	const bool prepared = staticPrepared && dynamicPrepared;
@@ -487,9 +536,10 @@ bool JoltPhysicsScene::Update(float deltaTime)
 	return prepared;
 }
 
-std::optional<PhysicsBodyID> JoltPhysicsScene::AddBox(const BoxBodySettings& settings, PhysicsBodyKind kind, BoxColliderComponent* collider)
+std::optional<PhysicsBodyID> JoltPhysicsScene::AddBody(const PhysicsBodySettings& settings, PhysicsBodyKind kind, ColliderComponent* collider)
 {
 	if (collider == nullptr || state->nextBodyID == 0) { return std::nullopt; }
+
 
 	JPH::EMotionType motionType = JPH::EMotionType::Static;
 	JPH::ObjectLayer layer = JoltObjectLayers::Static;
@@ -513,7 +563,7 @@ std::optional<PhysicsBodyID> JoltPhysicsScene::AddBox(const BoxBodySettings& set
 		break;
 	}
 
-	std::optional<JPH::BodyCreationSettings> creationSettings = MakeBoxCreationSettings(settings, motionType, layer);
+	std::optional<JPH::BodyCreationSettings> creationSettings = MakeBodyCreationSettings(settings, motionType, layer);
 	if (!creationSettings.has_value()) { return std::nullopt; }
 	// 센서는 접촉 콜백은 받지만 상대를 밀어내지 않는다.
 	creationSettings->mIsSensor = kind == PhysicsBodyKind::Sensor;
@@ -534,11 +584,11 @@ void JoltPhysicsScene::RemoveBody(PhysicsBodyID bodyID, bool notifyEndOverlap)
 	if (registration == state->bodies.end()) { return; }
 
 	const JPH::BodyID joltBodyID = registration->joltBodyID;
-	BoxColliderComponent* collider = registration->collider;
+	ColliderComponent* collider = registration->collider;
 
 	// 이 바디가 낀 겹침을 목록에서 지우고, 시작을 알렸던 쌍의 상대를 모은다.
 	// Jolt가 다음 스텝에 보내는 접촉 제거는 목록에 쌍이 없어 넘어간다.
-	std::vector<BoxColliderComponent*> others;
+	std::vector<ColliderComponent*> others;
 	for (std::size_t index = 0; index < state->overlaps.size();)
 	{
 		OverlapPair& pair = state->overlaps[index];
@@ -550,7 +600,7 @@ void JoltPhysicsScene::RemoveBody(PhysicsBodyID bodyID, bool notifyEndOverlap)
 
 		if (notifyEndOverlap && pair.notified)
 		{
-			BoxColliderComponent* other = FindCollider(*state, pair.body1 == joltBodyID ? pair.body2 : pair.body1);
+			ColliderComponent* other = FindCollider(*state, pair.body1 == joltBodyID ? pair.body2 : pair.body1);
 			if (other != nullptr) { others.push_back(other); }
 		}
 		pair = state->overlaps.back();
@@ -570,7 +620,7 @@ void JoltPhysicsScene::RemoveBody(PhysicsBodyID bodyID, bool notifyEndOverlap)
 
 	GameObject* owner = collider->GetGameObject();
 	if (owner == nullptr) { return; }
-	for (BoxColliderComponent* other : others)
+	for (ColliderComponent* other : others)
 	{
 		GameObject* otherOwner = other->GetGameObject();
 		if (otherOwner == nullptr) { continue; }
@@ -605,4 +655,11 @@ bool JoltPhysicsScene::SetBodyPose(PhysicsBodyID bodyID, const PhysicsBodyPose& 
 	state->physicsSystem.GetBodyInterface().SetPositionAndRotation(
 		registration->joltBodyID, JPH::RVec3(position.x, position.y, position.z), rotation / rotationLength, JPH::EActivation::Activate);
 	return true;
+}
+
+
+Vector3 JoltPhysicsScene::GetGravity() const
+{
+	const JPH::Vec3 gravity = state->physicsSystem.GetGravity();
+	return Vector3{ gravity.GetX(), gravity.GetY(), gravity.GetZ() } * MetersToCm;
 }

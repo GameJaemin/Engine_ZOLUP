@@ -1,6 +1,6 @@
 #include "InspectorPanel.h"
 
-#include "Component/BoxColliderComponent.h"
+#include "Component/ColliderComponent.h"
 #include "Component/Component.h"
 #include "Component/ComponentTypeRegistry.h"
 #include "Component/ReflectionCaptureComponent.h"
@@ -294,12 +294,12 @@ namespace
 	}
 
 	/**
-	 * component가 BoxColliderComponent면 프리셋, 채널, 채널별 응답을 드롭다운으로 그리고 편집을 적용한다.
+	 * component가 ColliderComponent면 프리셋, 채널, 채널별 응답을 드롭다운으로 그리고 편집을 적용한다.
 	 * 프리셋을 쓰는 동안 채널과 응답은 잠긴다. 값을 하나라도 바꿨으면 true를 반환한다.
 	 */
 	bool EditCollisionSettings(Component& component)
 	{
-		auto* collider = dynamic_cast<BoxColliderComponent*>(&component);
+		auto* collider = dynamic_cast<ColliderComponent*>(&component);
 		if (collider == nullptr) { return false; }
 
 		// 표가 보이지 않아 그릴 필요가 없으면 false이며, 이때는 EndTable을 부르지 않는다.

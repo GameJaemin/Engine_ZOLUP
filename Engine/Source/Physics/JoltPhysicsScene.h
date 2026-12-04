@@ -6,8 +6,9 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <variant>
 
-class BoxColliderComponent;
+class ColliderComponent;
 struct JoltPhysicsSceneState;
 
 /** 물리 씬에 등록한 바디가 어떻게 동작하는지다. */
@@ -29,16 +30,34 @@ struct PhysicsBodyID
 	bool operator==(const PhysicsBodyID& other) const = default;
 };
 
-/** 바디 원점의 월드 배치와 그 원점 기준 박스다. 길이 단위는 cm다. */
-struct BoxBodySettings
+/** 박스 모양이다. 중심에서 각 축의 면까지의 거리(cm)이며 각 축이 유한한 양수여야 한다. */
+struct PhysicsBoxShape
+{
+	Vector3 halfExtentsCm;
+};
+
+/** Y축으로 선 캡슐 모양이다. halfHeightCm은 중심에서 끝까지(반구 포함)의 거리(cm)이며, radiusCm 이하이면 구로 만든다. */
+struct PhysicsCapsuleShape
+{
+	float radiusCm = 0.0f;
+	float halfHeightCm = 0.0f;
+};
+
+/** 바디 원점 기준의 모양이다. 길이 단위는 cm이고 배율을 이미 적용한 값이다. */
+struct PhysicsShapeSettings
+{
+	// 바디 원점에서 모양 중심까지의 거리다. 회전 전 바디 축 기준이다.
+	Vector3 centerCm;
+	std::variant<PhysicsBoxShape, PhysicsCapsuleShape> shape;
+};
+
+/** 바디 원점의 월드 배치와 그 원점 기준 모양이다. 길이 단위는 cm다. */
+struct PhysicsBodySettings
 {
 	// 바디 원점의 월드 위치와 회전이다. 객체 원점과 같다.
 	Vector3 positionCm;
 	Quaternion rotation;
-	// 바디 원점에서 박스 중심까지의 거리다. 회전 전 바디 축 기준이며 배율을 이미 적용한 값이다.
-	Vector3 boxCenterCm;
-	// 각 축이 유한한 양수여야 한다.
-	Vector3 halfExtentsCm;
+	PhysicsShapeSettings shape;
 };
 
 /** 바디의 월드 위치(cm)와 회전이다. */
@@ -61,21 +80,21 @@ public:
 	JoltPhysicsScene(JoltPhysicsScene&&) = delete;
 	JoltPhysicsScene& operator=(JoltPhysicsScene&&) = delete;
 
-	/** 부착된 박스 컴포넌트의 주소를 보관한다. nullptr와 중복 등록은 무시한다. */
-	void AddBoxColliderComponent(BoxColliderComponent* component);
+	/** 부착된 콜라이더 컴포넌트의 주소를 보관한다. nullptr와 중복 등록은 무시한다. */
+	void AddColliderComponent(ColliderComponent* component);
 
-	/** 소멸하는 박스 컴포넌트의 주소를 목록에서 제거한다. */
-	void RemoveBoxColliderComponent(BoxColliderComponent* component);
+	/** 소멸하는 콜라이더 컴포넌트의 주소를 목록에서 제거한다. */
+	void RemoveColliderComponent(ColliderComponent* component);
 
 	/**
-	 * 등록된 각 박스의 정적 바디를 현재 배치와 로컬 박스에 맞춘다. 판단 기준은 BoxColliderComponent::SyncStaticBody를 따른다.
+	 * 등록된 각 콜라이더의 정적 바디를 현재 배치와 모양에 맞춘다. 판단 기준은 ColliderComponent::SyncStaticBody를 따른다.
 	 * 이번 호출에서 새로 시도한 등록이 하나라도 실패하면 false를 반환하되 나머지는 계속 처리한다.
 	 */
 	[[nodiscard]] bool PrepareStaticBodies();
 
 	/**
-	 * 월드에 등록된 삭제 예정이 아닌 객체 중 시뮬레이션이 켜진 RigidBodyComponent가 있는 박스의 동적 바디를 생성한다.
-	 * 판단 기준은 BoxColliderComponent::SyncDynamicBody를 따른다. 처리 대상 중 하나라도 생성에 실패하면 false를 반환하되 나머지는 계속 처리한다.
+	 * 월드에 등록된 삭제 예정이 아닌 객체 중 시뮬레이션이 켜진 RigidBodyComponent가 있는 콜라이더의 동적 바디를 생성한다.
+	 * 판단 기준은 ColliderComponent::SyncDynamicBody를 따른다. 처리 대상 중 하나라도 생성에 실패하면 false를 반환하되 나머지는 계속 처리한다.
 	 */
 	[[nodiscard]] bool PrepareDynamicBodies();
 
@@ -88,12 +107,12 @@ public:
 	[[nodiscard]] bool Update(float deltaTime);
 
 	/**
-	 * 박스 바디를 하나 등록한다. Dynamic의 질량 중심은 박스 중심이다.
+	 * 바디를 하나 등록한다. Dynamic의 질량 중심은 모양 중심이다.
 	 * collider는 이 바디를 등록하는 콜라이더이며 nullptr이 아니어야 한다. 소멸 전에 반환된 ID로 바디를 해제한다.
 	 * Dynamic이면 물리 스텝 뒤에 collider로 위치와 회전을 반영한다.
 	 * 성공하면 씬에서 사용할 ID를 반환한다. 입력이 유효하지 않거나 바디를 등록할 수 없으면 nullopt다.
 	 */
-	std::optional<PhysicsBodyID> AddBox(const BoxBodySettings& settings, PhysicsBodyKind kind, BoxColliderComponent* collider);
+	std::optional<PhysicsBodyID> AddBody(const PhysicsBodySettings& settings, PhysicsBodyKind kind, ColliderComponent* collider);
 
 	/**
 	 * 이 씬에서 발급한 ID로 바디를 제거하고 해제한다. 이미 제거된 ID는 무시한다.
@@ -109,6 +128,11 @@ public:
 	 * 이 씬에 등록된 바디가 없거나 값이 유효하지 않으면 옮기지 않고 false다.
 	 */
 	bool SetBodyPose(PhysicsBodyID bodyID, const PhysicsBodyPose& pose);
+
+
+
+	/** 바디에 적용하는 중력 가속도(cm/s^2)다. */
+	Vector3 GetGravity() const;
 
 private:
 	std::unique_ptr<JoltPhysicsSceneState> state;

@@ -94,6 +94,7 @@
     <ClCompile Include="Engine\Source\Component\AudioComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\AudioListenerComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\BoxColliderComponent.cpp" />
+    <ClCompile Include="Engine\Source\Component\ColliderComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\CameraComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\Component.cpp" />
     <ClCompile Include="Engine\Source\Component\DirectionalLightComponent.cpp" />
@@ -217,6 +218,7 @@
     <ClInclude Include="Engine\Source\Component\AudioComponent.h" />
     <ClInclude Include="Engine\Source\Component\AudioListenerComponent.h" />
     <ClInclude Include="Engine\Source\Component\BoxColliderComponent.h" />
+    <ClInclude Include="Engine\Source\Component\ColliderComponent.h" />
     <ClInclude Include="Engine\Source\Component\CameraComponent.h" />
     <ClInclude Include="Engine\Source\Component\Component.h" />
     <ClInclude Include="Engine\Source\Component\DirectionalLightComponent.h" />

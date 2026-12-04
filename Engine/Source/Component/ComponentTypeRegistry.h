@@ -170,6 +170,8 @@ struct ComponentTypeDisplay
 {
 	// true면 다른 시스템이 붙이고 떼는 내부용 타입이다. Inspector의 Add Component 메뉴에 보이지 않고 Remove Component도 막는다.
 	bool isInternal = false;
+	// Add Component 목록에서 마우스를 올렸을 때 보여 줄 설명이다. 비어 있으면 툴팁을 띄우지 않는다.
+	std::string description;
 };
 
 /** 컴포넌트 타입 하나의 등록 정보다. ComponentTypeRegistry가 소유한다. */
