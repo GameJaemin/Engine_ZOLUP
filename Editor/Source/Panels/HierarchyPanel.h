@@ -31,7 +31,7 @@ public:
 	 * 객체 목록을 순회하는 동안 목록과 부모 및 자식 관계를 변경하거나 실제 삭제하지 않는다.
 	 * 우클릭 메뉴의 Delete는 객체와 자손을 삭제 예정으로만 표시하며, 실제 삭제는 호출자가 Draw 뒤에 World::DestroyPendingGameObjects로 한다.
 	 * 선택된 객체의 Delete와 선택된 폴더의 Delete Folder는 목록 순회가 끝난 뒤 선택된 객체와 선택된 폴더를 함께 지운다(DeleteSelectedFolders).
-	 * 우클릭 메뉴의 Create Prefab...은 이름 창을 열고, Create를 누르면 요청만 남긴다(TakeCreatePrefabRequest).
+	 * 우클릭 메뉴의 Create Prefab...은 저장 폴더 나무와 이름 칸이 있는 창을 열고, Create를 누르면 요청만 남긴다(TakeCreatePrefabRequest).
 	 * 노드를 끌어 다른 노드나 목록 아래 빈 곳에 놓으면 요청만 남기고, 목록 순회가 끝난 뒤 이 함수 안에서 부모를 바꾼다.
 	 * 선택이 바뀐 뒤 창이 처음 그려질 때 한 번, 선택 객체의 조상 노드를 펼치고 그 줄이 창 밖이면 스크롤한다.
 	 * 루트 객체는 폴더 경로별로 묶어 보여 주며 폴더를 객체보다 먼저 그린다. World의 폴더 목록에 있는 폴더는 객체가 없어도 보인다.
@@ -41,10 +41,12 @@ public:
 	 * 선택되지 않은 폴더의 Delete Folder는 요청만 남기고, 목록 순회가 끝난 뒤 안의 객체와 하위 폴더를 부모 폴더로 올린 뒤 폴더를 없앤다. 객체는 지우지 않는다.
 	 * 이미 루트인 객체를 목록 아래 빈 곳에 놓으면 폴더에서 뺀다.
 	 * Shift 클릭은 마지막으로 Shift 없이 클릭한 줄부터 클릭한 줄까지 보이는 객체 줄과 폴더 줄을 선택에 더한다. 클릭한 줄이 객체면 그 객체를 대표 객체로 둔다.
+	 * 글자 입력 중이 아니고 모달 창이 없을 때 F2를 누르면 대표 선택 객체의 줄을 이름 입력 칸으로 바꾼다. Enter나 다른 곳 클릭은 확정, Esc는 취소이며, 빈 이름이나 같은 이름이면 바꾸지 않는다.
+	 * 목록 맨 왼쪽 눈 칸의 버튼은 그 객체 자신의 에디터 숨김을 바꾼다. World는 바꾸지 않는다. 자신이나 조상이 숨겨진 줄은 이름을 흐리게 그린다.
 	 */
 	void Draw(World& world, EditorSelection& selection);
 
-	/** 바로 앞 Draw에서 전달받은 World의 객체를 만들거나, 삭제 예정으로 표시하거나, 풀거나, 부모나 폴더를 바꿨거나, 폴더 목록을 바꿨으면 true다. Draw를 시작할 때 비운다. */
+	/** 바로 앞 Draw에서 전달받은 World의 객체를 만들거나, 삭제 예정으로 표시하거나, 풀거나, 부모나 폴더를 바꿨거나, 폴더 목록이나 객체 이름을 바꿨으면 true다. Draw를 시작할 때 비운다. */
 	bool DidModifyWorld() const { return didModifyWorld; }
 
 	/** 남은 Prefab 만들기 요청을 꺼내고 비운다. 없으면 std::nullopt다. */
@@ -172,7 +174,6 @@ private:
 	// 널 종료 UTF-8 파일 이름이다. 확장자는 붙이지 않는다.
 	std::array<char, 128> prefabNameBuffer{};
 	std::optional<HierarchyCreatePrefabRequest> createPrefabRequest;
-
 	std::optional<ReparentRequest> reparentRequest;
 	std::optional<FolderMoveRequest> folderMoveRequest;
 	std::optional<FolderRenameRequest> folderRenameRequest;
@@ -207,6 +208,16 @@ private:
 	std::string rangeAnchorFolderPath;
 	// 하이라키에 드러내기를 마지막으로 시도한 EditorSelection 선택 번호다. 다르면 다음에 그려질 때 선택 객체를 드러낸다.
 	std::uint64_t revealedSelectionVersion = 0;
+	// F2로 이름을 고치는 객체다. 무효 ID면 고치는 중이 아니다. Undo로 World가 바뀌어도 같은 객체를 찾도록 ID로 둔다.
+	ObjectID renamingObjectID;
+	// 입력 칸의 UTF-8 이름이다. 시작할 때 지금 이름으로 채운다.
+	std::string renameBuffer;
+	// 다음에 그리는 입력 칸에 키보드 초점을 줘야 하면 true다.
+	bool focusRenameInput = false;
+	// 이번 Draw에서 고치는 객체의 줄을 그렸으면 true다. 못 그렸으면 순회 뒤에 이름 고치기를 끝낸다.
+	bool drewRenameRow = false;
+	// 눈 버튼을 그리는 맨 왼쪽 칸의 창 기준 x 위치다. Draw가 목록을 그리기 전에 매 프레임 정한다.
+	float visibilityColumnX = 0.0f;
 	// Draw 시작에서 비우고 편집이 적용되면 true로 둔다. 호출자가 세션에 알릴지 판단하는 데 쓴다.
 	bool didModifyWorld = false;
 };
