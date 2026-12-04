@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Hierarchy 폴더로 맵의 오브젝트를 정리하고 부모 오브젝트와 구분하는 방법">
+  <title>Hierarchy에서 오브젝트 정리하기 | Engine_ZOLUP</title>
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 이동</a>
+  <header class="site-header">
+    <div class="frame header-inner">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>Engine_ZOLUP <span class="brand-label">에디터 가이드</span></span></a>
+      <nav class="header-links" aria-label="주 메뉴"><a href="index.html#practice">실습 목록</a><a href="troubleshooting.html">문제 해결</a></nav>
+    </div>
+  </header>
+  <main class="frame lesson" id="main">
+    <header class="lesson-header">
+      <h1>Hierarchy에서 오브젝트 정리하기</h1>
+      <p class="lede">맵 안의 소품을 폴더로 묶으면서 장면에서의 배치 위치를 유지합니다.</p>
+      <p class="build-note">화면 확인 기준은 2026년 12월 4일 Engine_ZOLUP v145 Debug x64 빌드입니다.</p>
+    </header>
+    <div class="lesson-layout">
+      <nav class="contents" aria-label="이 페이지의 실습 단계">
+        <ol>
+          <li><a href="#create">새 폴더로 이동</a></li>
+          <li><a href="#verify">장면 배치가 유지됐는지 확인</a></li>
+          <li><a href="#group">그룹을 만드는 기준</a></li>
+        </ol>
+      </nav>
+      <div class="steps">
+        <section class="step" id="create">
+          <h2>1. 새 폴더로 이동</h2>
+          <ol class="actions">
+            <li><a href="place-and-play.html">첫 실습</a>에서 저장한 <code>BistroMap_Practice.json</code>을 엽니다.</li>
+            <li><strong>Hierarchy</strong>에서 <strong>Empty Object</strong>를 우클릭하고 <strong>새 폴더로 이동...</strong>을 고릅니다.</li>
+            <li>이름에 <code>Practice Props</code>를 입력하고 <strong>만들기</strong>를 누릅니다.</li>
+          </ol>
+          <figure>
+            <a class="screenshot" href="assets/hierarchy-new-folder.jpg"><img src="assets/hierarchy-new-folder.jpg" width="1266" height="713" alt="Hierarchy의 새 폴더로 이동 창에 Practice Props 이름을 입력한 화면"></a>
+            <figcaption>새 폴더를 만들면서 선택한 오브젝트를 그 폴더에 넣습니다.</figcaption>
+          </figure>
+        </section>
+        <section class="step" id="verify">
+          <h2>2. 장면 배치가 유지됐는지 확인</h2>
+          <p>Hierarchy에서 <strong>Practice Props</strong> 옆의 삼각형을 펼치고 안에 있는 <strong>Empty Object</strong>를 선택합니다. 박스가 화면에서 작게 보이면 <kbd>F</kbd>로 화면에 맞춥니다.</p>
+          <p>Inspector에서 <strong>부모 오브젝트 없음</strong>과 기존 Position <code>-140, 0, 300</code>을 확인합니다. 목록에서 위치를 바꿨으므로 폴더 정리를 맵에 남기려면 <kbd>Ctrl</kbd> + <kbd>S</kbd>로 저장합니다.</p>
+          <figure>
+            <a class="screenshot" href="assets/hierarchy-folder-result.jpg"><img src="assets/hierarchy-folder-result.jpg" width="1266" height="713" loading="lazy" alt="Practice Props 폴더 안에 박스가 있고 Inspector의 부모 오브젝트는 없음, 위치는 -140, 0, 300인 화면"></a>
+            <figcaption>왼쪽 목록에는 폴더가 생겼고 오른쪽 Inspector의 부모와 위치 값은 그대로입니다.</figcaption>
+          </figure>
+        </section>
+        <section class="step" id="group">
+          <h2>3. 그룹을 만드는 기준</h2>
+          <dl class="controls">
+            <div><dt>Hierarchy 폴더</dt><dd>한 맵 안에서 조명, 소품, 카메라처럼 오브젝트를 찾기 쉽게 묶습니다.</dd></div>
+            <div><dt>부모 오브젝트</dt><dd>문짝과 손잡이처럼 실제 배치에서 함께 움직여야 할 오브젝트를 연결합니다. 부모를 움직이면 자식도 함께 움직입니다.</dd></div>
+            <div><dt>Content Browser 폴더</dt><dd>모델, 프리팹, 맵처럼 프로젝트의 실제 파일을 보관하는 위치입니다.</dd></div>
+          </dl>
+          <p>작업 중 폴더 제목만 고치려면 Hierarchy의 폴더 줄을 우클릭하고 <strong>이름 변경...</strong>을 고릅니다.</p>
+        </section>
+        <a class="secondary-button" href="index.html#practice">실습 목록으로</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

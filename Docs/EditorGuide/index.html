@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="기획과 아트를 위한 Engine_ZOLUP 에디터 실습 가이드">
+  <title>에디터 가이드 | Engine_ZOLUP</title>
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 이동</a>
+  <header class="site-header">
+    <div class="frame header-inner">
+      <a class="brand" href="index.html" aria-current="page">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Engine_ZOLUP <span class="brand-label">에디터 가이드</span></span>
+      </a>
+      <nav class="header-links" aria-label="주 메뉴"><a href="#practice">작업 찾기</a><a href="troubleshooting.html">문제 해결</a></nav>
+    </div>
+  </header>
+  <main class="frame guide-home" id="main">
+    <div class="home-intro">
+      <h1>에디터 사용 가이드</h1>
+      <p>맵을 편집하거나 에셋을 배치할 때, 하려는 작업을 골라 실제 화면을 보며 따라 하세요.</p>
+    </div>
+
+    <section class="first-lesson" aria-labelledby="first-lesson-title">
+      <div class="first-lesson-copy">
+        <h2 id="first-lesson-title">에디터를 처음 쓰나요?</h2>
+        <p>연습용 맵을 열고 박스 하나를 배치한 다음, 저장하고 실행 화면에서 확인합니다.</p>
+        <a class="button" href="place-and-play.html">첫 실습 시작하기</a>
+      </div>
+      <img src="assets/box-placed.jpg" width="1266" height="713"
+        alt="BistroMap 연습 화면에서 회색 박스를 배치하고 선택한 상태">
+    </section>
+
+    <section class="practice-list" id="practice" aria-labelledby="practice-title">
+      <h2 id="practice-title">필요한 작업 찾기</h2>
+      <div class="topic-grid">
+        <section class="topic" aria-labelledby="topic-edit">
+          <h3 id="topic-edit">맵 편집</h3>
+          <ul class="topic-links">
+            <li><a href="content-browser.html">
+              <strong>맵이나 에셋 파일 찾기</strong>
+              <span>폴더 이동, 이름 검색, 파일 경로 확인</span>
+            </a></li>
+            <li><a href="viewport.html">
+              <strong>오브젝트 찾고 위치 맞추기</strong>
+              <span>화면 이동, 회전, 크기 조절</span>
+            </a></li>
+            <li><a href="hierarchy.html">
+              <strong>오브젝트를 폴더로 정리하기</strong>
+              <span>Hierarchy에서 소품을 묶고 찾기</span>
+            </a></li>
+            <li><a href="map-and-play.html">
+              <strong>빈 맵 만들고 저장하기</strong>
+              <span>되돌리기, 저장 전 실행, 미저장 변경</span>
+            </a></li>
+          </ul>
+        </section>
+        <section class="topic" aria-labelledby="topic-art">
+          <h3 id="topic-art">모델과 장면 연출</h3>
+          <ul class="topic-links">
+            <li><a href="static-mesh.html">
+              <strong>모델 가져와 모양 바꾸기</strong>
+              <span>glTF 파일을 준비하고 메시 연결</span>
+            </a></li>
+            <li><a href="prefab.html">
+              <strong>같은 배치 반복해서 쓰기</strong>
+              <span>프리팹 만들기와 배치</span>
+            </a></li>
+            <li><a href="point-light.html">
+              <strong>조명의 밝기와 범위 조절하기</strong>
+              <span>점 조명 값을 바꾸고 화면 비교</span>
+            </a></li>
+            <li><a href="height-fog.html">
+              <strong>안개 넣고 거리감 조절하기</strong>
+              <span>먼 곳은 흐리게, 가까운 곳은 선명하게</span>
+            </a></li>
+          </ul>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

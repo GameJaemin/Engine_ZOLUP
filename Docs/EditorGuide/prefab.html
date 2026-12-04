@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="배치한 오브젝트를 프리팹 에셋으로 저장하고 다른 위치에서 재사용하는 방법">
+  <title>프리팹 만들어 재사용하기 | Engine_ZOLUP</title>
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 이동</a>
+  <header class="site-header">
+    <div class="frame header-inner">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>Engine_ZOLUP <span class="brand-label">에디터 가이드</span></span></a>
+      <nav class="header-links" aria-label="주 메뉴"><a href="index.html#practice">실습 목록</a><a href="troubleshooting.html">문제 해결</a></nav>
+    </div>
+  </header>
+  <main class="frame lesson" id="main">
+    <header class="lesson-header">
+      <h1>프리팹 만들어 재사용하기</h1>
+      <p class="lede">배치한 오브젝트의 설정을 프리팹 에셋으로 저장하고, 같은 구성을 다른 배치에 쓸 수 있도록 준비합니다.</p>
+      <p class="build-note">화면 확인 기준은 2026년 12월 4일 Engine_ZOLUP v145 Debug x64 빌드입니다.</p>
+    </header>
+    <div class="lesson-layout">
+      <nav class="contents" aria-label="이 페이지의 실습 단계">
+        <ol>
+          <li><a href="#create">프리팹 에셋 만들기</a></li>
+          <li><a href="#save">연결된 배치 저장</a></li>
+          <li><a href="#reuse">같은 에셋 배치</a></li>
+        </ol>
+      </nav>
+      <div class="steps">
+        <section class="step" id="create">
+          <h2>1. 프리팹 에셋 만들기</h2>
+          <p><a href="place-and-play.html">첫 실습</a>의 맵에서 <strong>Hierarchy</strong>의 박스를 우클릭하고 <strong>프리팹 만들기...</strong>를 고릅니다. 프리팹에 포함할 자식 오브젝트가 있다면 묶음의 맨 위 오브젝트에서 시작합니다.</p>
+          <p>대상 폴더를 <code>Game/Content/Prefabs</code>로 선택하고, 겹치지 않는 이름 <code>GuidePracticeBox</code>를 입력합니다. 표시된 경로를 확인한 뒤 <strong>만들기</strong>를 누르세요.</p>
+          <figure>
+            <a class="screenshot" href="assets/prefab-creation.jpg"><img src="assets/prefab-creation.jpg" width="1266" height="713" loading="lazy" alt="프리팹 만들기 창에서 Prefabs 폴더와 GuidePracticeBox 이름을 지정한 화면"></a>
+            <figcaption>이름 아래에 생성될 프리팹 파일 경로가 표시됩니다.</figcaption>
+          </figure>
+        </section>
+        <section class="step" id="save">
+          <h2>2. 연결된 배치 저장</h2>
+          <p><strong>Content Browser</strong>의 <strong>Prefabs</strong> 폴더에서 <code>GuidePracticeBox.prefab.json</code>을 찾습니다. 맵에서 박스를 선택하면 Inspector의 <strong>PrefabInstanceComponent</strong>에서 그 배치가 참조하는 프리팹 경로를 볼 수 있습니다.</p>
+          <p>프리팹 파일은 <strong>만들기</strong>에서 생성됩니다. 현재 맵의 배치에도 이 연결을 남기려면 <kbd>Ctrl</kbd> + <kbd>S</kbd>를 누릅니다. 팀에 맵을 전달할 때 연결한 프리팹과 그 프리팹이 참조하는 모델도 함께 전달하세요.</p>
+          <figure>
+            <a class="screenshot" href="assets/prefab-saved.jpg"><img src="assets/prefab-saved.jpg" width="1266" height="713" loading="lazy" alt="Prefabs 폴더에 GuidePracticeBox 파일이 보이고 Inspector에는 연결된 PrefabInstanceComponent가 표시된 화면"></a>
+            <figcaption>아래에서 프리팹 파일을, 오른쪽에서 현재 배치의 연결을 확인합니다.</figcaption>
+          </figure>
+        </section>
+        <section class="step" id="reuse">
+          <h2>3. 같은 에셋 배치</h2>
+          <p>편집 모드에서 <strong>Content Browser</strong>의 프리팹 타일을 <strong>Viewport의 장면 이미지</strong> 위로 드래그해 놓습니다. 배치되면 새 오브젝트가 선택됩니다. 새 배치의 Position은 <code>0, 0, 0</code>에서 시작하므로 Inspector에서 원하는 위치를 입력합니다.</p>
+          <aside class="tip">
+            <h3>배치 후 바로 보이지 않을 때</h3>
+            <p>Hierarchy에서 새 오브젝트가 생겼는지 먼저 확인하세요. 오브젝트가 생겼다면 선택하고 <kbd>F</kbd>로 위치를 찾습니다. 플레이 중에는 <strong>중지</strong>를 눌러 편집으로 돌아온 뒤 배치합니다.</p>
+          </aside>
+        </section>
+        <a class="secondary-button" href="index.html#practice">실습 목록으로</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

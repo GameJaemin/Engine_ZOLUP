@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="맵 열기, 배치, 모델 연결, 실행 중 막혔을 때 에디터에서 확인할 항목">
+  <title>막혔을 때 확인하기 | Engine_ZOLUP</title>
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 이동</a>
+  <header class="site-header">
+    <div class="frame header-inner">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>Engine_ZOLUP <span class="brand-label">에디터 가이드</span></span></a>
+      <nav class="header-links" aria-label="주 메뉴"><a href="index.html#practice">실습 목록</a><a href="troubleshooting.html" aria-current="page">문제 해결</a></nav>
+    </div>
+  </header>
+  <main class="frame lesson" id="main">
+    <header class="lesson-header">
+      <h1>막혔을 때 확인하기</h1>
+      <p class="lede">지금 보이는 증상을 골라 먼저 확인할 항목을 찾으세요.</p>
+    </header>
+    <div class="lesson-layout">
+      <nav class="contents" aria-label="증상별 항목">
+        <ul>
+          <li><a href="#blank">장면이 비어 있어요</a></li>
+          <li><a href="#placement">배치가 안 보여요</a></li>
+          <li><a href="#saving">저장할 수 없어요</a></li>
+          <li><a href="#play">실행 화면에 차이가 있어요</a></li>
+          <li><a href="#report">팀에 상황 전달하기</a></li>
+        </ul>
+      </nav>
+      <div class="steps">
+        <section class="step" id="blank">
+          <h2>장면이 비어 있어요</h2>
+          <ol class="actions">
+            <li>상단에 <strong>Untitled</strong>가 보이면 <strong>Content Browser</strong>의 <strong>Maps</strong>에서 맵 파일을 더블클릭합니다.</li>
+            <li>파일이 목록에 없다면 <code>Game/Content/Maps</code>로 들어왔는지 확인하고 <strong>새로 고침</strong>을 누릅니다.</li>
+            <li>전시관을 열었다면 <strong>HTML Top View</strong> 제목 옆 삼각형을 펼쳐 위에서 본 장면을 봅니다.</li>
+          </ol>
+          <figure>
+            <a class="screenshot" href="assets/untitled-map.jpg"><img src="assets/untitled-map.jpg" width="1266" height="713" alt="맵 파일을 열기 전 상단에 Untitled가 표시되고 Viewport가 비어 있는 에디터 화면"></a>
+            <figcaption>상단에 Untitled가 보이면 먼저 작업할 맵을 찾습니다.</figcaption>
+          </figure>
+          <p><a href="place-and-play.html#open-map">맵 열기 화면 보기</a> 또는 <a href="content-browser.html#empty">검색 결과가 없을 때 확인하기</a></p>
+        </section>
+        <section class="step" id="placement">
+          <h2>배치가 안 보여요</h2>
+          <ol class="actions">
+            <li><strong>Hierarchy</strong>에서 해당 오브젝트를 선택하고 <kbd>F</kbd>를 누릅니다.</li>
+            <li><strong>Inspector</strong>에서 <strong>StaticMeshComponent</strong>의 <strong>Mesh</strong>에 실제 메시 이름이 표시되는지 확인합니다.</li>
+            <li>메시 이름이 맞으면 <strong>Position</strong>, <strong>Rotation</strong>, <strong>Scale</strong>을 확인합니다. 이름이 비어 있거나 파일을 불러오지 못하면 모델 파일과 참조 경로를 확인합니다.</li>
+          </ol>
+          <p><a href="static-mesh.html#check">모델 파일 확인 방법 보기</a></p>
+        </section>
+        <section class="step" id="saving">
+          <h2>저장할 수 없어요</h2>
+          <ol class="actions">
+            <li><strong>중지</strong> 버튼이 활성화되어 있으면 중지를 눌러 편집 화면으로 돌아옵니다.</li>
+            <li>상단에 저장하려는 맵 파일명이 표시되는지 확인합니다. <strong>Untitled</strong>에서 이미 편집했다면 맵을 바꾸기 전에 필요한 값을 기록해 두세요. 그다음 저장 경로가 있는 맵을 열고 값을 적용합니다.</li>
+            <li><kbd>Ctrl</kbd> + <kbd>S</kbd>를 누르고 파일명 옆의 <code>*</code>가 사라졌는지 확인합니다.</li>
+          </ol>
+          <p><a href="map-and-play.html#save">미저장 변경 창에서 선택할 항목 보기</a></p>
+        </section>
+        <section class="step" id="play">
+          <h2>실행 화면에 차이가 있어요</h2>
+          <p>실행 중 조정한 값은 중지하면 편집 맵으로 돌아오면서 사라집니다. 맵에 남길 값은 편집 화면에서 입력하고 저장한 다음 다시 실행합니다.</p>
+        </section>
+        <section class="step" id="report">
+          <h2>팀에 상황 전달하기</h2>
+          <p>재현할 수 있도록 <strong>맵 이름</strong>, <strong>오브젝트 또는 파일 경로</strong>, <strong>편집 또는 실행 상태</strong>, <strong>직전 조작과 결과</strong>를 함께 적습니다. 화면을 첨부할 때 상단 맵 이름과 Hierarchy, Inspector가 같이 보이면 같은 배치를 빨리 찾을 수 있습니다.</p>
+          <aside class="tip">
+            <h3>보내기 전 적을 항목</h3>
+            <p>맵과 빌드 / 선택한 오브젝트 / 실행 상태 / 따라 한 순서 / 기대 결과 / 실제 결과 / 캡처</p>
+          </aside>
+        </section>
+        <a class="secondary-button" href="index.html#practice">실습 목록으로</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

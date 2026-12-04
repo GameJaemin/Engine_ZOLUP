@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="작업한 맵을 팀에 전달하기 전에 저장, 참조 파일, 확인할 위치를 점검하는 방법">
+  <title>작업한 맵을 팀에 넘기기 | Engine_ZOLUP</title>
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 이동</a>
+  <header class="site-header">
+    <div class="frame header-inner">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>Engine_ZOLUP <span class="brand-label">에디터 가이드</span></span></a>
+      <nav class="header-links" aria-label="주 메뉴"><a href="index.html#practice">실습 목록</a><a href="troubleshooting.html">문제 해결</a></nav>
+    </div>
+  </header>
+  <main class="frame lesson" id="main">
+    <header class="lesson-header">
+      <h1>작업한 맵을 팀에 넘기기</h1>
+      <p class="lede">받는 사람이 같은 맵을 열고, 새로 배치한 오브젝트와 확인할 위치를 바로 찾을 수 있게 준비합니다.</p>
+    </header>
+    <div class="lesson-layout">
+      <nav class="contents" aria-label="이 페이지의 확인 단계">
+        <ol>
+          <li><a href="#save-check">저장하고 다시 열기</a></li>
+          <li><a href="#files">같이 전달할 파일 확인</a></li>
+          <li><a href="#message">확인할 위치와 결과 전달</a></li>
+        </ol>
+      </nav>
+      <div class="steps">
+        <section class="step" id="save-check">
+          <h2>1. 저장하고 다시 열기</h2>
+          <ol class="actions">
+            <li>실행 중이라면 <strong>중지</strong>를 누릅니다. 상단에 작업한 맵 이름이 맞는지 확인합니다.</li>
+            <li><kbd>Ctrl</kbd> + <kbd>S</kbd>를 눌러 맵을 저장합니다. 파일 이름 뒤의 <code>*</code>가 사라졌는지 확인하세요.</li>
+            <li>다른 맵을 열었다가 작업한 맵을 다시 엽니다. <strong>Hierarchy</strong>에서 바꾼 오브젝트를 선택하고, 이름과 위치, 연결된 모델이 저장한 대로인지 확인합니다.</li>
+            <li>동선이나 화면을 바꿨다면 <strong>실행</strong>을 눌러 팀원이 확인할 위치에서 결과를 봅니다.</li>
+          </ol>
+          <figure>
+            <a class="screenshot" href="assets/map-reopened.jpg"><img src="assets/map-reopened.jpg" width="1266" height="713" loading="lazy" alt="저장했던 BistroMap 연습 맵을 다시 열어 Practice Fog와 밀도, 시작 거리 값이 유지된 화면"></a>
+            <figcaption>안개 실습을 저장한 뒤 다시 연 예입니다. 상단에는 연습 맵 이름이, 오른쪽에는 확인할 설정 값이 보입니다.</figcaption>
+          </figure>
+          <p>편집 화면과 실행 중 변경의 차이는 <a href="map-and-play.html#preview">저장 전에 실행하기</a>에서 확인할 수 있습니다.</p>
+        </section>
+        <section class="step" id="files">
+          <h2>2. 같이 전달할 파일 확인</h2>
+          <p>맵에는 배치 정보와 에셋 경로가 저장됩니다. 팀 프로젝트에 아직 없는 에셋을 연결했다면 아래 파일도 같은 상대 경로에 들어가도록 전달하세요.</p>
+          <dl class="controls">
+            <div><dt>맵을 편집했어요</dt><dd><code>Game/Content/Maps</code> 아래의 작업한 맵 파일을 확인합니다.</dd></div>
+            <div><dt>프리팹을 새로 만들었어요</dt><dd>맵과 함께 <code>.prefab.json</code> 파일을 포함합니다. 프리팹이 팀 프로젝트에 없는 모델을 참조하면 그 모델도 포함합니다.</dd></div>
+            <div><dt>새 모델을 가져왔어요</dt><dd><code>.gltf</code>와 함께 참조하는 <code>.bin</code> 및 텍스처가 있는지 확인합니다. 내보낸 폴더 구조와 파일 이름을 유지합니다.</dd></div>
+          </dl>
+          <p>예를 들어 링 실습에서 새 경로에 복사한 링을 연결했다면, 맵과 함께 <code>Game/Content/Meshes/GuidePracticeAssets/Ring.gltf</code>와 같은 폴더의 <code>Ring.bin</code>이 필요합니다. 파일을 구분하기 어려우면 <a href="content-browser.html">Content Browser에서 경로 확인하기</a>를 참고하세요.</p>
+        </section>
+        <section class="step" id="message">
+          <h2>3. 확인할 위치와 결과 전달</h2>
+          <p>팀에 보낼 때는 <strong>맵 경로</strong>, <strong>변경한 위치 또는 오브젝트</strong>, <strong>확인할 동작과 기대 결과</strong>를 적습니다. 실행 화면을 확인해야 한다면 사용할 에디터 빌드도 함께 적습니다.</p>
+          <aside class="tip">
+            <h3>전달 예시</h3>
+            <p><code>Game/Content/Maps/BistroMap_Practice.json</code>의 <strong>Empty Object</strong>를 링으로 교체했습니다. 맵을 열고 오브젝트를 선택한 뒤 <kbd>F</kbd>를 누르면 화면 가운데에서 링을 볼 수 있습니다. Inspector의 Mesh에 <strong>Ring_mesh_0</strong>이 표시되는지도 확인해 주세요. 추가 모델 파일은 <code>Game/Content/Meshes/GuidePracticeAssets</code>에 있습니다.</p>
+          </aside>
+        </section>
+        <a class="secondary-button" href="index.html#practice">실습 목록으로</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
