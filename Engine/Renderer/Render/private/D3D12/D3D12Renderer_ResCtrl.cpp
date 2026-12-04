@@ -1,6 +1,7 @@
 #include "D3D12Renderer.h"
 
 #include "D3D12Core.h"
+#include "ThreadAllocator.h"
 
 #ifdef _DEBUG
 #include <comdef.h>
@@ -49,6 +50,26 @@ static bool SwapAndRemoveIdInLUT(
 	}
 
 	return removed && moved;
+}
+
+static void DetachIdInLUT(
+	unordered_map<DataHub::HashedString, uint16_t>& LUT,
+	uint16_t id)
+{
+	for (auto it = LUT.begin(); it != LUT.end(); ++it)
+	{
+		if (it->second == id)
+		{
+			LUT.erase(it);
+
+			DataHub::HashedString key = DataHub::HashString("#detached") + id;
+			while (LUT.contains(key))
+				key++;
+
+			LUT.emplace(key, id);
+			return;
+		}
+	}
 }
 
 
@@ -377,8 +398,8 @@ bool D3D12Renderer::InitResource()
 
 	// --- 칸 다뚫어놓는 디폴트 시그니처 (그래픽스 공용, 인덱스는 DX12_RootParam) ---
 	// t space0 : 선행 출력 인스턴트 t0~t8 (RT 8 + DS), 1칸 테이블 x 9 -> 9개 하나씩 바인딩 (STex)
-	// t space1 : CTex / STex (언바운드)	t space2 : 구조버퍼 (루트 SRV, 드로우 칸 tid CSBuffer)	t space4 : 레이어 전역 텍스처 (t0 스페큘러 환경맵 / t1 전역 섀도우맵 / t2 로컬 섀도우맵 / t4 디퓨즈 환경맵 / t5 BRDF LUT / t6 3D 자율칸, 1칸 테이블씩) + t3 그림자 프리셋 구조버퍼 (루트 SRV)
-	// b space0 : 레이어 고정칸 (b0 카메라, b1 조명, b4 루트상수)
+	// t space1 : CTex / STex (언바운드)	t space3 : 물체 칸의 구조버퍼 t0~t4 (루트 SRV, 칸 k 가 컴퓨트 버퍼 / 구조버퍼 타입이면 bk 대신 tk)	t space4 : 레이어 전역 텍스처 (큐브 t0 스페큘러 환경맵 / t1 디퓨즈 환경맵, 2D t2 전역 섀도우맵 / t3 로컬 섀도우맵 / t4 BRDF LUT / t5 자율칸, 3D t6 자율칸 / t7 자율칸, 1칸 테이블씩) + t8 그림자 프리셋 구조버퍼 / t9 자율 구조버퍼 (루트 SRV)
+	// b space0 : 레이어 고정칸 (b0 카메라, b1 조명, b4 루트상수, b5 뷰포트)
 	// b space1 : 레이어 데이터		b space2 : 액션 데이터		b space3 : 물체 칸 b0~b4 (= DRAWREQ_DATABOX_MAX)
 	CD3DX12_ROOT_PARAMETER1 defaultRenderRootParams[RootParam_Count];
 
@@ -390,7 +411,8 @@ bool D3D12Renderer::InitResource()
 		D3D12_DESCRIPTOR_RANGE_FLAG_DESCRIPTORS_VOLATILE | D3D12_DESCRIPTOR_RANGE_FLAG_DATA_VOLATILE);
 	defaultRenderRootParams[RootParam_CTexTable].InitAsDescriptorTable(1, &loadedTextureRange, D3D12_SHADER_VISIBILITY_PIXEL);
 
-	defaultRenderRootParams[RootParam_StructuredSB].InitAsShaderResourceView(0, 2U);
+	for (UINT k = 0; k < DRAWREQ_DATABOX_MAX; k++)
+		defaultRenderRootParams[RootParam_ObjectSB0 + k].InitAsShaderResourceView(k, 3U);
 
 	CD3DX12_DESCRIPTOR_RANGE1 instantTextureRanges[INSTANT_SLOT_MAX];
 	for (UINT s = 0; s < INSTANT_SLOT_MAX; s++)
@@ -413,9 +435,11 @@ bool D3D12Renderer::InitResource()
 		defaultRenderRootParams[RootParam_LayerTex0 + s].InitAsDescriptorTable(1, &layerTextureRanges[s], D3D12_SHADER_VISIBILITY_PIXEL);
 	}
 
-	defaultRenderRootParams[RootParam_ShadowPresetSB].InitAsShaderResourceView(3, 4U, D3D12_ROOT_DESCRIPTOR_FLAG_NONE, D3D12_SHADER_VISIBILITY_PIXEL);
+	defaultRenderRootParams[RootParam_ShadowPresetSB].InitAsShaderResourceView(8, 4U, D3D12_ROOT_DESCRIPTOR_FLAG_NONE, D3D12_SHADER_VISIBILITY_PIXEL);
+	defaultRenderRootParams[RootParam_LayerCustomSB].InitAsShaderResourceView(9, 4U);
 
 	defaultRenderRootParams[RootParam_Constants].InitAsConstants(4, 4, 0U, D3D12_SHADER_VISIBILITY_PIXEL);
+	defaultRenderRootParams[RootParam_Viewports].InitAsConstants(8, 5, 0U);
 
 
 	D3D12_ROOT_SIGNATURE_FLAGS defaultRenderRootSigFlags =
@@ -453,7 +477,7 @@ bool D3D12Renderer::InitResource()
 	// t space1 : 읽기 텍스처 t0~t3 (1칸 테이블)	u space1 : 쓰기 텍스처 u0~u3 (1칸 테이블)
 	// t space2 : 선행 출력 인스턴트 t0~t8 (1칸 테이블 x 9)
 	// b space0 : 카메라 등 b0 / 조명 b1	b space1 : 레이어 데이터 b0	b space2 : 액션 데이터 b0	(그래픽스와 같은 자리)
-	// t space4 : 그림자 프리셋 구조버퍼 t3 (루트 SRV, 그래픽스와 같은 자리). 섀도우맵 텍스처는 읽기 텍스처 칸으로 직접 넘길 것
+	// t space4 : 그림자 프리셋 구조버퍼 t8 / 자율 구조버퍼 t9 (루트 SRV, 그래픽스와 같은 자리). 섀도우맵 텍스처는 읽기 텍스처 칸으로 직접 넘길 것
 	// t space3 : 구조버퍼 타입 액션 데이터 t0 (루트 SRV)
 	CD3DX12_ROOT_PARAMETER1 computeRootParams[RootParamCS_Count];
 
@@ -488,8 +512,12 @@ bool D3D12Renderer::InitResource()
 	computeRootParams[RootParamCS_LayerDataCB].InitAsConstantBufferView(0, 1U);
 	computeRootParams[RootParamCS_ConditionCB].InitAsConstantBufferView(0, 0U);
 	computeRootParams[RootParamCS_LightCB].InitAsConstantBufferView(1, 0U);
-	computeRootParams[RootParamCS_ShadowPresetSB].InitAsShaderResourceView(3, 4U);
+	computeRootParams[RootParamCS_ShadowPresetSB].InitAsShaderResourceView(8, 4U);
+	computeRootParams[RootParamCS_LayerCustomSB].InitAsShaderResourceView(9, 4U);
 	computeRootParams[RootParamCS_ActionSB].InitAsShaderResourceView(0, 3U);
+
+	for (UINT k = 0; k < DRAWREQ_DATABOX_MAX; k++)
+		computeRootParams[RootParamCS_ExtCB0 + k].InitAsConstantBufferView(k, 3U);
 
 	D3D12_STATIC_SAMPLER_DESC computeSamplers[_countof(samplers)];
 	for (UINT s = 0; s < _countof(samplers); s++)
@@ -652,6 +680,7 @@ bool D3D12Renderer::InitGraphicResource()
 	#pragma region DefaultMesh
 
 	csRefList_Mesh.assign(DEFAULT_RES_MESH_COUNT, 0);
+	meshRefList_Dynamic.assign(DEFAULT_RES_MESH_COUNT, DYNAMIC_UPLOAD_NONE);
 
 	meshList.emplace_back();
 	meshViewList.emplace_back();
@@ -1455,6 +1484,7 @@ bool D3D12Renderer::InitGraphicResource()
 	singleTextureList.assign(DEFAULT_RES_TEX_COUNT, {});
 	frameMarkList_STex.assign(DEFAULT_RES_TEX_COUNT, 0);
 	texRefList_WTex.assign(DEFAULT_RES_TEX_COUNT, {});
+	texRefList_Dynamic.assign(DEFAULT_RES_TEX_COUNT, DYNAMIC_UPLOAD_NONE);
 
 	#pragma endregion
 
@@ -1514,6 +1544,10 @@ bool D3D12Renderer::InitGraphicResource()
 	shaderList[DEFAULT_SHADER_FOG_PS] = std::make_pair(defaultShaderDir + L"/defaultFog_PS.hlsl", ShaderType_PS);
 	shaderList[DEFAULT_SHADER_FOG_LIGHT_CS] = std::make_pair(defaultShaderDir + L"/defaultFogLight_CS.hlsl", ShaderType_CS);
 	shaderList[DEFAULT_SHADER_FOG_INTEGRATE_CS] = std::make_pair(defaultShaderDir + L"/defaultFogIntegrate_CS.hlsl", ShaderType_CS);
+	shaderList[DEFAULT_SHADER_SCREEN_QUAD_VS] = std::make_pair(defaultShaderDir + L"/defaultScreenQuad_VS.hlsl", ShaderType_VS);
+	shaderList[DEFAULT_SHADER_SCREEN_PS] = std::make_pair(defaultShaderDir + L"/defaultScreen_PS.hlsl", ShaderType_PS);
+	shaderList[DEFAULT_SHADER_SCREEN_MESH_VS] = std::make_pair(defaultShaderDir + L"/defaultScreenMesh_VS.hlsl", ShaderType_VS);
+	shaderList[DEFAULT_SHADER_SCREEN_INSTANCED_VS] = std::make_pair(defaultShaderDir + L"/defaultScreenInstanced_VS.hlsl", ShaderType_VS);
 
 
 	ComPtr<IDxcBlob> defaultPP_VSRaw;
@@ -1637,11 +1671,27 @@ bool D3D12Renderer::InitGraphicResource()
 	DrawProp& debugFillSkin = psoGeneratorList[RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_ID].psoBody;
 	debugFillSkin = debugFill;	debugFillSkin.vertexType = VertexType_Skinned;
 
+	DrawProp& debugFillClip = psoGeneratorList[RESERVED_DRAWPROP_DEBUG_FILL_CLIP_ID].psoBody;
+	debugFillClip = debugFill;	debugFillClip.blendType = DrawProp_BlendType_AlphaClip;
+
+	DrawProp& debugFillSkinClip = psoGeneratorList[RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_CLIP_ID].psoBody;
+	debugFillSkinClip = debugFillSkin;	debugFillSkinClip.blendType = DrawProp_BlendType_AlphaClip;
+
 	DrawProp& debugHighlight = psoGeneratorList[RESERVED_DRAWPROP_DEBUG_HIGHLIGHT_ID].psoBody;
 	debugHighlight = ssao;	debugHighlight.PSId = DEFAULT_SHADER_DEBUG_HIGHLIGHT_PS;	debugHighlight.blendType = DrawProp_BlendType_Alpha;
 
 	DrawProp& fog = psoGeneratorList[RESERVED_DRAWPROP_FOG_ID].psoBody;
 	fog = ssao;	fog.PSId = DEFAULT_SHADER_FOG_PS;	fog.blendType = DrawProp_BlendType_Alpha;
+
+	DrawProp& screen = psoGeneratorList[RESERVED_DRAWPROP_SCREEN_QUAD_ID].psoBody;
+	screen.depthUsage = DrawProp_DepthUsage_Screen;		screen.cullType = DrawProp_CullType_None;	screen.blendType = DrawProp_BlendType_Alpha;
+	screen.vertexType = VertexType_Simple;				screen.VSId = DEFAULT_SHADER_SCREEN_QUAD_VS;	screen.PSId = DEFAULT_SHADER_SCREEN_PS;
+
+	DrawProp& screenMesh = psoGeneratorList[RESERVED_DRAWPROP_SCREEN_MESH_ID].psoBody;
+	screenMesh = screen;	screenMesh.vertexType = VertexType_Static;	screenMesh.VSId = DEFAULT_SHADER_SCREEN_MESH_VS;
+
+	DrawProp& screenInstanced = psoGeneratorList[RESERVED_DRAWPROP_SCREEN_INSTANCED_ID].psoBody;
+	screenInstanced = screen;	screenInstanced.VSId = DEFAULT_SHADER_SCREEN_INSTANCED_VS;
 
 	#pragma endregion
 
@@ -1735,43 +1785,96 @@ void D3D12Renderer::PreUploadResource()
 
 #pragma region SketchCall
 
-void D3D12Renderer::InvalidateView()
+void D3D12Renderer::DetachReleaseResource()
 {
 	using namespace DataHub;
-	
-	for (auto id : ReleaseTextureList)
+
+	const UINT retireSlot = (cpuFrameIndex + FRAME_COUNT - 1) % FRAME_COUNT;
+
+	if (flag_updateResources & RTBCMD_Release_Resource)
 	{
-		if (id >= textureList.size())
+		for (auto id : ReleaseMeshList)
 		{
-			DebugReport(RenderReport_Contract, L"[Release] texId 범위 밖 (업로드 전 해제?), 무시");
-			continue;
-		}
-		if (id < DEFAULT_RES_TEX_COUNT)
-		{
-			DebugReport(RenderReport_Contract, L"[Release] 예약 texId 해제 요청, 무시");
-			continue;
+			if (id < meshList.size())
+				DetachIdInLUT(meshIdLUT, id);
 		}
 
-		auto& targetRefs_CTex = texRefList_CTex[id];
-		for (auto [cTexId, slot] : targetRefs_CTex)
+		for (auto id : ReleaseCSBufferList)
 		{
-			combinedTextureBodyList[cTexId].texId[slot] = 0;
-
-			rvHeap->UpdateSRV(
-				combinedTextureList[cTexId].RVHeapIndex + slot,
-				textureList[0].Tex.Get(),
-				nullptr
-			);
+			if (id < csBufferList.size())
+				DetachIdInLUT(csBufferIdLUT, id);
 		}
 
-		if (texRefMask_STex[id])
+		vector<bool> detachCTexIdMask(combinedTextureList.size(), false);
+
+		for (auto id : ReleaseTextureList)
 		{
-			rvHeap->UpdateSRV(
-				singleTextureList[id].RVHeapIndex,
-				textureList[0].Tex.Get(),
-				nullptr
-			);
-			frameMarkList_STex[id] = 0;
+			if (id >= textureList.size())
+			{
+				DebugReport(RenderReport_Contract, L"[Release] texId 범위 밖 (업로드 전 해제?), 무시");
+				continue;
+			}
+			if (id < DEFAULT_RES_TEX_COUNT)
+			{
+				DebugReport(RenderReport_Contract, L"[Release] 예약 texId 해제 요청, 무시");
+				continue;
+			}
+
+			DetachIdInLUT(textureIdLUT, id);
+
+			auto& targetRefs_CTex = texRefList_CTex[id];
+			for (auto [cTexId, slot] : targetRefs_CTex)
+			{
+				combinedTextureBodyList[cTexId].texId[slot] = 0;
+				detachCTexIdMask[cTexId] = true;
+			}
+			targetRefs_CTex.clear();
+
+			if (texRefMask_STex[id])
+			{
+				UINT rvIndex;
+
+				if (rvHeap->SetSRV(textureList[0].Tex.Get(), nullptr, rvIndex))
+				{
+					retiredSTexViewLists[retireSlot].push_back(singleTextureList[id]);
+					singleTextureList[id] = { rvIndex };
+				}
+				else
+				{
+					DebugReport(RenderReport_Limit, L"[STex] 디스크립터 힙 꽉참 (해제 예정 텍스처의 뷰는 제자리에서 에러 텍스처로)");
+					rvHeap->UpdateSRV(singleTextureList[id].RVHeapIndex, textureList[0].Tex.Get(), nullptr);
+				}
+			}
+		}
+
+		for (size_t cTexId = 0; cTexId < detachCTexIdMask.size(); cTexId++)
+		{
+			if (!detachCTexIdMask[cTexId])
+				continue;
+
+			UINT rvStartIndex = combinedTextureList[0].RVHeapIndex;
+
+			if (!BuildCombinedView(combinedTextureBodyList[cTexId], rvStartIndex))
+				DebugReport(RenderReport_Limit, L"[CTex] 디스크립터 힙 꽉참 (해제 예정 텍스처를 쓰던 조합은 기본 texProp 뷰로)");
+
+			if (combinedTextureList[cTexId].RVHeapIndex != combinedTextureList[0].RVHeapIndex)
+				retiredCTexViewLists[retireSlot].push_back(combinedTextureList[cTexId]);
+			combinedTextureList[cTexId] = { rvStartIndex };
+		}
+	}
+
+	if (flag_updateResources & RTBCMD_Release_Prop)
+	{
+		for (auto id : ReleaseDrawPropList)
+		{
+			if (id < psoGeneratorList.size())
+				DetachIdInLUT(drawPropIdLUT, id);
+		}
+
+		for (auto id : ReleaseTexPropList)
+		{
+			if (id < combinedTextureList.size())
+				DetachIdInLUT(texPropIdLUT, id);
 		}
 	}
 }
@@ -1803,25 +1906,29 @@ void D3D12Renderer::ScheduledReleaseResource()
 	const bool pending = !uploadMeshList.empty() || !uploadTextureList.empty() || !uploadCSBufferList.empty()
 		|| !linkCSBufferAsMeshList.empty() || !uploadDrawPropList.empty() || !uploadTexPropList.empty()
 		|| !updateMeshList.empty() || !updateTextureList.empty() || !updateCSBufferList.empty()
-		|| !updateDrawPropList.empty() || !updateTexPropList.empty();
+		|| !updateDrawPropList.empty() || !updateTexPropList.empty()
+		|| !updateDynamicMeshList.empty() || !updateDynamicTextureList.empty();
 
 	if (releasing && pending)
 		DebugReport(RenderReport_Contract, L"[Release] 해제 실행 시점에 허브 대기 리스트가 남아 있음 (Create / Update / Link 는 부른 프레임에 RTB 를 보내야 함)");
 	#endif
 
-	if (meshReleaseCount > -1)
+	const bool loadFrozen = asyncLoadRunning
+		|| !asyncLoadBatch_New.meshSrcList.empty() || !asyncLoadBatch_New.texSrcList.empty() || !asyncLoadBatch_New.csBufferSrcList.empty();
+
+	if (!loadFrozen && meshReleaseCount > -1)
 	{
 		if (meshReleaseCount == 0)
 			ReleaseMesh(releaseMeshIdMask);
 		meshReleaseCount--;
 	}
-	if (texReleaseCount > -1)
+	if (!loadFrozen && texReleaseCount > -1)
 	{
 		if (texReleaseCount == 0)
 			ReleaseTexture(releaseTexIdMask);
 		texReleaseCount--;
 	}
-	if (csBufferReleaseCount > -1)
+	if (!loadFrozen && csBufferReleaseCount > -1)
 	{
 		if (csBufferReleaseCount == 0)
 			ReleaseCSBuffer(releaseCSBufferIdMask);
@@ -1856,6 +1963,7 @@ void D3D12Renderer::ReleaseRetiredResource()
 	retiredTextureLists[cpuFrameIndex].clear();
 	retiredCSBufferLists[cpuFrameIndex].clear();
 	retiredPSOLists[cpuFrameIndex].clear();
+	retiredDynamicLists[cpuFrameIndex].clear();
 }
 
 #pragma endregion
@@ -1872,6 +1980,8 @@ void D3D12Renderer::UploadMesh(vector<ComPtr<ID3D12Resource>>& uploadBufferList)
 	meshViewList.reserve(newMeshListSize);
 	releaseMeshIdMask.resize(newMeshListSize, false);
 	csRefList_Mesh.resize(newMeshListSize, 0);
+	meshRefList_Dynamic.resize(newMeshListSize, DYNAMIC_UPLOAD_NONE);
+	meshLoadingMask.resize(newMeshListSize, false);
 
 
 	if (uploadMeshList.empty())
@@ -1880,6 +1990,21 @@ void D3D12Renderer::UploadMesh(vector<ComPtr<ID3D12Resource>>& uploadBufferList)
 
 	for (auto& upload : uploadMeshList)
 	{
+		if (upload.isAsync)
+		{
+			const size_t loadingId = meshList.size();
+			const size_t subMeshCount = loadingId < meshSubMeshCountList.size() ? meshSubMeshCountList[loadingId] : 1;
+
+			meshList.emplace_back();
+			meshList.back().vertexType = upload.vertexType;
+			meshViewList.emplace_back();
+			meshViewList.back().subMeshes.resize(subMeshCount, DX12_SubMesh{ 0, 0, 0 });
+
+			meshLoadingMask[loadingId] = true;
+			asyncLoadBatch_New.meshSrcList.emplace_back((MeshID)loadingId, std::move(upload));
+			continue;
+		}
+
 		DX12_Mesh mesh;
 		DX12_MeshView view;
 
@@ -1892,14 +2017,18 @@ void D3D12Renderer::UploadMesh(vector<ComPtr<ID3D12Resource>>& uploadBufferList)
 			if (!linked)
 				DebugReport(DataHub::RenderReport_Contract, L"[Mesh] 업로드 항목 무효 (빈 데이터 / 생성 실패) -> 빈 메쉬로 자리만");
 
+			const size_t rejectedId = meshList.size();
+			const size_t subMeshCount = rejectedId < meshSubMeshCountList.size() ? meshSubMeshCountList[rejectedId] : 1;
+
 			meshList.emplace_back();
 			meshViewList.emplace_back();
-			meshViewList.back().subMeshes.push_back(DX12_SubMesh{ 0, 0, 0 });
+			meshViewList.back().subMeshes.resize(subMeshCount, DX12_SubMesh{ 0, 0, 0 });
 			continue;
 		}
 
 		meshList.emplace_back(std::move(mesh));
 		meshViewList.emplace_back(std::move(view));
+		BuildDynamicUpload(meshViewList.back(), upload.isDynamic, meshRefList_Dynamic[meshList.size() - 1]);
 	}
 
 
@@ -1916,8 +2045,10 @@ void D3D12Renderer::UploadTexture(vector<ComPtr<ID3D12Resource>>& uploadBufferLi
 	singleTextureList.resize(newTextureListSize, {});
 	frameMarkList_STex.resize(newTextureListSize, 0);
 	texRefList_WTex.resize(newTextureListSize, {});
+	texRefList_Dynamic.resize(newTextureListSize, DYNAMIC_UPLOAD_NONE);
 
 	releaseTexIdMask.resize(newTextureListSize, false);
+	texLoadingMask.resize(newTextureListSize, false);
 
 	if (uploadTextureList.empty())
 		return;
@@ -1925,6 +2056,21 @@ void D3D12Renderer::UploadTexture(vector<ComPtr<ID3D12Resource>>& uploadBufferLi
 
 	for (auto& upload : uploadTextureList)
 	{
+		if (upload.isAsync && upload.usage != TextureUsage_ReadOnly)
+		{
+			DebugReport(DataHub::RenderReport_Contract, L"[Tex] 쓰기 용도 텍스처는 비동기 로딩 불가 (동기로 처리)");
+		}
+		else if (upload.isAsync && !upload.subresources.empty())
+		{
+			const size_t loadingId = textureList.size();
+
+			textureList.emplace_back(textureList[0]);
+
+			texLoadingMask[loadingId] = true;
+			asyncLoadBatch_New.texSrcList.emplace_back((TexID)loadingId, std::move(upload));
+			continue;
+		}
+
 		DX12_Texture texture;
 
 		if (!CreateTextureResource(upload, texture, uploadBufferList))
@@ -1936,6 +2082,7 @@ void D3D12Renderer::UploadTexture(vector<ComPtr<ID3D12Resource>>& uploadBufferLi
 
 		textureList.emplace_back(std::move(texture));
 		BuildWritableTexture(textureList.back(), upload, texRefList_WTex[textureList.size() - 1]);
+		BuildDynamicUpload(textureList.back(), upload.isDynamic, texRefList_Dynamic[textureList.size() - 1]);
 	}
 
 
@@ -1950,10 +2097,12 @@ void D3D12Renderer::UploadCSBuffer(vector<ComPtr<ID3D12Resource>>& uploadBufferL
 {
 	using namespace DataHub;
 
+	const size_t newListSize = csBufferList.size() + uploadCSBufferList.size();
+	csBufferLoadingMask.resize(newListSize, false);
+
 	if (uploadCSBufferList.empty())
 		return;
 
-	const size_t newListSize = csBufferList.size() + uploadCSBufferList.size();
 	csBufferList.reserve(newListSize);
 	csBufferViewList.reserve(newListSize);
 	releaseCSBufferIdMask.resize(newListSize, false);
@@ -1961,6 +2110,18 @@ void D3D12Renderer::UploadCSBuffer(vector<ComPtr<ID3D12Resource>>& uploadBufferL
 
 	for (auto& upload : uploadCSBufferList)
 	{
+		if (upload.isAsync && !upload.data.empty())
+		{
+			const size_t loadingId = csBufferList.size();
+
+			csBufferList.push_back(csBufferList[0]);
+			csBufferViewList.push_back(csBufferViewList[0]);
+
+			csBufferLoadingMask[loadingId] = true;
+			asyncLoadBatch_New.csBufferSrcList.emplace_back((CSBufferID)loadingId, std::move(upload));
+			continue;
+		}
+
 		DX12_Buffer buffer;
 		DX12_BufferView view;
 
@@ -1998,6 +2159,12 @@ void D3D12Renderer::LinkCSBufferMesh(vector<ComPtr<ID3D12Resource>>& uploadBuffe
 		if (meshId >= meshList.size() || csBufferId == 0 || csBufferId >= csBufferList.size())
 		{
 			DebugReport(RenderReport_Contract, L"[Link] meshId / csBufferId 범위 밖 (업로드 전 링크?), 빈 메쉬 유지");
+			continue;
+		}
+
+		if ((csBufferId < csBufferLoadingMask.size() && csBufferLoadingMask[csBufferId]) || (meshId < meshLoadingMask.size() && meshLoadingMask[meshId]))
+		{
+			DebugReport(RenderReport_Contract, L"[Link] 비동기 로딩 중인 컴퓨트 버퍼 / 메쉬에는 링크 불가, 무시");
 			continue;
 		}
 
@@ -2335,6 +2502,7 @@ void D3D12Renderer::BuildPSOVariant(PSOID psoId, OutputSignatureID sigId)
 			break;
 
 		case DrawProp_DepthUsage_Translucent:
+			psoDesc.DepthStencilState.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
 			psoDesc.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
 			break;
 
@@ -2519,6 +2687,19 @@ void D3D12Renderer::UpdateMesh(vector<ComPtr<ID3D12Resource>>& uploadBufferList)
 			continue;
 		}
 
+		if (id < meshLoadingMask.size() && meshLoadingMask[id])
+		{
+			DebugReport(RenderReport_Contract, L"[Mesh] 비동기 로딩 중인 메쉬는 업데이트 불가, 무시");
+			continue;
+		}
+
+		if (update.second.isAsync)
+		{
+			meshLoadingMask[id] = true;
+			asyncLoadBatch_New.meshSrcList.emplace_back(id, std::move(update.second));
+			continue;
+		}
+
 		DX12_Mesh mesh;
 		DX12_MeshView view;
 
@@ -2532,6 +2713,16 @@ void D3D12Renderer::UpdateMesh(vector<ComPtr<ID3D12Resource>>& uploadBufferList)
 		meshList[id] = std::move(mesh);
 		meshViewList[id] = std::move(view);
 		meshSubMeshCountList[id] = (uint16_t)meshViewList[id].subMeshes.size();
+		BuildDynamicUpload(meshViewList[id], update.second.isDynamic, meshRefList_Dynamic[id]);
+
+		for (size_t p = 0; p < pendingDynamicMeshList.size(); p++)
+		{
+			if (pendingDynamicMeshList[p].first != id)
+				continue;
+
+			pendingDynamicMeshList.erase(pendingDynamicMeshList.begin() + p);
+			break;
+		}
 	}
 
 
@@ -2558,6 +2749,23 @@ void D3D12Renderer::UpdateTexture(vector<ComPtr<ID3D12Resource>>& uploadBufferLi
 			continue;
 		}
 
+		if (id < texLoadingMask.size() && texLoadingMask[id])
+		{
+			DebugReport(RenderReport_Contract, L"[Tex] 비동기 로딩 중인 텍스처는 업데이트 불가, 무시");
+			continue;
+		}
+
+		if (update.second.isAsync && update.second.usage != TextureUsage_ReadOnly)
+		{
+			DebugReport(RenderReport_Contract, L"[Tex] 쓰기 용도 텍스처는 비동기 로딩 불가 (동기로 처리)");
+		}
+		else if (update.second.isAsync && !update.second.subresources.empty())
+		{
+			texLoadingMask[id] = true;
+			asyncLoadBatch_New.texSrcList.emplace_back(id, std::move(update.second));
+			continue;
+		}
+
 		DX12_Texture texture;
 
 		if (!CreateTextureResource(update.second, texture, uploadBufferList))
@@ -2569,6 +2777,16 @@ void D3D12Renderer::UpdateTexture(vector<ComPtr<ID3D12Resource>>& uploadBufferLi
 		retiredTextureLists[retireSlot].push_back(std::move(textureList[id]));
 		textureList[id] = std::move(texture);
 		BuildWritableTexture(textureList[id], update.second, texRefList_WTex[id]);
+		BuildDynamicUpload(textureList[id], update.second.isDynamic, texRefList_Dynamic[id]);
+
+		for (size_t p = 0; p < pendingDynamicTextureList.size(); p++)
+		{
+			if (pendingDynamicTextureList[p].first != id)
+				continue;
+
+			pendingDynamicTextureList.erase(pendingDynamicTextureList.begin() + p);
+			break;
+		}
 
 		if (texRefMask_STex[id])
 		{
@@ -2613,6 +2831,19 @@ void D3D12Renderer::UpdateCSBuffer(vector<ComPtr<ID3D12Resource>>& uploadBufferL
 		if (id >= csBufferList.size())
 		{
 			DebugReport(RenderReport_Contract, L"[CSBuffer] 업데이트 csBufferId 범위 밖 (업로드 전 업데이트?), 무시");
+			continue;
+		}
+
+		if (id < csBufferLoadingMask.size() && csBufferLoadingMask[id])
+		{
+			DebugReport(RenderReport_Contract, L"[CSBuffer] 비동기 로딩 중인 컴퓨트 버퍼는 업데이트 불가, 무시");
+			continue;
+		}
+
+		if (update.second.isAsync && !update.second.data.empty() && id < csBufferLoadingMask.size())
+		{
+			csBufferLoadingMask[id] = true;
+			asyncLoadBatch_New.csBufferSrcList.emplace_back(id, std::move(update.second));
 			continue;
 		}
 
@@ -2729,6 +2960,373 @@ void D3D12Renderer::UpdateCombinedTexture()
 	updateTexPropList.clear();
 }
 
+void D3D12Renderer::UpdateDynamicMesh()
+{
+	using namespace DataHub;
+
+	if (updateDynamicMeshList.empty())
+		return;
+
+
+	for (auto& update : updateDynamicMeshList)
+	{
+		const MeshID id = update.first;
+		const Mesh& src = update.second;
+
+		if (id >= meshList.size() || meshRefList_Dynamic[id] == DYNAMIC_UPLOAD_NONE)
+		{
+			DebugReport(RenderReport_Contract, L"[Dynamic] meshId 범위 밖 / 동적 메쉬가 아님 (무시)");
+			continue;
+		}
+
+		if (id < releaseMeshIdMask.size() && releaseMeshIdMask[id])
+		{
+			DebugReport(RenderReport_Contract, L"[Dynamic] 해제 예정 메쉬 (무시)");
+			continue;
+		}
+
+		if (id < meshLoadingMask.size() && meshLoadingMask[id])
+		{
+			DebugReport(RenderReport_Contract, L"[Dynamic] 비동기 로딩 중인 메쉬 (무시)");
+			continue;
+		}
+
+		size_t vertexCount = 0;
+
+		switch (src.vertexType)
+		{
+		case VertexType_Simple:	vertexCount = src.verticesSimple.size();	break;
+		case VertexType_Static:	vertexCount = src.verticesStatic.size();	break;
+		case VertexType_Skinned:	vertexCount = src.verticesSkinned.size();	break;
+		}
+
+		const DX12_Mesh& mesh = meshList[id];
+
+		if (src.vertexType != mesh.vertexType || vertexCount != mesh.vertexCount || (!src.indices.empty() && src.indices.size() != mesh.indexCount))
+		{
+			DebugReport(RenderReport_Contract, L"[Dynamic] 메쉬 모양이 다름 (정점 종류 / 정점 수 / 인덱스 수), 기존 유지");
+			continue;
+		}
+
+		bool replaced = false;
+
+		for (auto& pending : pendingDynamicMeshList)
+		{
+			if (pending.first != id)
+				continue;
+
+			if (update.second.indices.empty())
+				update.second.indices = std::move(pending.second.indices);
+
+			pending.second = std::move(update.second);
+			replaced = true;
+			break;
+		}
+
+		if (!replaced)
+			pendingDynamicMeshList.emplace_back(std::move(update));
+	}
+
+
+	updateDynamicMeshList.clear();
+}
+
+void D3D12Renderer::UpdateDynamicTexture()
+{
+	using namespace DataHub;
+
+	if (updateDynamicTextureList.empty())
+		return;
+
+	ID3D12Device* device = D3D12Core::getInstance().GetDevice();
+
+
+	for (auto& update : updateDynamicTextureList)
+	{
+		const TexID id = update.first;
+		const Texture& src = update.second;
+
+		if (id >= textureList.size() || texRefList_Dynamic[id] == DYNAMIC_UPLOAD_NONE)
+		{
+			DebugReport(RenderReport_Contract, L"[Dynamic] texId 범위 밖 / 동적 텍스처가 아님 (무시)");
+			continue;
+		}
+
+		if (id < releaseTexIdMask.size() && releaseTexIdMask[id])
+		{
+			DebugReport(RenderReport_Contract, L"[Dynamic] 해제 예정 텍스처 (무시)");
+			continue;
+		}
+
+		if (id < texLoadingMask.size() && texLoadingMask[id])
+		{
+			DebugReport(RenderReport_Contract, L"[Dynamic] 비동기 로딩 중인 텍스처 (무시)");
+			continue;
+		}
+
+		const D3D12_RESOURCE_DESC desc = textureList[id].Tex->GetDesc();
+		const UINT subCount = dynamicUploadList[texRefList_Dynamic[id]].subCount;
+		const uint32_t srcDepthOrArray = desc.Dimension == D3D12_RESOURCE_DIMENSION_TEXTURE3D ? src.data.depth : src.data.arraySize;
+
+		if (ToDXGI(src.data.format) != desc.Format || src.data.width != desc.Width || src.data.height != desc.Height
+			|| src.data.mipLevels != desc.MipLevels || srcDepthOrArray != desc.DepthOrArraySize || src.subresources.size() != subCount)
+		{
+			DebugReport(RenderReport_Contract, L"[Dynamic] 텍스처 모양이 다름 (포맷 / 크기 / 밉 / 배열 수, 깊이 / 서브리소스 수), 기존 유지");
+			continue;
+		}
+
+		bool inRange = true;
+
+		for (UINT s = 0; s < subCount && inRange; s++)
+		{
+			D3D12_PLACED_SUBRESOURCE_FOOTPRINT footprint;
+			UINT rowCount = 0;
+			UINT64 rowSize = 0;
+			device->GetCopyableFootprints(&desc, s, 1, 0, &footprint, &rowCount, &rowSize, nullptr);
+
+			const SubresourceData& sub = src.subresources[s];
+			const size_t lastSlice = (size_t)sub.slicePitch * (footprint.Footprint.Depth - 1);
+			inRange = sub.rowPitch >= rowSize && sub.offset + lastSlice + (size_t)sub.rowPitch * (rowCount - 1) + (size_t)rowSize <= src.rawData.size();
+		}
+
+		if (!inRange)
+		{
+			DebugReport(RenderReport_Contract, L"[Dynamic] 서브리소스가 rawData 범위 밖 / rowPitch 가 한 줄보다 작음, 기존 유지");
+			continue;
+		}
+
+		bool replaced = false;
+
+		for (auto& pending : pendingDynamicTextureList)
+		{
+			if (pending.first != id)
+				continue;
+
+			pending.second = std::move(update.second);
+			replaced = true;
+			break;
+		}
+
+		if (!replaced)
+			pendingDynamicTextureList.emplace_back(std::move(update));
+	}
+
+
+	updateDynamicTextureList.clear();
+}
+
+#pragma endregion
+
+
+#pragma region AsyncLoad
+
+void D3D12Renderer::AdoptAsyncLoad()
+{
+	using namespace DataHub;
+
+	if (!asyncLoadRunning || !asyncLoadDone.load())
+		return;
+
+	DX12_AsyncLoadBatch& batch = asyncLoadBatch_Run;
+
+	const UINT retireSlot = (cpuFrameIndex + FRAME_COUNT - 1) % FRAME_COUNT;
+
+
+	for (const RenderReport& report : batch.reportList)
+		DebugReport(report.kind, report.msg);
+
+
+	for (size_t i = 0; i < batch.meshSrcList.size(); i++)
+	{
+		const MeshID id = batch.meshSrcList[i].first;
+		const bool failed = batch.meshList[i].VB == nullptr;
+
+		meshLoadingMask[id] = false;
+
+		STB_AsyncResourceResult result;
+		result.id = (uint16_t)id;
+		result.failed = failed;
+		AsyncMeshResultList.push_back(result);
+
+		if (failed)
+			continue;
+
+		asyncHomeBarrierList.emplace_back(batch.meshList[i].VB, D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER);
+		asyncHomeBarrierList.emplace_back(batch.meshList[i].IB, D3D12_RESOURCE_STATE_INDEX_BUFFER);
+
+		retiredMeshLists[retireSlot].push_back(std::move(meshList[id]));
+		meshList[id] = std::move(batch.meshList[i]);
+		meshViewList[id] = std::move(batch.meshViewList[i]);
+		meshSubMeshCountList[id] = (uint16_t)meshViewList[id].subMeshes.size();
+		BuildDynamicUpload(meshViewList[id], batch.meshSrcList[i].second.isDynamic, meshRefList_Dynamic[id]);
+	}
+
+
+	for (size_t i = 0; i < batch.texSrcList.size(); i++)
+	{
+		const TexID id = batch.texSrcList[i].first;
+		const bool failed = batch.textureList[i].Tex == nullptr;
+
+		texLoadingMask[id] = false;
+
+		STB_AsyncResourceResult result;
+		result.id = (uint16_t)id;
+		result.failed = failed;
+		AsyncTextureResultList.push_back(result);
+
+		if (failed)
+			continue;
+
+		asyncHomeBarrierList.emplace_back(batch.textureList[i].Tex, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+
+		retiredTextureLists[retireSlot].push_back(std::move(textureList[id]));
+		textureList[id] = std::move(batch.textureList[i]);
+		BuildWritableTexture(textureList[id], batch.texSrcList[i].second, texRefList_WTex[id]);
+		BuildDynamicUpload(textureList[id], batch.texSrcList[i].second.isDynamic, texRefList_Dynamic[id]);
+
+		if (texRefMask_STex[id])
+		{
+			retiredSTexViewLists[retireSlot].push_back(singleTextureList[id]);
+			singleTextureList[id] = {};
+			texRefMask_STex[id] = false;
+		}
+
+		for (auto& ref : texRefList_CTex[id])
+		{
+			const CTexID cTexId = ref.first;
+
+			UINT rvStartIndex = combinedTextureList[0].RVHeapIndex;
+
+			if (!BuildCombinedView(combinedTextureBodyList[cTexId], rvStartIndex))
+				DebugReport(RenderReport_Limit, L"[CTex] 디스크립터 힙 꽉참 (비동기 로딩된 텍스처의 조합은 기본 texProp 뷰로)");
+
+			if (combinedTextureList[cTexId].RVHeapIndex != combinedTextureList[0].RVHeapIndex)
+				retiredCTexViewLists[retireSlot].push_back(combinedTextureList[cTexId]);
+			combinedTextureList[cTexId] = { rvStartIndex };
+		}
+	}
+
+
+	for (size_t i = 0; i < batch.csBufferSrcList.size(); i++)
+	{
+		const CSBufferID id = batch.csBufferSrcList[i].first;
+		const bool failed = batch.csBufferList[i].Res == nullptr;
+
+		csBufferLoadingMask[id] = false;
+
+		STB_AsyncResourceResult result;
+		result.id = (uint16_t)id;
+		result.failed = failed;
+		AsyncCSBufferResultList.push_back(result);
+
+		if (failed)
+			continue;
+
+		asyncHomeBarrierList.emplace_back(batch.csBufferList[i].Res, CSBUFFER_HOME_STATE);
+
+		retiredCSBufferLists[retireSlot].push_back(std::move(csBufferList[id]));
+		csBufferList[id] = std::move(batch.csBufferList[i]);
+		csBufferViewList[id] = batch.csBufferViewList[i];
+
+		for (size_t m = 0; m < csRefList_Mesh.size(); m++)
+		{
+			if (csRefList_Mesh[m] != id)
+				continue;
+
+			if (!SetLinkedMeshVertex(csBufferList[id], csBufferViewList[id], meshList[m], meshViewList[m]))
+			{
+				DebugReport(RenderReport_Contract, L"[Link] 비동기 로딩된 컴퓨트 버퍼 stride 가 정점 타입과 안 맞음 (링크 메쉬 -> 빈 메쉬)");
+				UnlinkMesh((MeshID)m, retireSlot);
+			}
+		}
+	}
+
+
+	asyncLoadBatch_Run = {};
+	asyncLoadRunning = false;
+}
+
+void D3D12Renderer::SubmitAsyncLoad()
+{
+	if (asyncLoadRunning)
+		return;
+
+	if (asyncLoadBatch_New.meshSrcList.empty() && asyncLoadBatch_New.texSrcList.empty() && asyncLoadBatch_New.csBufferSrcList.empty())
+		return;
+
+	asyncLoadBatch_Run = std::move(asyncLoadBatch_New);
+	asyncLoadBatch_New = {};
+
+	asyncLoadRunning = true;
+	asyncLoadDone.store(false);
+
+	ThreadAllocator::getInstance().StartAsync([this]() { RunAsyncLoad(); });
+}
+
+void D3D12Renderer::RunAsyncLoad()
+{
+	DX12_AsyncLoadBatch& batch = asyncLoadBatch_Run;
+
+	copyCMDAllocator->Reset();
+	copyCMDList->Reset(copyCMDAllocator.Get(), nullptr);
+
+	batch.meshList.resize(batch.meshSrcList.size());
+	batch.meshViewList.resize(batch.meshSrcList.size());
+	batch.textureList.resize(batch.texSrcList.size());
+	batch.csBufferList.resize(batch.csBufferSrcList.size());
+	batch.csBufferViewList.resize(batch.csBufferSrcList.size());
+
+
+	for (size_t i = 0; i < batch.meshSrcList.size(); i++)
+	{
+		if (!CreateMeshResource(batch.meshSrcList[i].second, batch.meshList[i], batch.meshViewList[i], batch.uploadBufferList, &batch))
+		{
+			LoadReport(&batch, DataHub::RenderReport_Contract, L"[Mesh] 비동기 로딩 항목 무효 (빈 데이터 / 생성 실패)");
+			batch.meshList[i] = {};
+			batch.meshViewList[i] = {};
+		}
+	}
+
+	for (size_t i = 0; i < batch.texSrcList.size(); i++)
+	{
+		if (!CreateTextureResource(batch.texSrcList[i].second, batch.textureList[i], batch.uploadBufferList, &batch))
+		{
+			LoadReport(&batch, DataHub::RenderReport_Contract, L"[Tex] 비동기 로딩 항목 무효 (생성 실패)");
+			batch.textureList[i] = {};
+		}
+	}
+
+	for (size_t i = 0; i < batch.csBufferSrcList.size(); i++)
+	{
+		if (!CreateBufferResource(batch.csBufferSrcList[i].second, batch.csBufferList[i], batch.csBufferViewList[i], batch.uploadBufferList, &batch))
+		{
+			LoadReport(&batch, DataHub::RenderReport_Contract, L"[CSBuffer] 비동기 로딩 항목 무효 (stride / count / 데이터 크기 / 생성 실패)");
+			batch.csBufferList[i] = {};
+			batch.csBufferViewList[i] = {};
+		}
+	}
+
+
+	copyCMDList->Close();
+
+	ID3D12CommandList* cmdLists[] = { copyCMDList.Get() };
+	copyCMDQueue->ExecuteCommandLists(1, cmdLists);
+
+	copyFenceValue++;
+	copyCMDQueue->Signal(copyFence.Get(), copyFenceValue);
+
+	if (copyFence->GetCompletedValue() < copyFenceValue)
+	{
+		copyFence->SetEventOnCompletion(copyFenceValue, copyFenceEvent);
+		WaitForSingleObject(copyFenceEvent, INFINITE);
+	}
+
+
+	batch.uploadBufferList.clear();
+
+	asyncLoadDone.store(true);
+}
+
 #pragma endregion
 
 
@@ -2740,6 +3338,7 @@ void D3D12Renderer::ReleaseMesh(vector<bool>& releaseResIdMask)
 	
 
 	releaseResIdMask.resize(meshList.size(), false);
+	pendingDynamicMeshList.clear();
 
 	uint16_t lastId = (uint16_t)meshList.size();
 
@@ -2767,6 +3366,7 @@ void D3D12Renderer::ReleaseMesh(vector<bool>& releaseResIdMask)
 		std::swap(meshViewList[id], meshViewList[idUsable]);
 		std::swap(meshSubMeshCountList[id], meshSubMeshCountList[idUsable]);
 		std::swap(csRefList_Mesh[id], csRefList_Mesh[idUsable]);
+		std::swap(meshRefList_Dynamic[id], meshRefList_Dynamic[idUsable]);
 
 		SwapAndRemoveIdInLUT(meshIdLUT, id, idUsable);
 
@@ -2775,10 +3375,14 @@ void D3D12Renderer::ReleaseMesh(vector<bool>& releaseResIdMask)
 
 	}
 
+	for (size_t k = lastId; k < meshList.size(); k++)
+		ReleaseDynamicUpload(meshRefList_Dynamic[k]);
+
 	meshList.resize(lastId);
 	meshViewList.resize(lastId);
 	meshSubMeshCountList.resize(lastId);
 	csRefList_Mesh.resize(lastId);
+	meshRefList_Dynamic.resize(lastId);
 
 	releaseResIdMask = {};
 	releaseResIdMask.assign(meshList.size(), false);
@@ -2790,6 +3394,7 @@ void D3D12Renderer::ReleaseTexture(vector<bool>& releaseResIdMask)
 
 
 	releaseResIdMask.resize(textureList.size(), false);
+	pendingDynamicTextureList.clear();
 
 	uint16_t lastId = (uint16_t)textureList.size();
 
@@ -2826,6 +3431,7 @@ void D3D12Renderer::ReleaseTexture(vector<bool>& releaseResIdMask)
 		std::swap(singleTextureList[id], singleTextureList[idUsable]);
 		std::swap(frameMarkList_STex[id], frameMarkList_STex[idUsable]);
 		std::swap(texRefList_WTex[id], texRefList_WTex[idUsable]);
+		std::swap(texRefList_Dynamic[id], texRefList_Dynamic[idUsable]);
 		
 
 		SwapAndRemoveIdInLUT(textureIdLUT, id, idUsable);
@@ -2839,6 +3445,7 @@ void D3D12Renderer::ReleaseTexture(vector<bool>& releaseResIdMask)
 	for (size_t k = lastId; k < textureList.size(); k++)
 	{
 		ReleaseWritableTexture(texRefList_WTex[k]);
+		ReleaseDynamicUpload(texRefList_Dynamic[k]);
 
 		if (texRefMask_STex[k])
 			rvHeap->UnSetSRV(singleTextureList[k].RVHeapIndex);
@@ -2850,6 +3457,7 @@ void D3D12Renderer::ReleaseTexture(vector<bool>& releaseResIdMask)
 	singleTextureList.resize(lastId);
 	frameMarkList_STex.resize(lastId);
 	texRefList_WTex.resize(lastId);
+	texRefList_Dynamic.resize(lastId);
 
 	releaseResIdMask = {};
 	releaseResIdMask.assign(textureList.size(), false);
@@ -3453,12 +4061,110 @@ void D3D12Renderer::ReleaseWritableTexture(DX12_WTexRef& ref)
 	ref = {};
 }
 
+void D3D12Renderer::BuildDynamicUpload(UINT64 dataSize, uint16_t& ref)
+{
+	ID3D12Device* device = D3D12Core::getInstance().GetDevice();
 
-bool D3D12Renderer::CreateMeshResource(const DataHub::Mesh& src, DX12_Mesh& mesh, DX12_MeshView& view, vector<ComPtr<ID3D12Resource>>& uploadBufferList)
+	const UINT64 alignMask = (UINT64)D3D12_TEXTURE_DATA_PLACEMENT_ALIGNMENT - 1;
+
+	DX12_DynamicUpload dynamic;
+	dynamic.slotSize = (dataSize + alignMask) & ~alignMask;
+
+	auto bufferDesc = CD3DX12_RESOURCE_DESC::Buffer(dynamic.slotSize * FRAME_COUNT);
+	const CD3DX12_RANGE noRead(0, 0);
+	void* mapped = nullptr;
+
+	if (FAILED(device->CreateCommittedResource(&UPLOAD_HEAP_PROPS, D3D12_HEAP_FLAG_NONE, &bufferDesc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&dynamic.Upload)))
+		|| FAILED(dynamic.Upload->Map(0, &noRead, &mapped)))
+	{
+		DebugReport(DataHub::RenderReport_Contract, L"[Dynamic] 동적 업로드 버퍼 생성 실패 (일반 리소스로 동작)");
+		return;
+	}
+
+	dynamic.mapped = (BYTE*)mapped;
+
+	if (!blankedIdxList_Dynamic.empty())
+	{
+		ref = blankedIdxList_Dynamic.back();
+		blankedIdxList_Dynamic.pop_back();
+		dynamicUploadList[ref] = std::move(dynamic);
+	}
+	else
+	{
+		ref = (uint16_t)dynamicUploadList.size();
+		dynamicUploadList.push_back(std::move(dynamic));
+	}
+}
+
+void D3D12Renderer::BuildDynamicUpload(const DX12_MeshView& view, bool isDynamic, uint16_t& ref)
+{
+	ReleaseDynamicUpload(ref);
+
+	if (!isDynamic)
+		return;
+
+	BuildDynamicUpload((UINT64)view.VBV.SizeInBytes + view.IBV.SizeInBytes, ref);
+}
+
+void D3D12Renderer::BuildDynamicUpload(const DX12_Texture& texture, bool isDynamic, uint16_t& ref)
+{
+	ReleaseDynamicUpload(ref);
+
+	if (!isDynamic)
+		return;
+
+	const D3D12_RESOURCE_DESC desc = texture.Tex->GetDesc();
+	const UINT subCount = desc.Dimension == D3D12_RESOURCE_DIMENSION_TEXTURE3D ? (UINT)desc.MipLevels : (UINT)desc.DepthOrArraySize * desc.MipLevels;
+
+	UINT64 dataSize = 0;
+
+	for (UINT s = 0; s < subCount; s++)
+	{
+		D3D12_PLACED_SUBRESOURCE_FOOTPRINT footprint;
+		UINT rowCount = 0;
+		UINT64 rowSize = 0;
+		dataSize = PlaceDynamicSubresource(desc, s, dataSize, footprint, rowCount, rowSize);
+	}
+
+	BuildDynamicUpload(dataSize, ref);
+
+	if (ref != DYNAMIC_UPLOAD_NONE)
+		dynamicUploadList[ref].subCount = subCount;
+}
+
+void D3D12Renderer::ReleaseDynamicUpload(uint16_t& ref)
+{
+	if (ref == DYNAMIC_UPLOAD_NONE)
+		return;
+
+	const UINT retireSlot = (cpuFrameIndex + FRAME_COUNT - 1) % FRAME_COUNT;
+
+	retiredDynamicLists[retireSlot].push_back(std::move(dynamicUploadList[ref]));
+	dynamicUploadList[ref] = {};
+	blankedIdxList_Dynamic.push_back(ref);
+	ref = DYNAMIC_UPLOAD_NONE;
+}
+
+UINT64 D3D12Renderer::PlaceDynamicSubresource(const D3D12_RESOURCE_DESC& desc, UINT subresource, UINT64 offset,
+	D3D12_PLACED_SUBRESOURCE_FOOTPRINT& footprint, UINT& rowCount, UINT64& rowSize)
+{
+	ID3D12Device* device = D3D12Core::getInstance().GetDevice();
+
+	const UINT64 alignMask = (UINT64)D3D12_TEXTURE_DATA_PLACEMENT_ALIGNMENT - 1;
+	const UINT64 aligned = (offset + alignMask) & ~alignMask;
+
+	device->GetCopyableFootprints(&desc, subresource, 1, aligned, &footprint, &rowCount, &rowSize, nullptr);
+
+	return footprint.Offset + (UINT64)footprint.Footprint.RowPitch * rowCount * footprint.Footprint.Depth;
+}
+
+
+bool D3D12Renderer::CreateMeshResource(const DataHub::Mesh& src, DX12_Mesh& mesh, DX12_MeshView& view, vector<ComPtr<ID3D12Resource>>& uploadBufferList, DX12_AsyncLoadBatch* asyncBatch)
 {
 	using namespace DataHub;
 
 	ID3D12Device* device = D3D12Core::getInstance().GetDevice();
+	ID3D12GraphicsCommandList* cmd = asyncBatch != nullptr ? copyCMDList.Get() : renderCMDList_Master.Get();
 
 	const CD3DX12_RANGE readRange(0, 0);
 	UINT8* pDataBegin;
@@ -3530,7 +4236,7 @@ bool D3D12Renderer::CreateMeshResource(const DataHub::Mesh& src, DX12_Mesh& mesh
 
 	if (FAILED(hr))
 	{
-		DebugReport(RenderReport_Contract, L"[Mesh] 버텍스 버퍼 생성 실패");
+		LoadReport(asyncBatch, RenderReport_Contract, L"[Mesh] 버텍스 버퍼 생성 실패");
 		return false;
 	}
 
@@ -3542,20 +4248,23 @@ bool D3D12Renderer::CreateMeshResource(const DataHub::Mesh& src, DX12_Mesh& mesh
 	view.VBV.StrideInBytes = stride;
 	view.VBV.SizeInBytes = (UINT)sizeofVertices;
 
-	renderCMDList_Master->CopyBufferRegion(mesh.VB.Get(), 0, uploadVertexBuffer.Get(), 0, sizeofVertices);
+	cmd->CopyBufferRegion(mesh.VB.Get(), 0, uploadVertexBuffer.Get(), 0, sizeofVertices);
 
-	auto vtxResBar = CD3DX12_RESOURCE_BARRIER::Transition(
-		mesh.VB.Get(),
-		D3D12_RESOURCE_STATE_COPY_DEST,
-		D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER
-	);
-	renderCMDList_Master->ResourceBarrier(1, &vtxResBar);
+	if (asyncBatch == nullptr)
+	{
+		auto vtxResBar = CD3DX12_RESOURCE_BARRIER::Transition(
+			mesh.VB.Get(),
+			D3D12_RESOURCE_STATE_COPY_DEST,
+			D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER
+		);
+		cmd->ResourceBarrier(1, &vtxResBar);
+	}
 
 
 	uploadBufferList.push_back(std::move(uploadVertexBuffer));
 
 
-	if (!CreateIndexResource(src.indices, src.subMeshes, vertexCount, mesh, view, uploadBufferList))
+	if (!CreateIndexResource(src.indices, src.subMeshes, vertexCount, mesh, view, uploadBufferList, asyncBatch))
 	{
 		uploadBufferList.push_back(mesh.VB);
 		return false;
@@ -3564,11 +4273,12 @@ bool D3D12Renderer::CreateMeshResource(const DataHub::Mesh& src, DX12_Mesh& mesh
 	return true;
 }
 
-bool D3D12Renderer::CreateIndexResource(const std::vector<DataHub::VIndex>& indices, const std::vector<DataHub::SubMesh>& subMeshes, UINT vertexCount, DX12_Mesh& mesh, DX12_MeshView& view, vector<ComPtr<ID3D12Resource>>& uploadBufferList)
+bool D3D12Renderer::CreateIndexResource(const std::vector<DataHub::VIndex>& indices, const std::vector<DataHub::SubMesh>& subMeshes, UINT vertexCount, DX12_Mesh& mesh, DX12_MeshView& view, vector<ComPtr<ID3D12Resource>>& uploadBufferList, DX12_AsyncLoadBatch* asyncBatch)
 {
 	using namespace DataHub;
 
 	ID3D12Device* device = D3D12Core::getInstance().GetDevice();
+	ID3D12GraphicsCommandList* cmd = asyncBatch != nullptr ? copyCMDList.Get() : renderCMDList_Master.Get();
 
 	const CD3DX12_RANGE readRange(0, 0);
 	UINT8* pDataBegin;
@@ -3609,7 +4319,7 @@ bool D3D12Renderer::CreateIndexResource(const std::vector<DataHub::VIndex>& indi
 
 	if (FAILED(hr))
 	{
-		DebugReport(RenderReport_Contract, L"[Mesh] 인덱스 버퍼 생성 실패");
+		LoadReport(asyncBatch, RenderReport_Contract, L"[Mesh] 인덱스 버퍼 생성 실패");
 		return false;
 	}
 
@@ -3621,14 +4331,17 @@ bool D3D12Renderer::CreateIndexResource(const std::vector<DataHub::VIndex>& indi
 	view.IBV.Format = MESH_INDEX_FORMAT;
 	view.IBV.SizeInBytes = (UINT)sizeofIndices;
 
-	renderCMDList_Master->CopyBufferRegion(mesh.IB.Get(), 0, uploadIndexBuffer.Get(), 0, sizeofIndices);
+	cmd->CopyBufferRegion(mesh.IB.Get(), 0, uploadIndexBuffer.Get(), 0, sizeofIndices);
 
-	auto idxResBar = CD3DX12_RESOURCE_BARRIER::Transition(
-		mesh.IB.Get(),
-		D3D12_RESOURCE_STATE_COPY_DEST,
-		D3D12_RESOURCE_STATE_INDEX_BUFFER
-	);
-	renderCMDList_Master->ResourceBarrier(1, &idxResBar);
+	if (asyncBatch == nullptr)
+	{
+		auto idxResBar = CD3DX12_RESOURCE_BARRIER::Transition(
+			mesh.IB.Get(),
+			D3D12_RESOURCE_STATE_COPY_DEST,
+			D3D12_RESOURCE_STATE_INDEX_BUFFER
+		);
+		cmd->ResourceBarrier(1, &idxResBar);
+	}
 
 
 	view.subMeshes.clear();
@@ -3646,13 +4359,13 @@ bool D3D12Renderer::CreateIndexResource(const std::vector<DataHub::VIndex>& indi
 
 			if (sub.indexStart >= indexCount || subSrc.baseVertex >= vertexCount)
 			{
-				DebugReport(DataHub::RenderReport_Contract, L"[Mesh] 서브메쉬 시작이 인덱스 / 정점 범위 밖 (빈 서브메쉬로)");
+				LoadReport(asyncBatch, DataHub::RenderReport_Contract, L"[Mesh] 서브메쉬 시작이 인덱스 / 정점 범위 밖 (빈 서브메쉬로)");
 				sub.indexStart = 0;
 				sub.indexCount = 0;
 			}
 			else if (sub.indexStart + sub.indexCount > indexCount)
 			{
-				DebugReport(DataHub::RenderReport_Contract, L"[Mesh] 서브메쉬 끝이 인덱스 범위 밖 (잘라냄)");
+				LoadReport(asyncBatch, DataHub::RenderReport_Contract, L"[Mesh] 서브메쉬 끝이 인덱스 범위 밖 (잘라냄)");
 				sub.indexCount = indexCount - sub.indexStart;
 			}
 
@@ -3666,9 +4379,10 @@ bool D3D12Renderer::CreateIndexResource(const std::vector<DataHub::VIndex>& indi
 	return true;
 }
 
-bool D3D12Renderer::CreateBufferResource(const DataHub::ComputeBuffer& src, DX12_Buffer& buffer, DX12_BufferView& view, vector<ComPtr<ID3D12Resource>>& uploadBufferList)
+bool D3D12Renderer::CreateBufferResource(const DataHub::ComputeBuffer& src, DX12_Buffer& buffer, DX12_BufferView& view, vector<ComPtr<ID3D12Resource>>& uploadBufferList, DX12_AsyncLoadBatch* asyncBatch)
 {
 	ID3D12Device* device = D3D12Core::getInstance().GetDevice();
+	ID3D12GraphicsCommandList* cmd = asyncBatch != nullptr ? copyCMDList.Get() : renderCMDList_Master.Get();
 
 	const UINT64 sizeofData = (UINT64)src.stride * src.count;
 
@@ -3712,7 +4426,7 @@ bool D3D12Renderer::CreateBufferResource(const DataHub::ComputeBuffer& src, DX12
 
 	if (FAILED(hr))
 	{
-		DebugReport(DataHub::RenderReport_Contract, L"[CSBuffer] 버퍼 생성 실패");
+		LoadReport(asyncBatch, DataHub::RenderReport_Contract, L"[CSBuffer] 버퍼 생성 실패");
 		return false;
 	}
 
@@ -3721,12 +4435,15 @@ bool D3D12Renderer::CreateBufferResource(const DataHub::ComputeBuffer& src, DX12
 
 	if (src.data.empty())
 	{
-		auto resBar = CD3DX12_RESOURCE_BARRIER::Transition(
-			buffer.Res.Get(),
-			D3D12_RESOURCE_STATE_COMMON,
-			CSBUFFER_HOME_STATE
-		);
-		renderCMDList_Master->ResourceBarrier(1, &resBar);
+		if (asyncBatch == nullptr)
+		{
+			auto resBar = CD3DX12_RESOURCE_BARRIER::Transition(
+				buffer.Res.Get(),
+				D3D12_RESOURCE_STATE_COMMON,
+				CSBUFFER_HOME_STATE
+			);
+			cmd->ResourceBarrier(1, &resBar);
+		}
 
 		return true;
 	}
@@ -3739,14 +4456,17 @@ bool D3D12Renderer::CreateBufferResource(const DataHub::ComputeBuffer& src, DX12
 	memcpy(pDataBegin, src.data.data(), sizeofData);
 	uploadBuffer->Unmap(0, nullptr);
 
-	renderCMDList_Master->CopyBufferRegion(buffer.Res.Get(), 0, uploadBuffer.Get(), 0, sizeofData);
+	cmd->CopyBufferRegion(buffer.Res.Get(), 0, uploadBuffer.Get(), 0, sizeofData);
 
-	auto resBar = CD3DX12_RESOURCE_BARRIER::Transition(
-		buffer.Res.Get(),
-		D3D12_RESOURCE_STATE_COPY_DEST,
-		CSBUFFER_HOME_STATE
-	);
-	renderCMDList_Master->ResourceBarrier(1, &resBar);
+	if (asyncBatch == nullptr)
+	{
+		auto resBar = CD3DX12_RESOURCE_BARRIER::Transition(
+			buffer.Res.Get(),
+			D3D12_RESOURCE_STATE_COPY_DEST,
+			CSBUFFER_HOME_STATE
+		);
+		cmd->ResourceBarrier(1, &resBar);
+	}
 
 
 	uploadBufferList.push_back(std::move(uploadBuffer));
@@ -3754,11 +4474,12 @@ bool D3D12Renderer::CreateBufferResource(const DataHub::ComputeBuffer& src, DX12
 	return true;
 }
 
-bool D3D12Renderer::CreateTextureResource(const DataHub::Texture& src, DX12_Texture& texture, vector<ComPtr<ID3D12Resource>>& uploadBufferList)
+bool D3D12Renderer::CreateTextureResource(const DataHub::Texture& src, DX12_Texture& texture, vector<ComPtr<ID3D12Resource>>& uploadBufferList, DX12_AsyncLoadBatch* asyncBatch)
 {
 	using namespace DataHub;
 
 	ID3D12Device* device = D3D12Core::getInstance().GetDevice();
+	ID3D12GraphicsCommandList* cmd = asyncBatch != nullptr ? copyCMDList.Get() : renderCMDList_Master.Get();
 
 	auto& data = src.data;
 
@@ -3812,7 +4533,7 @@ bool D3D12Renderer::CreateTextureResource(const DataHub::Texture& src, DX12_Text
 
 	if (textureDesc.Format == DXGI_FORMAT_UNKNOWN)
 	{
-		DebugReport(RenderReport_Contract, L"[Tex] 포맷 UNKNOWN (표에 없는 포맷 / DS 인데 깊이 포맷 아님)");
+		LoadReport(asyncBatch, RenderReport_Contract, L"[Tex] 포맷 UNKNOWN (표에 없는 포맷 / DS 인데 깊이 포맷 아님)");
 		return false;
 	}
 
@@ -3835,7 +4556,7 @@ bool D3D12Renderer::CreateTextureResource(const DataHub::Texture& src, DX12_Text
 	case TextureType_Cube:
 		if (data.arraySize < 6 || data.arraySize % 6 != 0)
 		{
-			DebugReport(RenderReport_Contract, L"[Tex] Cube 타입인데 arraySize 가 6의 배수가 아님");
+			LoadReport(asyncBatch, RenderReport_Contract, L"[Tex] Cube 타입인데 arraySize 가 6의 배수가 아님");
 			return false;
 		}
 
@@ -3862,7 +4583,7 @@ bool D3D12Renderer::CreateTextureResource(const DataHub::Texture& src, DX12_Text
 
 	if (numSubresources != 0 && numSubresources != expectedSubresources)
 	{
-		DebugReport(RenderReport_Contract, L"[Tex] 서브리소스 수가 mipLevels * arraySize 와 다름 (3D 는 mipLevels)");
+		LoadReport(asyncBatch, RenderReport_Contract, L"[Tex] 서브리소스 수가 mipLevels * arraySize 와 다름 (3D 는 mipLevels)");
 		return false;
 	}
 
@@ -3878,7 +4599,7 @@ bool D3D12Renderer::CreateTextureResource(const DataHub::Texture& src, DX12_Text
 
 		if (FAILED(hr))
 		{
-			DebugReport(RenderReport_Contract, L"[Tex] 텍스처 리소스 생성 실패 (포맷 / 용도 / 차원 / 크기 조합 확인)");
+			LoadReport(asyncBatch, RenderReport_Contract, L"[Tex] 텍스처 리소스 생성 실패 (포맷 / 용도 / 차원 / 크기 조합 확인)");
 			return false;
 		}
 	}
@@ -3888,13 +4609,13 @@ bool D3D12Renderer::CreateTextureResource(const DataHub::Texture& src, DX12_Text
 			&DEFAULT_HEAP_PROPS,
 			D3D12_HEAP_FLAG_NONE,
 			&textureDesc,
-			D3D12_RESOURCE_STATE_COPY_DEST,
+			asyncBatch != nullptr ? D3D12_RESOURCE_STATE_COMMON : D3D12_RESOURCE_STATE_COPY_DEST,
 			pOptClear,
 			IID_PPV_ARGS(&resource));
 
 		if (FAILED(hr))
 		{
-			DebugReport(RenderReport_Contract, L"[Tex] 텍스처 리소스 생성 실패 (포맷 / 용도 / 차원 / 크기 조합 확인)");
+			LoadReport(asyncBatch, RenderReport_Contract, L"[Tex] 텍스처 리소스 생성 실패 (포맷 / 용도 / 차원 / 크기 조합 확인)");
 			return false;
 		}
 
@@ -3914,7 +4635,7 @@ bool D3D12Renderer::CreateTextureResource(const DataHub::Texture& src, DX12_Text
 
 		if (FAILED(hr))
 		{
-			DebugReport(RenderReport_Contract, L"[Tex] 텍스처 업로드 버퍼 생성 실패");
+			LoadReport(asyncBatch, RenderReport_Contract, L"[Tex] 텍스처 업로드 버퍼 생성 실패");
 			return false;
 		}
 
@@ -3930,25 +4651,28 @@ bool D3D12Renderer::CreateTextureResource(const DataHub::Texture& src, DX12_Text
 		}
 
 
-		const UINT64 uploaded = UpdateSubresources(renderCMDList_Master.Get(), resource.Get(), uploadTexture.Get(),
+		const UINT64 uploaded = UpdateSubresources(cmd, resource.Get(), uploadTexture.Get(),
 							0,
 							0, numSubresources,
 							subResData.data());
 
 		if (uploaded == 0)
 		{
-			DebugReport(RenderReport_Contract, L"[Tex] 텍스처 데이터 업로드 실패 (서브리소스 크기 / pitch 확인)");
+			LoadReport(asyncBatch, RenderReport_Contract, L"[Tex] 텍스처 데이터 업로드 실패 (서브리소스 크기 / pitch 확인)");
 			return false;
 		}
 
 
-		auto resBar = CD3DX12_RESOURCE_BARRIER::Transition(
-			resource.Get(),
-			D3D12_RESOURCE_STATE_COPY_DEST,
-			resState
-		);
+		if (asyncBatch == nullptr)
+		{
+			auto resBar = CD3DX12_RESOURCE_BARRIER::Transition(
+				resource.Get(),
+				D3D12_RESOURCE_STATE_COPY_DEST,
+				resState
+			);
 
-		renderCMDList_Master->ResourceBarrier(1, &resBar);
+			cmd->ResourceBarrier(1, &resBar);
+		}
 
 
 		uploadBufferList.push_back(move(uploadTexture));

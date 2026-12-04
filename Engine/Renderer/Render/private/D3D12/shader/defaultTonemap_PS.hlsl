@@ -1,5 +1,4 @@
-#define REGISTERS_NO_BUILTIN_OBJECT
-#include "common/registers_graphics.hlsli"
+#include "common/registers_edit.hlsli"
 
 cbuffer TonemapCB : ACTION_DATA_CB
 {

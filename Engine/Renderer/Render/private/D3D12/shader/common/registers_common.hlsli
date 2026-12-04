@@ -1,5 +1,5 @@
 // 그래픽스 / 컴퓨트 공용: 두 루트 시그니처에서 자리가 같은 것 (defaultRenderRootSig, computeRootSig / D3D12Renderer_ResCtrl.cpp)
-// 직접 include 하지 않고 registers_graphics.hlsli (그래픽스) 나 registers_compute.hlsli (컴퓨트) 를 통해서 들어옴
+// 직접 include 하지 않고 registers_draw.hlsli / registers_edit.hlsli (그래픽스, registers_graphics.hlsli 경유) 나 registers_compute.hlsli (컴퓨트) 를 통해서 들어옴
 // 이것만 쓰는 기능 헤더 (fog.hlsli / depth.hlsli 등) 는 양쪽 셰이더에서 다 쓸 수 있음
 #ifndef REGISTERS_COMMON_HLSLI
 #define REGISTERS_COMMON_HLSLI
@@ -18,6 +18,7 @@ cbuffer ConditionCB : register(b0, space0)
     float4 g_LCol;
     float3 g_LDir;      // 빛이 진행하는 방향 (빛 -> 표면). 셰이더에서 뒤집어서 L = -g_LDir 로 씀
     float  g_EnvIntensity;  // 환경광 (IBL) 배율
+    float4 g_EnvRotation;   // 환경맵 Y축 회전의 sin / cos (xy = IBL: lighting.hlsli 의 EnvDirection, zw = 배경 큐브: 스카이박스)
     matrix g_LVP[4];    // 전역조명 캐스케이드별 뷰프로젝션 (RENDER_BUILTIN_CSM_MAX, 하나만 쓰면 [0])
     float4 g_LSplit;    // 캐스케이드 i 가 덮는 뷰 깊이의 끝
     float4 g_LTile[4];  // 섀도우 아틀라스 타일 (xy = uv 스케일, zw = uv 오프셋)
@@ -71,7 +72,7 @@ cbuffer LightCB : register(b1, space0)
 #define ACTION_DATA_CB  register(b0, space2)
 
 // =====================================================================
-// t3, space4 : 레이어 그림자 프리셋 버퍼 (섀도우맵 텍스처는 여기 없음: 그래픽스는 레이어 텍스처 칸, 컴퓨트는 읽기 텍스처 칸으로 받음)
+// t8, space4 : 레이어 그림자 프리셋 버퍼 (섀도우맵 텍스처는 여기 없음: 그래픽스는 레이어 텍스처 칸, 컴퓨트는 읽기 텍스처 칸으로 받음)
 // =====================================================================
 // 레이어 그림자 프리셋 (DataBox_RenderShadowPreset x SHADOW_PRESET_MAX): 프리셋 p 의 칸 k = g_ShadowPresets[p * SHADOW_PRESET_ENTRY_MAX + k]
 // 칸 0 ~ 7: 조명칸 lightSlot 의 그림자 (lightSlot 0 = 안 쓰는 칸) / 칸 SHADOW_PRESET_GLOBAL: 전역조명용 (lightSlot 이 0 이 아니면 캐스케이드 대신)
@@ -90,7 +91,8 @@ struct ShadowPresetEntry
     uint2  pad;
 };
 
-StructuredBuffer<ShadowPresetEntry> g_ShadowPresets : register(t3, space4);
+StructuredBuffer<ShadowPresetEntry> g_ShadowPresets : register(t8, space4);
+// t9, space4 : 자율 구조버퍼 칸. 루트 시그니처에 자리만 뚫어둠 (아직 아무것도 안 묶이니 선언해서 읽지 말 것)
 
 // =====================================================================
 // s : 정적 샘플러

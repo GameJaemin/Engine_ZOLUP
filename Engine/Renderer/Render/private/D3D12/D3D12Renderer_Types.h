@@ -79,8 +79,12 @@ constexpr uint32_t DEFAULT_SHADER_DEBUG_HIGHLIGHT_PS = RESERVED_SHADER_DEBUG_HIG
 constexpr uint32_t DEFAULT_SHADER_FOG_PS = RESERVED_SHADER_FOG_PS_ID;
 constexpr uint32_t DEFAULT_SHADER_FOG_LIGHT_CS = RESERVED_SHADER_FOG_LIGHT_CS_ID;
 constexpr uint32_t DEFAULT_SHADER_FOG_INTEGRATE_CS = RESERVED_SHADER_FOG_INTEGRATE_CS_ID;
+constexpr uint32_t DEFAULT_SHADER_SCREEN_QUAD_VS = RESERVED_SHADER_SCREEN_QUAD_VS_ID;
+constexpr uint32_t DEFAULT_SHADER_SCREEN_PS = RESERVED_SHADER_SCREEN_PS_ID;
+constexpr uint32_t DEFAULT_SHADER_SCREEN_MESH_VS = RESERVED_SHADER_SCREEN_MESH_VS_ID;
+constexpr uint32_t DEFAULT_SHADER_SCREEN_INSTANCED_VS = RESERVED_SHADER_SCREEN_INSTANCED_VS_ID;
 static_assert(DEFAULT_SHADER_BG_PS + 1 == DEFAULT_SHADER_WORLD_VS, "렌더러 내부 셰이더 칸과 허브 기본 제공 셰이더 칸이 안 이어짐");
-static_assert(DEFAULT_SHADER_DEBUG_HIGHLIGHT_PS + 1 == DEFAULT_RES_SHADER_COUNT, "빌트인 셰이더 수가 허브 예약 (RESERVED_SHADER_COUNT) 과 다름");
+static_assert(DEFAULT_SHADER_SCREEN_INSTANCED_VS + 1 == DEFAULT_RES_SHADER_COUNT, "빌트인 셰이더 수가 허브 예약 (RESERVED_SHADER_COUNT) 과 다름");
 
 constexpr uint16_t DEFAULT_MESH_WIREBOX = RESERVED_MESH_WIREBOX_ID;
 static_assert(DEFAULT_MESH_WIREBOX + 1 == DEFAULT_RES_MESH_COUNT, "빌트인 메쉬 수가 허브 예약 (RESERVED_MESH_COUNT) 과 다름");
@@ -215,6 +219,16 @@ struct DX12_WritableTextureRef{
 typedef DX12_WritableTextureRef DX12_WTexRef;
 
 
+#define DYNAMIC_UPLOAD_NONE UINT16_MAX
+
+struct DX12_DynamicUpload{
+	ComPtr<ID3D12Resource> Upload;
+	BYTE* mapped = nullptr;
+	UINT64 slotSize = 0;
+	UINT subCount = 0;
+};
+
+
 struct DX12_BufferView{
 	D3D12_GPU_VIRTUAL_ADDRESS address = 0;
 };
@@ -286,16 +300,18 @@ struct DX12_LayerTexSlotInfo
 	uint16_t defaultTexId;
 };
 
-constexpr size_t LAYER_TEX_SLOT_MAX = 6;
+constexpr size_t LAYER_TEX_SLOT_MAX = 8;
 
 constexpr DX12_LayerTexSlotInfo LAYER_TEX_SLOT_INFOS[LAYER_TEX_SLOT_MAX] =
 {
 	{ 0, DataHub::TextureType_Cube,	DEFAULT_TEX_NONE_CUBE },
-	{ 1, DataHub::TextureType_2D,	DEFAULT_TEX_NONE_SHADOW },
+	{ 1, DataHub::TextureType_Cube,	DEFAULT_TEX_NONE_CUBE },
 	{ 2, DataHub::TextureType_2D,	DEFAULT_TEX_NONE_SHADOW },
-	{ 4, DataHub::TextureType_Cube,	DEFAULT_TEX_NONE_CUBE },
-	{ 5, DataHub::TextureType_2D,	DEFAULT_TEX_BRDF_LUT },
+	{ 3, DataHub::TextureType_2D,	DEFAULT_TEX_NONE_SHADOW },
+	{ 4, DataHub::TextureType_2D,	DEFAULT_TEX_BRDF_LUT },
+	{ 5, DataHub::TextureType_2D,	DEFAULT_TEX_TRANSPARENT },
 	{ 6, DataHub::TextureType_3D,	DEFAULT_TEX_NONE_VOLUME },
+	{ 7, DataHub::TextureType_3D,	DEFAULT_TEX_NONE_VOLUME },
 };
 static_assert(LAYER_TEX_SLOT_MAX <= 8, "레이어 텍스처 칸 수가 가림 마스크 (layerTexHideMask, 8 비트) 를 넘음");
 
@@ -308,17 +324,21 @@ enum DX12_RootParam
 {
 	RootParam_ObjectCB0			= 0,								// b0~b4 space3 : 물체 칸 k = ObjectCB0 + k (DRAWREQ_DATABOX_MAX 개, CBV 2 DWORD 씩)
 	RootParam_CTexTable			= RootParam_ObjectCB0 + DRAWREQ_DATABOX_MAX,	// t0.. space1 : CTex 언바운드 테이블 (1)
-	RootParam_StructuredSB,											// t0 space2 : 구조버퍼 (루트 SRV 2 DWORD), 드로우 데이터 칸 tid = DataBoxType_CSBuffer 또는 구조버퍼 타입 데이터박스 (액션당 한 칸)
-	RootParam_InstantSR0,											// t0~t8 space0 : 선행 출력 인스턴트, 1칸 테이블 x 9 (칸 s = InstantSR0 + s)
+	RootParam_ObjectSB0,											// t0~t4 space3 : 물체 칸의 구조버퍼 k = ObjectSB0 + k (DRAWREQ_DATABOX_MAX 개, 루트 SRV 2 DWORD 씩). 칸 tid 가 DataBoxType_CSBuffer 또는 구조버퍼 타입 데이터박스면 bk 대신 tk
+	RootParam_InstantSR0		= RootParam_ObjectSB0 + DRAWREQ_DATABOX_MAX,	// t0~t8 space0 : 선행 출력 인스턴트, 1칸 테이블 x 9 (칸 s = InstantSR0 + s)
 	RootParam_ActionCB			= RootParam_InstantSR0 + INSTANT_SLOT_MAX,	// b0 space2 : 액션 데이터 (2)
 	RootParam_LayerDataCB,											// b0 space1 : 레이어 데이터 (2)
 	RootParam_ConditionCB,											// b0 space0 : 카메라 등 (2)
 	RootParam_LightCB,												// b1 space0 : 조명 64 (2)
-	RootParam_LayerTex0,											// t0~t2, t4~t6 space4 : 레이어 전역 텍스처, 1칸 테이블 x 6 (칸 s = LayerTex0 + s, 레지스터 / 차원 / 기본값은 LAYER_TEX_SLOT_INFOS)
-	RootParam_ShadowPresetSB	= RootParam_LayerTex0 + LAYER_TEX_SLOT_MAX,	// t3 space4 : 레이어 그림자 프리셋 묶음 (루트 SRV 2 DWORD)
+	RootParam_LayerTex0,											// t0~t7 space4 : 레이어 전역 텍스처, 1칸 테이블 x 8 (칸 s = LayerTex0 + s, 레지스터 / 차원 / 기본값은 LAYER_TEX_SLOT_INFOS)
+	RootParam_ShadowPresetSB	= RootParam_LayerTex0 + LAYER_TEX_SLOT_MAX,	// t8 space4 : 레이어 그림자 프리셋 묶음 (루트 SRV 2 DWORD)
+	RootParam_LayerCustomSB,										// t9 space4 : 레이어 자율 구조버퍼 칸 (루트 SRV 2 DWORD). 자리만 뚫어둠: 아직 아무것도 안 묶임
 	RootParam_Constants,											// b4 space0 : 루트 상수 4 DWORD (배경 틴트 등)
+	RootParam_Viewports,											// b5 space0 : 뷰포트 루트 상수 8 DWORD (액션 뷰포트 4 + 레이어 뷰포트 4, 각각 xy = 원점 / zw = 크기, 픽셀)
 	RootParam_Count,
 };
+static_assert(DRAWREQ_DATABOX_MAX * 4 + 1 + INSTANT_SLOT_MAX + 8 + LAYER_TEX_SLOT_MAX + 4 + 12 <= 64,
+	"디폴트 루트 시그니처가 64 DWORD 를 넘음 (물체 칸 하나 = CBV 2 + SRV 2, DRAWREQ_DATABOX_MAX 는 5 가 한계)");
 
 enum DX12_RootParamCompute
 {
@@ -331,9 +351,11 @@ enum DX12_RootParamCompute
 	RootParamCS_LayerDataCB,														// b0 space1 : 레이어 데이터 (2)
 	RootParamCS_ConditionCB,														// b0 space0 : 카메라 등 (2)
 	RootParamCS_LightCB,															// b1 space0 : 조명 64 (2), 그래픽스와 같은 자리
-	RootParamCS_ShadowPresetSB,														// t3 space4 : 레이어 그림자 프리셋 묶음 (루트 SRV 2), 그래픽스와 같은 자리
+	RootParamCS_ShadowPresetSB,														// t8 space4 : 레이어 그림자 프리셋 묶음 (루트 SRV 2), 그래픽스와 같은 자리
+	RootParamCS_LayerCustomSB,														// t9 space4 : 레이어 자율 구조버퍼 칸 (루트 SRV 2), 그래픽스와 같은 자리. 자리만 뚫어둠: 아직 아무것도 안 묶임
 	RootParamCS_ActionSB,															// t0 space3 : 구조버퍼 타입 액션 데이터 (루트 SRV 2 DWORD), 이때 b0 space2 는 안 묶임
-	RootParamCS_Count,
+	RootParamCS_ExtCB0,																// b0~b4 space3 : 확장 칸 k = ExtCB0 + k (DRAWREQ_DATABOX_MAX 개, CBV 2 DWORD 씩), 그래픽스 물체 칸과 같은 자리
+	RootParamCS_Count = RootParamCS_ExtCB0 + DRAWREQ_DATABOX_MAX,
 };
 
 #pragma endregion
@@ -479,6 +501,7 @@ struct DX12_RenderLayer
 	TexID bgTexId;
 	bool bgIsCube;
 	float bgColor[4];
+	float viewport[4];
 	TexID layerTexIds[LAYER_TEX_SLOT_MAX];
 	TexID compositeTexId;
 
@@ -575,6 +598,27 @@ struct DX12_RecordSegment
 
 #pragma endregion
 
+
+#pragma region AsyncLoad
+
+struct DX12_AsyncLoadBatch
+{
+	std::vector<std::pair<MeshID, DataHub::Mesh>> meshSrcList;
+	std::vector<std::pair<TexID, DataHub::Texture>> texSrcList;
+	std::vector<std::pair<CSBufferID, DataHub::ComputeBuffer>> csBufferSrcList;
+
+	std::vector<DX12_Mesh> meshList;
+	std::vector<DX12_MeshView> meshViewList;
+	std::vector<DX12_Texture> textureList;
+	std::vector<DX12_Buffer> csBufferList;
+	std::vector<DX12_BufferView> csBufferViewList;
+
+	std::vector<ComPtr<ID3D12Resource>> uploadBufferList;
+	std::vector<DataHub::RenderReport> reportList;
+};
+
+#pragma endregion
+
 #pragma endregion
 
 
@@ -667,6 +711,14 @@ inline static void DebugReport(DataHub::RenderReportKind kind, const wchar_t* ms
 #endif
 }
 
+inline static void LoadReport(DX12_AsyncLoadBatch* asyncBatch, DataHub::RenderReportKind kind, const wchar_t* msg)
+{
+	if (asyncBatch != nullptr)
+		asyncBatch->reportList.push_back({ kind, msg });
+	else
+		DebugReport(kind, msg);
+}
+
 
 inline static DXGI_FORMAT GetDSVFormat(DXGI_FORMAT resFormat)
 {
@@ -711,6 +763,7 @@ inline static D3D12_DSV_FLAGS GetDSVReadOnlyFlags(DXGI_FORMAT dsvFormat)
 	default:								return D3D12_DSV_FLAG_READ_ONLY_DEPTH;
 	}
 }
+
 
 
 inline bool IsOutInstant(const DX12_RenderAction& action, size_t slot)

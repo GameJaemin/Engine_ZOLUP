@@ -3,7 +3,7 @@
 #endif
 
 
-#include "common/registers_graphics.hlsli"
+#include "common/registers_draw.hlsli"
 
 
 cbuffer PickCB : OBJECT_CB(2)

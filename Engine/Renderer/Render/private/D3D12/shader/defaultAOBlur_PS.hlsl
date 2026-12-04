@@ -1,6 +1,6 @@
-#define REGISTERS_NO_BUILTIN_OBJECT
-#include "common/registers_graphics.hlsli"
+#include "common/registers_edit.hlsli"
 #include "common/depth.hlsli"
+#include "common/viewport.hlsli"
 
 cbuffer AOBlurCB : ACTION_DATA_CB
 {
@@ -38,7 +38,7 @@ float4 PSMain(PSInput input) : SV_TARGET4
         [unroll]
         for (int x = -AOBLUR_HALF; x < AOBLUR_HALF; x++)
         {
-            const float2 tapUV = uv + float2(x, y) * texel;
+            const float2 tapUV = ClampToViewport(uv + float2(x, y) * texel, aoSize, 0.5f);
 
             const float tapAO = g_SR4.SampleLevel(g_SamplerPointClamp, tapUV, 0).r;
             const float tapZ = ViewDepth(g_SR8.SampleLevel(g_SamplerPointClamp, tapUV, 0).r);

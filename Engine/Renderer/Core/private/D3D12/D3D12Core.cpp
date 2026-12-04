@@ -138,4 +138,18 @@ ID3D12CommandQueue *D3D12Core::GetDirectQueue()
     return directQueue.Get();
 }
 
+ID3D12CommandQueue *D3D12Core::GetCopyQueue()
+{
+    if (copyQueue == nullptr)
+    {
+        D3D12_COMMAND_QUEUE_DESC queueDesc = {};
+        queueDesc.Flags = D3D12_COMMAND_QUEUE_FLAG_NONE;
+        queueDesc.Type = D3D12_COMMAND_LIST_TYPE_COPY;
+
+        device->CreateCommandQueue(&queueDesc, IID_PPV_ARGS(&copyQueue));
+    }
+
+    return copyQueue.Get();
+}
+
 }

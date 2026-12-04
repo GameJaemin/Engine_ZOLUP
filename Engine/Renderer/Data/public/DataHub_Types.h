@@ -93,6 +93,8 @@ namespace Hakko::DataHub
 
         std::vector<VIndex> indices;
         std::vector<SubMesh> subMeshes;     // 비어있으면 전체 서브메쉬 0
+        bool isDynamic = false;             // 내용을 자주 덮어쓰는 메쉬 (UpdateDynamicMesh)
+        bool isAsync = false;
     };
     
     typedef uint16_t MeshID;
@@ -217,6 +219,8 @@ namespace Hakko::DataHub
         std::vector<std::byte> rawData;
         TextureUsage usage = TextureUsage_ReadOnly;
         TextureClearValue clearValue;
+        bool isDynamic = false;     // 내용을 자주 덮어쓰는 텍스처 (UpdateDynamicTexture). ReadOnly 용도 + 밉 1 단계만
+        bool isAsync = false;
     };
 
     typedef uint16_t TexID;
@@ -248,6 +252,7 @@ namespace Hakko::DataHub
         uint32_t stride = 0;
         uint32_t count = 0;
         std::vector<uint8_t> data;
+        bool isAsync = false;
     };
     typedef ComputeBuffer CSBuffer;
 
@@ -273,7 +278,7 @@ namespace Hakko::DataHub
     enum DrawProp_DepthUsage
     {
         DrawProp_DepthUsage_Opaque,         // 깊이 LESS_EQUAL / 쓰기 있음 (기본값)
-        DrawProp_DepthUsage_Translucent,    // 깊이 LESS / 쓰기 없음
+        DrawProp_DepthUsage_Translucent,    // 깊이 LESS_EQUAL / 쓰기 없음
         DrawProp_DepthUsage_Screen,         // 깊이 테스트 / 쓰기 모두 끔
         DrawProp_DepthUsage_Background,     // 깊이 LESS_EQUAL / 쓰기 없음
         DrawProp_DepthUsage_Equal,          // 깊이 EQUAL / 쓰기 없음
@@ -425,7 +430,7 @@ namespace Hakko::DataHub
     enum DataBoxType
     {
         DataBoxType_None = 0,
-        DataBoxType_CSBuffer = 1,               // 드로우 데이터 칸에 컴퓨트 버퍼 (id = CSBufferID, 구조버퍼로 바인딩), 프로바이더 없음, 액션당 한 칸
+        DataBoxType_CSBuffer = 1,               // 드로우 데이터 칸에 컴퓨트 버퍼 (id = CSBufferID, 구조버퍼로 바인딩), 프로바이더 없음. 셰이더에선 그 칸 번호로 DRAW_BUFFER(k)
         DataBoxType_DataBox_RenderCondition = 2,
         DataBoxType_DataBox_RenderLight = 3,
         DataBoxType_DataBox_RenderShadowPreset = 4,
@@ -436,8 +441,9 @@ namespace Hakko::DataHub
         DataBoxType_DataBox_Render2DScreen = 9,
         DataBoxType_DataBox_RenderPickId = 10,
         DataBoxType_DataBox_RenderDebugColor = 11,
+        DataBoxType_DataBox_Render2DScreenInstance = 12,
 
-        DataBoxType_CustomizableBegin = 12,
+        DataBoxType_CustomizableBegin = 13,
 
         DataBoxType_DtB_Condition = DataBoxType_DataBox_RenderCondition,
         DataBoxType_DtB_Light = DataBoxType_DataBox_RenderLight,
@@ -449,6 +455,7 @@ namespace Hakko::DataHub
         DataBoxType_DtB_2DScreen = DataBoxType_DataBox_Render2DScreen,
         DataBoxType_DtB_PickId = DataBoxType_DataBox_RenderPickId,
         DataBoxType_DtB_DebugColor = DataBoxType_DataBox_RenderDebugColor,
+        DataBoxType_DtB_2DScreenInstance = DataBoxType_DataBox_Render2DScreenInstance,
     };
 
     typedef uint32_t DataBoxTID;
@@ -483,6 +490,7 @@ namespace Hakko::DataHub
         DirectX::XMFLOAT4 global_LightColor;
         DirectX::XMFLOAT3 global_LightDirection;
         float global_EnvIntensity = 1.0f;       // 환경광 (IBL) 배율
+        DirectX::XMFLOAT4 global_EnvRotation = { 0.0f, 1.0f, 0.0f, 1.0f };     // 환경맵 Y축 회전의 sin / cos (xy = IBL, zw = 배경 큐브). 세터: SetLayerEnv / SetLayerBackground
         DirectX::XMMATRIX global_LightViewProj[RENDER_BUILTIN_CSM_MAX];     // 전역조명 캐스케이드별 뷰프로젝션 (하나만 쓰면 [0])
         DirectX::XMFLOAT4 global_LightCascadeSplit;                         // 캐스케이드 i 가 덮는 뷰 깊이의 끝 (안 쓰는 칸 0)
         DirectX::XMFLOAT4 global_LightCascadeTile[RENDER_BUILTIN_CSM_MAX];  // 섀도우 아틀라스 타일 (xy = uv 스케일, zw = uv 오프셋)
@@ -586,8 +594,7 @@ namespace Hakko::DataHub
     typedef DataBox_Render3DOptional DtB_3DOptional;
 
 
-    // 스크린 쿼드 사용, 좌표는 뷰포트 비율 0~1, 원점 좌상단
-    // 미구현: 렌더러 스크린 드로우 경로 셰이더가 없음
+    // 스크린 쿼드 사용, rect 는 뷰포트 안의 픽셀 (x, y, 너비, 높이), 원점 좌상단 / uvRect 는 텍스처 비율 (u, v, 너비, 높이)
     struct alignas(256) DataBox_Render2DScreen : DataBox_Custom
     {
         DirectX::XMFLOAT4 rect;
@@ -596,8 +603,28 @@ namespace Hakko::DataHub
         float rotation;                 // 라디안, 시계 방향
         float _;
         DirectX::XMFLOAT4 blendColor;
+        DirectX::XMFLOAT4 clipRect;     // rect 와 같은 단위, 너비 / 높이가 0 이면 자르지 않음
     };
     typedef DataBox_Render2DScreen DtB_2DScreen;
+
+
+    // 스크린 인스턴싱용 (구조버퍼 타입): 박스 한 칸 = 인스턴스 배열, 요청의 instanceCount 개만 읽힘
+    // 요청 데이터 칸 0 (DataBox_Render2DScreen) 이 묶음 전체의 자리 / 회전 / 자르기 / 색, 여기는 그 안에서의 인스턴스별 값
+    #define RENDER_SCREEN_INSTANCE_MAX 1024
+    #define RENDER_SCREEN_INSTANCE_COUNT_SLOT 2      // 스크린 요청의 인스턴스 수가 지나가는 데이터 칸 (타입 없는 칸)
+
+    struct Screen_Instance
+    {
+        DirectX::XMFLOAT4 rect;         // 요청 rect 의 좌상단 기준 픽셀 (x, y, 너비, 높이)
+        DirectX::XMFLOAT4 uvRect;
+        DirectX::XMFLOAT4 blendColor;   // 요청 blendColor 에 곱해짐
+    };
+
+    struct alignas(256) DataBox_Render2DScreenInstance : DataBox_Custom
+    {
+        Screen_Instance instances[RENDER_SCREEN_INSTANCE_MAX];
+    };
+    typedef DataBox_Render2DScreenInstance DtB_2DScreenInstance;
 
 
     // 섀도우 패스가 그리는 용도의 조명행렬, 읽는 쪽 (OPQ 등) 은 레이어 전역 컨디션 / 그림자 프리셋으로

@@ -66,6 +66,10 @@ namespace Hakko::DataHub
         shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_DEBUG_PS_NAME)), RESERVED_SHADER_DEBUG_PS_ID);
         shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_DEBUG_HIGHLIGHT_PS_NAME)), RESERVED_SHADER_DEBUG_HIGHLIGHT_PS_ID);
         shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_FOG_PS_NAME)), RESERVED_SHADER_FOG_PS_ID);
+        shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_SCREEN_QUAD_VS_NAME)), RESERVED_SHADER_SCREEN_QUAD_VS_ID);
+        shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_SCREEN_PS_NAME)), RESERVED_SHADER_SCREEN_PS_ID);
+        shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_SCREEN_MESH_VS_NAME)), RESERVED_SHADER_SCREEN_MESH_VS_ID);
+        shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_SCREEN_INSTANCED_VS_NAME)), RESERVED_SHADER_SCREEN_INSTANCED_VS_ID);
 
         drawPropIdLUT.emplace(HashString(std::string_view("__DRAWPROPDEFAULT")), 0U);
         drawPropIdLUT.emplace(HashString(std::string_view("__DRAWPROPSKYBOX")), RESERVED_DRAWPROP_SKYBOX_ID);
@@ -100,8 +104,13 @@ namespace Hakko::DataHub
         drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_DEBUG_WIRE_SKINNED_NAME)), RESERVED_DRAWPROP_DEBUG_WIRE_SKINNED_ID);
         drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_DEBUG_FILL_NAME)), RESERVED_DRAWPROP_DEBUG_FILL_ID);
         drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_NAME)), RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_ID);
+        drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_DEBUG_FILL_CLIP_NAME)), RESERVED_DRAWPROP_DEBUG_FILL_CLIP_ID);
+        drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_CLIP_NAME)), RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_CLIP_ID);
         drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_DEBUG_HIGHLIGHT_NAME)), RESERVED_DRAWPROP_DEBUG_HIGHLIGHT_ID);
         drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_FOG_NAME)), RESERVED_DRAWPROP_FOG_ID);
+        drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_SCREEN_QUAD_NAME)), RESERVED_DRAWPROP_SCREEN_QUAD_ID);
+        drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_SCREEN_MESH_NAME)), RESERVED_DRAWPROP_SCREEN_MESH_ID);
+        drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_SCREEN_INSTANCED_NAME)), RESERVED_DRAWPROP_SCREEN_INSTANCED_ID);
 
         texPropIdLUT.emplace(HashString(std::string_view("__TEXPROPDEFAULT")), 0U);
 
@@ -113,6 +122,7 @@ namespace Hakko::DataHub
         DataBoxCustomizer::RegisterCustomDataBox<DataBox_Render3DGeneral>();
         DataBoxCustomizer::RegisterCustomDataBox<DataBox_Render3DOptional>();
         DataBoxCustomizer::RegisterCustomDataBox<DataBox_Render2DScreen>();
+        DataBoxCustomizer::RegisterCustomDataBox<DataBox_Render2DScreenInstance>(DataBoxUploadMode_Structured);
         DataBoxCustomizer::RegisterCustomDataBox<DataBox_RenderShadowView>();
         DataBoxCustomizer::RegisterCustomDataBox<DataBox_RenderEditCustom>();
         DataBoxCustomizer::RegisterCustomDataBox<DataBox_RenderPickId>();
@@ -131,7 +141,10 @@ namespace Hakko::DataHub
         flag_updateResources = 0;
         ReadbackRequestList = {};
         ReadbackResultList = {};
-        
+        AsyncMeshResultList = {};
+        AsyncTextureResultList = {};
+        AsyncCSBufferResultList = {};
+
         blankedShadowPresetIdList = {};
         blankedLightIdList = {};
 
@@ -169,6 +182,8 @@ namespace Hakko::DataHub
         updateCSBufferList = {};
         updateDrawPropList = {};
         updateTexPropList = {};
+        updateDynamicMeshList = {};
+        updateDynamicTextureList = {};
         uploadDrawPropList = {};
         uploadTexPropList = {};
 
@@ -315,6 +330,10 @@ namespace Hakko::DataHub
 
     std::vector<RTB_ReadbackTexture> ReadbackRequestList;
     std::vector<STB_ReadbackTexture> ReadbackResultList;
+
+    std::vector<STB_AsyncResourceResult> AsyncMeshResultList;
+    std::vector<STB_AsyncResourceResult> AsyncTextureResultList;
+    std::vector<STB_AsyncResourceResult> AsyncCSBufferResultList;
 
 
     std::vector<RTB_Layer> LayerList;

@@ -203,14 +203,8 @@ inline static void FillRenderActionBase(DX12_RenderAction& action, DX12_RenderAc
 	action.dataTids.fill(0);
 }
 
-inline static void FillRenderAction(DX12_RenderAction& action, const DataHub::RTB_ActionDraw& src, const DataHub::Layer_Viewport& layerVp)
+inline static void CheckActionDataTids(DX12_RenderAction& action, bool allowStructured)
 {
-	FillRenderActionBase(action, DX12_RenderActionType_Draw, src, layerVp);
-	action.renderIdType = src.renderIdType;
-	action.dataTids = src.dataBoxTypeIds;
-
-	bool sbTaken = false;
-
 	for (size_t k = 0; k < DRAWREQ_DATABOX_MAX; k++)
 	{
 		const DataHub::DataBoxTID tid = action.dataTids[k];
@@ -220,45 +214,57 @@ inline static void FillRenderAction(DX12_RenderAction& action, const DataHub::RT
 
 		if (tid == DataHub::DataBoxType_CSBuffer)
 		{
-			if (sbTaken)
+			if (!allowStructured)
 			{
-				DebugReport(DataHub::RenderReport_Contract, L"[Read] 컴퓨트 버퍼 칸은 액션당 하나 (추가 칸 무시됨)");
+				DebugReport(DataHub::RenderReport_Contract, L"[Read] 컴퓨트 확장 칸은 상수 타입만 (칸 무시됨)");
 				action.dataTids[k] = 0;
 			}
-			sbTaken = true;
 			continue;
 		}
 
 		if (DataHub::DataBoxCustomizer::GetProvider(tid) == nullptr)
 		{
-			DebugReport(DataHub::RenderReport_Contract, L"[Read] 드로우 데이터 칸 tid 에 프로바이더 없음 (칸 무시됨)");
+			DebugReport(DataHub::RenderReport_Contract, L"[Read] 데이터 칸 tid 에 프로바이더 없음 (칸 무시됨)");
 			action.dataTids[k] = 0;
 		}
 		else if (DataHub::DataBoxCustomizer::GetProvider(tid)->uploadMode == DataHub::DataBoxUploadMode_None)
 		{
-			DebugReport(DataHub::RenderReport_Contract, L"[Read] 드로우 데이터 칸 tid 가 렌더러에 안 올리는 타입 (칸 무시됨)");
+			DebugReport(DataHub::RenderReport_Contract, L"[Read] 데이터 칸 tid 가 렌더러에 안 올리는 타입 (칸 무시됨)");
 			action.dataTids[k] = 0;
 		}
 		else if (DataHub::DataBoxCustomizer::GetProvider(tid)->uploadMode == DataHub::DataBoxUploadMode_Structured)
 		{
-			if (sbTaken)
+			if (!allowStructured)
 			{
-				DebugReport(DataHub::RenderReport_Contract, L"[Read] 구조버퍼 칸 (컴퓨트 버퍼 / 구조버퍼 타입 데이터박스) 은 액션당 하나 (추가 칸 무시됨)");
+				DebugReport(DataHub::RenderReport_Contract, L"[Read] 컴퓨트 확장 칸은 상수 타입만 (칸 무시됨)");
 				action.dataTids[k] = 0;
+				continue;
 			}
-			sbTaken = true;
 		}
 	}
+}
+
+inline static void FillRenderAction(DX12_RenderAction& action, const DataHub::RTB_ActionDraw& src, const DataHub::Layer_Viewport& layerVp)
+{
+	FillRenderActionBase(action, DX12_RenderActionType_Draw, src, layerVp);
+	action.renderIdType = src.renderIdType;
+	action.dataTids = src.dataBoxTypeIds;
+
+	CheckActionDataTids(action, true);
 }
 
 inline static void FillRenderAction(DX12_RenderAction& action, const DataHub::RTB_ActionEdit& src, const DataHub::Layer_Viewport& layerVp)
 {
 	FillRenderActionBase(action, DX12_RenderActionType_Edit, src, layerVp);
+	action.dataTids = src.extDataBoxTypeIds;
+	CheckActionDataTids(action, true);
 }
 
 inline static void FillRenderAction(DX12_RenderAction& action, const DataHub::RTB_ActionCompute& src, const DataHub::Layer_Viewport& layerVp)
 {
 	FillRenderActionBase(action, DX12_RenderActionType_Compute, src, layerVp);
+	action.dataTids = src.extDataBoxTypeIds;
+	CheckActionDataTids(action, false);
 
 	bool outputSet = action.slotFlags != 0;
 	for (uint8_t s = 0; s < INSTANT_SLOT_MAX && !outputSet; s++)
@@ -674,6 +680,8 @@ void D3D12Renderer::ReadTransferBox()
 	vector<ComPtr<ID3D12Resource>> uploadBufferList;
 	const bool gpuWork = HasUploadWork();
 
+	AdoptAsyncLoad();
+
 	if (gpuWork)
 		BeginUploadCommands();
 
@@ -684,6 +692,8 @@ void D3D12Renderer::ReadTransferBox()
 		FlushUploadCommands();
 
 	uploadBufferList.clear();
+
+	SubmitAsyncLoad();
 
 	ReadReadbackRequest();
 
@@ -740,11 +750,13 @@ void D3D12Renderer::ReadLayerOption()
 		const TexID layerTexIdSrcs[LAYER_TEX_SLOT_MAX] =
 		{
 			LayerList[i].ibl.specularTexId,
+			LayerList[i].ibl.diffuseTexId,
 			LayerList[i].globalShadowTexId,
 			LayerList[i].localShadowTexId,
-			LayerList[i].ibl.diffuseTexId,
 			LayerList[i].ibl.brdfLutTexId,
+			0,
 			LayerList[i].volumeTexId,
+			0,
 		};
 
 		for (size_t s = 0; s < LAYER_TEX_SLOT_MAX; s++)
@@ -874,6 +886,11 @@ void D3D12Renderer::ReadActionNode()
 		Layer_Viewport layerVp = layerDesc.viewport;
 		if (IsEmpty(layerVp))
 			layerVp = Layer_Viewport{ 0.0f, 0.0f, (float)bbWidth, (float)bbHeight };
+
+		layer.viewport[0] = layerVp.originX;
+		layer.viewport[1] = layerVp.originY;
+		layer.viewport[2] = layerVp.width;
+		layer.viewport[3] = layerVp.height;
 
 		auto& nodeList = layer.renderActionNodeList;
 		auto& actionList = layer.renderActionList;
@@ -1165,6 +1182,12 @@ void D3D12Renderer::ReadUpdateRequest(vector<ComPtr<ID3D12Resource>>& uploadBuff
 	{
 		UpdatePSOBody();
 		UpdateCombinedTexture();
+	}
+
+	if (flag_updateResources & RTBCMD_Update_Dynamic)
+	{
+		UpdateDynamicMesh();
+		UpdateDynamicTexture();
 	}
 
 	flag_updateResources &= ~(uint32_t)RTBCMD_Update;
@@ -2075,6 +2098,8 @@ void D3D12Renderer::BuildActionBarriers(DX12_RenderAction& action, vector<D3D12_
 					DebugReport(DataHub::RenderReport_Contract, L"[Barrier] 컴퓨트 쓰기 버퍼 없음 / 해제 예정 (칸 무시)");
 					valid = false;
 				}
+				else if (id < csBufferLoadingMask.size() && csBufferLoadingMask[id])
+					valid = false;
 			}
 			else
 			{
@@ -2122,6 +2147,8 @@ void D3D12Renderer::BuildActionBarriers(DX12_RenderAction& action, vector<D3D12_
 					DebugReport(DataHub::RenderReport_Contract, L"[Barrier] 컴퓨트 읽기 버퍼 없음 / 해제 예정 (칸 무시)");
 					valid = false;
 				}
+				else if (id < csBufferLoadingMask.size() && csBufferLoadingMask[id])
+					valid = false;
 			}
 			else
 			{
