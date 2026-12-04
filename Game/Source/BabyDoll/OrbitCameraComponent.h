@@ -19,6 +19,7 @@ public:
 	float GetYaw() const { return view.yaw; }
 	const Vector3& GetPosition() const { return position; }
 	float GetFov() const { return fov; }
+	float GetArmLength() const { return armLength; }
 	void BlendFixed(CameraComponent& camera, const std::optional<Vector3>& fixedPosition, const Vector3& target, float deltaTime, float fixedFov=65.0f, const GameplaySpace* space=nullptr, float framingHeight=0.0f);
 
 private:

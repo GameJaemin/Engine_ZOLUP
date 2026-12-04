@@ -6,17 +6,23 @@
 #include "BabyDoll/BabyDollOnline.h"
 #include "BabyDoll/PrototypeTests.h"
 #include "BabyDoll/ContentSceneIntegrationTests.h"
+#include "BabyDoll/LevelCharacterComponents.h"
+#include "BabyDoll/LevelReviewApplication.h"
+#include "BabyDoll/LevelWalkApplication.h"
+#include "BabyDoll/LevelEditorApplication.h"
+#include "BabyDoll/LevelEditorPlayTests.h"
 
 #include <string>
 #include <string_view>
 #include <cstdio>
+#include <filesystem>
 
 namespace
 {
 	/** 게임 컴포넌트 타입을 모두 등록한다. 어떤 Application으로 실행하든 Engine이 호출한다. */
-	bool RegisterGameComponentTypes(ComponentTypeRegistry&)
+	bool RegisterGameComponentTypes(ComponentTypeRegistry& registry)
 	{
-		return RegisterPrototypeLightType();
+		return RegisterPrototypeLightType() && RegisterLevelCharacterComponents(registry) && RegisterLevelCollisionComponents(registry) && RegisterLevelPrototypePresentation(registry) && RegisterLevelEditorPlayComponent(registry);
 	}
 }
 
@@ -26,10 +32,32 @@ int wmain(int argc, wchar_t* argv[])
 	bool runEditor = false;
 	bool runContentEditor = false;
 	bool runThirdPerson = false;
+	std::string reviewLevel;
+	bool stockLevelReview = false;
+	bool walkLevel=false,walkTest=false,walkCapture=false,editorPlayTest=false;
+	std::string walkPath="Game/Content/Maps/LV01_Exhibition.level.json";
 	BabyDollOnlineLaunch onlineLaunch;
 	for (int index = 1; index < argc; ++index)
 	{
 		const std::wstring_view argument(argv[index]);
+		if(argument==L"--lv01-play")walkLevel=true;
+		if(argument==L"--lv01-walk-test"){walkLevel=true;walkTest=true;}
+		if(argument==L"--lv01-capture"){walkLevel=true;walkTest=true;walkCapture=true;}
+		if(argument==L"--lv01-editor-play-test")editorPlayTest=true;
+		constexpr std::wstring_view walkPrefix=L"--lv01-play=";
+		if(argument.starts_with(walkPrefix)){const auto text=std::filesystem::path(argument.substr(walkPrefix.size())).generic_u8string();walkPath.assign(text.begin(),text.end());walkLevel=true;}
+		constexpr std::wstring_view stockPrefix=L"--lv01-stock-verify=";
+		if(argument.starts_with(stockPrefix))
+		{
+			const auto text=std::filesystem::path(argument.substr(stockPrefix.size())).generic_u8string();
+			reviewLevel.assign(text.begin(),text.end());stockLevelReview=true;
+		}
+		constexpr std::wstring_view reviewPrefix=L"--lv01-verify=";
+		if(argument.starts_with(reviewPrefix))
+		{
+			const auto text=std::filesystem::path(argument.substr(reviewPrefix.size())).generic_u8string();
+			reviewLevel.assign(text.begin(),text.end());
+		}
 		// BabyDoll 온라인 협동: --net-host, --net-join=<IPv4>, --net-autotest[=초]
 		if (argument == L"--net-host") { onlineLaunch.host = true; }
 		if (argument.starts_with(L"--net-join"))
@@ -93,10 +121,25 @@ int wmain(int argc, wchar_t* argv[])
 		}
 	}
 
-	Engine engine(&RegisterGameComponentTypes);
+	Engine engine(stockLevelReview ? nullptr : &RegisterGameComponentTypes);
+	if(editorPlayTest)
+	{
+		try{LevelEditorPlayTests tests;return engine.Run(tests);}
+		catch(const std::exception& error){std::fprintf(stderr,"%s\n",error.what());return 1;}
+	}
+	if(walkLevel)
+	{
+		try{LevelWalkApplication walk(walkPath,walkTest,walkCapture);return engine.Run(walk);}
+		catch(const std::exception& error){std::fprintf(stderr,"%s\n",error.what());return 1;}
+	}
+	if(!reviewLevel.empty())
+	{
+		try { LevelReviewApplication review(reviewLevel);return engine.Run(review); }
+		catch(const std::exception& error){std::fprintf(stderr,"%s\n",error.what());return 1;}
+	}
 	if (!runContents && runEditor)
 	{
-		EditorApplication editor;
+		LevelEditorApplication editor;
 		return engine.Run(editor);
 	}
 
