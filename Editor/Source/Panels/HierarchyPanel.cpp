@@ -1,6 +1,7 @@
 #include "HierarchyPanel.h"
 
 #include "AssetManager.h"
+#include "Component/ComponentTypeRegistry.h"
 #include "Component/PrefabInstanceComponent.h"
 #include "Component/RigidBodyComponent.h"
 #include "Component/TransformComponent.h"
@@ -19,6 +20,7 @@
 #include <imgui_stdlib.h>
 
 #include <algorithm>
+#include <cctype>
 #include <cfloat>
 #include <cmath>
 #include <cstddef>
@@ -29,6 +31,7 @@
 #include <memory>
 #include <string_view>
 #include <system_error>
+#include <typeinfo>
 #include <utility>
 #include <vector>
 
@@ -159,6 +162,30 @@ namespace
 	constexpr const char* NewFolderPopupTitle = "새 폴더###HierarchyFolderName";
 	constexpr const char* RenameFolderPopupTitle = "폴더 이름 변경###HierarchyFolderName";
 
+	// text에 pattern이 들어 있으면 true다. ASCII 글자만 대소문자를 무시한다. pattern이 비면 true다.
+	bool ContainsIgnoreCase(std::string_view text, std::string_view pattern)
+	{
+		if (pattern.empty()) { return true; }
+
+		const auto equalIgnoreCase = [](char a, char b) { return std::tolower(static_cast<unsigned char>(a)) == std::tolower(static_cast<unsigned char>(b)); };
+		return std::search(text.begin(), text.end(), pattern.begin(), pattern.end(), equalIgnoreCase) != text.end();
+	}
+
+	// 이름이나 붙은 컴포넌트의 타입 이름(Inspector 머리글과 같은 이름)에 text가 들어 있으면 true다.
+	bool MatchesSearch(const GameObject& object, std::string_view text)
+	{
+		if (ContainsIgnoreCase(object.GetName(), text)) { return true; }
+
+		const ComponentTypeRegistry& registry = ComponentTypeRegistry::Get();
+		for (const std::unique_ptr<Component>& component : object.GetComponents())
+		{
+			const ComponentTypeInfo* typeInfo = registry.Find(*component);
+			const char* typeName = typeInfo != nullptr ? typeInfo->name.c_str() : typeid(*component).name();
+			if (ContainsIgnoreCase(typeName, text)) { return true; }
+		}
+		return false;
+	}
+
 	// 선택에 없으면 끝에 더하고, 이미 있으면 뺐다가 다시 넣어 끝으로 옮긴다. 목록 끝이 대표 객체다.
 	void AddAsPrimary(EditorSelection& selection, GameObject& gameObject)
 	{
@@ -219,12 +246,40 @@ HierarchyPanel::FolderNode HierarchyPanel::BuildFolderTree(World& world)
 	return root;
 }
 
+void HierarchyPanel::BuildSearchResult(World& world)
+{
+	searchMatches.clear();
+	searchShownObjects.clear();
+	searchShownFolders.clear();
+	if (!IsSearching()) { return; }
+
+	for (const std::unique_ptr<GameObject>& object : world.GetGameObjects())
+	{
+		if (object->IsPendingDestroy() || !MatchesSearch(*object, searchText)) { continue; }
+		searchMatches.insert(object.get());
+
+		// 자신부터 루트까지 보이게 한다. 폴더는 루트에만 있으므로 루트의 폴더와 그 위쪽 폴더를 보이게 한다.
+		const GameObject* root = object.get();
+		for (const GameObject* current = object.get(); current != nullptr; current = current->GetParent())
+		{
+			searchShownObjects.insert(current);
+			root = current;
+		}
+		for (std::string path = JoinFolderPath(SplitFolderPath(root->GetFolderPath())); !path.empty(); path = ParentFolderPath(path))
+		{
+			searchShownFolders.insert(path);
+		}
+	}
+}
+
 void HierarchyPanel::DrawFolderNode(const FolderNode& folder, EditorSelection& selection, EditorVisibility& visibility, const std::vector<const GameObject*>& revealPath, const std::string& revealFolderPath)
 {
 	for (const FolderNode& child : folder.folders)
 	{
-		// 선택 객체가 이 폴더 안(더 깊은 폴더 포함)에 있으면 펼친다.
-		if (!revealFolderPath.empty() && IsSameOrParentFolder(child.path, revealFolderPath))
+		if (IsSearching() && !searchShownFolders.contains(child.path)) { continue; }
+
+		// 선택 객체가 이 폴더 안(더 깊은 폴더 포함)에 있거나 검색어가 바뀐 프레임이면 펼친다.
+		if (expandSearchResults || (!revealFolderPath.empty() && IsSameOrParentFolder(child.path, revealFolderPath)))
 		{
 			ImGui::SetNextItemOpen(true);
 		}
@@ -294,6 +349,7 @@ void HierarchyPanel::DrawFolderNode(const FolderNode& folder, EditorSelection& s
 
 	for (GameObject* object : folder.objects)
 	{
+		if (IsSearching() && !searchShownObjects.contains(object)) { continue; }
 		DrawGameObjectNode(*object, selection, visibility, revealPath);
 	}
 }
@@ -521,6 +577,11 @@ void HierarchyPanel::Draw(World& world, EditorSelection& selection, EditorVisibi
 			}
 		}
 
+		ImGui::SetNextItemWidth(-FLT_MIN);
+		// 검색어를 모두 지운 프레임은 평소 트리를 그리므로 펼치지 않는다.
+		if (ImGui::InputTextWithHint("##HierarchySearch", "이름 또는 컴포넌트 검색", &searchText)) { expandSearchResults = IsSearching(); }
+		BuildSearchResult(world);
+
 		// 글자 입력 중이 아니고 모달 창이 없을 때만 받는다. 창이 가려져 있으면 여기까지 오지 않으므로 무시된다.
 		bool startedRename = false;
 		if (ImGui::Shortcut(ImGuiKey_F2, ImGuiInputFlags_RouteGlobal) && !ImGui::GetIO().WantTextInput
@@ -569,46 +630,58 @@ void HierarchyPanel::Draw(World& world, EditorSelection& selection, EditorVisibi
 		std::string revealFolderPath;
 		if (!revealPath.empty()) { revealFolderPath = JoinFolderPath(SplitFolderPath(revealPath.back()->GetFolderPath())); }
 
-		visibleRows.clear();
-		drewRenameRow = false;
-		// 목록 전체를 눈 칸 폭만큼 밀고, 밀기 전 위치를 눈 칸으로 쓴다. 두 아이콘의 폭이 달라도 칸이 움직이지 않게 넓은 쪽에 맞춘다.
-		const float visibilityColumnWidth = ImGui::CalcTextSize(EyeSlashIcon).x + ImGui::GetStyle().FramePadding.x * 2.0f + ImGui::GetStyle().ItemSpacing.x;
-		visibilityColumnX = ImGui::GetCursorPosX();
-		ImGui::Indent(visibilityColumnWidth);
-		DrawFolderNode(rootFolder, selection, visibility, revealPath, revealFolderPath);
-		ImGui::Unindent(visibilityColumnWidth);
-		ApplyRangeSelection(selection);
-		// 고치던 객체의 줄을 그리지 못했으면(삭제 예정, Undo로 사라짐 등) 끝낸다.
-		if (!drewRenameRow) { renamingObjectID = ObjectID{}; }
-
-		// 선택 객체를 찾지 못했어도(삭제 예정 등) 한 번만 시도한다. 그래야 다음 프레임부터 사용자가 조상 노드를 접을 수 있다.
-		// 순회 중 노드 클릭으로 바뀐 선택은 이미 보이는 줄이므로 함께 처리된 것으로 본다.
-		revealedSelectionVersion = selection.GetSelectionVersion();
-
-		// 목록 아래 남은 공간에 놓으면 루트로 뗀다. 목록이 창을 채워도 놓을 수 있게 한 줄 높이는 남긴다.
-		const float rootDropHeight = std::max(ImGui::GetContentRegionAvail().y, ImGui::GetFrameHeight());
-		ImGui::InvisibleButton("##HierarchyRootDrop", ImVec2(-FLT_MIN, rootDropHeight));
-		if (ImGui::BeginDragDropTarget())
+		// 목록만 자식 창에서 스크롤해, 위의 버튼과 검색 칸은 스크롤해도 남게 한다.
+		if (ImGui::BeginChild("##HierarchyList"))
 		{
-			if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(GameObjectDragPayloadType))
-			{
-				reparentRequest = ReparentRequest{ ReadDraggedObjectID(*payload), ObjectID{} };
-			}
-			ImGui::EndDragDropTarget();
-		}
+			visibleRows.clear();
+			drewRenameRow = false;
+			// 목록 전체를 눈 칸 폭만큼 밀고, 밀기 전 위치를 눈 칸으로 쓴다. 두 아이콘의 폭이 달라도 칸이 움직이지 않게 넓은 쪽에 맞춘다.
+			const float visibilityColumnWidth = ImGui::CalcTextSize(EyeSlashIcon).x + ImGui::GetStyle().FramePadding.x * 2.0f + ImGui::GetStyle().ItemSpacing.x;
+			visibilityColumnX = ImGui::GetCursorPosX();
+			ImGui::Indent(visibilityColumnWidth);
+			// 검색 중의 펼침 상태를 평소 트리와 나눠, 검색어를 지우면 원래 접힘 상태로 돌아가게 한다.
+			const bool isSearching = IsSearching();
+			if (isSearching) { ImGui::PushID("Search"); }
+			DrawFolderNode(rootFolder, selection, visibility, revealPath, revealFolderPath);
+			if (isSearching) { ImGui::PopID(); }
+			expandSearchResults = false;
+			ImGui::Unindent(visibilityColumnWidth);
+			ApplyRangeSelection(selection);
+			// 고치던 객체의 줄을 그리지 못했으면(삭제 예정, Undo로 사라짐 등) 끝낸다.
+			if (!drewRenameRow) { renamingObjectID = ObjectID{}; }
 
-		// 빈 곳 우클릭은 맨 위에 폴더를 만든다. 창은 폴더 줄 메뉴와 같이 다음 Draw에서 연다.
-		if (ImGui::BeginPopupContextItem())
-		{
-			if (ImGui::MenuItem("새 폴더..."))
-			{
-				folderNamePopup = FolderNamePopup{ FolderNamePopupMode::NewFolder, ObjectID{}, {}, {} };
-				CopyToBuffer("New Folder", folderNameBuffer);
-				openFolderNamePopup = true;
-			}
-			ImGui::EndPopup();
-		}
+			// 선택 객체를 찾지 못했어도(삭제 예정 등) 한 번만 시도한다. 그래야 다음 프레임부터 사용자가 조상 노드를 접을 수 있다.
+			// 순회 중 노드 클릭으로 바뀐 선택은 이미 보이는 줄이므로 함께 처리된 것으로 본다.
+			revealedSelectionVersion = selection.GetSelectionVersion();
 
+			// 목록 아래 남은 공간에 놓으면 루트로 뗀다. 목록이 창을 채워도 놓을 수 있게 한 줄 높이는 남긴다.
+			const float rootDropHeight = std::max(ImGui::GetContentRegionAvail().y, ImGui::GetFrameHeight());
+			ImGui::InvisibleButton("##HierarchyRootDrop", ImVec2(-FLT_MIN, rootDropHeight));
+			if (ImGui::BeginDragDropTarget())
+			{
+				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(GameObjectDragPayloadType))
+				{
+					reparentRequest = ReparentRequest{ ReadDraggedObjectID(*payload), ObjectID{} };
+				}
+				ImGui::EndDragDropTarget();
+			}
+
+			// 빈 곳 우클릭은 맨 위에 폴더를 만든다. 창은 폴더 줄 메뉴와 같이 다음 Draw에서 연다.
+			if (ImGui::BeginPopupContextItem())
+			{
+				if (ImGui::MenuItem("새 폴더..."))
+				{
+					folderNamePopup = FolderNamePopup{ FolderNamePopupMode::NewFolder, ObjectID{}, {}, {} };
+					CopyToBuffer("New Folder", folderNameBuffer);
+					openFolderNamePopup = true;
+				}
+				ImGui::EndPopup();
+			}
+		}
+		// BeginChild의 결과와 상관없이 항상 짝을 맞춘다.
+		ImGui::EndChild();
+
+		// 이름 창은 자식 창 밖, Hierarchy 창 범위에서 연다.
 		DrawCreatePrefabPopup();
 		DrawFolderNamePopup(rootFolder);
 		ApplyReparentRequest(world);
@@ -856,6 +929,7 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 	for (GameObject* child : gameObject.GetChildren())
 	{
 		if (child->IsPendingDestroy()) { continue; }
+		if (IsSearching() && !searchShownObjects.contains(child)) { continue; }
 
 		hasVisibleChild = true;
 		break;
@@ -879,6 +953,9 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 		ImGui::SetNextItemOpen(true);
 		openParentID = ObjectID{};
 	}
+
+	// 검색어가 바뀐 프레임에는 보일 자식이 있는 줄을 펼친다.
+	if (expandSearchResults && hasVisibleChild) { ImGui::SetNextItemOpen(true); }
 
 	// 드러낼 선택 객체의 조상이면 펼친다. 부모가 자식보다 먼저 그려지므로 같은 프레임에 선택 객체까지 그려진다.
 	const bool isRevealTarget = !revealPath.empty() && revealPath.front() == &gameObject;
@@ -907,16 +984,16 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 		ImGui::SetCursorPosX(rowX);
 	}
 
-	// 자신이나 조상이 숨겨진 줄은 흐리게 그린다.
-	const bool isHidden = visibility.IsHidden(gameObject);
-	if (isHidden) { ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled)); }
+	// 자신이나 조상이 숨겨진 줄과 검색에 걸리지 않은 조상 줄은 흐리게 그린다.
+	const bool isDimmed = visibility.IsHidden(gameObject) || (IsSearching() && !searchMatches.contains(&gameObject));
+	if (isDimmed) { ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled)); }
 
 	// 이름과 별개로 객체 주소를 ID에 사용해 같은 이름의 객체를 구분한다. 이름을 고치는 줄은 이름 자리에 입력 칸을 그린다.
 	const bool isOpen = isRenaming
 		? ImGui::TreeNodeEx(&gameObject, flags, "%s", GameObjectIcon)
 		: ImGui::TreeNodeEx(&gameObject, flags, "%s %s", GameObjectIcon, gameObject.GetName().c_str());
 
-	if (isHidden) { ImGui::PopStyleColor(); }
+	if (isDimmed) { ImGui::PopStyleColor(); }
 
 	// 드러낼 선택 객체가 창 밖에 있으면 그 줄이 창 가운데 오도록 스크롤한다.
 	if (isRevealTarget && !ImGui::IsItemVisible())
@@ -1040,6 +1117,7 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 	{
 		for (GameObject* child : gameObject.GetChildren())
 		{
+			if (IsSearching() && !searchShownObjects.contains(child)) { continue; }
 			DrawGameObjectNode(*child, selection, visibility, revealPath);
 		}
 

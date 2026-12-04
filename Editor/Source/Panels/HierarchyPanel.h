@@ -7,6 +7,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <unordered_set>
 #include <vector>
 
 class EditorSelection;
@@ -44,6 +45,7 @@ public:
 	 * Shift 클릭은 마지막으로 Shift 없이 클릭한 줄부터 클릭한 줄까지 보이는 객체 줄과 폴더 줄을 선택에 더한다. 클릭한 줄이 객체면 그 객체를 대표 객체로 둔다.
 	 * 글자 입력 중이 아니고 모달 창이 없을 때 F2를 누르면 대표 선택 객체의 줄을 이름 입력 칸으로 바꾼다. Enter나 다른 곳 클릭은 확정, Esc는 취소이며, 빈 이름이나 같은 이름이면 바꾸지 않는다.
 	 * 목록 맨 왼쪽 눈 칸의 버튼은 그 객체 자신의 에디터 숨김을 바꾼다. World는 바꾸지 않는다. 자신이나 조상이 숨겨진 줄은 이름을 흐리게 그린다.
+	 * 검색어가 있으면 이름이나 붙은 컴포넌트의 타입 이름에 검색어를 포함한 객체(대소문자 무시)와 그 조상, 그 객체가 든 폴더만 그리고 걸리지 않은 조상은 흐리게 그린다.
 	 */
 	void Draw(World& world, EditorSelection& selection, EditorVisibility& visibility);
 
@@ -78,6 +80,11 @@ private:
 
 	/** World 폴더 목록의 폴더와, 삭제 예정이 아닌 루트 객체를 폴더 경로별로 모은 나무를 돌려준다. 맨 위 노드는 이름이 없고 폴더 없는 객체를 담는다. */
 	static FolderNode BuildFolderTree(World& world);
+
+	/** 검색어가 있으면 이번 Draw에 쓸 걸린 객체, 보일 객체와 보일 폴더를 모은다. 없으면 모두 비운다. */
+	void BuildSearchResult(World& world);
+
+	bool IsSearching() const { return !searchText.empty(); }
 
 	/**
 	 * folder 안의 하위 폴더(이름순)를 먼저, folder에 바로 들어 있는 객체(등록 순서)를 뒤에 그린다. folder 자신의 줄은 그리지 않는다.
@@ -252,6 +259,16 @@ private:
 	bool drewRenameRow = false;
 	// 눈 버튼을 그리는 맨 왼쪽 칸의 창 기준 x 위치다. Draw가 목록을 그리기 전에 매 프레임 정한다.
 	float visibilityColumnX = 0.0f;
+	// 검색 칸의 UTF-8 글자다. 비어 있으면 검색하지 않는다.
+	std::string searchText;
+	// 검색어가 바뀐 프레임에만 true다. 그 프레임에 보일 줄의 조상을 한 번 펼친다.
+	bool expandSearchResults = false;
+	// 이름이나 붙은 컴포넌트의 타입 이름이 검색어를 포함한 객체다. 이 Draw 동안만 빌려 쓴다.
+	std::unordered_set<const GameObject*> searchMatches;
+	// 걸린 객체와 그 조상이다. 검색 중에는 여기 있는 객체만 그린다.
+	std::unordered_set<const GameObject*> searchShownObjects;
+	// 걸린 객체의 루트 조상이 든 폴더와 그 위쪽 폴더의 정리된 경로다.
+	std::unordered_set<std::string> searchShownFolders;
 	// Draw 시작에서 비우고 편집이 적용되면 true로 둔다. 호출자가 세션에 알릴지 판단하는 데 쓴다.
 	bool didModifyWorld = false;
 };
