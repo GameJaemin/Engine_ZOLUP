@@ -303,6 +303,9 @@ public:
 	/** type이나 그 부모에 저장되는 속성(isTransient가 아닌 속성)이 하나라도 있으면 true를 반환한다. 없는 타입은 CaptureWorld가 담지 못한다. */
 	static bool HasSavedField(const ComponentTypeInfo& type);
 
+	/** field가 컴포넌트 참조이거나 그 목록이면 true다. 이런 값은 컴포넌트가 World의 객체에 붙은 뒤에만 쓸 수 있다. */
+	static bool IsReferenceField(const ComponentFieldInfo& field);
+
 	/**
 	 * a와 b가 같은 타입이거나 한쪽이 다른 쪽의 조상이면 true를 반환한다. 부모만 같은 형제 타입은 false다.
 	 * ComponentReference가 객체당 같은 타입 하나라는 규칙에 기대므로, 이런 두 타입은 한 객체에 함께 붙이지 않는다.

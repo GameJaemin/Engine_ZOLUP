@@ -455,6 +455,46 @@ namespace
 		const auto equalIgnoreCase = [](char a, char b) { return std::tolower(static_cast<unsigned char>(a)) == std::tolower(static_cast<unsigned char>(b)); };
 		return std::search(text.begin(), text.end(), pattern.begin(), pattern.end(), equalIgnoreCase) != text.end();
 	}
+
+	/** component의 저장되는 속성을 부모 속성부터 담는다. 다른 World를 가리키는 참조처럼 담을 수 없는 속성은 로그를 남기고 뺀다. */
+	ComponentSnapshot CopyComponentFields(const ComponentTypeInfo& typeInfo, const Component& component)
+	{
+		ComponentSnapshot copied{ .typeName = typeInfo.name };
+		ComponentTypeRegistry::ForEachField(typeInfo, [&](const ComponentFieldInfo& field)
+		{
+			if (field.isTransient) { return; }
+
+			std::optional<ComponentFieldValue> value = field.get(component);
+			if (!value.has_value())
+			{
+				Log::Write(LogLevel::Warning, "Editor", std::format("{}.{} could not be copied", typeInfo.name, field.name));
+				return;
+			}
+			copied.fields.emplace_back(field.name, std::move(*value));
+		});
+		return copied;
+	}
+
+	// PasteComponentFields가 쓸 속성의 범위다. 컴포넌트 참조는 World의 객체에 붙은 컴포넌트에만 쓸 수 있어 나눠 쓴다.
+	enum class PasteFields : unsigned char { All, NonReference, ReferenceOnly };
+
+	/** copied의 값 중 which에 해당하는 것을 같은 타입인 component에 담긴 순서대로 쓴다. 거부된 속성은 로그를 남기고 건너뛴다. 하나라도 썼으면 true다. */
+	bool PasteComponentFields(const ComponentTypeInfo& typeInfo, const ComponentSnapshot& copied, Component& component, PasteFields which)
+	{
+		bool anyWritten = false;
+		for (const auto& [fieldName, value] : copied.fields)
+		{
+			const ComponentFieldInfo* field = ComponentTypeRegistry::FindField(typeInfo, fieldName);
+			if (field != nullptr && which != PasteFields::All && ComponentTypeRegistry::IsReferenceField(*field) != (which == PasteFields::ReferenceOnly)) { continue; }
+			if (field == nullptr || !field->set(component, value))
+			{
+				Log::Write(LogLevel::Warning, "Editor", std::format("{}.{} could not be pasted", typeInfo.name, fieldName));
+				continue;
+			}
+			anyWritten = true;
+		}
+		return anyWritten;
+	}
 }
 
 void InspectorPanel::Draw(EditorSelection& selection)
@@ -533,11 +573,17 @@ bool InspectorPanel::ApplyPendingComponentChange(World& world)
 
 	if (change->kind == ComponentChangeKind::Add)
 	{
-		if (target->AddComponent(change->type->create()) == nullptr)
+		std::unique_ptr<Component> created = change->type->create();
+		// 참조가 아닌 값은 붙이기 전에 써서, 붙일 때 호출되는 OnRegister와 BeginPlay가 완성된 값을 보게 한다.
+		if (change->values.has_value()) { PasteComponentFields(*change->type, *change->values, *created, PasteFields::NonReference); }
+		Component* added = target->AddComponent(std::move(created));
+		if (added == nullptr)
 		{
 			Log::Write(LogLevel::Warning, "Editor", std::format("Could not add {} to {}", change->type->name, target->GetName()));
 			return false;
 		}
+		// 참조는 대상 World에서 객체를 찾으므로 붙인 뒤에 쓴다.
+		if (change->values.has_value()) { PasteComponentFields(*change->type, *change->values, *added, PasteFields::ReferenceOnly); }
 		return true;
 	}
 
@@ -553,9 +599,30 @@ bool InspectorPanel::ApplyPendingComponentChange(World& world)
 	return true;
 }
 
-void InspectorPanel::DrawComponentContextMenu(const GameObject& selected, const ComponentTypeInfo* typeInfo, const Component& component)
+void InspectorPanel::DrawComponentContextMenu(const GameObject& selected, const ComponentTypeInfo* typeInfo, Component& component)
 {
 	if (!ImGui::BeginPopupContextItem("ComponentContext")) { return; }
+
+	// 등록되지 않은 타입은 속성 정보가 없고, 내부용 타입은 다른 시스템이 상태를 관리한다.
+	const bool canCopy = typeInfo != nullptr && !typeInfo->display.isInternal;
+	if (ImGui::MenuItem("컴포넌트 복사", nullptr, false, canCopy))
+	{
+		copiedComponent = CopyComponentFields(*typeInfo, component);
+	}
+	// 정확히 같은 타입에만 붙인다. 부모나 자식 타입은 속성 목록이 달라 받지 않는다.
+	const bool canPaste = canCopy && copiedComponent.has_value() && copiedComponent->typeName == typeInfo->name;
+	if (ImGui::MenuItem("값 붙여넣기", nullptr, false, canPaste))
+	{
+		didModifyWorld |= PasteComponentFields(*typeInfo, *copiedComponent, component, PasteFields::All);
+	}
+	// 어느 머리글에서든 보인다. 함께 붙일 수 없는 타입(같은 타입, 부모나 자식 타입)이 이미 있으면 잠근다.
+	const ComponentTypeInfo* copiedType = copiedComponent.has_value() ? ComponentTypeRegistry::Get().FindByName(copiedComponent->typeName) : nullptr;
+	const bool canPasteAsNew = copiedType != nullptr && copiedType->create && !HasRelatedComponent(selected, *copiedType);
+	if (ImGui::MenuItem("새 컴포넌트로 붙여넣기", nullptr, false, canPasteAsNew))
+	{
+		pendingComponentChange = PendingComponentChange{ ComponentChangeKind::Add, selected.GetObjectID(), copiedType, *copiedComponent };
+	}
+	ImGui::Separator();
 
 	// 등록되지 않은 타입은 요청에 담을 타입 정보가 없고, Transform과 내부용 타입은 떼면 엔진 가정이나 저장이 깨진다.
 	const bool canRemove = typeInfo != nullptr && !typeInfo->display.isInternal && dynamic_cast<const TransformComponent*>(&component) == nullptr;

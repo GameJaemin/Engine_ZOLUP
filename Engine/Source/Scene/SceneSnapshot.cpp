@@ -173,14 +173,6 @@ bool ValidateSnapshotReferences(const SceneSnapshot& snapshot)
 
 namespace
 {
-	/** 컴포넌트 참조이거나 컴포넌트 참조의 목록이면 true다. 이런 속성은 모든 컴포넌트를 붙인 뒤에 쓴다. */
-	bool IsDeferredField(const ComponentFieldInfo& field, const ComponentFieldValue& value)
-	{
-		if (std::holds_alternative<ComponentReference>(value)) { return true; }
-		// 빈 목록은 원소로 타입을 알 수 없으므로 원소 기본값의 종류를 본다.
-		return field.elementPrototype.has_value() && std::holds_alternative<ComponentReference>(*field.elementPrototype);
-	}
-
 	/** object에 이미 붙은 컴포넌트 중 실제 타입이 typeInfo인 것을 찾는다. 생성자가 붙인 Transform처럼 새로 만들면 중복되는 경우에 쓴다. 없으면 nullptr을 반환한다. */
 	Component* FindAttachedComponent(GameObject& object, const ComponentTypeInfo& typeInfo)
 	{
@@ -222,7 +214,8 @@ namespace
 				Log::Write(LogLevel::Error, "Snapshot", std::format("{}: {} has no field {}", object.GetName(), data.typeName, field.first));
 				return false;
 			}
-			if (IsDeferredField(*fieldInfo, field.second)) { continue; }
+			// 컴포넌트 참조는 모든 컴포넌트를 붙인 뒤 RestoreDeferredFields가 쓴다.
+			if (ComponentTypeRegistry::IsReferenceField(*fieldInfo)) { continue; }
 			if (!fieldInfo->set(*target, field.second))
 			{
 				Log::Write(LogLevel::Error, "Snapshot", std::format("{}: {}.{} rejected the value", object.GetName(), data.typeName, field.first));
@@ -269,7 +262,7 @@ namespace
 		for (const std::pair<std::string, ComponentFieldValue>& field : data.fields)
 		{
 			const ComponentFieldInfo& fieldInfo = *ComponentTypeRegistry::FindField(typeInfo, field.first);
-			if (!IsDeferredField(fieldInfo, field.second)) { continue; }
+			if (!ComponentTypeRegistry::IsReferenceField(fieldInfo)) { continue; }
 
 			// set은 World 전체에서 ID를 찾아 연결하므로, 쓰기 전에 이번에 만든 객체만 가리키는지 확인한다. 무효 ID는 가리키지 않는 상태라 통과한다.
 			bool insideObjects = true;
