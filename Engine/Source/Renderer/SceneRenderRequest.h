@@ -6,8 +6,10 @@
 #include <cstddef>
 #include <functional>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
+class GameObject;
 class RenderScene;
 class TextureRenderTarget2D;
 
@@ -44,4 +46,7 @@ struct SceneRenderRequest
 
 	// 이 요청의 시점에만 덧그린다. 비어 있으면 디버그 그리기가 없다.
 	DebugDrawList debugDraws;
+
+	// 이 요청에서만 메시를 그리지 않을 객체다. 비소유이며 같은 프레임의 렌더 제출 처리가 끝날 때까지 살아 있어야 한다.
+	std::unordered_set<const GameObject*> hiddenGameObjects;
 };

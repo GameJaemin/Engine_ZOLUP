@@ -2,9 +2,13 @@
 
 #include "Core/Math/MathUtility.h"
 #include "Core/Math/Matrix4x4.h"
+#include "EditorVisibility.h"
+#include "GameObject.h"
 #include "Input/InputState.h"
 #include "Input/Key.h"
 #include "SelectionHighlight.h"
+#include "World.h"
+#include "WorldContext.h"
 
 #include <algorithm>
 #include <cmath>
@@ -17,8 +21,9 @@ namespace
 	constexpr float FocusTransitionSeconds = 0.25f;
 }
 
-EditorViewport::EditorViewport(const EditorSelection& inSelection)
+EditorViewport::EditorViewport(const EditorSelection& inSelection, const EditorVisibility& inVisibility)
 	: selection(inSelection)
+	, visibility(inVisibility)
 {
 	SetRenderTarget(&renderTarget);
 }
@@ -31,6 +36,18 @@ bool EditorViewport::BuildSceneView(SceneView& view)
 	// Play 중에도 World의 활성 카메라가 아니라 에디터 카메라로 본다.
 	view.camera = camera.GetCameraViewInfo();
 	AppendSelectionHighlight(selection, view.debugDraws);
+
+	// 자신이나 조상이 숨겨진 객체를 모두 넣어, 렌더러는 목록에 있는지만 보면 되게 한다.
+	if (const WorldContext* context = GetWorldContext())
+	{
+		if (const World* world = context->GetWorld())
+		{
+			for (const std::unique_ptr<GameObject>& object : world->GetGameObjects())
+			{
+				if (visibility.IsHidden(*object)) { view.hiddenGameObjects.insert(object.get()); }
+			}
+		}
+	}
 	return true;
 }
 

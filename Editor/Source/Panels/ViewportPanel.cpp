@@ -14,6 +14,7 @@
 #include "EditorAssetDragDrop.h"
 #include "EditorSelection.h"
 #include "EditorViewport.h"
+#include "EditorVisibility.h"
 #include "GameObject.h"
 #include "LightGizmo.h"
 #include "ObjectID.h"
@@ -98,8 +99,8 @@ namespace
 		ImVec2 center;
 	};
 
-	/** 화면 안에 원점이 보이는 아이콘 객체를 World의 객체 순서대로 돌려준다. 이 순서가 그리는 순서다. world가 nullptr이면 빈 목록이다. */
-	std::vector<ObjectIcon> CollectObjectIcons(const World* world, const CameraViewInfo& cameraViewInfo, const ImVec2& imageMin, const ImVec2& imageMax)
+	/** 화면 안에 원점이 보이는 아이콘 객체를 World의 객체 순서대로 돌려준다. 이 순서가 그리는 순서다. world가 nullptr이면 빈 목록이다. 에디터에서 숨긴 객체는 넣지 않는다. */
+	std::vector<ObjectIcon> CollectObjectIcons(const World* world, const EditorVisibility& visibility, const CameraViewInfo& cameraViewInfo, const ImVec2& imageMin, const ImVec2& imageMax)
 	{
 		std::vector<ObjectIcon> icons;
 		if (world == nullptr) { return icons; }
@@ -116,6 +117,7 @@ namespace
 		{
 			const GameObject& gameObject = *object;
 			if (gameObject.IsPendingDestroy()) { continue; }
+			if (visibility.IsHidden(gameObject)) { continue; }
 			const std::optional<ViewportIconKind> kind = FindIconKind(gameObject);
 			if (!kind.has_value()) { continue; }
 			const TransformComponent* transform = gameObject.GetComponent<TransformComponent>();
@@ -317,7 +319,7 @@ namespace
 	constexpr float RotateSnapSteps[] = { 5.0f, 10.0f, 15.0f, 30.0f, 45.0f, 90.0f };
 	constexpr float ScaleSnapSteps[] = { 0.1f, 0.25f, 0.5f, 1.0f };
 
-	/** 앞 항목과 같은 줄에 라벨 없는 스냅 체크박스와 간격 콤보를 그린다. id는 창 안에서 고유해야 한다. */
+	/** 앞 항목과 같은 줄에 라벨 없는 스냅 체크박스, 간격 입력칸, 프리셋 콤보를 그린다. id는 창 안에서 고유해야 한다. */
 	void DrawSnapControl(const char* id, ViewportSnapSetting& setting, std::span<const float> steps)
 	{
 		ImGui::PushID(id);
@@ -326,10 +328,14 @@ namespace
 		ImGui::SetItemTooltip("Snap");
 
 		ImGui::SameLine(0.0f, ImGui::GetStyle().ItemInnerSpacing.x);
-		char preview[16];
-		std::snprintf(preview, sizeof(preview), "%g", setting.step);
-		ImGui::SetNextItemWidth(ImGui::GetFontSize() * 4.0f);
-		if (ImGui::BeginCombo("##Step", preview))
+		// 입력 중의 0이나 빈 값이 스냅 간격이 되지 않도록, 입력을 끝냈을 때 0보다 큰 값만 받는다.
+		float typedStep = setting.step;
+		ImGui::SetNextItemWidth(ImGui::GetFontSize() * 3.0f);
+		ImGui::InputFloat("##StepInput", &typedStep, 0.0f, 0.0f, "%g");
+		if (ImGui::IsItemDeactivatedAfterEdit() && typedStep > 0.0f) { setting.step = typedStep; }
+
+		ImGui::SameLine(0.0f, 0.0f);
+		if (ImGui::BeginCombo("##StepPreset", nullptr, ImGuiComboFlags_NoPreview))
 		{
 			for (const float step : steps)
 			{
@@ -559,7 +565,7 @@ namespace
 	}
 }
 
-std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorSelection& selection, const World* world)
+std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorSelection& selection, const EditorVisibility& visibility, const World* world)
 {
 	wasImageCameraPressed = false;
 	pickClick.reset();
@@ -663,7 +669,7 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, EditorS
 					ImGui::EndDragDropTarget();
 				}
 
-				const std::vector<ObjectIcon> icons = CollectObjectIcons(world, viewport.GetCameraViewInfo(), imageMin, imageMax);
+				const std::vector<ObjectIcon> icons = CollectObjectIcons(world, visibility, viewport.GetCameraViewInfo(), imageMin, imageMax);
 				DrawObjectIcons(icons, imageMin, imageMax);
 				DrawSelectedLightGizmo(selection, viewport.GetCameraViewInfo(), imageMin, imageMax);
 				gizmoResult = DrawTransformGizmo(selection, viewport, gizmoMode, snapStep, scaleDragStarts, imageMin, imageMax);

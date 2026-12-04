@@ -512,7 +512,7 @@ void RenderScene::PrepareFog(std::uint8_t layer) const
 	Hakko::DataHub::SendRTB(fog, layer);
 }
 
-FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraViewInfo, const ViewportRect& viewport, float projectionAspectRatio, const Hakko::DataHub::ShadowAtlas& shadowAtlas, const DebugDrawList& debugDraws, std::uint8_t layer)
+FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraViewInfo, const ViewportRect& viewport, float projectionAspectRatio, const Hakko::DataHub::ShadowAtlas& shadowAtlas, const DebugDrawList& debugDraws, const std::unordered_set<const GameObject*>& hiddenGameObjects, std::uint8_t layer)
 {
 	if (layer >= localLightsByLayer.size() || layer >= Hakko::DataHub::LayerList.size())
 	{
@@ -559,7 +559,7 @@ FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraVie
 		return FramePreparationResult::Failed;
 	}
 
-	if (!PrepareDrawRequests(cameraViewInfo, viewMatrix, hasDirectionalShadow, debugDraws, layer))
+	if (!PrepareDrawRequests(cameraViewInfo, viewMatrix, hasDirectionalShadow, debugDraws, hiddenGameObjects, layer))
 	{
 		return FramePreparationResult::Failed;
 	}
@@ -754,7 +754,7 @@ bool RenderScene::PrepareLocalLights(const CameraViewInfo& cameraViewInfo, const
 	return true;
 }
 
-bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, bool hasDirectionalShadow, const DebugDrawList& debugDraws, std::uint8_t layer)
+bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, bool hasDirectionalShadow, const DebugDrawList& debugDraws, const std::unordered_set<const GameObject*>& hiddenGameObjects, std::uint8_t layer)
 {
 	// 외곽선 마스크 요청은 메인 요청의 객체 데이터와 뼈 행렬을 그대로 써야 하므로 메인 요청을 제출할 때 함께 보낸다.
 	MeshOutlineColorIds outlineColorIds;
@@ -781,6 +781,9 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 
 	for (const StaticMeshComponent* component : staticMeshComponents)
 	{
+		// 요청이 지정한 객체는 그리지 않는다. 그림자와 외곽선도 이 요청을 따라가므로 함께 빠진다.
+		if (hiddenGameObjects.contains(component->GetGameObject())) { continue; }
+
 		const std::shared_ptr<const StaticMesh>& mesh = component->GetStaticMesh();
 		if (mesh == nullptr) { continue; }
 

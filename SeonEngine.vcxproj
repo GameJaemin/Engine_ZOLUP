@@ -27,6 +27,7 @@
     <ClCompile Include="Editor\Source\EditorCamera.cpp" />
     <ClCompile Include="Editor\Source\EditorCameraController.cpp" />
     <ClCompile Include="Editor\Source\EditorSelection.cpp" />
+    <ClCompile Include="Editor\Source\EditorVisibility.cpp" />
     <ClCompile Include="Editor\Source\EnvironmentBake.cpp" />
     <ClCompile Include="Editor\Source\SelectionHighlight.cpp" />
     <ClCompile Include="Editor\Source\SelectionBounds.cpp" />
@@ -198,6 +199,7 @@
     <ClInclude Include="Editor\Source\EditorCamera.h" />
     <ClInclude Include="Editor\Source\EditorCameraController.h" />
     <ClInclude Include="Editor\Source\EditorSelection.h" />
+    <ClInclude Include="Editor\Source\EditorVisibility.h" />
     <ClInclude Include="Editor\Source\EnvironmentBake.h" />
     <ClInclude Include="Editor\Source\SelectionHighlight.h" />
     <ClInclude Include="Editor\Source\SelectionBounds.h" />

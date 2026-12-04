@@ -10,6 +10,7 @@
 
 class EditorSelection;
 class EditorViewport;
+class EditorVisibility;
 class GameObject;
 class World;
 
@@ -89,8 +90,9 @@ public:
 	 * 카메라 조작 중이거나 현재 모드에 필요한 부모 역행렬을 구할 수 없으면 기즈모 입력을 비활성화한다.
 	 * 이미지에서 프리팹 드롭이 확정되면 저장소 기준 UTF-8 상대 경로를 반환한다.
 	 * 이미지의 왼쪽 버튼은 놓을 때 판단한다. 끌기 기준을 넘지 않았으면 클릭(GetPickClick), 넘었으면 사각형(GetBoxSelect)을 남긴다.
+	 * visibility에서 숨긴 객체는 아이콘을 그리지 않으며 아이콘 클릭과 사각형 판정에도 넣지 않는다.
 	 */
-	[[nodiscard]] std::optional<std::string> Draw(EditorViewport& viewport, EditorSelection& selection, const World* world);
+	[[nodiscard]] std::optional<std::string> Draw(EditorViewport& viewport, EditorSelection& selection, const EditorVisibility& visibility, const World* world);
 
 	/** 바로 앞 Draw에서 장면 이미지 위의 오른쪽 버튼 또는 휠 버튼 누름을 감지했고 기즈모를 조작 중이 아니면 true다. */
 	bool WasImageCameraPressed() const { return wasImageCameraPressed; }

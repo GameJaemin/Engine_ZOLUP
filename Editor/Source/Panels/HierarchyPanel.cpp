@@ -8,6 +8,7 @@
 #include "Core/Math/Transform.h"
 #include "EditorAssetDragDrop.h"
 #include "EditorSelection.h"
+#include "EditorVisibility.h"
 #include "GameObject.h"
 #include "Paths.h"
 #include "Prefab/Prefab.h"
@@ -38,6 +39,8 @@ namespace
 	// LoadEditorFont가 합친 Font Awesome 7 Free Solid의 글자를 UTF-8로 적은 것이다.
 	constexpr const char* FolderIcon = "\xEF\x81\xBB";     // U+F07B folder
 	constexpr const char* GameObjectIcon = "\xEF\x86\xB2"; // U+F1B2 cube
+	constexpr const char* EyeIcon = "\xEF\x81\xAE";        // U+F06E eye
+	constexpr const char* EyeSlashIcon = "\xEF\x81\xB0";   // U+F070 eye-slash
 
 	// child의 월드 위치, 회전, 크기를 유지하도록 로컬 Transform을 바꾸고 newParent에 붙인다. nullptr면 루트로 뗀다.
 	// 새 부모 행렬을 되돌릴 수 없거나 SetParent가 거절하면 아무것도 바꾸지 않고 false를 반환한다.
@@ -213,7 +216,7 @@ HierarchyPanel::FolderNode HierarchyPanel::BuildFolderTree(World& world)
 	return root;
 }
 
-void HierarchyPanel::DrawFolderNode(const FolderNode& folder, EditorSelection& selection, const std::vector<const GameObject*>& revealPath, const std::string& revealFolderPath)
+void HierarchyPanel::DrawFolderNode(const FolderNode& folder, EditorSelection& selection, EditorVisibility& visibility, const std::vector<const GameObject*>& revealPath, const std::string& revealFolderPath)
 {
 	for (const FolderNode& child : folder.folders)
 	{
@@ -281,14 +284,14 @@ void HierarchyPanel::DrawFolderNode(const FolderNode& folder, EditorSelection& s
 
 		if (isOpen)
 		{
-			DrawFolderNode(child, selection, revealPath, revealFolderPath);
+			DrawFolderNode(child, selection, visibility, revealPath, revealFolderPath);
 			ImGui::TreePop();
 		}
 	}
 
 	for (GameObject* object : folder.objects)
 	{
-		DrawGameObjectNode(*object, selection, revealPath);
+		DrawGameObjectNode(*object, selection, visibility, revealPath);
 	}
 }
 
@@ -484,7 +487,7 @@ bool HierarchyPanel::DeleteSelectedFolders(World& world, EditorSelection& select
 	return didChange;
 }
 
-void HierarchyPanel::Draw(World& world, EditorSelection& selection)
+void HierarchyPanel::Draw(World& world, EditorSelection& selection, EditorVisibility& visibility)
 {
 	// 창이 접혀 일찍 끝나도 지난 프레임의 결과가 남지 않게 맨 앞에서 비운다.
 	didModifyWorld = false;
@@ -551,7 +554,12 @@ void HierarchyPanel::Draw(World& world, EditorSelection& selection)
 
 		visibleRows.clear();
 		drewRenameRow = false;
-		DrawFolderNode(rootFolder, selection, revealPath, revealFolderPath);
+		// 목록 전체를 눈 칸 폭만큼 밀고, 밀기 전 위치를 눈 칸으로 쓴다. 두 아이콘의 폭이 달라도 칸이 움직이지 않게 넓은 쪽에 맞춘다.
+		const float visibilityColumnWidth = ImGui::CalcTextSize(EyeSlashIcon).x + ImGui::GetStyle().FramePadding.x * 2.0f + ImGui::GetStyle().ItemSpacing.x;
+		visibilityColumnX = ImGui::GetCursorPosX();
+		ImGui::Indent(visibilityColumnWidth);
+		DrawFolderNode(rootFolder, selection, visibility, revealPath, revealFolderPath);
+		ImGui::Unindent(visibilityColumnWidth);
 		ApplyRangeSelection(selection);
 		// 고치던 객체의 줄을 그리지 못했으면(삭제 예정, Undo로 사라짐 등) 끝낸다.
 		if (!drewRenameRow) { renamingObjectID = ObjectID{}; }
@@ -740,7 +748,7 @@ void HierarchyPanel::ApplyReparentRequest(World& world)
 	if (newParent != nullptr) { openParentID = newParent->GetObjectID(); }
 }
 
-void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection& selection, const std::vector<const GameObject*>& revealPath)
+void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection& selection, EditorVisibility& visibility, const std::vector<const GameObject*>& revealPath)
 {
 	if (gameObject.IsPendingDestroy()) { return; }
 
@@ -785,11 +793,32 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 	const bool isRenaming = renamingObjectID.IsValid() && renamingObjectID == gameObject.GetObjectID();
 	if (isRenaming) { flags |= ImGuiTreeNodeFlags_AllowOverlap; }
 
+	// 눈 버튼은 맨 왼쪽 눈 칸에 TreeNode보다 먼저 그린다. TreeNode와 자리가 겹치지 않으므로 버튼 클릭이 줄 선택이 되지 않는다.
+	// 누르면 이 객체 자신의 숨김만 바꾼다. World를 바꾸지 않으므로 didModifyWorld를 세우지 않아 저장 필요 표시와 Undo 기록이 생기지 않는다.
+	{
+		const float rowX = ImGui::GetCursorPosX();
+		const bool isHiddenSelf = visibility.IsHiddenSelf(gameObject);
+		ImGui::SetCursorPosX(visibilityColumnX);
+		ImGui::PushID(&gameObject);
+		ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.0f, 0.0f, 0.0f));
+		if (ImGui::SmallButton(isHiddenSelf ? EyeSlashIcon : EyeIcon)) { visibility.SetHidden(gameObject, !isHiddenSelf); }
+		ImGui::PopStyleColor();
+		ImGui::SetItemTooltip(isHiddenSelf ? "에디터 뷰포트에 다시 보이기" : "에디터 뷰포트에서 숨기기 (저장되지 않음)");
+		ImGui::PopID();
+		ImGui::SameLine();
+		ImGui::SetCursorPosX(rowX);
+	}
+
+	// 자신이나 조상이 숨겨진 줄은 흐리게 그린다.
+	const bool isHidden = visibility.IsHidden(gameObject);
+	if (isHidden) { ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled)); }
+
 	// 이름과 별개로 객체 주소를 ID에 사용해 같은 이름의 객체를 구분한다. 이름을 고치는 줄은 이름 자리에 입력 칸을 그린다.
 	const bool isOpen = isRenaming
 		? ImGui::TreeNodeEx(&gameObject, flags, "%s", GameObjectIcon)
 		: ImGui::TreeNodeEx(&gameObject, flags, "%s %s", GameObjectIcon, gameObject.GetName().c_str());
 
+	if (isHidden) { ImGui::PopStyleColor(); }
 
 	// 드러낼 선택 객체가 창 밖에 있으면 그 줄이 창 가운데 오도록 스크롤한다.
 	if (isRevealTarget && !ImGui::IsItemVisible())
@@ -915,7 +944,7 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 	{
 		for (GameObject* child : gameObject.GetChildren())
 		{
-			DrawGameObjectNode(*child, selection, revealPath);
+			DrawGameObjectNode(*child, selection, visibility, revealPath);
 		}
 
 		ImGui::TreePop();

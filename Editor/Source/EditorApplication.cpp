@@ -180,7 +180,8 @@ namespace
 		return true;
 	}
 
-	GameObject* PickGameObject(World& world, const PickSegment& segment)
+	/** 선분이 가장 먼저 닿는 메시의 객체를 돌려준다. 에디터에서 숨긴 객체는 고르지 않는다. 없으면 nullptr이다. */
+	GameObject* PickGameObject(World& world, const EditorVisibility& visibility, const PickSegment& segment)
 	{
 		const Vector3 direction = segment.end - segment.start;
 		GameObject* closestObject = nullptr;
@@ -189,6 +190,7 @@ namespace
 		for (const std::unique_ptr<GameObject>& object : world.GetGameObjects())
 		{
 			if (object->IsPendingDestroy()) { continue; }
+			if (visibility.IsHidden(*object)) { continue; }
 			const TransformComponent* transform = object->GetComponent<TransformComponent>();
 			if (transform == nullptr) { continue; }
 			const Matrix4x4 worldMatrix = transform->GetWorldMatrix();
@@ -230,8 +232,11 @@ namespace
 		else { selection.Select(&pickedObject); }
 	}
 
-	/** 뷰포트 좌클릭으로 선택을 바꾼다. 아이콘, 메시 순으로 찾고 둘 다 없으면 선택을 해제한다. Ctrl 클릭이면 해제하지 않는다. */
-	void SelectFromViewportClick(World& world, EditorSelection& selection, const ViewportPickClick& click, const CameraViewInfo& camera)
+	/**
+	 * 뷰포트 좌클릭으로 선택을 바꾼다. 아이콘, 메시 순으로 찾고 둘 다 없으면 선택을 해제한다. Ctrl 클릭이면 해제하지 않는다.
+	 * 에디터에서 숨긴 객체는 고르지 않는다. 아이콘은 ViewportPanel이 숨긴 객체를 이미 뺀 목록에서 찾는다.
+	 */
+	void SelectFromViewportClick(World& world, EditorSelection& selection, const EditorVisibility& visibility, const ViewportPickClick& click, const CameraViewInfo& camera)
 	{
 		// 아이콘은 메시 위에 그려지므로 먼저 본다.
 		if (click.iconObjectID.has_value())
@@ -248,7 +253,7 @@ namespace
 		const std::optional<PickSegment> segment = BuildPickSegment(click, camera);
 		if (!segment.has_value()) { return; }
 
-		GameObject* pickedObject = PickGameObject(world, *segment);
+		GameObject* pickedObject = PickGameObject(world, visibility, *segment);
 		if (pickedObject != nullptr)
 		{
 			ApplyViewportPick(selection, *pickedObject, click.isToggle);
@@ -288,10 +293,10 @@ namespace
 
 	/**
 	 * 사각형 안의 객체를 World 순서대로 돌려준다. 메시가 있으면 모든 메시의 정점이 사각형 안이어야 하고(Unreal의 Strict 박스 선택과 같은 기준),
-	 * 아이콘 중심이 사각형 안이어도 고른다. 가려졌는지는 보지 않는다. 클릭 선택과 같이 스킨 메시는 건너뛴다.
+	 * 아이콘 중심이 사각형 안이어도 고른다. 가려졌는지는 보지 않는다. 클릭 선택과 같이 스킨 메시와 에디터에서 숨긴 객체는 건너뛴다.
 	 * 투영 행렬을 만들 수 없으면 std::nullopt다.
 	 */
-	std::optional<std::vector<GameObject*>> FindGameObjectsInBox(World& world, const ViewportBoxSelect& box, const CameraViewInfo& camera)
+	std::optional<std::vector<GameObject*>> FindGameObjectsInBox(World& world, const EditorVisibility& visibility, const ViewportBoxSelect& box, const CameraViewInfo& camera)
 	{
 		Matrix4x4 projection;
 		if (!camera.CalculateProjectionMatrix(box.aspectRatio, projection)) { return std::nullopt; }
@@ -301,6 +306,7 @@ namespace
 		for (const std::unique_ptr<GameObject>& object : world.GetGameObjects())
 		{
 			if (object->IsPendingDestroy()) { continue; }
+			if (visibility.IsHidden(*object)) { continue; }
 
 			const bool isIconInside = std::ranges::find(box.iconObjectIDs, object->GetObjectID()) != box.iconObjectIDs.end();
 			bool hasMesh = false;
@@ -330,9 +336,9 @@ namespace
 	}
 
 	/** 뷰포트에서 끌어 그린 사각형으로 선택을 바꾼다. 투영 행렬을 만들 수 없으면 선택을 그대로 둔다. */
-	void SelectFromViewportBox(World& world, EditorSelection& selection, const ViewportBoxSelect& box, const CameraViewInfo& camera)
+	void SelectFromViewportBox(World& world, EditorSelection& selection, const EditorVisibility& visibility, const ViewportBoxSelect& box, const CameraViewInfo& camera)
 	{
-		const std::optional<std::vector<GameObject*>> found = FindGameObjectsInBox(world, box, camera);
+		const std::optional<std::vector<GameObject*>> found = FindGameObjectsInBox(world, visibility, box, camera);
 		if (!found.has_value()) { return; }
 
 		switch (box.mode)
@@ -400,7 +406,7 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 	worldSession = std::make_unique<EditorWorldSession>(editContext, playContext);
 
 	// 장면 패널에 그리는 뷰포트다. 엔진에 넘겨 엔진이 소유하고, 여기서는 빌려 쓴다.
-	std::unique_ptr<EditorViewport> viewport = std::make_unique<EditorViewport>(selection);
+	std::unique_ptr<EditorViewport> viewport = std::make_unique<EditorViewport>(selection, visibility);
 	editorViewport = viewport.get();
 	engine->AddViewport(std::move(viewport));
 
@@ -494,7 +500,7 @@ void EditorApplication::OnGui()
 
 	World* world = worldSession->GetActiveWorld();
 	editorViewport->ResetPanelFrameState();
-	const std::optional<std::string> droppedPrefabPath = viewportPanel.Draw(*editorViewport, selection, world);
+	const std::optional<std::string> droppedPrefabPath = viewportPanel.Draw(*editorViewport, selection, visibility, world);
 
 	if (editorViewport->TryBeginCameraControl(viewportPanel.WasImageCameraPressed()))
 	{
@@ -563,14 +569,14 @@ void EditorApplication::OnGui()
 	else if (!editorViewport->IsCameraControlActive())
 	{
 		const std::optional<ViewportPickClick> click = viewportPanel.GetPickClick();
-		if (click.has_value()) { SelectFromViewportClick(*world, selection, *click, editorViewport->GetCameraViewInfo()); }
+		if (click.has_value()) { SelectFromViewportClick(*world, selection, visibility, *click,editorViewport->GetCameraViewInfo()); }
 		const std::optional<ViewportBoxSelect>& box = viewportPanel.GetBoxSelect();
-		if (box.has_value()) { SelectFromViewportBox(*world, selection, *box, editorViewport->GetCameraViewInfo()); }
+		if (box.has_value()) { SelectFromViewportBox(*world, selection, visibility, *box,editorViewport->GetCameraViewInfo()); }
 	}
 
 	// 프리팹 생성을 마친 뒤 World의 객체 목록을 순회한다.
 	// Hierarchy에서 바뀐 선택을 같은 프레임의 Inspector가 읽도록 먼저 그린다.
-	hierarchyPanel.Draw(*world, selection);
+	hierarchyPanel.Draw(*world, selection, visibility);
 	// 패널은 넘겨받은 World가 Play World인지 모른다. 판단은 세션이 한다.
 	if (hierarchyPanel.DidModifyWorld()) { worldSession->NotifyWorldModified(*world); }
 	inspectorPanel.Draw(selection);
@@ -708,7 +714,11 @@ void EditorApplication::OpenRequestedLevel(const std::string& relativePath)
 	if (!worldSession->OpenLevel(absolutePath, selection))
 	{
 		Log::Write(LogLevel::Error, "Editor", "Could not open map: " + relativePath);
+		return;
 	}
+
+	// 숨김은 맵에 저장하지 않으므로 맵을 새로 열면 모두 보이게 한다.
+	visibility.Clear();
 }
 
 void EditorApplication::FocusViewportOnGameObject(const GameObject& gameObject)

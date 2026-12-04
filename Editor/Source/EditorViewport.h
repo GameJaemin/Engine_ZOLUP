@@ -11,16 +11,17 @@
 #include <optional>
 
 class EditorSelection;
+class EditorVisibility;
 class InputState;
 
 /** 에디터의 장면 패널에 World를 에디터 카메라로 보여 주는 뷰포트다. */
 class EditorViewport final : public Viewport
 {
 public:
-	/** 자기 렌더 타깃을 출력 대상으로 지정한다. inSelection은 이 뷰포트보다 오래 살아야 한다. */
-	explicit EditorViewport(const EditorSelection& inSelection);
+	/** 자기 렌더 타깃을 출력 대상으로 지정한다. inSelection과 inVisibility는 이 뷰포트보다 오래 살아야 한다. */
+	EditorViewport(const EditorSelection& inSelection, const EditorVisibility& inVisibility);
 
-	/** 패널이 이번 프레임에 렌더 타깃을 준비했을 때만 에디터 카메라와 선택 외곽선으로 채운다. */
+	/** 패널이 이번 프레임에 렌더 타깃을 준비했을 때만 에디터 카메라, 선택 외곽선 및 에디터 숨김 객체로 채운다. */
 	bool BuildSceneView(SceneView& view) override;
 
 	/** 장면 패널이 포커스를 갖고 에디터 카메라를 조작하는 중이 아닐 때만 준다. */
@@ -29,6 +30,8 @@ public:
 private:
 	// 선택 외곽선을 그릴 때 읽는다. 비소유다.
 	const EditorSelection& selection;
+	// 이 뷰포트에서 그리지 않을 객체를 고를 때 읽는다. 비소유다.
+	const EditorVisibility& visibility;
 
 public:
 	/** 입력과 카메라를 갱신하고, 이번 갱신에서 조작이 끝났으면 true를 반환한다. deltaTime은 초 단위다. */

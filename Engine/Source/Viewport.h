@@ -4,8 +4,10 @@
 #include "Renderer/DebugDrawList.h"
 #include "Renderer/SceneRenderRequest.h"
 
+#include <unordered_set>
 #include <vector>
 
+class GameObject;
 class InputState;
 class TextureRenderTarget2D;
 class WorldContext;
@@ -23,6 +25,9 @@ struct SceneView
 
 	// 이 뷰포트의 시점에만 덧그린다.
 	DebugDrawList debugDraws;
+
+	// 이 뷰포트에서만 메시를 그리지 않을 객체다. 비소유이며 같은 프레임의 렌더 제출 처리가 끝날 때까지 살아 있어야 한다.
+	std::unordered_set<const GameObject*> hiddenGameObjects;
 };
 
 /**

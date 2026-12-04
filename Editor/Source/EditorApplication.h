@@ -2,6 +2,7 @@
 
 #include "EditorSelection.h"
 #include "EditorViewport.h"
+#include "EditorVisibility.h"
 #include "EditorWorldSession.h"
 #include "IApplication.h"
 #include "Panels/ContentBrowserPanel.h"
@@ -95,6 +96,8 @@ private:
 	// OnInitialize에서 엔진의 칸을 받아 만들고 OnShutdown에서 파괴한다. 그 사이에는 항상 유효하다.
 	std::unique_ptr<EditorWorldSession> worldSession;
 	EditorSelection selection;
+	// Hierarchy 눈 버튼으로 숨긴 객체다. 에디터 뷰포트가 읽으며 맵을 열면 비운다.
+	EditorVisibility visibility;
 	// OnInitialize에서 만들어 엔진에 넘긴다. 엔진이 소유하며 OnShutdown에서 포인터를 비운다.
 	EditorViewport* editorViewport = nullptr;
 	HierarchyPanel hierarchyPanel;

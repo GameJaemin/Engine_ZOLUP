@@ -104,7 +104,7 @@ namespace
 		}
 
 		RenderScene& scene = request.scene.get();
-		const FramePreparationResult result = scene.PrepareFrame(request.camera, renderArea, projectionAspectRatio, shadowAtlas, request.debugDraws, layer);
+		const FramePreparationResult result = scene.PrepareFrame(request.camera, renderArea, projectionAspectRatio, shadowAtlas, request.debugDraws, request.hiddenGameObjects, layer);
 		if (result == FramePreparationResult::Ready)
 		{
 			Hakko::DataHub::SetLayerCompositeTarget(output, layer);
@@ -135,6 +135,7 @@ namespace
 		SceneRenderRequest request{ world->GetRenderScene(), view.camera, viewport.GetRenderTarget(), view.saturation };
 		request.postProcessPasses = std::move(view.postProcessPasses);
 		request.debugDraws = std::move(view.debugDraws);
+		request.hiddenGameObjects = std::move(view.hiddenGameObjects);
 		return request;
 	}
 

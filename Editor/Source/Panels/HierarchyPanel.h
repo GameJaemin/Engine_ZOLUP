@@ -10,6 +10,7 @@
 #include <vector>
 
 class EditorSelection;
+class EditorVisibility;
 class GameObject;
 class World;
 
@@ -44,7 +45,7 @@ public:
 	 * 글자 입력 중이 아니고 모달 창이 없을 때 F2를 누르면 대표 선택 객체의 줄을 이름 입력 칸으로 바꾼다. Enter나 다른 곳 클릭은 확정, Esc는 취소이며, 빈 이름이나 같은 이름이면 바꾸지 않는다.
 	 * 목록 맨 왼쪽 눈 칸의 버튼은 그 객체 자신의 에디터 숨김을 바꾼다. World는 바꾸지 않는다. 자신이나 조상이 숨겨진 줄은 이름을 흐리게 그린다.
 	 */
-	void Draw(World& world, EditorSelection& selection);
+	void Draw(World& world, EditorSelection& selection, EditorVisibility& visibility);
 
 	/** 바로 앞 Draw에서 전달받은 World의 객체를 만들거나, 삭제 예정으로 표시하거나, 풀거나, 부모나 폴더를 바꿨거나, 폴더 목록이나 객체 이름을 바꿨으면 true다. Draw를 시작할 때 비운다. */
 	bool DidModifyWorld() const { return didModifyWorld; }
@@ -73,10 +74,10 @@ private:
 	 * folder 안의 하위 폴더(이름순)를 먼저, folder에 바로 들어 있는 객체(등록 순서)를 뒤에 그린다. folder 자신의 줄은 그리지 않는다.
 	 * revealFolderPath와 같거나 그 위쪽인 폴더는 펼친다.
 	 */
-	void DrawFolderNode(const FolderNode& folder, EditorSelection& selection, const std::vector<const GameObject*>& revealPath, const std::string& revealFolderPath);
+	void DrawFolderNode(const FolderNode& folder, EditorSelection& selection, EditorVisibility& visibility, const std::vector<const GameObject*>& revealPath, const std::string& revealFolderPath);
 
 	/** revealPath가 비어 있지 않으면 맨 앞 객체(선택 객체)의 조상 노드를 펼치고, 선택 객체가 창 밖이면 스크롤한다. */
-	void DrawGameObjectNode(GameObject& gameObject, EditorSelection& selection, const std::vector<const GameObject*>& revealPath);
+	void DrawGameObjectNode(GameObject& gameObject, EditorSelection& selection, EditorVisibility& visibility, const std::vector<const GameObject*>& revealPath);
 
 	/**
 	 * 순회가 끝난 뒤 Shift 클릭이 있었으면 시작 줄부터 클릭한 줄까지 화면 순서대로 선택에 더한다.
