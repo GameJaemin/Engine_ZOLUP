@@ -1,5 +1,6 @@
 #include "EditorViewport.h"
 
+#include "Core/Math/EulerAngles.h"
 #include "Core/Math/MathUtility.h"
 #include "Core/Math/Matrix4x4.h"
 #include "EditorVisibility.h"
@@ -19,6 +20,30 @@ namespace
 	constexpr float MinimumFocusRadius = 10.0f;
 	// FocusOn 이동이 시작부터 도착까지 걸리는 시간(초)이다.
 	constexpr float FocusTransitionSeconds = 0.25f;
+	// 직교 뷰에서 카메라를 보는 중심보다 이만큼(cm) 뒤에 둔다. far의 절반이라 중심 앞뒤가 모두 보인다.
+	constexpr float OrthographicCameraDistance = 50000.0f;
+
+	Vector3 GetForward(const Quaternion& rotation)
+	{
+		const Matrix4x4 matrix = Matrix4x4::CreateFromQuaternion(rotation);
+		return { matrix.m[2][0], matrix.m[2][1], matrix.m[2][2] };
+	}
+
+	Quaternion GetViewTypeRotation(EditorViewType viewType)
+	{
+		EulerAngles angles;
+		switch (viewType)
+		{
+		case EditorViewType::Top: angles.pitch = 90.0f; break;
+		case EditorViewType::Bottom: angles.pitch = -90.0f; break;
+		case EditorViewType::Front: angles.yaw = 180.0f; break;
+		case EditorViewType::Left: angles.yaw = -90.0f; break;
+		case EditorViewType::Right: angles.yaw = 90.0f; break;
+		case EditorViewType::Back:
+		case EditorViewType::Perspective: break;
+		}
+		return Quaternion::CreateFromEulerAngles(angles);
+	}
 }
 
 EditorViewport::EditorViewport(const EditorSelection& inSelection, const EditorVisibility& inVisibility, int index)
@@ -121,9 +146,45 @@ void EditorViewport::FocusOn(const AABB& bounds)
 	{
 		// 직교 투영은 거리로 크기가 변하지 않으므로 보이는 세로 범위를 구의 지름에 맞춘다.
 		camera.SetOrthographicHeight(radius * 2.0f);
+		// SetViewType이 보던 중심을 다시 계산할 수 있게 직교 뷰의 카메라 거리를 항상 같게 둔다.
+		distance = OrthographicCameraDistance;
 	}
 
 	focusTransition = FocusTransition{ view.position, center - forward * distance, 0.0f };
+}
+
+void EditorViewport::SetViewType(EditorViewType newViewType)
+{
+	if (newViewType == viewType) { return; }
+
+	focusTransition.reset();
+	const CameraViewInfo view = camera.GetCameraViewInfo();
+	if (newViewType == EditorViewType::Perspective)
+	{
+		camera.SetProjectionMode(CameraProjectionMode::Perspective);
+		camera.SetPosition(savedPerspectivePosition);
+		camera.SetRotation(savedPerspectiveRotation);
+		viewType = newViewType;
+		return;
+	}
+
+	// 보던 중심이다. 원근에서는 카메라 위치, 직교에서는 카메라 앞 OrthographicCameraDistance 지점이다.
+	Vector3 pivot = view.position;
+	if (viewType == EditorViewType::Perspective)
+	{
+		savedPerspectivePosition = view.position;
+		savedPerspectiveRotation = view.rotation;
+	}
+	else
+	{
+		pivot = view.position + GetForward(view.rotation) * OrthographicCameraDistance;
+	}
+
+	const Quaternion rotation = GetViewTypeRotation(newViewType);
+	camera.SetProjectionMode(CameraProjectionMode::Orthographic);
+	camera.SetRotation(rotation);
+	camera.SetPosition(pivot - GetForward(rotation) * OrthographicCameraDistance);
+	viewType = newViewType;
 }
 
 void EditorViewport::UpdateFocusTransition(float deltaTime)

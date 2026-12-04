@@ -320,6 +320,25 @@ namespace
 	constexpr float RotateSnapSteps[] = { 5.0f, 10.0f, 15.0f, 30.0f, 45.0f, 90.0f };
 	constexpr float ScaleSnapSteps[] = { 0.1f, 0.25f, 0.5f, 1.0f };
 
+	// 뷰 종류 콤보에 나열하는 순서다.
+	constexpr EditorViewType ViewTypes[] = { EditorViewType::Perspective, EditorViewType::Top, EditorViewType::Bottom,
+		EditorViewType::Front, EditorViewType::Back, EditorViewType::Left, EditorViewType::Right };
+
+	const char* GetViewTypeName(EditorViewType viewType)
+	{
+		switch (viewType)
+		{
+		case EditorViewType::Top: return "Top";
+		case EditorViewType::Bottom: return "Bottom";
+		case EditorViewType::Front: return "Front";
+		case EditorViewType::Back: return "Back";
+		case EditorViewType::Left: return "Left";
+		case EditorViewType::Right: return "Right";
+		case EditorViewType::Perspective: break;
+		}
+		return "Perspective";
+	}
+
 	/** 앞 항목과 같은 줄에 라벨 없는 스냅 체크박스, 간격 입력칸, 프리셋 콤보를 그린다. id는 창 안에서 고유해야 한다. */
 	void DrawSnapControl(const char* id, ViewportSnapSetting& setting, std::span<const float> steps)
 	{
@@ -624,6 +643,21 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, Viewpor
 	}
 	ImGui::EndDisabled();
 	DrawSnapControl("ScaleSnap", gizmoSettings.scaleSnap, ScaleSnapSteps);
+
+	ImGui::SameLine(0.0f, modeGroupSpacing);
+	// 카메라를 조작하는 도중에는 시점이 갑자기 바뀌지 않게 막는다.
+	ImGui::BeginDisabled(viewport.IsCameraControlActive());
+	const EditorViewType currentViewType = viewport.GetViewType();
+	ImGui::SetNextItemWidth(ImGui::GetFontSize() * 7.0f);
+	if (ImGui::BeginCombo("##ViewType", GetViewTypeName(currentViewType)))
+	{
+		for (const EditorViewType viewType : ViewTypes)
+		{
+			if (ImGui::Selectable(GetViewTypeName(viewType), viewType == currentViewType)) { viewport.SetViewType(viewType); }
+		}
+		ImGui::EndCombo();
+	}
+	ImGui::EndDisabled();
 
 	const ViewportGizmoMode gizmoMode = gizmoSettings.mode;
 	const ViewportSnapSetting& currentSnap = gizmoMode == ViewportGizmoMode::Move ? gizmoSettings.moveSnap : (gizmoMode == ViewportGizmoMode::Rotate ? gizmoSettings.rotateSnap : gizmoSettings.scaleSnap);
