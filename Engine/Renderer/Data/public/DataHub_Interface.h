@@ -128,13 +128,15 @@ namespace Hakko::DataHub
     #pragma endregion
 
 
-    void SetLayerBackground(TexID texId, uint8_t layer = 0U);       // 0 이면 안 그림
+    void SetLayerBackground(TexID texId, float rotationY = 0.0f, uint8_t layer = 0U);       // 0 이면 안 그림. rotationY = 큐브 배경을 Y축으로 돌리는 각도 (라디안)
 
     void SetLayerBackgroundColor(float r, float g, float b, float a, uint8_t layer = 0U);
 
     void SetLayerIBL(const Layer_IBL& ibl, uint8_t layer = 0U);     // 스페큘러 / 디퓨즈는 큐브맵만, LUT 는 2D, 0 이면 없음 (기본값으로 묶임)
 
-    void SetLayerEnvIntensity(float intensity, uint8_t layer = 0U);     // 환경광 (IBL) 배율, 기본 1
+    void SetLayerEnv(float intensity, float rotationY, uint8_t layer = 0U);     // 환경광 (IBL) 배율 (기본 1) + 환경맵을 Y축으로 돌리는 각도 (라디안)
+
+    void SetLayerEnvIntensity(float intensity, uint8_t layer = 0U);     // 예전 이름 (배율만 바꿈, 회전은 그대로). 새 코드는 SetLayerEnv
 
     void SetLayerVolume(TexID texId, uint8_t layer = 0U);       // 레이어 3D 텍스처 자율칸 (g_LayerVolume), 3D 텍스처만, 0 이면 없음 (빈 3D 로 묶임)
 
@@ -576,7 +578,7 @@ namespace Hakko::DataHub
 
 
     // 드로우 요청에서 디버그 마스크 요청 만들기: 그 물체에 외곽선을 두름 (colorId = 외곽선 색을 담은 DataBox_RenderDebugColor)
-    // 직접 만든 drawProp 용: Default_Debug_Fill / Default_Debug_Fill_Skinned
+    // 직접 만든 drawProp 용: Default_Debug_Fill / Default_Debug_Fill_Skinned, 알파 클립이면 Default_Debug_Fill_Clip / Default_Debug_Fill_Skinned_Clip
     RTB_DrawDebugMask MakeDebugMaskRequest(const RTB_DrawOPQ& RTB, DataBoxID colorId, DrawPropID fillDrawProp = 0);
 
     RTB_DrawDebugMask MakeDebugMaskRequest(const RTB_DrawTP& RTB, DataBoxID colorId, DrawPropID fillDrawProp = 0);
@@ -590,6 +592,8 @@ namespace Hakko::DataHub
 
     // 요청의 dataBoxIds[slot] 이 가리킬 데이터 타입 세팅 (그 액션의 요청 전부에 적용)
     void SetActionDataType(RTB_ActionDraw& action, uint8_t slot, DataBoxTID tid);
+    void SetActionDataType(RTB_ActionEdit& action, uint8_t slot, DataBoxTID tid);
+    void SetActionDataType(RTB_ActionCompute& action, uint8_t slot, DataBoxTID tid);
 
     // 액션 출력을 레이아웃에 자동 맞춤, 추가 칸은 한번 더 직접 넣기
     // 텍스처 / 블렌드 / 클리어 설정은 그대로, None 은 레이아웃 값만 바꿈 (Draw 이외 용)
@@ -610,8 +614,8 @@ namespace Hakko::DataHub
         bool alphaClipOrTranslucent = false;                        // Opaque 요청에서 켜면 blendType 을 AlphaClip 으로 (컷오프는 DataBox_Render3DGeneral.alphaCutoff)
 
         VertexType vertexType = VertexType_Static;
-        ShaderID VSId = 0;      // 0 이면 기본 제공 셰이더 (Default_World_VS) 스크린은 기본 제공이 없어서 필수 <- 아닐 예정
-        ShaderID PSId = 0;      // 0 이면 기본 제공 셰이더 (Opaque = Default_World_OPQ_PS / Translucent = Default_World_TP_PS)
+        ShaderID VSId = 0;      // 0 이면 기본 제공 셰이더
+        ShaderID PSId = 0;      // 동일
 
         TexID diffuseTexId = RESERVED_TEX_NONE_DIFFUSE_ID;
         TexID normalTexId = RESERVED_TEX_NONE_NORMAL_ID;

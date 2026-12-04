@@ -1,5 +1,5 @@
 // 렌더러 computeRootSig 와 1:1 (DX12_RootParamCompute / D3D12Renderer_ResCtrl.cpp)
-// 컴퓨트 셰이더는 registers_graphics.hlsli 대신 이걸 include (그래픽스와 t / u 칸 배치가 달라서 같이 못 씀)
+// 컴퓨트 셰이더는 registers_draw.hlsli / registers_edit.hlsli 대신 이걸 include (그래픽스와 t / u 칸 배치가 달라서 같이 못 씀)
 #ifndef REGISTERS_COMPUTE_HLSLI
 #define REGISTERS_COMPUTE_HLSLI
 
@@ -13,6 +13,12 @@
 // 범위 검사 없이 주소로 묶임: 박스 크기 밖을 읽지 않는 건 셰이더 책임. 구조버퍼 타입이 아닌 액션은 더미 버퍼 (256B)
 // =====================================================================
 #define ACTION_DATA_SB  register(t0, space3)
+
+// =====================================================================
+// b, space3 : 액션 확장 칸 (액션의 extDataBoxIds[k] 가 bk 로 옴, 최대 5칸, 상수 타입만, 칸 타입은 SetActionDataType)
+// 타입은 사용 측이 선언. 예) cbuffer BoneCB : ACTION_EXT_CB(0) { matrix ext_BoneTr[SKIN_BONE_MAX]; }; (SKIN_BONE_MAX 는 skinning.hlsli)
+// =====================================================================
+#define ACTION_EXT_CB(k)    register(b##k, space3)
 
 // =====================================================================
 // 액션의 reads[k] / writes[k] (k = 0~3) 가 오는 자리. 타입은 사용 측이 선언

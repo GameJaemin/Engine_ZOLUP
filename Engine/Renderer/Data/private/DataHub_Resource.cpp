@@ -36,6 +36,9 @@ namespace Hakko::DataHub
     std::vector<std::pair<DrawPropID, DrawProp>> updateDrawPropList;
     std::vector<std::pair<TexPropID, TextureProp>> updateTexPropList;
 
+    std::vector<std::pair<MeshID, Mesh>> updateDynamicMeshList;
+    std::vector<std::pair<TexID, Texture>> updateDynamicTextureList;
+
 
     std::vector<MeshID> ReleaseMeshList;
     std::vector<TexID> ReleaseTextureList;
@@ -95,6 +98,14 @@ namespace Hakko::DataHub
         default:
             return !IsDepthFormat(f);
         }
+    }
+
+    static bool ValidateDynamicTexture(const Texture& tex)
+    {
+        if (!tex.isDynamic)
+            return true;
+
+        return tex.usage == TextureUsage_ReadOnly && tex.data.mipLevels == 1;
     }
 
     static bool ValidateComputeBuffer(const ComputeBuffer& desc)
@@ -178,6 +189,12 @@ namespace Hakko::DataHub
         if (!ValidateTextureUsage(tex))
         {
             Internal::PushHubReport(HubReport_Contract, L"[Hub] CreateTexture: 포맷이 usage 와 안 맞음 (DS = 깊이 포맷만 / RT, Compute = 깊이, 블록 압축 불가 / Compute = sRGB 불가)");
+            return 0;
+        }
+
+        if (!ValidateDynamicTexture(tex))
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] CreateTexture: 동적 텍스처는 ReadOnly 용도 + 밉 1 단계만");
             return 0;
         }
 
@@ -480,6 +497,12 @@ namespace Hakko::DataHub
             return false;
         }
 
+        if (!ValidateDynamicTexture(tex))
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] UpdateTexture: 동적 텍스처는 ReadOnly 용도 + 밉 1 단계만");
+            return false;
+        }
+
         auto key = HashString(name);
 
         if (!textureIdLUT.contains(key))
@@ -569,6 +592,71 @@ namespace Hakko::DataHub
         }
 
         updateTexPropList.push_back(std::make_pair(id, prop));
+
+        return true;
+    }
+
+
+    bool UpdateDynamicMesh(std::wstring_view name, Mesh&& mesh)
+    {
+        size_t vertexCount = 0;
+        switch (mesh.vertexType)
+        {
+        case VertexType_Simple:  vertexCount = mesh.verticesSimple.size();  break;
+        case VertexType_Static:  vertexCount = mesh.verticesStatic.size();  break;
+        case VertexType_Skinned: vertexCount = mesh.verticesSkinned.size(); break;
+        }
+
+        if (vertexCount == 0)
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] UpdateDynamicMesh: 빈 데이터");
+            return false;
+        }
+
+        auto key = HashString(name);
+
+        if (!meshIdLUT.contains(key))
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] UpdateDynamicMesh: 없는 이름");
+            return false;
+        }
+
+        auto id = meshIdLUT[key];
+        if (id < RESERVED_MESH_COUNT)
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] UpdateDynamicMesh: 예약 메쉬 업데이트 시도");
+            return false;
+        }
+
+        updateDynamicMeshList.emplace_back(std::make_pair(id, std::move(mesh)));
+
+        return true;
+    }
+
+    bool UpdateDynamicTexture(std::wstring_view name, Texture&& tex)
+    {
+        if (tex.rawData.empty() || tex.subresources.empty())
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] UpdateDynamicTexture: 빈 데이터");
+            return false;
+        }
+
+        auto key = HashString(name);
+
+        if (!textureIdLUT.contains(key))
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] UpdateDynamicTexture: 없는 이름");
+            return false;
+        }
+
+        auto id = textureIdLUT[key];
+        if (id < RESERVED_TEXTURE_COUNT)
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] UpdateDynamicTexture: 예약 텍스처 업데이트 시도");
+            return false;
+        }
+
+        updateDynamicTextureList.emplace_back(std::make_pair(id, std::move(tex)));
 
         return true;
     }

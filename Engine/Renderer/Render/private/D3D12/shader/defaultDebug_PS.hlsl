@@ -3,7 +3,7 @@
 #endif
 
 
-#include "common/registers_graphics.hlsli"
+#include "common/registers_draw.hlsli"
 
 
 cbuffer DebugCB : OBJECT_CB(2)
@@ -14,8 +14,13 @@ cbuffer DebugCB : OBJECT_CB(2)
 
 #if defined(OUTPUT_DEBUGMASK)
 
-float4 PSMain(float4 position : SV_POSITION) : SV_TARGET7
+float4 PSMain(float4 position : SV_POSITION, float2 uv : TEXCOORD0) : SV_TARGET7
 {
+#if defined(ALPHA_CLIP)
+    const float alpha = g_Tex[0].Sample(g_SamplerAnisoWrap, uv).a * obj_Col.a;
+    clip(alpha - obj_AlphaCutoff);
+#endif
+
     return float4(obj_DebugColor.rgb, 1.0f);
 }
 

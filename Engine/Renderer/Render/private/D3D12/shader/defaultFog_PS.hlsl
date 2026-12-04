@@ -1,6 +1,6 @@
-#define REGISTERS_NO_BUILTIN_OBJECT
-#include "common/registers_graphics.hlsli"
+#include "common/registers_edit.hlsli"
 #include "common/depth.hlsli"
+#include "common/viewport.hlsli"
 #include "common/scenefog.hlsli"
 
 struct PSInput
@@ -12,11 +12,8 @@ struct PSInput
 
 float4 PSMain(PSInput input) : SV_TARGET
 {
-    float2 depthSize;
-    g_SR8.GetDimensions(depthSize.x, depthSize.y);
-
     const float depth = g_SR8.Load(int3(input.Pos.xy, 0)).r;
-    const float3 worldPos = WorldPosition(input.Pos.xy / depthSize, depth);
+    const float3 worldPos = WorldPosition(ViewportUV(input.Pos.xy), depth);
 
     return SceneFog(worldPos);
 }

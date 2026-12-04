@@ -16,6 +16,14 @@
 // 레이어 간 데이터 인터페이스 / 프로토콜 을 정의합니다
 
 // ------
+// v0.2.4-alpha: 스크린 (UI) 그리기 (사각형 / 메쉬 / 인스턴싱 / 자르기) / 동적 리소스 (isDynamic) / 비동기 리소스 로드 (isAsync) / 환경맵, 배경 회전
+
+// 큰 변경점, 유의사항:
+// 스크린 요청 (RTB_DrawSC) 추가/변경: layer 32비트 (작은 값이 아래), translucent / iid 삭제, meshId / subMeshId / instanceId / instanceCount 추가
+// DrawProp_DepthUsage_Translucent 깊이 비교 LESS -> LESS_EQUAL
+// RTB_DrawDebugMask 에 alphaClip 추가 (알파 클립 물체의 외곽선: Default_Debug_Fill_Clip 계열)
+
+// ------
 // v0.2.3-alpha: 포그 / 점광원 그림자 / 조명 옵션 (스페큘러 배율, 광원 크기) + MakeLight / 먼지 파티클 / 구조버퍼 데이터박스 / 디버그 하이라이트 (외곽선)
 
 // 큰 변경점, 유의사항:

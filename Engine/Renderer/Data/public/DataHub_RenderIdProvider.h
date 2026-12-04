@@ -92,6 +92,12 @@ namespace Hakko::DataHub
             flag = RenderId_ParseFlag_NotUse;
             return 0;
         }
+
+        uint64_t GetInstanceCountMask(RenderId_ParseFlag& flag) const override
+        {
+            flag = RenderId_ParseFlag_OnHanded;
+            return RENDER_OPAQUE_INSTANCE_COUNT_SLOT;
+        }
     };
 
     class RenderIdTranslucent : public RenderIdProvider
@@ -168,31 +174,33 @@ namespace Hakko::DataHub
             flag = RenderId_ParseFlag_NotUse;
             return 0;
         }
+
+        uint64_t GetInstanceCountMask(RenderId_ParseFlag& flag) const override
+        {
+            flag = RenderId_ParseFlag_OnHanded;
+            return RENDER_OPAQUE_INSTANCE_COUNT_SLOT;
+        }
     };
 
     class RenderIdScreen : public RenderIdProvider
     {
     public:
-        RenderIdScreen() : RenderIdProvider((0x0000FFFF00000000 >> 1), 0, (0x00000000FFFF0000 >> 1)), 
-            layer(0), translucent(0), drawProp(0), texture(0), iid(0) {}
+        RenderIdScreen() : RenderIdProvider(0x00000000FFFF0000, 0, 0x000000000000FFFF), 
+            layer(0), drawProp(0), texture(0) {}
 
-        // 레이어(16) 반투명(1) psoBody(16) 텍스처(16) 잉여(15)
+        // 레이어(32) psoBody(16) 텍스처(16)
     public:
-        uint16_t layer;
-        bool translucent;
+        uint32_t layer;
         DrawPropID drawProp;
         TexID texture;
-        uint16_t iid;
 
 
         operator RenderID() const override
         {
 			RenderID id = 
-				(RenderID)layer << 48 |
-				(RenderID)translucent << 47 |
-				(RenderID)drawProp << 31 |
-				(RenderID)texture << 15 |
-				(RenderID)(iid & 0b0111111111111111);
+				(RenderID)layer << 32 |
+				(RenderID)drawProp << 16 |
+				(RenderID)texture;
 
             return id;
         }
@@ -201,6 +209,12 @@ namespace Hakko::DataHub
         {
             flag = RenderId_ParseFlag_NotUse;
             return 0;
+        }
+
+        uint64_t GetInstanceCountMask(RenderId_ParseFlag& flag) const override
+        {
+            flag = RenderId_ParseFlag_OnHanded;
+            return RENDER_SCREEN_INSTANCE_COUNT_SLOT;
         }
     };
 
