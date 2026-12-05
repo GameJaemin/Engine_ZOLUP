@@ -63,7 +63,7 @@ struct PrototypeMapTests final : IApplication
 		edit = &e.CreateWorldContext();
 		play = &e.CreateWorldContext();
 		editor = std::make_unique<EditorWorldSession>(*edit, *play);
-		auto hidden = std::make_unique<EditorViewport>(selection, visibility);
+		auto hidden = std::make_unique<EditorViewport>(selection, visibility, 0);
 		hidden->SetWorldContext(play);
 		e.AddViewport(std::move(hidden));
 		Check(pumpTarget.Initialize(L"MapPrototype.HiddenViewportTest", 1, 1), "fallback render target");
