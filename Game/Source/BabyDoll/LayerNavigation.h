@@ -7,7 +7,7 @@
 /** 명시한 바닥 패치와 계단만 연결한다. 같은 XZ라도 다른 높이의 노드는 별개다. */
 inline std::vector<Vector3> FindLayeredPath(const GameplaySpace& space, const Vector3& start, const Vector3& goal, float radius, float height)
 {
-	constexpr float Cell = 100.0f;
+	const float Cell = space.navigationCell;
 	const int width = static_cast<int>(space.halfWidth * 2.0f / Cell) + 1;
 	const int depth = static_cast<int>(space.halfDepth * 2.0f / Cell) + 1;
 	std::vector<Vector3> nodes;
@@ -15,7 +15,8 @@ inline std::vector<Vector3> FindLayeredPath(const GameplaySpace& space, const Ve
 	for (int cell = 0; cell < width * depth; ++cell)
 	{
 		Vector3 point{ (cell % width) * Cell - space.halfWidth, 0.0f, (cell / width) * Cell - space.halfDepth };
-		std::vector<float> heights{ 0.0f };
+		std::vector<float> heights;
+		if(space.baseGroundEnabled)heights.push_back(0.0f);
 		for (const GroundPatch& patch : space.groundPatches) { if (patch.Contains(point)) { heights.push_back(patch.Height(point)); } }
 		std::sort(heights.begin(), heights.end());
 		heights.erase(std::unique(heights.begin(), heights.end()), heights.end());

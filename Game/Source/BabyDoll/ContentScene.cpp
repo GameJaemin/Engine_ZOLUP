@@ -103,18 +103,19 @@ bool ValidateContentDocument(const ContentDocument& doc, std::string& error, boo
 		for (const auto* wav : {&i.doorOpenWav, &i.doorCloseWav})
 		{
 			if (wav->empty()) { continue; }
-			if (!IsContentDoor(i) || wav->size() > 2048 || !Relative(*wav) ||
+			if ((!IsContentDoor(i) && i.behavior!=ContentBehavior::Door) || wav->size() > 2048 || !Relative(*wav) ||
 				!wav->starts_with("Game/Content/") || !wav->ends_with(".wav"))
 			{
 				error = "Door audio must be a WAV under Game/Content: " + i.name;
 				return false;
 			}
 		}
-		if (static_cast<int>(i.behavior) < 0 || i.behavior > ContentBehavior::Lure || !Relative(i.visualAsset) || !Finite(vt.position) || !Finite(vt.scale) || vt.scale.x < 0.001f || vt.scale.y < 0.001f || vt.scale.z < 0.001f || !Finite(vq.x) || !Finite(vq.y) || !Finite(vq.z) || !Finite(vq.w) || std::abs(vq.x * vq.x + vq.y * vq.y + vq.z * vq.z + vq.w * vq.w - 1) > 0.001f || !Finite(i.collisionOffset) || !Finite(i.entryPoint) || !Finite(i.hidePoint) || !Finite(i.exitPoint) || !Finite(i.openOffset) || !Finite(i.interactionRadius) || i.interactionRadius <= 0 || !Finite(i.openSeconds) || i.openSeconds < 0.05f || !Finite(i.openYaw) || std::abs(i.openYaw) > 360 || i.keyID < 1 || i.keyID > 65535 || i.requiredKeyID < 0 || i.requiredKeyID > 65535 || i.hidingUses < 0 || i.hidingUses > 1000 || i.passageKind < 0 || i.passageKind > 2)
+		if (static_cast<int>(i.behavior) < 0 || i.behavior > ContentBehavior::Mechanism || !Relative(i.visualAsset) || !Finite(vt.position) || !Finite(vt.scale) || vt.scale.x < 0.001f || vt.scale.y < 0.001f || vt.scale.z < 0.001f || !Finite(vq.x) || !Finite(vq.y) || !Finite(vq.z) || !Finite(vq.w) || std::abs(vq.x * vq.x + vq.y * vq.y + vq.z * vq.z + vq.w * vq.w - 1) > 0.001f || !Finite(i.collisionOffset) || !Finite(i.entryPoint) || !Finite(i.hidePoint) || !Finite(i.exitPoint) || !Finite(i.openOffset) || !Finite(i.interactionRadius) || i.interactionRadius <= 0 || !Finite(i.openSeconds) || i.openSeconds < 0.05f || !Finite(i.openYaw) || std::abs(i.openYaw) > 360 || i.keyID < 1 || i.keyID > 65535 || i.requiredKeyID < 0 || i.requiredKeyID > 65535 || i.hidingUses < 0 || i.hidingUses > 1000 || i.passageKind < 0 || i.passageKind > 2)
 		{
 			error = "Invalid gameplay/visual settings: " + i.name;
 			return false;
 		}
+		if(i.hidingExitMask<0||i.hidingExitMask>15){error="Invalid hiding exit mask: "+i.name;return false;}
 		const float q = t.rotation.x * t.rotation.x + t.rotation.y * t.rotation.y + t.rotation.z * t.rotation.z + t.rotation.w * t.rotation.w;
 		if (i.id.empty() || i.id.size() > 256 || !ids.insert(i.id).second || i.name.size() > 512 || i.asset.size() > 2048 || static_cast<int>(i.kind) < 0 || static_cast<int>(i.kind) > static_cast<int>(ContentKind::Exit) || !Finite(t.position) || !Finite(t.scale) || t.scale.x < 0.001f || t.scale.y < 0.001f || t.scale.z < 0.001f || !std::isfinite(q) || std::abs(q - 1.0f) > 0.001f || !Finite(i.groundRise) || !Finite(i.color) || i.color.x < 0 || i.color.y < 0 || i.color.z < 0 || !Finite(i.halfExtents) || i.halfExtents.x <= 0 || i.halfExtents.y <= 0 || i.halfExtents.z <= 0 || !Finite(i.respawnOffset) || !Finite(i.intensity) || i.intensity < 0 || i.intensity > 20 || !Finite(i.range) || i.range <= 0 || !Finite(i.cone) || i.cone <= 0 || i.cone > 90 || !Finite(i.volume) || i.volume < 0 || i.volume > 1 || !Finite(i.minDistance) || i.minDistance <= 0 || !Finite(i.maxDistance) || i.maxDistance <= i.minDistance || !Finite(i.darkRadius) || i.darkRadius < 50 || i.darkRadius > 5000 || !Finite(i.flickerTime) || i.flickerTime < 0.05f || i.flickerTime > 5 || i.order < 0 || i.order > 4095 || !Relative(i.asset) || i.templateSource.size() > 512 || (!i.templateSource.empty() && !i.source.empty()) || (!i.source.empty() && !sources.insert(i.source).second))
 		{
@@ -161,6 +162,11 @@ std::string EncodeContentDocument(const ContentDocument& doc)
 		const auto boolean = [&](const char* key, bool v)
 		{w.Key(key);w.Bool(v); };
 		str("id", i.id);
+		str("designID", i.designID); str("role", i.role);
+		str("triggerEvent", i.triggerEvent); str("triggerTarget", i.triggerTarget);
+		str("triggerCondition", i.triggerCondition); str("triggerActions", i.triggerActions);
+		boolean("triggerOnce", i.triggerOnce);
+		number("mechanismSeconds", i.mechanismSeconds); number("mechanismRadius", i.mechanismRadius);
 		str("name", i.name);
 		str("source", i.source);
 		if (!i.templateSource.empty())
@@ -204,6 +210,8 @@ std::string EncodeContentDocument(const ContentDocument& doc)
 			w.Int(i.requiredKeyID);
 			w.Key("hidingUses");
 			w.Int(i.hidingUses);
+			w.Key("hidingExitMask"); w.Int(i.hidingExitMask);
+			w.Key("hidingEntrySideOnly"); w.Bool(i.hidingEntrySideOnly);
 			w.Key("passageKind");
 			w.Int(i.passageKind);
 			boolean("initiallyLocked", i.initiallyLocked);

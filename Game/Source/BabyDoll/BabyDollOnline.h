@@ -43,6 +43,7 @@ enum class OnlineMessage : std::uint8_t
 	Input = 102,
 	PauseRequest = 103,
 	Desync = 104,
+	ScenarioInput = 105,
 };
 
 /** 호스트의 한 고정 틱에 합쳐 적용할 입력이다. */

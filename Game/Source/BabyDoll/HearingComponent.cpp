@@ -14,7 +14,7 @@ std::optional<SoundStimulus> HearingComponent::Hear(const Vector3& listener, int
 	for (const SoundStimulus& stimulus : stimuli)
 	{
 		if ((!stimulus.crossFloor && stimulus.floor != floor) || (!stimulus.ignoreRadius && PrototypeMath::Distance(listener, stimulus.position) > stimulus.radius)) { continue; }
-		if (soundSpace && stimulus.kind != SoundKind::Lure)
+		if (soundSpace && stimulus.kind != SoundKind::Lure && stimulus.kind != SoundKind::Forced)
 		{
 			bool blocked = false;
 			const Vector3 from = stimulus.position + Vector3{0, 100, 0};

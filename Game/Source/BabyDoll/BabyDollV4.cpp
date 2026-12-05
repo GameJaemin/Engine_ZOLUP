@@ -246,12 +246,15 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 	for (std::size_t i = 0; i < tables.size(); ++i)
 	{
 		if (deletedTables[i] || tables[i]->IsBroken()) { continue; }
-		consider(InteractionKind::Table, static_cast<int>(i), tables[i]->center + Vector3{0, 80, 0}, 300);
+		const auto* table=tables[i];
+		if(levelScenario&&table->entrySideOnly&&(player->GetPosition()-table->center).Dot(table->interactionPosition-table->center)<=0)continue;
+		consider(InteractionKind::Table, static_cast<int>(i), levelScenario&&table->authored&&table->entrySideOnly?table->interactionPosition+Vector3{0,60,0}:table->center + Vector3{0, 80, 0}, levelScenario&&table->authored?table->interactionRadius:300);
 	}
 	for (std::size_t i = 0; i < traversal->links.size(); ++i)
 	{
 		const TraversalLink& link = traversal->links[i];
 		if (link.kind != TraversalKind::Crawl) { continue; }
+		if(levelScenario&&!traversal->CanBegin(static_cast<int>(i),*player,config,&space))continue;
 		const Vector3 target = PrototypeMath::Distance(player->GetPosition(), link.start) < PrototypeMath::Distance(player->GetPosition(), link.end) ? link.start : link.end;
 		consider(InteractionKind::Traversal, static_cast<int>(i), target + Vector3{0, 60, 0}, link.width);
 	}
@@ -259,7 +262,7 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 	{
 		const ContentGameplayBinding& binding = contentScene->gameplay[i];
 		if (binding.acquired || binding.destroyed) { continue; }
-		if (binding.item.behavior != ContentBehavior::Key && binding.item.behavior != ContentBehavior::Lure && binding.item.behavior != ContentBehavior::Door && binding.item.behavior != ContentBehavior::EvacuationMap) { continue; }
+		if (binding.item.behavior != ContentBehavior::Key && binding.item.behavior != ContentBehavior::Lure && binding.item.behavior != ContentBehavior::Door && binding.item.behavior != ContentBehavior::EvacuationMap && binding.item.behavior != ContentBehavior::Mechanism) { continue; }
 		consider(InteractionKind::Authored, static_cast<int>(i), binding.item.transform.ToMatrix().TransformPoint(binding.item.entryPoint), binding.item.interactionRadius);
 	}
 	if (doorEnabled) { consider(InteractionKind::Gate, 3, layout.ClosestDoorPoint(player->GetPosition()) + Vector3{0, 120, 0}, layout.interactionDistance); }
