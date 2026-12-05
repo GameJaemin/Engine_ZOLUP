@@ -2,6 +2,8 @@
 // when engine UI arrives.
 void BabyDollApplication::DrawScenario() {
   auto &s = *levelScenario;
+  const bool single = soloControls && !OnlineActive();
+  const char *useKey = single ? "Right click" : "T";
   auto *vp = HudViewport();
   const auto corner = vp->WorkPos;
   ImGui::SetNextWindowPos({corner.x + 12, corner.y + 12}, ImGuiCond_Always);
@@ -15,11 +17,16 @@ void BabyDollApplication::DrawScenario() {
               s.chapter, s.stage);
   ImGui::TextWrapped("%s", s.objective.c_str());
   ImGui::TextWrapped("%s", s.subtitle.c_str());
-  ImGui::Text(
-      "Heart %.0f BPM | A: S  B: .  | T interact/hold hide | Mouse: view",
-      heart->GetBPM());
+  ImGui::Text("Heart %.0f BPM | Walk: alternate %s | %s interact | Mouse: turn",
+              heart->GetBPM(),
+              soloControls && !OnlineActive() ? "S / D" : "S / .",
+              soloControls && !OnlineActive() ? "Right click" : "T");
+  ImGui::TextUnformatted(
+      "Tap the two feet in turn. WASD / holding a key does not walk.");
   ImGui::Text("Next foot: %s | Card: %s | Held: %s",
-              player->GetLastFoot() == 0 ? "B (.)" : "A (S)",
+              player->GetLastFoot() == 0
+                  ? (soloControls && !OnlineActive() ? "D" : ". (period)")
+                  : "S",
               s.Flag("card2")   ? "MASTER"
               : s.Flag("card1") ? "STAFF"
                                 : "none",
@@ -45,15 +52,49 @@ void BabyDollApplication::DrawScenario() {
     auto target = SelectInteraction();
     if (target.kind == InteractionKind::Authored && target.index >= 0) {
       const auto &i = contentScene->gameplay[target.index].item;
-      ImGui::Text("[T] %s", i.name.c_str());
+      ImGui::Text("[%s] %s", useKey, i.name.c_str());
     } else if (target.kind == InteractionKind::Traversal)
-      ImGui::TextUnformatted("T: enter cabinet / player-only passage");
+      ImGui::Text("%s: enter cabinet / player-only passage", useKey);
     else if (target.kind == InteractionKind::Table)
-      ImGui::TextUnformatted("Hold T: hide | release T: leave toward view");
+      ImGui::Text("Hold %s: hide | release: leave toward view", useKey);
     else if (inventory->Get(1))
-      ImGui::TextUnformatted("T: place / activate held item");
+      ImGui::Text("%s: place / activate held item", useKey);
   }
   ImGui::End();
+  if (s.chapter == 1 && !s.fired.contains("TRG01_02") && s.readID.empty()) {
+    ImGui::SetNextWindowPos(
+        {corner.x + vp->WorkSize.x * .5f, corner.y + vp->WorkSize.y - 16},
+        ImGuiCond_Always, {.5f, 1});
+    ImGui::SetNextWindowSize({std::min(570.f, vp->WorkSize.x - 24), 0},
+                             ImGuiCond_Always);
+    ImGui::Begin(
+        "Starting movement guide", nullptr,
+        ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize |
+            ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoInputs |
+            ImGuiWindowFlags_NoFocusOnAppearing);
+    if (s.cut > 0)
+      ImGui::Text("Intro: %.1f s left. Walking starts after this shot.", s.cut);
+    else {
+      ImGui::TextColored({1, .9f, .5f, 1},
+                         "Walk: tap S, then %s, then S, repeatedly.",
+                         soloControls && !OnlineActive() ? "D" : ".");
+      ImGui::TextWrapped(
+          "Exit storage through the OPEN CURTAIN on the right-hand wall, near "
+          "the back corner. It is already open; no interact key is needed.");
+      if (auto *exit = s.Find("L1:ul10we2moal6m")) {
+        const auto d = exit->transform.position + Vector3{75, 0, 0} -
+                       player->GetPosition();
+        const float bearing = std::remainder(
+            std::atan2(d.x, d.z) * 57.2957795f - orbit->GetYaw(), 360.f);
+        ImGui::Text("Curtain: %.0f cm | %s %.0f degrees", std::hypot(d.x, d.z),
+                    std::abs(bearing) < 12 ? "Ahead; adjust"
+                    : bearing > 0          ? "Turn mouse right"
+                                           : "Turn mouse left",
+                    std::abs(bearing));
+      }
+    }
+    ImGui::End();
+  }
   if (s.readID.empty()) {
     auto center = vp->GetCenter();
     ImGui::GetForegroundDrawList()->AddCircleFilled(center, 3, IM_COL32_WHITE);
@@ -141,7 +182,8 @@ void BabyDollApplication::DrawScenario() {
       ImGui::TextUnformatted("Point at a door and click / T to toggle its fire "
                              "shutter. Red: closed.");
   } else if (M.mode == "generator") {
-    ImGui::Text("A: time T on green | B: track the ball | %d / 5", M.successes);
+    ImGui::Text("A: time %s on green | B: track the ball | %d / 5", useKey,
+                M.successes);
     ImGui::ProgressBar(M.successes / 5.f, {-1, 22});
     ImVec2 p = ImGui::GetCursorScreenPos(), size = {300, 170};
     ImGui::InvisibleButton("tracking", size);
@@ -165,7 +207,7 @@ void BabyDollApplication::DrawScenario() {
                      IM_COL32(40, 180, 80, 255));
     d->AddLine({p.x + marker * width, p.y - 3},
                {p.x + marker * width, p.y + 25}, IM_COL32_WHITE, 3);
-    if (ImGui::Button("A: press T / timing"))
+    if (ImGui::Button("A: timing input"))
       s.intents.push_back("press");
     ImGui::TextColored({1, .3f, .2f, 1}, "The generator alarm is live. Stitch "
                                          "can break shutters. Esc interrupts.");
@@ -173,8 +215,8 @@ void BabyDollApplication::DrawScenario() {
     ImGui::Text("10 seconds | Mistakes %d / 3 | Slot %d / 5", M.misses,
                 std::min(M.index + 1, 5));
     if (!M.running)
-      ImGui::TextUnformatted(
-          "S or . to start. Signals and wiring are hidden until then.");
+      ImGui::Text("S or %s to start. Signals and wiring are hidden until then.",
+                  single ? "D" : ".");
     else {
       ImGui::Text("Remaining %.1f", M.time);
       auto p = ImGui::GetCursorScreenPos();
@@ -202,7 +244,7 @@ void BabyDollApplication::DrawScenario() {
     if (ImGui::Button("S: blue (A)"))
       s.intents.push_back("color|B");
     ImGui::SameLine();
-    if (ImGui::Button(".: pink (B)"))
+    if (ImGui::Button(single ? "D: pink (B)" : ".: pink (B)"))
       s.intents.push_back("color|P");
   }
   if (ImGui::Button("Close / Esc"))

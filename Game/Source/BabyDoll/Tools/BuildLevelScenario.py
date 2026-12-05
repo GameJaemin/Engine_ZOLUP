@@ -32,6 +32,31 @@ def alias(old,new):
  o=entries[old];o['components'][1]['fields']['designID']=new;entries[new]=o;del entries[old]
 def role(key,r):entries[key]['components'][1]['fields']['role']=r
 
+def apply_graybox(data):
+ # Native lights make the edit World readable before any game session exists.
+ # The game component disables this object only in the disposable Play clone.
+ preview_id=uid('editor.graybox.lighting')
+ if not any(o.get('id')==preview_id for o in data['objects']):
+  pitch,yaw=math.radians(55)/2,math.radians(-30)/2
+  data['objects'].append(dict(id=preview_id,name='Editor graybox lighting (off in Play)',folder='',children=[],components=[
+   dict(type='TransformComponent',fields=dict(position=[0,2000,0],rotationQuaternion=[math.sin(pitch)*math.cos(yaw),math.cos(pitch)*math.sin(yaw),-math.sin(pitch)*math.sin(yaw),math.cos(pitch)*math.cos(yaw)],scale=[1,1,1])),
+   dict(type='AmbientLightComponent',fields=dict(enabled=True,color=[1,1,1],intensity=.3)),
+   dict(type='DirectionalLightComponent',fields=dict(enabled=True,color=[1,1,1],intensity=.65)),
+   dict(type='PrototypeEditorPreviewComponent',fields=dict(disableInPlay=True))]))
+ byid={o['id']:o for o in data['objects']}
+ for root in data['objects']:
+  f=next((c['fields'] for c in root['components'] if c['type']=='PrototypePlacementComponent'),None)
+  if f is None:continue
+  tone='Floor' if f['kind']==11 else 'Wall' if '/wall' in f.get('designID','') else 'Door' if f.get('behavior')==3 else 'Prop'
+  for child_id in root['children']:
+   for c in byid[child_id]['components']:
+    if c['type']!='StaticMeshComponent':continue
+    if c['fields'].get('mesh',{}).get('path')!='Game/Content/BabyDoll/Geometry/Box.gltf|#0':continue
+    old=c['fields'].get('material',{}).get('path','')
+    if old=='Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json' or '/Graybox' in old:
+     c['fields']['material']={'path':f'Game/Content/BabyDoll/LevelDesign/Graybox{tone}.material.json'}
+ return data
+
 def import_map(filename,level):
  d=json.loads((CONTENT/filename).read_text(encoding='utf-8-sig'));items=d['maps'][0]['items'];byid={o['id']:o for o in items};prefix=f'L{level}:'
  for o in items:
@@ -175,7 +200,9 @@ def build():
   for n,(x,y) in enumerate(points):
    xyz=pos(x,y,chapter,fl);xyz[1]+=300;add(f'light.{chapter}.{fl}.{n}','Authored room light',xyz,(20,20,20),kind=3,role='light',intensity=1.2,range=700,proximity=True)
  # Start looking toward the source curtain, rather than into the storage back wall.
- entries['player.start']['components'][0]['fields']['rotation']=[0,math.sqrt(.5),0,math.sqrt(.5)]
+ start=entries['player.start']['components'][0]['fields']['position'];curtain=entries['L1:ul10we2moal6m']['components'][0]['fields']['position']
+ yaw=math.atan2(curtain[0]+75-start[0],curtain[2]-start[2])/2
+ entries['player.start']['components'][0]['fields']['rotation']=[0,math.sin(yaw),0,math.cos(yaw)]
  # Same source dimensions; tune the collision capsule separately, not the level layout.
  session=uid('session');cam=uid('camera')
  objects.append(dict(objectID=session,name='Map_Prototype session',childObjectIDs=[],components=[dict(type='TransformComponent',fields=dict(position=[0,0,0],rotation=[0,0,0,1],scale=[1,1,1])),dict(type='CameraComponent',fields={}),dict(type='PrototypeMapComponent',fields=dict(width=1280,height=720,soloControls=False,rulesVersion=5))]))
@@ -185,6 +212,7 @@ def build():
   for c in obj['components']:
    if c['type']=='TransformComponent':c['fields']['rotationQuaternion']=c['fields'].pop('rotation')
  data=dict(activeCamera=session,objects=objects)
+ apply_graybox(data)
  MAP.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
  (CONTENT/'ImportReport.json').write_text(json.dumps(dict(version=1,sourceCoordinates='cm; HTML Y -> -Z',floorHeights=[-1800,-1280,-640,0],objects=len(objects),placements=len(entries),unresolvedArt='All Art (replaceable) children are placeholders; visualAsset is the supported model/prefab replacement slot.'),ensure_ascii=False,indent=2),encoding='utf-8')
  print('Imported placements',len(entries),'native objects',len(objects))

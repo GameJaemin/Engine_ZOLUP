@@ -157,6 +157,14 @@ void ClearPlaceholderMeshes(GameObject& object)
 PrototypeMapComponent::PrototypeMapComponent() = default;
 PrototypeMapComponent::~PrototypeMapComponent() = default;
 
+void PrototypeEditorPreviewComponent::BeginPlay()
+{
+	Component::BeginPlay();
+	if(!disableInPlay)return;
+	for(const auto& component:GetGameObject()->GetComponents())
+		if(auto* light=dynamic_cast<LightComponent*>(component.get()))light->SetEnabled(false);
+}
+
 void PrototypeMapComponent::BeginPlay()
 {
 	SceneCapture2DComponent::BeginPlay();
@@ -415,6 +423,8 @@ void PrototypeMapComponent::DrawPanel()
 
 bool RegisterPrototypeMapComponents(ComponentTypeRegistry &registry)
 {
+	if(!registry.Register<PrototypeEditorPreviewComponent,Component>("PrototypeEditorPreviewComponent",{.description="Graybox authoring lights; disable only in the Play World"}) ||
+		!registry.AddField<PrototypeEditorPreviewComponent>("disableInPlay",[](const PrototypeEditorPreviewComponent& c){return c.disableInPlay;},[](PrototypeEditorPreviewComponent& c,bool value){c.disableInPlay=value;}))return false;
 	using C = PrototypePlacementComponent;
 	if (!registry.Register<C, Component>("PrototypePlacementComponent", {.description = "BabyDoll prototype gameplay placement; edit pose with Transform"}) ||
 		!registry.Register<PrototypeMapComponent, SceneCapture2DComponent>("PrototypeMapComponent"))

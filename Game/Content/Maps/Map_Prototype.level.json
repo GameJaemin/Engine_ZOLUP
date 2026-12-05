@@ -82,7 +82,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -224,7 +224,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -366,7 +366,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -508,7 +508,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -600,7 +600,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -692,7 +692,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -784,7 +784,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -876,7 +876,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -968,7 +968,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -1110,7 +1110,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -1202,7 +1202,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -1294,7 +1294,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -1386,7 +1386,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -1478,7 +1478,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -1570,7 +1570,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -1662,7 +1662,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -1754,7 +1754,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -1846,7 +1846,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -1938,7 +1938,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -2030,7 +2030,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -2122,7 +2122,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -2214,7 +2214,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -2306,7 +2306,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -2398,7 +2398,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -2490,7 +2490,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -2632,7 +2632,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -2774,7 +2774,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -2916,7 +2916,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -3008,7 +3008,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -3100,7 +3100,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -3192,7 +3192,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -3284,7 +3284,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -3376,7 +3376,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -3468,7 +3468,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -3560,7 +3560,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -3652,7 +3652,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -3744,7 +3744,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -3836,7 +3836,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -3928,7 +3928,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -4020,7 +4020,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -4112,7 +4112,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -4204,7 +4204,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -4296,7 +4296,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -4388,7 +4388,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -4480,7 +4480,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -4572,7 +4572,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -4664,7 +4664,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -4756,7 +4756,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -4848,7 +4848,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -4990,7 +4990,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -5132,7 +5132,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -5274,7 +5274,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -5416,7 +5416,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -5558,7 +5558,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -5700,7 +5700,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -5792,7 +5792,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -5885,7 +5885,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -5978,7 +5978,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -6071,7 +6071,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -6164,7 +6164,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -6257,7 +6257,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -6350,7 +6350,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -6443,7 +6443,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -6536,7 +6536,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -6629,7 +6629,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -6722,7 +6722,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -6815,7 +6815,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -6908,7 +6908,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -6988,9 +6988,9 @@
             ],
             "rotationQuaternion": [
               0,
-              0.7071067811865476,
+              0.7733421413379022,
               0,
-              0.7071067811865476
+              0.6339889056055381
             ]
           }
         },
@@ -7101,7 +7101,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -7194,7 +7194,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -7287,7 +7287,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -7380,7 +7380,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -7473,7 +7473,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -7566,7 +7566,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -7659,7 +7659,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -7752,7 +7752,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -7845,7 +7845,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -7938,7 +7938,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -8031,7 +8031,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -8124,7 +8124,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -8217,7 +8217,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -8310,7 +8310,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -8403,7 +8403,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -8496,7 +8496,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
             }
           }
         }
@@ -8596,7 +8596,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
             }
           }
         }
@@ -8696,7 +8696,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
             }
           }
         }
@@ -8796,7 +8796,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
             }
           }
         }
@@ -8896,7 +8896,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
             }
           }
         }
@@ -8996,7 +8996,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -9089,7 +9089,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -9182,7 +9182,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -9275,7 +9275,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
             }
           }
         }
@@ -9426,7 +9426,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -9531,7 +9531,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -9636,7 +9636,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -9741,7 +9741,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -9846,7 +9846,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -9939,7 +9939,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -10032,7 +10032,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -10125,7 +10125,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
             }
           }
         }
@@ -10225,7 +10225,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
             }
           }
         }
@@ -10325,7 +10325,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -10418,7 +10418,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -10511,7 +10511,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -10604,7 +10604,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -10697,7 +10697,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -10790,7 +10790,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
             }
           }
         }
@@ -10890,7 +10890,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -10983,7 +10983,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -11076,7 +11076,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -11169,7 +11169,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -11262,7 +11262,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -11376,7 +11376,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -11490,7 +11490,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -11604,7 +11604,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -11718,7 +11718,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -11832,7 +11832,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -11946,7 +11946,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -12060,7 +12060,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -12174,7 +12174,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -12288,7 +12288,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -12402,7 +12402,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -12516,7 +12516,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -12630,7 +12630,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -12744,7 +12744,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -12858,7 +12858,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -12972,7 +12972,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -13086,7 +13086,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -13200,7 +13200,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -13314,7 +13314,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -13428,7 +13428,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -13542,7 +13542,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -13656,7 +13656,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -13770,7 +13770,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -13884,7 +13884,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -13998,7 +13998,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -14112,7 +14112,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -14226,7 +14226,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -14340,7 +14340,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -14454,7 +14454,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -14568,7 +14568,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -14682,7 +14682,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -14796,7 +14796,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -14910,7 +14910,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -15024,7 +15024,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -15138,7 +15138,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -15252,7 +15252,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -15366,7 +15366,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -15480,7 +15480,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -15594,7 +15594,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -15708,7 +15708,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -15874,7 +15874,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -16016,7 +16016,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -16158,7 +16158,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -16300,7 +16300,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -16392,7 +16392,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -16535,7 +16535,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -16677,7 +16677,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -16819,7 +16819,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -16911,7 +16911,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -17075,7 +17075,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -17217,7 +17217,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -17409,7 +17409,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -17551,7 +17551,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -17643,7 +17643,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -17757,7 +17757,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -17850,7 +17850,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -17943,7 +17943,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -18036,7 +18036,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -18129,7 +18129,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -18272,7 +18272,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -18364,7 +18364,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -18457,7 +18457,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -18550,7 +18550,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -18643,7 +18643,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -18748,7 +18748,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
             }
           }
         }
@@ -18848,7 +18848,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
             }
           }
         }
@@ -18948,7 +18948,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -19041,7 +19041,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -19134,7 +19134,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -19227,7 +19227,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -19320,7 +19320,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -19413,7 +19413,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -19506,7 +19506,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -19599,7 +19599,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -19704,7 +19704,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -19809,7 +19809,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
             }
           }
         }
@@ -19909,7 +19909,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -20023,7 +20023,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -20137,7 +20137,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -20251,7 +20251,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -20365,7 +20365,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -20479,7 +20479,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -20572,7 +20572,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -20715,7 +20715,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -20807,7 +20807,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -20900,7 +20900,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -20993,7 +20993,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -21086,7 +21086,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
             }
           }
         }
@@ -21186,7 +21186,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
             }
           }
         }
@@ -21286,7 +21286,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -21400,7 +21400,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -21514,7 +21514,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -21628,7 +21628,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -21742,7 +21742,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -21856,7 +21856,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -21970,7 +21970,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -22084,7 +22084,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -22198,7 +22198,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -22312,7 +22312,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -22426,7 +22426,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -22519,7 +22519,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -22612,7 +22612,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -22726,7 +22726,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -22840,7 +22840,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -22954,7 +22954,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -23068,7 +23068,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -23182,7 +23182,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -23296,7 +23296,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -23410,7 +23410,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -23524,7 +23524,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -23638,7 +23638,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -23752,7 +23752,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -23866,7 +23866,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -23980,7 +23980,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -24094,7 +24094,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -24208,7 +24208,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -24322,7 +24322,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -24415,7 +24415,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -24508,7 +24508,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -24601,7 +24601,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -24694,7 +24694,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -24787,7 +24787,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -24880,7 +24880,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -24973,7 +24973,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -25066,7 +25066,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -25159,7 +25159,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -25252,7 +25252,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -25345,7 +25345,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -25438,7 +25438,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -25531,7 +25531,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -25624,7 +25624,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -25717,7 +25717,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -25810,7 +25810,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -25903,7 +25903,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -25996,7 +25996,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -26089,7 +26089,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -26182,7 +26182,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -26275,7 +26275,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -26368,7 +26368,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -26461,7 +26461,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -26554,7 +26554,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -26647,7 +26647,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
             }
           }
         }
@@ -26740,7 +26740,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -26854,7 +26854,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -26968,7 +26968,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -27082,7 +27082,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -27196,7 +27196,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -27310,7 +27310,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -27424,7 +27424,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
             }
           }
         }
@@ -27524,7 +27524,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -27629,7 +27629,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -27743,7 +27743,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -27907,7 +27907,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -27999,7 +27999,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
             }
           }
         }
@@ -28099,7 +28099,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
             }
           }
         }
@@ -28199,7 +28199,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -28313,7 +28313,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -28427,7 +28427,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -28541,7 +28541,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
             }
           }
         }
@@ -28691,7 +28691,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -28783,7 +28783,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -28897,7 +28897,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -29011,7 +29011,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -29125,7 +29125,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -29239,7 +29239,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -29353,7 +29353,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -29467,7 +29467,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -29581,7 +29581,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -29695,7 +29695,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -29809,7 +29809,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -29923,7 +29923,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -30037,7 +30037,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -30151,7 +30151,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -30265,7 +30265,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -30379,7 +30379,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -30493,7 +30493,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -30607,7 +30607,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -30721,7 +30721,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -30835,7 +30835,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -30949,7 +30949,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -31063,7 +31063,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -31177,7 +31177,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -31291,7 +31291,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -31405,7 +31405,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -31519,7 +31519,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -31633,7 +31633,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -31747,7 +31747,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -31861,7 +31861,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -31975,7 +31975,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -32089,7 +32089,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -32203,7 +32203,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -32317,7 +32317,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -32431,7 +32431,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -32545,7 +32545,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -32659,7 +32659,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -32773,7 +32773,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -32887,7 +32887,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -33001,7 +33001,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -33115,7 +33115,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -33229,7 +33229,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -33322,7 +33322,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -33415,7 +33415,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -33508,7 +33508,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -33601,7 +33601,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -33694,7 +33694,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -33787,7 +33787,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -33827,7 +33827,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -33867,7 +33867,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -33907,7 +33907,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -34007,7 +34007,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -34047,7 +34047,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -34087,7 +34087,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -34127,7 +34127,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -34227,7 +34227,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -34267,7 +34267,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -34307,7 +34307,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -34347,7 +34347,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -34447,7 +34447,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -34487,7 +34487,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -34527,7 +34527,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -34567,7 +34567,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -34667,7 +34667,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -34759,7 +34759,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -34799,7 +34799,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -34839,7 +34839,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -34879,7 +34879,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -34979,7 +34979,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -35019,7 +35019,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -35059,7 +35059,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -35099,7 +35099,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -35199,7 +35199,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -35239,7 +35239,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -35279,7 +35279,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -35319,7 +35319,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -35419,7 +35419,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -35459,7 +35459,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -35499,7 +35499,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -35539,7 +35539,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -35639,7 +35639,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -35679,7 +35679,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -35719,7 +35719,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -35759,7 +35759,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -35859,7 +35859,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -35899,7 +35899,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -35939,7 +35939,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -35979,7 +35979,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -36079,7 +36079,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -36119,7 +36119,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -36159,7 +36159,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -36199,7 +36199,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -36299,7 +36299,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -36339,7 +36339,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -36379,7 +36379,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -36419,7 +36419,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -36519,7 +36519,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -36559,7 +36559,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -36599,7 +36599,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -36639,7 +36639,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -36739,7 +36739,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -36779,7 +36779,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -36819,7 +36819,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -36859,7 +36859,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -36959,7 +36959,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -36999,7 +36999,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -37039,7 +37039,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -37079,7 +37079,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -37179,7 +37179,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -37219,7 +37219,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -37259,7 +37259,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -37299,7 +37299,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -37649,7 +37649,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -37689,7 +37689,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -37729,7 +37729,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -37769,7 +37769,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -37869,7 +37869,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -37909,7 +37909,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -37949,7 +37949,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -37989,7 +37989,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -38089,7 +38089,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -38129,7 +38129,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -38169,7 +38169,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -38209,7 +38209,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -38309,7 +38309,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -38349,7 +38349,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -38389,7 +38389,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -38429,7 +38429,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -38529,7 +38529,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -38569,7 +38569,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -38609,7 +38609,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -38649,7 +38649,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -38749,7 +38749,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -38789,7 +38789,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -38829,7 +38829,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -38869,7 +38869,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -38969,7 +38969,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -39009,7 +39009,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -39049,7 +39049,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -39089,7 +39089,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -39189,7 +39189,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -39229,7 +39229,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -39269,7 +39269,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -39309,7 +39309,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -39409,7 +39409,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -39449,7 +39449,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -39489,7 +39489,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -39529,7 +39529,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -39629,7 +39629,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -39669,7 +39669,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -39709,7 +39709,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -39749,7 +39749,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -39849,7 +39849,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -39889,7 +39889,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -39929,7 +39929,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -39969,7 +39969,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -40569,7 +40569,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -40661,7 +40661,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -40753,7 +40753,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -40845,7 +40845,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -40937,7 +40937,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -41029,7 +41029,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -41121,7 +41121,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -41213,7 +41213,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -41305,7 +41305,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -41397,7 +41397,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -41489,7 +41489,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -41581,7 +41581,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -41673,7 +41673,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -41765,7 +41765,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -41857,7 +41857,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -41949,7 +41949,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -42041,7 +42041,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -42133,7 +42133,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -42225,7 +42225,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
             }
           }
         }
@@ -42367,7 +42367,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -42459,7 +42459,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -42551,7 +42551,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -42643,7 +42643,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -42735,7 +42735,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -42827,7 +42827,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -42919,7 +42919,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -43011,7 +43011,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -43103,7 +43103,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -43195,7 +43195,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -43287,7 +43287,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -43379,7 +43379,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -43471,7 +43471,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -43616,7 +43616,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -43761,7 +43761,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -43906,7 +43906,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -44051,7 +44051,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -44459,7 +44459,7 @@
               "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
             },
             "material": {
-              "path": "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json"
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
             }
           }
         }
@@ -45250,6 +45250,65 @@
       "id": "c2dbfde5-78cf-56be-bfb3-6820f0f7a452",
       "children": [],
       "folder": ""
+    },
+    {
+      "id": "0bcb6771-5471-50dc-ae75-c6b24593d025",
+      "name": "Editor graybox lighting (off in Play)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              2000,
+              0
+            ],
+            "rotationQuaternion": [
+              0.44601491077688155,
+              -0.22957529683877867,
+              0.11950933515490465,
+              0.8567866719650288
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "AmbientLightComponent",
+          "fields": {
+            "enabled": true,
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "intensity": 0.3
+          }
+        },
+        {
+          "type": "DirectionalLightComponent",
+          "fields": {
+            "enabled": true,
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "intensity": 0.65
+          }
+        },
+        {
+          "type": "PrototypeEditorPreviewComponent",
+          "fields": {
+            "disableInPlay": true
+          }
+        }
+      ]
     }
   ]
 }

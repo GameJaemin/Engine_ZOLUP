@@ -7,7 +7,8 @@
     -640,
     0
   ],
-  "objects": 916,
+  "objects": 917,
   "placements": 453,
-  "unresolvedArt": "All Art (replaceable) children are placeholders; visualAsset is the supported model/prefab replacement slot."
+  "unresolvedArt": "All Art (replaceable) children are placeholders; visualAsset is the supported model/prefab replacement slot.",
+  "authoringLighting": "Native ambient and directional graybox light, disabled in the Play clone"
 }

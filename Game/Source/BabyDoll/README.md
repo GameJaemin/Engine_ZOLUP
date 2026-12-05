@@ -18,6 +18,10 @@ LAN은 호스트가 게임을 계산하고 참가자에게 v4 진행·사물·�
 
 ## 문서 기반 LV01 / LV02 (rulesVersion 5)
 
+Play 전 편집 화면에는 `Editor graybox lighting (off in Play)`의 주변광·방향광과 벽/바닥/문/가구별 회색 재질을 사용한다. 이 Game 컴포넌트는 Play 복사본에서 편집 조명만 끄며 Stop 후 원래 편집 조명은 유지된다. 조명은 해당 오브젝트의 Light 컴포넌트, 회색 값은 `LevelDesign/Graybox*.material.json`에서 수정한다.
+
+시작 조작: 에디터 Play → `Begin escape`(또는 Game 화면 클릭) → 약 9초 인트로가 끝나면 `S → . → S → .`를 번갈아 눌러 걷는다. 기본 협동 모드에서 `WASD`나 키를 계속 누르는 동작은 보행이 아니다. 한 명이 시험할 때는 `Single player (S / D)`를 선택하고 S와 D를 번갈아 누른다. 상호작용은 협동 모드 T, 싱글 모드 마우스 오른쪽 버튼이다. 마우스 시야를 따라 이동하며 시작방 오른쪽 벽 뒤편의 열린 커튼으로 나간다. 시작 방향도 커튼 너머를 향하도록 맞췄고 화면에 다음 발 키·인트로 대기·커튼 방향을 표시한다.
+
 현재 `Map_Prototype.level.json`에는 제공받은 두 levelmap의 방, 바닥, 벽과 문 개구부, 가구, 은신처, 소모품, 패널 위치를 가져왔다. 1층 기획서와 B1F 상세 기획서를 기준으로 TRG01_01~13, TRG02_01~11의 진행을 연결한다. source levelmap의 원본 사본과 가져오기 결과는 `Game/Content/BabyDoll/LevelDesign`에 보관한다. 원본 PDF/HTML을 수정하거나 실행 스크립트로 취급하지 않는다.
 
 1층은 창고 인트로 → 포토존/방송 → 팸플릿과 엘리베이터 등장 → 라디오 공격 → 화장실 추격/문 닫기 분기와 10회 두드리기 → 캐비닛 통로 → 유리 소리/바리케이드와 지정 테이블 파괴 → 태엽 병아리 → 직원실 내부 레버/감금 → 임시 카드 사용/계단 순서다. 튜토리얼 테이블은 왼쪽에서 들어가 오른쪽으로 나온다.
@@ -67,6 +71,7 @@ Release x64 빌드 후 저장소 루트에서 실행한다.
 
 ```
 Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-rules-test
+Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-edit-test
 Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-test
 Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-flow-test
 Binaries/v143/x64/Release/SeonEngine.exe --babydoll-test
@@ -78,6 +83,8 @@ Binaries/v143/x64/Release/SeonEngine.exe --prototype-map-test
 `--level-scenario-flow-test`는 별도의 연속 입력 검사다. 표준 에디터 세션으로 Map_Prototype을 열고 Play 복사본에서 1층 시작→B1F 엔딩까지 80개 이동·상호작용 단계를 진행한다. 테스트가 플레이어/크리처를 순간이동하거나 아이템·진행 플래그를 지급하지 않으며, 무적이나 충돌 비활성화를 사용하지 않는다. 일반 발 입력과 T 상호작용은 `Simulate`로 들어가고 카메라 시야는 검사 운전자가 조절한다. 지도 닫기·셔터 클릭은 실제 UI가 제출하는 intent 큐, 발전기 마우스는 cursor 입력을 사용한다. 정답 상태/게이지/타이밍을 직접 고치지 않는다. 문은 실제 선택·상호작용으로 열고, 경로 계산에서만 열 수 있는 일반 문을 통과 대상으로 고려한다. 연속 루트는 카드 출구를 이용하며 1층 직원실 감금/화장실 문 분기 전체는 단계별 통합 검사가 별도로 확인한다.
 
 이 검사는 OS 키 전달, 에디터 창 포커스와 ImGui의 실제 클릭을 검증하지 않는다. 해당 부분은 에디터 UI를 직접 조작하는 플레이테스트로 확인해야 한다. 이번 세션에서는 컴퓨터 제어 도구가 `CreateProcessWithLogonW failed: 1920`으로 시작되지 않아 직접 UI 플레이 완료로 간주하지 않는다. 통합 검사와 연속 검사의 로그는 각각 `Intermediate/FlowScenarioIntegration.log`, `Intermediate/LevelScenarioFlow.log`에 기록했다.
+
+`--level-scenario-edit-test`는 Play 전 원본 편집 World를 직접 렌더해 `Intermediate/LevelScenario_EditGraybox.rgba`에 저장하고, Play에서 편집용 조명이 꺼지는지와 Stop 후 원래 조명이 유지되는지를 확인한다. 통합 검사는 저장된 시작 위치에서 실제 키 매핑(S/마침표)과 게임 이동·충돌 판정을 거쳐 열린 커튼으로 나가는 항목도 포함한다.
 
 LAN 검사는 별도 프로세스 두 개로 다음을 실행한다. 종료 시 호스트 `final state acknowledged`, 양쪽 `desync=no`, `hashChecks>0`을 확인한다. 호스트 정상 종료 직후 참가자의 `partner disconnected`는 종료 순서상 발생할 수 있다.
 

@@ -25,6 +25,14 @@ class PrototypePlacementComponent final : public Component
 	ContentItem item;
 };
 
+// Authoring fill light lives in the saved map; only its Play clone is disabled.
+class PrototypeEditorPreviewComponent final : public Component
+{
+public:
+	bool disableInPlay = true;
+	void BeginPlay() override;
+};
+
 // The stock editor owns the Play World and its lifetime. This game component owns
 // only the shared BabyDoll simulation and a standard SceneCapture2D output.
 class PrototypeMapComponent final : public SceneCapture2DComponent

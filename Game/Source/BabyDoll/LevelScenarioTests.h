@@ -21,6 +21,36 @@ struct LevelScenarioTests final : IApplication {
       throw std::runtime_error(label);
   }
   static int Rules() {
+    PrototypeInputAdapter adapter;
+    InputState keys;
+    PlayerMoveComponent walker;
+    GameplaySpace floor;
+    PrototypeConfig tuning;
+    tuning.maxSpeed = 400;
+    walker.Reset({});
+    keys.PressKey(Key::W);
+    Check(adapter.Read(keys).command.feet.empty(),
+          "W alone is not a foot input in the authored co-op controls");
+    keys.ReleaseAllKeys();
+    keys.ClearFrameEvents();
+    for (int foot : {0, 1, 0, 1}) {
+      keys.ClearFrameEvents();
+      auto key = foot == 0 ? Key::S : Key::Period;
+      keys.PressKey(key);
+      auto frame = adapter.Read(keys);
+      Check(frame.command.feet == std::vector<int>{foot},
+            "hardware S / period maps to the expected foot");
+      walker.Step(frame.command, 90, 1.f / 120, tuning, floor, false);
+      keys.ReleaseKey(key);
+      for (int n = 0; n < 35; ++n)
+        walker.Step({}, 90, 1.f / 120, tuning, floor, false);
+    }
+    Check(walker.GetPosition().x > 100,
+          "alternating actual mapped keys moves the player toward the exit");
+    keys.ClearFrameEvents();
+    keys.PressKey(Key::D);
+    Check(adapter.Read(keys, true).command.feet == std::vector<int>{1},
+          "single player uses D for the right foot");
     GameplaySpace corner;
     corner.baseGroundEnabled = false;
     corner.groundPatches.push_back({{-100, 0, -100}, {100, 0, 100}, 0, 0, 0});
@@ -189,6 +219,31 @@ struct LevelScenarioTests final : IApplication {
     tick(9.2f);
     Check(s.fired.contains("TRG01_01") && s.cut <= 0,
           "nine second intro finishes once");
+    {
+      // Reproduce the user's first-room question with actual mapped foot keys,
+      // the saved spawn, live collisions and the already-open source curtain.
+      const auto *curtain = s.Find("L1:ul10we2moal6m");
+      Check(curtain != nullptr, "starting curtain is authored");
+      InputState hardware;
+      for (int frame = 0; frame < 480 && !s.fired.contains("TRG01_02");
+           ++frame) {
+        hardware.ClearFrameEvents();
+        hardware.ReleaseAllKeys();
+        if (frame % 36 == 0) {
+          const auto key = (frame / 36) % 2 ? Key::Period : Key::S;
+          hardware.PressKey(key);
+        }
+        auto command = a.inputAdapter.Read(hardware).command;
+        const auto d = curtain->transform.position + Vector3{75, 0, 0} -
+                       a.player->GetPosition();
+        a.orbit->ApplyRemoteLook(std::atan2(d.x, d.z) * 57.2957795f, 12);
+        a.Simulate(command, 1.f / 120);
+      }
+      Check(s.fired.contains("TRG01_02"),
+            "mapped S / period input walks from the saved spawn through the "
+            "open curtain");
+      a.RestoreCheckpoint();
+    }
     Check(a.ScenarioBinding("pamphlet") && a.ScenarioBinding("staff.door"),
           "source pamphlet and staff door bound by design IDs");
     auto *tutorial = a.ScenarioBinding("L1:nkdmkvfuzi481");
