@@ -446,29 +446,38 @@ int Engine::RunFrameLoop(IApplication& application)
 		Hakko::DataHub::SetLayerCompositeTarget({});
 		Hakko::DataHub::SetLayerViewport(Hakko::DataHub::Layer_Viewport{ renderArea.x, renderArea.y, renderArea.width, renderArea.height });
 
-		// 뷰포트가 이번 프레임에 그릴 장면을 만든다. 메인 레이어가 하나라 지금은 한 프레임에 뷰포트 하나의 장면만 그린다.
-		std::optional<SceneRenderRequest> request;
+		// 뷰포트마다 레이어 하나에 장면을 그린다. 준비에 성공한 요청만 0번부터 빈칸 없이 채운다.
+		// 건너뛴 요청이 쓰던 칸은 다음 요청이 덮거나 아래 축소로 사라진다. 방향광 그림자는 레이어 0에만 있다.
+		std::uint8_t nextLayer = 0U;
+		std::vector<SceneRenderRequest> captureRequests;
+		// 캡처를 이미 모은 장면이다. 같은 World를 여러 뷰포트가 보여도 캡처는 한 번만 그린다.
+		std::vector<const RenderScene*> capturedScenes;
 		for (const std::unique_ptr<Viewport>& viewport : viewports)
 		{
-			request = BuildSceneRenderRequest(*viewport);
-			if (request.has_value()) { break; }
-		}
+			std::optional<SceneRenderRequest> request = BuildSceneRenderRequest(*viewport);
+			if (!request.has_value()) { continue; }
+			if (nextLayer >= RENDER_LAYER_MAX)
+			{
+				Log::Write(LogLevel::Warning, "Engine", "Too many viewports");
+				break;
+			}
 
-		if (request.has_value())
-		{
-			const FramePreparationResult result = PrepareRenderRequest(*request, renderArea, directionalShadowAtlas, 0U, static_cast<float>(elapsedSeconds));
+			ResizeRenderLayers(nextLayer + 1U);
+			const FramePreparationResult result = PrepareRenderRequest(*request, renderArea, directionalShadowAtlas, nextLayer, static_cast<float>(elapsedSeconds));
 			if (result == FramePreparationResult::Failed) { return 1; }
+			if (result != FramePreparationResult::Ready) { continue; }
+			++nextLayer;
+
+			// 그린 World의 캡처를 함께 그린다. 게임과 에디터 Play가 같은 경로를 쓴다.
+			RenderScene& scene = request->scene.get();
+			if (std::find(capturedScenes.begin(), capturedScenes.end(), &scene) == capturedScenes.end())
+			{
+				capturedScenes.push_back(&scene);
+				scene.CollectCaptureRequests(captureRequests);
+			}
 		}
 
-		// 메인 요청이 그리는 World의 캡처를 함께 그린다. 게임과 에디터 Play가 같은 경로를 쓴다.
-		std::vector<SceneRenderRequest> captureRequests;
-		if (request.has_value())
-		{
-			request->scene.get().CollectCaptureRequests(captureRequests);
-		}
-
-		// 준비에 성공한 캡처만 1번부터 빈칸 없이 채운다. 건너뛴 요청이 쓰던 칸은 다음 요청이 덮거나 아래 축소로 사라진다.
-		std::uint8_t nextLayer = 1U;
+		// 캡처는 뷰포트 다음 칸부터 같은 방식으로 채운다.
 		for (const SceneRenderRequest& capture : captureRequests)
 		{
 			if (nextLayer >= RENDER_LAYER_MAX)
@@ -488,8 +497,8 @@ int Engine::RunFrameLoop(IApplication& application)
 			if (result == FramePreparationResult::Ready) { ++nextLayer; }
 		}
 
-		// 이번 프레임에 쓰지 않은 캡처 레이어를 없애 이전 영상이 백버퍼에 합성되지 않게 한다.
-		ResizeRenderLayers(nextLayer);
+		// 레이어 0은 그린 뷰포트가 없어도 남긴다. 이번 프레임에 쓰지 않은 레이어는 없애 이전 영상이 합성되지 않게 한다.
+		ResizeRenderLayers((std::max)(nextLayer, std::uint8_t{ 1U }));
 
 		// ----------
 		// UI 배치

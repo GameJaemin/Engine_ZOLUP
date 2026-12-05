@@ -3,7 +3,7 @@
 #include "Component/ColliderComponent.h"
 
 /** 객체 원점이 중심이고 Y축으로 선 캡슐 모양의 콜라이더다. */
-class CapsuleColliderComponent final : public ColliderComponent
+class CapsuleColliderComponent : public ColliderComponent
 {
 public:
 	/** 반지름을 cm 단위로 설정한다. 유한한 양수만 받는다. halfHeight가 radius 이하이면 반지름 radius인 구가 된다. */

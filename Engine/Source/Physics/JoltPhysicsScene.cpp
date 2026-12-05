@@ -162,6 +162,20 @@ struct HitEvent
 	float approachSpeedCmPerSecond = 0.0f;
 };
 
+namespace
+{
+	/** 한 갱신 안의 같은 쌍은 다가오는 속도가 큰 기록 하나만 남긴다. 스텝 여러 번과 Kinematic 바디의 두 기록 경로가 같은 쌍을 다시 보낼 수 있다. */
+	void AddHitEvent(std::vector<HitEvent>& hits, const HitEvent& hit)
+	{
+		const auto existing = std::ranges::find_if(hits, [&hit](const HitEvent& recorded)
+		{
+			return recorded.body1 == hit.body1 && recorded.body2 == hit.body2;
+		});
+		if (existing == hits.end()) { hits.push_back(hit); }
+		else if (existing->approachSpeedCmPerSecond < hit.approachSpeedCmPerSecond) { *existing = hit; }
+	}
+}
+
 struct BodyRegistration
 {
 	PhysicsBodyID bodyID;
@@ -178,6 +192,91 @@ struct KinematicRegistration
 	JPH::Ref<JPH::CharacterVirtual> virtualBody;
 	// 비소유. BodyRegistration::collider와 같은 수명 계약이다.
 	ColliderComponent* collider = nullptr;
+};
+
+/** Kinematic 바디가 옮겨지는 중에 만난 바디를 두 콜라이더의 응답으로 걸러 Block 쌍에만 막히게 한다. 이동은 호출 스레드에서만 일어난다. */
+class KinematicContactListener final : public JPH::CharacterContactListener
+{
+public:
+	bool OnContactValidate(const JPH::CharacterVirtual* character, const JPH::BodyID& bodyID2, const JPH::SubShapeID&) override
+	{
+		// 콜라이더를 찾지 못하면 Jolt 기본 동작인 Block이다.
+		const ColliderComponent* collider1 = FindKinematicCollider(character);
+		const ColliderComponent* collider2 = FindCollider(bodyID2);
+		if (collider1 == nullptr || collider2 == nullptr) { return true; }
+		return GetPairResponse(*collider1, *collider2) == CollisionResponse::Block;
+	}
+
+	void OnContactAdded(const JPH::CharacterVirtual* character, const JPH::BodyID& bodyID2, const JPH::SubShapeID&,
+		JPH::RVec3Arg position, JPH::Vec3Arg normal, JPH::CharacterContactSettings&) override
+	{
+		RecordHit(character, bodyID2, position, normal);
+	}
+
+	void OnContactPersisted(const JPH::CharacterVirtual* character, const JPH::BodyID& bodyID2, const JPH::SubShapeID&,
+		JPH::RVec3Arg position, JPH::Vec3Arg normal, JPH::CharacterContactSettings&) override
+	{
+		RecordHit(character, bodyID2, position, normal);
+	}
+
+	// 비소유. 씬 상태의 등록 목록, Hit 기록 목록과 잠그지 않는 바디 인터페이스이며 씬 상태가 생성할 때 채운다.
+	const std::vector<BodyRegistration>* bodies = nullptr;
+	const std::vector<KinematicRegistration>* kinematicBodies = nullptr;
+	std::vector<HitEvent>* hits = nullptr;
+	// 이동은 물리 스텝 밖의 호출 스레드에서 일어나고 콜백 시점에 Jolt가 바디를 잠그고 있지 않아 잠금 없이 읽는다.
+	const JPH::BodyInterface* bodyInterface = nullptr;
+
+private:
+	/**
+	 * 이동 중 부딪힌 Block 접촉을 Hit으로 기록한다. 어느 쪽이든 Hit 함수가 있을 때만 기록한다.
+	 * normal은 Kinematic 바디에서 상대를 향한다. 키는 내부 바디 ID를 써서 내부 바디 접촉의 기록과 합쳐진다.
+	 */
+	void RecordHit(const JPH::CharacterVirtual* character, const JPH::BodyID& bodyID2, JPH::RVec3Arg position, JPH::Vec3Arg normal)
+	{
+		if (hits == nullptr || bodyInterface == nullptr) { return; }
+		const ColliderComponent* collider1 = FindKinematicCollider(character);
+		const ColliderComponent* collider2 = FindCollider(bodyID2);
+		if (collider1 == nullptr || collider2 == nullptr) { return; }
+		if (!collider1->HasHitCallbacks() && !collider2->HasHitCallbacks()) { return; }
+
+		// 상대가 Kinematic 바디 쪽으로 오면 상대 속도와 법선의 내적이 음수다. Kinematic 바디의 속도는 MoveBody에 넘긴 속도다.
+		const JPH::Vec3 relativeVelocity = bodyInterface->GetPointVelocity(bodyID2, position) - character->GetLinearVelocity();
+		const float approachSpeed = -relativeVelocity.Dot(normal) * MetersToCm;
+		const Vector3 contactPointCm{
+			static_cast<float>(position.GetX() * MetersToCm),
+			static_cast<float>(position.GetY() * MetersToCm),
+			static_cast<float>(position.GetZ() * MetersToCm)
+		};
+
+		// 일반 접촉 기록과 같이 body1이 작은 ID이고 법선은 body1에서 body2를 향한다.
+		const JPH::BodyID innerBodyID = character->GetInnerBodyID();
+		const bool innerFirst = innerBodyID < bodyID2;
+		const JPH::Vec3 recordNormal = innerFirst ? JPH::Vec3(normal) : -normal;
+		AddHitEvent(*hits, HitEvent{
+			innerFirst ? innerBodyID : bodyID2,
+			innerFirst ? bodyID2 : innerBodyID,
+			contactPointCm,
+			{ recordNormal.GetX(), recordNormal.GetY(), recordNormal.GetZ() },
+			approachSpeed
+		});
+	}
+
+	const ColliderComponent* FindKinematicCollider(const JPH::CharacterVirtual* character) const
+	{
+		if (kinematicBodies == nullptr) { return nullptr; }
+		const auto registration = std::ranges::find_if(*kinematicBodies, [character](const KinematicRegistration& kinematic)
+		{
+			return kinematic.virtualBody.GetPtr() == character;
+		});
+		return registration != kinematicBodies->end() ? registration->collider : nullptr;
+	}
+
+	const ColliderComponent* FindCollider(const JPH::BodyID& joltBodyID) const
+	{
+		if (bodies == nullptr) { return nullptr; }
+		const auto registration = std::ranges::find(*bodies, joltBodyID, &BodyRegistration::joltBodyID);
+		return registration != bodies->end() ? registration->collider : nullptr;
+	}
 };
 
 /**
@@ -231,6 +330,7 @@ private:
 	/** 어느 쪽이든 Hit 함수가 있으면 막는 접촉을 기록한다. 한 갱신 안의 같은 쌍은 다가오는 속도가 큰 기록 하나만 남긴다. */
 	void RecordHit(const JPH::Body& body1, const JPH::Body& body2, const JPH::ContactManifold& manifold)
 	{
+		// Kinematic 바디의 내부 바디와 동적 바디의 접촉도 기록한다. 같은 쌍을 이동 중 접촉으로도 기록하면 AddHitEvent가 합친다.
 		const ColliderComponent* collider1 = FindCollider(body1.GetID());
 		const ColliderComponent* collider2 = FindCollider(body2.GetID());
 		if (collider1 == nullptr || collider2 == nullptr) { return; }
@@ -258,12 +358,7 @@ private:
 		};
 
 		// 한 프레임에 스텝이 여러 번 돌면 같은 쌍이 다시 온다. 세게 부딪힌 스텝을 잃지 않도록 큰 값을 남긴다.
-		const auto existing = std::ranges::find_if(hits, [&hit](const HitEvent& recorded)
-		{
-			return recorded.body1 == hit.body1 && recorded.body2 == hit.body2;
-		});
-		if (existing == hits.end()) { hits.push_back(hit); }
-		else if (existing->approachSpeedCmPerSecond < hit.approachSpeedCmPerSecond) { *existing = hit; }
+		AddHitEvent(hits, hit);
 	}
 
 	/** 쌍의 응답이 Overlap이면 밀지 않는 접촉으로 표시한다. */
@@ -321,6 +416,8 @@ struct JoltPhysicsSceneState
 	std::vector<OverlapPair> overlaps;
 	// PhysicsSystem이 주소를 참조하므로 그보다 먼저 선언해 나중에 소멸시킨다.
 	OverlapContactListener contactListener;
+	// 각 CharacterVirtual이 주소를 참조하므로 kinematicBodies보다 먼저 선언해 나중에 소멸시킨다.
+	KinematicContactListener kinematicContactListener;
 	// Jolt 바디 슬롯이 재사용되어도 제거된 씬 ID는 다시 발급하지 않는다.
 	std::uint64_t nextBodyID = 1;
 	double accumulatedTime = 0.0;
@@ -343,6 +440,10 @@ struct JoltPhysicsSceneState
 		physicsSystem.Init(MaxBodies, AutoBodyMutexCount, MaxBodyPairs, MaxContactConstraints, broadPhaseLayerMapping, objectVsBroadPhaseLayerFilter, objectLayerPairFilter);
 		contactListener.bodies = &bodies;
 		physicsSystem.SetContactListener(&contactListener);
+		kinematicContactListener.bodies = &bodies;
+		kinematicContactListener.kinematicBodies = &kinematicBodies;
+		kinematicContactListener.hits = &contactListener.hits;
+		kinematicContactListener.bodyInterface = &physicsSystem.GetBodyInterfaceNoLock();
 	}
 };
 
@@ -524,7 +625,12 @@ bool JoltPhysicsScene::Update(float deltaTime)
 
 	constexpr float FixedDeltaTime = 1.0f / 60.0f;
 	state->accumulatedTime += deltaTime;
-	if (state->accumulatedTime < FixedDeltaTime) { return prepared; }
+	if (state->accumulatedTime < FixedDeltaTime)
+	{
+		// Kinematic 바디의 Hit은 스텝이 아니라 MoveBody에서 기록되므로 스텝이 없는 프레임에도 보낸다.
+		DispatchHits(*state);
+		return prepared;
+	}
 
 	do
 	{
@@ -562,11 +668,19 @@ std::optional<PhysicsBodyID> JoltPhysicsScene::AddBody(const PhysicsBodySettings
 		// 위쪽, 경사와 밀기 값은 CharacterVirtual 기본값을 쓴다. 위쪽 +Y는 엔진의 위쪽과 같다.
 		const JPH::Ref<JPH::CharacterVirtualSettings> virtualSettings = new JPH::CharacterVirtualSettings();
 		virtualSettings->mShape = shape;
+		// 다른 바디의 접촉과 겹침에 보이도록 같은 모양의 내부 바디를 둔다. Jolt가 잠들지 않게 만들고 옮길 때마다 따라 옮긴다.
+		virtualSettings->mInnerBodyShape = shape;
+		virtualSettings->mInnerBodyLayer = JoltObjectLayers::Kinematic;
 		const JPH::Ref<JPH::CharacterVirtual> virtualBody = new JPH::CharacterVirtual(
 			virtualSettings, JPH::RVec3(position.x, position.y, position.z), *rotation, 0, &state->physicsSystem);
+		const JPH::BodyID innerBodyID = virtualBody->GetInnerBodyID();
+		if (innerBodyID.IsInvalid()) { return std::nullopt; }
+		virtualBody->SetListener(&state->kinematicContactListener);
 
+		// 내부 바디도 일반 등록 목록에 넣어 기존 접촉 리스너와 겹침 처리가 콜라이더를 찾게 한다.
 		const PhysicsBodyID bodyID{ state->nextBodyID };
 		state->kinematicBodies.push_back(KinematicRegistration{ bodyID, virtualBody, collider });
+		state->bodies.push_back(BodyRegistration{ bodyID, innerBodyID, PhysicsBodyKind::Kinematic, collider });
 		++state->nextBodyID;
 		return bodyID;
 	}
@@ -610,15 +724,6 @@ std::optional<PhysicsBodyID> JoltPhysicsScene::AddBody(const PhysicsBodySettings
 
 void JoltPhysicsScene::RemoveBody(PhysicsBodyID bodyID, bool notifyEndOverlap)
 {
-	const auto kinematic = std::ranges::find(state->kinematicBodies, bodyID, &KinematicRegistration::bodyID);
-	if (kinematic != state->kinematicBodies.end())
-	{
-		// Kinematic 바디는 Jolt 바디가 아니라 겹침 쌍에 들어가지 않으므로 목록에서만 지운다.
-		*kinematic = state->kinematicBodies.back();
-		state->kinematicBodies.pop_back();
-		return;
-	}
-
 	const auto registration = std::ranges::find(state->bodies, bodyID, &BodyRegistration::bodyID);
 	if (registration == state->bodies.end()) { return; }
 
@@ -646,10 +751,23 @@ void JoltPhysicsScene::RemoveBody(PhysicsBodyID bodyID, bool notifyEndOverlap)
 		state->overlaps.pop_back();
 	}
 
-	JPH::BodyInterface& bodyInterface = state->physicsSystem.GetBodyInterface();
-	// 등록된 바디는 충돌 검색에서 먼저 빼야 DestroyBody로 해제할 수 있다.
-	bodyInterface.RemoveBody(joltBodyID);
-	bodyInterface.DestroyBody(joltBodyID);
+	if (registration->kind == PhysicsBodyKind::Kinematic)
+	{
+		// 내부 바디는 CharacterVirtual이 소유하므로 등록을 지워 CharacterVirtual과 함께 해제한다.
+		const auto kinematic = std::ranges::find(state->kinematicBodies, bodyID, &KinematicRegistration::bodyID);
+		if (kinematic != state->kinematicBodies.end())
+		{
+			*kinematic = state->kinematicBodies.back();
+			state->kinematicBodies.pop_back();
+		}
+	}
+	else
+	{
+		JPH::BodyInterface& bodyInterface = state->physicsSystem.GetBodyInterface();
+		// 등록된 바디는 충돌 검색에서 먼저 빼야 DestroyBody로 해제할 수 있다.
+		bodyInterface.RemoveBody(joltBodyID);
+		bodyInterface.DestroyBody(joltBodyID);
+	}
 	// 등록 순서는 사용 계약에 포함되지 않으므로 마지막 항목으로 빈 자리를 채운다.
 	*registration = state->bodies.back();
 	state->bodies.pop_back();
@@ -681,6 +799,8 @@ bool JoltPhysicsScene::SetBodyPose(PhysicsBodyID bodyID, const PhysicsBodyPose& 
 {
 	const auto registration = std::ranges::find(state->bodies, bodyID, &BodyRegistration::bodyID);
 	if (registration == state->bodies.end()) { return false; }
+	// 내부 바디만 옮기면 CharacterVirtual과 위치가 어긋난다. Kinematic 바디는 MoveBody로 옮긴다.
+	if (registration->kind == PhysicsBodyKind::Kinematic) { return false; }
 
 	constexpr float CmToMeters = 0.01f;
 	const Vector3 position = pose.positionCm * CmToMeters;

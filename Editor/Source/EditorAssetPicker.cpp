@@ -5,6 +5,8 @@
 #include "Core/Log.h"
 #include "Mesh/StaticMesh.h"
 #include "Paths.h"
+#include "Renderer/Material.h"
+#include "Texture/Texture2D.h"
 #include "Texture/TextureCube.h"
 
 #include <imgui.h>
@@ -42,6 +44,10 @@ namespace
 	std::vector<ModelFileEntry> modelFiles;
 	// 큐브 팝업에 보여 줄 .hdr 파일 경로다. 팝업을 열 때 다시 채운다.
 	std::vector<std::string> cubeFiles;
+	// 재질 팝업에 보여 줄 .material.json 파일 경로다. 팝업을 열 때 다시 채운다.
+	std::vector<std::string> materialFiles;
+	// 텍스처 팝업에 보여 줄 .png 파일 경로다. 팝업을 열 때 다시 채운다.
+	std::vector<std::string> textureFiles;
 
 	/** Game/Content와 Engine/Content 아래에서 이름이 extension(소문자, 점 포함)으로 끝나는 파일을 저장소 루트 기준 경로로 찾아 경로순으로 돌려준다. 읽지 못한 폴더는 로그를 남기고 건너뛴다. */
 	std::vector<std::string> FindContentFiles(std::string_view extension)
@@ -187,14 +193,184 @@ namespace
 		ImGui::EndPopup();
 		return changed;
 	}
+
+	/** glTF 파일 트리를 그리고, 펼친 파일의 재질(기본 재질은 마지막)을 고르면 그 재질을 반환한다. currentPath가 든 파일은 처음 열 때 펼친다. */
+	std::shared_ptr<const Material> DrawModelMaterialTree(std::string_view currentPath)
+	{
+		std::string_view currentFile;
+		const std::optional<std::pair<std::string_view, std::string_view>> split = Paths::SplitSubAssetPath(currentPath);
+		if (split.has_value()) { currentFile = split->first; }
+		const bool appearing = ImGui::IsWindowAppearing();
+
+		std::shared_ptr<const Material> chosen;
+		for (ModelFileEntry& file : modelFiles)
+		{
+			if (appearing && file.path == currentFile) { ImGui::SetNextItemOpen(true); }
+			if (!ImGui::TreeNode(file.path.c_str())) { continue; }
+
+			std::shared_ptr<const Model> model = file.model.lock();
+			if (model == nullptr && !file.loadFailed)
+			{
+				// 펼쳐서 보일 때만 불러온다. 실패 이유는 LoadModel이 로그로 남긴다.
+				model = AssetManager::Get().LoadModel(file.path);
+				file.model = model;
+				file.loadFailed = model == nullptr;
+			}
+
+			if (model == nullptr)
+			{
+				ImGui::TextDisabled("불러오지 못했습니다.");
+			}
+			else
+			{
+				// glTF 재질 목록 순서이고, 기본 재질이 있으면 마지막에 둔다.
+				std::vector<std::shared_ptr<const Material>> materials = model->materials;
+				if (model->defaultMaterial != nullptr) { materials.push_back(model->defaultMaterial); }
+
+				for (std::size_t index = 0; index < materials.size(); ++index)
+				{
+					const std::shared_ptr<const Material>& material = materials[index];
+					const std::string materialLabel = std::format("[{}] {}", index, material->GetName());
+					if (ImGui::Selectable(materialLabel.c_str(), material->GetPath() == currentPath)) { chosen = material; }
+				}
+			}
+
+			ImGui::TreePop();
+		}
+
+		return chosen;
+	}
+
+	/** 재질 칸을 버튼으로 그리고, 팝업에서 재질 파일이나 glTF 재질을 고르면 edited를 바꾸고 true를 반환한다. */
+	bool PickMaterial(AssetReference& edited)
+	{
+		const std::shared_ptr<const Asset>& current = edited.GetAsset();
+		const std::string label = current == nullptr ? std::string("없음") : std::format("{} ({})", current->GetName(), current->GetPath());
+
+		if (ImGui::Button(label.c_str(), ImVec2(-FLT_MIN, 0.0f)))
+		{
+			materialFiles = FindContentFiles(".material.json");
+			modelFiles.clear();
+			for (std::string& path : FindContentFiles(".gltf")) { modelFiles.push_back(ModelFileEntry{ std::move(path) }); }
+			ImGui::OpenPopup(PopupID);
+		}
+
+		// 목록이 길면 스크롤하도록 높이를 제한한다.
+		ImGui::SetNextWindowSizeConstraints(ImVec2(0.0f, 0.0f), ImVec2(FLT_MAX, 400.0f));
+		if (!ImGui::BeginPopup(PopupID)) { return false; }
+
+		bool changed = false;
+		// 덮어쓰기 해제다. 컴포넌트는 메시에 지정된 재질로 그린다.
+		if (ImGui::Selectable("없음 (메시 재질 사용)", current == nullptr))
+		{
+			edited = AssetReference(std::shared_ptr<const Material>());
+			changed = true;
+		}
+
+		ImGui::SeparatorText("재질 파일");
+		for (const std::string& path : materialFiles)
+		{
+			// 이미 지정된 파일을 다시 누르면 바꾸지 않는다.
+			const bool isCurrent = current != nullptr && current->GetPath() == path;
+			if (!ImGui::Selectable(path.c_str(), isCurrent) || isCurrent) { continue; }
+
+			// 고른 파일만 불러온다. 실패 이유는 LoadMaterial이 로그로 남긴다.
+			std::shared_ptr<const Material> material = AssetManager::Get().LoadMaterial(path);
+			if (material == nullptr) { continue; }
+			edited = AssetReference(std::move(material));
+			changed = true;
+		}
+
+		ImGui::SeparatorText("모델 재질");
+		// 현재 재질이 든 파일은 팝업을 처음 열 때 펼쳐 둔다.
+		if (std::shared_ptr<const Material> chosen = DrawModelMaterialTree(current != nullptr ? current->GetPath() : std::string_view()))
+		{
+			edited = AssetReference(std::move(chosen));
+			changed = true;
+		}
+
+		ImGui::EndPopup();
+		return changed;
+	}
 }
 
 bool PickAsset(AssetReference& edited)
 {
 	if (edited.GetType() == typeid(StaticMesh)) { return PickStaticMesh(edited); }
 	if (edited.GetType() == typeid(TextureCube)) { return PickTextureCube(edited); }
+	if (edited.GetType() == typeid(Material)) { return PickMaterial(edited); }
 
 	// 아직 고르는 창이 없는 타입은 지정 여부만 읽기 전용으로 보여 준다.
 	ImGui::TextDisabled("%s", edited.GetAsset() != nullptr ? "할당됨" : "없음");
 	return false;
+}
+
+bool PickBaseMaterial(std::string_view currentPath, std::optional<std::string>& outPath)
+{
+	const std::string label = currentPath.empty() ? std::string("없음") : std::string(currentPath);
+
+	if (ImGui::Button(label.c_str(), ImVec2(-FLT_MIN, 0.0f)))
+	{
+		modelFiles.clear();
+		for (std::string& path : FindContentFiles(".gltf")) { modelFiles.push_back(ModelFileEntry{ std::move(path) }); }
+		ImGui::OpenPopup(PopupID);
+	}
+
+	// 목록이 길면 스크롤하도록 높이를 제한한다.
+	ImGui::SetNextWindowSizeConstraints(ImVec2(0.0f, 0.0f), ImVec2(FLT_MAX, 400.0f));
+	if (!ImGui::BeginPopup(PopupID)) { return false; }
+
+	bool chosen = false;
+	if (ImGui::Selectable("없음 (기본값)", currentPath.empty()))
+	{
+		outPath.reset();
+		chosen = true;
+	}
+
+	// 재질 파일은 base로 걸 수 없으므로 glTF 재질만 보여 준다.
+	ImGui::SeparatorText("모델 재질");
+	if (const std::shared_ptr<const Material> material = DrawModelMaterialTree(currentPath))
+	{
+		outPath = material->GetPath();
+		chosen = true;
+	}
+
+	ImGui::EndPopup();
+	return chosen;
+}
+
+bool PickTextureFile(const Texture2D* current, std::optional<std::string>& outPath)
+{
+	// glTF ORM과 발광처럼 불러올 때 합쳐 만든 텍스처는 파일 경로가 없다.
+	const std::string label = current == nullptr ? std::string("없음") : current->GetPath().empty() ? std::string("(합성 텍스처)") : current->GetPath();
+
+	if (ImGui::Button(label.c_str(), ImVec2(-FLT_MIN, 0.0f)))
+	{
+		textureFiles = FindContentFiles(".png");
+		ImGui::OpenPopup(PopupID);
+	}
+
+	// 목록이 길면 스크롤하도록 높이를 제한한다.
+	ImGui::SetNextWindowSizeConstraints(ImVec2(0.0f, 0.0f), ImVec2(FLT_MAX, 400.0f));
+	if (!ImGui::BeginPopup(PopupID)) { return false; }
+
+	bool chosen = false;
+	if (ImGui::Selectable("base 값 사용"))
+	{
+		outPath.reset();
+		chosen = true;
+	}
+	ImGui::Separator();
+
+	for (const std::string& path : textureFiles)
+	{
+		// 이미 지정된 파일을 다시 누르면 바꾸지 않는다.
+		const bool isCurrent = current != nullptr && current->GetPath() == path;
+		if (!ImGui::Selectable(path.c_str(), isCurrent) || isCurrent) { continue; }
+		outPath = path;
+		chosen = true;
+	}
+
+	ImGui::EndPopup();
+	return chosen;
 }

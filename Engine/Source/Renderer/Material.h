@@ -58,6 +58,8 @@ struct MaterialParameters
 /**
  * 표면을 그리는 방법이다. 이름과 경로는 정체성이라 복사하지 않고, 값은 parameters에 있다.
  * 다른 재질을 만들 때는 parameters를 복사해 새 이름과 경로로 만든다.
+ * 쓰는 쪽은 const로 공유한다. 재질 파일로 만든 재질의 값은 AssetManager::ReloadMaterialFile이 메인 스레드에서 프레임 사이에 같은 객체 안에서 바꿀 수 있으므로,
+ * parameters에서 계산한 값을 프레임을 넘겨 들고 있지 않는다.
  */
 class Material : public Asset
 {

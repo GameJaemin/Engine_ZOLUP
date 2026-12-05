@@ -4,6 +4,8 @@
 #include "Core/Math/Vector3.h"
 #include "ObjectID.h"
 
+#include <imgui.h>
+
 #include <optional>
 #include <string>
 #include <vector>
@@ -26,6 +28,15 @@ struct ViewportSnapSetting
 {
 	bool isEnabled = false;
 	float step = 0.0f;
+};
+
+// 모든 뷰포트 창이 함께 쓰는 기즈모 모드와 스냅 설정이다.
+struct ViewportGizmoSettings
+{
+	ViewportGizmoMode mode = ViewportGizmoMode::Move;
+	ViewportSnapSetting moveSnap{ .step = 0.5f }; // 월드 단위
+	ViewportSnapSetting rotateSnap{ .step = 15.0f }; // 도
+	ViewportSnapSetting scaleSnap{ .step = 0.1f }; // 드래그 시작 크기에 대한 배율
 };
 
 struct ViewportPickClick
@@ -70,7 +81,8 @@ struct ViewportScaleDragStart
 class ViewportPanel
 {
 public:
-	ViewportPanel() = default;
+	/** index는 0부터인 창 번호다. 0번 창은 "Viewport", 나머지는 "Viewport 2"부터 이름이 붙는다. */
+	explicit ViewportPanel(int inIndex);
 	ViewportPanel(const ViewportPanel&) = delete;
 	ViewportPanel& operator=(const ViewportPanel&) = delete;
 	ViewportPanel(ViewportPanel&&) = delete;
@@ -91,8 +103,11 @@ public:
 	 * 이미지에서 프리팹 드롭이 확정되면 저장소 기준 UTF-8 상대 경로를 반환한다.
 	 * 이미지의 왼쪽 버튼은 놓을 때 판단한다. 끌기 기준을 넘지 않았으면 클릭(GetPickClick), 넘었으면 사각형(GetBoxSelect)을 남긴다.
 	 * visibility에서 숨긴 객체는 아이콘을 그리지 않으며 아이콘 클릭과 사각형 판정에도 넣지 않는다.
+	 * gizmoSettings는 모든 뷰포트 창이 함께 쓰며 이 창의 모드와 스냅 버튼이 바꾼다.
+	 * isOpen이 nullptr면 닫기 버튼이 없다. 있으면 닫기 버튼을 누른 프레임에 false가 된다.
 	 */
-	[[nodiscard]] std::optional<std::string> Draw(EditorViewport& viewport, EditorSelection& selection, const EditorVisibility& visibility, const World* world);
+	[[nodiscard]] std::optional<std::string> Draw(EditorViewport& viewport, ViewportGizmoSettings& gizmoSettings, bool* isOpen,
+		EditorSelection& selection, const EditorVisibility& visibility, const World* world);
 
 	/** 바로 앞 Draw에서 장면 이미지 위의 오른쪽 버튼 또는 휠 버튼 누름을 감지했고 기즈모를 조작 중이 아니면 true다. */
 	bool WasImageCameraPressed() const { return wasImageCameraPressed; }
@@ -106,15 +121,17 @@ public:
 	/** 바로 앞 Draw에서 기즈모로 선택 객체의 Transform을 바꿨으면 true다. Draw를 시작할 때 비운다. */
 	bool DidModifyWorld() const { return didModifyWorld; }
 
-public:
-	// 기본 도킹 배치와 창 생성에서 같은 이름을 사용한다.
-	static constexpr const char* WindowName = "Viewport";
+	/** 기본 도킹 배치와 창 생성에서 같은 이름을 사용한다. 이 패널보다 오래 쓰지 않는다. */
+	const char* GetWindowName() const { return windowName.c_str(); }
+
+	/** 창이 마지막으로 그려질 때 붙어 있던 도킹 칸이다. 떠 있는 창이거나 아직 그린 적이 없으면 0이다. */
+	ImGuiID GetDockID() const { return dockID; }
 
 private:
-	ViewportGizmoMode gizmoMode = ViewportGizmoMode::Move;
-	ViewportSnapSetting moveSnap{ .step = 0.5f }; // 월드 단위
-	ViewportSnapSetting rotateSnap{ .step = 15.0f }; // 도
-	ViewportSnapSetting scaleSnap{ .step = 0.1f }; // 드래그 시작 크기에 대한 배율
+	std::string windowName;
+	ImGuiID dockID = 0;
+	// 0부터인 창 번호다. 기즈모 ID에 섞어 같은 객체의 기즈모를 여러 창에 그려도 겹치지 않게 한다.
+	int index = 0;
 	// 현재 Scale 드래그의 객체별 기준값이다. 다음 드래그를 시작할 때 다시 채운다.
 	std::vector<ViewportScaleDragStart> scaleDragStarts;
 	bool wasImageCameraPressed = false;

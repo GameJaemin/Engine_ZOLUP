@@ -102,6 +102,22 @@ bool ColliderComponent::SyncStaticBody()
 		return true;
 	}
 
+	if (UsesKinematicBody())
+	{
+		const PhysicsBodySettings settings = MakeBodySettings(owner->GetComponent<TransformComponent>()->GetWorldTransform());
+		// 위치와 회전은 MoveKinematicBody가 매번 넣으므로 모양이 같으면 다시 만들지 않는다. 실패한 모양도 다시 시도하지 않는다.
+		if (lastStaticBodySettings.has_value() && IsSameShape(lastStaticBodySettings->shape, settings.shape)) { return true; }
+
+		UnregisterStaticBody();
+		lastStaticBodySettings = settings;
+		const std::optional<PhysicsBodyID> bodyID = registeredPhysicsScene->AddBody(settings, PhysicsBodyKind::Kinematic, this);
+		if (!bodyID.has_value()) { return false; }
+
+		registeredBodyID = bodyID;
+		registeredBodyKind = PhysicsBodyKind::Kinematic;
+		return true;
+	}
+
 	const CollisionResponse strongest = GetStrongestResponse();
 	if (strongest == CollisionResponse::Ignore)
 	{
@@ -184,6 +200,26 @@ void ColliderComponent::ApplyPhysicsPose(const PhysicsBodyPose& pose)
 	transform.position = pose.positionCm;
 	transform.rotation = pose.rotation;
 	component->SetTransform(transform);
+}
+
+std::optional<PhysicsMoveResult> ColliderComponent::MoveKinematicBody(const Vector3& velocityCmPerSecond, float deltaTime, const PhysicsMoveSettings& settings)
+{
+	GameObject* owner = GetGameObject();
+	// 바디의 월드 위치는 루트 객체의 Transform에 직접 쓸 수 있다.
+	if (owner == nullptr || owner->IsPendingDestroy() || owner->GetParent() != nullptr) { return std::nullopt; }
+	// 게임의 Tick은 물리 갱신의 바디 준비보다 먼저 돌므로 첫 이동 전에 바디를 만든다.
+	if (!registeredBodyID.has_value()) { (void)SyncStaticBody(); }
+	if (!registeredBodyID.has_value() || registeredBodyKind != PhysicsBodyKind::Kinematic) { return std::nullopt; }
+
+	TransformComponent* component = owner->GetComponent<TransformComponent>();
+	Transform transform = component->GetTransform();
+	const std::optional<PhysicsMoveResult> result = registeredPhysicsScene->MoveBody(*registeredBodyID,
+		PhysicsBodyPose{ transform.position, transform.rotation }, velocityCmPerSecond, deltaTime, settings);
+	if (!result.has_value()) { return std::nullopt; }
+
+	transform.position = result->positionCm;
+	component->SetTransform(transform);
+	return result;
 }
 
 PhysicsBodySettings ColliderComponent::MakeBodySettings(const Transform& bodyTransform) const

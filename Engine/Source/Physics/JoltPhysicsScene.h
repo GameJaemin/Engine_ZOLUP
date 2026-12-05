@@ -20,7 +20,9 @@ enum class PhysicsBodyKind : unsigned char
 	Dynamic,
 	// 막지 않고 겹침만 감지한다. 멈춰서 잠든 바디도 계속 감지한다.
 	Sensor,
-	// 코드가 MoveBody로 옮기고 다른 바디에 막히며 동적 바디를 민다. Jolt 키네마틱 바디가 아니라 CharacterVirtual로 구현한다.
+	// 코드가 MoveBody로 옮기고 응답이 Block인 바디에만 막히며 동적 바디를 민다. 겹침은 같은 모양의 내부 바디로 알린다.
+	// Hit은 MoveBody에서 부딪힌 접촉과 내부 바디에 닿은 동적 바디로 기록해 다음 Update 끝에 보낸다.
+	// Jolt 키네마틱 바디가 아니라 CharacterVirtual로 구현한다.
 	Kinematic
 };
 
@@ -146,7 +148,7 @@ public:
 
 	/**
 	 * 바디를 주어진 월드 위치와 회전으로 바로 옮긴다. 모양은 바꾸지 않는다.
-	 * 이 씬에 등록된 바디가 없거나 값이 유효하지 않으면 옮기지 않고 false다.
+	 * 이 씬에 등록된 바디가 없거나 Kinematic 바디이거나 값이 유효하지 않으면 옮기지 않고 false다.
 	 */
 	bool SetBodyPose(PhysicsBodyID bodyID, const PhysicsBodyPose& pose);
 

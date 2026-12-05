@@ -17,6 +17,8 @@ namespace
 	// 직교 줌으로 조절할 수 있는 세로 범위의 최솟값과 최댓값(cm)이다.
 	constexpr float MinOrthographicHeight = 1.0f;
 	constexpr float MaxOrthographicHeight = 100000.0f;
+	// 직교 평행 이동이 panDistancePerUnit 그대로의 속도가 되는 세로 범위(cm)다. EditorCamera의 기본 직교 높이와 같다.
+	constexpr float ReferenceOrthographicHeight = 1000.0f;
 
 	/** 이번 프레임에 button을 새로 눌렀으면 true다. 누른 프레임의 Raw 이동량에는 누르기 전 이동량이 섞일 수 있다. */
 	bool WasPressedThisFrame(const InputState& input, Key button)
@@ -60,7 +62,8 @@ namespace
 	/** 이번 프레임의 Raw 이동량으로 카메라의 오른쪽과 위쪽 방향 평행 이동을 계산한다. 카메라가 마우스를 따라간다. */
 	Vector3 CalculatePanDelta(const InputState& input, const Vector3& right, const Vector3& up, float panDistancePerUnit)
 	{
-		if (WasPressedThisFrame(input, Key::MouseMiddle)) { return {}; }
+		// 직교 투영은 오른쪽 버튼으로도 평행 이동하므로 두 버튼 모두 누른 프레임을 거른다.
+		if (WasPressedThisFrame(input, Key::MouseMiddle) || WasPressedThisFrame(input, Key::MouseRight)) { return {}; }
 
 		// Raw 이동량의 y는 아래가 양수이므로 위쪽 방향에는 부호를 뒤집는다.
 		const RawMouseDelta mouseDelta = input.GetRawMouseDelta();
@@ -70,13 +73,16 @@ namespace
 
 void EditorCameraController::Update(EditorCamera& camera, const InputState& input, float deltaTime, bool allowDrag, bool allowWheel) const
 {
-	// 두 버튼을 함께 누르면 회전이 우선이다.
-	const bool isLooking = allowDrag && input.IsKeyDown(Key::MouseRight);
-	const bool isPanning = allowDrag && !isLooking && input.IsKeyDown(Key::MouseMiddle);
+	const CameraViewInfo view = camera.GetCameraViewInfo();
+	// 직교 뷰는 정해진 방향을 유지해야 하므로 오른쪽 드래그도 회전 대신 평행 이동으로 쓴다.
+	const bool isOrthographic = view.projectionMode == CameraProjectionMode::Orthographic;
+	const bool isRightDown = allowDrag && input.IsKeyDown(Key::MouseRight);
+	// 원근에서 두 버튼을 함께 누르면 회전이 우선이다.
+	const bool isLooking = isRightDown && !isOrthographic;
+	const bool isPanning = allowDrag && !isLooking && (input.IsKeyDown(Key::MouseMiddle) || isRightDown);
 	const float wheelDelta = allowWheel ? input.GetMouseWheelDelta() : 0.0f;
 	if (!isLooking && !isPanning && wheelDelta == 0.0f) { return; }
 
-	const CameraViewInfo view = camera.GetCameraViewInfo();
 	std::optional<Quaternion> lookRotation;
 	if (isLooking)
 	{
@@ -95,7 +101,9 @@ void EditorCameraController::Update(EditorCamera& camera, const InputState& inpu
 	if (isPanning)
 	{
 		const Vector3 up{ rotation.m[1][0], rotation.m[1][1], rotation.m[1][2] };
-		positionDelta += CalculatePanDelta(input, right, up, panDistancePerUnit);
+		// 직교 뷰는 보이는 세로 범위에 비례해 움직여, 축소할수록 같은 드래그로 더 멀리 간다.
+		const float panScale = isOrthographic ? view.orthographicHeight / ReferenceOrthographicHeight : 1.0f;
+		positionDelta += CalculatePanDelta(input, right, up, panDistancePerUnit * panScale);
 	}
 
 	if (wheelDelta != 0.0f)

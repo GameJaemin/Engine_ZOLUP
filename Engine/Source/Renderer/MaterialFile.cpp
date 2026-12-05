@@ -2,6 +2,7 @@
 
 #include "Core/FileHelper.h"
 #include "Core/Log.h"
+#include "Scene/SnapshotJson.h"
 
 #include "rapidjson/document.h"
 #include "rapidjson/error/en.h"
@@ -145,4 +146,46 @@ bool ReadMaterialFileDefinition(const std::filesystem::path& absolutePath, Mater
 
 	outDefinition = std::move(definition);
 	return true;
+}
+
+bool WriteMaterialFileDefinition(const std::filesystem::path& absolutePath, const MaterialFileDefinition& definition)
+{
+	rapidjson::Document document(rapidjson::kObjectType);
+	rapidjson::Document::AllocatorType& allocator = document.GetAllocator();
+
+	// 읽는 쪽과 같은 이름과 순서로 값이 있는 항목만 쓴다.
+	const auto addString = [&document, &allocator](const char* name, const std::optional<std::string>& value)
+	{
+		if (!value.has_value()) { return; }
+		document.AddMember(rapidjson::StringRef(name), rapidjson::Value(value->c_str(), static_cast<rapidjson::SizeType>(value->size()), allocator), allocator);
+	};
+	const auto addFloat = [&document, &allocator](const char* name, const std::optional<float>& value)
+	{
+		if (!value.has_value()) { return; }
+		document.AddMember(rapidjson::StringRef(name), rapidjson::Value(ToJsonNumber(*value)), allocator);
+	};
+
+	addString("base", definition.basePath);
+	addString("baseColorTexture", definition.baseColorTexturePath);
+	addString("normalTexture", definition.normalTexturePath);
+	addString("ormTexture", definition.ormTexturePath);
+	addString("emissiveTexture", definition.emissiveTexturePath);
+	addString("pixelShader", definition.pixelShaderPath);
+	if (definition.baseColor.has_value())
+	{
+		rapidjson::Value color(rapidjson::kArrayType);
+		color.PushBack(ToJsonNumber(definition.baseColor->x), allocator).PushBack(ToJsonNumber(definition.baseColor->y), allocator).PushBack(ToJsonNumber(definition.baseColor->z), allocator);
+		document.AddMember("baseColor", color, allocator);
+	}
+	if (definition.alphaMode.has_value())
+	{
+		const char* modeText = *definition.alphaMode == MaterialAlphaMode::Blend ? "Blend" : "Opaque";
+		document.AddMember("alphaMode", rapidjson::StringRef(modeText), allocator);
+	}
+	addFloat("baseColorAlpha", definition.baseColorAlpha);
+	addFloat("roughness", definition.roughness);
+	addFloat("metallic", definition.metallic);
+
+	// 실패 이유는 WriteJsonFile이 남긴다.
+	return WriteJsonFile(absolutePath, document, PathToText(absolutePath));
 }

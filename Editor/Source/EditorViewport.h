@@ -9,17 +9,39 @@
 
 #include <cstdint>
 #include <optional>
+#include <string>
 
 class EditorSelection;
 class EditorVisibility;
 class InputState;
 
+/** 장면 패널이 보여 주는 시점 종류다. Perspective 외에는 직교 투영으로 월드 축을 따라 본다. */
+enum class EditorViewType : unsigned char
+{
+	Perspective,
+	// -Y 방향을 내려다본다. 화면 위쪽이 +Z다.
+	Top,
+	// +Y 방향을 올려다본다.
+	Bottom,
+	// -Z 방향을 본다. +Z를 향한 면이 보인다.
+	Front,
+	// +Z 방향을 본다.
+	Back,
+	// -X 방향(왼쪽)을 바라본다. Unreal의 Left 뷰와 같은 기준이다.
+	Left,
+	// +X 방향(오른쪽)을 바라본다. Unreal의 Right 뷰와 같은 기준이다.
+	Right
+};
+
 /** 에디터의 장면 패널에 World를 에디터 카메라로 보여 주는 뷰포트다. */
 class EditorViewport final : public Viewport
 {
 public:
-	/** 자기 렌더 타깃을 출력 대상으로 지정한다. inSelection과 inVisibility는 이 뷰포트보다 오래 살아야 한다. */
-	EditorViewport(const EditorSelection& inSelection, const EditorVisibility& inVisibility);
+	/**
+	 * 자기 렌더 타깃을 출력 대상으로 지정한다. inSelection과 inVisibility는 이 뷰포트보다 오래 살아야 한다.
+	 * index는 0부터인 창 번호이며 렌더 타깃 등록 이름을 창마다 다르게 만든다.
+	 */
+	EditorViewport(const EditorSelection& inSelection, const EditorVisibility& inVisibility, int index);
 
 	/** 패널이 이번 프레임에 렌더 타깃을 준비했을 때만 에디터 카메라, 선택 외곽선 및 에디터 숨김 객체로 채운다. */
 	bool BuildSceneView(SceneView& view) override;
@@ -49,6 +71,12 @@ public:
 	 * 실제 이동은 이후의 UpdateCamera가 진행한다. 직교 투영의 세로 범위는 바로 바꾼다.
 	 */
 	void FocusOn(const AABB& bounds);
+	/**
+	 * 직교 뷰로 바꾸면 보던 중심을 유지한 채 정해진 방향을 보고, Perspective로 돌아오면
+	 * 원근일 때 마지막 위치와 회전을 되살린다. 진행 중인 FocusOn 이동은 취소한다.
+	 */
+	void SetViewType(EditorViewType newViewType);
+	EditorViewType GetViewType() const { return viewType; }
 
 private:
 	struct FocusTransition
@@ -67,6 +95,11 @@ private:
 	// FocusOn이 시작한 이동이다. 도착하거나 카메라 조작을 시작하면 비운다.
 	std::optional<FocusTransition> focusTransition;
 
+	EditorViewType viewType = EditorViewType::Perspective;
+	// 원근에서 직교로 바꾸기 직전의 위치와 회전이다. viewType이 Perspective가 아닐 때만 의미가 있다.
+	Vector3 savedPerspectivePosition;
+	Quaternion savedPerspectiveRotation;
+
 	// 이번 입력 갱신에서 받은 오른쪽 버튼 또는 휠 버튼 누름을 같은 프레임의 이미지 클릭과 대조한다.
 	bool hasViewportCameraPress = false;
 	// 장면 이미지 위에서 두 버튼 중 하나를 누른 뒤 둘 다 뗄 때까지 카메라 입력을 허용한다.
@@ -77,6 +110,8 @@ public:
 	void ResetPanelFrameState();
 	/** 패널이 그릴 때마다 포커스를 가졌는지 알린다. */
 	void SetPanelFocused(bool focused) { isPanelFocused = focused; }
+	/** 패널이 이번 프레임에 그릴 때 포커스를 가졌으면 true다. ResetPanelFrameState가 비운다. */
+	bool IsPanelFocused() const { return isPanelFocused; }
 	/** 패널이 그릴 때마다 마우스가 장면 이미지 위에 있어 휠을 받을 수 있는지 알린다. */
 	void SetImageHovered(bool hovered) { isImageHovered = hovered; }
 	/** DataHub 초기화 후 양수인 픽셀 크기로 호출한다. true는 준비 요청 접수를 뜻한다. */
@@ -85,8 +120,8 @@ public:
 	bool ShutdownRenderTarget();
 
 private:
-	// 현재 단일 에디터 뷰포트가 사용하는 등록 이름이다.
-	static constexpr const wchar_t* RenderTargetName = L"Editor.SceneViewport";
+	// 렌더 타깃 등록 이름이다. 창 번호를 붙여 창끼리 겹치지 않게 한다.
+	std::wstring renderTargetName;
 
 	// 기반 Viewport의 출력 대상으로 지정한 렌더 타깃이다.
 	TextureRenderTarget2D renderTarget;
