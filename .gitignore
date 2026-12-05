@@ -8,3 +8,6 @@
 
 # 에디터의 로컬 패널 배치
 /Saved/Editor/imgui.ini
+
+# 콘텐츠 브라우저의 개인 폴더 색
+/Saved/Editor/ContentBrowserFolderColors.txt

@@ -141,6 +141,21 @@ private:
 	void PrepareThumbnail(const ContentBrowserEntry& entry, Thumbnail& thumbnail) const;
 	void ClearThumbnails();
 
+	/** Saved/Editor/ContentBrowserFolderColors.txt를 읽어 folderColors를 교체한다. 파일이 없으면 빈 표가 되고, 잘못된 줄은 경고 후 건너뛴다. */
+	void LoadFolderColors();
+
+	/** 저장소 기준 UTF-8 상대 경로의 폴더에 지정한 색을 IM_COL32 배치로 반환한다. 지정하지 않았으면 nullopt다. */
+	std::optional<std::uint32_t> FindFolderColor(std::string_view relativePath) const;
+
+	/** folderColors 전체를 설정 파일에 쓴다. 폴더가 없으면 만든다. 실패하면 경고를 남기고 false를 반환한다. */
+	bool SaveFolderColors() const;
+
+	/**
+	 * 바로 앞 ImGui 항목을 우클릭하면 여는 폴더 색 메뉴다.
+	 * 색상 선택기를 끄는 동안 색을 바로 바꾸고, 편집을 마치거나 색을 지우면 파일에 저장한다.
+	 */
+	void DrawFolderColorMenu(std::string_view relativePath);
+
 	/** 저장소 기준 UTF-8 상대 경로의 파일을 검사한다. 부모 폴더가 Content 안이고 링크가 아닌 일반 파일일 때만 성공하며 outFile을 갱신한다. */
 	bool ResolveFile(std::string_view relativePath, std::filesystem::path& outFile, std::error_code& outError) const;
 
@@ -387,6 +402,9 @@ private:
 	// 키는 Paths::MakeAssetKey로 만든 저장소 기준 상대 경로다.
 	// 캐시에 없으면 미조회 상태이며, 있으면 성공 또는 실패 결과를 보관한다.
 	std::unordered_map<std::string, ContentBrowserDirectoryCache> directoryCache;
+
+	// 키는 끝의 /를 뺀 MakeAssetKey 폴더 경로, 값은 파일과 같은 0xRRGGBB 색이다. 없으면 기본 글자색으로 그린다.
+	std::unordered_map<std::string, std::uint32_t> folderColors;
 
 	// 빈 텍스처 이름은 파일 읽기 또는 등록 실패를 뜻하며, 새로고침 시 다시 시도한다.
 	std::unordered_map<std::string, Thumbnail> thumbnails;
