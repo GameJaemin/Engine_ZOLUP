@@ -18,6 +18,8 @@ public:
 	bool authored=false,customVisual=false,breakable=true;
 	float interactionRadius=330;
 	int initialUses=1;
+	int exitMask = 15;
+	bool entrySideOnly = false;
 	Vector3 interactionPosition,authoredExit;
 	std::size_t obstacleIndex = 0;
 

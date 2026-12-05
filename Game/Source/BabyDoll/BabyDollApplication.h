@@ -12,6 +12,7 @@
 #include "BabyDollAudioSystem.h"
 #include "CharacterContent.h"
 #include "ContextWorld.h"
+#include "LevelScenario.h"
 
 #include "IApplication.h"
 #include "ObjectID.h"
@@ -48,6 +49,7 @@ class ObjectSoundComponent;
 class StitchVisualComponent;
 class CheckpointWriter;
 struct ContentSceneState;
+struct ContentGameplayBinding;
 struct ImGuiViewport;
 struct BabyDollOnline;
 struct BabyDollOnlineLaunch;
@@ -85,6 +87,7 @@ struct PrototypeCheckpoint
 	std::string contentRevision;
 	std::string checkpointID;
 	std::string v4State;
+	std::string scenarioState;
 	float facingYaw = 0.0f;
 	std::vector<ContentGameplaySnapshot> gameplay;
 };
@@ -94,6 +97,8 @@ class BabyDollApplication final : public IApplication
 {
 	friend class PrototypeMapComponent;
 	friend struct PrototypeMapTests;
+	friend struct LevelScenarioTests;
+	friend struct LevelScenarioFlowTests;
 public:
 	// 게임 규칙의 고정 시뮬레이션 간격이다. 온라인 두 PC도 이 틱 단위로 맞춘다.
 	static constexpr float SimulationStep = 1.0f / 120.0f;
@@ -112,6 +117,8 @@ private:
 	// 온라인 협동(LAN). BabyDollOnline.cpp에 구현한다. online이 없으면 기존 로컬 플레이 그대로다.
 	void ApplyConfiguredOnlineLaunch();
 	void SendV4OnlineState();
+	std::vector<std::uint8_t> CaptureScenarioOnline() const;
+	bool ApplyScenarioOnline(const std::vector<std::uint8_t>& bytes, std::uint64_t hash);
 	std::vector<std::uint8_t> CaptureV4OnlineCore() const;
 	bool ApplyV4OnlineState(const std::vector<std::uint8_t>& state, std::uint64_t expectedHash);
 	void RunV4OnlineScenario();
@@ -166,6 +173,7 @@ private:
 	void LeaveTable(bool forced);
 	void ApplyTableVisuals();
 	void DrawHud();
+	void DrawHidingExits();
 	void DrawPanelContents();
 	void DrawDiagnosticsContents();
 	void DrawRearView();
@@ -209,6 +217,22 @@ private:
 	ContextWorld world;
 	PrototypeConfig config;
 	std::unique_ptr<BabyDollV4> v4;
+	bool levelScenarioEnabled = false;
+	std::unique_ptr<LevelScenario> levelScenario;
+	GameObject* scenarioAssistVisual = nullptr;
+	bool InitializeScenario();
+	bool StepScenario(PrototypeCommand& command, float dt);
+	void ScenarioEvent(const std::string& event, const std::string& target = "");
+	bool ScenarioCondition(const std::string& expression) const;
+	bool ScenarioContains(const ContentItem& item, const Vector3& point) const;
+	ContentGameplayBinding* ScenarioBinding(const std::string& id);
+	bool UseScenarioInteraction(ContentGameplayBinding& binding);
+	bool UseScenarioDoor(ContentGameplayBinding& binding, float dt);
+	bool DropScenarioItem();
+	void ScenarioBreak(const std::string& id);
+	void RefreshScenarioVisuals();
+	void DrawScenario();
+	void PresentScenarioCamera();
 	bool InitializeV4();
 	void StepV4(float dt);
 	void PresentV4(float dt);

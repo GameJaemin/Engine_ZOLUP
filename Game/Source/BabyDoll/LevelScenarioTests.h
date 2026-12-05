@@ -1,0 +1,514 @@
+#pragma once
+#include "LevelScenario.h"
+#include "PrototypeMapTests.h"
+#include <fstream>
+
+struct LevelScenarioTests final : IApplication {
+  Engine *engine = nullptr;
+  WorldContext *edit = nullptr, *play = nullptr;
+  EditorSelection selection;
+  EditorVisibility visibility;
+  std::unique_ptr<EditorWorldSession> editor;
+  TextureRenderTarget2D target;
+  bool done = false;
+  int captureFrame = 0;
+  bool imageWritten = false;
+  bool UsesGui() const noexcept override { return true; }
+  static void Check(bool ok, const char *label) {
+    std::printf("[%s] %s\n", ok ? "PASS" : "FAIL", label);
+    std::fflush(stdout);
+    if (!ok)
+      throw std::runtime_error(label);
+  }
+  static int Rules() {
+    PrototypeInputAdapter adapter;
+    InputState keys;
+    PlayerMoveComponent walker;
+    GameplaySpace floor;
+    PrototypeConfig tuning;
+    tuning.maxSpeed = 400;
+    walker.Reset({});
+    keys.PressKey(Key::W);
+    Check(adapter.Read(keys).command.feet.empty(),
+          "W alone is not a foot input in the authored co-op controls");
+    keys.ReleaseAllKeys();
+    keys.ClearFrameEvents();
+    for (int foot : {0, 1, 0, 1}) {
+      keys.ClearFrameEvents();
+      auto key = foot == 0 ? Key::S : Key::Period;
+      keys.PressKey(key);
+      auto frame = adapter.Read(keys);
+      Check(frame.command.feet == std::vector<int>{foot},
+            "hardware S / period maps to the expected foot");
+      walker.Step(frame.command, 90, 1.f / 120, tuning, floor, false);
+      keys.ReleaseKey(key);
+      for (int n = 0; n < 35; ++n)
+        walker.Step({}, 90, 1.f / 120, tuning, floor, false);
+    }
+    Check(walker.GetPosition().x > 100,
+          "alternating actual mapped keys moves the player toward the exit");
+    keys.ClearFrameEvents();
+    keys.PressKey(Key::D);
+    Check(adapter.Read(keys, true).command.feet == std::vector<int>{1},
+          "single player uses D for the right foot");
+    GameplaySpace corner;
+    corner.baseGroundEnabled = false;
+    corner.groundPatches.push_back({{-100, 0, -100}, {100, 0, 100}, 0, 0, 0});
+    corner.obstacles.push_back({{4, 0, 0}, {5, 100, 1}});
+    Check(!corner.CanTraverse({-10, 0, 1.5f}, {10, 0, 1.5f}, 1, 120),
+          "flat path sweep catches a wall corner between floor samples");
+    corner.obstacles = {{{0, 0, 0}, {1, 100, 1}}};
+    Check(corner.CanTraverse({-1, 0, 1.9f}, {-.9f, 0, 2}, 1.1f, 120),
+          "round character can clear a corner rejected by a square expansion");
+    GameplaySpace attach;
+    attach.baseGroundEnabled = false;
+    attach.halfWidth = attach.halfDepth = 100;
+    attach.navigationCell = 20;
+    attach.groundPatches.push_back({{-100, 0, -100}, {100, 0, 100}, 0, 0, 0});
+    attach.obstacles.push_back({{5, 0, -100}, {6, 320, 100}});
+    const auto attached = attach.FindPath({9, 0, 0}, {60, 0, 0}, 1, 120);
+    Check(!attached.empty() &&
+              attach.CanTraverse({9, 0, 0}, attached.front(), 1, 120),
+          "navigation connects origin to a reachable cell rather than across a "
+          "wall");
+    LevelScenario source;
+    source.chapter = 2;
+    source.stage = 17;
+    source.flags["power"] = true;
+    source.flags["card2"] = true;
+    source.fired.insert("TRG02_01");
+    source.shutters["doll.shutter"] = {true, false, 1.2f};
+    source.runs.push_back({"test", {"wait|2", "flag|done|1"}, 1, 1, false});
+    source.lures.push_back({"radio", 1, .3f, 2, true});
+    source.mini.mode = "convpanel";
+    source.mini.Start(10);
+    LevelScenario restored;
+    Check(restored.Decode(source.Encode()), "scenario snapshot decodes");
+    Check(restored.Encode() == source.Encode(),
+          "scenario state, running sequence, lure and random wiring roundtrip "
+          "exactly");
+    Check(!restored.Decode("{}"), "malformed scenario snapshot rejected");
+    Check(restored.flags["power"], "failed decode preserves existing state");
+    LevelDesign::MiniGame m;
+    Check(m.Input(0, 10) == 0 && m.running && m.index == 0,
+          "first foot starts and does not fill an answer");
+    for (int i = 0; i < 3; ++i) {
+      if (!m.running)
+        m.Start(10);
+      int result = m.Input(1 - m.colors[m.permutation[m.index]], 10);
+      Check(result == (i == 2 ? -2 : -1),
+            "third wrong answer produces alarm and resets count");
+    }
+    m.Start(10);
+    for (int i = 0; i < 5; ++i) {
+      int result = m.Input(m.colors[m.permutation[m.index]], 10);
+      Check(result == (i == 4 ? 1 : 0),
+            "five traced colors solve the belt puzzle");
+    }
+    m = {};
+    m.marker = .5f;
+    m.target = .5f;
+    for (int i = 0; i < 5; ++i) {
+      m.marker = m.target;
+      Check(m.Press(), "generator accepts correctly timed input");
+    }
+    Check(m.successes == 5, "five timings fill the generator");
+    return 0;
+  }
+  bool OnInitialize(Engine &e) override {
+    engine = &e;
+    PrototypeMap::host = &e;
+    edit = &e.CreateWorldContext();
+    play = &e.CreateWorldContext();
+    editor = std::make_unique<EditorWorldSession>(*edit, *play);
+    auto hidden = std::make_unique<EditorViewport>(selection, visibility, 0);
+    hidden->SetWorldContext(play);
+    e.AddViewport(std::move(hidden));
+    Check(target.Initialize(L"BabyDoll.LevelScenario.Tests", 1280, 720),
+          "render target");
+    auto viewport = std::make_unique<PrototypeMapViewport>();
+    viewport->SetRenderTarget(&target);
+    e.AddViewport(std::move(viewport));
+    std::filesystem::path path;
+    Check(Paths::GetAbsolutePath("Game/Content/Maps/Map_Prototype.level.json",
+                                 path),
+          "scenario map path");
+    Check(editor->OpenLevel(path, selection),
+          "stock editor loads authored 1F and B1F map");
+    Check(editor->StartPlay(selection),
+          "stock editor clones scenario map for Play");
+    return true;
+  }
+  void OnUpdate(const InputState &, float) override {
+    if (done)
+      return;
+    auto *c = PrototypeMap::active;
+    if (!c)
+      return;
+    c->Prepare();
+    if (!c->IsReady())
+      throw std::runtime_error("Scenario Play initialization failed");
+    auto &a = *c->GetSession();
+    a.paused = true;
+    auto &s = *a.levelScenario;
+    if (captureFrame < 12) {
+      ++captureFrame;
+      a.Present(1);
+      a.PresentScenarioCamera();
+      if (captureFrame == 6) {
+        Hakko::DataHub::RTB_ReadbackTexture request{};
+        request.texId = c->GetRenderTarget().FindTextureID();
+        Hakko::DataHub::SendRTB(request);
+      }
+      for (auto &result : Hakko::DataHub::ReadbackResultList)
+        if (result.texId == c->GetRenderTarget().FindTextureID() &&
+            result.rawData.size() == 1280 * 720 * 4) {
+          std::filesystem::path out;
+          Paths::GetAbsolutePath("Intermediate/LevelScenario_Start.rgba", out);
+          std::ofstream f(out, std::ios::binary);
+          f.write(reinterpret_cast<const char *>(result.rawData.data()),
+                  result.rawData.size());
+          imageWritten = true;
+        }
+      return;
+    }
+    Check(imageWritten, "authored level renders through native SceneCapture2D");
+    Check((a.camera->GetGameObject()
+               ->GetComponent<TransformComponent>()
+               ->GetPosition() -
+           (a.player->GetPosition() + Vector3{0, 160, 0}))
+                  .Length() > 100,
+          "start camera keeps clear of storage shelves and player");
+    Check(a.levelScenarioEnabled && !a.v4 &&
+              a.contentScene->document.independent,
+          "scenario uses independent native map and existing game session");
+    Check(a.audio.GetCueCount() >= 20,
+          "audio catalog loads including radio loops and door knock");
+    auto *cabinet = s.Find("L1:e7l2ooiqoed2e");
+    auto center = cabinet->transform.position;
+    center.y = 0;
+    Check(!a.space.IsFree(center, a.config.playerRadius, a.config.playerHeight),
+          "cabinet cannot be bypassed by ordinary walking");
+    Check(s.authored.size() > 350,
+          "source rooms, props and editable triggers imported");
+    Check(!a.monsterPlaced, "1F creature hidden before pamphlet closes");
+    // Validate source geometry separately from quest locks, using real floors.
+    {
+      GameplaySpace routeSpace = a.space;
+      routeSpace.halfWidth = 2200;
+      routeSpace.halfDepth = 1800;
+      for (auto &b : a.contentScene->gameplay)
+        if (b.door || b.item.designID == "barricade" ||
+            b.item.designID == "break.table")
+          if (b.obstacle < routeSpace.obstacles.size())
+            routeSpace.obstacles[b.obstacle].enabled = false;
+      const auto reachable = [&](Vector3 start, const char *id, float floor) {
+        const auto *target = s.Find(id);
+        Check(target != nullptr, "route target exists");
+        auto goal = target->transform.position;
+        goal.y = floor;
+        auto path = routeSpace.FindPath(start, goal, a.config.playerRadius,
+                                        a.config.playerHeight);
+        const bool ok = !path.empty() && (path.back() - goal).Length() <=
+                                             target->interactionRadius + 20;
+        if (!ok)
+          std::printf("Unreachable authored route: %s\n", id);
+        Check(ok, id);
+        return path.back();
+      };
+      auto p = reachable(a.player->GetPosition(), "TRG01_02", 0);
+      p = reachable(p, "pamphlet", 0);
+      p = reachable(p, "toilet.m", 0);
+      p = reachable(p, "L1:nkdmkvfuzi481", 0);
+      p = reachable(p, "staff.lever", 0);
+      reachable(p, "stairs.door", 0);
+      p = s.Find("b1.landing")->transform.position;
+      p = reachable(p, "connector.slot", -1280);
+      p = reachable(p, "shutter.panel", -1280);
+      p = reachable(p, "generator", -1280);
+      reachable(p, "belt.panel", -1280);
+    }
+    const auto tick = [&](float seconds) {
+      for (int i = 0; i < int(seconds * 120) + 1; ++i) {
+        PrototypeCommand cmd;
+        a.StepScenario(cmd, 1.f / 120);
+      }
+    };
+    tick(9.2f);
+    Check(s.fired.contains("TRG01_01") && s.cut <= 0,
+          "nine second intro finishes once");
+    {
+      // Reproduce the user's first-room question with actual mapped foot keys,
+      // the saved spawn, live collisions and the already-open source curtain.
+      const auto *curtain = s.Find("L1:ul10we2moal6m");
+      Check(curtain != nullptr, "starting curtain is authored");
+      InputState hardware;
+      for (int frame = 0; frame < 480 && !s.fired.contains("TRG01_02");
+           ++frame) {
+        hardware.ClearFrameEvents();
+        hardware.ReleaseAllKeys();
+        if (frame % 36 == 0) {
+          const auto key = (frame / 36) % 2 ? Key::Period : Key::S;
+          hardware.PressKey(key);
+        }
+        auto command = a.inputAdapter.Read(hardware).command;
+        const auto d = curtain->transform.position + Vector3{75, 0, 0} -
+                       a.player->GetPosition();
+        a.orbit->ApplyRemoteLook(std::atan2(d.x, d.z) * 57.2957795f, 12);
+        a.Simulate(command, 1.f / 120);
+      }
+      Check(s.fired.contains("TRG01_02"),
+            "mapped S / period input walks from the saved spawn through the "
+            "open curtain");
+      a.RestoreCheckpoint();
+    }
+    Check(a.ScenarioBinding("pamphlet") && a.ScenarioBinding("staff.door"),
+          "source pamphlet and staff door bound by design IDs");
+    auto *tutorial = a.ScenarioBinding("L1:nkdmkvfuzi481");
+    Check(tutorial && a.tables[tutorial->table]->entrySideOnly &&
+              a.tables[tutorial->table]->exitMask == 1,
+          "tutorial table preserves left entry and right exit");
+    Check(std::count_if(a.contentScene->gameplay.begin(),
+                        a.contentScene->gameplay.end(),
+                        [](auto &b) {
+                          return b.item.behavior == ContentBehavior::GlassTile;
+                        }) == 5,
+          "five source B1F glass tiles reuse existing sound behavior");
+    a.UseScenarioInteraction(*a.ScenarioBinding("pamphlet"));
+    Check(s.readID == "pamphlet", "actual pamphlet opens");
+    s.intents.push_back("close");
+    tick(.1f);
+    Check(s.fired.contains("TRG01_04") && s.visible,
+          "pamphlet close spawns Stitch through event");
+    // Run the authored elevator-to-radio movement, not a synthetic state jump.
+    tick(11.1f);
+    Check(s.Flag("radio.attack"),
+          "eleven-second cinematic finishes with the radio attack armed");
+    tick(13.9f);
+    Check(!s.moving && !s.Flag("movement.failed"),
+          "scripted creature arrives at the radio");
+    Check(s.Flag("radio.attack"),
+          "arrival sequence enters radio-only attack mode");
+    a.player->Teleport(s.Find("TRG01_05")->transform.position);
+    tick(.1f);
+    Check(s.fired.contains("TRG01_05") && s.forceHeart,
+          "toilet approach breaks radio and forces chase heartbeat");
+    a.brain->ChangeState(StitchState::Chase);
+    auto *door = a.ScenarioBinding("toilet.m");
+    door->door->Restore({false, true, 1});
+    a.UseScenarioInteraction(*door);
+    a.brain->Reset(s.knockPoint);
+    tick(.1f);
+    Check(s.fired.contains("TRG01_07") && !s.fired.contains("TRG01_06"),
+          "toilet close branches exclusively during pursuit");
+    tick(9.7f);
+    Check(!door->door->state.targetOpen, "toilet stays shut before ten knocks");
+    tick(.3f);
+    Check(door->door->state.targetOpen, "tenth knock opens the toilet door");
+    s.knockID.clear();
+    s.flags["chase"] = false;
+    a.brain->ChangeState(StitchState::Patrol);
+    door->door->Restore({false, true, 1});
+    a.UseScenarioInteraction(*door);
+    tick(.1f);
+    Check(s.fired.contains("TRG01_06") && s.knockID.empty(),
+          "closing after losing pursuit selects roar / patrol instead of "
+          "knocking");
+    Check(a.brain->GetAction() == StitchAction::Roaring,
+          "lost-pursuit branch presents the roar before patrol");
+    tick(a.config.roarTime + .2f);
+    // Complete the actual 1F event chain before crossing into B1F.
+    s.flags["chase"] = false;
+    s.knockID.clear();
+    a.player->Teleport(s.Find("TRG01_08")->transform.position);
+    a.brain->Reset(s.Find("barricade.approach")->transform.position);
+    tick(26);
+    Check(s.Flag("glass.breached") && s.Flag("broken:barricade") &&
+              s.Flag("broken:break.table"),
+          "first glass breaks the authored barricade and designated table");
+    Check(s.fired.contains("TRG01_08"), "breach event is one-shot");
+    a.UseScenarioInteraction(*a.ScenarioBinding("staff.lever"));
+    Check(!s.Flag("staff.opened"),
+          "staff handle rejects use from outside the room");
+    a.player->Teleport(s.Find("staff.room")->transform.position);
+    a.UseScenarioInteraction(*a.ScenarioBinding("staff.lever"));
+    auto *staff = a.ScenarioBinding("staff.door");
+    a.StepContentGameplay(.01f);
+    a.brain->Reset(s.Find("staff.room")->transform.position);
+    staff->door->Restore({false, true, 1});
+    a.player->Teleport(s.Find("staff.room")->transform.position);
+    a.UseScenarioInteraction(*staff);
+    tick(.1f);
+    Check(!s.Flag("staff.trapped"),
+          "closing from inside does not complete the outside trap");
+    staff->door->Restore({false, true, 1});
+    a.player->Teleport({760, 0, -35});
+    a.UseScenarioInteraction(*staff);
+    tick(.1f);
+    Check(s.Flag("staff.trapped"), "staff room close detects creature inside");
+    a.player->Teleport({590, 0, -170});
+    tick(3);
+    Check(
+        !s.knockID.empty() && s.knockCount > 0 &&
+            !staff->door->state.targetOpen,
+        "trapped creature approaches staff door and actually starts knocking");
+    tick(7.2f);
+    Check(!staff->door->state.targetOpen,
+          "staff door remains closed before ten actual knocks");
+    tick(2);
+    Check(staff->door->state.targetOpen, "staff trap reopens after ten knocks");
+
+    auto staffCard = std::find_if(
+        a.contentScene->gameplay.begin(), a.contentScene->gameplay.end(),
+        [](auto &b) { return b.item.role == "card1"; });
+    Check(staffCard != a.contentScene->gameplay.end(),
+          "temporary card authored in staff room");
+    a.UseScenarioInteraction(*staffCard);
+    a.UseScenarioInteraction(*a.ScenarioBinding("stairs.door"));
+    Check(s.Flag("stairs.unlocked") && !s.Flag("card1"),
+          "stair reader consumes temporary card once");
+    a.player->Teleport(s.Find("TRG01_12")->transform.position);
+    tick(2.5f);
+    Check(s.chapter == 2 && s.stage == 1,
+          "1F stairs transition to B1F upper corridor");
+    a.UseScenarioInteraction(*a.ScenarioBinding("belt.top"));
+    tick(8);
+    Check(s.ride == 0 && a.player->GetPosition().y < -1200,
+          "descending belt reaches the lower doll warehouse");
+    a.UseScenarioInteraction(*a.ScenarioBinding("belt.panel"));
+    Check(s.readID.empty() && !s.Flag("belt.up"),
+          "belt puzzle rejects missing power/card/elevator prerequisites");
+    a.inventory->Restore({0, 102});
+    a.UseScenarioInteraction(*a.ScenarioBinding("connector.slot"));
+    tick(.1f);
+    Check(s.Flag("power") && !s.Flag("elevator.power"),
+          "connector restores facilities but not elevator power");
+    auto *card = &*std::find_if(a.contentScene->gameplay.begin(),
+                                a.contentScene->gameplay.end(),
+                                [](auto &b) { return b.item.role == "card2"; });
+    a.UseScenarioInteraction(*card);
+    Check(s.Flag("card2") && !a.inventory->Get(1),
+          "master card permission leaves inventory free");
+    a.UseScenarioInteraction(*a.ScenarioBinding("shutter.panel"));
+    Check(s.readID == "shutter.panel", "security plan opens");
+    a.brain->Reset(s.Find("doll.room")->transform.position);
+    s.intents = {"shutter|doll.shutter", "close"};
+    tick(.1f);
+    Check(s.Flag("confined") && s.shutters["doll.shutter"].closed,
+          "remote shutter actually confines the creature");
+    a.UseScenarioInteraction(*a.ScenarioBinding("generator"));
+    Check(s.mini.mode == "generator",
+          "generator starts only after preparation");
+    for (int n = 0; n < 5; ++n) {
+      s.mini.marker = s.mini.target;
+      s.intents.push_back("press");
+      tick(.02f);
+    }
+    tick(8);
+    Check(s.Flag("elevator.power"),
+          "generator supplies cargo power after five successes");
+    a.UseScenarioInteraction(*a.ScenarioBinding("belt.panel"));
+    s.intents.push_back("color|B");
+    tick(.02f);
+    Check(s.mini.running && s.mini.index == 0,
+          "belt game starts with hidden answers");
+    for (int n = 0; n < 5; ++n) {
+      s.intents.push_back(s.mini.colors[s.mini.permutation[s.mini.index]]
+                              ? "color|P"
+                              : "color|B");
+      tick(.02f);
+    }
+    tick(.1f);
+    Check(s.Flag("belt.up"), "solved wiring reverses conveyor");
+    a.UseScenarioInteraction(*a.ScenarioBinding("belt.bottom"));
+    tick(9);
+    Check(s.alarmCount == 5 && s.fired.contains("TRG02_08"),
+          "ascending belt emits five warnings and boards creature");
+    tick(5);
+    Check(s.ride == 0 && s.monsterBelt < 0, "both riders reach upper corridor");
+    a.UseScenarioInteraction(*a.ScenarioBinding("cargo.reader"));
+    tick(22);
+    Check(a.progress.stage == EscapeStage::Cleared &&
+              s.fired.contains("TRG02_10"),
+          "cargo escape, descent and crowd reveal finish the chapter");
+    {
+      auto doll = std::find_if(a.contentScene->gameplay.begin(),
+                               a.contentScene->gameplay.end(),
+                               [](auto &b) { return b.item.role == "doll"; });
+      auto radio = std::find_if(a.contentScene->gameplay.begin(),
+                                a.contentScene->gameplay.end(),
+                                [](auto &b) { return b.item.role == "radio"; });
+      Check(doll != a.contentScene->gameplay.end() &&
+                radio != a.contentScene->gameplay.end() &&
+                doll->item.keyID != radio->item.keyID,
+            "different lure items retain independent inventory identity");
+      a.inventory->Restore({0, doll->item.keyID});
+      doll->acquired = true;
+      Check(a.DropScenarioItem(),
+            "wind-up doll can be placed from the existing inventory");
+      const auto placed = doll->lurePosition;
+      a.StepContentGameplay(.2f);
+      Check((doll->lurePosition - placed).Length() > 1,
+            "wind-up doll actually moves on authored ground");
+      a.inventory->Restore({0, radio->item.keyID});
+      radio->acquired = true;
+      Check(a.DropScenarioItem(),
+            "radio placement selects the correct held item");
+      const auto stationary = radio->lurePosition;
+      a.StepContentGameplay(.2f);
+      Check((radio->lurePosition - stationary).Length() < .01f,
+            "radio lure stays stationary");
+      tick(2.4f);
+      auto lr = std::find_if(s.lures.begin(), s.lures.end(), [&](auto &l) {
+        return l.id == radio->item.designID;
+      });
+      Check(lr != s.lures.end() && lr->crackles == 5,
+            "radio emits exactly five startup crackles before its lure");
+      a.StepContentGameplay((std::max)(doll->item.mechanismSeconds,
+                                       radio->item.mechanismSeconds) +
+                            1);
+      tick(1);
+      Check(doll->destroyed && radio->destroyed,
+            "used lure items expire once and cannot be picked up again");
+    }
+    Check(a.checkpoint.scenarioState.size() > 0,
+          "progress checkpoints include scenario state");
+    a.online = std::make_unique<BabyDollOnline>();
+    a.online->fingerprint = "scenario-test";
+    auto live = a.CaptureScenarioOnline();
+    std::uint64_t hash = 1469598103934665603ull;
+    for (auto byte : live) {
+      hash ^= byte;
+      hash *= 1099511628211ull;
+    }
+    Check(a.ApplyScenarioOnline(live, hash),
+          "authoritative LAN state roundtrips with identical hash");
+    auto corrupt = live;
+    corrupt.resize(20);
+    Check(!a.ApplyScenarioOnline(corrupt, hash),
+          "truncated LAN state rejected before world mutation");
+    a.online.reset();
+    a.RefreshScenarioVisuals();
+    a.Present(1);
+    a.PresentScenarioCamera();
+    editor->StopPlay(selection);
+    Check(!PrototypeMap::active, "Stop restores untouched edit World");
+    done = true;
+    engine->RequestExit();
+  }
+  void OnGui() override {
+    if (PrototypeMap::active)
+      PrototypeMap::active->Advance();
+  }
+  void OnShutdown() noexcept override {
+    if (editor) {
+      editor->StopPlay(selection);
+      editor.reset();
+    }
+    // Stop returns selection to the edit World; detach while that World lives.
+    selection.SetWorld(nullptr);
+    target.Shutdown();
+    PrototypeMap::active = nullptr;
+    PrototypeMap::host = nullptr;
+  }
+};

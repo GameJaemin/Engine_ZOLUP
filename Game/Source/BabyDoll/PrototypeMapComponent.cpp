@@ -146,10 +146,24 @@ void CopyAppearance(const SceneSnapshot &saved, GameObject &target)
 	apply(saved.objects.front(), target, true);
 }
 
+void ClearPlaceholderMeshes(GameObject& object)
+{
+	if(auto* mesh=object.GetComponent<StaticMeshComponent>())mesh->SetStaticMesh(nullptr);
+	for(auto* child:object.GetChildren())ClearPlaceholderMeshes(*child);
+}
+
 } // namespace
 
 PrototypeMapComponent::PrototypeMapComponent() = default;
 PrototypeMapComponent::~PrototypeMapComponent() = default;
+
+void PrototypeEditorPreviewComponent::BeginPlay()
+{
+	Component::BeginPlay();
+	if(!disableInPlay)return;
+	for(const auto& component:GetGameObject()->GetComponents())
+		if(auto* light=dynamic_cast<LightComponent*>(component.get()))light->SetEnabled(false);
+}
 
 void PrototypeMapComponent::BeginPlay()
 {
@@ -189,11 +203,13 @@ void PrototypeMapComponent::Prepare()
 	const auto authoredSnapshot = CaptureWorld(world);
 	auto candidate = std::make_unique<BabyDollApplication>();
 	candidate->config.v4Rules = rulesVersion >= 4;
+	candidate->levelScenarioEnabled = rulesVersion >= 5;
 	candidate->nativeScene = std::make_unique<ContentSceneState>();
 	candidate->contentScene = candidate->nativeScene.get();
 	auto &state = *candidate->contentScene;
 	state.testing = true;
 	state.absolutePlacements = true;
+	state.document.independent = rulesVersion >= 5;
 	std::vector<ObjectID> authored;
 	std::map<std::string, SceneSnapshot> appearance;
 	std::set<std::string> sources;
@@ -240,7 +256,14 @@ void PrototypeMapComponent::Prepare()
 		if (const auto found = state.runtimeRoots.find(id); found != state.runtimeRoots.end())
 			if (auto *object = world.FindGameObject(found->second))
 			{
-				CopyAppearance(visual, *object);
+				const auto data=std::find_if(state.document.items.begin(),state.document.items.end(),[&](const auto&item){return item.id==id;});
+				if(data==state.document.items.end()||data->visualAsset.empty())
+				{
+					if(candidate->levelScenarioEnabled&&data!=state.document.items.end()&&(data->kind==ContentKind::Box||data->kind==ContentKind::Ground||data->kind==ContentKind::Model||data->kind==ContentKind::Obstacle))ClearPlaceholderMeshes(*object);
+					CopyAppearance(visual, *object);
+				}
+				// Replacement art is already instantiated by ContentVisual; do not re-add placeholder children.
+				if (candidate->levelScenarioEnabled) candidate->RefreshScenarioVisuals();
 				if (rulesVersion >= 4 && std::none_of(visual.objects.front().components.begin(), visual.objects.front().components.end(), [](const auto& row) { return row.typeName == "StaticMeshComponent"; }))
 				{
 					if (auto* mesh = object->GetComponent<StaticMeshComponent>()) { mesh->SetStaticMesh(nullptr); }
@@ -275,7 +298,7 @@ void PrototypeMapComponent::Prepare()
 void PrototypeMapComponent::RouteInput(const InputState &raw)
 {
 	input = {};
-	if (ready && (focused || session->captured || session->evacuationMapOpen) && (!ImGui::GetCurrentContext() || !ImGui::GetIO().WantTextInput))
+	if (ready && (focused || session->captured || session->evacuationMapOpen || (session->levelScenario && !session->levelScenario->readID.empty())) && (!ImGui::GetCurrentContext() || !ImGui::GetIO().WantTextInput))
 	{
 		input = raw;
 	}
@@ -336,7 +359,7 @@ void PrototypeMapComponent::DrawPanel()
   }
  }
  if (running) { networkEditorSuspended = false; }
- if (wasCaptured && !session->captured && !session->evacuationMapOpen) { showControls = true; }
+ if (wasCaptured && !session->captured && !session->evacuationMapOpen && !(session->levelScenario && !session->levelScenario->readID.empty())) { showControls = true; }
  if (session->captured) { showControls = false; }
  ImGui::SetNextWindowSize({1000, 680}, ImGuiCond_FirstUseEver);
  const bool visible = ImGui::Begin("Map_Prototype Play");
@@ -400,6 +423,8 @@ void PrototypeMapComponent::DrawPanel()
 
 bool RegisterPrototypeMapComponents(ComponentTypeRegistry &registry)
 {
+	if(!registry.Register<PrototypeEditorPreviewComponent,Component>("PrototypeEditorPreviewComponent",{.description="Graybox authoring lights; disable only in the Play World"}) ||
+		!registry.AddField<PrototypeEditorPreviewComponent>("disableInPlay",[](const PrototypeEditorPreviewComponent& c){return c.disableInPlay;},[](PrototypeEditorPreviewComponent& c,bool value){c.disableInPlay=value;}))return false;
 	using C = PrototypePlacementComponent;
 	if (!registry.Register<C, Component>("PrototypePlacementComponent", {.description = "BabyDoll prototype gameplay placement; edit pose with Transform"}) ||
 		!registry.Register<PrototypeMapComponent, SceneCapture2DComponent>("PrototypeMapComponent"))
@@ -432,6 +457,8 @@ ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMa
 	FIELD(keyID);
 	FIELD(requiredKeyID);
 	FIELD(hidingUses);
+	FIELD(hidingExitMask);
+	FIELD(hidingEntrySideOnly);
 	FIELD(passageKind);
 	FIELD(initiallyLocked);
 	FIELD(breakable);
@@ -451,6 +478,9 @@ ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMa
 	FIELD(enabled);
 	FIELD(collision);
 	FIELD(soundPassThrough);
+	FIELD(designID); FIELD(role); FIELD(triggerEvent); FIELD(triggerTarget);
+	FIELD(triggerCondition); FIELD(triggerActions); FIELD(triggerOnce);
+	FIELD(mechanismSeconds); FIELD(mechanismRadius);
 	FIELD(looping);
 	FIELD(proximity);
 #undef FIELD
@@ -460,7 +490,7 @@ ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMa
 		ok;
 	ok = registry.AddField<C>("behavior", [](const C &c)
 			 { return static_cast<int>(c.item.behavior); }, [](C &c, int value)
-			 { if (value < 0 || value > 9) return false; c.item.behavior = static_cast<ContentBehavior>(value); return true; }, {.enumNames = {"None", "Hiding", "Key", "Door", "Passage", "Evacuation map", "Glass tile", "Breakable pot", "Cymbal toy", "Lure"}}) &&
+			 { if (value < 0 || value > 10) return false; c.item.behavior = static_cast<ContentBehavior>(value); return true; }, {.enumNames = {"None", "Hiding", "Key", "Door", "Passage", "Evacuation map", "Glass tile", "Breakable pot", "Cymbal toy", "Lure", "Mechanism"}}) &&
 		ok;
 	ok = registry.AddField<C>("soundRadius", [](const C &c)
 			 { return c.item.sound.hearingRadius.value_or(-1.0f); }, [](C &c, float v)

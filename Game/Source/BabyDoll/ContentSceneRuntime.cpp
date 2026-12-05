@@ -902,8 +902,8 @@ bool BabyDollApplication::ApplyContentScene()
 				Bounds(i.halfExtents * -1.0f, i.halfExtents, i.transform.ToMatrix(), low, high);
 				space.obstacles.push_back({low, high, true});
 				++copyObstacleIndex;
-				// Character and AI use GameplaySpace. Jolt registration is budgeted independently.
-				if (added)
+				// Static scenario geometry uses GameplaySpace; no duplicate Jolt bodies are needed.
+				if (added && !levelScenarioEnabled)
 				{
 					auto* c = Add<BoxColliderComponent>(*added);
 					if (!c->SetLocalBox(i.collisionOffset, i.halfExtents))
@@ -1051,7 +1051,7 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 		}
 		if (i.source.empty() && i.templateSource.empty() && i.collision && (i.kind == ContentKind::Box || i.kind == ContentKind::Model || i.kind == ContentKind::Obstacle))
 		{
-			++extraBodies;
+			if (!levelScenarioEnabled) ++extraBodies;
 		}
 		if ((i.behavior == ContentBehavior::Door || i.behavior == ContentBehavior::Hiding) && !i.collision)
 		{
@@ -1130,7 +1130,7 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 			const auto p = i.kind == ContentKind::Checkpoint ? i.transform.ToMatrix().TransformPoint(i.respawnOffset) : i.transform.position;
 			const auto ground = candidate.GroundHeight(p, p.y);
 			const bool monster = i.kind == ContentKind::MonsterStart || i.kind == ContentKind::Patrol;
-			if (!ground || std::abs(*ground - p.y) > 1 || !candidate.IsFree(p, monster ? 72.0f : config.playerRadius, monster ? 296.0f : config.playerHeight))
+			if (!ground || std::abs(*ground - p.y) > 1 || !candidate.IsFree(p, monster ? (levelScenarioEnabled ? 28.0f : 72.0f) : config.playerRadius, monster ? 296.0f : config.playerHeight))
 			{
 				error = "Position has no floor or overlaps an obstacle: " + i.name;
 				return false;
@@ -1320,6 +1320,8 @@ void BabyDollApplication::BuildContentGameplay()
 			hide->customVisual = true;
 			hide->breakable = item.breakable;
 			hide->initialUses = item.hidingUses;
+			hide->exitMask = item.hidingExitMask;
+			hide->entrySideOnly = item.hidingEntrySideOnly;
 			hide->center = item.transform.ToMatrix().TransformPoint(item.hidePoint);
 			hide->interactionPosition = item.transform.ToMatrix().TransformPoint(item.entryPoint);
 			hide->authoredExit = item.transform.ToMatrix().TransformPoint(item.exitPoint);
@@ -1357,7 +1359,7 @@ int BabyDollApplication::FindContentGameplayInteraction() const
 	{
 		const auto& item = binding.item;
 		if (item.behavior != ContentBehavior::Key && item.behavior != ContentBehavior::Door
-			&& item.behavior != ContentBehavior::EvacuationMap && item.behavior != ContentBehavior::Lure)
+			&& item.behavior != ContentBehavior::EvacuationMap && item.behavior != ContentBehavior::Lure && item.behavior != ContentBehavior::Mechanism)
 		{
 			continue;
 		}
@@ -1404,6 +1406,7 @@ bool BabyDollApplication::UseContentGameplay(int hand, int selectedIndex)
 		return false;
 	}
 	auto* selected = &contentScene->gameplay[target];
+	if (levelScenario && UseScenarioInteraction(*selected)) { return true; }
 	if (selected->item.behavior == ContentBehavior::EvacuationMap)
 	{
 		evacuationMapOpen = true;
@@ -1498,10 +1501,10 @@ void BabyDollApplication::StepContentGameplay(float dt)
 			const float step = (std::min)(dt, binding.lureRemaining);
 			binding.lureRemaining -= step;
 			binding.lurePosition = space.Move(binding.lurePosition,
-				binding.lureDirection * (config.lureDistance * step / config.lureDuration), 15.0f, 25.0f);
+				binding.lureDirection * ((levelScenario && binding.item.role == "radio") ? 0.0f : config.lureDistance * step / config.lureDuration), 15.0f, 25.0f);
 			transform.position = binding.lurePosition + Vector3{0, 20, 0};
-			if (config.v4Rules) { binding.item.transform.position = transform.position; if (binding.lureRemaining <= 0) { binding.acquired = false; } }
-			if (step > 0.0f)
+			if (config.v4Rules || levelScenario) { binding.item.transform.position = transform.position; if (binding.lureRemaining <= 0) { binding.acquired = false; if(levelScenario)binding.destroyed=true; } }
+			if (step > 0.0f && !levelScenario)
 			{
 				const auto sound = GetContentSoundEvent(item.behavior);
 				objectSounds->Trigger(item.id, sound->kind, sound->event, binding.lurePosition, 0.0f, &item.sound);

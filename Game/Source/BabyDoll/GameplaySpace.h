@@ -43,6 +43,7 @@ public:
 	Transform baseGroundTransform;
 	std::vector<Transform> additionalGroundFloors;
 	std::optional<float> GroundHeight(const Vector3& point, float previousHeight) const;
+	float navigationCell = 100.0f;
 	float halfWidth = 2200.0f;
 	float halfDepth = 1800.0f;
 

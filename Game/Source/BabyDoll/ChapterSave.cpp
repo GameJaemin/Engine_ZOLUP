@@ -26,6 +26,7 @@ void BabyDollApplication::SaveCheckpoint(bool writeDisk)
 	checkpoint.monster=brain->Capture(); checkpoint.heart=heart->Capture(); checkpoint.soundSequence=hearing->GetSequence();
 	checkpoint.tables.clear();for(const HideTableComponent* table:tables)checkpoint.tables.push_back(table->Capture()); checkpoint.props=physicsProps.Capture(*world);
 	checkpoint.gameplay=CaptureContentGameplay();
+	if(levelScenario)checkpoint.scenarioState=levelScenario->Encode();
 	if (v4) { SaveV4Checkpoint(); }
 	// 온라인 판의 체크포인트는 두 PC 메모리에만 둔다. 각자의 로컬 저장을 덮어쓰지 않는다.
 	if(!writeDisk||online)return;

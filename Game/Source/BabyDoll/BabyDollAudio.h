@@ -75,6 +75,8 @@ public:
 	void Shutdown();
 	void Reset();
 	void StopAll();
+	/** Game-authored positional loops; presentation only, no AI hearing stimulus. */
+	void UpdateLoop(std::string_view cueID, const Vector3& position, bool enabled);
 	bool Play(std::string_view cueID, const Vector3& position = {}, float volumeScale = 1.0f, std::string_view wav = {});
 	/** 화면에 표시하는 보간 위치로 재생 중인 괴물 부착 음원을 이동한다. */
 	void UpdateMonsterPosition(const Vector3& position);

@@ -263,6 +263,20 @@ void BabyDollApplication::DrawHud()
 		{
 			draw->AddText({center.x - 85, center.y + 34}, Cyan, soloControls ? "[ Right click ] Release lure" : "[ T ] Release lure");
 		}
+		DrawHidingExits();
+	}
+	if (toastTime > 0.0f)
+	{
+		const ImVec2 textSize = ImGui::CalcTextSize(toast.c_str());
+		draw->AddText(ImVec2(origin.x + (size.x - textSize.x) * 0.5f, origin.y + 145.0f), Cyan, toast.c_str());
+	}
+}
+
+void BabyDollApplication::DrawHidingExits()
+{
+	const auto* viewport=HudViewport();
+	const ImVec2 origin=viewport->WorkPos,size=viewport->WorkSize;
+	auto* draw=ImGui::GetForegroundDrawList();
 		if (player->GetMode() == PlayerMode::Hidden && occupiedTable >= 0)
 		{
 			CameraViewInfo view;
@@ -291,12 +305,6 @@ void BabyDollApplication::DrawHud()
 				}
 			}
 		}
-	}
-	if (toastTime > 0.0f)
-	{
-		const ImVec2 textSize = ImGui::CalcTextSize(toast.c_str());
-		draw->AddText(ImVec2(origin.x + (size.x - textSize.x) * 0.5f, origin.y + 145.0f), Cyan, toast.c_str());
-	}
 }
 
 void BabyDollApplication::DrawPanelContents()
@@ -334,6 +342,7 @@ void BabyDollApplication::DrawPanelContents()
 		}
 	}
 	ImGui::SeparatorText("Play mode");
+	if(levelScenario){ImGui::TextWrapped("Walking uses alternating foot presses, not WASD. Mouse only turns the view. The first shot lasts 9 seconds.");ImGui::TextWrapped("First exit: the already-open curtain in the right-hand wall of storage, near the back corner. Tap S / period in co-op, or S / D in single player.");}
 	const bool wasSolo = soloControls;
 	if (ImGui::RadioButton("Single player (S / D)", soloControls)) { soloControls = true; }
 	if (ImGui::RadioButton("Co-op (S / period)", !soloControls)) { soloControls = false; }
@@ -355,7 +364,7 @@ void BabyDollApplication::DrawPanelContents()
 	{
 		ImGui::TextWrapped(soloControls ? "Alternate S and D. Right click to interact; hold to hide or hang." :
 			"P1: S for the left foot, T to interact. P2: period for the right foot, mouse to look. Hold T to hide or hang.");
-		ImGui::TextWrapped("GRAYBOX WALKTHROUGH: arrival > exhibition loop > key gallery > locked gate > upper gallery. Slow steps stay quiet; tables and the low passage offer escape routes.");
+		ImGui::TextWrapped(levelScenario?"ROUTE: storage curtain > reception pamphlet > toilets > exhibit cabinets > staff card > basement stairs. Turn the mouse toward the route and alternate the two foot keys.":"GRAYBOX WALKTHROUGH: arrival > exhibition loop > key gallery > locked gate > upper gallery. Slow steps stay quiet; tables and the low passage offer escape routes.");
 		ImGui::TextWrapped("Listen for footsteps and low growls to locate the creature. Turn the view to judge its direction.");
 		ImGui::TextWrapped("Use the noise ring, threat cue, lights and rear CCTV to read danger. Space makes a loud distraction.");
 	}
@@ -417,6 +426,7 @@ void BabyDollApplication::DrawPanelContents()
 void BabyDollApplication::OnGui()
 {
 	if (!world || !player || !brain) { return; }
+	if(levelScenario){DrawScenario();DrawHidingExits();DrawRearView();return;}
 	ImGuiStyle& style = ImGui::GetStyle();
 	style.WindowRounding = 12.0f;
 	style.FrameRounding = 6.0f;

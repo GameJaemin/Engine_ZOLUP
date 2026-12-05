@@ -23,6 +23,7 @@ std::string EncodePrototypeCheckpoint(const PrototypeCheckpoint& state)
 	writer.Key("layout"); writer.String("babydoll-graybox-1");
 	writer.Key("contentRevision");writer.String(state.contentRevision.c_str());writer.Key("checkpointID");writer.String(state.checkpointID.c_str());
 	writer.Key("v4State"); writer.String(state.v4State.c_str());
+	writer.Key("scenarioState"); writer.String(state.scenarioState.c_str());
 	writer.Key("facingYaw");writer.Double(state.facingYaw);
 	array("player",{state.playerPosition.x,state.playerPosition.y,state.playerPosition.z,static_cast<double>(state.playerLastFoot),static_cast<double>(state.progress.stage)});
 	array("hands",{static_cast<double>(state.hands[0]),static_cast<double>(state.hands[1])});
@@ -114,6 +115,7 @@ bool DecodePrototypeCheckpoint(std::string_view json, PrototypeCheckpoint& outpu
 		||d["heart"][0].GetDouble()<1||d["heart"][0].GetDouble()>300||!integer(d["heart"][4],0,1)
 		||!d.HasMember("sequence")||!d["sequence"].IsUint64()) { return false; }
 	PrototypeCheckpoint state;
+	if(d.HasMember("scenarioState")){if(!d["scenarioState"].IsString())return false;state.scenarioState=d["scenarioState"].GetString();}
 	if(d.HasMember("facingYaw")){if(!d["facingYaw"].IsNumber()||!std::isfinite(d["facingYaw"].GetDouble())||std::abs(d["facingYaw"].GetDouble())>360.0)return false;state.facingYaw=d["facingYaw"].GetFloat();}
 	if(d.HasMember("contentRevision")){if(!d["contentRevision"].IsString())return false;state.contentRevision=d["contentRevision"].GetString();}
 	if(d.HasMember("checkpointID")){if(!d["checkpointID"].IsString())return false;state.checkpointID=d["checkpointID"].GetString();}
@@ -131,7 +133,7 @@ bool DecodePrototypeCheckpoint(std::string_view json, PrototypeCheckpoint& outpu
 	state.soundSequence=d["sequence"].GetUint64();
 	if (d.HasMember("deferred"))
 	{
-		if (!valid("deferred",12)||!integer(d["deferred"][4],0,4)||!integer(d["deferred"][5],-10,10)||!integer(d["deferred"][6],0,1)||!integer(d["deferred"][8],0,1)||!integer(d["deferred"][9],0,1)||!integer(d["deferred"][11],-1,2)||d["deferred"][7].GetDouble()<0) { return false; }
+		if (!valid("deferred",12)||!integer(d["deferred"][4],0,5)||!integer(d["deferred"][5],-10,10)||!integer(d["deferred"][6],0,1)||!integer(d["deferred"][8],0,1)||!integer(d["deferred"][9],0,1)||!integer(d["deferred"][11],-1,2)||d["deferred"][7].GetDouble()<0) { return false; }
 		const auto& a=d["deferred"];
 		SoundStimulus s{vector(a),a[3].GetFloat(),static_cast<SoundKind>(static_cast<int>(a[4].GetDouble())),static_cast<int>(a[5].GetDouble()),a[6].GetDouble()!=0,static_cast<std::uint64_t>(a[7].GetDouble()),a[8].GetDouble()!=0,a[9].GetDouble()!=0,static_cast<int>(a[10].GetDouble())};
 		if (a[11].GetDouble()>=0) { s.reaction=static_cast<StitchState>(static_cast<int>(a[11].GetDouble())); }

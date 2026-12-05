@@ -30,7 +30,7 @@
 struct PrototypeMapTests final : IApplication
 {
 	PrototypeMapTests() = default;
-	explicit PrototypeMapTests(const BabyDollOnlineLaunch& value) : networkLaunch(value), networkMode(true) {}
+	explicit PrototypeMapTests(const BabyDollOnlineLaunch& value, bool scenario = false) : networkLaunch(value), networkMode(true), levelScenarioMode(scenario) {}
 	bool UsesGui() const noexcept override { return true; }
 	static StaticMeshComponent *FirstMesh(GameObject &object)
 	{
@@ -71,7 +71,7 @@ struct PrototypeMapTests final : IApplication
 		viewport->SetRenderTarget(&pumpTarget);
 		e.AddViewport(std::move(viewport));
 		std::filesystem::path path;
-		Check(Paths::GetAbsolutePath("Game/Content/Maps/Map_Prototype.level.json", path), "map path");
+		Check(Paths::GetAbsolutePath(levelScenarioMode ? "Game/Content/Maps/Map_Prototype.level.json" : "Game/Content/BabyDoll/Tests/LegacyPrototype.level.json", path), "map path");
 		Check(editor->OpenLevel(path, selection), "stock editor opens native Map_Prototype");
 		if (networkMode)
 		{
@@ -447,6 +447,7 @@ struct PrototypeMapTests final : IApplication
 			editor.reset();
 		}
 		pumpTarget.Shutdown();
+		selection.SetWorld(nullptr);
 		PrototypeMap::host = nullptr;
 		PrototypeMap::onlineLaunch.reset();
 	}
@@ -455,7 +456,7 @@ struct PrototypeMapTests final : IApplication
 		std::uint64_t hash = 1469598103934665603ull; for (std::size_t i = 0; i < size; ++i) { hash = (hash ^ static_cast<unsigned char>(data[i])) * 1099511628211ull; } return hash;
 	}
 	BabyDollOnlineLaunch networkLaunch;
-	bool networkMode = false;
+	bool networkMode = false, levelScenarioMode = false;
 	bool networkPauseStarted = false, networkPauseEnded = false;
 	EditorVisibility visibility;
 	TextureRenderTarget2D pumpTarget;

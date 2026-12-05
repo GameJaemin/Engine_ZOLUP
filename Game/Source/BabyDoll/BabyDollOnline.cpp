@@ -208,7 +208,7 @@ bool BabyDollApplication::OnlineAudioLive() const
 
 bool BabyDollApplication::OpenOnline(bool host)
 {
-	if (!v4) { toast = "LAN requires Map_Prototype v4."; toastTime = 5; return false; }
+	if (!v4 && !levelScenario) { toast = "LAN requires a native gameplay map."; toastTime = 5; return false; }
 	auto session = std::make_unique<BabyDollOnline>();
 	if (onlineLaunch) { session->launch = *onlineLaunch; }
 	session->now = NowSeconds();
@@ -220,6 +220,7 @@ bool BabyDollApplication::OpenOnline(bool host)
 		identity.Value(v4->assistMode); identity.Value(v4->assistDeathCount); identity.Value(v4->assistIgnoreCount); identity.Value(v4->assistWrongSoundScale); identity.Value(v4MapViewPause);
 		char value[32]; std::snprintf(value, sizeof(value), "%016llx", static_cast<unsigned long long>(identity.value)); session->fingerprint = value;
 	}
+	if(levelScenario){Fnv identity;identity.Text(session->fingerprint);identity.Text("native-level-scenario-1");identity.Text(nativeNetworkIdentity);identity.Text(ContentFingerprint(contentScene->document));for(auto&[key,value]:levelScenario->tuning){identity.Text(key);identity.Value(value);}char text[32];std::snprintf(text,sizeof(text),"%016llx",static_cast<unsigned long long>(identity.value));session->fingerprint=text;}
 	session->localAddresses = BabyDollNet::LocalAddresses();
 	const bool opened = host ? session->net.StartHost() : session->net.StartGuest();
 	if (!opened)
@@ -287,7 +288,7 @@ void BabyDollApplication::StartOnlineRun()
 	}
 	else { o.status = "Playing. Host: " + o.net.GetPeerAddress(); }
 	SetOnlineCaptured(true);
-	if (v4 && !OnlineGuest()) { SendV4OnlineState(); }
+	if ((v4 || levelScenario) && !OnlineGuest()) { SendV4OnlineState(); }
 }
 
 void BabyDollApplication::RunOnlineTick(const OnlineTick& tick)
@@ -295,7 +296,7 @@ void BabyDollApplication::RunOnlineTick(const OnlineTick& tick)
 	// 호스트가 입력을 고정 틱으로 계산하고 결과 상태를 참가자에게 전송한다.
 	if (player->GetMode() != PlayerMode::Caught && !traversal->UsesFixedCamera())
 	{
-		orbit->LookDegrees(tick.lookYaw, tick.lookPitch, FixedStep, config);
+		if(!levelScenario||levelScenario->readID.empty())orbit->LookDegrees(tick.lookYaw, tick.lookPitch, FixedStep, config);
 	}
 	PrototypeCommand command;
 	command.feet = tick.feet;
@@ -362,13 +363,23 @@ void BabyDollApplication::HandleOnlineMessage(const std::vector<std::uint8_t>& m
 			}
 			return;
 		}
+		case OnlineMessage::ScenarioInput:
+		{
+			const float x=reader.F32(),y=reader.F32();const std::string intent=reader.Str();
+			if(!levelScenario||!reader.Ok()||!reader.AtEnd()||!o.peerReady||!o.started||paused||!std::isfinite(x)||!std::isfinite(y)||x<0||x>1||y<0||y>1)return;
+			levelScenario->cursor={x,y};
+			if(intent=="color|P"&&levelScenario->mini.mode=="convpanel")levelScenario->intents.push_back(intent);
+			if(intent=="close"&&!levelScenario->readID.empty())levelScenario->intents.push_back(intent);
+			if(intent.starts_with("shutter|")&&levelScenario->mini.mode=="secpanel"){auto* b=ScenarioBinding(intent.substr(8));if(b&&b->item.role=="shutter")levelScenario->intents.push_back(intent);}
+			return;
+		}
 		case OnlineMessage::PauseRequest:
 			o.pauseRequested = true;
 			return;
 		case OnlineMessage::StateAck:
 		{
 			const std::uint32_t id = reader.U32(); const std::uint64_t hash = reader.U64();
-			if (!v4 || !reader.Ok() || !reader.AtEnd()) { return; }
+			if ((!v4 && !levelScenario) || !reader.Ok() || !reader.AtEnd()) { return; }
 			const auto expected = o.sentStates.find(id);
 			if (expected != o.sentStates.end())
 			{
@@ -412,7 +423,7 @@ void BabyDollApplication::HandleOnlineMessage(const std::vector<std::uint8_t>& m
 	}
 	case OnlineMessage::StateChunk:
 	{
-		if (!v4 || !o.peerReady || message.size() < 33) { return; }
+		if ((!v4 && !levelScenario) || !o.peerReady || message.size() < 33) { return; }
 		const std::uint32_t id = reader.U32(), tick = reader.U32();
 		const std::uint16_t index = reader.U16(), count = reader.U16();
 		const std::uint32_t total = reader.U32(); const std::uint64_t hash = reader.U64(), checksum = reader.U64();
@@ -459,7 +470,7 @@ void BabyDollApplication::ApplyOnlineEvent(const OnlineEvent& event)
 	{
 	case OnlineMessage::StateChunk:
 	{
-		if (!v4 || event.stateID <= o.receivedStateID) { return; }
+		if ((!v4 && !levelScenario) || event.stateID <= o.receivedStateID) { return; }
 		NetReader frame(event.state); const std::uint32_t count = frame.U32();
 		if (count > V4StateLimit || count + 5 > event.state.size()) { o.desync = true; paused = true; return; }
 		std::vector<std::uint8_t> core(count); for (std::uint8_t& value : core) { value = frame.U8(); }
@@ -554,14 +565,14 @@ void BabyDollApplication::UpdateOnline(const PrototypeInputFrame& frame, float e
 		const double origin = v4 ? o.autoStartedAt : o.startedAt;
 		if (origin >= 0 && o.now - origin > limit)
 		{
-			if (v4 && !OnlineGuest() && !o.launch.expectReject)
+			if ((v4 || levelScenario) && !OnlineGuest() && !o.launch.expectReject)
 			{
 				if (!o.autoFinishing) { o.autoFinishing = true; paused = true; SendV4OnlineState(); o.finalStateID = o.stateID; o.finalWaitUntil = o.now + 1; }
 				if (!o.sentStates.contains(o.finalStateID) || o.now >= o.finalWaitUntil) { FinishOnlineAutoTest("final state acknowledged"); }
 			}
 			else { FinishOnlineAutoTest("time limit"); }
 		}
-		if (v4 && origin < 0 && o.now - o.createdAt > 15) { FinishOnlineAutoTest("connection timeout"); }
+		if ((v4 || levelScenario) && origin < 0 && o.now - o.createdAt > 15) { FinishOnlineAutoTest("connection timeout"); }
 	}
 }
 
@@ -584,7 +595,7 @@ void BabyDollApplication::UpdateOnlineHost(const PrototypeInputFrame& frame, flo
 		else if (!inspect && o.peerReady) { paused = false; SetOnlineCaptured(true); }
 	}
 
-	const bool live = o.started && o.peerReady && !paused && !inspect && (OnlineAutoTest() || (captured && !justCaptured) || (v4 && evacuationMapOpen && !v4MapViewPause));
+	const bool live = o.started && o.peerReady && !paused && !inspect && (OnlineAutoTest() || (captured && !justCaptured) || (levelScenario && !levelScenario->readID.empty()) || (v4 && evacuationMapOpen && !v4MapViewPause));
 	if (live)
 	{
 		// 호스트는 P1이다. 왼발(S)과 상호작용(T), Space만 쓴다. 오른발은 참가자 입력으로 들어온다.
@@ -626,7 +637,7 @@ void BabyDollApplication::UpdateOnlineHost(const PrototypeInputFrame& frame, flo
 		accumulator = 0.0f;
 		o.lookYaw = o.lookPitch = 0.0f;
 	}
-	if (v4 && !o.autoFinishing && o.started && o.peerReady && o.now >= o.nextStateAt) { SendV4OnlineState(); }
+	if ((v4 || levelScenario) && !o.autoFinishing && o.started && o.peerReady && o.now >= o.nextStateAt) { SendV4OnlineState(); }
 	if (o.started && paused != o.sentPaused)
 	{
 		NetWriter writer;
@@ -644,7 +655,7 @@ void BabyDollApplication::UpdateOnlineGuest(const PrototypeInputFrame& frame, fl
 	leftFootDown = false;
 	rightFootDown = frame.leftDown || frame.rightDown;
 	if (frame.togglePause && o.started) { o.net.Send(Message(OnlineMessage::PauseRequest)); }
-	const bool canInput = o.started && o.peerReady && !paused && (OnlineAutoTest() || (captured && !justCaptured));
+	const bool canInput = o.started && o.peerReady && !paused && (OnlineAutoTest() || (captured && !justCaptured) || (levelScenario && !levelScenario->readID.empty()));
 	if (canInput)
 	{
 		int feet = static_cast<int>(frame.command.feet.size());
@@ -667,6 +678,10 @@ void BabyDollApplication::UpdateOnlineGuest(const PrototypeInputFrame& frame, fl
 		}
 	}
 
+	if(levelScenario&&canInput&&!levelScenario->readID.empty()){
+		std::string intent;if(!levelScenario->intents.empty()){intent=levelScenario->intents.front();levelScenario->intents.erase(levelScenario->intents.begin());}
+		NetWriter writer;writer.U8(static_cast<std::uint8_t>(OnlineMessage::ScenarioInput));writer.F32(levelScenario->cursor.x);writer.F32(levelScenario->cursor.y);writer.Str(intent);o.net.Send(writer.bytes);
+	}
 	while (!o.queue.empty())
 	{
 		OnlineEvent event = std::move(o.queue.front());
@@ -687,7 +702,7 @@ void BabyDollApplication::FinishOnlineAutoTest(const char* reason)
 	if (o.autoTestDone) { return; }
 	o.autoTestDone = true;
 	const bool scenarioFailed = v4 && o.launch.v4Scenario && (o.scenarioCoverage != 0x3ffff || o.connections < 2);
-	const bool finalUnacked = v4 && !OnlineGuest() && o.autoFinishing && o.sentStates.contains(o.finalStateID);
+	const bool finalUnacked = (v4 || levelScenario) && !OnlineGuest() && o.autoFinishing && o.sentStates.contains(o.finalStateID);
 	const bool failed = o.launch.expectReject ? o.rejections == 0 : o.desync || o.hashChecks == 0 || scenarioFailed || finalUnacked;
 	if (v4) { std::printf("V4Net coverage=%04x connections=%d snapshots=%u reject=%d\n", o.scenarioCoverage, o.connections, o.hashChecks, o.rejections); }
 	char line[320];
@@ -828,11 +843,12 @@ void BabyDollApplication::ApplyConfiguredOnlineLaunch()
 void BabyDollApplication::PlayReplicatedCue(const std::string& cue, const Vector3& position, float volume, const std::string& wav)
 {
 	audio.Play(cue, position, volume, wav);
-	if (v4 && online && !OnlineGuest() && online->audioEvents.size() < 64) { online->audioEvents.push_back({cue, position, volume, wav}); }
+	if ((v4 || levelScenario) && online && !OnlineGuest() && online->audioEvents.size() < 64) { online->audioEvents.push_back({cue, position, volume, wav}); }
 }
 
 std::vector<std::uint8_t> BabyDollApplication::CaptureV4OnlineCore() const
 {
+	if(levelScenario)return CaptureScenarioOnline();
 	PrototypeCheckpoint live;
 	live.tables.clear();
 	live.playerPosition = player->GetPosition(); live.facingYaw = player->GetYaw(); live.playerLastFoot = player->GetLastFoot();
@@ -864,6 +880,7 @@ std::vector<std::uint8_t> BabyDollApplication::CaptureV4OnlineCore() const
 
 bool BabyDollApplication::ApplyV4OnlineState(const std::vector<std::uint8_t>& bytes, std::uint64_t expectedHash)
 {
+	if(levelScenario)return ApplyScenarioOnline(bytes, expectedHash);
 	NetReader reader(bytes); bool valid = reader.U32() == 4;
 	PrototypeCheckpoint live, saved;
 	const std::string liveText = ReadLongText(reader, valid), savedText = ReadLongText(reader, valid);
@@ -1038,3 +1055,5 @@ void BabyDollApplication::RunV4OnlineScenario()
 	}
 	Log::Write(LogLevel::Info, "BabyDollNet", "V4 scenario stage " + std::to_string(stage));
 }
+
+#include "LevelScenarioOnline.h"

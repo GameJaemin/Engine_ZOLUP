@@ -35,7 +35,8 @@ enum class ContentBehavior
 	GlassTile,
 	BreakablePot,
 	CymbalToy,
-	Lure
+	Lure,
+	Mechanism
 };
 struct ContentSoundEvent { const char* kind; const char* event; };
 std::optional<ContentSoundEvent> GetContentSoundEvent(ContentBehavior behavior);
@@ -48,6 +49,10 @@ struct ContentSoundSettings
 struct ContentItem
 {
 	std::string id, name, source, asset;
+	// Stable design identity and authorable scenario; transforms own trigger volumes.
+	std::string designID, role, triggerEvent, triggerTarget, triggerCondition, triggerActions;
+	bool triggerOnce = true;
+	float mechanismSeconds = 10.0f, mechanismRadius = 1500.0f;
 	// Copies refer to the pristine base assembly, independently of the original placement.
 	std::string templateSource;
 	ContentKind kind = ContentKind::Box;
@@ -59,6 +64,8 @@ struct ContentItem
 	Vector3 collisionOffset, entryPoint, hidePoint, exitPoint{0, 0, -230}, openOffset{0, 300, 0};
 	float interactionRadius = 200, openSeconds = 0.5f, openYaw = 0;
 	int keyID = 3, requiredKeyID = 3, hidingUses = 1, passageKind = 0;
+	int hidingExitMask = 15;
+	bool hidingEntrySideOnly = false;
 	bool initiallyLocked = true, breakable = true;
 	bool soundPassThrough = false;
 	Transform transform;

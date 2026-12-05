@@ -84,7 +84,7 @@ void OrbitCameraComponent::Present(CameraComponent& camera, const Vector3& targe
 	runTarget = runTarget * runTarget * (3.0f - 2.0f * runTarget);
 	runBlend += (runTarget - runBlend) * PrototypeMath::Response(6.0f, deltaTime);
 	const Vector3 shoulderDirection = PrototypeMath::Direction(view.yaw + 90.0f);
-	const float shoulderLength = inspect ? 0.0f : space.CameraDistance(pivot, shoulderDirection, 35.0f, 18.0f);
+	const float shoulderLength = inspect ? 0.0f : space.CameraDistance(pivot, shoulderDirection, config.cameraShoulder, 18.0f);
 	const Vector3 shoulder = shoulderDirection * shoulderLength;
 	const Vector3 origin = pivot + shoulder;
 	const float desiredLength = inspect ? 780.0f : config.cameraDistance + (config.runningCameraDistance - config.cameraDistance) * runBlend;

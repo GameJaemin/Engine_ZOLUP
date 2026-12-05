@@ -10,11 +10,12 @@
 enum class StitchState { Patrol, Suspicious, Chase };
 enum class StitchAction { Moving, Waiting, Listening, Looking, Roaring, Smashing };
 enum class PlayerMode { Moving, Fallen, Hidden, Exiting, Caught, Ladder, Crawling, Hanging };
-enum class SoundKind { Foot, Heart, Mistake, Object, Lure };
+enum class SoundKind { Foot, Heart, Mistake, Object, Lure, Forced };
 
 struct PrototypeConfig
 {
 	bool v4Rules = false;
+	float monsterRadius = 60.0f;
 	float maxSpeed = 680.0f;
 	float minimumWalkSpeed = 200.0f;
 	float dollStrideLength = 135.0f;
@@ -83,6 +84,7 @@ struct PrototypeConfig
 	float chaseStartDistance = 1000.0f;
 	float mouseSensitivity = 0.13f;
 	float cameraDistance = 430.0f;
+	float cameraShoulder = 35.0f;
 	float runningCameraDistance = 560.0f;
 	float cameraFov = 80.0f;
 	float runningCameraFov = 96.0f;

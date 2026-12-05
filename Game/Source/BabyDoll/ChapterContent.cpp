@@ -10,6 +10,7 @@
 #include "GameObject.h"
 #include "World.h"
 #include "VoxelDollComponent.h"
+#include "Core/Log.h"
 
 bool BabyDollApplication::BuildChapter()
 {
@@ -156,7 +157,10 @@ void BabyDollApplication::UseHand(int hand)
 	if (player->GetMode() == PlayerMode::Hidden) { return; }
 	if (player->GetMode() != PlayerMode::Moving) { return; }
 	const auto target = SelectInteraction();
-	if (target.kind == InteractionKind::Traversal) { traversal->Begin(target.index, *player, config, &space); return; }
+	if (target.kind == InteractionKind::Traversal) {
+		if(!traversal->Begin(target.index, *player, config, &space)){toast="Move closer to the passage entrance";toastTime=2;Log::Write(LogLevel::Warning,"BabyDoll","Selected passage entry is blocked");}
+		return;
+	}
 	if (target.kind == InteractionKind::Authored) { UseContentGameplay(hand, config.v4Rules ? target.index : -1); return; }
 	if (target.kind == InteractionKind::SilverKey)
 	{
@@ -181,6 +185,7 @@ void BabyDollApplication::UseHand(int hand)
 		return;
 	}
 	if (target.kind == InteractionKind::Table) { Interact(config.v4Rules ? target.index : -1); return; }
+	if (levelScenario) { DropScenarioItem(); return; }
 	if (config.v4Rules) { DropV4Item(player->GetPosition() + PrototypeMath::Direction(orbit->GetYaw()) * 65.0f, true); return; }
 	if (!ReleaseLure() && inventory->Contains(2))
 	{

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "sourceCoordinates": "cm; HTML Y -> -Z",
+  "floorHeights": [
+    -1800,
+    -1280,
+    -640,
+    0
+  ],
+  "objects": 980,
+  "placements": 461,
+  "unresolvedArt": "All Art (replaceable) children are placeholders; visualAsset is the supported model/prefab replacement slot.",
+  "authoringLighting": "Native ambient and directional graybox light, disabled in the Play clone"
+}
