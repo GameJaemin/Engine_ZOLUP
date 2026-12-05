@@ -59,7 +59,12 @@ B1F는 상부 복도/화물 엘리베이터 → 하행 벨트 → 하부 창고 
 - 문 개구부를 원본 치수로 유지하고 크리처 내비게이션 반지름을 28cm로 조정했다. 최종 아트의 폭이 확정되면 이 값과 통과 판정을 함께 재검토한다. 낮은 캐비닛은 크리처 통과를 막는다.
 - 플레이어 충돌 반지름은 원본의 좁은 가구 사이에서 접선에 걸리지 않도록 28cm다. `playerRadius`, `investigate1`(160), `investigate2`(320)를 Rules에서 조절한다. 조사 속도에 구형 600cm/s가 섞이지 않도록 층별로 적용한다. 지하 크리처 순찰은 원본 `patrol_hall`의 6개 노드를 `patrol2` 배치로 가져왔다.
 - 실제 입력 검사에서 세면대·패널과 겹치던 남자화장실/진열대 창고 통로 끝점, 벽 뒤에 있던 배선 패널 상호작용점, 상자 계단 뒤에 있던 벨트 상행 탑승점을 보정했다. 루트 가구와 벽의 원본 위치는 유지하며, `entryPoint`/`exitPoint`를 편집하면 된다.
-- 1층 첫 유리 이벤트 범위는 우회로로 필수 연출을 건너뛰지 않도록 해당 좁은 통로 폭으로 확장했다. 원본 유리 두 지점은 반복 소리 영역으로 남겼다. 유인 인형 10초 등 미정 수치는 배치 값으로 노출했다. B1F 유리 5개는 기존 유리 소리 동작을 적용했다.
+- 1층 유리 세 영역은 원본 좌표·크기의 진입 영역으로 복원했다. 어느 것을 처음 밟아도 공통 TRG01_08 돌파가 한 번만 발동하고, 이후에는 해당 위치의 강제 소음을 낸다. 바닥에 교체 가능한 임시 유리 조각을 배치했다. B1F 유리 5개는 기존 소리 동작을 재사용한다.
+- 1층 첫 튜토리얼 테이블과 진열장 한 개는 원본 배치에서 진입·출구와 전시실 통로가 겹쳐 이동이 끊기는 문제를 보정했다. 크기를 유지하고 각각 (-315,45,500), (200,90,330)에 배치했다. 양쪽 튜토리얼 테이블은 왼쪽 진입·오른쪽 탈출만 허용한다. 은신 가능한 테이블은 모두 하부가 빈 그레이박스로 표시하고 막힌 진열대와 구분한다. 기획에서 Transform과 entryPoint/exitPoint를 재조정할 수 있다.
+- 직원실 병아리는 사용 후 소모되는 30초 프로토타입 값이다(기획서에서 지속 시간/횟수 미정). 배치의 mechanismSeconds로 조절한다. 안쪽 손잡이, 방 밖에서 닫기, 몬스터의 실제 입장과 문 앞 이동, 1초 간격 10회 두드리기를 확인한다. 감금을 출구의 별도 잠금 조건으로 추가하지는 않았다.
+- 1층 캐비닛은 서서 지나갈 수 없고 상호작용 후 전용 기어가기 동작으로 통과한다. 시작 포토존의 열린 커튼은 문서대로 걸어서 통과한다.
+- radioApproachSpeed는 등장 컷의 이동 속도다. 3초 엘리베이터 컷 뒤 8초 이동 컷을 재생한다. 실제 충돌 경로의 이동이 더 걸리면 라디오 공격 상태에 들어갈 때까지 카메라와 입력 잠금을 유지해 발견 트리거를 놓치는 우회를 방지한다. 0~7초 HUD를 숨기고, 7초부터 표시해 9초에 조작을 시작한다.
+- 라디오 잡음 → 안내방송 반복 → 파괴 시 정지를 위치 기반 음원으로 연결했다. `Audio/Prototype/RadioStatic.wav`는 고정 시드로 만든 잡음, `RadioAnnouncement.wav`는 로컬 Microsoft Heami TTS의 임시 한국어 안내방송이다. 최종 아트/음향에서 WAV와 `Config/AudioCues.json`을 교체한다.
 - 컷씬은 카메라·자막·게임 상태·임시 메시로 사건을 표현한다. 엘리베이터 이동/머리 절단·솜·군중의 최종 모델·음성·애니메이션은 아트 전달 후 교체할 부분이다.
 - UI는 `LevelScenarioUi.h`의 임시 ImGui다. 상태/명령 처리와 분리해 향후 엔진 UI로 교체할 수 있다. 한글 사물 이름은 원본 그대로 유지하고 임시 안내문은 영어를 사용한다.
 
@@ -73,6 +78,7 @@ Release x64 빌드 후 저장소 루트에서 실행한다.
 Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-rules-test
 Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-edit-test
 Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-test
+Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-1f-test
 Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-flow-test
 Binaries/v143/x64/Release/SeonEngine.exe --babydoll-test
 Binaries/v143/x64/Release/SeonEngine.exe --prototype-map-test
@@ -80,9 +86,11 @@ Binaries/v143/x64/Release/SeonEngine.exe --prototype-map-test
 
 새 통합 검사는 실제 에디터 Open/Play/Stop, 네이티브 렌더 출력, 등장/라디오까지 AI 경로 이동, 문 분기·두드리기, 파괴·감금·카드·층 이동, 벨트·전원·두 퍼즐·경보·엔딩, 유인 장난감 이동·잡음·일회성 만료, 저장 상태와 LAN 스냅샷 복원을 확인한다. 주요 지점까지의 경로는 실제 바닥/충돌에서 검사하되 문과 이벤트 바리케이드를 연 복사본으로 지형 연결만 확인한다. 진행 검사는 구간별로 플레이어를 배치하고 상호작용을 호출하므로 사람이 처음부터 두 명이서 완주하는 플레이테스트를 대체하지 않는다. 기존 프로토타입 검사는 `Game/Content/BabyDoll/Tests/LegacyPrototype.level.json`의 보존된 원래 맵을 검사한다.
 
-`--level-scenario-flow-test`는 별도의 연속 입력 검사다. 표준 에디터 세션으로 Map_Prototype을 열고 Play 복사본에서 1층 시작→B1F 엔딩까지 80개 이동·상호작용 단계를 진행한다. 테스트가 플레이어/크리처를 순간이동하거나 아이템·진행 플래그를 지급하지 않으며, 무적이나 충돌 비활성화를 사용하지 않는다. 일반 발 입력과 T 상호작용은 `Simulate`로 들어가고 카메라 시야는 검사 운전자가 조절한다. 지도 닫기·셔터 클릭은 실제 UI가 제출하는 intent 큐, 발전기 마우스는 cursor 입력을 사용한다. 정답 상태/게이지/타이밍을 직접 고치지 않는다. 문은 실제 선택·상호작용으로 열고, 경로 계산에서만 열 수 있는 일반 문을 통과 대상으로 고려한다. 연속 루트는 카드 출구를 이용하며 1층 직원실 감금/화장실 문 분기 전체는 단계별 통합 검사가 별도로 확인한다.
+`--level-scenario-1f-test`는 실제 Map_Prototype의 에디터 Play 복사본에서 1층 수장고 → 포토존 → 팸플릿 → 화장실 추격/문 닫기 → 캐비닛 → 왼쪽 테이블 은신/오른쪽 탈출 → 실제 유리 → 바리케이드/지정 테이블 파괴 → 배회 중 통과 → 고객/직원 휴게실 → 안쪽 손잡이/카드 → 판매점 병아리 → 직원실 배치/바깥 대기 → 크리처 입장/문 닫기 → 일회용 카드/계단 → B1F까지 43개 명령 단계를 진행한다. 순간이동, 아이템/플래그 지급, 무적, 충돌 해제를 사용하지 않는다. 문서의 대체 화장실 포효 분기와 양쪽 감금의 실제 10회 두드리기는 구간 통합 검사에서 확인한다.
 
-이 검사는 OS 키 전달, 에디터 창 포커스와 ImGui의 실제 클릭을 검증하지 않는다. 해당 부분은 에디터 UI를 직접 조작하는 플레이테스트로 확인해야 한다. 이번 세션에서는 컴퓨터 제어 도구가 `CreateProcessWithLogonW failed: 1920`으로 시작되지 않아 직접 UI 플레이 완료로 간주하지 않는다. 통합 검사와 연속 검사의 로그는 각각 `Intermediate/FlowScenarioIntegration.log`, `Intermediate/LevelScenarioFlow.log`에 기록했다.
+`--level-scenario-flow-test`는 같은 1층 경로에 지하 엔딩까지 총 93단계의 연속 입력을 추가한다. 1층 감금에 소비한 병아리를 지하로 들고 가지 않고, 지하에 배치된 별도 인형을 획득해 유인한다. 일반 발 입력/T는 `Simulate`, 지도 닫기/셔터 클릭은 실제 UI intent, 발전기 마우스는 cursor 입력을 사용한다. 정답·게이지·진행 상태를 직접 고치지 않는다. 문은 실제 선택/상호작용으로 연다. 경로 계산에서만 열 수 있는 문을 통과 대상으로 고려한다.
+
+이 검사는 OS 키 전달, 에디터 창 포커스와 ImGui의 실제 클릭을 검증하지 않는다. 해당 부분은 에디터 UI를 직접 조작하는 플레이테스트로 확인해야 한다. 이번 세션에서는 컴퓨터 제어 도구가 `CreateProcessWithLogonW failed: 1920`으로 시작되지 않아 직접 UI 플레이 완료로 간주하지 않는다. 이번 변경의 로그는 `Intermediate/LV01DocumentBuild.log`, `LV01DocumentIntegration.log`, `LV01DocumentFlow.log`(1층), `LV01DocumentFullFlow.log`(지하 포함)에 기록한다. 로그 경로는 모두 저장소의 `Intermediate` 아래다.
 
 `--level-scenario-edit-test`는 Play 전 원본 편집 World를 직접 렌더해 `Intermediate/LevelScenario_EditGraybox.rgba`에 저장하고, Play에서 편집용 조명이 꺼지는지와 Stop 후 원래 조명이 유지되는지를 확인한다. 통합 검사는 저장된 시작 위치에서 실제 키 매핑(S/마침표)과 게임 이동·충돌 판정을 거쳐 열린 커튼으로 나가는 항목도 포함한다.
 

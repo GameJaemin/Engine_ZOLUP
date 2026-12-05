@@ -139,6 +139,10 @@ struct LevelScenario {
           throw std::runtime_error("Invalid mechanism values: " +
                                    item.designID);
       }
+    for (const auto &[id, item] : authored)
+      if (item->triggerEvent == "enter" && !item->triggerTarget.empty() &&
+          !Find(item->triggerTarget))
+        throw std::runtime_error("Missing enter trigger script: " + id + " / " + item->triggerTarget);
     static const std::set<std::string> commands{
         "flag",  "say",    "objective",  "stage",   "wait",   "shot",
         "spawn", "move",   "attack",     "break",   "patrol", "noise",

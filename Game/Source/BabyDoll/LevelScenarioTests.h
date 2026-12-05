@@ -60,6 +60,17 @@ struct LevelScenarioTests final : IApplication {
     corner.obstacles = {{{0, 0, 0}, {1, 100, 1}}};
     Check(corner.CanTraverse({-1, 0, 1.9f}, {-.9f, 0, 2}, 1.1f, 120),
           "round character can clear a corner rejected by a square expansion");
+    GameplaySpace attach;
+    attach.baseGroundEnabled = false;
+    attach.halfWidth = attach.halfDepth = 100;
+    attach.navigationCell = 20;
+    attach.groundPatches.push_back({{-100, 0, -100}, {100, 0, 100}, 0, 0, 0});
+    attach.obstacles.push_back({{5, 0, -100}, {6, 320, 100}});
+    const auto attached = attach.FindPath({9, 0, 0}, {60, 0, 0}, 1, 120);
+    Check(!attached.empty() &&
+              attach.CanTraverse({9, 0, 0}, attached.front(), 1, 120),
+          "navigation connects origin to a reachable cell rather than across a "
+          "wall");
     LevelScenario source;
     source.chapter = 2;
     source.stage = 17;
@@ -171,6 +182,13 @@ struct LevelScenarioTests final : IApplication {
     Check(a.levelScenarioEnabled && !a.v4 &&
               a.contentScene->document.independent,
           "scenario uses independent native map and existing game session");
+    Check(a.audio.GetCueCount() >= 20,
+          "audio catalog loads including radio loops and door knock");
+    auto *cabinet = s.Find("L1:e7l2ooiqoed2e");
+    auto center = cabinet->transform.position;
+    center.y = 0;
+    Check(!a.space.IsFree(center, a.config.playerRadius, a.config.playerHeight),
+          "cabinet cannot be bypassed by ordinary walking");
     Check(s.authored.size() > 350,
           "source rooms, props and editable triggers imported");
     Check(!a.monsterPlaced, "1F creature hidden before pamphlet closes");
@@ -263,7 +281,10 @@ struct LevelScenarioTests final : IApplication {
     Check(s.fired.contains("TRG01_04") && s.visible,
           "pamphlet close spawns Stitch through event");
     // Run the authored elevator-to-radio movement, not a synthetic state jump.
-    tick(25);
+    tick(11.1f);
+    Check(s.Flag("radio.attack"),
+          "eleven-second cinematic finishes with the radio attack armed");
+    tick(13.9f);
     Check(!s.moving && !s.Flag("movement.failed"),
           "scripted creature arrives at the radio");
     Check(s.Flag("radio.attack"),
@@ -276,6 +297,7 @@ struct LevelScenarioTests final : IApplication {
     auto *door = a.ScenarioBinding("toilet.m");
     door->door->Restore({false, true, 1});
     a.UseScenarioInteraction(*door);
+    a.brain->Reset(s.knockPoint);
     tick(.1f);
     Check(s.fired.contains("TRG01_07") && !s.fired.contains("TRG01_06"),
           "toilet close branches exclusively during pursuit");
@@ -283,6 +305,18 @@ struct LevelScenarioTests final : IApplication {
     Check(!door->door->state.targetOpen, "toilet stays shut before ten knocks");
     tick(.3f);
     Check(door->door->state.targetOpen, "tenth knock opens the toilet door");
+    s.knockID.clear();
+    s.flags["chase"] = false;
+    a.brain->ChangeState(StitchState::Patrol);
+    door->door->Restore({false, true, 1});
+    a.UseScenarioInteraction(*door);
+    tick(.1f);
+    Check(s.fired.contains("TRG01_06") && s.knockID.empty(),
+          "closing after losing pursuit selects roar / patrol instead of "
+          "knocking");
+    Check(a.brain->GetAction() == StitchAction::Roaring,
+          "lost-pursuit branch presents the roar before patrol");
+    tick(a.config.roarTime + .2f);
     // Complete the actual 1F event chain before crossing into B1F.
     s.flags["chase"] = false;
     s.knockID.clear();
@@ -294,12 +328,36 @@ struct LevelScenarioTests final : IApplication {
           "first glass breaks the authored barricade and designated table");
     Check(s.fired.contains("TRG01_08"), "breach event is one-shot");
     a.UseScenarioInteraction(*a.ScenarioBinding("staff.lever"));
+    Check(!s.Flag("staff.opened"),
+          "staff handle rejects use from outside the room");
+    a.player->Teleport(s.Find("staff.room")->transform.position);
+    a.UseScenarioInteraction(*a.ScenarioBinding("staff.lever"));
     auto *staff = a.ScenarioBinding("staff.door");
+    a.StepContentGameplay(.01f);
     a.brain->Reset(s.Find("staff.room")->transform.position);
     staff->door->Restore({false, true, 1});
+    a.player->Teleport(s.Find("staff.room")->transform.position);
+    a.UseScenarioInteraction(*staff);
+    tick(.1f);
+    Check(!s.Flag("staff.trapped"),
+          "closing from inside does not complete the outside trap");
+    staff->door->Restore({false, true, 1});
+    a.player->Teleport({760, 0, -35});
     a.UseScenarioInteraction(*staff);
     tick(.1f);
     Check(s.Flag("staff.trapped"), "staff room close detects creature inside");
+    a.player->Teleport({590, 0, -170});
+    tick(3);
+    Check(
+        !s.knockID.empty() && s.knockCount > 0 &&
+            !staff->door->state.targetOpen,
+        "trapped creature approaches staff door and actually starts knocking");
+    tick(7.2f);
+    Check(!staff->door->state.targetOpen,
+          "staff door remains closed before ten actual knocks");
+    tick(2);
+    Check(staff->door->state.targetOpen, "staff trap reopens after ten knocks");
+
     auto staffCard = std::find_if(
         a.contentScene->gameplay.begin(), a.contentScene->gameplay.end(),
         [](auto &b) { return b.item.role == "card1"; });
@@ -406,8 +464,10 @@ struct LevelScenarioTests final : IApplication {
       });
       Check(lr != s.lures.end() && lr->crackles == 5,
             "radio emits exactly five startup crackles before its lure");
-      a.StepContentGameplay(14);
-      tick(14);
+      a.StepContentGameplay((std::max)(doll->item.mechanismSeconds,
+                                       radio->item.mechanismSeconds) +
+                            1);
+      tick(1);
       Check(doll->destroyed && radio->destroyed,
             "used lure items expire once and cannot be picked up again");
     }

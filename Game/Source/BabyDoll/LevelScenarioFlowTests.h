@@ -28,8 +28,8 @@ struct LevelScenarioFlowTests final : IApplication {
                               {"move", "L1:lv4mvn4a4wfhy"},
                               {"hide", "L1:lv4mvn4a4wfhy", 35},
                               {"flag", "broken:break.table", 35},
-                              {"point", "main hall west"},
-                              {"point", "main hall east"},
+                              {"point", "exhibit south aisle"},
+                              {"point", "exhibit east"},
                               {"move", "TRG01_09"},
                               {"move", "L1:e7l2ooiqoed2e"},
                               {"crawl", "L1:e7l2ooiqoed2e"},
@@ -90,6 +90,46 @@ struct LevelScenarioFlowTests final : IApplication {
                               {"move", "cargo.reader"},
                               {"use", "cargo.reader"},
                               {"clear", "ending", 25}};
+  bool firstFloorOnly = false, witnessedHide = false;
+  explicit LevelScenarioFlowTests(bool firstOnly = false)
+      : firstFloorOnly(firstOnly) {
+    // Follow the document's tutorial before making the first glass noise.
+    auto at = std::find_if(actions.begin(), actions.end(), [](const auto &a) {
+      return a.kind == "move" && a.id == "L1:lv4mvn4a4wfhy";
+    });
+    actions.insert(at, {{"point", "tutorial entry"},
+                        {"hide", "L1:lv4qmw2wxfogo", 2},
+                        {"move", "TRG01_08"}});
+    at = std::find_if(actions.begin(), actions.end(), [](const auto &a) {
+      return a.kind == "move" && a.id == "stairs.door";
+    });
+    actions.insert(at, {{"point", "staff room bait"},
+                        {"drop", "staff chick"},
+                        {"point", "shop wait spot"},
+                        {"staffInside", "staff.room", 30},
+                        {"point", "staff door outside"},
+                        {"trapStaff", "staff.door", 30},
+                        {"flag", "staff.trapped", 2}});
+    auto landing =
+        std::find_if(actions.begin(), actions.end(), [](const auto &a) {
+          return a.kind == "wait" && a.id == "belt down";
+        });
+    // The 1F chick is consumed by its actual trap; use a B1F-authored lure
+    // here.
+    actions.insert(landing + 1, {{"move", "L2:spodsacrn2qv6"},
+                                 {"use", "L2:spodsacrn2qv6"},
+                                 {"drop", "warehouse chick"},
+                                 {"wait", "warehouse lure diversion", 3}});
+    std::erase_if(actions, [](const auto &a) {
+      return a.kind == "drop" && a.id == "carried chick";
+    });
+    if (firstFloorOnly) {
+      auto end =
+          std::find_if(actions.begin(), actions.end(),
+                       [](const auto &a) { return a.kind == "chapter"; });
+      actions.erase(end + 1, actions.end());
+    }
+  }
   std::size_t index = 0, waypoint = 0;
   float elapsed = 0, total = 0, footClock = 0, settle = 0;
   std::vector<Vector3> path;
@@ -122,10 +162,11 @@ struct LevelScenarioFlowTests final : IApplication {
     const auto monster = a.brain->GetPosition();
     std::fprintf(stderr,
                  "FAIL context time %.2f elapsed %.2f monster %.1f %.1f %.1f "
-                 "dist %.1f action %d catch %.1f\n",
+                 "dist %.1f action %d catch %.1f mode %d hidden %d\n",
                  total, elapsed, monster.x, monster.y, monster.z,
                  PrototypeMath::Distance(monster, p), int(a.brain->GetAction()),
-                 a.config.catchDistance);
+                 a.config.catchDistance, int(a.player->GetMode()),
+                 int(witnessedHide));
     auto target = a.SelectInteraction();
     std::string chosen =
         target.kind == BabyDollApplication::InteractionKind::Authored
@@ -158,7 +199,7 @@ struct LevelScenarioFlowTests final : IApplication {
     std::fflush(stdout);
     ++index;
     elapsed = settle = 0;
-    entered = pressed = false;
+    entered = pressed = witnessedHide = false;
     path.clear();
     waypoint = 0;
   }
@@ -206,7 +247,8 @@ struct LevelScenarioFlowTests final : IApplication {
         complete = true;
       else if (!pressed) {
         for (int n = 0; n < 12; ++n) {
-          a.orbit->ApplyRemoteLook(n * 30.f, 12);
+          a.orbit->ApplyRemoteLook(action.id == "staff chick" ? 90.f : n * 30.f,
+                                   12);
           a.Present(1);
           if (a.SelectInteraction().kind ==
               BabyDollApplication::InteractionKind::None) {
@@ -218,6 +260,31 @@ struct LevelScenarioFlowTests final : IApplication {
       }
       if (elapsed > 3)
         Fail(a, "no clear view for normal item placement");
+    } else if (action.kind == "staffInside") {
+      complete = a.ScenarioCondition("monsterInside:staff.room") &&
+                 a.brain->GetPosition().x >
+                     s.Find("staff.door")->transform.position.x + 130;
+      if (elapsed > action.seconds)
+        Fail(a, "chick did not bring Stitch fully into staff room");
+    } else if (action.kind == "trapStaff") {
+      if (s.Flag("staff.trapped"))
+        complete = true;
+      else if (a.ScenarioCondition("monsterInside:staff.room") &&
+               a.brain->GetPosition().x >
+                   s.Find("staff.door")->transform.position.x + 65 &&
+               !pressed) {
+        Look(a, item->transform.ToMatrix().TransformPoint(item->entryPoint));
+        const auto selected = a.SelectInteraction();
+        if (selected.kind == BabyDollApplication::InteractionKind::Authored &&
+            a.contentScene->gameplay[selected.index].item.designID ==
+                action.id) {
+          command.interact = true;
+          pressed = true;
+        }
+      }
+      if (elapsed > action.seconds)
+        Fail(a, "chick did not lure creature into the staff room / outside "
+                "close failed");
     } else if (action.kind == "confine") {
       if (s.Flag("confined"))
         complete = true;
@@ -273,7 +340,9 @@ struct LevelScenarioFlowTests final : IApplication {
       if (!binding || binding->table < 0)
         Fail(a, "missing hiding table");
       auto *table = a.tables[binding->table];
-      Look(a, table->center + Vector3{0, 80, 0});
+      Look(a, table->entrySideOnly
+                  ? table->interactionPosition + Vector3{0, 60, 0}
+                  : table->center + Vector3{0, 80, 0});
       command.interactHeld = true;
       if (!pressed && elapsed > .6f && s.cut <= 0) {
         auto selected = a.SelectInteraction();
@@ -283,13 +352,17 @@ struct LevelScenarioFlowTests final : IApplication {
           pressed = true;
         }
       }
+      if (a.player->GetMode() == PlayerMode::Hidden)
+        witnessedHide = true;
       auto exits = table->AvailableExits(a.space);
       auto best =
           std::max_element(exits.begin(), exits.end(), [&](auto x, auto y) {
             return PrototypeMath::Distance(x, a.brain->GetPosition()) <
                    PrototypeMath::Distance(y, a.brain->GetPosition());
           });
-      if (pressed && elapsed >= action.seconds && s.cut <= 0 &&
+      if (pressed && witnessedHide && elapsed >= action.seconds && s.cut <= 0 &&
+          (action.id != "L1:lv4mvn4a4wfhy" || s.chapter != 1 ||
+           a.brain->GetPosition().x < -220) &&
           best != exits.end() &&
           PrototypeMath::Distance(*best, a.brain->GetPosition()) > 220) {
         auto d = *best - table->center;
@@ -297,7 +370,7 @@ struct LevelScenarioFlowTests final : IApplication {
         command.interactHeld = false;
         complete = a.player->GetMode() == PlayerMode::Moving;
       }
-      if (elapsed > 50)
+      if (elapsed > 90)
         Fail(a, "hiding / safe exit did not finish");
     } else if (action.kind == "move" || action.kind == "point") {
       if (item && item->behavior != ContentBehavior::None &&
@@ -314,7 +387,13 @@ struct LevelScenarioFlowTests final : IApplication {
       }
       if (path.empty()) {
         if (action.kind == "point")
-          goal = action.id == "power entrance"    ? Vector3{700, -1280, 180}
+          goal = action.id == "tutorial entry"        ? Vector3{-390, 0, 500}
+                 : action.id == "exhibit south aisle" ? Vector3{-30, 0, 430}
+                 : action.id == "exhibit east"        ? Vector3{350, 0, 435}
+                 : action.id == "staff room bait"     ? Vector3{970, 0, -40}
+                 : action.id == "shop wait spot"      ? Vector3{590, 0, -170}
+                 : action.id == "staff door outside"  ? Vector3{790, 0, -35}
+                 : action.id == "power entrance"      ? Vector3{700, -1280, 180}
                  : action.id == "B1F hall detour" ? Vector3{850, -1280, -200}
                  : action.id == "doll room bait"  ? Vector3{-605, -1280, 440}
                  : action.id == "main hall west"  ? Vector3{-400, 0, -100}
@@ -472,8 +551,18 @@ struct LevelScenarioFlowTests final : IApplication {
     if (index == actions.size()) {
       LevelScenarioTests::Check(
           a.levelScenario->chapter == 2 &&
-              a.progress.stage == EscapeStage::Cleared,
-          "normal command flow reaches the final warehouse ending");
+              a.levelScenario->Flag("staff.trapped") &&
+              !a.levelScenario->Flag("card1") &&
+              (firstFloorOnly || a.progress.stage == EscapeStage::Cleared),
+          "document flow: tutorial, glass breach, actual chick trap, card "
+          "consumed, B1F reached");
+      for (const char *id : {"TRG01_01", "TRG01_02", "TRG01_03", "TRG01_04",
+                             "TRG01_05", "TRG01_07", "TRG01_08", "TRG01_09",
+                             "TRG01_10", "TRG01_11", "TRG01_12", "TRG01_13"})
+        LevelScenarioTests::Check(a.levelScenario->fired.contains(id), id);
+      LevelScenarioTests::Check(
+          !a.levelScenario->Flag("movement.failed"),
+          "authored creature sequences reached their targets");
       fixture.editor->StopPlay(fixture.selection);
       fixture.engine->RequestExit();
       ++index;

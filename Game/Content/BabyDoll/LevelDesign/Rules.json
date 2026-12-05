@@ -10,7 +10,7 @@
   "investigate2": 320,
   "monsterRadius": 28,
   "playerRadius": 28,
-  "navigationCell": 20,
+  "navigationCell": 10,
   "lureSpeed": 50,
   "beltDownSpeed": 260,
   "beltUpSpeed": 190,
@@ -22,5 +22,6 @@
   "assistDeaths": 5,
   "cameraDistance": 240,
   "cameraShoulder": 5,
-  "runningCameraDistance": 280
+  "runningCameraDistance": 280,
+  "radioApproachSpeed": 400
 }

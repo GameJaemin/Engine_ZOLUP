@@ -171,6 +171,17 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 			std::erase_if(floorSpace.groundPatches, [&](const GroundPatch& patch) { return patch.steps > 0 || std::abs(patch.startHeight - config.floorHeights[ownFloor]) > 1; });
 			floorSpace.baseGroundEnabled = false;
 			floorSpace.additionalGroundFloors.clear();
+			if (floorSpace.navigationCell <= 20 && !floorSpace.groundPatches.empty()) {
+				float x=0,z=0;
+				for(const auto &patch:floorSpace.groundPatches) {
+					x=(std::max)(x,(std::max)(std::abs(patch.minimum.x),std::abs(patch.maximum.x)));
+					z=(std::max)(z,(std::max)(std::abs(patch.minimum.z),std::abs(patch.maximum.z)));
+				}
+				const float margin=2*floorSpace.navigationCell+config.monsterRadius;
+				floorSpace.halfWidth=(std::min)(floorSpace.halfWidth,x+margin);
+				floorSpace.halfDepth=(std::min)(floorSpace.halfDepth,z+margin);
+			}
+
 		}
 		movement.Step(destination, targetSpeed, deltaTime, config, config.v4Rules ? floorSpace : space);
 		const bool arrived = movement.HasArrived();

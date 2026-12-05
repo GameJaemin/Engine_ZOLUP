@@ -12949,12 +12949,12 @@
           "fields": {
             "position": [
               0,
-              0,
+              39.0,
               0
             ],
             "scale": [
               0.8,
-              0.9,
+              0.12,
               0.5
             ],
             "rotationQuaternion": [
@@ -12988,9 +12988,9 @@
           "type": "TransformComponent",
           "fields": {
             "position": [
-              -210.0,
-              45.0,
-              515.0
+              -315,
+              45,
+              500
             ],
             "scale": [
               1,
@@ -13044,14 +13044,20 @@
             "entryPoint": [
               0,
               -45.0,
-              67.0
-            ]
+              -67.0
+            ],
+            "hidingEntrySideOnly": true,
+            "hidingExitMask": 1
           }
         }
       ],
       "id": "a464e620-1450-5a94-b314-b8c150bdd92c",
       "children": [
-        "2dfc91d2-118b-5c0e-b57f-0a4a9e0de690"
+        "2dfc91d2-118b-5c0e-b57f-0a4a9e0de690",
+        "ef27538d-d655-56c8-a941-5a03041a6e62",
+        "9fc1b170-957d-57e9-834b-a1d0786e6912",
+        "3ae472d5-c637-5539-8620-7dce989f56ff",
+        "9475145e-be33-572c-85dc-e896489aa5f2"
       ],
       "folder": ""
     },
@@ -13063,12 +13069,12 @@
           "fields": {
             "position": [
               0,
-              0,
+              39.0,
               0
             ],
             "scale": [
               1.2,
-              0.9,
+              0.12,
               0.6
             ],
             "rotationQuaternion": [
@@ -13165,7 +13171,11 @@
       ],
       "id": "03a60bb4-90d2-5bf3-bce4-d514552a23bd",
       "children": [
-        "7f6c1ed6-ffa0-5197-9432-382ccd6a4f6f"
+        "7f6c1ed6-ffa0-5197-9432-382ccd6a4f6f",
+        "1c9d769d-848b-582f-945d-9dc0f0f29dc1",
+        "c7596829-4b61-5042-ac68-2f120a1cc404",
+        "85b75b11-1f29-5713-82b1-ac7837b20077",
+        "00616f94-fbf2-5094-8a56-dd2ed40989ba"
       ],
       "folder": ""
     },
@@ -13177,12 +13187,12 @@
           "fields": {
             "position": [
               0,
-              0,
+              39.0,
               0
             ],
             "scale": [
               1.2,
-              0.9,
+              0.12,
               0.6
             ],
             "rotationQuaternion": [
@@ -13279,7 +13289,11 @@
       ],
       "id": "4408d9ca-4722-5935-a5b7-1edcc560b426",
       "children": [
-        "70576860-0a06-5700-8f93-0630b99aab0f"
+        "70576860-0a06-5700-8f93-0630b99aab0f",
+        "291e5d1f-461a-50ec-b158-0d833af05edb",
+        "a21cc0e2-2500-5b73-9205-842e70b4fce5",
+        "c5963296-0e70-5695-b074-2224fa68391e",
+        "871a9c34-4b86-57fb-9544-def9406b612a"
       ],
       "folder": ""
     },
@@ -13291,12 +13305,12 @@
           "fields": {
             "position": [
               0,
-              0,
+              39.0,
               0
             ],
             "scale": [
               1.0,
-              0.9,
+              0.12,
               0.6
             ],
             "rotationQuaternion": [
@@ -13393,7 +13407,11 @@
       ],
       "id": "3cc9afa5-1fc5-5664-a9e6-b692b85e2b55",
       "children": [
-        "a9b94d5d-a06a-5bc2-aba5-1a07167b1310"
+        "a9b94d5d-a06a-5bc2-aba5-1a07167b1310",
+        "fc447414-cd85-53c3-ac57-641dc1d01679",
+        "564196e4-61f6-5007-b9ee-0b613614db1f",
+        "cdef1860-2a50-5ee7-88ed-4a7b547f4a0d",
+        "001ededa-a628-5700-8cc6-fa46bdfc8618"
       ],
       "folder": ""
     },
@@ -13861,12 +13879,12 @@
           "fields": {
             "position": [
               0,
-              0,
+              39.0,
               0
             ],
             "scale": [
               1.1,
-              0.9,
+              0.12,
               0.5
             ],
             "rotationQuaternion": [
@@ -13963,7 +13981,11 @@
       ],
       "id": "6e2dd71f-98a3-5b99-ac48-e683dfe7b122",
       "children": [
-        "af6a1d0a-9cac-5d22-9665-bbe4c0a76f6c"
+        "af6a1d0a-9cac-5d22-9665-bbe4c0a76f6c",
+        "06462934-3e90-5184-b910-550adef2d3ee",
+        "0e146a5b-4f9c-5dbf-a6ec-efead9fc60de",
+        "d12db7fb-0556-51a6-9bd3-5474a0d74cb6",
+        "458d9cce-9857-59b9-a4f7-4f602bd57c89"
       ],
       "folder": ""
     },
@@ -14014,9 +14036,9 @@
           "type": "TransformComponent",
           "fields": {
             "position": [
-              95.0,
-              90.0,
-              396.0
+              200,
+              90,
+              330
             ],
             "scale": [
               1,
@@ -14773,12 +14795,12 @@
           "fields": {
             "position": [
               0,
-              0,
+              39.0,
               0
             ],
             "scale": [
               1.4,
-              0.9,
+              0.12,
               0.7
             ],
             "rotationQuaternion": [
@@ -14875,7 +14897,11 @@
       ],
       "id": "9b812988-d9b6-55b7-a03d-8448cd3ea934",
       "children": [
-        "9923182b-1b6d-5604-a92d-c61b8b543383"
+        "9923182b-1b6d-5604-a92d-c61b8b543383",
+        "fc0330bc-b902-590f-8900-f17040487d5b",
+        "0c8c5ab4-5011-5e2b-a6ef-c361a4af3905",
+        "218e6400-8882-5040-841b-21dca21e29ed",
+        "bc0be865-b26e-5872-8bec-51a8f14c475a"
       ],
       "folder": ""
     },
@@ -15308,7 +15334,7 @@
             "triggerActions": "",
             "hidingUses": 1,
             "interactionRadius": 100,
-            "mechanismSeconds": 10,
+            "mechanismSeconds": 30,
             "mechanismRadius": 2000,
             "breakable": false,
             "hidePoint": [
@@ -15323,8 +15349,8 @@
             ],
             "entryPoint": [
               0,
-              -5.0,
-              60.0
+              10,
+              0
             ]
           }
         }
@@ -15685,12 +15711,12 @@
           "fields": {
             "position": [
               0,
-              0,
+              39.0,
               0
             ],
             "scale": [
               1.2,
-              0.9,
+              0.12,
               0.5
             ],
             "rotationQuaternion": [
@@ -15789,7 +15815,11 @@
       ],
       "id": "3efc5bc2-4d4d-5d50-8e50-d1c1a98de96f",
       "children": [
-        "839a146d-a95c-5a60-87db-7a331fb35a0c"
+        "839a146d-a95c-5a60-87db-7a331fb35a0c",
+        "37836e3d-2dd3-5399-b431-5bd7dd05558c",
+        "46dc8068-e526-5143-87f2-c8aee515a15f",
+        "87069325-f37e-582f-a84c-6d6dc0157bc7",
+        "452d143d-1ff4-5ba7-a59d-2cfcf3789cfe"
       ],
       "folder": ""
     },
@@ -19980,8 +20010,8 @@
             ],
             "entryPoint": [
               0,
-              -4.0,
-              64.5
+              10,
+              0
             ]
           }
         }
@@ -20094,8 +20124,8 @@
             ],
             "entryPoint": [
               0,
-              -4.0,
-              64.5
+              10,
+              0
             ]
           }
         }
@@ -20208,8 +20238,8 @@
             ],
             "entryPoint": [
               0,
-              -4.0,
-              64.5
+              10,
+              0
             ]
           }
         }
@@ -20322,8 +20352,8 @@
             ],
             "entryPoint": [
               0,
-              -4.0,
-              64.5
+              10,
+              0
             ]
           }
         }
@@ -20436,8 +20466,8 @@
             ],
             "entryPoint": [
               0,
-              -4.0,
-              64.5
+              10,
+              0
             ]
           }
         }
@@ -21357,8 +21387,8 @@
             ],
             "entryPoint": [
               0,
-              -10.0,
-              67.0
+              10,
+              0
             ]
           }
         }
@@ -21471,8 +21501,8 @@
             ],
             "entryPoint": [
               0,
-              -10.0,
-              67.0
+              10,
+              0
             ]
           }
         }
@@ -21585,8 +21615,8 @@
             ],
             "entryPoint": [
               0,
-              -10.0,
-              67.0
+              10,
+              0
             ]
           }
         }
@@ -21927,8 +21957,8 @@
             ],
             "entryPoint": [
               0,
-              -4.0,
-              64.5
+              10,
+              0
             ]
           }
         }
@@ -22041,8 +22071,8 @@
             ],
             "entryPoint": [
               0,
-              -4.0,
-              64.5
+              10,
+              0
             ]
           }
         }
@@ -22155,8 +22185,8 @@
             ],
             "entryPoint": [
               0,
-              -4.0,
-              64.5
+              10,
+              0
             ]
           }
         }
@@ -22269,8 +22299,8 @@
             ],
             "entryPoint": [
               0,
-              -4.0,
-              64.5
+              10,
+              0
             ]
           }
         }
@@ -22383,8 +22413,8 @@
             ],
             "entryPoint": [
               0,
-              -4.0,
-              64.5
+              10,
+              0
             ]
           }
         }
@@ -31590,8 +31620,8 @@
             ],
             "entryPoint": [
               0,
-              -30.0,
-              62.0
+              10,
+              0
             ]
           }
         }
@@ -34622,7 +34652,7 @@
             "triggerEvent": "readClose",
             "triggerTarget": "pamphlet",
             "triggerCondition": "",
-            "triggerActions": "stage|4\nspawn|monster.1\nshot|monster.1|3|The glass elevator descends\nmove|radio.target\nshot|radio.target|8|Stitch ignores you and strikes the radio\nattack|radio.target\nflag|radio.attack|1\nobjective|Go to the toilets",
+            "triggerActions": "stage|4\nspawn|monster.1\nshot|monster.1|3|The glass elevator descends\nmove|radio.target|8|Stitch ignores you and strikes the radio\nattack|radio.target\nflag|radio.attack|1\nobjective|Go to the toilets",
             "triggerOnce": true
           }
         }
@@ -34920,7 +34950,7 @@
             "designID": "TRG01_05",
             "role": "trigger",
             "halfExtents": [
-              145.0,
+              210,
               150.0,
               105.0
             ],
@@ -35777,7 +35807,7 @@
             "position": [
               -105,
               0,
-              400
+              435
             ],
             "scale": [
               1,
@@ -35800,9 +35830,9 @@
             "designID": "TRG01_08",
             "role": "trigger",
             "halfExtents": [
-              45.0,
-              150.0,
-              150.0
+              45,
+              150,
+              45
             ],
             "color": [
               0.35,
@@ -35814,7 +35844,7 @@
             "triggerEvent": "enter",
             "triggerTarget": "",
             "triggerCondition": "monster.active,!glass.breached",
-            "triggerActions": "stage|10\nflag|glass.breached|1\nmove|barricade.approach\nshot|barricade|2|Stitch smashes the furniture barricade\nbreak|barricade\nmove|break.table.approach\nbreak|break.table\nshot|break.table|2|The table is destroyed\npatrol|exhibit.route\ncheckpoint",
+            "triggerActions": "noise|TRG01_08|1500\nstage|10\nflag|glass.breached|1\nmove|barricade.approach\nshot|barricade|2|Stitch smashes the furniture barricade\nbreak|barricade\nmove|break.table.approach\nbreak|break.table\nshot|break.table|2|The table is destroyed\npatrol|exhibit.route,exhibit.west,exhibit.east\ncheckpoint",
             "triggerOnce": true
           }
         }
@@ -36914,7 +36944,7 @@
             "triggerEvent": "signal",
             "triggerTarget": "lure1",
             "triggerCondition": "",
-            "triggerActions": "say|The chick calls Stitch away from the player",
+            "triggerActions": "say|The chick takes priority over footsteps\nobjective|Leave the staff room and close the shop-side door once Stitch enters",
             "triggerOnce": false
           }
         }
@@ -37133,7 +37163,7 @@
             "enabled": true,
             "triggerEvent": "close",
             "triggerTarget": "staff.door",
-            "triggerCondition": "monsterInside:staff.room",
+            "triggerCondition": "monsterInside:staff.room,!playerInside:staff.room",
             "triggerActions": "stage|15\nflag|staff.trapped|1\nobjective|Use the temporary staff card at the stair door",
             "triggerOnce": true
           }
@@ -37375,9 +37405,9 @@
           "type": "TransformComponent",
           "fields": {
             "position": [
-              -150,
+              -330,
               0,
-              -100
+              -120
             ],
             "scale": [
               1,
@@ -45306,6 +45336,2629 @@
           "type": "PrototypeEditorPreviewComponent",
           "fields": {
             "disableInPlay": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "ef27538d-d655-56c8-a941-5a03041a6e62",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -34.0,
+              -6,
+              -19.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "9fc1b170-957d-57e9-834b-a1d0786e6912",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -34.0,
+              -6,
+              19.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "3ae472d5-c637-5539-8620-7dce989f56ff",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              34.0,
+              -6,
+              -19.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "9475145e-be33-572c-85dc-e896489aa5f2",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              34.0,
+              -6,
+              19.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "1c9d769d-848b-582f-945d-9dc0f0f29dc1",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -54.0,
+              -6,
+              -24.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "c7596829-4b61-5042-ac68-2f120a1cc404",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -54.0,
+              -6,
+              24.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "85b75b11-1f29-5713-82b1-ac7837b20077",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              54.0,
+              -6,
+              -24.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "00616f94-fbf2-5094-8a56-dd2ed40989ba",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              54.0,
+              -6,
+              24.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "291e5d1f-461a-50ec-b158-0d833af05edb",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -54.0,
+              -6,
+              -24.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "a21cc0e2-2500-5b73-9205-842e70b4fce5",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -54.0,
+              -6,
+              24.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "c5963296-0e70-5695-b074-2224fa68391e",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              54.0,
+              -6,
+              -24.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "871a9c34-4b86-57fb-9544-def9406b612a",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              54.0,
+              -6,
+              24.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fc447414-cd85-53c3-ac57-641dc1d01679",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -44.0,
+              -6,
+              -24.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "564196e4-61f6-5007-b9ee-0b613614db1f",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -44.0,
+              -6,
+              24.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "cdef1860-2a50-5ee7-88ed-4a7b547f4a0d",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              44.0,
+              -6,
+              -24.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "001ededa-a628-5700-8cc6-fa46bdfc8618",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              44.0,
+              -6,
+              24.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "06462934-3e90-5184-b910-550adef2d3ee",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -49.0,
+              -6,
+              -19.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "0e146a5b-4f9c-5dbf-a6ec-efead9fc60de",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -49.0,
+              -6,
+              19.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "d12db7fb-0556-51a6-9bd3-5474a0d74cb6",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              49.0,
+              -6,
+              -19.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "458d9cce-9857-59b9-a4f7-4f602bd57c89",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              49.0,
+              -6,
+              19.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fc0330bc-b902-590f-8900-f17040487d5b",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -64.0,
+              -6,
+              -29.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "0c8c5ab4-5011-5e2b-a6ef-c361a4af3905",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -64.0,
+              -6,
+              29.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "218e6400-8882-5040-841b-21dca21e29ed",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              64.0,
+              -6,
+              -29.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bc0be865-b26e-5872-8bec-51a8f14c475a",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              64.0,
+              -6,
+              29.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "37836e3d-2dd3-5399-b431-5bd7dd05558c",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -54.0,
+              -6,
+              -19.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "46dc8068-e526-5143-87f2-c8aee515a15f",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -54.0,
+              -6,
+              19.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "87069325-f37e-582f-a84c-6d6dc0157bc7",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              54.0,
+              -6,
+              -19.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "452d143d-1ff4-5ba7-a59d-2cfcf3789cfe",
+      "name": "Art table leg (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              54.0,
+              -6,
+              19.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.12,
+              0.78,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bc6f2973-4889-5069-99b5-545df5c61a13",
+      "name": "exhibit.west",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -305,
+              0,
+              300
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypePlacementComponent",
+          "fields": {
+            "kind": 1,
+            "behavior": 0,
+            "designID": "exhibit.west",
+            "role": "marker",
+            "halfExtents": [
+              10,
+              10,
+              10
+            ],
+            "enabled": true,
+            "collision": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "56bf13d6-0166-5536-9d27-4f9d8b8bed92",
+      "name": "exhibit.east",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              380,
+              0,
+              470
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypePlacementComponent",
+          "fields": {
+            "kind": 1,
+            "behavior": 0,
+            "designID": "exhibit.east",
+            "role": "marker",
+            "halfExtents": [
+              10,
+              10,
+              10
+            ],
+            "enabled": true,
+            "collision": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Editor trigger outline (hidden in Play)",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              2,
+              -45.0
+            ],
+            "scale": [
+              1.7,
+              0.02,
+              0.03
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ],
+      "id": "b55d02f3-e036-599c-b689-bcc1f99ea93b",
+      "children": [],
+      "folder": ""
+    },
+    {
+      "name": "Editor trigger outline (hidden in Play)",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              2,
+              45.0
+            ],
+            "scale": [
+              1.7,
+              0.02,
+              0.03
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ],
+      "id": "ea31ce90-9977-5790-9a9f-4e87264e7efc",
+      "children": [],
+      "folder": ""
+    },
+    {
+      "name": "Editor trigger outline (hidden in Play)",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -85.0,
+              2,
+              0
+            ],
+            "scale": [
+              0.03,
+              0.02,
+              0.9
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ],
+      "id": "7f63b8ac-1f7a-5e43-97a4-a2bb6d6fdf37",
+      "children": [],
+      "folder": ""
+    },
+    {
+      "name": "Editor trigger outline (hidden in Play)",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              85.0,
+              2,
+              0
+            ],
+            "scale": [
+              0.03,
+              0.02,
+              0.9
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ],
+      "id": "9b699224-0347-5b04-993f-bb037b7f3288",
+      "children": [],
+      "folder": ""
+    },
+    {
+      "name": "glass.first.b",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              25,
+              0,
+              355
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypePlacementComponent",
+          "fields": {
+            "kind": 1,
+            "behavior": 0,
+            "designID": "glass.first.b",
+            "role": "trigger",
+            "halfExtents": [
+              85.0,
+              150.0,
+              45.0
+            ],
+            "color": [
+              0.35,
+              0.4,
+              0.45
+            ],
+            "collision": false,
+            "enabled": true,
+            "triggerEvent": "enter",
+            "triggerTarget": "TRG01_08",
+            "triggerCondition": "",
+            "triggerActions": "",
+            "triggerOnce": true
+          }
+        }
+      ],
+      "id": "b4fb3004-bce3-5487-bd5f-0919ea2397eb",
+      "children": [
+        "b55d02f3-e036-599c-b689-bcc1f99ea93b",
+        "ea31ce90-9977-5790-9a9f-4e87264e7efc",
+        "7f63b8ac-1f7a-5e43-97a4-a2bb6d6fdf37",
+        "9b699224-0347-5b04-993f-bb037b7f3288"
+      ],
+      "folder": ""
+    },
+    {
+      "name": "Editor trigger outline (hidden in Play)",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              2,
+              -48.0
+            ],
+            "scale": [
+              0.9,
+              0.02,
+              0.03
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ],
+      "id": "6eccdbdb-44fa-5ef3-9aeb-e56a5fa1e248",
+      "children": [],
+      "folder": ""
+    },
+    {
+      "name": "Editor trigger outline (hidden in Play)",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              2,
+              48.0
+            ],
+            "scale": [
+              0.9,
+              0.02,
+              0.03
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ],
+      "id": "3c211541-0ac4-5636-83d0-1d3e28666f85",
+      "children": [],
+      "folder": ""
+    },
+    {
+      "name": "Editor trigger outline (hidden in Play)",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -45.0,
+              2,
+              0
+            ],
+            "scale": [
+              0.03,
+              0.02,
+              0.96
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ],
+      "id": "6fc3bf57-a3ed-55cc-af62-808bf95e78a1",
+      "children": [],
+      "folder": ""
+    },
+    {
+      "name": "Editor trigger outline (hidden in Play)",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              45.0,
+              2,
+              0
+            ],
+            "scale": [
+              0.03,
+              0.02,
+              0.96
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ],
+      "id": "5e11fe2b-e992-5515-be17-dbb5f8d7cb7f",
+      "children": [],
+      "folder": ""
+    },
+    {
+      "name": "glass.first.c",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              128,
+              0,
+              499
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypePlacementComponent",
+          "fields": {
+            "kind": 1,
+            "behavior": 0,
+            "designID": "glass.first.c",
+            "role": "trigger",
+            "halfExtents": [
+              45,
+              150,
+              48
+            ],
+            "color": [
+              0.35,
+              0.4,
+              0.45
+            ],
+            "collision": false,
+            "enabled": true,
+            "triggerEvent": "enter",
+            "triggerTarget": "TRG01_08",
+            "triggerCondition": "",
+            "triggerActions": "",
+            "triggerOnce": true
+          }
+        }
+      ],
+      "id": "8f1cbf5d-2af4-5bf9-9baf-f86822060ce3",
+      "children": [
+        "6eccdbdb-44fa-5ef3-9aeb-e56a5fa1e248",
+        "3c211541-0ac4-5636-83d0-1d3e28666f85",
+        "6fc3bf57-a3ed-55cc-af62-808bf95e78a1",
+        "5e11fe2b-e992-5515-be17-dbb5f8d7cb7f"
+      ],
+      "folder": ""
+    },
+    {
+      "name": "Editor trigger outline (hidden in Play)",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              2,
+              -48.0
+            ],
+            "scale": [
+              0.9,
+              0.02,
+              0.03
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ],
+      "id": "3c764797-cd0b-5820-b459-b07bc1e3d1c1",
+      "children": [],
+      "folder": ""
+    },
+    {
+      "name": "Editor trigger outline (hidden in Play)",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              2,
+              48.0
+            ],
+            "scale": [
+              0.9,
+              0.02,
+              0.03
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ],
+      "id": "b31d639b-5e5e-5fab-afb6-634a0ff54766",
+      "children": [],
+      "folder": ""
+    },
+    {
+      "name": "Editor trigger outline (hidden in Play)",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -45.0,
+              2,
+              0
+            ],
+            "scale": [
+              0.03,
+              0.02,
+              0.96
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ],
+      "id": "9679594e-ba49-56cb-986f-4c87528a3bea",
+      "children": [],
+      "folder": ""
+    },
+    {
+      "name": "Editor trigger outline (hidden in Play)",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              45.0,
+              2,
+              0
+            ],
+            "scale": [
+              0.03,
+              0.02,
+              0.96
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+            }
+          }
+        }
+      ],
+      "id": "b40f88b9-082a-5644-84cb-e163484fab02",
+      "children": [],
+      "folder": ""
+    },
+    {
+      "name": "glass.repeat.c",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              128,
+              0,
+              499
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypePlacementComponent",
+          "fields": {
+            "kind": 1,
+            "behavior": 0,
+            "designID": "glass.repeat.c",
+            "role": "trigger",
+            "halfExtents": [
+              45,
+              150,
+              48
+            ],
+            "color": [
+              0.35,
+              0.4,
+              0.45
+            ],
+            "collision": false,
+            "enabled": true,
+            "triggerEvent": "enter",
+            "triggerTarget": "",
+            "triggerCondition": "glass.breached",
+            "triggerActions": "noise|glass.repeat.c|1500",
+            "triggerOnce": false
+          }
+        }
+      ],
+      "id": "32ce4f1f-4089-5f43-b02c-ca2cd28c5c7f",
+      "children": [
+        "3c764797-cd0b-5820-b459-b07bc1e3d1c1",
+        "b31d639b-5e5e-5fab-afb6-634a0ff54766",
+        "9679594e-ba49-56cb-986f-4c87528a3bea",
+        "b40f88b9-082a-5644-84cb-e163484fab02"
+      ],
+      "folder": ""
+    },
+    {
+      "id": "b7bb7934-d7e3-5d4a-a832-a0b26ccf449a",
+      "name": "Art glass shard (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -18.0,
+              1,
+              -22.5
+            ],
+            "rotationQuaternion": [
+              0,
+              0.0,
+              0,
+              1.0
+            ],
+            "scale": [
+              0.34615384615384615,
+              0.01,
+              0.05
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "4e783103-2fe6-5704-adda-fe0cc3c0b332",
+      "name": "Art glass shard (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0.0,
+              1,
+              22.5
+            ],
+            "rotationQuaternion": [
+              0,
+              0.3987490689252462,
+              0,
+              0.917060074385124
+            ],
+            "scale": [
+              0.34615384615384615,
+              0.01,
+              0.05
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ac6e8ad9-c1a3-581a-879f-3d2834e69001",
+      "name": "Art glass shard (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              18.0,
+              1,
+              -22.5
+            ],
+            "rotationQuaternion": [
+              0,
+              0.7313537016191705,
+              0,
+              0.6819983600624985
+            ],
+            "scale": [
+              0.34615384615384615,
+              0.01,
+              0.05
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "275546d3-b3ca-5b4d-87ab-fa436ce6874a",
+      "name": "Art glass shard (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -18.0,
+              1,
+              22.5
+            ],
+            "rotationQuaternion": [
+              0,
+              0.9426414910921783,
+              0,
+              0.3338068592337711
+            ],
+            "scale": [
+              0.34615384615384615,
+              0.01,
+              0.05
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "aee80fbb-e0fb-5ec9-a906-db436b1b6f54",
+      "name": "Art glass shard (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0.0,
+              1,
+              -22.5
+            ],
+            "rotationQuaternion": [
+              0,
+              0.9975640502598242,
+              0,
+              -0.06975647374412533
+            ],
+            "scale": [
+              0.34615384615384615,
+              0.01,
+              0.05
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "f9c5b3b6-2400-5758-bf90-f4564eb1dc08",
+      "name": "Broken glass patch (replaceable)",
+      "folder": "",
+      "children": [
+        "b7bb7934-d7e3-5d4a-a832-a0b26ccf449a",
+        "4e783103-2fe6-5704-adda-fe0cc3c0b332",
+        "ac6e8ad9-c1a3-581a-879f-3d2834e69001",
+        "275546d3-b3ca-5b4d-87ab-fa436ce6874a",
+        "aee80fbb-e0fb-5ec9-a906-db436b1b6f54"
+      ],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -105,
+              1,
+              435
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypePlacementComponent",
+          "fields": {
+            "kind": 1,
+            "behavior": 0,
+            "designID": "glass.art.a",
+            "role": "glassArt",
+            "halfExtents": [
+              45,
+              1,
+              45
+            ],
+            "collision": false,
+            "enabled": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "04de35d2-fd2b-50be-8939-11d789640cda",
+      "name": "Art glass shard (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -34.0,
+              1,
+              -22.5
+            ],
+            "rotationQuaternion": [
+              0,
+              0.0,
+              0,
+              1.0
+            ],
+            "scale": [
+              0.6538461538461539,
+              0.01,
+              0.05
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "682a2b6b-7439-5f2f-96d6-7aa7a0d04f94",
+      "name": "Art glass shard (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0.0,
+              1,
+              22.5
+            ],
+            "rotationQuaternion": [
+              0,
+              0.3987490689252462,
+              0,
+              0.917060074385124
+            ],
+            "scale": [
+              0.6538461538461539,
+              0.01,
+              0.05
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "c23dbded-03e0-5160-b934-4d025f09279c",
+      "name": "Art glass shard (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              34.0,
+              1,
+              -22.5
+            ],
+            "rotationQuaternion": [
+              0,
+              0.7313537016191705,
+              0,
+              0.6819983600624985
+            ],
+            "scale": [
+              0.6538461538461539,
+              0.01,
+              0.05
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "8e52d405-a5a6-5daa-83c4-46bce93c8b83",
+      "name": "Art glass shard (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -34.0,
+              1,
+              22.5
+            ],
+            "rotationQuaternion": [
+              0,
+              0.9426414910921783,
+              0,
+              0.3338068592337711
+            ],
+            "scale": [
+              0.6538461538461539,
+              0.01,
+              0.05
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "444d48dd-accf-5b7a-a34f-f4b481b3225d",
+      "name": "Art glass shard (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0.0,
+              1,
+              -22.5
+            ],
+            "rotationQuaternion": [
+              0,
+              0.9975640502598242,
+              0,
+              -0.06975647374412533
+            ],
+            "scale": [
+              0.6538461538461539,
+              0.01,
+              0.05
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "700a9f97-a6ff-51a5-8e84-045651845514",
+      "name": "Broken glass patch (replaceable)",
+      "folder": "",
+      "children": [
+        "04de35d2-fd2b-50be-8939-11d789640cda",
+        "682a2b6b-7439-5f2f-96d6-7aa7a0d04f94",
+        "c23dbded-03e0-5160-b934-4d025f09279c",
+        "8e52d405-a5a6-5daa-83c4-46bce93c8b83",
+        "444d48dd-accf-5b7a-a34f-f4b481b3225d"
+      ],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              25,
+              1,
+              355
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypePlacementComponent",
+          "fields": {
+            "kind": 1,
+            "behavior": 0,
+            "designID": "glass.art.b",
+            "role": "glassArt",
+            "halfExtents": [
+              85,
+              1,
+              45
+            ],
+            "collision": false,
+            "enabled": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "60e2f60b-16aa-5df6-bc81-1b4cf8f9b041",
+      "name": "Art glass shard (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -18.0,
+              1,
+              -24.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0.0,
+              0,
+              1.0
+            ],
+            "scale": [
+              0.34615384615384615,
+              0.01,
+              0.05
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ff14801f-08b3-5745-b2ca-16f84434ac31",
+      "name": "Art glass shard (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0.0,
+              1,
+              24.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0.3987490689252462,
+              0,
+              0.917060074385124
+            ],
+            "scale": [
+              0.34615384615384615,
+              0.01,
+              0.05
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "23d64982-d017-5dac-80a2-7a6edcf7056d",
+      "name": "Art glass shard (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              18.0,
+              1,
+              -24.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0.7313537016191705,
+              0,
+              0.6819983600624985
+            ],
+            "scale": [
+              0.34615384615384615,
+              0.01,
+              0.05
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "3259eb45-315c-5dad-880d-035354da4785",
+      "name": "Art glass shard (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -18.0,
+              1,
+              24.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0.9426414910921783,
+              0,
+              0.3338068592337711
+            ],
+            "scale": [
+              0.34615384615384615,
+              0.01,
+              0.05
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "a328d986-5ad1-5a7c-ac07-1258dbbda7c5",
+      "name": "Art glass shard (replaceable)",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0.0,
+              1,
+              -24.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0.9975640502598242,
+              0,
+              -0.06975647374412533
+            ],
+            "scale": [
+              0.34615384615384615,
+              0.01,
+              0.05
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "369f517d-c3cb-502d-b140-5ca6b47caf74",
+      "name": "Broken glass patch (replaceable)",
+      "folder": "",
+      "children": [
+        "60e2f60b-16aa-5df6-bc81-1b4cf8f9b041",
+        "ff14801f-08b3-5745-b2ca-16f84434ac31",
+        "23d64982-d017-5dac-80a2-7a6edcf7056d",
+        "3259eb45-315c-5dad-880d-035354da4785",
+        "a328d986-5ad1-5a7c-ac07-1258dbbda7c5"
+      ],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              128,
+              1,
+              499
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypePlacementComponent",
+          "fields": {
+            "kind": 1,
+            "behavior": 0,
+            "designID": "glass.art.c",
+            "role": "glassArt",
+            "halfExtents": [
+              45,
+              1,
+              48
+            ],
+            "collision": false,
+            "enabled": true
           }
         }
       ]

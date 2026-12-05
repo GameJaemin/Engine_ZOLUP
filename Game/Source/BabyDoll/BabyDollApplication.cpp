@@ -883,7 +883,7 @@ void BabyDollApplication::Interact(int selected)
 {
 	if (player->GetMode() == PlayerMode::Hidden)
 	{
-		if (brain->GetAction() != StitchAction::Smashing) { LeaveTable(false); }
+		if ((brain->GetAction() != StitchAction::Smashing || (levelScenario && !levelScenario->knockID.empty()))) { LeaveTable(false); }
 		return;
 	}
 	const int index = selected >= 0 ? selected : FindInteraction();
@@ -987,7 +987,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 	if (evacuationMapOpen && (!config.v4Rules || v4MapViewPause)) { return; }
 	if (!command.interactHeld)
 	{
-		if (player->GetMode() == PlayerMode::Hidden && brain->GetAction() != StitchAction::Smashing) { LeaveTable(false); }
+		if (player->GetMode() == PlayerMode::Hidden && (brain->GetAction() != StitchAction::Smashing || (levelScenario && !levelScenario->knockID.empty()))) { LeaveTable(false); }
 		if (player->GetMode() == PlayerMode::Hanging) { traversal->Leave(*player, space); }
 	}
 	if(!traversal->IsActive()) {player->Step(command, orbit->GetYaw(), deltaTime, config, space, freeMove);}

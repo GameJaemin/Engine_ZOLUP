@@ -35,6 +35,9 @@ bool BabyDollApplication::ScenarioCondition(const std::string &text) const {
       auto *room = s.Find(token.substr(14));
       value =
           room && s.visible && ScenarioContains(*room, brain->GetPosition());
+    } else if (token.starts_with("playerInside:")) {
+      auto *room = s.Find(token.substr(13));
+      value = room && ScenarioContains(*room, player->GetPosition());
     } else
       value = s.Flag(token);
     if (value == negate)
@@ -121,7 +124,7 @@ bool BabyDollApplication::InitializeScenario() {
     }
   }
   // Source geometry is authoritative. Low passage volumes reject the 296cm
-  // creature.
+  // creature; cabinet links also require the player to enter the crawl action.
   for (const auto &item : contentScene->document.items) {
     if (item.soundPassThrough)
       for (auto &o : space.obstacles) {
@@ -135,7 +138,12 @@ bool BabyDollApplication::InitializeScenario() {
                Vector3{item.halfExtents.x, 150, item.halfExtents.z},
            item.transform.position +
                Vector3{item.halfExtents.x, 150, item.halfExtents.z},
-           true, false, 140, false});
+           true, false,
+           item.designID.starts_with("L1:") &&
+                   item.designID != "L1:tnnifsh3oe1tb"
+               ? 90.f
+               : 140.f,
+           false});
     if (item.role == "shutter")
       s.shutters[item.designID] = {};
   }
@@ -204,6 +212,11 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
     return true;
   }
   if (role == "staffLever") {
+    if (!s.Find("staff.room") ||
+        !ScenarioContains(*s.Find("staff.room"), player->GetPosition())) {
+      s.subtitle = "Use the handle from inside the staff room";
+      return true;
+    }
     if (auto *door = ScenarioBinding("staff.door")) {
       door->door->Restore({false, true, 1});
       s.flags["staff.opened"] = true;
@@ -215,6 +228,10 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
     return true;
   }
   if (role == "stairsDoor") {
+    if (s.Flag("stairs.unlocked")) {
+      b.door->Use(0);
+      return true;
+    }
     if (!s.Flag("card1")) {
       s.subtitle = "Temporary staff card required";
       return true;
@@ -308,13 +325,24 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
       ScenarioEvent("close", i.designID);
       if (i.designID == "toilet.f" || i.designID == "toilet.m")
         ScenarioEvent("close", "toilets");
-      const bool trap = i.designID == "staff.door" &&
-                        ScenarioCondition("monsterInside:staff.room");
+      const bool trap =
+          i.designID == "staff.door" &&
+          ScenarioCondition(
+              "monsterInside:staff.room,!playerInside:staff.room");
       if (chasing || trap) {
         s.knockID = i.designID;
         s.knockTime = 0;
         s.knockCount = 0;
-        s.knockPoint = brain->GetPosition();
+        // Approach the closed door from the creature's current side.
+        auto delta = brain->GetPosition() - i.transform.position;
+        s.knockPoint = i.transform.position;
+        s.knockPoint.y = brain->GetPosition().y;
+        if (i.halfExtents.x < i.halfExtents.z)
+          s.knockPoint.x += (delta.x < 0 ? -1.f : 1.f) *
+                            (i.halfExtents.x + config.monsterRadius + 12);
+        else
+          s.knockPoint.z += (delta.z < 0 ? -1.f : 1.f) *
+                            (i.halfExtents.z + config.monsterRadius + 12);
         s.flags["chase"] = false;
       }
     }
@@ -353,8 +381,7 @@ bool BabyDollApplication::DropScenarioItem() {
         {b.item.designID, 0, 0, 0, b.item.role == "radio"});
     ScenarioEvent("signal", b.item.role == "radio" ? "radio" : "doll");
     if (levelScenario->chapter == 1) {
-      levelScenario->fired.insert("TRG01_10");
-      levelScenario->subtitle = "The wind-up chick lures Stitch away";
+      ScenarioEvent("signal", "lure1");
     }
     return true;
   }
@@ -374,6 +401,47 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   s.flags["alarm.driving"] = false;
   if (player->GetMode() == PlayerMode::Hidden || traversal->IsHidden())
     s.flags["chase"] = false;
+  if (s.chapter == 1) {
+    const auto advance = [&](int stage, const char *objective) {
+      if (s.stage < stage) {
+        s.stage = stage;
+        s.sectionDeaths = 0;
+        s.objective = objective;
+      }
+    };
+    if (s.stage == 6 && traversal->IsHidden())
+      advance(7, "Follow the cabinet passage to the exhibition room");
+    if (!s.Flag("glass.breached") && occupiedTable >= 0) {
+      const auto *tutorial = ScenarioBinding("L1:lv4qmw2wxfogo");
+      if (tutorial && tutorial->table == occupiedTable &&
+          player->GetMode() == PlayerMode::Hidden) {
+        s.flags["tutorial.hidden"] = true;
+        advance(8, "Release interact to leave through the right-hand arrow");
+      }
+    }
+    if (s.Flag("tutorial.hidden") && s.stage == 8 &&
+        player->GetMode() == PlayerMode::Moving) {
+      s.flags["tutorial.complete"] = true;
+      advance(
+          9,
+          "Open-bottom tables are hiding places; solid display cases are not");
+    }
+    if (s.Flag("broken:break.table") && !s.moving && s.runs.empty())
+      advance(
+          11,
+          "Wait in hiding, then cross the exhibition to the customer lounge");
+    if (s.Flag("staff.opened") && !s.fired.contains("TRG01_10"))
+      for (const auto &binding : contentScene->gameplay)
+        if (binding.item.designID == "L1:lv6spsc3lkr2a" && binding.acquired &&
+            inventory->Contains(binding.item.keyID))
+          advance(14, "Place the wind-up chick inside the staff room, then "
+                      "leave through its open shop-side door");
+    if (s.stage == 12 && s.Find("staff.room") &&
+        ScenarioContains(*s.Find("staff.room"), player->GetPosition()))
+      advance(
+          13,
+          "Open the shop-side door from the inside and collect the staff card");
+  }
   const auto point = [&](const std::string &id) {
     auto *i = s.Find(id);
     return i ? i->transform.position : player->GetPosition();
@@ -476,9 +544,12 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   // save/load.
   if (s.cut > 0)
     s.cut = std::max(0.f, s.cut - dt);
-  if (s.moving) {
+  if (s.moving && s.knockID.empty()) {
     auto snap = brain->Capture();
-    snap.movement.Step(point(s.moveID), config.chaseSpeed, dt, config, space);
+    const float speed = s.moveID == "radio.target"
+                            ? s.Tune("radioApproachSpeed", 400)
+                            : config.chaseSpeed;
+    snap.movement.Step(point(s.moveID), speed, dt, config, space);
     brain->Restore(snap);
     s.moveTimeout -= dt;
     if (snap.movement.HasArrived()) {
@@ -495,10 +566,12 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   // A single ordered script interpreter; no code evaluation or external process
   // execution.
   for (auto &run : s.runs) {
+    // Timed shots run in parallel with movement, rather than starting their
+    // countdown after arrival and adding a second delay to the cinematic.
+    run.wait -= dt;
     if (run.arrive && s.moving)
       continue;
     run.arrive = false;
-    run.wait -= dt;
     int budget = 32;
     while (run.wait <= 0 && run.next < run.lines.size() && budget-- > 0) {
       auto args = LevelDesign::Split(run.lines[run.next++]);
@@ -556,6 +629,12 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         s.scriptMonster = true;
         s.moveTimeout = 20;
         run.arrive = true;
+        if (args.size() > 2) {
+          // Optional parallel shot: movement completes during this locked view.
+          s.cameraID = s.moveID;
+          s.cut = run.wait = num(2, 8);
+          s.subtitle = a(3);
+        }
         break;
       } else if (op == "attack") {
         s.scriptMonster = true;
@@ -572,12 +651,17 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
           route.push_back(point(id));
         brain->SetPatrolRoute(route);
         brain->ChangeState(StitchState::Patrol);
+        auto patrol = brain->Capture();
+        patrol.action = StitchAction::Moving;
+        patrol.actionTime = 0;
+        brain->Restore(patrol);
         s.scriptMonster = false;
-      } else if (op == "noise")
+      } else if (op == "noise") {
+        PlayReplicatedCue("glass_step", point(a(1)));
         hearing->Emit(point(a(1)), num(2, 1500), SoundKind::Forced, false,
                       config.FloorAt(player->GetPosition().y), false, false, 10,
                       StitchState::Suspicious);
-      else if (op == "heart")
+      } else if (op == "heart")
         s.forceHeart = a(1) == "max";
       else if (op == "checkpoint")
         s.saveRequested = true;
@@ -586,10 +670,16 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         snap.action = StitchAction::Roaring;
         snap.actionTime = 0;
         brain->Restore(snap);
+        s.scriptMonster = true;
+        run.wait = config.roarTime;
+        break;
       } else if (op == "chapter") {
         s.chapter = int(num(1, 2));
         s.stage = 1;
         s.inside.clear();
+        s.knockID.clear();
+        s.flags["chase"] = false;
+        s.forceHeart = false;
         s.scriptMonster = false;
         s.visible = true;
         player->Teleport(point("b1.start"));
@@ -676,19 +766,32 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       s.scriptMonster = false;
     }
   }
-  // Door trap uses the same ten-knock rule learned in the toilet.
+  // Reach the blocked door before banging; the same rule serves both traps.
   if (!s.knockID.empty()) {
-    s.knockTime += dt;
     auto *b = ScenarioBinding(s.knockID);
-    float interval = s.Tune("knockInterval", 1);
-    int count = int(s.knockTime / interval);
-    if (count > s.knockCount) {
-      s.knockCount = count;
-      PlayReplicatedCue("door_open", point(s.knockID));
-    }
-    if (b && count >= int(s.Tune("knockCount", 10))) {
-      b->door->Restore({false, true, 1});
+    if (!b || !b->door || b->door->state.targetOpen) {
       s.knockID.clear();
+    } else {
+      auto snap = brain->Capture();
+      if (PrototypeMath::Distance(brain->GetPosition(), s.knockPoint) > 18) {
+        snap.movement.Step(s.knockPoint, config.chaseSpeed, dt, config, space);
+        snap.action = StitchAction::Moving;
+      } else {
+        snap.action = StitchAction::Smashing;
+        s.knockTime += dt;
+        int count = int(s.knockTime / s.Tune("knockInterval", 1));
+        if (count > s.knockCount) {
+          s.knockCount = count;
+          PlayReplicatedCue("door_knock", point(s.knockID));
+        }
+        if (count >= int(s.Tune("knockCount", 10))) {
+          b->door->Restore({false, true, 1});
+          s.knockID.clear();
+          snap.state = StitchState::Patrol;
+          snap.action = StitchAction::Moving;
+        }
+      }
+      brain->Restore(snap);
     }
   }
   // Generator/belt alarms are explicit forced noises, separate from normal
@@ -764,11 +867,15 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       if (inside && !s.inside.contains(item.designID)) {
         // Dispatch just this volume (other overlapping enter volumes retain
         // their own tests).
-        if ((!item.triggerOnce || !s.fired.contains(item.designID)) &&
-            ScenarioCondition(item.triggerCondition)) {
-          s.fired.insert(item.designID);
-          s.runs.push_back(
-              {item.designID, LevelDesign::Split(item.triggerActions, '\n')});
+        const auto *script =
+            item.triggerTarget.empty() ? &item : s.Find(item.triggerTarget);
+        if (script &&
+            (!script->triggerOnce || !s.fired.contains(script->designID)) &&
+            ScenarioCondition(item.triggerCondition) &&
+            ScenarioCondition(script->triggerCondition)) {
+          s.fired.insert(script->designID);
+          s.runs.push_back({script->designID,
+                            LevelDesign::Split(script->triggerActions, '\n')});
         }
       }
       if (inside)
@@ -777,21 +884,36 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         s.inside.erase(item.designID);
     }
   for (const auto &i : contentScene->document.items)
-    if (i.role == "oneway" && ScenarioContains(i, player->GetPosition()) &&
-        player->GetPosition().z > i.transform.position.z)
-      player->Teleport({player->GetPosition().x, player->GetPosition().y,
-                        i.transform.position.z + 38});
+    if (i.role == "oneway" && ScenarioContains(i, player->GetPosition())) {
+      Matrix4x4 inverse;
+      if (i.transform.ToMatrix().GetAffineInverse(inverse)) {
+        auto q = inverse.TransformPoint(player->GetPosition());
+        // Authored local +Z (exhibit) -> -Z (hall), including rotated
+        // placements.
+        if (q.z < 0) {
+          q.z = -i.halfExtents.z - config.playerRadius - 5;
+          player->Teleport(i.transform.ToMatrix().TransformPoint(q));
+        }
+      }
+    }
   if (s.forceHeart)
     heart->OnDetected();
   monsterPlaced = s.visible;
   aiEnabled = s.visible && !s.scriptMonster && s.ride <= 0 &&
-              s.monsterBelt < 0 && !s.Flag("alarm.driving");
-  if (s.saveRequested && s.cut <= 0 && s.runs.empty() && s.ride <= 0) {
+              s.monsterBelt < 0 && s.knockID.empty() &&
+              !s.Flag("alarm.driving");
+  if (s.saveRequested && s.cut <= 0 && s.runs.empty() && s.ride <= 0 &&
+      player->GetMode() == PlayerMode::Moving &&
+      space.IsFree(player->GetPosition(), config.playerRadius,
+                   config.playerHeight)) {
     s.saveRequested = false;
     SaveCheckpoint(false);
   }
   RefreshScenarioVisuals();
-  return s.cut > 0 || s.ride > 0 || progress.stage == EscapeStage::Cleared;
+  // Do not release the player before the radio attack is armed, even if a
+  // designer changes the cinematic route or speed beyond its nominal shot.
+  return s.cut > 0 || (s.moving && s.moveID == "radio.target") || s.ride > 0 ||
+         progress.stage == EscapeStage::Cleared;
 }
 void BabyDollApplication::RefreshScenarioVisuals() {
   if (!levelScenario || !contentScene)
@@ -856,12 +978,22 @@ void BabyDollApplication::PresentScenarioCamera() {
   if (!levelScenario)
     return;
   auto &s = *levelScenario;
+  const bool radioLive = s.chapter == 1 && !s.Flag("broken:radio.target") &&
+                         !paused && OnlineAudioLive();
+  const auto *radio = s.Find("radio.target");
+  if (radio) {
+    audio.UpdateLoop("radio_static", radio->transform.position,
+                     radioLive && s.Flag("radio.static") &&
+                         !s.Flag("radio.broadcast"));
+    audio.UpdateLoop("radio_broadcast", radio->transform.position,
+                     radioLive && s.Flag("radio.broadcast"));
+  }
   if (monsterObject && !s.visible)
     monsterObject->GetComponent<TransformComponent>()->SetScale(
         {.00001f, .00001f, .00001f});
   else if (monsterObject)
     monsterObject->GetComponent<TransformComponent>()->SetScale({1, 1, 1});
-  if (s.cut > 0) {
+  if (s.cut > 0 || (s.moving && s.moveID == "radio.target")) {
     auto *item = s.Find(s.cameraID);
     if (item) {
       auto p = item->transform.position;
@@ -869,7 +1001,11 @@ void BabyDollApplication::PresentScenarioCamera() {
       Vector3 offset = s.cameraID == "ending.3" ? Vector3{0, 800, -1200}
                                                 : Vector3{0, 180, -350};
       if (s.cameraID == "player.start")
-        offset = {-180, 180, 0};
+        offset = Vector3::Lerp({-180, 250, 0},
+                               PrototypeMath::Direction(playerStartYaw) *
+                                       -config.cameraDistance +
+                                   Vector3{0, 160, 0},
+                               std::clamp((s.time - 7.f) / 2.f, 0.f, 1.f));
       const Vector3 aim = p + Vector3{0, 80, 0},
                     ray = offset - Vector3{0, 80, 0};
       const float length = ray.Length();

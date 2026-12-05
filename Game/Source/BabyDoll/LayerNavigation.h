@@ -28,18 +28,23 @@ inline std::vector<Vector3> FindLayeredPath(const GameplaySpace& space, const Ve
 			nodes.push_back(point);
 		}
 	}
-	const auto nearest = [&](const Vector3& desired)
+	const auto nearest = [&](const Vector3& desired, bool connectStart)
 	{
-		int selected = -1;
-		float best = (std::numeric_limits<float>::max)();
-		for (std::size_t index = 0; index < nodes.size(); ++index)
-		{
-			const float score = PrototypeMath::Length(nodes[index] - desired);
-			if (score < best && std::abs(nodes[index].y - desired.y) <= 70.0f) { best = score; selected = static_cast<int>(index); }
+		std::vector<std::pair<float,int>> candidates;
+		for (std::size_t index=0;index<nodes.size();++index) {
+			if(std::abs(nodes[index].y-desired.y)>70)continue;
+			const float distance=PrototypeMath::Length(nodes[index]-desired);
+			if(!connectStart || distance<=Cell*3) candidates.push_back({distance,static_cast<int>(index)});
 		}
-		return selected;
+		std::sort(candidates.begin(),candidates.end());
+		for(auto [distance,index]:candidates) {
+			// The closest cell can lie across a wall/corner. Attach the real origin
+			// only to a cell reachable by the same swept collision as movement.
+			if(!connectStart || space.CanTraverse(desired,nodes[index],radius,height))return index;
+		}
+		return -1;
 	};
-	const int first = nearest(start), last = nearest(goal);
+	const int first = nearest(start,true), last = nearest(goal,false);
 	if (first < 0 || last < 0) { return {}; }
 	std::vector<float> costs(nodes.size(), (std::numeric_limits<float>::max)());
 	std::vector<int> parents(nodes.size(), -1);
@@ -71,6 +76,7 @@ inline std::vector<Vector3> FindLayeredPath(const GameplaySpace& space, const Ve
 	if (first != last && parents[last] < 0) { return {}; }
 	std::vector<Vector3> path;
 	for (int node = last; node != first; node = parents[node]) { path.push_back(nodes[node]); }
+	path.push_back(nodes[first]);
 	std::reverse(path.begin(), path.end());
 	if (space.IsFree(goal, radius, height) && (path.empty() || space.CanTraverse(path.back(), goal, radius, height))) { path.push_back(goal); }
 	return path;

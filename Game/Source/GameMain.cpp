@@ -32,7 +32,7 @@ namespace
 
 int wmain(int argc, wchar_t* argv[])
 {
-	bool scenarioTest=false,scenarioNetTest=false,scenarioFlow=false,scenarioEditTest=false;
+	bool scenarioTest=false,scenarioNetTest=false,scenarioFlow=false,scenarioFirstFloor=false,scenarioEditTest=false;
 	bool testPrototype = false, testPrototypeNet = false;
 	bool runEditor = false;
 	bool runThirdPerson = false;
@@ -54,6 +54,7 @@ int wmain(int argc, wchar_t* argv[])
 		if(argument==L"--level-scenario-rules-test") return LevelScenarioTests::Rules();
 		if(argument==L"--level-scenario-test")scenarioTest=true;
 		if(argument==L"--level-scenario-flow-test")scenarioFlow=true;
+		if(argument==L"--level-scenario-1f-test"){scenarioFlow=true;scenarioFirstFloor=true;}
 		if(argument==L"--level-scenario-edit-test")scenarioEditTest=true;
 		if(argument==L"--level-scenario-net-test")scenarioNetTest=true;
 		if (argument == L"--prototype-map-test") { testPrototype = true; }
@@ -118,7 +119,7 @@ int wmain(int argc, wchar_t* argv[])
 
 	Engine engine(stockLevelReview ? nullptr : &RegisterGameComponentTypes);
 	if(scenarioEditTest){try{LevelScenarioEditTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
-	if(scenarioFlow){try{LevelScenarioFlowTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
+	if(scenarioFlow){try{LevelScenarioFlowTests tests(scenarioFirstFloor);return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(scenarioNetTest){onlineLaunch.autoTest=true;onlineLaunch.v4Scenario=false;try{PrototypeMapTests tests(onlineLaunch,true);return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(scenarioTest){try{LevelScenarioTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if (testPrototypeNet)

@@ -327,7 +327,9 @@
     "cooldownSeconds": 0.15
   },
   "glass_step": {
-    "files": ["Game/Content/BabyDoll/Audio/Horror/ladder_contact_1.wav"],
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/ladder_contact_1.wav"
+    ],
     "volumeMin": 0.27,
     "volumeMax": 0.34,
     "pitchMin": 1.2,
@@ -339,7 +341,9 @@
     "maxInstances": 2
   },
   "pot_break": {
-    "files": ["Game/Content/BabyDoll/Audio/Horror/table_fracture_1.wav"],
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/table_fracture_1.wav"
+    ],
     "volumeMin": 0.36,
     "volumeMax": 0.45,
     "pitchMin": 1.12,
@@ -351,7 +355,9 @@
     "maxInstances": 2
   },
   "cymbal_toy": {
-    "files": ["Game/Content/BabyDoll/Audio/Horror/ladder_contact_2.wav"],
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/ladder_contact_2.wav"
+    ],
     "volumeMin": 0.35,
     "volumeMax": 0.42,
     "pitchMin": 1.35,
@@ -363,7 +369,9 @@
     "maxInstances": 2
   },
   "lure_tick": {
-    "files": ["Game/Content/BabyDoll/Audio/Horror/ladder_contact_3.wav"],
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/ladder_contact_3.wav"
+    ],
     "volumeMin": 0.25,
     "volumeMax": 0.31,
     "pitchMin": 0.9,
@@ -386,6 +394,56 @@
     "minDistanceCm": 200,
     "bus": "room",
     "priority": 0,
+    "maxInstances": 1,
+    "looping": true
+  },
+  "door_knock": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/crate_wood_1.wav",
+      "Game/Content/BabyDoll/Audio/Horror/crate_wood_2.wav",
+      "Game/Content/BabyDoll/Audio/Horror/crate_wood_3.wav",
+      "Game/Content/BabyDoll/Audio/Horror/crate_wood_4.wav"
+    ],
+    "volumeMin": 0.45119999999999993,
+    "volumeMax": 0.48,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": true,
+    "minDistanceCm": 200,
+    "bus": "world",
+    "priority": 2,
+    "maxInstances": 2,
+    "cooldownSeconds": 0.8
+  },
+  "radio_static": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Prototype/RadioStatic.wav"
+    ],
+    "volumeMin": 0.45,
+    "volumeMax": 0.45,
+    "pitchMin": 1,
+    "pitchMax": 1,
+    "spatial": true,
+    "minDistanceCm": 300,
+    "maxDistanceCm": 2200,
+    "bus": "room",
+    "priority": 3,
+    "maxInstances": 1,
+    "looping": true
+  },
+  "radio_broadcast": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Prototype/RadioAnnouncement.wav"
+    ],
+    "volumeMin": 0.45,
+    "volumeMax": 0.45,
+    "pitchMin": 1,
+    "pitchMax": 1,
+    "spatial": true,
+    "minDistanceCm": 300,
+    "maxDistanceCm": 2200,
+    "bus": "room",
+    "priority": 3,
     "maxInstances": 1,
     "looping": true
   }

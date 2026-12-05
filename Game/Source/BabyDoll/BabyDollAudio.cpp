@@ -410,3 +410,9 @@ bool BabyDollAudio::UpdateLampNoise(std::size_t index, const Vector3& position, 
 	}
 	return true;
 }
+
+void BabyDollAudio::UpdateLoop(std::string_view cueID, const Vector3& position, bool enabled)
+{
+	if (enabled) { if (!IsCueActive(cueID)) { Play(cueID, position); } }
+	else { RetireCue(cueID); }
+}

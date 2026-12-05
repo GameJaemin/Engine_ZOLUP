@@ -2,6 +2,9 @@
 // when engine UI arrives.
 void BabyDollApplication::DrawScenario() {
   auto &s = *levelScenario;
+  // LV01_01: HUD appears at seven seconds; input unlocks at nine.
+  if (s.chapter == 1 && s.stage == 1 && s.cut > 2)
+    return;
   const bool single = soloControls && !OnlineActive();
   const char *useKey = single ? "Right click" : "T";
   auto *vp = HudViewport();
@@ -39,9 +42,12 @@ void BabyDollApplication::DrawScenario() {
     ImGui::TextColored({1, .25f, .2f, 1}, "Belt warning lights: %d / 5",
                        s.alarmCount);
   if (!s.knockID.empty())
-    ImGui::Text("Door knocks: %d / 10", s.knockCount);
+    ImGui::Text("Door knocks: %d / %d", s.knockCount,
+                int(s.Tune("knockCount", 10)));
   if (s.cut > 0)
     ImGui::TextColored({1, .8f, .2f, 1}, "Cutscene | %.1f s", s.cut);
+  if (s.cut <= 0 && s.moving && s.moveID == "radio.target")
+    ImGui::TextUnformatted("Cutscene: Stitch is approaching the radio...");
   if (player->GetMode() == PlayerMode::Caught)
     ImGui::TextColored({1, .2f, .2f, 1},
                        "Caught - restoring the last safe checkpoint");
@@ -52,7 +58,11 @@ void BabyDollApplication::DrawScenario() {
     auto target = SelectInteraction();
     if (target.kind == InteractionKind::Authored && target.index >= 0) {
       const auto &i = contentScene->gameplay[target.index].item;
-      ImGui::Text("[%s] %s", useKey, i.name.c_str());
+      const auto &b = contentScene->gameplay[target.index];
+      ImGui::Text("[%s] %s%s", useKey,
+                  b.door ? (b.door->state.targetOpen ? "Close: " : "Open: ")
+                         : "",
+                  i.name.c_str());
     } else if (target.kind == InteractionKind::Traversal)
       ImGui::Text("%s: enter cabinet / player-only passage", useKey);
     else if (target.kind == InteractionKind::Table)
@@ -166,6 +176,13 @@ void BabyDollApplication::DrawScenario() {
           s.intents.push_back("shutter|" + id);
       }
     }
+    if (!security && M.mode == "pamphlet")
+      for (auto id : {"toilet.f", "toilet.m"})
+        if (auto *door = s.Find(id)) {
+          auto p = P(door->transform.position);
+          draw->AddCircle(p, 16, IM_COL32(255, 60, 60, 255), 24, 2);
+          draw->AddText({p.x + 12, p.y - 20}, IM_COL32(255, 60, 60, 255), "*");
+        }
     draw->AddCircleFilled(P(player->GetPosition()), 5,
                           IM_COL32(80, 150, 255, 255));
   };

@@ -234,6 +234,11 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 	const auto consider = [&](InteractionKind kind, int index, Vector3 point, float range)
 	{
 		if (std::abs(point.y - player->GetPosition().y) > 200 || PrototypeMath::Distance(point, player->GetPosition()) > range) { return; }
+		// A third-person camera may sit behind an object already behind the player.
+		// Such an object must not steal T from placing an item in front of them.
+		Vector3 fromPlayer = point - player->GetPosition(); fromPlayer.y = 0;
+		if (levelScenario && fromPlayer.Length() > 30 &&
+		    fromPlayer.Dot(Vector3{direction.x,0,direction.z}) < -.15f * fromPlayer.Length()) { return; }
 		const Vector3 ray = point - eye;
 		const float distance = ray.Length();
 		if (distance < .01f) { return; }

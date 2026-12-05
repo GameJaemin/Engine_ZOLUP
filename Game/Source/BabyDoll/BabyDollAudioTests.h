@@ -98,7 +98,7 @@ inline void RunBabyDollAudioTests(const std::function<void(bool, const char*)>& 
 	AssetManager assets;
 	BabyDollAudioSystem silent;
 	BabyDollAudio audio;
-	check(audio.Initialize(silent) && audio.GetCueCount() == 22, "base and v3 prop sound cues load their WAV variants without an output device");
+	check(audio.Initialize(silent) && audio.GetCueCount() == 25, "base, prop and level radio/knock cues load their WAV variants without an output device");
 	check(!audio.Play("player_step") && !audio.Play("missing"), "unavailable output or cue fails without changing game state");
 	audio.Shutdown();
 	ObjectSoundComponent objects;

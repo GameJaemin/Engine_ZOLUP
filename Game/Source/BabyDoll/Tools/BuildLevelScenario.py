@@ -57,6 +57,85 @@ def apply_graybox(data):
      c['fields']['material']={'path':f'Game/Content/BabyDoll/LevelDesign/Graybox{tone}.material.json'}
  return data
 
+
+def apply_lv01_playability(data):
+ # Update only generated placeholder art; preserve replacement models/materials.
+ byid={o['id']:o for o in data['objects']}
+ for key,xyz in [('exhibit.west',[-305,0,300]),('exhibit.east',[380,0,470])]:
+  if uid(key) not in byid:
+   obj=dict(id=uid(key),name=key,folder='',children=[],components=[dict(type='TransformComponent',fields=dict(position=xyz,rotationQuaternion=[0,0,0,1],scale=[1,1,1])),dict(type='PrototypePlacementComponent',fields=dict(kind=1,behavior=0,designID=key,role='marker',halfExtents=[10,10,10],enabled=True,collision=False))])
+   data['objects'].append(obj);byid[obj['id']]=obj
+ # Every source glass patch has visible art and shares the first breach.
+ import copy
+ def glass_volume(key,center,extent,target='',actions='',condition='',once=True):
+  if uid(key) in byid:return
+  source=next(o for o in data['objects'] if any(c['type']=='PrototypePlacementComponent' and c['fields'].get('designID')=='glass.repeat' for c in o['components']))
+  clone=copy.deepcopy(source);clone['id']=uid(key);clone['name']=key
+  clone['components'][0]['fields']['position']=center
+  cf=next(c['fields'] for c in clone['components'] if c['type']=='PrototypePlacementComponent')
+  cf.update(designID=key,halfExtents=extent,triggerTarget=target,triggerActions=actions,triggerCondition=condition,triggerOnce=once)
+  clone['children']=[]
+  x,y,z=[n*2 for n in extent]
+  for n,(child_id,(point,size)) in enumerate(zip(source['children'],[([0,2,-z/2],[x,2,3]),([0,2,z/2],[x,2,3]),([-x/2,2,0],[3,2,z]),([x/2,2,0],[3,2,z])])):
+   edge=copy.deepcopy(byid[child_id]);edge['id']=uid(key+f'/outline{n}');edge['components'][0]['fields'].update(position=point,scale=[v/100 for v in size]);clone['children'].append(edge['id']);data['objects'].append(edge);byid[edge['id']]=edge
+  data['objects'].append(clone);byid[clone['id']]=clone
+ glass_volume('glass.first.b',[25,0,355],[85,150,45],target='TRG01_08')
+ glass_volume('glass.first.c',[128,0,499],[45,150,48],target='TRG01_08')
+ glass_volume('glass.repeat.c',[128,0,499],[45,150,48],actions='noise|glass.repeat.c|1500',condition='glass.breached',once=False)
+ for name,xyz,extent in [('a',[-105,0,435],[45,45]),('b',[25,0,355],[85,45]),('c',[128,0,499],[45,48])]:
+  key='glass.art.'+name
+  if uid(key) in byid:continue
+  obj=dict(id=uid(key),name='Broken glass patch (replaceable)',folder='',children=[],components=[dict(type='TransformComponent',fields=dict(position=[xyz[0],1,xyz[2]],rotationQuaternion=[0,0,0,1],scale=[1,1,1])),dict(type='PrototypePlacementComponent',fields=dict(kind=1,behavior=0,designID=key,role='glassArt',halfExtents=[extent[0],1,extent[1]],collision=False,enabled=True))])
+  # Thin separated strips distinguish broken glass from solid furniture.
+  for n in range(5):
+   vid=uid(key+f'/shard{n}');angle=(n*47)/2*math.pi/180
+   child=dict(id=vid,name='Art glass shard (replaceable)',folder='',children=[],components=[dict(type='TransformComponent',fields=dict(position=[(n%3-1)*extent[0]*.4,1,(n%2-.5)*extent[1]],rotationQuaternion=[0,math.sin(angle),0,math.cos(angle)],scale=[extent[0]/130,.01,.05])),dict(type='StaticMeshComponent',fields=dict(mesh={'path':'Game/Content/BabyDoll/Geometry/Box.gltf|#0'},material={'path':'Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json'}))])
+   obj['children'].append(vid);data['objects'].append(child);byid[vid]=child
+  data['objects'].append(obj);byid[obj['id']]=obj
+ for root in list(data['objects']):
+  f=next((c['fields'] for c in root['components'] if c['type']=='PrototypePlacementComponent'),None)
+  if not f:continue
+  key=f.get('designID','')
+  if f.get('behavior')==9:f['entryPoint']=[0,10,0] # focus pickup itself, not a point behind the item
+  if key in ('L1:lv4qmw2wxfogo','L1:nkdmkvfuzi481'):
+   f.update(hidingEntrySideOnly=True,hidingExitMask=1)
+   f['entryPoint']=[0,-f['halfExtents'][1],-f['halfExtents'][2]-42]
+  if key=='L1:lv4qmw2wxfogo':
+   # Source tutorial overlaps the next display; keep its size, clear both exits.
+   root['components'][0]['fields']['position']=[-315,45,500]
+  if key=='L1:lv6spsc3lkr2a':
+   f['mechanismSeconds']=30 # design leaves duration open; editable per placement
+  if key=='hall.route':root['components'][0]['fields']['position']=[-330,0,-120]
+  if key=='L1:lv629be2u66mr':
+   # Open a capsule-width aisle between the solid case and the northern tables.
+   root['components'][0]['fields']['position']=[200,90,330]
+  if key=='TRG01_04':f['triggerActions']=f['triggerActions'].replace('move|radio.target\nshot|radio.target|8|Stitch ignores you and strikes the radio','move|radio.target|8|Stitch ignores you and strikes the radio')
+  if key=='TRG01_11':f['triggerCondition']='monsterInside:staff.room,!playerInside:staff.room'
+  if key=='TRG01_10':f['triggerActions']='say|The chick takes priority over footsteps\nobjective|Leave the staff room and close the shop-side door once Stitch enters'
+  if key in ('glass.first.b','glass.repeat'):root['components'][0]['fields']['position']=[25,0,355]
+  if key=='TRG01_05':f['halfExtents'][0]=210 # cover both toilet door approaches
+  if key=='TRG01_08':
+   root['components'][0]['fields']['position']=[-105,0,435]
+   f['halfExtents']=[45,150,45] # first actual glass patch, not an invisible corridor-wide event
+   f['triggerActions']='\n'.join('patrol|exhibit.route,exhibit.west,exhibit.east' if line.startswith('patrol|exhibit.route') else line for line in f['triggerActions'].splitlines())
+   if not f['triggerActions'].startswith('noise|'):
+    f['triggerActions']='noise|TRG01_08|1500\n'+f['triggerActions']
+  if f.get('behavior')!=1 or not key.startswith('L1:') and key!='break.table':continue
+  for child_id in list(root['children']):
+   child=byid[child_id]
+   mesh=next((c['fields'] for c in child['components'] if c['type']=='StaticMeshComponent'),None)
+   if child['name']!='Art (replaceable)' or not mesh or mesh.get('mesh',{}).get('path')!='Game/Content/BabyDoll/Geometry/Box.gltf|#0':continue
+   x,y,z=[n*2 for n in f['halfExtents']]
+   child['components'][0]['fields'].update(position=[0,y/2-6,0],scale=[x/100,.12,z/100])
+   for n,(a,b) in enumerate([(-1,-1),(-1,1),(1,-1),(1,1)]):
+    legid=uid(key+f'/grayboxleg{n}')
+    if legid in byid:continue
+    leg=dict(id=legid,name='Art table leg (replaceable)',folder='',children=[],components=[
+     dict(type='TransformComponent',fields=dict(position=[a*(x/2-6),-6,b*(z/2-6)],rotationQuaternion=[0,0,0,1],scale=[.12,(y-12)/100,.12])),
+     dict(type='StaticMeshComponent',fields=dict(mesh={'path':'Game/Content/BabyDoll/Geometry/Box.gltf|#0'},material=mesh['material'].copy()))])
+    root['children'].append(legid);data['objects'].append(leg);byid[legid]=leg
+ return data
+
 def import_map(filename,level):
  d=json.loads((CONTENT/filename).read_text(encoding='utf-8-sig'));items=d['maps'][0]['items'];byid={o['id']:o for o in items};prefix=f'L{level}:'
  for o in items:
@@ -213,7 +292,8 @@ def build():
    if c['type']=='TransformComponent':c['fields']['rotationQuaternion']=c['fields'].pop('rotation')
  data=dict(activeCamera=session,objects=objects)
  apply_graybox(data)
+ apply_lv01_playability(data)
  MAP.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
- (CONTENT/'ImportReport.json').write_text(json.dumps(dict(version=1,sourceCoordinates='cm; HTML Y -> -Z',floorHeights=[-1800,-1280,-640,0],objects=len(objects),placements=len(entries),unresolvedArt='All Art (replaceable) children are placeholders; visualAsset is the supported model/prefab replacement slot.'),ensure_ascii=False,indent=2),encoding='utf-8')
+ (CONTENT/'ImportReport.json').write_text(json.dumps(dict(version=1,sourceCoordinates='cm; HTML Y -> -Z',floorHeights=[-1800,-1280,-640,0],objects=len(data['objects']),placements=sum(any(c['type']=='PrototypePlacementComponent' for c in o['components']) for o in data['objects']),unresolvedArt='All Art (replaceable) children are placeholders; visualAsset is the supported model/prefab replacement slot.'),ensure_ascii=False,indent=2),encoding='utf-8')
  print('Imported placements',len(entries),'native objects',len(objects))
 if __name__=='__main__':build()
