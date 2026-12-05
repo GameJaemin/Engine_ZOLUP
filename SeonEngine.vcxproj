@@ -38,6 +38,7 @@
     <ClCompile Include="Editor\Source\Panels\ContentBrowserPanel.cpp" />
     <ClCompile Include="Editor\Source\Panels\HierarchyPanel.cpp" />
     <ClCompile Include="Editor\Source\Panels\InspectorPanel.cpp" />
+    <ClCompile Include="Editor\Source\Panels\StatsPanel.cpp" />
     <ClCompile Include="Editor\Source\Panels\ViewportPanel.cpp" />
     <ClCompile Include="Game\Source\PlayerObject.cpp" />
     <ClCompile Include="Engine\Source\Asset.cpp" />
@@ -214,6 +215,7 @@
     <ClInclude Include="Editor\Source\Panels\ContentBrowserPanel.h" />
     <ClInclude Include="Editor\Source\Panels\HierarchyPanel.h" />
     <ClInclude Include="Editor\Source\Panels\InspectorPanel.h" />
+    <ClInclude Include="Editor\Source\Panels\StatsPanel.h" />
     <ClInclude Include="Editor\Source\Panels\ViewportPanel.h" />
     <ClInclude Include="Engine\Source\Input\InputState.h" />
     <ClInclude Include="Engine\Source\Input\FileDragState.h" />

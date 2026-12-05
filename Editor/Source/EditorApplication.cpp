@@ -644,6 +644,8 @@ void EditorApplication::OnGui()
 	// 놓일 폴더가 정해진 프레임에만 받는다. 엔진이 프레임마다 되돌리므로 매번 알린다.
 	engine->SetFileDropAccepted(!contentBrowserPanel.GetFileDropDirectory().empty());
 
+	statsPanel.Draw(*world, isStatsOpen);
+
 	// Inspector가 남긴 컴포넌트 추가 또는 제거를 패널 순회가 끝난 뒤 적용한다.
 	const bool componentChangeApplied = inspectorPanel.ApplyPendingComponentChange(*world);
 	if (componentChangeApplied) { worldSession->NotifyWorldModified(*world); }
@@ -938,6 +940,8 @@ void EditorApplication::DrawMainMenuBar()
 			ImGui::MenuItem(slot.panel->GetWindowName(), nullptr, &slot.isOpen);
 			if (wasOpen && !slot.isOpen) { HandleViewportClosed(i); }
 		}
+		ImGui::Separator();
+		ImGui::MenuItem(StatsPanel::WindowName, nullptr, &isStatsOpen);
 		ImGui::EndMenu();
 	}
 
