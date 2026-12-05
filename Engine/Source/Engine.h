@@ -6,6 +6,7 @@
 #include "ImGuiSystem.h"
 #include "Physics/CollisionProfile.h"
 #include "Physics/JoltRuntime.h"
+#include "Renderer/WidgetRenderer.h"
 #include "WindowsApplication.h"
 
 #include "DataHub_Interface.h"
@@ -148,6 +149,9 @@ private:
 
 	// DataHub가 소유하는 방향광 깊이 텍스처다. 창 크기와 무관하게 재사용한다.
 	Hakko::DataHub::ShadowAtlas directionalShadowAtlas;
+
+	// 위젯 그리기 요소를 렌더러에 보낸다. DataBox는 DataHub 종료에서 정리되므로 소멸 순서 제약이 없다.
+	WidgetRenderer widgetRenderer;
 
 	// 초기화 또는 OnResize에 마지막으로 전달한 클라이언트 영역의 픽셀 크기다.
 	int renderWidth = 0;

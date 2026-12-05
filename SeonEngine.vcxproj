@@ -138,6 +138,7 @@
     <ClCompile Include="Engine\Source\Renderer\HakkoResources.cpp" />
     <ClCompile Include="Engine\Source\Renderer\PostProcessPasses.cpp" />
     <ClCompile Include="Engine\Source\Renderer\TextureRenderTarget2D.cpp" />
+    <ClCompile Include="Engine\Source\Renderer\WidgetRenderer.cpp" />
     <ClCompile Include="Engine\Source\Renderer\MaterialFile.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -279,6 +280,7 @@
     <ClInclude Include="Engine\Source\Renderer\ViewportRect.h" />
     <ClInclude Include="Engine\Source\Renderer\HakkoResources.h" />
     <ClInclude Include="Engine\Source\Renderer\PostProcessPasses.h" />
+    <ClInclude Include="Engine\Source\Renderer\WidgetRenderer.h" />
     <ClInclude Include="Engine\Source\Animation\AnimationClip.h" />
     <ClInclude Include="Engine\Source\Mesh\MeshVertex.h" />
     <ClInclude Include="Engine\Source\Mesh\Skin.h" />

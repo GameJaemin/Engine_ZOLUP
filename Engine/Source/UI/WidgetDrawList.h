@@ -20,7 +20,7 @@ struct WidgetDrawElement
 	// nullptr이면 color만으로 채운다.
 	std::shared_ptr<const Texture2D> texture;
 
-	// 텍스처에 곱하는 색이다.
+	// 텍스처에 곱하는 색이다. 선형 색 공간의 값이다.
 	Vector3 color = { 1.0f, 1.0f, 1.0f };
 
 	// 0은 완전히 투명, 1은 불투명이다.

@@ -43,6 +43,12 @@ namespace HakkoResources
 	bool PrepareMaterialDrawProp(const Material* material, bool isSkinned, Hakko::DataHub::DrawPropID& outDrawPropID);
 
 	/**
+	 * DataHub 초기화 후 메인 스레드에서 호출한다. Texture2D를 Hakko 텍스처로 등록하고 현재 ID를 출력한다. 같은 객체는 등록된 ID를 재사용한다.
+	 * 텍스처 해제로 ID가 바뀔 수 있으므로 프레임 사이에 저장하지 않는다. 실패하면 outTextureID는 0이다. 성공은 GPU 업로드 완료를 뜻하지 않는다.
+	 */
+	bool PrepareTexture2D(const Texture2D& texture, Hakko::DataHub::TexID& outTextureID);
+
+	/**
 	 * DataHub 초기화 후 메인 스레드에서 호출한다. 큐브 에셋을 Hakko 큐브 텍스처로 등록하고 현재 ID를 출력한다.
 	 * 텍스처 해제로 ID가 바뀔 수 있으므로 프레임 사이에 저장하지 않는다. 실패하면 outTextureID는 0이다. 성공은 GPU 업로드 완료를 뜻하지 않는다.
 	 */
