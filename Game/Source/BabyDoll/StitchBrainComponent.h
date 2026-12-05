@@ -14,6 +14,7 @@ struct StitchObservation
 	bool breakableTable = false;
 	bool inCrawl = false;
 	bool onLadder = false;
+	bool catchOccluded = false;
 	float heartBPM = 72.0f;
 	std::optional<SoundStimulus> sound;
 	std::optional<int> playerFloor;

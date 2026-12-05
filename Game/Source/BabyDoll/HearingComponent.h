@@ -7,6 +7,8 @@
 #include <cstdint>
 #include <optional>
 
+class GameplaySpace;
+
 struct SoundStimulus
 {
 	Vector3 position;
@@ -29,11 +31,14 @@ public:
 	void Emit(const Vector3& position, float radius, SoundKind kind, bool player = true, int floor = 0,
 		bool crossFloor = false, bool ignoreRadius = false, int priority = 0, std::optional<StitchState> reaction = std::nullopt);
 	std::optional<SoundStimulus> Hear(const Vector3& listener, int floor = 0) const;
+	void SetV4Space(const GameplaySpace* value) { soundSpace = value; }
+	static int Rank(const SoundStimulus& value, bool v4) { return v4 && value.kind == SoundKind::Lure ? 2 : value.player ? 1 : 0; }
 	static float FootRadius(float speed, float maximumSpeed, const PrototypeConfig* tuning=nullptr);
 	std::uint64_t GetSequence() const { return sequence; }
 	void RestoreSequence(std::uint64_t value) { sequence=value; stimuli.clear(); }
 
 private:
+	const GameplaySpace* soundSpace = nullptr;
 	std::vector<SoundStimulus> stimuli;
 	std::uint64_t sequence = 0;
 };

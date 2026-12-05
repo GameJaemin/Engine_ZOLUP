@@ -11,6 +11,8 @@
 #include "BabyDoll/LevelWalkApplication.h"
 #include "BabyDoll/LevelEditorApplication.h"
 #include "BabyDoll/LevelEditorPlayTests.h"
+#include "BabyDoll/PrototypeMapComponent.h"
+#include "BabyDoll/PrototypeMapTests.h"
 
 #include <string>
 #include <string_view>
@@ -19,16 +21,30 @@
 
 namespace
 {
+	struct PrototypeMapExportApplication final : IApplication
+	{
+		bool UsesGui() const noexcept override { return true; }
+		bool OnInitialize(Engine& engine) override
+		{
+			if (!PrototypeMapTools::Export(engine)) { return false; }
+			engine.RequestExit();
+			return true;
+		}
+		void OnUpdate(const InputState&, float) override {}
+		void OnShutdown() noexcept override {}
+	};
+
 	/** 게임 컴포넌트 타입을 모두 등록한다. 어떤 Application으로 실행하든 Engine이 호출한다. */
 	bool RegisterGameComponentTypes(ComponentTypeRegistry& registry)
 	{
-		return RegisterPrototypeLightType() && RegisterLevelCharacterComponents(registry) && RegisterLevelCollisionComponents(registry) && RegisterLevelPrototypePresentation(registry) && RegisterLevelEditorPlayComponent(registry);
+		return RegisterPrototypeLightType() && RegisterLevelCharacterComponents(registry) && RegisterLevelCollisionComponents(registry) && RegisterLevelPrototypePresentation(registry) && RegisterLevelEditorPlayComponent(registry) && RegisterPrototypeMapComponents(registry);
 	}
 }
 
 int wmain(int argc, wchar_t* argv[])
 {
 	bool runContents = false;
+	bool exportPrototype = false, testPrototype = false, testPrototypeNet = false;
 	bool runEditor = false;
 	bool runContentEditor = false;
 	bool runThirdPerson = false;
@@ -40,6 +56,11 @@ int wmain(int argc, wchar_t* argv[])
 	for (int index = 1; index < argc; ++index)
 	{
 		const std::wstring_view argument(argv[index]);
+		if (argument == L"--export-prototype-map") { exportPrototype = true; }
+		if (argument == L"--prototype-map-test") { testPrototype = true; }
+		if (argument == L"--prototype-map-net-test") { testPrototypeNet = true; }
+		if (argument == L"--net-expect-reject") { onlineLaunch.expectReject = true; }
+		if (argument == L"--net-test-mismatch") { onlineLaunch.mismatch = true; }
 		if(argument==L"--lv01-play")walkLevel=true;
 		if(argument==L"--lv01-walk-test"){walkLevel=true;walkTest=true;}
 		if(argument==L"--lv01-capture"){walkLevel=true;walkTest=true;walkCapture=true;}
@@ -122,6 +143,19 @@ int wmain(int argc, wchar_t* argv[])
 	}
 
 	Engine engine(stockLevelReview ? nullptr : &RegisterGameComponentTypes);
+	if (testPrototypeNet)
+	{
+		onlineLaunch.autoTest = true; onlineLaunch.v4Scenario = !onlineLaunch.expectReject;
+		if (onlineLaunch.autoTestSeconds == 45) { onlineLaunch.autoTestSeconds = 22; }
+		try { PrototypeMapTests tests(onlineLaunch); return engine.Run(tests); }
+		catch (const std::exception& error) { std::fprintf(stderr, "%s\n", error.what()); return 1; }
+	}
+	if (testPrototype) { try { PrototypeMapTests tests; return engine.Run(tests); } catch (const std::exception& e) { std::fprintf(stderr, "%s\n", e.what()); return 1; } }
+	if (exportPrototype)
+	{
+		PrototypeMapExportApplication app;
+		return engine.Run(app);
+	}
 	if(editorPlayTest)
 	{
 		try{LevelEditorPlayTests tests;return engine.Run(tests);}
@@ -139,7 +173,7 @@ int wmain(int argc, wchar_t* argv[])
 	}
 	if (!runContents && runEditor)
 	{
-		LevelEditorApplication editor;
+		LevelEditorApplication editor(onlineLaunch);
 		return engine.Run(editor);
 	}
 

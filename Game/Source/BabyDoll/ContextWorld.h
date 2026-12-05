@@ -14,46 +14,81 @@
  */
 class ContextWorld
 {
-public:
+  public:
 	ContextWorld() = default;
-	ContextWorld(const ContextWorld&) = delete;
-	ContextWorld& operator=(const ContextWorld&) = delete;
+	ContextWorld(const ContextWorld &) = delete;
+	ContextWorld &operator=(const ContextWorld &) = delete;
 
 	/** 칸에 연결한다. 들고 있던 World는 칸으로 옮긴다. 칸은 이 보관함을 쓰는 동안 살아 있어야 한다. */
-	void Bind(WorldContext* newContext)
+	void Bind(WorldContext *newContext)
 	{
-		if (newContext == context) { return; }
+		if (newContext == context)
+		{
+			return;
+		}
 		std::unique_ptr<World> current = Release();
 		context = newContext;
 		Store(std::move(current));
 	}
 
-	WorldContext* GetContext() const { return context; }
+	void Borrow(World *value) { borrowed = value; }
+	bool IsBorrowed() const { return borrowed != nullptr; }
 
-	ContextWorld& operator=(std::unique_ptr<World> newWorld) { Store(std::move(newWorld)); return *this; }
-	ContextWorld& operator=(std::nullptr_t) { Store(nullptr); return *this; }
-	void reset() { Store(nullptr); }
+	WorldContext *GetContext() const { return context; }
 
-	World* get() const { return context != nullptr ? context->GetWorld() : local.get(); }
-	World* operator->() const { return get(); }
-	World& operator*() const { return *get(); }
+	ContextWorld &operator=(std::unique_ptr<World> newWorld)
+	{
+		Store(std::move(newWorld));
+		return *this;
+	}
+	ContextWorld &operator=(std::nullptr_t)
+	{
+		Store(nullptr);
+		return *this;
+	}
+	void reset()
+	{
+		if (borrowed)
+		{
+			borrowed = nullptr;
+		}
+		else
+		{
+			Store(nullptr);
+		}
+	}
+
+	World *get() const { return borrowed ? borrowed : context != nullptr ? context->GetWorld()
+																		 : local.get(); }
+	World *operator->() const { return get(); }
+	World &operator*() const { return *get(); }
 	explicit operator bool() const { return get() != nullptr; }
 
-private:
+  private:
 	void Store(std::unique_ptr<World> newWorld)
 	{
-		if (context != nullptr) { context->SetWorld(std::move(newWorld)); }
-		else { local = std::move(newWorld); }
+		if (context != nullptr)
+		{
+			context->SetWorld(std::move(newWorld));
+		}
+		else
+		{
+			local = std::move(newWorld);
+		}
 	}
 
 	// 칸에 연결돼 있으면 칸에서 World를 꺼낼 수 없으므로 비우기만 한다. 연결 전 소유분만 옮긴다.
 	std::unique_ptr<World> Release()
 	{
-		if (context == nullptr) { return std::move(local); }
+		if (context == nullptr)
+		{
+			return std::move(local);
+		}
 		context->SetWorld(nullptr);
 		return nullptr;
 	}
 
-	WorldContext* context = nullptr;
+	World *borrowed = nullptr;
+	WorldContext *context = nullptr;
 	std::unique_ptr<World> local;
 };

@@ -479,6 +479,7 @@
     <ClCompile Include="Game\Source\BabyDoll\AgentMovement.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\AgentMovement.h" />
     <ClCompile Include="Game\Source\BabyDoll\BabyDollApplication.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\BabyDollV4.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\BabyDollAudio.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollAudio.h" />
     <ClInclude Include="Game\Source\BabyDoll\SoundVariation.h" />
@@ -486,6 +487,11 @@
     <ClInclude Include="Game\Source\BabyDoll\SpatialAudioTests.h" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollAudioTests.h" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollApplication.h" />
+    <ClInclude Include="Game\Source\BabyDoll\BabyDollV4.h" />
+    <ClInclude Include="Game\Source\BabyDoll\ContentSceneState.h" />
+    <ClInclude Include="Game\Source\BabyDoll\PrototypeMapComponent.h" />
+    <ClInclude Include="Game\Source\BabyDoll\PrototypeMapTests.h" />
+    <ClInclude Include="Game\Source\BabyDoll\PrototypeMapViewport.h" />
     <ClInclude Include="Game\Source\BabyDoll\ContextWorld.h" />
     <ClCompile Include="Game\Source\BabyDoll\BabyDollNet.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollNet.h" />
@@ -537,6 +543,7 @@
     <ClCompile Include="Game\Source\BabyDoll\ObjectSoundComponent.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\ObjectSoundComponent.h" />
     <ClCompile Include="Game\Source\BabyDoll\ChapterContent.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\PrototypeMapComponent.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\ChapterSave.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\CheckpointIO.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\CheckpointWriter.cpp" />

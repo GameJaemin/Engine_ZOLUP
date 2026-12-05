@@ -10,10 +10,11 @@
 enum class StitchState { Patrol, Suspicious, Chase };
 enum class StitchAction { Moving, Waiting, Listening, Looking, Roaring, Smashing };
 enum class PlayerMode { Moving, Fallen, Hidden, Exiting, Caught, Ladder, Crawling, Hanging };
-enum class SoundKind { Foot, Heart, Mistake, Object };
+enum class SoundKind { Foot, Heart, Mistake, Object, Lure };
 
 struct PrototypeConfig
 {
+	bool v4Rules = false;
 	float maxSpeed = 680.0f;
 	float minimumWalkSpeed = 200.0f;
 	float dollStrideLength = 135.0f;

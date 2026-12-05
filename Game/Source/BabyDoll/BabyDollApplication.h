@@ -48,17 +48,23 @@ class ObjectSoundComponent;
 class StitchVisualComponent;
 class CheckpointWriter;
 struct ContentSceneEditor;
+struct ContentSceneState;
+struct ImGuiViewport;
 struct BabyDollOnline;
 struct BabyDollOnlineLaunch;
 struct OnlineTick;
 struct OnlineEvent;
 
+struct BabyDollV4;
+
 struct ContentGameplaySnapshot
 {
-    std::string id;
-    bool acquired=false;
-    DoorState door;
-    HideTableSnapshot hiding;
+				std::string id;
+				bool acquired=false;
+	bool destroyed = false;
+	Vector3 worldPosition;
+				DoorState door;
+				HideTableSnapshot hiding;
 	Vector3 lurePosition;
 	Vector3 lureDirection;
 	float lureRemaining = 0.0f;
@@ -79,6 +85,7 @@ struct PrototypeCheckpoint
 	std::uint64_t soundSequence = 0;
 	std::string contentRevision;
 	std::string checkpointID;
+	std::string v4State;
 	float facingYaw = 0.0f;
 	std::vector<ContentGameplaySnapshot> gameplay;
 };
@@ -87,6 +94,9 @@ struct PrototypeCheckpoint
 class BabyDollApplication final : public IApplication
 {
 	friend struct ContentSceneIntegrationTests;
+	friend class PrototypeMapComponent;
+	friend struct PrototypeMapTools;
+	friend struct PrototypeMapTests;
 public:
 	// 게임 규칙의 고정 시뮬레이션 간격이다. 온라인 두 PC도 이 틱 단위로 맞춘다.
 	static constexpr float SimulationStep = 1.0f / 120.0f;
@@ -103,6 +113,13 @@ public:
 
 private:
 	// 온라인 협동(LAN). BabyDollOnline.cpp에 구현한다. online이 없으면 기존 로컬 플레이 그대로다.
+	void ApplyConfiguredOnlineLaunch();
+	void SendV4OnlineState();
+	std::vector<std::uint8_t> CaptureV4OnlineCore() const;
+	bool ApplyV4OnlineState(const std::vector<std::uint8_t>& state, std::uint64_t expectedHash);
+	void RunV4OnlineScenario();
+	void ObserveV4OnlineState();
+	void PlayReplicatedCue(const std::string& cue, const Vector3& position, float volume = 1, const std::string& wav = {});
 	bool OnlineActive() const;
 	bool OnlineGuest() const;
 	bool OnlineAutoTest() const;
@@ -119,6 +136,7 @@ private:
 	void SetOnlineCaptured(bool value);
 	std::uint64_t OnlineStateHash() const;
 	void DrawOnlinePanel();
+	void DrawOnlinePanelContents();
 	void DrawOnlineOverlay();
 	void FinishOnlineAutoTest(const char* reason);
 	std::unique_ptr<BabyDollOnline> online;
@@ -149,11 +167,13 @@ private:
 	int FindObjectiveInteraction() const;
 	void Simulate(const PrototypeCommand& command, float deltaTime);
 	void Present(float deltaTime);
-	void Interact();
+	void Interact(int selected = -1);
 	void LeaveTable(bool forced);
 	void ApplyTableVisuals();
 	void DrawHud();
 	void DrawPanel();
+	void DrawPanelContents();
+	void DrawDiagnosticsContents();
 	void DrawRearView();
 	int FindInteraction() const;
 
@@ -168,16 +188,23 @@ private:
 	void UpdateContentAudio();
 	void StopContentAudio();
 	void CheckContentCheckpoints();
-    void BuildContentGameplay();
-    bool UseContentGameplay(int hand);
+				void BuildContentGameplay();
+				bool UseContentGameplay(int hand, int selected = -1);
 	int FindContentGameplayInteraction() const;
-    void StepContentGameplay(float dt);
-    void ResetContentGameplay();
-    std::vector<ContentGameplaySnapshot> CaptureContentGameplay() const;
-    void RestoreContentGameplay(const std::vector<ContentGameplaySnapshot>& states);
+				void StepContentGameplay(float dt);
+				void ResetContentGameplay();
+				std::vector<ContentGameplaySnapshot> CaptureContentGameplay() const;
+				void RestoreContentGameplay(const std::vector<ContentGameplaySnapshot>& states);
 	bool ValidateContentPlay(std::string& error,bool requirePlayer=true) const;
 	std::string CheckpointPath() const;
 	std::unique_ptr<ContentSceneEditor> contentEditor;
+	ContentSceneState* contentScene = nullptr;
+	std::unique_ptr<ContentSceneState> nativeScene;
+	bool nativeMap = false;
+	std::string nativeNetworkIdentity;
+	bool exportingMap = false;
+	std::array<float, 4> nativeUiRect{};
+	const ImGuiViewport* HudViewport() const;
 	std::vector<ObjectID> authoringRoots;
 	std::vector<ObjectID> contentBuildObjects;
 	bool collectingContent = false;
@@ -201,6 +228,17 @@ private:
 	void EnsureEngineViewports(Engine& inEngine);
 	friend class BabyDollViewport;
 	PrototypeConfig config;
+	std::unique_ptr<BabyDollV4> v4;
+	bool InitializeV4();
+	void StepV4(float dt);
+	void PresentV4(float dt);
+	bool DropV4Item(const Vector3& position, bool activate);
+	bool UseV4Door(DoorComponent& door, float dt);
+	std::string CaptureV4State() const;
+	void SaveV4Checkpoint();
+	void RestoreV4Checkpoint();
+	void DrawV4Settings();
+	InteractionTarget SelectV4Interaction() const;
 	BabyDollAudioSystem gameAudio;
 	BabyDollAudio audio;
 	std::unique_ptr<CheckpointWriter> checkpointWriter;
@@ -260,6 +298,7 @@ private:
 	float soundPulseTime = 0.0f;
 	std::array<float, 2> footErrorTime{};
 	bool evacuationMapOpen = false;
+	bool v4MapViewPause = true;
 	PrototypeCommand pending;
 	Vector3 exitStart;
 	Vector3 exitDestination;

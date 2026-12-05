@@ -1,0 +1,16 @@
+{
+  "version": 4,
+  "basementDepth": 640,
+  "lureRadius": 4500,
+  "lureDuration": 10,
+  "lureWalkSpeed": 50,
+  "lureBreakDistance": 130,
+  "doorKnockCount": 10,
+  "doorKnockInterval": 1,
+  "doorPatrolTime": 1.5,
+  "assistDeathCount": 5,
+  "assistMode": 1,
+  "assistIgnoreCount": 10,
+  "assistWrongSoundScale": 0.25,
+  "prototypeDecisions": "B1F depth 640cm, lure speed 50cm/s, C assist scale .25 (default mode A) are provisional. Shutter closes and checkpoints at stair exit. B1F creature patrols from start. Active lure cannot be picked up. Full hands reject swapping."
+}

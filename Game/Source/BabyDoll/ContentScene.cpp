@@ -90,7 +90,7 @@ std::optional<ContentSoundEvent> GetContentSoundEvent(ContentBehavior behavior)
 	}
 }
 
-bool ValidateContentDocument(const ContentDocument& doc, std::string& error)
+bool ValidateContentDocument(const ContentDocument& doc, std::string& error, bool floorMonsters)
 {
 	if (doc.items.size() > 4096)
 	{
@@ -155,7 +155,7 @@ bool ValidateContentDocument(const ContentDocument& doc, std::string& error)
 			++monsters;
 		}
 	}
-	if (players > 1 || monsters > 1)
+	if (players > 1 || monsters > (floorMonsters ? 2 : 1))
 	{
 		error = "The scene allows at most one enabled player start and monster start.";
 		return false;
@@ -263,6 +263,7 @@ std::string EncodeContentDocument(const ContentDocument& doc)
 		boolean("collision", i.collision);
 		boolean("looping", i.looping);
 		boolean("proximity", i.proximity);
+		if (i.soundPassThrough) { boolean("soundPassThrough", true); }
 		w.EndObject();
 	}
 	w.EndArray();
@@ -390,6 +391,7 @@ bool DecodeContentDocument(const std::string& json, ContentDocument& output, std
 		boolean("collision", i.collision);
 		boolean("looping", i.looping);
 		boolean("proximity", i.proximity);
+		if (v.HasMember("soundPassThrough")) { boolean("soundPassThrough", i.soundPassThrough); }
 		if (!ok)
 		{
 			error = "Missing or invalid scene item field.";

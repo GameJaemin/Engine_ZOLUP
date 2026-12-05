@@ -331,3 +331,30 @@ ZIP 전체를 풀고 `Play.cmd`를 실행한다. EXE, DXC/VC 런타임 DLL, 런�
 `--babydoll-editor`로 열리는 씬 편집기에서 시작점, 오브젝트, 라이트, 체크포인트, 공간 음향 및 몬스터 순찰을 편집한다. 배치 저장과 진행 체크포인트는 별도 파일로 관리한다. [BabyDoll 씬 편집 안내](../../../Docs/BabyDollSceneEditor.md)
 
 BabyDoll의 볼륨·피치·거리 제한·루프·페이드는 게임 폴더의 `BabyDollAudioSystem`, `BabyDollPlayingSound`, `BabyDollPlaybackOptions`에서 처리한다. 게임과 씬 편집기의 청취자 위치 및 재생 수명도 이 시스템이 관리한다. 엔진의 `AudioSystem`과 `PlayingSound`를 수정하지 않고, 엔진이 제공하는 `AudioClip` PCM 데이터와 기존 miniaudio 구현을 사용한다.
+
+
+## Map_Prototype v4 LAN (2026-12-05)
+
+v4의 최신 LAN 기준이다. 이전 v4 문서의 로컬 전용/미지원 메모 이후에 추가했다. 기존 `--contents`의 LAN 메뉴·입력 재실행 경로와 Gallery는 유지한다. 이번 이전은 Game 소스만 변경한다.
+
+1. 두 PC에 같은 실행 파일과 콘텐츠를 준비하고 `--editor`로 실행한다.
+2. 양쪽에서 Maps/Map_Prototype을 열고 기본 Play를 누른다.
+3. Controls / Settings > Online co-op에서 한쪽은 Host, 다른 쪽은 Join을 선택한다. 검색 목록이나 호스트 IPv4 주소로 접속한다(UDP 47770).
+4. 호스트가 Begin escape를 누른다. 호스트는 P1(S 왼발, T 상호작용), 게스트는 P2(S 또는 마침표 오른발, 마우스 시야)다. Esc는 공동 일시정지 요청이다.
+
+`--editor --net-host` / `--editor --net-join=<호스트 IPv4>`도 지원한다. 이 옵션은 Map_Prototype을 열고 Play할 때 적용된다. 맵을 자동으로 여는 옵션은 아니다. 양쪽의 열린 맵 구성·외형 참조·Inspector 설정·실행 파일·콘텐츠 JSON을 대조해 구성이 다르면 시작 전에 거절한다. 편집한 맵과 에셋도 양쪽에 같이 전달해야 한다.
+
+v4는 호스트가 게임·물리를 계산하고 게스트에 20Hz로 상태를 보낸다. 층별 AI/셔터, 문 개폐·두드리기, 테이블 수명·숨기·파괴, 기어가기, 손의 아이템·떨어진 위치·유인물 수명/파괴, 체크포인트, 사망·도움 설정/소모, 지도 열람·정지 옵션, 심박·조명·카메라·소리 이벤트를 전달한다. 게스트는 받은 상태를 표시하며 두 번째 게임 시뮬레이션을 실행하지 않는다. 큰 상태는 기존 순서 보장 UDP 채널에서 분할하고, 게스트에 적용한 상태 해시를 호스트가 확인한다.
+
+도움/지도 설정은 호스트가 변경한다. 게스트의 마우스 감도는 개별 조절한다. Editor Pause 중에도 네트워크를 갱신하며, 호스트 Pause는 게임을 멈추고 게스트 Pause는 호스트에 공동 일시정지를 요청한다. 에디터를 Resume한 뒤 필요하면 호스트의 Continue로 게임을 재개한다. Stop은 LAN 세션을 닫는다. 재접속하면 기존 LAN과 같이 호스트가 새 판을 시작한다.
+
+개발용 연결 시험은 별도 두 프로세스에서 실행한다.
+
+```powershell
+SeonEngine.exe --prototype-map-net-test --net-host --net-autotest=22
+SeonEngine.exe --prototype-map-net-test --net-join=127.0.0.1 --net-autotest=22
+```
+
+실제 EditorWorldSession의 맵 열기/Play와 Play 패널을 사용한다. 자동 입력·v4 상태 변경·Editor Pause/Resume·연결 끊기/재접속·최종 상태 확인을 검사한다. `--net-expect-reject`를 양쪽에 추가하고 게스트에 `--net-test-mismatch`를 주면 게스트의 편집 월드 도움 설정을 다르게 만들어 거절 경로를 검사한다. 저장된 원본 맵은 변경하지 않는다. 로그는 Intermediate/BabyDoll/V4Lan에 둔다.
+
+검증 결과: Release 빌드 및 v4 네이티브 Play·기존 게임 규칙·기존 콘텐츠 씬·LV01 에디터 회귀 검사 4종 통과. 동일 PC의 두 독립 프로세스로 루프백과 이더넷 어댑터 주소에 실제 UDP 연결했다. 최종 v4 시험은 18개 상태(coverage=3ffff), Editor Pause/Resume, 연결 끊기/재접속 2회 연결을 확인했으며 최종 틱·위치·카메라와 상태 해시가 일치했다. 실제 편집 월드 설정 불일치와 v3/v4 혼합 연결은 거절했고 기존 --contents LAN은 해시 불일치 없이 통과했다. 물리적으로 분리된 두 PC 사이의 방화벽·Wi-Fi 환경 및 실제 출력 음원 청취는 이번 검증에 포함하지 않았다. 최종 로그: complete-adapter-*.log, final-mismatch-*.log, cross-profile-*.log, legacy-lan-*.log, native/core/scene/editor.log.

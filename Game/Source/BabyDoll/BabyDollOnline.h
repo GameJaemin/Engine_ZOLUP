@@ -1,6 +1,8 @@
 #pragma once
 
 #include "BabyDollNet.h"
+#include "ObjectSoundComponent.h"
+#include "Core/Math/Transform.h"
 
 #include <cstdint>
 #include <deque>
@@ -24,6 +26,7 @@ struct BabyDollOnlineLaunch
 	// 자동 시험: 두 창이 봇 입력으로 걷고 보며 해시 비교 결과를 로그에 남긴 뒤 종료한다.
 	bool autoTest = false;
 	float autoTestSeconds = 45.0f;
+	bool v4Scenario = false, expectReject = false, mismatch = false;
 };
 
 enum class OnlineMessage : std::uint8_t
@@ -36,6 +39,8 @@ enum class OnlineMessage : std::uint8_t
 	Paused = 5,
 	CloseMap = 6,
 	Hash = 7,
+	StateChunk = 8,
+	StateAck = 9,
 	// 참가자 → 호스트
 	Hello = 101,
 	Input = 102,
@@ -62,6 +67,8 @@ struct OnlineEvent
 	bool flag = false;
 	std::uint32_t number = 0;
 	std::uint64_t hash = 0;
+	std::uint32_t stateID = 0;
+	std::vector<std::uint8_t> state;
 };
 
 struct BabyDollOnline
@@ -94,6 +101,23 @@ struct BabyDollOnline
 	bool desync = false;
 	std::uint32_t desyncTick = 0;
 
+	// V4 host-authoritative snapshots; fragments are bounded and ordered by the transport.
+	std::uint32_t stateID = 0, receivedStateID = 0, assemblingID = 0;
+	std::uint32_t assemblingTick = 0, assemblingBytes = 0;
+	std::uint16_t assemblingNext = 0, assemblingCount = 0;
+	std::uint64_t assemblingHash = 0, assemblingChecksum = 0;
+	std::vector<std::uint8_t> assembling;
+	std::map<std::uint32_t, std::uint64_t> sentStates;
+	std::vector<ObjectAudioEvent> audioEvents;
+	Transform remoteCamera;
+	float remoteFov = 80;
+	bool hasRemoteCamera = false;
+	bool autoFinishing = false;
+	std::uint32_t finalStateID = 0;
+	double finalWaitUntil = 0;
+	double nextStateAt = 0, retryAt = 0, autoStartedAt = -1, createdAt = 0;
+	int scenarioStage = 0, connections = 0, rejections = 0;
+	std::uint32_t scenarioCoverage = 0;
 	// 자동 시험
 	double startedAt = -1.0;
 	double nextBotFoot = 0.0;

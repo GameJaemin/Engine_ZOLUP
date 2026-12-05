@@ -60,6 +60,7 @@ struct ContentItem
 	float interactionRadius = 200, openSeconds = 0.5f, openYaw = 0;
 	int keyID = 3, requiredKeyID = 3, hidingUses = 1, passageKind = 0;
 	bool initiallyLocked = true, breakable = true;
+	bool soundPassThrough = false;
 	Transform transform;
 	Vector3 color{1.0f, 0.93f, 0.82f};
 	Vector3 halfExtents{50.0f, 50.0f, 50.0f};
@@ -82,7 +83,7 @@ bool IsContentKey(const ContentItem& item);
 bool IsContentDoor(const ContentItem& item);
 bool IsContentExit(const ContentItem& item);
 void MergeNewContentDefaults(ContentDocument& document, const ContentDocument& defaults);
-bool ValidateContentDocument(const ContentDocument& document, std::string& error);
+bool ValidateContentDocument(const ContentDocument& document, std::string& error, bool floorMonsters = false);
 std::string EncodeContentDocument(const ContentDocument& document);
 bool DecodeContentDocument(const std::string& json, ContentDocument& output, std::string& error);
 bool SaveContentDocument(const std::filesystem::path& path, const ContentDocument& document, std::string& error);

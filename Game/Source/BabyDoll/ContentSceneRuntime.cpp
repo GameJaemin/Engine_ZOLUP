@@ -228,9 +228,10 @@ namespace
 		return nullptr;
 	}
 } // namespace
-Transform ContentWorldTransform(const ContentSceneEditor& editor, const ContentItem& item)
+Transform ContentWorldTransform(const ContentSceneState& editor, const ContentItem& item)
 {
 	Transform result = item.transform;
+	if (editor.absolutePlacements) { return result; }
 	const auto binding = editor.bases.find(item.source);
 	if (!item.source.empty() && binding != editor.bases.end() && !binding->second.driverSource.empty())
 	{
@@ -243,7 +244,7 @@ Transform ContentWorldTransform(const ContentSceneEditor& editor, const ContentI
 	}
 	return result;
 }
-bool ContentPlacementEnabled(const ContentSceneEditor& editor, const ContentItem& item)
+bool ContentPlacementEnabled(const ContentSceneState& editor, const ContentItem& item)
 {
 	if (!item.enabled)
 	{
@@ -470,7 +471,7 @@ namespace
 		i.transform.position = p;
 		return i;
 	}
-	void ComposeSpace(const ContentSceneEditor& e, GameplaySpace& result)
+	void ComposeSpace(const ContentSceneState& e, GameplaySpace& result)
 	{
 		result = e.originalSpace;
 		for (ContentItem i : e.document.items)
@@ -554,28 +555,29 @@ namespace
 
 void BabyDollApplication::InitializeContentScene()
 {
-	if (!contentEditor)
+	if (!contentScene)
 	{
 		contentEditor = std::make_unique<ContentSceneEditor>();
 		contentEditor->editing = openContentEditor;
+		contentScene = contentEditor.get();
 	}
 	// 편집 미리보기 World도 엔진 칸에 두어야 엔진 뷰포트가 그린다.
-	if (previewWorldContext) { contentEditor->preview.Bind(previewWorldContext); }
-	auto& e = *contentEditor;
+	if (contentEditor && previewWorldContext) { contentEditor->preview.Bind(previewWorldContext); }
+	auto& e = *contentScene;
 	e.originalSpace = space;
 	e.originalTraversal = traversal->links;
 	if (e.document.independent)
 	{
 		e.original = {};
 		e.original.independent = true;
-		if (!e.initialized)
+		if (contentEditor && !exportingMap && !contentEditor->initialized)
 		{
-			e.camera.SetPosition({0, 1300, -2400});
-			e.camera.SetRotation(Quaternion::CreateFromEulerAngles({25, 0, 0}));
-			e.camera.SetClipDistances(5, 30000);
-			e.initialized = true;
+			contentEditor->camera.SetPosition({0, 1300, -2400});
+			contentEditor->camera.SetRotation(Quaternion::CreateFromEulerAngles({25, 0, 0}));
+			contentEditor->camera.SetClipDistances(5, 30000);
+			contentEditor->initialized = true;
 		}
-		RebuildContentPreview();
+		if (contentEditor && !exportingMap) { RebuildContentPreview(); }
 		return;
 	}
 	ContentDocument defaults;
@@ -775,7 +777,7 @@ void BabyDollApplication::InitializeContentScene()
 	checkpoint.halfExtents = {200, 120, 200};
 	defaults.items.push_back(checkpoint);
 	e.original = defaults;
-	if (!e.initialized)
+	if (contentEditor && !exportingMap && !contentEditor->initialized)
 	{
 		if (Paths::FindDiskPath("Editor/Content/Fonts/NotoSansCJKkr-Regular.otf"))
 		{
@@ -793,14 +795,29 @@ void BabyDollApplication::InitializeContentScene()
 			}
 		}
 
-		e.camera.SetPosition({0, 1300, -2600});
-		e.camera.SetRotation(Quaternion::CreateFromEulerAngles({25, 0, 0}));
-		e.camera.SetClipDistances(5, 30000);
-		e.initialized = true;
+		contentEditor->camera.SetPosition({0, 1300, -2600});
+		contentEditor->camera.SetRotation(Quaternion::CreateFromEulerAngles({25, 0, 0}));
+		contentEditor->camera.SetClipDistances(5, 30000);
+		contentEditor->initialized = true;
 	}
 	if (e.document.items.empty() && e.saved.empty()) { e.document = defaults; }
-	MergeNewContentDefaults(e.document, e.original);
-	RebuildContentPreview();
+	if (nativeMap)
+	{
+		for (auto item : e.original.items)
+		{
+			const bool placed = std::any_of(e.document.items.begin(), e.document.items.end(), [&](const auto& row) { return row.source == item.source; });
+			if (!item.source.empty() && !placed)
+			{
+				item.enabled = false;
+				e.document.items.push_back(std::move(item));
+			}
+		}
+	}
+	else
+	{
+		MergeNewContentDefaults(e.document, e.original);
+	}
+	if (contentEditor && !exportingMap) { RebuildContentPreview(); }
 }
 
 void BabyDollApplication::RebuildContentPreview()
@@ -875,7 +892,7 @@ void BabyDollApplication::RebuildContentPreview()
 
 bool BabyDollApplication::ApplyContentScene()
 {
-	auto& e = *contentEditor;
+	auto& e = *contentScene;
 	std::string error;
 	if (!ValidateContentPlay(error))
 	{
@@ -1130,6 +1147,11 @@ bool BabyDollApplication::ApplyContentScene()
 				}
 				continue;
 			}
+			if (i.kind == ContentKind::Ground)
+			{
+				added = world->CreateGameObject(i.name, {});
+				if (added) { Box("Ground slab", {0, -10, 0}, {i.halfExtents.x * 2, 20, i.halfExtents.z * 2}, i.color, added, false); }
+			}
 			if (i.kind == ContentKind::Box)
 			{
 				const Vector3 color = e.document.independent ? i.color : Vector3{0.4f, 0.4f, 0.4f};
@@ -1210,8 +1232,8 @@ bool BabyDollApplication::ApplyContentScene()
 
 bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePlayer) const
 {
-	const auto& e = *contentEditor;
-	if (!ValidateContentDocument(e.document, error))
+	const auto& e = *contentScene;
+	if (!ValidateContentDocument(e.document, error, config.v4Rules))
 	{
 		return false;
 	}
@@ -1421,22 +1443,23 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 }
 std::string BabyDollApplication::CheckpointPath() const
 {
-	if (!contentEditor)
+	if (!contentScene)
 	{
 		return "Binaries/BabyDollSave/checkpoint.json";
 	}
-	const std::string map = contentEditor->document.independent ? contentEditor->path.stem().string() + "-" : "";
-	return "Binaries/BabyDollSave/" + std::string(contentEditor->testing ? "editor-test-" : "scene-") + map + ContentFingerprint(contentEditor->document) + ".json";
+	const std::string map = contentScene->document.independent ? contentScene->path.stem().string() + "-" : "";
+	if (nativeMap) { return "Binaries/BabyDollSave/map-prototype-" + ContentFingerprint(contentScene->document) + ".json"; }
+	return "Binaries/BabyDollSave/" + std::string(contentScene->testing ? "editor-test-" : "scene-") + map + ContentFingerprint(contentScene->document) + ".json";
 }
 void BabyDollApplication::CheckContentCheckpoints()
 {
-	if (!contentEditor || player->GetMode() != PlayerMode::Moving)
+	if (!contentScene || player->GetMode() != PlayerMode::Moving)
 	{
 		return;
 	}
-	for (const auto& i : contentEditor->document.items)
+	for (const auto& i : contentScene->document.items)
 	{
-		if (i.kind != ContentKind::Checkpoint || !i.enabled || contentEditor->activatedCheckpoints.contains(i.id))
+		if (i.kind != ContentKind::Checkpoint || !i.enabled || contentScene->activatedCheckpoints.contains(i.id))
 		{
 			continue;
 		}
@@ -1456,13 +1479,13 @@ void BabyDollApplication::CheckContentCheckpoints()
 		{
 			continue;
 		}
-		contentEditor->activatedCheckpoints.insert(i.id);
+		contentScene->activatedCheckpoints.insert(i.id);
 		SaveCheckpoint(false);
 		checkpoint.playerPosition = respawn;
 		checkpoint.checkpointID = i.id;
 		checkpoint.facingYaw = i.transform.rotation.ToEulerAngles().yaw;
 		// SaveCheckpoint captures progress first; write the authored respawn rather than the trigger entry position.
-		checkpoint.contentRevision = ContentFingerprint(contentEditor->document);
+		checkpoint.contentRevision = ContentFingerprint(contentScene->document);
 		std::filesystem::path path;
 		if (Paths::GetAbsolutePath(CheckpointPath(), path) && checkpointWriter)
 		{
@@ -1473,22 +1496,22 @@ void BabyDollApplication::CheckContentCheckpoints()
 }
 void BabyDollApplication::StopContentAudio()
 {
-	if (!contentEditor || !engine)
+	if (!contentScene || !engine)
 	{
 		return;
 	}
-	for (auto& [key, id] : contentEditor->sounds)
+	for (auto& [key, id] : contentScene->sounds)
 	{
 		if (id)
 		{
 			gameAudio.StopSound(*id);
 		}
 	}
-	contentEditor->sounds.clear();
+	contentScene->sounds.clear();
 }
 void BabyDollApplication::UpdateContentAudio()
 {
-	if (!contentEditor)
+	if (!contentScene)
 	{
 		return;
 	}
@@ -1498,12 +1521,12 @@ void BabyDollApplication::UpdateContentAudio()
 		return;
 	}
 	auto& system = gameAudio;
-	for (const auto& i : contentEditor->document.items)
+	for (const auto& i : contentScene->document.items)
 	{
 		if (i.enabled && i.kind == ContentKind::Sound && !i.asset.empty())
 		{
-			auto found = contentEditor->sounds.find(i.id);
-			if (found != contentEditor->sounds.end())
+			auto found = contentScene->sounds.find(i.id);
+			if (found != contentScene->sounds.end())
 			{
 				if (found->second)
 				{
@@ -1513,7 +1536,7 @@ void BabyDollApplication::UpdateContentAudio()
 			}
 			if (auto clip = AssetManager::Get().LoadAudioClip(i.asset))
 			{
-				contentEditor->sounds[i.id] = system.PlaySoundAtLocation(clip, i.transform.position, i.minDistance, {i.volume, 1.0f, i.maxDistance, i.looping});
+				contentScene->sounds[i.id] = system.PlaySoundAtLocation(clip, i.transform.position, i.minDistance, {i.volume, 1.0f, i.maxDistance, i.looping});
 			}
 		}
 	}
@@ -1521,7 +1544,7 @@ void BabyDollApplication::UpdateContentAudio()
 
 void BabyDollApplication::BuildContentGameplay()
 {
-	auto& e = *contentEditor;
+	auto& e = *contentScene;
 	std::array<bool, 65536> usedPickupIDs{};
 	for (const auto& item : e.document.items)
 	{
@@ -1631,13 +1654,13 @@ void BabyDollApplication::BuildContentGameplay()
 }
 int BabyDollApplication::FindContentGameplayInteraction() const
 {
-	if (!contentEditor || player->GetMode() != PlayerMode::Moving)
+	if (!contentScene || player->GetMode() != PlayerMode::Moving)
 	{
 		return -1;
 	}
 	int selected = -1;
 	float best = -2.0f;
-	for (const auto& binding : contentEditor->gameplay)
+	for (const auto& binding : contentScene->gameplay)
 	{
 		const auto& item = binding.item;
 		if (item.behavior != ContentBehavior::Key && item.behavior != ContentBehavior::Door
@@ -1645,7 +1668,7 @@ int BabyDollApplication::FindContentGameplayInteraction() const
 		{
 			continue;
 		}
-		if (binding.acquired)
+		if (binding.acquired || binding.destroyed)
 		{
 			continue;
 		}
@@ -1676,21 +1699,22 @@ int BabyDollApplication::FindContentGameplayInteraction() const
 			continue;
 		}
 		best = score;
-		selected = static_cast<int>(&binding - contentEditor->gameplay.data());
+		selected = static_cast<int>(&binding - contentScene->gameplay.data());
 	}
 	return selected;
 }
-bool BabyDollApplication::UseContentGameplay(int hand)
+bool BabyDollApplication::UseContentGameplay(int hand, int selectedIndex)
 {
-	const int target = FindContentGameplayInteraction();
+	const int target = selectedIndex >= 0 ? selectedIndex : FindContentGameplayInteraction();
 	if (target < 0)
 	{
 		return false;
 	}
-	auto* selected = &contentEditor->gameplay[target];
+	auto* selected = &contentScene->gameplay[target];
 	if (selected->item.behavior == ContentBehavior::EvacuationMap)
 	{
-		evacuationMapOpen = paused = true;
+		evacuationMapOpen = true;
+		paused = !config.v4Rules || v4MapViewPause;
 		captured = false;
 		engine->SetCursorConfined(false);
 		engine->SetCursorVisible(true);
@@ -1726,8 +1750,8 @@ bool BabyDollApplication::UseContentGameplay(int hand)
 }
 bool BabyDollApplication::ReleaseLure()
 {
-	if (!contentEditor) { return false; }
-	for (auto& binding : contentEditor->gameplay)
+	if (!contentScene) { return false; }
+	for (auto& binding : contentScene->gameplay)
 	{
 		if (binding.item.behavior != ContentBehavior::Lure || !binding.acquired || !inventory->Contains(binding.item.keyID)) { continue; }
 		inventory->Consume();
@@ -1742,11 +1766,11 @@ bool BabyDollApplication::ReleaseLure()
 
 void BabyDollApplication::StepContentGameplay(float dt)
 {
-	if (!contentEditor)
+	if (!contentScene)
 	{
 		return;
 	}
-	for (auto& binding : contentEditor->gameplay)
+	for (auto& binding : contentScene->gameplay)
 	{
 		GameObject* root = world->FindGameObject(binding.root);
 		if (!root)
@@ -1755,6 +1779,7 @@ void BabyDollApplication::StepContentGameplay(float dt)
 		}
 		const auto& item = binding.item;
 		Transform transform = item.transform;
+		if (binding.destroyed) { transform.scale = {.00001f, .00001f, .00001f}; }
 		if (dt > 0.0f && (item.behavior == ContentBehavior::GlassTile || item.behavior == ContentBehavior::BreakablePot || item.behavior == ContentBehavior::CymbalToy))
 		{
 			const auto position = player->GetPosition();
@@ -1782,6 +1807,7 @@ void BabyDollApplication::StepContentGameplay(float dt)
 			binding.lurePosition = space.Move(binding.lurePosition,
 				binding.lureDirection * (config.lureDistance * step / config.lureDuration), 15.0f, 25.0f);
 			transform.position = binding.lurePosition + Vector3{0, 20, 0};
+			if (config.v4Rules) { binding.item.transform.position = transform.position; if (binding.lureRemaining <= 0) { binding.acquired = false; } }
 			if (step > 0.0f)
 			{
 				const auto sound = GetContentSoundEvent(item.behavior);
@@ -1833,13 +1859,14 @@ void BabyDollApplication::StepContentGameplay(float dt)
 }
 void BabyDollApplication::ResetContentGameplay()
 {
-	if (!contentEditor)
+	if (!contentScene)
 	{
 		return;
 	}
-	for (auto& binding : contentEditor->gameplay)
+	for (auto& binding : contentScene->gameplay)
 	{
 		binding.acquired = false;
+		binding.destroyed = false;
 		binding.playerTouching = false;
 		binding.lureRemaining = 0.0f;
 		if (binding.item.behavior == ContentBehavior::BreakablePot && binding.obstacle < space.obstacles.size())
@@ -1858,15 +1885,17 @@ void BabyDollApplication::ResetContentGameplay()
 std::vector<ContentGameplaySnapshot> BabyDollApplication::CaptureContentGameplay() const
 {
 	std::vector<ContentGameplaySnapshot> states;
-	if (!contentEditor)
+	if (!contentScene)
 	{
 		return states;
 	}
-	for (const auto& binding : contentEditor->gameplay)
+	for (const auto& binding : contentScene->gameplay)
 	{
 		ContentGameplaySnapshot state;
 		state.id = binding.item.id;
 		state.acquired = binding.acquired;
+		state.destroyed = binding.destroyed;
+		state.worldPosition = binding.item.transform.position;
 		state.lurePosition = binding.lurePosition;
 		state.lureDirection = binding.lureDirection;
 		state.lureRemaining = binding.lureRemaining;
@@ -1884,18 +1913,19 @@ std::vector<ContentGameplaySnapshot> BabyDollApplication::CaptureContentGameplay
 }
 void BabyDollApplication::RestoreContentGameplay(const std::vector<ContentGameplaySnapshot>& states)
 {
-	if (!contentEditor)
+	if (!contentScene)
 	{
 		return;
 	}
 	ResetContentGameplay();
-	for (auto& binding : contentEditor->gameplay)
+	for (auto& binding : contentScene->gameplay)
 	{
 		for (const auto& state : states)
 		{
 			if (binding.item.id == state.id)
 			{
 				binding.acquired = state.acquired;
+				if (config.v4Rules) { binding.destroyed = state.destroyed; binding.item.transform.position = state.worldPosition; }
 				if (binding.item.behavior == ContentBehavior::Lure)
 				{
 					binding.lurePosition = state.lurePosition;

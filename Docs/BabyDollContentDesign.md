@@ -1,6 +1,6 @@
 # BabyDoll 콘텐츠 구현 설계 초안
 
-이 문서는 v2 프로토타입 설계 이력이다. 현재 구현과 편집 기준은 [BabyDoll v3 콘텐츠 구현 및 편집 최종 설계](BabyDollV3ContentAuthoring.md)를 사용한다.
+이 문서는 v2 프로토타입 설계 이력이다. 현재 Map_Prototype 구현과 편집 기준은 [BabyDoll v4 프로토타입](BabyDollV4Prototype.md)을 사용한다. 기존 --contents는 v3 비교용으로 보존한다.
 
 2026-11-25 기준. 엔진과 렌더러 소스를 수정하지 않고 `Game` 계층에 게임 규칙과 실행 상태를 구현한다. 첫 목표는 협동 보행, 소리, 심박, 추격, 숨기, 재시작을 한 공간에서 검증하는 플레이 가능한 구간이다.
 

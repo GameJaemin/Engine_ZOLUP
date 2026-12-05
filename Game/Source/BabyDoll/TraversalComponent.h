@@ -28,10 +28,22 @@ struct TraversalCameraShot
 };
 
 /** 특수 이동의 위치/발 이력/스태미나만 관리한다. 모델과 카메라는 값을 받아 표현한다. */
+struct TraversalNetState
+{
+	int active = -1, lastFoot = -1, mistakeFoot = -1, slips = 0, floor = 0;
+	float progress = 0, targetProgress = 0, stamina = 10, sinceFoot = 0, speed = 0, stumbleTime = 0;
+	bool reverse = false, mistake = false;
+};
+
 class TraversalComponent final : public Component
 {
 public:
 	std::vector<TraversalLink> links;
+	TraversalNetState CaptureNetwork() const { return {active, lastFoot, mistakeFoot, slips, floor, progress, targetProgress, stamina, sinceFoot, speed, stumbleTime, reverse, mistake}; }
+	void ApplyNetwork(const TraversalNetState& value)
+	{
+		active = value.active; lastFoot = value.lastFoot; mistakeFoot = value.mistakeFoot; slips = value.slips; floor = value.floor; progress = value.progress; targetProgress = value.targetProgress; stamina = value.stamina; sinceFoot = value.sinceFoot; speed = value.speed; stumbleTime = value.stumbleTime; reverse = value.reverse; mistake = value.mistake;
+	}
 	int Find(const Vector3& position, float yaw, const GameplaySpace* space=nullptr) const;
 	bool Begin(int index, PlayerMoveComponent& player, const PrototypeConfig& config = {}, const GameplaySpace* space=nullptr);
 	bool Leave(PlayerMoveComponent& player, const GameplaySpace& space);
