@@ -62,6 +62,27 @@ public:
 	bool CreatePrefab(const ObjectID& rootID, const std::string& prefabPath, EditorSelection& selection);
 
 	/**
+	 * 선택된 객체와 그 자손을 사본으로 보관한다. 앞서 보관한 사본은 버린다. 선택된 조상이 있는 객체는 그 조상과 함께 복사된다.
+	 * Play 중이거나, 선택된 객체가 없거나, 다른 Prefab 인스턴스의 안쪽 객체가 선택되었거나, 스냅샷을 담지 못하면
+	 * 앞서 보관한 사본을 유지하고 false를 반환한다.
+	 */
+	bool CopySelectedGameObjects(const EditorSelection& selection);
+
+	/**
+	 * 보관한 사본을 Edit World에 새 객체로 만들고 만든 맨 위 객체를 선택한다. 성공하면 편집 번호를 올린다.
+	 * 맨 위 객체는 복사할 때의 부모가 있으면 그 자식으로, 없으면 루트로 놓인다(PasteGameObjects).
+	 * Play 중이거나, 보관한 사본이 없거나, 만들기에 실패하면 선택을 유지하고 false를 반환한다.
+	 */
+	bool PasteCopiedGameObjects(EditorSelection& selection);
+
+	/**
+	 * 선택된 객체와 그 자손을 Edit World에 새 객체로 만들고 만든 맨 위 객체를 선택한다. 성공하면 편집 번호를 올린다.
+	 * 보관한 사본(CopySelectedGameObjects)은 바꾸지 않는다. 놓이는 자리는 PasteCopiedGameObjects와 같다.
+	 * 실패 조건은 CopySelectedGameObjects와 같고, 만들기에 실패해도 선택을 유지하고 false를 반환한다.
+	 */
+	bool DuplicateSelectedGameObjects(EditorSelection& selection);
+
+	/**
 	 * 마지막 기록 뒤에 Edit World가 편집되었으면 지금 상태를 Undo 기록에 쌓는다.
 	 * 드래그나 글자 입력이 끝난 뒤에 불러야 그 조작 전체가 Undo 한 번이 된다.
 	 */
@@ -94,6 +115,14 @@ private:
 	// 실패하면 기존 Edit World와 선택을 유지하고 false를 반환한다.
 	bool RestoreEditWorld(const EditorUndoEntry& entry, EditorSelection& selection);
 
+	// 선택된 객체와 그 자손의 사본을 만든다. 선택된 객체가 없거나, 다른 Prefab 인스턴스의 안쪽 객체가 선택되었거나,
+	// 스냅샷을 담지 못하면 nullopt를 반환한다.
+	std::optional<GameObjectCopy> MakeCopyOfSelection(const EditorSelection& selection) const;
+
+	// copy를 Edit World에 새 객체로 만들고 만든 맨 위 객체를 선택한 뒤 편집 번호를 올린다.
+	// 만들기에 실패하면 선택을 유지하고 false를 반환한다.
+	bool PasteCopy(const GameObjectCopy& copy, EditorSelection& selection);
+
 	// Edit World를 담는 엔진의 칸이다. 비소유이며 항상 World가 들어 있다.
 	WorldContext& editContext;
 	// OpenLevel이 성공하면 채운다. 빈 World로 시작한 세션은 비어 있어 저장할 곳이 없다.
@@ -111,6 +140,8 @@ private:
 	// 스냅샷을 담지 못한 편집의 editVersion이다. 같은 번호로는 다시 시도하지 않아 실패 로그가 매 프레임 반복되지 않는다.
 	// 값이 없으면 실패한 적이 없거나 그 뒤에 기록에 성공했다.
 	std::optional<std::uint64_t> failedCaptureVersion;
+	// CopySelectedGameObjects가 보관한 사본이다. 맵을 바꿔도 남는다. 값이 없으면 복사한 적이 없다.
+	std::optional<GameObjectCopy> copiedGameObjects;
 
 	// Play
 public:
