@@ -5,9 +5,6 @@
 #include "Paths.h"
 
 #include <rapidjson/document.h>
-#include <rapidjson/prettywriter.h>
-#include <rapidjson/stringbuffer.h>
-#include <Windows.h>
 
 #include <filesystem>
 #include <fstream>
@@ -25,15 +22,6 @@ bool LoadPrototypeConfig(PrototypeConfig& config)
 	document.Parse(json.c_str());
 	if (document.HasParseError() || !document.IsObject()) { return false; }
 	PrototypeConfig candidate = config;
-	if (document.HasMember("sceneFile"))
-	{
-		const auto& value = document["sceneFile"];
-		if (!value.IsString()) { return false; }
-		candidate.sceneFile.assign(value.GetString(), value.GetStringLength());
-		if (candidate.sceneFile.size() > 160 || !candidate.sceneFile.ends_with(".scene.json")
-			|| candidate.sceneFile.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-. ") != std::string::npos
-			|| candidate.sceneFile.find("..") != std::string::npos) { return false; }
-	}
 	if (document.HasMember("floorHeights"))
 	{
 		const auto& heights = document["floorHeights"];
@@ -175,37 +163,6 @@ bool LoadPrototypeConfig(PrototypeConfig& config)
 	config = candidate;
 	Log::Write(LogLevel::Info, "BabyDoll", "Loaded prototype tuning");
 	return true;
-}
-
-bool SavePrototypePlayTuning(const PrototypeConfig& config)
-{
-	std::filesystem::path path;
-	if (!Paths::GetAbsolutePath("Game/Content/BabyDoll/Config/Prototype.json", path)) { return false; }
-	std::ifstream file(path);
-	const std::string json((std::istreambuf_iterator<char>(file)), {});
-	file.close();
-	rapidjson::Document document;
-	if (document.Parse(json.c_str()).HasParseError() || !document.IsObject()) { return false; }
-	const std::pair<const char*, float> fields[]{
-		{"stumbleTime", config.stumbleTime}, {"stumbleMashSpeed", config.stumbleMashSpeed},
-		{"gripRecoverRate", config.gripRecoverRate}, {"lureDistance", config.lureDistance},
-		{"lureDuration", config.lureDuration}, {"approachRoarDistance", config.approachRoarDistance}};
-	for (const auto& [key, value] : fields)
-	{
-		if (!std::isfinite(value)) { return false; }
-		const auto field = document.FindMember(key);
-		if (field != document.MemberEnd()) { field->value.SetFloat(value); }
-		else { document.AddMember(rapidjson::Value(key, document.GetAllocator()), rapidjson::Value(value), document.GetAllocator()); }
-	}
-	rapidjson::StringBuffer buffer;
-	rapidjson::PrettyWriter<rapidjson::StringBuffer> writer(buffer);
-	if (!document.Accept(writer)) { return false; }
-	const std::filesystem::path temporary = path.wstring() + L".tmp";
-	std::ofstream output(temporary, std::ios::binary | std::ios::trunc);
-	output.write(buffer.GetString(), buffer.GetSize());
-	output.put('\n');
-	output.close();
-	return output && MoveFileExW(temporary.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != FALSE;
 }
 
 bool LoadEscapeLayout(EscapeLayout& layout)

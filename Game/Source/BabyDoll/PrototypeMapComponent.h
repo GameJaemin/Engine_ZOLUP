@@ -52,7 +52,7 @@ class PrototypeMapComponent final : public SceneCapture2DComponent
   private:
 	std::unique_ptr<BabyDollApplication> session;
 	InputState input;
-	int rulesVersion = 3;
+	int rulesVersion = 4;
 	bool soloControls = false;
 	bool ready = false, attempted = false, focused = false;
 	bool showControls = true, wasCaptured = false;
@@ -62,9 +62,3 @@ class PrototypeMapComponent final : public SceneCapture2DComponent
 };
 
 bool RegisterPrototypeMapComponents(ComponentTypeRegistry &registry);
-
-// Explicit one-time authoring conversion; normal map loading never reads Gallery.
-struct PrototypeMapTools
-{
-	static bool Export(Engine &engine);
-};

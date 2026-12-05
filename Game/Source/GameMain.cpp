@@ -5,7 +5,6 @@
 #include "BabyDoll/BabyDollApplication.h"
 #include "BabyDoll/BabyDollOnline.h"
 #include "BabyDoll/PrototypeTests.h"
-#include "BabyDoll/ContentSceneIntegrationTests.h"
 #include "BabyDoll/LevelCharacterComponents.h"
 #include "BabyDoll/LevelReviewApplication.h"
 #include "BabyDoll/LevelWalkApplication.h"
@@ -21,19 +20,6 @@
 
 namespace
 {
-	struct PrototypeMapExportApplication final : IApplication
-	{
-		bool UsesGui() const noexcept override { return true; }
-		bool OnInitialize(Engine& engine) override
-		{
-			if (!PrototypeMapTools::Export(engine)) { return false; }
-			engine.RequestExit();
-			return true;
-		}
-		void OnUpdate(const InputState&, float) override {}
-		void OnShutdown() noexcept override {}
-	};
-
 	/** 게임 컴포넌트 타입을 모두 등록한다. 어떤 Application으로 실행하든 Engine이 호출한다. */
 	bool RegisterGameComponentTypes(ComponentTypeRegistry& registry)
 	{
@@ -43,10 +29,8 @@ namespace
 
 int wmain(int argc, wchar_t* argv[])
 {
-	bool runContents = false;
-	bool exportPrototype = false, testPrototype = false, testPrototypeNet = false;
+	bool testPrototype = false, testPrototypeNet = false;
 	bool runEditor = false;
-	bool runContentEditor = false;
 	bool runThirdPerson = false;
 	std::string reviewLevel;
 	bool stockLevelReview = false;
@@ -56,7 +40,13 @@ int wmain(int argc, wchar_t* argv[])
 	for (int index = 1; index < argc; ++index)
 	{
 		const std::wstring_view argument(argv[index]);
-		if (argument == L"--export-prototype-map") { exportPrototype = true; }
+		if (argument == L"--contents" || argument == L"--babydoll-editor" || argument == L"--export-prototype-map"
+			|| argument == L"--babydoll-scene-test" || argument == L"--babydoll-gallery-export-test"
+			|| argument == L"--babydoll-scene-transform-version" || argument == L"--babydoll-character-content-version")
+		{
+			std::fputs("The legacy contents scene and editor have been removed. Use --editor and Maps/Map_Prototype.\n", stderr);
+			return 2;
+		}
 		if (argument == L"--prototype-map-test") { testPrototype = true; }
 		if (argument == L"--prototype-map-net-test") { testPrototypeNet = true; }
 		if (argument == L"--net-expect-reject") { onlineLaunch.expectReject = true; }
@@ -95,27 +85,6 @@ int wmain(int argc, wchar_t* argv[])
 			onlineLaunch.autoTest = true;
 			if (argument.size() > 15 && argument[14] == L'=') { onlineLaunch.autoTestSeconds = std::stof(std::wstring(argument.substr(15))); }
 		}
-		if (argument == L"--contents")
-		{
-			runContents = true;
-		}
-		if (argument == L"--babydoll-scene-transform-version")
-		{
-			std::puts("BabyDoll scene transforms: 1");
-			return 0;
-		}
-		if (argument == L"--babydoll-character-content-version")
-		{
-			std::puts("BabyDoll character content: 1");
-			return 0;
-		}
-		if(argument==L"--babydoll-scene-test") {Engine testEngine;ContentSceneIntegrationTests tests;return testEngine.Run(tests);}
-		if (argument == L"--babydoll-gallery-export-test")
-		{
-			Engine testEngine;
-			ContentSceneIntegrationTests tests(true);
-			return testEngine.Run(tests);
-		}
 		if (argument == L"--babydoll-audio-test")
 		{
 			return RunBabyDollAudioPreview();
@@ -132,10 +101,6 @@ int wmain(int argc, wchar_t* argv[])
 		{
 			return ThirdPersonTests::Run();
 		}
-		if (argument == L"--babydoll-editor")
-		{
-			runContentEditor = true;
-		}
 		if (argument == L"--editor" || argument == L"--asset-editor")
 		{
 			runEditor = true;
@@ -151,11 +116,6 @@ int wmain(int argc, wchar_t* argv[])
 		catch (const std::exception& error) { std::fprintf(stderr, "%s\n", error.what()); return 1; }
 	}
 	if (testPrototype) { try { PrototypeMapTests tests; return engine.Run(tests); } catch (const std::exception& e) { std::fprintf(stderr, "%s\n", e.what()); return 1; } }
-	if (exportPrototype)
-	{
-		PrototypeMapExportApplication app;
-		return engine.Run(app);
-	}
 	if(editorPlayTest)
 	{
 		try{LevelEditorPlayTests tests;return engine.Run(tests);}
@@ -171,18 +131,18 @@ int wmain(int argc, wchar_t* argv[])
 		try { LevelReviewApplication review(reviewLevel);return engine.Run(review); }
 		catch(const std::exception& error){std::fprintf(stderr,"%s\n",error.what());return 1;}
 	}
-	if (!runContents && runEditor)
+	if (runEditor)
 	{
 		LevelEditorApplication editor(onlineLaunch);
 		return engine.Run(editor);
 	}
 
-	if (!runContents && runThirdPerson)
+	if (runThirdPerson)
 	{
 		GameApplication game;
 		return engine.Run(game);
 	}
-	BabyDollApplication prototype(!runContents && runContentEditor);
-	if (onlineLaunch.host || onlineLaunch.join) { prototype.ConfigureOnlineLaunch(onlineLaunch); }
-	return engine.Run(prototype);
+
+	LevelEditorApplication editor(onlineLaunch);
+	return engine.Run(editor);
 }

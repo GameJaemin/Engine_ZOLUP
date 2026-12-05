@@ -1,5 +1,5 @@
 #include "BabyDollApplication.h"
-#include "ContentSceneEditor.h"
+#include "ContentSceneState.h"
 #include "TraversalComponent.h"
 #include "HandInventoryComponent.h"
 #include "ObjectSoundComponent.h"

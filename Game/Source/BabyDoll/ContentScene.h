@@ -78,25 +78,9 @@ struct ContentDocument
 	bool independent = false;
 };
 
-const char* ContentKindName(ContentKind kind);
 bool IsContentKey(const ContentItem& item);
 bool IsContentDoor(const ContentItem& item);
 bool IsContentExit(const ContentItem& item);
-void MergeNewContentDefaults(ContentDocument& document, const ContentDocument& defaults);
 bool ValidateContentDocument(const ContentDocument& document, std::string& error, bool floorMonsters = false);
 std::string EncodeContentDocument(const ContentDocument& document);
-bool DecodeContentDocument(const std::string& json, ContentDocument& output, std::string& error);
-bool SaveContentDocument(const std::filesystem::path& path, const ContentDocument& document, std::string& error);
-bool LoadContentDocument(const std::filesystem::path& path, ContentDocument& output, std::string& error);
 std::string ContentFingerprint(const ContentDocument& document);
-std::optional<ContentItem> MakeContentCopy(const ContentItem& item, const ContentDocument& destination, const Vector3& offset, std::string& error);
-bool SaveContentPrefab(const std::filesystem::path& path, const ContentItem& item, std::string& error);
-bool LoadContentPrefab(const std::filesystem::path& path, ContentItem& item, std::string& error);
-// A drag or text edit is committed once on release/deactivation by the UI.
-struct ContentHistory
-{
-	std::vector<ContentDocument> undo, redo;
-	void Commit(const ContentDocument& before, const ContentDocument& after);
-	bool Undo(ContentDocument& document);
-	bool Redo(ContentDocument& document);
-};

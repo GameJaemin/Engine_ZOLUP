@@ -12,9 +12,8 @@
 /**
  * 두 PC 온라인 협동(LAN) 세션 상태다. 기존 로컬 플레이는 이 객체가 없을 때 그대로 동작한다.
  *
- * 방식: 호스트가 고정 스텝 시뮬레이션의 주인이다. 호스트는 매 틱에 실제로 쓴 입력(두 사람 입력을 합친 것)을
- * 순서 보장 채널로 참가자에게 보낸다. 참가자는 같은 틱을 같은 순서로 다시 실행하므로 HUD, 소리, 애니메이션,
- * 후방 CCTV는 각 PC에서 그대로 계산된다. 주기적으로 상태 해시를 비교해 어긋남을 알린다.
+ * 방식: 호스트가 고정 틱으로 게임을 계산하고 v4 진행·물리·카메라 상태와 소리 이벤트를 전송한다.
+ * 참가자는 받은 상태를 적용하고 확인 해시를 회신한다.
  *
  * 역할: 호스트 = P1(S 왼발, T 상호작용, Space). 참가자 = P2(S 또는 마침표 오른발, 마우스 시야).
  */
@@ -35,10 +34,8 @@ enum class OnlineMessage : std::uint8_t
 	Welcome = 1,
 	Reject = 2,
 	Start = 3,
-	Tick = 4,
 	Paused = 5,
 	CloseMap = 6,
-	Hash = 7,
 	StateChunk = 8,
 	StateAck = 9,
 	// 참가자 → 호스트
@@ -48,7 +45,7 @@ enum class OnlineMessage : std::uint8_t
 	Desync = 104,
 };
 
-/** 한 고정 틱에 두 PC가 똑같이 적용하는 입력이다. */
+/** 호스트의 한 고정 틱에 합쳐 적용할 입력이다. */
 struct OnlineTick
 {
 	std::vector<int> feet;
@@ -62,8 +59,7 @@ struct OnlineTick
 /** 참가자가 받은 시뮬레이션 관련 메시지다. 받은 순서대로 실행한다. */
 struct OnlineEvent
 {
-	OnlineMessage type = OnlineMessage::Tick;
-	OnlineTick tick;
+	OnlineMessage type = OnlineMessage::Start;
 	bool flag = false;
 	std::uint32_t number = 0;
 	std::uint64_t hash = 0;
@@ -94,7 +90,6 @@ struct BabyDollOnline
 
 	// 참가자: 실행을 기다리는 메시지.
 	std::deque<OnlineEvent> queue;
-	std::size_t queuedTicks = 0;
 
 	// 동기화 검사
 	std::uint32_t hashChecks = 0;

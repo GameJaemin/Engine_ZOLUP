@@ -9,7 +9,7 @@
 #include <unordered_map>
 #include <unordered_set>
 
-// Placement and gameplay data shared by both launch paths. No editor UI or preview.
+// Native map placements and gameplay state. The stock editor owns the Play World.
 struct ContentObstacleBinding
 {
 	std::size_t index;
@@ -44,13 +44,11 @@ struct ContentSceneState
 	ContentDocument document, original;
 	GameplaySpace originalSpace;
 	std::vector<TraversalLink> originalTraversal;
-	std::optional<PrototypeConfig> playTuning;
-	std::string saved, status;
-	std::filesystem::path path;
+	std::string status;
 	std::unordered_map<std::string, ContentBaseBinding> bases;
 	std::unordered_map<std::string, std::optional<SoundID>> sounds;
 	std::unordered_set<std::string> activatedCheckpoints;
-	bool editing = false, testing = false;
+	bool testing = false;
 	bool absolutePlacements = false;
 	std::vector<ContentGameplayBinding> gameplay;
 	std::unordered_map<std::string, ObjectID> runtimeRoots;

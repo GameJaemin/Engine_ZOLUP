@@ -1141,12 +1141,9 @@
     <ClCompile Include="Game\Source\BabyDoll\BabyDollOnline.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\BabyDollOnline.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\ContentScene.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClInclude Include="Game\Source\BabyDoll\ContentSceneEditor.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\ContentSceneTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClInclude Include="Game\Source\BabyDoll\ContentSceneIntegrationTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\ContentScene.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\ContentSceneRuntime.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\ContentSceneEditor.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\BabyDollHud.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\GameplaySpace.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\GameplaySpace.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>

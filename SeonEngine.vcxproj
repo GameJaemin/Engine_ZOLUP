@@ -18,7 +18,6 @@
     <ClCompile Include="Game\Source\GameMain.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\ContentScene.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\ContentSceneRuntime.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\ContentSceneEditor.cpp" />
     <ClCompile Include="Game\Source\GameApplication.cpp" />
     <ClCompile Include="Editor\Source\EditorApplication.cpp" />
     <ClCompile Include="Editor\Source\EditorAssetPicker.cpp" />
@@ -504,9 +503,7 @@
     <ClCompile Include="Game\Source\BabyDoll\BabyDollOnline.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollOnline.h" />
     <ClInclude Include="Game\Source\BabyDoll\ContentScene.h" />
-    <ClInclude Include="Game\Source\BabyDoll\ContentSceneEditor.h" />
     <ClInclude Include="Game\Source\BabyDoll\ContentSceneTests.h" />
-    <ClInclude Include="Game\Source\BabyDoll\ContentSceneIntegrationTests.h" />
     <ClCompile Include="Game\Source\BabyDoll\BabyDollHud.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\GameplaySpace.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\GameplaySpace.h" />

@@ -47,7 +47,6 @@ class HandInventoryComponent;
 class ObjectSoundComponent;
 class StitchVisualComponent;
 class CheckpointWriter;
-struct ContentSceneEditor;
 struct ContentSceneState;
 struct ImGuiViewport;
 struct BabyDollOnline;
@@ -93,14 +92,12 @@ struct PrototypeCheckpoint
 /** 조립과 실행 순서만 담당한다. 컴포넌트는 World 소유이며 이 앱이 World보다 먼저 참조를 비운다. */
 class BabyDollApplication final : public IApplication
 {
-	friend struct ContentSceneIntegrationTests;
 	friend class PrototypeMapComponent;
-	friend struct PrototypeMapTools;
 	friend struct PrototypeMapTests;
 public:
 	// 게임 규칙의 고정 시뮬레이션 간격이다. 온라인 두 PC도 이 틱 단위로 맞춘다.
 	static constexpr float SimulationStep = 1.0f / 120.0f;
-	explicit BabyDollApplication(bool openEditor = false);
+	BabyDollApplication();
 	~BabyDollApplication() override;
 	bool UsesGui() const noexcept override { return true; }
 	bool OnInitialize(Engine& inEngine) override;
@@ -134,8 +131,6 @@ private:
 	void RunOnlineTick(const OnlineTick& tick);
 	void StartOnlineRun();
 	void SetOnlineCaptured(bool value);
-	std::uint64_t OnlineStateHash() const;
-	void DrawOnlinePanel();
 	void DrawOnlinePanelContents();
 	void DrawOnlineOverlay();
 	void FinishOnlineAutoTest(const char* reason);
@@ -171,7 +166,6 @@ private:
 	void LeaveTable(bool forced);
 	void ApplyTableVisuals();
 	void DrawHud();
-	void DrawPanel();
 	void DrawPanelContents();
 	void DrawDiagnosticsContents();
 	void DrawRearView();
@@ -180,11 +174,7 @@ private:
 private:
 	void InitializeContentScene();
 	void RegisterContentObjects(const std::vector<ObjectID>& before);
-	void RebuildContentPreview();
 	bool ApplyContentScene();
-	void DrawContentEditor();
-	bool RequestContentPlay();
-	bool OpenContentMap(const std::filesystem::path& path);
 	void UpdateContentAudio();
 	void StopContentAudio();
 	void CheckContentCheckpoints();
@@ -197,18 +187,14 @@ private:
 				void RestoreContentGameplay(const std::vector<ContentGameplaySnapshot>& states);
 	bool ValidateContentPlay(std::string& error,bool requirePlayer=true) const;
 	std::string CheckpointPath() const;
-	std::unique_ptr<ContentSceneEditor> contentEditor;
 	ContentSceneState* contentScene = nullptr;
 	std::unique_ptr<ContentSceneState> nativeScene;
-	bool nativeMap = false;
 	std::string nativeNetworkIdentity;
-	bool exportingMap = false;
 	std::array<float, 4> nativeUiRect{};
 	const ImGuiViewport* HudViewport() const;
 	std::vector<ObjectID> authoringRoots;
 	std::vector<ObjectID> contentBuildObjects;
 	bool collectingContent = false;
-	bool openContentEditor = false;
 	Vector3 playerStart{0.0f,0.0f,-1100.0f};
 	Vector3 monsterStart{0.0f,0.0f,850.0f};
 	float playerStartYaw = 0.0f;
@@ -221,12 +207,6 @@ private:
 	std::vector<bool> deletedLamps;
 	Engine* engine = nullptr;
 	ContextWorld world;
-	// 엔진이 소유하는 칸과 뷰포트다. 같은 엔진에 한 번만 만든다. 편집 미리보기 칸은 contentEditor->preview가 쓴다.
-	Engine* viewportEngine = nullptr;
-	WorldContext* mainWorldContext = nullptr;
-	WorldContext* previewWorldContext = nullptr;
-	void EnsureEngineViewports(Engine& inEngine);
-	friend class BabyDollViewport;
 	PrototypeConfig config;
 	std::unique_ptr<BabyDollV4> v4;
 	bool InitializeV4();

@@ -4,7 +4,7 @@
 #include "BabyDollApplication.h"
 #include "BabyDollV4.h"
 #include "BabyDollOnline.h"
-#include "ContentSceneEditor.h"
+#include "ContentSceneState.h"
 #include "CheckpointWriter.h"
 
 #include "HeartComponent.h"
@@ -36,8 +36,6 @@
 #include "Component/TransformComponent.h"
 #include "Core/Log.h"
 #include "Engine.h"
-#include "Viewport.h"
-#include "WorldContext.h"
 #include "GLTF/GLTFSceneNode.h"
 #include "GameObject.h"
 #include "Input/InputState.h"
@@ -52,8 +50,6 @@
 
 #include <imgui.h>
 #include <rapidjson/document.h>
-#include <rapidjson/prettywriter.h>
-#include <rapidjson/stringbuffer.h>
 
 #include <cstdio>
 #include <algorithm>
@@ -90,7 +86,7 @@ namespace
 	}
 }
 
-BabyDollApplication::BabyDollApplication(bool openEditor) : openContentEditor(openEditor) {}
+BabyDollApplication::BabyDollApplication() = default;
 BabyDollApplication::~BabyDollApplication() = default;
 
 void BabyDollApplication::RegisterContentObjects(const std::vector<ObjectID>& before)
@@ -375,114 +371,12 @@ bool LoadBabyDollCharacters(const std::filesystem::path& path, BabyDollCharacter
 	return true;
 }
 
-bool ValidateBabyDollCharacters(const BabyDollCharacters& characters, std::string& error)
-{
-	for (const bool stitch : {false, true})
-	{
-		const auto& character = stitch ? characters.stitch : characters.player;
-		if (!character.IsCustom()) { continue; }
-		const std::string name = stitch ? "Stitch" : "Player";
-		if (!CharacterModelPath(character.modelPath) ||
-			!(character.height >= 10 && character.height <= 2000 &&
-			  character.yaw >= -360 && character.yaw <= 360 &&
-			  character.groundOffset >= -500 && character.groundOffset <= 500))
-		{
-			error = name + ": invalid glTF path or visual dimensions.";
-			return false;
-		}
-		const auto model = AssetManager::Get().LoadModel(character.modelPath);
-		const auto bounds = model ? CharacterBounds(*model) : std::pair<Vector3, Vector3>{};
-		if (!model || !(bounds.second.y - bounds.first.y > 0.001f))
-		{
-			error = name + ": model could not be loaded or has no visible height.";
-			return false;
-		}
-		const auto roles = BabyDollCharacterRoles(stitch);
-		if (!character.clips.contains("idle") || !character.clips.contains("walk") || !character.clips.contains("run"))
-		{
-			error = name + ": assign the required Idle, Walk and Run clips.";
-			return false;
-		}
-		for (const auto& [role, clip] : character.clips)
-		{
-			if (std::find(roles.begin(), roles.end(), role) == roles.end() || clip.empty() ||
-				std::count_if(model->animations.begin(), model->animations.end(),
-					[&](const auto& animation) { return animation->GetName() == clip && animation->duration > 0.0f; }) != 1)
-			{
-				error = name + ": select a playable clip for " + role + ".";
-				return false;
-			}
-		}
-		if (!character.anchorNode.empty() && std::count_if(model->sceneNodes.begin(), model->sceneNodes.end(),
-			[&](const auto& node) { return node.name == character.anchorNode; }) != 1)
-		{
-			error = name + ": choose a unique anchor node.";
-			return false;
-		}
-	}
-	error.clear();
-	return true;
-}
-
-bool SaveBabyDollCharacters(const std::filesystem::path& path, const BabyDollCharacters& characters, std::string& error)
-{
-	if (!ValidateBabyDollCharacters(characters, error)) { return false; }
-	rapidjson::StringBuffer json;
-	rapidjson::PrettyWriter writer(json);
-	const auto save = [&](const char* name, const BabyDollCharacter& character, bool stitch)
-	{
-		if (!character.IsCustom()) { return; }
-		writer.Key(name);
-		writer.StartObject();
-		writer.Key("model"); writer.String(character.modelPath.c_str());
-		writer.Key("height"); writer.Double(character.height);
-		writer.Key("yaw"); writer.Double(character.yaw);
-		writer.Key("groundOffset"); writer.Double(character.groundOffset);
-		writer.Key("anchor"); writer.String(character.anchorNode.c_str());
-		writer.Key("clips");
-		writer.StartObject();
-		for (const char* role : BabyDollCharacterRoles(stitch))
-		{
-			if (const auto it = character.clips.find(role); it != character.clips.end())
-			{
-				writer.Key(role); writer.String(it->second.c_str());
-			}
-		}
-		writer.EndObject();
-		writer.EndObject();
-	};
-	writer.StartObject();
-	writer.Key("version"); writer.Int(1);
-	save("player", characters.player, false);
-	save("stitch", characters.stitch, true);
-	writer.EndObject();
-	const auto temporary = path.wstring() + L"." + std::to_wstring(GetCurrentProcessId()) + L".tmp";
-	std::ofstream output(temporary, std::ios::binary | std::ios::trunc);
-	output.write(json.GetString(), json.GetSize());
-	output.close();
-	if (!output || !MoveFileExW(temporary.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
-	{
-		std::error_code ignored;
-		std::filesystem::remove(temporary, ignored);
-		error = "Could not save Characters.json.";
-		return false;
-	}
-	return true;
-}
-
 bool BabyDollApplication::LoadCharacterContent()
 {
 	BabyDollCharacters characters;
-	if (contentEditor && contentEditor->testing && contentEditor->characterDraft)
-	{
-		characters = *contentEditor->characterDraft;
-	}
-	else
-	{
-		std::filesystem::path path;
-		if (!Paths::GetAbsolutePath("Game/Content/BabyDoll/Config/Characters.json", path) ||
-			!LoadBabyDollCharacters(path, characters)) { return false; }
-	}
+	std::filesystem::path path;
+	if (!Paths::GetAbsolutePath("Game/Content/BabyDoll/Config/Characters.json", path) ||
+		!LoadBabyDollCharacters(path, characters)) { return false; }
 	playerCharacter = std::move(characters.player);
 	stitchCharacter = std::move(characters.stitch);
 	return true;
@@ -639,48 +533,6 @@ bool BabyDollApplication::BuildMonster()
 	return true;
 }
 
-// 엔진은 Viewport가 가리키는 WorldContext의 World만 그린다. 기존 GetRenderRequest 결과를 그 형식으로 옮긴다.
-// 칸의 자동 갱신은 꺼 두고(SetRunning(false)) 지금처럼 이 앱이 직접 고정 스텝으로 Tick과 물리를 돌린다.
-class BabyDollViewport final : public Viewport
-{
-public:
-	explicit BabyDollViewport(BabyDollApplication& inApp) : app(inApp) {}
-
-	bool BuildSceneView(SceneView& view) override
-	{
-		WorldContext* context = GetWorldContext();
-		World* shown = context != nullptr ? context->GetWorld() : nullptr;
-		if (shown == nullptr) { return false; }
-		std::optional<SceneRenderRequest> request = app.GetRenderRequest();
-		// 앱이 이번 프레임에 고른 장면(편집 미리보기 또는 플레이 World)이 이 뷰포트의 World일 때만 그린다.
-		if (!request.has_value() || &request->scene.get() != &shown->GetRenderScene()) { return false; }
-		view.camera = request->camera;
-		view.saturation = request->saturation;
-		view.postProcessPasses = std::move(request->postProcessPasses);
-		view.debugDraws = std::move(request->debugDraws);
-		return true;
-	}
-
-private:
-	BabyDollApplication& app;
-};
-
-void BabyDollApplication::EnsureEngineViewports(Engine& inEngine)
-{
-	// 엔진에는 뷰포트를 떼는 API가 없으므로 같은 엔진에는 한 번만 만든다. 에디터 재구성(OnShutdown→OnInitialize)도 재사용한다.
-	if (viewportEngine == &inEngine) { return; }
-	viewportEngine = &inEngine;
-	previewWorldContext = &inEngine.CreateWorldContext();
-	mainWorldContext = &inEngine.CreateWorldContext();
-	previewWorldContext->SetRunning(false);
-	mainWorldContext->SetRunning(false);
-	// 엔진은 장면을 만든 첫 뷰포트만 그린다. 편집 중이면 미리보기, 아니면 플레이 World가 그려진다.
-	inEngine.AddViewport(std::make_unique<BabyDollViewport>(*this)).SetWorldContext(previewWorldContext);
-	inEngine.AddViewport(std::make_unique<BabyDollViewport>(*this)).SetWorldContext(mainWorldContext);
-	world.Bind(mainWorldContext);
-	if (contentEditor) { contentEditor->preview.Bind(previewWorldContext); }
-}
-
 bool BabyDollApplication::OnInitialize(Engine& inEngine)
 {
 	engine = &inEngine;
@@ -688,47 +540,12 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 	if (!audio.Initialize(gameAudio)) { Log::Write(LogLevel::Warning, "BabyDoll", "Audio cues could not be loaded; continuing without SFX"); }
 	if (!RegisterPrototypeLightType()) { return false; }
 	if (!LoadPrototypeConfig(config)) { Log::Write(LogLevel::Error, "BabyDoll", "Invalid or missing Prototype.json"); return false; }
-	if (!contentScene)
-	{
-		contentEditor = std::make_unique<ContentSceneEditor>();
-		contentScene = contentEditor.get();
-		contentEditor->editing = openContentEditor;
-		auto& editor = *contentEditor;
-		if (!Paths::GetAbsolutePath("Game/Content/BabyDoll/Scenes/" + config.sceneFile, editor.path)) { return false; }
-		std::string error;
-		if (LoadContentDocument(editor.path, editor.document, error))
-		{
-			editor.saved = EncodeContentDocument(editor.document);
-			editor.status = "Scene loaded.";
-		}
-		else if (config.sceneFile == "Gallery.scene.json")
-		{
-			editor.status = error + " Opened the original Gallery layout.";
-			editor.editing = true;
-		}
-		else
-		{
-			Log::Write(LogLevel::Error, "BabyDoll", "Could not load " + config.sceneFile + ": " + error);
-			return false;
-		}
-	}
-	if (contentEditor && contentEditor->testing && contentEditor->playTuning)
-	{
-		const auto& tuning = *contentEditor->playTuning;
-		config.stumbleTime = tuning.stumbleTime;
-		config.stumbleMashSpeed = tuning.stumbleMashSpeed;
-		config.gripRecoverRate = tuning.gripRecoverRate;
-		config.lureDistance = tuning.lureDistance;
-		config.lureDuration = tuning.lureDuration;
-		config.approachRoarDistance = tuning.approachRoarDistance;
-	}
+	if (!contentScene || !world.IsBorrowed()) { Log::Write(LogLevel::Error, "MapPrototype", "An editor-owned Play World and map placements are required"); return false; }
 	const bool independent = contentScene->document.independent;
 	layout = {};
 	if (!independent && !LoadEscapeLayout(layout)) { Log::Write(LogLevel::Error, "BabyDoll", "Invalid or missing Escape.json"); return false; }
 	if (!LoadCharacterContent()) { Log::Write(LogLevel::Error, "BabyDoll", "Invalid Characters.json"); return false; }
 	visualYawOffset = stitchCharacter.IsCustom() ? stitchCharacter.yaw : config.monsterVisualYawOffset;
-	if (!nativeMap && !exportingMap) { EnsureEngineViewports(inEngine); }
-	if (!world.IsBorrowed()) { world = std::make_unique<World>(); }
 	boxModel = AssetManager::Get().LoadModel("Game/Content/BabyDoll/Geometry/Box.gltf");
 	ringModel = AssetManager::Get().LoadModel("Game/Content/BabyDoll/Geometry/Ring.gltf");
 	if (!boxModel || !ringModel) { Log::Write(LogLevel::Error, "BabyDoll", "Geometry assets could not be loaded"); return false; }
@@ -816,20 +633,15 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 	RegisterContentObjects(beforeProps);
 	checkpointWriter = std::make_unique<CheckpointWriter>();
 	InitializeContentScene();
-	if (!contentScene->editing && !ApplyContentScene()) { return false; }
-	if (nativeMap && contentScene->editing) { Log::Write(LogLevel::Error, "MapPrototype", contentScene->status); return false; }
+	if (!ApplyContentScene()) { Log::Write(LogLevel::Error, "MapPrototype", contentScene->status); return false; }
 	ResetRun(false);
 	if (config.v4Rules && !InitializeV4()) { return false; }
-	if (!contentScene->editing && !contentScene->testing && !exportingMap) { LoadCheckpoint(); }
 	physicsHealthy = world->GetPhysicsScene().Update(0.0f);
 	if (!physicsHealthy) { Log::Write(LogLevel::Error, "BabyDoll", "Physics scene preparation failed"); return false; }
 	inspect = false;
 	paused = true;
 	Present(1.0f);
-	if(contentEditor && contentEditor->editing && !exportingMap)RebuildContentPreview();
 	Log::Write(LogLevel::Info, "BabyDoll", "Ready: S/Period cooperative input, rear CCTV, proximity lamps, Jolt props");
-	// 명령줄 온라인 시작(--net-host / --net-join)은 처음 한 번만 적용한다.
-	if (!nativeMap) { ApplyConfiguredOnlineLaunch(); }
 	return soundRing != nullptr;
 }
 
@@ -1487,24 +1299,6 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 {
 	gameAudio.Update();
 	if (!world || !std::isfinite(deltaTime) || deltaTime <= 0.0f) { return; }
-	if(contentEditor && contentEditor->rebuild)
-	{
-		Engine* activeEngine=engine;
-		const bool play=contentEditor->beginTest;
-		contentEditor->rebuild=false;contentEditor->beginTest=false;
-		contentEditor->editing=!play;contentEditor->testing=play;
-		OnShutdown();
-		if(!OnInitialize(*activeEngine)) { Log::Write(LogLevel::Error,"ContentEditor","Could not rebuild scene"); return; }
-		if(play&&!contentEditor->editing) { inspect=false;paused=false;SetCaptured(true); }
-		return;
-	}
-	if(contentEditor && contentEditor->editing)
-	{
-		contentEditor->controller.Update(contentEditor->camera,input,deltaTime,contentEditor->cameraControl,contentEditor->cameraControl&&input.IsKeyDown(Key::MouseRight));
-		const auto view=contentEditor->camera.GetCameraViewInfo();const auto rotation=Matrix4x4::CreateFromQuaternion(view.rotation);
-		gameAudio.SetListenerPose(view.position,{rotation.m[2][0],rotation.m[2][1],rotation.m[2][2]},{rotation.m[1][0],rotation.m[1][1],rotation.m[1][2]});
-		return;
-	}
 	if (checkpointWriter)
 	{
 		const std::optional<CheckpointWriteResult> result = checkpointWriter->Poll();
@@ -1568,7 +1362,6 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 		{
 			Simulate(evacuationMapOpen && v4 ? PrototypeCommand{} : pending, FixedStep);
 			if (evacuationMapOpen && (!config.v4Rules || v4MapViewPause)) { accumulator = 0.0f; break; }
-			if (!nativeMap && !world->GetPhysicsScene().Update(FixedStep)) { physicsHealthy = false; paused = true; SetCaptured(false); break; }
 			physicsProps.SyncSpace(*world, space);
 			pending.feet.clear();
 			pending.interact = pending.pulse = false;
@@ -1579,7 +1372,6 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 	else { pending = {}; accumulator = 0.0f; }
 	}
 	if (!world || !player) { return; }
-	if (!nativeMap) { world->Tick(paused ? 0.0f : elapsed); }
 	Present(elapsed);
 	CameraViewInfo audioView;
 	if (camera->GetCameraViewInfo(audioView))
@@ -1591,7 +1383,6 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 	}
 	if (paused || inspect || !OnlineAudioLive() || progress.stage == EscapeStage::Cleared) { audio.StopAll(); }
 	UpdateContentAudio();
-	if (!nativeMap) { world->DestroyPendingGameObjects(); }
 	toastTime = (std::max)(0.0f, toastTime - elapsed);
 	justCaptured = false;
 }
@@ -1599,11 +1390,6 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 std::optional<SceneRenderRequest> BabyDollApplication::GetRenderRequest()
 {
 	if (!world || !camera) { return std::nullopt; }
-	if(contentEditor && contentEditor->editing && contentEditor->preview)
-	{
-		Hakko::DataHub::SetLayerEnvIntensity(0.25f);
-		return SceneRenderRequest{contentEditor->preview->GetRenderScene(),contentEditor->camera.GetCameraViewInfo(),nullptr};
-	}
 	CameraViewInfo view;
 	if (!camera->GetCameraViewInfo(view)) { return std::nullopt; }
 	// Main layer uses the room lights. Default environment IBL otherwise lights the room even with all lamps off.
@@ -1630,8 +1416,6 @@ void BabyDollApplication::OnShutdown() noexcept
 {
 	online.reset();
 	StopContentAudio();
-	if (contentEditor) { contentEditor->DisableModelDrop(); }
-	if(contentEditor) { contentEditor->preview.reset();contentEditor->proxies.clear(); }
 	if(contentScene) { contentScene->bases.clear();contentScene->gameplay.clear();contentScene->runtimeRoots.clear(); }
 	authoringRoots.clear();contentBuildObjects.clear();doorEnabled=monsterPlaced=exitGoalEnabled=true;brassKeyEnabled=silverKeyEnabled=true;silverKeyPosition={1200,640,1200};deletedTables.assign(2,false);deletedLamps.clear();space=GameplaySpace{};
 	physicsProps = {};
@@ -1640,7 +1424,6 @@ void BabyDollApplication::OnShutdown() noexcept
 	gameAudio.Shutdown();
 	if (engine) { engine->SetCursorVisible(true); engine->SetCursorConfined(false); }
 	if (rearView) { rearView->Clear(); }
-	if (world && !nativeMap) { world->DestroyPendingGameObjects(); }
 	rearView = nullptr;
 	caughtCamera = nullptr;
 	doll = nullptr;

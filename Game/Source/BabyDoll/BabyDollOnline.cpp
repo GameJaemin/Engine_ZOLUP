@@ -36,10 +36,6 @@
 namespace
 {
 	constexpr float FixedStep = BabyDollApplication::SimulationStep;
-	// 참가자가 이보다 많은 틱을 쌓아 두면 따라잡기 위해 한 프레임에 더 실행한다(약 50ms).
-	constexpr std::size_t GuestCatchUpTicks = 6;
-	// 상태 해시를 비교하는 간격(틱). 120틱 = 1초.
-	constexpr std::uint32_t HashInterval = 60;
 	constexpr ImU32 OnlineCyan = IM_COL32(105, 219, 224, 255);
 	constexpr ImU32 OnlineRed = IM_COL32(255, 92, 102, 255);
 
@@ -110,18 +106,6 @@ namespace
 		NetWriter writer;
 		writer.U8(static_cast<std::uint8_t>(type));
 		return writer.bytes;
-	}
-
-	void WriteTick(NetWriter& writer, std::uint32_t number, const OnlineTick& tick)
-	{
-		writer.U8(static_cast<std::uint8_t>(OnlineMessage::Tick));
-		writer.U32(number);
-		writer.U8(static_cast<std::uint8_t>((tick.interact ? 1 : 0) | (tick.interactHeld ? 2 : 0) | (tick.pulse ? 4 : 0)));
-		writer.F32(tick.lookYaw);
-		writer.F32(tick.lookPitch);
-		const std::size_t count = (std::min)(tick.feet.size(), std::size_t{ 200 });
-		writer.U8(static_cast<std::uint8_t>(count));
-		for (std::size_t index = 0; index < count; ++index) { writer.U8(static_cast<std::uint8_t>(tick.feet[index])); }
 	}
 
 	bool IsForeground()
@@ -224,6 +208,7 @@ bool BabyDollApplication::OnlineAudioLive() const
 
 bool BabyDollApplication::OpenOnline(bool host)
 {
+	if (!v4) { toast = "LAN requires Map_Prototype v4."; toastTime = 5; return false; }
 	auto session = std::make_unique<BabyDollOnline>();
 	if (onlineLaunch) { session->launch = *onlineLaunch; }
 	session->now = NowSeconds();
@@ -307,7 +292,7 @@ void BabyDollApplication::StartOnlineRun()
 
 void BabyDollApplication::RunOnlineTick(const OnlineTick& tick)
 {
-	// 로컬 경로와 같은 계산을 하되, 시야는 프레임이 아니라 틱 단위로 적용해 두 PC가 같은 값을 얻는다.
+	// 호스트가 입력을 고정 틱으로 계산하고 결과 상태를 참가자에게 전송한다.
 	if (player->GetMode() != PlayerMode::Caught && !traversal->UsesFixedCamera())
 	{
 		orbit->LookDegrees(tick.lookYaw, tick.lookPitch, FixedStep, config);
@@ -321,27 +306,9 @@ void BabyDollApplication::RunOnlineTick(const OnlineTick& tick)
 	// 로컬 경로처럼 대피도가 열린 틱에는 물리를 진행하지 않는다.
 	if (!evacuationMapOpen || (v4 && !v4MapViewPause))
 	{
-		if (!nativeMap && !world->GetPhysicsScene().Update(FixedStep)) { physicsHealthy = false; }
 		physicsProps.SyncSpace(*world, space);
 	}
 	++online->tick;
-}
-
-std::uint64_t BabyDollApplication::OnlineStateHash() const
-{
-	Fnv hash;
-	hash.Value(player->GetPosition());
-	hash.Value(player->GetYaw());
-	hash.Value(player->GetMode());
-	hash.Value(brain->GetPosition());
-	hash.Value(brain->GetYaw());
-	hash.Value(brain->GetState());
-	hash.Value(heart->GetBPM());
-	hash.Value(orbit->GetYaw());
-	hash.Value(progress.stage);
-	hash.Value(gameTime);
-	for (const Transform& prop : physicsProps.Capture(*world)) { hash.Value(prop.position); }
-	return hash.value;
 }
 
 void BabyDollApplication::HandleOnlineMessage(const std::vector<std::uint8_t>& message)
@@ -474,31 +441,12 @@ void BabyDollApplication::HandleOnlineMessage(const std::vector<std::uint8_t>& m
 	case OnlineMessage::Paused:
 		event.flag = reader.U8() != 0;
 		break;
-	case OnlineMessage::Hash:
-		event.number = reader.U32();
-		event.hash = reader.U64();
-		break;
-	case OnlineMessage::Tick:
-	{
-		event.number = reader.U32();
-		const std::uint8_t flags = reader.U8();
-		event.tick.interact = (flags & 1) != 0;
-		event.tick.interactHeld = (flags & 2) != 0;
-		event.tick.pulse = (flags & 4) != 0;
-		event.tick.lookYaw = reader.F32();
-		event.tick.lookPitch = reader.F32();
-		const std::uint8_t count = reader.U8();
-		for (std::uint8_t index = 0; index < count; ++index) { event.tick.feet.push_back(reader.U8()); }
-		++o.queuedTicks;
-		break;
-	}
 	default:
 		return;
 	}
 	if (!reader.Ok())
 	{
 		Log::Write(LogLevel::Error, "BabyDollNet", "Malformed message from host");
-		if (type == OnlineMessage::Tick) { --o.queuedTicks; }
 		return;
 	}
 	o.queue.push_back(std::move(event));
@@ -549,22 +497,6 @@ void BabyDollApplication::ApplyOnlineEvent(const OnlineEvent& event)
 		paused = false;
 		SetOnlineCaptured(true);
 		return;
-	case OnlineMessage::Hash:
-	{
-		++o.hashChecks;
-		const std::uint64_t local = OnlineStateHash();
-		if ((event.number != o.tick || event.hash != local) && !o.desync)
-		{
-			o.desync = true;
-			o.desyncTick = event.number;
-			Log::Write(LogLevel::Error, "BabyDollNet", "Desync at tick " + std::to_string(event.number) + " (local tick " + std::to_string(o.tick) + ")");
-			NetWriter writer;
-			writer.U8(static_cast<std::uint8_t>(OnlineMessage::Desync));
-			writer.U32(event.number);
-			o.net.Send(writer.bytes);
-		}
-		return;
-	}
 	default:
 		return;
 	}
@@ -597,7 +529,6 @@ void BabyDollApplication::UpdateOnline(const PrototypeInputFrame& frame, float e
 		{
 			o.queue.clear();
 			o.assembling.clear(); o.assemblingID = 0;
-			o.queuedTicks = 0;
 			o.started = false;
 		}
 		if (!paused) { paused = true; SetCaptured(false); }
@@ -680,18 +611,7 @@ void BabyDollApplication::UpdateOnlineHost(const PrototypeInputFrame& frame, flo
 			tick.lookYaw = o.lookYaw;
 			tick.lookPitch = o.lookPitch;
 			o.lookYaw = o.lookPitch = 0.0f;
-			NetWriter writer;
-			if (!v4) { WriteTick(writer, o.tick, tick); o.net.Send(writer.bytes); }
 			RunOnlineTick(tick);
-			if (!v4 && o.tick % HashInterval == 0)
-			{
-				NetWriter hash;
-				hash.U8(static_cast<std::uint8_t>(OnlineMessage::Hash));
-				hash.U32(o.tick);
-				hash.U64(OnlineStateHash());
-				o.net.Send(hash.bytes);
-				++o.hashChecks;
-			}
 			if (evacuationMapOpen && (!v4 || v4MapViewPause)) { accumulator = 0.0f; break; }
 			if (!physicsHealthy) { paused = true; SetCaptured(false); }
 			pending.feet.clear();
@@ -747,26 +667,12 @@ void BabyDollApplication::UpdateOnlineGuest(const PrototypeInputFrame& frame, fl
 		}
 	}
 
-	// 받은 순서대로 실행한다. 틱은 화면 시간에 맞춰 소비하고, 밀리면 따라잡는다.
-	if (o.started) { accumulator += elapsed; }
-	while (!o.queue.empty() && online)
+	while (!o.queue.empty())
 	{
-		const OnlineEvent& event = o.queue.front();
-		if (event.type == OnlineMessage::Tick)
-		{
-			if (accumulator < FixedStep && o.queuedTicks <= GuestCatchUpTicks) { break; }
-			const OnlineTick tick = event.tick;
-			o.queue.pop_front();
-			--o.queuedTicks;
-			RunOnlineTick(tick);
-			accumulator = (std::max)(0.0f, accumulator - FixedStep);
-			continue;
-		}
-		const OnlineEvent copy = event;
+		OnlineEvent event = std::move(o.queue.front());
 		o.queue.pop_front();
-		ApplyOnlineEvent(copy);
+		ApplyOnlineEvent(event);
 	}
-	if (o.queuedTicks == 0) { accumulator = (std::min)(accumulator, FixedStep); }
 	if (v4 && o.started)
 	{
 		BabyDollAudioFrame sound; sound.playerPosition = player->GetPosition(); sound.monsterPosition = brain->GetPosition(); sound.mode = player->GetMode(); sound.action = brain->GetAction(); sound.monsterState = brain->GetState();
@@ -820,17 +726,6 @@ void BabyDollApplication::DrawOnlineOverlay()
 		const ImVec2 messageSize = ImGui::CalcTextSize(message);
 		draw->AddText(ImVec2(viewport->WorkPos.x + (viewport->WorkSize.x - messageSize.x) * 0.5f, viewport->WorkPos.y + viewport->WorkSize.y * 0.5f), IM_COL32(235, 235, 235, 255), message);
 	}
-}
-
-void BabyDollApplication::DrawOnlinePanel()
-{
-	const ImGuiViewport* viewport = HudViewport();
-	ImGui::SetNextWindowPos(ImVec2(viewport->WorkPos.x + 28.0f, viewport->WorkPos.y + 185.0f), ImGuiCond_Always);
-	ImGui::SetNextWindowSize(ImVec2(390.0f, 0.0f), ImGuiCond_Always);
-	ImGui::SetNextWindowBgAlpha(0.94f);
-	ImGui::Begin("BabyDoll | Online co-op (LAN)", nullptr, ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse);
-	DrawOnlinePanelContents();
-	ImGui::End();
 }
 
 void BabyDollApplication::DrawOnlinePanelContents()
@@ -917,7 +812,6 @@ void BabyDollApplication::DrawOnlinePanelContents()
 	{
 		if (v4) { ImGui::BeginDisabled(OnlineGuest()); DrawV4Settings(); ImGui::EndDisabled(); }
 		ImGui::SliderFloat("Mouse sensitivity", &config.mouseSensitivity, 0.03f, 0.30f, "%.2f");
-		if (!nativeMap && ImGui::Button("Quit game")) { PostQuitMessage(0); }
 	}
 	if (ImGui::Button("Leave online session", ImVec2(-1.0f, 28.0f))) { LeaveOnline(); }
 
@@ -925,7 +819,7 @@ void BabyDollApplication::DrawOnlinePanelContents()
 
 void BabyDollApplication::ApplyConfiguredOnlineLaunch()
 {
-	if (!onlineLaunch || online || contentScene->editing || (contentScene->testing && !nativeMap)) { return; }
+	if (!onlineLaunch || online || !contentScene) { return; }
 	const BabyDollOnlineLaunch launch = *onlineLaunch;
 	if (OpenOnline(launch.host) && launch.join) { online->net.Connect(launch.address); }
 	onlineLaunch.reset();

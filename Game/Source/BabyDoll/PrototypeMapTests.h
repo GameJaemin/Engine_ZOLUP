@@ -144,11 +144,11 @@ struct PrototypeMapTests final : IApplication
 			auto *component = PrototypeMap::active;
 			Check(component && component->IsReady(), "native session starts in stock editor Play World");
 			auto &app = *component->GetSession();
-			Check(!app.contentEditor && !app.previewWorldContext && !app.mainWorldContext, "no legacy editor or hidden game World created");
+			Check(app.world.IsBorrowed(), "no legacy editor or hidden game World created");
 			Check(app.world.get() == play->GetWorld(), "simulation uses editor-owned Play World");
 			Check((app.player->GetPosition() - Vector3{50, 0, -1100}).Length() < .01f, "saved native player Transform controls spawn");
 			Check(app.tables.size() == 2 && app.lamps.size() >= 10 && app.physicsProps.GetCount() == 3, "hiding tables proximity lamps and Jolt props");
-			Check(std::abs(app.layout.keyPosition.y) < .001f, "runtime key interaction height matches Gallery");
+			Check(std::abs(app.layout.keyPosition.y) < .001f, "runtime key interaction height matches native placement");
 			Check(app.traversal->links.size() == (app.config.v4Rules ? 1 : 3), "ladder crawl and hanging routes");
 			Check(app.contentScene->gameplay.size() >= 6, "evacuation maps and sound object behaviors");
 			bool material = false;

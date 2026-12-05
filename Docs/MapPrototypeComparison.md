@@ -1,5 +1,6 @@
 # Map_Prototype 수정 후 비교 검증
 
+> 과거 검증 이력: 2026-12-06에 구형 `--contents` 장면·Gallery·전용 에디터를 제거했다. 현재 실행과 검증은 [Map_Prototype](MapPrototype.md)을 따른다.
 이 문서는 2026-12-04의 v3 이전 비교 기록이다. 현재 v4 변경과 검증은 [BabyDollV4Prototype.md](BabyDollV4Prototype.md)를 참조한다.
 
 2026-12-04, Release 실행 파일을 --editor와 --contents로 각각 실행했다. 최신 에디터에서 Content Browser > Maps > Map_Prototype을 직접 열고 기본 Play 버튼으로 실행했다. 직접 플레이 관찰과 자동 검사 결과를 구분한다.

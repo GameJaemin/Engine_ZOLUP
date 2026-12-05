@@ -26,7 +26,7 @@ Debug 및 Release x64에서 로컬 Windows 디버거로 F5를 누르면 기본 �
 
 ## 소스와 헤더 경로
 
-프로세스 진입점은 `Game/Source/GameMain.cpp`에 둡니다. Debug와 Release 모두 명령 인수 `--contents`로 BabyDoll 시작 화면을 엽니다. **Begin escape**는 게임을 시작하고 **Edit scene**은 같은 창에서 콘텐츠 편집기를 엽니다. 인자 없이 직접 실행해도 BabyDoll이 열립니다. 범용 `EditorApplication`은 `--editor` 또는 `--asset-editor`로, Gallery 편집기는 `--babydoll-editor`로 바로 실행합니다. 편집 조작과 저장/플레이 흐름은 [BabyDoll 씬 편집](BabyDollSceneEditor.md)을 참고합니다. 하나의 실행 프로젝트에서 `Engine/Source`, `Game/Source` 및 `Editor/Source`의 소스를 함께 빌드합니다.
+프로세스 진입점은 `Game/Source/GameMain.cpp`에 둡니다. 인자 없이 실행하거나 `--editor` 또는 `--asset-editor`를 지정하면 최신 에디터가 열립니다. Content Browser에서 `Game/Content/Maps/Map_Prototype.level.json`을 열고 툴바의 Play로 v4 프로토타입을 실행합니다. 구형 `--contents` 장면과 전용 편집기·변환 명령은 제거했습니다. [맵 편집과 실행](MapPrototype.md)을 참고합니다. 하나의 실행 프로젝트에서 `Engine/Source`, `Game/Source` 및 `Editor/Source`의 소스를 함께 빌드합니다.
 
 Debug, Release의 추가 포함 디렉터리에 `$(ProjectDir)Engine\Source`와 `$(ProjectDir)Editor\Source`를 지정합니다. 엔진 공용 수학 코드는 `Engine/Source/Core/Math`에 두고, 다른 폴더에서 사용할 때는 `#include "Core/Math/Vector3.h"`처럼 소스 루트 기준 경로로 포함합니다.
 

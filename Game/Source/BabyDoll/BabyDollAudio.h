@@ -85,7 +85,6 @@ public:
 	std::size_t GetCueCount() const { return cues.size(); }
 
 private:
-	friend struct ContentSceneIntegrationTests;
 	bool StartCue(std::string_view cueID, const Vector3& position, float volumeScale, std::string_view wav, bool fromQueue);
 	bool IsCueActive(std::string_view cueID) const;
 	void RetireCue(std::string_view cueID);

@@ -15,10 +15,9 @@
 #include "Component/SpotLightComponent.h"
 #include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
-#include "ContentSceneEditor.h"
+#include "ContentSceneState.h"
 #include "Core/Log.h"
 #include "Engine.h"
-#include "Font.h"
 #include "GameObject.h"
 #include "OrbitCameraComponent.h"
 #include "HandInventoryComponent.h"
@@ -27,193 +26,11 @@
 #include "Paths.h"
 #include "PlayerMoveComponent.h"
 #include "Prefab/Prefab.h"
-#include "Prefab/Prefab.h"
 #include "ProximityLightComponent.h"
 #include "World.h"
 #include <algorithm>
-#include <imgui.h>
-#include <limits>
 #include <map>
 
-ContentSceneEditor::ContentSceneEditor() = default;
-ContentSceneEditor::~ContentSceneEditor() = default;
-ContentItem* ContentSceneEditor::Selected()
-{
-	for (auto& i : document.items)
-	{
-		if (i.id == selected)
-		{
-			return &i;
-		}
-	}
-	return nullptr;
-}
-bool ContentSceneEditor::IsSelected(const std::string& id) const
-{
-	return !id.empty() && (selected == id || selection.contains(id));
-}
-void ContentSceneEditor::Select(const std::string& id, bool add, bool remove)
-{
-	if (!selected.empty())
-	{
-		selection.insert(selected);
-	}
-	if (remove)
-	{
-		selection.erase(id);
-		if (selected == id)
-		{
-			selected.clear();
-			for (const auto& item : document.items)
-			{
-				if (selection.contains(item.id))
-				{
-					selected = item.id;
-					break;
-				}
-			}
-		}
-		return;
-	}
-	if (!add)
-	{
-		selection.clear();
-	}
-	if (!id.empty())
-	{
-		selection.insert(id);
-		selected = id;
-		editPoint = 0;
-		if (selection.size() > 1)
-		{
-			gizmo = 0;
-		}
-	}
-	else if (!add)
-	{
-		selected.clear();
-	}
-}
-std::vector<ContentItem> ContentSceneEditor::SelectionSnapshot() const
-{
-	std::vector<ContentItem> result;
-	for (const auto& item : document.items)
-	{
-		if (IsSelected(item.id) && ContentPlacementEnabled(*this, item))
-		{
-			result.push_back(item);
-			result.back().transform = ContentWorldTransform(*this, item);
-		}
-	}
-	return result;
-}
-void ContentSceneEditor::MoveSelection(const Vector3& delta)
-{
-	std::unordered_set<std::string> drivers;
-	for (const auto& item : document.items)
-	{
-		if (IsSelected(item.id) && ContentPlacementEnabled(*this, item) && !item.source.empty())
-		{
-			drivers.insert(item.source);
-		}
-	}
-	for (auto& item : document.items)
-	{
-		if (IsSelected(item.id) && ContentPlacementEnabled(*this, item))
-		{
-			const auto binding = bases.find(item.source);
-			if (binding != bases.end() && drivers.contains(binding->second.driverSource))
-			{
-				continue;
-			}
-			item.transform.position += delta;
-		}
-	}
-}
-void ContentSceneEditor::DeleteSelection()
-{
-	const auto before = document;
-	for (auto& item : document.items)
-	{
-		if (IsSelected(item.id))
-		{
-			item.enabled = false;
-		}
-	}
-	history.Commit(before, document);
-}
-namespace
-{
-	bool InsertContentCopies(ContentSceneEditor& editor, const std::vector<ContentItem>& items, std::string& error)
-	{
-		if (items.empty())
-		{
-			error = "Select an active object first.";
-			return false;
-		}
-		ContentDocument next = editor.document;
-		std::vector<std::string> ids;
-		for (const auto& item : items)
-		{
-			auto copy = MakeContentCopy(item, next, {}, error);
-			if (!copy)
-			{
-				error = item.name + ": " + error;
-				return false;
-			}
-			ids.push_back(copy->id);
-			next.items.push_back(*copy);
-		}
-		if (editor.interactionBefore)
-		{
-			editor.history.Commit(*editor.interactionBefore, editor.document);
-			editor.interactionBefore.reset();
-		}
-		const auto before = editor.document;
-		editor.document = std::move(next);
-		editor.Select("");
-		for (const auto& id : ids)
-		{
-			editor.Select(id, true);
-		}
-		editor.history.Commit(before, editor.document);
-		error.clear();
-		return true;
-	}
-} // namespace
-bool ContentSceneEditor::CopySelection(std::string& error)
-{
-	const auto items = SelectionSnapshot();
-	if (items.empty())
-	{
-		error = "Select an active object first.";
-		return false;
-	}
-	for (const auto& item : items)
-	{
-		if (!MakeContentCopy(item, ContentDocument{}, {}, error))
-		{
-			error = item.name + ": " + error;
-			return false;
-		}
-	}
-	clipboard = items;
-	error.clear();
-	return true;
-}
-bool ContentSceneEditor::PasteSelection(std::string& error)
-{
-	if (!clipboard)
-	{
-		error = "Copy objects first (Ctrl+C).";
-		return false;
-	}
-	return InsertContentCopies(*this, *clipboard, error);
-}
-bool ContentSceneEditor::DuplicateSelection(std::string& error)
-{
-	return InsertContentCopies(*this, SelectionSnapshot(), error);
-}
 namespace
 {
 	const ContentItem* SourceItem(const ContentDocument& document, const std::string& source)
@@ -555,14 +372,6 @@ namespace
 
 void BabyDollApplication::InitializeContentScene()
 {
-	if (!contentScene)
-	{
-		contentEditor = std::make_unique<ContentSceneEditor>();
-		contentEditor->editing = openContentEditor;
-		contentScene = contentEditor.get();
-	}
-	// 편집 미리보기 World도 엔진 칸에 두어야 엔진 뷰포트가 그린다.
-	if (contentEditor && previewWorldContext) { contentEditor->preview.Bind(previewWorldContext); }
 	auto& e = *contentScene;
 	e.originalSpace = space;
 	e.originalTraversal = traversal->links;
@@ -570,14 +379,6 @@ void BabyDollApplication::InitializeContentScene()
 	{
 		e.original = {};
 		e.original.independent = true;
-		if (contentEditor && !exportingMap && !contentEditor->initialized)
-		{
-			contentEditor->camera.SetPosition({0, 1300, -2400});
-			contentEditor->camera.SetRotation(Quaternion::CreateFromEulerAngles({25, 0, 0}));
-			contentEditor->camera.SetClipDistances(5, 30000);
-			contentEditor->initialized = true;
-		}
-		if (contentEditor && !exportingMap) { RebuildContentPreview(); }
 		return;
 	}
 	ContentDocument defaults;
@@ -777,31 +578,7 @@ void BabyDollApplication::InitializeContentScene()
 	checkpoint.halfExtents = {200, 120, 200};
 	defaults.items.push_back(checkpoint);
 	e.original = defaults;
-	if (contentEditor && !exportingMap && !contentEditor->initialized)
-	{
-		if (Paths::FindDiskPath("Editor/Content/Fonts/NotoSansCJKkr-Regular.otf"))
-		{
-			const std::shared_ptr<const Font> font = AssetManager::Get().LoadFont("Editor/Content/Fonts/NotoSansCJKkr-Regular.otf");
-			if (font && font->GetBytes().size() <= static_cast<std::size_t>((std::numeric_limits<int>::max)()))
-			{
-				const std::span<const std::byte> bytes = font->GetBytes();
-				ImFontConfig fontConfig;
-				fontConfig.FontDataOwnedByAtlas = false;
-				fontConfig.Flags |= ImFontFlags_NoLoadError;
-				if (ImFont* loadedFont = ImGui::GetIO().Fonts->AddFontFromMemoryTTF(const_cast<std::byte*>(bytes.data()), static_cast<int>(bytes.size()), 0, &fontConfig))
-				{
-					ImGui::GetIO().FontDefault = loadedFont;
-				}
-			}
-		}
-
-		contentEditor->camera.SetPosition({0, 1300, -2600});
-		contentEditor->camera.SetRotation(Quaternion::CreateFromEulerAngles({25, 0, 0}));
-		contentEditor->camera.SetClipDistances(5, 30000);
-		contentEditor->initialized = true;
-	}
-	if (e.document.items.empty() && e.saved.empty()) { e.document = defaults; }
-	if (nativeMap)
+	// Disable every base placement omitted from the native map.
 	{
 		for (auto item : e.original.items)
 		{
@@ -813,81 +590,6 @@ void BabyDollApplication::InitializeContentScene()
 			}
 		}
 	}
-	else
-	{
-		MergeNewContentDefaults(e.document, e.original);
-	}
-	if (contentEditor && !exportingMap) { RebuildContentPreview(); }
-}
-
-void BabyDollApplication::RebuildContentPreview()
-{
-	auto& e = *contentEditor;
-	e.preview = std::make_unique<World>();
-	e.proxies.clear();
-	for (const auto& i : e.document.items)
-	{
-		if (!ContentPlacementEnabled(e, i))
-		{
-			continue;
-		}
-		GameObject* o = nullptr;
-		if (e.hideRoofs && (i.name.find("ceiling") != std::string::npos || i.name == "Upper floor around ladder opening" || (i.name == "Research room shell" && i.transform.scale.y < 1.0f)))
-		{
-			continue;
-		}
-		if (auto b = e.bases.find(i.templateSource.empty() ? i.source : i.templateSource); b != e.bases.end() && b->second.object.IsValid())
-		{
-			if (auto* source = world->FindGameObject(b->second.object))
-			{
-				o = CopyVisual(*e.preview, *source);
-			}
-		}
-		else if (i.kind == ContentKind::Model && !i.asset.empty())
-		{
-			if (auto prefab = VisualPrefab(i.asset))
-			{
-				o = e.preview->CreateGameObject(i.name, {});
-			}
-		}
-		else if (i.kind == ContentKind::Box)
-		{
-			o = InstantiateModel(*e.preview, boxModel, {}, {i.name, Transform{}});
-		}
-		if (!o)
-		{
-			o = e.preview->CreateGameObject(i.name, {});
-		}
-		o->SetName(i.name);
-		o->GetComponent<TransformComponent>()->SetTransform(ContentWorldTransform(e, i));
-		if (i.source.empty() && i.kind == ContentKind::PointLight && !o->GetComponent<PointLightComponent>())
-		{
-			Add<PointLightComponent>(*o);
-		}
-		if (i.source.empty() && i.kind == ContentKind::SpotLight && !o->GetComponent<SpotLightComponent>())
-		{
-			Add<SpotLightComponent>(*o);
-		}
-		if (i.kind == ContentKind::PlayerStart && playerVisual)
-		{
-			GameObject* visual = CopyVisual(*e.preview, *playerVisual, o);
-			if (visual)
-			{
-				visual->GetComponent<TransformComponent>()->SetTransform({});
-			}
-		}
-		if (i.kind == ContentKind::MonsterStart && stitchVisualObject)
-		{
-			GameObject* visual = CopyVisual(*e.preview, *stitchVisualObject, o);
-			if (visual)
-			{
-				visual->GetComponent<TransformComponent>()->SetTransform({});
-			}
-		}
-		ContentVisual(*e.preview, *o, i);
-		LightSettings(*o, i);
-		e.proxies[i.id] = o->GetObjectID();
-	}
 }
 
 bool BabyDollApplication::ApplyContentScene()
@@ -897,9 +599,7 @@ bool BabyDollApplication::ApplyContentScene()
 	if (!ValidateContentPlay(error))
 	{
 		e.status = error;
-		e.editing = true;
-		e.testing = false;
-		return true;
+		return false;
 	}
 	std::vector<std::pair<int, Vector3>> ordered;
 	std::vector<TraversalLink> placedLinks;
@@ -976,8 +676,7 @@ bool BabyDollApplication::ApplyContentScene()
 		if (!i.source.empty() && b == e.bases.end() && i.kind != ContentKind::Ground)
 		{
 			e.status = "Unknown source: " + i.source;
-			e.editing = true;
-			continue;
+			return false;
 		}
 		if (b != e.bases.end())
 		{
@@ -1166,7 +865,7 @@ bool BabyDollApplication::ApplyContentScene()
 				else
 				{
 					e.status = "Missing model/prefab: " + i.asset;
-					e.editing = true;
+					return false;
 				}
 			}
 			if (i.kind == ContentKind::Obstacle)
@@ -1443,13 +1142,7 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 }
 std::string BabyDollApplication::CheckpointPath() const
 {
-	if (!contentScene)
-	{
-		return "Binaries/BabyDollSave/checkpoint.json";
-	}
-	const std::string map = contentScene->document.independent ? contentScene->path.stem().string() + "-" : "";
-	if (nativeMap) { return "Binaries/BabyDollSave/map-prototype-" + ContentFingerprint(contentScene->document) + ".json"; }
-	return "Binaries/BabyDollSave/" + std::string(contentScene->testing ? "editor-test-" : "scene-") + map + ContentFingerprint(contentScene->document) + ".json";
+	return "Binaries/BabyDollSave/map-prototype-" + ContentFingerprint(contentScene->document) + ".json";
 }
 void BabyDollApplication::CheckContentCheckpoints()
 {

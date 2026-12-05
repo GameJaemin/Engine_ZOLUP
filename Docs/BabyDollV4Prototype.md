@@ -4,7 +4,7 @@
 
 ## 실행과 편집
 
-`--editor` → Content Browser > Maps > Map_Prototype → 기본 Play. Map_Prototype session의 PrototypeMapComponent가 rulesVersion=4를 저장한다. 기존 `--contents`는 v3 실행과 Gallery 데이터를 유지한다. `--export-prototype-map`은 v3 최초 변환 도구이므로 현재 v4 맵에 다시 실행하지 않는다.
+`--editor` → Content Browser > Maps > Map_Prototype → 기본 Play. Map_Prototype session의 PrototypeMapComponent가 rulesVersion=4를 저장한다. 구형 `--contents` 장면·Gallery 데이터·전용 콘텐츠 에디터·최초 변환 도구는 제거했다. 인자 없이 실행해도 최신 에디터가 열린다.
 
 Hierarchy에서 Map_Prototype session을 선택해 Inspector에서 도움 기능을 설정한다.
 
@@ -27,7 +27,7 @@ Hierarchy에서 Map_Prototype session을 선택해 Inspector에서 도움 기능
 | 1F / B1F | 2F 조립을 B1F로 이동. 1F 바닥에 실제 계단 개구부를 만들고 내려가는 계단·B1F 바닥과 외벽·도착 조명·스폰을 배치 |
 | 단방향 진행 | 계단 하강 후 셔터 충돌 활성화, 1F AI 제거, B1F AI 선택. 목표는 B1F 엘리베이터 |
 | 층별 스티치 | 두 개의 독립 AI 상태와 자기 층 순찰 경로. AI 경로에서 층간 계단 제외. 전등은 자기 층 스티치로 판정 |
-| 사다리 / 천장 봉 삭제 | 네이티브 맵의 상호작용과 외형 제거. 기존 v3 컴포넌트·입력 코드는 구형 장면 보존을 위해 유지 |
+| 사다리 / 천장 봉 삭제 | 네이티브 맵의 상호작용과 외형 제거. 네이티브 맵에서 사용하는 공용 이동 컴포넌트는 유지 |
 | 크로스헤어 | 실제 카메라 중심 방향과 가까운 대상 선택. 선택 대상이면 점이 원으로 변하고 같은 대상을 실제 조작 |
 | 일반 벽 / 파티션 | 일반 장애물·닫힌 문은 직선 청각 차폐. 파티션은 이동을 막고 소리는 통과. 배치 Inspector의 soundPassThrough로 지정하므로 이름 변경에 의존하지 않음 |
 | 소리 우선순위 | 유인물 > 플레이어 > 기타. 유인물 소리만 벽·닫힌 문을 통과. 추격 중에도 유인물로 의심 이동 |
@@ -39,7 +39,7 @@ Hierarchy에서 Map_Prototype session을 선택해 Inspector에서 도움 기능
 | HUD | 기존 실수 반쪽 표시·발 안내·CCTV 유지, 소형 화면에도 심전도 추가. 목표 안내는 v4 HUD에서 숨김 |
 | 저장 | 떨어뜨린 아이템 위치, 유인물 남은 시간·방향·파괴, 층별 AI 상태와 지연 자극, 셔터, 문 대기, 사망/도움 소모 횟수 추가 |
 
-공유 v3 규칙은 기본 동작을 유지한다. 엔진/렌더러/공용 에디터 소스 변경은 없다. 최초 Map_Prototype 연결에 추가했던 Editor WorldContext 접근자는 제거했으며, Game 측 캡처 중계가 기존 공개 API만 사용한다. 기존 Gallery 씬과 공용 Prototype.json·ObjectSounds.json·AudioCues.json은 수정하지 않았다.
+공유 v3 규칙은 기본 동작을 유지한다. 엔진/렌더러/공용 에디터 소스 변경은 없다. 최초 Map_Prototype 연결에 추가했던 Editor WorldContext 접근자는 제거했으며, Game 측 캡처 중계가 기존 공개 API만 사용한다. 공용 게임 설정·효과음은 유지하고, 구형 Gallery 파일과 Prototype.json의 구형 sceneFile 지정은 제거했다.
 
 ## 미정 항목에 적용한 임시 정책
 
@@ -52,7 +52,7 @@ Hierarchy에서 Map_Prototype session을 선택해 Inspector에서 도움 기능
 - 새 캐릭터 모델·UI 아트·문 두드리기/유인물 파괴 전용 클립은 제공되지 않았다. 기존 모델·박스·공격 클립·문 효과음을 임시로 사용한다. 눈 없는 스티치 등 최종 아트 완성본으로 취급하지 않는다.
 - 갇힘은 가까운 닫힌 문 앞 대기로 근사한다. 방의 밀폐 여부를 분석하는 별도 방/문 연결 그래프는 없으므로, 모든 폐쇄 상황을 정확한 가두기 이벤트로 판정한다고 보장하지 않는다.
 
-## 검증
+## 초기 v4 검증 이력
 
 Release 빌드와 `--prototype-map-test`에서 실제 EditorWorldSession을 사용한다. 맵 저장/재열기/복제, 도움 설정 전달, v4 층별 AI, 사다리·봉 제거, 기어가기 완주, 벽 차폐·파티션 통과·유인 우선순위, 문 열림 지연·벽 너머 잡기 방지, 실제 카메라 크로스헤어로 열쇠 획득, 아이템 내려놓기·숨기, 유인물 재사용·파괴 복구, 도움 A, 지도 정지 옵션, 실제 계단 하강·셔터·1F 제거, 디스크 체크포인트 roundtrip과 B1F 탈출, Pause/Resume/Stop·재실행 및 숨겨진 Viewport 조건의 메인/CCTV 렌더를 검사한다.
 
@@ -63,3 +63,14 @@ Release 빌드와 `--prototype-map-test`에서 실제 EditorWorldSession을 사�
 최종 결과: Release 빌드 성공, 위 네 검사 모두 종료 코드 0. B1F 실제 렌더 readback을 PNG로 변환해 닫힌 셔터·캐릭터·바닥·주변 공간 표시를 시각 확인했다. 이미지에는 게임 HUD가 포함되지 않으므로 HUD 직접 조작 검증을 대신하지 않는다.
 
 공용 에디터 접근자 제거 후 재검증: Game 전용 캡처 중계로 교체. Release 빌드, 숨겨진 Viewport 상태의 화면/CCTV 갱신 및 Play/Stop 재실행 검사, 기존 LV01 에디터 회귀 검사 통과. 로그는 game-only-build.log, game-only-native.log, game-only-editor.log. Editor/와 Engine/의 Git 변경 없음.
+
+## 구형 실행 경로 제거 후 검증 (2026-12-06)
+
+구형 장면·콘텐츠 에디터·변환 도구와 구형 LAN 입력 재실행을 제거한 최종 Release 빌드로 다음을 확인했다.
+
+- `--babydoll-test`, `--prototype-map-test`, `--lv01-editor-play-test` 통과. 네이티브 Play, 화면·CCTV 출력, 저장·재열기 및 Pause / Resume / Stop을 포함한다.
+- 인자 없는 기본 실행의 에디터 초기화·종료가 정상이며, 제거한 실행 인수 7종은 종료 코드 2로 최신 에디터 사용을 안내한다.
+- 같은 PC의 두 독립 프로세스 LAN 검사에서 18개 상태(coverage=3ffff), 연결 2회, 상태 확인 101회, 최종 708틱을 확인했다. 위치·카메라가 일치하고 desync=no다. 서로 다른 에디터 도움 설정은 연결을 거절한다.
+- Map_Prototype 배치와 엔진·렌더러·공용 에디터 소스에는 변경이 없다. 배포 스크립트는 최신 에디터 콘텐츠와 네이티브 맵을 포함하도록 갱신했다.
+
+이 검사는 실제 에디터 Play World를 사용하는 자동 검사이며, 두 물리 PC의 방화벽·무선 환경이나 직접 키보드·마우스 플레이 및 출력 음원 청취를 검증한 것은 아니다. 로그는 `Intermediate/remove-contents-*.log`, `Intermediate/BabyDoll/V4Lan/remove-contents-*.log`에 기록한다.

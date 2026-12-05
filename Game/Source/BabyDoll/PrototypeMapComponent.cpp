@@ -12,19 +12,15 @@
 #include "GameObject.h"
 #include "Paths.h"
 #include "PlayerMoveComponent.h"
-#include "Renderer/Material.h"
-#include "Scene/LevelFile.h"
 #include "Scene/SceneSnapshot.h"
 #include "Scene/SnapshotJson.h"
 #include <rapidjson/writer.h>
 #include <rapidjson/stringbuffer.h>
 #include "World.h"
-#include <fstream>
 #include <functional>
 #include <imgui.h>
 #include <map>
 #include <set>
-#include <sstream>
 #include <stdexcept>
 
 namespace
@@ -150,44 +146,6 @@ void CopyAppearance(const SceneSnapshot &saved, GameObject &target)
 	apply(saved.objects.front(), target, true);
 }
 
-void PersistMaterials(World &world)
-{
-	std::map<std::string, std::shared_ptr<const Material>> converted;
-	int ordinal = 0;
-	for (const auto &object : world.GetGameObjects())
-		if (auto *mesh = object->GetComponent<StaticMeshComponent>())
-			if (const auto material = mesh->GetActiveMaterial(); material && material->GetPath().empty())
-			{
-				const auto &params = material->parameters;
-				std::ostringstream key;
-				key << params.baseColor.x << "," << params.baseColor.y << "," << params.baseColor.z << "," << params.roughness << "," << params.metallic;
-				auto &persistent = converted[key.str()];
-				if (!persistent)
-				{
-					const std::string path = "Game/Content/BabyDoll/Materials/Map_Prototype/Surface_" + std::to_string(ordinal++) + ".material.json";
-					std::filesystem::path absolute;
-					if (!Paths::GetAbsolutePath(path, absolute))
-					{
-						throw std::runtime_error("Material path");
-					}
-					std::filesystem::create_directories(absolute.parent_path());
-					const auto &p = material->parameters;
-					std::ofstream out(absolute);
-					out << "{\n  \"baseColor\": [" << p.baseColor.x << ", " << p.baseColor.y << ", " << p.baseColor.z
-						<< "],\n  \"roughness\": " << p.roughness << ",\n  \"metallic\": " << p.metallic << "\n}\n";
-					out.close();
-					persistent = AssetManager::Get().LoadMaterial(path);
-					if (!persistent)
-					{
-						throw std::runtime_error("Material export: " + path);
-					}
-				}
-				if (!mesh->SetMaterial(persistent))
-				{
-					throw std::runtime_error("Material assignment");
-				}
-			}
-}
 } // namespace
 
 PrototypeMapComponent::PrototypeMapComponent() = default;
@@ -230,15 +188,12 @@ void PrototypeMapComponent::Prepare()
 	auto &world = GetGameObject()->GetWorld();
 	const auto authoredSnapshot = CaptureWorld(world);
 	auto candidate = std::make_unique<BabyDollApplication>();
-	candidate->nativeMap = true;
 	candidate->config.v4Rules = rulesVersion >= 4;
 	candidate->nativeScene = std::make_unique<ContentSceneState>();
 	candidate->contentScene = candidate->nativeScene.get();
 	auto &state = *candidate->contentScene;
 	state.testing = true;
 	state.absolutePlacements = true;
-	state.saved = "native-map";
-	state.path = "Map_Prototype.level.json";
 	std::vector<ObjectID> authored;
 	std::map<std::string, SceneSnapshot> appearance;
 	std::set<std::string> sources;
@@ -520,156 +475,4 @@ ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMa
 			 { c.item.sound.volume = v; }) &&
 		ok;
 	return ok;
-}
-
-bool PrototypeMapTools::Export(Engine &engine)
-{
-	BabyDollApplication app;
-	app.exportingMap = true;
-	if (!app.OnInitialize(engine))
-	{
-		app.OnShutdown();
-		return false;
-	}
-	PersistMaterials(*app.world);
-	SceneSnapshot snapshot;
-	std::unordered_set<ObjectID> included;
-	std::map<std::string, std::size_t> sourceNodes;
-	std::map<std::string, Transform> sourceTransforms;
-	for (const auto &item : app.contentScene->document.items)
-	{
-		GameObject *object = nullptr;
-		if (const auto found = app.contentScene->runtimeRoots.find(item.id); found != app.contentScene->runtimeRoots.end())
-		{
-			object = app.world->FindGameObject(found->second);
-		}
-		if (!object)
-		{
-			object = app.world->CreateGameObject(item.name, item.transform);
-			if (!object)
-			{
-				app.OnShutdown();
-				return false;
-			}
-			if (item.kind == ContentKind::PlayerStart)
-			{
-				(void)app.playerVisual->SetParent(object);
-			}
-			if (item.kind == ContentKind::MonsterStart)
-			{
-				(void)app.stitchVisualObject->SetParent(object);
-			}
-		}
-		if (!included.insert(object->GetObjectID()).second)
-		{
-			continue;
-		}
-		const auto first = snapshot.objects.size();
-		if (!item.source.empty())
-		{
-			sourceNodes[item.source] = first;
-			sourceTransforms[item.source] = ContentWorldTransform(*app.contentScene, item);
-		}
-		CaptureVisual(*object, snapshot);
-		for (auto& component : snapshot.objects[first].components)
-		{
-			if (component.typeName != "TransformComponent") { continue; }
-			const auto pose = ContentWorldTransform(*app.contentScene, item);
-			for (auto& [name, value] : component.fields)
-			{
-				if (name == "position") { value = pose.position; }
-				if (name == "rotationQuaternion") { value = pose.rotation; }
-				if (name == "scale") { value = pose.scale; }
-			}
-		}
-		PrototypePlacementComponent placement;
-		placement.item = item;
-		snapshot.objects[first].components.push_back(CaptureComponent(placement));
-		const int kind = static_cast<int>(item.kind);
-		auto &folder = snapshot.objects[first].folderPath;
-		if (item.name.find("ceiling") != std::string::npos || item.name == "Upper floor around ladder opening" || (item.name == "Research room shell" && item.transform.scale.y < 1))
-		{
-			folder = "00 Environment/Roofs and upper slabs";
-		}
-		else if (kind == 5 || kind == 6)
-		{
-			folder = "02 Characters";
-		}
-		else if (kind == 7)
-		{
-			folder = "03 Patrol";
-		}
-		else if (kind >= 8)
-		{
-			folder = "04 Gameplay";
-		}
-		else if (kind == 3 || kind == 4)
-		{
-			folder = "01 Lighting";
-		}
-		else
-		{
-			folder = "00 Environment";
-		}
-	}
-	// Native parent links keep traversal visuals and ground slabs attached to their
-	// editable gameplay marker. World-space placement is preserved on conversion.
-	for (const auto &[source, index] : sourceNodes)
-	{
-		const auto binding = app.contentScene->bases.find(source);
-		if (binding == app.contentScene->bases.end())
-		{
-			continue;
-		}
-		const auto parent = sourceNodes.find(binding->second.driverSource);
-		if (parent == sourceNodes.end())
-		{
-			continue;
-		}
-		Matrix4x4 inverse;
-		if (!sourceTransforms.at(parent->first).ToMatrix().GetAffineInverse(inverse))
-		{
-			continue;
-		}
-		const auto local = Transform::CreateFromMatrix(sourceTransforms.at(source).ToMatrix() * inverse);
-		auto &child = snapshot.objects[index];
-		snapshot.objects[parent->second].childObjectIDs.push_back(child.objectID);
-		child.folderPath.clear();
-		for (auto &component : child.components)
-			if (component.typeName == "TransformComponent")
-				for (auto &[name, value] : component.fields)
-				{
-					if (name == "position")
-					{
-						value = local.position;
-					}
-					if (name == "rotationQuaternion")
-					{
-						value = local.rotation;
-					}
-					if (name == "scale")
-					{
-						value = local.scale;
-					}
-				}
-	}
-	Transform pose;
-	pose.position = {-2900, 4100, -3200};
-	pose.rotation = Quaternion::CreateFromEulerAngles({46, 42, 0});
-	auto *controller = app.world->CreateGameObject(std::string("Map_Prototype session"), pose);
-	auto camera = std::make_unique<CameraComponent>();
-	(void)camera->SetClipDistances(5, 30000);
-	controller->AddComponent(std::move(camera));
-	auto session = std::make_unique<PrototypeMapComponent>();
-	(void)session->SetWidth(1280);
-	(void)session->SetHeight(720);
-	controller->AddComponent(std::move(session));
-	const auto first = snapshot.objects.size();
-	CaptureVisual(*controller, snapshot);
-	snapshot.objects[first].folderPath = "05 Session";
-	snapshot.activeCameraObjectID = controller->GetObjectID();
-	std::filesystem::path path;
-	const bool saved = Paths::GetAbsolutePath("Game/Content/Maps/Map_Prototype.level.json", path) && SaveLevelFile(path, snapshot, AssetManager::Get());
-	app.OnShutdown();
-	return saved;
 }

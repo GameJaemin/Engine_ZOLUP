@@ -35,7 +35,6 @@ struct PrototypeConfig
 	float lureDuration = 2.5f;
 	float approachRoarDistance = 0.0f;
 	std::vector<float> floorHeights{0.0f, 640.0f};
-	std::string sceneFile = "Gallery.scene.json";
 	int FloorAt(float height) const
 	{
 		return (std::max)(0, static_cast<int>(std::upper_bound(floorHeights.begin(), floorHeights.end(), height + 1.0f) - floorHeights.begin()) - 1);
@@ -180,4 +179,3 @@ namespace PrototypeMath
 
 /** 실패 시 부분 적용하지 않고 기본값을 보존한다. JSON 경로는 저장소 루트 기준이다. */
 bool LoadPrototypeConfig(PrototypeConfig& config);
-bool SavePrototypePlayTuning(const PrototypeConfig& config);

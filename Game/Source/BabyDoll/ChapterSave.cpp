@@ -1,5 +1,5 @@
 #include "BabyDollApplication.h"
-#include "ContentSceneEditor.h"
+#include "ContentSceneState.h"
 #include "CheckpointIO.h"
 #include "CheckpointWriter.h"
 #include "HandInventoryComponent.h"
@@ -11,7 +11,7 @@
 
 void BabyDollApplication::ClearCheckpointFile()
 {
-	if(contentScene && (contentScene->testing||contentScene->editing))return;
+	if(contentScene && contentScene->testing)return;
 	std::filesystem::path path;
 	if (checkpointWriter && Paths::GetAbsolutePath(CheckpointPath(),path)) { checkpointWriter->Clear(path); }
 }
