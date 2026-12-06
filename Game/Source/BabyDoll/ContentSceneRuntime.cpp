@@ -370,6 +370,11 @@ namespace
 	}
 } // namespace
 
+void ComposeContentGameplaySpace(const ContentSceneState& scene, GameplaySpace& result)
+{
+	ComposeSpace(scene, result);
+}
+
 void BabyDollApplication::InitializeContentScene()
 {
 	auto& e = *contentScene;
@@ -914,7 +919,7 @@ bool BabyDollApplication::ApplyContentScene()
 			}
 		}
 	}
-	ComposeSpace(e, space);
+	ComposeContentGameplaySpace(e, space);
 	std::stable_sort(ordered.begin(), ordered.end(), [](const auto& a, const auto& b)
 					 { return a.first < b.first; });
 	std::vector<Vector3> route;
@@ -1118,7 +1123,7 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 		return true;
 	}
 	GameplaySpace candidate;
-	ComposeSpace(e, candidate);
+	ComposeContentGameplaySpace(e, candidate);
 	for (const auto& i : e.document.items)
 	{
 		if (!i.enabled)

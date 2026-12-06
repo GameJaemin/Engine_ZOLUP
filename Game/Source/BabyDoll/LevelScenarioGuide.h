@@ -125,6 +125,11 @@ inline void Row(int row) {
   Label(ImGui::GetWindowDrawList(), row, ImGui::GetCursorScreenPos(), width);
   ImGui::Dummy({width, Height(row, width) + 4});
 }
+inline void Step(int row) {
+  const float width=ImGui::GetContentRegionAvail().x;
+  Band(ImGui::GetWindowDrawList(),row,ImGui::GetCursorScreenPos(),width,true,.65f);
+  ImGui::Dummy({width,25});
+}
 inline void ShortLabel(ImDrawList *d, int row, ImVec2 p, float width) {
   if (auto id = ScenarioPresentation::LoadLabels(
           AtlasName,

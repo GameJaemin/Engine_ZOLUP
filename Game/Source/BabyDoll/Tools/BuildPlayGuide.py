@@ -9,8 +9,8 @@ ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / 'Game/Content/BabyDoll/LevelDesign/Presentation'
 data = json.loads((OUT / 'PlayGuide.json').read_text(encoding='utf-8-sig'))
 rows = data['labels']
-assert len(rows) <= 128 and len({r['id'] for r in rows}) == len(rows)
-atlas_rows = 32 if len(rows) <= 64 else 64
+assert len(rows) <= 256 and len({r['id'] for r in rows}) == len(rows)
+atlas_rows = max(32, (len(rows) + 1) // 2)
 image = Image.new('RGBA', (2048, atlas_rows * 64))
 draw = ImageDraw.Draw(image)
 font = data['font']

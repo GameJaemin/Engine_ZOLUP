@@ -264,6 +264,8 @@ struct LevelScenarioGuideTests final : IApplication {
       if (frame == 10) {
         s.mini.successes = 2;
         s.mini.track = .6f;
+        s.flags["confined"]=true;s.flags["alarm.generator"]=true;s.alarmTime=2;
+        s.shutters["doll.shutter"]={true,false,s.Tune("shutterBreakSeconds",3.2f)*.45f};
       }
       a.DrawScenario();
       ImGui::Begin("BABYDOLL###BabyDoll interaction", nullptr,

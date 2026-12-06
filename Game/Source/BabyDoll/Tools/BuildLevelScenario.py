@@ -295,6 +295,8 @@ def build():
  apply_basement_presentation(data)
  from InstallTriggerAuthoring import apply as install_trigger_authoring, assets as trigger_preview_assets
  trigger_preview_assets();install_trigger_authoring(data)
+ from InstallHidingAuthoring import apply as install_hiding_authoring, assets as hiding_preview_assets
+ hiding_preview_assets();install_hiding_authoring(data)
  MAP.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
  (CONTENT/'ImportReport.json').write_text(json.dumps(dict(version=1,sourceCoordinates='cm; HTML Y -> -Z',floorHeights=[-1800,-1280,-640,0],objects=len(data['objects']),placements=sum(any(c['type']=='PrototypePlacementComponent' for c in o['components']) for o in data['objects']),unresolvedArt='All Art (replaceable) children are placeholders; visualAsset is the supported model/prefab replacement slot.'),ensure_ascii=False,indent=2),encoding='utf-8')
  print('Imported placements',len(entries),'native objects',len(objects))

@@ -871,7 +871,11 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
             s.flags["alarm.driving"] = true;
             continue;
           }
-          sh.bash += dt;
+          // Keep saved damage in the original seconds unit. Generator noise
+          // gives time to learn five timings; explicit belt alarms keep their
+          // original threat rate and previously accumulated damage.
+          sh.bash += dt*s.Tune("shutterBreakSeconds",3.2f)/s.ShutterBreakDuration(s.Flag("alarm.generator"));
+          if(int(s.time)!=int(s.time-dt))PlayReplicatedCue("door_knock",p);
           if (sh.bash >= s.Tune("shutterBreakSeconds", 3.2f)) {
             sh.closed = false;
             sh.broken = true;

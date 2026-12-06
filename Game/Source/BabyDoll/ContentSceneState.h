@@ -55,3 +55,5 @@ struct ContentSceneState
 };
 Transform ContentWorldTransform(const ContentSceneState &scene, const ContentItem &item);
 bool ContentPlacementEnabled(const ContentSceneState &scene, const ContentItem &item);
+// Shared by Play and game-owned authoring diagnostics; no editor dependency.
+void ComposeContentGameplaySpace(const ContentSceneState &scene, GameplaySpace &space);

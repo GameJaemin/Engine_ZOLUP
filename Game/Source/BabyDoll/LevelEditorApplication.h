@@ -5,6 +5,7 @@
 #include "PrototypeMapViewport.h"
 #include "GamePlayWindow.h"
 #include "TriggerAuthoring.h"
+#include "HidingAuthoring.h"
 
 // Game-side composition of the stock editor and its original Play toolbar.
 class LevelEditorApplication final : public IApplication
@@ -36,6 +37,7 @@ class LevelEditorApplication final : public IApplication
 		}
 		editor.OnUpdate(input, dt);
 		TriggerAuthoring::RefreshAll();
+		if (!PrototypeMap::active) HidingAuthoring::RefreshAll();
 		// Toolbar requests may have destroyed the previous Play World.
 		if (PrototypeMap::active)
 		{
@@ -49,6 +51,7 @@ class LevelEditorApplication final : public IApplication
 		if (ImGui::IsKeyPressed(ImGuiKey_F11, false)) { display.Toggle(); startFullscreen=false; displayInitialized=true; }
 		editor.OnGui();
 		TriggerAuthoring::DrawPanel();
+		HidingAuthoring::DrawPanel();
 		if (PrototypeMap::active)
 		{
 			PrototypeMap::active->Advance();

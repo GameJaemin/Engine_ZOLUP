@@ -10211,6 +10211,12 @@
           }
         },
         {
+          "type": "PrototypeHidingAuthoringComponent",
+          "fields": {
+            "previewEnabled": true
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -10258,7 +10264,10 @@
       ],
       "id": "a464e620-1450-5a94-b314-b8c150bdd92c",
       "children": [
-        "144847ef-f04c-5620-9461-260de0f05085"
+        "144847ef-f04c-5620-9461-260de0f05085",
+        "57f7ded0-8127-552e-9cdd-4643bb1de205",
+        "d907d848-d481-5dad-9940-e436ecd4700c",
+        "80c7354b-fb2c-5810-957b-05a598733384"
       ],
       "folder": ""
     },
@@ -10284,6 +10293,12 @@
               0,
               1
             ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAuthoringComponent",
+          "fields": {
+            "previewEnabled": true
           }
         },
         {
@@ -10332,7 +10347,10 @@
       ],
       "id": "03a60bb4-90d2-5bf3-bce4-d514552a23bd",
       "children": [
-        "2e3819f3-2168-5764-b7ac-44c992b57c85"
+        "2e3819f3-2168-5764-b7ac-44c992b57c85",
+        "f12471d3-1eeb-5747-a4ce-48d7f74c4ee0",
+        "4793ff60-137a-5147-ab6b-69f249819cb6",
+        "5147a337-6db1-5c3a-afea-491140a73c98"
       ],
       "folder": ""
     },
@@ -10358,6 +10376,12 @@
               0,
               6.123233995736766e-17
             ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAuthoringComponent",
+          "fields": {
+            "previewEnabled": true
           }
         },
         {
@@ -10406,7 +10430,10 @@
       ],
       "id": "4408d9ca-4722-5935-a5b7-1edcc560b426",
       "children": [
-        "612da760-1460-5e49-82d6-91091479abd6"
+        "612da760-1460-5e49-82d6-91091479abd6",
+        "fab668a2-819e-53b0-9c26-d5f9db0948ac",
+        "151a0510-a4c7-5544-93f0-a2c94ef6ea4d",
+        "b2d5eca2-b429-5eaf-aa6f-733285856462"
       ],
       "folder": ""
     },
@@ -10432,6 +10459,12 @@
               0,
               1
             ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAuthoringComponent",
+          "fields": {
+            "previewEnabled": true
           }
         },
         {
@@ -10480,7 +10513,10 @@
       ],
       "id": "3cc9afa5-1fc5-5664-a9e6-b692b85e2b55",
       "children": [
-        "9e9892a1-5b9c-55f9-a746-f9c59f788835"
+        "9e9892a1-5b9c-55f9-a746-f9c59f788835",
+        "a53db95b-09a1-5dfc-bf27-19fab21d4bbd",
+        "215e0523-e691-540b-8c1a-c014b92aee67",
+        "1217964a-7df1-5943-a7fa-08cbc35d9b07"
       ],
       "folder": ""
     },
@@ -10845,6 +10881,12 @@
           }
         },
         {
+          "type": "PrototypeHidingAuthoringComponent",
+          "fields": {
+            "previewEnabled": true
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -10890,7 +10932,10 @@
       ],
       "id": "6e2dd71f-98a3-5b99-ac48-e683dfe7b122",
       "children": [
-        "a9a09af2-19e7-5511-9384-b1fc76779fc8"
+        "a9a09af2-19e7-5511-9384-b1fc76779fc8",
+        "0ce558de-0391-5715-b09c-f1d4f33658ba",
+        "c7d982cc-29cd-5be1-8c84-e1ed242f292a",
+        "0afc074c-7144-53e9-97bd-b21b0f077bf6"
       ],
       "folder": ""
     },
@@ -11517,6 +11562,12 @@
           }
         },
         {
+          "type": "PrototypeHidingAuthoringComponent",
+          "fields": {
+            "previewEnabled": true
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -11562,7 +11613,10 @@
       ],
       "id": "9b812988-d9b6-55b7-a03d-8448cd3ea934",
       "children": [
-        "db90d9fd-0499-501d-9924-c441e0f16d89"
+        "db90d9fd-0499-501d-9924-c441e0f16d89",
+        "8b5088c1-f950-53ff-b872-8ab0c9344062",
+        "4a21563f-bbd7-5c4a-87db-f58ca133953f",
+        "92836eda-a1af-52dc-be78-be56fc072bc6"
       ],
       "folder": ""
     },
@@ -12149,6 +12203,12 @@
           }
         },
         {
+          "type": "PrototypeHidingAuthoringComponent",
+          "fields": {
+            "previewEnabled": true
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -12196,7 +12256,10 @@
       ],
       "id": "3efc5bc2-4d4d-5d50-8e50-d1c1a98de96f",
       "children": [
-        "28f2f1ee-93d0-50c1-8d5f-00ac08f67a2e"
+        "28f2f1ee-93d0-50c1-8d5f-00ac08f67a2e",
+        "58848038-1f33-57d3-9209-9c9521282109",
+        "ec6eaa61-b9f5-5a60-84d2-53591acb216e",
+        "a535cb17-56c6-55d4-9767-3aee6861a6fa"
       ],
       "folder": ""
     },
@@ -13962,6 +14025,12 @@
           }
         },
         {
+          "type": "PrototypeHidingAuthoringComponent",
+          "fields": {
+            "previewEnabled": true
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -14007,7 +14076,10 @@
       ],
       "id": "2492ccc2-3109-525c-9c61-c73afd4f1abb",
       "children": [
-        "6c66af34-7a67-5f40-bd65-b2fa79e35875"
+        "6c66af34-7a67-5f40-bd65-b2fa79e35875",
+        "c46583c4-cb63-5dd2-8206-3dc8d446d1d8",
+        "a105466c-a39a-52e9-b801-470cb471ba46",
+        "1bb076c9-01db-5e2a-995c-d560927d56f6"
       ],
       "folder": ""
     },
@@ -17101,6 +17173,12 @@
           }
         },
         {
+          "type": "PrototypeHidingAuthoringComponent",
+          "fields": {
+            "previewEnabled": true
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -17146,7 +17224,10 @@
       ],
       "id": "4d06fb0d-880b-51b7-b928-d667f1bd1ca5",
       "children": [
-        "19da9cc2-5333-563e-bc8b-bca6c6f40b75"
+        "19da9cc2-5333-563e-bc8b-bca6c6f40b75",
+        "a92fa824-4ca5-5135-8ca4-6216d57c9843",
+        "ccc1e15d-2007-5fbf-9940-a0937bbbfd27",
+        "dc5ea50c-ae05-5d81-8347-cf4b729bb34a"
       ],
       "folder": ""
     },
@@ -17172,6 +17253,12 @@
               0,
               6.123233995736766e-17
             ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAuthoringComponent",
+          "fields": {
+            "previewEnabled": true
           }
         },
         {
@@ -17220,7 +17307,10 @@
       ],
       "id": "09cd38c0-2d60-50eb-83f6-4706c60c4daf",
       "children": [
-        "ba5ccf00-3c97-5b63-83ad-3e3860c2d44c"
+        "ba5ccf00-3c97-5b63-83ad-3e3860c2d44c",
+        "c74d535a-2df2-5fba-a475-1f567ddf6d1c",
+        "e0c46951-eb7e-5e8f-afc6-b6731e8f6510",
+        "b4816958-c747-5296-b6c5-a146125e3439"
       ],
       "folder": ""
     },
@@ -17246,6 +17336,12 @@
               0,
               0.7071067811865476
             ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAuthoringComponent",
+          "fields": {
+            "previewEnabled": true
           }
         },
         {
@@ -17294,7 +17390,10 @@
       ],
       "id": "60a52dd4-eef6-5165-9a21-ccc7a90564e9",
       "children": [
-        "f4b154de-785e-5c63-9580-27f90485d28a"
+        "f4b154de-785e-5c63-9580-27f90485d28a",
+        "69a242da-48d2-5e8d-a68d-f5d066ce5f59",
+        "eb19c321-99ff-53cc-9c7f-ea4eafef1cd4",
+        "1cbc7cb1-ecd3-5f25-9055-b1f9e09d96dd"
       ],
       "folder": ""
     },
@@ -17320,6 +17419,12 @@
               0,
               6.123233995736766e-17
             ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAuthoringComponent",
+          "fields": {
+            "previewEnabled": true
           }
         },
         {
@@ -17368,7 +17473,10 @@
       ],
       "id": "a28fa4f2-ae7f-5564-b33b-09b0ff16e67a",
       "children": [
-        "efaa3854-c553-5244-b833-075dfd8811ce"
+        "efaa3854-c553-5244-b833-075dfd8811ce",
+        "1fea2069-bfbb-5ddf-977e-76cf1977c587",
+        "ebe6e2ee-032d-5d5a-95be-dec29a6400bd",
+        "4314d4eb-647c-50ee-a8cd-d21daf41bf9a"
       ],
       "folder": ""
     },
@@ -17394,6 +17502,12 @@
               0,
               -0.7071067811865475
             ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAuthoringComponent",
+          "fields": {
+            "previewEnabled": true
           }
         },
         {
@@ -17442,7 +17556,10 @@
       ],
       "id": "21d72272-d5e5-54b2-8a8a-cb241187cbf0",
       "children": [
-        "8ad7a1e5-0d7d-5ea3-aeb2-e86917b24e4d"
+        "8ad7a1e5-0d7d-5ea3-aeb2-e86917b24e4d",
+        "bb5582d8-646c-524d-bce8-2c795abc9fc1",
+        "6ece6229-91ee-5ab4-a01c-94f794cd8687",
+        "44865074-8bbc-5593-bb5b-053d270efba4"
       ],
       "folder": ""
     },
@@ -17468,6 +17585,12 @@
               0,
               0.7071067811865476
             ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAuthoringComponent",
+          "fields": {
+            "previewEnabled": true
           }
         },
         {
@@ -17516,7 +17639,10 @@
       ],
       "id": "34f38db6-a4cc-5581-a0eb-41ecb9422614",
       "children": [
-        "61f3e1ea-327b-58ad-a09d-c6211ffd62f6"
+        "61f3e1ea-327b-58ad-a09d-c6211ffd62f6",
+        "fae05fd4-8c9d-515d-ab08-7e6c0d8b0dba",
+        "261106a0-09ac-5c56-b359-7f799b045569",
+        "cce13f7b-b80c-5e10-98a9-c0705671262a"
       ],
       "folder": ""
     },
@@ -23850,6 +23976,12 @@
           }
         },
         {
+          "type": "PrototypeHidingAuthoringComponent",
+          "fields": {
+            "previewEnabled": true
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -23895,7 +24027,10 @@
       ],
       "id": "e4093638-34ca-5e72-8c6c-f5553662a013",
       "children": [
-        "c0a0c520-3204-59b1-8d45-2167c0e45f80"
+        "c0a0c520-3204-59b1-8d45-2167c0e45f80",
+        "8e012915-d163-55cc-b15d-b0473c507476",
+        "8300c1c3-a584-5ec1-8e09-47baa00c67d6",
+        "447bda61-0b0f-543f-9dec-b367474119e2"
       ],
       "folder": ""
     },
@@ -45729,6 +45864,1851 @@
               1,
               30
             ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "57f7ded0-8127-552e-9cdd-4643bb1de205",
+      "name": "은신 진입 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              -67.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 0,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "d907d848-d481-5dad-9940-e436ecd4700c",
+      "name": "은신 숨는 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 1,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "80c7354b-fb2c-5810-957b-05a598733384",
+      "name": "은신 지정 탈출 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              67.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 2,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Clear.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "f12471d3-1eeb-5747-a4ce-48d7f74c4ee0",
+      "name": "은신 진입 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              72.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 0,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "4793ff60-137a-5147-ab6b-69f249819cb6",
+      "name": "은신 숨는 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 1,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "5147a337-6db1-5c3a-afea-491140a73c98",
+      "name": "은신 지정 탈출 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              72.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 2,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Clear.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fab668a2-819e-53b0-9c26-d5f9db0948ac",
+      "name": "은신 진입 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              72.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 0,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "151a0510-a4c7-5544-93f0-a2c94ef6ea4d",
+      "name": "은신 숨는 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 1,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "b2d5eca2-b429-5eaf-aa6f-733285856462",
+      "name": "은신 지정 탈출 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              72.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 2,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Clear.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "a53db95b-09a1-5dfc-bf27-19fab21d4bbd",
+      "name": "은신 진입 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              72.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 0,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "215e0523-e691-540b-8c1a-c014b92aee67",
+      "name": "은신 숨는 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 1,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "1217964a-7df1-5943-a7fa-08cbc35d9b07",
+      "name": "은신 지정 탈출 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              72.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 2,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Clear.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "0ce558de-0391-5715-b09c-f1d4f33658ba",
+      "name": "은신 진입 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              67.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 0,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "c7d982cc-29cd-5be1-8c84-e1ed242f292a",
+      "name": "은신 숨는 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 1,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "0afc074c-7144-53e9-97bd-b21b0f077bf6",
+      "name": "은신 지정 탈출 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              67.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 2,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Clear.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "8b5088c1-f950-53ff-b872-8ab0c9344062",
+      "name": "은신 진입 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              77.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 0,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "4a21563f-bbd7-5c4a-87db-f58ca133953f",
+      "name": "은신 숨는 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 1,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "92836eda-a1af-52dc-be78-be56fc072bc6",
+      "name": "은신 지정 탈출 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              77.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 2,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Clear.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "58848038-1f33-57d3-9209-9c9521282109",
+      "name": "은신 진입 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              -67.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 0,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ec6eaa61-b9f5-5a60-84d2-53591acb216e",
+      "name": "은신 숨는 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 1,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "a535cb17-56c6-55d4-9767-3aee6861a6fa",
+      "name": "은신 지정 탈출 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              67.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 2,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Clear.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "c46583c4-cb63-5dd2-8206-3dc8d446d1d8",
+      "name": "은신 진입 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              112.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 0,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "a105466c-a39a-52e9-b801-470cb471ba46",
+      "name": "은신 숨는 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 1,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "1bb076c9-01db-5e2a-995c-d560927d56f6",
+      "name": "은신 지정 탈출 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              112.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 2,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Clear.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "a92fa824-4ca5-5135-8ca4-6216d57c9843",
+      "name": "은신 진입 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              112.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 0,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ccc1e15d-2007-5fbf-9940-a0937bbbfd27",
+      "name": "은신 숨는 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 1,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "dc5ea50c-ae05-5d81-8347-cf4b729bb34a",
+      "name": "은신 지정 탈출 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              112.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 2,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Clear.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "c74d535a-2df2-5fba-a475-1f567ddf6d1c",
+      "name": "은신 진입 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              112.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 0,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "e0c46951-eb7e-5e8f-afc6-b6731e8f6510",
+      "name": "은신 숨는 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 1,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "b4816958-c747-5296-b6c5-a146125e3439",
+      "name": "은신 지정 탈출 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              112.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 2,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Clear.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "69a242da-48d2-5e8d-a68d-f5d066ce5f59",
+      "name": "은신 진입 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              112.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 0,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "eb19c321-99ff-53cc-9c7f-ea4eafef1cd4",
+      "name": "은신 숨는 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 1,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "1cbc7cb1-ecd3-5f25-9055-b1f9e09d96dd",
+      "name": "은신 지정 탈출 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              112.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 2,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Clear.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "1fea2069-bfbb-5ddf-977e-76cf1977c587",
+      "name": "은신 진입 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              112.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 0,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ebe6e2ee-032d-5d5a-95be-dec29a6400bd",
+      "name": "은신 숨는 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 1,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "4314d4eb-647c-50ee-a8cd-d21daf41bf9a",
+      "name": "은신 지정 탈출 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              112.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 2,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Clear.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bb5582d8-646c-524d-bce8-2c795abc9fc1",
+      "name": "은신 진입 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              112.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 0,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "6ece6229-91ee-5ab4-a01c-94f794cd8687",
+      "name": "은신 숨는 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 1,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "44865074-8bbc-5593-bb5b-053d270efba4",
+      "name": "은신 지정 탈출 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              112.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 2,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Clear.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fae05fd4-8c9d-515d-ab08-7e6c0d8b0dba",
+      "name": "은신 진입 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              112.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 0,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "261106a0-09ac-5c56-b359-7f799b045569",
+      "name": "은신 숨는 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 1,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "cce13f7b-b80c-5e10-98a9-c0705671262a",
+      "name": "은신 지정 탈출 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -45.0,
+              112.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 2,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Clear.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "8e012915-d163-55cc-b15d-b0473c507476",
+      "name": "은신 진입 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -30.0,
+              102.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 0,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Entry.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "8300c1c3-a584-5ec1-8e09-47baa00c67d6",
+      "name": "은신 숨는 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -30.0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 1,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Hide.material.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "447bda61-0b0f-543f-9dec-b367474119e2",
+      "name": "은신 지정 탈출 위치",
+      "folder": "",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -30.0,
+              102.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypeHidingAnchorComponent",
+          "fields": {
+            "kind": 2,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/HidingAuthoring/Clear.material.json"
+            }
           }
         }
       ]

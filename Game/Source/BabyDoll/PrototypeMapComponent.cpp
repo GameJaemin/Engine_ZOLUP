@@ -1,4 +1,5 @@
 #include "TriggerAuthoring.h"
+#include "HidingAuthoring.h"
 #include "PrototypeMapComponent.h"
 #include "AssetManager.h"
 #include "BabyDollApplication.h"
@@ -217,7 +218,7 @@ void PrototypeMapComponent::Prepare()
 	for (const auto &object : world.GetGameObjects())
 		if (auto *placement = object->GetComponent<PrototypePlacementComponent>())
 		{
-			auto item = placement->item;
+			auto item = HidingAuthoring::SnapshotItem(*placement);
 			item.id = "map:" + object->GetObjectID().ToString();
 			item.name = object->GetName();
 			item.transform = object->GetComponent<TransformComponent>()->GetWorldTransform();
@@ -459,7 +460,7 @@ bool RegisterPrototypeMapComponents(ComponentTypeRegistry &registry)
 	{
 		return false;
 	}
-	bool ok = TriggerAuthoring::Register(registry);
+	bool ok = TriggerAuthoring::Register(registry) && HidingAuthoring::Register(registry);
 	ok = registry.AddField<PrototypeMapComponent>("rulesVersion", &PrototypeMapComponent::GetRulesVersion, &PrototypeMapComponent::SetRulesVersion) && ok;
 	ok = registry.AddField<PrototypeMapComponent>("soloControls", &PrototypeMapComponent::GetSoloControls, &PrototypeMapComponent::SetSoloControls) && ok;
 ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMapComponent& c) { return c.assistMode; }, [](PrototypeMapComponent& c, int value) { if (value < 0 || value > 2) { return false; } c.assistMode = value; return true; }, {.enumNames = {"A - Ignore mistakes", "B - Interaction sounds only", "C - Reduce mistake radius"}}) && ok;
@@ -476,9 +477,9 @@ ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMa
 	FIELD(doorCloseWav);
 	FIELD(visualTransform);
 	FIELD(collisionOffset);
-	FIELD(entryPoint);
-	FIELD(hidePoint);
-	FIELD(exitPoint);
+	for(int k=0;k<3;++k)ok=registry.AddField<C>(k==0?"entryPoint":k==1?"hidePoint":"exitPoint",
+		[k](const C& c){return HidingAuthoring::Point(c,k);},
+		[k](C& c,Vector3 v){return HidingAuthoring::SetPoint(c,k,v);})&&ok;
 	FIELD(openOffset);
 	FIELD(interactionRadius);
 	FIELD(openSeconds);

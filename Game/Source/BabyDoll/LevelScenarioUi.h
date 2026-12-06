@@ -42,6 +42,14 @@ void BabyDollApplication::DrawScenario() {
       ScenarioGuide::Band(draw, next, {corner.x + 30, corner.y + 101},
                           cardW - 32, false);
   }
+  if(s.chapter==2&&s.stage<19&&s.cut<=0&&s.readID.empty()) {
+    auto it=s.shutters.find("doll.shutter");
+    if(it!=s.shutters.end()&&s.Flag("confined")&&(it->second.broken||!it->second.closed||s.alarmTime>0)) {
+      ImVec2 p{corner.x+14,corner.y+150};
+      draw->AddRectFilled(p,{p.x+cardW,p.y+35},IM_COL32(95,35,29,240),6);
+      ScenarioGuide::Band(draw,it->second.broken||!it->second.closed?PlayGuideText::TrapReleased:PlayGuideText::TrapBashing,{p.x+8,p.y+4},cardW-16,true,.65f);
+    }
+  }
   // Small room diagram with player facing and the current goal. No omniscient
   // creature marker: the existing rear CCTV still supplies that information.
   if (size.x > 650 && s.cut <= 0) {
@@ -417,6 +425,21 @@ void BabyDollApplication::DrawScenario() {
                    ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize);
   if (!modalOpen)
     s.intents.push_back("close");
+  if(s.chapter==2&&(M.mode=="generator"||M.mode=="convpanel")) {
+    auto it=s.shutters.find("doll.shutter");
+    if(it!=s.shutters.end()&&s.Flag("confined")) {
+      const auto& sh=it->second;
+      ScenarioGuide::Step(sh.broken||!sh.closed?PlayGuideText::TrapReleased:s.alarmTime>0&&sh.bash>0?PlayGuideText::TrapBashing:PlayGuideText::TrapWarning);
+      if(sh.closed&&!sh.broken) {
+        char time[40];
+        if(s.alarmTime>0)std::snprintf(time,sizeof(time),"%.0f s",s.ShutterSecondsLeft(sh,s.Flag("alarm.generator")));
+        else std::snprintf(time,sizeof(time),"%.0f%%",(std::max)(0.f,1.f-sh.bash/s.Tune("shutterBreakSeconds",3.2f))*100);
+        ImGui::PushStyleColor(ImGuiCol_PlotHistogram,sh.bash>0?ImVec4{1,.35f,.2f,1}:ImVec4{.3f,.8f,.6f,1});
+        ImGui::ProgressBar((std::max)(0.f,1.f-sh.bash/s.Tune("shutterBreakSeconds",3.2f)),{-1,16},time);
+        ImGui::PopStyleColor();
+      }
+    }
+  }
   if (M.mode == "pamphlet") {
     ScenarioGuide::Row(PlayGuideText::RoomMap);
   } else if (M.mode == "generator")
@@ -613,6 +636,7 @@ void BabyDollApplication::DrawScenario() {
                           : IM_COL32(43, 61, 69, 255),
           4);
     }
+    ScenarioGuide::Step(PlayGuideText::GeneratorTrack);
     ImVec2 p = ImGui::GetCursorScreenPos(),
            size = {ImGui::GetContentRegionAvail().x, 140};
     ImGui::InvisibleButton("tracking", size);
@@ -624,7 +648,10 @@ void BabyDollApplication::DrawScenario() {
     if (!OnlineActive() || OnlineGuest())
       s.cursor = {std::clamp((mouse.x - p.x) / size.x, 0.f, 1.f),
                   std::clamp((mouse.y - p.y) / size.y, 0.f, 1.f)};
-    ImGui::Text("Tracking: %.0f%%", M.track * 100);
+    const bool tracking=std::hypot(s.cursor.x-M.ballX,s.cursor.y-M.ballY)<.12f;
+    d->AddCircle({p.x+M.ballX*size.x,p.y+M.ballY*size.y},22,tracking?IM_COL32(80,240,155,255):IM_COL32(255,215,100,255),32,2);
+    ImGui::ProgressBar(M.track,{-1,12},"");
+    ScenarioGuide::Step(single?PlayGuideText::GeneratorTimingSolo:PlayGuideText::GeneratorTimingCoop);
     p = ImGui::GetCursorScreenPos();
     float width = ImGui::GetContentRegionAvail().x;
     float w = .08f + .14f * M.track;
@@ -636,13 +663,13 @@ void BabyDollApplication::DrawScenario() {
                      IM_COL32(40, 180, 80, 255));
     d->AddLine({p.x + marker * width, p.y - 3},
                {p.x + marker * width, p.y + 25}, IM_COL32_WHITE, 3);
-    if (ScenarioGuide::Button(PlayGuideText::Timing))
+    const bool ready=std::abs(marker-M.target)<=w*.5f;
+    if (ScenarioGuide::Button(ready?PlayGuideText::TimingReady:PlayGuideText::Timing,ready))
       s.intents.push_back("press");
     ScenarioGuide::Row(PlayGuideText::Live);
   } else if (M.mode == "convpanel") {
     ScenarioGuide::Row(PlayGuideText::Wiring);
-    ImGui::Text("10 seconds | Mistakes %d / 3 | Slot %d / 5", M.misses,
-                std::min(M.index + 1, 5));
+    ImGui::Text("%d / 5  |  %.1f s  |  %d / 3", std::min(M.index+1,5),M.running?M.time:item->mechanismSeconds,M.misses);
     auto errors = ImGui::GetCursorScreenPos();
     for (int n = 0; n < 3; ++n)
       ImGui::GetWindowDrawList()->AddCircleFilled(
@@ -652,11 +679,14 @@ void BabyDollApplication::DrawScenario() {
           n < M.misses ? IM_COL32(244, 88, 88, 255)
                        : IM_COL32(67, 85, 93, 255));
     if (!M.running)
+    {
       ScenarioGuide::Row(M.misses ? PlayGuideText::WireRetry
                                   : PlayGuideText::WireStart);
+      ScenarioGuide::Row(PlayGuideText::WireRules);
+    }
     else {
-      ImGui::Text("Remaining %.1f", M.time);
-      ImGui::ProgressBar(M.time / 10.f, {-1, 8}, "");
+      ImGui::ProgressBar(M.time / item->mechanismSeconds, {-1, 8}, "");
+      ScenarioGuide::Step(PlayGuideText::WireTrace);
       auto p = ImGui::GetCursorScreenPos();
       auto *d = ImGui::GetWindowDrawList();
       float width = ImGui::GetContentRegionAvail().x;
@@ -668,7 +698,9 @@ void BabyDollApplication::DrawScenario() {
         auto color = M.colors[M.permutation[k]] ? IM_COL32(245, 100, 165, 255)
                                                 : IM_COL32(70, 150, 250, 255);
         d->AddCircleFilled(a, 9, color);
+        d->AddText({a.x+14,a.y-7},color,M.colors[M.permutation[k]]?"P":"B");
         d->AddCircle(b, 11, k < M.index ? color : IM_COL32_WHITE, 0, 2);
+        if(k==M.index)d->AddCircle(b,16,IM_COL32(247,202,94,255),24,3);
         d->AddText({b.x - 6, b.y - 7}, IM_COL32_WHITE,
                    std::to_string(k + 1).c_str());
         const ImVec2 c1{p.x + width * .33f, a.y}, c2{p.x + width * .66f, b.y};

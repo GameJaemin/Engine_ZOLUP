@@ -25,6 +25,14 @@ struct LevelScenarioTests final : IApplication {
   }
   static int Rules() {
     {
+      LevelScenario s;LevelDesign::Shutter sh;sh.closed=true;
+      const float normal=s.ShutterBreakDuration(false),generator=s.ShutterBreakDuration(true);
+      Check(generator>=45&&normal<4,"generator grants learning time while deliberate alarms retain original threat rate");
+      sh.bash=normal*.5f;
+      Check(std::abs(s.ShutterSecondsLeft(sh,true)-generator*.5f)<.01f,"damage and warning timer use the same generator budget");
+      Check(std::abs(s.ShutterSecondsLeft(sh,false)-normal*.5f)<.01f,"switching alarm source preserves accumulated shutter damage");
+    }
+    {
       GameplaySpace room;
       room.obstacles.push_back({{-450,0,-90},{450,100,90},true,false,45});
       HideTableComponent prop;
@@ -740,6 +748,17 @@ struct LevelScenarioTests final : IApplication {
     a.UseScenarioInteraction(*a.ScenarioBinding("generator"));
     Check(s.mini.mode == "generator",
           "generator starts only after preparation");
+    tick(15);
+    Check(s.shutters["doll.shutter"].closed&&!s.shutters["doll.shutter"].broken&&s.shutters["doll.shutter"].bash>0,
+          "generator stays confined through fifteen seconds of real alarm approach and bashing");
+    {
+      auto saved=s;auto monster=a.brain->Capture();auto* shutter=a.ScenarioBinding("doll.shutter");
+      auto doorState=shutter->door->state;bool wasDestroyed=shutter->destroyed;bool collision=a.space.obstacles[shutter->obstacle].enabled;
+      tick(50);
+      Check(s.shutters["doll.shutter"].broken&&!s.shutters["doll.shutter"].closed&&shutter->destroyed,
+            "prolonged generator noise still breaks the actual shutter after its full budget");
+      s=saved;a.brain->Restore(monster);shutter->destroyed=wasDestroyed;shutter->door->Restore(doorState);a.space.obstacles[shutter->obstacle].enabled=collision;a.RefreshScenarioVisuals();
+    }
     for (int n = 0; n < 5; ++n) {
       s.mini.marker = s.mini.target;
       s.intents.push_back("press");

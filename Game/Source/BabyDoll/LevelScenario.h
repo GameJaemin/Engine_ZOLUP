@@ -102,6 +102,13 @@ struct LevelScenario {
     auto it = tuning.find(key);
     return it == tuning.end() ? fallback : it->second;
   }
+  float ShutterBreakDuration(bool generatorAlarm) const {
+    const float normal=Tune("shutterBreakSeconds",3.2f);
+    return generatorAlarm?(std::max)(normal,Tune("generatorShutterBreakSeconds",45.f)):normal;
+  }
+  float ShutterSecondsLeft(const LevelDesign::Shutter& shutter,bool generatorAlarm) const {
+    return (std::max)(0.f,1.f-shutter.bash/Tune("shutterBreakSeconds",3.2f))*ShutterBreakDuration(generatorAlarm);
+  }
   int chapter = 1, stage = 1, sectionDeaths = 0;
   float time = 0, cut = 0, moveTimeout = 0, ride = 0, rideElapsed = 0,
         monsterBelt = -1, alarmTime = 0;
