@@ -13,6 +13,7 @@
 #include <imgui.h>
 #include <imgui_internal.h>
 #include <Windows.h>
+#include <shellapi.h>
 
 #include <algorithm>
 #include <charconv>
@@ -37,6 +38,7 @@ namespace
 	constexpr const char* CreateMapPopupTitle = "새 맵###ContentCreate";
 	constexpr const char* CreateMaterialPopupTitle = "새 재질###ContentCreate";
 	constexpr const char* ImportPopupTitle = "파일을 덮어쓰시겠습니까?###ContentImport";
+	constexpr const char* DeletePopupTitle = "삭제하시겠습니까?###ContentDelete";
 	constexpr const char* RenamePopupTitle = "이름 바꾸기###ContentRename";
 
 	// 한 줄에 "폴더 키=RRGGBB" 하나씩 적는 개인 설정 파일이다.
@@ -561,6 +563,10 @@ void ContentBrowserPanel::DrawEntryContextMenu(const ContentBrowserEntry& entry)
 		renamePopupRequest = entry;
 	}
 
+	if (ImGui::MenuItem("삭제..."))
+	{
+		deletePopupRequest = entry;
+	}
 
 	ImGui::EndPopup();
 }
@@ -708,6 +714,7 @@ void ContentBrowserPanel::Draw(const FileDragState& fileDrag)
 		const std::error_code importPopupError = DrawImportPopup();
 
 		// 목록을 다시 읽으므로 항목을 모두 그린 뒤에 한다.
+		const std::error_code deleteError = DrawDeletePopup();
 
 		// 선택한 파일이 있을 때만 F2를 받는다. 이 창에 포커스가 있을 때의 요청이라 Hierarchy의 전역 F2보다 먼저 받고,
 		// 선택이 없으면 요청하지 않아 Hierarchy가 받는다. 폴더는 선택되지 않으므로 메뉴로만 바꾼다.
@@ -722,7 +729,7 @@ void ContentBrowserPanel::Draw(const FileDragState& fileDrag)
 		const std::error_code renameError = DrawRenamePopup();
 
 		// 툴바, 폴더 트리, 콘텐츠 조작, 항목 만들기, 가져오기, 삭제, 이름 바꾸기와 이동 실패를 공통 팝업으로 알린다.
-		if (toolbarError || folderError || contentError || createError || importError || importPopupError || renameError)
+		if (toolbarError || folderError || contentError || createError || importError || importPopupError || deleteError || renameError)
 		{
 			ImGui::OpenPopup("Content Browser Error");
 		}
@@ -1586,7 +1593,99 @@ std::error_code ContentBrowserPanel::DrawImportPopup()
 	return error;
 }
 
+std::error_code ContentBrowserPanel::DrawDeletePopup()
+{
+	std::error_code error;
 
+	if (deletePopupRequest)
+	{
+		deleteTarget = *std::exchange(deletePopupRequest, std::nullopt);
+		ImGui::OpenPopup(DeletePopupTitle);
+	}
+
+	if (!ImGui::BeginPopupModal(DeletePopupTitle, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) { return error; }
+
+	const bool isFolder = deleteTarget.type == ContentBrowserEntryType::Folder;
+
+	ImGui::TextUnformatted(deleteTarget.relativePath.c_str());
+	ImGui::TextUnformatted(isFolder ? "폴더와 그 안의 모든 항목을 휴지통으로 보냅니다." : "이 파일을 휴지통으로 보냅니다.");
+	// 참조는 검사하지 않으므로 지운 뒤 깨질 수 있음을 미리 알린다.
+	ImGui::TextDisabled("이 항목을 쓰는 맵, 프리팹, 재질은 고쳐지지 않습니다.");
+	// 열린 맵이 직접 가리키는 에셋은 옛 경로의 파일이 없어 저장이 실패한다.
+	ImGui::TextDisabled("열려 있는 맵이 이 항목을 쓰면 맵을 저장하지 못할 수 있습니다. 휴지통에서 되살리면 다시 저장됩니다.");
+
+	bool shouldClose = false;
+	if (ImGui::Button("삭제"))
+	{
+		DeleteEntry(deleteTarget.relativePath, isFolder, error);
+		shouldClose = true;
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("취소") || ImGui::IsKeyPressed(ImGuiKey_Escape)) { shouldClose = true; }
+
+	if (shouldClose)
+	{
+		deleteTarget = ContentBrowserEntry{};
+		ImGui::CloseCurrentPopup();
+	}
+
+	ImGui::EndPopup();
+
+	return error;
+}
+
+bool ContentBrowserPanel::DeleteEntry(std::string_view relativePath, bool isFolder, std::error_code& outError)
+{
+	const std::string key = MakeFolderKey(relativePath);
+
+	// ResolveDirectory는 Content 루트도 허용하므로 루트 자체는 여기서 막는다.
+	if (key == "game/content" || key == "engine/content")
+	{
+		outError = std::make_error_code(std::errc::permission_denied);
+		return false;
+	}
+
+	// 폴더 이동, 파일 선택과 같은 경계 검사를 거쳐 Content 밖이나 링크 너머를 지우지 않는다.
+	std::filesystem::path target;
+	const bool resolved = isFolder ? ResolveDirectory(relativePath, target, outError) : ResolveFile(relativePath, target, outError);
+	if (!resolved) { return false; }
+
+	// SHFileOperationW는 널 문자 두 개로 끝나는 절대 경로 목록을 받는다.
+	std::wstring from = target.wstring();
+	from.push_back(L'\0');
+
+	SHFILEOPSTRUCTW operation{};
+	operation.wFunc = FO_DELETE;
+	operation.pFrom = from.c_str();
+	// 휴지통으로 보내고, 셸의 확인 창, 진행 창과 오류 창은 띄우지 않는다.
+	operation.fFlags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI;
+
+	const int result = SHFileOperationW(&operation);
+	if (result != 0 || operation.fAnyOperationsAborted)
+	{
+		// 반환값은 셸 전용 코드라 GetLastError 값으로 풀 수 없어 숫자만 남긴다.
+		Log::Write(LogLevel::Warning, "ContentBrowser", std::format("Could not delete (shell code {}): {}", result, relativePath));
+		outError = std::make_error_code(std::errc::io_error);
+		return false;
+	}
+
+	if (isFolder)
+	{
+		// 지운 폴더와 그 아래 폴더의 색 지정이 설정 파일에 남지 않게 한다.
+		const std::string childPrefix = key + "/";
+		const std::size_t erasedCount = std::erase_if(folderColors, [&](const auto& item) { return item.first == key || item.first.starts_with(childPrefix); });
+		if (erasedCount > 0) { SaveFolderColors(); }
+	}
+
+	// 항목은 이미 지워졌으므로 새로고침 실패는 로그만 남기고 성공으로 본다. Refresh가 지워진 파일의 선택도 해제한다.
+	std::error_code refreshError;
+	if (!Refresh(refreshError))
+	{
+		Log::Write(LogLevel::Warning, "ContentBrowser", std::format("Could not refresh after deleting: {}", relativePath));
+	}
+
+	return true;
+}
 
 bool ContentBrowserPanel::RenameEntry(std::string_view relativePath, bool isFolder, std::string_view newName, std::error_code& outError)
 {

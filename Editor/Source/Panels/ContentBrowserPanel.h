@@ -165,7 +165,15 @@ private:
 	 */
 	void DrawEntryContextMenu(const ContentBrowserEntry& entry);
 
+	/** 요청된 삭제 확인 창을 열고 그린다. 삭제를 누르면 DeleteEntry를 부르고, 실패하면 오류를 반환한다. */
+	std::error_code DrawDeletePopup();
 
+	/**
+	 * 저장소 기준 UTF-8 상대 경로의 파일이나 폴더를 휴지통으로 보낸다. 폴더는 안의 내용까지 보낸다.
+	 * outError는 오류가 없는 상태로 전달한다. Content 루트 자체와 Content 밖의 경로는 거절한다.
+	 * 보냈으면 true를 반환하고 현재 폴더를 새로고침한다. 새로고침 실패는 로그만 남긴다.
+	 */
+	bool DeleteEntry(std::string_view relativePath, bool isFolder, std::error_code& outError);
 
 	/**
 	 * 저장소 기준 UTF-8 상대 경로의 파일이나 폴더 이름을 같은 폴더 안에서 바꾼다. newName에는 확장자를 넣지 않으며 기존 확장자를 유지한다.
@@ -485,6 +493,11 @@ private:
 	ContentBrowserCreateKind createKind = ContentBrowserCreateKind::Folder;
 	// 널 종료 문자를 포함한 UTF-8 이름 버퍼다. 확장자는 넣지 않는다.
 	std::array<char, 128> createNameBuffer{};
+
+	// 다음 DrawDeletePopup에서 확인 창을 열도록 요청한다. 비어 있으면 요청이 없다.
+	std::optional<ContentBrowserEntry> deletePopupRequest;
+	// 열린 확인 창이 지울 항목이다.
+	ContentBrowserEntry deleteTarget;
 
 	// 다음 DrawRenamePopup에서 이름 창을 열도록 요청한다. 비어 있으면 요청이 없다.
 	std::optional<ContentBrowserEntry> renamePopupRequest;
