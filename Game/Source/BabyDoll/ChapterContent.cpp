@@ -150,7 +150,7 @@ void BabyDollApplication::UseHand(int hand)
 	{
 		if(traversal->GetLink()->kind==TraversalKind::Ladder)
 		{
-			if(!traversal->Leave(*player,space)&&traversal->GetLink()->kind==TraversalKind::Crawl) {toast="Keep crawling to an exit before standing up."; toastTime=2.0f;}
+			if(!traversal->Leave(*player,space,config)&&traversal->GetLink()->kind==TraversalKind::Crawl) {toast="Keep crawling to an exit before standing up."; toastTime=2.0f;}
 		}
 		return;
 	}

@@ -7966,12 +7966,12 @@
             "entryPoint": [
               -94.5,
               -150,
-              0.0
+              -20
             ],
             "exitPoint": [
               94.5,
               -150,
-              0.0
+              -20
             ],
             "interactionRadius": 100,
             "passageKind": 1

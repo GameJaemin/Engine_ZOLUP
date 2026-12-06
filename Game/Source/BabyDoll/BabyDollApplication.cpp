@@ -990,7 +990,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 	if (!command.interactHeld)
 	{
 		if (player->GetMode() == PlayerMode::Hidden && (brain->GetAction() != StitchAction::Smashing || (levelScenario && !levelScenario->knockID.empty()))) { LeaveTable(false); }
-		if (player->GetMode() == PlayerMode::Hanging) { traversal->Leave(*player, space); }
+		if (player->GetMode() == PlayerMode::Hanging) { traversal->Leave(*player, space, config); }
 	}
 	if(!traversal->IsActive()) {player->Step(command, orbit->GetYaw(), deltaTime, config, space, freeMove);}
 	traversal->Step(command, deltaTime, config, space, *player);

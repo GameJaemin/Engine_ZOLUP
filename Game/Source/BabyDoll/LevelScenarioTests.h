@@ -39,6 +39,50 @@ struct LevelScenarioTests final : IApplication {
       Check(!crawl.CanBegin(0,actor,tuning,&corner),"cabinet alignment cannot jump through a blocking wall");
     }
     {
+      PrototypeConfig tuning;
+      tuning.playerRadius = 28;
+      GameplaySpace floor;
+      floor.baseGroundEnabled = false;
+      floor.groundPatches.push_back({{-300, 0, -300}, {300, 0, 300}, 0, 0, 0});
+      floor.obstacles.push_back(
+          {{-7, 0, -60}, {7, 300, 60}, true, false, 90, false});
+      TraversalComponent crawl;
+      crawl.links.push_back(
+          {TraversalKind::Crawl, {-34, 0, 0}, {50, 0, 0}, {}, 100});
+      PlayerMoveComponent actor;
+      actor.Reset({62, 0, 0});
+      Check(!floor.IsFree(crawl.links[0].start, tuning.playerRadius,
+                          tuning.playerHeight),
+            "reverse cabinet endpoint reproduces low-volume standing overlap");
+      Check(crawl.Begin(0, actor, tuning, &floor),
+            "reverse cabinet entry starts normally");
+      for (int frame = 0; frame < 600 && crawl.IsActive(); ++frame) {
+        PrototypeCommand command;
+        if (frame % 36 == 0)
+          command.feet.push_back((frame / 36) % 2);
+        crawl.Step(command, 1.f / 120, tuning, floor, actor);
+      }
+      Check(
+          !crawl.IsActive() && actor.GetMode() == PlayerMode::Moving &&
+              floor.IsFree(actor.GetPosition(), tuning.playerRadius,
+                           tuning.playerHeight),
+          "reverse cabinet crawls safely clear of low volume before standing");
+      Check((actor.GetPosition() - crawl.links[0].start).Length() <=
+                tuning.playerRadius,
+            "cabinet exit adjustment is bounded by player radius");
+      auto state = crawl.CaptureNetwork();
+      state.active = 0;
+      state.progress = 0;
+      state.reverse = true;
+      crawl.ApplyNetwork(state);
+      actor.Reset({-34, 0, 0});
+      actor.SetMode(PlayerMode::Crawling);
+      floor.obstacles.push_back({{-100, 0, -100}, {-35, 300, 100}});
+      Check(!crawl.Leave(actor, floor, tuning) && crawl.IsActive() &&
+                actor.GetMode() == PlayerMode::Crawling,
+            "blocked cabinet exit never teleports through a solid wall");
+    }
+    {
       const Vector3 a{-810,-640,-1060},b{-810,-1280,530};
       Check((BeltPath::Position(a,b,0)-a).Length()<.01f && (BeltPath::Position(a,b,1)-b).Length()<.01f,
             "belt distance curve preserves both authored loading endpoints");
@@ -286,7 +330,81 @@ struct LevelScenarioTests final : IApplication {
             b.item.designID == "break.table")
           if (b.obstacle < routeSpace.obstacles.size())
             routeSpace.obstacles[b.obstacle].enabled = false;
-      Check(routeSpace.CanTraverse({-603,-1280,0},{-603,-1280,200},28,296),"open warehouse entrance admits full creature height");
+      bool cabinetsClear = true;
+      for (std::size_t n = 0; n < a.traversal->links.size(); ++n) {
+        const auto &link = a.traversal->links[n];
+        if (link.kind != TraversalKind::Crawl || std::abs(link.start.y) > 1)
+          continue;
+        auto axis = link.end - link.start;
+        axis = axis / (std::max)(axis.Length(), .001f);
+        const Vector3 side{-axis.z, 0, axis.x};
+        int coverage[2] = {};
+        for (bool back : {false, true})
+          for (float outside : {0.f, 12.f, 28.f, 50.f})
+            for (float lateral : {-70.f, -40.f, 0.f, 40.f, 70.f}) {
+              const auto entry = (back ? link.end : link.start) +
+                                 axis * (back ? outside : -outside) +
+                                 side * lateral;
+              if (!routeSpace.IsFree(entry, a.config.playerRadius,
+                                     a.config.playerHeight))
+                continue;
+              PlayerMoveComponent actor;
+              actor.Reset(entry);
+              TraversalComponent crawl;
+              crawl.links.push_back(link);
+              bool began = crawl.Begin(0, actor, a.config, &routeSpace);
+              if (!began || crawl.CaptureNetwork().reverse != back)
+                continue; // A furniture corner can legitimately reject entry.
+              ++coverage[int(back)];
+              for (int frame = 0; began && crawl.IsActive() && frame < 600;
+                   ++frame) {
+                PrototypeCommand command;
+                if (frame % 36 == 0)
+                  command.feet.push_back((frame / 36) % 2);
+                crawl.Step(command, 1.f / 120, a.config, routeSpace, actor);
+              }
+              if (crawl.IsActive() ||
+                  !routeSpace.IsFree(actor.GetPosition(), a.config.playerRadius,
+                                     a.config.playerHeight)) {
+                const auto state = crawl.CaptureNetwork();
+                auto p = actor.GetPosition();
+                std::printf(
+                    "CABINET BLOCK link %zu reverse %d offset %.1f began %d "
+                    "progress %.4f p %.1f %.1f %.1f stand28 %d stand30 %d\n",
+                    n, int(back), lateral, int(began), state.progress, p.x, p.y,
+                    p.z, int(routeSpace.IsFree(p, 28, 120)),
+                    int(routeSpace.IsFree(p, 30, 120)));
+                cabinetsClear = false;
+              }
+            }
+        std::printf("CABINET COVERAGE link %zu forward %d reverse %d\n", n,
+                    coverage[0], coverage[1]);
+        if (!coverage[0] || !coverage[1])
+          for (auto p : {link.start, link.end}) {
+            std::printf("CABINET END %.1f %.1f %.1f low %d stand %d\n", p.x,
+                        p.y, p.z,
+                        int(routeSpace.IsFree(p, a.config.playerRadius, 75)),
+                        int(routeSpace.IsFree(p, a.config.playerRadius, 120)));
+            for (std::size_t k = 0; k < routeSpace.obstacles.size(); ++k) {
+              auto &o = routeSpace.obstacles[k];
+              float dx = p.x - std::clamp(p.x, o.minimum.x, o.maximum.x),
+                    dz = p.z - std::clamp(p.z, o.minimum.z, o.maximum.z);
+              if (o.enabled && !o.groundOnly && o.passHeight < 75 &&
+                  p.y < o.maximum.y && p.y + 75 > o.minimum.y &&
+                  dx * dx + dz * dz < 28 * 28)
+                std::printf(
+                    "CABINET OBSTACLE %zu %.1f %.1f %.1f -> %.1f %.1f %.1f\n",
+                    k, o.minimum.x, o.minimum.y, o.minimum.z, o.maximum.x,
+                    o.maximum.y, o.maximum.z);
+            }
+          }
+        cabinetsClear = cabinetsClear && coverage[0] > 0 && coverage[1] > 0;
+      }
+      Check(cabinetsClear,
+            "all 1F cabinet links complete both ways from off-center entries");
+      Check(
+          routeSpace.CanTraverse({-603, -1280, 0}, {-603, -1280, 200}, 28, 296),
+          "open warehouse entrance admits full creature height");
       const auto reachable = [&](Vector3 start, const char *id, float floor) {
         const auto *target = s.Find(id);
         Check(target != nullptr, "route target exists");

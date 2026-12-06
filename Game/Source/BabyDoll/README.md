@@ -138,3 +138,5 @@ Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-net-test --net-join=12
 - 추가 검증: `--babydoll-window-test`는 실제 창의 모니터 크기/스타일과 복원을, `--level-scenario-b1-review`는 지하 주요 6개 장면을 확인한다. `--level-scenario-guide-test`는 보안 지도/발전기/배선의 실제 ImGui 데이터와 Play 화면 크기 전환도 검사한다.
 
 이번 지하 개선 검증 로그는 `Intermediate/B1ReadabilityFlow.log`(115개 정상 입력 단계, 엔딩 23), `B1ReadabilityUiTest.log`, `B1Integration.log`, `B1ReadabilityRules.log`, `B1Legacy.log`, `B1Edit.log`, `B1FullscreenTest.log`, `B1ReadabilityReview.log`다. LAN은 `B1NetHost.log`/`B1NetGuest.log`에서 1,441틱·203회 해시 비교 불일치 없음과 최종 상태 수신 확인을 검증했다. 새 중간 출력 폴더 `Intermediate/B1FinalCleanBuild/`로 전체 Release 빌드해 컴포넌트 변경 전 증분 산출물을 제외했다. 화면 캡처와 자동 입력 검증이며 OS 키보드/마우스의 직접 손조작은 별도 확인 대상이다.
+
+1층 캐비닛 역방향 탈출 보정: 도착점이 낮은 통로 볼륨에 걸려 서지 못하면 실제 플레이어 반지름 안에서 바깥쪽으로 짧게 기어 나온다. 이동 전 구간의 낮은 자세 충돌과 도착점의 서기 충돌을 모두 검사한다. 여·남 화장실 연결 캐비닛은 세면대와 겹치지 않도록 이동 앵커의 로컬 Z를 -20cm로 보정했다. 배치 루트와 원본 문서는 유지한다. `--level-scenario-rules-test`의 역방향/벽 차단 재현 검사와 `--level-scenario-test`의 1층 4개 통로 양방향·다중 접근 위치 검사가 재발을 확인한다. 이번 로그는 `Intermediate/CabinetFix*.log`다.

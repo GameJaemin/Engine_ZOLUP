@@ -97,6 +97,9 @@ def apply(data):
      f[q][0]*=SCALE;f[q][2]*=SCALE
    for cid in o['children']:
     cf=byid[cid]['components'][0]['fields'];cf['position'][0]*=SCALE;cf['position'][2]*=SCALE;cf['scale'][0]*=SCALE;cf['scale'][2]*=SCALE
+  # Keep the cabinet's crawl line clear of the two nearby sink colliders.
+  if key=='L1:io8wadezodu9y':
+   for q in ('entryPoint','exitPoint'):f[q][2]-=20
   if f.get('kind')==11:
    n=o['name'];tone='Toilet' if '화장실' in n else 'Photo' if '포토' in n else 'Exhibit' if '특별' in n else 'Staff' if '직원' in n or '고객' in n else 'Shop' if '기념' in n else 'Storage' if '수장' in n else 'Hall'
    for cid in o['children']:

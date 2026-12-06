@@ -169,7 +169,8 @@ bool TraversalComponent::Begin(int index, PlayerMoveComponent &player,
 }
 
 bool TraversalComponent::Leave(PlayerMoveComponent &player,
-                               const GameplaySpace &space) {
+                               const GameplaySpace &space,
+                               const PrototypeConfig &config) {
   if (!IsActive()) {
     return false;
   }
@@ -183,6 +184,25 @@ bool TraversalComponent::Leave(PlayerMoveComponent &player,
       return false;
     }
     landing = progress < 0.5f ? link.start : link.end;
+    const auto outward =
+        progress < .5f ? link.start - link.end : link.end - link.start;
+    const auto direction = outward / (std::max)(outward.Length(), .001f);
+    bool safe = false;
+    // Authored ends can still overlap the low crawl-only volume by a few cm.
+    // Continue crawling a short, swept distance into the room before standing.
+    for (float distance : {0.f, config.playerRadius * .25f,
+                           config.playerRadius * .5f, config.playerRadius}) {
+      const auto candidate = landing + direction * distance;
+      if (space.IsFree(candidate, config.playerRadius, config.playerHeight) &&
+          space.CanTraverse(player.GetPosition(), candidate,
+                            config.playerRadius, 75.f)) {
+        landing = candidate;
+        safe = true;
+        break;
+      }
+    }
+    if (!safe)
+      return false;
   }
   // 사다리 중간에서는 낙하시키지 않는다. 안전한 양 끝에서만 놓을 수 있다.
   if (link.kind == TraversalKind::Ladder) {
@@ -191,7 +211,7 @@ bool TraversalComponent::Leave(PlayerMoveComponent &player,
     }
     landing = progress < 0.5f ? link.start : link.end + link.exitOffset;
   }
-  if (!space.IsFree(landing, 30.0f, 120.0f)) {
+  if (!space.IsFree(landing, config.playerRadius, config.playerHeight)) {
     return false;
   }
   player.SetMode(PlayerMode::Moving);
@@ -223,7 +243,7 @@ void TraversalComponent::Step(const PrototypeCommand &command, float deltaTime,
   if (link.kind == TraversalKind::Bar) {
     stamina = (std::max)(0.0f, stamina - deltaTime);
     if (stamina <= 0.0f) {
-      if (Leave(player, space)) {
+      if (Leave(player, space, config)) {
         player.SetMode(PlayerMode::Fallen);
         mistake = true;
       }
@@ -233,7 +253,7 @@ void TraversalComponent::Step(const PrototypeCommand &command, float deltaTime,
   sinceFoot += deltaTime;
   const float length = Distance3(link.start, link.end);
   if (length < 1.0f) {
-    Leave(player, space);
+    Leave(player, space, config);
     return;
   }
   const Vector3 before = player.GetPosition();
@@ -282,6 +302,6 @@ void TraversalComponent::Step(const PrototypeCommand &command, float deltaTime,
   speed = Distance3(player.GetPosition(), before) / deltaTime;
   const bool reached = reverse ? progress <= 0.0f : progress >= 1.0f;
   if (reached) {
-    Leave(player, space);
+    Leave(player, space, config);
   }
 }
