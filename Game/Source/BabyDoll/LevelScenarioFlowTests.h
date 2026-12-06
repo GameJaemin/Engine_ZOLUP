@@ -1,5 +1,6 @@
 #pragma once
 #include "LevelScenarioTests.h"
+#include "ScenarioPerformance.h"
 
 // A normal-command traversal of the native editor Play clone. No test
 // teleports, inventory grants, disabled collision, god mode, or direct quest
@@ -136,7 +137,10 @@ struct LevelScenarioFlowTests final : IApplication {
   Vector3 goal;
   bool entered = false, pressed = false;
   bool UsesGui() const noexcept override { return true; }
-  bool OnInitialize(Engine &e) override { return fixture.OnInitialize(e); }
+  bool OnInitialize(Engine &e) override {
+    ScenarioPerformance::enabled = true;
+    return fixture.OnInitialize(e);
+  }
   void Fail(BabyDollApplication &a, const std::string &reason) {
     auto p = a.player->GetPosition();
     std::fprintf(stderr,
@@ -197,6 +201,18 @@ struct LevelScenarioFlowTests final : IApplication {
                 index, actions[index].kind.c_str(), actions[index].id.c_str(),
                 total, p.x, p.y, p.z, a.levelScenario->stage);
     std::fflush(stdout);
+    if (index == 0 || actions[index].kind == "chapter" ||
+        actions[index].kind == "clear") {
+      std::size_t active = 0, total = 0;
+      for (auto &[id, entry] : a.scenarioVisualCache) {
+        total += entry.meshes.size();
+        if (entry.visible)
+          active += entry.meshes.size();
+      }
+      std::printf(
+          "PRESENTATION phase %d source meshes %zu active / %zu cached\n",
+          a.levelScenario->chapter, active, total);
+    }
     ++index;
     elapsed = settle = 0;
     entered = pressed = witnessedHide = false;
@@ -219,6 +235,8 @@ struct LevelScenarioFlowTests final : IApplication {
   void Tick(BabyDollApplication &a) {
     if (index >= actions.size())
       return;
+    ScenarioPerformance::phase =
+        a.levelScenario->chapter * 100 + a.levelScenario->stage;
     constexpr float dt = 1.f / 120;
     elapsed += dt;
     total += dt;
@@ -414,6 +432,10 @@ struct LevelScenarioFlowTests final : IApplication {
           }
           goal.y = a.player->GetPosition().y;
         }
+        if (action.kind == "point" && s.chapter == 1) {
+          goal.x *= s.Tune("spaceScale1", 1.f);
+          goal.z *= s.Tune("spaceScale1", 1.f);
+        }
         GameplaySpace planning = a.space;
         for (auto &b : a.contentScene->gameplay)
           if (b.door && !b.door->state.locked &&
@@ -563,11 +585,16 @@ struct LevelScenarioFlowTests final : IApplication {
       LevelScenarioTests::Check(
           !a.levelScenario->Flag("movement.failed"),
           "authored creature sequences reached their targets");
+      ScenarioPerformance::Print();
       fixture.editor->StopPlay(fixture.selection);
       fixture.engine->RequestExit();
       ++index;
     }
   }
-  void OnGui() override { fixture.OnGui(); }
+  void OnGui() override {
+    fixture.OnGui();
+    if (auto *c = PrototypeMap::active; c && c->IsReady())
+      c->GetSession()->DrawScenario();
+  }
   void OnShutdown() noexcept override { fixture.OnShutdown(); }
 };

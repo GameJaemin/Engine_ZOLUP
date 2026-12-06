@@ -42,6 +42,7 @@ class SpotLightComponent;
 class AmbientLightComponent;
 class DirectionalLightComponent;
 class Model;
+class StaticMesh;
 class VoxelDollComponent;
 class TraversalComponent;
 class HandInventoryComponent;
@@ -55,6 +56,7 @@ struct BabyDollOnline;
 struct BabyDollOnlineLaunch;
 struct OnlineTick;
 struct OnlineEvent;
+namespace ScenarioPresentation { struct Goal; }
 
 struct BabyDollV4;
 
@@ -99,6 +101,8 @@ class BabyDollApplication final : public IApplication
 	friend struct PrototypeMapTests;
 	friend struct LevelScenarioTests;
 	friend struct LevelScenarioFlowTests;
+	friend struct LevelScenarioReviewTests;
+	friend struct LevelScenarioGuideTests;
 public:
 	// 게임 규칙의 고정 시뮬레이션 간격이다. 온라인 두 PC도 이 틱 단위로 맞춘다.
 	static constexpr float SimulationStep = 1.0f / 120.0f;
@@ -219,6 +223,26 @@ private:
 	std::unique_ptr<BabyDollV4> v4;
 	bool levelScenarioEnabled = false;
 	std::unique_ptr<LevelScenario> levelScenario;
+ struct ScenarioVisualEntry {
+   std::vector<std::pair<ObjectID,std::shared_ptr<const StaticMesh>>> meshes;
+   bool visible=true;
+ };
+ std::map<std::string,ScenarioVisualEntry> scenarioVisualCache;
+ void CacheScenarioVisuals();
+ void ReleaseScenarioUi();
+ void DrawScenarioMenu();
+ void DrawScenarioGuide(int caption, bool single);
+ void DrawScenarioGuideControls();
+ void ResumeScenarioGuide();
+ ScenarioPresentation::Goal CurrentScenarioGoal();
+ // Presentation/practice only: deliberately excluded from checkpoints and LAN.
+ bool scenarioHints = true, scenarioMoreControls = false;
+ bool scenarioDeveloper = false, scenarioPracticeError = false;
+ int scenarioPracticeLast = -1, scenarioPracticeSteps = 0;
+ std::string scenarioGuideGoal;
+ float scenarioGuideChanged = -100, scenarioLastMoved = 0;
+ Vector3 scenarioGuidePosition;
+
 	GameObject* scenarioAssistVisual = nullptr;
 	bool InitializeScenario();
 	bool StepScenario(PrototypeCommand& command, float dt);

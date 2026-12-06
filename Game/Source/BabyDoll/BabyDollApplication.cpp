@@ -2,6 +2,7 @@
 #define NOMINMAX
 #endif
 #include "BabyDollApplication.h"
+#include "ScenarioPerformance.h"
 #include "BabyDollV4.h"
 #include "BabyDollOnline.h"
 #include "ContentSceneState.h"
@@ -964,6 +965,7 @@ void BabyDollApplication::ApplyTableVisuals()
 void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float deltaTime)
 {
 	PrototypeCommand command=inputCommand;
+	ScenarioPerformance::Scope profile("Simulate");
 	if (progress.stage == EscapeStage::Cleared) { return; }
 	gameTime += deltaTime;
 	soundPulseTime = (std::max)(0.0f, soundPulseTime - deltaTime);
@@ -1338,6 +1340,17 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 	}
 	if (dropPropsRequested) { physicsProps.Reset(*world); physicsProps.SyncSpace(*world, space); dropPropsRequested = false; }
 	PrototypeInputFrame frame = inputAdapter.Read(input, soloControls && !OnlineActive());
+	if (levelScenario && !OnlineActive() && levelScenario->readID.empty()) {
+		for (const auto& event : input.GetFrameEvents()) {
+			if (event.type != KeyEventType::Pressed) continue;
+			if (event.key == Key::H) scenarioHints = !scenarioHints;
+		}
+		if (!captured && paused) for (int foot : frame.command.feet) {
+			scenarioPracticeError = foot == scenarioPracticeLast;
+			if (!scenarioPracticeError) ++scenarioPracticeSteps;
+			scenarioPracticeLast = foot;
+		}
+	}
 	const bool scenarioModal=levelScenario&&!levelScenario->readID.empty();
 	if(scenarioModal&&frame.togglePause){levelScenario->intents.push_back("close");frame.togglePause=false;}
 	leftFootDown = frame.leftDown;
@@ -1426,6 +1439,7 @@ std::optional<SceneRenderRequest> BabyDollApplication::GetRenderRequest()
 
 void BabyDollApplication::OnShutdown() noexcept
 {
+	ReleaseScenarioUi();
 	online.reset();
 	StopContentAudio();
 	if(contentScene) { contentScene->bases.clear();contentScene->gameplay.clear();contentScene->runtimeRoots.clear(); }

@@ -1,110 +1,271 @@
+#include "LevelScenarioGuide.h"
 // Temporary ImGui view. Simulation consumes queued intents; replace this view
 // when engine UI arrives.
 void BabyDollApplication::DrawScenario() {
+  ScenarioPerformance::Scope profile("HUD");
   auto &s = *levelScenario;
-  // LV01_01: HUD appears at seven seconds; input unlocks at nine.
-  if (s.chapter == 1 && s.stage == 1 && s.cut > 2)
-    return;
   const bool single = soloControls && !OnlineActive();
-  const char *useKey = single ? "Right click" : "T";
+  const char *useKey = single ? "RMB" : "T";
   auto *vp = HudViewport();
   const auto corner = vp->WorkPos;
-  ImGui::SetNextWindowPos({corner.x + 12, corner.y + 12}, ImGuiCond_Always);
-  ImGui::SetNextWindowSize({std::min(600.f, vp->WorkSize.x - 24), 0},
-                           ImGuiCond_Always);
-  ImGui::Begin("BabyDoll level", nullptr,
-               ImGuiWindowFlags_NoDecoration |
-                   ImGuiWindowFlags_AlwaysAutoResize |
-                   ImGuiWindowFlags_NoSavedSettings);
-  ImGui::Text("%s | LV%02d_%02d", s.chapter == 1 ? "1F Exhibition" : "B1F",
-              s.chapter, s.stage);
-  ImGui::TextWrapped("%s", s.objective.c_str());
-  ImGui::TextWrapped("%s", s.subtitle.c_str());
-  ImGui::Text("Heart %.0f BPM | Walk: alternate %s | %s interact | Mouse: turn",
-              heart->GetBPM(),
-              soloControls && !OnlineActive() ? "S / D" : "S / .",
-              soloControls && !OnlineActive() ? "Right click" : "T");
-  ImGui::TextUnformatted(
-      "Tap the two feet in turn. WASD / holding a key does not walk.");
-  ImGui::Text("Next foot: %s | Card: %s | Held: %s",
-              player->GetLastFoot() == 0
-                  ? (soloControls && !OnlineActive() ? "D" : ". (period)")
-                  : "S",
-              s.Flag("card2")   ? "MASTER"
-              : s.Flag("card1") ? "STAFF"
-                                : "none",
-              inventory->Get(1) ? "item" : "empty");
-  if (s.assist)
-    ImGui::TextColored(
-        {1, .9f, .2f, 1},
-        "Chick assistance active after 5 deaths in this section");
-  if (s.alarmCount)
-    ImGui::TextColored({1, .25f, .2f, 1}, "Belt warning lights: %d / 5",
-                       s.alarmCount);
-  if (!s.knockID.empty())
-    ImGui::Text("Door knocks: %d / %d", s.knockCount,
-                int(s.Tune("knockCount", 10)));
-  if (s.cut > 0)
-    ImGui::TextColored({1, .8f, .2f, 1}, "Cutscene | %.1f s", s.cut);
-  if (s.cut <= 0 && s.moving && s.moveID == "radio.target")
-    ImGui::TextUnformatted("Cutscene: Stitch is approaching the radio...");
-  if (player->GetMode() == PlayerMode::Caught)
-    ImGui::TextColored({1, .2f, .2f, 1},
-                       "Caught - restoring the last safe checkpoint");
-  if (progress.stage == EscapeStage::Cleared)
-    ImGui::TextColored({1, .7f, .7f, 1},
-                       "The warehouse lights reveal countless creatures. END");
-  if (s.readID.empty() && s.cut <= 0) {
-    auto target = SelectInteraction();
-    if (target.kind == InteractionKind::Authored && target.index >= 0) {
-      const auto &i = contentScene->gameplay[target.index].item;
-      const auto &b = contentScene->gameplay[target.index];
-      ImGui::Text("[%s] %s%s", useKey,
-                  b.door ? (b.door->state.targetOpen ? "Close: " : "Open: ")
-                         : "",
-                  i.name.c_str());
-    } else if (target.kind == InteractionKind::Traversal)
-      ImGui::Text("%s: enter cabinet / player-only passage", useKey);
-    else if (target.kind == InteractionKind::Table)
-      ImGui::Text("Hold %s: hide | release: leave toward view", useKey);
-    else if (inventory->Get(1))
-      ImGui::Text("%s: place / activate held item", useKey);
-  }
-  ImGui::End();
-  if (s.chapter == 1 && !s.fired.contains("TRG01_02") && s.readID.empty()) {
-    ImGui::SetNextWindowPos(
-        {corner.x + vp->WorkSize.x * .5f, corner.y + vp->WorkSize.y - 16},
-        ImGuiCond_Always, {.5f, 1});
-    ImGui::SetNextWindowSize({std::min(570.f, vp->WorkSize.x - 24), 0},
-                             ImGuiCond_Always);
-    ImGui::Begin(
-        "Starting movement guide", nullptr,
-        ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize |
-            ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoInputs |
-            ImGuiWindowFlags_NoFocusOnAppearing);
-    if (s.cut > 0)
-      ImGui::Text("Intro: %.1f s left. Walking starts after this shot.", s.cut);
-    else {
-      ImGui::TextColored({1, .9f, .5f, 1},
-                         "Walk: tap S, then %s, then S, repeatedly.",
-                         soloControls && !OnlineActive() ? "D" : ".");
-      ImGui::TextWrapped(
-          "Exit storage through the OPEN CURTAIN on the right-hand wall, near "
-          "the back corner. It is already open; no interact key is needed.");
-      if (auto *exit = s.Find("L1:ul10we2moal6m")) {
-        const auto d = exit->transform.position + Vector3{75, 0, 0} -
-                       player->GetPosition();
-        const float bearing = std::remainder(
-            std::atan2(d.x, d.z) * 57.2957795f - orbit->GetYaw(), 360.f);
-        ImGui::Text("Curtain: %.0f cm | %s %.0f degrees", std::hypot(d.x, d.z),
-                    std::abs(bearing) < 12 ? "Ahead; adjust"
-                    : bearing > 0          ? "Turn mouse right"
-                                           : "Turn mouse left",
-                    std::abs(bearing));
+  const ImVec2 size = vp->WorkSize;
+  auto *draw = ImGui::GetForegroundDrawList();
+  draw->PushClipRect(corner, {corner.x + size.x, corner.y + size.y}, true);
+  const auto gold = IM_COL32(247, 202, 94, 255),
+             teal = IM_COL32(103, 213, 207, 255),
+             bg = IM_COL32(15, 32, 39, 230);
+  auto goal = CurrentScenarioGoal();
+  const auto *destination = s.Find(goal.id);
+  // A compact objective card: localized image captions + the same icon as the
+  // nearby world marker, rather than a console of internal flags and prose.
+  const float cardW = (std::min)(400.f, size.x - 28.f);
+  draw->AddRectFilled({corner.x + 14, corner.y + 14},
+                      {corner.x + 14 + cardW, corner.y + 102}, bg, 12);
+  ScenarioPresentation::Icon(draw, {corner.x + 47, corner.y + 54}, goal.icon,
+                             22, gold);
+  if (s.chapter == 1)
+    ScenarioPresentation::Caption(
+        draw, goal.caption, {corner.x + 78, corner.y + 25}, {cardW - 80, 60});
+  else
+    ScenarioGuide::Label(draw, ScenarioGuide::Hint(goal),
+                         {corner.x + 78, corner.y + 35}, cardW - 80);
+  // Small room diagram with player facing and the current goal. No omniscient
+  // creature marker: the existing rear CCTV still supplies that information.
+  if (size.x > 650 && s.cut <= 0) {
+    ImVec2 a{corner.x + size.x - 202, corner.y + 14},
+        b{corner.x + size.x - 14, corner.y + 174};
+    draw->AddRectFilled(a, b, bg, 12);
+    float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f;
+    const int floor = config.FloorAt(player->GetPosition().y);
+    for (auto &[id, i] : s.authored)
+      if (i->role == "room" &&
+          config.FloorAt(i->transform.position.y) == floor) {
+        x0 = (std::min)(x0, i->transform.position.x - i->halfExtents.x);
+        x1 = (std::max)(x1, i->transform.position.x + i->halfExtents.x);
+        z0 = (std::min)(z0, i->transform.position.z - i->halfExtents.z);
+        z1 = (std::max)(z1, i->transform.position.z + i->halfExtents.z);
+      }
+    if (x1 > x0 && z1 > z0) {
+      auto P = [&](Vector3 p) {
+        return ImVec2{a.x + 12 + (p.x - x0) / (x1 - x0) * 164,
+                      a.y + 12 + (z1 - p.z) / (z1 - z0) * 136};
+      };
+      for (auto &[id, i] : s.authored)
+        if (i->role == "room" &&
+            config.FloorAt(i->transform.position.y) == floor) {
+          auto lo = P(i->transform.position +
+                      Vector3{-i->halfExtents.x, 0, i->halfExtents.z}),
+               hi = P(i->transform.position +
+                      Vector3{i->halfExtents.x, 0, -i->halfExtents.z});
+          draw->AddRectFilled(lo, hi, IM_COL32(49, 77, 77, 255), 2);
+          draw->AddRect(lo, hi, IM_COL32(108, 140, 131, 255), 2);
+        }
+      for (auto &[id, i] : s.authored)
+        if (id.find("/wall") != std::string::npos &&
+            config.FloorAt(i->transform.position.y) == floor) {
+          auto a = P(i->transform.position +
+                     Vector3{-i->halfExtents.x, 0, i->halfExtents.z}),
+               b = P(i->transform.position +
+                     Vector3{i->halfExtents.x, 0, -i->halfExtents.z});
+          draw->AddLine(a, b, IM_COL32(191, 207, 191, 255), 1.5f);
+        }
+      auto p = P(player->GetPosition());
+      const float yaw = orbit->GetYaw() * .01745329252f;
+      ImVec2 forward{std::sin(yaw), -std::cos(yaw)},
+          side{-forward.y, forward.x};
+      draw->AddTriangleFilled(
+          {p.x + forward.x * 8, p.y + forward.y * 8},
+          {p.x - forward.x * 5 + side.x * 5, p.y - forward.y * 5 + side.y * 5},
+          {p.x - forward.x * 5 - side.x * 5, p.y - forward.y * 5 - side.y * 5},
+          teal);
+      if (destination) {
+        auto g = P(destination->transform.position);
+        draw->AddCircle(g, 6, gold, 16, 2);
       }
     }
-    ImGui::End();
   }
+  // World-space target pins and a compass for destinations behind the camera.
+  CameraViewInfo view;
+  Matrix4x4 projection;
+  if (s.cut <= 0 && destination && camera->GetCameraViewInfo(view) &&
+      view.CalculateProjectionMatrix(size.x / size.y, projection)) {
+    auto m = view.CalculateViewMatrix() * projection;
+    auto target = destination->transform.position;
+    target.y = player->GetPosition().y + 150;
+    float x = target.x * m.m[0][0] + target.y * m.m[1][0] +
+              target.z * m.m[2][0] + m.m[3][0],
+          y = target.x * m.m[0][1] + target.y * m.m[1][1] +
+              target.z * m.m[2][1] + m.m[3][1],
+          w = target.x * m.m[0][3] + target.y * m.m[1][3] +
+              target.z * m.m[2][3] + m.m[3][3];
+    ImVec2 p{corner.x + size.x * .5f, corner.y + 126};
+    bool onScreen = false;
+    if (w > .01f) {
+      ImVec2 q{corner.x + (x / w + 1) * size.x * .5f,
+               corner.y + (1 - y / w) * size.y * .5f};
+      if (q.x > corner.x + 38 && q.x < corner.x + size.x - 38 &&
+          q.y > corner.y + 115 && q.y < corner.y + size.y - 150) {
+        p = q;
+        onScreen = true;
+      }
+    }
+    if (!onScreen) {
+      auto delta = destination->transform.position - player->GetPosition();
+      float bearing = std::remainder(
+          std::atan2(delta.x, delta.z) * 57.2957795f - orbit->GetYaw(), 360.f);
+      p.x += std::clamp(bearing / 90.f, -1.f, 1.f) * (size.x * .32f);
+      draw->AddTriangleFilled({p.x, p.y - 12}, {p.x - 8, p.y + 1},
+                              {p.x + 8, p.y + 1}, gold);
+    }
+    draw->AddCircleFilled(p, 25, bg);
+    draw->AddCircle(p, 25, gold, 24, 2);
+    ScenarioPresentation::Icon(draw, p, goal.icon, 17, gold);
+    char range[32];
+    std::snprintf(range, sizeof(range), "%.1fm",
+                  PrototypeMath::Distance(player->GetPosition(),
+                                          destination->transform.position) /
+                      100);
+    draw->AddText({p.x - 15, p.y + 28}, gold, range);
+  }
+  // Two feet pulse in alternating colors, with actual keys on the pads.
+  if (s.cut <= 0) {
+    const float center = corner.x + size.x * .5f,
+                bottom = corner.y + size.y - 28;
+    for (int foot = 0; foot < 2; ++foot) {
+      const bool next = (traversal->IsActive() ? traversal->GetLastFoot()
+                                               : player->GetLastFoot()) != foot;
+      const bool pressed = foot == 0 ? leftFootDown : rightFootDown;
+      ImVec2 p{center + (foot ? 42.f : -42.f), bottom};
+      auto accent = foot ? teal : IM_COL32(244, 123, 166, 255);
+      draw->AddRectFilled({p.x - 29, p.y - 49}, {p.x + 29, p.y + 9},
+                          pressed ? IM_COL32(52, 88, 96, 250) : bg, 10);
+      draw->AddRect({p.x - 29, p.y - 49}, {p.x + 29, p.y + 9},
+                    next ? accent : IM_COL32(94, 110, 115, 180), 10, 0,
+                    next ? 2.5f : 1.f);
+      draw->AddEllipseFilled({p.x, p.y - 29}, {7, 12}, accent);
+      draw->AddCircleFilled({p.x + 6, p.y - 42}, 3, accent);
+      draw->AddText({p.x - 4, p.y - 9}, accent,
+                    foot ? (single ? "D" : ".") : "S");
+    }
+    // BPM is secondary to the visual heart/fill; no giant status text panel.
+    ImVec2 hp{corner.x + 40, corner.y + size.y - 46};
+    auto red = IM_COL32(235, 100, 119, 255);
+    draw->AddCircleFilled({hp.x - 6, hp.y - 4}, 8, red);
+    draw->AddCircleFilled({hp.x + 6, hp.y - 4}, 8, red);
+    draw->AddTriangleFilled({hp.x - 13, hp.y - 1}, {hp.x + 13, hp.y - 1},
+                            {hp.x, hp.y + 15}, red);
+    draw->AddRectFilled({hp.x + 23, hp.y - 5}, {hp.x + 122, hp.y + 5}, bg, 4);
+    draw->AddRectFilled(
+        {hp.x + 23, hp.y - 5},
+        {hp.x + 23 + 99 * std::clamp((heart->GetBPM() - 60) / 100, 0.f, 1.f),
+         hp.y + 5},
+        red, 4);
+    if (s.Flag("card1") || s.Flag("card2"))
+      ScenarioPresentation::Icon(draw, {hp.x + 160, hp.y}, 4, 18, gold);
+    int heldIcon = 3;
+    for (auto &b : contentScene->gameplay)
+      if (b.acquired && inventory->Contains(b.item.keyID)) {
+        heldIcon = b.item.role == "radio"       ? 6
+                   : b.item.role == "connector" ? 7
+                                                : 3;
+        break;
+      }
+    if (inventory->Get(1))
+      ScenarioPresentation::Icon(draw, {hp.x + 205, hp.y}, heldIcon, 18, gold);
+    auto selected = SelectInteraction();
+    int caption = -1, icon = 0;
+    if (selected.kind == InteractionKind::Authored) {
+      auto &b = contentScene->gameplay[selected.index];
+      caption = b.door ? (b.door->state.targetOpen ? 13 : 12) : 14;
+      icon = b.door ? 0 : (b.item.role == "doll" ? 3 : 4);
+    } else if (selected.kind == InteractionKind::Traversal) {
+      caption = 15;
+      icon = 1;
+    } else if (selected.kind == InteractionKind::Table) {
+      caption = 16;
+      icon = 2;
+    } else if (inventory->Get(1)) {
+      caption = 17;
+      icon = heldIcon;
+    }
+    if (player->GetMode() == PlayerMode::Hidden) {
+      caption = 16;
+      icon = 2;
+    }
+    if (selected.kind == InteractionKind::Authored) {
+      auto &b = contentScene->gameplay[selected.index];
+      const bool permitted =
+          (b.item.role == "stairsDoor" &&
+           (s.Flag("card1") || s.Flag("stairs.unlocked"))) ||
+          (b.item.role == "staffDoor" && s.Flag("staff.opened")) ||
+          (b.door && inventory->Contains(b.door->keyID));
+      if (b.door && b.door->state.locked && !permitted)
+        caption = -2;
+    }
+    const ContentItem *highlight = nullptr;
+    if (selected.kind == InteractionKind::Authored)
+      highlight = &contentScene->gameplay[selected.index].item;
+    else if (selected.kind == InteractionKind::Table)
+      for (auto &b : contentScene->gameplay)
+        if (b.table == selected.index) {
+          highlight = &b.item;
+          break;
+        }
+    CameraViewInfo hv;
+    Matrix4x4 highlightProjection;
+    if (highlight && camera->GetCameraViewInfo(hv) &&
+        hv.CalculateProjectionMatrix(size.x / size.y, highlightProjection)) {
+      const auto matrix = hv.CalculateViewMatrix() * highlightProjection;
+      std::array<ImVec2, 8> pts;
+      std::array<bool, 8> valid;
+      for (int n = 0; n < 8; ++n) {
+        auto q = highlight->transform.ToMatrix().TransformPoint(
+            {(n & 1 ? 1.f : -1.f) * highlight->halfExtents.x,
+             (n & 2 ? 1.f : -1.f) * highlight->halfExtents.y,
+             (n & 4 ? 1.f : -1.f) * highlight->halfExtents.z});
+        float w = q.x * matrix.m[0][3] + q.y * matrix.m[1][3] +
+                  q.z * matrix.m[2][3] + matrix.m[3][3];
+        valid[n] = w > .01f;
+        float x = q.x * matrix.m[0][0] + q.y * matrix.m[1][0] +
+                  q.z * matrix.m[2][0] + matrix.m[3][0],
+              y = q.x * matrix.m[0][1] + q.y * matrix.m[1][1] +
+                  q.z * matrix.m[2][1] + matrix.m[3][1];
+        pts[n] = {corner.x + (x / (std::max)(w, .01f) + 1) * size.x * .5f,
+                  corner.y + (1 - y / (std::max)(w, .01f)) * size.y * .5f};
+      }
+      for (int n = 0; n < 8; ++n)
+        for (int axis : {1, 2, 4})
+          if (!(n & axis) && valid[n] && valid[n | axis])
+            draw->AddLine(pts[n], pts[n | axis], gold, 1.5f);
+    }
+    if (caption != -1 && s.readID.empty()) {
+      const float promptWidth = (std::min)(400.f, size.x - 28);
+      ImVec2 p{center - promptWidth * .5f, corner.y + size.y - 163};
+      draw->AddRectFilled(p, {p.x + promptWidth, p.y + 68}, bg, 12);
+      draw->AddRect({p.x + 12, p.y + 18}, {p.x + 53, p.y + 50}, gold, 5.f, 2.f,
+                    ImDrawFlags_None);
+      draw->AddText({p.x + 22, p.y + 25}, gold, useKey);
+      ScenarioPresentation::Icon(draw, {p.x + 80, p.y + 34}, icon, 18, gold);
+      if (caption == -2 || player->GetMode() == PlayerMode::Hidden)
+        ScenarioGuide::Label(draw,
+                             caption == -2 ? PlayGuideText::Locked
+                                           : PlayGuideText::Release,
+                             {p.x + 105, p.y + 15}, promptWidth - 112);
+      else
+        ScenarioPresentation::Caption(draw, caption, {p.x + 105, p.y + 6},
+                                      {promptWidth - 112, 54});
+    }
+  }
+  if (!s.knockID.empty()) {
+    ImVec2 p{corner.x + size.x - 204, corner.y + size.y - 48};
+    ScenarioPresentation::Icon(draw, {p.x - 20, p.y}, 0, 18, gold);
+    for (int n = 0; n < int(s.Tune("knockCount", 10)); ++n)
+      draw->AddCircleFilled({p.x + n * 17, p.y}, 5,
+                            n < s.knockCount ? gold
+                                             : IM_COL32(60, 85, 88, 255));
+  }
+  draw->PopClipRect();
+  DrawScenarioGuide(ScenarioGuide::Hint(goal), single);
   if (s.readID.empty()) {
     auto center = vp->GetCenter();
     ImGui::GetForegroundDrawList()->AddCircleFilled(center, 3, IM_COL32_WHITE);
@@ -118,9 +279,16 @@ void BabyDollApplication::DrawScenario() {
   ImGui::SetNextWindowSize({std::min(680.f, vp->WorkSize.x - 24),
                             std::min(530.f, vp->WorkSize.y - 24)},
                            ImGuiCond_Always);
-  ImGui::Begin("BabyDoll interaction", nullptr,
+  ImGui::Begin("BABYDOLL###BabyDoll interaction", nullptr,
                ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoCollapse);
-  ImGui::TextUnformatted(item->name.c_str());
+  if (M.mode == "pamphlet") {
+    ScenarioGuide::Row(PlayGuideText::RoomMap);
+  } else if (M.mode == "generator")
+    ScenarioGuide::Row(PlayGuideText::Generator);
+  else if (M.mode == "convpanel")
+    ScenarioGuide::Row(PlayGuideText::BeltPanel);
+  else if (M.mode == "secpanel")
+    ScenarioGuide::Row(PlayGuideText::Security);
   const auto map = [&](bool security) {
     const ImVec2 origin = ImGui::GetCursorScreenPos(),
                  size = {std::max(100.f, ImGui::GetContentRegionAvail().x),
@@ -156,7 +324,10 @@ void BabyDollApplication::DrawScenario() {
              b = P(i->transform.position +
                    Vector3{i->halfExtents.x, 0, -i->halfExtents.z});
         draw->AddRect(a, b, IM_COL32(80, 170, 120, 255));
-        draw->AddText(a, IM_COL32(180, 220, 190, 255), i->name.c_str());
+        if (s.chapter == 1)
+          ScenarioPresentation::RoomCaption(draw, i->name, a);
+        else
+          draw->AddText(a, IM_COL32(180, 220, 190, 255), i->name.c_str());
       }
     for (auto &[id, sh] : s.shutters) {
       auto *i = s.Find(id);
@@ -187,20 +358,19 @@ void BabyDollApplication::DrawScenario() {
                           IM_COL32(80, 150, 255, 255));
   };
   if (M.mode == "pamphlet" || M.mode == "sign") {
-    ImGui::TextWrapped("%s", item->triggerActions.c_str());
+    if (M.mode != "pamphlet")
+      ImGui::TextWrapped("%s", item->triggerActions.c_str());
     if (M.mode == "pamphlet") {
       map(false);
-      ImGui::TextColored({1, .3f, .3f, 1},
-                         "Toilets: circled and starred. RUN AWAY!");
+      ScenarioGuide::Row(PlayGuideText::Toilet);
     }
   } else if (M.mode == "map" || M.mode == "secpanel") {
     map(M.mode == "secpanel");
     if (M.mode == "secpanel")
-      ImGui::TextUnformatted("Point at a door and click / T to toggle its fire "
-                             "shutter. Red: closed.");
+      ScenarioGuide::Row(PlayGuideText::Live);
   } else if (M.mode == "generator") {
-    ImGui::Text("A: time %s on green | B: track the ball | %d / 5", useKey,
-                M.successes);
+    ScenarioGuide::Row(PlayGuideText::GeneratorControls);
+    ImGui::Text("%d / 5", M.successes);
     ImGui::ProgressBar(M.successes / 5.f, {-1, 22});
     ImVec2 p = ImGui::GetCursorScreenPos(), size = {300, 170};
     ImGui::InvisibleButton("tracking", size);
@@ -224,11 +394,11 @@ void BabyDollApplication::DrawScenario() {
                      IM_COL32(40, 180, 80, 255));
     d->AddLine({p.x + marker * width, p.y - 3},
                {p.x + marker * width, p.y + 25}, IM_COL32_WHITE, 3);
-    if (ImGui::Button("A: timing input"))
+    if (ScenarioGuide::Button(PlayGuideText::Timing))
       s.intents.push_back("press");
-    ImGui::TextColored({1, .3f, .2f, 1}, "The generator alarm is live. Stitch "
-                                         "can break shutters. Esc interrupts.");
+    ScenarioGuide::Row(PlayGuideText::Live);
   } else if (M.mode == "convpanel") {
+    ScenarioGuide::Row(PlayGuideText::Wiring);
     ImGui::Text("10 seconds | Mistakes %d / 3 | Slot %d / 5", M.misses,
                 std::min(M.index + 1, 5));
     if (!M.running)
@@ -258,13 +428,25 @@ void BabyDollApplication::DrawScenario() {
             hover ? color : IM_COL32(120, 125, 135, 255), hover ? 4.f : 1.f);
       }
     }
-    if (ImGui::Button("S: blue (A)"))
+    if (ScenarioGuide::Button(PlayGuideText::Blue))
       s.intents.push_back("color|B");
-    ImGui::SameLine();
-    if (ImGui::Button(single ? "D: pink (B)" : ".: pink (B)"))
+    if (ScenarioGuide::Button(single ? PlayGuideText::PinkSolo
+                                     : PlayGuideText::PinkCoop))
       s.intents.push_back("color|P");
   }
-  if (ImGui::Button("Close / Esc"))
+  if (ScenarioGuide::Button(PlayGuideText::Close))
     s.intents.push_back("close");
   ImGui::End();
+}
+
+void BabyDollApplication::ReleaseScenarioUi() {
+  bool released =
+      Hakko::DataHub::ReleaseTexture(ScenarioPresentation::AtlasName);
+  released =
+      Hakko::DataHub::ReleaseTexture(ScenarioGuide::AtlasName) || released;
+  if (released) {
+    Hakko::DataHub::RTB_UpdateResources release{};
+    release.command = Hakko::DataHub::RTBCMD_Release_Resource;
+    Hakko::DataHub::SendRTB(release);
+  }
 }

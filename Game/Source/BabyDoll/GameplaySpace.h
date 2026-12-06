@@ -13,6 +13,8 @@ struct PrototypeObstacle
 	// 양수이면 이 높이 이하의 낮은 자세만 통과한다. 카메라를 막는 실물 벽은 아니다.
 	float passHeight = 0.0f;
 	bool blocksSound = true;
+	// Game-owned doors/breakable props: topology is cached separately from state.
+	bool navigationDynamic = false;
 };
 
 struct GroundPatch

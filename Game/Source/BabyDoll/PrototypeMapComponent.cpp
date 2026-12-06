@@ -263,12 +263,13 @@ void PrototypeMapComponent::Prepare()
 					CopyAppearance(visual, *object);
 				}
 				// Replacement art is already instantiated by ContentVisual; do not re-add placeholder children.
-				if (candidate->levelScenarioEnabled) candidate->RefreshScenarioVisuals();
+
 				if (rulesVersion >= 4 && std::none_of(visual.objects.front().components.begin(), visual.objects.front().components.end(), [](const auto& row) { return row.typeName == "StaticMeshComponent"; }))
 				{
 					if (auto* mesh = object->GetComponent<StaticMeshComponent>()) { mesh->SetStaticMesh(nullptr); }
 				}
 			}
+	if (candidate->levelScenarioEnabled) candidate->CacheScenarioVisuals();
 	if (candidate->v4)
 	{
 		candidate->v4->assistMode = std::clamp(assistMode, 0, 2) + 1;

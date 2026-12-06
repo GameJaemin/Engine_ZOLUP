@@ -243,7 +243,7 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 		const float distance = ray.Length();
 		if (distance < .01f) { return; }
 		const float score = direction.Dot(ray / distance);
-		if (score < .85f || score <= best) { return; }
+		if (score < (levelScenario ? std::clamp(levelScenario->Tune("interactionAimDot",.97f),.8f,.995f) : .85f) || score <= best) { return; }
 		// Target surface is allowed; intervening geometry is not.
 		if (space.CameraDistance(eye, ray / distance, distance, 0) < distance - 100) { return; }
 		best = score; selected = {kind, index};

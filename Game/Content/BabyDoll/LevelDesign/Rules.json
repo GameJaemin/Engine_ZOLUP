@@ -23,5 +23,9 @@
   "cameraDistance": 240,
   "cameraShoulder": 5,
   "runningCameraDistance": 280,
-  "radioApproachSpeed": 400
+  "radioApproachSpeed": 400,
+  "spaceScale1": 1.35,
+  "readableAmbient": 0.18,
+  "readableFill": 0.1,
+  "interactionAimDot": 0.97
 }

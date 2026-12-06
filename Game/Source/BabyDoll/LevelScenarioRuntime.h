@@ -1,3 +1,4 @@
+#include "LayerNavigation.h"
 // Included once by BabyDollApplication.cpp: game-only scenario adapter.
 // State/rules live in LevelScenario.h; all presentation is replaceable
 // ImGui/scene content.
@@ -147,6 +148,12 @@ bool BabyDollApplication::InitializeScenario() {
     if (item.role == "shutter")
       s.shutters[item.designID] = {};
   }
+  for (auto &b : contentScene->gameplay)
+    if ((b.door || b.table >= 0 || b.item.breakable) &&
+        b.obstacle < space.obstacles.size())
+      space.obstacles[b.obstacle].navigationDynamic = true;
+  config.ambientIntensity = s.Tune("readableAmbient", .18f);
+  config.directionalIntensity = s.Tune("readableFill", .10f);
   config.cameraDistance = s.Tune("cameraDistance", 240);
   config.runningCameraDistance = s.Tune("runningCameraDistance", 280);
   config.cameraShoulder = s.Tune("cameraShoulder", 5);
@@ -155,6 +162,16 @@ bool BabyDollApplication::InitializeScenario() {
   if (!scenarioAssistVisual)
     scenarioAssistVisual = Box("Chick assist cap", {0, 145, 0}, {58, 20, 50},
                                {1, .8f, .1f}, playerVisual, false);
+  // Prepare grids during level loading, not during the first late chase.
+  // Dynamic door/prop changes invalidate routes without rebuilding these grids.
+  for (float floor : config.floorHeights)
+    if (floor >= -1280) {
+      auto navigation =
+          LayerNavigation::AgentFloor(space, floor, config.monsterRadius);
+      if (!navigation.groundPatches.empty())
+        (void)LayerNavigation::Get(navigation, config.monsterRadius, 296);
+    }
+
   aiEnabled = false;
   monsterPlaced = false;
   brain->Reset(s.Find("monster.1")->transform.position);
@@ -389,6 +406,7 @@ bool BabyDollApplication::DropScenarioItem() {
 }
 // Returns true when this tick is fully owned by a sequence or belt ride.
 bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
+  ScenarioPerformance::Scope profile("Scenario");
   auto &s = *levelScenario;
   s.time += dt;
   auto &M = s.mini;
@@ -549,7 +567,10 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     const float speed = s.moveID == "radio.target"
                             ? s.Tune("radioApproachSpeed", 400)
                             : config.chaseSpeed;
-    snap.movement.Step(point(s.moveID), speed, dt, config, space);
+    auto movementFloor = LayerNavigation::AgentFloor(
+        space, config.floorHeights[config.FloorAt(brain->GetPosition().y)],
+        config.monsterRadius);
+    snap.movement.Step(point(s.moveID), speed, dt, config, movementFloor);
     brain->Restore(snap);
     s.moveTimeout -= dt;
     if (snap.movement.HasArrived()) {
@@ -774,7 +795,11 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     } else {
       auto snap = brain->Capture();
       if (PrototypeMath::Distance(brain->GetPosition(), s.knockPoint) > 18) {
-        snap.movement.Step(s.knockPoint, config.chaseSpeed, dt, config, space);
+        auto movementFloor = LayerNavigation::AgentFloor(
+            space, config.floorHeights[config.FloorAt(brain->GetPosition().y)],
+            config.monsterRadius);
+        snap.movement.Step(s.knockPoint, config.chaseSpeed, dt, config,
+                           movementFloor);
         snap.action = StitchAction::Moving;
       } else {
         snap.action = StitchAction::Smashing;
@@ -814,7 +839,12 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
             auto snap = brain->Capture();
             Vector3 approach = p + delta * (90.f / distance);
             approach.y = brain->GetPosition().y;
-            snap.movement.Step(approach, config.chaseSpeed, dt, config, space);
+            auto movementFloor = LayerNavigation::AgentFloor(
+                space,
+                config.floorHeights[config.FloorAt(brain->GetPosition().y)],
+                config.monsterRadius);
+            snap.movement.Step(approach, config.chaseSpeed, dt, config,
+                               movementFloor);
             brain->Restore(snap);
             s.flags["alarm.driving"] = true;
             continue;
@@ -915,7 +945,30 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   return s.cut > 0 || (s.moving && s.moveID == "radio.target") || s.ride > 0 ||
          progress.stage == EscapeStage::Cleared;
 }
+void BabyDollApplication::CacheScenarioVisuals() {
+  scenarioVisualCache.clear();
+  for (const auto &item : contentScene->document.items) {
+    auto found = contentScene->runtimeRoots.find(item.id);
+    if (found == contentScene->runtimeRoots.end())
+      continue;
+    auto *root = world->FindGameObject(found->second);
+    if (!root)
+      continue;
+    auto &entry = scenarioVisualCache[item.designID];
+    std::vector<GameObject *> nodes{root};
+    for (std::size_t n = 0; n < nodes.size(); ++n) {
+      if (auto *mesh = nodes[n]->GetComponent<StaticMeshComponent>();
+          mesh && mesh->GetStaticMesh())
+        entry.meshes.push_back(
+            {nodes[n]->GetObjectID(), mesh->GetStaticMesh()});
+      for (auto *child : nodes[n]->GetChildren())
+        nodes.push_back(child);
+    }
+  }
+  RefreshScenarioVisuals();
+}
 void BabyDollApplication::RefreshScenarioVisuals() {
+  ScenarioPerformance::Scope profile("Visuals");
   if (!levelScenario || !contentScene)
     return;
   auto &s = *levelScenario;
@@ -935,7 +988,17 @@ void BabyDollApplication::RefreshScenarioVisuals() {
                 item.role == "oneway" || s.Flag("broken:" + item.designID) ||
                 (item.role == "endingArt" && !s.Flag("ending")) ||
                 (item.role == "headProp" && !s.Flag("head.severed"));
+    float visualY = item.transform.position.y;
+    const bool endingSet = item.designID.starts_with("ending.");
+    bool inactive = (s.chapter == 1 ? visualY < -100 : visualY > -100) ||
+                    (endingSet != s.Flag("ending"));
     if (auto *b = ScenarioBinding(item.designID)) {
+      if (b->item.behavior == ContentBehavior::Lure && b->acquired) {
+        visualY = inventory->Contains(b->item.keyID) ? player->GetPosition().y
+                                                     : b->lurePosition.y;
+        inactive = (s.chapter == 1 ? visualY < -100 : visualY > -100) ||
+                   s.Flag("ending");
+      }
       if (b->destroyed)
         hide = true;
       if ((item.role == "card1" || item.role == "card2") && b->acquired)
@@ -951,11 +1014,21 @@ void BabyDollApplication::RefreshScenarioVisuals() {
         }
       }
     }
+    hide = hide || inactive;
+    if (auto cached = scenarioVisualCache.find(item.designID);
+        cached != scenarioVisualCache.end() && cached->second.visible == hide) {
+      for (auto &[id, original] : cached->second.meshes)
+        if (auto *node = world->FindGameObject(id))
+          if (auto *mesh = node->GetComponent<StaticMeshComponent>())
+            mesh->SetStaticMesh(hide ? nullptr : original);
+      cached->second.visible = !hide;
+    }
     if (hide)
       root->GetComponent<TransformComponent>()->SetScale(
           {.00001f, .00001f, .00001f});
     else
-      root->GetComponent<TransformComponent>()->SetScale(item.transform.scale);
+      root->GetComponent<TransformComponent>()->SetScale(
+          item.role == "playCeiling" ? Vector3{1, 1, 1} : item.transform.scale);
     if (auto *light = root->GetComponent<PointLightComponent>()) {
       if (item.role == "beltAlarm")
         light->SetEnabled(s.alarmCount >= item.order);
@@ -971,6 +1044,10 @@ void BabyDollApplication::RefreshScenarioVisuals() {
                 : Vector3{1, .05f, .02f});
       } else if (item.transform.position.y < -900)
         light->SetEnabled(s.Flag("power"));
+      else
+        light->SetEnabled(true);
+      if (inactive)
+        light->SetEnabled(false);
     }
   }
 }

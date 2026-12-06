@@ -1,4 +1,5 @@
 #include "StitchBrainComponent.h"
+#include "LayerNavigation.h"
 
 bool StitchBrainComponent::RestartPatrol(const Vector3& savedPosition, const Vector3& playerPosition, const PrototypeConfig& config, const GameplaySpace& space)
 {
@@ -165,24 +166,7 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 		}
 		float targetSpeed = state == StitchState::Patrol ? config.patrolSpeed : config.chaseSpeed;
 		if (state == StitchState::Suspicious && playerDistance > 500.0f) { targetSpeed = config.suspiciousSpeed; }
-		GameplaySpace floorSpace = space;
-		if (config.v4Rules)
-		{
-			std::erase_if(floorSpace.groundPatches, [&](const GroundPatch& patch) { return patch.steps > 0 || std::abs(patch.startHeight - config.floorHeights[ownFloor]) > 1; });
-			floorSpace.baseGroundEnabled = false;
-			floorSpace.additionalGroundFloors.clear();
-			if (floorSpace.navigationCell <= 20 && !floorSpace.groundPatches.empty()) {
-				float x=0,z=0;
-				for(const auto &patch:floorSpace.groundPatches) {
-					x=(std::max)(x,(std::max)(std::abs(patch.minimum.x),std::abs(patch.maximum.x)));
-					z=(std::max)(z,(std::max)(std::abs(patch.minimum.z),std::abs(patch.maximum.z)));
-				}
-				const float margin=2*floorSpace.navigationCell+config.monsterRadius;
-				floorSpace.halfWidth=(std::min)(floorSpace.halfWidth,x+margin);
-				floorSpace.halfDepth=(std::min)(floorSpace.halfDepth,z+margin);
-			}
-
-		}
+		GameplaySpace floorSpace = config.v4Rules ? LayerNavigation::AgentFloor(space,config.floorHeights[ownFloor],config.monsterRadius) : space;
 		movement.Step(destination, targetSpeed, deltaTime, config, config.v4Rules ? floorSpace : space);
 		const bool arrived = movement.HasArrived();
 		if (arrived)

@@ -71,6 +71,24 @@ struct LevelScenarioTests final : IApplication {
               attach.CanTraverse({9, 0, 0}, attached.front(), 1, 120),
           "navigation connects origin to a reachable cell rather than across a "
           "wall");
+    attach.obstacles[0].navigationDynamic = true;
+    Check(attach.FindPath({9, 0, 0}, {-60, 0, 0}, 1, 120).empty(),
+          "closed dynamic door blocks cached topology");
+    attach.obstacles[0].enabled = false;
+    Check(!attach.FindPath({9, 0, 0}, {-60, 0, 0}, 1, 120).empty(),
+          "opening door invalidates cached route");
+    attach.obstacles[0].enabled = true;
+    Check(attach.FindPath({9, 0, 0}, {-60, 0, 0}, 1, 120).empty(),
+          "closing door cannot reuse an open-door route");
+    GameplaySpace roundDoor;
+    roundDoor.baseGroundEnabled = false;
+    roundDoor.halfWidth = roundDoor.halfDepth = 10;
+    roundDoor.navigationCell = 1;
+    roundDoor.groundPatches.push_back({{-10, 0, -10}, {10, 0, 10}, 0, 0, 0});
+    roundDoor.obstacles.push_back(
+        {{0, 0, 0}, {1, 300, 1}, true, false, 0, true, true});
+    Check(!roundDoor.FindPath({-1, 0, 1.9f}, {-5, 0, 5}, 1.1f, 120).empty(),
+          "dynamic navigation preserves rounded-corner escape clearance");
     LevelScenario source;
     source.chapter = 2;
     source.stage = 17;
@@ -189,6 +207,19 @@ struct LevelScenarioTests final : IApplication {
     center.y = 0;
     Check(!a.space.IsFree(center, a.config.playerRadius, a.config.playerHeight),
           "cabinet cannot be bypassed by ordinary walking");
+    const auto visibleMesh = [&](const std::string &id) {
+      auto found = a.scenarioVisualCache.find(id);
+      if (found == a.scenarioVisualCache.end())
+        return false;
+      for (auto &[object, original] : found->second.meshes)
+        if (auto *node = a.world->FindGameObject(object))
+          if (auto *mesh = node->GetComponent<StaticMeshComponent>();
+              mesh && mesh->GetStaticMesh())
+            return true;
+      return false;
+    };
+    Check(visibleMesh("toilet.m") && !visibleMesh("L2:connector"),
+          "1F submits visible doors while inactive B1F meshes are detached");
     Check(s.authored.size() > 350,
           "source rooms, props and editable triggers imported");
     Check(!a.monsterPlaced, "1F creature hidden before pamphlet closes");
@@ -342,11 +373,13 @@ struct LevelScenarioTests final : IApplication {
     Check(!s.Flag("staff.trapped"),
           "closing from inside does not complete the outside trap");
     staff->door->Restore({false, true, 1});
-    a.player->Teleport({760, 0, -35});
+    a.player->Teleport({s.Find("staff.door")->transform.position.x - 90, 0,
+                        s.Find("staff.door")->transform.position.z});
     a.UseScenarioInteraction(*staff);
     tick(.1f);
     Check(s.Flag("staff.trapped"), "staff room close detects creature inside");
-    a.player->Teleport({590, 0, -170});
+    a.player->Teleport(
+        {590 * s.Tune("spaceScale1", 1), 0, -170 * s.Tune("spaceScale1", 1)});
     tick(3);
     Check(
         !s.knockID.empty() && s.knockCount > 0 &&
@@ -371,6 +404,8 @@ struct LevelScenarioTests final : IApplication {
     tick(2.5f);
     Check(s.chapter == 2 && s.stage == 1,
           "1F stairs transition to B1F upper corridor");
+    Check(!visibleMesh("toilet.m") && visibleMesh("L2:connector"),
+          "chapter change detaches 1F meshes and restores B1F art");
     a.UseScenarioInteraction(*a.ScenarioBinding("belt.top"));
     tick(8);
     Check(s.ride == 0 && a.player->GetPosition().y < -1200,

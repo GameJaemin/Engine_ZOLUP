@@ -309,6 +309,8 @@ void BabyDollApplication::DrawHidingExits()
 
 void BabyDollApplication::DrawPanelContents()
 {
+	if (levelScenario && !inspect && !scenarioDeveloper) { DrawScenarioMenu(); return; }
+	if (levelScenario && ImGui::Button("Back to play guide", {-1, 32})) { scenarioDeveloper = false; return; }
 	if (grayboxReview)
 	{
 		if (ImGui::Button("Return to gameplay view")) { grayboxReview = false; }
@@ -426,7 +428,16 @@ void BabyDollApplication::DrawPanelContents()
 void BabyDollApplication::OnGui()
 {
 	if (!world || !player || !brain) { return; }
-	if(levelScenario){DrawScenario();DrawHidingExits();DrawRearView();return;}
+	if(levelScenario){
+		if (nativeUiRect[2] <= 0 && paused && !captured && levelScenario->readID.empty()) {
+			const auto *vp=HudViewport();
+			ImGui::SetNextWindowPos(vp->GetCenter(), ImGuiCond_Always, {.5f,.5f});
+			ImGui::SetNextWindowSize({(std::min)(720.f,vp->WorkSize.x-24), (std::min)(650.f,vp->WorkSize.y-24)},ImGuiCond_Always);
+			ImGui::Begin("BABYDOLL###PlayGuide",nullptr,ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoSavedSettings);
+			DrawScenarioMenu(); ImGui::End(); return;
+		}
+		DrawScenario();DrawHidingExits();DrawRearView();return;
+	}
 	ImGuiStyle& style = ImGui::GetStyle();
 	style.WindowRounding = 12.0f;
 	style.FrameRounding = 6.0f;
