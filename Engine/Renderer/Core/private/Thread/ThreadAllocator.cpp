@@ -51,6 +51,13 @@ void ThreadAllocator::Finalize()
         thread.join();
     }
     threadList.clear();
+
+    if (asyncThread.joinable())
+    {
+        asyncPushCount.fetch_add(1);
+        asyncPushCount.notify_all();
+        asyncThread.join();
+    }
 }
 
 
@@ -94,6 +101,34 @@ void ThreadAllocator::PullTasks(uint32_t workerIndex)
         }
 
         runTask(taskIndex, workerIndex);
+    }
+}
+
+void ThreadAllocator::AsyncLoop()
+{
+    uint32_t processedCount = 0;
+
+    while (true)
+    {
+        asyncPushCount.wait(processedCount);
+
+        if (quitRequested.load())
+        {
+            return;
+        }
+
+        std::function<void()> task;
+        {
+            std::lock_guard<std::mutex> lock(asyncTaskLock);
+            task = std::move(asyncTaskList.front());
+            asyncTaskList.pop_front();
+        }
+
+        task();
+
+        processedCount++;
+        asyncDoneCount.store(processedCount);
+        asyncDoneCount.notify_all();
     }
 }
 
@@ -154,6 +189,35 @@ void ThreadAllocator::Wait()
     runTask = nullptr;
     runTaskCount = 0;
     started = false;
+}
+
+
+void ThreadAllocator::StartAsync(const std::function<void()>& task)
+{
+    if (!asyncThread.joinable())
+    {
+        asyncThread = std::thread(&ThreadAllocator::AsyncLoop, this);
+    }
+
+    {
+        std::lock_guard<std::mutex> lock(asyncTaskLock);
+        asyncTaskList.push_back(task);
+    }
+
+    asyncPushCount.fetch_add(1);
+    asyncPushCount.notify_one();
+}
+
+void ThreadAllocator::WaitAsync()
+{
+    const uint32_t pushCount = asyncPushCount.load();
+
+    uint32_t doneCount = asyncDoneCount.load();
+    while (doneCount != pushCount)
+    {
+        asyncDoneCount.wait(doneCount);
+        doneCount = asyncDoneCount.load();
+    }
 }
 
 }

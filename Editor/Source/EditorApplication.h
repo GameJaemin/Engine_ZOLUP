@@ -8,6 +8,7 @@
 #include "Panels/ContentBrowserPanel.h"
 #include "Panels/HierarchyPanel.h"
 #include "Panels/InspectorPanel.h"
+#include "Panels/StatsPanel.h"
 #include "Panels/ViewportPanel.h"
 #include "Renderer/SceneRenderRequest.h"
 #include "UnsavedChangesDialog.h"
@@ -125,6 +126,9 @@ private:
 	InspectorPanel inspectorPanel;
 	// 콘텐츠 파일 선택은 GameObject 전용 EditorSelection과 별도로 관리한다.
 	ContentBrowserPanel contentBrowserPanel;
+	StatsPanel statsPanel;
+	// "창" 메뉴와 창의 X 버튼이 바꾼다. 저장하지 않아 에디터를 켜면 닫혀 있다.
+	bool isStatsOpen = false;
 	// 모든 뷰포트 창이 함께 쓰는 기즈모 모드와 스냅 설정이다.
 	ViewportGizmoSettings gizmoSettings;
 

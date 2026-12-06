@@ -251,9 +251,9 @@ namespace
 
 	/**
 	 * object에 이미 붙은 컴포넌트에 컴포넌트 참조 속성만 쓴다. 모든 컴포넌트를 붙인 뒤 부른다.
-	 * 참조는 createdByID에 있는 객체(이번에 만든 객체)만 가리켜야 한다. 실패하면 로그를 남기고 false를 반환한다.
+	 * referenceScope가 RestoredObjects면 참조는 createdByID에 있는 객체(이번에 만든 객체)만 가리켜야 한다. 실패하면 로그를 남기고 false를 반환한다.
 	 */
-	bool RestoreDeferredFields(GameObject& object, const ComponentSnapshot& data, const std::unordered_map<ObjectID, GameObject*>& createdByID)
+	bool RestoreDeferredFields(GameObject& object, const ComponentSnapshot& data, const std::unordered_map<ObjectID, GameObject*>& createdByID, SnapshotReferenceScope referenceScope)
 	{
 		// RestoreComponent가 같은 이름으로 타입과 속성을 찾고 컴포넌트를 붙인 뒤에만 부르므로 셋 다 있다.
 		const ComponentTypeInfo& typeInfo = *ComponentTypeRegistry::Get().FindByName(data.typeName);
@@ -264,7 +264,7 @@ namespace
 			const ComponentFieldInfo& fieldInfo = *ComponentTypeRegistry::FindField(typeInfo, field.first);
 			if (!ComponentTypeRegistry::IsReferenceField(fieldInfo)) { continue; }
 
-			// set은 World 전체에서 ID를 찾아 연결하므로, 쓰기 전에 이번에 만든 객체만 가리키는지 확인한다. 무효 ID는 가리키지 않는 상태라 통과한다.
+			// set은 World 전체에서 ID를 찾아 연결하므로, 범위가 RestoredObjects면 쓰기 전에 이번에 만든 객체만 가리키는지 확인한다. 무효 ID는 가리키지 않는 상태라 통과한다.
 			bool insideObjects = true;
 			ForEachComponentReference(field.second, [&](const ComponentReference& reference)
 			{
@@ -273,7 +273,7 @@ namespace
 					insideObjects = false;
 				}
 			});
-			if (!insideObjects)
+			if (referenceScope == SnapshotReferenceScope::RestoredObjects && !insideObjects)
 			{
 				Log::Write(LogLevel::Error, "Snapshot", std::format("{}: {}.{} refers to an object outside the restored objects", object.GetName(), data.typeName, field.first));
 				return false;
@@ -289,7 +289,7 @@ namespace
 	}
 
 	/** objects를 world에 만든다. 실패하면 이미 만든 객체를 created에 남긴 채 false를 반환하며 정리는 호출자가 한다. */
-	bool RestoreObjects(const std::vector<GameObjectSnapshot>& objects, World& world, std::vector<GameObject*>& created)
+	bool RestoreObjects(const std::vector<GameObjectSnapshot>& objects, World& world, SnapshotReferenceScope referenceScope, std::vector<GameObject*>& created)
 	{
 		// 이번에 만든 객체만 찾는 표다. world에 원래 있던 객체를 자식으로 붙이거나 컴포넌트를 쓰지 않게 한다.
 		std::unordered_map<ObjectID, GameObject*> createdByID;
@@ -355,7 +355,7 @@ namespace
 			GameObject& object = *createdByID.at(data.objectID);
 			for (const ComponentSnapshot& component : data.components)
 			{
-				if (!RestoreDeferredFields(object, component, createdByID)) { return false; }
+				if (!RestoreDeferredFields(object, component, createdByID, referenceScope)) { return false; }
 			}
 		}
 		return true;
@@ -398,11 +398,11 @@ std::optional<SceneSnapshot> CaptureWorld(const World& world)
 	return snapshot;
 }
 
-bool RestoreGameObjects(const std::vector<GameObjectSnapshot>& objects, World& world, std::vector<GameObject*>& outCreatedObjects)
+bool RestoreGameObjects(const std::vector<GameObjectSnapshot>& objects, World& world, SnapshotReferenceScope referenceScope, std::vector<GameObject*>& outCreatedObjects)
 {
 	std::vector<GameObject*> created;
 	created.reserve(objects.size());
-	if (!RestoreObjects(objects, world, created))
+	if (!RestoreObjects(objects, world, referenceScope, created))
 	{
 		// 이번에 만든 객체만 삭제 예정으로 표시한다. 원래 있던 객체는 건드리지 않는다. 이미 표시된 자손은 다시 표시해도 된다.
 		for (GameObject* object : created)
@@ -447,6 +447,86 @@ void ReplaceObjectIDs(std::vector<GameObjectSnapshot>& objects, const std::unord
 	}
 }
 
+std::optional<GameObjectCopy> CopyGameObjects(const SceneSnapshot& snapshot, const std::vector<ObjectID>& rootIDs)
+{
+	if (rootIDs.empty())
+	{
+		Log::Write(LogLevel::Error, "Snapshot", "copy: no objects to copy");
+		return std::nullopt;
+	}
+
+	// 1) ID에서 객체로, 자식 ID에서 부모 ID로 가는 표를 만든다.
+	const ObjectSnapshotMap objectsByID = MapObjectsByID(snapshot);
+	std::unordered_map<ObjectID, ObjectID> parentByID;
+	for (const GameObjectSnapshot& object : snapshot.objects)
+	{
+		for (const ObjectID& childObjectID : object.childObjectIDs)
+		{
+			parentByID.emplace(childObjectID, object.objectID);
+		}
+	}
+
+	const std::unordered_set<ObjectID> requestedIDs(rootIDs.begin(), rootIDs.end());
+	for (const ObjectID& rootID : requestedIDs)
+	{
+		if (!objectsByID.contains(rootID))
+		{
+			Log::Write(LogLevel::Error, "Snapshot", std::format("copy: object {} is not in the snapshot", rootID.ToString()));
+			return std::nullopt;
+		}
+	}
+
+	// 2) 조상 중에 요청한 객체가 없는 것만 맨 위 객체다. 나머지는 그 조상의 자손으로 함께 복사된다.
+	std::unordered_set<ObjectID> topIDs;
+	for (const ObjectID& rootID : requestedIDs)
+	{
+		bool hasRequestedAncestor = false;
+		for (auto parent = parentByID.find(rootID); parent != parentByID.end(); parent = parentByID.find(parent->second))
+		{
+			if (requestedIDs.contains(parent->second))
+			{
+				hasRequestedAncestor = true;
+				break;
+			}
+		}
+		if (!hasRequestedAncestor) { topIDs.insert(rootID); }
+	}
+
+	// 3) 맨 위 객체에서 자식 목록을 따라 내려가며 복사할 ID를 모은다.
+	std::unordered_set<ObjectID> copiedIDs;
+	std::vector<ObjectID> pending(topIDs.begin(), topIDs.end());
+	while (!pending.empty())
+	{
+		const ObjectID current = pending.back();
+		pending.pop_back();
+		if (!copiedIDs.insert(current).second) { continue; }
+
+		const auto found = objectsByID.find(current);
+		if (found != objectsByID.end())
+		{
+			const std::vector<ObjectID>& children = found->second->childObjectIDs;
+			pending.insert(pending.end(), children.begin(), children.end());
+		}
+	}
+
+	// 4) snapshot 순서대로 담아 붙여넣을 때 등록 순서가 원본과 같게 한다.
+	GameObjectCopy copy;
+	copy.objects.reserve(copiedIDs.size());
+	copy.roots.reserve(topIDs.size());
+	for (const GameObjectSnapshot& object : snapshot.objects)
+	{
+		if (!copiedIDs.contains(object.objectID)) { continue; }
+
+		copy.objects.push_back(object);
+		if (topIDs.contains(object.objectID))
+		{
+			const auto parent = parentByID.find(object.objectID);
+			copy.roots.push_back(GameObjectCopy::Root{ object.objectID, parent != parentByID.end() ? parent->second : ObjectID{} });
+		}
+	}
+	return copy;
+}
+
 bool RestoreWorld(const SceneSnapshot& snapshot, World& world)
 {
 	// 이미 있는 객체는 호출자의 것이므로 건드리지 않고 거절한다.
@@ -457,7 +537,7 @@ bool RestoreWorld(const SceneSnapshot& snapshot, World& world)
 	}
 
 	std::vector<GameObject*> created;
-	if (RestoreGameObjects(snapshot.objects, world, created))
+	if (RestoreGameObjects(snapshot.objects, world, SnapshotReferenceScope::RestoredObjects, created))
 	{
 		if (RestoreActiveCamera(snapshot.activeCameraObjectID, world))
 		{

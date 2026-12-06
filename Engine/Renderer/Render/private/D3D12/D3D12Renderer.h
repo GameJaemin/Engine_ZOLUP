@@ -6,6 +6,7 @@
 
 #include "D3D12Renderer_Types.h"
 
+#include <atomic>
 #include <memory>
 
 
@@ -163,7 +164,7 @@ private:
 
 	#pragma region RenderResource
 private:
-	ComPtr<ID3D12RootSignature> 			defaultRenderRootSig;	// 파라미터 배치는 DX12_RootParam, 셰이더 쪽은 common/registers_graphics.hlsli 참조
+	ComPtr<ID3D12RootSignature> 			defaultRenderRootSig;	// 파라미터 배치는 DX12_RootParam, 셰이더 쪽은 common/registers_graphics.hlsli (공용) + registers_draw.hlsli / registers_edit.hlsli 참조
 
 	
 	vector<DataHub::ShaderInfo> 			shaderList;
@@ -184,6 +185,7 @@ private:
 	vector<DX12_Mesh>						meshList;
 	vector<DX12_MeshView>					meshViewList;
 	vector<CSBufferID>						csRefList_Mesh;
+	vector<uint16_t>						meshRefList_Dynamic;
 
 	vector<DX12_Buffer>						csBufferList;
 	vector<DX12_BufferView>					csBufferViewList;
@@ -193,6 +195,7 @@ private:
 	vector<vector<pair<CTexID, uint8_t>>> 	texRefList_CTex;
 	vector<bool> 							texRefMask_STex;
 	vector<DX12_WTexRef>					texRefList_WTex;
+	vector<uint16_t>						texRefList_Dynamic;
 	
 	vector<DX12_TextureInstant> 			rtTextureInstantLists[FRAME_COUNT];
 	vector<DX12_TextureInstant> 			dsTextureInstantLists[FRAME_COUNT];
@@ -205,6 +208,11 @@ private:
 	vector<DX12_WritableTextureView>		writableTextureList;
 	vector<D3D12_CLEAR_VALUE>				writableClearList;
 	vector<uint16_t>						blankedIdxList_WTex;
+
+	vector<DX12_DynamicUpload>				dynamicUploadList;
+	vector<uint16_t>						blankedIdxList_Dynamic;
+	vector<pair<TexID, DataHub::Texture>>	pendingDynamicTextureList;
+	vector<pair<MeshID, DataHub::Mesh>>		pendingDynamicMeshList;
 
 	vector<DX12_SingleTextureView> 			rtSTexInstantLists[FRAME_COUNT];
 	vector<DX12_WritableTextureView>		rtvInstantLists[FRAME_COUNT];
@@ -230,6 +238,7 @@ private:
 	vector<DX12_PSOGenerator>				retiredPSOLists[FRAME_COUNT];
 	vector<DX12_STexView>					retiredSTexViewLists[FRAME_COUNT];
 	vector<DX12_CTexView>					retiredCTexViewLists[FRAME_COUNT];
+	vector<DX12_DynamicUpload>				retiredDynamicLists[FRAME_COUNT];
 	
 	#pragma endregion
 
@@ -254,6 +263,31 @@ private:
 	vector<vector<uint32_t>>						dataSlotLUTList;
 	vector<vector<uint32_t>>						dataSlotStampList;
 	vector<uint8_t>									dataStructuredList;
+
+	#pragma endregion
+
+
+	#pragma region AsyncLoad
+private:
+	ID3D12CommandQueue* 					copyCMDQueue = nullptr;
+	ComPtr<ID3D12CommandAllocator> 			copyCMDAllocator;
+	ComPtr<ID3D12GraphicsCommandList> 		copyCMDList;
+
+	ComPtr<ID3D12Fence> 					copyFence;
+	HANDLE 									copyFenceEvent = nullptr;
+	UINT64 									copyFenceValue = 0;
+
+
+	DX12_AsyncLoadBatch						asyncLoadBatch_New;
+	DX12_AsyncLoadBatch						asyncLoadBatch_Run;
+	bool									asyncLoadRunning = false;
+	std::atomic<bool>						asyncLoadDone = false;
+
+	vector<bool>							meshLoadingMask;
+	vector<bool>							texLoadingMask;
+	vector<bool>							csBufferLoadingMask;
+
+	vector<std::pair<ComPtr<ID3D12Resource>, D3D12_RESOURCE_STATES>>	asyncHomeBarrierList;
 
 	#pragma endregion
 
@@ -323,6 +357,9 @@ private:
 		vector<D3D12_RESOURCE_BARRIER>& barrierScratch);
 	void RecordComputeAction(ID3D12GraphicsCommandList* cmdList, const DX12_RenderLayer& layer, size_t actionIdx, UINT frameIdx, D3D12_GPU_DESCRIPTOR_HANDLE defaultSRHandle);
 
+	void CopyDynamicData(UINT frameIdx);
+	void RecordDynamicCopies(ID3D12GraphicsCommandList* cmdList, UINT frameIdx);
+
 	#pragma endregion
 
 
@@ -362,7 +399,7 @@ private:
 	bool InitGraphicResource();
 	void PreUploadResource();
 
-	void InvalidateView();
+	void DetachReleaseResource();
 	void CollectManagedResource();
 
 	void ScheduledReleaseResource();
@@ -384,6 +421,8 @@ private:
 	void UpdateCSBuffer(vector<ComPtr<ID3D12Resource>>& uploadBufferList);
 	void UpdatePSOBody();
 	void UpdateCombinedTexture();
+	void UpdateDynamicMesh();
+	void UpdateDynamicTexture();
 
 	void ReleaseRetiredResource();
 
@@ -406,11 +445,21 @@ private:
 	void BuildWritableTexture(const DX12_Texture& texture, const DataHub::Texture& src, DX12_WTexRef& ref);
 	void ReleaseWritableTexture(DX12_WTexRef& ref);
 
-	bool CreateMeshResource(const DataHub::Mesh& src, DX12_Mesh& mesh, DX12_MeshView& view, vector<ComPtr<ID3D12Resource>>& uploadBufferList);
-	bool CreateIndexResource(const std::vector<DataHub::VIndex>& indices, const std::vector<DataHub::SubMesh>& subMeshes, UINT vertexCount, DX12_Mesh& mesh, DX12_MeshView& view, vector<ComPtr<ID3D12Resource>>& uploadBufferList);
+	void BuildDynamicUpload(UINT64 dataSize, uint16_t& ref);
+	void BuildDynamicUpload(const DX12_MeshView& view, bool isDynamic, uint16_t& ref);
+	void BuildDynamicUpload(const DX12_Texture& texture, bool isDynamic, uint16_t& ref);
+	void ReleaseDynamicUpload(uint16_t& ref);
+
+	UINT64 PlaceDynamicSubresource(const D3D12_RESOURCE_DESC& desc, UINT subresource, UINT64 offset,
+		D3D12_PLACED_SUBRESOURCE_FOOTPRINT& footprint, UINT& rowCount, UINT64& rowSize);
+
+	bool CreateMeshResource(const DataHub::Mesh& src, DX12_Mesh& mesh, DX12_MeshView& view, vector<ComPtr<ID3D12Resource>>& uploadBufferList, DX12_AsyncLoadBatch* asyncBatch = nullptr);
+	bool CreateIndexResource(const std::vector<DataHub::VIndex>& indices, const std::vector<DataHub::SubMesh>& subMeshes, UINT vertexCount, DX12_Mesh& mesh, DX12_MeshView& view, vector<ComPtr<ID3D12Resource>>& uploadBufferList, DX12_AsyncLoadBatch* asyncBatch = nullptr);
+	
 	void UnlinkMesh(MeshID meshId, UINT retireSlot);
-	bool CreateTextureResource(const DataHub::Texture& src, DX12_Texture& texture, vector<ComPtr<ID3D12Resource>>& uploadBufferList);
-	bool CreateBufferResource(const DataHub::ComputeBuffer& src, DX12_Buffer& buffer, DX12_BufferView& view, vector<ComPtr<ID3D12Resource>>& uploadBufferList);
+	bool CreateTextureResource(const DataHub::Texture& src, DX12_Texture& texture, vector<ComPtr<ID3D12Resource>>& uploadBufferList, DX12_AsyncLoadBatch* asyncBatch = nullptr);
+	bool CreateBufferResource(const DataHub::ComputeBuffer& src, DX12_Buffer& buffer, DX12_BufferView& view, vector<ComPtr<ID3D12Resource>>& uploadBufferList, DX12_AsyncLoadBatch* asyncBatch = nullptr);
+	
 	bool BuildCombinedView(const DataHub::TextureProp& prop, UINT& rvStartIndex);
 	bool CheckTextureTypes(PSOID psoId, OutputSignatureID sigId, CTexID cTexId);
 
@@ -421,6 +470,15 @@ private:
 	OutputSignatureID GetOutputSignatureId(DX12_OutputSignature outputSig);
 	
 	bool IsFormatBlendable(DXGI_FORMAT format);
+
+	#pragma endregion
+
+
+	#pragma region AsyncLoad
+private:
+	void SubmitAsyncLoad();
+	void RunAsyncLoad();
+	void AdoptAsyncLoad();
 
 	#pragma endregion
 

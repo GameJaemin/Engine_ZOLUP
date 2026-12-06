@@ -23,6 +23,7 @@ namespace Hakko::DataHub
     #pragma region DrawRequest
 
     #define DRAWREQ_DATABOX_MAX 5
+    #define RENDER_OPAQUE_INSTANCE_COUNT_SLOT 4     // 불투명 / 섀도우 요청의 인스턴스 수가 지나가는 데이터 칸 (타입 없는 칸으로 둘 것)
 
     struct RenderTransferBox_DrawRequest : public RTB
     {
@@ -50,6 +51,7 @@ namespace Hakko::DataHub
         SubMeshID subMeshId;
         DataBoxID generalId;
         DataBoxID optionalId;
+        uint32_t instanceCount; // 0 = 그냥 한번 그리기
     };
     typedef RenderTransferBox_DrawRequestShadow RTB_DrawRequestShadow, RTB_DrawSDW;
 
@@ -67,6 +69,7 @@ namespace Hakko::DataHub
         SubMeshID subMeshId;
         DataBoxID generalId;
         DataBoxID optionalId;
+        uint32_t instanceCount; // 0 = 그냥 한번 그리기
     };
     typedef RenderTransferBox_DrawRequestOpaque RTB_DrawRequestOpaque, RTB_DrawOPQ;
 
@@ -90,14 +93,16 @@ namespace Hakko::DataHub
     
     struct RenderTransferBox_DrawRequestScreen : public RTB
     {
-        // 레이어(16) 반투명(1) psoBody(16) 텍스처(16) 잉여(15)
-        uint16_t layer;
-        bool translucent;
+        // 레이어(32) psoBody(16) 텍스처(16)
+        uint32_t layer;         // 작은 값이 아래
         DrawPropID drawProp;
         TexID texture;
-        uint16_t iid;
 
+        MeshID meshId;          // 0 = 예약 사각형
+        SubMeshID subMeshId;
         DataBoxID screenId;
+        DataBoxID instanceId;   // DataBox_Render2DScreenInstance, 0 = 없음
+        uint32_t instanceCount; // 0 = 그냥 한번 그리기
     };
     typedef RenderTransferBox_DrawRequestScreen RTB_DrawRequestScreen, RTB_DrawSC;
 
@@ -137,9 +142,10 @@ namespace Hakko::DataHub
 
     struct RenderTransferBox_DrawRequestDebugMask : public RTB
     {
-        // 알파(1, 안 씀) 레이어(7, 안 씀) psoBody(16) 텍스처조합(16) 메쉬(16) 뎁스(8): 불투명 요청과 같은 배치
+        // 알파(1) 레이어(7, 안 씀) psoBody(16) 텍스처조합(16) 메쉬(16) 뎁스(8): 불투명 요청과 같은 배치
+        bool alphaClip;
         DrawPropID drawProp;    // 마스크용 drawProp (Default_Debug_Fill 계열)
-        TexPropID texProp;      // 기본 제공 디버그 셰이더는 안 읽음 (직접 만든 셰이더용)
+        TexPropID texProp;      // 기본 제공 채우기는 Clip 계열만 읽음 (0번 칸 알파)
         MeshID meshId;
         uint8_t depth;
 
@@ -167,9 +173,10 @@ namespace Hakko::DataHub
         RTBCMD_Update_Prop      = 1 << 3,
         RTBCMD_Release_Resource = 1 << 4,
         RTBCMD_Release_Prop     = 1 << 5,
+        RTBCMD_Update_Dynamic   = 1 << 6,       // 동적 리소스의 내용 덮어쓰기 (UpdateDynamicMesh / UpdateDynamicTexture)
 
         RTBCMD_Upload  = RTBCMD_Upload_Resource  | RTBCMD_Upload_Prop,
-        RTBCMD_Update  = RTBCMD_Update_Resource  | RTBCMD_Update_Prop,
+        RTBCMD_Update  = RTBCMD_Update_Resource  | RTBCMD_Update_Prop | RTBCMD_Update_Dynamic,
         RTBCMD_Release = RTBCMD_Release_Resource | RTBCMD_Release_Prop,
     };
 
@@ -382,9 +389,13 @@ namespace Hakko::DataHub
         DrawPropID drawProp;
         TexPropID texProp;
 
+        std::array<DataBoxTID, DRAWREQ_DATABOX_MAX> extDataBoxTypeIds;
+        std::array<DataBoxID, DRAWREQ_DATABOX_MAX> extDataBoxIds;
+
         RenderTransferBox_ActionEdit() : RenderTransferBox_Action(Action_Input_EditDefault)
         {
             drawProp = 0;   texProp = 0;
+            extDataBoxTypeIds.fill(0);  extDataBoxIds.fill(0);
 
             // 액션 데이터 기본값 = DataBox_RenderEditCustom 의 0번 (전부 0)
             actionDataBoxTypeId = DataBoxType_DtB_EditCustom;
@@ -418,12 +429,16 @@ namespace Hakko::DataHub
         std::array<ActionCompute_Binding, COMPUTE_BINDING_MAX> writes;
         std::array<ActionCompute_Binding, COMPUTE_BINDING_MAX> reads;
 
+        std::array<DataBoxTID, DRAWREQ_DATABOX_MAX> extDataBoxTypeIds;
+        std::array<DataBoxID, DRAWREQ_DATABOX_MAX> extDataBoxIds;
+
         RenderTransferBox_ActionCompute() : RenderTransferBox_Action(Action_Input_ComputeDefault)
         {
             csId = 0;
             dispatchX = dispatchY = dispatchZ = 0;
             writes.fill({});
             reads.fill({});
+            extDataBoxTypeIds.fill(0);  extDataBoxIds.fill(0);
         }
     };
     typedef RenderTransferBox_ActionCompute RTB_ActionCompute;
@@ -551,7 +566,7 @@ namespace Hakko::DataHub
 
         std::array<RTB_ActionEdit, RENDER_BUILTIN_PP_MAX> actionPPs;
 
-        RTB_ActionDraw actionSC;                        // 미구현
+        RTB_ActionDraw actionSC;
 
         RTB_ActionDraw actionDebug;                     // PP 안 먹는 3D 오버레이 (기즈모 / 와이어 등)
 
@@ -740,6 +755,7 @@ namespace Hakko::DataHub
         actionSC.inputs[1].RTInputType.fill(Action_Input_OrderOnly);
         actionSC.renderIdType = RenderIdType_Screen;
         actionSC.dataBoxTypeIds[0] = DataBoxType_DataBox_Render2DScreen;
+        actionSC.dataBoxTypeIds[1] = DataBoxType_DataBox_Render2DScreenInstance;    // 요청의 instanceId (안 채운 요청은 0 = 빈 박스), 인스턴스 수는 칸 RENDER_SCREEN_INSTANCE_COUNT_SLOT
 
 
         // 디버그 그리기 (PP 안 먹는 3D 오버레이): inputs[0] = SC (RT0 / DS 이어 그리기)

@@ -139,22 +139,36 @@ namespace
 		return request;
 	}
 
-	// 뷰포트가 보여 주는 World의 위젯 층을 출력 대상 크기에 맞춰 배치한다. 출력 대상이 없으면 창 크기(clientSize)를 쓴다.
-	void LayoutViewportWidgets(Viewport& viewport, const Vector2& clientSize)
+	// 뷰포트가 그려지는 출력 대상의 픽셀 크기다. 출력 대상이 없으면 창 크기(clientSize)다.
+	Vector2 GetViewportOutputSize(const Viewport& viewport, const Vector2& clientSize)
+	{
+		if (const TextureRenderTarget2D* target = viewport.GetRenderTarget())
+		{
+			return Vector2{ static_cast<float>(target->GetWidth()), static_cast<float>(target->GetHeight()) };
+		}
+		return clientSize;
+	}
+
+	// 뷰포트가 보여 주는 World의 위젯 층을 출력 대상 크기(outputSize)에 맞춰 배치한다.
+	void LayoutViewportWidgets(Viewport& viewport, const Vector2& outputSize)
 	{
 		WorldContext* context = viewport.GetWorldContext();
 		World* world = context != nullptr ? context->GetWorld() : nullptr;
 		if (world == nullptr) { return; }
 
-		Vector2 viewportSize = clientSize;
-		if (const TextureRenderTarget2D* target = viewport.GetRenderTarget())
-		{
-			viewportSize = Vector2{ static_cast<float>(target->GetWidth()), static_cast<float>(target->GetHeight()) };
-		}
-
 		// 위젯의 절대 좌표는 출력 대상의 왼쪽 위가 (0, 0)이다.
-		const float uiScale = ComputeUIScale(viewportSize, UIDesignSize);
-		world->GetWidgetLayer().Layout(MakeRootGeometry(Vector2{ 0.0f, 0.0f }, viewportSize, uiScale));
+		const float uiScale = ComputeUIScale(outputSize, UIDesignSize);
+		world->GetWidgetLayer().Layout(MakeRootGeometry(Vector2{ 0.0f, 0.0f }, outputSize, uiScale));
+	}
+
+	// 뷰포트가 보여 주는 World의 위젯 층이 그릴 요소를 drawList 뒤에 넣는다. LayoutViewportWidgets 뒤에 호출한다.
+	void PaintViewportWidgets(Viewport& viewport, WidgetDrawList& drawList)
+	{
+		WorldContext* context = viewport.GetWorldContext();
+		World* world = context != nullptr ? context->GetWorld() : nullptr;
+		if (world == nullptr) { return; }
+
+		world->GetWidgetLayer().Paint(drawList);
 	}
 }
 
@@ -452,6 +466,8 @@ int Engine::RunFrameLoop(IApplication& application)
 		std::vector<SceneRenderRequest> captureRequests;
 		// 캡처를 이미 모은 장면이다. 같은 World를 여러 뷰포트가 보여도 캡처는 한 번만 그린다.
 		std::vector<const RenderScene*> capturedScenes;
+		// 장면 준비에 성공한 뷰포트와 그 렌더 레이어다. UI를 같은 레이어에 그린다.
+		std::vector<std::pair<Viewport*, std::uint8_t>> renderedViewports;
 		for (const std::unique_ptr<Viewport>& viewport : viewports)
 		{
 			std::optional<SceneRenderRequest> request = BuildSceneRenderRequest(*viewport);
@@ -466,6 +482,7 @@ int Engine::RunFrameLoop(IApplication& application)
 			const FramePreparationResult result = PrepareRenderRequest(*request, renderArea, directionalShadowAtlas, nextLayer, static_cast<float>(elapsedSeconds));
 			if (result == FramePreparationResult::Failed) { return 1; }
 			if (result != FramePreparationResult::Ready) { continue; }
+			renderedViewports.emplace_back(viewport.get(), nextLayer);
 			++nextLayer;
 
 			// 그린 World의 캡처를 함께 그린다. 게임과 에디터 Play가 같은 경로를 쓴다.
@@ -494,20 +511,35 @@ int Engine::RunFrameLoop(IApplication& application)
 			ResizeRenderLayers(nextLayer + 1U);
 			const FramePreparationResult result = PrepareRenderRequest(capture, renderArea, directionalShadowAtlas, nextLayer, static_cast<float>(elapsedSeconds));
 			if (result == FramePreparationResult::Failed) { return 1; }
-			if (result == FramePreparationResult::Ready) { ++nextLayer; }
+			if (result == FramePreparationResult::Ready)
+			{
+				// 지난 프레임에 뷰포트가 쓰던 레이어면 그 UI 요청이 남아 있다.
+				Hakko::DataHub::ClearScreenDrawRequests(nextLayer);
+				++nextLayer;
+			}
 		}
 
 		// 레이어 0은 그린 뷰포트가 없어도 남긴다. 이번 프레임에 쓰지 않은 레이어는 없애 이전 영상이 합성되지 않게 한다.
 		ResizeRenderLayers((std::max)(nextLayer, std::uint8_t{ 1U }));
 
 		// ----------
-		// UI 배치
+		// UI 배치와 그리기
 		// ----------
-		// 앱과 World가 이번 프레임에 바꾼 위젯을 같은 프레임에 배치한다.
+		// 같은 World를 여러 뷰포트가 보면 배치 결과를 서로 덮어쓰므로, 뷰포트마다 배치한 직후에 그린다.
 		const Vector2 clientSize{ static_cast<float>(clientWidth), static_cast<float>(clientHeight) };
-		for (const std::unique_ptr<Viewport>& viewport : viewports)
+		WidgetDrawList widgetDrawList;
+		for (const std::pair<Viewport*, std::uint8_t>& rendered : renderedViewports)
 		{
-			LayoutViewportWidgets(*viewport, clientSize);
+			Viewport& viewport = *rendered.first;
+			const Vector2 outputSize = GetViewportOutputSize(viewport, clientSize);
+			LayoutViewportWidgets(viewport, outputSize);
+
+			widgetDrawList.clear();
+			PaintViewportWidgets(viewport, widgetDrawList);
+
+			// 레이어는 창 크기로 그려진 뒤 출력 대상 크기로 늘려진다. 출력 대상의 픽셀을 창의 픽셀로 바꿔 보낸다.
+			const Vector2 outputToLayerScale{ clientSize.x / outputSize.x, clientSize.y / outputSize.y };
+			widgetRenderer.Submit(widgetDrawList, rendered.second, outputToLayerScale);
 		}
 
 		// 장면이 없어도 같은 프레임의 자원 요청과 GUI를 처리한다.

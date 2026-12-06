@@ -158,12 +158,6 @@ namespace
 		outTextureID = textureID;
 		return true;
 	}
-
-	bool PrepareTexture(const Texture2D& texture, Hakko::DataHub::TexID& outTextureID)
-	{
-		// 같은 파일도 형식이 다르면 서로 다른 Texture2D 객체라 번호만으로 구분된다.
-		return RegisterAssetTexture("Texture", texture, texture.GetPixelData(), Hakko::DataHub::TextureType_2D, outTextureID);
-	}
 }
 
 bool HakkoResources::PrepareStaticMesh(const StaticMesh& mesh)
@@ -247,7 +241,7 @@ bool HakkoResources::PrepareTextureProp(const Material* material, Hakko::DataHub
 	if (material->parameters.baseColorTexture != nullptr)
 	{
 		const Texture2D& texture = *material->parameters.baseColorTexture;
-		if (!PrepareTexture(texture, baseColorTextureID)) { return false; }
+		if (!PrepareTexture2D(texture, baseColorTextureID)) { return false; }
 		name = MakeHakkoAssetName("Texture", texture);
 	}
 
@@ -257,7 +251,7 @@ bool HakkoResources::PrepareTextureProp(const Material* material, Hakko::DataHub
 	if (material->parameters.normalTexture != nullptr)
 	{
 		const Texture2D& normalTexture = *material->parameters.normalTexture;
-		if (!PrepareTexture(normalTexture, normalTextureID)) { return false; }
+		if (!PrepareTexture2D(normalTexture, normalTextureID)) { return false; }
 		name += "|N=" + MakeHakkoAssetName("Texture", normalTexture);
 	}
 
@@ -268,7 +262,7 @@ bool HakkoResources::PrepareTextureProp(const Material* material, Hakko::DataHub
 	if (material->parameters.ormTexture != nullptr)
 	{
 		const Texture2D& ormTexture = *material->parameters.ormTexture;
-		if (!PrepareTexture(ormTexture, ormTextureID)) { return false; }
+		if (!PrepareTexture2D(ormTexture, ormTextureID)) { return false; }
 		name += "|O=" + MakeHakkoAssetName("Texture", ormTexture);
 	}
 
@@ -276,7 +270,7 @@ bool HakkoResources::PrepareTextureProp(const Material* material, Hakko::DataHub
 	if (material->parameters.emissiveTexture != nullptr)
 	{
 		const Texture2D& emissiveTexture = *material->parameters.emissiveTexture;
-		if (!PrepareTexture(emissiveTexture, emissiveTextureID)) { return false; }
+		if (!PrepareTexture2D(emissiveTexture, emissiveTextureID)) { return false; }
 		name += "|E=" + MakeHakkoAssetName("Texture", emissiveTexture);
 	}
 
@@ -307,6 +301,12 @@ bool HakkoResources::PrepareTextureProp(const Material* material, Hakko::DataHub
 	outTexturePropID = texturePropID;
 
 	return true;
+}
+
+bool HakkoResources::PrepareTexture2D(const Texture2D& texture, Hakko::DataHub::TexID& outTextureID)
+{
+	// 같은 파일도 형식이 다르면 서로 다른 Texture2D 객체라 번호만으로 구분된다.
+	return RegisterAssetTexture("Texture", texture, texture.GetPixelData(), Hakko::DataHub::TextureType_2D, outTextureID);
 }
 
 bool HakkoResources::PrepareTextureCube(const TextureCube& cube, Hakko::DataHub::TexID& outTextureID)

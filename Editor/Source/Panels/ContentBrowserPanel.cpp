@@ -14,7 +14,11 @@
 #include <Windows.h>
 
 #include <algorithm>
+#include <charconv>
 #include <filesystem>
+#include <format>
+#include <fstream>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -32,6 +36,21 @@ namespace
 	constexpr const char* CreateMapPopupTitle = "새 맵###ContentCreate";
 	constexpr const char* CreateMaterialPopupTitle = "새 재질###ContentCreate";
 	constexpr const char* ImportPopupTitle = "파일을 덮어쓰시겠습니까?###ContentImport";
+
+	// 한 줄에 "폴더 키=RRGGBB" 하나씩 적는 개인 설정 파일이다.
+	constexpr const char* FolderColorsPath = "Saved/Editor/ContentBrowserFolderColors.txt";
+
+	/** 폴더 경로를 folderColors와 트리 선택 비교에 쓰는 키로 바꾼다. MakeAssetKey 결과에서 끝의 /를 뺀다. */
+	std::string MakeFolderKey(std::string_view path)
+	{
+		std::string key = Paths::MakeAssetKey(path);
+		if (!key.empty() && key.back() == '/')
+		{
+			key.pop_back();
+		}
+
+		return key;
+	}
 
 	/** 경로의 폴더 구간 중 Maps가 있으면 true를 반환한다. 맵 분류와 New Map 메뉴가 같은 규칙을 쓴다. */
 	bool HasMapsFolder(const std::filesystem::path& directory)
@@ -341,6 +360,7 @@ bool ContentBrowserPanel::Initialize()
 
 	// 루트 경로를 확보한 뒤 이전 탐색 상태를 초기화한다.
 	rootDirectory = std::move(directory);
+	LoadFolderColors();
 	currentDirectory.clear();
 	currentEntries.clear();
 	shouldClearThumbnails = true;
@@ -361,6 +381,141 @@ bool ContentBrowserPanel::Initialize()
 
 	// Game/Content를 우선 조회하고, 실패하면 Engine/Content를 시도한다.
 	return OpenInitialDirectory(error);
+}
+
+void ContentBrowserPanel::LoadFolderColors()
+{
+	folderColors.clear();
+
+	std::filesystem::path filePath;
+	if (!Paths::GetAbsolutePath(FolderColorsPath, filePath))
+	{
+		Log::Write(LogLevel::Warning, "ContentBrowser", "Could not resolve the folder color path");
+		return;
+	}
+
+	// 아직 색을 지정한 적이 없으면 파일이 없으며, 이 경우 빈 표로 둔다.
+	std::ifstream file(filePath);
+	if (!file) { return; }
+
+	std::string line;
+	int lineNumber = 0;
+	while (std::getline(file, line))
+	{
+		++lineNumber;
+
+		// CRLF로 저장한 파일도 같은 결과가 되도록 줄 끝의 \r을 뺀다.
+		if (!line.empty() && line.back() == '\r') { line.pop_back(); }
+		if (line.empty()) { continue; }
+
+		// Windows 폴더 이름에는 =가 들어갈 수 있지만 색에는 없으므로 마지막 =로 나눈다.
+		const std::size_t separator = line.rfind('=');
+		const bool hasParts = separator != std::string::npos && separator > 0 && line.size() - separator - 1 == 6;
+
+		std::uint32_t rgb = 0;
+		bool isValid = false;
+		if (hasParts)
+		{
+			const char* hexBegin = line.data() + separator + 1;
+			const char* hexEnd = line.data() + line.size();
+			const std::from_chars_result result = std::from_chars(hexBegin, hexEnd, rgb, 16);
+			isValid = result.ec == std::errc() && result.ptr == hexEnd;
+		}
+
+		if (!isValid)
+		{
+			Log::Write(LogLevel::Warning, "ContentBrowser", "Skipped invalid folder color line " + std::to_string(lineNumber));
+			continue;
+		}
+
+		const std::string key = MakeFolderKey(std::string_view(line).substr(0, separator));
+		folderColors[key] = rgb;
+	}
+}
+
+std::optional<std::uint32_t> ContentBrowserPanel::FindFolderColor(std::string_view relativePath) const
+{
+	const auto it = folderColors.find(MakeFolderKey(relativePath));
+	if (it == folderColors.end()) { return std::nullopt; }
+
+	const std::uint32_t rgb = it->second;
+	return IM_COL32((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF, 255);
+}
+
+bool ContentBrowserPanel::SaveFolderColors() const
+{
+	std::filesystem::path filePath;
+	if (!Paths::GetAbsolutePath(FolderColorsPath, filePath))
+	{
+		Log::Write(LogLevel::Warning, "ContentBrowser", "Could not resolve the folder color path");
+		return false;
+	}
+
+	std::error_code error;
+	std::filesystem::create_directories(filePath.parent_path(), error);
+	if (error)
+	{
+		Log::Write(LogLevel::Warning, "ContentBrowser", "Could not create the folder color directory: " + error.message());
+		return false;
+	}
+
+	// unordered_map은 순회 순서가 바뀔 수 있으므로 키 순서로 써서 같은 표가 항상 같은 파일이 되게 한다.
+	std::vector<std::pair<std::string, std::uint32_t>> sortedColors(folderColors.begin(), folderColors.end());
+	std::sort(sortedColors.begin(), sortedColors.end());
+
+	std::ofstream file(filePath, std::ios::trunc);
+	for (const auto& [key, rgb] : sortedColors)
+	{
+		file << std::format("{}={:06X}\n", key, rgb);
+	}
+
+	if (!file)
+	{
+		Log::Write(LogLevel::Warning, "ContentBrowser", "Could not write the folder color file");
+		return false;
+	}
+
+	return true;
+}
+
+void ContentBrowserPanel::DrawFolderColorMenu(std::string_view relativePath)
+{
+	if (!ImGui::BeginPopupContextItem("FolderColorMenu")) { return; }
+
+	const std::string key = MakeFolderKey(relativePath);
+	const auto it = folderColors.find(key);
+	const bool hasColor = it != folderColors.end();
+
+	if (ImGui::BeginMenu("폴더 색"))
+	{
+		// 선택기 값은 따로 보관하지 않고 매 프레임 표의 값에서 만든다. 지정한 색이 없으면 흰색에서 시작한다.
+		const std::uint32_t currentRgb = hasColor ? it->second : 0xFFFFFF;
+		float rgbFloat[3] = {
+			static_cast<float>((currentRgb >> 16) & 0xFF) / 255.0f,
+			static_cast<float>((currentRgb >> 8) & 0xFF) / 255.0f,
+			static_cast<float>(currentRgb & 0xFF) / 255.0f };
+
+		// 끄는 동안에는 표만 바꿔 바로 보여 주고, 편집을 마친 순간에만 파일에 쓴다.
+		if (ImGui::ColorPicker3("##FolderColor", rgbFloat, ImGuiColorEditFlags_NoAlpha | ImGuiColorEditFlags_DisplayHex))
+		{
+			const auto toByte = [](float value) { return static_cast<std::uint32_t>(std::clamp(value, 0.0f, 1.0f) * 255.0f + 0.5f); };
+			folderColors[key] = (toByte(rgbFloat[0]) << 16) | (toByte(rgbFloat[1]) << 8) | toByte(rgbFloat[2]);
+		}
+		if (ImGui::IsItemDeactivatedAfterEdit())
+		{
+			SaveFolderColors();
+		}
+
+		ImGui::EndMenu();
+	}
+
+	if (ImGui::MenuItem("색 지우기", nullptr, false, hasColor))
+	{
+		folderColors.erase(key);
+		SaveFolderColors();
+	}
+
+	ImGui::EndPopup();
 }
 
 bool ContentBrowserPanel::Refresh(std::error_code& outError)
@@ -896,6 +1051,9 @@ std::error_code ContentBrowserPanel::DrawEntryTile(const ContentBrowserEntry& en
 	// 타일에는 아이콘만 그리므로 유형 이름을 알리고, 검색 결과의 같은 이름 항목을 구별하도록 전체 경로를 함께 보여 준다.
 	ImGui::SetItemTooltip("%s\n%s", GetEntryTypeLabel(entry.type), entry.relativePath.c_str());
 
+	// 메뉴는 바로 앞 항목인 타일 기준으로 열리므로 끌기 처리보다 먼저 부른다.
+	if (isFolder) { DrawFolderColorMenu(entry.relativePath); }
+
 	// glTF 모델도 LoadPrefab이 그대로 Prefab으로 만들므로 Prefab 파일처럼 뷰포트에 놓을 수 있다.
 	const bool canPlace = entry.type == ContentBrowserEntryType::Prefab || entry.type == ContentBrowserEntryType::Model;
 	if (canPlace && ImGui::BeginDragDropSource())
@@ -936,7 +1094,9 @@ std::error_code ContentBrowserPanel::DrawEntryTile(const ContentBrowserEntry& en
 		const char* icon = GetEntryTypeIcon(entry.type);
 		const ImVec2 iconExtent = ImGui::GetFont()->CalcTextSizeA(iconSize, FLT_MAX, 0.0f, icon);
 		const ImVec2 iconPosition(tilePosition.x + (tileWidth - iconExtent.x) * 0.5f, textPosition.y + (thumbnailHeight - iconExtent.y) * 0.5f);
-		drawList->AddText(ImGui::GetFont(), iconSize, iconPosition, ImGui::GetColorU32(ImGuiCol_Text), icon);
+		const std::optional<std::uint32_t> folderColor = isFolder ? FindFolderColor(entry.relativePath) : std::nullopt;
+		const ImU32 iconColor = folderColor ? *folderColor : ImGui::GetColorU32(ImGuiCol_Text);
+		drawList->AddText(ImGui::GetFont(), iconSize, iconPosition, iconColor, icon);
 	}
 	textPosition.y += thumbnailHeight + 4.0f;
 
@@ -1040,17 +1200,8 @@ void ContentBrowserPanel::DrawFolderNode(std::string_view relativePath, std::str
 	const std::string path(relativePath);
 	const std::string name(displayName);
 
-	std::string key = Paths::MakeAssetKey(path);
-	if (!key.empty() && key.back() == '/')
-	{
-		key.pop_back();
-	}
-
-	std::string currentKey = Paths::MakeAssetKey(currentDirectory);
-	if (!currentKey.empty() && currentKey.back() == '/')
-	{
-		currentKey.pop_back();
-	}
+	const std::string key = MakeFolderKey(path);
+	const std::string currentKey = MakeFolderKey(currentDirectory);
 
 	// 삼각형으로만 펼침 상태를 바꾸고, 이름 클릭은 폴더 이동에 사용한다.
 	ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_SpanAvailWidth;
@@ -1060,14 +1211,23 @@ void ContentBrowserPanel::DrawFolderNode(std::string_view relativePath, std::str
 		flags |= ImGuiTreeNodeFlags_Selected;
 	}
 
+	// 트리에는 폴더 아이콘이 없으므로 지정한 색을 이름 글자와 펼침 삼각형에 쓴다.
+	const std::optional<std::uint32_t> folderColor = FindFolderColor(path);
+	if (folderColor) { ImGui::PushStyleColor(ImGuiCol_Text, *folderColor); }
+
 	// 표시 이름과 별개로 전체 경로를 노드 ID에 사용한다.
 	const bool isOpen = ImGui::TreeNodeEx(path.c_str(), flags, "%s", name.c_str());
+
+	if (folderColor) { ImGui::PopStyleColor(); }
 
 	// 펼침 상태를 바꾼 삼각형 클릭은 이동 요청으로 처리하지 않는다.
 	if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && !ImGui::IsItemToggledOpen())
 	{
 		outRequestedDirectory = path;
 	}
+
+	// 메뉴 안의 항목이 바로 앞 항목을 바꾸므로 노드 클릭 판정을 마친 뒤 부른다.
+	DrawFolderColorMenu(path);
 
 	if (isOpen)
 	{
@@ -1096,7 +1256,7 @@ void ContentBrowserPanel::DrawContentContextMenu()
 {
 	if (currentDirectory.empty()) { return; }
 
-	// 타일 위 우클릭은 나중에 붙일 항목 메뉴를 위해 비워 둔다.
+	// 타일 위 우클릭은 타일이 직접 연다.
 	if (!ImGui::BeginPopupContextWindow("ContentContextMenu", ImGuiPopupFlags_MouseButtonRight | ImGuiPopupFlags_NoOpenOverItems)) { return; }
 
 	if (ImGui::MenuItem("새 폴더..."))

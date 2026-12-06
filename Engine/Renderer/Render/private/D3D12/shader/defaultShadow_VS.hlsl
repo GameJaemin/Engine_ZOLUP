@@ -1,4 +1,5 @@
-#include "common/registers_graphics.hlsli"
+#include "common/registers_draw.hlsli"
+#include "common/skinning.hlsli"
 
 
 cbuffer ShadowViewCB : ACTION_DATA_CB
@@ -36,15 +37,11 @@ PSInput VSMain(float4 position : POSITION, float2 uv : TEXCOORD)
     float3 posL = position.xyz;
 
 #if VERTEX_SKINNED
-    const float wSum = boneWeight.x + boneWeight.y + boneWeight.z + boneWeight.w;
-    if (wSum > 0.0f)
+    if (IsSkinned(boneWeight))
     {
-        matrix skin = boneWeight.x * obj_BoneTr[boneIdx.x]
-                    + boneWeight.y * obj_BoneTr[boneIdx.y]
-                    + boneWeight.z * obj_BoneTr[boneIdx.z]
-                    + boneWeight.w * obj_BoneTr[boneIdx.w];
+        const matrix skin = SkinMatrix(obj_BoneTr[boneIdx.x], obj_BoneTr[boneIdx.y], obj_BoneTr[boneIdx.z], obj_BoneTr[boneIdx.w], boneWeight);
 
-        posL = mul(float4(posL, 1.0f), skin).xyz;
+        posL = SkinPos(posL, skin);
     }
 #endif
 

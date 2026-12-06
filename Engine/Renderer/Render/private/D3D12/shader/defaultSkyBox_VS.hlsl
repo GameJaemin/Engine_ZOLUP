@@ -21,7 +21,9 @@ PSInput VSMain(uint vertexID : SV_VertexID)
     float3x3 view3x3 = (float3x3)g_V;
     float3x3 invView3x3 = transpose(view3x3);
 
-    result.RayDir = mul(viewDir, invView3x3);
+    const float3 worldDir = mul(viewDir, invView3x3);
+
+    result.RayDir = float3(worldDir.x * g_EnvRotation.w - worldDir.z * g_EnvRotation.z, worldDir.y, worldDir.x * g_EnvRotation.z + worldDir.z * g_EnvRotation.w);
 
     return result;
 }

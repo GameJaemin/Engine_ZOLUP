@@ -3,6 +3,7 @@
 #endif
 
 
+#include "common/registers_draw.hlsli"
 #include "common/lighting.hlsli"
 #include "common/scenefog.hlsli"
 
@@ -26,12 +27,12 @@ float4 PSMain(PSInput input) : SV_TARGET
 
     const float4 albedo = texColor * obj_Col;
 
-    const float3 worldNormal = NormalMapToWorld(normalVal.xyz, input.normal, input.tangent);
+    const float3 worldNormal = NormalMapToWorld(normalVal.xyz, input.normal, input.tangent, UVMirrorSign(input.worldPos, input.uv, input.normal, input.tangent));
 
     const float rough = SpecularAA(worldNormal, orm.g * obj_Rough);
 
     const float3 V = normalize(g_EyePos - input.worldPos);
-    const float3 color = ShadeSurface(input.worldPos, worldNormal, V, albedo.rgb, rough, orm.b * obj_Metal, orm.r) + emission;
+    const float3 color = ShadeSurface(input.worldPos, worldNormal, V, albedo.rgb, rough, orm.b * obj_Metal, orm.r, input.normal) + emission;
 
     return float4(ApplyFog(color, input.worldPos), albedo.a);
 }

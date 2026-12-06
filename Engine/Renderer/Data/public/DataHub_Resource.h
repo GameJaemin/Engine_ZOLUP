@@ -13,8 +13,8 @@ namespace Hakko::DataHub
     #define RESERVED_MESH_COUNT 3
     #define RESERVED_TEXTURE_COUNT 10
     #define RESERVED_CSBUFFER_COUNT 1
-    #define RESERVED_SHADER_COUNT 30
-    #define RESERVED_DRAWPROP_COUNT 35
+    #define RESERVED_SHADER_COUNT 34
+    #define RESERVED_DRAWPROP_COUNT 40
     #define RESERVED_TEXPROP_COUNT 1
 
 
@@ -67,6 +67,10 @@ namespace Hakko::DataHub
     #define RESERVED_SHADER_PICK_PS_ID 27
     #define RESERVED_SHADER_DEBUG_PS_ID 28
     #define RESERVED_SHADER_DEBUG_HIGHLIGHT_PS_ID 29
+    #define RESERVED_SHADER_SCREEN_QUAD_VS_ID 30
+    #define RESERVED_SHADER_SCREEN_PS_ID 31
+    #define RESERVED_SHADER_SCREEN_MESH_VS_ID 32
+    #define RESERVED_SHADER_SCREEN_INSTANCED_VS_ID 33
 
     #define RESERVED_SHADER_WORLD_VS_NAME L"Default_World_VS"
     #define RESERVED_SHADER_WORLD_OPQ_PS_NAME L"Default_World_OPQ_PS"
@@ -93,6 +97,10 @@ namespace Hakko::DataHub
     #define RESERVED_SHADER_DEBUG_PS_NAME L"Default_Debug_PS"
     #define RESERVED_SHADER_DEBUG_HIGHLIGHT_PS_NAME L"Default_Debug_Highlight_PS"
     #define RESERVED_SHADER_FOG_PS_NAME L"Default_Fog_PS"
+    #define RESERVED_SHADER_SCREEN_QUAD_VS_NAME L"Default_Screen_Quad_VS"
+    #define RESERVED_SHADER_SCREEN_PS_NAME L"Default_Screen_PS"
+    #define RESERVED_SHADER_SCREEN_MESH_VS_NAME L"Default_Screen_Mesh_VS"
+    #define RESERVED_SHADER_SCREEN_INSTANCED_VS_NAME L"Default_Screen_Instanced_VS"
 
 
     #define RESERVED_DRAWPROP_SKYBOX_ID 1
@@ -128,7 +136,12 @@ namespace Hakko::DataHub
     #define RESERVED_DRAWPROP_DEBUG_WIRE_SKINNED_ID 31
     #define RESERVED_DRAWPROP_DEBUG_FILL_ID 32
     #define RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_ID 33
-    #define RESERVED_DRAWPROP_DEBUG_HIGHLIGHT_ID 34
+    #define RESERVED_DRAWPROP_DEBUG_FILL_CLIP_ID 34
+    #define RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_CLIP_ID 35
+    #define RESERVED_DRAWPROP_DEBUG_HIGHLIGHT_ID 36
+    #define RESERVED_DRAWPROP_SCREEN_QUAD_ID 37
+    #define RESERVED_DRAWPROP_SCREEN_MESH_ID 38
+    #define RESERVED_DRAWPROP_SCREEN_INSTANCED_ID 39
 
     #define RESERVED_DRAWPROP_OPAQUE_NAME "Default_Opaque"
     #define RESERVED_DRAWPROP_OPAQUE_SKINNED_NAME "Default_Opaque_Skinned"
@@ -160,8 +173,13 @@ namespace Hakko::DataHub
     #define RESERVED_DRAWPROP_DEBUG_WIRE_SKINNED_NAME "Default_Debug_Wire_Skinned"
     #define RESERVED_DRAWPROP_DEBUG_FILL_NAME "Default_Debug_Fill"
     #define RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_NAME "Default_Debug_Fill_Skinned"
+    #define RESERVED_DRAWPROP_DEBUG_FILL_CLIP_NAME "Default_Debug_Fill_Clip"
+    #define RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_CLIP_NAME "Default_Debug_Fill_Skinned_Clip"
     #define RESERVED_DRAWPROP_DEBUG_HIGHLIGHT_NAME "Default_Debug_Highlight"
     #define RESERVED_DRAWPROP_FOG_NAME "Default_Fog"
+    #define RESERVED_DRAWPROP_SCREEN_QUAD_NAME "Default_Screen_Quad"
+    #define RESERVED_DRAWPROP_SCREEN_MESH_NAME "Default_Screen_Mesh"
+    #define RESERVED_DRAWPROP_SCREEN_INSTANCED_NAME "Default_Screen_Instanced"
 
     #pragma endregion
 
@@ -199,6 +217,13 @@ namespace Hakko::DataHub
     bool UpdateDrawProp(std::string_view name, DrawProp prop);
     bool UpdateTexProp(std::string_view name, TextureProp prop);
 
+    // 동적 리소스 (isDynamic) 의 내용만 덮어씀, 같은 프레임에 RTBCMD_Update_Dynamic 을 보낼 것
+    // Create / Update 와 같은 구조체를 넘기되 데이터 필드만 읽힘. 모양이 다르면 리포트 후 기존 유지, 모양이나 isDynamic 을 바꾸려면 위의 Update 로
+    // 메쉬: vertexType 의 정점 배열 (종류 / 개수가 같아야 함). indices 는 비우면 그대로, 채우면 개수가 같을 때 덮어씀. subMeshes 는 안 읽음
+    // 텍스처: rawData + subresources (data 의 포맷 / 크기 / 밉 / 배열 수가 같아야 함). usage / clearValue 는 안 읽음
+    bool UpdateDynamicMesh(std::wstring_view name, Mesh&& mesh);
+    bool UpdateDynamicTexture(std::wstring_view name, Texture&& tex);
+
 
     bool ReleaseMesh(std::wstring_view name);
     bool ReleaseTexture(std::wstring_view name);
@@ -234,6 +259,9 @@ namespace Hakko::DataHub
     extern std::vector<std::pair<CSBufferID, ComputeBuffer>> updateCSBufferList;    
     extern std::vector<std::pair<DrawPropID, DrawProp>> updateDrawPropList;
     extern std::vector<std::pair<TexPropID, TextureProp>> updateTexPropList;
+
+    extern std::vector<std::pair<MeshID, Mesh>> updateDynamicMeshList;
+    extern std::vector<std::pair<TexID, Texture>> updateDynamicTextureList;
 
 
     extern std::vector<MeshID> ReleaseMeshList;

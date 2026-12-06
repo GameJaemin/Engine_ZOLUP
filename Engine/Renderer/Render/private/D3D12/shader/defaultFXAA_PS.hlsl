@@ -1,5 +1,5 @@
-#define REGISTERS_NO_BUILTIN_OBJECT
-#include "common/registers_graphics.hlsli"
+#include "common/registers_edit.hlsli"
+#include "common/viewport.hlsli"
 
 cbuffer FXAACB : ACTION_DATA_CB
 {
@@ -37,10 +37,10 @@ float4 PSMain(PSInput input) : SV_TARGET
     const float4 center = g_SR0.SampleLevel(g_SamplerLinearClamp, uv, 0);
 
     const float lumaM  = Luma(center.rgb);
-    const float lumaNW = Luma(g_SR0.SampleLevel(g_SamplerLinearClamp, uv + float2(-0.5f, -0.5f) * texel, 0).rgb);
-    const float lumaNE = Luma(g_SR0.SampleLevel(g_SamplerLinearClamp, uv + float2( 0.5f, -0.5f) * texel, 0).rgb);
-    const float lumaSW = Luma(g_SR0.SampleLevel(g_SamplerLinearClamp, uv + float2(-0.5f,  0.5f) * texel, 0).rgb);
-    const float lumaSE = Luma(g_SR0.SampleLevel(g_SamplerLinearClamp, uv + float2( 0.5f,  0.5f) * texel, 0).rgb);
+    const float lumaNW = Luma(g_SR0.SampleLevel(g_SamplerLinearClamp, ClampToViewport(uv + float2(-0.5f, -0.5f) * texel, texSize, 0.5f), 0).rgb);
+    const float lumaNE = Luma(g_SR0.SampleLevel(g_SamplerLinearClamp, ClampToViewport(uv + float2( 0.5f, -0.5f) * texel, texSize, 0.5f), 0).rgb);
+    const float lumaSW = Luma(g_SR0.SampleLevel(g_SamplerLinearClamp, ClampToViewport(uv + float2(-0.5f,  0.5f) * texel, texSize, 0.5f), 0).rgb);
+    const float lumaSE = Luma(g_SR0.SampleLevel(g_SamplerLinearClamp, ClampToViewport(uv + float2( 0.5f,  0.5f) * texel, texSize, 0.5f), 0).rgb);
 
     const float lumaMin = min(lumaM, min(min(lumaNW, lumaNE), min(lumaSW, lumaSE)));
     const float lumaMax = max(lumaM, max(max(lumaNW, lumaNE), max(lumaSW, lumaSE)));
@@ -61,12 +61,12 @@ float4 PSMain(PSInput input) : SV_TARGET
     dir = clamp(dir * dirScale, -spanMax, spanMax) * texel;
 
     const float3 colorA = 0.5f * (
-        g_SR0.SampleLevel(g_SamplerLinearClamp, uv + dir * (1.0f / 3.0f - 0.5f), 0).rgb +
-        g_SR0.SampleLevel(g_SamplerLinearClamp, uv + dir * (2.0f / 3.0f - 0.5f), 0).rgb);
+        g_SR0.SampleLevel(g_SamplerLinearClamp, ClampToViewport(uv + dir * (1.0f / 3.0f - 0.5f), texSize, 0.5f), 0).rgb +
+        g_SR0.SampleLevel(g_SamplerLinearClamp, ClampToViewport(uv + dir * (2.0f / 3.0f - 0.5f), texSize, 0.5f), 0).rgb);
 
     const float3 colorB = colorA * 0.5f + 0.25f * (
-        g_SR0.SampleLevel(g_SamplerLinearClamp, uv + dir * -0.5f, 0).rgb +
-        g_SR0.SampleLevel(g_SamplerLinearClamp, uv + dir *  0.5f, 0).rgb);
+        g_SR0.SampleLevel(g_SamplerLinearClamp, ClampToViewport(uv + dir * -0.5f, texSize, 0.5f), 0).rgb +
+        g_SR0.SampleLevel(g_SamplerLinearClamp, ClampToViewport(uv + dir *  0.5f, texSize, 0.5f), 0).rgb);
 
     const float lumaB = Luma(colorB);
 

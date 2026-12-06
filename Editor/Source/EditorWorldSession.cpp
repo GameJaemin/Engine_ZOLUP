@@ -171,6 +171,94 @@ bool EditorWorldSession::CreatePrefab(const ObjectID& rootID, const std::string&
 	return true;
 }
 
+bool EditorWorldSession::CopySelectedGameObjects(const EditorSelection& selection)
+{
+	// Play World의 값은 실행 중에 바뀐 값이라 Edit World에 붙여넣을 사본으로 쓰지 않는다.
+	if (playState != EditorPlayState::Editing)
+	{
+		Log::Write(LogLevel::Warning, "Editor", "Stop play before copying objects");
+		return false;
+	}
+
+	std::optional<GameObjectCopy> copy = MakeCopyOfSelection(selection);
+	if (!copy.has_value()) { return false; }
+
+	copiedGameObjects = std::move(*copy);
+	return true;
+}
+
+bool EditorWorldSession::PasteCopiedGameObjects(EditorSelection& selection)
+{
+	// Play World에 만든 객체는 Stop 때 사라지므로 편집으로 착각하지 않게 막는다.
+	if (playState != EditorPlayState::Editing)
+	{
+		Log::Write(LogLevel::Warning, "Editor", "Stop play before pasting objects");
+		return false;
+	}
+	if (!copiedGameObjects.has_value()) { return false; }
+
+	return PasteCopy(*copiedGameObjects, selection);
+}
+
+bool EditorWorldSession::DuplicateSelectedGameObjects(EditorSelection& selection)
+{
+	// 복사와 붙여넣기를 막는 이유와 같다.
+	if (playState != EditorPlayState::Editing)
+	{
+		Log::Write(LogLevel::Warning, "Editor", "Stop play before duplicating objects");
+		return false;
+	}
+
+	// copiedGameObjects에 넣지 않아 앞서 보관한 사본이 남는다.
+	const std::optional<GameObjectCopy> copy = MakeCopyOfSelection(selection);
+	if (!copy.has_value()) { return false; }
+
+	return PasteCopy(*copy, selection);
+}
+
+std::optional<GameObjectCopy> EditorWorldSession::MakeCopyOfSelection(const EditorSelection& selection) const
+{
+	AssetManager& assets = AssetManager::Get();
+	std::vector<ObjectID> rootIDs;
+	for (const GameObject* object : selection.GetSelectedGameObjects())
+	{
+		// 선택된 조상과 함께 복사되므로 따로 검사하지 않는다.
+		if (selection.HasSelectedAncestor(*object)) { continue; }
+
+		// 안쪽 객체의 사본은 원본에 없는 객체가 되고, 붙는 부모도 안쪽 객체이면 맵을 저장할 수 없다.
+		// 부모가 인스턴스 루트이면 저장되지만 경우를 나누지 않고 모두 거절한다.
+		if (IsInsidePrefabInstance(*object, assets))
+		{
+			Log::Write(LogLevel::Warning, "Editor", object->GetName() + ": inside a prefab instance, copy the instance root instead");
+			return std::nullopt;
+		}
+		rootIDs.push_back(object->GetObjectID());
+	}
+	if (rootIDs.empty()) { return std::nullopt; }
+
+	// 실패 이유는 CaptureWorld와 CopyGameObjects가 로그로 남긴다.
+	const std::optional<SceneSnapshot> snapshot = CaptureWorld(*editContext.GetWorld());
+	if (!snapshot.has_value()) { return std::nullopt; }
+	return CopyGameObjects(*snapshot, rootIDs);
+}
+
+bool EditorWorldSession::PasteCopy(const GameObjectCopy& copy, EditorSelection& selection)
+{
+	// 실패 이유는 PasteGameObjects가 로그로 남기고, 이번에 만든 객체는 삭제 예정으로 표시된다.
+	World& world = *editContext.GetWorld();
+	std::vector<GameObject*> roots;
+	if (!PasteGameObjects(copy, world, AssetManager::Get(), roots)) { return false; }
+
+	// 사본은 원본과 같은 자리에 겹쳐 생기므로 바로 옮길 수 있게 사본을 선택한다.
+	selection.ClearSelection();
+	for (GameObject* root : roots)
+	{
+		selection.ToggleSelection(root);
+	}
+	NotifyWorldModified(world);
+	return true;
+}
+
 void EditorWorldSession::RecordUndoState()
 {
 	if (editVersion == recordedVersion) { return; }

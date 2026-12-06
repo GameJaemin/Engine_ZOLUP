@@ -542,17 +542,32 @@ void EditorApplication::OnGui()
 		}
 	}
 
-	// 글자 입력 중에는 ImGui 입력 칸이 Delete 키를 가져가지만, 지우기는 실수 피해가 커서 한 번 더 막는다. 카메라나 기즈모 조작 중에는 무시한다.
+	// 글자 입력 중에는 ImGui 입력 칸이 키를 가져가지만, 선택 편집은 실수 피해가 커서 한 번 더 막는다. 카메라나 기즈모 조작 중에는 무시한다.
 	// 전역 단축키는 모달 창이 떠 있어도 반응하므로, 모달 창이 답을 기다리는 동안 뒤쪽 장면을 바꾸지 않게 막는다.
+	const bool canEditSelection = !ImGui::GetIO().WantTextInput && ImGui::GetTopMostPopupModal() == nullptr
+		&& !IsAnyViewportCameraActive() && !ImGuizmo::IsUsingAny();
+
 	// 아래의 DestroyPendingGameObjects보다 먼저 표시하므로 같은 프레임에 지워진다.
-	if (ImGui::Shortcut(ImGuiKey_Delete, ImGuiInputFlags_RouteGlobal) && !ImGui::GetIO().WantTextInput
-		&& ImGui::GetTopMostPopupModal() == nullptr
-		&& !IsAnyViewportCameraActive() && !ImGuizmo::IsUsingAny())
+	if (canEditSelection && ImGui::Shortcut(ImGuiKey_Delete, ImGuiInputFlags_RouteGlobal))
 	{
 		// 선택된 폴더도 함께 지운다(안의 내용은 상위 폴더로). 같은 프레임에 바꾸므로 Undo 기록은 하나다.
 		bool didDelete = DestroySelectedGameObjects(selection);
 		if (HierarchyPanel::DeleteSelectedFolders(*world, selection)) { didDelete = true; }
 		if (didDelete) { worldSession->NotifyWorldModified(*world); }
+	}
+
+	// 결과와 실패 이유는 세션이 로그로 남긴다. 붙여넣기는 Hierarchy를 그리기 전이라 같은 프레임에 목록에 보인다.
+	if (canEditSelection && ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_C, ImGuiInputFlags_RouteGlobal))
+	{
+		worldSession->CopySelectedGameObjects(selection);
+	}
+	if (canEditSelection && ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_V, ImGuiInputFlags_RouteGlobal))
+	{
+		worldSession->PasteCopiedGameObjects(selection);
+	}
+	if (canEditSelection && ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_D, ImGuiInputFlags_RouteGlobal))
+	{
+		worldSession->DuplicateSelectedGameObjects(selection);
 	}
 
 	// 창마다 기즈모 편집, 프리팹 드롭, 클릭과 사각형 선택을 그 창의 카메라로 처리한다.
@@ -628,6 +643,8 @@ void EditorApplication::OnGui()
 	contentBrowserPanel.Draw(engine->GetFileDragState());
 	// 놓일 폴더가 정해진 프레임에만 받는다. 엔진이 프레임마다 되돌리므로 매번 알린다.
 	engine->SetFileDropAccepted(!contentBrowserPanel.GetFileDropDirectory().empty());
+
+	statsPanel.Draw(*world, isStatsOpen);
 
 	// Inspector가 남긴 컴포넌트 추가 또는 제거를 패널 순회가 끝난 뒤 적용한다.
 	const bool componentChangeApplied = inspectorPanel.ApplyPendingComponentChange(*world);
@@ -923,6 +940,8 @@ void EditorApplication::DrawMainMenuBar()
 			ImGui::MenuItem(slot.panel->GetWindowName(), nullptr, &slot.isOpen);
 			if (wasOpen && !slot.isOpen) { HandleViewportClosed(i); }
 		}
+		ImGui::Separator();
+		ImGui::MenuItem(StatsPanel::WindowName, nullptr, &isStatsOpen);
 		ImGui::EndMenu();
 	}
 

@@ -10,16 +10,16 @@
 namespace Hakko::DataHub
 {
 
-    // Structured: 64KB 를 넘는 박스용, 셰이더는 박스 한 칸을 원소 배열로 읽음 (범위 검사 없음)
-    // 드로우 데이터 칸: DRAW_BUFFER, 액션당 한 칸 (컴퓨트 버퍼 칸과 같이 못 씀)
-    // 컴퓨트 액션의 액션 데이터: ACTION_DATA_SB
-    // 미구현: 드로우 / 에딧 액션의 액션 데이터, 레이어 데이터 (리포트 후 무시됨)
     enum DataBoxUploadMode
     {
         DataBoxUploadMode_Constant,
         DataBoxUploadMode_Structured,
         DataBoxUploadMode_None,
     };
+    // Structured: 64KB 를 넘는 박스용, 셰이더는 박스 한 칸을 원소 배열로 읽음 (범위 검사 없음)
+    // 드로우 데이터 칸 k: DRAW_BUFFER(k) (에딧 확장 칸은 ACTION_EXT_BUFFER(k))
+    // 컴퓨트 액션의 액션 데이터: ACTION_DATA_SB
+    // 미구현: 드로우 / 에딧 액션의 액션 데이터, 레이어 데이터 (리포트 후 무시됨)
 
     struct IDtBProvider
     {
@@ -115,6 +115,12 @@ template <>
 inline DataBoxTID DataBoxCustomizer::GetTypeId<DataBox_Render2DScreen>()
 {
     return DataBoxType_DtB_2DScreen;
+}
+
+template <>
+inline DataBoxTID DataBoxCustomizer::GetTypeId<DataBox_Render2DScreenInstance>()
+{
+    return DataBoxType_DtB_2DScreenInstance;
 }
 
 template <>

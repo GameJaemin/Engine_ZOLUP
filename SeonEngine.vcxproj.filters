@@ -148,6 +148,9 @@
     <ClCompile Include="Editor\Source\Panels\InspectorPanel.cpp">
       <Filter>Editor\Source\Panels</Filter>
     </ClCompile>
+    <ClCompile Include="Editor\Source\Panels\StatsPanel.cpp">
+      <Filter>Editor\Source\Panels</Filter>
+    </ClCompile>
     <ClCompile Include="Editor\Source\Panels\ViewportPanel.cpp">
       <Filter>Editor\Source\Panels</Filter>
     </ClCompile>
@@ -290,6 +293,9 @@
       <Filter>Engine\Source\Renderer</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Renderer\TextureRenderTarget2D.cpp">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Renderer\WidgetRenderer.cpp">
       <Filter>Engine\Source\Renderer</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Renderer\MaterialFile.cpp">
@@ -525,6 +531,9 @@
     <ClInclude Include="Editor\Source\Panels\InspectorPanel.h">
       <Filter>Editor\Source\Panels</Filter>
     </ClInclude>
+    <ClInclude Include="Editor\Source\Panels\StatsPanel.h">
+      <Filter>Editor\Source\Panels</Filter>
+    </ClInclude>
     <ClInclude Include="Editor\Source\Panels\ViewportPanel.h">
       <Filter>Editor\Source\Panels</Filter>
     </ClInclude>
@@ -676,6 +685,9 @@
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\PostProcessPasses.h">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Renderer\WidgetRenderer.h">
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\WindowsApplication.h">
