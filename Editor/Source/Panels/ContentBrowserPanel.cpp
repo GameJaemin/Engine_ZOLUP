@@ -11,6 +11,7 @@
 #include "Scene/LevelFile.h"
 
 #include <imgui.h>
+#include <imgui_internal.h>
 #include <Windows.h>
 
 #include <algorithm>
@@ -36,6 +37,7 @@ namespace
 	constexpr const char* CreateMapPopupTitle = "새 맵###ContentCreate";
 	constexpr const char* CreateMaterialPopupTitle = "새 재질###ContentCreate";
 	constexpr const char* ImportPopupTitle = "파일을 덮어쓰시겠습니까?###ContentImport";
+	constexpr const char* RenamePopupTitle = "이름 바꾸기###ContentRename";
 
 	// 한 줄에 "폴더 키=RRGGBB" 하나씩 적는 개인 설정 파일이다.
 	constexpr const char* FolderColorsPath = "Saved/Editor/ContentBrowserFolderColors.txt";
@@ -270,6 +272,25 @@ namespace
 	}
 
 	/**
+	 * 파일 이름에서 이름 바꾸기가 유지할 확장자 부분을 반환한다. 반환값은 fileName의 뒷부분을 가리킨다.
+	 * .prefab.json, .material.json, .level.json은 통째로, 그 밖에는 마지막 점부터다. 점이 없거나 맨 앞에만 있으면 빈 문자열이다.
+	 */
+	std::string_view GetFixedExtension(std::string_view fileName)
+	{
+		const std::string key = Paths::MakeAssetKey(fileName);
+		for (const std::string_view suffix : { std::string_view(".prefab.json"), std::string_view(".material.json"), std::string_view(".level.json") })
+		{
+			// 접미사만 있는 이름은 이름 부분이 비게 되므로 겹 확장자로 보지 않는다.
+			if (key.size() > suffix.size() && key.ends_with(suffix)) { return fileName.substr(fileName.size() - suffix.size()); }
+		}
+
+		const std::size_t dot = fileName.rfind('.');
+		if (dot == std::string_view::npos || dot == 0) { return {}; }
+
+		return fileName.substr(dot);
+	}
+
+	/**
 	 * left를 right보다 앞에 배치해야 하면 true를 반환한다.
 	 * 폴더를 먼저 배치하고, 같은 종류끼리는 ASCII 대소문자를 무시한 이름순으로 비교한다.
 	 */
@@ -482,6 +503,13 @@ void ContentBrowserPanel::DrawFolderColorMenu(std::string_view relativePath)
 {
 	if (!ImGui::BeginPopupContextItem("FolderColorMenu")) { return; }
 
+	DrawFolderColorMenuItems(relativePath);
+
+	ImGui::EndPopup();
+}
+
+void ContentBrowserPanel::DrawFolderColorMenuItems(std::string_view relativePath)
+{
 	const std::string key = MakeFolderKey(relativePath);
 	const auto it = folderColors.find(key);
 	const bool hasColor = it != folderColors.end();
@@ -514,6 +542,25 @@ void ContentBrowserPanel::DrawFolderColorMenu(std::string_view relativePath)
 		folderColors.erase(key);
 		SaveFolderColors();
 	}
+}
+
+void ContentBrowserPanel::DrawEntryContextMenu(const ContentBrowserEntry& entry)
+{
+	if (!ImGui::BeginPopupContextItem("EntryContextMenu")) { return; }
+
+	if (entry.type == ContentBrowserEntryType::Folder)
+	{
+		DrawFolderColorMenuItems(entry.relativePath);
+		ImGui::Separator();
+	}
+
+	// 이름 창과 확인 창은 자식 영역 밖에서 열어야 하므로 여기서는 요청만 남긴다.
+	// F2는 선택한 파일에만 동작하므로 폴더에는 단축키를 표시하지 않는다.
+	if (ImGui::MenuItem("이름 바꾸기...", entry.type == ContentBrowserEntryType::Folder ? nullptr : "F2"))
+	{
+		renamePopupRequest = entry;
+	}
+
 
 	ImGui::EndPopup();
 }
@@ -660,8 +707,22 @@ void ContentBrowserPanel::Draw(const FileDragState& fileDrag)
 
 		const std::error_code importPopupError = DrawImportPopup();
 
-		// 툴바, 폴더 트리, 콘텐츠 조작, 항목 만들기와 가져오기 실패를 공통 팝업으로 알린다.
-		if (toolbarError || folderError || contentError || createError || importError || importPopupError)
+		// 목록을 다시 읽으므로 항목을 모두 그린 뒤에 한다.
+
+		// 선택한 파일이 있을 때만 F2를 받는다. 이 창에 포커스가 있을 때의 요청이라 Hierarchy의 전역 F2보다 먼저 받고,
+		// 선택이 없으면 요청하지 않아 Hierarchy가 받는다. 폴더는 선택되지 않으므로 메뉴로만 바꾼다.
+		if (!selectedFilePath.empty() && ImGui::Shortcut(ImGuiKey_F2) && !ImGui::GetIO().WantTextInput && ImGui::GetTopMostPopupModal() == nullptr)
+		{
+			const std::u8string selectedUtf8(selectedFilePath.begin(), selectedFilePath.end());
+			const std::filesystem::path selectedPath(selectedUtf8);
+			const std::u8string nameUtf8 = selectedPath.filename().generic_u8string();
+			renamePopupRequest = ContentBrowserEntry{ std::string(nameUtf8.begin(), nameUtf8.end()), selectedFilePath, ClassifyFile(selectedPath) };
+		}
+
+		const std::error_code renameError = DrawRenamePopup();
+
+		// 툴바, 폴더 트리, 콘텐츠 조작, 항목 만들기, 가져오기, 삭제, 이름 바꾸기와 이동 실패를 공통 팝업으로 알린다.
+		if (toolbarError || folderError || contentError || createError || importError || importPopupError || renameError)
 		{
 			ImGui::OpenPopup("Content Browser Error");
 		}
@@ -1052,7 +1113,7 @@ std::error_code ContentBrowserPanel::DrawEntryTile(const ContentBrowserEntry& en
 	ImGui::SetItemTooltip("%s\n%s", GetEntryTypeLabel(entry.type), entry.relativePath.c_str());
 
 	// 메뉴는 바로 앞 항목인 타일 기준으로 열리므로 끌기 처리보다 먼저 부른다.
-	if (isFolder) { DrawFolderColorMenu(entry.relativePath); }
+	DrawEntryContextMenu(entry);
 
 	// glTF 모델도 LoadPrefab이 그대로 Prefab으로 만들므로 Prefab 파일처럼 뷰포트에 놓을 수 있다.
 	const bool canPlace = entry.type == ContentBrowserEntryType::Prefab || entry.type == ContentBrowserEntryType::Model;
@@ -1517,6 +1578,183 @@ std::error_code ContentBrowserPanel::DrawImportPopup()
 	if (shouldClose)
 	{
 		pendingImport = PendingImport{};
+		ImGui::CloseCurrentPopup();
+	}
+
+	ImGui::EndPopup();
+
+	return error;
+}
+
+
+
+bool ContentBrowserPanel::RenameEntry(std::string_view relativePath, bool isFolder, std::string_view newName, std::error_code& outError)
+{
+	if (Paths::FindFileNameProblem(newName) != nullptr)
+	{
+		outError = std::make_error_code(std::errc::invalid_argument);
+		return false;
+	}
+
+	const std::string oldKey = MakeFolderKey(relativePath);
+
+	// ResolveDirectory는 Content 루트도 허용하므로 루트 자체는 여기서 막는다.
+	if (oldKey == "game/content" || oldKey == "engine/content")
+	{
+		outError = std::make_error_code(std::errc::permission_denied);
+		return false;
+	}
+
+	// 삭제와 같은 경계 검사를 거쳐 Content 밖이나 링크 너머의 이름을 바꾸지 않는다.
+	std::filesystem::path source;
+	const bool resolved = isFolder ? ResolveDirectory(relativePath, source, outError) : ResolveFile(relativePath, source, outError);
+	if (!resolved) { return false; }
+
+	const std::u8string oldFileNameUtf8 = source.filename().generic_u8string();
+	const std::string oldFileName(oldFileNameUtf8.begin(), oldFileNameUtf8.end());
+
+	std::string newFileName(newName);
+	if (!isFolder) { newFileName += GetFixedExtension(oldFileName); }
+
+	const std::u8string newFileNameUtf8(newFileName.begin(), newFileName.end());
+	const std::filesystem::path target = source.parent_path() / std::filesystem::path(newFileNameUtf8);
+
+	// Windows는 대소문자만 다른 이름도 같은 항목으로 찾는다. 자기 자신이면 대소문자만 바꾸는 것이므로 허용한다.
+	const bool exists = std::filesystem::exists(target, outError);
+	if (outError) { return false; }
+	if (exists)
+	{
+		const bool isSame = std::filesystem::equivalent(source, target, outError);
+		if (outError) { return false; }
+		if (!isSame)
+		{
+			outError = std::make_error_code(std::errc::file_exists);
+			return false;
+		}
+	}
+
+	std::filesystem::rename(source, target, outError);
+	if (outError) { return false; }
+
+	// 부모 폴더는 그대로이므로 저장소 기준 경로의 마지막 구간만 바꾼다.
+	const std::size_t slash = relativePath.find_last_of('/');
+	const std::string newRelativePath = std::string(relativePath.substr(0, slash + 1)) + newFileName;
+
+	if (isFolder) { MoveFolderColors(oldKey, MakeFolderKey(newRelativePath)); }
+
+	// 이름은 이미 바뀌었으므로 새로고침이나 선택 실패는 로그만 남기고 성공으로 본다.
+	std::error_code refreshError;
+	if (!Refresh(refreshError))
+	{
+		Log::Write(LogLevel::Warning, "ContentBrowser", std::format("Could not refresh after renaming: {}", newRelativePath));
+		return true;
+	}
+
+	if (!isFolder)
+	{
+		std::error_code selectError;
+		SelectFile(newRelativePath, selectError);
+	}
+
+	return true;
+}
+
+
+void ContentBrowserPanel::MoveFolderColors(const std::string& oldKey, const std::string& newKey)
+{
+	// 순회 중에 표를 고치지 않도록 옮길 것을 먼저 모은다.
+	const std::string childPrefix = oldKey + "/";
+	std::vector<std::pair<std::string, std::uint32_t>> moved;
+	for (const auto& [key, color] : folderColors)
+	{
+		if (key == oldKey || key.starts_with(childPrefix)) { moved.emplace_back(key, color); }
+	}
+
+	// 옛 키 뒤에 붙은 나머지 경로를 새 키 뒤에 그대로 붙인다.
+	for (const auto& [key, color] : moved)
+	{
+		folderColors.erase(key);
+		folderColors[newKey + key.substr(oldKey.size())] = color;
+	}
+
+	if (!moved.empty()) { SaveFolderColors(); }
+}
+
+
+
+std::error_code ContentBrowserPanel::DrawRenamePopup()
+{
+	std::error_code error;
+
+	if (renamePopupRequest)
+	{
+		renameTarget = *std::exchange(renamePopupRequest, std::nullopt);
+
+		// 확장자를 뺀 이름 부분만 버퍼에 채운다.
+		const std::string_view fullName = renameTarget.name;
+		const std::string_view extension = renameTarget.type == ContentBrowserEntryType::Folder ? std::string_view() : GetFixedExtension(fullName);
+		const std::string_view stem = fullName.substr(0, fullName.size() - extension.size());
+		renameNameBuffer.fill('\0');
+		std::copy_n(stem.begin(), (std::min)(stem.size(), renameNameBuffer.size() - 1), renameNameBuffer.begin());
+
+		ImGui::OpenPopup(RenamePopupTitle);
+	}
+
+	if (!ImGui::BeginPopupModal(RenamePopupTitle, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) { return error; }
+
+	const bool isFolder = renameTarget.type == ContentBrowserEntryType::Folder;
+	const std::string_view fullName = renameTarget.name;
+	const std::string_view extension = isFolder ? std::string_view() : GetFixedExtension(fullName);
+	const std::string_view stem = fullName.substr(0, fullName.size() - extension.size());
+
+	if (ImGui::IsWindowAppearing()) { ImGui::SetKeyboardFocusHere(); }
+	// 창이 뜨면 기존 이름 전체가 선택되어 바로 덮어쓸 수 있다.
+	const bool enterPressed = ImGui::InputText("##RenameName", renameNameBuffer.data(), renameNameBuffer.size(), ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll);
+	if (!extension.empty())
+	{
+		// 확장자는 고칠 수 없으므로 입력 칸 옆에 글자로만 보여 준다.
+		ImGui::SameLine();
+		ImGui::TextUnformatted(extension.data(), extension.data() + extension.size());
+	}
+
+	const std::string name = renameNameBuffer.data();
+	const std::string newFileName = name + std::string(extension);
+	const std::string newRelativePath = renameTarget.relativePath.substr(0, renameTarget.relativePath.find_last_of('/') + 1) + newFileName;
+	const bool isUnchanged = name == stem;
+
+	// 미리 보기용 검사다. 실제로 바꿀 때 RenameEntry가 경로 경계와 함께 다시 검사한다.
+	const char* problem = Paths::FindFileNameProblem(name);
+	// 대소문자만 바꾸면 자기 자신이 같은 이름으로 잡히므로 그 경우는 있는지 보지 않는다.
+	if (problem == nullptr && Paths::MakeAssetKey(newFileName) != Paths::MakeAssetKey(fullName))
+	{
+		const std::u8string pathUtf8(newRelativePath.begin(), newRelativePath.end());
+		std::error_code existsError;
+		if (std::filesystem::exists(rootDirectory / std::filesystem::path(pathUtf8), existsError)) { problem = "같은 이름의 항목이 이미 있습니다."; }
+		else if (existsError) { problem = "같은 이름의 항목이 있는지 확인할 수 없습니다."; }
+	}
+
+	ImGui::TextDisabled("%s", problem != nullptr ? problem : newRelativePath.c_str());
+	// 참조는 고치지 않으므로 바꾼 뒤 깨질 수 있음을 미리 알린다.
+	ImGui::TextDisabled("이 항목을 쓰는 맵, 프리팹, 재질은 고쳐지지 않습니다.");
+	// 열린 맵이 직접 가리키는 에셋은 옛 경로의 파일이 없어 저장이 실패한다.
+	ImGui::TextDisabled("열려 있는 맵이 이 항목을 쓰면 맵을 저장하지 못할 수 있습니다. 이름을 되돌리면 다시 저장됩니다.");
+
+	const bool canRename = problem == nullptr && !isUnchanged;
+	bool shouldClose = false;
+
+	ImGui::BeginDisabled(!canRename);
+	if (ImGui::Button("바꾸기") || (enterPressed && canRename))
+	{
+		RenameEntry(renameTarget.relativePath, isFolder, name, error);
+		shouldClose = true;
+	}
+	ImGui::EndDisabled();
+	ImGui::SameLine();
+	if (ImGui::Button("취소") || ImGui::IsKeyPressed(ImGuiKey_Escape)) { shouldClose = true; }
+
+	if (shouldClose)
+	{
+		renameTarget = ContentBrowserEntry{};
 		ImGui::CloseCurrentPopup();
 	}
 

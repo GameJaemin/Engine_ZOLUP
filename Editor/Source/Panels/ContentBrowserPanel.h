@@ -156,6 +156,34 @@ private:
 	 */
 	void DrawFolderColorMenu(std::string_view relativePath);
 
+	/** 이미 열린 팝업 안에 폴더 색 항목을 그린다. DrawFolderColorMenu와 타일 메뉴가 함께 쓴다. */
+	void DrawFolderColorMenuItems(std::string_view relativePath);
+
+	/**
+	 * 바로 앞 ImGui 항목인 타일을 우클릭하면 여는 메뉴다. 폴더면 폴더 색 항목도 함께 보인다.
+	 * 삭제를 고르면 확인 창 열기만 요청한다.
+	 */
+	void DrawEntryContextMenu(const ContentBrowserEntry& entry);
+
+
+
+	/**
+	 * 저장소 기준 UTF-8 상대 경로의 파일이나 폴더 이름을 같은 폴더 안에서 바꾼다. newName에는 확장자를 넣지 않으며 기존 확장자를 유지한다.
+	 * outError는 오류가 없는 상태로 전달한다. 이름이 잘못됐거나, 같은 이름의 다른 항목이 있거나, Content 루트 자체면 아무것도 바꾸지 않고 실패한다.
+	 * 이 항목을 가리키는 맵, 프리팹, 재질의 경로는 고치지 않는다.
+	 * 바꿨으면 true를 반환한다. 이어서 현재 폴더를 새로고침하고 파일이면 새 이름으로 선택하며, 이 둘의 실패는 로그만 남긴다.
+	 */
+	bool RenameEntry(std::string_view relativePath, bool isFolder, std::string_view newName, std::error_code& outError);
+
+
+	/** oldKey 폴더와 그 아래 폴더의 색 지정을 newKey 아래로 옮기고, 옮긴 것이 있으면 설정 파일에 쓴다. */
+	void MoveFolderColors(const std::string& oldKey, const std::string& newKey);
+
+
+
+	/** 요청된 이름 바꾸기 창을 열고 그린다. 바꾸기를 누르면 RenameEntry를 부르고, 실패하면 오류를 반환한다. */
+	std::error_code DrawRenamePopup();
+
 	/** 저장소 기준 UTF-8 상대 경로의 파일을 검사한다. 부모 폴더가 Content 안이고 링크가 아닌 일반 파일일 때만 성공하며 outFile을 갱신한다. */
 	bool ResolveFile(std::string_view relativePath, std::filesystem::path& outFile, std::error_code& outError) const;
 
@@ -457,4 +485,12 @@ private:
 	ContentBrowserCreateKind createKind = ContentBrowserCreateKind::Folder;
 	// 널 종료 문자를 포함한 UTF-8 이름 버퍼다. 확장자는 넣지 않는다.
 	std::array<char, 128> createNameBuffer{};
+
+	// 다음 DrawRenamePopup에서 이름 창을 열도록 요청한다. 비어 있으면 요청이 없다.
+	std::optional<ContentBrowserEntry> renamePopupRequest;
+	// 열린 이름 창이 이름을 바꿀 항목이다.
+	ContentBrowserEntry renameTarget;
+	// 널 종료 문자를 포함한 UTF-8 이름 버퍼다. 확장자는 넣지 않는다.
+	std::array<char, 256> renameNameBuffer{};
+
 };
