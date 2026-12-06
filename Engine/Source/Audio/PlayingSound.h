@@ -24,8 +24,8 @@ public:
 	/** 공간 효과 없이 옵션을 적용해 재생한다. 실패한 인스턴스는 소멸할 때 정리한다. */
 	bool Start(ma_engine& engine, const SoundPlayOptions& options);
 
-	/** miniaudio 좌표계의 위치(m)에서 옵션을 적용해 재생한다. 거리 감쇠는 minDistanceMeters를 넘으면 시작한다. 실패한 인스턴스는 소멸할 때 정리한다. */
-	bool Start(ma_engine& engine, const Vector3& audioPosition, float minDistanceMeters, const SoundPlayOptions& options);
+	/** miniaudio 좌표계의 위치(m)에서 옵션을 적용해 재생한다. 거리 감쇠는 minDistanceMeters를 넘으면 시작하고, maxDistanceMeters가 양수이면 그 거리에서 무음이 된다. 0이면 무음이 되지 않는다. 실패한 인스턴스는 소멸할 때 정리한다. */
+	bool Start(ma_engine& engine, const Vector3& audioPosition, float minDistanceMeters, float maxDistanceMeters, const SoundPlayOptions& options);
 
 	/** 초기화된 소리의 위치를 바꾼다. 위치는 miniaudio 좌표계의 미터 단위다. */
 	bool SetPosition(const Vector3& audioPosition);

@@ -582,6 +582,9 @@
     <ClInclude Include="Engine\Source\Audio\SoundPlayOptions.h">
       <Filter>Engine\Source\Audio</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\Audio\SoundAttenuation.h">
+      <Filter>Engine\Source\Audio</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\UI\CanvasPanel.h">
       <Filter>Engine\Source\UI</Filter>
     </ClInclude>

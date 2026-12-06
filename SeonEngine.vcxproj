@@ -160,6 +160,7 @@
     <ClInclude Include="Engine\Source\Audio\PlayingSound.h" />
     <ClInclude Include="Engine\Source\Audio\SoundID.h" />
     <ClInclude Include="Engine\Source\Audio\SoundPlayOptions.h" />
+    <ClInclude Include="Engine\Source\Audio\SoundAttenuation.h" />
     <ClInclude Include="Engine\Source\UI\CanvasPanel.h" />
     <ClInclude Include="Engine\Source\UI\CanvasPanelSlot.h" />
     <ClInclude Include="Engine\Source\UI\Geometry.h" />
