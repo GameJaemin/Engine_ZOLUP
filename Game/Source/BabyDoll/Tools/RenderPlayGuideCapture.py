@@ -23,7 +23,7 @@ def texture(name):
         textures[name] = tex.astype(np.float32) / 255
     return textures[name]
 
-for name in ['PlayGuideMenu', 'PlayGuideHud', 'B1GuideSecurity', 'B1GuideGenerator', 'B1GuideWiring']:
+for name in ['PlayGuideMenu', 'PlayGuideHud', 'B1GuideSecurity', 'B1GuideGenerator', 'B1GuideWiring', 'B1GuideNextAction', 'B1GuideSecurityReady']:
     if not (OUT / (name + '.json')).exists(): continue
     canvas = np.empty((720, 1280, 4), dtype=np.float32)
     canvas[:] = [.075, .11, .14, 1]

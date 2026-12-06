@@ -19,17 +19,29 @@ void BabyDollApplication::DrawScenario() {
   const auto *destination = s.Find(goal.id);
   // A compact objective card: localized image captions + the same icon as the
   // nearby world marker, rather than a console of internal flags and prose.
-  const float cardW = (std::min)(400.f, size.x - 28.f);
-  draw->AddRectFilled({corner.x + 14, corner.y + 14},
-                      {corner.x + 14 + cardW, corner.y + 102}, bg, 12);
-  ScenarioPresentation::Icon(draw, {corner.x + 47, corner.y + 54}, goal.icon,
-                             22, gold);
+  const float cardW = (std::min)(s.chapter == 2 ? 500.f : 400.f, size.x - 28.f);
+  draw->AddRectFilled(
+      {corner.x + 14, corner.y + 14},
+      {corner.x + 14 + cardW, corner.y + (s.chapter == 2 ? 138.f : 102.f)}, bg,
+      12);
+  ScenarioPresentation::Icon(
+      draw, {corner.x + 47, corner.y + (s.chapter == 2 ? 83.f : 54.f)},
+      goal.icon, 22, gold);
   if (s.chapter == 1)
     ScenarioPresentation::Caption(
         draw, goal.caption, {corner.x + 78, corner.y + 25}, {cardW - 80, 60});
-  else
-    ScenarioGuide::Label(draw, ScenarioGuide::Hint(goal),
-                         {corner.x + 78, corner.y + 35}, cardW - 80);
+  else {
+    ScenarioGuide::Band(draw, ScenarioGuide::Objective(s),
+                        {corner.x + 30, corner.y + 24}, cardW - 32, true);
+    int next = ScenarioGuide::NextAction(s, goal, player->GetPosition());
+    if (next < 0)
+      next = ScenarioGuide::Hint(goal);
+    ScenarioGuide::Band(draw, next, {corner.x + 78, corner.y + 62}, cardW - 84,
+                        true);
+    if (scenarioHints)
+      ScenarioGuide::Band(draw, next, {corner.x + 30, corner.y + 101},
+                          cardW - 32, false);
+  }
   // Small room diagram with player facing and the current goal. No omniscient
   // creature marker: the existing rear CCTV still supplies that information.
   if (size.x > 650 && s.cut <= 0) {
@@ -70,6 +82,12 @@ void BabyDollApplication::DrawScenario() {
                      Vector3{i->halfExtents.x, 0, -i->halfExtents.z});
           draw->AddLine(a, b, IM_COL32(191, 207, 191, 255), 1.5f);
         }
+      if (s.chapter == 2 && destination && s.cut <= 0 && s.readID.empty()) {
+        const auto &route = ScenarioGuide::Route(
+            this, s, space, player->GetPosition(), *destination, config);
+        for (std::size_t n = 1; n < route.size(); ++n)
+          draw->AddLine(P(route[n - 1]), P(route[n]), teal, 2.5f);
+      }
       auto p = P(player->GetPosition());
       const float yaw = orbit->GetYaw() * .01745329252f;
       ImVec2 forward{std::sin(yaw), -std::cos(yaw)},
@@ -86,6 +104,50 @@ void BabyDollApplication::DrawScenario() {
     }
   }
   // World-space target pins and a compass for destinations behind the camera.
+  // Only the nearby, unobstructed portion of the real walking route is shown.
+  if (s.chapter == 2 && destination && s.cut <= 0 && s.readID.empty() &&
+      !s.ride && !traversal->IsActive()) {
+    CameraViewInfo cv;
+    Matrix4x4 projection;
+    if (camera->GetCameraViewInfo(cv) &&
+        cv.CalculateProjectionMatrix(size.x / size.y, projection)) {
+      auto matrix = cv.CalculateViewMatrix() * projection;
+      auto eye = camera->GetGameObject()
+                     ->GetComponent<TransformComponent>()
+                     ->GetWorldPosition();
+      const auto &route = ScenarioGuide::Route(
+          this, s, space, player->GetPosition(), *destination, config);
+      float interval = 0, total = 0;
+      int count = 0;
+      for (std::size_t n = 1; n < route.size() && count < 10 && total < 500;
+           ++n) {
+        float distance = (route[n] - route[n - 1]).Length();
+        interval += distance;
+        total += distance;
+        if (interval < 45)
+          continue;
+        interval = 0;
+        auto q = route[n] + Vector3{0, 8, 0}, ray = q - eye;
+        float length = ray.Length();
+        if (length > 1 &&
+            space.CameraDistance(eye, ray / length, length, 0) < length - 12)
+          continue;
+        const float w = q.x * matrix.m[0][3] + q.y * matrix.m[1][3] +
+                        q.z * matrix.m[2][3] + matrix.m[3][3];
+        if (w <= .01f)
+          continue;
+        const float x = q.x * matrix.m[0][0] + q.y * matrix.m[1][0] +
+                        q.z * matrix.m[2][0] + matrix.m[3][0];
+        const float y = q.x * matrix.m[0][1] + q.y * matrix.m[1][1] +
+                        q.z * matrix.m[2][1] + matrix.m[3][1];
+        ImVec2 p{corner.x + (x / w + 1) * size.x * .5f,
+                 corner.y + (1 - y / w) * size.y * .5f};
+        draw->AddCircleFilled(p, 4, teal, 12);
+        draw->AddCircle(p, 7, IM_COL32(15, 32, 39, 230), 12, 2);
+        ++count;
+      }
+    }
+  }
   CameraViewInfo view;
   Matrix4x4 projection;
   if (s.cut <= 0 && destination && camera->GetCameraViewInfo(view) &&
@@ -175,9 +237,12 @@ void BabyDollApplication::DrawScenario() {
       ScenarioPresentation::Icon(draw, {hp.x + 205, hp.y}, heldIcon, 18, gold);
     auto selected = SelectInteraction();
     assistedTarget = selected.kind != InteractionKind::None;
-    int caption = -1, icon = 0, useGuide = -1;
+    int caption = -1, icon = 0, useGuide = -1, doorRoom = -1;
+    auto deviceStatus = ScenarioInteraction::Status::Optional;
     if (selected.kind == InteractionKind::Authored) {
       auto &b = contentScene->gameplay[selected.index];
+      if (s.chapter == 2 && b.door)
+        doorRoom = ScenarioGuide::RoomLabel(b.item.name);
       caption = b.door ? (b.door->state.targetOpen ? 13 : 12) : 14;
       icon = b.door                   ? 0
              : b.item.role == "doll"  ? 3
@@ -192,8 +257,13 @@ void BabyDollApplication::DrawScenario() {
                  : 4;
       if (s.chapter == 2) {
         useGuide = ScenarioGuide::UseGuide(b.item.role);
-        if (inventory->Get(1) && (b.item.behavior == ContentBehavior::Key ||
-                                  b.item.behavior == ContentBehavior::Lure))
+        deviceStatus = ScenarioInteraction::Evaluate(s, b.item.role);
+        if (int requirement = ScenarioGuide::Requirement(deviceStatus);
+            requirement >= 0)
+          useGuide = requirement;
+        if (inventory->Get(1) && b.item.role != "card2" &&
+            (b.item.behavior == ContentBehavior::Key ||
+             b.item.behavior == ContentBehavior::Lure))
           useGuide = PlayGuideText::HandsFull;
       }
     } else if (selected.kind == InteractionKind::Traversal) {
@@ -225,6 +295,10 @@ void BabyDollApplication::DrawScenario() {
           !s.shutters[b.item.designID].broken)
         caption = -3;
     }
+    const auto selectionColor =
+        s.chapter == 2 && deviceStatus != ScenarioInteraction::Status::Ready
+            ? IM_COL32(146, 181, 186, 255)
+            : gold;
     const ContentItem *highlight = nullptr;
     if (selected.kind == InteractionKind::Authored)
       highlight = &contentScene->gameplay[selected.index].item;
@@ -262,7 +336,7 @@ void BabyDollApplication::DrawScenario() {
       for (int n = 0; n < 8; ++n)
         for (int axis : {1, 2, 4})
           if (!(n & axis) && valid[n] && valid[n | axis])
-            draw->AddLine(pts[n], pts[n | axis], gold, 1.5f);
+            draw->AddLine(pts[n], pts[n | axis], selectionColor, 1.5f);
     }
     if (caption != -1 && s.readID.empty()) {
       const float promptWidth = (std::min)(500.f, size.x - 28);
@@ -272,7 +346,19 @@ void BabyDollApplication::DrawScenario() {
                     ImDrawFlags_None);
       draw->AddText({p.x + 22, p.y + 25}, gold, useKey);
       ScenarioPresentation::Icon(draw, {p.x + 80, p.y + 34}, icon, 18, gold);
-      if (caption == -3)
+      if (doorRoom >= 0 && caption != -2) {
+        ScenarioGuide::Band(draw, doorRoom, {p.x + 105, p.y + 7}, 205, true);
+        if (caption == -3)
+          ScenarioGuide::Band(draw, PlayGuideText::ShutterRemote,
+                              {p.x + 105, p.y + 36}, promptWidth - 112, false);
+        else if (auto id = ScenarioPresentation::Labels()) {
+          const float x = (caption % 2) * .5f, y = (caption / 2) * 96.f / 1024;
+          draw->AddImage(static_cast<ImTextureID>(id),
+                         {p.x + promptWidth - 90, p.y + 7},
+                         {p.x + promptWidth - 26, p.y + 39}, {x, y},
+                         {x + 80.f / 1024, y + 40.f / 1024});
+        }
+      } else if (caption == -3)
         ScenarioGuide::Label(draw, PlayGuideText::ShutterRemote,
                              {p.x + 105, p.y + 10}, promptWidth - 112);
       else if (caption == -2 || player->GetMode() == PlayerMode::Hidden)
@@ -285,10 +371,16 @@ void BabyDollApplication::DrawScenario() {
                              heldIcon == 7 ? PlayGuideText::ConnectorHeld
                                            : PlayGuideText::DropHint,
                              {p.x + 105, p.y + 10}, promptWidth - 112);
-      else if (useGuide >= 0)
-        ScenarioGuide::Label(draw, useGuide, {p.x + 105, p.y + 10},
-                             promptWidth - 112);
-      else
+      else if (useGuide >= 0) {
+        ScenarioGuide::Band(draw, useGuide, {p.x + 105, p.y + 7},
+                            promptWidth - 112, true);
+        ScenarioGuide::Band(draw, useGuide, {p.x + 105, p.y + 36},
+                            promptWidth - 112, false);
+        const auto accent = deviceStatus == ScenarioInteraction::Status::Ready
+                                ? gold
+                                : IM_COL32(150, 174, 182, 255);
+        draw->AddRect(p, {p.x + promptWidth, p.y + 68}, accent, 12, 0, 1.5f);
+      } else
         ScenarioPresentation::Caption(draw, caption, {p.x + 105, p.y + 6},
                                       {promptWidth - 112, 54});
     }
@@ -413,7 +505,9 @@ void BabyDollApplication::DrawScenario() {
                             sh.broken   ? IM_COL32(100, 100, 100, 255)
                             : sh.closed ? IM_COL32(240, 70, 70, 255)
                                         : IM_COL32(80, 220, 120, 255));
-      if (security && id == (!s.Flag("control.secured") && !s.Flag("power") ? "L2:k32b7y9emqtde" : "doll.shutter"))
+      if (security && id == (!s.Flag("control.secured") && !s.Flag("power")
+                                 ? "L2:k32b7y9emqtde"
+                                 : "doll.shutter"))
         draw->AddCircle(p, 14, IM_COL32(247, 202, 94, 255), 24, 2);
       if (security && ImGui::IsItemHovered() &&
           std::hypot(ImGui::GetIO().MousePos.x - p.x,
@@ -486,7 +580,18 @@ void BabyDollApplication::DrawScenario() {
     }
     map(M.mode == "secpanel");
     if (M.mode == "secpanel") {
-      ScenarioGuide::Row(!s.Flag("control.secured") && !s.Flag("power")
+      const bool lesson = !s.Flag("control.secured") && !s.Flag("power");
+      const std::string id = lesson ? "L2:k32b7y9emqtde" : "doll.shutter";
+      const auto &sh = s.shutters.at(id);
+      const bool ready = lesson || ScenarioCondition("monsterInside:doll.room");
+      if (!sh.closed && !sh.broken && ready) {
+        if (ScenarioGuide::Button(lesson ? PlayGuideText::CloseControl
+                                         : PlayGuideText::CloseWarehouse,
+                                  true))
+          s.intents.push_back("shutter|" + id);
+      }
+      ScenarioGuide::Row(sh.closed && !sh.broken ? PlayGuideText::DeviceDone
+                         : !s.Flag("control.secured") && !s.Flag("power")
                              ? PlayGuideText::SecurityLesson
                          : ScenarioCondition("monsterInside:doll.room")
                              ? PlayGuideText::WarehouseReady

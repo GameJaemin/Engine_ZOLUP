@@ -1,6 +1,7 @@
 #pragma once
 #include "LevelScenario.h"
 #include "InteractionAssist.h"
+#include "LevelScenarioInteraction.h"
 #include "BeltPath.h"
 #include "PrototypeMapTests.h"
 #include <fstream>
@@ -117,6 +118,25 @@ struct LevelScenarioTests final : IApplication {
             "wall occludes object inside the facing cone");
       Check(InteractionAssist::Score(open, {}, facing, {0,30,65}, 200,45,0).has_value(),
             "selected door surface ignores only its own collider");
+    }
+    {
+      LevelScenario s;s.flags["power"]=true;s.flags["card2"]=true;
+      using S=ScenarioInteraction::Status;
+      Check(ScenarioInteraction::Evaluate(s,"radio")==S::Ready,"card recovery highlights lure pickup as relevant");
+      Check(ScenarioInteraction::Evaluate(s,"generator")==S::NeedTrap,"generator explains confinement prerequisite");
+      Check(ScenarioInteraction::Evaluate(s,"convpanel")==S::NeedGenerator,"belt panel explains elevator power prerequisite");
+      Check(ScenarioInteraction::Evaluate(s,"map")==S::Optional,"optional maps are not presented as required actions");
+      s.flags["confined"]=true;
+      Check(ScenarioInteraction::Evaluate(s,"generator")==S::Ready,"confinement makes generator the relevant device");
+      s.flags["elevator.power"]=true;
+      Check(ScenarioInteraction::Evaluate(s,"generator")==S::Done&&ScenarioInteraction::Evaluate(s,"convpanel")==S::Ready,"completed generator yields to belt panel guidance");
+    }
+    {
+      GameplaySpace floor;HearingComponent hearing;hearing.SetV4Space(&floor);
+      hearing.Emit({0,0,20},1000,SoundKind::Lure,false,0,false,false,1000);
+      hearing.Emit({0,0,200},1000,SoundKind::Forced,false,0,false,false,100,StitchState::Suspicious);
+      auto heard=hearing.Hear({},0);
+      Check(heard&&heard->kind==SoundKind::Forced,"document alarm overrides a still-playing lure");
     }
     PrototypeInputAdapter adapter;
     InputState keys;
@@ -405,6 +425,20 @@ struct LevelScenarioTests final : IApplication {
       Check(
           routeSpace.CanTraverse({-603, -1280, 0}, {-603, -1280, 200}, 28, 296),
           "open warehouse entrance admits full creature height");
+      // The previous hall desk spanned the entire display-store doorway.
+      const Vector3 inside{95,-1280,300},outside{95,-1280,-220};
+      Check(routeSpace.CanTraverse(inside,outside,a.config.playerRadius,a.config.playerHeight),"display-store door has a clear full-height straight exit aisle");
+      PlayerMoveComponent walker;walker.Reset(inside);
+      for(int frame=0;frame<600&&walker.GetPosition().z>outside.z;++frame){PrototypeCommand command;if(frame%24==0)command.feet.push_back((frame/24)%2);walker.Step(command,180,1.f/120,a.config,routeSpace,false);}
+      Check(walker.GetPosition().z<=outside.z,"normal alternating feet walk through display-store door into hall");
+      walker.Reset(walker.GetPosition());
+      for(int frame=0;frame<600&&walker.GetPosition().z<inside.z;++frame){PrototypeCommand command;if(frame%24==0)command.feet.push_back((frame/24)%2);walker.Step(command,0,1.f/120,a.config,routeSpace,false);}
+      Check(walker.GetPosition().z>=inside.z,"normal alternating feet return through display-store door");
+      auto blocked=routeSpace;auto *displayDoor=a.ScenarioBinding("L2:0vjzctb9mrbl8");blocked.obstacles[displayDoor->obstacle].enabled=true;
+      Check(!blocked.CanTraverse(inside,outside,a.config.playerRadius,a.config.playerHeight),"closed display door still blocks movement normally");
+      Check(a.ScenarioBinding("L2:eve67czrnqrla")->table>=0,"relocated hall desk retains authored hiding behaviour");
+      for(const auto &[id,shutter]:s.shutters){auto *door=s.Find(id);Check(door&&!door->triggerTarget.empty()&&s.Find(door->triggerTarget),"fire shutter has an editable owning-room reference");}
+
       const auto reachable = [&](Vector3 start, const char *id, float floor) {
         const auto *target = s.Find(id);
         Check(target != nullptr, "route target exists");

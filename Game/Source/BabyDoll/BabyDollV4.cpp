@@ -1,3 +1,4 @@
+#include "LevelScenarioInteraction.h"
 #include "BabyDollApplication.h"
 #include "BabyDollV4.h"
 #include "ContentSceneState.h"
@@ -248,7 +249,10 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 			const float cameraAim=ray.Length()>.01f ? direction.Dot(ray/ray.Length()) : 1.f;
 			if (placeLure && kind == InteractionKind::Traversal && cameraAim < .985f) return;
 			const bool underfoot=kind==InteractionKind::Traversal && PrototypeMath::Distance(point,player->GetPosition()+Vector3{0,60,0})<35;
-			const float rank=score ? .7f*cameraAim+.3f*(*score)-(underfoot?.06f:0.f) : -2.f;
+			float priority = 0;
+            if (kind==InteractionKind::Authored && levelScenario->chapter==2 &&
+                ScenarioInteraction::Evaluate(*levelScenario,contentScene->gameplay[index].item.role)==ScenarioInteraction::Status::Ready) priority=.06f;
+            const float rank=score ? .7f*cameraAim+.3f*(*score)-(underfoot?.06f:0.f)+priority : -2.f;
 			if (score && rank > best) { best = rank; selected = {kind,index}; }
 			return;
 		}

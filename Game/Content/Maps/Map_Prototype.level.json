@@ -14693,7 +14693,8 @@
               -70.0
             ],
             "triggerCondition": "닫힘",
-            "openYaw": 90
+            "openYaw": 90,
+            "triggerTarget": "control.room"
           }
         }
       ],
@@ -14754,7 +14755,8 @@
               -70.0
             ],
             "triggerCondition": "닫힘",
-            "openYaw": 90
+            "openYaw": 90,
+            "triggerTarget": "L2:t3sukbjam4jvb"
           }
         }
       ],
@@ -15316,7 +15318,8 @@
               -70.0
             ],
             "triggerCondition": "닫힘",
-            "openYaw": 90
+            "openYaw": 90,
+            "triggerTarget": "L2:v4qyzpk4m9jnj"
           }
         }
       ],
@@ -16154,7 +16157,8 @@
               -70.0
             ],
             "triggerCondition": "열림",
-            "openYaw": 90
+            "openYaw": 90,
+            "triggerTarget": "doll.room"
           }
         }
       ],
@@ -16215,7 +16219,8 @@
               -70.0
             ],
             "triggerCondition": "열림",
-            "openYaw": 90
+            "openYaw": 90,
+            "triggerTarget": "L2:wf77xjq4nc8h2"
           }
         }
       ],
@@ -17226,9 +17231,9 @@
           "type": "TransformComponent",
           "fields": {
             "position": [
-              90.0,
-              -1235.0,
-              -20.0
+              -140,
+              -1235,
+              -110
             ],
             "scale": [
               1,
@@ -20254,7 +20259,8 @@
               -70.0
             ],
             "triggerCondition": "닫힘",
-            "openYaw": 90
+            "openYaw": 90,
+            "triggerTarget": "L2:4mdwkhn7m0wov"
           }
         }
       ],
@@ -23974,8 +23980,8 @@
           "type": "TransformComponent",
           "fields": {
             "position": [
-              55.0,
-              -1250.0,
+              38,
+              -1250,
               207.5
             ],
             "scale": [
@@ -23985,9 +23991,9 @@
             ],
             "rotationQuaternion": [
               0,
+              0.7071067811865476,
               0,
-              0,
-              1
+              0.7071067811865476
             ]
           }
         },
@@ -50268,6 +50274,51 @@
             "material": {
               "path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
             }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ecb30566-8834-5e85-9b44-99de27129db2",
+      "name": "B1 lure placement / editable guide marker",
+      "folder": "B1 Navigation",
+      "children": [],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -620,
+              -1280,
+              250
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PrototypePlacementComponent",
+          "fields": {
+            "kind": 1,
+            "behavior": 0,
+            "designID": "doll.bait",
+            "role": "marker",
+            "enabled": true,
+            "collision": false,
+            "halfExtents": [
+              30,
+              1,
+              30
+            ]
           }
         }
       ]

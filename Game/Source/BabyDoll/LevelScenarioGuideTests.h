@@ -127,14 +127,17 @@ struct LevelScenarioGuideTests final : IApplication {
             "power recovery directs through safe passage toward master card");
       s.flags["card2"] = true;
       s.flags["confined"] = true;
-      check(a.CurrentScenarioGoal().id == "generator",
-            "confinement directs to generator");
+      check(a.CurrentScenarioGoal().id == "L2:datzrwb2mqkru","confinement guides out of warehouse through safe control passage");
+      a.player->Teleport({650,-1280,450});
+      check(a.CurrentScenarioGoal().id == "generator","inside power room directs to generator");
       s.flags["elevator.power"] = true;
-      check(a.CurrentScenarioGoal().id == "belt.panel",
-            "generator directs to belt wiring");
+      check(a.CurrentScenarioGoal().id == "L2:cfjzi4gnmr9t4","powered elevator guides back through display-store passage");
+      a.player->Teleport({-230,-1280,350});
+      check(a.CurrentScenarioGoal().id=="belt.panel","inside control room directs to belt wiring");
       s.flags["belt.up"] = true;
-      check(a.CurrentScenarioGoal().id == "belt.bottom",
-            "lower floor directs to ascending belt");
+      check(a.CurrentScenarioGoal().id=="L2:datzrwb2mqkru","reversed belt guides through warehouse passage first");
+      a.player->Teleport(s.Find("b1.landing")->transform.position);
+      check(a.CurrentScenarioGoal().id == "belt.bottom","warehouse directs to ascending belt");
       a.player->Teleport(s.Find("b1.start")->transform.position);
       check(a.CurrentScenarioGoal().id == "cargo.reader",
             "upper return directs to elevator reader");
@@ -203,7 +206,7 @@ struct LevelScenarioGuideTests final : IApplication {
       a.SetCaptured(false);
       a.paused = true;
     }
-    if (frame == 15) {
+    if (frame == 17) {
       fixture.engine->RequestExit();
     }
   }
@@ -275,6 +278,27 @@ struct LevelScenarioGuideTests final : IApplication {
       LevelScenarioTests::Check(modal->VtxBuffer.size() > 200,
                                 "actual B1 ImGui map/puzzle draw path renders");
       s = saved;
+    }
+    if(frame==16) {
+      const auto saved=s;const auto brain=a.brain->Capture();const auto position=a.player->GetPosition();
+      s.visible=true;a.player->Teleport({-230,-1280,350});
+      s.chapter=2;s.cut=0;s.flags["power"]=true;s.flags["card2"]=true;s.flags["confined"]=false;s.readID="shutter.panel";s.mini.mode="secpanel";
+      a.brain->Reset(s.Find("doll.room")->transform.position);
+      LevelScenarioTests::Check(a.ScenarioCondition("monsterInside:doll.room"),"named shutter button uses actual occupied warehouse state");
+      const auto encoded=s.Encode();a.DrawScenario();
+      ImGui::Begin("BABYDOLL###BabyDoll interaction",nullptr,ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoCollapse);
+      Dump("B1GuideSecurityReady",{ImGui::GetWindowDrawList()});ImGui::End();
+      LevelScenarioTests::Check(s.Encode()==encoded,"named shutter action rendering never closes a door automatically");
+      s=saved;a.brain->Restore(brain);a.player->Teleport(position);
+    }
+    if(frame==15) {
+      const auto saved=s;auto position=a.player->GetPosition();auto look=a.orbit->GetYaw();
+      s.chapter=2;s.cut=0;s.readID.clear();s.ride=0;s.flags["power"]=true;s.flags["card2"]=true;s.flags["confined"]=false;
+      a.player->Teleport({95,-1280,300});a.orbit->ApplyRemoteLook(180,15);a.Present(1.f/120);
+      const auto encoded=s.Encode();a.DrawScenario();Dump("B1GuideNextAction",{ImGui::GetForegroundDrawList()});
+      LevelScenarioTests::Check(s.Encode()==encoded,"next-action guidance and route trail never advance quest state");
+      LevelScenarioTests::Check(a.CurrentScenarioGoal().id=="L2:radio_shelf","display store after master card points to radio pickup");
+      s=saved;a.player->Teleport(position);a.orbit->ApplyRemoteLook(look,12);
     }
     if (frame >= 12 && frame <= 14) {
       c->fullscreenPlay = frame != 13;

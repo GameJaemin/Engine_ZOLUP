@@ -527,6 +527,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       }
       if (result == -2) {
         s.alarmTime = 4.5f;
+        s.flags["alarm.generator"] = false;
         ScenarioEvent("signal", "belt.alarm");
       }
     }
@@ -557,6 +558,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       // timing.
       (void)triangle;
       s.alarmTime = 2.4f;
+      s.flags["alarm.generator"] = true;
     }
     if (M.mode == "convpanel" && M.running) {
       M.time -= dt;
@@ -564,6 +566,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         int result = M.Fail();
         if (result == -2) {
           s.alarmTime = 4.5f;
+        s.flags["alarm.generator"] = false;
           ScenarioEvent("signal", "belt.alarm");
         }
       }
@@ -836,12 +839,18 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   // hearing.
   if (s.alarmTime > 0) {
     s.alarmTime -= dt;
-    auto target = point(M.mode == "generator" ? "generator" : "belt.panel");
+    auto target = point(s.Flag("alarm.generator") ? "generator" : "belt.panel");
     hearing->Emit(target, 99999, SoundKind::Forced, false,
                   config.FloorAt(target.y), false, false, 100,
                   StitchState::Suspicious);
     for (auto &[id, sh] : s.shutters)
       if (sh.closed && !sh.broken) {
+        // Only the enclosing room's shutter or the alarm room's entrance
+        // obstructs this alarm route. A neighbouring closed room is unrelated.
+        if(const auto *door=s.Find(id);door&&!door->triggerTarget.empty()) {
+          const auto *room=s.Find(door->triggerTarget);
+          if(room&&!ScenarioContains(*room,brain->GetPosition())&&!ScenarioContains(*room,target))continue;
+        }
         auto p = point(id);
         if (config.FloorAt(brain->GetPosition().y) == config.FloorAt(p.y) &&
             PrototypeMath::Distance(brain->GetPosition(), p) < 600) {
@@ -1052,8 +1061,8 @@ void BabyDollApplication::RefreshScenarioVisuals() {
     }
     if (auto *light = root->GetComponent<PointLightComponent>()) {
       if(item.role=="securityIndicator")light->SetEnabled(true);
-      else if(item.role=="generatorAlarm")light->SetEnabled(s.mini.mode=="generator" || s.alarmTime>0);
-      else if(item.role=="panelAlarm")light->SetEnabled(s.alarmTime>0);
+      else if(item.role=="generatorAlarm")light->SetEnabled(s.mini.mode=="generator" || (s.alarmTime>0&&s.Flag("alarm.generator")));
+      else if(item.role=="panelAlarm")light->SetEnabled(s.alarmTime>0&&!s.Flag("alarm.generator"));
       else if (item.role == "beltAlarm")
         light->SetEnabled(s.alarmCount >= item.order);
       else if (item.role == "endingLight")

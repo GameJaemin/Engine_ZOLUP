@@ -20,6 +20,16 @@ def refresh_details(data):
     previous=base.OUT;base.OUT=OUT
     byid={o['id']:o for o in data['objects']}
     design={fields(o)['designID']:o for o in data['objects'] if fields(o)}
+    # Preserve room/puzzle connections, clear the display-store door approach.
+    transform(design['L2:eve67czrnqrla'])['position']=[-140,-1235,-110]
+    transform(design['L2:shelf_1'])['position']=[38,-1250,207.5]
+    transform(design['L2:shelf_1'])['rotationQuaternion']=[0,math.sin(math.pi/4),0,math.cos(math.pi/4)]
+    transform(design['L2:ajxnz3a1o6gf1'])['rotationQuaternion']=[0,math.sin(math.pi/4),0,math.cos(math.pi/4)]
+    owners={'doll.shutter':'doll.room','L2:k32b7y9emqtde':'control.room','L2:0vjzctb9mrbl8':'L2:v4qyzpk4m9jnj','L2:xgwlhss2mqvga':'L2:t3sukbjam4jvb','L2:76qekhfupju8n':'L2:4mdwkhn7m0wov','L2:etcjwi10ncl1g':'L2:wf77xjq4nc8h2'}
+    for door,room in owners.items():fields(design[door])['triggerTarget']=room
+    if 'doll.bait' not in design:
+        data['objects'].append(dict(id=uid('doll.bait'),name='B1 lure placement / editable guide marker',folder='B1 Navigation',children=[],components=[dict(type='TransformComponent',fields=dict(position=[-620,-1280,250],rotationQuaternion=[0,0,0,1],scale=[1,1,1])),dict(type='PrototypePlacementComponent',fields=dict(kind=1,behavior=0,designID='doll.bait',role='marker',enabled=True,collision=False,halfExtents=[30,1,30]))]))
+    if 'doll.bait' in design:transform(design['doll.bait'])['position']=[-620,-1280,250]
     a=transform(design['belt.start'])['position'];b=transform(design['belt.finish'])['position']
     def curve(t):
         h=max(0,min(1,(t-1/12)/(10/12)))

@@ -118,6 +118,10 @@ struct LevelScenarioFlowTests final : IApplication {
                          {"move","L2:j0gc3o2vmr954"},{"crawl","L2:j0gc3o2vmr954"},
                          {"move","L2:datzrwb2mqkru"},{"crawl","L2:datzrwb2mqkru"},
                          {"move","L2:4ekb8zeopjwyt"},{"crawl","L2:4ekb8zeopjwyt"}});
+    const auto insertBefore=[&](const char *kind,const char *id,std::initializer_list<Action> steps){auto at=std::find_if(actions.begin(),actions.end(),[&](const auto &a){return a.kind==kind&&a.id==id;});actions.insert(at,steps);};
+    insertBefore("move","generator",{{"move","L2:j0gc3o2vmr954"},{"crawl","L2:j0gc3o2vmr954"},{"move","L2:cfjzi4gnmr9t4"},{"crawl","L2:cfjzi4gnmr9t4"}});
+    insertBefore("move","belt.panel",{{"move","L2:cfjzi4gnmr9t4"},{"crawl","L2:cfjzi4gnmr9t4"},{"move","L2:j0gc3o2vmr954"},{"crawl","L2:j0gc3o2vmr954"}});
+    insertBefore("move","belt.bottom",{{"move","L2:datzrwb2mqkru"},{"crawl","L2:datzrwb2mqkru"}});
     // Follow the document's tutorial before making the first glass noise.
     auto at = std::find_if(actions.begin(), actions.end(), [](const auto &a) {
       return a.kind == "move" && a.id == "L1:lv4mvn4a4wfhy";
@@ -517,7 +521,7 @@ struct LevelScenarioFlowTests final : IApplication {
                  : action.id == "staff door outside"  ? Vector3{790, 0, -35}
                  : action.id == "power entrance"      ? Vector3{700, -1280, 180}
                  : action.id == "B1F hall detour" ? Vector3{850, -1280, -200}
-                 : action.id == "doll room bait"  ? Vector3{-605, -1280, 440}
+                 : action.id == "doll room bait"  ? s.Find("doll.bait")->transform.position
                  : action.id == "main hall west"  ? Vector3{-400, 0, -100}
                  : action.id == "main hall east"  ? Vector3{100, 0, -150}
                                                   : Vector3{-525, 0, 400};

@@ -32,7 +32,7 @@ public:
 		bool crossFloor = false, bool ignoreRadius = false, int priority = 0, std::optional<StitchState> reaction = std::nullopt);
 	std::optional<SoundStimulus> Hear(const Vector3& listener, int floor = 0) const;
 	void SetV4Space(const GameplaySpace* value) { soundSpace = value; }
-	static int Rank(const SoundStimulus& value, bool v4) { return v4 && value.kind == SoundKind::Lure ? 2 : value.player ? 1 : 0; }
+	static int Rank(const SoundStimulus& value, bool v4) { return v4 && value.kind == SoundKind::Forced ? 3 : v4 && value.kind == SoundKind::Lure ? 2 : value.player ? 1 : 0; }
 	static float FootRadius(float speed, float maximumSpeed, const PrototypeConfig* tuning=nullptr);
 	std::uint64_t GetSequence() const { return sequence; }
 	void RestoreSequence(std::uint64_t value) { sequence=value; stimuli.clear(); }

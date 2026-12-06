@@ -27,6 +27,7 @@ struct LevelScenarioReviewTests final : IApplication {
       s.flags["ending"] = shot == 5;
       for (int n = 1; n <= 3; ++n)
         s.flags["ending.lights." + std::to_string(n)] = shot == 5;
+      if(shot==6){a.ScenarioBinding("L2:0vjzctb9mrbl8")->door->Restore({false,true,1});a.StepContentGameplay(0);}
       a.RefreshScenarioVisuals();
     }
     const char *ids[] = {"L1:ul10we2moal6m", "toilet.m", "L1:lv4qmw2wxfogo",
@@ -46,10 +47,10 @@ struct LevelScenarioReviewTests final : IApplication {
     if (basement) {
       const Vector3 eyes[] = {{450, -455, -1310}, {-100, -430, -1020},
                               {-630, -1120, 350}, {-230, -1100, 430},
-                              {650, -1090, 570},  {4100, -1370, 650}};
+                              {650, -1090, 570},  {4100, -1370, 650}, {95,-1105,310}};
       const Vector3 targets[] = {{100, -500, -960},  {100, -1140, -250},
                                  {-500, -1190, 505}, {-230, -1210, 170},
-                                 {795, -1175, 360},  {4100, -1550, -100}};
+                                 {795, -1175, 360},  {4100, -1550, -100}, {95,-1170,-80}};
       eye = eyes[shot];
       target = targets[shot];
     }
@@ -85,7 +86,7 @@ struct LevelScenarioReviewTests final : IApplication {
           requested = false;
           frame = 0;
           ++shot;
-          if (shot == (basement ? 6 : 4)) {
+          if (shot == (basement ? 7 : 4)) {
             fixture.engine->RequestExit();
             return;
           }
