@@ -1,3 +1,4 @@
+#include "TriggerAuthoring.h"
 #include "PrototypeMapComponent.h"
 #include "AssetManager.h"
 #include "BabyDollApplication.h"
@@ -458,7 +459,8 @@ bool RegisterPrototypeMapComponents(ComponentTypeRegistry &registry)
 	{
 		return false;
 	}
-	bool ok = registry.AddField<PrototypeMapComponent>("rulesVersion", &PrototypeMapComponent::GetRulesVersion, &PrototypeMapComponent::SetRulesVersion);
+	bool ok = TriggerAuthoring::Register(registry);
+	ok = registry.AddField<PrototypeMapComponent>("rulesVersion", &PrototypeMapComponent::GetRulesVersion, &PrototypeMapComponent::SetRulesVersion) && ok;
 	ok = registry.AddField<PrototypeMapComponent>("soloControls", &PrototypeMapComponent::GetSoloControls, &PrototypeMapComponent::SetSoloControls) && ok;
 ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMapComponent& c) { return c.assistMode; }, [](PrototypeMapComponent& c, int value) { if (value < 0 || value > 2) { return false; } c.assistMode = value; return true; }, {.enumNames = {"A - Ignore mistakes", "B - Interaction sounds only", "C - Reduce mistake radius"}}) && ok;
 	ok = registry.AddField<PrototypeMapComponent>("assistDeathCount", [](const PrototypeMapComponent& c) { return c.assistDeathCount; }, [](PrototypeMapComponent& c, float value) { c.assistDeathCount = value; }) && ok;
@@ -490,7 +492,12 @@ ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMa
 	FIELD(initiallyLocked);
 	FIELD(breakable);
 	FIELD(color);
-	FIELD(halfExtents);
+ ok = registry.AddField<C>("halfExtents",[](const C&c){return c.item.halfExtents;},[](C&c,Vector3 v){
+  if(c.item.role=="trigger"&&c.GetGameObject()&&c.GetGameObject()->GetComponent<PrototypeTriggerVolumeComponent>()) {
+   if((v-Vector3{50,50,50}).Length()>.001f)return false;
+  }
+  c.item.halfExtents=v;return true;
+ }) && ok;
 	FIELD(respawnOffset);
 	FIELD(groundRise);
 	FIELD(intensity);

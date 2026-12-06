@@ -25780,166 +25780,6 @@
       "folder": ""
     },
     {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              -202.5
-            ],
-            "scale": [
-              5.4,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "7b766024-f250-5f21-b8cd-6506f9506c71",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              202.5
-            ],
-            "scale": [
-              5.4,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "9a4473fc-6e38-5e88-80b3-ab2b099681e1",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -270.0,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              4.050000000000001
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "da47f017-b160-571c-9b17-2ec659299c91",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              270.0,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              4.050000000000001
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "6b45197d-4a6b-5fc4-8e0a-4f86383b7401",
-      "children": [],
-      "folder": ""
-    },
-    {
       "name": "TRG01_01",
       "components": [
         {
@@ -25951,9 +25791,9 @@
               -607.5
             ],
             "scale": [
-              1,
-              1,
-              1
+              5.4,
+              3.0,
+              4.05
             ],
             "rotationQuaternion": [
               0,
@@ -25964,6 +25804,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -25971,9 +25823,9 @@
             "designID": "TRG01_01",
             "role": "trigger",
             "halfExtents": [
-              270.0,
-              150.0,
-              202.5
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -25991,171 +25843,6 @@
         }
       ],
       "id": "83cf55dd-01fe-5f26-99d2-23a4dbef3211",
-      "children": [
-        "7b766024-f250-5f21-b8cd-6506f9506c71",
-        "9a4473fc-6e38-5e88-80b3-ab2b099681e1",
-        "da47f017-b160-571c-9b17-2ec659299c91",
-        "6b45197d-4a6b-5fc4-8e0a-4f86383b7401"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              -189.0
-            ],
-            "scale": [
-              3.78,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "436bbd8a-4fbe-5acb-8c85-2b375b96d32f",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              189.0
-            ],
-            "scale": [
-              3.78,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "8c8993bd-7bae-5c5c-9a86-aa7e67fdc841",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -189.0,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              3.78
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "b13200be-2430-56dd-bc34-dd5f0e8de84f",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              189.0,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              3.78
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "33166c1f-b88a-5be7-8264-06938688cddf",
       "children": [],
       "folder": ""
     },
@@ -26171,9 +25858,9 @@
               -540.0
             ],
             "scale": [
-              1,
-              1,
-              1
+              3.78,
+              3.0,
+              3.78
             ],
             "rotationQuaternion": [
               0,
@@ -26184,6 +25871,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -26191,9 +25890,9 @@
             "designID": "TRG01_02",
             "role": "trigger",
             "halfExtents": [
-              189.0,
-              150.0,
-              189.0
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -26211,171 +25910,6 @@
         }
       ],
       "id": "ffe8b0a1-209f-5b1f-8d5b-d20a356dc9b5",
-      "children": [
-        "436bbd8a-4fbe-5acb-8c85-2b375b96d32f",
-        "8c8993bd-7bae-5c5c-9a86-aa7e67fdc841",
-        "b13200be-2430-56dd-bc34-dd5f0e8de84f",
-        "33166c1f-b88a-5be7-8264-06938688cddf"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              -324.0
-            ],
-            "scale": [
-              15.930000000000001,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "0bfafe80-cbc8-5477-83a2-1b950744647d",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              324.0
-            ],
-            "scale": [
-              15.930000000000001,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "1f92f6fb-a74a-5107-80af-032ac78d9ecf",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -796.5,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              6.48
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "a8010941-0539-5cd6-b335-6b21062ee831",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              796.5,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              6.48
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "30658ba7-f695-5816-80f7-d2c7251bb395",
       "children": [],
       "folder": ""
     },
@@ -26391,9 +25925,9 @@
               0.0
             ],
             "scale": [
-              1,
-              1,
-              1
+              15.93,
+              3.0,
+              6.48
             ],
             "rotationQuaternion": [
               0,
@@ -26404,6 +25938,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -26411,9 +25957,9 @@
             "designID": "TRG01_03",
             "role": "trigger",
             "halfExtents": [
-              796.5,
-              150.0,
-              324.0
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -26431,171 +25977,6 @@
         }
       ],
       "id": "b9dcfb9f-76ad-5548-b4a2-9ba44e0a3ebd",
-      "children": [
-        "0bfafe80-cbc8-5477-83a2-1b950744647d",
-        "1f92f6fb-a74a-5107-80af-032ac78d9ecf",
-        "a8010941-0539-5cd6-b335-6b21062ee831",
-        "30658ba7-f695-5816-80f7-d2c7251bb395"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              -67.5
-            ],
-            "scale": [
-              1.35,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "a7ec7ece-e1e2-5268-9e9a-37210b190988",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              67.5
-            ],
-            "scale": [
-              1.35,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "f3a7c277-ba01-5d8e-a469-4f1897a655a3",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -67.5,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              1.35
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "1486faae-bd43-5ea7-aef6-e5bcdd634348",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              67.5,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              1.35
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "271f84a5-84d8-5f62-adb3-6eaa25d84859",
       "children": [],
       "folder": ""
     },
@@ -26611,9 +25992,9 @@
               -67.5
             ],
             "scale": [
-              1,
-              1,
-              1
+              1.35,
+              1.0,
+              1.35
             ],
             "rotationQuaternion": [
               0,
@@ -26624,6 +26005,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -26631,9 +26024,9 @@
             "designID": "TRG01_04",
             "role": "trigger",
             "halfExtents": [
-              67.5,
-              50.0,
-              67.5
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -26651,12 +26044,7 @@
         }
       ],
       "id": "373ff49c-bd72-5144-8446-4abe450cbf0e",
-      "children": [
-        "a7ec7ece-e1e2-5268-9e9a-37210b190988",
-        "f3a7c277-ba01-5d8e-a469-4f1897a655a3",
-        "1486faae-bd43-5ea7-aef6-e5bcdd634348",
-        "271f84a5-84d8-5f62-adb3-6eaa25d84859"
-      ],
+      "children": [],
       "folder": ""
     },
     {
@@ -26712,166 +26100,6 @@
       "folder": ""
     },
     {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              -141.75
-            ],
-            "scale": [
-              3.915,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "5d4f3596-bb5c-5d2b-b094-0296ea52d4f2",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              141.75
-            ],
-            "scale": [
-              3.915,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "582d270d-ee53-5874-a705-29d29bd276e0",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -195.75,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              2.8350000000000004
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "bfaadbb2-132c-509b-b1ae-e1adb631d8ce",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              195.75,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              2.8350000000000004
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "b224bdfa-2e73-5787-b35b-e9e8d2ef0312",
-      "children": [],
-      "folder": ""
-    },
-    {
       "name": "TRG01_05",
       "components": [
         {
@@ -26883,9 +26111,9 @@
               186.3
             ],
             "scale": [
-              1,
-              1,
-              1
+              5.67,
+              3.0,
+              2.835
             ],
             "rotationQuaternion": [
               0,
@@ -26896,6 +26124,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -26903,9 +26143,9 @@
             "designID": "TRG01_05",
             "role": "trigger",
             "halfExtents": [
-              283.5,
-              150.0,
-              141.75
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -26923,171 +26163,6 @@
         }
       ],
       "id": "c39e4bdf-ddd7-57de-858a-accd728dd83f",
-      "children": [
-        "5d4f3596-bb5c-5d2b-b094-0296ea52d4f2",
-        "582d270d-ee53-5874-a705-29d29bd276e0",
-        "bfaadbb2-132c-509b-b1ae-e1adb631d8ce",
-        "b224bdfa-2e73-5787-b35b-e9e8d2ef0312"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              -189.0
-            ],
-            "scale": [
-              3.915,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "9fdb0873-923b-53e7-aeae-8d7e9598c830",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              189.0
-            ],
-            "scale": [
-              3.915,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "90813d05-63f1-5abf-b740-f8509fcf0cab",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -195.75,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              3.78
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "f4336956-0c17-5674-ae7c-c380cbbd1b95",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              195.75,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              3.78
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "42b6bdad-dfa3-51b9-860b-5f7a88b31019",
       "children": [],
       "folder": ""
     },
@@ -27103,9 +26178,9 @@
               540.0
             ],
             "scale": [
-              1,
-              1,
-              1
+              3.915,
+              3.0,
+              3.78
             ],
             "rotationQuaternion": [
               0,
@@ -27116,6 +26191,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -27123,9 +26210,9 @@
             "designID": "toilet.arrival",
             "role": "trigger",
             "halfExtents": [
-              195.75,
-              150.0,
-              189.0
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -27143,171 +26230,6 @@
         }
       ],
       "id": "956c5936-930d-5522-b6aa-9e6f19ac2bd8",
-      "children": [
-        "9fdb0873-923b-53e7-aeae-8d7e9598c830",
-        "90813d05-63f1-5abf-b740-f8509fcf0cab",
-        "f4336956-0c17-5674-ae7c-c380cbbd1b95",
-        "42b6bdad-dfa3-51b9-860b-5f7a88b31019"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              -189.0
-            ],
-            "scale": [
-              3.915,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "ad0fd7ae-b797-5650-a862-da03c0eb808a",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              189.0
-            ],
-            "scale": [
-              3.915,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "2cec9898-02d1-5f1b-8f29-7c239250afee",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -195.75,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              3.78
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "5e6e44b1-183d-5984-b06a-a1cc275d1357",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              195.75,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              3.78
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "b0c23f32-0264-5586-a59e-0664031cf140",
       "children": [],
       "folder": ""
     },
@@ -27323,9 +26245,9 @@
               540.0
             ],
             "scale": [
-              1,
-              1,
-              1
+              3.915,
+              3.0,
+              3.78
             ],
             "rotationQuaternion": [
               0,
@@ -27336,6 +26258,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -27343,9 +26277,9 @@
             "designID": "TRG01_06",
             "role": "trigger",
             "halfExtents": [
-              195.75,
-              150.0,
-              189.0
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -27363,171 +26297,6 @@
         }
       ],
       "id": "b5e5a43b-7291-5496-b577-b19b97244b5a",
-      "children": [
-        "ad0fd7ae-b797-5650-a862-da03c0eb808a",
-        "2cec9898-02d1-5f1b-8f29-7c239250afee",
-        "5e6e44b1-183d-5984-b06a-a1cc275d1357",
-        "b0c23f32-0264-5586-a59e-0664031cf140"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              -189.0
-            ],
-            "scale": [
-              3.915,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "951a5762-5f96-5dfa-a95b-19ccac051250",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              189.0
-            ],
-            "scale": [
-              3.915,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "08429a72-5a00-5c11-8bf8-5a4945ce5820",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -195.75,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              3.78
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "cdb06bb1-2f28-5d1e-959f-30fe14c400ef",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              195.75,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              3.78
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "005ab2ec-7817-5e60-a264-4fef3fba892b",
       "children": [],
       "folder": ""
     },
@@ -27543,9 +26312,9 @@
               540.0
             ],
             "scale": [
-              1,
-              1,
-              1
+              3.915,
+              3.0,
+              3.78
             ],
             "rotationQuaternion": [
               0,
@@ -27556,6 +26325,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -27563,9 +26344,9 @@
             "designID": "TRG01_07",
             "role": "trigger",
             "halfExtents": [
-              195.75,
-              150.0,
-              189.0
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -27583,171 +26364,6 @@
         }
       ],
       "id": "46526769-0731-5d9e-9034-4c2239fbd91b",
-      "children": [
-        "951a5762-5f96-5dfa-a95b-19ccac051250",
-        "08429a72-5a00-5c11-8bf8-5a4945ce5820",
-        "cdb06bb1-2f28-5d1e-959f-30fe14c400ef",
-        "005ab2ec-7817-5e60-a264-4fef3fba892b"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              -202.5
-            ],
-            "scale": [
-              1.215,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "be85d5e3-97af-5983-8487-f57854e4108a",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              202.5
-            ],
-            "scale": [
-              1.215,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "b1e23672-a598-583a-a3d9-723d9cb9ab7e",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -60.75000000000001,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              4.050000000000001
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "6249e82d-595e-56b9-90a2-6c24b56bdf99",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              60.75000000000001,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              4.050000000000001
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "89346b6b-062c-5d7f-bb5c-0232215fa06b",
       "children": [],
       "folder": ""
     },
@@ -27763,9 +26379,9 @@
               587.25
             ],
             "scale": [
-              1,
-              1,
-              1
+              1.215,
+              3.0,
+              1.215
             ],
             "rotationQuaternion": [
               0,
@@ -27776,6 +26392,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -27783,9 +26411,9 @@
             "designID": "TRG01_08",
             "role": "trigger",
             "halfExtents": [
-              60.75000000000001,
-              150,
-              60.75000000000001
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -27803,171 +26431,6 @@
         }
       ],
       "id": "ebef8afd-2e4c-56f6-94c5-d0c43ff9886f",
-      "children": [
-        "be85d5e3-97af-5983-8487-f57854e4108a",
-        "b1e23672-a598-583a-a3d9-723d9cb9ab7e",
-        "6249e82d-595e-56b9-90a2-6c24b56bdf99",
-        "89346b6b-062c-5d7f-bb5c-0232215fa06b"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              -60.75000000000001
-            ],
-            "scale": [
-              2.295,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "25814aad-340f-5fed-b46a-9541979fd092",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              60.75000000000001
-            ],
-            "scale": [
-              2.295,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "9e7ca466-281e-52b4-9b8e-c44fef0ec28e",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -114.75000000000001,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              1.215
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "57e5512f-1bfe-58d5-8c58-d90d93d381a9",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              114.75000000000001,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              1.215
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "1d25120c-7e8b-547a-bb61-e3301e307e8e",
       "children": [],
       "folder": ""
     },
@@ -27983,9 +26446,9 @@
               479.25000000000006
             ],
             "scale": [
-              1,
-              1,
-              1
+              2.2950000000000004,
+              3.0,
+              1.215
             ],
             "rotationQuaternion": [
               0,
@@ -27996,6 +26459,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -28003,9 +26478,9 @@
             "designID": "glass.repeat",
             "role": "trigger",
             "halfExtents": [
-              114.75000000000001,
-              150.0,
-              60.75000000000001
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -28023,171 +26498,6 @@
         }
       ],
       "id": "36205d39-af41-566c-972d-57756d526498",
-      "children": [
-        "25814aad-340f-5fed-b46a-9541979fd092",
-        "9e7ca466-281e-52b4-9b8e-c44fef0ec28e",
-        "57e5512f-1bfe-58d5-8c58-d90d93d381a9",
-        "1d25120c-7e8b-547a-bb61-e3301e307e8e"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              -60.75000000000001
-            ],
-            "scale": [
-              1.215,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "42eb6a09-03a8-574c-9cbb-3eab158cb5a6",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              60.75000000000001
-            ],
-            "scale": [
-              1.215,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "8ef35079-6da6-515b-bf1b-9c52e0443d83",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -60.75000000000001,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              1.215
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "be5658e1-dfab-57c5-ac66-bd6a13db28ca",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              60.75000000000001,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              1.215
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "00acb21d-f9cc-5d28-a783-526f2487fb09",
       "children": [],
       "folder": ""
     },
@@ -28203,9 +26513,9 @@
               587.25
             ],
             "scale": [
-              1,
-              1,
-              1
+              1.215,
+              3.0,
+              1.215
             ],
             "rotationQuaternion": [
               0,
@@ -28216,6 +26526,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -28223,9 +26545,9 @@
             "designID": "glass.repeat.a",
             "role": "trigger",
             "halfExtents": [
-              60.75000000000001,
-              150.0,
-              60.75000000000001
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -28243,171 +26565,6 @@
         }
       ],
       "id": "b4daf6c3-a1cd-52f8-ba45-97444234ef36",
-      "children": [
-        "42eb6a09-03a8-574c-9cbb-3eab158cb5a6",
-        "8ef35079-6da6-515b-bf1b-9c52e0443d83",
-        "be5658e1-dfab-57c5-ac66-bd6a13db28ca",
-        "00acb21d-f9cc-5d28-a783-526f2487fb09"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              -256.5
-            ],
-            "scale": [
-              3.78,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "784bd36e-8e94-504c-8cd9-2c460faab050",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              256.5
-            ],
-            "scale": [
-              3.78,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "cdc8279a-8069-5467-a63b-3441f63a7a48",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -189.0,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              5.13
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "27193e7c-a5f1-5f2b-8d91-bd16d0cd861a",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              189.0,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              5.13
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "d5d05740-6e96-55da-bbf0-c23bd4ea61a8",
       "children": [],
       "folder": ""
     },
@@ -28423,9 +26580,9 @@
               472.50000000000006
             ],
             "scale": [
-              1,
-              1,
-              1
+              3.78,
+              3.0,
+              5.13
             ],
             "rotationQuaternion": [
               0,
@@ -28436,6 +26593,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -28443,9 +26612,9 @@
             "designID": "TRG01_09",
             "role": "trigger",
             "halfExtents": [
-              189.0,
-              150.0,
-              256.5
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -28463,171 +26632,6 @@
         }
       ],
       "id": "f542d6e7-fefa-5f15-919d-5ad1022d41c2",
-      "children": [
-        "784bd36e-8e94-504c-8cd9-2c460faab050",
-        "cdc8279a-8069-5467-a63b-3441f63a7a48",
-        "27193e7c-a5f1-5f2b-8d91-bd16d0cd861a",
-        "d5d05740-6e96-55da-bbf0-c23bd4ea61a8"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              -735.75
-            ],
-            "scale": [
-              2.565,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "a2eb0c36-ba99-5ef6-9b95-dacf6747f438",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              735.75
-            ],
-            "scale": [
-              2.565,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "3bd45723-83ed-5fe3-8cb3-5a3b377ec768",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -128.25,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              14.715000000000002
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "59e00af4-b448-52a6-90e2-161bad837221",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              128.25,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              14.715000000000002
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "8adc4058-e825-56ca-8a57-fc1bd1daa9d1",
       "children": [],
       "folder": ""
     },
@@ -28643,9 +26647,9 @@
               0.0
             ],
             "scale": [
-              1,
-              1,
-              1
+              2.565,
+              3.0,
+              14.715
             ],
             "rotationQuaternion": [
               0,
@@ -28656,6 +26660,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -28663,9 +26679,9 @@
             "designID": "TRG01_13",
             "role": "trigger",
             "halfExtents": [
-              128.25,
-              150.0,
-              735.75
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -28683,171 +26699,6 @@
         }
       ],
       "id": "9940c651-6386-5e91-8c21-1cfaf3588dd5",
-      "children": [
-        "a2eb0c36-ba99-5ef6-9b95-dacf6747f438",
-        "3bd45723-83ed-5fe3-8cb3-5a3b377ec768",
-        "59e00af4-b448-52a6-90e2-161bad837221",
-        "8adc4058-e825-56ca-8a57-fc1bd1daa9d1"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              -27.0
-            ],
-            "scale": [
-              0.54,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "77cbf6e5-1721-5230-aa5a-25a788d6ae2a",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              27.0
-            ],
-            "scale": [
-              0.54,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "b5a088e3-98d3-5b67-a7d4-dd385a7e1c83",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -27.0,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              0.54
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "fa293710-f9a1-59e3-aaa7-6e56a07676e0",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              27.0,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              0.54
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "910632b7-c6cd-5f5a-98fe-4a75aa5af3f3",
       "children": [],
       "folder": ""
     },
@@ -28863,9 +26714,9 @@
               -54.0
             ],
             "scale": [
-              1,
-              1,
-              1
+              0.54,
+              0.4,
+              0.54
             ],
             "rotationQuaternion": [
               0,
@@ -28876,6 +26727,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -28883,9 +26746,9 @@
             "designID": "TRG01_10",
             "role": "trigger",
             "halfExtents": [
-              27.0,
-              20.0,
-              27.0
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -28903,171 +26766,6 @@
         }
       ],
       "id": "894c6d56-2625-5686-a93d-ffebeec6f121",
-      "children": [
-        "77cbf6e5-1721-5230-aa5a-25a788d6ae2a",
-        "b5a088e3-98d3-5b67-a7d4-dd385a7e1c83",
-        "fa293710-f9a1-59e3-aaa7-6e56a07676e0",
-        "910632b7-c6cd-5f5a-98fe-4a75aa5af3f3"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              -256.5
-            ],
-            "scale": [
-              3.78,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "54bbdf08-8911-5441-80e1-8fe2c7aef08a",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              256.5
-            ],
-            "scale": [
-              3.78,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "eb3080a1-7f10-5bf9-bac6-449aad507d71",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -189.0,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              5.13
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "c20e6bdd-a765-50b9-b2f3-ceb8f271af57",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              189.0,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              5.13
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "8ecc5dae-dd84-5787-843d-71b87460d899",
       "children": [],
       "folder": ""
     },
@@ -29083,9 +26781,9 @@
               -67.5
             ],
             "scale": [
-              1,
-              1,
-              1
+              3.78,
+              3.0,
+              5.13
             ],
             "rotationQuaternion": [
               0,
@@ -29096,6 +26794,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -29103,9 +26813,9 @@
             "designID": "TRG01_11",
             "role": "trigger",
             "halfExtents": [
-              189.0,
-              150.0,
-              256.5
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -29123,171 +26833,6 @@
         }
       ],
       "id": "72e8765b-66b0-5cc4-9df8-17a0501bf990",
-      "children": [
-        "54bbdf08-8911-5441-80e1-8fe2c7aef08a",
-        "eb3080a1-7f10-5bf9-bac6-449aad507d71",
-        "c20e6bdd-a765-50b9-b2f3-ceb8f271af57",
-        "8ecc5dae-dd84-5787-843d-71b87460d899"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              -121.50000000000001
-            ],
-            "scale": [
-              2.0250000000000004,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "0595a0ef-cc2e-50f8-b581-ff4188c0a9c7",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              121.50000000000001
-            ],
-            "scale": [
-              2.0250000000000004,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "a647dbb7-0c3f-5718-a832-7fd547148773",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -101.25,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              2.43
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "04acaf6a-178b-5cc1-9106-617eee515287",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              101.25,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              2.43
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "ae2bd404-a208-5e65-ab8d-e61310c0e43e",
       "children": [],
       "folder": ""
     },
@@ -29303,9 +26848,9 @@
               -607.5
             ],
             "scale": [
-              1,
-              1,
-              1
+              2.025,
+              3.0,
+              2.43
             ],
             "rotationQuaternion": [
               0,
@@ -29316,6 +26861,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -29323,9 +26880,9 @@
             "designID": "TRG01_12",
             "role": "trigger",
             "halfExtents": [
-              101.25,
-              150.0,
-              121.50000000000001
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -29343,12 +26900,7 @@
         }
       ],
       "id": "a96ac88e-53b1-587c-bcef-fac473c48486",
-      "children": [
-        "0595a0ef-cc2e-50f8-b581-ff4188c0a9c7",
-        "a647dbb7-0c3f-5718-a832-7fd547148773",
-        "04acaf6a-178b-5cc1-9106-617eee515287",
-        "ae2bd404-a208-5e65-ab8d-e61310c0e43e"
-      ],
+      "children": [],
       "folder": ""
     },
     {
@@ -29602,166 +27154,6 @@
       "folder": ""
     },
     {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0,
-              2,
-              -15.0
-            ],
-            "scale": [
-              0.3,
-              0.02,
-              0.03
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "7b6ff636-a51a-58db-b645-a2c45ff92dd3",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0,
-              2,
-              15.0
-            ],
-            "scale": [
-              0.3,
-              0.02,
-              0.03
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "163ffbb9-e733-5d92-aaf0-d7fbc5a2adaf",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -15.0,
-              2,
-              0
-            ],
-            "scale": [
-              0.03,
-              0.02,
-              0.3
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "ca61e023-80c2-5818-aeb3-6430b7eaa1d1",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              15.0,
-              2,
-              0
-            ],
-            "scale": [
-              0.03,
-              0.02,
-              0.3
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "bef6c1dc-d294-56a1-bb71-60c74061403b",
-      "children": [],
-      "folder": ""
-    },
-    {
       "name": "TRG02_01",
       "components": [
         {
@@ -29773,9 +27165,9 @@
               350
             ],
             "scale": [
-              1,
-              1,
-              1
+              0.3,
+              0.3,
+              0.3
             ],
             "rotationQuaternion": [
               0,
@@ -29786,6 +27178,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -29793,9 +27197,9 @@
             "designID": "TRG02_01",
             "role": "trigger",
             "halfExtents": [
-              15.0,
-              15.0,
-              15.0
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -29813,171 +27217,6 @@
         }
       ],
       "id": "4a4946bf-61a1-5e83-bb43-8fe07839e412",
-      "children": [
-        "7b6ff636-a51a-58db-b645-a2c45ff92dd3",
-        "163ffbb9-e733-5d92-aaf0-d7fbc5a2adaf",
-        "ca61e023-80c2-5818-aeb3-6430b7eaa1d1",
-        "bef6c1dc-d294-56a1-bb71-60c74061403b"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0,
-              2,
-              -15.0
-            ],
-            "scale": [
-              0.3,
-              0.02,
-              0.03
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "c16a81d2-9e6a-5e29-92ee-d71bc68a0134",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0,
-              2,
-              15.0
-            ],
-            "scale": [
-              0.3,
-              0.02,
-              0.03
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "c0fda9fe-9907-5752-a554-7ccb337f7c5b",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -15.0,
-              2,
-              0
-            ],
-            "scale": [
-              0.03,
-              0.02,
-              0.3
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "4100f02f-6caa-5a0a-9d9c-60c9b1ac9101",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              15.0,
-              2,
-              0
-            ],
-            "scale": [
-              0.03,
-              0.02,
-              0.3
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "e742ad97-82e5-55d9-b66d-9df73ab904f1",
       "children": [],
       "folder": ""
     },
@@ -29993,9 +27232,9 @@
               350
             ],
             "scale": [
-              1,
-              1,
-              1
+              0.3,
+              0.3,
+              0.3
             ],
             "rotationQuaternion": [
               0,
@@ -30006,6 +27245,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -30013,9 +27264,9 @@
             "designID": "TRG02_02",
             "role": "trigger",
             "halfExtents": [
-              15.0,
-              15.0,
-              15.0
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -30033,171 +27284,6 @@
         }
       ],
       "id": "1efbf2c1-7497-516f-a2a9-b00a869dda6a",
-      "children": [
-        "c16a81d2-9e6a-5e29-92ee-d71bc68a0134",
-        "c0fda9fe-9907-5752-a554-7ccb337f7c5b",
-        "4100f02f-6caa-5a0a-9d9c-60c9b1ac9101",
-        "e742ad97-82e5-55d9-b66d-9df73ab904f1"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0,
-              2,
-              -15.0
-            ],
-            "scale": [
-              0.3,
-              0.02,
-              0.03
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "5676e4f3-803c-5501-9b64-f2f7f0326ceb",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0,
-              2,
-              15.0
-            ],
-            "scale": [
-              0.3,
-              0.02,
-              0.03
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "dd9a64a9-2d28-568b-a586-71e972ec485b",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -15.0,
-              2,
-              0
-            ],
-            "scale": [
-              0.03,
-              0.02,
-              0.3
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "185a1cff-88c3-59cf-b270-a07d895b8cd2",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              15.0,
-              2,
-              0
-            ],
-            "scale": [
-              0.03,
-              0.02,
-              0.3
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "eae5ac44-bf3d-5c47-b7ad-c6b38b7a973f",
       "children": [],
       "folder": ""
     },
@@ -30213,9 +27299,9 @@
               350
             ],
             "scale": [
-              1,
-              1,
-              1
+              0.3,
+              0.3,
+              0.3
             ],
             "rotationQuaternion": [
               0,
@@ -30226,6 +27312,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -30233,9 +27331,9 @@
             "designID": "TRG02_03",
             "role": "trigger",
             "halfExtents": [
-              15.0,
-              15.0,
-              15.0
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -30253,171 +27351,6 @@
         }
       ],
       "id": "e2539fc2-141e-5254-b4f5-2240075a768b",
-      "children": [
-        "5676e4f3-803c-5501-9b64-f2f7f0326ceb",
-        "dd9a64a9-2d28-568b-a586-71e972ec485b",
-        "185a1cff-88c3-59cf-b270-a07d895b8cd2",
-        "eae5ac44-bf3d-5c47-b7ad-c6b38b7a973f"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0,
-              2,
-              -15.0
-            ],
-            "scale": [
-              0.3,
-              0.02,
-              0.03
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "ff2a8acd-e4ff-5175-b8f5-86f8c7387747",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0,
-              2,
-              15.0
-            ],
-            "scale": [
-              0.3,
-              0.02,
-              0.03
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "672c68b3-19a2-5896-8a16-2130778ccb2d",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -15.0,
-              2,
-              0
-            ],
-            "scale": [
-              0.03,
-              0.02,
-              0.3
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "b80f301e-da39-5424-bffd-8a7c96e964d5",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              15.0,
-              2,
-              0
-            ],
-            "scale": [
-              0.03,
-              0.02,
-              0.3
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "799f0513-1dfa-5b5d-90b3-0ed164e013cd",
       "children": [],
       "folder": ""
     },
@@ -30433,9 +27366,9 @@
               350
             ],
             "scale": [
-              1,
-              1,
-              1
+              0.3,
+              0.3,
+              0.3
             ],
             "rotationQuaternion": [
               0,
@@ -30446,6 +27379,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -30453,9 +27398,9 @@
             "designID": "TRG02_04",
             "role": "trigger",
             "halfExtents": [
-              15.0,
-              15.0,
-              15.0
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -30473,171 +27418,6 @@
         }
       ],
       "id": "b92859bd-62fb-5493-9f39-8644b375dd29",
-      "children": [
-        "ff2a8acd-e4ff-5175-b8f5-86f8c7387747",
-        "672c68b3-19a2-5896-8a16-2130778ccb2d",
-        "b80f301e-da39-5424-bffd-8a7c96e964d5",
-        "799f0513-1dfa-5b5d-90b3-0ed164e013cd"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0,
-              2,
-              -15.0
-            ],
-            "scale": [
-              0.3,
-              0.02,
-              0.03
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "5073520a-7cbe-5b85-93e7-9a8018972595",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0,
-              2,
-              15.0
-            ],
-            "scale": [
-              0.3,
-              0.02,
-              0.03
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "c569ec19-b688-582e-9c61-f2ac8b673881",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -15.0,
-              2,
-              0
-            ],
-            "scale": [
-              0.03,
-              0.02,
-              0.3
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "7f24a838-3fe0-5779-a38f-373d30ae68e4",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              15.0,
-              2,
-              0
-            ],
-            "scale": [
-              0.03,
-              0.02,
-              0.3
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "b3c30843-c0e7-5b2e-9640-93f2fa0da2b6",
       "children": [],
       "folder": ""
     },
@@ -30653,9 +27433,9 @@
               350
             ],
             "scale": [
-              1,
-              1,
-              1
+              0.3,
+              0.3,
+              0.3
             ],
             "rotationQuaternion": [
               0,
@@ -30666,6 +27446,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -30673,9 +27465,9 @@
             "designID": "TRG02_05",
             "role": "trigger",
             "halfExtents": [
-              15.0,
-              15.0,
-              15.0
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -30693,171 +27485,6 @@
         }
       ],
       "id": "60bdfada-d46d-5989-9c43-9778c02db417",
-      "children": [
-        "5073520a-7cbe-5b85-93e7-9a8018972595",
-        "c569ec19-b688-582e-9c61-f2ac8b673881",
-        "7f24a838-3fe0-5779-a38f-373d30ae68e4",
-        "b3c30843-c0e7-5b2e-9640-93f2fa0da2b6"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0,
-              2,
-              -15.0
-            ],
-            "scale": [
-              0.3,
-              0.02,
-              0.03
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "dfd01d36-d299-5c4c-9325-a6bc85d725d6",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0,
-              2,
-              15.0
-            ],
-            "scale": [
-              0.3,
-              0.02,
-              0.03
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "f991d1b1-68a6-5f3c-94e1-8ce04273bd06",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -15.0,
-              2,
-              0
-            ],
-            "scale": [
-              0.03,
-              0.02,
-              0.3
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "37e03d87-6d78-5ffc-ab19-7c9fc0601c9b",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              15.0,
-              2,
-              0
-            ],
-            "scale": [
-              0.03,
-              0.02,
-              0.3
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "899c2269-c59d-5c3c-9283-3475f4127597",
       "children": [],
       "folder": ""
     },
@@ -30873,9 +27500,9 @@
               350
             ],
             "scale": [
-              1,
-              1,
-              1
+              0.3,
+              0.3,
+              0.3
             ],
             "rotationQuaternion": [
               0,
@@ -30886,6 +27513,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -30893,9 +27532,9 @@
             "designID": "TRG02_06",
             "role": "trigger",
             "halfExtents": [
-              15.0,
-              15.0,
-              15.0
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -30913,171 +27552,6 @@
         }
       ],
       "id": "4fc04462-59ce-5e39-a63d-26dee9ed8635",
-      "children": [
-        "dfd01d36-d299-5c4c-9325-a6bc85d725d6",
-        "f991d1b1-68a6-5f3c-94e1-8ce04273bd06",
-        "37e03d87-6d78-5ffc-ab19-7c9fc0601c9b",
-        "899c2269-c59d-5c3c-9283-3475f4127597"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0,
-              2,
-              -15.0
-            ],
-            "scale": [
-              0.3,
-              0.02,
-              0.03
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "797fa54a-405d-595f-929e-542255f0cae4",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0,
-              2,
-              15.0
-            ],
-            "scale": [
-              0.3,
-              0.02,
-              0.03
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "2ab5d752-995c-5ffe-818d-65ab43e35d39",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -15.0,
-              2,
-              0
-            ],
-            "scale": [
-              0.03,
-              0.02,
-              0.3
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "de9b6fd9-3d71-5424-882c-71afb050368e",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              15.0,
-              2,
-              0
-            ],
-            "scale": [
-              0.03,
-              0.02,
-              0.3
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "e5565f29-127e-5720-b2eb-3a4a09f39622",
       "children": [],
       "folder": ""
     },
@@ -31093,9 +27567,9 @@
               350
             ],
             "scale": [
-              1,
-              1,
-              1
+              0.3,
+              0.3,
+              0.3
             ],
             "rotationQuaternion": [
               0,
@@ -31106,6 +27580,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -31113,9 +27599,9 @@
             "designID": "TRG02_11",
             "role": "trigger",
             "halfExtents": [
-              15.0,
-              15.0,
-              15.0
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -31133,171 +27619,6 @@
         }
       ],
       "id": "cd2ac810-10e5-5ac6-bcd5-18a4ebfeaafa",
-      "children": [
-        "797fa54a-405d-595f-929e-542255f0cae4",
-        "2ab5d752-995c-5ffe-818d-65ab43e35d39",
-        "de9b6fd9-3d71-5424-882c-71afb050368e",
-        "e5565f29-127e-5720-b2eb-3a4a09f39622"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0,
-              2,
-              -15.0
-            ],
-            "scale": [
-              0.3,
-              0.02,
-              0.03
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "ffb69e6b-831c-52a9-a3c6-11a1ace7babd",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0,
-              2,
-              15.0
-            ],
-            "scale": [
-              0.3,
-              0.02,
-              0.03
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "34c78aa6-0fb9-5146-b985-c804715a6e2a",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -15.0,
-              2,
-              0
-            ],
-            "scale": [
-              0.03,
-              0.02,
-              0.3
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "f7e6fe89-e02d-5d09-b39a-7f469290b870",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              15.0,
-              2,
-              0
-            ],
-            "scale": [
-              0.03,
-              0.02,
-              0.3
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "49f2efd7-042d-5541-a2d3-4c09386799a6",
       "children": [],
       "folder": ""
     },
@@ -31313,9 +27634,9 @@
               350
             ],
             "scale": [
-              1,
-              1,
-              1
+              0.3,
+              0.3,
+              0.3
             ],
             "rotationQuaternion": [
               0,
@@ -31326,6 +27647,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -31333,9 +27666,9 @@
             "designID": "TRG02_07",
             "role": "trigger",
             "halfExtents": [
-              15.0,
-              15.0,
-              15.0
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -31353,171 +27686,6 @@
         }
       ],
       "id": "c8f35355-517e-5ed7-99a7-184b52f87e30",
-      "children": [
-        "ffb69e6b-831c-52a9-a3c6-11a1ace7babd",
-        "34c78aa6-0fb9-5146-b985-c804715a6e2a",
-        "f7e6fe89-e02d-5d09-b39a-7f469290b870",
-        "49f2efd7-042d-5541-a2d3-4c09386799a6"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0,
-              2,
-              -15.0
-            ],
-            "scale": [
-              0.3,
-              0.02,
-              0.03
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "49eb3d16-9f8c-572f-9124-6533c86d98e1",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0,
-              2,
-              15.0
-            ],
-            "scale": [
-              0.3,
-              0.02,
-              0.03
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "ead13113-73c2-5662-a9b1-09eaee9df0a5",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -15.0,
-              2,
-              0
-            ],
-            "scale": [
-              0.03,
-              0.02,
-              0.3
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "7cf6c331-851c-58ae-a77e-d77f189564b0",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              15.0,
-              2,
-              0
-            ],
-            "scale": [
-              0.03,
-              0.02,
-              0.3
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "5b762d32-e666-514a-90d8-6c84928c16b2",
       "children": [],
       "folder": ""
     },
@@ -31533,9 +27701,9 @@
               350
             ],
             "scale": [
-              1,
-              1,
-              1
+              0.3,
+              0.3,
+              0.3
             ],
             "rotationQuaternion": [
               0,
@@ -31546,6 +27714,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -31553,9 +27733,9 @@
             "designID": "TRG02_08",
             "role": "trigger",
             "halfExtents": [
-              15.0,
-              15.0,
-              15.0
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -31573,171 +27753,6 @@
         }
       ],
       "id": "ac4b7155-2572-5603-9200-211b954a1b9d",
-      "children": [
-        "49eb3d16-9f8c-572f-9124-6533c86d98e1",
-        "ead13113-73c2-5662-a9b1-09eaee9df0a5",
-        "7cf6c331-851c-58ae-a77e-d77f189564b0",
-        "5b762d32-e666-514a-90d8-6c84928c16b2"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0,
-              2,
-              -15.0
-            ],
-            "scale": [
-              0.3,
-              0.02,
-              0.03
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "d5524457-b896-5294-8c91-8c23d9e6b693",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0,
-              2,
-              15.0
-            ],
-            "scale": [
-              0.3,
-              0.02,
-              0.03
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "dbf9c0d5-61ac-5f02-a232-eb179d40449b",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -15.0,
-              2,
-              0
-            ],
-            "scale": [
-              0.03,
-              0.02,
-              0.3
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "19f4ccde-10de-5fb6-96ea-8e76488b3d43",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              15.0,
-              2,
-              0
-            ],
-            "scale": [
-              0.03,
-              0.02,
-              0.3
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "9c1cd2e5-b9c8-525f-b4c0-a515a0f1a497",
       "children": [],
       "folder": ""
     },
@@ -31753,9 +27768,9 @@
               350
             ],
             "scale": [
-              1,
-              1,
-              1
+              0.3,
+              0.3,
+              0.3
             ],
             "rotationQuaternion": [
               0,
@@ -31766,6 +27781,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -31773,9 +27800,9 @@
             "designID": "TRG02_09",
             "role": "trigger",
             "halfExtents": [
-              15.0,
-              15.0,
-              15.0
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -31793,171 +27820,6 @@
         }
       ],
       "id": "878cda5f-35fc-559e-82cd-b9adcc6f66a0",
-      "children": [
-        "d5524457-b896-5294-8c91-8c23d9e6b693",
-        "dbf9c0d5-61ac-5f02-a232-eb179d40449b",
-        "19f4ccde-10de-5fb6-96ea-8e76488b3d43",
-        "9c1cd2e5-b9c8-525f-b4c0-a515a0f1a497"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0,
-              2,
-              -15.0
-            ],
-            "scale": [
-              0.3,
-              0.02,
-              0.03
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "9559e605-8f17-5355-8707-58cc2e12b624",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0,
-              2,
-              15.0
-            ],
-            "scale": [
-              0.3,
-              0.02,
-              0.03
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "5175ca4a-1a98-5188-b8d3-151fb24c2cfa",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -15.0,
-              2,
-              0
-            ],
-            "scale": [
-              0.03,
-              0.02,
-              0.3
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "a5e27738-c057-5cbe-a26e-238f5d24ad3f",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              15.0,
-              2,
-              0
-            ],
-            "scale": [
-              0.03,
-              0.02,
-              0.3
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "73f076a3-46f4-5b2e-a785-6962e81f0b24",
       "children": [],
       "folder": ""
     },
@@ -31973,9 +27835,9 @@
               350
             ],
             "scale": [
-              1,
-              1,
-              1
+              0.3,
+              0.3,
+              0.3
             ],
             "rotationQuaternion": [
               0,
@@ -31986,6 +27848,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -31993,9 +27867,9 @@
             "designID": "TRG02_10",
             "role": "trigger",
             "halfExtents": [
-              15.0,
-              15.0,
-              15.0
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -32013,12 +27887,7 @@
         }
       ],
       "id": "11242aeb-4e3a-5a64-8600-8a78f8d83582",
-      "children": [
-        "9559e605-8f17-5355-8707-58cc2e12b624",
-        "5175ca4a-1a98-5188-b8d3-151fb24c2cfa",
-        "a5e27738-c057-5cbe-a26e-238f5d24ad3f",
-        "73f076a3-46f4-5b2e-a785-6962e81f0b24"
-      ],
+      "children": [],
       "folder": ""
     },
     {
@@ -36144,166 +32013,6 @@
       ]
     },
     {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              -60.75000000000001
-            ],
-            "scale": [
-              2.295,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "b55d02f3-e036-599c-b689-bcc1f99ea93b",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              60.75000000000001
-            ],
-            "scale": [
-              2.295,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "ea31ce90-9977-5790-9a9f-4e87264e7efc",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -114.75000000000001,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              1.215
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "7f63b8ac-1f7a-5e43-97a4-a2bb6d6fdf37",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              114.75000000000001,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              1.215
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "9b699224-0347-5b04-993f-bb037b7f3288",
-      "children": [],
-      "folder": ""
-    },
-    {
       "name": "glass.first.b",
       "components": [
         {
@@ -36315,9 +32024,9 @@
               479.25000000000006
             ],
             "scale": [
-              1,
-              1,
-              1
+              2.2950000000000004,
+              3.0,
+              1.215
             ],
             "rotationQuaternion": [
               0,
@@ -36328,6 +32037,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -36335,9 +32056,9 @@
             "designID": "glass.first.b",
             "role": "trigger",
             "halfExtents": [
-              114.75000000000001,
-              150.0,
-              60.75000000000001
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -36355,171 +32076,6 @@
         }
       ],
       "id": "b4fb3004-bce3-5487-bd5f-0919ea2397eb",
-      "children": [
-        "b55d02f3-e036-599c-b689-bcc1f99ea93b",
-        "ea31ce90-9977-5790-9a9f-4e87264e7efc",
-        "7f63b8ac-1f7a-5e43-97a4-a2bb6d6fdf37",
-        "9b699224-0347-5b04-993f-bb037b7f3288"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              -64.80000000000001
-            ],
-            "scale": [
-              1.215,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "6eccdbdb-44fa-5ef3-9aeb-e56a5fa1e248",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              64.80000000000001
-            ],
-            "scale": [
-              1.215,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "3c211541-0ac4-5636-83d0-1d3e28666f85",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -60.75000000000001,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              1.296
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "6fc3bf57-a3ed-55cc-af62-808bf95e78a1",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              60.75000000000001,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              1.296
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "5e11fe2b-e992-5515-be17-dbb5f8d7cb7f",
       "children": [],
       "folder": ""
     },
@@ -36535,9 +32091,9 @@
               673.6500000000001
             ],
             "scale": [
-              1,
-              1,
-              1
+              1.215,
+              3.0,
+              1.2960000000000003
             ],
             "rotationQuaternion": [
               0,
@@ -36548,6 +32104,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -36555,9 +32123,9 @@
             "designID": "glass.first.c",
             "role": "trigger",
             "halfExtents": [
-              60.75000000000001,
-              150,
-              64.80000000000001
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -36575,171 +32143,6 @@
         }
       ],
       "id": "8f1cbf5d-2af4-5bf9-9baf-f86822060ce3",
-      "children": [
-        "6eccdbdb-44fa-5ef3-9aeb-e56a5fa1e248",
-        "3c211541-0ac4-5636-83d0-1d3e28666f85",
-        "6fc3bf57-a3ed-55cc-af62-808bf95e78a1",
-        "5e11fe2b-e992-5515-be17-dbb5f8d7cb7f"
-      ],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              -64.80000000000001
-            ],
-            "scale": [
-              1.215,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "3c764797-cd0b-5820-b459-b07bc1e3d1c1",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              2,
-              64.80000000000001
-            ],
-            "scale": [
-              1.215,
-              0.02,
-              0.0405
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "b31d639b-5e5e-5fab-afb6-634a0ff54766",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -60.75000000000001,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              1.296
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "9679594e-ba49-56cb-986f-4c87528a3bea",
-      "children": [],
-      "folder": ""
-    },
-    {
-      "name": "Editor trigger outline (hidden in Play)",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              60.75000000000001,
-              2,
-              0.0
-            ],
-            "scale": [
-              0.0405,
-              0.02,
-              1.296
-            ],
-            "rotationQuaternion": [
-              0,
-              0,
-              0,
-              1
-            ]
-          }
-        },
-        {
-          "type": "StaticMeshComponent",
-          "fields": {
-            "mesh": {
-              "path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
-            },
-            "material": {
-              "path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-            }
-          }
-        }
-      ],
-      "id": "b40f88b9-082a-5644-84cb-e163484fab02",
       "children": [],
       "folder": ""
     },
@@ -36755,9 +32158,9 @@
               673.6500000000001
             ],
             "scale": [
-              1,
-              1,
-              1
+              1.215,
+              3.0,
+              1.2960000000000003
             ],
             "rotationQuaternion": [
               0,
@@ -36768,6 +32171,18 @@
           }
         },
         {
+          "type": "PrototypeTriggerVolumeComponent",
+          "fields": {
+            "previewEnabled": true,
+            "mesh": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+            },
+            "material": {
+              "path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+            }
+          }
+        },
+        {
           "type": "PrototypePlacementComponent",
           "fields": {
             "kind": 1,
@@ -36775,9 +32190,9 @@
             "designID": "glass.repeat.c",
             "role": "trigger",
             "halfExtents": [
-              60.75000000000001,
-              150,
-              64.80000000000001
+              50,
+              50,
+              50
             ],
             "color": [
               0.35,
@@ -36795,12 +32210,7 @@
         }
       ],
       "id": "32ce4f1f-4089-5f43-b02c-ca2cd28c5c7f",
-      "children": [
-        "3c764797-cd0b-5820-b459-b07bc1e3d1c1",
-        "b31d639b-5e5e-5fab-afb6-634a0ff54766",
-        "9679594e-ba49-56cb-986f-4c87528a3bea",
-        "b40f88b9-082a-5644-84cb-e163484fab02"
-      ],
+      "children": [],
       "folder": ""
     },
     {

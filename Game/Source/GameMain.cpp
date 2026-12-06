@@ -18,6 +18,7 @@
 #include "BabyDoll/LevelScenarioReviewTests.h"
 #include "BabyDoll/LevelScenarioGuideTests.h"
 #include "BabyDoll/GamePlayWindowTests.h"
+#include "BabyDoll/TriggerAuthoringTests.h"
 
 #include <string>
 #include <string_view>
@@ -35,6 +36,7 @@ namespace
 
 int wmain(int argc, wchar_t* argv[])
 {
+	bool triggerAuthoringTest=false;
 	bool scenarioB1Review=false,scenarioGuide=false,scenarioReview=false,scenarioTest=false,scenarioNetTest=false,scenarioFlow=false,scenarioFirstFloor=false,scenarioEditTest=false;
 	bool testPrototype = false, testPrototypeNet = false;
 	bool runEditor = false;
@@ -49,6 +51,7 @@ int wmain(int argc, wchar_t* argv[])
 	{
 		const std::wstring_view argument(argv[index]);
 		if (argument == L"--windowed") startFullscreen = false;
+		if (argument == L"--trigger-authoring-test") triggerAuthoringTest=true;
 		if (argument == L"--babydoll-window-test") windowTest = true;
 		if (argument == L"--contents" || argument == L"--babydoll-editor" || argument == L"--export-prototype-map"
 			|| argument == L"--babydoll-scene-test" || argument == L"--babydoll-gallery-export-test"
@@ -127,6 +130,7 @@ int wmain(int argc, wchar_t* argv[])
 	}
 
 	Engine engine(stockLevelReview ? nullptr : &RegisterGameComponentTypes);
+	if(triggerAuthoringTest){try{TriggerAuthoringTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(windowTest){try{GamePlayWindowTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(scenarioGuide){try{LevelScenarioGuideTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(scenarioReview){try{LevelScenarioReviewTests tests(scenarioB1Review);return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}

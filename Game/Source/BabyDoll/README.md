@@ -151,3 +151,16 @@ Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-net-test --net-join=12
 - 유인 도구를 놓을 위치는 `doll.bait` 배치로 분리했다. 탈출 통로에서 떨어진 창고 안쪽을 가리킨다. 테스트도 같은 배치를 읽는다. 아트/기획에서 루트 위치를 수정할 수 있다.
 - 경보는 문서의 강제 소음으로 유인 소리보다 우선한다. 장치 창을 닫아도 경보의 실제 발생 장치를 유지한다. 방화셔터의 `triggerTarget`에는 소속 방의 designID를 저장해, 경보 반응 중 관계없는 옆 방 셔터가 크리처 이동을 붙잡지 않게 한다.
 - 이번 검증 로그는 `Intermediate/B1Usability*.log`다. 출구 직선 여유 공간, 일반 교대 입력의 출구 왕복, 닫힌 문 차단, 기존 은신 기능과 장치별 준비 안내를 검사한다. 연속 진행 검사는 제어실↔진열대 창고↔동력제어실 및 인형창고의 명시적 통로 사용을 포함해 최대 125단계다. `B1GuideNextAction.png`/`B1GuideSecurityReady.png`는 실제 ImGui draw data의 배치 미리보기이며, `B1Readable_6.png`는 열린 창고 출입구의 네이티브 장면 캡처다.
+
+
+### Map_Prototype 트리거 편집
+
+- 편집 화면의 **BabyDoll 트리거 표시 (F7)** 창에서 프레임 표시와 전체/1층/지하 필터를 선택한다. 초록 프레임은 실제 진입 영역, 주황은 이벤트 연결 표식, 회색은 비활성 트리거다. 이벤트 표식은 기본적으로 숨기며 **이벤트형도 표시**를 켜서 확인한다. 지하의 이벤트형 트리거를 볼 때 이 옵션을 켠다.
+- 프레임을 클릭하거나 Hierarchy에서 `TRG01_`/`TRG02_` 개체를 선택한다. 기존 선택 윤곽선과 F로 초점 맞추기를 그대로 사용한다. Inspector의 `PrototypeTriggerVolumeComponent`를 펼치면 ID, 중심 위치, 전체 크기, 발동 시점/대상/횟수, 활성화, 한 번만 실행 여부를 확인·수정할 수 있다.
+- 위치는 기존 Transform 이동 조작 또는 **중심 위치 (로컬 cm)** 로 수정한다. 영역 크기는 **전체 크기**의 X/Y/Z 또는 기존 Transform 배율로 바꾼다. 전체 크기는 반지름이 아닌 각 축의 길이다. 위치와 크기를 바꾸면 프레임과 실제 판정이 함께 바뀐다. 맵의 트리거는 루트 개체다. 부모를 추가할 경우 위치/크기 값은 부모 좌표계 기준이며 부모 배율도 최종 영역에 적용된다.
+- 선택한 컴포넌트가 Inspector에 펼쳐져 있으면 F7 창에 조건과 동작의 전체 설명을 줄바꿈해 표시한다. 조건은 모두 충족해야 하는 AND이며 실행 동작은 위에서부터 순서대로다. 알려진 명령과 대상은 한국어로 풀어 쓰고 원문 코드를 함께 보존한다. **조건 코드 편집**과 **실행 코드 편집** 목록에서 한 항목씩 수정하고 Enter로 적용한다. 목록의 추가/삭제 조작도 기존 Inspector를 사용한다. 발동 이벤트 코드와 대상/연결 ID도 수정할 수 있다. 원문 DSL 정의는 `LevelScenarioRuntime.h`의 조건/명령 처리와 기존 트리거 항목을 참고한다.
+- `enter`는 플레이어의 실제 영역 진입을 검사한다. `start`, `readClose`, `close`, `signal` 등은 지정 이벤트와 대상/신호가 일치할 때 실행된다. **이벤트형 표식의 위치/크기를 바꾸어도 발동 범위가 생기지 않는다.** 프레임/정보 창에서도 이 차이를 표시한다.
+- Ctrl+Z/Y, Ctrl+S와 기존 맵 열기/저장, Play 복사를 재사용한다. 프레임과 편집 안내는 Play에서 숨긴다. 표시 필터는 편집 세션용이며 트리거 활성 상태를 바꾸지 않는다. 개별 프레임 표시 설정은 저장된다.
+- Game 소유 `PrototypeTriggerVolumeComponent`가 기존 StaticMesh 선택/윤곽선/Inspector 기능을 사용한다. 각 트리거의 기존 halfExtents를 50cm로 정규화하고 동일한 실제 크기를 Transform 배율에 보존했다. 직접 halfExtents를 고치지 말고 전체 크기 또는 Transform 배율을 사용한다. 보조 메시/머티리얼은 `Game/Content/BabyDoll/TriggerAuthoring`의 공용 자산이며 일반 트리거 편집에서 교체하지 않는다. 기존의 선택하기 어려운 4개 선 자식 대신 루트 프레임 하나를 사용한다.
+- `Tools/InstallTriggerAuthoring.py`는 현재 맵에 편집 컴포넌트와 공용 자산을 설치하는 멱등 도구다. 원본 문서를 다시 가져오지 않는다. 전체 가져오기 도구도 마지막 단계에서 같은 설치를 적용한다. 일반 기획 작업에서는 설치/가져오기 도구를 반복 실행할 필요가 없다.
+- 검증 명령: `Binaries/v143/x64/Release/SeonEngine.exe --trigger-authoring-test`. 실제 Map_Prototype의 임시 사본에서 네이티브 선택/Inspector, 프레임 경계, 크기·위치·조건·동작 수정, 빈 목록 항목 추가, Undo/Redo, 저장/재열기, Play의 실제 판정과 Stop 복원을 확인한다. 원본 맵을 검사 중 덮어쓰지 않는다. `Intermediate/TriggerAuthoringTest.log`, `TriggerAuthoringBuild.log`, `TriggerAuthoringEdit.log`, `TriggerAuthoringFlow.log`에 결과를 기록했다. 연속 진행 검사는 1층부터 지하 엔딩까지 125단계를 통과했다. `TriggerAuthoring_Frame.rgba`는 네이티브 프레임 렌더 출력, `TriggerAuthoring_Info.json`은 임시 편집 데이터로 선택한 정보 창의 실제 ImGui draw data다. 이 검사는 OS 마우스/키보드의 직접 손조작을 대체하지 않는다.

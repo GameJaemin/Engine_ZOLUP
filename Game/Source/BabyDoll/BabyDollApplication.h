@@ -103,6 +103,7 @@ class BabyDollApplication final : public IApplication
 	friend struct LevelScenarioFlowTests;
 	friend struct LevelScenarioReviewTests;
 	friend struct LevelScenarioGuideTests;
+	friend struct TriggerAuthoringTests;
 public:
 	// 게임 규칙의 고정 시뮬레이션 간격이다. 온라인 두 PC도 이 틱 단위로 맞춘다.
 	static constexpr float SimulationStep = 1.0f / 120.0f;

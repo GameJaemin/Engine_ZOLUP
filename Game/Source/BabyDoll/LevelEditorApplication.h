@@ -4,6 +4,7 @@
 #include "PrototypeMapComponent.h"
 #include "PrototypeMapViewport.h"
 #include "GamePlayWindow.h"
+#include "TriggerAuthoring.h"
 
 // Game-side composition of the stock editor and its original Play toolbar.
 class LevelEditorApplication final : public IApplication
@@ -34,6 +35,7 @@ class LevelEditorApplication final : public IApplication
 			LevelEditorPlay::active->RouteEditorInput(input);
 		}
 		editor.OnUpdate(input, dt);
+		TriggerAuthoring::RefreshAll();
 		// Toolbar requests may have destroyed the previous Play World.
 		if (PrototypeMap::active)
 		{
@@ -46,6 +48,7 @@ class LevelEditorApplication final : public IApplication
 		if (startFullscreen && !displayInitialized) { displayInitialized = display.Enter(); }
 		if (ImGui::IsKeyPressed(ImGuiKey_F11, false)) { display.Toggle(); startFullscreen=false; displayInitialized=true; }
 		editor.OnGui();
+		TriggerAuthoring::DrawPanel();
 		if (PrototypeMap::active)
 		{
 			PrototypeMap::active->Advance();

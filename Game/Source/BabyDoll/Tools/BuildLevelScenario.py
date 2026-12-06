@@ -19,11 +19,7 @@ def add(key,name,xyz,size=(40,40,40),kind=1,behavior=0,role='',collision=False,*
   vid=uid(key+'/visual');obj['childObjectIDs']=[vid]
   objects.append(dict(objectID=vid,name='Art (replaceable)',childObjectIDs=[],components=[dict(type='TransformComponent',fields=dict(position=[0,-10,0] if kind==11 else [0,0,0],rotation=[0,0,0,1],scale=[size[0]/100,(20 if kind==11 else size[1])/100,size[2]/100])),dict(type='StaticMeshComponent',fields=dict(mesh={'path':'Game/Content/BabyDoll/Geometry/Box.gltf|#0'},material={'path':'Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json'}))]))
  if role=='trigger':
-  # Ordinary mesh children give the stock editor selectable volume outlines.
-  # Runtime hides this root; no editor or renderer extension is required.
-  for n,(center,extent) in enumerate([([0,2,-size[2]/2],[size[0],2,3]),([0,2,size[2]/2],[size[0],2,3]),([-size[0]/2,2,0],[3,2,size[2]]),([size[0]/2,2,0],[3,2,size[2]])]):
-   vid=uid(key+f'/outline{n}');obj['childObjectIDs'].append(vid)
-   objects.append(dict(objectID=vid,name='Editor trigger outline (hidden in Play)',childObjectIDs=[],components=[dict(type='TransformComponent',fields=dict(position=center,rotation=[0,0,0,1],scale=[v/100 for v in extent])),dict(type='StaticMeshComponent',fields=dict(mesh={'path':'Game/Content/BabyDoll/Geometry/Box.gltf|#0'},material={'path':'Game/Content/BabyDoll/Materials/Map_Prototype/Surface_0.material.json'}))]))
+  obj['components'].insert(1,dict(type='PrototypeTriggerVolumeComponent',fields=dict(previewEnabled=True)))
  objects.append(obj);entries[key]=obj;return obj
 
 def trigger(key,xyz,size,event,actions,target='',condition='',once=True):
@@ -297,6 +293,8 @@ def build():
  apply_presentation(data)
  from ApplyBasementPresentation import apply as apply_basement_presentation
  apply_basement_presentation(data)
+ from InstallTriggerAuthoring import apply as install_trigger_authoring, assets as trigger_preview_assets
+ trigger_preview_assets();install_trigger_authoring(data)
  MAP.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
  (CONTENT/'ImportReport.json').write_text(json.dumps(dict(version=1,sourceCoordinates='cm; HTML Y -> -Z',floorHeights=[-1800,-1280,-640,0],objects=len(data['objects']),placements=sum(any(c['type']=='PrototypePlacementComponent' for c in o['components']) for o in data['objects']),unresolvedArt='All Art (replaceable) children are placeholders; visualAsset is the supported model/prefab replacement slot.'),ensure_ascii=False,indent=2),encoding='utf-8')
  print('Imported placements',len(entries),'native objects',len(objects))
