@@ -175,6 +175,8 @@
     <ClInclude Include="Engine\Source\Physics\CollisionProfile.h" />
     <ClInclude Include="Engine\Source\Physics\OverlapInfo.h" />
     <ClInclude Include="Engine\Source\Physics\HitInfo.h" />
+    <ClInclude Include="Engine\Source\Physics\RaycastHit.h" />
+    <ClInclude Include="Engine\Source\Physics\OverlapResult.h" />
     <ClInclude Include="Engine\Source\Physics\JoltBroadPhaseLayers.h" />
     <ClInclude Include="Engine\Source\Physics\JoltObjectLayers.h" />
     <ClInclude Include="Engine\Source\Physics\JoltPhysicsScene.h" />

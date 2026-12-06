@@ -2,11 +2,15 @@
 
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector3.h"
+#include "CollisionChannel.h"
+#include "OverlapResult.h"
+#include "RaycastHit.h"
 
 #include <cstdint>
 #include <memory>
 #include <optional>
 #include <variant>
+#include <vector>
 
 class ColliderComponent;
 struct JoltPhysicsSceneState;
@@ -158,6 +162,28 @@ public:
 	 */
 	std::optional<PhysicsMoveResult> MoveBody(PhysicsBodyID bodyID, const PhysicsBodyPose& start,
 		const Vector3& velocityCmPerSecond, float deltaTime, const PhysicsMoveSettings& settings);
+
+	/**
+	 * startCm에서 endCm까지 선을 그어 channel에 대한 응답이 Block인 콜라이더 중 가장 가까운 것을 찾는다.
+	 * ignoredGameObject의 콜라이더는 건너뛴다. 맞은 것이 없거나 입력이 유효하지 않거나 두 점이 같으면 nullopt다.
+	 * 호출 시점의 바디 위치를 본다. Transform만 옮긴 정적 콜라이더는 다음 Update에서 바디에 반영된다.
+	 */
+	std::optional<RaycastHit> Raycast(const Vector3& startCm, const Vector3& endCm, CollisionChannel channel, const GameObject* ignoredGameObject = nullptr) const;
+
+	/**
+	 * start의 배치에 놓은 모양을 회전은 그대로 둔 채 원점이 endCm에 올 때까지 밀어, channel에 대한 응답이 Block인 콜라이더 중 가장 먼저 닿는 것을 찾는다.
+	 * ignoredGameObject의 콜라이더는 건너뛴다. 닿은 것이 없거나 입력이 유효하지 않거나 두 위치가 같으면 nullopt다.
+	 * 처음부터 겹친 콜라이더는 더 파고드는 방향으로 밀 때만 거리 0으로 맞는다.
+	 * 호출 시점의 바디 위치를 본다. Transform만 옮긴 정적 콜라이더는 다음 Update에서 바디에 반영된다.
+	 */
+	std::optional<RaycastHit> SweepShape(const PhysicsBodySettings& start, const Vector3& endCm, CollisionChannel channel, const GameObject* ignoredGameObject = nullptr) const;
+
+	/**
+	 * settings의 배치와 모양에 겹친 콜라이더 중 channel에 대한 응답이 Overlap이나 Block인 것의 소유 객체를 모은다. 객체마다 하나다.
+	 * ignoredGameObject의 콜라이더는 건너뛴다. 겹친 것이 없거나 입력이 유효하지 않으면 빈 목록이다.
+	 * 호출 시점의 바디 위치를 본다. Transform만 옮긴 정적 콜라이더는 다음 Update에서 바디에 반영된다.
+	 */
+	std::vector<OverlapResult> OverlapShape(const PhysicsBodySettings& settings, CollisionChannel channel, const GameObject* ignoredGameObject = nullptr) const;
 
 	/** 바디에 적용하는 중력 가속도(cm/s^2)다. */
 	Vector3 GetGravity() const;

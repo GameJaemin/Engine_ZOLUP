@@ -627,6 +627,12 @@
     <ClInclude Include="Engine\Source\Physics\HitInfo.h">
       <Filter>Engine\Source\Physics</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\Physics\RaycastHit.h">
+      <Filter>Engine\Source\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Physics\OverlapResult.h">
+      <Filter>Engine\Source\Physics</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\Physics\JoltBroadPhaseLayers.h">
       <Filter>Engine\Source\Physics</Filter>
     </ClInclude>

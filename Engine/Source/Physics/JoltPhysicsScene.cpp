@@ -11,16 +11,24 @@
 #include <Jolt/Core/TempAllocator.h>
 #include <Jolt/Physics/Body/Body.h>
 #include <Jolt/Physics/Body/BodyCreationSettings.h>
+#include <Jolt/Physics/Body/BodyFilter.h>
 #include <Jolt/Physics/Body/BodyID.h>
 #include <Jolt/Physics/Body/BodyInterface.h>
+#include <Jolt/Physics/Body/BodyLock.h>
 #include <Jolt/Physics/Character/CharacterVirtual.h>
 #include <Jolt/Physics/Collision/BroadPhase/ObjectVsBroadPhaseLayerFilterTable.h>
+#include <Jolt/Physics/Collision/CastResult.h>
+#include <Jolt/Physics/Collision/CollideShape.h>
+#include <Jolt/Physics/Collision/CollisionCollectorImpl.h>
 #include <Jolt/Physics/Collision/ContactListener.h>
+#include <Jolt/Physics/Collision/NarrowPhaseQuery.h>
+#include <Jolt/Physics/Collision/RayCast.h>
 #include <Jolt/Physics/Collision/Shape/BoxShape.h>
 #include <Jolt/Physics/Collision/Shape/CapsuleShape.h>
 #include <Jolt/Physics/Collision/Shape/RotatedTranslatedShape.h>
 #include <Jolt/Physics/Collision/Shape/SphereShape.h>
 #include <Jolt/Physics/Collision/Shape/SubShapeIDPair.h>
+#include <Jolt/Physics/Collision/ShapeCast.h>
 #include <Jolt/Physics/EPhysicsUpdateError.h>
 #include <Jolt/Physics/PhysicsSettings.h>
 #include <Jolt/Physics/PhysicsSystem.h>
@@ -456,6 +464,32 @@ namespace
 		return registration != state.bodies.end() ? registration->collider : nullptr;
 	}
 
+	/** 질의가 만난 바디를 콜라이더의 응답으로 걸러 channel에 대한 응답이 minResponse 이상인 것만 맞게 한다. */
+	class QueryBodyFilter final : public JPH::BodyFilter
+	{
+	public:
+		QueryBodyFilter(const JoltPhysicsSceneState& sceneState, CollisionChannel queryChannel, CollisionResponse minimumResponse, const GameObject* ignored)
+			: state(sceneState), channel(queryChannel), minResponse(minimumResponse), ignoredGameObject(ignored)
+		{
+		}
+
+		bool ShouldCollide(const JPH::BodyID& joltBodyID) const override
+		{
+			const ColliderComponent* collider = FindCollider(state, joltBodyID);
+			if (collider == nullptr) { return false; }
+			// nullptr이면 무시할 객체가 없다는 뜻이고, 콜라이더의 소유 객체는 nullptr이 아니므로 걸리지 않는다.
+			if (collider->GetGameObject() == ignoredGameObject) { return false; }
+			return collider->GetResponseToChannel(channel) >= minResponse;
+		}
+
+	private:
+		const JoltPhysicsSceneState& state;
+		CollisionChannel channel;
+		CollisionResponse minResponse;
+		// 비소유. 질의 호출 동안만 쓴다.
+		const GameObject* ignoredGameObject = nullptr;
+	};
+
 	/** 스텝 중 기록한 접촉을 일어난 순서대로 읽어 겹침의 시작과 끝을 양쪽 콜라이더에 알린다. */
 	void DispatchOverlaps(JoltPhysicsSceneState& state)
 	{
@@ -859,6 +893,130 @@ std::optional<PhysicsMoveResult> JoltPhysicsScene::MoveBody(PhysicsBodyID bodyID
 		.positionCm = Vector3{ static_cast<float>(newPosition.GetX()), static_cast<float>(newPosition.GetY()), static_cast<float>(newPosition.GetZ()) } * MetersToCm,
 		.onGround = virtualBody.GetGroundState() == JPH::CharacterBase::EGroundState::OnGround
 	};
+}
+
+std::optional<RaycastHit> JoltPhysicsScene::Raycast(const Vector3& startCm, const Vector3& endCm, CollisionChannel channel, const GameObject* ignoredGameObject) const
+{
+	// 범위 밖 칸은 콜라이더의 응답 배열에 없다.
+	if (static_cast<std::size_t>(channel) >= MaxCollisionChannelCount) { return std::nullopt; }
+
+	constexpr float CmToMeters = 0.01f;
+	const Vector3 start = startCm * CmToMeters;
+	// 시작점에서 끝점까지의 벡터다. 길이가 광선의 길이(m)다.
+	const Vector3 direction = (endCm - startCm) * CmToMeters;
+	if (!IsFinite(start) || !IsFinite(direction)) { return std::nullopt; }
+
+	const float length = direction.Length();
+	if (!std::isfinite(length) || length <= 0.0f) { return std::nullopt; }
+
+	const JPH::RRayCast ray(JPH::RVec3(start.x, start.y, start.z), JPH::Vec3(direction.x, direction.y, direction.z));
+	const QueryBodyFilter bodyFilter(*state, channel, CollisionResponse::Block, ignoredGameObject);
+	// mFraction은 광선 전체 길이 중 맞은 지점의 비율(0에서 1)이다.
+	JPH::RayCastResult result;
+	if (!state->physicsSystem.GetNarrowPhaseQuery().CastRay(ray, result, {}, {}, bodyFilter)) { return std::nullopt; }
+
+	ColliderComponent* collider = FindCollider(*state, result.mBodyID);
+	if (collider == nullptr || collider->GetGameObject() == nullptr) { return std::nullopt; }
+
+	const JPH::RVec3 point = ray.GetPointOnRay(result.mFraction);
+	// 시작점이 콜라이더 안이면 맞은 위치가 표면이 아니어서 면의 법선이 없다. 광선의 반대 방향을 쓴다.
+	Vector3 normal = direction / -length;
+	if (result.mFraction > 0.0f)
+	{
+		const JPH::BodyLockRead lock(state->physicsSystem.GetBodyLockInterface(), result.mBodyID);
+		if (lock.Succeeded())
+		{
+			const JPH::Vec3 surfaceNormal = lock.GetBody().GetWorldSpaceSurfaceNormal(result.mSubShapeID2, point);
+			normal = Vector3{ surfaceNormal.GetX(), surfaceNormal.GetY(), surfaceNormal.GetZ() };
+		}
+	}
+
+	return RaycastHit{
+		.gameObject = *collider->GetGameObject(),
+		.pointCm = Vector3{ static_cast<float>(point.GetX()), static_cast<float>(point.GetY()), static_cast<float>(point.GetZ()) } * MetersToCm,
+		.normal = normal,
+		.distanceCm = length * result.mFraction * MetersToCm
+	};
+}
+
+std::optional<RaycastHit> JoltPhysicsScene::SweepShape(const PhysicsBodySettings& start, const Vector3& endCm, CollisionChannel channel, const GameObject* ignoredGameObject) const
+{
+	// 범위 밖 칸은 콜라이더의 응답 배열에 없다.
+	if (static_cast<std::size_t>(channel) >= MaxCollisionChannelCount) { return std::nullopt; }
+
+	constexpr float CmToMeters = 0.01f;
+	const Vector3 position = start.positionCm * CmToMeters;
+	// 시작 위치에서 끝 위치까지의 벡터다. 길이가 미는 거리(m)다.
+	const Vector3 direction = (endCm - start.positionCm) * CmToMeters;
+	const std::optional<JPH::Quat> rotation = MakeUnitRotation(start.rotation);
+	const JPH::RefConst<JPH::Shape> shape = MakeLocalShape(start.shape);
+	if (!IsFinite(position) || !IsFinite(direction) || !rotation.has_value() || shape == nullptr) { return std::nullopt; }
+
+	const float length = direction.Length();
+	if (!std::isfinite(length) || length <= 0.0f) { return std::nullopt; }
+
+	// sFromWorldTransform이 원점 배치를 모양의 질량 중심 배치로 바꾼다.
+	const JPH::RMat44 startTransform = JPH::RMat44::sRotationTranslation(*rotation, JPH::RVec3(position.x, position.y, position.z));
+	const JPH::Vec3 joltDirection(direction.x, direction.y, direction.z);
+	const JPH::RShapeCast shapeCast = JPH::RShapeCast::sFromWorldTransform(shape.GetPtr(), JPH::Vec3::sReplicate(1.0f), startTransform, joltDirection);
+	const QueryBodyFilter bodyFilter(*state, channel, CollisionResponse::Block, ignoredGameObject);
+	JPH::ClosestHitCollisionCollector<JPH::CastShapeCollector> collector;
+	state->physicsSystem.GetNarrowPhaseQuery().CastShape(shapeCast, JPH::ShapeCastSettings(), JPH::RVec3::sZero(), collector, {}, {}, bodyFilter);
+	if (!collector.HadHit()) { return std::nullopt; }
+
+	// mFraction은 미는 거리 중 닿은 지점의 비율(0에서 1)이다. 2번이 월드 쪽 바디다.
+	const JPH::ShapeCastResult& hit = collector.mHit;
+	ColliderComponent* collider = FindCollider(*state, hit.mBodyID2);
+	if (collider == nullptr || collider->GetGameObject() == nullptr) { return std::nullopt; }
+
+	// mPenetrationAxis는 민 모양에서 맞은 콜라이더 쪽을 향하므로 뒤집어 맞은 면의 바깥 방향으로 쓴다. 길이가 0이면 미는 방향의 반대를 쓴다.
+	const JPH::Vec3 surfaceNormal = (-hit.mPenetrationAxis).NormalizedOr(joltDirection / -length);
+	return RaycastHit{
+		.gameObject = *collider->GetGameObject(),
+		.pointCm = Vector3{ hit.mContactPointOn2.GetX(), hit.mContactPointOn2.GetY(), hit.mContactPointOn2.GetZ() } * MetersToCm,
+		.normal = Vector3{ surfaceNormal.GetX(), surfaceNormal.GetY(), surfaceNormal.GetZ() },
+		.distanceCm = length * hit.mFraction * MetersToCm
+	};
+}
+
+std::vector<OverlapResult> JoltPhysicsScene::OverlapShape(const PhysicsBodySettings& settings, CollisionChannel channel, const GameObject* ignoredGameObject) const
+{
+	// 범위 밖 칸은 콜라이더의 응답 배열에 없다.
+	if (static_cast<std::size_t>(channel) >= MaxCollisionChannelCount) { return {}; }
+
+	constexpr float CmToMeters = 0.01f;
+	const Vector3 position = settings.positionCm * CmToMeters;
+	const std::optional<JPH::Quat> rotation = MakeUnitRotation(settings.rotation);
+	const JPH::RefConst<JPH::Shape> shape = MakeLocalShape(settings.shape);
+	if (!IsFinite(position) || !rotation.has_value() || shape == nullptr) { return {}; }
+
+	// CollideShape는 모양의 질량 중심 기준 배치를 받는다. 원점 배치에 질량 중심 오프셋을 더해 바디를 등록할 때와 같은 자리에 놓는다.
+	const JPH::RMat44 centerOfMassTransform = JPH::RMat44::sRotationTranslation(*rotation, JPH::RVec3(position.x, position.y, position.z)).PreTranslated(shape->GetCenterOfMass());
+	const QueryBodyFilter bodyFilter(*state, channel, CollisionResponse::Overlap, ignoredGameObject);
+	JPH::AllHitCollisionCollector<JPH::CollideShapeCollector> collector;
+	state->physicsSystem.GetNarrowPhaseQuery().CollideShape(shape.GetPtr(), JPH::Vec3::sReplicate(1.0f), centerOfMassTransform, JPH::CollideShapeSettings(), JPH::RVec3::sZero(), collector, {}, {}, bodyFilter);
+
+	std::vector<OverlapResult> results;
+	for (const JPH::CollideShapeResult& hit : collector.mHits)
+	{
+		ColliderComponent* collider = FindCollider(*state, hit.mBodyID2);
+		if (collider == nullptr || collider->GetGameObject() == nullptr) { continue; }
+
+		GameObject* gameObject = collider->GetGameObject();
+		const bool blocking = collider->GetResponseToChannel(channel) == CollisionResponse::Block;
+		// 콜라이더가 여럿인 객체는 하나로 합치고, 하나라도 막으면 막는 것으로 둔다.
+		const auto existing = std::ranges::find(results, gameObject, &OverlapResult::gameObject);
+		if (existing == results.end())
+		{
+			results.push_back(OverlapResult{ .gameObject = gameObject, .blocking = blocking });
+		}
+		else if (blocking)
+		{
+			existing->blocking = true;
+		}
+	}
+
+	return results;
 }
 
 Vector3 JoltPhysicsScene::GetGravity() const
