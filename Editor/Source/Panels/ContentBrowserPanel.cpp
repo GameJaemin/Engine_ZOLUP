@@ -40,6 +40,7 @@ namespace
 	constexpr const char* ImportPopupTitle = "파일을 덮어쓰시겠습니까?###ContentImport";
 	constexpr const char* DeletePopupTitle = "삭제하시겠습니까?###ContentDelete";
 	constexpr const char* RenamePopupTitle = "이름 바꾸기###ContentRename";
+	constexpr const char* MovePopupTitle = "옮기시겠습니까?###ContentMove";
 
 	// 한 줄에 "폴더 키=RRGGBB" 하나씩 적는 개인 설정 파일이다.
 	constexpr const char* FolderColorsPath = "Saved/Editor/ContentBrowserFolderColors.txt";
@@ -727,9 +728,10 @@ void ContentBrowserPanel::Draw(const FileDragState& fileDrag)
 		}
 
 		const std::error_code renameError = DrawRenamePopup();
+		const std::error_code moveError = DrawMovePopup();
 
 		// 툴바, 폴더 트리, 콘텐츠 조작, 항목 만들기, 가져오기, 삭제, 이름 바꾸기와 이동 실패를 공통 팝업으로 알린다.
-		if (toolbarError || folderError || contentError || createError || importError || importPopupError || deleteError || renameError)
+		if (toolbarError || folderError || contentError || createError || importError || importPopupError || deleteError || renameError || moveError)
 		{
 			ImGui::OpenPopup("Content Browser Error");
 		}
@@ -1124,12 +1126,16 @@ std::error_code ContentBrowserPanel::DrawEntryTile(const ContentBrowserEntry& en
 
 	// glTF 모델도 LoadPrefab이 그대로 Prefab으로 만들므로 Prefab 파일처럼 뷰포트에 놓을 수 있다.
 	const bool canPlace = entry.type == ContentBrowserEntryType::Prefab || entry.type == ContentBrowserEntryType::Model;
-	if (canPlace && ImGui::BeginDragDropSource())
+	if (ImGui::BeginDragDropSource())
 	{
-		ImGui::SetDragDropPayload(PrefabDragPayloadType, entry.relativePath.data(), entry.relativePath.size(), ImGuiCond_Once);
+		// 뷰포트는 Prefab 종류만 받는다. 폴더는 두 종류를 모두 받아 옮긴다.
+		const char* payloadType = canPlace ? PrefabDragPayloadType : ContentEntryDragPayloadType;
+		ImGui::SetDragDropPayload(payloadType, entry.relativePath.data(), entry.relativePath.size(), ImGuiCond_Once);
 		ImGui::TextUnformatted(entry.name.c_str());
 		ImGui::EndDragDropSource();
 	}
+
+	if (isFolder) { AcceptEntryDrop(entry.relativePath); }
 
 	const ImVec2 tileEnd(tilePosition.x + tileSize.x, tilePosition.y + tileSize.y);
 	ImVec2 textPosition(tilePosition.x + 6.0f, tilePosition.y + 6.0f);
@@ -1293,6 +1299,9 @@ void ContentBrowserPanel::DrawFolderNode(std::string_view relativePath, std::str
 	{
 		outRequestedDirectory = path;
 	}
+
+	// 놓기 판정도 바로 앞 항목인 노드 기준이므로 메뉴보다 먼저 부른다.
+	AcceptEntryDrop(path);
 
 	// 메뉴 안의 항목이 바로 앞 항목을 바꾸므로 노드 클릭 판정을 마친 뒤 부른다.
 	DrawFolderColorMenu(path);
@@ -1758,6 +1767,66 @@ bool ContentBrowserPanel::RenameEntry(std::string_view relativePath, bool isFold
 	return true;
 }
 
+bool ContentBrowserPanel::MoveEntry(std::string_view relativePath, std::string_view targetDirectory, std::error_code& outError)
+{
+	const std::string oldKey = MakeFolderKey(relativePath);
+
+	// ResolveDirectory는 Content 루트도 허용하므로 루트 자체는 여기서 막는다.
+	if (oldKey == "game/content" || oldKey == "engine/content")
+	{
+		outError = std::make_error_code(std::errc::permission_denied);
+		return false;
+	}
+
+	// 끌기 데이터에는 경로만 있으므로 폴더인지는 디스크에서 확인한다.
+	const std::u8string pathUtf8(relativePath.begin(), relativePath.end());
+	const bool isFolder = std::filesystem::is_directory(rootDirectory / std::filesystem::path(pathUtf8), outError);
+	if (outError) { return false; }
+
+	// 삭제와 같은 경계 검사를 거쳐 Content 밖이나 링크 너머로 옮기거나 그곳의 항목을 옮기지 않는다.
+	std::filesystem::path source;
+	const bool resolved = isFolder ? ResolveDirectory(relativePath, source, outError) : ResolveFile(relativePath, source, outError);
+	if (!resolved) { return false; }
+
+	std::filesystem::path targetPath;
+	if (!ResolveDirectory(targetDirectory, targetPath, outError)) { return false; }
+
+	// 이미 그 폴더에 있는 항목과, 자기 자신이나 자기 안으로 옮기는 폴더는 거절한다.
+	const bool isSameOrInside = IsSameOrInside(targetPath, source, outError);
+	if (outError) { return false; }
+	if (isSameOrInside)
+	{
+		outError = std::make_error_code(std::errc::invalid_argument);
+		return false;
+	}
+
+	// 덮어쓰면 대상 폴더의 기존 항목을 잃으므로 거절한다.
+	const std::filesystem::path target = targetPath / source.filename();
+	const bool exists = std::filesystem::exists(target, outError);
+	if (outError) { return false; }
+	if (exists)
+	{
+		outError = std::make_error_code(std::errc::file_exists);
+		return false;
+	}
+
+	std::filesystem::rename(source, target, outError);
+	if (outError) { return false; }
+
+	const std::u8string fileNameUtf8 = source.filename().generic_u8string();
+	const std::string newRelativePath = MakeFolderKey(targetDirectory) + "/" + std::string(fileNameUtf8.begin(), fileNameUtf8.end());
+
+	if (isFolder) { MoveFolderColors(oldKey, MakeFolderKey(newRelativePath)); }
+
+	// 항목은 이미 옮겨졌으므로 새로고침 실패는 로그만 남기고 성공으로 본다. Refresh가 현재 폴더를 벗어난 파일의 선택도 해제한다.
+	std::error_code refreshError;
+	if (!Refresh(refreshError))
+	{
+		Log::Write(LogLevel::Warning, "ContentBrowser", std::format("Could not refresh after moving: {}", newRelativePath));
+	}
+
+	return true;
+}
 
 void ContentBrowserPanel::MoveFolderColors(const std::string& oldKey, const std::string& newKey)
 {
@@ -1779,7 +1848,87 @@ void ContentBrowserPanel::MoveFolderColors(const std::string& oldKey, const std:
 	if (!moved.empty()) { SaveFolderColors(); }
 }
 
+void ContentBrowserPanel::AcceptEntryDrop(std::string_view targetDirectory)
+{
+	// 옮길 수 없는 폴더는 강조도 하지 않도록 놓기 전에 끌고 있는 경로를 본다.
+	const ImGuiPayload* dragged = ImGui::GetDragDropPayload();
+	if (dragged == nullptr || (!dragged->IsDataType(PrefabDragPayloadType) && !dragged->IsDataType(ContentEntryDragPayloadType))) { return; }
 
+	const std::string source(static_cast<const char*>(dragged->Data), static_cast<std::size_t>(dragged->DataSize));
+	const std::string sourceKey = MakeFolderKey(source);
+	const std::string targetKey = MakeFolderKey(targetDirectory);
+	const std::string parentKey = sourceKey.substr(0, sourceKey.find_last_of('/'));
+
+	// 이미 그 폴더에 있거나, 자기 자신이거나, 자기 안의 폴더면 받지 않는다.
+	if (targetKey == parentKey || targetKey == sourceKey || targetKey.starts_with(sourceKey + "/")) { return; }
+
+	if (!ImGui::BeginDragDropTarget()) { return; }
+
+	for (const char* payloadType : { PrefabDragPayloadType, ContentEntryDragPayloadType })
+	{
+		if (ImGui::AcceptDragDropPayload(payloadType) != nullptr)
+		{
+			movePopupRequest = PendingMove{ source, std::string(targetDirectory) };
+		}
+	}
+
+	ImGui::EndDragDropTarget();
+}
+
+std::error_code ContentBrowserPanel::DrawMovePopup()
+{
+	std::error_code error;
+
+	if (movePopupRequest)
+	{
+		pendingMove = *std::exchange(movePopupRequest, std::nullopt);
+		ImGui::OpenPopup(MovePopupTitle);
+	}
+
+	if (!ImGui::BeginPopupModal(MovePopupTitle, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) { return error; }
+
+	const std::string fileName = pendingMove.source.substr(pendingMove.source.find_last_of('/') + 1);
+	const std::string newRelativePath = pendingMove.targetDirectory + "/" + fileName;
+
+	ImGui::TextUnformatted(pendingMove.source.c_str());
+	ImGui::Text("-> %s", newRelativePath.c_str());
+
+	// 미리 보기용 검사다. 실제로 옮길 때 MoveEntry가 경로 경계와 함께 다시 검사한다.
+	const char* problem = nullptr;
+	const std::u8string pathUtf8(newRelativePath.begin(), newRelativePath.end());
+	std::error_code existsError;
+	if (std::filesystem::exists(rootDirectory / std::filesystem::path(pathUtf8), existsError)) { problem = "대상 폴더에 같은 이름의 항목이 이미 있습니다."; }
+	else if (existsError) { problem = "같은 이름의 항목이 있는지 확인할 수 없습니다."; }
+
+	if (problem != nullptr) { ImGui::TextDisabled("%s", problem); }
+	// 참조는 고치지 않으므로 옮긴 뒤 깨질 수 있음을 미리 알린다.
+	ImGui::TextDisabled("이 항목을 쓰는 맵, 프리팹, 재질은 고쳐지지 않습니다.");
+	// 열린 맵이 직접 가리키는 에셋은 옛 경로의 파일이 없어 저장이 실패한다.
+	ImGui::TextDisabled("열려 있는 맵이 이 항목을 쓰면 맵을 저장하지 못할 수 있습니다. 원래 폴더로 되돌리면 다시 저장됩니다.");
+	// glTF는 .bin과 텍스처를 같은 폴더 기준 이름으로 가리킨다.
+	if (Paths::MakeAssetKey(fileName).ends_with(".gltf")) { ImGui::TextDisabled("모델이 쓰는 .bin과 텍스처는 함께 옮겨지지 않습니다. 폴더째 옮겨 주세요."); }
+
+	bool shouldClose = false;
+	ImGui::BeginDisabled(problem != nullptr);
+	if (ImGui::Button("옮기기"))
+	{
+		MoveEntry(pendingMove.source, pendingMove.targetDirectory, error);
+		shouldClose = true;
+	}
+	ImGui::EndDisabled();
+	ImGui::SameLine();
+	if (ImGui::Button("취소") || ImGui::IsKeyPressed(ImGuiKey_Escape)) { shouldClose = true; }
+
+	if (shouldClose)
+	{
+		pendingMove = PendingMove{};
+		ImGui::CloseCurrentPopup();
+	}
+
+	ImGui::EndPopup();
+
+	return error;
+}
 
 std::error_code ContentBrowserPanel::DrawRenamePopup()
 {

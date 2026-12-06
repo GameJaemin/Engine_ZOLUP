@@ -183,11 +183,26 @@ private:
 	 */
 	bool RenameEntry(std::string_view relativePath, bool isFolder, std::string_view newName, std::error_code& outError);
 
+	/**
+	 * 저장소 기준 UTF-8 상대 경로의 파일이나 폴더를 targetDirectory 폴더 안으로 옮긴다. 이름은 그대로다.
+	 * outError는 오류가 없는 상태로 전달한다. Content 루트 자체, 이미 그 폴더에 있는 항목, 자기 자신이나 자기 안으로 옮기는 폴더,
+	 * 대상 폴더에 같은 이름이 있는 경우는 아무것도 옮기지 않고 실패한다.
+	 * 이 항목을 가리키는 맵, 프리팹, 재질의 경로는 고치지 않는다.
+	 * 옮겼으면 true를 반환하고 현재 폴더를 새로고침한다. 새로고침 실패는 로그만 남긴다.
+	 */
+	bool MoveEntry(std::string_view relativePath, std::string_view targetDirectory, std::error_code& outError);
 
 	/** oldKey 폴더와 그 아래 폴더의 색 지정을 newKey 아래로 옮기고, 옮긴 것이 있으면 설정 파일에 쓴다. */
 	void MoveFolderColors(const std::string& oldKey, const std::string& newKey);
 
+	/**
+	 * 바로 앞 ImGui 항목(폴더 타일이나 폴더 트리 노드)이 타일 놓기를 받게 한다. 놓으면 확인 창 열기만 요청한다.
+	 * 끌고 있는 항목이 이미 그 폴더에 있거나, 그 폴더 자신이거나, 그 폴더의 조상이면 받지 않는다.
+	 */
+	void AcceptEntryDrop(std::string_view targetDirectory);
 
+	/** 요청된 이동 확인 창을 열고 그린다. 옮기기를 누르면 MoveEntry를 부르고, 실패하면 오류를 반환한다. */
+	std::error_code DrawMovePopup();
 
 	/** 요청된 이름 바꾸기 창을 열고 그린다. 바꾸기를 누르면 RenameEntry를 부르고, 실패하면 오류를 반환한다. */
 	std::error_code DrawRenamePopup();
@@ -506,4 +521,15 @@ private:
 	// 널 종료 문자를 포함한 UTF-8 이름 버퍼다. 확장자는 넣지 않는다.
 	std::array<char, 256> renameNameBuffer{};
 
+	/** 확인을 기다리는 이동 요청이다. 둘 다 저장소 기준 UTF-8 상대 경로다. */
+	struct PendingMove
+	{
+		std::string source;
+		std::string targetDirectory;
+	};
+
+	// 다음 DrawMovePopup에서 확인 창을 열도록 요청한다. 비어 있으면 요청이 없다.
+	std::optional<PendingMove> movePopupRequest;
+	// 열린 확인 창이 옮길 항목과 대상 폴더다.
+	PendingMove pendingMove;
 };
