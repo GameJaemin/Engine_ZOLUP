@@ -362,8 +362,24 @@ void PrototypeMapComponent::DrawPanel()
  if (running) { networkEditorSuspended = false; }
  if (wasCaptured && !session->captured && !session->evacuationMapOpen && !(session->levelScenario && !session->levelScenario->readID.empty())) { showControls = true; }
  if (session->captured) { showControls = false; }
- ImGui::SetNextWindowSize({1000, 680}, ImGuiCond_FirstUseEver);
- const bool visible = ImGui::Begin("Map_Prototype Play");
+ if (!session->paused && session->levelScenario && !session->levelScenario->readID.empty()) showControls=false;
+ ImGuiWindowFlags playFlags = 0;
+ if (fullscreenPlay) {
+  const auto *vp = ImGui::GetMainViewport();
+  ImGui::SetNextWindowPos(vp->Pos,ImGuiCond_Always);
+  ImGui::SetNextWindowSize(vp->Size,ImGuiCond_Always);
+  playFlags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings;
+#ifdef IMGUI_HAS_DOCK
+  ImGui::SetNextWindowDockID(0,ImGuiCond_Always);
+  playFlags |= ImGuiWindowFlags_NoDocking;
+#endif
+ } else if(resetPlayLayout) {
+  const auto *vp=ImGui::GetMainViewport();
+  ImGui::SetNextWindowPos({vp->WorkPos.x+30,vp->WorkPos.y+30},ImGuiCond_Always);
+  ImGui::SetNextWindowSize({(std::min)(1000.f,vp->WorkSize.x-60),(std::min)(680.f,vp->WorkSize.y-60)},ImGuiCond_Always);
+ }
+ resetPlayLayout=false;
+ const bool visible = ImGui::Begin("Map_Prototype Play",nullptr,playFlags);
  bool gameVisible = false;
  if (visible)
  {
@@ -372,10 +388,17 @@ void PrototypeMapComponent::DrawPanel()
   ImGui::SameLine();
   if (ImGui::Button("Controls / Settings")) { showControls = true; session->paused = true; session->SetCaptured(false); }
   ImGui::SameLine();
+  if (ImGui::Button(fullscreenPlay ? "Editor view" : "Fill game view")) {
+    fullscreenPlay=!fullscreenPlay;resetPlayLayout=true;
+    session->paused=true;session->SetCaptured(false);showControls=true;
+  }
+  ImGui::SameLine();
   ImGui::TextUnformatted(running ? "Esc: menu | Editor toolbar: Pause / Stop" : "Paused - resume with the editor toolbar");
   if (showControls)
   {
-   ImGui::BeginChild("Prototype controls", {0, 0}, ImGuiChildFlags_Borders);
+   const float guideWidth=(std::min)(760.f,ImGui::GetContentRegionAvail().x);
+   if(fullscreenPlay)ImGui::SetCursorPosX(ImGui::GetCursorPosX()+(ImGui::GetContentRegionAvail().x-guideWidth)*.5f);
+   ImGui::BeginChild("Prototype controls", {fullscreenPlay?guideWidth:0.f, 0}, ImGuiChildFlags_Borders);
    ImGui::PushItemWidth((std::max)(80.0f, ImGui::GetContentRegionAvail().x - 180.0f));
    if (session->onlineMode) { session->DrawOnlinePanelContents(); }
    else { session->DrawPanelContents(); }
@@ -395,11 +418,14 @@ void PrototypeMapComponent::DrawPanel()
    }
    else if (const auto texture = GetRenderTarget().FindTextureID())
    {
+    const auto available = ImGui::GetContentRegionAvail();
+    ImGui::SetCursorPos({ImGui::GetCursorPosX()+(available.x-size.x)*.5f,ImGui::GetCursorPosY()+(available.y-size.y)*.5f});
     const auto origin = ImGui::GetCursorScreenPos();
     session->nativeUiRect = {origin.x, origin.y, size.x, size.y};
     ImGui::Image(static_cast<ImTextureID>(texture), size);
     gameVisible = true;
-    if (running && ImGui::IsItemClicked(ImGuiMouseButton_Left))
+    if (running && ImGui::IsItemClicked(ImGuiMouseButton_Left) &&
+        !(session->levelScenario && !session->levelScenario->readID.empty()) && !session->evacuationMapOpen)
     {
      session->paused = false;
      session->SetCaptured(true);

@@ -1,5 +1,7 @@
 #pragma once
 #include "LevelScenario.h"
+#include "InteractionAssist.h"
+#include "BeltPath.h"
 #include "PrototypeMapTests.h"
 #include <fstream>
 
@@ -21,6 +23,57 @@ struct LevelScenarioTests final : IApplication {
       throw std::runtime_error(label);
   }
   static int Rules() {
+    {
+      GameplaySpace corner;
+      corner.baseGroundEnabled=false;
+      corner.groundPatches.push_back({{-500,0,-300},{300,0,300},0,0,0});
+      corner.obstacles.push_back({{-350,0,-15},{-80,100,105}});
+      PrototypeConfig tuning;tuning.playerRadius=28;PlayerMoveComponent actor;TraversalComponent crawl;
+      crawl.links.push_back({TraversalKind::Crawl,{-50,0,0},{50,0,0},{},100});
+      const Vector3 start{-54,0,-25.4f};actor.Reset(start);
+      Check(!corner.CanTraverse(start,{-50,0,0},tuning.playerRadius,75),"cabinet fixture covers a tight table corner");
+      Check(crawl.CanBegin(0,actor,tuning,&corner) && crawl.Begin(0,actor,tuning,&corner),
+            "nearby cabinet aligns safely without precise foot placement");
+      Check(corner.CanTraverse(start,actor.GetPosition(),tuning.playerRadius,75),"cabinet alignment is swept and never clips furniture");
+      crawl.Reset();actor.Reset({-90,0,0});corner.obstacles={{{-60,0,-100},{-55,100,100}}};
+      Check(!crawl.CanBegin(0,actor,tuning,&corner),"cabinet alignment cannot jump through a blocking wall");
+    }
+    {
+      const Vector3 a{-810,-640,-1060},b{-810,-1280,530};
+      Check((BeltPath::Position(a,b,0)-a).Length()<.01f && (BeltPath::Position(a,b,1)-b).Length()<.01f,
+            "belt distance curve preserves both authored loading endpoints");
+      Check(std::abs(BeltPath::Position(a,b,.03f).y-a.y)<.01f && std::abs(BeltPath::Position(a,b,.97f).y-b.y)<.01f,
+            "both belt loading zones stay horizontal");
+      Check(std::abs(BeltPath::Position(a,b,100/BeltPath::Length(a,b)).y-a.y)<.01f,
+            "belt remains at upper floor height through the loading doorway");
+      Check((BeltPath::Position(a,b,.3f)-BeltPath::Position(b,a,.7f)).Length()<.01f,
+            "ascending riders follow the exact same belt surface in reverse");
+    }
+    {
+      GameplaySpace open;
+      const auto facing = PrototypeMath::Direction(0);
+      Check(InteractionAssist::Score(open, {}, facing, {75,30,130}, 200,45).has_value(),
+            "30-degree off-center object is usable inside authored range");
+      Check(!InteractionAssist::Score(open, {}, facing, {180,30,30}, 200,45),
+            "sideways object does not steal interaction");
+      Check(!InteractionAssist::Score(open, {}, facing, {0,30,-60}, 200,45),
+            "object behind player is rejected");
+      Check(!InteractionAssist::Score(open, {}, facing, {0,30,250}, 200,45),
+            "interaction remains bounded by authored range");
+      Check(InteractionAssist::Score(open, {}, facing, {0,150,170}, 200,45).has_value(),
+            "door center height does not shorten horizontal interaction radius");
+      Check(!InteractionAssist::Score(open, {}, facing, {0,640,100}, 200,45),
+            "interaction cannot cross upper and lower floor heights");
+      Check(InteractionAssist::Score(open, {}, facing, {0,100,-100},200,45,{},Vector3{0,150,-250}).has_value(),
+            "visible nearby target between character and third-person camera is reachable");
+      Check(!InteractionAssist::Score(open, {}, facing, {0,100,-100},200,45,{},Vector3{0,150,-50}),
+            "object behind the viewing camera is not selected");
+      open.obstacles.push_back({{-50,0,60},{50,200,70}});
+      Check(!InteractionAssist::Score(open, {}, facing, {0,30,130}, 200,45),
+            "wall occludes object inside the facing cone");
+      Check(InteractionAssist::Score(open, {}, facing, {0,30,65}, 200,45,0).has_value(),
+            "selected door surface ignores only its own collider");
+    }
     PrototypeInputAdapter adapter;
     InputState keys;
     PlayerMoveComponent walker;
@@ -233,6 +286,7 @@ struct LevelScenarioTests final : IApplication {
             b.item.designID == "break.table")
           if (b.obstacle < routeSpace.obstacles.size())
             routeSpace.obstacles[b.obstacle].enabled = false;
+      Check(routeSpace.CanTraverse({-603,-1280,0},{-603,-1280,200},28,296),"open warehouse entrance admits full creature height");
       const auto reachable = [&](Vector3 start, const char *id, float floor) {
         const auto *target = s.Find(id);
         Check(target != nullptr, "route target exists");
@@ -431,6 +485,11 @@ struct LevelScenarioTests final : IApplication {
     tick(.1f);
     Check(s.Flag("confined") && s.shutters["doll.shutter"].closed,
           "remote shutter actually confines the creature");
+    a.RefreshScenarioVisuals();
+    Check(!a.UseScenarioDoor(*a.ScenarioBinding("doll.shutter"),1.f/120),
+          "nearby closed fire shutter never freezes unrelated AI movement");
+    Check(!a.scenarioVisualCache.at("doll.shutter").visible && a.scenarioVisualCache.at("presentation.b1.shutter.doll.shutter").visible,
+          "closed fire shutter replaces the hinged personnel door visually");
     a.UseScenarioInteraction(*a.ScenarioBinding("generator"));
     Check(s.mini.mode == "generator",
           "generator starts only after preparation");

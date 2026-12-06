@@ -6,6 +6,7 @@ void BabyDollApplication::DrawScenario() {
   auto &s = *levelScenario;
   const bool single = soloControls && !OnlineActive();
   const char *useKey = single ? "RMB" : "T";
+  bool assistedTarget = false;
   auto *vp = HudViewport();
   const auto corner = vp->WorkPos;
   const ImVec2 size = vp->WorkSize;
@@ -128,7 +129,7 @@ void BabyDollApplication::DrawScenario() {
     draw->AddText({p.x - 15, p.y + 28}, gold, range);
   }
   // Two feet pulse in alternating colors, with actual keys on the pads.
-  if (s.cut <= 0) {
+  if (s.cut <= 0 && s.ride <= 0) {
     const float center = corner.x + size.x * .5f,
                 bottom = corner.y + size.y - 28;
     for (int foot = 0; foot < 2; ++foot) {
@@ -173,11 +174,28 @@ void BabyDollApplication::DrawScenario() {
     if (inventory->Get(1))
       ScenarioPresentation::Icon(draw, {hp.x + 205, hp.y}, heldIcon, 18, gold);
     auto selected = SelectInteraction();
-    int caption = -1, icon = 0;
+    assistedTarget = selected.kind != InteractionKind::None;
+    int caption = -1, icon = 0, useGuide = -1;
     if (selected.kind == InteractionKind::Authored) {
       auto &b = contentScene->gameplay[selected.index];
       caption = b.door ? (b.door->state.targetOpen ? 13 : 12) : 14;
-      icon = b.door ? 0 : (b.item.role == "doll" ? 3 : 4);
+      icon = b.door                   ? 0
+             : b.item.role == "doll"  ? 3
+             : b.item.role == "radio" ? 6
+             : b.item.role == "connector" || b.item.role == "generator" ||
+                     b.item.role == "slot" || b.item.role == "secpanel" ||
+                     b.item.role == "convpanel"
+                 ? 7
+             : b.item.role == "cargo" || b.item.role == "beltUp" ||
+                     b.item.role == "beltDown"
+                 ? 5
+                 : 4;
+      if (s.chapter == 2) {
+        useGuide = ScenarioGuide::UseGuide(b.item.role);
+        if (inventory->Get(1) && (b.item.behavior == ContentBehavior::Key ||
+                                  b.item.behavior == ContentBehavior::Lure))
+          useGuide = PlayGuideText::HandsFull;
+      }
     } else if (selected.kind == InteractionKind::Traversal) {
       caption = 15;
       icon = 1;
@@ -198,9 +216,14 @@ void BabyDollApplication::DrawScenario() {
           (b.item.role == "stairsDoor" &&
            (s.Flag("card1") || s.Flag("stairs.unlocked"))) ||
           (b.item.role == "staffDoor" && s.Flag("staff.opened")) ||
+          (b.item.role == "cargo" && s.Flag("card2") &&
+           s.Flag("elevator.power") && s.Flag("belt.up")) ||
           (b.door && inventory->Contains(b.door->keyID));
       if (b.door && b.door->state.locked && !permitted)
         caption = -2;
+      if (b.item.role == "shutter" && s.shutters[b.item.designID].closed &&
+          !s.shutters[b.item.designID].broken)
+        caption = -3;
     }
     const ContentItem *highlight = nullptr;
     if (selected.kind == InteractionKind::Authored)
@@ -215,14 +238,17 @@ void BabyDollApplication::DrawScenario() {
     Matrix4x4 highlightProjection;
     if (highlight && camera->GetCameraViewInfo(hv) &&
         hv.CalculateProjectionMatrix(size.x / size.y, highlightProjection)) {
+      const auto bounds = s.chapter == 2
+                              ? ScenarioGuide::VisualBounds(*highlight)
+                              : std::pair{Vector3{}, highlight->halfExtents};
       const auto matrix = hv.CalculateViewMatrix() * highlightProjection;
       std::array<ImVec2, 8> pts;
       std::array<bool, 8> valid;
       for (int n = 0; n < 8; ++n) {
         auto q = highlight->transform.ToMatrix().TransformPoint(
-            {(n & 1 ? 1.f : -1.f) * highlight->halfExtents.x,
-             (n & 2 ? 1.f : -1.f) * highlight->halfExtents.y,
-             (n & 4 ? 1.f : -1.f) * highlight->halfExtents.z});
+            bounds.first + Vector3{(n & 1 ? 1.f : -1.f) * bounds.second.x,
+                                   (n & 2 ? 1.f : -1.f) * bounds.second.y,
+                                   (n & 4 ? 1.f : -1.f) * bounds.second.z});
         float w = q.x * matrix.m[0][3] + q.y * matrix.m[1][3] +
                   q.z * matrix.m[2][3] + matrix.m[3][3];
         valid[n] = w > .01f;
@@ -239,18 +265,29 @@ void BabyDollApplication::DrawScenario() {
             draw->AddLine(pts[n], pts[n | axis], gold, 1.5f);
     }
     if (caption != -1 && s.readID.empty()) {
-      const float promptWidth = (std::min)(400.f, size.x - 28);
+      const float promptWidth = (std::min)(500.f, size.x - 28);
       ImVec2 p{center - promptWidth * .5f, corner.y + size.y - 163};
       draw->AddRectFilled(p, {p.x + promptWidth, p.y + 68}, bg, 12);
       draw->AddRect({p.x + 12, p.y + 18}, {p.x + 53, p.y + 50}, gold, 5.f, 2.f,
                     ImDrawFlags_None);
       draw->AddText({p.x + 22, p.y + 25}, gold, useKey);
       ScenarioPresentation::Icon(draw, {p.x + 80, p.y + 34}, icon, 18, gold);
-      if (caption == -2 || player->GetMode() == PlayerMode::Hidden)
+      if (caption == -3)
+        ScenarioGuide::Label(draw, PlayGuideText::ShutterRemote,
+                             {p.x + 105, p.y + 10}, promptWidth - 112);
+      else if (caption == -2 || player->GetMode() == PlayerMode::Hidden)
         ScenarioGuide::Label(draw,
                              caption == -2 ? PlayGuideText::Locked
                                            : PlayGuideText::Release,
                              {p.x + 105, p.y + 15}, promptWidth - 112);
+      else if (caption == 17)
+        ScenarioGuide::Label(draw,
+                             heldIcon == 7 ? PlayGuideText::ConnectorHeld
+                                           : PlayGuideText::DropHint,
+                             {p.x + 105, p.y + 10}, promptWidth - 112);
+      else if (useGuide >= 0)
+        ScenarioGuide::Label(draw, useGuide, {p.x + 105, p.y + 10},
+                             promptWidth - 112);
       else
         ScenarioPresentation::Caption(draw, caption, {p.x + 105, p.y + 6},
                                       {promptWidth - 112, 54});
@@ -268,6 +305,9 @@ void BabyDollApplication::DrawScenario() {
   DrawScenarioGuide(ScenarioGuide::Hint(goal), single);
   if (s.readID.empty()) {
     auto center = vp->GetCenter();
+    if (assistedTarget)
+      ImGui::GetForegroundDrawList()->AddCircle(
+          center, 9, IM_COL32(247, 202, 94, 255), 20, 1.5f);
     ImGui::GetForegroundDrawList()->AddCircleFilled(center, 3, IM_COL32_WHITE);
     return;
   }
@@ -276,11 +316,15 @@ void BabyDollApplication::DrawScenario() {
     return;
   auto &M = s.mini;
   ImGui::SetNextWindowPos(vp->GetCenter(), ImGuiCond_Always, {.5f, .5f});
-  ImGui::SetNextWindowSize({std::min(680.f, vp->WorkSize.x - 24),
-                            std::min(530.f, vp->WorkSize.y - 24)},
+  ImGui::SetNextWindowSize({std::min(760.f, vp->WorkSize.x - 24),
+                            std::min(650.f, vp->WorkSize.y - 24)},
                            ImGuiCond_Always);
-  ImGui::Begin("BABYDOLL###BabyDoll interaction", nullptr,
-               ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoCollapse);
+  bool modalOpen = true;
+  ImGui::Begin("BABYDOLL###BabyDoll interaction", &modalOpen,
+               ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoCollapse |
+                   ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize);
+  if (!modalOpen)
+    s.intents.push_back("close");
   if (M.mode == "pamphlet") {
     ScenarioGuide::Row(PlayGuideText::RoomMap);
   } else if (M.mode == "generator")
@@ -289,19 +333,29 @@ void BabyDollApplication::DrawScenario() {
     ScenarioGuide::Row(PlayGuideText::BeltPanel);
   else if (M.mode == "secpanel")
     ScenarioGuide::Row(PlayGuideText::Security);
+  int mapFloorOverride = -1;
   const auto map = [&](bool security) {
     const ImVec2 origin = ImGui::GetCursorScreenPos(),
                  size = {std::max(100.f, ImGui::GetContentRegionAvail().x),
-                         300};
+                         s.chapter == 2 && M.mode == "map" ? 270.f : 300.f};
     ImGui::InvisibleButton("floor plan", size);
     auto *draw = ImGui::GetWindowDrawList();
     draw->AddRectFilled(origin, {origin.x + size.x, origin.y + size.y},
                         IM_COL32(18, 35, 34, 255));
     const int floor =
-        security ? config.FloorAt(s.Find("b1.landing")->transform.position.y)
-                 : config.FloorAt(player->GetPosition().y);
+        mapFloorOverride >= 0 ? mapFloorOverride
+        : security ? config.FloorAt(s.Find("b1.landing")->transform.position.y)
+                   : config.FloorAt(player->GetPosition().y);
     float minX = 1e9f, maxX = -1e9f, minZ = 1e9f, maxZ = -1e9f;
+    std::vector<const ContentItem *> rooms;
     for (auto &[id, i] : s.authored)
+      if (i->role == "room" && config.FloorAt(i->transform.position.y) == floor)
+        rooms.push_back(i);
+    std::sort(rooms.begin(), rooms.end(), [](auto *a, auto *b) {
+      return a->halfExtents.x * a->halfExtents.z >
+             b->halfExtents.x * b->halfExtents.z;
+    });
+    for (auto *i : rooms)
       if (i->role == "room" &&
           config.FloorAt(i->transform.position.y) == floor) {
         minX = std::min(minX, i->transform.position.x - i->halfExtents.x);
@@ -316,18 +370,39 @@ void BabyDollApplication::DrawScenario() {
           origin.x + 10 + (p.x - minX) / (maxX - minX) * (size.x - 20),
           origin.y + 10 + (maxZ - p.z) / (maxZ - minZ) * (size.y - 20));
     };
+    for (auto *i : rooms) {
+      auto a = P(i->transform.position +
+                 Vector3{-i->halfExtents.x, 0, i->halfExtents.z}),
+           b = P(i->transform.position +
+                 Vector3{i->halfExtents.x, 0, -i->halfExtents.z});
+      if (s.chapter == 2) {
+        const auto label = ScenarioGuide::RoomLabel(i->name);
+        const ImU32 tone =
+            label == PlayGuideText::RoomDolls      ? IM_COL32(90, 75, 50, 255)
+            : label == PlayGuideText::RoomControl  ? IM_COL32(35, 77, 86, 255)
+            : label == PlayGuideText::RoomPower    ? IM_COL32(81, 83, 44, 255)
+            : label == PlayGuideText::RoomDisplay  ? IM_COL32(83, 55, 47, 255)
+            : label == PlayGuideText::RoomSecurity ? IM_COL32(44, 60, 94, 255)
+                                                   : IM_COL32(35, 50, 55, 255);
+        draw->AddRectFilled(a, b, tone);
+      }
+      draw->AddRect(a, b, IM_COL32(80, 170, 120, 255));
+      if (s.chapter == 1)
+        ScenarioPresentation::RoomCaption(draw, i->name, a);
+      else if (const int label = ScenarioGuide::RoomLabel(i->name); label >= 0)
+        ScenarioGuide::ShortLabel(
+            draw, label,
+            label == PlayGuideText::RoomHall
+                ? ImVec2{(a.x + b.x) * .5f - 35, (a.y + b.y) * .5f - 10}
+                : ImVec2{a.x + 3, a.y + 3},
+            (std::max)(30.f, b.x - a.x - 6));
+    }
     for (auto &[id, i] : s.authored)
-      if (i->role == "room" &&
+      if (i->role == "passage" &&
           config.FloorAt(i->transform.position.y) == floor) {
-        auto a = P(i->transform.position +
-                   Vector3{-i->halfExtents.x, 0, i->halfExtents.z}),
-             b = P(i->transform.position +
-                   Vector3{i->halfExtents.x, 0, -i->halfExtents.z});
-        draw->AddRect(a, b, IM_COL32(80, 170, 120, 255));
-        if (s.chapter == 1)
-          ScenarioPresentation::RoomCaption(draw, i->name, a);
-        else
-          draw->AddText(a, IM_COL32(180, 220, 190, 255), i->name.c_str());
+        auto p = P(i->transform.position);
+        draw->AddRectFilled({p.x - 5, p.y - 5}, {p.x + 5, p.y + 5},
+                            IM_COL32(103, 213, 207, 255), 2);
       }
     for (auto &[id, sh] : s.shutters) {
       auto *i = s.Find(id);
@@ -338,10 +413,21 @@ void BabyDollApplication::DrawScenario() {
                             sh.broken   ? IM_COL32(100, 100, 100, 255)
                             : sh.closed ? IM_COL32(240, 70, 70, 255)
                                         : IM_COL32(80, 220, 120, 255));
+      if (security && id == (!s.Flag("control.secured") && !s.Flag("power") ? "L2:k32b7y9emqtde" : "doll.shutter"))
+        draw->AddCircle(p, 14, IM_COL32(247, 202, 94, 255), 24, 2);
       if (security && ImGui::IsItemHovered() &&
           std::hypot(ImGui::GetIO().MousePos.x - p.x,
-                     ImGui::GetIO().MousePos.y - p.y) < 16) {
-        ImGui::SetTooltip("%s", i->name.c_str());
+                     ImGui::GetIO().MousePos.y - p.y) < 22) {
+        ImGui::BeginTooltip();
+        ScenarioGuide::Label(ImGui::GetWindowDrawList(),
+                             sh.broken ? PlayGuideText::ShutterBroken
+                             : ScenarioCondition("monsterInside:doll.room") &&
+                                     id == "doll.shutter"
+                                 ? PlayGuideText::WarehouseReady
+                                 : PlayGuideText::Security,
+                             ImGui::GetCursorScreenPos(), 480);
+        ImGui::Dummy({480, 48});
+        ImGui::EndTooltip();
         if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) ||
             ImGui::IsKeyPressed(ImGuiKey_T))
           s.intents.push_back("shutter|" + id);
@@ -354,25 +440,76 @@ void BabyDollApplication::DrawScenario() {
           draw->AddCircle(p, 16, IM_COL32(255, 60, 60, 255), 24, 2);
           draw->AddText({p.x + 12, p.y - 20}, IM_COL32(255, 60, 60, 255), "*");
         }
-    draw->AddCircleFilled(P(player->GetPosition()), 5,
-                          IM_COL32(80, 150, 255, 255));
+    if (config.FloorAt(player->GetPosition().y) == floor)
+      draw->AddCircleFilled(P(player->GetPosition()), 5,
+                            IM_COL32(80, 150, 255, 255));
+    if (const auto *target = s.Find(CurrentScenarioGoal().id);
+        target && config.FloorAt(target->transform.position.y) == floor)
+      draw->AddCircle(P(target->transform.position), 9,
+                      IM_COL32(247, 202, 94, 255), 16, 2);
   };
   if (M.mode == "pamphlet" || M.mode == "sign") {
-    if (M.mode != "pamphlet")
-      ImGui::TextWrapped("%s", item->triggerActions.c_str());
+    if (M.mode != "pamphlet") {
+      if (s.chapter == 2)
+        ScenarioGuide::Row(
+            item->triggerActions.find("연결") != std::string::npos ||
+                    item->triggerActions.find("커넥터") != std::string::npos
+                ? PlayGuideText::Slot
+            : item->triggerActions.find("소음") != std::string::npos
+                ? PlayGuideText::Live
+                : PlayGuideText::SecurityLesson);
+      else
+        ImGui::TextWrapped("%s", item->triggerActions.c_str());
+    }
     if (M.mode == "pamphlet") {
       map(false);
       ScenarioGuide::Row(PlayGuideText::Toilet);
     }
   } else if (M.mode == "map" || M.mode == "secpanel") {
+    if (s.chapter == 2 && M.mode == "map") {
+      ScenarioGuide::Row(PlayGuideText::B1Map);
+      const auto id = ImGui::GetID("B1MapLayer");
+      int layer = ImGui::GetStateStorage()->GetInt(
+          id, config.FloorAt(player->GetPosition().y) ==
+                      config.FloorAt(s.Find("b1.start")->transform.position.y)
+                  ? 1
+                  : 0);
+      const float w = (ImGui::GetContentRegionAvail().x - 8) * .5f;
+      if (ScenarioGuide::Button(PlayGuideText::MapUpper, layer == 1, w, true))
+        layer = 1;
+      ImGui::SameLine(0, 8);
+      if (ScenarioGuide::Button(PlayGuideText::MapLower, layer == 0, w, true))
+        layer = 0;
+      ImGui::GetStateStorage()->SetInt(id, layer);
+      mapFloorOverride = config.FloorAt(
+          s.Find(layer ? "b1.start" : "b1.landing")->transform.position.y);
+    }
     map(M.mode == "secpanel");
-    if (M.mode == "secpanel")
+    if (M.mode == "secpanel") {
+      ScenarioGuide::Row(!s.Flag("control.secured") && !s.Flag("power")
+                             ? PlayGuideText::SecurityLesson
+                         : ScenarioCondition("monsterInside:doll.room")
+                             ? PlayGuideText::WarehouseReady
+                             : PlayGuideText::WarehouseEmpty);
+      ScenarioGuide::Row(PlayGuideText::Live);
+    } else if (s.chapter == 2)
       ScenarioGuide::Row(PlayGuideText::Live);
   } else if (M.mode == "generator") {
     ScenarioGuide::Row(PlayGuideText::GeneratorControls);
-    ImGui::Text("%d / 5", M.successes);
-    ImGui::ProgressBar(M.successes / 5.f, {-1, 22});
-    ImVec2 p = ImGui::GetCursorScreenPos(), size = {300, 170};
+    auto battery = ImGui::GetCursorScreenPos();
+    const float batteryW = ImGui::GetContentRegionAvail().x;
+    ImGui::Dummy({batteryW, 26});
+    for (int n = 0; n < 5; ++n) {
+      const float w = (batteryW - 20) / 5;
+      ImVec2 a{battery.x + n * (w + 5), battery.y};
+      ImGui::GetWindowDrawList()->AddRectFilled(
+          a, {a.x + w, a.y + 22},
+          n < M.successes ? IM_COL32(78, 205, 151, 255)
+                          : IM_COL32(43, 61, 69, 255),
+          4);
+    }
+    ImVec2 p = ImGui::GetCursorScreenPos(),
+           size = {ImGui::GetContentRegionAvail().x, 140};
     ImGui::InvisibleButton("tracking", size);
     auto *d = ImGui::GetWindowDrawList();
     d->AddRect(p, {p.x + size.x, p.y + size.y}, IM_COL32(140, 180, 210, 255));
@@ -401,38 +538,50 @@ void BabyDollApplication::DrawScenario() {
     ScenarioGuide::Row(PlayGuideText::Wiring);
     ImGui::Text("10 seconds | Mistakes %d / 3 | Slot %d / 5", M.misses,
                 std::min(M.index + 1, 5));
+    auto errors = ImGui::GetCursorScreenPos();
+    for (int n = 0; n < 3; ++n)
+      ImGui::GetWindowDrawList()->AddCircleFilled(
+          {errors.x + ImGui::GetContentRegionAvail().x - 50 + n * 18.f,
+           errors.y - 17},
+          6,
+          n < M.misses ? IM_COL32(244, 88, 88, 255)
+                       : IM_COL32(67, 85, 93, 255));
     if (!M.running)
-      ImGui::Text("S or %s to start. Signals and wiring are hidden until then.",
-                  single ? "D" : ".");
+      ScenarioGuide::Row(M.misses ? PlayGuideText::WireRetry
+                                  : PlayGuideText::WireStart);
     else {
       ImGui::Text("Remaining %.1f", M.time);
+      ImGui::ProgressBar(M.time / 10.f, {-1, 8}, "");
       auto p = ImGui::GetCursorScreenPos();
       auto *d = ImGui::GetWindowDrawList();
       float width = ImGui::GetContentRegionAvail().x;
-      ImGui::InvisibleButton("wiring", {width, 240});
+      ImGui::InvisibleButton("wiring", {width, 180});
       auto mouse = ImGui::GetIO().MousePos;
       for (int k = 0; k < 5; ++k) {
-        ImVec2 a = {p.x + 25, p.y + 25 + M.permutation[k] * 43.f},
-               b = {p.x + width - 25, p.y + 25 + k * 43.f};
+        ImVec2 a = {p.x + 25, p.y + 25 + M.permutation[k] * 32.f},
+               b = {p.x + width - 25, p.y + 25 + k * 32.f};
         auto color = M.colors[M.permutation[k]] ? IM_COL32(245, 100, 165, 255)
                                                 : IM_COL32(70, 150, 250, 255);
         d->AddCircleFilled(a, 9, color);
         d->AddCircle(b, 11, k < M.index ? color : IM_COL32_WHITE, 0, 2);
         d->AddText({b.x - 6, b.y - 7}, IM_COL32_WHITE,
                    std::to_string(k + 1).c_str());
-        bool hover = mouse.x > a.x && mouse.x < b.x &&
-                     std::abs(mouse.y - (a.y + (b.y - a.y) * (mouse.x - a.x) /
-                                                   (b.x - a.x))) < 12;
-        d->AddBezierCubic(
-            a, {p.x + width * .33f, a.y}, {p.x + width * .66f, b.y}, b,
-            hover ? color : IM_COL32(120, 125, 135, 255), hover ? 4.f : 1.f);
+        const ImVec2 c1{p.x + width * .33f, a.y}, c2{p.x + width * .66f, b.y};
+        bool hover = ScenarioGuide::HitWire(mouse, a, c1, c2, b, 10);
+        d->AddBezierCubic(a, c1, c2, b,
+                          hover ? color : IM_COL32(120, 125, 135, 255),
+                          hover ? 4.f : 1.f);
       }
     }
-    if (ScenarioGuide::Button(PlayGuideText::Blue))
+    const float buttonWidth = (ImGui::GetContentRegionAvail().x - 8) * .5f;
+    if (ScenarioGuide::Button(PlayGuideText::Blue, false, buttonWidth))
       s.intents.push_back("color|B");
+    ImGui::SameLine(0, 8);
     if (ScenarioGuide::Button(single ? PlayGuideText::PinkSolo
-                                     : PlayGuideText::PinkCoop))
+                                     : PlayGuideText::PinkCoop,
+                              false, buttonWidth))
       s.intents.push_back("color|P");
+    ScenarioGuide::Row(PlayGuideText::Live);
   }
   if (ScenarioGuide::Button(PlayGuideText::Close))
     s.intents.push_back("close");

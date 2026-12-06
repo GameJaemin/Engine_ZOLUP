@@ -27,5 +27,6 @@
   "spaceScale1": 1.35,
   "readableAmbient": 0.18,
   "readableFill": 0.1,
-  "interactionAimDot": 0.97
+  "interactionFacingAngle": 45,
+  "catchDistance2": 70
 }

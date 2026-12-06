@@ -86,9 +86,9 @@ Binaries/v143/x64/Release/SeonEngine.exe --prototype-map-test
 
 새 통합 검사는 실제 에디터 Open/Play/Stop, 네이티브 렌더 출력, 등장/라디오까지 AI 경로 이동, 문 분기·두드리기, 파괴·감금·카드·층 이동, 벨트·전원·두 퍼즐·경보·엔딩, 유인 장난감 이동·잡음·일회성 만료, 저장 상태와 LAN 스냅샷 복원을 확인한다. 주요 지점까지의 경로는 실제 바닥/충돌에서 검사하되 문과 이벤트 바리케이드를 연 복사본으로 지형 연결만 확인한다. 진행 검사는 구간별로 플레이어를 배치하고 상호작용을 호출하므로 사람이 처음부터 두 명이서 완주하는 플레이테스트를 대체하지 않는다. 기존 프로토타입 검사는 `Game/Content/BabyDoll/Tests/LegacyPrototype.level.json`의 보존된 원래 맵을 검사한다.
 
-`--level-scenario-1f-test`는 실제 Map_Prototype의 에디터 Play 복사본에서 1층 수장고 → 포토존 → 팸플릿 → 화장실 추격/문 닫기 → 캐비닛 → 왼쪽 테이블 은신/오른쪽 탈출 → 실제 유리 → 바리케이드/지정 테이블 파괴 → 배회 중 통과 → 고객/직원 휴게실 → 안쪽 손잡이/카드 → 판매점 병아리 → 직원실 배치/바깥 대기 → 크리처 입장/문 닫기 → 일회용 카드/계단 → B1F까지 43개 명령 단계를 진행한다. 순간이동, 아이템/플래그 지급, 무적, 충돌 해제를 사용하지 않는다. 문서의 대체 화장실 포효 분기와 양쪽 감금의 실제 10회 두드리기는 구간 통합 검사에서 확인한다.
+`--level-scenario-1f-test`는 실제 Map_Prototype의 에디터 Play 복사본에서 1층 수장고 → 포토존 → 팸플릿 → 화장실 추격/문 닫기 → 캐비닛 → 왼쪽 테이블 은신/오른쪽 탈출 → 실제 유리 → 바리케이드/지정 테이블 파괴 → 배회 중 통과 → 고객/직원 휴게실 → 안쪽 손잡이/카드 → 판매점 병아리 → 직원실 배치/바깥 대기 → 크리처 입장/문 닫기 → 일회용 카드/계단 → B1F까지 44개 명령 단계를 진행한다. 순간이동, 아이템/플래그 지급, 무적, 충돌 해제를 사용하지 않는다. 문서의 대체 화장실 포효 분기와 양쪽 감금의 실제 10회 두드리기는 구간 통합 검사에서 확인한다.
 
-`--level-scenario-flow-test`는 같은 1층 경로에 지하 엔딩까지 총 93단계의 연속 입력을 추가한다. 1층 감금에 소비한 병아리를 지하로 들고 가지 않고, 지하에 배치된 별도 인형을 획득해 유인한다. 일반 발 입력/T는 `Simulate`, 지도 닫기/셔터 클릭은 실제 UI intent, 발전기 마우스는 cursor 입력을 사용한다. 정답·게이지·진행 상태를 직접 고치지 않는다. 문은 실제 선택/상호작용으로 연다. 경로 계산에서만 열 수 있는 문을 통과 대상으로 고려한다.
+`--level-scenario-flow-test`는 같은 1층 경로에 지하 엔딩까지 최대 115단계의 연속 입력을 추가한다. 1층 감금에 소비한 병아리를 지하로 들고 가지 않고, 지하에 배치된 별도 인형을 획득해 유인한다. 일반 발 입력/T는 `Simulate`, 지도 닫기/셔터 클릭은 실제 UI intent, 발전기 마우스는 cursor 입력을 사용한다. 첫 병아리 유인으로 이미 창고 안에 들어온 경우에는 보안 지도 상태에 맞춰 추가 유인을 건너뛰고 셔터를 닫는다. 정답·게이지·진행 상태를 직접 고치지 않는다. 문은 실제 선택/상호작용으로 연다. 경로 계산에서만 열 수 있는 문을 통과 대상으로 고려한다.
 
 이 검사는 OS 키 전달, 에디터 창 포커스와 ImGui의 실제 클릭을 검증하지 않는다. 해당 부분은 에디터 UI를 직접 조작하는 플레이테스트로 확인해야 한다. 이번 세션에서는 컴퓨터 제어 도구가 `CreateProcessWithLogonW failed: 1920`으로 시작되지 않아 직접 UI 플레이 완료로 간주하지 않는다. 이번 변경의 로그는 `Intermediate/LV01DocumentBuild.log`, `LV01DocumentIntegration.log`, `LV01DocumentFlow.log`(1층), `LV01DocumentFullFlow.log`(지하 포함)에 기록한다. 로그 경로는 모두 저장소의 `Intermediate` 아래다.
 
@@ -110,7 +110,7 @@ Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-net-test --net-join=12
 - 긴 상태 텍스트를 목표 카드, 방향 핀, 벽·개구부가 보이는 작은 지도, 양발 키 표시, 소지품 아이콘, 선택 윤곽선과 T 안내로 바꿨다. `Presentation/HudLabels.png`와 `Tools/ApplyLevelPresentation.py`의 캡션 목록을 수정하면 된다. UI는 계속 Game 소유 ImGui다.
 - 최종 아트는 배치 루트의 `visualAsset` 또는 `Art readable blockout (replaceable)` 자식 메시를 교체한다. 문틀·표지판은 별도 배치여서 문짝과 함께 움직이지 않는다. 충돌/상호작용 데이터는 계속 루트에서 편집한다.
 - `ApplyLevelPresentation.py`는 최초 레이아웃에 한 번 적용하는 도구다. 설치 표식이 있는 맵을 반복 확대하지 않는다. `BuildLevelScenario.py`의 재현 가져오기에서도 호출한다. 일반 아트/기획 작업 중에는 가져오기 도구를 재실행하지 않는다. `spaceScale1`은 가져오기 보정/검증 경로의 기준값이며 실행 중 맵을 자동 확대하는 옵션이 아니다.
-- `Rules.json`의 `readableAmbient`, `readableFill`, `interactionAimDot`으로 밝기와 정면 상호작용 허용 범위를 조절한다.
+- `Rules.json`의 `readableAmbient`, `readableFill`, `interactionFacingAngle`으로 밝기와 정면 상호작용 허용 범위를 조절한다.
 - 게임 길찾기는 최대 8개 지형 격자와 격자별 최대 64개 경로를 보관한다. 벽·바닥·치수 변경은 격자 키를 바꾸고, 문 개폐/가구 파괴는 동적 경로를 갱신한다. 모서리의 원형 충돌 판정을 유지하고 가까운 정적 장애물만 검사한다. 크리처 층의 격자는 로딩 중 준비한다.
 - 미사용 층과 편집용 트리거의 메시를 실제 렌더 대상에서 제외한다. 지하 진입 시 1층을 숨기고, 체크포인트 복원 시 원래 메시를 다시 연결한다. 이 처리는 게임 진행/충돌/저장 상태를 바꾸지 않는다.
 - `--level-scenario-flow-test`는 실제 HUD도 렌더하며 구간별 CPU 평균/P95/최대 시간을 `PERF`로 출력한다. 기존/개선 로그는 `Intermediate/ReadabilityBaseline.log`, `ReadabilityFlow.log`다. 측정값은 GPU 프레임 시간이 아닌 게임 CPU 구간 비용이다.
@@ -126,3 +126,15 @@ Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-net-test --net-join=12
 - 지하 목표를 상/하부 위치, 소지품, 전원/마스터 카드/감금/발전기/벨트 상태에 맞춰 선택한다. 팸플릿 닫기, 셔터 지도, 발전기의 공 추적/타이밍 입력, 배선 색 선택과 탈출 완료 화면에는 한글 안내와 큰 클릭 영역을 제공한다. 장치를 사용할 때 게임이 계속 진행된다는 점도 표시한다.
 - 문구 수정: `Game/Content/BabyDoll/LevelDesign/Presentation/PlayGuide.json`을 편집한 뒤 Pillow가 있는 Python으로 `Game/Source/BabyDoll/Tools/BuildPlayGuide.py`를 실행한다. `PlayGuide.png`와 `PlayGuideLabels.h`를 함께 생성한다. **맵 가져오기/배치/트리거는 수정하지 않는다.** 생성 헤더의 번호를 직접 수정하지 않는다. UI 텍스처는 세션 종료 시 해제한다.
 - 검증: `--level-scenario-guide-test`는 네이티브 Play 복사본에서 입력 연습, H 전환, 재개 시 입력 버퍼 초기화, 지하 목표 분기, 실제 ImGui 한글 텍스처/위젯 생성과 그리기 전후 결정적 상태 보존을 검사한다. `Intermediate/PlayGuideUiTest.log`, `PlayGuideBuild.log`, `PlayGuideFlow.log`, `PlayGuideIntegration.log`에 결과를 기록한다. `Tools/RenderPlayGuideCapture.py`는 검사에서 추출한 **실제 ImGui 정점/텍스처/클립 데이터**를 CPU로 그려 `Intermediate/PlayGuideMenu.png`, `PlayGuideHud.png`로 배치를 확인한다. 이 이미지는 GPU 전체 화면 스크린샷이나 수동 포커스/클릭 검증을 대체하지 않는다.
+
+### 지하 1층 플레이 개선
+
+- 문서의 상부 복도 → 화물 승강기 확인 → 하행 벨트 → 인형 창고/제어실 → 전원실 → 보안실 카드 → 유인/방화셔터 감금 → 발전기 → 배선/역행 벨트 → 승강기 → 조명 3회 엔딩 순서를 안내한다. 제어실 최초 방문과 보안 패널 학습과 제어실 방화셔터 닫기도 목표에 포함한다.
+- 방별 바닥색, 투시 가능한 창틀, 손잡이 달린 일반 문과 별도 방화셔터, 낮은 통로 입구, 발전기/연결 소켓/카드 받침대/경보탑을 구분한다. 지하 포획 거리는 60cm 몸체 폭에 맞춰 `Rules.json`의 `catchDistance2`(70cm)로 분리했다. 1층은 기존 판정을 유지한다. 라디오는 배치의 `mechanismSeconds`를 30초로 조정해 이동/패널 조작 여유를 준다. 기존 벨트 입구를 막던 벽은 충돌 없는 개구부로 고치고, 벨트 양끝은 평평하게 연결했다. 원본 문서 사본은 유지한다.
+- ImGui에 지하 상태 체크리스트, 상부/하부 지도, 셔터 상태와 감금 가능 표시, 배터리/타이밍 게이지, 배선 색상과 실수 횟수, 벨트 경보 5단계를 표시한다. 장치 창을 연 동안에도 게임은 진행된다.
+- 지하 아트는 `Presentation/B1`의 교체 가능한 메시와 배치 자식으로 구성한다. 충돌/트리거/상호작용 범위는 루트 필드에서 수정한다. `ApplyBasementPresentation.py --refresh-details`는 도구가 소유하는 지하 아트와 앵커를 다시 생성하므로 수동 아트 편집 후 무심코 실행하지 않는다. 전체 가져오기 대신 에디터 배치와 `visualAsset` 교체를 사용한다.
+- 시나리오 상호작용은 플레이어와의 수평 거리 및 카메라 방향의 기본 좌우 45도 범위로 선택한다. `Rules.json`의 `interactionFacingAngle`로 각도를 조절한다. 프롬프트와 실제 사용은 같은 선택 결과를 사용하며 벽과 다른 층은 차단한다. 좁은 통로 진입은 충돌 검사를 거친 짧은 정렬만 허용한다.
+- 게임 실행은 현재 모니터를 채우는 테두리 없는 전체화면으로 시작한다. F11로 전환하며 `--windowed`로 창 모드 실행이 가능하다. Play 화면은 기본적으로 창을 채우고, Esc 안내의 Editor view로 편집 화면을 다시 볼 수 있다. 종료 시 원래 창 스타일/위치를 복원한다. 이 처리는 모두 Game 코드가 담당한다.
+- 추가 검증: `--babydoll-window-test`는 실제 창의 모니터 크기/스타일과 복원을, `--level-scenario-b1-review`는 지하 주요 6개 장면을 확인한다. `--level-scenario-guide-test`는 보안 지도/발전기/배선의 실제 ImGui 데이터와 Play 화면 크기 전환도 검사한다.
+
+이번 지하 개선 검증 로그는 `Intermediate/B1ReadabilityFlow.log`(115개 정상 입력 단계, 엔딩 23), `B1ReadabilityUiTest.log`, `B1Integration.log`, `B1ReadabilityRules.log`, `B1Legacy.log`, `B1Edit.log`, `B1FullscreenTest.log`, `B1ReadabilityReview.log`다. LAN은 `B1NetHost.log`/`B1NetGuest.log`에서 1,441틱·203회 해시 비교 불일치 없음과 최종 상태 수신 확인을 검증했다. 새 중간 출력 폴더 `Intermediate/B1FinalCleanBuild/`로 전체 Release 빌드해 컴포넌트 변경 전 증분 산출물을 제외했다. 화면 캡처와 자동 입력 검증이며 OS 키보드/마우스의 직접 손조작은 별도 확인 대상이다.

@@ -17,6 +17,7 @@
 #include "BabyDoll/LevelScenarioEditTests.h"
 #include "BabyDoll/LevelScenarioReviewTests.h"
 #include "BabyDoll/LevelScenarioGuideTests.h"
+#include "BabyDoll/GamePlayWindowTests.h"
 
 #include <string>
 #include <string_view>
@@ -34,9 +35,10 @@ namespace
 
 int wmain(int argc, wchar_t* argv[])
 {
-	bool scenarioGuide=false,scenarioReview=false,scenarioTest=false,scenarioNetTest=false,scenarioFlow=false,scenarioFirstFloor=false,scenarioEditTest=false;
+	bool scenarioB1Review=false,scenarioGuide=false,scenarioReview=false,scenarioTest=false,scenarioNetTest=false,scenarioFlow=false,scenarioFirstFloor=false,scenarioEditTest=false;
 	bool testPrototype = false, testPrototypeNet = false;
 	bool runEditor = false;
+	bool startFullscreen = true, windowTest=false;
 	bool runThirdPerson = false;
 	std::string reviewLevel;
 	bool stockLevelReview = false;
@@ -46,6 +48,8 @@ int wmain(int argc, wchar_t* argv[])
 	for (int index = 1; index < argc; ++index)
 	{
 		const std::wstring_view argument(argv[index]);
+		if (argument == L"--windowed") startFullscreen = false;
+		if (argument == L"--babydoll-window-test") windowTest = true;
 		if (argument == L"--contents" || argument == L"--babydoll-editor" || argument == L"--export-prototype-map"
 			|| argument == L"--babydoll-scene-test" || argument == L"--babydoll-gallery-export-test"
 			|| argument == L"--babydoll-scene-transform-version" || argument == L"--babydoll-character-content-version")
@@ -54,6 +58,7 @@ int wmain(int argc, wchar_t* argv[])
 			return 2;
 		}
 		if(argument==L"--level-scenario-review")scenarioReview=true;
+		if(argument==L"--level-scenario-b1-review"){scenarioReview=true;scenarioB1Review=true;}
 		if(argument==L"--level-scenario-guide-test")scenarioGuide=true;
 		if(argument==L"--level-scenario-rules-test") return LevelScenarioTests::Rules();
 		if(argument==L"--level-scenario-test")scenarioTest=true;
@@ -122,8 +127,9 @@ int wmain(int argc, wchar_t* argv[])
 	}
 
 	Engine engine(stockLevelReview ? nullptr : &RegisterGameComponentTypes);
+	if(windowTest){try{GamePlayWindowTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(scenarioGuide){try{LevelScenarioGuideTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
-	if(scenarioReview){try{LevelScenarioReviewTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
+	if(scenarioReview){try{LevelScenarioReviewTests tests(scenarioB1Review);return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(scenarioEditTest){try{LevelScenarioEditTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(scenarioFlow){try{LevelScenarioFlowTests tests(scenarioFirstFloor);return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(scenarioNetTest){onlineLaunch.autoTest=true;onlineLaunch.v4Scenario=false;try{PrototypeMapTests tests(onlineLaunch,true);return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
@@ -153,7 +159,7 @@ int wmain(int argc, wchar_t* argv[])
 	}
 	if (runEditor)
 	{
-		LevelEditorApplication editor(onlineLaunch);
+		LevelEditorApplication editor(onlineLaunch,startFullscreen);
 		return engine.Run(editor);
 	}
 
@@ -163,6 +169,6 @@ int wmain(int argc, wchar_t* argv[])
 		return engine.Run(game);
 	}
 
-	LevelEditorApplication editor(onlineLaunch);
+	LevelEditorApplication editor(onlineLaunch,startFullscreen);
 	return engine.Run(editor);
 }

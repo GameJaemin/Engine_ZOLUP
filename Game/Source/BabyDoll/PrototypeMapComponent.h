@@ -50,6 +50,8 @@ class PrototypeMapComponent final : public SceneCapture2DComponent
 	int assistMode = 0;
 	float assistDeathCount = 5, assistIgnoreCount = 10, assistWrongSoundScale = .25f;
 	bool mapViewPause = true;
+	bool fullscreenPlay = true; // View preference, never serialized into the level.
+	bool resetPlayLayout = true;
 	int GetRulesVersion() const { return rulesVersion; }
 	void SetRulesVersion(int value) { rulesVersion = value; }
 	bool GetSoloControls() const { return soloControls; }

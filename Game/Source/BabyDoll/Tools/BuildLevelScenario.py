@@ -295,6 +295,8 @@ def build():
  apply_lv01_playability(data)
  from ApplyLevelPresentation import apply as apply_presentation
  apply_presentation(data)
+ from ApplyBasementPresentation import apply as apply_basement_presentation
+ apply_basement_presentation(data)
  MAP.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
  (CONTENT/'ImportReport.json').write_text(json.dumps(dict(version=1,sourceCoordinates='cm; HTML Y -> -Z',floorHeights=[-1800,-1280,-640,0],objects=len(data['objects']),placements=sum(any(c['type']=='PrototypePlacementComponent' for c in o['components']) for o in data['objects']),unresolvedArt='All Art (replaceable) children are placeholders; visualAsset is the supported model/prefab replacement slot.'),ensure_ascii=False,indent=2),encoding='utf-8')
  print('Imported placements',len(entries),'native objects',len(objects))

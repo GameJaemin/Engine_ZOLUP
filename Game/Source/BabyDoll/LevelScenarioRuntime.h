@@ -1,4 +1,5 @@
 #include "LayerNavigation.h"
+#include "BeltPath.h"
 // Included once by BabyDollApplication.cpp: game-only scenario adapter.
 // State/rules live in LevelScenario.h; all presentation is replaceable
 // ImGui/scene content.
@@ -36,6 +37,9 @@ bool BabyDollApplication::ScenarioCondition(const std::string &text) const {
       auto *room = s.Find(token.substr(14));
       value =
           room && s.visible && ScenarioContains(*room, brain->GetPosition());
+    } else if (token.starts_with("shutterClosed:")) {
+      const auto it=s.shutters.find(token.substr(14));
+      value=it!=s.shutters.end() && it->second.closed && !it->second.broken;
     } else if (token.starts_with("playerInside:")) {
       auto *room = s.Find(token.substr(13));
       value = room && ScenarioContains(*room, player->GetPosition());
@@ -259,6 +263,7 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
     return true;
   }
   if (role == "cargo") {
+    s.flags["cargo.inspected"] = true;
     if (!s.Flag("card2") || !s.Flag("elevator.power") || !s.Flag("belt.up")) {
       s.subtitle = "Cargo elevator requires power and the master card";
       return true;
@@ -290,6 +295,7 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
     if (role == "convpanel" && s.Flag("belt.up"))
       return true;
     s.readID = i.designID;
+    if (role == "secpanel") s.flags["security.learned"] = true;
     s.mini.mode = role;
     s.mini.source = i.designID;
     if (role == "generator") {
@@ -372,7 +378,9 @@ bool BabyDollApplication::UseScenarioDoor(ContentGameplayBinding &b, float) {
     return false;
   if (b.item.role == "shutter" &&
       levelScenario->shutters[b.item.designID].closed)
-    return true;
+    // Collision/pathfinding blocks this opening. Proximity alone must not
+    // freeze travel past a neighbouring closed shutter; alarms drive bashing.
+    return false;
   if (levelScenario->knockID == b.item.designID)
     return true;
   b.door->OpenForMonster(brain->GetState() == StitchState::Patrol);
@@ -409,7 +417,11 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   ScenarioPerformance::Scope profile("Scenario");
   auto &s = *levelScenario;
   s.time += dt;
+  if (s.chapter == 2)
+    if (const auto *room = s.Find("control.room"); room && ScenarioContains(*room, player->GetPosition()))
+      s.flags["control.visited"] = true;
   auto &M = s.mini;
+  config.catchDistance = s.Tune(s.chapter == 1 ? "catchDistance1" : "catchDistance2",130.f);
   config.patrolSpeed = s.Tune(s.chapter == 1 ? "patrol1" : "patrol2",
                               s.chapter == 1 ? 80.f : 160.f);
   config.chaseSpeed = s.Tune(s.chapter == 1 ? "chase1" : "chase2",
@@ -482,6 +494,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         if (!sh.broken) {
           sh.closed = !sh.closed;
           sh.bash = 0;
+          if (sh.closed && parts[1] == "L2:k32b7y9emqtde") s.flags["control.secured"] = true;
           if (!sh.closed)
             b->door->Restore({false, true, 1});
           objectSounds->Trigger(b->item.id, "door",
@@ -742,10 +755,10 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     const bool up = s.ride == 2;
     auto a = point(up ? "belt.finish" : "belt.start"),
          b = point(up ? "belt.start" : "belt.finish");
-    float duration = (a - b).Length() / (up ? s.Tune("beltUpSpeed", 190)
+    float duration = BeltPath::Length(a,b) / (up ? s.Tune("beltUpSpeed", 190)
                                             : s.Tune("beltDownSpeed", 260));
     float alpha = std::clamp(s.rideElapsed / duration, 0.f, 1.f);
-    player->Teleport(Vector3::Lerp(a, b, alpha));
+    player->Teleport(BeltPath::Position(a, b, alpha));
     if (up) {
       int count =
           std::min(5, int(s.rideElapsed / s.Tune("beltAlarmInterval", 1.15f)));
@@ -772,10 +785,10 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     s.monsterBelt += dt;
     auto a = point("belt.finish"), b = point("belt.start");
     float alpha = std::clamp(
-        s.monsterBelt / ((a - b).Length() / s.Tune("monsterBeltSpeed", 300)),
+        s.monsterBelt / (BeltPath::Length(a,b) / s.Tune("monsterBeltSpeed", 300)),
         0.f, 1.f);
     auto snap = brain->Capture();
-    snap.movement.Reset(Vector3::Lerp(a, b, alpha), 180);
+    snap.movement.Reset(BeltPath::Position(a, b, alpha), 180);
     brain->Restore(snap);
     s.visible = true;
     s.scriptMonster = true;
@@ -988,6 +1001,7 @@ void BabyDollApplication::RefreshScenarioVisuals() {
                 item.role == "oneway" || s.Flag("broken:" + item.designID) ||
                 (item.role == "endingArt" && !s.Flag("ending")) ||
                 (item.role == "headProp" && !s.Flag("head.severed"));
+    if (item.role == "stateVisual" && !ScenarioCondition(item.triggerCondition)) hide = true;
     float visualY = item.transform.position.y;
     const bool endingSet = item.designID.starts_with("ending.");
     bool inactive = (s.chapter == 1 ? visualY < -100 : visualY > -100) ||
@@ -1006,6 +1020,7 @@ void BabyDollApplication::RefreshScenarioVisuals() {
       if (b->item.role == "shutter") {
         auto &sh = s.shutters[item.designID];
         if (sh.closed && !sh.broken) {
+          hide=true;
           b->door->Restore({true, false, 0});
           if (b->obstacle < space.obstacles.size())
             space.obstacles[b->obstacle].enabled = true;
@@ -1029,8 +1044,17 @@ void BabyDollApplication::RefreshScenarioVisuals() {
     else
       root->GetComponent<TransformComponent>()->SetScale(
           item.role == "playCeiling" ? Vector3{1, 1, 1} : item.transform.scale);
+    if(!hide && item.role=="beltPart") {
+      const auto a=s.Find("belt.start")->transform.position,b=s.Find("belt.finish")->transform.position;
+      float t=std::fmod(s.time*s.Tune(s.Flag("belt.up")?"beltUpSpeed":"beltDownSpeed",s.Flag("belt.up")?190.f:260.f)/BeltPath::Length(a,b)+item.order*.173f,1.f);
+      if(s.Flag("belt.up"))t=1-t;
+      root->GetComponent<TransformComponent>()->SetPosition(BeltPath::Position(a,b,t)+Vector3{0,15,0});
+    }
     if (auto *light = root->GetComponent<PointLightComponent>()) {
-      if (item.role == "beltAlarm")
+      if(item.role=="securityIndicator")light->SetEnabled(true);
+      else if(item.role=="generatorAlarm")light->SetEnabled(s.mini.mode=="generator" || s.alarmTime>0);
+      else if(item.role=="panelAlarm")light->SetEnabled(s.alarmTime>0);
+      else if (item.role == "beltAlarm")
         light->SetEnabled(s.alarmCount >= item.order);
       else if (item.role == "endingLight")
         light->SetEnabled(

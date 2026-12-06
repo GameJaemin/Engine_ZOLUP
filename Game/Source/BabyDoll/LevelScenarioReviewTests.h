@@ -2,6 +2,8 @@
 #include "LevelScenarioTests.h"
 struct LevelScenarioReviewTests final : IApplication {
   LevelScenarioTests fixture;
+  bool basement = false;
+  explicit LevelScenarioReviewTests(bool b1 = false) : basement(b1) {}
   int frame = 0, shot = 0;
   bool requested = false;
   Transform pose;
@@ -18,9 +20,18 @@ struct LevelScenarioReviewTests final : IApplication {
     a.paused = true;
     a.Present(1.f / 60);
     auto &s = *a.levelScenario;
+    if (basement) {
+      s.chapter = 2;
+      s.flags["power"] = shot >= 4;
+      a.player->Teleport(s.Find("b1.landing")->transform.position);
+      s.flags["ending"] = shot == 5;
+      for (int n = 1; n <= 3; ++n)
+        s.flags["ending.lights." + std::to_string(n)] = shot == 5;
+      a.RefreshScenarioVisuals();
+    }
     const char *ids[] = {"L1:ul10we2moal6m", "toilet.m", "L1:lv4qmw2wxfogo",
                          "staff.door"};
-    auto p = s.Find(ids[shot])->transform.position;
+    auto p = s.Find(ids[basement ? 0 : shot])->transform.position;
     Vector3 eye, target = p + Vector3{0, 20, 0};
     if (shot == 0) {
       eye = s.Find("player.start")->transform.position + Vector3{-100, 190, 70};
@@ -32,6 +43,16 @@ struct LevelScenarioReviewTests final : IApplication {
       target = p + Vector3{0, 0, 0};
     } else
       eye = p + Vector3{-310, 70, -80};
+    if (basement) {
+      const Vector3 eyes[] = {{450, -455, -1310}, {-100, -430, -1020},
+                              {-630, -1120, 350}, {-230, -1100, 430},
+                              {650, -1090, 570},  {4100, -1370, 650}};
+      const Vector3 targets[] = {{100, -500, -960},  {100, -1140, -250},
+                                 {-500, -1190, 505}, {-230, -1210, 170},
+                                 {795, -1175, 360},  {4100, -1550, -100}};
+      eye = eyes[shot];
+      target = targets[shot];
+    }
     const auto d = target - eye;
     auto *t = a.camera->GetGameObject()->GetComponent<TransformComponent>();
     t->SetPosition(eye);
@@ -50,8 +71,11 @@ struct LevelScenarioReviewTests final : IApplication {
         if (result.texId == c->GetRenderTarget().FindTextureID() &&
             result.rawData.size() == 1280 * 720 * 4) {
           std::filesystem::path out;
-          Paths::GetAbsolutePath(
-              "Intermediate/Readable_" + std::to_string(shot) + ".rgba", out);
+          Paths::GetAbsolutePath(std::string(basement
+                                                 ? "Intermediate/B1Readable_"
+                                                 : "Intermediate/Readable_") +
+                                     std::to_string(shot) + ".rgba",
+                                 out);
           std::ofstream f(out, std::ios::binary);
           f.write(reinterpret_cast<const char *>(result.rawData.data()),
                   result.rawData.size());
@@ -61,7 +85,7 @@ struct LevelScenarioReviewTests final : IApplication {
           requested = false;
           frame = 0;
           ++shot;
-          if (shot == 4) {
+          if (shot == (basement ? 6 : 4)) {
             fixture.engine->RequestExit();
             return;
           }

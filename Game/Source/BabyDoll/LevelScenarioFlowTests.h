@@ -65,7 +65,7 @@ struct LevelScenarioFlowTests final : IApplication {
                               {"use", "L2:radio_shelf"},
                               {"move", "L2:j0gc3o2vmr954"},
                               {"crawl", "L2:j0gc3o2vmr954"},
-                              {"move", "shutter.panel"},
+                              {"baitIfNeeded", "doll.shutter"},
                               {"move", "L2:datzrwb2mqkru"},
                               {"crawl", "L2:datzrwb2mqkru"},
                               {"point", "doll room bait"},
@@ -94,6 +94,30 @@ struct LevelScenarioFlowTests final : IApplication {
   bool firstFloorOnly = false, witnessedHide = false;
   explicit LevelScenarioFlowTests(bool firstOnly = false)
       : firstFloorOnly(firstOnly) {
+    auto b1 = std::find_if(actions.begin(), actions.end(), [](const auto &a) {
+      return a.kind == "move" && a.id == "belt.top";
+    });
+    actions.insert(b1, {{"move", "cargo.reader"}, {"use", "cargo.reader"}});
+    auto connector =
+        std::find_if(actions.begin(), actions.end(), [](const auto &a) {
+          return a.kind == "move" && a.id == "L2:connector";
+        });
+    actions.insert(connector, {{"move", "L2:datzrwb2mqkru"},
+                               {"crawl", "L2:datzrwb2mqkru"},
+                               {"move", "shutter.panel"},
+                               {"use", "shutter.panel"},
+                               {"wait", "read security lesson", 1},
+                               {"secure", "L2:k32b7y9emqtde"},
+                               {"close", "shutter.panel"},
+                               {"move", "L2:j0gc3o2vmr954"},
+                               {"crawl", "L2:j0gc3o2vmr954"},
+                               {"move", "L2:cfjzi4gnmr9t4"},
+                               {"crawl", "L2:cfjzi4gnmr9t4"}});
+    auto card = std::find_if(actions.begin(),actions.end(),[](const auto &a){return a.kind=="move" && a.id=="L2:cardkey";});
+    actions.insert(card,{{"move","L2:cfjzi4gnmr9t4"},{"crawl","L2:cfjzi4gnmr9t4"},
+                         {"move","L2:j0gc3o2vmr954"},{"crawl","L2:j0gc3o2vmr954"},
+                         {"move","L2:datzrwb2mqkru"},{"crawl","L2:datzrwb2mqkru"},
+                         {"move","L2:4ekb8zeopjwyt"},{"crawl","L2:4ekb8zeopjwyt"}});
     // Follow the document's tutorial before making the first glass noise.
     auto at = std::find_if(actions.begin(), actions.end(), [](const auto &a) {
       return a.kind == "move" && a.id == "L1:lv4mvn4a4wfhy";
@@ -124,6 +148,11 @@ struct LevelScenarioFlowTests final : IApplication {
     std::erase_if(actions, [](const auto &a) {
       return a.kind == "drop" && a.id == "carried chick";
     });
+    auto stairs =
+        std::find_if(actions.begin(), actions.end(), [](const auto &a) {
+          return a.kind == "move" && a.id == "stairs.door";
+        });
+    actions.insert(stairs, {{"move", "stairs.approach"}});
     if (firstFloorOnly) {
       auto end =
           std::find_if(actions.begin(), actions.end(),
@@ -163,6 +192,13 @@ struct LevelScenarioFlowTests final : IApplication {
                      n, o.minimum.x, o.minimum.y, o.minimum.z, o.maximum.x,
                      o.maximum.y, o.maximum.z);
     }
+    const auto mp=a.brain->GetPosition();
+    for(std::size_t n=0;n<a.space.obstacles.size();++n){
+      auto &o=a.space.obstacles[n];auto q=mp+Vector3{0,0,5};
+      float dx=q.x-std::clamp(q.x,o.minimum.x,o.maximum.x),dz=q.z-std::clamp(q.z,o.minimum.z,o.maximum.z);
+      if(o.enabled&&!o.groundOnly && q.y<o.maximum.y && q.y+296>o.minimum.y && dx*dx+dz*dz<28*28)
+        std::fprintf(stderr,"Monster blocker %zu: %.1f %.1f %.1f -> %.1f %.1f %.1f passHeight %.1f\n",n,o.minimum.x,o.minimum.y,o.minimum.z,o.maximum.x,o.maximum.y,o.maximum.z,o.passHeight);
+    }
     const auto monster = a.brain->GetPosition();
     std::fprintf(stderr,
                  "FAIL context time %.2f elapsed %.2f monster %.1f %.1f %.1f "
@@ -187,6 +223,54 @@ struct LevelScenarioFlowTests final : IApplication {
                  "%zu/%zu, speed %.1f, settle %.2f\n",
                  goal.x, goal.y, goal.z, waypoint, path.size(),
                  a.player->GetSpeed(), settle);
+    if (auto *b = a.ScenarioBinding(actions[index].id)) {
+      const auto target =
+          b->item.transform.ToMatrix().TransformPoint(b->item.entryPoint);
+      const auto origin = p + Vector3{0, 105, 0};
+      const auto ray = target - origin;
+      const float length = ray.Length();
+      auto matrix = a.camera->GetGameObject()
+                        ->GetComponent<TransformComponent>()
+                        ->GetWorldMatrix();
+      const auto eye = matrix.TransformPoint({});
+      const auto forward = matrix.TransformPoint({0, 0, 1}) - eye;
+      std::fprintf(
+          stderr,
+          "Interaction geometry: target %.1f %.1f %.1f range %.1f eye %.1f "
+          "%.1f %.1f yaw %.1f camera %.1f %.1f %.1f LOS %.1f/%.1f own %zu\n",
+          target.x, target.y, target.z, b->item.interactionRadius, eye.x, eye.y,
+          eye.z, a.orbit->GetYaw(), forward.x, forward.y, forward.z,
+          a.space.CameraDistance(origin, ray / length, length, 0, b->obstacle),
+          length, b->obstacle);
+      for (std::size_t n = 0; n < a.space.obstacles.size(); ++n) {
+        if (n == b->obstacle)
+          continue;
+        GameplaySpace one;
+        one.obstacles.push_back(a.space.obstacles[n]);
+        if (one.CameraDistance(origin, ray / length, length, 0) < length - 8) {
+          const auto &o = a.space.obstacles[n];
+          std::fprintf(stderr,
+                       "Interaction blocker %zu: %.1f %.1f %.1f -> %.1f %.1f "
+                       "%.1f ground %d\n",
+                       n, o.minimum.x, o.minimum.y, o.minimum.z, o.maximum.x,
+                       o.maximum.y, o.maximum.z, int(o.groundOnly));
+        }
+      }
+    }
+    for (std::size_t i=0;i<a.traversal->links.size();++i) {
+      const auto &l=a.traversal->links[i];
+      if (PrototypeMath::Distance(p,l.end)>150 && PrototypeMath::Distance(p,l.start)>150) continue;
+      std::fprintf(stderr,"Crawl diagnostic %zu canBegin %d end %.1f %.1f %.1f\n",i,int(a.traversal->CanBegin(int(i),*a.player,a.config,&a.space)),l.end.x,l.end.y,l.end.z);
+      auto q=PrototypeMath::Distance(p,l.start)<PrototypeMath::Distance(p,l.end)?l.start:l.end; q.y+=60;
+      auto m=a.camera->GetGameObject()->GetComponent<TransformComponent>()->GetWorldMatrix();auto eye=m.TransformPoint({});auto forward=m.TransformPoint({0,0,1})-eye;
+      auto score=InteractionAssist::Score(a.space,p,forward,q,100,45,{},eye);
+      auto ray=q-(p+Vector3{0,105,0});float len=ray.Length();
+      std::fprintf(stderr," actual target %.1f %.1f %.1f score %.2f LOS %.1f/%.1f\n",q.x,q.y,q.z,score.value_or(-9),a.space.CameraDistance(p+Vector3{0,105,0},ray/len,len,0),len);
+      for(float t : {0.f,.14f,.25f,.75f,.86f,1.f}) {
+        auto q=Vector3::Lerp(l.start,l.end,t);
+        std::fprintf(stderr," candidate %.2f free %d sweep %d\n",t,int(a.space.IsFree(q,a.config.playerRadius,75)),int(a.space.CanTraverse(p,q,a.config.playerRadius,75)));
+      }
+    }
     for (auto &b : a.contentScene->gameplay)
       if (b.door && !b.door->IsPassable() &&
           std::abs(b.item.transform.position.y - p.y) < 250)
@@ -254,7 +338,17 @@ struct LevelScenarioFlowTests final : IApplication {
       std::fflush(stdout);
     }
     bool complete = false;
-    if (action.kind == "wait")
+    if (action.kind == "baitIfNeeded") {
+      // The first authored chick may already have lured it inside. Follow the
+      // visible security-map state instead of needlessly entering its room.
+      if (a.ScenarioCondition("monsterInside:doll.room")) {
+        auto next=std::find_if(actions.begin()+index,actions.end(),[](const auto &x){return x.kind=="move" && x.id=="shutter.panel";});
+        std::printf("FLOW BRANCH warehouse already occupied after real chick lure\n");
+        index=std::size_t(next-actions.begin());
+        elapsed=settle=0;entered=pressed=witnessedHide=false;path.clear();waypoint=0;return;
+      }
+      complete=true;
+    } else if (action.kind == "wait")
       complete = elapsed >= action.seconds;
     else if (action.kind == "flag")
       complete = s.Flag(action.id);
@@ -266,7 +360,7 @@ struct LevelScenarioFlowTests final : IApplication {
       else if (!pressed) {
         for (int n = 0; n < 12; ++n) {
           a.orbit->ApplyRemoteLook(action.id == "staff chick" ? 90.f : n * 30.f,
-                                   12);
+                                   65);
           a.Present(1);
           if (a.SelectInteraction().kind ==
               BabyDollApplication::InteractionKind::None) {
@@ -303,7 +397,17 @@ struct LevelScenarioFlowTests final : IApplication {
       if (elapsed > action.seconds)
         Fail(a, "chick did not lure creature into the staff room / outside "
                 "close failed");
+    } else if (action.kind == "secure") {
+      complete = a.ScenarioCondition("shutterClosed:"+action.id);
+      if (!complete && !pressed && s.readID=="shutter.panel") {
+        s.intents.push_back("shutter|"+action.id); pressed=true;
+      }
+      if (elapsed>2) Fail(a,"security tutorial could not lower control shutter");
     } else if (action.kind == "confine") {
+      if (int(elapsed)!=int(elapsed-dt)) {
+        auto p=a.brain->GetPosition();auto *b=a.ScenarioBinding("L2:radio_shelf");
+        std::printf("LURE %.1f monster %.1f %.1f bait %.1f %.1f remaining %.1f path %zu\n",elapsed,p.x,p.z,b->lurePosition.x,b->lurePosition.z,b->lureRemaining,a.brain->GetPath().size());
+      }
       if (s.Flag("confined"))
         complete = true;
       else if (a.ScenarioCondition("monsterInside:doll.room") && !pressed) {

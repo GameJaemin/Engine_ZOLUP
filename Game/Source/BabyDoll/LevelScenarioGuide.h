@@ -1,4 +1,5 @@
 #pragma once
+#include "InteractionAssist.h"
 #include "LevelScenarioPresentation.h"
 #include "PlayGuideLabels.h"
 
@@ -13,11 +14,11 @@ inline void Label(ImDrawList *d, int row, ImVec2 p, float width) {
   if (auto id = ScenarioPresentation::LoadLabels(
           AtlasName,
           "Game/Content/BabyDoll/LevelDesign/Presentation/PlayGuide.png")) {
-    const float x = (row % 2) * .5f, y = (row / 2) / 32.f;
+    const float x = (row % 2) * .5f, y = (row / 2) / PlayGuideText::AtlasRows;
     const float used = PlayGuideText::Widths[row], scale = Scale(row, width);
     d->AddImage(static_cast<ImTextureID>(id), p,
                 {p.x + used * scale, p.y + 64 * scale}, {x, y},
-                {x + used / 2048, y + 1.f / 32});
+                {x + used / 2048, y + 1.f / PlayGuideText::AtlasRows});
   }
 }
 inline void Row(int row) {
@@ -25,11 +26,39 @@ inline void Row(int row) {
   Label(ImGui::GetWindowDrawList(), row, ImGui::GetCursorScreenPos(), width);
   ImGui::Dummy({width, Height(row, width) + 4});
 }
-inline bool Button(int row, bool selected = false) {
+inline void ShortLabel(ImDrawList *d, int row, ImVec2 p, float width) {
+  if (auto id = ScenarioPresentation::LoadLabels(
+          AtlasName,
+          "Game/Content/BabyDoll/LevelDesign/Presentation/PlayGuide.png")) {
+    const float x = (row % 2) * .5f, y = (row / 2) / PlayGuideText::AtlasRows;
+    const float used = PlayGuideText::Widths[row], scale = Scale(row, width);
+    d->AddImage(static_cast<ImTextureID>(id), p,
+                {p.x + used * scale, p.y + 32 * scale}, {x, y},
+                {x + used / 2048, y + 32 / (64 * PlayGuideText::AtlasRows)});
+  }
+}
+inline int RoomLabel(const std::string &name) {
+  using namespace PlayGuideText;
+  return name.find("인형창고") != std::string::npos   ? RoomDolls
+         : name.find("동력") != std::string::npos     ? RoomPower
+         : name.find("제어실") != std::string::npos   ? RoomControl
+         : name.find("진열대") != std::string::npos   ? RoomDisplay
+         : name.find("경비실") != std::string::npos   ? RoomSecurity
+         : name.find("메인") != std::string::npos     ? RoomHall
+         : name.find("안전") != std::string::npos     ? RoomSafe
+         : name.find("화물") != std::string::npos     ? RoomCargo
+         : name.find("복도") != std::string::npos     ? RoomUpper
+         : name.find("컨베이어") != std::string::npos ? RoomBelt
+                                                      : -1;
+}
+inline bool Button(int row, bool selected = false, float requestedWidth = 0,
+                   bool compact = false) {
   ImGui::PushID(row);
-  const float width = (std::min)(720.f, ImGui::GetContentRegionAvail().x);
+  const float width =
+      (std::min)(720.f, requestedWidth > 0 ? requestedWidth
+                                           : ImGui::GetContentRegionAvail().x);
   auto p = ImGui::GetCursorScreenPos();
-  const float height = Height(row, width - 16) + 16;
+  const float height = (compact ? 32.f : 64.f) * Scale(row, width - 16) + 16;
   bool clicked = ImGui::InvisibleButton("##guide", {width, height});
   auto *d = ImGui::GetWindowDrawList();
   d->AddRectFilled(p, {p.x + width, p.y + height},
@@ -39,9 +68,73 @@ inline bool Button(int row, bool selected = false) {
   if (selected || ImGui::IsItemFocused())
     d->AddRect(p, {p.x + width, p.y + height}, IM_COL32(247, 202, 94, 255), 7.f,
                2.f, ImDrawFlags_None);
-  Label(d, row, {p.x + 8, p.y + 8}, width - 16);
+  if (compact)
+    ShortLabel(d, row, {p.x + 8, p.y + 8}, width - 16);
+  else
+    Label(d, row, {p.x + 8, p.y + 8}, width - 16);
   ImGui::PopID();
   return clicked;
+}
+inline int UseGuide(const std::string &role) {
+  using namespace PlayGuideText;
+  return role == "radio"                          ? UseRadio
+         : role == "doll"                         ? UseToy
+         : role == "connector"                    ? UseConnector
+         : role == "slot"                         ? UseSocket
+         : role == "secpanel"                     ? UseSecurity
+         : role == "generator"                    ? UseGenerator
+         : role == "convpanel"                    ? UseBeltPanel
+         : role == "map"                          ? UseMap
+         : role == "cargo"                        ? UseCargo
+         : role == "card2"                        ? UseCard
+         : role == "beltDown" || role == "beltUp" ? UseBelt
+                                                  : -1;
+}
+inline std::pair<Vector3, Vector3> VisualBounds(const ContentItem &i) {
+  if (!i.visualAsset.empty())
+    return {{}, i.halfExtents};
+  const auto &r = i.role;
+  if (r == "generator")
+    return {{0, 90, 0}, {75, 100, 145}};
+  if (r == "secpanel" || r == "convpanel")
+    return {{0, 37, 0}, {i.halfExtents.x, 45, i.halfExtents.z + 8}};
+  if (r == "connector")
+    return {{0, 50, 0}, {35, 15, 20}};
+  if (r == "slot")
+    return {{0, 65, 0}, {55, 45, 25}};
+  if (r == "radio")
+    return {{0, 38, 0}, {35, 42, 25}};
+  if (r == "doll")
+    return {{0, 20, 0}, {30, 35, 25}};
+  if (r == "map" || r == "sign")
+    return {{0, 75, 0}, {(std::min)(i.halfExtents.x, 80.f), 35, 8}};
+  if (r == "card2")
+    return {{0, 52.5f, 0}, {22, 5, 14}};
+  return {{}, i.halfExtents};
+}
+inline ImVec2 WirePoint(ImVec2 a, ImVec2 b, ImVec2 c, ImVec2 d, float t) {
+  const float q = 1 - t;
+  return {q * q * q * a.x + 3 * q * q * t * b.x + 3 * q * t * t * c.x +
+              t * t * t * d.x,
+          q * q * q * a.y + 3 * q * q * t * b.y + 3 * q * t * t * c.y +
+              t * t * t * d.y};
+}
+inline bool HitWire(ImVec2 point, ImVec2 a, ImVec2 b, ImVec2 c, ImVec2 d,
+                    float radius) {
+  auto prev = a;
+  for (int n = 1; n <= 32; ++n) {
+    const auto next = WirePoint(a, b, c, d, n / 32.f);
+    const float dx = next.x - prev.x, dy = next.y - prev.y;
+    const float t =
+        std::clamp(((point.x - prev.x) * dx + (point.y - prev.y) * dy) /
+                       (std::max)(dx * dx + dy * dy, .001f),
+                   0.f, 1.f);
+    if (std::hypot(point.x - prev.x - t * dx, point.y - prev.y - t * dy) <=
+        radius)
+      return true;
+    prev = next;
+  }
+  return false;
 }
 inline int Hint(const ScenarioPresentation::Goal &g) {
   using namespace PlayGuideText;
@@ -52,6 +145,14 @@ inline int Hint(const ScenarioPresentation::Goal &g) {
   }
   if (g.id == "belt.top")
     return BeltDown;
+  if (g.id == "b1.landing")
+    return Boarded;
+  if (g.id == "cargo.reader" && g.icon == 0)
+    return CargoOffline;
+  if (g.id == "L2:datzrwb2mqkru")
+    return EscapeWarehouse;
+  if (g.id == "L2:j0gc3o2vmr954" || g.id == "L2:cfjzi4gnmr9t4" || g.id == "L2:4ekb8zeopjwyt")
+    return B1Passage;
   if (g.id == "L2:connector")
     return Connector;
   if (g.id == "connector.slot")
@@ -61,14 +162,14 @@ inline int Hint(const ScenarioPresentation::Goal &g) {
   if (g.id == "L2:radio_shelf" || g.id == "doll.room")
     return Radio;
   if (g.id == "shutter.panel")
-    return Shutter;
+    return g.icon == 7 ? SecurityLesson : Shutter;
   if (g.id == "generator")
     return Generator;
   if (g.id == "belt.panel")
     return BeltPanel;
   if (g.id == "belt.bottom")
     return BeltUp;
-  return Cargo;
+  return g.icon == 3 || g.icon == 6 ? Radio : Cargo;
 }
 inline std::array<bool, 6> Milestones(const LevelScenario &s) {
   if (s.chapter == 1)
@@ -111,6 +212,16 @@ ScenarioPresentation::Goal BabyDollApplication::CurrentScenarioGoal() {
       ScenarioCondition("monsterInside:staff.room"));
   if (goal.id == "toilet.m" && nearest)
     goal.id = nearest->item.designID;
+  if (goal.id == "stairs.door" && !s.Flag("stairs.unlocked") &&
+      s.Find("stairs.approach"))
+    if (auto *door = ScenarioBinding("stairs.door")) {
+      const auto target =
+          door->item.transform.ToMatrix().TransformPoint(door->item.entryPoint);
+      if (!InteractionAssist::Score(
+              space, player->GetPosition(), target - player->GetPosition(),
+              target, door->item.interactionRadius, 70, door->obstacle))
+        goal.id = "stairs.approach";
+    }
   if (s.chapter == 1 && s.stage >= 6 && s.stage <= 7 &&
       !(s.stage == 6 && nearest && nearest->door->state.targetOpen)) {
     const auto p = player->GetPosition();
@@ -132,14 +243,33 @@ ScenarioPresentation::Goal BabyDollApplication::CurrentScenarioGoal() {
     const bool lower =
         std::abs(player->GetPosition().y -
                  s.Find("b1.landing")->transform.position.y) < 150;
-    if (!s.Flag("power"))
-      goal = {!lower                ? "belt.top"
+    if (!s.Flag("power")) {
+      goal = {!lower ? (s.Flag("cargo.inspected") ? "belt.top" : "cargo.reader")
               : held == "connector" ? "connector.slot"
                                     : "L2:connector",
-              11, !lower ? 5 : 7};
-    else if (!s.Flag("card2"))
+              11, !lower ? (s.Flag("cargo.inspected") ? 5 : 0) : 7};
+      if (lower && held != "connector" && !s.Flag("control.visited"))
+        goal = {"L2:datzrwb2mqkru", 11, 1};
+      else if (lower && held != "connector" && (!s.Flag("security.learned") || !s.Flag("control.secured")))
+        goal = {"shutter.panel", 11, 7};
+      else if (lower && held != "connector") {
+        if (ScenarioCondition("playerInside:control.room"))
+          goal = {"L2:j0gc3o2vmr954", 11, 1};
+        else if (ScenarioCondition("playerInside:L2:v4qyzpk4m9jnj"))
+          goal = {"L2:cfjzi4gnmr9t4", 11, 1};
+      }
+    } else if (!s.Flag("card2")) {
       goal = {"L2:cardkey", 11, 4};
-    else if (!s.Flag("confined")) {
+      // Reach security through the player-only route, avoiding the main hall.
+      if (ScenarioCondition("playerInside:L2:t3sukbjam4jvb"))
+        goal = {"L2:cfjzi4gnmr9t4",11,1};
+      else if (ScenarioCondition("playerInside:L2:v4qyzpk4m9jnj"))
+        goal = {"L2:j0gc3o2vmr954",11,1};
+      else if (ScenarioCondition("playerInside:control.room"))
+        goal = {"L2:datzrwb2mqkru",11,1};
+      else if (ScenarioCondition("playerInside:doll.room"))
+        goal = {"L2:4ekb8zeopjwyt",11,1};
+    } else if (!s.Flag("confined")) {
       bool baitInside = false;
       if (const auto *room = s.Find("doll.room"))
         for (const auto &lure : s.lures)
@@ -152,12 +282,48 @@ ScenarioPresentation::Goal BabyDollApplication::CurrentScenarioGoal() {
               : held == "radio" || held == "doll" ? "doll.room"
                                                   : "L2:radio_shelf",
               11, 6};
+      if (!baitInside && !ScenarioCondition("monsterInside:doll.room")) {
+        const bool carryingBait = held == "radio" || held == "doll";
+        if (ScenarioCondition("playerInside:control.room"))
+          goal = {carryingBait ? "L2:datzrwb2mqkru" : "L2:j0gc3o2vmr954",11,1};
+        else if (ScenarioCondition("playerInside:doll.room") && !carryingBait)
+          goal = {"L2:datzrwb2mqkru",11,1};
+        else if (ScenarioCondition("playerInside:L2:4mdwkhn7m0wov"))
+          goal = {"L2:4ekb8zeopjwyt",11,1};
+        else if (ScenarioCondition("playerInside:L2:v4qyzpk4m9jnj") && carryingBait)
+          goal = {"L2:j0gc3o2vmr954",11,1};
+        else if (ScenarioCondition("playerInside:L2:t3sukbjam4jvb"))
+          goal = {"L2:cfjzi4gnmr9t4",11,1};
+      }
+      if (baitInside && ScenarioCondition("playerInside:doll.room"))
+        goal = {"L2:datzrwb2mqkru", 11, 1};
     } else if (!s.Flag("elevator.power"))
       goal = {"generator", 11, 7};
     else if (!s.Flag("belt.up"))
       goal = {"belt.panel", 11, 7};
     else
       goal = {lower ? "belt.bottom" : "cargo.reader", 11, 5};
+    if (goal.id == "shutter.panel" && s.Flag("power") && !ScenarioCondition("playerInside:control.room"))
+      goal = {ScenarioCondition("playerInside:L2:v4qyzpk4m9jnj") ? "L2:j0gc3o2vmr954" : "L2:cfjzi4gnmr9t4",11,1};
+    if (s.ride > 0)
+      goal = {s.ride == 1 ? "b1.landing" : "cargo.reader", 11, 5};
+    if (goal.id == "L2:radio_shelf") {
+      auto *preferred = ScenarioBinding(goal.id);
+      if (!preferred || preferred->acquired || preferred->destroyed) {
+        float closest = 1e9f;
+        for (const auto &b : contentScene->gameplay)
+          if (!b.acquired && !b.destroyed && b.item.enabled &&
+              b.item.designID.starts_with("L2:") &&
+              (b.item.role == "radio" || b.item.role == "doll")) {
+            const float d = PrototypeMath::Distance(player->GetPosition(),
+                                                    b.item.transform.position);
+            if (d < closest) {
+              closest = d;
+              goal = {b.item.designID, 11, b.item.role == "radio" ? 6 : 3};
+            }
+          }
+      }
+    }
   }
   return goal;
 }
@@ -167,7 +333,7 @@ void BabyDollApplication::ResumeScenarioGuide() {
   pending = {};
   accumulator = 0;
   inspect = paused = grayboxReview = false;
-  SetCaptured(true);
+  SetCaptured(!levelScenario || levelScenario->readID.empty());
 }
 
 void BabyDollApplication::DrawScenarioGuideControls() {
@@ -324,6 +490,22 @@ void BabyDollApplication::DrawScenarioGuide(int hint, bool single) {
              gold = IM_COL32(247, 202, 94, 255);
   ScenarioGuide::Progress(d, {p.x + 22, p.y + 94},
                           (std::min)(380.f, size.x - 44), s);
+  if (s.chapter == 2 && size.x >= 950 && size.y >= 600 && s.readID.empty() &&
+      s.cut <= 0) {
+    const int labels[] = {PowerShort, CardShort, ElevatorShort, BeltShort};
+    const bool ready[] = {s.Flag("power"), s.Flag("card2"),
+                          s.Flag("elevator.power"), s.Flag("belt.up")};
+    ImVec2 a{p.x + 14, p.y + 225};
+    d->AddRectFilled(a, {a.x + 224, a.y + 128}, IM_COL32(15, 32, 39, 225), 8);
+    for (int n = 0; n < 4; ++n) {
+      const auto col = ready[n] ? teal : IM_COL32(95, 116, 124, 255);
+      const ImVec2 q{a.x + 18, a.y + 18 + n * 29.f};
+      d->AddCircle(q, 7, col, 16, 2);
+      if (ready[n])
+        d->AddCircleFilled(q, 4, col);
+      ScenarioGuide::ShortLabel(d, labels[n], {q.x + 16, q.y - 8}, 175);
+    }
+  }
   // Keep the detailed help out of the walking/interacting area; H dismisses it.
   if (size.y >= 400 && s.readID.empty() && s.cut <= 0 && !s.ride) {
     if (scenarioHints)
@@ -340,7 +522,7 @@ void BabyDollApplication::DrawScenarioGuide(int hint, bool single) {
   if (s.cut > 0 || (s.moving && s.moveID == "radio.target"))
     status = Wait;
   else if (s.ride)
-    status = Boarded;
+    status = s.ride == 2 ? BeltWarning : Boarded;
   else if (player->GetMode() == PlayerMode::Hidden)
     status = Release;
   else if (traversal->IsActive())
@@ -354,6 +536,12 @@ void BabyDollApplication::DrawScenarioGuide(int hint, bool single) {
   if (status >= 0 && s.readID.empty())
     card(status, {p.x + (size.x - width) * .5f, p.y + size.y - 232}, width,
          gold);
+  if (s.ride == 2)
+    for (int n = 0; n < 5; ++n)
+      d->AddCircleFilled(
+          {p.x + size.x * .5f + (n - 2) * 28.f, p.y + size.y - 166}, 8,
+          n < s.alarmCount ? IM_COL32(245, 87, 84, 255)
+                           : IM_COL32(55, 76, 84, 255));
   // Persistent keys remain visible even when optional detailed hints are off.
   if (size.y >= 350 && s.readID.empty()) {
     card(Help, {p.x + 14, p.y + size.y - 110}, (std::min)(290.f, size.x - 28),

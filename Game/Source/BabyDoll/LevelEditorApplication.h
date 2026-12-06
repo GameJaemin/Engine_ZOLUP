@@ -3,12 +3,13 @@
 #include "LevelEditorPlayComponent.h"
 #include "PrototypeMapComponent.h"
 #include "PrototypeMapViewport.h"
+#include "GamePlayWindow.h"
 
 // Game-side composition of the stock editor and its original Play toolbar.
 class LevelEditorApplication final : public IApplication
 {
   public:
-	explicit LevelEditorApplication(const BabyDollOnlineLaunch& launch = {})
+	explicit LevelEditorApplication(const BabyDollOnlineLaunch& launch = {}, bool fullscreen = true) : startFullscreen(fullscreen)
 	{
 		if (launch.host || launch.join) { PrototypeMap::onlineLaunch = launch; }
 	}
@@ -18,6 +19,7 @@ class LevelEditorApplication final : public IApplication
 		LevelEditorPlay::host = &engine;
 		PrototypeMap::host = &engine;
 		if (!editor.OnInitialize(engine)) { return false; }
+		if (startFullscreen) display.Enter();
 		if (!capturePumpTarget.Initialize(L"MapPrototype.CapturePump", 1, 1)) { return false; }
 		auto viewport = std::make_unique<PrototypeMapViewport>();
 		capturePump = viewport.get();
@@ -41,6 +43,8 @@ class LevelEditorApplication final : public IApplication
 	}
 	void OnGui() override
 	{
+		if (startFullscreen && !displayInitialized) { displayInitialized = display.Enter(); }
+		if (ImGui::IsKeyPressed(ImGuiKey_F11, false)) { display.Toggle(); startFullscreen=false; displayInitialized=true; }
 		editor.OnGui();
 		if (PrototypeMap::active)
 		{
@@ -66,6 +70,7 @@ class LevelEditorApplication final : public IApplication
 	void OnCloseRequested(Engine &engine) override { editor.OnCloseRequested(engine); }
 	void OnShutdown() noexcept override
 	{
+		display.Restore();
 		if (capturePump) { capturePump->ClearCaptures(); capturePump->SetRenderTarget(nullptr); }
 		editor.OnShutdown();
 		capturePumpTarget.Shutdown();
@@ -76,6 +81,8 @@ class LevelEditorApplication final : public IApplication
 	}
 
   private:
+	GamePlayWindow display;
+	bool startFullscreen=true, displayInitialized=false;
 	EditorApplication editor;
 	TextureRenderTarget2D capturePumpTarget;
 	PrototypeMapViewport* capturePump = nullptr;

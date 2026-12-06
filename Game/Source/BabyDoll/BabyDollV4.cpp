@@ -11,6 +11,7 @@
 #include "HandInventoryComponent.h"
 #include "ObjectSoundComponent.h"
 #include "Paths.h"
+#include "InteractionAssist.h"
 #include <rapidjson/document.h>
 #include <rapidjson/writer.h>
 #include <rapidjson/stringbuffer.h>
@@ -226,24 +227,37 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 {
 	InteractionTarget selected;
 	if (player->GetMode() != PlayerMode::Moving) { return selected; }
+	// Looking down with a sound toy in hand deliberately places it rather than
+	// letting the wider facing cone steal the input for a nearby door/panel.
+	bool placeLure = false;
+	if (levelScenario && inventory->Get(1) && orbit->GetPitch() > 45)
+		for (const auto& b : contentScene->gameplay)
+			if (b.item.behavior == ContentBehavior::Lure && b.acquired && inventory->Contains(b.item.keyID)) placeLure = true;
 	const Matrix4x4 matrix = camera->GetGameObject()->GetComponent<TransformComponent>()->GetWorldMatrix();
 	const Vector3 eye = matrix.TransformPoint({});
 	Vector3 direction = matrix.TransformPoint({0, 0, 1}) - eye;
 	direction = direction / (std::max)(direction.Length(), .001f);
 	float best = -1;
-	const auto consider = [&](InteractionKind kind, int index, Vector3 point, float range)
+	const auto consider = [&](InteractionKind kind, int index, Vector3 point, float range, std::optional<std::size_t> ownObstacle = {})
 	{
+		if (levelScenario) {
+			const auto score = InteractionAssist::Score(space, player->GetPosition(),
+				direction, point, range,
+				levelScenario->Tune("interactionFacingAngle", 45.f), ownObstacle,eye);
+			const auto ray=point-eye;
+			const float cameraAim=ray.Length()>.01f ? direction.Dot(ray/ray.Length()) : 1.f;
+			if (placeLure && kind == InteractionKind::Traversal && cameraAim < .985f) return;
+			const bool underfoot=kind==InteractionKind::Traversal && PrototypeMath::Distance(point,player->GetPosition()+Vector3{0,60,0})<35;
+			const float rank=score ? .7f*cameraAim+.3f*(*score)-(underfoot?.06f:0.f) : -2.f;
+			if (score && rank > best) { best = rank; selected = {kind,index}; }
+			return;
+		}
 		if (std::abs(point.y - player->GetPosition().y) > 200 || PrototypeMath::Distance(point, player->GetPosition()) > range) { return; }
-		// A third-person camera may sit behind an object already behind the player.
-		// Such an object must not steal T from placing an item in front of them.
-		Vector3 fromPlayer = point - player->GetPosition(); fromPlayer.y = 0;
-		if (levelScenario && fromPlayer.Length() > 30 &&
-		    fromPlayer.Dot(Vector3{direction.x,0,direction.z}) < -.15f * fromPlayer.Length()) { return; }
 		const Vector3 ray = point - eye;
 		const float distance = ray.Length();
 		if (distance < .01f) { return; }
 		const float score = direction.Dot(ray / distance);
-		if (score < (levelScenario ? std::clamp(levelScenario->Tune("interactionAimDot",.97f),.8f,.995f) : .85f) || score <= best) { return; }
+		if (score < .85f || score <= best) { return; }
 		// Target surface is allowed; intervening geometry is not.
 		if (space.CameraDistance(eye, ray / distance, distance, 0) < distance - 100) { return; }
 		best = score; selected = {kind, index};
@@ -253,7 +267,7 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 		if (deletedTables[i] || tables[i]->IsBroken()) { continue; }
 		const auto* table=tables[i];
 		if(levelScenario&&table->entrySideOnly&&(player->GetPosition()-table->center).Dot(table->interactionPosition-table->center)<=0)continue;
-		consider(InteractionKind::Table, static_cast<int>(i), levelScenario&&table->authored&&table->entrySideOnly?table->interactionPosition+Vector3{0,60,0}:table->center + Vector3{0, 80, 0}, levelScenario&&table->authored?table->interactionRadius:300);
+		consider(InteractionKind::Table, static_cast<int>(i), levelScenario&&table->authored&&table->entrySideOnly?table->interactionPosition+Vector3{0,60,0}:table->center + Vector3{0, 80, 0}, levelScenario&&table->authored?table->interactionRadius:300, table->obstacleIndex);
 	}
 	for (std::size_t i = 0; i < traversal->links.size(); ++i)
 	{
@@ -263,12 +277,15 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 		const Vector3 target = PrototypeMath::Distance(player->GetPosition(), link.start) < PrototypeMath::Distance(player->GetPosition(), link.end) ? link.start : link.end;
 		consider(InteractionKind::Traversal, static_cast<int>(i), target + Vector3{0, 60, 0}, link.width);
 	}
+	// Low passages remain usable while carrying bait, including when viewed
+	// from directly above. Elsewhere a downward view deliberately places it.
+	if (placeLure) return selected.kind == InteractionKind::Traversal ? selected : InteractionTarget{};
 	for (std::size_t i = 0; i < contentScene->gameplay.size(); ++i)
 	{
 		const ContentGameplayBinding& binding = contentScene->gameplay[i];
 		if (binding.acquired || binding.destroyed) { continue; }
 		if (binding.item.behavior != ContentBehavior::Key && binding.item.behavior != ContentBehavior::Lure && binding.item.behavior != ContentBehavior::Door && binding.item.behavior != ContentBehavior::EvacuationMap && binding.item.behavior != ContentBehavior::Mechanism) { continue; }
-		consider(InteractionKind::Authored, static_cast<int>(i), binding.item.transform.ToMatrix().TransformPoint(binding.item.entryPoint), binding.item.interactionRadius);
+		consider(InteractionKind::Authored, static_cast<int>(i), binding.item.transform.ToMatrix().TransformPoint(binding.item.entryPoint), binding.item.interactionRadius, binding.obstacle);
 	}
 	if (doorEnabled) { consider(InteractionKind::Gate, 3, layout.ClosestDoorPoint(player->GetPosition()) + Vector3{0, 120, 0}, layout.interactionDistance); }
 	return selected;

@@ -9,6 +9,7 @@
 struct LevelScenarioGuideTests final : IApplication {
   LevelScenarioTests fixture;
   int frame = 0;
+  float fullWidth = 0;
   bool UsesGui() const noexcept override { return true; }
   bool OnInitialize(Engine &e) override { return fixture.OnInitialize(e); }
   static void Dump(const char *name,
@@ -99,11 +100,21 @@ struct LevelScenarioGuideTests final : IApplication {
             "new player is guided to the open curtain");
       s.chapter = 2;
       a.player->Teleport(s.Find("b1.start")->transform.position);
+      check(a.CurrentScenarioGoal().id == "cargo.reader",
+            "B1 arrival first explains unpowered elevator requirements");
+      s.flags["cargo.inspected"] = true;
       check(a.CurrentScenarioGoal().id == "belt.top",
-            "B1 upper landing directs to descending belt before connector");
+            "after elevator inspection guide leads to descending belt");
       a.player->Teleport(s.Find("b1.landing")->transform.position);
+      check(a.CurrentScenarioGoal().id == "L2:datzrwb2mqkru",
+            "lower arrival teaches player-only route to control room");
+      s.flags["control.visited"] = true;
+      check(a.CurrentScenarioGoal().id == "shutter.panel",
+            "control room teaches security panel before power route");
+      s.flags["security.learned"] = true;
+      s.flags["control.secured"] = true;
       check(a.CurrentScenarioGoal().id == "L2:connector",
-            "B1 lower landing directs to connector pickup");
+            "after control lesson guide leads to connector pickup");
       auto *connector = a.ScenarioBinding("L2:connector");
       connector->acquired = true;
       a.inventory->Take(102, 1);
@@ -112,8 +123,8 @@ struct LevelScenarioGuideTests final : IApplication {
       connector->acquired = false;
       a.inventory->Consume();
       s.flags["power"] = true;
-      check(a.CurrentScenarioGoal().id == "L2:cardkey",
-            "power recovery directs to master card");
+      check(a.CurrentScenarioGoal().id == "L2:4ekb8zeopjwyt",
+            "power recovery directs through safe passage toward master card");
       s.flags["card2"] = true;
       s.flags["confined"] = true;
       check(a.CurrentScenarioGoal().id == "generator",
@@ -127,6 +138,33 @@ struct LevelScenarioGuideTests final : IApplication {
       a.player->Teleport(s.Find("b1.start")->transform.position);
       check(a.CurrentScenarioGoal().id == "cargo.reader",
             "upper return directs to elevator reader");
+      a.player->Teleport({652, -1280, 65});
+      a.orbit->ApplyRemoteLook(0, 12);
+      auto selected = a.SelectInteraction();
+      check(!(selected.kind == BabyDollApplication::InteractionKind::Authored &&
+              a.contentScene->gameplay[selected.index].item.designID ==
+                  "L2:connector"),
+            "native window barrier blocks connector interaction from hall");
+      a.player->Teleport({652, -1280, 305});
+      a.orbit->ApplyRemoteLook(210, 12);
+      const auto connectorPoint =
+          connector->item.transform.ToMatrix().TransformPoint(
+              connector->item.entryPoint);
+      a.player->Teleport(
+          {connectorPoint.x, -1280,
+           connectorPoint.z + connector->item.interactionRadius * .6f});
+      a.Present(1);
+      selected = a.SelectInteraction();
+      check(
+          selected.kind == BabyDollApplication::InteractionKind::Authored &&
+              a.contentScene->gameplay[selected.index].item.designID ==
+                  "L2:connector",
+          "native connector selected while looking 30 degrees off its center");
+      a.UseHand(1);
+      check(a.inventory->Contains(102),
+            "same assisted selection picks up real connector through UseHand");
+      connector->acquired = false;
+      a.inventory->Consume();
       s = saved;
       a.player->Teleport(a.playerStart);
       const float before = s.time;
@@ -165,7 +203,7 @@ struct LevelScenarioGuideTests final : IApplication {
       a.SetCaptured(false);
       a.paused = true;
     }
-    if (frame == 12) {
+    if (frame == 15) {
       fixture.engine->RequestExit();
     }
   }
@@ -203,6 +241,65 @@ struct LevelScenarioGuideTests final : IApplication {
       a.DrawScenario();
       Dump("PlayGuideHud", {ImGui::GetForegroundDrawList()});
       s.cut = cut;
+    }
+    if (frame >= 9 && frame <= 11) {
+      const auto saved = s;
+      s.chapter = 2;
+      s.cut = 0;
+      s.flags["power"] = true;
+      s.readID = frame == 9    ? "shutter.panel"
+                 : frame == 10 ? "generator"
+                               : "belt.panel";
+      s.mini.mode = frame == 9    ? "secpanel"
+                    : frame == 10 ? "generator"
+                                  : "convpanel";
+      if (frame == 11) {
+        s.mini.Start(10);
+        s.mini.index = 2;
+        s.mini.misses = 1;
+      }
+      if (frame == 10) {
+        s.mini.successes = 2;
+        s.mini.track = .6f;
+      }
+      a.DrawScenario();
+      ImGui::Begin("BABYDOLL###BabyDoll interaction", nullptr,
+                   ImGuiWindowFlags_NoSavedSettings |
+                       ImGuiWindowFlags_NoCollapse);
+      auto *modal = ImGui::GetWindowDrawList();
+      ImGui::End();
+      Dump(frame == 9    ? "B1GuideSecurity"
+           : frame == 10 ? "B1GuideGenerator"
+                         : "B1GuideWiring",
+           {modal});
+      LevelScenarioTests::Check(modal->VtxBuffer.size() > 200,
+                                "actual B1 ImGui map/puzzle draw path renders");
+      s = saved;
+    }
+    if (frame >= 12 && frame <= 14) {
+      c->fullscreenPlay = frame != 13;
+      c->resetPlayLayout = true;
+      a.ResumeScenarioGuide();
+      a.nativeUiRect = {};
+      c->DrawPanel();
+      const auto *vp = ImGui::GetMainViewport();
+      if (frame == 12) {
+        fullWidth = a.nativeUiRect[2];
+        LevelScenarioTests::Check(
+            fullWidth > vp->Size.x * .8f &&
+                a.nativeUiRect[3] > vp->Size.y * .8f,
+            "native Play starts with a viewport-filling game image");
+      }
+      if (frame == 13)
+        LevelScenarioTests::Check(
+            a.nativeUiRect[2] > 0 && a.nativeUiRect[2] < fullWidth - 1,
+            "Editor view restores a smaller floating game panel");
+      if (frame == 14)
+        LevelScenarioTests::Check(
+            std::abs(a.nativeUiRect[2] - fullWidth) < 1,
+            "Fill game view restores fullscreen image bounds");
+      a.SetCaptured(false);
+      a.paused = true;
     }
   }
   void OnShutdown() noexcept override { fixture.OnShutdown(); }

@@ -4,6 +4,28 @@ namespace {
 float Distance3(const Vector3 &a, const Vector3 &b) {
   return PrototypeMath::Length(a - b);
 }
+std::optional<std::pair<float, Vector3>>
+CrawlStart(const TraversalLink &link, Vector3 player, bool fromEnd,
+           const PrototypeConfig &config, const GameplaySpace *space) {
+  const auto axis = link.end - link.start;
+  const float length = (std::max)(axis.Length(), .001f);
+  const float projected = std::clamp((player - link.start).Dot(axis) /
+                                         (std::max)(axis.Dot(axis), .001f),
+                                     0.f, 1.f);
+  const float align = (std::min)(config.playerRadius, length * .25f);
+  // A small, swept move into the opening avoids requiring millimetre-perfect
+  // alignment beside a cabinet/table corner. Every candidate is collision-safe.
+  for (float offset : {0.f, align * .5f, align}) {
+    const float progress =
+        std::clamp(projected + (fromEnd ? -offset : offset) / length, 0.f, 1.f);
+    const auto position = Vector3::Lerp(link.start, link.end, progress);
+    if (!space ||
+        (space->IsFree(position, config.playerRadius, 75.f) &&
+         space->CanTraverse(player, position, config.playerRadius, 75.f)))
+      return std::pair{progress, position};
+  }
+  return {};
+}
 } // namespace
 
 std::optional<TraversalCameraShot>
@@ -94,16 +116,8 @@ bool TraversalComponent::CanBegin(int index, const PlayerMoveComponent &player,
   Vector3 initialPosition =
       link.kind == TraversalKind::Bar || fromEnd ? link.end : entry;
   if (link.kind == TraversalKind::Crawl) {
-    const Vector3 axis = link.end - link.start;
-    initialProgress = std::clamp((player.GetPosition() - link.start).Dot(axis) /
-                                     (std::max)(axis.Dot(axis), 0.001f),
-                                 0.0f, 1.0f);
-    initialPosition = Vector3::Lerp(link.start, link.end, initialProgress);
-    if (space && (!space->IsFree(initialPosition, config.playerRadius, 75.0f) ||
-                  !space->CanTraverse(player.GetPosition(), initialPosition,
-                                      config.playerRadius, 75.0f))) {
-      return false;
-    }
+    return CrawlStart(link, player.GetPosition(), fromEnd, config, space)
+        .has_value();
   }
   return true;
 }
@@ -123,11 +137,12 @@ bool TraversalComponent::Begin(int index, PlayerMoveComponent &player,
   Vector3 initialPosition =
       link.kind == TraversalKind::Bar || fromEnd ? link.end : entry;
   if (link.kind == TraversalKind::Crawl) {
-    const Vector3 axis = link.end - link.start;
-    initialProgress = std::clamp((player.GetPosition() - link.start).Dot(axis) /
-                                     (std::max)(axis.Dot(axis), .001f),
-                                 0.f, 1.f);
-    initialPosition = Vector3::Lerp(link.start, link.end, initialProgress);
+    const auto start =
+        CrawlStart(link, player.GetPosition(), fromEnd, config, space);
+    if (!start)
+      return false;
+    initialProgress = start->first;
+    initialPosition = start->second;
   }
   active = index;
   reverse = fromEnd;

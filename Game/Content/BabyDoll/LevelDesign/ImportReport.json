@@ -7,9 +7,9 @@
     -640,
     0
   ],
-  "objects": 967,
-  "placements": 477,
+  "objects": 1023,
+  "placements": 512,
   "unresolvedArt": "Readable prototype meshes; replace root visualAsset or Art readable blockout child with final models.",
   "authoringLighting": "Native ambient and directional graybox light, disabled in the Play clone",
-  "presentation": "1F 1.35x horizontal spacing, original furniture sizes, replaceable baked meshes, Korean icon HUD"
+  "presentation": "1F / B1 readable replaceable meshes, see-through window frames, room colors, industrial landmarks and Korean ImGui guidance"
 }
