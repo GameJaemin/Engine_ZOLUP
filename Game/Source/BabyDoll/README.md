@@ -164,3 +164,13 @@ Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-net-test --net-join=12
 - Game 소유 `PrototypeTriggerVolumeComponent`가 기존 StaticMesh 선택/윤곽선/Inspector 기능을 사용한다. 각 트리거의 기존 halfExtents를 50cm로 정규화하고 동일한 실제 크기를 Transform 배율에 보존했다. 직접 halfExtents를 고치지 말고 전체 크기 또는 Transform 배율을 사용한다. 보조 메시/머티리얼은 `Game/Content/BabyDoll/TriggerAuthoring`의 공용 자산이며 일반 트리거 편집에서 교체하지 않는다. 기존의 선택하기 어려운 4개 선 자식 대신 루트 프레임 하나를 사용한다.
 - `Tools/InstallTriggerAuthoring.py`는 현재 맵에 편집 컴포넌트와 공용 자산을 설치하는 멱등 도구다. 원본 문서를 다시 가져오지 않는다. 전체 가져오기 도구도 마지막 단계에서 같은 설치를 적용한다. 일반 기획 작업에서는 설치/가져오기 도구를 반복 실행할 필요가 없다.
 - 검증 명령: `Binaries/v143/x64/Release/SeonEngine.exe --trigger-authoring-test`. 실제 Map_Prototype의 임시 사본에서 네이티브 선택/Inspector, 프레임 경계, 크기·위치·조건·동작 수정, 빈 목록 항목 추가, Undo/Redo, 저장/재열기, Play의 실제 판정과 Stop 복원을 확인한다. 원본 맵을 검사 중 덮어쓰지 않는다. `Intermediate/TriggerAuthoringTest.log`, `TriggerAuthoringBuild.log`, `TriggerAuthoringEdit.log`, `TriggerAuthoringFlow.log`에 결과를 기록했다. 연속 진행 검사는 1층부터 지하 엔딩까지 125단계를 통과했다. `TriggerAuthoring_Frame.rgba`는 네이티브 프레임 렌더 출력, `TriggerAuthoring_Info.json`은 임시 편집 데이터로 선택한 정보 창의 실제 ImGui draw data다. 이 검사는 OS 마우스/키보드의 직접 손조작을 대체하지 않는다.
+
+
+### 범용 은신처 출입 안정화
+
+- 은신 처리는 `HideTableComponent`에서 공통으로 계산한다. 가구 이름/메시/designID로 직원실 책상만 예외 처리하지 않는다. 제작 시 기존 `PrototypePlacementComponent`를 붙이고 Box/Model의 `behavior=Hiding`, `collision=true`와 실제 몸체에 맞는 `halfExtents`/`collisionOffset`을 설정한다. `visualAsset`은 별도로 교체할 수 있다. `hidePoint`, `entryPoint`, `exitPoint`는 오브젝트 로컬 좌표이며 숨는 발 위치를 바닥에 맞춘다.
+- 회전·배율이 적용된 충돌 몸체와 실제 플레이어 반지름/서기 높이로 출구를 계산한다. 고정 160cm 보정 한도를 제거했다. 지정 출구가 벽에 걸리면 몸체 밖의 더 가까운 안전한 서기 위치를 검사하고, 출구 축이 0이면 진입 방향/기본 축에서 계산한다. 다른 물체와 바닥, 낮은 자세의 전체 이동 구간을 계속 검사한다.
+- 일반 은신처는 지정 네 방향이 모두 막혔을 때 실제 들어온 위치로 돌아가는 경로를 다시 검사한다. `hidingExitMask=15`에서만 이 대안을 사용한다. 방향 제한이 있는 튜토리얼의 왼쪽 진입/오른쪽 탈출은 유지한다. 새 장애물이 생긴 경로로 순간이동하지 않는다.
+- 진입 시점에 들어가는 경로와 설 수 있는 출구를 먼저 검사한다. 안전한 출입이 불가능하면 이동 상태와 소지품/사용 횟수를 유지하고 진입을 거절한다. 겹친 가구·벽이나 바닥이 없는 배치를 무시하고 숨기는 방식으로 처리하지 않는다.
+- 라디오 공격/문 두드리기도 사용하는 공용 `Smashing` 애니메이션 상태가 다른 은신처의 탈출을 막지 않게 했다. 현재 점유한 파괴 가능한 은신처를 근처의 실제 AI가 공격 중일 때만 기존 파괴 대기 제한을 적용한다. 기본 조작은 계속 상호작용 버튼을 누르는 동안 숨기, 놓으면 탈출이다.
+- 검증: `--level-scenario-rules-test`는 큰 몸체, 빈 출구 축, 벽 옆 출구, 대각선 진입 복귀, 방향 제한, 새 장애물과 바닥 부재를 검사한다. `--level-scenario-test`는 실제 Map_Prototype 양 층의 은신 오브젝트 출입 경로, 직원실에서 숨기 입력 해제 후 이동 복귀, 관계없는/실제 파괴 동작의 구분, 실패 시 사용 횟수 보존을 검사한다. 기존 단위·프로토타입 검사와 125단계 엔딩 연속 진행도 통과했다. 로그는 `Intermediate/HidingFix*.log`이며 OS 입력의 수동 플레이 검사를 대체하지 않는다.

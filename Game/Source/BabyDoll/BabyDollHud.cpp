@@ -293,7 +293,7 @@ void BabyDollApplication::DrawHidingExits()
 					return ImVec2(origin.x + (x / w + 1) * size.x * 0.5f, origin.y + (1 - y / w) * size.y * 0.5f);
 				};
 				const auto* table = tables[occupiedTable];
-				for (const auto& exit : table->AvailableExits(space))
+				for (const auto& exit : table->AvailableExits(space, config.playerRadius, config.playerHeight))
 				{
 					const auto a = project(Vector3::Lerp(table->center, exit, 0.73f) + Vector3{0, 3, 0});
 					const auto b = project(exit + Vector3{0, 3, 0});

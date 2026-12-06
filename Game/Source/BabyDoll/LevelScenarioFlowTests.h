@@ -480,7 +480,7 @@ struct LevelScenarioFlowTests final : IApplication {
       }
       if (a.player->GetMode() == PlayerMode::Hidden)
         witnessedHide = true;
-      auto exits = table->AvailableExits(a.space);
+      auto exits = table->AvailableExits(a.space, a.config.playerRadius, a.config.playerHeight);
       auto best =
           std::max_element(exits.begin(), exits.end(), [&](auto x, auto y) {
             return PrototypeMath::Distance(x, a.brain->GetPosition()) <

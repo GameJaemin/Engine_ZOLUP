@@ -25,6 +25,49 @@ struct LevelScenarioTests final : IApplication {
   }
   static int Rules() {
     {
+      GameplaySpace room;
+      room.obstacles.push_back({{-450,0,-90},{450,100,90},true,false,45});
+      HideTableComponent prop;
+      prop.authored = true; prop.obstacleIndex = 0;
+      prop.authoredExit = {0,0,100};
+      auto exits = prop.AvailableExits(room);
+      Check(exits.size()==4 && room.IsFree(exits[1],30,120) && exits[1].x>480,
+            "large replacement hiding prop computes clearance beyond old 160cm cap");
+      prop.authoredExit = {};
+      Check(prop.AvailableExits(room).size()==4,
+            "unset exit anchor derives nonzero directions from body bounds");
+      prop.authoredExit = {0,0,230};
+      room.obstacles.push_back({{-600,0,155},{600,200,165}});
+      Check(prop.CanEnter({0,0,123},room),
+            "oversized authored exit near wall uses closer safe standing point");
+      room.obstacles.push_back({{-600,0,-165},{600,200,-155}});
+      room.obstacles.push_back({{485,0,-140},{495,200,140}});
+      room.obstacles.push_back({{-495,0,-140},{-485,200,140}});
+      Check(!prop.CanEnter({0,0,230},room),
+            "inaccessible hide point rejects entry through wall without consuming lifetime");
+      Check(prop.GetRemainingUses()==1, "failed hiding preflight preserves remaining uses");
+      GameplaySpace diagonal;
+      diagonal.obstacles = {{{-40,0,-40},{40,100,40},true,false,45},
+        {{-20,0,100},{20,200,260}},{{-20,0,-260},{20,200,-100}},
+        {{100,0,-20},{260,200,20}},{{-260,0,-20},{-100,200,20}}};
+      prop.authoredExit = {0,0,110};
+      const Vector3 entry{110,0,110};
+      Check(prop.AvailableExits(diagonal).empty() && prop.CanEnter(entry,diagonal),
+            "diagonal approach remains usable when four cardinal exits are obstructed");
+      prop.Enter(false,entry); Vector3 destination;
+      Check(prop.FindExit(0,{},diagonal,destination) && (destination-entry).Length()<.01f,
+            "hiding reuses validated actual entry as safe fallback");
+      prop.Leave(); prop.exitMask=1;
+      Check(!prop.CanEnter(entry,diagonal),
+            "directional hiding preserves authored exit restriction");
+      prop.exitMask=15;prop.Enter(false,entry);
+      diagonal.obstacles.push_back({{60,0,60},{160,200,160}});
+      Check(!prop.FindExit(0,{},diagonal,destination),
+            "entry fallback rechecks live blockers and never teleports through new geometry");
+      GameplaySpace voidFloor;voidFloor.baseGroundEnabled=false;
+      Check(!prop.CanEnter(entry,voidFloor),"hiding rejects unsupported ground");
+    }
+    {
       GameplaySpace corner;
       corner.baseGroundEnabled=false;
       corner.groundPatches.push_back({{-500,0,-300},{300,0,300},0,0,0});
@@ -474,6 +517,58 @@ struct LevelScenarioTests final : IApplication {
     tick(9.2f);
     Check(s.fired.contains("TRG01_01") && s.cut <= 0,
           "nine second intro finishes once");
+    {
+      int audited = 0;
+      for (const auto &binding : a.contentScene->gameplay) {
+        if (binding.table < 0) continue;
+        auto *prop = a.tables[binding.table];
+        auto exits = prop->AvailableExits(a.space,a.config.playerRadius,a.config.playerHeight);
+        for (const auto &entry : exits) {
+          Check(prop->CanEnter(entry,a.space,a.config.playerRadius,a.config.playerHeight),
+                "authored hiding prop has a swept roundtrip from each offered exit");
+          prop->Enter(false,entry);Vector3 destination;
+          Check(prop->FindExit(0,{},a.space,destination,false,a.config.playerRadius,a.config.playerHeight)
+                && a.space.IsFree(destination,a.config.playerRadius,a.config.playerHeight),
+                "authored hiding prop exits outside its own body at standing height");
+          prop->Leave();++audited;
+        }
+      }
+      Check(audited>=30,"hiding audit covers both floors and rotated rectangular props");
+      auto *binding = a.ScenarioBinding("L1:lv7ns26lrwbqc");
+      Check(binding && binding->table>=0,"staff room dining table bound");
+      auto *prop=a.tables[binding->table];
+      const auto entry=prop->AvailableExits(a.space,a.config.playerRadius,a.config.playerHeight).front();
+      const auto uses=prop->GetRemainingUses();
+      a.player->Teleport(entry);
+      a.space.obstacles.push_back({prop->center-Vector3{10,0,10},prop->center+Vector3{10,200,10}});
+      a.Interact(binding->table);
+      Check(a.player->GetMode()==PlayerMode::Moving && a.occupiedTable<0 && prop->GetRemainingUses()==uses,
+            "blocked hiding entry keeps player moving and preserves lifetime");
+      a.space.obstacles.pop_back();
+      a.player->Teleport(entry);a.Interact(binding->table);
+      Check(a.player->GetMode()==PlayerMode::Hidden,"staff room table accepts safe entry");
+      auto before=a.brain->Capture();auto attack=before;
+      attack.action=StitchAction::Smashing;a.brain->Restore(attack);
+      s.scriptMonster=true;
+      Check(!a.IsOccupiedTableBeingSmashed(),"scripted attack animation never locks unrelated hiding component");
+      a.Simulate({},1.f/120);
+      Check(a.player->GetMode()==PlayerMode::Exiting,
+            "releasing hiding input in staff room exits even while unrelated script is smashing");
+      for(int i=0;i<180 && a.player->GetMode()==PlayerMode::Exiting;++i)a.Simulate({},1.f/120);
+      Check(a.player->GetMode()==PlayerMode::Moving && a.occupiedTable<0 &&
+            a.space.IsFree(a.player->GetPosition(),a.config.playerRadius,a.config.playerHeight),
+            "staff room exit completes and restores movement with clear standing body");
+      const auto lifetime=prop->Capture();
+      prop->Enter(true,entry);prop->Enter(true,entry);
+      a.occupiedTable=binding->table;s.scriptMonster=false;a.aiEnabled=true;
+      attack.movement.Reset(prop->center,0);a.brain->Restore(attack);
+      Check(a.IsOccupiedTableBeingSmashed(),"real occupied breakable table smash still locks until impact");
+      attack.movement.Reset(prop->center+Vector3{1000,0,0},0);a.brain->Restore(attack);
+      Check(!a.IsOccupiedTableBeingSmashed(),"distant smashing animation does not lock current hiding prop");
+      prop->Restore(lifetime);a.occupiedTable=-1;
+      a.brain->Restore(before);s.scriptMonster=false;
+      a.RestoreCheckpoint();tick(9.2f);
+    }
     {
       // Reproduce the user's first-room question with actual mapped foot keys,
       // the saved spawn, live collisions and the already-open source curtain.

@@ -880,15 +880,31 @@ void BabyDollApplication::BeginCaught()
 	animator->Play(stitchCharacter.IsCustom() ? stitchCharacter.Clip("catch") : "Scissorman_SimplesAttack", 0.06f, false, false, true);
 }
 
+bool BabyDollApplication::IsOccupiedTableBeingSmashed() const
+{
+	// A door knock or scripted radio attack uses the same animation. It must
+	// never lock an unrelated hiding prop, especially while that AI is paused.
+	return occupiedTable >= 0 && tables[occupiedTable]->IsBreakableOccupancy()
+		&& aiEnabled && (!levelScenario || (!levelScenario->scriptMonster && levelScenario->knockID.empty()))
+		&& brain->GetAction() == StitchAction::Smashing
+		&& PrototypeMath::Distance(brain->GetPosition(), tables[occupiedTable]->center) <= config.hideSuspicionRadius;
+}
+
 void BabyDollApplication::Interact(int selected)
 {
 	if (player->GetMode() == PlayerMode::Hidden)
 	{
-		if ((brain->GetAction() != StitchAction::Smashing || (levelScenario && !levelScenario->knockID.empty()))) { LeaveTable(false); }
+		if (!IsOccupiedTableBeingSmashed()) { LeaveTable(false); }
 		return;
 	}
 	const int index = selected >= 0 ? selected : FindInteraction();
 	if (index < 0) { return; }
+	if (!tables[index]->CanEnter(player->GetPosition(), space, config.playerRadius, config.playerHeight))
+	{
+		toast = "Hiding path or standing exit blocked. Try another side.";
+		toastTime = 3.f;
+		return;
+	}
 	if (config.v4Rules) { DropV4Item(tables[index]->center + Vector3{0, 0, -230}, false); }
 	occupiedTable = index;
 	tables[index]->Enter(brain->GetState() == StitchState::Chase, player->GetPosition());
@@ -901,7 +917,7 @@ void BabyDollApplication::LeaveTable(bool forced)
 {
 	if (occupiedTable < 0) { return; }
 	Vector3 destination;
-	if (!tables[occupiedTable]->FindExit(orbit->GetYaw(), brain->GetPosition(), space, destination, forced))
+	if (!tables[occupiedTable]->FindExit(orbit->GetYaw(), brain->GetPosition(), space, destination, forced, config.playerRadius, config.playerHeight))
 	{
 		if (forced)
 		{
@@ -989,7 +1005,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 	if (evacuationMapOpen && (!config.v4Rules || v4MapViewPause)) { return; }
 	if (!command.interactHeld)
 	{
-		if (player->GetMode() == PlayerMode::Hidden && (brain->GetAction() != StitchAction::Smashing || (levelScenario && !levelScenario->knockID.empty()))) { LeaveTable(false); }
+		if (player->GetMode() == PlayerMode::Hidden && !IsOccupiedTableBeingSmashed()) { LeaveTable(false); }
 		if (player->GetMode() == PlayerMode::Hanging) { traversal->Leave(*player, space, config); }
 	}
 	if(!traversal->IsActive()) {player->Step(command, orbit->GetYaw(), deltaTime, config, space, freeMove);}

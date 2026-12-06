@@ -175,6 +175,7 @@ private:
 	void Simulate(const PrototypeCommand& command, float deltaTime);
 	void Present(float deltaTime);
 	void Interact(int selected = -1);
+	bool IsOccupiedTableBeingSmashed() const;
 	void LeaveTable(bool forced);
 	void ApplyTableVisuals();
 	void DrawHud();
