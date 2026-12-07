@@ -1,0 +1,2875 @@
+{
+  "activeCamera": "318a70cc-ac5f-5c55-99ed-1ef64948de1d",
+  "objects": [
+    {
+      "id": "0f10d158-2387-5d77-a79c-ee1d52d7e4cc",
+      "name": "LV01 | Restroom and cabinet duct",
+      "prefab": "Game/Content/BabyDoll/LV01_Restroom_Test/Restroom.gltf",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "01e633d3-e9a5-5798-a1b7-41616b099045",
+      "name": "Restroom | cool ambient",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "AmbientLightComponent",
+          "fields": {
+            "enabled": true,
+            "color": [
+              0.4,
+              0.56,
+              0.55
+            ],
+            "intensity": 0.052
+          }
+        }
+      ]
+    },
+    {
+      "id": "48c4c65b-c05a-5342-b44c-59102f226a32",
+      "name": "Restroom | warm cage spot",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              246.0,
+              255.0,
+              154.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0.510154128074646,
+              -0.06820818781852722,
+              0.04063083976507187,
+              0.8564108610153198
+            ]
+          }
+        },
+        {
+          "type": "SpotLightComponent",
+          "fields": {
+            "enabled": true,
+            "color": [
+              1,
+              0.76,
+              0.47
+            ],
+            "intensity": 1.7,
+            "rangeCm": 342,
+            "outerConeAngleDegrees": 36
+          }
+        }
+      ]
+    },
+    {
+      "id": "27a55505-3dee-5920-83e2-e46d50c36e0c",
+      "name": "Restroom | sink edge",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              363.0,
+              188.0,
+              222.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PointLightComponent",
+          "fields": {
+            "enabled": true,
+            "color": [
+              0.48,
+              0.68,
+              0.65
+            ],
+            "intensity": 0.25,
+            "rangeCm": 175
+          }
+        }
+      ]
+    },
+    {
+      "id": "91672aa5-ad40-5c72-a0b2-06b1d0bdb959",
+      "name": "Restroom | entrance bounce",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              271.0,
+              113.0,
+              60.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PointLightComponent",
+          "fields": {
+            "enabled": true,
+            "color": [
+              0.39,
+              0.56,
+              0.64
+            ],
+            "intensity": 0.15,
+            "rangeCm": 190
+          }
+        }
+      ]
+    },
+    {
+      "id": "4f05242d-9d62-5067-8040-f7954d28ac95",
+      "name": "Duct | warm guide",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              530.0,
+              116.0,
+              346.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0.22487053275108337,
+              -0.6703978776931763,
+              0.224870502948761,
+              0.6703978180885315
+            ]
+          }
+        },
+        {
+          "type": "SpotLightComponent",
+          "fields": {
+            "enabled": true,
+            "color": [
+              1,
+              0.66,
+              0.34
+            ],
+            "intensity": 0.9,
+            "rangeCm": 198,
+            "outerConeAngleDegrees": 34
+          }
+        }
+      ]
+    },
+    {
+      "id": "b0015c95-017a-50ff-8438-c07eb687c7d7",
+      "name": "Cabinet | weak green edge",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              343.0,
+              171.0,
+              332.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "PointLightComponent",
+          "fields": {
+            "enabled": true,
+            "color": [
+              0.53,
+              0.68,
+              0.52
+            ],
+            "intensity": 0.3,
+            "rangeCm": 195
+          }
+        }
+      ]
+    },
+    {
+      "id": "44da5157-6cb0-5c89-b944-82160815a739",
+      "name": "Restroom | green-grey haze",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "type": "ExponentialHeightFogComponent",
+          "fields": {
+            "enabled": true,
+            "color": [
+              0.075,
+              0.109,
+              0.1
+            ],
+            "density": 0.099,
+            "heightFalloff": 0.47,
+            "baseHeight": 36,
+            "startDistance": 92,
+            "cutoffDistance": 0,
+            "maxOpacity": 0.15
+          }
+        }
+      ]
+    },
+    {
+      "id": "318a70cc-ac5f-5c55-99ed-1ef64948de1d",
+      "name": "Camera | Player entrance",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              273.0,
+              109.0,
+              10.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0.0034102199133485556,
+              -0.040991995483636856,
+              0.00013991013111080974,
+              0.9991536140441895
+            ]
+          }
+        },
+        {
+          "type": "CameraComponent",
+          "fields": {
+            "verticalFovDegrees": 62,
+            "orthographicHeight": 400,
+            "clipDistances": [
+              2,
+              2200
+            ],
+            "projectionMode": 0,
+            "saturation": 0.72,
+            "postProcessShaderPath": "",
+            "postProcessParameters": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "2cad0f59-2d1f-5303-ac37-16c3c2e14a0c",
+      "name": "Camera | Cabinet approach",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              252.0,
+              126.0,
+              192.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0.07351676374673843,
+              0.4077821671962738,
+              -0.03296123072504997,
+              0.909517765045166
+            ]
+          }
+        },
+        {
+          "type": "CameraComponent",
+          "fields": {
+            "verticalFovDegrees": 58,
+            "orthographicHeight": 400,
+            "clipDistances": [
+              2,
+              2200
+            ],
+            "projectionMode": 0,
+            "saturation": 0.72,
+            "postProcessShaderPath": "",
+            "postProcessParameters": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "7902f511-38e0-5a93-93ee-c89e61bd0010",
+      "name": "Camera | Duct clearance",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              289.0,
+              90.0,
+              343.0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotationQuaternion": [
+              0.034547943621873856,
+              0.7025703191757202,
+              -0.03418870270252228,
+              0.7099525332450867
+            ]
+          }
+        },
+        {
+          "type": "CameraComponent",
+          "fields": {
+            "verticalFovDegrees": 55,
+            "orthographicHeight": 400,
+            "clipDistances": [
+              2,
+              2200
+            ],
+            "projectionMode": 0,
+            "saturation": 0.72,
+            "postProcessShaderPath": "",
+            "postProcessParameters": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "d06306f9-c66b-54cc-80e4-86f12ef115ef",
+      "name": "Collision | Left tile wall",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -7.0,
+              139.0,
+              206.5
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              7.0,
+              139.0,
+              213.5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "903eeae3-3099-50fd-b706-5091636c37cd",
+      "name": "Collision | Rear tile wall",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              222.0,
+              139.0,
+              420.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              236.0,
+              139.0,
+              7.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "36d5038a-1d9f-56e7-ac68-edb5e62257ae",
+      "name": "Collision | Front wall / entrance jamb",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              112.0,
+              139.0,
+              -7.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              126.0,
+              139.0,
+              7.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "d203c6bd-e526-5a09-8aca-5d091d28ee02",
+      "name": "Collision | Front wall / entrance jamb.001",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              397.0,
+              139.0,
+              -7.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              61.0,
+              139.0,
+              7.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "654a172a-8675-5bff-a520-fa470cfc651d",
+      "name": "Collision | Entrance header",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              287.0,
+              254.0,
+              -7.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              49.0,
+              24.0,
+              7.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c6265d72-9e89-596b-b4bf-174639451ae9",
+      "name": "Collision | Oak entry jamb",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              238.0,
+              116.5,
+              -6.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              4.25,
+              116.5,
+              10.5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "81c2f549-c488-5ea8-a63d-4f819068252c",
+      "name": "Collision | Oak entry jamb.001",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              336.0,
+              116.5,
+              -6.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              4.25,
+              116.5,
+              10.5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "41e192f7-7759-5625-a71f-8fc0fdeb7409",
+      "name": "Collision | Right tile wall | front run",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              451.0,
+              139.0,
+              140.5
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              7.0,
+              139.0,
+              147.5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "5d48aebb-ed15-52d3-920a-9f9eab87d61e",
+      "name": "Collision | Right tile wall | rear return",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              451.0,
+              139.0,
+              412.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              7.0,
+              139.0,
+              8.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "db0d2d4e-c8c9-543d-87d2-d8a20180c0a7",
+      "name": "Collision | Right tile wall | duct lintel",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              451.0,
+              205.5,
+              346.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              7.0,
+              72.5,
+              58.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "a1500303-2376-5280-b859-d2933cbdcd7a",
+      "name": "Collision | Right tile wall | duct sill",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              451.0,
+              1.5,
+              346.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              7.0,
+              1.5,
+              58.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "0c783f03-d50f-53f2-8214-1be100ef95d9",
+      "name": "Collision | Cubicle door 01",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              152.6251,
+              98.63074999999999,
+              68.386
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              8.016500000000008,
+              84.43075,
+              42.271100000000004
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "aad05b35-c6e2-5f46-aaf8-93c45016a474",
+      "name": "Collision | Cubicle jamb",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              147.0,
+              112.0,
+              111.80000000000001
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              4.5,
+              112.0,
+              4.399999999999999
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "54e9294d-d8be-5cbb-94a4-cda0d585071f",
+      "name": "Collision | Cubicle latch jamb",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              147.0,
+              112.0,
+              16.200000000000003
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              3.6500000000000057,
+              112.0,
+              3.4000000000000004
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "b2bbd2e1-8eac-56d2-af93-b602e00966d5",
+      "name": "Collision | Cubicle door 02",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              167.75575,
+              98.63074999999999,
+              187.481
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              23.02355,
+              84.43075,
+              37.0697
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "64fcda4c-4be4-5fbd-87af-f06646c02a6a",
+      "name": "Collision | Cubicle jamb.001",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              147.0,
+              112.0,
+              225.8
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              4.5,
+              112.0,
+              4.3999999999999915
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "0b4f7c82-07c5-53e8-9fda-07190d318349",
+      "name": "Collision | Cubicle latch jamb.001",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              147.0,
+              112.0,
+              130.2
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              3.6500000000000057,
+              112.0,
+              3.3999999999999986
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "248a6276-e97c-549f-ab5f-ce16e745e87e",
+      "name": "Collision | Cubicle door 03",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              157.08465,
+              98.63074999999999,
+              297.01575
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              12.50085,
+              84.43075,
+              41.57284999999999
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "a9a820d5-6dd2-57f5-b11e-6ffbaac1cc04",
+      "name": "Collision | Cubicle jamb.002",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              147.0,
+              112.0,
+              339.79999999999995
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              4.5,
+              112.0,
+              4.400000000000006
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fc8b7877-0c88-541e-9e29-0e95c6ac935d",
+      "name": "Collision | Cubicle latch jamb.002",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              147.0,
+              112.0,
+              244.2
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              3.6500000000000057,
+              112.0,
+              3.3999999999999915
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "b6b3192e-7891-5cbf-a08a-f4c0c1f88ed2",
+      "name": "Collision | Privacy partition wall strip",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              6.5,
+              99.0,
+              124.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              7.0,
+              85.0,
+              3.3499999999999943
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "6e3c3dbf-2dd8-58d8-b605-84bc8edee34a",
+      "name": "Collision | Privacy partition wall strip.001",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              6.5,
+              99.0,
+              238.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              7.0,
+              85.0,
+              3.3499999999999943
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "b9dd8071-dbaa-5e70-809e-1bebcb410084",
+      "name": "Collision | Basin 01",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              415.8,
+              84.0,
+              91.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              26.69999999999999,
+              8.799999999999997,
+              32.400000000000006
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "276cfb26-321a-5452-8497-9b4c53cac765",
+      "name": "Collision | Basin drain",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              415.8,
+              79.69999999999999,
+              91.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              2.6999999999999886,
+              0.6000000000000014,
+              2.700000000000003
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ac297674-5e15-5e38-820c-6b4842fe55a7",
+      "name": "Collision | Basin 02",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              415.8,
+              84.0,
+              168.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              26.69999999999999,
+              8.799999999999997,
+              32.400000000000006
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "1b763a2d-ee7f-5d36-8bdb-fe406f7628bf",
+      "name": "Collision | Basin drain.001",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              415.8,
+              79.69999999999999,
+              168.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              2.6999999999999886,
+              0.6000000000000014,
+              2.6999999999999886
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "d4fd1ea1-b21f-5b5c-bdc0-3b6facd3573a",
+      "name": "Collision | Basin 03",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              415.8,
+              84.0,
+              245.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              26.69999999999999,
+              8.799999999999997,
+              32.39999999999999
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cb1ecd19-f895-5799-a5a0-aa5a0d0c6d79",
+      "name": "Collision | Basin drain.002",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              415.8,
+              79.69999999999999,
+              245.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              2.6999999999999886,
+              0.6000000000000014,
+              2.6999999999999886
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "577baeef-674f-52d6-9146-e778063691c5",
+      "name": "Collision | Cleaning cart | tray.002",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              196.0,
+              12.5,
+              398.29999999999995
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              19.099999999999994,
+              2.3000000000000007,
+              8.650000000000006
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ff665f8f-7673-5e42-ab3a-55cb8ed81d70",
+      "name": "Collision | Cleaning cart | tray.003",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              196.0,
+              62.5,
+              398.29999999999995
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              19.099999999999994,
+              2.299999999999997,
+              8.650000000000006
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "20d2e274-89ab-5257-b4f6-43b5d65be4b6",
+      "name": "Collision | Cleaning bucket.001",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              201.0,
+              10.0,
+              363.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              11.699999999999989,
+              9.5,
+              11.699999999999989
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "902d2750-1276-5d6f-adb8-e831fa8327a8",
+      "name": "Collision | Waste bin",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              413.0,
+              23.7,
+              31.4
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              15.899999999999977,
+              23.349999999999998,
+              15.899999999999999
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "5b8cc942-c4c4-51c2-a198-83ee29a20dc8",
+      "name": "Collision | Waste bin | lip",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              413.0,
+              47.3,
+              31.4
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              16.600000000000023,
+              1.5,
+              16.6
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "44cbdbb4-3172-5037-8d75-035435eedd59",
+      "name": "Collision | Waste bin | interior",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              413.0,
+              48.400000000000006,
+              31.4
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              14.399999999999977,
+              0.1999999999999993,
+              14.399999999999999
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "4f9304ef-8438-5622-93af-26fa309d3e3d",
+      "name": "Collision | Waste bin.001",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              233.0,
+              23.7,
+              395.29999999999995
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              15.900000000000006,
+              23.349999999999998,
+              15.900000000000006
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "3357fb15-ffab-5f54-933b-4bc381158217",
+      "name": "Collision | Waste bin | lip.001",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              233.0,
+              47.3,
+              395.29999999999995
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              16.599999999999994,
+              1.5,
+              16.599999999999994
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "44a2bb4b-df11-5d36-adb1-a7fe22cddac4",
+      "name": "Collision | Waste bin | interior.001",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              233.0,
+              48.400000000000006,
+              395.29999999999995
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              14.400000000000006,
+              0.1999999999999993,
+              14.400000000000006
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "13ad5a93-185b-5293-8516-bfba0783f408",
+      "name": "Collision | Cabinet | worn olive side",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              420.1,
+              96.7,
+              284.8
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              26.25,
+              96.7,
+              3.1999999999999886
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "a843fbad-f63f-5977-bbb6-281d2a8832b8",
+      "name": "Collision | Cabinet | worn olive side.001",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              420.1,
+              96.7,
+              407.2
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              26.25,
+              96.7,
+              3.1999999999999886
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c5d7ed52-f2af-5280-be26-33ac9c1b9d63",
+      "name": "Collision | Cabinet | raised upper shelf",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              421.1,
+              155.0,
+              346.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              24.099999999999994,
+              2.5999999999999943,
+              57.92750000000001
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "a7390232-37e9-53e4-890d-85bcebad4961",
+      "name": "Collision | Cabinet | upper back only",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              441.4,
+              162.89999999999998,
+              346.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              1.700000000000017,
+              28.549999999999997,
+              58.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "f82e7f53-40f7-5e77-9976-e6fd57ec71c5",
+      "name": "Collision | Cabinet | front jamb",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              393.2,
+              93.5,
+              287.235
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              2.75,
+              93.5,
+              1.634999999999991
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "e5cf38f8-33f8-5985-ab4e-0c7260f9a7fe",
+      "name": "Collision | Cabinet | front jamb.001",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              393.2,
+              93.5,
+              404.765
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              2.75,
+              93.5,
+              1.634999999999991
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "768c6db7-3acb-5fba-aad5-5298383a4a4b",
+      "name": "Collision | Cabinet | front head",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              393.29999999999995,
+              187.39999999999998,
+              346.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              2.4000000000000057,
+              3.799999999999997,
+              60.39999999999998
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "07fc3b40-ddd0-5d45-a518-c501f55e5ab3",
+      "name": "Collision | Cabinet door | independent hinge",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              354.49805,
+              96.8,
+              281.6078
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              40.845349999999996,
+              89.89999999999999,
+              8.1207
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cf8303e8-39d4-582e-b5f6-24e3d50ee5b5",
+      "name": "Collision | Duct | iron jamb",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              441.3,
+              68.5,
+              285.6
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              4.25,
+              70.0,
+              2.299999999999983
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fa9b2ffd-ea95-5a4c-bb51-883842326610",
+      "name": "Collision | Duct | iron jamb.001",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              441.3,
+              68.5,
+              406.4
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              4.25,
+              70.0,
+              2.299999999999983
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "44935384-4299-5572-9362-0533cbdc62d5",
+      "name": "Collision | Duct | top flange",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              441.3,
+              135.2,
+              346.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              4.25,
+              2.1000000000000085,
+              62.44999999999999
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "daf1f89d-2375-585a-9d8b-a4a04a046e41",
+      "name": "Collision | Crawl lining | side",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              512.7,
+              68.0,
+              284.20000000000005
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              57.00000000000003,
+              65.0,
+              3.6500000000000057
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bb55228d-186d-5b53-9516-03d2cbbe2a0a",
+      "name": "Collision | Crawl lining | side.001",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              512.7,
+              68.0,
+              407.79999999999995
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              57.00000000000003,
+              65.0,
+              3.6500000000000057
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ac6db896-5136-50a9-939e-64bf7485a849",
+      "name": "Collision | Crawl lining | lid",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              512.8,
+              135.5,
+              346.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              56.99999999999997,
+              2.3000000000000114,
+              64.89999999999998
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "e31c80e7-fee0-5011-b7ab-fef5b75b032c",
+      "name": "Collision | Duct exit | far wall",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              654.0,
+              84.0,
+              345.5
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              4.0,
+              84.0,
+              81.5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "7e25eb97-4018-50eb-a5ba-563608fc5be1",
+      "name": "Collision | Duct exit | left wall",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              611.0,
+              84.0,
+              268.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              43.0,
+              84.0,
+              4.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "6530cbec-23e1-51ff-bbf2-960d394bd9b2",
+      "name": "Collision | Duct exit | right wall",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              611.0,
+              84.0,
+              423.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              43.0,
+              84.0,
+              4.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "143331ac-396e-592d-aabc-3d4b72c08185",
+      "name": "Collision | Duct exit | canopy",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              611.0,
+              168.0,
+              345.5
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              43.0,
+              4.0,
+              81.5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "98ce056e-cad6-5ce4-99b7-1c65813e69ea",
+      "name": "Collision | Room floor",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              222.0,
+              -6.5,
+              206.5
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              232.0,
+              6.5,
+              216.5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "66e929f2-2437-559c-982f-b4f4c3743ff5",
+      "name": "Collision | Duct floor",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              479.85,
+              1.05,
+              346.0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              89.85000000000002,
+              2.05,
+              58.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "4d3a4578-204d-55e4-b7c4-b67be9ee85c5",
+      "name": "Collision | Duct exit landing",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              605.5,
+              -3.75,
+              345.5
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "BoxColliderComponent",
+          "fields": {
+            "localCenter": [
+              0,
+              0,
+              0
+            ],
+            "localHalfExtents": [
+              37.5,
+              3.75,
+              81.5
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
