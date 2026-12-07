@@ -8,9 +8,9 @@ const path = require("path");
 const crypto = require("crypto");
 
 const ROOT = path.resolve(__dirname, "../../../..");
-const PREFABS = path.join(ROOT, "Game/Content/BabyDoll/Prefabs");
+const PREFABS = path.join(ROOT, "Game/Content/Prefabs/Kit");
 const PROTOTYPE = path.join(ROOT, "Game/Content/Maps/Map_Prototype.level.json");
-const PLAYER = path.join(ROOT, "Game/Content/Prefabs/Player.prefab.json");
+const PLAYER = path.join(ROOT, "Game/Content/Prefabs/Characters/Player.prefab.json");
 const OUT = path.join(ROOT, "Game/Content/Maps/Map_Overview.level.json");
 
 const read = (p) => JSON.parse(fs.readFileSync(p, "utf8").replace(/^﻿/, ""));

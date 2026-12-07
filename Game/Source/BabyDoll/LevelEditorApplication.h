@@ -6,6 +6,8 @@
 #include "GamePlayWindow.h"
 #include "TriggerAuthoring.h"
 #include "HidingAuthoring.h"
+#include "PatrolRouteAuthoring.h"
+#include "PlayerStartWalk.h"
 
 // Game-side composition of the stock editor and its original Play toolbar.
 class LevelEditorApplication final : public IApplication
@@ -35,9 +37,15 @@ class LevelEditorApplication final : public IApplication
 		{
 			LevelEditorPlay::active->RouteEditorInput(input);
 		}
+		if (PlayerStartWalk::active)
+		{
+			PlayerStartWalk::active->RouteEditorInput(input);
+		}
 		editor.OnUpdate(input, dt);
+		// A map with only a Player Start walks in Play without the BabyDoll Game.
+		PlayerStartWalk::StartAll();
 		TriggerAuthoring::RefreshAll();
-		if (!PrototypeMap::active) HidingAuthoring::RefreshAll();
+		if (!PrototypeMap::active) { HidingAuthoring::RefreshAll(); PatrolRouteAuthoring::RefreshMarkers(); }
 		// Toolbar requests may have destroyed the previous Play World.
 		if (PrototypeMap::active)
 		{
@@ -56,6 +64,10 @@ class LevelEditorApplication final : public IApplication
 		{
 			PrototypeMap::active->Advance();
 			PrototypeMap::active->DrawPanel();
+		}
+		if (PlayerStartWalk::active)
+		{
+			PlayerStartWalk::active->DrawPanel();
 		}
 		if (LevelEditorPlay::active)
 		{

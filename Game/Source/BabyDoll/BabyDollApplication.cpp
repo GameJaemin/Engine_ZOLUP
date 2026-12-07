@@ -859,6 +859,10 @@ void BabyDollApplication::RestoreCheckpoint()
 		const Vector3 freed=FreeStrandedShutters(monsterKept);
 		if(PrototypeMath::Distance(freed,monsterKept)>1){monsterRestart=freed;if(config.v4Rules)brain->Reset(freed);}
 		if(levelScenario->chapter==2&&!genericContentMode)levelScenario->subtitle="다시 시작 · "+Lv02CheckpointLabel(); // LV02 checkpoint name
+		// A checkpoint saved where Stitch caught the player (B1 master card) put
+		// him right beside the respawn, still chasing: every restart was another
+		// death. Restart him in patrol, away from the respawn when too close.
+		if(config.v4Rules&&monsterPlaced)brain->Reset(SafeScenarioRestart(brain->GetPosition(),checkpoint.playerPosition));
 		RefreshScenarioVisuals();}
 	const bool safeRestart = config.v4Rules || !monsterPlaced || brain->RestartPatrol(monsterRestart, checkpoint.playerPosition, config, space);
 	previousMonsterPosition = brain->GetPosition();
@@ -904,7 +908,7 @@ int BabyDollApplication::FindInteraction() const
 	for (std::size_t index = 0; index < tables.size(); ++index)
 	{
 		if (deletedTables[index] || tables[index]->IsBroken()) { continue; }
-		if (tables[index]->entrySideOnly && (player->GetPosition() - tables[index]->center).Dot(tables[index]->interactionPosition - tables[index]->center) <= 0) { continue; }
+		if (!tables[index]->AllowsEntryFrom(player->GetPosition())) { continue; }
 		Vector3 toTable = (tables[index]->authored?tables[index]->interactionPosition:tables[index]->center) - player->GetPosition();
 		const float distance = PrototypeMath::Length(toTable);
 		if (distance > tables[index]->interactionRadius) { continue; }
@@ -997,7 +1001,11 @@ void BabyDollApplication::LeaveTable(bool forced)
 {
 	if (occupiedTable < 0) { return; }
 	Vector3 destination;
-	if (!tables[occupiedTable]->FindExit(orbit->GetYaw(), brain->GetPosition(), space, destination, forced, config.playerRadius, config.playerHeight))
+	float exitYaw = orbit->GetYaw();
+	if (hiddenMoveForward * hiddenMoveForward + hiddenMoveRight * hiddenMoveRight > 0.04f)
+		exitYaw += std::atan2(hiddenMoveRight, hiddenMoveForward) * 57.2957795f;
+	hiddenMoveForward = hiddenMoveRight = 0.0f;
+	if (!tables[occupiedTable]->FindExit(exitYaw, brain->GetPosition(), space, destination, forced, config.playerRadius, config.playerHeight))
 	{
 		if (forced)
 		{
@@ -1090,6 +1098,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 	if (levelScenario && StepScenario(command, deltaTime)) { return; }
 	if (command.interact) { UseHand(1); }
 	if (evacuationMapOpen && (!config.v4Rules || v4MapViewPause)) { return; }
+	if (player->GetMode() == PlayerMode::Hidden) { hiddenMoveForward = command.forward; hiddenMoveRight = command.right; }
 	if (!command.interactHeld)
 	{
 		if (player->GetMode() == PlayerMode::Hidden && !IsOccupiedTableBeingSmashed()) { LeaveTable(false); }

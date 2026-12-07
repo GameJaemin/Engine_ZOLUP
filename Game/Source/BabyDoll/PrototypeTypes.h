@@ -189,5 +189,21 @@ namespace PrototypeMath
 	}
 }
 
+/** Prototype.json의 숫자 항목 하나. editorLabel이 있으면 맵의 GameRulesComponent에서도 같은 key로 편집한다. */
+struct PrototypeTuningField
+{
+	const char* key;
+	float PrototypeConfig::* member;
+	float minimum;
+	float maximum;
+	const char* editorLabel = nullptr;
+};
+
+/** Prototype.json이 읽는 모든 숫자 항목과 허용 범위. JSON 로더와 GameRules 편집이 같은 목록을 쓴다. */
+const std::vector<PrototypeTuningField>& PrototypeTuningFields();
+
+/** 항목 사이의 관계(심박 순서, 최소/최대 반경 등)를 검사한다. 실패하면 error에 한글 이유를 적는다. */
+bool ValidatePrototypeConfig(const PrototypeConfig& config, std::string& error);
+
 /** 실패 시 부분 적용하지 않고 기본값을 보존한다. JSON 경로는 저장소 루트 기준이다. */
 bool LoadPrototypeConfig(PrototypeConfig& config);

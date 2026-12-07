@@ -1,0 +1,44 @@
+{
+	"rootObject": "124814d5-b60b-420f-9a10-d59dc9aa0a6d",
+	"objects": [{
+			"id": "124814d5-b60b-420f-9a10-d59dc9aa0a6d",
+			"name": "낮은 가구 (책상·상자 크기 충돌)",
+			"children": ["778516c8-9ffb-425c-bda2-ab5af4c0c9c8"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "778516c8-9ffb-425c-bda2-ab5af4c0c9c8",
+			"name": "Block",
+			"prefab": "Game/Content/Prefabs/Kit/Block.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [0.0, 40.0, 0.0]
+				}, {
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "halfExtents",
+					"value": [60.0, 40.0, 40.0]
+				}, {
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.2, 0.8, 0.8]
+				}]
+		}]
+}

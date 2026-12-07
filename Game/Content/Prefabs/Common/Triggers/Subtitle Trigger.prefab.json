@@ -1,0 +1,54 @@
+{
+	"rootObject": "1eed4694-ff87-40fc-a9ab-c4e437494b5f",
+	"objects": [{
+			"id": "1eed4694-ff87-40fc-a9ab-c4e437494b5f",
+			"name": "자막 트리거",
+			"children": ["019497df-1ae0-4473-aeb9-3b2c17617bd8"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "019497df-1ae0-4473-aeb9-3b2c17617bd8",
+			"name": "Trigger",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "say|여기에 자막을 입력하세요"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "PrototypeTriggerVolumeComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+					}
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "PrototypeTriggerVolumeComponent",
+					"field": "material",
+					"value": {
+						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+					}
+				}, {
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계",
+					"component": "TriggerActionComponent",
+					"field": "text",
+					"value": "여기에 자막을 입력하세요"
+				}]
+		}]
+}

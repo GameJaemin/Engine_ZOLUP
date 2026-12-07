@@ -1,0 +1,69 @@
+{
+	"rootObject": "78a5087b-ce09-4637-918a-9934070cceb4",
+	"objects": [{
+			"id": "78a5087b-ce09-4637-918a-9934070cceb4",
+			"name": "벽 사이 기어가는 구멍",
+			"children": ["74cc51b8-f895-4f26-8a98-1914c4c7ec8f", "dd870af7-d51b-4903-b325-33cb947267d8", "1d333e1f-015e-4980-9d46-1111cd8a9960"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "74cc51b8-f895-4f26-8a98-1914c4c7ec8f",
+			"name": "기어가는 구멍",
+			"prefab": "Game/Content/Prefabs/Kit/Crawl Passage.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "dd870af7-d51b-4903-b325-33cb947267d8",
+			"name": "벽",
+			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, -160.75],
+				"rotation": [0.0, 0.70710677, 0.0, 0.70710677],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
+					"field": "halfExtents",
+					"value": [100.0, 160.0, 6.75]
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.08714597, 1.0, 1.0]
+				}]
+		}, {
+			"id": "1d333e1f-015e-4980-9d46-1111cd8a9960",
+			"name": "벽",
+			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, 160.75],
+				"rotation": [0.0, 0.70710677, 0.0, 0.70710677],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
+					"field": "halfExtents",
+					"value": [100.0, 160.0, 6.75]
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.08714597, 1.0, 1.0]
+				}]
+		}]
+}

@@ -18,7 +18,7 @@ using Names = std::vector<std::string_view>;
 // Shown on every content component: identity, box, art.
 inline const Names &Common() {
   static const Names n = {"designID", "resolvedID", "enabled", "halfExtents", "collisionOffset",
-                          "collision", "color", "visualAsset", "visualTransform", "replaceArt",
+                          "collision", "color", "visualAsset", "visualTransform", "replaceArt", "artFromPrefab", "artFromPrefabAll",
                           "fitVisualBounds"};
   return n;
 }
@@ -55,8 +55,7 @@ inline Names Profile(std::string_view type) {
   if (type == "ShutterContentComponent")
     return {"ownerRoomObject", "ownerRoom", "shutterBreakSeconds", "generatorShutterBreakSeconds"};
   if (type == "HidingContentComponent")
-    return join({&Common()}, {"entryPoint", "hidePoint", "exitPoint", "hidingUses", "hidingExitMask",
-                              "hidingEntrySideOnly", "hidingCameraHeight", "hidingAimHeight",
+    return join({&Common()}, {"entryPoint", "hidePoint", "exitPoint", "hidingUses", "hidingCameraHeight", "hidingAimHeight",
                               "hidingCameraDistance", "hidingCameraFov", "interactionRadius", "breakable",
                               "soundPassThrough"});
   if (type == "PickupContentComponent")
