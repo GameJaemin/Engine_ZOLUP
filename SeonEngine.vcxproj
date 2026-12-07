@@ -270,6 +270,7 @@
     <ClInclude Include="Engine\Source\Prefab\Prefab.h" />
     <ClInclude Include="Engine\Source\Scene\SceneSnapshot.h" />
     <ClInclude Include="Engine\Source\Scene\SnapshotJson.h" />
+    <ClInclude Include="Engine\Source\WindowMode.h" />
     <ClInclude Include="Engine\Source\WindowsApplication.h" />
     <ClInclude Include="Engine\Source\WindowsFileDropTarget.h" />
     <ClInclude Include="Engine\Source\World.h" />
