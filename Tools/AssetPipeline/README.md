@@ -49,6 +49,16 @@ Blender 5.1에서 검증했습니다. Blender는 PATH 또는 `Program Files/Blen
 
 다중 재질 메시의 primitive를 각각 독립 메시로 분리하고 원래 Transform/애니메이션 대상 노드 아래에 연결합니다. 현재 엔진이 메시마다 첫 primitive만 읽는 제한으로 면이 누락되는 것을 방지합니다. 스킨은 정점당 최대 4개 영향만 남기고 정규화합니다. 잘라낸 영향 수는 경고에 기록합니다.
 
+## .blend 원본 (리그 + 내장 액션)
+
+`source`에 `.blend`를 지정하면 파일의 객체와 액션을 읽습니다(원본은 수정하지 않음). `source` 없이 `action`만 적은 클립은 같은 리그의 내장 액션을 그대로 내보내며 스켈레톤 비교·리타깃을 하지 않습니다. 예: `Recipes/Doll.json` (플레이어 Doll, 22개 클립).
+
+```powershell
+& 'C:\Program Files\Blender Foundation\Blender 5.1\blender.exe' --background --factory-startup --python-exit-code 1 --python .\Tools\AssetPipeline\Scripts\convert_asset.py -- --recipe .\Tools\AssetPipeline\Recipes\Doll.json --root . --force
+```
+
+게임은 `Game/Content/BabyDoll/Config/Characters.json`의 `player` 항목으로 모델과 역할별 클립(idle/walk/jog/run/scared/stumble/stumbleRight/interact/hide/hideExit/crawl/wake)을 연결합니다. 확인용 캡처: `SeonEngine.exe --player-character-capture` → `Intermediate/PlayerCharacter_*.rgba`.
+
 ## 외부 애니메이션 연결
 
 기준 FBX의 메시와 스켈레톤을 한 번 내보낸 뒤, 외부 FBX의 활성 액션을 같은 타깃 리그에서 export하고 애니메이션 채널만 최종 파일에 합칩니다. 메시를 클립 수만큼 중복 저장하지 않습니다. 뼈 연결은 이름과 부모 계층으로 검사하며 원본 파일의 노드 번호를 그대로 교환하지 않습니다.

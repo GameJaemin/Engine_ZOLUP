@@ -103,6 +103,7 @@ class BabyDollApplication final : public IApplication
 	friend struct LevelScenarioTests;
 	friend struct LevelScenarioFlowTests;
 	friend struct LevelScenarioReviewTests;
+	friend struct PlayerCharacterCaptureTests;
 	friend struct LevelScenarioGuideTests;
 	friend struct TriggerAuthoringTests;
 	friend struct HidingAuthoringTests;
@@ -322,6 +323,7 @@ private:
 	GameObject* playerHandAnchor = nullptr;
 	std::string_view playerAnimationRole, stitchAnimationRole;
 	float playerActionRemaining = 0.0f;
+	float playerWakeRemaining = 0.0f; // authored character: wake-up clip time left after a (re)start
 	TraversalComponent* traversal = nullptr;
 	HandInventoryComponent* inventory = nullptr;
 	ObjectSoundComponent* objectSounds = nullptr;

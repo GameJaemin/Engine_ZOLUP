@@ -17,6 +17,7 @@
 #include "BabyDoll/LevelScenarioFlowTests.h"
 #include "BabyDoll/LevelScenarioEditTests.h"
 #include "BabyDoll/LevelScenarioReviewTests.h"
+#include "BabyDoll/PlayerCharacterCaptureTests.h"
 #include "BabyDoll/LevelScenarioGuideTests.h"
 #include "BabyDoll/GamePlayWindowTests.h"
 #include "BabyDoll/TriggerAuthoringTests.h"
@@ -53,6 +54,7 @@ int wmain(int argc, wchar_t* argv[])
 	int playSpawnAudit=0;
 	int contentKit=0;
 	int prefabize=0;
+	bool playerCharacterCapture=false;
 	bool scenarioB1Review=false,scenarioGuide=false,scenarioReview=false,scenarioTest=false,scenarioNetTest=false,scenarioFlow=false,scenarioFirstFloor=false,scenarioEditTest=false;
 	bool testPrototype = false, testPrototypeNet = false;
 	bool runEditor = false;
@@ -90,6 +92,7 @@ int wmain(int argc, wchar_t* argv[])
 			std::fputs("The legacy contents scene and editor have been removed. Use --editor and Maps/Map_Prototype.\n", stderr);
 			return 2;
 		}
+		if(argument==L"--player-character-capture")playerCharacterCapture=true;
 		if(argument==L"--level-scenario-review")scenarioReview=true;
 		if(argument==L"--level-scenario-b1-review"){scenarioReview=true;scenarioB1Review=true;}
 		if(argument==L"--level-scenario-guide-test")scenarioGuide=true;
@@ -170,6 +173,7 @@ int wmain(int argc, wchar_t* argv[])
 	if(triggerAuthoringTest){try{TriggerAuthoringTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(windowTest){try{GamePlayWindowTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(scenarioGuide){try{LevelScenarioGuideTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
+	if(playerCharacterCapture){try{PlayerCharacterCaptureTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(scenarioReview){try{LevelScenarioReviewTests tests(scenarioB1Review);return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(scenarioEditTest){try{LevelScenarioEditTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(scenarioFlow){try{LevelScenarioFlowTests tests(scenarioFirstFloor,scenarioArtSwap);return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}

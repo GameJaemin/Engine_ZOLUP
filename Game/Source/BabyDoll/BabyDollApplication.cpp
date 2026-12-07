@@ -412,8 +412,20 @@ bool BabyDollApplication::BuildPlayerCharacter()
 		-0.5f * (minimum.z + maximum.z) * scale};
 	transform.scale = {scale, scale, scale};
 	transform.rotation = Quaternion::CreateFromEulerAngles({0, playerCharacter.yaw, 0});
-	auto* visual = InstantiateModel(*world, model, {}, {std::string("Authored Player model"), transform});
-	if (!visual || !visual->SetParent(playerVisual)) { return false; }
+	// A model already placed under the player visual (saved in the prefab) wins over building one.
+	GameObject* visual = GameRig::FindPart(playerVisual, "Authored Player model");
+	if (!visual)
+	{
+		visual = InstantiateModel(*world, model, {}, {std::string("Authored Player model"), transform});
+		if (!visual || !visual->SetParent(playerVisual)) { return false; }
+	}
+	// The placed voxel teddy stays in the map for editing; in play the authored model replaces it.
+	if (auto* voxel = playerVisual->GetComponent<VoxelDollComponent>())
+	{
+		for (const TransformComponent* part : {voxel->GetBody(), voxel->GetHead(), voxel->GetLeftArm(), voxel->GetRightArm(), voxel->GetLeftLeg(), voxel->GetRightLeg()})
+			if (GameObject* object = part ? world->FindGameObject(part->GetGameObject()->GetObjectID()) : nullptr)
+				object->GetComponent<TransformComponent>()->SetScale({0.00001f, 0.00001f, 0.00001f});
+	}
 	auto* animation = visual->GetComponent<AnimationComponent>();
 	if (!animation) { return false; }
 	playerAnimator = Attach<PoseAnimatorComponent>(*visual);
@@ -433,16 +445,27 @@ GameObject* BabyDollApplication::GetPlayerHandAnchor(int hand)
 void BabyDollApplication::PresentPlayerCharacter(float deltaTime, float speed)
 {
 	const auto mode = player->GetMode();
-	std::string_view role = speed < 15.0f ? "idle" : speed >= 480.0f ? "run" : speed >= 300.0f && playerCharacter.clips.contains("jog") ? "jog" : "walk";
+	const auto has = [&](std::string_view name) { return playerCharacter.clips.contains(std::string(name)); };
+	const float fear = std::clamp((heart->GetBPM() - 90.0f) / 30.0f, 0.0f, 1.0f);
+	const bool crawlPassage = traversal->GetLink() && traversal->GetLink()->kind == TraversalKind::Crawl;
+	std::string_view role = speed < 15.0f ? (fear > 0.5f && has("scared") ? "scared" : "idle")
+		: speed >= 480.0f ? "run" : speed >= 300.0f && has("jog") ? "jog" : "walk";
 	bool loop = true;
 	if (mode == PlayerMode::Caught) { role = "caught"; loop = false; }
-	else if (mode == PlayerMode::Hidden || mode == PlayerMode::Exiting) { role = "hide"; }
+	else if (mode == PlayerMode::Hidden) { role = "hide"; }
+	else if (mode == PlayerMode::Exiting) { role = has("hideExit") ? "hideExit" : "hide"; loop = role == "hide"; }
 	else if (mode == PlayerMode::Hanging) { role = "hang"; }
 	else if (mode == PlayerMode::Ladder) { role = "ladder"; }
-	else if (mode == PlayerMode::Crawling) { role = "crawl"; }
-	else if (player->IsStumbling() || mode == PlayerMode::Fallen) { role = "stumble"; loop = false; }
-	else if (playerActionRemaining > 0 && playerCharacter.clips.contains("interact")) { role = "interact"; loop = false; }
+	else if (mode == PlayerMode::Crawling || crawlPassage) { role = "crawl"; }
+	else if (player->IsStumbling() || mode == PlayerMode::Fallen)
+	{
+		const bool right = player->IsStumbling() && footErrorTime[1] < footErrorTime[0];
+		role = right && has("stumbleRight") ? "stumbleRight" : "stumble"; loop = false;
+	}
+	else if (playerActionRemaining > 0 && has("interact")) { role = "interact"; loop = false; }
+	else if (playerWakeRemaining > 0 && speed < 15.0f && has("wake")) { role = "wake"; loop = false; }
 	playerActionRemaining = (std::max)(0.0f, playerActionRemaining - deltaTime);
+	playerWakeRemaining = speed < 15.0f ? (std::max)(0.0f, playerWakeRemaining - deltaTime) : 0.0f;
 	if (!playerCharacter.clips.contains(std::string(role))) { role = "idle"; loop = true; }
 	const bool locomotion = role == "walk" || role == "jog" || role == "run";
 	const bool previousLocomotion = playerAnimationRole == "walk" || playerAnimationRole == "jog" || playerAnimationRole == "run";
@@ -749,6 +772,7 @@ void BabyDollApplication::ResetRun(bool clearSaved)
 	previousPlayerYaw = player->GetYaw();
 	if (doll) { doll->Reset(playerStart); }
 	playerActionRemaining = 0;
+	playerWakeRemaining = playerAnimator && playerCharacter.clips.contains("wake") ? playerAnimator->GetClipDuration(playerCharacter.Clip("wake")) : 0.0f;
 	previousMonsterPosition = monsterStart;
 	previousMonsterYaw = brain->GetYaw();
 	monsterAnimationSpeed = 0.0f;
@@ -847,6 +871,7 @@ void BabyDollApplication::RestoreCheckpoint()
 	previousPlayerYaw = player->GetYaw();
 	if (doll) { doll->Reset(checkpoint.playerPosition); }
 	playerActionRemaining = 0;
+	playerWakeRemaining = playerAnimator && playerCharacter.clips.contains("wake") ? playerAnimator->GetClipDuration(playerCharacter.Clip("wake")) : 0.0f;
 	monsterAnimationSpeed = 0.0f;
 	monsterLocomoting = false;
 	ApplyTableVisuals();
