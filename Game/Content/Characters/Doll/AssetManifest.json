@@ -5,7 +5,7 @@
   "asset": "Doll",
   "blenderVersion": "5.1.0",
   "scriptHashes": {
-    "convert_asset.py": "1e67a84160f66143588d09745beea9e42fac70600deab0fbc70b6dd629e2ea5b",
+    "convert_asset.py": "6273f1a3422f7fa52d5a47b29c02d893d7b580eb83e62ff68c62642d6680ff29",
     "gltf_asset.py": "feaed8269b77b8b9ac815c2a6004fdd3cdf6992f9e42b6672c7d41a722fffaa4"
   },
   "profile": {
@@ -121,9 +121,12 @@
       "sha256": "3842677ef1aa76804712367b615aa73afbbf8a988348d63845606c8b8c64d7bb"
     }
   ],
-  "stage": "D:\\ZolUp_Engine\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\Doll\\conversion-zktt8snz",
+  "stage": "D:\\ZolUp_Engine\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\Doll\\conversion-22554268",
   "output": "D:\\ZolUp_Engine\\Engine_ZOLUP\\Game\\Content\\Characters\\Doll",
   "warnings": [
+    "Doll - PBR: alpha texture Doll_Alpha.png is fully opaque; exported as OPAQUE",
+    "Doll_fur - PBR: alpha texture Doll_fur_Alpha.png is fully opaque; exported as OPAQUE",
+    "Ribbon - PBR: alpha texture Ribbon_Alpha.png is fully opaque; exported as OPAQUE",
     "Source FBX animations were explicitly excluded by includeSourceAnimations=false",
     "Doll - PBR: doubleSided is not represented by the engine material",
     "Doll_fur - PBR: doubleSided is not represented by the engine material",
@@ -288,16 +291,16 @@
   "files": {
     "AssetDefinition.json": "e8f1bbb0490e22a5d2a636a68f1fdca8ef429a6952affd25e7c8662def76a9aa",
     "Doll.bin": "6f6f81660678c27da4cdb42d37b977e93847a1ce1006c5bb2f0d8bddfeb7b9c6",
-    "Doll.gltf": "b0a33a4fec5c780efb1e821dd36d177e50098de3692631589692541a21c12cdf",
+    "Doll.gltf": "6c90e956921d3508c8c4f88c2872dfc693ab31e35c990524967557bc90052612",
     "Textures/Texture0.png": "55304dc7e2d48c5aca2b8c7bab9c2318a256dee8888f1279fd8627b01e29a825",
     "Textures/Texture1.png": "6f303cf38fd101df4135a0578d978942c1e612cbbc47307d4142688940dae210",
-    "Textures/Texture10.png": "348e09b12d8c4e17c98e5357ce285beacead7a054f26b7fc89ff1a61ac67fb6a",
+    "Textures/Texture10.png": "04ba1d84e9ba0abe20cb94250b1ecade355f8502186c29acfc0a151cc0ab87f5",
     "Textures/Texture11.png": "c1ead0ca758fabfcd2bca54d580b659718ac54df346e9128a15224736950d954",
-    "Textures/Texture2.png": "d645d803f5cecef4c6f152949fb40340f3894b0b77f7311c972aaa33c8dbffdc",
+    "Textures/Texture2.png": "1daf7f1798acd1df7b1a59a04c65002dced0dbadba1eb3fa32d07de29fb40f56",
     "Textures/Texture3.png": "062ca5c41986750b7c19fdd3b402a05a03d07a8e19fdc7a05a3a78160c5604ef",
     "Textures/Texture4.png": "55304dc7e2d48c5aca2b8c7bab9c2318a256dee8888f1279fd8627b01e29a825",
     "Textures/Texture5.png": "0a63e82a162401079662a7f9f99465241355e2eec8f2f5d53b9c62867bec4542",
-    "Textures/Texture6.png": "75c9c248c733d8877b36f57c9dec4c8d2a931f5fcf57ce71f5a59d6767a37827",
+    "Textures/Texture6.png": "7c1f815816d43f85bcfe06498f8279df680c5d2fc897bd061fc3948324c865c0",
     "Textures/Texture7.png": "31d848e3d6dd596e52f5ef3f6ee9fd1fb9f5453bd6c95d8aa87609767c65b38d",
     "Textures/Texture8.png": "1f57dbd7635258a60a0c96a7030deb21c942df657a3fc7acaea3c362ce8e6bb6",
     "Textures/Texture9.png": "6c9b23cc801762df49ae7a45cb7d35c8828010f445ebb4456c90cc5989388759"

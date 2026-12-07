@@ -175,6 +175,28 @@ def PrepareMeshes(objects, profile, warnings):
     return result
 
 
+def DropOpaqueAlpha(objects, warnings):
+    """알파 입력이 전부 1인 이미지에 연결된 재질은 BLEND로 내보내지 않는다.
+    엔진의 Blend 재질은 깊이를 쓰지 않아 메시 뒤편이 비쳐 보인다."""
+    materials = {slot.material for obj in objects if obj.type == 'MESH' for slot in obj.material_slots if slot.material and slot.material.node_tree}
+    for material in sorted(materials, key=lambda value: value.name):
+        for node in material.node_tree.nodes:
+            if node.type != 'BSDF_PRINCIPLED' or not node.inputs['Alpha'].links:
+                continue
+            link = node.inputs['Alpha'].links[0]
+            image = getattr(link.from_node, 'image', None)
+            if link.from_node.type != 'TEX_IMAGE' or image is None or not image.pixels:
+                continue
+            pixels = image.pixels[:]
+            channels = image.channels
+            values = pixels[3::channels] if link.from_socket.name == 'Alpha' else [value for index, value in enumerate(pixels) if index % channels < min(3, channels)]
+            if min(values) < 0.999 or node.inputs['Alpha'].default_value < 0.999:
+                continue
+            material.node_tree.links.remove(link)
+            node.inputs['Alpha'].default_value = 1.0
+            warnings.append(f'{material.name}: alpha texture {image.name} is fully opaque; exported as OPAQUE')
+
+
 def Export(objects, path, animations):
     Select(objects)
     # 크기/좌표는 glTF exporter가 표준 미터/Y-up으로 변환한다. 엔진 보정을 중복 적용하지 않는다.
@@ -237,6 +259,7 @@ def Convert(recipePath, root, force):
         objects = ImportSource(source)
         sourceActions = set(bpy.data.actions) - beforeActions
         report['sourceMeshes'] = PrepareMeshes(objects, profile, report['warnings'])
+        DropOpaqueAlpha(objects, report['warnings'])
         rigs = [obj for obj in objects if obj.type == 'ARMATURE']
         originalActions = []
         for obj in objects:
