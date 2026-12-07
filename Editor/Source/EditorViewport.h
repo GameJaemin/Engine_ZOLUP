@@ -33,6 +33,18 @@ enum class EditorViewType : unsigned char
 	Right
 };
 
+/** 뷰포트 하나에서 에디터 표시를 종류별로 켜고 끈다. 파일에 저장하지 않으며 에디터를 다시 켜면 모두 켜진다. */
+struct EditorShowFlags
+{
+	// Camera, Light, Audio 아이콘이다. 끄면 아이콘 클릭과 사각형 선택에서도 빠진다.
+	bool icons = true;
+	bool lightGizmo = true;
+	bool colliderGizmo = true;
+	// 끄면 기즈모로 Transform을 바꿀 수 없고 이미지 클릭은 모두 선택에 쓴다.
+	bool transformGizmo = true;
+	bool selectionOutline = true;
+};
+
 /** 에디터의 장면 패널에 World를 에디터 카메라로 보여 주는 뷰포트다. */
 class EditorViewport final : public Viewport
 {
@@ -43,7 +55,7 @@ public:
 	 */
 	EditorViewport(const EditorSelection& inSelection, const EditorVisibility& inVisibility, int index);
 
-	/** 패널이 이번 프레임에 렌더 타깃을 준비했을 때만 에디터 카메라, 선택 외곽선 및 에디터 숨김 객체로 채운다. */
+	/** 패널이 이번 프레임에 렌더 타깃을 준비했을 때만 에디터 카메라, 선택 외곽선(showFlags.selectionOutline이 켜졌을 때) 및 에디터 숨김 객체로 채운다. */
 	bool BuildSceneView(SceneView& view) override;
 
 	/** 장면 패널이 포커스를 갖고 에디터 카메라를 조작하는 중이 아닐 때만 준다. */
@@ -77,6 +89,9 @@ public:
 	 */
 	void SetViewType(EditorViewType newViewType);
 	EditorViewType GetViewType() const { return viewType; }
+	/** 이 뷰포트의 표시 설정이다. 패널이 바꾸고, 패널과 BuildSceneView가 읽는다. */
+	EditorShowFlags& GetShowFlags() { return showFlags; }
+	const EditorShowFlags& GetShowFlags() const { return showFlags; }
 
 private:
 	struct FocusTransition
@@ -99,6 +114,8 @@ private:
 	// 원근에서 직교로 바꾸기 직전의 위치와 회전이다. viewType이 Perspective가 아닐 때만 의미가 있다.
 	Vector3 savedPerspectivePosition;
 	Quaternion savedPerspectiveRotation;
+
+	EditorShowFlags showFlags;
 
 	// 이번 입력 갱신에서 받은 오른쪽 버튼 또는 휠 버튼 누름을 같은 프레임의 이미지 클릭과 대조한다.
 	bool hasViewportCameraPress = false;
