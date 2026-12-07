@@ -1,5 +1,5 @@
-#define REGISTERS_NO_BUILTIN_OBJECT
-#include "common/registers_graphics.hlsli"
+#include "common/registers_edit.hlsli"
+#include "common/viewport.hlsli"
 
 cbuffer DebugHighlightCB : ACTION_DATA_CB
 {
@@ -46,7 +46,7 @@ float4 PSMain(PSInput input) : SV_TARGET
         for (int dir = 0; dir < HIGHLIGHT_DIR_COUNT; dir++)
         {
             const float angle = (dir + 0.5f * (ring & 1)) * HIGHLIGHT_TWO_PI / HIGHLIGHT_DIR_COUNT;
-            const float2 tapUV = uv + float2(cos(angle), sin(angle)) * radius * texel;
+            const float2 tapUV = ClampToViewport(uv + float2(cos(angle), sin(angle)) * radius * texel, maskSize, 0.5f);
 
             const float4 tap = g_SR7.SampleLevel(g_SamplerPointClamp, tapUV, 0);
 

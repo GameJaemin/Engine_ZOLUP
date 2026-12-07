@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="BistroMap에 높이 안개를 추가하고 밀도와 시작 거리를 비교하는 실습">
+  <title>안개 넣고 앞과 뒤의 거리감 조절하기 | Engine_ZOLUP</title>
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 이동</a>
+  <header class="site-header">
+    <div class="frame header-inner">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>Engine_ZOLUP <span class="brand-label">에디터 가이드</span></span></a>
+      <nav class="header-links" aria-label="주 메뉴"><a href="index.html#practice">실습 목록</a><a href="troubleshooting.html">문제 해결</a></nav>
+    </div>
+  </header>
+  <main class="frame lesson" id="main">
+    <header class="lesson-header">
+      <h1>안개 넣고 앞과 뒤의 거리감 조절하기</h1>
+      <p class="lede">연습 맵에 높이 안개를 추가하고, 먼 배경을 흐리게 하면서 가까운 바닥을 선명하게 남겨 봅니다.</p>
+      <p class="build-note">화면 확인 기준은 2026년 12월 4일 Engine_ZOLUP v145 Debug x64 빌드입니다.</p>
+    </header>
+    <div class="lesson-layout">
+      <nav class="contents" aria-label="이 페이지의 실습 단계">
+        <ol>
+          <li><a href="#add">안개 추가</a></li>
+          <li><a href="#density">안개 밀도 비교</a></li>
+          <li><a href="#distance">앞쪽을 선명하게 유지</a></li>
+        </ol>
+      </nav>
+      <div class="steps">
+        <section class="step" id="add">
+          <h2>1. 안개 추가</h2>
+          <ol class="actions">
+            <li><a href="place-and-play.html">첫 실습</a>의 연습 맵을 열고 실내가 보이는 시점을 잡습니다.</li>
+            <li><strong>Hierarchy</strong>의 <strong>빈 오브젝트 만들기</strong>를 누릅니다. Inspector의 이름 칸에서 <code>Practice Fog</code>로 바꿉니다.</li>
+            <li><strong>컴포넌트 추가</strong>를 누르고 <code>Fog</code>를 검색해 <strong>ExponentialHeightFogComponent</strong>를 고릅니다.</li>
+          </ol>
+          <figure>
+            <a class="screenshot" href="assets/fog-component-search.jpg"><img src="assets/fog-component-search.jpg" width="1266" height="713" alt="Inspector의 컴포넌트 목록에서 Fog를 검색해 높이 안개 컴포넌트를 찾은 화면"></a>
+            <figcaption>안개는 나중에 찾기 쉽도록 별도 오브젝트에 둡니다.</figcaption>
+          </figure>
+        </section>
+        <section class="step" id="density">
+          <h2>2. 안개 밀도 비교</h2>
+          <p>Inspector에서 <strong>Enabled</strong>를 꺼서 기준 화면을 봅니다. 다시 켠 뒤 <strong>Density</strong> 칸을 더블클릭해 <code>0.15</code>를 입력하고 <kbd>Enter</kbd>로 확정하세요. 같은 시점에서 먼 벽과 가구의 대비가 어떻게 달라졌는지 봅니다.</p>
+          <div class="figure-pair">
+            <figure>
+              <a class="screenshot" href="assets/fog-off.jpg"><img src="assets/fog-off.jpg" width="1266" height="713" loading="lazy" alt="안개를 꺼서 실내의 먼 벽과 테이블이 선명한 화면"></a>
+              <figcaption>안개를 끈 기준 화면</figcaption>
+            </figure>
+            <figure>
+              <a class="screenshot" href="assets/fog-on.jpg"><img src="assets/fog-on.jpg" width="1266" height="713" loading="lazy" alt="밀도를 0.15로 올려 먼 벽과 테이블에 옅은 안개가 보이는 화면"></a>
+              <figcaption>안개를 켜고 Density를 0.15로 올린 화면</figcaption>
+            </figure>
+          </div>
+        </section>
+        <section class="step" id="distance">
+          <h2>3. 앞쪽을 선명하게 유지</h2>
+          <p>같은 밀도에서 <strong>Start Distance (cm)</strong>를 <code>450</code>으로 바꿉니다. 이 거리는 카메라에서 안개가 시작되는 지점입니다. 아래 화면에서 오른쪽 앞쪽 바닥은 다시 또렷해지고 먼 배경에는 안개가 남습니다.</p>
+          <figure>
+            <a class="screenshot" href="assets/fog-start-distance.jpg"><img src="assets/fog-start-distance.jpg" width="1266" height="713" loading="lazy" alt="시작 거리를 450 cm로 바꿔 오른쪽 앞쪽의 바닥은 선명하고 먼 배경은 흐린 모습"></a>
+            <figcaption>앞쪽까지 뿌옇다면 Start Distance를 늘려 비교합니다.</figcaption>
+          </figure>
+          <dl class="controls">
+            <div><dt>Density</dt><dd>기준 높이에서 안개가 얼마나 진한지 조절합니다.</dd></div>
+            <div><dt>Height Falloff</dt><dd>값이 클수록 위로 갈 때 안개가 더 빠르게 옅어집니다.</dd></div>
+            <div><dt>Base Height (cm)</dt><dd>밀도의 기준이 되는 장면의 높이입니다.</dd></div>
+          </dl>
+          <p>맵에 안개 오브젝트가 이미 있으면 그 값을 먼저 확인하세요. 에디터는 켜진 높이 안개 중 하나를 사용합니다. 연습을 마친 뒤 값을 남기려면 <kbd>Ctrl</kbd> + <kbd>S</kbd>로 저장하고 맵을 다시 열어 확인합니다.</p>
+        </section>
+        <a class="secondary-button" href="index.html#practice">실습 목록으로</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="연습 맵 생성, 되돌리기, 저장과 실행 상태를 확인하는 방법">
+  <title>맵 저장하고 변경 확인하기 | Engine_ZOLUP</title>
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 이동</a>
+  <header class="site-header">
+    <div class="frame header-inner">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>Engine_ZOLUP <span class="brand-label">에디터 가이드</span></span></a>
+      <nav class="header-links" aria-label="주 메뉴"><a href="index.html#practice">실습 목록</a><a href="troubleshooting.html">문제 해결</a></nav>
+    </div>
+  </header>
+  <main class="frame lesson" id="main">
+    <header class="lesson-header">
+      <h1>맵 저장하고 변경 확인하기</h1>
+      <p class="lede">빈 맵을 만들고, 연습 맵에서 변경을 되돌리거나 저장하기 전에 실행해 봅니다.</p>
+      <p class="build-note">화면 확인 기준은 2026년 12월 4일 Engine_ZOLUP v145 Debug x64 빌드입니다.</p>
+    </header>
+    <div class="lesson-layout">
+      <nav class="contents" aria-label="이 페이지의 실습 단계">
+        <ol>
+          <li><a href="#new-map">빈 맵 만들기</a></li>
+          <li><a href="#undo">되돌리기와 다시 실행</a></li>
+          <li><a href="#preview">저장 전에 실행하기</a></li>
+          <li><a href="#save">맵을 바꾸기 전 저장하기</a></li>
+        </ol>
+      </nav>
+      <div class="steps">
+        <section class="step" id="new-map">
+          <h2>1. 빈 맵 만들기</h2>
+          <ol class="actions">
+            <li><strong>Content Browser</strong>에서 <code>Game/Content/Maps</code>를 엽니다.</li>
+            <li>파일 타일 옆의 빈 공간에서 우클릭하고 <strong>새 맵...</strong>을 고릅니다.</li>
+            <li><code>GuidePracticeBlank</code>처럼 겹치지 않는 이름을 입력하고 <strong>만들기</strong>를 누릅니다.</li>
+            <li>목록에 생긴 <code>GuidePracticeBlank.json</code>을 더블클릭합니다. 상단 맵 이름이 바뀌면 빈 맵이 열린 상태입니다.</li>
+          </ol>
+          <figure>
+            <a class="screenshot" href="assets/new-map.jpg"><img src="assets/new-map.jpg" width="1266" height="713" alt="새 맵 창에서 GuidePracticeBlank라는 이름과 생성 경로를 확인하는 화면"></a>
+            <figcaption>새 맵 창 아래에서 생성될 경로를 확인합니다.</figcaption>
+          </figure>
+          <p>시작 화면에 <strong>Untitled</strong>가 보이고 저장이 비활성화되어 있다면, 저장할 경로가 있는 맵을 먼저 열어 작업하세요.</p>
+        </section>
+        <section class="step" id="undo">
+          <h2>2. 되돌리기와 다시 실행</h2>
+          <p><a href="place-and-play.html">첫 실습</a>에서 저장한 <code>BistroMap_Practice.json</code>을 엽니다. 회색 박스를 선택하고 <strong>Position</strong>의 첫째 칸을 <code>-140</code>에서 <code>-110</code>으로 바꾼 뒤 <kbd>Enter</kbd>를 누릅니다.</p>
+          <p><kbd>Ctrl</kbd> + <kbd>Z</kbd>로 <code>-140</code>을 복원하고 <kbd>Ctrl</kbd> + <kbd>Y</kbd>로 다시 <code>-110</code>을 적용해 보세요. 메뉴에서는 <strong>편집</strong>의 <strong>실행 취소</strong>와 <strong>다시 실행</strong>을 사용합니다. 텍스트 입력 중이라면 <kbd>Enter</kbd>로 입력을 확정한 뒤 조작하세요.</p>
+          <div class="figure-pair">
+            <figure>
+              <a class="screenshot" href="assets/edited-position.jpg"><img src="assets/edited-position.jpg" width="1266" height="713" loading="lazy" alt="변경한 Position X가 -110이고 맵 이름 뒤에 별표가 표시된 화면"></a>
+              <figcaption>변경 적용 후 Position X는 -110</figcaption>
+            </figure>
+            <figure>
+              <a class="screenshot" href="assets/undo-position.jpg"><img src="assets/undo-position.jpg" width="1266" height="713" loading="lazy" alt="Ctrl+Z를 눌러 Position X가 -140으로 복원되고 별표가 사라진 화면"></a>
+              <figcaption>실행 취소 후 Position X는 -140</figcaption>
+            </figure>
+          </div>
+        </section>
+        <section class="step" id="preview">
+          <h2>3. 저장 전에 실행하기</h2>
+          <p><code>-110</code>을 적용하고 상단의 <strong>실행</strong>을 누릅니다. 실행을 시작할 때 에디터가 현재 편집 상태를 복사하기 때문에 저장 전의 값도 실행 화면에서 확인할 수 있습니다.</p>
+          <p><strong>일시 정지</strong>로 멈춘 뒤 <strong>계속 실행</strong>을 누르면 재개합니다. <strong>중지</strong>를 누르면 실행 전 편집 상태로 돌아옵니다. 편집 중에 적용한 <code>-110</code>을 파일에도 남기려면 중지 후 <kbd>Ctrl</kbd> + <kbd>S</kbd>를 누르세요.</p>
+          <figure>
+            <a class="screenshot" href="assets/play-paused.jpg"><img src="assets/play-paused.jpg" width="1266" height="713" loading="lazy" alt="일시 정지 상태에서 계속 실행과 중지 버튼이 표시되고 Position X가 -110인 화면"></a>
+            <figcaption>일시 정지하면 실행 버튼이 계속 실행으로 바뀝니다.</figcaption>
+          </figure>
+        </section>
+        <section class="step" id="save">
+          <h2>4. 맵을 바꾸기 전 저장하기</h2>
+          <p>상단 맵 이름 옆 <code>*</code>는 저장할 편집이 있다는 표시입니다. 이 상태에서 다른 맵을 열거나 창을 닫으면 <strong>저장하지 않은 변경 사항</strong> 창이 뜹니다.</p>
+          <dl class="controls">
+            <div><dt>저장</dt><dd>현재 맵의 편집을 파일에 저장한 뒤 다음 동작을 진행합니다.</dd></div>
+            <div><dt>저장 안 함</dt><dd>저장되지 않은 편집을 버리고 다음 동작을 진행합니다.</dd></div>
+            <div><dt>취소</dt><dd>현재 맵에 머무르고 지금까지 편집한 값을 유지합니다.</dd></div>
+          </dl>
+          <figure>
+            <a class="screenshot" href="assets/unsaved-changes.jpg"><img src="assets/unsaved-changes.jpg" width="1266" height="713" loading="lazy" alt="BistroMap_Practice.json의 저장하지 않은 변경 사항 창과 저장, 저장 안 함, 취소 버튼"></a>
+            <figcaption>계속 수정하려면 취소를 선택합니다.</figcaption>
+          </figure>
+        </section>
+        <a class="secondary-button" href="index.html#practice">실습 목록으로</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

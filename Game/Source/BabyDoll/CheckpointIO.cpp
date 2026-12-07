@@ -11,7 +11,7 @@
 #include <iterator>
 #include <set>
 
-bool WritePrototypeCheckpoint(const std::filesystem::path& path, const PrototypeCheckpoint& state)
+std::string EncodePrototypeCheckpoint(const PrototypeCheckpoint& state)
 {
 	rapidjson::StringBuffer buffer;
 	rapidjson::Writer<rapidjson::StringBuffer> writer(buffer);
@@ -22,6 +22,8 @@ bool WritePrototypeCheckpoint(const std::filesystem::path& path, const Prototype
 	writer.StartObject(); writer.Key("version"); writer.Int(2);
 	writer.Key("layout"); writer.String("babydoll-graybox-1");
 	writer.Key("contentRevision");writer.String(state.contentRevision.c_str());writer.Key("checkpointID");writer.String(state.checkpointID.c_str());
+	writer.Key("v4State"); writer.String(state.v4State.c_str());
+	writer.Key("scenarioState"); writer.String(state.scenarioState.c_str());
 	writer.Key("facingYaw");writer.Double(state.facingYaw);
 	array("player",{state.playerPosition.x,state.playerPosition.y,state.playerPosition.z,static_cast<double>(state.playerLastFoot),static_cast<double>(state.progress.stage)});
 	array("hands",{static_cast<double>(state.hands[0]),static_cast<double>(state.hands[1])});
@@ -46,6 +48,8 @@ bool WritePrototypeCheckpoint(const std::filesystem::path& path, const Prototype
 		writer.StartObject();
 		writer.Key("id"); writer.String(item.id.c_str());
 		writer.Key("acquired"); writer.Bool(item.acquired);
+		writer.Key("destroyed"); writer.Bool(item.destroyed);
+		array("worldPosition", {item.worldPosition.x, item.worldPosition.y, item.worldPosition.z});
 		array("door", {item.door.locked ? 1.0 : 0.0, item.door.targetOpen ? 1.0 : 0.0, item.door.opening});
 		writer.Key("uses"); writer.Int(item.hiding.remainingUses);
 		writer.Key("broken"); writer.Bool(item.hiding.broken);
@@ -64,13 +68,19 @@ bool WritePrototypeCheckpoint(const std::filesystem::path& path, const Prototype
 		writer.EndArray();
 	}
 	writer.EndArray(); writer.EndObject();
+	return {buffer.GetString(), buffer.GetSize()};
+}
+
+bool WritePrototypeCheckpoint(const std::filesystem::path& path, const PrototypeCheckpoint& state)
+{
+	const std::string json = EncodePrototypeCheckpoint(state);
 	std::error_code error;
 	std::filesystem::create_directories(path.parent_path(),error);
 	if (error) { return false; }
 	const std::filesystem::path temporary=path.wstring()+L".tmp";
 	std::ofstream output(temporary,std::ios::binary|std::ios::trunc);
 	if (!output) { return false; }
-	output.write(buffer.GetString(),static_cast<std::streamsize>(buffer.GetSize())); output.close();
+	output.write(json.data(),static_cast<std::streamsize>(json.size())); output.close();
 	if (!output) { return false; }
 	return MoveFileExW(temporary.c_str(),path.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)!=FALSE;
 }
@@ -82,7 +92,13 @@ bool ReadPrototypeCheckpoint(const std::filesystem::path& path, PrototypeCheckpo
 	if (error || size>1024*1024) { return false; }
 	std::ifstream input(path,std::ios::binary);
 	const std::string json((std::istreambuf_iterator<char>(input)),{});
-	rapidjson::Document d; d.Parse(json.c_str());
+	return DecodePrototypeCheckpoint(json, output);
+}
+
+bool DecodePrototypeCheckpoint(std::string_view json, PrototypeCheckpoint& output)
+{
+	if (json.size() > 1024 * 1024) { return false; }
+	rapidjson::Document d; d.Parse(json.data(), json.size());
 	if (d.HasParseError() || !d.IsObject() || !d.HasMember("version") || !d["version"].IsInt() || d["version"].GetInt()!=2
 		|| !d.HasMember("layout") || !d["layout"].IsString() || std::string_view(d["layout"].GetString())!="babydoll-graybox-1") { return false; }
 	const auto valid = [&](const char* name, unsigned count)
@@ -93,12 +109,13 @@ bool ReadPrototypeCheckpoint(const std::filesystem::path& path, PrototypeCheckpo
 	};
 	if (!valid("player",5)||!valid("hands",2)||!valid("door",3)||!valid("heart",5)||!valid("motion",7)||!valid("ai",11)) { return false; }
 	const auto integer=[](const rapidjson::Value& v,int low,int high) { const double n=v.GetDouble(); return n>=low&&n<=high&&std::floor(n)==n; };
-	if (!integer(d["player"][3],-1,1)||!integer(d["player"][4],0,2)||!integer(d["hands"][0],0,65535)||!integer(d["hands"][1],0,65535)
+	if (!integer(d["player"][3],-1,1)||!integer(d["player"][4],0,3)||!integer(d["hands"][0],0,65535)||!integer(d["hands"][1],0,65535)
 		|| !integer(d["door"][0],0,1)||!integer(d["door"][1],0,1)||d["door"][2].GetDouble()<0||d["door"][2].GetDouble()>1
 		||!integer(d["ai"][0],0,2)||!integer(d["ai"][1],0,5)||!integer(d["ai"][2],0,4095)||!integer(d["ai"][7],0,1)
 		||d["heart"][0].GetDouble()<1||d["heart"][0].GetDouble()>300||!integer(d["heart"][4],0,1)
 		||!d.HasMember("sequence")||!d["sequence"].IsUint64()) { return false; }
 	PrototypeCheckpoint state;
+	if(d.HasMember("scenarioState")){if(!d["scenarioState"].IsString())return false;state.scenarioState=d["scenarioState"].GetString();}
 	if(d.HasMember("facingYaw")){if(!d["facingYaw"].IsNumber()||!std::isfinite(d["facingYaw"].GetDouble())||std::abs(d["facingYaw"].GetDouble())>360.0)return false;state.facingYaw=d["facingYaw"].GetFloat();}
 	if(d.HasMember("contentRevision")){if(!d["contentRevision"].IsString())return false;state.contentRevision=d["contentRevision"].GetString();}
 	if(d.HasMember("checkpointID")){if(!d["checkpointID"].IsString())return false;state.checkpointID=d["checkpointID"].GetString();}
@@ -116,7 +133,7 @@ bool ReadPrototypeCheckpoint(const std::filesystem::path& path, PrototypeCheckpo
 	state.soundSequence=d["sequence"].GetUint64();
 	if (d.HasMember("deferred"))
 	{
-		if (!valid("deferred",12)||!integer(d["deferred"][4],0,3)||!integer(d["deferred"][5],-10,10)||!integer(d["deferred"][6],0,1)||!integer(d["deferred"][8],0,1)||!integer(d["deferred"][9],0,1)||!integer(d["deferred"][11],-1,2)||d["deferred"][7].GetDouble()<0) { return false; }
+		if (!valid("deferred",12)||!integer(d["deferred"][4],0,5)||!integer(d["deferred"][5],-10,10)||!integer(d["deferred"][6],0,1)||!integer(d["deferred"][8],0,1)||!integer(d["deferred"][9],0,1)||!integer(d["deferred"][11],-1,2)||d["deferred"][7].GetDouble()<0) { return false; }
 		const auto& a=d["deferred"];
 		SoundStimulus s{vector(a),a[3].GetFloat(),static_cast<SoundKind>(static_cast<int>(a[4].GetDouble())),static_cast<int>(a[5].GetDouble()),a[6].GetDouble()!=0,static_cast<std::uint64_t>(a[7].GetDouble()),a[8].GetDouble()!=0,a[9].GetDouble()!=0,static_cast<int>(a[10].GetDouble())};
 		if (a[11].GetDouble()>=0) { s.reaction=static_cast<StitchState>(static_cast<int>(a[11].GetDouble())); }
@@ -169,5 +186,21 @@ bool ReadPrototypeCheckpoint(const std::filesystem::path& path, PrototypeCheckpo
 			state.gameplay.push_back(std::move(item));
         }
     }
-    state.valid=true; output=std::move(state); return true;
+    if (d.HasMember("v4State")) { if (!d["v4State"].IsString()) { return false; } state.v4State = d["v4State"].GetString(); }
+	if (d.HasMember("gameplay"))
+	{
+		for (rapidjson::SizeType i = 0; i < d["gameplay"].Size(); ++i)
+		{
+			const auto& row = d["gameplay"][i];
+			if (row.HasMember("destroyed")) { if (!row["destroyed"].IsBool()) { return false; } state.gameplay[i].destroyed = row["destroyed"].GetBool(); }
+			if (row.HasMember("worldPosition"))
+			{
+				const auto& value = row["worldPosition"];
+				if (!value.IsArray() || value.Size() != 3) { return false; }
+				for (const auto& n : value.GetArray()) { if (!n.IsNumber() || !std::isfinite(n.GetFloat()) || std::abs(n.GetFloat()) > 100000) { return false; } }
+				state.gameplay[i].worldPosition = {value[0].GetFloat(), value[1].GetFloat(), value[2].GetFloat()};
+			}
+		}
+	}
+	state.valid=true; output=std::move(state); return true;
 }

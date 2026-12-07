@@ -46,6 +46,9 @@ std::optional<std::vector<GameObjectSnapshot>> ReadGameObjects(const rapidjson::
 /** path를 로그와 context에 적을 UTF-8 글자로 바꾼다. 구분자는 /다. */
 std::string PathToText(const std::filesystem::path& path);
 
+/** float를 JSON에 적을 double로 바꾼다. 그대로 바꾸면 0.1f가 0.10000000149011612처럼 길게 적히므로 짧은 10진수 값을 돌려준다. */
+double ToJsonNumber(float value);
+
 /**
  * document를 path(절대 경로)에 탭 들여쓰기, 수 배열 한 줄, UTF-8, CRLF와 끝 줄바꿈으로 쓴다.
  * 쓰지 못하면 context와 이유를 로그로 남기고 false를 반환하며 기존 파일은 그대로다.

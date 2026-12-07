@@ -22,6 +22,7 @@
 #include <imgui_internal.h>
 #include <ImGuizmo.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -31,6 +32,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <system_error>
 #include <utility>
 #include <vector>
 
@@ -38,6 +40,27 @@ namespace
 {
 	// 기본 도킹 배치와 창 생성에서 같은 이름을 사용한다.
 	constexpr const char* PlayToolbarWindowName = "Play Toolbar";
+
+	std::string ResolveLayoutIniPath()
+	{
+		std::filesystem::path iniPath;
+		if (!Paths::GetAbsolutePath("Saved/Editor/imgui.ini", iniPath))
+		{
+			Log::Write(LogLevel::Warning, "Editor", "Could not resolve the editor layout path");
+			return {};
+		}
+
+		std::error_code error;
+		std::filesystem::create_directories(iniPath.parent_path(), error);
+		if (error)
+		{
+			Log::Write(LogLevel::Warning, "Editor", "Could not create the editor layout directory: " + error.message());
+			return {};
+		}
+
+		const std::u8string utf8Path = iniPath.u8string();
+		return std::string(utf8Path.begin(), utf8Path.end());
+	}
 
 	void LoadEditorFont()
 	{
@@ -65,6 +88,20 @@ namespace
 		}
 
 		io.FontDefault = font;
+
+		// 아이콘 글자를 기본 폰트에 합쳐 Hierarchy 라벨 문자열 안에서 바로 쓸 수 있게 한다. 실패해도 글자만 빈 칸으로 보인다.
+		const std::shared_ptr<const Font> iconFont = AssetManager::Get().LoadFont("Editor/Content/Fonts/FontAwesome/Font Awesome 7 Free-Solid-900.otf");
+		if (iconFont == nullptr) { return; }
+
+		const std::span<const std::byte> iconBytes = iconFont->GetBytes();
+		ImFontConfig iconConfig;
+		iconConfig.MergeMode = true;
+		iconConfig.FontDataOwnedByAtlas = false;
+		iconConfig.Flags |= ImFontFlags_NoLoadError;
+		if (io.Fonts->AddFontFromMemoryTTF(const_cast<std::byte*>(iconBytes.data()), static_cast<int>(iconBytes.size()), 0.0f, &iconConfig) == nullptr)
+		{
+			Log::Write(LogLevel::Warning, "Editor", "Failed to merge the editor icon font");
+		}
 	}
 
 	// 메뉴 막대와 저장 확인 창에 보일 맵 이름이다. 파일 없이 시작한 맵은 Untitled다.
@@ -143,7 +180,8 @@ namespace
 		return true;
 	}
 
-	GameObject* PickGameObject(World& world, const PickSegment& segment)
+	/** 선분이 가장 먼저 닿는 메시의 객체를 돌려준다. 에디터에서 숨긴 객체는 고르지 않는다. 없으면 nullptr이다. */
+	GameObject* PickGameObject(World& world, const EditorVisibility& visibility, const PickSegment& segment)
 	{
 		const Vector3 direction = segment.end - segment.start;
 		GameObject* closestObject = nullptr;
@@ -152,6 +190,7 @@ namespace
 		for (const std::unique_ptr<GameObject>& object : world.GetGameObjects())
 		{
 			if (object->IsPendingDestroy()) { continue; }
+			if (visibility.IsHidden(*object)) { continue; }
 			const TransformComponent* transform = object->GetComponent<TransformComponent>();
 			if (transform == nullptr) { continue; }
 			const Matrix4x4 worldMatrix = transform->GetWorldMatrix();
@@ -186,8 +225,18 @@ namespace
 		return closestObject;
 	}
 
-	/** 뷰포트 좌클릭으로 선택을 바꾼다. 아이콘, 메시 순으로 찾고 둘 다 없으면 선택을 해제한다. */
-	void SelectFromViewportClick(World& world, EditorSelection& selection, const ViewportPickClick& click, const CameraViewInfo& camera)
+	/** 클릭으로 찾은 객체를 선택한다. Ctrl 클릭이면 선택에 추가하거나 빼고, 아니면 그 객체 하나만 선택한다. */
+	void ApplyViewportPick(EditorSelection& selection, GameObject& pickedObject, bool isToggle)
+	{
+		if (isToggle) { selection.ToggleSelection(&pickedObject); }
+		else { selection.Select(&pickedObject); }
+	}
+
+	/**
+	 * 뷰포트 좌클릭으로 선택을 바꾼다. 아이콘, 메시 순으로 찾고 둘 다 없으면 선택을 해제한다. Ctrl 클릭이면 해제하지 않는다.
+	 * 에디터에서 숨긴 객체는 고르지 않는다. 아이콘은 ViewportPanel이 숨긴 객체를 이미 뺀 목록에서 찾는다.
+	 */
+	void SelectFromViewportClick(World& world, EditorSelection& selection, const EditorVisibility& visibility, const ViewportPickClick& click, const CameraViewInfo& camera)
 	{
 		// 아이콘은 메시 위에 그려지므로 먼저 본다.
 		if (click.iconObjectID.has_value())
@@ -195,7 +244,7 @@ namespace
 			GameObject* iconObject = world.FindGameObject(*click.iconObjectID);
 			if (iconObject != nullptr)
 			{
-				selection.Select(iconObject);
+				ApplyViewportPick(selection, *iconObject, click.isToggle);
 				return;
 			}
 		}
@@ -204,22 +253,121 @@ namespace
 		const std::optional<PickSegment> segment = BuildPickSegment(click, camera);
 		if (!segment.has_value()) { return; }
 
-		GameObject* pickedObject = PickGameObject(world, *segment);
+		GameObject* pickedObject = PickGameObject(world, visibility, *segment);
 		if (pickedObject != nullptr)
 		{
-			selection.Select(pickedObject);
+			ApplyViewportPick(selection, *pickedObject, click.isToggle);
 		}
-		else
+		else if (!click.isToggle)
 		{
+			// Ctrl로 여러 개를 고르다 빈 곳을 눌러도 선택이 사라지지 않게 한다.
 			selection.ClearSelection();
+		}
+	}
+
+	/** mesh의 모든 정점이 카메라 앞에 있고 box 사각형(경계 포함) 안에 그려지면 true다. worldViewProjection은 객체의 월드, 뷰, 투영을 곱한 행렬이다. */
+	bool IsMeshInsideBox(const StaticMesh& mesh, const Matrix4x4& worldViewProjection, const ViewportBoxSelect& box)
+	{
+		const Matrix4x4& m = worldViewProjection;
+		for (const MeshVertex& vertex : mesh.vertices)
+		{
+			// 행 벡터 규약이라 (x, y, z, 1) * m이 클립 좌표다. w는 카메라 앞쪽 거리로, 0 이하면 카메라 뒤다.
+			const Vector3& p = vertex.position;
+			const float clipX = p.x * m.m[0][0] + p.y * m.m[1][0] + p.z * m.m[2][0] + m.m[3][0];
+			const float clipY = p.x * m.m[0][1] + p.y * m.m[1][1] + p.z * m.m[2][1] + m.m[3][1];
+			const float clipZ = p.x * m.m[0][2] + p.y * m.m[1][2] + p.z * m.m[2][2] + m.m[3][2];
+			const float clipW = p.x * m.m[0][3] + p.y * m.m[1][3] + p.z * m.m[2][3] + m.m[3][3];
+			if (!std::isfinite(clipW) || clipW <= 0.0f) { return false; }
+
+			const float ndcZ = clipZ / clipW;
+			if (!(ndcZ >= 0.0f && ndcZ <= 1.0f)) { return false; }
+
+			const float u = (clipX / clipW + 1.0f) * 0.5f;
+			const float v = (1.0f - clipY / clipW) * 0.5f;
+			const bool isInsideU = u >= box.minUV.x && u <= box.maxUV.x;
+			const bool isInsideV = v >= box.minUV.y && v <= box.maxUV.y;
+			if (!(isInsideU && isInsideV)) { return false; }
+		}
+		return true;
+	}
+
+	/**
+	 * 사각형 안의 객체를 World 순서대로 돌려준다. 메시가 있으면 모든 메시의 정점이 사각형 안이어야 하고(Unreal의 Strict 박스 선택과 같은 기준),
+	 * 아이콘 중심이 사각형 안이어도 고른다. 가려졌는지는 보지 않는다. 클릭 선택과 같이 스킨 메시와 에디터에서 숨긴 객체는 건너뛴다.
+	 * 투영 행렬을 만들 수 없으면 std::nullopt다.
+	 */
+	std::optional<std::vector<GameObject*>> FindGameObjectsInBox(World& world, const EditorVisibility& visibility, const ViewportBoxSelect& box, const CameraViewInfo& camera)
+	{
+		Matrix4x4 projection;
+		if (!camera.CalculateProjectionMatrix(box.aspectRatio, projection)) { return std::nullopt; }
+		const Matrix4x4 viewProjection = camera.CalculateViewMatrix() * projection;
+
+		std::vector<GameObject*> found;
+		for (const std::unique_ptr<GameObject>& object : world.GetGameObjects())
+		{
+			if (object->IsPendingDestroy()) { continue; }
+			if (visibility.IsHidden(*object)) { continue; }
+
+			const bool isIconInside = std::ranges::find(box.iconObjectIDs, object->GetObjectID()) != box.iconObjectIDs.end();
+			bool hasMesh = false;
+			bool areMeshesInside = true;
+			if (const TransformComponent* transform = object->GetComponent<TransformComponent>())
+			{
+				const Matrix4x4 worldViewProjection = transform->GetWorldMatrix() * viewProjection;
+				for (const std::unique_ptr<Component>& component : object->GetComponents())
+				{
+					const StaticMeshComponent* meshComponent = dynamic_cast<const StaticMeshComponent*>(component.get());
+					if (meshComponent == nullptr) { continue; }
+					const std::shared_ptr<const StaticMesh>& mesh = meshComponent->GetStaticMesh();
+					if (mesh == nullptr || mesh->vertices.empty() || !mesh->skinWeights.empty()) { continue; }
+
+					hasMesh = true;
+					if (!IsMeshInsideBox(*mesh, worldViewProjection, box))
+					{
+						areMeshesInside = false;
+						break;
+					}
+				}
+			}
+
+			if ((hasMesh && areMeshesInside) || isIconInside) { found.push_back(object.get()); }
+		}
+		return found;
+	}
+
+	/** 뷰포트에서 끌어 그린 사각형으로 선택을 바꾼다. 투영 행렬을 만들 수 없으면 선택을 그대로 둔다. */
+	void SelectFromViewportBox(World& world, EditorSelection& selection, const EditorVisibility& visibility, const ViewportBoxSelect& box, const CameraViewInfo& camera)
+	{
+		const std::optional<std::vector<GameObject*>> found = FindGameObjectsInBox(world, visibility, box, camera);
+		if (!found.has_value()) { return; }
+
+		switch (box.mode)
+		{
+		case ViewportBoxSelectMode::Replace:
+			// 비운 선택에 넣으므로 ToggleSelection은 항상 끝에 더하고, 마지막 객체가 대표 객체가 된다.
+			selection.ClearSelection();
+			for (GameObject* object : *found) { selection.ToggleSelection(object); }
+			break;
+		case ViewportBoxSelectMode::Add:
+			for (GameObject* object : *found)
+			{
+				if (!selection.IsSelected(object)) { selection.ToggleSelection(object); }
+			}
+			break;
+		case ViewportBoxSelectMode::Remove:
+			for (GameObject* object : *found)
+			{
+				if (selection.IsSelected(object)) { selection.ToggleSelection(object); }
+			}
+			break;
 		}
 	}
 
 	/**
 	 * 도킹 공간을 오른쪽 Inspector, 아래 Content Browser, 왼쪽 Hierarchy와 가운데 Viewport로 나눈다.
-	 * 비율은 viewport 작업 영역 기준이다.
+	 * 비율은 viewport 작업 영역 기준이다. viewportWindowName은 가운데에 둘 장면 창의 이름이다.
 	 */
-	void BuildDefaultDockLayout(ImGuiID dockSpaceID, const ImGuiViewport& viewport)
+	void BuildDefaultDockLayout(ImGuiID dockSpaceID, const ImGuiViewport& viewport, const char* viewportWindowName)
 	{
 		ImGui::DockBuilderAddNode(dockSpaceID, ImGuiDockNodeFlags_DockSpace);
 		// 나누기 전에 크기를 정해야 나눈 비율이 정확하다.
@@ -243,7 +391,7 @@ namespace
 		ImGui::DockBuilderDockWindow(InspectorPanel::WindowName, rightID);
 		ImGui::DockBuilderDockWindow(ContentBrowserPanel::WindowName, bottomID);
 		ImGui::DockBuilderDockWindow(HierarchyPanel::WindowName, leftID);
-		ImGui::DockBuilderDockWindow(ViewportPanel::WindowName, centerID);
+		ImGui::DockBuilderDockWindow(viewportWindowName, centerID);
 		ImGui::DockBuilderFinish(dockSpaceID);
 	}
 }
@@ -257,10 +405,17 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 	WorldContext& playContext = engine->CreateWorldContext();
 	worldSession = std::make_unique<EditorWorldSession>(editContext, playContext);
 
-	// 장면 패널에 그리는 뷰포트다. 엔진에 넘겨 엔진이 소유하고, 여기서는 빌려 쓴다.
-	std::unique_ptr<EditorViewport> viewport = std::make_unique<EditorViewport>(selection);
-	editorViewport = viewport.get();
-	engine->AddViewport(std::move(viewport));
+	// 뷰포트 창을 최대 개수만큼 미리 만든다. 뷰포트는 엔진에 넘겨 엔진이 소유하고, 여기서는 빌려 쓴다.
+	// 닫힌 창은 렌더 타깃을 준비하지 않으므로 그려지지 않는다.
+	for (int i = 0; i < MaxViewportCount; ++i)
+	{
+		ViewportSlot& slot = viewportSlots[i];
+		std::unique_ptr<EditorViewport> viewport = std::make_unique<EditorViewport>(selection, visibility, i);
+		slot.viewport = viewport.get();
+		engine->AddViewport(std::move(viewport));
+		slot.panel = std::make_unique<ViewportPanel>(i);
+		slot.isOpen = i == 0;
+	}
 
 	// 실패해도 드롭만 못 쓸 뿐이므로 계속한다. 실패 이유는 창이 로그로 남긴다.
 	if (!inEngine.SetFileDropEnabled(true))
@@ -271,6 +426,8 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 	// Engine이 Run 초기화에서 ImGui Context를 만든 뒤 호출하므로 UI 호출이 아닌 설정 변경은 여기서 할 수 있다.
 	// 패널을 탭과 칸으로 붙일 수 있게 한다. 렌더러가 창 밖 출력을 지원하지 않아 멀티 뷰포트는 켜지 않는다.
 	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+	// 떠 있는 창은 본문을 끌어도 움직이므로, 떠 있는 Viewport에서 선택 사각형을 끌면 창이 따라 움직인다. 제목 막대로만 옮기게 한다.
+	ImGui::GetIO().ConfigWindowsMoveFromTitleBarOnly = true;
 	LoadEditorFont();
 
 	if (!selection.SetWorld(worldSession->GetEditWorld())) { return false; }
@@ -279,6 +436,12 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 	if (!contentBrowserPanel.Initialize())
 	{
 		return false;
+	}
+
+	layoutIniPath = ResolveLayoutIniPath();
+	if (!layoutIniPath.empty())
+	{
+		ImGui::GetIO().IniFilename = layoutIniPath.c_str();
 	}
 
 	return true;
@@ -300,6 +463,8 @@ void EditorApplication::OnCloseRequested(Engine& inEngine)
 void EditorApplication::OnUpdate(const InputState& input, float deltaTime)
 {
 	ProcessPlayRequest();
+	ProcessUndoRequest();
+	ProcessRedoRequest();
 	ProcessSaveRequest();
 	ProcessUnsavedChangesChoice();
 	ProcessLevelOpenRequest();
@@ -307,12 +472,15 @@ void EditorApplication::OnUpdate(const InputState& input, float deltaTime)
 
 	// Play World의 갱신은 엔진이 OnUpdate 뒤에 한다. 일시정지는 세션이 칸을 멈춰서 한다.
 
-	// 지금 보여 줄 칸을 매 프레임 맞춘다. Play 중이면 Play 칸, 아니면 Edit 칸이다.
-	editorViewport->SetWorldContext(&worldSession->GetActiveContext());
-
-	if (editorViewport->UpdateCamera(input, deltaTime))
+	// 지금 보여 줄 칸을 매 프레임 맞춘다. Play 중이면 모든 창이 같은 Play 칸, 아니면 Edit 칸을 본다.
+	for (ViewportSlot& slot : viewportSlots)
 	{
-		engine->SetCursorVisible(true);
+		slot.viewport->SetWorldContext(&worldSession->GetActiveContext());
+
+		if (slot.viewport->UpdateCamera(input, deltaTime))
+		{
+			engine->SetCursorVisible(true);
+		}
 	}
 }
 
@@ -326,11 +494,10 @@ void EditorApplication::OnGui()
 	const ImGuiViewport* viewport = ImGui::GetMainViewport();
 	const ImGuiID dockSpaceID = ImGui::GetID("EditorDockSpace");
 
-	// imgui.ini를 꺼 두어 실행할 때마다 도킹 공간이 없으므로 첫 프레임에 기본 배치를 만든다.
-	// 이후 프레임에는 노드가 있으므로 다시 만들지 않고, 사용자가 바꾼 배치를 유지한다.
+	// ImGui가 첫 프레임을 시작할 때 ini를 읽는다. 복원된 도킹 노드가 없을 때만 기본 배치를 만든다.
 	if (ImGui::DockBuilderGetNode(dockSpaceID) == nullptr)
 	{
-		BuildDefaultDockLayout(dockSpaceID, *viewport);
+		BuildDefaultDockLayout(dockSpaceID, *viewport, viewportSlots[0].panel->GetWindowName());
 	}
 
 	// 엔진 창 전체를 패널을 붙일 수 있는 도킹 공간으로 만든다. 패널보다 먼저 매 프레임 호출한다.
@@ -342,18 +509,32 @@ void EditorApplication::OnGui()
 	unsavedChangesDialog.Draw();
 
 	World* world = worldSession->GetActiveWorld();
-	editorViewport->ResetPanelFrameState();
-	const std::optional<std::string> droppedPrefabPath = viewportPanel.Draw(*editorViewport, selection, world);
-
-	if (editorViewport->TryBeginCameraControl(viewportPanel.WasImageRightClicked()))
+	// 창마다 이번 프레임에 놓인 프리팹 경로다. 아래 프리팹 처리에서 읽는다.
+	std::array<std::optional<std::string>, MaxViewportCount> droppedPrefabPaths;
+	for (int i = 0; i < MaxViewportCount; ++i)
 	{
-		engine->SetCursorVisible(false);
+		ViewportSlot& slot = viewportSlots[i];
+		// 닫힌 창도 비워야 지난 프레임 값으로 그려지거나 입력을 받지 않는다.
+		slot.viewport->ResetPanelFrameState();
+		if (!slot.isOpen) { continue; }
+
+		// 처음 여는 창은 0번 창이 붙은 칸에 탭으로 붙인다. 저장된 배치가 있으면 그 배치를 따른다.
+		if (i > 0) { ImGui::SetNextWindowDockID(viewportSlots[0].panel->GetDockID(), ImGuiCond_FirstUseEver); }
+		droppedPrefabPaths[i] = slot.panel->Draw(*slot.viewport, gizmoSettings, i == 0 ? nullptr : &slot.isOpen, selection, visibility, world);
+
+		if (slot.viewport->TryBeginCameraControl(slot.panel->WasImageCameraPressed()))
+		{
+			engine->SetCursorVisible(false);
+		}
+		if (slot.viewport->IsPanelFocused()) { activeViewportIndex = i; }
+		// 닫기 버튼을 누른 프레임이다.
+		if (!slot.isOpen) { HandleViewportClosed(i); }
 	}
 
 	if (world == nullptr) { return; }
 
 	// 글자 입력 중이 아니면 어느 창에 초점이 있어도 받는다. 카메라를 조작하는 동안은 무시한다.
-	if (ImGui::Shortcut(ImGuiKey_F, ImGuiInputFlags_RouteGlobal) && !editorViewport->IsCameraControlActive())
+	if (ImGui::Shortcut(ImGuiKey_F, ImGuiInputFlags_RouteGlobal) && !IsAnyViewportCameraActive())
 	{
 		if (const GameObject* selected = selection.GetSelectedGameObject())
 		{
@@ -361,50 +542,98 @@ void EditorApplication::OnGui()
 		}
 	}
 
-	// 패널은 넘겨받은 World가 Play World인지 모른다. 판단은 세션이 한다.
-	if (viewportPanel.DidModifyWorld()) { worldSession->NotifyWorldModified(*world); }
+	// 글자 입력 중에는 ImGui 입력 칸이 키를 가져가지만, 선택 편집은 실수 피해가 커서 한 번 더 막는다. 카메라나 기즈모 조작 중에는 무시한다.
+	// 전역 단축키는 모달 창이 떠 있어도 반응하므로, 모달 창이 답을 기다리는 동안 뒤쪽 장면을 바꾸지 않게 막는다.
+	const bool canEditSelection = !ImGui::GetIO().WantTextInput && ImGui::GetTopMostPopupModal() == nullptr
+		&& !IsAnyViewportCameraActive() && !ImGuizmo::IsUsingAny();
 
-	// Play World에 만든 객체는 Stop 때 사라지므로 편집으로 착각하지 않게 막는다.
-	if (droppedPrefabPath.has_value() && worldSession->GetPlayState() != EditorPlayState::Editing)
+	// 아래의 DestroyPendingGameObjects보다 먼저 표시하므로 같은 프레임에 지워진다.
+	if (canEditSelection && ImGui::Shortcut(ImGuiKey_Delete, ImGuiInputFlags_RouteGlobal))
 	{
-		Log::Write(LogLevel::Warning, "Editor", "Stop play before placing a prefab");
+		// 선택된 폴더도 함께 지운다(안의 내용은 상위 폴더로). 같은 프레임에 바꾸므로 Undo 기록은 하나다.
+		bool didDelete = DestroySelectedGameObjects(selection);
+		if (HierarchyPanel::DeleteSelectedFolders(*world, selection)) { didDelete = true; }
+		if (didDelete) { worldSession->NotifyWorldModified(*world); }
 	}
-	else if (droppedPrefabPath.has_value())
+
+	// 결과와 실패 이유는 세션이 로그로 남긴다. 붙여넣기는 Hierarchy를 그리기 전이라 같은 프레임에 목록에 보인다.
+	if (canEditSelection && ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_C, ImGuiInputFlags_RouteGlobal))
 	{
-		const std::shared_ptr<const Prefab> prefab = AssetManager::Get().LoadPrefab(*droppedPrefabPath);
-		if (prefab == nullptr)
+		worldSession->CopySelectedGameObjects(selection);
+	}
+	if (canEditSelection && ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_V, ImGuiInputFlags_RouteGlobal))
+	{
+		worldSession->PasteCopiedGameObjects(selection);
+	}
+	if (canEditSelection && ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_D, ImGuiInputFlags_RouteGlobal))
+	{
+		worldSession->DuplicateSelectedGameObjects(selection);
+	}
+
+	// 창마다 기즈모 편집, 프리팹 드롭, 클릭과 사각형 선택을 그 창의 카메라로 처리한다.
+	for (int i = 0; i < MaxViewportCount; ++i)
+	{
+		const ViewportSlot& slot = viewportSlots[i];
+		// 그리지 않은 창의 패널에는 지난 결과가 남아 있으므로 읽지 않는다.
+		if (!slot.isOpen) { continue; }
+		const ViewportPanel& viewportPanel = *slot.panel;
+		const EditorViewport& editorViewport = *slot.viewport;
+		const std::optional<std::string>& droppedPrefabPath = droppedPrefabPaths[i];
+
+		// 패널은 넘겨받은 World가 Play World인지 모른다. 판단은 세션이 한다.
+		if (viewportPanel.DidModifyWorld()) { worldSession->NotifyWorldModified(*world); }
+
+		// Play World에 만든 객체는 Stop 때 사라지므로 편집으로 착각하지 않게 막는다.
+		if (droppedPrefabPath.has_value() && worldSession->GetPlayState() != EditorPlayState::Editing)
 		{
-			Log::Write(LogLevel::Warning, "Editor", "Failed to load the dropped prefab");
+			Log::Write(LogLevel::Warning, "Editor", "Stop play before placing a prefab");
 		}
-		else
+		else if (droppedPrefabPath.has_value())
 		{
-			GameObject* root = InstantiatePrefab(*world, *prefab, PrefabPlacement{});
-			if (root == nullptr)
+			const std::shared_ptr<const Prefab> prefab = AssetManager::Get().LoadPrefab(*droppedPrefabPath);
+			if (prefab == nullptr)
 			{
-				Log::Write(LogLevel::Warning, "Editor", "Failed to instantiate the dropped prefab");
+				Log::Write(LogLevel::Warning, "Editor", "Failed to load the dropped prefab");
 			}
 			else
 			{
-				// 루트의 회전과 크기는 Prefab 값을 유지하고 위치만 원점에 둔다.
-				root->GetComponent<TransformComponent>()->SetPosition(Vector3{ 0.0f, 0.0f, 0.0f });
-				// 객체가 생겼으므로 저장할 변경이다. 선택은 편집이 아니므로 선택 결과와 상관없이 알린다.
-				worldSession->NotifyWorldModified(*world);
-				if (!selection.Select(root))
+				GameObject* root = InstantiatePrefab(*world, *prefab, PrefabPlacement{});
+				if (root == nullptr)
 				{
-					Log::Write(LogLevel::Warning, "Editor", "Could not select the dropped prefab instance");
+					Log::Write(LogLevel::Warning, "Editor", "Failed to instantiate the dropped prefab");
+				}
+				else
+				{
+					// 루트의 회전과 크기는 Prefab 값을 유지하고 위치만 원점에 둔다.
+					root->GetComponent<TransformComponent>()->SetPosition(Vector3{ 0.0f, 0.0f, 0.0f });
+					// 객체가 생겼으므로 저장할 변경이다. 선택은 편집이 아니므로 선택 결과와 상관없이 알린다.
+					worldSession->NotifyWorldModified(*world);
+					if (!selection.Select(root))
+					{
+						Log::Write(LogLevel::Warning, "Editor", "Could not select the dropped prefab instance");
+					}
 				}
 			}
 		}
-	}
-	else if (!editorViewport->IsCameraControlActive())
-	{
-		const std::optional<ViewportPickClick> click = viewportPanel.GetPickClick();
-		if (click.has_value()) { SelectFromViewportClick(*world, selection, *click, editorViewport->GetCameraViewInfo()); }
+		else if (!editorViewport.IsCameraControlActive())
+		{
+			const std::optional<ViewportPickClick> click = viewportPanel.GetPickClick();
+			if (click.has_value()) { SelectFromViewportClick(*world, selection, visibility, *click, editorViewport.GetCameraViewInfo()); }
+			const std::optional<ViewportBoxSelect>& box = viewportPanel.GetBoxSelect();
+			if (box.has_value()) { SelectFromViewportBox(*world, selection, visibility, *box, editorViewport.GetCameraViewInfo()); }
+		}
 	}
 
 	// 프리팹 생성을 마친 뒤 World의 객체 목록을 순회한다.
 	// Hierarchy에서 바뀐 선택을 같은 프레임의 Inspector가 읽도록 먼저 그린다.
-	hierarchyPanel.Draw(*world, selection);
+	// Create Prefab 창은 콘텐츠 브라우저에서 보고 있는 폴더를 먼저 고른다. 브라우저는 뒤에 그리므로 지난 프레임의 폴더다.
+	hierarchyPanel.SetDefaultPrefabFolder(contentBrowserPanel.GetCurrentDirectoryPath());
+	// 콘텐츠 브라우저에 지난 프레임에 놓인 객체로 Create Prefab 창을 연다. 그사이 맵이 바뀌어 객체가 없으면 무시한다.
+	if (const std::optional<ContentBrowserPrefabDrop> drop = contentBrowserPanel.TakePrefabDropRequest())
+	{
+		if (const GameObject* root = world->FindGameObject(drop->objectID)) { hierarchyPanel.OpenCreatePrefabPopup(*root, drop->folder); }
+	}
+	hierarchyPanel.Draw(*world, selection, visibility);
 	// 패널은 넘겨받은 World가 Play World인지 모른다. 판단은 세션이 한다.
 	if (hierarchyPanel.DidModifyWorld()) { worldSession->NotifyWorldModified(*world); }
 	inspectorPanel.Draw(selection);
@@ -414,6 +643,8 @@ void EditorApplication::OnGui()
 	contentBrowserPanel.Draw(engine->GetFileDragState());
 	// 놓일 폴더가 정해진 프레임에만 받는다. 엔진이 프레임마다 되돌리므로 매번 알린다.
 	engine->SetFileDropAccepted(!contentBrowserPanel.GetFileDropDirectory().empty());
+
+	statsPanel.Draw(*world, isStatsOpen);
 
 	// Inspector가 남긴 컴포넌트 추가 또는 제거를 패널 순회가 끝난 뒤 적용한다.
 	const bool componentChangeApplied = inspectorPanel.ApplyPendingComponentChange(*world);
@@ -426,19 +657,27 @@ void EditorApplication::OnGui()
 	{
 		Log::Write(LogLevel::Warning, "Physics", "Failed to prepare one or more editor static bodies");
 	}
+
+	// 드래그나 글자 입력 중에는 미뤘다가 끝난 프레임에 한 번만 기록해, 조작 하나가 Undo 한 번이 되게 한다.
+	const bool isEditInProgress = ImGuizmo::IsUsingAny() || ImGui::IsAnyItemActive();
+	if (!isEditInProgress) { worldSession->RecordUndoState(); }
 }
 
 void EditorApplication::OnShutdown() noexcept
 {
-	// 조작 중에 종료되면 숨긴 커서가 남지 않도록 되돌린다.
-	if (editorViewport->StopCameraControl())
+	for (const ViewportSlot& slot : viewportSlots)
 	{
-		engine->SetCursorVisible(true);
-	}
+		// 조작 중에 종료되면 숨긴 커서가 남지 않도록 되돌린다.
+		if (slot.viewport->StopCameraControl())
+		{
+			engine->SetCursorVisible(true);
+		}
 
-	if (!editorViewport->ShutdownRenderTarget())
-	{
-		Log::Write(LogLevel::Error, "Editor", "Failed to request viewport render target release");
+		// 한 번도 연 적 없는 창은 등록한 렌더 타깃이 없어 바로 성공한다.
+		if (!slot.viewport->ShutdownRenderTarget())
+		{
+			Log::Write(LogLevel::Error, "Editor", "Failed to request viewport render target release");
+		}
 	}
 
 	contentBrowserPanel.ShutdownThumbnails();
@@ -447,7 +686,10 @@ void EditorApplication::OnShutdown() noexcept
 	worldSession.reset();
 
 	// 뷰포트는 엔진이 종료 정리에서 파괴한다.
-	editorViewport = nullptr;
+	for (ViewportSlot& slot : viewportSlots)
+	{
+		slot.viewport = nullptr;
+	}
 	engine = nullptr;
 }
 
@@ -538,7 +780,11 @@ void EditorApplication::OpenRequestedLevel(const std::string& relativePath)
 	if (!worldSession->OpenLevel(absolutePath, selection))
 	{
 		Log::Write(LogLevel::Error, "Editor", "Could not open map: " + relativePath);
+		return;
 	}
+
+	// 숨김은 맵에 저장하지 않으므로 맵을 새로 열면 모두 보이게 한다.
+	visibility.Clear();
 }
 
 void EditorApplication::FocusViewportOnGameObject(const GameObject& gameObject)
@@ -555,7 +801,25 @@ void EditorApplication::FocusViewportOnGameObject(const GameObject& gameObject)
 		bounds = AABB{ position - defaultExtent, position + defaultExtent };
 	}
 
-	editorViewport->FocusOn(*bounds);
+	viewportSlots[activeViewportIndex].viewport->FocusOn(*bounds);
+}
+
+bool EditorApplication::IsAnyViewportCameraActive() const
+{
+	for (const ViewportSlot& slot : viewportSlots)
+	{
+		if (slot.viewport->IsCameraControlActive()) { return true; }
+	}
+	return false;
+}
+
+void EditorApplication::HandleViewportClosed(int index)
+{
+	if (viewportSlots[index].viewport->StopCameraControl())
+	{
+		engine->SetCursorVisible(true);
+	}
+	if (activeViewportIndex == index) { activeViewportIndex = 0; }
 }
 
 void EditorApplication::ProcessCreatePrefabRequest()
@@ -591,30 +855,33 @@ void EditorApplication::DrawPlayToolbar()
 	if (ImGui::Begin(PlayToolbarWindowName, nullptr, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse))
 	{
 		const EditorPlayState state = worldSession->GetPlayState();
+		const bool isPaused = state == EditorPlayState::Paused;
+		const char* playLabel = isPaused ? "계속 실행###Play" : "실행###Play";
+		constexpr const char* PauseLabel = "일시 정지";
+		constexpr const char* StopLabel = "중지";
 
 		// 세 버튼 너비(글자 + 좌우 여백)와 사이 간격 두 개를 더해 가운데에서 시작한다. 창이 좁으면 왼쪽부터 그린다.
 		const ImGuiStyle& style = ImGui::GetStyle();
-		const float buttonsWidth = ImGui::CalcTextSize("Play").x + ImGui::CalcTextSize("Pause").x + ImGui::CalcTextSize("Stop").x
+		const float buttonsWidth = ImGui::CalcTextSize(playLabel, nullptr, true).x + ImGui::CalcTextSize(PauseLabel).x + ImGui::CalcTextSize(StopLabel).x
 			+ style.FramePadding.x * 6.0f + style.ItemSpacing.x * 2.0f;
 		const float offset = (ImGui::GetContentRegionAvail().x - buttonsWidth) * 0.5f;
 		if (offset > 0.0f) { ImGui::SetCursorPosX(ImGui::GetCursorPosX() + offset); }
 
-		// Paused에서는 Play가 Resume으로 동작한다.
 		ImGui::BeginDisabled(state == EditorPlayState::Playing);
-		if (ColoredButton("Play", ImVec4(0.20f, 0.55f, 0.25f, 1.0f)))
+		if (ColoredButton(playLabel, ImVec4(0.20f, 0.55f, 0.25f, 1.0f)))
 		{
-			playRequest = state == EditorPlayState::Paused ? EditorPlayRequest::Resume : EditorPlayRequest::Play;
+			playRequest = isPaused ? EditorPlayRequest::Resume : EditorPlayRequest::Play;
 		}
 		ImGui::EndDisabled();
 
 		ImGui::SameLine();
 		ImGui::BeginDisabled(state != EditorPlayState::Playing);
-		if (ColoredButton("Pause", ImVec4(0.70f, 0.50f, 0.15f, 1.0f))) { playRequest = EditorPlayRequest::Pause; }
+		if (ColoredButton(PauseLabel, ImVec4(0.70f, 0.50f, 0.15f, 1.0f))) { playRequest = EditorPlayRequest::Pause; }
 		ImGui::EndDisabled();
 
 		ImGui::SameLine();
 		ImGui::BeginDisabled(state == EditorPlayState::Editing);
-		if (ColoredButton("Stop", ImVec4(0.65f, 0.20f, 0.20f, 1.0f))) { playRequest = EditorPlayRequest::Stop; }
+		if (ColoredButton(StopLabel, ImVec4(0.65f, 0.20f, 0.20f, 1.0f))) { playRequest = EditorPlayRequest::Stop; }
 		ImGui::EndDisabled();
 	}
 	// Begin이 false를 반환해도 End는 항상 호출한다.
@@ -637,9 +904,44 @@ void EditorApplication::DrawMainMenuBar()
 		saveRequested = true;
 	}
 
-	if (ImGui::BeginMenu("File"))
+	// 글자 입력 칸에 커서가 있으면 ImGui의 글자 되돌리기가 먼저 받는다. Gizmo를 끄는 중이거나 저장 확인 창이 답을 기다리는 중에는 World를 바꾸지 않는다.
+	const bool canReplaceWorld = !ImGuizmo::IsUsingAny() && !pendingAction.has_value();
+	const bool canUndo = canReplaceWorld && worldSession->CanUndo();
+	const bool canRedo = canReplaceWorld && worldSession->CanRedo();
+	if (canUndo && ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_Z, ImGuiInputFlags_RouteGlobal))
 	{
-		if (ImGui::MenuItem("Save", "Ctrl+S", false, canSave)) { saveRequested = true; }
+		undoRequested = true;
+	}
+	if (canRedo && ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_Y, ImGuiInputFlags_RouteGlobal))
+	{
+		redoRequested = true;
+	}
+
+	if (ImGui::BeginMenu("파일"))
+	{
+		if (ImGui::MenuItem("저장", "Ctrl+S", false, canSave)) { saveRequested = true; }
+		ImGui::EndMenu();
+	}
+
+	if (ImGui::BeginMenu("편집"))
+	{
+		if (ImGui::MenuItem("실행 취소", "Ctrl+Z", false, canUndo)) { undoRequested = true; }
+		if (ImGui::MenuItem("다시 실행", "Ctrl+Y", false, canRedo)) { redoRequested = true; }
+		ImGui::EndMenu();
+	}
+
+	// 0번 창은 항상 열려 있으므로 나머지 창만 열고 닫는다.
+	if (ImGui::BeginMenu("창"))
+	{
+		for (int i = 1; i < MaxViewportCount; ++i)
+		{
+			ViewportSlot& slot = viewportSlots[i];
+			const bool wasOpen = slot.isOpen;
+			ImGui::MenuItem(slot.panel->GetWindowName(), nullptr, &slot.isOpen);
+			if (wasOpen && !slot.isOpen) { HandleViewportClosed(i); }
+		}
+		ImGui::Separator();
+		ImGui::MenuItem(StatsPanel::WindowName, nullptr, &isStatsOpen);
 		ImGui::EndMenu();
 	}
 
@@ -656,6 +958,26 @@ void EditorApplication::ProcessSaveRequest()
 	if (!std::exchange(saveRequested, false)) { return; }
 	// 결과는 SaveCurrentLevel이 로그로 알린다.
 	SaveCurrentLevel();
+}
+
+void EditorApplication::ProcessUndoRequest()
+{
+	if (!std::exchange(undoRequested, false)) { return; }
+	// 복원 실패의 이유는 RestoreWorld가 로그로 남긴다.
+	if (!worldSession->Undo(selection))
+	{
+		Log::Write(LogLevel::Warning, "Editor", "Could not undo");
+	}
+}
+
+void EditorApplication::ProcessRedoRequest()
+{
+	if (!std::exchange(redoRequested, false)) { return; }
+	// 복원 실패의 이유는 RestoreWorld가 로그로 남긴다.
+	if (!worldSession->Redo(selection))
+	{
+		Log::Write(LogLevel::Warning, "Editor", "Could not redo");
+	}
 }
 
 bool EditorApplication::SaveCurrentLevel()

@@ -15,10 +15,9 @@
 #include "Component/SpotLightComponent.h"
 #include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
-#include "ContentSceneEditor.h"
+#include "ContentSceneState.h"
 #include "Core/Log.h"
 #include "Engine.h"
-#include "Font.h"
 #include "GameObject.h"
 #include "OrbitCameraComponent.h"
 #include "HandInventoryComponent.h"
@@ -27,193 +26,11 @@
 #include "Paths.h"
 #include "PlayerMoveComponent.h"
 #include "Prefab/Prefab.h"
-#include "Prefab/Prefab.h"
 #include "ProximityLightComponent.h"
 #include "World.h"
 #include <algorithm>
-#include <imgui.h>
-#include <limits>
 #include <map>
 
-ContentSceneEditor::ContentSceneEditor() = default;
-ContentSceneEditor::~ContentSceneEditor() = default;
-ContentItem* ContentSceneEditor::Selected()
-{
-	for (auto& i : document.items)
-	{
-		if (i.id == selected)
-		{
-			return &i;
-		}
-	}
-	return nullptr;
-}
-bool ContentSceneEditor::IsSelected(const std::string& id) const
-{
-	return !id.empty() && (selected == id || selection.contains(id));
-}
-void ContentSceneEditor::Select(const std::string& id, bool add, bool remove)
-{
-	if (!selected.empty())
-	{
-		selection.insert(selected);
-	}
-	if (remove)
-	{
-		selection.erase(id);
-		if (selected == id)
-		{
-			selected.clear();
-			for (const auto& item : document.items)
-			{
-				if (selection.contains(item.id))
-				{
-					selected = item.id;
-					break;
-				}
-			}
-		}
-		return;
-	}
-	if (!add)
-	{
-		selection.clear();
-	}
-	if (!id.empty())
-	{
-		selection.insert(id);
-		selected = id;
-		editPoint = 0;
-		if (selection.size() > 1)
-		{
-			gizmo = 0;
-		}
-	}
-	else if (!add)
-	{
-		selected.clear();
-	}
-}
-std::vector<ContentItem> ContentSceneEditor::SelectionSnapshot() const
-{
-	std::vector<ContentItem> result;
-	for (const auto& item : document.items)
-	{
-		if (IsSelected(item.id) && ContentPlacementEnabled(*this, item))
-		{
-			result.push_back(item);
-			result.back().transform = ContentWorldTransform(*this, item);
-		}
-	}
-	return result;
-}
-void ContentSceneEditor::MoveSelection(const Vector3& delta)
-{
-	std::unordered_set<std::string> drivers;
-	for (const auto& item : document.items)
-	{
-		if (IsSelected(item.id) && ContentPlacementEnabled(*this, item) && !item.source.empty())
-		{
-			drivers.insert(item.source);
-		}
-	}
-	for (auto& item : document.items)
-	{
-		if (IsSelected(item.id) && ContentPlacementEnabled(*this, item))
-		{
-			const auto binding = bases.find(item.source);
-			if (binding != bases.end() && drivers.contains(binding->second.driverSource))
-			{
-				continue;
-			}
-			item.transform.position += delta;
-		}
-	}
-}
-void ContentSceneEditor::DeleteSelection()
-{
-	const auto before = document;
-	for (auto& item : document.items)
-	{
-		if (IsSelected(item.id))
-		{
-			item.enabled = false;
-		}
-	}
-	history.Commit(before, document);
-}
-namespace
-{
-	bool InsertContentCopies(ContentSceneEditor& editor, const std::vector<ContentItem>& items, std::string& error)
-	{
-		if (items.empty())
-		{
-			error = "Select an active object first.";
-			return false;
-		}
-		ContentDocument next = editor.document;
-		std::vector<std::string> ids;
-		for (const auto& item : items)
-		{
-			auto copy = MakeContentCopy(item, next, {}, error);
-			if (!copy)
-			{
-				error = item.name + ": " + error;
-				return false;
-			}
-			ids.push_back(copy->id);
-			next.items.push_back(*copy);
-		}
-		if (editor.interactionBefore)
-		{
-			editor.history.Commit(*editor.interactionBefore, editor.document);
-			editor.interactionBefore.reset();
-		}
-		const auto before = editor.document;
-		editor.document = std::move(next);
-		editor.Select("");
-		for (const auto& id : ids)
-		{
-			editor.Select(id, true);
-		}
-		editor.history.Commit(before, editor.document);
-		error.clear();
-		return true;
-	}
-} // namespace
-bool ContentSceneEditor::CopySelection(std::string& error)
-{
-	const auto items = SelectionSnapshot();
-	if (items.empty())
-	{
-		error = "Select an active object first.";
-		return false;
-	}
-	for (const auto& item : items)
-	{
-		if (!MakeContentCopy(item, ContentDocument{}, {}, error))
-		{
-			error = item.name + ": " + error;
-			return false;
-		}
-	}
-	clipboard = items;
-	error.clear();
-	return true;
-}
-bool ContentSceneEditor::PasteSelection(std::string& error)
-{
-	if (!clipboard)
-	{
-		error = "Copy objects first (Ctrl+C).";
-		return false;
-	}
-	return InsertContentCopies(*this, *clipboard, error);
-}
-bool ContentSceneEditor::DuplicateSelection(std::string& error)
-{
-	return InsertContentCopies(*this, SelectionSnapshot(), error);
-}
 namespace
 {
 	const ContentItem* SourceItem(const ContentDocument& document, const std::string& source)
@@ -228,9 +45,10 @@ namespace
 		return nullptr;
 	}
 } // namespace
-Transform ContentWorldTransform(const ContentSceneEditor& editor, const ContentItem& item)
+Transform ContentWorldTransform(const ContentSceneState& editor, const ContentItem& item)
 {
 	Transform result = item.transform;
+	if (editor.absolutePlacements) { return result; }
 	const auto binding = editor.bases.find(item.source);
 	if (!item.source.empty() && binding != editor.bases.end() && !binding->second.driverSource.empty())
 	{
@@ -243,7 +61,7 @@ Transform ContentWorldTransform(const ContentSceneEditor& editor, const ContentI
 	}
 	return result;
 }
-bool ContentPlacementEnabled(const ContentSceneEditor& editor, const ContentItem& item)
+bool ContentPlacementEnabled(const ContentSceneState& editor, const ContentItem& item)
 {
 	if (!item.enabled)
 	{
@@ -470,7 +288,7 @@ namespace
 		i.transform.position = p;
 		return i;
 	}
-	void ComposeSpace(const ContentSceneEditor& e, GameplaySpace& result)
+	void ComposeSpace(const ContentSceneState& e, GameplaySpace& result)
 	{
 		result = e.originalSpace;
 		for (ContentItem i : e.document.items)
@@ -536,6 +354,11 @@ namespace
 			{
 				const Vector3 ext{i.halfExtents.x * i.transform.scale.x, 1, i.halfExtents.z * i.transform.scale.z};
 				result.groundPatches.push_back({i.transform.position - ext, i.transform.position + ext, i.transform.position.y, i.transform.position.y + i.groundRise * i.transform.scale.y, i.order, GroundPatch::StairTreadThickness * i.transform.scale.y});
+				if (e.document.independent)
+				{
+					result.halfWidth = (std::max)(result.halfWidth, std::abs(i.transform.position.x) + ext.x);
+					result.halfDepth = (std::max)(result.halfDepth, std::abs(i.transform.position.z) + ext.z);
+				}
 			}
 			if (i.enabled && i.source.empty() && i.templateSource.empty() && i.collision && (i.kind == ContentKind::Box || i.kind == ContentKind::Model || i.kind == ContentKind::Obstacle))
 			{
@@ -547,18 +370,22 @@ namespace
 	}
 } // namespace
 
+void ComposeContentGameplaySpace(const ContentSceneState& scene, GameplaySpace& result)
+{
+	ComposeSpace(scene, result);
+}
+
 void BabyDollApplication::InitializeContentScene()
 {
-	if (!contentEditor)
-	{
-		contentEditor = std::make_unique<ContentSceneEditor>();
-		contentEditor->editing = openContentEditor;
-	}
-	// 편집 미리보기 World도 엔진 칸에 두어야 엔진 뷰포트가 그린다.
-	if (previewWorldContext) { contentEditor->preview.Bind(previewWorldContext); }
-	auto& e = *contentEditor;
+	auto& e = *contentScene;
 	e.originalSpace = space;
 	e.originalTraversal = traversal->links;
+	if (e.document.independent)
+	{
+		e.original = {};
+		e.original.independent = true;
+		return;
+	}
 	ContentDocument defaults;
 	std::map<std::string, int> ordinals;
 	std::vector<bool> owned(space.obstacles.size(), false);
@@ -756,136 +583,33 @@ void BabyDollApplication::InitializeContentScene()
 	checkpoint.halfExtents = {200, 120, 200};
 	defaults.items.push_back(checkpoint);
 	e.original = defaults;
-	if (!e.initialized)
+	// Disable every base placement omitted from the native map.
 	{
-		if (Paths::FindDiskPath("Editor/Content/Fonts/NotoSansCJKkr-Regular.otf"))
+		for (auto item : e.original.items)
 		{
-			const std::shared_ptr<const Font> font = AssetManager::Get().LoadFont("Editor/Content/Fonts/NotoSansCJKkr-Regular.otf");
-			if (font && font->GetBytes().size() <= static_cast<std::size_t>((std::numeric_limits<int>::max)()))
+			const bool placed = std::any_of(e.document.items.begin(), e.document.items.end(), [&](const auto& row) { return row.source == item.source; });
+			if (!item.source.empty() && !placed)
 			{
-				const std::span<const std::byte> bytes = font->GetBytes();
-				ImFontConfig fontConfig;
-				fontConfig.FontDataOwnedByAtlas = false;
-				fontConfig.Flags |= ImFontFlags_NoLoadError;
-				if (ImFont* loadedFont = ImGui::GetIO().Fonts->AddFontFromMemoryTTF(const_cast<std::byte*>(bytes.data()), static_cast<int>(bytes.size()), 0, &fontConfig))
-				{
-					ImGui::GetIO().FontDefault = loadedFont;
-				}
+				item.enabled = false;
+				e.document.items.push_back(std::move(item));
 			}
 		}
-
-		e.document = defaults;
-		Paths::GetAbsolutePath("Game/Content/BabyDoll/Scenes/" + config.sceneFile, e.path);
-		std::error_code ec;
-		if (std::filesystem::exists(e.path, ec))
-		{
-			ContentDocument loaded;
-			std::string error;
-			if (LoadContentDocument(e.path, loaded, error))
-			{
-				e.document = std::move(loaded);
-				e.saved = EncodeContentDocument(e.document);
-				e.status = "Scene loaded.";
-			}
-			else
-			{
-				e.status = error + " Opened the original layout.";
-				e.editing = true;
-			}
-		}
-		e.camera.SetPosition({0, 1300, -2600});
-		e.camera.SetRotation(Quaternion::CreateFromEulerAngles({25, 0, 0}));
-		e.camera.SetClipDistances(5, 30000);
-		e.initialized = true;
-	}
-	MergeNewContentDefaults(e.document, e.original);
-	RebuildContentPreview();
-}
-
-void BabyDollApplication::RebuildContentPreview()
-{
-	auto& e = *contentEditor;
-	e.preview = std::make_unique<World>();
-	e.proxies.clear();
-	for (const auto& i : e.document.items)
-	{
-		if (!ContentPlacementEnabled(e, i))
-		{
-			continue;
-		}
-		GameObject* o = nullptr;
-		if (e.hideRoofs && (i.name.find("ceiling") != std::string::npos || i.name == "Upper floor around ladder opening" || (i.name == "Research room shell" && i.transform.scale.y < 1.0f)))
-		{
-			continue;
-		}
-		if (auto b = e.bases.find(i.templateSource.empty() ? i.source : i.templateSource); b != e.bases.end() && b->second.object.IsValid())
-		{
-			if (auto* source = world->FindGameObject(b->second.object))
-			{
-				o = CopyVisual(*e.preview, *source);
-			}
-		}
-		else if (i.kind == ContentKind::Model && !i.asset.empty())
-		{
-			if (auto prefab = VisualPrefab(i.asset))
-			{
-				o = e.preview->CreateGameObject(i.name, {});
-			}
-		}
-		else if (i.kind == ContentKind::Box)
-		{
-			o = InstantiateModel(*e.preview, boxModel, {}, {i.name, Transform{}});
-		}
-		if (!o)
-		{
-			o = e.preview->CreateGameObject(i.name, {});
-		}
-		o->SetName(i.name);
-		o->GetComponent<TransformComponent>()->SetTransform(ContentWorldTransform(e, i));
-		if (i.source.empty() && i.kind == ContentKind::PointLight && !o->GetComponent<PointLightComponent>())
-		{
-			Add<PointLightComponent>(*o);
-		}
-		if (i.source.empty() && i.kind == ContentKind::SpotLight && !o->GetComponent<SpotLightComponent>())
-		{
-			Add<SpotLightComponent>(*o);
-		}
-		if (i.kind == ContentKind::PlayerStart && playerVisual)
-		{
-			GameObject* visual = CopyVisual(*e.preview, *playerVisual, o);
-			if (visual)
-			{
-				visual->GetComponent<TransformComponent>()->SetTransform({});
-			}
-		}
-		if (i.kind == ContentKind::MonsterStart && stitchVisualObject)
-		{
-			GameObject* visual = CopyVisual(*e.preview, *stitchVisualObject, o);
-			if (visual)
-			{
-				visual->GetComponent<TransformComponent>()->SetTransform({});
-			}
-		}
-		ContentVisual(*e.preview, *o, i);
-		LightSettings(*o, i);
-		e.proxies[i.id] = o->GetObjectID();
 	}
 }
 
 bool BabyDollApplication::ApplyContentScene()
 {
-	auto& e = *contentEditor;
+	auto& e = *contentScene;
 	std::string error;
 	if (!ValidateContentPlay(error))
 	{
 		e.status = error;
-		e.editing = true;
-		e.testing = false;
-		return true;
+		return false;
 	}
 	std::vector<std::pair<int, Vector3>> ordered;
 	std::vector<TraversalLink> placedLinks;
 	monsterPlaced = false;
+	if (e.document.independent) { exitGoalEnabled = false; }
 	e.gameplay.clear();
 	e.runtimeRoots.clear();
 	deletedLamps.assign(lamps.size(), false);
@@ -932,7 +656,17 @@ bool BabyDollApplication::ApplyContentScene()
 			exitDoor->position = layout.doorPosition;
 			audio.SetDoorCueOverrides(i.doorOpenWav, i.doorCloseWav);
 		}
-		if (IsContentExit(i))
+		if (i.kind == ContentKind::Exit && e.document.independent)
+		{
+			if (i.enabled)
+			{
+				exitGoalEnabled = true;
+				exitGoalTransform = i.transform;
+				exitGoalTransform.scale = {i.halfExtents.x * i.transform.scale.x,
+					i.halfExtents.y * i.transform.scale.y, i.halfExtents.z * i.transform.scale.z};
+			}
+		}
+		else if (IsContentExit(i))
 		{
 			exitGoalEnabled = i.enabled;
 			exitGoalTransform = i.transform;
@@ -947,8 +681,7 @@ bool BabyDollApplication::ApplyContentScene()
 		if (!i.source.empty() && b == e.bases.end() && i.kind != ContentKind::Ground)
 		{
 			e.status = "Unknown source: " + i.source;
-			e.editing = true;
-			continue;
+			return false;
 		}
 		if (b != e.bases.end())
 		{
@@ -1118,9 +851,15 @@ bool BabyDollApplication::ApplyContentScene()
 				}
 				continue;
 			}
+			if (i.kind == ContentKind::Ground)
+			{
+				added = world->CreateGameObject(i.name, {});
+				if (added) { Box("Ground slab", {0, -10, 0}, {i.halfExtents.x * 2, 20, i.halfExtents.z * 2}, i.color, added, false); }
+			}
 			if (i.kind == ContentKind::Box)
 			{
-				added = Box(i.name, i.transform.position, i.transform.scale * 100.0f, {0.4f, 0.4f, 0.4f}, nullptr, false);
+				const Vector3 color = e.document.independent ? i.color : Vector3{0.4f, 0.4f, 0.4f};
+				added = Box(i.name, i.transform.position, i.transform.scale * 100.0f, color, nullptr, false);
 			}
 			if (i.kind == ContentKind::Model && !i.asset.empty())
 			{
@@ -1131,7 +870,7 @@ bool BabyDollApplication::ApplyContentScene()
 				else
 				{
 					e.status = "Missing model/prefab: " + i.asset;
-					e.editing = true;
+					return false;
 				}
 			}
 			if (i.kind == ContentKind::Obstacle)
@@ -1168,8 +907,8 @@ bool BabyDollApplication::ApplyContentScene()
 				Bounds(i.halfExtents * -1.0f, i.halfExtents, i.transform.ToMatrix(), low, high);
 				space.obstacles.push_back({low, high, true});
 				++copyObstacleIndex;
-				// Character and AI use GameplaySpace. Jolt registration is budgeted independently.
-				if (added)
+				// Static scenario geometry uses GameplaySpace; no duplicate Jolt bodies are needed.
+				if (added && !levelScenarioEnabled)
 				{
 					auto* c = Add<BoxColliderComponent>(*added);
 					if (!c->SetLocalBox(i.collisionOffset, i.halfExtents))
@@ -1180,7 +919,7 @@ bool BabyDollApplication::ApplyContentScene()
 			}
 		}
 	}
-	ComposeSpace(e, space);
+	ComposeContentGameplaySpace(e, space);
 	std::stable_sort(ordered.begin(), ordered.end(), [](const auto& a, const auto& b)
 					 { return a.first < b.first; });
 	std::vector<Vector3> route;
@@ -1197,8 +936,8 @@ bool BabyDollApplication::ApplyContentScene()
 
 bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePlayer) const
 {
-	const auto& e = *contentEditor;
-	if (!ValidateContentDocument(e.document, error))
+	const auto& e = *contentScene;
+	if (!ValidateContentDocument(e.document, error, config.v4Rules))
 	{
 		return false;
 	}
@@ -1213,6 +952,12 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 	if (requirePlayer && !hasPlayer)
 	{
 		error = "Place an enabled player start before Play.";
+		return false;
+	}
+	if (requirePlayer && e.document.independent && std::none_of(e.document.items.begin(), e.document.items.end(),
+		[](const ContentItem& item) { return item.enabled && item.kind == ContentKind::Exit; }))
+	{
+		error = "Place an enabled chapter exit before Play.";
 		return false;
 	}
 	std::unordered_map<std::string, const ContentItem*> expected;
@@ -1311,7 +1056,7 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 		}
 		if (i.source.empty() && i.templateSource.empty() && i.collision && (i.kind == ContentKind::Box || i.kind == ContentKind::Model || i.kind == ContentKind::Obstacle))
 		{
-			++extraBodies;
+			if (!levelScenarioEnabled) ++extraBodies;
 		}
 		if ((i.behavior == ContentBehavior::Door || i.behavior == ContentBehavior::Hiding) && !i.collision)
 		{
@@ -1333,13 +1078,13 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 			error = "Missing replacement model: " + i.visualAsset;
 			return false;
 		}
-		for (const auto* path : {&i.doorOpenWav, &i.doorCloseWav})
+		for (const auto* path : {&i.doorOpenWav, &i.doorCloseWav, &i.sound.wav})
 		{
 			if (path->empty()) { continue; }
 			const auto clip = AssetManager::Get().LoadAudioClip(*path);
 			if (!clip || clip->GetChannelCount() != 1)
 			{
-				error = "Cannot load mono door WAV: " + *path;
+				error = "Cannot load mono WAV for " + i.name + ": " + *path;
 				return false;
 			}
 		}
@@ -1378,19 +1123,19 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 		return true;
 	}
 	GameplaySpace candidate;
-	ComposeSpace(e, candidate);
+	ComposeContentGameplaySpace(e, candidate);
 	for (const auto& i : e.document.items)
 	{
 		if (!i.enabled)
 		{
 			continue;
 		}
-		if (i.kind == ContentKind::PlayerStart || i.kind == ContentKind::MonsterStart || i.kind == ContentKind::Checkpoint || i.kind == ContentKind::Patrol)
+		if (i.kind == ContentKind::PlayerStart || i.kind == ContentKind::MonsterStart || i.kind == ContentKind::Checkpoint || i.kind == ContentKind::Patrol || i.kind == ContentKind::Exit)
 		{
 			const auto p = i.kind == ContentKind::Checkpoint ? i.transform.ToMatrix().TransformPoint(i.respawnOffset) : i.transform.position;
 			const auto ground = candidate.GroundHeight(p, p.y);
 			const bool monster = i.kind == ContentKind::MonsterStart || i.kind == ContentKind::Patrol;
-			if (!ground || std::abs(*ground - p.y) > 1 || !candidate.IsFree(p, monster ? 72.0f : config.playerRadius, monster ? 296.0f : config.playerHeight))
+			if (!ground || std::abs(*ground - p.y) > 1 || !candidate.IsFree(p, monster ? (levelScenarioEnabled ? 28.0f : 72.0f) : config.playerRadius, monster ? 296.0f : config.playerHeight))
 			{
 				error = "Position has no floor or overlaps an obstacle: " + i.name;
 				return false;
@@ -1402,21 +1147,17 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 }
 std::string BabyDollApplication::CheckpointPath() const
 {
-	if (!contentEditor)
-	{
-		return "Binaries/BabyDollSave/checkpoint.json";
-	}
-	return "Binaries/BabyDollSave/" + std::string(contentEditor->testing ? "editor-test-" : "scene-") + ContentFingerprint(contentEditor->document) + ".json";
+	return "Binaries/BabyDollSave/map-prototype-" + ContentFingerprint(contentScene->document) + ".json";
 }
 void BabyDollApplication::CheckContentCheckpoints()
 {
-	if (!contentEditor || player->GetMode() != PlayerMode::Moving)
+	if (!contentScene || player->GetMode() != PlayerMode::Moving)
 	{
 		return;
 	}
-	for (const auto& i : contentEditor->document.items)
+	for (const auto& i : contentScene->document.items)
 	{
-		if (i.kind != ContentKind::Checkpoint || !i.enabled || contentEditor->activatedCheckpoints.contains(i.id))
+		if (i.kind != ContentKind::Checkpoint || !i.enabled || contentScene->activatedCheckpoints.contains(i.id))
 		{
 			continue;
 		}
@@ -1436,13 +1177,13 @@ void BabyDollApplication::CheckContentCheckpoints()
 		{
 			continue;
 		}
-		contentEditor->activatedCheckpoints.insert(i.id);
+		contentScene->activatedCheckpoints.insert(i.id);
 		SaveCheckpoint(false);
 		checkpoint.playerPosition = respawn;
 		checkpoint.checkpointID = i.id;
 		checkpoint.facingYaw = i.transform.rotation.ToEulerAngles().yaw;
 		// SaveCheckpoint captures progress first; write the authored respawn rather than the trigger entry position.
-		checkpoint.contentRevision = ContentFingerprint(contentEditor->document);
+		checkpoint.contentRevision = ContentFingerprint(contentScene->document);
 		std::filesystem::path path;
 		if (Paths::GetAbsolutePath(CheckpointPath(), path) && checkpointWriter)
 		{
@@ -1453,22 +1194,22 @@ void BabyDollApplication::CheckContentCheckpoints()
 }
 void BabyDollApplication::StopContentAudio()
 {
-	if (!contentEditor || !engine)
+	if (!contentScene || !engine)
 	{
 		return;
 	}
-	for (auto& [key, id] : contentEditor->sounds)
+	for (auto& [key, id] : contentScene->sounds)
 	{
 		if (id)
 		{
 			gameAudio.StopSound(*id);
 		}
 	}
-	contentEditor->sounds.clear();
+	contentScene->sounds.clear();
 }
 void BabyDollApplication::UpdateContentAudio()
 {
-	if (!contentEditor)
+	if (!contentScene)
 	{
 		return;
 	}
@@ -1478,12 +1219,12 @@ void BabyDollApplication::UpdateContentAudio()
 		return;
 	}
 	auto& system = gameAudio;
-	for (const auto& i : contentEditor->document.items)
+	for (const auto& i : contentScene->document.items)
 	{
 		if (i.enabled && i.kind == ContentKind::Sound && !i.asset.empty())
 		{
-			auto found = contentEditor->sounds.find(i.id);
-			if (found != contentEditor->sounds.end())
+			auto found = contentScene->sounds.find(i.id);
+			if (found != contentScene->sounds.end())
 			{
 				if (found->second)
 				{
@@ -1493,7 +1234,7 @@ void BabyDollApplication::UpdateContentAudio()
 			}
 			if (auto clip = AssetManager::Get().LoadAudioClip(i.asset))
 			{
-				contentEditor->sounds[i.id] = system.PlaySoundAtLocation(clip, i.transform.position, i.minDistance, {i.volume, 1.0f, i.maxDistance, i.looping});
+				contentScene->sounds[i.id] = system.PlaySoundAtLocation(clip, i.transform.position, i.minDistance, {i.volume, 1.0f, i.maxDistance, i.looping});
 			}
 		}
 	}
@@ -1501,7 +1242,7 @@ void BabyDollApplication::UpdateContentAudio()
 
 void BabyDollApplication::BuildContentGameplay()
 {
-	auto& e = *contentEditor;
+	auto& e = *contentScene;
 	std::array<bool, 65536> usedPickupIDs{};
 	for (const auto& item : e.document.items)
 	{
@@ -1584,6 +1325,8 @@ void BabyDollApplication::BuildContentGameplay()
 			hide->customVisual = true;
 			hide->breakable = item.breakable;
 			hide->initialUses = item.hidingUses;
+			hide->exitMask = item.hidingExitMask;
+			hide->entrySideOnly = item.hidingEntrySideOnly;
 			hide->center = item.transform.ToMatrix().TransformPoint(item.hidePoint);
 			hide->interactionPosition = item.transform.ToMatrix().TransformPoint(item.entryPoint);
 			hide->authoredExit = item.transform.ToMatrix().TransformPoint(item.exitPoint);
@@ -1611,21 +1354,21 @@ void BabyDollApplication::BuildContentGameplay()
 }
 int BabyDollApplication::FindContentGameplayInteraction() const
 {
-	if (!contentEditor || player->GetMode() != PlayerMode::Moving)
+	if (!contentScene || player->GetMode() != PlayerMode::Moving)
 	{
 		return -1;
 	}
 	int selected = -1;
 	float best = -2.0f;
-	for (const auto& binding : contentEditor->gameplay)
+	for (const auto& binding : contentScene->gameplay)
 	{
 		const auto& item = binding.item;
 		if (item.behavior != ContentBehavior::Key && item.behavior != ContentBehavior::Door
-			&& item.behavior != ContentBehavior::EvacuationMap && item.behavior != ContentBehavior::Lure)
+			&& item.behavior != ContentBehavior::EvacuationMap && item.behavior != ContentBehavior::Lure && item.behavior != ContentBehavior::Mechanism)
 		{
 			continue;
 		}
-		if (binding.acquired)
+		if (binding.acquired || binding.destroyed)
 		{
 			continue;
 		}
@@ -1656,21 +1399,23 @@ int BabyDollApplication::FindContentGameplayInteraction() const
 			continue;
 		}
 		best = score;
-		selected = static_cast<int>(&binding - contentEditor->gameplay.data());
+		selected = static_cast<int>(&binding - contentScene->gameplay.data());
 	}
 	return selected;
 }
-bool BabyDollApplication::UseContentGameplay(int hand)
+bool BabyDollApplication::UseContentGameplay(int hand, int selectedIndex)
 {
-	const int target = FindContentGameplayInteraction();
+	const int target = selectedIndex >= 0 ? selectedIndex : FindContentGameplayInteraction();
 	if (target < 0)
 	{
 		return false;
 	}
-	auto* selected = &contentEditor->gameplay[target];
+	auto* selected = &contentScene->gameplay[target];
+	if (levelScenario && UseScenarioInteraction(*selected)) { return true; }
 	if (selected->item.behavior == ContentBehavior::EvacuationMap)
 	{
-		evacuationMapOpen = paused = true;
+		evacuationMapOpen = true;
+		paused = !config.v4Rules || v4MapViewPause;
 		captured = false;
 		engine->SetCursorConfined(false);
 		engine->SetCursorVisible(true);
@@ -1706,8 +1451,8 @@ bool BabyDollApplication::UseContentGameplay(int hand)
 }
 bool BabyDollApplication::ReleaseLure()
 {
-	if (!contentEditor) { return false; }
-	for (auto& binding : contentEditor->gameplay)
+	if (!contentScene) { return false; }
+	for (auto& binding : contentScene->gameplay)
 	{
 		if (binding.item.behavior != ContentBehavior::Lure || !binding.acquired || !inventory->Contains(binding.item.keyID)) { continue; }
 		inventory->Consume();
@@ -1722,11 +1467,11 @@ bool BabyDollApplication::ReleaseLure()
 
 void BabyDollApplication::StepContentGameplay(float dt)
 {
-	if (!contentEditor)
+	if (!contentScene)
 	{
 		return;
 	}
-	for (auto& binding : contentEditor->gameplay)
+	for (auto& binding : contentScene->gameplay)
 	{
 		GameObject* root = world->FindGameObject(binding.root);
 		if (!root)
@@ -1735,6 +1480,7 @@ void BabyDollApplication::StepContentGameplay(float dt)
 		}
 		const auto& item = binding.item;
 		Transform transform = item.transform;
+		if (binding.destroyed) { transform.scale = {.00001f, .00001f, .00001f}; }
 		if (dt > 0.0f && (item.behavior == ContentBehavior::GlassTile || item.behavior == ContentBehavior::BreakablePot || item.behavior == ContentBehavior::CymbalToy))
 		{
 			const auto position = player->GetPosition();
@@ -1743,15 +1489,10 @@ void BabyDollApplication::StepContentGameplay(float dt)
 			if (touching && !binding.playerTouching && !binding.acquired && player->GetAttemptedSpeed() > 1.0f)
 			{
 				const float speed = player->GetAttemptedSpeed();
-				if (item.behavior == ContentBehavior::GlassTile)
-					objectSounds->Trigger(item.id, "glass", "Step", position, speed);
-				else if (item.behavior == ContentBehavior::CymbalToy)
-					objectSounds->Trigger(item.id, "cymbal_toy", "Bump", item.transform.position, speed);
-				else
-				{
-					objectSounds->Trigger(item.id, "breakable_pot", "Break", item.transform.position);
-					binding.acquired = true;
-				}
+				const auto sound = GetContentSoundEvent(item.behavior);
+				const auto origin = item.behavior == ContentBehavior::GlassTile ? position : item.transform.position;
+				objectSounds->Trigger(item.id, sound->kind, sound->event, origin, speed, &item.sound);
+				if (item.behavior == ContentBehavior::BreakablePot) { binding.acquired = true; }
 			}
 			binding.playerTouching = touching;
 		}
@@ -1765,9 +1506,14 @@ void BabyDollApplication::StepContentGameplay(float dt)
 			const float step = (std::min)(dt, binding.lureRemaining);
 			binding.lureRemaining -= step;
 			binding.lurePosition = space.Move(binding.lurePosition,
-				binding.lureDirection * (config.lureDistance * step / config.lureDuration), 15.0f, 25.0f);
+				binding.lureDirection * ((levelScenario && binding.item.role == "radio") ? 0.0f : config.lureDistance * step / config.lureDuration), 15.0f, 25.0f);
 			transform.position = binding.lurePosition + Vector3{0, 20, 0};
-			if (step > 0.0f) { objectSounds->Trigger(item.id, "lure", "Loop", binding.lurePosition); }
+			if (config.v4Rules || levelScenario) { binding.item.transform.position = transform.position; if (binding.lureRemaining <= 0) { binding.acquired = false; if(levelScenario)binding.destroyed=true; } }
+			if (step > 0.0f && !levelScenario)
+			{
+				const auto sound = GetContentSoundEvent(item.behavior);
+				objectSounds->Trigger(item.id, sound->kind, sound->event, binding.lurePosition, 0.0f, &item.sound);
+			}
 		}
 		else if ((item.behavior == ContentBehavior::Key || item.behavior == ContentBehavior::Lure) && binding.acquired)
 		{
@@ -1814,13 +1560,14 @@ void BabyDollApplication::StepContentGameplay(float dt)
 }
 void BabyDollApplication::ResetContentGameplay()
 {
-	if (!contentEditor)
+	if (!contentScene)
 	{
 		return;
 	}
-	for (auto& binding : contentEditor->gameplay)
+	for (auto& binding : contentScene->gameplay)
 	{
 		binding.acquired = false;
+		binding.destroyed = false;
 		binding.playerTouching = false;
 		binding.lureRemaining = 0.0f;
 		if (binding.item.behavior == ContentBehavior::BreakablePot && binding.obstacle < space.obstacles.size())
@@ -1839,15 +1586,17 @@ void BabyDollApplication::ResetContentGameplay()
 std::vector<ContentGameplaySnapshot> BabyDollApplication::CaptureContentGameplay() const
 {
 	std::vector<ContentGameplaySnapshot> states;
-	if (!contentEditor)
+	if (!contentScene)
 	{
 		return states;
 	}
-	for (const auto& binding : contentEditor->gameplay)
+	for (const auto& binding : contentScene->gameplay)
 	{
 		ContentGameplaySnapshot state;
 		state.id = binding.item.id;
 		state.acquired = binding.acquired;
+		state.destroyed = binding.destroyed;
+		state.worldPosition = binding.item.transform.position;
 		state.lurePosition = binding.lurePosition;
 		state.lureDirection = binding.lureDirection;
 		state.lureRemaining = binding.lureRemaining;
@@ -1865,18 +1614,19 @@ std::vector<ContentGameplaySnapshot> BabyDollApplication::CaptureContentGameplay
 }
 void BabyDollApplication::RestoreContentGameplay(const std::vector<ContentGameplaySnapshot>& states)
 {
-	if (!contentEditor)
+	if (!contentScene)
 	{
 		return;
 	}
 	ResetContentGameplay();
-	for (auto& binding : contentEditor->gameplay)
+	for (auto& binding : contentScene->gameplay)
 	{
 		for (const auto& state : states)
 		{
 			if (binding.item.id == state.id)
 			{
 				binding.acquired = state.acquired;
+				if (config.v4Rules) { binding.destroyed = state.destroyed; binding.item.transform.position = state.worldPosition; }
 				if (binding.item.behavior == ContentBehavior::Lure)
 				{
 					binding.lurePosition = state.lurePosition;

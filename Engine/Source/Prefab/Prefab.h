@@ -172,3 +172,13 @@ std::optional<PrefabFromSubtree> CreatePrefabFromSubtree(const SceneSnapshot& sn
  * 루트가 없거나 펼치기에 실패하거나 짝 표의 ID가 펼친 결과에 없으면 로그를 남기고 snapshot을 바꾸지 않은 채 false를 반환한다.
  */
 bool ReplaceSubtreeWithInstance(SceneSnapshot& snapshot, ObjectID rootID, const PrefabFromSubtree& created, AssetManager& assets);
+
+/**
+ * copy의 객체를 새 ID로 world에 만든다. Prefab 인스턴스는 인스턴스로 남는다. copy의 맨 위 객체는 다른 인스턴스의 안쪽 객체가 아니어야 한다.
+ * 맨 위 객체는 복사할 때의 부모가 world에 있고 삭제 예정이 아니면 그 자식 끝에 붙고, 아니면 루트가 된다. 로컬 Transform은 그대로다.
+ * 함께 복사한 객체를 가리키던 참조는 사본을 가리키고, 그 밖의 참조는 world의 같은 객체를 그대로 가리킨다.
+ * 성공하면 만든 맨 위 객체를 copy.roots 순서대로 outRoots에 담는다.
+ * copy가 비었거나, 원본 Prefab을 읽지 못하거나, 참조가 가리키는 객체나 컴포넌트가 world에 없으면 로그를 남기고 false를 반환한다.
+ * 이때 이번에 만든 객체는 삭제 예정으로만 표시되며 실제 삭제는 World의 삭제 처리 때 일어난다.
+ */
+bool PasteGameObjects(const GameObjectCopy& copy, World& world, AssetManager& assets, std::vector<GameObject*>& outRoots);

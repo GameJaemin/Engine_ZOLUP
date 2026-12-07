@@ -1,4 +1,5 @@
 #include "StitchBrainComponent.h"
+#include "LayerNavigation.h"
 
 bool StitchBrainComponent::RestartPatrol(const Vector3& savedPosition, const Vector3& playerPosition, const PrototypeConfig& config, const GameplaySpace& space)
 {
@@ -94,7 +95,7 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 		&& !(state == StitchState::Suspicious && observation.hidden && observation.sound->kind == SoundKind::Heart))
 	{
 		const auto& sound = *observation.sound;
-		if (!deferredSound || sound.player > deferredSound->player || (sound.player == deferredSound->player && sound.sequence >= deferredSound->sequence)) { deferredSound = sound; }
+		if (!deferredSound || HearingComponent::Rank(sound, config.v4Rules) > HearingComponent::Rank(*deferredSound, config.v4Rules) || (HearingComponent::Rank(sound, config.v4Rules) == HearingComponent::Rank(*deferredSound, config.v4Rules) && sound.sequence >= deferredSound->sequence)) { deferredSound = sound; }
 	}
 	if (action == StitchAction::Smashing)
 	{
@@ -115,7 +116,7 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 	std::optional<SoundStimulus> heard = observation.sound;
 	if (deferredSound)
 	{
-		if (!heard || deferredSound->player > heard->player || (deferredSound->player == heard->player && deferredSound->sequence > heard->sequence)) { heard = deferredSound; }
+		if (!heard || HearingComponent::Rank(*deferredSound, config.v4Rules) > HearingComponent::Rank(*heard, config.v4Rules) || (HearingComponent::Rank(*deferredSound, config.v4Rules) == HearingComponent::Rank(*heard, config.v4Rules) && deferredSound->sequence > heard->sequence)) { heard = deferredSound; }
 		deferredSound.reset();
 	}
 	if(observation.inCrawl&&heard&&heard->player) {heard.reset();}
@@ -127,7 +128,7 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 		{
 			const bool chase = sound.reaction ? *sound.reaction == StitchState::Chase : sound.player && !(sound.kind == SoundKind::Mistake && PrototypeMath::Distance(movement.GetPosition(), sound.position) > config.chaseStartDistance);
 			if (chase) { ChangeState(StitchState::Chase); }
-			else if (state != StitchState::Chase) { ChangeState(StitchState::Suspicious); }
+			else if (state != StitchState::Chase || (config.v4Rules && sound.kind == SoundKind::Lure)) { ChangeState(StitchState::Suspicious); }
 			destination = sound.position;
 			if(observation.hidden&&!observation.inCrawl)
 			{
@@ -158,14 +159,15 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 	}
 	if (action == StitchAction::Moving)
 	{
-		if (!sameFloor && state != StitchState::Patrol) { destination = observation.playerPosition; }
-		else if (state == StitchState::Patrol && ownFloor == 1)
+		if (!sameFloor && state != StitchState::Patrol && !config.v4Rules) { destination = observation.playerPosition; }
+		else if (state == StitchState::Patrol && ownFloor == 1 && !config.v4Rules)
 		{
 			destination = PatrolDestination();
 		}
 		float targetSpeed = state == StitchState::Patrol ? config.patrolSpeed : config.chaseSpeed;
 		if (state == StitchState::Suspicious && playerDistance > 500.0f) { targetSpeed = config.suspiciousSpeed; }
-		movement.Step(destination, targetSpeed, deltaTime, config, space);
+		GameplaySpace floorSpace = config.v4Rules ? LayerNavigation::AgentFloor(space,config.floorHeights[ownFloor],config.monsterRadius) : space;
+		movement.Step(destination, targetSpeed, deltaTime, config, config.v4Rules ? floorSpace : space);
 		const bool arrived = movement.HasArrived();
 		if (arrived)
 		{
@@ -186,5 +188,11 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 		else if (action == StitchAction::Listening && actionTime >= config.listenTime) { BeginAction(StitchAction::Looking); }
 		else if (action == StitchAction::Looking && actionTime >= config.lookTime) { Roar(false); }
 	}
-	if (sameFloor && !observation.hidden && playerDistance <= config.catchDistance) { caught = true; }
+	if (sameFloor && !observation.hidden && playerDistance <= config.catchDistance)
+	{
+		const Vector3 ray = observation.playerPosition - movement.GetPosition();
+		const float length = ray.Length();
+		const bool blocked = config.v4Rules && length > 1 && space.CameraDistance(movement.GetPosition() + Vector3{0, 60, 0}, ray / length, length, 0) < length - 1;
+		caught = !blocked && !(config.v4Rules && observation.catchOccluded);
+	}
 }

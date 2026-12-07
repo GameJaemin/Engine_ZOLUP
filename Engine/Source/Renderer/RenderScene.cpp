@@ -7,6 +7,7 @@
 #include "Component/ExponentialHeightFogComponent.h"
 #include "Component/LightComponent.h"
 #include "Component/PointLightComponent.h"
+#include "Component/ReflectionCaptureComponent.h"
 #include "Component/SceneCapture2DComponent.h"
 #include "Component/SkinComponent.h"
 #include "Component/SkyboxComponent.h"
@@ -265,6 +266,35 @@ namespace
 		}
 		return boneData;
 	}
+
+	/** 원본 큐브의 구운 환경을 Hakko에 준비해 outIBL의 반사와 확산 ID를 채운다. 구운 환경이 없거나 준비에 실패하면 outIBL을 바꾸지 않고 false다. */
+	bool PrepareBakedIBL(const TextureCube& cubemap, Hakko::DataHub::Layer_IBL& outIBL)
+	{
+		// 처음 요청한 원본은 여기서 구운 파일을 읽는다. 이후에는 캐시 조회만 한다.
+		const std::shared_ptr<const BakedEnvironment> baked = AssetManager::Get().LoadBakedEnvironment(cubemap);
+		if (baked == nullptr) { return false; }
+
+		Hakko::DataHub::TexID specularID = 0;
+		Hakko::DataHub::TexID diffuseID = 0;
+		if (!HakkoResources::PrepareBakedEnvironment(*baked, specularID, diffuseID)) { return false; }
+
+		outIBL.specularTexId = specularID;
+		outIBL.diffuseTexId = diffuseID;
+		return true;
+	}
+
+	/** 컴포넌트가 붙은 GameObject의 월드 전방을 수평면에 눕힌 +Y축 회전 각도(라디안)다. Transform이 없으면 0이다. */
+	float GetWorldYawRadians(const Component& component)
+	{
+		const GameObject* owner = component.GetGameObject();
+		if (owner == nullptr) { return 0.0f; }
+		const TransformComponent* transform = owner->GetComponent<TransformComponent>();
+		if (transform == nullptr) { return 0.0f; }
+
+		// 전방이 정확히 위나 아래를 향하면 atan2(0, 0)이 0을 돌려준다.
+		const Vector3 forward = transform->GetForwardVector();
+		return std::atan2(forward.x, forward.z);
+	}
 }
 
 void RenderScene::AddStaticMeshComponent(StaticMeshComponent* component)
@@ -342,6 +372,19 @@ void RenderScene::RemoveSkyLightComponent(SkyLightComponent* component)
 	std::erase(skyLightComponents, component);
 }
 
+void RenderScene::AddReflectionCaptureComponent(ReflectionCaptureComponent* component)
+{
+	if (component == nullptr) { return; }
+	if (std::find(reflectionCaptureComponents.begin(), reflectionCaptureComponents.end(), component) != reflectionCaptureComponents.end()) { return; }
+
+	reflectionCaptureComponents.push_back(component);
+}
+
+void RenderScene::RemoveReflectionCaptureComponent(ReflectionCaptureComponent* component)
+{
+	std::erase(reflectionCaptureComponents, component);
+}
+
 void RenderScene::AddExponentialHeightFogComponent(ExponentialHeightFogComponent* component)
 {
 	if (component == nullptr) { return; }
@@ -382,6 +425,8 @@ void RenderScene::CollectCaptureRequests(std::vector<SceneRenderRequest>& outReq
 void RenderScene::PrepareBackground(std::uint8_t layer) const
 {
 	Hakko::DataHub::TexID skyboxTextureID = 0;
+	// 배경을 그리게 된 컴포넌트다. 이 GameObject의 회전으로 배경을 돌린다.
+	const SkyboxComponent* chosenComponent = nullptr;
 	for (const SkyboxComponent* component : skyboxComponents)
 	{
 		if (!component->IsEnabled()) { continue; }
@@ -389,7 +434,11 @@ void RenderScene::PrepareBackground(std::uint8_t layer) const
 		// 큐브가 지정되면 6면은 보지 않는다. 등록에 실패하면 다음 컴포넌트로 넘어간다.
 		if (const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap())
 		{
-			if (HakkoResources::PrepareTextureCube(*cubemap, skyboxTextureID)) { break; }
+			if (HakkoResources::PrepareTextureCube(*cubemap, skyboxTextureID))
+			{
+				chosenComponent = component;
+				break;
+			}
 			continue;
 		}
 
@@ -401,48 +450,66 @@ void RenderScene::PrepareBackground(std::uint8_t layer) const
 		}
 		if (std::find(textureFaces.begin(), textureFaces.end(), nullptr) != textureFaces.end()) { continue; }
 
-		if (HakkoResources::PrepareSkyboxTexture(textureFaces, skyboxTextureID)) { break; }
+		if (HakkoResources::PrepareSkyboxTexture(textureFaces, skyboxTextureID))
+		{
+			chosenComponent = component;
+			break;
+		}
 	}
 
-	if (skyboxTextureID == 0)
+	if (chosenComponent == nullptr)
 	{
-		Hakko::DataHub::SetLayerBackground(RESERVED_TEX_NONE_DIFFUSE_ID, layer);
+		Hakko::DataHub::SetLayerBackground(RESERVED_TEX_NONE_DIFFUSE_ID, 0.0f, layer);
 		Hakko::DataHub::SetLayerBackgroundColor(0.3f, 0.05f, 0.1f, 1.0f, layer);
 		return;
 	}
 
-	Hakko::DataHub::SetLayerBackground(skyboxTextureID, layer);
+	Hakko::DataHub::SetLayerBackground(skyboxTextureID, GetWorldYawRadians(*chosenComponent), layer);
 	Hakko::DataHub::SetLayerBackgroundColor(1.0f, 1.0f, 1.0f, 1.0f, layer);
 }
 
-void RenderScene::PrepareEnvironmentLighting(std::uint8_t layer) const
+void RenderScene::PrepareEnvironmentLighting(const Vector3& viewPosition, std::uint8_t layer) const
 {
 	// 0은 렌더러 기본값이다. 반사와 확산은 검정 큐브, BRDF LUT는 렌더러가 만든 기본 표가 묶인다.
 	Hakko::DataHub::Layer_IBL ibl{};
 	float intensity = 1.0f;
-	for (const SkyLightComponent* component : skyLightComponents)
+	// IBL을 정한 컴포넌트가 붙은 GameObject의 +Y축 회전(라디안)이다. IBL이 없으면 0이다.
+	float rotationY = 0.0f;
+	bool hasIBL = false;
+
+	// 렌더러가 레이어마다 IBL 한 벌만 받으므로, 보는 위치가 들어 있는 범위 하나를 화면 전체에 쓴다.
+	for (const ReflectionCaptureComponent* component : reflectionCaptureComponents)
 	{
 		if (!component->IsEnabled()) { continue; }
 		const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap();
 		if (cubemap == nullptr) { continue; }
+		if (!component->ContainsWorldPoint(viewPosition)) { continue; }
+		if (!PrepareBakedIBL(*cubemap, ibl)) { continue; }
 
-		// 처음 요청한 원본은 여기서 구운 파일을 읽는다. 이후에는 캐시 조회만 한다.
-		const std::shared_ptr<const BakedEnvironment> baked = AssetManager::Get().LoadBakedEnvironment(*cubemap);
-		if (baked == nullptr) { continue; }
-
-		Hakko::DataHub::TexID specularID = 0;
-		Hakko::DataHub::TexID diffuseID = 0;
-		if (!HakkoResources::PrepareBakedEnvironment(*baked, specularID, diffuseID)) { continue; }
-
-		ibl.specularTexId = specularID;
-		ibl.diffuseTexId = diffuseID;
 		intensity = component->GetIntensity();
+		rotationY = GetWorldYawRadians(*component);
+		hasIBL = true;
 		break;
 	}
 
-	// 매 프레임 보내 SkyLight를 떼거나 끈 다음 프레임에 이전 값이 남지 않게 한다.
+	if (!hasIBL)
+	{
+		for (const SkyLightComponent* component : skyLightComponents)
+		{
+			if (!component->IsEnabled()) { continue; }
+			const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap();
+			if (cubemap == nullptr) { continue; }
+			if (!PrepareBakedIBL(*cubemap, ibl)) { continue; }
+
+			intensity = component->GetIntensity();
+			rotationY = GetWorldYawRadians(*component);
+			break;
+		}
+	}
+
+	// 매 프레임 보내 컴포넌트를 떼거나 끄거나 범위를 벗어난 다음 프레임에 이전 값이 남지 않게 한다.
 	Hakko::DataHub::SetLayerIBL(ibl, layer);
-	Hakko::DataHub::SetLayerEnvIntensity(intensity, layer);
+	Hakko::DataHub::SetLayerEnv(intensity, rotationY, layer);
 }
 
 void RenderScene::PrepareFog(std::uint8_t layer) const
@@ -472,7 +539,7 @@ void RenderScene::PrepareFog(std::uint8_t layer) const
 	Hakko::DataHub::SendRTB(fog, layer);
 }
 
-FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraViewInfo, const ViewportRect& viewport, float projectionAspectRatio, const Hakko::DataHub::ShadowAtlas& shadowAtlas, const DebugDrawList& debugDraws, std::uint8_t layer)
+FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraViewInfo, const ViewportRect& viewport, float projectionAspectRatio, const Hakko::DataHub::ShadowAtlas& shadowAtlas, const DebugDrawList& debugDraws, const std::unordered_set<const GameObject*>& hiddenGameObjects, std::uint8_t layer)
 {
 	if (layer >= localLightsByLayer.size() || layer >= Hakko::DataHub::LayerList.size())
 	{
@@ -496,7 +563,7 @@ FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraVie
 	}
 
 	PrepareBackground(layer);
-	PrepareEnvironmentLighting(layer);
+	PrepareEnvironmentLighting(cameraViewInfo.position, layer);
 	PrepareFog(layer);
 	const std::optional<Vector3> directionalLightDirection = PrepareGlobalLight(layer);
 
@@ -519,7 +586,7 @@ FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraVie
 		return FramePreparationResult::Failed;
 	}
 
-	if (!PrepareDrawRequests(cameraViewInfo, viewMatrix, hasDirectionalShadow, debugDraws, layer))
+	if (!PrepareDrawRequests(cameraViewInfo, viewMatrix, hasDirectionalShadow, debugDraws, hiddenGameObjects, layer))
 	{
 		return FramePreparationResult::Failed;
 	}
@@ -714,7 +781,7 @@ bool RenderScene::PrepareLocalLights(const CameraViewInfo& cameraViewInfo, const
 	return true;
 }
 
-bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, bool hasDirectionalShadow, const DebugDrawList& debugDraws, std::uint8_t layer)
+bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, bool hasDirectionalShadow, const DebugDrawList& debugDraws, const std::unordered_set<const GameObject*>& hiddenGameObjects, std::uint8_t layer)
 {
 	// 외곽선 마스크 요청은 메인 요청의 객체 데이터와 뼈 행렬을 그대로 써야 하므로 메인 요청을 제출할 때 함께 보낸다.
 	MeshOutlineColorIds outlineColorIds;
@@ -741,6 +808,9 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 
 	for (const StaticMeshComponent* component : staticMeshComponents)
 	{
+		// 요청이 지정한 객체는 그리지 않는다. 그림자와 외곽선도 이 요청을 따라가므로 함께 빠진다.
+		if (hiddenGameObjects.contains(component->GetGameObject())) { continue; }
+
 		const std::shared_ptr<const StaticMesh>& mesh = component->GetStaticMesh();
 		if (mesh == nullptr) { continue; }
 

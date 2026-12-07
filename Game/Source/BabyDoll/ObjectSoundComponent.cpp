@@ -1,4 +1,5 @@
 #include "ObjectSoundComponent.h"
+#include "ContentScene.h"
 #include "Paths.h"
 #include <rapidjson/document.h>
 #include <fstream>
@@ -44,7 +45,8 @@ bool ObjectSoundComponent::Load()
 	return true;
 }
 
-void ObjectSoundComponent::Trigger(const std::string& instance, const std::string& kind, const std::string& event, const Vector3& position, float impactSpeed)
+void ObjectSoundComponent::Trigger(const std::string& instance, const std::string& kind, const std::string& event,
+	const Vector3& position, float impactSpeed, const ContentSoundSettings* settings)
 {
 	const std::string key = instance + "/" + event;
 	for (const Cooldown& cooldown : cooldowns) { if (cooldown.key == key && cooldown.remaining > 0.0f) { return; } }
@@ -52,8 +54,18 @@ void ObjectSoundComponent::Trigger(const std::string& instance, const std::strin
 	{
 		const bool impact=event=="Step"||event=="Bump"||event=="Fall";
 		if (rule.objectID != kind || rule.event != event || (impact&&impactSpeed < rule.minImpactSpeed)) { continue; }
-		if (!rule.ignore) { active.push_back({ rule, position, (std::max)(rule.duration, 0.00001f) }); }
-		if (!rule.sfxID.empty()) { audioEvents.push_back({rule.sfxID, position}); }
+		auto effective = rule;
+		if (settings && settings->hearingRadius)
+		{
+			effective.radius = *settings->hearingRadius;
+			effective.ignoreRadius = false;
+		}
+		if (!effective.ignore) { active.push_back({std::move(effective), position, (std::max)(rule.duration, 0.00001f)}); }
+		const float volume = settings ? settings->volume : 1.0f;
+		if (!rule.sfxID.empty() && volume > 0.0f)
+		{
+			audioEvents.push_back({rule.sfxID, position, volume, settings ? settings->wav : std::string{}});
+		}
 		cooldowns.push_back({ key, rule.cooldown });
 	}
 }

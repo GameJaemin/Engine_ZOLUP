@@ -170,6 +170,8 @@ struct ComponentTypeDisplay
 {
 	// true면 다른 시스템이 붙이고 떼는 내부용 타입이다. Inspector의 Add Component 메뉴에 보이지 않고 Remove Component도 막는다.
 	bool isInternal = false;
+	// Add Component 목록에서 마우스를 올렸을 때 보여 줄 설명이다. 비어 있으면 툴팁을 띄우지 않는다.
+	std::string description;
 };
 
 /** 컴포넌트 타입 하나의 등록 정보다. ComponentTypeRegistry가 소유한다. */
@@ -300,6 +302,9 @@ public:
 
 	/** type이나 그 부모에 저장되는 속성(isTransient가 아닌 속성)이 하나라도 있으면 true를 반환한다. 없는 타입은 CaptureWorld가 담지 못한다. */
 	static bool HasSavedField(const ComponentTypeInfo& type);
+
+	/** field가 컴포넌트 참조이거나 그 목록이면 true다. 이런 값은 컴포넌트가 World의 객체에 붙은 뒤에만 쓸 수 있다. */
+	static bool IsReferenceField(const ComponentFieldInfo& field);
 
 	/**
 	 * a와 b가 같은 타입이거나 한쪽이 다른 쪽의 조상이면 true를 반환한다. 부모만 같은 형제 타입은 false다.

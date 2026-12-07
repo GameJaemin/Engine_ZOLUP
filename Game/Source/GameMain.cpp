@@ -5,22 +5,95 @@
 #include "BabyDoll/BabyDollApplication.h"
 #include "BabyDoll/BabyDollOnline.h"
 #include "BabyDoll/PrototypeTests.h"
-#include "BabyDoll/ContentSceneIntegrationTests.h"
+#include "BabyDoll/LevelCharacterComponents.h"
+#include "BabyDoll/LevelReviewApplication.h"
+#include "BabyDoll/LevelWalkApplication.h"
+#include "BabyDoll/LevelEditorApplication.h"
+#include "BabyDoll/LevelEditorPlayTests.h"
+#include "BabyDoll/PrototypeMapComponent.h"
+#include "BabyDoll/PrototypeMapTests.h"
+#include "BabyDoll/LevelScenarioTests.h"
+#include "BabyDoll/LevelScenarioFlowTests.h"
+#include "BabyDoll/LevelScenarioEditTests.h"
+#include "BabyDoll/LevelScenarioReviewTests.h"
+#include "BabyDoll/LevelScenarioGuideTests.h"
+#include "BabyDoll/GamePlayWindowTests.h"
+#include "BabyDoll/TriggerAuthoringTests.h"
+#include "BabyDoll/HidingAuthoringTests.h"
 
 #include <string>
 #include <string_view>
 #include <cstdio>
+#include <filesystem>
+
+namespace
+{
+	/** 게임 컴포넌트 타입을 모두 등록한다. 어떤 Application으로 실행하든 Engine이 호출한다. */
+	bool RegisterGameComponentTypes(ComponentTypeRegistry& registry)
+	{
+		return RegisterPrototypeLightType() && RegisterLevelCharacterComponents(registry) && RegisterLevelCollisionComponents(registry) && RegisterLevelPrototypePresentation(registry) && RegisterLevelEditorPlayComponent(registry) && RegisterPrototypeMapComponents(registry);
+	}
+}
 
 int wmain(int argc, wchar_t* argv[])
 {
-	bool runContents = false;
+	bool triggerAuthoringTest=false;
+	bool hidingAuthoringTest=false;
+	bool scenarioB1Review=false,scenarioGuide=false,scenarioReview=false,scenarioTest=false,scenarioNetTest=false,scenarioFlow=false,scenarioFirstFloor=false,scenarioEditTest=false;
+	bool testPrototype = false, testPrototypeNet = false;
 	bool runEditor = false;
-	bool runContentEditor = false;
+	bool startFullscreen = true, windowTest=false;
 	bool runThirdPerson = false;
+	std::string reviewLevel;
+	bool stockLevelReview = false;
+	bool walkLevel=false,walkTest=false,walkCapture=false,editorPlayTest=false;
+	std::string walkPath="Game/Content/Maps/LV01_Exhibition.level.json";
 	BabyDollOnlineLaunch onlineLaunch;
 	for (int index = 1; index < argc; ++index)
 	{
 		const std::wstring_view argument(argv[index]);
+		if (argument == L"--windowed") startFullscreen = false;
+		if (argument == L"--trigger-authoring-test") triggerAuthoringTest=true;
+		if (argument == L"--hiding-authoring-test") hidingAuthoringTest=true;
+		if (argument == L"--babydoll-window-test") windowTest = true;
+		if (argument == L"--contents" || argument == L"--babydoll-editor" || argument == L"--export-prototype-map"
+			|| argument == L"--babydoll-scene-test" || argument == L"--babydoll-gallery-export-test"
+			|| argument == L"--babydoll-scene-transform-version" || argument == L"--babydoll-character-content-version")
+		{
+			std::fputs("The legacy contents scene and editor have been removed. Use --editor and Maps/Map_Prototype.\n", stderr);
+			return 2;
+		}
+		if(argument==L"--level-scenario-review")scenarioReview=true;
+		if(argument==L"--level-scenario-b1-review"){scenarioReview=true;scenarioB1Review=true;}
+		if(argument==L"--level-scenario-guide-test")scenarioGuide=true;
+		if(argument==L"--level-scenario-rules-test") return LevelScenarioTests::Rules();
+		if(argument==L"--level-scenario-test")scenarioTest=true;
+		if(argument==L"--level-scenario-flow-test")scenarioFlow=true;
+		if(argument==L"--level-scenario-1f-test"){scenarioFlow=true;scenarioFirstFloor=true;}
+		if(argument==L"--level-scenario-edit-test")scenarioEditTest=true;
+		if(argument==L"--level-scenario-net-test")scenarioNetTest=true;
+		if (argument == L"--prototype-map-test") { testPrototype = true; }
+		if (argument == L"--prototype-map-net-test") { testPrototypeNet = true; }
+		if (argument == L"--net-expect-reject") { onlineLaunch.expectReject = true; }
+		if (argument == L"--net-test-mismatch") { onlineLaunch.mismatch = true; }
+		if(argument==L"--lv01-play")walkLevel=true;
+		if(argument==L"--lv01-walk-test"){walkLevel=true;walkTest=true;}
+		if(argument==L"--lv01-capture"){walkLevel=true;walkTest=true;walkCapture=true;}
+		if(argument==L"--lv01-editor-play-test")editorPlayTest=true;
+		constexpr std::wstring_view walkPrefix=L"--lv01-play=";
+		if(argument.starts_with(walkPrefix)){const auto text=std::filesystem::path(argument.substr(walkPrefix.size())).generic_u8string();walkPath.assign(text.begin(),text.end());walkLevel=true;}
+		constexpr std::wstring_view stockPrefix=L"--lv01-stock-verify=";
+		if(argument.starts_with(stockPrefix))
+		{
+			const auto text=std::filesystem::path(argument.substr(stockPrefix.size())).generic_u8string();
+			reviewLevel.assign(text.begin(),text.end());stockLevelReview=true;
+		}
+		constexpr std::wstring_view reviewPrefix=L"--lv01-verify=";
+		if(argument.starts_with(reviewPrefix))
+		{
+			const auto text=std::filesystem::path(argument.substr(reviewPrefix.size())).generic_u8string();
+			reviewLevel.assign(text.begin(),text.end());
+		}
 		// BabyDoll 온라인 협동: --net-host, --net-join=<IPv4>, --net-autotest[=초]
 		if (argument == L"--net-host") { onlineLaunch.host = true; }
 		if (argument.starts_with(L"--net-join"))
@@ -36,27 +109,6 @@ int wmain(int argc, wchar_t* argv[])
 		{
 			onlineLaunch.autoTest = true;
 			if (argument.size() > 15 && argument[14] == L'=') { onlineLaunch.autoTestSeconds = std::stof(std::wstring(argument.substr(15))); }
-		}
-		if (argument == L"--contents")
-		{
-			runContents = true;
-		}
-		if (argument == L"--babydoll-scene-transform-version")
-		{
-			std::puts("BabyDoll scene transforms: 1");
-			return 0;
-		}
-		if (argument == L"--babydoll-character-content-version")
-		{
-			std::puts("BabyDoll character content: 1");
-			return 0;
-		}
-		if(argument==L"--babydoll-scene-test") {Engine testEngine;ContentSceneIntegrationTests tests;return testEngine.Run(tests);}
-		if (argument == L"--babydoll-gallery-export-test")
-		{
-			Engine testEngine;
-			ContentSceneIntegrationTests tests(true);
-			return testEngine.Run(tests);
 		}
 		if (argument == L"--babydoll-audio-test")
 		{
@@ -74,29 +126,58 @@ int wmain(int argc, wchar_t* argv[])
 		{
 			return ThirdPersonTests::Run();
 		}
-		if (argument == L"--babydoll-editor")
-		{
-			runContentEditor = true;
-		}
 		if (argument == L"--editor" || argument == L"--asset-editor")
 		{
 			runEditor = true;
 		}
 	}
 
-	Engine engine;
-	if (!runContents && runEditor)
+	Engine engine(stockLevelReview ? nullptr : &RegisterGameComponentTypes);
+	if(hidingAuthoringTest){try{HidingAuthoringTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
+	if(triggerAuthoringTest){try{TriggerAuthoringTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
+	if(windowTest){try{GamePlayWindowTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
+	if(scenarioGuide){try{LevelScenarioGuideTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
+	if(scenarioReview){try{LevelScenarioReviewTests tests(scenarioB1Review);return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
+	if(scenarioEditTest){try{LevelScenarioEditTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
+	if(scenarioFlow){try{LevelScenarioFlowTests tests(scenarioFirstFloor);return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
+	if(scenarioNetTest){onlineLaunch.autoTest=true;onlineLaunch.v4Scenario=false;try{PrototypeMapTests tests(onlineLaunch,true);return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
+	if(scenarioTest){try{LevelScenarioTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
+	if (testPrototypeNet)
 	{
-		EditorApplication editor;
+		onlineLaunch.autoTest = true; onlineLaunch.v4Scenario = !onlineLaunch.expectReject;
+		if (onlineLaunch.autoTestSeconds == 45) { onlineLaunch.autoTestSeconds = 22; }
+		try { PrototypeMapTests tests(onlineLaunch); return engine.Run(tests); }
+		catch (const std::exception& error) { std::fprintf(stderr, "%s\n", error.what()); return 1; }
+	}
+	if (testPrototype) { try { PrototypeMapTests tests; return engine.Run(tests); } catch (const std::exception& e) { std::fprintf(stderr, "%s\n", e.what()); return 1; } }
+	if(editorPlayTest)
+	{
+		try{LevelEditorPlayTests tests;return engine.Run(tests);}
+		catch(const std::exception& error){std::fprintf(stderr,"%s\n",error.what());return 1;}
+	}
+	if(walkLevel)
+	{
+		try{LevelWalkApplication walk(walkPath,walkTest,walkCapture);return engine.Run(walk);}
+		catch(const std::exception& error){std::fprintf(stderr,"%s\n",error.what());return 1;}
+	}
+	if(!reviewLevel.empty())
+	{
+		try { LevelReviewApplication review(reviewLevel);return engine.Run(review); }
+		catch(const std::exception& error){std::fprintf(stderr,"%s\n",error.what());return 1;}
+	}
+	if (runEditor)
+	{
+		// 편집하려고 여는 실행이라 창 모드로 시작한다. 전체 화면은 F11로 켠다.
+		LevelEditorApplication editor(onlineLaunch,false);
 		return engine.Run(editor);
 	}
 
-	if (!runContents && runThirdPerson)
+	if (runThirdPerson)
 	{
 		GameApplication game;
 		return engine.Run(game);
 	}
-	BabyDollApplication prototype(!runContents && runContentEditor);
-	if (onlineLaunch.host || onlineLaunch.join) { prototype.ConfigureOnlineLaunch(onlineLaunch); }
-	return engine.Run(prototype);
+
+	LevelEditorApplication editor(onlineLaunch,startFullscreen);
+	return engine.Run(editor);
 }

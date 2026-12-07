@@ -14,6 +14,7 @@ struct StitchObservation
 	bool breakableTable = false;
 	bool inCrawl = false;
 	bool onLadder = false;
+	bool catchOccluded = false;
 	float heartBPM = 72.0f;
 	std::optional<SoundStimulus> sound;
 	std::optional<int> playerFloor;
@@ -39,7 +40,7 @@ public:
 	static constexpr std::array<Vector3, 4> PatrolRoute{{ {-1450.0f, 0.0f, 1000.0f}, {-1450.0f, 0.0f, -800.0f}, {0.0f, 0.0f, 1000.0f}, {300.0f, 0.0f, -1000.0f} }};
 	static constexpr std::array<Vector3, 4> UpperPatrolRoute{{ {1300.0f,640.0f,700.0f},{1850.0f,640.0f,700.0f},{1850.0f,640.0f,1450.0f},{1300.0f,640.0f,1450.0f} }};
 	void Reset(const Vector3& spawn);
-	void SetPatrolRoute(std::vector<Vector3> route) { authoredPatrol=std::move(route);patrolIndex=0; }
+	void SetPatrolRoute(std::vector<Vector3> route) { authoredPatrol=std::move(route);patrolIndex=0;if(state==StitchState::Patrol){destination=PatrolDestination();movement.InvalidatePath();} }
 	void SetStartYaw(float yaw) { startYaw=yaw; }
 	/** 재시작은 저장 당시의 추격 기억 대신 안전한 위치에서 새 순찰을 시작한다. 적합한 바닥이 없으면 실패한다. */
 	bool RestartPatrol(const Vector3& savedPosition, const Vector3& playerPosition, const PrototypeConfig& config, const GameplaySpace& space);

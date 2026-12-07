@@ -16,6 +16,7 @@ bool SaveBakedEnvironmentFile(const std::filesystem::path& sourcePath, const std
 
 /**
  * 원본 큐브 파일 sourcePath(절대 경로)의 구운 환경 파일을 읽는다. 크기가 맞지 않거나 남는 바이트가 있으면 로그를 남기고 false이며 출력은 바꾸지 않는다.
+ * 구운 파일이 없으면 로그 없이 false다.
  * 읽은 큐브가 BakedEnvironment 규칙(확산 밉 1개 등)을 지키는지는 BakedEnvironment::Initialize가 확인한다.
  */
 bool LoadBakedEnvironmentFile(const std::filesystem::path& sourcePath, std::array<std::uint8_t, 32>& outSourceHash, TexturePixelData& outSpecular, TexturePixelData& outDiffuse);

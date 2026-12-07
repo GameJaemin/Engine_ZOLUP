@@ -3,7 +3,7 @@
 #endif
 
 #define REGISTERS_NO_BUILTIN_OBJECT
-#include "common/registers_graphics.hlsli"
+#include "common/registers_draw.hlsli"
 #include "common/attenuation.hlsli"
 #include "common/shadow.hlsli"
 #include "common/scenefog.hlsli"

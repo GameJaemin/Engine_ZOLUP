@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "sourceCoordinates": "cm; HTML Y -> -Z",
+  "floorHeights": [
+    -1800,
+    -1280,
+    -640,
+    0
+  ],
+  "objects": 949,
+  "placements": 513,
+  "unresolvedArt": "Readable prototype meshes; replace root visualAsset or Art readable blockout child with final models.",
+  "authoringLighting": "Native ambient and directional graybox light, disabled in the Play clone",
+  "presentation": "1F / B1 readable replaceable meshes, see-through window frames, room colors, industrial landmarks and Korean ImGui guidance",
+  "triggerAuthoringVolumes": 30,
+  "hidingAuthoringObjects": 15
+}

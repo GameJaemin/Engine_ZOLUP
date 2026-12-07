@@ -36,6 +36,23 @@ namespace Hakko::DataHub
 
     #pragma endregion
 
+
+    #pragma region AsyncResource
+
+    struct ServiceTransferBox_AsyncResourceResult : public STB
+    {
+        uint16_t id;
+        bool failed;
+    };
+    typedef ServiceTransferBox_AsyncResourceResult STB_AsyncResourceResult;
+
+
+    extern std::vector<STB_AsyncResourceResult> AsyncMeshResultList;
+    extern std::vector<STB_AsyncResourceResult> AsyncTextureResultList;
+    extern std::vector<STB_AsyncResourceResult> AsyncCSBufferResultList;
+
+    #pragma endregion
+
     #pragma endregion
 
 }

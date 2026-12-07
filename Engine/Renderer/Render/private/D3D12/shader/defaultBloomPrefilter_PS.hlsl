@@ -1,4 +1,5 @@
 #include "common/bloom.hlsli"
+#include "common/viewport.hlsli"
 
 cbuffer BloomPrefilterCB : ACTION_DATA_CB
 {
@@ -16,7 +17,8 @@ float4 PSMain(PSInput input) : SV_TARGET
     float2 srcSize;
     g_SR0.GetDimensions(srcSize.x, srcSize.y);
 
-    const float3 color = BloomBox4(g_SR0, input.UV, 1.0f / srcSize);
+    const float2 srcUV = ClampToViewport(ViewportToTexUV(input.UV, srcSize), srcSize, 1.5f);
+    const float3 color = BloomBox4(g_SR0, srcUV, 1.0f / srcSize);
 
     const float threshold = BLOOM_THRESHOLD * max(act_Threshold, 0.0f);
     const float knee = threshold * BLOOM_KNEE * max(act_Knee, 0.0f);

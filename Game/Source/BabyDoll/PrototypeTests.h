@@ -30,6 +30,7 @@
 #include "Component/RigidBodyComponent.h"
 #include "Component/TransformComponent.h"
 #include "GameObject.h"
+#include "Physics/CollisionProfile.h"
 #include "Physics/JoltRuntime.h"
 #include "Scene/SceneSnapshot.h"
 #include "World.h"
@@ -54,7 +55,7 @@ namespace PrototypeTests
 		if (Paths::GetAbsolutePath("Intermediate/BabyDoll/Tests", checkpointTestDirectory)) { RunCheckpointWriterTests(checkpointTestDirectory, check); }
 		RunBabyDollAudioTests(check);
 		RunSpatialAudioTests(check);
-		if(!checkpointTestDirectory.empty())RunContentSceneTests(checkpointTestDirectory,check);
+		RunContentSceneTests(check);
 		InputState rawInput;
 		rawInput.PressKey(Key::S);
 		rawInput.PressKey(Key::Period);
@@ -308,6 +309,7 @@ namespace PrototypeTests
 		JoltRuntime runtime;
 		if (!runtime.Initialize()) { check(false, "Jolt runtime initializes"); return 1; }
 		ComponentTypeRegistry registry;
+		CollisionProfile collisionProfile;
 		const bool registered = RegisterEngineComponentTypes(registry) && RegisterPrototypeLightType();
 		check(registered, "game lamp type registers beside engine component types");
 		if (!registered) { return 1; }

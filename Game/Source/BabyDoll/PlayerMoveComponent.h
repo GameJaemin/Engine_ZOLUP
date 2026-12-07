@@ -20,6 +20,10 @@ public:
 	void SetYaw(float yaw) { if(std::isfinite(yaw)) {bodyYaw=std::remainder(yaw,360.0f);} }
 	float GetMomentum() const { return momentum; }
 	int GetLastFoot() const { return lastFoot; }
+	void ApplyRemote(const Vector3& value, float yaw, PlayerMode state, float speed, int foot, bool stumbling)
+	{
+		position = value; bodyYaw = yaw; mode = state; actualSpeed = speed; velocity = PrototypeMath::Direction(yaw) * speed; lastFoot = foot; stumbleRemaining = stumbling ? 1.0f : 0.0f;
+	}
 	void RestoreFoot(int foot) { if (foot >= -1 && foot <= 1) { lastFoot = foot; sinceFoot = 10.0f; } }
 	bool HasMistake() const { return mistakeCount > 0; }
 	int GetMistakeCount() const { return mistakeCount; }

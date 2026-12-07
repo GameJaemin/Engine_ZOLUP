@@ -1,10 +1,14 @@
 #include "InspectorPanel.h"
 
+#include "Component/ColliderComponent.h"
 #include "Component/Component.h"
 #include "Component/ComponentTypeRegistry.h"
+#include "Component/ReflectionCaptureComponent.h"
 #include "Component/SceneCapture2DComponent.h"
 #include "Component/SkyLightComponent.h"
+#include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
+#include "AssetManager.h"
 #include "Core/Log.h"
 #include "Core/Math/EulerAngles.h"
 #include "Core/Math/Quaternion.h"
@@ -16,6 +20,9 @@
 #include "EnvironmentBake.h"
 #include "GameObject.h"
 #include "Paths.h"
+#include "Physics/CollisionProfile.h"
+#include "Renderer/Material.h"
+#include "Renderer/MaterialFile.h"
 #include "Renderer/TextureRenderTarget2D.h"
 #include "Texture/TextureCube.h"
 #include "World.h"
@@ -27,6 +34,7 @@
 #include <cctype>
 #include <cfloat>
 #include <cstddef>
+#include <filesystem>
 #include <format>
 #include <memory>
 #include <optional>
@@ -277,6 +285,222 @@ namespace
 		ImGui::Image(static_cast<ImTextureID>(textureID), ImVec2(width, height));
 	}
 
+	// Base 칸 라벨에 쓸 base 경로다. 매 프레임 파일을 읽지 않으려고 마지막으로 본 재질 파일 하나만 기억한다.
+	struct BasePathCache
+	{
+		std::string materialPath;
+		std::optional<std::string> basePath;
+	};
+	BasePathCache basePathCache;
+
+	/** 재질 파일의 base 경로를 반환한다. 기억한 재질과 다를 때만 파일을 읽고, 읽지 못하면(이유는 읽는 함수가 남김) base가 없는 것으로 기억한다. */
+	const std::optional<std::string>& GetCachedBasePath(const std::string& materialPath)
+	{
+		if (basePathCache.materialPath != materialPath)
+		{
+			std::filesystem::path absolutePath;
+			MaterialFileDefinition definition;
+			if (Paths::GetAbsolutePath(materialPath, absolutePath)) { ReadMaterialFileDefinition(absolutePath, definition); }
+			basePathCache = BasePathCache{ materialPath, definition.basePath };
+		}
+		return basePathCache.basePath;
+	}
+
+	/**
+	 * component가 StaticMeshComponent이고 덮어쓴 재질이 재질 파일이면 Base 칸과 텍스처 네 칸을 그린다.
+	 * 고르면 파일을 고쳐 같은 재질 객체에 다시 읽는다. 파일은 바로 저장되므로 World 수정으로 알리지 않는다.
+	 */
+	void DrawMaterialFileFields(Component& component)
+	{
+		auto* meshComponent = dynamic_cast<StaticMeshComponent*>(&component);
+		if (meshComponent == nullptr) { return; }
+
+		const std::shared_ptr<const Material> material = meshComponent->GetMaterial();
+		if (material == nullptr || material->GetPath().empty() || Paths::SplitSubAssetPath(material->GetPath()).has_value())
+		{
+			// 좁은 Inspector에서도 문장이 잘리지 않게 칸 폭에서 줄을 바꾼다.
+			ImGui::PushTextWrapPos(0.0f);
+			ImGui::TextDisabled("텍스처를 바꾸려면 Content Browser에서 새 재질을 만들어 지정하세요.");
+			ImGui::PopTextWrapPos();
+			return;
+		}
+
+		// 칸 이름, 지금 텍스처, 재질 파일 항목이다.
+		struct TextureSlot
+		{
+			const char* label;
+			const Texture2D* current;
+			std::optional<std::string> MaterialFileDefinition::* path;
+		};
+		const MaterialParameters& parameters = material->parameters;
+		const TextureSlot slots[] = {
+			{ "색상", parameters.baseColorTexture.get(), &MaterialFileDefinition::baseColorTexturePath },
+			{ "노멀", parameters.normalTexture.get(), &MaterialFileDefinition::normalTexturePath },
+			{ "ORM", parameters.ormTexture.get(), &MaterialFileDefinition::ormTexturePath },
+			{ "발광", parameters.emissiveTexture.get(), &MaterialFileDefinition::emissiveTexturePath },
+		};
+
+		const std::optional<std::string>& currentBase = GetCachedBasePath(material->GetPath());
+		bool baseChosen = false;
+		std::optional<std::string> chosenBase;
+		const TextureSlot* chosenSlot = nullptr;
+		std::optional<std::string> chosenPath;
+		if (ImGui::BeginTable("MaterialTextures", 2, ImGuiTableFlags_SizingStretchProp))
+		{
+			ImGui::PushID("Base");
+			ImGui::TableNextRow();
+			ImGui::TableSetColumnIndex(0);
+			ImGui::AlignTextToFramePadding();
+			ImGui::TextUnformatted("Base");
+			ImGui::TableSetColumnIndex(1);
+			if (PickBaseMaterial(currentBase.has_value() ? std::string_view(*currentBase) : std::string_view(), chosenBase)) { baseChosen = true; }
+			ImGui::PopID();
+
+			for (const TextureSlot& slot : slots)
+			{
+				ImGui::PushID(slot.label);
+				ImGui::TableNextRow();
+				ImGui::TableSetColumnIndex(0);
+				ImGui::AlignTextToFramePadding();
+				ImGui::TextUnformatted(slot.label);
+				ImGui::TableSetColumnIndex(1);
+				if (PickTextureFile(slot.current, chosenPath)) { chosenSlot = &slot; }
+				ImGui::PopID();
+			}
+			ImGui::EndTable();
+		}
+		if (!baseChosen && chosenSlot == nullptr) { return; }
+
+		// 실패 이유는 읽기, 쓰기, 다시 읽기 함수가 남긴다.
+		std::filesystem::path absolutePath;
+		MaterialFileDefinition definition;
+		if (!Paths::GetAbsolutePath(material->GetPath(), absolutePath) || !ReadMaterialFileDefinition(absolutePath, definition)) { return; }
+		if (baseChosen) { definition.basePath = chosenBase; }
+		else { definition.*(chosenSlot->path) = chosenPath; }
+		if (!WriteMaterialFileDefinition(absolutePath, definition)) { return; }
+		if (baseChosen) { basePathCache.basePath = chosenBase; }
+		// 같은 객체의 값이 바뀌므로 이 재질을 쥔 곳은 다시 지정하지 않아도 다음 프레임부터 새 텍스처로 그린다.
+		AssetManager::Get().ReloadMaterialFile(material->GetPath());
+	}
+
+	// 응답 드롭다운의 이름이다. CollisionResponse의 번호 순서와 같다.
+	constexpr const char* CollisionResponseNames[] = { "Ignore", "Overlap", "Block" };
+
+	/** 2열 표에 새 줄을 열고 이름 열에 label을 쓴 뒤, 값 열을 남은 폭으로 채울 준비를 한다. */
+	void BeginCollisionRow(const char* label)
+	{
+		ImGui::TableNextRow();
+		ImGui::TableSetColumnIndex(0);
+		ImGui::TextUnformatted(label);
+		ImGui::TableSetColumnIndex(1);
+		ImGui::SetNextItemWidth(-FLT_MIN);
+	}
+
+	/**
+	 * component가 ColliderComponent면 프리셋, 채널, 채널별 응답을 드롭다운으로 그리고 편집을 적용한다.
+	 * 프리셋을 쓰는 동안 채널과 응답은 잠긴다. 값을 하나라도 바꿨으면 true를 반환한다.
+	 */
+	bool EditCollisionSettings(Component& component)
+	{
+		auto* collider = dynamic_cast<ColliderComponent*>(&component);
+		if (collider == nullptr) { return false; }
+
+		// 표가 보이지 않아 그릴 필요가 없으면 false이며, 이때는 EndTable을 부르지 않는다.
+		if (!ImGui::BeginTable("Collision", 2, ImGuiTableFlags_SizingStretchProp)) { return false; }
+
+		// 속성 표와 열 비율을 맞춰 이름 열이 나란히 보이게 한다.
+		ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthStretch, 0.4f);
+		ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthStretch, 0.6f);
+
+		const CollisionProfile& profile = CollisionProfile::Get();
+		const std::string customName(CustomCollisionPresetName);
+		bool modified = false;
+
+		BeginCollisionRow("Collision Preset");
+		const std::string presetName(collider->GetCollisionPresetName());
+		if (ImGui::BeginCombo("##Preset", presetName.c_str()))
+		{
+			for (const CollisionPreset& preset : profile.GetPresets())
+			{
+				const bool isSelected = preset.name == presetName;
+				if (ImGui::Selectable(preset.name.c_str(), isSelected) && !isSelected) { modified |= collider->SetCollisionPreset(preset.name); }
+				if (isSelected) { ImGui::SetItemDefaultFocus(); }
+			}
+
+			const bool isCustom = presetName == customName;
+			if (ImGui::Selectable(customName.c_str(), isCustom) && !isCustom)
+			{
+				// 값은 그대로 두고 이름만 Custom으로 바꿔 아래 칸을 푼다.
+				std::vector<ChannelResponse> responses;
+				for (std::size_t index = 0; index < MaxCollisionChannelCount; ++index)
+				{
+					const CollisionChannel channel = static_cast<CollisionChannel>(index);
+					if (profile.IsChannelDefined(channel)) { responses.push_back({ channel, collider->GetResponseToChannel(channel) }); }
+				}
+				collider->SetCustomCollision(collider->GetCollisionChannel(), responses);
+				modified = true;
+			}
+			if (isCustom) { ImGui::SetItemDefaultFocus(); }
+			ImGui::EndCombo();
+		}
+
+		// 위에서 프리셋을 바꿨을 수 있으므로 이름을 다시 읽는다.
+		const bool locked = collider->GetCollisionPresetName() != CustomCollisionPresetName;
+		if (locked) { ImGui::BeginDisabled(); }
+
+		BeginCollisionRow("Channel");
+		const CollisionChannel currentChannel = collider->GetCollisionChannel();
+		const std::string channelName(profile.GetChannelName(currentChannel));
+		if (ImGui::BeginCombo("##Channel", channelName.c_str()))
+		{
+			for (std::size_t index = 0; index < MaxCollisionChannelCount; ++index)
+			{
+				const CollisionChannel channel = static_cast<CollisionChannel>(index);
+				if (!profile.IsChannelDefined(channel)) { continue; }
+
+				const std::string name(profile.GetChannelName(channel));
+				const bool isSelected = channel == currentChannel;
+				if (ImGui::Selectable(name.c_str(), isSelected) && !isSelected) { modified |= collider->SetCollisionChannel(channel); }
+				if (isSelected) { ImGui::SetItemDefaultFocus(); }
+			}
+			ImGui::EndCombo();
+		}
+
+		for (std::size_t index = 0; index < MaxCollisionChannelCount; ++index)
+		{
+			const CollisionChannel channel = static_cast<CollisionChannel>(index);
+			if (!profile.IsChannelDefined(channel)) { continue; }
+
+			// 줄마다 드롭다운의 ID가 섞이지 않게 칸 번호로 구분한다.
+			ImGui::PushID(static_cast<int>(index));
+			ImGui::TableNextRow();
+			ImGui::TableSetColumnIndex(0);
+			ImGui::Indent();
+			ImGui::TextUnformatted(std::string(profile.GetChannelName(channel)).c_str());
+			ImGui::Unindent();
+			ImGui::TableSetColumnIndex(1);
+			ImGui::SetNextItemWidth(-FLT_MIN);
+
+			const CollisionResponse current = collider->GetResponseToChannel(channel);
+			if (ImGui::BeginCombo("##Response", CollisionResponseNames[static_cast<std::size_t>(current)]))
+			{
+				for (std::size_t responseIndex = 0; responseIndex < std::size(CollisionResponseNames); ++responseIndex)
+				{
+					const CollisionResponse response = static_cast<CollisionResponse>(responseIndex);
+					const bool isSelected = response == current;
+					if (ImGui::Selectable(CollisionResponseNames[responseIndex], isSelected) && !isSelected) { modified |= collider->SetResponseToChannel(channel, response); }
+					if (isSelected) { ImGui::SetItemDefaultFocus(); }
+				}
+				ImGui::EndCombo();
+			}
+			ImGui::PopID();
+		}
+
+		if (locked) { ImGui::EndDisabled(); }
+		ImGui::EndTable();
+		return modified;
+	}
+
 	/** typeInfo의 속성(부모 속성 포함)을 이름과 값의 2열 표로 그리고 편집을 적용한다. 속성 하나라도 컴포넌트에 썼으면 true를 반환한다. */
 	bool EditFieldTable(const ComponentTypeInfo& typeInfo, Component& component)
 	{
@@ -334,6 +558,46 @@ namespace
 		const auto equalIgnoreCase = [](char a, char b) { return std::tolower(static_cast<unsigned char>(a)) == std::tolower(static_cast<unsigned char>(b)); };
 		return std::search(text.begin(), text.end(), pattern.begin(), pattern.end(), equalIgnoreCase) != text.end();
 	}
+
+	/** component의 저장되는 속성을 부모 속성부터 담는다. 다른 World를 가리키는 참조처럼 담을 수 없는 속성은 로그를 남기고 뺀다. */
+	ComponentSnapshot CopyComponentFields(const ComponentTypeInfo& typeInfo, const Component& component)
+	{
+		ComponentSnapshot copied{ .typeName = typeInfo.name };
+		ComponentTypeRegistry::ForEachField(typeInfo, [&](const ComponentFieldInfo& field)
+		{
+			if (field.isTransient) { return; }
+
+			std::optional<ComponentFieldValue> value = field.get(component);
+			if (!value.has_value())
+			{
+				Log::Write(LogLevel::Warning, "Editor", std::format("{}.{} could not be copied", typeInfo.name, field.name));
+				return;
+			}
+			copied.fields.emplace_back(field.name, std::move(*value));
+		});
+		return copied;
+	}
+
+	// PasteComponentFields가 쓸 속성의 범위다. 컴포넌트 참조는 World의 객체에 붙은 컴포넌트에만 쓸 수 있어 나눠 쓴다.
+	enum class PasteFields : unsigned char { All, NonReference, ReferenceOnly };
+
+	/** copied의 값 중 which에 해당하는 것을 같은 타입인 component에 담긴 순서대로 쓴다. 거부된 속성은 로그를 남기고 건너뛴다. 하나라도 썼으면 true다. */
+	bool PasteComponentFields(const ComponentTypeInfo& typeInfo, const ComponentSnapshot& copied, Component& component, PasteFields which)
+	{
+		bool anyWritten = false;
+		for (const auto& [fieldName, value] : copied.fields)
+		{
+			const ComponentFieldInfo* field = ComponentTypeRegistry::FindField(typeInfo, fieldName);
+			if (field != nullptr && which != PasteFields::All && ComponentTypeRegistry::IsReferenceField(*field) != (which == PasteFields::ReferenceOnly)) { continue; }
+			if (field == nullptr || !field->set(component, value))
+			{
+				Log::Write(LogLevel::Warning, "Editor", std::format("{}.{} could not be pasted", typeInfo.name, fieldName));
+				continue;
+			}
+			anyWritten = true;
+		}
+		return anyWritten;
+	}
 }
 
 void InspectorPanel::Draw(EditorSelection& selection)
@@ -358,16 +622,20 @@ void InspectorPanel::Draw(EditorSelection& selection)
 
 	// 편집 결과를 매 프레임 이름에 반영하고, 입력 항목의 편집 상태는 객체별 ImGui ID로 구분한다.
 	std::string name = selected->GetName();
-	if (ImGui::InputText("Name", &name))
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextUnformatted("이름");
+	ImGui::SameLine();
+	ImGui::SetNextItemWidth(-FLT_MIN);
+	if (ImGui::InputText("##이름", &name))
 	{
 		selected->SetName(name);
 		didModifyWorld = true;
 	}
 
 	const GameObject* parent = selected->GetParent();
-	ImGui::TextUnformatted("Parent");
+	ImGui::TextUnformatted("부모 오브젝트");
 	ImGui::SameLine();
-	ImGui::TextUnformatted(parent != nullptr ? parent->GetName().c_str() : "None");
+	ImGui::TextUnformatted(parent != nullptr ? parent->GetName().c_str() : "없음");
 
 	ImGui::SeparatorText("Components");
 
@@ -384,10 +652,12 @@ void InspectorPanel::Draw(EditorSelection& selection)
 		if (isOpen)
 		{
 			if (typeInfo == nullptr) { ImGui::TextDisabled("Unregistered component type"); }
-			else if (!HasVisibleFields(*typeInfo)) { ImGui::TextDisabled("No properties"); }
+			else if (!HasVisibleFields(*typeInfo)) { ImGui::TextDisabled("표시할 속성이 없습니다."); }
 			else { didModifyWorld |= EditFieldTable(*typeInfo, *component); }
+			didModifyWorld |= EditCollisionSettings(*component);
 			DrawCapturePreview(*component);
-			DrawSkyLightBake(*component);
+			DrawEnvironmentBake(*component);
+			DrawMaterialFileFields(*component);
 		}
 		ImGui::PopID();
 	}
@@ -411,11 +681,17 @@ bool InspectorPanel::ApplyPendingComponentChange(World& world)
 
 	if (change->kind == ComponentChangeKind::Add)
 	{
-		if (target->AddComponent(change->type->create()) == nullptr)
+		std::unique_ptr<Component> created = change->type->create();
+		// 참조가 아닌 값은 붙이기 전에 써서, 붙일 때 호출되는 OnRegister와 BeginPlay가 완성된 값을 보게 한다.
+		if (change->values.has_value()) { PasteComponentFields(*change->type, *change->values, *created, PasteFields::NonReference); }
+		Component* added = target->AddComponent(std::move(created));
+		if (added == nullptr)
 		{
 			Log::Write(LogLevel::Warning, "Editor", std::format("Could not add {} to {}", change->type->name, target->GetName()));
 			return false;
 		}
+		// 참조는 대상 World에서 객체를 찾으므로 붙인 뒤에 쓴다.
+		if (change->values.has_value()) { PasteComponentFields(*change->type, *change->values, *added, PasteFields::ReferenceOnly); }
 		return true;
 	}
 
@@ -431,13 +707,34 @@ bool InspectorPanel::ApplyPendingComponentChange(World& world)
 	return true;
 }
 
-void InspectorPanel::DrawComponentContextMenu(const GameObject& selected, const ComponentTypeInfo* typeInfo, const Component& component)
+void InspectorPanel::DrawComponentContextMenu(const GameObject& selected, const ComponentTypeInfo* typeInfo, Component& component)
 {
 	if (!ImGui::BeginPopupContextItem("ComponentContext")) { return; }
 
+	// 등록되지 않은 타입은 속성 정보가 없고, 내부용 타입은 다른 시스템이 상태를 관리한다.
+	const bool canCopy = typeInfo != nullptr && !typeInfo->display.isInternal;
+	if (ImGui::MenuItem("컴포넌트 복사", nullptr, false, canCopy))
+	{
+		copiedComponent = CopyComponentFields(*typeInfo, component);
+	}
+	// 정확히 같은 타입에만 붙인다. 부모나 자식 타입은 속성 목록이 달라 받지 않는다.
+	const bool canPaste = canCopy && copiedComponent.has_value() && copiedComponent->typeName == typeInfo->name;
+	if (ImGui::MenuItem("값 붙여넣기", nullptr, false, canPaste))
+	{
+		didModifyWorld |= PasteComponentFields(*typeInfo, *copiedComponent, component, PasteFields::All);
+	}
+	// 어느 머리글에서든 보인다. 함께 붙일 수 없는 타입(같은 타입, 부모나 자식 타입)이 이미 있으면 잠근다.
+	const ComponentTypeInfo* copiedType = copiedComponent.has_value() ? ComponentTypeRegistry::Get().FindByName(copiedComponent->typeName) : nullptr;
+	const bool canPasteAsNew = copiedType != nullptr && copiedType->create && !HasRelatedComponent(selected, *copiedType);
+	if (ImGui::MenuItem("새 컴포넌트로 붙여넣기", nullptr, false, canPasteAsNew))
+	{
+		pendingComponentChange = PendingComponentChange{ ComponentChangeKind::Add, selected.GetObjectID(), copiedType, *copiedComponent };
+	}
+	ImGui::Separator();
+
 	// 등록되지 않은 타입은 요청에 담을 타입 정보가 없고, Transform과 내부용 타입은 떼면 엔진 가정이나 저장이 깨진다.
 	const bool canRemove = typeInfo != nullptr && !typeInfo->display.isInternal && dynamic_cast<const TransformComponent*>(&component) == nullptr;
-	if (ImGui::MenuItem("Remove Component", nullptr, false, canRemove))
+	if (ImGui::MenuItem("컴포넌트 제거", nullptr, false, canRemove))
 	{
 		pendingComponentChange = PendingComponentChange{ ComponentChangeKind::Remove, selected.GetObjectID(), typeInfo };
 	}
@@ -458,7 +755,7 @@ void InspectorPanel::DrawAddComponentMenu(const GameObject& selected)
 	const float available = ImGui::GetContentRegionAvail().x;
 	ImGui::SetCursorPosX(ImGui::GetCursorPosX() + std::max(0.0f, (available - ButtonWidth) * 0.5f));
 	// Prefab 인스턴스 안쪽 객체에 붙인 컴포넌트는 Level 저장에서 인스턴스 항목의 addedComponents로 남는다.
-	if (ImGui::Button("Add Component", ImVec2(ButtonWidth, 0.0f)))
+	if (ImGui::Button("컴포넌트 추가", ImVec2(ButtonWidth, 0.0f)))
 	{
 		addComponentFilter.clear();
 		ImGui::OpenPopup(PopupName);
@@ -482,7 +779,7 @@ void InspectorPanel::DrawAddComponentMenu(const GameObject& selected)
 	// 열린 첫 프레임에 검색 칸으로 입력을 보내 바로 타이핑할 수 있게 한다.
 	if (ImGui::IsWindowAppearing()) { ImGui::SetKeyboardFocusHere(); }
 	ImGui::SetNextItemWidth(-FLT_MIN);
-	ImGui::InputTextWithHint("##Filter", "Search", &addComponentFilter);
+	ImGui::InputTextWithHint("##Filter", "검색", &addComponentFilter);
 
 	// 보여 줄 타입을 먼저 모아 목록 높이를 정한다.
 	std::vector<const ComponentTypeInfo*> types;
@@ -497,7 +794,7 @@ void InspectorPanel::DrawAddComponentMenu(const GameObject& selected)
 
 	if (types.empty())
 	{
-		ImGui::TextDisabled("No matching component");
+		ImGui::TextDisabled("검색 결과가 없습니다.");
 	}
 	else
 	{
@@ -514,6 +811,8 @@ void InspectorPanel::DrawAddComponentMenu(const GameObject& selected)
 					pendingComponentChange = PendingComponentChange{ ComponentChangeKind::Add, selected.GetObjectID(), type };
 					ImGui::CloseCurrentPopup();
 				}
+				// 회색으로 막힌 항목에도 뜬다. 설명 문자열에 %가 있어도 서식으로 읽지 않게 "%s"로 넘긴다.
+				if (!type->display.description.empty()) { ImGui::SetItemTooltip("%s", type->display.description.c_str()); }
 			}
 		}
 		// BeginChild는 반환값과 상관없이 EndChild로 닫는다.
@@ -522,13 +821,14 @@ void InspectorPanel::DrawAddComponentMenu(const GameObject& selected)
 	ImGui::EndPopup();
 }
 
-void InspectorPanel::DrawSkyLightBake(const Component& component)
+void InspectorPanel::DrawEnvironmentBake(const Component& component)
 {
-	const auto* skyLight = dynamic_cast<const SkyLightComponent*>(&component);
-	if (skyLight == nullptr) { return; }
+	// 구운 환경을 쓰는 두 타입에서 원본 큐브를 꺼낸다. 다른 타입이면 cubemap이 nullptr로 남는다.
+	std::shared_ptr<const TextureCube> cubemap;
+	if (const auto* skyLight = dynamic_cast<const SkyLightComponent*>(&component)) { cubemap = skyLight->GetCubemap(); }
+	else if (const auto* reflectionCapture = dynamic_cast<const ReflectionCaptureComponent*>(&component)) { cubemap = reflectionCapture->GetCubemap(); }
 
 	// 원본 큐브가 없거나 코드로 만든 큐브(경로 없음)면 구울 대상이 없다.
-	const std::shared_ptr<const TextureCube>& cubemap = skyLight->GetCubemap();
 	if (cubemap == nullptr || cubemap->GetPath().empty()) { return; }
 	const std::string& sourceAssetPath = cubemap->GetPath();
 
@@ -551,14 +851,14 @@ void InspectorPanel::DrawSkyLightBake(const Component& component)
 		bakedEnvironmentCheck = { sourceAssetPath, sourceWriteTime, bakedWriteTime, CheckBakedEnvironmentFile(sourceAssetPath) };
 	}
 
-	const char* statusText = "IBL: Source not found";
+	const char* statusText = "IBL: 원본을 찾을 수 없음";
 	if (bakedEnvironmentCheck.status.has_value())
 	{
 		switch (*bakedEnvironmentCheck.status)
 		{
-		case BakedEnvironmentFileStatus::Missing: statusText = "IBL: Not baked"; break;
-		case BakedEnvironmentFileStatus::Stale: statusText = "IBL: Out of date"; break;
-		case BakedEnvironmentFileStatus::UpToDate: statusText = "IBL: Up to date"; break;
+		case BakedEnvironmentFileStatus::Missing: statusText = "IBL: 베이크 필요"; break;
+		case BakedEnvironmentFileStatus::Stale: statusText = "IBL: 다시 베이크 필요"; break;
+		case BakedEnvironmentFileStatus::UpToDate: statusText = "IBL: 최신 상태"; break;
 		}
 	}
 	ImGui::TextUnformatted(statusText);
@@ -566,7 +866,7 @@ void InspectorPanel::DrawSkyLightBake(const Component& component)
 	// 원본을 읽지 못하면 구울 수 없으므로 버튼을 잠근다.
 	ImGui::SameLine();
 	ImGui::BeginDisabled(!bakedEnvironmentCheck.status.has_value());
-	if (ImGui::Button("Bake"))
+	if (ImGui::Button("베이크"))
 	{
 		// 끝날 때까지 에디터가 멈춘다. 성공과 실패 모두 다음 프레임에 상태를 다시 확인하게 기억을 비운다.
 		BakeEnvironmentFile(sourceAssetPath);

@@ -2,11 +2,11 @@
 
 #include "Animation/AnimationClip.h"
 #include "Asset.h"
-#include "GLTF/GLTFLoader.h"
+#include "Core/Math/Vector3.h"
+#include "GLTF/GLTFSceneNode.h"
 
 #include <compare>
 #include <cstdint>
-#include <filesystem>
 #include <map>
 #include <memory>
 #include <string>
@@ -21,6 +21,7 @@ class BakedEnvironment;
 class Font;
 class Material;
 struct Prefab;
+struct Skin;
 class StaticMesh;
 class Texture2D;
 class TextureCube;
@@ -107,16 +108,14 @@ public:
 	 */
 	[[nodiscard]] std::shared_ptr<const Material> LoadMaterial(std::string_view path);
 
-private:
 	/**
-	 * glTF 재질 설명으로 path 경로의 Material을 만든다. 색 텍스처(sRGB), 노멀 텍스처와 ORM 텍스처(선형)는 modelDirectory(저장소 루트 기준 모델 폴더) 기준으로 불러온다.
-	 * 차폐의 R과 금속성-거칠기의 G, B를 ORM으로 합성하며, 없는 입력의 채널은 1로 채운다.
-	 * 두 입력이 모두 없으면 ORM 텍스처 없이 계수만 사용한다.
-	 * 색, 노멀 또는 ORM 준비에 실패하면 nullptr를 반환한다. ORM 입력 이미지의 크기는 같아야 한다.
-	 * 발광 계수가 0이 아니면 발광 텍스처를 준비한다. 실패하면 경고하고 발광 텍스처를 비워 둔다.
+	 * 재질 파일을 다시 읽어, 이미 불러온 재질이면 같은 객체의 값만 바꾸고 그 객체를 돌려준다. 쥔 곳은 다시 지정하지 않아도 된다.
+	 * 메인 스레드에서 프레임 사이에 부른다. 아직 불러오지 않았으면 처음 불러온다.
+	 * 다시 읽지 못하면 로그를 남기고 값을 바꾸지 않은 채 nullptr를 반환한다.
 	 */
-	std::shared_ptr<const Material> CreateMaterial(const GLTFModelMaterial& source, const std::filesystem::path& modelDirectory, std::string path);
+	std::shared_ptr<const Material> ReloadMaterialFile(std::string_view relativePath);
 
+private:
 	/**
 	 * 재질 파일(.material.json)로 재질을 만든다. 같은 파일은 처음 만든 객체를 돌려준다.
 	 * 이름이 .material.json으로 끝나지 않거나, 파일이 틀렸거나, base가 모델 재질이 아니거나, base나 텍스처를 불러오지 못하면 로그를 남기고 nullptr를 반환한다.
@@ -124,8 +123,8 @@ private:
 	std::shared_ptr<const Material> LoadMaterialFile(std::string_view relativePath);
 
 	std::unordered_map<std::string, std::shared_ptr<const Model>> models;
-	// 재질 파일의 캐시 키에서 그 파일로 만든 재질로 가는 캐시다.
-	std::unordered_map<std::string, std::shared_ptr<const Material>> materialFiles;
+	// 재질 파일의 캐시 키에서 그 파일로 만든 재질로 가는 캐시다. ReloadMaterialFile이 값을 바꾸므로 const가 아니다.
+	std::unordered_map<std::string, std::shared_ptr<Material>> materialFiles;
 
 	// 텍스처
 public:

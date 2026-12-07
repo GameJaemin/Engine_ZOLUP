@@ -5,6 +5,7 @@
 #include "Core/Log.h"
 #include "Core/Math/Transform.h"
 #include "GameObject.h"
+#include "Renderer/RenderScene.h"
 
 #include <algorithm>
 #include <cassert>
@@ -21,7 +22,10 @@ namespace
 	constexpr int MaxObjectIDGenerateAttempts = 8;
 }
 
-World::World() = default;
+World::World()
+	: renderScene(std::make_unique<RenderScene>())
+{
+}
 World::~World()
 {
 	// 플레이 중에 파괴되어도 BeginPlay를 받은 객체가 EndPlay를 받게 한다. ID 조회가 되도록 인덱스를 비우기 전에 부른다.
@@ -45,7 +49,7 @@ void World::ReleaseInput()
 
 RenderScene& World::GetRenderScene()
 {
-	return renderScene;
+	return *renderScene;
 }
 
 JoltPhysicsScene& World::GetPhysicsScene()

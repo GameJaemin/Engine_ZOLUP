@@ -109,28 +109,63 @@ struct SceneSnapshot
 	std::vector<GameObjectSnapshot> objects;
 	// 활성 카메라를 가진 객체다. 무효면 활성 카메라가 없다.
 	ObjectID activeCameraObjectID;
+	// World의 Hierarchy 폴더 목록이다. 객체가 없는 빈 폴더도 담긴다.
+	std::vector<std::string> folderPaths;
 };
 
 /**
- * 삭제 예정이 아닌 객체를 컴포넌트 속성 표로 담는다.
+ * 삭제 예정이 아닌 객체를 컴포넌트 속성 표로 담고, Hierarchy 폴더 목록도 함께 담는다.
  * 파생 GameObject, 등록되지 않았거나 만들 수 없거나 저장되는 속성이 없는 컴포넌트, 같은 타입 컴포넌트 중복,
  * 다른 World나 등록되지 않은 객체 또는 스냅샷 밖을 가리키는 컴포넌트 참조가 있으면 로그를 남기고 nullopt를 반환한다.
  */
 [[nodiscard]] std::optional<SceneSnapshot> CaptureWorld(const World& world);
 
+/** RestoreGameObjects가 복원하는 객체의 컴포넌트 참조로 가리킬 수 있는 범위다. */
+enum class SnapshotReferenceScope
+{
+	// 이번에 만드는 객체만 가리킬 수 있다. 밖을 가리키는 참조가 있으면 실패한다.
+	RestoredObjects,
+	// world에 이미 있던 객체도 가리킬 수 있다. 가리키는 객체나 컴포넌트가 world에 없으면 실패한다.
+	World,
+};
+
 /**
  * objects를 world에 만든다. 객체마다 담긴 ObjectID로 등록하므로 world에 같은 ID가 없어야 하며, world가 비어 있지 않아도 된다.
- * 계층, 컴포넌트, 컴포넌트 참조 순서로 복원하고, 참조는 objects 안의 객체를 가리켜야 한다.
+ * 계층, 컴포넌트, 컴포넌트 참조 순서로 복원하고, 참조가 가리킬 수 있는 범위는 referenceScope가 정한다.
  * 성공하면 만든 객체를 objects 순서대로 outCreatedObjects에 담는다.
  * 실패하면 로그를 남기고 이번에 만든 객체만 삭제 예정으로 표시한 뒤 false를 반환한다. 실제 삭제는 World의 삭제 처리 때 일어난다.
  */
-bool RestoreGameObjects(const std::vector<GameObjectSnapshot>& objects, World& world, std::vector<GameObject*>& outCreatedObjects);
+bool RestoreGameObjects(const std::vector<GameObjectSnapshot>& objects, World& world, SnapshotReferenceScope referenceScope, std::vector<GameObject*>& outCreatedObjects);
 
 /**
  * objects의 객체 ID, 자식 목록, 컴포넌트 참조 안의 ID를 newIDs 짝 표대로 바꾼다.
  * 짝 표에 없는 ID(무효 ID나 objects 밖을 가리키는 ID)는 그대로 둔다.
  */
 void ReplaceObjectIDs(std::vector<GameObjectSnapshot>& objects, const std::unordered_map<ObjectID, ObjectID>& newIDs);
+
+/** CopyGameObjects의 결과다. ID는 복사할 때의 것이라 World에 만들기 전에 새 ID로 바꿔야 한다. */
+struct GameObjectCopy
+{
+	// 맨 위 객체 하나와 복사할 때의 부모다.
+	struct Root
+	{
+		ObjectID objectID;
+		// 무효 ID면 루트 객체였다.
+		ObjectID parentObjectID;
+	};
+
+	// 맨 위 객체와 그 자손이다. snapshot의 순서를 따르며 Prefab 인스턴스는 펼친 상태 그대로다.
+	std::vector<GameObjectSnapshot> objects;
+	// snapshot의 순서를 따른다.
+	std::vector<Root> roots;
+};
+
+/**
+ * snapshot에서 rootIDs 객체와 그 자손을 복사한다. snapshot은 바꾸지 않는다.
+ * rootIDs 중 다른 rootIDs 객체의 자손은 그 객체와 함께 복사되므로 맨 위 객체로 세지 않는다.
+ * rootIDs가 비었거나 snapshot에 없는 ID가 있으면 로그를 남기고 nullopt를 반환한다.
+ */
+std::optional<GameObjectCopy> CopyGameObjects(const SceneSnapshot& snapshot, const std::vector<ObjectID>& rootIDs);
 
 /**
  * snapshot 안 모든 컴포넌트 참조가 snapshot 안 객체의 해당 타입 컴포넌트를 가리키면 true를 반환한다.
@@ -140,7 +175,8 @@ bool ValidateSnapshotReferences(const SceneSnapshot& snapshot);
 
 /**
  * 객체가 없는 World에 ObjectID를 유지해 복원한다. 컴포넌트 참조 속성은 모든 컴포넌트를 붙인 뒤 연결한다.
- * 실패하면 로그를 남기고, 이번에 만든 객체를 모두 지워 빈 World로 되돌린 뒤 false를 반환한다.
+ * 성공하면 World의 Hierarchy 폴더 목록을 snapshot의 목록으로 바꾼다.
+ * 실패하면 로그를 남기고, 이번에 만든 객체를 모두 지워 빈 World로 되돌린 뒤 false를 반환한다. 폴더 목록은 바꾸지 않는다.
  * 실패 정리에서 삭제를 바로 처리하므로 그 World의 객체 목록을 순회하는 중에는 호출하지 않는다.
  */
 [[nodiscard]] bool RestoreWorld(const SceneSnapshot& snapshot, World& world);

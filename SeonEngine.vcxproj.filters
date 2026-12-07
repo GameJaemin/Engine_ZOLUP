@@ -100,6 +100,9 @@
     <ClCompile Include="Editor\Source\UnsavedChangesDialog.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
+    <ClCompile Include="Editor\Source\EditorUndoHistory.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
     <ClCompile Include="Editor\Source\EditorCamera.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
@@ -107,6 +110,9 @@
       <Filter>Editor\Source</Filter>
     </ClCompile>
     <ClCompile Include="Editor\Source\EditorSelection.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Editor\Source\EditorVisibility.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
     <ClCompile Include="Editor\Source\EnvironmentBake.cpp">
@@ -119,6 +125,12 @@
       <Filter>Editor\Source</Filter>
     </ClCompile>
     <ClCompile Include="Editor\Source\LightGizmo.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Editor\Source\GizmoDrawing.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Editor\Source\ColliderGizmo.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
     <ClCompile Include="Editor\Source\EditorViewport.cpp">
@@ -134,6 +146,9 @@
       <Filter>Editor\Source\Panels</Filter>
     </ClCompile>
     <ClCompile Include="Editor\Source\Panels\InspectorPanel.cpp">
+      <Filter>Editor\Source\Panels</Filter>
+    </ClCompile>
+    <ClCompile Include="Editor\Source\Panels\StatsPanel.cpp">
       <Filter>Editor\Source\Panels</Filter>
     </ClCompile>
     <ClCompile Include="Editor\Source\Panels\ViewportPanel.cpp">
@@ -232,6 +247,9 @@
     <ClCompile Include="Engine\Source\UI\ImageWidget.cpp">
       <Filter>Engine\Source\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Physics\CollisionProfile.cpp">
+      <Filter>Engine\Source\Physics</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Physics\JoltBroadPhaseLayers.cpp">
       <Filter>Engine\Source\Physics</Filter>
     </ClCompile>
@@ -277,6 +295,9 @@
     <ClCompile Include="Engine\Source\Renderer\TextureRenderTarget2D.cpp">
       <Filter>Engine\Source\Renderer</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Renderer\WidgetRenderer.cpp">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Renderer\MaterialFile.cpp">
       <Filter>Engine\Source\Renderer</Filter>
     </ClCompile>
@@ -290,6 +311,15 @@
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Component\BoxColliderComponent.cpp">
+      <Filter>Engine\Source\Component</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Component\ColliderComponent.cpp">
+      <Filter>Engine\Source\Component</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Component\CapsuleColliderComponent.cpp">
+      <Filter>Engine\Source\Component</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Component\KinematicCapsuleComponent.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Component\CameraComponent.cpp">
@@ -326,6 +356,9 @@
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Component\SkyboxComponent.cpp">
+      <Filter>Engine\Source\Component</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Component\ReflectionCaptureComponent.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Component\SkyLightComponent.cpp">
@@ -450,6 +483,9 @@
     <ClInclude Include="Editor\Source\UnsavedChangesDialog.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
+    <ClInclude Include="Editor\Source\EditorUndoHistory.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
     <ClInclude Include="Editor\Source\EditorCamera.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
@@ -457,6 +493,9 @@
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\EditorSelection.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\EditorVisibility.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\EnvironmentBake.h">
@@ -469,6 +508,12 @@
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\LightGizmo.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\GizmoDrawing.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\ColliderGizmo.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\EditorViewport.h">
@@ -484,6 +529,9 @@
       <Filter>Editor\Source\Panels</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\Panels\InspectorPanel.h">
+      <Filter>Editor\Source\Panels</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\Panels\StatsPanel.h">
       <Filter>Editor\Source\Panels</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\Panels\ViewportPanel.h">
@@ -534,6 +582,9 @@
     <ClInclude Include="Engine\Source\Audio\SoundPlayOptions.h">
       <Filter>Engine\Source\Audio</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\Audio\SoundAttenuation.h">
+      <Filter>Engine\Source\Audio</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\UI\CanvasPanel.h">
       <Filter>Engine\Source\UI</Filter>
     </ClInclude>
@@ -566,6 +617,24 @@
     </ClInclude>
     <ClInclude Include="Engine\Source\UI\ImageWidget.h">
       <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Physics\CollisionChannel.h">
+      <Filter>Engine\Source\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Physics\CollisionProfile.h">
+      <Filter>Engine\Source\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Physics\OverlapInfo.h">
+      <Filter>Engine\Source\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Physics\HitInfo.h">
+      <Filter>Engine\Source\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Physics\RaycastHit.h">
+      <Filter>Engine\Source\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Physics\OverlapResult.h">
+      <Filter>Engine\Source\Physics</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Physics\JoltBroadPhaseLayers.h">
       <Filter>Engine\Source\Physics</Filter>
@@ -627,6 +696,12 @@
     <ClInclude Include="Engine\Source\Renderer\PostProcessPasses.h">
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\Renderer\WidgetRenderer.h">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\WindowMode.h">
+      <Filter>Engine\Source</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\WindowsApplication.h">
       <Filter>Engine\Source</Filter>
     </ClInclude>
@@ -649,6 +724,15 @@
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Component\BoxColliderComponent.h">
+      <Filter>Engine\Source\Component</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Component\ColliderComponent.h">
+      <Filter>Engine\Source\Component</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Component\CapsuleColliderComponent.h">
+      <Filter>Engine\Source\Component</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Component\KinematicCapsuleComponent.h">
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Component\CameraComponent.h">
@@ -685,6 +769,9 @@
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Component\SkyboxComponent.h">
+      <Filter>Engine\Source\Component</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Component\ReflectionCaptureComponent.h">
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Component\SkyLightComponent.h">
@@ -775,6 +862,9 @@
       <Filter>Engine\Source\GLTF</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\GLTF\GLTFLoader.h">
+      <Filter>Engine\Source\GLTF</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\GLTF\GLTFSceneNode.h">
       <Filter>Engine\Source\GLTF</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Scene\LevelFile.h">
@@ -1065,7 +1155,9 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\BabyDollV4.cpp"><Filter>Game</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\BabyDollApplication.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\BabyDollV4.h"><Filter>Game</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\BabyDollApplication.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\ContextWorld.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\BabyDollNet.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
@@ -1073,12 +1165,9 @@
     <ClCompile Include="Game\Source\BabyDoll\BabyDollOnline.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\BabyDollOnline.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\ContentScene.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClInclude Include="Game\Source\BabyDoll\ContentSceneEditor.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\ContentSceneTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClInclude Include="Game\Source\BabyDoll\ContentSceneIntegrationTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\ContentScene.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\ContentSceneRuntime.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\ContentSceneEditor.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\BabyDollHud.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\GameplaySpace.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\GameplaySpace.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
@@ -1123,6 +1212,11 @@
     <ClInclude Include="Game\Source\BabyDoll\LayerNavigation.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\ObjectSoundComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\ObjectSoundComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\PrototypeMapComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\ContentSceneState.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClInclude Include="Game\Source\BabyDoll\PrototypeMapComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClInclude Include="Game\Source\BabyDoll\PrototypeMapViewport.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClInclude Include="Game\Source\BabyDoll\PrototypeMapTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\ChapterContent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\ChapterSave.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\CheckpointIO.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>

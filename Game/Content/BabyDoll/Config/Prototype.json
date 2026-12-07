@@ -1,5 +1,4 @@
 {
-  "sceneFile": "Gallery.scene.json",
   "maxSpeed": 680,
   "minimumWalkSpeed": 200,
   "dollStrideLength": 135,

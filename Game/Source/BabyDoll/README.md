@@ -1,333 +1,199 @@
-# BabyDoll 프로토타입: 코드와 플레이 흐름 보고서
+# BabyDoll 프로토타입
 
-현재 확정 기능 구현은 하단의 **확정 기능 확장: 특수 이동·양손·다층·저장** 절을 기준으로 한다. 초기 개선 내역과 검사 개수는 작업 당시의 이력이다.
+최신 에디터에서 `Game/Content/Maps/Map_Prototype.level.json`을 열고 Play로 실행한다. 기본 실행도 에디터를 연다. 구형 `--contents` 장면, Gallery 데이터, 전용 콘텐츠 편집기와 변환 도구는 제거했다.
 
-2026-11-26 엔진 업데이트 기준. 이번 탈출 프로토타입 작업은 Game 코드와 게임 설정/문서만 변경했다. Engine/Renderer/Editor, 프로젝트 파일, 기획 원본 PDF/XLSX는 수정하지 않았다. 이 문서는 구현 보고서이며 원본 기획의 변경안이 아니다.
+- [실행·편집·LAN·검증 명령](../../../Docs/MapPrototype.md)
+- [v4 규칙과 에디터 도움 설정](../../../Docs/BabyDollV4Prototype.md)
+- [빌드 설정](../../../Docs/BuildSetup.md)
 
-검증: Debug x64(v143 14.44, PDB 포함) 빌드 성공. BabyDoll 74개와 ThirdPerson 14개 검사 통과. 문 표면/가장자리 접근, 추격 중 열쇠 사용, 다른 벽에 의한 가림도 검사한다. 탈출 경로 검사는 실제 교대 발 입력과 PlayerMoveComponent 충돌을 사용하며, 전시대/테이블/칸막이/잠긴 문이 포함된 배치에서 키 획득 → 귀환 → 문 개방 → 클리어를 검사한다. 잠긴 문 상태의 괴물 순찰, 포효 중 단발 소리 기억, 원격 테이블 파괴 방지, 파괴 후 막힌 출구도 회귀 검사한다. 실제 창에서는 시작 화면과 목표/조작 안내의 렌더링을 확인했다. 사람의 협동 완주와 난이도/재미 평가는 별도 플레이 테스트가 필요하다.
+`PrototypeMapComponent`는 에디터가 소유하는 Play World에 게임을 준비한다. `PrototypePlacementComponent`의 설정과 기본 Transform / Mesh / Material / Light 계층을 적용한다. `BabyDollApplication`, ContentSceneRuntime 및 게임 컴포넌트는 네이티브 맵이 사용하는 게임 규칙·조립·판정을 담당한다. 별도 콘텐츠 에디터나 독립 게임 World는 생성하지 않는다. 네이티브 맵에 없는 기본 배치는 비활성화한다.
 
-## 이번 개선
+v4는 1F/B1F 진행, 랜덤 열쇠·문, 특수 이동과 숨기, 사물 소리, 스티치 AI, 소지품·소모품, 체크포인트, CCTV, 심박·입력 도움을 지원한다. 도움 방식 A/B/C는 에디터에서 설정하며 기본값은 A다. 근접 조명·Jolt 프랍·게임 오디오와 공용 캐릭터 설정도 유지한다.
 
-- 시작부터 클리어까지 이어지는 한 층 탈출 구간이다. 전시홀 입구 → 북쪽 금색 기둥 사이로 창고 진입 → 황동 열쇠 획득 → 전시홀로 귀환 → 남동쪽 빨간 문 해제 → 초록 탈출 표식 도달 → 결과 화면/다시 플레이 순서다. 이 배치는 프로토타입용이며 원안의 2층 엘리베이터 챕터를 대체 확정하지 않는다.
-- 기본 모드는 협동 S(왼발) / 마침표(오른발)다. 개발용 Single player에서는 S/D를 쓴다. 양쪽 모두 동일한 이동 규칙이며 키 반복을 걸음에서 제외한다. T(솔로 우클릭)는 열쇠 획득, 출구 해제, 숨기/나오기에 사용한다.
-- 잡히면 1.6초 후 입구 체크포인트로 돌아온다. 열쇠/문/테이블 수명과 잔해/괴물/심박/물리 상자는 시작 상태로 함께 초기화한다. 중간 체크포인트나 디스크 저장은 제공하지 않는다. 총 플레이 시간과 잡힌 횟수는 완주 결과에 표시한다.
-- 청각 판정은 기존 게임 로직을 유지한다. 실제 음원 재생은 연결하지 않는다. 실수 소리 알림, 소리 링, 심박, 위협 상태, 조명, CCTV가 시각 단서다. 목표 거리/방향을 표시하며 키와 열린 출구는 월드의 금색/초록색 표식으로 찾는다.
-- 일반 포효/테이블 파괴 중 들은 소리는 기억해 종료 후 평가한다. 접근할 수 없는 숨기 지점의 수색 시간 초과는 의심으로 전환하며, 테이블 파괴는 가까이에서 정해진 관찰 시간을 채웠을 때만 시작한다. 파괴 후 출구가 모두 막혀도 Hidden 보호가 남지 않으며 안전한 착지가 전혀 없으면 체크포인트로 복귀한다.
-- 추격 시 엔진 SceneCapture2D로 CCTV를 켜고, 추격 종료 후 5초 유지한다. 거리에 따른 구도, 부드러운 추적, 저채도, REC/스캔라인을 적용했다. 벽에 가까우면 측면 구도를 찾고 실제 카메라 거리로 FOV를 계산한다. 종료 시 캡처 객체를 제거해 추가 렌더링을 중단한다.
-- 전등 9개에 근접 조명 컴포넌트를 부착했다. 몬스터가 수평 15m 안에 들어오면 0.6초 깜빡인 뒤 꺼지고, 범위를 벗어나면 즉시 복구한다. 한 층 테스트룸 규칙이다. Ambient/Directional은 남아 있어 완전 암전은 아니다.
-- 바닥·벽·전시대·테이블에 엔진 박스 콜라이더를, 상자 3개에 Jolt 강체를 연결했다. 상자의 낙하·회전·정착 결과를 게임 이동/카메라 장애물 AABB에도 반영한다. 테이블 파괴 시 상판과 다리 콜라이더를 함께 제거하고 리셋 시 복구한다.
-- 엔진 물리 씬의 최대 64바디 제한에 맞춰 바닥 타일 99개를 연속된 물리 바닥 하나로 합쳤다. 외형은 타일을 유지한다.
-- 새 조명 타입과 편집 필드를 등록했다. 기본 물리 객체와 이 조명을 엔진 스냅샷으로 복제하는 검사도 추가했다. 전체 게임 저장은 아직 완성하지 않았다.
+LAN은 호스트가 게임을 계산하고 참가자에게 v4 진행·사물·물리·카메라 상태와 소리 이벤트를 전송한다. 참가자는 상태 해시를 회신하며 호스트와 다른 맵·설정·빌드는 거절한다. 구형 LAN 입력 재실행은 사용하지 않는다. 두 PC에서 같은 맵을 Play하고 Controls / Settings의 Online co-op으로 연결한다. 호스트 입력은 S / T, 참가자 입력은 S 또는 Period / 마우스 시야다.
 
-## 실행과 기능별 확인
+게임 자료는 `Game/Content/BabyDoll`의 Config, Geometry, Materials, Audio, 캐릭터와 셰이더를 사용한다. 맵 배치는 `Game/Content/Maps/Map_Prototype.level.json`만 읽으며 구형 Gallery 파일에 의존하지 않는다. 캐릭터·음원 출처는 각 에셋의 Source 문서와 저장소 라이선스 자료를 확인한다.
 
-Visual Studio에서 F5를 누르면 기본 인자 `--editor`로 범용 에디터가 열린다. BabyDoll 씬 편집기를 열려면 디버깅 명령 인수에 `--babydoll-editor`를 지정한다. [Visual Studio 실행 설정](../../../Docs/BuildSetup.md#visual-studio에서-실행)
+검사: `--babydoll-test`, `--prototype-map-test`, `--prototype-map-net-test`, `--lv01-editor-play-test`. 오디오 미리듣기는 `--babydoll-audio-test`를 사용한다. 네이티브 맵 검사는 실제 에디터 Play World와 렌더 출력을 사용한다. 상세 명령과 검증 범위는 맵 안내를 참고한다.
 
-`Binaries/v143/x64/Debug/SeonEngine.exe`를 인자 없이 실행하면 BabyDoll 시작 화면이 열린다. `Single player (S / D)` 또는 `Co-op (S / period)`을 선택한 뒤 `Begin escape`를 누른다. `Esc`로 일시정지하거나 재개할 수 있고, 완주 화면에서 `Play again`을 누르면 새 판이 시작된다.
+## 문서 기반 LV01 / LV02 (rulesVersion 5)
 
-모델 미리보기는 `Developer tools`에서 `Model preview`를 선택하면 열린다. WASD 이동, 무적 및 AI 끄기 옵션도 `Developer tools`에 있다. Bistro 데모는 `--third-person`, BabyDoll 자동 검사는 `--babydoll-test`로 실행한다.
+Play 전 편집 화면에는 `Editor graybox lighting (off in Play)`의 주변광·방향광과 벽/바닥/문/가구별 회색 재질을 사용한다. 이 Game 컴포넌트는 Play 복사본에서 편집 조명만 끄며 Stop 후 원래 편집 조명은 유지된다. 조명은 해당 오브젝트의 Light 컴포넌트, 회색 값은 `LevelDesign/Graybox*.material.json`에서 수정한다.
 
-```powershell
-./Tools/AssetPipeline/BuildBabyDoll.ps1
-./Binaries/v143/x64/Debug/SeonEngine.exe --babydoll-test
-./Binaries/v143/x64/Debug/SeonEngine.exe
+시작 조작: 에디터 Play → `Begin escape`(또는 Game 화면 클릭) → 약 9초 인트로가 끝나면 `S → . → S → .`를 번갈아 눌러 걷는다. 기본 협동 모드에서 `WASD`나 키를 계속 누르는 동작은 보행이 아니다. 한 명이 시험할 때는 `Single player (S / D)`를 선택하고 S와 D를 번갈아 누른다. 상호작용은 협동 모드 T, 싱글 모드 마우스 오른쪽 버튼이다. 마우스 시야를 따라 이동하며 시작방 오른쪽 벽 뒤편의 열린 커튼으로 나간다. 시작 방향도 커튼 너머를 향하도록 맞췄고 화면에 다음 발 키·인트로 대기·커튼 방향을 표시한다.
+
+현재 `Map_Prototype.level.json`에는 제공받은 두 levelmap의 방, 바닥, 벽과 문 개구부, 가구, 은신처, 소모품, 패널 위치를 가져왔다. 1층 기획서와 B1F 상세 기획서를 기준으로 TRG01_01~13, TRG02_01~11의 진행을 연결한다. source levelmap의 원본 사본과 가져오기 결과는 `Game/Content/BabyDoll/LevelDesign`에 보관한다. 원본 PDF/HTML을 수정하거나 실행 스크립트로 취급하지 않는다.
+
+1층은 창고 인트로 → 포토존/방송 → 팸플릿과 엘리베이터 등장 → 라디오 공격 → 화장실 추격/문 닫기 분기와 10회 두드리기 → 캐비닛 통로 → 유리 소리/바리케이드와 지정 테이블 파괴 → 태엽 병아리 → 직원실 내부 레버/감금 → 임시 카드 사용/계단 순서다. 튜토리얼 테이블은 왼쪽에서 들어가 오른쪽으로 나온다.
+
+B1F는 상부 복도/화물 엘리베이터 → 하행 벨트 → 하부 창고 → 커넥터로 시설 전원 복구 → 보안실 마스터 카드/원격 셔터 → 크리처 감금 → 발전기 마우스 추적+타이밍 5회 → 화물 전원 → 5가닥 배선/발 입력 → 상행 벨트의 경고등 5개/크리처 탑승 → 엘리베이터의 머리 절단/하강 → 창고 조명과 다수 크리처 공개 순서다. 시설 전원과 화물 전원, 일회용 임시 카드와 손을 차지하지 않는 마스터 카드 권한은 별도 상태다.
+
+### 기획 편집
+
+에디터에서 맵을 열고 **Play를 멈춘 상태**에서 배치 루트를 선택한다. 이벤트 이름은 `TRG01_*`, `TRG02_*`이고, 얇은 사각형 자식 메시가 편집 화면에 범위를 표시한다. Play에서는 해당 자식을 포함한 트리거 루트만 숨긴다. Transform 위치/회전/Scale로 영역을 조절한다. `PrototypePlacementComponent.halfExtents`는 로컬 기준 **반 크기(cm)**다. Scale을 바꾸면 범위 표시도 함께 변하며, halfExtents만 바꾸면 표시 자식 크기도 함께 조절해야 한다. 이벤트 데이터는 배치 컴포넌트에 저장된다.
+
+| 필드 | 편집 의미 |
+| --- | --- |
+| `designID` | 이벤트·카메라·사물 참조용 고유 ID. 표시 이름과 독립적이며 기존 ID를 유지한다. |
+| `role` / `behavior` | 사물 역할 / 기존 은신·문·소모품·유리 소리 등의 컴포넌트 선택. `Mechanism`은 게임 전용 패널/권한 처리를 선택한다. |
+| `triggerEvent` / `triggerTarget` | `start`, `enter`, `readClose`, `close`, `signal` / 발신 사물 ID 또는 신호 이름. |
+| `triggerCondition` | 쉼표로 AND 결합. `!flag`는 부정, `chasing`은 추격 중, `monsterInside:roomID`는 실제 방 안 검사. 일반 문은 초기 상태인 `열림`, `닫힘`, `잠김`을 저장한다. |
+| `triggerActions` / `triggerOnce` | 줄마다 명령 하나 / 재발동 허용 여부. `say\|문장`, `objective\|문장`, `flag\|이름\|1`, `wait\|초`, `shot\|대상ID\|초\|자막`, `spawn\|ID`, `move\|ID`, `attack\|ID`, `break\|ID`, `patrol\|ID,ID`, `noise\|ID\|반경`, `heart\|max`, `heart\|normal`, `checkpoint`, `chapter\|2`, `stage\|번호`, `roar`, `clear`를 사용한다. 이동은 실제 도착까지 후속 명령을 기다린다. |
+| `mechanismSeconds` / `mechanismRadius` | 배선 퍼즐 제한 시간, 유인 장난감 지속 시간 / 소리 반경. |
+| `entryPoint` / `hidePoint` / `exitPoint` | 루트 로컬 좌표의 상호작용·은신·탈출 위치. 방향 제한은 `hidingEntrySideOnly`와 `hidingExitMask`로 설정한다. 마스크 비트는 exitPoint 방향부터 시계 방향으로 1/2/4/8이다. |
+| `collision` / `collisionOffset` | 아트와 독립적인 충돌 활성 여부 / 로컬 중심 보정. |
+
+자막에 `|`나 줄바꿈을 삽입하면 명령 구분자로 해석되므로 사용하지 않는다. 중복 designID, 없는 대상, 알 수 없는 명령은 Play 초기화에서 오류로 검출한다. 인트로/벨트/엔딩 이동 및 문·패널의 의미는 게임 코드가 제공하고, 위치와 영역, 순서, 대기·카메라 시간은 맵 데이터로 조절한다. 새 상호작용 종류를 추가할 때만 게임 코드가 필요하다.
+
+공통 수치는 `Game/Content/BabyDoll/LevelDesign/Rules.json`에서 변경한다. 달리기/최소 보행, 층별 배회·추격 속도, 크리처 충돌 반지름, 경로 격자 간격, 유인 장난감 속도, 벨트 속도, 경보 간격, 셔터 파괴 시간, 두드리기 횟수·간격, 구간 사망 도움 기준, 카메라 거리·어깨 오프셋을 제공한다. 수치는 유한한 양수여야 한다. LAN은 맵과 수치가 같은지 검사하므로 두 PC에 같은 콘텐츠를 배포한다.
+
+### 아트 교체
+
+벽/가구/배경의 배치 루트와 `PrototypePlacementComponent`, `designID`는 유지하고 **`Art (replaceable)` 자식**의 Mesh/Material을 교체한다. 메시 위치·회전·크기는 자식 Transform에서 맞춘다. 바닥의 실제 보행 높이와 사물 충돌은 루트 데이터로 유지된다. 새 배경은 이 루트 아래 일반 시각용 자식으로 추가할 수 있다. 유리·발전기·패널·벨트/경고등·군중·잘린 머리도 같은 방식으로 교체한다.
+
+대안으로 배치의 `visualAsset`에 프로젝트 상대 모델/프리팹 경로를 지정하고 `visualTransform`을 맞춘다. 이 슬롯을 사용하면 Play 조립에서 임시 자식 복사를 건너뛴다. 게임 캐릭터는 기존 공용 캐릭터 설정과 애니메이션 바인딩을 재사용한다. 배경 메시를 붙였다고 게임 충돌이 자동으로 변경되지는 않으므로 실제 아트에 맞춰 halfExtents/문 개구부도 검토한다.
+
+### 기준·임시 결정
+
+- 원본은 2D cm 좌표다. 1층 엔진 좌표는 현재 `(1.35*(sourceX-1450), 높이, 1.35*(750-sourceY))`, B1F는 `(sourceX+200, 높이, -650-sourceY)`다. B1F 상부 -640 / 하부 -1280, 최종 창고 -1800은 3D 연결을 위한 편집 가능한 프로토타입 높이다.
+- 문 개구부를 원본 치수로 유지하고 크리처 내비게이션 반지름을 28cm로 조정했다. 최종 아트의 폭이 확정되면 이 값과 통과 판정을 함께 재검토한다. 낮은 캐비닛은 크리처 통과를 막는다.
+- 플레이어 충돌 반지름은 원본의 좁은 가구 사이에서 접선에 걸리지 않도록 28cm다. `playerRadius`, `investigate1`(160), `investigate2`(320)를 Rules에서 조절한다. 조사 속도에 구형 600cm/s가 섞이지 않도록 층별로 적용한다. 지하 크리처 순찰은 원본 `patrol_hall`의 6개 노드를 `patrol2` 배치로 가져왔다.
+- 실제 입력 검사에서 세면대·패널과 겹치던 남자화장실/진열대 창고 통로 끝점, 벽 뒤에 있던 배선 패널 상호작용점, 상자 계단 뒤에 있던 벨트 상행 탑승점을 보정했다. 루트 가구와 벽의 원본 위치는 유지하며, `entryPoint`/`exitPoint`를 편집하면 된다.
+- 1층 유리 세 영역은 원본의 세 위치와 크기를 기준으로 삼고, 현재 공간 보정 비율을 함께 적용했다. 어느 것을 처음 밟아도 공통 TRG01_08 돌파가 한 번만 발동하고, 이후에는 해당 위치의 강제 소음을 낸다. 바닥에 교체 가능한 임시 유리 조각을 배치했다. B1F 유리 5개는 기존 소리 동작을 재사용한다.
+- 1층 첫 튜토리얼 테이블과 진열장 한 개는 원본 배치에서 진입·출구와 전시실 통로가 겹쳐 이동이 끊기는 문제를 보정했다. 크기를 유지하고 가독성 보정 전 기준점은 (-315,45,500), (200,90,330)이며 현재 맵은 X/Z에 1.35를 곱한 위치다. 양쪽 튜토리얼 테이블은 왼쪽 진입·오른쪽 탈출만 허용한다. 은신 가능한 테이블은 모두 하부가 빈 그레이박스로 표시하고 막힌 진열대와 구분한다. 기획에서 Transform과 entryPoint/exitPoint를 재조정할 수 있다.
+- 직원실 병아리는 사용 후 소모되는 30초 프로토타입 값이다(기획서에서 지속 시간/횟수 미정). 배치의 mechanismSeconds로 조절한다. 안쪽 손잡이, 방 밖에서 닫기, 몬스터의 실제 입장과 문 앞 이동, 1초 간격 10회 두드리기를 확인한다. 감금을 출구의 별도 잠금 조건으로 추가하지는 않았다.
+- 1층 캐비닛은 서서 지나갈 수 없고 상호작용 후 전용 기어가기 동작으로 통과한다. 시작 포토존의 열린 커튼은 문서대로 걸어서 통과한다.
+- radioApproachSpeed는 등장 컷의 이동 속도다. 3초 엘리베이터 컷 뒤 8초 이동 컷을 재생한다. 실제 충돌 경로의 이동이 더 걸리면 라디오 공격 상태에 들어갈 때까지 카메라와 입력 잠금을 유지해 발견 트리거를 놓치는 우회를 방지한다. 0~7초 HUD를 숨기고, 7초부터 표시해 9초에 조작을 시작한다.
+- 라디오 잡음 → 안내방송 반복 → 파괴 시 정지를 위치 기반 음원으로 연결했다. `Audio/Prototype/RadioStatic.wav`는 고정 시드로 만든 잡음, `RadioAnnouncement.wav`는 로컬 Microsoft Heami TTS의 임시 한국어 안내방송이다. 최종 아트/음향에서 WAV와 `Config/AudioCues.json`을 교체한다.
+- 컷씬은 카메라·자막·게임 상태·임시 메시로 사건을 표현한다. 엘리베이터 이동/머리 절단·솜·군중의 최종 모델·음성·애니메이션은 아트 전달 후 교체할 부분이다.
+- UI는 `LevelScenarioUi.h`의 임시 ImGui다. 상태/명령 처리와 분리해 향후 엔진 UI로 교체할 수 있다. 한글 사물 이름은 원본 그대로 유지한다. 주요 목표·상호작용·시작 안내·장치 조작법은 한글 이미지 캡션과 벡터 아이콘으로 표시하며, 엔진 폰트 구성을 변경하지 않는다. 지하 장치의 보조 수치/진단 일부는 영어다.
+
+`Tools/BuildLevelScenario.py`는 원본을 처음 가져온 재현용 도구다. **다시 실행하면 Map_Prototype의 생성 배치를 덮어쓴다.** 일반적인 아트/기획 작업에서는 에디터 맵을 편집하고 이 도구를 다시 실행하지 않는다. 원본 사본은 근거 자료로 보존한다.
+
+### 검증
+
+Release x64 빌드 후 저장소 루트에서 실행한다.
+
+```
+Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-rules-test
+Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-edit-test
+Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-test
+Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-1f-test
+Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-flow-test
+Binaries/v143/x64/Release/SeonEngine.exe --babydoll-test
+Binaries/v143/x64/Release/SeonEngine.exe --prototype-map-test
 ```
 
-v143 14.44와 디버그 심벌을 포함한 빌드로 검증한다. 제한된 실행 환경에서는 PDB 서비스 접근 제한으로 LNK1101이 발생할 수 있으며 일반 빌드 환경에서 검증한다. `-NoDebugSymbols`는 해당 제한 환경의 실행 확인용 선택 옵션이다.
+새 통합 검사는 실제 에디터 Open/Play/Stop, 네이티브 렌더 출력, 등장/라디오까지 AI 경로 이동, 문 분기·두드리기, 파괴·감금·카드·층 이동, 벨트·전원·두 퍼즐·경보·엔딩, 유인 장난감 이동·잡음·일회성 만료, 저장 상태와 LAN 스냅샷 복원을 확인한다. 주요 지점까지의 경로는 실제 바닥/충돌에서 검사하되 문과 이벤트 바리케이드를 연 복사본으로 지형 연결만 확인한다. 진행 검사는 구간별로 플레이어를 배치하고 상호작용을 호출하므로 사람이 처음부터 두 명이서 완주하는 플레이테스트를 대체하지 않는다. 기존 프로토타입 검사는 `Game/Content/BabyDoll/Tests/LegacyPrototype.level.json`의 보존된 원래 맵을 검사한다.
 
-| 조작 | 동작 |
-| --- | --- |
-| S / D 번갈아 누름 | 1인용 왼발/오른발, 리듬 가속 |
-| S / . 번갈아 누름 | 협동 왼발/오른발, 리듬 가속 |
-| 같은 발 두 번 | 넘어짐과 실수 소리 이벤트 1회 |
-| 마우스 | 시야와 이동 방향 |
-| T | 열쇠 획득 / 잠긴 출구 열기 / 테이블 숨기·나오기 |
-| Space | AI 확인용 큰 실수 소리 이벤트 |
-| Esc | 일시정지와 커서 해제 / 재개 |
-| Tab | 컴포넌트 진단 |
+`--level-scenario-1f-test`는 실제 Map_Prototype의 에디터 Play 복사본에서 1층 수장고 → 포토존 → 팸플릿 → 화장실 추격/문 닫기 → 캐비닛 → 왼쪽 테이블 은신/오른쪽 탈출 → 실제 유리 → 바리케이드/지정 테이블 파괴 → 배회 중 통과 → 고객/직원 휴게실 → 안쪽 손잡이/카드 → 판매점 병아리 → 직원실 배치/바깥 대기 → 크리처 입장/문 닫기 → 일회용 카드/계단 → B1F까지 44개 명령 단계를 진행한다. 순간이동, 아이템/플래그 지급, 무적, 충돌 해제를 사용하지 않는다. 문서의 대체 화장실 포효 분기와 양쪽 감금의 실제 10회 두드리기는 구간 통합 검사에서 확인한다.
 
-R 손동작은 예약만 했다. 1인용은 오른발 D와 우클릭 상호작용을 사용한다. Play mode는 일시정지 메뉴에서도 변경할 수 있다. Free movement는 WASD/Shift로 카메라 감각을 확인하는 개발 모드다.
+`--level-scenario-flow-test`는 같은 1층 경로에 지하 엔딩까지 최대 125단계의 연속 입력을 추가한다. 1층 감금에 소비한 병아리를 지하로 들고 가지 않고, 지하에 배치된 별도 인형을 획득해 유인한다. 일반 발 입력/T는 `Simulate`, 지도 닫기/셔터 클릭은 실제 UI intent, 발전기 마우스는 cursor 입력을 사용한다. 첫 병아리 유인으로 이미 창고 안에 들어온 경우에는 보안 지도 상태에 맞춰 추가 유인을 건너뛰고 셔터를 닫는다. 정답·게이지·진행 상태를 직접 고치지 않는다. 문은 실제 선택/상호작용으로 연다. 경로 계산에서만 열 수 있는 문을 통과 대상으로 고려한다.
 
-1. 모델 미리보기에서 Idle/Walk/Run을 확인한다.
-2. 1인용 게임에서 S와 D를 번갈아 눌러 이동/가속/카메라 추적을 확인한다. 같은 발을 반복해 넘어짐도 확인한다.
-3. Esc 메뉴의 Preview CCTV로 영상을 단독 확인한다. 이 옵션을 끄면 추격 시에만 열린다. AI enabled/Ignore capture는 상태 실험용이다.
-4. Tab에서 AI 상태, CCTV 유지 시간, 꺼진 전등 수, 상자 수와 Jolt ready를 확인한다. Proximity lamps로 효과를 비교한다.
-5. Drop physics props again 후 Resume으로 상자를 다시 낙하시킨다.
-6. 테이블 첫 추격 점유/이탈, 두 번째 점유와 파괴를 플레이 동선에서 확인한다.
+이 검사는 OS 키 전달, 에디터 창 포커스와 ImGui의 실제 클릭을 검증하지 않는다. 해당 부분은 에디터 UI를 직접 조작하는 플레이테스트로 확인해야 한다. 이번 세션에서는 컴퓨터 제어 도구가 `CreateProcessWithLogonW failed: 1920`으로 시작되지 않아 직접 UI 플레이 완료로 간주하지 않는다. 이번 변경의 로그는 `Intermediate/LV01DocumentBuild.log`, `LV01DocumentIntegration.log`, `LV01DocumentFlow.log`(1층), `LV01DocumentFullFlow.log`(지하 포함)에 기록한다. 로그 경로는 모두 저장소의 `Intermediate` 아래다.
 
-## 코드 읽는 순서와 실행 흐름
+`--level-scenario-edit-test`는 Play 전 원본 편집 World를 직접 렌더해 `Intermediate/LevelScenario_EditGraybox.rgba`에 저장하고, Play에서 편집용 조명이 꺼지는지와 Stop 후 원래 조명이 유지되는지를 확인한다. 통합 검사는 저장된 시작 위치에서 실제 키 매핑(S/마침표)과 게임 이동·충돌 판정을 거쳐 열린 커튼으로 나가는 항목도 포함한다.
 
-`GameMain.cpp` → `BabyDollApplication::OnInitialize` → `OnUpdate` → `Simulate` → `Present` → `OnGui` 순서로 읽으면 된다. 게임 규칙 컴포넌트는 자동 Tick 대신 조립 코드가 Step을 명시적으로 호출한다.
+LAN 검사는 별도 프로세스 두 개로 다음을 실행한다. 종료 시 호스트 `final state acknowledged`, 양쪽 `desync=no`, `hashChecks>0`을 확인한다. 호스트 정상 종료 직후 참가자의 `partner disconnected`는 종료 순서상 발생할 수 있다.
 
-```text
-OnInitialize
-  설정 로드 → 방/콜라이더/전등 → 몬스터/포즈
-  플레이어·심박·CCTV·메인 카메라 부착 → 물리 상자
-  시작 상태 복원 -> 물리 준비 -> BabyDoll 시작 화면
-
-OnUpdate (렌더 프레임마다)
-  입력/마우스 읽기 → 명령 누적 → 시야 목표 갱신
-  고정 120Hz 반복:
-    Simulate
-      상호작용 → 플레이어 이동 → 심박/소리 → 청각 → AI/경로 이동
-      테이블 파괴/잡힘 → 체크포인트 복귀
-    PhysicsScene.Update(1/120) → 엔진 내부 60Hz 물리
-    물리 상자 Transform → GameplaySpace 장애물 갱신
-    단발 명령 소비
-  World.Tick → Present → 삭제 예정 객체 정리
-
-Present (렌더 프레임마다)
-  이전/현재 틱의 위치·회전 보간 → CCTV/전등
-  플레이어 도형·몬스터 포즈·소리 링 → 메인 카메라
-OnGui → HUD/CCTV 텍스처/메뉴
-GetRenderRequest → 메인 뷰 (엔진이 등록된 SceneCapture 뷰도 함께 렌더)
+```
+Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-net-test --net-host --net-autotest=12
+Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-net-test --net-join=127.0.0.1 --net-autotest=12
 ```
 
-마우스 변위에는 deltaTime을 곱하지 않는다. 시야/추적은 지수 응답을 적용하고 고정 틱 사이 위치와 회전을 함께 보간한다. 긴 프레임은 0.1초까지만 소비한다. 포커스를 잃으면 일시정지하고 남은 입력을 폐기한다. 게임 규칙은 120Hz, Jolt는 내부 60Hz다. 물리 상자는 엔진이 돌려주는 포즈를 사용하며 별도 렌더 보간은 아직 없다.
-
-## 실제 파일과 책임
-
-아래 파일은 모두 `Game/Source/BabyDoll/`에 있다. World가 객체/컴포넌트를 소유하고 앱은 포인터를 빌린다. 값과 좁은 공간 질의로 의존을 줄였다. 표현 어댑터는 같은 객체의 Camera/Light/Transform 등을 조회한다.
-
-| 코드 (.h/.cpp, 별도 표기 제외) | 책임 |
-| --- | --- |
-| BabyDollApplication | 생성, 실행 순서, 리셋, 테이블 외형을 조립 |
-| BabyDollHud.cpp | 상태·CCTV 텍스처 표시, 메뉴 명령 |
-| PrototypeTypes | 설정/명령/상태/계산, JSON 검증 |
-| PrototypeInputAdapter.h | 엔진 입력을 순서 있는 게임 명령으로 변환 |
-| PlayerMoveComponent | 박자/운동량/이동/넘어짐 |
-| HeartComponent | 심박과 심장 소리 반경 |
-| HearingComponent | 위치/반경/층/우선순위로 들린 소리 선택 |
-| StitchBrainComponent | Patrol/Suspicious/Chase와 행동 단계, 목적지 결정 |
-| AgentMovement | 경로 추종/가감속/회전 제한 |
-| GameplaySpace | 평면 충돌/카메라 거리/2D A*. NavMeshVolume이 아님 |
-| HideTableComponent | 수명/점유 세션/출구/파괴 가능 여부 |
-| PoseAnimatorComponent | 클립 교차 재생, Walk/Run 위상 보존, 엔진 포즈 적용 |
-| OrbitCameraComponent | 메인 카메라 각도/추적/줌/FOV/충돌 |
-| RearCameraComponent | 추격 CCTV 수명/구도/추적, SceneCapture 생성/제거 |
-| ProximityLightComponent | 근접 깜빡임/소등/복구, 타입과 편집 필드 등록 |
-| PhysicsProps | 상자 생성/리셋, Jolt 포즈를 이동 장애물에 반영 |
-| PrototypeTests.h | GPU 없이 게임 규칙/물리/스냅샷 검사 |
-
-AI는 들린 위치를 추적 목적지로 사용한다. 실제 플레이어 위치는 잡기·숨기 관찰·근접 감속 등의 별도 판정에 사용한다. 경로는 100cm 격자 A*이며 불필요한 꺾임을 줄이고 앞쪽 지점을 추종한다. 몸의 전방으로 이동하며 큰 선회에서는 감속하고 회전 속도/가속도를 제한한다. 원본 SCISSORMAN의 +X 정면과 엔진 좌표계는 +90도 모델 보정으로 맞췄다.
-
-## 수정 가능한 게임 설정
-
-`Game/Content/BabyDoll/Config/Prototype.json` 수정 후 다시 실행하면 적용된다. 재컴파일은 필요 없다. 허용 범위는 `PrototypeTypes.cpp::LoadPrototypeConfig`에 있다. 잘못된 값은 부분 적용하지 않고 로드를 실패시킨다. 런타임 자동 저장/파일 재로드는 없다.
-
-탈출 구간의 `Config/Escape.json`은 열쇠 위치(keyX/keyZ), 탈출 표식 위치(escapeX/escapeZ), 상호작용 거리(interactionDistance), 클리어 반경(escapeRadius)을 조절한다. 벽과 출입구는 고정된 한 층 배치이므로 허용 범위 안에서만 이동할 수 있다. 공간 단위는 cm다.
-
-추가 AI 값: hideSuspicionRadius=300cm, hideSuspicionTime=2초, searchTimeout=3초, smashTime=1.4초, roarTime=2초, listenTime=1.3초, lookTime=2.2초, patrolWait=2.2초, hideExitTime=1.1초, wrongSoundRadius=4500cm, chaseStartDistance=1000cm. calmTime은 의심 중 심박 진정 시간으로 별도 조절한다.
-
-최소 보행 보정: `minimumWalkSpeed`는 프로토타입 임시값 200cm/s다. 첫 발 입력으로 걷기를 시작하고, 0.75초 이내의 느린 교대 입력에도 최소 목표 속도를 유지한다. 출발·정지는 기존 속도 보간을 사용하므로 순간적으로 속도가 바뀌지 않는다. 입력이 0.75초 넘게 끊기면 하한을 해제하고 감속하며, 빠른 입력의 가속량·최고 속도·넘어짐 규칙은 유지한다. 벽 충돌이나 숨기/넘어짐 등의 상태에는 속도를 강제하지 않는다. 기획 원본의 수치를 수정한 것이 아니라 미정인 보행 감각을 보완한 게임 구현이다.
-
-| 키 | 현재 값 | 의미/단위 |
-| --- | --- | --- |
-| maxSpeed | 680 | 플레이어 최고 속도 cm/s |
-| accelerationTime | 3.3 | 리듬 가속 기준 시간, 초 |
-| minimumWalkSpeed | 200 | 발 입력이 rhythmWindow 안에서 이어질 때 최소 목표 보행 속도, cm/s. maxSpeed 이하 |
-| rhythmWindow | 0.75 | 교대 발 이력 유지 시간, 초 |
-| fastInterval | 0.17 | 빠른 걸음 기준 간격, 초 |
-| momentumDecay | 0.9 | 초당 운동량 감소 |
-| playerRadius | 30 | 플레이어 충돌 반경 cm |
-| playerHeight | 120 | 플레이어 충돌 높이 cm |
-| fallenTime | 1.5 | 넘어짐 지속 시간, 초 |
-| patrolSpeed | 170 | 정찰 속도 cm/s |
-| chaseSpeed | 400 | 추격 속도 cm/s |
-| suspiciousSpeed | 600 | 의심 위치 조사 속도 cm/s |
-| monsterAcceleration | 650 | 가속도 cm/s² |
-| monsterBraking | 1100 | 감속도 cm/s² |
-| monsterTurnRate | 220 | 최대 회전 속도, 도/초 |
-| monsterTurnAcceleration | 900 | 최대 회전 가속도, 도/초² |
-| monsterLookAhead | 140 | 경로 선행 거리 cm |
-| monsterVisualYawOffset | 90 | 모델 정면 보정, 도 |
-| catchDistance | 130 | 노출 플레이어 잡기 거리 cm |
-| calmTime | 2 | 의심 상태에서 숨은 심박 진정 시간, 초 |
-| mouseSensitivity | 0.13 | 마우스 변위당 회전, 도 |
-| cameraDistance | 430 | 정지 카메라 거리 cm |
-| runningCameraDistance | 560 | 최고 속도 카메라 거리 cm |
-| cameraFov | 80 | 정지 수직 FOV, 도 |
-| runningCameraFov | 96 | 최고 속도 수직 FOV, 도 |
-| cameraFollow | 16 | 위치 추적 응답률, 클수록 빠름 |
-| cameraLookResponse | 35 | 시야 회전 응답률, 클수록 빠름 |
-| rearWidth | 512 | CCTV 렌더 타깃 가로 px, 정수 |
-| rearHeight | 288 | CCTV 렌더 타깃 세로 px, 정수 |
-| rearSaturation | 0.35 | CCTV 채도, 0=흑백/1=원색 |
-| rearHold | 5 | 추격 종료 후 유지 시간, 초 |
-| rearFarDistance | 1500 | 거리별 구도 변화 시작 거리 cm |
-| rearNearDistance | 250 | 거리별 구도 변화 완료 거리 cm |
-| rearCameraDistance | 470 | 먼 구도 카메라 거리 cm |
-| rearClosestDistance | 230 | 가까운 구도 카메라 거리 cm |
-| rearCameraHeight | 60 | 몬스터 중심(148cm) 위 카메라 높이 가산 cm |
-| rearAimHeight | 45 | 몬스터 중심 위 시선 높이 가산 cm |
-| rearHalfWidth | 260 | 구도 계산용 가로 반크기 cm |
-| rearHalfHeight | 230 | 구도 계산용 세로 반크기 cm |
-| rearCloseFill | 0.45 | 근거리 구도 채움 계수, 작을수록 넓게 담음 |
-| rearFollow | 10 | CCTV 위치 추적 응답률 |
-| lampDarkRadius | 1500 | 근접 소등 반경 cm, 수평 |
-| lampFlickerTime | 0.6 | 소등 전 깜빡임 시간, 초 |
-| lampIntensity | 2.8 | 전등 기본 강도 |
-| lampRange | 1250 | 점광원 범위 cm |
-| propDropHeight | 380 | 상자 초기 낙하 높이 cm, 중심 기준 |
-
-제약: fastInterval < rhythmWindow, playerHeight >= playerRadius × 2, rearNearDistance < rearFarDistance, rearClosestDistance <= rearCameraDistance. CCTV 표시 폭은 화면의 32%, 최대 384px다. 렌더 타깃 해상도를 올리면 추가 뷰 비용이 커진다.
-
-메뉴에서 즉시 바꿀 값은 Sensitivity, Camera follow, Look response, Model facing, CCTV saturation이다. Free movement/Play mode/AI enabled/Ignore capture/Diagnostics/Preview CCTV/Proximity lamps도 런타임 옵션이다. 조명 타입의 darkRadiusCm/flickerTime/baseIntensity는 Inspector용 등록 필드다. 현재 별도 테스트룸을 에디터에서 자동으로 여는 작업까지 연결한 것은 아니다.
-
-아직 코드에서 수정하는 값: 고정 방 벽/출입구/테이블 배치는 EscapeScenario.h, 스폰은 BabyDollApplication.cpp, 정찰 지점은 StitchBrainComponent.h::PatrolRoute, 격자는 GameplaySpace.cpp, 상자 개수/배치는 PhysicsProps.cpp, 심박 기준(72/100/150)과 소리 수식은 HeartComponent.cpp다. 카메라 어깨 오프셋/피치 제한/충돌 여유는 OrbitCameraComponent.cpp에 있다. 이 값은 변경 후 빌드해야 한다.
-
-## 미구현: 엔진 지원이 필요한 부분과 콘텐츠 후속 작업
-
-| 항목 | 현재 상태 / 남은 이유 |
-| --- | --- |
-| 정밀 캐릭터 물리 이동 | 공개 API에 캡슐 캐릭터 컨트롤러, sweep/raycast/overlap 질의가 없어 GameplaySpace를 유지한다. 계단/접지/임의 삼각형 지형 대응은 남아 있다. |
-| 물리 상자 밀기 | 캐릭터가 Jolt 바디가 아니므로 물리적인 밀기/접촉 반응은 미연결이다. 현재 상자 AABB를 장애물로 회피한다. |
-| 일반 맵 길찾기 | 엔진 NavMeshVolume/베이크·경로 API가 없다. 명시한 바닥 패치와 계단의 다층 A*는 추가했으나 Bistro 임의 지형 자동 베이크는 아니다. |
-| 다수 물리 객체 | 현재 씬 최대 64바디다. 테스트룸은 바닥을 합쳐 대응했다. 대규모 맵은 엔진 용량 확장이 필요하다. |
-| 실제 소리 재생 | 확인한 공용 API에 음원 재생/공간 오디오 경로가 없어 소리 이벤트 판정과 UI만 동작한다. |
-| 엔진 전체 World 저장/Play 복제 | 게임 전용 체크포인트 저장/복원은 추가했다. 엔진의 임의 World 스냅샷으로 새 게임 컴포넌트를 복제하는 범용 바인딩은 별도다. |
-| 정식 맵·미정 콘텐츠 | 특수 이동·상층 테스트룸·엘리베이터 종료는 추가했다. 정식 방 배치/퍼즐 조건 등 기획 미정 콘텐츠는 확정하지 않는다. |
-| 최종 캐릭터/애니메이션 | 복셀 플레이어와 몸 벌어짐/촉수 스티치를 절차 애니메이션으로 검증한다. 최종 아트용 스켈레탈 클립과 본 마스크 블렌딩은 임시 외형과 구분한다. |
-
-재시작은 현재 검증 이벤트의 체크포인트를 복원하며 디스크에도 저장한다. 물리 속도·일시적인 효과까지 포함한 임의 World 전체 복원과는 구분한다. 테이블은 첫 추격 점유에서 수명을 소모하고 다음 점유부터 파괴 가능하다. 잔해에는 콜라이더를 두지 않는다. 숨은 심박은 기준값보다 0.1 낮게 진정시키는 구현 정책이다. UI는 기본 ImGui 폰트에 맞춰 영어다.
-
-## 제거와 재사용
-
-CCTV는 생성/Step/Clear/HUD 호출, 조명 효과는 부착/Step/타입 등록, 물리 상자는 Initialize/Reset/SyncSpace 호출을 빼면 기능 단위로 제거할 수 있다. 공통 PrototypeTypes와 명시된 엔진 API를 함께 가져가거나 호출 측 타입으로 치환해 재사용한다.
-
-전체 제거는 GameMain 앱 선택/테스트 분기와 프로젝트 파일 등록을 제거한 뒤 게임 전용 폴더를 제거하는 방식이다. 엔진은 BabyDoll을 참조하지 않는다. 타입 등록은 콘텐츠 초기화 함수에서만 수행한다.
-
-## 에셋과 검증
-
-SCISSORMAN: Goth Scarecrow, [배포 페이지](https://goth-scarecrow.itch.io/scissorman), CC0. 원본 SHA-256/변환 정보는 Game/Content/BabyDoll/Scissorman/Source.json에 있다. PrepareScissorman.py로 외부 glTF/bin/PNG와 30Hz 키를 생성하고 BuildPrototypeGeometry.py로 상자/링을 생성한다. 메시 1개/스킨 1개/클립 10개를 사용한다.
-
-2026-11-26 Debug 빌드 및 --babydoll-test 45개 검사 통과. 입력/키 반복/솔로 매핑, 박자/실수, 청각/심박/숨기, AI 상태, 경로/회전/가감속, 30/120Hz 이동·마우스 일관성, CCTV 수명/거리 계수, Jolt 낙하/정착, 조명 깜빡임/소등/복구와 스냅샷 필드 복원을 검사했다.
-
-실행 창에서 모델 미리보기→플레이, 메인/CCTV 동시 출력과 저채도/스캔라인, 이동하는 몬스터, 전등 4/9 소등, 상자 3개/Jolt ready, Esc 일시정지를 확인했다. 벽 근접 CCTV 구도도 이후 보완했다. GPU 영상의 모든 위치 조합, 테이블 접근/강제 파괴 전체 동선과 장시간 플레이 감각은 추가 플레이 검증 대상이다.
-
-## 잡힘 점프스케어 (2026-11-27)
-
-잡힘의 시작은 BabyDollApplication::BeginCaught()에서 한 번 처리한다. 플레이어 이동을 막고 CCTV를 닫은 뒤 CaughtCameraComponent에 몬스터와 플레이어 위치를 전달한다. 몬스터는 플레이어 쪽을 향하고 기존 Scissorman_SimplesAttack 클립을 한 번 재생한다. 메인 카메라는 일반 OrbitCamera 대신 얼굴 앞 고정 구도에서 빠르게 다가가며 위치/롤 흔들림을 적용한다. 잡힘 전용 약한 조명이 얼굴을 비추며, 일반 HUD와 CAUGHT 문구는 숨긴다.
-
-기본 연출은 1.8초다. 1.15초까지 얼굴 연출을 보여주고 0.35초 동안 암전한 뒤 검은 화면을 유지하다 기존 체크포인트로 복귀한다. 흔들림은 잡힘 경과 시간으로 계산하므로 프레임률에 따라 누적되거나 일시정지 중 진행하지 않는다. Esc 일시정지는 유지하며 잡힘 중 마우스로 카메라 방향을 바꿀 수 없다. 개발 메뉴의 Preview jumpscare로 같은 경로를 즉시 실행할 수 있다. 이 버튼도 사망 횟수를 늘리고 체크포인트로 복귀한다.
-
-| Prototype.json 키 | 기본값 | 의미 |
-| --- | --- | --- |
-| caughtDuration | 1.8 | 잡힘부터 복귀까지 총 시간(1~2초) |
-| caughtFaceHeight | 250 | Head 노드가 없는 모델의 대체 조준 높이(cm) |
-| caughtCameraDistance | 70 | 얼굴 앞 초기 카메라 거리(cm), 이후 72%까지 접근 |
-| caughtFov | 48 | 초기 수직 화각(도), 이후 8도 좁아짐 |
-| caughtShakeStrength | 14 | 위치 흔들림 크기(cm), 0으로 끄기 |
-| caughtShakeAngle | 8 | 회전 흔들림 크기(도), 곰돌이는 pitch/yaw/roll에 분배, 0으로 끄기 |
-| caughtFadeStart | 1.15 | 암전 시작 시간(초) |
-| caughtFadeTime | 0.35 | 암전 소요 시간(초) |
-
-caughtFadeStart + caughtFadeTime + 0.1 <= caughtDuration 조건으로 완전 암전 구간을 확보한다. 설정은 재실행 시 적용한다. 전용 잡기 클립이 없어 기존 공격 클립을 임시 사용한다. 현재 AudioSystem/AudioComponent는 재생 API가 없는 뼈대여서 점프스케어 효과음은 연결하지 못했다. 엔진/렌더러 변경은 없다. 제거하려면 CaughtCameraComponent 부착과 BeginCaught/Present 연결, HUD 암전 출력을 빼고 기존 Orbit 카메라/복귀 처리만 유지하면 된다.
-
-공격 포즈에서 머리가 움직여 가슴이 화면을 가리지 않도록 PoseAnimatorComponent::TryGetNodeWorldPosition으로 SCISSORMAN의 Head2 뼈(없으면 Head)의 월드 위치를 읽고 그 위 12cm를 조준한다. 이 위치는 CaughtCameraComponent에 값으로 전달한다. 머리 노드가 없으면 caughtFaceHeight를 사용한다. Debug 빌드와 자동 검사 82개를 통과했으며, 머리 계층/월드 변환과 포즈 추적도 검사했다.
-
-최종 실행 검증에서 Head2 얼굴 클로즈업, HUD/CCTV 숨김, 암전, 입구 체크포인트 복귀를 확인했다. 연출 중 일시정지되면 검은 화면에서도 Esc 재개 안내를 표시한다. 메뉴의 Developer tools > Preview jumpscare로 재확인할 수 있다.
-
-## 발광 전등과 라이트 동기화
-
-천장 높이 600cm 밑에 전등 9개를 배치한다. 각 전등은 어두운 하우징, 발광 커버 메시, 아래쪽을 비추는 PointLight, ProximityLightComponent로 구성된다. 따뜻한 색과 차가운 색을 번갈아 사용한다. 발광은 실제 emissiveTexture를 사용하는 재질이며, 주변 조명은 PointLight가 담당한다. 발광 재질 자체가 주변을 조명하는 GI나 번짐 효과를 새로 구현한 것은 아니다.
-
-ProximityLightComponent::Step의 단일 깜빡임 결과를 PointLight 강도와 커버 재질에 함께 적용한다. 켜짐(100%)/약광(12%)/소등(0%)을 같은 틱에 전환한다. 근접 0.6초 후 꺼지고 반경을 벗어나거나 기능을 끄면 복구하는 기존 규칙은 유지한다. Reset도 두 출력을 즉시 복구한다.
-
-BindEmissiveVisual(visual, materials)로 발광 메시 계층을 연결하며, materials는 소등/약광/점등 순서다. 컴포넌트는 메시를 ObjectID로 조회하므로 메시를 제거해도 포인터가 남지 않는다. 재질과 텍스처는 초기 로딩 때 공유하고 상태 변경 시에만 교체한다. 발광 커버를 제거하면 기존 라이트 제어는 그대로 동작한다. 이 런타임 메시 연결은 전체 게임 저장/복제 시 재연결할 대상이며, 아직 해당 참조까지 직렬화하지 않는다.
-
-Game/Content/BabyDoll/Materials의 LampWarmOn/Dim, LampCoolOn/Dim, LampOff.material.json과 대응 PNG가 전등 외형을 담당한다. Tools/AssetPipeline/BuildLampMaterials.py는 외부 패키지 없이 선형 색상(약광은 0.12배)을 sRGB PNG로 변환해 재생성한다. 소등 재질에는 발광 텍스처가 없다. 색을 바꾸면 BuildRoom의 PointLight 색도 함께 맞춘다. 위치·크기는 BuildRoom에서, 깜빡임 반경/시간/라이트 강도는 기존 Prototype.json의 lamp 설정에서 조정한다.
-
-검증: 전체 재빌드 및 자동 검사 88개 통과. 실제 실행에서 점등된 발광 커버와 몬스터 접근 시 커버/주변 라이트의 동시 소등을 확인했다. Pull 이전 오브젝트의 Model/Material 형식이 남아 전체 재빌드했으며, 이 환경의 PDB 불일치는 빌드 프로세스에 _CL_=/Z7을 지정해 우회했다. 공용 프로젝트 설정은 변경하지 않았다.
-
-## 2026-11-27 보행 규칙·복셀 곰돌이·카메라 개선
-
-정지 후 0.75초를 넘겨도 PlayerMoveComponent는 마지막 발을 기억한다. S → 정지 → S는 넘어짐, S → 정지 → 반대 발은 기본 보행으로 재개한다. 박자 콤보가 끊길 때 가속 운동량만 초기화한다. 새 판/체크포인트 복귀/상태 전환으로 발 이력을 초기화하는 기존 처리는 유지한다. HUD는 다음 발을 안내하고, 솔로 상호작용 표시는 실제 우클릭 조작과 맞췄다.
-
-기본 걷기에서는 카메라 거리와 화각을 유지하고, 300cm/s 이상에서 달리기 구도로 부드럽게 전환한다. 몸 회전도 위치와 같은 고정 틱 보간 비율을 적용해 렌더 프레임 사이 회전 튐을 줄였다. 카메라 어깨 오프셋도 장애물 검사를 거치며, 후방 장애물 진입 시 즉시 당기고 벗어날 때 부드럽게 복구하는 처리는 유지한다.
-
-BuildVoxelDoll.py가 4cm 복셀 격자에서 곰돌이를 생성한다. 내부 면은 제거하고 표면을 색상별로 합쳐 glTF/bin으로 저장한다. 외부 아트 다운로드나 런타임 복셀 객체 수천 개 생성 없이, 실제 복셀 형상을 기존 정적 메시 경로로 표시한다. 몸통·머리·양팔·양다리 6부위, 총 5,468삼각형이다. 분홍/하늘색 몸, 귀·주둥이·눈·눈물·봉합선, 등 뒤 빨간 리본과 꼬리를 포함한다. 현재 GLTFLoader는 메시당 첫 primitive만 변환하므로 색상별 단일 primitive 메시를 하위 노드로 나눴다. 엔진 코드는 변경하지 않았다.
-
-VoxelDollComponent는 위치·속도·몸/시야 방향·플레이어 상태를 값으로 받아 외형만 갱신한다. 실제 이동 거리로 보행 위상을 진행하고, 달릴 때 보폭을 늘려 과도한 빨리감기를 줄인다. 팔/다리 교차 운동, 작은 체중 이동, 호흡, 달리기 기울기, 회전 기울기, 머리 시선, 숨기/넘어짐 자세를 절차적으로 보간한다. 벽에 막히면 보행 위상이 진행하지 않고, 일시정지 중 애니메이션 시간도 흐르지 않는다. 새 모델을 적용할 때 이 컴포넌트와 외형 생성 부분을 교체하면 이동·충돌·심박·AI는 그대로 사용할 수 있다. 부위 참조는 World의 ObjectID로 조회하며 모델 제거 시 남은 포인터를 역참조하지 않는다.
-
-조정값은 Prototype.json에 있다. minimumWalkSpeed=200cm/s, dollStrideLength=135cm(한 보행 주기의 이동 거리, 달리기에서 최대 1.7배), dollStepSwing=30도, dollBodyBob=2cm, dollTurnLean=6도다. 형상/색은 BuildVoxelDoll.py, 관절 위치와 표현 로직은 VoxelDollComponent.cpp에서 조정한다. 재생 파일에 저장된 스켈레탈 애니메이션이나 발 IK는 아니며, 실제 모델의 본 애니메이션으로 교체할 대상이다. 런타임 외형 바인딩의 저장/복제는 아직 지원하지 않는다. 사운드는 실제 이동 거리에 연결하며 사다리는 42cm 이동당 한 접지를 사용한다. 연출 정책은 Audio/README.md를 따른다.
-
-검증: Release 최적화 빌드와 Debug 빌드, 자동 검사 103개 통과. 정지 후 같은 발/반대 발 입력, 느린 보행, 기존 탈출 경로, 카메라 화각/측면 벽, 거리 기반 보행/일시정지/넘어짐을 검사했다. 실제 창에서 전체 색상 메시와 리본을 포함한 곰돌이 로딩을 확인했다. 기존 Release 테스트 창이 실행 중이어서 최종 Release 최적화 결과는 Binaries/v143/x64/Quality에 별도로 출력했다. 배포 스크립트의 -RuntimeDirectory로 이 경로를 지정할 수 있다.
-
-## 확정 기능 확장: 특수 이동·양손·다층·저장
-
-이번 확장은 Game/Source/BabyDoll, Game/Content/BabyDoll, 에셋 생성/배포 도구와 게임 소스 등록용 프로젝트 항목만 변경한다. 기획 원본과 Engine/Renderer 코드는 변경하지 않는다. 발전기·퍼즐 종류/조작 조건·엘리베이터 개방 조건·스토리 단서 배치·아이템 자동 낙하/몬스터 운반·스태미나 지상 회복 속도 등 보류/미정 사항과 실제 음원 재생은 추가하지 않는다. 계단·사다리·연구실·봉·통로·엘리베이터와 체크포인트 발생 지점은 기능 검증용 임시 배치다.
-
-조작: 협동은 S/마침표 교대 보행, R 왼손/T 오른손이다. 솔로는 S/D, 좌클릭 왼손/우클릭 오른손이다. 빈손의 키로 열쇠를 들고 해당 손으로 잠긴 문에 사용한다. 잠금 해제 후에는 같은 문을 열고 닫을 수 있다. 사다리와 통로는 어느 손으로든 진입하고, 봉은 왼손으로 잡고 놓는다. 특수 이동 사이의 직접 전환은 막고 이동 상태에서만 진입한다. 아이템 보유와 상태 전환을 강제로 연동하는 미정 정책은 추가하지 않았다.
-
-| 파일 | 역할 |
-| --- | --- |
-| TraversalComponent | 사다리 42cm 교대 이동/90cm 미끄러짐/5번째 실수 소음, 통로 진입·통과·이탈, 봉 매달리기·10초 소진·소음 |
-| HandInventoryComponent | 좌우 손별 아이템 ID, 빈손 검사, 일치하는 손의 열쇠 사용, 저장 상태 |
-| DoorComponent | 잠금/개폐/통과 가능 상태, 몬스터의 정찰 1.5초·추격 0.2초 개방, 닫힐 때 끼임 방지 |
-| GameplaySpace / LayerNavigation | 바닥 패치·32단 계단의 접지, 서로 다른 높이의 노드와 계단 연결, 낭떠러지 진입 방지 |
-| ObjectSoundComponent | ObjectSounds.json의 반경·충돌 속도·지속 시간·쿨다운·AI 반응·층/거리 예외·우선순위·SfxId 읽기 |
-| CheckpointIO / ChapterSave | 버전/배치 ID 검증, 임시 파일 후 교체 저장, 손·문·테이블·물리 상자 포즈 복원, 재시작 시 순찰/안정 심박 초기화 |
-| ChapterContent | 검증용 상층 연구실·계단·사다리 개구부·통로·봉·엘리베이터와 상호작용 조립 |
-| StitchVisualComponent | 복셀 스티치의 몸 벌어짐, 6개 촉수의 독립 운동, 이동/두리번/포효/파괴 표현 |
-
-Play 흐름은 기존 방 탐색 → 창고 열쇠를 원하는 손으로 획득 → 해당 손으로 빨간 문 해제 → 계단 또는 사다리로 상층 이동 → 엘리베이터 영역 진입으로 챕터 종료다. 별도의 미정 퍼즐/엘리베이터 잠금 조건은 만들지 않았다. 몬스터는 다른 층의 플레이어를 계단으로 따라가며 잠긴 문도 연다. 사다리로 층을 바꾸거나 통로에 들어가면 추격 포기 포효를 거친다. 매달린 플레이어에게는 지면의 마지막 소리 위치로 접근하고 숨기 판정을 적용한다. 통로 안에서 넘어져도 통로 보호가 유지된다.
-
-카메라는 사다리 상승·하강과 좁은 통로에서 전용 구도로 0.5초에 걸쳐 전환하고 마우스 회전을 무시한다. 사다리에서는 이동 방향과 관계없이 몸과 머리가 ladderFacingYaw(기본 0도, 현재 맵 +Z의 가로대 방향)를 바라본다. 카메라는 이 방향의 반대편 ladderCameraDistance(기본 300cm)에 두고 플레이어 위치 + cameraFollowHeight(기본 60cm)를 바라본다. 사다리에서는 cameraPosition/cameraTarget 대신 이 상대 구도를 사용한다. 바닥/벽이 시야를 가리면 거리를 줄이고 시야가 열리면 부드럽게 늘리며, 가까운 구간은 몸 높이 140cm를 담도록 화각을 최대 110도까지 확보한다. 통로는 기존 고정 위치·조준점·화각을 유지한다. 빠져나오면 기존 Orbit으로 복귀한다. HUD의 목표 문구/AI 상태는 진단에서만 보인다. 매달리기 중에만 스태미나 게이지를 표시하며 CCTV는 저채도·스캔라인·REC·그레인 오버레이를 사용한다.
-
-복셀 플레이어는 느린 좌우 한 걸음 반응과 속도 구간별 보행 표현, 공포 대기·기상·손 사용·사다리·기어가기·매달리기 자세를 추가했다. 복셀 스티치는 추격 중 15m~6.5m에서 몸/촉수가 열리고, 의심 중에는 유지하며 정찰에서 초당 0.55로 닫힌다. 애니메이터용 최종 스켈레탈 클립을 만든 것은 아니며 독립 부위의 절차 애니메이션으로 기능을 검증한다. SCISSORMAN은 삭제하지 않고 개발 메뉴의 Voxel Stitches 체크를 끄거나 모델 미리보기에서 사용할 수 있다. 모델 생성은 BuildVoxelDoll.py / BuildVoxelStitch.py다.
-
-Prototype.json에서 심박 기준/소리 곡선/사다리/통로/매달리기 수치도 수정할 수 있다. linkCalmToHideSuspicion=true이면 심박 진정 시간을 숨기 의심 전환 시간에 연동한다. 사물 소리의 문/테이블/상자 행은 프로토타입 임시값으로 ObjectSounds.json에 분리했다. SfxId는 AudioCues.json의 큐로 연결하며 사건당 한 번 실제 음원을 재생한다. 발소리 변형, 심박, 스티치/사물 음향의 출처와 재생 정책은 [사운드 안내](../../Content/BabyDoll/Audio/README.md)를 참고한다. 정식 맵 배치와 순찰 지점은 콘텐츠 조립 코드에 남아 있으므로 맵 에셋이 확정되면 데이터로 옮길 대상이다.
-
-자동 저장은 현재 검증용 열쇠 획득/상층 도착 이벤트에 연결했다. Binaries/BabyDollSave/checkpoint.json을 읽어 다음 실행에서 복원하며, Reset test room / 새 플레이는 저장을 초기화한다. 손·문·테이블 수명/파괴 상태, 상자 Transform과 진행 상황을 복원한다. 사망 후 복귀와 디스크 불러오기는 심박을 안정 수치로 초기화하고 AI를 새 순찰로 시작한다. 저장 당시 추격/포효·예약 소리·경로·속도는 이어받지 않는다. AI 위치는 비어 있고 플레이어와 충분히 떨어져 있으면 유지하고, 아니면 검증된 순찰 지점 중 먼 곳을 선택한다. 기준 거리는 max(heartFearRadius, catchDistance + chaseSpeed * 2초)이며 바닥/충돌도 검사한다. 안전한 위치가 전혀 없으면 안내 후 일시정지한다. 새 소리에는 즉시 정상 반응하며 임시 무적/청각 차단은 적용하지 않는다. 순찰 중 다른 층의 플레이어 위치를 무조건 목적지로 사용하던 동작도 제거했다. 물리 상자의 선속도/각속도는 공개 RigidBody API에서 조회·설정할 수 없어 포즈 복원 후 정지 상태로 물리를 재등록한다. 깜빡임/일시적인 사물 소리의 재생 단계까지 영속 저장하지는 않는다.
-
-체크포인트 저장은 `CheckpointWriter`의 단일 작업 스레드에서 JSON 생성과 디스크 쓰기를 수행한다. 메인 스레드는 게임 상태를 복사해 전달하고 메모리 복귀 지점을 즉시 갱신한다. `Saving checkpoint...` 뒤 실제 쓰기 성공 시 `Checkpoint saved`를 표시한다. 디스크 실패 시 메모리 복귀 지점은 유지하며 오류를 표시한다. 대기 중인 연속 저장은 최신 스냅샷으로 합치지만 새 플레이의 삭제 요청은 보존한다. 같은 틱의 열쇠 획득/상층 도착 저장은 한 번으로 합친다. 종료할 때 남은 쓰기와 삭제를 완료한다. 기존 임시 파일 교체와 `MOVEFILE_WRITE_THROUGH`는 작업 스레드에서 유지한다.
-
-엔진 한계에 대한 대응: 캡슐 컨트롤러·일반 지형 sweep·NavMesh API가 없어 바닥 패치와 게임 A*를 사용한다. 임의 지형 자동 베이크가 아니다. 사다리 중간에서 놓기는 낙하/접지 지원 없이 공중에 남지 않도록 끝부분에서만 허용한다. 바닥 구멍/계단의 캐릭터 이동은 게임 어댑터가 처리하며 Jolt의 캐릭터 바디로 움직이지 않는다. 사물 충돌 소음은 게임 AABB 접촉 시도로 판단하고 Jolt 접촉 콜백이라고 표시하지 않는다. 대규모 물리 배치는 엔진의 바디 한도 확장이 필요하다.
-
-확인 방법: Esc → Developer tools → Feature test positions에서 Ladder bottom/top, Crawl entrance, Hanging bar, Stair approach, Upper room으로 이동한다. 특수 이동 확인 시 Ignore capture를 사용하면 연출 중 잡히는 것을 막을 수 있다. 각 이동은 교대 입력으로 확인하고, 사다리는 같은 발 반복과 5번째 소음을, 봉은 10초 소진을, 통로는 추격 포기와 고정 카메라를 확인한다. 개발용 위치 이동은 정식 체크포인트 배치 도구가 아니다.
-
-## Crawl 표시·상태 수정
-
-통로 고정 카메라를 측벽/지붕 너머의 위치에서 열린 입구를 바라보는 낮은 위치로 옮겼다. 천장이나 벽을 숨기지 않고 통로 전체의 곰돌이를 볼 수 있도록 조준점과 화각을 조정했다. 양쪽 진입/이탈 지점은 실제 통로 밖(-650 / 250cm, 통로는 X -550~150cm)에 둔다. 기어가는 외형은 바닥에 묻히지 않도록 높이를 올리고, 통로 안 실수 중에도 낮은 자세를 유지한다.
-
-중간에서 R/T(솔로 좌/우클릭)를 다시 눌러도 Moving으로 풀리지 않는다. 출구까지 교대 입력으로 이동하면 바깥의 안전한 지점에서만 자동으로 일어난다. 진입 전 평상 보행으로 통로를 통과하는 우회도 낮은 자세 전용 통과 영역(passHeight)으로 차단했다. 이 영역은 카메라를 막거나 메시를 숨기지 않는다. 입구에 바짝 붙어도 통로 진행 방향을 보고 상호작용할 수 있고, 진입 때 플레이어를 뒤로 순간 이동시키지 않는다. 통로 안에서 장애물에 막히면 진행률도 멈춰 뒤쪽으로 순간 이동하지 않는다.
-
-확인: Developer tools → Feature test positions → Crawl entrance / Crawl far entrance. 진입 후 S/마침표(솔로 S/D)를 교대로 누른다. 통로 안에서 손 키를 다시 누르면 자세를 유지하고 출구 안내를 표시한다. 실제 창에서 곰돌이·천장이 보이는 것과 중간 해제 차단, 반대쪽 진입을 확인했다. Engine/Renderer와 기획 원본은 수정하지 않았다.
-
-## 곰돌이 점프스케어: 촉수 정면 구도
-
-복셀 곰돌이의 잡힘 구도는 얼굴 밀착 대신 벌어진 몸/촉수 앞에서 조준점 기준 420cm 거리를 유지한다. 조준점은 몸 높이 225cm, 전방 35cm이며 화각은 54도로 고정한다. 잡힘 시작에 외형을 완전히 열어 촉수가 즉시 보이게 하고, 미리보기에서도 잡힘 동안 열린 상태를 유지한다. 촉수가 렌즈로 접근하는 동작이나 카메라 끌림 없이 카메라만 강하게 흔든다. 좌우/상하 이동과 제한된 pitch/yaw/roll 흔들림으로 곰돌이가 화면 중앙 근처에 남게 한다. 기존 1.8초 연출·암전·체크포인트 복귀는 유지한다.
-
-Prototype.json의 caughtTentacleDistance, caughtTentacleAimHeight, caughtTentacleFov로 구도를 조정한다. caughtTentacleMinimumDistance는 이전 구도와의 설정 호환용이며 현재 고정 구도에서는 사용하지 않는다. caughtShakeStrength(기본 14cm)와 caughtShakeAngle(기본 8도)로 흔들림을 조정한다. 시작 거리보다 최소 거리가 크면 설정을 거부한다. 기본 방향이 벽에 막히면 주변 방향 중 여유 있는 촬영 방향을 우선 선택한다. 전용 조명의 범위도 늘려 떨어진 카메라에서 몸이 어두워지지 않도록 했다. 가져온 SCISSORMAN은 기존 머리 추적/밀착 구도를 유지한다. CaughtCameraComponent는 모델 이름 대신 선택적 CaughtCameraFraming 값만 받는다.
-
-검증: Release 빌드와 자동 검사 147개 통과. 여러 방향과 연출 시점에서 고정 거리·화각, 중앙 구도와 일시정지 중 흔들림 재현을 확인한다.
-
-## 실행 배포본 만들기
-
-게임을 종료한 뒤 `Tools/AssetPipeline/UpdateBabyDoll.ps1`을 실행한다. Release 빌드와 자동 검사, 임시 배포본 검증을 마친 뒤 `Binaries/Packages/BabyDoll_Latest/`와 `BabyDoll_Latest.zip`을 갱신한다. 이전 BabyDoll 배포 폴더/ZIP과 `Binaries/v143/x64`의 Release 이외 출력, 불필요한 PDB/보조 EXE 및 예전 임시 빌드 명령 파일은 제거한다. 삭제/이동은 검증된 출력 경로 안에서만 수행한다. 가장 최근 체크포인트는 로컬 최신 실행 폴더에 보존하고 배포 ZIP에는 포함하지 않는다. 소스·에셋·정규 Intermediate 빌드 캐시는 유지한다. `PackageBabyDoll.ps1`은 갱신 스크립트 내부의 배포 조립용으로 사용한다.
-
-ZIP 전체를 풀고 `Play.cmd`를 실행한다. EXE, DXC/VC 런타임 DLL, 런타임 셰이더, BabyDoll 콘텐츠와 라이브러리 고지를 포함한다. 소스·PDB·Bistro/에디터 에셋은 포함하지 않으므로 기본 BabyDoll 실행용이다. 현재 Paths 구현은 `Binaries/v143/x64/Release/SeonEngine.exe` 위치를 기준으로 루트를 계산하므로 EXE만 꺼내거나 폴더 구조를 바꾸면 안 된다. 대상은 Windows x64와 DirectX 12 GPU이며 다른 PC에서의 호환성 검사는 별도로 필요하다.
-
-2026-11-27 검증: Release 빌드 성공, 배포 폴더의 실행 파일에서 자동 검사 88개 통과. 별도 배포 폴더에서 실제 시작 화면과 맵·SCISSORMAN·전등·UI 로딩을 확인했다. 엔진과 렌더러 코드는 변경하지 않았다.
-
-체크포인트 재시작 수정 검증: Release 빌드 및 자동 검사 155개 통과. 저장 당시 추격/포효/예약 소리, 높은 심박, 근접 AI 배치와 안전한 저장 위치 유지, 새 소리 반응, 다른 층 순찰, 재배치 불가능한 지형을 확인했다.
-
-사다리 하강 카메라 수정 검증: Release 빌드 및 배포본 자동 검사 160개 통과. 하강 높이 추적, 상층 바닥/천장 주변 시야와 몸체 구도, 일시정지 중 위치 유지 및 사다리 이탈 후 Orbit 복귀를 확인한다.
-
-사다리 방향/후방 구도 수정 검증: Release 및 최신 배포본 각각 자동 검사 167개 통과. 상승·하강, 회전 배치, 사다리 정면 유지, 후방 구도와 개구부 시야/화각을 확인한다. 이후 배포 갱신은 UpdateBabyDoll.ps1로 단일 최신 경로를 재사용한다.
-
-## 전시관 그레이박스 시연
-
-시작 구역 → 꺾이는 전시 통로 → 서쪽 열쇠 구역 → 잠긴 문 → 상층 엘리베이터. 칸막이는 스티치와 다음 구역을 일찍 볼 수 없게 하고, 테이블과 낮은 통로는 기존 회피 동작을 검증하는 데 쓴다. 계단과 사다리는 상층 이동 선택지다. 배치는 검토용이며 기존 저장의 좌표를 사용하지 않도록 맵 ID를 분리했다.
-
-시작 또는 일시정지 메뉴의 Layout overview (for review)를 누르면 지붕을 치운 2m 격자 조감도가 열린다. 시뮬레이션은 일시정지 상태다. Return to gameplay view에서 원래 조명을 복원한다. GrayboxLayout.h에서 칸막이와 전등 위치를 조정하고 Prototype.json에서 주변광·방향광·전등 세기와 범위를 조정한다. 전등 근접 반응 반경은 15m다.
-
-빠른 입력이 끊기면 관측한 입력 간격에 맞춰 감속을 일찍 시작한다. 느린 교대 보행의 최소 속도와 같은 발 반복 실수는 유지한다. 카메라 방향으로 즉시 조향하고 이동 속도는 보간한다.
-
-
-## 씬에서 배치 편집
-
-`--babydoll-editor`로 열리는 씬 편집기에서 시작점, 오브젝트, 라이트, 체크포인트, 공간 음향 및 몬스터 순찰을 편집한다. 배치 저장과 진행 체크포인트는 별도 파일로 관리한다. [BabyDoll 씬 편집 안내](../../../Docs/BabyDollSceneEditor.md)
-
-BabyDoll의 볼륨·피치·거리 제한·루프·페이드는 게임 폴더의 `BabyDollAudioSystem`, `BabyDollPlayingSound`, `BabyDollPlaybackOptions`에서 처리한다. 게임과 씬 편집기의 청취자 위치 및 재생 수명도 이 시스템이 관리한다. 엔진의 `AudioSystem`과 `PlayingSound`를 수정하지 않고, 엔진이 제공하는 `AudioClip` PCM 데이터와 기존 miniaudio 구현을 사용한다.
+엔진·에디터·렌더러와 프로젝트 파일은 변경하지 않는다. 신규 헤더는 기존 Game cpp에서 포함하며 맵 데이터와 게임 컴포넌트 등록 경로를 그대로 사용한다.
+
+### 1층 가독성·성능 보정
+
+- 방의 연결, 문/트리거 대응, 필수 게임 순서를 유지하면서 1층 건축/진입 영역의 XZ를 1.35배로 넓혔다. 가구와 플레이어 크기는 유지해 밀도를 줄였다. 원본 `.levelmap` 사본은 수정하지 않는다.
+- 문은 문틀/손잡이/표지판이 있고 실제로 회전해 열린다. 열린 분홍 커튼, 노란 캐비닛, 밑이 빈 은신 테이블, 선반/진열대, 카드/병아리/라디오를 다른 형태로 구분한다. 방별 바닥색과 벽 띠장을 적용했다. 천장은 Play에서만 원래 크기로 표시해 편집 창의 위쪽 시야를 유지한다.
+- 긴 상태 텍스트를 목표 카드, 방향 핀, 벽·개구부가 보이는 작은 지도, 양발 키 표시, 소지품 아이콘, 선택 윤곽선과 T 안내로 바꿨다. `Presentation/HudLabels.png`와 `Tools/ApplyLevelPresentation.py`의 캡션 목록을 수정하면 된다. UI는 계속 Game 소유 ImGui다.
+- 최종 아트는 배치 루트의 `visualAsset` 또는 `Art readable blockout (replaceable)` 자식 메시를 교체한다. 문틀·표지판은 별도 배치여서 문짝과 함께 움직이지 않는다. 충돌/상호작용 데이터는 계속 루트에서 편집한다.
+- `ApplyLevelPresentation.py`는 최초 레이아웃에 한 번 적용하는 도구다. 설치 표식이 있는 맵을 반복 확대하지 않는다. `BuildLevelScenario.py`의 재현 가져오기에서도 호출한다. 일반 아트/기획 작업 중에는 가져오기 도구를 재실행하지 않는다. `spaceScale1`은 가져오기 보정/검증 경로의 기준값이며 실행 중 맵을 자동 확대하는 옵션이 아니다.
+- `Rules.json`의 `readableAmbient`, `readableFill`, `interactionFacingAngle`으로 밝기와 정면 상호작용 허용 범위를 조절한다.
+- 게임 길찾기는 최대 8개 지형 격자와 격자별 최대 64개 경로를 보관한다. 벽·바닥·치수 변경은 격자 키를 바꾸고, 문 개폐/가구 파괴는 동적 경로를 갱신한다. 모서리의 원형 충돌 판정을 유지하고 가까운 정적 장애물만 검사한다. 크리처 층의 격자는 로딩 중 준비한다.
+- 미사용 층과 편집용 트리거의 메시를 실제 렌더 대상에서 제외한다. 지하 진입 시 1층을 숨기고, 체크포인트 복원 시 원래 메시를 다시 연결한다. 이 처리는 게임 진행/충돌/저장 상태를 바꾸지 않는다.
+- `--level-scenario-flow-test`는 실제 HUD도 렌더하며 구간별 CPU 평균/P95/최대 시간을 `PERF`로 출력한다. 기존/개선 로그는 `Intermediate/ReadabilityBaseline.log`, `ReadabilityFlow.log`다. 측정값은 GPU 프레임 시간이 아닌 게임 CPU 구간 비용이다.
+- `--level-scenario-review`는 네이티브 Play 월드에서 커튼/화장실/은신 테이블/직원실을 렌더해 `Intermediate/Readable_0~3.rgba`를 저장한다. 이 장면 캡처에는 ImGui 오버레이가 포함되지 않는다. OS 키/마우스 직접 조작은 제어 도구의 1920 오류 때문에 별도 확인이 필요하다.
+
+### 처음 플레이하는 사람을 위한 임시 ImGui 안내
+
+- 에디터에서 Map_Prototype을 Play하면 처음에는 한글 플레이 안내가 나온다. 혼자(S/D, 오른쪽 클릭) / 한 키보드 협동(S/마침표, T)을 선택하고, 조작 설명 아래의 **준비됐어요 · 플레이 시작**을 누른다. 이동은 바라보는 방향으로 두 발을 번갈아 누르는 기존 규칙이다. 시작 연출 9초와 연출 중 조작 제한을 명시한다.
+- 발 그림과 키가 반복 점등하는 입력 예시를 보여준다. **키 입력 연습 펼치기**에서 실제 키로 교대 입력을 연습할 수 있다. 연습은 선택 사항이며 캐릭터/게임 시간/진행 상태를 바꾸지 않는다. 같은 발 연속 입력에는 교정 안내를 표시한다.
+- Esc로 안내/일시정지 화면에 돌아온다. 현재 목표, 조작법, 모드 선택과 계속 플레이를 한곳에서 제공한다. 개발 도구는 별도 버튼 뒤로 옮겼다. LAN 로비와 호스트/참가자의 기존 일시정지 권한은 유지한다.
+- H로 자세한 단계별 힌트를 켜거나 끈다. 목표 핀/거리/미니맵은 유지한다. 진행도는 챕터별 6개 주요 달성 항목을 표시하며, 목표가 바뀌면 짧게 알린다. 금색 핀은 직선 방향 표시이며 벽을 뚫고 따라가는 경로가 아님을 설명한다.
+- 은신 중 버튼 유지/해제, 캐비닛 안 교대 입력, 연출 대기, 벨트 자동 이동, 비틀거림과 추격을 각각 안내한다. 20초 이상 제자리면 조작/목표 확인 도움말을 표시한다. 통로의 다음 발은 실제 통로 컴포넌트 상태를 사용한다. 카드로 열 수 있는 문을 단순히 잠겼다고 안내하지 않는다.
+- 지하 목표를 상/하부 위치, 소지품, 전원/마스터 카드/감금/발전기/벨트 상태에 맞춰 선택한다. 팸플릿 닫기, 셔터 지도, 발전기의 공 추적/타이밍 입력, 배선 색 선택과 탈출 완료 화면에는 한글 안내와 큰 클릭 영역을 제공한다. 장치를 사용할 때 게임이 계속 진행된다는 점도 표시한다.
+- 문구 수정: `Game/Content/BabyDoll/LevelDesign/Presentation/PlayGuide.json`을 편집한 뒤 Pillow가 있는 Python으로 `Game/Source/BabyDoll/Tools/BuildPlayGuide.py`를 실행한다. `PlayGuide.png`와 `PlayGuideLabels.h`를 함께 생성한다. **맵 가져오기/배치/트리거는 수정하지 않는다.** 생성 헤더의 번호를 직접 수정하지 않는다. UI 텍스처는 세션 종료 시 해제한다.
+- 검증: `--level-scenario-guide-test`는 네이티브 Play 복사본에서 입력 연습, H 전환, 재개 시 입력 버퍼 초기화, 지하 목표 분기, 실제 ImGui 한글 텍스처/위젯 생성과 그리기 전후 결정적 상태 보존을 검사한다. `Intermediate/PlayGuideUiTest.log`, `PlayGuideBuild.log`, `PlayGuideFlow.log`, `PlayGuideIntegration.log`에 결과를 기록한다. `Tools/RenderPlayGuideCapture.py`는 검사에서 추출한 **실제 ImGui 정점/텍스처/클립 데이터**를 CPU로 그려 `Intermediate/PlayGuideMenu.png`, `PlayGuideHud.png`로 배치를 확인한다. 이 이미지는 GPU 전체 화면 스크린샷이나 수동 포커스/클릭 검증을 대체하지 않는다.
+
+### 지하 1층 플레이 개선
+
+- 문서의 상부 복도 → 화물 승강기 확인 → 하행 벨트 → 인형 창고/제어실 → 전원실 → 보안실 카드 → 유인/방화셔터 감금 → 발전기 → 배선/역행 벨트 → 승강기 → 조명 3회 엔딩 순서를 안내한다. 제어실 최초 방문과 보안 패널 학습과 제어실 방화셔터 닫기도 목표에 포함한다.
+- 방별 바닥색, 투시 가능한 창틀, 손잡이 달린 일반 문과 별도 방화셔터, 낮은 통로 입구, 발전기/연결 소켓/카드 받침대/경보탑을 구분한다. 지하 포획 거리는 60cm 몸체 폭에 맞춰 `Rules.json`의 `catchDistance2`(70cm)로 분리했다. 1층은 기존 판정을 유지한다. 라디오는 배치의 `mechanismSeconds`를 30초로 조정해 이동/패널 조작 여유를 준다. 기존 벨트 입구를 막던 벽은 충돌 없는 개구부로 고치고, 벨트 양끝은 평평하게 연결했다. 원본 문서 사본은 유지한다.
+- ImGui에 지하 상태 체크리스트, 상부/하부 지도, 셔터 상태와 감금 가능 표시, 배터리/타이밍 게이지, 배선 색상과 실수 횟수, 벨트 경보 5단계를 표시한다. 장치 창을 연 동안에도 게임은 진행된다.
+- 지하 아트는 `Presentation/B1`의 교체 가능한 메시와 배치 자식으로 구성한다. 충돌/트리거/상호작용 범위는 루트 필드에서 수정한다. `ApplyBasementPresentation.py --refresh-details`는 도구가 소유하는 지하 아트와 앵커를 다시 생성하므로 수동 아트 편집 후 무심코 실행하지 않는다. 전체 가져오기 대신 에디터 배치와 `visualAsset` 교체를 사용한다.
+- 시나리오 상호작용은 플레이어와의 수평 거리 및 카메라 방향의 기본 좌우 45도 범위로 선택한다. `Rules.json`의 `interactionFacingAngle`로 각도를 조절한다. 프롬프트와 실제 사용은 같은 선택 결과를 사용하며 벽과 다른 층은 차단한다. 좁은 통로 진입은 충돌 검사를 거친 짧은 정렬만 허용한다.
+- 게임 실행은 현재 모니터를 채우는 테두리 없는 전체화면으로 시작한다. F11로 전환하며 `--windowed`로 창 모드 실행이 가능하다. `--editor`로 열면 창 모드로 시작한다. Play 화면은 기본적으로 창을 채우고, Esc 안내의 Editor view로 편집 화면을 다시 볼 수 있다. 종료 시 원래 창 스타일/위치를 복원한다. 이 처리는 모두 Game 코드가 담당한다.
+- 추가 검증: `--babydoll-window-test`는 실제 창의 모니터 크기/스타일과 복원을, `--level-scenario-b1-review`는 지하 주요 7개 장면을 확인한다. `--level-scenario-guide-test`는 보안 지도/발전기/배선의 실제 ImGui 데이터와 Play 화면 크기 전환도 검사한다.
+
+이번 지하 개선 검증 로그는 `Intermediate/B1ReadabilityFlow.log`(115개 정상 입력 단계, 엔딩 23), `B1ReadabilityUiTest.log`, `B1Integration.log`, `B1ReadabilityRules.log`, `B1Legacy.log`, `B1Edit.log`, `B1FullscreenTest.log`, `B1ReadabilityReview.log`다. LAN은 `B1NetHost.log`/`B1NetGuest.log`에서 1,441틱·203회 해시 비교 불일치 없음과 최종 상태 수신 확인을 검증했다. 새 중간 출력 폴더 `Intermediate/B1FinalCleanBuild/`로 전체 Release 빌드해 컴포넌트 변경 전 증분 산출물을 제외했다. 화면 캡처와 자동 입력 검증이며 OS 키보드/마우스의 직접 손조작은 별도 확인 대상이다.
+
+1층 캐비닛 역방향 탈출 보정: 도착점이 낮은 통로 볼륨에 걸려 서지 못하면 실제 플레이어 반지름 안에서 바깥쪽으로 짧게 기어 나온다. 이동 전 구간의 낮은 자세 충돌과 도착점의 서기 충돌을 모두 검사한다. 여·남 화장실 연결 캐비닛은 세면대와 겹치지 않도록 이동 앵커의 로컬 Z를 -20cm로 보정했다. 배치 루트와 원본 문서는 유지한다. `--level-scenario-rules-test`의 역방향/벽 차단 재현 검사와 `--level-scenario-test`의 1층 4개 통로 양방향·다중 접근 위치 검사가 재발을 확인한다. 이번 로그는 `Intermediate/CabinetFix*.log`다.
+
+### 지하 출구와 다음 행동 안내
+
+- 진열대 창고 북쪽 출입구를 가리던 메인홀 은신 책상을 옆으로 옮겼다. 은신 기능과 사용 횟수는 유지한다. 창고의 망가진 진열대와 지도판은 벽 쪽으로 돌려 이동선이 눈에 보이게 했다. 방, 문, 트리거와 필수 퍼즐 순서는 유지한다.
+- 지하 HUD는 큰 **현재 목표**와 **다음 행동/이동할 방**을 분리한다. 긴 설명 때문에 제목까지 작아지지 않도록 제목과 본문의 폭을 별도로 사용한다. H는 상세 설명을 표시한다. 중복 상태 체크리스트는 기본 이동 화면에서 걷어냈다.
+- 미니맵의 청록 경로와 가까운 바닥의 청록 점은 실제 충돌 기반 길찾기를 사용한다. 닫힌 문은 통과하지 않으며, 통로 앞에서는 상호작용으로 넘어가도록 다음 방 이름을 안내한다. 경로는 짧게 캐시하고 문 상태 변경 때 갱신한다. 이 안내는 이동/아이템/퀘스트 상태를 바꾸지 않는다.
+- 현재 사용할 장치는 금색, 선택 사항/준비되지 않은 장치는 차분한 색으로 구분한다. 사용할 수 없는 발전기·벨트 제어판·승강기는 필요한 준비를 설명한다. 문에는 대상 방과 열기/닫기를 함께 표시한다. 선택 우선순위만 소폭 조정하며 선택 사항 상호작용을 없애지 않는다.
+- 보안 패널은 현재 단계에서 필요한 **제어실 방화셔터 내리기** 또는 **인형창고 방화셔터 내리기**를 이름 있는 버튼으로 제공한다. 창고 버튼은 크리처가 실제 안에 있을 때 나타난다. 나머지 지도 원 조작도 유지한다. 버튼은 기존 셔터 intent를 사용한다.
+- 유인 도구를 놓을 위치는 `doll.bait` 배치로 분리했다. 탈출 통로에서 떨어진 창고 안쪽을 가리킨다. 테스트도 같은 배치를 읽는다. 아트/기획에서 루트 위치를 수정할 수 있다.
+- 경보는 문서의 강제 소음으로 유인 소리보다 우선한다. 장치 창을 닫아도 경보의 실제 발생 장치를 유지한다. 방화셔터의 `triggerTarget`에는 소속 방의 designID를 저장해, 경보 반응 중 관계없는 옆 방 셔터가 크리처 이동을 붙잡지 않게 한다.
+- 이번 검증 로그는 `Intermediate/B1Usability*.log`다. 출구 직선 여유 공간, 일반 교대 입력의 출구 왕복, 닫힌 문 차단, 기존 은신 기능과 장치별 준비 안내를 검사한다. 연속 진행 검사는 제어실↔진열대 창고↔동력제어실 및 인형창고의 명시적 통로 사용을 포함해 최대 125단계다. `B1GuideNextAction.png`/`B1GuideSecurityReady.png`는 실제 ImGui draw data의 배치 미리보기이며, `B1Readable_6.png`는 열린 창고 출입구의 네이티브 장면 캡처다.
+
+
+### Map_Prototype 트리거 편집
+
+- 편집 화면의 **BabyDoll 트리거 표시 (F7)** 창에서 프레임 표시와 전체/1층/지하 필터를 선택한다. 초록 프레임은 실제 진입 영역, 주황은 이벤트 연결 표식, 회색은 비활성 트리거다. 이벤트 표식은 기본적으로 숨기며 **이벤트형도 표시**를 켜서 확인한다. 지하의 이벤트형 트리거를 볼 때 이 옵션을 켠다.
+- 프레임을 클릭하거나 Hierarchy에서 `TRG01_`/`TRG02_` 개체를 선택한다. 기존 선택 윤곽선과 F로 초점 맞추기를 그대로 사용한다. Inspector의 `PrototypeTriggerVolumeComponent`를 펼치면 ID, 중심 위치, 전체 크기, 발동 시점/대상/횟수, 활성화, 한 번만 실행 여부를 확인·수정할 수 있다.
+- 위치는 기존 Transform 이동 조작 또는 **중심 위치 (로컬 cm)** 로 수정한다. 영역 크기는 **전체 크기**의 X/Y/Z 또는 기존 Transform 배율로 바꾼다. 전체 크기는 반지름이 아닌 각 축의 길이다. 위치와 크기를 바꾸면 프레임과 실제 판정이 함께 바뀐다. 맵의 트리거는 루트 개체다. 부모를 추가할 경우 위치/크기 값은 부모 좌표계 기준이며 부모 배율도 최종 영역에 적용된다.
+- 선택한 컴포넌트가 Inspector에 펼쳐져 있으면 F7 창에 조건과 동작의 전체 설명을 줄바꿈해 표시한다. 조건은 모두 충족해야 하는 AND이며 실행 동작은 위에서부터 순서대로다. 알려진 명령과 대상은 한국어로 풀어 쓰고 원문 코드를 함께 보존한다. **조건 코드 편집**과 **실행 코드 편집** 목록에서 한 항목씩 수정하고 Enter로 적용한다. 목록의 추가/삭제 조작도 기존 Inspector를 사용한다. 발동 이벤트 코드와 대상/연결 ID도 수정할 수 있다. 원문 DSL 정의는 `LevelScenarioRuntime.h`의 조건/명령 처리와 기존 트리거 항목을 참고한다.
+- `enter`는 플레이어의 실제 영역 진입을 검사한다. `start`, `readClose`, `close`, `signal` 등은 지정 이벤트와 대상/신호가 일치할 때 실행된다. **이벤트형 표식의 위치/크기를 바꾸어도 발동 범위가 생기지 않는다.** 프레임/정보 창에서도 이 차이를 표시한다.
+- Ctrl+Z/Y, Ctrl+S와 기존 맵 열기/저장, Play 복사를 재사용한다. 프레임과 편집 안내는 Play에서 숨긴다. 표시 필터는 편집 세션용이며 트리거 활성 상태를 바꾸지 않는다. 개별 프레임 표시 설정은 저장된다.
+- Game 소유 `PrototypeTriggerVolumeComponent`가 기존 StaticMesh 선택/윤곽선/Inspector 기능을 사용한다. 각 트리거의 기존 halfExtents를 50cm로 정규화하고 동일한 실제 크기를 Transform 배율에 보존했다. 직접 halfExtents를 고치지 말고 전체 크기 또는 Transform 배율을 사용한다. 보조 메시/머티리얼은 `Game/Content/BabyDoll/TriggerAuthoring`의 공용 자산이며 일반 트리거 편집에서 교체하지 않는다. 기존의 선택하기 어려운 4개 선 자식 대신 루트 프레임 하나를 사용한다.
+- `Tools/InstallTriggerAuthoring.py`는 현재 맵에 편집 컴포넌트와 공용 자산을 설치하는 멱등 도구다. 원본 문서를 다시 가져오지 않는다. 전체 가져오기 도구도 마지막 단계에서 같은 설치를 적용한다. 일반 기획 작업에서는 설치/가져오기 도구를 반복 실행할 필요가 없다.
+- 검증 명령: `Binaries/v143/x64/Release/SeonEngine.exe --trigger-authoring-test`. 실제 Map_Prototype의 임시 사본에서 네이티브 선택/Inspector, 프레임 경계, 크기·위치·조건·동작 수정, 빈 목록 항목 추가, Undo/Redo, 저장/재열기, Play의 실제 판정과 Stop 복원을 확인한다. 원본 맵을 검사 중 덮어쓰지 않는다. `Intermediate/TriggerAuthoringTest.log`, `TriggerAuthoringBuild.log`, `TriggerAuthoringEdit.log`, `TriggerAuthoringFlow.log`에 결과를 기록했다. 연속 진행 검사는 1층부터 지하 엔딩까지 125단계를 통과했다. `TriggerAuthoring_Frame.rgba`는 네이티브 프레임 렌더 출력, `TriggerAuthoring_Info.json`은 임시 편집 데이터로 선택한 정보 창의 실제 ImGui draw data다. 이 검사는 OS 마우스/키보드의 직접 손조작을 대체하지 않는다.
+
+
+### 범용 은신처 출입 안정화
+
+- 은신 처리는 `HideTableComponent`에서 공통으로 계산한다. 가구 이름/메시/designID로 직원실 책상만 예외 처리하지 않는다. 제작 시 기존 `PrototypePlacementComponent`를 붙이고 Box/Model의 `behavior=Hiding`, `collision=true`와 실제 몸체에 맞는 `halfExtents`/`collisionOffset`을 설정한다. `visualAsset`은 별도로 교체할 수 있다. `hidePoint`, `entryPoint`, `exitPoint`는 오브젝트 로컬 좌표이며 숨는 발 위치를 바닥에 맞춘다.
+- 회전·배율이 적용된 충돌 몸체와 실제 플레이어 반지름/서기 높이로 출구를 계산한다. 고정 160cm 보정 한도를 제거했다. 지정 출구가 벽에 걸리면 몸체 밖의 더 가까운 안전한 서기 위치를 검사하고, 출구 축이 0이면 진입 방향/기본 축에서 계산한다. 다른 물체와 바닥, 낮은 자세의 전체 이동 구간을 계속 검사한다.
+- 일반 은신처는 지정 네 방향이 모두 막혔을 때 실제 들어온 위치로 돌아가는 경로를 다시 검사한다. `hidingExitMask=15`에서만 이 대안을 사용한다. 방향 제한이 있는 튜토리얼의 왼쪽 진입/오른쪽 탈출은 유지한다. 새 장애물이 생긴 경로로 순간이동하지 않는다.
+- 진입 시점에 들어가는 경로와 설 수 있는 출구를 먼저 검사한다. 안전한 출입이 불가능하면 이동 상태와 소지품/사용 횟수를 유지하고 진입을 거절한다. 겹친 가구·벽이나 바닥이 없는 배치를 무시하고 숨기는 방식으로 처리하지 않는다.
+- 라디오 공격/문 두드리기도 사용하는 공용 `Smashing` 애니메이션 상태가 다른 은신처의 탈출을 막지 않게 했다. 현재 점유한 파괴 가능한 은신처를 근처의 실제 AI가 공격 중일 때만 기존 파괴 대기 제한을 적용한다. 기본 조작은 계속 상호작용 버튼을 누르는 동안 숨기, 놓으면 탈출이다.
+- 검증: `--level-scenario-rules-test`는 큰 몸체, 빈 출구 축, 벽 옆 출구, 대각선 진입 복귀, 방향 제한, 새 장애물과 바닥 부재를 검사한다. `--level-scenario-test`는 실제 Map_Prototype 양 층의 은신 오브젝트 출입 경로, 직원실에서 숨기 입력 해제 후 이동 복귀, 관계없는/실제 파괴 동작의 구분, 실패 시 사용 횟수 보존을 검사한다. 기존 단위·프로토타입 검사와 125단계 엔딩 연속 진행도 통과했다. 로그는 `Intermediate/HidingFix*.log`이며 OS 입력의 수동 플레이 검사를 대체하지 않는다.
+
+
+### 은신 위치 시각화·편집 (F8)
+
+- Map_Prototype의 양 층 은신처 15개에 Game 소유 편집 컴포넌트와 세 위치 마커를 추가했다. **파란 화살표=진입, 보라 십자=숨는 위치, 문틀=지정 탈출 위치**다. 바닥 십자의 중심이 실제 좌표다. 진입/탈출이 같은 위치여도 위쪽 기호를 좌우로 벌려 각각 선택할 수 있다. 아트 메시나 실제 게임 충돌은 추가하지 않는다.
+- 마커를 클릭하거나 Hierarchy의 `은신 진입 위치`, `은신 숨는 위치`, `은신 지정 탈출 위치` 자식을 선택한다. 기존 이동 기즈모, F 초점 맞추기, Inspector의 **위치 (부모 로컬 cm)** 를 사용한다. 부모의 `PrototypeHidingAuthoringComponent`에서도 세 위치를 한곳에서 편집한다. 부모 Transform 위치·회전·배율을 변경하면 마커와 실제 게임의 위치가 함께 바뀐다. 마커의 회전/배율은 기호 모양에만 영향을 주므로 위치 편집에는 이동 조작을 사용한다.
+- **F8** 창에서 전체/1층/지하 필터와 마커 표시를 전환한다. 편집 컴포넌트 또는 마커를 선택하고 Inspector를 펼치면 진입·숨기·지정 탈출점의 상태, 실제 안전 출구 수, 방향 제한, 위에서 본 배치와 실제 탈출 좌표를 표시한다. **초록=지정 출구 여유, 주황=지정점은 막혔지만 대체 출구 가능, 빨강=막힘, 회색=비활성**이다. 진입/숨기 공간이 잘못된 경우 해당 마커도 빨강으로 표시한다.
+- 판정은 실제 Play와 같은 `ComposeContentGameplaySpace`, `HideTableComponent::CanEnter/AvailableExits`를 사용한다. Rules.json의 playerRadius, 서기 120cm/기어가기 45cm, 실제 바닥·충돌·방향 마스크·진입 복귀 경로를 검사한다. 주변 충돌의 위치·크기·활성 상태나 위치 마커를 바꾸면 결과를 다시 계산한다. 정적 배치 기준 진단이므로 Play 중 문 개폐·파괴·이동 물체는 결과를 바꿀 수 있다. 문서의 단방향 튜토리얼 출구는 제한을 유지한다.
+- 새 모델/박스도 `PrototypePlacementComponent.behavior=Hiding`와 충돌/로컬 위치를 설정하고 `PrototypeHidingAuthoringComponent`를 추가한 뒤 **없는 위치 마커 만들기**를 켜면 동일한 편집 도구를 사용한다. 생성은 기존 Inspector 수정 경로를 사용해 Undo/Redo에 참여하며 이미 있는 마커를 중복 생성하지 않는다. 개별 마커의 역할은 고정되어 있으므로 필요한 은신처를 복사할 때 부모 오브젝트 전체를 복사한다.
+- 마커 자식의 Transform을 위치의 기준으로 사용하고 기존 entryPoint/hidePoint/exitPoint의 저장 getter와 Play 수집도 같은 값을 읽는다. 기즈모 이동 직후 저장해도 이전 좌표를 저장하지 않는다. 기존 필드로 수정하면 마커를 즉시 갱신한다. Ctrl+Z/Y, Ctrl+S, 맵 재열기를 지원한다. Play에서는 마커를 숨기고 F8 편집 진단 계산도 중단한다. Stop하면 편집 표시로 복귀한다.
+- `Tools/InstallHidingAuthoring.py`는 기존 은신 배치·게임 규칙·위치를 바꾸지 않고 편집 마커와 공용 자산만 설치하는 멱등 도구다. 전체 문서 가져오기 마지막 단계에도 연결했다. 평소 아트/기획 작업에서는 다시 가져오지 않고 에디터에서 수정한다.
+- 검증: `--hiding-authoring-test`는 실제 맵의 임시 사본으로 선택 강조, 기즈모/Inspector 위치 연결, 부모 회전·배율, 잘못된 값 거절, Undo/Redo, 저장·재열기, 장애물 추가·크기 변경·제거에 따른 주황/빨강/초록 표시, 임의 오브젝트의 마커 생성, Play 실제 좌표와 안전 출구 일치, 실제 숨기·탈출, Stop 복원을 검사한다. Release x64 빌드와 기존 트리거/규칙/통합/편집/프로토타입 검사 및 엔딩까지 125단계 자동 진행을 통과했다. LAN 검사는 요청에 따라 제외했다.
+- 로그: `Intermediate/HidingAuthoring*.log`. `HidingAuthoring_Frame.png`는 네이티브 GPU 장면 캡처, `HidingAuthoring_Info.png`/`HidingAuthoring_Blocked.png`는 정상/막힘 상태의 실제 ImGui draw data 배치 미리보기다. 사본에서 바꾼 검사 좌표를 사용하며 수동 OS 마우스/키보드 검증을 대체하지 않는다.
+
+
+### 지하 감금 경고와 퍼즐 안내
+
+- 발전기 소음으로 셔터를 부수고 접근하는 상세 기획을 유지한다. 기존에는 모든 강제 경보가 같은 3.2초 파괴 속도를 사용해 발전기 조작법을 익히기도 전에 적이 나올 수 있었다. `Rules.json.generatorShutterBreakSeconds`를 45초로 분리했다. 이는 NPC가 셔터 바로 앞에서 계속 두드린 시간 기준이며, 감금 후 자동으로 만료되는 타이머가 아니다. 배선 실수·상행 경보는 기존 `shutterBreakSeconds`의 속도를 유지한다.
+- 셔터 손상은 기존 저장 단위에 누적한다. 발전기/다른 경보로 전환해도 손상은 보존되며 저장 형식을 바꾸지 않는다. 두드릴 때 매초 실제 셔터 위치에서 소리를 내고, 퍼즐 창에 남은 내구도와 현재 소음에 계속 노출될 때의 버팀 시간을 표시한다. 소음이 멈추면 내구도 %로 표시한다. 셔터가 파괴되거나 직접 열리면 감금 해제를 안내한다. 장치를 닫고 이동할 때도 감금 해제/경보 안내를 표시한다.
+- 발전기: 마우스 커서를 파란 공 위에 유지해 추적 게이지와 초록 판정 구간을 넓힌다. 움직이는 흰 선이 초록 구간 안에 오면 혼자는 오른쪽 클릭, 협동은 T를 누른다. 타이밍 성공 5회면 완료된다. 공 추적/타이밍을 ①/②로 구분하고 추적 반응, 판정 가능 상태와 성공 칸을 표시한다.
+- 배선: 시작 전에는 답을 숨긴다. 파랑/분홍 키 또는 버튼으로 시작하며 첫 입력은 답으로 소비하지 않는다. 오른쪽 금색 칸부터 선을 왼쪽 끝까지 따라가 색을 입력한다. 파랑은 S, 분홍은 혼자 D/협동 .이다. 10초 안에 5개를 채운다. 마우스 선 강조, B/P 식별, 현재 칸 강조, 제한 시간, 오답/시간 초과·실수 3회 경보 규칙을 표시한다. 정답과 배선 무작위 규칙은 유지한다.
+- Game 소유 ImGui/한글 이미지 캡션을 재사용한다. 문구는 `Presentation/PlayGuide.json`, 생성은 `Tools/BuildPlayGuide.py`에서 관리하며 추가 캡션 수에 맞춰 아틀라스 높이를 계산한다. 엔진/에디터/렌더러는 수정하지 않는다.
+- 검증 로그는 `Intermediate/B1Puzzle*.log`다. 규칙 검사에서 서로 다른 파괴 속도와 누적 손상/경고 시간 일치를 검사한다. 실제 Map_Prototype 통합 검사에서 발전기 소음 15초의 감금 유지와 장시간 소음에 의한 실제 셔터 파괴를 확인했다. ImGui draw data와 그리기 전후 상태 보존 검사, 125단계 엔딩 연속 진행을 통과했다. `B1GuideGenerator.png`에는 두드리기 경고/내구도/공 추적/타이밍 안내, `B1GuideWiring.png`에는 순서와 입력 안내를 확인했다. 자동 검사이며 수동 OS 조작을 대체하지 않는다. LAN 연결 검사는 제외했다.

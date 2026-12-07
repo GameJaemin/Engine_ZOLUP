@@ -3,6 +3,7 @@
 #endif
 
 
+#include "common/registers_draw.hlsli"
 #include "common/lighting.hlsli"
 
 
@@ -25,7 +26,7 @@ void SampleSurface(PSInput input, out float4 albedo, out float3 worldNormal, out
 
     albedo = texColor * obj_Col;
 
-    worldNormal = NormalMapToWorld(normalVal.xyz, input.normal, input.tangent);
+    worldNormal = NormalMapToWorld(normalVal.xyz, input.normal, input.tangent, UVMirrorSign(input.worldPos, input.uv, input.normal, input.tangent));
 
     ao = orm.r;
     rough = SpecularAA(worldNormal, orm.g * obj_Rough);
@@ -82,7 +83,7 @@ float4 PSMain(PSInput input) : SV_TARGET
     ao *= ScreenAO(input.position.xy);
 
     const float3 V = normalize(g_EyePos - input.worldPos);
-    const float3 color = ShadeSurface(input.worldPos, worldNormal, V, albedo.rgb, rough, metal, ao) + emission;
+    const float3 color = ShadeSurface(input.worldPos, worldNormal, V, albedo.rgb, rough, metal, ao, input.normal) + emission;
 
     return float4(color, 1.0f);
 }

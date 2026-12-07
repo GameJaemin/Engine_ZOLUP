@@ -1,9 +1,9 @@
 #define REGISTERS_NO_BUILTIN_OBJECT
-#include "common/registers_graphics.hlsli"
+#include "common/registers_draw.hlsli"
 #include "common/particle.hlsli"
 
 
-StructuredBuffer<Particle> g_Particles : DRAW_BUFFER;
+StructuredBuffer<Particle> g_Particles : DRAW_BUFFER(2);
 
 
 struct PSInput

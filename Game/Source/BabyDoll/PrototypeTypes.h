@@ -10,10 +10,12 @@
 enum class StitchState { Patrol, Suspicious, Chase };
 enum class StitchAction { Moving, Waiting, Listening, Looking, Roaring, Smashing };
 enum class PlayerMode { Moving, Fallen, Hidden, Exiting, Caught, Ladder, Crawling, Hanging };
-enum class SoundKind { Foot, Heart, Mistake, Object };
+enum class SoundKind { Foot, Heart, Mistake, Object, Lure, Forced };
 
 struct PrototypeConfig
 {
+	bool v4Rules = false;
+	float monsterRadius = 60.0f;
 	float maxSpeed = 680.0f;
 	float minimumWalkSpeed = 200.0f;
 	float dollStrideLength = 135.0f;
@@ -34,7 +36,6 @@ struct PrototypeConfig
 	float lureDuration = 2.5f;
 	float approachRoarDistance = 0.0f;
 	std::vector<float> floorHeights{0.0f, 640.0f};
-	std::string sceneFile = "Gallery.scene.json";
 	int FloorAt(float height) const
 	{
 		return (std::max)(0, static_cast<int>(std::upper_bound(floorHeights.begin(), floorHeights.end(), height + 1.0f) - floorHeights.begin()) - 1);
@@ -83,6 +84,7 @@ struct PrototypeConfig
 	float chaseStartDistance = 1000.0f;
 	float mouseSensitivity = 0.13f;
 	float cameraDistance = 430.0f;
+	float cameraShoulder = 35.0f;
 	float runningCameraDistance = 560.0f;
 	float cameraFov = 80.0f;
 	float runningCameraFov = 96.0f;
@@ -179,4 +181,3 @@ namespace PrototypeMath
 
 /** 실패 시 부분 적용하지 않고 기본값을 보존한다. JSON 경로는 저장소 루트 기준이다. */
 bool LoadPrototypeConfig(PrototypeConfig& config);
-bool SavePrototypePlayTuning(const PrototypeConfig& config);

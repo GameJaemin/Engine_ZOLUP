@@ -8,6 +8,7 @@
 #include "Image/HDRImageLoader.h"
 #include "Image/Image.h"
 #include "Image/ImageLoader.h"
+#include "Mesh/Skin.h"
 #include "Mesh/StaticMesh.h"
 #include "Paths.h"
 #include "Prefab/Prefab.h"
@@ -103,6 +104,75 @@ namespace
 		if (subAssetName == DefaultMaterialSubAssetName) { return model.defaultMaterial; }
 		return FindSubAsset(model.materials, subAssetName);
 	}
+
+	/**
+	 * 절대 경로의 재질 파일을 읽어 base와 텍스처를 불러온 값을 만든다. relativePath는 로그에만 쓴다.
+	 * 파일이 틀렸거나, base가 모델 재질이 아니거나, base, 텍스처나 셰이더 파일이 없으면 로그를 남기고 nullopt를 반환한다.
+	 */
+	std::optional<MaterialParameters> BuildMaterialFileParameters(AssetManager& assets, std::string_view relativePath, const std::filesystem::path& absolutePath)
+	{
+		// 실패 이유는 ReadMaterialFileDefinition이 먼저 남긴다.
+		MaterialFileDefinition definition;
+		if (!ReadMaterialFileDefinition(absolutePath, definition)) { return std::nullopt; }
+
+		// base가 없으면 MaterialParameters 기본값에서 시작한다.
+		MaterialParameters parameters;
+		if (definition.basePath.has_value())
+		{
+			// 재질 파일끼리 서로를 base로 가리키는 순환을 막으려고 모델 재질만 받는다.
+			if (!Paths::SplitSubAssetPath(*definition.basePath).has_value())
+			{
+				Log::Write(LogLevel::Error, "AssetManager", std::format("{}: base must be a model material: {}", relativePath, *definition.basePath));
+				return std::nullopt;
+			}
+
+			const std::shared_ptr<const Material> baseMaterial = assets.LoadMaterial(*definition.basePath);
+			if (baseMaterial == nullptr)
+			{
+				Log::Write(LogLevel::Error, "AssetManager", std::format("{}: could not load base material {}", relativePath, *definition.basePath));
+				return std::nullopt;
+			}
+			parameters = baseMaterial->parameters;
+		}
+
+		// 적힌 텍스처만 칸에 맞는 형식으로 불러와 바꾼다. 실패 이유는 LoadTexture2D가 먼저 남긴다.
+		const auto replaceTexture = [&assets](const std::optional<std::string>& texturePath, TextureFormat format, std::shared_ptr<const Texture2D>& target)
+		{
+			if (!texturePath.has_value()) { return true; }
+			target = assets.LoadTexture2D(*texturePath, format);
+			return target != nullptr;
+		};
+		const bool texturesLoaded = replaceTexture(definition.baseColorTexturePath, TextureFormat::RGBA8SRGB, parameters.baseColorTexture)
+			&& replaceTexture(definition.normalTexturePath, TextureFormat::RGBA8UNorm, parameters.normalTexture)
+			&& replaceTexture(definition.ormTexturePath, TextureFormat::RGBA8UNorm, parameters.ormTexture)
+			&& replaceTexture(definition.emissiveTexturePath, TextureFormat::RGBA8SRGB, parameters.emissiveTexture);
+		if (!texturesLoaded)
+		{
+			Log::Write(LogLevel::Error, "AssetManager", "Failed to load texture for material file: " + std::string(relativePath));
+			return std::nullopt;
+		}
+
+		if (definition.baseColor.has_value()) { parameters.baseColor = *definition.baseColor; }
+		if (definition.alphaMode.has_value()) { parameters.alphaMode = *definition.alphaMode; }
+		if (definition.baseColorAlpha.has_value()) { parameters.baseColorAlpha = *definition.baseColorAlpha; }
+		if (definition.roughness.has_value()) { parameters.roughness = *definition.roughness; }
+		if (definition.metallic.has_value()) { parameters.metallic = *definition.metallic; }
+
+		if (definition.pixelShaderPath.has_value())
+		{
+			// 렌더러는 처음 그릴 때 파일을 열고 그 실패를 엔진에 알리지 않으므로 불러올 때 거른다.
+			std::filesystem::path shaderAbsolutePath;
+			std::error_code error;
+			if (!Paths::GetAbsolutePath(*definition.pixelShaderPath, shaderAbsolutePath) || !std::filesystem::is_regular_file(shaderAbsolutePath, error))
+			{
+				Log::Write(LogLevel::Error, "AssetManager", std::format("{}: pixel shader file not found: {}", relativePath, *definition.pixelShaderPath));
+				return std::nullopt;
+			}
+			parameters.pixelShaderPath = *definition.pixelShaderPath;
+		}
+
+		return parameters;
+	}
 }
 
 Model::Model(std::string newName, std::string newPath)
@@ -160,9 +230,69 @@ std::shared_ptr<const Model> AssetManager::LoadModel(std::string_view relativePa
 	// glTF 재질마다 "파일경로|하위이름" 경로의 Material을 만든다. 텍스처 경로의 기준은 모델 파일이 있는 폴더다.
 	const std::filesystem::path modelDirectory = assetPath.parent_path();
 	model.materials.reserve(gltfModel.materials.size());
-	for (std::size_t i = 0; i < gltfModel.materials.size(); ++i)
+	for (const GLTFModelMaterial& source : gltfModel.materials)
 	{
-		std::shared_ptr<const Material> material = CreateMaterial(gltfModel.materials[i], modelDirectory, Paths::MakeSubAssetPath(modelPath, gltfModel.materials[i].subAssetName));
+		std::shared_ptr<const Material> material = [this, &source, &modelDirectory](std::string path) -> std::shared_ptr<const Material>
+		{
+			// 계수는 로더가 범위를 확인했고 의미가 같으므로 그대로 옮긴다.
+			MaterialParameters parameters;
+			parameters.baseColor = source.baseColor;
+			parameters.alphaMode = source.alphaMode;
+			parameters.baseColorAlpha = source.baseColorAlpha;
+			parameters.roughness = source.roughness;
+			parameters.metallic = source.metallic;
+
+			if (!source.baseColorImageUri.empty())
+			{
+				// glTF 색 텍스처의 RGB는 sRGB 값이다. 같은 이미지는 LoadTexture2D가 캐시해 공유한다.
+				parameters.baseColorTexture = LoadTexture2D(MakeModelImagePath(modelDirectory, source.baseColorImageUri), TextureFormat::RGBA8SRGB);
+				if (parameters.baseColorTexture == nullptr) { return nullptr; }
+			}
+
+			if (!source.normalImageUri.empty())
+			{
+				// 노멀 텍스처의 RGB는 색이 아니라 방향 값이라 sRGB 변환 없이 선형으로 읽는다.
+				parameters.normalTexture = LoadTexture2D(MakeModelImagePath(modelDirectory, source.normalImageUri), TextureFormat::RGBA8UNorm);
+				if (parameters.normalTexture == nullptr) { return nullptr; }
+			}
+
+			if (!source.occlusionImageUri.empty() || !source.metallicRoughnessImageUri.empty())
+			{
+				std::string occlusionPath;
+				std::string metallicRoughnessPath;
+
+				if (!source.occlusionImageUri.empty())
+				{
+					occlusionPath = MakeModelImagePath(modelDirectory, source.occlusionImageUri);
+				}
+
+				if (!source.metallicRoughnessImageUri.empty())
+				{
+					metallicRoughnessPath = MakeModelImagePath(modelDirectory, source.metallicRoughnessImageUri);
+				}
+
+				parameters.ormTexture = LoadORMTexture(occlusionPath, metallicRoughnessPath);
+				if (parameters.ormTexture == nullptr) { return nullptr; }
+			}
+
+			const Vector3& factor = source.emissiveFactor;
+			if (factor.x > 0.0f || factor.y > 0.0f || factor.z > 0.0f)
+			{
+				std::string texturePath;
+				if (!source.emissiveImageUri.empty())
+				{
+					texturePath = MakeModelImagePath(modelDirectory, source.emissiveImageUri);
+				}
+
+				parameters.emissiveTexture = LoadEmissiveTexture(texturePath, factor);
+				if (parameters.emissiveTexture == nullptr)
+				{
+					Log::Write(LogLevel::Warning, "AssetManager", std::format("Material '{}': could not prepare emissive texture", source.name));
+				}
+			}
+
+			return std::make_shared<const Material>(source.name, std::move(path), std::move(parameters));
+		}(Paths::MakeSubAssetPath(modelPath, source.subAssetName));
 		if (material == nullptr)
 		{
 			Log::Write(LogLevel::Error, "AssetManager", "Failed to create material for model: " + std::string(relativePath));
@@ -268,6 +398,27 @@ std::shared_ptr<const Material> AssetManager::LoadMaterial(std::string_view path
 	return material;
 }
 
+std::shared_ptr<const Material> AssetManager::ReloadMaterialFile(std::string_view relativePath)
+{
+	const std::optional<ResolvedAssetPath> resolved = ResolveAssetPath(relativePath);
+	if (!resolved.has_value())
+	{
+		Log::Write(LogLevel::Error, "AssetManager", "Failed to resolve material path: " + std::string(relativePath));
+		return nullptr;
+	}
+
+	// 아직 불러온 적이 없으면 쥔 곳도 없으므로 처음 불러오는 것과 같다.
+	const auto cached = materialFiles.find(resolved->cacheKey);
+	if (cached == materialFiles.end()) { return LoadMaterialFile(relativePath); }
+
+	// 같은 객체의 값만 바꿔, 이 재질을 쥔 모든 곳(World, Undo 기록, Prefab 캐시)이 다음 프레임부터 새 값을 읽게 한다.
+	// 실패 이유는 BuildMaterialFileParameters가 남기며, 실패하면 값을 바꾸지 않는다.
+	std::optional<MaterialParameters> parameters = BuildMaterialFileParameters(*this, relativePath, resolved->absolutePath);
+	if (!parameters.has_value()) { return nullptr; }
+	cached->second->parameters = std::move(*parameters);
+	return cached->second;
+}
+
 std::shared_ptr<const Material> AssetManager::LoadMaterialFile(std::string_view relativePath)
 {
 	// 재질 이름을 파일 이름에서 이 확장자를 뺀 부분으로 정하므로 확장자를 강제한다.
@@ -288,65 +439,9 @@ std::shared_ptr<const Material> AssetManager::LoadMaterialFile(std::string_view 
 	const auto cached = materialFiles.find(resolved->cacheKey);
 	if (cached != materialFiles.end()) { return cached->second; }
 
-	// 실패 이유는 ReadMaterialFileDefinition이 먼저 남긴다.
-	MaterialFileDefinition definition;
-	if (!ReadMaterialFileDefinition(resolved->absolutePath, definition)) { return nullptr; }
-
-	// base가 없으면 MaterialParameters 기본값에서 시작한다.
-	MaterialParameters parameters;
-	if (definition.basePath.has_value())
-	{
-		// 재질 파일끼리 서로를 base로 가리키는 순환을 막으려고 모델 재질만 받는다.
-		if (!Paths::SplitSubAssetPath(*definition.basePath).has_value())
-		{
-			Log::Write(LogLevel::Error, "AssetManager", std::format("{}: base must be a model material: {}", relativePath, *definition.basePath));
-			return nullptr;
-		}
-
-		const std::shared_ptr<const Material> baseMaterial = LoadMaterial(*definition.basePath);
-		if (baseMaterial == nullptr)
-		{
-			Log::Write(LogLevel::Error, "AssetManager", std::format("{}: could not load base material {}", relativePath, *definition.basePath));
-			return nullptr;
-		}
-		parameters = baseMaterial->parameters;
-	}
-
-	// 적힌 텍스처만 칸에 맞는 형식으로 불러와 바꾼다. 실패 이유는 LoadTexture2D가 먼저 남긴다.
-	const auto replaceTexture = [this](const std::optional<std::string>& texturePath, TextureFormat format, std::shared_ptr<const Texture2D>& target)
-	{
-		if (!texturePath.has_value()) { return true; }
-		target = LoadTexture2D(*texturePath, format);
-		return target != nullptr;
-	};
-	const bool texturesLoaded = replaceTexture(definition.baseColorTexturePath, TextureFormat::RGBA8SRGB, parameters.baseColorTexture)
-		&& replaceTexture(definition.normalTexturePath, TextureFormat::RGBA8UNorm, parameters.normalTexture)
-		&& replaceTexture(definition.ormTexturePath, TextureFormat::RGBA8UNorm, parameters.ormTexture)
-		&& replaceTexture(definition.emissiveTexturePath, TextureFormat::RGBA8SRGB, parameters.emissiveTexture);
-	if (!texturesLoaded)
-	{
-		Log::Write(LogLevel::Error, "AssetManager", "Failed to load texture for material file: " + std::string(relativePath));
-		return nullptr;
-	}
-
-	if (definition.baseColor.has_value()) { parameters.baseColor = *definition.baseColor; }
-	if (definition.alphaMode.has_value()) { parameters.alphaMode = *definition.alphaMode; }
-	if (definition.baseColorAlpha.has_value()) { parameters.baseColorAlpha = *definition.baseColorAlpha; }
-	if (definition.roughness.has_value()) { parameters.roughness = *definition.roughness; }
-	if (definition.metallic.has_value()) { parameters.metallic = *definition.metallic; }
-
-	if (definition.pixelShaderPath.has_value())
-	{
-		// 렌더러는 처음 그릴 때 파일을 열고 그 실패를 엔진에 알리지 않으므로 불러올 때 거른다.
-		std::filesystem::path shaderAbsolutePath;
-		std::error_code error;
-		if (!Paths::GetAbsolutePath(*definition.pixelShaderPath, shaderAbsolutePath) || !std::filesystem::is_regular_file(shaderAbsolutePath, error))
-		{
-			Log::Write(LogLevel::Error, "AssetManager", std::format("{}: pixel shader file not found: {}", relativePath, *definition.pixelShaderPath));
-			return nullptr;
-		}
-		parameters.pixelShaderPath = *definition.pixelShaderPath;
-	}
+	// 실패 이유는 BuildMaterialFileParameters가 남긴다.
+	std::optional<MaterialParameters> parameters = BuildMaterialFileParameters(*this, relativePath, resolved->absolutePath);
+	if (!parameters.has_value()) { return nullptr; }
 
 	// 경로는 LoadTexture2D처럼 요청 경로를 정리한 값이다. 이름은 파일 이름에서 확장자를 뺀 부분이다.
 	const std::filesystem::path requestedPath = std::filesystem::path(std::u8string(relativePath.begin(), relativePath.end())).lexically_normal();
@@ -354,71 +449,10 @@ std::shared_ptr<const Material> AssetManager::LoadMaterialFile(std::string_view 
 	const std::u8string nameUtf8 = fileNameUtf8.substr(0, fileNameUtf8.size() - MaterialFileExtension.size());
 	const std::u8string pathUtf8 = requestedPath.generic_u8string();
 
-	std::shared_ptr<const Material> material = std::make_shared<const Material>(std::string(nameUtf8.begin(), nameUtf8.end()), std::string(pathUtf8.begin(), pathUtf8.end()), std::move(parameters));
+	// ReloadMaterialFile이 값을 바꿀 수 있게 캐시는 const 아닌 객체로 들고, 밖에는 const로 내준다.
+	std::shared_ptr<Material> material = std::make_shared<Material>(std::string(nameUtf8.begin(), nameUtf8.end()), std::string(pathUtf8.begin(), pathUtf8.end()), std::move(*parameters));
 	materialFiles.emplace(resolved->cacheKey, material);
 	return material;
-}
-
-std::shared_ptr<const Material> AssetManager::CreateMaterial(const GLTFModelMaterial& source, const std::filesystem::path& modelDirectory, std::string path)
-{
-	// 계수는 로더가 범위를 확인했고 의미가 같으므로 그대로 옮긴다.
-	MaterialParameters parameters;
-	parameters.baseColor = source.baseColor;
-	parameters.alphaMode = source.alphaMode;
-	parameters.baseColorAlpha = source.baseColorAlpha;
-	parameters.roughness = source.roughness;
-	parameters.metallic = source.metallic;
-
-	if (!source.baseColorImageUri.empty())
-	{
-		// glTF 색 텍스처의 RGB는 sRGB 값이다. 같은 이미지는 LoadTexture2D가 캐시해 공유한다.
-		parameters.baseColorTexture = LoadTexture2D(MakeModelImagePath(modelDirectory, source.baseColorImageUri), TextureFormat::RGBA8SRGB);
-		if (parameters.baseColorTexture == nullptr) { return nullptr; }
-	}
-
-	if (!source.normalImageUri.empty())
-	{
-		// 노멀 텍스처의 RGB는 색이 아니라 방향 값이라 sRGB 변환 없이 선형으로 읽는다.
-		parameters.normalTexture = LoadTexture2D(MakeModelImagePath(modelDirectory, source.normalImageUri), TextureFormat::RGBA8UNorm);
-		if (parameters.normalTexture == nullptr) { return nullptr; }
-	}
-
-	if (!source.occlusionImageUri.empty() || !source.metallicRoughnessImageUri.empty())
-	{
-		std::string occlusionPath;
-		std::string metallicRoughnessPath;
-
-		if (!source.occlusionImageUri.empty())
-		{
-			occlusionPath = MakeModelImagePath(modelDirectory, source.occlusionImageUri);
-		}
-
-		if (!source.metallicRoughnessImageUri.empty())
-		{
-			metallicRoughnessPath = MakeModelImagePath(modelDirectory, source.metallicRoughnessImageUri);
-		}
-
-		parameters.ormTexture = LoadORMTexture(occlusionPath, metallicRoughnessPath);
-		if (parameters.ormTexture == nullptr) { return nullptr; }
-	}
-
-	const Vector3& factor = source.emissiveFactor;
-	if (factor.x > 0.0f || factor.y > 0.0f || factor.z > 0.0f)
-	{
-		std::string texturePath;
-		if (!source.emissiveImageUri.empty())
-		{
-			texturePath = MakeModelImagePath(modelDirectory, source.emissiveImageUri);
-		}
-
-		parameters.emissiveTexture = LoadEmissiveTexture(texturePath, factor);
-		if (parameters.emissiveTexture == nullptr)
-		{
-			Log::Write(LogLevel::Warning, "AssetManager", std::format("Material '{}': could not prepare emissive texture", source.name));
-		}
-	}
-
-	return std::make_shared<const Material>(source.name, std::move(path), std::move(parameters));
 }
 
 std::shared_ptr<const Texture2D> AssetManager::LoadTexture2D(std::string_view relativePath, TextureFormat format)
@@ -540,7 +574,7 @@ std::shared_ptr<const BakedEnvironment> AssetManager::LoadBakedEnvironment(const
 	TexturePixelData diffuse;
 	if (!LoadBakedEnvironmentFile(resolved->absolutePath, sourceHash, specular, diffuse))
 	{
-		Log::Write(LogLevel::Warning, "AssetManager", std::format("No usable baked environment for '{}'. Bake it in the editor Inspector; IBL is off for this sky light", source.GetPath()));
+		Log::Write(LogLevel::Warning, "AssetManager", std::format("No usable baked environment for '{}'. Bake it in the editor Inspector; IBL from this source is off", source.GetPath()));
 		failedBakedEnvironments.insert(resolved->cacheKey);
 		return nullptr;
 	}

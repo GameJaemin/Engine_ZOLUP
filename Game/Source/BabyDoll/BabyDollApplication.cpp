@@ -2,8 +2,10 @@
 #define NOMINMAX
 #endif
 #include "BabyDollApplication.h"
+#include "ScenarioPerformance.h"
+#include "BabyDollV4.h"
 #include "BabyDollOnline.h"
-#include "ContentSceneEditor.h"
+#include "ContentSceneState.h"
 #include "CheckpointWriter.h"
 
 #include "HeartComponent.h"
@@ -35,8 +37,7 @@
 #include "Component/TransformComponent.h"
 #include "Core/Log.h"
 #include "Engine.h"
-#include "Viewport.h"
-#include "WorldContext.h"
+#include "GLTF/GLTFSceneNode.h"
 #include "GameObject.h"
 #include "Input/InputState.h"
 #include "Input/Key.h"
@@ -50,8 +51,6 @@
 
 #include <imgui.h>
 #include <rapidjson/document.h>
-#include <rapidjson/prettywriter.h>
-#include <rapidjson/stringbuffer.h>
 
 #include <cstdio>
 #include <algorithm>
@@ -88,7 +87,7 @@ namespace
 	}
 }
 
-BabyDollApplication::BabyDollApplication(bool openEditor) : openContentEditor(openEditor) {}
+BabyDollApplication::BabyDollApplication() = default;
 BabyDollApplication::~BabyDollApplication() = default;
 
 void BabyDollApplication::RegisterContentObjects(const std::vector<ObjectID>& before)
@@ -373,114 +372,12 @@ bool LoadBabyDollCharacters(const std::filesystem::path& path, BabyDollCharacter
 	return true;
 }
 
-bool ValidateBabyDollCharacters(const BabyDollCharacters& characters, std::string& error)
-{
-	for (const bool stitch : {false, true})
-	{
-		const auto& character = stitch ? characters.stitch : characters.player;
-		if (!character.IsCustom()) { continue; }
-		const std::string name = stitch ? "Stitch" : "Player";
-		if (!CharacterModelPath(character.modelPath) ||
-			!(character.height >= 10 && character.height <= 2000 &&
-			  character.yaw >= -360 && character.yaw <= 360 &&
-			  character.groundOffset >= -500 && character.groundOffset <= 500))
-		{
-			error = name + ": invalid glTF path or visual dimensions.";
-			return false;
-		}
-		const auto model = AssetManager::Get().LoadModel(character.modelPath);
-		const auto bounds = model ? CharacterBounds(*model) : std::pair<Vector3, Vector3>{};
-		if (!model || !(bounds.second.y - bounds.first.y > 0.001f))
-		{
-			error = name + ": model could not be loaded or has no visible height.";
-			return false;
-		}
-		const auto roles = BabyDollCharacterRoles(stitch);
-		if (!character.clips.contains("idle") || !character.clips.contains("walk") || !character.clips.contains("run"))
-		{
-			error = name + ": assign the required Idle, Walk and Run clips.";
-			return false;
-		}
-		for (const auto& [role, clip] : character.clips)
-		{
-			if (std::find(roles.begin(), roles.end(), role) == roles.end() || clip.empty() ||
-				std::count_if(model->animations.begin(), model->animations.end(),
-					[&](const auto& animation) { return animation->GetName() == clip && animation->duration > 0.0f; }) != 1)
-			{
-				error = name + ": select a playable clip for " + role + ".";
-				return false;
-			}
-		}
-		if (!character.anchorNode.empty() && std::count_if(model->sceneNodes.begin(), model->sceneNodes.end(),
-			[&](const auto& node) { return node.name == character.anchorNode; }) != 1)
-		{
-			error = name + ": choose a unique anchor node.";
-			return false;
-		}
-	}
-	error.clear();
-	return true;
-}
-
-bool SaveBabyDollCharacters(const std::filesystem::path& path, const BabyDollCharacters& characters, std::string& error)
-{
-	if (!ValidateBabyDollCharacters(characters, error)) { return false; }
-	rapidjson::StringBuffer json;
-	rapidjson::PrettyWriter writer(json);
-	const auto save = [&](const char* name, const BabyDollCharacter& character, bool stitch)
-	{
-		if (!character.IsCustom()) { return; }
-		writer.Key(name);
-		writer.StartObject();
-		writer.Key("model"); writer.String(character.modelPath.c_str());
-		writer.Key("height"); writer.Double(character.height);
-		writer.Key("yaw"); writer.Double(character.yaw);
-		writer.Key("groundOffset"); writer.Double(character.groundOffset);
-		writer.Key("anchor"); writer.String(character.anchorNode.c_str());
-		writer.Key("clips");
-		writer.StartObject();
-		for (const char* role : BabyDollCharacterRoles(stitch))
-		{
-			if (const auto it = character.clips.find(role); it != character.clips.end())
-			{
-				writer.Key(role); writer.String(it->second.c_str());
-			}
-		}
-		writer.EndObject();
-		writer.EndObject();
-	};
-	writer.StartObject();
-	writer.Key("version"); writer.Int(1);
-	save("player", characters.player, false);
-	save("stitch", characters.stitch, true);
-	writer.EndObject();
-	const auto temporary = path.wstring() + L"." + std::to_wstring(GetCurrentProcessId()) + L".tmp";
-	std::ofstream output(temporary, std::ios::binary | std::ios::trunc);
-	output.write(json.GetString(), json.GetSize());
-	output.close();
-	if (!output || !MoveFileExW(temporary.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
-	{
-		std::error_code ignored;
-		std::filesystem::remove(temporary, ignored);
-		error = "Could not save Characters.json.";
-		return false;
-	}
-	return true;
-}
-
 bool BabyDollApplication::LoadCharacterContent()
 {
 	BabyDollCharacters characters;
-	if (contentEditor && contentEditor->testing && contentEditor->characterDraft)
-	{
-		characters = *contentEditor->characterDraft;
-	}
-	else
-	{
-		std::filesystem::path path;
-		if (!Paths::GetAbsolutePath("Game/Content/BabyDoll/Config/Characters.json", path) ||
-			!LoadBabyDollCharacters(path, characters)) { return false; }
-	}
+	std::filesystem::path path;
+	if (!Paths::GetAbsolutePath("Game/Content/BabyDoll/Config/Characters.json", path) ||
+		!LoadBabyDollCharacters(path, characters)) { return false; }
 	playerCharacter = std::move(characters.player);
 	stitchCharacter = std::move(characters.stitch);
 	return true;
@@ -637,48 +534,6 @@ bool BabyDollApplication::BuildMonster()
 	return true;
 }
 
-// 엔진은 Viewport가 가리키는 WorldContext의 World만 그린다. 기존 GetRenderRequest 결과를 그 형식으로 옮긴다.
-// 칸의 자동 갱신은 꺼 두고(SetRunning(false)) 지금처럼 이 앱이 직접 고정 스텝으로 Tick과 물리를 돌린다.
-class BabyDollViewport final : public Viewport
-{
-public:
-	explicit BabyDollViewport(BabyDollApplication& inApp) : app(inApp) {}
-
-	bool BuildSceneView(SceneView& view) override
-	{
-		WorldContext* context = GetWorldContext();
-		World* shown = context != nullptr ? context->GetWorld() : nullptr;
-		if (shown == nullptr) { return false; }
-		std::optional<SceneRenderRequest> request = app.GetRenderRequest();
-		// 앱이 이번 프레임에 고른 장면(편집 미리보기 또는 플레이 World)이 이 뷰포트의 World일 때만 그린다.
-		if (!request.has_value() || &request->scene.get() != &shown->GetRenderScene()) { return false; }
-		view.camera = request->camera;
-		view.saturation = request->saturation;
-		view.postProcessPasses = std::move(request->postProcessPasses);
-		view.debugDraws = std::move(request->debugDraws);
-		return true;
-	}
-
-private:
-	BabyDollApplication& app;
-};
-
-void BabyDollApplication::EnsureEngineViewports(Engine& inEngine)
-{
-	// 엔진에는 뷰포트를 떼는 API가 없으므로 같은 엔진에는 한 번만 만든다. 에디터 재구성(OnShutdown→OnInitialize)도 재사용한다.
-	if (viewportEngine == &inEngine) { return; }
-	viewportEngine = &inEngine;
-	previewWorldContext = &inEngine.CreateWorldContext();
-	mainWorldContext = &inEngine.CreateWorldContext();
-	previewWorldContext->SetRunning(false);
-	mainWorldContext->SetRunning(false);
-	// 엔진은 장면을 만든 첫 뷰포트만 그린다. 편집 중이면 미리보기, 아니면 플레이 World가 그려진다.
-	inEngine.AddViewport(std::make_unique<BabyDollViewport>(*this)).SetWorldContext(previewWorldContext);
-	inEngine.AddViewport(std::make_unique<BabyDollViewport>(*this)).SetWorldContext(mainWorldContext);
-	world.Bind(mainWorldContext);
-	if (contentEditor) { contentEditor->preview.Bind(previewWorldContext); }
-}
-
 bool BabyDollApplication::OnInitialize(Engine& inEngine)
 {
 	engine = &inEngine;
@@ -686,30 +541,35 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 	if (!audio.Initialize(gameAudio)) { Log::Write(LogLevel::Warning, "BabyDoll", "Audio cues could not be loaded; continuing without SFX"); }
 	if (!RegisterPrototypeLightType()) { return false; }
 	if (!LoadPrototypeConfig(config)) { Log::Write(LogLevel::Error, "BabyDoll", "Invalid or missing Prototype.json"); return false; }
-	if (contentEditor && contentEditor->testing && contentEditor->playTuning)
-	{
-		const auto& tuning = *contentEditor->playTuning;
-		config.stumbleTime = tuning.stumbleTime;
-		config.stumbleMashSpeed = tuning.stumbleMashSpeed;
-		config.gripRecoverRate = tuning.gripRecoverRate;
-		config.lureDistance = tuning.lureDistance;
-		config.lureDuration = tuning.lureDuration;
-		config.approachRoarDistance = tuning.approachRoarDistance;
-	}
+	if (!contentScene || !world.IsBorrowed()) { Log::Write(LogLevel::Error, "MapPrototype", "An editor-owned Play World and map placements are required"); return false; }
+	const bool independent = contentScene->document.independent;
 	layout = {};
-	if (!LoadEscapeLayout(layout)) { Log::Write(LogLevel::Error, "BabyDoll", "Invalid or missing Escape.json"); return false; }
+	if (!independent && !LoadEscapeLayout(layout)) { Log::Write(LogLevel::Error, "BabyDoll", "Invalid or missing Escape.json"); return false; }
 	if (!LoadCharacterContent()) { Log::Write(LogLevel::Error, "BabyDoll", "Invalid Characters.json"); return false; }
 	visualYawOffset = stitchCharacter.IsCustom() ? stitchCharacter.yaw : config.monsterVisualYawOffset;
-	EnsureEngineViewports(inEngine);
-	world = std::make_unique<World>();
 	boxModel = AssetManager::Get().LoadModel("Game/Content/BabyDoll/Geometry/Box.gltf");
 	ringModel = AssetManager::Get().LoadModel("Game/Content/BabyDoll/Geometry/Ring.gltf");
 	if (!boxModel || !ringModel) { Log::Write(LogLevel::Error, "BabyDoll", "Geometry assets could not be loaded"); return false; }
-	const std::vector<ObjectID> beforeRoom=SnapshotObjects(*world);
-	collectingContent = true;
-	if (!BuildRoom()) { Log::Write(LogLevel::Error, "BabyDoll", "Room construction failed"); return false; }
-	collectingContent = false;
-	RegisterContentObjects(beforeRoom);
+	if (independent)
+	{
+		space.baseGroundEnabled = false;
+		tables.clear();
+		tableVisuals.clear();
+		deletedTables.clear();
+		doorEnabled = brassKeyEnabled = silverKeyEnabled = exitGoalEnabled = false;
+		GameObject* ambient = world->CreateGameObject("Map ambient lighting", {});
+		if (!ambient) { return false; }
+		sceneAmbient = Attach<AmbientLightComponent>(*ambient);
+		sceneAmbient->SetIntensity(config.ambientIntensity);
+	}
+	else
+	{
+		const auto beforeRoom = SnapshotObjects(*world);
+		collectingContent = true;
+		if (!BuildRoom()) { Log::Write(LogLevel::Error, "BabyDoll", "Room construction failed"); return false; }
+		collectingContent = false;
+		RegisterContentObjects(beforeRoom);
+	}
 	if (!BuildMonster()) { Log::Write(LogLevel::Error, "BabyDoll", "Monster construction failed"); return false; }
 	stitchVisualObject = world->CreateGameObject("Voxel Stitches visual",{});
 	if(!stitchVisualObject || !stitchVisualObject->SetParent(monsterObject)) {return false;}
@@ -763,34 +623,27 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 	Box("Held silver head",{0.0f,24.0f,0.0f},{25.0f,20.0f,8.0f},{0.65f,0.8f,0.9f},secondCarriedKey,false);
 	const std::vector<ObjectID> beforeChapter=SnapshotObjects(*world);
 	collectingContent = true;
-	if (!secondCarriedKey || !BuildChapter()) { return false; }
+	if (!secondCarriedKey || (!independent && !BuildChapter())) { return false; }
 	collectingContent = false;
 	RegisterContentObjects(beforeChapter);
 	const auto ringMaterial = AssetManager::Get().LoadMaterial("Game/Content/BabyDoll/Materials/SoundRing.material.json");
 	if (!ringMaterial) { return false; }
 	soundRing = InstantiateModel(*world, ringModel, { ringMaterial }, { std::string("Sound radius"), Transform{} });
 	const std::vector<ObjectID> beforeProps=SnapshotObjects(*world);
-	if (!physicsProps.Initialize(*world, boxModel, space, config)) { return false; }
+	if (!independent && !physicsProps.Initialize(*world, boxModel, space, config)) { return false; }
 	RegisterContentObjects(beforeProps);
 	checkpointWriter = std::make_unique<CheckpointWriter>();
 	InitializeContentScene();
-	if (!contentEditor->editing && !ApplyContentScene()) { return false; }
+	if (!ApplyContentScene()) { Log::Write(LogLevel::Error, "MapPrototype", contentScene->status); return false; }
 	ResetRun(false);
-	if (!contentEditor->editing && !contentEditor->testing) { LoadCheckpoint(); }
+	if (config.v4Rules && !levelScenarioEnabled && !InitializeV4()) { return false; }
+	if (levelScenarioEnabled && !InitializeScenario()) { return false; }
 	physicsHealthy = world->GetPhysicsScene().Update(0.0f);
 	if (!physicsHealthy) { Log::Write(LogLevel::Error, "BabyDoll", "Physics scene preparation failed"); return false; }
 	inspect = false;
 	paused = true;
 	Present(1.0f);
-	if(contentEditor->editing)RebuildContentPreview();
 	Log::Write(LogLevel::Info, "BabyDoll", "Ready: S/Period cooperative input, rear CCTV, proximity lamps, Jolt props");
-	// 명령줄 온라인 시작(--net-host / --net-join)은 처음 한 번만 적용한다.
-	if (onlineLaunch && !online && !contentEditor->editing && !contentEditor->testing)
-	{
-		const BabyDollOnlineLaunch launch = *onlineLaunch;
-		if (OpenOnline(launch.host) && launch.join) { online->net.Connect(launch.address); }
-		onlineLaunch.reset();
-	}
 	return soundRing != nullptr;
 }
 
@@ -816,7 +669,7 @@ void BabyDollApplication::ResetRun(bool clearSaved)
 	inventory->Restore({});
 	traversal->Reset(config.hangDuration);
 	objectSounds->Reset();
-	exitDoor->Restore({});
+	if (exitDoor) { exitDoor->Restore({}); }
 	deaths = 0;
 	clearTime = 0.0f;
 	soundPulseTime = 0.0f;
@@ -849,10 +702,10 @@ void BabyDollApplication::ResetRun(bool clearSaved)
 	checkpoint = { playerStart, monsterStart, {}, true };
 	for(const HideTableComponent* table:tables)checkpoint.tables.push_back(table->Capture());
 	checkpoint.facingYaw=playerStartYaw;
-	if(contentEditor) { contentEditor->activatedCheckpoints.clear(); }
+	if(contentScene) { contentScene->activatedCheckpoints.clear(); }
 	checkpoint.progress = progress;
 	checkpoint.hands = inventory->Capture();
-	checkpoint.door = exitDoor->state;
+	if (exitDoor) { checkpoint.door = exitDoor->state; }
 	checkpoint.gameplay=CaptureContentGameplay();
 	checkpoint.monster = brain->Capture();
 	checkpoint.props = physicsProps.Capture(*world);
@@ -862,24 +715,39 @@ void BabyDollApplication::ResetRun(bool clearSaved)
 	toast.clear();
 	toastTime = 0.0f;
 	resetRequested = false;
+	if (v4)
+	{
+		const int assistMode = v4->assistMode;
+		const float assistDeaths = v4->assistDeathCount, assistIgnores = v4->assistIgnoreCount, assistScale = v4->assistWrongSoundScale;
+		for (StitchBrainComponent* monster : v4->monsters) { if (monster) { world->DestroyGameObject(monster->GetGameObject()); } }
+		space.obstacles[v4->shutterObstacle].enabled = false;
+		world->DestroyGameObject(v4->otherVisualRoot); world->DestroyGameObject(v4->shutter);
+		if (v4->assistVisualRoot) { world->DestroyGameObject(v4->assistVisualRoot); }
+		v4.reset(); InitializeV4();
+		if (v4) { v4->assistMode = assistMode; v4->assistDeathCount = assistDeaths; v4->assistIgnoreCount = assistIgnores; v4->assistWrongSoundScale = assistScale; }
+	}
+	if(levelScenario)InitializeScenario();
 }
 
 void BabyDollApplication::ApplyProgressVisuals()
 {
-	space.obstacles[doorObstacle].enabled = doorEnabled && !exitDoor->IsPassable();
-	doorVisual->GetComponent<TransformComponent>()->SetPosition(layout.doorPosition + Vector3{0.0f, 215.0f + exitDoor->state.opening * 650.0f, 0.0f});
-	const float visible = progress.HasKey() ? 0.001f : 1.0f;
-	keyVisual->GetComponent<TransformComponent>()->SetScale({visible, visible, visible});
-	const float carried = inventory->Contains(1) ? 1.0f : 0.001f;
+	if (exitDoor)
+	{
+		space.obstacles[doorObstacle].enabled = doorEnabled && !exitDoor->IsPassable();
+		doorVisual->GetComponent<TransformComponent>()->SetPosition(layout.doorPosition + Vector3{0.0f, 215.0f + exitDoor->state.opening * 650.0f, 0.0f});
+	}
+	const float visible = !brassKeyEnabled || progress.HasKey() ? 0.001f : 1.0f;
+	if (keyVisual) { keyVisual->GetComponent<TransformComponent>()->SetScale({visible, visible, visible}); }
+	const float carried = !config.v4Rules && inventory->Contains(1) ? 1.0f : 0.001f;
 	carriedKeyVisual->GetComponent<TransformComponent>()->SetScale({carried, carried, carried});
 	const int brassHand = inventory->Get(0) == 1 ? 0 : 1;
 	if(GameObject* hand=GetPlayerHandAnchor(brassHand)) {carriedKeyVisual->SetParent(hand);}
 	carriedKeyVisual->GetComponent<TransformComponent>()->SetPosition({0.0f,-32.0f,12.0f});
 	const bool silver = inventory->Get(0) == 2 || inventory->Get(1) == 2;
-	if (secondKeyVisual) { secondKeyVisual->GetComponent<TransformComponent>()->SetScale(silver ? Vector3{0.001f,0.001f,0.001f} : Vector3{1.0f,1.0f,1.0f}); }
+	if (secondKeyVisual) { secondKeyVisual->GetComponent<TransformComponent>()->SetScale(silver || !silverKeyEnabled ? Vector3{0.001f,0.001f,0.001f} : Vector3{1.0f,1.0f,1.0f}); }
 	if (secondCarriedKey)
 	{
-		secondCarriedKey->GetComponent<TransformComponent>()->SetScale(silver ? Vector3{1.0f,1.0f,1.0f} : Vector3{0.001f,0.001f,0.001f});
+		secondCarriedKey->GetComponent<TransformComponent>()->SetScale(silver && !config.v4Rules ? Vector3{1.0f,1.0f,1.0f} : Vector3{0.001f,0.001f,0.001f});
 		if(GameObject* hand=GetPlayerHandAnchor(inventory->Get(0)==2?0:1)) {secondCarriedKey->SetParent(hand);}
 		secondCarriedKey->GetComponent<TransformComponent>()->SetPosition({0.0f,-32.0f,12.0f});
 	}
@@ -893,7 +761,7 @@ void BabyDollApplication::RestoreCheckpoint()
 	chaseViewWeight = 0.0f;
 	progress = checkpoint.progress;
 	inventory->Restore(checkpoint.hands);
-	exitDoor->Restore(checkpoint.door);
+	if (exitDoor) { exitDoor->Restore(checkpoint.door); }
 	RestoreContentGameplay(checkpoint.gameplay);
 	traversal->Reset(config.hangDuration);
 	objectSounds->Reset();
@@ -921,7 +789,9 @@ void BabyDollApplication::RestoreCheckpoint()
 	monsterLocomoting = false;
 	ApplyTableVisuals();
 	ApplyProgressVisuals();
-	const bool safeRestart = !monsterPlaced || brain->RestartPatrol(checkpoint.monsterPosition, checkpoint.playerPosition, config, space);
+	if (v4) { RestoreV4Checkpoint(); }
+	if(levelScenario&&!checkpoint.scenarioState.empty()){int sectionDeaths=levelScenario->sectionDeaths;levelScenario->Decode(checkpoint.scenarioState);levelScenario->sectionDeaths=sectionDeaths;levelScenario->assist=sectionDeaths>=int(levelScenario->Tune("assistDeaths",5));RefreshScenarioVisuals();}
+	const bool safeRestart = config.v4Rules || !monsterPlaced || brain->RestartPatrol(checkpoint.monsterPosition, checkpoint.playerPosition, config, space);
 	previousMonsterPosition = brain->GetPosition();
 	previousMonsterYaw = brain->GetYaw();
 	orbit->Reset(checkpoint.playerPosition + Vector3{0.0f, 160.0f, 0.0f}, checkpoint.facingYaw, config);
@@ -941,6 +811,7 @@ void BabyDollApplication::RestoreCheckpoint()
 
 int BabyDollApplication::FindObjectiveInteraction() const
 {
+	if (!exitDoor) { return 0; }
 	if(player->GetMode()!=PlayerMode::Moving) {return 0;}
 	const int selected=FindEscapeInteraction(progress, layout, space, player->GetPosition(), player->GetMode(), orbit->GetYaw(), doorObstacle);
 	if(selected==1 && brassKeyEnabled) {return 1;}
@@ -964,6 +835,7 @@ int BabyDollApplication::FindInteraction() const
 	for (std::size_t index = 0; index < tables.size(); ++index)
 	{
 		if (deletedTables[index] || tables[index]->IsBroken()) { continue; }
+		if (tables[index]->entrySideOnly && (player->GetPosition() - tables[index]->center).Dot(tables[index]->interactionPosition - tables[index]->center) <= 0) { continue; }
 		Vector3 toTable = (tables[index]->authored?tables[index]->interactionPosition:tables[index]->center) - player->GetPosition();
 		const float distance = PrototypeMath::Length(toTable);
 		if (distance > tables[index]->interactionRadius) { continue; }
@@ -1001,21 +873,39 @@ void BabyDollApplication::BeginCaught()
 	player->SetMode(PlayerMode::Caught);
 	caughtTime = 0.0f;
 	++deaths;
+	if(levelScenario){++levelScenario->sectionDeaths;levelScenario->assist=levelScenario->sectionDeaths>=int(levelScenario->Tune("assistDeaths",5));}
 	pending = {};
 	rearView->Clear();
 	toastTime = 0.0f;
 	animator->Play(stitchCharacter.IsCustom() ? stitchCharacter.Clip("catch") : "Scissorman_SimplesAttack", 0.06f, false, false, true);
 }
 
-void BabyDollApplication::Interact()
+bool BabyDollApplication::IsOccupiedTableBeingSmashed() const
+{
+	// A door knock or scripted radio attack uses the same animation. It must
+	// never lock an unrelated hiding prop, especially while that AI is paused.
+	return occupiedTable >= 0 && tables[occupiedTable]->IsBreakableOccupancy()
+		&& aiEnabled && (!levelScenario || (!levelScenario->scriptMonster && levelScenario->knockID.empty()))
+		&& brain->GetAction() == StitchAction::Smashing
+		&& PrototypeMath::Distance(brain->GetPosition(), tables[occupiedTable]->center) <= config.hideSuspicionRadius;
+}
+
+void BabyDollApplication::Interact(int selected)
 {
 	if (player->GetMode() == PlayerMode::Hidden)
 	{
-		if (brain->GetAction() != StitchAction::Smashing) { LeaveTable(false); }
+		if (!IsOccupiedTableBeingSmashed()) { LeaveTable(false); }
 		return;
 	}
-	const int index = FindInteraction();
+	const int index = selected >= 0 ? selected : FindInteraction();
 	if (index < 0) { return; }
+	if (!tables[index]->CanEnter(player->GetPosition(), space, config.playerRadius, config.playerHeight))
+	{
+		toast = "Hiding path or standing exit blocked. Try another side.";
+		toastTime = 3.f;
+		return;
+	}
+	if (config.v4Rules) { DropV4Item(tables[index]->center + Vector3{0, 0, -230}, false); }
 	occupiedTable = index;
 	tables[index]->Enter(brain->GetState() == StitchState::Chase, player->GetPosition());
 	player->SetMode(PlayerMode::Hidden);
@@ -1027,7 +917,7 @@ void BabyDollApplication::LeaveTable(bool forced)
 {
 	if (occupiedTable < 0) { return; }
 	Vector3 destination;
-	if (!tables[occupiedTable]->FindExit(orbit->GetYaw(), brain->GetPosition(), space, destination, forced))
+	if (!tables[occupiedTable]->FindExit(orbit->GetYaw(), brain->GetPosition(), space, destination, forced, config.playerRadius, config.playerHeight))
 	{
 		if (forced)
 		{
@@ -1060,11 +950,11 @@ void BabyDollApplication::ApplyTableVisuals()
 		if (deletedTables[index]) { space.obstacles[tables[index]->obstacleIndex].enabled=false; continue; }
 		const bool broken = tables[index]->IsBroken();
 		if(tables[index]->customVisual)
-        {
-            space.obstacles[tables[index]->obstacleIndex].enabled=!broken;
-            if(!tables[index]->authored)tables[index]->GetGameObject()->GetComponent<TransformComponent>()->SetPosition(tables[index]->center+Vector3{0,broken?-100000.0f:0.0f,0});
-            continue;
-        }
+								{
+												space.obstacles[tables[index]->obstacleIndex].enabled=!broken;
+												if(!tables[index]->authored)tables[index]->GetGameObject()->GetComponent<TransformComponent>()->SetPosition(tables[index]->center+Vector3{0,broken?-100000.0f:0.0f,0});
+												continue;
+								}
 		space.obstacles[tables[index]->obstacleIndex].enabled = !broken;
 		BoxColliderComponent* collider = tableVisuals[index]->GetComponent<BoxColliderComponent>();
 		if ((broken && collider) || (!broken && !collider))
@@ -1088,8 +978,10 @@ void BabyDollApplication::ApplyTableVisuals()
 	}
 }
 
-void BabyDollApplication::Simulate(const PrototypeCommand& command, float deltaTime)
+void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float deltaTime)
 {
+	PrototypeCommand command=inputCommand;
+	ScenarioPerformance::Scope profile("Simulate");
 	if (progress.stage == EscapeStage::Cleared) { return; }
 	gameTime += deltaTime;
 	soundPulseTime = (std::max)(0.0f, soundPulseTime - deltaTime);
@@ -1108,12 +1000,13 @@ void BabyDollApplication::Simulate(const PrototypeCommand& command, float deltaT
 		}
 		return;
 	}
+	if (levelScenario && StepScenario(command, deltaTime)) { return; }
 	if (command.interact) { UseHand(1); }
-	if (evacuationMapOpen) { return; }
+	if (evacuationMapOpen && (!config.v4Rules || v4MapViewPause)) { return; }
 	if (!command.interactHeld)
 	{
-		if (player->GetMode() == PlayerMode::Hidden && brain->GetAction() != StitchAction::Smashing) { LeaveTable(false); }
-		if (player->GetMode() == PlayerMode::Hanging) { traversal->Leave(*player, space); }
+		if (player->GetMode() == PlayerMode::Hidden && !IsOccupiedTableBeingSmashed()) { LeaveTable(false); }
+		if (player->GetMode() == PlayerMode::Hanging) { traversal->Leave(*player, space, config); }
 	}
 	if(!traversal->IsActive()) {player->Step(command, orbit->GetYaw(), deltaTime, config, space, freeMove);}
 	traversal->Step(command, deltaTime, config, space, *player);
@@ -1133,7 +1026,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& command, float deltaT
 	const bool validExit=exitGoalEnabled&&exitGoalTransform.ToMatrix().GetAffineInverse(exitInverse);
 	const Vector3 exitPoint=validExit?exitInverse.TransformPoint(player->GetPosition()):Vector3{2,2,2};
 	const bool insideExit=validExit&&std::abs(exitPoint.x)<=1&&std::abs(exitPoint.y)<=1&&std::abs(exitPoint.z)<=1;
-	if (insideExit && progress.stage!=EscapeStage::Cleared && (player->GetMode()==PlayerMode::Moving||player->GetMode()==PlayerMode::Fallen))
+	if (!levelScenario && insideExit && (!v4 || v4->shutterClosed) && progress.stage!=EscapeStage::Cleared && (player->GetMode()==PlayerMode::Moving||player->GetMode()==PlayerMode::Fallen))
 	{
 		progress.stage=EscapeStage::Cleared;
 		clearTime = gameTime;
@@ -1145,39 +1038,49 @@ void BabyDollApplication::Simulate(const PrototypeCommand& command, float deltaT
 		engine->SetCursorVisible(true);
 		return;
 	}
+	if (config.v4Rules) { StepV4(deltaTime); }
 	const bool hidden = player->GetMode() == PlayerMode::Hidden || traversal->IsHidden();
 	const int playerFloor = player->GetMode() == PlayerMode::Hanging ? traversal->GetFloor() : config.FloorAt(player->GetPosition().y);
 	const int monsterFloor = config.FloorAt(brain->GetPosition().y);
 	heart->Step(traversal->IsActive()?traversal->GetSpeed():player->GetSpeed(), hidden, brain->GetState() == StitchState::Chase, brain->GetState() == StitchState::Suspicious,
 		playerFloor==monsterFloor&&monsterPlaced?PrototypeMath::Distance(player->GetPosition(),brain->GetPosition()):100000.0f,deltaTime,config);
-	footRadius = hidden ? 0.0f : HearingComponent::FootRadius(traversal->IsActive() ? traversal->GetSpeed() : player->GetSpeed(), config.maxSpeed, &config);
-	hearing->Emit(player->GetPosition(), footRadius, SoundKind::Foot, true, playerFloor);
-	hearing->Emit(player->GetPosition(), heart->GetSoundRadius(), SoundKind::Heart, true, playerFloor);
+	footRadius = (hidden && (!config.v4Rules || player->GetMode() == PlayerMode::Hidden)) ? 0.0f : HearingComponent::FootRadius(traversal->IsActive() ? traversal->GetSpeed() : player->GetSpeed(), config.maxSpeed, &config);
+	if (!v4 || !v4->assistEnabled || v4->assistMode != 2)
+	{
+		hearing->Emit(player->GetPosition(), footRadius, SoundKind::Foot, true, playerFloor);
+		hearing->Emit(player->GetPosition(), heart->GetSoundRadius(), SoundKind::Heart, true, playerFloor);
+	}
 	const int mistakeCount = (traversal->IsActive() ? 0 : player->GetMistakeCount())
 		+ static_cast<int>(traversal->MadeMistake()) + static_cast<int>(command.pulse);
 	for (int i = 0; i < mistakeCount; ++i)
 	{
-		hearing->Emit(player->GetPosition(), config.wrongSoundRadius, SoundKind::Mistake, true, playerFloor);
-		audio.Play("mistake", player->GetPosition());
+		bool ignore = v4 && v4->assistEnabled && (v4->assistMode == 2 || (v4->assistMode == 1 && v4->ignoredMistakes < v4->assistIgnoreCount));
+		if (ignore && v4->assistMode == 1) { ++v4->ignoredMistakes; }
+		const float scale = v4 && v4->assistEnabled && v4->assistMode == 3 ? v4->assistWrongSoundScale : 1.0f;
+		if (!ignore) { hearing->Emit(player->GetPosition(), config.wrongSoundRadius * scale, SoundKind::Mistake, true, playerFloor); }
+		PlayReplicatedCue("mistake", player->GetPosition());
 		soundPulseTime = 0.8f;
 	}
 	physicsProps.EmitPlayerBumps(*world,player->GetPosition(),player->GetAttemptedSpeed(),*objectSounds);
 	const bool sameDoorFloor = std::abs(brain->GetPosition().y - layout.doorPosition.y) < 100.0f;
 	const bool monsterAtDoor = doorEnabled && aiEnabled && monsterPlaced && sameDoorFloor && PrototypeMath::Distance(brain->GetPosition(), layout.doorPosition) < 370.0f;
-	if (monsterAtDoor)
+	bool waitV4Door = false;
+	if (monsterAtDoor && (!config.v4Rules || (waitV4Door = UseV4Door(*exitDoor, deltaTime), false)))
 	{
 		if (!exitDoor->state.targetOpen) { objectSounds->Trigger("exit", "door", "Open", layout.doorPosition); }
 		exitDoor->OpenForMonster(brain->GetState() == StitchState::Patrol);
 	}
 	const bool monsterPatrolling = brain->GetState() == StitchState::Patrol;
 	bool waitForAuthoredDoor = false;
-	if (contentEditor && aiEnabled && monsterPlaced)
+	if (contentScene && aiEnabled && monsterPlaced)
 	{
-		for (auto& binding : contentEditor->gameplay)
+		for (auto& binding : contentScene->gameplay)
 		{
 			if (!binding.door || config.FloorAt(binding.item.transform.position.y) != monsterFloor
 				|| PrototypeMath::Distance(brain->GetPosition(), binding.item.transform.position) > 185.0f) { continue; }
-			if (!binding.door->state.targetOpen)
+			if (levelScenario) { waitV4Door=UseScenarioDoor(binding,deltaTime)||waitV4Door; continue; }
+			if (config.v4Rules) { waitV4Door = UseV4Door(*binding.door, deltaTime) || waitV4Door; }
+			if (!config.v4Rules && !binding.door->state.targetOpen)
 			{
 				binding.door->OpenForMonster(monsterPatrolling);
 				objectSounds->Trigger(binding.item.id, "door", "Open", binding.item.transform.position);
@@ -1187,7 +1090,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& command, float deltaT
 	}
 	StepContentGameplay(deltaTime);
 	objectSounds->Step(deltaTime, *hearing, config);
-	exitDoor->Step(deltaTime, PrototypeMath::Distance(player->GetPosition(), layout.doorPosition) < 100.0f || monsterAtDoor);
+	if (exitDoor) { exitDoor->Step(deltaTime, PrototypeMath::Distance(player->GetPosition(), layout.doorPosition) < 100.0f || monsterAtDoor); }
 	ApplyProgressVisuals();
 	soundRadius = (std::max)(footRadius, heart->GetSoundRadius());
 	if (aiEnabled&&monsterPlaced)
@@ -1199,19 +1102,26 @@ void BabyDollApplication::Simulate(const PrototypeCommand& command, float deltaT
 		observation.breakableTable = occupiedTable >= 0 && tables[occupiedTable]->IsBreakableOccupancy();
 		observation.heartBPM = heart->GetBPM();
 		observation.sound = hearing->Hear(brain->GetPosition(), monsterFloor);
+		if(levelScenario && levelScenario->Flag("chase") && (!observation.sound || observation.sound->kind!=SoundKind::Lure)) observation.sound=SoundStimulus{player->GetPosition(),99999,SoundKind::Foot,playerFloor,true,hearing->GetSequence()+1,false,true,100,StitchState::Chase};
 		observation.inCrawl = traversal->GetLink()&&traversal->GetLink()->kind==TraversalKind::Crawl;
 		observation.onLadder = player->GetMode() == PlayerMode::Ladder;
-		GameplaySpace navigation = space;
-		navigation.obstacles[doorObstacle].enabled = false;
-		if (!monsterPatrolling && contentEditor)
+		if (v4 || levelScenario)
 		{
-			for (const auto& binding : contentEditor->gameplay)
+			const Vector3 ray = player->GetPosition() - brain->GetPosition();
+			const float distance = ray.Length();
+			observation.catchOccluded = distance > 1 && space.CameraDistance(brain->GetPosition() + Vector3{0, 60, 0}, ray / distance, distance, 0) < distance - 1;
+		}
+		GameplaySpace navigation = space;
+		if (exitDoor) { navigation.obstacles[doorObstacle].enabled = false; }
+		if (!monsterPatrolling && contentScene)
+		{
+			for (const auto& binding : contentScene->gameplay)
 			{
-				if (binding.door && binding.door->state.targetOpen && binding.obstacle < navigation.obstacles.size())
+				if (binding.door && (binding.door->state.targetOpen || (levelScenario&&!binding.door->state.locked&&!(binding.item.role=="shutter"&&levelScenario->shutters[binding.item.designID].closed))) && binding.obstacle < navigation.obstacles.size())
 					navigation.obstacles[binding.obstacle].enabled = false;
 			}
 		}
-		if ((monsterPatrolling && monsterAtDoor && !exitDoor->IsPassable()) || waitForAuthoredDoor) { brain->Hold(deltaTime, config, space); }
+		if (waitV4Door || (monsterPatrolling && monsterAtDoor && !exitDoor->IsPassable()) || waitForAuthoredDoor) { brain->Hold(deltaTime, config, space); }
 		else { brain->Step(observation, deltaTime, config, navigation); }
 		if (brain->GetState() == StitchState::Chase) { heart->OnDetected(); }
 		if (brain->DidBreakTable() && occupiedTable >= 0)
@@ -1226,7 +1136,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& command, float deltaT
 			BeginCaught();
 		}
 	}
-	for (const ObjectAudioEvent& event : objectSounds->DrainAudioEvents()) { audio.Play(event.sfxID, event.position); }
+	for (const ObjectAudioEvent& event : objectSounds->DrainAudioEvents()) { PlayReplicatedCue(event.sfxID, event.position, event.volumeScale, event.wav); }
 	BabyDollAudioFrame soundFrame;
 	soundFrame.playerPosition = player->GetPosition();
 	soundFrame.monsterPosition = brain->GetPosition();
@@ -1256,6 +1166,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& command, float deltaT
 
 void BabyDollApplication::Present(float deltaTime)
 {
+	if (v4) { PresentV4(paused ? 0.0f : deltaTime); }
 	const float interpolation = paused || inspect ? 1.0f : std::clamp(accumulator / FixedStep, 0.0f, 1.0f);
 	const Vector3 playerPosition = Vector3::Lerp(previousPlayerPosition, player->GetPosition(), interpolation);
 	const Vector3 monsterPosition = Vector3::Lerp(previousMonsterPosition, brain->GetPosition(), interpolation);
@@ -1269,7 +1180,16 @@ void BabyDollApplication::Present(float deltaTime)
 	{
 		ProximityLightComponent* lamp = lamps[index];
 		if (index < deletedLamps.size() && deletedLamps[index]) { continue; }
-		lamp->Step(monsterPosition, paused ? 0.0f : deltaTime, lightsEnabled && !inspect && monsterPlaced, config);
+		Vector3 lampMonster = monsterPosition;
+		bool lampCreature = monsterPlaced;
+		if (v4)
+		{
+			const Vector3 location = lamp->GetGameObject()->GetComponent<TransformComponent>()->GetWorldPosition();
+			StitchBrainComponent* owner = v4->monsters[config.FloorAt(location.y - 440)];
+			lampCreature = owner != nullptr;
+			if (owner) { lampMonster = owner->GetPosition(); }
+		}
+		if (!((v4 || levelScenario) && OnlineGuest() && online->hasRemoteCamera)) { lamp->Step(lampMonster, paused ? 0.0f : deltaTime, lightsEnabled && !inspect && lampCreature, config); }
 		const Vector3 source = lamp->GetGameObject()->GetComponent<TransformComponent>()->GetWorldTransform().position;
 		const bool audible = !paused && !inspect && captured && progress.stage != EscapeStage::Cleared;
 		const float gain = CalculateLampNoiseGain(lamp->GetOutputIntensity(), lamp->GetBaseIntensity(), source, playerPosition, audible);
@@ -1311,7 +1231,7 @@ void BabyDollApplication::Present(float deltaTime)
 		monsterAnimationSpeed += (brain->GetSpeed() - monsterAnimationSpeed) * PrototypeMath::Response(10.0f, paused ? 0.0f : deltaTime);
 		if (monsterAnimationSpeed > 35.0f) { monsterLocomoting = true; }
 		else if (monsterAnimationSpeed < 15.0f) { monsterLocomoting = false; }
-		const StitchAction action = brain->GetAction();
+		const StitchAction action = v4 && v4->knocking ? StitchAction::Smashing : brain->GetAction();
 		std::string_view role = !monsterLocomoting ? "idle" : brain->GetState() == StitchState::Patrol ? "walk" : "run";
 		std::string_view clip = role == "idle" ? "Scissorman_Idle" : role == "walk" ? "Scissorman_Walk" : "Scissorman_Run";
 		if (action == StitchAction::Smashing) { role = "smash"; clip = "Scissorman_SimplesAttack"; }
@@ -1341,9 +1261,9 @@ void BabyDollApplication::Present(float deltaTime)
 	stitchVisualObject->GetComponent<TransformComponent>()->SetRotation({0.0f,-visualYawOffset,0.0f});
 	if (mode != PlayerMode::Caught || !voxelMonster)
 	{
-		stitchVisual->Present(brain->GetState(),brain->GetAction(),PrototypeMath::Distance(playerPosition,monsterPosition),brain->GetSpeed(),paused?0.0f:deltaTime);
+		stitchVisual->Present(brain->GetState(),v4 && v4->knocking ? StitchAction::Smashing : brain->GetAction(),PrototypeMath::Distance(playerPosition,monsterPosition),brain->GetSpeed(),paused?0.0f:deltaTime);
 	}
-	if (!progress.HasKey())
+	if (keyVisual && !progress.HasKey())
 	{
 		keyVisual->GetComponent<TransformComponent>()->SetPosition(layout.keyPosition + Vector3{0.0f, 105.0f + 12.0f * std::sin(gameTime * 2.0f), 0.0f});
 		keyVisual->GetComponent<TransformComponent>()->SetRotation({0.0f, gameTime * 45.0f, 0.0f});
@@ -1395,30 +1315,17 @@ void BabyDollApplication::Present(float deltaTime)
 	caughtLight->SetIntensity(mode == PlayerMode::Caught && !inspect ? 1.5f : 0.0f);
 	if(!monsterPlaced){monsterObject->GetComponent<TransformComponent>()->SetScale({0.00001f,0.00001f,0.00001f});monsterFrontLight->SetEnabled(false);monsterFrontFill->SetEnabled(false);}
 	caughtLight->SetRange(voxelMonster?900.0f:400.0f);
+	if ((v4 || levelScenario) && OnlineGuest() && online->hasRemoteCamera)
+	{
+		camera->GetGameObject()->GetComponent<TransformComponent>()->SetTransform(online->remoteCamera);
+		camera->SetVerticalFovDegrees(online->remoteFov);
+	}
 }
 
 void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 {
 	gameAudio.Update();
 	if (!world || !std::isfinite(deltaTime) || deltaTime <= 0.0f) { return; }
-	if(contentEditor && contentEditor->rebuild)
-	{
-		Engine* activeEngine=engine;
-		const bool play=contentEditor->beginTest;
-		contentEditor->rebuild=false;contentEditor->beginTest=false;
-		contentEditor->editing=!play;contentEditor->testing=play;
-		OnShutdown();
-		if(!OnInitialize(*activeEngine)) { Log::Write(LogLevel::Error,"ContentEditor","Could not rebuild scene"); return; }
-		if(play&&!contentEditor->editing) { inspect=false;paused=false;SetCaptured(true); }
-		return;
-	}
-	if(contentEditor && contentEditor->editing)
-	{
-		contentEditor->controller.Update(contentEditor->camera,input,deltaTime,contentEditor->cameraControl);
-		const auto view=contentEditor->camera.GetCameraViewInfo();const auto rotation=Matrix4x4::CreateFromQuaternion(view.rotation);
-		gameAudio.SetListenerPose(view.position,{rotation.m[2][0],rotation.m[2][1],rotation.m[2][2]},{rotation.m[1][0],rotation.m[1][1],rotation.m[1][2]});
-		return;
-	}
 	if (checkpointWriter)
 	{
 		const std::optional<CheckpointWriteResult> result = checkpointWriter->Poll();
@@ -1448,7 +1355,20 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 		SetCaptured(true);
 	}
 	if (dropPropsRequested) { physicsProps.Reset(*world); physicsProps.SyncSpace(*world, space); dropPropsRequested = false; }
-	const PrototypeInputFrame frame = inputAdapter.Read(input, soloControls && !OnlineActive());
+	PrototypeInputFrame frame = inputAdapter.Read(input, soloControls && !OnlineActive());
+	if (levelScenario && !OnlineActive() && levelScenario->readID.empty()) {
+		for (const auto& event : input.GetFrameEvents()) {
+			if (event.type != KeyEventType::Pressed) continue;
+			if (event.key == Key::H) scenarioHints = !scenarioHints;
+		}
+		if (!captured && paused) for (int foot : frame.command.feet) {
+			scenarioPracticeError = foot == scenarioPracticeLast;
+			if (!scenarioPracticeError) ++scenarioPracticeSteps;
+			scenarioPracticeLast = foot;
+		}
+	}
+	const bool scenarioModal=levelScenario&&!levelScenario->readID.empty();
+	if(scenarioModal&&frame.togglePause){levelScenario->intents.push_back("close");frame.togglePause=false;}
 	leftFootDown = frame.leftDown;
 	rightFootDown = frame.rightDown;
 	if (OnlineActive()) { UpdateOnline(frame, elapsed); }
@@ -1467,8 +1387,8 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 	}
 	if (frame.toggleDiagnostics) { showDebug = !showDebug; }
 	const bool orbitInput = captured && !justCaptured;
-	if (player->GetMode() != PlayerMode::Caught && !traversal->UsesFixedCamera()) { orbit->Look(orbitInput ? frame.command.mouseX : 0.0f, orbitInput ? frame.command.mouseY : 0.0f, elapsed, config); }
-	if (!paused && !inspect && captured && !justCaptured)
+	if (!scenarioModal && player->GetMode() != PlayerMode::Caught && !traversal->UsesFixedCamera()) { orbit->Look(orbitInput ? frame.command.mouseX : 0.0f, orbitInput ? frame.command.mouseY : 0.0f, elapsed, config); }
+	if (!paused && !inspect && (captured || scenarioModal || (v4 && evacuationMapOpen && !v4MapViewPause)) && !justCaptured)
 	{
 		pending.feet.insert(pending.feet.end(), frame.command.feet.begin(), frame.command.feet.end());
 			pending.interactHeld = frame.command.interactHeld;
@@ -1480,9 +1400,8 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 		accumulator += elapsed;
 		while (accumulator >= FixedStep)
 		{
-			Simulate(pending, FixedStep);
-			if (evacuationMapOpen) { accumulator = 0.0f; break; }
-			if (!world->GetPhysicsScene().Update(FixedStep)) { physicsHealthy = false; paused = true; SetCaptured(false); break; }
+			Simulate(evacuationMapOpen && v4 ? PrototypeCommand{} : pending, FixedStep);
+			if (evacuationMapOpen && (!config.v4Rules || v4MapViewPause)) { accumulator = 0.0f; break; }
 			physicsProps.SyncSpace(*world, space);
 			pending.feet.clear();
 			pending.interact = pending.pulse = false;
@@ -1493,8 +1412,8 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 	else { pending = {}; accumulator = 0.0f; }
 	}
 	if (!world || !player) { return; }
-	world->Tick(paused ? 0.0f : elapsed);
 	Present(elapsed);
+	PresentScenarioCamera();
 	CameraViewInfo audioView;
 	if (camera->GetCameraViewInfo(audioView))
 	{
@@ -1505,7 +1424,6 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 	}
 	if (paused || inspect || !OnlineAudioLive() || progress.stage == EscapeStage::Cleared) { audio.StopAll(); }
 	UpdateContentAudio();
-	world->DestroyPendingGameObjects();
 	toastTime = (std::max)(0.0f, toastTime - elapsed);
 	justCaptured = false;
 }
@@ -1513,11 +1431,6 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 std::optional<SceneRenderRequest> BabyDollApplication::GetRenderRequest()
 {
 	if (!world || !camera) { return std::nullopt; }
-	if(contentEditor && contentEditor->editing && contentEditor->preview)
-	{
-		Hakko::DataHub::SetLayerEnvIntensity(0.25f);
-		return SceneRenderRequest{contentEditor->preview->GetRenderScene(),contentEditor->camera.GetCameraViewInfo(),nullptr};
-	}
 	CameraViewInfo view;
 	if (!camera->GetCameraViewInfo(view)) { return std::nullopt; }
 	// Main layer uses the room lights. Default environment IBL otherwise lights the room even with all lamps off.
@@ -1542,17 +1455,17 @@ std::optional<SceneRenderRequest> BabyDollApplication::GetRenderRequest()
 
 void BabyDollApplication::OnShutdown() noexcept
 {
+	ReleaseScenarioUi();
 	online.reset();
 	StopContentAudio();
-	if (contentEditor) { contentEditor->DisableModelDrop(); }
-	if(contentEditor) { contentEditor->preview.reset();contentEditor->proxies.clear();contentEditor->bases.clear();contentEditor->gameplay.clear();contentEditor->runtimeRoots.clear(); }
+	if(contentScene) { contentScene->bases.clear();contentScene->gameplay.clear();contentScene->runtimeRoots.clear(); }
 	authoringRoots.clear();contentBuildObjects.clear();doorEnabled=monsterPlaced=exitGoalEnabled=true;brassKeyEnabled=silverKeyEnabled=true;silverKeyPosition={1200,640,1200};deletedTables.assign(2,false);deletedLamps.clear();space=GameplaySpace{};
+	physicsProps = {};
 	if (checkpointWriter) { checkpointWriter->Shutdown(); checkpointWriter.reset(); }
 	audio.Shutdown();
 	gameAudio.Shutdown();
 	if (engine) { engine->SetCursorVisible(true); engine->SetCursorConfined(false); }
 	if (rearView) { rearView->Clear(); }
-	if (world) { world->DestroyPendingGameObjects(); }
 	rearView = nullptr;
 	caughtCamera = nullptr;
 	doll = nullptr;
@@ -1560,6 +1473,7 @@ void BabyDollApplication::OnShutdown() noexcept
 	playerHandAnchor = nullptr;
 	playerAnimationRole = stitchAnimationRole = {};
 	traversal=nullptr; inventory=nullptr; objectSounds=nullptr; exitDoor=nullptr; stitchVisual=nullptr; stitchVisualObject=nullptr;
+	doorVisual = keyVisual = secondKeyVisual = escapeVisual = nullptr;
 	caughtLight = nullptr;
 	monsterFrontLight = nullptr;
 	monsterFrontFill = nullptr;
@@ -1580,3 +1494,7 @@ void BabyDollApplication::OnShutdown() noexcept
 	boxModel.reset();
 	engine = nullptr;
 }
+
+#include "LevelScenarioRuntime.h"
+
+#include "LevelScenarioUi.h"

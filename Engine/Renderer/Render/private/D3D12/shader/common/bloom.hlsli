@@ -1,8 +1,7 @@
 #ifndef BLOOM_HLSLI
 #define BLOOM_HLSLI
 
-#define REGISTERS_NO_BUILTIN_OBJECT
-#include "registers_graphics.hlsli"
+#include "registers_edit.hlsli"
 
 float3 BloomBox4(Texture2D tex, float2 uv, float2 texel)
 {

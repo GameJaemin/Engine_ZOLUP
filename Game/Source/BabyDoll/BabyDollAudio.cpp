@@ -172,9 +172,9 @@ void BabyDollAudio::StopAll()
 	pending.clear();
 }
 
-bool BabyDollAudio::Play(std::string_view cueID, const Vector3& position, float volumeScale)
+bool BabyDollAudio::Play(std::string_view cueID, const Vector3& position, float volumeScale, std::string_view wav)
 {
-	return StartCue(cueID, position, volumeScale, false);
+	return StartCue(cueID, position, volumeScale, wav, false);
 }
 
 void BabyDollAudio::UpdateMonsterPosition(const Vector3& position)
@@ -210,7 +210,7 @@ void BabyDollAudio::Step(float deltaTime, const BabyDollAudioFrame& frame)
 		if (request.remaining <= 0.0f) { ready.push_back(request); }
 	}
 	std::erase_if(pending, [](const BabyDollPendingSound& request) { return request.remaining <= 0.0f; });
-	for (const BabyDollPendingSound& request : ready) { StartCue(request.cueID, request.position, request.volumeScale, true); }
+	for (const BabyDollPendingSound& request : ready) { StartCue(request.cueID, request.position, request.volumeScale, request.wav, true); }
 
 	if (!initializedPosition)
 	{
@@ -295,7 +295,7 @@ void BabyDollAudio::Step(float deltaTime, const BabyDollAudioFrame& frame)
 	previousMonsterState = frame.monsterEnabled ? frame.monsterState : StitchState::Patrol;
 }
 
-bool BabyDollAudio::StartCue(std::string_view cueID, const Vector3& position, float volumeScale, bool fromQueue)
+bool BabyDollAudio::StartCue(std::string_view cueID, const Vector3& position, float volumeScale, std::string_view wav, bool fromQueue)
 {
 	if (!audioSystem || !std::isfinite(volumeScale) || volumeScale <= 0.0f) { return false; }
 	const auto found = cues.find(std::string(cueID));
@@ -305,7 +305,7 @@ bool BabyDollAudio::StartCue(std::string_view cueID, const Vector3& position, fl
 	if (!fromQueue && cue.delaySeconds > 0.0f)
 	{
 		if (pending.size() >= 16 || std::any_of(pending.begin(), pending.end(), [cueID](const BabyDollPendingSound& request) { return request.cueID == cueID; })) { return false; }
-		pending.push_back({std::string(cueID), position, volumeScale, cue.delaySeconds});
+		pending.push_back({std::string(cueID), position, volumeScale, cue.delaySeconds, std::string(wav)});
 		cue.cooldownRemaining = cue.cooldownSeconds;
 		return true;
 	}
@@ -333,7 +333,9 @@ bool BabyDollAudio::StartCue(std::string_view cueID, const Vector3& position, fl
 	voice.baseVolume = std::clamp(volume(random) * volumeScale, 0.0f, 1.0f);
 	voice.requestedVolume = VoiceVolume(voice);
 	const bool muffled = !cue.muffledClips.empty() && (!currentFrame.sameFloor || currentFrame.occluded);
-	const auto& clip = cue.replacement ? cue.replacement : (muffled ? cue.muffledClips[*index] : cue.clips[*index]);
+	const auto clip = !wav.empty() ? AssetManager::Get().LoadAudioClip(wav) :
+		(cue.replacement ? cue.replacement : (muffled ? cue.muffledClips[*index] : cue.clips[*index]));
+	if (!clip || (cue.spatial && clip->GetChannelCount() != 1)) { return false; }
 	const float startVolume = cue.looping ? 0.0f : voice.requestedVolume;
 	const BabyDollPlaybackOptions options{startVolume, pitch(random), cue.maxDistanceCm, cue.looping};
 	const Vector3 origin = position + Vector3{0.0f, cue.heightCm, 0.0f};
@@ -407,4 +409,10 @@ bool BabyDollAudio::UpdateLampNoise(std::size_t index, const Vector3& position, 
 		voice.gain = gain;
 	}
 	return true;
+}
+
+void BabyDollAudio::UpdateLoop(std::string_view cueID, const Vector3& position, bool enabled)
+{
+	if (enabled) { if (!IsCueActive(cueID)) { Play(cueID, position); } }
+	else { RetireCue(cueID); }
 }

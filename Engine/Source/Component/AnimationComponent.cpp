@@ -3,6 +3,7 @@
 #include "Animation/AnimationClip.h"
 #include "AssetManager.h"
 #include "Component/TransformComponent.h"
+#include "GLTF/GLTFSceneNode.h"
 #include "GameObject.h"
 #include "World.h"
 

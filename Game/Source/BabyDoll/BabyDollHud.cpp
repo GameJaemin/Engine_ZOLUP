@@ -2,7 +2,8 @@
 #define NOMINMAX
 #endif
 #include "BabyDollApplication.h"
-#include "ContentSceneEditor.h"
+#include "BabyDollV4.h"
+#include "ContentSceneState.h"
 
 #include "HeartComponent.h"
 #include "HearingComponent.h"
@@ -60,9 +61,19 @@ namespace
 	}
 }
 
+const ImGuiViewport* BabyDollApplication::HudViewport() const
+{
+	if (nativeUiRect[2] <= 0) { return ImGui::GetMainViewport(); }
+	static ImGuiViewport viewport;
+	viewport = *ImGui::GetMainViewport();
+	viewport.Pos = viewport.WorkPos = {nativeUiRect[0], nativeUiRect[1]};
+	viewport.Size = viewport.WorkSize = {nativeUiRect[2], nativeUiRect[3]};
+	return &viewport;
+}
+
 void BabyDollApplication::DrawHud()
 {
-	const ImGuiViewport* viewport = ImGui::GetMainViewport();
+	const ImGuiViewport* viewport = HudViewport();
 	const ImVec2 origin = viewport->WorkPos;
 	const ImVec2 size = viewport->WorkSize;
 	ImDrawList* draw = ImGui::GetForegroundDrawList();
@@ -90,20 +101,54 @@ void BabyDollApplication::DrawHud()
 		return;
 	}
 	draw->AddText(ImVec2(origin.x + 28.0f, origin.y + 22.0f), Pink, "B A B Y D O L L");
-	draw->AddText(ImVec2(origin.x + 28.0f, origin.y + 43.0f), Muted, grayboxReview?"LAYOUT REVIEW / 200cm GRID / SIMULATION PAUSED":GrayboxLayout::Zone(player->GetPosition()));
+	const bool independent = contentScene && contentScene->document.independent;
+	constexpr const char* mapName = "Map_Prototype";
+	draw->AddText(ImVec2(origin.x + 28.0f, origin.y + 43.0f), Muted,
+		independent ? mapName : grayboxReview ? "LAYOUT REVIEW / 200cm GRID / SIMULATION PAUSED" : v4 ? (config.FloorAt(player->GetPosition().y) ? "1F / EXHIBITION" : "B1F / BASEMENT") : GrayboxLayout::Zone(player->GetPosition()));
 	if(grayboxReview) {return;}
-	if (!inspect && showDebug)
+	if (!inspect && showDebug && !v4)
 	{
-		draw->AddText(ImVec2(origin.x + 28.0f, origin.y + 68.0f), Cyan, progress.Objective());
-		const Vector3 goal = !progress.HasKey() ? layout.keyPosition : progress.IsDoorOpen() ? EscapeLayout::ElevatorPosition : layout.doorPosition;
+		draw->AddText(ImVec2(origin.x + 28.0f, origin.y + 68.0f), Cyan, independent ? "Reach the marked chapter exit" : progress.Objective());
+		const Vector3 goal = independent ? exitGoalTransform.position : !progress.HasKey() ? layout.keyPosition : progress.IsDoorOpen() ? EscapeLayout::ElevatorPosition : layout.doorPosition;
 		const Vector3 delta = goal - player->GetPosition();
 		const float angle = std::remainder(std::atan2(delta.x, delta.z) * 57.2957795f - orbit->GetYaw(), 360.0f);
 		char guide[160];
-		std::snprintf(guide, sizeof(guide), "%s  |  %.1f m  |  %s", !progress.HasKey() ? "BRASS KEY" : progress.IsDoorOpen() ? "ELEVATOR" : "EXIT GATE", PrototypeMath::Length(delta) / 100.0f,
+		std::snprintf(guide, sizeof(guide), "%s  |  %.1f m  |  %s", independent ? "CHAPTER EXIT" : !progress.HasKey() ? "BRASS KEY" : progress.IsDoorOpen() ? "ELEVATOR" : "EXIT GATE", PrototypeMath::Length(delta) / 100.0f,
 			std::abs(angle) < 20.0f ? "AHEAD" : std::abs(angle) > 150.0f ? "BEHIND" : angle > 0.0f ? "RIGHT" : "LEFT");
 		draw->AddText(ImVec2(origin.x + 28.0f, origin.y + 88.0f), Muted, guide);
 		if (soundPulseTime > 0.0f) { draw->AddText(ImVec2(origin.x + 28.0f, origin.y + 113.0f), Pink, "LOUD NOISE - the creature may have heard you"); }
 	}
+	if ((size.x < 900 || size.y < 500))
+	{
+		char status[160];
+		const char* modeName = player->GetMode() == PlayerMode::Hidden || traversal->IsHidden() ? "HIDDEN" : player->GetMode() == PlayerMode::Ladder ? "CLIMBING" : player->GetMode() == PlayerMode::Fallen ? "STUMBLED" : "EXPOSED";
+		std::snprintf(status, sizeof(status), "%.0f BPM | %s", heart->GetBPM(), modeName);
+		draw->AddText({origin.x + 12, origin.y + 64}, Pink, status);
+		if (v4)
+		{
+			for (int x = 1; x < 100; ++x)
+			{
+				const auto sample = [&](int index) { const float t = std::fmod(gameTime * heart->GetBPM() / 60 - index / 100.0f + 10, 1.0f); return -12 * std::exp(-std::pow((t - .42f) / .025f, 2.0f)) + 6 * std::exp(-std::pow((t - .48f) / .035f, 2.0f)); };
+				draw->AddLine({origin.x + 11 + x, origin.y + 92 + sample(x - 1)}, {origin.x + 12 + x, origin.y + 92 + sample(x)}, IM_COL32(240, 55, 70, 255), 1.3f);
+			}
+		}
+		const int last = traversal->IsActive() ? traversal->GetLastFoot() : player->GetLastFoot();
+		const char* next = last == 0 ? (soloControls ? "D" : ".") : "S";
+		std::snprintf(status, sizeof(status), "Next foot: %s | %s use | Esc menu", next, soloControls ? "Right click" : "T");
+		draw->AddText({origin.x + 12, origin.y + size.y - 22}, Muted, status);
+		if (player->GetMode() == PlayerMode::Hanging)
+		{
+			std::snprintf(status, sizeof(status), "Grip %.1f s", traversal->GetStamina());
+			draw->AddText({origin.x + 12, origin.y + 84}, Cyan, status);
+		}
+		if (showDebug)
+		{
+			std::snprintf(status, sizeof(status), "%s | %.1f m", PrototypeMath::StateName(brain->GetState()), PrototypeMath::Distance(player->GetPosition(), brain->GetPosition()) / 100);
+			draw->AddText({origin.x + 12, origin.y + 104}, Cyan, status);
+		}
+	}
+	else
+	{
 	if(showDebug||inspect)
 	{
 	ImGui::SetNextWindowPos(ImVec2(origin.x + size.x - 28.0f, origin.y + 22.0f), ImGuiCond_Always, ImVec2(1.0f, 0.0f));
@@ -164,11 +209,14 @@ void BabyDollApplication::DrawHud()
 		ImGui::Begin("Grip",nullptr,OverlayFlags);
 		ImGui::ProgressBar(traversal->GetStamina()/config.hangDuration,ImVec2(180.0f,14.0f),"Grip"); ImGui::End();
 	}
+	}
 	if (captured)
 	{
 		const ImVec2 center(origin.x + size.x * 0.5f, origin.y + size.y * 0.5f);
-		draw->AddCircleFilled(center, 2.0f, IM_COL32(235, 240, 245, 180));
-		const auto selected = SelectInteraction();
+		const auto crosshairTarget = SelectInteraction();
+		if (v4 && crosshairTarget.kind != InteractionKind::None) { draw->AddCircle(center, 6, Cyan, 12, 1.5f); }
+		else { draw->AddCircleFilled(center, 2.0f, IM_COL32(235, 240, 245, 180)); }
+		const auto selected = crosshairTarget;
 		const int target = selected.kind == InteractionKind::Table ? selected.index : -1;
 		const int objective = selected.kind == InteractionKind::Gate ? selected.index : selected.kind == InteractionKind::BrassKey ? 1 : 0;
 		const int contentTarget = selected.kind == InteractionKind::Authored ? selected.index : -1;
@@ -180,16 +228,20 @@ void BabyDollApplication::DrawHud()
 			const char* action=kind==TraversalKind::Bar?(active?"Release to drop":"Hold to hang"):kind==TraversalKind::Ladder?"Ladder - alternate feet":active?"Crawl to the exit":"Enter crawl passage";
 			const char* keys=kind==TraversalKind::Crawl&&active?(soloControls?"S / D":"S / ."):(soloControls?"Right click":"T");
 			char prompt[160]; std::snprintf(prompt,sizeof(prompt),"[ %s ]  %s",keys,action);
-			draw->AddText(ImVec2(center.x-120.0f,center.y+55.0f),Cyan,prompt);
+			draw->AddText(ImVec2(center.x-120.0f,(std::min)(center.y + 55.0f, origin.y + size.y - 48.0f)),Cyan,prompt);
+		}
+		if (v4 && selected.kind == InteractionKind::None && inventory->Get(1) > 0)
+		{
+			draw->AddText({center.x - 80, center.y + 34}, Cyan, soloControls ? "[ Right click ] Put down" : "[ T ] Put down");
 		}
 		if(contentTarget>=0)
 		{
-			const auto& binding = contentEditor->gameplay[contentTarget];
+			const auto& binding = contentScene->gameplay[contentTarget];
 			const bool locked = binding.door && binding.door->state.locked && !inventory->Contains(binding.door->keyID);
 			const char* action = locked ? "Locked: " : binding.item.behavior == ContentBehavior::EvacuationMap ? "Read " :
 				binding.item.behavior == ContentBehavior::Key || binding.item.behavior == ContentBehavior::Lure ? "Take " : "Use ";
 			const std::string prompt = std::string("[ ") + (soloControls ? "Right click" : "T") + " ] " + action + binding.item.name;
-			draw->AddText(ImVec2(center.x - 120, center.y + 80), locked ? Muted : Cyan, prompt.c_str());
+			draw->AddText(ImVec2(center.x - 120, (std::min)(center.y + 80.0f, origin.y + size.y - 48.0f)), locked ? Muted : Cyan, prompt.c_str());
 		}
 		if (target >= 0 || objective || player->GetMode() == PlayerMode::Hidden)
 		{
@@ -205,12 +257,26 @@ void BabyDollApplication::DrawHud()
 		{
 			draw->AddText({center.x - 90, center.y + 34}, Cyan, soloControls ? "[ Right click ] Take silver key" : "[ T ] Take silver key");
 		}
-		if (selected.kind == InteractionKind::None && player->GetMode() == PlayerMode::Moving && contentEditor
-			&& std::any_of(contentEditor->gameplay.begin(), contentEditor->gameplay.end(), [&](const auto& binding)
+		if (selected.kind == InteractionKind::None && player->GetMode() == PlayerMode::Moving && contentScene
+			&& std::any_of(contentScene->gameplay.begin(), contentScene->gameplay.end(), [&](const auto& binding)
 				{ return binding.item.behavior == ContentBehavior::Lure && binding.acquired && inventory->Contains(binding.item.keyID); }))
 		{
 			draw->AddText({center.x - 85, center.y + 34}, Cyan, soloControls ? "[ Right click ] Release lure" : "[ T ] Release lure");
 		}
+		DrawHidingExits();
+	}
+	if (toastTime > 0.0f)
+	{
+		const ImVec2 textSize = ImGui::CalcTextSize(toast.c_str());
+		draw->AddText(ImVec2(origin.x + (size.x - textSize.x) * 0.5f, origin.y + 145.0f), Cyan, toast.c_str());
+	}
+}
+
+void BabyDollApplication::DrawHidingExits()
+{
+	const auto* viewport=HudViewport();
+	const ImVec2 origin=viewport->WorkPos,size=viewport->WorkSize;
+	auto* draw=ImGui::GetForegroundDrawList();
 		if (player->GetMode() == PlayerMode::Hidden && occupiedTable >= 0)
 		{
 			CameraViewInfo view;
@@ -227,7 +293,7 @@ void BabyDollApplication::DrawHud()
 					return ImVec2(origin.x + (x / w + 1) * size.x * 0.5f, origin.y + (1 - y / w) * size.y * 0.5f);
 				};
 				const auto* table = tables[occupiedTable];
-				for (const auto& exit : table->AvailableExits(space))
+				for (const auto& exit : table->AvailableExits(space, config.playerRadius, config.playerHeight))
 				{
 					const auto a = project(Vector3::Lerp(table->center, exit, 0.73f) + Vector3{0, 3, 0});
 					const auto b = project(exit + Vector3{0, 3, 0});
@@ -239,41 +305,29 @@ void BabyDollApplication::DrawHud()
 				}
 			}
 		}
-	}
-	if (toastTime > 0.0f)
-	{
-		const ImVec2 textSize = ImGui::CalcTextSize(toast.c_str());
-		draw->AddText(ImVec2(origin.x + (size.x - textSize.x) * 0.5f, origin.y + 145.0f), Cyan, toast.c_str());
-	}
 }
 
-void BabyDollApplication::DrawPanel()
+void BabyDollApplication::DrawPanelContents()
 {
-	const ImGuiViewport* viewport = ImGui::GetMainViewport();
+	if (levelScenario && !inspect && !scenarioDeveloper) { DrawScenarioMenu(); return; }
+	if (levelScenario && ImGui::Button("Back to play guide", {-1, 32})) { scenarioDeveloper = false; return; }
 	if (grayboxReview)
 	{
-		ImGui::SetNextWindowPos(ImVec2(viewport->WorkPos.x + viewport->WorkSize.x - 28.0f, viewport->WorkPos.y + 22.0f), ImGuiCond_Always, ImVec2(1.0f, 0.0f));
-		ImGui::Begin("Layout controls", nullptr, OverlayFlags);
 		if (ImGui::Button("Return to gameplay view")) { grayboxReview = false; }
-		ImGui::End();
 		return;
 	}
-	ImGui::SetNextWindowPos(ImVec2(viewport->WorkPos.x + 28.0f, viewport->WorkPos.y + 185.0f), ImGuiCond_Always);
-	ImGui::SetNextWindowSize(ImVec2(355.0f, 0.0f), ImGuiCond_Always);
-	ImGui::SetNextWindowSizeConstraints(ImVec2(355.0f, 100.0f), ImVec2(355.0f, (std::max)(200.0f, viewport->WorkSize.y - 120.0f)));
-	ImGui::SetNextWindowBgAlpha(0.94f);
-	ImGui::Begin("BabyDoll | Exhibition escape", nullptr, ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse);
 	if (progress.stage == EscapeStage::Cleared)
 	{
 		ImGui::TextColored(ImVec4(0.4f, 1.0f, 0.7f, 1.0f), "YOU ESCAPED");
 		ImGui::Text("Time  %02d:%02d", static_cast<int>(clearTime) / 60, static_cast<int>(clearTime) % 60);
 		ImGui::Text("Caught  %d time(s)", deaths);
-		ImGui::TextWrapped("You reached the hidden elevator and escaped the exhibition.");
+		ImGui::TextWrapped(contentScene->document.independent ? "You reached the chapter exit." : "You reached the hidden elevator and escaped the exhibition.");
 		if (ImGui::Button("Play again", ImVec2(-1.0f, 36.0f))) { ResetRun(); inspect = paused = false; SetCaptured(true); }
-		ImGui::End();
+
 		return;
 	}
-	ImGui::TextWrapped("One body. Two players. Explore the exhibition and reach the hidden elevator upstairs.");
+	ImGui::TextWrapped(contentScene->document.independent ? "Follow the marked route to the chapter exit." :
+		"One body. Two players. Explore the exhibition and reach the hidden elevator upstairs.");
 	ImGui::Separator();
 	if (inspect)
 	{
@@ -290,6 +344,7 @@ void BabyDollApplication::DrawPanel()
 		}
 	}
 	ImGui::SeparatorText("Play mode");
+	if(levelScenario){ImGui::TextWrapped("Walking uses alternating foot presses, not WASD. Mouse only turns the view. The first shot lasts 9 seconds.");ImGui::TextWrapped("First exit: the already-open curtain in the right-hand wall of storage, near the back corner. Tap S / period in co-op, or S / D in single player.");}
 	const bool wasSolo = soloControls;
 	if (ImGui::RadioButton("Single player (S / D)", soloControls)) { soloControls = true; }
 	if (ImGui::RadioButton("Co-op (S / period)", !soloControls)) { soloControls = false; }
@@ -306,22 +361,22 @@ void BabyDollApplication::DrawPanel()
 		inspect = paused = false;
 		SetCaptured(true);
 	}
-	if (ImGui::Button("Edit scene", ImVec2(-1.0f, 30.0f))) { SetCaptured(false); contentEditor->editing=true; contentEditor->rebuild=true; contentEditor->beginTest=false; }
 	if (gameTime > 0.0f && ImGui::Button("Restart from entrance", ImVec2(-1.0f, 28.0f))) { ResetRun(); inspect = paused = false; SetCaptured(true); }
 	if (ImGui::CollapsingHeader("Controls guide"))
 	{
 		ImGui::TextWrapped(soloControls ? "Alternate S and D. Right click to interact; hold to hide or hang." :
 			"P1: S for the left foot, T to interact. P2: period for the right foot, mouse to look. Hold T to hide or hang.");
-		ImGui::TextWrapped("GRAYBOX WALKTHROUGH: arrival > exhibition loop > key gallery > locked gate > upper gallery. Slow steps stay quiet; tables and the low passage offer escape routes.");
+		ImGui::TextWrapped(levelScenario?"ROUTE: storage curtain > reception pamphlet > toilets > exhibit cabinets > staff card > basement stairs. Turn the mouse toward the route and alternate the two foot keys.":"GRAYBOX WALKTHROUGH: arrival > exhibition loop > key gallery > locked gate > upper gallery. Slow steps stay quiet; tables and the low passage offer escape routes.");
 		ImGui::TextWrapped("Listen for footsteps and low growls to locate the creature. Turn the view to judge its direction.");
 		ImGui::TextWrapped("Use the noise ring, threat cue, lights and rear CCTV to read danger. Space makes a loud distraction.");
 	}
 	if (ImGui::CollapsingHeader("Settings / Quit"))
 	{
 		ImGui::SliderFloat("Mouse sensitivity", &config.mouseSensitivity, 0.03f, 0.30f, "%.2f");
-		if (ImGui::Button("Quit game")) { PostQuitMessage(0); }
+		ImGui::TextDisabled("Use the editor Stop button to return to editing.");
 	}
-	if (!ImGui::CollapsingHeader("Developer tools")) { ImGui::End(); return; }
+	if (v4) { DrawV4Settings(); }
+	if (!ImGui::CollapsingHeader("Developer tools")) {  return; }
 	if (ImGui::Button("Layout overview (for review)", ImVec2(-1.0f, 28.0f)))
 	{
 		grayboxReview = true;
@@ -354,33 +409,35 @@ void BabyDollApplication::DrawPanel()
 	else { ImGui::Checkbox("Voxel Stitches / imported Scissorman", &useVoxelStitch); }
 	if(ImGui::TreeNode("Feature test positions"))
 	{
-		if(ImGui::Button("Ladder bottom")) {TeleportForTest({1700.0f,0.0f,400.0f});}
-		if(ImGui::Button("Ladder top")) {TeleportForTest({1700.0f,640.0f,550.0f});}
+		if(!v4 && ImGui::Button("Ladder bottom")) {TeleportForTest({1700.0f,0.0f,400.0f});}
+		if(!v4 && ImGui::Button("Ladder top")) {TeleportForTest({1700.0f,640.0f,550.0f});}
 		if(ImGui::Button("Crawl entrance")) {TeleportForTest({-650.0f,0.0f,1100.0f});}
 		if(ImGui::Button("Crawl far entrance")) {TeleportForTest({250.0f,0.0f,1100.0f});}
-		if(ImGui::Button("Hanging bar")) {TeleportForTest({250.0f,0.0f,-1250.0f});}
+		if(!v4 && ImGui::Button("Hanging bar")) {TeleportForTest({250.0f,0.0f,-1250.0f});}
 		if(ImGui::Button("Stair approach")) {TeleportForTest({1500.0f,0.0f,-1100.0f});}
-		if(ImGui::Button("Upper room")) {TeleportForTest({1500.0f,640.0f,700.0f});}
+		if(!v4 && ImGui::Button("Upper room")) {TeleportForTest({1500.0f,640.0f,700.0f});}
 		ImGui::TreePop();
 	}
 	if (ImGui::Button("Drop physics props again")) { dropPropsRequested = true; }
 	if (ImGui::Button("Reset test room")) { resetRequested = true; }
 	ImGui::Separator();
 	ImGui::TextWrapped("Movement and stairs use the game ground adapter. Audio playback is deferred. Layout and checkpoint events are prototype test placements.");
-	ImGui::End();
+
 }
 
 void BabyDollApplication::OnGui()
 {
-	if(contentEditor && contentEditor->editing) { DrawContentEditor(); return; }
-	if(contentEditor && contentEditor->testing)
-	{
-		ImGui::SetNextWindowPos(ImVec2(ImGui::GetMainViewport()->Pos.x+12,ImGui::GetMainViewport()->Pos.y+4));
-		ImGui::Begin("Scene test",nullptr,ImGuiWindowFlags_AlwaysAutoResize|ImGuiWindowFlags_NoSavedSettings);
-		if(ImGui::Button("Stop / Return to scene")) {contentEditor->rebuild=true;contentEditor->beginTest=false;SetCaptured(false);}
-		ImGui::SameLine();ImGui::TextUnformatted("Play changes are discarded. Esc releases mouse.");ImGui::End();
-	}
 	if (!world || !player || !brain) { return; }
+	if(levelScenario){
+		if (nativeUiRect[2] <= 0 && paused && !captured && levelScenario->readID.empty()) {
+			const auto *vp=HudViewport();
+			ImGui::SetNextWindowPos(vp->GetCenter(), ImGuiCond_Always, {.5f,.5f});
+			ImGui::SetNextWindowSize({(std::min)(720.f,vp->WorkSize.x-24), (std::min)(650.f,vp->WorkSize.y-24)},ImGuiCond_Always);
+			ImGui::Begin("BABYDOLL###PlayGuide",nullptr,ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoSavedSettings);
+			DrawScenarioMenu(); ImGui::End(); return;
+		}
+		DrawScenario();DrawHidingExits();DrawRearView();return;
+	}
 	ImGuiStyle& style = ImGui::GetStyle();
 	style.WindowRounding = 12.0f;
 	style.FrameRounding = 6.0f;
@@ -394,15 +451,15 @@ void BabyDollApplication::OnGui()
 		const Vector3 playerPosition = player->GetPosition();
 		const int floorIndex = config.FloorAt(playerPosition.y);
 		const float floor = config.floorHeights[floorIndex];
-		const bool upper = floor > 1.0f;
-		const ImGuiViewport* viewport = ImGui::GetMainViewport();
+		const bool upper = v4 ? floor < -1.0f : floor > 1.0f;
+		const ImGuiViewport* viewport = HudViewport();
 		ImGui::SetNextWindowPos(viewport->GetCenter(), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
-		ImGui::Begin(upper ? "2F Evacuation map" : "1F Evacuation map", nullptr, OverlayFlags);
-		ImGui::TextUnformatted(soloControls ? "Paused  |  Right click or Esc to close" : "Paused  |  T or Esc to close");
+		ImGui::Begin(upper ? (v4 ? "B1F Evacuation map" : "2F Evacuation map") : "1F Evacuation map", nullptr, OverlayFlags);
+		ImGui::Text("%s | %s or Esc to close", paused ? "Paused" : "Live map", soloControls ? "Right click" : "T");
 		const ImVec2 start = ImGui::GetCursorScreenPos();
-		const ImVec2 dimensions{(std::min)(620.0f, viewport->WorkSize.x * 0.82f), (std::min)(480.0f, viewport->WorkSize.y * 0.70f)};
-		const Vector3 low = upper ? Vector3{1000, 0, 240} : Vector3{-2200, 0, -1800};
-		const Vector3 high = upper ? Vector3{2100, 0, 1750} : Vector3{2200, 0, 1800};
+		const ImVec2 dimensions{(std::min)(620.0f, viewport->WorkSize.x - 40), (std::min)(480.0f, viewport->WorkSize.y - 110)};
+		const Vector3 low = upper && !v4 ? Vector3{1000, 0, 240} : Vector3{-2200, 0, -1800};
+		const Vector3 high = upper && !v4 ? Vector3{2100, 0, 1750} : Vector3{2200, 0, 1800};
 		const auto point = [&](const Vector3& p) { return ImVec2(start.x + dimensions.x * (p.x - low.x) / (high.x - low.x),
 			start.y + dimensions.y * (high.z - p.z) / (high.z - low.z)); };
 		auto* foreground = ImGui::GetWindowDrawList();
@@ -415,7 +472,7 @@ void BabyDollApplication::OnGui()
 			const ImVec2 a = point({obstacle.minimum.x, 0, obstacle.maximum.z}), b = point({obstacle.maximum.x, 0, obstacle.minimum.z});
 			foreground->AddRectFilled(a, b, IM_COL32(110, 138, 146, 255));
 		}
-		if (upper) { foreground->AddText(point({1260,0,1450}), Cyan, "Upper gallery"); }
+		if (upper) { foreground->AddText(point({1260,0,1450}), Cyan, v4 ? "Basement / elevator" : "Upper gallery"); }
 		else
 		{
 			foreground->AddText(point({-1960,0,1400}), Cyan, "Key gallery");
@@ -435,15 +492,11 @@ void BabyDollApplication::OnGui()
 	DrawOnlineOverlay();
 	if (player->GetMode() == PlayerMode::Caught && !inspect) { return; }
 	DrawRearView();
-	if (!captured)
-	{
-		if (onlineMode) { DrawOnlinePanel(); }
-		else { DrawPanel(); }
-	}
-	if (showDebug)
-	{
-		ImGui::SetNextWindowPos(ImVec2(28.0f, 90.0f), ImGuiCond_FirstUseEver);
-		ImGui::Begin("Component diagnostics", nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings);
+
+}
+
+void BabyDollApplication::DrawDiagnosticsContents()
+{
 		ImGui::Text("PlayerMove  %.1f cm/s | momentum %.2f", player->GetSpeed(), player->GetMomentum());
 		ImGui::Text("Heart  %.2f BPM | radius %.0f cm", heart->GetBPM(), heart->GetSoundRadius());
 		ImGui::Text("Hearing  foot %.0f | final %.0f cm", footRadius, soundRadius);
@@ -460,8 +513,6 @@ void BabyDollApplication::OnGui()
 		ImGui::Text("Table A %d / %s", tables[0]->GetRemainingUses(), tables[0]->IsBroken() ? "broken" : "intact");
 		ImGui::Text("Table B %d / %s", tables[1]->GetRemainingUses(), tables[1]->IsBroken() ? "broken" : "intact");
 		ImGui::Text("%.1f FPS", ImGui::GetIO().Framerate);
-		ImGui::End();
-	}
 }
 
 void BabyDollApplication::DrawRearView()
@@ -469,7 +520,20 @@ void BabyDollApplication::DrawRearView()
 	if (inspect || !rearView->IsVisible()) { return; }
 	SceneCapture2DComponent* capture = rearView->GetCapture();
 	if (!capture) { return; }
-	const ImGuiViewport* viewport = ImGui::GetMainViewport();
+	const ImGuiViewport* viewport = HudViewport();
+	if ((viewport->WorkSize.x < 900 || viewport->WorkSize.y < 500))
+	{
+		const float width = (std::min)(220.0f, (std::min)(viewport->WorkSize.x * .32f, (viewport->WorkSize.y - 100) * 16 / 9));
+		const float height = width * config.rearHeight / config.rearWidth;
+		const ImVec2 start{viewport->WorkPos.x + viewport->WorkSize.x - width - 10, viewport->WorkPos.y + 32};
+		if (const auto texture = capture->GetRenderTarget().FindTextureID())
+		{
+			auto* draw = ImGui::GetForegroundDrawList();
+			draw->AddText({start.x, start.y - 20}, Pink, "REC CCTV");
+			draw->AddImage(static_cast<ImTextureID>(texture), start, {start.x + width, start.y + height});
+		}
+		return;
+	}
 	const float width = (std::min)(384.0f, viewport->WorkSize.x * 0.32f);
 	const float height = width * config.rearHeight / config.rearWidth;
 	ImGui::SetNextWindowPos(ImVec2(viewport->WorkPos.x + viewport->WorkSize.x - 28.0f, viewport->WorkPos.y + 118.0f), ImGuiCond_Always, ImVec2(1.0f, 0.0f));

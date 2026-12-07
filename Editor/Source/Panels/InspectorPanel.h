@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ObjectID.h"
+#include "Scene/SceneSnapshot.h"
 #include "Texture/BakedEnvironmentFile.h"
 
 #include <filesystem>
@@ -42,13 +43,13 @@ private:
 	void DrawAddComponentMenu(const GameObject& selected);
 
 	/**
-	 * 바로 앞에 그린 컴포넌트 머리글의 우클릭 메뉴를 그린다. Remove Component를 고르면 요청으로만 남긴다.
-	 * typeInfo가 nullptr(등록되지 않은 타입)이거나, Transform이거나, 내부용 타입이면 항목을 잠근다.
+	 * 바로 앞에 그린 컴포넌트 머리글의 우클릭 메뉴를 그린다. 값 붙여넣기는 component에 바로 쓰고, 새 컴포넌트로 붙여넣기와 Remove Component는 요청으로만 남긴다.
+	 * typeInfo가 nullptr(등록되지 않은 타입)이거나 내부용 타입이면 복사, 값 붙여넣기 및 제거를 잠그고, Transform은 제거만 잠근다.
 	 */
-	void DrawComponentContextMenu(const GameObject& selected, const ComponentTypeInfo* typeInfo, const Component& component);
+	void DrawComponentContextMenu(const GameObject& selected, const ComponentTypeInfo* typeInfo, Component& component);
 
-	/** component가 SkyLightComponent이고 원본 큐브가 있으면 구운 환경 파일의 상태와 Bake 버튼을 그린다. */
-	void DrawSkyLightBake(const Component& component);
+	/** component가 SkyLightComponent 또는 ReflectionCaptureComponent이고 원본 큐브가 있으면 구운 환경 파일의 상태와 Bake 버튼을 그린다. */
+	void DrawEnvironmentBake(const Component& component);
 
 private:
 	enum class ComponentChangeKind : unsigned char { Add, Remove };
@@ -60,6 +61,8 @@ private:
 		ObjectID target;
 		// 추가할 타입이거나 뗄 컴포넌트의 실제 타입이다. 등록부가 소유하며 nullptr가 아니다.
 		const ComponentTypeInfo* type;
+		// Add일 때 새 컴포넌트에 쓸 값이다. 비어 있으면 기본값으로 붙인다.
+		std::optional<ComponentSnapshot> values;
 	};
 
 	/** 마지막으로 확인한 구운 환경 파일 상태다. 원본 경로나 원본, 구운 파일의 수정 시각이 달라지면 다시 확인한다. */
@@ -77,6 +80,8 @@ private:
 
 	// 한 프레임에 하나만 받는다. 마우스로 메뉴 항목 두 개를 같은 프레임에 고를 수 없기 때문이다.
 	std::optional<PendingComponentChange> pendingComponentChange;
+	// 우클릭 메뉴의 "컴포넌트 복사"가 담은 값이다. 비어 있으면 아직 복사하지 않았다. 에디터를 끄면 사라진다.
+	std::optional<ComponentSnapshot> copiedComponent;
 	// Add Component 목록의 검색어다. 목록을 열 때마다 비운다.
 	std::string addComponentFilter;
 	BakedEnvironmentCheck bakedEnvironmentCheck;

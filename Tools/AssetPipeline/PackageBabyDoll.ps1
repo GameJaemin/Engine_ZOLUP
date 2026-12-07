@@ -29,6 +29,8 @@ $required = @(
     "$CrtDirectory/msvcp140.dll", "$CrtDirectory/vcruntime140.dll", "$CrtDirectory/vcruntime140_1.dll",
     "$repositoryRoot/Game/Content/BabyDoll/Scissorman/Scissorman.gltf",
     "$repositoryRoot/Game/Content/BabyDoll/Config/Prototype.json",
+    "$repositoryRoot/Game/Content/Maps/Map_Prototype.level.json",
+    "$repositoryRoot/Editor/Content/Fonts/NotoSansCJKkr-Regular.otf",
     "$repositoryRoot/Game/Content/BabyDoll/Config/Escape.json",
     "$repositoryRoot/Game/Content/BabyDoll/Config/ObjectSounds.json",
     "$repositoryRoot/Game/Content/BabyDoll/VoxelDoll/Body.gltf",
@@ -47,7 +49,7 @@ foreach ($name in @('SeonEngine.exe', 'dxcompiler.dll', 'dxil.dll')) {
 Copy-Item -LiteralPath "$runtimeSource/Render" -Destination $runtimeTarget -Recurse
 Get-ChildItem -LiteralPath $CrtDirectory -Filter '*.dll' -File |
     Copy-Item -Destination $runtimeTarget
-foreach ($relative in @('Game/Content/BabyDoll', 'Engine/Content')) {
+foreach ($relative in @('Game/Content/BabyDoll', 'Game/Content/Maps', 'Engine/Content', 'Editor/Content')) {
     $destination = Join-Path $packageRoot (Split-Path $relative -Parent)
     New-Item -ItemType Directory -Path $destination -Force | Out-Null
     Copy-Item -LiteralPath (Join-Path $repositoryRoot $relative) -Destination $destination -Recurse
@@ -75,19 +77,16 @@ BabyDoll prototype - Windows x64 / DirectX 12
 Extract the entire ZIP, then double-click Play.cmd.
 Keep the folder structure intact. SeonEngine.exe needs the included assets,
 shader files, DXC and Visual C++ runtime DLLs. Visual Studio is not required.
-This package starts the BabyDoll prototype; editor and Bistro assets are omitted.
+This package opens the latest editor. In Content Browser open
+Game/Content/Maps/Map_Prototype.level.json and press Play.
+Click the Game output to control the character. Esc releases the mouse.
+Use the editor Pause / Resume / Stop buttons to control the Play session.
 
-Select Single player (S / D) or Co-op (S / period), then Begin escape.
-Single player: alternate S and D; left/right mouse buttons control left/right hand.
-Co-op: alternate S and period; R is left hand, T is right hand.
-Use a free hand to pick up a key, and that hand to use it at the gate.
-Either hand grabs ladders / enters crawl passages. Left hand grabs/releases bars.
-Reach the hidden elevator upstairs. The layout is a feature test layout.
-Mouse: look. Esc: pause / resume. Tab: diagnostics.
-Esc > Developer tools > Feature test positions jumps to a feature for testing.
-The Ignore capture option is for testing only; normal play can catch the player.
-Checkpoints: Binaries/BabyDollSave/checkpoint.json. Reset test room starts fresh.
-Settings: Game/Content/BabyDoll/Config/*.json (restart after editing).
+Choose Single player or Co-op in Controls / Settings, then Begin escape.
+For LAN, use the same build, map and settings on both PCs and choose Online co-op.
+Host: S left foot, T interact. Partner: S or period right foot, mouse look.
+Configure assist mode A/B/C on the Map_Prototype session before Play (default A).
+Legacy standalone contents scenes and the old content editor are removed.
 
 SCISSORMAN attribution and source information:
 Game/Content/BabyDoll/Scissorman/Source.json

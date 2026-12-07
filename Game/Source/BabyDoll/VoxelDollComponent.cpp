@@ -13,7 +13,43 @@ namespace
 		Vector3{ -31.0f, 76.0f, 0.0f }, Vector3{ 31.0f, 76.0f, 0.0f },
 		Vector3{ -13.0f, 28.0f, 0.0f }, Vector3{ 13.0f, 28.0f, 0.0f }
 	};
+	Quaternion WithAuthoredRotation(const Quaternion& rest,const EulerAngles& delta)
+	{
+		return Quaternion::CreateFromRotationMatrix(Matrix4x4::CreateFromQuaternion(Quaternion::CreateFromEulerAngles(delta))*Matrix4x4::CreateFromQuaternion(rest));
+	}
 }
+
+const TransformComponent* VoxelDollComponent::GetPart(std::size_t index) const
+{
+	if(!GetGameObject()||index>=parts.size())return nullptr;
+	const auto* object=GetGameObject()->GetWorld().FindGameObject(parts[index]);
+	return object?object->GetComponent<TransformComponent>():nullptr;
+}
+void VoxelDollComponent::SetPart(std::size_t index,const TransformComponent* value)
+{
+	if(index>=parts.size())return;
+	parts[index]=value?value->GetGameObject()->GetObjectID():ObjectID{};authoredPoseCaptured=false;
+}
+bool VoxelDollComponent::IsBound() const
+{
+	for(std::size_t i=0;i<parts.size();++i)if(!GetPart(i))return false;
+	return true;
+}
+void VoxelDollComponent::CaptureAuthoredPose()
+{
+	if(!GetGameObject())return;
+	authoredRoot=GetGameObject()->GetComponent<TransformComponent>()->GetTransform();
+	for(std::size_t i=0;i<parts.size();++i){const auto* t=GetPart(i);authoredPartValid[i]=t!=nullptr;if(t)authoredParts[i]=t->GetTransform();}
+	authoredPoseCaptured=true;
+}
+void VoxelDollComponent::RestoreAuthoredPose()
+{
+	if(!authoredPoseCaptured||!GetGameObject())return;
+	GetGameObject()->GetComponent<TransformComponent>()->SetTransform(authoredRoot);
+	for(std::size_t i=0;i<parts.size();++i)if(authoredPartValid[i])if(auto* object=GetGameObject()->GetWorld().FindGameObject(parts[i]))object->GetComponent<TransformComponent>()->SetTransform(authoredParts[i]);
+}
+void VoxelDollComponent::BeginPlay(){Component::BeginPlay();if(!authoredPoseCaptured)CaptureAuthoredPose();}
+void VoxelDollComponent::EndPlay(){RestoreAuthoredPose();authoredPoseCaptured=false;Component::EndPlay();}
 
 bool VoxelDollComponent::Initialize()
 {
@@ -30,15 +66,15 @@ bool VoxelDollComponent::Initialize()
 		if (!part || !part->SetParent(root)) { return false; }
 		parts[index] = part->GetObjectID();
 	}
-	return true;
+	CaptureAuthoredPose();return true;
 }
 
-void VoxelDollComponent::Reset(const Vector3& position)
+void VoxelDollComponent::Reset(const Vector3& position,bool playWakePose)
 {
 	previousPosition = position;
 	phase = elapsed = movement = crouch = fall = lean = previousYaw = 0.0f;
 	initializedPosition = true;
-	previousFoot=-1; stepPulse=actionTime=0.0f; wakeTime=1.0f;
+	previousFoot=-1; stepPulse=actionTime=0.0f; wakeTime=playWakePose?1.0f:0.0f;
 	crawlAmount=0.0f;
 }
 
@@ -53,6 +89,7 @@ void VoxelDollComponent::Present(const Vector3& position, float speed, float bod
 	float deltaTime, const PrototypeConfig& config, float fear, int lastFoot, bool crawlConstrained, float stumble)
 {
 	if (!GetGameObject()) { return; }
+	if(!authoredPoseCaptured)CaptureAuthoredPose();
 	const bool moving = mode == PlayerMode::Moving || mode==PlayerMode::Ladder || mode==PlayerMode::Crawling;
 	const float sprint = std::clamp((speed - 300.0f) / (std::max)(1.0f, config.maxSpeed - 300.0f), 0.0f, 1.0f);
 	const float distance = initializedPosition ? PrototypeMath::Length(position - previousPosition) : 0.0f;
@@ -82,10 +119,10 @@ void VoxelDollComponent::Present(const Vector3& position, float speed, float bod
 	const float gait = (std::sin(phase)*movement+stepPulse*(1.0f-jog)*0.35f) * (1.0f-fall);
 	const float scared=std::clamp(fear,0.0f,1.0f)*(1.0f-movement);
 	TransformComponent* root = GetGameObject()->GetComponent<TransformComponent>();
-	root->SetPosition({ 0.0f, std::abs(std::sin(phase)) * config.dollBodyBob * movement + fall * 12.0f + crawlAmount*26.0f, 0.0f });
-	root->SetRotation({ crouch * 57.0f + crawlAmount*21.0f + (std::max)(fall * 82.0f,wakeTime*60.0f)*(1.0f-crawlAmount) + sprint * 7.0f + std::abs(stumble) * 11.0f,
-		0.0f, lean + std::sin(elapsed * 19.0f) * scared * 1.2f + stumble * 10.0f });
-	root->SetScale({ 1.0f, 1.0f - crouch * 0.43f + crawlAmount*0.23f, 1.0f });
+	root->SetPosition(authoredRoot.position+Vector3{ 0.0f, std::abs(std::sin(phase)) * config.dollBodyBob * movement + fall * 12.0f + crawlAmount*26.0f, 0.0f });
+	(void)root->SetRotationQuaternion(WithAuthoredRotation(authoredRoot.rotation,{ crouch * 57.0f + crawlAmount*21.0f + (std::max)(fall * 82.0f,wakeTime*60.0f)*(1.0f-crawlAmount) + sprint * 7.0f + std::abs(stumble) * 11.0f,
+		0.0f, lean + std::sin(elapsed * 19.0f) * scared * 1.2f + stumble * 10.0f }));
+	root->SetScale({ authoredRoot.scale.x, authoredRoot.scale.y*(1.0f - crouch * 0.43f + crawlAmount*0.23f), authoredRoot.scale.z });
 	for (std::size_t index = 0; index < parts.size(); ++index)
 	{
 		GameObject* part = GetGameObject()->GetWorld().FindGameObject(parts[index]);
@@ -116,7 +153,7 @@ void VoxelDollComponent::Present(const Vector3& position, float speed, float bod
 			rotation.pitch = side * gait * config.dollStepSwing - crouch * 30.0f;
 			origin.y += (std::max)(0.0f, side * gait) * 4.0f;
 		}
-		transform->SetPosition(origin);
-		transform->SetRotation(rotation);
+		transform->SetPosition(authoredPartValid[index]?authoredParts[index].position+(origin-Origins[index]):origin);
+		(void)transform->SetRotationQuaternion(WithAuthoredRotation(authoredPartValid[index]?authoredParts[index].rotation:Quaternion{},rotation));
 	}
 }

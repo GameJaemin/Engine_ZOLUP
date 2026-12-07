@@ -22,7 +22,7 @@ public:
 private:
 	void Turn(float targetYaw, float deltaTime, const PrototypeConfig& config);
 	void Move(float targetSpeed, float deltaTime, const PrototypeConfig& config, const GameplaySpace& space);
-	void Plan(const Vector3& goal, const GameplaySpace& space);
+	void Plan(const Vector3& goal, const GameplaySpace& space, const PrototypeConfig& config);
 
 private:
 	Vector3 position;

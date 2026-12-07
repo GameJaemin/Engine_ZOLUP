@@ -7,13 +7,20 @@
 #include "Image/Image.h"
 #include "Image/ImageLoader.h"
 #include "Paths.h"
+#include "Renderer/MaterialFile.h"
 #include "Scene/LevelFile.h"
 
 #include <imgui.h>
+#include <imgui_internal.h>
 #include <Windows.h>
+#include <shellapi.h>
 
 #include <algorithm>
+#include <charconv>
 #include <filesystem>
+#include <format>
+#include <fstream>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -27,9 +34,28 @@ namespace
 	constexpr std::size_t BytesPerPixel = 4;
 
 	// ###뒤만 ID로 쓰므로 제목이 바뀌어도 같은 창이다.
-	constexpr const char* CreateFolderPopupTitle = "New Folder###ContentCreate";
-	constexpr const char* CreateMapPopupTitle = "New Map###ContentCreate";
-	constexpr const char* ImportPopupTitle = "Replace Files?###ContentImport";
+	constexpr const char* CreateFolderPopupTitle = "새 폴더###ContentCreate";
+	constexpr const char* CreateMapPopupTitle = "새 맵###ContentCreate";
+	constexpr const char* CreateMaterialPopupTitle = "새 재질###ContentCreate";
+	constexpr const char* ImportPopupTitle = "파일을 덮어쓰시겠습니까?###ContentImport";
+	constexpr const char* DeletePopupTitle = "삭제하시겠습니까?###ContentDelete";
+	constexpr const char* RenamePopupTitle = "이름 바꾸기###ContentRename";
+	constexpr const char* MovePopupTitle = "옮기시겠습니까?###ContentMove";
+
+	// 한 줄에 "폴더 키=RRGGBB" 하나씩 적는 개인 설정 파일이다.
+	constexpr const char* FolderColorsPath = "Saved/Editor/ContentBrowserFolderColors.txt";
+
+	/** 폴더 경로를 folderColors와 트리 선택 비교에 쓰는 키로 바꾼다. MakeAssetKey 결과에서 끝의 /를 뺀다. */
+	std::string MakeFolderKey(std::string_view path)
+	{
+		std::string key = Paths::MakeAssetKey(path);
+		if (!key.empty() && key.back() == '/')
+		{
+			key.pop_back();
+		}
+
+		return key;
+	}
 
 	/** 경로의 폴더 구간 중 Maps가 있으면 true를 반환한다. 맵 분류와 New Map 메뉴가 같은 규칙을 쓴다. */
 	bool HasMapsFolder(const std::filesystem::path& directory)
@@ -69,7 +95,7 @@ namespace
 		return !relative.empty() && *relative.begin() != "..";
 	}
 
-	/** 새 항목의 디스크 이름이다. 맵은 Level 파일 확장자를 붙인다. */
+	/** 새 항목의 디스크 이름이다. 맵은 Level 파일, 재질은 재질 파일 확장자를 붙인다. */
 	std::string MakeCreateFileName(ContentBrowserCreateKind kind, std::string_view name)
 	{
 		std::string fileName(name);
@@ -77,8 +103,34 @@ namespace
 		{
 			fileName += ".json";
 		}
+		else if (kind == ContentBrowserCreateKind::Material)
+		{
+			fileName += ".material.json";
+		}
 
 		return fileName;
+	}
+
+	/** 새 항목 이름 창의 제목이다. 세 창은 같은 ID를 써서 한 번에 하나만 열린다. */
+	const char* GetCreatePopupTitle(ContentBrowserCreateKind kind)
+	{
+		switch (kind)
+		{
+		case ContentBrowserCreateKind::Map: return CreateMapPopupTitle;
+		case ContentBrowserCreateKind::Material: return CreateMaterialPopupTitle;
+		default: return CreateFolderPopupTitle;
+		}
+	}
+
+	/** 새 항목 이름 창에 처음 채우는 이름이다. */
+	std::string_view GetCreateDefaultName(ContentBrowserCreateKind kind)
+	{
+		switch (kind)
+		{
+		case ContentBrowserCreateKind::Map: return "NewMap";
+		case ContentBrowserCreateKind::Material: return "NewMaterial";
+		default: return "NewFolder";
+		}
 	}
 
 	Image CreateThumbnailImage(Image&& source)
@@ -204,6 +256,8 @@ namespace
 
 		if (key.ends_with(".prefab.json")) { return ContentBrowserEntryType::Prefab; }
 		if (key.ends_with(".gltf")) { return ContentBrowserEntryType::Model; }
+		// Maps 폴더 안에서 만든 재질 파일을 맵으로 분류하지 않도록 맵 검사보다 먼저 본다.
+		if (key.ends_with(".material.json")) { return ContentBrowserEntryType::File; }
 
 		if (key.ends_with(".json") && HasMapsFolder(relativePath.parent_path()))
 		{
@@ -218,6 +272,25 @@ namespace
 		if (key.ends_with(".bin")) { return ContentBrowserEntryType::Binary; }
 
 		return ContentBrowserEntryType::File;
+	}
+
+	/**
+	 * 파일 이름에서 이름 바꾸기가 유지할 확장자 부분을 반환한다. 반환값은 fileName의 뒷부분을 가리킨다.
+	 * .prefab.json, .material.json, .level.json은 통째로, 그 밖에는 마지막 점부터다. 점이 없거나 맨 앞에만 있으면 빈 문자열이다.
+	 */
+	std::string_view GetFixedExtension(std::string_view fileName)
+	{
+		const std::string key = Paths::MakeAssetKey(fileName);
+		for (const std::string_view suffix : { std::string_view(".prefab.json"), std::string_view(".material.json"), std::string_view(".level.json") })
+		{
+			// 접미사만 있는 이름은 이름 부분이 비게 되므로 겹 확장자로 보지 않는다.
+			if (key.size() > suffix.size() && key.ends_with(suffix)) { return fileName.substr(fileName.size() - suffix.size()); }
+		}
+
+		const std::size_t dot = fileName.rfind('.');
+		if (dot == std::string_view::npos || dot == 0) { return {}; }
+
+		return fileName.substr(dot);
 	}
 
 	/**
@@ -281,6 +354,27 @@ namespace
 		// 알 수 없는 유형도 일반 파일로 표시한다.
 		return "File";
 	}
+
+	/**
+	 * 콘텐츠 항목의 유형 아이콘 글자(UTF-8)를 반환한다.
+	 * Font Awesome이 기본 폰트에 합쳐져 있어야 보인다. 반환 문자열은 문자열 리터럴이다.
+	 */
+	const char* GetEntryTypeIcon(ContentBrowserEntryType type)
+	{
+		switch (type)
+		{
+		case ContentBrowserEntryType::Folder: return "\xEF\x81\xBB"; // U+F07B folder
+		case ContentBrowserEntryType::Model: return "\xEF\x86\xB2";  // U+F1B2 cube
+		case ContentBrowserEntryType::Prefab: return "\xEF\x86\xB3"; // U+F1B3 cubes
+		case ContentBrowserEntryType::Map: return "\xEF\x89\xB9";    // U+F279 map
+		case ContentBrowserEntryType::Image: return "\xEF\x80\xBE";  // U+F03E image
+		case ContentBrowserEntryType::Binary: return "\xEF\x87\x86"; // U+F1C6 file-zipper
+		case ContentBrowserEntryType::File: return "\xEF\x85\x9B";   // U+F15B file
+		}
+
+		// 알 수 없는 유형도 일반 파일로 표시한다.
+		return "\xEF\x85\x9B";
+	}
 }
 
 bool ContentBrowserPanel::Initialize()
@@ -290,6 +384,7 @@ bool ContentBrowserPanel::Initialize()
 
 	// 루트 경로를 확보한 뒤 이전 탐색 상태를 초기화한다.
 	rootDirectory = std::move(directory);
+	LoadFolderColors();
 	currentDirectory.clear();
 	currentEntries.clear();
 	shouldClearThumbnails = true;
@@ -310,6 +405,171 @@ bool ContentBrowserPanel::Initialize()
 
 	// Game/Content를 우선 조회하고, 실패하면 Engine/Content를 시도한다.
 	return OpenInitialDirectory(error);
+}
+
+void ContentBrowserPanel::LoadFolderColors()
+{
+	folderColors.clear();
+
+	std::filesystem::path filePath;
+	if (!Paths::GetAbsolutePath(FolderColorsPath, filePath))
+	{
+		Log::Write(LogLevel::Warning, "ContentBrowser", "Could not resolve the folder color path");
+		return;
+	}
+
+	// 아직 색을 지정한 적이 없으면 파일이 없으며, 이 경우 빈 표로 둔다.
+	std::ifstream file(filePath);
+	if (!file) { return; }
+
+	std::string line;
+	int lineNumber = 0;
+	while (std::getline(file, line))
+	{
+		++lineNumber;
+
+		// CRLF로 저장한 파일도 같은 결과가 되도록 줄 끝의 \r을 뺀다.
+		if (!line.empty() && line.back() == '\r') { line.pop_back(); }
+		if (line.empty()) { continue; }
+
+		// Windows 폴더 이름에는 =가 들어갈 수 있지만 색에는 없으므로 마지막 =로 나눈다.
+		const std::size_t separator = line.rfind('=');
+		const bool hasParts = separator != std::string::npos && separator > 0 && line.size() - separator - 1 == 6;
+
+		std::uint32_t rgb = 0;
+		bool isValid = false;
+		if (hasParts)
+		{
+			const char* hexBegin = line.data() + separator + 1;
+			const char* hexEnd = line.data() + line.size();
+			const std::from_chars_result result = std::from_chars(hexBegin, hexEnd, rgb, 16);
+			isValid = result.ec == std::errc() && result.ptr == hexEnd;
+		}
+
+		if (!isValid)
+		{
+			Log::Write(LogLevel::Warning, "ContentBrowser", "Skipped invalid folder color line " + std::to_string(lineNumber));
+			continue;
+		}
+
+		const std::string key = MakeFolderKey(std::string_view(line).substr(0, separator));
+		folderColors[key] = rgb;
+	}
+}
+
+std::optional<std::uint32_t> ContentBrowserPanel::FindFolderColor(std::string_view relativePath) const
+{
+	const auto it = folderColors.find(MakeFolderKey(relativePath));
+	if (it == folderColors.end()) { return std::nullopt; }
+
+	const std::uint32_t rgb = it->second;
+	return IM_COL32((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF, 255);
+}
+
+bool ContentBrowserPanel::SaveFolderColors() const
+{
+	std::filesystem::path filePath;
+	if (!Paths::GetAbsolutePath(FolderColorsPath, filePath))
+	{
+		Log::Write(LogLevel::Warning, "ContentBrowser", "Could not resolve the folder color path");
+		return false;
+	}
+
+	std::error_code error;
+	std::filesystem::create_directories(filePath.parent_path(), error);
+	if (error)
+	{
+		Log::Write(LogLevel::Warning, "ContentBrowser", "Could not create the folder color directory: " + error.message());
+		return false;
+	}
+
+	// unordered_map은 순회 순서가 바뀔 수 있으므로 키 순서로 써서 같은 표가 항상 같은 파일이 되게 한다.
+	std::vector<std::pair<std::string, std::uint32_t>> sortedColors(folderColors.begin(), folderColors.end());
+	std::sort(sortedColors.begin(), sortedColors.end());
+
+	std::ofstream file(filePath, std::ios::trunc);
+	for (const auto& [key, rgb] : sortedColors)
+	{
+		file << std::format("{}={:06X}\n", key, rgb);
+	}
+
+	if (!file)
+	{
+		Log::Write(LogLevel::Warning, "ContentBrowser", "Could not write the folder color file");
+		return false;
+	}
+
+	return true;
+}
+
+void ContentBrowserPanel::DrawFolderColorMenu(std::string_view relativePath)
+{
+	if (!ImGui::BeginPopupContextItem("FolderColorMenu")) { return; }
+
+	DrawFolderColorMenuItems(relativePath);
+
+	ImGui::EndPopup();
+}
+
+void ContentBrowserPanel::DrawFolderColorMenuItems(std::string_view relativePath)
+{
+	const std::string key = MakeFolderKey(relativePath);
+	const auto it = folderColors.find(key);
+	const bool hasColor = it != folderColors.end();
+
+	if (ImGui::BeginMenu("폴더 색"))
+	{
+		// 선택기 값은 따로 보관하지 않고 매 프레임 표의 값에서 만든다. 지정한 색이 없으면 흰색에서 시작한다.
+		const std::uint32_t currentRgb = hasColor ? it->second : 0xFFFFFF;
+		float rgbFloat[3] = {
+			static_cast<float>((currentRgb >> 16) & 0xFF) / 255.0f,
+			static_cast<float>((currentRgb >> 8) & 0xFF) / 255.0f,
+			static_cast<float>(currentRgb & 0xFF) / 255.0f };
+
+		// 끄는 동안에는 표만 바꿔 바로 보여 주고, 편집을 마친 순간에만 파일에 쓴다.
+		if (ImGui::ColorPicker3("##FolderColor", rgbFloat, ImGuiColorEditFlags_NoAlpha | ImGuiColorEditFlags_DisplayHex))
+		{
+			const auto toByte = [](float value) { return static_cast<std::uint32_t>(std::clamp(value, 0.0f, 1.0f) * 255.0f + 0.5f); };
+			folderColors[key] = (toByte(rgbFloat[0]) << 16) | (toByte(rgbFloat[1]) << 8) | toByte(rgbFloat[2]);
+		}
+		if (ImGui::IsItemDeactivatedAfterEdit())
+		{
+			SaveFolderColors();
+		}
+
+		ImGui::EndMenu();
+	}
+
+	if (ImGui::MenuItem("색 지우기", nullptr, false, hasColor))
+	{
+		folderColors.erase(key);
+		SaveFolderColors();
+	}
+}
+
+void ContentBrowserPanel::DrawEntryContextMenu(const ContentBrowserEntry& entry)
+{
+	if (!ImGui::BeginPopupContextItem("EntryContextMenu")) { return; }
+
+	if (entry.type == ContentBrowserEntryType::Folder)
+	{
+		DrawFolderColorMenuItems(entry.relativePath);
+		ImGui::Separator();
+	}
+
+	// 이름 창과 확인 창은 자식 영역 밖에서 열어야 하므로 여기서는 요청만 남긴다.
+	// F2는 선택한 파일에만 동작하므로 폴더에는 단축키를 표시하지 않는다.
+	if (ImGui::MenuItem("이름 바꾸기...", entry.type == ContentBrowserEntryType::Folder ? nullptr : "F2"))
+	{
+		renamePopupRequest = entry;
+	}
+
+	if (ImGui::MenuItem("삭제..."))
+	{
+		deletePopupRequest = entry;
+	}
+
+	ImGui::EndPopup();
 }
 
 bool ContentBrowserPanel::Refresh(std::error_code& outError)
@@ -411,6 +671,16 @@ void ContentBrowserPanel::Draw(const FileDragState& fileDrag)
 			}
 			ImGui::EndChild();
 
+			// Hierarchy 객체를 콘텐츠 영역에 놓으면 현재 폴더에 Prefab을 만들도록 요청한다. EndChild 직후의 마지막 항목은 자식 영역 전체다.
+			if (!currentDirectory.empty() && ImGui::BeginDragDropTarget())
+			{
+				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(GameObjectDragPayloadType))
+				{
+					prefabDropRequest = ContentBrowserPrefabDrop{ ReadDraggedObjectID(*payload), currentDirectory };
+				}
+				ImGui::EndDragDropTarget();
+			}
+
 			if (dropsIntoCurrentDirectory)
 			{
 				// EndChild 직후의 마지막 항목은 자식 영역 전체다.
@@ -419,7 +689,8 @@ void ContentBrowserPanel::Draw(const FileDragState& fileDrag)
 		}
 
 		// 트리와 타일의 입력 처리 후 선택 상태를 표시한다.
-		ImGui::Text("Selected: %s", selectedFilePath.empty() ? "(none)" : selectedFilePath.c_str());
+		if (selectedFilePath.empty()) { ImGui::TextUnformatted("선택 항목 없음"); }
+		else { ImGui::Text("선택: %s", selectedFilePath.c_str()); }
 
 		// 우클릭 메뉴는 자식 영역 안에 있으므로, 이름 창은 오류 팝업과 같은 창 단계에서 연다.
 		const std::error_code createError = DrawCreatePopup();
@@ -443,8 +714,24 @@ void ContentBrowserPanel::Draw(const FileDragState& fileDrag)
 
 		const std::error_code importPopupError = DrawImportPopup();
 
-		// 툴바, 폴더 트리, 콘텐츠 조작, 항목 만들기와 가져오기 실패를 공통 팝업으로 알린다.
-		if (toolbarError || folderError || contentError || createError || importError || importPopupError)
+		// 목록을 다시 읽으므로 항목을 모두 그린 뒤에 한다.
+		const std::error_code deleteError = DrawDeletePopup();
+
+		// 선택한 파일이 있을 때만 F2를 받는다. 이 창에 포커스가 있을 때의 요청이라 Hierarchy의 전역 F2보다 먼저 받고,
+		// 선택이 없으면 요청하지 않아 Hierarchy가 받는다. 폴더는 선택되지 않으므로 메뉴로만 바꾼다.
+		if (!selectedFilePath.empty() && ImGui::Shortcut(ImGuiKey_F2) && !ImGui::GetIO().WantTextInput && ImGui::GetTopMostPopupModal() == nullptr)
+		{
+			const std::u8string selectedUtf8(selectedFilePath.begin(), selectedFilePath.end());
+			const std::filesystem::path selectedPath(selectedUtf8);
+			const std::u8string nameUtf8 = selectedPath.filename().generic_u8string();
+			renamePopupRequest = ContentBrowserEntry{ std::string(nameUtf8.begin(), nameUtf8.end()), selectedFilePath, ClassifyFile(selectedPath) };
+		}
+
+		const std::error_code renameError = DrawRenamePopup();
+		const std::error_code moveError = DrawMovePopup();
+
+		// 툴바, 폴더 트리, 콘텐츠 조작, 항목 만들기, 가져오기, 삭제, 이름 바꾸기와 이동 실패를 공통 팝업으로 알린다.
+		if (toolbarError || folderError || contentError || createError || importError || importPopupError || deleteError || renameError || moveError)
 		{
 			ImGui::OpenPopup("Content Browser Error");
 		}
@@ -452,9 +739,9 @@ void ContentBrowserPanel::Draw(const FileDragState& fileDrag)
 		// 상세 오류를 보관하지 않고 작업 실패 사실만 표시한다.
 		if (ImGui::BeginPopup("Content Browser Error"))
 		{
-			ImGui::TextUnformatted("Could not complete the content browser operation.");
+			ImGui::TextUnformatted("콘텐츠 브라우저 작업을 완료할 수 없습니다.");
 
-			if (ImGui::Button("Close"))
+			if (ImGui::Button("닫기"))
 			{
 				ImGui::CloseCurrentPopup();
 			}
@@ -475,6 +762,11 @@ const std::string& ContentBrowserPanel::GetFileDropDirectory() const
 std::optional<std::string> ContentBrowserPanel::TakeLevelOpenRequest()
 {
 	return std::exchange(requestedLevelPath, std::nullopt);
+}
+
+std::optional<ContentBrowserPrefabDrop> ContentBrowserPanel::TakePrefabDropRequest()
+{
+	return std::exchange(prefabDropRequest, std::nullopt);
 }
 
 std::error_code ContentBrowserPanel::DrawToolbar()
@@ -546,7 +838,7 @@ std::error_code ContentBrowserPanel::DrawNavigationButtons()
 
 	// Content 루트에서는 상위 폴더 이동 버튼을 비활성화한다.
 	ImGui::BeginDisabled(!CanGoUp());
-	if (ImGui::Button("Up"))
+	if (ImGui::Button("상위 폴더"))
 	{
 		GoUp(error);
 	}
@@ -562,7 +854,7 @@ std::error_code ContentBrowserPanel::DrawRefreshButton()
 	// 다시 조회할 현재 폴더가 있을 때만 버튼 입력을 허용한다.
 	ImGui::BeginDisabled(currentDirectory.empty());
 
-	if (ImGui::Button("Refresh"))
+	if (ImGui::Button("새로 고침"))
 	{
 		Refresh(error);
 	}
@@ -578,7 +870,7 @@ std::error_code ContentBrowserPanel::DrawBreadcrumb()
 
 	if (currentDirectory.empty())
 	{
-		ImGui::TextUnformatted("(none)");
+		ImGui::TextUnformatted("선택한 폴더 없음");
 		return error;
 	}
 
@@ -645,7 +937,7 @@ void ContentBrowserPanel::DrawSearchInput()
 	// 툴바 전체 배치를 구성하기 전까지 사용할 입력창 너비다.
 	ImGui::SetNextItemWidth(200.0f);
 
-	ImGui::InputTextWithHint("##ContentSearch", "Search...", searchText.data(), searchText.size());
+	ImGui::InputTextWithHint("##ContentSearch", "검색...", searchText.data(), searchText.size());
 }
 
 bool ContentBrowserPanel::MatchesSearch(const ContentBrowserEntry& entry) const
@@ -676,6 +968,21 @@ bool ContentBrowserPanel::MatchesSearch(const ContentBrowserEntry& entry) const
 	return name.find(query) != std::string::npos;
 }
 
+void ContentBrowserPanel::CollectSearchResults(std::string_view relativePath, std::vector<ContentBrowserEntry>& outEntries)
+{
+	// 캐시에 폴더가 추가되어도 unordered_map 원소의 참조는 유지되므로 순회 중 재귀 호출이 안전하다.
+	const ContentBrowserDirectoryCache& cache = GetDirectoryEntries(relativePath);
+	if (cache.error) { return; }
+
+	for (const ContentBrowserEntry& entry : cache.entries)
+	{
+		if (MatchesSearch(entry)) { outEntries.push_back(entry); }
+
+		// ReadDirectory가 링크를 제외하므로 폴더가 서로를 가리켜 끝없이 도는 일은 없다.
+		if (entry.type == ContentBrowserEntryType::Folder) { CollectSearchResults(entry.relativePath, outEntries); }
+	}
+}
+
 const ContentBrowserPanel::Thumbnail* ContentBrowserPanel::FindOrPrepareThumbnail(const ContentBrowserEntry& entry)
 {
 	if (shouldClearThumbnails) { return nullptr; }
@@ -699,7 +1006,7 @@ void ContentBrowserPanel::PrepareThumbnail(const ContentBrowserEntry& entry, Thu
 {
 	std::filesystem::path filePath;
 	std::error_code error;
-	if (!ResolveEntryFile(entry, filePath, error)) { return; }
+	if (!ResolveFile(entry.relativePath, filePath, error)) { return; }
 
 	Image original;
 	if (!ImageLoader::LoadImageFile(filePath, original)) { return; }
@@ -811,14 +1118,24 @@ std::error_code ContentBrowserPanel::DrawEntryTile(const ContentBrowserEntry& en
 		}
 	}
 
+	// 타일에는 아이콘만 그리므로 유형 이름을 알리고, 검색 결과의 같은 이름 항목을 구별하도록 전체 경로를 함께 보여 준다.
+	ImGui::SetItemTooltip("%s\n%s", GetEntryTypeLabel(entry.type), entry.relativePath.c_str());
+
+	// 메뉴는 바로 앞 항목인 타일 기준으로 열리므로 끌기 처리보다 먼저 부른다.
+	DrawEntryContextMenu(entry);
+
 	// glTF 모델도 LoadPrefab이 그대로 Prefab으로 만들므로 Prefab 파일처럼 뷰포트에 놓을 수 있다.
 	const bool canPlace = entry.type == ContentBrowserEntryType::Prefab || entry.type == ContentBrowserEntryType::Model;
-	if (canPlace && ImGui::BeginDragDropSource())
+	if (ImGui::BeginDragDropSource())
 	{
-		ImGui::SetDragDropPayload(PrefabDragPayloadType, entry.relativePath.data(), entry.relativePath.size(), ImGuiCond_Once);
+		// 뷰포트는 Prefab 종류만 받는다. 폴더는 두 종류를 모두 받아 옮긴다.
+		const char* payloadType = canPlace ? PrefabDragPayloadType : ContentEntryDragPayloadType;
+		ImGui::SetDragDropPayload(payloadType, entry.relativePath.data(), entry.relativePath.size(), ImGuiCond_Once);
 		ImGui::TextUnformatted(entry.name.c_str());
 		ImGui::EndDragDropSource();
 	}
+
+	if (isFolder) { AcceptEntryDrop(entry.relativePath); }
 
 	const ImVec2 tileEnd(tilePosition.x + tileSize.x, tilePosition.y + tileSize.y);
 	ImVec2 textPosition(tilePosition.x + 6.0f, tilePosition.y + 6.0f);
@@ -832,10 +1149,9 @@ std::error_code ContentBrowserPanel::DrawEntryTile(const ContentBrowserEntry& en
 	}
 
 	const Hakko::DataHub::TexID textureID = thumbnail != nullptr ? Hakko::DataHub::GetTexId(thumbnail->textureName) : 0;
-	std::string text;
+	constexpr float thumbnailHeight = 42.0f;
 	if (textureID != 0)
 	{
-		constexpr float thumbnailHeight = 42.0f;
 		const float availableWidth = tileWidth - 12.0f;
 		const float imageWidth = static_cast<float>(thumbnail->width);
 		const float imageHeight = static_cast<float>(thumbnail->height);
@@ -844,16 +1160,22 @@ std::error_code ContentBrowserPanel::DrawEntryTile(const ContentBrowserEntry& en
 		const ImVec2 imageMin(tilePosition.x + (tileWidth - imageSize.x) * 0.5f, textPosition.y + (thumbnailHeight - imageSize.y) * 0.5f);
 		const ImVec2 imageMax(imageMin.x + imageSize.x, imageMin.y + imageSize.y);
 		drawList->AddImage(static_cast<ImTextureID>(textureID), imageMin, imageMax);
-		textPosition.y += thumbnailHeight + 4.0f;
 	}
 	else
 	{
-		text = GetEntryTypeLabel(entry.type);
-		text += "\n";
+		// 썸네일이 없거나 아직 읽지 않았으면 같은 자리에 유형 아이콘을 그린다.
+		constexpr float iconSize = 32.0f;
+		const char* icon = GetEntryTypeIcon(entry.type);
+		const ImVec2 iconExtent = ImGui::GetFont()->CalcTextSizeA(iconSize, FLT_MAX, 0.0f, icon);
+		const ImVec2 iconPosition(tilePosition.x + (tileWidth - iconExtent.x) * 0.5f, textPosition.y + (thumbnailHeight - iconExtent.y) * 0.5f);
+		const std::optional<std::uint32_t> folderColor = isFolder ? FindFolderColor(entry.relativePath) : std::nullopt;
+		const ImU32 iconColor = folderColor ? *folderColor : ImGui::GetColorU32(ImGuiCol_Text);
+		drawList->AddText(ImGui::GetFont(), iconSize, iconPosition, iconColor, icon);
 	}
+	textPosition.y += thumbnailHeight + 4.0f;
 
 	// 이름에 ## 같은 문자가 있어도 그대로 표시하도록 버튼 라벨과 분리한다.
-	text += entry.name;
+	const std::string& text = entry.name;
 
 	// 긴 이름은 타일 안에서 줄바꿈하고 타일 밖으로 그리지 않는다.
 	drawList->PushClipRect(tilePosition, tileEnd, true);
@@ -871,7 +1193,7 @@ std::error_code ContentBrowserPanel::DrawContentGrid()
 
 	if (currentDirectory.empty())
 	{
-		ImGui::TextUnformatted("No folder selected.");
+		ImGui::TextUnformatted("선택한 폴더가 없습니다.");
 		return error;
 	}
 
@@ -896,10 +1218,13 @@ std::error_code ContentBrowserPanel::DrawContentGrid()
 	int visibleCount = 0;
 	std::string requestedDirectory;
 
-	for (const ContentBrowserEntry& entry : currentEntries)
-	{
-		if (!MatchesSearch(entry)) { continue; }
+	// 검색어가 있으면 하위 폴더까지 모은 결과를 그린다. 아래의 폴더 이동이 캐시를 바꾸므로 참조가 아닌 복사본으로 둔다.
+	const bool isSearching = searchText[0] != '\0';
+	std::vector<ContentBrowserEntry> searchResults;
+	if (isSearching) { CollectSearchResults(currentDirectory, searchResults); }
 
+	for (const ContentBrowserEntry& entry : isSearching ? searchResults : currentEntries)
+	{
 		if (column > 0)
 		{
 			ImGui::SameLine();
@@ -924,14 +1249,16 @@ std::error_code ContentBrowserPanel::DrawContentGrid()
 
 	if (visibleCount == 0)
 	{
-		ImGui::TextUnformatted(currentEntries.empty() ? "This folder is empty." : "No matching items.");
+		ImGui::TextUnformatted(currentEntries.empty() ? "이 폴더는 비어 있습니다." : "검색 결과가 없습니다.");
 	}
 
 	// NavigateTo가 현재 목록을 교체하므로 항목 순회가 끝난 뒤 호출한다.
 	if (!requestedDirectory.empty())
 	{
 		std::error_code navigationError;
-		NavigateTo(requestedDirectory, navigationError, true);
+
+		// 검색 결과의 폴더로 들어가면 그 폴더의 전체 내용을 보여 주도록 검색어를 비운다.
+		if (NavigateTo(requestedDirectory, navigationError, true) && isSearching) { searchText[0] = '\0'; }
 
 		if (!error)
 		{
@@ -947,17 +1274,8 @@ void ContentBrowserPanel::DrawFolderNode(std::string_view relativePath, std::str
 	const std::string path(relativePath);
 	const std::string name(displayName);
 
-	std::string key = Paths::MakeAssetKey(path);
-	if (!key.empty() && key.back() == '/')
-	{
-		key.pop_back();
-	}
-
-	std::string currentKey = Paths::MakeAssetKey(currentDirectory);
-	if (!currentKey.empty() && currentKey.back() == '/')
-	{
-		currentKey.pop_back();
-	}
+	const std::string key = MakeFolderKey(path);
+	const std::string currentKey = MakeFolderKey(currentDirectory);
 
 	// 삼각형으로만 펼침 상태를 바꾸고, 이름 클릭은 폴더 이동에 사용한다.
 	ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_SpanAvailWidth;
@@ -967,14 +1285,26 @@ void ContentBrowserPanel::DrawFolderNode(std::string_view relativePath, std::str
 		flags |= ImGuiTreeNodeFlags_Selected;
 	}
 
+	// 트리에는 폴더 아이콘이 없으므로 지정한 색을 이름 글자와 펼침 삼각형에 쓴다.
+	const std::optional<std::uint32_t> folderColor = FindFolderColor(path);
+	if (folderColor) { ImGui::PushStyleColor(ImGuiCol_Text, *folderColor); }
+
 	// 표시 이름과 별개로 전체 경로를 노드 ID에 사용한다.
 	const bool isOpen = ImGui::TreeNodeEx(path.c_str(), flags, "%s", name.c_str());
+
+	if (folderColor) { ImGui::PopStyleColor(); }
 
 	// 펼침 상태를 바꾼 삼각형 클릭은 이동 요청으로 처리하지 않는다.
 	if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && !ImGui::IsItemToggledOpen())
 	{
 		outRequestedDirectory = path;
 	}
+
+	// 놓기 판정도 바로 앞 항목인 노드 기준이므로 메뉴보다 먼저 부른다.
+	AcceptEntryDrop(path);
+
+	// 메뉴 안의 항목이 바로 앞 항목을 바꾸므로 노드 클릭 판정을 마친 뒤 부른다.
+	DrawFolderColorMenu(path);
 
 	if (isOpen)
 	{
@@ -983,7 +1313,7 @@ void ContentBrowserPanel::DrawFolderNode(std::string_view relativePath, std::str
 
 		if (cache.error)
 		{
-			ImGui::TextDisabled("Unable to read this folder.");
+			ImGui::TextDisabled("이 폴더를 읽을 수 없습니다.");
 		}
 		else
 		{
@@ -1003,22 +1333,27 @@ void ContentBrowserPanel::DrawContentContextMenu()
 {
 	if (currentDirectory.empty()) { return; }
 
-	// 타일 위 우클릭은 나중에 붙일 항목 메뉴를 위해 비워 둔다.
+	// 타일 위 우클릭은 타일이 직접 연다.
 	if (!ImGui::BeginPopupContextWindow("ContentContextMenu", ImGuiPopupFlags_MouseButtonRight | ImGuiPopupFlags_NoOpenOverItems)) { return; }
 
-	if (ImGui::MenuItem("New Folder..."))
+	if (ImGui::MenuItem("새 폴더..."))
 	{
 		createPopupRequest = ContentBrowserCreateKind::Folder;
 	}
 
 	const std::u8string directoryUtf8(currentDirectory.begin(), currentDirectory.end());
 	const bool canCreateMap = HasMapsFolder(std::filesystem::path(directoryUtf8));
-	if (ImGui::MenuItem("New Map...", nullptr, false, canCreateMap))
+	if (ImGui::MenuItem("새 맵...", nullptr, false, canCreateMap))
 	{
 		createPopupRequest = ContentBrowserCreateKind::Map;
 	}
 	// Maps 밖의 .json은 맵으로 분류되지 않아 만든 맵을 열 수 없으므로 막는다.
-	if (!canCreateMap) { ImGui::SetItemTooltip("Maps can only be created inside a Maps folder."); }
+	if (!canCreateMap) { ImGui::SetItemTooltip("맵은 Maps 폴더 안에서만 만들 수 있습니다."); }
+
+	if (ImGui::MenuItem("새 재질..."))
+	{
+		createPopupRequest = ContentBrowserCreateKind::Material;
+	}
 
 	ImGui::EndPopup();
 }
@@ -1031,18 +1366,18 @@ std::error_code ContentBrowserPanel::DrawCreatePopup()
 	{
 		createKind = *std::exchange(createPopupRequest, std::nullopt);
 
-		const std::string_view defaultName = createKind == ContentBrowserCreateKind::Folder ? "NewFolder" : "NewMap";
+		const std::string_view defaultName = GetCreateDefaultName(createKind);
 		createNameBuffer.fill('\0');
 		std::copy(defaultName.begin(), defaultName.end(), createNameBuffer.begin());
 
-		ImGui::OpenPopup(createKind == ContentBrowserCreateKind::Folder ? CreateFolderPopupTitle : CreateMapPopupTitle);
+		ImGui::OpenPopup(GetCreatePopupTitle(createKind));
 	}
 
-	const char* title = createKind == ContentBrowserCreateKind::Folder ? CreateFolderPopupTitle : CreateMapPopupTitle;
+	const char* title = GetCreatePopupTitle(createKind);
 	if (!ImGui::BeginPopupModal(title, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) { return error; }
 
 	if (ImGui::IsWindowAppearing()) { ImGui::SetKeyboardFocusHere(); }
-	const bool enterPressed = ImGui::InputText("Name", createNameBuffer.data(), createNameBuffer.size(), ImGuiInputTextFlags_EnterReturnsTrue);
+	const bool enterPressed = ImGui::InputText("이름", createNameBuffer.data(), createNameBuffer.size(), ImGuiInputTextFlags_EnterReturnsTrue);
 
 	const std::string name = createNameBuffer.data();
 	const std::string relativePath = currentDirectory + "/" + MakeCreateFileName(createKind, name);
@@ -1053,20 +1388,20 @@ std::error_code ContentBrowserPanel::DrawCreatePopup()
 	{
 		const std::u8string relativePathUtf8(relativePath.begin(), relativePath.end());
 		std::error_code existsError;
-		if (std::filesystem::exists(rootDirectory / std::filesystem::path(relativePathUtf8), existsError)) { problem = "An item with this name already exists."; }
-		else if (existsError) { problem = "Could not check whether the item exists."; }
+		if (std::filesystem::exists(rootDirectory / std::filesystem::path(relativePathUtf8), existsError)) { problem = "같은 이름의 항목이 이미 있습니다."; }
+		else if (existsError) { problem = "같은 이름의 항목이 있는지 확인할 수 없습니다."; }
 	}
 	ImGui::TextDisabled("%s", problem != nullptr ? problem : relativePath.c_str());
 
 	ImGui::BeginDisabled(problem != nullptr);
-	if (ImGui::Button("Create") || (enterPressed && problem == nullptr))
+	if (ImGui::Button("만들기") || (enterPressed && problem == nullptr))
 	{
 		CreateEntry(createKind, name, error);
 		ImGui::CloseCurrentPopup();
 	}
 	ImGui::EndDisabled();
 	ImGui::SameLine();
-	if (ImGui::Button("Cancel") || ImGui::IsKeyPressed(ImGuiKey_Escape)) { ImGui::CloseCurrentPopup(); }
+	if (ImGui::Button("취소") || ImGui::IsKeyPressed(ImGuiKey_Escape)) { ImGui::CloseCurrentPopup(); }
 
 	ImGui::EndPopup();
 
@@ -1114,10 +1449,19 @@ bool ContentBrowserPanel::CreateEntry(ContentBrowserCreateKind kind, std::string
 			return false;
 		}
 	}
-	else
+	else if (kind == ContentBrowserCreateKind::Map)
 	{
 		// 객체가 없는 빈 Level이라 에셋 참조를 쓰지 않는다. 실패 이유는 SaveLevelFile이 로그로 남긴다.
 		if (!SaveLevelFile(target, SceneSnapshot{}, AssetManager::Get()))
+		{
+			outError = std::make_error_code(std::errc::io_error);
+			return false;
+		}
+	}
+	else
+	{
+		// 값이 없는 재질이라 base와 텍스처 없이 기본값으로 그린다.
+		if (!WriteMaterialFileDefinition(target, MaterialFileDefinition{}))
 		{
 			outError = std::make_error_code(std::errc::io_error);
 			return false;
@@ -1132,7 +1476,7 @@ bool ContentBrowserPanel::CreateEntry(ContentBrowserCreateKind kind, std::string
 		return true;
 	}
 
-	if (kind == ContentBrowserCreateKind::Map)
+	if (kind != ContentBrowserCreateKind::Folder)
 	{
 		std::error_code selectError;
 		SelectFile(currentDirectory + "/" + fileName, selectError);
@@ -1219,7 +1563,7 @@ std::error_code ContentBrowserPanel::DrawImportPopup()
 
 	if (!ImGui::BeginPopupModal(ImportPopupTitle, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) { return error; }
 
-	ImGui::Text("%zu of %zu items already exist in this folder:", pendingImport.conflictNames.size(), pendingImport.sourcePaths.size());
+	ImGui::Text("가져올 항목 %zu개 중 %zu개가 이 폴더에 이미 있습니다.", pendingImport.sourcePaths.size(), pendingImport.conflictNames.size());
 
 	// 이름이 많으면 창이 화면을 넘지 않도록 앞의 몇 개만 보여 준다.
 	constexpr std::size_t MaxListedNames = 8;
@@ -1229,27 +1573,436 @@ std::error_code ContentBrowserPanel::DrawImportPopup()
 	}
 	if (pendingImport.conflictNames.size() > MaxListedNames)
 	{
-		ImGui::TextDisabled("... and %zu more", pendingImport.conflictNames.size() - MaxListedNames);
+		ImGui::TextDisabled("외 %zu개", pendingImport.conflictNames.size() - MaxListedNames);
 	}
 
 	bool shouldClose = false;
-	if (ImGui::Button("Overwrite"))
+	if (ImGui::Button("덮어쓰기"))
 	{
 		ImportFiles(pendingImport.sourcePaths, pendingImport.directory, true, error);
 		shouldClose = true;
 	}
 	ImGui::SameLine();
-	if (ImGui::Button("Skip"))
+	if (ImGui::Button("건너뛰기"))
 	{
 		ImportFiles(pendingImport.sourcePaths, pendingImport.directory, false, error);
 		shouldClose = true;
 	}
 	ImGui::SameLine();
-	if (ImGui::Button("Cancel") || ImGui::IsKeyPressed(ImGuiKey_Escape)) { shouldClose = true; }
+	if (ImGui::Button("취소") || ImGui::IsKeyPressed(ImGuiKey_Escape)) { shouldClose = true; }
 
 	if (shouldClose)
 	{
 		pendingImport = PendingImport{};
+		ImGui::CloseCurrentPopup();
+	}
+
+	ImGui::EndPopup();
+
+	return error;
+}
+
+std::error_code ContentBrowserPanel::DrawDeletePopup()
+{
+	std::error_code error;
+
+	if (deletePopupRequest)
+	{
+		deleteTarget = *std::exchange(deletePopupRequest, std::nullopt);
+		ImGui::OpenPopup(DeletePopupTitle);
+	}
+
+	if (!ImGui::BeginPopupModal(DeletePopupTitle, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) { return error; }
+
+	const bool isFolder = deleteTarget.type == ContentBrowserEntryType::Folder;
+
+	ImGui::TextUnformatted(deleteTarget.relativePath.c_str());
+	ImGui::TextUnformatted(isFolder ? "폴더와 그 안의 모든 항목을 휴지통으로 보냅니다." : "이 파일을 휴지통으로 보냅니다.");
+	// 참조는 검사하지 않으므로 지운 뒤 깨질 수 있음을 미리 알린다.
+	ImGui::TextDisabled("이 항목을 쓰는 맵, 프리팹, 재질은 고쳐지지 않습니다.");
+	// 열린 맵이 직접 가리키는 에셋은 옛 경로의 파일이 없어 저장이 실패한다.
+	ImGui::TextDisabled("열려 있는 맵이 이 항목을 쓰면 맵을 저장하지 못할 수 있습니다. 휴지통에서 되살리면 다시 저장됩니다.");
+
+	bool shouldClose = false;
+	if (ImGui::Button("삭제"))
+	{
+		DeleteEntry(deleteTarget.relativePath, isFolder, error);
+		shouldClose = true;
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("취소") || ImGui::IsKeyPressed(ImGuiKey_Escape)) { shouldClose = true; }
+
+	if (shouldClose)
+	{
+		deleteTarget = ContentBrowserEntry{};
+		ImGui::CloseCurrentPopup();
+	}
+
+	ImGui::EndPopup();
+
+	return error;
+}
+
+bool ContentBrowserPanel::DeleteEntry(std::string_view relativePath, bool isFolder, std::error_code& outError)
+{
+	const std::string key = MakeFolderKey(relativePath);
+
+	// ResolveDirectory는 Content 루트도 허용하므로 루트 자체는 여기서 막는다.
+	if (key == "game/content" || key == "engine/content")
+	{
+		outError = std::make_error_code(std::errc::permission_denied);
+		return false;
+	}
+
+	// 폴더 이동, 파일 선택과 같은 경계 검사를 거쳐 Content 밖이나 링크 너머를 지우지 않는다.
+	std::filesystem::path target;
+	const bool resolved = isFolder ? ResolveDirectory(relativePath, target, outError) : ResolveFile(relativePath, target, outError);
+	if (!resolved) { return false; }
+
+	// SHFileOperationW는 널 문자 두 개로 끝나는 절대 경로 목록을 받는다.
+	std::wstring from = target.wstring();
+	from.push_back(L'\0');
+
+	SHFILEOPSTRUCTW operation{};
+	operation.wFunc = FO_DELETE;
+	operation.pFrom = from.c_str();
+	// 휴지통으로 보내고, 셸의 확인 창, 진행 창과 오류 창은 띄우지 않는다.
+	operation.fFlags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI;
+
+	const int result = SHFileOperationW(&operation);
+	if (result != 0 || operation.fAnyOperationsAborted)
+	{
+		// 반환값은 셸 전용 코드라 GetLastError 값으로 풀 수 없어 숫자만 남긴다.
+		Log::Write(LogLevel::Warning, "ContentBrowser", std::format("Could not delete (shell code {}): {}", result, relativePath));
+		outError = std::make_error_code(std::errc::io_error);
+		return false;
+	}
+
+	if (isFolder)
+	{
+		// 지운 폴더와 그 아래 폴더의 색 지정이 설정 파일에 남지 않게 한다.
+		const std::string childPrefix = key + "/";
+		const std::size_t erasedCount = std::erase_if(folderColors, [&](const auto& item) { return item.first == key || item.first.starts_with(childPrefix); });
+		if (erasedCount > 0) { SaveFolderColors(); }
+	}
+
+	// 항목은 이미 지워졌으므로 새로고침 실패는 로그만 남기고 성공으로 본다. Refresh가 지워진 파일의 선택도 해제한다.
+	std::error_code refreshError;
+	if (!Refresh(refreshError))
+	{
+		Log::Write(LogLevel::Warning, "ContentBrowser", std::format("Could not refresh after deleting: {}", relativePath));
+	}
+
+	return true;
+}
+
+bool ContentBrowserPanel::RenameEntry(std::string_view relativePath, bool isFolder, std::string_view newName, std::error_code& outError)
+{
+	if (Paths::FindFileNameProblem(newName) != nullptr)
+	{
+		outError = std::make_error_code(std::errc::invalid_argument);
+		return false;
+	}
+
+	const std::string oldKey = MakeFolderKey(relativePath);
+
+	// ResolveDirectory는 Content 루트도 허용하므로 루트 자체는 여기서 막는다.
+	if (oldKey == "game/content" || oldKey == "engine/content")
+	{
+		outError = std::make_error_code(std::errc::permission_denied);
+		return false;
+	}
+
+	// 삭제와 같은 경계 검사를 거쳐 Content 밖이나 링크 너머의 이름을 바꾸지 않는다.
+	std::filesystem::path source;
+	const bool resolved = isFolder ? ResolveDirectory(relativePath, source, outError) : ResolveFile(relativePath, source, outError);
+	if (!resolved) { return false; }
+
+	const std::u8string oldFileNameUtf8 = source.filename().generic_u8string();
+	const std::string oldFileName(oldFileNameUtf8.begin(), oldFileNameUtf8.end());
+
+	std::string newFileName(newName);
+	if (!isFolder) { newFileName += GetFixedExtension(oldFileName); }
+
+	const std::u8string newFileNameUtf8(newFileName.begin(), newFileName.end());
+	const std::filesystem::path target = source.parent_path() / std::filesystem::path(newFileNameUtf8);
+
+	// Windows는 대소문자만 다른 이름도 같은 항목으로 찾는다. 자기 자신이면 대소문자만 바꾸는 것이므로 허용한다.
+	const bool exists = std::filesystem::exists(target, outError);
+	if (outError) { return false; }
+	if (exists)
+	{
+		const bool isSame = std::filesystem::equivalent(source, target, outError);
+		if (outError) { return false; }
+		if (!isSame)
+		{
+			outError = std::make_error_code(std::errc::file_exists);
+			return false;
+		}
+	}
+
+	std::filesystem::rename(source, target, outError);
+	if (outError) { return false; }
+
+	// 부모 폴더는 그대로이므로 저장소 기준 경로의 마지막 구간만 바꾼다.
+	const std::size_t slash = relativePath.find_last_of('/');
+	const std::string newRelativePath = std::string(relativePath.substr(0, slash + 1)) + newFileName;
+
+	if (isFolder) { MoveFolderColors(oldKey, MakeFolderKey(newRelativePath)); }
+
+	// 이름은 이미 바뀌었으므로 새로고침이나 선택 실패는 로그만 남기고 성공으로 본다.
+	std::error_code refreshError;
+	if (!Refresh(refreshError))
+	{
+		Log::Write(LogLevel::Warning, "ContentBrowser", std::format("Could not refresh after renaming: {}", newRelativePath));
+		return true;
+	}
+
+	if (!isFolder)
+	{
+		std::error_code selectError;
+		SelectFile(newRelativePath, selectError);
+	}
+
+	return true;
+}
+
+bool ContentBrowserPanel::MoveEntry(std::string_view relativePath, std::string_view targetDirectory, std::error_code& outError)
+{
+	const std::string oldKey = MakeFolderKey(relativePath);
+
+	// ResolveDirectory는 Content 루트도 허용하므로 루트 자체는 여기서 막는다.
+	if (oldKey == "game/content" || oldKey == "engine/content")
+	{
+		outError = std::make_error_code(std::errc::permission_denied);
+		return false;
+	}
+
+	// 끌기 데이터에는 경로만 있으므로 폴더인지는 디스크에서 확인한다.
+	const std::u8string pathUtf8(relativePath.begin(), relativePath.end());
+	const bool isFolder = std::filesystem::is_directory(rootDirectory / std::filesystem::path(pathUtf8), outError);
+	if (outError) { return false; }
+
+	// 삭제와 같은 경계 검사를 거쳐 Content 밖이나 링크 너머로 옮기거나 그곳의 항목을 옮기지 않는다.
+	std::filesystem::path source;
+	const bool resolved = isFolder ? ResolveDirectory(relativePath, source, outError) : ResolveFile(relativePath, source, outError);
+	if (!resolved) { return false; }
+
+	std::filesystem::path targetPath;
+	if (!ResolveDirectory(targetDirectory, targetPath, outError)) { return false; }
+
+	// 이미 그 폴더에 있는 항목과, 자기 자신이나 자기 안으로 옮기는 폴더는 거절한다.
+	const bool isSameOrInside = IsSameOrInside(targetPath, source, outError);
+	if (outError) { return false; }
+	if (isSameOrInside)
+	{
+		outError = std::make_error_code(std::errc::invalid_argument);
+		return false;
+	}
+
+	// 덮어쓰면 대상 폴더의 기존 항목을 잃으므로 거절한다.
+	const std::filesystem::path target = targetPath / source.filename();
+	const bool exists = std::filesystem::exists(target, outError);
+	if (outError) { return false; }
+	if (exists)
+	{
+		outError = std::make_error_code(std::errc::file_exists);
+		return false;
+	}
+
+	std::filesystem::rename(source, target, outError);
+	if (outError) { return false; }
+
+	const std::u8string fileNameUtf8 = source.filename().generic_u8string();
+	const std::string newRelativePath = MakeFolderKey(targetDirectory) + "/" + std::string(fileNameUtf8.begin(), fileNameUtf8.end());
+
+	if (isFolder) { MoveFolderColors(oldKey, MakeFolderKey(newRelativePath)); }
+
+	// 항목은 이미 옮겨졌으므로 새로고침 실패는 로그만 남기고 성공으로 본다. Refresh가 현재 폴더를 벗어난 파일의 선택도 해제한다.
+	std::error_code refreshError;
+	if (!Refresh(refreshError))
+	{
+		Log::Write(LogLevel::Warning, "ContentBrowser", std::format("Could not refresh after moving: {}", newRelativePath));
+	}
+
+	return true;
+}
+
+void ContentBrowserPanel::MoveFolderColors(const std::string& oldKey, const std::string& newKey)
+{
+	// 순회 중에 표를 고치지 않도록 옮길 것을 먼저 모은다.
+	const std::string childPrefix = oldKey + "/";
+	std::vector<std::pair<std::string, std::uint32_t>> moved;
+	for (const auto& [key, color] : folderColors)
+	{
+		if (key == oldKey || key.starts_with(childPrefix)) { moved.emplace_back(key, color); }
+	}
+
+	// 옛 키 뒤에 붙은 나머지 경로를 새 키 뒤에 그대로 붙인다.
+	for (const auto& [key, color] : moved)
+	{
+		folderColors.erase(key);
+		folderColors[newKey + key.substr(oldKey.size())] = color;
+	}
+
+	if (!moved.empty()) { SaveFolderColors(); }
+}
+
+void ContentBrowserPanel::AcceptEntryDrop(std::string_view targetDirectory)
+{
+	// 옮길 수 없는 폴더는 강조도 하지 않도록 놓기 전에 끌고 있는 경로를 본다.
+	const ImGuiPayload* dragged = ImGui::GetDragDropPayload();
+	if (dragged == nullptr || (!dragged->IsDataType(PrefabDragPayloadType) && !dragged->IsDataType(ContentEntryDragPayloadType))) { return; }
+
+	const std::string source(static_cast<const char*>(dragged->Data), static_cast<std::size_t>(dragged->DataSize));
+	const std::string sourceKey = MakeFolderKey(source);
+	const std::string targetKey = MakeFolderKey(targetDirectory);
+	const std::string parentKey = sourceKey.substr(0, sourceKey.find_last_of('/'));
+
+	// 이미 그 폴더에 있거나, 자기 자신이거나, 자기 안의 폴더면 받지 않는다.
+	if (targetKey == parentKey || targetKey == sourceKey || targetKey.starts_with(sourceKey + "/")) { return; }
+
+	if (!ImGui::BeginDragDropTarget()) { return; }
+
+	for (const char* payloadType : { PrefabDragPayloadType, ContentEntryDragPayloadType })
+	{
+		if (ImGui::AcceptDragDropPayload(payloadType) != nullptr)
+		{
+			movePopupRequest = PendingMove{ source, std::string(targetDirectory) };
+		}
+	}
+
+	ImGui::EndDragDropTarget();
+}
+
+std::error_code ContentBrowserPanel::DrawMovePopup()
+{
+	std::error_code error;
+
+	if (movePopupRequest)
+	{
+		pendingMove = *std::exchange(movePopupRequest, std::nullopt);
+		ImGui::OpenPopup(MovePopupTitle);
+	}
+
+	if (!ImGui::BeginPopupModal(MovePopupTitle, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) { return error; }
+
+	const std::string fileName = pendingMove.source.substr(pendingMove.source.find_last_of('/') + 1);
+	const std::string newRelativePath = pendingMove.targetDirectory + "/" + fileName;
+
+	ImGui::TextUnformatted(pendingMove.source.c_str());
+	ImGui::Text("-> %s", newRelativePath.c_str());
+
+	// 미리 보기용 검사다. 실제로 옮길 때 MoveEntry가 경로 경계와 함께 다시 검사한다.
+	const char* problem = nullptr;
+	const std::u8string pathUtf8(newRelativePath.begin(), newRelativePath.end());
+	std::error_code existsError;
+	if (std::filesystem::exists(rootDirectory / std::filesystem::path(pathUtf8), existsError)) { problem = "대상 폴더에 같은 이름의 항목이 이미 있습니다."; }
+	else if (existsError) { problem = "같은 이름의 항목이 있는지 확인할 수 없습니다."; }
+
+	if (problem != nullptr) { ImGui::TextDisabled("%s", problem); }
+	// 참조는 고치지 않으므로 옮긴 뒤 깨질 수 있음을 미리 알린다.
+	ImGui::TextDisabled("이 항목을 쓰는 맵, 프리팹, 재질은 고쳐지지 않습니다.");
+	// 열린 맵이 직접 가리키는 에셋은 옛 경로의 파일이 없어 저장이 실패한다.
+	ImGui::TextDisabled("열려 있는 맵이 이 항목을 쓰면 맵을 저장하지 못할 수 있습니다. 원래 폴더로 되돌리면 다시 저장됩니다.");
+	// glTF는 .bin과 텍스처를 같은 폴더 기준 이름으로 가리킨다.
+	if (Paths::MakeAssetKey(fileName).ends_with(".gltf")) { ImGui::TextDisabled("모델이 쓰는 .bin과 텍스처는 함께 옮겨지지 않습니다. 폴더째 옮겨 주세요."); }
+
+	bool shouldClose = false;
+	ImGui::BeginDisabled(problem != nullptr);
+	if (ImGui::Button("옮기기"))
+	{
+		MoveEntry(pendingMove.source, pendingMove.targetDirectory, error);
+		shouldClose = true;
+	}
+	ImGui::EndDisabled();
+	ImGui::SameLine();
+	if (ImGui::Button("취소") || ImGui::IsKeyPressed(ImGuiKey_Escape)) { shouldClose = true; }
+
+	if (shouldClose)
+	{
+		pendingMove = PendingMove{};
+		ImGui::CloseCurrentPopup();
+	}
+
+	ImGui::EndPopup();
+
+	return error;
+}
+
+std::error_code ContentBrowserPanel::DrawRenamePopup()
+{
+	std::error_code error;
+
+	if (renamePopupRequest)
+	{
+		renameTarget = *std::exchange(renamePopupRequest, std::nullopt);
+
+		// 확장자를 뺀 이름 부분만 버퍼에 채운다.
+		const std::string_view fullName = renameTarget.name;
+		const std::string_view extension = renameTarget.type == ContentBrowserEntryType::Folder ? std::string_view() : GetFixedExtension(fullName);
+		const std::string_view stem = fullName.substr(0, fullName.size() - extension.size());
+		renameNameBuffer.fill('\0');
+		std::copy_n(stem.begin(), (std::min)(stem.size(), renameNameBuffer.size() - 1), renameNameBuffer.begin());
+
+		ImGui::OpenPopup(RenamePopupTitle);
+	}
+
+	if (!ImGui::BeginPopupModal(RenamePopupTitle, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) { return error; }
+
+	const bool isFolder = renameTarget.type == ContentBrowserEntryType::Folder;
+	const std::string_view fullName = renameTarget.name;
+	const std::string_view extension = isFolder ? std::string_view() : GetFixedExtension(fullName);
+	const std::string_view stem = fullName.substr(0, fullName.size() - extension.size());
+
+	if (ImGui::IsWindowAppearing()) { ImGui::SetKeyboardFocusHere(); }
+	// 창이 뜨면 기존 이름 전체가 선택되어 바로 덮어쓸 수 있다.
+	const bool enterPressed = ImGui::InputText("##RenameName", renameNameBuffer.data(), renameNameBuffer.size(), ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll);
+	if (!extension.empty())
+	{
+		// 확장자는 고칠 수 없으므로 입력 칸 옆에 글자로만 보여 준다.
+		ImGui::SameLine();
+		ImGui::TextUnformatted(extension.data(), extension.data() + extension.size());
+	}
+
+	const std::string name = renameNameBuffer.data();
+	const std::string newFileName = name + std::string(extension);
+	const std::string newRelativePath = renameTarget.relativePath.substr(0, renameTarget.relativePath.find_last_of('/') + 1) + newFileName;
+	const bool isUnchanged = name == stem;
+
+	// 미리 보기용 검사다. 실제로 바꿀 때 RenameEntry가 경로 경계와 함께 다시 검사한다.
+	const char* problem = Paths::FindFileNameProblem(name);
+	// 대소문자만 바꾸면 자기 자신이 같은 이름으로 잡히므로 그 경우는 있는지 보지 않는다.
+	if (problem == nullptr && Paths::MakeAssetKey(newFileName) != Paths::MakeAssetKey(fullName))
+	{
+		const std::u8string pathUtf8(newRelativePath.begin(), newRelativePath.end());
+		std::error_code existsError;
+		if (std::filesystem::exists(rootDirectory / std::filesystem::path(pathUtf8), existsError)) { problem = "같은 이름의 항목이 이미 있습니다."; }
+		else if (existsError) { problem = "같은 이름의 항목이 있는지 확인할 수 없습니다."; }
+	}
+
+	ImGui::TextDisabled("%s", problem != nullptr ? problem : newRelativePath.c_str());
+	// 참조는 고치지 않으므로 바꾼 뒤 깨질 수 있음을 미리 알린다.
+	ImGui::TextDisabled("이 항목을 쓰는 맵, 프리팹, 재질은 고쳐지지 않습니다.");
+	// 열린 맵이 직접 가리키는 에셋은 옛 경로의 파일이 없어 저장이 실패한다.
+	ImGui::TextDisabled("열려 있는 맵이 이 항목을 쓰면 맵을 저장하지 못할 수 있습니다. 이름을 되돌리면 다시 저장됩니다.");
+
+	const bool canRename = problem == nullptr && !isUnchanged;
+	bool shouldClose = false;
+
+	ImGui::BeginDisabled(!canRename);
+	if (ImGui::Button("바꾸기") || (enterPressed && canRename))
+	{
+		RenameEntry(renameTarget.relativePath, isFolder, name, error);
+		shouldClose = true;
+	}
+	ImGui::EndDisabled();
+	ImGui::SameLine();
+	if (ImGui::Button("취소") || ImGui::IsKeyPressed(ImGuiKey_Escape)) { shouldClose = true; }
+
+	if (shouldClose)
+	{
+		renameTarget = ContentBrowserEntry{};
 		ImGui::CloseCurrentPopup();
 	}
 
@@ -1263,7 +2016,7 @@ std::error_code ContentBrowserPanel::DrawFolderTree()
 	std::error_code error;
 	std::string requestedDirectory;
 
-	ImGui::TextUnformatted("Folders");
+	ImGui::TextUnformatted("폴더");
 	ImGui::Separator();
 
 	// 표시 이름에도 Content를 포함해 실제 탐색 시작 위치를 명확히 한다.
@@ -1633,14 +2386,18 @@ void ContentBrowserPanel::RecordCurrentDirectory()
 	historyIndex = history.size() - 1;
 }
 
-bool ContentBrowserPanel::ResolveEntryFile(const ContentBrowserEntry& entry, std::filesystem::path& outFile, std::error_code& outError) const
+bool ContentBrowserPanel::ResolveFile(std::string_view relativePath, std::filesystem::path& outFile, std::error_code& outError) const
 {
-	// 캐시된 목록과 별개로 현재 부모 폴더가 여전히 탐색 가능한지 확인한다.
-	std::filesystem::path directory;
-	if (!ResolveDirectory(currentDirectory, directory, outError)) { return false; }
+	// 검색 결과는 하위 폴더에서도 오므로 현재 폴더가 아니라 파일 자신의 부모 폴더를 검사한다.
+	const std::u8string pathUtf8(relativePath.begin(), relativePath.end());
+	const std::filesystem::path requestedPath(pathUtf8);
+	const std::u8string parentUtf8 = requestedPath.parent_path().generic_u8string();
+	const std::string parent(parentUtf8.begin(), parentUtf8.end());
 
-	const std::u8string nameUtf8(entry.name.begin(), entry.name.end());
-	std::filesystem::path filePath = directory / std::filesystem::path(nameUtf8);
+	std::filesystem::path directory;
+	if (!ResolveDirectory(parent, directory, outError)) { return false; }
+
+	std::filesystem::path filePath = directory / requestedPath.filename();
 	const DWORD attributes = GetFileAttributesW(filePath.c_str());
 
 	if (attributes == INVALID_FILE_ATTRIBUTES)
@@ -1672,23 +2429,22 @@ bool ContentBrowserPanel::ResolveEntryFile(const ContentBrowserEntry& entry, std
 
 bool ContentBrowserPanel::SelectFile(std::string_view relativePath, std::error_code& outError)
 {
-	const std::string key = Paths::MakeAssetKey(relativePath);
+	// 현재 폴더 아래의 파일만 선택한다. 검색 결과는 하위 폴더에서도 온다.
+	std::string directoryKey = Paths::MakeAssetKey(currentDirectory);
+	if (directoryKey.empty() || directoryKey.back() != '/') { directoryKey += '/'; }
 
-	for (const ContentBrowserEntry& entry : currentEntries)
+	if (!Paths::MakeAssetKey(relativePath).starts_with(directoryKey))
 	{
-		if (entry.type == ContentBrowserEntryType::Folder) { continue; }
-		if (Paths::MakeAssetKey(entry.relativePath) != key) { continue; }
-
-		std::filesystem::path filePath;
-		if (!ResolveEntryFile(entry, filePath, outError)) { return false; }
-
-		// 입력 표기 대신 목록에 보관한 파일 경로를 선택 상태로 저장한다.
-		selectedFilePath = entry.relativePath;
-		return true;
+		outError = std::make_error_code(std::errc::invalid_argument);
+		return false;
 	}
 
-	outError = std::make_error_code(std::errc::invalid_argument);
-	return false;
+	// 실제 파일, 링크 여부와 Content 밖 경로는 ResolveFile이 검사한다.
+	std::filesystem::path filePath;
+	if (!ResolveFile(relativePath, filePath, outError)) { return false; }
+
+	selectedFilePath = relativePath;
+	return true;
 }
 
 void ContentBrowserPanel::ValidateSelection()
@@ -1697,7 +2453,7 @@ void ContentBrowserPanel::ValidateSelection()
 
 	std::error_code error;
 
-	// 기존 선택 함수를 재사용해 목록 소속, 부모 경로와 실제 파일을 검사한다.
+	// 기존 선택 함수를 재사용해 현재 폴더 소속, 부모 경로와 실제 파일을 검사한다.
 	if (!SelectFile(selectedFilePath, error))
 	{
 		selectedFilePath.clear();

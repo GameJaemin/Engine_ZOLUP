@@ -4,7 +4,9 @@
 #include "Audio/AudioSystem.h"
 #include "Component/ComponentTypeRegistry.h"
 #include "ImGuiSystem.h"
+#include "Physics/CollisionProfile.h"
 #include "Physics/JoltRuntime.h"
+#include "Renderer/WidgetRenderer.h"
 #include "WindowsApplication.h"
 
 #include "DataHub_Interface.h"
@@ -21,6 +23,9 @@ class IApplication;
 class Viewport;
 class WorldContext;
 
+/** 게임 컴포넌트 타입을 등록하는 함수다. 하나라도 실패하면 false를 반환한다. 게임 충돌 채널도 이 함수 안에서 정의한다. */
+using ComponentTypeRegistration = bool (*)(ComponentTypeRegistry& registry);
+
 /**
  * 창, 렌더러, AssetManager, ComponentTypeRegistry, JoltRuntime 및 AudioSystem을 소유하고 메인 스레드에서 공통 프레임 순서를 실행한다.
  */
@@ -28,7 +33,12 @@ class Engine
 {
 	// 생성과 소멸
 public:
-	Engine();
+	/**
+	 * registerGameComponentTypes는 Run이 엔진 컴포넌트 타입 등록 직후에 한 번 호출한다.
+	 * 게임 타입이 없으면 nullptr을 넘긴다.
+	 * initialWindowMode는 창이 처음 보일 때의 모드다. 적용에 실패하면 경고를 남기고 Windowed로 시작한다.
+	 */
+	explicit Engine(ComponentTypeRegistration registerGameComponentTypes = nullptr, WindowMode initialWindowMode = WindowMode::Windowed);
 	~Engine();
 
 	Engine(const Engine&) = delete;
@@ -58,6 +68,15 @@ public:
 	 * 숨김 설정은 포커스 상실 또는 최소화 중에도 유지하며 복귀 시 다시 반영한다.
 	 */
 	void SetCursorVisible(bool visible);
+
+	/**
+	 * 창 모드를 바꾼다. WindowedFullscreen은 창이 있는 모니터 전체를 덮고, Windowed는 덮기 전의 위치, 크기, 최대화 상태로 되돌린다.
+	 * 지원하지 않는 모드이거나 바꾸기에 실패하면 false이며 지금 모드로 남는다. OnInitialize부터 OnShutdown까지 메인 스레드에서 호출한다.
+	 */
+	bool SetWindowMode(WindowMode mode);
+
+	/** 지금 창 모드다. */
+	WindowMode GetWindowMode() const;
 
 	/**
 	 * 탐색기에서 끌어온 파일을 창이 받을지 정한다. 기본은 받지 않는다.
@@ -93,7 +112,7 @@ public:
 
 private:
 	/**
-	 * 엔진 컴포넌트 타입, Jolt, 창 및 오디오를 초기화한 뒤 (enableGui면 ImGui), DataHub와 렌더러를 준비하고 방향광 섀도 맵을 등록한다.
+	 * 엔진과 게임 컴포넌트 타입, Jolt, 창 및 오디오를 초기화한 뒤 (enableGui면 ImGui), DataHub와 렌더러를 준비하고 방향광 섀도 맵을 등록한다.
 	 * 창이 메인 스레드의 COM 방식을 정하므로 오디오보다 먼저 초기화한다.
 	 * 오디오 초기화에 실패하면 경고를 남기고 소리 없이 계속한다.
 	 * enableGui면 렌더러가 ImGui 출력 백엔드를 등록했는지까지 확인한다.
@@ -115,8 +134,16 @@ private:
 
 	AssetManager assetManager;
 
+	// 게임 등록 함수가 채널을 정의하므로 등록 전에 만들어져 있어야 한다.
+	CollisionProfile collisionProfile;
+
 	// 창, ImGui와 렌더러에 의존하지 않으므로 기존 소멸 순서 제약과 무관하다.
 	ComponentTypeRegistry componentTypeRegistry;
+
+	// 비소유 함수 포인터. nullptr이면 게임 타입 등록을 건너뛴다.
+	ComponentTypeRegistration registerGameComponentTypes = nullptr;
+	// 생성자에서 받아 Initialize가 창을 만들 때 넘긴다.
+	WindowMode initialWindowMode = WindowMode::Windowed;
 
 	JoltRuntime joltRuntime;
 
@@ -134,6 +161,9 @@ private:
 
 	// DataHub가 소유하는 방향광 깊이 텍스처다. 창 크기와 무관하게 재사용한다.
 	Hakko::DataHub::ShadowAtlas directionalShadowAtlas;
+
+	// 위젯 그리기 요소를 렌더러에 보낸다. DataBox는 DataHub 종료에서 정리되므로 소멸 순서 제약이 없다.
+	WidgetRenderer widgetRenderer;
 
 	// 초기화 또는 OnResize에 마지막으로 전달한 클라이언트 영역의 픽셀 크기다.
 	int renderWidth = 0;

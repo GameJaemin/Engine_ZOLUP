@@ -35,6 +35,11 @@ bool AudioSystem::IsValidVolume(float volume)
 	return std::isfinite(volume) && volume >= 0.0f;
 }
 
+bool AudioSystem::IsValidPitch(float pitch)
+{
+	return std::isfinite(pitch) && pitch > 0.0f;
+}
+
 AudioSystem::AudioSystem() = default;
 
 AudioSystem::~AudioSystem()
@@ -77,7 +82,7 @@ void AudioSystem::Shutdown()
 
 std::optional<SoundID> AudioSystem::PlaySound2D(std::shared_ptr<const AudioClip> clip, const SoundPlayOptions& options)
 {
-	if (!audioEngine || !clip || nextSoundID == 0 || !IsValidVolume(options.volume)) { return std::nullopt; }
+	if (!audioEngine || !clip || nextSoundID == 0 || !IsValidVolume(options.volume) || !IsValidPitch(options.pitch)) { return std::nullopt; }
 
 	const SoundID soundID{ nextSoundID };
 	std::unique_ptr<PlayingSound> sound = std::make_unique<PlayingSound>(std::move(clip), soundID);
@@ -88,21 +93,35 @@ std::optional<SoundID> AudioSystem::PlaySound2D(std::shared_ptr<const AudioClip>
 	return soundID;
 }
 
-std::optional<SoundID> AudioSystem::PlaySoundAtLocation(std::shared_ptr<const AudioClip> clip, const Vector3& position, const SoundPlayOptions& options, float minDistanceCm)
+std::optional<SoundID> AudioSystem::PlaySoundAtLocation(std::shared_ptr<const AudioClip> clip, const Vector3& position, const SoundPlayOptions& options, const SoundAttenuation& attenuation)
 {
-	if (!audioEngine || !clip || nextSoundID == 0 || !IsValidVolume(options.volume)) { return std::nullopt; }
+	if (!audioEngine || !clip || nextSoundID == 0 || !IsValidVolume(options.volume) || !IsValidPitch(options.pitch)) { return std::nullopt; }
 
-	const float minDistanceMeters = minDistanceCm * centimetersToMeters;
+	const float minDistanceMeters = attenuation.minDistanceCm * centimetersToMeters;
 	if (!std::isfinite(minDistanceMeters) || minDistanceMeters <= 0.0f) { return std::nullopt; }
+
+	const float maxDistanceMeters = attenuation.maxDistanceCm * centimetersToMeters;
+	if (!std::isfinite(maxDistanceMeters) || maxDistanceMeters < 0.0f) { return std::nullopt; }
+	if (maxDistanceMeters > 0.0f && maxDistanceMeters <= minDistanceMeters) { return std::nullopt; }
 
 	const Vector3 audioPosition = ToAudioPosition(position);
 	const SoundID soundID{ nextSoundID };
 	std::unique_ptr<PlayingSound> sound = std::make_unique<PlayingSound>(std::move(clip), soundID);
-	if (!sound->Start(*audioEngine, audioPosition, minDistanceMeters, options)) { return std::nullopt; }
+	if (!sound->Start(*audioEngine, audioPosition, minDistanceMeters, maxDistanceMeters, options)) { return std::nullopt; }
 
 	playingSounds.push_back(std::move(sound));
 	++nextSoundID;
 	return soundID;
+}
+
+bool AudioSystem::IsSoundPlaying(SoundID soundID) const
+{
+	for (const std::unique_ptr<PlayingSound>& sound : playingSounds)
+	{
+		if (sound->GetSoundID() == soundID) { return !sound->HasEnded(); }
+	}
+
+	return false;
 }
 
 void AudioSystem::StopSound(SoundID soundID)

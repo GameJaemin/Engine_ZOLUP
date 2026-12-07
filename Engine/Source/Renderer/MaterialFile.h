@@ -33,3 +33,9 @@ struct MaterialFileDefinition
  * 모르는 항목, 같은 항목의 반복, 타입이나 범위가 틀린 값이 있으면 로그를 남기고 outDefinition을 유지한 채 false를 반환한다.
  */
 bool ReadMaterialFileDefinition(const std::filesystem::path& absolutePath, MaterialFileDefinition& outDefinition);
+
+/**
+ * definition에서 값이 있는 항목만 절대 경로의 재질 파일로 쓴다. 항목 이름은 ReadMaterialFileDefinition과 같다.
+ * 쓰지 못하면 로그를 남기고 false를 반환하며 기존 파일은 그대로다.
+ */
+bool WriteMaterialFileDefinition(const std::filesystem::path& absolutePath, const MaterialFileDefinition& definition);

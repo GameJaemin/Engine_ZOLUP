@@ -1,5 +1,5 @@
 #include "BabyDollApplication.h"
-#include "ContentSceneEditor.h"
+#include "ContentSceneState.h"
 #include "TraversalComponent.h"
 #include "HandInventoryComponent.h"
 #include "ObjectSoundComponent.h"
@@ -10,6 +10,7 @@
 #include "GameObject.h"
 #include "World.h"
 #include "VoxelDollComponent.h"
+#include "Core/Log.h"
 
 bool BabyDollApplication::BuildChapter()
 {
@@ -97,6 +98,7 @@ void BabyDollApplication::TeleportForTest(const Vector3& position)
 
 BabyDollApplication::InteractionTarget BabyDollApplication::SelectInteraction() const
 {
+	if (config.v4Rules) { return SelectV4Interaction(); }
 	InteractionTarget best;
 	if (player->GetMode() != PlayerMode::Moving) { return best; }
 	const Vector3 position = player->GetPosition();
@@ -122,7 +124,7 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectInteraction() 
 	const int authored = FindContentGameplayInteraction();
 	if (authored >= 0)
 	{
-		const auto& item = contentEditor->gameplay[authored].item;
+		const auto& item = contentScene->gameplay[authored].item;
 		consider(InteractionKind::Authored, authored, item.transform.ToMatrix().TransformPoint(item.entryPoint));
 	}
 	const int objective = FindObjectiveInteraction();
@@ -148,15 +150,18 @@ void BabyDollApplication::UseHand(int hand)
 	{
 		if(traversal->GetLink()->kind==TraversalKind::Ladder)
 		{
-			if(!traversal->Leave(*player,space)&&traversal->GetLink()->kind==TraversalKind::Crawl) {toast="Keep crawling to an exit before standing up."; toastTime=2.0f;}
+			if(!traversal->Leave(*player,space,config)&&traversal->GetLink()->kind==TraversalKind::Crawl) {toast="Keep crawling to an exit before standing up."; toastTime=2.0f;}
 		}
 		return;
 	}
 	if (player->GetMode() == PlayerMode::Hidden) { return; }
 	if (player->GetMode() != PlayerMode::Moving) { return; }
 	const auto target = SelectInteraction();
-	if (target.kind == InteractionKind::Traversal) { traversal->Begin(target.index, *player, config, &space); return; }
-	if (target.kind == InteractionKind::Authored) { UseContentGameplay(hand); return; }
+	if (target.kind == InteractionKind::Traversal) {
+		if(!traversal->Begin(target.index, *player, config, &space)){toast="Move closer to the passage entrance";toastTime=2;Log::Write(LogLevel::Warning,"BabyDoll","Selected passage entry is blocked");}
+		return;
+	}
+	if (target.kind == InteractionKind::Authored) { UseContentGameplay(hand, config.v4Rules ? target.index : -1); return; }
 	if (target.kind == InteractionKind::SilverKey)
 	{
 		if (inventory->Take(2,hand)) { ApplyProgressVisuals(); }
@@ -179,7 +184,9 @@ void BabyDollApplication::UseHand(int hand)
 		else { toast = "The matching key is required."; toastTime = 2.0f; }
 		return;
 	}
-	if (target.kind == InteractionKind::Table) { Interact(); return; }
+	if (target.kind == InteractionKind::Table) { Interact(config.v4Rules ? target.index : -1); return; }
+	if (levelScenario) { DropScenarioItem(); return; }
+	if (config.v4Rules) { DropV4Item(player->GetPosition() + PrototypeMath::Direction(orbit->GetYaw()) * 65.0f, true); return; }
 	if (!ReleaseLure() && inventory->Contains(2))
 	{
 		inventory->Consume();

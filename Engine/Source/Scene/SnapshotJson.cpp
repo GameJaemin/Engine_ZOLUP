@@ -51,19 +51,6 @@ namespace
 		return std::nullopt;
 	}
 
-	/**
-	 * float를 JSON에 적을 double로 바꾼다. float를 그대로 double로 바꾸면 0.1f가 0.10000000149011612처럼 길게 적히므로,
-	 * float를 되돌릴 수 있는 가장 짧은 10진수를 거쳐 바꾼다. 이 double을 다시 float로 바꾸면 원래 값과 같다.
-	 */
-	double ToJsonNumber(float value)
-	{
-		std::array<char, 32> text{};
-		const std::to_chars_result written = std::to_chars(text.data(), text.data() + text.size(), value);
-		double result = value;
-		std::from_chars(text.data(), written.ptr, result);
-		return result;
-	}
-
 	/** text를 문서 할당기에 복사한 JSON 문자열을 만든다. */
 	rapidjson::Value MakeString(std::string_view text, rapidjson::Document::AllocatorType& allocator)
 	{
@@ -916,6 +903,16 @@ std::string PathToText(const std::filesystem::path& path)
 {
 	const std::u8string text = path.generic_u8string();
 	return std::string(text.begin(), text.end());
+}
+
+double ToJsonNumber(float value)
+{
+	// float를 되돌릴 수 있는 가장 짧은 10진수를 거쳐 바꾼다. 이 double을 다시 float로 바꾸면 원래 값과 같다.
+	std::array<char, 32> text{};
+	const std::to_chars_result written = std::to_chars(text.data(), text.data() + text.size(), value);
+	double result = value;
+	std::from_chars(text.data(), written.ptr, result);
+	return result;
 }
 
 bool WriteJsonFile(const std::filesystem::path& path, const rapidjson::Document& document, std::string_view context)

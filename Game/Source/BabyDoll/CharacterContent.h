@@ -38,5 +38,3 @@ inline std::span<const char* const> BabyDollCharacterRoles(bool stitch)
 }
 
 bool LoadBabyDollCharacters(const std::filesystem::path& path, BabyDollCharacters& characters);
-bool ValidateBabyDollCharacters(const BabyDollCharacters& characters, std::string& error);
-bool SaveBabyDollCharacters(const std::filesystem::path& path, const BabyDollCharacters& characters, std::string& error);

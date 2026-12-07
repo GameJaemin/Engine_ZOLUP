@@ -2,7 +2,9 @@
 
 #include <atomic>
 #include <cstdint>
+#include <deque>
 #include <functional>
+#include <mutex>
 #include <thread>
 #include <vector>
 
@@ -31,6 +33,8 @@ private:
     void WorkerLoop(uint32_t workerIndex);
     void PullTasks(uint32_t workerIndex);
 
+    void AsyncLoop();
+
 
 private:
     std::vector<std::thread> threadList;
@@ -47,6 +51,15 @@ private:
     bool started = false;
 
 
+    std::thread asyncThread;
+
+    std::deque<std::function<void()>> asyncTaskList;
+    std::mutex asyncTaskLock;
+
+    std::atomic<uint32_t> asyncPushCount = 0;
+    std::atomic<uint32_t> asyncDoneCount = 0;
+
+
 public:
     uint32_t GetWorkerCount();
 
@@ -56,6 +69,10 @@ public:
     void Start(uint32_t taskCount, const std::function<void(uint32_t taskIndex, uint32_t workerIndex)>& task);
 
     void Wait();
+
+
+    void StartAsync(const std::function<void()>& task);
+    void WaitAsync();
 
 };
 

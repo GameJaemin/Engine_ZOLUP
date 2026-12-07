@@ -57,7 +57,7 @@ namespace Paths
 	std::vector<std::string> MakeSubAssetNames(const std::vector<std::string>& names);
 
 	/**
-	 * 확장자를 뺀 파일 또는 폴더 이름 하나를 검사한다. 문제가 있으면 창에 보일 영어 이유를, 없으면 nullptr를 반환한다.
+	 * 확장자를 뺀 파일 또는 폴더 이름 하나를 검사한다. 문제가 있으면 화면에 표시할 이유를, 없으면 nullptr를 반환한다.
 	 * 디스크는 조회하지 않으므로 같은 이름이 이미 있는지는 호출자가 확인한다.
 	 */
 	const char* FindFileNameProblem(std::string_view name);

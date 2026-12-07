@@ -1,0 +1,23 @@
+{
+	"rootObject": "63c93c24-4bd5-425f-b065-a68ba4fe05df",
+	"objects": [{
+			"id": "63c93c24-4bd5-425f-b065-a68ba4fe05df",
+			"name": "Empty Object",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"material": null
+					}
+				}]
+		}]
+}

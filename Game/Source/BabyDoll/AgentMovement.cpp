@@ -23,10 +23,10 @@ void AgentMovement::InvalidatePath()
 	replanTime = 0.0f;
 }
 
-void AgentMovement::Plan(const Vector3& goal, const GameplaySpace& space)
+void AgentMovement::Plan(const Vector3& goal, const GameplaySpace& space, const PrototypeConfig& config)
 {
 	// 회전할 여유를 경로에 두되 실제 충돌 반지름은 유지한다.
-	const std::vector<Vector3> raw = space.FindPath(position, goal, Radius + 12.0f, Height);
+	const std::vector<Vector3> raw = space.FindPath(position, goal, config.monsterRadius + (config.monsterRadius<60?0.0f:12.0f), Height);
 	path.clear();
 	Vector3 anchor = position;
 	std::size_t first = 0;
@@ -35,7 +35,7 @@ void AgentMovement::Plan(const Vector3& goal, const GameplaySpace& space)
 		std::size_t furthest = first;
 		for (std::size_t candidate = first + 1; candidate < raw.size(); ++candidate)
 		{
-			if (space.CanTraverse(anchor, raw[candidate], Radius + 4.0f, Height)) { furthest = candidate; }
+			if (space.CanTraverse(anchor, raw[candidate], config.monsterRadius + (config.monsterRadius<60?0.0f:4.0f), Height)) { furthest = candidate; }
 		}
 		path.push_back(raw[furthest]);
 		anchor = raw[furthest];
@@ -65,7 +65,7 @@ void AgentMovement::Move(float targetSpeed, float deltaTime, const PrototypeConf
 	linearSpeed += std::clamp(targetSpeed - linearSpeed, -rate * deltaTime, rate * deltaTime);
 	const Vector3 displacement = PrototypeMath::Direction(yaw) * (linearSpeed * deltaTime);
 	const Vector3 before = position;
-	position = space.Move(position, displacement, Radius, Height);
+	position = space.Move(position, displacement, config.monsterRadius, Height);
 	actualSpeed = PrototypeMath::Distance(before, position) / deltaTime;
 	if (actualSpeed < linearSpeed * 0.5f && linearSpeed > 10.0f)
 	{
@@ -85,10 +85,10 @@ void AgentMovement::Step(const Vector3& goal, float targetSpeed, float deltaTime
 	if (!std::isfinite(deltaTime) || deltaTime <= 0.0f) { return; }
 	replanTime -= deltaTime;
 	const float goalChange = PrototypeMath::Length(plannedGoal - goal);
-	if (!pathValid || (replanTime <= 0.0f && goalChange > 60.0f)) { Plan(goal, space); }
+	if (!pathValid || (replanTime <= 0.0f && (goalChange > 60.0f || path.empty()))) { Plan(goal, space, config); }
 	// 같은 목적지의 경로를 주기적으로 초기화하지 않아 격자점 뒤로 되돌아가지 않는다.
-	if (!path.empty() && space.IsFree(goal, Radius + 12.0f, Height) && space.CanTraverse(path.back(), goal, Radius + 4.0f, Height)) { path.back() = goal; }
-	while (pathIndex + 1 < path.size() && space.CanTraverse(position, path[pathIndex + 1], Radius + 4.0f, Height)) { ++pathIndex; }
+	if (!path.empty() && space.IsFree(goal, config.monsterRadius + (config.monsterRadius<60?0.0f:4.0f), Height) && space.CanTraverse(path.back(), goal, config.monsterRadius + (config.monsterRadius<60?0.0f:4.0f), Height)) { path.back() = goal; }
+	while (pathIndex + 1 < path.size() && space.CanTraverse(position, path[pathIndex + 1], config.monsterRadius + (config.monsterRadius<60?0.0f:4.0f), Height)) { ++pathIndex; }
 	if (pathIndex >= path.size()) { Stop(deltaTime, config, space); return; }
 	Vector3 aim = path[pathIndex];
 	float remaining = PrototypeMath::Distance(position, aim);
@@ -103,7 +103,7 @@ void AgentMovement::Step(const Vector3& goal, float targetSpeed, float deltaTime
 			if (length > 0.001f)
 			{
 				const Vector3 ahead = aim + next * ((std::min)(config.monsterLookAhead - distance, length) / length);
-				if (space.CanTraverse(position, ahead, Radius + 4.0f, Height)) { aim = ahead; }
+				if (space.CanTraverse(position, ahead, config.monsterRadius + (config.monsterRadius<60?0.0f:4.0f), Height)) { aim = ahead; }
 			}
 		}
 	}

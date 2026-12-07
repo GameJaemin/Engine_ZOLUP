@@ -1,8 +1,11 @@
 #pragma once
 
+#include "EditorUndoHistory.h"
+
 #include <cstdint>
 #include <filesystem>
 #include <memory>
+#include <optional>
 #include <string>
 
 class EditorSelection;
@@ -58,16 +61,87 @@ public:
 	 */
 	bool CreatePrefab(const ObjectID& rootID, const std::string& prefabPath, EditorSelection& selection);
 
+	/**
+	 * 선택된 객체와 그 자손을 사본으로 보관한다. 앞서 보관한 사본은 버린다. 선택된 조상이 있는 객체는 그 조상과 함께 복사된다.
+	 * Play 중이거나, 선택된 객체가 없거나, 다른 Prefab 인스턴스의 안쪽 객체가 선택되었거나, 스냅샷을 담지 못하면
+	 * 앞서 보관한 사본을 유지하고 false를 반환한다.
+	 */
+	bool CopySelectedGameObjects(const EditorSelection& selection);
+
+	/**
+	 * 보관한 사본을 Edit World에 새 객체로 만들고 만든 맨 위 객체를 선택한다. 성공하면 편집 번호를 올린다.
+	 * 맨 위 객체는 복사할 때의 부모가 있으면 그 자식으로, 없으면 루트로 놓인다(PasteGameObjects).
+	 * Play 중이거나, 보관한 사본이 없거나, 만들기에 실패하면 선택을 유지하고 false를 반환한다.
+	 */
+	bool PasteCopiedGameObjects(EditorSelection& selection);
+
+	/**
+	 * 선택된 객체와 그 자손을 Edit World에 새 객체로 만들고 만든 맨 위 객체를 선택한다. 성공하면 편집 번호를 올린다.
+	 * 보관한 사본(CopySelectedGameObjects)은 바꾸지 않는다. 놓이는 자리는 PasteCopiedGameObjects와 같다.
+	 * 실패 조건은 CopySelectedGameObjects와 같고, 만들기에 실패해도 선택을 유지하고 false를 반환한다.
+	 */
+	bool DuplicateSelectedGameObjects(EditorSelection& selection);
+
+	/**
+	 * 마지막 기록 뒤에 Edit World가 편집되었으면 지금 상태를 Undo 기록에 쌓는다.
+	 * 드래그나 글자 입력이 끝난 뒤에 불러야 그 조작 전체가 Undo 한 번이 된다.
+	 */
+	void RecordUndoState();
+
+	/** 편집 중이고 되돌릴 상태가 있으면 true다. */
+	bool CanUndo() const;
+
+	/**
+	 * Edit World를 한 칸 앞 상태로 되돌리고 선택을 같은 ObjectID의 객체로 옮긴다. 아직 기록하지 않은 편집은 먼저 기록한 뒤 되돌린다.
+	 * 스냅샷을 담지 못해 기록하지 못한 편집이 있으면 그 편집만 되돌리며, 그 편집은 Redo로 다시 적용할 수 없다.
+	 * Play 중이거나, 앞 상태가 없거나, 복원 또는 선택 연결에 실패하면 기존 Edit World와 선택을 유지하고 false를 반환한다.
+	 */
+	bool Undo(EditorSelection& selection);
+
+	/** 편집 중이고 Undo로 되돌린 상태가 남아 있으면 true다. Undo 뒤에 새로 편집하면 false가 된다. */
+	bool CanRedo() const;
+
+	/**
+	 * Undo로 되돌린 Edit World를 한 칸 뒤 상태로 다시 옮기고 선택을 같은 ObjectID의 객체로 옮긴다.
+	 * Play 중이거나, 뒤 상태가 없거나, 기록하지 못한 편집이 있거나, 복원 또는 선택 연결에 실패하면 기존 Edit World와 선택을 유지하고 false를 반환한다.
+	 */
+	bool Redo(EditorSelection& selection);
+
 private:
+	// 맵을 열거나 새로 시작한 직후의 Edit World를 Undo 기록의 첫 상태로 둔다.
+	void ResetUndoHistory();
+
+	// entry의 상태로 새 World를 만들어 Edit World를 교체하고 편집 번호를 맞춘다.
+	// 실패하면 기존 Edit World와 선택을 유지하고 false를 반환한다.
+	bool RestoreEditWorld(const EditorUndoEntry& entry, EditorSelection& selection);
+
+	// 선택된 객체와 그 자손의 사본을 만든다. 선택된 객체가 없거나, 다른 Prefab 인스턴스의 안쪽 객체가 선택되었거나,
+	// 스냅샷을 담지 못하면 nullopt를 반환한다.
+	std::optional<GameObjectCopy> MakeCopyOfSelection(const EditorSelection& selection) const;
+
+	// copy를 Edit World에 새 객체로 만들고 만든 맨 위 객체를 선택한 뒤 편집 번호를 올린다.
+	// 만들기에 실패하면 선택을 유지하고 false를 반환한다.
+	bool PasteCopy(const GameObjectCopy& copy, EditorSelection& selection);
+
 	// Edit World를 담는 엔진의 칸이다. 비소유이며 항상 World가 들어 있다.
 	WorldContext& editContext;
 	// OpenLevel이 성공하면 채운다. 빈 World로 시작한 세션은 비어 있어 저장할 곳이 없다.
 	std::filesystem::path openedLevelPath;
-	// Edit World를 편집할 때마다 1씩 올린다. 맵을 열거나 새로 시작하면 0이다.
+	// Edit World를 편집할 때마다 새 번호를 받는다. 맵을 열거나 새로 시작하면 0이다.
 	// Undo가 생기면 저장 시점으로 되돌아왔을 때 savedVersion과 다시 같아질 수 있게 bool 대신 번호로 둔다.
 	std::uint64_t editVersion = 0;
+	// 지금까지 내준 편집 번호 중 가장 큰 값이다. Undo로 editVersion이 작아져도 줄지 않아, 새 편집이 예전 번호를 다시 받지 않는다.
+	std::uint64_t lastIssuedVersion = 0;
 	// 마지막으로 맵을 열거나 저장에 성공했을 때의 editVersion이다.
 	std::uint64_t savedVersion = 0;
+	EditorUndoHistory undoHistory;
+	// 마지막으로 Undo 기록에 쌓은 상태의 editVersion이다. editVersion과 다르면 아직 기록하지 않았거나 기록하지 못한 편집이 있다.
+	std::uint64_t recordedVersion = 0;
+	// 스냅샷을 담지 못한 편집의 editVersion이다. 같은 번호로는 다시 시도하지 않아 실패 로그가 매 프레임 반복되지 않는다.
+	// 값이 없으면 실패한 적이 없거나 그 뒤에 기록에 성공했다.
+	std::optional<std::uint64_t> failedCaptureVersion;
+	// CopySelectedGameObjects가 보관한 사본이다. 맵을 바꿔도 남는다. 값이 없으면 복사한 적이 없다.
+	std::optional<GameObjectCopy> copiedGameObjects;
 
 	// Play
 public:

@@ -33,12 +33,18 @@ bool PlayingSound::Start(ma_engine& engine, const SoundPlayOptions& options)
 	return ma_sound_start(&sound) == MA_SUCCESS;
 }
 
-bool PlayingSound::Start(ma_engine& engine, const Vector3& audioPosition, float minDistanceMeters, const SoundPlayOptions& options)
+bool PlayingSound::Start(ma_engine& engine, const Vector3& audioPosition, float minDistanceMeters, float maxDistanceMeters, const SoundPlayOptions& options)
 {
 	if (!InitializeSound(engine, 0)) { return false; }
 
 	SetPosition(audioPosition);
 	ma_sound_set_min_distance(&sound, minDistanceMeters);
+	if (maxDistanceMeters > 0.0f)
+	{
+		// 역거리 모델은 최대 거리에서 감쇠를 멈출 뿐 무음이 되지 않아 선형 모델로 바꾼다.
+		ma_sound_set_attenuation_model(&sound, ma_attenuation_model_linear);
+		ma_sound_set_max_distance(&sound, maxDistanceMeters);
+	}
 	ApplyPlayOptions(options);
 	return ma_sound_start(&sound) == MA_SUCCESS;
 }
@@ -47,6 +53,7 @@ void PlayingSound::ApplyPlayOptions(const SoundPlayOptions& options)
 {
 	SetVolume(options.volume, 0);
 	SetLooping(options.isLooping);
+	ma_sound_set_pitch(&sound, options.pitch);
 }
 
 bool PlayingSound::InitializeSound(ma_engine& engine, ma_uint32 soundFlags)

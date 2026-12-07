@@ -331,6 +331,13 @@ bool ComponentTypeRegistry::HasSavedField(const ComponentTypeInfo& type)
 	return false;
 }
 
+bool ComponentTypeRegistry::IsReferenceField(const ComponentFieldInfo& field)
+{
+	// 빈 목록은 원소로 종류를 알 수 없으므로 원소 기본값의 종류를 본다.
+	return std::holds_alternative<ComponentReference>(field.valuePrototype)
+		|| (field.elementPrototype.has_value() && std::holds_alternative<ComponentReference>(*field.elementPrototype));
+}
+
 bool ComponentTypeRegistry::AreTypesRelated(const ComponentTypeInfo& a, const ComponentTypeInfo& b)
 {
 	// IsInParentChain은 자신부터 보므로 같은 타입도 여기서 걸린다.

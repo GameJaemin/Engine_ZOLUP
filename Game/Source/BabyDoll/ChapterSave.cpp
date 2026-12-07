@@ -1,5 +1,5 @@
 #include "BabyDollApplication.h"
-#include "ContentSceneEditor.h"
+#include "ContentSceneState.h"
 #include "CheckpointIO.h"
 #include "CheckpointWriter.h"
 #include "HandInventoryComponent.h"
@@ -11,7 +11,7 @@
 
 void BabyDollApplication::ClearCheckpointFile()
 {
-	if(contentEditor && (contentEditor->testing||contentEditor->editing))return;
+	if(contentScene && contentScene->testing)return;
 	std::filesystem::path path;
 	if (checkpointWriter && Paths::GetAbsolutePath(CheckpointPath(),path)) { checkpointWriter->Clear(path); }
 }
@@ -19,13 +19,15 @@ void BabyDollApplication::ClearCheckpointFile()
 void BabyDollApplication::SaveCheckpoint(bool writeDisk)
 {
 	if (player->GetMode()!=PlayerMode::Moving) { return; }
-	checkpoint.contentRevision=contentEditor?ContentFingerprint(contentEditor->document):"";
+	checkpoint.contentRevision=contentScene?ContentFingerprint(contentScene->document):"";
 	checkpoint.facingYaw=player->GetYaw();
 	checkpoint.playerPosition=player->GetPosition(); checkpoint.monsterPosition=brain->GetPosition(); checkpoint.valid=true;
-	checkpoint.progress=progress; checkpoint.hands=inventory->Capture(); checkpoint.door=exitDoor->state; checkpoint.playerLastFoot=player->GetLastFoot();
+	checkpoint.progress=progress; checkpoint.hands=inventory->Capture(); if (exitDoor) { checkpoint.door=exitDoor->state; } checkpoint.playerLastFoot=player->GetLastFoot();
 	checkpoint.monster=brain->Capture(); checkpoint.heart=heart->Capture(); checkpoint.soundSequence=hearing->GetSequence();
 	checkpoint.tables.clear();for(const HideTableComponent* table:tables)checkpoint.tables.push_back(table->Capture()); checkpoint.props=physicsProps.Capture(*world);
 	checkpoint.gameplay=CaptureContentGameplay();
+	if(levelScenario)checkpoint.scenarioState=levelScenario->Encode();
+	if (v4) { SaveV4Checkpoint(); }
 	// 온라인 판의 체크포인트는 두 PC 메모리에만 둔다. 각자의 로컬 저장을 덮어쓰지 않는다.
 	if(!writeDisk||online)return;
 	std::filesystem::path path;
@@ -37,12 +39,12 @@ bool BabyDollApplication::LoadCheckpoint()
 {
 	std::filesystem::path path; PrototypeCheckpoint candidate;
 	if (!Paths::GetAbsolutePath(CheckpointPath(),path)||!ReadPrototypeCheckpoint(path,candidate)) { return false; }
-	if (contentEditor && candidate.contentRevision!=ContentFingerprint(contentEditor->document))return false;
+	if (contentScene && candidate.contentRevision!=ContentFingerprint(contentScene->document))return false;
 	GameplaySpace restoredSpace=space;
-    if(contentEditor)
+    if(contentScene)
     {
-        if(candidate.gameplay.size()!=contentEditor->gameplay.size())return false;
-        for(const auto& binding:contentEditor->gameplay)
+        if(candidate.gameplay.size()!=contentScene->gameplay.size())return false;
+        for(const auto& binding:contentScene->gameplay)
         {
             const auto state=std::find_if(candidate.gameplay.begin(),candidate.gameplay.end(),[&](const auto& row){return row.id==binding.item.id;});if(state==candidate.gameplay.end())return false;
             if(binding.door&&binding.obstacle<restoredSpace.obstacles.size())restoredSpace.obstacles[binding.obstacle].enabled=state->door.opening<0.999f;
@@ -51,5 +53,5 @@ bool BabyDollApplication::LoadCheckpoint()
     }
     if (candidate.tables.size()!=tables.size()||candidate.props.size()!=physicsProps.GetCount() || !restoredSpace.IsFree(candidate.playerPosition,config.playerRadius,config.playerHeight)
 		||!restoredSpace.GroundHeight(candidate.playerPosition,candidate.playerPosition.y)||candidate.heart.bpm<config.heartRest||candidate.heart.bpm>config.heartMaximum) { return false; }
-	checkpoint=std::move(candidate); if(contentEditor&&!checkpoint.checkpointID.empty())contentEditor->activatedCheckpoints.insert(checkpoint.checkpointID); RestoreCheckpoint(); return true;
+	checkpoint=std::move(candidate); if(contentScene&&!checkpoint.checkpointID.empty())contentScene->activatedCheckpoints.insert(checkpoint.checkpointID); RestoreCheckpoint(); return true;
 }

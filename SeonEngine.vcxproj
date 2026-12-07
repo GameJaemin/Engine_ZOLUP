@@ -18,23 +18,27 @@
     <ClCompile Include="Game\Source\GameMain.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\ContentScene.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\ContentSceneRuntime.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\ContentSceneEditor.cpp" />
     <ClCompile Include="Game\Source\GameApplication.cpp" />
     <ClCompile Include="Editor\Source\EditorApplication.cpp" />
     <ClCompile Include="Editor\Source\EditorAssetPicker.cpp" />
     <ClCompile Include="Editor\Source\UnsavedChangesDialog.cpp" />
+    <ClCompile Include="Editor\Source\EditorUndoHistory.cpp" />
     <ClCompile Include="Editor\Source\EditorCamera.cpp" />
     <ClCompile Include="Editor\Source\EditorCameraController.cpp" />
     <ClCompile Include="Editor\Source\EditorSelection.cpp" />
+    <ClCompile Include="Editor\Source\EditorVisibility.cpp" />
     <ClCompile Include="Editor\Source\EnvironmentBake.cpp" />
     <ClCompile Include="Editor\Source\SelectionHighlight.cpp" />
     <ClCompile Include="Editor\Source\SelectionBounds.cpp" />
     <ClCompile Include="Editor\Source\LightGizmo.cpp" />
+    <ClCompile Include="Editor\Source\GizmoDrawing.cpp" />
+    <ClCompile Include="Editor\Source\ColliderGizmo.cpp" />
     <ClCompile Include="Editor\Source\EditorViewport.cpp" />
     <ClCompile Include="Editor\Source\EditorWorldSession.cpp" />
     <ClCompile Include="Editor\Source\Panels\ContentBrowserPanel.cpp" />
     <ClCompile Include="Editor\Source\Panels\HierarchyPanel.cpp" />
     <ClCompile Include="Editor\Source\Panels\InspectorPanel.cpp" />
+    <ClCompile Include="Editor\Source\Panels\StatsPanel.cpp" />
     <ClCompile Include="Editor\Source\Panels\ViewportPanel.cpp" />
     <ClCompile Include="Game\Source\PlayerObject.cpp" />
     <ClCompile Include="Engine\Source\Asset.cpp" />
@@ -67,6 +71,7 @@
     <ClCompile Include="Engine\Source\UI\Widget.cpp" />
     <ClCompile Include="Engine\Source\UI\WidgetLayer.cpp" />
     <ClCompile Include="Engine\Source\UI\ImageWidget.cpp" />
+    <ClCompile Include="Engine\Source\Physics\CollisionProfile.cpp" />
     <ClCompile Include="Engine\Source\Physics\JoltBroadPhaseLayers.cpp">
       <PreprocessorDefinitions>JPH_OBJECT_STREAM;JPH_FLOATING_POINT_EXCEPTIONS_ENABLED;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
@@ -92,6 +97,9 @@
     <ClCompile Include="Engine\Source\Component\AudioComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\AudioListenerComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\BoxColliderComponent.cpp" />
+    <ClCompile Include="Engine\Source\Component\ColliderComponent.cpp" />
+    <ClCompile Include="Engine\Source\Component\CapsuleColliderComponent.cpp" />
+    <ClCompile Include="Engine\Source\Component\KinematicCapsuleComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\CameraComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\Component.cpp" />
     <ClCompile Include="Engine\Source\Component\DirectionalLightComponent.cpp" />
@@ -104,6 +112,7 @@
     <ClCompile Include="Engine\Source\Component\SceneCapture2DComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\SkinComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\SkyboxComponent.cpp" />
+    <ClCompile Include="Engine\Source\Component\ReflectionCaptureComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\SkyLightComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\SpotLightComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\StaticMeshComponent.cpp" />
@@ -130,6 +139,7 @@
     <ClCompile Include="Engine\Source\Renderer\HakkoResources.cpp" />
     <ClCompile Include="Engine\Source\Renderer\PostProcessPasses.cpp" />
     <ClCompile Include="Engine\Source\Renderer\TextureRenderTarget2D.cpp" />
+    <ClCompile Include="Engine\Source\Renderer\WidgetRenderer.cpp" />
     <ClCompile Include="Engine\Source\Renderer\MaterialFile.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -150,6 +160,7 @@
     <ClInclude Include="Engine\Source\Audio\PlayingSound.h" />
     <ClInclude Include="Engine\Source\Audio\SoundID.h" />
     <ClInclude Include="Engine\Source\Audio\SoundPlayOptions.h" />
+    <ClInclude Include="Engine\Source\Audio\SoundAttenuation.h" />
     <ClInclude Include="Engine\Source\UI\CanvasPanel.h" />
     <ClInclude Include="Engine\Source\UI\CanvasPanelSlot.h" />
     <ClInclude Include="Engine\Source\UI\Geometry.h" />
@@ -161,6 +172,12 @@
     <ClInclude Include="Engine\Source\UI\WidgetLayer.h" />
     <ClInclude Include="Engine\Source\UI\WidgetDrawList.h" />
     <ClInclude Include="Engine\Source\UI\ImageWidget.h" />
+    <ClInclude Include="Engine\Source\Physics\CollisionChannel.h" />
+    <ClInclude Include="Engine\Source\Physics\CollisionProfile.h" />
+    <ClInclude Include="Engine\Source\Physics\OverlapInfo.h" />
+    <ClInclude Include="Engine\Source\Physics\HitInfo.h" />
+    <ClInclude Include="Engine\Source\Physics\RaycastHit.h" />
+    <ClInclude Include="Engine\Source\Physics\OverlapResult.h" />
     <ClInclude Include="Engine\Source\Physics\JoltBroadPhaseLayers.h" />
     <ClInclude Include="Engine\Source\Physics\JoltObjectLayers.h" />
     <ClInclude Include="Engine\Source\Physics\JoltPhysicsScene.h" />
@@ -185,18 +202,23 @@
     <ClInclude Include="Editor\Source\EditorAssetDragDrop.h" />
     <ClInclude Include="Editor\Source\EditorAssetPicker.h" />
     <ClInclude Include="Editor\Source\UnsavedChangesDialog.h" />
+    <ClInclude Include="Editor\Source\EditorUndoHistory.h" />
     <ClInclude Include="Editor\Source\EditorCamera.h" />
     <ClInclude Include="Editor\Source\EditorCameraController.h" />
     <ClInclude Include="Editor\Source\EditorSelection.h" />
+    <ClInclude Include="Editor\Source\EditorVisibility.h" />
     <ClInclude Include="Editor\Source\EnvironmentBake.h" />
     <ClInclude Include="Editor\Source\SelectionHighlight.h" />
     <ClInclude Include="Editor\Source\SelectionBounds.h" />
     <ClInclude Include="Editor\Source\LightGizmo.h" />
+    <ClInclude Include="Editor\Source\GizmoDrawing.h" />
+    <ClInclude Include="Editor\Source\ColliderGizmo.h" />
     <ClInclude Include="Editor\Source\EditorViewport.h" />
     <ClInclude Include="Editor\Source\EditorWorldSession.h" />
     <ClInclude Include="Editor\Source\Panels\ContentBrowserPanel.h" />
     <ClInclude Include="Editor\Source\Panels\HierarchyPanel.h" />
     <ClInclude Include="Editor\Source\Panels\InspectorPanel.h" />
+    <ClInclude Include="Editor\Source\Panels\StatsPanel.h" />
     <ClInclude Include="Editor\Source\Panels\ViewportPanel.h" />
     <ClInclude Include="Engine\Source\Input\InputState.h" />
     <ClInclude Include="Engine\Source\Input\FileDragState.h" />
@@ -209,6 +231,9 @@
     <ClInclude Include="Engine\Source\Component\AudioComponent.h" />
     <ClInclude Include="Engine\Source\Component\AudioListenerComponent.h" />
     <ClInclude Include="Engine\Source\Component\BoxColliderComponent.h" />
+    <ClInclude Include="Engine\Source\Component\ColliderComponent.h" />
+    <ClInclude Include="Engine\Source\Component\CapsuleColliderComponent.h" />
+    <ClInclude Include="Engine\Source\Component\KinematicCapsuleComponent.h" />
     <ClInclude Include="Engine\Source\Component\CameraComponent.h" />
     <ClInclude Include="Engine\Source\Component\Component.h" />
     <ClInclude Include="Engine\Source\Component\DirectionalLightComponent.h" />
@@ -221,6 +246,7 @@
     <ClInclude Include="Engine\Source\Component\SceneCapture2DComponent.h" />
     <ClInclude Include="Engine\Source\Component\SkinComponent.h" />
     <ClInclude Include="Engine\Source\Component\SkyboxComponent.h" />
+    <ClInclude Include="Engine\Source\Component\ReflectionCaptureComponent.h" />
     <ClInclude Include="Engine\Source\Component\SkyLightComponent.h" />
     <ClInclude Include="Engine\Source\Component\SpotLightComponent.h" />
     <ClInclude Include="Engine\Source\Component\StaticMeshComponent.h" />
@@ -237,12 +263,14 @@
     <ClInclude Include="Engine\Source\GameObject.h" />
     <ClInclude Include="Engine\Source\GLTF\GLTFDocument.h" />
     <ClInclude Include="Engine\Source\GLTF\GLTFLoader.h" />
+    <ClInclude Include="Engine\Source\GLTF\GLTFSceneNode.h" />
     <ClInclude Include="Engine\Source\Scene\LevelFile.h" />
     <ClInclude Include="Engine\Source\Scene\LevelLoader.h" />
     <ClInclude Include="Engine\Source\ObjectID.h" />
     <ClInclude Include="Engine\Source\Prefab\Prefab.h" />
     <ClInclude Include="Engine\Source\Scene\SceneSnapshot.h" />
     <ClInclude Include="Engine\Source\Scene\SnapshotJson.h" />
+    <ClInclude Include="Engine\Source\WindowMode.h" />
     <ClInclude Include="Engine\Source\WindowsApplication.h" />
     <ClInclude Include="Engine\Source\WindowsFileDropTarget.h" />
     <ClInclude Include="Engine\Source\World.h" />
@@ -258,6 +286,7 @@
     <ClInclude Include="Engine\Source\Renderer\ViewportRect.h" />
     <ClInclude Include="Engine\Source\Renderer\HakkoResources.h" />
     <ClInclude Include="Engine\Source\Renderer\PostProcessPasses.h" />
+    <ClInclude Include="Engine\Source\Renderer\WidgetRenderer.h" />
     <ClInclude Include="Engine\Source\Animation\AnimationClip.h" />
     <ClInclude Include="Engine\Source\Mesh\MeshVertex.h" />
     <ClInclude Include="Engine\Source\Mesh\Skin.h" />
@@ -461,6 +490,7 @@
     <ClCompile Include="Game\Source\BabyDoll\AgentMovement.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\AgentMovement.h" />
     <ClCompile Include="Game\Source\BabyDoll\BabyDollApplication.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\BabyDollV4.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\BabyDollAudio.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollAudio.h" />
     <ClInclude Include="Game\Source\BabyDoll\SoundVariation.h" />
@@ -468,15 +498,18 @@
     <ClInclude Include="Game\Source\BabyDoll\SpatialAudioTests.h" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollAudioTests.h" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollApplication.h" />
+    <ClInclude Include="Game\Source\BabyDoll\BabyDollV4.h" />
+    <ClInclude Include="Game\Source\BabyDoll\ContentSceneState.h" />
+    <ClInclude Include="Game\Source\BabyDoll\PrototypeMapComponent.h" />
+    <ClInclude Include="Game\Source\BabyDoll\PrototypeMapTests.h" />
+    <ClInclude Include="Game\Source\BabyDoll\PrototypeMapViewport.h" />
     <ClInclude Include="Game\Source\BabyDoll\ContextWorld.h" />
     <ClCompile Include="Game\Source\BabyDoll\BabyDollNet.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollNet.h" />
     <ClCompile Include="Game\Source\BabyDoll\BabyDollOnline.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollOnline.h" />
     <ClInclude Include="Game\Source\BabyDoll\ContentScene.h" />
-    <ClInclude Include="Game\Source\BabyDoll\ContentSceneEditor.h" />
     <ClInclude Include="Game\Source\BabyDoll\ContentSceneTests.h" />
-    <ClInclude Include="Game\Source\BabyDoll\ContentSceneIntegrationTests.h" />
     <ClCompile Include="Game\Source\BabyDoll\BabyDollHud.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\GameplaySpace.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\GameplaySpace.h" />
@@ -519,6 +552,7 @@
     <ClCompile Include="Game\Source\BabyDoll\ObjectSoundComponent.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\ObjectSoundComponent.h" />
     <ClCompile Include="Game\Source\BabyDoll\ChapterContent.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\PrototypeMapComponent.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\ChapterSave.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\CheckpointIO.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\CheckpointWriter.cpp" />

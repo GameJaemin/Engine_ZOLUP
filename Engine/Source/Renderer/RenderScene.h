@@ -11,11 +11,14 @@
 #include <cstdint>
 #include <optional>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
 class ExponentialHeightFogComponent;
+class GameObject;
 class LightComponent;
+class ReflectionCaptureComponent;
 class SceneCapture2DComponent;
 class SkyboxComponent;
 class SkyLightComponent;
@@ -113,12 +116,23 @@ public:
 	/** IBL 후보에서 제거한다. 등록되지 않은 대상은 무시한다. */
 	void RemoveSkyLightComponent(SkyLightComponent* component);
 
+	/** 범위 IBL 후보로 추가한다. nullptr와 중복 등록은 무시한다. 할당 실패 예외는 전파한다. */
+	void AddReflectionCaptureComponent(ReflectionCaptureComponent* component);
+
+	/** 범위 IBL 후보에서 제거한다. 등록되지 않은 대상은 무시한다. */
+	void RemoveReflectionCaptureComponent(ReflectionCaptureComponent* component);
+
 private:
-	/** 등록 순서대로 켜진 첫 SkyLight의 구운 환경을 지정한 레이어의 IBL로 적용한다. 없거나 준비에 실패하면 IBL을 렌더러 기본값(없음)으로 되돌린다. */
-	void PrepareEnvironmentLighting(std::uint8_t layer) const;
+	/**
+	 * 지정한 레이어의 IBL을 정한다. viewPosition(월드, cm)이 들어 있는 켜진 ReflectionCapture를 등록 순서대로 먼저 찾고,
+	 * 없으면 켜진 첫 SkyLight를 쓴다. 구운 환경이 없거나 준비에 실패한 후보는 건너뛴다. 쓸 후보가 없으면 IBL을 렌더러 기본값(없음)으로 되돌린다.
+	 */
+	void PrepareEnvironmentLighting(const Vector3& viewPosition, std::uint8_t layer) const;
 
 	// 비소유이며 등록 순서를 유지한다. 각 컴포넌트는 소멸 시 목록에서 자신을 제거한다.
 	std::vector<SkyLightComponent*> skyLightComponents;
+	// 비소유이며 등록 순서를 유지한다. 각 컴포넌트는 소멸 시 목록에서 자신을 제거한다.
+	std::vector<ReflectionCaptureComponent*> reflectionCaptureComponents;
 
 	// 안개
 public:
@@ -157,12 +171,13 @@ public:
 	 * projectionAspectRatio는 최종 출력 대상의 너비를 높이로 나눈 값이다.
 	 * shadowAtlas는 레이어 0에서 사용하는 등록된 방향광 깊이 텍스처다. 레이어 0을 준비하기 전에 캐스케이드 0을 꺼 둔다.
 	 * debugDraws는 이 레이어에만 덧그리며 같은 프레임의 렌더러 요청 소비까지만 쓴다.
+	 * hiddenGameObjects에 든 객체의 메시는 이 레이어에서 그리지 않는다.
 	 * 영역 크기가 양수가 아니거나, 투영 비율이 유한한 양수가 아니거나,
 	 * 카메라 투영 계산에 실패하면 SkipFrame을 반환한다.
 	 * 레이어가 등록되지 않았거나 조명, 리소스 또는 그리기 요청 준비에 실패하면 Failed를 반환한다.
 	 * Ready를 반환한 프레임은 Sketch에서 준비한 요청을 소비해야 한다.
 	 */
-	FramePreparationResult PrepareFrame(const CameraViewInfo& cameraViewInfo, const ViewportRect& viewport, float projectionAspectRatio, const Hakko::DataHub::ShadowAtlas& shadowAtlas, const DebugDrawList& debugDraws, std::uint8_t layer);
+	FramePreparationResult PrepareFrame(const CameraViewInfo& cameraViewInfo, const ViewportRect& viewport, float projectionAspectRatio, const Hakko::DataHub::ShadowAtlas& shadowAtlas, const DebugDrawList& debugDraws, const std::unordered_set<const GameObject*>& hiddenGameObjects, std::uint8_t layer);
 
 	// Hakko 메시 등록
 private:
@@ -215,6 +230,7 @@ private:
 	 * 투명 요청은 메시 경계 상자 중심의 카메라 공간 Z를 near부터 far 범위의 16비트 정렬 키로 변환한다.
 	 * 지정한 레이어에 방향광 그림자가 활성화되면 불투명 요청을 그 레이어의 캐스케이드 0에도 제출한다.
 	 * debugDraws의 메시 외곽선은 그 컴포넌트의 요청을 제출할 때 같은 객체 데이터로 마스크 요청을 추가하며 깊이 검사 없이 그린다.
+	 * hiddenGameObjects에 든 객체의 메시는 요청을 만들지 않으므로 그림자와 외곽선도 그리지 않는다.
 	 * 지정한 레이어의 외곽선 기능은 외곽선이 있을 때만 켠다. 외곽선 색 데이터 등록에 실패하면 경고를 남기고 그 외곽선만 건너뛴다.
 	 * 준비 실패 시 지정한 레이어의 불투명, 투명, 그림자, 디버그 및 외곽선 마스크 요청 목록을 비우고 false를 반환한다.
 	 * 요청 생성부터 렌더러의 요청 소비까지 메시, 텍스처와 조합 ID를 재배치하거나 DataHub를 종료하면 안 된다.
@@ -222,7 +238,7 @@ private:
 	 * 경로 변환과 할당 실패 예외는 전파한다.
 	 * 재질 미지정은 오류용 조합 0을 사용한다. 색상 텍스처가 없는 재질은 기본 흰색에 재질 색상 계수를 적용한다.
 	 */
-	bool PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, bool hasDirectionalShadow, const DebugDrawList& debugDraws, std::uint8_t layer);
+	bool PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, bool hasDirectionalShadow, const DebugDrawList& debugDraws, const std::unordered_set<const GameObject*>& hiddenGameObjects, std::uint8_t layer);
 
 	/** color의 디버그 색 데이터 ID를 찾고 없으면 등록한다. 등록에 실패하면 0을 반환한다. */
 	Hakko::DataHub::DataBoxID FindOrAddDebugColorId(const Vector3& color);

@@ -16,7 +16,7 @@ public:
 	void SetTexture(std::shared_ptr<const Texture2D> newTexture);
 	const std::shared_ptr<const Texture2D>& GetTexture() const { return texture; }
 
-	/** 텍스처에 곱하는 색이다. 기본은 흰색이다. */
+	/** 텍스처에 곱하는 색이다. 선형 색 공간의 값이며 기본은 흰색이다. */
 	void SetColor(const Vector3& newColor);
 	const Vector3& GetColor() const { return color; }
 

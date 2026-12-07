@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Input/FileDragState.h"
+#include "ObjectID.h"
 
 #include <array>
 #include <cstddef>
@@ -29,7 +30,8 @@ enum class ContentBrowserEntryType
 enum class ContentBrowserCreateKind
 {
 	Folder,
-	Map
+	Map,
+	Material
 };
 
 struct ContentBrowserEntry
@@ -54,6 +56,13 @@ struct ContentBrowserDirectoryCache
 
 	// 오류가 없으면 정상 조회 결과이며, 빈 폴더도 정상 결과에 포함된다.
 	std::error_code error;
+};
+
+/** Hierarchy 객체를 콘텐츠 영역에 놓은 요청이다. folder는 놓을 때 보고 있던 폴더의 저장소 기준 UTF-8 경로다. */
+struct ContentBrowserPrefabDrop
+{
+	ObjectID objectID;
+	std::string folder;
 };
 
 class ContentBrowserPanel
@@ -99,8 +108,17 @@ public:
 	/** 마지막 Draw에서 판정한, 끌고 있는 파일이 놓일 폴더의 저장소 기준 UTF-8 상대 경로다. 받을 위치가 아니면 빈 문자열이다. */
 	const std::string& GetFileDropDirectory() const;
 
+	/**
+	 * 지금 보고 있는 폴더의 저장소 기준 UTF-8 상대 경로다. 열린 폴더가 없으면 빈 문자열이다.
+	 * GetCurrentDirectory는 windows.h 매크로와 겹쳐 이 이름을 쓴다.
+	 */
+	const std::string& GetCurrentDirectoryPath() const { return currentDirectory; }
+
 	/** 저장소 기준 UTF-8 상대 경로를 반환하고 요청을 비운다. 요청이 없으면 std::nullopt다. */
 	std::optional<std::string> TakeLevelOpenRequest();
+
+	/** 놓은 요청을 반환하고 비운다. 요청이 없으면 std::nullopt다. */
+	std::optional<ContentBrowserPrefabDrop> TakePrefabDropRequest();
 
 	/** 렌더러가 살아 있고 이 패널을 더 그리지 않는 시점에 썸네일 해제를 요청한다. */
 	void ShutdownThumbnails();
@@ -123,8 +141,74 @@ private:
 	void PrepareThumbnail(const ContentBrowserEntry& entry, Thumbnail& thumbnail) const;
 	void ClearThumbnails();
 
-	/** 현재 목록 항목의 실제 파일 경로를 검사한다. 성공 시에만 outFile을 갱신한다. */
-	bool ResolveEntryFile(const ContentBrowserEntry& entry, std::filesystem::path& outFile, std::error_code& outError) const;
+	/** Saved/Editor/ContentBrowserFolderColors.txt를 읽어 folderColors를 교체한다. 파일이 없으면 빈 표가 되고, 잘못된 줄은 경고 후 건너뛴다. */
+	void LoadFolderColors();
+
+	/** 저장소 기준 UTF-8 상대 경로의 폴더에 지정한 색을 IM_COL32 배치로 반환한다. 지정하지 않았으면 nullopt다. */
+	std::optional<std::uint32_t> FindFolderColor(std::string_view relativePath) const;
+
+	/** folderColors 전체를 설정 파일에 쓴다. 폴더가 없으면 만든다. 실패하면 경고를 남기고 false를 반환한다. */
+	bool SaveFolderColors() const;
+
+	/**
+	 * 바로 앞 ImGui 항목을 우클릭하면 여는 폴더 색 메뉴다.
+	 * 색상 선택기를 끄는 동안 색을 바로 바꾸고, 편집을 마치거나 색을 지우면 파일에 저장한다.
+	 */
+	void DrawFolderColorMenu(std::string_view relativePath);
+
+	/** 이미 열린 팝업 안에 폴더 색 항목을 그린다. DrawFolderColorMenu와 타일 메뉴가 함께 쓴다. */
+	void DrawFolderColorMenuItems(std::string_view relativePath);
+
+	/**
+	 * 바로 앞 ImGui 항목인 타일을 우클릭하면 여는 메뉴다. 폴더면 폴더 색 항목도 함께 보인다.
+	 * 삭제를 고르면 확인 창 열기만 요청한다.
+	 */
+	void DrawEntryContextMenu(const ContentBrowserEntry& entry);
+
+	/** 요청된 삭제 확인 창을 열고 그린다. 삭제를 누르면 DeleteEntry를 부르고, 실패하면 오류를 반환한다. */
+	std::error_code DrawDeletePopup();
+
+	/**
+	 * 저장소 기준 UTF-8 상대 경로의 파일이나 폴더를 휴지통으로 보낸다. 폴더는 안의 내용까지 보낸다.
+	 * outError는 오류가 없는 상태로 전달한다. Content 루트 자체와 Content 밖의 경로는 거절한다.
+	 * 보냈으면 true를 반환하고 현재 폴더를 새로고침한다. 새로고침 실패는 로그만 남긴다.
+	 */
+	bool DeleteEntry(std::string_view relativePath, bool isFolder, std::error_code& outError);
+
+	/**
+	 * 저장소 기준 UTF-8 상대 경로의 파일이나 폴더 이름을 같은 폴더 안에서 바꾼다. newName에는 확장자를 넣지 않으며 기존 확장자를 유지한다.
+	 * outError는 오류가 없는 상태로 전달한다. 이름이 잘못됐거나, 같은 이름의 다른 항목이 있거나, Content 루트 자체면 아무것도 바꾸지 않고 실패한다.
+	 * 이 항목을 가리키는 맵, 프리팹, 재질의 경로는 고치지 않는다.
+	 * 바꿨으면 true를 반환한다. 이어서 현재 폴더를 새로고침하고 파일이면 새 이름으로 선택하며, 이 둘의 실패는 로그만 남긴다.
+	 */
+	bool RenameEntry(std::string_view relativePath, bool isFolder, std::string_view newName, std::error_code& outError);
+
+	/**
+	 * 저장소 기준 UTF-8 상대 경로의 파일이나 폴더를 targetDirectory 폴더 안으로 옮긴다. 이름은 그대로다.
+	 * outError는 오류가 없는 상태로 전달한다. Content 루트 자체, 이미 그 폴더에 있는 항목, 자기 자신이나 자기 안으로 옮기는 폴더,
+	 * 대상 폴더에 같은 이름이 있는 경우는 아무것도 옮기지 않고 실패한다.
+	 * 이 항목을 가리키는 맵, 프리팹, 재질의 경로는 고치지 않는다.
+	 * 옮겼으면 true를 반환하고 현재 폴더를 새로고침한다. 새로고침 실패는 로그만 남긴다.
+	 */
+	bool MoveEntry(std::string_view relativePath, std::string_view targetDirectory, std::error_code& outError);
+
+	/** oldKey 폴더와 그 아래 폴더의 색 지정을 newKey 아래로 옮기고, 옮긴 것이 있으면 설정 파일에 쓴다. */
+	void MoveFolderColors(const std::string& oldKey, const std::string& newKey);
+
+	/**
+	 * 바로 앞 ImGui 항목(폴더 타일이나 폴더 트리 노드)이 타일 놓기를 받게 한다. 놓으면 확인 창 열기만 요청한다.
+	 * 끌고 있는 항목이 이미 그 폴더에 있거나, 그 폴더 자신이거나, 그 폴더의 조상이면 받지 않는다.
+	 */
+	void AcceptEntryDrop(std::string_view targetDirectory);
+
+	/** 요청된 이동 확인 창을 열고 그린다. 옮기기를 누르면 MoveEntry를 부르고, 실패하면 오류를 반환한다. */
+	std::error_code DrawMovePopup();
+
+	/** 요청된 이름 바꾸기 창을 열고 그린다. 바꾸기를 누르면 RenameEntry를 부르고, 실패하면 오류를 반환한다. */
+	std::error_code DrawRenamePopup();
+
+	/** 저장소 기준 UTF-8 상대 경로의 파일을 검사한다. 부모 폴더가 Content 안이고 링크가 아닌 일반 파일일 때만 성공하며 outFile을 갱신한다. */
+	bool ResolveFile(std::string_view relativePath, std::filesystem::path& outFile, std::error_code& outError) const;
 
 	/**
 	 * 이동 버튼, Breadcrumb, 검색과 새로고침을 한 줄에 배치한다.
@@ -172,6 +256,9 @@ private:
 	 */
 	bool MatchesSearch(const ContentBrowserEntry& entry) const;
 
+	/** relativePath 폴더와 그 아래 모든 폴더에서 검색어에 맞는 파일과 폴더를 outEntries에 더한다. 읽지 못한 폴더는 건너뛴다. */
+	void CollectSearchResults(std::string_view relativePath, std::vector<ContentBrowserEntry>& outEntries);
+
 	/**
 	 * 콘텐츠 항목 하나를 지정한 너비의 타일로 그린다. tileWidth는 여백 합계인 12보다 커야 한다.
 	 * 유효한 ImGui 프레임과 콘텐츠 영역 내부에서 호출한다.
@@ -182,9 +269,9 @@ private:
 	std::error_code DrawEntryTile(const ContentBrowserEntry& entry, float tileWidth, std::string& outRequestedDirectory);
 
 	/**
-	 * 현재 폴더의 직계 항목을 검색어로 필터링해 타일 그리드로 표시한다.
+	 * 검색어가 없으면 현재 폴더의 직계 항목을, 있으면 현재 폴더 아래 전체의 검색 결과를 타일 그리드로 표시한다.
 	 * 유효한 ImGui 프레임과 콘텐츠 영역 내부에서 호출한다.
-	 * 영역 너비에 맞춰 열 개수를 계산하며, 폴더 이동은 순회 종료 후 수행한다.
+	 * 영역 너비에 맞춰 열 개수를 계산하며, 폴더 이동은 순회 종료 후 수행한다. 검색 결과의 폴더로 들어가면 검색어를 비운다.
 	 * 파일 선택 또는 폴더 이동 실패 시 오류를 반환한다.
 	 */
 	std::error_code DrawContentGrid();
@@ -208,9 +295,9 @@ private:
 	std::error_code DrawCreatePopup();
 
 	/**
-	 * 현재 폴더에 kind의 새 항목을 만든다. 맵은 name에 .json을 붙여 빈 Level 파일로 쓴다.
+	 * 현재 폴더에 kind의 새 항목을 만든다. 맵은 name에 .json을 붙여 빈 Level 파일로, 재질은 .material.json을 붙여 값이 없는 재질 파일로 쓴다.
 	 * outError는 오류가 없는 상태로 전달한다. 이름이 잘못됐거나 같은 이름이 있으면 아무것도 만들지 않고 실패한다.
-	 * 항목을 만들면 true를 반환한다. 이어서 현재 폴더를 새로고침하고 맵이면 새 파일을 선택하며, 이 둘의 실패는 로그만 남긴다.
+	 * 항목을 만들면 true를 반환한다. 이어서 현재 폴더를 새로고침하고 폴더가 아니면 새 파일을 선택하며, 이 둘의 실패는 로그만 남긴다.
 	 */
 	bool CreateEntry(ContentBrowserCreateKind kind, std::string_view name, std::error_code& outError);
 
@@ -335,7 +422,7 @@ private:
 	void RecordCurrentDirectory();
 
 	/**
-	 * 현재 목록에 있는 파일을 선택한다. 폴더는 선택하지 않는다.
+	 * 현재 폴더 아래에 있는 파일을 선택한다. 검색 결과처럼 하위 폴더의 파일도 선택할 수 있다. 폴더는 선택하지 않는다.
 	 * relativePath는 저장소 기준 UTF-8 상대 경로다.
 	 * outError는 오류가 없는 상태로 전달한다.
 	 * 실제 파일과 부모 경로를 검사하며 reparse point는 허용하지 않는다.
@@ -344,7 +431,7 @@ private:
 	bool SelectFile(std::string_view relativePath, std::error_code& outError);
 
 	/**
-	 * 선택한 파일이 현재 목록에 있고 실제로 접근 가능한 일반 파일인지 확인한다.
+	 * 선택한 파일이 현재 폴더 아래에 있고 실제로 접근 가능한 일반 파일인지 확인한다.
 	 * 삭제, 이동, 접근 오류 또는 reparse point 검사 실패 시 선택을 해제한다.
 	 * 선택이 없으면 아무 작업도 하지 않는다.
 	 */
@@ -367,6 +454,9 @@ private:
 	// 캐시에 없으면 미조회 상태이며, 있으면 성공 또는 실패 결과를 보관한다.
 	std::unordered_map<std::string, ContentBrowserDirectoryCache> directoryCache;
 
+	// 키는 끝의 /를 뺀 MakeAssetKey 폴더 경로, 값은 파일과 같은 0xRRGGBB 색이다. 없으면 기본 글자색으로 그린다.
+	std::unordered_map<std::string, std::uint32_t> folderColors;
+
 	// 빈 텍스처 이름은 파일 읽기 또는 등록 실패를 뜻하며, 새로고침 시 다시 시도한다.
 	std::unordered_map<std::string, Thumbnail> thumbnails;
 	// 이전 해제 요청이 처리되기 전에도 같은 파일을 다른 이름으로 등록할 수 있다.
@@ -386,6 +476,9 @@ private:
 
 	// 맵 열기 요청이 있으면 저장소 기준 UTF-8 상대 경로를 보관한다.
 	std::optional<std::string> requestedLevelPath;
+
+	// Hierarchy 객체를 놓은 요청이 있으면 보관한다. EditorApplication이 다음 프레임에 꺼낸다.
+	std::optional<ContentBrowserPrefabDrop> prefabDropRequest;
 
 	// 마지막 Draw에서 판정한 놓일 폴더다. 비어 있으면 받을 위치가 아니다.
 	std::string fileDropDirectory;
@@ -415,4 +508,28 @@ private:
 	ContentBrowserCreateKind createKind = ContentBrowserCreateKind::Folder;
 	// 널 종료 문자를 포함한 UTF-8 이름 버퍼다. 확장자는 넣지 않는다.
 	std::array<char, 128> createNameBuffer{};
+
+	// 다음 DrawDeletePopup에서 확인 창을 열도록 요청한다. 비어 있으면 요청이 없다.
+	std::optional<ContentBrowserEntry> deletePopupRequest;
+	// 열린 확인 창이 지울 항목이다.
+	ContentBrowserEntry deleteTarget;
+
+	// 다음 DrawRenamePopup에서 이름 창을 열도록 요청한다. 비어 있으면 요청이 없다.
+	std::optional<ContentBrowserEntry> renamePopupRequest;
+	// 열린 이름 창이 이름을 바꿀 항목이다.
+	ContentBrowserEntry renameTarget;
+	// 널 종료 문자를 포함한 UTF-8 이름 버퍼다. 확장자는 넣지 않는다.
+	std::array<char, 256> renameNameBuffer{};
+
+	/** 확인을 기다리는 이동 요청이다. 둘 다 저장소 기준 UTF-8 상대 경로다. */
+	struct PendingMove
+	{
+		std::string source;
+		std::string targetDirectory;
+	};
+
+	// 다음 DrawMovePopup에서 확인 창을 열도록 요청한다. 비어 있으면 요청이 없다.
+	std::optional<PendingMove> movePopupRequest;
+	// 열린 확인 창이 옮길 항목과 대상 폴더다.
+	PendingMove pendingMove;
 };

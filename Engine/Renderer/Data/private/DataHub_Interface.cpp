@@ -31,7 +31,7 @@ namespace Hakko::DataHub
 
     #pragma region SetLayerOption
 
-    void SetLayerBackground(TexID texId, uint8_t layer)
+    void SetLayerBackground(TexID texId, float rotationY, uint8_t layer)
     {
         if (layer >= LayerList.size() || texId >= textureIdLUT.size())
         {
@@ -40,6 +40,8 @@ namespace Hakko::DataHub
         }
 
         LayerList[layer].backGround.bgTexId = texId;
+        LayerList[layer].condition.global_EnvRotation.z = sinf(rotationY);
+        LayerList[layer].condition.global_EnvRotation.w = cosf(rotationY);
     }
 
     void SetLayerBackgroundColor(float r, float g, float b, float a, uint8_t layer)
@@ -63,6 +65,19 @@ namespace Hakko::DataHub
         }
 
         LayerList[layer].ibl = ibl;
+    }
+
+    void SetLayerEnv(float intensity, float rotationY, uint8_t layer)
+    {
+        if (layer >= LayerList.size())
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SetLayerEnv: 레이어 범위 밖 (무시됨)");
+            return;
+        }
+
+        LayerList[layer].condition.global_EnvIntensity = intensity;
+        LayerList[layer].condition.global_EnvRotation.x = sinf(rotationY);
+        LayerList[layer].condition.global_EnvRotation.y = cosf(rotationY);
     }
 
     void SetLayerEnvIntensity(float intensity, uint8_t layer)
@@ -1395,6 +1410,7 @@ namespace Hakko::DataHub
         req.subMeshId = RTB.subMeshId;
         req.dataBoxIds[0] = RTB.generalId;
         req.dataBoxIds[1] = RTB.optionalId;
+        req.dataBoxIds[RENDER_OPAQUE_INSTANCE_COUNT_SLOT] = RTB.instanceCount;
 
         return req;
     }
@@ -1427,6 +1443,7 @@ namespace Hakko::DataHub
         req.subMeshId = RTB.subMeshId;
         req.dataBoxIds[0] = RTB.generalId;
         req.dataBoxIds[1] = RTB.optionalId;
+        req.dataBoxIds[RENDER_OPAQUE_INSTANCE_COUNT_SLOT] = RTB.instanceCount;
 
         return req;
     }
@@ -1434,14 +1451,15 @@ namespace Hakko::DataHub
     RTB_DrawRequest MakeDrawRequest(const RTB_DrawSC& RTB)
     {
         RenderIdScreen idp;
-        idp.layer = RTB.layer;  idp.translucent = RTB.translucent;  idp.texture = RTB.texture;
-        idp.drawProp = RTB.drawProp;  idp.iid = RTB.iid;
+        idp.layer = RTB.layer;  idp.drawProp = RTB.drawProp;  idp.texture = RTB.texture;
 
         RTB_DrawRequest req = {};
         req.renderId = idp;
-        req.meshId = 1;
-        req.subMeshId = 0;
+        req.meshId = RTB.meshId != 0 ? RTB.meshId : RESERVED_MESH_QUAD_ID;
+        req.subMeshId = RTB.subMeshId;
         req.dataBoxIds[0] = RTB.screenId;
+        req.dataBoxIds[1] = RTB.instanceId;
+        req.dataBoxIds[RENDER_SCREEN_INSTANCE_COUNT_SLOT] = RTB.instanceCount;
 
         return req;
     }
@@ -1483,7 +1501,7 @@ namespace Hakko::DataHub
     RTB_DrawRequest MakeDrawRequest(const RTB_DrawDebugMask& RTB)
     {
         RenderIdOpaque idp;
-        idp.drawProp = RTB.drawProp;    idp.texProp = RTB.texProp;
+        idp.alphaClip = RTB.alphaClip;  idp.drawProp = RTB.drawProp;  idp.texProp = RTB.texProp;
         idp.meshId = RTB.meshId;        idp.depth = RTB.depth;
 
         RTB_DrawRequest req = {};
@@ -1526,6 +1544,7 @@ namespace Hakko::DataHub
         sdw.subMeshId = RTB.subMeshId;
         sdw.generalId = RTB.generalId;
         sdw.optionalId = RTB.optionalId;
+        sdw.instanceCount = RTB.instanceCount;
 
         return sdw;
     }
@@ -1674,8 +1693,8 @@ namespace Hakko::DataHub
         {
         case RESERVED_DRAWPROP_OPAQUE_ID:               return RESERVED_DRAWPROP_DEBUG_FILL_ID;
         case RESERVED_DRAWPROP_OPAQUE_SKINNED_ID:       return RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_ID;
-        case RESERVED_DRAWPROP_OPAQUE_CLIP_ID:          return RESERVED_DRAWPROP_DEBUG_FILL_ID;
-        case RESERVED_DRAWPROP_OPAQUE_SKINNED_CLIP_ID:  return RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_ID;
+        case RESERVED_DRAWPROP_OPAQUE_CLIP_ID:          return RESERVED_DRAWPROP_DEBUG_FILL_CLIP_ID;
+        case RESERVED_DRAWPROP_OPAQUE_SKINNED_CLIP_ID:  return RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_CLIP_ID;
         case RESERVED_DRAWPROP_TRANSLUCENT_ID:          return RESERVED_DRAWPROP_DEBUG_FILL_ID;
         case RESERVED_DRAWPROP_TRANSLUCENT_SKINNED_ID:  return RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_ID;
         default:                                        return 0;
@@ -1690,6 +1709,7 @@ namespace Hakko::DataHub
             Internal::PushHubReport(HubReport_Contract, L"[Hub] MakeDebugMaskRequest: 짝 채우기가 없는 drawProp (채우기 drawProp 을 직접 넘길 것, 요청은 안 그려짐)");
 
         RTB_DrawDebugMask mask = {};
+        mask.alphaClip = RTB.alphaClip;
         mask.drawProp = fillDrawProp;
         mask.texProp = RTB.texProp;
         mask.meshId = RTB.meshId;
@@ -1710,6 +1730,7 @@ namespace Hakko::DataHub
             Internal::PushHubReport(HubReport_Contract, L"[Hub] MakeDebugMaskRequest: 짝 채우기가 없는 drawProp (채우기 drawProp 을 직접 넘길 것, 요청은 안 그려짐)");
 
         RTB_DrawDebugMask mask = {};
+        mask.alphaClip = (fillDrawProp == RESERVED_DRAWPROP_DEBUG_FILL_CLIP_ID || fillDrawProp == RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_CLIP_ID);
         mask.drawProp = fillDrawProp;
         mask.texProp = RTB.texProp;
         mask.meshId = RTB.meshId;
@@ -1763,6 +1784,28 @@ namespace Hakko::DataHub
         }
 
         action.dataBoxTypeIds[slot] = tid;
+    }
+
+    void SetActionDataType(RTB_ActionEdit& action, uint8_t slot, DataBoxTID tid)
+    {
+        if (slot >= DRAWREQ_DATABOX_MAX)
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SetActionDataType: 데이터 칸 범위 밖 (무시됨)");
+            return;
+        }
+
+        action.extDataBoxTypeIds[slot] = tid;
+    }
+
+    void SetActionDataType(RTB_ActionCompute& action, uint8_t slot, DataBoxTID tid)
+    {
+        if (slot >= DRAWREQ_DATABOX_MAX)
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SetActionDataType: 데이터 칸 범위 밖 (무시됨)");
+            return;
+        }
+
+        action.extDataBoxTypeIds[slot] = tid;
     }
 
     void SetActionOutputLayout(RTB_ActionDraw& action, Action_OutputLayout layout)
@@ -1858,9 +1901,19 @@ namespace Hakko::DataHub
             return;
         }
 
+        if (RTB.meshId >= meshIdLUT.size() || RTB.subMeshId >= meshSubMeshCountList[RTB.meshId])
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] DrawRequest(SC): 메쉬 / 서브메쉬 id 범위 밖 (요청 버림)");
+            return;
+        }
         if (RTB.drawProp >= drawPropIdLUT.size() || RTB.texture >= textureIdLUT.size())
         {
             Internal::PushHubReport(HubReport_Contract, L"[Hub] DrawRequest(SC): drawProp / 텍스처 id 범위 밖 (요청 버림)");
+            return;
+        }
+        if (RTB.instanceCount > RENDER_SCREEN_INSTANCE_MAX)
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] DrawRequest(SC): 인스턴스 수가 RENDER_SCREEN_INSTANCE_MAX 초과 (요청 버림)");
             return;
         }
 
@@ -2161,14 +2214,12 @@ namespace Hakko::DataHub
         RTB_DrawSC& rtb,
         TexID texId, DataBoxID screenId)
     {
-        if (option.VSId == 0 || option.PSId == 0)
-        {
-            Internal::PushHubReport(HubReport_Contract, L"[Hub] MakeDrawRequestAndProps(SC): 스크린은 기본 제공 셰이더가 없음 (VSId / PSId 필수)");
-            return false;
-        }
-
-        DrawProp dp = MakeDrawProp(option, DrawProp_DepthUsage_Screen, 0);
+        DrawProp dp = MakeDrawProp(option, DrawProp_DepthUsage_Screen, RESERVED_SHADER_SCREEN_PS_ID);
         dp.vertexType = VertexType_Simple;
+        if (option.VSId == 0)
+            dp.VSId = RESERVED_SHADER_SCREEN_QUAD_VS_ID;
+        if (dp.blendType == DrawProp_BlendType_None)
+            dp.blendType = DrawProp_BlendType_Alpha;
 
         DrawPropID dpId = 0;
         TexPropID tpId = 0;
@@ -2177,11 +2228,13 @@ namespace Hakko::DataHub
 
 
         rtb.layer = 0U;
-        rtb.translucent = option.alphaClipOrTranslucent;
         rtb.texture = texId;
         rtb.drawProp = dpId;
-        rtb.iid = 0U;
+        rtb.meshId = RESERVED_MESH_QUAD_ID;
+        rtb.subMeshId = 0U;
         rtb.screenId = screenId;
+        rtb.instanceId = 0U;
+        rtb.instanceCount = 0U;
 
 
         return true;

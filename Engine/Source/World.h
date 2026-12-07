@@ -4,7 +4,6 @@
 #include "Input/InputState.h"
 #include "ObjectID.h"
 #include "Physics/JoltPhysicsScene.h"
-#include "Renderer/RenderScene.h"
 #include "TickGroup.h"
 #include "UI/WidgetLayer.h"
 
@@ -20,6 +19,7 @@ class AudioSystem;
 class CameraComponent;
 class Component;
 class GameObject;
+class RenderScene;
 struct Transform;
 
 struct GameObjectDestroyingSubscription
@@ -75,7 +75,7 @@ public:
 
 private:
 	// gameObjects보다 먼저 선언해 더 늦게 파괴한다. 이후 소멸하는 렌더 컴포넌트가 자신을 해제할 수 있게 하기 위해서다.
-	RenderScene renderScene;
+	std::unique_ptr<RenderScene> renderScene;
 
 	// 물리
 public:
@@ -112,6 +112,15 @@ public:
 private:
 	// 비소유. gameObjects보다 먼저 선언해 더 늦게 파괴한다. 소멸하는 CameraComponent가 지정을 해제할 수 있게 하기 위해서다.
 	CameraComponent* activeCamera = nullptr;
+
+	// Hierarchy 폴더
+public:
+	/** Hierarchy에서 만든 폴더의 경로 목록이다. /로 구분한다. 객체가 없어도 이 목록에 있으면 폴더가 보인다. */
+	const std::vector<std::string>& GetFolderPaths() const { return folderPaths; }
+	void SetFolderPaths(std::vector<std::string> newFolderPaths) { folderPaths = std::move(newFolderPaths); }
+
+private:
+	std::vector<std::string> folderPaths;
 
 	// 객체 관리
 public:

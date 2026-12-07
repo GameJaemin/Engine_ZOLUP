@@ -1,6 +1,6 @@
-#define REGISTERS_NO_BUILTIN_OBJECT
-#include "common/registers_graphics.hlsli"
+#include "common/registers_edit.hlsli"
 #include "common/depth.hlsli"
+#include "common/viewport.hlsli"
 
 cbuffer SSAOCB : ACTION_DATA_CB
 {
@@ -43,10 +43,9 @@ float4 PSMain(PSInput input) : SV_TARGET4
     float2 texSize;
     g_SR8.GetDimensions(texSize.x, texSize.y);
 
-    const float2 uv = input.Pos.xy / texSize;
     const float depth = g_SR8.Load(int3(input.Pos.xy, 0)).r;
 
-    const float3 P = ViewPosition(uv, depth);
+    const float3 P = ViewPosition(ViewportUV(input.Pos.xy), depth);
 
     const float3 N = normalize(cross(ddx(P), ddy(P)));
 
@@ -71,7 +70,8 @@ float4 PSMain(PSInput input) : SV_TARGET4
         const float3 samplePos = P + offset * radius;
 
         const float4 clip = mul(float4(samplePos, 1.0f), g_P);
-        const float2 sampleUV = clip.xy / clip.w * float2(0.5f, -0.5f) + 0.5f;
+        const float2 projUV = clip.xy / clip.w * float2(0.5f, -0.5f) + 0.5f;
+        const float2 sampleUV = ClampToViewport(ViewportToTexUV(projUV, texSize), texSize, 0.5f);
 
         const float sceneZ = ViewDepth(g_SR8.SampleLevel(g_SamplerPointClamp, sampleUV, 0).r);
 

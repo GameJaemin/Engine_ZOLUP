@@ -63,6 +63,7 @@ struct BabyDollPendingSound
 	Vector3 position;
 	float volumeScale = 1.0f;
 	float remaining = 0.0f;
+	std::string wav;
 };
 
 /** 게임 청각 판정과 독립적인 표현 계층이다. BabyDollAudioSystem보다 먼저 Shutdown한다. */
@@ -74,7 +75,9 @@ public:
 	void Shutdown();
 	void Reset();
 	void StopAll();
-	bool Play(std::string_view cueID, const Vector3& position = {}, float volumeScale = 1.0f);
+	/** Game-authored positional loops; presentation only, no AI hearing stimulus. */
+	void UpdateLoop(std::string_view cueID, const Vector3& position, bool enabled);
+	bool Play(std::string_view cueID, const Vector3& position = {}, float volumeScale = 1.0f, std::string_view wav = {});
 	/** 화면에 표시하는 보간 위치로 재생 중인 괴물 부착 음원을 이동한다. */
 	void UpdateMonsterPosition(const Vector3& position);
 	/** 고정 시뮬레이션 틱에서 실제 이동량과 BPM을 전달한다. deltaTime은 초다. */
@@ -84,8 +87,7 @@ public:
 	std::size_t GetCueCount() const { return cues.size(); }
 
 private:
-	friend struct ContentSceneIntegrationTests;
-	bool StartCue(std::string_view cueID, const Vector3& position, float volumeScale, bool fromQueue);
+	bool StartCue(std::string_view cueID, const Vector3& position, float volumeScale, std::string_view wav, bool fromQueue);
 	bool IsCueActive(std::string_view cueID) const;
 	void RetireCue(std::string_view cueID);
 	void UpdateMix();

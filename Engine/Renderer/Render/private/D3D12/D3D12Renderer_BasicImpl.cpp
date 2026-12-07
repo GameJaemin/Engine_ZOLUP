@@ -1,9 +1,7 @@
 #include "D3D12Renderer.h"
 
 #include "D3D12Core.h"
-#if RENDER_THREAD_MODE == RENDER_THREAD_ENABLE
 #include "ThreadAllocator.h"
-#endif
 
 #include <bit>
 
@@ -149,6 +147,19 @@ static void RadixSortRenderKeys(std::vector<DX12_RenderRequestProxy>& data, std:
 		memcpy(data.data(), src, n * sizeof(DX12_RenderRequestProxy));
 }
 
+static void ClearPassData(DX12_RenderFrame& renderFrame, size_t layerCount)
+{
+	for (size_t p = 0; p < layerCount; p++)
+	{
+		auto& layer = renderFrame.layerList[p];
+
+		layer.conditionRenderData = {};
+		layer.lightRenderData = {};
+		layer.shadowPresetRenderData = {};
+		layer.layerRenderData = {};
+	}
+}
+
 #pragma endregion
 
 
@@ -249,6 +260,22 @@ bool D3D12Renderer::Init(HWND hwnd, int width, int height)
 	if (!cmdAllocators->Init(ThreadAllocator::getInstance().GetWorkerCount() - 1))
 		return false;
 #endif
+
+
+	copyCMDQueue = D3D12Core::getInstance().GetCopyQueue();
+
+	bool copyOk = copyCMDQueue != nullptr;
+
+	copyOk = copyOk && SUCCEEDED(device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_COPY, IID_PPV_ARGS(&copyCMDAllocator)));
+	copyOk = copyOk && SUCCEEDED(device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_COPY, copyCMDAllocator.Get(), nullptr, IID_PPV_ARGS(&copyCMDList)));
+
+	if (!copyOk)
+	{
+		DebugReport(DataHub::RenderReport_Init, L"[Init] 카피 큐 / 할당자 / 리스트 생성 실패");
+		return false;
+	}
+
+	copyCMDList->Close();
 
 	#pragma endregion
 
@@ -375,6 +402,19 @@ bool D3D12Renderer::Init(HWND hwnd, int width, int height)
 	for (size_t i = 0; i < FRAME_COUNT; i++)
 		frameFenceValues[i] = 0;
 
+
+	hr = device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&copyFence));
+
+	copyFenceEvent = CreateEvent(nullptr, FALSE, FALSE, nullptr);
+
+	if (FAILED(hr) || copyFenceEvent == nullptr)
+	{
+		DebugReport(DataHub::RenderReport_Init, L"[Init] 카피 펜스 / 펜스 이벤트 생성 실패");
+		return false;
+	}
+
+	copyFenceValue = 0;
+
 	#pragma endregion
 
 
@@ -418,6 +458,18 @@ bool D3D12Renderer::Init(HWND hwnd, int width, int height)
 
 void D3D12Renderer::Finalize()
 {
+	ThreadAllocator::getInstance().WaitAsync();
+
+	asyncLoadBatch_New = {};
+	asyncLoadBatch_Run = {};
+	asyncLoadRunning = false;
+	asyncLoadDone = false;
+	asyncHomeBarrierList.clear();
+
+	if (copyFenceEvent != nullptr)
+		CloseHandle(copyFenceEvent);
+
+
 	if (fence != nullptr)
 	{
 		for (size_t i = 0; i < FRAME_COUNT; i++)
@@ -459,6 +511,7 @@ void D3D12Renderer::Finalize()
 		retiredPSOLists[i].clear();
 		retiredSTexViewLists[i].clear();
 		retiredCTexViewLists[i].clear();
+		retiredDynamicLists[i].clear();
 
 		readbackEntryLists[i].clear();
 		readbackBuffers[i].Reset();
@@ -583,6 +636,9 @@ void D3D12Renderer::Sketch()
 #if RENDER_REPORT_SEND_MODE == RENDER_REPORT_SEND_ENABLE
 	DataHub::RenderReportList.clear();
 #endif
+	DataHub::AsyncMeshResultList.clear();
+	DataHub::AsyncTextureResultList.clear();
+	DataHub::AsyncCSBufferResultList.clear();
 	DataHub::ReadbackResultList.clear();
 
 
@@ -600,8 +656,8 @@ void D3D12Renderer::Sketch()
 	PROFILE_LAP(ProfileSection_ReadTransferBox);
 
 
-	if (DataHub::flag_updateResources & DataHub::RTBCMD_Release_Resource)
-		InvalidateView();
+	if (DataHub::flag_updateResources & DataHub::RTBCMD_Release)
+		DetachReleaseResource();
 
 	if (currentFrameCount % RES_COLLECT_FREQ == 0)
 		CollectManagedResource();
@@ -655,19 +711,6 @@ void D3D12Renderer::Sketch()
 
 }
 
-static void ClearPassData(DX12_RenderFrame& renderFrame, size_t layerCount)
-{
-	for (size_t p = 0; p < layerCount; p++)
-	{
-		auto& layer = renderFrame.layerList[p];
-
-		layer.conditionRenderData = {};
-		layer.lightRenderData = {};
-		layer.shadowPresetRenderData = {};
-		layer.layerRenderData = {};
-	}
-}
-
 void D3D12Renderer::Render()
 {
 	using namespace DataHub;
@@ -697,6 +740,8 @@ void D3D12Renderer::Render()
 
 	DX12_RecordState recordState;
 	RecordListBegin(cmd, recordState);
+
+	CopyDynamicData(frameIdx);
 
 
 	const D3D12_GPU_DESCRIPTOR_HANDLE defaultSRHandle = rvHeap->GetGPUHandle(singleTextureList[0].RVHeapIndex);
@@ -764,6 +809,8 @@ void D3D12Renderer::Render()
 			DX12_RecordState state;
 			list->Reset(allocator, nullptr);
 			RecordListBegin(list, state);
+			if (taskIndex == 0)
+				RecordDynamicCopies(list, frameIdx);
 			RecordSegment(list, state, segmentList[taskIndex], frameIdx, workerBarrierScratchList[workerIndex]);
 			list->Close();
 		});
@@ -771,6 +818,8 @@ void D3D12Renderer::Render()
 	else
 #endif
 	{
+		RecordDynamicCopies(cmd, frameIdx);
+
 		for (size_t l = 0; l < layerCount; l++)
 		{
 			DX12_RecordSegment segment = {};
@@ -894,6 +943,10 @@ void D3D12Renderer::Render()
 		renderCMDQueue->ExecuteCommandLists(1, cmdLists);
 	}
 	PROFILE_LAP(ProfileSection_Execute);
+
+	pendingDynamicTextureList.clear();
+	pendingDynamicMeshList.clear();
+	asyncHomeBarrierList.clear();
 
 	if (vsync)
 		swapChain->Present(1, 0);
@@ -1269,7 +1322,7 @@ void D3D12Renderer::GetDataFromSortedId()
 				tidCountList[action.actionDataTid]++;
 
 
-			if (action.actionType != DX12_RenderActionType_Draw)
+			if (action.actionType == DX12_RenderActionType_Builtin)
 				continue;
 
 
@@ -1379,6 +1432,65 @@ void D3D12Renderer::GetDataFromSortedId()
 				}
 			}
 
+			if (action.actionType == DX12_RenderActionType_Edit || action.actionType == DX12_RenderActionType_Compute)
+			{
+				const RTB_Action& extSrc = GetActionSource(LayerList[l], layer.renderActionNodeList[i].actionId);
+				const DataBoxID* extIds = nullptr;
+
+				if (action.actionType == DX12_RenderActionType_Edit)
+					extIds = ((const RTB_ActionEdit&)extSrc).extDataBoxIds.data();
+				else
+					extIds = ((const RTB_ActionCompute&)extSrc).extDataBoxIds.data();
+
+				DX12_RenderDrawData& extData = layer.actionSortedRenderDataList[i][0];
+
+				for (size_t k = 0; k < DRAWREQ_DATABOX_MAX; k++)
+				{
+					const DataBoxTID tid = action.dataTids[k];
+					if (tid == 0)
+						continue;
+
+					DataBoxID id = extIds[k];
+
+					if (tid == DataBoxType_CSBuffer)
+					{
+						if (id >= csBufferList.size() || (id < releaseCSBufferIdMask.size() && releaseCSBufferIdMask[id]))
+						{
+							DebugReport(RenderReport_Contract, L"[GetData] 확장 칸 컴퓨트 버퍼 id 범위 밖이거나 해제 예정 (더미 버퍼로)");
+							id = 0;
+						}
+						else if (id < csBufferLoadingMask.size() && csBufferLoadingMask[id])
+							id = 0;
+						extData.datas[k].CBAreaIndex = id;
+						continue;
+					}
+
+					IDtBProvider* provider = DataBoxCustomizer::GetProvider(tid);
+
+					if (provider->size == 0)
+					{
+						DebugReport(RenderReport_Contract, L"[GetData] 확장 칸 데이터박스 타입에 데이터가 하나도 없음 (0번 빈 데이터조차, 칸 비활성)");
+						action.dataTids[k] = 0;
+						continue;
+					}
+					if (id >= provider->size)
+					{
+						DebugReport(RenderReport_Contract, L"[GetData] 확장 칸 데이터 id 범위 밖 (0번 빈 데이터로)");
+						id = 0;
+					}
+
+					if (dataSlotStampList[tid][id] == frameStamp)
+						extData.datas[k].CBAreaIndex = dataSlotLUTList[tid][id];
+					else
+					{
+						cbAreaList[tid].SetCBData(extData.datas[k], provider->GetData(id));
+						dataSlotLUTList[tid][id] = extData.datas[k].CBAreaIndex;
+						dataSlotStampList[tid][id] = frameStamp;
+					}
+				}
+				continue;
+			}
+
 			if (action.actionType != DX12_RenderActionType_Draw)
 				continue;
 
@@ -1444,6 +1556,12 @@ void D3D12Renderer::GetDataFromSortedId()
 						reportList.push_back({ RenderReport_Contract, L"[Mesh] 해제 예정 메쉬 (드로우 무시)" });
 						sorted.renderId &= ~PSOMASK;
 					}
+					else if (psoId != 0 && csRefList_Mesh[sorted.meshId] != 0
+						&& csRefList_Mesh[sorted.meshId] < csBufferLoadingMask.size() && csBufferLoadingMask[csRefList_Mesh[sorted.meshId]])
+					{
+						reportList.push_back({ RenderReport_Contract, L"[Mesh] 링크된 컴퓨트 버퍼가 비동기 로딩 중 (드로우 무시)" });
+						sorted.renderId &= ~PSOMASK;
+					}
 					else if (psoId != 0 && meshList[sorted.meshId].vertexType < psoGeneratorList[psoId].psoBody.vertexType)
 					{
 						reportList.push_back({ RenderReport_Contract, L"[Mesh] 메쉬 정점 타입이 PSO 정점 타입보다 작음 (stride 너머 읽기, 드로우 무시)" });
@@ -1503,6 +1621,9 @@ void D3D12Renderer::GetDataFromSortedId()
 
 						if (!valid)
 							DebugReport(RenderReport_Contract, L"[GetData] 컴퓨트 버퍼 칸 id 범위 밖 (드로우 무시)");
+
+						if (valid && id < csBufferLoadingMask.size() && csBufferLoadingMask[id])
+							valid = false;
 
 						#if RENDER_DEBUG_CHECK
 						uint32_t instanceCount = 0;
@@ -1770,7 +1891,8 @@ void D3D12Renderer::RecordListBegin(ID3D12GraphicsCommandList* cmdList, DX12_Rec
 	ID3D12DescriptorHeap* descriptorHeaps[] = { rvHeap->GetDescriptorHeap() };
 	cmdList->SetDescriptorHeaps(1, descriptorHeaps);
 	cmdList->SetGraphicsRootSignature(defaultRenderRootSig.Get());
-	cmdList->SetGraphicsRootShaderResourceView(RootParam_StructuredSB, csBufferViewList[0].address);
+	for (UINT k = 0; k < DRAWREQ_DATABOX_MAX; k++)
+		cmdList->SetGraphicsRootShaderResourceView(RootParam_ObjectSB0 + k, csBufferViewList[0].address);
 	cmdList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	const D3D12_GPU_DESCRIPTOR_HANDLE defaultSRHandle = rvHeap->GetGPUHandle(singleTextureList[0].RVHeapIndex);
@@ -1822,6 +1944,7 @@ void D3D12Renderer::RecordSegment(ID3D12GraphicsCommandList* cmdList, DX12_Recor
 	cmdList->SetGraphicsRootConstantBufferView(RootParam_ConditionCB, cbArea_Condition[frameIdx]->GetGPUAddress(layer.conditionRenderData.CBAreaIndex));
 	cmdList->SetGraphicsRootConstantBufferView(RootParam_LightCB, cbArea_Light[frameIdx].GetGPUAddress(layer.lightRenderData.CBAreaIndex));
 	cmdList->SetGraphicsRootShaderResourceView(RootParam_ShadowPresetSB, cbArea_ShadowPreset[frameIdx].GetGPUAddress(layer.shadowPresetRenderData.CBAreaIndex));
+	cmdList->SetGraphicsRoot32BitConstants(RootParam_Viewports, 4, layer.viewport, 4);
 
 	D3D12_GPU_DESCRIPTOR_HANDLE layerTexSRs[LAYER_TEX_SLOT_MAX];
 	for (size_t s = 0; s < LAYER_TEX_SLOT_MAX; s++)
@@ -2004,6 +2127,7 @@ void D3D12Renderer::RecordSegment(ID3D12GraphicsCommandList* cmdList, DX12_Recor
 				cmdList->RSSetScissorRects(1, &action.scissorRect);
 				state.boundScissor = action.scissorRect;
 			}
+			cmdList->SetGraphicsRoot32BitConstants(RootParam_Viewports, 4, &action.viewport, 0);
 
 			for (size_t s = 0; s < INSTANT_SLOT_MAX; s++)
 			{
@@ -2069,6 +2193,24 @@ void D3D12Renderer::RecordSegment(ID3D12GraphicsCommandList* cmdList, DX12_Recor
 				}
 				cmdList->SetPipelineState(psoGeneratorList[psoId].psoVariants[sigId].Get());
 				cmdList->SetGraphicsRootDescriptorTable(RootParam_CTexTable, rvHeap->GetGPUHandle(combinedTextureList[cTexId].RVHeapIndex));
+
+				const DX12_RenderDrawData& extData = layer.actionSortedRenderDataList[i][0];
+				for (UINT k = 0; k < DRAWREQ_DATABOX_MAX; k++)
+				{
+					const DataBoxTID tid = action.dataTids[k];
+					const uint32_t idx = extData.datas[k].CBAreaIndex;
+
+					if (tid == 0)
+						continue;
+
+					if (tid == DataBoxType_CSBuffer)
+						cmdList->SetGraphicsRootShaderResourceView(RootParam_ObjectSB0 + k, csBufferViewList[idx].address);
+					else if (dataStructuredList[tid])
+						cmdList->SetGraphicsRootShaderResourceView(RootParam_ObjectSB0 + k, cbArea_DataBox[frameIdx][tid].GetGPUAddress(idx));
+					else
+						cmdList->SetGraphicsRootConstantBufferView(RootParam_ObjectCB0 + k, cbArea_DataBox[frameIdx][tid].GetGPUAddress(idx));
+				}
+
 				cmdList->DrawInstanced(3, 1, 0, 0);
 				break;
 			}
@@ -2099,9 +2241,10 @@ void D3D12Renderer::RecordSegment(ID3D12GraphicsCommandList* cmdList, DX12_Recor
 				UINT slotK[DRAWREQ_DATABOX_MAX];
 				D3D12_GPU_VIRTUAL_ADDRESS slotBase[DRAWREQ_DATABOX_MAX];
 				UINT slotStride[DRAWREQ_DATABOX_MAX];
-				UINT sbSlotK = UINT_MAX;
-				D3D12_GPU_VIRTUAL_ADDRESS sbBoxBase = 0;
-				UINT sbBoxStride = 0;
+				UINT sbCount = 0;
+				UINT sbK[DRAWREQ_DATABOX_MAX];
+				D3D12_GPU_VIRTUAL_ADDRESS sbBase[DRAWREQ_DATABOX_MAX];
+				UINT sbStride[DRAWREQ_DATABOX_MAX];
 
 				for (UINT k = 0; k < DRAWREQ_DATABOX_MAX; k++)
 				{
@@ -2111,15 +2254,19 @@ void D3D12Renderer::RecordSegment(ID3D12GraphicsCommandList* cmdList, DX12_Recor
 
 					if (tid == DataBoxType_CSBuffer)
 					{
-						sbSlotK = k;
+						sbK[sbCount] = k;
+						sbBase[sbCount] = 0;
+						sbStride[sbCount] = 0;
+						sbCount++;
 						continue;
 					}
 
 					if (dataStructuredList[tid])
 					{
-						sbSlotK = k;
-						sbBoxBase = cbArea_DataBox[frameIdx][tid].GetGPUAddress(0);
-						sbBoxStride = cbArea_DataBox[frameIdx][tid].GetStride();
+						sbK[sbCount] = k;
+						sbBase[sbCount] = cbArea_DataBox[frameIdx][tid].GetGPUAddress(0);
+						sbStride[sbCount] = cbArea_DataBox[frameIdx][tid].GetStride();
+						sbCount++;
 						continue;
 					}
 
@@ -2136,7 +2283,9 @@ void D3D12Renderer::RecordSegment(ID3D12GraphicsCommandList* cmdList, DX12_Recor
 				uint32_t prevSlotIdx[DRAWREQ_DATABOX_MAX];
 				for (UINT a = 0; a < DRAWREQ_DATABOX_MAX; a++)
 					prevSlotIdx[a] = UINT32_MAX;
-				uint32_t prevSBId = UINT32_MAX;
+				uint32_t prevSBId[DRAWREQ_DATABOX_MAX];
+				for (UINT a = 0; a < DRAWREQ_DATABOX_MAX; a++)
+					prevSBId[a] = UINT32_MAX;
 
 				const size_t drawBegin = actionHead ? 0 : segment.drawBegin;
 				const size_t drawEnd = actionTail ? sortedList.size() : segment.drawEnd;
@@ -2201,17 +2350,17 @@ void D3D12Renderer::RecordSegment(ID3D12GraphicsCommandList* cmdList, DX12_Recor
 						prevSlotIdx[a] = idx;
 					}
 
-					if (sbSlotK != UINT_MAX)
+					for (UINT a = 0; a < sbCount; a++)
 					{
-						const uint32_t sbId = draw.datas[sbSlotK].CBAreaIndex;
-						if (sbId != prevSBId)
-						{
-							if (sbBoxStride != 0)
-								cmdList->SetGraphicsRootShaderResourceView(RootParam_StructuredSB, sbBoxBase + (UINT64)sbId * sbBoxStride);
-							else
-								cmdList->SetGraphicsRootShaderResourceView(RootParam_StructuredSB, csBufferViewList[sbId].address);
-							prevSBId = sbId;
-						}
+						const uint32_t sbId = draw.datas[sbK[a]].CBAreaIndex;
+						if (sbId == prevSBId[a])
+							continue;
+
+						if (sbStride[a] != 0)
+							cmdList->SetGraphicsRootShaderResourceView(RootParam_ObjectSB0 + sbK[a], sbBase[a] + (UINT64)sbId * sbStride[a]);
+						else
+							cmdList->SetGraphicsRootShaderResourceView(RootParam_ObjectSB0 + sbK[a], csBufferViewList[sbId].address);
+						prevSBId[a] = sbId;
 					}
 
 					UINT instanceCount = 1;
@@ -2388,6 +2537,16 @@ void D3D12Renderer::RecordComputeAction(ID3D12GraphicsCommandList* cmdList, cons
 			cmdList->SetComputeRootConstantBufferView(RootParamCS_ActionCB, cbArea_DataBox[frameIdx][action.actionDataTid].GetGPUAddress(action.actionRenderData.CBAreaIndex));
 	}
 
+	const DX12_RenderDrawData& extData = layer.actionSortedRenderDataList[actionIdx][0];
+	for (UINT k = 0; k < DRAWREQ_DATABOX_MAX; k++)
+	{
+		const DataHub::DataBoxTID tid = action.dataTids[k];
+		if (tid == 0)
+			continue;
+
+		cmdList->SetComputeRootConstantBufferView(RootParamCS_ExtCB0 + k, cbArea_DataBox[frameIdx][tid].GetGPUAddress(extData.datas[k].CBAreaIndex));
+	}
+
 
 	for (size_t s = 0; s < INSTANT_SLOT_MAX; s++)
 	{
@@ -2437,6 +2596,129 @@ void D3D12Renderer::RecordComputeAction(ID3D12GraphicsCommandList* cmdList, cons
 
 
 	cmdList->Dispatch(dispatchX, dispatchY, dispatchZ);
+}
+
+
+void D3D12Renderer::CopyDynamicData(UINT frameIdx)
+{
+	using namespace DataHub;
+
+	for (const auto& pending : pendingDynamicMeshList)
+	{
+		const MeshID id = pending.first;
+		const Mesh& src = pending.second;
+		const DX12_DynamicUpload& dynamic = dynamicUploadList[meshRefList_Dynamic[id]];
+		const DX12_MeshView& view = meshViewList[id];
+
+		const void* vertexData = nullptr;
+
+		switch (src.vertexType)
+		{
+		case VertexType_Simple:	vertexData = src.verticesSimple.data();	break;
+		case VertexType_Static:	vertexData = src.verticesStatic.data();	break;
+		case VertexType_Skinned:	vertexData = src.verticesSkinned.data();	break;
+		}
+
+		BYTE* dstData = dynamic.mapped + dynamic.slotSize * frameIdx;
+		memcpy(dstData, vertexData, view.VBV.SizeInBytes);
+
+		if (!src.indices.empty())
+			memcpy(dstData + view.VBV.SizeInBytes, src.indices.data(), view.IBV.SizeInBytes);
+	}
+
+	for (const auto& pending : pendingDynamicTextureList)
+	{
+		const TexID id = pending.first;
+		const Texture& src = pending.second;
+		const DX12_DynamicUpload& dynamic = dynamicUploadList[texRefList_Dynamic[id]];
+
+		const D3D12_RESOURCE_DESC desc = textureList[id].Tex->GetDesc();
+
+		UINT64 offset = dynamic.slotSize * frameIdx;
+
+		for (UINT s = 0; s < dynamic.subCount; s++)
+		{
+			D3D12_PLACED_SUBRESOURCE_FOOTPRINT footprint;
+			UINT rowCount = 0;
+			UINT64 rowSize = 0;
+			offset = PlaceDynamicSubresource(desc, s, offset, footprint, rowCount, rowSize);
+
+			const SubresourceData& sub = src.subresources[s];
+			BYTE* dstData = dynamic.mapped + footprint.Offset;
+			const std::byte* srcData = src.rawData.data() + sub.offset;
+
+			for (UINT r = 0; r < rowCount * footprint.Footprint.Depth; r++)
+				memcpy(dstData + (size_t)footprint.Footprint.RowPitch * r, srcData + (size_t)sub.slicePitch * (r / rowCount) + (size_t)sub.rowPitch * (r % rowCount), (size_t)rowSize);
+		}
+	}
+}
+
+void D3D12Renderer::RecordDynamicCopies(ID3D12GraphicsCommandList* cmdList, UINT frameIdx)
+{
+	for (const auto& home : asyncHomeBarrierList)
+	{
+		auto homeBar = CD3DX12_RESOURCE_BARRIER::Transition(home.first.Get(), D3D12_RESOURCE_STATE_COMMON, home.second);
+		cmdList->ResourceBarrier(1, &homeBar);
+	}
+
+	for (const auto& pending : pendingDynamicMeshList)
+	{
+		const MeshID id = pending.first;
+		const DX12_DynamicUpload& dynamic = dynamicUploadList[meshRefList_Dynamic[id]];
+		const DX12_MeshView& view = meshViewList[id];
+		ID3D12Resource* dstVB = meshList[id].VB.Get();
+		ID3D12Resource* dstIB = meshList[id].IB.Get();
+
+		const UINT64 offset = dynamic.slotSize * frameIdx;
+
+		auto vbBeginBar = CD3DX12_RESOURCE_BARRIER::Transition(dstVB, D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER, D3D12_RESOURCE_STATE_COPY_DEST);
+		cmdList->ResourceBarrier(1, &vbBeginBar);
+
+		cmdList->CopyBufferRegion(dstVB, 0, dynamic.Upload.Get(), offset, view.VBV.SizeInBytes);
+
+		auto vbEndBar = CD3DX12_RESOURCE_BARRIER::Transition(dstVB, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER);
+		cmdList->ResourceBarrier(1, &vbEndBar);
+
+		if (pending.second.indices.empty())
+			continue;
+
+		auto ibBeginBar = CD3DX12_RESOURCE_BARRIER::Transition(dstIB, D3D12_RESOURCE_STATE_INDEX_BUFFER, D3D12_RESOURCE_STATE_COPY_DEST);
+		cmdList->ResourceBarrier(1, &ibBeginBar);
+
+		cmdList->CopyBufferRegion(dstIB, 0, dynamic.Upload.Get(), offset + view.VBV.SizeInBytes, view.IBV.SizeInBytes);
+
+		auto ibEndBar = CD3DX12_RESOURCE_BARRIER::Transition(dstIB, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_INDEX_BUFFER);
+		cmdList->ResourceBarrier(1, &ibEndBar);
+	}
+
+	for (const auto& pending : pendingDynamicTextureList)
+	{
+		const TexID id = pending.first;
+		const DX12_DynamicUpload& dynamic = dynamicUploadList[texRefList_Dynamic[id]];
+		ID3D12Resource* dstTex = textureList[id].Tex.Get();
+
+		const D3D12_RESOURCE_DESC desc = dstTex->GetDesc();
+
+		auto dynamicBeginBar = CD3DX12_RESOURCE_BARRIER::Transition(dstTex, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_COPY_DEST);
+		cmdList->ResourceBarrier(1, &dynamicBeginBar);
+
+		UINT64 offset = dynamic.slotSize * frameIdx;
+
+		for (UINT s = 0; s < dynamic.subCount; s++)
+		{
+			D3D12_PLACED_SUBRESOURCE_FOOTPRINT footprint;
+			UINT rowCount = 0;
+			UINT64 rowSize = 0;
+			offset = PlaceDynamicSubresource(desc, s, offset, footprint, rowCount, rowSize);
+
+			const CD3DX12_TEXTURE_COPY_LOCATION copyDst(dstTex, s);
+			const CD3DX12_TEXTURE_COPY_LOCATION copySrc(dynamic.Upload.Get(), footprint);
+			cmdList->CopyTextureRegion(&copyDst, 0, 0, 0, &copySrc, nullptr);
+		}
+
+		auto dynamicEndBar = CD3DX12_RESOURCE_BARRIER::Transition(dstTex, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+		cmdList->ResourceBarrier(1, &dynamicEndBar);
+	}
 }
 
 #pragma endregion

@@ -6,14 +6,18 @@
 #include "Component/AudioListenerComponent.h"
 #include "Component/BoxColliderComponent.h"
 #include "Component/CameraComponent.h"
+#include "Component/CapsuleColliderComponent.h"
+#include "Component/ColliderComponent.h"
 #include "Component/Component.h"
 #include "Component/DirectionalLightComponent.h"
 #include "Component/ExponentialHeightFogComponent.h"
 #include "Component/GravityComponent.h"
 #include "Component/InputComponent.h"
+#include "Component/KinematicCapsuleComponent.h"
 #include "Component/LightComponent.h"
 #include "Component/PointLightComponent.h"
 #include "Component/PrefabInstanceComponent.h"
+#include "Component/ReflectionCaptureComponent.h"
 #include "Component/RigidBodyComponent.h"
 #include "Component/SceneCapture2DComponent.h"
 #include "Component/SkinComponent.h"
@@ -29,11 +33,14 @@
 #include "Renderer/Material.h"
 #include "Texture/Texture2D.h"
 #include "Texture/TextureCube.h"
+#include "Core/Log.h"
+#include "Physics/CollisionProfile.h"
 
 #include <array>
 #include <cfloat>
 #include <cstddef>
 #include <cstdint>
+#include <format>
 #include <memory>
 
 // 속성 표가 담을 수 있는 int로 컴포넌트 값을 바꿔 읽고 쓰는 함수들이다.
@@ -67,6 +74,91 @@ namespace
 		return true;
 	}
 
+	/** 콜라이더의 프리셋 이름을 읽는다. 채널이나 응답을 직접 고쳤으면 Custom이다. */
+	std::string GetColliderPreset(const ColliderComponent& collider)
+	{
+		return std::string(collider.GetCollisionPresetName());
+	}
+
+	/**
+	 * 프리셋 이름을 쓴다. Custom이면 값은 customCollision이 채우므로 그대로 둔다.
+	 * 없는 프리셋이면 경고하고 채널 WorldStatic과 모든 칸의 채널 기본 응답으로 된 Custom으로 바꾼다.
+	 */
+	bool SetColliderPreset(ColliderComponent& collider, const std::string& name)
+	{
+		if (name == CustomCollisionPresetName) { return true; }
+		if (collider.SetCollisionPreset(name)) { return true; }
+
+		Log::Write(LogLevel::Warning, "Collision", std::format("Collision preset {} is not found, using Custom", name));
+		collider.SetCustomCollision(CollisionChannel::WorldStatic, {});
+		return true;
+	}
+
+	/**
+	 * Custom이면 [채널, 칸, 응답, 칸, 응답, ...]으로 읽고, 프리셋을 쓰면 빈 목록이다.
+	 * 칸과 응답 짝은 채널 기본 응답과 다른 칸만 담는다. 값은 CollisionChannel과 CollisionResponse의 번호다.
+	 */
+	std::vector<int> GetColliderCustomCollision(const ColliderComponent& collider)
+	{
+		if (collider.GetCollisionPresetName() != CustomCollisionPresetName) { return {}; }
+
+		const CollisionProfile& profile = CollisionProfile::Get();
+		std::vector<int> values{ static_cast<int>(collider.GetCollisionChannel()) };
+		for (std::size_t index = 0; index < MaxCollisionChannelCount; ++index)
+		{
+			const CollisionChannel channel = static_cast<CollisionChannel>(index);
+			if (!profile.IsChannelDefined(channel)) { continue; }
+
+			const CollisionResponse response = collider.GetResponseToChannel(channel);
+			if (response == profile.GetDefaultResponse(channel)) { continue; }
+
+			values.push_back(static_cast<int>(index));
+			values.push_back(static_cast<int>(response));
+		}
+		return values;
+	}
+
+	/**
+	 * GetColliderCustomCollision의 목록을 쓴다. 빈 목록이면 프리셋을 쓰는 콜라이더라 아무것도 하지 않는다.
+	 * 정의되지 않은 채널은 경고하고 WorldStatic을, 정의되지 않은 칸의 응답은 경고하고 건너뛴다.
+	 * 짝이 맞지 않거나 칸 번호나 응답이 범위 밖이면 거부한다.
+	 */
+	bool SetColliderCustomCollision(ColliderComponent& collider, const std::vector<int>& values)
+	{
+		if (values.empty()) { return true; }
+		if (values.size() % 2 == 0) { return false; }
+
+		// 1바이트 열거형으로 바꾸면 256 이상의 값이 유효한 번호로 잘리므로 먼저 범위를 본다.
+		auto isChannelIndex = [](int value) { return value >= 0 && value < static_cast<int>(MaxCollisionChannelCount); };
+		auto isResponse = [](int value) { return value >= 0 && value <= static_cast<int>(CollisionResponse::Block); };
+
+		const CollisionProfile& profile = CollisionProfile::Get();
+		if (!isChannelIndex(values[0])) { return false; }
+		CollisionChannel channel = static_cast<CollisionChannel>(values[0]);
+		if (!profile.IsChannelDefined(channel))
+		{
+			Log::Write(LogLevel::Warning, "Collision", std::format("Collision channel {} is not defined, using WorldStatic", values[0]));
+			channel = CollisionChannel::WorldStatic;
+		}
+
+		std::vector<ChannelResponse> customResponses;
+		for (std::size_t index = 1; index < values.size(); index += 2)
+		{
+			if (!isChannelIndex(values[index]) || !isResponse(values[index + 1])) { return false; }
+
+			const CollisionChannel responseChannel = static_cast<CollisionChannel>(values[index]);
+			if (!profile.IsChannelDefined(responseChannel))
+			{
+				Log::Write(LogLevel::Warning, "Collision", std::format("Response to undefined collision channel {} is ignored", values[index]));
+				continue;
+			}
+			customResponses.push_back({ responseChannel, static_cast<CollisionResponse>(values[index + 1]) });
+		}
+
+		collider.SetCustomCollision(channel, customResponses);
+		return true;
+	}
+
 	/** 캡처 해상도를 int로 읽는다. 상한이 4096이라 int 범위를 넘지 않는다. */
 	int GetCaptureWidth(const SceneCapture2DComponent& capture)
 	{
@@ -92,14 +184,14 @@ namespace
 
 bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 {
-	if (registry.Register<TransformComponent, Component>("TransformComponent") == nullptr) { return false; }
+	if (registry.Register<TransformComponent, Component>("TransformComponent", { .description = "부모 기준(부모가 없으면 월드) 위치, 회전, 크기를 정한다." }) == nullptr) { return false; }
 	if (!registry.AddField<TransformComponent>("position", &TransformComponent::GetPosition, &TransformComponent::SetPosition, { .dragSpeed = 1.0f })) { return false; }
 	// 저장과 Play 복제는 내부 값인 쿼터니언을 그대로 옮기고, Inspector는 오일러 각으로 편집한다. 각도를 거쳐 저장하면 변환 오차가 생긴다.
 	if (!registry.AddField<TransformComponent>("rotationQuaternion", &TransformComponent::GetRotationQuaternion, &TransformComponent::SetRotationQuaternion, { .visibility = ComponentFieldVisibility::Hidden })) { return false; }
 	if (!registry.AddField<TransformComponent>("rotation", &TransformComponent::GetRotation, &TransformComponent::SetRotation, { .dragSpeed = 0.5f }, true)) { return false; }
 	if (!registry.AddField<TransformComponent>("scale", &TransformComponent::GetScale, &TransformComponent::SetScale, { .dragSpeed = 0.01f })) { return false; }
 
-	if (registry.Register<CameraComponent, Component>("CameraComponent") == nullptr) { return false; }
+	if (registry.Register<CameraComponent, Component>("CameraComponent", { .description = "원근 또는 직교 카메라 설정을 담는다. 위치와 회전은 같은 객체의 TransformComponent를 따른다." }) == nullptr) { return false; }
 	if (!registry.AddField<CameraComponent>("verticalFovDegrees", &CameraComponent::GetVerticalFovDegrees, &CameraComponent::SetVerticalFovDegrees, { .displayName = "Vertical FOV (deg)", .dragSpeed = 0.5f, .minValue = 1.0f, .maxValue = 179.0f })) { return false; }
 	if (!registry.AddField<CameraComponent>("orthographicHeight", &CameraComponent::GetOrthographicHeight, &CameraComponent::SetOrthographicHeight, { .displayName = "Orthographic Height (cm)", .dragSpeed = 10.0f, .minValue = 1.0f, .maxValue = FLT_MAX })) { return false; }
 	// near와 far는 0 < near < far를 함께 검사하므로, 저장과 Play 복제는 한 번에 쓰는 clipDistances로 하고 Inspector는 near와 far를 따로 편집한다.
@@ -113,15 +205,15 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	if (!registry.AddField<CameraComponent>("postProcessShaderPath", &CameraComponent::GetPostProcessShaderPath, &CameraComponent::SetPostProcessShaderPath, { .displayName = "Post Process Shader" })) { return false; }
 	if (!registry.AddField<CameraComponent>("postProcessParameters", &CameraComponent::GetPostProcessParameters, &CameraComponent::SetPostProcessParameters, { .displayName = "Post Process Parameters", .canResize = true })) { return false; }
 
-	if (registry.Register<SceneCapture2DComponent, Component>("SceneCapture2DComponent") == nullptr) { return false; }
+	if (registry.Register<SceneCapture2DComponent, Component>("SceneCapture2DComponent", { .description = "같은 객체의 CameraComponent 시점으로 장면을 렌더 타깃에 그린다. CameraComponent가 함께 있어야 한다." }) == nullptr) { return false; }
 	if (!registry.AddField<SceneCapture2DComponent>("width", &GetCaptureWidth, &SetCaptureWidth, { .displayName = "Width (px)", .dragSpeed = 1.0f, .minValue = 1.0f, .maxValue = 4096.0f })) { return false; }
 	if (!registry.AddField<SceneCapture2DComponent>("height", &GetCaptureHeight, &SetCaptureHeight, { .displayName = "Height (px)", .dragSpeed = 1.0f, .minValue = 1.0f, .maxValue = 4096.0f })) { return false; }
 
-	if (registry.Register<StaticMeshComponent, Component>("StaticMeshComponent") == nullptr) { return false; }
+	if (registry.Register<StaticMeshComponent, Component>("StaticMeshComponent", { .description = "메시를 그린다. 재질을 덮어쓰지 않으면 메시에 지정된 재질을 쓴다." }) == nullptr) { return false; }
 	if (!registry.AddField<StaticMeshComponent>("mesh", &StaticMeshComponent::GetStaticMesh, &StaticMeshComponent::SetStaticMesh)) { return false; }
 	if (!registry.AddField<StaticMeshComponent>("material", &StaticMeshComponent::GetMaterial, &StaticMeshComponent::SetMaterial)) { return false; }
 
-	if (registry.Register<SkyboxComponent, Component>("SkyboxComponent") == nullptr) { return false; }
+	if (registry.Register<SkyboxComponent, Component>("SkyboxComponent", { .description = "World 배경으로 쓸 큐브 에셋 또는 큐브맵 6면을 지정한다." }) == nullptr) { return false; }
 	if (!registry.AddField<SkyboxComponent>("enabled", &SkyboxComponent::IsEnabled, &SkyboxComponent::SetEnabled)) { return false; }
 	// 지정하면 아래 6면보다 우선한다.
 	if (!registry.AddField<SkyboxComponent>("cubemap", &SkyboxComponent::GetCubemap, &SkyboxComponent::SetCubemap)) { return false; }
@@ -141,12 +233,18 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 		if (!added) { return false; }
 	}
 
-	if (registry.Register<SkyLightComponent, Component>("SkyLightComponent") == nullptr) { return false; }
+	if (registry.Register<SkyLightComponent, Component>("SkyLightComponent", { .description = "환경 큐브로 장면 전체의 하늘빛 반사와 확산(IBL)을 정한다. World에서 켜진 첫 컴포넌트만 쓴다." }) == nullptr) { return false; }
 	if (!registry.AddField<SkyLightComponent>("enabled", &SkyLightComponent::IsEnabled, &SkyLightComponent::SetEnabled)) { return false; }
 	if (!registry.AddField<SkyLightComponent>("cubemap", &SkyLightComponent::GetCubemap, &SkyLightComponent::SetCubemap)) { return false; }
 	if (!registry.AddField<SkyLightComponent>("intensity", &SkyLightComponent::GetIntensity, &SkyLightComponent::SetIntensity, { .dragSpeed = 0.05f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
 
-	if (registry.Register<ExponentialHeightFogComponent, Component>("ExponentialHeightFogComponent") == nullptr) { return false; }
+	if (registry.Register<ReflectionCaptureComponent, Component>("ReflectionCaptureComponent", { .description = "상자 범위 안에서만 쓰는 반사와 확산(IBL)을 정한다. 범위 밖은 SkyLightComponent를 쓴다." }) == nullptr) { return false; }
+	if (!registry.AddField<ReflectionCaptureComponent>("enabled", &ReflectionCaptureComponent::IsEnabled, &ReflectionCaptureComponent::SetEnabled)) { return false; }
+	if (!registry.AddField<ReflectionCaptureComponent>("cubemap", &ReflectionCaptureComponent::GetCubemap, &ReflectionCaptureComponent::SetCubemap)) { return false; }
+	if (!registry.AddField<ReflectionCaptureComponent>("intensity", &ReflectionCaptureComponent::GetIntensity, &ReflectionCaptureComponent::SetIntensity, { .dragSpeed = 0.05f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
+	if (!registry.AddField<ReflectionCaptureComponent>("boxHalfExtents", &ReflectionCaptureComponent::GetBoxHalfExtents, &ReflectionCaptureComponent::SetBoxHalfExtents, { .displayName = "Box Half Extents (cm)", .dragSpeed = 1.0f })) { return false; }
+
+	if (registry.Register<ExponentialHeightFogComponent, Component>("ExponentialHeightFogComponent", { .description = "높이가 올라갈수록 옅어지는 안개를 장면에 깐다. World에서 켜진 첫 컴포넌트만 쓴다." }) == nullptr) { return false; }
 	if (!registry.AddField<ExponentialHeightFogComponent>("enabled", &ExponentialHeightFogComponent::IsEnabled, &ExponentialHeightFogComponent::SetEnabled)) { return false; }
 	if (!registry.AddField<ExponentialHeightFogComponent>("color", &ExponentialHeightFogComponent::GetColor, &ExponentialHeightFogComponent::SetColor, { .isColor = true })) { return false; }
 	if (!registry.AddField<ExponentialHeightFogComponent>("density", &ExponentialHeightFogComponent::GetDensity, &ExponentialHeightFogComponent::SetDensity, { .dragSpeed = 0.001f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
@@ -157,7 +255,7 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	if (!registry.AddField<ExponentialHeightFogComponent>("cutoffDistance", &ExponentialHeightFogComponent::GetCutoffDistance, &ExponentialHeightFogComponent::SetCutoffDistance, { .displayName = "Cutoff Distance (cm)", .dragSpeed = 10.0f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
 	if (!registry.AddField<ExponentialHeightFogComponent>("maxOpacity", &ExponentialHeightFogComponent::GetMaxOpacity, &ExponentialHeightFogComponent::SetMaxOpacity, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 1.0f })) { return false; }
 
-	if (registry.Register<AnimationComponent, Component>("AnimationComponent") == nullptr) { return false; }
+	if (registry.Register<AnimationComponent, Component>("AnimationComponent", { .description = "클립 하나를 재생해 노드 객체의 Transform을 움직인다. 붙이기만 해서는 재생되지 않는다." }) == nullptr) { return false; }
 	// 노드 배치표와 클립을 가진 모델이다. 원래 자세는 이 모델에서 계산하므로 따로 저장하지 않는다.
 	if (!registry.AddField<AnimationComponent>("model", &AnimationComponent::GetModel, &AnimationComponent::SetModel)) { return false; }
 	// 클립 노드 번호 순서의 노드 Transform 목록이다. 객체로 만들지 않은 뼈 노드는 가리키지 않는 원소다. 길이는 모델의 노드 수와 같다.
@@ -166,14 +264,14 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	if (registry.Register<AudioComponent, Component>("AudioComponent") == nullptr) { return false; }
 	if (registry.Register<AudioListenerComponent, Component>("AudioListenerComponent") == nullptr) { return false; }
 
-	if (registry.Register<SkinComponent, Component>("SkinComponent") == nullptr) { return false; }
+	if (registry.Register<SkinComponent, Component>("SkinComponent", { .description = "같은 객체의 StaticMeshComponent가 그리는 스킨 메시를 뼈 포즈에 맞춰 휘게 한다." }) == nullptr) { return false; }
 	if (!registry.AddField<SkinComponent>("model", &SkinComponent::GetModel, &SkinComponent::SetModel)) { return false; }
 	// 프리팹 구조로 정해지는 번호라 Inspector에서는 읽기 전용이다. Play 복제와 저장은 set으로 그대로 옮긴다.
 	if (!registry.AddField<SkinComponent>("nodeIndex", &GetSkinNodeIndex, &SetSkinNodeIndex, { .visibility = ComponentFieldVisibility::ReadOnly })) { return false; }
 	if (!registry.AddField<SkinComponent>("animation", &SkinComponent::GetAnimation, &SkinComponent::SetAnimation)) { return false; }
 	if (registry.Register<InputComponent, Component>("InputComponent") == nullptr) { return false; }
 
-	if (registry.Register<GravityComponent, Component>("GravityComponent") == nullptr) { return false; }
+	if (registry.Register<GravityComponent, Component>("GravityComponent", { .description = "부모가 없는 객체를 자유낙하시킨다." }) == nullptr) { return false; }
 	if (!registry.AddField<GravityComponent>("gravityEnabled", &GravityComponent::IsGravityEnabled, &GravityComponent::SetGravityEnabled)) { return false; }
 
 	// 인스턴스 루트 표시는 Prefab 배치가 붙인다. 직접 붙이면 경로 없는 인스턴스가 되어 저장이 실패하고,
@@ -182,12 +280,29 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	// 인스턴스 루트의 원본 Prefab 경로다. 저장할 때 인스턴스를 다시 접는 데 쓰므로 편집 창에서는 읽기만 한다.
 	if (!registry.AddField<PrefabInstanceComponent>("prefabPath", &PrefabInstanceComponent::GetPrefabPath, &PrefabInstanceComponent::SetPrefabPath, { .displayName = "Prefab", .visibility = ComponentFieldVisibility::ReadOnly })) { return false; }
 
-	if (registry.Register<BoxColliderComponent, Component>("BoxColliderComponent") == nullptr) { return false; }
+	// 콜라이더 모양들은 부모 정보를 찾으므로 ColliderComponent를 먼저 등록한다. 충돌 설정 속성은 ColliderComponent에만 등록한다.
+	if (registry.Register<ColliderComponent, Component>("ColliderComponent") == nullptr) { return false; }
+	// 프리셋을 쓰면 이름과 빈 목록, Custom이면 Custom과 채널 및 다른 칸 목록을 저장한다. 두 setter는 서로의 값에 기대지 않아 읽는 순서와 상관없다.
+	// Inspector는 콜라이더 전용 구역에서 드롭다운으로 편집하므로 속성 표에서는 숨긴다.
+	if (!registry.AddField<ColliderComponent>("collisionPreset", &GetColliderPreset, &SetColliderPreset, { .displayName = "Collision Preset", .visibility = ComponentFieldVisibility::Hidden })) { return false; }
+	if (!registry.AddField<ColliderComponent>("customCollision", &GetColliderCustomCollision, &SetColliderCustomCollision, { .displayName = "Custom Collision", .visibility = ComponentFieldVisibility::Hidden })) { return false; }
+
+	if (registry.Register<BoxColliderComponent, ColliderComponent>("BoxColliderComponent", { .description = "객체 원점 기준의 박스 모양 콜라이더다. 충돌 채널, 응답, 겹침 알림을 정한다." }) == nullptr) { return false; }
 	// 객체 원점 기준의 박스 중심과 반크기다. 반크기는 setter가 양수만 받는다.
 	if (!registry.AddField<BoxColliderComponent>("localCenter", &BoxColliderComponent::GetLocalCenter, &BoxColliderComponent::SetLocalCenter, { .displayName = "Center (cm)", .dragSpeed = 1.0f })) { return false; }
 	if (!registry.AddField<BoxColliderComponent>("localHalfExtents", &BoxColliderComponent::GetLocalHalfExtents, &BoxColliderComponent::SetLocalHalfExtents, { .displayName = "Half Extents (cm)", .dragSpeed = 1.0f, .minValue = 0.1f, .maxValue = FLT_MAX })) { return false; }
 
-	if (registry.Register<RigidBodyComponent, Component>("RigidBodyComponent") == nullptr) { return false; }
+	if (registry.Register<CapsuleColliderComponent, ColliderComponent>("CapsuleColliderComponent") == nullptr) { return false; }
+	// 반지름과 중심에서 끝까지(반구 포함)의 거리다. setter가 서로의 값을 고치지 않아 읽는 순서와 상관없다.
+	if (!registry.AddField<CapsuleColliderComponent>("radius", &CapsuleColliderComponent::GetRadius, &CapsuleColliderComponent::SetRadius, { .displayName = "Radius (cm)", .dragSpeed = 1.0f, .minValue = 0.1f, .maxValue = FLT_MAX })) { return false; }
+	if (!registry.AddField<CapsuleColliderComponent>("halfHeight", &CapsuleColliderComponent::GetHalfHeight, &CapsuleColliderComponent::SetHalfHeight, { .displayName = "Half Height (cm)", .dragSpeed = 1.0f, .minValue = 0.1f, .maxValue = FLT_MAX })) { return false; }
+
+	if (registry.Register<KinematicCapsuleComponent, CapsuleColliderComponent>("KinematicCapsuleComponent", { .description = "코드가 Move로 옮기고 벽과 바닥에 막히는 캡슐 콜라이더다. 중력은 호출하는 쪽이 속도에 넣는다." }) == nullptr) { return false; }
+	if (!registry.AddField<KinematicCapsuleComponent>("maxSlopeAngle", &KinematicCapsuleComponent::GetMaxSlopeAngle, &KinematicCapsuleComponent::SetMaxSlopeAngle, { .displayName = "Max Slope Angle (deg)", .dragSpeed = 0.5f, .minValue = 0.0f, .maxValue = 90.0f })) { return false; }
+	if (!registry.AddField<KinematicCapsuleComponent>("maxStepHeight", &KinematicCapsuleComponent::GetMaxStepHeight, &KinematicCapsuleComponent::SetMaxStepHeight, { .displayName = "Max Step Height (cm)", .dragSpeed = 1.0f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
+	if (!registry.AddField<KinematicCapsuleComponent>("stickToFloorDistance", &KinematicCapsuleComponent::GetStickToFloorDistance, &KinematicCapsuleComponent::SetStickToFloorDistance, { .displayName = "Stick To Floor Distance (cm)", .dragSpeed = 1.0f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
+
+	if (registry.Register<RigidBodyComponent, Component>("RigidBodyComponent", { .description = "같은 객체의 콜라이더를 동적 바디로 물리 시뮬레이션한다. 콜라이더가 함께 있어야 한다." }) == nullptr) { return false; }
 	if (!registry.AddField<RigidBodyComponent>("simulatePhysics", &RigidBodyComponent::IsSimulatingPhysics, &RigidBodyComponent::SetSimulatePhysics, { .displayName = "Simulate Physics" })) { return false; }
 
 	// 조명 4종은 부모 정보를 찾으므로 LightComponent를 먼저 등록한다. 공통 속성은 LightComponent에만 등록한다.
@@ -196,16 +311,16 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	if (!registry.AddField<LightComponent>("intensity", &LightComponent::GetIntensity, &LightComponent::SetIntensity, { .dragSpeed = 0.05f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
 	if (!registry.AddField<LightComponent>("enabled", &LightComponent::IsEnabled, &LightComponent::SetEnabled)) { return false; }
 
-	if (registry.Register<DirectionalLightComponent, LightComponent>("DirectionalLightComponent") == nullptr) { return false; }
+	if (registry.Register<DirectionalLightComponent, LightComponent>("DirectionalLightComponent", { .description = "객체의 전방 방향으로 장면 전체를 비추는 평행광이다. World에서 켜진 첫 컴포넌트만 쓴다." }) == nullptr) { return false; }
 
-	if (registry.Register<PointLightComponent, LightComponent>("PointLightComponent") == nullptr) { return false; }
+	if (registry.Register<PointLightComponent, LightComponent>("PointLightComponent", { .description = "객체 위치에서 사방으로 비추는 조명이다. 범위(cm)까지만 닿는다." }) == nullptr) { return false; }
 	if (!registry.AddField<PointLightComponent>("rangeCm", &PointLightComponent::GetRange, &PointLightComponent::SetRange, { .displayName = "Range (cm)", .dragSpeed = 10.0f, .minValue = 1.0f, .maxValue = FLT_MAX })) { return false; }
 
-	if (registry.Register<SpotLightComponent, LightComponent>("SpotLightComponent") == nullptr) { return false; }
+	if (registry.Register<SpotLightComponent, LightComponent>("SpotLightComponent", { .description = "객체 위치에서 전방으로 원뿔 모양으로 비추는 조명이다." }) == nullptr) { return false; }
 	if (!registry.AddField<SpotLightComponent>("rangeCm", &SpotLightComponent::GetRange, &SpotLightComponent::SetRange, { .displayName = "Range (cm)", .dragSpeed = 10.0f, .minValue = 1.0f, .maxValue = FLT_MAX })) { return false; }
 	if (!registry.AddField<SpotLightComponent>("outerConeAngleDegrees", &SpotLightComponent::GetOuterConeAngleDegrees, &SpotLightComponent::SetOuterConeAngleDegrees, { .displayName = "Outer Cone Angle (deg)", .dragSpeed = 0.5f, .minValue = 0.1f, .maxValue = 90.0f })) { return false; }
 
-	if (registry.Register<AmbientLightComponent, LightComponent>("AmbientLightComponent") == nullptr) { return false; }
+	if (registry.Register<AmbientLightComponent, LightComponent>("AmbientLightComponent", { .description = "장면 전체에 방향 없는 주변광 색을 정한다. World에서 켜진 첫 컴포넌트만 쓰며, SkyLightComponent와 함께 켜면 주변광이 두 번 더해진다." }) == nullptr) { return false; }
 
 	return true;
 }

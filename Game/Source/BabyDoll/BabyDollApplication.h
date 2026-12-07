@@ -12,12 +12,14 @@
 #include "BabyDollAudioSystem.h"
 #include "CharacterContent.h"
 #include "ContextWorld.h"
+#include "LevelScenario.h"
 
 #include "IApplication.h"
 #include "ObjectID.h"
 #include "Renderer/SceneRenderRequest.h"
 
 #include <array>
+#include <filesystem>
 #include <memory>
 #include <optional>
 #include <string>
@@ -40,24 +42,32 @@ class SpotLightComponent;
 class AmbientLightComponent;
 class DirectionalLightComponent;
 class Model;
+class StaticMesh;
 class VoxelDollComponent;
 class TraversalComponent;
 class HandInventoryComponent;
 class ObjectSoundComponent;
 class StitchVisualComponent;
 class CheckpointWriter;
-struct ContentSceneEditor;
+struct ContentSceneState;
+struct ContentGameplayBinding;
+struct ImGuiViewport;
 struct BabyDollOnline;
 struct BabyDollOnlineLaunch;
 struct OnlineTick;
 struct OnlineEvent;
+namespace ScenarioPresentation { struct Goal; }
+
+struct BabyDollV4;
 
 struct ContentGameplaySnapshot
 {
-    std::string id;
-    bool acquired=false;
-    DoorState door;
-    HideTableSnapshot hiding;
+				std::string id;
+				bool acquired=false;
+	bool destroyed = false;
+	Vector3 worldPosition;
+				DoorState door;
+				HideTableSnapshot hiding;
 	Vector3 lurePosition;
 	Vector3 lureDirection;
 	float lureRemaining = 0.0f;
@@ -78,6 +88,8 @@ struct PrototypeCheckpoint
 	std::uint64_t soundSequence = 0;
 	std::string contentRevision;
 	std::string checkpointID;
+	std::string v4State;
+	std::string scenarioState;
 	float facingYaw = 0.0f;
 	std::vector<ContentGameplaySnapshot> gameplay;
 };
@@ -85,11 +97,18 @@ struct PrototypeCheckpoint
 /** 조립과 실행 순서만 담당한다. 컴포넌트는 World 소유이며 이 앱이 World보다 먼저 참조를 비운다. */
 class BabyDollApplication final : public IApplication
 {
-	friend struct ContentSceneIntegrationTests;
+	friend class PrototypeMapComponent;
+	friend struct PrototypeMapTests;
+	friend struct LevelScenarioTests;
+	friend struct LevelScenarioFlowTests;
+	friend struct LevelScenarioReviewTests;
+	friend struct LevelScenarioGuideTests;
+	friend struct TriggerAuthoringTests;
+	friend struct HidingAuthoringTests;
 public:
 	// 게임 규칙의 고정 시뮬레이션 간격이다. 온라인 두 PC도 이 틱 단위로 맞춘다.
 	static constexpr float SimulationStep = 1.0f / 120.0f;
-	explicit BabyDollApplication(bool openEditor = false);
+	BabyDollApplication();
 	~BabyDollApplication() override;
 	bool UsesGui() const noexcept override { return true; }
 	bool OnInitialize(Engine& inEngine) override;
@@ -102,6 +121,15 @@ public:
 
 private:
 	// 온라인 협동(LAN). BabyDollOnline.cpp에 구현한다. online이 없으면 기존 로컬 플레이 그대로다.
+	void ApplyConfiguredOnlineLaunch();
+	void SendV4OnlineState();
+	std::vector<std::uint8_t> CaptureScenarioOnline() const;
+	bool ApplyScenarioOnline(const std::vector<std::uint8_t>& bytes, std::uint64_t hash);
+	std::vector<std::uint8_t> CaptureV4OnlineCore() const;
+	bool ApplyV4OnlineState(const std::vector<std::uint8_t>& state, std::uint64_t expectedHash);
+	void RunV4OnlineScenario();
+	void ObserveV4OnlineState();
+	void PlayReplicatedCue(const std::string& cue, const Vector3& position, float volume = 1, const std::string& wav = {});
 	bool OnlineActive() const;
 	bool OnlineGuest() const;
 	bool OnlineAutoTest() const;
@@ -116,8 +144,7 @@ private:
 	void RunOnlineTick(const OnlineTick& tick);
 	void StartOnlineRun();
 	void SetOnlineCaptured(bool value);
-	std::uint64_t OnlineStateHash() const;
-	void DrawOnlinePanel();
+	void DrawOnlinePanelContents();
 	void DrawOnlineOverlay();
 	void FinishOnlineAutoTest(const char* reason);
 	std::unique_ptr<BabyDollOnline> online;
@@ -148,38 +175,41 @@ private:
 	int FindObjectiveInteraction() const;
 	void Simulate(const PrototypeCommand& command, float deltaTime);
 	void Present(float deltaTime);
-	void Interact();
+	void Interact(int selected = -1);
+	bool IsOccupiedTableBeingSmashed() const;
 	void LeaveTable(bool forced);
 	void ApplyTableVisuals();
 	void DrawHud();
-	void DrawPanel();
+	void DrawHidingExits();
+	void DrawPanelContents();
+	void DrawDiagnosticsContents();
 	void DrawRearView();
 	int FindInteraction() const;
 
 private:
 	void InitializeContentScene();
 	void RegisterContentObjects(const std::vector<ObjectID>& before);
-	void RebuildContentPreview();
 	bool ApplyContentScene();
-	void DrawContentEditor();
-	bool RequestContentPlay();
 	void UpdateContentAudio();
 	void StopContentAudio();
 	void CheckContentCheckpoints();
-    void BuildContentGameplay();
-    bool UseContentGameplay(int hand);
+				void BuildContentGameplay();
+				bool UseContentGameplay(int hand, int selected = -1);
 	int FindContentGameplayInteraction() const;
-    void StepContentGameplay(float dt);
-    void ResetContentGameplay();
-    std::vector<ContentGameplaySnapshot> CaptureContentGameplay() const;
-    void RestoreContentGameplay(const std::vector<ContentGameplaySnapshot>& states);
+				void StepContentGameplay(float dt);
+				void ResetContentGameplay();
+				std::vector<ContentGameplaySnapshot> CaptureContentGameplay() const;
+				void RestoreContentGameplay(const std::vector<ContentGameplaySnapshot>& states);
 	bool ValidateContentPlay(std::string& error,bool requirePlayer=true) const;
 	std::string CheckpointPath() const;
-	std::unique_ptr<ContentSceneEditor> contentEditor;
+	ContentSceneState* contentScene = nullptr;
+	std::unique_ptr<ContentSceneState> nativeScene;
+	std::string nativeNetworkIdentity;
+	std::array<float, 4> nativeUiRect{};
+	const ImGuiViewport* HudViewport() const;
 	std::vector<ObjectID> authoringRoots;
 	std::vector<ObjectID> contentBuildObjects;
 	bool collectingContent = false;
-	bool openContentEditor = false;
 	Vector3 playerStart{0.0f,0.0f,-1100.0f};
 	Vector3 monsterStart{0.0f,0.0f,850.0f};
 	float playerStartYaw = 0.0f;
@@ -192,13 +222,54 @@ private:
 	std::vector<bool> deletedLamps;
 	Engine* engine = nullptr;
 	ContextWorld world;
-	// 엔진이 소유하는 칸과 뷰포트다. 같은 엔진에 한 번만 만든다. 편집 미리보기 칸은 contentEditor->preview가 쓴다.
-	Engine* viewportEngine = nullptr;
-	WorldContext* mainWorldContext = nullptr;
-	WorldContext* previewWorldContext = nullptr;
-	void EnsureEngineViewports(Engine& inEngine);
-	friend class BabyDollViewport;
 	PrototypeConfig config;
+	std::unique_ptr<BabyDollV4> v4;
+	bool levelScenarioEnabled = false;
+	std::unique_ptr<LevelScenario> levelScenario;
+ struct ScenarioVisualEntry {
+   std::vector<std::pair<ObjectID,std::shared_ptr<const StaticMesh>>> meshes;
+   bool visible=true;
+ };
+ std::map<std::string,ScenarioVisualEntry> scenarioVisualCache;
+ void CacheScenarioVisuals();
+ void ReleaseScenarioUi();
+ void DrawScenarioMenu();
+ void DrawScenarioGuide(int caption, bool single);
+ void DrawScenarioGuideControls();
+ void ResumeScenarioGuide();
+ ScenarioPresentation::Goal CurrentScenarioGoal();
+ // Presentation/practice only: deliberately excluded from checkpoints and LAN.
+ bool scenarioHints = true, scenarioMoreControls = false;
+ bool scenarioDeveloper = false, scenarioPracticeError = false;
+ int scenarioPracticeLast = -1, scenarioPracticeSteps = 0;
+ std::string scenarioGuideGoal;
+ float scenarioGuideChanged = -100, scenarioLastMoved = 0;
+ Vector3 scenarioGuidePosition;
+
+	GameObject* scenarioAssistVisual = nullptr;
+	bool InitializeScenario();
+	bool StepScenario(PrototypeCommand& command, float dt);
+	void ScenarioEvent(const std::string& event, const std::string& target = "");
+	bool ScenarioCondition(const std::string& expression) const;
+	bool ScenarioContains(const ContentItem& item, const Vector3& point) const;
+	ContentGameplayBinding* ScenarioBinding(const std::string& id);
+	bool UseScenarioInteraction(ContentGameplayBinding& binding);
+	bool UseScenarioDoor(ContentGameplayBinding& binding, float dt);
+	bool DropScenarioItem();
+	void ScenarioBreak(const std::string& id);
+	void RefreshScenarioVisuals();
+	void DrawScenario();
+	void PresentScenarioCamera();
+	bool InitializeV4();
+	void StepV4(float dt);
+	void PresentV4(float dt);
+	bool DropV4Item(const Vector3& position, bool activate);
+	bool UseV4Door(DoorComponent& door, float dt);
+	std::string CaptureV4State() const;
+	void SaveV4Checkpoint();
+	void RestoreV4Checkpoint();
+	void DrawV4Settings();
+	InteractionTarget SelectV4Interaction() const;
 	BabyDollAudioSystem gameAudio;
 	BabyDollAudio audio;
 	std::unique_ptr<CheckpointWriter> checkpointWriter;
@@ -258,6 +329,7 @@ private:
 	float soundPulseTime = 0.0f;
 	std::array<float, 2> footErrorTime{};
 	bool evacuationMapOpen = false;
+	bool v4MapViewPause = true;
 	PrototypeCommand pending;
 	Vector3 exitStart;
 	Vector3 exitDestination;
