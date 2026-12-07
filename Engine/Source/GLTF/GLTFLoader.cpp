@@ -1147,10 +1147,10 @@ namespace
 	}
 
 	/** glTF 보간 문자열을 엔진 보간 방식으로 바꾼다. 지원하지 않는 값(CUBICSPLINE 등)이면 값 없음을 반환한다. */
-	std::optional<AnimationInterpolation> ConvertAnimationInterpolation(const std::string& interpolation)
+	std::optional<KeyInterpolation> ConvertAnimationInterpolation(const std::string& interpolation)
 	{
-		if (interpolation == "LINEAR") { return AnimationInterpolation::Linear; }
-		if (interpolation == "STEP") { return AnimationInterpolation::Step; }
+		if (interpolation == "LINEAR") { return KeyInterpolation::Linear; }
+		if (interpolation == "STEP") { return KeyInterpolation::Step; }
 		return std::nullopt;
 	}
 
@@ -1160,7 +1160,7 @@ namespace
 		// 키 시각(초). 채널이 하나도 없으면 비어 있다. 지금은 이 노드의 모든 채널이 같은 시각을 써야 한다.
 		std::vector<float> times;
 		// 이 노드의 모든 채널이 함께 쓰는 보간 방식. times가 비어 있으면 의미가 없다.
-		AnimationInterpolation interpolation = AnimationInterpolation::Linear;
+		KeyInterpolation interpolation = KeyInterpolation::Linear;
 		// 키마다 숫자 3개(x, y, z)다. 이동 채널이 없으면 비어 있다.
 		std::vector<float> translations;
 		// 키마다 숫자 4개(x, y, z, w)다. 회전 채널이 없으면 비어 있다.
@@ -1293,7 +1293,7 @@ namespace
 			return true;
 		}
 
-		const std::optional<AnimationInterpolation> interpolation = ConvertAnimationInterpolation(sampler.interpolation);
+		const std::optional<KeyInterpolation> interpolation = ConvertAnimationInterpolation(sampler.interpolation);
 		if (!interpolation.has_value())
 		{
 			Log::Write(LogLevel::Warning, "GLTFLoader", logPrefix + std::format(": interpolation '{}' is not supported; ignored", sampler.interpolation));

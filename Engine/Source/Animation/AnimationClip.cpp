@@ -21,7 +21,7 @@ Transform AnimationNodeTrack::Sample(float time) const
 	const std::size_t prev = next - 1;
 
 	// Step은 다음 키 시각 전까지 앞 키 값을 유지한다.
-	if (interpolation == AnimationInterpolation::Step)
+	if (interpolation == KeyInterpolation::Step)
 	{
 		return values[prev];
 	}

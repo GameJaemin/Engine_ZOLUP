@@ -104,6 +104,7 @@
     <ClCompile Include="Engine\Source\Component\Component.cpp" />
     <ClCompile Include="Engine\Source\Component\DirectionalLightComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\ExponentialHeightFogComponent.cpp" />
+    <ClCompile Include="Engine\Source\Component\FloatCurveComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\GravityComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\PrefabInstanceComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\LightComponent.cpp" />
@@ -118,6 +119,7 @@
     <ClCompile Include="Engine\Source\Component\StaticMeshComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\TransformComponent.cpp" />
     <ClCompile Include="Engine\Source\Core\Math\Vector3.cpp" />
+    <ClCompile Include="Engine\Source\Core\Math\FloatCurve.cpp" />
     <ClCompile Include="Engine\Source\Component\ComponentTypeRegistry.cpp" />
     <ClCompile Include="Engine\Source\Component\EngineComponentTypes.cpp" />
     <ClCompile Include="Engine\Source\GameObject.cpp" />
@@ -239,6 +241,7 @@
     <ClInclude Include="Engine\Source\Component\Component.h" />
     <ClInclude Include="Engine\Source\Component\DirectionalLightComponent.h" />
     <ClInclude Include="Engine\Source\Component\ExponentialHeightFogComponent.h" />
+    <ClInclude Include="Engine\Source\Component\FloatCurveComponent.h" />
     <ClInclude Include="Engine\Source\Component\GravityComponent.h" />
     <ClInclude Include="Engine\Source\Component\PrefabInstanceComponent.h" />
     <ClInclude Include="Engine\Source\Component\LightComponent.h" />
@@ -257,6 +260,8 @@
     <ClInclude Include="Engine\Source\Core\Math\Quaternion.h" />
     <ClInclude Include="Engine\Source\Core\Math\Transform.h" />
     <ClInclude Include="Engine\Source\Core\Math\Vector2.h" />
+    <ClInclude Include="Engine\Source\Core\Math\FloatCurve.h" />
+    <ClInclude Include="Engine\Source\Core\Math\KeyInterpolation.h" />
     <ClInclude Include="Engine\Source\Core\Math\Vector3.h" />
     <ClInclude Include="Engine\Source\Core\Math\AABB.h" />
     <ClInclude Include="Engine\Source\Component\ComponentTypeRegistry.h" />

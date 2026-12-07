@@ -11,6 +11,7 @@
 #include "Component/Component.h"
 #include "Component/DirectionalLightComponent.h"
 #include "Component/ExponentialHeightFogComponent.h"
+#include "Component/FloatCurveComponent.h"
 #include "Component/GravityComponent.h"
 #include "Component/InputComponent.h"
 #include "Component/KinematicCapsuleComponent.h"
@@ -57,6 +58,20 @@ namespace
 	{
 		if (value != static_cast<int>(CameraProjectionMode::Perspective) && value != static_cast<int>(CameraProjectionMode::Orthographic)) { return false; }
 		camera.SetProjectionMode(static_cast<CameraProjectionMode>(value));
+		return true;
+	}
+
+	/** 키 보간 방식을 int로 읽는다. 0은 Step, 1은 Linear다. */
+	int GetCurveInterpolation(const FloatCurveComponent& curve)
+	{
+		return static_cast<int>(curve.GetInterpolation());
+	}
+
+	/** int 값을 키 보간 방식으로 쓴다. SetInterpolation은 값을 검사하지 않으므로 0과 1이 아니면 거부한다. */
+	bool SetCurveInterpolation(FloatCurveComponent& curve, int value)
+	{
+		if (value != static_cast<int>(KeyInterpolation::Step) && value != static_cast<int>(KeyInterpolation::Linear)) { return false; }
+		curve.SetInterpolation(static_cast<KeyInterpolation>(value));
 		return true;
 	}
 
@@ -320,7 +335,16 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	if (!registry.AddField<SpotLightComponent>("rangeCm", &SpotLightComponent::GetRange, &SpotLightComponent::SetRange, { .displayName = "Range (cm)", .dragSpeed = 10.0f, .minValue = 1.0f, .maxValue = FLT_MAX })) { return false; }
 	if (!registry.AddField<SpotLightComponent>("outerConeAngleDegrees", &SpotLightComponent::GetOuterConeAngleDegrees, &SpotLightComponent::SetOuterConeAngleDegrees, { .displayName = "Outer Cone Angle (deg)", .dragSpeed = 0.5f, .minValue = 0.1f, .maxValue = 90.0f })) { return false; }
 
+
 	if (registry.Register<AmbientLightComponent, LightComponent>("AmbientLightComponent", { .description = "장면 전체에 방향 없는 주변광 색을 정한다. World에서 켜진 첫 컴포넌트만 쓰며, SkyLightComponent와 함께 켜면 주변광이 두 번 더해진다." }) == nullptr) { return false; }
+
+	if (registry.Register<FloatCurveComponent, Component>("FloatCurveComponent", { .description = "플레이 중 키 목록대로 같은 객체의 컴포넌트 실수 필드 하나를 바꾼다. 예: PointLightComponent의 intensity" }) == nullptr) { return false; }
+	// 키 하나의 x는 재생 시각(초), y는 그 시각의 값이다. 순서 검사는 재생할 때 하므로 Inspector에서 키를 하나씩 늘려 갈 수 있다.
+	if (!registry.AddField<FloatCurveComponent>("keys", &FloatCurveComponent::GetKeys, &FloatCurveComponent::SetKeys, { .displayName = "Keys (time s, value)", .canResize = true })) { return false; }
+	if (!registry.AddField<FloatCurveComponent>("interpolation", &GetCurveInterpolation, &SetCurveInterpolation, { .enumNames = { "Step", "Linear" } })) { return false; }
+	if (!registry.AddField<FloatCurveComponent>("looping", &FloatCurveComponent::IsLooping, &FloatCurveComponent::SetLooping)) { return false; }
+	if (!registry.AddField<FloatCurveComponent>("targetComponent", &FloatCurveComponent::GetTargetComponent, &FloatCurveComponent::SetTargetComponent, { .displayName = "Target Component" })) { return false; }
+	if (!registry.AddField<FloatCurveComponent>("targetField", &FloatCurveComponent::GetTargetField, &FloatCurveComponent::SetTargetField, { .displayName = "Target Field" })) { return false; }
 
 	return true;
 }
