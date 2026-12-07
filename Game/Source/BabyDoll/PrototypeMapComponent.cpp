@@ -198,7 +198,10 @@ void ClearPlaceholderMeshes(GameObject& object)
 
 } // namespace
 
-PrototypeMapComponent::PrototypeMapComponent() = default;
+PrototypeMapComponent::PrototypeMapComponent()
+{
+	primaryTick.canEverTick = true;
+}
 PrototypeMapComponent::~PrototypeMapComponent() = default;
 
 void PrototypeEditorPreviewComponent::BeginPlay()

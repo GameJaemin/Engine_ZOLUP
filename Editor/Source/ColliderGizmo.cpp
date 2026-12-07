@@ -88,11 +88,12 @@ namespace
 		DrawWorldArc(view, bottom, axisZ, axisY, radius, pi, 2.0f * pi);
 	}
 
-	/** gameObject와 모든 자손의 콜라이더를 그린다. 숨긴 객체는 건너뛰되 그 자손은 각자 판단한다. */
+	/** gameObject와 모든 자손의 콜라이더를 그린다. 숨긴 객체와 꺼진 객체는 건너뛰되 그 자손은 각자 판단한다. */
 	void DrawColliders(const GizmoView& view, const EditorVisibility& visibility, const GameObject& gameObject)
 	{
 		const TransformComponent* transform = gameObject.GetComponent<TransformComponent>();
-		if (transform != nullptr && !visibility.IsHidden(gameObject))
+		// 꺼진 객체는 물리 바디가 없으므로 범위를 그리지 않는다.
+		if (transform != nullptr && !visibility.IsHidden(gameObject) && gameObject.IsActiveInHierarchy())
 		{
 			for (const std::unique_ptr<Component>& component : gameObject.GetComponents())
 			{

@@ -34,12 +34,12 @@ private:
 public:
 	/**
 	 * 키와 조건에 실행할 함수를 추가한다. 같은 키와 조건에 여러 개를 추가하면 추가 순서로 실행한다.
-	 * Unknown 키나 범위 밖 키, 빈 함수는 추가하지 않고 false를 반환한다. 입력 전달 중에는 호출하지 않는다.
+	 * Unknown 키나 범위 밖 키, 빈 함수는 추가하지 않고 false를 반환한다. 입력 전달 중에도 부를 수 있고, 지금 처리 중인 키에는 들어가지 않는다.
 	 */
 	bool BindKey(Key key, KeyTrigger trigger, KeyAction action);
 
-	/** key와 trigger가 맞는 바인딩을 추가 순서대로 실행한다. InputDispatcher가 호출한다. 콜백 예외는 전파한다. */
-	void ExecuteBindings(Key key, KeyTrigger trigger, float deltaTime) const;
+	/** 추가 순서대로 바인딩을 빌려준다. InputDispatcher가 실행할 때 읽는다. */
+	const std::vector<KeyBinding>& GetBindings() const { return bindings; }
 
 private:
 	std::vector<KeyBinding> bindings;

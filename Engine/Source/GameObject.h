@@ -2,6 +2,7 @@
 
 #include "Component/Component.h"
 #include "ObjectID.h"
+#include "TickFunction.h"
 
 #include <concepts>
 #include <memory>
@@ -49,6 +50,23 @@ private:
 	// 루트 객체에만 값이 있다. 부모가 생기면 SetParent가 비운다.
 	std::string folderPath;
 
+	// 활성 상태
+public:
+	/** 이 객체 자신의 값이다. 부모가 꺼져 있으면 true여도 동작하지 않는다. */
+	bool IsActiveSelf() const { return isActiveSelf; }
+
+	/** 자신과 모든 조상이 켜져 있으면 true다. 갱신, 렌더링, 충돌은 이 값으로 판단한다. */
+	bool IsActiveInHierarchy() const;
+
+	/**
+	 * 자신의 값만 바꾼다. 자손의 값은 그대로 둔다.
+	 * 플레이 중에 켜져서 아직 BeginPlay를 받지 않은 자신과 자손은 이 호출 안에서 받는다. 꺼도 EndPlay는 부르지 않는다.
+	 */
+	void SetActive(bool active);
+
+private:
+	bool isActiveSelf = true;
+
 	// 식별자
 public:
 	/** 등록 전에는 무효 ID다. World에 등록된 뒤에는 바뀌지 않는다. */
@@ -70,6 +88,17 @@ public:
 
 private:
 	World& world;
+
+	// 생성 상태
+public:
+	/** World::AddGameObjectDeferred로 등록되고 아직 World::FinishSpawning을 받지 않았으면 true다. 이 동안에는 BeginPlay를 받지 않는다. */
+	bool IsSpawning() const { return isSpawning; }
+
+	/** 소속 World가 지연 등록과 FinishSpawning에서 호출한다. */
+	void SetSpawning(bool spawning);
+
+private:
+	bool isSpawning = false;
 
 	// 삭제 상태
 public:
@@ -103,6 +132,7 @@ public:
 	 * 성공하면 true를 반환한다. 등록 조건 위반이나 순환은 기존 관계를 유지하고 false를 반환한다.
 	 * 이 객체나 새 부모가 삭제 예정이면 새 연결은 거절한다. 연결을 해제해도 삭제 요청은 유지된다.
 	 * 새 부모에 연결되면 폴더 경로를 비운다.
+	 * 플레이 중에 켜진 자리로 옮겨져 아직 BeginPlay를 받지 않은 자신과 자손은 이 호출 안에서 받는다.
 	 * 할당 실패 시 기존 관계를 유지하고 예외를 전파한다.
 	 */
 	bool SetParent(GameObject* newParent);
@@ -135,7 +165,7 @@ public:
 	/**
 	 * component를 이 객체에서 떼고 파괴한다. BeginPlay를 받았으면 먼저 EndPlay를 부르고, 파괴 직전에 World의 컴포넌트 제거 구독자에게 알린다.
 	 * nullptr, TransformComponent, 이 객체에 붙어 있지 않은 컴포넌트면 false를 반환한다.
-	 * 컴포넌트 목록 순회 중(Tick 포함)에는 호출하지 않는다.
+	 * GetComponents 순회 중에는 호출하지 않는다. Tick 안에서는 부를 수 있지만 자기 자신을 떼면 그 뒤 멤버를 쓰지 않는다.
 	 */
 	bool RemoveComponent(Component* component);
 
@@ -167,6 +197,12 @@ private:
 	// 플레이 시작과 끝
 public:
 	/**
+	 * World가 BeginPlay를 넘길 때 호출한다. 게임 코드에서 직접 호출하지 않는다.
+	 * 이미 받았거나 받는 중이면 아무것도 하지 않는다. 받는 중에 켜고 끄기를 반복하면 다시 불릴 수 있어서다.
+	 */
+	void DispatchBeginPlay();
+
+	/**
 	 * World가 플레이를 시작한 뒤 이 객체의 첫 Tick 전에 한 번 호출한다. 편집 중인 World에서는 호출하지 않는다.
 	 * 기반 구현은 아직 받지 않은 컴포넌트에 BeginPlay를 넘긴다. 재정의한 타입은 기반 함수를 호출한다.
 	 */
@@ -178,29 +214,32 @@ public:
 	 */
 	virtual void EndPlay();
 
-	/** BeginPlay를 받았고 아직 EndPlay를 받지 않았으면 true다. */
-	bool HasBegunPlay() const { return hasBegunPlay; }
+	/** BeginPlay를 받았고 아직 EndPlay를 받지 않았으면 true다. 받는 중에는 false다. */
+	bool HasBegunPlay() const { return beginPlayState == BeginPlayState::HasBegunPlay; }
+
+	/** BeginPlay를 받는 중이면 true다. */
+	bool IsBeginningPlay() const { return beginPlayState == BeginPlayState::BeginningPlay; }
 
 private:
-	bool hasBegunPlay = false;
+	enum class BeginPlayState
+	{
+		HasNotBegunPlay,
+		// DispatchBeginPlay가 가상 BeginPlay를 부르는 동안이다.
+		BeginningPlay,
+		HasBegunPlay,
+	};
+	BeginPlayState beginPlayState = BeginPlayState::HasNotBegunPlay;
 
 	// 갱신
 public:
-	/** World가 이 객체의 단계에 호출한다. 파생 타입의 OnTick을 부른다. deltaTime는 초 단위다. */
-	void Tick(float deltaTime);
+	/**
+	 * World가 primaryTick을 통해 이 객체의 단계에 호출한다. deltaTime는 초 단위다. 기반 구현은 비어 있다.
+	 * 재정의한 타입은 생성자에서 primaryTick.canEverTick을 true로 정한다. 컴포넌트는 각자의 primaryTick을 따른다.
+	 */
+	virtual void Tick(float deltaTime);
 
-	/** OnTick이 불리는 단계다. 컴포넌트는 각자의 값을 따른다. 기본은 PrePhysics다. */
-	TickGroup GetTickGroup() const { return tickGroup; }
-
-	/** 파생 타입은 생성자에서 정한다. World가 갱신하는 중에는 바꾸지 않는다. */
-	void SetTickGroup(TickGroup newTickGroup) { tickGroup = newTickGroup; }
-
-protected:
-	/** 파생 타입의 갱신 지점. 기반 클래스의 OnTick을 호출할 필요는 없다. */
-	virtual void OnTick(float deltaTime);
-
-private:
-	TickGroup tickGroup = TickGroup::PrePhysics;
+	/** 이 객체의 Tick 설정이다. 단계는 primaryTick.tickGroup이고 기본은 PrePhysics다. */
+	GameObjectTickFunction primaryTick;
 };
 
 template <typename T>

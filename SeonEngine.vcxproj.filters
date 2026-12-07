@@ -394,6 +394,9 @@
     <ClCompile Include="Engine\Source\GameObject.cpp">
       <Filter>Engine\Source</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\TickFunction.cpp">
+      <Filter>Engine\Source</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\GLTF\GLTFLoader.cpp">
       <Filter>Engine\Source\GLTF</Filter>
     </ClCompile>
@@ -667,6 +670,9 @@
       <Filter>Engine\Source</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\TickGroup.h">
+      <Filter>Engine\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\TickFunction.h">
       <Filter>Engine\Source</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\DebugDrawList.h">

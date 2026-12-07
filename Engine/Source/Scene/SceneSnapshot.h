@@ -94,6 +94,8 @@ struct GameObjectSnapshot
 	std::string name;
 	// Hierarchy 폴더 경로다. /로 구분하고 빈 문자열은 폴더 없음이다. 루트 객체에만 의미가 있으며 Prefab 파일에는 담지 않는다.
 	std::string folderPath;
+	// 객체 자신의 활성 값(IsActiveSelf)이다. 부모의 값은 담지 않는다.
+	bool isActive = true;
 	// 자식 순서대로 담는다. 삭제 예정 자식은 빠지며 비어 있으면 자식이 없다.
 	std::vector<ObjectID> childObjectIDs;
 	// 원본 객체에 붙은 순서대로 담는다. TransformComponent도 이 목록에 담긴다.
@@ -133,6 +135,7 @@ enum class SnapshotReferenceScope
  * objects를 world에 만든다. 객체마다 담긴 ObjectID로 등록하므로 world에 같은 ID가 없어야 하며, world가 비어 있지 않아도 된다.
  * 계층, 컴포넌트, 컴포넌트 참조 순서로 복원하고, 참조가 가리킬 수 있는 범위는 referenceScope가 정한다.
  * 성공하면 만든 객체를 objects 순서대로 outCreatedObjects에 담는다.
+ * 만든 객체는 생성 중으로 남는다. 호출자는 준비를 마친 뒤 맨 위 객체마다 World::FinishSpawning을 부른다.
  * 실패하면 로그를 남기고 이번에 만든 객체만 삭제 예정으로 표시한 뒤 false를 반환한다. 실제 삭제는 World의 삭제 처리 때 일어난다.
  */
 bool RestoreGameObjects(const std::vector<GameObjectSnapshot>& objects, World& world, SnapshotReferenceScope referenceScope, std::vector<GameObject*>& outCreatedObjects);

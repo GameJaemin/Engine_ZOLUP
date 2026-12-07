@@ -120,6 +120,8 @@ namespace ThirdPersonTests
 			InputState input;
 			input.PressKey(Key::W);
 			input.PressKey(Key::Shift);
+			// Tick은 BeginPlay를 받은 컴포넌트만 받는다.
+			world.BeginPlay();
 			for (int frame = 0; frame < 60; ++frame)
 			{
 				world.Tick(1.0f / 60.0f);

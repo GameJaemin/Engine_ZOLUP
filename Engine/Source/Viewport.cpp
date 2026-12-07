@@ -16,7 +16,8 @@ bool Viewport::BuildSceneView(SceneView& view)
 	if (world == nullptr) { return false; }
 
 	const CameraComponent* camera = world->GetActiveCamera();
-	if (camera == nullptr || !camera->GetCameraViewInfo(view.camera)) { return false; }
+	// 꺼진 객체의 카메라는 없는 것으로 본다. 지정은 그대로라 다시 켜면 이 카메라로 돌아온다.
+	if (camera == nullptr || !camera->IsOwnerActive() || !camera->GetCameraViewInfo(view.camera)) { return false; }
 
 	view.saturation = camera->GetSaturation();
 	view.postProcessPasses = camera->MakePostProcessPasses();

@@ -29,7 +29,7 @@ namespace
 			return false;
 		}
 
-		GameObjectSnapshot data{ .objectID = object.GetObjectID(), .name = object.GetName(), .folderPath = object.GetFolderPath() };
+		GameObjectSnapshot data{ .objectID = object.GetObjectID(), .name = object.GetName(), .folderPath = object.GetFolderPath(), .isActive = object.IsActiveSelf() };
 		for (const GameObject* child : object.GetChildren())
 		{
 			// 삭제 요청은 자손에게 전파되므로 담는 객체의 부모는 항상 함께 담긴다. 삭제 예정 자식만 빼면 된다.
@@ -312,7 +312,9 @@ namespace
 			object->SetName(data.name);
 			// 아직 부모가 없어 항상 받아들인다. 자식에 적힌 폴더는 2)의 SetParent가 비운다.
 			object->SetFolderPath(data.folderPath);
-			GameObject* added = world.AddGameObject(std::move(object), data.objectID);
+			object->SetActive(data.isActive);
+			// 부모, 컴포넌트, 참조를 모두 채운 뒤 호출자가 FinishSpawning으로 시작하게 생성 중으로 등록한다.
+			GameObject* added = world.AddGameObjectDeferred(std::move(object), data.objectID);
 			if (added == nullptr)
 			{
 				Log::Write(LogLevel::Error, "Snapshot", std::format("{}: could not register ObjectID {}", data.name, data.objectID.ToString()));
@@ -541,6 +543,11 @@ bool RestoreWorld(const SceneSnapshot& snapshot, World& world)
 	{
 		if (RestoreActiveCamera(snapshot.activeCameraObjectID, world))
 		{
+			// 부모가 없는 객체부터 끝내면 그 자손도 함께 끝난다.
+			for (GameObject* object : created)
+			{
+				if (object->GetParent() == nullptr) { world.FinishSpawning(*object); }
+			}
 			world.SetFolderPaths(snapshot.folderPaths);
 			return true;
 		}

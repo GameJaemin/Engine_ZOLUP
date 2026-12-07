@@ -415,6 +415,7 @@ void RenderScene::CollectCaptureRequests(std::vector<SceneRenderRequest>& outReq
 {
 	for (SceneCapture2DComponent* component : sceneCaptureComponents)
 	{
+		if (!component->IsOwnerActive()) { continue; }
 		if (std::optional<SceneRenderRequest> request = component->BuildRenderRequest())
 		{
 			outRequests.push_back(*request);
@@ -429,7 +430,7 @@ void RenderScene::PrepareBackground(std::uint8_t layer) const
 	const SkyboxComponent* chosenComponent = nullptr;
 	for (const SkyboxComponent* component : skyboxComponents)
 	{
-		if (!component->IsEnabled()) { continue; }
+		if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
 
 		// 큐브가 지정되면 6면은 보지 않는다. 등록에 실패하면 다음 컴포넌트로 넘어간다.
 		if (const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap())
@@ -480,7 +481,7 @@ void RenderScene::PrepareEnvironmentLighting(const Vector3& viewPosition, std::u
 	// 렌더러가 레이어마다 IBL 한 벌만 받으므로, 보는 위치가 들어 있는 범위 하나를 화면 전체에 쓴다.
 	for (const ReflectionCaptureComponent* component : reflectionCaptureComponents)
 	{
-		if (!component->IsEnabled()) { continue; }
+		if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
 		const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap();
 		if (cubemap == nullptr) { continue; }
 		if (!component->ContainsWorldPoint(viewPosition)) { continue; }
@@ -496,7 +497,7 @@ void RenderScene::PrepareEnvironmentLighting(const Vector3& viewPosition, std::u
 	{
 		for (const SkyLightComponent* component : skyLightComponents)
 		{
-			if (!component->IsEnabled()) { continue; }
+			if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
 			const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap();
 			if (cubemap == nullptr) { continue; }
 			if (!PrepareBakedIBL(*cubemap, ibl)) { continue; }
@@ -521,7 +522,7 @@ void RenderScene::PrepareFog(std::uint8_t layer) const
 	fog.enable = false;
 	for (const ExponentialHeightFogComponent* component : exponentialHeightFogComponents)
 	{
-		if (!component->IsEnabled()) { continue; }
+		if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
 
 		const Vector3 color = component->GetColor();
 		fog.enable = true;
@@ -638,7 +639,7 @@ std::optional<Vector3> RenderScene::PrepareGlobalLight(std::uint8_t layer)
 	bool hasAmbientLight = false;
 	for (const LightComponent* lightComponent : lightComponents)
 	{
-		if (!lightComponent->IsEnabled()) { continue; }
+		if (!lightComponent->IsEnabled() || !lightComponent->IsOwnerActive()) { continue; }
 
 		if (!directionalLightDirection.has_value())
 		{
@@ -721,7 +722,7 @@ bool RenderScene::PrepareLocalLights(const CameraViewInfo& cameraViewInfo, const
 	std::vector<Hakko::DataHub::DataBox_RenderLight> lights;
 	for (const LightComponent* component : lightComponents)
 	{
-		if (!component->IsEnabled()) { continue; }
+		if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
 
 		Vector3 position;
 		Hakko::DataHub::DataBox_RenderLight light{};
@@ -809,7 +810,7 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 	for (const StaticMeshComponent* component : staticMeshComponents)
 	{
 		// 요청이 지정한 객체는 그리지 않는다. 그림자와 외곽선도 이 요청을 따라가므로 함께 빠진다.
-		if (hiddenGameObjects.contains(component->GetGameObject())) { continue; }
+		if (hiddenGameObjects.contains(component->GetGameObject()) || !component->IsOwnerActive()) { continue; }
 
 		const std::shared_ptr<const StaticMesh>& mesh = component->GetStaticMesh();
 		if (mesh == nullptr) { continue; }

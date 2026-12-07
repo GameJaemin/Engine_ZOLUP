@@ -100,7 +100,7 @@ namespace
 		ImVec2 center;
 	};
 
-	/** 화면 안에 원점이 보이는 아이콘 객체를 World의 객체 순서대로 돌려준다. 이 순서가 그리는 순서다. world가 nullptr이면 빈 목록이다. 에디터에서 숨긴 객체는 넣지 않는다. */
+	/** 화면 안에 원점이 보이는 아이콘 객체를 World의 객체 순서대로 돌려준다. 이 순서가 그리는 순서다. world가 nullptr이면 빈 목록이다. 에디터에서 숨긴 객체와 꺼진 객체는 넣지 않는다. */
 	std::vector<ObjectIcon> CollectObjectIcons(const World* world, const EditorVisibility& visibility, const CameraViewInfo& cameraViewInfo, const ImVec2& imageMin, const ImVec2& imageMax)
 	{
 		std::vector<ObjectIcon> icons;
@@ -118,7 +118,7 @@ namespace
 		{
 			const GameObject& gameObject = *object;
 			if (gameObject.IsPendingDestroy()) { continue; }
-			if (visibility.IsHidden(gameObject)) { continue; }
+			if (visibility.IsHidden(gameObject) || !gameObject.IsActiveInHierarchy()) { continue; }
 			const std::optional<ViewportIconKind> kind = FindIconKind(gameObject);
 			if (!kind.has_value()) { continue; }
 			const TransformComponent* transform = gameObject.GetComponent<TransformComponent>();

@@ -620,6 +620,16 @@ void InspectorPanel::Draw(EditorSelection& selection)
 
 	ImGui::PushID(selected);
 
+	// 체크박스는 이 객체 자신의 값만 바꾼다. 부모가 꺼져 있으면 체크해도 꺼진 상태로 남는다.
+	bool isActive = selected->IsActiveSelf();
+	if (ImGui::Checkbox("##활성", &isActive))
+	{
+		selected->SetActive(isActive);
+		didModifyWorld = true;
+	}
+	ImGui::SetItemTooltip("활성");
+	ImGui::SameLine();
+
 	// 편집 결과를 매 프레임 이름에 반영하고, 입력 항목의 편집 상태는 객체별 ImGui ID로 구분한다.
 	std::string name = selected->GetName();
 	ImGui::AlignTextToFramePadding();

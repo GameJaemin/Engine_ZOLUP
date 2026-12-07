@@ -10,7 +10,10 @@
 #include <optional>
 #include <utility>
 
-AudioComponent::AudioComponent() = default;
+AudioComponent::AudioComponent()
+{
+	primaryTick.canEverTick = true;
+}
 
 AudioComponent::~AudioComponent()
 {
@@ -55,7 +58,8 @@ void AudioComponent::SetLooping(bool newIsLooping)
 bool AudioComponent::Play()
 {
 	GameObject* owner = GetGameObject();
-	if (owner == nullptr || !clip) { return false; }
+	// 꺼진 객체는 재생하지 않는다.
+	if (!clip || !IsOwnerActive()) { return false; }
 
 	AudioSystem* audioSystem = owner->GetWorld().GetAudioSystem();
 	const TransformComponent* transform = owner->GetComponent<TransformComponent>();

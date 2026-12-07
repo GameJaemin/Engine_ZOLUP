@@ -60,6 +60,7 @@ struct PrefabPlacement
 /**
  * prefab의 사본을 world에 만들고 루트를 반환한다. 루트는 새 무작위 ID를, 나머지는 "직접 소유한 인스턴스의 ID|원본 ID"의 해시를 받고,
  * prefab.path가 있으면 루트에 PrefabInstanceComponent가 붙는다. placement에서 지정한 루트 이름과 월드 Transform만 덮어쓴다.
+ * world가 플레이 중이면 배치 값을 넣은 뒤 BeginPlay를 넘긴다.
  * World 갱신 중에는 호출하지 않는다. 실패하면 로그를 남기고 이번에 만든 객체를 삭제 예정으로 표시한 뒤 nullptr를 반환한다.
  */
 GameObject* InstantiatePrefab(World& world, const Prefab& prefab, const PrefabPlacement& placement);
@@ -68,6 +69,7 @@ GameObject* InstantiatePrefab(World& world, const Prefab& prefab, const PrefabPl
  * model의 glTF Prefab(AssetManager::LoadPrefab)을 world에 놓고 루트를 반환한다.
  * materialOverrides는 비어 있거나 모델 메시 수와 같아야 하며, nullptr 원소는 모델 기본 재질이다.
  * 놓은 객체의 StaticMeshComponent마다 메시 번호를 찾아 그 번호의 재질로 바꾼다. 바꾼 재질은 실행 중에만 있고 Prefab에는 남지 않는다.
+ * world가 플레이 중이면 재질을 바꾼 뒤 BeginPlay를 넘긴다.
  * 실패하면 로그를 남기고 이번에 만든 객체를 삭제 예정으로 표시한 뒤 nullptr를 반환한다.
  */
 GameObject* InstantiateModel(World& world, const std::shared_ptr<const Model>& model, const std::vector<std::shared_ptr<const Material>>& materialOverrides, const PrefabPlacement& placement);
@@ -177,6 +179,7 @@ bool ReplaceSubtreeWithInstance(SceneSnapshot& snapshot, ObjectID rootID, const 
  * copy의 객체를 새 ID로 world에 만든다. Prefab 인스턴스는 인스턴스로 남는다. copy의 맨 위 객체는 다른 인스턴스의 안쪽 객체가 아니어야 한다.
  * 맨 위 객체는 복사할 때의 부모가 world에 있고 삭제 예정이 아니면 그 자식 끝에 붙고, 아니면 루트가 된다. 로컬 Transform은 그대로다.
  * 함께 복사한 객체를 가리키던 참조는 사본을 가리키고, 그 밖의 참조는 world의 같은 객체를 그대로 가리킨다.
+ * world가 플레이 중이면 부모에 붙인 뒤 BeginPlay를 넘긴다.
  * 성공하면 만든 맨 위 객체를 copy.roots 순서대로 outRoots에 담는다.
  * copy가 비었거나, 원본 Prefab을 읽지 못하거나, 참조가 가리키는 객체나 컴포넌트가 world에 없으면 로그를 남기고 false를 반환한다.
  * 이때 이번에 만든 객체는 삭제 예정으로만 표시되며 실제 삭제는 World의 삭제 처리 때 일어난다.

@@ -55,7 +55,7 @@ public:
 
 	/**
 	 * 엔진이 장면을 준비할 때 프레임마다 호출한다. 그릴 값을 view에 채우고 true를 반환한다. 이번 프레임에 그리지 않으려면 false다.
-	 * 기본 구현은 칸 World의 활성 카메라가 가진 시점, 채도, 후처리를 쓰고, 활성 카메라가 없으면 false다.
+	 * 기본 구현은 칸 World의 활성 카메라가 가진 시점, 채도, 후처리를 쓰고, 활성 카메라가 없거나 그 객체가 꺼져 있으면 false다.
 	 */
 	virtual bool BuildSceneView(SceneView& view);
 

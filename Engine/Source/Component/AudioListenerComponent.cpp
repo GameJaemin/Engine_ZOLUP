@@ -8,6 +8,11 @@
 #include "GameObject.h"
 #include "World.h"
 
+AudioListenerComponent::AudioListenerComponent()
+{
+	primaryTick.canEverTick = true;
+}
+
 void AudioListenerComponent::Tick(float)
 {
 	GameObject* owner = GetGameObject();

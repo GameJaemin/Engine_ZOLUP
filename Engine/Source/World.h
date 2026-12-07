@@ -7,6 +7,7 @@
 #include "TickGroup.h"
 #include "UI/WidgetLayer.h"
 
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -20,6 +21,7 @@ class CameraComponent;
 class Component;
 class GameObject;
 class RenderScene;
+struct TickFunction;
 struct Transform;
 
 struct GameObjectDestroyingSubscription
@@ -105,7 +107,10 @@ public:
 	 */
 	bool SetActiveCamera(CameraComponent* camera);
 
-	/** 활성 카메라를 빌려준다. 지정하지 않았거나 지정한 카메라가 소멸했으면 nullptr이다. */
+	/**
+	 * 활성 카메라를 빌려준다. 지정하지 않았거나 지정한 카메라가 소멸했으면 nullptr이다.
+	 * 객체가 꺼져 있어도 반환한다. 게임 뷰포트는 꺼진 객체의 카메라로 그리지 않는다.
+	 */
 	CameraComponent* GetActiveCamera() { return activeCamera; }
 	const CameraComponent* GetActiveCamera() const { return activeCamera; }
 
@@ -128,7 +133,7 @@ public:
 	 * 새 ObjectID를 발급해 등록하고 해당 객체가 삭제되기 전까지 유효한 비소유 포인터를 반환한다.
 	 * 발급한 ID가 이 World의 기존 ID와 겹치면 다시 발급한다.
 	 * 빈 입력, 소속 불일치, 이미 ID를 가진 객체, ID 발급 실패와 재발급 횟수 초과는 nullptr를 반환하고 입력 객체는 정리한다.
-	 * 갱신 중에는 호출하지 않는다. 할당 실패 예외는 전파한다.
+	 * Tick과 입력 콜백 안에서도 부를 수 있다. 할당 실패 예외는 전파한다.
 	 * 플레이 중인 World에서는 등록 직후 BeginPlay를 부른다. 컴포넌트와 값은 등록 전에 채운다.
 	 */
 	GameObject* AddGameObject(std::unique_ptr<GameObject> newGameObject);
@@ -140,6 +145,18 @@ public:
 	 * 삭제 예정 객체의 ID도 DestroyPendingGameObjects로 실제 삭제되기 전까지는 이미 있는 ID로 보고 거절한다.
 	 */
 	GameObject* AddGameObject(std::unique_ptr<GameObject> newGameObject, const ObjectID& objectID);
+
+	/**
+	 * AddGameObject(ID)처럼 등록하지만 생성 중으로 두고 BeginPlay를 넘기지 않는다. 실패 조건과 반환값도 같다.
+	 * 호출자는 부모, 컴포넌트, 배치를 마친 뒤 같은 호출 흐름 안에서 맨 위 객체로 FinishSpawning을 부른다.
+	 */
+	GameObject* AddGameObjectDeferred(std::unique_ptr<GameObject> newGameObject, const ObjectID& objectID);
+
+	/**
+	 * root와 자손의 생성 중 표시를 끈다. 플레이 중이면 그중 켜진 객체에 부모부터 BeginPlay를 넘긴다.
+	 * 등록되지 않은 객체면 아무것도 하지 않는다.
+	 */
+	void FinishSpawning(GameObject& root);
 
 	/** 기본 GameObject에 이름과 Transform을 적용한 뒤 등록한다. name을 생략하면 객체 기본 이름을 유지한다. */
 	[[nodiscard]] GameObject* CreateGameObject(const std::optional<std::string>& name, const Transform& transform);
@@ -198,6 +215,9 @@ public:
 	const std::vector<std::unique_ptr<GameObject>>& GetGameObjects() const noexcept { return gameObjects; }
 
 private:
+	/** 검사한 뒤 목록과 ID 표에 넣기만 한다. 실패 조건과 반환값은 AddGameObject(ID)와 같다. BeginPlay는 넘기지 않는다. */
+	GameObject* RegisterGameObject(std::unique_ptr<GameObject> newGameObject, const ObjectID& objectID);
+
 	void NotifyGameObjectsDestroying() noexcept;
 
 	// RemoveComponent가 파괴 직전에 알림을 부르도록 허용한다.
@@ -231,7 +251,10 @@ private:
 
 	// 플레이 시작과 끝
 public:
-	/** 플레이를 시작한다. 지금 등록된 객체가 등록 순서대로 BeginPlay를 받는다. 이미 시작했으면 아무것도 하지 않는다. */
+	/**
+	 * 플레이를 시작한다. 지금 등록된 객체 중 계층에서 활성인 것이 등록 순서대로 BeginPlay를 받는다. 이미 시작했으면 아무것도 하지 않는다.
+	 * 꺼진 객체는 플레이 중 처음 켜질 때 받는다. 생성 중인 객체는 FinishSpawning 때 받는다.
+	 */
 	void BeginPlay();
 
 	/** BeginPlay를 받았으면 true다. 편집 중인 World는 계속 false다. */
@@ -247,6 +270,16 @@ private:
 	void BeginPlayGameObject(GameObject& gameObject);
 	void EndPlayGameObject(GameObject& gameObject);
 
+	/**
+	 * 활성 값이나 부모가 바뀐 gameObject를 알린다. GameObject::SetActive와 SetParent만 부른다.
+	 * 플레이 중이면 gameObject와 자손 중 지금 켜졌고 아직 BeginPlay를 받지 않은 객체에 부모부터 BeginPlay를 넘긴다.
+	 * 플레이 중에 꺼졌으면 gameObject와 자손의 AudioComponent 재생을 모두 멈춘다.
+	 */
+	void NotifyActiveChanged(GameObject& gameObject);
+
+	/** 플레이 중에 부른다. root와 자손 중 켜졌고 아직 BeginPlay를 받지 않은 객체에 부모부터 BeginPlay를 넘긴다. */
+	void BeginPlaySubtree(GameObject& root);
+
 private:
 	bool hasBegunPlay = false;
 
@@ -259,11 +292,25 @@ public:
 	void Update(float deltaTime);
 
 	/**
-	 * 삭제 예정 객체는 건너뛰고 등록 순서대로, currentTickGroup에 속한 것만 갱신한다. deltaTime는 초 단위다.
-	 * 콜백에서 객체 등록과 같은 월드의 Tick 재호출을 하지 않는다.
+	 * currentTickGroup에 등록된 TickFunction을 실행한다. 같은 단계 안의 순서는 보장하지 않는다. deltaTime는 초 단위다.
+	 * Tick 중에 등록된 것은 같은 프레임에 돌고, 해제된 것은 남은 차례에서 빠진다. 같은 World의 Tick을 다시 부르지 않는다.
 	 */
 	void Tick(float deltaTime, TickGroup currentTickGroup);
 
 	/** PrePhysics, PostPhysics 순으로 이어서 갱신한다. 두 단계 사이에 물리 갱신을 두지 않는 호출자가 쓴다. */
 	void Tick(float deltaTime);
+
+	/** BeginPlay 흐름이 부른다. canEverTick이 false거나 이미 등록됐으면 아무것도 하지 않는다. 등록 중에는 tickGroup을 바꾸지 않는다. */
+	void RegisterTickFunction(TickFunction& tickFunction);
+
+	/** EndPlay 흐름이 부른다. 등록되지 않았으면 아무것도 하지 않는다. */
+	void UnregisterTickFunction(TickFunction& tickFunction);
+
+private:
+	// 한 단계에서 Tick 중에 새로 등록된 것을 다시 도는 최대 횟수다. 넘으면 남은 것은 다음 프레임에 돈다.
+	static constexpr int MaxTickWaves = 100;
+	// 단계별 등록 목록이다. 번호는 TickGroup 값이다. 비소유이며 EndPlay가 파괴 전에 등록을 푼다.
+	std::array<std::vector<TickFunction*>, TickGroupCount> tickFunctionsByGroup;
+	// Tick이 목록을 도는 중이면 true다. 이때 해제는 자리만 nullptr로 바꾼다.
+	bool isTicking = false;
 };
