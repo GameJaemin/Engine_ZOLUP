@@ -99,6 +99,50 @@ struct ContentAuthoringTests final : IApplication {
           "editor opens and plays generic content map");
     genericPhase = true;
   }
+  // Inspector action "art from prefab": an instance whose art mesh and art
+  // transform were changed takes the prefab's again; "every instance" reaches
+  // the others of that prefab; gameplay values stay.
+  static void CheckArtFromPrefab(World &w) {
+    const auto prefab = AssetManager::Get().LoadPrefab("Game/Content/Prefabs/Kit/Wall.prefab.json");
+    Check(prefab != nullptr, "wall kit prefab loads");
+    struct Placed {
+      GameObject *root, *piece, *art;
+    };
+    const auto place = [&](float x) {
+      Transform t;
+      t.position = {x, 0, -4000};
+      auto *root = InstantiatePrefab(w, *prefab, {.name = "Art reset wall", .transform = t});
+      Check(root && root->GetChildren().size() == 1 && root->GetChildren().front()->GetChildren().size() == 1,
+            "wall kit instance has piece and art");
+      auto *piece = root->GetChildren().front();
+      return Placed{root, piece, piece->GetChildren().front()};
+    };
+    const auto reference = place(0), a = place(500), b = place(1000);
+    const auto *mesh = reference.art->GetComponent<StaticMeshComponent>()->GetStaticMesh().get();
+    Check(mesh != nullptr, "wall kit art has a mesh");
+    const auto artPose = reference.art->GetComponent<TransformComponent>()->GetTransform();
+    for (const auto &p : {a, b}) {
+      p.art->GetComponent<StaticMeshComponent>()->SetStaticMesh(nullptr);
+      auto moved = artPose;
+      moved.position = moved.position + Vector3{0, 0, 25};
+      p.art->GetComponent<TransformComponent>()->SetTransform(moved);
+      p.piece->GetComponent<PrototypePlacementComponent>()->item.halfExtents = {123, 45, 6};
+    }
+    const auto same = [&](const Placed &p) {
+      const auto pose = p.art->GetComponent<TransformComponent>()->GetTransform();
+      const Vector3 d = pose.position - artPose.position;
+      return p.art->GetComponent<StaticMeshComponent>()->GetStaticMesh().get() == mesh && d.Dot(d) < 1e-6f;
+    };
+    auto *pa = a.piece->GetComponent<PrototypePlacementComponent>();
+    Check(Field(*pa, "artFromPrefab").set(*pa, true) && same(a) && !same(b),
+          "art from prefab restores this instance's mesh and art transform only");
+    Check(std::abs(pa->item.halfExtents.x - 123) < .01f, "art from prefab keeps gameplay values");
+    Check(Field(*pa, "artFromPrefabAll").set(*pa, true) && same(b),
+          "art from prefab (every instance) restores the other instances");
+    Check(!Field(*pa, "artFromPrefab").set(*pa, false), "unticked action does nothing");
+    for (const auto &p : {reference, a, b})
+      w.DestroyGameObject(p.root);
+  }
   // Placed sound rows: the radio's Loop rows are collected from the map, and an
   // object's own event row replaces the shared JSON rule only for that object.
   static void CheckObjectSounds(BabyDollApplication &a) {
@@ -453,6 +497,7 @@ struct ContentAuthoringTests final : IApplication {
       Check(Field(*sw, "addActionStep").set(*sw, true),
             "native action-step checkbox imports existing code and appends a "
             "step");
+      CheckArtFromPrefab(Edit());
       auto steps = ContentAuthoring::Steps(sw->GetGameObject());
       Check(steps.size() == 5 &&
                 sw->Export().triggerActions.find(

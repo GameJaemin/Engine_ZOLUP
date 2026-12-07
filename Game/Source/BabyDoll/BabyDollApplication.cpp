@@ -413,8 +413,20 @@ bool BabyDollApplication::BuildPlayerCharacter()
 		-0.5f * (minimum.z + maximum.z) * scale};
 	transform.scale = {scale, scale, scale};
 	transform.rotation = Quaternion::CreateFromEulerAngles({0, playerCharacter.yaw, 0});
-	auto* visual = InstantiateModel(*world, model, {}, {std::string("Authored Player model"), transform});
-	if (!visual || !visual->SetParent(playerVisual)) { return false; }
+	// A model already placed under the player visual (saved in the prefab) wins over building one.
+	GameObject* visual = GameRig::FindPart(playerVisual, "Authored Player model");
+	if (!visual)
+	{
+		visual = InstantiateModel(*world, model, {}, {std::string("Authored Player model"), transform});
+		if (!visual || !visual->SetParent(playerVisual)) { return false; }
+	}
+	// The placed voxel teddy stays in the map for editing; in play the authored model replaces it.
+	if (auto* voxel = playerVisual->GetComponent<VoxelDollComponent>())
+	{
+		for (const TransformComponent* part : {voxel->GetBody(), voxel->GetHead(), voxel->GetLeftArm(), voxel->GetRightArm(), voxel->GetLeftLeg(), voxel->GetRightLeg()})
+			if (GameObject* object = part ? world->FindGameObject(part->GetGameObject()->GetObjectID()) : nullptr)
+				object->GetComponent<TransformComponent>()->SetScale({0.00001f, 0.00001f, 0.00001f});
+	}
 	auto* animation = visual->GetComponent<AnimationComponent>();
 	if (!animation) { return false; }
 	playerAnimator = Attach<PoseAnimatorComponent>(*visual);
@@ -434,16 +446,27 @@ GameObject* BabyDollApplication::GetPlayerHandAnchor(int hand)
 void BabyDollApplication::PresentPlayerCharacter(float deltaTime, float speed)
 {
 	const auto mode = player->GetMode();
-	std::string_view role = speed < 15.0f ? "idle" : speed >= 480.0f ? "run" : speed >= 300.0f && playerCharacter.clips.contains("jog") ? "jog" : "walk";
+	const auto has = [&](std::string_view name) { return playerCharacter.clips.contains(std::string(name)); };
+	const float fear = std::clamp((heart->GetBPM() - 90.0f) / 30.0f, 0.0f, 1.0f);
+	const bool crawlPassage = traversal->GetLink() && traversal->GetLink()->kind == TraversalKind::Crawl;
+	std::string_view role = speed < 15.0f ? (fear > 0.5f && has("scared") ? "scared" : "idle")
+		: speed >= 480.0f ? "run" : speed >= 300.0f && has("jog") ? "jog" : "walk";
 	bool loop = true;
 	if (mode == PlayerMode::Caught) { role = "caught"; loop = false; }
-	else if (mode == PlayerMode::Hidden || mode == PlayerMode::Exiting) { role = "hide"; }
+	else if (mode == PlayerMode::Hidden) { role = "hide"; }
+	else if (mode == PlayerMode::Exiting) { role = has("hideExit") ? "hideExit" : "hide"; loop = role == "hide"; }
 	else if (mode == PlayerMode::Hanging) { role = "hang"; }
 	else if (mode == PlayerMode::Ladder) { role = "ladder"; }
-	else if (mode == PlayerMode::Crawling) { role = "crawl"; }
-	else if (player->IsStumbling() || mode == PlayerMode::Fallen) { role = "stumble"; loop = false; }
-	else if (playerActionRemaining > 0 && playerCharacter.clips.contains("interact")) { role = "interact"; loop = false; }
+	else if (mode == PlayerMode::Crawling || crawlPassage) { role = "crawl"; }
+	else if (player->IsStumbling() || mode == PlayerMode::Fallen)
+	{
+		const bool right = player->IsStumbling() && footErrorTime[1] < footErrorTime[0];
+		role = right && has("stumbleRight") ? "stumbleRight" : "stumble"; loop = false;
+	}
+	else if (playerActionRemaining > 0 && has("interact")) { role = "interact"; loop = false; }
+	else if (playerWakeRemaining > 0 && speed < 15.0f && has("wake")) { role = "wake"; loop = false; }
 	playerActionRemaining = (std::max)(0.0f, playerActionRemaining - deltaTime);
+	playerWakeRemaining = speed < 15.0f ? (std::max)(0.0f, playerWakeRemaining - deltaTime) : 0.0f;
 	if (!playerCharacter.clips.contains(std::string(role))) { role = "idle"; loop = true; }
 	const bool locomotion = role == "walk" || role == "jog" || role == "run";
 	const bool previousLocomotion = playerAnimationRole == "walk" || playerAnimationRole == "jog" || playerAnimationRole == "run";
@@ -754,6 +777,7 @@ void BabyDollApplication::ResetRun(bool clearSaved)
 	previousPlayerYaw = player->GetYaw();
 	if (doll) { doll->Reset(playerStart); }
 	playerActionRemaining = 0;
+	playerWakeRemaining = playerAnimator && playerCharacter.clips.contains("wake") ? playerAnimator->GetClipDuration(playerCharacter.Clip("wake")) : 0.0f;
 	previousMonsterPosition = monsterStart;
 	previousMonsterYaw = brain->GetYaw();
 	monsterAnimationSpeed = 0.0f;
@@ -852,6 +876,7 @@ void BabyDollApplication::RestoreCheckpoint()
 	previousPlayerYaw = player->GetYaw();
 	if (doll) { doll->Reset(checkpoint.playerPosition); }
 	playerActionRemaining = 0;
+	playerWakeRemaining = playerAnimator && playerCharacter.clips.contains("wake") ? playerAnimator->GetClipDuration(playerCharacter.Clip("wake")) : 0.0f;
 	monsterAnimationSpeed = 0.0f;
 	monsterLocomoting = false;
 	ApplyTableVisuals();
@@ -864,6 +889,10 @@ void BabyDollApplication::RestoreCheckpoint()
 		const Vector3 freed=FreeStrandedShutters(monsterKept);
 		if(PrototypeMath::Distance(freed,monsterKept)>1){monsterRestart=freed;if(config.v4Rules)brain->Reset(freed);}
 		if(levelScenario->chapter==2&&!genericContentMode)levelScenario->subtitle="다시 시작 · "+Lv02CheckpointLabel(); // LV02 checkpoint name
+		// A checkpoint saved where Stitch caught the player (B1 master card) put
+		// him right beside the respawn, still chasing: every restart was another
+		// death. Restart him in patrol, away from the respawn when too close.
+		if(config.v4Rules&&monsterPlaced)brain->Reset(SafeScenarioRestart(brain->GetPosition(),checkpoint.playerPosition));
 		RefreshScenarioVisuals();}
 	const bool safeRestart = config.v4Rules || !monsterPlaced || brain->RestartPatrol(monsterRestart, checkpoint.playerPosition, config, space);
 	previousMonsterPosition = brain->GetPosition();
@@ -909,7 +938,7 @@ int BabyDollApplication::FindInteraction() const
 	for (std::size_t index = 0; index < tables.size(); ++index)
 	{
 		if (deletedTables[index] || tables[index]->IsBroken()) { continue; }
-		if (tables[index]->entrySideOnly && (player->GetPosition() - tables[index]->center).Dot(tables[index]->interactionPosition - tables[index]->center) <= 0) { continue; }
+		if (!tables[index]->AllowsEntryFrom(player->GetPosition())) { continue; }
 		Vector3 toTable = (tables[index]->authored?tables[index]->interactionPosition:tables[index]->center) - player->GetPosition();
 		const float distance = PrototypeMath::Length(toTable);
 		if (distance > tables[index]->interactionRadius) { continue; }
@@ -1002,7 +1031,11 @@ void BabyDollApplication::LeaveTable(bool forced)
 {
 	if (occupiedTable < 0) { return; }
 	Vector3 destination;
-	if (!tables[occupiedTable]->FindExit(orbit->GetYaw(), brain->GetPosition(), space, destination, forced, config.playerRadius, config.playerHeight))
+	float exitYaw = orbit->GetYaw();
+	if (hiddenMoveForward * hiddenMoveForward + hiddenMoveRight * hiddenMoveRight > 0.04f)
+		exitYaw += std::atan2(hiddenMoveRight, hiddenMoveForward) * 57.2957795f;
+	hiddenMoveForward = hiddenMoveRight = 0.0f;
+	if (!tables[occupiedTable]->FindExit(exitYaw, brain->GetPosition(), space, destination, forced, config.playerRadius, config.playerHeight))
 	{
 		if (forced)
 		{
@@ -1095,6 +1128,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 	if (levelScenario && StepScenario(command, deltaTime)) { return; }
 	if (command.interact) { UseHand(1); }
 	if (evacuationMapOpen && (!config.v4Rules || v4MapViewPause)) { return; }
+	if (player->GetMode() == PlayerMode::Hidden) { hiddenMoveForward = command.forward; hiddenMoveRight = command.right; }
 	if (!command.interactHeld)
 	{
 		if (player->GetMode() == PlayerMode::Hidden && !IsOccupiedTableBeingSmashed()) { LeaveTable(false); }

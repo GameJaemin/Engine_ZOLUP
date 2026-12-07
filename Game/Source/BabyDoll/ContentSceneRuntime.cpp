@@ -1441,7 +1441,9 @@ void BabyDollApplication::BuildContentGameplay()
 			hide->breakable = item.breakable;
 			hide->initialUses = item.hidingUses;
 			hide->exitMask = item.hidingExitMask;
-			hide->entrySideOnly = item.hidingEntrySideOnly;
+			hide->entryMask = item.EffectiveEntryMask();
+			// Front-only spots aim the prompt at the entry point (legacy rule).
+			hide->entrySideOnly = hide->entryMask == 1;
 			hide->center = item.transform.ToMatrix().TransformPoint(item.hidePoint);
 			hide->interactionPosition = item.transform.ToMatrix().TransformPoint(item.entryPoint);
 			hide->authoredExit = item.transform.ToMatrix().TransformPoint(item.exitPoint);

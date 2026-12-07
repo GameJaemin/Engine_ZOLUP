@@ -47,7 +47,25 @@ B1F 진행은 `BabyDoll_B1F_LV02_Play.html` 플레이 흐름을 따른다. 급�
 
 자막에 `|`나 줄바꿈을 삽입하면 명령 구분자로 해석되므로 사용하지 않는다. 중복 designID, 없는 대상, 알 수 없는 명령은 Play 초기화에서 오류로 검출한다. 인트로/벨트/엔딩 이동 및 문·패널의 의미는 게임 코드가 제공하고, 위치와 영역, 순서, 대기·카메라 시간은 맵 데이터로 조절한다. 새 상호작용 종류를 추가할 때만 게임 코드가 필요하다.
 
-공통 수치는 Map_Prototype의 **게임 설정 · 공통 수치** 오브젝트에 있는 `GameRulesComponent`에서 변경한다. 달리기/최소 보행, 층별 배회·추격 속도, 충돌 반지름, 경로 격자, 유인·벨트 속도, 경보 간격, 셔터 파괴 시간, 두드리기·사망 도움 기준, 카메라와 밝기 등 30개 값을 맵에 저장한다. Play를 다시 시작하면 적용된다. `Game/Content/BabyDoll/LevelDesign/Rules.json`은 해당 컴포넌트가 없는 맵의 기본값이다. 횟수는 양의 정수, 나머지는 Inspector에 표시된 범위의 유한한 양수다. `spaceScale1`은 문서 가져오기 기준 기록이며 기존 배치를 실시간으로 확대하지 않는다.
+공통 수치는 Map_Prototype의 **게임 설정 · 공통 수치** 오브젝트에 있는 `GameRulesComponent`에서 변경한다. 값은 맵에 저장되고 Play를 다시 시작하면 적용된다. Inspector에는 `분류 / 이름` 형식으로 나온다.
+
+- 맵 공통(36개): 달리기/최소 보행, 층별 배회·추격·조사 속도, 층별 포획 거리(`catchDistance1`/`catchDistance2`), 충돌 반지름, 경로 격자, 유인·벨트 속도, 경보 간격, 셔터 파괴 시간, 두드리기·사망 도움 기준, 카메라 거리와 밝기 등.
+- `Config/Prototype.json`에서 옮겨 온 값(67개): **이동**(가속 시간, 걸음 박자, 삐끗, 기어가기), **심박**(BPM 4단계, 공포 반경·상승, 하강), **소리**(발소리·심장 소리 반경, 곡선 지수, 실수 소리 반경·추격 시작 거리), **적 움직임·행동**(가속, 회전, 포효·듣기·두리번·순찰 대기·수색 시간), **은신**(의심 반경·시간, 부수는 시간, 나오는 시간), **카메라**(감도, 화각, 반응), **후방 CCTV**, **잡힘 연출**. key는 JSON과 같다.
+
+맵에 GameRules가 있으면 이 값이 `Prototype.json`보다 우선한다. JSON은 GameRules가 없는 맵(구형 테스트 맵 등)의 기본값이고, 새 GameRules의 초기값과 같다. 아래 JSON 항목은 에디터에 따로 두지 않는다: 다른 GameRules 값이 덮어쓰는 것(`maxSpeed`=달리기 속도, `patrolSpeed`/`chaseSpeed`/`suspiciousSpeed`=층별 속도, `catchDistance`, `playerRadius`, `minimumWalkSpeed`, `cameraDistance`, `runningCameraDistance`), 조명마다 따로 두는 것(`lamp*`: 배치한 조명의 `ProximityLightComponent`), 삭제된 기능(사다리·매달리기·`fallenTime`·`gripRecoverRate`), 아트·렌더 설정(인형 걸음 모양, `monsterVisualYawOffset`, `rearWidth`/`rearHeight`, `propDropHeight`, `playerHeight`).
+
+Play 시작 때 값 사이의 관계를 검사한다. 심박은 평상시 < 소리 시작 ≤ 달리기 최고 < 최대 순서, 최소 반경 ≤ 최대 반경, 가장 빠른 걸음 간격 < 박자 끊김 간격, CCTV·잡힘 연출 거리/시간 관계가 맞아야 한다. 어긋나면 Play를 시작하지 않고 로그에 `게임 설정 · 공통 수치(GameRulesComponent): <이유>`를 남긴다. `Game/Content/BabyDoll/LevelDesign/Rules.json`은 맵 공통 값의 기본값이다. 횟수는 양의 정수, 나머지는 Inspector에 표시된 범위의 유한한 값이다. `spaceScale1`은 문서 가져오기 기준 기록이며 기존 배치를 실시간으로 확대하지 않는다. 새 키는 키트 프리팹 `BabyDoll Game`에도 들어 있어 시작 세트 인스턴스에서 바꾼 값이 오버라이드로 저장된다.
+
+### Player Start 걷기 모드
+
+`BabyDoll Game` 없이 `Player Start`만 있는 맵도 에디터 Play에서 걸어 다닐 수 있다. 아트팀 라이팅 맵을 그대로 확인하는 용도다.
+
+- 켜지는 조건: Play World에 `Player Start`가 있고 `BabyDoll Game`(PrototypeMap), 배치된 Player, 걷기 컨트롤러가 없을 때. `PlayerStartWalk.h`
+- 캐릭터: `--third-person`과 같은 3인칭 캐릭터(`ThirdPerson/ThirdPersonCharacter.h`, XBot Idle/Walk/Run 애니메이션)와 그 카메라를 Play 중에만 만들고 Stop하면 사라진다. Player Start의 `visualAsset` 모델에 Idle/Walk/Run 클립이 있으면 그 모델을 쓰고, 없으면(Bear.gltf 등) XBot을 쓴다. 조명·안개·하늘은 추가하거나 바꾸지 않는다.
+- 조작(3인칭 게임과 동일): `Walk Play` 창 이미지를 클릭해 마우스 잡기 → WASD 걷기 / Shift 달리기 / 마우스 시점 / Esc 마우스 놓기 / R 시작 위치로.
+- 충돌: 맵의 엔진 `BoxColliderComponent`가 하나라도 있으면 박스만 쓴다(박스마다 회전 포함 삼각형 12개, 윗면이 바닥이고 옆면이 벽). `NoCollision`/`Trigger`/Overlap 프리셋은 무시한다. 박스가 하나도 없으면 맵 메시 삼각형을 그대로 쓴다(Player Start만 놓은 아트 맵). `Walk Play` 창에 어느 쪽인지 표시된다.
+- 시작 위치: Player Start 아래 가장 높은 바닥(30cm 이하로 묻혀 있으면 그 위)으로 내려놓는다. 아래에 바닥이 없으면 위쪽의 가장 가까운 바닥을 쓴다.
+- 검사: `--walk-mode-test`는 `RenderMap.json`을 읽기만 해서 `Intermediate/WalkMode/Maps/RenderMap_WalkTest.json` 복사본으로 (1) 공중 Player Start + 박스 두 개: XBot 착지·벽·W 이동·조명 불변, (2) Player Start만: 메시 바닥 착지를 확인하고 원본 불변을 검사한다.
 
 ### 아트 교체
 
@@ -185,6 +203,10 @@ Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-net-test --net-join=12
 - 마커를 클릭하거나 Hierarchy의 `은신 진입 위치`, `은신 숨는 위치`, `은신 지정 탈출 위치` 자식을 선택한다. 기존 이동 기즈모, F 초점 맞추기, Inspector의 **위치 (부모 로컬 cm)** 를 사용한다. 부모의 `PrototypeHidingAuthoringComponent`에서도 세 위치를 한곳에서 편집한다. 부모 Transform 위치·회전·배율을 변경하면 마커와 실제 게임의 위치가 함께 바뀐다. 마커의 회전/배율은 기호 모양에만 영향을 주므로 위치 편집에는 이동 조작을 사용한다.
 - **F8** 창에서 전체/1층/지하 필터와 마커 표시를 전환한다. 편집 컴포넌트 또는 마커를 선택하고 Inspector를 펼치면 진입·숨기·지정 탈출점의 상태, 실제 안전 출구 수, 방향 제한, 위에서 본 배치와 실제 탈출 좌표를 표시한다. **초록=지정 출구 여유, 주황=지정점은 막혔지만 대체 출구 가능, 빨강=막힘, 회색=비활성**이다. 진입/숨기 공간이 잘못된 경우 해당 마커도 빨강으로 표시한다.
 - 판정은 실제 Play와 같은 `ComposeContentGameplaySpace`, `HideTableComponent::CanEnter/AvailableExits`를 사용한다. Rules.json의 playerRadius, 서기 120cm/기어가기 45cm, 실제 바닥·충돌·방향 마스크·진입 복귀 경로를 검사한다. 주변 충돌의 위치·크기·활성 상태나 위치 마커를 바꾸면 결과를 다시 계산한다. 정적 배치 기준 진단이므로 Play 중 문 개폐·파괴·이동 물체는 결과를 바꿀 수 있다. 문서의 단방향 튜토리얼 출구는 제한을 유지한다.
+- **진입·탈출 방향 (4방향)**: Hierarchy에서 `은신 진입 위치` 또는 `은신 지정 탈출 위치` 마커를 선택하고 Inspector의 `방향 / 앞·오른쪽·뒤·왼쪽` 체크박스로 켜고 끈다. 앞은 숨는 위치에서 그 마커 쪽이다. 진입 마커는 `hidingEntryMask`, 탈출 마커는 `hidingExitMask`(1/2/4/8)를 바꾼다. 예전 `hidingEntrySideOnly=true`는 "앞만"(1)으로 읽힌다. 숨는 위치 마커에는 방향이 없다.
+- 마커에는 켜진 방향마다 화살표가 붙고 체크 즉시 바뀐다. 마커는 숨는 위치 반대쪽을 향하도록 자동으로 돌아간다. 모든 방향을 끄면 회색, 막혔으면 빨강이다. 방향별 "들어갈 수 있음/막힘"은 F8 창에 표시한다. 화살표 메시는 `HidingAuthoring/Directions/{Entry,Exit}_<마스크>.gltf`이다.
+- 진입: 플레이어가 서 있는 쪽(숨는 위치 기준 90도 구역)이 켜져 있어야 숨기 상호작용이 뜬다. 탈출: 숨은 채로 이동 키를 누르고 상호작용 버튼을 놓으면 그 방향(카메라 기준)의 출구로, 이동 키가 없으면 카메라가 보는 쪽 출구로 나간다. 켜진 방향 중 막힌 곳은 건너뛴다.
+
 - 새 모델/박스도 `PrototypePlacementComponent.behavior=Hiding`와 충돌/로컬 위치를 설정하고 `PrototypeHidingAuthoringComponent`를 추가한 뒤 **없는 위치 마커 만들기**를 켜면 동일한 편집 도구를 사용한다. 생성은 기존 Inspector 수정 경로를 사용해 Undo/Redo에 참여하며 이미 있는 마커를 중복 생성하지 않는다. 개별 마커의 역할은 고정되어 있으므로 필요한 은신처를 복사할 때 부모 오브젝트 전체를 복사한다.
 - 마커 자식의 Transform을 위치의 기준으로 사용하고 기존 entryPoint/hidePoint/exitPoint의 저장 getter와 Play 수집도 같은 값을 읽는다. 기즈모 이동 직후 저장해도 이전 좌표를 저장하지 않는다. 기존 필드로 수정하면 마커를 즉시 갱신한다. Ctrl+Z/Y, Ctrl+S, 맵 재열기를 지원한다. Play에서는 마커를 숨기고 F8 편집 진단 계산도 중단한다. Stop하면 편집 표시로 복귀한다.
 - `Tools/InstallHidingAuthoring.py`는 기존 은신 배치·게임 규칙·위치를 바꾸지 않고 편집 마커와 공용 자산만 설치하는 멱등 도구다. 전체 문서 가져오기 마지막 단계에도 연결했다. 평소 아트/기획 작업에서는 다시 가져오지 않고 에디터에서 수정한다.
@@ -234,14 +256,28 @@ Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-net-test --net-join=12
 
 **문·열쇠 연결.** 문의 **여는 열쇠 오브젝트**(`requiredKeyObject`)에 같은 맵의 Pickup을 지정하면, Play가 그 쌍에 다른 문·열쇠와 겹치지 않는 키 번호(1000부터)를 자동으로 준다. 같은 세트 프리팹을 여러 번 놓아도 각 문은 자기 세트의 열쇠로만 열린다. 지정하지 않은 문은 기존 `requiredKeyID` 번호를 그대로 쓴다.
 
+#### 1층(Map_Prototype) 상호작용 오브젝트는 프리팹 인스턴스
+
+`--prefabize-1f`가 Map_Prototype 1층의 상호작용 오브젝트를 맵에 박힌 사본에서 프리팹 인스턴스로 한 번 바꿨다. 바꾸기 전과 위치·값·아트가 같은지 검사한 뒤에만 맵을 쓴다. 이미 바뀐 맵에는 다시 실행되지 않는다. `--prefabize-b1f`는 지하 1층(y < -500)에서 아직 인스턴스가 아닌 루트 오브젝트를 모두 바꾼다. 키트에 있는 종류는 키트 인스턴스가 되고(바닥·마커·트리거는 루트가 기능을 가진 한 층짜리 키트), 나머지는 종류마다 첫 오브젝트로 `Game/Content/Prefabs/Level_B1F/` 프리팹을 만든 뒤 인스턴스로 바꾼다. 규칙이 없는 B1 오브젝트가 하나라도 있으면 맵을 쓰지 않고 멈춘다. `--prefabize-rest`는 두 층에 남은 루트(1층 벽·가구·바닥·방·트리거·마커·조명·표지, 시작 위치, 순찰 경로, 플레이어, 스티치)를 모두 인스턴스로 바꾸고 맵 전체 설정 10개만 남긴다. 이미 있는 프리팹은 다시 쓰지 않고, 모든 메시·조명·카메라·리그가 같은 자리에 있는지도 확인한다. 프리팹 폴더 안내는 `Game/Content/Prefabs/README.md`에 있다.
+
+- 여러 개인 것은 키트 프리팹 하나의 인스턴스다: 문 8개는 `Door`, 은신 테이블 7개는 `Hiding Spot`, 통로는 `Crawl Passage`, 태엽 병아리는 `Lure`. 문마다 다른 잠금·열쇠·디자인 ID·크기·아트는 인스턴스 오버라이드로 남는다. 키트 프리팹의 기능을 고치면 모든 인스턴스에 반영된다.
+- 하나뿐인 소품은 자기 프리팹을 받았다: `Items/Staff Card`, `Items/Pamphlet`, `Triggers/Inner Door Lever`, `Sounds/Radio`, `Passages/Curtain`, `Passages/One-way Partition`.
+- 겉모습 교체: 인스턴스의 `Art … (replaceable)` 자식 메쉬를 바꾸거나, 기능 컴포넌트의 **아트 교체** 필드에 glTF/프리팹 경로를 넣는다. 기능은 그대로다.
+- 은신 테이블은 자식 `은신 진입 위치`, `은신 숨는 위치`, `은신 지정 탈출 위치`를 뷰포트에서 끌어 위치를 정한다.
+- Play에서 표시 이름은 인스턴스 루트 이름(예: `여자화장실 문`)이다. 안쪽 기능 조각 이름(`Door · 기능`)은 프리팹 것이다.
+- 맵이 인스턴스로 쓰는 키트 프리팹은 `--export-content-prefabs`가 다시 내보내지 않는다(`[KEEP]`). 다시 내보내면 프리팹 안 ID가 새로 뽑혀 맵의 오버라이드가 모두 떨어진다.
+
+#### 순찰 지점 표시
+
+순찰 경로(`PatrolRouteComponent`)의 자식 지점마다 에디터 전용 핀(`PatrolPointMarkerComponent`, `Game/Content/BabyDoll/PatrolAuthoring/Point.gltf`)이 붙는다. 첫 지점은 빨강, 나머지는 주황이다. 뷰포트에서 핀을 눌러 지점을 고르고 옮길 수 있다. 레벨 에디터가 핀이 없는 지점(새로 추가하거나 복제한 지점)에 자동으로 붙이고, Play에서는 숨긴다.
+
 #### 변형·세트 프리팹 (`Game/Content/Prefabs`)
 
-에디터 Content Browser의 `Prefabs` 폴더에 있다. 각 변형은 키트 프리팹(`Game/Content/BabyDoll/Prefabs`)을 중첩하고 값만 바꾼다. 그래서 키트 프리팹을 고치면 모든 변형에 반영된다. 변형을 다시 만들려면 `--export-kit-variants`를 실행한다. 키트를 내보내는 `--export-content-prefabs`는 변형을 덮어쓰지 않는다.
+에디터 Content Browser의 `Prefabs/Common` 폴더에 있다. 각 변형은 키트 프리팹(`Game/Content/Prefabs/Kit`)을 중첩하고 값만 바꾼다. 그래서 키트 프리팹을 고치면 모든 변형에 반영된다. 변형을 다시 만들려면 `--export-kit-variants`를 실행한다. 키트를 내보내는 `--export-content-prefabs`는 변형을 덮어쓰지 않는다.
 
 | 파일 | 내용 |
 | --- | --- |
-| `Doors/Unlocked Door` | 잠금 없는 문. |
-| `Doors/Locked Door` | 잠긴 문. 열쇠 번호, 해제 조건 또는 스위치 단계로 연다. |
+| `Doors/Door` | 모든 문에 쓰는 문 하나. 처음에는 열려 있다. 잠금(`initiallyLocked`), 열쇠 번호, 해제 조건, 여는 열쇠 오브젝트는 놓은 문마다 Inspector에서 정한다. |
 | `Doors/Door and Key` | 문과 열쇠 한 쌍. 여러 번 놓아도 각 문은 자기 세트의 열쇠로만 열린다. |
 | `Hiding/Table Hiding Spot` | 테이블. 네 방향 모두로 들어가고 나온다. |
 | `Hiding/Cabinet Hiding Spot` | 높은 캐비닛. 앞쪽으로만 들어가고 나오며, 은신 카메라 값이 따로 있다. |
@@ -305,7 +341,7 @@ Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-net-test --net-join=12
 
 **캐릭터 3인칭 카메라 (ThirdPersonCameraComponent)**
 
-`Prefabs/Player`의 루트에 `ThirdPersonCameraComponent`가 들어 있다. Play는 배치된 플레이어(GameRig 역할 player)에서 이 컴포넌트를 읽고, 그 값이 맵의 GameRules 카메라 값보다 우선한다. 컴포넌트가 없는 플레이어(예: 기존 Map_Prototype의 프리팹이 아닌 플레이어)는 GameRules 값을 그대로 쓰고 아래 편의 기능은 꺼진다. 같은 동작이 필요하면 Inspector에서 컴포넌트를 추가한다.
+`Prefabs/Characters/Player`의 루트에 `ThirdPersonCameraComponent`가 들어 있다. Play는 배치된 플레이어(GameRig 역할 player)에서 이 컴포넌트를 읽고, 그 값이 맵의 GameRules 카메라 값보다 우선한다. 컴포넌트가 없는 플레이어(예: 기존 Map_Prototype의 프리팹이 아닌 플레이어)는 GameRules 값을 그대로 쓰고 아래 편의 기능은 꺼진다. 같은 동작이 필요하면 Inspector에서 컴포넌트를 추가한다.
 
 | 묶음 | 필드 | 설명 |
 | --- | --- | --- |

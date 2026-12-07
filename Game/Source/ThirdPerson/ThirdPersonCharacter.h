@@ -37,6 +37,14 @@ public:
 	/** levelRoots는 스폰 전에 로드한 정적 맵이다. scene은 맵 배치가 바뀌면 다시 구성한다. */
 	bool Attach(World& targetWorld, const std::vector<GameObject*>& levelRoots, const Vector3& spawnHint, float initialYaw, const ThirdPersonConfig& newConfig = {})
 	{
+		ThirdPersonScene levelScene;
+		levelScene.Build(levelRoots);
+		return Attach(targetWorld, std::move(levelScene), spawnHint, initialYaw, newConfig);
+	}
+
+	/** 미리 구성한 충돌 씬(예: 박스 콜라이더의 삼각형)으로 붙인다. */
+	bool Attach(World& targetWorld, ThirdPersonScene levelScene, const Vector3& spawnHint, float initialYaw, const ThirdPersonConfig& newConfig = {})
+	{
 		Detach();
 		config = newConfig;
 		if (config.walkSpeed <= 0.0f || config.runSpeed <= config.walkSpeed || config.radius <= 0.0f || config.height < 2.0f * config.radius) { return false; }
@@ -47,7 +55,7 @@ public:
 			Log::Write(LogLevel::Error, "ThirdPerson", "Character model must contain Idle, Walk and Run clips");
 			return false;
 		}
-		scene.Build(levelRoots);
+		scene = std::move(levelScene);
 		if (!FindSpawn(spawnHint, home))
 		{
 			Log::Write(LogLevel::Error, "ThirdPerson", "No walkable floor with capsule clearance near the spawn camera");
@@ -167,6 +175,19 @@ public:
 	}
 
 	const ThirdPersonMotor& GetMotor() const { return motor; }
+	const CameraComponent* GetCamera() const
+	{
+		const GameObject* camera = world != nullptr ? world->FindGameObject(cameraID) : nullptr;
+		return camera != nullptr ? camera->GetComponent<CameraComponent>() : nullptr;
+	}
+	const GameObject* GetVisual() const { return world != nullptr ? world->FindGameObject(visualID) : nullptr; }
+
+	/** World가 통째로 버려질 때(에디터 Stop) 객체를 지우지 않고 연결만 끊는다. */
+	void Abandon() noexcept
+	{
+		world = nullptr;
+		rootID = visualID = cameraID = previousCameraID = {};
+	}
 
 private:
 	bool FailAttach()

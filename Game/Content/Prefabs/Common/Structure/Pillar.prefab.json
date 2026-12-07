@@ -1,0 +1,44 @@
+{
+	"rootObject": "64805d95-7141-4cf3-b738-0f47e14fe84f",
+	"objects": [{
+			"id": "64805d95-7141-4cf3-b738-0f47e14fe84f",
+			"name": "기둥",
+			"children": ["86859972-6a1a-4244-ad7f-b989f0525e67"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "86859972-6a1a-4244-ad7f-b989f0525e67",
+			"name": "Block",
+			"prefab": "Game/Content/Prefabs/Kit/Block.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [0.0, 150.0, 0.0]
+				}, {
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "halfExtents",
+					"value": [30.0, 150.0, 30.0]
+				}, {
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.6, 3.0, 0.6]
+				}]
+		}]
+}

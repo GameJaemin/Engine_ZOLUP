@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "player": {
+    "model": "Game/Content/Characters/Doll/Doll.gltf",
+    "clips": {
+      "idle": "A_Doll_Idle",
+      "scared": "A_Doll_Idle_Scared",
+      "walk": "A_Doll_Walk",
+      "jog": "A_Doll_Run",
+      "run": "A_Doll_Sprint",
+      "stumble": "A_Doll_Stumble_L",
+      "stumbleRight": "A_Doll_Stumble_R",
+      "interact": "A_Doll_Interact_Door",
+      "hide": "A_Doll_Hide_Idle",
+      "hideExit": "A_Doll_Hide_PushOut",
+      "crawl": "A_Doll_Crawl_Loop",
+      "wake": "A_Doll_Wake_Up"
+    },
+    "anchor": "hand_r",
+    "height": 120,
+    "yaw": 0,
+    "groundOffset": 0
+  }
+}

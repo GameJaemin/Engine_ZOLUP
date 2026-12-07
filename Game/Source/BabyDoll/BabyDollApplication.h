@@ -103,6 +103,7 @@ class BabyDollApplication final : public IApplication
 	friend struct LevelScenarioTests;
 	friend struct LevelScenarioFlowTests;
 	friend struct LevelScenarioReviewTests;
+	friend struct PlayerCharacterCaptureTests;
 	friend struct LevelScenarioGuideTests;
 	friend struct TriggerAuthoringTests;
 	friend struct HidingAuthoringTests;
@@ -274,6 +275,9 @@ private:
 	bool UseScenarioInteraction(ContentGameplayBinding& binding);
 	bool UseScenarioDoor(ContentGameplayBinding& binding, float dt);
 	Vector3 FreeStrandedShutters(const Vector3& monsterPosition);
+	// Where Stitch restarts after a death: kept, unless he would be within reach
+	// of the respawn; then the farthest clear patrol point / chapter start.
+	Vector3 SafeScenarioRestart(const Vector3& monsterPosition, const Vector3& playerPosition) const;
 	bool DropScenarioItem();
 	void ScenarioBreak(const std::string& id);
 	void RefreshScenarioVisuals();
@@ -319,6 +323,7 @@ private:
 	GameObject* playerHandAnchor = nullptr;
 	std::string_view playerAnimationRole, stitchAnimationRole;
 	float playerActionRemaining = 0.0f;
+	float playerWakeRemaining = 0.0f; // authored character: wake-up clip time left after a (re)start
 	TraversalComponent* traversal = nullptr;
 	HandInventoryComponent* inventory = nullptr;
 	ObjectSoundComponent* objectSounds = nullptr;
@@ -365,6 +370,9 @@ private:
 	bool monsterAudioOccluded = false;
 	bool monsterLocomoting = false;
 	int occupiedTable = -1;
+	// Movement input held while hidden: on release it picks the exit side
+	// (relative to the camera); none held = the side the camera faces.
+	float hiddenMoveForward = 0.0f, hiddenMoveRight = 0.0f;
 	float accumulator = 0.0f;
 	float gameTime = 0.0f;
 	float exitTime = 0.0f;

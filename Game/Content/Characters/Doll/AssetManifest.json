@@ -1,0 +1,305 @@
+{
+  "schemaVersion": 1,
+  "generator": "SeonAssetPipeline",
+  "status": "passed",
+  "asset": "Doll",
+  "blenderVersion": "5.1.0",
+  "scriptHashes": {
+    "convert_asset.py": "1e67a84160f66143588d09745beea9e42fac70600deab0fbc70b6dd629e2ea5b",
+    "gltf_asset.py": "feaed8269b77b8b9ac815c2a6004fdd3cdf6992f9e42b6672c7d41a722fffaa4"
+  },
+  "profile": {
+    "schemaVersion": 1,
+    "name": "SeonEngine",
+    "maxJoints": 512,
+    "maxInfluences": 4,
+    "animationInterpolation": "LINEAR",
+    "imageFormat": "PNG",
+    "skeletonTolerance": 0.0001
+  },
+  "recipe": {
+    "schemaVersion": 1,
+    "name": "Doll",
+    "source": "D:/download_D/Doll_Rig.blend",
+    "output": "Game/Content/Characters/Doll",
+    "sampleRate": 30,
+    "includeSourceAnimations": false,
+    "clips": [
+      {
+        "name": "A_Doll_Idle",
+        "action": "A_Doll_Idle"
+      },
+      {
+        "name": "A_Doll_Idle_Scared",
+        "action": "A_Doll_Idle_Scared"
+      },
+      {
+        "name": "A_Doll_Walk_L",
+        "action": "A_Doll_Walk_L"
+      },
+      {
+        "name": "A_Doll_Walk_R",
+        "action": "A_Doll_Walk_R"
+      },
+      {
+        "name": "A_Doll_Run_L",
+        "action": "A_Doll_Run_L"
+      },
+      {
+        "name": "A_Doll_Run_R",
+        "action": "A_Doll_Run_R"
+      },
+      {
+        "name": "A_Doll_Sprint_L",
+        "action": "A_Doll_Sprint_L"
+      },
+      {
+        "name": "A_Doll_Sprint_R",
+        "action": "A_Doll_Sprint_R"
+      },
+      {
+        "name": "A_Doll_Stumble_L",
+        "action": "A_Doll_Stumble_L"
+      },
+      {
+        "name": "A_Doll_Stumble_R",
+        "action": "A_Doll_Stumble_R"
+      },
+      {
+        "name": "A_Doll_Walk",
+        "action": "A_Doll_Walk"
+      },
+      {
+        "name": "A_Doll_Run",
+        "action": "A_Doll_Run"
+      },
+      {
+        "name": "A_Doll_Sprint",
+        "action": "A_Doll_Sprint"
+      },
+      {
+        "name": "A_Doll_Crawl_Enter",
+        "action": "A_Doll_Crawl_Enter"
+      },
+      {
+        "name": "A_Doll_Crawl_Loop",
+        "action": "A_Doll_Crawl_Loop"
+      },
+      {
+        "name": "A_Doll_Crawl_Exit",
+        "action": "A_Doll_Crawl_Exit"
+      },
+      {
+        "name": "A_Doll_Hide_Idle",
+        "action": "A_Doll_Hide_Idle"
+      },
+      {
+        "name": "A_Doll_Hide_PushOut",
+        "action": "A_Doll_Hide_PushOut"
+      },
+      {
+        "name": "A_Doll_Interact_Door",
+        "action": "A_Doll_Interact_Door"
+      },
+      {
+        "name": "A_Doll_Pickup",
+        "action": "A_Doll_Pickup"
+      },
+      {
+        "name": "A_Doll_Wake_Sit",
+        "action": "A_Doll_Wake_Sit"
+      },
+      {
+        "name": "A_Doll_Wake_Up",
+        "action": "A_Doll_Wake_Up"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "path": "D:\\download_D\\Doll_Rig.blend",
+      "sha256": "3842677ef1aa76804712367b615aa73afbbf8a988348d63845606c8b8c64d7bb"
+    }
+  ],
+  "stage": "D:\\ZolUp_Engine\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\Doll\\conversion-zktt8snz",
+  "output": "D:\\ZolUp_Engine\\Engine_ZOLUP\\Game\\Content\\Characters\\Doll",
+  "warnings": [
+    "Source FBX animations were explicitly excluded by includeSourceAnimations=false",
+    "Doll - PBR: doubleSided is not represented by the engine material",
+    "Doll_fur - PBR: doubleSided is not represented by the engine material",
+    "Ribbon - PBR: doubleSided is not represented by the engine material"
+  ],
+  "sourceMeshes": [
+    {
+      "name": "ribbon_low",
+      "kind": "skeletal",
+      "vertices": 2725
+    },
+    {
+      "name": "Doll_low",
+      "kind": "skeletal",
+      "vertices": 1386
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "classification": "skeletal",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "RetopoFlow.001_Part0",
+        "kind": "skeletal"
+      },
+      {
+        "index": 1,
+        "name": "RetopoFlow.001_Part1",
+        "kind": "skeletal"
+      },
+      {
+        "index": 2,
+        "name": "tripo_mesh_bf6fcbdc_Part0",
+        "kind": "skeletal"
+      }
+    ],
+    "vertices": 5443,
+    "triangles": 8214,
+    "skins": 1,
+    "jointCounts": [
+      36
+    ],
+    "animations": [
+      {
+        "name": "A_Doll_Idle",
+        "durationSeconds": 2.0,
+        "channels": 108
+      },
+      {
+        "name": "A_Doll_Idle_Scared",
+        "durationSeconds": 2.0,
+        "channels": 108
+      },
+      {
+        "name": "A_Doll_Walk_L",
+        "durationSeconds": 0.4000000059604645,
+        "channels": 108
+      },
+      {
+        "name": "A_Doll_Walk_R",
+        "durationSeconds": 0.4000000059604645,
+        "channels": 108
+      },
+      {
+        "name": "A_Doll_Run_L",
+        "durationSeconds": 0.2666666805744171,
+        "channels": 108
+      },
+      {
+        "name": "A_Doll_Run_R",
+        "durationSeconds": 0.2666666805744171,
+        "channels": 108
+      },
+      {
+        "name": "A_Doll_Sprint_L",
+        "durationSeconds": 0.20000000298023224,
+        "channels": 108
+      },
+      {
+        "name": "A_Doll_Sprint_R",
+        "durationSeconds": 0.20000000298023224,
+        "channels": 108
+      },
+      {
+        "name": "A_Doll_Stumble_L",
+        "durationSeconds": 0.5,
+        "channels": 108
+      },
+      {
+        "name": "A_Doll_Stumble_R",
+        "durationSeconds": 0.5,
+        "channels": 108
+      },
+      {
+        "name": "A_Doll_Walk",
+        "durationSeconds": 0.800000011920929,
+        "channels": 108
+      },
+      {
+        "name": "A_Doll_Run",
+        "durationSeconds": 0.5333333611488342,
+        "channels": 108
+      },
+      {
+        "name": "A_Doll_Sprint",
+        "durationSeconds": 0.4000000059604645,
+        "channels": 108
+      },
+      {
+        "name": "A_Doll_Crawl_Enter",
+        "durationSeconds": 1.5,
+        "channels": 108
+      },
+      {
+        "name": "A_Doll_Crawl_Loop",
+        "durationSeconds": 1.0,
+        "channels": 108
+      },
+      {
+        "name": "A_Doll_Crawl_Exit",
+        "durationSeconds": 1.0,
+        "channels": 108
+      },
+      {
+        "name": "A_Doll_Hide_Idle",
+        "durationSeconds": 2.0,
+        "channels": 108
+      },
+      {
+        "name": "A_Doll_Hide_PushOut",
+        "durationSeconds": 1.5,
+        "channels": 108
+      },
+      {
+        "name": "A_Doll_Interact_Door",
+        "durationSeconds": 1.2000000476837158,
+        "channels": 108
+      },
+      {
+        "name": "A_Doll_Pickup",
+        "durationSeconds": 1.2000000476837158,
+        "channels": 108
+      },
+      {
+        "name": "A_Doll_Wake_Sit",
+        "durationSeconds": 1.600000023841858,
+        "channels": 108
+      },
+      {
+        "name": "A_Doll_Wake_Up",
+        "durationSeconds": 1.0666667222976685,
+        "channels": 108
+      }
+    ],
+    "warnings": [
+      "Doll - PBR: doubleSided is not represented by the engine material",
+      "Doll_fur - PBR: doubleSided is not represented by the engine material",
+      "Ribbon - PBR: doubleSided is not represented by the engine material"
+    ]
+  },
+  "files": {
+    "AssetDefinition.json": "e8f1bbb0490e22a5d2a636a68f1fdca8ef429a6952affd25e7c8662def76a9aa",
+    "Doll.bin": "6f6f81660678c27da4cdb42d37b977e93847a1ce1006c5bb2f0d8bddfeb7b9c6",
+    "Doll.gltf": "b0a33a4fec5c780efb1e821dd36d177e50098de3692631589692541a21c12cdf",
+    "Textures/Texture0.png": "55304dc7e2d48c5aca2b8c7bab9c2318a256dee8888f1279fd8627b01e29a825",
+    "Textures/Texture1.png": "6f303cf38fd101df4135a0578d978942c1e612cbbc47307d4142688940dae210",
+    "Textures/Texture10.png": "348e09b12d8c4e17c98e5357ce285beacead7a054f26b7fc89ff1a61ac67fb6a",
+    "Textures/Texture11.png": "c1ead0ca758fabfcd2bca54d580b659718ac54df346e9128a15224736950d954",
+    "Textures/Texture2.png": "d645d803f5cecef4c6f152949fb40340f3894b0b77f7311c972aaa33c8dbffdc",
+    "Textures/Texture3.png": "062ca5c41986750b7c19fdd3b402a05a03d07a8e19fdc7a05a3a78160c5604ef",
+    "Textures/Texture4.png": "55304dc7e2d48c5aca2b8c7bab9c2318a256dee8888f1279fd8627b01e29a825",
+    "Textures/Texture5.png": "0a63e82a162401079662a7f9f99465241355e2eec8f2f5d53b9c62867bec4542",
+    "Textures/Texture6.png": "75c9c248c733d8877b36f57c9dec4c8d2a931f5fcf57ce71f5a59d6767a37827",
+    "Textures/Texture7.png": "31d848e3d6dd596e52f5ef3f6ee9fd1fb9f5453bd6c95d8aa87609767c65b38d",
+    "Textures/Texture8.png": "1f57dbd7635258a60a0c96a7030deb21c942df657a3fc7acaea3c362ce8e6bb6",
+    "Textures/Texture9.png": "6c9b23cc801762df49ae7a45cb7d35c8828010f445ebb4456c90cc5989388759"
+  }
+}

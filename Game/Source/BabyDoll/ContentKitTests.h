@@ -22,16 +22,18 @@
 #include <array>
 #include <cstdio>
 #include <fstream>
+#include <iterator>
+#include <tuple>
 #include <stdexcept>
 #include <unordered_set>
 
-// The reusable content kit: prefabs under Game/Content/BabyDoll/Prefabs.
+// The reusable content kit: prefabs under Game/Content/Prefabs/Kit.
 //  --export-content-prefabs  writes the kit from Map_Prototype (actors, features).
 //  --component-map-test      builds a new map only from kit prefabs and content
 //                            components, plays it, and checks that Play creates
 //                            nothing and the features work.
 struct ContentKitTests final : IApplication {
-  static constexpr const char *Folder = "Game/Content/BabyDoll/Prefabs/";
+  static constexpr const char *Folder = "Game/Content/Prefabs/Kit/";
   // --play-map-test=<map>: open any map instead of Map_Overview and walk.
   static inline std::string playMap;
   // --hide-camera-test: enter Map_Overview's hiding spot and capture the camera.
@@ -39,9 +41,9 @@ struct ContentKitTests final : IApplication {
   // --export-kit-variants: write only the variant / set prefabs (built from the
   // kit prefabs) into the editor's prefab folder.
   static inline bool variantsOnly = false;
-  static constexpr const char *VariantFolder = "Game/Content/Prefabs/";
+  static constexpr const char *VariantFolder = "Game/Content/Prefabs/Common/";
   // The player character sits in the editor's shared prefab folder.
-  static constexpr const char *PlayerPrefab = "Game/Content/Prefabs/Player.prefab.json";
+  static constexpr const char *PlayerPrefab = "Game/Content/Prefabs/Characters/Player.prefab.json";
   explicit ContentKitTests(bool exportMode, bool overviewMode = false) : exporting(exportMode), overview(overviewMode) {}
   bool UsesGui() const noexcept override { return true; }
 
@@ -251,7 +253,19 @@ struct ContentKitTests final : IApplication {
     }
 
     // 2. Features taken from the authored map (function + art + anchors).
+    // Kit pieces that Map_Prototype already places as instances are the
+    // source now: exporting them again would give their objects new IDs and
+    // drop every override the map keeps on them (door locks, hiding points).
+    std::string mapText;
+    {
+      std::ifstream in(map, std::ios::binary);
+      mapText.assign(std::istreambuf_iterator<char>(in), {});
+    }
     const auto feature = [&](GameObject *o, const std::string &name) {
+      if (mapText.find("\"prefab\": \"" + std::string(Folder) + name + ".prefab.json\"") != std::string::npos) {
+        std::printf("[KEEP] %s: Map_Prototype places it as instances; not exported again\n", name.c_str());
+        return;
+      }
       Check(o != nullptr, ("map has a " + name).c_str());
       AtOrigin(*o);
       o->SetName(name);
@@ -433,6 +447,8 @@ struct ContentKitTests final : IApplication {
     route->AddComponent(std::make_unique<PatrolRouteComponent>());
     for (int n = 0; n < 3; ++n)
       Child(w, route, "Point " + std::to_string(n), {n == 1 ? 600.f : 0.f, 0, n == 2 ? 600.f : 0.f});
+    // Each point carries its editor pin (hidden in Play) so it shows in the viewport.
+    Check(PatrolRouteAuthoring::RefreshMarkers() >= 3, "patrol points get their pins");
     SavePrefab(w, *route, "Patrol Route");
 
     // Game sound: a sound row (ObjectSoundEventComponent) plays only as a child
@@ -525,22 +541,22 @@ struct ContentKitTests final : IApplication {
     const char *folder, *file;
   };
   static inline const std::vector<Variant> Variants = {
-      {"Doors", "Unlocked Door"},          {"Doors", "Locked Door"},      {"Doors", "Door and Key"},
+      {"Doors", "Door"},                   {"Doors", "Door and Key"},
       {"Hiding", "Table Hiding Spot"},     {"Hiding", "Cabinet Hiding Spot"},
       {"Triggers", "Door Switch"},         {"Triggers", "Subtitle Trigger"}, {"Triggers", "Enemy Call Trigger"},
-      // 8.. structure
+      // 7.. structure
       {"Structure", "Wall 100"},           {"Structure", "Wall 200"},      {"Structure", "Wall 400"},
       {"Structure", "Floor 200"},          {"Structure", "Floor 400"},     {"Structure", "Ramp"},
       {"Structure", "Stairs"},             {"Structure", "Low Furniture"}, {"Structure", "Pillar"},
-      // 17.. passages
+      // 16.. passages
       {"Passages", "Crawl Hole in Wall"},  {"Passages", "Narrow Gap"},
-      // 19.. items
+      // 18.. items
       {"Items", "Small Key"},              {"Items", "Short Lure"},        {"Items", "Long Lure"},
-      // 22.. props
+      // 21.. props
       {"Props", "Breakable Vase"},         {"Props", "Breakable Crate"},   {"Props", "Squeaky Board"},
-      // 25.. signs
+      // 24.. signs
       {"Signs", "Warning Sign"},           {"Signs", "Direction Sign"},
-      // 27.. phase 3
+      // 26.. phase 3
       {"Puzzles", "Easy Generator"},       {"Puzzles", "Hard Wiring"},     {"Rooms", "Room with Shutter and Panel"},
       {"Conveyors", "Conveyor 200"},       {"Conveyors", "Conveyor 800"},  {"Sounds", "Radio Static Loop"},
       {"Sounds", "Loud Breakable"},        {"Start", "New Map Starter Set"}};
@@ -565,12 +581,11 @@ struct ContentKitTests final : IApplication {
       return root;
     };
     // 1. Doors.
-    auto *open = one("Door", "일반 문 (잠금 없음)");
+    // One door for every door: lock, key number, unlock condition and key
+    // object are its own fields, set per placed door.
+    auto *open = one("Door", "문 (잠금 · 열쇠는 인스턴스에서 설정)");
     Feature(open).item.initiallyLocked = false;
     save(open);
-    auto *locked = one("Door", "잠긴 문 (열쇠 번호 · 해제 조건 · 스위치)");
-    Feature(locked).item.initiallyLocked = true;
-    save(locked);
     auto *set = Child(w, nullptr, "문과 열쇠 세트");
     auto *setDoor = Place(w, "Door", "문", {});
     auto *setKey = Place(w, "Pickup", "열쇠", {200, 0, 150});
@@ -777,8 +792,10 @@ struct ContentKitTests final : IApplication {
     // 13. Everything a new test map needs, in one drop.
     auto *starter = Child(w, nullptr, "새 맵 시작 세트");
     Check(Place(w, "BabyDoll Game", "BabyDoll Game", {})->SetParent(starter) &&
-              Place(w, "Player", "Player", {0, 0, -500})->SetParent(starter),
-          "starter set holds the game and the player");
+              Place(w, "Player", "Player", {0, 0, -500})->SetParent(starter) &&
+              // Player Start carries the default Bear character (visualAsset).
+              Place(w, "Player Start", "플레이어 시작", {0, 0, -500})->SetParent(starter),
+          "starter set holds the game, the player and its Bear Player Start");
     auto *ground = Place(w, "Floor", "바닥 2000", {});
     Check(ground->SetParent(starter), "starter set holds a floor");
     Resize(ground, {1000, 10, 1000}).item.collision = true;
@@ -835,7 +852,9 @@ struct ContentKitTests final : IApplication {
     Check(Shown("DoorContentComponent", "requiredKeyObject") && Shown("DoorContentComponent", "openSeconds") &&
               !Shown("DoorContentComponent", "puzzleCount") && !Shown("DoorContentComponent", "hidingUses"),
           "door Inspector shows door fields only");
-    Check(Shown("HidingContentComponent", "hidingExitMask") && !Shown("HidingContentComponent", "requiredKeyID"),
+    Check(Shown("HidingContentComponent", "hidingUses") && !Shown("HidingContentComponent", "hidingExitToward") &&
+              !Shown("HidingContentComponent", "hidingEntrySideOnly") && Shown("PrototypeHidingAnchorComponent", "directionLeft") &&
+              !Shown("HidingContentComponent", "hidingExitMask") && !Shown("HidingContentComponent", "requiredKeyID"),
           "hiding spot Inspector shows hiding fields only");
     Check(Shown("ShutterContentComponent", "ownerRoomObject") && Shown("ShutterContentComponent", "openSeconds"),
           "shutter Inspector shows door and shutter fields");
@@ -863,19 +882,19 @@ struct ContentKitTests final : IApplication {
     return nullptr;
   }
   // Where each variant (Variants index) is dropped in the kit map. The
-  // door-and-key set (index 2) is dropped twice separately.
+  // door-and-key set (index 1) is dropped twice separately.
   static inline const std::vector<std::pair<std::size_t, Vector3>> VariantSpots = {
-      {0, {-1200, 0, 300}}, {1, {-1200, 0, -300}}, {3, {-400, 0, 1200}}, {4, {-1000, 0, 1000}},
-      {5, {-600, 0, -700}}, {6, {250, 0, 250}},    {7, {300, 0, 950}},
+      {0, {-1200, 0, 300}}, {2, {-400, 0, 1200}}, {3, {-1000, 0, 1000}},
+      {4, {-600, 0, -700}}, {5, {250, 0, 250}},    {6, {300, 0, 950}},
       // Phase 2: a column east of the first area.
-      {8, {2200, 0, -2300}},  {9, {2200, 0, -2100}},  {10, {2200, 0, -1900}}, {11, {2200, 0, -1600}},
-      {12, {2200, 0, -1200}}, {13, {2200, 0, -600}},  {14, {2200, 0, 0}},     {15, {2200, 0, 400}},
-      {16, {2200, 0, 650}},   {17, {2200, 0, 1100}},  {18, {2200, 0, 1700}},  {19, {1700, 0, 0}},
-      {20, {1700, 0, 300}},   {21, {1700, 0, 600}},   {22, {1700, 0, 900}},   {23, {1700, 0, 1200}},
-      {24, {1700, 0, 1500}},  {25, {1700, 0, 1800}},  {26, {1700, 0, 2100}},
+      {7, {2200, 0, -2300}},  {8, {2200, 0, -2100}},  {9, {2200, 0, -1900}}, {10, {2200, 0, -1600}},
+      {11, {2200, 0, -1200}}, {12, {2200, 0, -600}},  {13, {2200, 0, 0}},     {14, {2200, 0, 400}},
+      {15, {2200, 0, 650}},   {16, {2200, 0, 1100}},  {17, {2200, 0, 1700}},  {18, {1700, 0, 0}},
+      {19, {1700, 0, 300}},   {20, {1700, 0, 600}},   {21, {1700, 0, 900}},   {22, {1700, 0, 1200}},
+      {23, {1700, 0, 1500}},  {24, {1700, 0, 1800}},  {25, {1700, 0, 2100}},
       // Phase 3 (the room set and the starter set are dropped apart).
-      {27, {1000, 0, -2300}}, {28, {1300, 0, -2400}}, {30, {-2300, 0, -2300}}, {31, {-1500, 0, 1700}},
-      {32, {-1500, 0, -2300}}, {33, {-1200, 0, -2300}}};
+      {26, {1000, 0, -2300}}, {27, {1300, 0, -2400}}, {29, {-2300, 0, -2300}}, {30, {-1500, 0, 1700}},
+      {31, {-1500, 0, -2300}}, {32, {-1200, 0, -2300}}};
   static inline const std::vector<std::string> Drops ={"Lure", "Glass Tile", "Pickup", "Crawl Passage", "Shutter", "Switch",
                                                         "Generator Puzzle", "Wiring Puzzle", "Wall"};
   // Phase 2 kit pieces, in a column at x 1700 (the checkpoint is placed apart).
@@ -898,9 +917,9 @@ struct ContentKitTests final : IApplication {
       Check(copy != nullptr, ("drop variant " + std::string(v.file)).c_str());
       return copy;
     };
-    // The map starts from the starter set: game, player (no Player Start),
+    // The map starts from the starter set: game, player, Bear Player Start,
     // floor, Stitch and his first route in one drop. Only the floor grows.
-    auto *starter = variant(Variants[34], "Kit starter set", {});
+    auto *starter = variant(Variants[33], "Kit starter set", {});
     auto *starterFloor = PieceOf<GroundContentComponent>(starter);
     Check(starterFloor != nullptr, "starter set has a floor");
     Resize(starterFloor, {2500, 10, 2500});
@@ -926,10 +945,10 @@ struct ContentKitTests final : IApplication {
       Place(scratch, name, "Kit drop " + name, position);
     // The room set, dropped twice: each panel controls its own shutter.
     for (int n = 0; n < 2; ++n)
-      variant(Variants[29], std::string("Kit room set ") + char('A' + n), {-2000.f, 0, -1500.f + 2000.f * n});
+      variant(Variants[28], std::string("Kit room set ") + char('A' + n), {-2000.f, 0, -1500.f + 2000.f * n});
     // The door-and-key set, dropped twice: each door links its own key.
     for (int n = 0; n < 2; ++n) {
-      auto *copy = variant(Variants[2], std::string("Kit set ") + char('A' + n), {1000.f, 0, -300.f + 600.f * n});
+      auto *copy = variant(Variants[1], std::string("Kit set ") + char('A' + n), {1000.f, 0, -300.f + 600.f * n});
       auto *door = PieceOf<DoorContentComponent>(copy);
       auto *key = PieceOf<PickupContentComponent>(copy);
       Check(door && key && door->GetComponent<PrototypePlacementComponent>()->requiredKeyObject == key->GetObjectID(),
@@ -1025,7 +1044,7 @@ struct ContentKitTests final : IApplication {
       auto *piece = Piece(Named(w, std::string("Kit variant ") + Variants[index].file));
       Check(piece != nullptr, "saved map keeps the dropped variant");
       variantPieces[index] = piece->GetObjectID();
-      if (index == 5)
+      if (index == 4) // Door Switch
         switchPiece = PieceOf<SwitchContentComponent>(Named(w, std::string("Kit variant ") + Variants[index].file))
                           ->GetObjectID();
     }
@@ -1087,6 +1106,11 @@ struct ContentKitTests final : IApplication {
     int created = 0;
     for (const auto &o : play->GetWorld()->GetGameObjects())
       if (!o->IsPendingDestroy() && !authored.contains(o->GetObjectID())) {
+        bool character = false; // the Player Start's chosen model is expected
+        for (auto *n = o.get(); n && !character; n = n->GetParent())
+          character = n->GetName() == "Player Start character";
+        if (character)
+          continue;
         ++created;
         std::printf("  created at Play: %s\n", o->GetName().c_str());
       }
@@ -1151,33 +1175,92 @@ struct ContentKitTests final : IApplication {
     Check(keys[0] != keys[1], "two copies of the set get different key numbers");
 
     // ---- Variant prefabs (Game/Content/Prefabs).
-    for (std::size_t index : {0u, 1u, 3u, 4u, 5u}) {
+    for (std::size_t index : {0u, 2u, 3u, 4u}) {
       auto *piece = a.world->FindGameObject(variantPieces.at(index));
       const auto *placement = piece ? piece->GetComponent<PrototypePlacementComponent>() : nullptr;
       const float y = piece ? piece->GetComponent<TransformComponent>()->GetWorldTransform().position.y : -1e9f;
       Check(placement && std::abs(y - placement->item.halfExtents.y) < 1,
             (std::string(Variants[index].file) + " stands on the floor in Play").c_str());
     }
+    // One door prefab: unlocked as dropped; locking is its 처음 잠김 checkbox.
     auto *unlocked = binding(variantPieces.at(0));
-    auto *lockedDoor = binding(variantPieces.at(1));
-    Check(unlocked && unlocked->door && !unlocked->door->state.locked, "Unlocked Door starts unlocked");
-    Check(lockedDoor && lockedDoor->door && lockedDoor->door->state.locked, "Locked Door starts locked");
-    auto *tableSpot = binding(variantPieces.at(3));
-    auto *cabinetSpot = binding(variantPieces.at(4));
+    Check(unlocked && unlocked->door && !unlocked->door->state.locked, "Door starts unlocked");
+    auto *tableSpot = binding(variantPieces.at(2));
+    auto *cabinetSpot = binding(variantPieces.at(3));
     Check(tableSpot && tableSpot->table >= 0 && tableSpot->item.hidingExitMask == 15 &&
               !tableSpot->item.hidingEntrySideOnly,
           "Table Hiding Spot: enter and leave on every side");
     Check(cabinetSpot && cabinetSpot->table >= 0 && cabinetSpot->item.hidingExitMask == 1 &&
               cabinetSpot->item.hidingEntrySideOnly && std::abs(cabinetSpot->item.hidingCameraHeight - 75) < .01f,
           "Cabinet Hiding Spot: front only, with its own hiding camera");
+    // Every allowed side really works in Play: walk up from each of the four
+    // entry directions and hide, then leave toward each of the four exits.
+    if (tableSpot && tableSpot->table >= 0) {
+      auto *table = a.tables[tableSpot->table];
+      const auto entries = table->EntryCandidates(a.space, a.config.playerRadius, a.config.playerHeight);
+      const auto exits = table->ExitCandidates(a.space, a.config.playerRadius, a.config.playerHeight);
+      const auto yawTo = [](Vector3 from, Vector3 to) {
+        return std::atan2(to.x - from.x, to.z - from.z) * 57.2957795f;
+      };
+      for (int d = 0; d < 4; ++d) {
+        a.player->SetMode(PlayerMode::Moving);
+        a.occupiedTable = -1;
+        const Vector3 stand = entries[d].position;
+        a.TeleportForTest(stand);
+        a.orbit->Reset(stand + Vector3{0, a.config.cameraAimHeight, 0}, yawTo(stand, table->center), a.config);
+        const auto target = a.SelectInteraction();
+        std::printf("  hide side %d: stand %.0f/%.0f safe %d allowed-by-rule %d, target kind %d index %d\n", d,
+                    stand.x, stand.z, int(entries[d].safe), int(table->AllowsEntryFrom(stand)), int(target.kind),
+                    target.index);
+        Check(target.kind == BabyDollApplication::InteractionKind::Table && target.index == tableSpot->table,
+              ("Table Hiding Spot offers hiding from side " + std::to_string(d)).c_str());
+        a.Interact(tableSpot->table);
+        Check(a.player->GetMode() == PlayerMode::Hidden,
+              ("Table Hiding Spot: hide from side " + std::to_string(d)).c_str());
+        if (a.player->GetMode() != PlayerMode::Hidden)
+          continue;
+        const int e = (d + 1) % 4; // leave by another side than the way in
+        a.orbit->Reset(table->center + Vector3{0, a.config.cameraAimHeight, 0}, yawTo(table->center, exits[e].position),
+                       a.config);
+        a.LeaveTable(false);
+        std::printf("  leave toward %d: landed %.0f/%.0f, expected %.0f/%.0f\n", e, a.exitDestination.x,
+                    a.exitDestination.z, exits[e].position.x, exits[e].position.z);
+        Check(a.player->GetMode() == PlayerMode::Exiting &&
+                  PrototypeMath::Distance(a.exitDestination, exits[e].position) < 1,
+              ("Table Hiding Spot: looking toward exit " + std::to_string(e) + " leaves there").c_str());
+      }
+      // A move key held while hidden picks the side, relative to the camera.
+      for (auto [forward, right, label] : {std::tuple{0.f, 1.f, "right key"}, std::tuple{0.f, -1.f, "left key"},
+                                           std::tuple{-1.f, 0.f, "back key"}}) {
+        a.player->SetMode(PlayerMode::Moving);
+        a.occupiedTable = -1;
+        a.TeleportForTest(entries[0].position);
+        const float yaw = yawTo(entries[0].position, table->center);
+        a.orbit->Reset(entries[0].position + Vector3{0, a.config.cameraAimHeight, 0}, yaw, a.config);
+        a.Interact(tableSpot->table);
+        a.orbit->Reset(table->center + Vector3{0, a.config.cameraAimHeight, 0}, yaw, a.config);
+        a.hiddenMoveForward = forward;
+        a.hiddenMoveRight = right;
+        a.LeaveTable(false);
+        const Vector3 want = PrototypeMath::Direction(yaw + std::atan2(right, forward) * 57.2957795f);
+        Vector3 went = a.exitDestination - table->center;
+        went.y = 0;
+        std::printf("  hidden + %s: left toward %.2f (1 = exactly that side)\n", label,
+                    went.Length() > 0 ? went.Dot(want) / went.Length() : 0.f);
+        Check(a.player->GetMode() == PlayerMode::Exiting && went.Length() > 0 && went.Dot(want) / went.Length() > .9f,
+              (std::string("Table Hiding Spot: holding the ") + label + " leaves on that side").c_str());
+      }
+      a.player->SetMode(PlayerMode::Moving);
+      a.occupiedTable = -1;
+    }
     // The switch opens the door in its own set, and no other door.
-    auto *pairDoor = binding(variantPieces.at(5));
+    auto *pairDoor = binding(variantPieces.at(4));
     auto *lever = binding(switchPiece);
     Check(pairDoor && pairDoor->door && lever && pairDoor->door->state.locked, "Door Switch set: switch and locked door");
     a.UseContentGameplay(1, int(lever - a.contentScene->gameplay.data()));
     for (int n = 0; n < 8; ++n)
       a.StepScenario(command, 1.f / 120);
-    Check(pairDoor->door->state.targetOpen && !lockedDoor->door->state.targetOpen,
+    Check(pairDoor->door->state.targetOpen && !binding(setPieces[0].first)->door->state.targetOpen,
           "Door Switch: pressing the switch opens the door in the same set only");
     // Walking into a trigger variant runs its step.
     const auto enter = [&](Vector3 at) {
@@ -1188,10 +1271,10 @@ struct ContentKitTests final : IApplication {
         a.StepScenario(command, 1.f / 120);
       }
     };
-    enter(VariantSpots[5].second);
+    enter(VariantSpots[4].second);
     std::printf("  subtitle: %s\n", a.levelScenario->subtitle.c_str());
     Check(a.levelScenario->subtitle == "여기에 자막을 입력하세요", "Subtitle Trigger shows its subtitle");
-    const Vector3 call = VariantSpots[6].second;
+    const Vector3 call = VariantSpots[5].second;
     enter(call);
     const auto heard = a.hearing->Hear(call, 0);
     Check(heard && heard->kind == SoundKind::Forced && PrototypeMath::Distance(heard->position, call) < 1,
@@ -1214,7 +1297,7 @@ struct ContentKitTests final : IApplication {
       Check(standsOnFloor(drop2Pieces[n], itemOf(drop2Pieces[n]) ? itemOf(drop2Pieces[n])->halfExtents.y : 0),
             ("dropped " + Drops2[n] + " stands on the floor in Play").c_str());
     for (const auto &[index, pieces] : variantAll) {
-      if (index < 8)
+      if (index < 7) // structure and later
         continue;
       Check(!pieces.empty(), "variant has content pieces");
       for (auto id : pieces) {
@@ -1224,10 +1307,10 @@ struct ContentKitTests final : IApplication {
       }
     }
     const auto first = [&](std::size_t index) { return itemOf(variantAll.at(index).front()); };
-    Check(std::abs(first(8)->halfExtents.x - 50) < .01f && std::abs(first(9)->halfExtents.x - 100) < .01f &&
-              std::abs(first(10)->halfExtents.x - 200) < .01f && first(10)->collision,
+    Check(std::abs(first(7)->halfExtents.x - 50) < .01f && std::abs(first(8)->halfExtents.x - 100) < .01f &&
+              std::abs(first(9)->halfExtents.x - 200) < .01f && first(9)->collision,
           "Wall 100/200/400 are 100, 200 and 400 long and block");
-    Check(std::abs(first(12)->halfExtents.z - 200) < .01f && first(12)->kind == ContentKind::Ground, "Floor 400 is ground");
+    Check(std::abs(first(11)->halfExtents.z - 200) < .01f && first(11)->kind == ContentKind::Ground, "Floor 400 is ground");
     const auto ground = [&](Vector3 at, float from) { return a.space.GroundHeight(at, from).value_or(-1000.f); };
     std::printf("  ramp: %.1f %.1f, stairs: %.1f %.1f %.1f\n", ground({2200, 0, -401}, 95), ground({2200, 0, -600}, 50),
                 ground({2200, 0, -190}, 20), ground({2200, 0, -30}, 60), ground({2200, 0, 195}, 100));
@@ -1236,9 +1319,9 @@ struct ContentKitTests final : IApplication {
     Check(std::abs(ground({2200, 0, -190}, 20) - 20) < .5f && std::abs(ground({2200, 0, -30}, 60) - 60) < .5f &&
               std::abs(ground({2200, 0, 195}, 100) - 100) < .5f,
           "Stairs rise 100 in 5 steps along +z");
-    Check(first(15)->collision && std::abs(first(16)->halfExtents.y - 150) < .01f, "furniture and pillar block");
+    Check(first(14)->collision && std::abs(first(15)->halfExtents.y - 150) < .01f, "furniture and pillar block");
     int passages = 0, walls = 0;
-    for (auto id : variantAll.at(17)) {
+    for (auto id : variantAll.at(16)) {
       const auto *i = itemOf(id);
       passages += i->passageKind == 1 && !i->collision;
       walls += i->collision;
@@ -1247,18 +1330,18 @@ struct ContentKitTests final : IApplication {
     const float r = a.config.playerRadius, h = a.config.playerHeight;
     Check(a.space.IsFree({2200, 0, 1700}, r, h) && !a.space.IsFree({2200, 0, 1757}, r, h),
           "Narrow Gap: the player fits between its walls");
-    Check(std::abs(first(19)->halfExtents.x - 12) < .01f && first(19)->behavior == ContentBehavior::Key,
+    Check(std::abs(first(18)->halfExtents.x - 12) < .01f && first(18)->behavior == ContentBehavior::Key,
           "Small Key is a key pickup");
-    Check(first(20)->mechanismSeconds == 5 && first(21)->mechanismRadius == 2500 &&
-              first(21)->behavior == ContentBehavior::Lure,
+    Check(first(19)->mechanismSeconds == 5 && first(20)->mechanismRadius == 2500 &&
+              first(20)->behavior == ContentBehavior::Lure,
           "Short and Long Lure keep their timing");
-    for (std::size_t index : {22u, 23u}) {
+    for (std::size_t index : {21u, 22u}) {
       auto *pot = binding(variantAll.at(index).front());
       Check(pot && pot->item.behavior == ContentBehavior::BreakablePot && pot->obstacle < a.space.obstacles.size() &&
                 a.space.obstacles[pot->obstacle].enabled,
             (std::string(Variants[index].file) + " blocks until it breaks").c_str());
     }
-    auto *boardBinding = binding(variantAll.at(24).front());
+    auto *boardBinding = binding(variantAll.at(23).front());
     Check(boardBinding && boardBinding->item.behavior == ContentBehavior::CymbalToy, "Squeaky Board makes noise");
     // Walking into the checkpoint saves the floor point under it.
     a.player->Teleport(CheckpointSpot);
@@ -1305,10 +1388,10 @@ struct ContentKitTests final : IApplication {
     };
     Check(solve(generator) && !s.Flag("elevator.power"), "kit generator completes on its own, not the story power");
     closeMini();
-    auto *easy = binding(variantAll.at(27).front());
+    auto *easy = binding(variantAll.at(26).front());
     Check(easy && easy->item.puzzleCount == 3 && solve(easy), "Easy Generator completes after 3 successes");
     closeMini();
-    auto *hard = binding(variantAll.at(28).front());
+    auto *hard = binding(variantAll.at(27).front());
     Check(hard && hard->item.role == "convpanel" && hard->item.puzzleCount == 8 && hard->item.puzzleMistakes == 2,
           "Hard Wiring: 8 slots, 2 mistakes");
     // 10. Room sets: links reach Play, and a panel moves only its own shutter.
@@ -1350,8 +1433,8 @@ struct ContentKitTests final : IApplication {
     Check(s.ride == 0 && s.Flag(belt->item.designID + ".done") &&
               PrototypeMath::Distance(a.player->GetPosition(), dropAt) < 1,
           "Conveyor carries the player to its drop-off point and completes");
-    const auto *longBelt = itemOf(variantAll.at(31).front());
-    const auto *shortBelt = itemOf(variantAll.at(30).front());
+    const auto *longBelt = itemOf(variantAll.at(30).front());
+    const auto *shortBelt = itemOf(variantAll.at(29).front());
     Check(longBelt && std::abs(longBelt->halfExtents.z - 400) < .01f && std::abs(longBelt->exitPoint.z - 440) < .01f &&
               std::abs(longBelt->entryPoint.z + 440) < .01f && std::abs(longBelt->mechanismSeconds - 8) < .01f &&
               shortBelt && std::abs(shortBelt->mechanismSeconds - 2) < .01f,
@@ -1363,12 +1446,12 @@ struct ContentKitTests final : IApplication {
           return true;
       return false;
     };
-    Check(loopOn(drop3Pieces.at("Sound Loop")) && loopOn(variantAll.at(32).front()) && a.HasAuthoredLoop("radio_static"),
+    Check(loopOn(drop3Pieces.at("Sound Loop")) && loopOn(variantAll.at(31).front()) && a.HasAuthoredLoop("radio_static"),
           "Sound Loop and Radio Static Loop play in Play");
     const auto *air = itemOf(drop3Pieces.at("Ambient Sound"));
     Check(air && air->kind == ContentKind::Sound && air->looping && air->asset.ends_with("exhibition_air.wav"),
           "Ambient Sound loops its WAV");
-    const auto *loudItem = itemOf(variantAll.at(33).front());
+    const auto *loudItem = itemOf(variantAll.at(32).front());
     bool chase = false;
     if (const auto rules = loudItem ? a.objectSounds->instanceRules.find(loudItem->id) : a.objectSounds->instanceRules.end();
         rules != a.objectSounds->instanceRules.end())
@@ -1402,7 +1485,7 @@ struct ContentKitTests final : IApplication {
       Check(std::abs(a.orbit->GetYaw()) < 5 && std::abs(a.orbit->GetPitch() - 12) < 3,
             "left alone, the camera turns back behind the character and levels");
       // Backed against a wall, the camera ends inside the doll: it is hidden.
-      const auto *wall = itemOf(variantAll.at(10).front());
+      const auto *wall = itemOf(variantAll.at(9).front());
       const Vector3 against{wall->transform.position.x, 0, wall->transform.position.z + wall->halfExtents.z + a.config.playerRadius + 2};
       a.player->Teleport(against);
       a.previousPlayerPosition = against;
@@ -1452,13 +1535,13 @@ struct ContentKitTests final : IApplication {
     a.Interact(cabinetSpot->table);
     Check(a.player->GetMode() == PlayerMode::Hidden, "player hides in the Cabinet Hiding Spot");
     // Reading a sign opens it with the variant's own text.
-    auto *warning = binding(variantAll.at(25).front());
+    auto *warning = binding(variantAll.at(24).front());
     Check(warning && warning->item.role == "sign", "Warning Sign is a readable sign");
     a.UseContentGameplay(1, int(warning - a.contentScene->gameplay.data()));
     std::printf("  sign: %s / %s\n", a.levelScenario->mini.mode.c_str(), warning->item.triggerActions.c_str());
     Check(a.levelScenario->mini.mode == "sign" && warning->item.triggerActions == "위험: 이 앞에서는 소리를 내지 마세요",
           "Warning Sign opens with its own text");
-    Check(itemOf(variantAll.at(26).front())->triggerActions == "출구 →", "Direction Sign keeps its own text");
+    Check(itemOf(variantAll.at(25).front())->triggerActions == "출구 →", "Direction Sign keeps its own text");
     editor->StopPlay(selection);
     engine->RequestExit();
   }

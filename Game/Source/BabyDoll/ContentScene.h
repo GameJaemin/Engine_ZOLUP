@@ -76,7 +76,11 @@ struct ContentItem
 	float interactionRadius = 200, openSeconds = 0.5f, openYaw = 0;
 	int keyID = 3, requiredKeyID = 3, hidingUses = 1, passageKind = 0;
 	int hidingExitMask = 15;
+	// Entry directions (bits as hidingExitMask, around the entry point).
+	int hidingEntryMask = 15;
+	// Legacy: true means "entry point side only" (= entry mask 1).
 	bool hidingEntrySideOnly = false;
+	int EffectiveEntryMask() const { return hidingEntrySideOnly ? 1 : hidingEntryMask; }
 	// Hiding camera: behind the player on the entry side, framed from the hips.
 	// Heights are above the hiding point (cm); fov in degrees.
 	float hidingCameraHeight = 55.0f, hidingAimHeight = 50.0f, hidingCameraDistance = 135.0f, hidingCameraFov = 55.0f;

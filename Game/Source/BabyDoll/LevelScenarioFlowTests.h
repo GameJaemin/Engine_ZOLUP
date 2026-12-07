@@ -765,7 +765,9 @@ struct LevelScenarioFlowTests final : IApplication {
           !a.levelScenario->Flag("movement.failed"),
           "authored creature sequences reached their targets");
       std::printf("walking doll max tilt %.1f deg over %d frames\n", maxWalkTilt, walkTiltSamples);
-      LevelScenarioTests::Check(walkTiltSamples > 30 && maxWalkTilt < 25,"walking player doll stays upright (no baked tilt)");
+      // The voxel teddy tilts procedurally; an authored character (Characters.json) is posed by its clips.
+      if (a.doll) LevelScenarioTests::Check(walkTiltSamples > 30 && maxWalkTilt < 25,"walking player doll stays upright (no baked tilt)");
+      else std::printf("authored player character: voxel doll tilt check skipped\n");
       ScenarioPerformance::Print();
       fixture.editor->StopPlay(fixture.selection);
       fixture.engine->RequestExit();

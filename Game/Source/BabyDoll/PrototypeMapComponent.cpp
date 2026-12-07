@@ -275,6 +275,9 @@ void PrototypeMapComponent::Prepare()
 		}
 		for(auto* object:lifted)
 		{
+			// A prefab's inner piece keeps the prefab's name ("Door · 기능"); the
+			// name given in the map is on the instance root. Play shows that one.
+			if(object->GetParent()->GetComponent<PrefabInstanceComponent>())object->SetName(object->GetParent()->GetName());
 			const Transform pose=object->GetComponent<TransformComponent>()->GetWorldTransform();
 			if(object->SetParent(nullptr))object->GetComponent<TransformComponent>()->SetTransform(pose);
 		}
@@ -611,6 +614,8 @@ ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMa
 	FIELD(visualTransform);
 	FIELD(collisionOffset);
 	ok=ContentFieldViews::Expose(registry, "replaceArt",[](const C&){return std::string();},ContentAuthoring::ReplaceArt,{.displayName="아트 교체 (glTF/프리팹 경로 입력 · 기능은 유지)"},true)&&ok;
+	ok=ContentFieldViews::Expose(registry, "artFromPrefab",[](const C&){return false;},[](C& c,bool run){return ContentAuthoring::ArtFromPrefabAction(c,run,false);},{.displayName="아트를 프리팹 원본으로 (이 인스턴스)"},true)&&ok;
+	ok=ContentFieldViews::Expose(registry, "artFromPrefabAll",[](const C&){return false;},[](C& c,bool run){return ContentAuthoring::ArtFromPrefabAction(c,run,true);},{.displayName="아트를 프리팹 원본으로 (같은 프리팹 전체)"},true)&&ok;
 	ok=ContentFieldViews::Expose(registry, "fitVisualBounds",[](const C&){return false;},ContentAuthoring::FitVisualBounds,{.displayName="현재 아트 메시 크기로 충돌 범위 맞추기"},true)&&ok;
 	for(int k=0;k<3;++k)ok=ContentFieldViews::Expose(registry, k==0?"entryPoint":k==1?"hidePoint":"exitPoint",
 		[k](const C& c){return HidingAuthoring::Point(c,k);},
@@ -624,6 +629,7 @@ ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMa
 	FIELD(hidingUses);
 	FIELD(hidingExitMask);
 	FIELD(hidingEntrySideOnly);
+	FIELD(hidingEntryMask);
 	{
 		struct CameraField{const char* key;const char* label;float ContentItem::*member;float minimum,maximum;};
 		for(const auto& f:std::vector<CameraField>{

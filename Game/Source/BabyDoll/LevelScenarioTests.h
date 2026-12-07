@@ -5,7 +5,9 @@
 #include "LevelScenarioInteraction.h"
 #include "BeltPath.h"
 #include "PrototypeMapTests.h"
+#include "ContentAuthoring.h"
 #include <fstream>
+#include <set>
 
 struct LevelScenarioTests final : IApplication {
   std::function<void(World &)> beforePlay;
@@ -26,6 +28,46 @@ struct LevelScenarioTests final : IApplication {
       throw std::runtime_error(label);
   }
   static int Rules() {
+    {
+      // Prototype.json values are edited in the map's GameRulesComponent.
+      PrototypeConfig json;
+      Check(LoadPrototypeConfig(json), "Prototype.json loads through the shared field table");
+      std::set<std::string> keys;
+      bool unique = true;
+      for (const auto &rule : ContentAuthoring::Rules())
+        unique = keys.insert(rule.key).second && unique;
+      Check(unique, "GameRules keys are unique (no value edited in two places)");
+      int exposed = 0;
+      bool defaultsMatch = true, allListed = true;
+      for (const auto &field : PrototypeTuningFields()) {
+        if (!field.editorLabel)
+          continue;
+        ++exposed;
+        allListed = keys.contains(field.key) && allListed;
+        for (const auto &rule : ContentAuthoring::Rules())
+          if (std::string(rule.key) == field.key &&
+              std::abs(rule.value - json.*field.member) > 1e-4f) {
+            defaultsMatch = false;
+            std::printf("  default %s: GameRules %g != Prototype.json %g\n",
+                        field.key, rule.value, json.*field.member);
+          }
+      }
+      Check(exposed > 50 && allListed,
+            "heart/sound/step/AI/hiding/camera/CCTV/caught values are GameRules fields");
+      Check(defaultsMatch,
+            "GameRules defaults equal Prototype.json, so older maps play the same");
+      GameRulesComponent rules;
+      Check(rules.values.at("heartFearRadius") == json.heartFearRadius &&
+                rules.values.at("catchDistance1") == 130.f,
+            "a new GameRules starts with the JSON value and the 1F catch distance");
+      PrototypeConfig bad = json;
+      std::string error;
+      bad.heartAudible = bad.heartRest;
+      Check(!ValidatePrototypeConfig(bad, error) && !error.empty(),
+            "an out-of-order heart BPM edit is rejected with a reason");
+      Check(ValidatePrototypeConfig(json, error),
+            "shipped Prototype.json passes the same validation");
+    }
     {
       LevelScenario s;LevelDesign::Shutter sh;sh.closed=true;
       const float normal=s.ShutterBreakDuration(false),generator=s.ShutterBreakDuration(true);
@@ -637,6 +679,36 @@ struct LevelScenarioTests final : IApplication {
         a.RestoreCheckpoint();
         Check(!s.shutters["doll.shutter"].closed, "doll shutter without confinement also reopens");
       }
+      s = saved;
+      a.checkpoint = original;
+      a.RestoreCheckpoint();
+    }
+    {
+      // B1 death loop: the master card saves a checkpoint where the player
+      // stands; when Stitch catches the player there he must not restart
+      // beside the respawn, still chasing.
+      const auto original = a.checkpoint;
+      const auto saved = s;
+      const bool placed = a.monsterPlaced;
+      const auto *b1 = s.Find("b1.start");
+      Check(b1 != nullptr, "B1 start marker is authored");
+      if (b1) {
+        s.chapter = 2;
+        s.flags["card2"] = true;
+        a.player->Teleport(b1->transform.position);
+        a.SaveCheckpoint(false);
+        Check(a.checkpoint.valid, "B1 checkpoint saved at the player");
+        a.monsterPlaced = true;
+        a.brain->Reset(b1->transform.position + Vector3{90, 0, 0});
+        a.brain->ChangeState(StitchState::Chase);
+        a.RestoreCheckpoint();
+        const float clearance = (std::max)(a.config.heartFearRadius, a.config.catchDistance + a.config.chaseSpeed * 2.0f);
+        const float gap = PrototypeMath::Distance(a.brain->GetPosition(), a.player->GetPosition());
+        std::printf("  B1 restart: Stitch %.0f cm from the respawn (needs %.0f)\n", gap, clearance);
+        Check(gap >= clearance, "after a B1 death Stitch restarts out of reach of the respawn");
+        Check(a.brain->GetState() == StitchState::Patrol, "after a death Stitch restarts patrolling, not chasing");
+      }
+      a.monsterPlaced = placed;
       s = saved;
       a.checkpoint = original;
       a.RestoreCheckpoint();

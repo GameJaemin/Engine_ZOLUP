@@ -2,7 +2,10 @@
 #include "HideTableComponent.h"
 #include "Paths.h"
 #include "TriggerAuthoring.h"
+#include <array>
 #include <bit>
+#include <cmath>
+#include <map>
 #include <fstream>
 #include <set>
 
@@ -15,8 +18,21 @@ inline const Component *inspected = nullptr;
 inline int inspectedFrame = -1;
 inline bool show = true, panelOpen = true;
 inline int floorFilter = 0;
+// Entry / exit directions in mask bit order, seen from the hiding point toward
+// the entry (or exit) marker: 1 front (that marker's side), 2 right, 4 back,
+// 8 left. The entry marker edits hidingEntryMask, the exit marker
+// hidingExitMask.
+inline const char *DirectionLabel(int d) {
+  return d == 0 ? "앞" : d == 1 ? "오른쪽" : d == 2 ? "뒤" : "왼쪽";
+}
+// Anchor kinds: 0 entry, 1 hide, 2 authored exit. All three are dragged.
 inline const char *Label(int kind) {
   return kind == 0 ? "진입 위치" : kind == 1 ? "숨는 위치" : "지정 탈출 위치";
+}
+inline constexpr int AnchorKinds = 3;
+// Mask a marker edits (entry or exit); the hiding point has none.
+inline int MarkerMask(const ContentItem &i, int kind) {
+  return kind == 0 ? i.EffectiveEntryMask() : kind == 2 ? i.hidingExitMask : 0;
 }
 inline bool Finite(Vector3 p) {
   return std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z);
@@ -71,7 +87,7 @@ public:
   }
   bool SetPosition(Vector3 p) {
     auto *c = Placement();
-    return c && HidingAuthoring::SetPoint(*c, kind, p);
+    return c && kind <= 2 && HidingAuthoring::SetPoint(*c, kind, p);
   }
   std::string Inspect() const {
     HidingAuthoring::inspected = this;
@@ -144,6 +160,10 @@ struct Report {
   bool entryClear = false, hideClear = false, literalExitClear = false,
        canEnter = false, enabled = true;
   std::vector<Vector3> exits;
+  // All four directions, including the ones the mask turns off (world cm).
+  std::array<HideTableComponent::ExitCandidate, 4> directions;
+  // The four entry directions (safe = a player can stand there and walk in).
+  std::array<HideTableComponent::ExitCandidate, 4> entries;
 };
 struct Cache {
   size_t fingerprint = 0;
@@ -186,6 +206,7 @@ inline Report Evaluate(const ContentItem &i, const GameplaySpace &space,
   prop.authoredExit = matrix.TransformPoint(i.exitPoint);
   prop.interactionPosition = matrix.TransformPoint(i.entryPoint);
   prop.exitMask = i.hidingExitMask;
+  prop.entryMask = i.EffectiveEntryMask();
   prop.obstacleIndex = own;
   auto supported = [&](Vector3 p) {
     auto h = space.GroundHeight(p, p.y);
@@ -201,12 +222,20 @@ inline Report Evaluate(const ContentItem &i, const GameplaySpace &space,
       supported(prop.authoredExit) &&
       space.IsFree(prop.authoredExit, radius, height) &&
       route.CanTraverse(prop.center, prop.authoredExit, radius, 45);
+  r.directions = prop.ExitCandidates(space, radius, height);
+  r.entries = prop.EntryCandidates(space, radius, height);
   r.exits =
       prop.AvailableExits(space, radius, height, &prop.interactionPosition);
-  r.canEnter = prop.CanEnter(prop.interactionPosition, space, radius, height);
-  if (i.hidingEntrySideOnly &&
-      (prop.interactionPosition - prop.center).Length() < .01f)
-    r.canEnter = false;
+  // Enterable when any allowed entry direction has a clear way in.
+  for (int d = 0; d < 4; ++d)
+    if (r.entries[d].allowed) {
+      auto at = d == 0 ? prop.interactionPosition : r.entries[d].position;
+      r.entries[d].safe = r.entries[d].safe &&
+                          prop.CanEnter(at, space, radius, height);
+      if (d == 0)
+        r.entries[d].safe = prop.CanEnter(at, space, radius, height);
+      r.canEnter = r.canEnter || r.entries[d].safe;
+    }
   return r;
 }
 inline const Report *GetReport(const GameObject *root) {
@@ -277,6 +306,7 @@ inline void Rebuild(const World &world) {
         vector(v);
       combine(i.hidingExitMask);
       combine(i.hidingEntrySideOnly);
+      combine(i.hidingEntryMask);
       combine(i.order);
       combine(std::bit_cast<unsigned>(i.groundRise));
       combine(std::hash<std::string>{}(i.source));
@@ -325,7 +355,7 @@ inline void RefreshAll() {
 } // namespace HidingAuthoring
 
 inline bool PrototypeHidingAuthoringComponent::Ready() const {
-  for (int k = 0; k < 3; ++k)
+  for (int k = 0; k < HidingAuthoring::AnchorKinds; ++k)
     if (!HidingAuthoring::Anchor(GetGameObject(), k))
       return false;
   return true;
@@ -336,7 +366,7 @@ inline bool PrototypeHidingAuthoringComponent::CreateMarkers(bool create) {
       GetGameObject()->GetWorld().HasBegunPlay())
     return false;
   bool changed = false;
-  for (int k = 0; k < 3; ++k)
+  for (int k = 0; k < HidingAuthoring::AnchorKinds; ++k)
     if (!HidingAuthoring::Anchor(GetGameObject(), k)) {
       Transform t;
       t.position = HidingAuthoring::RawPoint(p->item, k);
@@ -357,7 +387,7 @@ inline void PrototypeHidingAnchorComponent::Refresh() {
   auto *root = Root();
   auto *owner =
       root ? root->GetComponent<PrototypeHidingAuthoringComponent>() : nullptr;
-  if (!p || kind < 0 || kind > 2 || HasBegunPlay() ||
+  if (!p || kind < 0 || kind >= HidingAuthoring::AnchorKinds || HasBegunPlay() ||
       GetGameObject()->GetWorld().HasBegunPlay() || !HidingAuthoring::show ||
       (owner && !owner->previewEnabled)) {
     SetStaticMesh(nullptr);
@@ -370,22 +400,38 @@ inline void PrototypeHidingAnchorComponent::Refresh() {
     return;
   }
   const char *material = kind == 0 ? "Entry" : kind == 1 ? "Hide" : "Clear";
-  if (auto *r = HidingAuthoring::GetReport(root)) {
-    if (!r->enabled)
+  auto *r = HidingAuthoring::GetReport(root);
+  const int mask = HidingAuthoring::MarkerMask(p->item, kind);
+  if (r) {
+    if (!r->enabled || (kind != 1 && (mask & 15) == 0))
       material = "Disabled";
     else if (kind == 0 && !r->canEnter)
       material = "Blocked";
     else if (kind == 1 && !r->hideClear)
       material = "Blocked";
     else if (kind == 2)
-      material = r->exits.empty()      ? "Blocked"
-                 : r->literalExitClear ? "Clear"
-                                       : "Alternative";
+      material = r->exits.empty() ? "Blocked"
+                 : r->literalExitClear || !(mask & 1) ? "Clear"
+                                                      : "Alternative";
   }
   const char *shape = kind == 0 ? "Entry" : kind == 1 ? "Hide" : "Exit";
-  SetStaticMesh(AssetManager::Get().LoadStaticMesh(
-      std::string("Game/Content/BabyDoll/HidingAuthoring/") + shape +
-      ".gltf|#0"));
+  std::string path = std::string("Game/Content/BabyDoll/HidingAuthoring/") + shape + ".gltf|#0";
+  if (kind != 1) {
+    // Entry / exit marker: an arrow per turned-on direction. The marker turns
+    // so its arrows read from the hiding point (front = away from it).
+    path = std::string("Game/Content/BabyDoll/HidingAuthoring/Directions/") + shape + "_" +
+           std::to_string(mask & 15) + ".gltf|#0";
+    auto *t = GetGameObject()->GetComponent<TransformComponent>();
+    const Vector3 out = Position() - HidingAuthoring::Point(*p, 1);
+    if (std::abs(out.x) + std::abs(out.z) > .01f) {
+      const float yaw = std::atan2(out.x, out.z) * 57.2957795f;
+      const auto want = Quaternion::CreateFromEulerAngles({0, yaw, 0});
+      const auto now = t->GetRotationQuaternion();
+      if (std::abs(want.x * now.x + want.y * now.y + want.z * now.z + want.w * now.w) < .99999f)
+        t->SetRotation({0, yaw, 0});
+    }
+  }
+  SetStaticMesh(AssetManager::Get().LoadStaticMesh(path));
   (void)SetMaterial(AssetManager::Get().LoadMaterial(
       std::string("Game/Content/BabyDoll/HidingAuthoring/") + material +
       ".material.json"));
@@ -411,7 +457,8 @@ inline void DrawPanel() {
   if (ImGui::Begin("BabyDoll 은신 편집 (F8)", &panelOpen)) {
     ImGui::Checkbox("은신 위치 마커 표시", &show);
     ImGui::Combo("표시 층", &floorFilter, "전체\0001층\000지하 1층\000");
-    ImGui::TextWrapped("파랑: 진입 / 보라: 숨기 / 출구: 초록·주황·빨강");
+    ImGui::TextWrapped("파랑: 진입 / 보라: 숨기 / 출구: 초록·주황·빨강 / 꺼진 탈출 방향: 회색");
+    ImGui::TextWrapped("진입·탈출 4방향은 은신 컴포넌트의 '진입 방향' / '탈출 방향' 체크박스로 켜고 끕니다. 꺼진 방향은 회색입니다.");
     ImGui::TextWrapped("마커 클릭 → 이동 기즈모 / Inspector 로컬 cm 편집");
     if (ImGui::CollapsingHeader("편집 도움말 / 새 은신처")) {
       ImGui::TextWrapped("화살표: 진입 / 십자 기둥: 숨기 / 문틀: 지정 탈출. "
@@ -445,10 +492,29 @@ inline void DrawPanel() {
                            r->entryClear ? "여유" : "막힘",
                            r->hideClear ? "여유" : "막힘",
                            r->literalExitClear ? "여유" : "막힘");
-        ImGui::TextWrapped("실제 안전 출구: %zu개 · 방향 마스크 %d · %s",
+        ImGui::TextWrapped("실제 안전 출구: %zu개 · 탈출 마스크 %d · 진입 마스크 %d",
                            r->exits.size(), p->item.hidingExitMask,
-                           p->item.hidingEntrySideOnly ? "진입 방향 제한"
-                                                       : "자유 진입");
+                           p->item.EffectiveEntryMask());
+        for (int d = 0; d < 4; ++d) {
+          const auto &c = r->entries[d];
+          ImGui::TextColored(!c.allowed ? ImVec4{.6f, .6f, .6f, 1}
+                             : c.safe   ? ImVec4{.35f, .7f, 1, 1}
+                                        : ImVec4{1, .3f, .3f, 1},
+                             "진입 %s: %s", d == 0 ? "진입 위치 쪽" : DirectionLabel(d),
+                             !c.allowed ? "꺼짐"
+                             : c.safe   ? "켜짐 · 들어갈 수 있음"
+                                        : "켜짐 · 막힘");
+        }
+        for (int d = 0; d < 4; ++d) {
+          const auto &c = r->directions[d];
+          ImGui::TextColored(!c.allowed ? ImVec4{.6f, .6f, .6f, 1}
+                             : c.safe   ? ImVec4{.2f, 1, .55f, 1}
+                                        : ImVec4{1, .3f, .3f, 1},
+                             "탈출 %s: %s", DirectionLabel(d),
+                             !c.allowed ? "꺼짐"
+                             : c.safe   ? "켜짐 · 나갈 수 있음"
+                                        : "켜짐 · 막힘");
+        }
         if (ImGui::CollapsingHeader("실제 탈출 좌표 (월드 cm)"))
           for (size_t n = 0; n < r->exits.size(); ++n) {
             auto v = r->exits[n];
@@ -469,8 +535,10 @@ inline void DrawPanel() {
           std::vector<Vector3> points;
           for (int k = 0; k < 3; ++k)
             points.push_back(Point(*p, k));
-          for (auto v : r->exits)
-            points.push_back(inv.TransformPoint(v));
+          for (const auto &c : r->directions)
+            points.push_back(inv.TransformPoint(c.position));
+          for (int d = 1; d < 4; ++d)
+            points.push_back(inv.TransformPoint(r->entries[d].position));
           float extent = 100;
           for (auto v : points)
             extent =
@@ -491,10 +559,27 @@ inline void DrawPanel() {
                              : r->literalExitClear
                                  ? IM_COL32(50, 235, 130, 255)
                                  : IM_COL32(255, 165, 40, 255);
+            ImU32 direction = IM_COL32(50, 235, 130, 255);
+            if (k >= 7) {
+              const auto &c = r->entries[k - 6];
+              direction = !c.allowed ? IM_COL32(120, 120, 120, 255)
+                          : c.safe   ? IM_COL32(60, 180, 255, 255)
+                                     : IM_COL32(255, 70, 70, 255);
+              draw->AddLine(at(points[1]), q, (direction & 0x00FFFFFF) | 0x80000000, 1);
+              draw->AddText({q.x + 6, q.y - 14}, direction,
+                            (std::string("진입 ") + DirectionLabel(int(k - 6))).c_str());
+            } else if (k >= 3) {
+              const auto &c = r->directions[k - 3];
+              direction = !c.allowed ? IM_COL32(120, 120, 120, 255)
+                          : c.safe   ? IM_COL32(50, 235, 130, 255)
+                                     : IM_COL32(255, 70, 70, 255);
+              draw->AddLine(at(points[1]), q, (direction & 0x00FFFFFF) | 0x80000000, 1);
+              draw->AddText({q.x + 6, q.y + 2}, direction, DirectionLabel(int(k - 3)));
+            }
             auto color = k == 0   ? IM_COL32(60, 180, 255, 255)
                          : k == 1 ? IM_COL32(205, 100, 255, 255)
                          : k == 2 ? exitColor
-                                  : IM_COL32(50, 235, 130, 255);
+                                  : direction;
             draw->AddCircleFilled(q, k < 3 ? 6.f : 4.f, color);
             if (k < 3) {
               auto width = ImGui::CalcTextSize(Label(int(k))).x;
@@ -534,14 +619,46 @@ inline bool Register(ComponentTypeRegistry &r) {
   bool ok = r.AddField<A>(
       "kind", [](const A &c) { return c.kind; },
       [](A &c, int v) {
-        if (v < 0 || v > 2)
+        // 3-8: retired direction markers a map may still hold; never drawn.
+        if (v < 0 || v > 8)
           return false;
         c.kind = v;
         return true;
       },
       {.displayName = "마커 역할",
        .visibility = ComponentFieldVisibility::ReadOnly,
-       .enumNames = {"진입", "숨기", "탈출"}});
+       .enumNames = {"진입", "숨기", "탈출", "사용 안 함", "사용 안 함", "사용 안 함",
+                     "사용 안 함", "사용 안 함", "사용 안 함"}});
+  // Direction checkboxes on the entry and exit markers. Each edits one bit of
+  // the hiding spot's entry / exit mask; the arrows on the marker follow.
+  for (int d = 0; d < 4; ++d)
+    ok = r.AddField<A>(
+             d == 0   ? "directionFront"
+             : d == 1 ? "directionRight"
+             : d == 2 ? "directionBack"
+                      : "directionLeft",
+             [d](const A &c) {
+               auto *p = c.Placement();
+               return p && (HidingAuthoring::MarkerMask(p->item, c.kind) & (1 << d)) != 0;
+             },
+             [d](A &c, bool on) {
+               auto *p = c.Placement();
+               if (!p || (c.kind != 0 && c.kind != 2) || c.GetGameObject()->GetWorld().HasBegunPlay())
+                 return false;
+               const int mask = HidingAuthoring::MarkerMask(p->item, c.kind);
+               const int next = on ? mask | (1 << d) : mask & ~(1 << d);
+               if (c.kind == 0) {
+                 p->item.hidingEntryMask = next;
+                 p->item.hidingEntrySideOnly = false;
+               } else
+                 p->item.hidingExitMask = next;
+               HidingAuthoring::RefreshAll();
+               return true;
+             },
+             {.displayName = std::string("방향 / ") + HidingAuthoring::DirectionLabel(d) +
+                             (d == 0 ? " (숨는 위치에서 이 마커 쪽 · 진입/탈출 마커만)" : "")},
+             true) &&
+         ok;
   ok = r.AddField<A>("positionCm", &A::Position, &A::SetPosition,
                      {.displayName = "위치 (부모 로컬 cm)", .dragSpeed = 1},
                      true) &&

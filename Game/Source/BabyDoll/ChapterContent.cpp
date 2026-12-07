@@ -10,6 +10,7 @@
 #include "GameObject.h"
 #include "World.h"
 #include "VoxelDollComponent.h"
+#include "PoseAnimatorComponent.h"
 #include "Core/Log.h"
 
 bool BabyDollApplication::BuildChapter()
@@ -146,6 +147,8 @@ void BabyDollApplication::UseHand(int hand)
 	if (hand != 1) { return; }
 	if (doll) { doll->UseHand(hand); }
 	playerActionRemaining = 0.45f;
+	if (playerAnimator && playerCharacter.clips.contains("interact"))
+		playerActionRemaining = (std::max)(0.45f, playerAnimator->GetClipDuration(playerCharacter.Clip("interact")));
 	if (traversal->IsActive())
 	{
 		if(traversal->GetLink()->kind==TraversalKind::Ladder)

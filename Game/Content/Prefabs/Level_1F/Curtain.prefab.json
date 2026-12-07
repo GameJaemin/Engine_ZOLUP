@@ -1,0 +1,142 @@
+{
+	"rootObject": "f454f792-7567-47a6-9094-0a90ce642782",
+	"objects": [{
+			"id": "b578212a-81c4-4250-a77a-f4e0d9855f79",
+			"name": "포토존 커튼",
+			"children": ["96201b90-81ac-44be-b9f8-13d6bd309ad2"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 150.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PrototypePlacementComponent",
+					"fields": {
+						"source": "",
+						"templateSource": "",
+						"asset": "",
+						"visualAsset": "",
+						"doorOpenWav": "",
+						"doorCloseWav": "",
+						"visualTransform": {
+							"position": [0.0, 0.0, 0.0],
+							"rotation": [0.0, 0.0, 0.0, 1.0],
+							"scale": [1.0, 1.0, 1.0]
+						},
+						"collisionOffset": [0.0, 0.0, 0.0],
+						"entryPoint": [0.0, 0.0, 0.0],
+						"hidePoint": [0.0, 0.0, 0.0],
+						"exitPoint": [0.0, 0.0, -230.0],
+						"openOffset": [0.0, 350.0, 0.0],
+						"interactionRadius": 200.0,
+						"openSeconds": 0.5,
+						"openYaw": 0.0,
+						"keyID": 3,
+						"requiredKeyID": 0,
+						"hidingUses": 1,
+						"hidingExitMask": 15,
+						"hidingEntrySideOnly": false,
+						"hidingCameraHeight": 55.0,
+						"hidingAimHeight": 50.0,
+						"hidingCameraDistance": 135.0,
+						"hidingCameraFov": 55.0,
+						"passageKind": 0,
+						"initiallyLocked": false,
+						"breakable": true,
+						"color": [0.35, 0.4, 0.45],
+						"halfExtents": [6.75, 150.0, 60.75],
+						"respawnOffset": [0.0, 0.0, 0.0],
+						"groundRise": 0.0,
+						"intensity": 1.0,
+						"range": 600.0,
+						"cone": 30.0,
+						"volume": 0.5,
+						"minDistance": 100.0,
+						"maxDistance": 1200.0,
+						"darkRadius": 1500.0,
+						"flickerTime": 0.6,
+						"order": 0,
+						"enabled": true,
+						"collision": false,
+						"soundPassThrough": false,
+						"designID": "L1:ul10we2moal6m",
+						"identityOwner": "46473fd2-1b6a-55b6-8b7c-51cd3a5292e7",
+						"role": "curtain",
+						"triggerEvent": "",
+						"triggerTarget": "",
+						"triggerCondition": "열림",
+						"triggerOnce": true,
+						"triggerActions": "",
+						"useStructuredSteps": false,
+						"reusableDevice": false,
+						"activationCondition": "",
+						"completionFlag": "",
+						"successSignal": "",
+						"failureSignal": "",
+						"unlockCondition": "",
+						"ownerRoom": "",
+						"monitoredShutter": "",
+						"requiredKeyObject": null,
+						"ownerRoomObject": null,
+						"monitoredShutterObject": null,
+						"shutterBreakSeconds": 0.0,
+						"generatorShutterBreakSeconds": 0.0,
+						"puzzleCount": 5,
+						"puzzleMistakes": 3,
+						"puzzleMarkerSpeed": 0.8,
+						"puzzleTrackRadius": 0.12,
+						"puzzleTrackGain": 0.8,
+						"puzzleTrackLoss": 0.45,
+						"puzzleWindow": 0.08,
+						"puzzleWindowBonus": 0.14,
+						"puzzleBallX": 0.33,
+						"puzzleBallY": 0.21,
+						"alarmSeconds": 4.5,
+						"mechanismSeconds": 10.0,
+						"mechanismRadius": 1500.0,
+						"looping": true,
+						"proximity": false,
+						"kind": 1,
+						"behavior": 0,
+						"soundRadius": -1.0,
+						"soundWav": "",
+						"soundVolume": 1.0
+					}
+				}]
+		}, {
+			"id": "96201b90-81ac-44be-b9f8-13d6bd309ad2",
+			"name": "Art readable blockout (replaceable)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.70710677, 0.0, 0.70710677],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/L1_ul10we2moal6m.gltf|#0"
+						},
+						"material": {
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					}
+				}]
+		}, {
+			"id": "f454f792-7567-47a6-9094-0a90ce642782",
+			"name": "포토존 커튼",
+			"children": ["b578212a-81c4-4250-a77a-f4e0d9855f79"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}]
+}

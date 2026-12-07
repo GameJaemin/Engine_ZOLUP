@@ -1,0 +1,227 @@
+{
+	"rootObject": "fb4340b5-9f95-4376-b0df-0a9fe85d5ed8",
+	"objects": [{
+			"id": "fc1fbca9-653f-42a3-8dac-5df89492aeda",
+			"name": "Art glass shard (replaceable)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-18.0, 1.0, -22.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [0.34615386, 0.01, 0.05]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"material": {
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+						}
+					}
+				}]
+		}, {
+			"id": "621e3efb-791f-47c6-b098-96f8685db065",
+			"name": "Art glass shard (replaceable)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 1.0, 22.5],
+						"rotationQuaternion": [0.0, 0.39874908, 0.0, 0.9170601],
+						"scale": [0.34615386, 0.01, 0.05]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"material": {
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+						}
+					}
+				}]
+		}, {
+			"id": "82852c64-27cb-4134-9eab-dae144a7fdc7",
+			"name": "Art glass shard (replaceable)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [18.0, 1.0, -22.5],
+						"rotationQuaternion": [0.0, 0.7313537, 0.0, 0.6819984],
+						"scale": [0.34615386, 0.01, 0.05]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"material": {
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+						}
+					}
+				}]
+		}, {
+			"id": "bd5e49b9-e5ce-4d83-bd97-78380138f0e0",
+			"name": "Art glass shard (replaceable)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-18.0, 1.0, 22.5],
+						"rotationQuaternion": [0.0, 0.9426415, 0.0, 0.33380687],
+						"scale": [0.34615386, 0.01, 0.05]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"material": {
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+						}
+					}
+				}]
+		}, {
+			"id": "41d9832b-283a-47cf-938f-d42cdbb6a406",
+			"name": "Art glass shard (replaceable)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 1.0, -22.5],
+						"rotationQuaternion": [0.0, 0.9975641, 0.0, -0.06975647],
+						"scale": [0.34615386, 0.01, 0.05]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"material": {
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+						}
+					}
+				}]
+		}, {
+			"id": "55ce0cc1-d2b7-4355-98dd-59cdf4eed7b4",
+			"name": "Broken Glass Patch · 기능",
+			"children": ["fc1fbca9-653f-42a3-8dac-5df89492aeda", "621e3efb-791f-47c6-b098-96f8685db065", "82852c64-27cb-4134-9eab-dae144a7fdc7", "bd5e49b9-e5ce-4d83-bd97-78380138f0e0", "41d9832b-283a-47cf-938f-d42cdbb6a406"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 1.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PrototypePlacementComponent",
+					"fields": {
+						"source": "",
+						"templateSource": "",
+						"asset": "",
+						"visualAsset": "",
+						"doorOpenWav": "",
+						"doorCloseWav": "",
+						"visualTransform": {
+							"position": [0.0, 0.0, 0.0],
+							"rotation": [0.0, 0.0, 0.0, 1.0],
+							"scale": [1.0, 1.0, 1.0]
+						},
+						"collisionOffset": [0.0, 0.0, 0.0],
+						"entryPoint": [0.0, 0.0, 0.0],
+						"hidePoint": [0.0, 0.0, 0.0],
+						"exitPoint": [0.0, 0.0, -230.0],
+						"openOffset": [0.0, 300.0, 0.0],
+						"interactionRadius": 200.0,
+						"openSeconds": 0.5,
+						"openYaw": 0.0,
+						"keyID": 3,
+						"requiredKeyID": 3,
+						"hidingUses": 1,
+						"hidingExitMask": 15,
+						"hidingEntrySideOnly": false,
+						"hidingEntryMask": 15,
+						"hidingCameraHeight": 55.0,
+						"hidingAimHeight": 50.0,
+						"hidingCameraDistance": 135.0,
+						"hidingCameraFov": 55.0,
+						"passageKind": 0,
+						"initiallyLocked": true,
+						"breakable": true,
+						"color": [1.0, 0.93, 0.82],
+						"halfExtents": [45.0, 1.0, 45.0],
+						"respawnOffset": [0.0, 0.0, 0.0],
+						"groundRise": 0.0,
+						"intensity": 1.0,
+						"range": 600.0,
+						"cone": 30.0,
+						"volume": 0.5,
+						"minDistance": 100.0,
+						"maxDistance": 1200.0,
+						"darkRadius": 1500.0,
+						"flickerTime": 0.6,
+						"order": 0,
+						"enabled": true,
+						"collision": false,
+						"soundPassThrough": false,
+						"designID": "glass.art.a",
+						"identityOwner": "f9c5b3b6-2400-5758-bf90-f4564eb1dc08",
+						"role": "glassArt",
+						"triggerEvent": "",
+						"triggerTarget": "",
+						"triggerCondition": "",
+						"triggerOnce": true,
+						"triggerActions": "",
+						"useStructuredSteps": false,
+						"reusableDevice": false,
+						"activationCondition": "",
+						"completionFlag": "",
+						"successSignal": "",
+						"failureSignal": "",
+						"unlockCondition": "",
+						"ownerRoom": "",
+						"monitoredShutter": "",
+						"requiredKeyObject": null,
+						"ownerRoomObject": null,
+						"monitoredShutterObject": null,
+						"shutterBreakSeconds": 0.0,
+						"generatorShutterBreakSeconds": 0.0,
+						"puzzleCount": 5,
+						"puzzleMistakes": 3,
+						"puzzleMarkerSpeed": 0.8,
+						"puzzleTrackRadius": 0.12,
+						"puzzleTrackGain": 0.8,
+						"puzzleTrackLoss": 0.45,
+						"puzzleWindow": 0.08,
+						"puzzleWindowBonus": 0.14,
+						"puzzleBallX": 0.33,
+						"puzzleBallY": 0.21,
+						"alarmSeconds": 4.5,
+						"mechanismSeconds": 10.0,
+						"mechanismRadius": 1500.0,
+						"looping": true,
+						"proximity": false,
+						"kind": 1,
+						"behavior": 0,
+						"soundRadius": -1.0,
+						"soundWav": "",
+						"soundVolume": 1.0
+					}
+				}]
+		}, {
+			"id": "fb4340b5-9f95-4376-b0df-0a9fe85d5ed8",
+			"name": "Broken Glass Patch",
+			"children": ["55ce0cc1-d2b7-4355-98dd-59cdf4eed7b4"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}]
+}
