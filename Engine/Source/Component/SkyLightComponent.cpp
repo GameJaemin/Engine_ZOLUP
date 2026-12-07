@@ -25,9 +25,23 @@ void SkyLightComponent::OnRegister()
 	registeredRenderScene = &scene;
 }
 
+void SkyLightComponent::SetSourceType(SkyLightSourceType newSourceType)
+{
+	sourceType = newSourceType;
+}
+
 void SkyLightComponent::SetCubemap(std::shared_ptr<const TextureCube> newCubemap)
 {
 	cubemap = std::move(newCubemap);
+}
+
+bool SkyLightComponent::SetColor(const Vector3& newColor)
+{
+	if (!std::isfinite(newColor.x) || !std::isfinite(newColor.y) || !std::isfinite(newColor.z)) { return false; }
+	if (newColor.x < 0.0f || newColor.y < 0.0f || newColor.z < 0.0f) { return false; }
+
+	color = newColor;
+	return true;
 }
 
 bool SkyLightComponent::SetIntensity(float newIntensity)

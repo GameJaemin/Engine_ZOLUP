@@ -1,6 +1,5 @@
 #include "EngineComponentTypes.h"
 
-#include "Component/AmbientLightComponent.h"
 #include "Component/AnimationComponent.h"
 #include "Component/AudioComponent.h"
 #include "Component/AudioListenerComponent.h"
@@ -58,6 +57,20 @@ namespace
 	{
 		if (value != static_cast<int>(CameraProjectionMode::Perspective) && value != static_cast<int>(CameraProjectionMode::Orthographic)) { return false; }
 		camera.SetProjectionMode(static_cast<CameraProjectionMode>(value));
+		return true;
+	}
+
+	/** 하늘빛 재료를 int로 읽는다. 0은 Cubemap, 1은 Color다. */
+	int GetSkyLightSourceType(const SkyLightComponent& skyLight)
+	{
+		return static_cast<int>(skyLight.GetSourceType());
+	}
+
+	/** int 값을 하늘빛 재료로 쓴다. SetSourceType은 값을 검사하지 않으므로 0과 1이 아니면 거부한다. */
+	bool SetSkyLightSourceType(SkyLightComponent& skyLight, int value)
+	{
+		if (value != static_cast<int>(SkyLightSourceType::Cubemap) && value != static_cast<int>(SkyLightSourceType::Color)) { return false; }
+		skyLight.SetSourceType(static_cast<SkyLightSourceType>(value));
 		return true;
 	}
 
@@ -248,9 +261,11 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 		if (!added) { return false; }
 	}
 
-	if (registry.Register<SkyLightComponent, Component>("SkyLightComponent", { .description = "환경 큐브로 장면 전체의 하늘빛 반사와 확산(IBL)을 정한다. World에서 켜진 첫 컴포넌트만 쓴다." }) == nullptr) { return false; }
+	if (registry.Register<SkyLightComponent, Component>("SkyLightComponent", { .description = "환경 큐브 또는 단색으로 장면 전체의 하늘빛 반사와 확산(IBL)을 정한다. World에서 켜진 첫 컴포넌트만 쓴다." }) == nullptr) { return false; }
 	if (!registry.AddField<SkyLightComponent>("enabled", &SkyLightComponent::IsEnabled, &SkyLightComponent::SetEnabled)) { return false; }
+	if (!registry.AddField<SkyLightComponent>("sourceType", &GetSkyLightSourceType, &SetSkyLightSourceType, { .enumNames = { "Cubemap", "Color" } })) { return false; }
 	if (!registry.AddField<SkyLightComponent>("cubemap", &SkyLightComponent::GetCubemap, &SkyLightComponent::SetCubemap)) { return false; }
+	if (!registry.AddField<SkyLightComponent>("color", &SkyLightComponent::GetColor, &SkyLightComponent::SetColor, { .isColor = true })) { return false; }
 	if (!registry.AddField<SkyLightComponent>("intensity", &SkyLightComponent::GetIntensity, &SkyLightComponent::SetIntensity, { .dragSpeed = 0.05f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
 
 	if (registry.Register<ReflectionCaptureComponent, Component>("ReflectionCaptureComponent", { .description = "상자 범위 안에서만 쓰는 반사와 확산(IBL)을 정한다. 범위 밖은 SkyLightComponent를 쓴다." }) == nullptr) { return false; }
@@ -335,8 +350,6 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	if (!registry.AddField<SpotLightComponent>("rangeCm", &SpotLightComponent::GetRange, &SpotLightComponent::SetRange, { .displayName = "Range (cm)", .dragSpeed = 10.0f, .minValue = 1.0f, .maxValue = FLT_MAX })) { return false; }
 	if (!registry.AddField<SpotLightComponent>("outerConeAngleDegrees", &SpotLightComponent::GetOuterConeAngleDegrees, &SpotLightComponent::SetOuterConeAngleDegrees, { .displayName = "Outer Cone Angle (deg)", .dragSpeed = 0.5f, .minValue = 0.1f, .maxValue = 90.0f })) { return false; }
 
-
-	if (registry.Register<AmbientLightComponent, LightComponent>("AmbientLightComponent", { .description = "장면 전체에 방향 없는 주변광 색을 정한다. World에서 켜진 첫 컴포넌트만 쓰며, SkyLightComponent와 함께 켜면 주변광이 두 번 더해진다." }) == nullptr) { return false; }
 
 	if (registry.Register<FloatCurveComponent, Component>("FloatCurveComponent", { .description = "플레이 중 키 목록대로 같은 객체의 컴포넌트 실수 필드 하나를 바꾼다. 예: PointLightComponent의 intensity" }) == nullptr) { return false; }
 	// 키 하나의 x는 재생 시각(초), y는 그 시각의 값이다. 순서 검사는 재생할 때 하므로 Inspector에서 키를 하나씩 늘려 갈 수 있다.

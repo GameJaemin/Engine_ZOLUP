@@ -50,8 +50,9 @@
           }
         },
         {
-          "type": "AmbientLightComponent",
+          "type": "SkyLightComponent",
           "fields": {
+            "sourceType": 1,
             "enabled": true,
             "color": [
               0.4,

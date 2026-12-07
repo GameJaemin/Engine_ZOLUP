@@ -28,13 +28,13 @@
 #include "StitchVisualComponent.h"
 
 #include "AssetManager.h"
-#include "Component/AmbientLightComponent.h"
 #include "Component/AnimationComponent.h"
 #include "Component/CameraComponent.h"
 #include "Component/BoxColliderComponent.h"
 #include "Component/DirectionalLightComponent.h"
 #include "Component/PointLightComponent.h"
 #include "Component/SkyboxComponent.h"
+#include "Component/SkyLightComponent.h"
 #include "Component/SpotLightComponent.h"
 #include "Component/StaticMeshComponent.h"
 #include "Component/SkinComponent.h"
@@ -217,8 +217,9 @@ bool BabyDollApplication::BuildRoom()
 	GameObject* lighting = world->CreateGameObject("Gallery lighting", {});
 	if (!lighting) { return false; }
 	authoringRoots.push_back(lighting->GetObjectID());
-	AmbientLightComponent* ambient = Attach<AmbientLightComponent>(*lighting);
+	SkyLightComponent* ambient = Attach<SkyLightComponent>(*lighting);
 	sceneAmbient=ambient;
+	ambient->SetSourceType(SkyLightSourceType::Color);
 	ambient->SetColor({ 0.65f, 0.65f, 0.65f });
 	ambient->SetIntensity(config.ambientIntensity);
 	DirectionalLightComponent* sun = Attach<DirectionalLightComponent>(*lighting);
@@ -590,8 +591,12 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 		bool created = false, attached = false;
 		GameObject* ambient = GameRig::FindOrCreate(*world, "ambient", "Map ambient lighting", created);
 		if (!ambient) { return false; }
-		sceneAmbient = GameRig::Ensure<AmbientLightComponent>(*ambient, attached);
-		if (created || attached) { sceneAmbient->SetIntensity(config.ambientIntensity); }
+		sceneAmbient = GameRig::Ensure<SkyLightComponent>(*ambient, attached);
+		if (created || attached)
+		{
+			sceneAmbient->SetSourceType(SkyLightSourceType::Color);
+			sceneAmbient->SetIntensity(config.ambientIntensity);
+		}
 	}
 	else
 	{

@@ -833,9 +833,12 @@ void InspectorPanel::DrawAddComponentMenu(const GameObject& selected)
 
 void InspectorPanel::DrawEnvironmentBake(const Component& component)
 {
-	// 구운 환경을 쓰는 두 타입에서 원본 큐브를 꺼낸다. 다른 타입이면 cubemap이 nullptr로 남는다.
+	// 구운 환경을 쓰는 두 타입에서 원본 큐브를 꺼낸다. 다른 타입이거나 단색을 쓰는 SkyLight면 cubemap이 nullptr로 남는다.
 	std::shared_ptr<const TextureCube> cubemap;
-	if (const auto* skyLight = dynamic_cast<const SkyLightComponent*>(&component)) { cubemap = skyLight->GetCubemap(); }
+	if (const auto* skyLight = dynamic_cast<const SkyLightComponent*>(&component))
+	{
+		if (skyLight->GetSourceType() == SkyLightSourceType::Cubemap) { cubemap = skyLight->GetCubemap(); }
+	}
 	else if (const auto* reflectionCapture = dynamic_cast<const ReflectionCaptureComponent*>(&component)) { cubemap = reflectionCapture->GetCubemap(); }
 
 	// 원본 큐브가 없거나 코드로 만든 큐브(경로 없음)면 구울 대상이 없다.

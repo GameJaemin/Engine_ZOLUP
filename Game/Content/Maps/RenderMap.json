@@ -63,8 +63,9 @@
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
-					"type": "AmbientLightComponent",
+					"type": "SkyLightComponent",
 					"fields": {
+						"sourceType": 1,
 						"color": [0.46, 0.59, 0.72],
 						"intensity": 0.042,
 						"enabled": false

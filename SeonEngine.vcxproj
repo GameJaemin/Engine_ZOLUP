@@ -229,7 +229,6 @@
     <ClInclude Include="Engine\Source\Input\InputDispatcher.h" />
     <ClInclude Include="Engine\Source\Input\KeyBinding.h" />
     <ClInclude Include="Engine\Source\Component\InputComponent.h" />
-    <ClInclude Include="Engine\Source\Component\AmbientLightComponent.h" />
     <ClInclude Include="Engine\Source\Component\AnimationComponent.h" />
     <ClInclude Include="Engine\Source\Component\AudioComponent.h" />
     <ClInclude Include="Engine\Source\Component\AudioListenerComponent.h" />

@@ -3,8 +3,10 @@
 #include "DataHub_Types.h"
 
 #include <array>
+#include <cstdint>
 #include <string>
 
+struct Vector3;
 class BakedEnvironment;
 class StaticMesh;
 class Texture2D;
@@ -59,6 +61,12 @@ namespace HakkoResources
 	 * 텍스처 해제로 ID가 바뀔 수 있으므로 프레임 사이에 저장하지 않는다. 실패하면 두 ID는 0이다. 성공은 GPU 업로드 완료를 뜻하지 않는다.
 	 */
 	bool PrepareBakedEnvironment(const BakedEnvironment& environment, Hakko::DataHub::TexID& outSpecularID, Hakko::DataHub::TexID& outDiffuseID);
+
+	/**
+	 * DataHub 초기화 후 메인 스레드에서 호출한다. 모든 방향이 color(선형)인 1x1 큐브를 layer마다 하나 준비해 내용을 color로 덮어쓰고 현재 ID를 출력한다.
+	 * 반사와 확산에 같은 텍스처를 쓴다. ID는 프레임 사이에 저장하지 않는다. 실패하면 false이고 outTextureID는 0이다. 성공은 GPU 업로드 완료를 뜻하지 않는다.
+	 */
+	bool PrepareUniformEnvironment(const Vector3& color, std::uint8_t layer, Hakko::DataHub::TexID& outTextureID);
 
 	/**
 	 * DataHub 초기화 후 메인 스레드에서 호출한다.

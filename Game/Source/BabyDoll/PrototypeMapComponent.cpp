@@ -12,6 +12,7 @@
 #include "Component/CameraComponent.h"
 #include "Component/PrefabInstanceComponent.h"
 #include "Component/LightComponent.h"
+#include "Component/SkyLightComponent.h"
 #include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
 #include "Core/Log.h"
@@ -209,7 +210,11 @@ void PrototypeEditorPreviewComponent::BeginPlay()
 	Component::BeginPlay();
 	if(!disableInPlay)return;
 	for(const auto& component:GetGameObject()->GetComponents())
+	{
 		if(auto* light=dynamic_cast<LightComponent*>(component.get()))light->SetEnabled(false);
+		// SkyLightComponent는 LightComponent가 아니므로 따로 끈다.
+		if(auto* skyLight=dynamic_cast<SkyLightComponent*>(component.get()))skyLight->SetEnabled(false);
+	}
 }
 
 void PrototypeMapComponent::BeginPlay()

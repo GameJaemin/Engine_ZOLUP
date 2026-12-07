@@ -16,8 +16,9 @@
 						"role": "ambient"
 					}
 				}, {
-					"type": "AmbientLightComponent",
+					"type": "SkyLightComponent",
 					"fields": {
+						"sourceType": 1,
 						"color": [1.0, 1.0, 1.0],
 						"intensity": 0.18,
 						"enabled": true

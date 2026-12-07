@@ -723,9 +723,6 @@
     <ClInclude Include="Engine\Source\Camera\CameraViewInfo.h">
       <Filter>Engine\Source\Camera</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Source\Component\AmbientLightComponent.h">
-      <Filter>Engine\Source\Component</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\Source\Component\AnimationComponent.h">
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>

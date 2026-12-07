@@ -39,7 +39,7 @@ class ProximityLightComponent;
 class CaughtCameraComponent;
 class PointLightComponent;
 class SpotLightComponent;
-class AmbientLightComponent;
+class SkyLightComponent;
 class DirectionalLightComponent;
 class Model;
 class StaticMesh;
@@ -395,7 +395,7 @@ private:
 	bool resetRequested = false;
 	bool previewCaughtRequested = false;
 	bool grayboxReview = false;
-	AmbientLightComponent* sceneAmbient = nullptr;
+	SkyLightComponent* sceneAmbient = nullptr;
 	DirectionalLightComponent* sceneFill = nullptr;
 	std::vector<std::pair<ObjectID,Vector3>> reviewRoofs;
 };

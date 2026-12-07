@@ -6,12 +6,12 @@
 #include "Audio/AudioSystem.h"
 #include "BabyDollApplication.h"
 #include "CheckpointWriter.h"
-#include "Component/AmbientLightComponent.h"
 #include "Component/BoxColliderComponent.h"
 #include "Component/DirectionalLightComponent.h"
 #include "Component/PointLightComponent.h"
 #include "Component/RigidBodyComponent.h"
 #include "Component/SkyboxComponent.h"
+#include "Component/SkyLightComponent.h"
 #include "Component/SpotLightComponent.h"
 #include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
@@ -142,9 +142,14 @@ namespace
 			d->SetRange(c->GetRange());
 			d->SetOuterConeAngleDegrees(c->GetOuterConeAngleDegrees());
 		}
-		if (auto* c = source.GetComponent<AmbientLightComponent>())
+		if (auto* c = source.GetComponent<SkyLightComponent>())
 		{
-			copyLight(c, Add<AmbientLightComponent>(*o));
+			auto* d = Add<SkyLightComponent>(*o);
+			d->SetSourceType(c->GetSourceType());
+			d->SetCubemap(c->GetCubemap());
+			d->SetColor(c->GetColor());
+			d->SetIntensity(c->GetIntensity());
+			d->SetEnabled(c->IsEnabled());
 		}
 		if (auto* c = source.GetComponent<DirectionalLightComponent>())
 		{
