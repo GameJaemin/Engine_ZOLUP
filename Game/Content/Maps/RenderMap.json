@@ -1,0 +1,773 @@
+{
+	"activeCamera": "f3fe70a3-04e3-505b-8274-0a6a073355f1",
+	"objects": [{
+			"id": "32fc3623-ea7d-5be0-bcd7-01885a3068e5",
+			"name": "Storage | Structure",
+			"prefab": "Game/Content/BabyDoll/RenderMapStorage/Structure_GateAligned.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "a3df0ae8-29f1-e692-9a4e-0c28adc5226d",
+					"targetName": "Continuous plank floor | 1 quad.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [0.0, 0.0, 86.9432]
+				}]
+		}, {
+			"id": "bffd3724-d22b-555a-9a23-1c2a6ec72942",
+			"name": "Storage | Racks and Cart",
+			"prefab": "Game/Content/BabyDoll/RenderMapStorage/Racks_and_Cart.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "d63a7177-9ee8-5dc4-baaa-cc4521383fb3",
+			"name": "Storage | Furniture and Props",
+			"prefab": "Game/Content/BabyDoll/RenderMapStorage/Furniture_and_Props_GateAligned.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "c25fcf0b-35c7-5494-8148-a7c7ed87a150",
+			"name": "Storage | Crates and Covers",
+			"prefab": "Game/Content/BabyDoll/RenderMapStorage/Crates_and_Covers.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "7dae56d8-7608-5a6f-abe5-c35074cd5d0b",
+			"name": "Storage | Inventory Details",
+			"prefab": "Game/Content/BabyDoll/RenderMapStorage/Inventory_Details.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "cbee08a2-b46d-577a-9270-81ad91ed1336",
+			"name": "Lighting | low blue ambient",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [32.0, -86.0, 108.00001],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "AmbientLightComponent",
+					"fields": {
+						"color": [0.46, 0.59, 0.72],
+						"intensity": 0.042,
+						"enabled": false
+					}
+				}]
+		}, {
+			"id": "7d98b5b5-aafb-5683-9056-ebd285edd905",
+			"name": "Lighting | amber receiving spot",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [9.0, 214.11041, 481.0],
+						"rotationQuaternion": [0.6672, 0.0052389614, 0.005848572, 0.7448372],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.7, 0.45],
+						"intensity": 1.0,
+						"enabled": true,
+						"rangeCm": 425.0,
+						"outerConeAngleDegrees": 50.0
+					}
+				}]
+		}, {
+			"id": "5dafecd1-0d2c-5bdb-acd2-c5538a1e91ea",
+			"name": "Lighting | cold aisle spot",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [44.0, 223.0, 943.00006],
+						"rotationQuaternion": [0.6877158, -0.007975532, -0.010792141, 0.72585595],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.39, 0.62, 0.79],
+						"intensity": 0.45,
+						"enabled": true,
+						"rangeCm": 480.0,
+						"outerConeAngleDegrees": 54.5
+					}
+				}]
+		}, {
+			"id": "ab1ecb33-9a15-5b01-ad99-b096cbaa23d5",
+			"name": "Lighting | rose through sheer curtain",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [160.0, 129.00002, 1420.0],
+						"rotationQuaternion": [0.007236657, 0.97521263, -0.21878634, 0.032256495],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.46, 0.39],
+						"intensity": 1.0,
+						"enabled": true,
+						"rangeCm": 565.0,
+						"outerConeAngleDegrees": 59.5
+					}
+				}]
+		}, {
+			"id": "d9f4176e-6993-54e5-9ea4-643ffcb5d312",
+			"name": "Lighting | cabinet side key",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [142.0, 163.0, 530.0],
+						"rotationQuaternion": [0.34770137, 0.44262108, -0.19139692, 0.80408806],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.88, 0.66, 0.45],
+						"intensity": 4.37,
+						"enabled": false,
+						"rangeCm": 245.0,
+						"outerConeAngleDegrees": 30.0
+					}
+				}]
+		}, {
+			"id": "dc86c191-be82-55fc-9d73-bf6f6987fc80",
+			"name": "Lighting | near timber bounce",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-119.36709, 102.0, 246.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [0.84, 0.61, 0.45],
+						"intensity": 0.15,
+						"enabled": true,
+						"rangeCm": 245.0
+					}
+				}]
+		}, {
+			"id": "250aa739-64ed-5776-9793-d8f689ec7dda",
+			"name": "Lighting | near cloth edge",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [151.0, 114.0, 189.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [0.38, 0.54, 0.7],
+						"intensity": 0.31,
+						"enabled": false,
+						"rangeCm": 345.0
+					}
+				}]
+		}, {
+			"id": "f3fe70a3-04e3-505b-8274-0a6a073355f1",
+			"name": "Camera | Storage player eye",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [-0.0335829, 0.03910347, 0.0013149623, 0.9986698],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "CameraComponent",
+					"fields": {
+						"verticalFovDegrees": 42.554176,
+						"orthographicHeight": 1000.0,
+						"clipDistances": [6.0, 6000.0],
+						"projectionMode": 0,
+						"saturation": 0.72,
+						"postProcessShaderPath": "",
+						"postProcessParameters": []
+					}
+				}]
+		}, {
+			"id": "dad8c06b-8fc6-40d2-b3a7-3df8ea2eff27",
+			"name": "Empty Object",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [2.5611124e-9, -1.117414e-11, 0.004362961, 0.99999046],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SkyLightComponent",
+					"fields": {
+						"enabled": true,
+						"cubemap": {
+							"path": "Game/Content/Hdr/night_free_Env.hdr"
+						},
+						"intensity": 0.1
+					}
+				}, {
+					"type": "SkyboxComponent",
+					"fields": {
+						"enabled": true,
+						"cubemap": {
+							"path": "Game/Content/Hdr/night_free_Env.hdr"
+						},
+						"facePositiveX": null,
+						"faceNegativeX": null,
+						"facePositiveY": null,
+						"faceNegativeY": null,
+						"facePositiveZ": null,
+						"faceNegativeZ": null
+					}
+				}]
+		}, {
+			"id": "db8ebd1c-a2bb-537a-9921-6b04bfa6e97e",
+			"name": "Storage | Castle panel and aligned walls",
+			"prefab": "Game/Content/BabyDoll/LV01_StorageGate/Gate_Opaque.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "979504a8-7cdd-5d89-8c6c-51b073a5a560",
+			"name": "Storage | 16 sheer curtain strips",
+			"prefab": "Game/Content/BabyDoll/LV01_StorageGate/Gate_Sheer.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "cae5fce1-d8ab-53dd-8d0a-dd4d48112174",
+			"name": "Lighting | castle panel face",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [182.0, 219.0, 1538.0],
+						"rotationQuaternion": [0.0012324566, -0.9589711, 0.28347066, 0.0041693565],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.75, 0.56],
+						"intensity": 1.36,
+						"enabled": false,
+						"rangeCm": 360.0,
+						"outerConeAngleDegrees": 45.0
+					}
+				}]
+		}, {
+			"id": "85742050-03f0-5d38-bce9-3149403883c2",
+			"name": "Lighting | curtain foot bounce",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [236.31354, -4.0984497, 1260.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [0.9679715, 0.19635011, 0.19635011],
+						"intensity": 0.63,
+						"enabled": true,
+						"rangeCm": 245.0
+					}
+				}]
+		}, {
+			"id": "d29917d1-fc5a-5551-98ae-d7e8e2c382dc",
+			"name": "Lighting | left foreground silver edge",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-118.0, 44.0, 288.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [0.4, 0.56, 0.73],
+						"intensity": 0.29,
+						"enabled": false,
+						"rangeCm": 280.0
+					}
+				}]
+		}, {
+			"id": "35a3e2e3-3d51-538e-8d73-65241892bbfa",
+			"name": "Atmosphere | storage low haze",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [32.0, -86.0, 108.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ExponentialHeightFogComponent",
+					"fields": {
+						"enabled": true,
+						"color": [0.105000004, 0.164, 0.16337012],
+						"density": 0.112,
+						"heightFalloff": 0.75,
+						"baseHeight": -42.0,
+						"startDistance": 135.0,
+						"cutoffDistance": 0.0,
+						"maxOpacity": 0.17
+					}
+				}]
+		}, {
+			"id": "b1297497-9f01-50c7-84b3-f8c566a19d7d",
+			"name": "LV01 | Restrooms | West restroom shell",
+			"prefab": "Game/Content/BabyDoll/LV01_Restroom_Integrated/Restroom_West_FabCabinet_Crawl90.gltf",
+			"transform": {
+				"position": [590.0, -86.0, 2000.0],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "572caf90-0378-57c3-b06e-7ec329ae461a",
+			"name": "LV01 | Restrooms | East restroom shell",
+			"prefab": "Game/Content/BabyDoll/LV01_Restroom_Integrated/Restroom_East_FabCabinet_Crawl90.gltf",
+			"transform": {
+				"position": [1160.0, -86.0, 2000.0],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "ab05d93e-700d-5282-84f9-5cc255cd94d7",
+			"name": "LV01 | Restrooms | Photo Zone to Main Hall and Special Exhibition",
+			"prefab": "Game/Content/BabyDoll/LV01_Restroom_Integrated/LV01_Restroom_Connection_Crawl90.gltf",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "1a580d56-64a1-548a-9849-767bf063bedb",
+			"name": "LV01 | Restrooms | West Restroom | warm cage spot",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [836.0, 169.0, 2154.0],
+						"rotationQuaternion": [0.5101541, -0.06820819, 0.04063084, 0.85641086],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.76, 0.47],
+						"intensity": 1.7,
+						"enabled": false,
+						"rangeCm": 342.0,
+						"outerConeAngleDegrees": 36.0
+					}
+				}]
+		}, {
+			"id": "64aa2f7f-d5ee-5d15-9b69-6dff7f5db653",
+			"name": "LV01 | Restrooms | West Restroom | sink edge",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [953.0, 102.0, 2222.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [0.48, 0.68, 0.65],
+						"intensity": 0.25,
+						"enabled": true,
+						"rangeCm": 175.0
+					}
+				}]
+		}, {
+			"id": "7d850841-f1dd-5eb8-ae31-f96df5a29009",
+			"name": "LV01 | Restrooms | West Restroom | entrance bounce",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [861.0, 27.0, 2060.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [0.39, 0.56, 0.64],
+						"intensity": 0.15,
+						"enabled": true,
+						"rangeCm": 190.0
+					}
+				}]
+		}, {
+			"id": "30a8699c-bd00-5e2b-b070-9dab4e930500",
+			"name": "LV01 | Restrooms | West Duct | warm guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1120.0, -9.0, 2346.0],
+						"rotationQuaternion": [0.14118631, -0.69286823, 0.14118631, 0.69286823],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.66, 0.34],
+						"intensity": 1.15,
+						"enabled": true,
+						"rangeCm": 198.0,
+						"outerConeAngleDegrees": 34.0
+					}
+				}]
+		}, {
+			"id": "2acc91cf-2939-5290-8249-400404ed8547",
+			"name": "LV01 | Restrooms | West Cabinet | weak green edge",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [933.0, 85.0, 2332.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [0.53, 0.68, 0.52],
+						"intensity": 0.3,
+						"enabled": false,
+						"rangeCm": 195.0
+					}
+				}]
+		}, {
+			"id": "2f1085e7-e7af-5db8-836a-b067e5646adc",
+			"name": "LV01 | Restrooms | East Restroom | warm cage spot",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1406.0, 169.0, 2154.0],
+						"rotationQuaternion": [0.5101541, -0.06820819, 0.04063084, 0.85641086],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.76, 0.47],
+						"intensity": 1.7,
+						"enabled": true,
+						"rangeCm": 252.0,
+						"outerConeAngleDegrees": 41.0
+					}
+				}]
+		}, {
+			"id": "9fa1d26e-f3a1-57ca-aefd-ea0b813549ee",
+			"name": "LV01 | Restrooms | East Restroom | sink edge",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1523.0, 102.0, 2222.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [0.48, 0.68, 0.65],
+						"intensity": 0.25,
+						"enabled": true,
+						"rangeCm": 175.0
+					}
+				}]
+		}, {
+			"id": "32b1c729-12ba-5aa5-b829-2fcbb99950e5",
+			"name": "LV01 | Restrooms | East Restroom | entrance bounce",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1431.0, 27.0, 2060.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [0.39, 0.56, 0.64],
+						"intensity": 0.15,
+						"enabled": true,
+						"rangeCm": 190.0
+					}
+				}]
+		}, {
+			"id": "2d16a56e-c8fd-5185-a505-eeab5a230fc5",
+			"name": "LV01 | Restrooms | East Duct | warm guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1690.0, -9.0, 2346.0],
+						"rotationQuaternion": [0.14118631, -0.69286823, 0.14118631, 0.69286823],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.66, 0.34],
+						"intensity": 1.15,
+						"enabled": true,
+						"rangeCm": 198.0,
+						"outerConeAngleDegrees": 34.0
+					}
+				}]
+		}, {
+			"id": "0f93c802-4df2-56a6-9018-f5a0ae4b7d10",
+			"name": "LV01 | Restrooms | East Cabinet | weak green edge",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1503.0, 85.0, 2332.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [0.53, 0.68, 0.52],
+						"intensity": 0.3,
+						"enabled": true,
+						"rangeCm": 195.0
+					}
+				}]
+		}, {
+			"id": "6f8aa1f3-e79e-5c73-aa38-2ec27cd434f9",
+			"name": "LV01 | Restrooms | Hall | west entrance pool",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [880.0, 176.0, 1820.0],
+						"rotationQuaternion": [0.22321631, 0.0, 0.0, 0.974769],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.68, 0.83, 0.71],
+						"intensity": 1.29,
+						"enabled": false,
+						"rangeCm": 410.0,
+						"outerConeAngleDegrees": 45.0
+					}
+				}]
+		}, {
+			"id": "96f47427-094a-5f3f-90b6-9588176d47a0",
+			"name": "LV01 | Restrooms | Hall | east entrance pool",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1450.0, 176.0, 1820.0],
+						"rotationQuaternion": [0.22321631, 0.0, 0.0, 0.974769],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.75, 0.87, 0.73],
+						"intensity": 1.18,
+						"enabled": false,
+						"rangeCm": 410.0,
+						"outerConeAngleDegrees": 45.0
+					}
+				}]
+		}, {
+			"id": "5d77e40d-591f-5de4-b74a-b8a7eba9550d",
+			"name": "LV01 | Restrooms | Hall | central warm fill",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1148.0, 177.0, 1690.0],
+						"rotationQuaternion": [0.42504266, 0.004415311, -0.0020733294, 0.9051602],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.69, 0.39],
+						"intensity": 0.42,
+						"enabled": true,
+						"rangeCm": 510.0,
+						"outerConeAngleDegrees": 49.0
+					}
+				}]
+		}, {
+			"id": "ff72dc0a-58c1-5059-bbb9-2ac722b589e7",
+			"name": "LV01 | Restrooms | Hall | foyer dim bounce",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [650.0, 68.0, 1750.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [0.45, 0.55, 0.57],
+						"intensity": 0.26,
+						"enabled": true,
+						"rangeCm": 410.0
+					}
+				}]
+		}, {
+			"id": "d94775ec-20a5-5d23-a749-3f826ce5c7ac",
+			"name": "LV01 | Restrooms | Exhibition | warm duct destination",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1870.0, 85.0, 2335.0],
+						"rotationQuaternion": [0.24601993, -0.64384085, 0.23061548, 0.6868476],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.69, 0.41],
+						"intensity": 0.89,
+						"enabled": true,
+						"rangeCm": 240.0,
+						"outerConeAngleDegrees": 38.0
+					}
+				}]
+		}, {
+			"id": "4681293f-5394-5acc-8c37-53e83f558a40",
+			"name": "LV01 | Restrooms | Camera 1 | Main Hall restroom entrances",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1160.0, 47.0, 1510.0],
+						"rotationQuaternion": [-0.017339114, 0.0, 0.0, 0.9998497],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "CameraComponent",
+					"fields": {
+						"verticalFovDegrees": 58.0,
+						"orthographicHeight": 450.0,
+						"clipDistances": [2.0, 4000.0],
+						"projectionMode": 0,
+						"saturation": 0.71,
+						"postProcessShaderPath": "",
+						"postProcessParameters": []
+					}
+				}]
+		}, {
+			"id": "ca64e10c-acf1-5c6d-a930-8266ab5d2978",
+			"name": "LV01 | Restrooms | Camera 2 | West restroom",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [863.0, 24.0, 2009.0],
+						"rotationQuaternion": [0.005097907, -0.0408525, 0.00020843896, 0.9991522],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "CameraComponent",
+					"fields": {
+						"verticalFovDegrees": 62.0,
+						"orthographicHeight": 450.0,
+						"clipDistances": [2.0, 4000.0],
+						"projectionMode": 0,
+						"saturation": 0.71,
+						"postProcessShaderPath": "",
+						"postProcessParameters": []
+					}
+				}]
+		}, {
+			"id": "a7fbc740-d657-5bdf-bed8-bd3a3edea3e0",
+			"name": "LV01 | Restrooms | Camera 3 | East restroom",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1433.0, 24.0, 2009.0],
+						"rotationQuaternion": [0.005097907, -0.0408525, 0.00020843896, 0.9991522],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "CameraComponent",
+					"fields": {
+						"verticalFovDegrees": 62.0,
+						"orthographicHeight": 450.0,
+						"clipDistances": [2.0, 4000.0],
+						"projectionMode": 0,
+						"saturation": 0.71,
+						"postProcessShaderPath": "",
+						"postProcessParameters": []
+					}
+				}]
+		}, {
+			"id": "6a94b970-10b4-5f6d-9084-ef157514fe79",
+			"name": "LV01 | Restrooms | Camera 4 | Cabinet to Special Exhibition",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1450.0, -29.0, 2342.0],
+						"rotationQuaternion": [0.011042714, 0.70212924, -0.0108914515, 0.71188056],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "CameraComponent",
+					"fields": {
+						"verticalFovDegrees": 55.0,
+						"orthographicHeight": 450.0,
+						"clipDistances": [2.0, 4000.0],
+						"projectionMode": 0,
+						"saturation": 0.71,
+						"postProcessShaderPath": "",
+						"postProcessParameters": []
+					}
+				}]
+		}, {
+			"id": "dc39a1f5-f370-5a01-8274-fcb672f0ea4d",
+			"name": "LV01 | Restrooms | West Fab cleaning cabinet",
+			"prefab": "Game/Content/BabyDoll/LV01_FabCabinet/Fab_Cleaning_Cabinet.gltf",
+			"transform": {
+				"position": [590.0, -86.0, 2000.0],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "fdf07a19-4bbb-548b-bc7d-da654b3b2ebf",
+			"name": "LV01 | Restrooms | East Fab cleaning cabinet",
+			"prefab": "Game/Content/BabyDoll/LV01_FabCabinet/Fab_Cleaning_Cabinet.gltf",
+			"transform": {
+				"position": [1160.0, -86.0, 2000.0],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}]
+}

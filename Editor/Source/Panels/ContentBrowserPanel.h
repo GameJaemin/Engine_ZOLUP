@@ -156,6 +156,57 @@ private:
 	 */
 	void DrawFolderColorMenu(std::string_view relativePath);
 
+	/** 이미 열린 팝업 안에 폴더 색 항목을 그린다. DrawFolderColorMenu와 타일 메뉴가 함께 쓴다. */
+	void DrawFolderColorMenuItems(std::string_view relativePath);
+
+	/**
+	 * 바로 앞 ImGui 항목인 타일을 우클릭하면 여는 메뉴다. 폴더면 폴더 색 항목도 함께 보인다.
+	 * 삭제를 고르면 확인 창 열기만 요청한다.
+	 */
+	void DrawEntryContextMenu(const ContentBrowserEntry& entry);
+
+	/** 요청된 삭제 확인 창을 열고 그린다. 삭제를 누르면 DeleteEntry를 부르고, 실패하면 오류를 반환한다. */
+	std::error_code DrawDeletePopup();
+
+	/**
+	 * 저장소 기준 UTF-8 상대 경로의 파일이나 폴더를 휴지통으로 보낸다. 폴더는 안의 내용까지 보낸다.
+	 * outError는 오류가 없는 상태로 전달한다. Content 루트 자체와 Content 밖의 경로는 거절한다.
+	 * 보냈으면 true를 반환하고 현재 폴더를 새로고침한다. 새로고침 실패는 로그만 남긴다.
+	 */
+	bool DeleteEntry(std::string_view relativePath, bool isFolder, std::error_code& outError);
+
+	/**
+	 * 저장소 기준 UTF-8 상대 경로의 파일이나 폴더 이름을 같은 폴더 안에서 바꾼다. newName에는 확장자를 넣지 않으며 기존 확장자를 유지한다.
+	 * outError는 오류가 없는 상태로 전달한다. 이름이 잘못됐거나, 같은 이름의 다른 항목이 있거나, Content 루트 자체면 아무것도 바꾸지 않고 실패한다.
+	 * 이 항목을 가리키는 맵, 프리팹, 재질의 경로는 고치지 않는다.
+	 * 바꿨으면 true를 반환한다. 이어서 현재 폴더를 새로고침하고 파일이면 새 이름으로 선택하며, 이 둘의 실패는 로그만 남긴다.
+	 */
+	bool RenameEntry(std::string_view relativePath, bool isFolder, std::string_view newName, std::error_code& outError);
+
+	/**
+	 * 저장소 기준 UTF-8 상대 경로의 파일이나 폴더를 targetDirectory 폴더 안으로 옮긴다. 이름은 그대로다.
+	 * outError는 오류가 없는 상태로 전달한다. Content 루트 자체, 이미 그 폴더에 있는 항목, 자기 자신이나 자기 안으로 옮기는 폴더,
+	 * 대상 폴더에 같은 이름이 있는 경우는 아무것도 옮기지 않고 실패한다.
+	 * 이 항목을 가리키는 맵, 프리팹, 재질의 경로는 고치지 않는다.
+	 * 옮겼으면 true를 반환하고 현재 폴더를 새로고침한다. 새로고침 실패는 로그만 남긴다.
+	 */
+	bool MoveEntry(std::string_view relativePath, std::string_view targetDirectory, std::error_code& outError);
+
+	/** oldKey 폴더와 그 아래 폴더의 색 지정을 newKey 아래로 옮기고, 옮긴 것이 있으면 설정 파일에 쓴다. */
+	void MoveFolderColors(const std::string& oldKey, const std::string& newKey);
+
+	/**
+	 * 바로 앞 ImGui 항목(폴더 타일이나 폴더 트리 노드)이 타일 놓기를 받게 한다. 놓으면 확인 창 열기만 요청한다.
+	 * 끌고 있는 항목이 이미 그 폴더에 있거나, 그 폴더 자신이거나, 그 폴더의 조상이면 받지 않는다.
+	 */
+	void AcceptEntryDrop(std::string_view targetDirectory);
+
+	/** 요청된 이동 확인 창을 열고 그린다. 옮기기를 누르면 MoveEntry를 부르고, 실패하면 오류를 반환한다. */
+	std::error_code DrawMovePopup();
+
+	/** 요청된 이름 바꾸기 창을 열고 그린다. 바꾸기를 누르면 RenameEntry를 부르고, 실패하면 오류를 반환한다. */
+	std::error_code DrawRenamePopup();
+
 	/** 저장소 기준 UTF-8 상대 경로의 파일을 검사한다. 부모 폴더가 Content 안이고 링크가 아닌 일반 파일일 때만 성공하며 outFile을 갱신한다. */
 	bool ResolveFile(std::string_view relativePath, std::filesystem::path& outFile, std::error_code& outError) const;
 
@@ -457,4 +508,28 @@ private:
 	ContentBrowserCreateKind createKind = ContentBrowserCreateKind::Folder;
 	// 널 종료 문자를 포함한 UTF-8 이름 버퍼다. 확장자는 넣지 않는다.
 	std::array<char, 128> createNameBuffer{};
+
+	// 다음 DrawDeletePopup에서 확인 창을 열도록 요청한다. 비어 있으면 요청이 없다.
+	std::optional<ContentBrowserEntry> deletePopupRequest;
+	// 열린 확인 창이 지울 항목이다.
+	ContentBrowserEntry deleteTarget;
+
+	// 다음 DrawRenamePopup에서 이름 창을 열도록 요청한다. 비어 있으면 요청이 없다.
+	std::optional<ContentBrowserEntry> renamePopupRequest;
+	// 열린 이름 창이 이름을 바꿀 항목이다.
+	ContentBrowserEntry renameTarget;
+	// 널 종료 문자를 포함한 UTF-8 이름 버퍼다. 확장자는 넣지 않는다.
+	std::array<char, 256> renameNameBuffer{};
+
+	/** 확인을 기다리는 이동 요청이다. 둘 다 저장소 기준 UTF-8 상대 경로다. */
+	struct PendingMove
+	{
+		std::string source;
+		std::string targetDirectory;
+	};
+
+	// 다음 DrawMovePopup에서 확인 창을 열도록 요청한다. 비어 있으면 요청이 없다.
+	std::optional<PendingMove> movePopupRequest;
+	// 열린 확인 창이 옮길 항목과 대상 폴더다.
+	PendingMove pendingMove;
 };

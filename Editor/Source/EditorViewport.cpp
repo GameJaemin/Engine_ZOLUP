@@ -61,7 +61,7 @@ bool EditorViewport::BuildSceneView(SceneView& view)
 
 	// Play 중에도 World의 활성 카메라가 아니라 에디터 카메라로 본다.
 	view.camera = camera.GetCameraViewInfo();
-	AppendSelectionHighlight(selection, view.debugDraws);
+	if (showFlags.selectionOutline) { AppendSelectionHighlight(selection, view.debugDraws); }
 
 	// 자신이나 조상이 숨겨진 객체를 모두 넣어, 렌더러는 목록에 있는지만 보면 되게 한다.
 	if (const WorldContext* context = GetWorldContext())

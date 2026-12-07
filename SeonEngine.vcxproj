@@ -160,6 +160,7 @@
     <ClInclude Include="Engine\Source\Audio\PlayingSound.h" />
     <ClInclude Include="Engine\Source\Audio\SoundID.h" />
     <ClInclude Include="Engine\Source\Audio\SoundPlayOptions.h" />
+    <ClInclude Include="Engine\Source\Audio\SoundAttenuation.h" />
     <ClInclude Include="Engine\Source\UI\CanvasPanel.h" />
     <ClInclude Include="Engine\Source\UI\CanvasPanelSlot.h" />
     <ClInclude Include="Engine\Source\UI\Geometry.h" />
@@ -175,6 +176,8 @@
     <ClInclude Include="Engine\Source\Physics\CollisionProfile.h" />
     <ClInclude Include="Engine\Source\Physics\OverlapInfo.h" />
     <ClInclude Include="Engine\Source\Physics\HitInfo.h" />
+    <ClInclude Include="Engine\Source\Physics\RaycastHit.h" />
+    <ClInclude Include="Engine\Source\Physics\OverlapResult.h" />
     <ClInclude Include="Engine\Source\Physics\JoltBroadPhaseLayers.h" />
     <ClInclude Include="Engine\Source\Physics\JoltObjectLayers.h" />
     <ClInclude Include="Engine\Source\Physics\JoltPhysicsScene.h" />
@@ -267,6 +270,7 @@
     <ClInclude Include="Engine\Source\Prefab\Prefab.h" />
     <ClInclude Include="Engine\Source\Scene\SceneSnapshot.h" />
     <ClInclude Include="Engine\Source\Scene\SnapshotJson.h" />
+    <ClInclude Include="Engine\Source\WindowMode.h" />
     <ClInclude Include="Engine\Source\WindowsApplication.h" />
     <ClInclude Include="Engine\Source\WindowsFileDropTarget.h" />
     <ClInclude Include="Engine\Source\World.h" />

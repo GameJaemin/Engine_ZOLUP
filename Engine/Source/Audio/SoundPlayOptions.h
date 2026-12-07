@@ -7,4 +7,6 @@ struct SoundPlayOptions
 	float volume = 1.0f;
 	// true이면 StopSound를 부를 때까지 처음부터 반복 재생한다. 저절로 끝나지 않는다.
 	bool isLooping = false;
+	// 재생 속도 배율이다. 1이 원래 속도이고 2면 두 배 빠르며 한 옥타브 높다. 유한한 0 초과여야 한다.
+	float pitch = 1.0f;
 };

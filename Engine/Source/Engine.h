@@ -36,8 +36,9 @@ public:
 	/**
 	 * registerGameComponentTypes는 Run이 엔진 컴포넌트 타입 등록 직후에 한 번 호출한다.
 	 * 게임 타입이 없으면 nullptr을 넘긴다.
+	 * initialWindowMode는 창이 처음 보일 때의 모드다. 적용에 실패하면 경고를 남기고 Windowed로 시작한다.
 	 */
-	explicit Engine(ComponentTypeRegistration registerGameComponentTypes = nullptr);
+	explicit Engine(ComponentTypeRegistration registerGameComponentTypes = nullptr, WindowMode initialWindowMode = WindowMode::Windowed);
 	~Engine();
 
 	Engine(const Engine&) = delete;
@@ -67,6 +68,15 @@ public:
 	 * 숨김 설정은 포커스 상실 또는 최소화 중에도 유지하며 복귀 시 다시 반영한다.
 	 */
 	void SetCursorVisible(bool visible);
+
+	/**
+	 * 창 모드를 바꾼다. WindowedFullscreen은 창이 있는 모니터 전체를 덮고, Windowed는 덮기 전의 위치, 크기, 최대화 상태로 되돌린다.
+	 * 지원하지 않는 모드이거나 바꾸기에 실패하면 false이며 지금 모드로 남는다. OnInitialize부터 OnShutdown까지 메인 스레드에서 호출한다.
+	 */
+	bool SetWindowMode(WindowMode mode);
+
+	/** 지금 창 모드다. */
+	WindowMode GetWindowMode() const;
 
 	/**
 	 * 탐색기에서 끌어온 파일을 창이 받을지 정한다. 기본은 받지 않는다.
@@ -132,6 +142,8 @@ private:
 
 	// 비소유 함수 포인터. nullptr이면 게임 타입 등록을 건너뛴다.
 	ComponentTypeRegistration registerGameComponentTypes = nullptr;
+	// 생성자에서 받아 Initialize가 창을 만들 때 넘긴다.
+	WindowMode initialWindowMode = WindowMode::Windowed;
 
 	JoltRuntime joltRuntime;
 

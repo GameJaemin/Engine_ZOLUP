@@ -232,7 +232,7 @@ WindowsApplication::~WindowsApplication()
 	Shutdown();
 }
 
-bool WindowsApplication::Initialize()
+bool WindowsApplication::Initialize(WindowMode initialWindowMode)
 {
 	if (shutdownStarted) { return false; }
 
@@ -248,7 +248,7 @@ bool WindowsApplication::Initialize()
 		LogHResult("OleInitialize", oleResult);
 	}
 
-	if (!Create()) { return false; }
+	if (!Create(initialWindowMode)) { return false; }
 
 	return RegisterRawMouseInput();
 }
@@ -296,7 +296,7 @@ bool WindowsApplication::Shutdown()
 	return cursorReleased && rawInputUnregistered;
 }
 
-bool WindowsApplication::Create()
+bool WindowsApplication::Create(WindowMode initialWindowMode)
 {
 	// ----------
 	// 창 클래스 등록
@@ -368,6 +368,12 @@ bool WindowsApplication::Create()
 		return false;
 	}
 
+	// 보이기 전에 모드를 맞춰, 보통 창이 먼저 보였다가 바뀌지 않게 한다.
+	if (!SetWindowMode(initialWindowMode))
+	{
+		Log::Write(LogLevel::Warning, "WindowsApplication", "Initial window mode is unavailable. Starting windowed.");
+	}
+
 	ShowWindow(window, SW_SHOW);
 
 	return true;
@@ -426,6 +432,64 @@ bool WindowsApplication::GetClientSize(int& outWidth, int& outHeight) const
 bool WindowsApplication::IsMinimized() const
 {
 	return window != nullptr && IsIconic(window) != FALSE;
+}
+
+bool WindowsApplication::SetWindowMode(WindowMode mode)
+{
+	if (window == nullptr) { return false; }
+	if (mode == windowMode) { return true; }
+	// 화면 해상도를 바꾸는 처리가 아직 없다.
+	if (mode == WindowMode::Fullscreen) { return false; }
+
+	// 스타일만 바꾸면 테두리가 그대로 보인다. 크기와 위치를 바꾸지 않고 테두리를 다시 계산하게 한다.
+	constexpr UINT refreshFrameFlags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED;
+
+	if (mode == WindowMode::Windowed)
+	{
+		SetWindowLongPtrW(window, GWL_STYLE, windowedStyle);
+		const bool placementRestored = SetWindowPlacement(window, &windowedPlacement) != FALSE;
+		if (!placementRestored) { LogWindowsError("SetWindowPlacement", GetLastError()); }
+
+		SetWindowPos(window, nullptr, 0, 0, 0, 0, refreshFrameFlags);
+		windowMode = WindowMode::Windowed;
+		return placementRestored;
+	}
+
+	MONITORINFO monitorInfo = { sizeof(monitorInfo) };
+	if (!GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitorInfo))
+	{
+		LogWindowsError("GetMonitorInfoW", GetLastError());
+		return false;
+	}
+
+	WINDOWPLACEMENT placement = { sizeof(placement) };
+	if (!GetWindowPlacement(window, &placement))
+	{
+		LogWindowsError("GetWindowPlacement", GetLastError());
+		return false;
+	}
+
+	const LONG_PTR style = GetWindowLongPtrW(window, GWL_STYLE);
+	SetWindowLongPtrW(window, GWL_STYLE, (style & ~WS_OVERLAPPEDWINDOW) | WS_POPUP);
+
+	const RECT& monitorRect = monitorInfo.rcMonitor;
+	if (!SetWindowPos(window, HWND_TOP, monitorRect.left, monitorRect.top, monitorRect.right - monitorRect.left, monitorRect.bottom - monitorRect.top, SWP_NOOWNERZORDER | SWP_FRAMECHANGED))
+	{
+		LogWindowsError("SetWindowPos", GetLastError());
+		SetWindowLongPtrW(window, GWL_STYLE, style);
+		SetWindowPos(window, nullptr, 0, 0, 0, 0, refreshFrameFlags);
+		return false;
+	}
+
+	windowedStyle = style;
+	windowedPlacement = placement;
+	windowMode = WindowMode::WindowedFullscreen;
+	return true;
+}
+
+WindowMode WindowsApplication::GetWindowMode() const
+{
+	return windowMode;
 }
 
 void WindowsApplication::SetMessageHook(WindowMessageHook hook)

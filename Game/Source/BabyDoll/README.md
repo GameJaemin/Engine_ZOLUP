@@ -136,7 +136,7 @@ Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-net-test --net-join=12
 - ImGui에 지하 상태 체크리스트, 상부/하부 지도, 셔터 상태와 감금 가능 표시, 배터리/타이밍 게이지, 배선 색상과 실수 횟수, 벨트 경보 5단계를 표시한다. 장치 창을 연 동안에도 게임은 진행된다.
 - 지하 아트는 `Presentation/B1`의 교체 가능한 메시와 배치 자식으로 구성한다. 충돌/트리거/상호작용 범위는 루트 필드에서 수정한다. `ApplyBasementPresentation.py --refresh-details`는 도구가 소유하는 지하 아트와 앵커를 다시 생성하므로 수동 아트 편집 후 무심코 실행하지 않는다. 전체 가져오기 대신 에디터 배치와 `visualAsset` 교체를 사용한다.
 - 시나리오 상호작용은 플레이어와의 수평 거리 및 카메라 방향의 기본 좌우 45도 범위로 선택한다. `Rules.json`의 `interactionFacingAngle`로 각도를 조절한다. 프롬프트와 실제 사용은 같은 선택 결과를 사용하며 벽과 다른 층은 차단한다. 좁은 통로 진입은 충돌 검사를 거친 짧은 정렬만 허용한다.
-- 게임 실행은 현재 모니터를 채우는 테두리 없는 전체화면으로 시작한다. F11로 전환하며 `--windowed`로 창 모드 실행이 가능하다. Play 화면은 기본적으로 창을 채우고, Esc 안내의 Editor view로 편집 화면을 다시 볼 수 있다. 종료 시 원래 창 스타일/위치를 복원한다. 이 처리는 모두 Game 코드가 담당한다.
+- 게임 실행은 현재 모니터를 채우는 테두리 없는 전체화면으로 시작한다. F11로 전환하며 `--windowed`로 창 모드 실행이 가능하다. `--editor`로 열면 창 모드로 시작한다. Play 화면은 기본적으로 창을 채우고, Esc 안내의 Editor view로 편집 화면을 다시 볼 수 있다. 종료 시 원래 창 스타일/위치를 복원한다. 이 처리는 모두 Game 코드가 담당한다.
 - 추가 검증: `--babydoll-window-test`는 실제 창의 모니터 크기/스타일과 복원을, `--level-scenario-b1-review`는 지하 주요 7개 장면을 확인한다. `--level-scenario-guide-test`는 보안 지도/발전기/배선의 실제 ImGui 데이터와 Play 화면 크기 전환도 검사한다.
 
 이번 지하 개선 검증 로그는 `Intermediate/B1ReadabilityFlow.log`(115개 정상 입력 단계, 엔딩 23), `B1ReadabilityUiTest.log`, `B1Integration.log`, `B1ReadabilityRules.log`, `B1Legacy.log`, `B1Edit.log`, `B1FullscreenTest.log`, `B1ReadabilityReview.log`다. LAN은 `B1NetHost.log`/`B1NetGuest.log`에서 1,441틱·203회 해시 비교 불일치 없음과 최종 상태 수신 확인을 검증했다. 새 중간 출력 폴더 `Intermediate/B1FinalCleanBuild/`로 전체 Release 빌드해 컴포넌트 변경 전 증분 산출물을 제외했다. 화면 캡처와 자동 입력 검증이며 OS 키보드/마우스의 직접 손조작은 별도 확인 대상이다.

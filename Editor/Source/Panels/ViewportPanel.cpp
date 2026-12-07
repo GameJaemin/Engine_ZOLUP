@@ -659,6 +659,24 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, Viewpor
 	}
 	ImGui::EndDisabled();
 
+	// 툴바 오른쪽 끝에 붙인다. 창이 좁아 앞 항목과 겹치면 View 종류 바로 뒤에 둔다.
+	ImGui::SameLine(0.0f, modeGroupSpacing);
+	const float showButtonWidth = ImGui::CalcTextSize("Show").x + ImGui::GetStyle().FramePadding.x * 2.0f;
+	const float rightAlignOffset = ImGui::GetContentRegionAvail().x - showButtonWidth;
+	if (rightAlignOffset > 0.0f) { ImGui::SetCursorPosX(ImGui::GetCursorPosX() + rightAlignOffset); }
+	if (ImGui::Button("Show")) { ImGui::OpenPopup("ShowFlags"); }
+	if (ImGui::BeginPopup("ShowFlags"))
+	{
+		// Checkbox는 눌러도 팝업을 닫지 않아 여러 항목을 한 번에 바꿀 수 있다.
+		EditorShowFlags& showFlags = viewport.GetShowFlags();
+		ImGui::Checkbox("Icons", &showFlags.icons);
+		ImGui::Checkbox("Light", &showFlags.lightGizmo);
+		ImGui::Checkbox("Collider", &showFlags.colliderGizmo);
+		ImGui::Checkbox("Transform", &showFlags.transformGizmo);
+		ImGui::Checkbox("Selection Outline", &showFlags.selectionOutline);
+		ImGui::EndPopup();
+	}
+
 	const ViewportGizmoMode gizmoMode = gizmoSettings.mode;
 	const ViewportSnapSetting& currentSnap = gizmoMode == ViewportGizmoMode::Move ? gizmoSettings.moveSnap : (gizmoMode == ViewportGizmoMode::Rotate ? gizmoSettings.rotateSnap : gizmoSettings.scaleSnap);
 	// Ctrl을 누르는 동안은 현재 모드의 토글과 반대로 동작한다.
@@ -717,11 +735,13 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, Viewpor
 					ImGui::EndDragDropTarget();
 				}
 
-				const std::vector<ObjectIcon> icons = CollectObjectIcons(world, visibility, viewport.GetCameraViewInfo(), imageMin, imageMax);
+				const EditorShowFlags& showFlags = viewport.GetShowFlags();
+				// world가 nullptr이면 아이콘을 모으지 않으므로 클릭과 사각형 판정에서도 함께 빠진다.
+				const std::vector<ObjectIcon> icons = CollectObjectIcons(showFlags.icons ? world : nullptr, visibility, viewport.GetCameraViewInfo(), imageMin, imageMax);
 				DrawObjectIcons(icons, imageMin, imageMax);
-				DrawSelectedLightGizmo(selection, viewport.GetCameraViewInfo(), imageMin, imageMax);
-				DrawSelectedColliderGizmo(selection, visibility, viewport.GetCameraViewInfo(), imageMin, imageMax);
-				gizmoResult = DrawTransformGizmo(selection, viewport, index, gizmoMode, snapStep, scaleDragStarts, imageMin, imageMax);
+				if (showFlags.lightGizmo) { DrawSelectedLightGizmo(selection, viewport.GetCameraViewInfo(), imageMin, imageMax); }
+				if (showFlags.colliderGizmo) { DrawSelectedColliderGizmo(selection, visibility, viewport.GetCameraViewInfo(), imageMin, imageMax); }
+				if (showFlags.transformGizmo) { gizmoResult = DrawTransformGizmo(selection, viewport, index, gizmoMode, snapStep, scaleDragStarts, imageMin, imageMax); }
 				didModifyWorld = gizmoResult.didChangeTransform;
 				const bool gizmoClaimsClick = ImGuizmo::IsUsingAny() || (gizmoResult.wasDrawn && ImGuizmo::IsOver());
 				const bool canPick = !isGizmoModeLocked && !gizmoClaimsClick && !hasDragPayload;

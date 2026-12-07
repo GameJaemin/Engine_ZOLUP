@@ -3,6 +3,7 @@
 #include "CursorShape.h"
 #include "Input/FileDragState.h"
 #include "Input/InputState.h"
+#include "WindowMode.h"
 
 #include <Windows.h>
 
@@ -25,10 +26,11 @@ public:
 	WindowsApplication& operator=(WindowsApplication&&) = delete;
 
 	/**
-	 * 창 클래스를 등록하고 창을 만든다. 이미 등록했거나 종료를 시작한 객체의 재호출은 실패한다.
+	 * 창 클래스를 등록하고 창을 만들어 initialWindowMode로 보인다. 그 모드를 적용하지 못하면 경고를 남기고 Windowed로 보인다.
+	 * 이미 등록했거나 종료를 시작한 객체의 재호출은 실패한다.
 	 * 호출한 스레드의 COM 방식을 STA로 정하므로, 같은 스레드에서 COM을 초기화하는 다른 코드보다 먼저 호출한다.
 	 */
-	bool Initialize();
+	bool Initialize(WindowMode initialWindowMode = WindowMode::Windowed);
 
 	/**
 	 * 창과 등록한 창 클래스를 정리한다. 창을 사용하는 렌더러를 먼저 해제하고 호출한다.
@@ -38,7 +40,7 @@ public:
 	bool Shutdown();
 
 private:
-	bool Create();
+	bool Create(WindowMode initialWindowMode);
 
 	// 창과 메시지
 public:
@@ -64,6 +66,15 @@ public:
 
 	/** 창의 최소화 상태를 조회한다. 창이 없으면 false다. */
 	bool IsMinimized() const;
+
+	/**
+	 * 창 모드를 바꾼다. WindowedFullscreen은 창이 있는 모니터 전체를 덮고, Windowed는 덮기 전의 위치, 크기, 최대화 상태로 되돌린다.
+	 * 같은 모드의 반복 호출은 성공한다. 창이 없거나, 지원하지 않는 모드이거나, 바꾸기에 실패하면 false이며 지금 모드로 남는다.
+	 */
+	bool SetWindowMode(WindowMode mode);
+
+	/** 지금 창 모드다. */
+	WindowMode GetWindowMode() const;
 
 	/**
 	 * 창 메시지를 엔진보다 먼저 받을 함수를 지정한다. nullptr이면 해제한다. 메인 스레드에서 호출한다.
@@ -101,6 +112,13 @@ private:
 	bool closeRequestPending = false;
 	// 엔진보다 먼저 메시지를 받을 함수다. nullptr이면 호출하지 않는다.
 	WindowMessageHook messageHook = nullptr;
+
+	// SetWindowMode로 정한 지금 모드다.
+	WindowMode windowMode = WindowMode::Windowed;
+	// Windowed를 벗어나기 직전의 창 스타일이다. Windowed로 돌아올 때 되돌린다.
+	LONG_PTR windowedStyle = 0;
+	// Windowed를 벗어나기 직전의 위치, 크기, 최대화 상태다. Windowed로 돌아올 때 되돌린다.
+	WINDOWPLACEMENT windowedPlacement = {};
 
 	FileDragState fileDragState;
 	// 앱이 SetFileDropAccepted로 정한 값이다. 드롭 대상이 참조로 읽는다.

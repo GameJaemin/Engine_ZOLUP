@@ -1,5 +1,6 @@
 #pragma once
 
+#include "SoundAttenuation.h"
 #include "SoundID.h"
 #include "SoundPlayOptions.h"
 
@@ -28,6 +29,9 @@ public:
 	/** 볼륨 배율로 쓸 수 있는 값이면 true다. 유한한 0 이상이어야 하며 상한은 없다. */
 	static bool IsValidVolume(float volume);
 
+	/** 재생 속도 배율로 쓸 수 있는 값이면 true다. 유한한 0 초과여야 하며 상한은 없다. */
+	static bool IsValidPitch(float pitch);
+
 	/** 기본 출력 장치를 연다. 이미 열었거나 장치를 열지 못하면 false를 반환한다. */
 	bool Initialize();
 
@@ -37,8 +41,11 @@ public:
 	/** 클립을 공간 효과 없이 재생한다. 끝난 재생 인스턴스는 정리하며, 반복 재생은 StopSound 또는 Shutdown 전까지 끝나지 않으므로 반환된 ID를 보관해야 한다. 옵션이 잘못됐거나 시작하지 못하면 nullopt를 반환한다. */
 	std::optional<SoundID> PlaySound2D(std::shared_ptr<const AudioClip> clip, const SoundPlayOptions& options = {});
 
-	/** 월드 위치(cm)에서 클립을 재생한다. minDistanceCm은 유한한 양수이며 이 거리까지는 감쇠를 적용하지 않는다. 반복 재생은 StopSound 또는 Shutdown 전까지 끝나지 않으므로 반환된 ID를 보관해야 한다. 옵션이 잘못됐거나 시작하지 못하면 nullopt를 반환한다. */
-	std::optional<SoundID> PlaySoundAtLocation(std::shared_ptr<const AudioClip> clip, const Vector3& position, const SoundPlayOptions& options = {}, float minDistanceCm = 100.0f);
+	/** 월드 위치(cm)에서 클립을 재생하며 거리 감쇠는 attenuation을 따른다. 반복 재생은 StopSound 또는 Shutdown 전까지 끝나지 않으므로 반환된 ID를 보관해야 한다. 옵션이나 감쇠 설정이 잘못됐거나 시작하지 못하면 nullopt를 반환한다. */
+	std::optional<SoundID> PlaySoundAtLocation(std::shared_ptr<const AudioClip> clip, const Vector3& position, const SoundPlayOptions& options = {}, const SoundAttenuation& attenuation = {});
+
+	/** 재생 중이면 true다. 끝에 도달한 재생은 Update가 정리하기 전에도 false이며, 찾을 수 없는 ID도 false다. */
+	bool IsSoundPlaying(SoundID soundID) const;
 
 	/** 재생을 바로 멈추고 정리한다. 이미 끝났거나 찾을 수 없는 ID이면 아무것도 하지 않는다. */
 	void StopSound(SoundID soundID);

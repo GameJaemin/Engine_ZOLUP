@@ -192,7 +192,8 @@ int wmain(int argc, wchar_t* argv[])
 	}
 	if (runEditor)
 	{
-		LevelEditorApplication editor(onlineLaunch,startFullscreen);
+		// 편집하려고 여는 실행이라 창 모드로 시작한다. 전체 화면은 F11로 켠다.
+		LevelEditorApplication editor(onlineLaunch,false);
 		return engine.Run(editor);
 	}
 

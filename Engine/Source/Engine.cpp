@@ -178,8 +178,9 @@ void IApplication::OnCloseRequested(Engine& engine)
 	engine.RequestExit();
 }
 
-Engine::Engine(ComponentTypeRegistration registerGameComponentTypes)
+Engine::Engine(ComponentTypeRegistration registerGameComponentTypes, WindowMode initialWindowMode)
 	: registerGameComponentTypes(registerGameComponentTypes)
+	, initialWindowMode(initialWindowMode)
 {
 }
 
@@ -222,6 +223,16 @@ void Engine::SetCursorConfined(bool confined)
 void Engine::SetCursorVisible(bool visible)
 {
 	windowsApplication.SetCursorVisible(visible);
+}
+
+bool Engine::SetWindowMode(WindowMode mode)
+{
+	return windowsApplication.SetWindowMode(mode);
+}
+
+WindowMode Engine::GetWindowMode() const
+{
+	return windowsApplication.GetWindowMode();
 }
 
 bool Engine::SetFileDropEnabled(bool enabled)
@@ -282,7 +293,7 @@ bool Engine::Initialize(bool enableGui)
 	if (!joltRuntime.Initialize()) { return false; }
 
 	// 창 초기화가 메인 스레드의 COM 방식을 정하므로, COM을 쓰는 오디오보다 먼저 한다.
-	if (!windowsApplication.Initialize()) { return false; }
+	if (!windowsApplication.Initialize(initialWindowMode)) { return false; }
 
 	// 출력 장치가 없어도 화면과 입력은 동작해야 하므로 경고만 남기고 계속한다.
 	if (!audioSystem.Initialize())

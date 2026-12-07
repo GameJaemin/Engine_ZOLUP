@@ -282,6 +282,19 @@ namespace
 		outIBL.diffuseTexId = diffuseID;
 		return true;
 	}
+
+	/** 컴포넌트가 붙은 GameObject의 월드 전방을 수평면에 눕힌 +Y축 회전 각도(라디안)다. Transform이 없으면 0이다. */
+	float GetWorldYawRadians(const Component& component)
+	{
+		const GameObject* owner = component.GetGameObject();
+		if (owner == nullptr) { return 0.0f; }
+		const TransformComponent* transform = owner->GetComponent<TransformComponent>();
+		if (transform == nullptr) { return 0.0f; }
+
+		// 전방이 정확히 위나 아래를 향하면 atan2(0, 0)이 0을 돌려준다.
+		const Vector3 forward = transform->GetForwardVector();
+		return std::atan2(forward.x, forward.z);
+	}
 }
 
 void RenderScene::AddStaticMeshComponent(StaticMeshComponent* component)
@@ -412,6 +425,8 @@ void RenderScene::CollectCaptureRequests(std::vector<SceneRenderRequest>& outReq
 void RenderScene::PrepareBackground(std::uint8_t layer) const
 {
 	Hakko::DataHub::TexID skyboxTextureID = 0;
+	// 배경을 그리게 된 컴포넌트다. 이 GameObject의 회전으로 배경을 돌린다.
+	const SkyboxComponent* chosenComponent = nullptr;
 	for (const SkyboxComponent* component : skyboxComponents)
 	{
 		if (!component->IsEnabled()) { continue; }
@@ -419,7 +434,11 @@ void RenderScene::PrepareBackground(std::uint8_t layer) const
 		// 큐브가 지정되면 6면은 보지 않는다. 등록에 실패하면 다음 컴포넌트로 넘어간다.
 		if (const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap())
 		{
-			if (HakkoResources::PrepareTextureCube(*cubemap, skyboxTextureID)) { break; }
+			if (HakkoResources::PrepareTextureCube(*cubemap, skyboxTextureID))
+			{
+				chosenComponent = component;
+				break;
+			}
 			continue;
 		}
 
@@ -431,17 +450,21 @@ void RenderScene::PrepareBackground(std::uint8_t layer) const
 		}
 		if (std::find(textureFaces.begin(), textureFaces.end(), nullptr) != textureFaces.end()) { continue; }
 
-		if (HakkoResources::PrepareSkyboxTexture(textureFaces, skyboxTextureID)) { break; }
+		if (HakkoResources::PrepareSkyboxTexture(textureFaces, skyboxTextureID))
+		{
+			chosenComponent = component;
+			break;
+		}
 	}
 
-	if (skyboxTextureID == 0)
+	if (chosenComponent == nullptr)
 	{
-		Hakko::DataHub::SetLayerBackground(RESERVED_TEX_NONE_DIFFUSE_ID, layer);
+		Hakko::DataHub::SetLayerBackground(RESERVED_TEX_NONE_DIFFUSE_ID, 0.0f, layer);
 		Hakko::DataHub::SetLayerBackgroundColor(0.3f, 0.05f, 0.1f, 1.0f, layer);
 		return;
 	}
 
-	Hakko::DataHub::SetLayerBackground(skyboxTextureID, layer);
+	Hakko::DataHub::SetLayerBackground(skyboxTextureID, GetWorldYawRadians(*chosenComponent), layer);
 	Hakko::DataHub::SetLayerBackgroundColor(1.0f, 1.0f, 1.0f, 1.0f, layer);
 }
 
@@ -450,6 +473,8 @@ void RenderScene::PrepareEnvironmentLighting(const Vector3& viewPosition, std::u
 	// 0은 렌더러 기본값이다. 반사와 확산은 검정 큐브, BRDF LUT는 렌더러가 만든 기본 표가 묶인다.
 	Hakko::DataHub::Layer_IBL ibl{};
 	float intensity = 1.0f;
+	// IBL을 정한 컴포넌트가 붙은 GameObject의 +Y축 회전(라디안)이다. IBL이 없으면 0이다.
+	float rotationY = 0.0f;
 	bool hasIBL = false;
 
 	// 렌더러가 레이어마다 IBL 한 벌만 받으므로, 보는 위치가 들어 있는 범위 하나를 화면 전체에 쓴다.
@@ -462,6 +487,7 @@ void RenderScene::PrepareEnvironmentLighting(const Vector3& viewPosition, std::u
 		if (!PrepareBakedIBL(*cubemap, ibl)) { continue; }
 
 		intensity = component->GetIntensity();
+		rotationY = GetWorldYawRadians(*component);
 		hasIBL = true;
 		break;
 	}
@@ -476,13 +502,14 @@ void RenderScene::PrepareEnvironmentLighting(const Vector3& viewPosition, std::u
 			if (!PrepareBakedIBL(*cubemap, ibl)) { continue; }
 
 			intensity = component->GetIntensity();
+			rotationY = GetWorldYawRadians(*component);
 			break;
 		}
 	}
 
 	// 매 프레임 보내 컴포넌트를 떼거나 끄거나 범위를 벗어난 다음 프레임에 이전 값이 남지 않게 한다.
 	Hakko::DataHub::SetLayerIBL(ibl, layer);
-	Hakko::DataHub::SetLayerEnvIntensity(intensity, layer);
+	Hakko::DataHub::SetLayerEnv(intensity, rotationY, layer);
 }
 
 void RenderScene::PrepareFog(std::uint8_t layer) const
