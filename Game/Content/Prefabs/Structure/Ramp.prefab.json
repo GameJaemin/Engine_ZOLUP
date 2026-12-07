@@ -1,0 +1,56 @@
+{
+	"rootObject": "34998b1e-5cb9-41c6-9c6c-1174df196ffc",
+	"objects": [{
+			"id": "34998b1e-5cb9-41c6-9c6c-1174df196ffc",
+			"name": "경사로 (높이 100, +z 방향으로 올라감)",
+			"children": ["79932013-5bc5-4612-8b67-1eb1ad6d5f20"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "79932013-5bc5-4612-8b67-1eb1ad6d5f20",
+			"name": "Floor",
+			"prefab": "Game/Content/BabyDoll/Prefabs/Floor.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "9c0c1f95-6e6b-40f2-abdc-a20bf9a2b715",
+					"targetName": "Floor",
+					"component": "GroundContentComponent",
+					"field": "halfExtents",
+					"value": [100.0, 10.0, 200.0]
+				}, {
+					"target": "9c0c1f95-6e6b-40f2-abdc-a20bf9a2b715",
+					"targetName": "Floor",
+					"component": "GroundContentComponent",
+					"field": "groundRise",
+					"value": 100.0
+				}, {
+					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
+					"targetName": "Art (replaceable)",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [0.0, 40.0, 0.0]
+				}, {
+					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
+					"targetName": "Art (replaceable)",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [-0.12218326, 0.0, 0.0, 0.9925076]
+				}, {
+					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
+					"targetName": "Art (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [2.0000002, 0.2, 4.123106]
+				}]
+		}]
+}

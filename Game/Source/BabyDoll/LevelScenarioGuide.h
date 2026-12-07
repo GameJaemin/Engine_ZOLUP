@@ -77,6 +77,7 @@ inline int Requirement(ScenarioInteraction::Status status) {
          : status == S::NeedGenerator ? NeedGenerator
          : status == S::NeedReverse   ? NeedReverse
          : status == S::Done          ? DeviceDone
+         : status == S::NeedCondition ? NeedCondition
                                       : -1;
 }
 inline Vector3 RouteTarget(const ContentItem &item, Vector3 player) {
@@ -305,6 +306,7 @@ inline void Progress(ImDrawList *d, ImVec2 p, float width,
 
 ScenarioPresentation::Goal BabyDollApplication::CurrentScenarioGoal() {
   auto &s = *levelScenario;
+  if(genericContentMode||s.Flag("ui.customObjective"))return {s.objectiveTarget,-1,7};
   auto *nearest = ScenarioBinding("toilet.m");
   if (auto *f = ScenarioBinding("toilet.f");
       f && nearest &&
@@ -351,15 +353,14 @@ ScenarioPresentation::Goal BabyDollApplication::CurrentScenarioGoal() {
         std::abs(player->GetPosition().y -
                  s.Find("b1.landing")->transform.position.y) < 150;
     if (!s.Flag("power")) {
-      goal = {!lower ? (s.Flag("cargo.inspected") ? "belt.top" : "cargo.reader")
+      // LV02 play flow: the cargo reader and the security-panel lesson are
+      // optional. Upper floor -> descending belt; lower floor -> connector.
+      goal = {!lower ? "belt.top"
               : held == "connector" ? "connector.slot"
                                     : "L2:connector",
-              11, !lower ? (s.Flag("cargo.inspected") ? 5 : 0) : 7};
+              11, !lower ? 5 : 7};
       if (lower && held != "connector" && !s.Flag("control.visited"))
         goal = {"L2:datzrwb2mqkru", 11, 1};
-      else if (lower && held != "connector" &&
-               (!s.Flag("security.learned") || !s.Flag("control.secured")))
-        goal = {"shutter.panel", 11, 7};
       else if (lower && held != "connector") {
         if (ScenarioCondition("playerInside:control.room"))
           goal = {"L2:j0gc3o2vmr954", 11, 1};
@@ -469,6 +470,102 @@ ScenarioPresentation::Goal BabyDollApplication::CurrentScenarioGoal() {
   if (s.chapter == 2 && goal.id == "doll.room" && s.Find("doll.bait"))
     goal.id = "doll.bait";
   return goal;
+}
+
+std::string BabyDollApplication::Lv02CheckpointLabel() const {
+  const auto &s = *levelScenario;
+  const auto *landing = s.Find("b1.landing");
+  const bool lower = landing && std::abs(player->GetPosition().y -
+                                         landing->transform.position.y) < 150;
+  return s.Flag("belt.up")          ? "벨트 상행 전환"
+         : s.Flag("elevator.power") ? "엘리베이터 전원"
+         : s.Flag("confined")       ? "크리처 감금"
+         : s.Flag("card2")          ? "카드키 습득"
+         : s.Flag("power")          ? "동력 복구"
+         : lower                    ? "인형창고 도착"
+                                    : "시작";
+}
+
+std::array<std::string, 3> BabyDollApplication::Lv02Stage() {
+  const auto &s = *levelScenario;
+  const auto P = player->GetPosition();
+  const auto *landing = s.Find("b1.landing");
+  const bool lower =
+      landing && std::abs(P.y - landing->transform.position.y) < 150;
+  const auto nearTo = [&](const char *id, float range) {
+    const auto *i = s.Find(id);
+    return i && PrototypeMath::Distance(P, i->transform.position) < range;
+  };
+  const auto in = [&](const std::string &room) {
+    return ScenarioCondition("playerInside:" + room);
+  };
+  if (s.Flag("cargo.started"))
+    return s.cut > 0 ? std::array<std::string, 3>{"LV02_22", "화물엘베",
+                                                  "엘리베이터가 내려간다"}
+                     : std::array<std::string, 3>{"LV02_23", "지하 대형 창고",
+                                                  "큰 창고에 불이 하나씩 켜진다…"};
+  if (s.cut > 0 && s.Flag("elevator.power") && !s.Flag("belt.up") &&
+      s.stage == 16)
+    return {"LV02_16", "동력제어실", "CS02_01 · 엘리베이터에 전력이 들어간다"};
+  if (s.ride == 2)
+    return s.alarmCount >= 5
+               ? std::array<std::string, 3>{"LV02_20", "컨베이어 A",
+                                            "크리처가 벨트를 타고 올라온다!"}
+           : s.alarmCount >= 1
+               ? std::array<std::string, 3>{"LV02_19", "컨베이어 A",
+                                            "상행 오류 알림 " +
+                                                std::to_string(s.alarmCount) +
+                                                "/5"}
+               : std::array<std::string, 3>{"LV02_18", "컨베이어 A",
+                                            "상행 벨트로 상층부까지"};
+  if (s.ride == 1)
+    return {"LV02_04", "컨베이어 A", "하행 벨트로 하층부로 내려간다"};
+  if (s.Flag("belt.up") && !lower)
+    return {"LV02_21", "상층부 복도 → 화물엘베",
+            "화물엘베 카드 리더기에 카드키를 대고 잠시 자리를 지켜라"};
+  if (!lower && !s.Flag("power")) {
+    if (nearTo("belt.top", 400))
+      return {"LV02_03", "급식엘베 앞",
+              "급식엘베 입구로 걸어 들어가 하행 벨트에 올라탄다"};
+    if (nearTo("cargo.reader", 300))
+      return {"LV02_02", "직원용 화물엘베 앞",
+              "붉은 등 · 전원과 카드키가 필요하다 · 서쪽 급식엘베로"};
+    return {"LV02_01", "상층부 복도", "통창 너머 하층부를 내려다본다 · 서쪽으로"};
+  }
+  if (!s.Flag("power")) {
+    if (inventory->Contains(102))
+      return {"LV02_10", "동력제어실", "커넥터를 끊어진 전선 사이 연결부에 끼워라"};
+    if (in("L2:t3sukbjam4jvb"))
+      return {"LV02_09", "동력제어실", "안내문을 읽고 커넥터를 찾아라 (통창 아래 벽)"};
+    if (in("L2:v4qyzpk4m9jnj"))
+      return {"LV02_08", "진열대 창고", "지도를 따라 동력제어실로 · 라디오·소리 인형"};
+    if (in("control.room"))
+      return s.Flag("poster.read")
+                 ? std::array<std::string, 3>{"LV02_07", "제어실",
+                                              "보안문 제어판으로 보안문을 여닫을 수 있다"}
+                 : std::array<std::string, 3>{"LV02_06", "제어실",
+                                              "컨베이어 제어판은 동력이 없다 · 벽보를 읽어라"};
+    return {"LV02_05", "인형창고", "플레이어 전용 통로로 제어실로"};
+  }
+  if (!s.Flag("card2"))
+    return in("L2:4mdwkhn7m0wov")
+               ? std::array<std::string, 3>{"LV02_12", "경비실",
+                                            "빨간 마스터 카드키를 주워라"}
+               : std::array<std::string, 3>{"LV02_11", "메인 홀",
+                                            "조명이 켜졌다 · 경비실에서 카드키를 찾아라"};
+  if (!s.Flag("confined"))
+    return ScenarioCondition("monsterInside:doll.room")
+               ? std::array<std::string, 3>{"LV02_14", "제어실",
+                                            "보안문 제어판으로 인형창고 방화셔터를 내려 가둬라"}
+               : std::array<std::string, 3>{"LV02_13", "인형창고",
+                                            "라디오·소리 인형으로 크리처를 인형창고로 유인"};
+  if (!s.Flag("elevator.power"))
+    return {"LV02_15", "동력제어실",
+            "발전기 미니게임 · 경고등이 크리처를 부른다 · 숨을 곳을 확인"};
+  if (!s.Flag("belt.up"))
+    return {"LV02_17", "제어실", "컨베이어 제어판 미니게임 · 벨트를 상행으로"};
+  return {"LV02_18", "인형창고",
+          "상자 계단을 밟고 서쪽 벨트 하차장으로 걸어가 상행 벨트에 올라탄다"};
 }
 
 void BabyDollApplication::ResumeScenarioGuide() {
@@ -582,7 +679,8 @@ void BabyDollApplication::DrawScenarioMenu() {
   }
   ImGui::Separator();
   auto g = CurrentScenarioGoal();
-  ScenarioGuide::Row(ScenarioGuide::Hint(g));
+  if(genericContentMode||s.Flag("ui.customObjective"))ImGui::TextWrapped("%s",s.objective.c_str());
+  else ScenarioGuide::Row(ScenarioGuide::Hint(g));
   ImGui::Text("%s", s.chapter == 1 ? "1F" : "B1F");
   ScenarioGuide::Progress(
       ImGui::GetWindowDrawList(), ImGui::GetCursorScreenPos(),
@@ -601,6 +699,7 @@ void BabyDollApplication::DrawScenarioMenu() {
 void BabyDollApplication::DrawScenarioGuide(int hint, bool single) {
   using namespace PlayGuideText;
   auto &s = *levelScenario;
+  if(genericContentMode||s.Flag("ui.customObjective"))return;
   const auto *vp = HudViewport();
   auto p = vp->WorkPos;
   auto size = vp->WorkSize;
@@ -633,6 +732,34 @@ void BabyDollApplication::DrawScenarioGuide(int hint, bool single) {
              gold = IM_COL32(247, 202, 94, 255);
   ScenarioGuide::Progress(d, {p.x + 22, p.y + (s.chapter == 2 ? 146.f : 94.f)},
                           (std::min)(380.f, size.x - 44), s);
+  // LV02 play flow: stage code, place and objective (Hangul-capable font).
+  if (s.chapter == 2 && size.y >= 400 && s.readID.empty()) {
+    ImFont *korean = ImGui::GetFont();
+    if (!korean->IsGlyphInFont(0xD55C)) // '한'
+      for (ImFont *f : ImGui::GetIO().Fonts->Fonts)
+        if (f->IsGlyphInFont(0xD55C)) {
+          korean = f;
+          break;
+        }
+    const auto stage = Lv02Stage();
+    const auto *landing = s.Find("b1.landing");
+    const bool lower = landing && std::abs(player->GetPosition().y -
+                                           landing->transform.position.y) < 150;
+    const std::string head = stage[0] + " · " + stage[1],
+                      goalText = "목표: " + stage[2] +
+                                 (lower ? "  · 하층부" : "  · 상층부");
+    const float w = (std::min)(460.f, size.x - 28), wrap = w - 18;
+    const ImVec2 h1 = korean->CalcTextSizeA(17, FLT_MAX, wrap, head.c_str()),
+                 h2 = korean->CalcTextSizeA(14, FLT_MAX, wrap, goalText.c_str());
+    const ImVec2 at{p.x + 14, p.y + 156};
+    const float h = h1.y + h2.y + 18;
+    d->AddRectFilled(at, {at.x + w, at.y + h}, IM_COL32(15, 32, 39, 235), 7);
+    d->AddRectFilled(at, {at.x + 3, at.y + h}, gold, 2);
+    d->AddText(korean, 17, {at.x + 10, at.y + 6}, IM_COL32(255, 217, 138, 255),
+               head.c_str(), nullptr, wrap);
+    d->AddText(korean, 14, {at.x + 10, at.y + 10 + h1.y},
+               IM_COL32(201, 214, 229, 255), goalText.c_str(), nullptr, wrap);
+  }
   // Keep the detailed help out of the walking/interacting area; H dismisses it.
   if (size.y >= 400 && s.readID.empty() && s.cut <= 0 && !s.ride) {
     if (scenarioHints && s.chapter == 1)
@@ -664,6 +791,11 @@ void BabyDollApplication::DrawScenarioGuide(int hint, bool single) {
   if (status >= 0 && s.readID.empty())
     card(status, {p.x + (size.x - width) * .5f, p.y + size.y - 232}, width,
          gold);
+  if (status == Wait && s.readID.empty()) {
+    const char *skip = "SPACE / ENTER  Skip";
+    const ImVec2 text = ImGui::CalcTextSize(skip);
+    d->AddText({p.x + (size.x - text.x) * .5f, p.y + size.y - 258}, gold, skip);
+  }
   if (s.ride == 2)
     for (int n = 0; n < 5; ++n)
       d->AddCircleFilled(

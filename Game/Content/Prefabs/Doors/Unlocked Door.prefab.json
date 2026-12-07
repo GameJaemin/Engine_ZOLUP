@@ -1,0 +1,32 @@
+{
+	"rootObject": "a444a94f-f836-47b9-898a-9163465d53eb",
+	"objects": [{
+			"id": "a444a94f-f836-47b9-898a-9163465d53eb",
+			"name": "일반 문 (잠금 없음)",
+			"children": ["b295ecb7-2901-4583-a097-3b5b068d4a10"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "b295ecb7-2901-4583-a097-3b5b068d4a10",
+			"name": "Door",
+			"prefab": "Game/Content/BabyDoll/Prefabs/Door.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "initiallyLocked",
+					"value": false
+				}]
+		}]
+}

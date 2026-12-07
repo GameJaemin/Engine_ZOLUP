@@ -251,7 +251,7 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 			const bool underfoot=kind==InteractionKind::Traversal && PrototypeMath::Distance(point,player->GetPosition()+Vector3{0,60,0})<35;
 			float priority = 0;
             if (kind==InteractionKind::Authored && levelScenario->chapter==2 &&
-                ScenarioInteraction::Evaluate(*levelScenario,contentScene->gameplay[index].item.role)==ScenarioInteraction::Status::Ready) priority=.06f;
+                ScenarioInteraction::Evaluate(*levelScenario,contentScene->gameplay[index].item,ScenarioCondition(contentScene->gameplay[index].item.activationCondition))==ScenarioInteraction::Status::Ready) priority=.06f;
             const float rank=score ? .7f*cameraAim+.3f*(*score)-(underfoot?.06f:0.f)+priority : -2.f;
 			if (score && rank > best) { best = rank; selected = {kind,index}; }
 			return;
@@ -286,6 +286,7 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 	if (placeLure) return selected.kind == InteractionKind::Traversal ? selected : InteractionTarget{};
 	for (std::size_t i = 0; i < contentScene->gameplay.size(); ++i)
 	{
+		if(!contentScene->gameplay[i].item.enabled)continue;
 		const ContentGameplayBinding& binding = contentScene->gameplay[i];
 		if (binding.acquired || binding.destroyed) { continue; }
 		if (binding.item.behavior != ContentBehavior::Key && binding.item.behavior != ContentBehavior::Lure && binding.item.behavior != ContentBehavior::Door && binding.item.behavior != ContentBehavior::EvacuationMap && binding.item.behavior != ContentBehavior::Mechanism) { continue; }

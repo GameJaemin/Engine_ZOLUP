@@ -1,4 +1,5 @@
 """Install game-owned hiding position handles, preserving all gameplay points."""
+from InstallContentAuthoring import PLACEMENT_TYPES
 import json
 import uuid
 from pathlib import Path
@@ -8,7 +9,7 @@ PREFIX='Game/Content/BabyDoll/HidingAuthoring/'
 def apply(data):
     count=0
     for o in list(data['objects']):
-        f=next((c['fields'] for c in o['components'] if c['type']=='PrototypePlacementComponent'),{})
+        f=next((c['fields'] for c in o['components'] if c['type'] in PLACEMENT_TYPES),{})
         if f.get('behavior')!=1:continue
         count+=1
         if not any(c['type']=='PrototypeHidingAuthoringComponent' for c in o['components']):

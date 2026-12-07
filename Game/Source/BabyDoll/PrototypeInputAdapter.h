@@ -31,7 +31,8 @@ public:
 			if (event.key == leftFoot) { frame.command.feet.push_back(0); }
 			if (event.key == (solo ? Key::D : rightFoot)) { frame.command.feet.push_back(1); }
 			if (event.key == useKey) { frame.command.interact = true; }
-			if (event.key == Key::Space) { frame.command.pulse = true; }
+			if (event.key == Key::Space) { frame.command.pulse = true; frame.command.skip = true; }
+			if (event.key == Key::Enter) { frame.command.skip = true; }
 			if (event.key == Key::Escape) { frame.togglePause = true; }
 			if (event.key == Key::Tab) { frame.toggleDiagnostics = true; }
 		}

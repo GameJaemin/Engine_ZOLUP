@@ -1,11 +1,12 @@
 """Install only game-owned authoring components; preserve trigger logic/poses."""
+from InstallContentAuthoring import PLACEMENT_TYPES
 import json
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[4]
 def apply(data):
     byid={o['id']:o for o in data['objects']};remove=set();count=0
     for o in data['objects']:
-        f=next((c['fields'] for c in o['components'] if c['type']=='PrototypePlacementComponent'),{})
+        f=next((c['fields'] for c in o['components'] if c['type'] in PLACEMENT_TYPES),{})
         if f.get('role')!='trigger':continue
         count+=1
         t=next(c['fields'] for c in o['components'] if c['type']=='TransformComponent')

@@ -1,0 +1,56 @@
+{
+	"rootObject": "1486fee5-b470-4a40-8035-f635ebcfec3c",
+	"objects": [{
+			"id": "1486fee5-b470-4a40-8035-f635ebcfec3c",
+			"name": "컨베이어 200",
+			"children": ["8736cbe4-c43c-44c6-bd27-6e0b02c81834"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "8736cbe4-c43c-44c6-bd27-6e0b02c81834",
+			"name": "Conveyor",
+			"prefab": "Game/Content/BabyDoll/Prefabs/Conveyor.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "44e02bf8-bc35-4d7d-9954-3cff8c585592",
+					"targetName": "Conveyor · 기능",
+					"component": "ConveyorContentComponent",
+					"field": "entryPoint",
+					"value": [0.0, -10.0, -140.0]
+				}, {
+					"target": "44e02bf8-bc35-4d7d-9954-3cff8c585592",
+					"targetName": "Conveyor · 기능",
+					"component": "ConveyorContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, -10.0, 140.0]
+				}, {
+					"target": "44e02bf8-bc35-4d7d-9954-3cff8c585592",
+					"targetName": "Conveyor · 기능",
+					"component": "ConveyorContentComponent",
+					"field": "halfExtents",
+					"value": [50.0, 10.0, 100.0]
+				}, {
+					"target": "44e02bf8-bc35-4d7d-9954-3cff8c585592",
+					"targetName": "Conveyor · 기능",
+					"component": "ConveyorContentComponent",
+					"field": "mechanismSeconds",
+					"value": 2.0
+				}, {
+					"target": "9230953c-9d7e-42b7-b34b-a8a8a71c1369",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.0, 0.19999999, 2.0]
+				}]
+		}]
+}

@@ -23,11 +23,12 @@ struct HidingAuthoringTests final : IApplication {
     throw std::runtime_error("missing actual staff dining table");
   }
   static const ComponentFieldInfo &Field(const Component &c, const char *name) {
-    auto *t = ComponentTypeRegistry::Get().Find(c);
-    for (auto &f : t->fields)
-      if (f.name == name)
-        return f;
-    throw std::runtime_error("missing hiding authoring field");
+    // Typed content components (e.g. HidingContentComponent) inherit the
+    // placement fields, so look the field up through the parent chain.
+    if (auto *t = ComponentTypeRegistry::Get().Find(c))
+      if (auto *f = ComponentTypeRegistry::FindField(*t, name))
+        return *f;
+    throw std::runtime_error(std::string("missing hiding authoring field: ") + name);
   }
   struct View final : Viewport {
     EditorSelection *selection = nullptr;
@@ -234,7 +235,7 @@ struct HidingAuthoringTests final : IApplication {
       blockPose.position = exit + Vector3{0, 70, 0};
       auto *blocker =
           edit->GetWorld()->CreateGameObject("test movable blocker", blockPose);
-      auto placement = std::make_unique<PrototypePlacementComponent>();
+      auto placement = std::make_unique<LegacyPlacementComponent>();
       placement->item.kind = ContentKind::Box;
       placement->item.collision = true;
       placement->item.halfExtents = {22, 70, 22};
@@ -308,7 +309,7 @@ struct HidingAuthoringTests final : IApplication {
       auto *fresh =
           edit->GetWorld()->CreateGameObject("arbitrary hiding model", t);
       const auto freshID = fresh->GetObjectID();
-      auto cp = std::make_unique<PrototypePlacementComponent>();
+      auto cp = std::make_unique<LegacyPlacementComponent>();
       cp->item.behavior = ContentBehavior::Hiding;
       fresh->AddComponent(std::move(cp));
       auto help = std::make_unique<PrototypeHidingAuthoringComponent>();

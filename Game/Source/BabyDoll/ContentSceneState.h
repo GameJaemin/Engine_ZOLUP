@@ -52,6 +52,9 @@ struct ContentSceneState
 	bool absolutePlacements = false;
 	std::vector<ContentGameplayBinding> gameplay;
 	std::unordered_map<std::string, ObjectID> runtimeRoots;
+	// Placed map objects that Play uses as they are (item id -> object in the
+	// editor's Play copy). Runtime code binds to these instead of rebuilding.
+	std::unordered_map<std::string, ObjectID> placedRoots;
 };
 Transform ContentWorldTransform(const ContentSceneState &scene, const ContentItem &item);
 bool ContentPlacementEnabled(const ContentSceneState &scene, const ContentItem &item);

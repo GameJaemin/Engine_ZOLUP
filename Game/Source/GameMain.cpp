@@ -20,6 +20,13 @@
 #include "BabyDoll/GamePlayWindowTests.h"
 #include "BabyDoll/TriggerAuthoringTests.h"
 #include "BabyDoll/HidingAuthoringTests.h"
+#include "BabyDoll/ContentAuthoringTests.h"
+#include "BabyDoll/PlaySpawnAuditTests.h"
+#include "BabyDoll/ContentKitTests.h"
+#include "BabyDoll/GameRig.h"
+#include "BabyDoll/ObjectSoundAuthoring.h"
+#include "BabyDoll/PatrolRouteAuthoring.h"
+#include "BabyDoll/ThirdPersonCameraAuthoring.h"
 
 #include <string>
 #include <string_view>
@@ -31,14 +38,18 @@ namespace
 	/** 게임 컴포넌트 타입을 모두 등록한다. 어떤 Application으로 실행하든 Engine이 호출한다. */
 	bool RegisterGameComponentTypes(ComponentTypeRegistry& registry)
 	{
-		return RegisterPrototypeLightType() && RegisterLevelCharacterComponents(registry) && RegisterLevelCollisionComponents(registry) && RegisterLevelPrototypePresentation(registry) && RegisterLevelEditorPlayComponent(registry) && RegisterPrototypeMapComponents(registry);
+		return RegisterPrototypeLightType() && GameRig::Register(registry) && ThirdPersonCameraAuthoring::Register(registry) && ObjectSoundAuthoring::Register(registry) && PatrolRouteAuthoring::Register(registry) && RegisterLevelCharacterComponents(registry) && RegisterLevelCollisionComponents(registry) && RegisterLevelPrototypePresentation(registry) && RegisterLevelEditorPlayComponent(registry) && RegisterPrototypeMapComponents(registry);
 	}
 }
 
 int wmain(int argc, wchar_t* argv[])
 {
 	bool triggerAuthoringTest=false;
+	bool scenarioArtSwap=false;
 	bool hidingAuthoringTest=false;
+	bool contentAuthoringTest=false;
+	int playSpawnAudit=0;
+	int contentKit=0;
 	bool scenarioB1Review=false,scenarioGuide=false,scenarioReview=false,scenarioTest=false,scenarioNetTest=false,scenarioFlow=false,scenarioFirstFloor=false,scenarioEditTest=false;
 	bool testPrototype = false, testPrototypeNet = false;
 	bool runEditor = false;
@@ -55,6 +66,16 @@ int wmain(int argc, wchar_t* argv[])
 		if (argument == L"--windowed") startFullscreen = false;
 		if (argument == L"--trigger-authoring-test") triggerAuthoringTest=true;
 		if (argument == L"--hiding-authoring-test") hidingAuthoringTest=true;
+		if (argument == L"--content-authoring-test") contentAuthoringTest=true;
+		if (argument == L"--play-spawn-audit") playSpawnAudit=1;
+		if (argument == L"--play-spawn-strict") playSpawnAudit=2;
+		if (argument == L"--bake-play-rigs") playSpawnAudit=3;
+		if (argument == L"--export-content-prefabs") contentKit=1;
+		if (argument == L"--component-map-test") contentKit=2;
+		if (argument == L"--export-kit-variants") { ContentKitTests::variantsOnly = true; contentKit=1; }
+		if (argument == L"--overview-map-test") contentKit=3;
+		if (argument == L"--hide-camera-test") { ContentKitTests::hideCamera = true; contentKit=3; }
+		if (argument.starts_with(L"--play-map-test=")) { const auto text=std::filesystem::path(argument.substr(16)).generic_u8string(); ContentKitTests::playMap.assign(text.begin(),text.end()); contentKit=3; }
 		if (argument == L"--babydoll-window-test") windowTest = true;
 		if (argument == L"--contents" || argument == L"--babydoll-editor" || argument == L"--export-prototype-map"
 			|| argument == L"--babydoll-scene-test" || argument == L"--babydoll-gallery-export-test"
@@ -70,6 +91,7 @@ int wmain(int argc, wchar_t* argv[])
 		if(argument==L"--level-scenario-test")scenarioTest=true;
 		if(argument==L"--level-scenario-flow-test")scenarioFlow=true;
 		if(argument==L"--level-scenario-1f-test"){scenarioFlow=true;scenarioFirstFloor=true;}
+		if(argument==L"--art-swap-flow-test"){scenarioFlow=true;scenarioArtSwap=true;}
 		if(argument==L"--level-scenario-edit-test")scenarioEditTest=true;
 		if(argument==L"--level-scenario-net-test")scenarioNetTest=true;
 		if (argument == L"--prototype-map-test") { testPrototype = true; }
@@ -133,13 +155,16 @@ int wmain(int argc, wchar_t* argv[])
 	}
 
 	Engine engine(stockLevelReview ? nullptr : &RegisterGameComponentTypes);
+	if(contentKit){try{ContentKitTests tests(contentKit==1,contentKit==3);return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
+	if(playSpawnAudit){try{PlaySpawnAuditTests tests(playSpawnAudit);return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
+	if(contentAuthoringTest){try{ContentAuthoringTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(hidingAuthoringTest){try{HidingAuthoringTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(triggerAuthoringTest){try{TriggerAuthoringTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(windowTest){try{GamePlayWindowTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(scenarioGuide){try{LevelScenarioGuideTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(scenarioReview){try{LevelScenarioReviewTests tests(scenarioB1Review);return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(scenarioEditTest){try{LevelScenarioEditTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
-	if(scenarioFlow){try{LevelScenarioFlowTests tests(scenarioFirstFloor);return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
+	if(scenarioFlow){try{LevelScenarioFlowTests tests(scenarioFirstFloor,scenarioArtSwap);return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(scenarioNetTest){onlineLaunch.autoTest=true;onlineLaunch.v4Scenario=false;try{PrototypeMapTests tests(onlineLaunch,true);return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(scenarioTest){try{LevelScenarioTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if (testPrototypeNet)

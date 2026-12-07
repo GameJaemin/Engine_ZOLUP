@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Map_Prototype에서 게임 콘텐츠(액터, 기능, 소리, 순찰, 수치)를 배치하고 편집하는 흐름">
+  <title>게임 콘텐츠 배치하고 편집하기 | Engine_ZOLUP</title>
+  <link rel="stylesheet" href="guide.css">
+  <style>
+    table { width: 100%; border-collapse: collapse; margin: 0.75rem 0 1.25rem; font-size: 0.95rem; }
+    th, td { text-align: left; vertical-align: top; padding: 0.45rem 0.6rem; border-bottom: 1px solid rgba(127, 140, 155, 0.35); }
+    #components th:last-child, #components td:last-child { white-space: nowrap; text-align: right; }
+    th { font-weight: 600; background: rgba(127, 140, 155, 0.18); }
+    .flow { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.75rem 0 1rem; padding: 0; list-style: none; }
+    .flow li { padding: 0.4rem 0.7rem; border: 1px solid rgba(127, 140, 155, 0.5); border-radius: 6px; background: rgba(127, 140, 155, 0.12); }
+    .flow li + li::before { content: "→"; margin: 0 0.5rem 0 -0.35rem; color: #7a828e; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 이동</a>
+  <header class="site-header">
+    <div class="frame header-inner">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>Engine_ZOLUP <span class="brand-label">에디터 가이드</span></span></a>
+      <nav class="header-links" aria-label="주 메뉴"><a href="index.html#practice">실습 목록</a><a href="troubleshooting.html">문제 해결</a></nav>
+    </div>
+  </header>
+  <main class="frame lesson" id="main">
+    <header class="lesson-header">
+      <h1>게임 콘텐츠 배치하고 편집하기</h1>
+      <p class="lede">BabyDoll의 모든 게임 요소는 맵에 미리 놓여 있습니다. 위치·크기·수치를 바꾸거나 지우는 일은 언리얼처럼 씬에서 합니다. 코드가 Play 중에 새로 만드는 오브젝트는 없습니다.</p>
+      <p class="build-note">기준 맵 <code>Game/Content/Maps/Map_Prototype.level.json</code> · 2026년 12월 7일 Release x64 빌드</p>
+    </header>
+    <div class="lesson-layout">
+      <nav class="contents" aria-label="이 페이지의 내용">
+        <ol>
+          <li><a href="#flow">전체 흐름</a></li>
+          <li><a href="#kit">새 맵을 컴포넌트로 만들기</a></li>
+          <li><a href="#where">무엇을 어디에 놓나</a></li>
+          <li><a href="#art">아트 교체와 배경 교체</a></li>
+          <li><a href="#actors">플레이어·스티치·카메라</a></li>
+          <li><a href="#features">기능 오브젝트와 트리거</a></li>
+          <li><a href="#sound">소리</a></li>
+          <li><a href="#patrol">순찰 경로</a></li>
+          <li><a href="#rules">게임 수치</a></li>
+          <li><a href="#rules-of-thumb">꼭 지킬 것</a></li>
+          <li><a href="#components">컴포넌트 목록</a></li>
+        </ol>
+      </nav>
+      <div class="steps">
+
+        <section class="step" id="flow">
+          <h2>1. 전체 흐름</h2>
+          <ol class="flow">
+            <li>맵에 배치</li>
+            <li>Inspector에서 값 편집</li>
+            <li><strong>실행</strong>으로 확인</li>
+            <li><strong>중지</strong> 후 <kbd>Ctrl</kbd>+<kbd>S</kbd></li>
+          </ol>
+          <p><strong>실행</strong>을 누르면 에디터가 지금 맵을 그대로 복사해서 게임을 돌립니다. 그래서 씬에서 보이는 것이 곧 게임에 나오는 것입니다. 저장 전 값도 바로 확인할 수 있고, <strong>중지</strong>하면 편집 상태로 돌아옵니다.</p>
+          <p>게임 코드는 놓인 오브젝트를 찾아서 움직이기만 합니다. 지운 오브젝트는 게임에서도 사라집니다. 복제한 오브젝트는 같은 기능을 하는 새 오브젝트가 됩니다.</p>
+        </section>
+
+        <section class="step" id="kit">
+          <h2>2. 새 맵을 컴포넌트로 만들기</h2>
+          <p>재사용 키트는 <code>Game/Content/BabyDoll/Prefabs</code>에 있습니다. Content Browser에서 뷰포트로 끌어다 놓으면 됩니다.</p>
+          <ol class="actions">
+            <li><strong>BabyDoll Game</strong>을 하나 놓습니다. 맵 실행기, 게임 수치, 스티치, 카메라, 조명이 한 번에 들어옵니다. 위치는 상관없습니다.</li>
+            <li><code>Game/Content/Prefabs</code>의 <strong>Player</strong> 프리팹을 시작하고 싶은 곳에 끌어다 놓습니다. 놓은 위치에서, 오브젝트의 +Z 방향을 바라보며 Play가 시작됩니다. 한 맵에 하나만 둡니다.</li>
+            <li><strong>Floor</strong>, <strong>Wall</strong>로 바닥과 벽을 만듭니다.</li>
+            <li><strong>Enemy Start</strong>를 원하는 곳에 둡니다. <strong>Player Start</strong>는 선택입니다. 켜져 있으면 Player를 놓은 위치 대신 그 위치에서 시작합니다.</li>
+            <li>기능 프리팹(<strong>Door</strong>, <strong>Hiding Spot</strong>, <strong>Lure</strong>, <strong>Pickup</strong>, <strong>Glass Tile</strong>, <strong>Crawl Passage</strong>, <strong>Shutter</strong>, <strong>Generator Puzzle</strong>, <strong>Wiring Puzzle</strong>, <strong>Trigger</strong>, <strong>Patrol Route</strong>, <strong>Marker</strong>, <strong>Sound Loop</strong>)을 놓고 값을 바꿉니다.</li>
+            <li><strong>실행</strong>합니다. 코드가 새로 만드는 오브젝트 없이 놓은 것만으로 돌아갑니다.</li>
+          </ol>
+          <p>프리팹 대신 빈 오브젝트에 같은 컴포넌트를 직접 추가해도 똑같이 동작합니다. 프리팹을 여러 번 놓아도 식별 ID는 자동으로 겹치지 않게 정해집니다.</p>
+        </section>
+
+        <section class="step" id="where">
+          <h2>3. 무엇을 어디에 놓나</h2>
+          <table>
+            <thead><tr><th>하고 싶은 것</th><th>할 일</th></tr></thead>
+            <tbody>
+              <tr><td>소품 위치·크기 바꾸기</td><td>오브젝트를 선택하고 이동·회전·크기 조절</td></tr>
+              <tr><td>벽·기둥 (막는 곳)</td><td><code>CollisionContentComponent</code> · halfExtents가 막는 범위</td></tr>
+              <tr><td>바닥·계단 (딛는 곳)</td><td><code>GroundContentComponent</code></td></tr>
+              <tr><td>연출·이동 목표 지점</td><td><code>MarkerContentComponent</code></td></tr>
+              <tr><td>숨는 곳, 문, 아이템, 퍼즐</td><td>빈 오브젝트에 기능 컴포넌트(<code>…ContentComponent</code>) 하나를 추가</td></tr>
+              <tr><td>밟으면 일어나는 사건</td><td><code>TriggerContentComponent</code> 영역 + 자식에 실행 단계</td></tr>
+              <tr><td>조명 밝기·색·범위</td><td>오브젝트의 Point/Spot Light 값을 직접 수정</td></tr>
+              <tr><td>소품이 내는 소리</td><td>소품의 자식에 <code>ObjectSoundEventComponent</code></td></tr>
+              <tr><td>스티치가 다니는 길</td><td><code>PatrolRouteComponent</code> 부모 + 자식 지점</td></tr>
+              <tr><td>속도·시간 같은 게임 수치</td><td>맵의 <code>GameRulesComponent</code> 하나</td></tr>
+            </tbody>
+          </table>
+          <div class="tip"><p>자식 오브젝트를 만들 때는 <strong>빈 오브젝트 만들기</strong>로 만든 뒤 Inspector의 <strong>부모 오브젝트</strong>에 대상을 지정합니다. 부모를 옮기거나 복제하면 자식도 같이 따라갑니다.</p></div>
+        </section>
+
+        <section class="step" id="art">
+          <h2>4. 아트 교체와 배경 교체</h2>
+          <p>기능은 오브젝트의 컴포넌트와 크기(halfExtents)에 있고, 아트는 자식 메시일 뿐입니다. 그래서 아트를 바꿔도 기능과 충돌은 그대로입니다.</p>
+          <dl class="controls">
+            <div><dt>오브젝트 하나</dt><dd>기능 오브젝트를 선택하고 Inspector의 <strong>아트 교체</strong> 칸에 glTF 경로를 입력합니다(예: <code>Game/Content/Art/Locker.gltf</code>). 기존 아트만 바뀌고, 은신 위치·트리거 단계·소리 줄·조명은 남습니다. 직접 하려면 기존 아트 자식을 지우고 새 glTF를 끌어다 자식으로 놓아도 됩니다.</dd></div>
+            <div><dt>충돌 맞추기</dt><dd>새 아트 크기에 맞춰 막는 범위를 바꾸려면 <strong>현재 아트 메시 크기로 충돌 범위 맞추기</strong>를 켭니다. 그대로 두면 기존 범위를 유지합니다.</dd></div>
+            <div><dt>배경 전체</dt><dd>① 새 배경 모델을 맵에 놓습니다. ② 맵 실행기(<code>Map_Prototype session</code> 또는 <strong>BabyDoll Game</strong>)의 <strong>배경 교체: 벽·바닥 아트 지우고 충돌 영역 표시</strong>를 켭니다. 벽·바닥 아트가 사라지고 반투명 상자가 보입니다. 이 상자가 막는 곳과 딛는 곳입니다. ③ 새 배경에 맞게 상자 오브젝트를 옮기거나 크기를 바꿉니다. 다시 누르면 상자 표시가 갱신됩니다. 상자는 편집 화면에만 보이고 실행하면 숨겨집니다.</dd></div>
+          </dl>
+          <p>확인 결과: 기능 오브젝트 189개의 아트를 모두 바꾸고 벽·바닥 아트 188개를 지운 뒤 새 배경 하나만 놓아도, 1층부터 지하 엔딩까지 전체 진행이 그대로 통과합니다.</p>
+        </section>
+
+        <section class="step" id="actors">
+          <h2>5. 플레이어·스티치·카메라</h2>
+          <p>Hierarchy의 <code>Actors</code> 폴더에 게임이 쓰는 액터가 놓여 있습니다. 각 액터는 <code>GameRigComponent</code>의 <strong>role</strong>로 구분합니다.</p>
+          <table>
+            <thead><tr><th>role</th><th>무엇</th><th>편집할 수 있는 것</th></tr></thead>
+            <tbody>
+              <tr><td><code>player</code></td><td>플레이어와 몸 부품, 보조 조명</td><td>부품 모양·재질, <em>Player local fill</em> 조명</td></tr>
+              <tr><td><code>stitch</code>, <code>stitchFrontLight</code>, <code>stitchFill</code></td><td>스티치 본체와 조명</td><td>조명 색·밝기·범위·각도</td></tr>
+              <tr><td><code>camera</code></td><td>게임 카메라, 잡혔을 때 조명</td><td>카메라 클립 거리, 조명 값</td></tr>
+              <tr><td><code>ambient</code></td><td>전체 주변광</td><td>색·밝기</td></tr>
+              <tr><td><code>hearing</code>, <code>soundRing</code>, <code>triggerProbe</code></td><td>소리 감지·표시, 트리거 감지점</td><td>건드리지 않음</td></tr>
+            </tbody>
+          </table>
+          <p>코드는 값이 <em>없을 때만</em> 기본값을 넣습니다. 맵에 저장된 조명·카메라 값은 항상 그대로 쓰입니다. 시작 위치는 <code>PlayerStartContentComponent</code>와 <code>EnemyStartContentComponent</code> 오브젝트로 정합니다.</p>
+        </section>
+
+        <section class="step" id="features">
+          <h2>6. 기능 오브젝트와 트리거</h2>
+          <ol class="actions">
+            <li>빈 오브젝트에 기능 컴포넌트를 <strong>하나만</strong> 추가합니다. 예: <code>HidingContentComponent</code>, <code>DoorContentComponent</code>, <code>PickupContentComponent</code>, <code>GeneratorPuzzleComponent</code>.</li>
+            <li>모양은 그 오브젝트의 자식 메시로 붙입니다. 아트는 자식만 바꾸면 되고 기능 값은 그대로 남습니다.</li>
+            <li>Inspector에서 키 ID, 열림 시간, 상호작용 반경 같은 값을 바꿉니다. 퍼즐은 장치마다 따로 값을 가집니다.</li>
+          </ol>
+          <p><strong>트리거</strong>는 오브젝트의 위치·크기가 곧 감지 영역입니다. 플레이어가 들어가면 자식의 <code>TriggerActionComponent</code> 단계가 <strong>실행 순서</strong>대로 돌아갑니다.</p>
+          <table>
+            <thead><tr><th>자주 쓰는 단계</th><th>대상 / 값</th></tr></thead>
+            <tbody>
+              <tr><td>상태 설정</td><td>상태 이름, 0 또는 1</td></tr>
+              <tr><td>문 열기·닫기·잠금 해제</td><td>문 designID</td></tr>
+              <tr><td>자막 / 목표 안내</td><td>보여줄 문구</td></tr>
+              <tr><td>순찰 경로</td><td>경로 ID (<a href="#patrol">8장</a>)</td></tr>
+              <tr><td>강제 소음</td><td>위치 ID, 반경(0이면 소리만), 문구 칸에 효과음 ID</td></tr>
+              <tr><td>카메라 연출</td><td>대상, 시간, 자막</td></tr>
+            </tbody>
+          </table>
+          <div class="tip"><p><strong>연출 스킵</strong>: 카메라 연출 중에 플레이어가 <kbd>Space</kbd> 또는 <kbd>Enter</kbd>를 누르면, 그 트리거의 연출이 한 번에 끝납니다.</p>
+            <ul>
+              <li>카메라 연출과 대기는 바로 끝납니다.</li>
+              <li>몬스터 이동은 같은 길을 즉시 걸어서 목표에 도착합니다.</li>
+              <li>상태 설정, 부수기, 순찰 경로, 체크포인트 같은 나머지 단계는 순서대로 그대로 실행되므로, 스킵해도 진행 결과는 끝까지 본 것과 같습니다.</li>
+            </ul>
+            <p>따로 설정할 것은 없고, 카메라 연출 단계가 들어 있는 트리거는 모두 스킵할 수 있습니다.</p></div>
+          <p>조건(<code>triggerCondition</code>)은 <code>flagA,!flagB</code>처럼 쉼표는 “그리고”, <code>!</code>는 “아님”입니다. <code>chapter:1</code>, <code>playerInside:방ID</code>, <code>monsterInside:방ID</code>, <code>chasing</code>도 쓸 수 있습니다. <code>fired:트리거ID</code>는 “그 트리거가 이미 실행됨”입니다. 예: <code>fired:TRG01_04</code> = 안내 팜플렛을 읽었음.</p>
+          <p>몬스터 등장 단계에 <code>spawn|monster.1|ifInactive</code>처럼 <code>ifInactive</code>를 붙이면, 스티치가 아직 등장하지 않았을 때만 등장시킵니다. 플레이어가 팜플렛을 건너뛰어도 바리케이드 트리거(TRG01_08)에서 스티치가 나오는 것이 이 방식입니다.</p>
+
+          <h3 id="door-unlock">문 해제 조건</h3>
+          <p>모든 <code>DoorContentComponent</code>(셔터 포함)는 Inspector에 <strong>문 / 해제 조건</strong> 칸이 있습니다.</p>
+          <ul>
+            <li><strong>비워 두면</strong> 지금까지처럼 키 ID와 <code>initiallyLocked</code> 규칙을 그대로 따릅니다.</li>
+            <li><strong>값을 넣으면</strong> 조건이 참이 될 때까지 문이 잠겨 있습니다. 플레이어는 열쇠가 있어도 못 열고, 스티치도 못 엽니다.</li>
+            <li>조건이 한 번 참이 되면 문이 풀리고, 그 뒤로는 조건이 다시 거짓이 되어도 계속 풀려 있습니다. 체크포인트 후에도 유지됩니다.</li>
+            <li>조건 문법은 위의 트리거 조건과 같습니다. 없는 방·트리거 ID를 적으면 실행할 때 오류로 알려 줍니다.</li>
+            <li>트리거의 “문 잠금 해제” 단계로 풀어도 해제된 것으로 기록됩니다.</li>
+          </ul>
+          <table>
+            <thead><tr><th>이렇게 하고 싶을 때</th><th>해제 조건 값</th></tr></thead>
+            <tbody>
+              <tr><td>안내 팜플렛을 읽은 뒤에만 열림</td><td><code>fired:TRG01_04</code></td></tr>
+              <tr><td>전력을 복구한 뒤에만 열림</td><td><code>power</code></td></tr>
+              <tr><td>스티치를 가둔 상태에서만 열림</td><td><code>confined</code></td></tr>
+              <tr><td>추격 중이 아닐 때 팜플렛도 읽었으면 열림</td><td><code>fired:TRG01_04,!chasing</code></td></tr>
+            </tbody>
+          </table>
+          <div class="tip"><p>지금 화장실 문(<code>toilet.m</code>, <code>toilet.f</code>)은 기획대로 해제 조건이 비어 있습니다. 바꾸려면 화장실 문 오브젝트를 고르고 이 칸에 값을 넣은 뒤 맵을 저장하면 됩니다.</p></div>
+
+          <h3 id="device-rules">장치 규칙 (기획 기준)</h3>
+          <ul>
+            <li><strong>발전기</strong>는 끊긴 전선을 연결해 전력(<code>power</code>)만 있으면 돌릴 수 있습니다. 스티치를 먼저 가두는 것은 권장 순서이고, 필수 조건은 아닙니다. Esc로 나갔다 와도 성공 횟수는 남아 있습니다.</li>
+            <li>발전기와 배선 퍼즐은 열 때마다 판정 위치와 배선 순서가 새로 섞입니다. 배선 퍼즐에서 선에 마우스를 올리면 흰색으로만 강조되고, 정답 색은 보이지 않습니다.</li>
+            <li><strong>경보</strong>(발전기 소음, 배선 3회 실수, 상행 벨트)가 울리면 스티치가 막힌 셔터를 3.2초 두드려 부숩니다. 경보가 멈춰도 스티치가 포기(순찰로 돌아감)하거나 플레이어를 쫓기 전까지 계속 두드립니다. 셔터마다 파괴 시간을 따로 줄 수 있습니다.</li>
+            <li><strong>화물 엘리베이터 카드 리더</strong>는 카드를 1초 동안 대고 있어야 인식합니다. 그사이 230cm 넘게 떨어지면 취소됩니다.</li>
+            <li><strong>유인 아이템</strong> 지속 시간은 아이템마다 <code>mechanismSeconds</code>, 소리 범위는 <code>mechanismRadius</code>로 바꿉니다. 기본값은 1층 병아리 8초, 지하 사운드 인형 9초 / 1700cm, 라디오 13.2초(지직 3.2초 + 큰 소리 10초)입니다. 스티치가 유인 소리를 향해 가던 중이면 소리가 끝나도 그 위치까지 조사하러 갑니다(도착하거나 <code>lureInvestigateSeconds</code>, 기본 10초가 지나면 끝).</li>
+          </ul>
+        </section>
+
+        <section class="step" id="sound">
+          <h2>7. 소리</h2>
+          <p>공통 기본값은 <code>Game/Content/BabyDoll/Config/ObjectSounds.json</code>에 있습니다(문 열림, 테이블 파손 등 종류별 한 줄). 특정 소품 하나만 다르게 하려면 그 소품에 소리 줄을 붙입니다.</p>
+          <ol class="actions">
+            <li>소품의 자식으로 빈 오브젝트를 만들고 <code>ObjectSoundEventComponent</code>를 추가합니다. 소리 한 줄에 자식 하나입니다.</li>
+            <li><strong>이벤트</strong>를 고릅니다: Open, Close, Break, Bump, Step, Fall, Interact, Loop.</li>
+            <li><strong>효과음 ID</strong>는 <code>Config/AudioCues.json</code>의 이름입니다. WAV를 바꾸고 싶으면 <strong>WAV 교체</strong>를 채웁니다.</li>
+            <li>스티치 반응(Suspicious/Chase/Ignore), 듣는 반경, 지속, 재발생 대기를 조절합니다.</li>
+          </ol>
+          <table>
+            <thead><tr><th>이벤트</th><th>동작</th></tr></thead>
+            <tbody>
+              <tr><td>Open … Interact</td><td>이 소품의 같은 이벤트만 JSON 기본값 대신 이 줄로 재생합니다. 다른 이벤트와 다른 소품은 기본값을 그대로 씁니다.</td></tr>
+              <tr><td>Loop</td><td><strong>Loop 재생 조건</strong>이 맞는 동안 자식 오브젝트 위치에서 계속 재생합니다. 조건이 비어 있으면 항상 재생합니다.</td></tr>
+            </tbody>
+          </table>
+          <p>예시: 안내데스크 라디오(<code>Reception radio</code>)의 자식 <em>Sound: radio static</em>, <em>Sound: radio broadcast</em>. 소리 나는 위치를 옮기려면 자식을 옮깁니다. 소품을 복제하면 소리도 따라옵니다.</p>
+        </section>
+
+        <section class="step" id="patrol">
+          <h2>8. 순찰 경로</h2>
+          <ol class="actions">
+            <li>빈 오브젝트에 <code>PatrolRouteComponent</code>를 추가하고 <strong>경로 ID</strong>를 정합니다. 예: <code>b1.patrol</code>.</li>
+            <li>자식으로 지점을 놓습니다. 빈 오브젝트도 되고, <code>PatrolContentComponent</code>를 쓰면 <strong>order</strong>로 순서를 정합니다. 그렇지 않으면 자식 순서대로 돕니다.</li>
+            <li><strong>지점마다 멈추는 시간</strong>을 정합니다(기본 2.2초).</li>
+            <li>트리거 단계 <strong>순찰 경로</strong>에 경로 ID를 넣으면 그때부터 그 길을 돕니다. <strong>Play 시작 경로</strong>를 켜면 시작부터 그 길을 돕니다.</li>
+          </ol>
+          <p>지점을 옮기면 경로가 바뀌고, 지점을 복제하면 경로가 늘어납니다. 트리거는 경로 ID만 가리키므로 경로를 고쳐도 트리거는 건드리지 않습니다.</p>
+          <table>
+            <thead><tr><th>경로 (Actors 폴더)</th><th>경로 ID</th><th>쓰는 트리거</th><th>기획</th></tr></thead>
+            <tbody>
+              <tr><td>Patrol route: 1F hall</td><td><code>1f.hall</code></td><td>TRG01_06 화장실 문 닫기</td><td>메인홀 배회</td></tr>
+              <tr><td>Patrol route: 1F exhibit</td><td><code>1f.exhibit</code></td><td>TRG01_08 바리케이드 돌파 후</td><td>특별 전시실 정찰</td></tr>
+              <tr><td>Patrol route: 1F loop</td><td><code>1f.loop</code></td><td>TRG01_09 고객 휴게실 · TRG01_13 판매점 진입</td><td>메인홀·판매점·전시실 순환 배회</td></tr>
+              <tr><td>Patrol route: B1</td><td><code>b1.patrol</code></td><td>지하 진입</td><td>지하 순찰</td></tr>
+            </tbody>
+          </table>
+          <p>1층 경로의 처음 지점은 예전 구역 마커(<code>hall.route</code> 등) 위치 그대로입니다. 마커는 다른 단계의 이동 목표로 남아 있으니 지우지 마세요.</p>
+        </section>
+
+        <section class="step" id="rules">
+          <h2>9. 게임 수치</h2>
+          <p>맵에 하나 있는 <code>GameRulesComponent</code>가 이동·추격 속도, 심박, 퍼즐 시간, 셔터 파괴 시간, 라디오 지직 구간, 카드 인식 시간·거리, 유인 조사 시간 등 35개 수치를 가집니다. 값을 바꾸고 <strong>실행</strong>을 다시 누르면 적용됩니다. 실행 취소와 맵 저장도 됩니다.</p>
+        </section>
+
+        <section class="step" id="rules-of-thumb">
+          <h2>10. 꼭 지킬 것</h2>
+          <dl class="controls">
+            <div><dt>designID</dt><dd>1층·지하 스토리는 일부 오브젝트를 designID로 찾습니다(예: <code>staff.door</code>, <code>radio.target</code>). 이 ID의 이름을 바꾸거나 지우면 실행할 때 에디터 로그에 <em>“스토리 진행에 필요한 designID가 맵에 없습니다”</em>와 함께 해당 ID가 나옵니다. 그 목록을 보고 되돌리세요.</dd></div>
+            <div><dt>기능 하나</dt><dd>오브젝트 하나에는 기능 컴포넌트를 하나만 붙입니다. 단계, 소리, 지점은 자식으로 붙입니다.</dd></div>
+            <div><dt>Actors</dt><dd><code>Actors</code> 폴더의 액터는 지우지 않습니다. 값은 바꿔도 됩니다.</dd></div>
+            <div><dt>트리거 크기</dt><dd>트리거와 지점은 실행 중에도 감지 영역 크기를 그대로 유지합니다. 크기를 줄이면 감지 영역도 줄어듭니다.</dd></div>
+          </dl>
+          <div class="tip">
+            <p><strong>프로그래머용 확인 명령</strong>은 아래와 같습니다. 새 기능을 추가한 뒤에는 Play 중에 코드가 오브젝트를 만들지 않는지 확인하세요.</p>
+            <ul>
+              <li><code>SeonEngine.exe --play-spawn-strict</code>: Play에서 생성·삭제·편집 컴포넌트 추가가 하나라도 있으면 실패합니다.</li>
+              <li><code>SeonEngine.exe --play-spawn-audit</code>: 위 내용을 목록으로만 보여줍니다.</li>
+              <li><code>SeonEngine.exe --bake-play-rigs</code>: 코드가 Play에서 만든 <code>GameRigComponent</code> 액터를 맵에 굳혀 저장합니다(한 번만 사용).</li>
+              <li><code>SeonEngine.exe --export-content-prefabs</code>: Map_Prototype에서 재사용 키트(<code>Prefabs/*.prefab.json</code>)를 다시 만듭니다.</li>
+              <li><code>SeonEngine.exe --component-map-test</code>: 키트만으로 새 맵을 만들어 실행하고, 생성 0개, 시작 위치, 순찰, 아트 교체한 문, 트리거를 확인합니다.</li>
+              <li><code>SeonEngine.exe --art-swap-flow-test</code>: 모든 아트와 배경을 바꾼 상태로 1층부터 지하까지 전체 진행을 확인합니다.</li>
+            </ul>
+            <p>새 액터 코드는 <code>GameRig::FindOrCreate</code> / <code>Ensure</code>로 “있으면 쓰고, 없을 때만 기본값”을 따르게 하세요.</p>
+          </div>
+        </section>
+
+        <section class="step" id="components">
+          <h2>11. 컴포넌트 목록</h2>
+          <p>Inspector의 <strong>컴포넌트 추가</strong>에서 고를 수 있는 게임 컴포넌트입니다. 대부분은 <code>Game/Content/BabyDoll/Prefabs</code>에 프리팹으로도 있습니다. 숫자는 Map_Prototype에 배치된 개수이고, <strong>0</strong>은 등록은 되어 있지만 아직 맵에서 써 본 적이 없다는 뜻입니다.</p>
+
+          <h3>맵 실행 (맵에 하나씩)</h3>
+          <table>
+            <thead><tr><th>컴포넌트</th><th>하는 일</th><th>배치</th></tr></thead>
+            <tbody>
+              <tr><td><code>ContentMapComponent</code></td><td>새 맵의 실행기. 배치된 것을 모아 Play 흐름을 시작합니다. <code>BabyDoll Game</code> 프리팹에 들어 있습니다.</td><td>0</td></tr>
+              <tr><td><code>PrototypeMapComponent</code></td><td>Map_Prototype의 실행기. 하는 일은 위와 같습니다.</td><td>1</td></tr>
+              <tr><td><code>GameRulesComponent</code></td><td>게임 수치(<a href="#rules">9장</a>)</td><td>1</td></tr>
+            </tbody>
+          </table>
+          <p>맵 실행기는 둘 중 하나만 놓습니다. 두 개면 실행할 때 오류가 납니다.</p>
+
+          <h3>액터와 경로</h3>
+          <table>
+            <thead><tr><th>컴포넌트</th><th>하는 일</th><th>배치</th></tr></thead>
+            <tbody>
+              <tr><td><code>GameRigComponent</code></td><td>액터 표시. <code>role</code>: player, stitch, camera, ambient, stitchFrontLight, stitchFill, hearing, soundRing, triggerProbe (<a href="#actors">5장</a>)</td><td>9</td></tr>
+              <tr><td><code>PlayerStartContentComponent</code></td><td>플레이어 시작 위치 (선택 · 있으면 Player 프리팹 위치보다 우선)</td><td>1</td></tr>
+              <tr><td><code>EnemyStartContentComponent</code></td><td>스티치 시작 위치</td><td>1</td></tr>
+              <tr><td><code>PatrolRouteComponent</code></td><td>순찰 경로. 자식이 지점이고, 경로 ID·대기 시간·첫 경로 여부를 정합니다 (<a href="#patrol">8장</a>).</td><td>4</td></tr>
+              <tr><td><code>PatrolContentComponent</code></td><td>예전 방식의 순찰 지점. <code>order</code>로 순서를 정합니다. 새 맵은 위의 경로를 쓰세요.</td><td>0</td></tr>
+            </tbody>
+          </table>
+
+          <h3>공간 (기능만 담당, 아트는 자식 메시)</h3>
+          <table>
+            <thead><tr><th>컴포넌트</th><th>하는 일</th><th>배치</th></tr></thead>
+            <tbody>
+              <tr><td><code>CollisionContentComponent</code></td><td>벽·기둥. <code>halfExtents</code>가 막는 범위</td><td>117</td></tr>
+              <tr><td><code>GroundContentComponent</code></td><td>바닥·계단. 크기·높이·<code>groundRise</code></td><td>71</td></tr>
+              <tr><td><code>MarkerContentComponent</code></td><td>카메라·이동·소음 단계가 <code>designID</code>로 가리키는 지점</td><td>30</td></tr>
+              <tr><td><code>AreaContentComponent</code></td><td>방·조건 판정 영역</td><td>0</td></tr>
+              <tr><td><code>CheckpointContentComponent</code></td><td>체크포인트 위치</td><td>0</td></tr>
+            </tbody>
+          </table>
+
+          <h3>상호작용 오브젝트</h3>
+          <table>
+            <thead><tr><th>컴포넌트</th><th>하는 일</th><th>배치</th></tr></thead>
+            <tbody>
+              <tr><td><code>DoorContentComponent</code></td><td>문. 필요한 키, 여닫는 시간, 회전, 소리, <a href="#door-unlock">해제 조건</a></td><td>11</td></tr>
+              <tr><td><code>ShutterContentComponent</code></td><td>방화셔터. 문 기능에 소속 방과 경보 반응을 더합니다.</td><td>6</td></tr>
+              <tr><td><code>HidingContentComponent</code></td><td>숨는 곳</td><td>15</td></tr>
+              <tr><td><code>PickupContentComponent</code></td><td>습득 아이템. 키 ID와 상호작용 범위</td><td>1</td></tr>
+              <tr><td><code>LureContentComponent</code></td><td>유인 아이템. 지속 시간(<code>mechanismSeconds</code>)과 소리 범위(<code>mechanismRadius</code>)</td><td>15</td></tr>
+              <tr><td><code>PassageContentComponent</code></td><td>플레이어만 지나가는 통로. 진입·탈출점</td><td>8</td></tr>
+              <tr><td><code>ConveyorContentComponent</code></td><td>두 지점 사이로 옮겨 주는 장치. <code>mechanismSeconds</code>가 이동 시간</td><td>2</td></tr>
+              <tr><td><code>GlassContentComponent</code></td><td>밟으면 소리 나는 유리 타일</td><td>5</td></tr>
+              <tr><td><code>SecurityPanelContentComponent</code></td><td>같은 층 방화셔터를 지도에서 제어하는 패널</td><td>1</td></tr>
+              <tr><td><code>GeneratorPuzzleComponent</code></td><td>발전기 퍼즐. 성공 횟수, 판정, 완료 신호</td><td>1</td></tr>
+              <tr><td><code>WiringPuzzleComponent</code></td><td>배선 퍼즐. 제한 시간, 허용 실수, 완료·실패 신호</td><td>1</td></tr>
+              <tr><td><code>SwitchContentComponent</code></td><td>스위치. 누르면 트리거 단계를 실행합니다.</td><td>0</td></tr>
+              <tr><td><code>ReadableContentComponent</code></td><td>읽기·안내 장치</td><td>0</td></tr>
+              <tr><td><code>BreakableContentComponent</code></td><td>부술 수 있는 소품</td><td>0</td></tr>
+              <tr><td><code>NoisePropContentComponent</code></td><td>부딪히면 소리 나는 소품</td><td>0</td></tr>
+            </tbody>
+          </table>
+          <p>상호작용 키는 혼자 할 때 마우스 오른쪽, 협동일 때 <kbd>T</kbd>입니다.</p>
+
+          <h3>트리거 · 소리 · 조명</h3>
+          <table>
+            <thead><tr><th>컴포넌트</th><th>하는 일</th><th>배치</th></tr></thead>
+            <tbody>
+              <tr><td><code>TriggerContentComponent</code></td><td>트리거 영역과 이벤트(enter, interact 등). 조건과 순차 실행 (<a href="#features">6장</a>)</td><td>30</td></tr>
+              <tr><td><code>TriggerActionComponent</code></td><td>트리거의 자식에 붙이는 실행 단계 하나. <code>order</code> 순서</td><td>자식</td></tr>
+              <tr><td><code>PrototypeHidingAuthoringComponent</code></td><td>숨는 곳의 진입·숨기·탈출 위치 편집과 안내</td><td>15</td></tr>
+              <tr><td><code>SoundEmitterContentComponent</code></td><td>음원. WAV, 반복, 거리, 볼륨</td><td>0</td></tr>
+              <tr><td><code>ObjectSoundEventComponent</code></td><td>오브젝트 소리 한 줄(Open, Close, Break, Bump, Step, Fall, Interact, Loop). 이 오브젝트만 기본 소리를 바꿉니다 (<a href="#sound">7장</a>).</td><td>2</td></tr>
+              <tr><td><code>ProximityLightComponent</code></td><td>가까이 가면 켜지는 조명</td><td>13</td></tr>
+              <tr><td>엔진 조명</td><td>Point / Spot / Directional / Ambient Light를 그대로 씁니다.</td><td>33</td></tr>
+            </tbody>
+          </table>
+
+          <div class="tip">
+            <p><strong>직접 추가하지 않는 것</strong></p>
+            <ul>
+              <li><strong>편집 전용, 자동으로 붙음.</strong> Play에서는 숨겨집니다.
+                <ul>
+                  <li><code>PrototypeTriggerVolumeComponent</code>: 트리거 범위 표시</li>
+                  <li><code>PrototypeHidingAnchorComponent</code>: 은신 위치 핸들</li>
+                  <li><code>CollisionPreviewComponent</code>: 배경 교체 후 충돌 영역</li>
+                  <li><code>PrototypeEditorPreviewComponent</code>: 편집용 조명</li>
+                </ul>
+              </li>
+              <li><strong>공통 기본:</strong> <code>PrototypePlacementComponent</code>는 위 기능 컴포넌트가 물려받는 기본형입니다. 새로 놓을 때는 전용 컴포넌트를 고르세요.</li>
+              <li><strong>별도 레벨 에디터 앱용:</strong> <code>BabyDollCharacterComponent</code>, <code>BabyDollEnemyComponent</code>, <code>LevelCollisionBoxComponent</code>, <code>LevelWalkBodyComponent</code>, <code>LevelEditorPlayComponent</code>, <code>VoxelDollComponent</code>. 이 맵 흐름에서는 쓰지 않습니다.</li>
+            </ul>
+            <p><strong>맵 하나의 최소 구성:</strong> <code>BabyDoll Game</code> 프리팹 1개 + <code>Player</code> 프리팹 1개 + <code>Floor</code>. 그다음 원하는 기능 프리팹을 놓으면 됩니다.</p>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+</body>
+</html>

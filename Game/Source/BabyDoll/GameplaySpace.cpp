@@ -204,7 +204,7 @@ Vector3 GameplaySpace::Move(const Vector3 &position,
 
 float GameplaySpace::CameraDistance(
     const Vector3 &origin, const Vector3 &direction, float distance,
-    float radius, std::optional<std::size_t> ignoredObstacle) const {
+    float radius, std::optional<std::size_t> ignoredObstacle, float ignoreThinner) const {
   float available = distance;
   for (std::size_t index = 0; index < obstacles.size(); ++index) {
     if (ignoredObstacle && *ignoredObstacle == index) {
@@ -212,6 +212,11 @@ float GameplaySpace::CameraDistance(
     }
     const PrototypeObstacle &obstacle = obstacles[index];
     if (!obstacle.enabled || obstacle.passHeight > 0.0f) {
+      continue;
+    }
+    if (ignoreThinner > 0.0f &&
+        obstacle.maximum.x - obstacle.minimum.x < ignoreThinner &&
+        obstacle.maximum.z - obstacle.minimum.z < ignoreThinner) {
       continue;
     }
     float nearTime = 0.0f;

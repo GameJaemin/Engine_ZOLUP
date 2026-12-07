@@ -1,0 +1,98 @@
+{
+	"rootObject": "2e161b48-90d5-4d6f-b6de-f09390a33eb6",
+	"objects": [{
+			"id": "2e161b48-90d5-4d6f-b6de-f09390a33eb6",
+			"name": "캐비닛 은신처",
+			"children": ["bedee05e-a49a-43d4-a51f-b019290342fb"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "bedee05e-a49a-43d4-a51f-b019290342fb",
+			"name": "Hiding Spot",
+			"prefab": "Game/Content/BabyDoll/Prefabs/Hiding Spot.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [0.0, 95.0, 0.0]
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "HidingContentComponent",
+					"field": "entryPoint",
+					"value": [0.0, -95.0, 70.0]
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "HidingContentComponent",
+					"field": "hidePoint",
+					"value": [0.0, -95.0, 0.0]
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "HidingContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, -95.0, 70.0]
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "HidingContentComponent",
+					"field": "hidingCameraHeight",
+					"value": 75.0
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "HidingContentComponent",
+					"field": "hidingAimHeight",
+					"value": 60.0
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "HidingContentComponent",
+					"field": "hidingCameraDistance",
+					"value": 120.0
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "HidingContentComponent",
+					"field": "halfExtents",
+					"value": [45.0, 95.0, 35.0]
+				}, {
+					"target": "162723af-f147-415f-8240-d51a70265226",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.125, 2.1111112, 1.4]
+				}, {
+					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
+					"targetName": "은신 진입 위치",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [0.0, -95.0, 70.0]
+				}, {
+					"target": "8e1bec35-810f-4640-abc7-52a1acf87891",
+					"targetName": "은신 숨는 위치",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [0.0, -95.0, 0.0]
+				}, {
+					"target": "39551e17-8259-443f-96c9-acf0137628f6",
+					"targetName": "은신 지정 탈출 위치",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [0.0, -95.0, 70.0]
+				}]
+		}]
+}

@@ -135,7 +135,7 @@ inline bool SetPoint(PrototypePlacementComponent &p, int kind, Vector3 v) {
   return true;
 }
 inline ContentItem SnapshotItem(const PrototypePlacementComponent &p) {
-  auto i = p.item;
+  auto i = p.Export();
   for (int k = 0; k < 3; ++k)
     RawSet(i, k, Point(p, k));
   return i;
@@ -284,7 +284,7 @@ inline void Rebuild(const World &world) {
       scene.document.items.push_back(i);
       objects.push_back(o.get());
     }
-  auto radius = Radius();
+  auto radius = FindMapRule(world,"playerRadius").value_or(Radius());
   combine(std::bit_cast<unsigned>(radius));
   auto &cache = caches[&world];
   if (cache.valid && cache.fingerprint == hash)

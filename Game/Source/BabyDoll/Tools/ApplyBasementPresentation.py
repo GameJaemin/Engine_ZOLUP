@@ -3,6 +3,7 @@ Corrects the conveyor mouth, loading surfaces and 3D interaction anchors.
 Replace visualAsset / generated Art child with final art in the native editor.
 Never re-import an artist-edited map to rebuild just the UI labels.
 """
+from InstallContentAuthoring import PLACEMENT_TYPES
 import json, math, sys, uuid
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -12,7 +13,7 @@ ROOT = base.ROOT
 OUT = ROOT / 'Game/Content/BabyDoll/LevelDesign/Presentation/B1'
 PREFIX = 'Game/Content/BabyDoll/LevelDesign/Presentation/B1/'
 def uid(key): return str(uuid.uuid5(uuid.NAMESPACE_URL, 'babydoll-readable-b1/' + key))
-def fields(o): return next((c['fields'] for c in o['components'] if c['type']=='PrototypePlacementComponent'), None)
+def fields(o): return next((c['fields'] for c in o['components'] if c['type'] in PLACEMENT_TYPES), None)
 def transform(o): return next(c['fields'] for c in o['components'] if c['type']=='TransformComponent')
 
 def refresh_details(data):
@@ -105,7 +106,7 @@ def refresh_details(data):
             f['entryPoint']=[0,85,118]
         elif f.get('role')=='radio':
             f['entryPoint']=[0,20,0]
-            f['mechanismSeconds']=30
+            f['mechanismSeconds']=13.2 # design: 3.2s crackle + 10s loud
         elif f.get('role')=='doll':
             f['entryPoint']=[0,20,0]
         elif f.get('role')=='card2':

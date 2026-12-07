@@ -55,6 +55,116 @@ struct TriggerAuthoringTests final : IApplication {
         return f;
     throw std::runtime_error("missing authoring field");
   }
+  static void CheckRuntimeOverlaps(BabyDollApplication &a) {
+    auto &s = *a.levelScenario;
+    auto item = std::find_if(a.contentScene->document.items.begin(),
+                            a.contentScene->document.items.end(),
+                            [](const auto &i) { return i.designID == "TRG01_02"; });
+    const auto original = *item;
+    s.cut = s.ride = 0;
+    s.runs.clear();
+    s.inside.clear();
+    s.fired.clear();
+    s.flags["power"] = false;
+    const Vector3 center = item->transform.position;
+    const Vector3 outside = center + Vector3{2000, 0, 0};
+    const auto tick = [&](Vector3 p) {
+      a.player->Teleport(p);
+      a.scenarioOverlaps->MovePlayer(p);
+      Check(a.world->GetPhysicsScene().Update(1.f / 60), "engine sensor physics step");
+      PrototypeCommand command;
+      a.StepScenario(command, 1.f / 120);
+    };
+    tick(outside);
+    tick(center);
+    Check(a.scenarioOverlaps->Contains(item->designID) && s.inside.contains(item->designID),
+          "real BeginOverlap reaches edited trigger volume");
+    Check(!s.fired.contains(item->designID), "entry condition still rejects missing power");
+    s.flags["power"] = true;
+    tick(center);
+    Check(!s.fired.contains(item->designID), "condition changes while inside do not synthesize entry");
+    tick(outside);
+    Check(!a.scenarioOverlaps->Contains(item->designID) && !s.inside.contains(item->designID),
+          "real EndOverlap releases trigger entry state");
+    tick(center);
+    tick(center);
+    Check(s.Flag("authoring.test") && s.fired.contains(item->designID),
+          "overlap entry executes unchanged authored condition and action lines");
+    s.flags["authoring.test"] = false;
+    tick(outside); tick(center); tick(center);
+    Check(!s.Flag("authoring.test"), "one-shot script does not repeat after reentry");
+    item->triggerOnce = false;
+    tick(outside); tick(center); tick(center);
+    Check(s.Flag("authoring.test"), "repeatable script executes on reentry");
+    s.flags["authoring.test"] = false;
+    tick(center);
+    Check(!s.Flag("authoring.test"), "persistent overlap never repeats every tick");
+    tick(outside);
+    s.cut = 1;
+    tick(center);
+    Check(!s.inside.contains(item->designID), "cutscene defers overlap consumption");
+    s.cut = 0;
+    tick(center); tick(center);
+    Check(s.Flag("authoring.test"), "overlap present at cutscene end is consumed once");
+    auto target = std::find_if(a.contentScene->document.items.begin(),
+                              a.contentScene->document.items.end(),
+                              [](const auto &i) { return i.designID == "pamphlet"; });
+    const auto originalTarget = *target;
+    item->triggerTarget = target->designID;
+    target->triggerCondition = "target.ready";
+    target->triggerActions = "flag|overlap.target|1";
+    target->triggerOnce = true;
+    tick(outside); tick(center); tick(center);
+    Check(!s.Flag("overlap.target"), "target script condition also gates overlap actions");
+    s.flags["target.ready"] = true;
+    tick(outside); tick(center); tick(center);
+    Check(s.Flag("overlap.target") && s.fired.contains(target->designID),
+          "entry dispatches only its designated script and records target one-shot state");
+    s.flags["overlap.target"] = false;
+    tick(outside); tick(center); tick(center);
+    Check(!s.Flag("overlap.target"), "target script retains its own one-shot restriction");
+    *target = originalTarget;
+    item->triggerTarget.clear();
+    s.flags["authoring.test"] = false;
+    tick(outside);
+    s.chapter = 2;
+    tick(center); tick(center);
+    Check(!s.Flag("authoring.test"), "chapter filter still excludes first-floor trigger");
+    *item = original;
+  }
+  static void CheckSensorGeometry(World &world) {
+    ContentDocument document;
+    ContentItem item;
+    item.designID = "overlap.geometry.a";
+    item.triggerEvent = "enter";
+    item.halfExtents = {100, 40, 30};
+    item.transform.position = {20000, 20000, 20000};
+    item.transform.rotation = Quaternion::CreateFromEulerAngles({0, 90, 0});
+    item.transform.scale = {2, 1, -1};
+    document.items.push_back(item);
+    item.designID = "overlap.geometry.b";
+    document.items.push_back(item);
+    const auto sample = [&](ScenarioOverlapTriggers &overlaps, Vector3 p) {
+      overlaps.MovePlayer(p);
+      Check(world.GetPhysicsScene().Update(1.f / 60), "real geometry physics step");
+    };
+    {
+      ScenarioOverlapTriggers overlaps(world);
+      Check(overlaps.Initialize(document, item.transform.position + Vector3{1000, 0, 0}),
+            "create runtime sensors from rotated and scaled authored transforms");
+      sample(overlaps, item.transform.position + Vector3{0, 0, 180});
+      Check(overlaps.Contains(document.items[0].designID) && overlaps.Contains(item.designID),
+            "overlapping rotated volumes independently report BeginOverlap");
+      sample(overlaps, item.transform.position + Vector3{60, 0, 0});
+      Check(!overlaps.Contains(item.designID), "rotated narrow axis rejects outside player origin");
+      sample(overlaps, item.transform.position + Vector3{0, 60, 0});
+      Check(!overlaps.Contains(item.designID), "authored vertical extent remains authoritative");
+    }
+    ScenarioOverlapTriggers restarted(world);
+    Check(restarted.Initialize(document, item.transform.position), "recreate overlap session safely");
+    sample(restarted, item.transform.position);
+    Check(restarted.Contains(item.designID), "new session gets fresh contacts after sensor teardown");
+  }
   bool UsesGui() const noexcept override { return true; }
   bool OnInitialize(Engine &e) override {
     engine = &e;
@@ -124,6 +234,8 @@ struct TriggerAuthoringTests final : IApplication {
       a.levelScenario->flags["power"] = true;
       Check(a.ScenarioCondition(item->triggerCondition),
             "edited condition accepts power when not chasing");
+      CheckSensorGeometry(*a.world);
+      CheckRuntimeOverlaps(a);
       session->StopPlay(selection);
       TriggerAuthoring::RefreshAll();
       Check(Find(*edit->GetWorld(), "TRG01_02")->GetStaticMesh() != nullptr,

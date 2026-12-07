@@ -1,0 +1,163 @@
+{
+	"rootObject": "2ad909b2-4a2e-431a-9683-50ba15ad2499",
+	"objects": [{
+			"id": "2ad909b2-4a2e-431a-9683-50ba15ad2499",
+			"name": "Switch",
+			"children": ["e841b104-7ef0-4cad-99e0-80a1552d9d1a"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "e841b104-7ef0-4cad-99e0-80a1552d9d1a",
+			"name": "Switch · 기능",
+			"children": ["78440681-0b99-4ddb-84b8-0fb68e52447c", "b6f8c3c3-691d-48bc-8ad5-6c70a893f6c2"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 55.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SwitchContentComponent",
+					"fields": {
+						"source": "",
+						"templateSource": "",
+						"asset": "",
+						"visualAsset": "",
+						"doorOpenWav": "",
+						"doorCloseWav": "",
+						"visualTransform": {
+							"position": [0.0, 0.0, 0.0],
+							"rotation": [0.0, 0.0, 0.0, 1.0],
+							"scale": [1.0, 1.0, 1.0]
+						},
+						"collisionOffset": [0.0, 0.0, 0.0],
+						"entryPoint": [0.0, 0.0, 0.0],
+						"hidePoint": [0.0, 0.0, 0.0],
+						"exitPoint": [0.0, 0.0, -230.0],
+						"openOffset": [0.0, 300.0, 0.0],
+						"interactionRadius": 150.0,
+						"openSeconds": 0.5,
+						"openYaw": 0.0,
+						"keyID": 3,
+						"requiredKeyID": 3,
+						"hidingUses": 1,
+						"hidingExitMask": 15,
+						"hidingEntrySideOnly": false,
+						"hidingCameraHeight": 55.0,
+						"hidingAimHeight": 50.0,
+						"hidingCameraDistance": 135.0,
+						"hidingCameraFov": 55.0,
+						"passageKind": 0,
+						"initiallyLocked": true,
+						"breakable": true,
+						"color": [1.0, 0.93, 0.82],
+						"halfExtents": [15.0, 55.0, 15.0],
+						"respawnOffset": [0.0, 0.0, 0.0],
+						"groundRise": 0.0,
+						"intensity": 1.0,
+						"range": 600.0,
+						"cone": 30.0,
+						"volume": 0.5,
+						"minDistance": 100.0,
+						"maxDistance": 1200.0,
+						"darkRadius": 1500.0,
+						"flickerTime": 0.6,
+						"order": 0,
+						"enabled": true,
+						"collision": true,
+						"soundPassThrough": false,
+						"designID": "",
+						"identityOwner": "1fc59c2f-e716-4674-aa76-480dd7db8953",
+						"role": "switch",
+						"triggerEvent": "interact",
+						"triggerTarget": "$self",
+						"triggerCondition": "",
+						"triggerOnce": false,
+						"triggerActions": "say|스위치를 눌렀습니다",
+						"useStructuredSteps": true,
+						"reusableDevice": false,
+						"activationCondition": "",
+						"completionFlag": "",
+						"successSignal": "",
+						"failureSignal": "",
+						"unlockCondition": "",
+						"ownerRoom": "",
+						"monitoredShutter": "",
+						"requiredKeyObject": null,
+						"ownerRoomObject": null,
+						"monitoredShutterObject": null,
+						"shutterBreakSeconds": 0.0,
+						"generatorShutterBreakSeconds": 0.0,
+						"puzzleCount": 5,
+						"puzzleMistakes": 3,
+						"puzzleMarkerSpeed": 0.8,
+						"puzzleTrackRadius": 0.12,
+						"puzzleTrackGain": 0.8,
+						"puzzleTrackLoss": 0.45,
+						"puzzleWindow": 0.08,
+						"puzzleWindowBonus": 0.14,
+						"puzzleBallX": 0.33,
+						"puzzleBallY": 0.21,
+						"alarmSeconds": 4.5,
+						"mechanismSeconds": 10.0,
+						"mechanismRadius": 1500.0,
+						"looping": true,
+						"proximity": false,
+						"kind": 1,
+						"behavior": 10,
+						"soundRadius": -1.0,
+						"soundWav": "",
+						"soundVolume": 1.0
+					}
+				}]
+		}, {
+			"id": "78440681-0b99-4ddb-84b8-0fb68e52447c",
+			"name": "Art readable blockout (replaceable)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [0.3, 1.1, 0.3]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "b6f8c3c3-691d-48bc-8ad5-6c70a893f6c2",
+			"name": "트리거 실행 단계",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "TriggerActionComponent",
+					"fields": {
+						"order": 0,
+						"enabled": true,
+						"target": "",
+						"text": "스위치를 눌렀습니다",
+						"action": 10,
+						"value": 1.0,
+						"extra": 0.0,
+						"targetObject": null
+					}
+				}]
+		}]
+}

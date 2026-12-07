@@ -90,6 +90,15 @@ struct PrototypeConfig
 	float runningCameraFov = 96.0f;
 	float cameraFollow = 16.0f;
 	float cameraLookResponse = 35.0f;
+	// Third-person conveniences. These defaults keep older maps as they were; a
+	// placed Player prefab sets them from its ThirdPersonCameraComponent.
+	float cameraAimHeight = 160.0f;
+	float cameraPitchMin = -45.0f, cameraPitchMax = 65.0f;
+	float cameraCollisionRadius = 18.0f;
+	float cameraIgnoreThinObstacles = 0.0f; // cm: thinner props (both x and z) do not pull the camera in
+	float cameraRecenterDelay = 0.0f;       // s without mouse look before turning behind the player (0 = off)
+	float cameraRecenterSpeed = 2.0f;
+	float cameraHideCharacterDistance = 0.0f; // cm: hide the character when the camera is closer (0 = off)
 	float rearWidth = 512.0f;
 	float rearHeight = 288.0f;
 	float rearSaturation = 0.35f;
@@ -138,6 +147,7 @@ struct PrototypeCommand
 	bool interact = false;
 	bool interactHeld = false;
 	bool pulse = false;
+	bool skip = false; // 연출 건너뛰기 (Space / Enter)
 };
 
 /** 카메라 수명과 구도를 GPU 없이 검사할 수 있는 값 상태다. */

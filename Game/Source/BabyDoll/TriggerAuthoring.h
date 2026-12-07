@@ -43,6 +43,11 @@ inline std::string Join(const std::vector<std::string> &lines, char delimiter) {
   return out;
 }
 inline std::string EventName(const std::string &event) {
+  if(event=="interact")return "상호작용할 때";
+  if(event=="pickup")return "아이템을 습득할 때";
+  if(event=="hide")return "은신에 들어갈 때";
+  if(event=="exit")return "은신에서 나올 때";
+  if(event=="open")return "문 열기를 시작할 때";
   if (event == "enter")
     return "영역에 들어올 때";
   if (event == "start")
@@ -78,6 +83,7 @@ inline std::string FlagName(const std::string &flag) {
 class PrototypeTriggerVolumeComponent final : public StaticMeshComponent {
 public:
   bool previewEnabled = true;
+  mutable ContentItem resolvedItem;
   ~PrototypeTriggerVolumeComponent() override {
     std::erase(TriggerAuthoring::volumes, this);
     if (TriggerAuthoring::inspected == this)
@@ -101,7 +107,8 @@ public:
     auto *p = GetGameObject()
                   ? GetGameObject()->GetComponent<PrototypePlacementComponent>()
                   : nullptr;
-    return p ? &p->item : nullptr;
+    if(!p)return nullptr;
+    resolvedItem=p->Export();return &resolvedItem;
   }
   bool Editable() const {
     return GetGameObject() && !GetGameObject()->GetWorld().HasBegunPlay() &&
@@ -136,7 +143,7 @@ public:
   std::string NameFor(const std::string &id) const {
     for (const auto &o : GetGameObject()->GetWorld().GetGameObjects())
       if (auto *p = o->GetComponent<PrototypePlacementComponent>();
-          p && p->item.designID == id)
+          p && p->DesignID() == id)
         return o->GetName() + " [" + id + "]";
     static const std::map<std::string, std::string> signals = {
         {"toilets", "여/남 화장실 문 닫기"},
@@ -476,8 +483,7 @@ inline bool Register(ComponentTypeRegistry &r) {
            [](C &c, std::vector<std::string> v) {
              if (!c.Editable())
                return false;
-             c.Item()->triggerActions = Join(v, '\n');
-             return true;
+             return c.GetGameObject()->GetComponent<PrototypePlacementComponent>()->SetActions(Join(v,'\n'));
            },
            {.displayName = "실행 코드 편집 (위에서 순서대로)",
             .canResize = true},

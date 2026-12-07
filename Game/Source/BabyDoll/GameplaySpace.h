@@ -54,6 +54,7 @@ public:
 	bool CanTraverse(const Vector3& start, const Vector3& end, float radius, float height) const;
 	Vector3 Move(const Vector3& position, const Vector3& displacement, float radius, float height) const;
 	/** 상호작용 대상 자신의 장애물만 제외할 수 있다. 일반 카메라 충돌은 모두 검사한다. */
-	float CameraDistance(const Vector3& origin, const Vector3& direction, float distance, float radius, std::optional<std::size_t> ignoredObstacle = std::nullopt) const;
+	/** ignoreThinner > 0: obstacles thinner than this on both x and z (poles, legs) do not block. */
+	float CameraDistance(const Vector3& origin, const Vector3& direction, float distance, float radius, std::optional<std::size_t> ignoredObstacle = std::nullopt, float ignoreThinner = 0.0f) const;
 	std::vector<Vector3> FindPath(const Vector3& start, const Vector3& destination, float radius, float height) const;
 };

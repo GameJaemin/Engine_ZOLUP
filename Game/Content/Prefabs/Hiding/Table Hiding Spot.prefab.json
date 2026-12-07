@@ -1,0 +1,74 @@
+{
+	"rootObject": "60a1aa18-f4ee-429f-b54e-ae469dec965e",
+	"objects": [{
+			"id": "60a1aa18-f4ee-429f-b54e-ae469dec965e",
+			"name": "테이블 은신처",
+			"children": ["67fd11f9-7228-4479-9c31-8365c0b5cc35"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "67fd11f9-7228-4479-9c31-8365c0b5cc35",
+			"name": "Hiding Spot",
+			"prefab": "Game/Content/BabyDoll/Prefabs/Hiding Spot.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "HidingContentComponent",
+					"field": "entryPoint",
+					"value": [0.0, -45.0, 72.0]
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "HidingContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, -45.0, 72.0]
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "HidingContentComponent",
+					"field": "hidingExitMask",
+					"value": 15
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "HidingContentComponent",
+					"field": "hidingEntrySideOnly",
+					"value": false
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "HidingContentComponent",
+					"field": "halfExtents",
+					"value": [60.0, 45.0, 30.0]
+				}, {
+					"target": "162723af-f147-415f-8240-d51a70265226",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.2]
+				}, {
+					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
+					"targetName": "은신 진입 위치",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [0.0, -45.0, 72.0]
+				}, {
+					"target": "39551e17-8259-443f-96c9-acf0137628f6",
+					"targetName": "은신 지정 탈출 위치",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [0.0, -45.0, 72.0]
+				}]
+		}]
+}

@@ -178,7 +178,7 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 	else
 	{
 		movement.Stop(deltaTime, config, space);
-		if (action == StitchAction::Waiting && actionTime >= config.patrolWait)
+		if (action == StitchAction::Waiting && actionTime >= routeWait.value_or(config.patrolWait))
 		{
 			patrolIndex = (patrolIndex + 1) % static_cast<int>((std::max)(std::size_t{1},Route(movement.GetPosition().y).size()));
 			destination = PatrolDestination();
@@ -188,7 +188,7 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 		else if (action == StitchAction::Listening && actionTime >= config.listenTime) { BeginAction(StitchAction::Looking); }
 		else if (action == StitchAction::Looking && actionTime >= config.lookTime) { Roar(false); }
 	}
-	if (sameFloor && !observation.hidden && playerDistance <= config.catchDistance)
+	if (sameFloor && !observation.hidden && !observation.catchBlocked && playerDistance <= config.catchDistance)
 	{
 		const Vector3 ray = observation.playerPosition - movement.GetPosition();
 		const float length = ray.Length();

@@ -15,6 +15,9 @@ struct StitchObservation
 	bool inCrawl = false;
 	bool onLadder = false;
 	bool catchOccluded = false;
+	// The player is safe from capture for now (e.g. reading the cargo card).
+	// Stitch still chases; he only cannot catch.
+	bool catchBlocked = false;
 	float heartBPM = 72.0f;
 	std::optional<SoundStimulus> sound;
 	std::optional<int> playerFloor;
@@ -40,7 +43,8 @@ public:
 	static constexpr std::array<Vector3, 4> PatrolRoute{{ {-1450.0f, 0.0f, 1000.0f}, {-1450.0f, 0.0f, -800.0f}, {0.0f, 0.0f, 1000.0f}, {300.0f, 0.0f, -1000.0f} }};
 	static constexpr std::array<Vector3, 4> UpperPatrolRoute{{ {1300.0f,640.0f,700.0f},{1850.0f,640.0f,700.0f},{1850.0f,640.0f,1450.0f},{1300.0f,640.0f,1450.0f} }};
 	void Reset(const Vector3& spawn);
-	void SetPatrolRoute(std::vector<Vector3> route) { authoredPatrol=std::move(route);patrolIndex=0;if(state==StitchState::Patrol){destination=PatrolDestination();movement.InvalidatePath();} }
+	// wait: seconds at each point for this route (PatrolRouteComponent); empty = rule patrolWait.
+	void SetPatrolRoute(std::vector<Vector3> route, std::optional<float> wait = {}) { authoredPatrol=std::move(route);routeWait=wait;patrolIndex=0;if(state==StitchState::Patrol){destination=PatrolDestination();movement.InvalidatePath();} }
 	void SetStartYaw(float yaw) { startYaw=yaw; }
 	/** 재시작은 저장 당시의 추격 기억 대신 안전한 위치에서 새 순찰을 시작한다. 적합한 바닥이 없으면 실패한다. */
 	bool RestartPatrol(const Vector3& savedPosition, const Vector3& playerPosition, const PrototypeConfig& config, const GameplaySpace& space);
@@ -74,6 +78,7 @@ private:
 	std::vector<Vector3> lowerPatrol{PatrolRoute.begin(),PatrolRoute.end()};
 	std::vector<Vector3> upperPatrol{UpperPatrolRoute.begin(),UpperPatrolRoute.end()};
 	std::optional<std::vector<Vector3>> authoredPatrol;
+	std::optional<float> routeWait;
 	float startYaw=180.0f;
 	const std::vector<Vector3>& Route(float height) const { return authoredPatrol?*authoredPatrol:(height>=640.0f?upperPatrol:lowerPatrol); }
 	Vector3 PatrolDestination() const { const auto& r=Route(movement.GetPosition().y); return r.empty()?movement.GetPosition():r[static_cast<std::size_t>(patrolIndex)%r.size()]; }

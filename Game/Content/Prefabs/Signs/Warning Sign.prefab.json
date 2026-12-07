@@ -1,0 +1,32 @@
+{
+	"rootObject": "b5750004-3a52-470e-9ccc-247b1b2fb088",
+	"objects": [{
+			"id": "b5750004-3a52-470e-9ccc-247b1b2fb088",
+			"name": "경고 표지판",
+			"children": ["9f177d18-55bb-4631-9007-d94c4501de75"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "9f177d18-55bb-4631-9007-d94c4501de75",
+			"name": "Sign",
+			"prefab": "Game/Content/BabyDoll/Prefabs/Sign.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "43885048-b099-47d7-b6b4-fef80110d865",
+					"targetName": "Sign · 기능",
+					"component": "ReadableContentComponent",
+					"field": "triggerActions",
+					"value": "위험: 이 앞에서는 소리를 내지 마세요"
+				}]
+		}]
+}

@@ -53,6 +53,17 @@ struct ContentItem
 	std::string designID, role, triggerEvent, triggerTarget, triggerCondition, triggerActions;
 	bool triggerOnce = true;
 	float mechanismSeconds = 10.0f, mechanismRadius = 1500.0f;
+	// Reusable devices carry their own requirements, outcomes and tuning.
+	bool reusableDevice = false;
+	std::string activationCondition, completionFlag, successSignal, failureSignal;
+	// Door: stays locked until this condition holds, then unlocks once for good.
+	std::string unlockCondition;
+	int puzzleCount = 5, puzzleMistakes = 3;
+	float puzzleMarkerSpeed = .8f, puzzleTrackRadius = .12f, puzzleTrackGain = .8f, puzzleTrackLoss = .45f;
+	float puzzleWindow = .08f, puzzleWindowBonus = .14f, puzzleBallX = .33f, puzzleBallY = .21f;
+	float alarmSeconds = 4.5f;
+	std::string ownerRoom,monitoredShutter;
+	float shutterBreakSeconds=0,generatorShutterBreakSeconds=0;
 	// Copies refer to the pristine base assembly, independently of the original placement.
 	std::string templateSource;
 	ContentKind kind = ContentKind::Box;
@@ -66,6 +77,9 @@ struct ContentItem
 	int keyID = 3, requiredKeyID = 3, hidingUses = 1, passageKind = 0;
 	int hidingExitMask = 15;
 	bool hidingEntrySideOnly = false;
+	// Hiding camera: behind the player on the entry side, framed from the hips.
+	// Heights are above the hiding point (cm); fov in degrees.
+	float hidingCameraHeight = 55.0f, hidingAimHeight = 50.0f, hidingCameraDistance = 135.0f, hidingCameraFov = 55.0f;
 	bool initiallyLocked = true, breakable = true;
 	bool soundPassThrough = false;
 	Transform transform;

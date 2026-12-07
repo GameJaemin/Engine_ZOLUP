@@ -16,7 +16,9 @@
 #include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
 #include "ContentSceneState.h"
+#include "GameRig.h"
 #include "Core/Log.h"
+#include "PatrolRouteAuthoring.h"
 #include "Engine.h"
 #include "GameObject.h"
 #include "OrbitCameraComponent.h"
@@ -597,6 +599,37 @@ void BabyDollApplication::InitializeContentScene()
 	}
 }
 
+// The Player Start's visualAsset (a .gltf or prefab) replaces the voxel teddy's
+// meshes. The voxel doll keeps driving the visual root (yaw, bob, lean, crouch)
+// and its hand anchors, so a static model works as the player without clips.
+void BabyDollApplication::ApplyPlayerStartCharacter(const ContentItem& start)
+{
+	if (start.visualAsset.empty() || !playerVisual || !doll) { return; }
+	if (GameRig::FindPart(playerObject, "Player Start character")) { return; }
+	const auto prefab = VisualPrefab(start.visualAsset);
+	if (!prefab)
+	{
+		Log::Write(LogLevel::Warning, "BabyDoll", "Player Start character could not be loaded: " + start.visualAsset);
+		return;
+	}
+	std::vector<GameObject*> keep;
+	for (GameObject* key : {carriedKeyVisual, secondCarriedKey})
+		if (key) { const auto tree = Tree(*key); keep.insert(keep.end(), tree.begin(), tree.end()); }
+	for (const TransformComponent* part : {doll->GetBody(), doll->GetHead(), doll->GetLeftArm(), doll->GetRightArm(), doll->GetLeftLeg(), doll->GetRightLeg()})
+	{
+		GameObject* object = part ? world->FindGameObject(part->GetGameObject()->GetObjectID()) : nullptr;
+		if (!object) { continue; }
+		for (GameObject* node : Tree(*object))
+			if (std::find(keep.begin(), keep.end(), node) == keep.end())
+				if (auto* mesh = node->GetComponent<StaticMeshComponent>()) { mesh->SetStaticMesh(nullptr); }
+	}
+	GameObject* visual = InstantiatePrefab(*world, *prefab, {});
+	if (!visual || !visual->SetParent(playerVisual)) { return; }
+	visual->GetComponent<TransformComponent>()->SetTransform(start.visualTransform);
+	visual->SetName("Player Start character");
+	Log::Write(LogLevel::Info, "BabyDoll", "Player character: " + start.visualAsset);
+}
+
 bool BabyDollApplication::ApplyContentScene()
 {
 	auto& e = *contentScene;
@@ -609,6 +642,11 @@ bool BabyDollApplication::ApplyContentScene()
 	std::vector<std::pair<int, Vector3>> ordered;
 	std::vector<TraversalLink> placedLinks;
 	monsterPlaced = false;
+	if (placedPlayerPose)
+	{
+		playerStart = placedPlayerPose->position;
+		playerStartYaw = placedPlayerPose->rotation.ToEulerAngles().yaw;
+	}
 	if (e.document.independent) { exitGoalEnabled = false; }
 	e.gameplay.clear();
 	e.runtimeRoots.clear();
@@ -758,6 +796,17 @@ bool BabyDollApplication::ApplyContentScene()
 			}
 		}
 
+		GameObject* placed = nullptr;
+		if (const auto p = e.placedRoots.find(i.id); p != e.placedRoots.end()) { placed = world->FindGameObject(p->second); }
+		if (placed && !i.enabled)
+		{
+			// A disabled placement stays in the World but shows and lights nothing.
+			for (auto* node : Tree(*placed))
+			{
+				if (auto* mesh = node->GetComponent<StaticMeshComponent>()) { mesh->SetStaticMesh(nullptr); }
+				if (auto* light = node->GetComponent<LightComponent>()) { light->SetEnabled(false); }
+			}
+		}
 		if (!i.enabled)
 		{
 			continue;
@@ -851,6 +900,28 @@ bool BabyDollApplication::ApplyContentScene()
 				}
 				continue;
 			}
+			bool authoredLight = false;
+			if (placed)
+			{
+				// Use the placed object as the runtime root: its saved children are the art.
+				added = placed;
+				// A light saved in the map is the source of truth for its own values.
+				authoredLight = placed->GetComponent<LightComponent>() != nullptr;
+				if ((i.kind == ContentKind::PointLight || i.kind == ContentKind::SpotLight) && !placed->GetComponent<LightComponent>())
+				{
+					if (i.kind == ContentKind::PointLight) { Add<PointLightComponent>(*added); }
+					else { Add<SpotLightComponent>(*added); }
+				}
+				if (i.proximity && i.kind == ContentKind::PointLight)
+				{
+					auto* p = added->GetComponent<ProximityLightComponent>();
+					if (!p) { p = Add<ProximityLightComponent>(*added); }
+					lamps.push_back(p);
+					deletedLamps.push_back(false);
+				}
+			}
+			else
+			{
 			if (i.kind == ContentKind::Ground)
 			{
 				added = world->CreateGameObject(i.name, {});
@@ -895,11 +966,12 @@ bool BabyDollApplication::ApplyContentScene()
 					deletedLamps.push_back(false);
 				}
 			}
+			} // generated fallback for placements without a map object
 			if (added)
 			{
 				e.runtimeRoots[i.id] = added->GetObjectID();
 				added->GetComponent<TransformComponent>()->SetTransform(i.transform);
-				LightSettings(*added, i);
+				if (!authoredLight) { LightSettings(*added, i); }
 			}
 			if (i.collision && (i.kind == ContentKind::Box || i.kind == ContentKind::Model || i.kind == ContentKind::Obstacle))
 			{
@@ -919,7 +991,21 @@ bool BabyDollApplication::ApplyContentScene()
 			}
 		}
 	}
+	// The player's character comes from a Player Start's visualAsset, even when that
+	// start is disabled (maps that start at the placed Player keep it off). An
+	// enabled start wins over a disabled one.
+	{
+		const ContentItem* characterStart = nullptr;
+		for (const ContentItem& item : e.document.items)
+			if (item.kind == ContentKind::PlayerStart && !item.visualAsset.empty()
+				&& (!characterStart || (ContentPlacementEnabled(e, item) && !ContentPlacementEnabled(e, *characterStart))))
+				characterStart = &item;
+		if (characterStart) { ApplyPlayerStartCharacter(*characterStart); }
+	}
 	ComposeContentGameplaySpace(e, space);
+	// Put the starts exactly on the floor (Play validation allows them within 25 cm).
+	if (const auto ground = space.GroundHeight(playerStart, playerStart.y)) { playerStart.y = *ground; }
+	if (const auto ground = space.GroundHeight(monsterStart, monsterStart.y)) { monsterStart.y = *ground; }
 	std::stable_sort(ordered.begin(), ordered.end(), [](const auto& a, const auto& b)
 					 { return a.first < b.first; });
 	std::vector<Vector3> route;
@@ -927,7 +1013,8 @@ bool BabyDollApplication::ApplyContentScene()
 	{
 		route.push_back(p.second);
 	}
-	brain->SetPatrolRoute(std::move(route));
+	if (auto placedRoute = PatrolRouteAuthoring::Find(*world, {})) { brain->SetPatrolRoute(placedRoute->points, placedRoute->wait); }
+	else { brain->SetPatrolRoute(std::move(route)); }
 	traversal->links = std::move(placedLinks);
 	aiEnabled = monsterPlaced;
 	BuildContentGameplay();
@@ -949,12 +1036,17 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 			hasPlayer = true;
 		}
 	}
-	if (requirePlayer && !hasPlayer)
+	if (placedPlayerCount > 1)
 	{
-		error = "Place an enabled player start before Play.";
+		error = "플레이어 캐릭터(Player 프리팹)는 맵에 하나만 배치하세요.";
 		return false;
 	}
-	if (requirePlayer && e.document.independent && std::none_of(e.document.items.begin(), e.document.items.end(),
+	if (requirePlayer && !hasPlayer && !placedPlayerPose)
+	{
+		error = "Place a Player prefab or an enabled player start before Play.";
+		return false;
+	}
+	if (requirePlayer && e.document.independent && !genericContentMode && std::none_of(e.document.items.begin(), e.document.items.end(),
 		[](const ContentItem& item) { return item.enabled && item.kind == ContentKind::Exit; }))
 	{
 		error = "Place an enabled chapter exit before Play.";
@@ -1135,9 +1227,26 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 			const auto p = i.kind == ContentKind::Checkpoint ? i.transform.ToMatrix().TransformPoint(i.respawnOffset) : i.transform.position;
 			const auto ground = candidate.GroundHeight(p, p.y);
 			const bool monster = i.kind == ContentKind::MonsterStart || i.kind == ContentKind::Patrol;
-			if (!ground || std::abs(*ground - p.y) > 1 || !candidate.IsFree(p, monster ? (levelScenarioEnabled ? 28.0f : 72.0f) : config.playerRadius, monster ? 296.0f : config.playerHeight))
+			// Starts are snapped onto the floor at Play (see ApplyContentScene), so a
+			// start dropped a little above or below the floor still works.
+			const bool snaps = i.kind == ContentKind::PlayerStart || i.kind == ContentKind::MonsterStart;
+			const float radius = monster ? (levelScenarioEnabled ? 28.0f : 72.0f) : config.playerRadius;
+			const float height = monster ? 296.0f : config.playerHeight;
+			const auto cm = [](float v) { char text[32]; std::snprintf(text, sizeof(text), "%.1f", v); return std::string(text); };
+			const std::string at = " at (" + cm(p.x) + ", " + cm(p.y) + ", " + cm(p.z) + ")";
+			if (!ground)
 			{
-				error = "Position has no floor or overlaps an obstacle: " + i.name;
+				error = i.name + ": no floor" + at + ". Move it over a floor with collision (floors are found within 25 cm of its Y).";
+				return false;
+			}
+			if (!snaps && std::abs(*ground - p.y) > 1)
+			{
+				error = i.name + ": not on the floor" + at + ". Set its Y to " + cm(*ground) + ".";
+				return false;
+			}
+			if (!candidate.IsFree({p.x, *ground, p.z}, radius, height))
+			{
+				error = i.name + ": overlaps a wall or obstacle" + at + ". It needs " + cm(radius) + " cm of free space around it and " + cm(height) + " cm above the floor; move it away from walls and furniture.";
 				return false;
 			}
 		}
@@ -1278,8 +1387,9 @@ void BabyDollApplication::BuildContentGameplay()
 		{
 			continue;
 		}
-		ContentVisual(*world, *root, item);
-		if (!item.visualAsset.empty())
+		// A Player Start's visualAsset is the player's character, not art for the marker.
+		if (item.kind != ContentKind::PlayerStart) { ContentVisual(*world, *root, item); }
+		if (!item.visualAsset.empty() && item.kind != ContentKind::PlayerStart)
 		{
 			for (auto* table : tables)
 			{
@@ -1347,6 +1457,7 @@ void BabyDollApplication::BuildContentGameplay()
 			link.width = item.interactionRadius;
 			link.cameraPosition = link.start + Vector3{0, 150, -300};
 			link.cameraTarget = (link.start + link.end) * 0.5f + Vector3{0, 60, 0};
+			link.cameraAlongPassage = true; // camera in line with the doorway, behind the side entered
 			traversal->links.push_back(link);
 		}
 		e.gameplay.push_back(binding);
@@ -1411,6 +1522,7 @@ bool BabyDollApplication::UseContentGameplay(int hand, int selectedIndex)
 		return false;
 	}
 	auto* selected = &contentScene->gameplay[target];
+	if(levelScenario)ScenarioEvent("interact",selected->item.designID);
 	if (levelScenario && UseScenarioInteraction(*selected)) { return true; }
 	if (selected->item.behavior == ContentBehavior::EvacuationMap)
 	{
@@ -1426,6 +1538,7 @@ bool BabyDollApplication::UseContentGameplay(int hand, int selectedIndex)
 		if (inventory->Take(selected->item.keyID, hand))
 		{
 			selected->acquired = true;
+			if(levelScenario)ScenarioEvent("pickup",selected->item.designID);
 			toast = "Picked up: " + selected->item.name;
 		}
 		else
@@ -1479,6 +1592,7 @@ void BabyDollApplication::StepContentGameplay(float dt)
 			continue;
 		}
 		const auto& item = binding.item;
+		if(!item.enabled)continue;
 		Transform transform = item.transform;
 		if (binding.destroyed) { transform.scale = {.00001f, .00001f, .00001f}; }
 		if (dt > 0.0f && (item.behavior == ContentBehavior::GlassTile || item.behavior == ContentBehavior::BreakablePot || item.behavior == ContentBehavior::CymbalToy))

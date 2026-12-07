@@ -1,0 +1,38 @@
+{
+	"rootObject": "679aa6d6-1f6e-4382-b93b-9e8f4c8925f6",
+	"objects": [{
+			"id": "679aa6d6-1f6e-4382-b93b-9e8f4c8925f6",
+			"name": "어려운 배선 (8칸 · 실수 2번)",
+			"children": ["70cae48d-ac8a-4389-b043-ee10c6ad63af"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "70cae48d-ac8a-4389-b043-ee10c6ad63af",
+			"name": "Wiring Puzzle",
+			"prefab": "Game/Content/BabyDoll/Prefabs/Wiring Puzzle.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "dc0bd6f2-ce8d-497a-a023-00a6e2063d8b",
+					"targetName": "Wiring Puzzle · 기능",
+					"component": "WiringPuzzleComponent",
+					"field": "puzzleCount",
+					"value": 8
+				}, {
+					"target": "dc0bd6f2-ce8d-497a-a023-00a6e2063d8b",
+					"targetName": "Wiring Puzzle · 기능",
+					"component": "WiringPuzzleComponent",
+					"field": "puzzleMistakes",
+					"value": 2
+				}]
+		}]
+}

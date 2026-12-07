@@ -22,9 +22,14 @@ public:
 		view.yaw = targetYaw = yaw; view.pitch = targetPitch = pitch;
 	}
 	float GetYaw() const { return view.yaw; }
+	/** Turns the view toward yaw over the normal look response, without a jump. */
+	void TurnTo(float yaw) { targetYaw = yaw; }
 	const Vector3& GetPosition() const { return position; }
 	float GetFov() const { return fov; }
 	float GetArmLength() const { return armLength; }
+	/** Mouse left alone while walking: after the delay, turn back behind the
+	    character and level the view (config.cameraRecenterDelay 0 = off). */
+	void Recenter(float bodyYaw, bool moving, bool looked, float deltaTime, const PrototypeConfig& config);
 	void BlendFixed(CameraComponent& camera, const std::optional<Vector3>& fixedPosition, const Vector3& target, float deltaTime, float fixedFov=65.0f, const GameplaySpace* space=nullptr, float framingHeight=0.0f);
 
 private:
@@ -41,4 +46,5 @@ private:
 	Vector3 fixedPosition;
 	EulerAngles fixedRotation;
 	float fixedFov=65.0f;
+	float lookIdle = 0.0f;
 };

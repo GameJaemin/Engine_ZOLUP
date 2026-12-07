@@ -1,0 +1,795 @@
+{
+	"rootObject": "cd448e76-a252-4f63-a769-d47189fe7feb",
+	"objects": [{
+			"id": "cd448e76-a252-4f63-a769-d47189fe7feb",
+			"name": "Player",
+			"folder": "Actors",
+			"children": ["961d056f-2736-44f4-8c3c-a0a118c7d960", "a89c3b93-7ed1-4799-b801-76349f580533"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "GameRigComponent",
+					"fields": {
+						"role": "player"
+					}
+				}, {
+					"type": "ThirdPersonCameraComponent",
+					"fields": {
+						"distance": 240.0,
+						"runningDistance": 280.0,
+						"shoulder": 5.0,
+						"aimHeight": 160.0,
+						"fov": 80.0,
+						"runningFov": 96.0,
+						"follow": 16.0,
+						"lookResponse": 35.0,
+						"pitchMin": -45.0,
+						"pitchMax": 65.0,
+						"collisionRadius": 18.0,
+						"ignoreThinObstacles": 30.0,
+						"hideCharacterDistance": 45.0,
+						"recenterDelay": 2.0,
+						"recenterSpeed": 2.0
+					}
+				}]
+		}, {
+			"id": "961d056f-2736-44f4-8c3c-a0a118c7d960",
+			"name": "Player local fill",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 138.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [0.82, 0.89, 1.0],
+						"intensity": 0.16,
+						"enabled": true,
+						"rangeCm": 180.0
+					}
+				}]
+		}, {
+			"id": "a89c3b93-7ed1-4799-b801-76349f580533",
+			"name": "Voxel teddy visual",
+			"children": ["4bfe5c2e-3ae7-4343-aea2-eaf8d7d2a5e4", "d0ad3de8-00dc-4ef5-b991-1b9757da92a6", "ec8f8dd0-1e32-47f4-99e8-ca874fb92a77", "d1ab81ea-4343-423d-9e3a-8688033b2def", "7ca0d434-f791-471a-9c1f-19548e9139c4", "55b46ead-f2d6-4d63-bcdc-0eab78334cd8", "1a9e09f1-3087-4ac1-889f-cab366d4bf68"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "VoxelDollComponent",
+					"fields": {
+						"body": "4bfe5c2e-3ae7-4343-aea2-eaf8d7d2a5e4",
+						"head": "d0ad3de8-00dc-4ef5-b991-1b9757da92a6",
+						"leftArm": "ec8f8dd0-1e32-47f4-99e8-ca874fb92a77",
+						"rightArm": "d1ab81ea-4343-423d-9e3a-8688033b2def",
+						"leftLeg": "7ca0d434-f791-471a-9c1f-19548e9139c4",
+						"rightLeg": "55b46ead-f2d6-4d63-bcdc-0eab78334cd8"
+					}
+				}]
+		}, {
+			"id": "4bfe5c2e-3ae7-4343-aea2-eaf8d7d2a5e4",
+			"name": "Voxel Body",
+			"children": ["84d9595c-86ab-492f-9733-0659438cefad"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 60.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "84d9595c-86ab-492f-9733-0659438cefad",
+			"name": "GameObject",
+			"children": ["098af08d-fbcb-41b7-98ce-52712101ebdb", "dc3feb1b-7d7a-4a44-8af1-efb3da58436f", "df51a08d-96db-4cef-bb91-b870fcaa2e2b", "4d7de004-6029-433f-872e-3376e6446360", "e1834278-2a06-4087-ae15-546f47e5dd7d", "7f70b549-df29-43db-b1fa-8454372072db"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "098af08d-fbcb-41b7-98ce-52712101ebdb",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/VoxelDoll/Body.gltf|#0"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "dc3feb1b-7d7a-4a44-8af1-efb3da58436f",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/VoxelDoll/Body.gltf|#1"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "df51a08d-96db-4cef-bb91-b870fcaa2e2b",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/VoxelDoll/Body.gltf|#2"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "4d7de004-6029-433f-872e-3376e6446360",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/VoxelDoll/Body.gltf|#3"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "e1834278-2a06-4087-ae15-546f47e5dd7d",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/VoxelDoll/Body.gltf|#4"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "7f70b549-df29-43db-b1fa-8454372072db",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/VoxelDoll/Body.gltf|#5"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "d0ad3de8-00dc-4ef5-b991-1b9757da92a6",
+			"name": "Voxel Head",
+			"children": ["bb28f409-ed2b-4b08-8c7e-85b7ae7953c5"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 92.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "bb28f409-ed2b-4b08-8c7e-85b7ae7953c5",
+			"name": "GameObject",
+			"children": ["e301020f-d146-4c4e-be11-399f533d860b", "7cc2ab77-9ed2-465a-9937-97019ac45697", "d26f52d8-f7d4-4aed-a6f7-ccb7f23155b5", "81f49620-fdac-4fc7-ac2c-3de1c89cbe1f", "3785cee3-1acc-41ef-ac2d-3fb106eb5187", "244eb45e-4b6f-4fd6-968a-1776d6702b4e"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "e301020f-d146-4c4e-be11-399f533d860b",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/VoxelDoll/Head.gltf|#0"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "7cc2ab77-9ed2-465a-9937-97019ac45697",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/VoxelDoll/Head.gltf|#1"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "d26f52d8-f7d4-4aed-a6f7-ccb7f23155b5",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/VoxelDoll/Head.gltf|#2"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "81f49620-fdac-4fc7-ac2c-3de1c89cbe1f",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/VoxelDoll/Head.gltf|#3"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "3785cee3-1acc-41ef-ac2d-3fb106eb5187",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/VoxelDoll/Head.gltf|#4"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "244eb45e-4b6f-4fd6-968a-1776d6702b4e",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/VoxelDoll/Head.gltf|#5"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "ec8f8dd0-1e32-47f4-99e8-ca874fb92a77",
+			"name": "Voxel LeftArm",
+			"children": ["0b9674d8-e260-49eb-8706-3ec5fbc043a8"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-31.0, 76.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "0b9674d8-e260-49eb-8706-3ec5fbc043a8",
+			"name": "GameObject",
+			"children": ["088943a3-ca65-4f42-ab1c-41088c8a62b3", "601e4bca-ef65-4ea8-ac99-a9319db8dff4"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "088943a3-ca65-4f42-ab1c-41088c8a62b3",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/VoxelDoll/LeftArm.gltf|#0"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "601e4bca-ef65-4ea8-ac99-a9319db8dff4",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/VoxelDoll/LeftArm.gltf|#1"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "d1ab81ea-4343-423d-9e3a-8688033b2def",
+			"name": "Voxel RightArm",
+			"children": ["d88ea596-3766-4032-b39a-9e2df6e7d480", "8db58e27-72bd-4573-a898-2cc00c3e12ff", "45ad45fa-69eb-46a8-9edc-454414ba0144"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [31.0, 76.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "d88ea596-3766-4032-b39a-9e2df6e7d480",
+			"name": "GameObject",
+			"children": ["eae15d80-9a2c-4246-918d-864178aeb1ba", "d60ef8f3-f5e5-487b-92cc-51d502c33b8d"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "eae15d80-9a2c-4246-918d-864178aeb1ba",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/VoxelDoll/RightArm.gltf|#0"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "d60ef8f3-f5e5-487b-92cc-51d502c33b8d",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/VoxelDoll/RightArm.gltf|#1"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "8db58e27-72bd-4573-a898-2cc00c3e12ff",
+			"name": "Carried brass key",
+			"children": ["458e08f6-7d7d-4392-8f81-0c3ccf06225e", "313f732a-4804-4216-aa2c-1732f697bdb6"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, -32.0, 12.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [0.001, 0.001, 0.001]
+					}
+				}]
+		}, {
+			"id": "458e08f6-7d7d-4392-8f81-0c3ccf06225e",
+			"name": "Held brass shaft",
+			"children": ["1124d624-bcd1-44c9-bf56-a5ae5ac65afa"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [0.08, 0.35, 0.08]
+					}
+				}]
+		}, {
+			"id": "1124d624-bcd1-44c9-bf56-a5ae5ac65afa",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"material": {
+							"path": "Game/Content/BabyDoll/Materials/Rig/BrassKey.material.json"
+						}
+					}
+				}]
+		}, {
+			"id": "313f732a-4804-4216-aa2c-1732f697bdb6",
+			"name": "Held brass head",
+			"children": ["c9df3125-28d0-4c2c-b135-ff30488bc28e"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 24.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [0.25, 0.2, 0.08]
+					}
+				}]
+		}, {
+			"id": "c9df3125-28d0-4c2c-b135-ff30488bc28e",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"material": {
+							"path": "Game/Content/BabyDoll/Materials/Rig/BrassKey.material.json"
+						}
+					}
+				}]
+		}, {
+			"id": "45ad45fa-69eb-46a8-9edc-454414ba0144",
+			"name": "Carried silver key",
+			"children": ["94284bd5-013b-4709-90f4-1a36b0a17779", "0d50abf4-61c2-462b-b0c9-080baa5f21ad"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, -32.0, 12.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [0.001, 0.001, 0.001]
+					}
+				}]
+		}, {
+			"id": "94284bd5-013b-4709-90f4-1a36b0a17779",
+			"name": "Held silver shaft",
+			"children": ["86016c6c-0f05-47bc-b1b7-de50b2b37e32"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [0.08, 0.35, 0.08]
+					}
+				}]
+		}, {
+			"id": "86016c6c-0f05-47bc-b1b7-de50b2b37e32",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"material": {
+							"path": "Game/Content/BabyDoll/Materials/Rig/SilverKey.material.json"
+						}
+					}
+				}]
+		}, {
+			"id": "0d50abf4-61c2-462b-b0c9-080baa5f21ad",
+			"name": "Held silver head",
+			"children": ["9fd4158f-9d68-4a62-abf6-dcc3a254c1fc"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 24.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [0.25, 0.2, 0.08]
+					}
+				}]
+		}, {
+			"id": "9fd4158f-9d68-4a62-abf6-dcc3a254c1fc",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"material": {
+							"path": "Game/Content/BabyDoll/Materials/Rig/SilverKey.material.json"
+						}
+					}
+				}]
+		}, {
+			"id": "7ca0d434-f791-471a-9c1f-19548e9139c4",
+			"name": "Voxel LeftLeg",
+			"children": ["494f192c-29ad-4923-96a0-6f53dfe5f0ab"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-13.0, 28.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "494f192c-29ad-4923-96a0-6f53dfe5f0ab",
+			"name": "GameObject",
+			"children": ["01d17c1c-dc6f-48ed-b3e9-aa05b04f2e2b", "1c13b89a-0e61-47d2-ab9f-211d309cf762"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "01d17c1c-dc6f-48ed-b3e9-aa05b04f2e2b",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/VoxelDoll/LeftLeg.gltf|#0"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "1c13b89a-0e61-47d2-ab9f-211d309cf762",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/VoxelDoll/LeftLeg.gltf|#1"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "55b46ead-f2d6-4d63-bcdc-0eab78334cd8",
+			"name": "Voxel RightLeg",
+			"children": ["e8007d8a-92ce-49ea-99ff-01b9d1e0cd0c"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [13.0, 28.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "e8007d8a-92ce-49ea-99ff-01b9d1e0cd0c",
+			"name": "GameObject",
+			"children": ["507e5832-a01f-4a0a-a7d4-d79b514c3846", "0b52e815-9626-491b-8ff1-fc33ca60ad64"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "507e5832-a01f-4a0a-a7d4-d79b514c3846",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/VoxelDoll/RightLeg.gltf|#0"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "0b52e815-9626-491b-8ff1-fc33ca60ad64",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/VoxelDoll/RightLeg.gltf|#1"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "1a9e09f1-3087-4ac1-889f-cab366d4bf68",
+			"name": "Chick assist cap",
+			"children": ["ec4706f8-2d60-4b08-ac14-4e43390c5357"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 145.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [0.00001, 0.00001, 0.00001]
+					}
+				}]
+		}, {
+			"id": "ec4706f8-2d60-4b08-ac14-4e43390c5357",
+			"name": "GameObject",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"material": {
+							"path": "Game/Content/BabyDoll/Materials/Rig/ChickCap.material.json"
+						}
+					}
+				}]
+		}]
+}

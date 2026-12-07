@@ -100,21 +100,18 @@ struct LevelScenarioGuideTests final : IApplication {
             "new player is guided to the open curtain");
       s.chapter = 2;
       a.player->Teleport(s.Find("b1.start")->transform.position);
-      check(a.CurrentScenarioGoal().id == "cargo.reader",
-            "B1 arrival first explains unpowered elevator requirements");
-      s.flags["cargo.inspected"] = true;
       check(a.CurrentScenarioGoal().id == "belt.top",
-            "after elevator inspection guide leads to descending belt");
+            "B1 arrival leads straight to the descending belt (cargo reader optional)");
       a.player->Teleport(s.Find("b1.landing")->transform.position);
       check(a.CurrentScenarioGoal().id == "L2:datzrwb2mqkru",
             "lower arrival teaches player-only route to control room");
       s.flags["control.visited"] = true;
-      check(a.CurrentScenarioGoal().id == "shutter.panel",
-            "control room teaches security panel before power route");
-      s.flags["security.learned"] = true;
-      s.flags["control.secured"] = true;
+      check(a.CurrentScenarioGoal().id != "shutter.panel",
+            "security panel lesson is optional before the power route");
+      a.player->Teleport(s.Find("L2:connector")->transform.position);
       check(a.CurrentScenarioGoal().id == "L2:connector",
-            "after control lesson guide leads to connector pickup");
+            "power room guides to connector pickup");
+      a.player->Teleport(s.Find("b1.landing")->transform.position);
       auto *connector = a.ScenarioBinding("L2:connector");
       connector->acquired = true;
       a.inventory->Take(102, 1);

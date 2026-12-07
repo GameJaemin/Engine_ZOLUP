@@ -100,14 +100,14 @@ def apply_lv01_playability(data):
    # Source tutorial overlaps the next display; keep its size, clear both exits.
    root['components'][0]['fields']['position']=[-315,45,500]
   if key=='L1:lv6spsc3lkr2a':
-   f['mechanismSeconds']=30 # design leaves duration open; editable per placement
+   f['mechanismSeconds']=8 # design: 1F chick lure 8s; editable per placement
   if key=='hall.route':root['components'][0]['fields']['position']=[-330,0,-120]
   if key=='L1:lv629be2u66mr':
    # Open a capsule-width aisle between the solid case and the northern tables.
    root['components'][0]['fields']['position']=[200,90,330]
-  if key=='TRG01_04':f['triggerActions']=f['triggerActions'].replace('move|radio.target\nshot|radio.target|8|Stitch ignores you and strikes the radio','move|radio.target|8|Stitch ignores you and strikes the radio')
+  if key=='TRG01_04':f['triggerActions']=f['triggerActions'].replace('move|radio.target\nshot|radio.target|8|스티치가 당신을 지나쳐 라디오를 내려친다','move|radio.target|8|스티치가 당신을 지나쳐 라디오를 내려친다')
   if key=='TRG01_11':f['triggerCondition']='monsterInside:staff.room,!playerInside:staff.room'
-  if key=='TRG01_10':f['triggerActions']='say|The chick takes priority over footsteps\nobjective|Leave the staff room and close the shop-side door once Stitch enters'
+  if key=='TRG01_10':f['triggerActions']='say|병아리 소리가 발소리보다 먼저 스티치를 끈다\nobjective|Leave the staff room and close the shop-side door once Stitch enters'
   if key in ('glass.first.b','glass.repeat'):root['components'][0]['fields']['position']=[25,0,355]
   if key=='TRG01_05':f['halfExtents'][0]=210 # cover both toilet door approaches
   if key=='TRG01_08':
@@ -184,7 +184,7 @@ def import_map(filename,level):
    if o.get('key')=='임시 직원 카드':r='card1';behavior=10
    if o.get('act')=='card':r='card2'
    if o.get('key')=='커넥터':r='connector';behavior=2
-   add(key,o['name'],xyz,(w,height,h),behavior=behavior,role=r,collision=bool(o.get('blockP',False)),keyID=102 if r=='connector' else 101,triggerActions=o.get('text',o.get('readText','')),hidingUses=o.get('hideLife',1),interactionRadius=max(100,o.get('entryRange',70)+max(w,h)/2),mechanismSeconds=10 if r=='doll' else 13.2,mechanismRadius=2000 if r=='doll' else 1900,breakable=o.get('breakable',False),hidePoint=[0,-height/2,0],exitPoint=[0,-height/2,h/2+42],entryPoint=[0,-height/2,h/2+42],color=[.55,.38,.24] if o.get('hide') else [.4,.43,.48])
+   add(key,o['name'],xyz,(w,height,h),behavior=behavior,role=r,collision=bool(o.get('blockP',False)),keyID=102 if r=='connector' else 101,triggerActions=o.get('text',o.get('readText','')),hidingUses=o.get('hideLife',1),interactionRadius=max(100,o.get('entryRange',70)+max(w,h)/2),mechanismSeconds=9 if r=='doll' else 13.2,mechanismRadius=1700 if r=='doll' else 1900,breakable=o.get('breakable',False),hidePoint=[0,-height/2,0],exitPoint=[0,-height/2,h/2+42],entryPoint=[0,-height/2,h/2+42],color=[.55,.38,.24] if o.get('hide') else [.4,.43,.48])
    if o.get('rot'):
     a=math.radians(o['rot'])/2;entries[key]['components'][0]['fields']['rotation']=[0,math.sin(a),0,math.cos(a)]
    if o.get('lure'):
@@ -226,26 +226,26 @@ def build():
  # Common area markers at floor height (room marker center y is intentionally floor).
  def P(x,y):return pos(x,y)
  def B(x,y,fl='L'):return pos(x,y,2,fl)
- trigger('TRG01_01',P(500,1200),(400,300,300),'start','stage|1\nshot|player.start|9|The abandoned doll awakens. Follow the pink curtain.\ncheckpoint')
- trigger('TRG01_02',P(850,1150),(280,300,280),'enter','stage|2\nflag|radio.static|1\nsay|Radio: static...\nobjective|Follow the radio into the main hall')
- trigger('TRG01_03',P(1290,750),(1180,300,480),'enter','stage|3\nflag|radio.broadcast|1\nsay|Welcome to the Happy Birthday doll museum\nobjective|Read the pamphlet at the reception desk')
- trigger('TRG01_04',P(1300,800),(100,100,100),'readClose','stage|4\nspawn|monster.1\nshot|monster.1|3|The glass elevator descends\nmove|radio.target\nshot|radio.target|8|Stitch ignores you and strikes the radio\nattack|radio.target\nflag|radio.attack|1\nobjective|Go to the toilets','pamphlet')
+ trigger('TRG01_01',P(500,1200),(400,300,300),'start','stage|1\nshot|player.start|9|버려진 인형이 깨어난다. 분홍 커튼을 따라가자.\ncheckpoint')
+ trigger('TRG01_02',P(850,1150),(280,300,280),'enter','stage|2\nflag|radio.static|1\nsay|라디오: 지지직...\nobjective|Follow the radio into the main hall')
+ trigger('TRG01_03',P(1290,750),(1180,300,480),'enter','stage|3\nflag|radio.broadcast|1\nsay|해피 버스데이 인형 박물관에 오신 것을 환영합니다\nobjective|Read the pamphlet at the reception desk')
+ trigger('TRG01_04',P(1300,800),(100,100,100),'readClose','stage|4\nspawn|monster.1\nshot|monster.1|3|유리 엘리베이터가 내려온다\nmove|radio.target\nshot|radio.target|8|스티치가 당신을 지나쳐 라디오를 내려친다\nattack|radio.target\nflag|radio.attack|1\nobjective|Go to the toilets','pamphlet')
  add('radio.target','Reception radio',P(1465,990),(45,40,35),role='radioProp')
  trigger('TRG01_05',P(850,612),(290,300,210),'enter','stage|5\nbreak|radio.target\nflag|radio.attack|0\nflag|toilet.chase|1\nheart|max\nflag|chase|1\nobjective|Open a toilet door and escape through the cabinet',condition='radio.attack')
  trigger('toilet.arrival',P(850,350),(290,300,280),'enter','stage|6\nflag|toilet.visited|1\nheart|normal',once=False)
- trigger('TRG01_06',P(850,350),(290,300,280),'close','flag|radio.attack|0\nbreak|radio.target\nroar\npatrol|hall.route\nsay|A roar... then silence','toilets','monster.active,!chasing')
- trigger('TRG01_07',P(850,350),(290,300,280),'close','say|Ten knocks. Escape through the cleaning cabinet!','toilets','monster.active,chasing')
- trigger('TRG01_08',P(1345,350),(90,300,300),'enter','stage|10\nflag|glass.breached|1\nmove|barricade.approach\nshot|barricade|2|Stitch smashes the furniture barricade\nbreak|barricade\nmove|break.table.approach\nbreak|break.table\nshot|break.table|2|The table is destroyed\npatrol|exhibit.route\ncheckpoint',condition='monster.active,!glass.breached')
+ trigger('TRG01_06',P(850,350),(290,300,280),'close','flag|radio.attack|0\nbreak|radio.target\nroar\npatrol|hall.route\nsay|포효... 그리고 정적','toilets','monster.active,!chasing')
+ trigger('TRG01_07',P(850,350),(290,300,280),'close','say|열 번의 노크. 청소 캐비닛으로 탈출하자!','toilets','monster.active,chasing')
+ trigger('TRG01_08',P(1345,350),(90,300,300),'enter','stage|10\nflag|glass.breached|1\nmove|barricade.approach\nshot|barricade|2|스티치가 가구 바리케이드를 부순다\nbreak|barricade\nmove|break.table.approach\nbreak|break.table\nshot|break.table|2|테이블이 부서졌다\npatrol|exhibit.route\ncheckpoint',condition='monster.active,!glass.breached')
  trigger('glass.repeat',P(1475,395),(170,300,90),'enter','noise|glass.repeat|1500',condition='glass.breached',once=False)
  trigger('glass.repeat.a',P(1345,315),(90,300,90),'enter','noise|glass.repeat.a|1500',condition='glass.breached',once=False)
  trigger('TRG01_09',P(2250,400),(280,300,380),'enter','stage|12\npatrol|hall.route,shop.route,exhibit.route\nobjective|Find the staff room and lure toy')
  trigger('TRG01_13',P(2000,750),(190,300,1090),'enter','stage|14\npatrol|hall.route,shop.route,exhibit.route',condition='glass.breached')
  trigger('TRG01_10',P(2000,790),(40,40,40),'signal','say|The chick calls Stitch away from the player','lure1',once=False)
  trigger('TRG01_11',P(2450,800),(280,300,380),'close','stage|15\nflag|staff.trapped|1\nobjective|Use the temporary staff card at the stair door','staff.door','monsterInside:staff.room')
- trigger('TRG01_12',P(2200,1200),(150,300,180),'enter','stage|16\nshot|stairs.door|2|Down the only exit to B1F\nchapter|2\ncheckpoint',condition='stairs.unlocked')
+ trigger('TRG01_12',P(2200,1200),(150,300,180),'enter','stage|16\nshot|stairs.door|2|유일한 출구인 지하 1층으로\nchapter|2\ncheckpoint',condition='stairs.unlocked')
  for id,x,y in [('hall.route',1300,850),('shop.route',2000,950),('exhibit.route',1600,300),('barricade.approach',1145,585),('break.table.approach',1145,380)]:add(id,id,P(x,y),(20,20,20),role='marker')
  # B1F events. Interactive mechanism handlers emit these signals after validating conditions.
- for id,target,actions in [('TRG02_01','power','stage|11\nflag|power|1\nobjective|Find the master card in the security room\ncheckpoint'),('TRG02_02','doll','say|The sound doll calls Stitch'),('TRG02_03','radio','say|Five crackles, then a loud radio lure'),('TRG02_04','confined','stage|14\nflag|confined|1\nobjective|Operate the generator while Stitch is delayed\ncheckpoint'),('TRG02_05','generator.done','stage|16\nflag|elevator.power|1\nshot|generator|2.3|The generator reaches full speed\nshot|cargo.reader|4.8|Power reaches the cargo elevator and card reader\nobjective|Return to control and reverse the belt\ncheckpoint'),('TRG02_06','belt.done','stage|17\nflag|belt.up|1\nobjective|Board the ascending belt from the doll warehouse\ncheckpoint'),('TRG02_11','belt.alarm','say|Three mistakes! The red control alarm calls Stitch'),('TRG02_07','belt.warning','stage|19\nsay|Another red warning light switches on'),('TRG02_08','belt.monster','stage|20\nsay|Stitch boards the belt behind you!'),('TRG02_09','cargo','stage|21\nshot|cargo.reader|2|The master card is accepted\nshot|cargo.door|2.4|The elevator door closes on Stitch\nflag|head.severed|1\nshot|cargo.head|2.6|The head falls inside. Stuffing spills from the seam\nstage|22\nshot|cargo.head|3|The elevator descends deeper underground\nflag|ending|1'),('TRG02_10','arrival','stage|23\nflag|ending.lights.1|1\nshot|ending.1|2|One creature stands in the dark\nflag|ending.lights.2|1\nshot|ending.2|3|Lights reveal rows of creatures\nflag|ending.lights.3|1\nshot|ending.3|4|The warehouse is full of them\nclear')]:
+ for id,target,actions in [('TRG02_01','power','stage|11\nflag|power|1\nobjective|Find the master card in the security room\ncheckpoint'),('TRG02_02','doll','say|소리 인형이 스티치를 부른다'),('TRG02_03','radio','say|다섯 번 지직거린 뒤 큰 라디오 소리가 스티치를 유인한다'),('TRG02_04','confined','stage|14\nflag|confined|1\nobjective|Operate the generator while Stitch is delayed\ncheckpoint'),('TRG02_05','generator.done','stage|16\nflag|elevator.power|1\nshot|generator|2.3|발전기가 최대 출력에 도달했다\nshot|cargo.reader|4.8|화물 엘리베이터와 카드 리더기에 전원이 들어왔다\nobjective|Return to control and reverse the belt\ncheckpoint'),('TRG02_06','belt.done','stage|17\nflag|belt.up|1\nobjective|Board the ascending belt from the doll warehouse\ncheckpoint'),('TRG02_11','belt.alarm','say|세 번 실수! 제어실의 붉은 경보가 스티치를 부른다'),('TRG02_07','belt.warning','stage|19\nsay|붉은 경고등이 하나 더 켜졌다'),('TRG02_08','belt.monster','stage|20\nsay|스티치가 뒤따라 벨트에 올라탔다!'),('TRG02_09','cargo','stage|21\nshot|cargo.reader|2|마스터 카드가 인식되었다\nshot|cargo.door|2.4|엘리베이터 문이 스티치를 덮치며 닫힌다\nflag|head.severed|1\nshot|cargo.head|2.6|머리가 안으로 떨어지고 솔기에서 솜이 쏟아진다\nstage|22\nshot|cargo.head|3|엘리베이터가 더 깊은 지하로 내려간다\nflag|ending|1'),('TRG02_10','arrival','stage|23\nflag|ending.lights.1|1\nshot|ending.1|2|어둠 속에 크리처 하나가 서 있다\nflag|ending.lights.2|1\nshot|ending.2|3|불이 켜지자 줄지어 선 크리처들이 드러난다\nflag|ending.lights.3|1\nshot|ending.3|4|창고는 그것들로 가득하다\nclear')]:
   trigger(id,B(-450,-1000),(30,30,30),'signal',actions,target,once=id not in ('TRG02_02','TRG02_03','TRG02_07','TRG02_11'))
  for id,x,y,fl in [('b1.start',250,640,'U'),('belt.start',-1010,410,'U'),('belt.finish',-1010,-1180,'L'),('b1.landing',-805,-1150,'L'),('b1.top',-830,410,'U'),('b1.hall',0,-450,'L'),('cargo.head',-650,750,'U')]:add(id,id,B(x,y,fl),(30,30,30),role='marker')
  # Upper corridor view through glass; native 3D height replaces the HTML layer toggle.
@@ -297,6 +297,8 @@ def build():
  trigger_preview_assets();install_trigger_authoring(data)
  from InstallHidingAuthoring import apply as install_hiding_authoring, assets as hiding_preview_assets
  hiding_preview_assets();install_hiding_authoring(data)
+ from InstallContentAuthoring import apply as install_content_authoring
+ install_content_authoring(data)
  MAP.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
  (CONTENT/'ImportReport.json').write_text(json.dumps(dict(version=1,sourceCoordinates='cm; HTML Y -> -Z',floorHeights=[-1800,-1280,-640,0],objects=len(data['objects']),placements=sum(any(c['type']=='PrototypePlacementComponent' for c in o['components']) for o in data['objects']),unresolvedArt='All Art (replaceable) children are placeholders; visualAsset is the supported model/prefab replacement slot.'),ensure_ascii=False,indent=2),encoding='utf-8')
  print('Imported placements',len(entries),'native objects',len(objects))

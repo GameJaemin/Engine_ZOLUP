@@ -64,7 +64,21 @@ void OrbitCameraComponent::Look(float mouseX, float mouseY, float deltaTime, con
 void OrbitCameraComponent::LookDegrees(float yawDegrees, float pitchDegrees, float deltaTime, const PrototypeConfig& config)
 {
 	targetYaw = std::remainder(targetYaw + yawDegrees, 360.0f);
-	targetPitch = std::clamp(targetPitch + pitchDegrees, -45.0f, 65.0f);
+	targetPitch = std::clamp(targetPitch + pitchDegrees, config.cameraPitchMin, config.cameraPitchMax);
+	view.yaw = PrototypeMath::ApproachAngle(view.yaw, targetYaw, PrototypeMath::Response(config.cameraLookResponse, deltaTime));
+	view.pitch += (targetPitch - view.pitch) * PrototypeMath::Response(config.cameraLookResponse, deltaTime);
+}
+
+void OrbitCameraComponent::Recenter(float bodyYaw, bool moving, bool looked, float deltaTime, const PrototypeConfig& config)
+{
+	if (looked || config.cameraRecenterDelay <= 0.0f) { lookIdle = 0.0f; return; }
+	lookIdle += deltaTime;
+	if (!moving || lookIdle < config.cameraRecenterDelay) { return; }
+	const float turn = PrototypeMath::Response(config.cameraRecenterSpeed, deltaTime);
+	// Only when walking roughly away from the camera: turning toward a sideways
+	// walk would also turn the walk (movement follows the view) into a circle.
+	if (std::abs(std::remainder(bodyYaw - targetYaw, 360.0f)) < 60.0f) { targetYaw = PrototypeMath::ApproachAngle(targetYaw, bodyYaw, turn); }
+	targetPitch += (std::clamp(12.0f, config.cameraPitchMin, config.cameraPitchMax) - targetPitch) * turn;
 	view.yaw = PrototypeMath::ApproachAngle(view.yaw, targetYaw, PrototypeMath::Response(config.cameraLookResponse, deltaTime));
 	view.pitch += (targetPitch - view.pitch) * PrototypeMath::Response(config.cameraLookResponse, deltaTime);
 }
@@ -84,13 +98,13 @@ void OrbitCameraComponent::Present(CameraComponent& camera, const Vector3& targe
 	runTarget = runTarget * runTarget * (3.0f - 2.0f * runTarget);
 	runBlend += (runTarget - runBlend) * PrototypeMath::Response(6.0f, deltaTime);
 	const Vector3 shoulderDirection = PrototypeMath::Direction(view.yaw + 90.0f);
-	const float shoulderLength = inspect ? 0.0f : space.CameraDistance(pivot, shoulderDirection, config.cameraShoulder, 18.0f);
+	const float shoulderLength = inspect ? 0.0f : space.CameraDistance(pivot, shoulderDirection, config.cameraShoulder, config.cameraCollisionRadius, std::nullopt, config.cameraIgnoreThinObstacles);
 	const Vector3 shoulder = shoulderDirection * shoulderLength;
 	const Vector3 origin = pivot + shoulder;
 	const float desiredLength = inspect ? 780.0f : config.cameraDistance + (config.runningCameraDistance - config.cameraDistance) * runBlend;
-	float available = space.CameraDistance(origin, backward, desiredLength, 18.0f);
+	float available = space.CameraDistance(origin, backward, desiredLength, config.cameraCollisionRadius, std::nullopt, config.cameraIgnoreThinObstacles);
 	// 바닥도 카메라 구체 반경만큼 여유를 둔다.
-	if (backward.y < -0.0001f) { available = (std::min)(available, (origin.y - 20.0f) / -backward.y); }
+	if (backward.y < -0.0001f) { available = (std::min)(available, (origin.y - (config.cameraCollisionRadius + 2.0f)) / -backward.y); }
 	available = (std::max)(0.0f, available);
 	armLength = available < armLength ? available : armLength + (available - armLength) * PrototypeMath::Response(5.0f, deltaTime);
 	position = origin + backward * armLength;

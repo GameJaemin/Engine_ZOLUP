@@ -1,0 +1,38 @@
+{
+	"rootObject": "01b818bc-f8bc-4eb7-9069-b71d9e7c134f",
+	"objects": [{
+			"id": "01b818bc-f8bc-4eb7-9069-b71d9e7c134f",
+			"name": "바닥 200",
+			"children": ["5b19ee5a-530a-4ed7-84cb-41712f5d1d09"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "5b19ee5a-530a-4ed7-84cb-41712f5d1d09",
+			"name": "Floor",
+			"prefab": "Game/Content/BabyDoll/Prefabs/Floor.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "9c0c1f95-6e6b-40f2-abdc-a20bf9a2b715",
+					"targetName": "Floor",
+					"component": "GroundContentComponent",
+					"field": "halfExtents",
+					"value": [100.0, 10.0, 100.0]
+				}, {
+					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
+					"targetName": "Art (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [2.0000002, 0.2, 2.0]
+				}]
+		}]
+}

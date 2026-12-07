@@ -75,8 +75,16 @@ bool ValidateContentDocument(const ContentDocument& doc, std::string& error, boo
 	std::set<std::string> ids, sources;
 	int exits = 0;
 	int players = 0, monsters = 0;
+	std::string playerNames, monsterNames;
 	for (const auto& i : doc.items)
 	{
+		if(i.reusableDevice && (i.puzzleCount<1||i.puzzleCount>16||i.puzzleMistakes<1||i.puzzleMistakes>9||
+			!Finite(i.puzzleMarkerSpeed)||i.puzzleMarkerSpeed<=0||!Finite(i.puzzleTrackRadius)||i.puzzleTrackRadius<=0||i.puzzleTrackRadius>1||
+			!Finite(i.puzzleTrackGain)||i.puzzleTrackGain<=0||!Finite(i.puzzleTrackLoss)||i.puzzleTrackLoss<0||
+			!Finite(i.puzzleWindow)||i.puzzleWindow<=0||!Finite(i.puzzleWindowBonus)||i.puzzleWindowBonus<0||i.puzzleWindow+i.puzzleWindowBonus>1||
+			!Finite(i.puzzleBallX)||i.puzzleBallX<=0||!Finite(i.puzzleBallY)||i.puzzleBallY<=0||!Finite(i.alarmSeconds)||i.alarmSeconds<0)) {
+			error="Invalid reusable puzzle values: "+i.name;return false;
+		}
 		if (doc.independent && (i.kind == ContentKind::Existing || !i.source.empty() || !i.templateSource.empty()))
 		{
 			error = "Independent maps cannot reference a Gallery placement: " + i.name;
@@ -116,6 +124,7 @@ bool ValidateContentDocument(const ContentDocument& doc, std::string& error, boo
 			return false;
 		}
 		if(i.hidingExitMask<0||i.hidingExitMask>15){error="Invalid hiding exit mask: "+i.name;return false;}
+		if(!(i.hidingCameraHeight>=0&&i.hidingCameraHeight<=1000&&i.hidingAimHeight>=0&&i.hidingAimHeight<=1000&&i.hidingCameraDistance>=10&&i.hidingCameraDistance<=2000&&i.hidingCameraFov>=10&&i.hidingCameraFov<=120)){error="Invalid hiding camera: "+i.name;return false;}
 		const float q = t.rotation.x * t.rotation.x + t.rotation.y * t.rotation.y + t.rotation.z * t.rotation.z + t.rotation.w * t.rotation.w;
 		if (i.id.empty() || i.id.size() > 256 || !ids.insert(i.id).second || i.name.size() > 512 || i.asset.size() > 2048 || static_cast<int>(i.kind) < 0 || static_cast<int>(i.kind) > static_cast<int>(ContentKind::Exit) || !Finite(t.position) || !Finite(t.scale) || t.scale.x < 0.001f || t.scale.y < 0.001f || t.scale.z < 0.001f || !std::isfinite(q) || std::abs(q - 1.0f) > 0.001f || !Finite(i.groundRise) || !Finite(i.color) || i.color.x < 0 || i.color.y < 0 || i.color.z < 0 || !Finite(i.halfExtents) || i.halfExtents.x <= 0 || i.halfExtents.y <= 0 || i.halfExtents.z <= 0 || !Finite(i.respawnOffset) || !Finite(i.intensity) || i.intensity < 0 || i.intensity > 20 || !Finite(i.range) || i.range <= 0 || !Finite(i.cone) || i.cone <= 0 || i.cone > 90 || !Finite(i.volume) || i.volume < 0 || i.volume > 1 || !Finite(i.minDistance) || i.minDistance <= 0 || !Finite(i.maxDistance) || i.maxDistance <= i.minDistance || !Finite(i.darkRadius) || i.darkRadius < 50 || i.darkRadius > 5000 || !Finite(i.flickerTime) || i.flickerTime < 0.05f || i.flickerTime > 5 || i.order < 0 || i.order > 4095 || !Relative(i.asset) || i.templateSource.size() > 512 || (!i.templateSource.empty() && !i.source.empty()) || (!i.source.empty() && !sources.insert(i.source).second))
 		{
@@ -125,15 +134,22 @@ bool ValidateContentDocument(const ContentDocument& doc, std::string& error, boo
 		if (i.enabled && i.kind == ContentKind::PlayerStart)
 		{
 			++players;
+			playerNames += (playerNames.empty() ? "" : ", ") + i.name;
 		}
 		if (i.enabled && i.kind == ContentKind::MonsterStart)
 		{
 			++monsters;
+			monsterNames += (monsterNames.empty() ? "" : ", ") + i.name;
 		}
 	}
-	if (players > 1 || monsters > (floorMonsters ? 2 : 1))
+	if (players > 1)
 	{
-		error = "The scene allows at most one enabled player start and monster start.";
+		error = "Only one Player Start may be enabled; enabled now: " + playerNames + ". Disable or delete the others.";
+		return false;
+	}
+	if (monsters > (floorMonsters ? 2 : 1))
+	{
+		error = "Too many enabled Monster Starts: " + monsterNames + ". Disable or delete the extra ones.";
 		return false;
 	}
 	error.clear();
@@ -194,6 +210,15 @@ std::string EncodeContentDocument(const ContentDocument& doc)
 		}
 		if (i.behavior != ContentBehavior::None)
 		{
+			if(!i.ownerRoom.empty())str("ownerRoom",i.ownerRoom);
+			if(!i.unlockCondition.empty())str("unlockCondition",i.unlockCondition);
+			if(!i.monitoredShutter.empty())str("monitoredShutter",i.monitoredShutter);
+			if(i.shutterBreakSeconds>0)number("shutterBreakSeconds",i.shutterBreakSeconds);
+			if(i.generatorShutterBreakSeconds>0)number("generatorShutterBreakSeconds",i.generatorShutterBreakSeconds);
+			if(i.reusableDevice) {
+				boolean("reusableDevice",true);str("activationCondition",i.activationCondition);str("completionFlag",i.completionFlag);str("successSignal",i.successSignal);str("failureSignal",i.failureSignal);
+				number("puzzleCount",float(i.puzzleCount));number("puzzleMistakes",float(i.puzzleMistakes));number("puzzleMarkerSpeed",i.puzzleMarkerSpeed);number("puzzleTrackRadius",i.puzzleTrackRadius);number("puzzleTrackGain",i.puzzleTrackGain);number("puzzleTrackLoss",i.puzzleTrackLoss);number("puzzleWindow",i.puzzleWindow);number("puzzleWindowBonus",i.puzzleWindowBonus);number("puzzleBallX",i.puzzleBallX);number("puzzleBallY",i.puzzleBallY);number("alarmSeconds",i.alarmSeconds);
+			}
 			w.Key("behavior");
 			w.Int(static_cast<int>(i.behavior));
 			vec("collisionOffset", i.collisionOffset);
@@ -212,6 +237,7 @@ std::string EncodeContentDocument(const ContentDocument& doc)
 			w.Int(i.hidingUses);
 			w.Key("hidingExitMask"); w.Int(i.hidingExitMask);
 			w.Key("hidingEntrySideOnly"); w.Bool(i.hidingEntrySideOnly);
+			w.Key("hidingCamera"); w.StartArray(); for (float v : {i.hidingCameraHeight, i.hidingAimHeight, i.hidingCameraDistance, i.hidingCameraFov}) w.Double(v); w.EndArray();
 			w.Key("passageKind");
 			w.Int(i.passageKind);
 			boolean("initiallyLocked", i.initiallyLocked);

@@ -11,7 +11,8 @@ enum class Status {
   NeedTrap,
   NeedGenerator,
   NeedReverse,
-  Done
+  Done,
+  NeedCondition
 };
 inline Status Evaluate(const LevelScenario &s, const std::string &role) {
   const bool power = s.Flag("power"), card = s.Flag("card2"),
@@ -24,8 +25,7 @@ inline Status Evaluate(const LevelScenario &s, const std::string &role) {
   if (role == "generator")
     return generator ? Status::Done
            : !power  ? Status::NeedPower
-           : !trap   ? Status::NeedTrap
-                     : Status::Ready;
+                     : Status::Ready; // confining first is advised, not required
   if (role == "convpanel")
     return reverse      ? Status::Done
            : !power     ? Status::NeedPower
@@ -41,10 +41,14 @@ inline Status Evaluate(const LevelScenario &s, const std::string &role) {
   if (role == "beltUp")
     return reverse ? Status::Ready : Status::NeedReverse;
   if (role == "secpanel")
-    return !s.Flag("control.secured") || card && !trap ? Status::Ready
-                                                       : Status::Optional;
+    return card && !trap ? Status::Ready : Status::Optional; // lesson is optional
   if (role == "radio" || role == "doll")
     return power && card && !trap ? Status::Ready : Status::Optional;
   return Status::Optional;
+}
+inline Status Evaluate(const LevelScenario& s,const ContentItem& item,bool requirementsMet) {
+  if(!item.reusableDevice)return Evaluate(s,item.role);
+  if(!item.completionFlag.empty()&&s.Flag(item.completionFlag))return Status::Done;
+  return requirementsMet?Status::Ready:Status::NeedCondition;
 }
 } // namespace ScenarioInteraction

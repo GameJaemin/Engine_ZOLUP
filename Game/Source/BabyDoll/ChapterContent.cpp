@@ -92,7 +92,7 @@ void BabyDollApplication::TeleportForTest(const Vector3& position)
 	traversal->Reset(config.hangDuration); player->Reset(position); previousPlayerPosition=position; previousPlayerYaw=0.0f;
 	if (doll) { doll->Reset(position); }
 	playerActionRemaining = 0;
-	orbit->Reset(position+Vector3{0.0f,160.0f,0.0f},0.0f,config);
+	orbit->Reset(position+Vector3{0.0f,config.cameraAimHeight,0.0f},0.0f,config);
 	inspect=paused=false; SetCaptured(true);
 }
 

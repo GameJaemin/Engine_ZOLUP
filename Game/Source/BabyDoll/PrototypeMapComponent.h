@@ -10,6 +10,8 @@
 class BabyDollApplication;
 class Engine;
 class PrototypeMapComponent;
+class World;
+std::optional<float> FindMapRule(const World& world,std::string_view key);
 
 namespace PrototypeMap
 {
@@ -19,11 +21,27 @@ inline std::optional<BabyDollOnlineLaunch> onlineLaunch;
 } // namespace PrototypeMap
 
 // Normal, serialized editor component. TransformComponent owns the placement pose.
-class PrototypePlacementComponent final : public Component
+class PrototypePlacementComponent : public Component
 {
   public:
 	ContentItem item;
+	bool useStructuredSteps = false;
+	std::string identityOwner;
+	ObjectID ownerRoomObject,monitoredShutterObject;
+	// Door: the key (a Pickup) that opens it. Play gives the pair a key number
+	// of its own, so every door-and-key set can be placed many times.
+	ObjectID requiredKeyObject;
+	const PrototypePlacementComponent* LinkedContent(ObjectID id) const;
+	std::string DesignID() const;
+	virtual ContentItem Export() const;
+	bool SetActions(std::string value);
+protected:
+	// Placed only as a content component, or as LegacyPlacementComponent (saved
+	// as "PrototypePlacementComponent") in older maps.
+	PrototypePlacementComponent() = default;
 };
+// Every field in the Inspector. Saved as "PrototypePlacementComponent".
+class LegacyPlacementComponent final : public PrototypePlacementComponent {};
 
 // Authoring fill light lives in the saved map; only its Play clone is disabled.
 class PrototypeEditorPreviewComponent final : public Component
@@ -35,7 +53,7 @@ public:
 
 // The stock editor owns the Play World and its lifetime. This game component owns
 // only the shared BabyDoll simulation and a standard SceneCapture2D output.
-class PrototypeMapComponent final : public SceneCapture2DComponent
+class PrototypeMapComponent : public SceneCapture2DComponent
 {
   public:
 	PrototypeMapComponent();
@@ -67,6 +85,7 @@ class PrototypeMapComponent final : public SceneCapture2DComponent
 	bool ready = false, attempted = false, focused = false;
 	bool showControls = true, wasCaptured = false;
 	bool networkEditorSuspended = false;
+	std::string startupError;
 	int lastTickFrame = -1;
 	float pendingDelta = 0;
 };

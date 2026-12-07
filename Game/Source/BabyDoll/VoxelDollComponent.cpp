@@ -62,8 +62,14 @@ bool VoxelDollComponent::Initialize()
 		if (!model) { return false; }
 		Transform transform;
 		transform.position = Origins[index];
-		GameObject* part = InstantiateModel(root->GetWorld(), model, {}, { std::string("Voxel ") + names[index], transform });
-		if (!part || !part->SetParent(root)) { return false; }
+		// Reuse a part saved in the map; build it only when missing.
+		GameObject* part = nullptr;
+		for (auto* child : root->GetChildren()) { if (!child->IsPendingDestroy() && child->GetName() == std::string("Voxel ") + names[index]) { part = child; break; } }
+		if (!part)
+		{
+			part = InstantiateModel(root->GetWorld(), model, {}, { std::string("Voxel ") + names[index], transform });
+			if (!part || !part->SetParent(root)) { return false; }
+		}
 		parts[index] = part->GetObjectID();
 	}
 	CaptureAuthoredPose();return true;

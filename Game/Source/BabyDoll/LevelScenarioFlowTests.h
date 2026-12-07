@@ -1,6 +1,9 @@
 #pragma once
 #include "LevelScenarioTests.h"
 #include "ScenarioPerformance.h"
+#include "ContentAuthoring.h"
+#include "GameRig.h"
+#include "Prefab/Prefab.h"
 
 // A normal-command traversal of the native editor Play clone. No test
 // teleports, inventory grants, disabled collision, god mode, or direct quest
@@ -92,8 +95,58 @@ struct LevelScenarioFlowTests final : IApplication {
                               {"use", "cargo.reader"},
                               {"clear", "ending", 25}};
   bool firstFloorOnly = false, witnessedHide = false;
-  explicit LevelScenarioFlowTests(bool firstOnly = false)
+  // Art independence: before Play, every feature gets new art through the
+  // Inspector's replaceArt action, and the whole background (walls, floors,
+  // decor meshes) is removed and replaced by one new environment model. The
+  // full story must still play through: function never depends on art.
+  static void ReplaceAllArt(World &world) {
+    const std::string art = "Game/Content/BabyDoll/Geometry/Ring.gltf";
+    std::vector<GameObject *> roots;
+    for (const auto &o : world.GetGameObjects())
+      if (!o->GetParent() && !o->GetComponent<GameRigComponent>())
+        roots.push_back(o.get());
+    // Background: the map component's button (walls/floors -> collision boxes).
+    int background = ContentAuthoring::SceneryArtToCollisionPreview(world);
+    LevelScenarioTests::Check(background > 100, "background button turns wall/floor art into collision boxes");
+    int features = 0;
+    for (auto *root : roots) {
+      std::vector<GameObject *> nodes{root};
+      for (std::size_t n = 0; n < nodes.size(); ++n)
+        for (auto *child : nodes[n]->GetChildren())
+          nodes.push_back(child);
+      for (auto *node : nodes) {
+        if (node->IsPendingDestroy())
+          continue;
+        auto *p = node->GetComponent<PrototypePlacementComponent>();
+        const bool scenery = !p || dynamic_cast<CollisionContentComponent *>(p) || dynamic_cast<GroundContentComponent *>(p);
+        if (!scenery) {
+          bool hasArt = false;
+          for (auto *child : node->GetChildren())
+            hasArt = hasArt || (!child->IsPendingDestroy() && ContentAuthoring::IsArtOnly(*child));
+          if (hasArt) {
+            LevelScenarioTests::Check(ContentAuthoring::ReplaceArt(*p, art), "replace feature art");
+            ++features;
+          }
+          continue;
+        }
+        if (auto *mesh = node->GetComponent<StaticMeshComponent>(); mesh && !p &&
+            !dynamic_cast<CollisionPreviewComponent *>(mesh)) {
+          mesh->SetStaticMesh(nullptr); // loose decor art removed too
+          ++background;
+        }
+      }
+    }
+    const auto model = AssetManager::Get().LoadPrefab(art);
+    Transform big;
+    big.scale = {40, 1, 40};
+    LevelScenarioTests::Check(model && InstantiatePrefab(world, *model, {.name = std::string("New environment"), .transform = big}),
+          "place a new environment model");
+    std::printf("[INFO] replaced art on %d features, removed %d background meshes\n", features, background);
+  }
+  explicit LevelScenarioFlowTests(bool firstOnly = false, bool artSwap = false)
       : firstFloorOnly(firstOnly) {
+    if (artSwap)
+      fixture.beforePlay = ReplaceAllArt;
     auto b1 = std::find_if(actions.begin(), actions.end(), [](const auto &a) {
       return a.kind == "move" && a.id == "belt.top";
     });
@@ -165,7 +218,9 @@ struct LevelScenarioFlowTests final : IApplication {
     }
   }
   std::size_t index = 0, waypoint = 0;
-  float elapsed = 0, total = 0, footClock = 0, settle = 0;
+  float elapsed = 0, total = 0, footClock = 0, settle = 0, maxWalkTilt = 0;
+  bool dollWakeCleared = false;
+  int walkTiltSamples = 0;
   std::vector<Vector3> path;
   Vector3 goal;
   bool entered = false, pressed = false;
@@ -326,6 +381,8 @@ struct LevelScenarioFlowTests final : IApplication {
     ScenarioPerformance::phase =
         a.levelScenario->chapter * 100 + a.levelScenario->stage;
     constexpr float dt = 1.f / 120;
+    if (!a.world->GetPhysicsScene().Update(dt))
+      Fail(a, "engine overlap physics tick failed");
     elapsed += dt;
     total += dt;
     footClock += dt;
@@ -333,6 +390,20 @@ struct LevelScenarioFlowTests final : IApplication {
       Fail(a, "caught during normal traversal");
     auto &action = actions[index];
     auto &s = *a.levelScenario;
+    // Measure the animated player doll while it walks (catches a tilted base pose).
+    if (a.doll && action.kind == "move" && action.id == "TRG01_02" && s.cut <= 0 && a.player->GetMode() == PlayerMode::Moving &&
+        a.player->GetSpeed() > 60) {
+      // This test drives a paused session (doll animation time stays 0), so
+      // clear the 1 s wake-up pose once; what remains is base pose + gait.
+      if (!dollWakeCleared) {
+        a.doll->Reset(a.player->GetPosition(), false);
+        dollWakeCleared = true;
+      } else { // sample from the next presented frame on
+      const auto r = a.doll->GetGameObject()->GetComponent<TransformComponent>()->GetTransform().rotation.ToEulerAngles();
+      maxWalkTilt = (std::max)(maxWalkTilt, (std::max)(std::abs(r.pitch), std::abs(r.roll)));
+      ++walkTiltSamples;
+      }
+    }
     PrototypeCommand command;
     const auto *item = s.Find(action.id);
     if (!entered) {
@@ -693,6 +764,8 @@ struct LevelScenarioFlowTests final : IApplication {
       LevelScenarioTests::Check(
           !a.levelScenario->Flag("movement.failed"),
           "authored creature sequences reached their targets");
+      std::printf("walking doll max tilt %.1f deg over %d frames\n", maxWalkTilt, walkTiltSamples);
+      LevelScenarioTests::Check(walkTiltSamples > 30 && maxWalkTilt < 25,"walking player doll stays upright (no baked tilt)");
       ScenarioPerformance::Print();
       fixture.editor->StopPlay(fixture.selection);
       fixture.engine->RequestExit();

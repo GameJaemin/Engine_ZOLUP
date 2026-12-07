@@ -29,5 +29,5 @@
   "readableFill": 0.1,
   "interactionFacingAngle": 45,
   "catchDistance2": 70,
-  "generatorShutterBreakSeconds": 45
+  "generatorShutterBreakSeconds": 3.2
 }

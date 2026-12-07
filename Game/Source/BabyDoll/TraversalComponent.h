@@ -17,6 +17,11 @@ struct TraversalLink
 	float cameraFollowHeight=60.0f;
 	float ladderFacingYaw=0.0f;
 	float ladderCameraDistance=300.0f;
+	// Crawl: the fixed camera stands behind the doorway the player entered and
+	// looks down the passage (same direction as the opening), from either end.
+	bool cameraAlongPassage=false;
+	float passageCameraDistance=300.0f;
+	float passageCameraHeight=150.0f;
 };
 
 struct TraversalCameraShot

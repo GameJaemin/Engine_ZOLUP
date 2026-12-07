@@ -2,6 +2,7 @@
 #include "HearingComponent.h"
 #include "Component/Component.h"
 #include <string>
+#include <unordered_map>
 struct ContentSoundSettings;
 
 struct ObjectSoundRule
@@ -18,6 +19,9 @@ struct ObjectSoundRule
 	bool ignoreRadius = false;
 	int priority = 0;
 	std::string sfxID;
+	// Set only by rows authored on a placed object (ObjectSoundEventComponent).
+	std::string wav;
+	float volume = 1.0f;
 };
 
 struct ObjectAudioEvent
@@ -34,6 +38,9 @@ class ObjectSoundComponent final : public Component
 public:
 	bool Load();
 	std::vector<ObjectSoundRule> rules;
+	// Rows authored on placed objects, keyed by Trigger's instance (item id).
+	// A row replaces the JSON rule of the same event for that object only.
+	std::unordered_map<std::string, std::vector<ObjectSoundRule>> instanceRules;
 	void Trigger(const std::string& instance, const std::string& kind, const std::string& event, const Vector3& position,
 		float impactSpeed = 0.0f, const ContentSoundSettings* settings = nullptr);
 	void Step(float deltaTime, HearingComponent& hearing, const PrototypeConfig& config = {});

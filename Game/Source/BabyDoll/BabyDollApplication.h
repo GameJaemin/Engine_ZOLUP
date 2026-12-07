@@ -49,6 +49,7 @@ class HandInventoryComponent;
 class ObjectSoundComponent;
 class StitchVisualComponent;
 class CheckpointWriter;
+class ScenarioOverlapTriggers;
 struct ContentSceneState;
 struct ContentGameplayBinding;
 struct ImGuiViewport;
@@ -105,6 +106,8 @@ class BabyDollApplication final : public IApplication
 	friend struct LevelScenarioGuideTests;
 	friend struct TriggerAuthoringTests;
 	friend struct HidingAuthoringTests;
+	friend struct ContentAuthoringTests;
+	friend struct ContentKitTests;
 public:
 	// 게임 규칙의 고정 시뮬레이션 간격이다. 온라인 두 PC도 이 틱 단위로 맞춘다.
 	static constexpr float SimulationStep = 1.0f / 120.0f;
@@ -150,11 +153,18 @@ private:
 	std::unique_ptr<BabyDollOnline> online;
 	std::unique_ptr<BabyDollOnlineLaunch> onlineLaunch;
 	bool onlineMode = false;
+	GameObject* RigBox(const std::string& name, const Vector3& center, const Vector3& size, const std::string& materialPath, GameObject* parent);
+	void CollectAuthoredSounds();
+	bool HasAuthoredLoop(std::string_view cue) const;
+	void UpdateAuthoredSoundLoops(bool live);
+	struct SoundLoop { ObjectID row, owner; };
+	std::vector<SoundLoop> soundLoops;
 	GameObject* Box(const std::string& name, const Vector3& center, const Vector3& size, const Vector3& color, GameObject* parent = nullptr, bool collides = true);
 	bool BuildRoom();
 	bool BuildMonster();
 	bool LoadCharacterContent();
 	bool BuildPlayerCharacter();
+	void ApplyPlayerStartCharacter(const ContentItem& start);
 	void PresentPlayerCharacter(float deltaTime, float speed);
 	GameObject* GetPlayerHandAnchor(int hand);
 	bool BuildChapter();
@@ -203,6 +213,7 @@ private:
 	bool ValidateContentPlay(std::string& error,bool requirePlayer=true) const;
 	std::string CheckpointPath() const;
 	ContentSceneState* contentScene = nullptr;
+	std::map<std::string,float> nativeRuleOverrides;
 	std::unique_ptr<ContentSceneState> nativeScene;
 	std::string nativeNetworkIdentity;
 	std::array<float, 4> nativeUiRect{};
@@ -213,6 +224,9 @@ private:
 	Vector3 playerStart{0.0f,0.0f,-1100.0f};
 	Vector3 monsterStart{0.0f,0.0f,850.0f};
 	float playerStartYaw = 0.0f;
+	// Pose of the placed player character (Player prefab) when the map has no Player Start.
+	std::optional<Transform> placedPlayerPose;
+	int placedPlayerCount = 0;
 	Vector3 silverKeyPosition{1200.0f,640.0f,1200.0f};
 	bool brassKeyEnabled=true,silverKeyEnabled=true;
 	bool doorEnabled=true,monsterPlaced=true;
@@ -225,7 +239,9 @@ private:
 	PrototypeConfig config;
 	std::unique_ptr<BabyDollV4> v4;
 	bool levelScenarioEnabled = false;
+	bool genericContentMode = false;
 	std::unique_ptr<LevelScenario> levelScenario;
+	std::unique_ptr<ScenarioOverlapTriggers> scenarioOverlaps;
  struct ScenarioVisualEntry {
    std::vector<std::pair<ObjectID,std::shared_ptr<const StaticMesh>>> meshes;
    bool visible=true;
@@ -238,13 +254,15 @@ private:
  void DrawScenarioGuideControls();
  void ResumeScenarioGuide();
  ScenarioPresentation::Goal CurrentScenarioGoal();
+ // B1F LV02 play-flow stage: {code, place, objective} as in the LV02 play HTML.
+ std::array<std::string, 3> Lv02Stage();
+ std::string Lv02CheckpointLabel() const;
  // Presentation/practice only: deliberately excluded from checkpoints and LAN.
  bool scenarioHints = true, scenarioMoreControls = false;
  bool scenarioDeveloper = false, scenarioPracticeError = false;
  int scenarioPracticeLast = -1, scenarioPracticeSteps = 0;
  std::string scenarioGuideGoal;
- float scenarioGuideChanged = -100, scenarioLastMoved = 0;
- Vector3 scenarioGuidePosition;
+ float scenarioGuideChanged = -100, scenarioLastMoved = 0; Vector3 scenarioGuidePosition;
 
 	GameObject* scenarioAssistVisual = nullptr;
 	bool InitializeScenario();
@@ -255,6 +273,7 @@ private:
 	ContentGameplayBinding* ScenarioBinding(const std::string& id);
 	bool UseScenarioInteraction(ContentGameplayBinding& binding);
 	bool UseScenarioDoor(ContentGameplayBinding& binding, float dt);
+	Vector3 FreeStrandedShutters(const Vector3& monsterPosition);
 	bool DropScenarioItem();
 	void ScenarioBreak(const std::string& id);
 	void RefreshScenarioVisuals();
@@ -281,6 +300,7 @@ private:
 	std::shared_ptr<const Model> monsterModel;
 	GameObject* playerObject = nullptr;
 	GameObject* playerVisual = nullptr;
+	bool characterHiddenByCamera = false; // camera too close this frame (ThirdPersonCameraComponent)
 	GameObject* monsterObject = nullptr;
 	GameObject* monsterVisual = nullptr;
 	GameObject* soundRing = nullptr;
@@ -332,6 +352,9 @@ private:
 	bool v4MapViewPause = true;
 	PrototypeCommand pending;
 	Vector3 exitStart;
+	// Where the player stood when entering the occupied hiding place: the hiding
+	// camera frames them from that side.
+	Vector3 hideEntryPosition;
 	Vector3 exitDestination;
 	Vector3 previousPlayerPosition;
 	float previousPlayerYaw = 0.0f;

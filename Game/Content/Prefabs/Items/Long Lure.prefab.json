@@ -1,0 +1,38 @@
+{
+	"rootObject": "806196bb-a3c8-4696-b016-a7edafee1c4c",
+	"objects": [{
+			"id": "806196bb-a3c8-4696-b016-a7edafee1c4c",
+			"name": "긴 유인물 (12초 · 2500)",
+			"children": ["bff8ed4c-ccf2-4312-a184-f2cd85a06c12"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "bff8ed4c-ccf2-4312-a184-f2cd85a06c12",
+			"name": "Lure",
+			"prefab": "Game/Content/BabyDoll/Prefabs/Lure.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
+					"targetName": "Lure · 기능",
+					"component": "LureContentComponent",
+					"field": "mechanismSeconds",
+					"value": 12.0
+				}, {
+					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
+					"targetName": "Lure · 기능",
+					"component": "LureContentComponent",
+					"field": "mechanismRadius",
+					"value": 2500.0
+				}]
+		}]
+}

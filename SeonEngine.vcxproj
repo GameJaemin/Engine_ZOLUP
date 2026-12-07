@@ -400,8 +400,7 @@
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <!-- VS 2022의 설치 기본 MSVC를 사용해 최신 vcpkg 라이브러리와 STL 버전을 맞춘다. -->
-  <Import Project="$(VsInstallRoot)\VC\Auxiliary\Build\Microsoft.VCToolsVersion.default.props"
-          Condition="'$(VisualStudioVersion)' == '17.0' and '$(VCToolsVersion)' == '' and Exists('$(VsInstallRoot)\VC\Auxiliary\Build\Microsoft.VCToolsVersion.default.props')" />
+  <Import Project="$(VsInstallRoot)\VC\Auxiliary\Build\Microsoft.VCToolsVersion.default.props" Condition="'$(VisualStudioVersion)' == '17.0' and '$(VCToolsVersion)' == '' and Exists('$(VsInstallRoot)\VC\Auxiliary\Build\Microsoft.VCToolsVersion.default.props')" />
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
   </ImportGroup>
@@ -459,6 +458,7 @@
       <!-- ImGui 렌더러 모듈 ON (imgui 패키지는 Engine/ThirdParty/vcpkg.json 매니페스트, include/lib는 vcpkg 자동 연결) -->
       <PreprocessorDefinitions>RENDER_IMGUI_MODE=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>$(ProjectDir)Engine\Renderer\Data\public;$(ProjectDir)Engine\Renderer\Render\public;$(ProjectDir)Engine\Renderer\Core\private\D3D12;$(ProjectDir)Engine\Renderer\Core\private\Thread;$(ProjectDir)Engine\Renderer\Render\private\D3D12;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <MultiProcessorCompilation Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
       <AdditionalDependencies>d3d12.lib;dxgi.lib;dxguid.lib;ole32.lib;windowscodecs.lib;bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies>
@@ -478,9 +478,7 @@
     <Copy SourceFiles="$(SEDxcBinDir)dxcompiler.dll;$(SEDxcBinDir)dxil.dll" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true">
       <Output TaskParameter="CopiedFiles" ItemName="FileWrites" />
     </Copy>
-    <Copy SourceFiles="@(SERendererShader)"
-          DestinationFiles="@(SERendererShader->'$(TargetDir)Render\D3D12\shader\%(RecursiveDir)%(Filename)%(Extension)')"
-          SkipUnchangedFiles="true">
+    <Copy SourceFiles="@(SERendererShader)" DestinationFiles="@(SERendererShader->'$(TargetDir)Render\D3D12\shader\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true">
       <Output TaskParameter="CopiedFiles" ItemName="FileWrites" />
     </Copy>
   </Target>

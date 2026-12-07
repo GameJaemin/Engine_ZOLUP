@@ -44,6 +44,19 @@ TraversalComponent::GetCameraShot(const Vector3 &playerPosition) const {
                           link.ladderCameraDistance;
     shot.framingHeight = 140.0f;
   }
+  if (link.kind == TraversalKind::Crawl && link.cameraAlongPassage) {
+    const Vector3 entry = reverse ? link.end : link.start;
+    const Vector3 exit = reverse ? link.start : link.end;
+    Vector3 travel = exit - entry;
+    travel.y = 0.0f;
+    const float length = travel.Length();
+    if (length > 0.001f) {
+      travel = travel / length;
+      shot.position = entry - travel * link.passageCameraDistance +
+                      Vector3{0.0f, link.passageCameraHeight, 0.0f};
+      shot.target = (entry + exit) * 0.5f + Vector3{0.0f, 60.0f, 0.0f};
+    }
+  }
   return shot;
 }
 

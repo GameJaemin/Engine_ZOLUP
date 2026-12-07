@@ -1,0 +1,60 @@
+{
+	"rootObject": "fa8ed816-3643-4f14-aeae-c13e8de456d4",
+	"objects": [{
+			"id": "fa8ed816-3643-4f14-aeae-c13e8de456d4",
+			"name": "좁은 틈 (폭 100)",
+			"children": ["28aeb772-9cd9-487f-92b9-a79d5e1070e3", "5b984e30-1b23-45cb-8eb1-1e457446deed"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "28aeb772-9cd9-487f-92b9-a79d5e1070e3",
+			"name": "벽",
+			"prefab": "Game/Content/BabyDoll/Prefabs/Wall.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, -56.75],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
+					"field": "halfExtents",
+					"value": [100.0, 160.0, 6.75]
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.08714597, 1.0, 1.0]
+				}]
+		}, {
+			"id": "5b984e30-1b23-45cb-8eb1-1e457446deed",
+			"name": "벽",
+			"prefab": "Game/Content/BabyDoll/Prefabs/Wall.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, 56.75],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
+					"field": "halfExtents",
+					"value": [100.0, 160.0, 6.75]
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.08714597, 1.0, 1.0]
+				}]
+		}]
+}

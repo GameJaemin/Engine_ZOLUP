@@ -1,6 +1,7 @@
 """One-shot readable blockout pass; Game assets only. Safe to repeat.
 Original .levelmap files remain immutable. Re-import invokes this after layout.
 """
+from InstallContentAuthoring import PLACEMENT_TYPES
 import json, math, struct, uuid, pathlib, sys
 from PIL import Image, ImageDraw, ImageFont
 ROOT=pathlib.Path(__file__).resolve().parents[4]
@@ -67,7 +68,7 @@ class Mesh:
 def apply(data):
  if any(o.get('id')==uid('installed') for o in data['objects']):return data
  atlas();byid={o['id']:o for o in data['objects']};remove=set()
- def fields(o):return next((c['fields'] for c in o['components'] if c['type']=='PrototypePlacementComponent'),None)
+ def fields(o):return next((c['fields'] for c in o['components'] if c['type'] in PLACEMENT_TYPES),None)
  def add(key,name,pos,model=None,rot=None,role='wayfinding'):
   o=dict(id=uid(key),name=name,folder='Presentation',children=[],components=[dict(type='TransformComponent',fields=dict(position=pos,rotationQuaternion=rot or [0,0,0,1],scale=[1,1,1])),dict(type='PrototypePlacementComponent',fields=dict(kind=1,behavior=0,designID='presentation.'+key,role=role,halfExtents=[1,1,1],enabled=True,collision=False))])
   if model:o['components'].append(dict(type='StaticMeshComponent',fields=dict(mesh={'path':PREFIX+model+'.gltf|#0'},material={'path':PREFIX+'Atlas.material.json'})))

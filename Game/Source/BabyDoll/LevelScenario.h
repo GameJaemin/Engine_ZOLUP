@@ -2,6 +2,7 @@
 #include "ContentScene.h"
 #include "Core/Math/Vector2.h"
 #include <array>
+#include <functional>
 #include <map>
 #include <rapidjson/document.h>
 #include <rapidjson/stringbuffer.h>
@@ -31,6 +32,7 @@ struct Run {
   std::size_t next = 0;
   float wait = 0;
   bool arrive = false;
+  bool skipping = false; // cutscene skip in progress (transient, not saved)
 };
 struct Shutter {
   bool closed = false, broken = false;
@@ -41,6 +43,8 @@ struct Lure {
   float elapsed = 0, next = 0;
   int crackles = 0;
   bool radio = false;
+  // Sound over, Stitch still walking to it (transient, not saved).
+  bool investigating = false;
 };
 struct MiniGame {
   std::string mode, source;
@@ -48,7 +52,7 @@ struct MiniGame {
   bool running = false;
   float time = 10, marker = 0, track = 0, target = .5f, ballX = .5f,
         ballY = .5f, vx = .33f, vy = .21f;
-  std::array<int, 5> permutation{0, 1, 2, 3, 4}, colors{};
+  std::vector<int> permutation{0, 1, 2, 3, 4}, colors=std::vector<int>(5);
   unsigned random = 0x6d2b79f5u;
   unsigned Next() {
     random ^= random << 13;
@@ -56,38 +60,40 @@ struct MiniGame {
     random ^= random << 5;
     return random;
   }
-  void Start(float seconds) {
+  void Start(float seconds,int count=5) {
+    count=std::clamp(count,1,16);permutation.resize(count);colors.resize(count);
     running = true;
     time = seconds;
     index = 0;
-    for (int i = 0; i < 5; ++i) {
+    for (int i = 0; i < count; ++i) {
       colors[i] = Next() % 2;
       permutation[i] = i;
     }
-    for (int i = 4; i > 0; --i)
+    for (int i = count-1; i > 0; --i)
       std::swap(permutation[i], permutation[Next() % (i + 1)]);
   }
   // 0: ongoing/start, 1: solved, -1: mistake, -2: alarm after third mistake.
-  int Input(int color, float seconds) {
-    if (!running) {
-      Start(seconds);
+  int Input(int color, float seconds,int required=5,int mistakeLimit=3) {
+    required=std::clamp(required,1,16);
+    if (!running || int(permutation.size())!=required || int(colors.size())!=required) {
+      Start(seconds,required);
       return 0;
     }
     if (colors[permutation[index]] != color)
-      return Fail();
-    if (++index == 5) {
+      return Fail(mistakeLimit);
+    if (++index == required) {
       running = false;
       return 1;
     }
     return 0;
   }
-  int Fail() {
+  int Fail(int mistakeLimit=3) {
     running = false;
     index = 0;
-    return ++misses >= 3 ? (misses = 0, -2) : -1;
+    return ++misses >= mistakeLimit ? (misses = 0, -2) : -1;
   }
-  bool Press() {
-    const float width = .08f + .14f * track;
+  bool Press(float baseWindow=.08f,float bonus=.14f) {
+    const float width = baseWindow + bonus * track;
     if (std::abs((marker > 1 ? 2 - marker : marker) - target) > width * .5f)
       return false;
     ++successes;
@@ -95,6 +101,13 @@ struct MiniGame {
     return true;
   }
 };
+// Design: every open of a puzzle is a new random layout (wiring colours,
+// generator target), not the same memorisable sequence.
+inline void SeedMiniGame(MiniGame &m, const std::string &device, float time) {
+  unsigned seed = 0x6d2b79f5u ^ unsigned(time * 997.f) ^ unsigned(std::hash<std::string>{}(device));
+  m.random = seed ? seed : 1u;
+  m.target = .3f + float(m.Next() % 400) / 1000; // design: .3 + random * .4
+}
 } // namespace LevelDesign
 struct LevelScenario {
   std::map<std::string, float> tuning;
@@ -102,12 +115,14 @@ struct LevelScenario {
     auto it = tuning.find(key);
     return it == tuning.end() ? fallback : it->second;
   }
-  float ShutterBreakDuration(bool generatorAlarm) const {
-    const float normal=Tune("shutterBreakSeconds",3.2f);
-    return generatorAlarm?(std::max)(normal,Tune("generatorShutterBreakSeconds",45.f)):normal;
+  float ShutterBreakDuration(bool generatorAlarm,const std::string& id={}) const {
+    const auto* item=Find(id);
+    const float normal=item&&item->shutterBreakSeconds>0?item->shutterBreakSeconds:Tune("shutterBreakSeconds",3.2f);
+    const float generator=item&&item->generatorShutterBreakSeconds>0?item->generatorShutterBreakSeconds:Tune("generatorShutterBreakSeconds",3.2f);
+    return generatorAlarm?(std::max)(normal,generator):normal;
   }
-  float ShutterSecondsLeft(const LevelDesign::Shutter& shutter,bool generatorAlarm) const {
-    return (std::max)(0.f,1.f-shutter.bash/Tune("shutterBreakSeconds",3.2f))*ShutterBreakDuration(generatorAlarm);
+  float ShutterSecondsLeft(const LevelDesign::Shutter& shutter,bool generatorAlarm,const std::string& id={}) const {
+    return (std::max)(0.f,1.f-shutter.bash/Tune("shutterBreakSeconds",3.2f))*ShutterBreakDuration(generatorAlarm,id);
   }
   int chapter = 1, stage = 1, sectionDeaths = 0;
   float time = 0, cut = 0, moveTimeout = 0, ride = 0, rideElapsed = 0,
@@ -118,8 +133,15 @@ struct LevelScenario {
               cameraID, knockID, closedID, rideID;
   Vector3 knockPoint;
   float knockTime = 0;
+  // Cargo card read in progress (transient): seconds held and reader id.
+  float cargoRead = 0;
+  std::string cargoReader;
   int knockCount = 0, alarmCount = 0;
   std::map<std::string, bool> flags;
+  std::map<std::string,int> deviceMisses;
+  std::map<std::string,int> deviceProgress; // generator steps kept after closing the puzzle
+  std::string alarmSource;
+  std::string objectiveTarget;
   std::map<std::string, LevelDesign::Shutter> shutters;
   std::set<std::string> fired, inside;
   std::vector<LevelDesign::Run> runs;
@@ -153,7 +175,7 @@ struct LevelScenario {
     static const std::set<std::string> commands{
         "flag",  "say",    "objective",  "stage",   "wait",   "shot",
         "spawn", "move",   "attack",     "break",   "patrol", "noise",
-        "heart", "checkpoint", "chapter", "clear",  "roar"};
+        "heart", "checkpoint", "chapter", "clear",  "roar", "signal", "door", "enable", "shutter", "objectiveCustom"};
     for (const auto &[id, item] : authored)
       if (!item->triggerEvent.empty())
         for (const auto &line :
@@ -164,12 +186,30 @@ struct LevelScenario {
           if (!commands.contains(args[0]))
             throw std::runtime_error("Unknown scenario command: " + id + " / " +
                                      line);
+          if(args[0]=="door"||args[0]=="shutter"||args[0]=="enable") {
+            auto* target=args.size()>1?Find(args[1]):nullptr;
+            if(!target||(args[0]=="door"&&target->behavior!=ContentBehavior::Door)||(args[0]=="shutter"&&target->role!="shutter")||(args[0]=="enable"&&(!target->enabled||target->behavior==ContentBehavior::None)))throw std::runtime_error("Invalid content action target: "+id+" / "+line);
+          }
           if (args.size() > 1 &&
               (args[0] == "spawn" || args[0] == "move" || args[0] == "attack" ||
                args[0] == "break" || args[0] == "shot") &&
               !Find(args[1]))
             throw std::runtime_error("Missing design reference: " + args[1]);
         }
+    for(const auto& [id,item]:authored)if(item->reusableDevice)
+      for(const auto& token:LevelDesign::Split(item->activationCondition,',')) {
+        auto condition=token;if(condition.starts_with("!"))condition.erase(0,1);
+        for(auto prefix:{"playerInside:","monsterInside:","shutterClosed:"})if(condition.starts_with(prefix)&&!Find(condition.substr(std::string(prefix).size())))throw std::runtime_error("Missing device condition target: "+id+" / "+token);
+      }
+    for(const auto&[id,item]:authored)
+      for(const auto& token:LevelDesign::Split(item->unlockCondition,',')) {
+        auto condition=token;if(condition.starts_with("!"))condition.erase(0,1);
+        for(auto prefix:{"playerInside:","monsterInside:","shutterClosed:","fired:"})if(condition.starts_with(prefix)&&!Find(condition.substr(std::string(prefix).size())))throw std::runtime_error("Missing door unlock condition target: "+id+" / "+token);
+      }
+    for(const auto&[id,item]:authored){
+      if(!item->ownerRoom.empty()&&(!Find(item->ownerRoom)||Find(item->ownerRoom)->role!="room"))throw std::runtime_error("Missing shutter owner room: "+id+" / "+item->ownerRoom);
+      if(!item->monitoredShutter.empty()&&(!Find(item->monitoredShutter)||Find(item->monitoredShutter)->role!="shutter"))throw std::runtime_error("Missing monitored shutter: "+id+" / "+item->monitoredShutter);
+    }
   }
   bool Flag(const std::string &name) const {
     auto it = flags.find(name);
@@ -270,6 +310,10 @@ struct LevelScenario {
     for (auto v : mini.colors)
       w.Int(v);
     w.EndArray();
+    w.Key("alarmSource");w.String(alarmSource.c_str());
+    w.Key("objectiveTarget");w.String(objectiveTarget.c_str());
+    w.Key("deviceMisses");w.StartObject();for(const auto&[id,count]:deviceMisses){w.Key(id.c_str());w.Int(count);}w.EndObject();
+    w.Key("deviceProgress");w.StartObject();for(const auto&[id,count]:deviceProgress){w.Key(id.c_str());w.Int(count);}w.EndObject();
     w.EndObject();
     return {b.GetString(), b.GetSize()};
   }
@@ -288,7 +332,7 @@ struct LevelScenario {
       auto &b = d["booleans"];
       auto &s = d["strings"];
       auto &m = d["mini"];
-      if (n.Size() != 16 || b.Size() != 5 || s.Size() != 8 || m.Size() != 25 ||
+      if (n.Size() != 16 || b.Size() != 5 || s.Size() != 8 || m.Size()<17 || m.Size()>47 || (m.Size()-15)%2!=0 ||
           !d.HasMember("flags") || !d["flags"].IsObject())
         return false;
       for (auto &v : n.GetArray())
@@ -397,15 +441,28 @@ struct LevelScenario {
       t.mini.vx = m[12].GetFloat();
       t.mini.vy = m[13].GetFloat();
       t.mini.random = unsigned(m[14].GetDouble());
-      for (int i = 0; i < 5; ++i) {
+      const int count=(m.Size()-15)/2;t.mini.permutation.resize(count);t.mini.colors.resize(count);
+      for (int i = 0; i < count; ++i) {
         t.mini.permutation[i] = int(m[15 + i].GetDouble());
-        t.mini.colors[i] = int(m[20 + i].GetDouble());
+        t.mini.colors[i] = int(m[15 + count + i].GetDouble());
       }
       std::set<int> perm(t.mini.permutation.begin(), t.mini.permutation.end());
+      std::set<int> expected;for(int i=0;i<count;++i)expected.insert(i);
       if (t.chapter < 1 || t.chapter > 2 || t.stage < 1 || t.stage > 23 ||
-          t.mini.index < 0 || t.mini.index > 5 ||
-          perm != std::set<int>{0, 1, 2, 3, 4})
+          t.mini.index < 0 || t.mini.index > count || (t.mini.running&&t.mini.index>=count) ||
+          perm != expected || std::any_of(t.mini.colors.begin(),t.mini.colors.end(),[](int c){return c!=0&&c!=1;}))
         return false;
+      t.alarmSource.clear();t.deviceMisses.clear();t.deviceProgress.clear();
+      t.objectiveTarget.clear();if(d.HasMember("objectiveTarget")){if(!d["objectiveTarget"].IsString())return false;t.objectiveTarget=d["objectiveTarget"].GetString();}
+      if(d.HasMember("alarmSource")){if(!d["alarmSource"].IsString())return false;t.alarmSource=d["alarmSource"].GetString();}
+      if(d.HasMember("deviceMisses")){
+        if(!d["deviceMisses"].IsObject())return false;
+        for(auto it=d["deviceMisses"].MemberBegin();it!=d["deviceMisses"].MemberEnd();++it){if(!it->value.IsInt()||it->value.GetInt()<0||it->value.GetInt()>8)return false;t.deviceMisses[it->name.GetString()]=it->value.GetInt();}
+      }
+      if(d.HasMember("deviceProgress")){
+        if(!d["deviceProgress"].IsObject())return false;
+        for(auto it=d["deviceProgress"].MemberBegin();it!=d["deviceProgress"].MemberEnd();++it){if(!it->value.IsInt()||it->value.GetInt()<0||it->value.GetInt()>64)return false;t.deviceProgress[it->name.GetString()]=it->value.GetInt();}
+      }
       *this = std::move(t);
       return true;
     } catch (...) {

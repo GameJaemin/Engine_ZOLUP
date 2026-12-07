@@ -1,5 +1,6 @@
 #pragma once
 #include "LevelScenario.h"
+#include "ScenarioOverlapTriggers.h"
 #include "InteractionAssist.h"
 #include "LevelScenarioInteraction.h"
 #include "BeltPath.h"
@@ -7,6 +8,7 @@
 #include <fstream>
 
 struct LevelScenarioTests final : IApplication {
+  std::function<void(World &)> beforePlay;
   Engine *engine = nullptr;
   WorldContext *edit = nullptr, *play = nullptr;
   EditorSelection selection;
@@ -27,7 +29,7 @@ struct LevelScenarioTests final : IApplication {
     {
       LevelScenario s;LevelDesign::Shutter sh;sh.closed=true;
       const float normal=s.ShutterBreakDuration(false),generator=s.ShutterBreakDuration(true);
-      Check(generator>=45&&normal<4,"generator grants learning time while deliberate alarms retain original threat rate");
+      Check(std::abs(generator-3.2f)<.01f&&std::abs(normal-3.2f)<.01f,"design: generator noise breaks a shutter in 3.2s like other alarms (still tunable per shutter)");
       sh.bash=normal*.5f;
       Check(std::abs(s.ShutterSecondsLeft(sh,true)-generator*.5f)<.01f,"damage and warning timer use the same generator budget");
       Check(std::abs(s.ShutterSecondsLeft(sh,false)-normal*.5f)<.01f,"switching alarm source preserves accumulated shutter damage");
@@ -174,7 +176,7 @@ struct LevelScenarioTests final : IApplication {
       LevelScenario s;s.flags["power"]=true;s.flags["card2"]=true;
       using S=ScenarioInteraction::Status;
       Check(ScenarioInteraction::Evaluate(s,"radio")==S::Ready,"card recovery highlights lure pickup as relevant");
-      Check(ScenarioInteraction::Evaluate(s,"generator")==S::NeedTrap,"generator explains confinement prerequisite");
+      Check(ScenarioInteraction::Evaluate(s,"generator")==S::Ready,"generator needs only power (design: confinement is advised, not required)");
       Check(ScenarioInteraction::Evaluate(s,"convpanel")==S::NeedGenerator,"belt panel explains elevator power prerequisite");
       Check(ScenarioInteraction::Evaluate(s,"map")==S::Optional,"optional maps are not presented as required actions");
       s.flags["confined"]=true;
@@ -321,6 +323,8 @@ struct LevelScenarioTests final : IApplication {
           "scenario map path");
     Check(editor->OpenLevel(path, selection),
           "stock editor loads authored 1F and B1F map");
+    if (beforePlay)
+      beforePlay(*edit->GetWorld()); // edits made in the editor before Play
     Check(editor->StartPlay(selection),
           "stock editor clones scenario map for Play");
     return true;
@@ -519,6 +523,9 @@ struct LevelScenarioTests final : IApplication {
     const auto tick = [&](float seconds) {
       for (int i = 0; i < int(seconds * 120) + 1; ++i) {
         PrototypeCommand cmd;
+        a.scenarioOverlaps->MovePlayer(a.player->GetPosition());
+        if (!a.world->GetPhysicsScene().Update(1.f / 120))
+          Check(false, "engine overlap physics tick");
         a.StepScenario(cmd, 1.f / 120);
       }
     };
@@ -595,11 +602,43 @@ struct LevelScenarioTests final : IApplication {
         const auto d = curtain->transform.position + Vector3{75, 0, 0} -
                        a.player->GetPosition();
         a.orbit->ApplyRemoteLook(std::atan2(d.x, d.z) * 57.2957795f, 12);
+        if (!a.world->GetPhysicsScene().Update(1.f / 120))
+          Check(false, "walking overlap physics tick");
         a.Simulate(command, 1.f / 120);
       }
       Check(s.fired.contains("TRG01_02"),
             "mapped S / period input walks from the saved spawn through the "
             "open curtain");
+      a.RestoreCheckpoint();
+    }
+    {
+      // A checkpoint saved with Stitch shut in the control room by mistake must
+      // not keep him there after a death. The intended doll-room confinement stays.
+      const auto original = a.checkpoint;
+      const auto saved = s;
+      const auto *control = s.Find("control.room");
+      Check(control && a.ScenarioBinding("L2:k32b7y9emqtde") && a.ScenarioBinding("doll.shutter"),
+            "control room and its shutter are authored");
+      if (control) {
+        s.chapter = 2;
+        s.flags["confined"] = true;
+        s.shutters["L2:k32b7y9emqtde"].closed = true;
+        s.shutters["doll.shutter"].closed = true;
+        a.brain->Reset(control->transform.position);
+        a.SaveCheckpoint(false);
+        a.RestoreCheckpoint();
+        Check(!s.shutters["L2:k32b7y9emqtde"].closed && s.shutters["doll.shutter"].closed,
+              "restore opens an accidental shutter but keeps the intended doll-room confinement");
+        Check(!a.ScenarioContains(*control, a.brain->GetPosition()),
+              "Stitch saved inside a wrongly shut room restarts outside it");
+        s.flags["confined"] = false;
+        s.shutters["doll.shutter"].closed = true;
+        a.SaveCheckpoint(false);
+        a.RestoreCheckpoint();
+        Check(!s.shutters["doll.shutter"].closed, "doll shutter without confinement also reopens");
+      }
+      s = saved;
+      a.checkpoint = original;
       a.RestoreCheckpoint();
     }
     Check(a.ScenarioBinding("pamphlet") && a.ScenarioBinding("staff.door"),
@@ -614,12 +653,34 @@ struct LevelScenarioTests final : IApplication {
                           return b.item.behavior == ContentBehavior::GlassTile;
                         }) == 5,
           "five source B1F glass tiles reuse existing sound behavior");
+    // Door unlock condition: an Inspector field on any door. Toilets ship
+    // without one; here it is set to "pamphlet read" to prove the rule.
+    auto *gatedDoor = a.ScenarioBinding("toilet.f");
+    Check(gatedDoor && gatedDoor->door, "female toilet door bound");
+    const auto gatedState = gatedDoor->door->state;
+    gatedDoor->item.unlockCondition = "fired:TRG01_04";
+    gatedDoor->door->Restore({false, false, 0});
+    tick(.02f);
+    Check(gatedDoor->door->state.locked, "unmet unlock condition locks the door");
+    a.UseScenarioInteraction(*gatedDoor);
+    Check(!gatedDoor->door->state.targetOpen, "player cannot open a door before its unlock condition");
+    a.brain->ChangeState(StitchState::Patrol);
+    Check(!a.UseScenarioDoor(*gatedDoor, 1.f / 120) && !gatedDoor->door->state.targetOpen,
+          "Stitch cannot open a condition-locked door either");
     a.UseScenarioInteraction(*a.ScenarioBinding("pamphlet"));
     Check(s.readID == "pamphlet", "actual pamphlet opens");
     s.intents.push_back("close");
     tick(.1f);
     Check(s.fired.contains("TRG01_04") && s.visible,
           "pamphlet close spawns Stitch through event");
+    Check(!gatedDoor->door->state.locked && s.Flag("unlocked:toilet.f"),
+          "door unlocks once its condition holds");
+    s.fired.erase("TRG01_04");
+    tick(.02f);
+    Check(!gatedDoor->door->state.locked, "an unlocked door stays unlocked for good");
+    s.fired.insert("TRG01_04");
+    gatedDoor->item.unlockCondition.clear();
+    gatedDoor->door->Restore(gatedState);
     // Run the authored elevator-to-radio movement, not a synthetic state jump.
     tick(11.1f);
     Check(s.Flag("radio.attack"),
@@ -748,18 +809,50 @@ struct LevelScenarioTests final : IApplication {
     a.UseScenarioInteraction(*a.ScenarioBinding("generator"));
     Check(s.mini.mode == "generator",
           "generator starts only after preparation");
-    tick(15);
-    Check(s.shutters["doll.shutter"].closed&&!s.shutters["doll.shutter"].broken&&s.shutters["doll.shutter"].bash>0,
-          "generator stays confined through fifteen seconds of real alarm approach and bashing");
+    tick(.5f);
+    Check(s.shutters["doll.shutter"].closed&&!s.shutters["doll.shutter"].broken,
+          "generator noise does not open the confinement instantly");
     {
       auto saved=s;auto monster=a.brain->Capture();auto* shutter=a.ScenarioBinding("doll.shutter");
       auto doorState=shutter->door->state;bool wasDestroyed=shutter->destroyed;bool collision=a.space.obstacles[shutter->obstacle].enabled;
-      tick(50);
+      const auto restore=[&]{s=saved;a.brain->Restore(monster);shutter->destroyed=wasDestroyed;shutter->door->Restore(doorState);a.space.obstacles[shutter->obstacle].enabled=collision;a.RefreshScenarioVisuals();};
+      tick(15);
       Check(s.shutters["doll.shutter"].broken&&!s.shutters["doll.shutter"].closed&&shutter->destroyed,
-            "prolonged generator noise still breaks the actual shutter after its full budget");
-      s=saved;a.brain->Restore(monster);shutter->destroyed=wasDestroyed;shutter->door->Restore(doorState);a.space.obstacles[shutter->obstacle].enabled=collision;a.RefreshScenarioVisuals();
+            "design: generator noise breaks the actual shutter after its 3.2s bash budget");
+      restore();
+      // Design: once called, Stitch keeps bashing after the noise stops until
+      // he gives up. Stop the generator almost at once and watch.
+      // StepScenario alone does not tick the brain, so hold the state the
+      // forced alarm puts him in (Suspicious) by hand.
+      s.mini.mode.clear();s.readID.clear();s.alarmTime=.2f;
+      a.brain->ChangeState(StitchState::Suspicious);
+      tick(.3f);
+      Check(s.alarmTime<=0&&s.Flag("alarm.pursuit"),"alarm ended but Stitch still pursues its source");
+      tick(12);
+      Check(s.shutters["doll.shutter"].broken,"Stitch keeps bashing the shutter after the alarm stops");
+      restore();
+      s.mini.mode.clear();s.readID.clear();s.alarmTime=.2f;
+      a.brain->ChangeState(StitchState::Suspicious);
+      tick(.3f);
+      a.brain->ChangeState(StitchState::Patrol);
+      const float bashAtGiveUp=s.shutters["doll.shutter"].bash;
+      tick(6);
+      Check(!s.Flag("alarm.pursuit")&&!s.shutters["doll.shutter"].broken&&s.shutters["doll.shutter"].bash==bashAtGiveUp,
+            "giving up (back to patrol) stops the bashing");
+      restore();
     }
-    for (int n = 0; n < 5; ++n) {
+    // Design: generator progress survives leaving the puzzle (Esc).
+    for (int n = 0; n < 2; ++n) {
+      s.mini.marker = s.mini.target;
+      s.intents.push_back("press");
+      tick(.02f);
+    }
+    s.intents.push_back("close");
+    tick(.02f);
+    Check(s.mini.mode.empty()&&s.deviceProgress["generator"]==2,"closing the generator keeps two successes");
+    a.UseScenarioInteraction(*a.ScenarioBinding("generator"));
+    Check(s.mini.mode=="generator"&&s.mini.successes==2,"reopening the generator resumes from saved progress");
+    for (int n = 0; n < 3; ++n) {
       s.mini.marker = s.mini.target;
       s.intents.push_back("press");
       tick(.02f);
@@ -786,7 +879,25 @@ struct LevelScenarioTests final : IApplication {
           "ascending belt emits five warnings and boards creature");
     tick(5);
     Check(s.ride == 0 && s.monsterBelt < 0, "both riders reach upper corridor");
-    a.UseScenarioInteraction(*a.ScenarioBinding("cargo.reader"));
+    {
+      // Design: the card must be held at the reader (1s, within 230cm).
+      const auto beforeReader = a.player->GetPosition();
+      const auto reader = s.Find("cargo.reader")->transform.position;
+      const Vector3 standing{reader.x, a.player->GetPosition().y, reader.z};
+      a.player->Teleport(standing);
+      a.UseScenarioInteraction(*a.ScenarioBinding("cargo.reader"));
+      Check(s.cargoRead > 0 && !s.Flag("cargo.started"), "cargo reader starts a timed card read");
+      a.player->Teleport(s.Find("generator")->transform.position);
+      tick(.1f);
+      Check(s.cargoRead <= 0 && !s.Flag("cargo.started"), "walking away cancels the card read");
+      a.player->Teleport(standing);
+      a.UseScenarioInteraction(*a.ScenarioBinding("cargo.reader"));
+      tick(.5f);
+      Check(!s.Flag("cargo.started"), "card read needs the full hold time");
+      tick(.6f);
+      Check(s.Flag("cargo.started"), "holding the card for one second starts the cargo ending");
+      a.player->Teleport(beforeReader);
+    }
     tick(22);
     Check(a.progress.stage == EscapeStage::Cleared &&
               s.fired.contains("TRG02_10"),
@@ -818,18 +929,40 @@ struct LevelScenarioTests final : IApplication {
       a.StepContentGameplay(.2f);
       Check((radio->lurePosition - stationary).Length() < .01f,
             "radio lure stays stationary");
-      tick(2.4f);
+      tick(2.9f); // design: 3.2s quiet crackle phase, five crackles
       auto lr = std::find_if(s.lures.begin(), s.lures.end(), [&](auto &l) {
         return l.id == radio->item.designID;
       });
       Check(lr != s.lures.end() && lr->crackles == 5,
             "radio emits exactly five startup crackles before its lure");
+      {const auto *chick=s.Find("L1:lv6spsc3lkr2a"),*soundDoll=s.Find("L2:spodsacrn2qv6");
+      Check(std::abs(radio->item.mechanismSeconds-13.2f)<.01f&&chick&&std::abs(chick->mechanismSeconds-8.f)<.01f&&soundDoll&&std::abs(soundDoll->mechanismSeconds-9.f)<.01f&&std::abs(soundDoll->mechanismRadius-1700.f)<.01f,
+            "design lure timings: radio 3.2+10s, 1F chick 8s, sound doll 9s / 1700cm");}
       a.StepContentGameplay((std::max)(doll->item.mechanismSeconds,
                                        radio->item.mechanismSeconds) +
                             1);
       tick(1);
       Check(doll->destroyed && radio->destroyed,
             "used lure items expire once and cannot be picked up again");
+      {
+        // Design: once Stitch heads for a lure he investigates it to the end.
+        const auto monster = a.brain->Capture();
+        auto heading = monster;
+        heading.state = StitchState::Suspicious;
+        heading.destination = doll->lurePosition;
+        a.brain->Restore(heading);
+        s.lures.push_back({doll->item.designID, doll->item.mechanismSeconds + .1f, 0, 0, false});
+        tick(.1f);
+        Check(s.lures.size() == 1 && s.lures.back().investigating,
+              "sound over, Stitch keeps investigating the lure he was heading to");
+        a.brain->Reset(doll->lurePosition);
+        tick(.05f);
+        Check(s.lures.empty(), "reaching the lure ends the investigation");
+        a.brain->Restore(monster);
+        s.lures.push_back({doll->item.designID, doll->item.mechanismSeconds + .1f, 0, 0, false});
+        tick(.05f);
+        Check(s.lures.empty(), "a lure Stitch was not heading to ends with its sound");
+      }
     }
     Check(a.checkpoint.scenarioState.size() > 0,
           "progress checkpoints include scenario state");

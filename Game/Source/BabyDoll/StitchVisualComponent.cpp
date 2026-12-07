@@ -11,25 +11,38 @@ bool StitchVisualComponent::Initialize(std::shared_ptr<const Model> box)
 {
 	if(!GetGameObject()||!box) {return false;}
 	World& world=GetGameObject()->GetWorld();
+	// Parts saved in the map are reused in order; missing ones are built.
+	std::vector<GameObject*> saved(GetGameObject()->GetChildren().begin(),GetGameObject()->GetChildren().end());
+	const auto take=[&](const std::string& name)->GameObject*
+	{
+		for(auto& child:saved) if(child&&!child->IsPendingDestroy()&&child->GetName()==name){GameObject* found=child;child=nullptr;return found;}
+		return nullptr;
+	};
 	const char* names[]{"StitchTorsoLeft","StitchTorsoRight","StitchHeadLeft","StitchHeadRight","LeftArm","RightArm","LeftLeg","RightLeg"};
 	for(std::size_t index=0;index<parts.size();++index)
 	{
 		const std::shared_ptr<const Model> model=AssetManager::Get().LoadModel(std::string("Game/Content/BabyDoll/VoxelDoll/")+names[index]+".gltf");
 		if(!model) {return false;}
-		GameObject* object=InstantiateModel(world,model,{},{std::string("Stitch ")+names[index],Transform{}});
-		if(!object||!object->SetParent(GetGameObject())) {return false;}
+		GameObject* object=take(std::string("Stitch ")+names[index]);
+		if(!object)
+		{
+			object=InstantiateModel(world,model,{},{std::string("Stitch ")+names[index],Transform{}});
+			if(!object||!object->SetParent(GetGameObject())) {return false;}
+		}
 		parts[index]=object->GetObjectID();
 	}
-	const auto cube=[&](const char* name,const Vector3& color)
+	const auto cube=[&](const char* name,const char* materialPath)
 	{
-		MaterialParameters p; p.baseColor=color; p.metallic=0.0f; p.roughness=0.8f;
-		GameObject* object=InstantiateModel(world,box,{std::make_shared<const Material>(name,std::string(),std::move(p))},{std::string(name),Transform{}});
+		if(GameObject* found=take(name)) {return found->GetObjectID();}
+		auto material=AssetManager::Get().LoadMaterial(materialPath);
+		if(!material) {return ObjectID{};}
+		GameObject* object=InstantiateModel(world,box,{material},{std::string(name),Transform{}});
 		if(!object||!object->SetParent(GetGameObject())) {return ObjectID{};}
 		return object->GetObjectID();
 	};
-	mouth=cube("Opened inner mouth",{0.055f,0.008f,0.015f});
-	for(auto& id:tentacles) {id=cube("Tentacle segment",{0.3f,0.035f,0.075f}); if(!id.IsValid()) {return false;}}
-	for(auto& id:teeth) {id=cube("Inner fang",{0.8f,0.7f,0.5f}); if(!id.IsValid()) {return false;}}
+	mouth=cube("Opened inner mouth","Game/Content/BabyDoll/Materials/Rig/StitchMouth.material.json");
+	for(auto& id:tentacles) {id=cube("Tentacle segment","Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"); if(!id.IsValid()) {return false;}}
+	for(auto& id:teeth) {id=cube("Inner fang","Game/Content/BabyDoll/Materials/Rig/StitchFang.material.json"); if(!id.IsValid()) {return false;}}
 	return mouth.IsValid();
 }
 
