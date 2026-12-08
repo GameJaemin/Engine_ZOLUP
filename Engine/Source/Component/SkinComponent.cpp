@@ -62,7 +62,7 @@ void SkinComponent::SetAnimation(const AnimationComponent* newAnimation)
 
 bool SkinComponent::CalculateBoneMatrices(std::vector<Matrix4x4>& outBoneMatrices) const
 {
-	if (model == nullptr || nodeIndex >= model->sceneNodes.size()) { return false; }
+	if (!IsAssetUsable(model) || nodeIndex >= model->sceneNodes.size()) { return false; }
 
 	const std::optional<std::size_t>& skinIndex = model->sceneNodes[nodeIndex].skin;
 	if (!skinIndex.has_value()) { return false; }

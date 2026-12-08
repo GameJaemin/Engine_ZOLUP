@@ -432,7 +432,8 @@ void RenderScene::PrepareBackground(std::uint8_t layer) const
 		if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
 
 		// 큐브가 지정되면 6면은 보지 않는다. 등록에 실패하면 다음 컴포넌트로 넘어간다.
-		if (const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap())
+		const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap();
+		if (IsAssetUsable(cubemap))
 		{
 			if (HakkoResources::PrepareTextureCube(*cubemap, skyboxTextureID))
 			{
@@ -448,7 +449,7 @@ void RenderScene::PrepareBackground(std::uint8_t layer) const
 		{
 			textureFaces[index] = faces[index].get();
 		}
-		if (std::find(textureFaces.begin(), textureFaces.end(), nullptr) != textureFaces.end()) { continue; }
+		if (std::any_of(textureFaces.begin(), textureFaces.end(), [](const Texture2D* face) { return !IsAssetUsable(face); })) { continue; }
 
 		if (HakkoResources::PrepareSkyboxTexture(textureFaces, skyboxTextureID))
 		{
@@ -482,7 +483,7 @@ void RenderScene::PrepareEnvironmentLighting(const Vector3& viewPosition, std::u
 	{
 		if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
 		const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap();
-		if (cubemap == nullptr) { continue; }
+		if (!IsAssetUsable(cubemap)) { continue; }
 		if (!component->ContainsWorldPoint(viewPosition)) { continue; }
 		if (!PrepareBakedIBL(*cubemap, ibl)) { continue; }
 
@@ -508,7 +509,7 @@ void RenderScene::PrepareEnvironmentLighting(const Vector3& viewPosition, std::u
 			else
 			{
 				const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap();
-				if (cubemap == nullptr) { continue; }
+				if (!IsAssetUsable(cubemap)) { continue; }
 				if (!PrepareBakedIBL(*cubemap, ibl)) { continue; }
 			}
 
@@ -611,7 +612,7 @@ bool RenderScene::PrepareStaticMeshes()
 	{
 		const std::shared_ptr<const StaticMesh>& mesh = component->GetStaticMesh();
 
-		if (mesh == nullptr) { continue; }
+		if (!IsAssetUsable(mesh)) { continue; }
 
 		if (!HakkoResources::PrepareStaticMesh(*mesh)) { return false; }
 	}
@@ -808,7 +809,7 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 		if (hiddenGameObjects.contains(component->GetGameObject()) || !component->IsOwnerActive()) { continue; }
 
 		const std::shared_ptr<const StaticMesh>& mesh = component->GetStaticMesh();
-		if (mesh == nullptr) { continue; }
+		if (!IsAssetUsable(mesh)) { continue; }
 
 		const TransformComponent* transform = component->GetGameObject()->GetComponent<TransformComponent>();
 		if (transform == nullptr) { continue; }

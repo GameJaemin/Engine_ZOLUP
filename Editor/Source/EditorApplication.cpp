@@ -201,7 +201,7 @@ namespace
 				const StaticMeshComponent* meshComponent = dynamic_cast<const StaticMeshComponent*>(component.get());
 				if (meshComponent == nullptr) { continue; }
 				const std::shared_ptr<const StaticMesh>& mesh = meshComponent->GetStaticMesh();
-				if (mesh == nullptr || !mesh->skinWeights.empty()) { continue; }
+				if (!IsAssetUsable(mesh) || !mesh->skinWeights.empty()) { continue; }
 
 				for (std::size_t index = 2; index < mesh->indices.size(); index += 3)
 				{
@@ -320,7 +320,7 @@ namespace
 					const StaticMeshComponent* meshComponent = dynamic_cast<const StaticMeshComponent*>(component.get());
 					if (meshComponent == nullptr) { continue; }
 					const std::shared_ptr<const StaticMesh>& mesh = meshComponent->GetStaticMesh();
-					if (mesh == nullptr || mesh->vertices.empty() || !mesh->skinWeights.empty()) { continue; }
+					if (!IsAssetUsable(mesh) || mesh->vertices.empty() || !mesh->skinWeights.empty()) { continue; }
 
 					hasMesh = true;
 					if (!IsMeshInsideBox(*mesh, worldViewProjection, box))

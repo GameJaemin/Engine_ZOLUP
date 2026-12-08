@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 #include <string>
 
 /** 메시, 텍스처, 사운드 같은 엔진 콘텐츠의 공통 이름과 경로를 보관한다. */
@@ -36,9 +37,23 @@ public:
 	 */
 	std::uint64_t GetInstanceID() const;
 
+	/**
+	 * 저장 파일이 가리킨 에셋을 읽지 못해 내용 없이 경로만 보관하는 객체면 true다.
+	 * 실행 코드는 직접 보지 말고 IsAssetUsable을 쓴다.
+	 */
+	bool IsMissing() const;
+
 private:
 	std::string name;
 	std::string path;
 	// 생성자에서 정한다. 이동하면 새 객체로 옮겨지고, 이동한 원본은 더 사용하지 않는다.
 	std::uint64_t instanceID;
+	// 만들 때 정하고 바꾸지 않는다.
+	bool missing = false;
 };
+
+/** 실행 코드가 에셋 내용을 써도 되면 true다. nullptr과 Missing은 둘 다 지정하지 않은 것으로 본다. */
+inline bool IsAssetUsable(const Asset* asset) { return asset != nullptr && !asset->IsMissing(); }
+
+template <typename AssetType>
+bool IsAssetUsable(const std::shared_ptr<AssetType>& asset) { return IsAssetUsable(asset.get()); }

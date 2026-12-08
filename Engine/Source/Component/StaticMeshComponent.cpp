@@ -56,6 +56,9 @@ bool StaticMeshComponent::SetMaterial(std::shared_ptr<const Material> newMateria
 
 const std::shared_ptr<const Material>& StaticMeshComponent::GetActiveMaterial() const
 {
-	if (material != nullptr || staticMesh == nullptr) { return material; }
+	// 사용할 재질이 없을 때 돌려줄 빈 포인터다. 반환형이 참조라서 수명이 끝나지 않는 객체를 쓴다.
+	static const std::shared_ptr<const Material> noMaterial;
+	if (IsAssetUsable(material)) { return material; }
+	if (!IsAssetUsable(staticMesh)) { return noMaterial; }
 	return staticMesh->material;
 }

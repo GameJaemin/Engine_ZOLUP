@@ -316,7 +316,7 @@ namespace
 		if (meshComponent == nullptr) { return; }
 
 		const std::shared_ptr<const Material> material = meshComponent->GetMaterial();
-		if (material == nullptr || material->GetPath().empty() || Paths::SplitSubAssetPath(material->GetPath()).has_value())
+		if (!IsAssetUsable(material) || material->GetPath().empty() || Paths::SplitSubAssetPath(material->GetPath()).has_value())
 		{
 			// 좁은 Inspector에서도 문장이 잘리지 않게 칸 폭에서 줄을 바꾼다.
 			ImGui::PushTextWrapPos(0.0f);
@@ -842,7 +842,7 @@ void InspectorPanel::DrawEnvironmentBake(const Component& component)
 	else if (const auto* reflectionCapture = dynamic_cast<const ReflectionCaptureComponent*>(&component)) { cubemap = reflectionCapture->GetCubemap(); }
 
 	// 원본 큐브가 없거나 코드로 만든 큐브(경로 없음)면 구울 대상이 없다.
-	if (cubemap == nullptr || cubemap->GetPath().empty()) { return; }
+	if (!IsAssetUsable(cubemap) || cubemap->GetPath().empty()) { return; }
 	const std::string& sourceAssetPath = cubemap->GetPath();
 
 	// 수정 시각은 다시 확인할 신호로만 쓴다. 최신인지는 CheckBakedEnvironmentFile이 내용 해시로 판단한다.
