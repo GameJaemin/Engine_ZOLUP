@@ -427,20 +427,8 @@ void BabyDollApplication::OnGui()
 		if (nativeUiRect[2] <= 0 && (paused || scenarioEscMenu) && !captured && levelScenario->readID.empty()) {
 			// v5 4.11: the game keeps running behind the Esc menu, so its HUD stays visible.
 			if (scenarioEscMenu && !paused) { DrawScenario(); DrawHidingExits(); DrawRearView(); }
-			const auto *vp=HudViewport();
-			if (StartScreenOpen())
-			{
-				// v5 4.14: menu on the left, the seated doll on the right.
-				ImGui::SetNextWindowPos({vp->WorkPos.x + 32.f, vp->GetCenter().y}, ImGuiCond_Always, {0.f,.5f});
-				ImGui::SetNextWindowSize({(std::min)(560.f,vp->WorkSize.x*.45f), (std::min)(650.f,vp->WorkSize.y-24)},ImGuiCond_Always);
-			}
-			else
-			{
-				ImGui::SetNextWindowPos(vp->GetCenter(), ImGuiCond_Always, {.5f,.5f});
-				ImGui::SetNextWindowSize({(std::min)(720.f,vp->WorkSize.x-24), (std::min)(650.f,vp->WorkSize.y-24)},ImGuiCond_Always);
-			}
-			ImGui::Begin("BABYDOLL###PlayGuide",nullptr,ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoSavedSettings);
-			DrawScenarioMenu(); ImGui::End(); return;
+			return; // Retained widget menus are updated in OnUpdate.
+
 		}
 		DrawScenario();DrawHidingExits();DrawRearView();DrawMistakeEdges();if(showDebug){DrawSoundDebug();}return;
 	}

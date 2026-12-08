@@ -1386,4 +1386,12 @@
     <ClInclude Include="Game\Source\BabyDoll\HudRoot.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\HudRoot.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\PlayerUi.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\PlayerUi.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\BabyDollWidgetMenus.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetMenuTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+  </ItemGroup>
 </Project>

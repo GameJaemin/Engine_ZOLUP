@@ -47,6 +47,7 @@ struct ContentAuthoringTests final : IApplication {
   // The placed B1 route returns its child points in order with its own wait.
   static void CheckPatrolRoute(BabyDollApplication &a);
   static void CheckInteractionBoxes(BabyDollApplication &a);
+  static void CheckWidgetMenus(BabyDollApplication &a);
   void OnUpdate(const InputState &, float) override;
   void OnGui() override;
   void OnShutdown() noexcept override { fixture.OnShutdown(); }

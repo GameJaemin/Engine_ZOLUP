@@ -2,6 +2,7 @@
 #define NOMINMAX
 #endif
 #include "BabyDollApplication.h"
+#include "PlayerUi.h"
 #include <cmath>
 #include "GameRig.h"
 #include "SoundRingAppearanceComponent.h"
@@ -1744,6 +1745,8 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 	}
 	if (dropPropsRequested) { physicsProps.Reset(*world); physicsProps.SyncSpace(*world, space); dropPropsRequested = false; }
 	PrototypeInputFrame frame = inputAdapter.Read(input, soloControls && !OnlineActive());
+	const bool widgetMenuConsumed = HandleWidgetMenu(input, elapsed);
+	if (widgetMenuConsumed) { frame.command = {}; frame.togglePause = false; }
 	if (levelScenario && !OnlineActive() && levelScenario->readID.empty()) {
 		for (const auto& event : input.GetFrameEvents()) {
 			if (event.type != KeyEventType::Pressed) continue;
@@ -1823,6 +1826,7 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 	if (!world || !player) { return; }
 	Present(mapPaused ? 0.0f : elapsed); // a map view freezes animation too
 	PresentScenarioCamera();
+	UpdateWidgetMenus(input, elapsed);
 	UpdateInteractionPrompt();
 	CameraViewInfo audioView;
 	if (camera->GetCameraViewInfo(audioView))
@@ -1945,6 +1949,7 @@ void BabyDollApplication::OnShutdown() noexcept
 	tables.assign(2,nullptr);tableVisuals.assign(2,nullptr);
 	// 빌린 Play World는 앱보다 오래 살 수 있으므로 위젯을 그 층에서 먼저 뺀다.
 	interactionPrompt.Detach();
+	if (playerUi) { playerUi->hud.Detach(); playerUi.reset(); }
 	world.reset();
 	monsterModel.reset();
 	ringModel.reset();

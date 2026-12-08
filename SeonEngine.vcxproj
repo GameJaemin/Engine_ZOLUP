@@ -672,4 +672,12 @@
     <ClInclude Include="Game\Source\BabyDoll\HudRoot.h" />
     <ClCompile Include="Game\Source\BabyDoll\HudRoot.cpp" />
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\PlayerUi.h" />
+    <ClCompile Include="Game\Source\BabyDoll\PlayerUi.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\BabyDollWidgetMenus.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetMenuTests.cpp" />
+  </ItemGroup>
 </Project>

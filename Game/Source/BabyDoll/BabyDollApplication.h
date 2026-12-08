@@ -57,6 +57,7 @@ class StitchVisualComponent;
 class CheckpointWriter;
 class ScenarioOverlapTriggers;
 class InteractionOverlaps;
+struct PlayerUi;
 struct ContentSceneState;
 struct ContentGameplayBinding;
 struct ImGuiViewport;
@@ -131,6 +132,10 @@ public:
 	void ConfigureOnlineLaunch(const BabyDollOnlineLaunch& launch);
 
 private:
+	bool HandleWidgetMenu(const InputState& input, float elapsed);
+	void UpdateWidgetMenus(const InputState& input, float elapsed);
+	void BeginWidgetRun(bool load);
+	std::unique_ptr<PlayerUi> playerUi;
 	// 온라인 협동(LAN). BabyDollOnline.cpp에 구현한다. online이 없으면 기존 로컬 플레이 그대로다.
 	void ApplyConfiguredOnlineLaunch();
 	void SendV4OnlineState();

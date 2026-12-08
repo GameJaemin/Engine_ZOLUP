@@ -776,6 +776,7 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
             "an ordinary door stays interactable");
       // The interaction point follows the swinging leaf, not the frame.
       const auto doorState = cargoDoor->door->state;
+      cargoDoor->door->Restore({false, false, 0});
       const auto viewer = cargoDoor->item.transform.position + Vector3{0, 0, 150};
       const auto closedPoint = ContentInteractionPoint(*cargoDoor, viewer);
       cargoDoor->door->Restore({false, true, 1});

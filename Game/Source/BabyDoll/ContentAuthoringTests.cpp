@@ -250,6 +250,7 @@ auto ContentAuthoringTests::OnUpdate(const InputState &, float) -> void {
             "saved map rule overrides reach actual movement config");
       CheckObjectSounds(a);
       CheckInteractionBoxes(a);
+      CheckWidgetMenus(a);
       CheckPatrolRoute(a);
       CheckCutsceneSkip(a);
       auto tick = [&](float seconds) {

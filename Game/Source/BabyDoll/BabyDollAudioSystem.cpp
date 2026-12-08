@@ -7,6 +7,7 @@
 #include <miniaudio.h>
 
 #include <cmath>
+#include <algorithm>
 #include <format>
 
 namespace
@@ -21,6 +22,11 @@ namespace
 }
 
 BabyDollAudioSystem::BabyDollAudioSystem() = default;
+
+void BabyDollAudioSystem::SetMasterVolume(float volume)
+{
+	if (audioEngine && std::isfinite(volume)) { ma_engine_set_volume(audioEngine.get(), std::clamp(volume, 0.f, 1.f)); }
+}
 
 BabyDollAudioSystem::~BabyDollAudioSystem()
 {

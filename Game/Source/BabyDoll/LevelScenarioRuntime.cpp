@@ -1819,8 +1819,15 @@ void BabyDollApplication::PresentScenarioCamera() {
       auto *b = ScenarioBinding(s.cameraID);
       const auto ignored =
           b ? std::optional<std::size_t>{b->obstacle} : std::nullopt;
-      const float distance =
+      float distance =
           space.CameraDistance(aim, ray / length, length, 12, ignored);
+      // The authored opening shot may meet a shelf on an art replacement map.
+      // Choose a clear nearby azimuth instead of pushing the lens into the doll.
+      if (s.cameraID == "player.start" && distance < 120) {
+        float best=distance; Vector3 safeRay=ray;
+        for(int n=0;n<8;++n){Vector3 candidate=PrototypeMath::Direction(playerStartYaw+n*45.f)*config.cameraDistance+Vector3{0,170,0};float len=candidate.Length();float clear=space.CameraDistance(aim,candidate/len,len,12,ignored);if(clear>best){best=clear;safeRay=candidate*(clear/len);}}
+        if(best>distance){Vector3 p=aim+safeRay,d=aim-p;t->SetPosition(p);t->SetRotation({std::atan2(-d.y,std::hypot(d.x,d.z))*57.2957795f,std::atan2(d.x,d.z)*57.2957795f,0});return;}
+      }
       if (distance > 20) {
         const Vector3 position = aim + ray * (distance / length),
                       delta = aim - position;

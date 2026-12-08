@@ -28,6 +28,8 @@ auto ContentAuthoring::Rules() -> const std::vector<Rule> & {
   // existed plays exactly as before.
   static const std::vector<Rule> rules = [] {
     std::vector<Rule> list = {
+      {"titleCameraBlendSeconds", "화면 / 시작 카메라 전환 초", 1.8f, 1.5f, 2.0f},
+      {"titleCameraEasePower", "화면 / 시작 카메라 보간 곡선 지수", 2.0f, 1.f, 4.f},
       {"runSpeed", "이동 / 최고 속도 (PlayerMaxSpeed)", 680.0f, .001f, 10000},
       {"minimumWalkSpeed", "이동 / 최소 보행 속도", 200.0f, .001f, 10000},
       {"patrol1", "적 1층 / 배회 속도", 170.0f, .001f, 10000},
