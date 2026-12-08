@@ -18,7 +18,7 @@ AudioComponent::AudioComponent()
 AudioComponent::~AudioComponent()
 {
 	// World와 소속 객체는 컴포넌트보다 늦게 파괴되므로 여기서 AudioSystem을 꺼낼 수 있다.
-	StopAll();
+	Stop();
 }
 
 void AudioComponent::SetClip(std::shared_ptr<const AudioClip> newClip)
@@ -32,13 +32,8 @@ bool AudioComponent::SetVolume(float newVolume)
 
 	volume = newVolume;
 	AudioSystem* audioSystem = FindAudioSystem();
-	if (audioSystem == nullptr) { return true; }
-
-	// 끝난 재생의 ID는 false를 반환하고, Tick에서 정리된다.
-	for (const SoundID soundID : soundIDs)
-	{
-		audioSystem->SetSoundVolume(soundID, volume);
-	}
+	// 끝난 재생이면 false를 반환하고, Tick에서 비워진다.
+	if (audioSystem != nullptr && soundID.has_value()) { audioSystem->SetSoundVolume(*soundID, volume); }
 	return true;
 }
 
@@ -46,48 +41,74 @@ void AudioComponent::SetLooping(bool newIsLooping)
 {
 	isLooping = newIsLooping;
 	AudioSystem* audioSystem = FindAudioSystem();
-	if (audioSystem == nullptr) { return; }
+	// 끝난 재생이면 false를 반환하고, Tick에서 비워진다.
+	if (audioSystem != nullptr && soundID.has_value()) { audioSystem->SetSoundLooping(*soundID, isLooping); }
+}
 
-	// 끝난 재생의 ID는 false를 반환하고, Tick에서 정리된다.
-	for (const SoundID soundID : soundIDs)
-	{
-		audioSystem->SetSoundLooping(soundID, isLooping);
-	}
+bool AudioComponent::SetPitch(float newPitch)
+{
+	if (!AudioSystem::IsValidPitch(newPitch)) { return false; }
+
+	pitch = newPitch;
+	return true;
+}
+
+bool AudioComponent::SetAttenuation(const SoundAttenuation& newAttenuation)
+{
+	if (!AudioSystem::IsValidAttenuation(newAttenuation)) { return false; }
+
+	attenuation = newAttenuation;
+	return true;
+}
+
+void AudioComponent::BeginPlay()
+{
+	Component::BeginPlay();
+	if (autoPlay) { Play(); }
 }
 
 bool AudioComponent::Play()
 {
+	// 재생할 수 없어도 먼저 멈춘다. Unreal의 PlayInternal도 클립 유무와 관계없이 먼저 멈춘다.
+	Stop();
+
 	GameObject* owner = GetGameObject();
 	// 꺼진 객체는 재생하지 않는다.
 	if (!clip || !IsOwnerActive()) { return false; }
 
-	AudioSystem* audioSystem = owner->GetWorld().GetAudioSystem();
+	World& world = owner->GetWorld();
+	AudioSystem* audioSystem = world.GetAudioSystem();
 	const TransformComponent* transform = owner->GetComponent<TransformComponent>();
 	if (audioSystem == nullptr || transform == nullptr) { return false; }
 
-	const std::optional<SoundID> newSoundID = audioSystem->PlaySoundAtLocation(clip, transform->GetWorldPosition(), { .volume = volume, .isLooping = isLooping });
+	// World의 묶음으로 재생해 World가 멈추거나 파괴될 때 함께 멈추고 정리되게 한다.
+	const std::optional<SoundID> newSoundID = audioSystem->PlaySoundAtLocation(clip, transform->GetWorldPosition(), { .volume = volume, .isLooping = isLooping, .pitch = pitch, .group = world.GetSoundGroup() }, attenuation);
 	if (!newSoundID.has_value()) { return false; }
 
-	soundIDs.push_back(*newSoundID);
+	soundID = *newSoundID;
 	return true;
 }
 
-void AudioComponent::StopAll()
+void AudioComponent::Stop()
 {
-	AudioSystem* audioSystem = FindAudioSystem();
-	if (audioSystem != nullptr)
-	{
-		for (const SoundID soundID : soundIDs)
-		{
-			audioSystem->StopSound(soundID);
-		}
-	}
-	soundIDs.clear();
+	if (!soundID.has_value()) { return; }
+
+	if (AudioSystem* audioSystem = FindAudioSystem()) { audioSystem->StopSound(*soundID); }
+	soundID.reset();
+}
+
+bool AudioComponent::IsPlaying() const
+{
+	if (!soundID.has_value()) { return false; }
+
+	const GameObject* owner = GetGameObject();
+	const AudioSystem* audioSystem = owner != nullptr ? owner->GetWorld().GetAudioSystem() : nullptr;
+	return audioSystem != nullptr && audioSystem->IsSoundPlaying(*soundID);
 }
 
 void AudioComponent::Tick(float)
 {
-	if (soundIDs.empty()) { return; }
+	if (!soundID.has_value()) { return; }
 
 	GameObject* owner = GetGameObject();
 	if (owner == nullptr) { return; }
@@ -96,19 +117,8 @@ void AudioComponent::Tick(float)
 	const TransformComponent* transform = owner->GetComponent<TransformComponent>();
 	if (audioSystem == nullptr || transform == nullptr) { return; }
 
-	const Vector3 position = transform->GetWorldPosition();
-	auto iterator = soundIDs.begin();
-	while (iterator != soundIDs.end())
-	{
-		// 목록에 없으면 재생이 끝나 AudioSystem이 정리한 것이다.
-		if (!audioSystem->SetSoundLocation(*iterator, position))
-		{
-			iterator = soundIDs.erase(iterator);
-			continue;
-		}
-
-		++iterator;
-	}
+	// 실패하면 재생이 끝나 AudioSystem이 정리한 것이다.
+	if (!audioSystem->SetSoundLocation(*soundID, transform->GetWorldPosition())) { soundID.reset(); }
 }
 
 AudioSystem* AudioComponent::FindAudioSystem()

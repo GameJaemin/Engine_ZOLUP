@@ -26,7 +26,7 @@ public:
 	World* GetWorld() { return world.get(); }
 	const World* GetWorld() const { return world.get(); }
 
-	/** 엔진이 이 칸의 World를 갱신하는지다. 기본은 true다. false면 엔진은 이 칸의 World에 BeginPlay와 Update를 부르지 않는다. */
+	/** 엔진이 이 칸의 World를 갱신하는지다. 기본은 true다. false면 엔진은 이 칸의 World에 BeginPlay와 Update를 부르지 않고 그 World의 소리를 멈춘다. */
 	bool IsRunning() const { return isRunning; }
 
 	/** 편집 중인 World나 일시정지한 World의 칸은 false로 둔다. 다음 프레임의 갱신부터 적용된다. */

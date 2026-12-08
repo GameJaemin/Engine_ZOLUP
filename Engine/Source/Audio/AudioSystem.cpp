@@ -15,6 +15,11 @@ namespace
 {
 	constexpr float centimetersToMeters = 0.01f;
 
+	// 장치에 여는 청취자 수다. 0번은 묶음 없는 재생용이고, 1번부터 묶음에 준다.
+	constexpr std::uint32_t ListenerCount = 4;
+	static_assert(ListenerCount <= MA_ENGINE_MAX_LISTENERS, "miniaudio가 지원하는 청취자 수를 넘는다.");
+	constexpr std::uint32_t UngroupedListenerIndex = 0;
+
 	/** 엔진의 월드 위치(cm, +Z 정면)를 miniaudio 위치(m, -Z 정면)로 변환한다. */
 	Vector3 ToAudioPosition(const Vector3& position)
 	{
@@ -40,6 +45,13 @@ bool AudioSystem::IsValidPitch(float pitch)
 	return std::isfinite(pitch) && pitch > 0.0f;
 }
 
+bool AudioSystem::IsValidAttenuation(const SoundAttenuation& attenuation)
+{
+	if (!std::isfinite(attenuation.minDistanceCm) || attenuation.minDistanceCm <= 0.0f) { return false; }
+	if (!std::isfinite(attenuation.maxDistanceCm) || attenuation.maxDistanceCm < 0.0f) { return false; }
+	return attenuation.maxDistanceCm == 0.0f || attenuation.maxDistanceCm > attenuation.minDistanceCm;
+}
+
 AudioSystem::AudioSystem() = default;
 
 AudioSystem::~AudioSystem()
@@ -56,8 +68,10 @@ bool AudioSystem::Initialize()
 	}
 
 	std::unique_ptr<ma_engine> newAudioEngine = std::make_unique<ma_engine>();
-	// 설정을 nullptr로 넘기면 기본 출력 장치와 그 장치의 채널 수, 샘플 레이트를 사용한다.
-	const ma_result result = ma_engine_init(nullptr, newAudioEngine.get());
+	// 기본 설정은 기본 출력 장치와 그 장치의 채널 수, 샘플 레이트를 사용한다. 묶음마다 청취자를 따로 두기 위해 청취자 수만 바꾼다.
+	ma_engine_config config = ma_engine_config_init();
+	config.listenerCount = ListenerCount;
+	const ma_result result = ma_engine_init(&config, newAudioEngine.get());
 	if (result != MA_SUCCESS)
 	{
 		Log::Write(LogLevel::Error, "Audio", std::format("Failed to initialize audio engine: {}", ma_result_description(result)));
@@ -85,8 +99,8 @@ std::optional<SoundID> AudioSystem::PlaySound2D(std::shared_ptr<const AudioClip>
 	if (!audioEngine || !clip || nextSoundID == 0 || !IsValidVolume(options.volume) || !IsValidPitch(options.pitch)) { return std::nullopt; }
 
 	const SoundID soundID{ nextSoundID };
-	std::unique_ptr<PlayingSound> sound = std::make_unique<PlayingSound>(std::move(clip), soundID);
-	if (!sound->Start(*audioEngine, options)) { return std::nullopt; }
+	std::unique_ptr<PlayingSound> sound = std::make_unique<PlayingSound>(std::move(clip), soundID, options.group, GetListenerIndex(options.group));
+	if (!sound->Start(*audioEngine, options, IsSoundGroupPaused(options.group))) { return std::nullopt; }
 
 	playingSounds.push_back(std::move(sound));
 	++nextSoundID;
@@ -95,19 +109,15 @@ std::optional<SoundID> AudioSystem::PlaySound2D(std::shared_ptr<const AudioClip>
 
 std::optional<SoundID> AudioSystem::PlaySoundAtLocation(std::shared_ptr<const AudioClip> clip, const Vector3& position, const SoundPlayOptions& options, const SoundAttenuation& attenuation)
 {
-	if (!audioEngine || !clip || nextSoundID == 0 || !IsValidVolume(options.volume) || !IsValidPitch(options.pitch)) { return std::nullopt; }
+	if (!audioEngine || !clip || nextSoundID == 0 || !IsValidVolume(options.volume) || !IsValidPitch(options.pitch) || !IsValidAttenuation(attenuation)) { return std::nullopt; }
 
 	const float minDistanceMeters = attenuation.minDistanceCm * centimetersToMeters;
-	if (!std::isfinite(minDistanceMeters) || minDistanceMeters <= 0.0f) { return std::nullopt; }
-
 	const float maxDistanceMeters = attenuation.maxDistanceCm * centimetersToMeters;
-	if (!std::isfinite(maxDistanceMeters) || maxDistanceMeters < 0.0f) { return std::nullopt; }
-	if (maxDistanceMeters > 0.0f && maxDistanceMeters <= minDistanceMeters) { return std::nullopt; }
 
 	const Vector3 audioPosition = ToAudioPosition(position);
 	const SoundID soundID{ nextSoundID };
-	std::unique_ptr<PlayingSound> sound = std::make_unique<PlayingSound>(std::move(clip), soundID);
-	if (!sound->Start(*audioEngine, audioPosition, minDistanceMeters, maxDistanceMeters, options)) { return std::nullopt; }
+	std::unique_ptr<PlayingSound> sound = std::make_unique<PlayingSound>(std::move(clip), soundID, options.group, GetListenerIndex(options.group));
+	if (!sound->Start(*audioEngine, audioPosition, minDistanceMeters, maxDistanceMeters, options, IsSoundGroupPaused(options.group))) { return std::nullopt; }
 
 	playingSounds.push_back(std::move(sound));
 	++nextSoundID;
@@ -173,11 +183,77 @@ bool AudioSystem::SetSoundLooping(SoundID soundID, bool isLooping)
 	return sound->SetLooping(isLooping);
 }
 
+SoundGroupID AudioSystem::CreateSoundGroup()
+{
+	// 다 쓰면 묶음 없음을 돌려준다. 그 재생은 묶음 멈춤의 영향을 받지 않는다.
+	if (nextSoundGroupID == 0) { return SoundGroupID{}; }
+
+	SoundGroupState state{ .id = SoundGroupID{ nextSoundGroupID++ } };
+	// 다른 묶음이 쓰지 않는 가장 작은 청취자 번호를 준다.
+	for (std::uint32_t index = UngroupedListenerIndex + 1; index < ListenerCount; ++index)
+	{
+		const bool isUsed = std::any_of(soundGroups.begin(), soundGroups.end(), [index](const SoundGroupState& group) { return group.listenerIndex == index; });
+		if (!isUsed)
+		{
+			state.listenerIndex = index;
+			break;
+		}
+	}
+
+	if (state.listenerIndex == UngroupedListenerIndex)
+	{
+		Log::Write(LogLevel::Warning, "Audio", "No free audio listener; sound group shares the default listener");
+	}
+	else
+	{
+		// 이전 묶음이 남긴 위치로 첫 프레임이 들리지 않게 원점, 기본 방향으로 되돌린다.
+		SetListenerPoseAt(state.listenerIndex, Vector3{ 0.0f, 0.0f, 0.0f }, Vector3{ 0.0f, 0.0f, 1.0f }, Vector3{ 0.0f, 1.0f, 0.0f });
+	}
+
+	soundGroups.push_back(state);
+	return state.id;
+}
+
+void AudioSystem::ReleaseSoundGroup(SoundGroupID group)
+{
+	if (group == SoundGroupID{}) { return; }
+
+	// 소멸자가 ma_sound_uninit으로 재생을 멈추고 자원을 해제한다.
+	std::erase_if(playingSounds, [group](const std::unique_ptr<PlayingSound>& sound) { return sound->GetGroup() == group; });
+	// 청취자 번호도 함께 돌려줘 다음 묶음이 쓸 수 있게 한다.
+	std::erase_if(soundGroups, [group](const SoundGroupState& state) { return state.id == group; });
+}
+
+void AudioSystem::SetSoundGroupPaused(SoundGroupID group, bool isPaused)
+{
+	SoundGroupState* state = FindSoundGroup(group);
+	// 상태가 그대로면 재생 목록을 돌지 않는다. 매 프레임 불러도 된다.
+	if (state == nullptr || state->isPaused == isPaused) { return; }
+
+	state->isPaused = isPaused;
+	for (const std::unique_ptr<PlayingSound>& sound : playingSounds)
+	{
+		if (sound->GetGroup() == group) { sound->SetPaused(isPaused); }
+	}
+}
+
+void AudioSystem::SetSoundGroupListenerPose(SoundGroupID group, const Vector3& position, const Vector3& forward, const Vector3& up)
+{
+	const SoundGroupState* state = FindSoundGroup(group);
+	if (state == nullptr) { return; }
+
+	SetListenerPoseAt(state->listenerIndex, position, forward, up);
+}
+
 void AudioSystem::SetListenerPose(const Vector3& position, const Vector3& forward, const Vector3& up)
+{
+	SetListenerPoseAt(UngroupedListenerIndex, position, forward, up);
+}
+
+void AudioSystem::SetListenerPoseAt(std::uint32_t listenerIndex, const Vector3& position, const Vector3& forward, const Vector3& up)
 {
 	if (!audioEngine) { return; }
 
-	constexpr ma_uint32 listenerIndex = 0;
 	const Vector3 audioPosition = ToAudioPosition(position);
 	ma_engine_listener_set_position(audioEngine.get(), listenerIndex, audioPosition.x, audioPosition.y, audioPosition.z);
 
@@ -209,4 +285,33 @@ PlayingSound* AudioSystem::FindPlayingSound(SoundID soundID)
 	}
 
 	return nullptr;
+}
+
+const AudioSystem::SoundGroupState* AudioSystem::FindSoundGroup(SoundGroupID group) const
+{
+	if (group == SoundGroupID{}) { return nullptr; }
+
+	const auto found = std::find_if(soundGroups.begin(), soundGroups.end(), [group](const SoundGroupState& state) { return state.id == group; });
+	return found != soundGroups.end() ? &*found : nullptr;
+}
+
+AudioSystem::SoundGroupState* AudioSystem::FindSoundGroup(SoundGroupID group)
+{
+	if (group == SoundGroupID{}) { return nullptr; }
+
+	const auto found = std::find_if(soundGroups.begin(), soundGroups.end(), [group](const SoundGroupState& state) { return state.id == group; });
+	return found != soundGroups.end() ? &*found : nullptr;
+}
+
+bool AudioSystem::IsSoundGroupPaused(SoundGroupID group) const
+{
+	// 묶음 없음은 멈추지 않는다.
+	const SoundGroupState* state = FindSoundGroup(group);
+	return state != nullptr && state->isPaused;
+}
+
+std::uint32_t AudioSystem::GetListenerIndex(SoundGroupID group) const
+{
+	const SoundGroupState* state = FindSoundGroup(group);
+	return state != nullptr ? state->listenerIndex : UngroupedListenerIndex;
 }

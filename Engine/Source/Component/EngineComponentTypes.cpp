@@ -1,5 +1,7 @@
 #include "EngineComponentTypes.h"
 
+#include "Audio/AudioClip.h"
+#include "Audio/SoundAttenuation.h"
 #include "Component/AnimationComponent.h"
 #include "Component/AudioComponent.h"
 #include "Component/AudioListenerComponent.h"
@@ -208,6 +210,48 @@ namespace
 	{
 		return value > 0 && capture.SetHeight(static_cast<std::uint32_t>(value));
 	}
+
+	/** 감쇠 최소 거리를 x, 최대 거리를 y로 읽는다. 단위는 cm다. */
+	Vector2 GetAudioAttenuationDistances(const AudioComponent& audio)
+	{
+		const SoundAttenuation& attenuation = audio.GetAttenuation();
+		return Vector2{ attenuation.minDistanceCm, attenuation.maxDistanceCm };
+	}
+
+	/** x를 최소 거리, y를 최대 거리로 함께 검사하고 설정한다. */
+	bool SetAudioAttenuationDistances(AudioComponent& audio, const Vector2& value)
+	{
+		return audio.SetAttenuation({ .minDistanceCm = value.x, .maxDistanceCm = value.y });
+	}
+
+	float GetAudioMinDistance(const AudioComponent& audio)
+	{
+		return audio.GetAttenuation().minDistanceCm;
+	}
+
+	/** 현재 최대 거리와 함께 검사하고 최소 거리만 바꾼다. */
+	bool SetAudioMinDistance(AudioComponent& audio, float value)
+	{
+		SoundAttenuation attenuation = audio.GetAttenuation();
+		attenuation.minDistanceCm = value;
+		return audio.SetAttenuation(attenuation);
+	}
+
+	float GetAudioMaxDistance(const AudioComponent& audio)
+	{
+		return audio.GetAttenuation().maxDistanceCm;
+	}
+
+	/**
+	 * 현재 최소 거리와 함께 검사하고 최대 거리만 바꾼다. Inspector 드래그용이라 0보다 크고 최소 거리 이하인 값은 최소 거리 + 1cm로 올린다.
+	 * 0에서 끌어 올릴 때 작은 값이 매번 거부되어 0에 멈추지 않게 하기 위해서다. 0(무음 없음)으로 되돌리려면 0을 직접 입력한다.
+	 */
+	bool SetAudioMaxDistance(AudioComponent& audio, float value)
+	{
+		SoundAttenuation attenuation = audio.GetAttenuation();
+		attenuation.maxDistanceCm = value > 0.0f && value <= attenuation.minDistanceCm ? attenuation.minDistanceCm + 1.0f : value;
+		return audio.SetAttenuation(attenuation);
+	}
 }
 
 bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
@@ -291,7 +335,16 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	// 클립 노드 번호 순서의 노드 Transform 목록이다. 객체로 만들지 않은 뼈 노드는 가리키지 않는 원소다. 길이는 모델의 노드 수와 같다.
 	if (!registry.AddField<AnimationComponent>("nodeTransforms", &AnimationComponent::GetNodeTransforms, &AnimationComponent::SetNodeTransforms, { .displayName = "Nodes" })) { return false; }
 
-	if (registry.Register<AudioComponent, Component>("AudioComponent") == nullptr) { return false; }
+	if (registry.Register<AudioComponent, Component>("AudioComponent", { .description = "소속 객체 위치에서 클립을 3D로 재생한다. Auto Play를 켜면 플레이를 시작할 때 재생한다. 최대 거리가 0이면 멀어져도 무음이 되지 않는다." }) == nullptr) { return false; }
+	if (!registry.AddField<AudioComponent>("clip", &AudioComponent::GetClip, &AudioComponent::SetClip)) { return false; }
+	if (!registry.AddField<AudioComponent>("volume", &AudioComponent::GetVolume, &AudioComponent::SetVolume, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
+	if (!registry.AddField<AudioComponent>("pitch", &AudioComponent::GetPitch, &AudioComponent::SetPitch, { .dragSpeed = 0.01f, .minValue = 0.01f, .maxValue = FLT_MAX })) { return false; }
+	if (!registry.AddField<AudioComponent>("looping", &AudioComponent::IsLooping, &AudioComponent::SetLooping)) { return false; }
+	if (!registry.AddField<AudioComponent>("autoPlay", &AudioComponent::IsAutoPlay, &AudioComponent::SetAutoPlay, { .displayName = "Auto Play" })) { return false; }
+	// 최소와 최대는 서로를 검사하므로 저장과 복원은 둘을 함께 담은 값 하나로 한다. CameraComponent의 clipDistances와 같다.
+	if (!registry.AddField<AudioComponent>("attenuationDistances", &GetAudioAttenuationDistances, &SetAudioAttenuationDistances, { .visibility = ComponentFieldVisibility::Hidden })) { return false; }
+	if (!registry.AddField<AudioComponent>("minDistance", &GetAudioMinDistance, &SetAudioMinDistance, { .displayName = "Min Distance (cm)", .dragSpeed = 1.0f, .minValue = 1.0f, .maxValue = FLT_MAX }, true)) { return false; }
+	if (!registry.AddField<AudioComponent>("maxDistance", &GetAudioMaxDistance, &SetAudioMaxDistance, { .displayName = "Max Distance (cm)", .dragSpeed = 10.0f, .minValue = 0.0f, .maxValue = FLT_MAX }, true)) { return false; }
 	if (registry.Register<AudioListenerComponent, Component>("AudioListenerComponent") == nullptr) { return false; }
 
 	if (registry.Register<SkinComponent, Component>("SkinComponent", { .description = "같은 객체의 StaticMeshComponent가 그리는 스킨 메시를 뼈 포즈에 맞춰 휘게 한다." }) == nullptr) { return false; }

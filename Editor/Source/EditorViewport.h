@@ -62,6 +62,9 @@ public:
 	/** 장면 패널이 포커스를 갖고 에디터 카메라를 조작하는 중이 아닐 때만 준다. */
 	bool BuildGameInput(const InputState& windowInput, InputState& gameInput) override;
 
+	/** 패널에 포커스가 있으면 에디터 카메라 위치로 듣는다. Play 중에도 보이는 화면과 같은 시점이다. */
+	bool BuildAudioListener(AudioListenerPose& pose) override;
+
 private:
 	// 선택 외곽선을 그릴 때 읽는다. 비소유다.
 	const EditorSelection& selection;

@@ -164,6 +164,7 @@
     <ClInclude Include="Engine\Source\Audio\AudioClipLoader.h" />
     <ClInclude Include="Engine\Source\Audio\AudioSystem.h" />
     <ClInclude Include="Engine\Source\Audio\PlayingSound.h" />
+    <ClInclude Include="Engine\Source\Audio\SoundGroupID.h" />
     <ClInclude Include="Engine\Source\Audio\SoundID.h" />
     <ClInclude Include="Engine\Source\Audio\SoundPlayOptions.h" />
     <ClInclude Include="Engine\Source\Audio\SoundAttenuation.h" />

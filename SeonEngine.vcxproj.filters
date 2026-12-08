@@ -603,6 +603,9 @@
     <ClInclude Include="Engine\Source\Audio\PlayingSound.h">
       <Filter>Engine\Source\Audio</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\Audio\SoundGroupID.h">
+      <Filter>Engine\Source\Audio</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\Audio\SoundID.h">
       <Filter>Engine\Source\Audio</Filter>
     </ClInclude>

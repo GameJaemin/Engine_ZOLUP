@@ -1,6 +1,7 @@
 #include "SavedAssetReference.h"
 
 #include "AssetManager.h"
+#include "Audio/AudioClip.h"
 #include "Core/Log.h"
 #include "Mesh/StaticMesh.h"
 #include "Paths.h"
@@ -29,15 +30,16 @@ namespace
 	};
 
 	// type_index는 컴파일 시점 상수가 될 수 없어, 처음 부를 때 한 번 만드는 지역 정적 변수로 둔다.
-	const std::array<SavedAssetType, 5>& GetSavedAssetTypes()
+	const std::array<SavedAssetType, 6>& GetSavedAssetTypes()
 	{
 		// Texture2D의 저장 이름은 클래스 이름을 Texture에서 바꾸기 전에 저장한 파일을 그대로 읽도록 "Texture"로 둔다.
-		static const std::array<SavedAssetType, 5> types = { {
+		static const std::array<SavedAssetType, 6> types = { {
 			{ typeid(StaticMesh), "StaticMesh", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadStaticMesh(saved.path)); } },
 			{ typeid(Material), "Material", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadMaterial(saved.path)); } },
 			{ typeid(Texture2D), "Texture", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadTexture2D(saved.path, saved.textureFormat)); } },
 			{ typeid(TextureCube), "TextureCube", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadTextureCube(saved.path)); } },
 			{ typeid(Model), "Model", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadModel(saved.path)); } },
+			{ typeid(AudioClip), "AudioClip", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadAudioClip(saved.path)); } },
 		} };
 		return types;
 	}
