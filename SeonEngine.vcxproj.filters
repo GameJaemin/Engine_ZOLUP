@@ -1269,6 +1269,10 @@
     <ClInclude Include="Game\Source\BabyDoll\RearCameraComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\CaughtCameraComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\CaughtCameraComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\CameraCeiling.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\CameraCeiling.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\InteractionPromptUi.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\InteractionPromptUi.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\VoxelDollComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\VoxelDollComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
   </ItemGroup>

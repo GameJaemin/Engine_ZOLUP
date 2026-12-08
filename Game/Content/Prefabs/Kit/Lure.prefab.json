@@ -61,6 +61,8 @@
 						"enabled": true,
 						"collision": false,
 						"soundPassThrough": false,
+						"monsterBlocked": false,
+						"inventoryIcon": "",
 						"designID": "L1:lv6spsc3lkr2a",
 						"identityOwner": "f65b61ed-cae5-552e-a5b9-e4b2288df630",
 						"role": "doll",

@@ -331,6 +331,16 @@ auto LevelScenarioFlowTests::Tick(BabyDollApplication &a) -> void {
       if (elapsed > 150)
         Fail(a, "Stitch never patrolled the B1 hall south leg");
     }
+    else if (action.kind == "monsterNear") {
+      // Passages are instant, so Stitch no longer trails the crawling player
+      // here. Like a player peeking out, wait until it patrols within the
+      // radio's earshot (2000cm) before setting the bait.
+      const auto m = a.brain->GetPosition();
+      const auto bait = s.Find(action.id)->transform.position;
+      complete = PrototypeMath::Distance(Vector3{m.x, 0, m.z}, Vector3{bait.x, 0, bait.z}) < action.seconds;
+      if (elapsed > 150)
+        Fail(a, "Stitch never patrolled within earshot of the doll room bait");
+    }
     else if (action.kind == "monsterAway") {
       // The widened B1 hall is patrolled and Stitch hears walking feet. Like a
       // player peeking out, wait until it patrols away from the crossing.
@@ -647,7 +657,9 @@ auto LevelScenarioFlowTests::Tick(BabyDollApplication &a) -> void {
     a.Simulate(command, dt);
     if (action.kind == "move" && action.id == "TRG01_12" && s.chapter == 2)
       complete = true;
-    if (action.kind == "crawl" && command.interact && !a.traversal->IsActive())
+    // A passage is now passed in one interaction (instant exit): passageUsed.
+    if (action.kind == "crawl" && command.interact && !a.traversal->IsActive() &&
+        !a.passageUsed)
       Fail(a, "selected cabinet rejected traversal entry");
     a.Present(dt);
     a.PresentScenarioCamera();

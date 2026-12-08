@@ -49,7 +49,7 @@ inline Names Profile(std::string_view type) {
   };
   if (type == "DoorContentComponent")
     return join({&Common(), &SoundEvent()},
-                {"requiredKeyObject", "requiredKeyID", "initiallyLocked", "unlockCondition", "openOffset",
+                {"requiredKeyObject", "requiredKeyID", "initiallyLocked", "unlockCondition", "openedBy", "openOffset",
                  "openSeconds", "openYaw", "interactionRadius", "doorOpenWav", "doorCloseWav", "breakable",
                  "soundPassThrough"});
   if (type == "ShutterContentComponent")
@@ -59,11 +59,11 @@ inline Names Profile(std::string_view type) {
                               "hidingCameraDistance", "hidingCameraFov", "interactionRadius", "breakable",
                               "soundPassThrough"});
   if (type == "PickupContentComponent")
-    return join({&Common(), &SoundEvent()}, {"keyID", "interactionRadius"});
+    return join({&Common(), &SoundEvent()}, {"keyID", "interactionRadius", "inventoryIcon"});
   if (type == "PassageContentComponent")
     return join({&Common()}, {"entryPoint", "exitPoint", "passageKind", "interactionRadius"});
   if (type == "LureContentComponent")
-    return join({&Common(), &SoundEvent()}, {"interactionRadius", "mechanismSeconds", "mechanismRadius"});
+    return join({&Common(), &SoundEvent()}, {"interactionRadius", "mechanismSeconds", "mechanismRadius", "inventoryIcon"});
   if (type == "GeneratorPuzzleComponent" || type == "WiringPuzzleComponent")
     return join({&Common(), &Device()}, {"mechanismSeconds", "mechanismRadius"});
   if (type == "TriggerContentComponent")
@@ -85,7 +85,9 @@ inline Names Profile(std::string_view type) {
   if (type == "ConveyorContentComponent")
     return join({&Common()}, {"entryPoint", "exitPoint", "mechanismSeconds", "interactionRadius",
                               "activationCondition", "completionFlag", "successSignal"});
-  if (type == "AreaContentComponent" || type == "MarkerContentComponent")
+  if (type == "AreaContentComponent")
+    return join({&Common()}, {"monsterBlocked"});
+  if (type == "MarkerContentComponent")
     return join({&Common()}, {});
   if (type == "GroundContentComponent")
     return join({&Common()}, {"groundRise"});

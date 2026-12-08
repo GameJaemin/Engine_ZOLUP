@@ -663,6 +663,8 @@ ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMa
 	FIELD(enabled);
 	FIELD(collision);
 	FIELD(soundPassThrough);
+	ok=ContentFieldViews::Expose(registry, "monsterBlocked",[](const C& c){return c.item.monsterBlocked;},[](C& c,bool v){c.item.monsterBlocked=v;},{.displayName="방 / 스티치 진입 금지 (플레이어만 들어감)"})&&ok;
+	ok=ContentFieldViews::Expose(registry, "inventoryIcon",[](const C& c){return c.item.inventoryIcon;},[](C& c,std::string v){c.item.inventoryIcon=std::move(v);},{.displayName="인벤토리 / 들고 있을 때 이미지 (png, 예: Game/Content/BabyDoll/UI/Key.png)"})&&ok;
 	ok=ContentFieldViews::Expose(registry, "designID",[](const C& c){return c.item.designID;},[](C& c,std::string id){c.item.designID=id;if(c.GetGameObject())c.identityOwner=c.GetGameObject()->GetObjectID().ToString();},{.displayName="식별 ID (비우면 자동 / 복제 시 새 ID)"})&&ok;
 	ok=ContentFieldViews::Expose(registry, "identityOwner",[](const C& c){return c.identityOwner.empty()&&c.GetGameObject()?c.GetGameObject()->GetObjectID().ToString():c.identityOwner;},[](C& c,std::string id){c.identityOwner=id;},{.visibility=ComponentFieldVisibility::Hidden})&&ok;
 	FIELD(role); FIELD(triggerEvent); FIELD(triggerTarget);
@@ -675,6 +677,7 @@ ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMa
 	ok=ContentFieldViews::Expose(registry, "resolvedID",[](const C& c){return c.Export().designID;},[](C&,std::string){},{.displayName="실제 참조 ID (비우면 자동 생성)",.visibility=ComponentFieldVisibility::ReadOnly},true)&&ok;
 	FIELD(reusableDevice);FIELD(activationCondition);FIELD(completionFlag);FIELD(successSignal);FIELD(failureSignal);
 	ok=ContentFieldViews::Expose(registry, "unlockCondition",[](const C& c){return c.item.unlockCondition;},[](C& c,std::string v){c.item.unlockCondition=std::move(v);},{.displayName="문 / 해제 조건 (비우면 기존 잠금 규칙, 예: fired:TRG01_04)"})&&ok;
+	ok=ContentFieldViews::Expose(registry, "openedBy",[](const C& c){return c.item.openedBy;},[](C& c,std::string v){c.item.openedBy=std::move(v);},{.displayName="문 / 이 장치로만 열림 (카드리더기 식별 ID, 있으면 문은 상호작용 안 됨)"})&&ok;
 	FIELD(ownerRoom);FIELD(monitoredShutter);
 	ok=ContentFieldViews::Expose(registry, "requiredKeyObject",[](const C& c){return c.LinkedContent(c.requiredKeyObject);},[](C& c,const C* p){c.requiredKeyObject=p&&p->GetGameObject()?p->GetGameObject()->GetObjectID():ObjectID{};},{.displayName="문 / 여는 열쇠 오브젝트 (지정하면 키 번호 자동)"})&&ok;
 	for(bool monitor:{false,true})ok=ContentFieldViews::Expose(registry, monitor?"monitoredShutterObject":"ownerRoomObject",[monitor](const C& c){return c.LinkedContent(monitor?c.monitoredShutterObject:c.ownerRoomObject);},[monitor](C& c,const C* p){(monitor?c.monitoredShutterObject:c.ownerRoomObject)=p&&p->GetGameObject()?p->GetGameObject()->GetObjectID():ObjectID{};},{.displayName=monitor?"퍼즐 / 감시할 셔터 오브젝트":"셔터 / 소속 방 오브젝트"})&&ok;

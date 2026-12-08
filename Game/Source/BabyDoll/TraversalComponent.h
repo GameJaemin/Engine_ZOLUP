@@ -53,6 +53,8 @@ public:
 	bool Begin(int index, PlayerMoveComponent& player, const PrototypeConfig& config = {}, const GameplaySpace* space=nullptr);
 	bool CanBegin(int index, const PlayerMoveComponent& player, const PrototypeConfig& config = {}, const GameplaySpace* space=nullptr) const;
 	bool Leave(PlayerMoveComponent& player, const GameplaySpace& space, const PrototypeConfig& config = {});
+	/** 진행 중인 기어가기 통로를 반대편 끝에서 바로 나온다. 출구가 막혀 있으면 아무것도 바꾸지 않고 false다. */
+	bool PassThrough(PlayerMoveComponent& player, const GameplaySpace& space, const PrototypeConfig& config = {});
 	void Step(const PrototypeCommand& command, float deltaTime, const PrototypeConfig& config, const GameplaySpace& space, PlayerMoveComponent& player);
 	void Reset(float capacity=10.0f) { active = -1; progress = sinceFoot = stumbleTime = 0.0f; stamina=capacity; lastFoot = -1; slips = 0; }
 	bool IsActive() const { return active >= 0; }

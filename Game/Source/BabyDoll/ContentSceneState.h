@@ -60,3 +60,9 @@ Transform ContentWorldTransform(const ContentSceneState &scene, const ContentIte
 bool ContentPlacementEnabled(const ContentSceneState &scene, const ContentItem &item);
 // Shared by Play and game-owned authoring diagnostics; no editor dependency.
 void ComposeContentGameplaySpace(const ContentSceneState &scene, GameplaySpace &space);
+// Where the player reaches to use an item. A door uses its moving leaf: the
+// point of the panel nearest to `from` (at the panel's centre height), so it
+// follows the panel as it swings open and the whole door width is usable.
+Vector3 ContentInteractionPoint(const ContentGameplayBinding &binding, const Vector3 &from);
+// A door whose openedBy device is placed: only that device is interactable.
+bool ContentInteractionDelegated(const ContentSceneState &scene, const ContentGameplayBinding &binding);

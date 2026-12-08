@@ -26,6 +26,10 @@ struct PrototypeConfig
 	float rhythmWindow = 0.75f;
 	float fastInterval = 0.17f;
 	float momentumDecay = 0.9f;
+	// 발 입력 한 번이 몸을 미는 시간. 이 시간이 지나면 다음 발까지 멈춰 한 번에 한 걸음만 나간다.
+	float stepMoveTime = 0.38f;
+	// 같은 문을 연타할 때 다음 사용을 받기까지 기다리는 시간.
+	float doorUseCooldown = 0.9f;
 	float playerRadius = 30.0f;
 	float playerHeight = 120.0f;
 	float fallenTime = 1.5f;

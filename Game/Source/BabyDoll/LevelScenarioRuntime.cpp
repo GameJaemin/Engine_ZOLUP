@@ -669,7 +669,11 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   config.suspiciousSpeed = s.Tune(
       s.chapter == 1 ? "investigate1" : "investigate2", config.chaseSpeed);
   s.flags["alarm.driving"] = false;
-  if (player->GetMode() == PlayerMode::Hidden || traversal->IsHidden())
+  // A passage is now passed in one interaction (instant exit): treat that tick
+  // like having crawled through it.
+  const bool passedPassage = passageUsed;
+  passageUsed = false;
+  if (player->GetMode() == PlayerMode::Hidden || traversal->IsHidden() || passedPassage)
     s.flags["chase"] = false;
   if (s.chapter == 1 && !genericContentMode) {
     const auto advance = [&](int stage, const char *objective) {
@@ -679,7 +683,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         s.objective = objective;
       }
     };
-    if (s.stage == 6 && traversal->IsHidden())
+    if (s.stage == 6 && (traversal->IsHidden() || passedPassage))
       advance(7, "Follow the cabinet passage to the exhibition room");
     if (!s.Flag("glass.breached") && occupiedTable >= 0) {
       const auto *tutorial = ScenarioBinding("L1:lv4qmw2wxfogo");
@@ -1376,6 +1380,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
 }
 void BabyDollApplication::CacheScenarioVisuals() {
   scenarioVisualCache.clear();
+  cameraCeiling.Clear();
   for (const auto &item : contentScene->document.items) {
     auto found = contentScene->runtimeRoots.find(item.id);
     if (found == contentScene->runtimeRoots.end())
@@ -1472,6 +1477,13 @@ void BabyDollApplication::RefreshScenarioVisuals() {
     else
       root->GetComponent<TransformComponent>()->SetScale(
           item.role == "playCeiling" ? Vector3{1, 1, 1} : item.transform.scale);
+    // 천장은 충돌 상자가 없는 아트 메시라서 카메라 팔용 삼각형을 따로 모은다.
+    // 숨긴 천장은 0.00001배로 줄어 있으므로 실제 크기로 보일 때 처음 모은다.
+    if (item.role == "playCeiling") {
+      if (!hide && !cameraCeiling.Has(item.designID))
+        cameraCeiling.Build(item.designID, *root);
+      cameraCeiling.SetEnabled(item.designID, !hide);
+    }
     if(!hide && item.role=="beltPart") {
       const auto a=s.Find("belt.start")->transform.position,b=s.Find("belt.finish")->transform.position;
       float t=std::fmod(s.time*s.Tune(s.Flag("belt.up")?"beltUpSpeed":"beltDownSpeed",s.Flag("belt.up")?190.f:260.f)/BeltPath::Length(a,b)+item.order*.173f,1.f);

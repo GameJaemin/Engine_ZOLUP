@@ -29,6 +29,8 @@ const std::vector<PrototypeTuningField>& PrototypeTuningFields()
 		{ "rhythmWindow", &PrototypeConfig::rhythmWindow, 0.1f, 3.0f, "이동 / 걸음 박자가 끊기는 간격 초" },
 		{ "fastInterval", &PrototypeConfig::fastInterval, 0.05f, 1.0f, "이동 / 가장 빠른 걸음 간격 초" },
 		{ "momentumDecay", &PrototypeConfig::momentumDecay, 0.01f, 10.0f, "이동 / 입력 없을 때 감속 (초당 비율)" },
+		{ "stepMoveTime", &PrototypeConfig::stepMoveTime, 0.1f, 1.5f, "이동 / 발 한 번에 움직이는 시간 초" },
+		{ "doorUseCooldown", &PrototypeConfig::doorUseCooldown, 0.0f, 5.0f, "상호작용 / 문 연타 대기 시간 초" },
 		{ "playerRadius", &PrototypeConfig::playerRadius, 5.0f, 50.0f },
 		{ "playerHeight", &PrototypeConfig::playerHeight, 60.0f, 150.0f },
 		{ "fallenTime", &PrototypeConfig::fallenTime, 0.1f, 10.0f },

@@ -565,6 +565,10 @@
     <ClInclude Include="Game\Source\BabyDoll\RearCameraComponent.h" />
     <ClCompile Include="Game\Source\BabyDoll\CaughtCameraComponent.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\CaughtCameraComponent.h" />
+    <ClCompile Include="Game\Source\BabyDoll\CameraCeiling.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\CameraCeiling.h" />
+    <ClCompile Include="Game\Source\BabyDoll\InteractionPromptUi.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\InteractionPromptUi.h" />
     <ClCompile Include="Game\Source\BabyDoll\VoxelDollComponent.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\VoxelDollComponent.h" />
     <ClCompile Include="Game\Source\BabyDoll\TraversalComponent.cpp" />
@@ -576,7 +580,10 @@
     <ClCompile Include="Game\Source\BabyDoll\ObjectSoundComponent.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\ObjectSoundComponent.h" />
     <ClCompile Include="Game\Source\BabyDoll\ChapterContent.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\PrototypeMapComponent.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\PrototypeMapComponent.cpp">
+      <!-- Debug: its many registered field lambdas exceed the default COFF section limit (C1128). -->
+      <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\ChapterSave.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\CheckpointIO.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\CheckpointWriter.cpp" />

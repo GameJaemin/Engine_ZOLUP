@@ -1,7 +1,9 @@
 #pragma once
 
+#include "CameraCeiling.h"
 #include "GameplaySpace.h"
 #include "HideTableComponent.h"
+#include "InteractionPromptUi.h"
 #include "PrototypeInputAdapter.h"
 #include "PhysicsProps.h"
 #include "EscapeScenario.h"
@@ -21,6 +23,7 @@
 
 #include <array>
 #include <filesystem>
+#include <set>
 #include <memory>
 #include <optional>
 #include <string>
@@ -175,6 +178,8 @@ private:
 	enum class InteractionKind { None, Table, Traversal, Authored, BrassKey, SilverKey, Gate };
 	struct InteractionTarget { InteractionKind kind = InteractionKind::None; int index = -1; };
 	InteractionTarget SelectInteraction() const;
+	/** 엔진 위젯 상호작용 안내를 이번 프레임 상태에 맞춘다. Present 뒤에 호출한다. */
+	void UpdateInteractionPrompt();
 	void TeleportForTest(const Vector3& position);
 	void SaveCheckpoint(bool writeDisk = true);
 	bool LoadCheckpoint();
@@ -252,6 +257,8 @@ private:
    bool visible=true;
  };
  std::map<std::string,ScenarioVisualEntry> scenarioVisualCache;
+ /** 카메라 팔이 뚫지 않도록 모은 천장(playCeiling) 삼각형. orbit이 참조한다. */
+ CameraCeiling cameraCeiling;
  void CacheScenarioVisuals();
  void ReleaseScenarioUi();
  void DrawScenarioMenu();
@@ -301,6 +308,7 @@ private:
 	BabyDollAudio audio;
 	std::unique_ptr<CheckpointWriter> checkpointWriter;
 	PrototypeInputAdapter inputAdapter;
+	InteractionPromptUi interactionPrompt;
 	GameplaySpace space;
 	PhysicsProps physicsProps;
 	std::shared_ptr<const Model> boxModel;
@@ -327,7 +335,22 @@ private:
 	GameObject* playerHandAnchor = nullptr;
 	std::string_view playerAnimationRole, stitchAnimationRole;
 	float playerActionRemaining = 0.0f;
+	bool playerActionRestart = false; // a new accepted interaction replays the interact clip from its start
 	float playerWakeRemaining = 0.0f; // authored character: wake-up clip time left after a (re)start
+	// Walk clip gating: each accepted foot press plays one half cycle (one foot), then the pose holds.
+	int presentedStepCount = 0;
+	int pendingStrides = 0;
+	float strideRate = 1.0f;
+	float sinceStride = 10.0f;
+	// Door mashing: the last used door does not take another use until the cooldown ends.
+	int doorCooldownIndex = -1;
+	float doorCooldownRemaining = 0.0f;
+	// A crawl passage used this tick (instant pass-through), for scenario stage checks.
+	bool passageUsed = false;
+	// Largest drawn noise ring (cm), from the map's SoundRingAppearanceComponent.
+	float soundRingMaxRadius = 600.0f;
+	// Inventory images that failed to load (not retried every frame).
+	std::set<std::string> missingInventoryIcons;
 	TraversalComponent* traversal = nullptr;
 	HandInventoryComponent* inventory = nullptr;
 	ObjectSoundComponent* objectSounds = nullptr;

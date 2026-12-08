@@ -58,6 +58,9 @@ struct ContentItem
 	std::string activationCondition, completionFlag, successSignal, failureSignal;
 	// Door: stays locked until this condition holds, then unlocks once for good.
 	std::string unlockCondition;
+	// Door: designID of the device (card reader, switch) that opens it. While that
+	// device exists, only the device is interactable, never the door itself.
+	std::string openedBy;
 	int puzzleCount = 5, puzzleMistakes = 3;
 	float puzzleMarkerSpeed = .8f, puzzleTrackRadius = .12f, puzzleTrackGain = .8f, puzzleTrackLoss = .45f;
 	float puzzleWindow = .08f, puzzleWindowBonus = .14f, puzzleBallX = .33f, puzzleBallY = .21f;
@@ -86,6 +89,10 @@ struct ContentItem
 	float hidingCameraHeight = 55.0f, hidingAimHeight = 50.0f, hidingCameraDistance = 135.0f, hidingCameraFov = 55.0f;
 	bool initiallyLocked = true, breakable = true;
 	bool soundPassThrough = false;
+	// Room / area: Stitch cannot path or step into this volume (the player still can).
+	bool monsterBlocked = false;
+	// Pickup / lure: image shown in the bottom-right inventory slot while held (empty = built-in icon).
+	std::string inventoryIcon;
 	Transform transform;
 	Vector3 color{1.0f, 0.93f, 0.82f};
 	Vector3 halfExtents{50.0f, 50.0f, 50.0f};

@@ -2494,6 +2494,12 @@
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
+					"field": "openedBy",
+					"value": "cargo.reader"
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
 					"field": "identityOwner",
 					"value": "7297cbd6-b12d-aeb4-6578-ce8eef01d57c"
 				}, {
@@ -14257,6 +14263,12 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "b86a6fa3-a4d2-4ac7-b379-c1da47d507ef"
+				}, {
+					"target": "4b622750-b860-42df-abb8-9c6894947ae9",
+					"targetName": "Room Area",
+					"component": "PrototypePlacementComponent",
+					"field": "monsterBlocked",
+					"value": true
 				}]
 		}, {
 			"id": "5c46deef-15df-4987-b20a-d175e607f62c",
@@ -14327,6 +14339,12 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "d9796447-4b95-4e1c-80bf-ed7fcd350231"
+				}, {
+					"target": "4b622750-b860-42df-abb8-9c6894947ae9",
+					"targetName": "Room Area",
+					"component": "PrototypePlacementComponent",
+					"field": "monsterBlocked",
+					"value": true
 				}]
 		}, {
 			"id": "41580330-c272-4397-a801-3031b5fdd186",

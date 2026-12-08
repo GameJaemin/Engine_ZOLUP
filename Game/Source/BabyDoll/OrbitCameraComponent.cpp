@@ -1,5 +1,6 @@
 #include "OrbitCameraComponent.h"
 
+#include "CameraCeiling.h"
 #include "Component/CameraComponent.h"
 #include "Component/TransformComponent.h"
 #include "GameObject.h"
@@ -102,9 +103,24 @@ void OrbitCameraComponent::Present(CameraComponent& camera, const Vector3& targe
 	const Vector3 shoulder = shoulderDirection * shoulderLength;
 	const Vector3 origin = pivot + shoulder;
 	const float desiredLength = inspect ? 780.0f : config.cameraDistance + (config.runningCameraDistance - config.cameraDistance) * runBlend;
-	float available = space.CameraDistance(origin, backward, desiredLength, config.cameraCollisionRadius, std::nullopt, config.cameraIgnoreThinObstacles);
-	// 바닥도 카메라 구체 반경만큼 여유를 둔다.
-	if (backward.y < -0.0001f) { available = (std::min)(available, (origin.y - (config.cameraCollisionRadius + 2.0f)) / -backward.y); }
+	// 근평면 모서리가 벽을 뚫지 않도록 구체 반경을 근평면 모서리까지의 거리보다 크게 잡는다.
+	const float tanVertical = std::tan(fov * 0.5f * 0.01745329252f);
+	const float tanHorizontal = tanVertical * 16.0f / 9.0f;
+	const float nearReach = camera.GetNearClipDistance() * std::sqrt(1.0f + tanVertical * tanVertical + tanHorizontal * tanHorizontal);
+	const float radius = (std::max)(config.cameraCollisionRadius, nearReach + 2.0f);
+	float available = space.CameraDistance(origin, backward, desiredLength, radius, std::nullopt, config.cameraIgnoreThinObstacles);
+	if (ceiling) { available = ceiling->Clip(origin, backward, available, radius); }
+	// 바닥도 카메라 구체 반경만큼 여유를 둔다. 층마다 바닥 높이가 달라서 플레이어 발밑 바닥을 기준으로 한다.
+	if (backward.y < -0.0001f)
+	{
+		float floorY = 0.0f;
+		if (!inspect)
+		{
+			const float feet = target.y - config.cameraAimHeight;
+			floorY = space.GroundHeight({ pivot.x, feet, pivot.z }, feet).value_or(feet);
+		}
+		available = (std::min)(available, (origin.y - (floorY + radius + 2.0f)) / -backward.y);
+	}
 	available = (std::max)(0.0f, available);
 	armLength = available < armLength ? available : armLength + (available - armLength) * PrototypeMath::Response(5.0f, deltaTime);
 	position = origin + backward * armLength;

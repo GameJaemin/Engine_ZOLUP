@@ -183,6 +183,27 @@ bool TraversalComponent::Begin(int index, PlayerMoveComponent &player,
   return true;
 }
 
+bool TraversalComponent::PassThrough(PlayerMoveComponent &player,
+                                     const GameplaySpace &space,
+                                     const PrototypeConfig &config) {
+  if (!IsActive() || links[active].kind != TraversalKind::Crawl) {
+    return false;
+  }
+  const TraversalLink &link = links[active];
+  const Vector3 entryPosition = player.GetPosition();
+  const float entryProgress = progress;
+  progress = targetProgress = reverse ? 0.0f : 1.0f;
+  player.Teleport(reverse ? link.start : link.end);
+  if (Leave(player, space, config)) {
+    lastFoot = -1;
+    return true;
+  }
+  // The far end is blocked: stay at the entrance and crawl as before.
+  progress = targetProgress = entryProgress;
+  player.Teleport(entryPosition);
+  return false;
+}
+
 bool TraversalComponent::Leave(PlayerMoveComponent &player,
                                const GameplaySpace &space,
                                const PrototypeConfig &config) {

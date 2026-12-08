@@ -213,6 +213,7 @@ std::string EncodeContentDocument(const ContentDocument& doc)
 		{
 			if(!i.ownerRoom.empty())str("ownerRoom",i.ownerRoom);
 			if(!i.unlockCondition.empty())str("unlockCondition",i.unlockCondition);
+			if(!i.openedBy.empty())str("openedBy",i.openedBy);
 			if(!i.monitoredShutter.empty())str("monitoredShutter",i.monitoredShutter);
 			if(i.shutterBreakSeconds>0)number("shutterBreakSeconds",i.shutterBreakSeconds);
 			if(i.generatorShutterBreakSeconds>0)number("generatorShutterBreakSeconds",i.generatorShutterBreakSeconds);
@@ -275,6 +276,8 @@ std::string EncodeContentDocument(const ContentDocument& doc)
 		boolean("looping", i.looping);
 		boolean("proximity", i.proximity);
 		if (i.soundPassThrough) { boolean("soundPassThrough", true); }
+		if (i.monsterBlocked) { boolean("monsterBlocked", true); }
+		if (!i.inventoryIcon.empty()) { str("inventoryIcon", i.inventoryIcon); }
 		w.EndObject();
 	}
 	w.EndArray();

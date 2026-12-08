@@ -255,7 +255,8 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 			float priority = 0;
             if (kind==InteractionKind::Authored && levelScenario->chapter==2 &&
                 ScenarioInteraction::Evaluate(*levelScenario,contentScene->gameplay[index].item,ScenarioCondition(contentScene->gameplay[index].item.activationCondition))==ScenarioInteraction::Status::Ready) priority=.06f;
-            const float rank=score ? .7f*cameraAim+.3f*(*score)-(underfoot?.06f:0.f)+priority : -2.f;
+            // Facing inside the zone decides; crosshair aim only breaks near ties.
+            const float rank=score ? *score+.15f*cameraAim-(underfoot?.06f:0.f)+priority : -2.f;
 			if (score && rank > best) { best = rank; selected = {kind,index}; }
 			return;
 		}
@@ -293,7 +294,8 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 		const ContentGameplayBinding& binding = contentScene->gameplay[i];
 		if (binding.acquired || binding.destroyed) { continue; }
 		if (binding.item.behavior != ContentBehavior::Key && binding.item.behavior != ContentBehavior::Lure && binding.item.behavior != ContentBehavior::Door && binding.item.behavior != ContentBehavior::EvacuationMap && binding.item.behavior != ContentBehavior::Mechanism) { continue; }
-		consider(InteractionKind::Authored, static_cast<int>(i), binding.item.transform.ToMatrix().TransformPoint(binding.item.entryPoint), binding.item.interactionRadius, binding.obstacle);
+		if (ContentInteractionDelegated(*contentScene, binding)) { continue; } // e.g. a card-reader door: only the reader
+		consider(InteractionKind::Authored, static_cast<int>(i), ContentInteractionPoint(binding, player->GetPosition()), binding.item.interactionRadius, binding.obstacle);
 	}
 	if (doorEnabled) { consider(InteractionKind::Gate, 3, layout.ClosestDoorPoint(player->GetPosition()) + Vector3{0, 120, 0}, layout.interactionDistance); }
 	return selected;

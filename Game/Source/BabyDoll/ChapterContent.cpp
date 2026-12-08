@@ -92,7 +92,7 @@ void BabyDollApplication::TeleportForTest(const Vector3& position)
 	audio.Reset();
 	traversal->Reset(config.hangDuration); player->Reset(position); previousPlayerPosition=position; previousPlayerYaw=0.0f;
 	if (doll) { doll->Reset(position); }
-	playerActionRemaining = 0;
+	playerActionRemaining = 0; doorCooldownRemaining = 0; doorCooldownIndex = -1;
 	orbit->Reset(position+Vector3{0.0f,config.cameraAimHeight,0.0f},0.0f,config);
 	inspect=paused=false; SetCaptured(true);
 }
@@ -125,8 +125,7 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectInteraction() 
 	const int authored = FindContentGameplayInteraction();
 	if (authored >= 0)
 	{
-		const auto& item = contentScene->gameplay[authored].item;
-		consider(InteractionKind::Authored, authored, item.transform.ToMatrix().TransformPoint(item.entryPoint));
+		consider(InteractionKind::Authored, authored, ContentInteractionPoint(contentScene->gameplay[authored], position));
 	}
 	const int objective = FindObjectiveInteraction();
 	if (objective == 1) { consider(InteractionKind::BrassKey, 0, layout.keyPosition); }
@@ -145,8 +144,15 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectInteraction() 
 void BabyDollApplication::UseHand(int hand)
 {
 	if (hand != 1) { return; }
+	// 방금 쓴 문을 연타하면 대기 시간이 끝날 때까지 문도, 상호작용 동작도 받지 않는다.
+	if (doorCooldownRemaining > 0.0f && !traversal->IsActive() && player->GetMode() == PlayerMode::Moving)
+	{
+		const auto pressed = SelectInteraction();
+		if (pressed.kind == InteractionKind::Authored && pressed.index == doorCooldownIndex) { return; }
+	}
 	if (doll) { doll->UseHand(hand); }
 	playerActionRemaining = 0.45f;
+	playerActionRestart = true;
 	if (playerAnimator && playerCharacter.clips.contains("interact"))
 		playerActionRemaining = (std::max)(0.45f, playerAnimator->GetClipDuration(playerCharacter.Clip("interact")));
 	if (traversal->IsActive())
@@ -161,10 +167,26 @@ void BabyDollApplication::UseHand(int hand)
 	if (player->GetMode() != PlayerMode::Moving) { return; }
 	const auto target = SelectInteraction();
 	if (target.kind == InteractionKind::Traversal) {
-		if(!traversal->Begin(target.index, *player, config, &space)){toast="Move closer to the passage entrance";toastTime=2;Log::Write(LogLevel::Warning,"BabyDoll","Selected passage entry is blocked");}
+		if(!traversal->Begin(target.index, *player, config, &space)){toast="Move closer to the passage entrance";toastTime=2;Log::Write(LogLevel::Warning,"BabyDoll","Selected passage entry is blocked");return;}
+		// 통로는 한 번 상호작용하면 반대편 출구로 바로 나온다. 출구가 막혀 있으면 기존처럼 기어서 지나간다.
+		if (traversal->GetLink()->kind == TraversalKind::Crawl && traversal->PassThrough(*player, space, config))
+		{
+			passageUsed = true;
+			previousPlayerPosition = player->GetPosition(); // no one-frame slide through the wall
+			orbit->TurnTo(player->GetYaw());
+		}
 		return;
 	}
-	if (target.kind == InteractionKind::Authored) { UseContentGameplay(hand, config.v4Rules ? target.index : -1); return; }
+	if (target.kind == InteractionKind::Authored)
+	{
+		if (contentScene && target.index >= 0 && target.index < static_cast<int>(contentScene->gameplay.size()) && contentScene->gameplay[target.index].door)
+		{
+			doorCooldownIndex = target.index;
+			doorCooldownRemaining = config.doorUseCooldown;
+		}
+		UseContentGameplay(hand, config.v4Rules ? target.index : -1);
+		return;
+	}
 	if (target.kind == InteractionKind::SilverKey)
 	{
 		if (inventory->Take(2,hand)) { ApplyProgressVisuals(); }

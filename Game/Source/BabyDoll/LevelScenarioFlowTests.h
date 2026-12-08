@@ -73,6 +73,7 @@ struct LevelScenarioFlowTests final : IApplication {
                               {"move", "L2:datzrwb2mqkru"},
                               {"crawl", "L2:datzrwb2mqkru"},
                               {"point", "doll room bait"},
+                              {"monsterNear", "doll.bait", 1500},
                               {"drop", "radio bait"},
                               {"move", "L2:datzrwb2mqkru"},
                               {"crawl", "L2:datzrwb2mqkru"},

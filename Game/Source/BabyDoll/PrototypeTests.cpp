@@ -81,19 +81,46 @@ auto PrototypeTests::Run() -> int {
 		player.Step(right,90.0f,1.0f/120.0f,config,space,false);
 		check(player.GetPosition().x>beforeTurn.x&&std::abs(player.GetPosition().z-beforeTurn.z)<0.001f,
 			"movement follows the camera direction without a second sideways drift delay");
-		for (int intervalFrames : { 36, 60, 84 })
 		{
 			player.Reset({});
 			bool keepsWalking = true;
 			for (int frame = 0; frame < 360; ++frame)
 			{
 				PrototypeCommand command;
-				if (frame % intervalFrames == 0) { command.feet.push_back(frame / intervalFrames % 2); }
+				if (frame % 36 == 0) { command.feet.push_back(frame / 36 % 2); }
 				player.Step(command, 0.0f, 1.0f / 120.0f, config, space, false);
 				if (frame >= 120) { keepsWalking = keepsWalking && player.GetSpeed() >= config.minimumWalkSpeed - 0.1f; }
 			}
 			check(keepsWalking && player.GetPosition().z > 500.0f && player.GetMode() == PlayerMode::Moving,
-				"slow alternating feet keep minimum walking speed at 0.3, 0.5 or 0.7 second intervals");
+				"alternating feet within the step time keep minimum walking speed at 0.3 second intervals");
+		}
+		for (int intervalFrames : { 60, 84 })
+		{
+			// 한 발 입력은 한 걸음만 민다: 다음 발 직전에는 멈춰 있고, 걸음마다 거의 같은 거리를 간다.
+			player.Reset({});
+			bool pausesBetweenSteps = true;
+			bool evenSteps = true;
+			float stepStart = 0.0f;
+			const float stride = config.minimumWalkSpeed * config.stepMoveTime;
+			for (int frame = 0; frame < intervalFrames * 5; ++frame)
+			{
+				PrototypeCommand command;
+				if (frame % intervalFrames == 0)
+				{
+					if (frame > 0)
+					{
+						const float moved = player.GetPosition().z - stepStart;
+						evenSteps = evenSteps && moved > stride * 0.6f && moved < stride * 1.6f;
+					}
+					stepStart = player.GetPosition().z;
+					command.feet.push_back(frame / intervalFrames % 2);
+				}
+				player.Step(command, 0.0f, 1.0f / 120.0f, config, space, false);
+				// 다음 발 직전: 한 걸음 속도(minimumWalkSpeed)의 15% 아래로 거의 멈춰 있다.
+				if (frame % intervalFrames == intervalFrames - 1) { pausesBetweenSteps = pausesBetweenSteps && player.GetSpeed() < config.minimumWalkSpeed * 0.15f; }
+			}
+			check(pausesBetweenSteps && evenSteps && player.GetMode() == PlayerMode::Moving,
+				"slow alternating feet move one stride per press at 0.5 or 0.7 second intervals");
 		}
 		for (int frame = 0; frame < 240; ++frame) { player.Step({}, 0.0f, 1.0f / 120.0f, config, space, false); }
 		check(player.GetSpeed() < 0.1f, "walking floor releases after foot input stops");
@@ -103,7 +130,7 @@ auto PrototypeTests::Run() -> int {
 		for (int frame = 0; frame < 180; ++frame)
 		{
 			PrototypeCommand command;
-			if (frame % 60 == 0) { command.feet.push_back(frame / 60 % 2); }
+			if (frame % 30 == 0) { command.feet.push_back(frame / 30 % 2); }
 			player.Step(command, 0.0f, 1.0f / 120.0f, walkConfig, space, false);
 		}
 		check(std::abs(player.GetSpeed() - walkConfig.minimumWalkSpeed) < 0.1f, "minimum walking speed follows tuning independently of sprint momentum");

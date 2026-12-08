@@ -61,6 +61,8 @@
 						"enabled": true,
 						"collision": false,
 						"soundPassThrough": false,
+						"monsterBlocked": false,
+						"inventoryIcon": "",
 						"designID": "L2:connector",
 						"identityOwner": "e423945a-e9c8-5c6b-9ef4-a627ea7054cc",
 						"role": "connector",

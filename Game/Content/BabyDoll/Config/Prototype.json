@@ -9,6 +9,8 @@
   "rhythmWindow": 0.75,
   "fastInterval": 0.17,
   "momentumDecay": 0.9,
+  "stepMoveTime": 0.38,
+  "doorUseCooldown": 0.9,
   "playerRadius": 30,
   "playerHeight": 120,
   "fallenTime": 1.5,

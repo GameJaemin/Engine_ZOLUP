@@ -471,10 +471,47 @@ void BabyDollApplication::PresentPlayerCharacter(float deltaTime, float speed)
 	if (!playerCharacter.clips.contains(std::string(role))) { role = "idle"; loop = true; }
 	const bool locomotion = role == "walk" || role == "jog" || role == "run";
 	const bool previousLocomotion = playerAnimationRole == "walk" || playerAnimationRole == "jog" || playerAnimationRole == "run";
-	playerAnimator->Play(playerCharacter.Clip(role), 0.15f, loop, locomotion && previousLocomotion, !loop && role != playerAnimationRole);
+	// 새로 받아들인 상호작용은 같은 동작 중이어도 처음부터 다시 재생한다.
+	const bool restart = !loop && (role != playerAnimationRole || (role == "interact" && playerActionRestart));
+	playerActionRestart = false;
+	playerAnimator->Play(playerCharacter.Clip(role), 0.15f, loop, locomotion && previousLocomotion, restart);
+	// 걸음 표시: 발 입력 한 번 = 걷기 클립 반주기(한 발). 정지 상태에서 시작할 때는 누른 발의 반주기부터 시작한다.
+	const int steps = player->GetStepCount();
+	sinceStride += deltaTime;
+	if (steps != presentedStepCount)
+	{
+		const int added = steps - presentedStepCount;
+		presentedStepCount = steps;
+		if (added > 0)
+		{
+			const float interval = std::clamp(sinceStride, config.fastInterval, (std::max)(config.fastInterval, config.stepMoveTime));
+			pendingStrides = (std::min)(2, pendingStrides + added);
+			const float halfCycle = 0.5f * playerAnimator->GetClipDuration(playerCharacter.Clip("walk"));
+			strideRate = halfCycle > 0.0f ? std::clamp(halfCycle / interval, 0.5f, 3.5f) : 1.0f;
+			sinceStride = 0.0f;
+		}
+	}
+	if (locomotion && !previousLocomotion && player->GetLastFoot() >= 0)
+		playerAnimator->SetCyclePosition(player->GetLastFoot() == 0 ? 0.0f : 0.5f);
+	if (!locomotion && sinceStride > 0.5f) { pendingStrides = 0; }
 	playerAnimationRole = role;
 	// 기어가기 통로 안에서는 실제로 움직일 때만 크롤 동작을 진행하고, 멈추면 현재 포즈로 멈춘다.
-	const float playbackRate = role == "crawl" && speed < 5.0f ? 0.0f : 1.0f;
+	float playbackRate = role == "crawl" && speed < 5.0f ? 0.0f : 1.0f;
+	const float clipDuration = playerAnimator->GetCurrentClipDuration();
+	if (locomotion && clipDuration > 0.0f && !freeMove && !player->IsStumbling())
+	{
+		playbackRate = 0.0f;
+		if (pendingStrides > 0 && deltaTime > 0.0f)
+		{
+			// 다음 반주기 경계(발이 땅에 닿는 위치)까지만 재생하고 그 자세로 멈춘다.
+			const float cycle = playerAnimator->GetCyclePosition();
+			const float boundary = std::floor(cycle * 2.0f + 0.001f) * 0.5f + 0.5f;
+			const float remaining = (boundary - cycle) * clipDuration;
+			float advance = deltaTime * strideRate * (pendingStrides > 1 ? 1.5f : 1.0f);
+			if (advance >= remaining) { advance = remaining; --pendingStrides; }
+			playbackRate = advance / deltaTime;
+		}
+	}
 	playerAnimator->Step(deltaTime, playbackRate);
 	Vector3 worldAnchor;
 	Matrix4x4 inverse;
@@ -662,6 +699,7 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 	camera = GameRig::Ensure<CameraComponent>(*cameraObject, attached);
 	if (cameraCreated || attached) { camera->SetClipDistances(5.0f, 10000.0f); }
 	orbit = Attach<OrbitCameraComponent>(*cameraObject);
+	orbit->SetCeiling(&cameraCeiling);
 	caughtCamera = Attach<CaughtCameraComponent>(*cameraObject);
 	caughtLight = GameRig::Ensure<PointLightComponent>(*cameraObject, attached);
 	if (cameraCreated || attached)
@@ -720,6 +758,7 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 	{
 		ringParameters.baseColor = appearance->color;
 		ringParameters.baseColorAlpha = appearance->opacity;
+		soundRingMaxRadius = appearance->maxRadius;
 	}
 	const auto ringInstance = std::make_shared<const Material>("Sound ring appearance", "", std::move(ringParameters));
 	std::vector<GameObject*> ringParts{ soundRing };
@@ -794,7 +833,7 @@ void BabyDollApplication::ResetRun(bool clearSaved)
 	previousPlayerPosition = playerStart;
 	previousPlayerYaw = player->GetYaw();
 	if (doll) { doll->Reset(playerStart); }
-	playerActionRemaining = 0;
+	playerActionRemaining = 0; doorCooldownRemaining = 0; doorCooldownIndex = -1;
 	playerWakeRemaining = playerAnimator && playerCharacter.clips.contains("wake") ? playerAnimator->GetClipDuration(playerCharacter.Clip("wake")) : 0.0f;
 	previousMonsterPosition = monsterStart;
 	previousMonsterYaw = brain->GetYaw();
@@ -893,7 +932,7 @@ void BabyDollApplication::RestoreCheckpoint()
 	previousPlayerPosition = checkpoint.playerPosition;
 	previousPlayerYaw = player->GetYaw();
 	if (doll) { doll->Reset(checkpoint.playerPosition); }
-	playerActionRemaining = 0;
+	playerActionRemaining = 0; doorCooldownRemaining = 0; doorCooldownIndex = -1;
 	playerWakeRemaining = playerAnimator && playerCharacter.clips.contains("wake") ? playerAnimator->GetClipDuration(playerCharacter.Clip("wake")) : 0.0f;
 	monsterAnimationSpeed = 0.0f;
 	monsterLocomoting = false;
@@ -1138,6 +1177,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 	if (progress.stage == EscapeStage::Cleared) { return; }
 	gameTime += deltaTime;
 	soundPulseTime = (std::max)(0.0f, soundPulseTime - deltaTime);
+	doorCooldownRemaining = (std::max)(0.0f, doorCooldownRemaining - deltaTime);
 	for (auto& time : footErrorTime) { time = (std::max)(0.0f, time - deltaTime); }
 	previousPlayerPosition = player->GetPosition();
 	previousPlayerYaw = player->GetYaw();
@@ -1433,8 +1473,21 @@ void BabyDollApplication::Present(float deltaTime)
 	if (soundRing)
 	{
 		// 0 배율의 역행렬이 렌더 경로로 전달되지 않게 보이지 않을 정도의 최소 반경을 쓴다.
-		const float radius = (std::max)(0.001f, inspect ? 0.0f : soundRadius / 100.0f);
-		soundRing->GetComponent<TransformComponent>()->SetPosition(playerPosition + Vector3{ 0.0f, 2.0f, 0.0f });
+		// 표시 반경만 제한한다. 적이 듣는 반경(soundRadius)은 그대로다.
+		const float shownRadius = (std::min)(soundRadius, soundRingMaxRadius);
+		const float radius = (std::max)(0.001f, inspect ? 0.0f : shownRadius / 100.0f);
+		// 링은 평평한 띠라 경사·턱이 있는 바닥(지하 컨베이어 경사 등)에서는 바닥 아래로 묻힌다.
+		// 링 둘레와 중간의 바닥 높이 중 가장 높은 곳(같은 층, 60cm 이내) 위에 띄운다.
+		float ringHeight = playerPosition.y;
+		for (int sample = 0; sample < 17 && shownRadius > 1.0f; ++sample)
+		{
+			const float reach = sample == 0 ? 0.0f : shownRadius * (sample <= 8 ? 1.0f : 0.5f);
+			const float angle = static_cast<float>(sample % 8) * 0.785398163f;
+			const Vector3 point = playerPosition + Vector3{ std::sin(angle) * reach, 0.0f, std::cos(angle) * reach };
+			if (const auto ground = space.GroundHeight(point, playerPosition.y); ground && std::abs(*ground - playerPosition.y) < 60.0f)
+				ringHeight = (std::max)(ringHeight, *ground);
+		}
+		soundRing->GetComponent<TransformComponent>()->SetPosition({ playerPosition.x, ringHeight + 3.0f, playerPosition.z });
 		soundRing->GetComponent<TransformComponent>()->SetScale({ radius, 1.0f, radius });
 	}
 	const Vector3 target = inspect ? monsterPosition + Vector3{ 0.0f, 155.0f, 0.0f } : playerPosition + Vector3{ 0.0f, config.cameraAimHeight, 0.0f };
@@ -1625,6 +1678,7 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 	if (!world || !player) { return; }
 	Present(elapsed);
 	PresentScenarioCamera();
+	UpdateInteractionPrompt();
 	CameraViewInfo audioView;
 	if (camera->GetCameraViewInfo(audioView))
 	{
@@ -1637,6 +1691,29 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 	UpdateContentAudio();
 	toastTime = (std::max)(0.0f, toastTime - elapsed);
 	justCaptured = false;
+}
+
+void BabyDollApplication::UpdateInteractionPrompt()
+{
+	if (!world) { return; }
+	InteractionPromptState state;
+	const Key useKey = PrototypeInputAdapter::GetUseKey(soloControls && !OnlineActive());
+	state.interactKey = useKey;
+	state.useItemKey = useKey;
+	// 게임 진행 중에만 보인다. 메뉴(일시정지), 모델 미리보기, 대피도, 읽기·미니게임 창, 연출 중에는 숨긴다.
+	const bool scenarioOverlay = levelScenario &&
+		(!levelScenario->readID.empty() || !levelScenario->mini.mode.empty() || levelScenario->cut > 0.0f);
+	const bool gameplay = player && inventory && traversal && !paused && !inspect && !evacuationMapOpen && !scenarioOverlay &&
+		progress.stage != EscapeStage::Cleared && player->GetMode() != PlayerMode::Caught;
+	if (gameplay)
+	{
+		const InteractionTarget target = SelectInteraction();
+		state.interact = target.kind != InteractionKind::None;
+		// 아이템 사용은 대상이 없을 때 같은 키로 일어난다(UseHand). 키가 같으면 대상이 있을 때는 상호작용만 안내한다.
+		state.useItem = inventory->Get(1) != 0 && player->GetMode() == PlayerMode::Moving && !traversal->IsActive() &&
+			(!state.interact || state.useItemKey != state.interactKey);
+	}
+	interactionPrompt.Update(world.get(), state);
 }
 
 std::optional<SceneRenderRequest> BabyDollApplication::GetRenderRequest()
@@ -1701,6 +1778,8 @@ void BabyDollApplication::OnShutdown() noexcept
 	animator = nullptr;
 	camera = nullptr;
 	tables.assign(2,nullptr);tableVisuals.assign(2,nullptr);
+	// 빌린 Play World는 앱보다 오래 살 수 있으므로 위젯을 그 층에서 먼저 뺀다.
+	interactionPrompt.Detach();
 	world.reset();
 	monsterModel.reset();
 	ringModel.reset();

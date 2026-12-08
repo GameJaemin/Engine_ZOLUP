@@ -63,6 +63,28 @@
 #include <limits>
 
 #include "LevelScenarioGuide.h"
+
+namespace {
+// Inventory image for a held item. The path is a repository-relative png set in
+// the item's Inspector; a path that failed once is not retried every frame.
+Hakko::DataHub::TexID InventoryIconTexture(const std::string &path,
+                                           std::set<std::string> &missing) {
+  if (path.empty() || missing.contains(path))
+    return {};
+  if (path.find("..") != std::string::npos ||
+      path.find_first_of("\\:") != std::string::npos) {
+    missing.insert(path);
+    return {};
+  }
+  const std::wstring name = L"BabyDoll.Inventory." + std::wstring(path.begin(), path.end());
+  const auto id = ScenarioPresentation::LoadLabels(name.c_str(), path.c_str());
+  if (!id) {
+    missing.insert(path);
+    Log::Write(LogLevel::Warning, "BabyDoll", "Inventory image could not be loaded: " + path);
+  }
+  return id;
+}
+} // namespace
 // Temporary ImGui view. Simulation consumes queued intents; replace this view
 // when engine UI arrives.
 void BabyDollApplication::DrawScenario() {
@@ -114,67 +136,6 @@ void BabyDollApplication::DrawScenario() {
       ImVec2 p{corner.x+14,corner.y+232}; // below the LV02 stage panel
       draw->AddRectFilled(p,{p.x+cardW,p.y+35},IM_COL32(95,35,29,240),6);
       ScenarioGuide::Band(draw,it->second.broken||!it->second.closed?PlayGuideText::TrapReleased:PlayGuideText::TrapBashing,{p.x+8,p.y+4},cardW-16,true,.65f);
-    }
-  }
-  // Small room diagram with player facing and the current goal. No omniscient
-  // creature marker: the existing rear CCTV still supplies that information.
-  if (size.x > 650 && s.cut <= 0) {
-    ImVec2 a{corner.x + size.x - 202, corner.y + 14},
-        b{corner.x + size.x - 14, corner.y + 174};
-    draw->AddRectFilled(a, b, bg, 12);
-    float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f;
-    const int floor = config.FloorAt(player->GetPosition().y);
-    for (auto &[id, i] : s.authored)
-      if (i->role == "room" &&
-          config.FloorAt(i->transform.position.y) == floor) {
-        x0 = (std::min)(x0, i->transform.position.x - i->halfExtents.x);
-        x1 = (std::max)(x1, i->transform.position.x + i->halfExtents.x);
-        z0 = (std::min)(z0, i->transform.position.z - i->halfExtents.z);
-        z1 = (std::max)(z1, i->transform.position.z + i->halfExtents.z);
-      }
-    if (x1 > x0 && z1 > z0) {
-      auto P = [&](Vector3 p) {
-        return ImVec2{a.x + 12 + (p.x - x0) / (x1 - x0) * 164,
-                      a.y + 12 + (z1 - p.z) / (z1 - z0) * 136};
-      };
-      for (auto &[id, i] : s.authored)
-        if (i->role == "room" &&
-            config.FloorAt(i->transform.position.y) == floor) {
-          auto lo = P(i->transform.position +
-                      Vector3{-i->halfExtents.x, 0, i->halfExtents.z}),
-               hi = P(i->transform.position +
-                      Vector3{i->halfExtents.x, 0, -i->halfExtents.z});
-          draw->AddRectFilled(lo, hi, IM_COL32(49, 77, 77, 255), 2);
-          draw->AddRect(lo, hi, IM_COL32(108, 140, 131, 255), 2);
-        }
-      for (auto &[id, i] : s.authored)
-        if (id.find("/wall") != std::string::npos &&
-            config.FloorAt(i->transform.position.y) == floor) {
-          auto a = P(i->transform.position +
-                     Vector3{-i->halfExtents.x, 0, i->halfExtents.z}),
-               b = P(i->transform.position +
-                     Vector3{i->halfExtents.x, 0, -i->halfExtents.z});
-          draw->AddLine(a, b, IM_COL32(191, 207, 191, 255), 1.5f);
-        }
-      if (s.chapter == 2 && destination && s.cut <= 0 && s.readID.empty()) {
-        const auto &route = ScenarioGuide::Route(
-            this, s, space, player->GetPosition(), *destination, config);
-        for (std::size_t n = 1; n < route.size(); ++n)
-          draw->AddLine(P(route[n - 1]), P(route[n]), teal, 2.5f);
-      }
-      auto p = P(player->GetPosition());
-      const float yaw = orbit->GetYaw() * .01745329252f;
-      ImVec2 forward{std::sin(yaw), -std::cos(yaw)},
-          side{-forward.y, forward.x};
-      draw->AddTriangleFilled(
-          {p.x + forward.x * 8, p.y + forward.y * 8},
-          {p.x - forward.x * 5 + side.x * 5, p.y - forward.y * 5 + side.y * 5},
-          {p.x - forward.x * 5 - side.x * 5, p.y - forward.y * 5 - side.y * 5},
-          teal);
-      if (destination) {
-        auto g = P(destination->transform.position);
-        draw->AddCircle(g, 6, gold, 16, 2);
-      }
     }
   }
   // World-space target pins and a compass for destinations behind the camera.
@@ -300,15 +261,37 @@ void BabyDollApplication::DrawScenario() {
     if (s.Flag("card1") || s.Flag("card2"))
       ScenarioPresentation::Icon(draw, {hp.x + 160, hp.y}, 4, 18, gold);
     int heldIcon = 3;
+    const ContentItem *heldItem = nullptr;
     for (auto &b : contentScene->gameplay)
       if (b.acquired && inventory->Contains(b.item.keyID)) {
         heldIcon = b.item.role == "radio"       ? 6
                    : b.item.role == "connector" ? 7
                                                 : 3;
+        heldItem = &b.item;
         break;
       }
-    if (inventory->Get(1))
-      ScenarioPresentation::Icon(draw, {hp.x + 205, hp.y}, heldIcon, 18, gold);
+    // Inventory slot (bottom right): the held item's image from its Inspector
+    // field (inventoryIcon), or the built-in icon when none is set.
+    {
+      const float slot = 88;
+      const ImVec2 lo{corner.x + size.x - slot - 24, corner.y + size.y - slot - 24},
+          hi{lo.x + slot, lo.y + slot};
+      const bool holding = inventory->Get(1) != 0;
+      draw->AddRectFilled(lo, hi, bg, 12);
+      draw->AddRect(lo, hi, holding ? gold : IM_COL32(94, 110, 115, 180), 12, 0,
+                    holding ? 2.f : 1.f);
+      if (holding) {
+        const auto texture = heldItem ? InventoryIconTexture(heldItem->inventoryIcon,
+                                                             missingInventoryIcons)
+                                      : Hakko::DataHub::TexID{};
+        if (texture)
+          draw->AddImage(static_cast<ImTextureID>(texture), {lo.x + 10, lo.y + 10},
+                         {hi.x - 10, hi.y - 10});
+        else
+          ScenarioPresentation::Icon(draw, {(lo.x + hi.x) * .5f, (lo.y + hi.y) * .5f},
+                                     heldIcon, 26, gold);
+      }
+    }
     auto selected = SelectInteraction();
     assistedTarget = selected.kind != InteractionKind::None;
     int caption = -1, icon = 0, useGuide = -1, doorRoom = -1;
@@ -463,7 +446,8 @@ void BabyDollApplication::DrawScenario() {
     }
   }
   if (!s.knockID.empty()) {
-    ImVec2 p{corner.x + size.x - 204, corner.y + size.y - 48};
+    // Above the inventory slot in the bottom-right corner.
+    ImVec2 p{corner.x + size.x - 204, corner.y + size.y - 140};
     ScenarioPresentation::Icon(draw, {p.x - 20, p.y}, 0, 18, gold);
     for (int n = 0; n < int(s.Tune("knockCount", 10)); ++n)
       draw->AddCircleFilled({p.x + n * 17, p.y}, 5,

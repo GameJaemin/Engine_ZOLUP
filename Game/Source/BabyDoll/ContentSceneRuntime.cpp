@@ -300,6 +300,7 @@ namespace
 	void ComposeSpace(const ContentSceneState& e, GameplaySpace& result)
 	{
 		result = e.originalSpace;
+		std::vector<std::pair<Vector3, Vector3>> monsterBlocked;
 		for (ContentItem i : e.document.items)
 		{
 			i.transform = ContentWorldTransform(e, i);
@@ -375,7 +376,20 @@ namespace
 				Bounds(i.collisionOffset - i.halfExtents, i.collisionOffset + i.halfExtents, i.transform.ToMatrix(), low, high);
 				result.obstacles.push_back({low, high, true, false, i.behavior == ContentBehavior::Hiding ? 45.0f : 0.0f});
 			}
+			if (i.enabled && i.monsterBlocked)
+			{
+				Vector3 low, high;
+				Bounds(i.halfExtents * -1.0f, i.halfExtents, i.transform.ToMatrix(), low, high);
+				monsterBlocked.push_back({low, high});
+			}
 		}
+		// Stitch-only walls go after every placement obstacle: other code recounts
+		// placement obstacle indices in document order. The player (120cm, crawl
+		// 75cm) fits under the pass height, the 296cm creature does not, so it never
+		// paths or steps inside. They neither stop sound nor pull the camera in.
+		constexpr float PlayerOnlyPassHeight = 200.0f;
+		for (const auto& [low, high] : monsterBlocked)
+			result.obstacles.push_back({low, high, true, false, PlayerOnlyPassHeight, false});
 	}
 } // namespace
 
@@ -1534,6 +1548,36 @@ void BabyDollApplication::BuildContentGameplay()
 		e.gameplay.push_back(binding);
 	}
 }
+Vector3 ContentInteractionPoint(const ContentGameplayBinding& binding, const Vector3& from)
+{
+	const auto& item = binding.item;
+	if (!binding.door) { return item.transform.ToMatrix().TransformPoint(item.entryPoint); }
+	const float alpha = binding.door->state.opening;
+	Transform leaf = item.transform;
+	leaf.position = item.transform.ToMatrix().TransformPoint(item.openOffset * alpha);
+	leaf.rotation = Quaternion::CreateFromRotationMatrix(
+		Matrix4x4::CreateFromQuaternion(item.transform.rotation) *
+		Matrix4x4::CreateFromQuaternion(Quaternion::CreateFromEulerAngles({0, item.openYaw * alpha, 0})));
+	const Matrix4x4 matrix = leaf.ToMatrix();
+	// The panel spans its wider horizontal half-extent; stay off its edges,
+	// which sit against the frame and walls (they would block line of sight).
+	const float span = 0.6f * (std::max)(item.halfExtents.x, item.halfExtents.z);
+	const Vector3 half = item.halfExtents.x > item.halfExtents.z ? Vector3{span, 0, 0} : Vector3{0, 0, span};
+	const Vector3 a = matrix.TransformPoint(item.entryPoint - half), b = matrix.TransformPoint(item.entryPoint + half);
+	const Vector3 ab{b.x - a.x, 0, b.z - a.z};
+	const float lengthSq = ab.Dot(ab);
+	const float t = lengthSq > 1e-4f ? std::clamp(Vector3{from.x - a.x, 0, from.z - a.z}.Dot(ab) / lengthSq, 0.0f, 1.0f) : 0.5f;
+	return a + (b - a) * t;
+}
+bool ContentInteractionDelegated(const ContentSceneState& scene, const ContentGameplayBinding& binding)
+{
+	if (!binding.door || binding.item.openedBy.empty()) { return false; }
+	for (const auto& other : scene.gameplay)
+	{
+		if (&other != &binding && other.item.enabled && !other.destroyed && other.item.designID == binding.item.openedBy) { return true; }
+	}
+	return false;
+}
 int BabyDollApplication::FindContentGameplayInteraction() const
 {
 	if (!contentScene || player->GetMode() != PlayerMode::Moving)
@@ -1550,11 +1594,11 @@ int BabyDollApplication::FindContentGameplayInteraction() const
 		{
 			continue;
 		}
-		if (binding.acquired || binding.destroyed)
+		if (binding.acquired || binding.destroyed || ContentInteractionDelegated(*contentScene, binding))
 		{
 			continue;
 		}
-		const Vector3 target = item.transform.ToMatrix().TransformPoint(item.entryPoint);
+		const Vector3 target = ContentInteractionPoint(binding, player->GetPosition());
 		Vector3 delta = target - player->GetPosition();
 		if (std::abs(delta.y) > 180)
 		{

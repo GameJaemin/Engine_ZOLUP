@@ -72,6 +72,8 @@
 						"enabled": true,
 						"collision": false,
 						"soundPassThrough": false,
+						"monsterBlocked": false,
+						"inventoryIcon": "",
 						"designID": "",
 						"identityOwner": "fdabf3e0-790f-4b1d-b76b-7a980bca345e",
 						"role": "room",

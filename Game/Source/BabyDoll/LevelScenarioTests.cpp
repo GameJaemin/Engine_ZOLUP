@@ -187,8 +187,10 @@ auto LevelScenarioTests::Rules() -> int {
             "door center height does not shorten horizontal interaction radius");
       Check(!InteractionAssist::Score(open, {}, facing, {0,640,100}, 200,45),
             "interaction cannot cross upper and lower floor heights");
-      Check(InteractionAssist::Score(open, {}, facing, {0,100,-100},200,45,{},Vector3{0,150,-250}).has_value(),
-            "visible nearby target between character and third-person camera is reachable");
+      Check(!InteractionAssist::Score(open, {}, facing, {0,100,-100},200,45,{},Vector3{0,150,-250}),
+            "target behind the player is not selected even when the camera sees it");
+      Check(InteractionAssist::Score(open, {}, facing, {0,100,20},200,45).has_value(),
+            "target right at the player's body is usable whatever the aim");
       Check(!InteractionAssist::Score(open, {}, facing, {0,100,-100},200,45,{},Vector3{0,150,-50}),
             "object behind the viewing camera is not selected");
       open.obstacles.push_back({{-50,0,60},{50,200,70}});
@@ -710,6 +712,24 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
                           return b.item.behavior == ContentBehavior::GlassTile;
                         }) == 5,
           "five source B1F glass tiles reuse existing sound behavior");
+    // A door opened by a card reader is never itself interactable; the reader is.
+    if (auto *cargoDoor = a.ScenarioBinding("cargo.door")) {
+      Check(cargoDoor->door && ContentInteractionDelegated(*a.contentScene, *cargoDoor),
+            "cargo elevator door defers interaction to its card reader");
+      Check(!ContentInteractionDelegated(*a.contentScene, *a.ScenarioBinding("toilet.f")),
+            "an ordinary door stays interactable");
+      // The interaction point follows the swinging leaf, not the frame.
+      const auto doorState = cargoDoor->door->state;
+      const auto viewer = cargoDoor->item.transform.position + Vector3{0, 0, 150};
+      const auto closedPoint = ContentInteractionPoint(*cargoDoor, viewer);
+      cargoDoor->door->Restore({false, true, 1});
+      const auto openPoint = ContentInteractionPoint(*cargoDoor, viewer);
+      cargoDoor->door->Restore(doorState);
+      Check(cargoDoor->item.openOffset.Length() < 1 ||
+                PrototypeMath::Distance(closedPoint, openPoint) > 1,
+            "door interaction point moves with the opened leaf");
+    } else
+      Check(false, "cargo elevator door bound");
     // Door unlock condition: an Inspector field on any door. Toilets ship
     // without one; here it is set to "pamphlet read" to prove the rule.
     auto *gatedDoor = a.ScenarioBinding("toilet.f");

@@ -74,8 +74,11 @@ void PlayerMoveComponent::Step(const PrototypeCommand& command, float viewYaw, f
 			momentum = std::clamp(momentum + config.fastInterval / config.accelerationTime * quality, 0.0f, 1.0f);
 			lastFoot = foot;
 			sinceFoot = 0.0f;
+			++stepCount;
 		}
-		const float movementWindow=(std::min)(config.rhythmWindow,(std::max)(config.fastInterval*1.35f,stepInterval*1.2f));
+		// 발 하나는 stepMoveTime 동안만 몸을 민다. 다음 발이 그 안에 오면 끊김 없이 이어 걷고,
+		// 늦게 오면 한 걸음 뒤 멈춘다(누를 때마다 한 발씩).
+		const float movementWindow=(std::min)({config.rhythmWindow,(std::max)(config.fastInterval*1.35f,stepInterval*1.2f),config.stepMoveTime});
 		if (sinceFoot > movementWindow) { momentum = (std::max)(0.0f, momentum - config.momentumDecay * deltaTime); }
 		targetSpeed = sinceFoot<=movementWindow ? momentum * config.maxSpeed : 0.0f;
 		// 교대 입력이 이어지는 동안에는 가속 운동량과 별개로 기본 보행을 보장한다.
