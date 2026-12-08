@@ -1153,7 +1153,7 @@
 					"fields": {
 						"role": "soundRing"
 					}
-				}]
+				}, {"type":"SoundRingAppearanceComponent","fields":{"color":[0.10,0.65,0.72],"opacity":0.3}}]
 		}, {
 			"id": "835796af-7d99-4835-9c2f-5b263f9c3362",
 			"name": "GameObject",
@@ -1168,7 +1168,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/Geometry/Ring.gltf|#0"
+							"path": "Game/Content/BabyDoll/Geometry/SoundRingSurface.gltf|#0"
 						},
 						"material": {
 							"path": "Game/Content/BabyDoll/Materials/SoundRing.material.json"

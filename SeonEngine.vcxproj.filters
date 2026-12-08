@@ -1314,4 +1314,47 @@
     <ClCompile Include="Game\Source\BabyDoll\BabyDollPlayingSound.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\BabyDollPlaybackOptions.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
   </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\GameLaunchApplications.cpp"><Filter>Game\Source</Filter></ClCompile>
+    <ClCompile Include="Game\Source\GameLaunchAuthoringTests.cpp"><Filter>Game\Source</Filter></ClCompile>
+    <ClCompile Include="Game\Source\GameLaunchContentKit.cpp"><Filter>Game\Source</Filter></ClCompile>
+    <ClCompile Include="Game\Source\GameLaunchMapTools.cpp"><Filter>Game\Source</Filter></ClCompile>
+    <ClCompile Include="Game\Source\GameLaunchPlayTests.cpp"><Filter>Game\Source</Filter></ClCompile>
+    <ClCompile Include="Game\Source\GameLaunchReviewTests.cpp"><Filter>Game\Source</Filter></ClCompile>
+    <ClCompile Include="Game\Source\GameLaunchScenarioTests.cpp"><Filter>Game\Source</Filter></ClCompile>
+    <ClCompile Include="Game\Source\GameComponentRegistration.cpp"><Filter>Game\Source</Filter></ClCompile>
+    <ClInclude Include="Game\Source\GameLaunch.h"><Filter>Game\Source</Filter></ClInclude>
+    <ClInclude Include="Game\Source\BabyDoll\BabyDollOnlineLaunch.h"><Filter>Game\Source</Filter></ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+<ClInclude Include="Game\Source\BabyDoll\SoundRingAppearanceComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+<ClCompile Include="Game\Source\BabyDoll\SoundRingAppearanceComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\ContentAuthoring.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\HidingAuthoring.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\TriggerAuthoring.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenario.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\ContentKitTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioFlowTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\PrefabizeLevel.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\PrototypeMapTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioGuide.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\PrototypeTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\ContentAuthoringTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\HidingAuthoringTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\LevelEditorPlayTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\TriggerAuthoringTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\ChapterTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\SpreadBasement.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\LevelEditorPlayComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\LevelWalkApplication.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioRuntime.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioUi.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioGuideTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioPresentation.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+  </ItemGroup>
 </Project>

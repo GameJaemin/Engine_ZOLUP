@@ -73,8 +73,8 @@ bool GameApplication::OnInitialize(Engine& inEngine)
 	// 창 전체에 게임 World를 활성 카메라로 그린다. 뷰포트는 엔진이 소유한다.
 	Viewport& viewport = engine->AddViewport(std::make_unique<Viewport>());
 	viewport.SetWorldContext(gameContext);
-	constexpr std::string_view startupLevelPath = "Game/Content/Maps/BistroMap.json";
-	constexpr std::string_view spawnCameraName = "BistroCamera";
+	constexpr std::string_view startupLevelPath = "Game/Content/Maps/Map_Prototype.level.json";
+	constexpr std::string_view spawnCameraName = "Prototype camera";
 	std::filesystem::path levelPath;
 	if (!Paths::GetAbsolutePath(startupLevelPath, levelPath))
 	{

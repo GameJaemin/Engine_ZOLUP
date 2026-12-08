@@ -84,7 +84,7 @@ public:
       Check(c && c->IsReady() && c->UsesBoxColliders(), "Player Start alone starts the third-person walk");
       Check(LevelEditorPlay::active == nullptr, "no LV01 walkthrough controller is used");
       const auto *visual = c->GetCharacter().GetVisual();
-      Check(visual && visual->GetComponent<AnimationComponent>(), "animated third-person character (XBot)");
+      Check(visual && visual->GetComponent<AnimationComponent>(), "animated third-person character (bear Doll)");
       const auto *camera = c->GetCharacter().GetCamera();
       Check(camera && world.GetActiveCamera() == camera, "third-person camera is the active camera");
       const auto p = c->GetPlayerPosition();
@@ -135,7 +135,7 @@ public:
       Check(PlayerStartWalk::active == nullptr, "Stop removes walk mode (start-only copy)");
       Check(Read(source) == original, "RenderMap.json not modified");
       Log::Write(LogLevel::Info, "WalkModeTest",
-                 std::format("PASS Player Start only / third-person XBot / lands on BoxCollider floor / wall blocks / W walks / lights unchanged / Stop / mesh fallback lands at y {:.1f} / RenderMap.json unchanged", p.y));
+                 std::format("PASS Player Start only / third-person bear Doll / lands on BoxCollider floor / wall blocks / W walks / lights unchanged / Stop / mesh fallback lands at y {:.1f} / RenderMap.json unchanged", p.y));
       engine->RequestExit();
       return;
     }

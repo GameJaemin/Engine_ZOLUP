@@ -50,10 +50,16 @@ public:
 		if (config.walkSpeed <= 0.0f || config.runSpeed <= config.walkSpeed || config.radius <= 0.0f || config.height < 2.0f * config.radius) { return false; }
 		const std::shared_ptr<const Model> model = AssetManager::Get().LoadModel(config.modelPath);
 		animator = ThirdPersonAnimator{};
-		if (model == nullptr || !animator.Initialize(model, config))
+		if (model == nullptr)
 		{
-			Log::Write(LogLevel::Error, "ThirdPerson", "Character model must contain Idle, Walk and Run clips");
+			Log::Write(LogLevel::Error, "ThirdPerson", "Could not load the character model " + config.modelPath);
 			return false;
+		}
+		// 뼈대·클립이 없는 정적 모델은 포즈 없이 그대로 움직인다. 세 클립이 모두 있으면 섞어서 재생한다.
+		animated = animator.Initialize(model, config);
+		if (!animated)
+		{
+			Log::Write(LogLevel::Info, "ThirdPerson", config.modelPath + " has no idle/walk/run clips; moving it without animation");
 		}
 		scene = std::move(levelScene);
 		if (!FindSpawn(spawnHint, home))
@@ -69,12 +75,12 @@ public:
 		GameObject* root = world->CreateGameObject("ThirdPersonCharacter", {});
 		if (root == nullptr) { return FailAttach(); }
 		rootID = root->GetObjectID();
-		GameObject* visual = InstantiateModel(*world, model, {}, { std::string("XBotVisual"), std::nullopt });
+		GameObject* visual = InstantiateModel(*world, model, {}, { std::string("CharacterVisual"), std::nullopt });
 		if (visual == nullptr) { return FailAttach(); }
 		visualID = visual->GetObjectID();
 		if (!visual->SetParent(root)) { return FailAttach(); }
 		AnimationComponent* animation = visual->GetComponent<AnimationComponent>();
-		if (animation == nullptr) { return FailAttach(); }
+		if (animated && animation == nullptr) { return FailAttach(); }
 		// 원본 바인드 메시의 최저점을 캐릭터 발바닥 원점에 맞춘다.
 		float minimumY = (std::numeric_limits<float>::max)();
 		for (std::size_t node = 0; node < model->sceneNodes.size(); ++node)
@@ -106,7 +112,7 @@ public:
 		motor = ThirdPersonMotor(config);
 		spawnYaw = initialYaw;
 		Reset();
-		animator.Update(*animation, 0.0f, 0.0f);
+		if (animated) { animator.Update(*animation, 0.0f, 0.0f); }
 		Log::Write(LogLevel::Info, "ThirdPerson", std::format("Ready: {} collision triangles, spawn [{:.1f}, {:.1f}, {:.1f}] cm. WASD walk, Shift run, mouse orbit, Escape release, click capture, R reset.", scene.GetTriangleCount(), home.x, home.y, home.z));
 		return true;
 	}
@@ -167,7 +173,8 @@ public:
 		}
 		root->GetComponent<TransformComponent>()->SetPosition(motor.GetPosition());
 		root->GetComponent<TransformComponent>()->SetRotation({ 0.0f, motor.GetBodyYaw(), 0.0f });
-		if (AnimationComponent* animation = visual->GetComponent<AnimationComponent>())
+		AnimationComponent* animation = animated ? visual->GetComponent<AnimationComponent>() : nullptr;
+		if (animation != nullptr)
 		{
 			animator.Update(*animation, motor.GetSpeed(), deltaTime);
 		}
@@ -257,6 +264,7 @@ private:
 	ThirdPersonScene scene;
 	ThirdPersonMotor motor;
 	ThirdPersonAnimator animator;
+	bool animated = false;
 	Vector3 home;
 	Vector3 cameraPivot;
 	float cameraLength = 0.0f;

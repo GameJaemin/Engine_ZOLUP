@@ -406,6 +406,7 @@
     <ClInclude Include="Engine\Renderer\Render\public\RenderOption.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
+    <PreferredToolArchitecture>x64</PreferredToolArchitecture>
     <VCProjectVersion>18.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
     <ProjectGuid>{92f1cd33-eb0d-4d78-b698-943535cae418}</ProjectGuid>
@@ -592,5 +593,48 @@
     <ClInclude Include="Game\Source\BabyDoll\BabyDollPlayingSound.h" />
     <ClCompile Include="Game\Source\BabyDoll\BabyDollPlayingSound.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollPlaybackOptions.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\GameLaunchApplications.cpp" />
+    <ClCompile Include="Game\Source\GameLaunchAuthoringTests.cpp" />
+    <ClCompile Include="Game\Source\GameLaunchContentKit.cpp" />
+    <ClCompile Include="Game\Source\GameLaunchMapTools.cpp" />
+    <ClCompile Include="Game\Source\GameLaunchPlayTests.cpp" />
+    <ClCompile Include="Game\Source\GameLaunchReviewTests.cpp" />
+    <ClCompile Include="Game\Source\GameLaunchScenarioTests.cpp" />
+    <ClCompile Include="Game\Source\GameComponentRegistration.cpp" />
+    <ClInclude Include="Game\Source\GameLaunch.h" />
+    <ClInclude Include="Game\Source\BabyDoll\BabyDollOnlineLaunch.h" />
+  </ItemGroup>
+  <ItemGroup>
+<ClInclude Include="Game\Source\BabyDoll\SoundRingAppearanceComponent.h" />
+<ClCompile Include="Game\Source\BabyDoll\SoundRingAppearanceComponent.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\ContentAuthoring.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\HidingAuthoring.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\TriggerAuthoring.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenario.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\ContentKitTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioFlowTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\PrefabizeLevel.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\PrototypeMapTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioGuide.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\PrototypeTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\ContentAuthoringTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\HidingAuthoringTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LevelEditorPlayTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\TriggerAuthoringTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\ChapterTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\SpreadBasement.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LevelEditorPlayComponent.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LevelWalkApplication.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioRuntime.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioUi.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioGuideTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioPresentation.cpp" />
   </ItemGroup>
 </Project>

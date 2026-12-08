@@ -95,47 +95,17 @@ namespace ThirdPersonTests
 		JoltRuntime joltRuntime;
 		if (!joltRuntime.Initialize()) { return 1; }
 
-		// 실제 AssetManager/World/AnimationComponent를 쓰되 GPU 준비는 요청하지 않는다.
+		// 실제 AssetManager를 쓰되 GPU 준비는 요청하지 않는다.
 		AssetManager assets;
-		World world;
-		GameObject* floor = world.CreateGameObject("TestFloor", {});
-		std::shared_ptr<StaticMesh> mesh = std::make_shared<StaticMesh>("TestFloor", "");
-		mesh->vertices.resize(4);
-		mesh->vertices[0].position = { -3000.0f, 0.0f, -3000.0f };
-		mesh->vertices[1].position = { 3000.0f, 0.0f, -3000.0f };
-		mesh->vertices[2].position = { 3000.0f, 0.0f, 3000.0f };
-		mesh->vertices[3].position = { -3000.0f, 0.0f, 3000.0f };
-		mesh->indices = { 0, 1, 2, 0, 2, 3 };
-		std::unique_ptr<StaticMeshComponent> component = std::make_unique<StaticMeshComponent>();
-		component->SetStaticMesh(mesh);
-		floor->AddComponent(std::move(component));
-		GameObject* previous = world.CreateGameObject("PreviousCamera", {});
-		previous->AddComponent(std::make_unique<CameraComponent>());
-		world.SetActiveCamera(previous->GetComponent<CameraComponent>());
-		ThirdPersonCharacter feature;
-		const bool attached = feature.Attach(world, { floor }, { 0.0f, 170.0f, 0.0f }, 0.0f);
-		check(attached, "real XBot loads and attaches without renderer");
-		if (attached)
-		{
-			InputState input;
-			input.PressKey(Key::W);
-			input.PressKey(Key::Shift);
-			// Tick은 BeginPlay를 받은 컴포넌트만 받는다.
-			world.BeginPlay();
-			for (int frame = 0; frame < 60; ++frame)
-			{
-				world.Tick(1.0f / 60.0f);
-				feature.Update(input, 1.0f / 60.0f, true);
-				input.ClearFrameEvents();
-			}
-			check(feature.GetMotor().GetPosition().z > 340.0f && world.GetActiveCamera() != previous->GetComponent<CameraComponent>(), "input drives live character and independent camera");
-			feature.Detach();
-			world.DestroyPendingGameObjects();
-			check(world.GetActiveCamera() == previous->GetComponent<CameraComponent>(), "detach restores previous camera and destroys objects");
-			check(feature.Attach(world, { floor }, { 0.0f, 170.0f, 0.0f }, 0.0f), "feature can attach again");
-			feature.Detach();
-			world.DestroyPendingGameObjects();
-		}
+		// The default character is the skinned bear Doll. Placing a textured
+		// model needs the renderer (InstantiateModel stops without one), so this
+		// headless test checks that it loads with its idle/walk/run clips. The
+		// live attach, input and detach path runs with --third-person and in the
+		// editor's Player Start walk mode.
+		const ThirdPersonConfig defaults;
+		const std::shared_ptr<const Model> character = AssetManager::Get().LoadModel(defaults.modelPath);
+		ThirdPersonAnimator clips;
+		check(character != nullptr && !character->skins.empty() && clips.Initialize(character, defaults), "default bear Doll loads with a skeleton and idle, walk and run clips");
 		std::printf("THIRD_PERSON_TESTS failures=%d\n", failures);
 		return failures == 0 ? 0 : 1;
 	}
