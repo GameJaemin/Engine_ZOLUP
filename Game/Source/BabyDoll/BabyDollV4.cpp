@@ -294,6 +294,20 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 		const TraversalLink& link = traversal->links[i];
 		if (link.kind != TraversalKind::Crawl) { continue; }
 		if(levelScenario&&!traversal->CanBegin(static_cast<int>(i),*player,config,&space))continue;
+		if (levelScenario)
+		{
+			// The opening's entry box + the view looking into the passage.
+			// No sight ray: the cabinet itself would hide its own opening up close.
+			const CrawlEntryZone zone{levelScenario->Tune("crawlZoneDepth", 90.f), levelScenario->Tune("crawlZoneInside", 40.f),
+				levelScenario->Tune("crawlZoneHalfWidth", 50.f), 100.f, levelScenario->Tune("crawlZoneAngle", 55.f)};
+			const auto facing = traversal->EntryZoneFacing(static_cast<int>(i), player->GetPosition(), direction, zone);
+			if (!facing) { continue; }
+			// Same scale as a facing item (score + .15 aim): what the view points at
+			// more directly wins, e.g. a hiding cabinet right beside the opening.
+			const float rank = 1.17f * *facing;
+			if (rank > best) { best = rank; selected = {InteractionKind::Traversal, static_cast<int>(i)}; }
+			continue;
+		}
 		const Vector3 target = PrototypeMath::Distance(player->GetPosition(), link.start) < PrototypeMath::Distance(player->GetPosition(), link.end) ? link.start : link.end;
 		consider(InteractionKind::Traversal, static_cast<int>(i), target + Vector3{0, 60, 0}, link.width);
 	}

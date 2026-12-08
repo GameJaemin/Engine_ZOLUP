@@ -420,6 +420,48 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
     center.y = 0;
     Check(!a.space.IsFree(center, a.config.playerRadius, a.config.playerHeight),
           "cabinet cannot be bypassed by ordinary walking");
+    { // Crawl entry box: up close or a step back, looking into the opening.
+      const auto keep = a.player->GetPosition();
+      const bool wasPaused = a.paused;
+      a.paused = false; // the start screen turns the view toward the player
+      int inside = 0, insideOk = 0, away = 0, awayOk = 0;
+      for (std::size_t n = 0; n < a.traversal->links.size(); ++n) {
+        const auto &link = a.traversal->links[n];
+        if (link.kind != TraversalKind::Crawl || std::abs(link.start.y) > 1) continue;
+        auto axis = link.end - link.start;
+        axis.y = 0;
+        axis = axis / (std::max)(axis.Length(), .001f);
+        for (bool back : {false, true}) {
+          const Vector3 dir = back ? axis * -1.f : axis;
+          const Vector3 side{-dir.z, 0, dir.x};
+          for (float out : {-5.f, 10.f, 40.f})
+            for (float lateral : {-25.f, 0.f, 25.f}) {
+              const auto spot = (back ? link.end : link.start) - dir * out + side * lateral;
+              if (!a.space.IsFree(spot, a.config.playerRadius, a.config.playerHeight))
+                continue;
+              a.player->Teleport(spot);
+              for (bool lookAway : {false, true}) {
+                const Vector3 d = lookAway ? dir * -1.f : dir;
+                a.orbit->ApplyRemoteLook(std::atan2(d.x, d.z) * 57.2957795f, 20);
+                a.Present(1.f / 60);
+                const auto sel = a.SelectInteraction();
+                const bool picked = sel.kind == BabyDollApplication::InteractionKind::Traversal && sel.index == int(n);
+                if (lookAway) { ++away; awayOk += !picked; }
+                else {
+                  ++inside; insideOk += picked;
+                  if (!picked)
+                    std::printf("  crawl zone miss link %zu end %d out %.0f lateral %.0f -> kind %d\n", n, int(back), out, lateral, int(sel.kind));
+                }
+              }
+            }
+        }
+      }
+      a.player->Teleport(keep);
+      a.paused = wasPaused;
+      Check(inside > 20 && insideOk == inside,
+            "crawl opening is selected from its entry box when looking in, even pressed against it");
+      Check(away > 20 && awayOk == away, "crawl opening is not selected while looking away from it");
+    }
     const auto visibleMesh = [&](const std::string &id) {
       auto found = a.scenarioVisualCache.find(id);
       if (found == a.scenarioVisualCache.end())
