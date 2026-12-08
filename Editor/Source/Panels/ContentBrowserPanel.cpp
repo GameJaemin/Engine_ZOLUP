@@ -12,6 +12,7 @@
 
 #include <imgui.h>
 #include <imgui_internal.h>
+#include <imgui_stdlib.h>
 #include <Windows.h>
 #include <shellapi.h>
 
@@ -937,12 +938,12 @@ void ContentBrowserPanel::DrawSearchInput()
 	// 툴바 전체 배치를 구성하기 전까지 사용할 입력창 너비다.
 	ImGui::SetNextItemWidth(200.0f);
 
-	ImGui::InputTextWithHint("##ContentSearch", "검색...", searchText.data(), searchText.size());
+	ImGui::InputTextWithHint("##ContentSearch", "검색...", &searchText);
 }
 
 bool ContentBrowserPanel::MatchesSearch(const ContentBrowserEntry& entry) const
 {
-	std::string query(searchText.data());
+	std::string query = searchText;
 
 	if (query.empty()) { return true; }
 
@@ -1219,7 +1220,7 @@ std::error_code ContentBrowserPanel::DrawContentGrid()
 	std::string requestedDirectory;
 
 	// 검색어가 있으면 하위 폴더까지 모은 결과를 그린다. 아래의 폴더 이동이 캐시를 바꾸므로 참조가 아닌 복사본으로 둔다.
-	const bool isSearching = searchText[0] != '\0';
+	const bool isSearching = !searchText.empty();
 	std::vector<ContentBrowserEntry> searchResults;
 	if (isSearching) { CollectSearchResults(currentDirectory, searchResults); }
 
@@ -1258,7 +1259,7 @@ std::error_code ContentBrowserPanel::DrawContentGrid()
 		std::error_code navigationError;
 
 		// 검색 결과의 폴더로 들어가면 그 폴더의 전체 내용을 보여 주도록 검색어를 비운다.
-		if (NavigateTo(requestedDirectory, navigationError, true) && isSearching) { searchText[0] = '\0'; }
+		if (NavigateTo(requestedDirectory, navigationError, true) && isSearching) { searchText.clear(); }
 
 		if (!error)
 		{
@@ -1367,8 +1368,7 @@ std::error_code ContentBrowserPanel::DrawCreatePopup()
 		createKind = *std::exchange(createPopupRequest, std::nullopt);
 
 		const std::string_view defaultName = GetCreateDefaultName(createKind);
-		createNameBuffer.fill('\0');
-		std::copy(defaultName.begin(), defaultName.end(), createNameBuffer.begin());
+		createNameBuffer = defaultName;
 
 		ImGui::OpenPopup(GetCreatePopupTitle(createKind));
 	}
@@ -1377,9 +1377,9 @@ std::error_code ContentBrowserPanel::DrawCreatePopup()
 	if (!ImGui::BeginPopupModal(title, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) { return error; }
 
 	if (ImGui::IsWindowAppearing()) { ImGui::SetKeyboardFocusHere(); }
-	const bool enterPressed = ImGui::InputText("이름", createNameBuffer.data(), createNameBuffer.size(), ImGuiInputTextFlags_EnterReturnsTrue);
+	const bool enterPressed = ImGui::InputText("이름", &createNameBuffer, ImGuiInputTextFlags_EnterReturnsTrue);
 
-	const std::string name = createNameBuffer.data();
+	const std::string& name = createNameBuffer;
 	const std::string relativePath = currentDirectory + "/" + MakeCreateFileName(createKind, name);
 
 	// 미리 보기용 검사다. 실제 만들 때 CreateEntry가 경로 경계와 함께 다시 검사한다.
@@ -1938,12 +1938,11 @@ std::error_code ContentBrowserPanel::DrawRenamePopup()
 	{
 		renameTarget = *std::exchange(renamePopupRequest, std::nullopt);
 
-		// 확장자를 뺀 이름 부분만 버퍼에 채운다.
+		// 확장자를 뺀 이름 부분만 편집 칸에 넣는다.
 		const std::string_view fullName = renameTarget.name;
 		const std::string_view extension = renameTarget.type == ContentBrowserEntryType::Folder ? std::string_view() : GetFixedExtension(fullName);
 		const std::string_view stem = fullName.substr(0, fullName.size() - extension.size());
-		renameNameBuffer.fill('\0');
-		std::copy_n(stem.begin(), (std::min)(stem.size(), renameNameBuffer.size() - 1), renameNameBuffer.begin());
+		renameNameBuffer = stem;
 
 		ImGui::OpenPopup(RenamePopupTitle);
 	}
@@ -1957,7 +1956,7 @@ std::error_code ContentBrowserPanel::DrawRenamePopup()
 
 	if (ImGui::IsWindowAppearing()) { ImGui::SetKeyboardFocusHere(); }
 	// 창이 뜨면 기존 이름 전체가 선택되어 바로 덮어쓸 수 있다.
-	const bool enterPressed = ImGui::InputText("##RenameName", renameNameBuffer.data(), renameNameBuffer.size(), ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll);
+	const bool enterPressed = ImGui::InputText("##RenameName", &renameNameBuffer, ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll);
 	if (!extension.empty())
 	{
 		// 확장자는 고칠 수 없으므로 입력 칸 옆에 글자로만 보여 준다.
@@ -1965,7 +1964,7 @@ std::error_code ContentBrowserPanel::DrawRenamePopup()
 		ImGui::TextUnformatted(extension.data(), extension.data() + extension.size());
 	}
 
-	const std::string name = renameNameBuffer.data();
+	const std::string& name = renameNameBuffer;
 	const std::string newFileName = name + std::string(extension);
 	const std::string newRelativePath = renameTarget.relativePath.substr(0, renameTarget.relativePath.find_last_of('/') + 1) + newFileName;
 	const bool isUnchanged = name == stem;

@@ -2,7 +2,6 @@
 
 #include "ObjectID.h"
 
-#include <array>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -205,8 +204,8 @@ private:
 	ObjectID createPrefabRootID;
 	// 다음 Draw에서 이름 창을 열어야 하면 true다. 메뉴 안에서 바로 열면 창 ID가 그 객체 노드 범위에 묶인다.
 	bool openCreatePrefabPopup = false;
-	// 널 종료 UTF-8 파일 이름이다. 확장자는 붙이지 않는다.
-	std::array<char, 128> prefabNameBuffer{};
+	// 이름 창에서 편집 중인 UTF-8 파일 이름이다. 확장자는 붙이지 않는다.
+	std::string prefabNameBuffer;
 	std::optional<HierarchyCreatePrefabRequest> createPrefabRequest;
 	// 호출자가 알려 준 처음 고를 폴더다. 창을 열 때 createPrefabFolder로 옮긴다.
 	std::string defaultPrefabFolder;
@@ -227,8 +226,8 @@ private:
 	std::optional<FolderNamePopup> folderNamePopup;
 	// 다음 Draw에서 폴더 이름 창을 열어야 하면 true다. 이유는 openCreatePrefabPopup과 같다.
 	bool openFolderNamePopup = false;
-	// 널 종료 UTF-8 폴더 이름 한 칸이다.
-	std::array<char, 128> folderNameBuffer{};
+	// 이름 창에서 편집 중인 UTF-8 폴더 이름 한 칸이다.
+	std::string folderNameBuffer;
 	// 다음 Draw에서 펼칠 부모다. 접힌 노드에 놓으면 옮긴 객체가 안 보이므로 펼친다. 무효 ID면 펼칠 노드가 없다.
 	ObjectID openParentID;
 	// 이번 Draw에서 그린 한 줄이다. object가 nullptr이면 폴더 줄이고 folderPath(정리된 경로)가 그 폴더다.

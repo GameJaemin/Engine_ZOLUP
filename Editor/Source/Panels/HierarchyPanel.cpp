@@ -96,14 +96,6 @@ namespace
 		return nullptr;
 	}
 
-	// 넘치면 잘라 넣고 항상 널 문자로 끝낸다. UTF-8 글자 중간에서 잘릴 수 있지만 이름 창에서 고칠 수 있다.
-	void CopyToBuffer(std::string_view text, std::array<char, 128>& buffer)
-	{
-		const std::size_t length = std::min(text.size(), buffer.size() - 1);
-		std::copy_n(text.data(), length, buffer.data());
-		buffer[length] = '\0';
-	}
-
 	// 폴더 경로를 /로 잘라 빈 칸은 버린다. "/Lights//Interior/" -> Lights, Interior. 반환 값은 folderPath를 빌려 쓴다.
 	std::vector<std::string_view> SplitFolderPath(std::string_view folderPath)
 	{
@@ -322,13 +314,13 @@ void HierarchyPanel::DrawFolderNode(const FolderNode& folder, EditorSelection& s
 			if (ImGui::MenuItem("새 폴더..."))
 			{
 				folderNamePopup = FolderNamePopup{ FolderNamePopupMode::NewFolder, ObjectID{}, child.path, {} };
-				CopyToBuffer("New Folder", folderNameBuffer);
+				folderNameBuffer = "New Folder";
 				openFolderNamePopup = true;
 			}
 			if (ImGui::MenuItem("이름 변경..."))
 			{
 				folderNamePopup = FolderNamePopup{ FolderNamePopupMode::Rename, ObjectID{}, folder.path, child.path };
-				CopyToBuffer(child.name, folderNameBuffer);
+				folderNameBuffer = child.name;
 				openFolderNamePopup = true;
 			}
 			// 선택된 폴더를 우클릭했으면 선택 전체를, 아니면 이 폴더만 지운다. 객체 줄의 Delete와 같은 규칙이다.
@@ -378,9 +370,9 @@ void HierarchyPanel::DrawFolderNamePopup(const FolderNode& rootFolder)
 	if (!ImGui::BeginPopupModal(title, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) { return; }
 
 	if (ImGui::IsWindowAppearing()) { ImGui::SetKeyboardFocusHere(); }
-	const bool enterPressed = ImGui::InputText("이름", folderNameBuffer.data(), folderNameBuffer.size(), ImGuiInputTextFlags_EnterReturnsTrue);
+	const bool enterPressed = ImGui::InputText("이름", &folderNameBuffer, ImGuiInputTextFlags_EnterReturnsTrue);
 
-	const std::string name = folderNameBuffer.data();
+	const std::string& name = folderNameBuffer;
 	const std::string newPath = popup.parentPath.empty() ? name : std::format("{}/{}", popup.parentPath, name);
 
 	// 부모 폴더가 그사이 사라졌으면(객체가 모두 빠짐) 같은 이름 폴더도 없다.
@@ -535,7 +527,7 @@ void HierarchyPanel::OpenCreatePrefabPopup(const GameObject& root, std::string_v
 
 	createPrefabRootID = root.GetObjectID();
 	createPrefabFolder = IsSameOrParentFolder(PrefabContentRoot, folder) ? std::string(folder) : std::string(FallbackPrefabFolder);
-	CopyToBuffer(root.GetName(), prefabNameBuffer);
+	prefabNameBuffer = root.GetName();
 	openCreatePrefabPopup = true;
 }
 
@@ -672,7 +664,7 @@ void HierarchyPanel::Draw(World& world, EditorSelection& selection, EditorVisibi
 				if (ImGui::MenuItem("새 폴더..."))
 				{
 					folderNamePopup = FolderNamePopup{ FolderNamePopupMode::NewFolder, ObjectID{}, {}, {} };
-					CopyToBuffer("New Folder", folderNameBuffer);
+					folderNameBuffer = "New Folder";
 					openFolderNamePopup = true;
 				}
 				ImGui::EndPopup();
@@ -779,9 +771,9 @@ void HierarchyPanel::DrawCreatePrefabPopup()
 	ImGui::EndChild();
 
 	if (isAppearing) { ImGui::SetKeyboardFocusHere(); }
-	const bool enterPressed = ImGui::InputText("이름", prefabNameBuffer.data(), prefabNameBuffer.size(), ImGuiInputTextFlags_EnterReturnsTrue);
+	const bool enterPressed = ImGui::InputText("이름", &prefabNameBuffer, ImGuiInputTextFlags_EnterReturnsTrue);
 
-	const std::string name = prefabNameBuffer.data();
+	const std::string& name = prefabNameBuffer;
 	const std::string prefabPath = std::format("{}/{}.prefab.json", createPrefabFolder, name);
 	// 이름이 비었거나 쓸 수 없는 글자가 있거나 파일이 이미 있으면 이유를 보여 주고 Create를 막는다. 세션도 같은 파일 검사를 한다.
 	const char* problem = FindPrefabNameProblem(name, prefabPath);
@@ -1052,7 +1044,7 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 		if (ImGui::MenuItem("새 폴더로 이동...", nullptr, false, isRoot))
 		{
 			folderNamePopup = FolderNamePopup{ FolderNamePopupMode::MoveToNewFolder, gameObject.GetObjectID(), JoinFolderPath(SplitFolderPath(gameObject.GetFolderPath())), {} };
-			CopyToBuffer("New Folder", folderNameBuffer);
+			folderNameBuffer = "New Folder";
 			openFolderNamePopup = true;
 		}
 		if (!isRoot) { ImGui::SetItemTooltip("최상위 오브젝트만 폴더에 넣을 수 있습니다. 먼저 오브젝트를 폴더나 빈 공간에 끌어다 놓으세요."); }
