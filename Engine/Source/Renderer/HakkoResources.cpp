@@ -2,6 +2,7 @@
 
 #include "Asset.h"
 #include "Core/Log.h"
+#include "Core/Math/Vector3.h"
 #include "Mesh/StaticMesh.h"
 #include "Paths.h"
 #include "Renderer/Material.h"
@@ -328,6 +329,63 @@ bool HakkoResources::PrepareBakedEnvironment(const BakedEnvironment& environment
 
 	outSpecularID = specularID;
 	outDiffuseID = diffuseID;
+	return true;
+}
+
+bool HakkoResources::PrepareUniformEnvironment(const Vector3& color, std::uint8_t layer, Hakko::DataHub::TexID& outTextureID)
+{
+	outTextureID = 0;
+
+	// 면 6개가 모두 같은 색인 1x1 큐브다. 모든 방향의 빛이 같으면 반사 필터링과 확산 적분 결과도 그 색이라 밉 하나로 충분하다.
+	TexturePixelData pixelData;
+	pixelData.format = TextureFormat::RGBA16Float;
+	pixelData.width = 1;
+	pixelData.height = 1;
+	pixelData.faceCount = 6;
+	const std::uint32_t bytesPerPixel = GetTextureFormatBytesPerPixel(pixelData.format);
+	pixelData.pixels.resize(static_cast<std::size_t>(bytesPerPixel) * pixelData.faceCount);
+	for (std::uint32_t face = 0; face < pixelData.faceCount; ++face)
+	{
+		WriteRGBA16FloatTexel(pixelData.pixels.data() + static_cast<std::size_t>(face) * bytesPerPixel, color.x, color.y, color.z);
+	}
+
+	Hakko::DataHub::Texture renderTexture{};
+	if (!MakeHakkoTexture(pixelData, Hakko::DataHub::TextureType_Cube, renderTexture)) { return false; }
+	// 색이 바뀔 때 새로 만들지 않고 내용만 덮어쓰도록 동적 텍스처로 둔다. 동적 텍스처는 ReadOnly와 밉 1단계만 받는다.
+	renderTexture.isDynamic = true;
+
+	// 레이어마다 다른 World가 다른 색을 쓸 수 있어 이름을 레이어로 나눈다.
+	const std::wstring name = ToWideName(std::format("Engine.UniformEnvironment.{}", layer));
+
+	Hakko::DataHub::TexID textureID = Hakko::DataHub::GetTexId(name);
+	if (textureID == 0)
+	{
+		textureID = Hakko::DataHub::CreateTexture(name.c_str(), std::move(renderTexture));
+		if (textureID == 0)
+		{
+			Log::Write(LogLevel::Error, "RenderScene", std::format("Failed to register uniform environment texture for layer {}", layer));
+			return false;
+		}
+
+		Hakko::DataHub::RTB_UpdateResources upload{};
+		upload.command = Hakko::DataHub::RTBCMD_Upload_Resource;
+		Hakko::DataHub::SendRTB(upload);
+	}
+	else
+	{
+		// 매 호출 48바이트를 덮어쓴다. 색이 바뀌었는지 기억하는 상태를 두지 않으려고 같은 색도 다시 보낸다.
+		if (!Hakko::DataHub::UpdateDynamicTexture(name, std::move(renderTexture)))
+		{
+			Log::Write(LogLevel::Error, "RenderScene", std::format("Failed to update uniform environment texture for layer {}", layer));
+			return false;
+		}
+
+		Hakko::DataHub::RTB_UpdateResources update{};
+		update.command = Hakko::DataHub::RTBCMD_Update_Dynamic;
+		Hakko::DataHub::SendRTB(update);
+	}
+
+	outTextureID = textureID;
 	return true;
 }
 

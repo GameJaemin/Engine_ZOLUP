@@ -32,13 +32,3 @@ bool InputComponent::BindKey(Key key, KeyTrigger trigger, KeyAction action)
 	bindings.push_back(KeyBinding{ key, trigger, std::move(action) });
 	return true;
 }
-
-void InputComponent::ExecuteBindings(Key key, KeyTrigger trigger, float deltaTime) const
-{
-	for (const KeyBinding& binding : bindings)
-	{
-		if (binding.key != key || binding.trigger != trigger) { continue; }
-
-		binding.action(deltaTime);
-	}
-}

@@ -678,6 +678,11 @@ bool WriteGameObjects(const std::vector<GameObjectSnapshot>& objects, AssetManag
 		{
 			objectJson.AddMember("folder", MakeString(object.folderPath, allocator), allocator);
 		}
+		// 꺼진 객체만 적는다. 켜진 객체는 이 기능 전과 같은 모양이다.
+		if (!object.isActive)
+		{
+			objectJson.AddMember("active", false, allocator);
+		}
 		// 자식이 없으면 적지 않아 파일을 짧게 한다.
 		if (!object.childObjectIDs.empty())
 		{
@@ -820,6 +825,17 @@ std::optional<std::vector<GameObjectSnapshot>> ReadGameObjects(const rapidjson::
 		{
 			LogFormatError(objectContext, "folder must be a string");
 			return std::nullopt;
+		}
+		// active는 생략할 수 있다. 생략하면 켜진 객체다.
+		const auto active = objectJson.FindMember("active");
+		if (active != objectJson.MemberEnd())
+		{
+			if (!active->value.IsBool())
+			{
+				LogFormatError(objectContext, "active must be a bool");
+				return std::nullopt;
+			}
+			object.isActive = active->value.GetBool();
 		}
 
 		// children은 생략할 수 있다. 생략하면 자식이 없다.

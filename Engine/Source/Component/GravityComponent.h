@@ -6,6 +6,8 @@
 class GravityComponent final : public Component
 {
 public:
+	GravityComponent();
+
 	/** 중력 가속도 적용 여부를 반환한다. 부착 시 기본값은 true다. */
 	bool IsGravityEnabled() const { return gravityEnabled; }
 

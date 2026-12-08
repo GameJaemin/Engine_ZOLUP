@@ -1,0 +1,143 @@
+{
+	"rootObject": "d80dca76-c4e5-4284-8bff-2e4f92bb3480",
+	"objects": [{
+			"id": "c7bb08ba-3a93-4263-917b-1b2d1687f3de",
+			"name": "Art (replaceable)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [2.0, 0.6, 0.55]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"material": {
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					}
+				}]
+		}, {
+			"id": "80c751b1-9a46-4492-9248-036ffcd93cbb",
+			"name": "Kitchen Lift · 기능",
+			"children": ["c7bb08ba-3a93-4263-917b-1b2d1687f3de"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 30.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PrototypePlacementComponent",
+					"fields": {
+						"source": "",
+						"templateSource": "",
+						"asset": "",
+						"visualAsset": "",
+						"doorOpenWav": "",
+						"doorCloseWav": "",
+						"visualTransform": {
+							"position": [0.0, 0.0, 0.0],
+							"rotation": [0.0, 0.0, 0.0, 1.0],
+							"scale": [1.0, 1.0, 1.0]
+						},
+						"collisionOffset": [0.0, 0.0, 0.0],
+						"entryPoint": [0.0, -30.0, 69.5],
+						"hidePoint": [0.0, -30.0, 0.0],
+						"exitPoint": [0.0, -30.0, 69.5],
+						"openOffset": [0.0, 300.0, 0.0],
+						"interactionRadius": 170.0,
+						"openSeconds": 0.5,
+						"openYaw": 0.0,
+						"keyID": 101,
+						"requiredKeyID": 3,
+						"hidingUses": 1,
+						"hidingExitMask": 15,
+						"hidingEntrySideOnly": false,
+						"hidingEntryMask": 15,
+						"hidingCameraHeight": 55.0,
+						"hidingAimHeight": 50.0,
+						"hidingCameraDistance": 135.0,
+						"hidingCameraFov": 55.0,
+						"passageKind": 0,
+						"initiallyLocked": true,
+						"breakable": false,
+						"color": [0.4, 0.43, 0.48],
+						"halfExtents": [100.0, 30.0, 27.5],
+						"respawnOffset": [0.0, 0.0, 0.0],
+						"groundRise": 0.0,
+						"intensity": 1.0,
+						"range": 600.0,
+						"cone": 30.0,
+						"volume": 0.5,
+						"minDistance": 100.0,
+						"maxDistance": 1200.0,
+						"darkRadius": 1500.0,
+						"flickerTime": 0.6,
+						"order": 0,
+						"enabled": true,
+						"collision": false,
+						"soundPassThrough": false,
+						"designID": "L2:kitchen_lift",
+						"identityOwner": "5813d98f-d0e4-5a92-bf97-9338f71b062a",
+						"role": "",
+						"triggerEvent": "",
+						"triggerTarget": "",
+						"triggerCondition": "",
+						"triggerOnce": true,
+						"triggerActions": "",
+						"useStructuredSteps": false,
+						"reusableDevice": false,
+						"activationCondition": "",
+						"completionFlag": "",
+						"successSignal": "",
+						"failureSignal": "",
+						"unlockCondition": "",
+						"ownerRoom": "",
+						"monitoredShutter": "",
+						"requiredKeyObject": null,
+						"ownerRoomObject": null,
+						"monitoredShutterObject": null,
+						"shutterBreakSeconds": 0.0,
+						"generatorShutterBreakSeconds": 0.0,
+						"puzzleCount": 5,
+						"puzzleMistakes": 3,
+						"puzzleMarkerSpeed": 0.8,
+						"puzzleTrackRadius": 0.12,
+						"puzzleTrackGain": 0.8,
+						"puzzleTrackLoss": 0.45,
+						"puzzleWindow": 0.08,
+						"puzzleWindowBonus": 0.14,
+						"puzzleBallX": 0.33,
+						"puzzleBallY": 0.21,
+						"alarmSeconds": 4.5,
+						"mechanismSeconds": 13.2,
+						"mechanismRadius": 1900.0,
+						"looping": true,
+						"proximity": false,
+						"kind": 1,
+						"behavior": 0,
+						"soundRadius": -1.0,
+						"soundWav": "",
+						"soundVolume": 1.0
+					}
+				}]
+		}, {
+			"id": "d80dca76-c4e5-4284-8bff-2e4f92bb3480",
+			"name": "Kitchen Lift",
+			"children": ["80c751b1-9a46-4492-9248-036ffcd93cbb"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}]
+}

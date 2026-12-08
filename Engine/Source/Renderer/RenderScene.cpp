@@ -2,7 +2,6 @@
 
 #include "AssetManager.h"
 #include "Camera/CameraViewInfo.h"
-#include "Component/AmbientLightComponent.h"
 #include "Component/DirectionalLightComponent.h"
 #include "Component/ExponentialHeightFogComponent.h"
 #include "Component/LightComponent.h"
@@ -415,6 +414,7 @@ void RenderScene::CollectCaptureRequests(std::vector<SceneRenderRequest>& outReq
 {
 	for (SceneCapture2DComponent* component : sceneCaptureComponents)
 	{
+		if (!component->IsOwnerActive()) { continue; }
 		if (std::optional<SceneRenderRequest> request = component->BuildRenderRequest())
 		{
 			outRequests.push_back(*request);
@@ -429,7 +429,7 @@ void RenderScene::PrepareBackground(std::uint8_t layer) const
 	const SkyboxComponent* chosenComponent = nullptr;
 	for (const SkyboxComponent* component : skyboxComponents)
 	{
-		if (!component->IsEnabled()) { continue; }
+		if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
 
 		// 큐브가 지정되면 6면은 보지 않는다. 등록에 실패하면 다음 컴포넌트로 넘어간다.
 		if (const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap())
@@ -480,7 +480,7 @@ void RenderScene::PrepareEnvironmentLighting(const Vector3& viewPosition, std::u
 	// 렌더러가 레이어마다 IBL 한 벌만 받으므로, 보는 위치가 들어 있는 범위 하나를 화면 전체에 쓴다.
 	for (const ReflectionCaptureComponent* component : reflectionCaptureComponents)
 	{
-		if (!component->IsEnabled()) { continue; }
+		if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
 		const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap();
 		if (cubemap == nullptr) { continue; }
 		if (!component->ContainsWorldPoint(viewPosition)) { continue; }
@@ -496,10 +496,21 @@ void RenderScene::PrepareEnvironmentLighting(const Vector3& viewPosition, std::u
 	{
 		for (const SkyLightComponent* component : skyLightComponents)
 		{
-			if (!component->IsEnabled()) { continue; }
-			const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap();
-			if (cubemap == nullptr) { continue; }
-			if (!PrepareBakedIBL(*cubemap, ibl)) { continue; }
+			if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
+			if (component->GetSourceType() == SkyLightSourceType::Color)
+			{
+				// 모든 방향이 같은 색이라 반사와 확산에 같은 큐브를 쓰고, 회전은 결과에 영향이 없다.
+				Hakko::DataHub::TexID textureID = 0;
+				if (!HakkoResources::PrepareUniformEnvironment(component->GetColor(), layer, textureID)) { continue; }
+				ibl.specularTexId = textureID;
+				ibl.diffuseTexId = textureID;
+			}
+			else
+			{
+				const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap();
+				if (cubemap == nullptr) { continue; }
+				if (!PrepareBakedIBL(*cubemap, ibl)) { continue; }
+			}
 
 			intensity = component->GetIntensity();
 			rotationY = GetWorldYawRadians(*component);
@@ -521,7 +532,7 @@ void RenderScene::PrepareFog(std::uint8_t layer) const
 	fog.enable = false;
 	for (const ExponentialHeightFogComponent* component : exponentialHeightFogComponents)
 	{
-		if (!component->IsEnabled()) { continue; }
+		if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
 
 		const Vector3 color = component->GetColor();
 		fog.enable = true;
@@ -630,44 +641,29 @@ std::optional<Vector3> RenderScene::PrepareGlobalLight(std::uint8_t layer)
 	Hakko::DataHub::RTB_SetGlobalLight light{};
 
 	// 사용할 조명이 없어도 이전 프레임의 빛이 남지 않게 한다.
+	// 엔진은 단색 환경광(g_LAmb)을 쓰지 않는다. 환경광은 SkyLightComponent가 IBL로 준다.
 	light.ambient = { 0.0f, 0.0f, 0.0f, 1.0f };
 	light.direction = { 0.0f, 0.0f, 1.0f };
 	light.color = { 0.0f, 0.0f, 0.0f, 1.0f };
 
 	std::optional<Vector3> directionalLightDirection;
-	bool hasAmbientLight = false;
 	for (const LightComponent* lightComponent : lightComponents)
 	{
-		if (!lightComponent->IsEnabled()) { continue; }
+		if (!lightComponent->IsEnabled() || !lightComponent->IsOwnerActive()) { continue; }
 
-		if (!directionalLightDirection.has_value())
+		if (const DirectionalLightComponent* component = dynamic_cast<const DirectionalLightComponent*>(lightComponent))
 		{
-			if (const DirectionalLightComponent* component = dynamic_cast<const DirectionalLightComponent*>(lightComponent))
-			{
-				Vector3 direction;
-				if (component->GetLightDirection(direction))
-				{
-					const Vector3 color = component->GetColor();
-					const float intensity = component->GetIntensity();
-					light.direction = { direction.x, direction.y, direction.z };
-					light.color = { color.x * intensity, color.y * intensity, color.z * intensity, 1.0f };
-					directionalLightDirection = direction;
-				}
-			}
-		}
-
-		if (!hasAmbientLight)
-		{
-			if (const AmbientLightComponent* component = dynamic_cast<const AmbientLightComponent*>(lightComponent))
+			Vector3 direction;
+			if (component->GetLightDirection(direction))
 			{
 				const Vector3 color = component->GetColor();
 				const float intensity = component->GetIntensity();
-				light.ambient = { color.x * intensity, color.y * intensity, color.z * intensity, 1.0f };
-				hasAmbientLight = true;
+				light.direction = { direction.x, direction.y, direction.z };
+				light.color = { color.x * intensity, color.y * intensity, color.z * intensity, 1.0f };
+				directionalLightDirection = direction;
+				break;
 			}
 		}
-
-		if (directionalLightDirection.has_value() && hasAmbientLight) { break; }
 	}
 
 	Hakko::DataHub::SendRTB(light, layer);
@@ -721,7 +717,7 @@ bool RenderScene::PrepareLocalLights(const CameraViewInfo& cameraViewInfo, const
 	std::vector<Hakko::DataHub::DataBox_RenderLight> lights;
 	for (const LightComponent* component : lightComponents)
 	{
-		if (!component->IsEnabled()) { continue; }
+		if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
 
 		Vector3 position;
 		Hakko::DataHub::DataBox_RenderLight light{};
@@ -809,7 +805,7 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 	for (const StaticMeshComponent* component : staticMeshComponents)
 	{
 		// 요청이 지정한 객체는 그리지 않는다. 그림자와 외곽선도 이 요청을 따라가므로 함께 빠진다.
-		if (hiddenGameObjects.contains(component->GetGameObject())) { continue; }
+		if (hiddenGameObjects.contains(component->GetGameObject()) || !component->IsOwnerActive()) { continue; }
 
 		const std::shared_ptr<const StaticMesh>& mesh = component->GetStaticMesh();
 		if (mesh == nullptr) { continue; }

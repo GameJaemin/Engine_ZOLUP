@@ -1,7 +1,11 @@
 #include "Component.h"
 
+#include "GameObject.h"
+#include "World.h"
+
 Component::Component()
 {
+	primaryTick.target = this;
 }
 
 Component::~Component() = default;
@@ -26,13 +30,20 @@ void Component::OnRegister()
 
 }
 
+bool Component::IsOwnerActive() const
+{
+	return gameObject != nullptr && gameObject->IsActiveInHierarchy();
+}
+
 void Component::BeginPlay()
 {
 	hasBegunPlay = true;
+	gameObject->GetWorld().RegisterTickFunction(primaryTick);
 }
 
 void Component::EndPlay()
 {
+	gameObject->GetWorld().UnregisterTickFunction(primaryTick);
 	hasBegunPlay = false;
 }
 

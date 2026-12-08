@@ -984,8 +984,8 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 		ImGui::SetCursorPosX(rowX);
 	}
 
-	// 자신이나 조상이 숨겨진 줄과 검색에 걸리지 않은 조상 줄은 흐리게 그린다.
-	const bool isDimmed = visibility.IsHidden(gameObject) || (IsSearching() && !searchMatches.contains(&gameObject));
+	// 자신이나 조상이 숨겨졌거나 꺼진 줄과 검색에 걸리지 않은 조상 줄은 흐리게 그린다.
+	const bool isDimmed = visibility.IsHidden(gameObject) || !gameObject.IsActiveInHierarchy() || (IsSearching() && !searchMatches.contains(&gameObject));
 	if (isDimmed) { ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled)); }
 
 	// 이름과 별개로 객체 주소를 ID에 사용해 같은 이름의 객체를 구분한다. 이름을 고치는 줄은 이름 자리에 입력 칸을 그린다.

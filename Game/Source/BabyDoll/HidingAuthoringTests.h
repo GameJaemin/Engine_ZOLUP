@@ -168,7 +168,16 @@ struct HidingAuthoringTests final : IApplication {
       auto *root = Find(*edit->GetWorld());
       auto *p = root->GetComponent<PrototypePlacementComponent>();
       auto *c = root->GetComponent<PrototypeHidingAuthoringComponent>();
+      // Every hiding spot has exactly the three editable markers.
       Check(HidingAuthoring::owners.size() == 15 &&
+                std::all_of(HidingAuthoring::owners.begin(),
+                            HidingAuthoring::owners.end(),
+                            [](auto *o) {
+                              for (int k = 0; k < 3; ++k)
+                                if (!HidingAuthoring::Anchor(o->GetGameObject(), k))
+                                  return false;
+                              return true;
+                            }) &&
                 HidingAuthoring::anchors.size() == 45,
             "all authored hiding props on both floors have position markers");
       auto *a = HidingAuthoring::Anchor(root, 0);
@@ -265,6 +274,90 @@ struct HidingAuthoringTests final : IApplication {
       r = HidingAuthoring::GetReport(root);
       Check(r && r->canEnter && r->literalExitClear,
             "removing blocker restores clear diagnosis without reopening map");
+      {
+        // Direction checkboxes live on the entry and exit markers. Each one is
+        // a mask bit; the marker gets an arrow per turned-on direction.
+        const auto material = [](const char *name) {
+          return AssetManager::Get().LoadMaterial(
+              std::string("Game/Content/BabyDoll/HidingAuthoring/") + name +
+              ".material.json");
+        };
+        const char *names[] = {"directionFront", "directionRight",
+                               "directionBack", "directionLeft"};
+        const int exitMask = p->item.hidingExitMask;
+        const int entryMask = p->item.hidingEntryMask;
+        const bool sideOnly = p->item.hidingEntrySideOnly;
+        auto *entryMarker = HidingAuthoring::Anchor(root, 0);
+        auto *hideMarker = HidingAuthoring::Anchor(root, 1);
+        auto *exitMarker = HidingAuthoring::Anchor(root, 2);
+        Check(!Field(*hideMarker, "directionRight").set(*hideMarker, true),
+              "the hiding point marker has no directions");
+        for (auto *marker : {entryMarker, exitMarker}) {
+          const bool entry = marker == entryMarker;
+          for (int d = 0; d < 4; ++d)
+            Check(Field(*marker, names[d]).set(*marker, true),
+                  "turn every direction on from the marker");
+          const auto all = marker->GetStaticMesh();
+          Check(HidingAuthoring::MarkerMask(p->item, marker->kind) == 15 &&
+                    (!entry || !p->item.hidingEntrySideOnly) && all &&
+                    all->GetPath() == std::string("Game/Content/BabyDoll/HidingAuthoring/Directions/") +
+                                          (entry ? "Entry" : "Exit") + "_15.gltf|#0",
+                entry ? "entry marker edits the entry mask, saved as its file mesh"
+                      : "exit marker edits the exit mask, saved as its file mesh");
+          for (int d = 0; d < 4; ++d) {
+            Check(Field(*marker, names[d]).set(*marker, false) &&
+                      !(HidingAuthoring::MarkerMask(p->item, marker->kind) & (1 << d)),
+                  (std::string(entry ? "entry " : "exit ") + names[d] + " turns off").c_str());
+            r = HidingAuthoring::GetReport(root);
+            const auto &rows = entry ? r->entries : r->directions;
+            Check(!rows[d].allowed && marker->GetStaticMesh() != all &&
+                      marker->GetStaticMesh()->vertices.size() < all->vertices.size(),
+                  "turning a direction off removes its arrow at once");
+            Check(Field(*marker, names[d]).set(*marker, true) &&
+                      marker->GetStaticMesh() == all,
+                  "turning it back on brings the arrow back");
+          }
+          {
+            // The marker faces away from the hiding point, so "front" reads
+            // right in the viewport whatever way the spot is turned.
+            const auto m = marker->GetGameObject()->GetComponent<TransformComponent>()->GetWorldMatrix();
+            Vector3 facing = m.TransformPoint({0, 0, 1}) - m.TransformPoint({});
+            const auto hide = root->GetComponent<TransformComponent>()->GetWorldMatrix().TransformPoint(
+                HidingAuthoring::Point(*p, 1));
+            Vector3 out = m.TransformPoint({}) - hide;
+            facing.y = out.y = 0;
+            Check(facing.Length() > 0 && out.Length() > 0 &&
+                      facing.Dot(out) / (facing.Length() * out.Length()) > .999f,
+                  "marker arrows point away from the hiding point");
+          }
+          for (int d = 0; d < 4; ++d)
+            Check(Field(*marker, names[d]).set(*marker, false), "all off");
+          Check(marker->GetMaterial() == material("Disabled"),
+                "a marker with every direction off turns gray");
+        }
+        p->item.hidingExitMask = exitMask;
+        p->item.hidingEntryMask = entryMask;
+        p->item.hidingEntrySideOnly = sideOnly;
+        HidingAuthoring::RefreshAll();
+        {
+          // Runtime rule: a player is only offered the spot from an
+          // allowed side (quadrants around the entry point axis).
+          HideTableComponent t;
+          t.center = {0, 0, 0};
+          t.interactionPosition = {0, 0, -100};
+          t.entryMask = 1;
+          Check(t.AllowsEntryFrom({0, 0, -200}) &&
+                    !t.AllowsEntryFrom({0, 0, 200}) &&
+                    !t.AllowsEntryFrom({200, 0, 0}),
+                "entry point side only: front yes, back/side no");
+          t.entryMask = 1 | 4;
+          Check(t.AllowsEntryFrom({0, 0, 200}) && !t.AllowsEntryFrom({-200, 0, 0}),
+                "front and back on: back yes, side no");
+          t.entryMask = 2;
+          Check(t.AllowsEntryFrom({-200, 0, 0}) && !t.AllowsEntryFrom({200, 0, 0}),
+                "right of the entry point (looking from it) is its own direction");
+        }
+      }
       HidingAuthoring::floorFilter = 2;
       HidingAuthoring::RefreshAll();
       Check(!HidingAuthoring::Anchor(root, 0)->GetStaticMesh(),
@@ -320,7 +413,7 @@ struct HidingAuthoringTests final : IApplication {
       Check(
           Field(*h, "createMarkers").set(*h, true) && h->Ready(),
           "new arbitrary hiding object can create all three editable handles");
-      Check(!h->CreateMarkers(true) && fresh->GetChildren().size() == 3,
+      Check(!h->CreateMarkers(true) && fresh->GetChildren().size() == HidingAuthoring::AnchorKinds,
             "marker creation is idempotent");
       session->NotifyWorldModified(*edit->GetWorld());
       session->RecordUndoState();

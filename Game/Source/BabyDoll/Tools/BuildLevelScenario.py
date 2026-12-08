@@ -36,7 +36,7 @@ def apply_graybox(data):
   pitch,yaw=math.radians(55)/2,math.radians(-30)/2
   data['objects'].append(dict(id=preview_id,name='Editor graybox lighting (off in Play)',folder='',children=[],components=[
    dict(type='TransformComponent',fields=dict(position=[0,2000,0],rotationQuaternion=[math.sin(pitch)*math.cos(yaw),math.cos(pitch)*math.sin(yaw),-math.sin(pitch)*math.sin(yaw),math.cos(pitch)*math.cos(yaw)],scale=[1,1,1])),
-   dict(type='AmbientLightComponent',fields=dict(enabled=True,color=[1,1,1],intensity=.3)),
+   dict(type='SkyLightComponent',fields=dict(enabled=True,sourceType=1,color=[1,1,1],intensity=.3)),
    dict(type='DirectionalLightComponent',fields=dict(enabled=True,color=[1,1,1],intensity=.65)),
    dict(type='PrototypeEditorPreviewComponent',fields=dict(disableInPlay=True))]))
  byid={o['id']:o for o in data['objects']}

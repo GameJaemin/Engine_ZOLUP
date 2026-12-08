@@ -526,33 +526,42 @@ namespace
 		}
 		return removedObjects;
 	}
+
+	/** InstantiatePrefab과 같지만 시작하지 않는다. 성공하면 호출자가 반환된 루트로 World::FinishSpawning을 부른다. */
+	GameObject* InstantiatePrefabUnfinished(World& world, const Prefab& prefab, const PrefabPlacement& placement)
+	{
+		// 1) 루트 ID만 무작위로 뽑고 안쪽은 계산식으로 정한다. Level을 불러올 때와 같은 규칙이라 저장할 때 다시 알아볼 수 있다.
+		const ObjectID rootID = ObjectID::Generate();
+		std::optional<PrefabInstanceObjects> instance = MakeInstanceObjects(prefab, rootID);
+		if (!instance.has_value())
+		{
+			Log::Write(LogLevel::Error, "Prefab", "prefab root is not in its objects");
+			return nullptr;
+		}
+
+		// 2) 복원한다. 실패하면 RestoreGameObjects가 이번에 만든 객체만 삭제 예정으로 표시한다.
+		std::vector<GameObject*> created;
+		if (!RestoreGameObjects(instance->objects, world, SnapshotReferenceScope::RestoredObjects, created)) { return nullptr; }
+
+		// 3) 루트에 배치 값을 적용한다. 루트는 부모가 없으므로 로컬 Transform이 곧 월드 Transform이다.
+		GameObject* root = world.FindGameObject(rootID);
+		if (placement.name.has_value())
+		{
+			root->SetName(*placement.name);
+		}
+		if (placement.transform.has_value())
+		{
+			root->GetComponent<TransformComponent>()->SetTransform(*placement.transform);
+		}
+		return root;
+	}
 }
 
 GameObject* InstantiatePrefab(World& world, const Prefab& prefab, const PrefabPlacement& placement)
 {
-	// 1) 루트 ID만 무작위로 뽑고 안쪽은 계산식으로 정한다. Level을 불러올 때와 같은 규칙이라 저장할 때 다시 알아볼 수 있다.
-	const ObjectID rootID = ObjectID::Generate();
-	std::optional<PrefabInstanceObjects> instance = MakeInstanceObjects(prefab, rootID);
-	if (!instance.has_value())
-	{
-		Log::Write(LogLevel::Error, "Prefab", "prefab root is not in its objects");
-		return nullptr;
-	}
-
-	// 2) 복원한다. 실패하면 RestoreGameObjects가 이번에 만든 객체만 삭제 예정으로 표시한다.
-	std::vector<GameObject*> created;
-	if (!RestoreGameObjects(instance->objects, world, SnapshotReferenceScope::RestoredObjects, created)) { return nullptr; }
-
-	// 3) 루트에 배치 값을 적용한다. 루트는 부모가 없으므로 로컬 Transform이 곧 월드 Transform이다.
-	GameObject* root = world.FindGameObject(rootID);
-	if (placement.name.has_value())
-	{
-		root->SetName(*placement.name);
-	}
-	if (placement.transform.has_value())
-	{
-		root->GetComponent<TransformComponent>()->SetTransform(*placement.transform);
-	}
+	GameObject* root = InstantiatePrefabUnfinished(world, prefab, placement);
+	// 이름과 위치를 넣은 뒤에 시작해 BeginPlay가 배치된 값을 보게 한다.
+	if (root != nullptr) { world.FinishSpawning(*root); }
 	return root;
 }
 
@@ -572,32 +581,39 @@ GameObject* InstantiateModel(World& world, const std::shared_ptr<const Model>& m
 	// 같은 모델의 Prefab은 캐시되므로 여러 번 놓아도 임시 World는 처음 한 번만 만든다. 실패 이유는 LoadPrefab이 로그로 남긴다.
 	const std::shared_ptr<const Prefab> prefab = AssetManager::Get().LoadPrefab(model->GetPath());
 	if (prefab == nullptr) { return nullptr; }
-	GameObject* root = InstantiatePrefab(world, *prefab, placement);
-	if (root == nullptr || materialOverrides.empty()) { return root; }
+	GameObject* root = InstantiatePrefabUnfinished(world, *prefab, placement);
+	if (root == nullptr) { return nullptr; }
 
-	// 놓은 계층을 돌며 메시 컴포넌트가 가진 메시가 모델의 몇 번 메시인지 찾아 그 번호의 재질로 바꾼다. nullptr 칸은 기본 재질 그대로 둔다.
-	std::vector<GameObject*> pending{ root };
-	while (!pending.empty())
+	if (!materialOverrides.empty())
 	{
-		GameObject* object = pending.back();
-		pending.pop_back();
-		StaticMeshComponent* meshComponent = object->GetComponent<StaticMeshComponent>();
-		if (meshComponent != nullptr)
+		// 놓은 계층을 돌며 메시 컴포넌트가 가진 메시가 모델의 몇 번 메시인지 찾아 그 번호의 재질로 바꾼다. nullptr 칸은 기본 재질 그대로 둔다.
+		std::vector<GameObject*> pending{ root };
+		while (!pending.empty())
 		{
-			const auto found = std::find(model->meshes.begin(), model->meshes.end(), meshComponent->GetStaticMesh());
-			if (found != model->meshes.end())
+			GameObject* object = pending.back();
+			pending.pop_back();
+			StaticMeshComponent* meshComponent = object->GetComponent<StaticMeshComponent>();
+			if (meshComponent != nullptr)
 			{
-				const std::shared_ptr<const Material>& material = materialOverrides[static_cast<std::size_t>(found - model->meshes.begin())];
-				if (material != nullptr && !meshComponent->SetMaterial(material))
+				const auto found = std::find(model->meshes.begin(), model->meshes.end(), meshComponent->GetStaticMesh());
+				if (found != model->meshes.end())
 				{
-					Log::Write(LogLevel::Error, "Prefab", std::format("{}: could not set the override material on {}", model->GetPath(), object->GetName()));
-					world.DestroyGameObject(root);
-					return nullptr;
+					const std::shared_ptr<const Material>& material = materialOverrides[static_cast<std::size_t>(found - model->meshes.begin())];
+					if (material != nullptr && !meshComponent->SetMaterial(material))
+					{
+						Log::Write(LogLevel::Error, "Prefab", std::format("{}: could not set the override material on {}", model->GetPath(), object->GetName()));
+						// 시작하지 않은 채 삭제 예정이 된다.
+						world.DestroyGameObject(root);
+						return nullptr;
+					}
 				}
 			}
+			pending.insert(pending.end(), object->GetChildren().begin(), object->GetChildren().end());
 		}
-		pending.insert(pending.end(), object->GetChildren().begin(), object->GetChildren().end());
 	}
+
+	// 재질까지 바꾼 뒤에 시작해 BeginPlay가 바뀐 재질을 보게 한다.
+	world.FinishSpawning(*root);
 	return root;
 }
 
@@ -936,10 +952,11 @@ bool ExpandPrefabInstances(std::vector<GameObjectSnapshot>& objects, std::unorde
 			}
 		}
 
-		// 5) 루트에 항목의 이름, 폴더, 배치, 추가 자식을 넣는다. 추가 자식은 원본 루트의 자식 뒤에 온다.
+		// 5) 루트에 항목의 이름, 폴더, 활성 값, 배치, 추가 자식을 넣는다. 추가 자식은 원본 루트의 자식 뒤에 온다.
 		GameObjectSnapshot& root = inner->objects.front();
 		root.name = entry.name;
 		root.folderPath = entry.folderPath;
+		root.isActive = entry.isActive;
 		if (!SetSnapshotTransform(root, entry.prefabInstance->transform))
 		{
 			LogPrefabFileError(entryContext, "prefab root has no TransformComponent");
@@ -1441,6 +1458,9 @@ bool PasteGameObjects(const GameObjectCopy& copy, World& world, AssetManager& as
 		}
 		roots.push_back(object);
 	}
+
+	// 원래 부모에 붙인 뒤에 시작해 BeginPlay가 놓인 자리를 보게 한다.
+	for (GameObject* object : roots) { world.FinishSpawning(*object); }
 
 	outRoots = std::move(roots);
 	return true;

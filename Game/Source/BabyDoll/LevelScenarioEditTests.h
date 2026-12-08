@@ -1,6 +1,6 @@
 #pragma once
-#include "Component/AmbientLightComponent.h"
 #include "Component/DirectionalLightComponent.h"
+#include "Component/SkyLightComponent.h"
 #include "LevelScenarioTests.h"
 
 // Render the saved edit World without constructing the gameplay session.
@@ -28,7 +28,7 @@ struct LevelScenarioEditTests final : IApplication {
   static bool PreviewLights(World &world, bool expected) {
     for (auto &object : world.GetGameObjects())
       if (object->GetComponent<PrototypeEditorPreviewComponent>()) {
-        auto *ambient = object->GetComponent<AmbientLightComponent>();
+        auto *ambient = object->GetComponent<SkyLightComponent>();
         auto *sun = object->GetComponent<DirectionalLightComponent>();
         return ambient && sun && ambient->IsEnabled() == expected &&
                sun->IsEnabled() == expected;

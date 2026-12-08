@@ -620,6 +620,16 @@ void InspectorPanel::Draw(EditorSelection& selection)
 
 	ImGui::PushID(selected);
 
+	// 체크박스는 이 객체 자신의 값만 바꾼다. 부모가 꺼져 있으면 체크해도 꺼진 상태로 남는다.
+	bool isActive = selected->IsActiveSelf();
+	if (ImGui::Checkbox("##활성", &isActive))
+	{
+		selected->SetActive(isActive);
+		didModifyWorld = true;
+	}
+	ImGui::SetItemTooltip("활성");
+	ImGui::SameLine();
+
 	// 편집 결과를 매 프레임 이름에 반영하고, 입력 항목의 편집 상태는 객체별 ImGui ID로 구분한다.
 	std::string name = selected->GetName();
 	ImGui::AlignTextToFramePadding();
@@ -823,9 +833,12 @@ void InspectorPanel::DrawAddComponentMenu(const GameObject& selected)
 
 void InspectorPanel::DrawEnvironmentBake(const Component& component)
 {
-	// 구운 환경을 쓰는 두 타입에서 원본 큐브를 꺼낸다. 다른 타입이면 cubemap이 nullptr로 남는다.
+	// 구운 환경을 쓰는 두 타입에서 원본 큐브를 꺼낸다. 다른 타입이거나 단색을 쓰는 SkyLight면 cubemap이 nullptr로 남는다.
 	std::shared_ptr<const TextureCube> cubemap;
-	if (const auto* skyLight = dynamic_cast<const SkyLightComponent*>(&component)) { cubemap = skyLight->GetCubemap(); }
+	if (const auto* skyLight = dynamic_cast<const SkyLightComponent*>(&component))
+	{
+		if (skyLight->GetSourceType() == SkyLightSourceType::Cubemap) { cubemap = skyLight->GetCubemap(); }
+	}
 	else if (const auto* reflectionCapture = dynamic_cast<const ReflectionCaptureComponent*>(&component)) { cubemap = reflectionCapture->GetCubemap(); }
 
 	// 원본 큐브가 없거나 코드로 만든 큐브(경로 없음)면 구울 대상이 없다.

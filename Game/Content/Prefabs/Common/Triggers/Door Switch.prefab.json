@@ -1,0 +1,53 @@
+{
+	"rootObject": "1afef6ba-6156-4ec4-83be-49e1012d88c8",
+	"objects": [{
+			"id": "1afef6ba-6156-4ec4-83be-49e1012d88c8",
+			"name": "문 여는 스위치",
+			"children": ["d54185fa-cabf-40a9-96c3-329721332855", "260f3e1b-12a2-41af-8205-b0b3f8926292"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "d54185fa-cabf-40a9-96c3-329721332855",
+			"name": "문",
+			"prefab": "Game/Content/Prefabs/Kit/Door.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "260f3e1b-12a2-41af-8205-b0b3f8926292",
+			"name": "스위치",
+			"prefab": "Game/Content/Prefabs/Kit/Switch.prefab.json",
+			"transform": {
+				"position": [-160.0, 0.0, 90.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "e841b104-7ef0-4cad-99e0-80a1552d9d1a",
+					"targetName": "Switch · 기능",
+					"component": "SwitchContentComponent",
+					"field": "triggerActions",
+					"value": "door|content.839566a0-7cad-c930-0983-1af59dda8e6e|open"
+				}, {
+					"target": "b6f8c3c3-691d-48bc-8ad5-6c70a893f6c2",
+					"targetName": "트리거 실행 단계",
+					"component": "TriggerActionComponent",
+					"field": "action",
+					"value": 3
+				}, {
+					"target": "b6f8c3c3-691d-48bc-8ad5-6c70a893f6c2",
+					"targetName": "트리거 실행 단계",
+					"component": "TriggerActionComponent",
+					"field": "targetObject",
+					"value": "ba18e6e1-a810-02cd-82df-a580e3f9ff8e"
+				}]
+		}]
+}

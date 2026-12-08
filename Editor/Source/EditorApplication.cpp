@@ -190,7 +190,8 @@ namespace
 		for (const std::unique_ptr<GameObject>& object : world.GetGameObjects())
 		{
 			if (object->IsPendingDestroy()) { continue; }
-			if (visibility.IsHidden(*object)) { continue; }
+			// 숨긴 객체와 꺼진 객체는 그려지지 않으므로 고르지 않는다.
+			if (visibility.IsHidden(*object) || !object->IsActiveInHierarchy()) { continue; }
 			const TransformComponent* transform = object->GetComponent<TransformComponent>();
 			if (transform == nullptr) { continue; }
 			const Matrix4x4 worldMatrix = transform->GetWorldMatrix();
@@ -234,7 +235,7 @@ namespace
 
 	/**
 	 * 뷰포트 좌클릭으로 선택을 바꾼다. 아이콘, 메시 순으로 찾고 둘 다 없으면 선택을 해제한다. Ctrl 클릭이면 해제하지 않는다.
-	 * 에디터에서 숨긴 객체는 고르지 않는다. 아이콘은 ViewportPanel이 숨긴 객체를 이미 뺀 목록에서 찾는다.
+	 * 에디터에서 숨긴 객체와 꺼진 객체는 고르지 않는다. 아이콘은 ViewportPanel이 그 객체들을 이미 뺀 목록에서 찾는다.
 	 */
 	void SelectFromViewportClick(World& world, EditorSelection& selection, const EditorVisibility& visibility, const ViewportPickClick& click, const CameraViewInfo& camera)
 	{
@@ -293,7 +294,7 @@ namespace
 
 	/**
 	 * 사각형 안의 객체를 World 순서대로 돌려준다. 메시가 있으면 모든 메시의 정점이 사각형 안이어야 하고(Unreal의 Strict 박스 선택과 같은 기준),
-	 * 아이콘 중심이 사각형 안이어도 고른다. 가려졌는지는 보지 않는다. 클릭 선택과 같이 스킨 메시와 에디터에서 숨긴 객체는 건너뛴다.
+	 * 아이콘 중심이 사각형 안이어도 고른다. 가려졌는지는 보지 않는다. 클릭 선택과 같이 스킨 메시, 에디터에서 숨긴 객체와 꺼진 객체는 건너뛴다.
 	 * 투영 행렬을 만들 수 없으면 std::nullopt다.
 	 */
 	std::optional<std::vector<GameObject*>> FindGameObjectsInBox(World& world, const EditorVisibility& visibility, const ViewportBoxSelect& box, const CameraViewInfo& camera)
@@ -306,7 +307,7 @@ namespace
 		for (const std::unique_ptr<GameObject>& object : world.GetGameObjects())
 		{
 			if (object->IsPendingDestroy()) { continue; }
-			if (visibility.IsHidden(*object)) { continue; }
+			if (visibility.IsHidden(*object) || !object->IsActiveInHierarchy()) { continue; }
 
 			const bool isIconInside = std::ranges::find(box.iconObjectIDs, object->GetObjectID()) != box.iconObjectIDs.end();
 			bool hasMesh = false;

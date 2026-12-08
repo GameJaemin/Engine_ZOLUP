@@ -1,6 +1,6 @@
 #pragma once
 
-#include "TickGroup.h"
+#include "TickFunction.h"
 
 class GameObject;
 
@@ -36,6 +36,9 @@ public:
 	 */
 	virtual void OnRegister();
 
+	/** 소속 객체가 있고 그 객체가 계층에서 켜져 있으면 true다. 꺼진 객체의 컴포넌트는 갱신, 그리기, 입력, 물리에 참여하지 않는다. */
+	bool IsOwnerActive() const;
+
 private:
 	GameObject* gameObject = nullptr;
 
@@ -61,15 +64,9 @@ private:
 
 	// 갱신
 public:
-	/** 프레임 경과 시간은 초 단위다. */
+	/** 프레임 경과 시간은 초 단위다. 재정의한 타입은 생성자에서 primaryTick.canEverTick을 true로 정한다. */
 	virtual void Tick(float deltaTime);
 
-	/** Tick이 불리는 단계다. 기본은 PrePhysics다. */
-	TickGroup GetTickGroup() const { return tickGroup; }
-
-	/** 파생 타입은 생성자에서 정한다. World가 갱신하는 중에는 바꾸지 않는다. */
-	void SetTickGroup(TickGroup newTickGroup) { tickGroup = newTickGroup; }
-
-private:
-	TickGroup tickGroup = TickGroup::PrePhysics;
+	/** 이 컴포넌트의 Tick 설정이다. 단계는 primaryTick.tickGroup이고 기본은 PrePhysics다. */
+	ComponentTickFunction primaryTick;
 };

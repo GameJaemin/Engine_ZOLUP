@@ -27,6 +27,7 @@ namespace LevelEditorPlay
 class LevelEditorPlayComponent final : public SceneCapture2DComponent
 {
 public:
+ LevelEditorPlayComponent(){primaryTick.canEverTick=true;}
  ~LevelEditorPlayComponent() override{std::erase(LevelEditorPlay::loaded,this);if(LevelEditorPlay::active==this)LevelEditorPlay::active=nullptr;}
  void OnRegister() override{SceneCapture2DComponent::OnRegister();if(GetGameObject())LevelEditorPlay::loaded.push_back(this);}
  bool GetHtmlYToNegativeZ() const{return htmlYToNegativeZ;}

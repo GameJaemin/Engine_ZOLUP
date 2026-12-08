@@ -115,6 +115,14 @@ bool BabyDollApplication::InitializeScenario() {
   config.floorHeights.erase(
       std::unique(config.floorHeights.begin(), config.floorHeights.end()),
       config.floorHeights.end());
+  // Prototype.json values the map's GameRulesComponent edits under the same key
+  // (heart, sound, step rhythm, AI timing, hiding, camera, rear CCTV, caught).
+  for (const auto &field : PrototypeTuningFields())
+    if (field.editorLabel)
+      if (auto it = s.tuning.find(field.key); it != s.tuning.end())
+        config.*field.member = it->second;
+  if (config.linkCalmToHideSuspicion)
+    config.calmTime = config.hideSuspicionTime;
   config.maxSpeed = s.Tune("runSpeed", 400);
   config.minimumWalkSpeed = s.Tune("minimumWalkSpeed", 200);
   config.patrolSpeed = s.Tune("patrol1", 80);
@@ -127,6 +135,11 @@ bool BabyDollApplication::InitializeScenario() {
   config.lureDuration = 10;
   config.lureDistance = s.Tune("lureSpeed", 50) * config.lureDuration;
   space.navigationCell = s.Tune("navigationCell", 20);
+  if (std::string error; !ValidatePrototypeConfig(config, error)) {
+    Log::Write(LogLevel::Error, "LevelScenario",
+               "게임 설정 · 공통 수치(GameRulesComponent): " + error);
+    return false;
+  }
   exitGoalEnabled = false;
   hearing->SetV4Space(&space);
   for (auto &b : contentScene->gameplay) {
@@ -445,6 +458,41 @@ Vector3 BabyDollApplication::FreeStrandedShutters(const Vector3 &monsterPosition
     Log::Write(LogLevel::Info, "LevelScenario", "Checkpoint restore opened shutter " + id);
   }
   return restart;
+}
+Vector3 BabyDollApplication::SafeScenarioRestart(const Vector3 &monster, const Vector3 &playerAt) const {
+  // Same margin as the stock restart: the heart-fear radius, and at least two
+  // seconds of chase before he can reach the player.
+  const float clearance = (std::max)(config.heartFearRadius, config.catchDistance + config.chaseSpeed * 2.0f);
+  const auto standable = [&](const Vector3 &p) {
+    const auto ground = space.GroundHeight(p, p.y + 1);
+    return ground && std::abs(*ground - p.y) < 2 && space.IsFree(p, config.monsterRadius, 296);
+  };
+  const auto clear = [&](const Vector3 &p) { return PrototypeMath::Distance(p, playerAt) >= clearance; };
+  if (clear(monster) && standable(monster))
+    return monster;
+  // Places Stitch is meant to be: every placed patrol route, his current route
+  // and the chapter starts.
+  std::vector<Vector3> candidates = brain->GetPatrolRoute(playerAt.y);
+  for (const auto &object : world->GetGameObjects())
+    if (const auto *route = object->GetComponent<PatrolRouteComponent>(); route && !object->IsPendingDestroy())
+      for (const auto &p : PatrolRouteAuthoring::Collect(*route).points)
+        candidates.push_back(p);
+  for (const char *id : {"monster.1", "monster.2"})
+    if (const auto *start = levelScenario->Find(id))
+      candidates.push_back(start->transform.position);
+  // Prefer his floor (stairs and lifts are long detours), then any floor.
+  for (const bool sameFloor : {true, false}) {
+    std::optional<Vector3> best;
+    for (const auto &p : candidates)
+      if ((!sameFloor || std::abs(p.y - playerAt.y) < 300) && clear(p) && standable(p) &&
+          (!best || PrototypeMath::Distance(p, monster) < PrototypeMath::Distance(*best, monster)))
+        best = p; // the nearest safe spot to where he was keeps the pressure on
+    if (best) {
+      Log::Write(LogLevel::Info, "LevelScenario", "Checkpoint restore moved Stitch away from the respawn");
+      return *best;
+    }
+  }
+  return monster;
 }
 bool BabyDollApplication::UseScenarioDoor(ContentGameplayBinding &b, float) {
   if (!b.door || b.door->IsPassable())

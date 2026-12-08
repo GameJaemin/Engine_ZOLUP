@@ -334,6 +334,9 @@
     <ClCompile Include="Engine\Source\Component\ExponentialHeightFogComponent.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Component\FloatCurveComponent.cpp">
+      <Filter>Engine\Source\Component</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Component\GravityComponent.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
@@ -385,6 +388,9 @@
     <ClCompile Include="Engine\Source\Core\Math\Vector3.cpp">
       <Filter>Engine\Source\Core\Math</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Core\Math\FloatCurve.cpp">
+      <Filter>Engine\Source\Core\Math</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Component\ComponentTypeRegistry.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
@@ -392,6 +398,9 @@
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\GameObject.cpp">
+      <Filter>Engine\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\TickFunction.cpp">
       <Filter>Engine\Source</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\GLTF\GLTFLoader.cpp">
@@ -669,6 +678,9 @@
     <ClInclude Include="Engine\Source\TickGroup.h">
       <Filter>Engine\Source</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\TickFunction.h">
+      <Filter>Engine\Source</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\DebugDrawList.h">
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
@@ -711,9 +723,6 @@
     <ClInclude Include="Engine\Source\Camera\CameraViewInfo.h">
       <Filter>Engine\Source\Camera</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Source\Component\AmbientLightComponent.h">
-      <Filter>Engine\Source\Component</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\Source\Component\AnimationComponent.h">
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
@@ -745,6 +754,9 @@
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Component\ExponentialHeightFogComponent.h">
+      <Filter>Engine\Source\Component</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Component\FloatCurveComponent.h">
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Component\GravityComponent.h">
@@ -802,6 +814,12 @@
       <Filter>Engine\Source\Core\Math</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Core\Math\Vector2.h">
+      <Filter>Engine\Source\Core\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Core\Math\FloatCurve.h">
+      <Filter>Engine\Source\Core\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Core\Math\KeyInterpolation.h">
       <Filter>Engine\Source\Core\Math</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Core\Math\Vector3.h">

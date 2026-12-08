@@ -59,6 +59,14 @@ void PoseAnimatorComponent::Step(float deltaTime, float playbackRate)
 	target->SetPose(pose);
 }
 
+float PoseAnimatorComponent::GetClipDuration(std::string_view name) const
+{
+	if (!model) { return 0.0f; }
+	for (const std::shared_ptr<const AnimationClip>& candidate : model->animations)
+		if (candidate->GetName() == name) { return candidate->duration; }
+	return 0.0f;
+}
+
 std::string_view PoseAnimatorComponent::GetClipName() const { return clip ? clip->GetName() : std::string_view{}; }
 
 bool PoseAnimatorComponent::TryGetNodeWorldPosition(std::string_view name, Vector3& position) const

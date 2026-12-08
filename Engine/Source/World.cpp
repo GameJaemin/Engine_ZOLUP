@@ -1,5 +1,6 @@
 #include "World.h"
 
+#include "Component/AudioComponent.h"
 #include "Component/CameraComponent.h"
 #include "Component/TransformComponent.h"
 #include "Core/Log.h"
@@ -76,6 +77,37 @@ GameObject* World::AddGameObject(std::unique_ptr<GameObject> newGameObject)
 
 GameObject* World::AddGameObject(std::unique_ptr<GameObject> newGameObject, const ObjectID& objectID)
 {
+	GameObject* gameObject = RegisterGameObject(std::move(newGameObject), objectID);
+	// 플레이 중이면 등록이 끝난 이 자리에서 바로 받는다. 꺼진 객체는 처음 켜질 때 받는다.
+	if (gameObject != nullptr && hasBegunPlay && gameObject->IsActiveInHierarchy()) { BeginPlayGameObject(*gameObject); }
+	return gameObject;
+}
+
+GameObject* World::AddGameObjectDeferred(std::unique_ptr<GameObject> newGameObject, const ObjectID& objectID)
+{
+	GameObject* gameObject = RegisterGameObject(std::move(newGameObject), objectID);
+	if (gameObject != nullptr) { gameObject->SetSpawning(true); }
+	return gameObject;
+}
+
+void World::FinishSpawning(GameObject& root)
+{
+	if (!ContainsGameObject(&root)) { return; }
+
+	// 꺼진 자손도 표시를 꺼야 나중에 켜질 때 받으므로 활성과 상관없이 모두 돈다.
+	std::vector<GameObject*> targets{ &root };
+	for (std::size_t index = 0; index < targets.size(); ++index)
+	{
+		targets[index]->SetSpawning(false);
+		const std::vector<GameObject*>& children = targets[index]->GetChildren();
+		targets.insert(targets.end(), children.begin(), children.end());
+	}
+
+	if (hasBegunPlay) { BeginPlaySubtree(root); }
+}
+
+GameObject* World::RegisterGameObject(std::unique_ptr<GameObject> newGameObject, const ObjectID& objectID)
+{
 	if (newGameObject == nullptr) { return nullptr; }
 	if (&newGameObject->GetWorld() != this) { return nullptr; }
 	if (!objectID.IsValid() || newGameObject->GetObjectID().IsValid()) { return nullptr; }
@@ -93,9 +125,6 @@ GameObject* World::AddGameObject(std::unique_ptr<GameObject> newGameObject, cons
 	gameObject->SetObjectID(objectID);
 	// 공간을 확보했으므로 여기서는 실패하지 않는다.
 	gameObjects.push_back(std::move(newGameObject));
-
-	// 플레이 중이면 등록이 끝난 이 자리에서 바로 받는다.
-	if (hasBegunPlay) { BeginPlayGameObject(*gameObject); }
 	return gameObject;
 }
 
@@ -319,8 +348,9 @@ void World::BeginPlay()
 	for (std::size_t index = 0; index < gameObjects.size(); ++index)
 	{
 		GameObject* gameObject = gameObjects[index].get();
-		// 도는 중에 등록된 객체는 등록될 때 이미 받았다.
-		if (gameObject->IsPendingDestroy() || gameObject->HasBegunPlay()) { continue; }
+		// 도는 중에 등록된 객체는 등록될 때 이미 받았다. 꺼진 객체는 처음 켜질 때, 생성 중인 객체는 FinishSpawning 때 받는다.
+		if (gameObject->IsPendingDestroy() || gameObject->HasBegunPlay() || gameObject->IsSpawning()
+			|| !gameObject->IsActiveInHierarchy()) { continue; }
 
 		BeginPlayGameObject(*gameObject);
 	}
@@ -345,18 +375,75 @@ void World::EndPlay()
 
 void World::BeginPlayGameObject(GameObject& gameObject)
 {
-	gameObject.BeginPlay();
+	// 받는 중에 다시 들어온 호출은 DispatchBeginPlay가 돌려보낸다. 바깥 호출이 끝나면 받은 상태다.
+	if (gameObject.IsBeginningPlay()) { return; }
+
+	gameObject.DispatchBeginPlay();
 	assert(gameObject.HasBegunPlay() && "재정의한 BeginPlay가 GameObject::BeginPlay를 호출하지 않았다.");
+	RegisterTickFunction(gameObject.primaryTick);
 }
 
 void World::EndPlayGameObject(GameObject& gameObject)
 {
+	UnregisterTickFunction(gameObject.primaryTick);
 	gameObject.EndPlay();
 	assert(!gameObject.HasBegunPlay() && "재정의한 EndPlay가 GameObject::EndPlay를 호출하지 않았다.");
 }
 
+void World::NotifyActiveChanged(GameObject& gameObject)
+{
+	// 등록 전 객체(복원 중 SetActive 등)는 등록할 때 AddGameObject가 처리한다.
+	if (!hasBegunPlay || !ContainsGameObject(&gameObject)) { return; }
+
+	// 꺼졌으면 자신과 자손의 소리를 멈춘다. 다시 켜도 자동으로 재생하지 않는다.
+	if (!gameObject.IsActiveInHierarchy())
+	{
+		std::vector<GameObject*> targets{ &gameObject };
+		for (std::size_t index = 0; index < targets.size(); ++index)
+		{
+			GameObject* target = targets[index];
+			for (const std::unique_ptr<Component>& component : target->GetComponents())
+			{
+				if (auto* audio = dynamic_cast<AudioComponent*>(component.get())) { audio->StopAll(); }
+			}
+
+			const std::vector<GameObject*>& children = target->GetChildren();
+			targets.insert(targets.end(), children.begin(), children.end());
+		}
+		return;
+	}
+
+	BeginPlaySubtree(gameObject);
+}
+
+void World::BeginPlaySubtree(GameObject& root)
+{
+	// 부모를 먼저 받게 하려고 앞에서부터 꺼낸다. BeginPlay 안에서 자식이 늘 수 있어 꺼낼 때 자식 목록을 복사한다.
+	std::vector<GameObject*> targets{ &root };
+	for (std::size_t index = 0; index < targets.size(); ++index)
+	{
+		GameObject* target = targets[index];
+		// BeginPlay가 계층을 바꿀 수 있으므로 대상마다 지금 실제로 켜져 있는지 본다.
+		// 꺼졌으면 그 아래도 켜지지 않았으므로 내려가지 않는다. 생성 중인 객체와 그 아래는 FinishSpawning이 시작한다.
+		if (target->IsPendingDestroy() || target->IsSpawning() || !target->IsActiveInHierarchy()) { continue; }
+
+		if (!target->HasBegunPlay()) { BeginPlayGameObject(*target); }
+
+		const std::vector<GameObject*>& children = target->GetChildren();
+		targets.insert(targets.end(), children.begin(), children.end());
+	}
+}
+
 void World::Update(float deltaTime)
 {
+#ifndef NDEBUG
+	for (const std::unique_ptr<GameObject>& gameObject : gameObjects)
+	{
+		// 생성 중인 객체는 만든 호출 흐름 안에서 끝나야 한다. 남아 있으면 FinishSpawning을 빠뜨린 것이다.
+		assert((gameObject->IsPendingDestroy() || !gameObject->IsSpawning()) && "FinishSpawning을 부르지 않은 객체가 있다.");
+	}
+#endif
+
 	inputDispatcher.Dispatch(input, deltaTime);
 
 	Tick(deltaTime, TickGroup::PrePhysics);
@@ -373,27 +460,59 @@ void World::Update(float deltaTime)
 
 void World::Tick(float deltaTime, TickGroup currentTickGroup)
 {
-	for (const std::unique_ptr<GameObject>& gameObject : gameObjects)
+	assert(!isTicking && "Tick 안에서 같은 World의 Tick을 다시 불렀다.");
+	std::vector<TickFunction*>& functions = tickFunctionsByGroup[static_cast<std::size_t>(currentTickGroup)];
+
+	isTicking = true;
+	// 도는 중에 등록된 것은 끝에 붙는다. 한 바퀴가 끝나면 새로 붙은 것만 다시 돈다.
+	std::size_t begin = 0;
+	for (int wave = 0; begin < functions.size(); ++wave)
 	{
-		if (gameObject->IsPendingDestroy()) { continue; }
-
-		if (gameObject->GetTickGroup() == currentTickGroup)
+		if (wave == MaxTickWaves)
 		{
-			gameObject->Tick(deltaTime);
+			Log::Write(LogLevel::Warning, "World", "Too many tick functions were registered during Tick");
+			break;
 		}
 
-		for (const std::unique_ptr<Component>& component : gameObject->GetComponents())
+		const std::size_t end = functions.size();
+		for (std::size_t index = begin; index < end; ++index)
 		{
-			if (component->GetTickGroup() == currentTickGroup)
-			{
-				component->Tick(deltaTime);
-			}
+			// 등록으로 목록 주소가 바뀔 수 있어 번호로 다시 읽는다. 해제된 자리는 nullptr다.
+			if (TickFunction* tickFunction = functions[index]) { tickFunction->ExecuteTick(deltaTime); }
 		}
+		begin = end;
 	}
+	isTicking = false;
+
+	std::erase(functions, nullptr);
 }
 
 void World::Tick(float deltaTime)
 {
 	Tick(deltaTime, TickGroup::PrePhysics);
 	Tick(deltaTime, TickGroup::PostPhysics);
+}
+
+void World::RegisterTickFunction(TickFunction& tickFunction)
+{
+	if (!tickFunction.canEverTick || tickFunction.isRegistered) { return; }
+
+	tickFunctionsByGroup[static_cast<std::size_t>(tickFunction.tickGroup)].push_back(&tickFunction);
+	tickFunction.isRegistered = true;
+}
+
+void World::UnregisterTickFunction(TickFunction& tickFunction)
+{
+	if (!tickFunction.isRegistered) { return; }
+
+	std::vector<TickFunction*>& functions = tickFunctionsByGroup[static_cast<std::size_t>(tickFunction.tickGroup)];
+	const auto found = std::ranges::find(functions, &tickFunction);
+	assert(found != functions.end() && "등록 중에 tickGroup이 바뀌었다.");
+	if (found != functions.end())
+	{
+		// 도는 중이면 번호가 밀리지 않게 자리만 비운다. 비운 자리는 그 단계의 Tick이 끝날 때 지운다.
+		if (isTicking) { *found = nullptr; }
+		else { functions.erase(found); }
+	}
+	tickFunction.isRegistered = false;
 }

@@ -270,7 +270,7 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 	{
 		if (deletedTables[i] || tables[i]->IsBroken()) { continue; }
 		const auto* table=tables[i];
-		if(levelScenario&&table->entrySideOnly&&(player->GetPosition()-table->center).Dot(table->interactionPosition-table->center)<=0)continue;
+		if(levelScenario&&!table->AllowsEntryFrom(player->GetPosition()))continue;
 		consider(InteractionKind::Table, static_cast<int>(i), levelScenario&&table->authored&&table->entrySideOnly?table->interactionPosition+Vector3{0,60,0}:table->center + Vector3{0, 80, 0}, levelScenario&&table->authored?table->interactionRadius:300, table->obstacleIndex);
 	}
 	for (std::size_t i = 0; i < traversal->links.size(); ++i)

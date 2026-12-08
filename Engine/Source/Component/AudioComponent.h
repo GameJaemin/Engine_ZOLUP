@@ -27,7 +27,7 @@ public:
 	void SetLooping(bool newIsLooping);
 	bool IsLooping() const noexcept { return isLooping; }
 
-	/** 객체의 현재 월드 위치에서 3D로 재생한다. 재생 중인 소리는 그대로 두고 겹친다. 클립, AudioSystem, 소속이 없거나 시작하지 못하면 false다. */
+	/** 객체의 현재 월드 위치에서 3D로 재생한다. 재생 중인 소리는 그대로 두고 겹친다. 클립, AudioSystem, 소속이 없거나 객체가 꺼져 있거나 시작하지 못하면 false다. 객체가 꺼지면 재생은 모두 멈춘다. */
 	bool Play();
 
 	/** 이 컴포넌트가 시작한 재생을 모두 멈춘다. */

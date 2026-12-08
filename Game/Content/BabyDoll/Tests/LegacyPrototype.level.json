@@ -14091,8 +14091,9 @@
 					}
 				},
 				{
-					"type": "AmbientLightComponent",
+					"type": "SkyLightComponent",
 					"fields": {
+						"sourceType": 1,
 						"color": [
 							0.65,
 							0.65,

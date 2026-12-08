@@ -1,5 +1,9 @@
 #pragma once
 
+#include "Input/Key.h"
+#include "Input/KeyBinding.h"
+
+#include <cstddef>
 #include <vector>
 
 class InputComponent;
@@ -25,24 +29,30 @@ public:
 	// 컴포넌트 관리
 public:
 	/**
-	 * 전달 대상으로 추가한다. nullptr이거나 이미 추가한 대상은 무시한다.
-	 * 대상은 소멸 전에 RemoveInputComponent로 제거되어야 한다. 전달 중에는 호출하지 않는다. 할당 실패 예외는 전파한다.
+	 * 전달 대상으로 추가한다. nullptr이거나 이미 추가한 대상은 무시한다. 전달 중에 추가하면 다음 Dispatch부터 받는다.
+	 * 대상은 소멸 전에 RemoveInputComponent로 제거되어야 한다. 할당 실패 예외는 전파한다.
 	 */
 	void AddInputComponent(InputComponent* inputComponent);
 
-	/** 전달 대상에서 제거한다. 추가하지 않은 대상은 무시한다. 전달 중에는 호출하지 않는다. */
+	/** 전달 대상에서 제거한다. 추가하지 않은 대상은 무시한다. 전달 중에 제거하면 남은 바인딩을 실행하지 않는다. */
 	void RemoveInputComponent(InputComponent* inputComponent);
 
 private:
-	// 비소유이며 추가한 순서를 유지한다.
+	// 비소유이며 추가한 순서를 유지한다. 전달 중에 제거된 자리는 nullptr이고 다음 Dispatch 시작에 지운다.
 	std::vector<InputComponent*> inputComponents;
+	// Dispatch가 목록을 도는 중이면 true다. 이때 제거는 자리만 비운다.
+	bool isDispatching = false;
 
 	// 전달
 public:
 	/**
 	 * 이번 프레임 이벤트를 들어온 순서대로 Pressed 또는 Released로 전달한 뒤, 누르는 중인 키마다 Held로 전달한다.
 	 * deltaTime는 초 단위다. 콜백 예외는 전파되어 남은 전달을 중단한다.
-	 * 콜백에서 컴포넌트 추가와 제거, 바인딩 추가를 하지 않는다.
+	 * 콜백에서 컴포넌트와 바인딩을 추가하거나 제거할 수 있다. 콜백에서 Dispatch를 다시 부르지 않는다.
 	 */
-	void Dispatch(const InputState& inputState, float deltaTime) const;
+	void Dispatch(const InputState& inputState, float deltaTime);
+
+private:
+	/** slot 자리 컴포넌트의 바인딩 중 key와 trigger가 맞는 것을 추가 순서대로 실행한다. */
+	void ExecuteBindings(std::size_t slot, Key key, KeyTrigger trigger, float deltaTime);
 };

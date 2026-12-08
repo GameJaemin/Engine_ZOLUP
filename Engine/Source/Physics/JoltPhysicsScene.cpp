@@ -618,8 +618,11 @@ void JoltPhysicsScene::RemoveColliderComponent(ColliderComponent* component)
 bool JoltPhysicsScene::PrepareStaticBodies()
 {
 	bool allBodiesReady = true;
-	for (ColliderComponent* collider : state->colliderComponents)
+	// 바디를 지울 때 겹침 종료 콜백이 불리고, 그 콜백이 콜라이더를 붙이면 목록이 늘어난다.
+	// 반복자가 무효가 되지 않게 번호로 돌고, 늘어난 콜라이더는 이번 순회에서 함께 처리한다.
+	for (std::size_t index = 0; index < state->colliderComponents.size(); ++index)
 	{
+		ColliderComponent* collider = state->colliderComponents[index];
 		// 등록 대상 판단과 변경 감지는 콜라이더가 맡는다.
 		if (!collider->SyncStaticBody())
 		{
@@ -632,10 +635,13 @@ bool JoltPhysicsScene::PrepareStaticBodies()
 bool JoltPhysicsScene::PrepareDynamicBodies()
 {
 	bool allBodiesReady = true;
-	for (ColliderComponent* collider : state->colliderComponents)
+	// 정적 바디를 지울 때도 겹침 종료 콜백이 불리므로 PrepareStaticBodies와 같이 번호로 돈다.
+	for (std::size_t index = 0; index < state->colliderComponents.size(); ++index)
 	{
+		ColliderComponent* collider = state->colliderComponents[index];
 		GameObject* owner = collider->GetGameObject();
-		if (owner == nullptr || owner->IsPendingDestroy() || !owner->GetWorld().ContainsGameObject(owner)) { continue; }
+		// 꺼진 객체의 바디는 SyncStaticBody가 지웠으므로 다시 만들지 않는다.
+		if (owner == nullptr || owner->IsPendingDestroy() || !owner->GetWorld().ContainsGameObject(owner) || !collider->IsOwnerActive()) { continue; }
 
 		const RigidBodyComponent* rigidBody = owner->GetComponent<RigidBodyComponent>();
 		if (rigidBody == nullptr || !rigidBody->IsSimulatingPhysics()) { continue; }

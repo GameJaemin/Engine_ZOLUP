@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "name": "Doll",
+  "source": "D:/download_D/Doll_Rig.blend",
+  "output": "Game/Content/Characters/Doll",
+  "sampleRate": 30,
+  "includeSourceAnimations": false,
+  "clips": [
+    { "name": "A_Doll_Idle", "action": "A_Doll_Idle" },
+    { "name": "A_Doll_Idle_Scared", "action": "A_Doll_Idle_Scared" },
+    { "name": "A_Doll_Walk_L", "action": "A_Doll_Walk_L" },
+    { "name": "A_Doll_Walk_R", "action": "A_Doll_Walk_R" },
+    { "name": "A_Doll_Run_L", "action": "A_Doll_Run_L" },
+    { "name": "A_Doll_Run_R", "action": "A_Doll_Run_R" },
+    { "name": "A_Doll_Sprint_L", "action": "A_Doll_Sprint_L" },
+    { "name": "A_Doll_Sprint_R", "action": "A_Doll_Sprint_R" },
+    { "name": "A_Doll_Stumble_L", "action": "A_Doll_Stumble_L" },
+    { "name": "A_Doll_Stumble_R", "action": "A_Doll_Stumble_R" },
+    { "name": "A_Doll_Walk", "action": "A_Doll_Walk" },
+    { "name": "A_Doll_Run", "action": "A_Doll_Run" },
+    { "name": "A_Doll_Sprint", "action": "A_Doll_Sprint" },
+    { "name": "A_Doll_Crawl_Enter", "action": "A_Doll_Crawl_Enter" },
+    { "name": "A_Doll_Crawl_Loop", "action": "A_Doll_Crawl_Loop" },
+    { "name": "A_Doll_Crawl_Exit", "action": "A_Doll_Crawl_Exit" },
+    { "name": "A_Doll_Hide_Idle", "action": "A_Doll_Hide_Idle" },
+    { "name": "A_Doll_Hide_PushOut", "action": "A_Doll_Hide_PushOut" },
+    { "name": "A_Doll_Interact_Door", "action": "A_Doll_Interact_Door" },
+    { "name": "A_Doll_Pickup", "action": "A_Doll_Pickup" },
+    { "name": "A_Doll_Wake_Sit", "action": "A_Doll_Wake_Sit" },
+    { "name": "A_Doll_Wake_Up", "action": "A_Doll_Wake_Up" }
+  ]
+}

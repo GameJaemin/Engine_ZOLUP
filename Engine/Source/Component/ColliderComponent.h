@@ -40,6 +40,7 @@ public:
 	 * 정의된 채널에 대한 응답 중 가장 강한 값이 Block이면 정적 바디, Overlap이면 센서 바디를 만들고 Ignore면 바디를 두지 않는다.
 	 * 시뮬레이션이 켜진 RigidBodyComponent가 있으면 응답과 상관없이 동적 바디가 쓰인다.
 	 * 그렇지 않고 UsesKinematicBody가 true면 응답과 상관없이 Kinematic 바디를 만들고, 모양이 바뀔 때만 다시 만든다.
+	 * 객체가 꺼져 있으면 위 조건보다 먼저, 종류와 상관없이 바디를 지우고 겹침 끝을 알린다.
 	 */
 	[[nodiscard]] bool SyncStaticBody();
 

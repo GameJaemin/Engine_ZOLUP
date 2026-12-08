@@ -27,6 +27,7 @@ namespace
 PlayerObject::PlayerObject(World& targetWorld)
 	: GameObject(targetWorld)
 {
+	primaryTick.canEverTick = true;
 	transform = GetComponent<TransformComponent>();
 	viewRotation = transform->GetRotation();
 
@@ -61,7 +62,7 @@ void PlayerObject::AddMouseLookInput(int deltaX, int deltaY)
 	mousePitchDeltaDegrees += static_cast<float>(deltaY) * MouseLookSensitivity;
 }
 
-void PlayerObject::OnTick(float deltaTime)
+void PlayerObject::Tick(float deltaTime)
 {
 	const Vector3 frameMove = std::exchange(moveInput, Vector3{});
 	const float frameYaw = std::exchange(yawInput, 0.0f);

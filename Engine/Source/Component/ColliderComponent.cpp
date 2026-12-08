@@ -94,6 +94,13 @@ bool ColliderComponent::SyncStaticBody()
 	// 부착은 월드 등록보다 먼저 일어날 수 있고, 삭제 예정 객체는 실제 소멸 때 바디를 해제한다.
 	if (owner->IsPendingDestroy() || !owner->GetWorld().ContainsGameObject(owner)) { return true; }
 
+	// 꺼진 객체는 어떤 종류의 바디도 두지 않는다. 겹쳐 있던 상대에게 끝을 알린다.
+	if (!IsOwnerActive())
+	{
+		UnregisterStaticBody();
+		return true;
+	}
+
 	const RigidBodyComponent* rigidBody = owner->GetComponent<RigidBodyComponent>();
 	if (rigidBody != nullptr && rigidBody->IsSimulatingPhysics())
 	{

@@ -246,7 +246,7 @@ void BabyDollApplication::DrawHud()
 		if (target >= 0 || objective || player->GetMode() == PlayerMode::Hidden)
 		{
 			const bool locked = objective == 3 && !inventory->Contains(exitDoor->keyID);
-			const char* action = player->GetMode() == PlayerMode::Hidden ? "Release to exit" : objective == 1 ? "Take brass key" : locked ? "Locked gate" : objective == 4 ? "Close gate" : objective ? "Open gate" : "Hold to hide";
+			const char* action = player->GetMode() == PlayerMode::Hidden ? "Release to exit (hold a move key to pick the side)" : objective == 1 ? "Take brass key" : locked ? "Locked gate" : objective == 4 ? "Close gate" : objective ? "Open gate" : "Hold to hide";
 			char prompt[128];
 			std::snprintf(prompt, sizeof(prompt), "[ %s ]  %s", soloControls ? "Right click" : "T", action);
 			const char* text = prompt;

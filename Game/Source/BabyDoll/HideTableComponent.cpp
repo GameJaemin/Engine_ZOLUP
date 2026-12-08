@@ -40,19 +40,46 @@ bool HideTableComponent::CanEnter(const Vector3 &entry,
          !AvailableExits(space, radius, height, &entry).empty();
 }
 
-std::vector<Vector3>
-HideTableComponent::AvailableExits(const GameplaySpace &space, float radius,
-                                   float height, const Vector3 *entry) const {
-  std::vector<Vector3> exits;
+std::array<HideTableComponent::ExitCandidate, 4>
+HideTableComponent::ExitCandidates(const GameplaySpace &space, float radius,
+                                   float height) const {
+  return Candidates(authored ? authoredExit : center + Vector3{0, 0, 230},
+                    interactionPosition, exitMask, space, radius, height);
+}
+
+std::array<HideTableComponent::ExitCandidate, 4>
+HideTableComponent::EntryCandidates(const GameplaySpace &space, float radius,
+                                    float height) const {
+  return Candidates(interactionPosition, authoredExit, entryMask, space, radius,
+                    height);
+}
+
+int HideTableComponent::EntryDirection(const Vector3 &from) const {
+  Vector3 axis{interactionPosition.x - center.x, 0,
+               interactionPosition.z - center.z};
+  Vector3 v{from.x - center.x, 0, from.z - center.z};
+  if (axis.Length() < .01f || v.Length() < .01f)
+    return 0;
+  const float f = v.Dot(axis), r = v.Dot(Vector3{axis.z, 0, -axis.x});
+  return std::abs(f) >= std::abs(r) ? (f >= 0 ? 0 : 2) : (r >= 0 ? 1 : 3);
+}
+
+bool HideTableComponent::AllowsEntryFrom(const Vector3 &from) const {
+  return (entryMask & 15) == 15 || (entryMask & (1 << EntryDirection(from)));
+}
+
+std::array<HideTableComponent::ExitCandidate, 4>
+HideTableComponent::Candidates(const Vector3 &anchor, const Vector3 &fallback,
+                               int mask, const GameplaySpace &space,
+                               float radius, float height) const {
+  std::array<ExitCandidate, 4> result;
   GameplaySpace candidateSpace = space;
   if (authored && obstacleIndex < candidateSpace.obstacles.size()) {
     candidateSpace.obstacles[obstacleIndex].enabled = false;
   }
-  const Vector3 anchor = authored ? authoredExit : center + Vector3{0, 0, 230};
   Vector3 axis{anchor.x - center.x, 0, anchor.z - center.z};
   if (axis.Length() < .01f)
-    axis = {interactionPosition.x - center.x, 0,
-            interactionPosition.z - center.z};
+    axis = {fallback.x - center.x, 0, fallback.z - center.z};
   if (axis.Length() < .01f)
     axis = {0, 0, radius + 2};
   const auto safe = [&](const Vector3 &candidate) {
@@ -61,12 +88,11 @@ HideTableComponent::AvailableExits(const GameplaySpace &space, float radius,
            space.IsFree(candidate, radius, height) &&
            candidateSpace.CanTraverse(center, candidate, radius, 45);
   };
-  int direction = 0;
+  int index = 0;
   for (Vector3 offset : {axis, Vector3{axis.z, 0, -axis.x}, axis * -1.0f,
                          Vector3{-axis.z, 0, axis.x}}) {
-    if (!(exitMask & (1 << direction++))) {
-      continue;
-    }
+    auto &out = result[index];
+    out.allowed = (mask & (1 << index++)) != 0;
     Vector3 candidate = center + offset;
     // The four exits share an authored axis, but a rectangular/rotated table
     // has a different clearance on each side. Never land inside our own body.
@@ -106,10 +132,28 @@ HideTableComponent::AvailableExits(const GameplaySpace &space, float radius,
         }
       }
     }
-    if (safe(candidate)) {
-      exits.push_back(candidate);
-    }
+    out.position = candidate;
+    out.safe = safe(candidate);
   }
+  return result;
+}
+
+std::vector<Vector3>
+HideTableComponent::AvailableExits(const GameplaySpace &space, float radius,
+                                   float height, const Vector3 *entry) const {
+  std::vector<Vector3> exits;
+  for (const auto &c : ExitCandidates(space, radius, height))
+    if (c.allowed && c.safe)
+      exits.push_back(c.position);
+  GameplaySpace candidateSpace = space;
+  if (authored && obstacleIndex < candidateSpace.obstacles.size())
+    candidateSpace.obstacles[obstacleIndex].enabled = false;
+  const auto safe = [&](const Vector3 &candidate) {
+    const auto ground = candidateSpace.GroundHeight(candidate, candidate.y);
+    return ground && std::abs(*ground - candidate.y) < 1.f &&
+           space.IsFree(candidate, radius, height) &&
+           candidateSpace.CanTraverse(center, candidate, radius, 45);
+  };
   // Unrestricted props can always reuse a still-clear approach, including a
   // diagonal gap between furniture. Directional tutorial exits stay authored.
   if (exits.empty() && authored && exitMask == 15 && (entry || occupied)) {

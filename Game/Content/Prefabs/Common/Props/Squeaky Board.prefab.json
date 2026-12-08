@@ -1,0 +1,50 @@
+{
+	"rootObject": "0a21948b-0ec7-492a-a231-3b1d73568ed1",
+	"objects": [{
+			"id": "0a21948b-0ec7-492a-a231-3b1d73568ed1",
+			"name": "삐걱이는 바닥판",
+			"children": ["24f30577-0fab-4a5c-b4eb-6eb8aa0370cd"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "24f30577-0fab-4a5c-b4eb-6eb8aa0370cd",
+			"name": "Noise Prop",
+			"prefab": "Game/Content/Prefabs/Kit/Noise Prop.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "31737a18-e923-4315-ad88-d6e68ccce476",
+					"targetName": "Noise Prop · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [0.0, 2.0, 0.0]
+				}, {
+					"target": "31737a18-e923-4315-ad88-d6e68ccce476",
+					"targetName": "Noise Prop · 기능",
+					"component": "NoisePropContentComponent",
+					"field": "interactionRadius",
+					"value": 60.0
+				}, {
+					"target": "31737a18-e923-4315-ad88-d6e68ccce476",
+					"targetName": "Noise Prop · 기능",
+					"component": "NoisePropContentComponent",
+					"field": "halfExtents",
+					"value": [40.0, 2.0, 40.0]
+				}, {
+					"target": "251c37df-cff0-4934-89d1-187c67c1ebcb",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.79999995, 0.04, 0.79999995]
+				}]
+		}]
+}

@@ -1,0 +1,44 @@
+{
+	"rootObject": "1275cf6f-49db-472b-a136-081f92f77e83",
+	"objects": [{
+			"id": "1275cf6f-49db-472b-a136-081f92f77e83",
+			"name": "부서지는 상자",
+			"children": ["3ea0b1f6-e617-4dc0-9484-e119769cefd4"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "3ea0b1f6-e617-4dc0-9484-e119769cefd4",
+			"name": "Breakable",
+			"prefab": "Game/Content/Prefabs/Kit/Breakable.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "edb550b3-dfba-43e4-9ebd-6905779838ec",
+					"targetName": "Breakable · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [0.0, 35.0, 0.0]
+				}, {
+					"target": "edb550b3-dfba-43e4-9ebd-6905779838ec",
+					"targetName": "Breakable · 기능",
+					"component": "BreakableContentComponent",
+					"field": "halfExtents",
+					"value": [35.0, 35.0, 35.0]
+				}, {
+					"target": "e98383c4-9822-462a-994a-3e5417d5ff35",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.6999999, 0.7, 0.6999999]
+				}]
+		}]
+}

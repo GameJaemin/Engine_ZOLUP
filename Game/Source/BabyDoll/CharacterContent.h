@@ -31,7 +31,8 @@ struct BabyDollCharacters
 
 inline std::span<const char* const> BabyDollCharacterRoles(bool stitch)
 {
-	static constexpr std::array player{"idle", "walk", "run", "jog", "stumble", "interact", "hide", "crawl", "ladder", "hang", "caught"};
+	static constexpr std::array player{"idle", "walk", "run", "jog", "stumble", "interact", "hide", "crawl", "ladder", "hang", "caught",
+		"scared", "stumbleRight", "hideExit", "wake"};
 	static constexpr std::array monster{"idle", "walk", "run", "look", "roar", "smash", "catch"};
 	if (stitch) { return monster; }
 	return player;

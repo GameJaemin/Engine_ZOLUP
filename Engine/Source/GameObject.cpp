@@ -12,6 +12,7 @@
 GameObject::GameObject(World& targetWorld)
 	: world(targetWorld)
 {
+	primaryTick.target = this;
 	AddComponent(std::make_unique<TransformComponent>());
 }
 
@@ -32,6 +33,23 @@ bool GameObject::SetFolderPath(std::string newFolderPath)
 	if (parent != nullptr) { return false; }
 
 	folderPath = std::move(newFolderPath);
+	return true;
+}
+
+void GameObject::SetActive(bool active)
+{
+	if (isActiveSelf == active) { return; }
+
+	isActiveSelf = active;
+	world.NotifyActiveChanged(*this);
+}
+
+bool GameObject::IsActiveInHierarchy() const
+{
+	for (const GameObject* current = this; current != nullptr; current = current->parent)
+	{
+		if (!current->isActiveSelf) { return false; }
+	}
 	return true;
 }
 
@@ -61,6 +79,11 @@ bool GameObject::Destroy()
 void GameObject::SetPendingDestroy(bool pendingDestroy)
 {
 	isPendingDestroy = pendingDestroy;
+}
+
+void GameObject::SetSpawning(bool spawning)
+{
+	isSpawning = spawning;
 }
 
 void GameObject::OnDestroying() noexcept
@@ -101,6 +124,8 @@ bool GameObject::SetParent(GameObject* newParent)
 	parent = newParent;
 	// 자식은 부모의 폴더를 따라가므로 자기 폴더를 갖지 않는다.
 	if (parent != nullptr) { folderPath.clear(); }
+	// 꺼진 부모에서 켜진 자리로 옮기면 켜진 셈이므로 알린다.
+	world.NotifyActiveChanged(*this);
 	return true;
 }
 
@@ -114,7 +139,7 @@ Component* GameObject::AddComponent(std::unique_ptr<Component> newComponent)
 	component->OnRegister();
 
 	// 이미 BeginPlay를 받은 객체에 붙인 컴포넌트는 바로 받는다. 받기 전인 객체는 자기 BeginPlay가 넘긴다.
-	if (hasBegunPlay)
+	if (HasBegunPlay())
 	{
 		component->BeginPlay();
 		assert(component->HasBegunPlay() && "재정의한 BeginPlay가 Component::BeginPlay를 호출하지 않았다.");
@@ -151,6 +176,14 @@ bool GameObject::RemoveComponent(Component* component)
 	return true;
 }
 
+void GameObject::DispatchBeginPlay()
+{
+	if (beginPlayState != BeginPlayState::HasNotBegunPlay) { return; }
+
+	beginPlayState = BeginPlayState::BeginningPlay;
+	BeginPlay();
+}
+
 void GameObject::BeginPlay()
 {
 	// BeginPlay 안에서 이 객체에 컴포넌트를 붙이면 목록이 늘어난다. 반복자가 무효가 되지 않게 번호로 돈다.
@@ -163,7 +196,7 @@ void GameObject::BeginPlay()
 		assert(component->HasBegunPlay() && "재정의한 BeginPlay가 Component::BeginPlay를 호출하지 않았다.");
 	}
 
-	hasBegunPlay = true;
+	beginPlayState = BeginPlayState::HasBegunPlay;
 }
 
 void GameObject::EndPlay()
@@ -176,15 +209,9 @@ void GameObject::EndPlay()
 		assert(!component->HasBegunPlay() && "재정의한 EndPlay가 Component::EndPlay를 호출하지 않았다.");
 	}
 
-	hasBegunPlay = false;
+	beginPlayState = BeginPlayState::HasNotBegunPlay;
 }
 
-void GameObject::Tick(float deltaTime)
+void GameObject::Tick(float)
 {
-	OnTick(deltaTime);
-}
-
-void GameObject::OnTick(float)
-{
-
 }

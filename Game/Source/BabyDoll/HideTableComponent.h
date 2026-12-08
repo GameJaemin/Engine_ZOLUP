@@ -4,6 +4,8 @@
 
 #include "Component/Component.h"
 
+#include <array>
+
 struct HideTableSnapshot {
   int remainingUses = 1;
   bool broken = false;
@@ -18,6 +20,9 @@ public:
   float interactionRadius = 330;
   int initialUses = 1;
   int exitMask = 15;
+  // Entry directions in the same bit order, around the entry point axis
+  // (1 = from the entry point side, 2 right, 4 opposite, 8 left).
+  int entryMask = 15;
   bool entrySideOnly = false;
   Vector3 interactionPosition, authoredExit;
   std::size_t obstacleIndex = 0;
@@ -35,6 +40,24 @@ public:
   bool FindExit(float viewYaw, const Vector3 &monster,
                 const GameplaySpace &space, Vector3 &exit, bool forced = false,
                 float radius = 30, float height = 120) const;
+  /** One of the four exit directions (exitMask bit order: toward the authored
+   * exit, its right, opposite, its left), whether the mask allows it, and
+   * whether a player can stand there and reach it from the hiding point. */
+  struct ExitCandidate {
+    Vector3 position;
+    bool allowed = false, safe = false;
+  };
+  std::array<ExitCandidate, 4> ExitCandidates(const GameplaySpace &space,
+                                              float radius = 30,
+                                              float height = 120) const;
+  /** The four entry directions turned around the entry point (same order). */
+  std::array<ExitCandidate, 4> EntryCandidates(const GameplaySpace &space,
+                                               float radius = 30,
+                                               float height = 120) const;
+  /** Which entry direction (0-3) a player standing at from approaches from. */
+  int EntryDirection(const Vector3 &from) const;
+  /** True when entryMask lets a player at from start hiding. */
+  bool AllowsEntryFrom(const Vector3 &from) const;
   std::vector<Vector3> AvailableExits(const GameplaySpace &space,
                                       float radius = 30, float height = 120,
                                       const Vector3 *entry = nullptr) const;
@@ -43,6 +66,10 @@ public:
   int GetRemainingUses() const { return remainingUses; }
 
 private:
+  std::array<ExitCandidate, 4> Candidates(const Vector3 &anchor,
+                                          const Vector3 &fallback, int mask,
+                                          const GameplaySpace &space,
+                                          float radius, float height) const;
   Vector3 entryPosition;
   bool occupied = false;
   int remainingUses = 1;

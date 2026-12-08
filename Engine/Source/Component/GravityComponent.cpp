@@ -3,6 +3,11 @@
 #include "Component/TransformComponent.h"
 #include "GameObject.h"
 
+GravityComponent::GravityComponent()
+{
+	primaryTick.canEverTick = true;
+}
+
 void GravityComponent::SetGravityEnabled(bool enabled)
 {
 	gravityEnabled = enabled;

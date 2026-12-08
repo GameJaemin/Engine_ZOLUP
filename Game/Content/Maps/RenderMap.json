@@ -1,6 +1,80 @@
 {
 	"activeCamera": "404bae62-1461-53dd-83d3-9505a387fa26",
 	"objects": [{
+<<<<<<< HEAD
+=======
+			"id": "32fc3623-ea7d-5be0-bcd7-01885a3068e5",
+			"name": "Storage | Structure",
+			"prefab": "Game/Content/BabyDoll/RenderMapStorage/Structure_GateAligned.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "a3df0ae8-29f1-e692-9a4e-0c28adc5226d",
+					"targetName": "Continuous plank floor | 1 quad.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [0.0, 0.0, 86.9432]
+				}]
+		}, {
+			"id": "bffd3724-d22b-555a-9a23-1c2a6ec72942",
+			"name": "Storage | Racks and Cart",
+			"prefab": "Game/Content/BabyDoll/RenderMapStorage/Racks_and_Cart.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "d63a7177-9ee8-5dc4-baaa-cc4521383fb3",
+			"name": "Storage | Furniture and Props",
+			"prefab": "Game/Content/BabyDoll/RenderMapStorage/Furniture_and_Props_GateAligned.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "c25fcf0b-35c7-5494-8148-a7c7ed87a150",
+			"name": "Storage | Crates and Covers",
+			"prefab": "Game/Content/BabyDoll/RenderMapStorage/Crates_and_Covers.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "7dae56d8-7608-5a6f-abe5-c35074cd5d0b",
+			"name": "Storage | Inventory Details",
+			"prefab": "Game/Content/BabyDoll/RenderMapStorage/Inventory_Details.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "cbee08a2-b46d-577a-9270-81ad91ed1336",
+			"name": "Lighting | low blue ambient",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [32.0, -86.0, 108.00001],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SkyLightComponent",
+					"fields": {
+						"sourceType": 1,
+						"color": [0.46, 0.59, 0.72],
+						"intensity": 0.042,
+						"enabled": false
+					}
+				}]
+		}, {
+>>>>>>> 1b63008d385f7a2d57c16d5aeb2d86321cf9f013
 			"id": "7d98b5b5-aafb-5683-9056-ebd285edd905",
 			"name": "Lighting | amber receiving spot",
 			"components": [{

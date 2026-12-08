@@ -10,12 +10,14 @@
 #include "BabyDoll/LevelWalkApplication.h"
 #include "BabyDoll/LevelEditorApplication.h"
 #include "BabyDoll/LevelEditorPlayTests.h"
+#include "BabyDoll/WalkModeTests.h"
 #include "BabyDoll/PrototypeMapComponent.h"
 #include "BabyDoll/PrototypeMapTests.h"
 #include "BabyDoll/LevelScenarioTests.h"
 #include "BabyDoll/LevelScenarioFlowTests.h"
 #include "BabyDoll/LevelScenarioEditTests.h"
 #include "BabyDoll/LevelScenarioReviewTests.h"
+#include "BabyDoll/PlayerCharacterCaptureTests.h"
 #include "BabyDoll/LevelScenarioGuideTests.h"
 #include "BabyDoll/GamePlayWindowTests.h"
 #include "BabyDoll/TriggerAuthoringTests.h"
@@ -23,6 +25,7 @@
 #include "BabyDoll/ContentAuthoringTests.h"
 #include "BabyDoll/PlaySpawnAuditTests.h"
 #include "BabyDoll/ContentKitTests.h"
+#include "BabyDoll/PrefabizeLevel.h"
 #include "BabyDoll/GameRig.h"
 #include "BabyDoll/ObjectSoundAuthoring.h"
 #include "BabyDoll/PatrolRouteAuthoring.h"
@@ -50,6 +53,8 @@ int wmain(int argc, wchar_t* argv[])
 	bool contentAuthoringTest=false;
 	int playSpawnAudit=0;
 	int contentKit=0;
+	int prefabize=0;
+	bool playerCharacterCapture=false;
 	bool scenarioB1Review=false,scenarioGuide=false,scenarioReview=false,scenarioTest=false,scenarioNetTest=false,scenarioFlow=false,scenarioFirstFloor=false,scenarioEditTest=false;
 	bool testPrototype = false, testPrototypeNet = false;
 	bool runEditor = false;
@@ -57,7 +62,7 @@ int wmain(int argc, wchar_t* argv[])
 	bool runThirdPerson = false;
 	std::string reviewLevel;
 	bool stockLevelReview = false;
-	bool walkLevel=false,walkTest=false,walkCapture=false,editorPlayTest=false;
+	bool walkLevel=false,walkTest=false,walkCapture=false,editorPlayTest=false,walkModeTest=false;
 	std::string walkPath="Game/Content/Maps/LV01_Exhibition.level.json";
 	BabyDollOnlineLaunch onlineLaunch;
 	for (int index = 1; index < argc; ++index)
@@ -74,6 +79,9 @@ int wmain(int argc, wchar_t* argv[])
 		if (argument == L"--component-map-test") contentKit=2;
 		if (argument == L"--export-kit-variants") { ContentKitTests::variantsOnly = true; contentKit=1; }
 		if (argument == L"--overview-map-test") contentKit=3;
+		if (argument == L"--prefabize-1f") prefabize=1;
+		if (argument == L"--prefabize-b1f") prefabize=2;
+		if (argument == L"--prefabize-rest") prefabize=3;
 		if (argument == L"--hide-camera-test") { ContentKitTests::hideCamera = true; contentKit=3; }
 		if (argument.starts_with(L"--play-map-test=")) { const auto text=std::filesystem::path(argument.substr(16)).generic_u8string(); ContentKitTests::playMap.assign(text.begin(),text.end()); contentKit=3; }
 		if (argument == L"--babydoll-window-test") windowTest = true;
@@ -84,6 +92,7 @@ int wmain(int argc, wchar_t* argv[])
 			std::fputs("The legacy contents scene and editor have been removed. Use --editor and Maps/Map_Prototype.\n", stderr);
 			return 2;
 		}
+		if(argument==L"--player-character-capture")playerCharacterCapture=true;
 		if(argument==L"--level-scenario-review")scenarioReview=true;
 		if(argument==L"--level-scenario-b1-review"){scenarioReview=true;scenarioB1Review=true;}
 		if(argument==L"--level-scenario-guide-test")scenarioGuide=true;
@@ -102,6 +111,7 @@ int wmain(int argc, wchar_t* argv[])
 		if(argument==L"--lv01-walk-test"){walkLevel=true;walkTest=true;}
 		if(argument==L"--lv01-capture"){walkLevel=true;walkTest=true;walkCapture=true;}
 		if(argument==L"--lv01-editor-play-test")editorPlayTest=true;
+		if(argument==L"--walk-mode-test")walkModeTest=true;
 		constexpr std::wstring_view walkPrefix=L"--lv01-play=";
 		if(argument.starts_with(walkPrefix)){const auto text=std::filesystem::path(argument.substr(walkPrefix.size())).generic_u8string();walkPath.assign(text.begin(),text.end());walkLevel=true;}
 		constexpr std::wstring_view stockPrefix=L"--lv01-stock-verify=";
@@ -155,6 +165,7 @@ int wmain(int argc, wchar_t* argv[])
 	}
 
 	Engine engine(stockLevelReview ? nullptr : &RegisterGameComponentTypes);
+	if(prefabize){try{PrefabizeLevel tool(prefabize==3?PrefabizeLevel::Mode::Rest:prefabize==2?PrefabizeLevel::Mode::Basement:PrefabizeLevel::Mode::FirstFloor);return engine.Run(tool);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(contentKit){try{ContentKitTests tests(contentKit==1,contentKit==3);return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(playSpawnAudit){try{PlaySpawnAuditTests tests(playSpawnAudit);return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(contentAuthoringTest){try{ContentAuthoringTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
@@ -162,6 +173,7 @@ int wmain(int argc, wchar_t* argv[])
 	if(triggerAuthoringTest){try{TriggerAuthoringTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(windowTest){try{GamePlayWindowTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(scenarioGuide){try{LevelScenarioGuideTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
+	if(playerCharacterCapture){try{PlayerCharacterCaptureTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(scenarioReview){try{LevelScenarioReviewTests tests(scenarioB1Review);return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(scenarioEditTest){try{LevelScenarioEditTests tests;return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(scenarioFlow){try{LevelScenarioFlowTests tests(scenarioFirstFloor,scenarioArtSwap);return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
@@ -175,6 +187,11 @@ int wmain(int argc, wchar_t* argv[])
 		catch (const std::exception& error) { std::fprintf(stderr, "%s\n", error.what()); return 1; }
 	}
 	if (testPrototype) { try { PrototypeMapTests tests; return engine.Run(tests); } catch (const std::exception& e) { std::fprintf(stderr, "%s\n", e.what()); return 1; } }
+	if(walkModeTest)
+	{
+		try{WalkModeTests tests;return engine.Run(tests);}
+		catch(const std::exception& error){std::fprintf(stderr,"%s\n",error.what());return 1;}
+	}
 	if(editorPlayTest)
 	{
 		try{LevelEditorPlayTests tests;return engine.Run(tests);}

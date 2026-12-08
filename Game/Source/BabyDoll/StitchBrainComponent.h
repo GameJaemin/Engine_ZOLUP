@@ -46,6 +46,7 @@ public:
 	// wait: seconds at each point for this route (PatrolRouteComponent); empty = rule patrolWait.
 	void SetPatrolRoute(std::vector<Vector3> route, std::optional<float> wait = {}) { authoredPatrol=std::move(route);routeWait=wait;patrolIndex=0;if(state==StitchState::Patrol){destination=PatrolDestination();movement.InvalidatePath();} }
 	void SetStartYaw(float yaw) { startYaw=yaw; }
+	const std::vector<Vector3>& GetPatrolRoute(float height) const { return Route(height); }
 	/** 재시작은 저장 당시의 추격 기억 대신 안전한 위치에서 새 순찰을 시작한다. 적합한 바닥이 없으면 실패한다. */
 	bool RestartPatrol(const Vector3& savedPosition, const Vector3& playerPosition, const PrototypeConfig& config, const GameplaySpace& space);
 	void ChangeState(StitchState nextState);

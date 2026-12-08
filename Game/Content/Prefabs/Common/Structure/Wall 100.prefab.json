@@ -1,0 +1,38 @@
+{
+	"rootObject": "0fb2b7bf-c56f-4b53-a0e3-e20725d5a9a3",
+	"objects": [{
+			"id": "0fb2b7bf-c56f-4b53-a0e3-e20725d5a9a3",
+			"name": "벽 100",
+			"children": ["d7566349-0a8f-44a3-8060-88f437b84157"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "d7566349-0a8f-44a3-8060-88f437b84157",
+			"name": "Wall",
+			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
+					"field": "halfExtents",
+					"value": [50.0, 160.0, 6.75]
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.043572985, 1.0, 1.0]
+				}]
+		}]
+}

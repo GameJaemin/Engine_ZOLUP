@@ -40,7 +40,7 @@ for(const prop of items('object')){
 }
 assert.equal(inFolder('09 PDF 진행').length,16);assert.equal(inFolder('12 PDF 이벤트').length,13);
 const ids=new Set(scene.objects.map(o=>o.id));assert.equal(ids.size,scene.objects.length);assert(ids.has(scene.activeCamera));
-const standard=new Set(['TransformComponent','StaticMeshComponent','BoxColliderComponent','CameraComponent','AmbientLightComponent','DirectionalLightComponent','LevelEditorPlayComponent','LevelCollisionBoxComponent','LevelWalkBodyComponent','VoxelDollComponent','BabyDollCharacterComponent','BabyDollEnemyComponent']);
+const standard=new Set(['TransformComponent','StaticMeshComponent','BoxColliderComponent','CameraComponent','SkyLightComponent','DirectionalLightComponent','LevelEditorPlayComponent','LevelCollisionBoxComponent','LevelWalkBodyComponent','VoxelDollComponent','BabyDollCharacterComponent','BabyDollEnemyComponent']);
 const controllers=scene.objects.flatMap(o=>o.components.filter(c=>c.type==='LevelEditorPlayComponent'));assert.equal(controllers.length,1);assert(ids.has(controllers[0].fields.player));
 assert(aligned,'HTML top-view coordinate mapping');
 const collisionVolumes=scene.objects.flatMap(o=>o.components.filter(c=>c.type==='LevelCollisionBoxComponent'));assert(collisionVolumes.length>0);assert.equal(collisionVolumes.filter(c=>c.fields.walkableFloor).length,inFolder('01 Floors/').length);

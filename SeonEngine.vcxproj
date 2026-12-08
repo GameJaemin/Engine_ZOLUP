@@ -104,6 +104,7 @@
     <ClCompile Include="Engine\Source\Component\Component.cpp" />
     <ClCompile Include="Engine\Source\Component\DirectionalLightComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\ExponentialHeightFogComponent.cpp" />
+    <ClCompile Include="Engine\Source\Component\FloatCurveComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\GravityComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\PrefabInstanceComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\LightComponent.cpp" />
@@ -118,9 +119,11 @@
     <ClCompile Include="Engine\Source\Component\StaticMeshComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\TransformComponent.cpp" />
     <ClCompile Include="Engine\Source\Core\Math\Vector3.cpp" />
+    <ClCompile Include="Engine\Source\Core\Math\FloatCurve.cpp" />
     <ClCompile Include="Engine\Source\Component\ComponentTypeRegistry.cpp" />
     <ClCompile Include="Engine\Source\Component\EngineComponentTypes.cpp" />
     <ClCompile Include="Engine\Source\GameObject.cpp" />
+    <ClCompile Include="Engine\Source\TickFunction.cpp" />
     <ClCompile Include="Engine\Source\GLTF\GLTFLoader.cpp" />
     <ClCompile Include="Engine\Source\Scene\LevelFile.cpp" />
     <ClCompile Include="Engine\Source\Scene\LevelLoader.cpp" />
@@ -226,7 +229,6 @@
     <ClInclude Include="Engine\Source\Input\InputDispatcher.h" />
     <ClInclude Include="Engine\Source\Input\KeyBinding.h" />
     <ClInclude Include="Engine\Source\Component\InputComponent.h" />
-    <ClInclude Include="Engine\Source\Component\AmbientLightComponent.h" />
     <ClInclude Include="Engine\Source\Component\AnimationComponent.h" />
     <ClInclude Include="Engine\Source\Component\AudioComponent.h" />
     <ClInclude Include="Engine\Source\Component\AudioListenerComponent.h" />
@@ -238,6 +240,7 @@
     <ClInclude Include="Engine\Source\Component\Component.h" />
     <ClInclude Include="Engine\Source\Component\DirectionalLightComponent.h" />
     <ClInclude Include="Engine\Source\Component\ExponentialHeightFogComponent.h" />
+    <ClInclude Include="Engine\Source\Component\FloatCurveComponent.h" />
     <ClInclude Include="Engine\Source\Component\GravityComponent.h" />
     <ClInclude Include="Engine\Source\Component\PrefabInstanceComponent.h" />
     <ClInclude Include="Engine\Source\Component\LightComponent.h" />
@@ -256,6 +259,8 @@
     <ClInclude Include="Engine\Source\Core\Math\Quaternion.h" />
     <ClInclude Include="Engine\Source\Core\Math\Transform.h" />
     <ClInclude Include="Engine\Source\Core\Math\Vector2.h" />
+    <ClInclude Include="Engine\Source\Core\Math\FloatCurve.h" />
+    <ClInclude Include="Engine\Source\Core\Math\KeyInterpolation.h" />
     <ClInclude Include="Engine\Source\Core\Math\Vector3.h" />
     <ClInclude Include="Engine\Source\Core\Math\AABB.h" />
     <ClInclude Include="Engine\Source\Component\ComponentTypeRegistry.h" />
@@ -277,6 +282,7 @@
     <ClInclude Include="Engine\Source\WorldContext.h" />
     <ClInclude Include="Engine\Source\Viewport.h" />
     <ClInclude Include="Engine\Source\TickGroup.h" />
+    <ClInclude Include="Engine\Source\TickFunction.h" />
     <ClInclude Include="Engine\Source\Renderer\DebugDrawList.h" />
     <ClInclude Include="Engine\Source\Renderer\Material.h" />
     <ClInclude Include="Engine\Source\Renderer\MaterialFile.h" />

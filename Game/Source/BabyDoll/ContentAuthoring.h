@@ -10,6 +10,9 @@
 #include "PrototypeMapComponent.h"
 #include "World.h"
 #include <algorithm>
+#include <functional>
+#include <map>
+#include <unordered_map>
 #include <limits>
 
 namespace ContentAuthoring {
@@ -19,7 +22,12 @@ struct Rule {
   float value, minimum = .001f, maximum = 10000;
 };
 inline const std::vector<Rule> &Rules() {
-  static const std::vector<Rule> rules = {
+  // Map-wide numbers first, then every designer-facing Prototype.json value
+  // (PrototypeTuningFields with an editorLabel) under the same key. Their
+  // defaults are the Prototype.json values, so a map saved before a key
+  // existed plays exactly as before.
+  static const std::vector<Rule> rules = [] {
+    std::vector<Rule> list = {
       {"runSpeed", "이동 / 달리기 속도", 400.0f, .001f, 10000},
       {"minimumWalkSpeed", "이동 / 최소 보행 속도", 200.0f, .001f, 10000},
       {"patrol1", "적 1층 / 배회 속도", 80.0f, .001f, 10000},
@@ -56,7 +64,15 @@ inline const std::vector<Rule> &Rules() {
       {"lureArriveDistance", "유인 / 조사 도착 판정 거리 cm", 150.0f, .001f, 10000},
       {"cargoReadSeconds", "화물 / 카드 인식 유지 초", 1.0f, .001f, 60},
       {"cargoReadRange", "화물 / 카드 인식 거리 cm", 230.0f, .001f, 10000},
-  };
+      {"catchDistance1", "적 1층 / 포획 거리 cm", 130.0f, .001f, 10000},
+    };
+    const PrototypeConfig defaults;
+    for (const auto &field : PrototypeTuningFields())
+      if (field.editorLabel)
+        list.push_back({field.key, field.editorLabel, defaults.*field.member,
+                        field.minimum, field.maximum});
+    return list;
+  }();
   return rules;
 }
 inline bool Positive(float v, float maximum = 10000) {
@@ -185,12 +201,24 @@ public:
     item.role = "sign";
   }
 };
+class PlayerStartContentComponent;
+namespace PlayerStartRegistry {
+// Every registered Player Start (edit and Play worlds). Walk mode looks here.
+inline std::vector<PlayerStartContentComponent *> all;
+} // namespace PlayerStartRegistry
 class PlayerStartContentComponent final : public PrototypePlacementComponent {
 public:
   PlayerStartContentComponent() {
     item.kind = ContentKind::PlayerStart;
     item.role = "start";
   }
+  ~PlayerStartContentComponent() override { std::erase(PlayerStartRegistry::all, this); }
+  void OnRegister() override {
+    PrototypePlacementComponent::OnRegister();
+    if (GetGameObject())
+      PlayerStartRegistry::all.push_back(this);
+  }
+  bool walkAttempted = false; // Play copy only: walk mode tried once
 };
 class EnemyStartContentComponent final : public PrototypePlacementComponent {
 public:
@@ -467,6 +495,89 @@ inline bool ReplaceArt(PrototypePlacementComponent &p, std::string path) {
   visual->GetComponent<TransformComponent>()->SetTransform(Transform{});
   p.item.visualAsset.clear(); // the art is now placed; nothing to build at Play
   return true;
+}
+// The prefab instance root this object belongs to (itself or an ancestor).
+inline GameObject *InstanceRootOf(GameObject *o) {
+  for (; o; o = o->GetParent())
+    if (o->GetComponent<PrefabInstanceComponent>())
+      return o;
+  return nullptr;
+}
+// Puts the prefab's art back on one instance: every StaticMesh takes the
+// prefab's mesh and material, and art-only objects also its local transform.
+// The values then equal the prefab's, so saving keeps no art override and a
+// later art change in the prefab reaches this instance. Gameplay values and
+// the instance's own placement stay. Returns the number of values changed,
+// or -1 when root is not an instance or the prefab cannot be read.
+inline int ArtFromPrefab(GameObject &root) {
+  auto *marker = root.GetComponent<PrefabInstanceComponent>();
+  if (!marker)
+    return -1;
+  const auto prefab = AssetManager::Get().LoadPrefab(marker->GetPrefabPath());
+  if (!prefab)
+    return -1;
+  std::unordered_map<ObjectID, const GameObjectSnapshot *> source;
+  for (const auto &o : prefab->objects)
+    source[o.objectID] = &o;
+  const auto start = source.find(prefab->rootObjectID);
+  if (start == source.end())
+    return -1;
+  auto &registry = ComponentTypeRegistry::Get();
+  int changed = 0;
+  std::function<void(GameObject &, const GameObjectSnapshot &)> walk = [&](GameObject &live,
+                                                                           const GameObjectSnapshot &from) {
+    const bool art = &live != &root && IsArtOnly(live);
+    for (const auto &snapshot : from.components) {
+      if (snapshot.typeName != "StaticMeshComponent" && !(art && snapshot.typeName == "TransformComponent"))
+        continue;
+      const auto *type = registry.FindByName(snapshot.typeName);
+      Component *target = nullptr;
+      for (const auto &c : live.GetComponents())
+        if (registry.Find(*c) == type) // exact type: a trigger volume is not art
+          target = c.get();
+      if (!type || !target)
+        continue;
+      for (const auto &[name, value] : snapshot.fields) {
+        const auto *field = ComponentTypeRegistry::FindField(*type, name);
+        if (!field || field->isTransient)
+          continue;
+        if (const auto now = field->get(*target); now && AreFieldValuesEqual(*now, value))
+          continue;
+        changed += field->set(*target, value);
+      }
+    }
+    // Children pair up by name (k-th of that name), so removed or added
+    // children of the instance are skipped.
+    std::map<std::string, int> seen;
+    for (auto *child : live.GetChildren()) {
+      if (child->IsPendingDestroy())
+        continue;
+      int k = seen[child->GetName()]++;
+      for (const auto id : from.childObjectIDs)
+        if (const auto it = source.find(id); it != source.end() && it->second->name == child->GetName() && k-- == 0) {
+          walk(*child, *it->second);
+          break;
+        }
+    }
+  };
+  walk(root, *start->second);
+  return changed;
+}
+// Editor actions on a content component: art from the prefab for this
+// instance, or for every instance of the same prefab in this world.
+inline bool ArtFromPrefabAction(PrototypePlacementComponent &p, bool run, bool everyInstance) {
+  auto *root = p.GetGameObject() ? InstanceRootOf(p.GetGameObject()) : nullptr;
+  if (!run || !root || root->GetWorld().HasBegunPlay())
+    return false;
+  if (!everyInstance)
+    return ArtFromPrefab(*root) >= 0;
+  const std::string path = root->GetComponent<PrefabInstanceComponent>()->GetPrefabPath();
+  bool ok = true;
+  for (const auto &o : root->GetWorld().GetGameObjects())
+    if (auto *marker = o->GetComponent<PrefabInstanceComponent>();
+        marker && !o->IsPendingDestroy() && marker->GetPrefabPath() == path)
+      ok = ArtFromPrefab(*o) >= 0 && ok;
+  return ok;
 }
 // Editor action for replacing the whole background: walls (Collision) and
 // floors (Ground) lose their art and get an editor-only box showing exactly

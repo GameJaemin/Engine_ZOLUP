@@ -19,6 +19,8 @@ public:
 	bool Play(std::string_view name, float blendSeconds = 0.18f, bool loop = true, bool synchronizePhase = false, bool restart = false);
 	void Step(float deltaTime, float playbackRate = 1.0f);
 	std::string_view GetClipName() const;
+	/** 이름이 같은 클립의 길이(초). 없으면 0이다. */
+	float GetClipDuration(std::string_view name) const;
 	bool TryGetNodeWorldPosition(std::string_view name, Vector3& position) const;
 	void SetPlaying(bool newPlaying) { playing = newPlaying; }
 

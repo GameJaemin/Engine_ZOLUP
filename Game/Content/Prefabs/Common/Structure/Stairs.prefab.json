@@ -1,0 +1,132 @@
+{
+	"rootObject": "fd572c42-77f9-48bb-9c76-c419806fef09",
+	"objects": [{
+			"id": "fd572c42-77f9-48bb-9c76-c419806fef09",
+			"name": "계단 (5단, 높이 100, +z 방향으로 올라감)",
+			"children": ["aab85d6b-9425-43c3-b2b4-e8fae5332eb3", "4a9ef850-1b0e-453f-8014-9d24a7a1de97", "82cdea5a-25e0-48ec-bd6f-cab3d0ba75a0", "4f193668-ccb6-4d91-8869-daa37cfad712", "0ade61ee-a1ae-47af-bd68-dec87d0d8d90"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "aab85d6b-9425-43c3-b2b4-e8fae5332eb3",
+			"name": "Floor",
+			"prefab": "Game/Content/Prefabs/Kit/Floor.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "9c0c1f95-6e6b-40f2-abdc-a20bf9a2b715",
+					"targetName": "Floor",
+					"component": "GroundContentComponent",
+					"field": "halfExtents",
+					"value": [100.0, 10.0, 200.0]
+				}, {
+					"target": "9c0c1f95-6e6b-40f2-abdc-a20bf9a2b715",
+					"targetName": "Floor",
+					"component": "GroundContentComponent",
+					"field": "groundRise",
+					"value": 100.0
+				}, {
+					"target": "9c0c1f95-6e6b-40f2-abdc-a20bf9a2b715",
+					"targetName": "Floor",
+					"component": "GroundContentComponent",
+					"field": "order",
+					"value": 5
+				}, {
+					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
+					"targetName": "Art (replaceable)",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [0.0, 10.0, -160.0]
+				}, {
+					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
+					"targetName": "Art (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [2.0, 0.2, 0.8]
+				}]
+		}, {
+			"id": "4a9ef850-1b0e-453f-8014-9d24a7a1de97",
+			"name": "Art step 2 (replaceable)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 20.0, -80.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [2.0, 0.4, 0.8]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "82cdea5a-25e0-48ec-bd6f-cab3d0ba75a0",
+			"name": "Art step 3 (replaceable)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 30.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [2.0, 0.6, 0.8]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "4f193668-ccb6-4d91-8869-daa37cfad712",
+			"name": "Art step 4 (replaceable)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 40.0, 80.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [2.0, 0.8, 0.8]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"material": null
+					}
+				}]
+		}, {
+			"id": "0ade61ee-a1ae-47af-bd68-dec87d0d8d90",
+			"name": "Art step 5 (replaceable)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 50.0, 160.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [2.0, 1.0, 0.8]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"material": null
+					}
+				}]
+		}]
+}

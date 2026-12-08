@@ -1,0 +1,38 @@
+{
+	"rootObject": "da52b01e-bc10-4acb-97af-71fafa43ede2",
+	"objects": [{
+			"id": "da52b01e-bc10-4acb-97af-71fafa43ede2",
+			"name": "짧은 유인물 (5초 · 1200)",
+			"children": ["6a9b2e78-a003-4333-9753-b5443f41dee7"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "6a9b2e78-a003-4333-9753-b5443f41dee7",
+			"name": "Lure",
+			"prefab": "Game/Content/Prefabs/Kit/Lure.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
+					"targetName": "Lure · 기능",
+					"component": "LureContentComponent",
+					"field": "mechanismSeconds",
+					"value": 5.0
+				}, {
+					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
+					"targetName": "Lure · 기능",
+					"component": "LureContentComponent",
+					"field": "mechanismRadius",
+					"value": 1200.0
+				}]
+		}]
+}

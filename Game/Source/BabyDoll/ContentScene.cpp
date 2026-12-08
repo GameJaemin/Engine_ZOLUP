@@ -124,6 +124,7 @@ bool ValidateContentDocument(const ContentDocument& doc, std::string& error, boo
 			return false;
 		}
 		if(i.hidingExitMask<0||i.hidingExitMask>15){error="Invalid hiding exit mask: "+i.name;return false;}
+		if(i.hidingEntryMask<0||i.hidingEntryMask>15){error="Invalid hiding entry mask: "+i.name;return false;}
 		if(!(i.hidingCameraHeight>=0&&i.hidingCameraHeight<=1000&&i.hidingAimHeight>=0&&i.hidingAimHeight<=1000&&i.hidingCameraDistance>=10&&i.hidingCameraDistance<=2000&&i.hidingCameraFov>=10&&i.hidingCameraFov<=120)){error="Invalid hiding camera: "+i.name;return false;}
 		const float q = t.rotation.x * t.rotation.x + t.rotation.y * t.rotation.y + t.rotation.z * t.rotation.z + t.rotation.w * t.rotation.w;
 		if (i.id.empty() || i.id.size() > 256 || !ids.insert(i.id).second || i.name.size() > 512 || i.asset.size() > 2048 || static_cast<int>(i.kind) < 0 || static_cast<int>(i.kind) > static_cast<int>(ContentKind::Exit) || !Finite(t.position) || !Finite(t.scale) || t.scale.x < 0.001f || t.scale.y < 0.001f || t.scale.z < 0.001f || !std::isfinite(q) || std::abs(q - 1.0f) > 0.001f || !Finite(i.groundRise) || !Finite(i.color) || i.color.x < 0 || i.color.y < 0 || i.color.z < 0 || !Finite(i.halfExtents) || i.halfExtents.x <= 0 || i.halfExtents.y <= 0 || i.halfExtents.z <= 0 || !Finite(i.respawnOffset) || !Finite(i.intensity) || i.intensity < 0 || i.intensity > 20 || !Finite(i.range) || i.range <= 0 || !Finite(i.cone) || i.cone <= 0 || i.cone > 90 || !Finite(i.volume) || i.volume < 0 || i.volume > 1 || !Finite(i.minDistance) || i.minDistance <= 0 || !Finite(i.maxDistance) || i.maxDistance <= i.minDistance || !Finite(i.darkRadius) || i.darkRadius < 50 || i.darkRadius > 5000 || !Finite(i.flickerTime) || i.flickerTime < 0.05f || i.flickerTime > 5 || i.order < 0 || i.order > 4095 || !Relative(i.asset) || i.templateSource.size() > 512 || (!i.templateSource.empty() && !i.source.empty()) || (!i.source.empty() && !sources.insert(i.source).second))
@@ -237,6 +238,7 @@ std::string EncodeContentDocument(const ContentDocument& doc)
 			w.Int(i.hidingUses);
 			w.Key("hidingExitMask"); w.Int(i.hidingExitMask);
 			w.Key("hidingEntrySideOnly"); w.Bool(i.hidingEntrySideOnly);
+			w.Key("hidingEntryMask"); w.Int(i.hidingEntryMask);
 			w.Key("hidingCamera"); w.StartArray(); for (float v : {i.hidingCameraHeight, i.hidingAimHeight, i.hidingCameraDistance, i.hidingCameraFov}) w.Double(v); w.EndArray();
 			w.Key("passageKind");
 			w.Int(i.passageKind);

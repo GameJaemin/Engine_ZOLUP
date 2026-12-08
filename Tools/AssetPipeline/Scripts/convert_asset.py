@@ -1,4 +1,4 @@
-"""Blender 백그라운드 전용 FBX 변환 진입점. 엔진 소스는 변경하지 않는다."""
+"""Blender 백그라운드 전용 FBX/.blend 변환 진입점. 엔진 소스는 변경하지 않는다."""
 
 import argparse
 import hashlib
@@ -25,6 +25,21 @@ def ImportFBX(path):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.fbx(filepath=str(path), use_anim=True, automatic_bone_orientation=False, ignore_leaf_bones=False)
     return [obj for obj in bpy.data.objects if obj not in before]
+
+
+def ImportBlend(path):
+    """.blend의 객체와 액션을 현재 장면에 추가한다. 원본 파일은 읽기만 한다."""
+    with bpy.data.libraries.load(str(path), link=False) as (source, target):
+        target.objects = list(source.objects)
+        target.actions = list(source.actions)
+    objects = [obj for obj in target.objects if obj is not None]
+    for obj in objects:
+        bpy.context.scene.collection.objects.link(obj)
+    return objects
+
+
+def ImportSource(path):
+    return ImportBlend(path) if path.suffix.lower() == '.blend' else ImportFBX(path)
 
 
 def ActionSlot(obj, action):
@@ -160,6 +175,28 @@ def PrepareMeshes(objects, profile, warnings):
     return result
 
 
+def DropOpaqueAlpha(objects, warnings):
+    """알파 입력이 전부 1인 이미지에 연결된 재질은 BLEND로 내보내지 않는다.
+    엔진의 Blend 재질은 깊이를 쓰지 않아 메시 뒤편이 비쳐 보인다."""
+    materials = {slot.material for obj in objects if obj.type == 'MESH' for slot in obj.material_slots if slot.material and slot.material.node_tree}
+    for material in sorted(materials, key=lambda value: value.name):
+        for node in material.node_tree.nodes:
+            if node.type != 'BSDF_PRINCIPLED' or not node.inputs['Alpha'].links:
+                continue
+            link = node.inputs['Alpha'].links[0]
+            image = getattr(link.from_node, 'image', None)
+            if link.from_node.type != 'TEX_IMAGE' or image is None or not image.pixels:
+                continue
+            pixels = image.pixels[:]
+            channels = image.channels
+            values = pixels[3::channels] if link.from_socket.name == 'Alpha' else [value for index, value in enumerate(pixels) if index % channels < min(3, channels)]
+            if min(values) < 0.999 or node.inputs['Alpha'].default_value < 0.999:
+                continue
+            material.node_tree.links.remove(link)
+            node.inputs['Alpha'].default_value = 1.0
+            warnings.append(f'{material.name}: alpha texture {image.name} is fully opaque; exported as OPAQUE')
+
+
 def Export(objects, path, animations):
     Select(objects)
     # 크기/좌표는 glTF exporter가 표준 미터/Y-up으로 변환한다. 엔진 보정을 중복 적용하지 않는다.
@@ -170,7 +207,7 @@ def ResolveSource(value, recipeDirectory):
     path = Path(value)
     path = path if path.is_absolute() else recipeDirectory / path
     path = path.resolve()
-    Require(path.suffix.lower() == '.fbx' and path.is_file(), f'FBX file not found: {path}')
+    Require(path.suffix.lower() in ('.fbx', '.blend') and path.is_file(), f'FBX/.blend file not found: {path}')
     return path
 
 
@@ -196,7 +233,9 @@ def Convert(recipePath, root, force):
     clips = recipe.get('clips', [])
     Require(len({clip['name'] for clip in clips}) == len(clips), 'Duplicate clip names')
     source = ResolveSource(recipe['source'], recipePath.parent)
-    clipSources = [ResolveSource(clip['source'], recipePath.parent) for clip in clips]
+    # source가 없는 클립은 기준 .blend 안의 액션(action)을 그대로 쓴다.
+    clipSources = [ResolveSource(clip['source'], recipePath.parent) if clip.get('source') else None for clip in clips]
+    Require(all(clipSource or (source.suffix.lower() == '.blend' and clip.get('action')) for clip, clipSource in zip(clips, clipSources)), 'Clips without source require a .blend base and an action name')
     profilePath = Path(__file__).resolve().parents[1] / 'Profiles/SeonEngine.json'
     profile = ReadJSON(profilePath)
     Require(profile['maxInfluences'] == 4 and profile['animationInterpolation'] == 'LINEAR', 'Unsupported exporter profile')
@@ -208,7 +247,7 @@ def Convert(recipePath, root, force):
     assetDirectory = stage / 'Asset'
     assetDirectory.mkdir()
     scriptHashes = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in sorted(Path(__file__).resolve().parent.glob('*.py'))}
-    report = {'schemaVersion': 1, 'generator': 'SeonAssetPipeline', 'status': 'running', 'asset': name, 'blenderVersion': bpy.app.version_string, 'scriptHashes': scriptHashes, 'profile': profile, 'recipe': recipe, 'sources': [Fingerprint(path) for path in [source, *clipSources]], 'stage': str(stage), 'output': str(output), 'warnings': []}
+    report = {'schemaVersion': 1, 'generator': 'SeonAssetPipeline', 'status': 'running', 'asset': name, 'blenderVersion': bpy.app.version_string, 'scriptHashes': scriptHashes, 'profile': profile, 'recipe': recipe, 'sources': [Fingerprint(path) for path in [source, *dict.fromkeys(path for path in clipSources if path)]], 'stage': str(stage), 'output': str(output), 'warnings': []}
     reportPath = work / 'Report.json'
     WriteJSON(reportPath, report)
     try:
@@ -217,9 +256,10 @@ def Convert(recipePath, root, force):
         bpy.context.scene.render.fps = sampleRate
         bpy.context.scene.render.fps_base = 1.0
         beforeActions = set(bpy.data.actions)
-        objects = ImportFBX(source)
+        objects = ImportSource(source)
         sourceActions = set(bpy.data.actions) - beforeActions
         report['sourceMeshes'] = PrepareMeshes(objects, profile, report['warnings'])
+        DropOpaqueAlpha(objects, report['warnings'])
         rigs = [obj for obj in objects if obj.type == 'ARMATURE']
         originalActions = []
         for obj in objects:
@@ -263,6 +303,24 @@ def Convert(recipePath, root, force):
             for bone in target.pose.bones:
                 bone.matrix_basis.identity()
             bpy.context.view_layer.update()
+            if clipSource is None:
+                # 같은 리그의 내장 액션: 스켈레톤 비교와 리타깃 없이 그대로 내보낸다.
+                action = bpy.data.actions.get(clip['action'])
+                Require(action is not None and action in sourceActions, f'Action not found in source .blend: {clip["action"]}')
+                Require(clip.get('retarget', 'none') == 'none', f'{clip["name"]}: embedded actions do not need retargeting')
+                target.animation_data_create()
+                target.animation_data.action = action
+                target.animation_data.action_slot = ActionSlot(target, action)
+                clipPath = stage / f'Clip{len(document.data.get("animations", []))}.gltf'
+                Export(objects, clipPath, True)
+                exported = Document(clipPath)
+                animations = exported.data.get('animations', [])
+                Require(len(animations) == 1, f'{clip["action"]}: expected one exported animation, got {len(animations)}')
+                MergeAnimation(document, exported, animations[0], clip['name'], clip.get('inPlaceBone'), sampleRate)
+                target.animation_data_clear()
+                for bone in target.pose.bones:
+                    bone.matrix_basis.identity()
+                continue
             beforeActions = set(bpy.data.actions)
             imported = ImportFBX(clipSource)
             clipActions = set(bpy.data.actions) - beforeActions
