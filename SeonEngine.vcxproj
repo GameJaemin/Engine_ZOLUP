@@ -646,6 +646,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Game\Source\BabyDoll\PrototypeMapRegistration.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\ContentFieldViews.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\ContentFieldViews.cpp">
+      <!-- Debug: its many field-view lambdas exceed the default COFF section limit (C1128). -->
+      <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
   </ItemGroup>
 </Project>
