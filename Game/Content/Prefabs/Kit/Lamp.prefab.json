@@ -1,0 +1,100 @@
+{
+	"rootObject": "be05b14d-8f9a-4783-8ef3-b4c7870fd461",
+	"objects": [
+		{
+			"id": "be05b14d-8f9a-4783-8ef3-b4c7870fd461",
+			"name": "Lamp",
+			"children": [
+				"d181021a-c1dd-4105-94f9-740ea5fdbb98"
+			],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0,
+							0,
+							0
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.93,
+							0.82
+						],
+						"intensity": 1.2,
+						"enabled": true,
+						"rangeCm": 700
+					}
+				},
+				{
+					"type": "ProximityLightComponent",
+					"fields": {
+						"mode": 0,
+						"darkRadiusCm": 1500,
+						"flickerTime": 0.6,
+						"baseIntensity": 1.2,
+						"switchArt": true,
+						"offMaterial": {
+							"path": "Game/Content/BabyDoll/Materials/LampOff.material.json"
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "d181021a-c1dd-4105-94f9-740ea5fdbb98",
+			"name": "Art lamp (replaceable)",
+			"children": [],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0,
+							8,
+							0
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							0.6,
+							0.06,
+							0.4
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"material": {
+							"path": "Game/Content/BabyDoll/Materials/LampWarmOn.material.json"
+						}
+					}
+				}
+			]
+		}
+	]
+}

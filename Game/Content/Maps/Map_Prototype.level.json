@@ -28,7 +28,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [650.0, -1280.0, 350.0],
+						"position": [1325.0, -1280.0, 350.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -165,7 +165,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [650.0, -1280.0, -100.0],
+						"position": [1325.0, -1280.0, -180.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -302,7 +302,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-250.0, -1280.0, -100.0],
+						"position": [-25.0, -1280.0, -180.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -439,7 +439,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-250.0, -1280.0, -450.0],
+						"position": [-25.0, -1280.0, -670.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -576,7 +576,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [550.0, -1280.0, -450.0],
+						"position": [1175.0, -1280.0, -670.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -713,7 +713,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [650.0, -1280.0, -100.0],
+						"position": [1325.0, -1280.0, -180.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -870,10 +870,11 @@
 				}, {
 					"type": "SkyLightComponent",
 					"fields": {
+						"enabled": true,
 						"sourceType": 1,
+						"cubemap": null,
 						"color": [1.0, 1.0, 1.0],
-						"intensity": 0.3,
-						"enabled": true
+						"intensity": 0.3
 					}
 				}, {
 					"type": "DirectionalLightComponent",
@@ -927,8 +928,6 @@
 						"runningCameraDistance": 280.0,
 						"radioApproachSpeed": 400.0,
 						"spaceScale1": 1.35,
-						"readableAmbient": 0.18,
-						"readableFill": 0.1,
 						"interactionFacingAngle": 45.0,
 						"catchDistance2": 70.0,
 						"generatorShutterBreakSeconds": 3.2,
@@ -1026,10 +1025,11 @@
 				}, {
 					"type": "SkyLightComponent",
 					"fields": {
+						"enabled": true,
 						"sourceType": 1,
+						"cubemap": null,
 						"color": [1.0, 1.0, 1.0],
-						"intensity": 0.18,
-						"enabled": true
+						"intensity": 0.18
 					}
 				}]
 		}, {
@@ -1160,8 +1160,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, -0.0, -0.0, 1.0],
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -2632,11 +2632,17 @@
 			"name": "제어실-방향 전환",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Room Area.prefab.json",
 			"transform": {
-				"position": [-250.0, -1280.0, 375.0],
+				"position": [-25.0, -1280.0, 375.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
+					"target": "4b622750-b860-42df-abb8-9c6894947ae9",
+					"targetName": "Room Area",
+					"component": "PrototypePlacementComponent",
+					"field": "halfExtents",
+					"value": [375.0, 150.0, 275.0]
+				}, {
 					"target": "4b622750-b860-42df-abb8-9c6894947ae9",
 					"targetName": "Room Area",
 					"component": "PrototypePlacementComponent",
@@ -2648,7 +2654,7 @@
 			"name": "제어실-방향 전환 floor",
 			"prefab": "Game/Content/Prefabs/Kit/Floor.prefab.json",
 			"transform": {
-				"position": [-250.0, -1280.0, 375.0],
+				"position": [-25.0, -1280.0, 375.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -2657,7 +2663,7 @@
 					"targetName": "Floor",
 					"component": "GroundContentComponent",
 					"field": "halfExtents",
-					"value": [250.0, 10.0, 275.0]
+					"value": [375.0, 10.0, 275.0]
 				}, {
 					"target": "9c0c1f95-6e6b-40f2-abdc-a20bf9a2b715",
 					"targetName": "Floor",
@@ -2675,7 +2681,7 @@
 					"targetName": "Art (replaceable)",
 					"component": "TransformComponent",
 					"field": "scale",
-					"value": [5.0, 0.2, 5.5]
+					"value": [7.5, 0.2, 5.5]
 				}, {
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
@@ -2970,7 +2976,7 @@
 			"name": "경비실(시큐리티실)",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Room Area.prefab.json",
 			"transform": {
-				"position": [-550.0, -1280.0, -615.0],
+				"position": [-475.0, -1280.0, -901.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -2978,8 +2984,14 @@
 					"target": "4b622750-b860-42df-abb8-9c6894947ae9",
 					"targetName": "Room Area",
 					"component": "PrototypePlacementComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -322.0]
+				}, {
+					"target": "4b622750-b860-42df-abb8-9c6894947ae9",
+					"targetName": "Room Area",
+					"component": "PrototypePlacementComponent",
 					"field": "halfExtents",
-					"value": [150.0, 150.0, 125.0]
+					"value": [225.0, 150.0, 175.0]
 				}, {
 					"target": "4b622750-b860-42df-abb8-9c6894947ae9",
 					"targetName": "Room Area",
@@ -2998,7 +3010,7 @@
 			"name": "경비실(시큐리티실) floor",
 			"prefab": "Game/Content/Prefabs/Kit/Floor.prefab.json",
 			"transform": {
-				"position": [-550.0, -1280.0, -615.0],
+				"position": [-475.0, -1280.0, -901.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -3006,8 +3018,14 @@
 					"target": "9c0c1f95-6e6b-40f2-abdc-a20bf9a2b715",
 					"targetName": "Floor",
 					"component": "GroundContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -322.0]
+				}, {
+					"target": "9c0c1f95-6e6b-40f2-abdc-a20bf9a2b715",
+					"targetName": "Floor",
+					"component": "GroundContentComponent",
 					"field": "halfExtents",
-					"value": [150.0, 10.0, 125.0]
+					"value": [225.0, 10.0, 175.0]
 				}, {
 					"target": "9c0c1f95-6e6b-40f2-abdc-a20bf9a2b715",
 					"targetName": "Floor",
@@ -3025,7 +3043,7 @@
 					"targetName": "Art (replaceable)",
 					"component": "TransformComponent",
 					"field": "scale",
-					"value": [3.0, 0.2, 2.5]
+					"value": [4.5, 0.2, 3.5]
 				}, {
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
@@ -3040,7 +3058,7 @@
 			"name": "동력제어실-On/off",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Room Area.prefab.json",
 			"transform": {
-				"position": [550.0, -1280.0, 375.0],
+				"position": [1175.0, -1280.0, 375.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -3049,7 +3067,7 @@
 					"targetName": "Room Area",
 					"component": "PrototypePlacementComponent",
 					"field": "halfExtents",
-					"value": [350.0, 150.0, 275.0]
+					"value": [525.0, 150.0, 275.0]
 				}, {
 					"target": "4b622750-b860-42df-abb8-9c6894947ae9",
 					"targetName": "Room Area",
@@ -3068,7 +3086,7 @@
 			"name": "동력제어실-On/off floor",
 			"prefab": "Game/Content/Prefabs/Kit/Floor.prefab.json",
 			"transform": {
-				"position": [550.0, -1280.0, 375.0],
+				"position": [1175.0, -1280.0, 375.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -3077,7 +3095,7 @@
 					"targetName": "Floor",
 					"component": "GroundContentComponent",
 					"field": "halfExtents",
-					"value": [350.0, 10.0, 275.0]
+					"value": [525.0, 10.0, 275.0]
 				}, {
 					"target": "9c0c1f95-6e6b-40f2-abdc-a20bf9a2b715",
 					"targetName": "Floor",
@@ -3095,7 +3113,7 @@
 					"targetName": "Art (replaceable)",
 					"component": "TransformComponent",
 					"field": "scale",
-					"value": [7.0, 0.2, 5.5]
+					"value": [10.5, 0.2, 5.5]
 				}, {
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
@@ -3266,7 +3284,7 @@
 			"name": "Stitch spawn",
 			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
 			"transform": {
-				"position": [620.0, -1280.0, 300.0],
+				"position": [1280.0, -1280.0, 300.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -3300,7 +3318,7 @@
 			"name": "진열대 창고",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Room Area.prefab.json",
 			"transform": {
-				"position": [100.0, -1280.0, 375.0],
+				"position": [500.0, -1280.0, 375.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -3309,7 +3327,7 @@
 					"targetName": "Room Area",
 					"component": "PrototypePlacementComponent",
 					"field": "halfExtents",
-					"value": [100.0, 150.0, 275.0]
+					"value": [150.0, 150.0, 275.0]
 				}, {
 					"target": "4b622750-b860-42df-abb8-9c6894947ae9",
 					"targetName": "Room Area",
@@ -3328,7 +3346,7 @@
 			"name": "진열대 창고 floor",
 			"prefab": "Game/Content/Prefabs/Kit/Floor.prefab.json",
 			"transform": {
-				"position": [100.0, -1280.0, 375.0],
+				"position": [500.0, -1280.0, 375.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -3337,7 +3355,7 @@
 					"targetName": "Floor",
 					"component": "GroundContentComponent",
 					"field": "halfExtents",
-					"value": [100.0, 10.0, 275.0]
+					"value": [150.0, 10.0, 275.0]
 				}, {
 					"target": "9c0c1f95-6e6b-40f2-abdc-a20bf9a2b715",
 					"targetName": "Floor",
@@ -3355,7 +3373,7 @@
 					"targetName": "Art (replaceable)",
 					"component": "TransformComponent",
 					"field": "scale",
-					"value": [2.0, 0.2, 5.5]
+					"value": [3.0, 0.2, 5.5]
 				}, {
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
@@ -3440,7 +3458,7 @@
 			"name": "책상",
 			"prefab": "Game/Content/Prefabs/Kit/Hiding Spot.prefab.json",
 			"transform": {
-				"position": [530.0, -1280.0, 500.0],
+				"position": [1145.0, -1280.0, 500.0],
 				"rotation": [0.0, 1.0, 0.0, 6.123234e-17],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -3554,7 +3572,7 @@
 			"name": "통창 (유리창)",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [-686.4796, -1280.0, 90.193146],
+				"position": [-679.7194, -1280.0, 86.23177],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -3562,8 +3580,14 @@
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -321.11157]
+				}, {
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [13.520381, 160.0, 10.0]
+					"value": [20.280571, 160.0, 13.961372]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -3576,6 +3600,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "12dc9b06-534b-6dda-a1f3-490a225cad61"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.3961372]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -3598,7 +3628,7 @@
 			"name": "통창 (유리창)",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [-503.5571, -1280.0, 92.80633],
+				"position": [-405.33563, -1280.0, 89.3676],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -3606,8 +3636,14 @@
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -309.09085]
+				}, {
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [29.416428, 160.0, 10.0]
+					"value": [44.12464, 160.0, 13.438732]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -3620,6 +3656,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "f19cabe6-31a2-c290-6db7-06f6fc571d31"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.3438733]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -3642,7 +3684,7 @@
 			"name": "통창 (유리창)",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [-167.07747, -1280.0, 97.61318],
+				"position": [99.38377, -1280.0, 95.13582],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -3650,8 +3692,14 @@
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -286.97937]
+				}, {
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [167.07747, 160.0, 10.0]
+					"value": [250.61621, 160.0, 12.477364]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -3664,6 +3712,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "68b75462-6c02-cfa2-baf1-8fe290502579"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.2477363]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -3686,7 +3740,7 @@
 			"name": "통창 (유리창)",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [402.5, -1280.0, 100.0],
+				"position": [953.75, -1280.0, 98.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -3694,8 +3748,14 @@
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -276.0]
+				}, {
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [202.5, 160.0, 10.0]
+					"value": [303.75, 160.0, 12.0]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -3708,6 +3768,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "90dfebdd-c4b6-131b-6ead-6c8c3934c0a4"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.2]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -3730,7 +3796,7 @@
 			"name": "통창 (유리창)",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [822.5, -1280.0, 100.0],
+				"position": [1583.75, -1280.0, 98.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -3738,8 +3804,14 @@
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -276.0]
+				}, {
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [77.5, 160.0, 10.0]
+					"value": [116.25, 160.0, 12.0]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -3752,6 +3824,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "28852b3f-8efc-8ec0-fd48-44fb36b62434"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.2]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -3774,7 +3852,7 @@
 			"name": "인형창고",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Room Area.prefab.json",
 			"transform": {
-				"position": [-600.0, -1280.0, 375.0],
+				"position": [-550.0, -1280.0, 375.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -3783,7 +3861,7 @@
 					"targetName": "Room Area",
 					"component": "PrototypePlacementComponent",
 					"field": "halfExtents",
-					"value": [100.0, 150.0, 275.0]
+					"value": [150.0, 150.0, 275.0]
 				}, {
 					"target": "4b622750-b860-42df-abb8-9c6894947ae9",
 					"targetName": "Room Area",
@@ -3802,7 +3880,7 @@
 			"name": "인형창고 floor",
 			"prefab": "Game/Content/Prefabs/Kit/Floor.prefab.json",
 			"transform": {
-				"position": [-600.0, -1280.0, 375.0],
+				"position": [-550.0, -1280.0, 375.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -3811,7 +3889,7 @@
 					"targetName": "Floor",
 					"component": "GroundContentComponent",
 					"field": "halfExtents",
-					"value": [100.0, 10.0, 275.0]
+					"value": [150.0, 10.0, 275.0]
 				}, {
 					"target": "9c0c1f95-6e6b-40f2-abdc-a20bf9a2b715",
 					"targetName": "Floor",
@@ -3829,7 +3907,7 @@
 					"targetName": "Art (replaceable)",
 					"component": "TransformComponent",
 					"field": "scale",
-					"value": [2.0, 0.2, 5.5]
+					"value": [3.0, 0.2, 5.5]
 				}, {
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
@@ -3844,7 +3922,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [-500.0, -1280.0, 607.5],
+				"position": [-400.0, -1280.0, 607.5],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -3853,7 +3931,7 @@
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [10.0, 160.0, 42.5]
+					"value": [15.0, 160.0, 42.5]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -3866,6 +3944,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "37bc83be-9e23-81eb-14c7-7cfc516b458d"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.0]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -3888,7 +3972,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [-500.0, -1280.0, 272.5],
+				"position": [-400.0, -1280.0, 272.5],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -3897,7 +3981,7 @@
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [10.0, 160.0, 172.5]
+					"value": [15.0, 160.0, 172.5]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -3910,6 +3994,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "5dafee7a-cd57-fafe-7732-0559e260d0a7"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.0]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -3932,7 +4022,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [-600.0, -1280.0, 650.0],
+				"position": [-550.0, -1280.0, 650.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -3941,7 +4031,7 @@
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [100.0, 160.0, 10.0]
+					"value": [150.0, 160.0, 10.0]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -3954,6 +4044,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "12a447a2-2a85-eab7-f7f2-098fc27e6696"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.0]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -3976,7 +4072,7 @@
 			"name": "플레이어 전용 통로",
 			"prefab": "Game/Content/Prefabs/Kit/Crawl Passage.prefab.json",
 			"transform": {
-				"position": [-500.0, -1280.0, 505.0],
+				"position": [-400.0, -1280.0, 505.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -3985,19 +4081,19 @@
 					"targetName": "Crawl Passage · 기능",
 					"component": "PassageContentComponent",
 					"field": "entryPoint",
-					"value": [-70.0, -150.0, 0.0]
+					"value": [-105.0, -150.0, 0.0]
 				}, {
 					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
 					"targetName": "Crawl Passage · 기능",
 					"component": "PassageContentComponent",
 					"field": "exitPoint",
-					"value": [70.0, -150.0, 0.0]
+					"value": [105.0, -150.0, 0.0]
 				}, {
 					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
 					"targetName": "Crawl Passage · 기능",
 					"component": "PassageContentComponent",
 					"field": "halfExtents",
-					"value": [10.0, 150.0, 60.0]
+					"value": [15.0, 150.0, 60.0]
 				}, {
 					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
 					"targetName": "Crawl Passage · 기능",
@@ -4010,6 +4106,12 @@
 					"component": "PassageContentComponent",
 					"field": "identityOwner",
 					"value": "da33a919-d80a-6a70-b2f9-6799e9e0af48"
+				}, {
+					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.0, 1.0, 1.5]
 				}, {
 					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
 					"targetName": "Art readable blockout (replaceable)",
@@ -4032,11 +4134,29 @@
 			"name": "제어실 문",
 			"prefab": "Game/Content/Prefabs/Kit/Shutter.prefab.json",
 			"transform": {
-				"position": [-404.1478, -1280.0, 94.22646],
+				"position": [-256.22168, -1280.0, 91.07176],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -302.5582]
+				}, {
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "openOffset",
+					"value": [-105.0, 0.0, -92.08293]
+				}, {
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "halfExtents",
+					"value": [105.0, 150.0, 13.154705]
+				}, {
 					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
 					"targetName": "Shutter · 기능",
 					"component": "ShutterContentComponent",
@@ -4054,17 +4174,41 @@
 					"component": "ShutterContentComponent",
 					"field": "ownerRoom",
 					"value": "control.room"
+				}, {
+					"target": "f035795f-6185-4f72-bc4d-ea021c5173a5",
+					"targetName": "Art B1 readable prototype (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.3154705]
 				}]
 		}, {
 			"id": "d9a0b736-0830-4cf0-bb17-62b356dfd322",
 			"name": "동력제어실 문",
 			"prefab": "Game/Content/Prefabs/Kit/Shutter.prefab.json",
 			"transform": {
-				"position": [675.0, -1280.0, 100.0],
+				"position": [1362.5, -1280.0, 98.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -276.0]
+				}, {
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "openOffset",
+					"value": [-105.0, 0.0, -84.0]
+				}, {
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "halfExtents",
+					"value": [105.0, 150.0, 12.0]
+				}, {
 					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
 					"targetName": "Shutter · 기능",
 					"component": "ShutterContentComponent",
@@ -4091,6 +4235,12 @@
 				}, {
 					"target": "f035795f-6185-4f72-bc4d-ea021c5173a5",
 					"targetName": "Art B1 readable prototype (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.2]
+				}, {
+					"target": "f035795f-6185-4f72-bc4d-ea021c5173a5",
+					"targetName": "Art B1 readable prototype (replaceable)",
 					"component": "StaticMeshComponent",
 					"field": "mesh",
 					"value": {
@@ -4102,7 +4252,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [100.0, -1280.0, 650.0],
+				"position": [500.0, -1280.0, 650.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -4111,7 +4261,7 @@
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [100.0, 160.0, 10.0]
+					"value": [150.0, 160.0, 10.0]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -4124,6 +4274,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "4a1fb146-fa0b-095f-3979-b190ad8fb524"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.0]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -4146,7 +4302,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [200.0, -1280.0, 472.5],
+				"position": [650.0, -1280.0, 472.5],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -4155,7 +4311,7 @@
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [10.0, 160.0, 177.5]
+					"value": [15.0, 160.0, 177.5]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -4168,6 +4324,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "eb6bac57-2cb8-8fb8-1562-c9e7741ebc0b"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.0]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -4190,7 +4352,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [200.0, -1280.0, 137.5],
+				"position": [650.0, -1280.0, 137.5],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -4199,7 +4361,7 @@
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [10.0, 160.0, 37.5]
+					"value": [15.0, 160.0, 37.5]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -4212,6 +4374,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "cb2072fa-93d8-9434-4cb3-6db0634dc548"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.0]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -4234,7 +4402,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [182.5, -1280.0, 100.0],
+				"position": [623.75, -1280.0, 98.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -4242,8 +4410,14 @@
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -276.0]
+				}, {
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [17.5, 160.0, 10.0]
+					"value": [26.25, 160.0, 12.0]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -4256,6 +4430,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "181ca45d-6140-6a65-5a53-891f73d57c9e"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.2]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -4278,7 +4458,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [12.5, -1280.0, 100.0],
+				"position": [368.75, -1280.0, 98.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -4286,8 +4466,14 @@
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -276.0]
+				}, {
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [12.5, 160.0, 10.0]
+					"value": [18.75, 160.0, 12.0]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -4300,6 +4486,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "5ac0c227-a11f-be01-d437-120e39673b1e"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.2]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -4322,7 +4514,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [0.0, -1280.0, 287.5],
+				"position": [350.0, -1280.0, 287.5],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -4331,7 +4523,7 @@
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [10.0, 160.0, 187.5]
+					"value": [15.0, 160.0, 187.5]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -4344,6 +4536,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "afa56870-f419-b0a5-c5c2-be5e46fb0780"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.0]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -4366,7 +4564,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [0.0, -1280.0, 622.5],
+				"position": [350.0, -1280.0, 622.5],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -4375,7 +4573,7 @@
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [10.0, 160.0, 27.5]
+					"value": [15.0, 160.0, 27.5]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -4388,6 +4586,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "eea5457f-d1e9-03a3-db39-a1cd7926e1ee"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.0]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -4410,7 +4614,7 @@
 			"name": "플레이어 전용 통로",
 			"prefab": "Game/Content/Prefabs/Kit/Crawl Passage.prefab.json",
 			"transform": {
-				"position": [0.0, -1280.0, 535.0],
+				"position": [350.0, -1280.0, 535.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -4419,19 +4623,19 @@
 					"targetName": "Crawl Passage · 기능",
 					"component": "PassageContentComponent",
 					"field": "entryPoint",
-					"value": [-50.0, -150.0, 0.0]
+					"value": [-75.0, -150.0, 0.0]
 				}, {
 					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
 					"targetName": "Crawl Passage · 기능",
 					"component": "PassageContentComponent",
 					"field": "exitPoint",
-					"value": [70.0, -150.0, 0.0]
+					"value": [105.0, -150.0, 0.0]
 				}, {
 					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
 					"targetName": "Crawl Passage · 기능",
 					"component": "PassageContentComponent",
 					"field": "halfExtents",
-					"value": [10.0, 150.0, 60.0]
+					"value": [15.0, 150.0, 60.0]
 				}, {
 					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
 					"targetName": "Crawl Passage · 기능",
@@ -4444,6 +4648,12 @@
 					"component": "PassageContentComponent",
 					"field": "identityOwner",
 					"value": "d804a686-2b37-5e89-c112-aa86009e895b"
+				}, {
+					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.0, 1.0, 1.5]
 				}, {
 					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
 					"targetName": "Art readable blockout (replaceable)",
@@ -4466,7 +4676,7 @@
 			"name": "플레이어 전용 통로",
 			"prefab": "Game/Content/Prefabs/Kit/Crawl Passage.prefab.json",
 			"transform": {
-				"position": [200.0, -1280.0, 235.0],
+				"position": [650.0, -1280.0, 235.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -4475,19 +4685,19 @@
 					"targetName": "Crawl Passage · 기능",
 					"component": "PassageContentComponent",
 					"field": "entryPoint",
-					"value": [-70.0, -150.0, 0.0]
+					"value": [-105.0, -150.0, 0.0]
 				}, {
 					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
 					"targetName": "Crawl Passage · 기능",
 					"component": "PassageContentComponent",
 					"field": "exitPoint",
-					"value": [70.0, -150.0, 0.0]
+					"value": [105.0, -150.0, 0.0]
 				}, {
 					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
 					"targetName": "Crawl Passage · 기능",
 					"component": "PassageContentComponent",
 					"field": "halfExtents",
-					"value": [10.0, 150.0, 60.0]
+					"value": [15.0, 150.0, 60.0]
 				}, {
 					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
 					"targetName": "Crawl Passage · 기능",
@@ -4500,6 +4710,12 @@
 					"component": "PassageContentComponent",
 					"field": "identityOwner",
 					"value": "35d37543-ae88-5566-6f08-5cf94ada46d0"
+				}, {
+					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.0, 1.0, 1.5]
 				}, {
 					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
 					"targetName": "Art readable blockout (replaceable)",
@@ -4522,11 +4738,29 @@
 			"name": "진열대 창고 문",
 			"prefab": "Game/Content/Prefabs/Kit/Shutter.prefab.json",
 			"transform": {
-				"position": [95.0, -1280.0, 100.0],
+				"position": [492.5, -1280.0, 98.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -276.0]
+				}, {
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "openOffset",
+					"value": [-105.0, 0.0, -84.0]
+				}, {
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "halfExtents",
+					"value": [105.0, 150.0, 12.0]
+				}, {
 					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
 					"targetName": "Shutter · 기능",
 					"component": "ShutterContentComponent",
@@ -4553,6 +4787,12 @@
 				}, {
 					"target": "f035795f-6185-4f72-bc4d-ea021c5173a5",
 					"targetName": "Art B1 readable prototype (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.2]
+				}, {
+					"target": "f035795f-6185-4f72-bc4d-ea021c5173a5",
+					"targetName": "Art B1 readable prototype (replaceable)",
 					"component": "StaticMeshComponent",
 					"field": "mesh",
 					"value": {
@@ -4564,7 +4804,7 @@
 			"name": "소리 인형",
 			"prefab": "Game/Content/Prefabs/Kit/Lure.prefab.json",
 			"transform": {
-				"position": [-622.5, -1280.0, 577.5],
+				"position": [-520.0, -1280.0, 400.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -4644,7 +4884,7 @@
 			"name": "소리 인형",
 			"prefab": "Game/Content/Prefabs/Kit/Lure.prefab.json",
 			"transform": {
-				"position": [-622.5, -1280.0, 127.5],
+				"position": [-640.0, -1280.0, 320.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -4724,7 +4964,7 @@
 			"name": "소리 인형",
 			"prefab": "Game/Content/Prefabs/Kit/Lure.prefab.json",
 			"transform": {
-				"position": [-622.5, -1280.0, 612.5],
+				"position": [-520.0, -1280.0, 600.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -4804,7 +5044,7 @@
 			"name": "소리 인형",
 			"prefab": "Game/Content/Prefabs/Kit/Lure.prefab.json",
 			"transform": {
-				"position": [-567.5, -1280.0, 172.5],
+				"position": [-460.0, -1280.0, 210.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -4884,7 +5124,7 @@
 			"name": "소리 인형",
 			"prefab": "Game/Content/Prefabs/Kit/Lure.prefab.json",
 			"transform": {
-				"position": [-672.5, -1280.0, 177.5],
+				"position": [-640.0, -1280.0, 190.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -4964,7 +5204,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [-425.0, -1280.0, 650.0],
+				"position": [-287.5, -1280.0, 650.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -4973,7 +5213,7 @@
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [75.0, 160.0, 10.0]
+					"value": [112.5, 160.0, 10.0]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -4986,6 +5226,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "b43701f9-9bd7-a4c1-d1d6-8af5f25fa252"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.0]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -5008,7 +5254,7 @@
 			"name": "안전 구역",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Room Area.prefab.json",
 			"transform": {
-				"position": [-600.0, -1280.0, -45.0],
+				"position": [-550.0, -1280.0, -104.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -5016,8 +5262,14 @@
 					"target": "4b622750-b860-42df-abb8-9c6894947ae9",
 					"targetName": "Room Area",
 					"component": "PrototypePlacementComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -320.46667]
+				}, {
+					"target": "4b622750-b860-42df-abb8-9c6894947ae9",
+					"targetName": "Room Area",
+					"component": "PrototypePlacementComponent",
 					"field": "halfExtents",
-					"value": [100.0, 150.0, 150.0]
+					"value": [150.0, 150.0, 209.0]
 				}, {
 					"target": "4b622750-b860-42df-abb8-9c6894947ae9",
 					"targetName": "Room Area",
@@ -5036,7 +5288,7 @@
 			"name": "안전 구역 floor",
 			"prefab": "Game/Content/Prefabs/Kit/Floor.prefab.json",
 			"transform": {
-				"position": [-600.0, -1280.0, -45.0],
+				"position": [-550.0, -1280.0, -104.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -5044,8 +5296,14 @@
 					"target": "9c0c1f95-6e6b-40f2-abdc-a20bf9a2b715",
 					"targetName": "Floor",
 					"component": "GroundContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -320.46667]
+				}, {
+					"target": "9c0c1f95-6e6b-40f2-abdc-a20bf9a2b715",
+					"targetName": "Floor",
+					"component": "GroundContentComponent",
 					"field": "halfExtents",
-					"value": [100.0, 10.0, 150.0]
+					"value": [150.0, 10.0, 209.0]
 				}, {
 					"target": "9c0c1f95-6e6b-40f2-abdc-a20bf9a2b715",
 					"targetName": "Floor",
@@ -5063,7 +5321,7 @@
 					"targetName": "Art (replaceable)",
 					"component": "TransformComponent",
 					"field": "scale",
-					"value": [2.0, 0.2, 3.0]
+					"value": [3.0, 0.2, 4.18]
 				}, {
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
@@ -5078,7 +5336,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [-500.0, -1280.0, -50.0],
+				"position": [-400.0, -1280.0, -110.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -5086,8 +5344,14 @@
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -322.0]
+				}, {
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [10.0, 160.0, 150.0]
+					"value": [15.0, 160.0, 210.0]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -5100,6 +5364,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "5d3dfc54-4bc5-9249-ce23-248541d7c351"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.4]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -5122,7 +5392,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [-512.5, -1280.0, -200.0],
+				"position": [-418.75, -1280.0, -320.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -5130,8 +5400,14 @@
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -322.0]
+				}, {
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [12.5, 160.0, 10.0]
+					"value": [18.75, 160.0, 14.0]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -5144,6 +5420,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "c04724a2-8940-0e90-7f95-5944ce8ce477"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.4]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -5166,7 +5448,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [-682.5, -1280.0, -200.0],
+				"position": [-673.75, -1280.0, -320.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -5174,8 +5456,14 @@
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -322.0]
+				}, {
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [17.5, 160.0, 10.0]
+					"value": [26.25, 160.0, 14.0]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -5188,6 +5476,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "ea23dc28-cb50-435d-05be-cc26212fdb26"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.4]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -5210,11 +5504,29 @@
 			"name": "인형창고 문",
 			"prefab": "Game/Content/Prefabs/Kit/Shutter.prefab.json",
 			"transform": {
-				"position": [-602.9664, -1280.0, 91.38619],
+				"position": [-554.4496, -1280.0, 87.66344],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -315.62347]
+				}, {
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "openOffset",
+					"value": [-105.000015, 0.0, -96.05932]
+				}, {
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "halfExtents",
+					"value": [105.000015, 150.0, 13.722759]
+				}, {
 					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
 					"targetName": "Shutter · 기능",
 					"component": "ShutterContentComponent",
@@ -5247,6 +5559,12 @@
 				}, {
 					"target": "f035795f-6185-4f72-bc4d-ea021c5173a5",
 					"targetName": "Art B1 readable prototype (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5000002, 1.0, 1.372276]
+				}, {
+					"target": "f035795f-6185-4f72-bc4d-ea021c5173a5",
+					"targetName": "Art B1 readable prototype (replaceable)",
 					"component": "StaticMeshComponent",
 					"field": "mesh",
 					"value": {
@@ -5258,11 +5576,29 @@
 			"name": "안전 구역 문",
 			"prefab": "Game/Content/Prefabs/Kit/Shutter.prefab.json",
 			"transform": {
-				"position": [-595.0, -1280.0, -200.0],
+				"position": [-542.5, -1280.0, -320.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -322.0]
+				}, {
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "openOffset",
+					"value": [-105.0, 0.0, -98.0]
+				}, {
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "halfExtents",
+					"value": [105.0, 150.0, 14.0]
+				}, {
 					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
 					"targetName": "Shutter · 기능",
 					"component": "ShutterContentComponent",
@@ -5295,6 +5631,12 @@
 				}, {
 					"target": "f035795f-6185-4f72-bc4d-ea021c5173a5",
 					"targetName": "Art B1 readable prototype (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.4]
+				}, {
+					"target": "f035795f-6185-4f72-bc4d-ea021c5173a5",
+					"targetName": "Art B1 readable prototype (replaceable)",
 					"component": "StaticMeshComponent",
 					"field": "mesh",
 					"value": {
@@ -5306,7 +5648,7 @@
 			"name": "라디오",
 			"prefab": "Game/Content/Prefabs/Kit/Lure.prefab.json",
 			"transform": {
-				"position": [-560.0, -1280.0, 615.0],
+				"position": [-30.0, -1280.0, 370.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -5398,7 +5740,7 @@
 			"name": "라디오",
 			"prefab": "Game/Content/Prefabs/Kit/Lure.prefab.json",
 			"transform": {
-				"position": [-560.0, -1280.0, 565.0],
+				"position": [-550.0, -1280.0, -103.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -5490,7 +5832,7 @@
 			"name": "라디오",
 			"prefab": "Game/Content/Prefabs/Kit/Lure.prefab.json",
 			"transform": {
-				"position": [-665.0, -1280.0, 225.0],
+				"position": [320.0, -1280.0, -478.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -5582,7 +5924,7 @@
 			"name": "지도",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Wall Map.prefab.json",
 			"transform": {
-				"position": [535.0, -1280.0, 625.0],
+				"position": [1152.5, -1280.0, 625.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -5598,7 +5940,7 @@
 			"name": "직원 안내수칙 벽보",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Notice Board.prefab.json",
 			"transform": {
-				"position": [-225.0, -1280.0, 180.0],
+				"position": [12.5, -1280.0, 180.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -5614,7 +5956,7 @@
 			"name": "소리 인형",
 			"prefab": "Game/Content/Prefabs/Kit/Lure.prefab.json",
 			"transform": {
-				"position": [127.5, -1280.0, 617.5],
+				"position": [541.25, -1280.0, 617.5],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -5694,7 +6036,7 @@
 			"name": "소리 인형",
 			"prefab": "Game/Content/Prefabs/Kit/Lure.prefab.json",
 			"transform": {
-				"position": [-467.5, -1280.0, 72.5],
+				"position": [-340.0, -1280.0, -78.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -5774,7 +6116,7 @@
 			"name": "소리 인형",
 			"prefab": "Game/Content/Prefabs/Kit/Lure.prefab.json",
 			"transform": {
-				"position": [162.5, -1280.0, 127.5],
+				"position": [590.0, -1280.0, 480.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -5854,7 +6196,7 @@
 			"name": "소리 인형",
 			"prefab": "Game/Content/Prefabs/Kit/Lure.prefab.json",
 			"transform": {
-				"position": [37.5, -1280.0, 427.5],
+				"position": [460.0, -1280.0, 440.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -5934,7 +6276,7 @@
 			"name": "소리 인형",
 			"prefab": "Game/Content/Prefabs/Kit/Lure.prefab.json",
 			"transform": {
-				"position": [162.5, -1280.0, 327.5],
+				"position": [500.0, -1280.0, -478.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -6014,7 +6356,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [-495.0, -1280.0, -725.0],
+				"position": [-392.5, -1280.0, -1055.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -6022,8 +6364,14 @@
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -322.0]
+				}, {
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [10.0, 160.0, 25.0]
+					"value": [15.0, 160.0, 35.0]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -6036,6 +6384,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "27a1ac9c-0937-df51-00d2-cdb2bc6c7519"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.4]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -6058,7 +6412,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [75.0, -1280.0, -720.0],
+				"position": [462.5, -1280.0, -1048.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -6066,8 +6420,14 @@
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -322.0]
+				}, {
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [575.0, 160.0, 10.0]
+					"value": [862.5, 160.0, 14.0]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -6080,6 +6440,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "e755f90a-6a31-e255-f81f-f9e5b2338a78"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.4]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -6102,7 +6468,7 @@
 			"name": "책상",
 			"prefab": "Game/Content/Prefabs/Kit/Hiding Spot.prefab.json",
 			"transform": {
-				"position": [390.0, -1280.0, 570.0],
+				"position": [935.0, -1280.0, 570.0],
 				"rotation": [0.0, 0.7071067, 0.0, 0.7071068],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -6216,7 +6582,7 @@
 			"name": "책상",
 			"prefab": "Game/Content/Prefabs/Kit/Hiding Spot.prefab.json",
 			"transform": {
-				"position": [290.0, -1280.0, -120.0],
+				"position": [785.0, -1280.0, -208.0],
 				"rotation": [0.0, 1.0, 0.0, 6.123234e-17],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -6330,7 +6696,7 @@
 			"name": "책상",
 			"prefab": "Game/Content/Prefabs/Kit/Hiding Spot.prefab.json",
 			"transform": {
-				"position": [-140.0, -1280.0, -110.0],
+				"position": [140.0, -1280.0, -194.0],
 				"rotation": [0.0, 0.7071067, 0.0, 0.7071068],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -6444,7 +6810,7 @@
 			"name": "책상",
 			"prefab": "Game/Content/Prefabs/Kit/Hiding Spot.prefab.json",
 			"transform": {
-				"position": [340.0, -1280.0, -580.0],
+				"position": [860.0, -1280.0, -852.0],
 				"rotation": [0.0, 1.0, 0.0, 6.123234e-17],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -6558,7 +6924,7 @@
 			"name": "책상",
 			"prefab": "Game/Content/Prefabs/Kit/Hiding Spot.prefab.json",
 			"transform": {
-				"position": [-10.0, -1280.0, -500.0],
+				"position": [335.0, -1280.0, -740.0],
 				"rotation": [0.0, -0.7071067, 0.0, 0.7071068],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -6672,7 +7038,7 @@
 			"name": "책상",
 			"prefab": "Game/Content/Prefabs/Kit/Hiding Spot.prefab.json",
 			"transform": {
-				"position": [-360.0, -1280.0, -120.0],
+				"position": [-190.0, -1280.0, -208.0],
 				"rotation": [0.0, 0.7071067, 0.0, 0.7071068],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -6816,7 +7182,7 @@
 			"name": "지도",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Wall Map.prefab.json",
 			"transform": {
-				"position": [-615.0, -1280.0, -525.0],
+				"position": [-572.5, -1280.0, -775.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -6846,7 +7212,7 @@
 			"name": "지도",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Wall Map.prefab.json",
 			"transform": {
-				"position": [-475.0, -1280.0, 375.0],
+				"position": [-362.5, -1280.0, 375.0],
 				"rotation": [0.0, 0.7071067, 0.0, 0.7071068],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -6906,7 +7272,7 @@
 			"name": "유리 타일",
 			"prefab": "Game/Content/Prefabs/Kit/Glass Tile.prefab.json",
 			"transform": {
-				"position": [-335.0, -1280.0, -455.0],
+				"position": [-152.5, -1280.0, -677.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -6922,7 +7288,7 @@
 			"name": "유리 타일",
 			"prefab": "Game/Content/Prefabs/Kit/Glass Tile.prefab.json",
 			"transform": {
-				"position": [-85.0, -1280.0, -55.0],
+				"position": [222.5, -1280.0, -117.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -6952,7 +7318,7 @@
 			"name": "유리 타일",
 			"prefab": "Game/Content/Prefabs/Kit/Glass Tile.prefab.json",
 			"transform": {
-				"position": [95.0, -1280.0, -595.0],
+				"position": [492.5, -1280.0, -873.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -6982,7 +7348,7 @@
 			"name": "유리 타일",
 			"prefab": "Game/Content/Prefabs/Kit/Glass Tile.prefab.json",
 			"transform": {
-				"position": [75.0, -1280.0, -315.0],
+				"position": [462.5, -1280.0, -481.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -7042,7 +7408,7 @@
 			"name": "유리 타일",
 			"prefab": "Game/Content/Prefabs/Kit/Glass Tile.prefab.json",
 			"transform": {
-				"position": [415.0, -1280.0, -455.0],
+				"position": [972.5, -1280.0, -677.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -7072,7 +7438,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [550.0, -1280.0, 650.0],
+				"position": [1175.0, -1280.0, 650.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -7081,7 +7447,7 @@
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [350.0, 160.0, 10.0]
+					"value": [525.0, 160.0, 10.0]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -7094,6 +7460,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "348a7b41-c9ac-af1f-0775-5042d460cfe9"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.0]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -7116,7 +7488,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [900.0, -1280.0, -250.0],
+				"position": [1700.0, -1280.0, -500.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -7124,8 +7496,14 @@
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -293.8889]
+				}, {
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [10.0, 160.0, 900.0]
+					"value": [15.0, 160.0, 1150.0]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -7138,6 +7516,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "ab16e419-2f9a-8f47-d41d-80b2d17a4e4a"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.2777778]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -7160,7 +7544,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [-700.0, -1280.0, -147.5],
+				"position": [-697.5, -1280.0, -317.5],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -7168,8 +7552,14 @@
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -294.89627]
+				}, {
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [10.0, 160.0, 602.5]
+					"value": [12.5, 160.0, 772.5]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -7182,6 +7572,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "0312cbed-91f3-1d93-6fd4-20cc15762b82"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.25, 1.0, 1.2821577]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -7204,7 +7600,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [-700.0, -1280.0, 627.5],
+				"position": [-697.5, -1280.0, 627.5],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -7213,7 +7609,7 @@
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [10.0, 160.0, 22.5]
+					"value": [12.5, 160.0, 22.5]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -7226,6 +7622,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "82913226-4617-fed3-7a74-8d98f8b05c34"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.25, 1.0, 1.0]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -7424,7 +7826,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [-700.0, -1280.0, 750.0],
+				"position": [-697.5, -1280.0, 750.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -7433,7 +7835,7 @@
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [10.0, 160.0, 100.0]
+					"value": [12.5, 160.0, 100.0]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -7446,6 +7848,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "7bdaa8d0-c974-6ec1-6c17-112bf6504913"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.25, 1.0, 1.0]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -7468,7 +7876,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [-175.0, -1280.0, 650.0],
+				"position": [87.5, -1280.0, 650.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -7477,7 +7885,7 @@
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [175.0, 160.0, 10.0]
+					"value": [262.5, 160.0, 10.0]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -7490,6 +7898,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "705ff85f-cf66-e468-9457-7b93f799f348"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.0]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -7512,7 +7926,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [-612.5, -1280.0, -500.0],
+				"position": [-568.75, -1280.0, -740.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -7520,8 +7934,14 @@
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -322.0]
+				}, {
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [87.5, 160.0, 10.0]
+					"value": [131.25, 160.0, 14.0]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -7534,6 +7954,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "6b536745-c5c4-0821-b636-948af06dfb43"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.4]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -7556,7 +7982,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [-402.5, -1280.0, -500.0],
+				"position": [-253.75, -1280.0, -740.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -7564,8 +7990,14 @@
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -322.0]
+				}, {
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [10.0, 160.0, 10.0]
+					"value": [15.0, 160.0, 14.0]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -7578,6 +8010,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "09d65481-ddab-81bb-2271-254c9f59065a"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.4]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -7600,7 +8038,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [-400.0, -1280.0, -537.5],
+				"position": [-250.0, -1280.0, -792.5],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -7608,8 +8046,14 @@
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -322.0]
+				}, {
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [10.0, 160.0, 37.5]
+					"value": [15.0, 160.0, 52.5]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -7622,6 +8066,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "27d601fe-5861-087b-13bf-351f19e0dcec"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.4]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -7644,7 +8094,7 @@
 			"name": "벽",
 			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
 			"transform": {
-				"position": [-400.0, -1280.0, -732.5],
+				"position": [-250.0, -1280.0, -1065.5],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -7652,8 +8102,14 @@
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -322.0]
+				}, {
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [10.0, 160.0, 17.5]
+					"value": [15.0, 160.0, 24.5]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -7666,6 +8122,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "ae1737a8-2104-7f61-7845-934067cae17a"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.4]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -7688,7 +8150,7 @@
 			"name": "컨베이어 제어판",
 			"prefab": "Game/Content/Prefabs/Kit/Wiring Puzzle.prefab.json",
 			"transform": {
-				"position": [-215.0, -1280.0, 580.0],
+				"position": [27.5, -1280.0, 580.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -7746,7 +8208,7 @@
 			"name": "지도",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Wall Map.prefab.json",
 			"transform": {
-				"position": [25.0, -1280.0, 325.0],
+				"position": [387.5, -1280.0, 325.0],
 				"rotation": [0.0, 0.7071067, 0.0, 0.7071068],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -7776,7 +8238,7 @@
 			"name": "제어판 사용법",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Notice Board.prefab.json",
 			"transform": {
-				"position": [-60.0, -1280.0, 135.0],
+				"position": [260.0, -1280.0, 135.0],
 				"rotation": [0.0, 0.7071067, 0.0, 0.7071068],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -7830,7 +8292,7 @@
 			"name": "안내문 · 연결부",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Notice Board.prefab.json",
 			"transform": {
-				"position": [240.0, -1280.0, -20.0],
+				"position": [710.0, -1280.0, -68.0],
 				"rotation": [0.0, 0.7071067, 0.0, 0.7071068],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -7884,7 +8346,7 @@
 			"name": "동력 발전기",
 			"prefab": "Game/Content/Prefabs/Kit/Generator Puzzle.prefab.json",
 			"transform": {
-				"position": [800.0, -1280.0, 360.0],
+				"position": [1550.0, -1280.0, 360.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -7936,7 +8398,7 @@
 			"name": "지도",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Wall Map.prefab.json",
 			"transform": {
-				"position": [785.0, -1280.0, 135.0],
+				"position": [1527.5, -1280.0, 135.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -7966,7 +8428,7 @@
 			"name": "경비실 문",
 			"prefab": "Game/Content/Prefabs/Kit/Shutter.prefab.json",
 			"transform": {
-				"position": [-400.0, -1280.0, -645.0],
+				"position": [-250.0, -1280.0, -943.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -7974,14 +8436,20 @@
 					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
 					"targetName": "Shutter · 기능",
 					"component": "ShutterContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -322.0]
+				}, {
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
 					"field": "openOffset",
-					"value": [70.0, 0.0, -70.0]
+					"value": [105.0, 0.0, -98.0]
 				}, {
 					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
 					"targetName": "Shutter · 기능",
 					"component": "ShutterContentComponent",
 					"field": "halfExtents",
-					"value": [10.0, 150.0, 70.0]
+					"value": [15.0, 150.0, 98.0]
 				}, {
 					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
 					"targetName": "Shutter · 기능",
@@ -8015,6 +8483,12 @@
 				}, {
 					"target": "f035795f-6185-4f72-bc4d-ea021c5173a5",
 					"targetName": "Art B1 readable prototype (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.4, 1.0, 1.5]
+				}, {
+					"target": "f035795f-6185-4f72-bc4d-ea021c5173a5",
+					"targetName": "Art B1 readable prototype (replaceable)",
 					"component": "StaticMeshComponent",
 					"field": "mesh",
 					"value": {
@@ -8026,7 +8500,7 @@
 			"name": "플레이어 전용 통로",
 			"prefab": "Game/Content/Prefabs/Kit/Crawl Passage.prefab.json",
 			"transform": {
-				"position": [-465.0, -1280.0, -500.0],
+				"position": [-347.5, -1280.0, -740.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -8035,19 +8509,19 @@
 					"targetName": "Crawl Passage · 기능",
 					"component": "PassageContentComponent",
 					"field": "entryPoint",
-					"value": [0.0, -150.0, -70.0]
+					"value": [0.0, -150.0, -98.0]
 				}, {
 					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
 					"targetName": "Crawl Passage · 기능",
 					"component": "PassageContentComponent",
 					"field": "exitPoint",
-					"value": [0.0, -150.0, 70.0]
+					"value": [0.0, -150.0, 98.0]
 				}, {
 					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
 					"targetName": "Crawl Passage · 기능",
 					"component": "PassageContentComponent",
 					"field": "halfExtents",
-					"value": [60.0, 150.0, 10.0]
+					"value": [90.0, 150.0, 14.0]
 				}, {
 					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
 					"targetName": "Crawl Passage · 기능",
@@ -8066,6 +8540,12 @@
 					"component": "TransformComponent",
 					"field": "rotationQuaternion",
 					"value": [0.0, 0.0, 0.0, 1.0]
+				}, {
+					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.4]
 				}, {
 					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
 					"targetName": "Art readable blockout (replaceable)",
@@ -8088,7 +8568,7 @@
 			"name": "경고문 · 큰 소음",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Notice Board.prefab.json",
 			"transform": {
-				"position": [680.0, -1280.0, 465.0],
+				"position": [1370.0, -1280.0, 465.0],
 				"rotation": [0.0, 0.7071067, 0.0, 0.7071068],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -8142,7 +8622,7 @@
 			"name": "상자 계단 · 상행 벨트 타기",
 			"prefab": "Game/Content/Prefabs/Kit/Conveyor.prefab.json",
 			"transform": {
-				"position": [-655.0, -1280.0, 505.0],
+				"position": [-632.5, -1280.0, 505.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -8258,7 +8738,7 @@
 			"name": "메인 홀",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Room Area.prefab.json",
 			"transform": {
-				"position": [100.0, -1280.0, -310.0],
+				"position": [500.0, -1280.0, -474.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -8266,8 +8746,14 @@
 					"target": "4b622750-b860-42df-abb8-9c6894947ae9",
 					"targetName": "Room Area",
 					"component": "PrototypePlacementComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -322.0]
+				}, {
+					"target": "4b622750-b860-42df-abb8-9c6894947ae9",
+					"targetName": "Room Area",
+					"component": "PrototypePlacementComponent",
 					"field": "halfExtents",
-					"value": [800.0, 150.0, 410.0]
+					"value": [1200.0, 150.0, 574.0]
 				}, {
 					"target": "4b622750-b860-42df-abb8-9c6894947ae9",
 					"targetName": "Room Area",
@@ -8286,7 +8772,7 @@
 			"name": "메인 홀 floor",
 			"prefab": "Game/Content/Prefabs/Kit/Floor.prefab.json",
 			"transform": {
-				"position": [100.0, -1280.0, -310.0],
+				"position": [500.0, -1280.0, -474.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -8294,8 +8780,14 @@
 					"target": "9c0c1f95-6e6b-40f2-abdc-a20bf9a2b715",
 					"targetName": "Floor",
 					"component": "GroundContentComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -322.0]
+				}, {
+					"target": "9c0c1f95-6e6b-40f2-abdc-a20bf9a2b715",
+					"targetName": "Floor",
+					"component": "GroundContentComponent",
 					"field": "halfExtents",
-					"value": [800.0, 10.0, 410.0]
+					"value": [1200.0, 10.0, 574.0]
 				}, {
 					"target": "9c0c1f95-6e6b-40f2-abdc-a20bf9a2b715",
 					"targetName": "Floor",
@@ -8313,7 +8805,7 @@
 					"targetName": "Art (replaceable)",
 					"component": "TransformComponent",
 					"field": "scale",
-					"value": [16.0, 0.2, 8.2]
+					"value": [24.0, 0.2, 11.48]
 				}, {
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
@@ -8482,7 +8974,7 @@
 			"name": "벨트 하차장",
 			"prefab": "Game/Content/Prefabs/Kit/Door.prefab.json",
 			"transform": {
-				"position": [-700.0, -1280.0, 530.0],
+				"position": [-697.5, -1280.0, 530.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -8515,7 +9007,7 @@
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "halfExtents",
-					"value": [10.0, 150.0, 75.0]
+					"value": [12.5, 150.0, 75.0]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
@@ -8545,7 +9037,7 @@
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "TransformComponent",
 					"field": "scale",
-					"value": [0.2, 3.0, 1.5]
+					"value": [0.25, 3.0, 1.5]
 				}, {
 					"target": "7107e57a-a622-4ebb-80ac-b3b2825eb8c1",
 					"targetName": "Art readable blockout (replaceable)",
@@ -9140,7 +9632,7 @@
 			"name": "붉은 비상등",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Red Warning Lamp.prefab.json",
 			"transform": {
-				"position": [-608.0, -1280.0, 632.0],
+				"position": [-562.0, -1280.0, 632.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -9156,7 +9648,7 @@
 			"name": "보안문 제어판",
 			"prefab": "Game/Content/Prefabs/Kit/Security Panel.prefab.json",
 			"transform": {
-				"position": [-35.0, -1280.0, 622.0],
+				"position": [297.5, -1280.0, 622.0],
 				"rotation": [0.0, -0.7071068, 0.0, 0.7071067],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -9266,7 +9758,7 @@
 			"name": "굵은 전선",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Thick Cable.prefab.json",
 			"transform": {
-				"position": [798.0, -1280.0, 179.0],
+				"position": [1547.0, -1280.0, 179.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -9282,7 +9774,7 @@
 			"name": "굵은 전선",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Thick Cable.prefab.json",
 			"transform": {
-				"position": [648.0, -1280.0, 142.0],
+				"position": [1322.0, -1280.0, 142.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -9336,7 +9828,7 @@
 			"name": "굵은 전선",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Thick Cable.prefab.json",
 			"transform": {
-				"position": [310.0, -1280.0, 142.0],
+				"position": [815.0, -1280.0, 142.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -9390,7 +9882,7 @@
 			"name": "연결부 (끊어진 전선 사이)",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Connector Slot.prefab.json",
 			"transform": {
-				"position": [450.0, -1280.0, 142.0],
+				"position": [1025.0, -1280.0, 142.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -9406,7 +9898,7 @@
 			"name": "커넥터",
 			"prefab": "Game/Content/Prefabs/Kit/Pickup.prefab.json",
 			"transform": {
-				"position": [652.0, -1280.0, 185.0],
+				"position": [1328.0, -1280.0, 185.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -9422,7 +9914,7 @@
 			"name": "라디오",
 			"prefab": "Game/Content/Prefabs/Kit/Lure.prefab.json",
 			"transform": {
-				"position": [80.0, -1280.0, 340.0],
+				"position": [530.0, -1280.0, 310.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -9508,7 +10000,7 @@
 			"name": "책상",
 			"prefab": "Game/Content/Prefabs/Kit/Hiding Spot.prefab.json",
 			"transform": {
-				"position": [800.0, -1280.0, -370.0],
+				"position": [1550.0, -1280.0, -558.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -9646,7 +10138,7 @@
 			"name": "망가진 진열대",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Broken Shelf.prefab.json",
 			"transform": {
-				"position": [157.5, -1280.0, 490.0],
+				"position": [586.25, -1280.0, 490.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -9662,7 +10154,7 @@
 			"name": "망가진 진열대",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Broken Shelf.prefab.json",
 			"transform": {
-				"position": [38.0, -1280.0, 207.5],
+				"position": [407.0, -1280.0, 207.5],
 				"rotation": [0.0, 0.7071067, 0.0, 0.7071068],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -9716,7 +10208,7 @@
 			"name": "망가진 진열대",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Broken Shelf.prefab.json",
 			"transform": {
-				"position": [162.5, -1280.0, 372.5],
+				"position": [593.75, -1280.0, 372.5],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -9770,7 +10262,7 @@
 			"name": "발전기 위 붉은 보안등",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Red Warning Lamp.prefab.json",
 			"transform": {
-				"position": [800.0, -1280.0, 524.0],
+				"position": [1550.0, -1280.0, 524.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -9822,7 +10314,7 @@
 			"name": "제어판 위 붉은 경고등",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Red Warning Lamp.prefab.json",
 			"transform": {
-				"position": [-215.0, -1280.0, 646.0],
+				"position": [27.5, -1280.0, 646.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -9874,7 +10366,7 @@
 			"name": "마스터 카드키 (빨강)",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Master Card Key.prefab.json",
 			"transform": {
-				"position": [-558.0, -1280.0, -604.0],
+				"position": [-487.0, -1280.0, -885.6],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -9890,7 +10382,7 @@
 			"name": "CCTV 모니터",
 			"prefab": "Game/Content/Prefabs/Level_B1F/CCTV Monitor.prefab.json",
 			"transform": {
-				"position": [-675.0, -1280.0, -675.0],
+				"position": [-662.5, -1280.0, -985.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -9906,7 +10398,7 @@
 			"name": "작업등",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Work Light.prefab.json",
 			"transform": {
-				"position": [-339.0, -1280.0, -211.0],
+				"position": [-158.5, -1280.0, -335.4],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -9922,7 +10414,7 @@
 			"name": "작업등",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Work Light.prefab.json",
 			"transform": {
-				"position": [161.0, -1280.0, -211.0],
+				"position": [591.5, -1280.0, -335.4],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -9944,7 +10436,7 @@
 			"name": "작업등",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Work Light.prefab.json",
 			"transform": {
-				"position": [611.0, -1280.0, -211.0],
+				"position": [1266.5, -1280.0, -335.4],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -9966,7 +10458,7 @@
 			"name": "작업등",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Work Light.prefab.json",
 			"transform": {
-				"position": [-339.0, -1280.0, -541.0],
+				"position": [-158.5, -1280.0, -797.39996],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -9988,7 +10480,7 @@
 			"name": "작업등",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Work Light.prefab.json",
 			"transform": {
-				"position": [161.0, -1280.0, -541.0],
+				"position": [591.5, -1280.0, -797.39996],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -10010,7 +10502,7 @@
 			"name": "작업등",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Work Light.prefab.json",
 			"transform": {
-				"position": [611.0, -1280.0, -541.0],
+				"position": [1266.5, -1280.0, -797.39996],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -10032,7 +10524,7 @@
 			"name": "TRG02_01",
 			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
 			"transform": {
-				"position": [-250.0, -1280.0, 350.0],
+				"position": [-25.0, -1280.0, 350.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [0.3, 0.3, 0.3]
 			},
@@ -10102,7 +10594,7 @@
 			"name": "TRG02_02",
 			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
 			"transform": {
-				"position": [-250.0, -1280.0, 350.0],
+				"position": [-25.0, -1280.0, 350.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [0.3, 0.3, 0.3]
 			},
@@ -10178,7 +10670,7 @@
 			"name": "TRG02_03",
 			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
 			"transform": {
-				"position": [-250.0, -1280.0, 350.0],
+				"position": [-25.0, -1280.0, 350.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [0.3, 0.3, 0.3]
 			},
@@ -10254,7 +10746,7 @@
 			"name": "TRG02_04",
 			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
 			"transform": {
-				"position": [-250.0, -1280.0, 350.0],
+				"position": [-25.0, -1280.0, 350.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [0.3, 0.3, 0.3]
 			},
@@ -10324,7 +10816,7 @@
 			"name": "TRG02_05",
 			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
 			"transform": {
-				"position": [-250.0, -1280.0, 350.0],
+				"position": [-25.0, -1280.0, 350.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [0.3, 0.3, 0.3]
 			},
@@ -10394,7 +10886,7 @@
 			"name": "TRG02_06",
 			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
 			"transform": {
-				"position": [-250.0, -1280.0, 350.0],
+				"position": [-25.0, -1280.0, 350.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [0.3, 0.3, 0.3]
 			},
@@ -10464,7 +10956,7 @@
 			"name": "TRG02_11",
 			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
 			"transform": {
-				"position": [-250.0, -1280.0, 350.0],
+				"position": [-25.0, -1280.0, 350.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [0.3, 0.3, 0.3]
 			},
@@ -10540,7 +11032,7 @@
 			"name": "TRG02_07",
 			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
 			"transform": {
-				"position": [-250.0, -1280.0, 350.0],
+				"position": [-25.0, -1280.0, 350.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [0.3, 0.3, 0.3]
 			},
@@ -10616,7 +11108,7 @@
 			"name": "TRG02_08",
 			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
 			"transform": {
-				"position": [-250.0, -1280.0, 350.0],
+				"position": [-25.0, -1280.0, 350.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [0.3, 0.3, 0.3]
 			},
@@ -10686,7 +11178,7 @@
 			"name": "TRG02_09",
 			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
 			"transform": {
-				"position": [-250.0, -1280.0, 350.0],
+				"position": [-25.0, -1280.0, 350.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [0.3, 0.3, 0.3]
 			},
@@ -10756,7 +11248,7 @@
 			"name": "TRG02_10",
 			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
 			"transform": {
-				"position": [-250.0, -1280.0, 350.0],
+				"position": [-25.0, -1280.0, 350.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [0.3, 0.3, 0.3]
 			},
@@ -10928,7 +11420,7 @@
 			"name": "b1.landing",
 			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
 			"transform": {
-				"position": [-605.0, -1280.0, 500.0],
+				"position": [-557.5, -1280.0, 500.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -10996,7 +11488,7 @@
 			"name": "b1.hall",
 			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
 			"transform": {
-				"position": [200.0, -1280.0, -200.0],
+				"position": [650.0, -1280.0, -320.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -12398,7 +12890,7 @@
 			"name": "facility.indicator",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Status Light.prefab.json",
 			"transform": {
-				"position": [800.0, -1140.0, 360.0],
+				"position": [1550.0, -1140.0, 360.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -12502,7 +12994,7 @@
 			"name": "Authored room light",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Room Light.prefab.json",
 			"transform": {
-				"position": [-600.0, -980.0, 450.0],
+				"position": [-550.0, -980.0, 450.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -12518,7 +13010,7 @@
 			"name": "Authored room light",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Room Light.prefab.json",
 			"transform": {
-				"position": [-250.0, -980.0, 350.0],
+				"position": [-25.0, -980.0, 350.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -12540,7 +13032,7 @@
 			"name": "Authored room light",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Room Light.prefab.json",
 			"transform": {
-				"position": [650.0, -980.0, 350.0],
+				"position": [1325.0, -980.0, 350.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -12562,7 +13054,7 @@
 			"name": "Authored room light",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Room Light.prefab.json",
 			"transform": {
-				"position": [200.0, -980.0, -200.0],
+				"position": [650.0, -980.0, -320.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -12584,7 +13076,7 @@
 			"name": "Authored room light",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Room Light.prefab.json",
 			"transform": {
-				"position": [-550.0, -980.0, -610.0],
+				"position": [-475.0, -980.0, -894.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -12607,7 +13099,7 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Shutter Door Frame.prefab.json",
 			"transform": {
-				"position": [-404.1478, -1131.0, 94.22646],
+				"position": [-256.22168, -1131.0, 89.071754],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -12615,8 +13107,20 @@
 					"target": "85bd2257-317a-4d5e-ad77-9920d6515697",
 					"targetName": "Shutter Door Frame · 기능",
 					"component": "PrototypePlacementComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -289.27914]
+				}, {
+					"target": "85bd2257-317a-4d5e-ad77-9920d6515697",
+					"targetName": "Shutter Door Frame · 기능",
+					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "5a936ccb-15f7-8097-5f00-f2b84944d1ed"
+				}, {
+					"target": "4c4786a3-7650-4f62-aa07-e518d48c2132",
+					"targetName": "Art B1 readable prototype (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.2577354]
 				}]
 		}, {
 			"id": "9588bc0c-597f-487a-a0a5-b84280844bec",
@@ -12624,11 +13128,17 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Shutter Door Frame.prefab.json",
 			"transform": {
-				"position": [675.0, -1131.0, 100.0],
+				"position": [1362.5, -1131.0, 96.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
+					"target": "85bd2257-317a-4d5e-ad77-9920d6515697",
+					"targetName": "Shutter Door Frame · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -276.0]
+				}, {
 					"target": "85bd2257-317a-4d5e-ad77-9920d6515697",
 					"targetName": "Shutter Door Frame · 기능",
 					"component": "PrototypePlacementComponent",
@@ -12640,6 +13150,12 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "c524f0aa-5763-5b0c-a8b3-6d2ca4e6b632"
+				}, {
+					"target": "4c4786a3-7650-4f62-aa07-e518d48c2132",
+					"targetName": "Art B1 readable prototype (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.2]
 				}, {
 					"target": "4c4786a3-7650-4f62-aa07-e518d48c2132",
 					"targetName": "Art B1 readable prototype (replaceable)",
@@ -12655,11 +13171,17 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Shutter Door Frame.prefab.json",
 			"transform": {
-				"position": [95.0, -1131.0, 100.0],
+				"position": [492.5, -1131.0, 96.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
+					"target": "85bd2257-317a-4d5e-ad77-9920d6515697",
+					"targetName": "Shutter Door Frame · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -276.0]
+				}, {
 					"target": "85bd2257-317a-4d5e-ad77-9920d6515697",
 					"targetName": "Shutter Door Frame · 기능",
 					"component": "PrototypePlacementComponent",
@@ -12671,6 +13193,12 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "9c5fe737-b03e-efe5-ee45-db343cfc4980"
+				}, {
+					"target": "4c4786a3-7650-4f62-aa07-e518d48c2132",
+					"targetName": "Art B1 readable prototype (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.2]
 				}, {
 					"target": "4c4786a3-7650-4f62-aa07-e518d48c2132",
 					"targetName": "Art B1 readable prototype (replaceable)",
@@ -12686,11 +13214,17 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Shutter Door Frame.prefab.json",
 			"transform": {
-				"position": [-602.9664, -1131.0, 91.38619],
+				"position": [-554.4496, -1131.0, 85.66343],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
+					"target": "85bd2257-317a-4d5e-ad77-9920d6515697",
+					"targetName": "Shutter Door Frame · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -295.81177]
+				}, {
 					"target": "85bd2257-317a-4d5e-ad77-9920d6515697",
 					"targetName": "Shutter Door Frame · 기능",
 					"component": "PrototypePlacementComponent",
@@ -12702,6 +13236,12 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "c888163f-5718-d236-742a-f57fcae039bc"
+				}, {
+					"target": "4c4786a3-7650-4f62-aa07-e518d48c2132",
+					"targetName": "Art B1 readable prototype (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5000002, 1.0, 1.286138]
 				}, {
 					"target": "4c4786a3-7650-4f62-aa07-e518d48c2132",
 					"targetName": "Art B1 readable prototype (replaceable)",
@@ -12717,11 +13257,17 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Shutter Door Frame.prefab.json",
 			"transform": {
-				"position": [-595.0, -1131.0, -200.0],
+				"position": [-542.5, -1131.0, -320.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
+					"target": "85bd2257-317a-4d5e-ad77-9920d6515697",
+					"targetName": "Shutter Door Frame · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -322.0]
+				}, {
 					"target": "85bd2257-317a-4d5e-ad77-9920d6515697",
 					"targetName": "Shutter Door Frame · 기능",
 					"component": "PrototypePlacementComponent",
@@ -12733,6 +13279,12 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "c449c629-3e11-c08e-074b-93292ff5ae46"
+				}, {
+					"target": "4c4786a3-7650-4f62-aa07-e518d48c2132",
+					"targetName": "Art B1 readable prototype (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.0, 1.4]
 				}, {
 					"target": "4c4786a3-7650-4f62-aa07-e518d48c2132",
 					"targetName": "Art B1 readable prototype (replaceable)",
@@ -12748,7 +13300,7 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/State Sign.prefab.json",
 			"transform": {
-				"position": [-215.0, -1166.0, 580.0],
+				"position": [27.5, -1166.0, 580.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -12765,7 +13317,7 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/State Sign.prefab.json",
 			"transform": {
-				"position": [-215.0, -1166.0, 580.0],
+				"position": [27.5, -1166.0, 580.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -12802,7 +13354,7 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/State Sign.prefab.json",
 			"transform": {
-				"position": [800.0, -1101.0, 480.0],
+				"position": [1550.0, -1101.0, 480.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -12833,7 +13385,7 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/State Sign.prefab.json",
 			"transform": {
-				"position": [800.0, -1101.0, 480.0],
+				"position": [1550.0, -1101.0, 480.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -12870,11 +13422,17 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Shutter Door Frame.prefab.json",
 			"transform": {
-				"position": [-400.0, -1131.0, -645.0],
+				"position": [-250.0, -1131.0, -943.0],
 				"rotation": [0.0, 0.7071067, 0.0, 0.7071068],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
+					"target": "85bd2257-317a-4d5e-ad77-9920d6515697",
+					"targetName": "Shutter Door Frame · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -345.0]
+				}, {
 					"target": "85bd2257-317a-4d5e-ad77-9920d6515697",
 					"targetName": "Shutter Door Frame · 기능",
 					"component": "PrototypePlacementComponent",
@@ -12886,6 +13444,12 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "5def28b9-934e-6d3c-fd0b-13c0ef37d29a"
+				}, {
+					"target": "4c4786a3-7650-4f62-aa07-e518d48c2132",
+					"targetName": "Art B1 readable prototype (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.4000001, 1.0, 1.5]
 				}, {
 					"target": "4c4786a3-7650-4f62-aa07-e518d48c2132",
 					"targetName": "Art B1 readable prototype (replaceable)",
@@ -12901,7 +13465,7 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/State Sign.prefab.json",
 			"transform": {
-				"position": [450.0, -1251.0, 142.0],
+				"position": [1025.0, -1251.0, 142.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -12938,7 +13502,7 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Room Name Sign.prefab.json",
 			"transform": {
-				"position": [-600.0, -1061.0, 605.0],
+				"position": [-550.0, -1061.0, 605.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -12955,7 +13519,7 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Room Name Sign.prefab.json",
 			"transform": {
-				"position": [-250.0, -1061.0, 605.0],
+				"position": [-25.0, -1061.0, 605.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -12986,7 +13550,7 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Room Name Sign.prefab.json",
 			"transform": {
-				"position": [100.0, -1061.0, 605.0],
+				"position": [500.0, -1061.0, 605.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -13017,7 +13581,7 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Room Name Sign.prefab.json",
 			"transform": {
-				"position": [550.0, -1061.0, 605.0],
+				"position": [1175.0, -1061.0, 605.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -13048,7 +13612,7 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Room Name Sign.prefab.json",
 			"transform": {
-				"position": [-550.0, -1081.0, -700.0],
+				"position": [-475.0, -1081.0, -1020.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -13079,7 +13643,7 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
 			"transform": {
-				"position": [0.0, -1280.0, 0.0],
+				"position": [350.0, -1280.0, -40.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -13108,11 +13672,17 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Industrial Perimeter Art.prefab.json",
 			"transform": {
-				"position": [0.0, -1280.0, 0.0],
+				"position": [408.74997, -1280.0, -242.50394],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [1.0, 1.0, 1.0]
+				"scale": [1.4371657, 1.0, 1.2787403]
 			},
 			"overrides": [{
+					"target": "0df661b3-2ec6-4329-afcf-31ed5f4ae32d",
+					"targetName": "Industrial Perimeter Art",
+					"component": "PrototypePlacementComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -294.11026]
+				}, {
 					"target": "0df661b3-2ec6-4329-afcf-31ed5f4ae32d",
 					"targetName": "Industrial Perimeter Art",
 					"component": "PrototypePlacementComponent",
@@ -13125,7 +13695,7 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Status Light.prefab.json",
 			"transform": {
-				"position": [-230.0, -1110.0, 170.0],
+				"position": [5.0, -1110.0, 170.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -13196,7 +13766,7 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Status Light.prefab.json",
 			"transform": {
-				"position": [800.0, -1060.0, 360.0],
+				"position": [1550.0, -1060.0, 360.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -13267,7 +13837,7 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Status Light.prefab.json",
 			"transform": {
-				"position": [-215.0, -1100.0, 580.0],
+				"position": [27.5, -1100.0, 580.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -13338,11 +13908,17 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Fire Shutter Art.prefab.json",
 			"transform": {
-				"position": [-404.1478, -1130.0, 94.22646],
+				"position": [-256.22168, -1130.0, 90.54239],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [1.0, 1.0, 1.0]
+				"scale": [1.5, 1.0, 1.2167106]
 			},
 			"overrides": [{
+					"target": "67334a8e-0040-45a1-b430-c39533e27eae",
+					"targetName": "Fire Shutter Art",
+					"component": "PrototypePlacementComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -279.84344]
+				}, {
 					"target": "67334a8e-0040-45a1-b430-c39533e27eae",
 					"targetName": "Fire Shutter Art",
 					"component": "PrototypePlacementComponent",
@@ -13355,11 +13931,17 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Fire Shutter Art.prefab.json",
 			"transform": {
-				"position": [675.0, -1130.0, 100.0],
+				"position": [1362.5, -1130.0, 97.918365],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [1.0, 1.0, 1.0]
+				"scale": [1.5, 1.0, 1.1224489]
 			},
 			"overrides": [{
+					"target": "67334a8e-0040-45a1-b430-c39533e27eae",
+					"targetName": "Fire Shutter Art",
+					"component": "PrototypePlacementComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -258.16324]
+				}, {
 					"target": "67334a8e-0040-45a1-b430-c39533e27eae",
 					"targetName": "Fire Shutter Art",
 					"component": "PrototypePlacementComponent",
@@ -13392,11 +13974,17 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Fire Shutter Art.prefab.json",
 			"transform": {
-				"position": [95.0, -1130.0, 100.0],
+				"position": [492.5, -1130.0, 97.918365],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [1.0, 1.0, 1.0]
+				"scale": [1.5, 1.0, 1.1224489]
 			},
 			"overrides": [{
+					"target": "67334a8e-0040-45a1-b430-c39533e27eae",
+					"targetName": "Fire Shutter Art",
+					"component": "PrototypePlacementComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -258.16324]
+				}, {
 					"target": "67334a8e-0040-45a1-b430-c39533e27eae",
 					"targetName": "Fire Shutter Art",
 					"component": "PrototypePlacementComponent",
@@ -13429,11 +14017,17 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Fire Shutter Art.prefab.json",
 			"transform": {
-				"position": [-602.9664, -1130.0, 91.38619],
+				"position": [-554.4496, -1130.0, 86.913795],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [1.0, 1.0, 1.0]
+				"scale": [1.5000002, 1.0, 1.2630824]
 			},
 			"overrides": [{
+					"target": "67334a8e-0040-45a1-b430-c39533e27eae",
+					"targetName": "Fire Shutter Art",
+					"component": "PrototypePlacementComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -290.50894]
+				}, {
 					"target": "67334a8e-0040-45a1-b430-c39533e27eae",
 					"targetName": "Fire Shutter Art",
 					"component": "PrototypePlacementComponent",
@@ -13466,11 +14060,17 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Fire Shutter Art.prefab.json",
 			"transform": {
-				"position": [-595.0, -1130.0, -200.0],
+				"position": [-542.5, -1130.0, -320.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [1.0, 1.0, 1.0]
+				"scale": [1.5, 1.0, 1.4000007]
 			},
 			"overrides": [{
+					"target": "67334a8e-0040-45a1-b430-c39533e27eae",
+					"targetName": "Fire Shutter Art",
+					"component": "PrototypePlacementComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -322.00015]
+				}, {
 					"target": "67334a8e-0040-45a1-b430-c39533e27eae",
 					"targetName": "Fire Shutter Art",
 					"component": "PrototypePlacementComponent",
@@ -13503,11 +14103,17 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Fire Shutter Art.prefab.json",
 			"transform": {
-				"position": [-400.0, -1130.0, -645.0],
+				"position": [-250.0, -1130.0, -943.0],
 				"rotation": [0.0, 0.70710677, 0.0, 0.70710677],
-				"scale": [1.0, 1.0, 1.0]
+				"scale": [1.3999994, 1.0, 1.5]
 			},
 			"overrides": [{
+					"target": "67334a8e-0040-45a1-b430-c39533e27eae",
+					"targetName": "Fire Shutter Art",
+					"component": "PrototypePlacementComponent",
+					"field": "exitPoint",
+					"value": [0.0, 0.0, -345.0]
+				}, {
 					"target": "67334a8e-0040-45a1-b430-c39533e27eae",
 					"targetName": "Fire Shutter Art",
 					"component": "PrototypePlacementComponent",
@@ -13540,7 +14146,7 @@
 			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Security Desk Art.prefab.json",
 			"transform": {
-				"position": [-558.0, -1240.0, -604.0],
+				"position": [-487.0, -1240.0, -885.6],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -13557,7 +14163,7 @@
 			"folder": "B1 Navigation",
 			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
 			"transform": {
-				"position": [-620.0, -1280.0, 250.0],
+				"position": [-580.0, -1280.0, 250.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -21351,6 +21957,14 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+					}
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "PrototypeTriggerVolumeComponent",
 					"field": "material",
 					"value": {
 						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
@@ -21405,6 +22019,14 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "PrototypeTriggerVolumeComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+					}
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -21549,6 +22171,14 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+					}
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "PrototypeTriggerVolumeComponent",
 					"field": "material",
 					"value": {
 						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
@@ -21609,6 +22239,14 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "PrototypeTriggerVolumeComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+					}
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -21829,6 +22467,14 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+					}
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "PrototypeTriggerVolumeComponent",
 					"field": "material",
 					"value": {
 						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
@@ -21895,6 +22541,14 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "PrototypeTriggerVolumeComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+					}
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -21969,6 +22623,14 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+					}
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "PrototypeTriggerVolumeComponent",
 					"field": "material",
 					"value": {
 						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
@@ -22023,6 +22685,14 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "PrototypeTriggerVolumeComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+					}
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -22087,6 +22757,14 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "PrototypeTriggerVolumeComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+					}
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -22303,6 +22981,14 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "PrototypeTriggerVolumeComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+					}
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -22853,6 +23539,14 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+					}
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "PrototypeTriggerVolumeComponent",
 					"field": "material",
 					"value": {
 						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
@@ -22913,6 +23607,14 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "PrototypeTriggerVolumeComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+					}
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -22983,6 +23685,14 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "PrototypeTriggerVolumeComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+					}
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -23948,5 +24658,141 @@
 					"target": "8ecb27c7-ed1c-49dc-a13d-c3b71dc5da35",
 					"targetName": "Point 2"
 				}]
+		}, {
+			"id": "d5e176d1-46d4-423f-924a-911df3aaf928",
+			"name": "B1 홀 천장",
+			"prefab": "Game/Content/Prefabs/Kit/Block.prefab.json",
+			"transform": {
+				"position": [500.0, -960.0, -474.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [0.0, 5.0, 0.0]
+				}, {
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "color",
+					"value": [0.16, 0.18, 0.2]
+				}, {
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "halfExtents",
+					"value": [1200.0, 5.0, 574.0]
+				}, {
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "collision",
+					"value": false
+				}, {
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "designID",
+					"value": "b1.hall.ceiling"
+				}, {
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [24.0, 0.1, 11.48]
+				}]
+		}, {
+			"id": "d13caee4-ebfc-43e5-8b1d-b440563a8ec3",
+			"name": "B1 조명 (넓힌 방)",
+			"prefab": "Game/Content/Prefabs/Kit/Lamp.prefab.json",
+			"transform": {
+				"position": [500.0, -980.0, 375.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "89aacf56-35e4-4d50-a912-31dfec6c69b4",
+			"name": "B1 조명 (넓힌 방)",
+			"prefab": "Game/Content/Prefabs/Kit/Lamp.prefab.json",
+			"transform": {
+				"position": [950.0, -980.0, 375.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "4f8a75f6-00c2-4d34-a846-b237f0725d63",
+			"name": "B1 조명 (넓힌 방)",
+			"prefab": "Game/Content/Prefabs/Kit/Lamp.prefab.json",
+			"transform": {
+				"position": [-550.0, -980.0, -103.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "1e71dfa0-11c8-4e58-a184-95167e9c8928",
+			"name": "B1 조명 (넓힌 방)",
+			"prefab": "Game/Content/Prefabs/Kit/Lamp.prefab.json",
+			"transform": {
+				"position": [-800.0, -980.0, 530.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "21126683-9101-4330-b8f9-02c22eefec4b",
+			"name": "B1 조명 (넓힌 방)",
+			"prefab": "Game/Content/Prefabs/Kit/Lamp.prefab.json",
+			"transform": {
+				"position": [-800.0, -980.0, 760.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "bac61cb3-97c7-45e4-9e27-ecf7490b27dd",
+			"name": "B1 조명 (넓힌 방)",
+			"prefab": "Game/Content/Prefabs/Kit/Lamp.prefab.json",
+			"transform": {
+				"position": [-325.0, -980.0, -390.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "86e14faa-d338-4798-8249-85e96a4b70fe",
+			"name": "B1 조명 (넓힌 방)",
+			"prefab": "Game/Content/Prefabs/Kit/Lamp.prefab.json",
+			"transform": {
+				"position": [-325.0, -980.0, -880.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "c11a2f7f-d8dc-44ea-ba40-3c47acb85c9a",
+			"name": "B1 조명 (넓힌 방)",
+			"prefab": "Game/Content/Prefabs/Kit/Lamp.prefab.json",
+			"transform": {
+				"position": [725.0, -980.0, -880.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "b0ce3fbe-4da2-40dc-8bd0-bc04245e4a47",
+			"name": "B1 조명 (넓힌 방)",
+			"prefab": "Game/Content/Prefabs/Kit/Lamp.prefab.json",
+			"transform": {
+				"position": [1325.0, -980.0, -320.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "dd032a78-cc13-427b-969d-98aa0aa187ee",
+			"name": "B1 조명 (넓힌 방)",
+			"prefab": "Game/Content/Prefabs/Kit/Lamp.prefab.json",
+			"transform": {
+				"position": [1325.0, -980.0, -880.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
 		}]
 }

@@ -28,8 +28,10 @@
 #include "Paths.h"
 #include "PlayerMoveComponent.h"
 #include "Prefab/Prefab.h"
+#include "PrototypeMapComponent.h"
 #include "ProximityLightComponent.h"
 #include "World.h"
+#include <unordered_set>
 #include <algorithm>
 #include <map>
 
@@ -917,10 +919,17 @@ bool BabyDollApplication::ApplyContentScene()
 					if (i.kind == ContentKind::PointLight) { Add<PointLightComponent>(*added); }
 					else { Add<SpotLightComponent>(*added); }
 				}
-				if (i.proximity && i.kind == ContentKind::PointLight)
+				if (i.proximity && (i.kind == ContentKind::PointLight || i.kind == ContentKind::SpotLight))
 				{
-					auto* p = added->GetComponent<ProximityLightComponent>();
-					if (!p) { p = Add<ProximityLightComponent>(*added); }
+					// The light may sit on a child (art lamp); the dimmer goes on that light's object.
+					ProximityLightComponent* p = nullptr;
+					GameObject* lightNode = nullptr;
+					for (GameObject* node : Tree(*added))
+					{
+						if (!p) { p = node->GetComponent<ProximityLightComponent>(); }
+						if (!lightNode && node->GetComponent<LightComponent>()) { lightNode = node; }
+					}
+					if (!p) { p = Add<ProximityLightComponent>(lightNode ? *lightNode : *added); }
 					lamps.push_back(p);
 					deletedLamps.push_back(false);
 				}
@@ -964,7 +973,7 @@ bool BabyDollApplication::ApplyContentScene()
 				{
 					Add<SpotLightComponent>(*added);
 				}
-				if (i.proximity && i.kind == ContentKind::PointLight)
+				if (i.proximity)
 				{
 					auto* p = Add<ProximityLightComponent>(*added);
 					lamps.push_back(p);
@@ -1007,6 +1016,7 @@ bool BabyDollApplication::ApplyContentScene()
 				characterStart = &item;
 		if (characterStart) { ApplyPlayerStartCharacter(*characterStart); }
 	}
+	CollectProximityLights();
 	ComposeContentGameplaySpace(e, space);
 	// Put the starts exactly on the floor (Play validation allows them within 25 cm).
 	if (const auto ground = space.GroundHeight(playerStart, playerStart.y)) { playerStart.y = *ground; }
@@ -1024,6 +1034,60 @@ bool BabyDollApplication::ApplyContentScene()
 	aiEnabled = monsterPlaced;
 	BuildContentGameplay();
 	return true;
+}
+
+void BabyDollApplication::CollectProximityLights()
+{
+	// Room Areas of this map, for lights set to "Room".
+	lampRooms.clear();
+	if (contentScene)
+	{
+		for (const ContentItem& item : contentScene->document.items)
+		{
+			if (item.role != "room" || !ContentPlacementEnabled(*contentScene, item)) { continue; }
+			ProximityLightRoom room;
+			if (!item.transform.ToMatrix().GetAffineInverse(room.toLocal)) { continue; }
+			room.halfExtents = item.halfExtents;
+			room.floorY = item.transform.position.y;
+			room.area = item.halfExtents.x * std::abs(item.transform.scale.x) * item.halfExtents.z * std::abs(item.transform.scale.z);
+			lampRooms.push_back(room);
+		}
+	}
+	// Lights the map placed without a content placement (art lights, Kit/Lamp):
+	// the component alone is enough. Placement-owned lights were added above.
+	std::unordered_set<const ProximityLightComponent*> known(lamps.begin(), lamps.end());
+	for (const auto& owned : world->GetGameObjects())
+	{
+		GameObject* object = owned.get();
+		if (!object || object->IsPendingDestroy()) { continue; }
+		auto* lamp = object->GetComponent<ProximityLightComponent>();
+		if (!lamp || known.contains(lamp)) { continue; }
+		bool placementOwned = false;
+		for (const GameObject* node = object; node && !placementOwned; node = node->GetParent())
+		{
+			placementOwned = node->GetComponent<PrototypePlacementComponent>() != nullptr;
+		}
+		if (placementOwned) { continue; }
+		lamps.push_back(lamp);
+		deletedLamps.push_back(false);
+		known.insert(lamp);
+	}
+	for (std::size_t index = 0; index < lamps.size(); ++index)
+	{
+		ProximityLightComponent* lamp = lamps[index];
+		if (!lamp || !lamp->GetGameObject() || (index < deletedLamps.size() && deletedLamps[index])) { continue; }
+		if (!lamp->HasVisual()) { lamp->BindArtVisual(); }
+		const Vector3 position = lamp->GetGameObject()->GetComponent<TransformComponent>()->GetWorldPosition();
+		lamp->SetRoom(FindProximityLightRoom(lampRooms, position));
+	}
+	std::size_t roomed = 0, roomMode = 0;
+	for (const ProximityLightComponent* lamp : lamps)
+	{
+		if (lamp && lamp->GetRoom() >= 0) { ++roomed; }
+		if (lamp && lamp->GetModeEnum() == ProximityLightMode::Room) { ++roomMode; }
+	}
+	Log::Write(LogLevel::Info, "Lamps", std::to_string(lamps.size()) + " Stitch-dimmed lights (" + std::to_string(roomMode) + " by room), "
+		+ std::to_string(lampRooms.size()) + " Room Areas, " + std::to_string(roomed) + " lights inside a room");
 }
 
 bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePlayer) const

@@ -27,6 +27,8 @@
 #include "Component/ComponentTypeRegistry.h"
 #include "Component/EngineComponentTypes.h"
 #include "Component/PointLightComponent.h"
+#include "Component/SpotLightComponent.h"
+#include "Prefab/Prefab.h"
 #include "Component/RigidBodyComponent.h"
 #include "Component/TransformComponent.h"
 #include "GameObject.h"
@@ -527,6 +529,90 @@ namespace PrototypeTests
 				"checkpoint lamp reset immediately restores both outputs");
 			original.DestroyGameObject(lens);
 			original.DestroyPendingGameObjects();
+			{
+				// Spot lights dim too; the dimmer drives any LightComponent on its object.
+				World spotWorld;
+				GameObject* spotObject = spotWorld.CreateGameObject("Proximity spot", {});
+				auto* spot = static_cast<SpotLightComponent*>(spotObject->AddComponent(std::make_unique<SpotLightComponent>()));
+				auto* spotLamp = static_cast<ProximityLightComponent*>(spotObject->AddComponent(std::make_unique<ProximityLightComponent>()));
+				check(spotLamp->SetBaseIntensity(2.0f) && spotLamp->SetFlickerTime(0.2f), "spot lamp tuning accepted");
+				spotLamp->Step({}, 0.3f, true);
+				check(spotLamp->IsDark() && spot->GetIntensity() == 0.0f, "spot light goes dark near Stitch");
+				spotLamp->Step({ 3000.0f, 0.0f, 0.0f }, 0.0f, true);
+				check(spot->GetIntensity() == 2.0f, "spot light relights when Stitch leaves");
+
+				// Room mode: two rooms side by side on one floor, a third directly above.
+				auto room = [](Vector3 center, Vector3 half)
+				{
+					ProximityLightRoom r;
+					Transform t; t.position = center;
+					t.ToMatrix().GetAffineInverse(r.toLocal);
+					r.halfExtents = half; r.floorY = center.y; r.area = half.x * half.z;
+					return r;
+				};
+				const std::vector<ProximityLightRoom> rooms{ room({ 0, 0, 0 }, { 300, 150, 300 }), room({ 700, 0, 0 }, { 300, 150, 300 }),
+					room({ 0, 640, 0 }, { 300, 150, 300 }), room({ 0, 0, 0 }, { 100, 150, 100 }) };
+				check(FindProximityLightRoom(rooms, { 200, 300, 0 }) == 0, "a ceiling light belongs to the room below it");
+				check(FindProximityLightRoom(rooms, { 700, 10, 0 }) == 1, "Stitch on the floor belongs to its room");
+				check(FindProximityLightRoom(rooms, { 0, 700, 0 }) == 2, "the upper floor's room wins above its own floor");
+				check(FindProximityLightRoom(rooms, { 50, 20, 50 }) == 3, "the smaller nested room wins");
+				check(FindProximityLightRoom(rooms, { 2000, 0, 0 }) == -1, "outside every room is no room");
+
+				GameObject* roomObject = spotWorld.CreateGameObject("Room lamp", {});
+				roomObject->GetComponent<TransformComponent>()->SetPosition({ 250, 300, 0 });
+				roomObject->AddComponent(std::make_unique<PointLightComponent>());
+				auto* roomLamp = static_cast<ProximityLightComponent*>(roomObject->AddComponent(std::make_unique<ProximityLightComponent>()));
+				check(roomLamp->SetMode(1) && !roomLamp->SetMode(2) && roomLamp->GetModeEnum() == ProximityLightMode::Room, "lamp mode accepts Radius and Room only");
+				roomLamp->SetBaseIntensity(1.0f); roomLamp->SetFlickerTime(0.1f); roomLamp->SetDarkRadius(5000.0f);
+				roomLamp->SetRoom(FindProximityLightRoom(rooms, { 250, 300, 0 }));
+				const Vector3 nextRoom{ 500, 10, 0 };
+				roomLamp->Step(nextRoom, 0.5f, true, {}, FindProximityLightRoom(rooms, nextRoom));
+				check(!roomLamp->IsDark(), "Room mode: Stitch in the next room (inside the radius) leaves the light on");
+				const Vector3 sameRoom{ -250, 10, -250 };
+				roomLamp->Step(sameRoom, 0.5f, true, {}, FindProximityLightRoom(rooms, sameRoom));
+				check(roomLamp->IsDark(), "Room mode: Stitch anywhere in the light's room turns it off");
+				roomLamp->SetMode(0);
+				roomLamp->Reset();
+				roomLamp->Step(nextRoom, 0.5f, true, {}, FindProximityLightRoom(rooms, nextRoom));
+				check(roomLamp->IsDark(), "Radius mode: the same position in the next room turns it off");
+				roomLamp->SetMode(1);
+				roomLamp->SetRoom(-1);
+				roomLamp->Reset();
+				roomLamp->Step(nextRoom, 0.5f, true, {}, 1);
+				check(roomLamp->IsDark(), "Room mode outside every room falls back to the radius");
+
+				// Art mesh: the lamp's own meshes swap to Off Material while dark and back to the art's material.
+				GameObject* artLamp = spotWorld.CreateGameObject("Art lamp", {});
+				artLamp->AddComponent(std::make_unique<PointLightComponent>());
+				auto* artDimmer = static_cast<ProximityLightComponent*>(artLamp->AddComponent(std::make_unique<ProximityLightComponent>()));
+				GameObject* shade = spotWorld.CreateGameObject("Art shade", {});
+				shade->SetParent(artLamp);
+				auto* shadeMesh = static_cast<StaticMeshComponent*>(shade->AddComponent(std::make_unique<StaticMeshComponent>()));
+				const auto artMaterial = std::make_shared<const Material>("Art glow", "", MaterialParameters{});
+				const auto offArt = std::make_shared<const Material>("Art off", "", MaterialParameters{});
+				shadeMesh->SetMaterial(artMaterial);
+				artDimmer->SetOffMaterial(offArt);
+				artDimmer->SetBaseIntensity(1.0f); artDimmer->SetFlickerTime(0.1f);
+				check(artDimmer->BindArtVisual() == 1 && shadeMesh->GetMaterial() == artMaterial, "art lamp binds its child mesh and keeps the art material lit");
+				artDimmer->Step({}, 0.5f, true);
+				check(shadeMesh->GetMaterial() == offArt, "art lamp mesh switches to Off Material when dark");
+				artDimmer->Step({ 9000, 0, 0 }, 0.0f, true);
+				check(shadeMesh->GetMaterial() == artMaterial, "art lamp mesh returns to its own material");
+				GameObject* parentMesh = spotWorld.CreateGameObject("Lamp body (art)", {});
+				auto* bodyMesh = static_cast<StaticMeshComponent*>(parentMesh->AddComponent(std::make_unique<StaticMeshComponent>()));
+				GameObject* childLight = spotWorld.CreateGameObject("Bulb", {});
+				childLight->SetParent(parentMesh);
+				childLight->AddComponent(std::make_unique<PointLightComponent>());
+				auto* bulb = static_cast<ProximityLightComponent*>(childLight->AddComponent(std::make_unique<ProximityLightComponent>()));
+				bulb->SetOffMaterial(offArt); bulb->SetFlickerTime(0.1f);
+				check(bulb->BindArtVisual() == 1, "a light placed under an art mesh binds that parent mesh");
+				bulb->Step({}, 0.5f, true);
+				check(bodyMesh->GetMaterial() == offArt, "the parent art mesh darkens with its light");
+				bulb->Reset();
+				bulb->SetSwitchArt(false);
+				check(bulb->BindArtVisual() == 0 && !bulb->HasVisual() && bodyMesh->GetMaterial() == nullptr, "Switch Art Mesh off leaves the art alone");
+
+			}
 			lamp->Step({}, 0.05f, true);
 			check(!lamp->IsDark(), "removed lamp meshes do not leave dangling component pointers");
 		}

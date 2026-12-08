@@ -1,30 +1,6 @@
 {
 	"rootObject": "17a3fc5b-05d3-4ea2-958d-c9ef5a24ea9d",
 	"objects": [{
-			"id": "61775c0c-4f88-420d-b839-5251aad134fe",
-			"name": "Map ambient lighting",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "GameRigComponent",
-					"fields": {
-						"role": "ambient"
-					}
-				}, {
-					"type": "SkyLightComponent",
-					"fields": {
-						"sourceType": 1,
-						"color": [1.0, 1.0, 1.0],
-						"intensity": 0.18,
-						"enabled": true
-					}
-				}]
-		}, {
 			"id": "be2dcc28-3e76-4b41-9e8a-2b05fb4c9918",
 			"name": "SCISSORMAN",
 			"children": ["670073a1-3728-4a26-9e8f-034efc3ae4aa", "f3690a05-e768-4090-a315-38b76f583c75"],
@@ -1761,7 +1737,7 @@
 		}, {
 			"id": "17a3fc5b-05d3-4ea2-958d-c9ef5a24ea9d",
 			"name": "BabyDoll Game",
-			"children": ["5536bee7-1fb6-47cb-bcbd-d46b7764b608", "61775c0c-4f88-420d-b839-5251aad134fe", "be2dcc28-3e76-4b41-9e8a-2b05fb4c9918", "d28394e4-3bcf-4160-b586-d17b5a8e2a5a", "b900f3bc-0aac-49e5-95b0-9133f863df7d", "5c6a8246-9551-4a9a-b7e5-fa91045817df", "fad75574-c56a-49fe-9140-7aa3dadbbf00", "3da98c1e-b151-4319-8e48-d216ffcd60c9", "e9879285-3c08-4296-bfe0-1e8a1691bede"],
+			"children": ["5536bee7-1fb6-47cb-bcbd-d46b7764b608", "be2dcc28-3e76-4b41-9e8a-2b05fb4c9918", "d28394e4-3bcf-4160-b586-d17b5a8e2a5a", "b900f3bc-0aac-49e5-95b0-9133f863df7d", "5c6a8246-9551-4a9a-b7e5-fa91045817df", "fad75574-c56a-49fe-9140-7aa3dadbbf00", "3da98c1e-b151-4319-8e48-d216ffcd60c9", "e9879285-3c08-4296-bfe0-1e8a1691bede"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -1797,8 +1773,6 @@
 						"runningCameraDistance": 280.0,
 						"radioApproachSpeed": 400.0,
 						"spaceScale1": 1.35,
-						"readableAmbient": 0.18,
-						"readableFill": 0.1,
 						"interactionFacingAngle": 45.0,
 						"catchDistance2": 70.0,
 						"generatorShutterBreakSeconds": 3.2,

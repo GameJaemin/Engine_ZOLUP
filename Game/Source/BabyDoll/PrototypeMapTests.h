@@ -3,7 +3,10 @@
 #include "BabyDollV4.h"
 #include "CheckpointIO.h"
 #include "CheckpointWriter.h"
+#include "AssetManager.h"
 #include "Component/CameraComponent.h"
+#include "Component/PointLightComponent.h"
+#include "Prefab/Prefab.h"
 #include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
 #include "EditorSelection.h"
@@ -17,6 +20,7 @@
 #include "EditorViewport.h"
 #include "EditorVisibility.h"
 #include "ProximityLightComponent.h"
+#include "SoundAuthoring.h"
 #include "RearCameraComponent.h"
 #include "Scene/LevelLoader.h"
 #include "Scene/SceneSnapshot.h"
@@ -55,6 +59,58 @@ struct PrototypeMapTests final : IApplication
 		{
 			throw std::runtime_error(message);
 		}
+	}
+	// Editor sound display: icon + rings on Map_Prototype and the sound kits,
+	// built in an edit World; saving and reloading keeps the map valid.
+	static void CheckSoundDisplay()
+	{
+		std::filesystem::path mapPath, savedPath;
+		Check(Paths::GetAbsolutePath("Game/Content/Maps/Map_Prototype.level.json", mapPath)
+			&& Paths::GetAbsolutePath("Intermediate/SoundDisplayTest.level.json", savedPath), "sound display paths");
+		World edit;
+		Check(LoadLevel(mapPath, edit).has_value(), "Map_Prototype loads in an edit World");
+		const auto ambientPrefab = AssetManager::Get().LoadPrefab("Game/Content/Prefabs/Kit/Ambient Sound.prefab.json");
+		const auto breakablePrefab = AssetManager::Get().LoadPrefab("Game/Content/Prefabs/Kit/Breakable.prefab.json");
+		Check(ambientPrefab && breakablePrefab, "sound kits load");
+		GameObject* ambient = InstantiatePrefab(edit, *ambientPrefab, {});
+		GameObject* breakable = InstantiatePrefab(edit, *breakablePrefab, {});
+		Check(ambient && breakable, "sound kits placed");
+		SoundAuthoring::RefreshAll();
+		auto rowObject = [&](const char* sfx) -> GameObject*
+		{
+			for (const auto& o : edit.GetGameObjects())
+				if (const auto* row = o->GetComponent<ObjectSoundEventComponent>(); row && row->sfxID == sfx) { return o.get(); }
+			return nullptr;
+		};
+		GameObject* radio = rowObject("radio_static");
+		Check(radio && radio->GetComponent<SoundIconMarkerComponent>(), "radio sound row gets the editor speaker icon");
+		const auto* radioBlue = radio ? radio->GetComponent<SoundAudibleRingComponent>() : nullptr;
+		Check(radioBlue && radioBlue->GetStaticMesh() && std::abs(radioBlue->shownRadius - 2200.0f) < 1.0f, "radio shows its 22 m audible ring");
+		const auto* radioRed = radio ? radio->GetComponent<SoundHearingRingComponent>() : nullptr;
+		Check(!radioRed || !radioRed->GetStaticMesh(), "radio (Stitch: Ignore) has no hearing ring");
+		GameObject* pot = rowObject("pot_break");
+		const SoundHearingRingComponent* potRed = pot ? pot->GetComponent<SoundHearingRingComponent>() : nullptr;
+		Check(potRed && potRed->GetStaticMesh() && std::abs(potRed->shownRadius - 1100.0f) < 1.0f, "breakable shows the 11 m Stitch hearing ring");
+		const auto* ambientBlue = ambient->GetComponent<SoundAudibleRingComponent>();
+		Check(ambient->GetComponent<SoundIconMarkerComponent>() && ambientBlue && ambientBlue->GetStaticMesh(), "Ambient Sound shows icon and audible ring");
+		auto* row = pot ? pot->GetComponent<ObjectSoundEventComponent>() : nullptr;
+		if (row) { row->radius = 600.0f; }
+		SoundAuthoring::RefreshAll();
+		potRed = pot ? pot->GetComponent<SoundHearingRingComponent>() : nullptr;
+		Check(potRed && std::abs(potRed->shownRadius - 600.0f) < 1.0f, "ring follows an edited radius");
+		if (auto* icon = pot ? pot->GetComponent<SoundIconMarkerComponent>() : nullptr) { icon->showRings = false; }
+		SoundAuthoring::RefreshAll();
+		Check(pot && !pot->GetComponent<SoundHearingRingComponent>(), "per-object ring toggle hides the rings");
+		SoundAuthoring::HideRings();
+		Check(SoundAuthoring::rings.empty() && radio && !radio->GetComponent<SoundAudibleRingComponent>(), "rings are gone before anything saves");
+		Check(SaveLevel(savedPath, edit), "map with sound display saves");
+		World reloaded;
+		Check(LoadLevel(savedPath, reloaded).has_value(), "map with sound display reloads");
+		std::size_t icons = 0;
+		for (const auto& o : reloaded.GetGameObjects()) { if (o->GetComponent<SoundIconMarkerComponent>()) { ++icons; } }
+		Check(icons >= 4, "icons survive save and reload");
+		std::error_code ignored;
+		std::filesystem::remove(savedPath, ignored);
 	}
 	bool OnInitialize(Engine &e) override
 	{
@@ -148,6 +204,23 @@ struct PrototypeMapTests final : IApplication
 			Check(app.world.get() == play->GetWorld(), "simulation uses editor-owned Play World");
 			Check((app.player->GetPosition() - Vector3{50, 0, -1100}).Length() < .01f, "saved native player Transform controls spawn");
 			Check(app.tables.size() == 2 && app.lamps.size() >= 10 && app.physicsProps.GetCount() == 3, "hiding tables proximity lamps and Jolt props");
+			{
+				std::size_t roomed = 0;
+				for (const ProximityLightComponent* lamp : app.lamps) { if (lamp && lamp->GetRoom() >= 0) { ++roomed; } }
+				std::printf("[lamps] %zu lamps, %zu Room Areas, %zu lamps inside a room\n", app.lamps.size(), app.lampRooms.size(), roomed);
+				// Kit/Lamp prefab: a light, the dimmer and a replaceable art mesh.
+				if (const auto lampPrefab = AssetManager::Get().LoadPrefab("Game/Content/Prefabs/Kit/Lamp.prefab.json"))
+				{
+					World lampWorld;
+					GameObject* placed = InstantiatePrefab(lampWorld, *lampPrefab, {});
+					ProximityLightComponent* kitLamp = placed ? placed->GetComponent<ProximityLightComponent>() : nullptr;
+					Check(kitLamp && placed->GetComponent<PointLightComponent>() && kitLamp->GetOffMaterial() && kitLamp->GetSwitchArt(),
+						"Kit/Lamp root has a point light and the dimmer with an Off Material");
+					Check(kitLamp && kitLamp->BindArtVisual() == 1, "Kit/Lamp art mesh is bound");
+				}
+				else { Check(false, "Kit/Lamp prefab loads"); }
+				CheckSoundDisplay();
+			}
 			Check(std::abs(app.layout.keyPosition.y) < .001f, "runtime key interaction height matches native placement");
 			Check(app.traversal->links.size() == (app.config.v4Rules ? 1 : 3), "ladder crawl and hanging routes");
 			Check(app.contentScene->gameplay.size() >= 6, "evacuation maps and sound object behaviors");

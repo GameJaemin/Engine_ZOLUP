@@ -472,7 +472,9 @@ void BabyDollApplication::PresentPlayerCharacter(float deltaTime, float speed)
 	const bool previousLocomotion = playerAnimationRole == "walk" || playerAnimationRole == "jog" || playerAnimationRole == "run";
 	playerAnimator->Play(playerCharacter.Clip(role), 0.15f, loop, locomotion && previousLocomotion, !loop && role != playerAnimationRole);
 	playerAnimationRole = role;
-	playerAnimator->Step(deltaTime);
+	// 기어가기 통로 안에서는 실제로 움직일 때만 크롤 동작을 진행하고, 멈추면 현재 포즈로 멈춘다.
+	const float playbackRate = role == "crawl" && speed < 5.0f ? 0.0f : 1.0f;
+	playerAnimator->Step(deltaTime, playbackRate);
 	Vector3 worldAnchor;
 	Matrix4x4 inverse;
 	if (!playerCharacter.anchorNode.empty() && playerAnimator->TryGetNodeWorldPosition(playerCharacter.anchorNode, worldAnchor)
@@ -611,15 +613,7 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 		tableVisuals.clear();
 		deletedTables.clear();
 		doorEnabled = brassKeyEnabled = silverKeyEnabled = exitGoalEnabled = false;
-		bool created = false, attached = false;
-		GameObject* ambient = GameRig::FindOrCreate(*world, "ambient", "Map ambient lighting", created);
-		if (!ambient) { return false; }
-		sceneAmbient = GameRig::Ensure<SkyLightComponent>(*ambient, attached);
-		if (created || attached)
-		{
-			sceneAmbient->SetSourceType(SkyLightSourceType::Color);
-			sceneAmbient->SetIntensity(config.ambientIntensity);
-		}
+		// 맵 조명은 맵에 배치한 조명이 그대로 결정한다. 게임은 환경광을 만들거나 세기를 덮어쓰지 않는다.
 	}
 	else
 	{
@@ -883,7 +877,17 @@ void BabyDollApplication::RestoreCheckpoint()
 	ApplyProgressVisuals();
 	if (v4) { RestoreV4Checkpoint(); }
 	// v4 rules keep Stitch where he is after a death; older rules restart him from the saved spot.
-	const Vector3 monsterKept = config.v4Rules ? brain->GetPosition() : checkpoint.monsterPosition;
+	Vector3 monsterKept = config.v4Rules ? brain->GetPosition() : checkpoint.monsterPosition;
+	// A death on another floor than the respawn (e.g. up the ascending belt)
+	// rolls the scenario back before that climb. Keeping Stitch up there left him
+	// in view until the replayed belt script snapped him back onto the belt, so
+	// he restarts where he was when the checkpoint was saved.
+	if (config.v4Rules && levelScenario && std::abs(monsterKept.y - checkpoint.playerPosition.y) > 300.0f &&
+		std::abs(checkpoint.monsterPosition.y - checkpoint.playerPosition.y) <= 300.0f)
+	{
+		monsterKept = checkpoint.monsterPosition;
+		brain->Reset(monsterKept);
+	}
 	Vector3 monsterRestart = checkpoint.monsterPosition;
 	if(levelScenario&&!checkpoint.scenarioState.empty()){int sectionDeaths=levelScenario->sectionDeaths;levelScenario->Decode(checkpoint.scenarioState);levelScenario->sectionDeaths=sectionDeaths;levelScenario->assist=sectionDeaths>=int(levelScenario->Tune("assistDeaths",5));
 		const Vector3 freed=FreeStrandedShutters(monsterKept);
@@ -1319,7 +1323,11 @@ void BabyDollApplication::Present(float deltaTime)
 			lampCreature = owner != nullptr;
 			if (owner) { lampMonster = owner->GetPosition(); }
 		}
-		if (!((v4 || levelScenario) && OnlineGuest() && online->hasRemoteCamera)) { lamp->Step(lampMonster, paused ? 0.0f : deltaTime, lightsEnabled && !inspect && lampCreature, config); }
+		if (!((v4 || levelScenario) && OnlineGuest() && online->hasRemoteCamera))
+		{
+			const int monsterRoom = lamp->GetModeEnum() == ProximityLightMode::Room && lamp->GetRoom() >= 0 ? FindProximityLightRoom(lampRooms, lampMonster) : -1;
+			lamp->Step(lampMonster, paused ? 0.0f : deltaTime, lightsEnabled && !inspect && lampCreature, config, monsterRoom);
+		}
 		const Vector3 source = lamp->GetGameObject()->GetComponent<TransformComponent>()->GetWorldTransform().position;
 		const bool audible = !paused && !inspect && captured && progress.stage != EscapeStage::Cleared;
 		const float gain = CalculateLampNoiseGain(lamp->GetOutputIntensity(), lamp->GetBaseIntensity(), source, playerPosition, audible);
@@ -1659,6 +1667,7 @@ void BabyDollApplication::OnShutdown() noexcept
 	monsterFrontFill = nullptr;
 	playerFillLight = nullptr;
 	lamps.clear();
+	lampRooms.clear();
 	sceneAmbient=nullptr; sceneFill=nullptr; reviewRoofs.clear();
 	player = nullptr;
 	heart = nullptr;

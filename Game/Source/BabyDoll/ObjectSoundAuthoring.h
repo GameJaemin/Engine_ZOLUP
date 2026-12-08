@@ -2,6 +2,7 @@
 #include "Component/ComponentTypeRegistry.h"
 #include "GameObject.h"
 #include "ObjectSoundComponent.h"
+#include "SoundAuthoringSources.h"
 #include <cmath>
 #include <string>
 #include <vector>
@@ -23,6 +24,12 @@ public:
   float volume = 1, radius = 300, minImpactSpeed = 0, duration = 0, cooldown = .5f;
   int reaction = 0, priority = 1;
   bool crossFloor = false, ignoreRadius = false;
+
+  ~ObjectSoundEventComponent() override { SoundAuthoring::RemoveSource(this); }
+  void OnRegister() override {
+    Component::OnRegister();
+    SoundAuthoring::AddSource(this);
+  }
 
   static const std::vector<std::string> &Events() {
     static const std::vector<std::string> n = {"Open", "Close", "Break", "Bump", "Step", "Fall", "Interact", "Loop"};

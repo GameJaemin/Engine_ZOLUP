@@ -168,7 +168,11 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 		if (state == StitchState::Suspicious && playerDistance > 500.0f) { targetSpeed = config.suspiciousSpeed; }
 		GameplaySpace floorSpace = config.v4Rules ? LayerNavigation::AgentFloor(space,config.floorHeights[ownFloor],config.monsterRadius) : space;
 		movement.Step(destination, targetSpeed, deltaTime, config, config.v4Rules ? floorSpace : space);
-		const bool arrived = movement.HasArrived();
+		// A destination behind a closed door or shutter has no route. Without this
+		// the agent stands in front of it forever; give up after a moment and
+		// listen (or move on to the next patrol point) as if it had arrived.
+		const bool unreachable = state != StitchState::Chase && movement.GetPath().empty() && actionTime > 2.0f;
+		const bool arrived = movement.HasArrived() || unreachable;
 		if (arrived)
 		{
 			if (state == StitchState::Patrol) { BeginAction(StitchAction::Waiting); }

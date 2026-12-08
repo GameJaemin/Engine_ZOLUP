@@ -38,6 +38,27 @@ struct ContentKitTests final : IApplication {
   static inline std::string playMap;
   // --hide-camera-test: enter Map_Overview's hiding spot and capture the camera.
   static inline bool hideCamera = false;
+  // --view-at=x,y,z,yaw[;...]: with --play-map-test, stand the player at each
+  // point facing yaw and save the game view as Intermediate/PlayMapView_<n>.rgba.
+  static inline std::vector<std::array<float, 4>> views;
+  static inline bool viewPower = false; // --view-power: B1 views with facility power on
+  std::size_t view = 0;
+  // The first view waits out the map intro (about 9 s), then each view
+  // teleports on frame 0 and reads back on frame 20.
+  void StandAtView() { captureFrame = view == 0 ? -620 : 0; }
+  void TeleportToView() {
+    auto &a = *PrototypeMap::active->GetSession();
+    const auto &v = views[view];
+    if (v[1] < -500 && a.levelScenario) { // B1: chapter 2, as the B1 review shots
+      a.levelScenario->chapter = 2;
+      a.levelScenario->flags["power"] = viewPower;
+      a.RefreshScenarioVisuals();
+    }
+    a.TeleportForTest({v[0], v[1], v[2]});
+    a.player->SetYaw(v[3]);
+    a.orbit->Reset(Vector3{v[0], v[1], v[2]} + Vector3{0, a.config.cameraAimHeight, 0}, v[3], a.config);
+    a.paused = false;
+  }
   // --export-kit-variants: write only the variant / set prefabs (built from the
   // kit prefabs) into the editor's prefab folder.
   static inline bool variantsOnly = false;
@@ -120,6 +141,8 @@ struct ContentKitTests final : IApplication {
         a.SetCaptured(true);
       PrototypeMap::active->RouteInput(held);
     }
+    if (!views.empty() && captureFrame == 0)
+      TeleportToView();
     const auto texture = PrototypeMap::active->GetRenderTarget().FindTextureID();
     if (captureFrame == 19) {
       auto &a = *PrototypeMap::active->GetSession();
@@ -144,7 +167,10 @@ struct ContentKitTests final : IApplication {
       const double mean = sum / (result.rawData.size() / 4.0);
       std::printf("  game view %ux%u mean luminance %.1f\n", result.width, result.height, mean);
       std::filesystem::path out;
-      Check(Paths::GetAbsolutePath("Intermediate/PlayMapView.rgba", out), "view output path");
+      Check(Paths::GetAbsolutePath(views.empty() ? std::string("Intermediate/PlayMapView.rgba")
+                                                  : "Intermediate/PlayMapView_" + std::to_string(view) + ".rgba",
+                                   out),
+            "view output path");
       std::ofstream(out, std::ios::binary).write(reinterpret_cast<const char *>(result.rawData.data()), result.rawData.size());
       Check(result.width == 1280 && result.height == 720, "game view renders at 1280 x 720");
       captureFrame = 1000;
@@ -153,6 +179,15 @@ struct ContentKitTests final : IApplication {
     }
     if (captureFrame != 1000)
       return;
+    if (!views.empty()) {
+      if (++view < views.size()) {
+        StandAtView();
+        return;
+      }
+      editor->StopPlay(selection);
+      engine->RequestExit();
+      return;
+    }
     if (hideCamera) {
       auto &a = *PrototypeMap::active->GetSession();
       Check(a.player->GetMode() == PlayerMode::Hidden, "player is hidden in the hiding spot");
@@ -226,14 +261,20 @@ struct ContentKitTests final : IApplication {
     (void)viewCamera->SetClipDistances(5, 10000);
     auto rules = std::make_unique<GameRulesComponent>();
     if (auto *authored = First<GameRulesComponent>(w))
-      rules->values = authored->GetComponent<GameRulesComponent>()->values;
+      for (auto &[key, value] : rules->values)
+        if (auto it = authored->GetComponent<GameRulesComponent>()->values.find(key);
+            it != authored->GetComponent<GameRulesComponent>()->values.end())
+          value = it->second;
     game->AddComponent(std::move(rules));
     // The player character is its own prefab: drop it in the map to play it.
     GameObject *player = GameRig::Find(w, "player");
     Check(player && !player->GetParent(), "map has a placed player character");
     std::vector<GameObject *> rigs;
     for (const auto &o : w.GetGameObjects())
-      if (o.get() != game && o.get() != player && o->GetComponent<GameRigComponent>() && !o->GetParent())
+      // The map's own lighting (role "ambient") stays in the map: placing the
+      // game prefab must not change a map's lights.
+      if (o.get() != game && o.get() != player && o->GetComponent<GameRigComponent>() && !o->GetParent()
+          && o->GetComponent<GameRigComponent>()->role != "ambient")
         rigs.push_back(o.get());
     for (auto *rig : rigs)
       Check(rig->SetParent(game), "group actor under BabyDoll Game");
@@ -1094,6 +1135,11 @@ struct ContentKitTests final : IApplication {
                   int(a.player->GetMode()), t.center.x, t.center.y, t.center.z, t.interactionPosition.x,
                   t.interactionPosition.y, t.interactionPosition.z);
       captureFrame = -100; // let the camera blend in before the readback
+      CaptureView();
+      return;
+    }
+    if (overview && !views.empty()) {
+      StandAtView();
       CaptureView();
       return;
     }

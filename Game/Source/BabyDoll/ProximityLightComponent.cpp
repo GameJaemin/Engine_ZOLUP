@@ -1,11 +1,43 @@
 #include "ProximityLightComponent.h"
 
+#include "AssetManager.h"
 #include "Component/ComponentTypeRegistry.h"
-#include "Component/PointLightComponent.h"
+#include "Component/LightComponent.h"
+#include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
 #include "GameObject.h"
-#include "Component/StaticMeshComponent.h"
+#include "Renderer/Material.h"
 #include "World.h"
+
+#include <cmath>
+
+namespace
+{
+	// 방 영역은 바닥에 놓인다. 바닥 조금 아래부터 한 층 높이 안을 그 방으로 본다(층 간격 640cm).
+	constexpr float RoomBelow = 60.0f;
+	constexpr float RoomStorey = 600.0f;
+	constexpr const char* DefaultOffMaterial = "Game/Content/BabyDoll/Materials/LampOff.material.json";
+}
+
+int FindProximityLightRoom(const std::vector<ProximityLightRoom>& rooms, const Vector3& p)
+{
+	int best = -1;
+	for (std::size_t index = 0; index < rooms.size(); ++index)
+	{
+		const ProximityLightRoom& room = rooms[index];
+		if (p.y < room.floorY - RoomBelow || p.y > room.floorY + RoomStorey) { continue; }
+		const Vector3 local = room.toLocal.TransformPoint(p);
+		if (std::abs(local.x) > room.halfExtents.x || std::abs(local.z) > room.halfExtents.z) { continue; }
+		if (best >= 0)
+		{
+			const ProximityLightRoom& current = rooms[static_cast<std::size_t>(best)];
+			if (room.floorY < current.floorY) { continue; }
+			if (room.floorY == current.floorY && room.area >= current.area) { continue; }
+		}
+		best = static_cast<int>(index);
+	}
+	return best;
+}
 
 bool ProximityLightComponent::SetDarkRadius(float value)
 {
@@ -23,6 +55,12 @@ bool ProximityLightComponent::SetBaseIntensity(float value)
 {
 	if (!std::isfinite(value) || value < 0.0f || value > 20.0f) { return false; }
 	baseIntensity = value;
+	return true;
+}
+bool ProximityLightComponent::SetMode(int value)
+{
+	if (value != static_cast<int>(ProximityLightMode::Radius) && value != static_cast<int>(ProximityLightMode::Room)) { return false; }
+	mode = static_cast<ProximityLightMode>(value);
 	return true;
 }
 void ProximityLightComponent::Reset()
@@ -48,18 +86,76 @@ bool ProximityLightComponent::BindEmissiveVisual(GameObject& visual, const std::
 	if (meshes.empty()) { return false; }
 	visualMeshes = std::move(meshes);
 	visualMaterials = materials;
+	artOnMaterials.clear();
+	artVisual = false;
 	appliedVisualLevel = -1;
 	ApplyOutput();
 	return true;
 }
 
+int ProximityLightComponent::BindArtVisual()
+{
+	GameObject* self = GetGameObject();
+	if (!self) { return 0; }
+	if (!switchArt)
+	{
+		visualMeshes.clear();
+		artOnMaterials.clear();
+		artVisual = false;
+		return 0;
+	}
+	if (!offMaterial) { offMaterial = AssetManager::Get().LoadMaterial(DefaultOffMaterial); }
+	if (!offMaterial) { return 0; }
+	std::vector<GameObject*> objects{ self };
+	for (std::size_t index = 0; index < objects.size(); ++index)
+	{
+		const auto& children = objects[index]->GetChildren();
+		objects.insert(objects.end(), children.begin(), children.end());
+	}
+	// 아트가 램프 메시 아래에 조명을 붙인 경우: 부모 오브젝트 자신의 메시만 (형제는 아님).
+	if (GameObject* parent = self->GetParent()) { objects.push_back(parent); }
+	visualMeshes.clear();
+	artOnMaterials.clear();
+	for (GameObject* object : objects)
+	{
+		if (object->IsPendingDestroy()) { continue; }
+		if (const StaticMeshComponent* mesh = object->GetComponent<StaticMeshComponent>())
+		{
+			visualMeshes.push_back(object->GetObjectID());
+			artOnMaterials.push_back(mesh->GetMaterial());
+		}
+	}
+	artVisual = !visualMeshes.empty();
+	appliedVisualLevel = -1;
+	ApplyOutput();
+	return static_cast<int>(visualMeshes.size());
+}
+
 void ProximityLightComponent::ApplyOutput()
 {
 	if (!GetGameObject()) { return; }
-	if (PointLightComponent* light = GetGameObject()->GetComponent<PointLightComponent>()) { light->SetIntensity(outputIntensity); }
-	const int level = outputIntensity <= 0.0f ? 0 : outputIntensity < baseIntensity * 0.5f ? 1 : 2;
-	if (level == appliedVisualLevel || visualMeshes.empty()) { return; }
+	if (LightComponent* light = GetGameObject()->GetComponent<LightComponent>()) { light->SetIntensity(outputIntensity); }
+	if (visualMeshes.empty()) { return; }
 	World& world = GetGameObject()->GetWorld();
+	if (artVisual)
+	{
+		// 아트 메시는 켜짐(원래 재질)과 꺼짐 두 단계. 깜빡임 동안 세기를 따라 번갈아 바뀐다.
+		const int level = outputIntensity > 0.0f && outputIntensity >= baseIntensity * 0.5f ? 2 : 0;
+		if (level == appliedVisualLevel) { return; }
+		for (std::size_t index = 0; index < visualMeshes.size(); ++index)
+		{
+			GameObject* object = world.FindGameObject(visualMeshes[index]);
+			if (!object || object->IsPendingDestroy()) { continue; }
+			if (StaticMeshComponent* mesh = object->GetComponent<StaticMeshComponent>())
+			{
+				mesh->SetMaterial(level == 2 ? artOnMaterials[index] : offMaterial);
+			}
+		}
+		appliedVisualLevel = level;
+		return;
+	}
+	const int level = outputIntensity <= 0.0f ? 0 : outputIntensity < baseIntensity * 0.5f ? 1 : 2;
+	if (level == appliedVisualLevel) { return; }
 	for (const ObjectID& id : visualMeshes)
 	{
 		GameObject* object = world.FindGameObject(id);
@@ -68,12 +164,18 @@ void ProximityLightComponent::ApplyOutput()
 	}
 	appliedVisualLevel = level;
 }
-void ProximityLightComponent::Step(const Vector3& monster, float deltaTime, bool enabled, const PrototypeConfig& config)
+void ProximityLightComponent::Step(const Vector3& monster, float deltaTime, bool enabled, const PrototypeConfig& config, int monsterRoom)
 {
 	if (!GetGameObject()) { return; }
 	const Vector3 position = GetGameObject()->GetComponent<TransformComponent>()->GetWorldPosition();
-	const bool sameFloor = config.FloorAt(position.y) == config.FloorAt(monster.y);
-	if (!proximityEnabled || !enabled || !sameFloor || PrototypeMath::Distance(position, monster) > darkRadius) { Reset(); }
+	bool inRange = false;
+	if (mode == ProximityLightMode::Room && room >= 0) { inRange = monsterRoom == room; }
+	else
+	{
+		const bool sameFloor = config.FloorAt(position.y) == config.FloorAt(monster.y);
+		inRange = sameFloor && PrototypeMath::Distance(position, monster) <= darkRadius;
+	}
+	if (!proximityEnabled || !enabled || !inRange) { Reset(); }
 	else
 	{
 		elapsed += deltaTime;
@@ -88,7 +190,10 @@ bool RegisterPrototypeLightType()
 	ComponentTypeRegistry& registry = ComponentTypeRegistry::Get();
 	if (registry.FindByName("ProximityLightComponent")) { return true; }
 	if (!registry.Register<ProximityLightComponent, Component>("ProximityLightComponent")) { return false; }
+	if (!registry.AddField<ProximityLightComponent>("mode", &ProximityLightComponent::GetMode, &ProximityLightComponent::SetMode, { .displayName = "Dark By", .enumNames = { "Radius (around the light)", "Room (same Room Area)" } })) { return false; }
 	if (!registry.AddField<ProximityLightComponent>("darkRadiusCm", &ProximityLightComponent::GetDarkRadius, &ProximityLightComponent::SetDarkRadius, { .displayName = "Dark Radius (cm)", .dragSpeed = 10.0f, .minValue = 50.0f, .maxValue = 5000.0f })) { return false; }
 	if (!registry.AddField<ProximityLightComponent>("flickerTime", &ProximityLightComponent::GetFlickerTime, &ProximityLightComponent::SetFlickerTime, { .minValue = 0.05f, .maxValue = 5.0f })) { return false; }
-	return registry.AddField<ProximityLightComponent>("baseIntensity", &ProximityLightComponent::GetBaseIntensity, &ProximityLightComponent::SetBaseIntensity, { .minValue = 0.0f, .maxValue = 20.0f });
+	if (!registry.AddField<ProximityLightComponent>("baseIntensity", &ProximityLightComponent::GetBaseIntensity, &ProximityLightComponent::SetBaseIntensity, { .minValue = 0.0f, .maxValue = 20.0f })) { return false; }
+	if (!registry.AddField<ProximityLightComponent>("switchArt", &ProximityLightComponent::GetSwitchArt, &ProximityLightComponent::SetSwitchArt, { .displayName = "Switch Art Mesh" })) { return false; }
+	return registry.AddField<ProximityLightComponent>("offMaterial", &ProximityLightComponent::GetOffMaterial, &ProximityLightComponent::SetOffMaterial, { .displayName = "Art Off Material" });
 }

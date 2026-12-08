@@ -25,8 +25,6 @@
   "runningCameraDistance": 280,
   "radioApproachSpeed": 400,
   "spaceScale1": 1.35,
-  "readableAmbient": 0.18,
-  "readableFill": 0.1,
   "interactionFacingAngle": 45,
   "catchDistance2": 70,
   "generatorShutterBreakSeconds": 3.2

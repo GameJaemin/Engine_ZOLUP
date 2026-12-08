@@ -26,6 +26,9 @@
 #include "BabyDoll/PlaySpawnAuditTests.h"
 #include "BabyDoll/ContentKitTests.h"
 #include "BabyDoll/PrefabizeLevel.h"
+#include "BabyDoll/SpreadBasement.h"
+#include <sstream>
+#include <cwchar>
 #include "BabyDoll/GameRig.h"
 #include "BabyDoll/ObjectSoundAuthoring.h"
 #include "BabyDoll/PatrolRouteAuthoring.h"
@@ -41,7 +44,7 @@ namespace
 	/** 게임 컴포넌트 타입을 모두 등록한다. 어떤 Application으로 실행하든 Engine이 호출한다. */
 	bool RegisterGameComponentTypes(ComponentTypeRegistry& registry)
 	{
-		return RegisterPrototypeLightType() && GameRig::Register(registry) && ThirdPersonCameraAuthoring::Register(registry) && ObjectSoundAuthoring::Register(registry) && PatrolRouteAuthoring::Register(registry) && RegisterLevelCharacterComponents(registry) && RegisterLevelCollisionComponents(registry) && RegisterLevelPrototypePresentation(registry) && RegisterLevelEditorPlayComponent(registry) && RegisterPrototypeMapComponents(registry);
+		return RegisterPrototypeLightType() && GameRig::Register(registry) && ThirdPersonCameraAuthoring::Register(registry) && ObjectSoundAuthoring::Register(registry) && SoundAuthoring::Register(registry) && PatrolRouteAuthoring::Register(registry) && RegisterLevelCharacterComponents(registry) && RegisterLevelCollisionComponents(registry) && RegisterLevelPrototypePresentation(registry) && RegisterLevelEditorPlayComponent(registry) && RegisterPrototypeMapComponents(registry);
 	}
 }
 
@@ -81,6 +84,10 @@ int wmain(int argc, wchar_t* argv[])
 		if (argument == L"--overview-map-test") contentKit=3;
 		if (argument == L"--prefabize-1f") prefabize=1;
 		if (argument == L"--prefabize-b1f") prefabize=2;
+		if (argument == L"--spread-b1") prefabize=4;
+		if (argument == L"--resave-map") { SpreadBasement::resaveOnly = true; prefabize=4; }
+		if (argument == L"--view-power") ContentKitTests::viewPower = true;
+		if (argument.starts_with(L"--view-at=")) { std::wstringstream list{std::wstring(argument.substr(10))}; std::wstring one; while (std::getline(list, one, L';')) { std::array<float,4> v{}; if (swscanf_s(one.c_str(), L"%f,%f,%f,%f", &v[0], &v[1], &v[2], &v[3]) == 4) ContentKitTests::views.push_back(v); } }
 		if (argument == L"--prefabize-rest") prefabize=3;
 		if (argument == L"--hide-camera-test") { ContentKitTests::hideCamera = true; contentKit=3; }
 		if (argument.starts_with(L"--play-map-test=")) { const auto text=std::filesystem::path(argument.substr(16)).generic_u8string(); ContentKitTests::playMap.assign(text.begin(),text.end()); contentKit=3; }
@@ -165,6 +172,7 @@ int wmain(int argc, wchar_t* argv[])
 	}
 
 	Engine engine(stockLevelReview ? nullptr : &RegisterGameComponentTypes);
+	if(prefabize==4){try{SpreadBasement tool;return engine.Run(tool);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(prefabize){try{PrefabizeLevel tool(prefabize==3?PrefabizeLevel::Mode::Rest:prefabize==2?PrefabizeLevel::Mode::Basement:PrefabizeLevel::Mode::FirstFloor);return engine.Run(tool);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(contentKit){try{ContentKitTests tests(contentKit==1,contentKit==3);return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(playSpawnAudit){try{PlaySpawnAuditTests tests(playSpawnAudit);return engine.Run(tests);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}

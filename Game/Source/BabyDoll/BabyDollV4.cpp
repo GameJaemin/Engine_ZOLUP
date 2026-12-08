@@ -228,10 +228,12 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 {
 	InteractionTarget selected;
 	if (player->GetMode() != PlayerMode::Moving) { return selected; }
-	// Looking down with a sound toy in hand deliberately places it rather than
-	// letting the wider facing cone steal the input for a nearby door/panel.
+	// With a sound toy in hand the use key places it in front of the player.
+	// Another target takes the key only when aimed at directly; looking down
+	// leaves only low passages (to crawl through while carrying it).
 	bool placeLure = false;
-	if (levelScenario && inventory->Get(1) && orbit->GetPitch() > 45)
+	const bool lookingDown = orbit->GetPitch() > 45;
+	if (levelScenario && inventory->Get(1))
 		for (const auto& b : contentScene->gameplay)
 			if (b.item.behavior == ContentBehavior::Lure && b.acquired && inventory->Contains(b.item.keyID)) placeLure = true;
 	const Matrix4x4 matrix = camera->GetGameObject()->GetComponent<TransformComponent>()->GetWorldMatrix();
@@ -248,6 +250,7 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 			const auto ray=point-eye;
 			const float cameraAim=ray.Length()>.01f ? direction.Dot(ray/ray.Length()) : 1.f;
 			if (placeLure && kind == InteractionKind::Traversal && cameraAim < .985f) return;
+			if (placeLure && kind != InteractionKind::Traversal && (lookingDown || cameraAim < .97f)) return;
 			const bool underfoot=kind==InteractionKind::Traversal && PrototypeMath::Distance(point,player->GetPosition()+Vector3{0,60,0})<35;
 			float priority = 0;
             if (kind==InteractionKind::Authored && levelScenario->chapter==2 &&
@@ -283,7 +286,7 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 	}
 	// Low passages remain usable while carrying bait, including when viewed
 	// from directly above. Elsewhere a downward view deliberately places it.
-	if (placeLure) return selected.kind == InteractionKind::Traversal ? selected : InteractionTarget{};
+	if (placeLure && lookingDown) return selected.kind == InteractionKind::Traversal ? selected : InteractionTarget{};
 	for (std::size_t i = 0; i < contentScene->gameplay.size(); ++i)
 	{
 		if(!contentScene->gameplay[i].item.enabled)continue;

@@ -150,7 +150,8 @@ bool BabyDollApplication::InitializeScenario() {
     }
   }
   // Source geometry is authoritative. Low passage volumes reject the 296cm
-  // creature; cabinet links also require the player to enter the crawl action.
+  // creature and the standing player (120cm): only the crawl action (75cm)
+  // passes. One 1F link is a cabinet the player may also walk into.
   for (const auto &item : contentScene->document.items) {
     if (item.soundPassThrough)
       for (auto &o : space.obstacles) {
@@ -165,10 +166,7 @@ bool BabyDollApplication::InitializeScenario() {
            item.transform.position +
                Vector3{item.halfExtents.x, 150, item.halfExtents.z},
            true, false,
-           item.designID.starts_with("L1:") &&
-                   item.designID != "L1:tnnifsh3oe1tb"
-               ? 90.f
-               : 140.f,
+           item.designID != "L1:tnnifsh3oe1tb" ? 90.f : 140.f,
            false});
     if (item.role == "shutter")
       s.shutters[item.designID] = {};
@@ -177,8 +175,6 @@ bool BabyDollApplication::InitializeScenario() {
     if ((b.door || b.table >= 0 || b.item.breakable) &&
         b.obstacle < space.obstacles.size())
       space.obstacles[b.obstacle].navigationDynamic = true;
-  config.ambientIntensity = s.Tune("readableAmbient", .18f);
-  config.directionalIntensity = s.Tune("readableFill", .10f);
   config.cameraDistance = s.Tune("cameraDistance", 240);
   config.runningCameraDistance = s.Tune("runningCameraDistance", 280);
   config.cameraShoulder = s.Tune("cameraShoulder", 5);
@@ -516,9 +512,22 @@ bool BabyDollApplication::DropScenarioItem() {
   for (auto &b : contentScene->gameplay) {
     if (!b.acquired || !inventory->Contains(b.item.keyID))
       continue;
-    b.item.transform.position = player->GetPosition() +
-                                PrototypeMath::Direction(orbit->GetYaw()) * 55 +
-                                Vector3{0, 20, 0};
+    // On the floor in front of the player, where they face. A wall or a step
+    // right ahead brings it closer; with no room it goes at the feet.
+    const Vector3 feet = player->GetPosition();
+    const Vector3 ahead = PrototypeMath::Direction(orbit->GetYaw());
+    Vector3 spot = feet;
+    for (const float reach : {60.f, 45.f, 30.f}) {
+      Vector3 p = feet + ahead * reach;
+      const auto ground = space.GroundHeight(p, feet.y);
+      p.y = ground.value_or(feet.y);
+      if (std::abs(p.y - feet.y) < 40 && space.IsFree(p + Vector3{0, 20, 0}, 15, 30) &&
+          space.CameraDistance(feet + Vector3{0, 40, 0}, ahead, reach, 0) >= reach - 1) {
+        spot = p;
+        break;
+      }
+    }
+    b.item.transform.position = spot + Vector3{0, 20, 0};
     if (b.item.behavior != ContentBehavior::Lure) {
       inventory->Consume();
       b.acquired = false;

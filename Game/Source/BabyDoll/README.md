@@ -130,7 +130,7 @@ Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-net-test --net-join=12
 - 긴 상태 텍스트를 목표 카드, 방향 핀, 벽·개구부가 보이는 작은 지도, 양발 키 표시, 소지품 아이콘, 선택 윤곽선과 T 안내로 바꿨다. `Presentation/HudLabels.png`와 `Tools/ApplyLevelPresentation.py`의 캡션 목록을 수정하면 된다. UI는 계속 Game 소유 ImGui다.
 - 최종 아트는 배치 루트의 `visualAsset` 또는 `Art readable blockout (replaceable)` 자식 메시를 교체한다. 문틀·표지판은 별도 배치여서 문짝과 함께 움직이지 않는다. 충돌/상호작용 데이터는 계속 루트에서 편집한다.
 - `ApplyLevelPresentation.py`는 최초 레이아웃에 한 번 적용하는 도구다. 설치 표식이 있는 맵을 반복 확대하지 않는다. `BuildLevelScenario.py`의 재현 가져오기에서도 호출한다. 일반 아트/기획 작업 중에는 가져오기 도구를 재실행하지 않는다. `spaceScale1`은 가져오기 보정/검증 경로의 기준값이며 실행 중 맵을 자동 확대하는 옵션이 아니다.
-- `Rules.json`의 `readableAmbient`, `readableFill`, `interactionFacingAngle`으로 밝기와 정면 상호작용 허용 범위를 조절한다.
+- `Rules.json`의 `interactionFacingAngle`으로 정면 상호작용 허용 범위를 조절한다. 맵 밝기는 맵에 배치한 조명(`Map ambient lighting` 등)이 그대로 정한다. `BabyDoll Game` 프리팹과 GameRules는 조명을 만들거나 바꾸지 않는다.
 - 게임 길찾기는 최대 8개 지형 격자와 격자별 최대 64개 경로를 보관한다. 벽·바닥·치수 변경은 격자 키를 바꾸고, 문 개폐/가구 파괴는 동적 경로를 갱신한다. 모서리의 원형 충돌 판정을 유지하고 가까운 정적 장애물만 검사한다. 크리처 층의 격자는 로딩 중 준비한다.
 - 미사용 층과 편집용 트리거의 메시를 실제 렌더 대상에서 제외한다. 지하 진입 시 1층을 숨기고, 체크포인트 복원 시 원래 메시를 다시 연결한다. 이 처리는 게임 진행/충돌/저장 상태를 바꾸지 않는다.
 - `--level-scenario-flow-test`는 실제 HUD도 렌더하며 구간별 CPU 평균/P95/최대 시간을 `PERF`로 출력한다. 기존/개선 로그는 `Intermediate/ReadabilityBaseline.log`, `ReadabilityFlow.log`다. 측정값은 GPU 프레임 시간이 아닌 게임 CPU 구간 비용이다.
@@ -160,6 +160,16 @@ Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-net-test --net-join=12
 이번 지하 개선 검증 로그는 `Intermediate/B1ReadabilityFlow.log`(115개 정상 입력 단계, 엔딩 23), `B1ReadabilityUiTest.log`, `B1Integration.log`, `B1ReadabilityRules.log`, `B1Legacy.log`, `B1Edit.log`, `B1FullscreenTest.log`, `B1ReadabilityReview.log`다. LAN은 `B1NetHost.log`/`B1NetGuest.log`에서 1,441틱·203회 해시 비교 불일치 없음과 최종 상태 수신 확인을 검증했다. 새 중간 출력 폴더 `Intermediate/B1FinalCleanBuild/`로 전체 Release 빌드해 컴포넌트 변경 전 증분 산출물을 제외했다. 화면 캡처와 자동 입력 검증이며 OS 키보드/마우스의 직접 손조작은 별도 확인 대상이다.
 
 1층 캐비닛 역방향 탈출 보정: 도착점이 낮은 통로 볼륨에 걸려 서지 못하면 실제 플레이어 반지름 안에서 바깥쪽으로 짧게 기어 나온다. 이동 전 구간의 낮은 자세 충돌과 도착점의 서기 충돌을 모두 검사한다. 여·남 화장실 연결 캐비닛은 세면대와 겹치지 않도록 이동 앵커의 로컬 Z를 -20cm로 보정했다. 배치 루트와 원본 문서는 유지한다. `--level-scenario-rules-test`의 역방향/벽 차단 재현 검사와 `--level-scenario-test`의 1층 4개 통로 양방향·다중 접근 위치 검사가 재발을 확인한다. 이번 로그는 `Intermediate/CabinetFix*.log`다.
+
+### 지하 1층 넓히기·조명·유인물 놓기
+
+- 좁은 통로는 기어서만 지나간다. 통로 충돌의 `passHeight`가 90cm라 선 플레이어(120cm)는 막히고 기는 자세(75cm)만 통과한다. 1층 `L1:tnnifsh3oe1tb`만 예외로 140cm다. 기는 동안 카메라는 플레이어 뒤 240cm, 위 130cm에서 플레이어를 따라가므로 통로 벽에 가려지지 않는다(`TraversalComponent`의 `passageCameraDistance`/`passageCameraHeight`).
+- 라디오·인형 같은 유인물은 들고 있을 때 사용하면 바라보는 방향 60/45/30cm 앞 바닥에 놓인다. 바닥 높이 차이가 40cm 안이고 비어 있고 벽에 막히지 않은 첫 자리를 쓴다. 바닥을 내려다볼 필요는 없다. 지정 받침대(인형 창고 미끼 등)는 표시 위치를 정면으로 볼 때만 선택된다.
+- `--spread-b1`은 지하 하층(y -1500~-900, x < 2500)을 한 번 넓힌다. 벨트 축(x ≤ -700)은 그대로 두고 x는 1.5배, z < 100은 1.4배로 늘린다. 벽·바닥·문·방 영역·통로 같은 상자형은 양 끝을 옮겨 크기를 늘리고, 나머지는 중심만 옮긴다. 늘린 홀 위에 충돌 없는 천장판 `B1 홀 천장`과 `Kit/Lamp` 조명 10개(`B1 조명 (넓힌 방)`)를 둔다. 조명이 이미 있으면 다시 실행되지 않는다. `--resave-map`은 맵을 읽어 같은 형식으로 다시 저장만 한다.
+- B1 순찰 경로 `b1.patrol`의 6개 지점은 넓힌 홀 좌표로 하나씩 옮겼다(경로 루트는 원점).
+- 스티치가 닫히는 셔터·문에 몇 cm 파고들면 이동이 모두 거부돼 그 자리에 굳던 문제를 고쳤다. 경로 탐색은 얇은 폭으로 가장 가까운 빈 노드를 찾아 빠져나오고(`LayerNavigation.h`), 이동은 그 노드로 한 번 옮겨 선다(`AgentMovement.cpp`). 닫힌 셔터 너머처럼 갈 수 없는 소리·순찰 목적지는 2초 뒤 도착한 것으로 보고 듣기/다음 순찰 지점으로 넘어간다(`StitchBrainComponent.cpp`). 이전에는 보안 교육에서 제어실 셔터를 내리면 스티치가 그 앞에 끝까지 서 있었다.
+- 그래서 `--level-scenario-flow-test`는 B1 홀을 건너기 전에 스티치의 순찰 위치를 기다린다(`monsterAway`, `patrolAhead` 단계).
+- 화면 확인용: `--play-map-test --view-at=x,y,z,yaw;...`(전원 켠 상태는 `--view-power` 추가)가 지점마다 `Intermediate/PlayMapView_<n>.rgba`(1280×720)를 남긴다.
 
 ### 지하 출구와 다음 행동 안내
 
