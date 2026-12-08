@@ -17,10 +17,12 @@ public:
 	float GetOpening() const { return opening; }
 	void Reset() { opening=time=phase=0.0f; }
 	void RevealForCapture() { opening=1.0f; }
+	bool ConfigureOpening(float startDistance,float fullDistance,float openSpeed,float closeSpeed);
 private:
 	std::array<ObjectID,8> parts{};
 	std::array<ObjectID,18> tentacles{};
 	std::array<ObjectID,10> teeth{};
 	ObjectID mouth;
 	float opening=0.0f,time=0.0f,phase=0.0f;
+	float openingStart=1500.0f, openingFull=650.0f, openingSpeed=.9f, closingSpeed=.55f;
 };

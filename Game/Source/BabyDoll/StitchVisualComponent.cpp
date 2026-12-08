@@ -46,6 +46,11 @@ bool StitchVisualComponent::Initialize(std::shared_ptr<const Model> box)
 	return mouth.IsValid();
 }
 
+bool StitchVisualComponent::ConfigureOpening(float startDistance,float fullDistance,float openSpeed,float closeSpeed)
+{
+	if(!std::isfinite(startDistance)||!std::isfinite(fullDistance)||!std::isfinite(openSpeed)||!std::isfinite(closeSpeed)||startDistance<=fullDistance||fullDistance<0||openSpeed<=0||closeSpeed<=0)return false;
+	openingStart=startDistance;openingFull=fullDistance;openingSpeed=openSpeed;closingSpeed=closeSpeed;return true;
+}
 void StitchVisualComponent::PresentCapture(float elapsed)
 {
 	if (!GetGameObject()) { return; }
@@ -60,8 +65,8 @@ void StitchVisualComponent::Present(StitchState state,StitchAction action,float 
 	time+=deltaTime; phase=std::fmod(phase+speed*deltaTime/260.0f*6.2831853f,6.2831853f);
 	float target=opening;
 	if(state==StitchState::Patrol) {target=0.0f;}
-	else if(state==StitchState::Chase) {target=std::clamp((1500.0f-distance)/850.0f,0.0f,1.0f);}
-	opening+=std::clamp(target-opening,-0.55f*deltaTime,0.9f*deltaTime);
+	else if(state==StitchState::Chase) {target=std::clamp((openingStart-distance)/(openingStart-openingFull),0.0f,1.0f);}
+	opening+=std::clamp(target-opening,-closingSpeed*deltaTime,openingSpeed*deltaTime);
 	const float visible=(std::max)(0.001f,opening);
 	const float gait=std::sin(phase)*std::clamp(speed/170.0f,0.0f,1.0f);
 	World& world=GetGameObject()->GetWorld();

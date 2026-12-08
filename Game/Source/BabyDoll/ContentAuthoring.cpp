@@ -28,6 +28,10 @@ auto ContentAuthoring::Rules() -> const std::vector<Rule> & {
   // existed plays exactly as before.
   static const std::vector<Rule> rules = [] {
     std::vector<Rule> list = {
+      {"tentacleOpenStartDistance", "촉수 / 열리기 시작 거리 cm (OpenStartDist)", 1500.f, .001f, 10000},
+      {"tentacleOpenFullDistance", "촉수 / 완전히 열리는 거리 cm (OpenFullDist)", 650.f, 0, 10000},
+      {"tentacleOpenSpeed", "촉수 / 열리는 속도 (OpenSpeed)", .9f, .001f, 10},
+      {"tentacleCloseSpeed", "촉수 / 닫히는 속도 (CloseSpeed)", .55f, .001f, 10},
       {"titleCameraBlendSeconds", "화면 / 시작 카메라 전환 초", 1.8f, 1.5f, 2.0f},
       {"titleCameraEasePower", "화면 / 시작 카메라 보간 곡선 지수", 2.0f, 1.f, 4.f},
       {"runSpeed", "이동 / 최고 속도 (PlayerMaxSpeed)", 680.0f, .001f, 10000},

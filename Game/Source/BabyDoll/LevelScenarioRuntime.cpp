@@ -204,6 +204,7 @@ bool BabyDollApplication::InitializeScenario() {
   // 30cm tangencies trap movement between the photo table and the rear wall.
   config.playerRadius = s.Tune("playerRadius", 28);
   config.lureDuration = 10;
+  if(!stitchVisual->ConfigureOpening(s.Tune("tentacleOpenStartDistance",1500),s.Tune("tentacleOpenFullDistance",650),s.Tune("tentacleOpenSpeed",.9f),s.Tune("tentacleCloseSpeed",.55f))){Log::Write(LogLevel::Error,"LevelScenario","촉수 수치에서 열리기 시작 거리는 완전히 열리는 거리보다 커야 한다");return false;}
   config.lureDistance = s.Tune("lureSpeed", 50) * config.lureDuration;
   space.navigationCell = s.Tune("navigationCell", 20);
   if (std::string error; !ValidatePrototypeConfig(config, error)) {

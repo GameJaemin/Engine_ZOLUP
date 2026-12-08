@@ -1411,4 +1411,8 @@
     <ClInclude Include="Game\Source\BabyDoll\WidgetCaptureTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\WidgetCaptureTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\StitchVisualTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\StitchVisualTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+  </ItemGroup>
 </Project>

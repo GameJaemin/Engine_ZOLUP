@@ -1,4 +1,5 @@
 #include "ContentAuthoringTests.h"
+#include "StitchVisualTests.h"
 #include "InteractionOverlaps.h"
 #include "Core/Math/EulerAngles.h"
 #include "HidingAuthoring.h"
@@ -251,6 +252,7 @@ auto ContentAuthoringTests::OnUpdate(const InputState &, float) -> void {
       CheckObjectSounds(a);
       CheckInteractionBoxes(a);
       CheckWidgetMenus(a);
+      RunStitchVisualTests(*a.stitchVisual);
       CheckPatrolRoute(a);
       CheckCutsceneSkip(a);
       auto tick = [&](float seconds) {

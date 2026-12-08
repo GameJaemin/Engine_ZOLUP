@@ -697,4 +697,8 @@
     <ClInclude Include="Game\Source\BabyDoll\WidgetCaptureTests.h" />
     <ClCompile Include="Game\Source\BabyDoll\WidgetCaptureTests.cpp" />
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\StitchVisualTests.h" />
+    <ClCompile Include="Game\Source\BabyDoll\StitchVisualTests.cpp" />
+  </ItemGroup>
 </Project>

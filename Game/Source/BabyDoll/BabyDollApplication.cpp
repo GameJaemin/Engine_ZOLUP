@@ -1582,7 +1582,8 @@ void BabyDollApplication::Present(float deltaTime)
 		const bool locomotion = role == "walk" || role == "run";
 		const bool wasLocomotion = stitchAnimationRole == "walk" || stitchAnimationRole == "run";
 		const bool loop = !stitchCharacter.IsCustom() || locomotion || role == "idle";
-		animator->Play(clip, 0.22f, loop, locomotion && wasLocomotion, !loop && role != stitchAnimationRole);
+		if(role!=stitchAnimationRole || animator->GetClipName()!=clip)
+			animator->Play(clip, 0.22f, loop, locomotion && wasLocomotion, !loop && role != stitchAnimationRole);
 		stitchAnimationRole = role;
 		if (locomotion) { playbackRate = std::clamp(monsterAnimationSpeed / (role == "walk" ? config.patrolSpeed : config.chaseSpeed), 0.55f, 1.6f); }
 	}
