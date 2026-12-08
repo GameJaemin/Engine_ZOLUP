@@ -7,6 +7,7 @@
 #include "Mesh/StaticMesh.h"
 #include "Paths.h"
 #include "Renderer/Material.h"
+#include "Renderer/ParticleEffect.h"
 #include "Texture/Texture2D.h"
 #include "Texture/TextureCube.h"
 
@@ -304,6 +305,7 @@ bool PickAsset(AssetReference& edited)
 	// 큰 .hdr은 큐브로 바꾸는 동안 에디터가 잠깐 멈춘다.
 	if (edited.GetType() == typeid(TextureCube)) { return PickAssetFile(edited, ".hdr", [](const std::string& path) { return AssetReference(AssetManager::Get().LoadTextureCube(path)); }); }
 	if (edited.GetType() == typeid(AudioClip)) { return PickAssetFile(edited, ".wav", [](const std::string& path) { return AssetReference(AssetManager::Get().LoadAudioClip(path)); }); }
+	if (edited.GetType() == typeid(ParticleEffect)) { return PickAssetFile(edited, ".particle.json", [](const std::string& path) { return AssetReference(AssetManager::Get().LoadParticleEffect(path)); }); }
 	if (edited.GetType() == typeid(Material)) { return PickMaterial(edited); }
 
 	// 아직 고르는 창이 없는 타입은 지정 여부만 읽기 전용으로 보여 준다.
@@ -345,7 +347,7 @@ bool PickBaseMaterial(std::string_view currentPath, std::optional<std::string>& 
 	return chosen;
 }
 
-bool PickTextureFile(const Texture2D* current, std::optional<std::string>& outPath)
+bool PickTextureFile(const Texture2D* current, const char* noneLabel, std::optional<std::string>& outPath)
 {
 	// glTF ORM과 발광처럼 불러올 때 합쳐 만든 텍스처는 파일 경로가 없다.
 	const std::string label = current == nullptr ? std::string("없음") : current->GetPath().empty() ? std::string("(합성 텍스처)") : current->GetPath();
@@ -361,7 +363,7 @@ bool PickTextureFile(const Texture2D* current, std::optional<std::string>& outPa
 	if (!ImGui::BeginPopup(PopupID)) { return false; }
 
 	bool chosen = false;
-	if (ImGui::Selectable("base 값 사용"))
+	if (ImGui::Selectable(noneLabel))
 	{
 		outPath.reset();
 		chosen = true;

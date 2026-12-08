@@ -111,6 +111,7 @@
     <ClCompile Include="Engine\Source\Component\GravityComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\PrefabInstanceComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\LightComponent.cpp" />
+    <ClCompile Include="Engine\Source\Component\ParticleSystemComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\PointLightComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\RigidBodyComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\SceneCapture2DComponent.cpp" />
@@ -147,6 +148,8 @@
     <ClCompile Include="Engine\Source\Renderer\TextureRenderTarget2D.cpp" />
     <ClCompile Include="Engine\Source\Renderer\WidgetRenderer.cpp" />
     <ClCompile Include="Engine\Source\Renderer\MaterialFile.cpp" />
+    <ClCompile Include="Engine\Source\Renderer\ParticleEffect.cpp" />
+    <ClCompile Include="Engine\Source\Renderer\ParticleEffectFile.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Source\Camera\CameraViewInfo.h" />
@@ -251,6 +254,7 @@
     <ClInclude Include="Engine\Source\Component\GravityComponent.h" />
     <ClInclude Include="Engine\Source\Component\PrefabInstanceComponent.h" />
     <ClInclude Include="Engine\Source\Component\LightComponent.h" />
+    <ClInclude Include="Engine\Source\Component\ParticleSystemComponent.h" />
     <ClInclude Include="Engine\Source\Component\PointLightComponent.h" />
     <ClInclude Include="Engine\Source\Component\RigidBodyComponent.h" />
     <ClInclude Include="Engine\Source\Component\SceneCapture2DComponent.h" />
@@ -293,6 +297,8 @@
     <ClInclude Include="Engine\Source\Renderer\DebugDrawList.h" />
     <ClInclude Include="Engine\Source\Renderer\Material.h" />
     <ClInclude Include="Engine\Source\Renderer\MaterialFile.h" />
+    <ClInclude Include="Engine\Source\Renderer\ParticleEffect.h" />
+    <ClInclude Include="Engine\Source\Renderer\ParticleEffectFile.h" />
     <ClInclude Include="Engine\Source\Renderer\RenderScene.h" />
     <ClInclude Include="Engine\Source\Renderer\SceneRenderRequest.h" />
     <ClInclude Include="Engine\Source\Renderer\TextureRenderTarget2D.h" />

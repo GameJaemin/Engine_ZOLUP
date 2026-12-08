@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -18,6 +19,7 @@
 class ExponentialHeightFogComponent;
 class GameObject;
 class LightComponent;
+class ParticleSystemComponent;
 class ReflectionCaptureComponent;
 class SceneCapture2DComponent;
 class SkyboxComponent;
@@ -149,6 +151,51 @@ private:
 	// 비소유이며 등록 순서를 유지한다. 각 컴포넌트는 소멸 시 목록에서 자신을 제거한다.
 	std::vector<ExponentialHeightFogComponent*> exponentialHeightFogComponents;
 
+	// 파티클
+public:
+	/** 방출기로 추가한다. nullptr와 중복 등록은 무시한다. 할당 실패 예외는 전파한다. */
+	void AddParticleSystemComponent(ParticleSystemComponent* component);
+
+	/** 방출기에서 제거하고 만든 파티클 버퍼를 해제한다. 등록되지 않은 대상은 무시한다. */
+	void RemoveParticleSystemComponent(ParticleSystemComponent* component);
+
+private:
+	// 방출기 하나의 GPU 버퍼 상태다.
+	struct ParticleBufferEntry
+	{
+		// DataHub에 등록한 이름이다. 해제한 이름은 같은 프레임에 다시 쓸 수 없어 매번 새 번호로 만든다.
+		std::wstring name;
+		// 이 버퍼를 만들 때 요청한 maxParticles다. 컴포넌트 값과 다르면 다시 만든다.
+		int requestedCount = 0;
+		// 렌더러가 64의 배수로 올린 실제 칸 수다. 0이면 생성에 실패한 것이며 요청 수가 바뀔 때까지 다시 시도하지 않는다.
+		std::uint32_t bufferCount = 0;
+	};
+
+	/**
+	 * DataHub 초기화 후 Sketch 전에 호출한다. 등록된 방출기마다 버퍼가 없으면 만들고,
+	 * maxParticles가 바뀌었으면 이전 버퍼를 해제하고 새로 만든다. 실패하면 경고를 남기고 그 방출기만 건너뛴다.
+	 * 꺼진 객체의 방출기는 버퍼를 해제하므로 다시 켜면 빈 버퍼에서 시작한다.
+	 */
+	void PrepareParticleBuffers();
+
+	/**
+	 * 버퍼를 만든 방출기를 등록 순서대로 최대 RENDER_BUILTIN_PRECOMPUTE_MAX개까지 지정한 레이어에 그린다. 넘친 방출기는 경고 후 그리지 않는다.
+	 * 이 프레임에 처음 준비하는 레이어면 시뮬레이션 칸도 채우고, 아니면 칸을 끈다.
+	 * Emitting이 꺼진 방출기는 새로 내보내지 않는다. hiddenGameObjects에 든 객체는 시뮬레이션은 하고 그리지만 않는다.
+	 * 칸 설정은 레이어에 남으므로 쓰지 않는 칸까지 매번 모두 덮어쓴다.
+	 */
+	void PrepareParticles(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, const std::unordered_set<const GameObject*>& hiddenGameObjects, float elapsedSeconds, std::uint8_t layer);
+
+	// 파티클 시뮬레이션을 마지막으로 진행한 elapsedSeconds다. 비어 있으면 아직 한 번도 진행하지 않았다.
+	std::optional<float> lastParticleSeconds;
+	// 켜진 방출기가 칸 수를 넘었다고 경고했으면 true다. 칸 수 이하로 돌아오면 false로 되돌려 다음에 넘을 때 다시 경고한다.
+	bool hasWarnedParticleSlotLimit = false;
+
+	// 비소유이며 등록 순서를 유지한다. 각 컴포넌트는 소멸 시 목록에서 자신을 제거한다.
+	std::vector<ParticleSystemComponent*> particleSystemComponents;
+	// 키는 비소유다. 컴포넌트 제거 시 항목도 제거한다.
+	std::unordered_map<const ParticleSystemComponent*, ParticleBufferEntry> particleBuffers;
+
 	// 캡처
 public:
 	/** 캡처 후보로 추가한다. nullptr와 중복 등록은 무시한다. 할당 실패 예외는 전파한다. */
@@ -172,12 +219,13 @@ public:
 	 * shadowAtlas는 레이어 0에서 사용하는 등록된 방향광 깊이 텍스처다. 레이어 0을 준비하기 전에 캐스케이드 0을 꺼 둔다.
 	 * debugDraws는 이 레이어에만 덧그리며 같은 프레임의 렌더러 요청 소비까지만 쓴다.
 	 * hiddenGameObjects에 든 객체의 메시는 이 레이어에서 그리지 않는다.
+	 * elapsedSeconds는 엔진 시작부터 흐른 시간(초)이며 같은 프레임의 모든 레이어에 같은 값을 넘긴다. 파티클은 이 값이 바뀐 첫 레이어에서만 시간을 진행한다.
 	 * 영역 크기가 양수가 아니거나, 투영 비율이 유한한 양수가 아니거나,
 	 * 카메라 투영 계산에 실패하면 SkipFrame을 반환한다.
 	 * 레이어가 등록되지 않았거나 조명, 리소스 또는 그리기 요청 준비에 실패하면 Failed를 반환한다.
 	 * Ready를 반환한 프레임은 Sketch에서 준비한 요청을 소비해야 한다.
 	 */
-	FramePreparationResult PrepareFrame(const CameraViewInfo& cameraViewInfo, const ViewportRect& viewport, float projectionAspectRatio, const Hakko::DataHub::ShadowAtlas& shadowAtlas, const DebugDrawList& debugDraws, const std::unordered_set<const GameObject*>& hiddenGameObjects, std::uint8_t layer);
+	FramePreparationResult PrepareFrame(const CameraViewInfo& cameraViewInfo, const ViewportRect& viewport, float projectionAspectRatio, const Hakko::DataHub::ShadowAtlas& shadowAtlas, const DebugDrawList& debugDraws, const std::unordered_set<const GameObject*>& hiddenGameObjects, float elapsedSeconds, std::uint8_t layer);
 
 	// Hakko 메시 등록
 private:
@@ -248,8 +296,8 @@ public:
 	void ReleaseLightData();
 
 	/**
-	 * 종료 시 장면 제출을 중단한 뒤 객체, 뼈 행렬 및 디버그 색 데이터 ID와 메시 경계 상자 캐시를 비운다. 이후 이 장면을 제출하지 않는다.
-	 * 실제 객체 데이터는 DataHub에 남으며 GPU 작업 완료 뒤 DataHub 종료에서 정리한다.
+	 * 종료 시 장면 제출을 중단한 뒤 객체, 뼈 행렬 및 디버그 색 데이터 ID, 파티클 버퍼 목록과 메시 경계 상자 캐시를 비운다. 이후 이 장면을 제출하지 않는다.
+	 * 실제 객체 데이터와 파티클 버퍼는 DataHub에 남으며 GPU 작업 완료 뒤 DataHub 종료에서 정리한다.
 	 */
 	void ClearObjectDataIds();
 

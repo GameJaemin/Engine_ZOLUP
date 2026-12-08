@@ -17,6 +17,7 @@
 #include "Component/InputComponent.h"
 #include "Component/KinematicCapsuleComponent.h"
 #include "Component/LightComponent.h"
+#include "Component/ParticleSystemComponent.h"
 #include "Component/PointLightComponent.h"
 #include "Component/PrefabInstanceComponent.h"
 #include "Component/ReflectionCaptureComponent.h"
@@ -328,6 +329,10 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	// 0이면 끊는 거리가 없다.
 	if (!registry.AddField<ExponentialHeightFogComponent>("cutoffDistance", &ExponentialHeightFogComponent::GetCutoffDistance, &ExponentialHeightFogComponent::SetCutoffDistance, { .displayName = "Cutoff Distance (cm)", .dragSpeed = 10.0f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
 	if (!registry.AddField<ExponentialHeightFogComponent>("maxOpacity", &ExponentialHeightFogComponent::GetMaxOpacity, &ExponentialHeightFogComponent::SetMaxOpacity, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 1.0f })) { return false; }
+
+	if (registry.Register<ParticleSystemComponent, Component>("ParticleSystemComponent", { .description = "객체 위치에서 파티클을 뿜는다. 불꽃, 먼지처럼 계속 나오는 효과에 쓴다." }) == nullptr) { return false; }
+	if (!registry.AddField<ParticleSystemComponent>("emitting", &ParticleSystemComponent::IsEmitting, &ParticleSystemComponent::SetEmitting)) { return false; }
+	if (!registry.AddField<ParticleSystemComponent>("effect", &ParticleSystemComponent::GetEffect, &ParticleSystemComponent::SetEffect)) { return false; }
 
 	if (registry.Register<AnimationComponent, Component>("AnimationComponent", { .description = "클립 하나를 재생해 노드 객체의 Transform을 움직인다. 붙이기만 해서는 재생되지 않는다." }) == nullptr) { return false; }
 	// 노드 배치표와 클립을 가진 모델이다. 원래 자세는 이 모델에서 계산하므로 따로 저장하지 않는다.

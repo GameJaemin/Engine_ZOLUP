@@ -5,6 +5,7 @@
 #include "Component/DirectionalLightComponent.h"
 #include "Component/ExponentialHeightFogComponent.h"
 #include "Component/LightComponent.h"
+#include "Component/ParticleSystemComponent.h"
 #include "Component/PointLightComponent.h"
 #include "Component/ReflectionCaptureComponent.h"
 #include "Component/SceneCapture2DComponent.h"
@@ -25,6 +26,7 @@
 #include "Renderer/SceneRenderRequest.h"
 #include "Renderer/ViewportRect.h"
 #include "Texture/BakedEnvironment.h"
+#include "Texture/Texture2D.h"
 #include "Texture/TextureCube.h"
 
 #include "DataHub.h"
@@ -50,6 +52,23 @@ namespace
 	constexpr std::uint8_t PointLightType = 2;
 	constexpr std::uint8_t SpotLightType = 3;
 	constexpr float DirectionalShadowDistanceCm = 5000.0f;
+
+	// 파티클 버퍼 이름에 붙이는 다음 번호다. 모든 World가 같은 DataHub를 쓰므로 RenderScene마다 따로 세지 않는다.
+	std::uint32_t nextParticleBufferNumber = 0;
+
+	// 파티클 버퍼 해제를 요청한다. 실제 해제는 같은 프레임의 렌더러 처리에서 일어난다.
+	void ReleaseParticleBuffer(const std::wstring& name)
+	{
+		if (!Hakko::DataHub::ReleaseComputeBuffer(name))
+		{
+			Log::Write(LogLevel::Warning, "RenderScene", "Failed to release particle buffer");
+			return;
+		}
+
+		Hakko::DataHub::RTB_UpdateResources release{};
+		release.command = Hakko::DataHub::RTBCMD_Release_Resource;
+		Hakko::DataHub::SendRTB(release);
+	}
 
 	void ClearDrawRequests(std::uint8_t layer)
 	{
@@ -397,6 +416,182 @@ void RenderScene::RemoveExponentialHeightFogComponent(ExponentialHeightFogCompon
 	std::erase(exponentialHeightFogComponents, component);
 }
 
+void RenderScene::AddParticleSystemComponent(ParticleSystemComponent* component)
+{
+	if (component == nullptr) { return; }
+	if (std::find(particleSystemComponents.begin(), particleSystemComponents.end(), component) != particleSystemComponents.end()) { return; }
+
+	particleSystemComponents.push_back(component);
+}
+
+void RenderScene::RemoveParticleSystemComponent(ParticleSystemComponent* component)
+{
+	const auto found = particleBuffers.find(component);
+	if (found != particleBuffers.end())
+	{
+		// 생성에 실패한 항목은 DataHub에 없으므로 해제하지 않는다.
+		if (found->second.bufferCount != 0) { ReleaseParticleBuffer(found->second.name); }
+		particleBuffers.erase(found);
+	}
+
+	std::erase(particleSystemComponents, component);
+}
+
+void RenderScene::PrepareParticleBuffers()
+{
+	for (const ParticleSystemComponent* component : particleSystemComponents)
+	{
+		const auto found = particleBuffers.find(component);
+
+		if (!component->IsOwnerActive() || !IsAssetUsable(component->GetEffect()))
+		{
+			// 꺼진 객체나 에셋이 없는 방출기의 파티클은 바로 사라지고, 다시 켜거나 에셋을 지정하면 빈 버퍼에서 새로 시작한다.
+			if (found != particleBuffers.end())
+			{
+				if (found->second.bufferCount != 0) { ReleaseParticleBuffer(found->second.name); }
+				particleBuffers.erase(found);
+			}
+			continue;
+		}
+
+		const int requestedCount = component->GetEffect()->settings.maxParticles;
+		if (found != particleBuffers.end() && found->second.requestedCount == requestedCount) { continue; }
+
+		// 크기가 바뀌었으면 이전 버퍼를 먼저 해제한다.
+		if (found != particleBuffers.end() && found->second.bufferCount != 0)
+		{
+			ReleaseParticleBuffer(found->second.name);
+		}
+
+		ParticleBufferEntry entry;
+		entry.name = L"ParticleSystem_" + std::to_wstring(nextParticleBufferNumber++);
+		entry.requestedCount = requestedCount;
+
+		const Hakko::DataHub::ParticleBuffer buffer = Hakko::DataHub::CreateParticleBuffer(entry.name.c_str(), static_cast<std::uint32_t>(requestedCount));
+		if (buffer.count == 0)
+		{
+			Log::Write(LogLevel::Warning, "RenderScene", "Failed to create particle buffer");
+		}
+		else
+		{
+			entry.bufferCount = buffer.count;
+
+			// 만든 프레임에 업로드 명령을 보내야 이후 해제로 ID가 어긋나지 않는다.
+			Hakko::DataHub::RTB_UpdateResources upload{};
+			upload.command = Hakko::DataHub::RTBCMD_Upload_Resource;
+			Hakko::DataHub::SendRTB(upload);
+		}
+
+		particleBuffers.insert_or_assign(component, std::move(entry));
+	}
+}
+
+void RenderScene::PrepareParticles(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, const std::unordered_set<const GameObject*>& hiddenGameObjects, float elapsedSeconds, std::uint8_t layer)
+{
+	// 시뮬레이션 한 프레임에 지나는 최대 시간(초)이다. 첫 프레임이나 멈칫한 프레임에 파티클이 크게 튀지 않게 한다.
+	constexpr float MaxParticleDeltaSeconds = 0.1f;
+
+	// 같은 프레임의 두 번째 레이어부터는 시간이 같으므로 시뮬레이션하지 않고 그리기만 한다.
+	const bool simulates = !lastParticleSeconds.has_value() || *lastParticleSeconds != elapsedSeconds;
+	const float deltaSeconds = lastParticleSeconds.has_value()
+		? std::clamp(elapsedSeconds - *lastParticleSeconds, 0.0f, MaxParticleDeltaSeconds)
+		: 0.0f;
+	if (simulates) { lastParticleSeconds = elapsedSeconds; }
+
+	std::uint8_t slot = 0;
+	// 칸이 모자라 그리지 못한 방출기 수다.
+	std::size_t skippedCount = 0;
+	for (const ParticleSystemComponent* component : particleSystemComponents)
+	{
+		// 꺼진 객체와 에셋이 없는 방출기는 PrepareParticleBuffers가 항목을 지웠으므로 여기서 빠진다.
+		const auto found = particleBuffers.find(component);
+		if (found == particleBuffers.end() || found->second.bufferCount == 0) { continue; }
+
+		const TransformComponent* transform = component->GetGameObject()->GetComponent<TransformComponent>();
+		if (transform == nullptr) { continue; }
+
+		if (slot >= RENDER_BUILTIN_PRECOMPUTE_MAX)
+		{
+			++skippedCount;
+			continue;
+		}
+
+		const ParticleSettings& settings = component->GetEffect()->settings;
+		const ParticleBufferEntry& entry = found->second;
+		const Hakko::DataHub::ParticleBuffer buffer{ entry.name, entry.bufferCount };
+		const Vector3 emitPosition = transform->GetWorldPosition();
+		const Vector3 emitDirection = transform->GetUpVector();
+		const Vector3 startColor = settings.startColor * settings.brightness;
+		const Vector3 endColor = settings.endColor * settings.brightness;
+
+		Hakko::DataHub::RTB_SetParticle simulation{};
+		simulation.enable = simulates;
+		simulation.computeSlot = slot;
+		simulation.buffer = buffer;
+		simulation.dt = deltaSeconds;
+		// 난수 씨앗으로만 쓰므로 프레임마다 달라지기만 하면 된다.
+		simulation.time = elapsedSeconds;
+		// 0이면 새로 내보내지 않고, 살아 있는 파티클은 수명대로 사라진다.
+		simulation.emitRatio = component->IsEmitting() ? 1.0f : 0.0f;
+		simulation.shape = static_cast<Hakko::DataHub::Particle_Shape>(settings.shape);
+		simulation.emitPos = { emitPosition.x, emitPosition.y, emitPosition.z };
+		simulation.emitDir = { emitDirection.x, emitDirection.y, emitDirection.z };
+		simulation.coneAngle = Math::DegreesToRadians(settings.coneAngleDegrees);
+		simulation.shapeSize = { settings.shapeSize.x, settings.shapeSize.y, settings.shapeSize.z };
+		simulation.accel = { settings.acceleration.x, settings.acceleration.y, settings.acceleration.z };
+		simulation.drag = settings.drag;
+		simulation.speedMin = settings.speedMin;
+		simulation.speedMax = settings.speedMax;
+		simulation.lifeMin = settings.lifeMin;
+		simulation.lifeMax = settings.lifeMax;
+		simulation.sizeMin = settings.sizeMin;
+		simulation.sizeMax = settings.sizeMax;
+		simulation.sizeEnd = settings.sizeEnd;
+		simulation.colorStart = { startColor.x, startColor.y, startColor.z };
+		simulation.colorEnd = { endColor.x, endColor.y, endColor.z };
+		Hakko::DataHub::SendRTB(simulation, layer);
+
+		// 숨긴 객체는 이 레이어에서 그리지만 않는다. 칸은 그대로 써서 다른 뷰포트와 시간이 어긋나지 않는다.
+		if (!hiddenGameObjects.contains(component->GetGameObject()))
+		{
+			// 0은 렌더러 기본값인 발광(가산 블렌드)이다.
+			const Hakko::DataHub::DrawPropID drawProp = settings.blendMode == ParticleBlendMode::Lit ? RESERVED_DRAWPROP_PARTICLE_DUST_ID : 0;
+			// 실패 이유는 PrepareParticleTextureProp이 남기며, 그때는 둥근 점으로 그린다.
+			Hakko::DataHub::TexPropID texturePropID = 0;
+			if (!HakkoResources::PrepareParticleTextureProp(component->GetEffect()->texture.get(), texturePropID)) { texturePropID = 0; }
+			Hakko::DataHub::RTB_DrawTP request = Hakko::DataHub::MakeParticleRequest(buffer, drawProp, texturePropID);
+			// 방출기 하나를 요청 하나로 그리므로 다른 반투명 요청과의 앞뒤는 방출 위치 한 점으로 정한다.
+			request.depth = CalculateTranslucentDepth(Vector3{ 0.0f, 0.0f, 0.0f }, transform->GetWorldMatrix(), viewMatrix, cameraViewInfo.nearClipDistance, cameraViewInfo.farClipDistance);
+			Hakko::DataHub::SendRTB(request, layer);
+		}
+
+		++slot;
+	}
+
+	// 매 프레임, 레이어마다 불리므로 칸 수를 넘는 순간에만 한 번 경고한다.
+	if (skippedCount > 0)
+	{
+		if (!hasWarnedParticleSlotLimit)
+		{
+			Log::Write(LogLevel::Warning, "RenderScene", "Too many active particle systems; only the first 8 are drawn");
+		}
+		hasWarnedParticleSlotLimit = true;
+	}
+	else
+	{
+		hasWarnedParticleSlotLimit = false;
+	}
+
+	// 지난 프레임에 쓰던 칸이나 같은 레이어를 쓰던 다른 World의 칸이 계속 돌지 않게 끈다.
+	for (; slot < RENDER_BUILTIN_PRECOMPUTE_MAX; ++slot)
+	{
+		Hakko::DataHub::RTB_SetParticle disabled{};
+		disabled.enable = false;
+		disabled.computeSlot = slot;
+		Hakko::DataHub::SendRTB(disabled, layer);
+	}
+}
+
 void RenderScene::AddSceneCaptureComponent(SceneCapture2DComponent* component)
 {
 	if (component == nullptr) { return; }
@@ -551,7 +746,7 @@ void RenderScene::PrepareFog(std::uint8_t layer) const
 	Hakko::DataHub::SendRTB(fog, layer);
 }
 
-FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraViewInfo, const ViewportRect& viewport, float projectionAspectRatio, const Hakko::DataHub::ShadowAtlas& shadowAtlas, const DebugDrawList& debugDraws, const std::unordered_set<const GameObject*>& hiddenGameObjects, std::uint8_t layer)
+FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraViewInfo, const ViewportRect& viewport, float projectionAspectRatio, const Hakko::DataHub::ShadowAtlas& shadowAtlas, const DebugDrawList& debugDraws, const std::unordered_set<const GameObject*>& hiddenGameObjects, float elapsedSeconds, std::uint8_t layer)
 {
 	if (layer >= localLightsByLayer.size() || layer >= Hakko::DataHub::LayerList.size())
 	{
@@ -590,6 +785,8 @@ FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraVie
 		return FramePreparationResult::Failed;
 	}
 
+	PrepareParticleBuffers();
+
 	const float splitEnd = (std::min)(DirectionalShadowDistanceCm, cameraViewInfo.farClipDistance);
 	const bool hasDirectionalShadow = layer == 0U && directionalLightDirection.has_value() && splitEnd > cameraViewInfo.nearClipDistance;
 	if (hasDirectionalShadow && !PrepareDirectionalShadow(cameraViewInfo, *directionalLightDirection, splitEnd, shadowAtlas))
@@ -602,6 +799,8 @@ FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraVie
 	{
 		return FramePreparationResult::Failed;
 	}
+
+	PrepareParticles(cameraViewInfo, viewMatrix, hiddenGameObjects, elapsedSeconds, layer);
 
 	return FramePreparationResult::Ready;
 }
@@ -1019,6 +1218,7 @@ void RenderScene::ClearObjectDataIds()
 		objectDataIds.clear();
 	}
 	boneDataIds.clear();
+	particleBuffers.clear();
 	meshBounds.clear();
 	debugColorIds.clear();
 }

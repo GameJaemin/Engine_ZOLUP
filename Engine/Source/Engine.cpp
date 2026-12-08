@@ -104,7 +104,7 @@ namespace
 		}
 
 		RenderScene& scene = request.scene.get();
-		const FramePreparationResult result = scene.PrepareFrame(request.camera, renderArea, projectionAspectRatio, shadowAtlas, request.debugDraws, request.hiddenGameObjects, layer);
+		const FramePreparationResult result = scene.PrepareFrame(request.camera, renderArea, projectionAspectRatio, shadowAtlas, request.debugDraws, request.hiddenGameObjects, elapsedSeconds, layer);
 		if (result == FramePreparationResult::Ready)
 		{
 			Hakko::DataHub::SetLayerCompositeTarget(output, layer);

@@ -20,6 +20,7 @@ class AudioClip;
 class BakedEnvironment;
 class Font;
 class Material;
+class ParticleEffect;
 struct Prefab;
 struct Skin;
 class StaticMesh;
@@ -213,6 +214,25 @@ public:
 
 private:
 	std::unordered_map<std::string, std::shared_ptr<const AudioClip>> audioClips;
+
+	// 파티클 효과
+public:
+	/**
+	 * 파티클 파일(.particle.json)로 효과를 만든다. 같은 파일은 처음 만든 객체를 돌려준다.
+	 * 이름이 .particle.json으로 끝나지 않거나, 경로를 해석하지 못하거나, 파일이 틀렸거나, 적힌 텍스처를 불러오지 못하면 로그를 남기고 nullptr를 반환한다.
+	 */
+	std::shared_ptr<const ParticleEffect> LoadParticleEffect(std::string_view relativePath);
+
+	/**
+	 * 파티클 파일을 다시 읽어, 이미 불러온 효과면 같은 객체의 값만 바꾸고 그 객체를 돌려준다. 쥔 곳은 다시 지정하지 않아도 된다.
+	 * 메인 스레드에서 프레임 사이에 부른다. 아직 불러오지 않았으면 처음 불러온다.
+	 * 파일이나 적힌 텍스처를 다시 읽지 못하면 로그를 남기고 값과 텍스처를 바꾸지 않은 채 nullptr를 반환한다.
+	 */
+	std::shared_ptr<const ParticleEffect> ReloadParticleEffectFile(std::string_view relativePath);
+
+private:
+	// 파티클 파일의 캐시 키에서 그 파일로 만든 효과로 가는 캐시다. ReloadParticleEffectFile이 값을 바꾸므로 const가 아니다.
+	std::unordered_map<std::string, std::shared_ptr<ParticleEffect>> particleEffects;
 
 	// 프리팹
 public:

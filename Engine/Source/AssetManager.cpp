@@ -14,6 +14,8 @@
 #include "Prefab/Prefab.h"
 #include "Renderer/Material.h"
 #include "Renderer/MaterialFile.h"
+#include "Renderer/ParticleEffect.h"
+#include "Renderer/ParticleEffectFile.h"
 #include "Texture/BakedEnvironment.h"
 #include "Texture/BakedEnvironmentFile.h"
 #include "Texture/EquirectToCube.h"
@@ -172,6 +174,23 @@ namespace
 		}
 
 		return parameters;
+	}
+
+	/**
+	 * settings.texturePath의 텍스처를 색 텍스처(sRGB)로 불러온다. 경로가 없으면 outTexture를 nullptr로 두고 true를 반환한다.
+	 * 불러오지 못하면 로그를 남기고 false를 반환한다.
+	 */
+	bool LoadParticleTexture(AssetManager& assets, const ParticleSettings& settings, std::string_view effectPath, std::shared_ptr<const Texture2D>& outTexture)
+	{
+		outTexture = nullptr;
+		if (!settings.texturePath.has_value()) { return true; }
+
+		// 실패 이유는 LoadTexture2D가 먼저 남긴다.
+		outTexture = assets.LoadTexture2D(*settings.texturePath, TextureFormat::RGBA8SRGB);
+		if (outTexture != nullptr) { return true; }
+
+		Log::Write(LogLevel::Error, "AssetManager", std::format("{}: could not load particle texture {}", effectPath, *settings.texturePath));
+		return false;
 	}
 }
 
@@ -784,6 +803,68 @@ std::shared_ptr<const AudioClip> AssetManager::LoadAudioClip(std::string_view re
 
 	audioClips.emplace(resolved->cacheKey, clip);
 	return clip;
+}
+
+std::shared_ptr<const ParticleEffect> AssetManager::LoadParticleEffect(std::string_view relativePath)
+{
+	// 효과 이름을 파일 이름에서 이 확장자를 뺀 부분으로 정하므로 확장자를 강제한다.
+	constexpr std::string_view ParticleEffectFileExtension = ".particle.json";
+	if (!Paths::MakeAssetKey(relativePath).ends_with(ParticleEffectFileExtension))
+	{
+		Log::Write(LogLevel::Error, "AssetManager", "Particle effect file name must end with .particle.json: " + std::string(relativePath));
+		return nullptr;
+	}
+
+	const std::optional<ResolvedAssetPath> resolved = ResolveAssetPath(relativePath);
+	if (!resolved.has_value())
+	{
+		Log::Write(LogLevel::Error, "AssetManager", "Failed to resolve particle effect path: " + std::string(relativePath));
+		return nullptr;
+	}
+
+	const auto cached = particleEffects.find(resolved->cacheKey);
+	if (cached != particleEffects.end()) { return cached->second; }
+
+	// 실패 이유는 ReadParticleEffectFile이 남긴다.
+	ParticleSettings settings;
+	if (!ReadParticleEffectFile(resolved->absolutePath, settings)) { return nullptr; }
+	std::shared_ptr<const Texture2D> texture;
+	if (!LoadParticleTexture(*this, settings, relativePath, texture)) { return nullptr; }
+
+	// 경로는 LoadMaterialFile처럼 요청 경로를 정리한 값이다. 이름은 파일 이름에서 확장자를 뺀 부분이다.
+	const std::filesystem::path requestedPath = std::filesystem::path(std::u8string(relativePath.begin(), relativePath.end())).lexically_normal();
+	const std::u8string fileNameUtf8 = requestedPath.filename().u8string();
+	const std::u8string nameUtf8 = fileNameUtf8.substr(0, fileNameUtf8.size() - ParticleEffectFileExtension.size());
+	const std::u8string pathUtf8 = requestedPath.generic_u8string();
+
+	// ReloadParticleEffectFile이 값을 바꿀 수 있게 캐시는 const 아닌 객체로 들고, 밖에는 const로 내준다.
+	std::shared_ptr<ParticleEffect> effect = std::make_shared<ParticleEffect>(std::string(nameUtf8.begin(), nameUtf8.end()), std::string(pathUtf8.begin(), pathUtf8.end()), settings, texture);
+	particleEffects.emplace(resolved->cacheKey, effect);
+	return effect;
+}
+
+std::shared_ptr<const ParticleEffect> AssetManager::ReloadParticleEffectFile(std::string_view relativePath)
+{
+	const std::optional<ResolvedAssetPath> resolved = ResolveAssetPath(relativePath);
+	if (!resolved.has_value())
+	{
+		Log::Write(LogLevel::Error, "AssetManager", "Failed to resolve particle effect path: " + std::string(relativePath));
+		return nullptr;
+	}
+
+	// 아직 불러온 적이 없으면 쥔 곳도 없으므로 처음 불러오는 것과 같다.
+	const auto cached = particleEffects.find(resolved->cacheKey);
+	if (cached == particleEffects.end()) { return LoadParticleEffect(relativePath); }
+
+	// 같은 객체의 값만 바꿔, 이 효과를 쥔 모든 곳이 다음 프레임부터 새 값을 읽게 한다.
+	// 실패 이유는 읽기 함수들이 남기며, 파일과 텍스처를 모두 읽은 뒤에만 값을 바꾼다.
+	ParticleSettings settings;
+	if (!ReadParticleEffectFile(resolved->absolutePath, settings)) { return nullptr; }
+	std::shared_ptr<const Texture2D> texture;
+	if (!LoadParticleTexture(*this, settings, relativePath, texture)) { return nullptr; }
+	cached->second->settings = settings;
+	cached->second->texture = texture;
+	return cached->second;
 }
 
 std::shared_ptr<const Prefab> AssetManager::LoadPrefab(std::string_view relativePath)

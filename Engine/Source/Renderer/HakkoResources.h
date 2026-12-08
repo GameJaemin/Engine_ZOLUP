@@ -38,6 +38,13 @@ namespace HakkoResources
 	bool PrepareTextureProp(const Material* material, Hakko::DataHub::TexPropID& outTexturePropID);
 
 	/**
+	 * DataHub 초기화 후 메인 스레드에서 호출한다. 0번 칸에만 texture를 넣은 파티클용 텍스처 조합 ID를 출력한다.
+	 * texture가 nullptr이면 0(렌더러의 둥근 점)을 출력하고 true를 반환한다. 같은 텍스처는 등록된 조합을 재사용한다.
+	 * ID는 프레임 사이에 저장하지 않는다. 실패하면 false를 반환하고 출력값은 0이다.
+	 */
+	bool PrepareParticleTextureProp(const Texture2D* texture, Hakko::DataHub::TexPropID& outTexturePropID);
+
+	/**
 	 * DataHub 초기화 후 메인 스레드에서 호출한다. 재질과 정점 종류에 맞는 그리기 설정 ID를 출력한다.
 	 * 재질이 nullptr이거나 pixelShaderPath가 비어 있으면 렌더러 기본 설정을 출력한다. 같은 조합은 등록된 ID를 재사용한다.
 	 * 성공은 셰이더 컴파일 성공을 뜻하지 않는다. 실패하면 false를 반환하고 출력값은 0이다.

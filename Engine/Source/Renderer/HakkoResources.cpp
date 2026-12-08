@@ -304,6 +304,42 @@ bool HakkoResources::PrepareTextureProp(const Material* material, Hakko::DataHub
 	return true;
 }
 
+bool HakkoResources::PrepareParticleTextureProp(const Texture2D* texture, Hakko::DataHub::TexPropID& outTexturePropID)
+{
+	outTexturePropID = 0;
+	if (texture == nullptr) { return true; }
+
+	Hakko::DataHub::TexID textureID = 0;
+	if (!PrepareTexture2D(*texture, textureID)) { return false; }
+
+	// 재질 조합은 다른 칸에 기본 텍스처를 넣으므로, 같은 텍스처라도 이름을 나눠 다른 조합으로 둔다.
+	const std::string name = "Particle|" + MakeHakkoAssetName("Texture", *texture);
+	const Hakko::DataHub::TexPropID existingTexturePropID = Hakko::DataHub::GetTexPropId(name);
+	if (existingTexturePropID != 0)
+	{
+		outTexturePropID = existingTexturePropID;
+		return true;
+	}
+
+	// 파티클 셰이더는 0번 칸만 읽는다.
+	Hakko::DataHub::TextureProp prop{};
+	prop.texId[0] = textureID;
+
+	const Hakko::DataHub::TexPropID texturePropID = Hakko::DataHub::CreateTexProp(name.c_str(), prop);
+	if (texturePropID == 0)
+	{
+		Log::Write(LogLevel::Error, "RenderScene", "Failed to register particle texture combination: " + name);
+		return false;
+	}
+
+	Hakko::DataHub::RTB_UpdateResources upload{};
+	upload.command = Hakko::DataHub::RTBCMD_Upload_Prop;
+	Hakko::DataHub::SendRTB(upload);
+
+	outTexturePropID = texturePropID;
+	return true;
+}
+
 bool HakkoResources::PrepareTexture2D(const Texture2D& texture, Hakko::DataHub::TexID& outTextureID)
 {
 	// 같은 파일도 형식이 다르면 서로 다른 Texture2D 객체라 번호만으로 구분된다.

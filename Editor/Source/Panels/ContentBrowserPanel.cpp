@@ -8,6 +8,7 @@
 #include "Image/ImageLoader.h"
 #include "Paths.h"
 #include "Renderer/MaterialFile.h"
+#include "Renderer/ParticleEffectFile.h"
 #include "Scene/LevelFile.h"
 
 #include <imgui.h>
@@ -38,6 +39,7 @@ namespace
 	constexpr const char* CreateFolderPopupTitle = "새 폴더###ContentCreate";
 	constexpr const char* CreateMapPopupTitle = "새 맵###ContentCreate";
 	constexpr const char* CreateMaterialPopupTitle = "새 재질###ContentCreate";
+	constexpr const char* CreateParticleEffectPopupTitle = "새 파티클 효과###ContentCreate";
 	constexpr const char* ImportPopupTitle = "파일을 덮어쓰시겠습니까?###ContentImport";
 	constexpr const char* DeletePopupTitle = "삭제하시겠습니까?###ContentDelete";
 	constexpr const char* RenamePopupTitle = "이름 바꾸기###ContentRename";
@@ -96,7 +98,7 @@ namespace
 		return !relative.empty() && *relative.begin() != "..";
 	}
 
-	/** 새 항목의 디스크 이름이다. 맵은 Level 파일, 재질은 재질 파일 확장자를 붙인다. */
+	/** 새 항목의 디스크 이름이다. 맵은 Level 파일, 재질은 재질 파일, 파티클 효과는 파티클 파일 확장자를 붙인다. */
 	std::string MakeCreateFileName(ContentBrowserCreateKind kind, std::string_view name)
 	{
 		std::string fileName(name);
@@ -108,17 +110,22 @@ namespace
 		{
 			fileName += ".material.json";
 		}
+		else if (kind == ContentBrowserCreateKind::ParticleEffect)
+		{
+			fileName += ".particle.json";
+		}
 
 		return fileName;
 	}
 
-	/** 새 항목 이름 창의 제목이다. 세 창은 같은 ID를 써서 한 번에 하나만 열린다. */
+	/** 새 항목 이름 창의 제목이다. 모든 창이 같은 ID를 써서 한 번에 하나만 열린다. */
 	const char* GetCreatePopupTitle(ContentBrowserCreateKind kind)
 	{
 		switch (kind)
 		{
 		case ContentBrowserCreateKind::Map: return CreateMapPopupTitle;
 		case ContentBrowserCreateKind::Material: return CreateMaterialPopupTitle;
+		case ContentBrowserCreateKind::ParticleEffect: return CreateParticleEffectPopupTitle;
 		default: return CreateFolderPopupTitle;
 		}
 	}
@@ -130,6 +137,7 @@ namespace
 		{
 		case ContentBrowserCreateKind::Map: return "NewMap";
 		case ContentBrowserCreateKind::Material: return "NewMaterial";
+		case ContentBrowserCreateKind::ParticleEffect: return "NewParticleEffect";
 		default: return "NewFolder";
 		}
 	}
@@ -257,8 +265,8 @@ namespace
 
 		if (key.ends_with(".prefab.json")) { return ContentBrowserEntryType::Prefab; }
 		if (key.ends_with(".gltf")) { return ContentBrowserEntryType::Model; }
-		// Maps 폴더 안에서 만든 재질 파일을 맵으로 분류하지 않도록 맵 검사보다 먼저 본다.
-		if (key.ends_with(".material.json")) { return ContentBrowserEntryType::File; }
+		// Maps 폴더 안에서 만든 재질, 파티클 파일을 맵으로 분류하지 않도록 맵 검사보다 먼저 본다.
+		if (key.ends_with(".material.json") || key.ends_with(".particle.json")) { return ContentBrowserEntryType::File; }
 
 		if (key.ends_with(".json") && HasMapsFolder(relativePath.parent_path()))
 		{
@@ -277,12 +285,12 @@ namespace
 
 	/**
 	 * 파일 이름에서 이름 바꾸기가 유지할 확장자 부분을 반환한다. 반환값은 fileName의 뒷부분을 가리킨다.
-	 * .prefab.json, .material.json, .level.json은 통째로, 그 밖에는 마지막 점부터다. 점이 없거나 맨 앞에만 있으면 빈 문자열이다.
+	 * .prefab.json, .material.json, .particle.json, .level.json은 통째로, 그 밖에는 마지막 점부터다. 점이 없거나 맨 앞에만 있으면 빈 문자열이다.
 	 */
 	std::string_view GetFixedExtension(std::string_view fileName)
 	{
 		const std::string key = Paths::MakeAssetKey(fileName);
-		for (const std::string_view suffix : { std::string_view(".prefab.json"), std::string_view(".material.json"), std::string_view(".level.json") })
+		for (const std::string_view suffix : { std::string_view(".prefab.json"), std::string_view(".material.json"), std::string_view(".particle.json"), std::string_view(".level.json") })
 		{
 			// 접미사만 있는 이름은 이름 부분이 비게 되므로 겹 확장자로 보지 않는다.
 			if (key.size() > suffix.size() && key.ends_with(suffix)) { return fileName.substr(fileName.size() - suffix.size()); }
@@ -1356,6 +1364,11 @@ void ContentBrowserPanel::DrawContentContextMenu()
 		createPopupRequest = ContentBrowserCreateKind::Material;
 	}
 
+	if (ImGui::MenuItem("새 파티클 효과..."))
+	{
+		createPopupRequest = ContentBrowserCreateKind::ParticleEffect;
+	}
+
 	ImGui::EndPopup();
 }
 
@@ -1458,10 +1471,19 @@ bool ContentBrowserPanel::CreateEntry(ContentBrowserCreateKind kind, std::string
 			return false;
 		}
 	}
-	else
+	else if (kind == ContentBrowserCreateKind::Material)
 	{
 		// 값이 없는 재질이라 base와 텍스처 없이 기본값으로 그린다.
 		if (!WriteMaterialFileDefinition(target, MaterialFileDefinition{}))
+		{
+			outError = std::make_error_code(std::errc::io_error);
+			return false;
+		}
+	}
+	else
+	{
+		// 기본값 그대로의 효과다. 모든 항목을 적어 두어 파일에서 바로 고칠 수 있다. 실패 이유는 WriteParticleEffectFile이 로그로 남긴다.
+		if (!WriteParticleEffectFile(target, ParticleSettings{}))
 		{
 			outError = std::make_error_code(std::errc::io_error);
 			return false;
