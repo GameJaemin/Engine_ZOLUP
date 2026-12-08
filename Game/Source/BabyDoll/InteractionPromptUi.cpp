@@ -28,6 +28,8 @@ namespace
 	constexpr float LineSpacing = 52.0f;
 
 	const Vector3 TextColor{ 1.0f, 1.0f, 1.0f };
+	// v5 4.8: 4 m 안 비활성 안내는 회색이다.
+	const Vector3 InactiveTextColor{ 0.55f, 0.57f, 0.58f };
 	const Vector3 BackgroundColor{ 0.004f, 0.008f, 0.012f };
 	constexpr float BackgroundAlpha = 0.72f;
 
@@ -71,6 +73,11 @@ std::string InteractionPromptUi::KeyLabel(Key key)
 	}
 }
 
+std::string InteractionPromptUi::LineText(Key key, const std::string& action)
+{
+	return "[ " + KeyLabel(key) + " ] " + (action.empty() ? std::string("상호작용") : action);
+}
+
 void InteractionPromptUi::Build()
 {
 	auto panel = std::make_unique<CanvasPanel>();
@@ -101,10 +108,12 @@ void InteractionPromptUi::Build()
 	detachedRoot = std::move(panel);
 }
 
-void InteractionPromptUi::PlaceLine(Line& line, const std::string& text, bool shown, float bottom)
+void InteractionPromptUi::PlaceLine(Line& line, const std::string& text, bool shown, float bottom, bool active, float scale)
 {
 	if (line.background == nullptr || line.text == nullptr || line.backgroundSlot == nullptr || line.textSlot == nullptr) { return; }
 	if (line.text->GetText() != text) { line.text->SetText(text); }
+	line.text->SetColor(active ? TextColor : InactiveTextColor);
+	line.text->SetFontSize(PromptFontSize * scale);
 	line.text->SetAlpha(shown ? 1.0f : 0.0f);
 	line.background->SetAlpha(shown ? BackgroundAlpha : 0.0f);
 
@@ -137,8 +146,8 @@ void InteractionPromptUi::Update(World* world, const InteractionPromptState& sta
 
 	// 아이템 줄이 아래, 상호작용 줄이 그 위다. 한 줄만 보이면 아래 자리에 둔다.
 	const float interactBottom = state.useItem ? LowerLineBottom + LineSpacing : LowerLineBottom;
-	PlaceLine(interactLine, "[ " + KeyLabel(state.interactKey) + " ] 키를 눌러서 상호작용", state.interact, interactBottom);
-	PlaceLine(useItemLine, "[ " + KeyLabel(state.useItemKey) + " ] 키를 눌러서 아이템 사용", state.useItem, LowerLineBottom);
+	PlaceLine(interactLine, LineText(state.interactKey, state.interactAction), state.interact, interactBottom, state.interactActive, state.interactScale);
+	PlaceLine(useItemLine, LineText(state.useItemKey, state.useItemAction.empty() ? std::string("내려놓기") : state.useItemAction), state.useItem, LowerLineBottom);
 
 	if (attachedWorld == nullptr && detachedRoot)
 	{

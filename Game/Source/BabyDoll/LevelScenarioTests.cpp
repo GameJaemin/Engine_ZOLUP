@@ -1,7 +1,9 @@
 #include "LevelScenarioTests.h"
 #include "HidingAuthoring.h"
 #include "TriggerAuthoring.h"
+#include "InteractionPromptUi.h"
 #include "Engine.h"
+#include "CheckpointIO.h"
 
 auto LevelScenarioTests::Check(bool ok, const char *label) -> void {
     std::printf("[%s] %s\n", ok ? "PASS" : "FAIL", label);
@@ -368,8 +370,16 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
     if (!c->IsReady())
       throw std::runtime_error("Scenario Play initialization failed");
     auto &a = *c->GetSession();
-    a.paused = true;
     auto &s = *a.levelScenario;
+    if (captureFrame == 0) {
+      // Starting Play queues the start event. Run it before checking the
+      // intro camera, as the start button does in an interactive session.
+      PrototypeCommand start;
+      a.StepScenario(start, 1.f / 120);
+      Check(s.cut > 0 && s.cameraID == "player.start",
+            "start event activates the authored intro camera before capture");
+    }
+    a.paused = true;
     if (captureFrame < 12) {
       ++captureFrame;
       a.Present(1);
@@ -392,11 +402,13 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
       return;
     }
     Check(imageWritten, "authored level renders through native SceneCapture2D");
-    Check((a.camera->GetGameObject()
-               ->GetComponent<TransformComponent>()
-               ->GetPosition() -
-           (a.player->GetPosition() + Vector3{0, 160, 0}))
-                  .Length() > 100,
+    const auto cameraPosition = a.camera->GetGameObject()->GetComponent<TransformComponent>()->GetWorldPosition();
+    const auto playerPosition = a.player->GetPosition();
+    const float startCameraDistance = (cameraPosition - (playerPosition + Vector3{0, 160, 0})).Length();
+    std::printf("  intro camera world (%.1f %.1f %.1f), player (%.1f %.1f %.1f), clearance %.1f cm\n",
+                cameraPosition.x, cameraPosition.y, cameraPosition.z,
+                playerPosition.x, playerPosition.y, playerPosition.z, startCameraDistance);
+    Check(startCameraDistance > 100,
           "start camera keeps clear of storage shelves and player");
     Check(a.levelScenarioEnabled && !a.v4 &&
               a.contentScene->document.independent,
@@ -787,6 +799,7 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
     s.flags["chase"] = false;
     a.brain->ChangeState(StitchState::Patrol);
     door->door->Restore({false, true, 1});
+    a.StepContentGameplay(0);
     a.UseScenarioInteraction(*door);
     tick(.1f);
     Check(s.fired.contains("TRG01_06") && s.knockID.empty(),
@@ -807,7 +820,7 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
     Check(s.fired.contains("TRG01_08"), "breach event is one-shot");
     a.UseScenarioInteraction(*a.ScenarioBinding("staff.lever"));
     Check(!s.Flag("staff.opened"),
-          "staff handle rejects use from outside the room");
+          "staff card reader rejects use from outside the room");
     a.player->Teleport(s.Find("staff.room")->transform.position);
     a.UseScenarioInteraction(*a.ScenarioBinding("staff.lever"));
     auto *staff = a.ScenarioBinding("staff.door");
@@ -1029,14 +1042,14 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
       Check(lr != s.lures.end() && lr->crackles == 5,
             "radio emits exactly five startup crackles before its lure");
       {const auto *chick=s.Find("L1:lv6spsc3lkr2a"),*soundDoll=s.Find("L2:spodsacrn2qv6");
-      Check(std::abs(radio->item.mechanismSeconds-13.2f)<.01f&&chick&&std::abs(chick->mechanismSeconds-8.f)<.01f&&soundDoll&&std::abs(soundDoll->mechanismSeconds-9.f)<.01f&&std::abs(soundDoll->mechanismRadius-1700.f)<.01f,
-            "design lure timings: radio 3.2+10s, 1F chick 8s, sound doll 9s / 1700cm");}
+      Check(std::abs(radio->item.mechanismSeconds-13.2f)<.01f&&chick&&std::abs(chick->mechanismSeconds-10.f)<.01f&&soundDoll&&std::abs(soundDoll->mechanismSeconds-10.f)<.01f&&std::abs(soundDoll->mechanismRadius-4500.f)<.01f,
+            "v5 4.7.2: lure timings radio 3.2+10s, 1F chick 10s, sound doll 10s / 4500cm");}
       a.StepContentGameplay((std::max)(doll->item.mechanismSeconds,
                                        radio->item.mechanismSeconds) +
                             1);
       tick(1);
-      Check(doll->destroyed && radio->destroyed,
-            "used lure items expire once and cannot be picked up again");
+      Check(!doll->destroyed && !radio->destroyed && !doll->acquired && !radio->acquired,
+            "v5 4.7.2: a finished, unbroken lure is left to be picked up again");
       {
         // Design: once Stitch heads for a lure he investigates it to the end.
         const auto monster = a.brain->Capture();
@@ -1044,6 +1057,8 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
         heading.state = StitchState::Suspicious;
         heading.destination = doll->lurePosition;
         a.brain->Restore(heading);
+        // At 4500 cm the radio placed above is also being investigated; isolate the doll.
+        s.lures.clear();
         s.lures.push_back({doll->item.designID, doll->item.mechanismSeconds + .1f, 0, 0, false});
         tick(.1f);
         Check(s.lures.size() == 1 && s.lures.back().investigating,

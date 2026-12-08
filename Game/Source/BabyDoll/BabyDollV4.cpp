@@ -179,7 +179,7 @@ bool BabyDollApplication::DropV4Item(const Vector3& position, bool activate)
 	if (!v4 || inventory->Get(1) == 0) { return false; }
 	for (ContentGameplayBinding& binding : contentScene->gameplay)
 	{
-		if (!binding.acquired || binding.destroyed || !inventory->Contains(binding.item.keyID)) { continue; }
+		if (!binding.acquired || binding.destroyed || !inventory->Holds(binding.item.keyID)) { continue; }
 		Vector3 destination = position;
 		const auto support = space.GroundHeight(destination, player->GetPosition().y);
 		destination.y = support.value_or(player->GetPosition().y) + 20;
@@ -224,7 +224,7 @@ bool BabyDollApplication::UseV4Door(DoorComponent& door, float dt)
 	return true;
 }
 
-BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction() const
+BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(float previewRange) const
 {
 	InteractionTarget selected;
 	if (player->GetMode() != PlayerMode::Moving) { return selected; }
@@ -235,7 +235,7 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 	const bool lookingDown = orbit->GetPitch() > 45;
 	if (levelScenario && inventory->Get(1))
 		for (const auto& b : contentScene->gameplay)
-			if (b.item.behavior == ContentBehavior::Lure && b.acquired && inventory->Contains(b.item.keyID)) placeLure = true;
+			if (b.item.behavior == ContentBehavior::Lure && b.acquired && inventory->Holds(b.item.keyID)) placeLure = true;
 	const Matrix4x4 matrix = camera->GetGameObject()->GetComponent<TransformComponent>()->GetWorldMatrix();
 	const Vector3 eye = matrix.TransformPoint({});
 	Vector3 direction = matrix.TransformPoint({0, 0, 1}) - eye;
@@ -244,6 +244,7 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 	const auto consider = [&](InteractionKind kind, int index, Vector3 point, float range, std::optional<std::size_t> ownObstacle = {})
 	{
 		if (levelScenario) {
+			range = (std::max)(range, previewRange);
 			const auto score = InteractionAssist::Score(space, player->GetPosition(),
 				direction, point, range,
 				levelScenario->Tune("interactionFacingAngle", 45.f), ownObstacle,eye);

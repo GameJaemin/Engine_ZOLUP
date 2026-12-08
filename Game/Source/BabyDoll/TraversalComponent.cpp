@@ -294,7 +294,10 @@ void TraversalComponent::Step(const PrototypeCommand &command, float deltaTime,
   }
   const Vector3 before = player.GetPosition();
   const float previousProgress = progress;
-  for (int foot : command.feet) {
+  // v5 4.0·4.4: a crawl passage is entered with T and crawled automatically.
+  // Foot keys do nothing inside (no step, no stumble, no mistake sound).
+  const bool autoCrawl = link.kind == TraversalKind::Crawl;
+  for (int foot : autoCrawl ? std::vector<int>{} : command.feet) {
     if (foot == lastFoot) {
       mistakeFoot = foot;
       if (link.kind == TraversalKind::Ladder) {
@@ -313,13 +316,9 @@ void TraversalComponent::Step(const PrototypeCommand &command, float deltaTime,
     lastFoot = foot;
     sinceFoot = 0.0f;
   }
-  if (link.kind == TraversalKind::Crawl && lastFoot >= 0 &&
-      sinceFoot <= config.rhythmWindow) {
-    const float crawlSpeed =
-        stumbleTime > 0.0f
-            ? (std::min)(config.crawlSpeed, config.stumbleMashSpeed)
-            : config.crawlSpeed;
-    progress += (reverse ? -1.0f : 1.0f) * crawlSpeed * deltaTime / length;
+  if (autoCrawl) {
+    // CrawlSpeed (v5 8.1; the value is still to be set by design) drives it.
+    progress += (reverse ? -1.0f : 1.0f) * config.crawlSpeed * deltaTime / length;
   }
   targetProgress = std::clamp(targetProgress, 0.0f, 1.0f);
   if (link.kind == TraversalKind::Ladder) {

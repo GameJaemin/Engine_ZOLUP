@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "runSpeed": 400,
+  "runSpeed": 680,
   "minimumWalkSpeed": 200,
-  "patrol1": 80,
-  "chase1": 160,
-  "investigate1": 160,
-  "patrol2": 160,
-  "chase2": 320,
-  "investigate2": 320,
+  "patrol1": 170,
+  "chase1": 400,
+  "investigate1": 600,
+  "patrol2": 170,
+  "chase2": 400,
+  "investigate2": 600,
   "monsterRadius": 28,
   "playerRadius": 28,
   "navigationCell": 10,
@@ -26,6 +26,6 @@
   "radioApproachSpeed": 400,
   "spaceScale1": 1.35,
   "interactionFacingAngle": 45,
-  "catchDistance2": 70,
+  "catchDistance2": 130,
   "generatorShutterBreakSeconds": 3.2
 }

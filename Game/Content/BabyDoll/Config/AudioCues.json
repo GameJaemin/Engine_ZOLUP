@@ -166,13 +166,14 @@
     "pitchMin": 0.98,
     "pitchMax": 1.02,
     "spatial": true,
-    "minDistanceCm": 150,
+    "minDistanceCm": 500,
     "bus": "threat",
     "priority": 7,
     "maxInstances": 1,
     "followsMonster": true,
     "heightCm": 200,
-    "maxDistanceCm": 2800,
+    "maxDistanceCm": 8000,
+    "minGain": 0.2,
     "muffledFiles": [
       "Game/Content/BabyDoll/Audio/Horror/creature_warning_wall.wav"
     ],
@@ -367,6 +368,20 @@
     "bus": "world",
     "priority": 4,
     "maxInstances": 2
+  },
+  "ui_tick": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/ladder_contact_6.wav"
+    ],
+    "volumeMin": 0.12,
+    "volumeMax": 0.14,
+    "pitchMin": 1.6,
+    "pitchMax": 1.7,
+    "spatial": false,
+    "minDistanceCm": 200,
+    "bus": "player",
+    "priority": 1,
+    "maxInstances": 1
   },
   "lure_tick": {
     "files": [

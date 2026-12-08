@@ -257,15 +257,17 @@ auto ContentAuthoringTests::OnUpdate(const InputState &, float) -> void {
       };
       tick(9.2f);
       {
-        // The placed player doll's base pose is upright: the doll animates on
-        // top of it, so a saved tilt makes the player walk tilted.
-        bool upright = false;
+        // Player Start-only maps build the visual in Play. Check that base
+        // too, while retaining the saved-pose check for maps with a rig.
+        Check(a.playerVisual != nullptr, "Play has a player visual root");
+        const auto playRotation = a.playerVisual->GetComponent<TransformComponent>()->GetTransform().rotation.ToEulerAngles();
+        bool upright = std::abs(playRotation.pitch) < .5f && std::abs(playRotation.roll) < .5f;
         for (const auto &object : Edit().GetGameObjects())
           if (object->GetName() == "Voxel teddy visual") {
             const auto r = object->GetComponent<TransformComponent>()->GetTransform().rotation.ToEulerAngles();
-            upright = std::abs(r.pitch) < .5f && std::abs(r.roll) < .5f;
+            upright = upright && std::abs(r.pitch) < .5f && std::abs(r.roll) < .5f;
           }
-        Check(upright, "placed player doll base pose is upright (no baked animation tilt)");
+        Check(upright, "player visual base pose is upright in Play and any saved rig (no baked animation tilt)");
       }
       auto *door = a.ScenarioBinding("test.door");
       auto *cloneDoor = a.ScenarioBinding(cloneDoorID);
@@ -531,7 +533,7 @@ auto ContentAuthoringTests::OnUpdate(const InputState &, float) -> void {
       fixture.session->RecordUndoState();
       Check(fixture.session->Undo(fixture.selection) &&
                 !Find(Edit(), switchID) &&
-                std::abs(Settings(Edit())->values["runSpeed"] - 400) < .01f,
+                std::abs(Settings(Edit())->values["runSpeed"] - 680) < .01f, // v5 PlayerMaxSpeed default
             "Undo restores settings and removes assembled components");
       Check(fixture.session->Redo(fixture.selection) && Find(Edit(), switchID),
             "Redo restores typed assembly and references");

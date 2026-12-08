@@ -57,10 +57,14 @@ auto RunChapterTests(const std::function<void(bool,const char*)>& check) -> void
 	check(!travel.IsActive() && player.GetPosition().x>999.0f,"crawl link carries alternating input to its exit");
 	player.Reset({500.0f,0.0f,0.0f}); travel.Reset(); travel.Begin(1,player);
 	foot.feet={0}; travel.Step(foot,1.0f/120.0f,config,flat,player); travel.Step(foot,1.0f/120.0f,config,flat,player);
-	check(travel.IsActive() && travel.IsHidden() && player.GetMode() == PlayerMode::Crawling && travel.MadeMistake() && travel.GetSpeed() > 0,
-		"stumbling in a crawl link makes a mistake sound and continues moving");
+	// v5 6.3: crawl passages are automatic; repeated foot keys are ignored and never stumble.
+	check(travel.IsActive() && travel.IsHidden() && player.GetMode() == PlayerMode::Crawling && !travel.MadeMistake() && travel.GetSpeed() > 0,
+		"v5 6.3: auto crawl ignores foot input (no stumble) and keeps moving");
 	travel.Step({},config.stumbleTime+0.01f,config,flat,player);
-	check(player.GetMode()==PlayerMode::Crawling,"crawl stumble recovers to crawling rather than standing inside the passage");
+	check(player.GetMode()==PlayerMode::Crawling,"auto crawl stays crawling inside the passage");
+	player.Reset({500.0f,0.0f,0.0f}); travel.Reset(); travel.Begin(1,player);
+	for(int frame=0;frame<720 && travel.IsActive();++frame) { travel.Step({},1.0f/120.0f,config,flat,player); }
+	check(!travel.IsActive() && player.GetPosition().x>999.0f,"v5 6.3: auto crawl reaches the exit with no input");
 	GameplaySpace passage;
 	passage.obstacles={
 		{{-550.0f,140.0f,1000.0f},{150.0f,180.0f,1200.0f}},

@@ -111,7 +111,8 @@ auto LevelScenario::Bind(const ContentDocument &document) -> void {
     static const std::set<std::string> commands{
         "flag",  "say",    "objective",  "stage",   "wait",   "shot",
         "spawn", "move",   "attack",     "break",   "patrol", "noise",
-        "heart", "checkpoint", "chapter", "clear",  "roar", "signal", "door", "enable", "shutter", "objectiveCustom"};
+        "heart", "checkpoint", "chapter", "clear",  "roar", "signal", "door", "enable", "shutter", "objectiveCustom",
+        "radiosay", "lightsout", "darken"};
     for (const auto &[id, item] : authored)
       if (!item->triggerEvent.empty())
         for (const auto &line :
@@ -266,7 +267,7 @@ auto LevelScenario::Decode(const std::string &json) -> bool {
       auto &b = d["booleans"];
       auto &s = d["strings"];
       auto &m = d["mini"];
-      if (n.Size() != 16 || b.Size() != 5 || s.Size() != 8 || m.Size()<17 || m.Size()>47 || (m.Size()-15)%2!=0 ||
+      if ((n.Size() != 16 && n.Size() != 19) || b.Size() != 5 || s.Size() != 8 || m.Size()<17 || m.Size()>47 || (m.Size()-15)%2!=0 ||
           !d.HasMember("flags") || !d["flags"].IsObject())
         return false;
       for (auto &v : n.GetArray())

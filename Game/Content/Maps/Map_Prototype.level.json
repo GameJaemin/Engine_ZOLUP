@@ -903,14 +903,14 @@
 				}, {
 					"type": "GameRulesComponent",
 					"fields": {
-						"runSpeed": 400.0,
+						"runSpeed": 680.0,
 						"minimumWalkSpeed": 200.0,
-						"patrol1": 80.0,
-						"chase1": 160.0,
-						"investigate1": 160.0,
-						"patrol2": 160.0,
-						"chase2": 320.0,
-						"investigate2": 320.0,
+						"patrol1": 170.0,
+						"chase1": 400.0,
+						"investigate1": 600.0,
+						"patrol2": 170.0,
+						"chase2": 400.0,
+						"investigate2": 600.0,
 						"monsterRadius": 28.0,
 						"playerRadius": 28.0,
 						"navigationCell": 10.0,
@@ -929,7 +929,7 @@
 						"radioApproachSpeed": 400.0,
 						"spaceScale1": 1.35,
 						"interactionFacingAngle": 45.0,
-						"catchDistance2": 70.0,
+						"catchDistance2": 130.0,
 						"generatorShutterBreakSeconds": 3.2,
 						"radioCrackleSeconds": 3.2,
 						"lureInvestigateSeconds": 10.0,
@@ -971,7 +971,7 @@
 						"listenTime": 1.3,
 						"lookTime": 2.2,
 						"patrolWait": 2.2,
-						"hideExitTime": 1.1,
+						"hideExitTime": 1.0,
 						"wrongSoundRadius": 4500.0,
 						"chaseStartDistance": 1000.0,
 						"mouseSensitivity": 0.13,
@@ -1153,7 +1153,13 @@
 					"fields": {
 						"role": "soundRing"
 					}
-				}, {"type":"SoundRingAppearanceComponent","fields":{"color":[0.10,0.65,0.72],"opacity":0.3}}]
+				}, {
+					"type": "SoundRingAppearanceComponent",
+					"fields": {
+						"color": [0.1, 0.65, 0.72],
+						"opacity": 0.3
+					}
+				}]
 		}, {
 			"id": "835796af-7d99-4835-9c2f-5b263f9c3362",
 			"name": "GameObject",
@@ -2031,11 +2037,41 @@
 					"field": "position",
 					"value": [0.0, -45.0, 72.0]
 				}, {
+					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
+					"targetName": "은신 진입 위치",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, 0.0, 0.0, 1.0]
+				}, {
+					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
+					"targetName": "은신 진입 위치",
+					"component": "PrototypeHidingAnchorComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Entry_15.gltf|#0"
+					}
+				}, {
 					"target": "39551e17-8259-443f-96c9-acf0137628f6",
 					"targetName": "은신 지정 탈출 위치",
 					"component": "TransformComponent",
 					"field": "position",
 					"value": [0.0, -45.0, 72.0]
+				}, {
+					"target": "39551e17-8259-443f-96c9-acf0137628f6",
+					"targetName": "은신 지정 탈출 위치",
+					"component": "PrototypeHidingAnchorComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Exit_15.gltf|#0"
+					}
+				}, {
+					"target": "39551e17-8259-443f-96c9-acf0137628f6",
+					"targetName": "은신 지정 탈출 위치",
+					"component": "PrototypeHidingAnchorComponent",
+					"field": "material",
+					"value": {
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Alternative.material.json"
+					}
 				}]
 		}, {
 			"id": "d2dd4dfb-b995-4cd7-b9cc-184605484da5",
@@ -2115,11 +2151,41 @@
 					"field": "position",
 					"value": [0.0, -45.0, 72.0]
 				}, {
+					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
+					"targetName": "은신 진입 위치",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, 0.0, 0.0, 1.0]
+				}, {
+					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
+					"targetName": "은신 진입 위치",
+					"component": "PrototypeHidingAnchorComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Entry_15.gltf|#0"
+					}
+				}, {
 					"target": "39551e17-8259-443f-96c9-acf0137628f6",
 					"targetName": "은신 지정 탈출 위치",
 					"component": "TransformComponent",
 					"field": "position",
 					"value": [0.0, -45.0, 72.0]
+				}, {
+					"target": "39551e17-8259-443f-96c9-acf0137628f6",
+					"targetName": "은신 지정 탈출 위치",
+					"component": "PrototypeHidingAnchorComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Exit_15.gltf|#0"
+					}
+				}, {
+					"target": "39551e17-8259-443f-96c9-acf0137628f6",
+					"targetName": "은신 지정 탈출 위치",
+					"component": "PrototypeHidingAnchorComponent",
+					"field": "material",
+					"value": {
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Alternative.material.json"
+					}
 				}]
 		}, {
 			"id": "df8081df-531b-4e3a-872a-d6d9f52846fa",
@@ -2199,11 +2265,41 @@
 					"field": "position",
 					"value": [0.0, -45.0, 72.0]
 				}, {
+					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
+					"targetName": "은신 진입 위치",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, 0.0, 0.0, 1.0]
+				}, {
+					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
+					"targetName": "은신 진입 위치",
+					"component": "PrototypeHidingAnchorComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Entry_15.gltf|#0"
+					}
+				}, {
 					"target": "39551e17-8259-443f-96c9-acf0137628f6",
 					"targetName": "은신 지정 탈출 위치",
 					"component": "TransformComponent",
 					"field": "position",
 					"value": [0.0, -45.0, 72.0]
+				}, {
+					"target": "39551e17-8259-443f-96c9-acf0137628f6",
+					"targetName": "은신 지정 탈출 위치",
+					"component": "PrototypeHidingAnchorComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Exit_15.gltf|#0"
+					}
+				}, {
+					"target": "39551e17-8259-443f-96c9-acf0137628f6",
+					"targetName": "은신 지정 탈출 위치",
+					"component": "PrototypeHidingAnchorComponent",
+					"field": "material",
+					"value": {
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Alternative.material.json"
+					}
 				}]
 		}, {
 			"id": "da45c21a-f42e-4c8b-b5a2-7e122aa6f5c0",
@@ -2276,6 +2372,28 @@
 					"component": "TransformComponent",
 					"field": "position",
 					"value": [0.0, -45.0, 67.0]
+				}, {
+					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
+					"targetName": "은신 진입 위치",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, 0.0, 0.0, 1.0]
+				}, {
+					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
+					"targetName": "은신 진입 위치",
+					"component": "PrototypeHidingAnchorComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Entry_15.gltf|#0"
+					}
+				}, {
+					"target": "39551e17-8259-443f-96c9-acf0137628f6",
+					"targetName": "은신 지정 탈출 위치",
+					"component": "PrototypeHidingAnchorComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Exit_15.gltf|#0"
+					}
 				}]
 		}, {
 			"id": "e505463b-ca90-4765-a1f8-415d88efc4b2",
@@ -2355,11 +2473,33 @@
 					"field": "position",
 					"value": [0.0, -45.0, 77.0]
 				}, {
+					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
+					"targetName": "은신 진입 위치",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, 0.0, 0.0, 1.0]
+				}, {
+					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
+					"targetName": "은신 진입 위치",
+					"component": "PrototypeHidingAnchorComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Entry_15.gltf|#0"
+					}
+				}, {
 					"target": "39551e17-8259-443f-96c9-acf0137628f6",
 					"targetName": "은신 지정 탈출 위치",
 					"component": "TransformComponent",
 					"field": "position",
 					"value": [0.0, -45.0, 77.0]
+				}, {
+					"target": "39551e17-8259-443f-96c9-acf0137628f6",
+					"targetName": "은신 지정 탈출 위치",
+					"component": "PrototypeHidingAnchorComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Exit_15.gltf|#0"
+					}
 				}]
 		}, {
 			"id": "e8abfa44-3031-4eec-ab98-08d6d0dad9c4",
@@ -2455,6 +2595,22 @@
 					"field": "mesh",
 					"value": {
 						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/L1_nkdmkvfuzi481.gltf|#0"
+					}
+				}, {
+					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
+					"targetName": "은신 진입 위치",
+					"component": "PrototypeHidingAnchorComponent",
+					"field": "material",
+					"value": {
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Blocked.material.json"
+					}
+				}, {
+					"target": "39551e17-8259-443f-96c9-acf0137628f6",
+					"targetName": "은신 지정 탈출 위치",
+					"component": "PrototypeHidingAnchorComponent",
+					"field": "material",
+					"value": {
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Blocked.material.json"
 					}
 				}]
 		}, {
@@ -3556,7 +3712,7 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Entry_15.gltf|#0"
 					}
 				}, {
 					"target": "39551e17-8259-443f-96c9-acf0137628f6",
@@ -3570,7 +3726,7 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Exit_15.gltf|#0"
 					}
 				}]
 		}, {
@@ -4861,13 +5017,13 @@
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismSeconds",
-					"value": 9.0
+					"value": 10.0
 				}, {
 					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismRadius",
-					"value": 1700.0
+					"value": 4500.0
 				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
@@ -4941,13 +5097,13 @@
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismSeconds",
-					"value": 9.0
+					"value": 10.0
 				}, {
 					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismRadius",
-					"value": 1700.0
+					"value": 4500.0
 				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
@@ -5021,13 +5177,13 @@
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismSeconds",
-					"value": 9.0
+					"value": 10.0
 				}, {
 					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismRadius",
-					"value": 1700.0
+					"value": 4500.0
 				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
@@ -5101,13 +5257,13 @@
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismSeconds",
-					"value": 9.0
+					"value": 10.0
 				}, {
 					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismRadius",
-					"value": 1700.0
+					"value": 4500.0
 				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
@@ -5181,13 +5337,13 @@
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismSeconds",
-					"value": 9.0
+					"value": 10.0
 				}, {
 					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismRadius",
-					"value": 1700.0
+					"value": 4500.0
 				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
@@ -5723,7 +5879,7 @@
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismRadius",
-					"value": 1900.0
+					"value": 4500.0
 				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
@@ -5815,7 +5971,7 @@
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismRadius",
-					"value": 1900.0
+					"value": 4500.0
 				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
@@ -5907,7 +6063,7 @@
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismRadius",
-					"value": 1900.0
+					"value": 4500.0
 				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
@@ -6013,13 +6169,13 @@
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismSeconds",
-					"value": 9.0
+					"value": 10.0
 				}, {
 					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismRadius",
-					"value": 1700.0
+					"value": 4500.0
 				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
@@ -6093,13 +6249,13 @@
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismSeconds",
-					"value": 9.0
+					"value": 10.0
 				}, {
 					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismRadius",
-					"value": 1700.0
+					"value": 4500.0
 				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
@@ -6173,13 +6329,13 @@
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismSeconds",
-					"value": 9.0
+					"value": 10.0
 				}, {
 					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismRadius",
-					"value": 1700.0
+					"value": 4500.0
 				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
@@ -6253,13 +6409,13 @@
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismSeconds",
-					"value": 9.0
+					"value": 10.0
 				}, {
 					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismRadius",
-					"value": 1700.0
+					"value": 4500.0
 				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
@@ -6333,13 +6489,13 @@
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismSeconds",
-					"value": 9.0
+					"value": 10.0
 				}, {
 					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismRadius",
-					"value": 1700.0
+					"value": 4500.0
 				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
@@ -6566,7 +6722,7 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Entry_15.gltf|#0"
 					}
 				}, {
 					"target": "39551e17-8259-443f-96c9-acf0137628f6",
@@ -6580,7 +6736,15 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Exit_15.gltf|#0"
+					}
+				}, {
+					"target": "39551e17-8259-443f-96c9-acf0137628f6",
+					"targetName": "은신 지정 탈출 위치",
+					"component": "PrototypeHidingAnchorComponent",
+					"field": "material",
+					"value": {
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Alternative.material.json"
 					}
 				}]
 		}, {
@@ -6680,7 +6844,7 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Entry_15.gltf|#0"
 					}
 				}, {
 					"target": "39551e17-8259-443f-96c9-acf0137628f6",
@@ -6694,7 +6858,7 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Exit_15.gltf|#0"
 					}
 				}]
 		}, {
@@ -6794,7 +6958,7 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Entry_15.gltf|#0"
 					}
 				}, {
 					"target": "39551e17-8259-443f-96c9-acf0137628f6",
@@ -6808,7 +6972,7 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Exit_15.gltf|#0"
 					}
 				}]
 		}, {
@@ -6908,7 +7072,7 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Entry_15.gltf|#0"
 					}
 				}, {
 					"target": "39551e17-8259-443f-96c9-acf0137628f6",
@@ -6922,7 +7086,7 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Exit_15.gltf|#0"
 					}
 				}]
 		}, {
@@ -7022,7 +7186,7 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Entry_15.gltf|#0"
 					}
 				}, {
 					"target": "39551e17-8259-443f-96c9-acf0137628f6",
@@ -7036,7 +7200,7 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Exit_15.gltf|#0"
 					}
 				}]
 		}, {
@@ -7136,7 +7300,7 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Entry_15.gltf|#0"
 					}
 				}, {
 					"target": "39551e17-8259-443f-96c9-acf0137628f6",
@@ -7150,7 +7314,7 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Exit_15.gltf|#0"
 					}
 				}]
 		}, {
@@ -9983,7 +10147,7 @@
 					"targetName": "Lure · 기능",
 					"component": "LureContentComponent",
 					"field": "mechanismRadius",
-					"value": 1900.0
+					"value": 4500.0
 				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
@@ -10116,7 +10280,7 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Entry_15.gltf|#0"
 					}
 				}, {
 					"target": "8e1bec35-810f-4640-abc7-52a1acf87891",
@@ -10136,7 +10300,7 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
+						"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Exit_15.gltf|#0"
 					}
 				}]
 		}, {
@@ -17297,7 +17461,7 @@
 			"name": "Wendy + Teddy",
 			"prefab": "Game/Content/Prefabs/Kit/Player Start.prefab.json",
 			"transform": {
-				"position": [-1282.5, 0.0, -607.5],
+				"position": [-1507.3372, 0.0, -544.6346],
 				"rotation": [0.0, 0.77334213, 0.0, 0.6339889],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -21964,7 +22128,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "stage|2\nflag|radio.static|1\nsay|라디오: 지지직...\nobjective|Follow the radio into the main hall"
+					"value": "stage|2\nflag|radio.static|1\nradiosay|radio.target|지지직...\nobjective|Follow the radio into the main hall"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -22030,7 +22194,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "stage|3\nflag|radio.broadcast|1\nsay|해피 버스데이 인형 박물관에 오신 것을 환영합니다\nobjective|Read the pamphlet at the reception desk"
+					"value": "stage|3\nflag|radio.broadcast|1\nradiosay|radio.target|해피 버스데이 인형 박물관에 오신 것을 환영합니다\nobjective|Read the pamphlet at the reception desk"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -22114,7 +22278,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "stage|4\nspawn|monster.1\nshot|monster.1|3|유리 엘리베이터가 내려온다\nmove|radio.target|8|스티치가 당신을 지나쳐 라디오를 내려친다\nattack|radio.target\nflag|radio.attack|1\nobjective|Go to the toilets"
+					"value": "stage|4\nspawn|monster.1\nlightsout|TRG01_04|1200\nshot|monster.1|3|유리 엘리베이터가 내려온다\nmove|radio.target|8|스티치가 당신을 지나쳐 라디오를 내려친다\nattack|radio.target\nflag|radio.attack|1\nobjective|Go to the toilets"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -22178,7 +22342,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "stage|5\nbreak|radio.target\nflag|radio.attack|0\nflag|toilet.chase|1\nheart|max\nflag|chase|1\nobjective|Open a toilet door and escape through the cabinet"
+					"value": "stage|5\nbreak|radio.target\nflag|radio.attack|0\nflag|toilet.chase|1\nheart|max\nobjective|Open a toilet door and escape through the cabinet\nwait|1.5\nflag|chase|1"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -22474,7 +22638,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "noise|TRG01_08|1500\nstage|10\nflag|glass.breached|1\nspawn|monster.1|ifInactive\nmove|barricade.approach\nshot|barricade|2|스티치가 가구 바리케이드를 부순다\nbreak|barricade\nmove|break.table.approach\nbreak|break.table\nshot|break.table|2|테이블이 부서졌다\npatrol|1f.exhibit\ncheckpoint"
+					"value": "noise|TRG01_08|1500\nlightsout|TRG01_08|1000\nstage|10\nflag|glass.breached|1\nspawn|monster.1|ifInactive\nmove|barricade.approach\nshot|barricade|2|스티치가 가구 바리케이드를 부순다\nbreak|barricade\nmove|break.table.approach\nbreak|break.table\nshot|break.table|2|테이블이 부서졌다\npatrol|1f.exhibit\ncheckpoint"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -22697,6 +22861,78 @@
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
 					"value": "stage|12\npatrol|1f.loop\nobjective|Find the staff room and lure toy"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "PrototypeTriggerVolumeComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
+					}
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "PrototypeTriggerVolumeComponent",
+					"field": "material",
+					"value": {
+						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+					}
+				}],
+			"removedObjects": [{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}]
+		}, {
+			"id": "0f211841-691c-4c50-bc71-c692d727f91f",
+			"name": "TRG01_14",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [870.0, 0.0, -40.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [5.0, 3.0, 2.2]
+			},
+			"overrides": [{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [0.35, 0.4, 0.45]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [50.0, 50.0, 50.0]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "TRG01_14"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "0f211841-691c-4c50-bc71-c692d727f91f"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "roar\ndarken\nflag|chase|0"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "chasing"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -24549,21 +24785,6 @@
 				"rotation": [0.0, 0.70710677, 0.0, 0.70710677],
 				"scale": [0.00001, 0.00001, 0.00001]
 			}
-		}, {
-			"id": "e188d0af-bf95-4da5-8218-e172b875c419",
-			"name": "Player",
-			"folder": "Actors",
-			"prefab": "Game/Content/Prefabs/Characters/Player.prefab.json",
-			"transform": {
-				"position": [-1282.5, 0.0, -607.5],
-				"rotation": [0.0, 0.7733421, 0.0, 0.633989],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"removedComponents": [{
-					"target": "cd448e76-a252-4f63-a769-d47189fe7feb",
-					"targetName": "Player",
-					"type": "ThirdPersonCameraComponent"
-				}]
 		}, {
 			"id": "87d2ac3c-df97-43db-87a2-5c7976cceec2",
 			"name": "Patrol route: B1",

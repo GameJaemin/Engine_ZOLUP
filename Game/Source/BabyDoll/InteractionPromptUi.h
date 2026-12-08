@@ -20,6 +20,13 @@ struct InteractionPromptState
 	bool useItem = false;
 	Key interactKey = Key::Unknown;
 	Key useItemKey = Key::Unknown;
+	// v5 4.8: 고정 행동 이름(들기, 문 열기 …). 비어 있으면 "상호작용"이다.
+	std::string interactAction;
+	std::string useItemAction;
+	// false면 회색 비활성 안내다(사용 반경 밖 표시 반경 안, 또는 잠긴 대상). 눌러도 동작하지 않는다.
+	bool interactActive = true;
+	// 활성이 될 때 잠깐 커졌다 돌아오는 배율(InteractPopTime)이다.
+	float interactScale = 1.0f;
 };
 
 /**
@@ -45,6 +52,9 @@ public:
 	/** 안내 문구에 쓰는 키 이름이다. 예: Key::T -> "T". */
 	static std::string KeyLabel(Key key);
 
+	/** 안내 한 줄 문구다. 예: (T, "문 열기") -> "[ T ] 문 열기". */
+	static std::string LineText(Key key, const std::string& action);
+
 private:
 	struct Line
 	{
@@ -55,7 +65,7 @@ private:
 	};
 
 	void Build();
-	void PlaceLine(Line& line, const std::string& text, bool shown, float bottom);
+	void PlaceLine(Line& line, const std::string& text, bool shown, float bottom, bool active = true, float scale = 1.0f);
 
 private:
 	// 층에서 빠져 있을 때 소유한다. 붙어 있으면 비어 있고 attachedWorld의 층이 소유한다.

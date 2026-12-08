@@ -66,6 +66,11 @@ struct LevelScenario {
               cameraID, knockID, closedID, rideID;
   Vector3 knockPoint;
   float knockTime = 0;
+  // checkpoint|yaw : respawn facing for the pending save (v5 SpawnFacing). -1 = player yaw.
+  float saveFacing = -1;
+  // radiosay: line typed above the radio (UI only; not saved).
+  std::string radioSayID, radioSay;
+  float radioSaySince = -100;
   // Cargo card read in progress (transient): seconds held and reader id.
   float cargoRead = 0;
   std::string cargoReader;

@@ -1,5 +1,6 @@
 #include "Engine.h"
 #include "GameLaunch.h"
+#include "BabyDoll/PlayerMoveComponent.h"
 
 #include <sstream>
 #include <cwchar>
@@ -34,6 +35,8 @@ int wmain(int argc, wchar_t* argv[])
 	for (int index = 1; index < argc; ++index)
 	{
 		const std::wstring_view argument(argv[index]);
+		// Automated runs keep the first step deterministic (either foot); play uses the v5 random first foot.
+		if (argument.ends_with(L"-test") || argument.starts_with(L"--net-autotest")) { PlayerMoveComponent::randomFirstFoot = false; }
 		if (argument == L"--windowed") startFullscreen = false;
 		if (argument == L"--trigger-authoring-test") triggerAuthoringTest=true;
 		if (argument == L"--hiding-authoring-test") hidingAuthoringTest=true;

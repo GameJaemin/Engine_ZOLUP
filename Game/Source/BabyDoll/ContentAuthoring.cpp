@@ -28,18 +28,21 @@ auto ContentAuthoring::Rules() -> const std::vector<Rule> & {
   // existed plays exactly as before.
   static const std::vector<Rule> rules = [] {
     std::vector<Rule> list = {
-      {"runSpeed", "이동 / 달리기 속도", 400.0f, .001f, 10000},
+      {"runSpeed", "이동 / 최고 속도 (PlayerMaxSpeed)", 680.0f, .001f, 10000},
       {"minimumWalkSpeed", "이동 / 최소 보행 속도", 200.0f, .001f, 10000},
-      {"patrol1", "적 1층 / 배회 속도", 80.0f, .001f, 10000},
-      {"chase1", "적 1층 / 추격 속도", 160.0f, .001f, 10000},
-      {"investigate1", "적 1층 / 조사 속도", 160.0f, .001f, 10000},
-      {"patrol2", "적 지하 / 배회 속도", 160.0f, .001f, 10000},
-      {"chase2", "적 지하 / 추격 속도", 320.0f, .001f, 10000},
-      {"investigate2", "적 지하 / 조사 속도", 320.0f, .001f, 10000},
+      {"patrol1", "적 1층 / 배회 속도", 170.0f, .001f, 10000},
+      {"chase1", "적 1층 / 추격 속도", 400.0f, .001f, 10000},
+      {"investigate1", "적 1층 / 조사 속도", 600.0f, .001f, 10000},
+      {"patrol2", "적 지하 / 배회 속도", 170.0f, .001f, 10000},
+      {"chase2", "적 지하 / 추격 속도", 400.0f, .001f, 10000},
+      {"investigate2", "적 지하 / 조사 속도", 600.0f, .001f, 10000},
       {"monsterRadius", "충돌 / 적 반지름 cm", 28.0f, .001f, 10000},
       {"playerRadius", "충돌 / 플레이어 반지름 cm", 28.0f, .001f, 10000},
       {"navigationCell", "길찾기 / 격자 크기 cm", 10.0f, .001f, 10000},
       {"lureSpeed", "유인 / 접근 속도", 50.0f, .001f, 10000},
+      {"lureBreakDistance", "유인 / 스티치가 부수는 거리 cm (LureBreakDist)", 130.0f, .001f, 10000},
+      {"cardDoorWaitSeconds", "적 / 카드키 문 앞 대기 후 순찰 복귀 초", 3.0f, .001f, 600},
+      {"cardDoorWaitRadius", "적 / 카드키 문 앞 대기 판정 거리 cm", 250.0f, .001f, 10000},
       {"beltDownSpeed", "벨트 / 하행 속도", 260.0f, .001f, 10000},
       {"beltUpSpeed", "벨트 / 상행 속도", 190.0f, .001f, 10000},
       {"monsterBeltSpeed", "벨트 / 적 이동 속도", 300.0f, .001f, 10000},
@@ -54,7 +57,14 @@ auto ContentAuthoring::Rules() -> const std::vector<Rule> & {
       {"radioApproachSpeed", "연출 / 라디오 접근 속도", 400.0f, .001f, 10000},
       {"spaceScale1", "가져오기 / 1층 기준 배율", 1.35f, .001f, 10000},
       {"interactionFacingAngle", "상호작용 / 허용 각도", 45.0f, .001f, 180},
-      {"catchDistance2", "적 지하 / 포획 거리 cm", 70.0f, .001f, 10000},
+      {"interactShowRadius", "상호작용 / 회색 안내 표시 반경 cm (v5 InteractShowRadius)", 400.0f, .001f, 10000},
+      {"radioTypeSpeed", "UI / 라디오 자막 초당 글자 수 (v5 RadioTypeSpeed)", 15.0f, .001f, 1000},
+      {"radioTextMaxLines", "UI / 라디오 자막 최대 줄 수 (v5 RadioTextMaxLines)", 3.0f, 1, 20},
+      {"respawnWaitForKey", "재시작 / 죽은 뒤 아무 키 대기 (1 = 켬)", 1.0f, 0, 1},
+      {"wakeInputLock", "재시작 / Wake_Up 동안 입력 잠금 (1 = 켬)", 1.0f, 0, 1},
+      {"hidePushOutDistance", "숨기 / 테이블 파괴 시 굴러 나오는 거리 cm (v5 0.7 m)", 70.0f, .001f, 1000},
+      {"interactPopTime", "상호작용 / 활성 시 커졌다 돌아오는 초 (v5 InteractPopTime)", .1f, .001f, 5},
+      {"catchDistance2", "적 지하 / 포획 거리 cm", 130.0f, .001f, 10000},
       {"generatorShutterBreakSeconds", "셔터 / 발전기 소음 파괴 초", 3.2f,
        .001f, 10000},
       {"radioCrackleSeconds", "유인 / 라디오 지직 구간 초", 3.2f, 0, 60},
@@ -655,6 +665,10 @@ auto ContentAuthoring::Parse(const std::string &line) -> std::unique_ptr<Trigger
     s->target = arg(2);
     s->text = arg(1);
   }
+  // checkpoint|yaw (SpawnFacing) and other argument forms the step editor has
+  // no field for stay as a raw line so saving never drops the argument.
+  if (op == "checkpoint" && !arg(1).empty())
+    s->action = 25;
   if (s->action == 25)
     s->text = line;
   return s;

@@ -2,6 +2,7 @@
 #define NOMINMAX
 #endif
 #include "BabyDollApplication.h"
+#include <cmath>
 #include "GameRig.h"
 #include "SoundRingAppearanceComponent.h"
 #include "ObjectSoundAuthoring.h"
@@ -448,49 +449,115 @@ void BabyDollApplication::PresentPlayerCharacter(float deltaTime, float speed)
 {
 	const auto mode = player->GetMode();
 	const auto has = [&](std::string_view name) { return playerCharacter.clips.contains(std::string(name)); };
-	const float fear = std::clamp((heart->GetBPM() - 90.0f) / 30.0f, 0.0f, 1.0f);
 	const bool crawlPassage = traversal->GetLink() && traversal->GetLink()->kind == TraversalKind::Crawl;
-	std::string_view role = speed < 15.0f ? (fear > 0.5f && has("scared") ? "scared" : "idle")
-		: speed >= 480.0f ? "run" : speed >= 300.0f && has("jog") ? "jog" : "walk";
+	// v5 7.3: standing still with Stitch within ScaredIdleRadius (horizontal, same
+	// floor) plays Idle_Scared. It is a distance rule, not a heart-rate one.
+	bool scared = false;
+	if (brain && aiEnabled && monsterPlaced)
+	{
+		const Vector3 a = brain->GetPosition(), b = player->GetPosition();
+		const float dx = a.x - b.x, dz = a.z - b.z;
+		scared = config.FloorAt(a.y) == config.FloorAt(b.y) && dx * dx + dz * dz <= config.scaredIdleRadius * config.scaredIdleRadius;
+	}
+	// v5 7.1·7.3: Walk under WalkToRunSpeed, Run (jog role) up to RunToSprintSpeed,
+	// Sprint (run role, arms up) from there. The thresholds are GameRules data.
+	const std::string_view tier = speed >= config.runToSprintSpeed ? "run" : speed >= config.walkToRunSpeed && has("jog") ? "jog" : "walk";
+	std::string_view role = speed < 15.0f ? (scared && has("scared") ? "scared" : "idle") : tier;
+	// One clip per foot (Walk_L/R, Run_L/R, Sprint_L/R): each accepted step plays
+	// that foot's clip once. S (P1) is the left foot, '.' (P2) the right one.
+	std::string footRole;
+	if (role == tier && !freeMove && player->GetLastFoot() >= 0)
+	{
+		footRole = std::string(tier) + (player->GetLastFoot() == 0 ? "L" : "R");
+		if (has(footRole)) { role = footRole; }
+	}
 	bool loop = true;
+	// v5 7.2·7.3: hiding and passages start with Crawl_Enter; leaving a passage
+	// plays Crawl_Exit. A normal table exit is Crawl_Exit, a broken one Hide_PushOut.
+	const bool lowPose = mode == PlayerMode::Hidden || mode == PlayerMode::Crawling || crawlPassage;
+	if (lowPose && !wasLowPose && has("crawlEnter")) { crawlEnterRemaining = playerAnimator->GetClipDuration(playerCharacter.Clip("crawlEnter")); }
+	if (!lowPose) { crawlEnterRemaining = 0.0f; }
+	if (wasCrawlPassage && !crawlPassage && has("crawlExit")) { crawlExitRemaining = playerAnimator->GetClipDuration(playerCharacter.Clip("crawlExit")); }
+	wasLowPose = lowPose;
+	wasCrawlPassage = crawlPassage;
 	if (mode == PlayerMode::Caught) { role = "caught"; loop = false; }
-	else if (mode == PlayerMode::Hidden) { role = "hide"; }
-	else if (mode == PlayerMode::Exiting) { role = has("hideExit") ? "hideExit" : "hide"; loop = role == "hide"; }
+	else if (mode == PlayerMode::Hidden) { role = crawlEnterRemaining > 0.0f ? "crawlEnter" : "hide"; loop = role == "hide"; }
+	else if (mode == PlayerMode::Exiting)
+	{
+		role = exitPushOut || !has("crawlExit") ? (has("hideExit") ? "hideExit" : "hide") : "crawlExit";
+		loop = role == "hide";
+	}
 	else if (mode == PlayerMode::Hanging) { role = "hang"; }
 	else if (mode == PlayerMode::Ladder) { role = "ladder"; }
-	else if (mode == PlayerMode::Crawling || crawlPassage) { role = "crawl"; }
+	else if (mode == PlayerMode::Crawling || crawlPassage) { role = crawlEnterRemaining > 0.0f ? "crawlEnter" : "crawl"; loop = role == "crawl"; }
+	else if (crawlExitRemaining > 0.0f && speed < 15.0f) { role = "crawlExit"; loop = false; }
 	else if (player->IsStumbling() || mode == PlayerMode::Fallen)
 	{
 		const bool right = player->IsStumbling() && footErrorTime[1] < footErrorTime[0];
 		role = right && has("stumbleRight") ? "stumbleRight" : "stumble"; loop = false;
 	}
 	else if (playerActionRemaining > 0 && has("interact")) { role = "interact"; loop = false; }
+	// v5 4.14: on the start screen the doll sits (Wake_Sit) until Start.
+	else if ((StartScreenOpen() || respawnWaiting) && has("wakeSit")) { role = "wakeSit"; loop = true; }
 	else if (playerWakeRemaining > 0 && speed < 15.0f && has("wake")) { role = "wake"; loop = false; }
 	playerActionRemaining = (std::max)(0.0f, playerActionRemaining - deltaTime);
+	crawlEnterRemaining = (std::max)(0.0f, crawlEnterRemaining - deltaTime);
+	crawlExitRemaining = speed < 15.0f ? (std::max)(0.0f, crawlExitRemaining - deltaTime) : 0.0f;
 	playerWakeRemaining = speed < 15.0f ? (std::max)(0.0f, playerWakeRemaining - deltaTime) : 0.0f;
 	if (!playerCharacter.clips.contains(std::string(role))) { role = "idle"; loop = true; }
+	const auto isFootClip = [](std::string_view r) { return r.size() >= 2 && (r.back() == 'L' || r.back() == 'R') && (r.starts_with("walk") || r.starts_with("jog") || r.starts_with("run")); };
+	const bool footClip = isFootClip(role);
 	const bool locomotion = role == "walk" || role == "jog" || role == "run";
 	const bool previousLocomotion = playerAnimationRole == "walk" || playerAnimationRole == "jog" || playerAnimationRole == "run";
-	// 새로 받아들인 상호작용은 같은 동작 중이어도 처음부터 다시 재생한다.
-	const bool restart = !loop && (role != playerAnimationRole || (role == "interact" && playerActionRestart));
-	playerActionRestart = false;
-	playerAnimator->Play(playerCharacter.Clip(role), 0.15f, loop, locomotion && previousLocomotion, restart);
-	// 걸음 표시: 발 입력 한 번 = 걷기 클립 반주기(한 발). 정지 상태에서 시작할 때는 누른 발의 반주기부터 시작한다.
+	// 걸음 표시: 발 입력 한 번 = 그 발의 한 걸음. 새 걸음이 들어왔는지 먼저 센다.
 	const int steps = player->GetStepCount();
 	sinceStride += deltaTime;
+	bool newStep = false;
+	float stepInterval = config.stepMoveTime;
 	if (steps != presentedStepCount)
 	{
 		const int added = steps - presentedStepCount;
 		presentedStepCount = steps;
 		if (added > 0)
 		{
-			const float interval = std::clamp(sinceStride, config.fastInterval, (std::max)(config.fastInterval, config.stepMoveTime));
+			newStep = true;
+			stepInterval = std::clamp(sinceStride, config.fastInterval, (std::max)(config.fastInterval, config.stepMoveTime));
 			pendingStrides = (std::min)(2, pendingStrides + added);
 			const float halfCycle = 0.5f * playerAnimator->GetClipDuration(playerCharacter.Clip("walk"));
-			strideRate = halfCycle > 0.0f ? std::clamp(halfCycle / interval, 0.5f, 3.5f) : 1.0f;
+			strideRate = halfCycle > 0.0f ? std::clamp(halfCycle / stepInterval, 0.5f, 3.5f) : 1.0f;
 			sinceStride = 0.0f;
 		}
 	}
+	if (footClip)
+	{
+		// v5 7.3: the step clip plays once per accepted step and holds its last
+		// pose until the next one. Its speed fits the step rhythm so the foot
+		// lands with the input; the tier (Walk/Run/Sprint) is the clip itself,
+		// never a sped-up Run.
+		const bool restartStep = newStep || !isFootClip(playerAnimationRole);
+		if (restartStep)
+		{
+			const float duration = playerAnimator->GetClipDuration(playerCharacter.Clip(role));
+			footClipRate = duration > 0.0f ? std::clamp(duration / stepInterval, 0.6f, 2.5f) : 1.0f;
+		}
+		playerActionRestart = false;
+		playerAnimator->Play(playerCharacter.Clip(role), restartStep ? 0.06f : 0.15f, false, false, restartStep);
+		playerAnimationRole = role;
+		pendingStrides = 0;
+		playerAnimator->Step(deltaTime, footClipRate);
+		Vector3 anchor;
+		Matrix4x4 inv;
+		if (!playerCharacter.anchorNode.empty() && playerAnimator->TryGetNodeWorldPosition(playerCharacter.anchorNode, anchor)
+			&& playerObject->GetComponent<TransformComponent>()->GetWorldMatrix().GetAffineInverse(inv))
+			playerHandAnchor->GetComponent<TransformComponent>()->SetPosition(inv.TransformPoint(anchor));
+		return;
+	}
+	// 새로 받아들인 상호작용은 같은 동작 중이어도 처음부터 다시 재생한다.
+	const bool restart = !loop && (role != playerAnimationRole || (role == "interact" && playerActionRestart));
+	playerActionRestart = false;
+	// v5 7.3: Crawl_Enter blends into Hide_Idle over 0.2 s.
+	const float blend = role == "hide" && playerAnimationRole == "crawlEnter" ? 0.2f : 0.15f;
+	playerAnimator->Play(playerCharacter.Clip(role), blend, loop, locomotion && previousLocomotion, restart);
 	if (locomotion && !previousLocomotion && player->GetLastFoot() >= 0)
 		playerAnimator->SetCyclePosition(player->GetLastFoot() == 0 ? 0.0f : 0.5f);
 	if (!locomotion && sinceStride > 0.5f) { pendingStrides = 0; }
@@ -758,7 +825,6 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 	{
 		ringParameters.baseColor = appearance->color;
 		ringParameters.baseColorAlpha = appearance->opacity;
-		soundRingMaxRadius = appearance->maxRadius;
 	}
 	const auto ringInstance = std::make_shared<const Material>("Sound ring appearance", "", std::move(ringParameters));
 	std::vector<GameObject*> ringParts{ soundRing };
@@ -795,7 +861,7 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 
 void BabyDollApplication::SetCaptured(bool newCaptured)
 {
-	if (newCaptured) { grayboxReview = false; }
+	if (newCaptured) { grayboxReview = false; scenarioEscMenu = false; }
 	captured = newCaptured;
 	justCaptured = newCaptured;
 	engine->SetCursorConfined(newCaptured);
@@ -834,7 +900,7 @@ void BabyDollApplication::ResetRun(bool clearSaved)
 	previousPlayerYaw = player->GetYaw();
 	if (doll) { doll->Reset(playerStart); }
 	playerActionRemaining = 0; doorCooldownRemaining = 0; doorCooldownIndex = -1;
-	playerWakeRemaining = playerAnimator && playerCharacter.clips.contains("wake") ? playerAnimator->GetClipDuration(playerCharacter.Clip("wake")) : 0.0f;
+	playerWakeRemaining = playerAnimator && playerCharacter.clips.contains("wake") ? playerAnimator->GetClipDuration(playerCharacter.Clip("wake")) : 0.0f; wakeLockRemaining = playerWakeRemaining; respawnWaiting = false;
 	previousMonsterPosition = monsterStart;
 	previousMonsterYaw = brain->GetYaw();
 	monsterAnimationSpeed = 0.0f;
@@ -933,7 +999,7 @@ void BabyDollApplication::RestoreCheckpoint()
 	previousPlayerYaw = player->GetYaw();
 	if (doll) { doll->Reset(checkpoint.playerPosition); }
 	playerActionRemaining = 0; doorCooldownRemaining = 0; doorCooldownIndex = -1;
-	playerWakeRemaining = playerAnimator && playerCharacter.clips.contains("wake") ? playerAnimator->GetClipDuration(playerCharacter.Clip("wake")) : 0.0f;
+	playerWakeRemaining = playerAnimator && playerCharacter.clips.contains("wake") ? playerAnimator->GetClipDuration(playerCharacter.Clip("wake")) : 0.0f; wakeLockRemaining = playerWakeRemaining;
 	monsterAnimationSpeed = 0.0f;
 	monsterLocomoting = false;
 	ApplyTableVisuals();
@@ -1075,7 +1141,10 @@ void BabyDollApplication::Interact(int selected)
 		toastTime = 3.f;
 		return;
 	}
-	if (config.v4Rules) { DropV4Item(tables[index]->center + Vector3{0, 0, -230}, false); }
+	// v5 4.4·4.7: holding an item, T at a table drops it in front and hides at once.
+	// A lure dropped this way does not start.
+	if (levelScenario) { DropScenarioItem(false); }
+	else if (config.v4Rules) { DropV4Item(tables[index]->center + Vector3{0, 0, -230}, false); }
 	occupiedTable = index;
 	hideEntryPosition = player->GetPosition();
 	tables[index]->Enter(brain->GetState() == StitchState::Chase, player->GetPosition());
@@ -1121,8 +1190,24 @@ void BabyDollApplication::LeaveTable(bool forced)
 	}
 	tables[occupiedTable]->Leave();
 	exitStart = player->GetPosition();
+	// v5 4.2·7.3: a broken table rolls the player HidePushOut cm (0.7 m) toward
+	// the chosen exit side, when that spot is free; otherwise the exit point.
+	if (forced && levelScenario)
+	{
+		Vector3 toward{destination.x - exitStart.x, 0.0f, destination.z - exitStart.z};
+		const float length = toward.Length();
+		Vector3 rolled = exitStart + toward / (std::max)(length, 0.001f) * levelScenario->Tune("hidePushOutDistance", 70.0f);
+		rolled.y = destination.y;
+		if (length > 0.01f && space.IsFree(rolled, config.playerRadius, config.playerHeight)) { destination = rolled; }
+	}
 	exitDestination = destination;
 	exitTime = 0.0f;
+	// v5 4.2·7.3: normal exit = Crawl_Exit over HideExitTime; a broken table rolls
+	// the player out with Hide_PushOut (its clip length, 1.5 s).
+	exitPushOut = forced;
+	exitDuration = config.hideExitTime;
+	if (forced && playerAnimator && playerCharacter.clips.contains("hideExit"))
+		exitDuration = (std::max)(0.1f, playerAnimator->GetClipDuration(playerCharacter.Clip("hideExit")));
 	player->SetMode(PlayerMode::Exiting);
 	hearing->Emit(exitStart, 50.0f, SoundKind::Foot, true, config.FloorAt(exitStart.y));
 	if (forced) { toast = "TABLE BROKEN - escape while it recovers!"; toastTime = 2.0f; }
@@ -1173,6 +1258,23 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 		~PublishOverlapPosition() { if (overlaps) overlaps->MovePlayer(player->GetPosition()); }
 	} publish{scenarioOverlaps.get(), player};
 	PrototypeCommand command=inputCommand;
+	if (respawnWaiting)
+	{
+		const bool anyKey = !command.feet.empty() || command.forward != 0.0f || command.right != 0.0f || command.run
+			|| command.interact || command.interactHeld || command.skip || command.pulse;
+		if (!anyKey) { return; } // the world waits with the player
+		respawnWaiting = false;
+		playerWakeRemaining = playerAnimator && playerCharacter.clips.contains("wake") ? playerAnimator->GetClipDuration(playerCharacter.Clip("wake")) : 0.0f;
+		wakeLockRemaining = playerWakeRemaining;
+	}
+	// v5 4.14: while Wake_Up plays (after the start screen or a respawn) the
+	// player cannot move or interact yet; looking around still works.
+	if (levelScenario && wakeLockRemaining > 0.0f && levelScenario->Tune("wakeInputLock", 1.0f) > 0.0f)
+	{
+		command.feet.clear(); command.forward = command.right = 0.0f;
+		command.run = command.interact = command.interactHeld = false;
+	}
+	wakeLockRemaining = (std::max)(0.0f, wakeLockRemaining - deltaTime);
 	ScenarioPerformance::Scope profile("Simulate");
 	if (progress.stage == EscapeStage::Cleared) { return; }
 	gameTime += deltaTime;
@@ -1190,6 +1292,10 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 		if (caughtTime >= config.caughtDuration)
 		{
 			RestoreCheckpoint();
+			ApplyFirstFootRule();
+			// v5 4.14·8.7: after a death the doll sits at the checkpoint
+			// (Wake_Sit) until any key; then Wake_Up plays with input locked.
+			respawnWaiting = levelScenario && !OnlineActive() && levelScenario->Tune("respawnWaitForKey", 1.0f) > 0.0f;
 		}
 		return;
 	}
@@ -1203,7 +1309,9 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 		if (player->GetMode() == PlayerMode::Hanging) { traversal->Leave(*player, space, config); }
 	}
 	if(!traversal->IsActive()) {player->Step(command, orbit->GetYaw(), deltaTime, config, space, freeMove);}
+	const bool crawlingBefore = traversal->IsActive() && traversal->GetLink() && traversal->GetLink()->kind == TraversalKind::Crawl;
 	traversal->Step(command, deltaTime, config, space, *player);
+	if (crawlingBefore && !traversal->IsActive()) { passageUsed = true; } // the automatic crawl reached the far end
 	for (int mistakeFoot : {player->GetMistakeFoot(), traversal->GetMistakeFoot()})
 	{
 		if (mistakeFoot >= 0) { footErrorTime[mistakeFoot] = 0.32f; }
@@ -1211,7 +1319,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 	if (player->GetMode() == PlayerMode::Exiting)
 	{
 		exitTime += deltaTime;
-		const float alpha = std::clamp(exitTime / config.hideExitTime, 0.0f, 1.0f);
+		const float alpha = std::clamp(exitTime / exitDuration, 0.0f, 1.0f);
 		player->Teleport(Vector3::Lerp(exitStart, exitDestination, alpha * alpha * (3.0f - 2.0f * alpha)));
 		if (alpha >= 1.0f) { if(levelScenario)for(const auto& b:contentScene->gameplay)if(b.table==occupiedTable){ScenarioEvent("exit",b.item.designID);break;} player->SetMode(PlayerMode::Moving); occupiedTable = -1; }
 	}
@@ -1364,13 +1472,16 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 
 void BabyDollApplication::Present(float deltaTime)
 {
+	// v5 4.14 start screen: the camera faces the seated doll; the menu sits on
+	// the left so the doll stays visible. Start turns the camera back.
+	if (StartScreenOpen() && orbit && player) { orbit->ApplyRemoteLook(player->GetYaw() + 180.0f, 8.0f); }
 	if (v4) { PresentV4(paused ? 0.0f : deltaTime); }
 	const float interpolation = paused || inspect ? 1.0f : std::clamp(accumulator / FixedStep, 0.0f, 1.0f);
 	const Vector3 playerPosition = Vector3::Lerp(previousPlayerPosition, player->GetPosition(), interpolation);
 	const Vector3 monsterPosition = Vector3::Lerp(previousMonsterPosition, brain->GetPosition(), interpolation);
 	audio.UpdateMonsterPosition(monsterPosition);
 	if (inspect || player->GetMode() == PlayerMode::Caught) { rearView->Clear(); }
-	else if (progress.stage != EscapeStage::Cleared && !rearView->Step(brain->GetState() == StitchState::Chase, previewRear, playerPosition, monsterPosition, brain->GetYaw(), paused ? 0.0f : deltaTime, config, space))
+	else if (progress.stage != EscapeStage::Cleared && !rearView->Step(brain->GetState() == StitchState::Chase || (levelScenario && levelScenario->Flag("chase")), previewRear, playerPosition, monsterPosition, brain->GetYaw(), paused ? 0.0f : deltaTime, config, space))
 	{
 		toast = "Rear camera setup failed"; toastTime = 3.0f;
 	}
@@ -1390,7 +1501,25 @@ void BabyDollApplication::Present(float deltaTime)
 		if (!((v4 || levelScenario) && OnlineGuest() && online->hasRemoteCamera))
 		{
 			const int monsterRoom = lamp->GetModeEnum() == ProximityLightMode::Room && lamp->GetRoom() >= 0 ? FindProximityLightRoom(lampRooms, lampMonster) : -1;
-			lamp->Step(lampMonster, paused ? 0.0f : deltaTime, lightsEnabled && !inspect && lampCreature, config, monsterRoom);
+			// v5 5.5: lights broken by a scenario event (lightsout / darken)
+			// flicker as if shattered, then stay off for good.
+			const Vector3 lampAt = lamp->GetGameObject()->GetComponent<TransformComponent>()->GetWorldPosition();
+			if (lampBrokenTime.size() < lamps.size()) { lampBrokenTime.resize(lamps.size(), -1.0f); }
+			if (levelScenario && ScenarioLightBroken(lampAt))
+			{
+				// Same flicker as the proximity rule, then dark for good. Works
+				// on every light, proximity reaction on or off.
+				float& t = lampBrokenTime[index];
+				t = (std::max)(0.0f, t) + (paused ? 0.0f : deltaTime);
+				const bool off = t >= lamp->GetFlickerTime();
+				const int phase = static_cast<int>(t * 20.0f);
+				lamp->ApplyNetwork({t, off ? 0.0f : lamp->GetBaseIntensity() * (phase % 3 == 0 ? 1.0f : 0.12f), off});
+			}
+			else
+			{
+				lampBrokenTime[index] = -1.0f;
+				lamp->Step(lampMonster, paused ? 0.0f : deltaTime, lightsEnabled && !inspect && lampCreature, config, monsterRoom);
+			}
 		}
 		const Vector3 source = lamp->GetGameObject()->GetComponent<TransformComponent>()->GetWorldTransform().position;
 		const bool audible = !paused && !inspect && captured && progress.stage != EscapeStage::Cleared;
@@ -1473,8 +1602,8 @@ void BabyDollApplication::Present(float deltaTime)
 	if (soundRing)
 	{
 		// 0 배율의 역행렬이 렌더 경로로 전달되지 않게 보이지 않을 정도의 최소 반경을 쓴다.
-		// 표시 반경만 제한한다. 적이 듣는 반경(soundRadius)은 그대로다.
-		const float shownRadius = (std::min)(soundRadius, soundRingMaxRadius);
+		// v5 8.2: 표시 반경 = 적이 듣는 반경 = max(발소리, 심장 소리). 상한을 두지 않는다(심박 150에서 1500cm).
+		const float shownRadius = soundRadius;
 		const float radius = (std::max)(0.001f, inspect ? 0.0f : shownRadius / 100.0f);
 		// 링은 평평한 띠라 경사·턱이 있는 바닥(지하 컨베이어 경사 등)에서는 바닥 아래로 묻힌다.
 		// 링 둘레와 중간의 바닥 높이 중 가장 높은 곳(같은 층, 60cm 이내) 위에 띄운다.
@@ -1624,6 +1753,14 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 			scenarioPracticeLast = foot;
 		}
 	}
+	// v5 4.12: looking at a map freezes the game, so T / Esc close it here instead of on the sim clock.
+	if (ScenarioMapPaused() && (frame.togglePause || frame.command.interact))
+	{
+		CloseScenarioRead();
+		frame.togglePause = frame.command.interact = false;
+		frame.command.interactHeld = false;
+	}
+	const bool mapPaused = ScenarioMapPaused();
 	const bool scenarioModal=levelScenario&&!levelScenario->readID.empty();
 	if(scenarioModal&&frame.togglePause){levelScenario->intents.push_back("close");frame.togglePause=false;}
 	leftFootDown = frame.leftDown;
@@ -1639,7 +1776,11 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 	}
 	else if (frame.togglePause && progress.stage != EscapeStage::Cleared)
 	{
-		if (captured) { paused = true; SetCaptured(false); }
+		// v5 4.11: once play has started, Esc opens the menu but the game keeps running.
+		const bool runningScenario = levelScenario && levelScenario->time >= .1f;
+		if (captured && runningScenario) { scenarioEscMenu = true; SetCaptured(false); }
+		else if (captured) { paused = true; SetCaptured(false); }
+		else if (scenarioEscMenu) { ResumeScenarioGuide(); }
 		else if (!inspect) { grayboxReview=false; paused = false; SetCaptured(true); }
 	}
 	if (frame.toggleDiagnostics) { showDebug = !showDebug; }
@@ -1651,8 +1792,10 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 		const bool looked = orbitInput && (frame.command.mouseX != 0.0f || frame.command.mouseY != 0.0f);
 		if (!online && !paused) { orbit->Recenter(player->GetYaw(), player->GetMode() == PlayerMode::Moving && player->GetSpeed() > 50.0f, looked, elapsed, config); }
 	}
-	if (!paused && !inspect && (captured || scenarioModal || (v4 && evacuationMapOpen && !v4MapViewPause)) && !justCaptured)
+	if (!paused && !inspect && !mapPaused && (captured || scenarioModal || scenarioEscMenu || (v4 && evacuationMapOpen && !v4MapViewPause)) && !justCaptured)
 	{
+		// The Esc menu does not pause, but nobody is steering while it is open.
+		if (scenarioEscMenu && !captured) { frame.command = {}; }
 		pending.feet.insert(pending.feet.end(), frame.command.feet.begin(), frame.command.feet.end());
 			pending.interactHeld = frame.command.interactHeld;
 		pending.interact = pending.interact || frame.command.interact;
@@ -1676,7 +1819,7 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 	else { pending = {}; accumulator = 0.0f; }
 	}
 	if (!world || !player) { return; }
-	Present(elapsed);
+	Present(mapPaused ? 0.0f : elapsed); // a map view freezes animation too
 	PresentScenarioCamera();
 	UpdateInteractionPrompt();
 	CameraViewInfo audioView;
@@ -1707,8 +1850,25 @@ void BabyDollApplication::UpdateInteractionPrompt()
 		progress.stage != EscapeStage::Cleared && player->GetMode() != PlayerMode::Caught;
 	if (gameplay)
 	{
-		const InteractionTarget target = SelectInteraction();
+		InteractionTarget target = SelectInteraction();
+		// v5 4.8: 사용 반경 안 = 흰색 활성, 표시 반경(interactShowRadius 400) 안 = 회색 비활성.
+		bool active = target.kind != InteractionKind::None;
+		if (!active) { target = SelectInteractionPreview(); }
+		bool locked = false;
 		state.interact = target.kind != InteractionKind::None;
+		state.interactAction = InteractionActionLabel(target, locked);
+		state.interactActive = active && !locked;
+		const bool sameTarget = target.kind == promptActiveTarget.kind && target.index == promptActiveTarget.index;
+		if (state.interactActive && !sameTarget)
+		{
+			// 활성이 되는 순간: 0.1초(interactPopTime) 커졌다 돌아오고 '틱' 소리를 낸다.
+			promptPopStart = gameTime;
+			audio.Play("ui_tick", player->GetPosition());
+		}
+		promptActiveTarget = state.interactActive ? target : InteractionTarget{};
+		const float popTime = levelScenario ? levelScenario->Tune("interactPopTime", 0.1f) : 0.1f;
+		const float popT = popTime > 0.0f ? (gameTime - promptPopStart) / popTime : 1.0f;
+		state.interactScale = state.interactActive && popT >= 0.0f && popT < 1.0f ? 1.0f + 0.18f * std::sin(popT * 3.14159265f) : 1.0f;
 		// 아이템 사용은 대상이 없을 때 같은 키로 일어난다(UseHand). 키가 같으면 대상이 있을 때는 상호작용만 안내한다.
 		state.useItem = inventory->Get(1) != 0 && player->GetMode() == PlayerMode::Moving && !traversal->IsActive() &&
 			(!state.interact || state.useItemKey != state.interactKey);

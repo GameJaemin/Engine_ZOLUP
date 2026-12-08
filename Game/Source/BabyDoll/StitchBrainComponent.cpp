@@ -95,7 +95,7 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 		&& !(state == StitchState::Suspicious && observation.hidden && observation.sound->kind == SoundKind::Heart))
 	{
 		const auto& sound = *observation.sound;
-		if (!deferredSound || HearingComponent::Rank(sound, config.v4Rules) > HearingComponent::Rank(*deferredSound, config.v4Rules) || (HearingComponent::Rank(sound, config.v4Rules) == HearingComponent::Rank(*deferredSound, config.v4Rules) && sound.sequence >= deferredSound->sequence)) { deferredSound = sound; }
+		if (!deferredSound || sound.sequence == deferredSound->sequence || HearingComponent::Prefer(sound, *deferredSound, GetPosition(), config.v4Rules)) { deferredSound = sound; }
 	}
 	if (action == StitchAction::Smashing)
 	{
@@ -116,7 +116,7 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 	std::optional<SoundStimulus> heard = observation.sound;
 	if (deferredSound)
 	{
-		if (!heard || HearingComponent::Rank(*deferredSound, config.v4Rules) > HearingComponent::Rank(*heard, config.v4Rules) || (HearingComponent::Rank(*deferredSound, config.v4Rules) == HearingComponent::Rank(*heard, config.v4Rules) && deferredSound->sequence > heard->sequence)) { heard = deferredSound; }
+		if (!heard || HearingComponent::Prefer(*deferredSound, *heard, GetPosition(), config.v4Rules)) { heard = deferredSound; }
 		deferredSound.reset();
 	}
 	if(observation.inCrawl&&heard&&heard->player) {heard.reset();}
@@ -165,7 +165,7 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 			destination = PatrolDestination();
 		}
 		float targetSpeed = state == StitchState::Patrol ? config.patrolSpeed : config.chaseSpeed;
-		if (state == StitchState::Suspicious && playerDistance > 500.0f) { targetSpeed = config.suspiciousSpeed; }
+		if (state == StitchState::Suspicious && playerDistance > config.suspiciousSlowRadius) { targetSpeed = config.suspiciousSpeed; }
 		GameplaySpace floorSpace = config.v4Rules ? LayerNavigation::AgentFloor(space,config.floorHeights[ownFloor],config.monsterRadius) : space;
 		movement.Step(destination, targetSpeed, deltaTime, config, config.v4Rules ? floorSpace : space);
 		// A destination behind a closed door or shutter has no route. Without this

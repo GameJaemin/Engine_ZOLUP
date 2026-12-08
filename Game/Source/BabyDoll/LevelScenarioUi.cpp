@@ -85,6 +85,98 @@ Hakko::DataHub::TexID InventoryIconTexture(const std::string &path,
   return id;
 }
 } // namespace
+// v5 4.8 / 8.6: radio speech is typed above the radio (or the radio in hand),
+// RadioTypeSpeed characters per second, at most RadioTextMaxLines lines (the
+// oldest lines scroll away). Screen-space text always faces the player. When
+// the radio is off screen the line falls back to the bottom subtitle spot.
+void BabyDollApplication::DrawRadioSubtitle(ImDrawList *draw, ImVec2 corner,
+                                            ImVec2 size) {
+  auto &s = *levelScenario;
+  if (s.radioSay.empty() || !s.readID.empty() ||
+      s.Flag("broken:" + s.radioSayID))
+    return;
+  const float speed = (std::max)(s.Tune("radioTypeSpeed", 15), 1.f);
+  const int maxLines = (std::max)(int(s.Tune("radioTextMaxLines", 3)), 1);
+  const float elapsed = s.time - s.radioSaySince;
+  // UTF-8 code points typed so far.
+  const auto &text = s.radioSay;
+  std::size_t total = 0, end = 0;
+  for (std::size_t i = 0; i < text.size(); ++i)
+    total += (static_cast<unsigned char>(text[i]) & 0xC0) != 0x80;
+  const std::size_t typed = (std::min)(total, std::size_t(elapsed * speed));
+  if (elapsed < 0 || elapsed > total / speed + 4.f)
+    return;
+  for (std::size_t n = 0; end < text.size(); ++end)
+    if ((static_cast<unsigned char>(text[end]) & 0xC0) != 0x80 && n++ == typed)
+      break;
+  ImFont *korean = ImGui::GetFont();
+  if (!korean->IsGlyphInFont(0xD55C))
+    for (ImFont *f : ImGui::GetIO().Fonts->Fonts)
+      if (f->IsGlyphInFont(0xD55C)) {
+        korean = f;
+        break;
+      }
+  const float fontSize = 22, wrap = 380;
+  // Wrap the typed part into lines; keep the newest maxLines.
+  std::vector<std::pair<const char *, const char *>> lines;
+  const char *cursor = text.c_str(), *stop = text.c_str() + end;
+  while (cursor < stop) {
+    const char *next =
+        korean->CalcWordWrapPosition(fontSize, cursor, stop, wrap);
+    if (next <= cursor)
+      next = cursor + 1;
+    lines.push_back({cursor, next});
+    cursor = next;
+    while (cursor < stop && *cursor == ' ')
+      ++cursor;
+  }
+  if (lines.empty())
+    return;
+  if (int(lines.size()) > maxLines)
+    lines.erase(lines.begin(), lines.end() - maxLines);
+  Vector3 source{};
+  bool found = false;
+  if (auto *b = ScenarioBinding(s.radioSayID); b && b->acquired) {
+    source = player->GetPosition() + Vector3{0, 150, 0};
+    found = true;
+  } else if (const auto *item = s.Find(s.radioSayID)) {
+    source = item->transform.position + Vector3{0, 60, 0};
+    found = true;
+  }
+  ImVec2 anchor{corner.x + size.x * .5f, corner.y + size.y - 330};
+  CameraViewInfo view;
+  Matrix4x4 projection;
+  if (found && camera->GetCameraViewInfo(view) &&
+      view.CalculateProjectionMatrix(size.x / size.y, projection)) {
+    const auto m = view.CalculateViewMatrix() * projection;
+    const float w = source.x * m.m[0][3] + source.y * m.m[1][3] +
+                    source.z * m.m[2][3] + m.m[3][3];
+    if (w > .01f) {
+      const float x = (source.x * m.m[0][0] + source.y * m.m[1][0] +
+                       source.z * m.m[2][0] + m.m[3][0]) / w,
+                  y = (source.x * m.m[0][1] + source.y * m.m[1][1] +
+                       source.z * m.m[2][1] + m.m[3][1]) / w;
+      if (std::abs(x) < .95f && std::abs(y) < .95f)
+        anchor = {corner.x + (x + 1) * size.x * .5f,
+                  corner.y + (1 - y) * size.y * .5f};
+    }
+  }
+  const float lineHeight = fontSize + 4;
+  float width = 0;
+  for (auto [from, to] : lines)
+    width = (std::max)(width, korean->CalcTextSizeA(fontSize, FLT_MAX, 0, from, to).x);
+  const float height = lineHeight * lines.size();
+  const ImVec2 lo{anchor.x - width * .5f - 14, anchor.y - height - 16};
+  draw->AddRectFilled(lo, {anchor.x + width * .5f + 14, anchor.y - 4},
+                      IM_COL32(6, 12, 16, 190), 8);
+  for (std::size_t n = 0; n < lines.size(); ++n) {
+    const ImVec2 p{anchor.x - width * .5f, lo.y + 6 + n * lineHeight};
+    draw->AddText(korean, fontSize, {p.x + 1.f, p.y + 1.f}, IM_COL32(0, 0, 0, 220),
+                  lines[n].first, lines[n].second);
+    draw->AddText(korean, fontSize, p, IM_COL32(214, 240, 236, 255),
+                  lines[n].first, lines[n].second);
+  }
+}
 // Temporary ImGui view. Simulation consumes queued intents; replace this view
 // when engine UI arrives.
 void BabyDollApplication::DrawScenario() {
@@ -230,11 +322,14 @@ void BabyDollApplication::DrawScenario() {
     const float center = corner.x + size.x * .5f,
                 bottom = corner.y + size.y - 28;
     for (int foot = 0; foot < 2; ++foot) {
-      const bool next = (traversal->IsActive() ? traversal->GetLastFoot()
-                                               : player->GetLastFoot()) != foot;
+      // v5 4.8: the lit pad is the foot that may step next. At start/restart
+      // that is the one random first foot; afterwards it alternates.
+      const int nextFoot = traversal->IsActive() ? 1 - traversal->GetLastFoot()
+                                                 : player->GetNextFoot();
+      const bool next = nextFoot < 0 || nextFoot > 1 || nextFoot == foot;
       const bool pressed = foot == 0 ? leftFootDown : rightFootDown;
       ImVec2 p{center + (foot ? 42.f : -42.f), bottom};
-      auto accent = foot ? teal : IM_COL32(244, 123, 166, 255);
+      auto accent = foot ? IM_COL32(244, 123, 166, 255) : teal; // v5: S blue, . pink
       draw->AddRectFilled({p.x - 29, p.y - 49}, {p.x + 29, p.y + 9},
                           pressed ? IM_COL32(52, 88, 96, 250) : bg, 10);
       draw->AddRect({p.x - 29, p.y - 49}, {p.x + 29, p.y + 9},
@@ -258,12 +353,10 @@ void BabyDollApplication::DrawScenario() {
         {hp.x + 23 + 99 * std::clamp((heart->GetBPM() - 60) / 100, 0.f, 1.f),
          hp.y + 5},
         red, 4);
-    if (s.Flag("card1") || s.Flag("card2"))
-      ScenarioPresentation::Icon(draw, {hp.x + 160, hp.y}, 4, 18, gold);
     int heldIcon = 3;
     const ContentItem *heldItem = nullptr;
     for (auto &b : contentScene->gameplay)
-      if (b.acquired && inventory->Contains(b.item.keyID)) {
+      if (b.acquired && inventory->Holds(b.item.keyID)) {
         heldIcon = b.item.role == "radio"       ? 6
                    : b.item.role == "connector" ? 7
                                                 : 3;
@@ -290,6 +383,31 @@ void BabyDollApplication::DrawScenario() {
         else
           ScenarioPresentation::Icon(draw, {(lo.x + hi.x) * .5f, (lo.y + hi.y) * .5f},
                                      heldIcon, 26, gold);
+      }
+      // v5 4.7: card key slot, apart from the hand (left of it). Card 1/2 are
+      // scenario flags; generic content keys that open a door use the slot.
+      const ContentItem *cardItem = nullptr;
+      for (auto &b : contentScene->gameplay)
+        if (((b.item.role == "card1" || b.item.role == "card2") && b.acquired &&
+             s.Flag(b.item.role)) ||
+            (inventory->GetCard() && b.acquired && b.item.keyID == inventory->GetCard()))
+          cardItem = &b.item;
+      const bool hasCard = cardItem || s.Flag("card1") || s.Flag("card2") || inventory->GetCard();
+      const float card = 60;
+      const ImVec2 clo{lo.x - card - 12, hi.y - card}, chi{lo.x - 12, hi.y};
+      draw->AddRectFilled(clo, chi, bg, 10);
+      draw->AddRect(clo, chi, hasCard ? gold : IM_COL32(94, 110, 115, 180), 10, 0,
+                    hasCard ? 2.f : 1.f);
+      if (hasCard) {
+        const auto texture = cardItem ? InventoryIconTexture(cardItem->inventoryIcon,
+                                                             missingInventoryIcons)
+                                      : Hakko::DataHub::TexID{};
+        if (texture)
+          draw->AddImage(static_cast<ImTextureID>(texture), {clo.x + 7, clo.y + 7},
+                         {chi.x - 7, chi.y - 7});
+        else
+          ScenarioPresentation::Icon(draw, {(clo.x + chi.x) * .5f, (clo.y + chi.y) * .5f},
+                                     4, 18, gold);
       }
     }
     auto selected = SelectInteraction();
@@ -405,6 +523,15 @@ void BabyDollApplication::DrawScenario() {
       draw->AddRect({p.x + 12, p.y + 18}, {p.x + 53, p.y + 50}, gold, 5.f, 2.f,
                     ImDrawFlags_None);
       draw->AddText({p.x + 22, p.y + 25}, gold, useKey);
+      // v5 4.8: a timed action (the cargo card read) fills a ring around the key.
+      if (s.cargoRead > 0) {
+        const float t = std::clamp(s.cargoRead / (std::max)(s.Tune("cargoReadSeconds", 1), .01f), 0.f, 1.f);
+        const ImVec2 c{p.x + 32.5f, p.y + 34};
+        draw->PathArcTo(c, 27, -1.5707963f, -1.5707963f + 6.2831853f, 40);
+        draw->PathStroke(IM_COL32(60, 85, 88, 255), 0, 3.f);
+        draw->PathArcTo(c, 27, -1.5707963f, -1.5707963f + 6.2831853f * t, 40);
+        draw->PathStroke(gold, 0, 3.f);
+      }
       ScenarioPresentation::Icon(draw, {p.x + 80, p.y + 34}, icon, 18, gold);
       if (doorRoom >= 0 && caption != -2) {
         ScenarioGuide::Band(draw, doorRoom, {p.x + 105, p.y + 7}, 205, true);
@@ -484,6 +611,24 @@ void BabyDollApplication::DrawScenario() {
     draw->AddText(korean, fontSize, p, IM_COL32_WHITE, s.subtitle.c_str(),
                   nullptr, wrap);
   }
+  DrawRadioSubtitle(draw, corner, size);
+  if (respawnWaiting) {
+    // v5 4.14: sitting at the checkpoint until any key.
+    const char *line = "아무 키나 눌러 일어나기";
+    ImFont *font = ImGui::GetFont();
+    for (ImFont *f : ImGui::GetIO().Fonts->Fonts)
+      if (f->IsGlyphInFont(0xD55C)) {
+        font = f;
+        break;
+      }
+    const float fs = 30;
+    const ImVec2 ts = font->CalcTextSizeA(fs, FLT_MAX, 0, line);
+    const ImVec2 at{corner.x + (size.x - ts.x) * .5f, corner.y + size.y * .62f};
+    const float pulse = .55f + .45f * std::sin(s.time * 3.f + float(ImGui::GetTime()) * 3.f);
+    draw->AddRectFilled({at.x - 24, at.y - 12}, {at.x + ts.x + 24, at.y + ts.y + 12},
+                        IM_COL32(6, 12, 16, 200), 10);
+    draw->AddText(font, fs, at, IM_COL32(255, 255, 255, int(155 + 100 * pulse)), line);
+  }
   draw->PopClipRect();
   DrawScenarioGuide(ScenarioGuide::Hint(goal), single);
   if (s.readID.empty()) {
@@ -491,7 +636,7 @@ void BabyDollApplication::DrawScenario() {
     if (assistedTarget)
       ImGui::GetForegroundDrawList()->AddCircle(
           center, 9, IM_COL32(247, 202, 94, 255), 20, 1.5f);
-    ImGui::GetForegroundDrawList()->AddCircleFilled(center, 3, IM_COL32_WHITE);
+    ImGui::GetForegroundDrawList()->AddCircle(center, 4, IM_COL32_WHITE, 16, 1.5f); // v5 4.8: small circle
     return;
   }
   auto *item = s.Find(s.readID);

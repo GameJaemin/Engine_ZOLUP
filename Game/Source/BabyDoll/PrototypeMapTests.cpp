@@ -297,6 +297,20 @@ auto PrototypeMapTests::OnUpdate(const InputState &, float) -> void {
 		{
 			Check(firstImage != 0, "main capture renders while stock Viewport is hidden");
 			auto& app = *PrototypeMap::active->GetSession(); app.TeleportForTest(app.v4 ? Vector3{1500, -640, -1150} : app.traversal->links[0].start); if (app.v4) { app.StepV4(.016f); } app.SetCaptured(false); app.previewRear = true;
+			// v5 5.3: the rear CCTV frames Stitch from the line between him and the
+			// player. Put him 6 m away in the most open direction so he is in shot.
+			const Vector3 at = app.player->GetPosition();
+			float bestRoom = 0; Vector3 bestDirection{0, 0, 1};
+			for (int i = 0; i < 16; ++i)
+			{
+				const Vector3 d{std::sin(i * .3926991f), 0, std::cos(i * .3926991f)};
+				const float room = app.space.CameraDistance(at + Vector3{0, 100, 0}, d, 900, 70);
+				if (room > bestRoom) { bestRoom = room; bestDirection = d; }
+			}
+			auto snapshot = app.brain->Capture();
+			snapshot.movement.Reset(at + bestDirection * (std::min)(600.f, bestRoom - 80), 0);
+			snapshot.state = StitchState::Chase;
+			app.brain->Restore(snapshot);
 		}
 		if (frame == 45)
 		{
@@ -335,6 +349,13 @@ auto PrototypeMapTests::OnUpdate(const InputState &, float) -> void {
 					unsigned lo = 255, hi = 0;
 					for (std::size_t i = 0; i < result.rawData.size(); i += 4) { lo = (std::min)(lo, unsigned(result.rawData[i])); hi = (std::max)(hi, unsigned(result.rawData[i])); }
 					Check(hi > lo + 20, "CCTV renders scene detail while stock Viewport is hidden");
+					if (std::filesystem::path rear; Paths::GetAbsolutePath("Intermediate/BabyDoll/Tests/Map_Prototype_Rear.rgba", rear))
+					{
+						std::ofstream out(rear, std::ios::binary);
+						out.write(reinterpret_cast<const char*>(result.rawData.data()), result.rawData.size());
+						std::printf("rear capture %ux%u stitch %.0f cm away\n", result.width, result.height,
+							PrototypeMath::Distance(PrototypeMap::active->GetSession()->player->GetPosition(), PrototypeMap::active->GetSession()->brain->GetPosition()));
+					}
 					rearReadback = true;
 				}
 		}

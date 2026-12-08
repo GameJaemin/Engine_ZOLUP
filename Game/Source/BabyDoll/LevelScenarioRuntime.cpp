@@ -2,6 +2,8 @@
 #define NOMINMAX
 #endif
 #include "BabyDollApplication.h"
+#include "Paths.h"
+#include <filesystem>
 #include "GameRig.h"
 #include "ObjectSoundAuthoring.h"
 #include "ScenarioPerformance.h"
@@ -16,6 +18,7 @@
 #include "OrbitCameraComponent.h"
 #include "ThirdPersonCameraAuthoring.h"
 #include "PlayerMoveComponent.h"
+#include <random>
 #include "PoseAnimatorComponent.h"
 #include "StitchBrainComponent.h"
 #include "RearCameraComponent.h"
@@ -187,10 +190,10 @@ bool BabyDollApplication::InitializeScenario() {
         config.*field.member = it->second;
   if (config.linkCalmToHideSuspicion)
     config.calmTime = config.hideSuspicionTime;
-  config.maxSpeed = s.Tune("runSpeed", 400);
+  config.maxSpeed = s.Tune("runSpeed", 680);
   config.minimumWalkSpeed = s.Tune("minimumWalkSpeed", 200);
-  config.patrolSpeed = s.Tune("patrol1", 80);
-  config.chaseSpeed = s.Tune("chase1", 160);
+  config.patrolSpeed = s.Tune("patrol1", 170);
+  config.chaseSpeed = s.Tune("chase1", 400);
   config.suspiciousSpeed = s.Tune("investigate1", config.chaseSpeed);
   config.monsterRadius = s.Tune("monsterRadius", 28);
   // Keep a small clearance inside the source's 60cm visual footprint. Exact
@@ -247,6 +250,7 @@ bool BabyDollApplication::InitializeScenario() {
     view->Apply(config);
   orbit->Reset(player->GetPosition() + Vector3{0, config.cameraAimHeight, 0}, playerStartYaw,
                config);
+  ApplyFirstFootRule();
   if (!scenarioAssistVisual)
     scenarioAssistVisual = GameRig::FindPart(playerObject, "Chick assist cap");
   if (!scenarioAssistVisual)
@@ -275,10 +279,37 @@ bool BabyDollApplication::InitializeScenario() {
   checkpoint.scenarioState = s.Encode();
   return true;
 }
+void BabyDollApplication::ApplyFirstFootRule() {
+  if (!levelScenario || onlineMode || !PlayerMoveComponent::randomFirstFoot)
+    return;
+  std::random_device device;
+  player->RequireFirstFoot(static_cast<int>(device() & 1u));
+}
+void BabyDollApplication::CloseScenarioRead() {
+  auto &s = *levelScenario;
+  auto id = s.readID;
+  s.readID.clear();
+  s.mini.mode.clear();
+  ScenarioEvent("readClose", id);
+  SetCaptured(true);
+}
+
+bool BabyDollApplication::ScenarioMapPaused() const {
+  // Local only: online the host clock keeps both PCs in step.
+  if (!levelScenario || levelScenario->readID.empty() || OnlineActive())
+    return false;
+  const auto &mode = levelScenario->mini.mode;
+  return (mode == "pamphlet" || mode == "sign" || mode == "map") &&
+         levelScenario->Tune("mapViewPause", 1) > .5f;
+}
+
 void BabyDollApplication::ScenarioBreak(const std::string &id) {
   auto &s = *levelScenario;
   s.flags["broken:" + id] = true;
+  Vector3 at = player->GetPosition();
   if (auto *b = ScenarioBinding(id)) {
+    if (b->door)
+      at = b->item.transform.position;
     b->destroyed = true;
     if (b->door) {
       b->door->Restore({false, true, 1});
@@ -292,7 +323,7 @@ void BabyDollApplication::ScenarioBreak(const std::string &id) {
     if (b->obstacle < space.obstacles.size())
       space.obstacles[b->obstacle].enabled = false;
   }
-  PlayReplicatedCue("table_break", player->GetPosition());
+  PlayReplicatedCue("table_break", at);
 }
 bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
   auto &s = *levelScenario;
@@ -572,9 +603,32 @@ bool BabyDollApplication::UseScenarioDoor(ContentGameplayBinding &b, float) {
   b.door->OpenForMonster(brain->GetState() == StitchState::Patrol);
   return !b.door->IsPassable();
 }
-bool BabyDollApplication::DropScenarioItem() {
+bool BabyDollApplication::ScenarioLightBroken(const Vector3 &lamp) const {
+  const auto &s = *levelScenario;
+  if (s.Flag("lights.darken"))
+    return true;
+  for (auto it = s.flags.lower_bound("lightsout:");
+       it != s.flags.end() && it->first.starts_with("lightsout:"); ++it) {
+    if (!it->second)
+      continue;
+    const auto rest = it->first.substr(10);
+    const auto colon = rest.rfind(':');
+    if (colon == std::string::npos)
+      continue;
+    const auto *at = s.Find(rest.substr(0, colon));
+    if (!at)
+      continue;
+    const float radius = std::strtof(rest.c_str() + colon + 1, nullptr);
+    const auto p = at->transform.position;
+    if (config.FloorAt(p.y) == config.FloorAt(lamp.y) &&
+        Vector3{lamp.x - p.x, 0, lamp.z - p.z}.Length() <= radius)
+      return true;
+  }
+  return false;
+}
+bool BabyDollApplication::DropScenarioItem(bool activate) {
   for (auto &b : contentScene->gameplay) {
-    if (!b.acquired || !inventory->Contains(b.item.keyID))
+    if (!b.acquired || !inventory->Holds(b.item.keyID))
       continue;
     // On the floor in front of the player, where they face. A wall or a step
     // right ahead brings it closer; with no room it goes at the feet.
@@ -592,7 +646,7 @@ bool BabyDollApplication::DropScenarioItem() {
       }
     }
     b.item.transform.position = spot + Vector3{0, 20, 0};
-    if (b.item.behavior != ContentBehavior::Lure) {
+    if (b.item.behavior != ContentBehavior::Lure || !activate) {
       inventory->Consume();
       b.acquired = false;
       return true;
@@ -663,9 +717,9 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   std::vector<std::pair<std::string,std::string>> emittedEvents;
   config.catchDistance = s.Tune(s.chapter == 1 ? "catchDistance1" : "catchDistance2",130.f);
   config.patrolSpeed = s.Tune(s.chapter == 1 ? "patrol1" : "patrol2",
-                              s.chapter == 1 ? 80.f : 160.f);
+                              170.f);
   config.chaseSpeed = s.Tune(s.chapter == 1 ? "chase1" : "chase2",
-                             s.chapter == 1 ? 160.f : 320.f);
+                             400.f);
   config.suspiciousSpeed = s.Tune(
       s.chapter == 1 ? "investigate1" : "investigate2", config.chaseSpeed);
   s.flags["alarm.driving"] = false;
@@ -707,7 +761,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     if (s.Flag("staff.opened") && !s.fired.contains("TRG01_10"))
       for (const auto &binding : contentScene->gameplay)
         if (binding.item.designID == "L1:lv6spsc3lkr2a" && binding.acquired &&
-            inventory->Contains(binding.item.keyID))
+            inventory->Holds(binding.item.keyID))
           advance(14, "Place the wind-up chick inside the staff room, then "
                       "leave through its open shop-side door");
     if (s.stage == 12 && s.Find("staff.room") &&
@@ -752,11 +806,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     auto parts = LevelDesign::Split(intent);
     auto op = parts[0];
     if (op == "close") {
-      auto id = s.readID;
-      s.readID.clear();
-      M.mode.clear();
-      ScenarioEvent("readClose", id);
-      SetCaptured(true);
+      CloseScenarioRead();
     } else if (op == "shutter" && parts.size() > 1) {
       auto *b = ScenarioBinding(parts[1]);
       if (b && b->item.role == "shutter") {
@@ -971,6 +1021,19 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         }
       } else if (op == "say")
         s.subtitle = a(1);
+      else if (op == "radiosay") {
+        // radiosay|radioID|text : typed above the radio (v5 4.8 / 8.6).
+        s.radioSayID = a(1);
+        s.radioSay = a(2);
+        s.radioSaySince = s.time;
+      } else if (op == "lightsout") {
+        // lightsout|pointID|radius : lights around the point shatter and
+        // stay off (v5 5.5). Kept as a flag so checkpoints restore it.
+        s.flags["lightsout:" + a(1) + ":" + std::to_string(int(num(2, 1200)))] = true;
+        PlayReplicatedCue("glass_step", point(a(1)));
+      } else if (op == "darken")
+        // darken : every light in the map goes out (v5 5.5, TRG01_14).
+        s.flags["lights.darken"] = true;
       else if (op == "objective")
         s.objective = a(1);
       else if (op == "stage") {
@@ -1053,8 +1116,11 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
                         StitchState::Suspicious);
       } else if (op == "heart")
         s.forceHeart = a(1) == "max";
-      else if (op == "checkpoint")
+      else if (op == "checkpoint") {
+        // checkpoint|yaw : optional respawn facing (v5 4.14 SpawnFacing).
         s.saveRequested = true;
+        s.saveFacing = a(1).empty() ? -1.f : num(1, -1);
+      }
       else if (op == "roar") {
         auto snap = brain->Capture();
         snap.action = StitchAction::Roaring;
@@ -1271,6 +1337,19 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     auto *b = ScenarioBinding(l.id);
     if (!b)
       continue;
+    // v5 4.7.1·4.7.2: Stitch breaks a lure doll or radio he finds within
+    // LureBreakDist (130 cm, same floor). A broken one cannot be used again;
+    // he then behaves as on reaching a sound while suspicious.
+    if (!b->destroyed && brain->GetState() != StitchState::Chase &&
+        config.FloorAt(brain->GetPosition().y) == config.FloorAt(b->lurePosition.y) &&
+        PrototypeMath::Distance(brain->GetPosition(), b->lurePosition) <=
+            s.Tune("lureBreakDistance", 130)) {
+      b->lureRemaining = 0;
+      ScenarioBreak(l.id);
+      PlayReplicatedCue("pot_break", b->lurePosition); // no dedicated lure-break sound yet
+      ScenarioEvent("signal", "lure.broken");
+      continue;
+    }
     // Design: once Stitch heads for a lure he investigates it to the end.
     // After the sound stops he keeps that target (it still outranks the
     // player's noises) until he reaches it or lureInvestigateSeconds pass.
@@ -1371,6 +1450,15 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
                    config.playerHeight)) {
     s.saveRequested = false;
     SaveCheckpoint(false);
+    if (s.saveFacing >= 0)
+      checkpoint.facingYaw = s.saveFacing;
+    s.saveFacing = -1;
+    // v5 4.14: the start screen offers Continue from this save. Online runs
+    // keep their checkpoint in memory only (SaveCheckpoint does the same).
+    std::filesystem::path path;
+    if (!online && checkpointWriter && contentScene &&
+        Paths::GetAbsolutePath(CheckpointPath(), path))
+      checkpointWriter->Save(path, checkpoint);
   }
   RefreshScenarioVisuals();
   // Do not release the player before the radio attack is armed, even if a
@@ -1406,10 +1494,11 @@ void BabyDollApplication::RefreshScenarioVisuals() {
   if (!levelScenario || !contentScene)
     return;
   auto &s = *levelScenario;
+  // v5 9.1: the chick cap (A assist, worn after 5 deaths) is on hold. The death
+  // count still runs (s.assist), but the cap stays hidden until design decides.
   if (scenarioAssistVisual)
     scenarioAssistVisual->GetComponent<TransformComponent>()->SetScale(
-        s.assist ? Vector3{.58f, .2f, .5f}
-                 : Vector3{.00001f, .00001f, .00001f});
+        Vector3{.00001f, .00001f, .00001f});
   for (const auto &item : contentScene->document.items) {
     auto it = contentScene->runtimeRoots.find(item.id);
     if (it == contentScene->runtimeRoots.end())
@@ -1432,7 +1521,7 @@ void BabyDollApplication::RefreshScenarioVisuals() {
       bool enabled=!s.Flag("disabled:"+item.designID);
       if(b->item.enabled!=enabled){b->item.enabled=enabled;if(b->table>=0)deletedTables[b->table]=!enabled;if(b->obstacle<space.obstacles.size())space.obstacles[b->obstacle].enabled=enabled&&!(b->door&&b->door->IsPassable())&&!b->destroyed;}
       if (b->item.behavior == ContentBehavior::Lure && b->acquired) {
-        visualY = inventory->Contains(b->item.keyID) ? player->GetPosition().y
+        visualY = inventory->Holds(b->item.keyID) ? player->GetPosition().y
                                                      : b->lurePosition.y;
         inactive = (s.chapter == 1 ? visualY < -100 : visualY > -100) ||
                    s.Flag("ending");

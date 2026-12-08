@@ -39,7 +39,7 @@ namespace
 
 	void DrawFootCue(ImDrawList& draw, const ImVec2& center, bool left, bool next, const char* key)
 	{
-		const ImU32 accent = left ? Pink : Cyan;
+		const ImU32 accent = left ? Cyan : Pink; // v5 3.1: left foot P1 blue, right foot P2 pink
 		const ImU32 mark = next ? accent : IM_COL32(146, 153, 165, 155);
 		const ImVec2 minimum(center.x - FootCueHalfWidth, center.y - 34.0f);
 		const ImVec2 maximum(center.x + FootCueHalfWidth, center.y + 34.0f);
@@ -77,15 +77,7 @@ void BabyDollApplication::DrawHud()
 	const ImVec2 origin = viewport->WorkPos;
 	const ImVec2 size = viewport->WorkSize;
 	ImDrawList* draw = ImGui::GetForegroundDrawList();
-	for (int foot = 0; foot < 2; ++foot)
-	{
-		const int alpha = static_cast<int>(160.0f * footErrorTime[foot] / 0.32f);
-		if (alpha <= 0) { continue; }
-		const ImU32 red = IM_COL32(190, 18, 37, alpha), clear = IM_COL32(190, 18, 37, 0);
-		const float left = origin.x + (foot == 0 ? 0.0f : size.x * 0.5f);
-		draw->AddRectFilledMultiColor({left, origin.y}, {left + size.x * 0.5f, origin.y + size.y},
-			foot == 0 ? red : clear, foot == 0 ? clear : red, foot == 0 ? clear : red, foot == 0 ? red : clear);
-	}
+	DrawMistakeEdges();
 	if (player->GetMode() == PlayerMode::Caught && !inspect)
 	{
 		const ImVec2 end(origin.x + size.x, origin.y + size.y);
@@ -259,7 +251,7 @@ void BabyDollApplication::DrawHud()
 		}
 		if (selected.kind == InteractionKind::None && player->GetMode() == PlayerMode::Moving && contentScene
 			&& std::any_of(contentScene->gameplay.begin(), contentScene->gameplay.end(), [&](const auto& binding)
-				{ return binding.item.behavior == ContentBehavior::Lure && binding.acquired && inventory->Contains(binding.item.keyID); }))
+				{ return binding.item.behavior == ContentBehavior::Lure && binding.acquired && inventory->Holds(binding.item.keyID); }))
 		{
 			draw->AddText({center.x - 85, center.y + 34}, Cyan, soloControls ? "[ Right click ] Release lure" : "[ T ] Release lure");
 		}
@@ -429,14 +421,25 @@ void BabyDollApplication::OnGui()
 {
 	if (!world || !player || !brain) { return; }
 	if(levelScenario){
-		if (nativeUiRect[2] <= 0 && paused && !captured && levelScenario->readID.empty()) {
+		if (nativeUiRect[2] <= 0 && (paused || scenarioEscMenu) && !captured && levelScenario->readID.empty()) {
+			// v5 4.11: the game keeps running behind the Esc menu, so its HUD stays visible.
+			if (scenarioEscMenu && !paused) { DrawScenario(); DrawHidingExits(); DrawRearView(); }
 			const auto *vp=HudViewport();
-			ImGui::SetNextWindowPos(vp->GetCenter(), ImGuiCond_Always, {.5f,.5f});
-			ImGui::SetNextWindowSize({(std::min)(720.f,vp->WorkSize.x-24), (std::min)(650.f,vp->WorkSize.y-24)},ImGuiCond_Always);
+			if (StartScreenOpen())
+			{
+				// v5 4.14: menu on the left, the seated doll on the right.
+				ImGui::SetNextWindowPos({vp->WorkPos.x + 32.f, vp->GetCenter().y}, ImGuiCond_Always, {0.f,.5f});
+				ImGui::SetNextWindowSize({(std::min)(560.f,vp->WorkSize.x*.45f), (std::min)(650.f,vp->WorkSize.y-24)},ImGuiCond_Always);
+			}
+			else
+			{
+				ImGui::SetNextWindowPos(vp->GetCenter(), ImGuiCond_Always, {.5f,.5f});
+				ImGui::SetNextWindowSize({(std::min)(720.f,vp->WorkSize.x-24), (std::min)(650.f,vp->WorkSize.y-24)},ImGuiCond_Always);
+			}
 			ImGui::Begin("BABYDOLL###PlayGuide",nullptr,ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoSavedSettings);
 			DrawScenarioMenu(); ImGui::End(); return;
 		}
-		DrawScenario();DrawHidingExits();DrawRearView();return;
+		DrawScenario();DrawHidingExits();DrawRearView();DrawMistakeEdges();if(showDebug){DrawSoundDebug();}return;
 	}
 	ImGuiStyle& style = ImGui::GetStyle();
 	style.WindowRounding = 12.0f;
@@ -515,49 +518,83 @@ void BabyDollApplication::DrawDiagnosticsContents()
 		ImGui::Text("%.1f FPS", ImGui::GetIO().Framerate);
 }
 
+void BabyDollApplication::DrawMistakeEdges()
+{
+	// v5 4.8: a same-foot mistake reddens the edge on that player's half only:
+	// P1 (S, left foot) the left half, P2 (., right foot) the right half.
+	const ImGuiViewport* viewport = HudViewport();
+	const ImVec2 origin = viewport->WorkPos, size = viewport->WorkSize;
+	ImDrawList* draw = ImGui::GetForegroundDrawList();
+	for (int foot = 0; foot < 2; ++foot)
+	{
+		const int alpha = static_cast<int>(160.0f * footErrorTime[foot] / 0.32f);
+		if (alpha <= 0) { continue; }
+		const ImU32 red = IM_COL32(190, 18, 37, alpha), clear = IM_COL32(190, 18, 37, 0);
+		const float left = origin.x + (foot == 0 ? 0.0f : size.x * 0.5f);
+		draw->AddRectFilledMultiColor({left, origin.y}, {left + size.x * 0.5f, origin.y + size.y},
+			foot == 0 ? red : clear, foot == 0 ? clear : red, foot == 0 ? clear : red, foot == 0 ? red : clear);
+	}
+}
+
+void BabyDollApplication::DrawSoundDebug()
+{
+	// Tab (Diagnostics): v5 4.5 / 8.2 sound values. The ring radius on the floor
+	// is exactly the larger of the two continuous radii the creature hears.
+	const ImGuiViewport* viewport = HudViewport();
+	const float speed = traversal->IsActive() ? traversal->GetSpeed() : player->GetSpeed();
+	const float heartRadius = heart->GetSoundRadius();
+	char lines[8][96];
+	std::snprintf(lines[0], sizeof(lines[0]), "speed %.0f cm/s (max %.0f, run %.0f, sprint %.0f)", speed, config.maxSpeed, config.walkToRunSpeed, config.runToSprintSpeed);
+	std::snprintf(lines[1], sizeof(lines[1]), "heart %.1f BPM (audible %.0f, max %.0f)", heart->GetBPM(), config.heartAudible, config.heartMaximum);
+	std::snprintf(lines[2], sizeof(lines[2]), "foot radius  %.0f cm (%.0f-%.0f)", footRadius, config.footRadiusMinimum, config.footRadiusMaximum);
+	std::snprintf(lines[3], sizeof(lines[3]), "heart radius %.0f cm (%.0f-%.0f)", heartRadius, config.heartRadiusMinimum, config.heartRadiusMaximum);
+	std::snprintf(lines[4], sizeof(lines[4]), "ring radius  %.0f cm = max(foot, heart)", soundRadius);
+	std::snprintf(lines[5], sizeof(lines[5]), "mistake %.0f cm (event, not the ring)", config.wrongSoundRadius);
+	std::snprintf(lines[6], sizeof(lines[6]), "stitch %s  %.1f m", PrototypeMath::StateName(brain->GetState()), PrototypeMath::Distance(player->GetPosition(), brain->GetPosition()) / 100.0f);
+	std::snprintf(lines[7], sizeof(lines[7]), "anim %s", playerAnimator ? std::string(playerAnimator->GetClipName()).c_str() : "-");
+	ImDrawList* draw = ImGui::GetForegroundDrawList();
+	const ImVec2 at{ viewport->WorkPos.x + 16, viewport->WorkPos.y + viewport->WorkSize.y * .35f };
+	draw->AddRectFilled({ at.x - 6, at.y - 6 }, { at.x + 360, at.y + 8 * 17 + 4 }, IM_COL32(0, 0, 0, 170), 6);
+	for (int i = 0; i < 8; ++i) { draw->AddText({ at.x, at.y + i * 17.0f }, i == 4 ? IM_COL32(120, 230, 240, 255) : IM_COL32(230, 230, 230, 255), lines[i]); }
+}
+
 void BabyDollApplication::DrawRearView()
 {
+	// v5 5.3: top-right CCTV panel. Red frame, horizontal scanlines, 'REAR CAM'
+	// and a red REC mark top-left, '그것과의 거리 00.0m' bottom-right, 512 x 288
+	// (16:9) capture with saturation 0.35 and grain 0.8 (GameRules rear*).
+	// Drawn on the foreground list so menus, modal panels and small game panels
+	// never hide or clip it.
 	if (inspect || !rearView->IsVisible()) { return; }
 	SceneCapture2DComponent* capture = rearView->GetCapture();
-	if (!capture) { return; }
 	const ImGuiViewport* viewport = HudViewport();
-	if ((viewport->WorkSize.x < 900 || viewport->WorkSize.y < 500))
-	{
-		const float width = (std::min)(220.0f, (std::min)(viewport->WorkSize.x * .32f, (viewport->WorkSize.y - 100) * 16 / 9));
-		const float height = width * config.rearHeight / config.rearWidth;
-		const ImVec2 start{viewport->WorkPos.x + viewport->WorkSize.x - width - 10, viewport->WorkPos.y + 32};
-		if (const auto texture = capture->GetRenderTarget().FindTextureID())
-		{
-			auto* draw = ImGui::GetForegroundDrawList();
-			draw->AddText({start.x, start.y - 20}, Pink, "REC CCTV");
-			draw->AddImage(static_cast<ImTextureID>(texture), start, {start.x + width, start.y + height});
-		}
-		return;
-	}
-	const float width = (std::min)(384.0f, viewport->WorkSize.x * 0.32f);
+	const bool compact = viewport->WorkSize.x < 900 || viewport->WorkSize.y < 500;
+	const float width = compact ? (std::min)(220.0f, (std::min)(viewport->WorkSize.x * .32f, (viewport->WorkSize.y - 100) * 16 / 9))
+		: (std::min)(384.0f, viewport->WorkSize.x * 0.32f);
 	const float height = width * config.rearHeight / config.rearWidth;
-	ImGui::SetNextWindowPos(ImVec2(viewport->WorkPos.x + viewport->WorkSize.x - 28.0f, viewport->WorkPos.y + 118.0f), ImGuiCond_Always, ImVec2(1.0f, 0.0f));
-	ImGui::SetNextWindowBgAlpha(0.96f);
-	ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.75f, 0.15f, 0.2f, 1.0f));
-	ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 2.0f);
-	ImGui::Begin("Rear CCTV", nullptr, OverlayFlags | ImGuiWindowFlags_NoInputs);
-	ImGui::TextColored(ImVec4(1.0f, 0.3f, 0.35f, 1.0f), "REC   REAR CAM");
-	const ImVec2 position = ImGui::GetCursorScreenPos();
-	const Hakko::DataHub::TexID texture = capture->GetRenderTarget().FindTextureID();
-	if (texture != 0) { ImGui::Image(static_cast<ImTextureID>(texture), ImVec2(width, height)); }
-	else { ImGui::Dummy(ImVec2(width, height)); }
-	ImDrawList* draw = ImGui::GetWindowDrawList();
-	for (float y = 0.0f; y < height; y += 4.0f) { draw->AddLine(ImVec2(position.x, position.y + y), ImVec2(position.x + width, position.y + y), IM_COL32(0, 0, 0, 48), 1.0f); }
-	for(unsigned index=0;index<320;++index)
+	const float margin = compact ? 10.0f : 28.0f;
+	const ImVec2 start{ viewport->WorkPos.x + viewport->WorkSize.x - width - margin, viewport->WorkPos.y + (compact ? 32.0f : 118.0f) };
+	const ImVec2 end{ start.x + width, start.y + height };
+	ImDrawList* draw = ImGui::GetForegroundDrawList();
+	const Hakko::DataHub::TexID texture = capture ? capture->GetRenderTarget().FindTextureID() : 0;
+	draw->AddRectFilled(start, end, IM_COL32(4, 4, 6, 255));
+	if (texture != 0) { draw->AddImage(static_cast<ImTextureID>(texture), start, end); }
+	else { draw->AddText({ start.x + width * .5f - 36, start.y + height * .5f - 7 }, IM_COL32(200, 200, 200, 200), "NO SIGNAL"); }
+	for (float y = 0.0f; y < height; y += 4.0f) { draw->AddLine({ start.x, start.y + y }, { end.x, start.y + y }, IM_COL32(0, 0, 0, 48), 1.0f); }
+	for (unsigned index = 0; index < 320; ++index)
 	{
-		const unsigned seed=index*1664525u+static_cast<unsigned>(gameTime*24.0f)*1013904223u;
-		const float x=static_cast<float>(seed%4096u)/4096.0f*width;
-		const float y=static_cast<float>((seed*22695477u+1u)%4096u)/4096.0f*height;
-		const ImU32 color=IM_COL32(230,230,230,static_cast<int>(22.0f*config.rearGrain));
-		draw->AddRectFilled(ImVec2(position.x+x,position.y+y),ImVec2(position.x+x+1.5f,position.y+y+1.5f),color);
+		const unsigned seed = index * 1664525u + static_cast<unsigned>(gameTime * 24.0f) * 1013904223u;
+		const float x = static_cast<float>(seed % 4096u) / 4096.0f * width;
+		const float y = static_cast<float>((seed * 22695477u + 1u) % 4096u) / 4096.0f * height;
+		draw->AddRectFilled({ start.x + x, start.y + y }, { start.x + x + 1.5f, start.y + y + 1.5f }, IM_COL32(230, 230, 230, static_cast<int>(22.0f * config.rearGrain)));
 	}
-	ImGui::Text("Distance  %.1f m", PrototypeMath::Distance(player->GetPosition(), brain->GetPosition()) / 100.0f);
-	ImGui::End();
-	ImGui::PopStyleVar();
-	ImGui::PopStyleColor();
+	draw->AddRect({ start.x - 2, start.y - 2 }, { end.x + 2, end.y + 2 }, IM_COL32(191, 38, 51, 255), 3.0f, 0, 2.0f);
+	const ImU32 red = IM_COL32(255, 77, 89, 255);
+	draw->AddText({ start.x + 8, start.y + 6 }, IM_COL32(235, 235, 235, 230), "REAR CAM");
+	if (std::fmod(gameTime, 1.0f) < 0.6f) { draw->AddCircleFilled({ start.x + 82, start.y + 13 }, 4.5f, red); }
+	draw->AddText({ start.x + 90, start.y + 6 }, red, "REC");
+	char distance[64];
+	std::snprintf(distance, sizeof(distance), "그것과의 거리 %04.1fm", PrototypeMath::Distance(player->GetPosition(), brain->GetPosition()) / 100.0f);
+	const ImVec2 size = ImGui::CalcTextSize(distance);
+	draw->AddText({ end.x - size.x - 8, end.y - size.y - 6 }, IM_COL32(235, 235, 235, 235), distance);
 }

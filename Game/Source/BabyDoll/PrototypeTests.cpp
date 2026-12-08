@@ -1,4 +1,5 @@
 #include "PrototypeTests.h"
+#include "HandInventoryComponent.h"
 
 auto PrototypeTests::Run() -> int {
 		std::setvbuf(stdout,nullptr,_IONBF,0);
@@ -153,6 +154,52 @@ auto PrototypeTests::Run() -> int {
 		check(!hearing.Hear({}, 1), "sound does not cross floors");
 		hearing.Emit({}, 200.0f, SoundKind::Object, false);
 		check(hearing.Hear({})->kind == SoundKind::Heart, "player sound outranks a newer object sound");
+		{
+			HearingComponent objects;
+			objects.Emit({ 50.0f, 0.0f, 0.0f }, 500.0f, SoundKind::Object, false);
+			objects.Emit({ 300.0f, 0.0f, 0.0f }, 500.0f, SoundKind::Object, false);
+			check(PrototypeMath::Distance(objects.Hear({})->position, { 50.0f, 0.0f, 0.0f }) < 0.01f,
+				"v5 4.5: among equal-priority sounds the nearest wins, not the newest");
+		}
+		{
+			// v5 8.2: continuous sound radii. The floor ring shows max(foot, heart) unclamped.
+			check(std::abs(HearingComponent::FootRadius(config.maxSpeed, config.maxSpeed, &config) - 408.0f) < 0.01f, "v5 8.2: foot radius is 408 cm at top speed");
+			check(std::abs(HearingComponent::FootRadius(config.maxSpeed * 0.5f, config.maxSpeed, &config) - (50.0f + 358.0f * 0.25f)) < 0.01f, "v5 8.2: foot radius follows Min + (Max - Min) * t^2");
+			check(HearingComponent::FootRadius(0.0f, config.maxSpeed, &config) == 0.0f, "v5 8.2: no foot sound when standing still");
+			HeartComponent loud;
+			loud.SetTuning(config);
+			loud.OnDetected();
+			check(std::abs(loud.GetSoundRadius() - 1500.0f) < 0.01f, "v5 8.2: heart radius is 1500 cm at 150 BPM (ring reaches 15 m)");
+			check(config.maxSpeed == 680.0f && config.walkToRunSpeed == 300.0f && config.runToSprintSpeed == 480.0f, "v5 8.1: max 680, Run from 300, Sprint from 480 cm/s");
+			// v5 8.3: at top speed the heart climbs 120 -> 150 over HeartSprintHoldTime (3 s).
+			HeartComponent runner;
+			runner.Restore({ config.heartRunPeak, 0.0f, 0.0f, 150.0f, false });
+			for (int frame = 0; frame < 120 * 2; ++frame) { runner.Step(config.maxSpeed, false, false, false, 100000.0f, 1.0f / 120.0f, config); }
+			check(runner.GetBPM() < config.heartMaximum - 5.0f, "v5 8.3: two seconds at top speed is not yet HeartMax");
+			for (int frame = 0; frame < 120 * 1 + 2; ++frame) { runner.Step(config.maxSpeed, false, false, false, 100000.0f, 1.0f / 120.0f, config); }
+			check(runner.GetBPM() >= config.heartMaximum - 0.01f, "v5 8.3: three seconds at top speed reaches HeartMax");
+			// v5 4.8: the first step after start/restart must use the lit foot.
+			PlayerMoveComponent first;
+			first.Reset({}, 1);
+			PrototypeCommand leftOnly; leftOnly.feet.push_back(0);
+			first.Step(leftOnly, 0.0f, 1.0f / 120.0f, config, space, false);
+			check(first.GetLastFoot() < 0 && !first.HasMistake() && first.GetNextFoot() == 1, "v5 4.8: the unlit first foot is ignored without a mistake");
+			PrototypeCommand rightOnly; rightOnly.feet.push_back(1);
+			first.Step(rightOnly, 0.0f, 1.0f / 120.0f, config, space, false);
+			check(first.GetLastFoot() == 1 && first.GetNextFoot() == 0, "v5 4.8: the lit first foot steps and the turn alternates after it");
+		}
+		{
+			HandInventoryComponent bag;
+			check(bag.Take(60000, 1) && bag.TakeCard(101) && bag.Get(1) == 60000 && bag.GetCard() == 101,
+				"v5 4.7: a card key sits in its own slot while the hand carries an item");
+			check(!bag.TakeCard(102) && bag.Contains(101) && !bag.Holds(101) && bag.Holds(60000),
+				"v5 4.7: one card slot; the card is owned but not held in the hand");
+			const auto saved = bag.Capture();
+			bag.ConsumeCard();
+			check(bag.GetCard() == 0 && bag.Get(1) == 60000, "v5 4.7: using the card removes only the card");
+			bag.Restore(saved);
+			check(bag.GetCard() == 101 && bag.Get(1) == 60000, "card slot survives checkpoints");
+		}
 		HeartComponent heart;
 		check(heart.GetSoundRadius() == 0.0f, "resting heart is inaudible");
 		heart.OnDetected();

@@ -1,7 +1,8 @@
 #include "PlayerMoveComponent.h"
 
-void PlayerMoveComponent::Reset(const Vector3& spawn)
+void PlayerMoveComponent::Reset(const Vector3& spawn, int firstFoot)
 {
+	requiredFirstFoot = firstFoot == 0 || firstFoot == 1 ? firstFoot : -1;
 	position = spawn;
 	velocity = {};
 	bodyYaw = actualSpeed = momentum = stateTime = 0.0f;
@@ -57,6 +58,9 @@ void PlayerMoveComponent::Step(const PrototypeCommand& command, float viewYaw, f
 		for (int foot : command.feet)
 		{
 			// 박자 콤보만 끊는다. 멈춰도 다음에 써야 할 발은 바뀌지 않는다.
+			// v5 4.8: the first step after start/restart is the one lit button. The other
+			// key does nothing (no stumble, no mistake sound) until that step is taken.
+			if (lastFoot < 0 && requiredFirstFoot >= 0 && foot != requiredFirstFoot) { continue; }
 			const bool freshRhythm = sinceFoot > config.rhythmWindow;
 			if (freshRhythm) { momentum = 0.0f; }
 			if (foot == lastFoot)
@@ -73,6 +77,7 @@ void PlayerMoveComponent::Step(const PrototypeCommand& command, float viewYaw, f
 			const float quality = lastFoot < 0 || freshRhythm ? 0.65f : std::clamp(config.fastInterval / (std::max)(sinceFoot, config.fastInterval), 0.2f, 1.0f);
 			momentum = std::clamp(momentum + config.fastInterval / config.accelerationTime * quality, 0.0f, 1.0f);
 			lastFoot = foot;
+			requiredFirstFoot = -1;
 			sinceFoot = 0.0f;
 			++stepCount;
 		}

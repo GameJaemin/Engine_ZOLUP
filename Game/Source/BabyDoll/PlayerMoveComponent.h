@@ -8,7 +8,14 @@
 class PlayerMoveComponent final : public Component
 {
 public:
-	void Reset(const Vector3& spawn);
+	/** firstFoot: v5 4.8 — at start/restart only that foot (0 = S left, 1 = . right) may take the first step; -1 = either. */
+	void Reset(const Vector3& spawn, int firstFoot = -1);
+	/** v5 4.8: start/restart — only this foot may take the first step (0 = S, 1 = .). */
+	void RequireFirstFoot(int foot) { lastFoot = -1; sinceFoot = 10.0f; requiredFirstFoot = foot == 0 || foot == 1 ? foot : -1; }
+	/** Off in automated test runs so scripted feet stay deterministic. */
+	inline static bool randomFirstFoot = true;
+	/** The foot the next step must use, or -1 when either works (first step with no rule). */
+	int GetNextFoot() const { return lastFoot >= 0 ? 1 - lastFoot : requiredFirstFoot; }
 	void Step(const PrototypeCommand& command, float viewYaw, float deltaTime, const PrototypeConfig& config, const GameplaySpace& space, bool freeMove);
 	void SetMode(PlayerMode newMode);
 	void Teleport(const Vector3& destination);
@@ -43,6 +50,7 @@ private:
 	float stepInterval = 0.6f;
 	float stateTime = 0.0f;
 	int lastFoot = -1;
+	int requiredFirstFoot = -1;
 	int stepCount = 0;
 	int mistakeCount = 0;
 	int mistakeFoot = -1;

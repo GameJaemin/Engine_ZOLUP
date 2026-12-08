@@ -40,6 +40,8 @@ class OrbitCameraComponent;
 class PoseAnimatorComponent;
 class RearCameraComponent;
 class ProximityLightComponent;
+struct ImDrawList;
+struct ImVec2;
 class CaughtCameraComponent;
 class PointLightComponent;
 class SpotLightComponent;
@@ -178,6 +180,10 @@ private:
 	enum class InteractionKind { None, Table, Traversal, Authored, BrassKey, SilverKey, Gate };
 	struct InteractionTarget { InteractionKind kind = InteractionKind::None; int index = -1; };
 	InteractionTarget SelectInteraction() const;
+	/** v5 4.8: 사용 반경 밖, interactShowRadius(400 cm) 안의 대상. 회색 비활성 안내에만 쓴다. */
+	InteractionTarget SelectInteractionPreview() const;
+	/** v5 4.8 고정 행동 이름(들기, 문 열기, 숨기 …). locked는 눌러도 동작하지 않는 잠긴 대상이다. */
+	std::string InteractionActionLabel(const InteractionTarget& target, bool& locked) const;
 	/** 엔진 위젯 상호작용 안내를 이번 프레임 상태에 맞춘다. Present 뒤에 호출한다. */
 	void UpdateInteractionPrompt();
 	void TeleportForTest(const Vector3& position);
@@ -272,6 +278,15 @@ private:
  // Presentation/practice only: deliberately excluded from checkpoints and LAN.
  bool scenarioHints = true, scenarioMoreControls = false;
  bool scenarioDeveloper = false, scenarioPracticeError = false;
+ // v5 4.11: Esc opens the menu while the game keeps running (local play only).
+ bool scenarioEscMenu = false;
+ // v5 4.12: a map / pamphlet / poster read that freezes the game while it is open.
+ bool ScenarioMapPaused() const;
+ void CloseScenarioRead();
+	/** v5 4.8 / 7.3: start and restart light one random foot for the first step. */
+	void ApplyFirstFootRule();
+	void DrawSoundDebug();
+	void DrawMistakeEdges();
  int scenarioPracticeLast = -1, scenarioPracticeSteps = 0;
  std::string scenarioGuideGoal;
  float scenarioGuideChanged = -100, scenarioLastMoved = 0; Vector3 scenarioGuidePosition;
@@ -281,6 +296,9 @@ private:
 	bool StepScenario(PrototypeCommand& command, float dt);
 	void ScenarioEvent(const std::string& event, const std::string& target = "");
 	bool ScenarioCondition(const std::string& expression) const;
+	void DrawRadioSubtitle(ImDrawList* draw, ImVec2 corner, ImVec2 size);
+	/** v5 5.5: true when a scenario event broke this light (lightsout|point|radius, or darken). */
+	bool ScenarioLightBroken(const Vector3& lamp) const;
 	bool ScenarioContains(const ContentItem& item, const Vector3& point) const;
 	ContentGameplayBinding* ScenarioBinding(const std::string& id);
 	bool UseScenarioInteraction(ContentGameplayBinding& binding);
@@ -289,7 +307,8 @@ private:
 	// Where Stitch restarts after a death: kept, unless he would be within reach
 	// of the respawn; then the farthest clear patrol point / chapter start.
 	Vector3 SafeScenarioRestart(const Vector3& monsterPosition, const Vector3& playerPosition) const;
-	bool DropScenarioItem();
+	/** activate=false: v5 4.4 table exception — the item is dropped in front of the table and a lure stays off. */
+	bool DropScenarioItem(bool activate = true);
 	void ScenarioBreak(const std::string& id);
 	void RefreshScenarioVisuals();
 	void DrawScenario();
@@ -303,12 +322,24 @@ private:
 	void SaveV4Checkpoint();
 	void RestoreV4Checkpoint();
 	void DrawV4Settings();
-	InteractionTarget SelectV4Interaction() const;
+	InteractionTarget SelectV4Interaction(float previewRange = 0) const;
 	BabyDollAudioSystem gameAudio;
 	BabyDollAudio audio;
 	std::unique_ptr<CheckpointWriter> checkpointWriter;
 	PrototypeInputAdapter inputAdapter;
 	InteractionPromptUi interactionPrompt;
+	InteractionTarget promptActiveTarget;
+	float promptPopStart = -100;
+	// v5 4.14: input lock while Wake_Up plays (simulation time).
+	float wakeLockRemaining = 0;
+	// v5 4.14: after a death, sitting at the checkpoint until any key.
+	bool respawnWaiting = false;
+	// v5 5.5: seconds since each scenario-broken light began to fail (-1 = intact).
+	std::vector<float> lampBrokenTime;
+	/** v5 4.14: the start screen (first menu before Start) is showing. */
+	bool StartScreenOpen() const;
+	/** A saved run for this map exists on disk (start screen Continue). */
+	bool HasSavedRun() const;
 	GameplaySpace space;
 	PhysicsProps physicsProps;
 	std::shared_ptr<const Model> boxModel;
@@ -348,7 +379,6 @@ private:
 	// A crawl passage used this tick (instant pass-through), for scenario stage checks.
 	bool passageUsed = false;
 	// Largest drawn noise ring (cm), from the map's SoundRingAppearanceComponent.
-	float soundRingMaxRadius = 600.0f;
 	// Inventory images that failed to load (not retried every frame).
 	std::set<std::string> missingInventoryIcons;
 	TraversalComponent* traversal = nullptr;
@@ -418,6 +448,13 @@ private:
 	bool captured = false;
 	bool justCaptured = false;
 	bool freeMove = false;
+	float footClipRate = 1.0f;
+	// v5 7.2·7.3 crawl/hide clips: Crawl_Enter before Hide_Idle / Crawl_Loop, Crawl_Exit after.
+	float crawlEnterRemaining = 0.0f, crawlExitRemaining = 0.0f;
+	bool wasLowPose = false, wasCrawlPassage = false;
+	// v5 4.2: a broken table pushes the player out (Hide_PushOut, 1.5 s); a normal exit is HideExitTime.
+	bool exitPushOut = false;
+	float exitDuration = 1.0f;
 	bool soloControls = false;
 	bool previewRear = false;
 	bool lightsEnabled = true;

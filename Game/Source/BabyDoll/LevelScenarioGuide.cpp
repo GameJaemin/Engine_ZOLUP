@@ -3,6 +3,8 @@
 #define NOMINMAX
 #endif
 #include "BabyDollApplication.h"
+#include "Paths.h"
+#include <filesystem>
 #include "GameRig.h"
 #include "ObjectSoundAuthoring.h"
 #include "ScenarioPerformance.h"
@@ -413,7 +415,7 @@ auto BabyDollApplication::CurrentScenarioGoal() -> ScenarioPresentation::Goal {
   if (s.chapter == 2) {
     std::string held;
     for (auto &b : contentScene->gameplay)
-      if (b.acquired && inventory->Contains(b.item.keyID)) {
+      if (b.acquired && inventory->Holds(b.item.keyID)) {
         held = b.item.role;
         break;
       }
@@ -658,7 +660,7 @@ auto BabyDollApplication::DrawScenarioGuideControls() -> void {
     for (int n = 0; n < 4; ++n) {
       const float x = p.x + 14 + n * step;
       const auto color =
-          n % 2 ? IM_COL32(103, 213, 207, 255) : IM_COL32(244, 123, 166, 255);
+          n % 2 ? IM_COL32(244, 123, 166, 255) : IM_COL32(103, 213, 207, 255);
       if (n == beat)
         d->AddRectFilled({x - 12, p.y - 2}, {x + 37, p.y + 30},
                          IM_COL32(41, 73, 83, 255), 6);
@@ -708,12 +710,19 @@ auto BabyDollApplication::DrawScenarioMenu() -> void {
   const bool fresh = s.time < .1f;
   // The normal local menu owns its pause. Online uses its existing host/guest
   // panel.
-  if (!OnlineActive())
+  // v5 4.11: the in-play Esc menu leaves the game running and says so.
+  const bool running = scenarioEscMenu && !fresh &&
+                       progress.stage != EscapeStage::Cleared;
+  if (!OnlineActive() && !running)
     paused = true;
   ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {8, 9});
-  ScenarioGuide::Row(progress.stage == EscapeStage::Cleared ? Clear
-                     : fresh                                ? Welcome
-                                                            : Paused);
+  if (running)
+    ImGui::TextColored({1.f, .45f, .4f, 1.f}, "%s",
+                       "일시정지되지 않음 - 게임이 계속 진행 중");
+  else
+    ScenarioGuide::Row(progress.stage == EscapeStage::Cleared ? Clear
+                       : fresh                                ? Welcome
+                                                              : Paused);
   if (progress.stage == EscapeStage::Cleared) {
     ImGui::Text("%02d:%02d  |  Caught: %d", int(clearTime) / 60,
                 int(clearTime) % 60, deaths);
@@ -741,9 +750,35 @@ auto BabyDollApplication::DrawScenarioMenu() -> void {
     }
   }
   if (fresh) {
+    // v5 4.14 start screen: title, then Continue (only with a save on disk),
+    // Start, Settings and Quit. The doll sits (Wake_Sit) until Start; Wake_Up
+    // then plays with movement locked (wakeInputLock).
+    ImGui::PushFont(ImGui::GetFont(), 44.f);
+    ImGui::TextColored({.97f, .79f, .37f, 1.f}, "BABY DOLL");
+    ImGui::PopFont();
+    const auto wake = [&] {
+      playerWakeRemaining = playerAnimator && playerCharacter.clips.contains("wake")
+                                ? playerAnimator->GetClipDuration(playerCharacter.Clip("wake"))
+                                : 0.0f;
+      wakeLockRemaining = playerWakeRemaining;
+      // Turn the camera from the doll's face back behind it.
+      orbit->Reset(player->GetPosition() + Vector3{0.0f, config.cameraAimHeight, 0.0f},
+                   player->GetYaw(), config);
+    };
+    if (HasSavedRun() && ScenarioGuide::Button(Continue, true)) {
+      if (LoadCheckpoint()) {
+        ResumeScenarioGuide();
+        wake();
+      } else {
+        toast = "저장된 진행을 불러오지 못했다";
+        toastTime = 3;
+      }
+    }
     DrawScenarioGuideControls();
-    if (ScenarioGuide::Button(Start, true))
+    if (ScenarioGuide::Button(Start, true)) {
       ResumeScenarioGuide();
+      wake();
+    }
   }
   ImGui::Separator();
   auto g = CurrentScenarioGoal();
@@ -761,7 +796,20 @@ auto BabyDollApplication::DrawScenarioMenu() -> void {
   ScenarioGuide::Row(Help);
   if (ScenarioGuide::Button(Settings))
     scenarioDeveloper = true;
+  if (fresh && engine && ImGui::Button("끝내기", {160, 0}))
+    engine->RequestExit();
   ImGui::PopStyleVar();
+}
+
+bool BabyDollApplication::StartScreenOpen() const {
+  return levelScenario && levelScenario->time < .1f && paused &&
+         progress.stage != EscapeStage::Cleared;
+}
+
+bool BabyDollApplication::HasSavedRun() const {
+  std::filesystem::path path;
+  return contentScene && Paths::GetAbsolutePath(CheckpointPath(), path) &&
+         std::filesystem::exists(path);
 }
 
 auto BabyDollApplication::DrawScenarioGuide(int hint, bool single) -> void {

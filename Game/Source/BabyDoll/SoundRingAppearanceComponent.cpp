@@ -23,12 +23,5 @@ bool RegisterSoundRingAppearanceComponent(ComponentTypeRegistry& registry)
 				if (!unit(value)) { return false; }
 				c.opacity = value;
 				return true;
-			}, { .displayName = "링 불투명도 (Play 시 적용)", .dragSpeed = 0.01f, .minValue = 0, .maxValue = 1 })
-		&& registry.AddField<C>("maxRadius", [](const C& c) { return c.maxRadius; },
-			[](C& c, float value)
-			{
-				if (!std::isfinite(value) || value < 10.0f || value > 10000.0f) { return false; }
-				c.maxRadius = value;
-				return true;
-			}, { .displayName = "링 최대 표시 반경 cm (적이 듣는 반경은 그대로)", .dragSpeed = 5.0f, .minValue = 10, .maxValue = 10000 });
+			}, { .displayName = "링 불투명도 (Play 시 적용)", .dragSpeed = 0.01f, .minValue = 0, .maxValue = 1 });
 }

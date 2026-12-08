@@ -30,6 +30,7 @@ struct BabyDollSoundCue
 	float pitchMax = 1.0f;
 	float minDistanceCm = 100.0f;
 	float maxDistanceCm = 0.0f;
+	float minGain = 0.0f;
 	float heightCm = 0.0f;
 	bool spatial = true;
 	bool followsMonster = false;

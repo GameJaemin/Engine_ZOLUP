@@ -97,6 +97,8 @@ struct ContentItem
 	Vector3 color{1.0f, 0.93f, 0.82f};
 	Vector3 halfExtents{50.0f, 50.0f, 50.0f};
 	Vector3 respawnOffset;
+	// Checkpoint: respawn facing yaw in degrees (v5 4.14 / 8.7 SpawnFacing). -1 = the object's rotation.
+	float spawnFacing = -1.0f;
 	float groundRise = 0.0f;
 	float intensity = 1.0f, range = 600.0f, cone = 30.0f;
 	float volume = 0.5f, minDistance = 100.0f, maxDistance = 1200.0f;

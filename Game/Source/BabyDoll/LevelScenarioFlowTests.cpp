@@ -360,8 +360,20 @@ auto LevelScenarioFlowTests::Tick(BabyDollApplication &a) -> void {
       if (!a.inventory->Get(1))
         complete = true;
       else if (!pressed) {
+        // A lure doll walks forward (v5 4.7.2). In the warehouse, face away
+        // from the escape passage so the doll pulls Stitch into the
+        // warehouse rather than along the player's route to the panel.
+        float awayYaw = 0.f;
+        if (action.id == "warehouse chick")
+          if (auto *passage = s.Find("L2:datzrwb2mqkru")) {
+            const auto away = a.player->GetPosition() - passage->transform.position;
+            awayYaw = std::atan2(away.x, away.z) * 57.2957795f;
+          }
         for (int n = 0; n < 12; ++n) {
-          a.orbit->ApplyRemoteLook(action.id == "staff chick" ? 90.f : n * 30.f,
+          const float sweep = (n % 2 ? -1.f : 1.f) * float((n + 1) / 2) * 30.f;
+          a.orbit->ApplyRemoteLook(action.id == "staff chick" ? 90.f
+                                   : action.id == "warehouse chick" ? awayYaw + sweep
+                                                                    : n * 30.f,
                                    65);
           a.Present(1);
           if (a.SelectInteraction().kind ==

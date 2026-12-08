@@ -35,10 +35,11 @@ void HeartComponent::Step(float speed, bool hidden, bool chasing, bool suspiciou
 	if (hidden) { bpm = (std::max)(config.heartRest, bpm - config.heartHideDrop * deltaTime); return; }
 	const float target = config.heartRest + (config.heartRunPeak-config.heartRest) * std::clamp(speed / config.maxSpeed, 0.0f, 1.0f);
 	float rise = speed > 1.0f && bpm < target ? (config.heartRunPeak-config.heartRest) / config.accelerationTime : 0.0f;
-	if (speed >= config.maxSpeed * 0.95f)
+	// v5 8.3: at TopSpeedRatio × max speed the heart climbs HeartRunPeak → HeartMax over HeartSprintHoldTime.
+	if (speed >= config.maxSpeed * config.topSpeedRatio)
 	{
 		sprintTime += deltaTime;
-		if (bpm >= config.heartRunPeak) { rise = (std::max)(rise, (config.heartMaximum-config.heartRunPeak)/3.0f); }
+		if (bpm >= config.heartRunPeak) { rise = (std::max)(rise, (config.heartMaximum-config.heartRunPeak)/config.heartSprintHoldTime); }
 	}
 	else { sprintTime = 0.0f; }
 	if (monsterDistance < config.heartFearRadius) { rise = (std::max)(rise, config.heartFearRise * (1.0f - monsterDistance / config.heartFearRadius)); }

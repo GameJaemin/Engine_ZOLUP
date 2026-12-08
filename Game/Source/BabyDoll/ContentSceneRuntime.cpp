@@ -1373,7 +1373,8 @@ void BabyDollApplication::CheckContentCheckpoints()
 		SaveCheckpoint(false);
 		checkpoint.playerPosition = respawn;
 		checkpoint.checkpointID = i.id;
-		checkpoint.facingYaw = i.transform.rotation.ToEulerAngles().yaw;
+		// v5 4.14·8.7: SpawnFacing decides the respawn view; -1 keeps the object's rotation.
+		checkpoint.facingYaw = i.spawnFacing >= 0.0f ? i.spawnFacing : i.transform.rotation.ToEulerAngles().yaw;
 		// SaveCheckpoint captures progress first; write the authored respawn rather than the trigger entry position.
 		checkpoint.contentRevision = ContentFingerprint(contentScene->document);
 		std::filesystem::path path;
@@ -1648,7 +1649,25 @@ bool BabyDollApplication::UseContentGameplay(int hand, int selectedIndex)
 		engine->SetCursorVisible(true);
 		return true;
 	}
-	if (selected->item.behavior == ContentBehavior::Key || selected->item.behavior == ContentBehavior::Lure)
+	// v5 4.7: a key that opens a door is a card key. It goes straight to the
+	// card slot, apart from the hand, and is used up on that door.
+	const auto opensDoor = [&](int keyID)
+	{
+		for (const auto& b : contentScene->gameplay)
+			if (b.door && b.door->keyID == keyID) { return true; }
+		return false;
+	};
+	if (selected->item.behavior == ContentBehavior::Key && opensDoor(selected->item.keyID))
+	{
+		if (inventory->TakeCard(selected->item.keyID))
+		{
+			selected->acquired = true;
+			if(levelScenario)ScenarioEvent("pickup",selected->item.designID);
+			toast = "카드키를 얻었다: " + selected->item.name;
+		}
+		else { toast = "카드키는 하나만 가질 수 있다."; }
+	}
+	else if (selected->item.behavior == ContentBehavior::Key || selected->item.behavior == ContentBehavior::Lure)
 	{
 		if (inventory->Take(selected->item.keyID, hand))
 		{
@@ -1664,9 +1683,10 @@ bool BabyDollApplication::UseContentGameplay(int hand, int selectedIndex)
 	else
 	{
 		const bool wasLocked = selected->door->state.locked;
-		if (selected->door->Use(inventory->Get(hand)))
+		const bool cardFits = inventory->GetCard() > 0 && inventory->GetCard() == selected->door->keyID;
+		if (selected->door->Use(cardFits ? inventory->GetCard() : inventory->Get(hand)))
 		{
-			if (wasLocked && selected->door->keyID > 0) { inventory->Consume(); }
+			if (wasLocked && selected->door->keyID > 0) { if (cardFits) { inventory->ConsumeCard(); } else { inventory->Consume(); } }
 			const bool opened = selected->door->state.targetOpen;
 			objectSounds->Trigger(selected->item.id, "door", opened ? "Open" : "Close", selected->item.transform.position);
 			toast = opened ? "Door opened." : "Door closed.";
@@ -1682,7 +1702,7 @@ bool BabyDollApplication::ReleaseLure()
 	if (!contentScene) { return false; }
 	for (auto& binding : contentScene->gameplay)
 	{
-		if (binding.item.behavior != ContentBehavior::Lure || !binding.acquired || !inventory->Contains(binding.item.keyID)) { continue; }
+		if (binding.item.behavior != ContentBehavior::Lure || !binding.acquired || !inventory->Holds(binding.item.keyID)) { continue; }
 		inventory->Consume();
 		binding.lurePosition = player->GetPosition();
 		binding.lureDirection = PrototypeMath::Direction(orbit->GetYaw());
@@ -1737,7 +1757,7 @@ void BabyDollApplication::StepContentGameplay(float dt)
 			binding.lurePosition = space.Move(binding.lurePosition,
 				binding.lureDirection * ((levelScenario && binding.item.role == "radio") ? 0.0f : config.lureDistance * step / config.lureDuration), 15.0f, 25.0f);
 			transform.position = binding.lurePosition + Vector3{0, 20, 0};
-			if (config.v4Rules || levelScenario) { binding.item.transform.position = transform.position; if (binding.lureRemaining <= 0) { binding.acquired = false; if(levelScenario)binding.destroyed=true; } }
+			if (config.v4Rules || levelScenario) { binding.item.transform.position = transform.position; if (binding.lureRemaining <= 0) { binding.acquired = false; } } // v5 4.7.2: a finished, unbroken lure can be picked up and used again
 			if (step > 0.0f && !levelScenario)
 			{
 				const auto sound = GetContentSoundEvent(item.behavior);

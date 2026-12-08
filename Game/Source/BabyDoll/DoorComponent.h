@@ -1,6 +1,7 @@
 #pragma once
 #include "Component/Component.h"
 #include "PrototypeTypes.h"
+#include <string_view>
 
 struct DoorState
 {
@@ -9,7 +10,7 @@ struct DoorState
 	float opening = 0.0f;
 };
 
-/** 잠금/개폐 시간만 소유한다. 충돌과 메시 반영은 조립 계층의 책임이다. */
+/** 잠금/개폐/두드림/파괴 상태를 소유한다. 충돌과 메시 반영은 조립 계층의 책임이다. */
 class DoorComponent final : public Component
 {
 public:

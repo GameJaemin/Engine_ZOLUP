@@ -33,6 +33,20 @@ public:
 	std::optional<SoundStimulus> Hear(const Vector3& listener, int floor = 0) const;
 	void SetV4Space(const GameplaySpace* value) { soundSpace = value; }
 	static int Rank(const SoundStimulus& value, bool v4) { return v4 && value.kind == SoundKind::Forced ? 3 : v4 && value.kind == SoundKind::Lure ? 2 : value.player ? 1 : 0; }
+	/** v5 4.5: rank (lure/radio > player > object), then the data Priority, then the sound nearest the listener;
+	 *  the newer sound only breaks an exact distance tie. True when candidate should replace current. */
+	static bool Prefer(const SoundStimulus& candidate, const SoundStimulus& current, const Vector3& listener, bool v4)
+	{
+		const int a = Rank(candidate, v4), b = Rank(current, v4);
+		if (a != b) { return a > b; }
+		if (candidate.priority != current.priority) { return candidate.priority > current.priority; }
+		// Player sounds all come from the one player: the newest position is the true one.
+		if (candidate.player && current.player) { return candidate.sequence > current.sequence; }
+		const float candidateDistance = PrototypeMath::Distance(listener, candidate.position);
+		const float currentDistance = PrototypeMath::Distance(listener, current.position);
+		if (std::abs(candidateDistance - currentDistance) > 0.5f) { return candidateDistance < currentDistance; }
+		return candidate.sequence > current.sequence;
+	}
 	static float FootRadius(float speed, float maximumSpeed, const PrototypeConfig* tuning=nullptr);
 	std::uint64_t GetSequence() const { return sequence; }
 	void RestoreSequence(std::uint64_t value) { sequence=value; stimuli.clear(); }

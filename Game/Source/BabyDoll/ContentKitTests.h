@@ -32,8 +32,9 @@
 // The reusable content kit: prefabs under Game/Content/Prefabs/Kit.
 //  --export-content-prefabs  writes the kit from Map_Prototype (actors, features).
 //  --component-map-test      builds a new map only from kit prefabs and content
-//                            components, plays it, and checks that Play creates
-//                            nothing and the features work.
+//                            components, plays it, and checks that only the
+//                            configured character visual/anchor is generated
+//                            and the placed features work.
 struct ContentKitTests final : IApplication {
   static constexpr const char *Folder = "Game/Content/Prefabs/Kit/";
   // --play-map-test=<map>: open any map instead of Map_Overview and walk.

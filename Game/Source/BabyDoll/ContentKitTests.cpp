@@ -1039,18 +1039,24 @@ auto ContentKitTests::OnUpdate(const InputState &, float) -> void {
       return;
     }
     auto &a = *PrototypeMap::active->GetSession();
+    auto *authoredModel = a.playerCharacter.IsCustom()
+                              ? GameRig::FindPart(a.playerVisual, "Authored Player model")
+                              : nullptr;
+    if (a.playerCharacter.IsCustom())
+      Check(authoredModel && a.playerHandAnchor && a.playerHandAnchor->GetParent() == a.playerObject,
+            "configured player model and hand anchor are bound to the placed player");
     int created = 0;
     for (const auto &o : play->GetWorld()->GetGameObjects())
       if (!o->IsPendingDestroy() && !authored.contains(o->GetObjectID())) {
-        bool character = false; // the Player Start's chosen model is expected
+        bool character = o.get() == a.playerHandAnchor;
         for (auto *n = o.get(); n && !character; n = n->GetParent())
-          character = n->GetName() == "Player Start character";
+          character = n == authoredModel || n->GetName() == "Player Start character";
         if (character)
           continue;
         ++created;
         std::printf("  created at Play: %s\n", o->GetName().c_str());
       }
-    Check(created == 0, "kit map: Play creates no objects (actors come from the BabyDoll Game prefab)");
+    Check(created == 0, "kit map: Play creates only configured character visuals and hand anchor (gameplay actors are placed)");
     const auto p = a.player->GetPosition();
     Check(std::abs(p.x - startPosition.x) < 1 && std::abs(p.z - startPosition.z) < 1, "player begins where the Player prefab was placed");
     Check(a.monsterPlaced, "Stitch is active from the placed Enemy Start");
@@ -1144,6 +1150,7 @@ auto ContentKitTests::OnUpdate(const InputState &, float) -> void {
         const Vector3 stand = entries[d].position;
         a.TeleportForTest(stand);
         a.orbit->Reset(stand + Vector3{0, a.config.cameraAimHeight, 0}, yawTo(stand, table->center), a.config);
+        a.Present(0); // Selection reads the rendered camera's direction.
         const auto target = a.SelectInteraction();
         std::printf("  hide side %d: stand %.0f/%.0f safe %d allowed-by-rule %d, target kind %d index %d\n", d,
                     stand.x, stand.z, int(entries[d].safe), int(table->AllowsEntryFrom(stand)), int(target.kind),
@@ -1188,6 +1195,26 @@ auto ContentKitTests::OnUpdate(const InputState &, float) -> void {
       }
       a.player->SetMode(PlayerMode::Moving);
       a.occupiedTable = -1;
+      if (a.levelScenario) {
+        // v5 4.2·7.3: a broken table rolls the player 0.7 m (HidePushOut).
+        a.TeleportForTest(entries[0].position);
+        const float yaw = yawTo(entries[0].position, table->center);
+        a.orbit->Reset(entries[0].position + Vector3{0, a.config.cameraAimHeight, 0}, yaw, a.config);
+        a.Interact(tableSpot->table);
+        auto &block = a.space.obstacles[table->obstacleIndex];
+        const bool was = block.enabled;
+        block.enabled = false; // the broken table no longer blocks
+        a.LeaveTable(true);
+        block.enabled = was;
+        Vector3 rolled = a.exitDestination - a.exitStart;
+        rolled.y = 0;
+        std::printf("  broken table push-out %.1f cm\n", rolled.Length());
+        Check(a.exitPushOut &&
+                  std::abs(rolled.Length() - a.levelScenario->Tune("hidePushOutDistance", 70)) < 1,
+              "Table Hiding Spot: a broken table rolls the player out 0.7 m");
+        a.player->SetMode(PlayerMode::Moving);
+        a.occupiedTable = -1;
+      }
     }
     // The switch opens the door in its own set, and no other door.
     auto *pairDoor = binding(variantPieces.at(4));
@@ -1280,12 +1307,19 @@ auto ContentKitTests::OnUpdate(const InputState &, float) -> void {
     auto *boardBinding = binding(variantAll.at(23).front());
     Check(boardBinding && boardBinding->item.behavior == ContentBehavior::CymbalToy, "Squeaky Board makes noise");
     // Walking into the checkpoint saves the floor point under it.
+    // v5 4.14 SpawnFacing: the authored facing wins over the object rotation.
+    if (const auto *pre = itemOf(checkpointPiece))
+      for (auto &item : a.contentScene->document.items)
+        if (item.id == pre->id)
+          item.spawnFacing = 135;
     a.player->Teleport(CheckpointSpot);
     a.CheckContentCheckpoints();
     const auto *save = itemOf(checkpointPiece);
     Check(save && a.contentScene->activatedCheckpoints.contains(save->id) &&
               PrototypeMath::Distance(a.checkpoint.playerPosition, CheckpointSpot) < 1,
           "Checkpoint saves when the player walks in, respawning on its floor point");
+    Check(std::abs(a.checkpoint.facingYaw - 135) < .01f,
+          "Checkpoint respawn faces its SpawnFacing yaw");
     // ---- Phase 3.
     auto &s = *a.levelScenario;
     const auto tick = [&](float seconds) {
@@ -1364,7 +1398,7 @@ auto ContentKitTests::OnUpdate(const InputState &, float) -> void {
     use(belt);
     Check(s.ride == 3, "Conveyor: using it boards at its near end");
     tick(belt->item.mechanismSeconds + .2f);
-    std::printf("  conveyor: ride %d at (%.0f %.0f %.0f) drop-off (%.0f %.0f %.0f)\n", s.ride, a.player->GetPosition().x,
+    std::printf("  conveyor: ride %.1f at (%.0f %.0f %.0f) drop-off (%.0f %.0f %.0f)\n", s.ride, a.player->GetPosition().x,
                 a.player->GetPosition().y, a.player->GetPosition().z, dropAt.x, dropAt.y, dropAt.z);
     Check(s.ride == 0 && s.Flag(belt->item.designID + ".done") &&
               PrototypeMath::Distance(a.player->GetPosition(), dropAt) < 1,
@@ -1430,7 +1464,8 @@ auto ContentKitTests::OnUpdate(const InputState &, float) -> void {
       const auto eye = a.camera->GetGameObject()->GetComponent<TransformComponent>()->GetWorldTransform().position;
       std::printf("  camera against the wall: %.0f cm behind, character hidden %d\n", against.z - eye.z,
                   int(a.characterHiddenByCamera));
-      Check(a.characterHiddenByCamera, "camera pressed into the character hides it");
+      Check(a.playerAnimator ? !a.characterHiddenByCamera : a.characterHiddenByCamera,
+            "near-camera hiding applies to the voxel doll; animated characters retain current visibility");
       a.player->Teleport({a.player->GetPosition().x, 0, a.player->GetPosition().z + 600});
       a.previousPlayerPosition = a.player->GetPosition();
       a.orbit->Reset(a.player->GetPosition() + Vector3{0, a.config.cameraAimHeight, 0}, 0, a.config);
