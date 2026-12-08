@@ -644,4 +644,8 @@
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioGuideTests.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioPresentation.cpp" />
   </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\PrototypeMapRegistration.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\ContentFieldViews.cpp" />
+  </ItemGroup>
 </Project>

@@ -118,6 +118,8 @@ MSBuild가 자동으로 읽는 [Directory.Build.props](../Directory.Build.props)
 
 Release는 `/GL` 및 LTCG 최적화를 사용합니다. C++ 컴파일 단위를 분리해도 링크 최적화 시간은 남으므로, 전체 빌드와 증분 빌드 시간을 따로 비교합니다.
 
+`PrototypeMapComponent.cpp`는 Play 실행을, `PrototypeMapRegistration.cpp`는 타입·속성 등록을 담당합니다. `ContentFieldViews.cpp`는 콘텐츠 타입별 속성 표시를 값 타입별로 한 번씩 컴파일합니다. 새 필드는 기존 `ContentFieldViews::Expose`로 등록하고, 새로운 값 타입을 도입할 때만 `ContentFieldViews.h`의 지원 타입 검사와 cpp의 명시적 인스턴스를 함께 추가합니다. 필드 이름, 표시 프로필과 저장·검증 규칙은 이 경계에서도 유지합니다.
+
 프로젝트는 `PreferredToolArchitecture=x64`로 64비트 MSVC 도구를 사용합니다. 32비트 도구에서 큰 최적화 단위 때문에 증분 LTCG를 포기하는 제한을 피하기 위한 설정이며, 대상 플랫폼과 Release 최적화 수준은 유지합니다.
 
 ## 설정 확인
