@@ -296,9 +296,14 @@ private:
 	bool StepScenario(PrototypeCommand& command, float dt);
 	void ScenarioEvent(const std::string& event, const std::string& target = "");
 	bool ScenarioCondition(const std::string& expression) const;
+	void StepCardDoorWait(float deltaTime);
+	void StartScenarioKnock(const ContentItem& item, bool trapped = false);
+	// v5 5.1.3: knocks that break this door (GameRules normal/reinforcedDoorBreakCount).
+	int ScenarioDoorBreakKnocks(const DoorComponent& door) const;
 	void DrawRadioSubtitle(ImDrawList* draw, ImVec2 corner, ImVec2 size);
 	/** v5 5.5: true when a scenario event broke this light (lightsout|point|radius, or darken). */
 	bool ScenarioLightBroken(const Vector3& lamp) const;
+	void ChaseAfterKnock();
 	bool ScenarioContains(const ContentItem& item, const Vector3& point) const;
 	ContentGameplayBinding* ScenarioBinding(const std::string& id);
 	bool UseScenarioInteraction(ContentGameplayBinding& binding);

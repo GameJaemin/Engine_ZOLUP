@@ -791,13 +791,20 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
     tick(.1f);
     Check(s.fired.contains("TRG01_07") && !s.fired.contains("TRG01_06"),
           "toilet close branches exclusively during pursuit");
-    tick(9.7f);
-    Check(!door->door->state.targetOpen, "toilet stays shut before ten knocks");
+    // v5 5.1.3 (2008): the toilet door is a normal door: the 1st knock holds,
+    // the 2nd (doorKnockInterval later) breaks it.
+    tick(1.7f);
+    Check(!door->door->state.targetOpen && door->door->state.knocks == 1,
+          "toilet stays shut after the first knock");
     tick(.3f);
-    Check(door->door->state.targetOpen, "tenth knock opens the toilet door");
+    Check(door->door->state.broken && door->destroyed,
+          "second knock breaks the toilet door");
     s.knockID.clear();
     s.flags["chase"] = false;
     a.brain->ChangeState(StitchState::Patrol);
+    // Rebuild the door for the next branch.
+    door->destroyed = false;
+    s.flags.erase("broken:toilet.m");
     door->door->Restore({false, true, 1});
     a.StepContentGameplay(0);
     a.UseScenarioInteraction(*door);
@@ -808,6 +815,414 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
     Check(a.brain->GetAction() == StitchAction::Roaring,
           "lost-pursuit branch presents the roar before patrol");
     tick(a.config.roarTime + .2f);
+    {
+      // v5 5.1.3 (2008): the 1F staff passage card door is a keycard door.
+      // Until the player unlocks it with the card it holds Stitch even in
+      // pursuit (he waits in front of it, then patrols); once unlocked he
+      // breaks it on the 10th knock.
+      auto *card = a.ScenarioBinding("stairs.door");
+      Check(card && card->door && card->door->kind == DoorKind::Keycard &&
+                !card->item.monsterCannotOpen &&
+                a.ScenarioBinding("staff.door") &&
+                a.ScenarioBinding("staff.door")->door->kind == DoorKind::Keycard,
+            "1F staff passage and staff room doors are keycard doors in map data");
+      if (card && card->door) {
+        const auto saved = card->door->state;
+        const bool scripted = s.scriptMonster;
+        s.scriptMonster = false;
+        card->door->Restore({true, false, 0});
+        const auto &i = card->item;
+        const bool thinX = i.halfExtents.x < i.halfExtents.z;
+        const float half = thinX ? i.halfExtents.x : i.halfExtents.z;
+        const auto side = [&](float d) {
+          Vector3 local{};
+          (thinX ? local.x : local.z) = d;
+          auto w = i.transform.ToMatrix().TransformPoint(local);
+          w.y = i.transform.position.y;
+          return w;
+        };
+        a.player->Teleport(side(-(half + 150)));
+        a.brain->Reset(side(half + a.config.monsterRadius + 20));
+        a.brain->ChangeState(StitchState::Chase);
+        s.flags["chase"] = true;
+        Check(!a.UseScenarioDoor(*card, 1.f / 120) && !card->door->state.targetOpen,
+              "chasing Stitch cannot open the card door");
+        tick(1.f);
+        Check(!card->door->state.targetOpen && s.doorWaitID == "stairs.door" &&
+                  a.brain->GetState() == StitchState::Chase && !a.deaths,
+              "Stitch waits in front of the shut card door");
+        tick(s.Tune("cardDoorWaitSeconds", 3));
+        Check(!card->door->state.targetOpen &&
+                  a.brain->GetState() == StitchState::Patrol &&
+                  !s.Flag("chase") && s.doorWaitID.empty(),
+              "after the wait he gives up the pursuit and returns to patrol");
+        {
+          // v5 4.8: beyond the use radius but inside interactShowRadius the
+          // prompt is a grey preview; a locked door without its card is grey
+          // too, with the card it reads "카드키 사용".
+          card->door->Restore({true, false, 0}); // locked, shut
+          s.flags["card1"] = false;
+          // A free standing spot with a clear view of the door, beyond its use
+          // radius but inside the show radius.
+          const float floorY = i.transform.position.y - i.halfExtents.y;
+          bool spotFound = false;
+          for (float d = i.interactionRadius + 30.f;
+               d < s.Tune("interactShowRadius", 400) - 20.f && !spotFound; d += 15.f)
+            for (int k = 0; k < 24 && !spotFound; ++k) {
+              const auto ip = ContentInteractionPoint(*card, a.player->GetPosition());
+              Vector3 spot{ip.x + std::sin(k * .2618f) * d, floorY,
+                           ip.z + std::cos(k * .2618f) * d};
+              if (!a.space.IsFree(spot, a.config.playerRadius, a.config.playerHeight))
+                continue;
+              const auto at = ContentInteractionPoint(*card, spot);
+              if (Vector3{at.x - spot.x, 0, at.z - spot.z}.Length() <= i.interactionRadius + 10.f)
+                continue;
+              if (!InteractionAssist::Score(a.space, spot, at - spot, at,
+                                            s.Tune("interactShowRadius", 400), 45, card->obstacle))
+                continue;
+              a.player->Teleport(spot);
+              spotFound = true;
+            }
+          Check(spotFound, "test spot with a clear view of the card door exists");
+          const auto d = ContentInteractionPoint(*card, a.player->GetPosition()) - a.player->GetPosition();
+          a.orbit->ApplyRemoteLook(std::atan2(d.x, d.z) * 57.2957795f, 12);
+          a.Present(1.f / 60);
+          const auto preview = a.SelectInteractionPreview();
+          Check(a.SelectInteraction().kind ==
+                        BabyDollApplication::InteractionKind::None &&
+                    preview.kind == BabyDollApplication::InteractionKind::Authored &&
+                    &a.contentScene->gameplay[preview.index] == card,
+                "door just outside the use radius shows only as a grey preview");
+          bool locked = false;
+          Check(a.InteractionActionLabel(preview, locked) == "문 열기 (잠김)" && locked,
+                "locked card door without the card is a grey, inert prompt");
+          s.flags["card1"] = true;
+          Check(a.InteractionActionLabel(preview, locked) == "카드키 사용" && !locked,
+                "with the card the prompt names the card action");
+          s.flags["card1"] = false;
+          const auto lureIt = std::find_if(
+              a.contentScene->gameplay.begin(), a.contentScene->gameplay.end(),
+              [](auto &g) { return g.item.behavior == ContentBehavior::Lure; });
+          if (lureIt != a.contentScene->gameplay.end()) {
+            BabyDollApplication::InteractionTarget lure{
+                BabyDollApplication::InteractionKind::Authored,
+                int(lureIt - a.contentScene->gameplay.begin())};
+            Check(a.InteractionActionLabel(lure, locked) == "들기" && !locked,
+                  "lure prompt uses the fixed action name");
+          }
+          Check(a.InteractionActionLabel({BabyDollApplication::InteractionKind::Traversal, 0}, locked) ==
+                        "통로 들어가기" &&
+                    a.InteractionActionLabel({BabyDollApplication::InteractionKind::Table, 0}, locked) == "숨기",
+                "passage / table prompts use the fixed action names");
+          Check(InteractionPromptUi::LineText(Key::T, "문 닫기") == "[ T ] 문 닫기",
+                "prompt line text is key plus action");
+        }
+        {
+          // v5 4.14 SpawnFacing: checkpoint|yaw saves that respawn facing.
+          s.saveRequested = true;
+          s.saveFacing = 200;
+          tick(.05f);
+          Check(!s.saveRequested && std::abs(a.checkpoint.facingYaw - 200) < .01f &&
+                    s.saveFacing < 0,
+                "scenario checkpoint keeps its authored respawn facing");
+        }
+        {
+          // Unlocked once with the card: a pursuer knocks and breaks it on
+          // the 10th knock (ReinforcedDoorBreakCount).
+          card->door->Restore({false, false, 0});
+          Check(!card->door->MonsterCanBreak(), "a never-unlocked keycard door is a wall for Stitch");
+          const auto flagsBefore = s.flags;
+          s.flags["card1"] = true;
+          const auto cardRoot = a.player->GetPosition();
+          a.UseScenarioInteraction(*card); // card reader: first unlock
+          Check(card->door->state.unlockedOnce && card->door->state.targetOpen,
+                "the card unlock counts as the keycard door's first unlock");
+          card->door->Use(0); // the player shuts it again
+          card->door->Restore({false, false, 0, true, 0, false});
+          a.player->Teleport(side(-(half + 150)));
+          a.brain->Reset(side(half + a.config.monsterRadius + 12));
+          a.brain->ChangeState(StitchState::Chase);
+          s.flags["chase"] = true;
+          s.knockID.clear();
+          Check(a.UseScenarioDoor(*card, 1.f / 120) && s.knockID == "stairs.door",
+                "after its first unlock a chasing Stitch knocks on the keycard door");
+          const bool god = a.godMode;
+          a.godMode = true;
+          for (int n = 0; n < 9; ++n) {
+            tick(s.Tune("doorKnockInterval", 1));
+            a.player->Teleport(side(-(half + 150)));
+          }
+          tick(.3f);
+          Check(card->door->state.knocks == 9 && !card->door->state.broken,
+                "an unlocked keycard door holds nine knocks");
+          tick(s.Tune("doorKnockInterval", 1));
+          Check(card->door->state.broken && card->destroyed && s.knockID.empty(),
+                "an unlocked keycard door breaks on the tenth knock");
+          a.godMode = god;
+          (void)cardRoot;
+          card->destroyed = false;
+          s.flags = flagsBefore;
+          a.StepContentGameplay(0);
+        }
+        card->door->Restore(saved);
+        s.scriptMonster = scripted;
+      }
+    }
+    {
+      // v5 5.1.3 (2008): suspicious / chasing Stitch knocks once per
+      // doorKnockInterval and breaks a normal door on the 2nd knock (the 1st
+      // holds). A broken door is open for good: no mesh, no collision, no
+      // prompt, no sound blocking, cannot be closed. The 1F toilet stays
+      // closed to him even then (monsterBlocked room). Opening mid-knock is an
+      // instant chase. Checkpoints restore the door exactly as saved.
+      auto *knock = a.ScenarioBinding("toilet.m");
+      Check(knock && knock->door, "male toilet door bound");
+      if (knock && knock->door) {
+        const auto saved = knock->door->state;
+        const auto savedScenario = s;
+        const auto savedCheckpoint = a.checkpoint;
+        const bool scripted = s.scriptMonster;
+        Check(knock->door->kind == DoorKind::Normal &&
+                  a.ScenarioDoorBreakKnocks(*knock->door) == 2 &&
+                  int(s.Tune("normalDoorBreakCount", 0)) == 2 &&
+                  int(s.Tune("reinforcedDoorBreakCount", 0)) == 10 &&
+                  std::abs(s.Tune("doorKnockInterval", 0) - 1.f) < .001f &&
+                  std::abs(s.Tune("doorOpenTimePatrol", 0) - 1.5f) < .001f,
+              "toilet door is a normal door; break counts and timings come from GameRules");
+        s.scriptMonster = false;
+        s.knockID.clear();
+        s.flags["chase"] = false;
+        const auto &i = knock->item;
+        const bool thinX = i.halfExtents.x < i.halfExtents.z;
+        const auto side = [&](float d) {
+          Vector3 local{};
+          (thinX ? local.x : local.z) = d;
+          auto w = i.transform.ToMatrix().TransformPoint(local);
+          w.y = i.transform.position.y;
+          return w;
+        };
+        const float half = (thinX ? i.halfExtents.x : i.halfExtents.z) + a.config.monsterRadius + 12;
+        // Which side is the toilet: the monsterBlocked room holding a point there.
+        const ContentItem *toiletRoom = nullptr;
+        float inSign = 1;
+        for (float sign : {1.f, -1.f})
+          for (const auto &room : a.contentScene->document.items)
+            if (!toiletRoom && room.monsterBlocked && a.ScenarioContains(room, side(sign * 80)))
+              toiletRoom = &room, inSign = sign;
+        Check(toiletRoom != nullptr, "the toilet behind the door is a Stitch no-entry room");
+        const Vector3 out = side(-inSign * half), inside = side(inSign * 90);
+        const auto fresh = [&] {
+          knock->door->Restore({false, false, 0});
+          knock->destroyed = false;
+          s.flags.erase("broken:toilet.m");
+          s.knockID.clear();
+          s.knockCount = 0;
+          a.StepContentGameplay(0);
+        };
+        fresh();
+        a.player->Teleport(side(-inSign * 400));
+        a.brain->Reset(out);
+        a.brain->ChangeState(StitchState::Suspicious);
+        const auto intact = (a.SaveCheckpoint(false), a.checkpoint); // door intact here
+        Check(a.UseScenarioDoor(*knock, 1.f / 120) && s.knockID == i.designID &&
+                  !knock->door->state.targetOpen,
+              "suspicious Stitch starts knocking on a shut normal door");
+        tick(s.Tune("doorKnockInterval", 1) + .3f);
+        Check(!knock->door->state.targetOpen && !knock->door->state.broken &&
+                  knock->door->state.knocks == 1 && s.knockID == i.designID,
+              "a normal door holds the first knock");
+        tick(s.Tune("doorKnockInterval", 1));
+        const auto ob = knock->obstacle;
+        Check(knock->door->state.broken && knock->destroyed && s.Flag("broken:toilet.m") &&
+                  knock->door->IsPassable() && s.knockID.empty() &&
+                  a.brain->GetState() == StitchState::Suspicious,
+              "the second knock breaks it; an investigating Stitch keeps investigating");
+        Check(ob < a.space.obstacles.size() && !a.space.obstacles[ob].enabled,
+              "a broken door no longer collides or blocks sound");
+        Check(!visibleMesh("toilet.m"), "a broken door's mesh is hidden");
+        Check(!knock->door->Use(0) && knock->door->state.targetOpen &&
+                  a.UseScenarioInteraction(*knock) && knock->door->state.targetOpen,
+              "a broken door cannot be closed again");
+        a.player->Teleport(out);
+        const auto selection = a.SelectV4Interaction();
+        Check(selection.kind != BabyDollApplication::InteractionKind::Authored ||
+                  &a.contentScene->gameplay[selection.index] != knock,
+              "a broken door offers no interaction prompt");
+        // The toilet stays closed to Stitch: he chases the player inside but
+        // never steps into the no-entry room.
+        a.player->Teleport(inside);
+        a.brain->Reset(out);
+        a.brain->ChangeState(StitchState::Chase);
+        const bool god = a.godMode;
+        a.godMode = true;
+        bool entered = false;
+        for (int n = 0; n < 6 * 60; ++n) {
+          tick(1.f / 60);
+          a.player->Teleport(inside);
+          entered = entered || a.ScenarioContains(*toiletRoom, a.brain->GetPosition());
+        }
+        a.godMode = god;
+        Check(!entered, "after breaking the toilet door Stitch still cannot enter the toilet");
+        // A checkpoint saved after the break keeps the door broken...
+        a.player->Teleport(side(-inSign * 400));
+        a.brain->Reset(side(-inSign * 600));
+        a.brain->ChangeState(StitchState::Patrol);
+        a.SaveCheckpoint(false);
+        knock->door->Restore({false, false, 0});
+        knock->destroyed = false;
+        a.RestoreCheckpoint();
+        Check(knock->door->state.broken && knock->destroyed && knock->door->state.knocks == 2 &&
+                  ob < a.space.obstacles.size() && !a.space.obstacles[ob].enabled &&
+                  !visibleMesh("toilet.m"),
+              "a checkpoint saved after the break restores the broken door");
+        {
+          // ...and survives the disk format.
+          PrototypeCheckpoint copy;
+          Check(DecodePrototypeCheckpoint(EncodePrototypeCheckpoint(a.checkpoint), copy),
+                "checkpoint with door state encodes and decodes");
+          bool found = false;
+          for (const auto &g : copy.gameplay)
+            if (g.id == knock->item.id)
+              found = g.destroyed && g.door.broken && g.door.knocks == 2 && g.door.targetOpen;
+          Check(found, "door kind state (broken, knocks) is written to the checkpoint file");
+        }
+        // A checkpoint saved before the break brings the intact door back.
+        a.checkpoint = intact;
+        a.RestoreCheckpoint();
+        Check(!knock->door->state.broken && !knock->destroyed && knock->door->state.knocks == 0 &&
+                  !knock->door->state.targetOpen && ob < a.space.obstacles.size() &&
+                  a.space.obstacles[ob].enabled && visibleMesh("toilet.m"),
+              "dying after the break restores the door as saved (intact, shut)");
+        s = savedScenario;
+        // Mid-knock opening: instant chase.
+        fresh();
+        s.scriptMonster = false;
+        a.brain->Reset(out);
+        a.brain->ChangeState(StitchState::Suspicious);
+        a.UseScenarioDoor(*knock, 1.f / 120);
+        tick(.5f);
+        knock->door->Restore({false, true, 1});
+        tick(.05f);
+        Check(s.knockID.empty() && a.brain->GetState() == StitchState::Chase,
+              "opening the door mid-knock starts the chase at once");
+        // A pursuer comes through the broken door chasing.
+        fresh();
+        a.brain->Reset(out);
+        a.brain->ChangeState(StitchState::Chase);
+        a.UseScenarioDoor(*knock, 1.f / 120);
+        tick(2 * s.Tune("doorKnockInterval", 1) + .3f);
+        Check(knock->door->state.broken && s.knockID.empty() &&
+                  a.brain->GetState() == StitchState::Chase,
+              "after breaking the door a pursuing Stitch comes through chasing");
+        // Patrol does not knock: it opens an unlocked door in doorOpenTimePatrol.
+        fresh();
+        a.brain->Reset(out);
+        a.brain->ChangeState(StitchState::Patrol);
+        Check(a.UseScenarioDoor(*knock, 1.f / 120) && s.knockID.empty() &&
+                  knock->door->state.targetOpen && !knock->door->state.broken,
+              "patrolling Stitch opens the door instead of knocking");
+        // Reinforced door (B1F only; no map door is assigned yet): 10th knock.
+        fresh();
+        knock->door->kind = DoorKind::Reinforced;
+        a.brain->Reset(out);
+        a.brain->ChangeState(StitchState::Suspicious);
+        a.UseScenarioDoor(*knock, 1.f / 120);
+        tick(9 * s.Tune("doorKnockInterval", 1) + .3f);
+        Check(knock->door->state.knocks == 9 && !knock->door->state.broken,
+              "a reinforced door holds nine knocks");
+        tick(s.Tune("doorKnockInterval", 1));
+        Check(knock->door->state.broken && s.knockID.empty(),
+              "a reinforced door breaks on the tenth knock");
+        knock->door->kind = DoorKind::Normal;
+        fresh();
+        knock->door->Restore(saved);
+        a.StepContentGameplay(0);
+        a.checkpoint = savedCheckpoint;
+        s = savedScenario;
+        s.scriptMonster = scripted;
+      }
+    }
+    {
+      // v5 4.8 / 5.5: radio lines are typed above the radio; the elevator
+      // event shatters the hall lights for good.
+      Check(s.fired.contains("TRG01_03") && s.radioSayID == "radio.target" &&
+                s.radioSay.find("해피") == 0,
+            "TRG01_03 radio line is a radio subtitle");
+      Check(s.fired.contains("TRG01_04") && s.Flag("lightsout:TRG01_04:1200"),
+            "TRG01_04 breaks the hall lights");
+      const auto hall = s.Find("TRG01_04")->transform.position;
+      Check(a.ScenarioLightBroken(hall + Vector3{300, 250, 0}) &&
+                !a.ScenarioLightBroken(hall + Vector3{3000, 250, 0}),
+            "broken lights cover only the event radius");
+      const bool wasPaused = a.paused;
+      a.paused = false;
+      for (int n = 0; n < 90; ++n)
+        a.Present(1.f / 60);
+      a.paused = wasPaused;
+      int inRadius = 0, dark = 0;
+      for (auto *lamp : a.lamps) {
+        const auto at = lamp->GetGameObject()->GetComponent<TransformComponent>()->GetWorldPosition();
+        if (a.ScenarioLightBroken(at)) {
+          ++inRadius;
+          dark += lamp->IsDark();
+        }
+      }
+      std::printf("event lights: %d in radius, %d dark\n", inRadius, dark);
+      Check(inRadius == 0 || dark == inRadius, "lights inside the event radius stay dark");
+      s.flags["lights.darken"] = true;
+      Check(a.ScenarioLightBroken(hall + Vector3{3000, 250, 0}),
+            "darken turns every light out");
+      s.flags.erase("lights.darken");
+      // v5 5.5 TRG01_14: chased into the shop, Stitch roars and the whole
+      // map goes dark; then the chase goes on.
+      const auto *shop = s.Find("TRG01_14");
+      Check(shop != nullptr, "TRG01_14 shop trigger placed");
+      if (shop) {
+        const bool scripted = s.scriptMonster;
+        s.scriptMonster = false;
+        s.knockID.clear();
+        a.brain->Reset(shop->transform.position + Vector3{-700, 0, 0});
+        a.brain->ChangeState(StitchState::Chase);
+        a.player->Teleport(shop->transform.position);
+        tick(.1f);
+        Check(s.fired.contains("TRG01_14") && a.brain->GetAction() == StitchAction::Roaring,
+              "being chased into the shop fires TRG01_14 and Stitch roars");
+        tick(a.config.roarTime + .2f);
+        Check(s.Flag("lights.darken") && !s.scriptMonster &&
+                  a.brain->GetState() == StitchState::Chase,
+              "after the roar the map is dark and the chase resumes");
+        s.flags.erase("lights.darken");
+        s.flags["chase"] = false;
+        a.brain->ChangeState(StitchState::Patrol);
+        s.scriptMonster = scripted;
+      }
+      {
+        // v5 4.14: after a death the doll waits seated until any key, then
+        // Wake_Up plays with movement locked.
+        const auto at = a.player->GetPosition();
+        const float clock = s.time;
+        a.respawnWaiting = true;
+        PrototypeCommand idle;
+        for (int n = 0; n < 30; ++n)
+          a.Simulate(idle, 1.f / 60);
+        Check(a.respawnWaiting && s.time == clock &&
+                  PrototypeMath::Distance(a.player->GetPosition(), at) < .01f,
+              "after a death the world waits at the checkpoint for a key");
+        PrototypeCommand key;
+        key.feet.push_back(0);
+        a.Simulate(key, 1.f / 60);
+        Check(!a.respawnWaiting, "any key wakes the doll up");
+        const bool locked = a.wakeLockRemaining > 0;
+        PrototypeCommand walk;
+        walk.forward = 1;
+        walk.feet = {1};
+        const auto before = a.player->GetPosition();
+        a.Simulate(walk, 1.f / 60);
+        Check(!locked || PrototypeMath::Distance(a.player->GetPosition(), before) < .01f,
+              "movement waits while Wake_Up plays");
+        a.wakeLockRemaining = 0;
+      }
+    }
     // Complete the actual 1F event chain before crossing into B1F.
     s.flags["chase"] = false;
     s.knockID.clear();
@@ -826,30 +1241,56 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
     auto *staff = a.ScenarioBinding("staff.door");
     a.StepContentGameplay(.01f);
     a.brain->Reset(s.Find("staff.room")->transform.position);
-    staff->door->Restore({false, true, 1});
+    staff->door->SetState(false, true, 1);
     a.player->Teleport(s.Find("staff.room")->transform.position);
     a.UseScenarioInteraction(*staff);
     tick(.1f);
-    Check(!s.Flag("staff.trapped"),
-          "closing from inside does not complete the outside trap");
-    staff->door->Restore({false, true, 1});
+    Check(!s.Flag("staff.trapped") && staff->door->state.targetOpen,
+          "from inside the door cannot be closed, so no trap");
+    staff->door->SetState(false, true, 1);
     a.player->Teleport({s.Find("staff.door")->transform.position.x - 90, 0,
                         s.Find("staff.door")->transform.position.z});
     a.UseScenarioInteraction(*staff);
     tick(.1f);
     Check(s.Flag("staff.trapped"), "staff room close detects creature inside");
+    // v5 5.1.3 (2008) confinement: roar -> knocks by door kind -> break -> roar.
+    Check(s.knockID == "staff.door" && s.knockTrapped && s.knockRoar > 0 &&
+              a.brain->GetAction() == StitchAction::Roaring,
+          "trapped Stitch roars before knocking");
     a.player->Teleport(
         {590 * s.Tune("spaceScale1", 1), 0, -170 * s.Tune("spaceScale1", 1)});
-    tick(3);
-    Check(
-        !s.knockID.empty() && s.knockCount > 0 &&
-            !staff->door->state.targetOpen,
-        "trapped creature approaches staff door and actually starts knocking");
-    tick(7.2f);
-    Check(!staff->door->state.targetOpen,
-          "staff door remains closed before ten actual knocks");
-    tick(2);
-    Check(staff->door->state.targetOpen, "staff trap reopens after ten knocks");
+    {
+      float waited = 0;
+      while (staff->door->state.knocks == 0 && waited < 10) {
+        tick(.1f);
+        waited += .1f;
+      }
+      std::printf("  staff trap: first knock after %.1f s\n", waited);
+      Check(waited >= a.config.roarTime && staff->door->state.knocks > 0 &&
+                !staff->door->state.targetOpen,
+            "trapped creature approaches staff door and actually starts knocking after the roar");
+      const int breakKnocks = a.ScenarioDoorBreakKnocks(*staff->door);
+      Check(breakKnocks == int(s.Tune("reinforcedDoorBreakCount", 10)),
+            "the staff keycard door takes ReinforcedDoorBreakCount knocks");
+      while (staff->door->state.knocks < breakKnocks - 1 && waited < 30) {
+        tick(.1f);
+        waited += .1f;
+      }
+      Check(!staff->door->state.targetOpen && !staff->door->state.broken,
+            "staff door holds until the last knock");
+      while (!staff->door->state.broken && waited < 30) {
+        tick(.1f);
+        waited += .1f;
+      }
+      Check(staff->door->state.broken && staff->destroyed && s.Flag("broken:staff.door") &&
+                staff->door->state.knocks == breakKnocks,
+            "the staff door breaks on the last knock");
+      Check(s.knockBroken && a.brain->GetAction() == StitchAction::Roaring,
+            "breaking out of confinement, Stitch roars again");
+      tick(a.config.roarTime + .2f);
+      Check(s.knockID.empty() && !s.knockTrapped,
+            "after the second roar the confinement sequence ends");
+    }
 
     auto staffCard = std::find_if(
         a.contentScene->gameplay.begin(), a.contentScene->gameplay.end(),

@@ -162,7 +162,8 @@ auto LevelScenario::Encode() const -> std::string {
           double(cut), double(moveTimeout), double(ride), double(rideElapsed),
           double(monsterBelt), double(alarmTime), double(knockTime),
           double(knockCount), double(alarmCount), double(knockPoint.x),
-          double(knockPoint.y), double(knockPoint.z)})
+          double(knockPoint.y), double(knockPoint.z), double(knockRoar),
+          knockTrapped ? 1.0 : 0.0, knockBroken ? 1.0 : 0.0})
       w.Double(v);
     w.EndArray();
     w.Key("booleans");
@@ -327,6 +328,11 @@ auto LevelScenario::Decode(const std::string &json) -> bool {
       t.knockCount = int(n[11].GetDouble());
       t.alarmCount = int(n[12].GetDouble());
       t.knockPoint = {n[13].GetFloat(), n[14].GetFloat(), n[15].GetFloat()};
+      if (n.Size() == 19) {
+        t.knockRoar = n[16].GetFloat();
+        t.knockTrapped = n[17].GetDouble() != 0;
+        t.knockBroken = n[18].GetDouble() != 0;
+      }
       t.visible = b[0].GetBool();
       t.scriptMonster = b[1].GetBool();
       t.moving = b[2].GetBool();

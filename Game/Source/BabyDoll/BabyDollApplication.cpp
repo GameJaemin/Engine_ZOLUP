@@ -1423,7 +1423,8 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 		{
 			for (const auto& binding : contentScene->gameplay)
 			{
-				if (binding.door && (binding.door->state.targetOpen || (levelScenario&&!binding.door->state.locked&&!(binding.item.role=="shutter"&&levelScenario->shutters[binding.item.designID].closed))) && binding.obstacle < navigation.obstacles.size())
+				// A closed keycard door the player never unlocked (or monsterCannotOpen) stays a wall for Stitch in every state.
+				if (binding.door && (binding.door->state.targetOpen || (levelScenario&&!binding.item.monsterCannotOpen&&binding.door->MonsterCanBreak()&&!(binding.item.role=="shutter"&&levelScenario->shutters[binding.item.designID].closed))) && binding.obstacle < navigation.obstacles.size())
 					navigation.obstacles[binding.obstacle].enabled = false;
 			}
 		}

@@ -48,8 +48,10 @@ auto ContentAuthoring::Rules() -> const std::vector<Rule> & {
       {"monsterBeltSpeed", "벨트 / 적 이동 속도", 300.0f, .001f, 10000},
       {"beltAlarmInterval", "벨트 / 경보 간격 초", 1.15f, .001f, 10000},
       {"shutterBreakSeconds", "셔터 / 일반 경보 파괴 초", 3.2f, .001f, 10000},
-      {"knockCount", "문 / 두드리기 횟수", 10.0f, .001f, 10000},
-      {"knockInterval", "문 / 두드리기 간격 초", 1.0f, .001f, 10000},
+      {"normalDoorBreakCount", "문 / 일반 문 파괴 두드림 횟수 (NormalDoorBreakCount)", 2.0f, 1, 1000},
+      {"reinforcedDoorBreakCount", "문 / 강화문·연 카드키 문 파괴 두드림 횟수 (ReinforcedDoorBreakCount)", 10.0f, 1, 1000},
+      {"doorKnockInterval", "문 / 두드리기 간격 초 (DoorKnockInterval)", 1.0f, .01f, 60},
+      {"doorOpenTimePatrol", "문 / 정찰 중 문 여는 시간 초 (DoorOpenTimePatrol, 기획 확인 필요)", 1.5f, .05f, 60},
       {"assistDeaths", "도움 / 사망 횟수 기준", 5.0f, .001f, 10000},
       {"cameraDistance", "카메라 / 기본 거리", 240.0f, .001f, 10000},
       {"cameraShoulder", "카메라 / 어깨 오프셋", 5.0f, .001f, 10000},
@@ -780,7 +782,8 @@ auto ContentAuthoring::Register(ComponentTypeRegistry &r) -> bool {
        ok;
   for (auto &rule : Rules()) {
     auto key = std::string(rule.key);
-    const bool integral = key == "knockCount" || key == "assistDeaths";
+    const bool integral = key == "normalDoorBreakCount" ||
+                          key == "reinforcedDoorBreakCount" || key == "assistDeaths";
     auto lo = integral ? 1.f : rule.minimum, hi = rule.maximum;
     ok = r.AddField<GameRulesComponent>(
              key, [key](const auto &c) { return c.values.at(key); },

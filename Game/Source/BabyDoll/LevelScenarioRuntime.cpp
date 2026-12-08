@@ -303,6 +303,11 @@ bool BabyDollApplication::ScenarioMapPaused() const {
          levelScenario->Tune("mapViewPause", 1) > .5f;
 }
 
+int BabyDollApplication::ScenarioDoorBreakKnocks(const DoorComponent &door) const {
+  const auto &s = *levelScenario;
+  return door.BreakKnocks(int(s.Tune("normalDoorBreakCount", 2) + .5f),
+                          int(s.Tune("reinforcedDoorBreakCount", 10) + .5f));
+}
 void BabyDollApplication::ScenarioBreak(const std::string &id) {
   auto &s = *levelScenario;
   s.flags["broken:" + id] = true;
@@ -312,7 +317,9 @@ void BabyDollApplication::ScenarioBreak(const std::string &id) {
       at = b->item.transform.position;
     b->destroyed = true;
     if (b->door) {
-      b->door->Restore({false, true, 1});
+      // v5 5.1.3: a broken door stays open for good (no close, no use, no
+      // sound or path blocking); its mesh hides with destroyed.
+      b->door->Break();
     }
     if (b->table >= 0) {
       tables[b->table]->Break();
@@ -374,8 +381,20 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
       s.subtitle = "직원실 안쪽 손잡이를 사용하자";
       return true;
     }
-    if (auto *door = ScenarioBinding("staff.door")) {
-      door->door->Restore({false, true, 1});
+    if (!s.Flag("card1") && !s.Flag("stairs.unlocked")) {
+      s.subtitle = "임시 직원 카드가 필요하다";
+      return true;
+    }
+    if (auto *door = ScenarioBinding("staff.door"); door && door->door) {
+      if (!door->door->state.broken && !door->door->state.targetOpen) {
+        door->door->SetState(false, true, door->door->state.opening);
+        door->door->state.unlockedOnce = true;
+        objectSounds->Trigger(door->item.id, "door", "Open",
+                              door->item.transform.position);
+        ScenarioEvent("open", door->item.designID);
+      }
+      if (!s.Flag("staff.opened"))
+        s.subtitle = "카드를 인식했다. 문이 열린다";
       s.flags["staff.opened"] = true;
     }
     return true;
@@ -395,7 +414,8 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
     }
     s.flags["card1"] = false;
     s.flags["stairs.unlocked"] = true;
-    b.door->Restore({false, true, 1});
+    // The card unlock is this keycard door's first unlock (v5 5.1.3).
+    b.door->Unlock(true);
     return true;
   }
   if (role == "cargo") {
@@ -505,22 +525,10 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
           i.designID == "staff.door" &&
           ScenarioCondition(
               "monsterInside:staff.room,!playerInside:staff.room");
-      if (chasing || trap) {
-        s.knockID = i.designID;
-        s.knockTime = 0;
-        s.knockCount = 0;
-        // Approach the closed door from the creature's current side.
-        auto delta = brain->GetPosition() - i.transform.position;
-        s.knockPoint = i.transform.position;
-        s.knockPoint.y = brain->GetPosition().y;
-        if (i.halfExtents.x < i.halfExtents.z)
-          s.knockPoint.x += (delta.x < 0 ? -1.f : 1.f) *
-                            (i.halfExtents.x + config.monsterRadius + 12);
-        else
-          s.knockPoint.z += (delta.z < 0 ? -1.f : 1.f) *
-                            (i.halfExtents.z + config.monsterRadius + 12);
-        s.flags["chase"] = false;
-      }
+      // v5 5.1.3: a keycard door the player never unlocked stays a wall for
+      // Stitch (no knocking); every other door is knocked until it breaks.
+      if ((chasing || trap) && !i.monsterCannotOpen && b.door->MonsterCanBreak())
+        StartScenarioKnock(i, trap);
     }
     return true;
   }
@@ -585,24 +593,6 @@ Vector3 BabyDollApplication::SafeScenarioRestart(const Vector3 &monster, const V
   }
   return monster;
 }
-bool BabyDollApplication::UseScenarioDoor(ContentGameplayBinding &b, float) {
-  if (!b.door || b.door->IsPassable())
-    return false;
-  if (b.item.role == "shutter" &&
-      levelScenario->shutters[b.item.designID].closed)
-    // Collision/pathfinding blocks this opening. Proximity alone must not
-    // freeze travel past a neighbouring closed shutter; alarms drive bashing.
-    return false;
-  if (levelScenario->knockID == b.item.designID)
-    return true;
-  // Design rule: Stitch opens closed doors, never locked ones (card door,
-  // barricade, staff door). Locked doors already block his pathing; only story
-  // steps (break / door unlock) or the knock trap open them.
-  if (b.door->state.locked)
-    return false;
-  b.door->OpenForMonster(brain->GetState() == StitchState::Patrol);
-  return !b.door->IsPassable();
-}
 bool BabyDollApplication::ScenarioLightBroken(const Vector3 &lamp) const {
   const auto &s = *levelScenario;
   if (s.Flag("lights.darken"))
@@ -625,6 +615,134 @@ bool BabyDollApplication::ScenarioLightBroken(const Vector3 &lamp) const {
       return true;
   }
   return false;
+}
+// v5 5.1.3 (2008): Stitch knocks on a shut door once per doorKnockInterval
+// and breaks it on its kind's knock (normal 2, reinforced/unlocked keycard 10)
+// in StepScenario. A trapped Stitch roars first and again after breaking out.
+// Approach point: the creature's current side of the door.
+void BabyDollApplication::StartScenarioKnock(const ContentItem &i, bool trapped) {
+  auto &s = *levelScenario;
+  Log::Write(LogLevel::Info, "LevelScenario", "Stitch knocks on " + i.designID);
+  s.knockTrapped = trapped;
+  s.knockBroken = false;
+  s.knockRoar = 0;
+  if (trapped) {
+    s.knockRoar = config.roarTime;
+    PlayReplicatedCue("roar", brain->GetPosition());
+  }
+  // A chase (scripted chase flag included) resumes as a chase after the
+  // knocks; an investigation resumes toward its sound.
+  s.knockChase = brain->GetState() == StitchState::Chase || s.Flag("chase");
+  s.knockID = i.designID;
+  s.knockTime = 0;
+  s.knockCount = 0;
+  auto delta = brain->GetPosition() - i.transform.position;
+  s.knockPoint = i.transform.position;
+  s.knockPoint.y = brain->GetPosition().y;
+  if (i.halfExtents.x < i.halfExtents.z)
+    s.knockPoint.x += (delta.x < 0 ? -1.f : 1.f) *
+                      (i.halfExtents.x + config.monsterRadius + 12);
+  else
+    s.knockPoint.z += (delta.z < 0 ? -1.f : 1.f) *
+                      (i.halfExtents.z + config.monsterRadius + 12);
+  s.flags["chase"] = false;
+}
+// v5 5.1.3: after a pursuer's knocks, or when the player opens the door
+// mid-knock, Stitch comes through chasing toward the player.
+void BabyDollApplication::ChaseAfterKnock() {
+  brain->ChangeState(StitchState::Chase);
+  auto snap = brain->Capture();
+  snap.destination = player->GetPosition();
+  snap.action = StitchAction::Moving;
+  brain->Restore(snap);
+}
+bool BabyDollApplication::UseScenarioDoor(ContentGameplayBinding &b, float) {
+  if (!b.door || b.door->IsPassable())
+    return false;
+  if (b.item.role == "shutter" &&
+      levelScenario->shutters[b.item.designID].closed)
+    // Collision/pathfinding blocks this opening. Proximity alone must not
+    // freeze travel past a neighbouring closed shutter; alarms drive bashing.
+    return false;
+  if (levelScenario->knockID == b.item.designID)
+    return true;
+  // v5 5.1.3 (2008): a keycard door the player has not unlocked yet cannot be
+  // passed in any state (monsterCannotOpen: never). The door-wait rule below
+  // handles the stand-off.
+  if (b.item.monsterCannotOpen || !b.door->MonsterCanBreak())
+    return false;
+  // v5 5.0 (confirmed 2026-12-08): Stitch opens locked doors too. Card doors
+  // are kept out of his patrol routes, so while patrolling he leaves a locked
+  // door shut; once suspicious or chasing he opens it like any other door.
+  if (b.door->state.locked && brain->GetState() == StitchState::Patrol)
+    return false;
+  // v5 5.0·5.1.3: suspicious or chasing, every shut door is knocked on until
+  // it breaks (no knock-then-open any more); patrol opens it calmly in
+  // doorOpenTimePatrol (1.5 s, design check pending).
+  if (brain->GetState() != StitchState::Patrol && !b.door->state.targetOpen &&
+      !b.item.designID.empty()) {
+    // Busy knocking elsewhere: this door stays shut (never a quick open).
+    if (levelScenario->knockID.empty())
+      StartScenarioKnock(b.item);
+    return true;
+  }
+  b.door->OpenForMonster(brain->GetState() == StitchState::Patrol,
+                         levelScenario->Tune("doorOpenTimePatrol", 1.5f));
+  return !b.door->IsPassable();
+}
+// Confirmed 2026-12-08: Stitch cannot open or break a card door
+// (monsterCannotOpen), even while chasing. When he reaches one that is shut
+// with the player on the far side, he stands waiting in front of it for
+// cardDoorWaitSeconds, then gives up the pursuit and returns to patrol. If
+// the player comes back to his side, or the door opens, the wait ends and
+// the normal AI resumes.
+void BabyDollApplication::StepCardDoorWait(float dt) {
+  auto &s = *levelScenario;
+  const ContentGameplayBinding *blocking = nullptr;
+  if (contentScene && s.visible && !s.scriptMonster && s.knockID.empty() &&
+      brain->GetState() != StitchState::Patrol)
+    for (const auto &b : contentScene->gameplay) {
+      const auto &i = b.item;
+      if (!b.door || (!i.monsterCannotOpen && b.door->MonsterCanBreak()) ||
+          b.door->state.targetOpen ||
+          b.door->IsPassable() ||
+          config.FloorAt(i.transform.position.y) !=
+              config.FloorAt(brain->GetPosition().y) ||
+          PrototypeMath::Distance(brain->GetPosition(), i.transform.position) >
+              s.Tune("cardDoorWaitRadius", 250))
+        continue;
+      Matrix4x4 inverse;
+      if (!i.transform.ToMatrix().GetAffineInverse(inverse))
+        continue;
+      const Vector3 m = inverse.TransformPoint(brain->GetPosition());
+      const Vector3 p = inverse.TransformPoint(player->GetPosition());
+      const bool thinX = i.halfExtents.x < i.halfExtents.z;
+      if ((thinX ? m.x * p.x : m.z * p.z) < 0) {
+        blocking = &b;
+        break;
+      }
+    }
+  if (!blocking) {
+    s.doorWaitID.clear();
+    s.doorWait = 0;
+    return;
+  }
+  if (s.doorWaitID != blocking->item.designID) {
+    s.doorWaitID = blocking->item.designID;
+    s.doorWait = 0;
+    auto snap = brain->Capture();
+    snap.action = StitchAction::Waiting;
+    snap.destination = brain->GetPosition();
+    brain->Restore(snap);
+  }
+  s.doorWait += dt;
+  if (s.doorWait < s.Tune("cardDoorWaitSeconds", 3))
+    return;
+  s.flags["chase"] = false;
+  brain->ChangeState(StitchState::Patrol);
+  s.doorWaitID.clear();
+  s.doorWait = 0;
+  ScenarioEvent("signal", "carddoor.giveup");
 }
 bool BabyDollApplication::DropScenarioItem(bool activate) {
   for (auto &b : contentScene->gameplay) {
@@ -796,9 +914,9 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         !s.Flag("unlocked:" + b.item.designID)) {
       if (ScenarioCondition(b.item.unlockCondition)) {
         s.flags["unlocked:" + b.item.designID] = true;
-        b.door->Restore({false, b.door->state.targetOpen, b.door->state.opening});
+        b.door->SetState(false, b.door->state.targetOpen, b.door->state.opening);
       } else if (!b.door->state.locked)
-        b.door->Restore({true, b.door->state.targetOpen, b.door->state.opening});
+        b.door->SetState(true, b.door->state.targetOpen, b.door->state.opening);
     }
   // UI intents are consumed exactly once, on the simulation clock.
   const auto intents = std::exchange(s.intents, {});
@@ -1001,8 +1119,9 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
             const bool wasOpen=target->door->state.targetOpen;
             bool open=a(2)=="open";bool locked=a(2)=="unlock"?false:target->door->state.locked;
             if(op=="shutter") {auto& sh=s.shutters[a(1)];if(sh.broken)continue;sh.closed=!open;sh.bash=0;locked=!open;}
-            if(a(2)=="unlock"){s.flags["unlocked:"+a(1)]=true;target->door->Restore({false,target->door->state.targetOpen,target->door->state.opening});}
-            else target->door->Restore({locked,open,open?1.f:0.f});
+            if(a(2)=="unlock"){s.flags["unlocked:"+a(1)]=true;target->door->SetState(false,target->door->state.targetOpen,target->door->state.opening);}
+            else if(op=="shutter")target->door->Restore({locked,open,open?1.f:0.f});
+            else target->door->SetState(locked,open,open?1.f:0.f);
             if(wasOpen!=target->door->state.targetOpen)emittedEvents.emplace_back(target->door->state.targetOpen?"open":"close",a(1));
           }
         }continue;
@@ -1240,13 +1359,33 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     }
   }
   // Reach the blocked door before banging; the same rule serves both traps.
+  // v5 5.1.3 (2008): one knock per doorKnockInterval; the door breaks on its
+  // kind's knock. Confinement: roar -> knocks -> break -> roar. Opening the
+  // door mid-knock (or mid-roar) is an instant chase.
   if (!s.knockID.empty()) {
     auto *b = ScenarioBinding(s.knockID);
-    if (!b || !b->door || b->door->state.targetOpen) {
+    const bool brokenOut = b && b->door && b->door->state.broken;
+    if (!b || !b->door || (b->door->state.targetOpen && !(brokenOut && s.knockBroken))) {
+      // v5 5.1.3: the player opening the door mid-knock is caught at once.
+      if (b && b->door && b->door->state.targetOpen && !brokenOut && s.visible)
+        ChaseAfterKnock();
       s.knockID.clear();
+      s.knockRoar = 0;
+      s.knockTrapped = s.knockBroken = false;
     } else {
       auto snap = brain->Capture();
-      if (PrototypeMath::Distance(brain->GetPosition(), s.knockPoint) > 18) {
+      bool knockDone = false;
+      if (s.knockRoar > 0) {
+        snap.action = StitchAction::Roaring;
+        s.knockRoar -= dt;
+        if (s.knockRoar <= 0) {
+          s.knockRoar = 0;
+          if (s.knockBroken) {
+            snap.action = StitchAction::Moving;
+            knockDone = true;
+          }
+        }
+      } else if (PrototypeMath::Distance(brain->GetPosition(), s.knockPoint) > 18) {
         auto movementFloor = LayerNavigation::AgentFloor(
             space, config.floorHeights[config.FloorAt(brain->GetPosition().y)],
             config.monsterRadius);
@@ -1256,19 +1395,36 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       } else {
         snap.action = StitchAction::Smashing;
         s.knockTime += dt;
-        int count = int(s.knockTime / s.Tune("knockInterval", 1));
+        int count = int(s.knockTime / std::max(.01f, s.Tune("doorKnockInterval", 1)));
         if (count > s.knockCount) {
           s.knockCount = count;
           PlayReplicatedCue("door_knock", point(s.knockID));
-        }
-        if (count >= int(s.Tune("knockCount", 10))) {
-          b->door->Restore({false, true, 1});
-          s.knockID.clear();
-          snap.state = StitchState::Patrol;
-          snap.action = StitchAction::Moving;
+          if (b->door->Knock(ScenarioDoorBreakKnocks(*b->door))) {
+            Log::Write(LogLevel::Info, "LevelScenario", "Stitch breaks " + s.knockID);
+            const std::string id = s.knockID;
+            ScenarioBreak(id);
+            ScenarioEvent("break", id);
+            if (s.knockTrapped) {
+              s.knockBroken = true;
+              s.knockRoar = config.roarTime;
+              snap.action = StitchAction::Roaring;
+              PlayReplicatedCue("roar", brain->GetPosition());
+            } else {
+              snap.action = StitchAction::Moving;
+              knockDone = true;
+            }
+          }
         }
       }
       brain->Restore(snap);
+      if (knockDone) {
+        s.knockID.clear();
+        s.knockTrapped = s.knockBroken = false;
+      }
+      // v5 5.1.3: through the broken door a pursuer comes chasing; an
+      // investigating Stitch carries on to his sound.
+      if (knockDone && s.knockChase)
+        ChaseAfterKnock();
     }
   }
   // Generator/belt alarms are explicit forced noises, separate from normal
@@ -1440,9 +1596,10 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     }
   if (s.forceHeart)
     heart->OnDetected();
+  StepCardDoorWait(dt);
   monsterPlaced = s.visible;
   aiEnabled = s.visible && !s.scriptMonster && s.ride <= 0 &&
-              s.monsterBelt < 0 && s.knockID.empty() &&
+              s.monsterBelt < 0 && s.knockID.empty() && s.doorWaitID.empty() &&
               !s.Flag("alarm.driving");
   if (s.saveRequested && s.cut <= 0 && s.runs.empty() && s.ride <= 0 &&
       player->GetMode() == PlayerMode::Moving &&

@@ -51,6 +51,8 @@ std::string EncodePrototypeCheckpoint(const PrototypeCheckpoint& state)
 		writer.Key("destroyed"); writer.Bool(item.destroyed);
 		array("worldPosition", {item.worldPosition.x, item.worldPosition.y, item.worldPosition.z});
 		array("door", {item.door.locked ? 1.0 : 0.0, item.door.targetOpen ? 1.0 : 0.0, item.door.opening});
+		// v5 5.1.3: keycard first unlock, knocks landed, broken (older saves omit it).
+		array("doorState", {item.door.unlockedOnce ? 1.0 : 0.0, static_cast<double>(item.door.knocks), item.door.broken ? 1.0 : 0.0});
 		writer.Key("uses"); writer.Int(item.hiding.remainingUses);
 		writer.Key("broken"); writer.Bool(item.hiding.broken);
 		if (item.lureRemaining > 0)
@@ -168,6 +170,16 @@ bool DecodePrototypeCheckpoint(std::string_view json, PrototypeCheckpoint& outpu
             ContentGameplaySnapshot item;item.id=v["id"].GetString();if(item.id.empty()||item.id.size()>256||!ids.insert(item.id).second)return false;
 			item.acquired = v["acquired"].GetBool();
 			item.door = {door[0].GetDouble() != 0, door[1].GetDouble() != 0, door[2].GetFloat()};
+			if (v.HasMember("doorState"))
+			{
+				const auto& extra = v["doorState"];
+				if (!extra.IsArray() || extra.Size() != 3) { return false; }
+				for (const auto& n : extra.GetArray()) { if (!n.IsNumber() || !std::isfinite(n.GetDouble())) { return false; } }
+				if (!integer(extra[0], 0, 1) || !integer(extra[1], 0, 1000) || !integer(extra[2], 0, 1)) { return false; }
+				item.door.unlockedOnce = extra[0].GetDouble() != 0;
+				item.door.knocks = static_cast<int>(extra[1].GetDouble());
+				item.door.broken = extra[2].GetDouble() != 0;
+			}
 			item.hiding = {v["uses"].GetInt(), v["broken"].GetBool()};
 			if (v.HasMember("lure"))
 			{

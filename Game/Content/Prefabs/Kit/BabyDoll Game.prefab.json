@@ -1765,8 +1765,11 @@
 						"monsterBeltSpeed": 300.0,
 						"beltAlarmInterval": 1.15,
 						"shutterBreakSeconds": 3.2,
-						"knockCount": 10.0,
-						"knockInterval": 1.0,
+						"normalDoorBreakCount": 2.0,
+						"reinforcedDoorBreakCount": 10.0,
+						"doorKnockInterval": 1.0,
+						"doorOpenTimePatrol": 1.5,
+						
 						"assistDeaths": 5.0,
 						"cameraDistance": 240.0,
 						"cameraShoulder": 5.0,

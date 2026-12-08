@@ -34,8 +34,8 @@ bool BabyDollV4::Load()
 		{"basementDepth", &basementDepth, 400, 2000},
 		{"lureRadius", &lureRadius, 0, 10000}, {"lureDuration", &lureDuration, .1f, 60},
 		{"lureWalkSpeed", &lureWalkSpeed, 0, 500}, {"lureBreakDistance", &lureBreakDistance, 1, 500},
-		{"doorKnockCount", &doorKnockCount, 1, 100}, {"doorKnockInterval", &doorKnockInterval, .1f, 10},
-		{"doorPatrolTime", &doorPatrolTime, .1f, 10}, {"assistDeathCount", &assistDeathCount, 1, 100},
+		{"normalDoorBreakCount", &normalDoorBreakCount, 1, 100}, {"reinforcedDoorBreakCount", &reinforcedDoorBreakCount, 1, 100},
+		{"doorKnockInterval", &doorKnockInterval, .1f, 10}, {"doorOpenTimePatrol", &doorOpenTimePatrol, .1f, 10}, {"assistDeathCount", &assistDeathCount, 1, 100},
 		{"assistIgnoreCount", &assistIgnoreCount, 1, 100}, {"assistWrongSoundScale", &assistWrongSoundScale, 0, 1}};
 	for (const Value& value : values)
 	{
@@ -204,22 +204,33 @@ bool BabyDollApplication::UseV4Door(DoorComponent& door, float dt)
 {
 	if (door.IsPassable()) { v4->doorTimers.erase(&door); v4->doorKnocks.erase(&door); return false; }
 	if (door.state.targetOpen) { return true; }
-	v4->knocking = brain->GetState() != StitchState::Patrol;
-	float& elapsed = v4->doorTimers[&door];
+	// v5 5.1.3 (2008): a keycard door the player never unlocked is a wall.
+	if (!door.MonsterCanBreak()) { return false; }
 	const bool patrol = brain->GetState() == StitchState::Patrol;
-	if (elapsed == 0 && !patrol) { PlayReplicatedCue("roar", brain->GetPosition()); }
+	v4->knocking = !patrol;
+	float& elapsed = v4->doorTimers[&door];
 	elapsed += dt;
+	if (patrol)
+	{
+		// Patrol stops and opens slowly (DoorOpenTimePatrol, design check pending).
+		if (elapsed >= v4->doorOpenTimePatrol)
+		{
+			door.OpenForMonster(false);
+			objectSounds->Trigger("v4-door", "door", "Open", door.position);
+		}
+		return true;
+	}
+	// Suspicious or chasing: one knock per interval until the door breaks (no knock-then-open).
 	const int knocks = static_cast<int>(elapsed / v4->doorKnockInterval);
-	if (!patrol && knocks > v4->doorKnocks[&door])
+	if (knocks > v4->doorKnocks[&door])
 	{
 		v4->doorKnocks[&door] = knocks;
-		PlayReplicatedCue("door_open", door.position);
-	}
-	if (elapsed >= (patrol ? v4->doorPatrolTime : v4->doorKnockCount * v4->doorKnockInterval))
-	{
-		door.OpenForMonster(false);
-		objectSounds->Trigger("v4-door", "door", "Open", door.position);
-		if (!patrol) { PlayReplicatedCue("roar", brain->GetPosition()); }
+		PlayReplicatedCue("door_knock", door.position);
+		if (door.Knock(door.BreakKnocks(static_cast<int>(v4->normalDoorBreakCount), static_cast<int>(v4->reinforcedDoorBreakCount))))
+		{
+			PlayReplicatedCue("table_break", door.position);
+			if (contentScene) { for (auto& binding : contentScene->gameplay) { if (binding.door == &door) { binding.destroyed = true; } } }
+		}
 	}
 	return true;
 }

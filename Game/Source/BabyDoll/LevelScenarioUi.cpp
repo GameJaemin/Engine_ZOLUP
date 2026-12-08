@@ -573,13 +573,17 @@ void BabyDollApplication::DrawScenario() {
     }
   }
   if (!s.knockID.empty()) {
-    // Above the inventory slot in the bottom-right corner.
-    ImVec2 p{corner.x + size.x - 204, corner.y + size.y - 140};
-    ScenarioPresentation::Icon(draw, {p.x - 20, p.y}, 0, 18, gold);
-    for (int n = 0; n < int(s.Tune("knockCount", 10)); ++n)
-      draw->AddCircleFilled({p.x + n * 17, p.y}, 5,
-                            n < s.knockCount ? gold
-                                             : IM_COL32(60, 85, 88, 255));
+    // Above the inventory slot in the bottom-right corner: one pip per knock
+    // the door can take (v5 5.1.3: normal 2, reinforced/keycard 10).
+    if (const auto *kb = ScenarioBinding(s.knockID); kb && kb->door) {
+      ImVec2 p{corner.x + size.x - 204, corner.y + size.y - 140};
+      ScenarioPresentation::Icon(draw, {p.x - 20, p.y}, 0, 18, gold);
+      for (int n = 0; n < ScenarioDoorBreakKnocks(*kb->door); ++n)
+        draw->AddCircleFilled({p.x + n * 17, p.y}, 5,
+                              n < kb->door->state.knocks
+                                  ? gold
+                                  : IM_COL32(60, 85, 88, 255));
+    }
   }
   // Trigger subtitles (say / shot / move caption, device messages). Korean text
   // uses the host ImGui font (editor: Noto Sans CJK KR) or another already

@@ -91,6 +91,14 @@ struct ContentItem
 	bool soundPassThrough = false;
 	// Room / area: Stitch cannot path or step into this volume (the player still can).
 	bool monsterBlocked = false;
+	// Door: Stitch can neither open nor break it in any state. Superseded on
+	// 2026-12-08 20:08 by doorType "keycard" (passable once unlocked); kept for
+	// old maps. He waits in front of it, then returns to patrol.
+	bool monsterCannotOpen = false;
+	// Door kind (v5 5.1.3): "normal" (breaks on 2nd knock), "reinforced"
+	// (10th knock, B1F only) or "keycard" (impassable until the player unlocks
+	// it once, then 10th knock). Empty = normal.
+	std::string doorType;
 	// Pickup / lure: image shown in the bottom-right inventory slot while held (empty = built-in icon).
 	std::string inventoryIcon;
 	Transform transform;

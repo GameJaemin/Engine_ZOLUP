@@ -66,11 +66,20 @@ struct LevelScenario {
               cameraID, knockID, closedID, rideID;
   Vector3 knockPoint;
   float knockTime = 0;
+  // Card door stand-off (monsterCannotOpen): door Stitch waits at, and for how long.
   // checkpoint|yaw : respawn facing for the pending save (v5 SpawnFacing). -1 = player yaw.
   float saveFacing = -1;
+  // Knocking: resume a chase after the knocks (else keep investigating).
+  bool knockChase = true;
+  // v5 5.1.3 confinement: trapped Stitch roars before knocking and again after
+  // the door breaks (knockRoar counts down the current roar).
+  bool knockTrapped = false, knockBroken = false;
+  float knockRoar = 0;
   // radiosay: line typed above the radio (UI only; not saved).
   std::string radioSayID, radioSay;
   float radioSaySince = -100;
+  std::string doorWaitID;
+  float doorWait = 0;
   // Cargo card read in progress (transient): seconds held and reader id.
   float cargoRead = 0;
   std::string cargoReader;

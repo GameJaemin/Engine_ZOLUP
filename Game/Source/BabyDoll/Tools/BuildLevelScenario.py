@@ -210,6 +210,8 @@ def build():
  # Distinguish closed/restricted entrances from quest cards.
  for key in ['stairs.door']:entries[key]['components'][1]['fields']['requiredKeyID']=101
  role('staff.door','staffDoor');role('staff.lever','staffLever');role('stairs.door','stairsDoor')
+ # v5 5.1.3 (2008): 1F staff room and staff passage doors are keycard doors
+ for key in ['staff.door','stairs.door']:entries[key]['components'][1]['fields']['doorType']='keycard'
  role('cargo.door','cargo');role('cargo.reader','cargo');role('connector.slot','slot');role('shutter.panel','secpanel');role('belt.panel','convpanel');role('generator','generator');role('belt.top','beltDown');role('belt.bottom','beltUp')
  entries['belt.panel']['components'][1]['fields']['mechanismSeconds']=10
  entries['belt.panel']['components'][1]['fields']['entryPoint']=[0,40,-60] # panel face, rather than behind the room's back wall
