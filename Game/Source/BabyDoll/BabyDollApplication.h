@@ -13,6 +13,7 @@
 #include "CharacterContent.h"
 #include "ContextWorld.h"
 #include "LevelScenario.h"
+#include "ProximityLightComponent.h"
 
 #include "IApplication.h"
 #include "ObjectID.h"
@@ -201,6 +202,9 @@ private:
 	void InitializeContentScene();
 	void RegisterContentObjects(const std::vector<ObjectID>& before);
 	bool ApplyContentScene();
+	// Registers every ProximityLightComponent in the world (art lights included) and
+	// gives each its Room Area for the Room mode.
+	void CollectProximityLights();
 	void UpdateContentAudio();
 	void StopContentAudio();
 	void CheckContentCheckpoints();
@@ -339,6 +343,7 @@ private:
 	PointLightComponent* playerFillLight = nullptr;
 	float chaseViewWeight = 0.0f;
 	std::vector<ProximityLightComponent*> lamps;
+	std::vector<ProximityLightRoom> lampRooms;
 	std::vector<HideTableComponent*> tables = std::vector<HideTableComponent*>(2,nullptr);
 	std::vector<GameObject*> tableVisuals = std::vector<GameObject*>(2,nullptr);
 	PrototypeCheckpoint checkpoint;

@@ -125,11 +125,11 @@ struct LevelScenarioGuideTests final : IApplication {
       s.flags["card2"] = true;
       s.flags["confined"] = true;
       check(a.CurrentScenarioGoal().id == "L2:datzrwb2mqkru","confinement guides out of warehouse through safe control passage");
-      a.player->Teleport({650,-1280,450});
+      a.player->Teleport({1325,-1280,450}); // FX(650) after --spread-b1
       check(a.CurrentScenarioGoal().id == "generator","inside power room directs to generator");
       s.flags["elevator.power"] = true;
       check(a.CurrentScenarioGoal().id == "L2:cfjzi4gnmr9t4","powered elevator guides back through display-store passage");
-      a.player->Teleport({-230,-1280,350});
+      a.player->Teleport({5,-1280,350}); /* FX(-230) */
       check(a.CurrentScenarioGoal().id=="belt.panel","inside control room directs to belt wiring");
       s.flags["belt.up"] = true;
       check(a.CurrentScenarioGoal().id=="L2:datzrwb2mqkru","reversed belt guides through warehouse passage first");
@@ -138,14 +138,14 @@ struct LevelScenarioGuideTests final : IApplication {
       a.player->Teleport(s.Find("b1.start")->transform.position);
       check(a.CurrentScenarioGoal().id == "cargo.reader",
             "upper return directs to elevator reader");
-      a.player->Teleport({652, -1280, 65});
+      a.player->Teleport({1328, -1280, 51}); // FX(652), FZ(65)
       a.orbit->ApplyRemoteLook(0, 12);
       auto selected = a.SelectInteraction();
       check(!(selected.kind == BabyDollApplication::InteractionKind::Authored &&
               a.contentScene->gameplay[selected.index].item.designID ==
                   "L2:connector"),
             "native window barrier blocks connector interaction from hall");
-      a.player->Teleport({652, -1280, 305});
+      a.player->Teleport({1328, -1280, 305}); // FX(652)
       a.orbit->ApplyRemoteLook(210, 12);
       const auto connectorPoint =
           connector->item.transform.ToMatrix().TransformPoint(
@@ -280,7 +280,7 @@ struct LevelScenarioGuideTests final : IApplication {
     }
     if(frame==16) {
       const auto saved=s;const auto brain=a.brain->Capture();const auto position=a.player->GetPosition();
-      s.visible=true;a.player->Teleport({-230,-1280,350});
+      s.visible=true;a.player->Teleport({5,-1280,350}); /* FX(-230) */
       s.chapter=2;s.cut=0;s.flags["power"]=true;s.flags["card2"]=true;s.flags["confined"]=false;s.readID="shutter.panel";s.mini.mode="secpanel";
       a.brain->Reset(s.Find("doll.room")->transform.position);
       LevelScenarioTests::Check(a.ScenarioCondition("monsterInside:doll.room"),"named shutter button uses actual occupied warehouse state");
@@ -293,7 +293,7 @@ struct LevelScenarioGuideTests final : IApplication {
     if(frame==15) {
       const auto saved=s;auto position=a.player->GetPosition();auto look=a.orbit->GetYaw();
       s.chapter=2;s.cut=0;s.readID.clear();s.ride=0;s.flags["power"]=true;s.flags["card2"]=true;s.flags["confined"]=false;
-      a.player->Teleport({95,-1280,300});a.orbit->ApplyRemoteLook(180,15);a.Present(1.f/120);
+      a.player->Teleport({492.5f,-1280,300}); /* FX(95) */a.orbit->ApplyRemoteLook(180,15);a.Present(1.f/120);
       const auto encoded=s.Encode();a.DrawScenario();Dump("B1GuideNextAction",{ImGui::GetForegroundDrawList()});
       LevelScenarioTests::Check(s.Encode()==encoded,"next-action guidance and route trail never advance quest state");
       LevelScenarioTests::Check(a.CurrentScenarioGoal().id=="L2:radio_shelf","display store after master card points to radio pickup");

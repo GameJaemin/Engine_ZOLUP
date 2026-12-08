@@ -230,6 +230,17 @@ inline std::vector<Vector3> FindLayeredPath(const GameplaySpace &space,
       first = n;
       break;
     }
+  // An agent pressed a few cm into a wall or a closed door cannot sweep its
+  // full radius out of the overlap; let it leave through a thinner sweep so it
+  // still gets a route instead of steering into the wall forever. The node it
+  // leaves to must itself be clear of closed doors, or every edge out of it fails.
+  if (first < 0 && !space.IsFree(start, radius, height))
+    for (auto [distance, n] : candidates)
+      if (space.IsFree(nodes[n], radius, height) &&
+          space.CanTraverse(start, nodes[n], radius * .5f, height)) {
+        first = n;
+        break;
+      }
   float best = (std::numeric_limits<float>::max)();
   for (std::size_t n = 0; n < nodes.size(); ++n) {
     if (std::abs(nodes[n].y - goal.y) > 70)

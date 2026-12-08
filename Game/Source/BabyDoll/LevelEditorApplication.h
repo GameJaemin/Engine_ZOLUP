@@ -8,6 +8,7 @@
 #include "HidingAuthoring.h"
 #include "PatrolRouteAuthoring.h"
 #include "PlayerStartWalk.h"
+#include "SoundAuthoring.h"
 
 // Game-side composition of the stock editor and its original Play toolbar.
 class LevelEditorApplication final : public IApplication
@@ -41,6 +42,8 @@ class LevelEditorApplication final : public IApplication
 		{
 			PlayerStartWalk::active->RouteEditorInput(input);
 		}
+		// Sound range rings exist only while the frame is drawn (see SoundAuthoring).
+		SoundAuthoring::HideRings();
 		editor.OnUpdate(input, dt);
 		// A map with only a Player Start walks in Play without the BabyDoll Game.
 		PlayerStartWalk::StartAll();
@@ -57,6 +60,7 @@ class LevelEditorApplication final : public IApplication
 	{
 		if (startFullscreen && !displayInitialized) { displayInitialized = display.Enter(); }
 		if (ImGui::IsKeyPressed(ImGuiKey_F11, false)) { display.Toggle(); startFullscreen=false; displayInitialized=true; }
+		SoundAuthoring::HideRings();
 		editor.OnGui();
 		TriggerAuthoring::DrawPanel();
 		HidingAuthoring::DrawPanel();
@@ -84,10 +88,13 @@ class LevelEditorApplication final : public IApplication
 				}
 			}
 		}
+		// After the editor UI (undo and saves run before this): icons and this frame's rings.
+		if (!PrototypeMap::active) { SoundAuthoring::RefreshAll(); }
 	}
 	void OnCloseRequested(Engine &engine) override { editor.OnCloseRequested(engine); }
 	void OnShutdown() noexcept override
 	{
+		SoundAuthoring::HideRings();
 		display.Restore();
 		if (capturePump) { capturePump->ClearCaptures(); capturePump->SetRenderTarget(nullptr); }
 		editor.OnShutdown();

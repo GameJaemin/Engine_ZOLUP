@@ -86,6 +86,16 @@ void AgentMovement::Step(const Vector3& goal, float targetSpeed, float deltaTime
 	replanTime -= deltaTime;
 	const float goalChange = PrototypeMath::Length(plannedGoal - goal);
 	if (!pathValid || (replanTime <= 0.0f && (goalChange > 60.0f || path.empty()))) { Plan(goal, space, config); }
+	// A door that closed on the agent (or a wall it was pushed into) leaves it a
+	// few cm inside an obstacle, where Move rejects every small step and the agent
+	// freezes. Plan starts such a path at the nearest clear node; step onto it.
+	if (!path.empty() && !space.IsFree(position, config.monsterRadius, Height) &&
+		PrototypeMath::Distance(position, path.front()) < 30.0f &&
+		space.CanTraverse(position, path.front(), config.monsterRadius * 0.5f, Height))
+	{
+		position = path.front();
+		pathIndex = 0;
+	}
 	// 같은 목적지의 경로를 주기적으로 초기화하지 않아 격자점 뒤로 되돌아가지 않는다.
 	if (!path.empty() && space.IsFree(goal, config.monsterRadius + (config.monsterRadius<60?0.0f:4.0f), Height) && space.CanTraverse(path.back(), goal, config.monsterRadius + (config.monsterRadius<60?0.0f:4.0f), Height)) { path.back() = goal; }
 	while (pathIndex + 1 < path.size() && space.CanTraverse(position, path[pathIndex + 1], config.monsterRadius + (config.monsterRadius<60?0.0f:4.0f), Height)) { ++pathIndex; }

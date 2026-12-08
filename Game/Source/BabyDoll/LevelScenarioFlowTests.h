@@ -59,8 +59,8 @@ struct LevelScenarioFlowTests final : IApplication {
                               {"move", "L2:cardkey"},
                               {"use", "L2:cardkey"},
                               {"move", "L2:4ekb8zeopjwyt"},
+                              {"patrolAhead", "400,1000,-550"},
                               {"crawl", "L2:4ekb8zeopjwyt"},
-                              {"point", "B1F hall detour"},
                               {"point", "power entrance"},
                               {"move", "L2:cfjzi4gnmr9t4"},
                               {"crawl", "L2:cfjzi4gnmr9t4"},
@@ -169,6 +169,7 @@ struct LevelScenarioFlowTests final : IApplication {
     auto card = std::find_if(actions.begin(),actions.end(),[](const auto &a){return a.kind=="move" && a.id=="L2:cardkey";});
     actions.insert(card,{{"move","L2:cfjzi4gnmr9t4"},{"crawl","L2:cfjzi4gnmr9t4"},
                          {"move","L2:j0gc3o2vmr954"},{"crawl","L2:j0gc3o2vmr954"},
+                         {"monsterAway","-350,-150",900},
                          {"move","L2:datzrwb2mqkru"},{"crawl","L2:datzrwb2mqkru"},
                          {"move","L2:4ekb8zeopjwyt"},{"crawl","L2:4ekb8zeopjwyt"}});
     const auto insertBefore=[&](const char *kind,const char *id,std::initializer_list<Action> steps){auto at=std::find_if(actions.begin(),actions.end(),[&](const auto &a){return a.kind==kind&&a.id==id;});actions.insert(at,steps);};
@@ -340,9 +341,10 @@ struct LevelScenarioFlowTests final : IApplication {
   }
   void Next(BabyDollApplication &a) {
     const auto p = a.player->GetPosition();
-    std::printf("FLOW PASS %zu %s %s | t=%.1f p=(%.1f %.1f %.1f) stage=%d\n",
+    const auto m = a.brain->GetPosition();
+    std::printf("FLOW PASS %zu %s %s | t=%.1f p=(%.1f %.1f %.1f) stage=%d monster=(%.0f %.0f %.0f) state=%d\n",
                 index, actions[index].kind.c_str(), actions[index].id.c_str(),
-                total, p.x, p.y, p.z, a.levelScenario->stage);
+                total, p.x, p.y, p.z, a.levelScenario->stage, m.x, m.y, m.z, int(a.brain->GetState()));
     std::fflush(stdout);
     if (index == 0 || actions[index].kind == "chapter" ||
         actions[index].kind == "clear") {
@@ -425,6 +427,27 @@ struct LevelScenarioFlowTests final : IApplication {
       complete=true;
     } else if (action.kind == "wait")
       complete = elapsed >= action.seconds;
+    else if (action.kind == "patrolAhead") {
+      // Leave the card room while Stitch walks the hall's south leg east
+      // (xmin < x < xmax, z < zmax) and cross north-east behind it.
+      float x0 = 0, x1 = 0, z1 = 0;
+      sscanf_s(action.id.c_str(), "%f,%f,%f", &x0, &x1, &z1);
+      const auto m = a.brain->GetPosition();
+      complete = a.brain->GetState() == StitchState::Patrol && m.x > x0 && m.x < x1 && m.z < z1;
+      if (elapsed > 150)
+        Fail(a, "Stitch never patrolled the B1 hall south leg");
+    }
+    else if (action.kind == "monsterAway") {
+      // The widened B1 hall is patrolled and Stitch hears walking feet. Like a
+      // player peeking out, wait until it patrols away from the crossing.
+      float x = 0, z = 0;
+      sscanf_s(action.id.c_str(), "%f,%f", &x, &z);
+      const auto m = a.brain->GetPosition();
+      complete = a.brain->GetState() == StitchState::Patrol &&
+                 PrototypeMath::Distance(Vector3{m.x, 0, m.z}, Vector3{x, 0, z}) > action.seconds;
+      if (elapsed > 150)
+        Fail(a, "Stitch never patrolled away from the B1 hall crossing");
+    }
     else if (action.kind == "flag")
       complete = s.Flag(action.id);
     else if (action.kind == "chapter")
@@ -590,8 +613,7 @@ struct LevelScenarioFlowTests final : IApplication {
                  : action.id == "staff room bait"     ? Vector3{970, 0, -40}
                  : action.id == "shop wait spot"      ? Vector3{590, 0, -170}
                  : action.id == "staff door outside"  ? Vector3{790, 0, -35}
-                 : action.id == "power entrance"      ? Vector3{700, -1280, 180}
-                 : action.id == "B1F hall detour" ? Vector3{850, -1280, -200}
+                 : action.id == "power entrance"      ? Vector3{1400, -1280, 180} // B1 widened by SpreadBasement (FX)
                  : action.id == "doll room bait"  ? s.Find("doll.bait")->transform.position
                  : action.id == "main hall west"  ? Vector3{-400, 0, -100}
                  : action.id == "main hall east"  ? Vector3{100, 0, -150}

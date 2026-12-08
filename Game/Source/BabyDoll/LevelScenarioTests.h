@@ -523,7 +523,7 @@ struct LevelScenarioTests final : IApplication {
           routeSpace.CanTraverse({-603, -1280, 0}, {-603, -1280, 200}, 28, 296),
           "open warehouse entrance admits full creature height");
       // The previous hall desk spanned the entire display-store doorway.
-      const Vector3 inside{95,-1280,300},outside{95,-1280,-220};
+      const Vector3 inside{492.5f,-1280,300},outside{492.5f,-1280,-348}; // FX(95), FZ(-220) after --spread-b1
       Check(routeSpace.CanTraverse(inside,outside,a.config.playerRadius,a.config.playerHeight),"display-store door has a clear full-height straight exit aisle");
       PlayerMoveComponent walker;walker.Reset(inside);
       for(int frame=0;frame<600&&walker.GetPosition().z>outside.z;++frame){PrototypeCommand command;if(frame%24==0)command.feet.push_back((frame/24)%2);walker.Step(command,180,1.f/120,a.config,routeSpace,false);}
@@ -951,6 +951,22 @@ struct LevelScenarioTests final : IApplication {
           "ascending belt emits five warnings and boards creature");
     tick(5);
     Check(s.ride == 0 && s.monsterBelt < 0, "both riders reach upper corridor");
+    {
+      // A death up the ascending belt rolls back to before the climb. Stitch
+      // must restart on the respawn floor, not stay at the top until the
+      // replayed belt script snaps him back down in view.
+      a.BeginCaught();
+      PrototypeCommand idle;
+      for (int i = 0; i < int((a.config.caughtDuration + .2f) * 120); ++i)
+        a.Simulate(idle, 1.f / 120);
+      Check(a.player->GetMode() == PlayerMode::Moving &&
+                std::abs(a.brain->GetPosition().y - a.player->GetPosition().y) < 300,
+            "death up the belt restarts Stitch on the respawn floor");
+      a.UseScenarioInteraction(*a.ScenarioBinding("belt.bottom"));
+      tick(9);
+      tick(5);
+      Check(s.ride == 0 && s.monsterBelt < 0, "retried belt climb reaches the upper corridor");
+    }
     {
       // Design: the card must be held at the reader (1s, within 230cm).
       const auto beforeReader = a.player->GetPosition();

@@ -1,4 +1,5 @@
 #pragma once
+#include "SoundAuthoringSources.h"
 #include "AssetManager.h"
 #include "Component/AnimationComponent.h"
 #include "Component/PrefabInstanceComponent.h"
@@ -53,8 +54,6 @@ inline const std::vector<Rule> &Rules() {
       {"runningCameraDistance", "카메라 / 달리기 거리", 280.0f, .001f, 10000},
       {"radioApproachSpeed", "연출 / 라디오 접근 속도", 400.0f, .001f, 10000},
       {"spaceScale1", "가져오기 / 1층 기준 배율", 1.35f, .001f, 10000},
-      {"readableAmbient", "조명 / 환경 밝기", 0.18f, .001f, 10000},
-      {"readableFill", "조명 / 보조 밝기", 0.1f, .001f, 10000},
       {"interactionFacingAngle", "상호작용 / 허용 각도", 45.0f, .001f, 180},
       {"catchDistance2", "적 지하 / 포획 거리 cm", 70.0f, .001f, 10000},
       {"generatorShutterBreakSeconds", "셔터 / 발전기 소음 파괴 초", 3.2f,
@@ -311,6 +310,11 @@ public:
     item.kind = ContentKind::Sound;
     item.role = "sound";
     item.looping = true;
+  }
+  ~SoundEmitterContentComponent() override { SoundAuthoring::RemoveSource(this); }
+  void OnRegister() override {
+    PrototypePlacementComponent::OnRegister();
+    SoundAuthoring::AddSource(this);
   }
 };
 

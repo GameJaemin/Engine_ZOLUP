@@ -52,9 +52,11 @@ TraversalComponent::GetCameraShot(const Vector3 &playerPosition) const {
     const float length = travel.Length();
     if (length > 0.001f) {
       travel = travel / length;
-      shot.position = entry - travel * link.passageCameraDistance +
+      // Behind the crawling player, looking along the passage. The blend pulls
+      // the camera in from the player, so walls never come between them.
+      shot.target = playerPosition + Vector3{0.0f, 60.0f, 0.0f};
+      shot.position = playerPosition - travel * link.passageCameraDistance +
                       Vector3{0.0f, link.passageCameraHeight, 0.0f};
-      shot.target = (entry + exit) * 0.5f + Vector3{0.0f, 60.0f, 0.0f};
     }
   }
   return shot;

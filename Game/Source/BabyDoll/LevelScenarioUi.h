@@ -310,7 +310,10 @@ void BabyDollApplication::DrawScenario() {
             ? IM_COL32(146, 181, 186, 255)
             : gold;
     const ContentItem *highlight = nullptr;
-    if (selected.kind == InteractionKind::Authored)
+    // No world outline while a puzzle/reading panel is open (it sits over it).
+    if (!s.readID.empty() || !s.mini.mode.empty())
+      ;
+    else if (selected.kind == InteractionKind::Authored)
       highlight = &contentScene->gameplay[selected.index].item;
     else if (selected.kind == InteractionKind::Table)
       for (auto &b : contentScene->gameplay)
