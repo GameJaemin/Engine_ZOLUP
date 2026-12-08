@@ -1276,6 +1276,10 @@
     <ClInclude Include="Game\Source\BabyDoll\BabyDollOnlineLaunch.h"><Filter>Game\Source</Filter></ClInclude>
   </ItemGroup>
   <ItemGroup>
+<ClInclude Include="Game\Source\BabyDoll\SoundRingAppearanceComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+<ClCompile Include="Game\Source\BabyDoll\SoundRingAppearanceComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
     <ClCompile Include="Game\Source\BabyDoll\ContentAuthoring.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\HidingAuthoring.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\TriggerAuthoring.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>

@@ -590,6 +590,10 @@
     <ClInclude Include="Game\Source\BabyDoll\BabyDollOnlineLaunch.h" />
   </ItemGroup>
   <ItemGroup>
+<ClInclude Include="Game\Source\BabyDoll\SoundRingAppearanceComponent.h" />
+<ClCompile Include="Game\Source\BabyDoll\SoundRingAppearanceComponent.cpp" />
+  </ItemGroup>
+  <ItemGroup>
     <ClCompile Include="Game\Source\BabyDoll\ContentAuthoring.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\HidingAuthoring.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\TriggerAuthoring.cpp" />

@@ -7,6 +7,7 @@
 #include "BabyDoll/SoundAuthoring.h"
 #include "BabyDoll/PrototypeMapComponent.h"
 #include "BabyDoll/GameRig.h"
+#include "BabyDoll/SoundRingAppearanceComponent.h"
 #include "BabyDoll/ObjectSoundAuthoring.h"
 #include "BabyDoll/PatrolRouteAuthoring.h"
 #include "BabyDoll/ThirdPersonCameraAuthoring.h"
@@ -15,6 +16,6 @@ namespace GameLaunch
 {
 bool RegisterComponents(ComponentTypeRegistry& registry)
 {
-	return RegisterPrototypeLightType() && GameRig::Register(registry) && ThirdPersonCameraAuthoring::Register(registry) && ObjectSoundAuthoring::Register(registry) && SoundAuthoring::Register(registry) && PatrolRouteAuthoring::Register(registry) && RegisterLevelCharacterComponents(registry) && RegisterLevelCollisionComponents(registry) && RegisterLevelPrototypePresentation(registry) && RegisterLevelEditorPlayComponent(registry) && RegisterPrototypeMapComponents(registry);
+	return RegisterSoundRingAppearanceComponent(registry) && RegisterPrototypeLightType() && GameRig::Register(registry) && ThirdPersonCameraAuthoring::Register(registry) && ObjectSoundAuthoring::Register(registry) && SoundAuthoring::Register(registry) && PatrolRouteAuthoring::Register(registry) && RegisterLevelCharacterComponents(registry) && RegisterLevelCollisionComponents(registry) && RegisterLevelPrototypePresentation(registry) && RegisterLevelEditorPlayComponent(registry) && RegisterPrototypeMapComponents(registry);
 }
 }

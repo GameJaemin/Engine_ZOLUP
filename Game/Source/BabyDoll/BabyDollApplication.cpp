@@ -3,6 +3,7 @@
 #endif
 #include "BabyDollApplication.h"
 #include "GameRig.h"
+#include "SoundRingAppearanceComponent.h"
 #include "ObjectSoundAuthoring.h"
 #include "ScenarioPerformance.h"
 #include "BabyDollV4.h"
@@ -604,7 +605,7 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 	if (!LoadCharacterContent()) { Log::Write(LogLevel::Error, "BabyDoll", "Invalid Characters.json"); return false; }
 	visualYawOffset = stitchCharacter.IsCustom() ? stitchCharacter.yaw : config.monsterVisualYawOffset;
 	boxModel = AssetManager::Get().LoadModel("Game/Content/BabyDoll/Geometry/Box.gltf");
-	ringModel = AssetManager::Get().LoadModel("Game/Content/BabyDoll/Geometry/Ring.gltf");
+	ringModel = AssetManager::Get().LoadModel("Game/Content/BabyDoll/Geometry/SoundRingSurface.gltf");
 	if (!boxModel || !ringModel) { Log::Write(LogLevel::Error, "BabyDoll", "Geometry assets could not be loaded"); return false; }
 	if (independent)
 	{
@@ -709,7 +710,30 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 	if (!soundRing)
 	{
 		soundRing = InstantiateModel(*world, ringModel, { ringMaterial }, { std::string("Sound radius"), Transform{} });
+		if (!soundRing) { return false; }
 		auto rig = std::make_unique<GameRigComponent>(); rig->role = "soundRing"; soundRing->AddComponent(std::move(rig));
+	}
+	if (!soundRing || ringModel->meshes.empty()) { return false; }
+	// 맵의 표시 설정을 Play 복사본에만 적용한다. 편집 원본의 재질은 바꾸지 않는다.
+	MaterialParameters ringParameters = ringMaterial->parameters;
+	if (const auto* appearance = soundRing->GetComponent<SoundRingAppearanceComponent>())
+	{
+		ringParameters.baseColor = appearance->color;
+		ringParameters.baseColorAlpha = appearance->opacity;
+	}
+	const auto ringInstance = std::make_shared<const Material>("Sound ring appearance", "", std::move(ringParameters));
+	std::vector<GameObject*> ringParts{ soundRing };
+	while (!ringParts.empty())
+	{
+		GameObject* part = ringParts.back();
+		ringParts.pop_back();
+		if (auto* mesh = part->GetComponent<StaticMeshComponent>())
+		{
+			mesh->SetStaticMesh(ringModel->meshes.front());
+			if (!mesh->SetMaterial(ringInstance)) { return false; }
+		}
+		const auto& children = part->GetChildren();
+		ringParts.insert(ringParts.end(), children.begin(), children.end());
 	}
 	const std::vector<ObjectID> beforeProps=SnapshotObjects(*world);
 	if (!independent && !physicsProps.Initialize(*world, boxModel, space, config)) { return false; }

@@ -389,3 +389,9 @@ Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-net-test --net-join=12
 새 퍼즐은 원본 발전기/벨트 플래그 없이 각각 독립적으로 작동한다. 완료 상태와 성공/실패 신호를 트리거에 연결한다. 퍼즐이 경고할 셔터는 **감시 셔터** 참조로 지정한다. Map_Prototype의 기존 두 퍼즐에는 원래 진행 조건과 완료 신호를 명시적으로 보존했다. 기존 1층/지하 실행기는 계속 `PrototypeMapComponent`의 스토리 모드를 사용한다. 원본 스토리 ID에 의존하지 않는 별도 실험 맵은 `ContentMapComponent` 하나와 GameRules, PlayerStart, 바닥을 배치한다. 현재 적 런타임은 한 번에 한 NPC를 제어하는 프로토타입 구조다.
 
 검증 명령 `--content-authoring-test`는 실제 네이티브 에디터 사본에서 공통 수치, 독립 퍼즐/이동 장치, 아트 보존, 단계 추가, 참조 연결과 계층 복사, Undo/Redo, 저장/재열기, Play/Stop을 검사한다. 원본 스토리 ID가 없는 별도 맵의 시작/목표/영역 이벤트도 검사한다. 자동 검사는 수동 OS 조작 플레이테스트를 대신하지 않으며 LAN 연결 검사는 제외한다.
+
+## 소리 링 표시 설정
+
+Hierarchy에서 `Sound radius`를 선택하고 `SoundRingAppearanceComponent`의 **링 색상**과 **링 불투명도**를 수정한 뒤 맵을 저장한다. 색상 선택기는 기존 Inspector 기능을 사용하며, 설정은 다음 Play 시작 때 적용된다. 기본 색상은 청록색, 불투명도는 0.3이다. Map_Prototype, Map_Overview와 BabyDoll Game 키트 프리팹에 컴포넌트가 포함돼 있다. 이전 맵은 `Sound radius` 루트에 같은 컴포넌트를 추가하면 된다. 컴포넌트가 없는 맵은 `SoundRing.material.json`의 기본값을 쓴다.
+
+게임 전용 `SoundRingSurface.gltf`와 `Shaders/SoundRing_PS.hlsl`이 소리 반경 안쪽에 폭 12cm의 띠를 그린다. 안팎 경계는 같은 농도이고 띠 중앙의 농도는 경계의 22%다. 반경 15cm 미만에서는 폭을 줄여 중심을 넘지 않게 하고, 1cm 미만은 표시하지 않는다. 벽이나 오브젝트에 가려진 부분은 기존 깊이 판정대로 숨겨진다. 소리 전파 판정과 엔진·렌더러·에디터 코드는 변경하지 않는다.
