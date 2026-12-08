@@ -11,6 +11,7 @@
 #include "BabyDollOnline.h"
 #include "ContentSceneState.h"
 #include "ScenarioOverlapTriggers.h"
+#include "InteractionOverlaps.h"
 #include "CheckpointWriter.h"
 
 #include "HeartComponent.h"
@@ -147,6 +148,8 @@ void BabyDollApplication::ScenarioEvent(const std::string &event,
 }
 bool BabyDollApplication::InitializeScenario() {
   scenarioOverlaps.reset();
+  interactionOverlaps.reset();
+  interactionLatch = {};
   levelScenario = std::make_unique<LevelScenario>();
   auto &s = *levelScenario;
   s.Bind(contentScene->document);
@@ -275,6 +278,10 @@ bool BabyDollApplication::InitializeScenario() {
     return false;
   }
   ScenarioEvent("start");
+  interactionOverlaps = std::make_unique<InteractionOverlaps>(*world);
+  if (!interactionOverlaps->Initialize(contentScene->document, contentScene->runtimeRoots, scenarioOverlaps->PlayerProbe()))
+    return false;
+  interactionOverlaps->Synchronize(player->GetPosition());
   RefreshScenarioVisuals();
   checkpoint.scenarioState = s.Encode();
   return true;
@@ -796,6 +803,7 @@ bool BabyDollApplication::DropScenarioItem(bool activate) {
 // Returns true when this tick is fully owned by a sequence or belt ride.
 bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   scenarioOverlaps->MovePlayer(player->GetPosition());
+  if(interactionOverlaps)interactionOverlaps->Synchronize(player->GetPosition());
   ScenarioPerformance::Scope profile("Scenario");
   auto &s = *levelScenario;
   s.time += dt;

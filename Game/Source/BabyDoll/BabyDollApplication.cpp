@@ -11,6 +11,7 @@
 #include "BabyDollOnline.h"
 #include "ContentSceneState.h"
 #include "ScenarioOverlapTriggers.h"
+#include "InteractionOverlaps.h"
 #include "CheckpointWriter.h"
 
 #include "HeartComponent.h"
@@ -1160,7 +1161,7 @@ void BabyDollApplication::Interact(int selected)
 	player->SetMode(PlayerMode::Hidden);
 	player->Teleport(tables[index]->center);
 	if(levelScenario)for(const auto& b:contentScene->gameplay)if(b.table==index){ScenarioEvent("hide",b.item.designID);break;}
-	if (tables[index]->IsBreakableOccupancy()) { toast = "This hiding place has already been used."; toastTime = 4.0f; }
+	if (tables[index]->IsBreakableOccupancy()) { toast = "여기는 이미 한 번 숨었던 곳이다"; toastTime = 4.0f; }
 }
 
 void BabyDollApplication::LeaveTable(bool forced)
@@ -1859,6 +1860,8 @@ void BabyDollApplication::UpdateInteractionPrompt()
 		state.interact = target.kind != InteractionKind::None;
 		state.interactAction = InteractionActionLabel(target, locked);
 		state.interactActive = active && !locked;
+		const float deniedAge=gameTime-lockedFeedbackStart;
+		state.shakeOffset=lockedFeedback&&deniedAge>=0&&deniedAge<.15f?4*std::sin(deniedAge*120)*(1-deniedAge/.15f):0;
 		const bool sameTarget = target.kind == promptActiveTarget.kind && target.index == promptActiveTarget.index;
 		if (state.interactActive && !sameTarget)
 		{
@@ -1905,6 +1908,7 @@ std::optional<SceneRenderRequest> BabyDollApplication::GetRenderRequest()
 void BabyDollApplication::OnShutdown() noexcept
 {
 	scenarioOverlaps.reset();
+	interactionOverlaps.reset();
 	ReleaseScenarioUi();
 	online.reset();
 	StopContentAudio();

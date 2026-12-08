@@ -56,6 +56,7 @@ class ObjectSoundComponent;
 class StitchVisualComponent;
 class CheckpointWriter;
 class ScenarioOverlapTriggers;
+class InteractionOverlaps;
 struct ContentSceneState;
 struct ContentGameplayBinding;
 struct ImGuiViewport;
@@ -179,6 +180,9 @@ private:
 	bool ReleaseLure();
 	enum class InteractionKind { None, Table, Traversal, Authored, BrassKey, SilverKey, Gate };
 	struct InteractionTarget { InteractionKind kind = InteractionKind::None; int index = -1; };
+	mutable InteractionTarget interactionLatch;
+	bool lockedFeedback = true;
+	float lockedFeedbackStart = -100.0f;
 	InteractionTarget SelectInteraction() const;
 	/** v5 4.8: 사용 반경 밖, interactShowRadius(400 cm) 안의 대상. 회색 비활성 안내에만 쓴다. */
 	InteractionTarget SelectInteractionPreview() const;
@@ -258,6 +262,7 @@ private:
 	bool genericContentMode = false;
 	std::unique_ptr<LevelScenario> levelScenario;
 	std::unique_ptr<ScenarioOverlapTriggers> scenarioOverlaps;
+	std::unique_ptr<InteractionOverlaps> interactionOverlaps;
  struct ScenarioVisualEntry {
    std::vector<std::pair<ObjectID,std::shared_ptr<const StaticMesh>>> meshes;
    bool visible=true;

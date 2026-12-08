@@ -13,6 +13,8 @@
 #include "ObjectSoundComponent.h"
 #include "Paths.h"
 #include "InteractionAssist.h"
+#include "InteractionOverlaps.h"
+#include "InteractionVolumes.h"
 #include <rapidjson/document.h>
 #include <rapidjson/writer.h>
 #include <rapidjson/stringbuffer.h>
@@ -239,11 +241,11 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 {
 	InteractionTarget selected;
 	if (player->GetMode() != PlayerMode::Moving) { return selected; }
+	if(interactionOverlaps)interactionOverlaps->Synchronize(player->GetPosition());
 	// With a sound toy in hand the use key places it in front of the player.
 	// Another target takes the key only when aimed at directly; looking down
 	// leaves only low passages (to crawl through while carrying it).
 	bool placeLure = false;
-	const bool lookingDown = orbit->GetPitch() > 45;
 	if (levelScenario && inventory->Get(1))
 		for (const auto& b : contentScene->gameplay)
 			if (b.item.behavior == ContentBehavior::Lure && b.acquired && inventory->Holds(b.item.keyID)) placeLure = true;
@@ -251,24 +253,30 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 	const Vector3 eye = matrix.TransformPoint({});
 	Vector3 direction = matrix.TransformPoint({0, 0, 1}) - eye;
 	direction = direction / (std::max)(direction.Length(), .001f);
-	float best = -1;
+	float best = -10;
 	const auto consider = [&](InteractionKind kind, int index, Vector3 point, float range, std::optional<std::size_t> ownObstacle = {})
 	{
 		if (levelScenario) {
+			const ContentGameplayBinding* placed = nullptr;
+			for(const auto& b:contentScene->gameplay)
+				if((kind==InteractionKind::Authored && &b==&contentScene->gameplay[index]) ||
+				   (kind==InteractionKind::Table && b.table==index)) { placed=&b;break; }
+			const bool inBox=placed && (interactionOverlaps?interactionOverlaps->Contains(placed->item.id):InteractionVolumes::Contains(placed->item,player->GetPosition()));
+			if(!inBox && previewRange<=0)return;
 			range = (std::max)(range, previewRange);
 			const auto score = InteractionAssist::Score(space, player->GetPosition(),
 				direction, point, range,
-				levelScenario->Tune("interactionFacingAngle", 45.f), ownObstacle,eye);
+				levelScenario->Tune("interactionFacingAngle", 45.f), ownObstacle,eye,config.playerHeight,inBox);
 			const auto ray=point-eye;
 			const float cameraAim=ray.Length()>.01f ? direction.Dot(ray/ray.Length()) : 1.f;
-			if (placeLure && kind == InteractionKind::Traversal && cameraAim < .985f) return;
-			if (placeLure && kind != InteractionKind::Traversal && (lookingDown || cameraAim < .97f)) return;
+			if (placeLure && kind==InteractionKind::Authored && placed && !placed->door) return;
 			const bool underfoot=kind==InteractionKind::Traversal && PrototypeMath::Distance(point,player->GetPosition()+Vector3{0,60,0})<35;
 			float priority = 0;
             if (kind==InteractionKind::Authored && levelScenario->chapter==2 &&
                 ScenarioInteraction::Evaluate(*levelScenario,contentScene->gameplay[index].item,ScenarioCondition(contentScene->gameplay[index].item.activationCondition))==ScenarioInteraction::Status::Ready) priority=.06f;
             // Facing inside the zone decides; crosshair aim only breaks near ties.
-            const float rank=score ? *score+.15f*cameraAim-(underfoot?.06f:0.f)+priority : -2.f;
+            const float sticky=previewRange<=0 && interactionLatch.kind==kind && interactionLatch.index==index ? .04f:0;
+            const float rank=score ? *score+.15f*cameraAim-(underfoot?.06f:0.f)+priority+sticky : -2.f;
 			if (score && rank > best) { best = rank; selected = {kind,index}; }
 			return;
 		}
@@ -296,16 +304,20 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 		if(levelScenario&&!traversal->CanBegin(static_cast<int>(i),*player,config,&space))continue;
 		if (levelScenario)
 		{
+			const ContentItem* placement=nullptr;
+			for(const auto& b:contentScene->gameplay)if(b.traversal==static_cast<int>(i)){placement=&b.item;break;}
+			if(placement&&InteractionVolumes::IsExplicit(*placement)&&!InteractionVolumes::Contains(*placement,player->GetPosition()))continue;
 			// The opening's entry box + the view looking into the passage.
 			// No sight ray: the cabinet itself would hide its own opening up close.
-			const CrawlEntryZone zone{levelScenario->Tune("crawlZoneDepth", 90.f), levelScenario->Tune("crawlZoneInside", 40.f),
+			const CrawlEntryZone zone{placement&&InteractionVolumes::IsExplicit(*placement)?100000.f:levelScenario->Tune("interactionZoneDepth", levelScenario->Tune("crawlZoneDepth", 150.f)), levelScenario->Tune("crawlZoneInside", 40.f),
 				levelScenario->Tune("crawlZoneHalfWidth", 50.f), 100.f, levelScenario->Tune("crawlZoneAngle", 55.f)};
 			const auto facing = traversal->EntryZoneFacing(static_cast<int>(i), player->GetPosition(), direction, zone);
 			if (!facing) { continue; }
 			// Same scale as a facing item (score + .15 aim): what the view points at
 			// more directly wins, e.g. a hiding cabinet right beside the opening.
 			const float rank = 1.17f * *facing;
-			if (rank > best) { best = rank; selected = {InteractionKind::Traversal, static_cast<int>(i)}; }
+			const float sticky=previewRange<=0&&interactionLatch.kind==InteractionKind::Traversal&&interactionLatch.index==static_cast<int>(i)?.04f:0;
+			if (rank+sticky > best) { best = rank+sticky; selected = {InteractionKind::Traversal, static_cast<int>(i)}; }
 			continue;
 		}
 		const Vector3 target = PrototypeMath::Distance(player->GetPosition(), link.start) < PrototypeMath::Distance(player->GetPosition(), link.end) ? link.start : link.end;
@@ -313,7 +325,7 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 	}
 	// Low passages remain usable while carrying bait, including when viewed
 	// from directly above. Elsewhere a downward view deliberately places it.
-	if (placeLure && lookingDown) return selected.kind == InteractionKind::Traversal ? selected : InteractionTarget{};
+	// A held item yields only to doors, hiding places and passage mouths.
 	for (std::size_t i = 0; i < contentScene->gameplay.size(); ++i)
 	{
 		if(!contentScene->gameplay[i].item.enabled)continue;
@@ -327,6 +339,7 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 		consider(InteractionKind::Authored, static_cast<int>(i), ContentInteractionPoint(binding, player->GetPosition()), binding.item.interactionRadius, binding.obstacle);
 	}
 	if (doorEnabled) { consider(InteractionKind::Gate, 3, layout.ClosestDoorPoint(player->GetPosition()) + Vector3{0, 120, 0}, layout.interactionDistance); }
+	if(previewRange<=0)interactionLatch=selected;
 	return selected;
 }
 

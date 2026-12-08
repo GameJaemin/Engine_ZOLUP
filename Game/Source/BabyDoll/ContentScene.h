@@ -76,6 +76,8 @@ struct ContentItem
 	ContentSoundSettings sound;
 	Transform visualTransform;
 	Vector3 collisionOffset, entryPoint, hidePoint, exitPoint{0, 0, -230}, openOffset{0, 300, 0};
+	// Placement-local interaction volume (cm). Zero half extents use role defaults at the object edge.
+	Vector3 interactionBoxCenter, interactionBoxHalf;
 	float interactionRadius = 200, openSeconds = 0.5f, openYaw = 0;
 	int keyID = 3, requiredKeyID = 3, hidingUses = 1, passageKind = 0;
 	int hidingExitMask = 15;

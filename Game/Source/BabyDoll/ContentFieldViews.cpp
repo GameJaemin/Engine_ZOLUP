@@ -13,7 +13,7 @@ using Names = std::vector<std::string_view>;
 
 // Shown on every content component: identity, box, art.
 inline const Names &Common() {
-  static const Names n = {"designID", "resolvedID", "enabled", "halfExtents", "collisionOffset",
+  static const Names n = {"designID", "resolvedID", "enabled", "halfExtents", "collisionOffset", "interactionBoxCenter", "interactionBoxHalf",
                           "collision", "color", "visualAsset", "visualTransform", "replaceArt", "artFromPrefab", "artFromPrefabAll",
                           "fitVisualBounds"};
   return n;

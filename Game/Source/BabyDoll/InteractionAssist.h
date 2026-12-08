@@ -15,13 +15,13 @@ inline std::optional<float> Score(const GameplaySpace &space, Vector3 player,
                                   float halfAngleDegrees,
                                   std::optional<std::size_t> ownObstacle = {},
                                   std::optional<Vector3> viewOrigin = {},
-                                  float bodyHeight = 120.f) {
+                                  float bodyHeight = 120.f, bool inBox = false) {
   const auto delta = target - player;
   Vector3 flat{delta.x, 0, delta.z};
   const float flatDistance = flat.Length();
   const float outside = delta.y - std::clamp(delta.y, 0.f, bodyHeight);
   const float reach = std::sqrt(flatDistance * flatDistance + outside * outside);
-  if (reach > range)
+  if (!inBox && reach > range)
     return {};
   forward.y = 0;
   forward = forward / (std::max)(forward.Length(), .001f);
@@ -37,7 +37,7 @@ inline std::optional<float> Score(const GameplaySpace &space, Vector3 player,
     facing = (std::max)(facing, facingFrom(*viewOrigin));
   const float limit =
       std::cos(std::clamp(halfAngleDegrees, 10.f, 70.f) * .01745329252f);
-  if (facing < limit)
+  if (!inBox && facing < limit)
     return {};
   const Vector3 origin = player + Vector3{0, 105, 0};
   const auto sight = target - origin;

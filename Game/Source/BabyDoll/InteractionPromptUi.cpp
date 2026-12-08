@@ -108,7 +108,7 @@ void InteractionPromptUi::Build()
 	detachedRoot = std::move(panel);
 }
 
-void InteractionPromptUi::PlaceLine(Line& line, const std::string& text, bool shown, float bottom, bool active, float scale)
+void InteractionPromptUi::PlaceLine(Line& line, const std::string& text, bool shown, float bottom, bool active, float scale, float shake)
 {
 	if (line.background == nullptr || line.text == nullptr || line.backgroundSlot == nullptr || line.textSlot == nullptr) { return; }
 	if (line.text->GetText() != text) { line.text->SetText(text); }
@@ -120,8 +120,8 @@ void InteractionPromptUi::PlaceLine(Line& line, const std::string& text, bool sh
 	// 글자 크기는 지난 배치 결과다. 문구가 처음 바뀐 한 프레임만 배경이 늦게 맞춰진다.
 	const Vector2 textSize = line.text->GetDesiredSize();
 	const Vector2 backgroundSize{ textSize.x + PaddingX * 2.0f, textSize.y + PaddingY * 2.0f };
-	line.backgroundSlot->SetOffsets(Margin{ 0.0f, -bottom, shown ? backgroundSize.x : 0.0f, shown ? backgroundSize.y : 0.0f });
-	line.textSlot->SetOffsets(Margin{ 0.0f, -(bottom + PaddingY), 0.0f, 0.0f });
+	line.backgroundSlot->SetOffsets(Margin{ shake, -bottom, shown ? backgroundSize.x : 0.0f, shown ? backgroundSize.y : 0.0f });
+	line.textSlot->SetOffsets(Margin{ shake, -(bottom + PaddingY), 0.0f, 0.0f });
 }
 
 void InteractionPromptUi::Update(World* world, const InteractionPromptState& state)
@@ -146,7 +146,7 @@ void InteractionPromptUi::Update(World* world, const InteractionPromptState& sta
 
 	// 아이템 줄이 아래, 상호작용 줄이 그 위다. 한 줄만 보이면 아래 자리에 둔다.
 	const float interactBottom = state.useItem ? LowerLineBottom + LineSpacing : LowerLineBottom;
-	PlaceLine(interactLine, LineText(state.interactKey, state.interactAction), state.interact, interactBottom, state.interactActive, state.interactScale);
+	PlaceLine(interactLine, LineText(state.interactKey, state.interactAction), state.interact, interactBottom, state.interactActive, state.interactScale, state.shakeOffset);
 	PlaceLine(useItemLine, LineText(state.useItemKey, state.useItemAction.empty() ? std::string("내려놓기") : state.useItemAction), state.useItem, LowerLineBottom);
 
 	if (attachedWorld == nullptr && detachedRoot)

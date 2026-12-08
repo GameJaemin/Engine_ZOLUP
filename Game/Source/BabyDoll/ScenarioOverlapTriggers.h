@@ -124,4 +124,5 @@ public:
       probe->GetComponent<TransformComponent>()->SetPosition(position);
   }
   bool Contains(const std::string &id) const { return state->touching.contains(id); }
+  ObjectID PlayerProbe() const { return state->player; }
 };

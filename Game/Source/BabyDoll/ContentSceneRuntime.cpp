@@ -1545,6 +1545,7 @@ void BabyDollApplication::BuildContentGameplay()
 			link.cameraPosition = link.start + Vector3{0, 150, -300};
 			link.cameraTarget = (link.start + link.end) * 0.5f + Vector3{0, 60, 0};
 			link.cameraAlongPassage = true; // camera in line with the doorway, behind the side entered
+			binding.traversal = static_cast<int>(traversal->links.size());
 			traversal->links.push_back(link);
 		}
 		e.gameplay.push_back(binding);

@@ -285,7 +285,9 @@ void BabyDollApplication::DrawHidingExits()
 					return ImVec2(origin.x + (x / w + 1) * size.x * 0.5f, origin.y + (1 - y / w) * size.y * 0.5f);
 				};
 				const auto* table = tables[occupiedTable];
-				for (const auto& exit : table->AvailableExits(space, config.playerRadius, config.playerHeight))
+				Vector3 chosenExit;
+				const bool hasExit=table->FindExit(orbit->GetYaw(),{},space,chosenExit,false,config.playerRadius,config.playerHeight);
+				for (const auto& exit : hasExit ? std::vector<Vector3>{chosenExit} : std::vector<Vector3>{})
 				{
 					const auto a = project(Vector3::Lerp(table->center, exit, 0.73f) + Vector3{0, 3, 0});
 					const auto b = project(exit + Vector3{0, 3, 0});
@@ -336,6 +338,7 @@ void BabyDollApplication::DrawPanelContents()
 		}
 	}
 	ImGui::SeparatorText("Play mode");
+	ImGui::Checkbox("잠긴 곳 피드백", &lockedFeedback);
 	if(levelScenario){ImGui::TextWrapped("Walking uses alternating foot presses, not WASD. Mouse only turns the view. The first shot lasts 9 seconds.");ImGui::TextWrapped("First exit: the already-open curtain in the right-hand wall of storage, near the back corner. Tap S / period in co-op, or S / D in single player.");}
 	const bool wasSolo = soloControls;
 	if (ImGui::RadioButton("Single player (S / D)", soloControls)) { soloControls = true; }

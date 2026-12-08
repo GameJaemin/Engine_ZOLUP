@@ -2,6 +2,7 @@
 #include "HidingAuthoring.h"
 #include "TriggerAuthoring.h"
 #include "InteractionPromptUi.h"
+#include "InteractionVolumeTests.h"
 #include "Engine.h"
 #include "CheckpointIO.h"
 
@@ -13,6 +14,7 @@ auto LevelScenarioTests::Check(bool ok, const char *label) -> void {
   }
 
 auto LevelScenarioTests::Rules() -> int {
+    RunInteractionVolumeTests();
     {
       // Prototype.json values are edited in the map's GameRulesComponent.
       PrototypeConfig json;

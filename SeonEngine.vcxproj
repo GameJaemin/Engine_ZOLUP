@@ -651,4 +651,19 @@
       <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\InteractionVolumes.h" />
+    <ClCompile Include="Game\Source\BabyDoll\InteractionVolumes.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\InteractionOverlaps.h" />
+    <ClCompile Include="Game\Source\BabyDoll\InteractionOverlaps.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\InteractionVolumeVisualizer.h" />
+    <ClCompile Include="Game\Source\BabyDoll\InteractionVolumeVisualizer.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\InteractionVolumeTests.h" />
+    <ClCompile Include="Game\Source\BabyDoll\InteractionVolumeTests.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\InteractionSelectionTests.cpp" />
+  </ItemGroup>
 </Project>

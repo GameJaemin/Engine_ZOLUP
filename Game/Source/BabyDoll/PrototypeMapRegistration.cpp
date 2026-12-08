@@ -42,6 +42,8 @@ ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMa
 	FIELD(doorCloseWav);
 	FIELD(visualTransform);
 	FIELD(collisionOffset);
+	ok = ContentFieldViews::Expose(registry,"interactionBoxCenter",[](const C& c){return c.item.interactionBoxCenter;},[](C& c,Vector3 v){c.item.interactionBoxCenter=v;},{.displayName="상호작용 박스 / 로컬 중심 cm"}) && ok;
+	ok = ContentFieldViews::Expose(registry,"interactionBoxHalf",[](const C& c){return c.item.interactionBoxHalf;},[](C& c,Vector3 v){if(v.x<0||v.y<0||v.z<0)return false;if((v.x==0||v.y==0||v.z==0)&&(v.x!=0||v.y!=0||v.z!=0))return false;c.item.interactionBoxHalf=v;return true;},{.displayName="상호작용 박스 / 반크기 cm (모두 0=자동)"}) && ok;
 	ok=ContentFieldViews::Expose(registry, "replaceArt",[](const C&){return std::string();},ContentAuthoring::ReplaceArt,{.displayName="아트 교체 (glTF/프리팹 경로 입력 · 기능은 유지)"},true)&&ok;
 	ok=ContentFieldViews::Expose(registry, "artFromPrefab",[](const C&){return false;},[](C& c,bool run){return ContentAuthoring::ArtFromPrefabAction(c,run,false);},{.displayName="아트를 프리팹 원본으로 (이 인스턴스)"},true)&&ok;
 	ok=ContentFieldViews::Expose(registry, "artFromPrefabAll",[](const C&){return false;},[](C& c,bool run){return ContentAuthoring::ArtFromPrefabAction(c,run,true);},{.displayName="아트를 프리팹 원본으로 (같은 프리팹 전체)"},true)&&ok;

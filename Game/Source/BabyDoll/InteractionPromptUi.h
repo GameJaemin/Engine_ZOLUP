@@ -27,6 +27,7 @@ struct InteractionPromptState
 	bool interactActive = true;
 	// 활성이 될 때 잠깐 커졌다 돌아오는 배율(InteractPopTime)이다.
 	float interactScale = 1.0f;
+	float shakeOffset = 0.0f;
 };
 
 /**
@@ -65,7 +66,7 @@ private:
 	};
 
 	void Build();
-	void PlaceLine(Line& line, const std::string& text, bool shown, float bottom, bool active = true, float scale = 1.0f);
+	void PlaceLine(Line& line, const std::string& text, bool shown, float bottom, bool active = true, float scale = 1.0f, float shake = 0.0f);
 
 private:
 	// 층에서 빠져 있을 때 소유한다. 붙어 있으면 비어 있고 attachedWorld의 층이 소유한다.

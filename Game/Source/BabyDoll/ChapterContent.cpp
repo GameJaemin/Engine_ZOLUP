@@ -173,14 +173,14 @@ std::string BabyDollApplication::InteractionActionLabel(const InteractionTarget&
 			|| inventory->Contains(b.door->keyID);
 		if (permitted) { return "카드키 사용"; }
 		locked = true;
-		return "문 열기 (잠김)";
+		return "카드키가 필요하다";
 	}
 	if (levelScenario && b.item.role == "staffLever")
 	{
 		// Inner card reader of the staff room door: needs the temporary staff card.
 		if (levelScenario->Flag("card1") || levelScenario->Flag("stairs.unlocked")) { return "카드키 사용"; }
 		locked = true;
-		return "카드키 사용 (카드 없음)";
+		return "카드키가 필요하다";
 	}
 	switch (b.item.behavior)
 	{
@@ -208,6 +208,12 @@ void BabyDollApplication::UseHand(int hand)
 			const bool moving = door && std::abs((door->state.targetOpen ? 1.0f : 0.0f) - door->state.opening) > 0.001f;
 			const bool sameDoorBusy = pressed.index == doorCooldownIndex && doorCooldownRemaining > 0.0f;
 			if (moving || (door && sameDoorBusy)) { return; }
+			bool locked=false;
+			const auto reason=InteractionActionLabel(pressed,locked);
+			if(locked) {
+				if(lockedFeedback){lockedFeedbackStart=gameTime;toast=reason;toastTime=2;audio.Play("ui_tick",player->GetPosition(),.25f);}
+				return;
+			}
 		}
 	}
 	if (doll) { doll->UseHand(hand); }

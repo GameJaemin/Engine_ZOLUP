@@ -78,6 +78,10 @@ bool ValidateContentDocument(const ContentDocument& doc, std::string& error, boo
 	std::string playerNames, monsterNames;
 	for (const auto& i : doc.items)
 	{
+		const auto& h = i.interactionBoxHalf;
+		if (!Finite(i.interactionBoxCenter) || !Finite(h) ||
+			!((h.x == 0 && h.y == 0 && h.z == 0) || (h.x > 0 && h.y > 0 && h.z > 0)))
+		{ error = "상호작용 박스는 모든 반크기가 양수이거나 모두 0이어야 합니다: " + i.name; return false; }
 		if(i.reusableDevice && (i.puzzleCount<1||i.puzzleCount>16||i.puzzleMistakes<1||i.puzzleMistakes>9||
 			!Finite(i.puzzleMarkerSpeed)||i.puzzleMarkerSpeed<=0||!Finite(i.puzzleTrackRadius)||i.puzzleTrackRadius<=0||i.puzzleTrackRadius>1||
 			!Finite(i.puzzleTrackGain)||i.puzzleTrackGain<=0||!Finite(i.puzzleTrackLoss)||i.puzzleTrackLoss<0||
@@ -224,6 +228,8 @@ std::string EncodeContentDocument(const ContentDocument& doc)
 			w.Key("behavior");
 			w.Int(static_cast<int>(i.behavior));
 			vec("collisionOffset", i.collisionOffset);
+			vec("interactionBoxCenter", i.interactionBoxCenter);
+			vec("interactionBoxHalf", i.interactionBoxHalf);
 			vec("entryPoint", i.entryPoint);
 			vec("hidePoint", i.hidePoint);
 			vec("exitPoint", i.exitPoint);
