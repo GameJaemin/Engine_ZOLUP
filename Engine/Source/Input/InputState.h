@@ -57,6 +57,12 @@ public:
 	 */
 	void ReleaseAllKeys();
 
+	/**
+	 * 이번 프레임의 key 이벤트를 모두 지우고 누르지 않은 상태로 둔다. UI가 가져간 마우스 버튼을 게임 입력에서 뺄 때 쓴다.
+	 * Unknown과 범위 밖 값은 무시한다.
+	 */
+	void ConsumeKey(Key key);
+
 	/** Unknown과 범위 밖 값은 false를 반환한다. */
 	bool IsKeyDown(Key key) const;
 

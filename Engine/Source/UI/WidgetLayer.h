@@ -1,12 +1,16 @@
 #pragma once
 
+#include "Core/Math/Vector2.h"
+#include "Input/Key.h"
 #include "UI/WidgetDrawList.h"
 
+#include <array>
 #include <cstddef>
 #include <memory>
 #include <vector>
 
 class Geometry;
+class InputState;
 class Widget;
 
 /**
@@ -45,4 +49,31 @@ public:
 private:
 	// 앞쪽이 아래, 뒤쪽이 위다.
 	std::vector<std::unique_ptr<Widget>> rootWidgets;
+
+	// 입력
+public:
+	/**
+	 * 이번 프레임의 마우스 버튼 입력을 위젯에 먼저 전달하고, 위젯이 가져간 버튼 입력을 input에서 지운다.
+	 * input의 마우스 위치는 이 층을 배치한 뷰포트 출력 대상의 픽셀이어야 한다. Layout 뒤에 호출한다.
+	 */
+	void ProcessMouseInput(InputState& input);
+
+	/** 위젯이 가진 마우스 버튼을 모두 놓게 하고 OnMouseCaptureLost를 부른다. 이 층에 입력을 주지 않는 프레임에 호출한다. */
+	void ReleaseMouseCapture();
+
+private:
+	static constexpr std::size_t MouseButtonCount = 3;
+
+	/** point 아래 맨 위 위젯부터 부모 쪽으로 OnMouseButtonDown을 부른다. true를 반환한 위젯을 돌려주고 없으면 nullptr다. */
+	Widget* RouteMouseButtonDown(Key button, const Vector2& point);
+
+	/** slot 버튼을 가진 위젯이 트리에 있으면 OnMouseCaptureLost를 부르고, 가진 위젯을 비운다. */
+	void LoseMouseCapture(std::size_t slot);
+
+	/** widget이 이 층의 트리에 아직 있으면 true다. 이미 파괴되었을 수 있는 주소라 주소만 비교한다. */
+	bool ContainsWidget(const Widget* widget) const;
+
+	// 마우스 버튼마다 그 버튼을 가진 위젯이다. 인덱스는 MouseLeft, MouseRight, MouseMiddle 순서다.
+	// 비소유이며, 가진 동안 위젯이 떼어져 파괴되었을 수 있어 부르기 전에 ContainsWidget으로 확인한다.
+	std::array<Widget*, MouseButtonCount> mouseCaptures{};
 };
