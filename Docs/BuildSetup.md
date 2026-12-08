@@ -20,7 +20,7 @@ Visual Studio Installer에서 워크로드와 해당 구성 요소를 설치합�
 
 ## Visual Studio에서 실행
 
-Debug 및 Release x64에서 로컬 Windows 디버거로 F5를 누르면 기본 인자 `--editor`로 범용 에디터가 열립니다. 다른 모드로 실행하려면 **프로젝트 속성 > 구성 속성 > 디버깅 > 명령 인수**에서 현재 구성의 인자를 원하는 값으로 바꿉니다. 예를 들어 `--third-person`을 입력하면 Bistro 데모가 열립니다.
+Debug 및 Release x64에서 로컬 Windows 디버거로 F5를 누르면 기본 인자 `--editor`로 범용 에디터가 열립니다. 다른 모드로 실행하려면 **프로젝트 속성 > 구성 속성 > 디버깅 > 명령 인수**에서 현재 구성의 인자를 원하는 값으로 바꿉니다. 예를 들어 `--third-person`을 입력하면 Map_Prototype에서 곰 인형 Doll 3인칭 데모가 열립니다.
 
 개인 인자는 Git에서 제외되는 `SeonEngine.vcxproj.user`에 구성별로 저장됩니다. 공유 기본값으로 돌아가려면 Visual Studio를 닫고 이 파일에서 해당 구성의 `LocalDebuggerCommandArguments` 항목을 제거합니다.
 

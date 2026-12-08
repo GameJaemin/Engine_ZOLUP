@@ -461,7 +461,7 @@ struct ContentKitTests final : IApplication {
     auto *start = Child(w, nullptr, "Player Start");
     {
       auto startData = std::make_unique<PlayerStartContentComponent>();
-      startData->item.visualAsset = "Game/Content/Characters/Bear/Bear.gltf"; // default player character
+      startData->item.visualAsset = "Game/Content/Characters/Doll/Doll.gltf"; // default player character
       start->AddComponent(std::move(startData));
     }
     SavePrefab(w, *start, "Player Start");

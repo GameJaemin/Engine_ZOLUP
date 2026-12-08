@@ -61,11 +61,11 @@ Play 시작 때 값 사이의 관계를 검사한다. 심박은 평상시 < 소�
 `BabyDoll Game` 없이 `Player Start`만 있는 맵도 에디터 Play에서 걸어 다닐 수 있다. 아트팀 라이팅 맵을 그대로 확인하는 용도다.
 
 - 켜지는 조건: Play World에 `Player Start`가 있고 `BabyDoll Game`(PrototypeMap), 배치된 Player, 걷기 컨트롤러가 없을 때. `PlayerStartWalk.h`
-- 캐릭터: `--third-person`과 같은 3인칭 캐릭터(`ThirdPerson/ThirdPersonCharacter.h`, XBot Idle/Walk/Run 애니메이션)와 그 카메라를 Play 중에만 만들고 Stop하면 사라진다. Player Start의 `visualAsset` 모델에 Idle/Walk/Run 클립이 있으면 그 모델을 쓰고, 없으면(Bear.gltf 등) XBot을 쓴다. 조명·안개·하늘은 추가하거나 바꾸지 않는다.
+- 캐릭터: `--third-person`과 같은 3인칭 캐릭터(`ThirdPerson/ThirdPersonCharacter.h`, 기본 캐릭터는 뼈대·애니메이션이 있는 곰 인형 `Characters/Doll/Doll.gltf`)와 그 카메라를 Play 중에만 만들고 Stop하면 사라진다. Player Start의 `visualAsset` 모델을 쓴다(Kit/Player Start 기본값은 Doll). A_Doll_Idle/A_Doll_Walk/A_Doll_Run 클립이 있으면 걷기 애니메이션을 재생하고, 클립이 없는 정적 모델은 포즈 없이 그대로 움직인다. 조명·안개·하늘은 추가하거나 바꾸지 않는다.
 - 조작(3인칭 게임과 동일): `Walk Play` 창 이미지를 클릭해 마우스 잡기 → WASD 걷기 / Shift 달리기 / 마우스 시점 / Esc 마우스 놓기 / R 시작 위치로.
 - 충돌: 맵의 엔진 `BoxColliderComponent`가 하나라도 있으면 박스만 쓴다(박스마다 회전 포함 삼각형 12개, 윗면이 바닥이고 옆면이 벽). `NoCollision`/`Trigger`/Overlap 프리셋은 무시한다. 박스가 하나도 없으면 맵 메시 삼각형을 그대로 쓴다(Player Start만 놓은 아트 맵). `Walk Play` 창에 어느 쪽인지 표시된다.
 - 시작 위치: Player Start 아래 가장 높은 바닥(30cm 이하로 묻혀 있으면 그 위)으로 내려놓는다. 아래에 바닥이 없으면 위쪽의 가장 가까운 바닥을 쓴다.
-- 검사: `--walk-mode-test`는 `RenderMap.json`을 읽기만 해서 `Intermediate/WalkMode/Maps/RenderMap_WalkTest.json` 복사본으로 (1) 공중 Player Start + 박스 두 개: XBot 착지·벽·W 이동·조명 불변, (2) Player Start만: 메시 바닥 착지를 확인하고 원본 불변을 검사한다.
+- 검사: `--walk-mode-test`는 `RenderMap.json`을 읽기만 해서 `Intermediate/WalkMode/Maps/RenderMap_WalkTest.json` 복사본으로 (1) 공중 Player Start + 박스 두 개: Doll 착지·벽·W 이동·조명 불변, (2) Player Start만: 메시 바닥 착지를 확인하고 원본 불변을 검사한다.
 
 ### 아트 교체
 

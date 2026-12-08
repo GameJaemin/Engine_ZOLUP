@@ -13,7 +13,8 @@
 
 // Walk mode: a map that has only a Player Start (no BabyDoll Game, no placed
 // player or walkthrough controller) can still be walked in the editor's Play
-// with the third-person character (XBot: Idle/Walk/Run, the same controls as
+// with the third-person character (the Player Start's model, the skinned bear Doll by default; a model with the
+// A_Doll_Idle/Walk/Run clips animates, a static one moves as is; same controls as
 // --third-person). The character and its camera exist only in the Play World;
 // Stop discards them. Collision comes from engine BoxColliderComponents placed
 // in the map (each box becomes 12 triangles, rotation included); a map without
@@ -246,22 +247,14 @@ inline std::optional<float> FindFloor(const ThirdPersonScene &scene, const Vecto
   return std::nullopt;
 }
 
-// The Player Start's character when it has Idle/Walk/Run clips, else XBot.
+// The Player Start's model (animated when it has the idle/walk/run clips),
+// else the default bear Doll.
 inline ThirdPersonConfig CharacterConfig(const PlayerStartContentComponent &start) {
   ThirdPersonConfig config;
   const auto &asset = start.item.visualAsset;
   if (asset.ends_with(".gltf") || asset.ends_with(".glb"))
-    if (const auto model = AssetManager::Get().LoadModel(asset)) {
-      int clips = 0;
-      for (const auto &clip : model->animations)
-        clips += clip->GetName() == config.idleClip || clip->GetName() == config.walkClip ||
-                 clip->GetName() == config.runClip;
-      if (clips == 3)
-        config.modelPath = asset;
-      else
-        Log::Write(LogLevel::Info, "WalkMode",
-                   asset + " has no Idle/Walk/Run clips; walking with the third-person XBot");
-    }
+    if (AssetManager::Get().LoadModel(asset))
+      config.modelPath = asset;
   return config;
 }
 
