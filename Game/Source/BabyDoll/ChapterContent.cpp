@@ -175,6 +175,13 @@ std::string BabyDollApplication::InteractionActionLabel(const InteractionTarget&
 		locked = true;
 		return "문 열기 (잠김)";
 	}
+	if (levelScenario && b.item.role == "staffLever")
+	{
+		// Inner card reader of the staff room door: needs the temporary staff card.
+		if (levelScenario->Flag("card1") || levelScenario->Flag("stairs.unlocked")) { return "카드키 사용"; }
+		locked = true;
+		return "카드키 사용 (카드 없음)";
+	}
 	switch (b.item.behavior)
 	{
 	case ContentBehavior::Key: case ContentBehavior::Lure: return "들기";

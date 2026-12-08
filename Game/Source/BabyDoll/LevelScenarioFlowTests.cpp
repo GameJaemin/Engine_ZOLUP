@@ -526,6 +526,7 @@ auto LevelScenarioFlowTests::Tick(BabyDollApplication &a) -> void {
           goal = action.id == "tutorial entry"        ? Vector3{-390, 0, 500}
                  : action.id == "exhibit south aisle" ? Vector3{-30, 0, 430}
                  : action.id == "exhibit east"        ? Vector3{350, 0, 435}
+                 : action.id == "staff reader front"  ? Vector3{852, 0, 81} // x1.35 in 1F: just inside the crawl exit, facing the inner card reader
                  : action.id == "staff room bait"     ? Vector3{970, 0, -40}
                  : action.id == "shop wait spot"      ? Vector3{590, 0, -170}
                  : action.id == "staff door outside"  ? Vector3{790, 0, -35}

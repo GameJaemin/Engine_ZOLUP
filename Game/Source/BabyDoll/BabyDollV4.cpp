@@ -307,6 +307,9 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 		if (binding.acquired || binding.destroyed) { continue; }
 		if (binding.item.behavior != ContentBehavior::Key && binding.item.behavior != ContentBehavior::Lure && binding.item.behavior != ContentBehavior::Door && binding.item.behavior != ContentBehavior::EvacuationMap && binding.item.behavior != ContentBehavior::Mechanism) { continue; }
 		if (ContentInteractionDelegated(*contentScene, binding)) { continue; } // e.g. a card-reader door: only the reader
+		// The staff room door works only through its inner card reader from inside.
+		if (levelScenario && binding.item.role == "staffDoor")
+			if (const ContentItem* room = levelScenario->Find("staff.room"); room && ScenarioContains(*room, player->GetPosition())) { continue; }
 		consider(InteractionKind::Authored, static_cast<int>(i), ContentInteractionPoint(binding, player->GetPosition()), binding.item.interactionRadius, binding.obstacle);
 	}
 	if (doorEnabled) { consider(InteractionKind::Gate, 3, layout.ClosestDoorPoint(player->GetPosition()) + Vector3{0, 120, 0}, layout.interactionDistance); }

@@ -1233,13 +1233,67 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
               s.Flag("broken:break.table"),
           "first glass breaks the authored barricade and designated table");
     Check(s.fired.contains("TRG01_08"), "breach event is one-shot");
-    a.UseScenarioInteraction(*a.ScenarioBinding("staff.lever"));
+    // Decided 2026-12-08: the staff room keycard door opens only through its
+    // inner card reader with the temporary staff card; from inside the door
+    // itself takes no interaction.
+    auto *staff = a.ScenarioBinding("staff.door");
+    auto *reader = a.ScenarioBinding("staff.lever");
+    const auto staffCard = std::find_if(
+        a.contentScene->gameplay.begin(), a.contentScene->gameplay.end(),
+        [](auto &b) { return b.item.role == "card1"; });
+    Check(staff && reader && staffCard != a.contentScene->gameplay.end(),
+          "staff door, its inner card reader and the temporary card are authored");
+    s.flags["card1"] = false;
+    a.UseScenarioInteraction(*reader);
     Check(!s.Flag("staff.opened"),
           "staff card reader rejects use from outside the room");
     a.player->Teleport(s.Find("staff.room")->transform.position);
-    a.UseScenarioInteraction(*a.ScenarioBinding("staff.lever"));
-    auto *staff = a.ScenarioBinding("staff.door");
+    a.UseScenarioInteraction(*reader);
     a.StepContentGameplay(.01f);
+    {
+      bool locked = false;
+      const int readerIndex = int(reader - a.contentScene->gameplay.data());
+      const auto label = a.InteractionActionLabel({BabyDollApplication::InteractionKind::Authored, readerIndex}, locked);
+      Check(!s.Flag("staff.opened") && !staff->door->state.targetOpen && locked,
+            "without the staff card the inner reader stays shut and greyed");
+      (void)label;
+    }
+    a.UseScenarioInteraction(*staff);
+    a.StepContentGameplay(.01f);
+    Check(!staff->door->state.targetOpen && !s.Flag("staff.opened"),
+          "the staff door itself cannot be used from inside");
+    {
+      // From inside no door prompt at all, wherever the player stands in the room.
+      bool doorOffered = false;
+      const auto *room = s.Find("staff.room");
+      const auto doorAt = staff->item.transform.position;
+      for (float f : {.3f, .5f, .7f, .85f}) {
+        Vector3 p = room->transform.position + (doorAt - room->transform.position) * f;
+        p.y = room->transform.position.y;
+        if (!a.ScenarioContains(*room, p))
+          continue;
+        a.player->Teleport(p);
+        const auto pick = a.SelectV4Interaction();
+        doorOffered = doorOffered || (pick.kind == BabyDollApplication::InteractionKind::Authored &&
+                                      &a.contentScene->gameplay[pick.index] == staff);
+      }
+      Check(!doorOffered, "from inside the staff room the door offers no prompt");
+    }
+    a.player->Teleport(s.Find("staff.room")->transform.position);
+    a.UseScenarioInteraction(*staffCard);
+    Check(s.Flag("card1"), "temporary staff card picked up in the staff room");
+    {
+      bool locked = true;
+      const int readerIndex = int(reader - a.contentScene->gameplay.data());
+      Check(a.InteractionActionLabel({BabyDollApplication::InteractionKind::Authored, readerIndex}, locked) == "카드키 사용" && !locked,
+            "with the card the reader prompt reads 카드키 사용");
+    }
+    a.UseScenarioInteraction(*reader);
+    a.StepContentGameplay(.01f);
+    Check(s.Flag("staff.opened") && staff->door->state.targetOpen &&
+              !staff->door->state.locked && staff->door->state.unlockedOnce &&
+              s.Flag("card1"),
+          "the card at the inner reader opens the door (first unlock) and keeps the card for the stairs");
     a.brain->Reset(s.Find("staff.room")->transform.position);
     staff->door->SetState(false, true, 1);
     a.player->Teleport(s.Find("staff.room")->transform.position);
@@ -1292,12 +1346,6 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
             "after the second roar the confinement sequence ends");
     }
 
-    auto staffCard = std::find_if(
-        a.contentScene->gameplay.begin(), a.contentScene->gameplay.end(),
-        [](auto &b) { return b.item.role == "card1"; });
-    Check(staffCard != a.contentScene->gameplay.end(),
-          "temporary card authored in staff room");
-    a.UseScenarioInteraction(*staffCard);
     a.UseScenarioInteraction(*a.ScenarioBinding("stairs.door"));
     Check(s.Flag("stairs.unlocked") && !s.Flag("card1"),
           "stair reader consumes temporary card once");

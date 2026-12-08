@@ -2534,7 +2534,7 @@
 				}]
 		}, {
 			"id": "8fe32110-e24b-4ff5-870d-ddfd54be484c",
-			"name": "판매점 쪽 문 손잡이 (안쪽)",
+			"name": "판매점 쪽 문 카드 리더기 (안쪽)",
 			"prefab": "Game/Content/Prefabs/Level_1F/Inner Door Lever.prefab.json",
 			"transform": {
 				"position": [1188.0, 0.0, 40.5],

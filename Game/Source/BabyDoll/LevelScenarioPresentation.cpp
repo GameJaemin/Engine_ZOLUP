@@ -142,11 +142,13 @@ auto ScenarioPresentation::FirstFloorGoal(const LevelScenario &s, bool inPassage
     return {"L1:lv4mvn4a4wfhy", 4, 2};
   if (!s.fired.contains("TRG01_09"))
     return {"TRG01_09", 5, 9};
-  if (!s.Flag("staff.opened"))
-    return {s.stage < 13 ? "L1:e7l2ooiqoed2e" : "staff.lever", 6,
-            s.stage < 13 ? 1 : 0};
+  // The inner card reader needs the temporary staff card first.
+  if (!s.Flag("staff.opened") && s.stage < 13)
+    return {"L1:e7l2ooiqoed2e", 6, 1};
   if (!s.Flag("card1") && !s.Flag("stairs.unlocked"))
     return {"L1:lvab69m64p2g1", 6, 4};
+  if (!s.Flag("staff.opened"))
+    return {"staff.lever", 6, 0};
   if (!s.fired.contains("TRG01_10"))
     return {hasItem ? "staff.room" : "L1:lv6spsc3lkr2a", hasItem ? 8 : 7, 3};
   if (!s.Flag("staff.trapped"))

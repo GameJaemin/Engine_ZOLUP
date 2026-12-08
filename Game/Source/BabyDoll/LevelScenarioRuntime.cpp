@@ -375,10 +375,14 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
     ScenarioEvent("signal", "power");
     return true;
   }
+  // Decided 2026-12-08: the staff room keycard door opens only from its inner
+  // card reader (role staffLever), with the temporary staff card. The reader
+  // opens the door; that card use is the door's first unlock (v5 5.1.3). The
+  // card is not used up here: the stair door reader still needs it.
   if (role == "staffLever") {
     if (!s.Find("staff.room") ||
         !ScenarioContains(*s.Find("staff.room"), player->GetPosition())) {
-      s.subtitle = "직원실 안쪽 손잡이를 사용하자";
+      s.subtitle = "직원실 안쪽 카드 리더기를 사용하자";
       return true;
     }
     if (!s.Flag("card1") && !s.Flag("stairs.unlocked")) {
@@ -399,9 +403,15 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
     }
     return true;
   }
-  if (role == "staffDoor" && !s.Flag("staff.opened")) {
-    s.subtitle = "이 문은 안쪽 손잡이로만 열린다";
-    return true;
+  if (role == "staffDoor") {
+    // From inside the staff room only the reader works (no door prompt either).
+    if (s.Find("staff.room") &&
+        ScenarioContains(*s.Find("staff.room"), player->GetPosition()))
+      return true;
+    if (!s.Flag("staff.opened")) {
+      s.subtitle = "이 문은 안쪽 카드 리더기로만 열린다";
+      return true;
+    }
   }
   if (role == "stairsDoor") {
     if (s.Flag("stairs.unlocked")) {
