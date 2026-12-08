@@ -1,5 +1,9 @@
 # BabyDoll 프로토타입
 
+새 콘텐츠 프로그래머는 [개발 인수인계](../../../Docs/ContentProgrammerHandoff.md)에서 첫 실행, 구조, 제작 절차와 검증을 확인하고, [프리팹 전체 목록과 사용법](../../../Docs/ContentPrefabCatalog.md)에서 필요한 부품을 고른다.
+
+[2026-12-08 실행 검증 기록](../../../Docs/ContentHandoffValidation.md): Debug/Release 빌드와 자동 검사 10개 통과. 시작 카메라 거리 및 RenderMap의 JSON 충돌 표식으로 인한 걷기 검사는 실패 상태다. 아래 과거 기록과 현재 결과를 구분한다.
+
 최신 에디터에서 `Game/Content/Maps/Map_Prototype.level.json`을 열고 Play로 실행한다. 기본 실행도 에디터를 연다. 구형 `--contents` 장면, Gallery 데이터, 전용 콘텐츠 편집기와 변환 도구는 제거했다.
 
 - [실행·편집·LAN·검증 명령](../../../Docs/MapPrototype.md)
@@ -20,7 +24,7 @@ LAN은 호스트가 게임을 계산하고 참가자에게 v4 진행·사물·�
 
 Play 전 편집 화면에는 `Editor graybox lighting (off in Play)`의 주변광·방향광과 벽/바닥/문/가구별 회색 재질을 사용한다. 이 Game 컴포넌트는 Play 복사본에서 편집 조명만 끄며 Stop 후 원래 편집 조명은 유지된다. 조명은 해당 오브젝트의 Light 컴포넌트, 회색 값은 `LevelDesign/Graybox*.material.json`에서 수정한다.
 
-시작 조작: 에디터 Play → `Begin escape`(또는 Game 화면 클릭) → 약 9초 인트로가 끝나면 `S → . → S → .`를 번갈아 눌러 걷는다. 기본 협동 모드에서 `WASD`나 키를 계속 누르는 동작은 보행이 아니다. 한 명이 시험할 때는 `Single player (S / D)`를 선택하고 S와 D를 번갈아 누른다. 상호작용은 협동 모드 T, 싱글 모드 마우스 오른쪽 버튼이다. 마우스 시야를 따라 이동하며 시작방 오른쪽 벽 뒤편의 열린 커튼으로 나간다. 시작 방향도 커튼 너머를 향하도록 맞췄고 화면에 다음 발 키·인트로 대기·커튼 방향을 표시한다.
+시작 조작: 에디터 Play → **준비됐어요 · 플레이 시작** → 약 9초 인트로가 끝나면 `S → . → S → .`를 번갈아 눌러 걷는다. 기본 협동 모드에서 `WASD`나 키를 계속 누르는 동작은 보행이 아니다. 한 명이 시험할 때는 **혼자 플레이 [ S / D ]**를 선택하고 S와 D를 번갈아 누른다. 상호작용은 협동 모드 T, 싱글 모드 마우스 오른쪽 버튼이다. 로컬 게임에서 Esc 설정 메뉴는 게임을 멈추지 않으므로 실제 일시정지는 에디터 Pause를 사용한다. 마우스 시야를 따라 이동하며 시작방 오른쪽 벽 뒤편의 열린 커튼으로 나간다.
 
 현재 `Map_Prototype.level.json`에는 제공받은 두 levelmap의 방, 바닥, 벽과 문 개구부, 가구, 은신처, 소모품, 패널 위치를 가져왔다. 1층 기획서와 B1F 상세 기획서를 기준으로 TRG01_01~13, TRG02_01~11의 진행을 연결한다. source levelmap의 원본 사본과 가져오기 결과는 `Game/Content/BabyDoll/LevelDesign`에 보관한다. 원본 PDF/HTML을 수정하거나 실행 스크립트로 취급하지 않는다.
 
