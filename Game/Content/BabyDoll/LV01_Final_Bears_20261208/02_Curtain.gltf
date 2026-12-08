@@ -1,0 +1,891 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v5.2.40",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "RenderMap glTF staging",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "Curtain strips | L01.001",
+      "translation": [
+        0.8760244846343994,
+        2.234999895095825,
+        -12.91537857055664
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "Curtain strips | L02.001",
+      "translation": [
+        0.7445242404937744,
+        2.234999895095825,
+        -12.938760757446289
+      ]
+    },
+    {
+      "mesh": 2,
+      "name": "Curtain strips | L03.001",
+      "translation": [
+        0.6130249500274658,
+        2.234999895095825,
+        -12.935733795166016
+      ]
+    },
+    {
+      "mesh": 3,
+      "name": "Curtain strips | L04.001",
+      "translation": [
+        0.4815247058868408,
+        2.234999895095825,
+        -12.913726806640625
+      ]
+    },
+    {
+      "mesh": 4,
+      "name": "Curtain strips | L05.001",
+      "translation": [
+        0.3500244617462158,
+        2.234999895095825,
+        -12.92675495147705
+      ]
+    },
+    {
+      "mesh": 5,
+      "name": "Curtain strips | L06.001",
+      "translation": [
+        0.21852421760559082,
+        2.234999895095825,
+        -12.942841529846191
+      ]
+    },
+    {
+      "mesh": 6,
+      "name": "Curtain strips | L07.001",
+      "translation": [
+        0.08702397346496582,
+        2.234999895095825,
+        -12.922503471374512
+      ]
+    },
+    {
+      "mesh": 7,
+      "name": "Curtain strips | L08.001",
+      "translation": [
+        -0.04447603225708008,
+        2.234999895095825,
+        -12.915657997131348
+      ]
+    },
+    {
+      "mesh": 7,
+      "name": "Curtain strips | L09.001",
+      "translation": [
+        -0.17597579956054688,
+        2.234999895095825,
+        -12.915657997131348
+      ]
+    },
+    {
+      "mesh": 7,
+      "name": "Curtain strips | L10.001",
+      "translation": [
+        -0.3074760437011719,
+        2.234999895095825,
+        -12.915657997131348
+      ]
+    },
+    {
+      "mesh": 0,
+      "name": "Curtain strips | R01.001",
+      "scale": [
+        0.9753672480583191,
+        1,
+        1
+      ],
+      "translation": [
+        1.0879631042480469,
+        2.234999895095825,
+        -12.94062328338623
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "Curtain strips | R02.001",
+      "scale": [
+        1.0132794380187988,
+        1,
+        1
+      ],
+      "translation": [
+        1.2175319194793701,
+        2.234999895095825,
+        -12.933025360107422
+      ]
+    },
+    {
+      "mesh": 2,
+      "name": "Curtain strips | R03.001",
+      "scale": [
+        1.0108383893966675,
+        1,
+        1
+      ],
+      "translation": [
+        1.3490419387817383,
+        2.234999895095825,
+        -12.913095474243164
+      ]
+    },
+    {
+      "mesh": 3,
+      "name": "Curtain strips | R04.001",
+      "scale": [
+        0.9754594564437866,
+        1,
+        1
+      ],
+      "translation": [
+        1.4808251857757568,
+        2.234999895095825,
+        -12.929749488830566
+      ]
+    },
+    {
+      "mesh": 4,
+      "name": "Curtain strips | R05.001",
+      "scale": [
+        1.0155701637268066,
+        1,
+        1
+      ],
+      "translation": [
+        1.6136913299560547,
+        2.234999895095825,
+        -12.94211196899414
+      ]
+    },
+    {
+      "mesh": 5,
+      "name": "Curtain strips | R06.001",
+      "scale": [
+        1.0083457231521606,
+        1,
+        1
+      ],
+      "translation": [
+        1.746595859527588,
+        2.234999895095825,
+        -12.919840812683105
+      ]
+    },
+    {
+      "mesh": 6,
+      "name": "Curtain strips | R07.001",
+      "scale": [
+        0.9759409427642822,
+        1,
+        1
+      ],
+      "translation": [
+        1.8779349327087402,
+        2.234999895095825,
+        -12.917597770690918
+      ]
+    },
+    {
+      "mesh": 7,
+      "name": "Curtain strips | R08.001",
+      "scale": [
+        1.0177000761032104,
+        1,
+        1
+      ],
+      "translation": [
+        2.0091583728790283,
+        2.234999895095825,
+        -12.940888404846191
+      ]
+    },
+    {
+      "mesh": 7,
+      "name": "Curtain strips | R09.001",
+      "scale": [
+        1.0177000761032104,
+        1,
+        1
+      ],
+      "translation": [
+        2.140658378601074,
+        2.234999895095825,
+        -12.940888404846191
+      ]
+    },
+    {
+      "mesh": 7,
+      "name": "Curtain strips | R10.001",
+      "scale": [
+        1.0177000761032104,
+        1,
+        1
+      ],
+      "translation": [
+        2.27215838432312,
+        2.234999895095825,
+        -12.940888404846191
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "alphaMode": "BLEND",
+      "doubleSided": true,
+      "name": "M | Rose ivory sheer voile - diffuse transmitted light.001",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.6299999952316284,
+          0.38999998569488525,
+          0.25999999046325684,
+          0.28999999165534973
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 0.7400000095367432
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Curtain strips | L01.001_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2,
+            "TANGENT": 3
+          },
+          "indices": 4,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "Curtain strips | L02.001_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 5,
+            "NORMAL": 6,
+            "TEXCOORD_0": 7,
+            "TANGENT": 8
+          },
+          "indices": 4,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "Curtain strips | L03.001_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 9,
+            "NORMAL": 10,
+            "TEXCOORD_0": 11,
+            "TANGENT": 12
+          },
+          "indices": 4,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "Curtain strips | L04.001_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 13,
+            "NORMAL": 14,
+            "TEXCOORD_0": 15,
+            "TANGENT": 16
+          },
+          "indices": 4,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "Curtain strips | L05.001_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 17,
+            "NORMAL": 18,
+            "TEXCOORD_0": 19,
+            "TANGENT": 20
+          },
+          "indices": 4,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "Curtain strips | L06.001_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 21,
+            "NORMAL": 22,
+            "TEXCOORD_0": 23,
+            "TANGENT": 24
+          },
+          "indices": 4,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "Curtain strips | L07.001_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 25,
+            "NORMAL": 26,
+            "TEXCOORD_0": 27,
+            "TANGENT": 28
+          },
+          "indices": 4,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "Curtain strips | L08.001_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 29,
+            "NORMAL": 30,
+            "TEXCOORD_0": 31,
+            "TANGENT": 32
+          },
+          "indices": 4,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 196,
+      "max": [
+        0.059558719396591187,
+        0,
+        0.004855280742049217
+      ],
+      "min": [
+        -0.06000351905822754,
+        -2.2049999237060547,
+        -0.03663068264722824
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5123,
+      "count": 936,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 196,
+      "max": [
+        0.0595700703561306,
+        0,
+        0.011892787180840969
+      ],
+      "min": [
+        -0.0580877847969532,
+        -2.183213233947754,
+        -0.029421301558613777
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 9,
+      "componentType": 5126,
+      "count": 196,
+      "max": [
+        0.06012581288814545,
+        0,
+        0.0005981544964015484
+      ],
+      "min": [
+        -0.05865156278014183,
+        -2.194906711578369,
+        -0.04221097379922867
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 10,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 12,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 13,
+      "componentType": 5126,
+      "count": 196,
+      "max": [
+        0.060270894318819046,
+        0,
+        0.015444807708263397
+      ],
+      "min": [
+        -0.059056688100099564,
+        -2.1756558418273926,
+        -0.02281215786933899
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 14,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 15,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 16,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 17,
+      "componentType": 5126,
+      "count": 196,
+      "max": [
+        0.05835213139653206,
+        0,
+        0.002409307984635234
+      ],
+      "min": [
+        -0.05851840227842331,
+        -2.199629306793213,
+        -0.04800103232264519
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 18,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 19,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 20,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 21,
+      "componentType": 5126,
+      "count": 196,
+      "max": [
+        0.05898666009306908,
+        0,
+        0.018860528245568275
+      ],
+      "min": [
+        -0.06055198237299919,
+        -2.172919988632202,
+        -0.02646295726299286
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 22,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 23,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 24,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 25,
+      "componentType": 5126,
+      "count": 196,
+      "max": [
+        0.059101179242134094,
+        0,
+        0.0049375370144844055
+      ],
+      "min": [
+        -0.06052907556295395,
+        -2.191174030303955,
+        -0.04954059049487114
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 26,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 27,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 28,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 29,
+      "componentType": 5126,
+      "count": 196,
+      "max": [
+        0.0575224794447422,
+        0,
+        0.01607818715274334
+      ],
+      "min": [
+        -0.058647289872169495,
+        -2.1989994049072266,
+        -0.03096150979399681
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 30,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 31,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 32,
+      "componentType": 5126,
+      "count": 196,
+      "type": "VEC4"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 2352,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 2352,
+      "byteOffset": 2352,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 1568,
+      "byteOffset": 4704,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3136,
+      "byteOffset": 6272,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 1872,
+      "byteOffset": 9408,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 2352,
+      "byteOffset": 11280,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 2352,
+      "byteOffset": 13632,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 1568,
+      "byteOffset": 15984,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3136,
+      "byteOffset": 17552,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 2352,
+      "byteOffset": 20688,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 2352,
+      "byteOffset": 23040,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 1568,
+      "byteOffset": 25392,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3136,
+      "byteOffset": 26960,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 2352,
+      "byteOffset": 30096,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 2352,
+      "byteOffset": 32448,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 1568,
+      "byteOffset": 34800,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3136,
+      "byteOffset": 36368,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 2352,
+      "byteOffset": 39504,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 2352,
+      "byteOffset": 41856,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 1568,
+      "byteOffset": 44208,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3136,
+      "byteOffset": 45776,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 2352,
+      "byteOffset": 48912,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 2352,
+      "byteOffset": 51264,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 1568,
+      "byteOffset": 53616,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3136,
+      "byteOffset": 55184,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 2352,
+      "byteOffset": 58320,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 2352,
+      "byteOffset": 60672,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 1568,
+      "byteOffset": 63024,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3136,
+      "byteOffset": 64592,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 2352,
+      "byteOffset": 67728,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 2352,
+      "byteOffset": 70080,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 1568,
+      "byteOffset": 72432,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3136,
+      "byteOffset": 74000,
+      "target": 34962
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 77136,
+      "uri": "02_Curtain.bin"
+    }
+  ]
+}
