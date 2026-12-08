@@ -124,13 +124,22 @@
     <ClCompile Include="Editor\Source\SelectionBounds.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
-    <ClCompile Include="Editor\Source\LightGizmo.cpp">
+    <ClCompile Include="Editor\Source\LightVisualizer.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
     <ClCompile Include="Editor\Source\GizmoDrawing.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
-    <ClCompile Include="Editor\Source\ColliderGizmo.cpp">
+    <ClCompile Include="Editor\Source\ColliderVisualizer.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Editor\Source\ComponentVisualizer.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Editor\Source\EditorComponentVisualizers.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Editor\Source\ReflectionCaptureVisualizer.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
     <ClCompile Include="Editor\Source\EditorViewport.cpp">
@@ -516,13 +525,22 @@
     <ClInclude Include="Editor\Source\SelectionBounds.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
-    <ClInclude Include="Editor\Source\LightGizmo.h">
+    <ClInclude Include="Editor\Source\LightVisualizer.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\GizmoDrawing.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
-    <ClInclude Include="Editor\Source\ColliderGizmo.h">
+    <ClInclude Include="Editor\Source\ColliderVisualizer.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\ComponentVisualizer.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\EditorComponentVisualizers.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\ReflectionCaptureVisualizer.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\EditorViewport.h">

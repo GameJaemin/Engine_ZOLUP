@@ -1,12 +1,12 @@
-#include "LightGizmo.h"
+#include "LightVisualizer.h"
 
-#include "Camera/CameraViewInfo.h"
 #include "Component/DirectionalLightComponent.h"
+#include "Component/LightComponent.h"
 #include "Component/PointLightComponent.h"
 #include "Component/SpotLightComponent.h"
 #include "Component/TransformComponent.h"
+#include "ComponentVisualizer.h"
 #include "Core/Math/Vector3.h"
-#include "EditorSelection.h"
 #include "GameObject.h"
 #include "GizmoDrawing.h"
 
@@ -17,12 +17,25 @@
 
 namespace
 {
+	constexpr const char* ShowName = "Light";
 	constexpr ImU32 LineColor = IM_COL32(244, 220, 144, 255);
 	constexpr float LineThickness = 1.5f;
 	// Directional 화살표의 치수(cm)다. 월드 크기라서 멀어지면 작게 보인다.
 	constexpr float ArrowLength = 100.0f;
 	constexpr float ArrowHeadLength = 25.0f;
 	constexpr float ArrowHeadRadius = 10.0f;
+
+	/** 해 모양: 가운데 원과 상하좌우 빛줄기 */
+	void DrawLightIcon(ImDrawList& drawList, const ImVec2& center, ImU32 color)
+	{
+		const float x = center.x;
+		const float y = center.y;
+		drawList.AddCircleFilled(ImVec2{ x, y }, 3.5f, color);
+		drawList.AddLine(ImVec2{ x, y - 8.0f }, ImVec2{ x, y - 5.5f }, color, 1.5f);
+		drawList.AddLine(ImVec2{ x, y + 5.5f }, ImVec2{ x, y + 8.0f }, color, 1.5f);
+		drawList.AddLine(ImVec2{ x - 8.0f, y }, ImVec2{ x - 5.5f, y }, color, 1.5f);
+		drawList.AddLine(ImVec2{ x + 5.5f, y }, ImVec2{ x + 8.0f, y }, color, 1.5f);
+	}
 
 	/** 길이 1인 direction과 수직이고 서로도 수직인 단위 벡터 두 개를 만든다. */
 	void MakePerpendicularAxes(const Vector3& direction, Vector3& outAxisA, Vector3& outAxisB)
@@ -93,22 +106,44 @@ namespace
 		DrawWorldLine(view, tip, headBase + axisB * ArrowHeadRadius);
 		DrawWorldLine(view, tip, headBase - axisB * ArrowHeadRadius);
 	}
+
+	/** 라이트 범위는 선택한 객체에만 그린다. 그릴 때 view에 라이트 색과 굵기를 넣는다. */
+	bool ShouldDraw(VisualizerSelection selection, GizmoView& view)
+	{
+		if (selection != VisualizerSelection::Selected) { return false; }
+		view.color = LineColor;
+		view.thickness = LineThickness;
+		return true;
+	}
 }
 
-void DrawSelectedLightGizmo(const EditorSelection& selection, const CameraViewInfo& cameraViewInfo, const ImVec2& imageMin, const ImVec2& imageMax)
+bool RegisterLightVisualizers(ComponentVisualizerRegistry& registry)
 {
-	const GameObject* selected = selection.GetSelectedGameObject();
-	if (selected == nullptr) { return; }
+	if (!registry.Register<LightComponent>({ .drawIcon = DrawLightIcon })) { return false; }
 
-	GizmoView view;
-	if (!MakeGizmoView(cameraViewInfo, imageMin, imageMax, LineColor, LineThickness, view)) { return; }
+	ComponentVisualizer point{ .showName = ShowName };
+	point.drawLines = [](const Component& component, GizmoView view, VisualizerSelection selection)
+	{
+		if (!ShouldDraw(selection, view)) { return; }
+		DrawPointLightGizmo(view, static_cast<const PointLightComponent&>(component));
+	};
+	if (!registry.Register<PointLightComponent>(std::move(point))) { return false; }
 
-	view.drawList->PushClipRect(imageMin, imageMax, true);
-	if (const PointLightComponent* point = selected->GetComponent<PointLightComponent>()) { DrawPointLightGizmo(view, *point); }
-	if (const SpotLightComponent* spot = selected->GetComponent<SpotLightComponent>()) { DrawSpotLightGizmo(view, *spot); }
+	ComponentVisualizer spot{ .showName = ShowName };
+	spot.drawLines = [](const Component& component, GizmoView view, VisualizerSelection selection)
+	{
+		if (!ShouldDraw(selection, view)) { return; }
+		DrawSpotLightGizmo(view, static_cast<const SpotLightComponent&>(component));
+	};
+	if (!registry.Register<SpotLightComponent>(std::move(spot))) { return false; }
 
-	const DirectionalLightComponent* directional = selected->GetComponent<DirectionalLightComponent>();
-	const TransformComponent* transform = selected->GetComponent<TransformComponent>();
-	if (directional != nullptr && transform != nullptr) { DrawDirectionalLightGizmo(view, *directional, transform->GetWorldPosition()); }
-	view.drawList->PopClipRect();
+	ComponentVisualizer directional{ .showName = ShowName };
+	directional.drawLines = [](const Component& component, GizmoView view, VisualizerSelection selection)
+	{
+		if (!ShouldDraw(selection, view)) { return; }
+		const TransformComponent* transform = component.GetGameObject()->GetComponent<TransformComponent>();
+		if (transform == nullptr) { return; }
+		DrawDirectionalLightGizmo(view, static_cast<const DirectionalLightComponent&>(component), transform->GetWorldPosition());
+	};
+	return registry.Register<DirectionalLightComponent>(std::move(directional));
 }

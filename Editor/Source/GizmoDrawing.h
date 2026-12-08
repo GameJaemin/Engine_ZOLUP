@@ -35,3 +35,6 @@ void DrawWorldArc(const GizmoView& view, const Vector3& center, const Vector3& a
 
 /** 월드 좌표의 원을 선분으로 그린다. 인자는 DrawWorldArc와 같다. */
 void DrawWorldCircle(const GizmoView& view, const Vector3& center, const Vector3& axisA, const Vector3& axisB, float radius);
+
+/** boxToWorld로 옮긴, 원점 중심 반크기 halfExtents(cm)인 상자의 모서리 12개를 그린다. */
+void DrawWorldBox(const GizmoView& view, const Matrix4x4& boxToWorld, const Vector3& halfExtents);

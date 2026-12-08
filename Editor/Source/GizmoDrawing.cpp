@@ -4,6 +4,7 @@
 #include "Core/Math/Vector3.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <numbers>
 
@@ -91,4 +92,28 @@ void DrawWorldArc(const GizmoView& view, const Vector3& center, const Vector3& a
 void DrawWorldCircle(const GizmoView& view, const Vector3& center, const Vector3& axisA, const Vector3& axisB, float radius)
 {
 	DrawWorldArc(view, center, axisA, axisB, radius, 0.0f, 2.0f * std::numbers::pi_v<float>);
+}
+
+void DrawWorldBox(const GizmoView& view, const Matrix4x4& boxToWorld, const Vector3& halfExtents)
+{
+	// 꼭짓점 번호의 비트 0, 1, 2가 각각 X, Y, Z의 +쪽이다.
+	std::array<Vector3, 8> corners;
+	for (int index = 0; index < 8; ++index)
+	{
+		const Vector3 local{
+			(index & 1) ? halfExtents.x : -halfExtents.x,
+			(index & 2) ? halfExtents.y : -halfExtents.y,
+			(index & 4) ? halfExtents.z : -halfExtents.z
+		};
+		corners[index] = boxToWorld.TransformPoint(local);
+	}
+
+	// 번호가 비트 하나만 다른 두 꼭짓점이 한 모서리다.
+	for (int index = 0; index < 8; ++index)
+	{
+		for (const int bit : { 1, 2, 4 })
+		{
+			if ((index & bit) == 0) { DrawWorldLine(view, corners[index], corners[index | bit]); }
+		}
+	}
 }

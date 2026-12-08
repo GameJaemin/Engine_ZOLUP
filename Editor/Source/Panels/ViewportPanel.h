@@ -93,7 +93,7 @@ public:
 	 * DataHub와 ImGui가 준비된 상태에서 ImGuizmo::BeginFrame 이후, ImGui::Render 전에 호출한다.
 	 * 같은 프레임에 viewport.ResetRenderRequestState()를 먼저 호출한다.
 	 * 생성 및 크기 변경 요청은 같은 프레임의 Sketch에서 소비해야 한다.
-	 * world가 있으면 Camera, Light, AudioListener 또는 Audio 컴포넌트를 가진 객체의 월드 원점에 아이콘을 표시한다. nullptr이면 아이콘을 생략한다.
+	 * world가 있으면 ComponentVisualizerRegistry에 등록된 아이콘을 객체의 월드 원점에, 선 표시를 그 위에 그린다. nullptr이면 둘 다 생략한다.
 	 * 대표 선택 객체의 원점에 Move와 Rotate는 월드 축, Scale은 로컬 축 기즈모를 표시한다.
 	 * viewport의 표시 설정(EditorShowFlags)에서 끈 종류는 그리지 않으며, 툴바의 Show 팝업이 이 설정을 바꾼다.
 	 * 드래그 결과는 선택된 조상이 없는 선택 객체 모두에 적용하고, 조상이 선택된 객체는 조상을 따라간다.

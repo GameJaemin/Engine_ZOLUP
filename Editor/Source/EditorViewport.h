@@ -9,6 +9,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <set>
 #include <string>
 
 class EditorSelection;
@@ -38,8 +39,8 @@ struct EditorShowFlags
 {
 	// Camera, Light, Audio 아이콘이다. 끄면 아이콘 클릭과 사각형 선택에서도 빠진다.
 	bool icons = true;
-	bool lightGizmo = true;
-	bool colliderGizmo = true;
+	// 꺼 둔 선 표시의 ComponentVisualizer::showName이다. 비어 있으면 모두 보인다. 나중에 등록된 표시는 처음부터 보인다.
+	std::set<std::string> hiddenVisualizers;
 	// 끄면 기즈모로 Transform을 바꿀 수 없고 이미지 클릭은 모두 선택에 쓴다.
 	bool transformGizmo = true;
 	bool selectionOutline = true;
