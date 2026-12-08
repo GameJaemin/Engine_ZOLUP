@@ -107,6 +107,18 @@ MSBuild가 자동으로 읽는 [Directory.Build.props](../Directory.Build.props)
 
 `Debug|x64`는 MSVC의 `/MP` 옵션으로 여러 C++ 소스 파일을 병렬 컴파일합니다. 이 설정은 `SeonEngine.vcxproj`의 `MultiProcessorCompilation`에서 지정합니다.
 
+### Game 증분 빌드 구조
+
+`GameMain.cpp`에는 명령행 해석과 실행 선택만 둡니다. 구체 Application과 헤더에 구현된 기존 테스트·도구는 `GameLaunch*.cpp`에서 실행하고, 컴포넌트 등록은 `GameComponentRegistration.cpp`에서 처리합니다. 실행 함수의 공용 선언은 `GameLaunch.h`, 온라인 실행 옵션의 데이터 타입은 `BabyDollOnlineLaunch.h`에 둡니다. 콘텐츠 테스트 헤더만 수정했을 때 진입점을 다시 컴파일하지 않도록 하는 경계입니다.
+
+콘텐츠 작성 도구와 대형 테스트의 함수 본문은 같은 이름의 cpp에 둡니다. 예를 들어 `ContentAuthoring.cpp`, `HidingAuthoring.cpp`, `TriggerAuthoring.cpp`, `ContentKitTests.cpp`, `LevelScenarioTests.cpp`를 수정하면 그 구현을 사용하는 실행 cpp까지 다시 컴파일할 필요가 없습니다. 공용 헤더의 타입·선언을 바꾸면 관련 cpp의 재컴파일은 여전히 필요합니다.
+
+시나리오 상태·직렬화는 `LevelScenario.cpp`, 게임 진행 어댑터는 `LevelScenarioRuntime.cpp`, 표시와 안내는 `LevelScenarioUi.cpp`, `LevelScenarioGuide.cpp`, `LevelScenarioPresentation.cpp`에서 각각 컴파일합니다. cpp를 다른 cpp나 헤더에 include하지 않습니다. 템플릿과 짧은 접근자를 제외한 새 구현도 이 구조를 따릅니다. [Game 콘텐츠 코드 작성 규칙](../Game/AGENTS.md)을 참고합니다.
+
+Release는 `/GL` 및 LTCG 최적화를 사용합니다. C++ 컴파일 단위를 분리해도 링크 최적화 시간은 남으므로, 전체 빌드와 증분 빌드 시간을 따로 비교합니다.
+
+프로젝트는 `PreferredToolArchitecture=x64`로 64비트 MSVC 도구를 사용합니다. 32비트 도구에서 큰 최적화 단위 때문에 증분 LTCG를 포기하는 제한을 피하기 위한 설정이며, 대상 플랫폼과 Release 최적화 수준은 유지합니다.
+
 ## 설정 확인
 
 확인할 VS 버전의 **Developer PowerShell** 또는 **Developer Command Prompt**를 열고, 저장소 루트에서 실행합니다.

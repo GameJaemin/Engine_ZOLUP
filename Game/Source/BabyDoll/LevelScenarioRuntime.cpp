@@ -1,7 +1,71 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include "BabyDollApplication.h"
+#include "GameRig.h"
+#include "ObjectSoundAuthoring.h"
+#include "ScenarioPerformance.h"
+#include "BabyDollV4.h"
+#include "BabyDollOnline.h"
+#include "ContentSceneState.h"
+#include "ScenarioOverlapTriggers.h"
+#include "CheckpointWriter.h"
+
+#include "HeartComponent.h"
+#include "HearingComponent.h"
+#include "OrbitCameraComponent.h"
+#include "ThirdPersonCameraAuthoring.h"
+#include "PlayerMoveComponent.h"
+#include "PoseAnimatorComponent.h"
+#include "StitchBrainComponent.h"
+#include "RearCameraComponent.h"
+#include "ProximityLightComponent.h"
+#include "CaughtCameraComponent.h"
+#include "VoxelDollComponent.h"
+#include "TraversalComponent.h"
+#include "HandInventoryComponent.h"
+#include "ObjectSoundComponent.h"
+#include "StitchVisualComponent.h"
+
+#include "AssetManager.h"
+#include "Component/AnimationComponent.h"
+#include "Component/CameraComponent.h"
+#include "Component/BoxColliderComponent.h"
+#include "Component/DirectionalLightComponent.h"
+#include "Component/PointLightComponent.h"
+#include "Component/SkyboxComponent.h"
+#include "Component/SkyLightComponent.h"
+#include "Component/SpotLightComponent.h"
+#include "Component/StaticMeshComponent.h"
+#include "Component/SkinComponent.h"
+#include "Component/TransformComponent.h"
+#include "Core/Log.h"
+#include "Engine.h"
+#include "GLTF/GLTFSceneNode.h"
+#include "GameObject.h"
+#include "Input/InputState.h"
+#include "Input/Key.h"
+#include "Mesh/StaticMesh.h"
+#include "Paths.h"
+#include "Prefab/Prefab.h"
+#include "Renderer/Material.h"
+#include "Renderer/RenderScene.h"
+#include "Texture/Texture2D.h"
+#include "World.h"
+
+#include <imgui.h>
+#include <rapidjson/document.h>
+
+#include <cstdio>
+#include <algorithm>
+#include <fstream>
+#include <iterator>
+#include <limits>
+
 #include "LayerNavigation.h"
 #include "PatrolRouteAuthoring.h"
 #include "BeltPath.h"
-// Included once by BabyDollApplication.cpp: game-only scenario adapter.
+// Independently compiled game-only scenario adapter.
 // State/rules live in LevelScenario.h; all presentation is replaceable
 // ImGui/scene content.
 ContentGameplayBinding *
