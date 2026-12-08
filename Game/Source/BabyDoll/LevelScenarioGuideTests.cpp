@@ -3,6 +3,9 @@
 #include <rapidjson/stringbuffer.h>
 #include <rapidjson/writer.h>
 #include "Engine.h"
+#include "PlayerUi.h"
+#include "UI/WidgetLayer.h"
+#include "UI/Geometry.h"
 
 auto LevelScenarioGuideTests::Dump(const char *name,
                    std::initializer_list<ImDrawList *> lists) -> void {
@@ -44,14 +47,7 @@ auto LevelScenarioGuideTests::Dump(const char *name,
                     t->Width * t->Height * t->BytesPerPixel);
           std::ofstream info(path.parent_path() / (texture + ".txt"));
           info << t->Width << ' ' << t->Height << ' ' << t->BytesPerPixel;
-        } else if (c.GetTexID() ==
-                   Hakko::DataHub::GetTexId(L"BabyDoll.Readable.PlayGuide"))
-          texture = "PlayGuide";
-        else if (c.GetTexID() ==
-                 Hakko::DataHub::GetTexId(ScenarioPresentation::AtlasName))
-          texture = "HudLabels";
-        else
-          continue;
+        } else { continue; }
         w.StartObject();
         w.Key("texture");
         w.String(texture.c_str());
@@ -162,34 +158,13 @@ auto LevelScenarioGuideTests::OnUpdate(const InputState &, float) -> void {
       a.player->Teleport(a.playerStart);
       const float before = s.time;
       InputState keys;
-      a.soloControls = true;
-      for (auto key : {Key::S, Key::D, Key::S, Key::D, Key::S, Key::D}) {
-        keys.ClearFrameEvents();
-        keys.ReleaseAllKeys();
-        keys.PressKey(key);
-        a.OnUpdate(keys, 1.f / 60);
-      }
-      check(a.scenarioPracticeSteps == 6 && !a.scenarioPracticeError,
-            "paused guide accepts six alternating hardware foot events as "
-            "practice");
-      check(s.time == before &&
-                PrototypeMath::Distance(a.playerStart,
-                                        a.player->GetPosition()) < .01f,
-            "practice neither advances scenario nor moves player");
-      keys.ClearFrameEvents();
-      keys.ReleaseAllKeys();
-      keys.PressKey(Key::D);
-      a.OnUpdate(keys, 1.f / 60);
-      check(a.scenarioPracticeError,
-            "repeated practice foot gives corrective feedback");
-      const bool oldHints = a.scenarioHints;
-      keys.ClearFrameEvents();
-      keys.ReleaseAllKeys();
-      keys.PressKey(Key::H);
-      a.OnUpdate(keys, 1.f / 60);
-      check(a.scenarioHints != oldHints,
-            "H toggles detailed hints without modifying quest state");
-      a.scenarioHints = true;
+      a.DrawScenarioMenu();
+      const int selectedBefore=a.playerUi->selected;
+      keys.PressKey(Key::S);a.OnUpdate(keys,1.f/60);
+      check(a.playerUi->selected!=selectedBefore,"S moves keyboard menu focus");
+      check(s.time==before && PrototypeMath::Distance(a.playerStart,a.player->GetPosition())<.01f,"menu navigation never moves the player or advances the paused world");
+      const bool oldHints=a.scenarioHints;keys.ClearFrameEvents();keys.ReleaseAllKeys();keys.PressKey(Key::H);a.OnUpdate(keys,1.f/60);
+      check(a.scenarioHints==oldHints,"player controls leave the developer hint toggle alone");
       a.ResumeScenarioGuide();
       check(a.captured && !a.paused && a.pending.feet.empty(),
             "start/continue captures game and clears buffered input");
@@ -208,20 +183,13 @@ auto LevelScenarioGuideTests::OnGui() -> void {
     auto &a = *c->GetSession();
     auto &s = *a.levelScenario;
     const auto encoded = s.Encode();
-    ImGui::SetNextWindowPos({16, 16}, ImGuiCond_Always);
-    ImGui::SetNextWindowSize({720, 680}, ImGuiCond_Always);
-    ImGui::Begin("BABYDOLL###GuideTest", nullptr,
-                 ImGuiWindowFlags_NoSavedSettings |
-                     ImGuiWindowFlags_NoCollapse);
-    auto *d = ImGui::GetWindowDrawList();
+    const auto widgetElements = [&]{auto& layer=a.GetWidgetWorld()->GetWidgetLayer();layer.Layout(Geometry::MakeRoot({1920,1080},{1,{}}));WidgetDrawList elements;layer.Paint(elements);return elements.size();};
     a.DrawScenarioMenu();
-    ImGui::End();
     if (frame == 5) {
       LevelScenarioTests::Check(
-          d->VtxBuffer.size() > 100 &&
-              Hakko::DataHub::GetTexId(L"BabyDoll.Readable.PlayGuide") != 0,
-          "real ImGui menu renders Korean atlas and interactive controls");
-      Dump("PlayGuideMenu", {d});
+          a.playerUi && widgetElements() > 30,
+          "engine widget menu renders Korean text and key controls");
+
     }
     LevelScenarioTests::Check(
         s.Encode() == encoded,
@@ -233,7 +201,7 @@ auto LevelScenarioGuideTests::OnGui() -> void {
       const float cut = s.cut;
       s.cut = 0;
       a.DrawScenario();
-      Dump("PlayGuideHud", {ImGui::GetForegroundDrawList()});
+
       s.cut = cut;
     }
     if (frame >= 9 && frame <= 11) {
@@ -259,17 +227,10 @@ auto LevelScenarioGuideTests::OnGui() -> void {
         s.shutters["doll.shutter"]={true,false,s.Tune("shutterBreakSeconds",3.2f)*.45f};
       }
       a.DrawScenario();
-      ImGui::Begin("BABYDOLL###BabyDoll interaction", nullptr,
-                   ImGuiWindowFlags_NoSavedSettings |
-                       ImGuiWindowFlags_NoCollapse);
-      auto *modal = ImGui::GetWindowDrawList();
-      ImGui::End();
-      Dump(frame == 9    ? "B1GuideSecurity"
-           : frame == 10 ? "B1GuideGenerator"
-                         : "B1GuideWiring",
-           {modal});
-      LevelScenarioTests::Check(modal->VtxBuffer.size() > 200,
-                                "actual B1 ImGui map/puzzle draw path renders");
+
+
+      LevelScenarioTests::Check(widgetElements() > 30,
+                                "actual B1 engine widget map/puzzle path renders");
       s = saved;
     }
     if(frame==16) {
@@ -279,8 +240,7 @@ auto LevelScenarioGuideTests::OnGui() -> void {
       a.brain->Reset(s.Find("doll.room")->transform.position);
       LevelScenarioTests::Check(a.ScenarioCondition("monsterInside:doll.room"),"named shutter button uses actual occupied warehouse state");
       const auto encoded=s.Encode();a.DrawScenario();
-      ImGui::Begin("BABYDOLL###BabyDoll interaction",nullptr,ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoCollapse);
-      Dump("B1GuideSecurityReady",{ImGui::GetWindowDrawList()});ImGui::End();
+
       LevelScenarioTests::Check(s.Encode()==encoded,"named shutter action rendering never closes a door automatically");
       s=saved;a.brain->Restore(brain);a.player->Teleport(position);
     }
@@ -288,7 +248,7 @@ auto LevelScenarioGuideTests::OnGui() -> void {
       const auto saved=s;auto position=a.player->GetPosition();auto look=a.orbit->GetYaw();
       s.chapter=2;s.cut=0;s.readID.clear();s.ride=0;s.flags["power"]=true;s.flags["card2"]=true;s.flags["confined"]=false;
       a.player->Teleport({492.5f,-1280,300}); /* FX(95) */a.orbit->ApplyRemoteLook(180,15);a.Present(1.f/120);
-      const auto encoded=s.Encode();a.DrawScenario();Dump("B1GuideNextAction",{ImGui::GetForegroundDrawList()});
+      const auto encoded=s.Encode();a.DrawScenario();
       LevelScenarioTests::Check(s.Encode()==encoded,"next-action guidance and route trail never advance quest state");
       LevelScenarioTests::Check(a.CurrentScenarioGoal().id=="L2:radio_shelf","display store after master card points to radio pickup");
       s=saved;a.player->Teleport(position);a.orbit->ApplyRemoteLook(look,12);

@@ -1675,11 +1675,11 @@ bool BabyDollApplication::UseContentGameplay(int hand, int selectedIndex)
 		{
 			selected->acquired = true;
 			if(levelScenario)ScenarioEvent("pickup",selected->item.designID);
-			toast = "Picked up: " + selected->item.name;
+			toast = "물건을 들었다: " + selected->item.name;
 		}
 		else
 		{
-			toast = "You can carry one item.";
+			toast = "물건은 하나만 들 수 있다";
 		}
 	}
 	else
@@ -1691,9 +1691,9 @@ bool BabyDollApplication::UseContentGameplay(int hand, int selectedIndex)
 			if (wasLocked && selected->door->keyID > 0) { if (cardFits) { inventory->ConsumeCard(); } else { inventory->Consume(); } }
 			const bool opened = selected->door->state.targetOpen;
 			objectSounds->Trigger(selected->item.id, "door", opened ? "Open" : "Close", selected->item.transform.position);
-			toast = opened ? "Door opened." : "Door closed.";
+			toast = opened ? "문을 열었다" : "문을 닫았다";
 		}
-		else { toast = "The matching key is required."; }
+		else { toast = "맞는 카드키가 필요하다"; }
 	}
 	toastTime = 2;
 	StepContentGameplay(0);

@@ -225,7 +225,7 @@ void BabyDollApplication::UseHand(int hand)
 	{
 		if(traversal->GetLink()->kind==TraversalKind::Ladder)
 		{
-			if(!traversal->Leave(*player,space,config)&&traversal->GetLink()->kind==TraversalKind::Crawl) {toast="Keep crawling to an exit before standing up."; toastTime=2.0f;}
+			if(!traversal->Leave(*player,space,config)&&traversal->GetLink()->kind==TraversalKind::Crawl) {toast="출구까지 기어간 뒤 일어나자"; toastTime=2.0f;}
 		}
 		return;
 	}
@@ -233,7 +233,7 @@ void BabyDollApplication::UseHand(int hand)
 	if (player->GetMode() != PlayerMode::Moving) { return; }
 	const auto target = SelectInteraction();
 	if (target.kind == InteractionKind::Traversal) {
-		if(!traversal->Begin(target.index, *player, config, &space)){toast="Move closer to the passage entrance";toastTime=2;Log::Write(LogLevel::Warning,"BabyDoll","Selected passage entry is blocked");return;}
+		if(!traversal->Begin(target.index, *player, config, &space)){toast="통로 입구에 더 가까이 다가가자";toastTime=2;Log::Write(LogLevel::Warning,"BabyDoll","Selected passage entry is blocked");return;}
 		// v5 4.0·4.4: T enters the passage; the crawl to the far end is automatic
 		// (TraversalComponent). passageUsed is raised when the crawl finishes.
 		return;
@@ -267,7 +267,7 @@ void BabyDollApplication::UseHand(int hand)
 			if (progress.HasKey()) { progress.stage = exitDoor->state.targetOpen ? EscapeStage::ReachExit : EscapeStage::ReturnToExit; }
 			objectSounds->Trigger("exit","door",exitDoor->state.targetOpen ? "Open" : "Close",layout.doorPosition);
 		}
-		else { toast = "The matching key is required."; toastTime = 2.0f; }
+		else { toast = "맞는 카드키가 필요하다"; toastTime = 2.0f; }
 		return;
 	}
 	if (target.kind == InteractionKind::Table) { Interact(config.v4Rules ? target.index : -1); return; }
@@ -277,7 +277,7 @@ void BabyDollApplication::UseHand(int hand)
 	{
 		inventory->Consume();
 		ApplyProgressVisuals();
-		toast = "Silver key returned to its display.";
+		toast = "카드키를 원래 자리에 돌려놓았다";
 		toastTime = 2;
 	}
 }

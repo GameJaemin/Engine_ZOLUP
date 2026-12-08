@@ -130,7 +130,7 @@ void BabyDollApplication::StepV4(float dt)
 		v4->shutterClosed = true;
 		space.obstacles[v4->shutterObstacle].enabled = true;
 		if (v4->monsters[1]) { world->DestroyGameObject(v4->monsters[1]->GetGameObject()); v4->monsters[1] = nullptr; }
-		toast = "The fire shutter closed behind you.";
+		toast = "뒤에서 방화문 셔터가 내려왔다";
 		toastTime = 3;
 		// Prototype policy: capture after the descent so a death never strands the player above a closed shutter.
 		SaveCheckpoint(false);

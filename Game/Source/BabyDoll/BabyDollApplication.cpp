@@ -1033,7 +1033,7 @@ void BabyDollApplication::RestoreCheckpoint()
 	previousMonsterPosition = brain->GetPosition();
 	previousMonsterYaw = brain->GetYaw();
 	orbit->Reset(checkpoint.playerPosition + Vector3{0.0f, config.cameraAimHeight, 0.0f}, checkpoint.facingYaw, config);
-	toast = "Checkpoint restored.";
+	toast = "체크포인트에서 다시 시작했다";
 	toastTime = 5.0f;
 	if (!safeRestart)
 	{
@@ -1043,7 +1043,7 @@ void BabyDollApplication::RestoreCheckpoint()
 		previousMonsterYaw = brain->GetYaw();
 		paused = true;
 		SetCaptured(false);
-		toast = "Checkpoint restart blocked: no safe monster patrol position.";
+		toast = "스티치가 안전하게 다시 시작할 순찰 위치가 없다";
 	}
 }
 
@@ -1139,7 +1139,7 @@ void BabyDollApplication::Interact(int selected)
 	if (index < 0) { return; }
 	if (!tables[index]->CanEnter(player->GetPosition(), space, config.playerRadius, config.playerHeight))
 	{
-		toast = "Hiding path or standing exit blocked. Try another side.";
+		toast = "들어가는 길이나 출구가 막혀 있다. 다른 쪽을 살펴보자";
 		toastTime = 3.f;
 		return;
 	}
@@ -1185,7 +1185,7 @@ void BabyDollApplication::LeaveTable(bool forced)
 		}
 		else
 		{
-		toast = "Exit blocked. Look toward another side.";
+		toast = "출구가 막혀 있다. 다른 방향을 살펴보자";
 		toastTime = 3.0f;
 		return;
 		}
@@ -1212,7 +1212,7 @@ void BabyDollApplication::LeaveTable(bool forced)
 		exitDuration = (std::max)(0.1f, playerAnimator->GetClipDuration(playerCharacter.Clip("hideExit")));
 	player->SetMode(PlayerMode::Exiting);
 	hearing->Emit(exitStart, 50.0f, SoundKind::Foot, true, config.FloorAt(exitStart.y));
-	if (forced) { toast = "TABLE BROKEN - escape while it recovers!"; toastTime = 2.0f; }
+	if (forced) { toast = "테이블이 부서졌다. 스티치가 회복하기 전에 달아나자"; toastTime = 2.0f; }
 }
 
 void BabyDollApplication::ApplyTableVisuals()
@@ -1486,7 +1486,7 @@ void BabyDollApplication::Present(float deltaTime)
 	if (inspect || player->GetMode() == PlayerMode::Caught) { rearView->Clear(); }
 	else if (progress.stage != EscapeStage::Cleared && !rearView->Step(brain->GetState() == StitchState::Chase || (levelScenario && levelScenario->Flag("chase")), previewRear, playerPosition, monsterPosition, brain->GetYaw(), paused ? 0.0f : deltaTime, config, space))
 	{
-		toast = "Rear camera setup failed"; toastTime = 3.0f;
+		toast = "후방 카메라를 준비하지 못했다"; toastTime = 3.0f;
 	}
 	for (std::size_t index = 0; index < lamps.size(); ++index)
 	{
@@ -1720,7 +1720,7 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 		const std::optional<CheckpointWriteResult> result = checkpointWriter->Poll();
 		if (result && !result->cleared)
 		{
-			toast = result->success ? "Checkpoint saved" : "Checkpoint saved in memory; disk write failed";
+			toast = result->success ? "진행을 저장했다" : "현재 진행은 유지되지만 파일에 저장하지 못했다";
 			toastTime = result->success ? 2.0f : 5.0f;
 			if (!result->success) { Log::Write(LogLevel::Error, "BabyDoll", toast); }
 		}
@@ -1752,7 +1752,7 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 	if (levelScenario && !OnlineActive() && levelScenario->readID.empty()) {
 		for (const auto& event : input.GetFrameEvents()) {
 			if (event.type != KeyEventType::Pressed) continue;
-			if (event.key == Key::H) scenarioHints = !scenarioHints;
+			if (showDebug && event.key == Key::H) scenarioHints = !scenarioHints;
 		}
 		if (!captured && paused) for (int foot : frame.command.feet) {
 			scenarioPracticeError = foot == scenarioPracticeLast;

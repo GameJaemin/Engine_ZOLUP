@@ -285,8 +285,6 @@ private:
  void CacheScenarioVisuals();
  void ReleaseScenarioUi();
  void DrawScenarioMenu();
- void DrawScenarioGuide(int caption, bool single);
- void DrawScenarioGuideControls();
  void ResumeScenarioGuide();
  ScenarioPresentation::Goal CurrentScenarioGoal();
  // B1F LV02 play-flow stage: {code, place, objective} as in the LV02 play HTML.

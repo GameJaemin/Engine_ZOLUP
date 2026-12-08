@@ -7,6 +7,8 @@ const char *TitleFont() {
   return "Game/Content/BabyDoll/UI/ThirdParty/Creepster/Creepster-Regular.ttf";
 }
 const char *TitleShade() { return "Game/Content/BabyDoll/UI/title_shade.png"; }
+const char *SliderTrack() { return "Game/Content/BabyDoll/UI/ThirdParty/KenneyUI/slider_track.png"; }
+const char *SliderHandle() { return "Game/Content/BabyDoll/UI/ThirdParty/KenneyUI/slider_handle.png"; }
 const char *MistakeImage(int foot) {
   return foot == 0 ? "Game/Content/BabyDoll/UI/error_left.png"
                    : "Game/Content/BabyDoll/UI/error_right.png";

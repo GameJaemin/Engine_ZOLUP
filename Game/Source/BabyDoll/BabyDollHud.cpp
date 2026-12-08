@@ -65,7 +65,8 @@ const ImGuiViewport* BabyDollApplication::HudViewport() const
 {
 	if (nativeUiRect[2] <= 0) { return ImGui::GetMainViewport(); }
 	static ImGuiViewport viewport;
-	viewport = *ImGui::GetMainViewport();
+	// This is a geometry-only view, not an owning platform viewport. Copying
+	// backend user data would assert when this static object is destroyed.
 	viewport.Pos = viewport.WorkPos = {nativeUiRect[0], nativeUiRect[1]};
 	viewport.Size = viewport.WorkSize = {nativeUiRect[2], nativeUiRect[3]};
 	return &viewport;

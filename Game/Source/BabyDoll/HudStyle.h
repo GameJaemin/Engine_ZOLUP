@@ -13,5 +13,7 @@ const char *TitleFont();
 std::string KeyImage(Key key);
 std::string PanelImage(int row, int column);
 const char *TitleShade();
+const char *SliderTrack();
+const char *SliderHandle();
 const char *MistakeImage(int foot);
 } // namespace BabyDollHudStyle

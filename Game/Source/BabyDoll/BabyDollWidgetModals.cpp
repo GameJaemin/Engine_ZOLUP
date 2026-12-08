@@ -160,8 +160,10 @@ void BabyDollApplication::UpdateWidgetModals(const InputState &input,
                   m.running ? m.time : item->mechanismSeconds, m.misses,
                   item->puzzleMistakes);
     h.root.Set(h.status, text, {408, 280});
-    if (!m.running)
-      h.root.Set(h.body, "S 또는 . 키로 시작한다", {408, 330});
+    if (!m.running) {
+      h.root.Set(h.body, soloControls?"S 또는 D 키로 시작한다":"S 또는 . 키로 시작한다", {408, 330});
+      return;
+    }
     const int first = (m.index / 5) * 5;
     size_t dot = 0;
     for (int row = first;

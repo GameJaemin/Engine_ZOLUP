@@ -34,3 +34,5 @@
 완료 보고서는 전체 검증 후 갱신한다. 현재 문서는 전체 완료를 의미하지 않는다.
 
 4단계 검증 완료: --uiux-v5-test(12상태 × 3해상도, 총36PNG, 배치 범위/객체 무스폰), --content-authoring-test, --component-map-test, --hiding-authoring-test, --level-scenario-rules-test, --level-scenario-test 모두 exit 0. 캡처: Intermediate/UIUXV5/. 수직 슬라이딩 문 검사는 수평 거리 대신 3D 거리로 수정했고, 프롬프트 검사는 새 박스/잠김 사유 기준으로 갱신했다.
+
+UI 정리 검증 완료: Debug 빌드, --level-scenario-guide-test, --content-authoring-test, --uiux-v5-test, --babydoll-window-test 모두 exit 0. Game HUD가 플랫폼 뷰포트의 내부 포인터를 복사하던 종료 어설션을 위치·크기만 사용하는 방식으로 수정했다. HudLabels/PlayGuide 이미지와 생성기를 제거하고 논리적 가이드 키는 ScenarioGuideKeys.h에 유지했다. 플레이어 기본 토스트도 한국어로 바꿨다.

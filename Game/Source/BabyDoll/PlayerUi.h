@@ -13,6 +13,7 @@ struct PlayerUi {
   BabyDoll::HudRoot::Text title, notice, hint;
   std::array<BabyDoll::HudRoot::Text, 6> rows;
   std::array<BabyDoll::HudRoot::Image, 6> keys;
+  std::array<BabyDoll::HudRoot::Image, 2> sliderTracks, sliderHandles;
   int screen = 0, selected = 0, context = -1;
   float volume = 1, sensitivity = .1f;
   bool disableAssist = false, loaded = false;

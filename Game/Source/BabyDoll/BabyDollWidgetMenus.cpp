@@ -184,6 +184,9 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
       rows = {a, b,
               std::string("도움 기능 끄기   ") +
                   (ui.disableAssist ? "켜짐" : "꺼짐")};
+      for(int i=0;i<2;++i){const float value=i==0?ui.volume:(ui.sensitivity-.01f)/.99f;
+        ui.hud.Set(ui.sliderTracks[i],SliderTrack(),{520,412.f+i*64},{280,8},{},fade*.55f);
+        ui.hud.Set(ui.sliderHandles[i],SliderHandle(),{520+value*264,402.f+i*64},{16,28},{},fade*(ui.selected==i?1.f:.5f));}
     }
     if (ui.screen == 2)
       rows = {"S / . : 양발 번갈아 걷기\n마우스 : 시야 돌리기\nT : 상호작용 / "
@@ -218,7 +221,7 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
         PrototypeInputAdapter::GetUseKey(soloControls),
         Key::MouseMiddle,
         Key::Escape,
-        Key::Enter};
+        ui.screen==2?Key::W:Key::Enter};
     for (int i = 0; i < 6; ++i)
       ui.hud.Set(ui.keys[i], KeyImage(keys[i]), {96.f + i * 74, 920}, {52, 52},
                  {},

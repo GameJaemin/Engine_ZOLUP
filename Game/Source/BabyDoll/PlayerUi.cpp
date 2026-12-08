@@ -16,6 +16,8 @@ PlayerUi::PlayerUi() {
     r = hud.AddText();
   for (auto &k : keys)
     k = hud.AddImage();
+  for(auto& v:sliderTracks)v=hud.AddImage();
+  for(auto& v:sliderHandles)v=hud.AddImage();
 }
 void PlayerUi::Load() {
   if (loaded)

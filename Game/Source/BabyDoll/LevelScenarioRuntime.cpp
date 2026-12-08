@@ -1302,7 +1302,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         config.patrolSpeed = s.Tune("patrol2", 160);
         config.chaseSpeed = s.Tune("chase2", 320);
         s.objective =
-            "Inspect the cargo elevator, then take the descending belt";
+            "화물 엘리베이터를 확인하고 하행 벨트를 타자";
       } else if (op == "clear") {
         progress.stage = EscapeStage::Cleared;
         clearTime = gameTime;
@@ -1354,7 +1354,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       player->Teleport(point(up ? "b1.top" : "b1.landing"));
       s.stage = up ? 21 : 5;
       s.scriptMonster = false;
-      s.objective = up ? "Run to the powered cargo elevator"
+      s.objective = up ? "전원이 들어온 화물 엘리베이터로 달아나자"
                        : "Learn the security panel, then connect the power";
       s.saveRequested = !up;
     }
