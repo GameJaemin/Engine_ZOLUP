@@ -34,16 +34,17 @@ const Widget& Widget::GetChildAt(std::size_t) const
 	std::abort();
 }
 
-void Widget::Prepass()
+void Widget::Prepass(float layoutScale)
 {
 	// 부모의 원하는 크기는 자식의 원하는 크기로 정해지므로 자식을 먼저 계산한다.
+	// 지금은 자식의 배율이 부모와 같다. 자식을 확대, 축소하는 패널이 생기면 그 배율을 곱해 넘긴다.
 	const std::size_t childCount = GetChildCount();
 	for (std::size_t index = 0; index < childCount; ++index)
 	{
-		GetChildAt(index).Prepass();
+		GetChildAt(index).Prepass(layoutScale);
 	}
 
-	desiredSize = ComputeDesiredSize();
+	desiredSize = ComputeDesiredSize(layoutScale);
 }
 
 void Widget::Layout(const Geometry& allottedGeometry)

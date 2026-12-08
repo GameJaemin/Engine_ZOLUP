@@ -10,6 +10,7 @@
 #include "Texture/Texture2D.h"
 #include "Texture/TextureCube.h"
 #include "Texture/TexturePixelData.h"
+#include "UI/GlyphCache.h"
 
 #include "DataHub.h"
 #include "DataHub_Interface.h"
@@ -19,6 +20,7 @@
 #include <filesystem>
 #include <format>
 #include <limits>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -622,6 +624,67 @@ bool HakkoResources::PrepareMaterialDrawProp(const Material* material, bool isSk
 	Hakko::DataHub::SendRTB(upload);
 
 	outDrawPropID = drawPropID;
+	return true;
+}
+
+bool HakkoResources::PrepareFontAtlasPage(const FontAtlasPage& page, bool pixelsChanged, Hakko::DataHub::TexID& outTextureID)
+{
+	outTextureID = 0;
+
+	// GlyphCache는 하나뿐이라 장 번호만으로 이름이 겹치지 않는다.
+	const std::wstring name = ToWideName(std::format("Engine.FontAtlas.{}", page.GetIndex()));
+	Hakko::DataHub::TexID textureID = Hakko::DataHub::GetTexId(name);
+	if (textureID != 0 && !pixelsChanged)
+	{
+		outTextureID = textureID;
+		return true;
+	}
+
+	// RGB는 흰색, 알파가 글리프 모양인 선형 값이라 sRGB가 아닌 UNorm으로 읽는다.
+	// 새 글리프가 더해질 때 내용만 덮어쓰도록 동적 텍스처로 둔다. 동적 텍스처는 ReadOnly와 밉 1단계만 받는다.
+	Hakko::DataHub::Texture renderTexture{};
+	renderTexture.data.format = Hakko::DataHub::TextureReadFormat::RGBA8_UNorm;
+	renderTexture.data.textureType = Hakko::DataHub::TextureType_2D;
+	renderTexture.data.width = page.GetWidth();
+	renderTexture.data.height = page.GetHeight();
+	renderTexture.data.depth = 1;
+	renderTexture.data.mipLevels = 1;
+	renderTexture.data.arraySize = 1;
+	renderTexture.usage = Hakko::DataHub::TextureUsage_ReadOnly;
+	renderTexture.isDynamic = true;
+	const std::uint32_t rowPitch = page.GetWidth() * 4;
+	renderTexture.subresources.push_back({ .offset = 0, .rowPitch = rowPitch, .slicePitch = rowPitch * page.GetHeight() });
+	const std::span<const std::byte> pixels = page.GetPixels();
+	renderTexture.rawData.assign(pixels.begin(), pixels.end());
+
+	if (textureID == 0)
+	{
+		textureID = Hakko::DataHub::CreateTexture(name.c_str(), std::move(renderTexture));
+		if (textureID == 0)
+		{
+			Log::Write(LogLevel::Error, "RenderScene", std::format("Failed to register font atlas page {}", page.GetIndex()));
+			return false;
+		}
+
+		Hakko::DataHub::RTB_UpdateResources upload{};
+		upload.command = Hakko::DataHub::RTBCMD_Upload_Resource;
+		Hakko::DataHub::SendRTB(upload);
+	}
+	else
+	{
+		// 렌더러에 일부분만 덮어쓰는 함수가 없어 장 전체(1024 x 1024 x 4 = 4MB)를 보낸다. 새 글리프가 나온 프레임에만 생긴다.
+		if (!Hakko::DataHub::UpdateDynamicTexture(name, std::move(renderTexture)))
+		{
+			Log::Write(LogLevel::Error, "RenderScene", std::format("Failed to update font atlas page {}", page.GetIndex()));
+			return false;
+		}
+
+		Hakko::DataHub::RTB_UpdateResources update{};
+		update.command = Hakko::DataHub::RTBCMD_Update_Dynamic;
+		Hakko::DataHub::SendRTB(update);
+	}
+
+	outTextureID = textureID;
 	return true;
 }
 

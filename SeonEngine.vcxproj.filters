@@ -256,6 +256,12 @@
     <ClCompile Include="Engine\Source\UI\ImageWidget.cpp">
       <Filter>Engine\Source\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\UI\GlyphCache.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\UI\TextBlock.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Physics\CollisionProfile.cpp">
       <Filter>Engine\Source\Physics</Filter>
     </ClCompile>
@@ -655,6 +661,12 @@
       <Filter>Engine\Source\UI</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\UI\ImageWidget.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\UI\GlyphCache.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\UI\TextBlock.h">
       <Filter>Engine\Source\UI</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Physics\CollisionChannel.h">

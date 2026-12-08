@@ -51,8 +51,11 @@ public:
 
 	// 레이아웃
 public:
-	/** 자식부터 원하는 크기를 계산해 저장한다. 레이아웃 때 루트 위젯에 호출한다. */
-	void Prepass();
+	/**
+	 * 자식부터 원하는 크기를 계산해 저장한다. 레이아웃 때 루트 위젯에 호출한다.
+	 * layoutScale은 위젯 기준 단위 1이 절대 좌표 몇 픽셀인지이며 0보다 크다.
+	 */
+	void Prepass(float layoutScale);
 
 	/** 마지막 Prepass에서 계산한 원하는 크기다. 위젯 기준 단위다. */
 	const Vector2& GetDesiredSize() const { return desiredSize; }
@@ -64,8 +67,11 @@ public:
 	const Geometry& GetCachedGeometry() const { return cachedGeometry; }
 
 protected:
-	/** 자식의 원하는 크기가 이미 계산된 상태에서 이 위젯의 원하는 크기를 반환한다. */
-	virtual Vector2 ComputeDesiredSize() const = 0;
+	/**
+	 * 자식의 원하는 크기가 이미 계산된 상태에서 이 위젯의 원하는 크기를 위젯 기준 단위로 반환한다.
+	 * layoutScale은 글자처럼 화면 픽셀에 맞춰 재야 하는 위젯이 쓴다.
+	 */
+	virtual Vector2 ComputeDesiredSize(float layoutScale) const = 0;
 
 	/**
 	 * 자식마다 Geometry를 계산해 자식 순서대로 outChildGeometries에 넣는다. 호출될 때 비어 있다.

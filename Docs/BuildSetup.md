@@ -52,6 +52,7 @@ Debug, Release의 추가 포함 디렉터리에 `$(ProjectDir)Engine\Source`와 
 | `imguizmo` | 에디터 뷰포트의 3D Transform 기즈모 |
 | `joltphysics` | 충돌 검사와 물리 시뮬레이션용 정적 라이브러리 |
 | `miniaudio` | 오디오 출력 장치와 소리 파일 재생. 헤더만 설치됨 |
+| `freetype` | 게임 UI 글자를 비트맵으로 만드는 폰트 라이브러리. 기본 기능(brotli, bzip2, png, zlib)은 끄고 `error-strings`만 설치 |
 
 MSBuild는 Jolt 헤더를 사용하는 `JoltRuntime.cpp`, `JoltObjectLayers.cpp`, `JoltBroadPhaseLayers.cpp` 및 `JoltPhysicsScene.cpp`에 `JPH_OBJECT_STREAM`과 `JPH_FLOATING_POINT_EXCEPTIONS_ENABLED`를 지정합니다. 이 정의는 설치된 패키지의 `share/Jolt/JoltConfig.cmake`에 있는 공개 컴파일 정의를 따릅니다.
 

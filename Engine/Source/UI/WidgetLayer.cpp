@@ -36,7 +36,7 @@ void WidgetLayer::Layout(const Geometry& rootGeometry)
 {
 	for (const std::unique_ptr<Widget>& rootWidget : rootWidgets)
 	{
-		rootWidget->Prepass();
+		rootWidget->Prepass(rootGeometry.GetAbsoluteScale());
 		rootWidget->Layout(rootGeometry);
 	}
 }

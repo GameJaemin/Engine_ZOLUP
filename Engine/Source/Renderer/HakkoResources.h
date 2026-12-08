@@ -8,6 +8,7 @@
 
 struct Vector3;
 class BakedEnvironment;
+class FontAtlasPage;
 class StaticMesh;
 class Texture2D;
 class TextureCube;
@@ -84,6 +85,13 @@ namespace HakkoResources
 	 * 할당 실패 예외는 전파한다.
 	 */
 	bool PrepareSkyboxTexture(const std::array<const Texture2D*, 6>& faces, Hakko::DataHub::TexID& outTextureID);
+
+	/**
+	 * DataHub 초기화 후 메인 스레드에서 호출한다. 글리프 아틀라스 장을 동적 Hakko 텍스처로 등록하고 현재 ID를 출력한다.
+	 * 처음이면 만들고, 이미 있으면 pixelsChanged일 때만 픽셀 전체를 다시 보낸다. ID는 프레임 사이에 저장하지 않는다.
+	 * 실패하면 false이고 outTextureID는 0이다. 성공은 GPU 업로드 완료를 뜻하지 않는다.
+	 */
+	bool PrepareFontAtlasPage(const FontAtlasPage& page, bool pixelsChanged, Hakko::DataHub::TexID& outTextureID);
 
 	/**
 	 * DataHub 초기화 후 메인 스레드에서 호출한다. 저장소 루트 기준 경로의 픽셀 셰이더를 화면 전체 후처리용 그리기 설정으로 등록한다.

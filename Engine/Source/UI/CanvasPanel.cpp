@@ -70,9 +70,9 @@ std::unique_ptr<PanelSlot> CanvasPanel::CreateSlot(std::unique_ptr<Widget> newCh
 	return std::make_unique<CanvasPanelSlot>(*this, std::move(newChild));
 }
 
-Vector2 CanvasPanel::ComputeDesiredSize() const
+Vector2 CanvasPanel::ComputeDesiredSize(float) const
 {
-	// 모든 자식이 설정대로 들어가는 가장 작은 크기다.
+	// 모든 자식이 설정대로 들어가는 가장 작은 크기다. 자식의 원하는 크기에 이미 배율이 반영되어 있어 여기서는 배율을 쓰지 않는다.
 	Vector2 result;
 	for (std::size_t index = 0; index < GetSlotCount(); ++index)
 	{

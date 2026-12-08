@@ -57,6 +57,11 @@ Vector2 Geometry::GetAbsoluteSize() const
 	return Vector2{ localSize.x * localToAbsolute.scale, localSize.y * localToAbsolute.scale };
 }
 
+float Geometry::GetAbsoluteScale() const
+{
+	return localToAbsolute.scale;
+}
+
 bool Geometry::IsUnderLocation(const Vector2& absolutePoint) const
 {
 	const Vector2 localPoint = AbsoluteToLocal(absolutePoint);

@@ -17,7 +17,7 @@ public:
 
 protected:
 	std::unique_ptr<PanelSlot> CreateSlot(std::unique_ptr<Widget> newChild) override;
-	Vector2 ComputeDesiredSize() const override;
+	Vector2 ComputeDesiredSize(float layoutScale) const override;
 	void ArrangeChildren(const Geometry& allottedGeometry, std::vector<Geometry>& outChildGeometries) const override;
 
 private:

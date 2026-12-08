@@ -7,6 +7,7 @@
 #include "Physics/CollisionProfile.h"
 #include "Physics/JoltRuntime.h"
 #include "Renderer/WidgetRenderer.h"
+#include "UI/GlyphCache.h"
 #include "WindowsApplication.h"
 
 #include "DataHub_Interface.h"
@@ -133,6 +134,9 @@ private:
 	ImGuiSystem imguiSystem;
 
 	AssetManager assetManager;
+
+	// 게임 UI 글리프 아틀라스다. 렌더러와 무관한 CPU 자원이라 소멸 순서 제약이 없다.
+	GlyphCache glyphCache;
 
 	// 게임 등록 함수가 채널을 정의하므로 등록 전에 만들어져 있어야 한다.
 	CollisionProfile collisionProfile;

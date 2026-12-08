@@ -12,7 +12,14 @@
       ]
     },
     "joltphysics",
-    "miniaudio"
+    "miniaudio",
+    {
+      "name": "freetype",
+      "default-features": false,
+      "features": [
+        "error-strings"
+      ]
+    }
   ],
   "builtin-baseline": "cac7d29f246eb789a84004fbfc11bb00db1aa89b"
 }
