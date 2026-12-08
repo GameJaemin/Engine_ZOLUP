@@ -280,6 +280,14 @@ private:
 	template <typename Value>
 	static std::optional<Value> FromStoredValue(const FieldStoredType<Value>& stored, Component& target);
 
+	/** 컴포넌트 쪽 값(목록 포함)을 속성 표의 값으로 담는다. 원소 하나라도 담을 수 없으면 비어 있는 optional을 반환한다. */
+	template <typename Value>
+	static std::optional<ComponentFieldValue> StoreFieldValue(const Value& value, const Component& source);
+
+	/** StoreFieldValue의 반대 방향이다. value의 타입이 다르거나 원소 하나라도 되돌릴 수 없으면 비어 있는 optional을 반환한다. */
+	template <typename Value>
+	static std::optional<Value> LoadFieldValue(const ComponentFieldValue& value, Component& target);
+
 	// 조회
 public:
 	/** 이름으로 등록 정보를 찾는다. 없으면 nullptr을 반환한다. */
@@ -386,66 +394,22 @@ bool ComponentTypeRegistry::AddField(std::string_view fieldName, Getter getter, 
 	// T 이상의 타입에만 등록되므로 넘어온 component는 실제로 T이거나 T의 파생이다.
 	field.get = [getter](const Component& component) -> std::optional<ComponentFieldValue>
 	{
-		const T& source = static_cast<const T&>(component);
-		if constexpr (IsFieldVector<Value>)
-		{
-			// 원소마다 값 하나 변환을 다시 쓴다. 하나라도 담을 수 없으면 목록 전체를 담지 않는다.
-			const Value& elements = std::invoke(getter, source);
-			ComponentFieldList list;
-			list.elements.reserve(elements.size());
-			for (const Element& element : elements)
-			{
-				std::optional<FieldStoredType<Element>> stored = ToStoredValue<Element>(element, &component);
-				if (!stored.has_value()) { return std::nullopt; }
-				list.elements.push_back(ComponentFieldScalar(std::move(*stored)));
-			}
-			return ComponentFieldValue(std::move(list));
-		}
-		else
-		{
-			std::optional<FieldStoredType<Value>> stored = ToStoredValue<Value>(std::invoke(getter, source), &component);
-			if (!stored.has_value()) { return std::nullopt; }
-			return ComponentFieldValue(std::move(*stored));
-		}
+		return StoreFieldValue<Value>(std::invoke(getter, static_cast<const T&>(component)), component);
 	};
 	field.set = [setter](Component& component, const ComponentFieldValue& value)
 	{
-		const StoredValue* typed = std::get_if<StoredValue>(&value);
-		if (typed == nullptr) { return false; }
-
-		// 목록은 원소를 모두 되돌린 뒤에만 쓴다. 하나라도 실패하면 컴포넌트를 바꾸지 않는다.
-		std::optional<Value> converted;
-		if constexpr (IsFieldVector<Value>)
-		{
-			Value elements;
-			elements.reserve(typed->elements.size());
-			for (const ComponentFieldScalar& scalar : typed->elements)
-			{
-				const FieldStoredType<Element>* typedElement = std::get_if<FieldStoredType<Element>>(&scalar);
-				if (typedElement == nullptr) { return false; }
-
-				std::optional<Element> convertedElement = FromStoredValue<Element>(*typedElement, component);
-				if (!convertedElement.has_value()) { return false; }
-				elements.push_back(std::move(*convertedElement));
-			}
-			converted = std::move(elements);
-		}
-		else { converted = FromStoredValue<Value>(*typed, component); }
+		// 되돌리지 못하면 컴포넌트를 바꾸지 않는다.
+		std::optional<Value> converted = LoadFieldValue<Value>(value, component);
 		if (!converted.has_value()) { return false; }
 
 		T& target = static_cast<T&>(component);
 		// SetPosition처럼 void를 반환하는 setter는 항상 성공으로 본다.
-		auto invokeSetter = [&setter, &target](const Value& argument)
+		if constexpr (std::is_void_v<SetResult>)
 		{
-			if constexpr (std::is_void_v<SetResult>)
-			{
-				std::invoke(setter, target, argument);
-				return true;
-			}
-			else { return std::invoke(setter, target, argument); }
-		};
-
-		return invokeSetter(*converted);
+			std::invoke(setter, target, *converted);
+			return true;
+		}
+		else { return std::invoke(setter, target, *converted); }
 	};
 	return AddFieldInfo(std::type_index(typeid(T)), std::move(field));
 }
@@ -497,4 +461,60 @@ std::optional<Value> ComponentTypeRegistry::FromStoredValue(const FieldStoredTyp
 		return static_cast<Value>(found);
 	}
 	else { return stored; }
+}
+
+template <typename Value>
+std::optional<ComponentFieldValue> ComponentTypeRegistry::StoreFieldValue(const Value& value, const Component& source)
+{
+	if constexpr (IsFieldVector<Value>)
+	{
+		using Element = typename FieldElementOf<Value>::Type;
+		// 원소마다 값 하나 변환을 다시 쓴다. 하나라도 담을 수 없으면 목록 전체를 담지 않는다.
+		ComponentFieldList list;
+		list.elements.reserve(value.size());
+		for (const Element& element : value)
+		{
+			std::optional<FieldStoredType<Element>> stored = ToStoredValue<Element>(element, &source);
+			if (!stored.has_value()) { return std::nullopt; }
+			list.elements.push_back(ComponentFieldScalar(std::move(*stored)));
+		}
+		return ComponentFieldValue(std::move(list));
+	}
+	else
+	{
+		std::optional<FieldStoredType<Value>> stored = ToStoredValue<Value>(value, &source);
+		if (!stored.has_value()) { return std::nullopt; }
+		return ComponentFieldValue(std::move(*stored));
+	}
+}
+
+template <typename Value>
+std::optional<Value> ComponentTypeRegistry::LoadFieldValue(const ComponentFieldValue& value, Component& target)
+{
+	if constexpr (IsFieldVector<Value>)
+	{
+		using Element = typename FieldElementOf<Value>::Type;
+		const ComponentFieldList* list = std::get_if<ComponentFieldList>(&value);
+		if (list == nullptr) { return std::nullopt; }
+
+		// 목록은 원소를 모두 되돌린 뒤에만 돌려준다. 하나라도 실패하면 비어 있는 optional이다.
+		Value elements;
+		elements.reserve(list->elements.size());
+		for (const ComponentFieldScalar& scalar : list->elements)
+		{
+			const FieldStoredType<Element>* typedElement = std::get_if<FieldStoredType<Element>>(&scalar);
+			if (typedElement == nullptr) { return std::nullopt; }
+
+			std::optional<Element> convertedElement = FromStoredValue<Element>(*typedElement, target);
+			if (!convertedElement.has_value()) { return std::nullopt; }
+			elements.push_back(std::move(*convertedElement));
+		}
+		return elements;
+	}
+	else
+	{
+		const FieldStoredType<Value>* typed = std::get_if<FieldStoredType<Value>>(&value);
+		if (typed == nullptr) { return std::nullopt; }
+		return FromStoredValue<Value>(*typed, target);
+	}
 }
