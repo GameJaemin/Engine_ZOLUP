@@ -260,9 +260,11 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 			const ContentGameplayBinding* placed = nullptr;
 			for(const auto& b:contentScene->gameplay)
 				if((kind==InteractionKind::Authored && &b==&contentScene->gameplay[index]) ||
-				   (kind==InteractionKind::Table && b.table==index)) { placed=&b;break; }
+				   (kind==InteractionKind::Table && b.table==index) ||
+				   (kind==InteractionKind::Traversal && b.traversal==index)) { placed=&b;break; }
 			const bool inBox=placed && (interactionOverlaps?interactionOverlaps->Contains(placed->item.id):InteractionVolumes::Contains(placed->item,player->GetPosition()));
 			if(!inBox && previewRange<=0)return;
+			if(inBox && previewRange>0)return;
 			range = (std::max)(range, previewRange);
 			const auto score = InteractionAssist::Score(space, player->GetPosition(),
 				direction, point, range,
@@ -306,11 +308,13 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 		{
 			const ContentItem* placement=nullptr;
 			for(const auto& b:contentScene->gameplay)if(b.traversal==static_cast<int>(i)){placement=&b.item;break;}
+			if(previewRange>0){const auto target=PrototypeMath::Distance(player->GetPosition(),link.start)<PrototypeMath::Distance(player->GetPosition(),link.end)?link.start:link.end;consider(InteractionKind::Traversal,static_cast<int>(i),target+Vector3{0,60,0},previewRange);continue;}
 			if(placement&&InteractionVolumes::IsExplicit(*placement)&&!InteractionVolumes::Contains(*placement,player->GetPosition()))continue;
 			// The opening's entry box + the view looking into the passage.
 			// No sight ray: the cabinet itself would hide its own opening up close.
-			const CrawlEntryZone zone{placement&&InteractionVolumes::IsExplicit(*placement)?100000.f:levelScenario->Tune("interactionZoneDepth", levelScenario->Tune("crawlZoneDepth", 150.f)), levelScenario->Tune("crawlZoneInside", 40.f),
-				levelScenario->Tune("crawlZoneHalfWidth", 50.f), 100.f, levelScenario->Tune("crawlZoneAngle", 55.f)};
+			const bool explicitBox=placement&&InteractionVolumes::IsExplicit(*placement);
+			const CrawlEntryZone zone{explicitBox?100000.f:levelScenario->Tune("interactionZoneDepth", levelScenario->Tune("crawlZoneDepth", 150.f)), explicitBox?100000.f:levelScenario->Tune("crawlZoneInside", 40.f),
+				explicitBox?100000.f:levelScenario->Tune("crawlZoneHalfWidth", 50.f), explicitBox?100000.f:100.f, levelScenario->Tune("crawlZoneAngle", 55.f)};
 			const auto facing = traversal->EntryZoneFacing(static_cast<int>(i), player->GetPosition(), direction, zone);
 			if (!facing) { continue; }
 			// Same scale as a facing item (score + .15 aim): what the view points at

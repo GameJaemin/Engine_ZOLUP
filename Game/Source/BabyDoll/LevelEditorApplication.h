@@ -70,6 +70,7 @@ class LevelEditorApplication final : public IApplication
 		{
 			PrototypeMap::active->Advance();
 			PrototypeMap::active->DrawPanel();
+			if(capturePump)capturePump->PreparePresentation();
 		}
 		if (PlayerStartWalk::active)
 		{

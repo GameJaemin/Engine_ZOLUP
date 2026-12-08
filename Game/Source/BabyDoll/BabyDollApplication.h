@@ -116,6 +116,8 @@ class BabyDollApplication final : public IApplication
 	friend struct TriggerAuthoringTests;
 	friend struct HidingAuthoringTests;
 	friend struct ContentAuthoringTests;
+	friend struct WidgetCaptureTests;
+	friend class PrototypeMapViewport;
 	friend struct ContentKitTests;
 public:
 	// 게임 규칙의 고정 시뮬레이션 간격이다. 온라인 두 PC도 이 틱 단위로 맞춘다.
@@ -134,8 +136,13 @@ public:
 private:
 	bool HandleWidgetMenu(const InputState& input, float elapsed);
 	void UpdateWidgetMenus(const InputState& input, float elapsed);
+	void UpdateWidgetHud(float elapsed);
+	void UpdateWidgetModals(const InputState& input, float elapsed);
 	void BeginWidgetRun(bool load);
 	std::unique_ptr<PlayerUi> playerUi;
+	World* widgetWorld = nullptr;
+	World* GetWidgetWorld() const { return widgetWorld ? widgetWorld : world.get(); }
+	void SetWidgetWorld(World* target);
 	// 온라인 협동(LAN). BabyDollOnline.cpp에 구현한다. online이 없으면 기존 로컬 플레이 그대로다.
 	void ApplyConfiguredOnlineLaunch();
 	void SendV4OnlineState();
@@ -286,7 +293,8 @@ private:
  std::array<std::string, 3> Lv02Stage();
  std::string Lv02CheckpointLabel() const;
  // Presentation/practice only: deliberately excluded from checkpoints and LAN.
- bool scenarioHints = true, scenarioMoreControls = false;
+ bool scenarioHints = false, scenarioMoreControls = false;
+ bool scenarioShowObjective = false;
  bool scenarioDeveloper = false, scenarioPracticeError = false;
  // v5 4.11: Esc opens the menu while the game keeps running (local play only).
  bool scenarioEscMenu = false;
@@ -310,7 +318,6 @@ private:
 	void StartScenarioKnock(const ContentItem& item, bool trapped = false);
 	// v5 5.1.3: knocks that break this door (GameRules normal/reinforcedDoorBreakCount).
 	int ScenarioDoorBreakKnocks(const DoorComponent& door) const;
-	void DrawRadioSubtitle(ImDrawList* draw, ImVec2 corner, ImVec2 size);
 	/** v5 5.5: true when a scenario event broke this light (lightsout|point|radius, or darken). */
 	bool ScenarioLightBroken(const Vector3& lamp) const;
 	void ChaseAfterKnock();

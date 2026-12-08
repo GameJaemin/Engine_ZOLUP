@@ -2,6 +2,7 @@
 #define NOMINMAX
 #endif
 #include "BabyDollApplication.h"
+#include "PlayerUi.h"
 #include "Paths.h"
 #include <filesystem>
 #include "GameRig.h"
@@ -1189,6 +1190,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         if (run.skipping)
           continue;
         s.cut = num(2, 2);
+        if (a(1) == "player.start" && playerUi && playerUi->transition > 0) { s.cut = playerUi->transitionDuration; }
         run.wait = s.cut;
         break;
       } else if (op == "spawn") {
@@ -1801,6 +1803,7 @@ void BabyDollApplication::PresentScenarioCamera() {
   else if (monsterObject)
     monsterObject->GetComponent<TransformComponent>()->SetScale({1, 1, 1});
   if (s.cut > 0 || (s.moving && s.moveID == "radio.target")) {
+    if (s.cameraID == "player.start" && playerUi) { return; }
     auto *item = s.Find(s.cameraID);
     if (item) {
       auto p = item->transform.position;

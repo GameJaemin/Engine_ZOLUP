@@ -23,6 +23,7 @@ bool RegisterComponents(ComponentTypeRegistry& registry);
 int RunPrototype();
 int RunThirdPersonTests();
 int RunScenarioRules();
+int RunWidgetCapture(Engine& engine);
 int RunAudioPreview();
 int RunContentKit(Engine& engine, bool exportKit, bool overview, const ContentKitOptions& options);
 int RunSpreadBasement(Engine& engine, bool resaveOnly);

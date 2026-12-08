@@ -1,0 +1,16 @@
+#pragma once
+#include "HudRoot.h"
+#include <array>
+struct PlayerGameHud {
+  PlayerGameHud();
+  BabyDoll::HudRoot root;
+  BabyDoll::HudRoot::Text bpm, held, subtitle, radio, respawn, objective,
+      rearTitle, rearDistance, exitArrow, toast;
+  std::array<BabyDoll::HudRoot::Image, 2> feet, errors;
+  std::array<BabyDoll::HudRoot::Image, 64> ecg;
+  std::array<BabyDoll::HudRoot::Image, 16> crosshair;
+  BabyDoll::HudRoot::Panel card, rear;
+  BabyDoll::HudRoot::Text cardText;
+  std::string lastSubtitle;
+  float subtitleSince = -100, fade = 0;
+};

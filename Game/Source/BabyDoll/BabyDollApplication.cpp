@@ -1747,6 +1747,8 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 	PrototypeInputFrame frame = inputAdapter.Read(input, soloControls && !OnlineActive());
 	const bool widgetMenuConsumed = HandleWidgetMenu(input, elapsed);
 	if (widgetMenuConsumed) { frame.command = {}; frame.togglePause = false; }
+	if (respawnWaiting) { for (const auto& event : input.GetFrameEvents()) { if (event.type == KeyEventType::Pressed) { frame.command.skip = true; frame.togglePause = false; break; } } }
+	UpdateWidgetModals(input, elapsed);
 	if (levelScenario && !OnlineActive() && levelScenario->readID.empty()) {
 		for (const auto& event : input.GetFrameEvents()) {
 			if (event.type != KeyEventType::Pressed) continue;
@@ -1789,7 +1791,7 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 		else if (!inspect) { grayboxReview=false; paused = false; SetCaptured(true); }
 	}
 	if (frame.toggleDiagnostics) { showDebug = !showDebug; }
-	const bool orbitInput = captured && !justCaptured;
+	const bool orbitInput = captured && !justCaptured && (!playerUi || playerUi->transition <= 0);
 	if (!scenarioModal && player->GetMode() != PlayerMode::Caught && !traversal->UsesFixedCamera())
 	{
 		orbit->Look(orbitInput ? frame.command.mouseX : 0.0f, orbitInput ? frame.command.mouseY : 0.0f, elapsed, config);
@@ -1826,6 +1828,7 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 	if (!world || !player) { return; }
 	Present(mapPaused ? 0.0f : elapsed); // a map view freezes animation too
 	PresentScenarioCamera();
+	UpdateWidgetHud(elapsed);
 	UpdateWidgetMenus(input, elapsed);
 	UpdateInteractionPrompt();
 	CameraViewInfo audioView;
@@ -1877,11 +1880,13 @@ void BabyDollApplication::UpdateInteractionPrompt()
 		const float popTime = levelScenario ? levelScenario->Tune("interactPopTime", 0.1f) : 0.1f;
 		const float popT = popTime > 0.0f ? (gameTime - promptPopStart) / popTime : 1.0f;
 		state.interactScale = state.interactActive && popT >= 0.0f && popT < 1.0f ? 1.0f + 0.18f * std::sin(popT * 3.14159265f) : 1.0f;
+		if (levelScenario && levelScenario->cargoRead > 0) state.holdProgress = levelScenario->cargoRead / levelScenario->Tune("cargoReadSeconds", 1);
+		else if (player->GetMode() == PlayerMode::Hidden && pending.interactHeld) { state.interact = true; state.interactAction = "숨기"; state.holdProgress = 1; }
 		// 아이템 사용은 대상이 없을 때 같은 키로 일어난다(UseHand). 키가 같으면 대상이 있을 때는 상호작용만 안내한다.
 		state.useItem = inventory->Get(1) != 0 && player->GetMode() == PlayerMode::Moving && !traversal->IsActive() &&
 			(!state.interact || state.useItemKey != state.interactKey);
 	}
-	interactionPrompt.Update(world.get(), state);
+	interactionPrompt.Update(GetWidgetWorld(), state);
 }
 
 std::optional<SceneRenderRequest> BabyDollApplication::GetRenderRequest()
@@ -1949,7 +1954,8 @@ void BabyDollApplication::OnShutdown() noexcept
 	tables.assign(2,nullptr);tableVisuals.assign(2,nullptr);
 	// 빌린 Play World는 앱보다 오래 살 수 있으므로 위젯을 그 층에서 먼저 뺀다.
 	interactionPrompt.Detach();
-	if (playerUi) { playerUi->hud.Detach(); playerUi.reset(); }
+	if (playerUi) { playerUi->game.root.Detach(); playerUi->modal.root.Detach(); playerUi->hud.Detach(); playerUi.reset(); }
+	widgetWorld = nullptr;
 	world.reset();
 	monsterModel.reset();
 	ringModel.reset();

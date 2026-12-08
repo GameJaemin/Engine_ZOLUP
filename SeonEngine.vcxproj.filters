@@ -1394,4 +1394,21 @@
   <ItemGroup>
     <ClCompile Include="Game\Source\BabyDoll\WidgetMenuTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\PlayerGameHud.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\PlayerGameHud.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\BabyDollWidgetHud.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\PlayerModalHud.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\PlayerModalHud.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\BabyDollWidgetModals.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\PrototypeMapViewport.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetCaptureTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetCaptureTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+  </ItemGroup>
 </Project>

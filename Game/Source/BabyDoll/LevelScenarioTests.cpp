@@ -3,6 +3,7 @@
 #include "TriggerAuthoring.h"
 #include "InteractionPromptUi.h"
 #include "InteractionVolumeTests.h"
+#include "InteractionVolumes.h"
 #include "Engine.h"
 #include "CheckpointIO.h"
 
@@ -783,7 +784,7 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
       const auto openPoint = ContentInteractionPoint(*cargoDoor, viewer);
       cargoDoor->door->Restore(doorState);
       Check(cargoDoor->item.openOffset.Length() < 1 ||
-                PrototypeMath::Distance(closedPoint, openPoint) > 1,
+                (closedPoint - openPoint).Length() > 1,
             "door interaction point moves with the opened leaf");
     } else
       Check(false, "cargo elevator door bound");
@@ -919,6 +920,7 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
                            ip.z + std::cos(k * .2618f) * d};
               if (!a.space.IsFree(spot, a.config.playerRadius, a.config.playerHeight))
                 continue;
+              if (InteractionVolumes::Contains(i, spot)) { continue; }
               const auto at = ContentInteractionPoint(*card, spot);
               if (Vector3{at.x - spot.x, 0, at.z - spot.z}.Length() <= i.interactionRadius + 10.f)
                 continue;
@@ -926,6 +928,7 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
                                             s.Tune("interactShowRadius", 400), 45, card->obstacle))
                 continue;
               a.player->Teleport(spot);
+              if (a.SelectInteraction().kind != BabyDollApplication::InteractionKind::None) { continue; }
               spotFound = true;
             }
           Check(spotFound, "test spot with a clear view of the card door exists");
@@ -937,9 +940,9 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
                         BabyDollApplication::InteractionKind::None &&
                     preview.kind == BabyDollApplication::InteractionKind::Authored &&
                     &a.contentScene->gameplay[preview.index] == card,
-                "door just outside the use radius shows only as a grey preview");
+                "door outside its interaction box shows only as a grey preview");
           bool locked = false;
-          Check(a.InteractionActionLabel(preview, locked) == "문 열기 (잠김)" && locked,
+          Check(a.InteractionActionLabel(preview, locked) == "카드키가 필요하다" && locked,
                 "locked card door without the card is a grey, inert prompt");
           s.flags["card1"] = true;
           Check(a.InteractionActionLabel(preview, locked) == "카드키 사용" && !locked,

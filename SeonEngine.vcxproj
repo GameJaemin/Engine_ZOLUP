@@ -680,4 +680,21 @@
   <ItemGroup>
     <ClCompile Include="Game\Source\BabyDoll\WidgetMenuTests.cpp" />
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\PlayerGameHud.h" />
+    <ClCompile Include="Game\Source\BabyDoll\PlayerGameHud.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\BabyDollWidgetHud.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\PlayerModalHud.h" />
+    <ClCompile Include="Game\Source\BabyDoll\PlayerModalHud.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\BabyDollWidgetModals.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\PrototypeMapViewport.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetCaptureTests.h" />
+    <ClCompile Include="Game\Source\BabyDoll\WidgetCaptureTests.cpp" />
+  </ItemGroup>
 </Project>

@@ -495,6 +495,7 @@ void PrototypeMapComponent::DrawPanel()
  if (wasCaptured && !session->captured && !session->evacuationMapOpen && !(session->levelScenario && !session->levelScenario->readID.empty())) { showControls = true; }
  if (session->captured) { showControls = false; }
  if (!session->paused && session->levelScenario && !session->levelScenario->readID.empty()) showControls=false;
+ if (session->levelScenario) showControls=false;
  ImGuiWindowFlags playFlags = 0;
  if (fullscreenPlay) {
   const auto *vp = ImGui::GetMainViewport();
@@ -557,6 +558,7 @@ void PrototypeMapComponent::DrawPanel()
     ImGui::Image(static_cast<ImTextureID>(texture), size);
     gameVisible = true;
     if (running && ImGui::IsItemClicked(ImGuiMouseButton_Left) &&
+        !(session->levelScenario && (session->StartScreenOpen() || session->scenarioEscMenu)) &&
         !(session->levelScenario && !session->levelScenario->readID.empty()) && !session->evacuationMapOpen)
     {
      session->paused = false;
