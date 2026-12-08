@@ -1,4 +1,5 @@
 #include "InteractionPromptUi.h"
+#include "HudStyle.h"
 
 #include "AssetManager.h"
 #include "Core/Log.h"
@@ -17,7 +18,7 @@
 namespace
 {
 	// 한글 글리프가 있는 폰트다. Game/Content에는 폰트가 없어 에디터가 쓰는 Noto Sans CJK KR을 함께 쓴다.
-	constexpr const char* PromptFontPath = "Editor/Content/Fonts/NotoSansCJKkr-Regular.otf";
+	const char* PromptFontPath = BabyDollHudStyle::BodyFont();
 
 	// 위젯 기준 단위(엔진 UI 설계 크기 1920x1080)다.
 	constexpr float PromptFontSize = 26.0f;
@@ -117,7 +118,7 @@ void InteractionPromptUi::PlaceLine(Line& line, const std::string& text, bool sh
 	line.text->SetAlpha(shown ? 1.0f : 0.0f);
 	line.background->SetAlpha(shown ? BackgroundAlpha : 0.0f);
 
-	// 글자 크기는 지난 배치 결과다. 문구가 처음 바뀐 한 프레임만 배경이 늦게 맞춰진다.
+	line.text->Prepass(1.0f);
 	const Vector2 textSize = line.text->GetDesiredSize();
 	const Vector2 backgroundSize{ textSize.x + PaddingX * 2.0f, textSize.y + PaddingY * 2.0f };
 	line.backgroundSlot->SetOffsets(Margin{ shake, -bottom, shown ? backgroundSize.x : 0.0f, shown ? backgroundSize.y : 0.0f });

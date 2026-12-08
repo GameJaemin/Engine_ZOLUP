@@ -1380,4 +1380,10 @@
   <ItemGroup>
     <ClCompile Include="Game\Source\BabyDoll\InteractionSelectionTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\HudStyle.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\HudStyle.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\HudRoot.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\HudRoot.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+  </ItemGroup>
 </Project>

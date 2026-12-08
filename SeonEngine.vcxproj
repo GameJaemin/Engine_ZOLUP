@@ -666,4 +666,10 @@
   <ItemGroup>
     <ClCompile Include="Game\Source\BabyDoll\InteractionSelectionTests.cpp" />
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\HudStyle.h" />
+    <ClCompile Include="Game\Source\BabyDoll\HudStyle.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\HudRoot.h" />
+    <ClCompile Include="Game\Source\BabyDoll\HudRoot.cpp" />
+  </ItemGroup>
 </Project>
