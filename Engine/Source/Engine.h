@@ -3,6 +3,7 @@
 #include "AssetManager.h"
 #include "Audio/AudioSystem.h"
 #include "Component/ComponentTypeRegistry.h"
+#include "Core/Math/Vector2.h"
 #include "ImGuiSystem.h"
 #include "Physics/CollisionProfile.h"
 #include "Physics/JoltRuntime.h"
@@ -120,8 +121,11 @@ private:
 	 */
 	bool Initialize(bool enableGui);
 	int RunFrameLoop(IApplication& application);
-	/** 칸마다 창 입력을 건네고, 처음이면 오디오를 연결해 플레이를 시작한 뒤 한 프레임을 갱신한다. 멈춘 칸의 World는 소리를 멈춘다. */
-	void UpdateWorldContexts(float deltaSeconds);
+	/**
+	 * 칸마다 창 입력을 UI에 먼저 주고 남은 입력을 건넨 뒤, 처음이면 오디오를 연결해 플레이를 시작하고 한 프레임을 갱신한다.
+	 * 멈춘 칸의 World는 소리를 멈춘다. clientSize는 창 클라이언트 픽셀 크기이며 최소화 중에는 0이다.
+	 */
+	void UpdateWorldContexts(float deltaSeconds, const Vector2& clientSize);
 	/** 모든 칸의 World에 플레이 끝을 알린다. 앱이 정리되기 전에 호출한다. */
 	void EndPlayWorldContexts();
 	bool Shutdown();

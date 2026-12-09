@@ -33,11 +33,13 @@ struct ContentGameplayBinding
 	std::size_t obstacle = static_cast<std::size_t>(-1);
 	int table = -1;
 	bool acquired = false;
+	int traversal = -1;
 	bool destroyed = false;
 	bool playerTouching = false;
 	float lureRemaining = 0.0f;
 	Vector3 lurePosition;
 	Vector3 lureDirection;
+	std::optional<Transform> lureArtRestPose; // presentation only
 };
 struct ContentSceneState
 {

@@ -27,6 +27,7 @@ public:
 	void TurnTo(float yaw) { targetYaw = yaw; }
 	const Vector3& GetPosition() const { return position; }
 	float GetFov() const { return fov; }
+	void SetFixedBlendSeconds(float seconds);
 	float GetArmLength() const { return armLength; }
 	/** Mouse left alone while walking: after the delay, turn back behind the
 	    character and level the view (config.cameraRecenterDelay 0 = off). */
@@ -46,6 +47,7 @@ private:
 	float fov = 80.0f;
 	float runBlend = 0.0f;
 	float fixedBlend = 0.0f;
+	float fixedBlendSeconds = .5f;
 	float fixedArmLength = 0.0f;
 	Vector3 fixedPosition;
 	EulerAngles fixedRotation;

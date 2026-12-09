@@ -2,6 +2,11 @@
 #include "HidingAuthoring.h"
 #include "TriggerAuthoring.h"
 #include "InteractionPromptUi.h"
+#include "InteractionVolumeTests.h"
+#include "InteractionVolumes.h"
+#include "V5ItemTests.h"
+#include "ScenarioStitchActors.h"
+#include "GameRig.h"
 #include "Engine.h"
 #include "CheckpointIO.h"
 
@@ -13,6 +18,21 @@ auto LevelScenarioTests::Check(bool ok, const char *label) -> void {
   }
 
 auto LevelScenarioTests::Rules() -> int {
+    RunInteractionVolumeTests();
+    V5ItemTests::Rules();
+    {
+      GameplaySpace route;
+      route.baseGroundEnabled=false;
+      route.halfWidth=600; route.halfDepth=300; route.navigationCell=20;
+      route.groundPatches={{{-600,0,-300},{600,0,300},0,0,0}};
+      route.obstacles={{{-10,0,-300},{10,400,300},true,false,0,true,true}};
+      const std::vector<Vector3> points{{-400,0,0},{400,0,0},{-200,640,0}};
+      auto filtered=ReachableScenarioPatrol(route,{-200,0,0},points,28);
+      Check(filtered.size()==1 && filtered[0].x<0,"patrol excludes points beyond a never-opened card door and on other floors");
+      route.obstacles[0].enabled=false;
+      Check(ReachableScenarioPatrol(route,{-200,0,0},points,28).size()==2,
+            "first card unlock makes the connected patrol points eligible again");
+    }
     {
       // Prototype.json values are edited in the map's GameRulesComponent.
       PrototypeConfig json;
@@ -371,6 +391,12 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
       throw std::runtime_error("Scenario Play initialization failed");
     auto &a = *c->GetSession();
     auto &s = *a.levelScenario;
+    if (floorsOnly) {
+      CheckFloors(a);
+      done=true;
+      engine->RequestExit();
+      return;
+    }
     if (captureFrame == 0) {
       // Starting Play queues the start event. Run it before checking the
       // intro camera, as the start button does in an interactive session.
@@ -415,11 +441,54 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
           "scenario uses independent native map and existing game session");
     Check(a.audio.GetCueCount() >= 20,
           "audio catalog loads including radio loops and door knock");
+    V5ItemTests::Check(a);
     auto *cabinet = s.Find("L1:e7l2ooiqoed2e");
     auto center = cabinet->transform.position;
     center.y = 0;
     Check(!a.space.IsFree(center, a.config.playerRadius, a.config.playerHeight),
           "cabinet cannot be bypassed by ordinary walking");
+    { // Crawl entry box: up close or a step back, looking into the opening.
+      const auto keep = a.player->GetPosition();
+      const bool wasPaused = a.paused;
+      a.paused = false; // the start screen turns the view toward the player
+      int inside = 0, insideOk = 0, away = 0, awayOk = 0;
+      for (std::size_t n = 0; n < a.traversal->links.size(); ++n) {
+        const auto &link = a.traversal->links[n];
+        if (link.kind != TraversalKind::Crawl || std::abs(link.start.y) > 1) continue;
+        auto axis = link.end - link.start;
+        axis.y = 0;
+        axis = axis / (std::max)(axis.Length(), .001f);
+        for (bool back : {false, true}) {
+          const Vector3 dir = back ? axis * -1.f : axis;
+          const Vector3 side{-dir.z, 0, dir.x};
+          for (float out : {-5.f, 10.f, 40.f})
+            for (float lateral : {-25.f, 0.f, 25.f}) {
+              const auto spot = (back ? link.end : link.start) - dir * out + side * lateral;
+              if (!a.space.IsFree(spot, a.config.playerRadius, a.config.playerHeight))
+                continue;
+              a.player->Teleport(spot);
+              for (bool lookAway : {false, true}) {
+                const Vector3 d = lookAway ? dir * -1.f : dir;
+                a.orbit->ApplyRemoteLook(std::atan2(d.x, d.z) * 57.2957795f, 20);
+                a.Present(1.f / 60);
+                const auto sel = a.SelectInteraction();
+                const bool picked = sel.kind == BabyDollApplication::InteractionKind::Traversal && sel.index == int(n);
+                if (lookAway) { ++away; awayOk += !picked; }
+                else {
+                  ++inside; insideOk += picked;
+                  if (!picked)
+                    std::printf("  crawl zone miss link %zu end %d out %.0f lateral %.0f -> kind %d\n", n, int(back), out, lateral, int(sel.kind));
+                }
+              }
+            }
+        }
+      }
+      a.player->Teleport(keep);
+      a.paused = wasPaused;
+      Check(inside > 20 && insideOk == inside,
+            "crawl opening is selected from its entry box when looking in, even pressed against it");
+      Check(away > 20 && awayOk == away, "crawl opening is not selected while looking away from it");
+    }
     const auto visibleMesh = [&](const std::string &id) {
       auto found = a.scenarioVisualCache.find(id);
       if (found == a.scenarioVisualCache.end())
@@ -732,13 +801,14 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
             "an ordinary door stays interactable");
       // The interaction point follows the swinging leaf, not the frame.
       const auto doorState = cargoDoor->door->state;
+      cargoDoor->door->Restore({false, false, 0});
       const auto viewer = cargoDoor->item.transform.position + Vector3{0, 0, 150};
       const auto closedPoint = ContentInteractionPoint(*cargoDoor, viewer);
       cargoDoor->door->Restore({false, true, 1});
       const auto openPoint = ContentInteractionPoint(*cargoDoor, viewer);
       cargoDoor->door->Restore(doorState);
       Check(cargoDoor->item.openOffset.Length() < 1 ||
-                PrototypeMath::Distance(closedPoint, openPoint) > 1,
+                (closedPoint - openPoint).Length() > 1,
             "door interaction point moves with the opened leaf");
     } else
       Check(false, "cargo elevator door bound");
@@ -874,6 +944,7 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
                            ip.z + std::cos(k * .2618f) * d};
               if (!a.space.IsFree(spot, a.config.playerRadius, a.config.playerHeight))
                 continue;
+              if (InteractionVolumes::Contains(i, spot)) { continue; }
               const auto at = ContentInteractionPoint(*card, spot);
               if (Vector3{at.x - spot.x, 0, at.z - spot.z}.Length() <= i.interactionRadius + 10.f)
                 continue;
@@ -881,6 +952,7 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
                                             s.Tune("interactShowRadius", 400), 45, card->obstacle))
                 continue;
               a.player->Teleport(spot);
+              if (a.SelectInteraction().kind != BabyDollApplication::InteractionKind::None) { continue; }
               spotFound = true;
             }
           Check(spotFound, "test spot with a clear view of the card door exists");
@@ -892,9 +964,9 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
                         BabyDollApplication::InteractionKind::None &&
                     preview.kind == BabyDollApplication::InteractionKind::Authored &&
                     &a.contentScene->gameplay[preview.index] == card,
-                "door just outside the use radius shows only as a grey preview");
+                "door outside its interaction box shows only as a grey preview");
           bool locked = false;
-          Check(a.InteractionActionLabel(preview, locked) == "문 열기 (잠김)" && locked,
+          Check(a.InteractionActionLabel(preview, locked) == "카드키가 필요하다" && locked,
                 "locked card door without the card is a grey, inert prompt");
           s.flags["card1"] = true;
           Check(a.InteractionActionLabel(preview, locked) == "카드키 사용" && !locked,
@@ -1346,6 +1418,8 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
             "after the second roar the confinement sequence ends");
     }
 
+    auto *firstFloorBrain=a.brain;
+    const auto actorsBeforeDescent=a.world->GetGameObjects().size();
     a.UseScenarioInteraction(*a.ScenarioBinding("stairs.door"));
     Check(s.Flag("stairs.unlocked") && !s.Flag("card1"),
           "stair reader consumes temporary card once");
@@ -1353,6 +1427,30 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
     tick(2.5f);
     Check(s.chapter == 2 && s.stage == 1,
           "1F stairs transition to B1F upper corridor");
+    Check(a.brain!=firstFloorBrain && a.monsterObject==GameRig::Find(*a.world,"stitchBasement") &&
+          firstFloorBrain->GetPosition().y>-100 &&
+          GameRig::Find(*a.world,"stitch")->GetComponent<TransformComponent>()->GetScale().x<.001f,
+          "descent activates the preplaced basement Stitch and leaves 1F Stitch behind");
+    Check(a.world->GetGameObjects().size()==actorsBeforeDescent,
+          "floor transition never spawns gameplay actors");
+    auto *barrier=a.ScenarioBinding("stairs.shutter");
+    if(barrier)std::printf("  stair shutter closed=%d door=%d passable=%d obstacle=%zu/%zu enabled=%d role=%s\n",s.shutters["stairs.shutter"].closed,int(barrier->door!=nullptr),barrier->door?int(barrier->door->IsPassable()):-1,barrier->obstacle,a.space.obstacles.size(),barrier->obstacle<a.space.obstacles.size()?int(a.space.obstacles[barrier->obstacle].enabled):-1,barrier->item.role.c_str());
+    Check(barrier && s.shutters["stairs.shutter"].closed && barrier->door &&
+          !barrier->door->IsPassable() && a.space.obstacles[barrier->obstacle].enabled,
+          "stair fire shutter closes and blocks the return path");
+    a.FilterScenarioPatrol();
+    const auto basementRoute=a.brain->GetPatrolRoute(-1280);
+    std::printf("  basement start %.0f %.0f %.0f, reachable patrol points %zu\n",a.brain->GetPosition().x,a.brain->GetPosition().y,a.brain->GetPosition().z,basementRoute.size());
+    Check(basementRoute.size()>=2,"basement Stitch starts on a connected patrol route outside the locked room");
+    {
+      StitchBrainComponent patrol;
+      patrol.Reset(a.brain->GetPosition()); patrol.SetPatrolRoute(basementRoute,0.f);
+      StitchObservation silent; silent.playerPosition={0,0,0}; silent.playerFloor=a.config.FloorAt(0);silent.catchBlocked=true;
+      const auto start=patrol.GetPosition();
+      for(int n=0;n<1800;++n)patrol.Step(silent,1.f/120,a.config,a.space);
+      Check(std::abs(patrol.GetPosition().y-start.y)<1 && (patrol.GetPosition()-start).Length()>a.config.monsterRadius*2,
+            "basement Stitch actually walks his own floor instead of standing trapped or following upstairs");
+    }
     Check(!visibleMesh("toilet.m") && visibleMesh("L2:connector"),
           "chapter change detaches 1F meshes and restores B1F art");
     a.UseScenarioInteraction(*a.ScenarioBinding("belt.top"));

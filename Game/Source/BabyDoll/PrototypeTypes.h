@@ -106,7 +106,9 @@ struct PrototypeConfig
 	float cameraLookResponse = 35.0f;
 	// Third-person conveniences. These defaults keep older maps as they were; a
 	// placed Player prefab sets them from its ThirdPersonCameraComponent.
-	float cameraAimHeight = 160.0f;
+	float cameraAimHeight = 195.0f; // 120cm head + 75cm (UIUX v5 prompt)
+	float cameraVerticalOffset = 10.0f;
+	float cameraMaxLag = 60.0f;
 	float cameraPitchMin = -45.0f, cameraPitchMax = 65.0f;
 	float cameraCollisionRadius = 18.0f;
 	float cameraIgnoreThinObstacles = 0.0f; // cm: thinner props (both x and z) do not pull the camera in

@@ -1,4 +1,7 @@
 #include "ContentAuthoringTests.h"
+#include "StitchVisualTests.h"
+#include "InteractionOverlaps.h"
+#include "Core/Math/EulerAngles.h"
 #include "HidingAuthoring.h"
 #include <rapidjson/document.h>
 #include <rapidjson/stringbuffer.h>
@@ -247,6 +250,9 @@ auto ContentAuthoringTests::OnUpdate(const InputState &, float) -> void {
       Check(std::abs(a.config.maxSpeed - 420) < .01f,
             "saved map rule overrides reach actual movement config");
       CheckObjectSounds(a);
+      CheckInteractionBoxes(a);
+      CheckWidgetMenus(a);
+      RunStitchVisualTests(*a.stitchVisual);
       CheckPatrolRoute(a);
       CheckCutsceneSkip(a);
       auto tick = [&](float seconds) {

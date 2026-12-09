@@ -359,7 +359,7 @@ auto LevelScenarioFlowTests::Tick(BabyDollApplication &a) -> void {
     else if (action.kind == "drop") {
       if (!a.inventory->Get(1))
         complete = true;
-      else if (!pressed) {
+      else if (!pressed && a.playerActionLockRemaining<=0) {
         // A lure doll walks forward (v5 4.7.2). In the warehouse, face away
         // from the escape passage so the doll pulls Stitch into the
         // warehouse rather than along the player's route to the panel.
@@ -496,11 +496,14 @@ auto LevelScenarioFlowTests::Tick(BabyDollApplication &a) -> void {
             return PrototypeMath::Distance(x, a.brain->GetPosition()) <
                    PrototypeMath::Distance(y, a.brain->GetPosition());
           });
+      const float exitSpeed = a.brain->GetState()==StitchState::Patrol ? a.config.patrolSpeed :
+          (std::max)(a.config.chaseSpeed,a.config.suspiciousSpeed);
       if (pressed && witnessedHide && elapsed >= action.seconds && s.cut <= 0 &&
           (action.id != "L1:lv4mvn4a4wfhy" || s.chapter != 1 ||
-           a.brain->GetPosition().x < -220) &&
+           a.brain->GetPosition().x < table->center.x-a.config.playerRadius) &&
           best != exits.end() &&
-          PrototypeMath::Distance(*best, a.brain->GetPosition()) > 220) {
+          PrototypeMath::Distance(*best, a.brain->GetPosition()) >
+              a.config.catchDistance + exitSpeed * a.config.hideExitTime) {
         auto d = *best - table->center;
         a.orbit->ApplyRemoteLook(std::atan2(d.x, d.z) * 57.2957795f, 12);
         command.interactHeld = false;
@@ -527,7 +530,7 @@ auto LevelScenarioFlowTests::Tick(BabyDollApplication &a) -> void {
                  : action.id == "exhibit south aisle" ? Vector3{-30, 0, 430}
                  : action.id == "exhibit east"        ? Vector3{350, 0, 435}
                  : action.id == "staff reader front"  ? Vector3{852, 0, 81} // x1.35 in 1F: just inside the crawl exit, facing the inner card reader
-                 : action.id == "staff room bait"     ? Vector3{970, 0, -40}
+                 : action.id == "staff room bait"     ? Vector3{970, 0, 100} // outside the table's interaction box: T places active bait here
                  : action.id == "shop wait spot"      ? Vector3{590, 0, -170}
                  : action.id == "staff door outside"  ? Vector3{790, 0, -35}
                  : action.id == "power entrance"      ? Vector3{1400, -1280, 180} // B1 widened by SpreadBasement (FX)
@@ -639,14 +642,17 @@ auto LevelScenarioFlowTests::Tick(BabyDollApplication &a) -> void {
         focus.y += 60;
       }
       Look(a, focus);
-      if (action.kind == "crawl" && a.traversal->IsActive()) {
+      if (action.kind == "use" && (item->role=="beltDown" || item->role=="beltUp") &&
+          s.ride>0 && s.rideID==item->designID) {
+        complete=true; // walking into the authored boarding trigger already boarded
+      } else if (action.kind == "crawl" && a.traversal->IsActive()) {
         if (footClock >= .35f) {
           command.feet.push_back(a.traversal->GetLastFoot() == 0 ? 1 : 0);
           footClock = 0;
         }
       } else if (pressed)
         complete = true;
-      else if (elapsed > (action.kind == "crawl" ? .01f : .6f) && s.cut <= 0) {
+      else if (elapsed > (action.kind == "crawl" ? .01f : .6f) && s.cut <= 0 && a.playerActionLockRemaining<=0) {
         const auto selected = a.SelectInteraction();
         bool match =
             action.kind == "crawl"

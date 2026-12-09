@@ -1,5 +1,6 @@
 #pragma once
 #include "EditorApplication.h"
+#include "InteractionVolumeVisualizer.h"
 #include "LevelEditorPlayComponent.h"
 #include "PrototypeMapComponent.h"
 #include "PrototypeMapViewport.h"
@@ -24,6 +25,7 @@ class LevelEditorApplication final : public IApplication
 		LevelEditorPlay::host = &engine;
 		PrototypeMap::host = &engine;
 		if (!editor.OnInitialize(engine)) { return false; }
+		if (!RegisterInteractionVolumeVisualizer(ComponentVisualizerRegistry::Get())) { return false; }
 		if (startFullscreen) display.Enter();
 		if (!capturePumpTarget.Initialize(L"MapPrototype.CapturePump", 1, 1)) { return false; }
 		auto viewport = std::make_unique<PrototypeMapViewport>();
@@ -68,6 +70,7 @@ class LevelEditorApplication final : public IApplication
 		{
 			PrototypeMap::active->Advance();
 			PrototypeMap::active->DrawPanel();
+			if(capturePump)capturePump->PreparePresentation();
 		}
 		if (PlayerStartWalk::active)
 		{

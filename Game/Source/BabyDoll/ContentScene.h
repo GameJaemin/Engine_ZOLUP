@@ -76,6 +76,12 @@ struct ContentItem
 	ContentSoundSettings sound;
 	Transform visualTransform;
 	Vector3 collisionOffset, entryPoint, hidePoint, exitPoint{0, 0, -230}, openOffset{0, 300, 0};
+	// Placement-local interaction volume (cm). Zero half extents use role defaults at the object edge.
+	Vector3 interactionBoxCenter, interactionBoxHalf;
+	// Passage-local fixed shot; false preserves existing maps' doorway camera.
+	bool passageFixedCamera = false;
+	Vector3 passageFixedPosition{0,150,-300}, passageFixedTarget{0,60,0};
+	float passageFixedFov = 65;
 	float interactionRadius = 200, openSeconds = 0.5f, openYaw = 0;
 	int keyID = 3, requiredKeyID = 3, hidingUses = 1, passageKind = 0;
 	int hidingExitMask = 15;

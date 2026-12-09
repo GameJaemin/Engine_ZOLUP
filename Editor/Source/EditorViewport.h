@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Core/Math/AABB.h"
+#include "Core/Math/Vector2.h"
 #include "EditorCamera.h"
 #include "EditorCameraController.h"
 #include "Renderer/SceneRenderRequest.h"
@@ -34,6 +35,17 @@ enum class EditorViewType : unsigned char
 	Right
 };
 
+/** Play 중 이 창이 맡는 역할이다. EditorApplication이 매 프레임 알린다. */
+enum class EditorViewportPlayRole : unsigned char
+{
+	// Play 중이 아니다.
+	Editing,
+	// Play 시작 때 고른 창이다. 활성 카메라가 있으면 그 카메라로 그리고, 게임 입력과 소리를 맡는다.
+	GameView,
+	// Play 중의 나머지 창이다. 에디터 카메라로 보기만 하고 게임 입력과 소리는 주지 않는다.
+	EditorView
+};
+
 /** 뷰포트 하나에서 에디터 표시를 종류별로 켜고 끈다. 파일에 저장하지 않으며 에디터를 다시 켜면 모두 켜진다. */
 struct EditorShowFlags
 {
@@ -46,7 +58,7 @@ struct EditorShowFlags
 	bool selectionOutline = true;
 };
 
-/** 에디터의 장면 패널에 World를 에디터 카메라로 보여 주는 뷰포트다. */
+/** 에디터의 장면 패널에 World를 에디터 카메라로 보여 주는 뷰포트다. Play 중 GameView 역할이면 게임 카메라로 보여 준다. */
 class EditorViewport final : public Viewport
 {
 public:
@@ -56,20 +68,36 @@ public:
 	 */
 	EditorViewport(const EditorSelection& inSelection, const EditorVisibility& inVisibility, int index);
 
-	/** 패널이 이번 프레임에 렌더 타깃을 준비했을 때만 에디터 카메라, 선택 외곽선(showFlags.selectionOutline이 켜졌을 때) 및 에디터 숨김 객체로 채운다. */
+	/**
+	 * 패널이 이번 프레임에 렌더 타깃을 준비했을 때만 채운다. GameView 역할이고 World에 활성 카메라가 있으면 그 카메라로만 채운다.
+	 * 아니면 에디터 카메라, 선택 외곽선(showFlags.selectionOutline이 켜졌을 때) 및 에디터 숨김 객체로 채운다.
+	 */
 	bool BuildSceneView(SceneView& view) override;
 
-	/** 장면 패널이 포커스를 갖고 에디터 카메라를 조작하는 중이 아닐 때만 준다. */
+	/** EditorView 역할이 아니고 에디터 카메라를 조작하는 중이 아닐 때, 장면 패널이 포커스를 가졌으면 준다. 마우스를 누른 프레임은 포커스 대신 이미지 위에서 눌렀는지로 판단한다. */
 	bool BuildGameInput(const InputState& windowInput, InputState& gameInput) override;
 
-	/** 패널에 포커스가 있으면 에디터 카메라 위치로 듣는다. Play 중에도 보이는 화면과 같은 시점이다. */
+	/**
+	 * GameView는 포커스와 상관없이 청취자 컴포넌트나 활성 카메라로, 둘 다 없으면 에디터 카메라로 듣는다.
+	 * EditorView는 주지 않는다. Editing은 패널에 포커스가 있을 때만 에디터 카메라로 듣는다.
+	 */
 	bool BuildAudioListener(AudioListenerPose& pose) override;
+
+	/** Play 중 EditorView 역할이면 false라 게임 UI는 게임 창에만 나온다. */
+	bool ShouldDrawWidgets() const override { return playRole != EditorViewportPlayRole::EditorView; }
+
+	void SetPlayRole(EditorViewportPlayRole role) { playRole = role; }
+	/** 마지막 BuildSceneView가 World의 활성 카메라로 채웠으면 true다. 이때 패널은 에디터 표시와 조작을 건너뛴다. */
+	bool IsShowingGameCamera() const { return isShowingGameCamera; }
 
 private:
 	// 선택 외곽선을 그릴 때 읽는다. 비소유다.
 	const EditorSelection& selection;
 	// 이 뷰포트에서 그리지 않을 객체를 고를 때 읽는다. 비소유다.
 	const EditorVisibility& visibility;
+	EditorViewportPlayRole playRole = EditorViewportPlayRole::Editing;
+	// BuildSceneView가 렌더 단계에서 정하므로 다음 프레임의 입력과 패널이 읽는다.
+	bool isShowingGameCamera = false;
 
 public:
 	/** 입력과 카메라를 갱신하고, 이번 갱신에서 조작이 끝났으면 true를 반환한다. deltaTime은 초 단위다. */
@@ -135,6 +163,8 @@ public:
 	bool IsPanelFocused() const { return isPanelFocused; }
 	/** 패널이 그릴 때마다 마우스가 장면 이미지 위에 있어 휠을 받을 수 있는지 알린다. */
 	void SetImageHovered(bool hovered) { isImageHovered = hovered; }
+	/** 패널이 그릴 때마다 장면 이미지 왼쪽 위의 창 클라이언트 좌표를 알린다. */
+	void SetImageOrigin(const Vector2& origin) { imageOrigin = origin; }
 	/** DataHub 초기화 후 양수인 픽셀 크기로 호출한다. true는 준비 요청 접수를 뜻한다. */
 	bool PrepareRenderTarget(std::uint32_t width, std::uint32_t height);
 	/** DataHub 종료 전에 호출한다. 해제 요청이 실패하면 타깃 상태를 유지한다. */
@@ -151,4 +181,6 @@ private:
 	bool isPanelFocused = false;
 	// 장면 패널이 지난번에 그려질 때 마우스가 장면 이미지 위에 있었으면 true다.
 	bool isImageHovered = false;
+	// 장면 이미지 왼쪽 위의 창 클라이언트 픽셀 좌표다. 게임 입력의 마우스 위치를 이미지 기준으로 옮길 때 쓴다.
+	Vector2 imageOrigin;
 };

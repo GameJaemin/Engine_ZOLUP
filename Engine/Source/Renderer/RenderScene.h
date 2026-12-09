@@ -159,6 +159,9 @@ public:
 	/** 방출기에서 제거하고 만든 파티클 버퍼를 해제한다. 등록되지 않은 대상은 무시한다. */
 	void RemoveParticleSystemComponent(ParticleSystemComponent* component);
 
+	/** layer의 파티클 계산 칸을 firstSlot부터 끝까지 끈다. 칸 설정은 다시 보내기 전까지 레이어에 남으므로 쓰지 않는 칸에 부른다. */
+	static void DisableParticleSimulations(std::uint8_t layer, std::uint8_t firstSlot);
+
 private:
 	// 방출기 하나의 GPU 버퍼 상태다.
 	struct ParticleBufferEntry

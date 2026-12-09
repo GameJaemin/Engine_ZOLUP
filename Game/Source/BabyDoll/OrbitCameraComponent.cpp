@@ -18,6 +18,7 @@ void OrbitCameraComponent::Reset(const Vector3& target, float initialYaw, const 
 	fixedArmLength = 0.0f;
 }
 
+void OrbitCameraComponent::SetFixedBlendSeconds(float seconds){if(std::isfinite(seconds)&&seconds>0)fixedBlendSeconds=seconds;}
 void OrbitCameraComponent::BlendFixed(CameraComponent& camera, const std::optional<Vector3>& requested, const Vector3& target, float deltaTime, float requestedFov, const GameplaySpace* space, float framingHeight)
 {
 	if (requested)
@@ -48,7 +49,7 @@ void OrbitCameraComponent::BlendFixed(CameraComponent& camera, const std::option
 		fixedRotation = { std::atan2(-direction.y, (std::max)(1.0f, PrototypeMath::Distance(target, fixedPosition))) * 57.2957795f,
 			std::atan2(direction.x, direction.z) * 57.2957795f, 0.0f };
 	}
-	fixedBlend = std::clamp(fixedBlend + (requested ? 1.0f : -1.0f) * deltaTime / 0.5f, 0.0f, 1.0f);
+	fixedBlend = std::clamp(fixedBlend + (requested ? 1.0f : -1.0f) * deltaTime / fixedBlendSeconds, 0.0f, 1.0f);
 	const float blend = fixedBlend * fixedBlend * (3.0f - 2.0f * fixedBlend);
 	if (blend <= 0.0f) { return; }
 	TransformComponent* transform = camera.GetGameObject()->GetComponent<TransformComponent>();
@@ -90,7 +91,7 @@ void OrbitCameraComponent::Present(CameraComponent& camera, const Vector3& targe
 	pivot = Vector3::Lerp(pivot, target, follow);
 	const Vector3 lag = pivot - target;
 	const float lagLength = PrototypeMath::Length(lag);
-	if (lagLength > 60.0f) { pivot = target + lag * (60.0f / lagLength); }
+	if (lagLength > config.cameraMaxLag) { pivot = target + lag * (config.cameraMaxLag / lagLength); }
 	const float yaw = view.yaw * 0.01745329252f;
 	const float pitch = view.pitch * 0.01745329252f;
 	const Vector3 backward{ -std::sin(yaw) * std::cos(pitch), std::sin(pitch), -std::cos(yaw) * std::cos(pitch) };
@@ -101,7 +102,7 @@ void OrbitCameraComponent::Present(CameraComponent& camera, const Vector3& targe
 	const Vector3 shoulderDirection = PrototypeMath::Direction(view.yaw + 90.0f);
 	const float shoulderLength = inspect ? 0.0f : space.CameraDistance(pivot, shoulderDirection, config.cameraShoulder, config.cameraCollisionRadius, std::nullopt, config.cameraIgnoreThinObstacles);
 	const Vector3 shoulder = shoulderDirection * shoulderLength;
-	const Vector3 origin = pivot + shoulder;
+	const Vector3 origin = pivot + shoulder + Vector3{0, config.cameraVerticalOffset, 0};
 	const float desiredLength = inspect ? 780.0f : config.cameraDistance + (config.runningCameraDistance - config.cameraDistance) * runBlend;
 	// 근평면 모서리가 벽을 뚫지 않도록 구체 반경을 근평면 모서리까지의 거리보다 크게 잡는다.
 	const float tanVertical = std::tan(fov * 0.5f * 0.01745329252f);

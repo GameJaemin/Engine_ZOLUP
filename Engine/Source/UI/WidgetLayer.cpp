@@ -39,6 +39,11 @@ namespace
 		return widget.GetCachedGeometry().IsUnderLocation(point) ? &widget : nullptr;
 	}
 
+	bool Contains(const std::vector<Widget*>& widgets, const Widget* target)
+	{
+		return std::ranges::find(widgets, target) != widgets.end();
+	}
+
 	bool IsInTree(const Widget& root, const Widget* target)
 	{
 		if (&root == target) { return true; }
@@ -116,6 +121,9 @@ void WidgetLayer::ProcessMouseInput(InputState& input)
 	std::array<bool, MouseButtonCount> consumedThisFrame{};
 	const std::optional<MouseCoordinates> mouse = input.GetMousePosition();
 
+	// 누름보다 먼저 갱신해, 이번 프레임에 들어와서 누른 위젯이 Enter를 먼저 받게 한다.
+	UpdateHover(mouse.has_value() ? std::optional<Vector2>(ToVector2(*mouse)) : std::nullopt);
+
 	// 위젯 콜백은 input을 바꾸지 않으므로 이벤트 목록을 그대로 돈다. 지우기는 다 돈 뒤에 한다.
 	for (const KeyEvent& keyEvent : input.GetFrameEvents())
 	{
@@ -152,29 +160,75 @@ void WidgetLayer::ProcessMouseInput(InputState& input)
 	}
 }
 
-void WidgetLayer::ReleaseMouseCapture()
+void WidgetLayer::ReleaseMouseInput()
 {
 	for (std::size_t slot = 0; slot < MouseButtonCount; ++slot)
 	{
 		if (mouseCaptures[slot] != nullptr) { LoseMouseCapture(slot); }
 	}
+	UpdateHover(std::nullopt);
 }
 
-Widget* WidgetLayer::RouteMouseButtonDown(Key button, const Vector2& point)
+std::vector<Widget*> WidgetLayer::FindHitPath(const Vector2& point)
 {
+	std::vector<Widget*> path;
 	for (std::size_t index = rootWidgets.size(); index > 0; --index)
 	{
 		Widget* hit = FindTopWidgetAt(*rootWidgets[index - 1], point);
 		if (hit == nullptr) { continue; }
 
-		// 맨 위 위젯부터 부모 쪽으로만 묻는다. 그 아래에 겹친 다른 위젯에는 넘기지 않는다.
-		for (Widget* widget = hit; widget != nullptr; widget = widget->GetParent())
-		{
-			if (widget->OnMouseButtonDown(button, point)) { return widget; }
-		}
-		return nullptr;
+		for (Widget* widget = hit; widget != nullptr; widget = widget->GetParent()) { path.push_back(widget); }
+		break;
+	}
+	return path;
+}
+
+Widget* WidgetLayer::RouteMouseButtonDown(Key button, const Vector2& point)
+{
+	// 맨 위 위젯부터 부모 쪽으로만 묻는다. 그 아래에 겹친 다른 위젯에는 넘기지 않는다.
+	// false를 반환한 위젯은 트리를 바꾸지 않으므로 경로의 주소가 유효하다.
+	for (Widget* widget : FindHitPath(point))
+	{
+		if (widget->OnMouseButtonDown(button, point)) { return widget; }
 	}
 	return nullptr;
+}
+
+void WidgetLayer::UpdateHover(const std::optional<Vector2>& point)
+{
+	std::vector<Widget*> newHovered = point.has_value() ? FindHitPath(*point) : std::vector<Widget*>{};
+
+	// 누른 채 지나가는 다른 위젯이 눌릴 것처럼 보이지 않게, 가진 위젯의 경로 밖은 hover로 보지 않는다.
+	std::erase_if(newHovered, [this](const Widget* widget) { return !IsInCapturePath(*widget); });
+
+	for (Widget* widget : hoveredWidgets)
+	{
+		if (!Contains(newHovered, widget) && ContainsWidget(widget)) { widget->OnMouseLeave(); }
+	}
+
+	// 루트부터 들어간다. Enter와 Leave는 트리를 바꾸지 않으므로 목록의 주소가 유효하다.
+	for (auto it = newHovered.rbegin(); it != newHovered.rend(); ++it)
+	{
+		if (!Contains(hoveredWidgets, *it)) { (*it)->OnMouseEnter(); }
+	}
+	hoveredWidgets = std::move(newHovered);
+}
+
+bool WidgetLayer::IsInCapturePath(const Widget& widget) const
+{
+	bool hasCapture = false;
+	for (const Widget* owner : mouseCaptures)
+	{
+		// 가진 위젯이 이미 떼어졌으면 부모를 따라갈 수 없으므로 건너뛴다. 뗌이나 다음 누름에서 정리된다.
+		if (owner == nullptr || !ContainsWidget(owner)) { continue; }
+
+		hasCapture = true;
+		for (const Widget* ancestor = owner; ancestor != nullptr; ancestor = ancestor->GetParent())
+		{
+			if (ancestor == &widget) { return true; }
+		}
+	}
+	return !hasCapture;
 }
 
 void WidgetLayer::LoseMouseCapture(std::size_t slot)

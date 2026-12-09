@@ -66,36 +66,8 @@
 #include <limits>
 
 
-auto ScenarioGuide::Label(ImDrawList *d, int row, ImVec2 p, float width) -> void {
-  if (auto id = ScenarioPresentation::LoadLabels(
-          AtlasName,
-          "Game/Content/BabyDoll/LevelDesign/Presentation/PlayGuide.png")) {
-    const float x = (row % 2) * .5f, y = (row / 2) / PlayGuideText::AtlasRows;
-    const float used = PlayGuideText::Widths[row], scale = Scale(row, width);
-    d->AddImage(static_cast<ImTextureID>(id), p,
-                {p.x + used * scale, p.y + 64 * scale}, {x, y},
-                {x + used / 2048, y + 1.f / PlayGuideText::AtlasRows});
-  }
-}
-
-auto ScenarioGuide::Band(ImDrawList *d, int row, ImVec2 p, float width, bool title,
-                 float cap ) -> void {
-  if (auto id = ScenarioPresentation::LoadLabels(
-          AtlasName,
-          "Game/Content/BabyDoll/LevelDesign/Presentation/PlayGuide.png")) {
-    const float used = title ? PlayGuideText::TitleWidths[row]
-                             : PlayGuideText::BodyWidths[row];
-    const float scale = (std::min)(cap, width / used);
-    const float x = (row % 2) * .5f,
-                y = (row / 2 + (title ? 0.f : .5f)) / PlayGuideText::AtlasRows;
-    d->AddImage(static_cast<ImTextureID>(id), p,
-                {p.x + used * scale, p.y + 32 * scale}, {x, y},
-                {x + used / 2048, y + .5f / PlayGuideText::AtlasRows});
-  }
-}
-
 auto ScenarioGuide::Objective(const LevelScenario &s) -> int {
-  using namespace PlayGuideText;
+  using namespace ScenarioGuideKey;
   return !s.Flag("power")            ? TaskPower
          : !s.Flag("card2")          ? TaskCard
          : !s.Flag("confined")       ? TaskTrap
@@ -106,7 +78,7 @@ auto ScenarioGuide::Objective(const LevelScenario &s) -> int {
 
 auto ScenarioGuide::NextAction(const LevelScenario &s,
                       const ScenarioPresentation::Goal &g, Vector3 player) -> int {
-  using namespace PlayGuideText;
+  using namespace ScenarioGuideKey;
   if (g.id == "doll.bait")
     return PlaceBait;
   if (auto *item = s.Find(g.id); item && item->role == "passage") {
@@ -127,7 +99,7 @@ auto ScenarioGuide::NextAction(const LevelScenario &s,
 }
 
 auto ScenarioGuide::Requirement(ScenarioInteraction::Status status) -> int {
-  using namespace PlayGuideText;
+  using namespace ScenarioGuideKey;
   using S = ScenarioInteraction::Status;
   return status == S::NeedPower       ? NeedPower
          : status == S::NeedCard      ? NeedCard
@@ -181,32 +153,8 @@ auto ScenarioGuide::Route(const void *owner, const LevelScenario &s, const Gamep
   return cache.points;
 }
 
-auto ScenarioGuide::Row(int row) -> void {
-  const float width = (std::min)(720.f, ImGui::GetContentRegionAvail().x);
-  Label(ImGui::GetWindowDrawList(), row, ImGui::GetCursorScreenPos(), width);
-  ImGui::Dummy({width, Height(row, width) + 4});
-}
-
-auto ScenarioGuide::Step(int row) -> void {
-  const float width=ImGui::GetContentRegionAvail().x;
-  Band(ImGui::GetWindowDrawList(),row,ImGui::GetCursorScreenPos(),width,true,.65f);
-  ImGui::Dummy({width,25});
-}
-
-auto ScenarioGuide::ShortLabel(ImDrawList *d, int row, ImVec2 p, float width) -> void {
-  if (auto id = ScenarioPresentation::LoadLabels(
-          AtlasName,
-          "Game/Content/BabyDoll/LevelDesign/Presentation/PlayGuide.png")) {
-    const float x = (row % 2) * .5f, y = (row / 2) / PlayGuideText::AtlasRows;
-    const float used = PlayGuideText::Widths[row], scale = Scale(row, width);
-    d->AddImage(static_cast<ImTextureID>(id), p,
-                {p.x + used * scale, p.y + 32 * scale}, {x, y},
-                {x + used / 2048, y + 32 / (64 * PlayGuideText::AtlasRows)});
-  }
-}
-
 auto ScenarioGuide::RoomLabel(const std::string &name) -> int {
-  using namespace PlayGuideText;
+  using namespace ScenarioGuideKey;
   return name.find("인형창고") != std::string::npos   ? RoomDolls
          : name.find("동력") != std::string::npos     ? RoomPower
          : name.find("제어실") != std::string::npos   ? RoomControl
@@ -220,33 +168,8 @@ auto ScenarioGuide::RoomLabel(const std::string &name) -> int {
                                                       : -1;
 }
 
-auto ScenarioGuide::Button(int row, bool selected , float requestedWidth ,
-                   bool compact ) -> bool {
-  ImGui::PushID(row);
-  const float width =
-      (std::min)(720.f, requestedWidth > 0 ? requestedWidth
-                                           : ImGui::GetContentRegionAvail().x);
-  auto p = ImGui::GetCursorScreenPos();
-  const float height = (compact ? 32.f : 64.f) * Scale(row, width - 16) + 16;
-  bool clicked = ImGui::InvisibleButton("##guide", {width, height});
-  auto *d = ImGui::GetWindowDrawList();
-  d->AddRectFilled(p, {p.x + width, p.y + height},
-                   ImGui::IsItemHovered() ? IM_COL32(47, 96, 108, 255)
-                                          : IM_COL32(25, 52, 64, 255),
-                   7);
-  if (selected || ImGui::IsItemFocused())
-    d->AddRect(p, {p.x + width, p.y + height}, IM_COL32(247, 202, 94, 255), 7.f,
-               2.f, ImDrawFlags_None);
-  if (compact)
-    ShortLabel(d, row, {p.x + 8, p.y + 8}, width - 16);
-  else
-    Label(d, row, {p.x + 8, p.y + 8}, width - 16);
-  ImGui::PopID();
-  return clicked;
-}
-
 auto ScenarioGuide::UseGuide(const std::string &role) -> int {
-  using namespace PlayGuideText;
+  using namespace ScenarioGuideKey;
   return role == "radio"                          ? UseRadio
          : role == "doll"                         ? UseToy
          : role == "connector"                    ? UseConnector
@@ -284,7 +207,7 @@ auto ScenarioGuide::VisualBounds(const ContentItem &i) -> std::pair<Vector3, Vec
   return {{}, i.halfExtents};
 }
 
-auto ScenarioGuide::WirePoint(ImVec2 a, ImVec2 b, ImVec2 c, ImVec2 d, float t) -> ImVec2 {
+auto ScenarioGuide::WirePoint(Vector2 a, Vector2 b, Vector2 c, Vector2 d, float t) -> Vector2 {
   const float q = 1 - t;
   return {q * q * q * a.x + 3 * q * q * t * b.x + 3 * q * t * t * c.x +
               t * t * t * d.x,
@@ -292,7 +215,7 @@ auto ScenarioGuide::WirePoint(ImVec2 a, ImVec2 b, ImVec2 c, ImVec2 d, float t) -
               t * t * t * d.y};
 }
 
-auto ScenarioGuide::HitWire(ImVec2 point, ImVec2 a, ImVec2 b, ImVec2 c, ImVec2 d,
+auto ScenarioGuide::HitWire(Vector2 point, Vector2 a, Vector2 b, Vector2 c, Vector2 d,
                     float radius) -> bool {
   auto prev = a;
   for (int n = 1; n <= 32; ++n) {
@@ -311,7 +234,7 @@ auto ScenarioGuide::HitWire(ImVec2 point, ImVec2 a, ImVec2 b, ImVec2 c, ImVec2 d
 }
 
 auto ScenarioGuide::Hint(const ScenarioPresentation::Goal &g) -> int {
-  using namespace PlayGuideText;
+  using namespace ScenarioGuideKey;
   if (g.caption != 11) {
     constexpr int hints[] = {Curtain, Pamphlet, Toilet, Cabinet, Table, Lounge,
                              Staff,   Chick,    Bait,   Trap,    Stairs};
@@ -360,18 +283,6 @@ auto ScenarioGuide::Milestones(const LevelScenario &s) -> std::array<bool, 6> {
             s.Flag("staff.trapped")};
   return {s.Flag("power"),          s.Flag("card2"),   s.Flag("confined"),
           s.Flag("elevator.power"), s.Flag("belt.up"), s.Flag("ending")};
-}
-
-auto ScenarioGuide::Progress(ImDrawList *d, ImVec2 p, float width,
-                     const LevelScenario &s) -> void {
-  const auto done = Milestones(s);
-  for (int n = 0; n < 6; ++n) {
-    const float w = (width - 20) / 6;
-    ImVec2 at{p.x + n * (w + 4), p.y};
-    d->AddRectFilled(
-        at, {at.x + w, at.y + 4},
-        done[n] ? IM_COL32(103, 213, 207, 255) : IM_COL32(64, 83, 91, 255), 2);
-  }
 }
 
 auto BabyDollApplication::CurrentScenarioGoal() -> ScenarioPresentation::Goal {
@@ -646,159 +557,8 @@ auto BabyDollApplication::ResumeScenarioGuide() -> void {
   SetCaptured(!levelScenario || levelScenario->readID.empty());
 }
 
-auto BabyDollApplication::DrawScenarioGuideControls() -> void {
-  using namespace PlayGuideText;
-  ScenarioGuide::Row(Walk);
-  // A repeating visual example makes the unusual alternating controls legible
-  // before the player has to interpret the in-game foot pads.
-  {
-    const auto p = ImGui::GetCursorScreenPos();
-    auto *d = ImGui::GetWindowDrawList();
-    const float step = (std::min)(82.f, ImGui::GetContentRegionAvail().x / 4);
-    const int beat = int(ImGui::GetTime() * 2) % 4;
-    ImGui::Dummy({step * 4, 35});
-    for (int n = 0; n < 4; ++n) {
-      const float x = p.x + 14 + n * step;
-      const auto color =
-          n % 2 ? IM_COL32(244, 123, 166, 255) : IM_COL32(103, 213, 207, 255);
-      if (n == beat)
-        d->AddRectFilled({x - 12, p.y - 2}, {x + 37, p.y + 30},
-                         IM_COL32(41, 73, 83, 255), 6);
-      d->AddEllipseFilled({x, p.y + 14}, {5, 9}, color);
-      d->AddCircleFilled({x + 3, p.y + 2}, 3, color);
-      d->AddText({x + 14, p.y + 7}, color,
-                 n % 2 ? (soloControls ? "D" : ".") : "S");
-      if (n < 3)
-        d->AddText({x + 43, p.y + 7}, IM_COL32(160, 182, 184, 255), ">");
-    }
-  }
-  ScenarioGuide::Row(Look);
-  ScenarioGuide::Row(soloControls && !OnlineActive() ? UseSolo : UseCoop);
-  ScenarioGuide::Row(soloControls && !OnlineActive() ? HideSolo : HideCoop);
-  if (ScenarioGuide::Button(Controls))
-    scenarioMoreControls = !scenarioMoreControls;
-  if (!scenarioMoreControls)
-    return;
-  const float width = (std::min)(720.f, ImGui::GetContentRegionAvail().x);
-  auto p = ImGui::GetCursorScreenPos();
-  auto *d = ImGui::GetWindowDrawList();
-  ImGui::InvisibleButton("##practiceFeet", {width, 42});
-  for (int foot = 0; foot < 2; ++foot) {
-    auto x = p.x + foot * 85;
-    bool next = foot != scenarioPracticeLast;
-    d->AddRectFilled(
-        {x, p.y}, {x + 70, p.y + 34},
-        next ? IM_COL32(46, 111, 117, 255) : IM_COL32(30, 45, 58, 255), 6);
-    d->AddText({x + 28, p.y + 9}, IM_COL32_WHITE,
-               foot == 0      ? "S"
-               : soloControls ? "D"
-                              : ".");
-  }
-  for (int n = 0; n < 6; ++n)
-    d->AddCircleFilled({p.x + 200 + n * 20, p.y + 17}, 6,
-                       n < scenarioPracticeSteps ? IM_COL32(103, 213, 207, 255)
-                                                 : IM_COL32(64, 83, 91, 255));
-  ScenarioGuide::Row(scenarioPracticeError        ? PracticeError
-                     : scenarioPracticeSteps >= 6 ? PracticeDone
-                                                  : Practice);
-  ScenarioGuide::Row(Legend);
-}
-
 auto BabyDollApplication::DrawScenarioMenu() -> void {
-  using namespace PlayGuideText;
-  auto &s = *levelScenario;
-  const bool fresh = s.time < .1f;
-  // The normal local menu owns its pause. Online uses its existing host/guest
-  // panel.
-  // v5 4.11: the in-play Esc menu leaves the game running and says so.
-  const bool running = scenarioEscMenu && !fresh &&
-                       progress.stage != EscapeStage::Cleared;
-  if (!OnlineActive() && !running)
-    paused = true;
-  ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {8, 9});
-  if (running)
-    ImGui::TextColored({1.f, .45f, .4f, 1.f}, "%s",
-                       "일시정지되지 않음 - 게임이 계속 진행 중");
-  else
-    ScenarioGuide::Row(progress.stage == EscapeStage::Cleared ? Clear
-                       : fresh                                ? Welcome
-                                                              : Paused);
-  if (progress.stage == EscapeStage::Cleared) {
-    ImGui::Text("%02d:%02d  |  Caught: %d", int(clearTime) / 60,
-                int(clearTime) % 60, deaths);
-    if (ScenarioGuide::Button(Restart)) {
-      ResetRun();
-      ResumeScenarioGuide();
-    }
-    ImGui::PopStyleVar();
-    return;
-  }
-  if (!fresh && ScenarioGuide::Button(Continue, true))
-    ResumeScenarioGuide();
-  if (!OnlineActive()) {
-    const bool wasSolo = soloControls;
-    if (ScenarioGuide::Button(Solo, soloControls))
-      soloControls = true;
-    if (ScenarioGuide::Button(Coop, !soloControls))
-      soloControls = false;
-    if (wasSolo != soloControls) {
-      freeMove = false;
-      pending = {};
-      scenarioPracticeLast = -1;
-      scenarioPracticeSteps = 0;
-      scenarioPracticeError = false;
-    }
-  }
-  if (fresh) {
-    // v5 4.14 start screen: title, then Continue (only with a save on disk),
-    // Start, Settings and Quit. The doll sits (Wake_Sit) until Start; Wake_Up
-    // then plays with movement locked (wakeInputLock).
-    ImGui::PushFont(ImGui::GetFont(), 44.f);
-    ImGui::TextColored({.97f, .79f, .37f, 1.f}, "BABY DOLL");
-    ImGui::PopFont();
-    const auto wake = [&] {
-      playerWakeRemaining = playerAnimator && playerCharacter.clips.contains("wake")
-                                ? playerAnimator->GetClipDuration(playerCharacter.Clip("wake"))
-                                : 0.0f;
-      wakeLockRemaining = playerWakeRemaining;
-      // Turn the camera from the doll's face back behind it.
-      orbit->Reset(player->GetPosition() + Vector3{0.0f, config.cameraAimHeight, 0.0f},
-                   player->GetYaw(), config);
-    };
-    if (HasSavedRun() && ScenarioGuide::Button(Continue, true)) {
-      if (LoadCheckpoint()) {
-        ResumeScenarioGuide();
-        wake();
-      } else {
-        toast = "저장된 진행을 불러오지 못했다";
-        toastTime = 3;
-      }
-    }
-    DrawScenarioGuideControls();
-    if (ScenarioGuide::Button(Start, true)) {
-      ResumeScenarioGuide();
-      wake();
-    }
-  }
-  ImGui::Separator();
-  auto g = CurrentScenarioGoal();
-  if(genericContentMode||s.Flag("ui.customObjective"))ImGui::TextWrapped("%s",s.objective.c_str());
-  else ScenarioGuide::Row(ScenarioGuide::Hint(g));
-  ImGui::Text("%s", s.chapter == 1 ? "1F" : "B1F");
-  ScenarioGuide::Progress(
-      ImGui::GetWindowDrawList(), ImGui::GetCursorScreenPos(),
-      (std::min)(720.f, ImGui::GetContentRegionAvail().x), s);
-  ImGui::Dummy({0, 10});
-  if (ScenarioGuide::Button(scenarioHints ? HintOn : HintOff))
-    scenarioHints = !scenarioHints;
-  if (!fresh)
-    DrawScenarioGuideControls();
-  ScenarioGuide::Row(Help);
-  if (ScenarioGuide::Button(Settings))
-    scenarioDeveloper = true;
-  if (fresh && engine && ImGui::Button("끝내기", {160, 0}))
-    engine->RequestExit();
-  ImGui::PopStyleVar();
+  InputState empty;HandleWidgetMenu(empty,0);UpdateWidgetMenus(empty,0);
 }
 
 bool BabyDollApplication::StartScreenOpen() const {
@@ -810,121 +570,4 @@ bool BabyDollApplication::HasSavedRun() const {
   std::filesystem::path path;
   return contentScene && Paths::GetAbsolutePath(CheckpointPath(), path) &&
          std::filesystem::exists(path);
-}
-
-auto BabyDollApplication::DrawScenarioGuide(int hint, bool single) -> void {
-  using namespace PlayGuideText;
-  auto &s = *levelScenario;
-  if(genericContentMode||s.Flag("ui.customObjective"))return;
-  const auto *vp = HudViewport();
-  auto p = vp->WorkPos;
-  auto size = vp->WorkSize;
-  auto *d = ImGui::GetForegroundDrawList();
-  d->PushClipRect(p, {p.x + size.x, p.y + size.y}, true);
-  const float width = (std::min)(520.f, size.x - 28);
-  const auto g = CurrentScenarioGoal();
-  const std::string signature =
-      std::to_string(s.chapter) + ":" + g.id + ":" + std::to_string(hint);
-  if (signature != scenarioGuideGoal || s.time < scenarioGuideChanged) {
-    const bool first = scenarioGuideGoal.empty();
-    scenarioGuideGoal = signature;
-    scenarioGuideChanged = first ? -100.f : s.time;
-    scenarioLastMoved = s.time;
-    scenarioGuidePosition = player->GetPosition();
-  }
-  if (PrototypeMath::Distance(scenarioGuidePosition, player->GetPosition()) >
-          40 ||
-      s.time < scenarioLastMoved) {
-    scenarioLastMoved = s.time;
-    scenarioGuidePosition = player->GetPosition();
-  }
-  auto card = [&](int row, ImVec2 at, float w, ImU32 accent) {
-    const float h = ScenarioGuide::Height(row, w - 18) + 14;
-    d->AddRectFilled(at, {at.x + w, at.y + h}, IM_COL32(15, 32, 39, 235), 7);
-    d->AddRectFilled(at, {at.x + 3, at.y + h}, accent, 2);
-    ScenarioGuide::Label(d, row, {at.x + 9, at.y + 6}, w - 18);
-  };
-  const auto teal = IM_COL32(103, 213, 207, 255),
-             gold = IM_COL32(247, 202, 94, 255);
-  ScenarioGuide::Progress(d, {p.x + 22, p.y + (s.chapter == 2 ? 146.f : 94.f)},
-                          (std::min)(380.f, size.x - 44), s);
-  // LV02 play flow: stage code, place and objective (Hangul-capable font).
-  if (s.chapter == 2 && size.y >= 400 && s.readID.empty()) {
-    ImFont *korean = ImGui::GetFont();
-    if (!korean->IsGlyphInFont(0xD55C)) // '한'
-      for (ImFont *f : ImGui::GetIO().Fonts->Fonts)
-        if (f->IsGlyphInFont(0xD55C)) {
-          korean = f;
-          break;
-        }
-    const auto stage = Lv02Stage();
-    const auto *landing = s.Find("b1.landing");
-    const bool lower = landing && std::abs(player->GetPosition().y -
-                                           landing->transform.position.y) < 150;
-    const std::string head = stage[0] + " · " + stage[1],
-                      goalText = "목표: " + stage[2] +
-                                 (lower ? "  · 하층부" : "  · 상층부");
-    const float w = (std::min)(460.f, size.x - 28), wrap = w - 18;
-    const ImVec2 h1 = korean->CalcTextSizeA(17, FLT_MAX, wrap, head.c_str()),
-                 h2 = korean->CalcTextSizeA(14, FLT_MAX, wrap, goalText.c_str());
-    const ImVec2 at{p.x + 14, p.y + 156};
-    const float h = h1.y + h2.y + 18;
-    d->AddRectFilled(at, {at.x + w, at.y + h}, IM_COL32(15, 32, 39, 235), 7);
-    d->AddRectFilled(at, {at.x + 3, at.y + h}, gold, 2);
-    d->AddText(korean, 17, {at.x + 10, at.y + 6}, IM_COL32(255, 217, 138, 255),
-               head.c_str(), nullptr, wrap);
-    d->AddText(korean, 14, {at.x + 10, at.y + 10 + h1.y},
-               IM_COL32(201, 214, 229, 255), goalText.c_str(), nullptr, wrap);
-  }
-  // Keep the detailed help out of the walking/interacting area; H dismisses it.
-  if (size.y >= 400 && s.readID.empty() && s.cut <= 0 && !s.ride) {
-    if (scenarioHints && s.chapter == 1)
-      card(hint, {p.x + 14, p.y + (s.chapter == 2 ? 166.f : 108.f)}, width,
-           gold);
-    if (s.chapter == 1 && s.time - scenarioGuideChanged < 3)
-      card(NewGoal,
-           {p.x + 14,
-            p.y + (scenarioHints
-                       ? 108.f + ScenarioGuide::Height(hint, width - 18) + 22
-                       : 108.f)},
-           (std::min)(360.f, width), teal);
-  }
-  int status = -1;
-  if (s.cut > 0 || (s.moving && s.moveID == "radio.target"))
-    status = Wait;
-  else if (s.ride)
-    status = s.ride == 2 ? BeltWarning : Boarded;
-  else if (player->GetMode() == PlayerMode::Hidden)
-    status = Release;
-  else if (traversal->IsActive())
-    status = Crawl;
-  else if (player->IsStumbling())
-    status = Stumble;
-  else if (brain->GetState() == StitchState::Chase && s.visible)
-    status = Danger;
-  else if (s.time - scenarioLastMoved > 20 && !paused)
-    status = Still;
-  if (status >= 0 && s.readID.empty())
-    card(status, {p.x + (size.x - width) * .5f, p.y + size.y - 232}, width,
-         gold);
-  if (status == Wait && s.readID.empty()) {
-    const char *skip = "SPACE / ENTER  Skip";
-    const ImVec2 text = ImGui::CalcTextSize(skip);
-    d->AddText({p.x + (size.x - text.x) * .5f, p.y + size.y - 258}, gold, skip);
-  }
-  if (s.ride == 2)
-    for (int n = 0; n < 5; ++n)
-      d->AddCircleFilled(
-          {p.x + size.x * .5f + (n - 2) * 28.f, p.y + size.y - 166}, 8,
-          n < s.alarmCount ? IM_COL32(245, 87, 84, 255)
-                           : IM_COL32(55, 76, 84, 255));
-  // Persistent keys remain visible even when optional detailed hints are off.
-  if (size.y >= 350 && s.readID.empty()) {
-    card(Help, {p.x + 14, p.y + size.y - 110}, (std::min)(290.f, size.x - 28),
-         teal);
-    if (size.x >= 700)
-      card(single ? UseSolo : UseCoop, {p.x + size.x - 320, p.y + size.y - 110},
-           306, teal);
-  }
-  d->PopClipRect();
 }

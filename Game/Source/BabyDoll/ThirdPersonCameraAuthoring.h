@@ -12,7 +12,8 @@
 class ThirdPersonCameraComponent final : public Component {
 public:
   // Framing
-  float distance = 240, runningDistance = 280, shoulder = 5, aimHeight = 160;
+  float distance = 430, runningDistance = 560, shoulder = 35, aimHeight = 195;
+  float verticalOffset = 10, maxLag = 60;
   float fov = 80, runningFov = 96;
   // Feel
   float follow = 16, lookResponse = 35, pitchMin = -45, pitchMax = 65;
@@ -26,6 +27,8 @@ public:
     c.runningCameraDistance = runningDistance;
     c.cameraShoulder = shoulder;
     c.cameraAimHeight = aimHeight;
+    c.cameraVerticalOffset = verticalOffset;
+    c.cameraMaxLag = maxLag;
     c.cameraFov = fov;
     c.runningCameraFov = runningFov;
     c.cameraFollow = follow;
@@ -63,6 +66,8 @@ inline bool Register(ComponentTypeRegistry &r) {
   number("runningDistance", &C::runningDistance, 50, 2000, "구도 / 달릴 때 거리 (cm)");
   number("shoulder", &C::shoulder, 0, 200, "구도 / 오른쪽 어깨 오프셋 (cm)");
   number("aimHeight", &C::aimHeight, 0, 400, "구도 / 바라보는 높이 (발에서 cm)");
+  number("verticalOffset", &C::verticalOffset, 0, 200, "구도 / 위쪽 오프셋 (cm)");
+  number("maxLag", &C::maxLag, 0, 300, "조작감 / 최대 지연 거리 (cm)");
   number("fov", &C::fov, 20, 120, "구도 / 화각 (도)");
   number("runningFov", &C::runningFov, 20, 120, "구도 / 달릴 때 화각 (도)");
   number("follow", &C::follow, .1f, 100, "조작감 / 따라가는 빠르기");

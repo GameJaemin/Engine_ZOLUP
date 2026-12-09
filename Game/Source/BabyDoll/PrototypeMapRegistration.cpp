@@ -42,6 +42,8 @@ ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMa
 	FIELD(doorCloseWav);
 	FIELD(visualTransform);
 	FIELD(collisionOffset);
+	ok = ContentFieldViews::Expose(registry,"interactionBoxCenter",[](const C& c){return c.item.interactionBoxCenter;},[](C& c,Vector3 v){c.item.interactionBoxCenter=v;},{.displayName="상호작용 박스 / 로컬 중심 cm"}) && ok;
+	ok = ContentFieldViews::Expose(registry,"interactionBoxHalf",[](const C& c){return c.item.interactionBoxHalf;},[](C& c,Vector3 v){if(v.x<0||v.y<0||v.z<0)return false;if((v.x==0||v.y==0||v.z==0)&&(v.x!=0||v.y!=0||v.z!=0))return false;c.item.interactionBoxHalf=v;return true;},{.displayName="상호작용 박스 / 반크기 cm (모두 0=자동)"}) && ok;
 	ok=ContentFieldViews::Expose(registry, "replaceArt",[](const C&){return std::string();},ContentAuthoring::ReplaceArt,{.displayName="아트 교체 (glTF/프리팹 경로 입력 · 기능은 유지)"},true)&&ok;
 	ok=ContentFieldViews::Expose(registry, "artFromPrefab",[](const C&){return false;},[](C& c,bool run){return ContentAuthoring::ArtFromPrefabAction(c,run,false);},{.displayName="아트를 프리팹 원본으로 (이 인스턴스)"},true)&&ok;
 	ok=ContentFieldViews::Expose(registry, "artFromPrefabAll",[](const C&){return false;},[](C& c,bool run){return ContentAuthoring::ArtFromPrefabAction(c,run,true);},{.displayName="아트를 프리팹 원본으로 (같은 프리팹 전체)"},true)&&ok;
@@ -69,6 +71,10 @@ ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMa
 			ok=ContentFieldViews::Expose(registry,f.key,[m=f.member](const C& c){return c.item.*m;},[f](C& c,float v){if(!std::isfinite(v)||v<f.minimum||v>f.maximum)return false;c.item.*f.member=v;return true;},{.displayName=f.label,.dragSpeed=1,.minValue=f.minimum,.maxValue=f.maximum})&&ok;
 	}
 	FIELD(passageKind);
+	ok=ContentFieldViews::Expose(registry,"passageFixedCamera",[](const C& c){return c.item.passageFixedCamera;},[](C& c,bool v){c.item.passageFixedCamera=v;},{.displayName="통로 / 배치 고정 카메라 사용"})&&ok;
+	ok=ContentFieldViews::Expose(registry,"passageFixedPosition",[](const C& c){return c.item.passageFixedPosition;},[](C& c,Vector3 v){c.item.passageFixedPosition=v;},{.displayName="통로 고정 카메라 / 위치 (로컬 cm)"})&&ok;
+	ok=ContentFieldViews::Expose(registry,"passageFixedTarget",[](const C& c){return c.item.passageFixedTarget;},[](C& c,Vector3 v){c.item.passageFixedTarget=v;},{.displayName="통로 고정 카메라 / 바라보는 지점 (로컬 cm)"})&&ok;
+	ok=ContentFieldViews::Expose(registry,"passageFixedFov",[](const C& c){return c.item.passageFixedFov;},[](C& c,float v){if(!std::isfinite(v)||v<10||v>120)return false;c.item.passageFixedFov=v;return true;},{.displayName="통로 고정 카메라 / 화각 도",.minValue=10,.maxValue=120})&&ok;
 	FIELD(initiallyLocked);
 	FIELD(breakable);
 	FIELD(color);

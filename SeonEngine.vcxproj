@@ -66,6 +66,8 @@
     <ClCompile Include="Engine\Source\Audio\MiniaudioImplementation.cpp" />
     <ClCompile Include="Engine\Source\Audio\PlayingSound.cpp" />
     <ClCompile Include="Engine\Source\UI\CanvasPanel.cpp" />
+    <ClCompile Include="Engine\Source\UI\Button.cpp" />
+    <ClCompile Include="Engine\Source\UI\ButtonSlot.cpp" />
     <ClCompile Include="Engine\Source\UI\CanvasPanelSlot.cpp" />
     <ClCompile Include="Engine\Source\UI\Geometry.cpp" />
     <ClCompile Include="Engine\Source\UI\PanelSlot.cpp" />
@@ -174,6 +176,9 @@
     <ClInclude Include="Engine\Source\Audio\SoundPlayOptions.h" />
     <ClInclude Include="Engine\Source\Audio\SoundAttenuation.h" />
     <ClInclude Include="Engine\Source\UI\CanvasPanel.h" />
+    <ClInclude Include="Engine\Source\UI\Alignment.h" />
+    <ClInclude Include="Engine\Source\UI\Button.h" />
+    <ClInclude Include="Engine\Source\UI\ButtonSlot.h" />
     <ClInclude Include="Engine\Source\UI\CanvasPanelSlot.h" />
     <ClInclude Include="Engine\Source\UI\Geometry.h" />
     <ClInclude Include="Engine\Source\UI\Margin.h" />
@@ -650,5 +655,66 @@
       <!-- Debug: its many field-view lambdas exceed the default COFF section limit (C1128). -->
       <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\InteractionVolumes.h" />
+    <ClCompile Include="Game\Source\BabyDoll\InteractionVolumes.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\InteractionOverlaps.h" />
+    <ClCompile Include="Game\Source\BabyDoll\InteractionOverlaps.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\InteractionVolumeVisualizer.h" />
+    <ClCompile Include="Game\Source\BabyDoll\InteractionVolumeVisualizer.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\InteractionVolumeTests.h" />
+    <ClCompile Include="Game\Source\BabyDoll\InteractionVolumeTests.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\InteractionSelectionTests.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\HudStyle.h" />
+    <ClCompile Include="Game\Source\BabyDoll\HudStyle.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\HudRoot.h" />
+    <ClCompile Include="Game\Source\BabyDoll\HudRoot.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\PlayerUi.h" />
+    <ClCompile Include="Game\Source\BabyDoll\PlayerUi.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\BabyDollWidgetMenus.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetMenuTests.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\PlayerGameHud.h" />
+    <ClCompile Include="Game\Source\BabyDoll\PlayerGameHud.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\BabyDollWidgetHud.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\PlayerModalHud.h" />
+    <ClCompile Include="Game\Source\BabyDoll\PlayerModalHud.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\BabyDollWidgetModals.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\PrototypeMapViewport.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetCaptureTests.h" />
+    <ClCompile Include="Game\Source\BabyDoll\WidgetCaptureTests.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\StitchVisualTests.h" />
+    <ClCompile Include="Game\Source\BabyDoll\StitchVisualTests.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\V5ItemTests.h" />
+    <ClCompile Include="Game\Source\BabyDoll\V5ItemTests.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\ScenarioStitchActors.h" />
+    <ClCompile Include="Game\Source\BabyDoll\ScenarioStitchActors.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioFloorTests.cpp" />
   </ItemGroup>
 </Project>

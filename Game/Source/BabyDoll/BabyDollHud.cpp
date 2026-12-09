@@ -65,7 +65,8 @@ const ImGuiViewport* BabyDollApplication::HudViewport() const
 {
 	if (nativeUiRect[2] <= 0) { return ImGui::GetMainViewport(); }
 	static ImGuiViewport viewport;
-	viewport = *ImGui::GetMainViewport();
+	// This is a geometry-only view, not an owning platform viewport. Copying
+	// backend user data would assert when this static object is destroyed.
 	viewport.Pos = viewport.WorkPos = {nativeUiRect[0], nativeUiRect[1]};
 	viewport.Size = viewport.WorkSize = {nativeUiRect[2], nativeUiRect[3]};
 	return &viewport;
@@ -285,7 +286,9 @@ void BabyDollApplication::DrawHidingExits()
 					return ImVec2(origin.x + (x / w + 1) * size.x * 0.5f, origin.y + (1 - y / w) * size.y * 0.5f);
 				};
 				const auto* table = tables[occupiedTable];
-				for (const auto& exit : table->AvailableExits(space, config.playerRadius, config.playerHeight))
+				Vector3 chosenExit;
+				const bool hasExit=table->FindExit(orbit->GetYaw(),{},space,chosenExit,false,config.playerRadius,config.playerHeight);
+				for (const auto& exit : hasExit ? std::vector<Vector3>{chosenExit} : std::vector<Vector3>{})
 				{
 					const auto a = project(Vector3::Lerp(table->center, exit, 0.73f) + Vector3{0, 3, 0});
 					const auto b = project(exit + Vector3{0, 3, 0});
@@ -301,8 +304,8 @@ void BabyDollApplication::DrawHidingExits()
 
 void BabyDollApplication::DrawPanelContents()
 {
-	if (levelScenario && !inspect && !scenarioDeveloper) { DrawScenarioMenu(); return; }
-	if (levelScenario && ImGui::Button("Back to play guide", {-1, 32})) { scenarioDeveloper = false; return; }
+
+
 	if (grayboxReview)
 	{
 		if (ImGui::Button("Return to gameplay view")) { grayboxReview = false; }
@@ -336,6 +339,9 @@ void BabyDollApplication::DrawPanelContents()
 		}
 	}
 	ImGui::SeparatorText("Play mode");
+	ImGui::Checkbox("잠긴 곳 피드백", &lockedFeedback);
+	ImGui::Checkbox("목표 문구 표시", &scenarioShowObjective);
+	ImGui::Checkbox("힌트", &scenarioHints);
 	if(levelScenario){ImGui::TextWrapped("Walking uses alternating foot presses, not WASD. Mouse only turns the view. The first shot lasts 9 seconds.");ImGui::TextWrapped("First exit: the already-open curtain in the right-hand wall of storage, near the back corner. Tap S / period in co-op, or S / D in single player.");}
 	const bool wasSolo = soloControls;
 	if (ImGui::RadioButton("Single player (S / D)", soloControls)) { soloControls = true; }
@@ -421,26 +427,11 @@ void BabyDollApplication::OnGui()
 {
 	if (!world || !player || !brain) { return; }
 	if(levelScenario){
-		if (nativeUiRect[2] <= 0 && (paused || scenarioEscMenu) && !captured && levelScenario->readID.empty()) {
-			// v5 4.11: the game keeps running behind the Esc menu, so its HUD stays visible.
-			if (scenarioEscMenu && !paused) { DrawScenario(); DrawHidingExits(); DrawRearView(); }
-			const auto *vp=HudViewport();
-			if (StartScreenOpen())
-			{
-				// v5 4.14: menu on the left, the seated doll on the right.
-				ImGui::SetNextWindowPos({vp->WorkPos.x + 32.f, vp->GetCenter().y}, ImGuiCond_Always, {0.f,.5f});
-				ImGui::SetNextWindowSize({(std::min)(560.f,vp->WorkSize.x*.45f), (std::min)(650.f,vp->WorkSize.y-24)},ImGuiCond_Always);
-			}
-			else
-			{
-				ImGui::SetNextWindowPos(vp->GetCenter(), ImGuiCond_Always, {.5f,.5f});
-				ImGui::SetNextWindowSize({(std::min)(720.f,vp->WorkSize.x-24), (std::min)(650.f,vp->WorkSize.y-24)},ImGuiCond_Always);
-			}
-			ImGui::Begin("BABYDOLL###PlayGuide",nullptr,ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoSavedSettings);
-			DrawScenarioMenu(); ImGui::End(); return;
-		}
-		DrawScenario();DrawHidingExits();DrawRearView();DrawMistakeEdges();if(showDebug){DrawSoundDebug();}return;
-	}
+        if (!StartScreenOpen() && !paused) { DrawScenario(); DrawRearView(); }
+        if(showDebug){DrawSoundDebug();ImGui::Begin("개발자 도구");DrawPanelContents();ImGui::End();}
+        return;
+    }
+
 	ImGuiStyle& style = ImGui::GetStyle();
 	style.WindowRounding = 12.0f;
 	style.FrameRounding = 6.0f;
@@ -560,41 +551,13 @@ void BabyDollApplication::DrawSoundDebug()
 
 void BabyDollApplication::DrawRearView()
 {
-	// v5 5.3: top-right CCTV panel. Red frame, horizontal scanlines, 'REAR CAM'
-	// and a red REC mark top-left, '그것과의 거리 00.0m' bottom-right, 512 x 288
-	// (16:9) capture with saturation 0.35 and grain 0.8 (GameRules rear*).
-	// Drawn on the foreground list so menus, modal panels and small game panels
-	// never hide or clip it.
-	if (inspect || !rearView->IsVisible()) { return; }
-	SceneCapture2DComponent* capture = rearView->GetCapture();
-	const ImGuiViewport* viewport = HudViewport();
-	const bool compact = viewport->WorkSize.x < 900 || viewport->WorkSize.y < 500;
-	const float width = compact ? (std::min)(220.0f, (std::min)(viewport->WorkSize.x * .32f, (viewport->WorkSize.y - 100) * 16 / 9))
-		: (std::min)(384.0f, viewport->WorkSize.x * 0.32f);
-	const float height = width * config.rearHeight / config.rearWidth;
-	const float margin = compact ? 10.0f : 28.0f;
-	const ImVec2 start{ viewport->WorkPos.x + viewport->WorkSize.x - width - margin, viewport->WorkPos.y + (compact ? 32.0f : 118.0f) };
-	const ImVec2 end{ start.x + width, start.y + height };
-	ImDrawList* draw = ImGui::GetForegroundDrawList();
-	const Hakko::DataHub::TexID texture = capture ? capture->GetRenderTarget().FindTextureID() : 0;
-	draw->AddRectFilled(start, end, IM_COL32(4, 4, 6, 255));
-	if (texture != 0) { draw->AddImage(static_cast<ImTextureID>(texture), start, end); }
-	else { draw->AddText({ start.x + width * .5f - 36, start.y + height * .5f - 7 }, IM_COL32(200, 200, 200, 200), "NO SIGNAL"); }
-	for (float y = 0.0f; y < height; y += 4.0f) { draw->AddLine({ start.x, start.y + y }, { end.x, start.y + y }, IM_COL32(0, 0, 0, 48), 1.0f); }
-	for (unsigned index = 0; index < 320; ++index)
-	{
-		const unsigned seed = index * 1664525u + static_cast<unsigned>(gameTime * 24.0f) * 1013904223u;
-		const float x = static_cast<float>(seed % 4096u) / 4096.0f * width;
-		const float y = static_cast<float>((seed * 22695477u + 1u) % 4096u) / 4096.0f * height;
-		draw->AddRectFilled({ start.x + x, start.y + y }, { start.x + x + 1.5f, start.y + y + 1.5f }, IM_COL32(230, 230, 230, static_cast<int>(22.0f * config.rearGrain)));
-	}
-	draw->AddRect({ start.x - 2, start.y - 2 }, { end.x + 2, end.y + 2 }, IM_COL32(191, 38, 51, 255), 3.0f, 0, 2.0f);
-	const ImU32 red = IM_COL32(255, 77, 89, 255);
-	draw->AddText({ start.x + 8, start.y + 6 }, IM_COL32(235, 235, 235, 230), "REAR CAM");
-	if (std::fmod(gameTime, 1.0f) < 0.6f) { draw->AddCircleFilled({ start.x + 82, start.y + 13 }, 4.5f, red); }
-	draw->AddText({ start.x + 90, start.y + 6 }, red, "REC");
-	char distance[64];
-	std::snprintf(distance, sizeof(distance), "그것과의 거리 %04.1fm", PrototypeMath::Distance(player->GetPosition(), brain->GetPosition()) / 100.0f);
-	const ImVec2 size = ImGui::CalcTextSize(distance);
-	draw->AddText({ end.x - size.x - 8, end.y - size.y - 6 }, IM_COL32(235, 235, 235, 235), distance);
+    if(inspect||!rearView->IsVisible()||StartScreenOpen())return;
+    // ImageWidget cannot consume a SceneCapture render target. Only the video
+    // uses ImGui; captions and frame live in PlayerGameHud.
+    auto* capture=rearView->GetCapture();auto* vp=HudViewport();
+    float scale=(std::min)(vp->WorkSize.x/1920.f,vp->WorkSize.y/1080.f);
+    ImVec2 start{vp->WorkPos.x+1486*scale,vp->WorkPos.y+82*scale};
+    ImVec2 end{start.x+384*scale,start.y+216*scale};
+    auto texture=capture?capture->GetRenderTarget().FindTextureID():0;
+    if(texture)ImGui::GetForegroundDrawList()->AddImage(static_cast<ImTextureID>(texture),start,end);
 }

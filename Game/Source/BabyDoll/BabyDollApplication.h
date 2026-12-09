@@ -56,6 +56,8 @@ class ObjectSoundComponent;
 class StitchVisualComponent;
 class CheckpointWriter;
 class ScenarioOverlapTriggers;
+class InteractionOverlaps;
+struct PlayerUi;
 struct ContentSceneState;
 struct ContentGameplayBinding;
 struct ImGuiViewport;
@@ -66,6 +68,7 @@ struct OnlineEvent;
 namespace ScenarioPresentation { struct Goal; }
 
 struct BabyDollV4;
+struct ScenarioStitchActors;
 
 struct ContentGameplaySnapshot
 {
@@ -114,6 +117,9 @@ class BabyDollApplication final : public IApplication
 	friend struct TriggerAuthoringTests;
 	friend struct HidingAuthoringTests;
 	friend struct ContentAuthoringTests;
+	friend struct WidgetCaptureTests;
+	friend struct V5ItemTests;
+	friend class PrototypeMapViewport;
 	friend struct ContentKitTests;
 public:
 	// 게임 규칙의 고정 시뮬레이션 간격이다. 온라인 두 PC도 이 틱 단위로 맞춘다.
@@ -130,6 +136,15 @@ public:
 	void ConfigureOnlineLaunch(const BabyDollOnlineLaunch& launch);
 
 private:
+	bool HandleWidgetMenu(const InputState& input, float elapsed);
+	void UpdateWidgetMenus(const InputState& input, float elapsed);
+	void UpdateWidgetHud(float elapsed);
+	void UpdateWidgetModals(const InputState& input, float elapsed);
+	void BeginWidgetRun(bool load);
+	std::unique_ptr<PlayerUi> playerUi;
+	World* widgetWorld = nullptr;
+	World* GetWidgetWorld() const { return widgetWorld ? widgetWorld : world.get(); }
+	void SetWidgetWorld(World* target);
 	// 온라인 협동(LAN). BabyDollOnline.cpp에 구현한다. online이 없으면 기존 로컬 플레이 그대로다.
 	void ApplyConfiguredOnlineLaunch();
 	void SendV4OnlineState();
@@ -168,7 +183,12 @@ private:
 	std::vector<SoundLoop> soundLoops;
 	GameObject* Box(const std::string& name, const Vector3& center, const Vector3& size, const Vector3& color, GameObject* parent = nullptr, bool collides = true);
 	bool BuildRoom();
-	bool BuildMonster();
+	bool BuildMonster(std::string_view role = "stitch");
+	bool InitializeScenarioStitches();
+	void SelectScenarioStitch(int chapter);
+	void FilterScenarioPatrol();
+	void CloseStairShutter();
+	std::unique_ptr<ScenarioStitchActors> scenarioStitches;
 	bool LoadCharacterContent();
 	bool BuildPlayerCharacter();
 	void ApplyPlayerStartCharacter(const ContentItem& start);
@@ -179,6 +199,9 @@ private:
 	bool ReleaseLure();
 	enum class InteractionKind { None, Table, Traversal, Authored, BrassKey, SilverKey, Gate };
 	struct InteractionTarget { InteractionKind kind = InteractionKind::None; int index = -1; };
+	mutable InteractionTarget interactionLatch;
+	bool lockedFeedback = true;
+	float lockedFeedbackStart = -100.0f;
 	InteractionTarget SelectInteraction() const;
 	/** v5 4.8: 사용 반경 밖, interactShowRadius(400 cm) 안의 대상. 회색 비활성 안내에만 쓴다. */
 	InteractionTarget SelectInteractionPreview() const;
@@ -258,6 +281,7 @@ private:
 	bool genericContentMode = false;
 	std::unique_ptr<LevelScenario> levelScenario;
 	std::unique_ptr<ScenarioOverlapTriggers> scenarioOverlaps;
+	std::unique_ptr<InteractionOverlaps> interactionOverlaps;
  struct ScenarioVisualEntry {
    std::vector<std::pair<ObjectID,std::shared_ptr<const StaticMesh>>> meshes;
    bool visible=true;
@@ -268,15 +292,14 @@ private:
  void CacheScenarioVisuals();
  void ReleaseScenarioUi();
  void DrawScenarioMenu();
- void DrawScenarioGuide(int caption, bool single);
- void DrawScenarioGuideControls();
  void ResumeScenarioGuide();
  ScenarioPresentation::Goal CurrentScenarioGoal();
  // B1F LV02 play-flow stage: {code, place, objective} as in the LV02 play HTML.
  std::array<std::string, 3> Lv02Stage();
  std::string Lv02CheckpointLabel() const;
  // Presentation/practice only: deliberately excluded from checkpoints and LAN.
- bool scenarioHints = true, scenarioMoreControls = false;
+ bool scenarioHints = false, scenarioMoreControls = false;
+ bool scenarioShowObjective = false;
  bool scenarioDeveloper = false, scenarioPracticeError = false;
  // v5 4.11: Esc opens the menu while the game keeps running (local play only).
  bool scenarioEscMenu = false;
@@ -300,7 +323,6 @@ private:
 	void StartScenarioKnock(const ContentItem& item, bool trapped = false);
 	// v5 5.1.3: knocks that break this door (GameRules normal/reinforcedDoorBreakCount).
 	int ScenarioDoorBreakKnocks(const DoorComponent& door) const;
-	void DrawRadioSubtitle(ImDrawList* draw, ImVec2 corner, ImVec2 size);
 	/** v5 5.5: true when a scenario event broke this light (lightsout|point|radius, or darken). */
 	bool ScenarioLightBroken(const Vector3& lamp) const;
 	void ChaseAfterKnock();
@@ -371,6 +393,8 @@ private:
 	GameObject* playerHandAnchor = nullptr;
 	std::string_view playerAnimationRole, stitchAnimationRole;
 	float playerActionRemaining = 0.0f;
+	float playerActionLockRemaining = 0.0f;
+	std::string_view playerActionKind = "interact";
 	bool playerActionRestart = false; // a new accepted interaction replays the interact clip from its start
 	float playerWakeRemaining = 0.0f; // authored character: wake-up clip time left after a (re)start
 	// Walk clip gating: each accepted foot press plays one half cycle (one foot), then the pose holds.

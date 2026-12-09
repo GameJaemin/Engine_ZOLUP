@@ -7,6 +7,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 
 class EditorSelection;
 struct ObjectID;
@@ -107,6 +108,15 @@ public:
 	 */
 	bool Redo(EditorSelection& selection);
 
+	/**
+	 * 저장소 기준 경로 assetPath의 파일을 다시 읽어 Edit World에 반영한다. 그 파일과 거기 기대는 캐시를 버리고(AssetManager::UnloadAssetFile),
+	 * Edit World를 저장 형식으로 바꿨다가 다시 읽은 새 World로 교체한다. 선택은 같은 ObjectID로 되살린다.
+	 * 옛 에셋 객체를 쥔 Undo 기록과 객체 복사본은 비운다. 저장할 변경이 있는지(HasUnsavedChanges)는 그대로다.
+	 * Play 중이거나, World를 저장 형식으로 바꾸지 못하거나, 경로를 해석하지 못하면 아무것도 버리지 않고 false를 반환한다.
+	 * 캐시를 버린 뒤 다시 읽기나 선택 연결에 실패하면 기존 Edit World를 그대로 두고 false를 반환한다. 이때 World는 옛 내용으로 남는다.
+	 */
+	bool ReimportAssetFile(std::string_view assetPath, EditorSelection& selection);
+
 private:
 	// 맵을 열거나 새로 시작한 직후의 Edit World를 Undo 기록의 첫 상태로 둔다.
 	void ResetUndoHistory();
@@ -140,7 +150,7 @@ private:
 	// 스냅샷을 담지 못한 편집의 editVersion이다. 같은 번호로는 다시 시도하지 않아 실패 로그가 매 프레임 반복되지 않는다.
 	// 값이 없으면 실패한 적이 없거나 그 뒤에 기록에 성공했다.
 	std::optional<std::uint64_t> failedCaptureVersion;
-	// CopySelectedGameObjects가 보관한 사본이다. 맵을 바꿔도 남는다. 값이 없으면 복사한 적이 없다.
+	// CopySelectedGameObjects가 보관한 사본이다. 맵을 바꿔도 남고, 리임포트하면 비운다. 값이 없으면 복사한 적이 없다.
 	std::optional<GameObjectCopy> copiedGameObjects;
 
 	// Play

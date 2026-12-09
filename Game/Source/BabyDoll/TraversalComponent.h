@@ -20,8 +20,21 @@ struct TraversalLink
 	// Crawl: the fixed camera stands behind the doorway the player entered and
 	// looks down the passage (same direction as the opening), from either end.
 	bool cameraAlongPassage=false;
+	bool authoredFixedCamera=false;
 	float passageCameraDistance=240.0f;
 	float passageCameraHeight=130.0f;
+};
+
+// Crawl entry zone: a box in front of each passage opening (cm). The player
+// may use the passage while standing anywhere inside it (including pressed
+// against the opening) and looking into the passage.
+struct CrawlEntryZone
+{
+	float depth = 90.0f;      // out from the opening
+	float inside = 40.0f;     // into the opening
+	float halfWidth = 50.0f;  // to each side of the passage axis
+	float height = 100.0f;    // vertical tolerance
+	float facingDegrees = 55.0f;
 };
 
 struct TraversalCameraShot
@@ -51,6 +64,8 @@ public:
 	}
 	int Find(const Vector3& position, float yaw, const GameplaySpace* space=nullptr) const;
 	bool Begin(int index, PlayerMoveComponent& player, const PrototypeConfig& config = {}, const GameplaySpace* space=nullptr);
+	/** 기어가기 진입구 앞 상자 영역 안에서 view가 통로 안쪽을 향하면 정렬값(cos)을, 아니면 nullopt를 돌려준다. */
+	std::optional<float> EntryZoneFacing(int index, const Vector3& position, const Vector3& view, const CrawlEntryZone& zone) const;
 	bool CanBegin(int index, const PlayerMoveComponent& player, const PrototypeConfig& config = {}, const GameplaySpace* space=nullptr) const;
 	bool Leave(PlayerMoveComponent& player, const GameplaySpace& space, const PrototypeConfig& config = {});
 	/** 진행 중인 기어가기 통로를 반대편 끝에서 바로 나온다. 출구가 막혀 있으면 아무것도 바꾸지 않고 false다. */
@@ -59,7 +74,7 @@ public:
 	void Reset(float capacity=10.0f) { active = -1; progress = sinceFoot = stumbleTime = 0.0f; stamina=capacity; lastFoot = -1; slips = 0; }
 	bool IsActive() const { return active >= 0; }
 	bool IsHidden() const { return active >= 0 && links[active].kind != TraversalKind::Ladder; }
-	bool UsesFixedCamera() const { return active >= 0 && (links[active].kind == TraversalKind::Crawl || (links[active].kind == TraversalKind::Ladder && reverse)); }
+	bool UsesFixedCamera() const { return active >= 0 && (links[active].authoredFixedCamera || links[active].kind == TraversalKind::Crawl || (links[active].kind == TraversalKind::Ladder && reverse)); }
 	std::optional<TraversalCameraShot> GetCameraShot(const Vector3& playerPosition) const;
 	const TraversalLink* GetLink() const { return active >= 0 ? &links[active] : nullptr; }
 	float GetStamina() const { return stamina; }

@@ -11,6 +11,8 @@
 #include <memory>
 #include <string>
 #include <string_view>
+#include <tuple>
+#include <typeindex>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -249,4 +251,28 @@ private:
 	std::unordered_map<std::string, std::shared_ptr<const Prefab>> prefabs;
 	// 지금 불러오는 중인 Prefab의 캐시 키다. 인스턴스가 자기 자신을 다시 담는 순환을 찾는다. 불러오기가 끝나면 성공과 실패 모두 빠진다.
 	std::unordered_set<std::string> loadingPrefabs;
+
+	// 다시 읽기
+public:
+	/**
+	 * 저장소 루트 기준 UTF-8 경로의 파일로 만든 캐시와 그 파일을 담았을 수 있는 캐시를 버려, 다음 Load가 파일을 다시 읽게 한다.
+	 * 이미 나눠 준 객체는 쥔 곳에서 그대로 살아 있고 내용도 바뀌지 않는다. 쥔 곳을 새 객체로 바꾸는 일은 부르는 쪽이 한다.
+	 * 메인 스레드에서 프레임 사이에 부른다. 경로를 해석하지 못하면 아무것도 버리지 않고 false를 반환한다.
+	 */
+	bool UnloadAssetFile(std::string_view relativePath);
+
+	// 없는 에셋
+public:
+	/**
+	 * 저장 파일이 가리킨 에셋을 읽지 못했을 때 그 자리를 지킬 Missing 객체를 돌려준다. 내용은 비어 있고 경로만 보관한다.
+	 * 같은 타입과 경로(Texture2D는 형식까지)면 같은 객체이며, 이 매니저의 수명 동안 보관한다. 처음 만들 때 경고를 한 번 남긴다.
+	 * AssetType은 저장할 수 있는 7개 타입(StaticMesh, Material, Texture2D, TextureCube, Model, AudioClip, ParticleEffect) 중 하나다.
+	 * textureFormat은 Texture2D만 쓰고 다른 타입은 무시한다. 경로를 정리하지 못하거나 Texture2D의 형식이 Unknown이면 nullptr를 반환한다.
+	 */
+	template <typename AssetType>
+	std::shared_ptr<const AssetType> GetMissingAsset(std::string_view path, TextureFormat textureFormat);
+
+private:
+	// (타입, 경로 키, 텍스처 형식)에서 Missing 객체로 가는 캐시다. 하위 에셋은 "파일 키|하위 이름"을 키로 쓰고, Texture2D가 아니면 형식은 Unknown이다.
+	std::map<std::tuple<std::type_index, std::string, TextureFormat>, std::shared_ptr<const Asset>> missingAssets;
 };

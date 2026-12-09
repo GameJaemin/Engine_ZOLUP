@@ -53,6 +53,7 @@ public:
 
 	/** 재생이 끝난 인스턴스를 목록에서 제거한다. */
 	void Update();
+	void SetMasterVolume(float volume);
 
 private:
 	// 초기화에 성공한 엔진만 소유한다. nullptr이면 장치가 열려 있지 않다.

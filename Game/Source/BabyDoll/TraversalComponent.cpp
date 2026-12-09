@@ -36,6 +36,7 @@ TraversalComponent::GetCameraShot(const Vector3 &playerPosition) const {
   const TraversalLink &link = links[active];
   TraversalCameraShot shot{link.cameraPosition, link.cameraTarget,
                            link.cameraFov};
+  if(link.authoredFixedCamera)return shot;
   if (link.kind == TraversalKind::Ladder) {
     // 오르기/내리기 모두 사다리 정면을 향하고 카메라는 그 반대편에 둔다.
     shot.target = playerPosition + Vector3{0.0f, link.cameraFollowHeight, 0.0f};
@@ -106,6 +107,51 @@ int TraversalComponent::Find(const Vector3 &position, float yaw,
     }
   }
   return selected;
+}
+
+std::optional<float>
+TraversalComponent::EntryZoneFacing(int index, const Vector3 &position,
+                                    const Vector3 &view,
+                                    const CrawlEntryZone &zone) const {
+  if (index < 0 || index >= static_cast<int>(links.size()) ||
+      links[index].kind != TraversalKind::Crawl)
+    return std::nullopt;
+  const TraversalLink &link = links[index];
+  // Same end choice as CanBegin/Begin, so the zone never offers an entry
+  // that Begin would take from the other side.
+  const bool fromEnd = Distance3(position, link.end + link.exitOffset) <
+                       Distance3(position, link.start);
+  const Vector3 entry = fromEnd ? link.end : link.start;
+  Vector3 inward = fromEnd ? link.start - link.end : link.end - link.start;
+  inward.y = 0.0f;
+  const float length = inward.Length();
+  if (length < 0.001f)
+    return std::nullopt;
+  inward = inward / length;
+  const Vector3 side{-inward.z, 0.0f, inward.x};
+  const Vector3 offset = position - entry;
+  const float out = -offset.Dot(inward);
+  const float lateral = Vector3{offset.x, 0.0f, offset.z}.Dot(side);
+  if (std::abs(offset.y) > zone.height || out > zone.depth ||
+      out < -(std::min)(zone.inside, length * 0.5f) ||
+      std::abs(lateral) > zone.halfWidth)
+    return std::nullopt;
+  Vector3 look{view.x, 0.0f, view.z};
+  const float lookLength = look.Length();
+  if (lookLength < 0.001f)
+    return std::nullopt;
+  look = look / lookLength;
+  // Looking down the passage, or at its mouth from beside it.
+  float facing = look.Dot(inward);
+  Vector3 mouth = entry + inward * (std::min)(30.0f, length * 0.5f) - position;
+  mouth.y = 0.0f;
+  const float mouthDistance = mouth.Length();
+  if (mouthDistance > 1.0f)
+    facing = (std::max)(facing, look.Dot(mouth / mouthDistance));
+  if (facing < std::cos(std::clamp(zone.facingDegrees, 5.0f, 89.0f) *
+                        0.01745329252f))
+    return std::nullopt;
+  return facing;
 }
 
 bool TraversalComponent::CanBegin(int index, const PlayerMoveComponent &player,

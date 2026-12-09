@@ -4,10 +4,25 @@
 
 #include "SceneSnapshot.h"
 
+#include "rapidjson/document.h"
+
 #include <filesystem>
 #include <optional>
+#include <string_view>
 
 class AssetManager;
+
+/**
+ * snapshot을 Level 파일과 같은 모양의 JSON 문서로 만든다. 맨 위 항목과 규칙은 SaveLevelFile과 같다.
+ * 성공하면 outDocument를 그 문서로 바꾼다. 에셋 참조를 저장할 수 없으면 context와 이유를 로그로 남기고 false를 반환하며 outDocument는 그대로다.
+ */
+bool WriteLevelDocument(const SceneSnapshot& snapshot, AssetManager& assets, rapidjson::Document& outDocument, std::string_view context);
+
+/**
+ * Level 파일 모양의 JSON 값을 읽는다. 검사와 결과는 LoadLevelFile과 같다(인스턴스는 펼치지 않음).
+ * 모양이 틀리거나 객체를 읽지 못하면 context와 이유를 로그로 남기고 nullopt를 반환한다.
+ */
+std::optional<SceneSnapshot> ReadLevelDocument(const rapidjson::Value& json, AssetManager& assets, std::string_view context);
 
 /**
  * snapshot을 path(절대 경로)에 Level 파일로 저장한다. 맨 위 항목은 activeCamera, folders, objects이며 UTF-8, CRLF, 탭 들여쓰기로 쓴다.

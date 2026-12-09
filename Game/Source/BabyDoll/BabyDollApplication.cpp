@@ -2,6 +2,8 @@
 #define NOMINMAX
 #endif
 #include "BabyDollApplication.h"
+#include "ScenarioStitchActors.h"
+#include "PlayerUi.h"
 #include <cmath>
 #include "GameRig.h"
 #include "SoundRingAppearanceComponent.h"
@@ -11,6 +13,7 @@
 #include "BabyDollOnline.h"
 #include "ContentSceneState.h"
 #include "ScenarioOverlapTriggers.h"
+#include "InteractionOverlaps.h"
 #include "CheckpointWriter.h"
 
 #include "HeartComponent.h"
@@ -302,6 +305,9 @@ namespace
 		{
 			if (std::count_if(model.animations.begin(), model.animations.end(),
 				[&](const auto& animation) { return animation->GetName() == clip && animation->duration > 0.0f; }) == 1) { continue; }
+			// Art-pending roles are optional. A later export with this same clip
+			// name becomes playable without changing the game code.
+			if(name=="Player"&&(role=="caught"||role=="pickup"||role=="carryIdle"||role=="carryWalk"||role=="carryRun"||role=="putDown"||role=="interactCarry"))continue;
 			Log::Write(LogLevel::Error, "BabyDoll Character", name + ": " + role + " requires one playable clip named " + clip);
 			return false;
 		}
@@ -378,6 +384,7 @@ bool LoadBabyDollCharacters(const std::filesystem::path& path, BabyDollCharacter
 			if (!row["anchor"].IsString()) { return false; }
 			character.anchorNode = row["anchor"].GetString();
 		}
+		if(row.HasMember("headAnchor")){if(!row["headAnchor"].IsString())return false;character.headAnchorNode=row["headAnchor"].GetString();}
 		const auto number = [&](const char* key, float& target, float low, float high)
 		{
 			if (!row.HasMember(key) || !row[key].IsNumber()) { return false; }
@@ -448,8 +455,9 @@ GameObject* BabyDollApplication::GetPlayerHandAnchor(int hand)
 void BabyDollApplication::PresentPlayerCharacter(float deltaTime, float speed)
 {
 	const auto mode = player->GetMode();
-	const auto has = [&](std::string_view name) { return playerCharacter.clips.contains(std::string(name)); };
+	const auto has = [&](std::string_view name) { return playerCharacter.clips.contains(std::string(name)) && playerAnimator->GetClipDuration(playerCharacter.Clip(name))>0; };
 	const bool crawlPassage = traversal->GetLink() && traversal->GetLink()->kind == TraversalKind::Crawl;
+	const auto updateCarryAnchor=[&]{if(!playerHandAnchor)return;Vector3 anchor;Matrix4x4 inv;const bool head=inventory->Get(1)>0&&(crawlPassage||mode==PlayerMode::Crawling);const auto& node=head?playerCharacter.headAnchorNode:playerCharacter.anchorNode;bool found=!node.empty()&&playerAnimator->TryGetNodeWorldPosition(node,anchor);if(head&&!found){anchor=player->GetPosition()+Vector3{0,config.playerHeight,0};found=true;}if(found&&playerObject->GetComponent<TransformComponent>()->GetWorldMatrix().GetAffineInverse(inv))playerHandAnchor->GetComponent<TransformComponent>()->SetPosition(inv.TransformPoint(anchor));};
 	// v5 7.3: standing still with Stitch within ScaredIdleRadius (horizontal, same
 	// floor) plays Idle_Scared. It is a distance rule, not a heart-rate one.
 	bool scared = false;
@@ -496,19 +504,20 @@ void BabyDollApplication::PresentPlayerCharacter(float deltaTime, float speed)
 		const bool right = player->IsStumbling() && footErrorTime[1] < footErrorTime[0];
 		role = right && has("stumbleRight") ? "stumbleRight" : "stumble"; loop = false;
 	}
-	else if (playerActionRemaining > 0 && has("interact")) { role = "interact"; loop = false; }
+	else if (playerActionRemaining > 0 && (has(playerActionKind)||has("interact"))) { role = has(playerActionKind)?playerActionKind:"interact"; loop = false; }
 	// v5 4.14: on the start screen the doll sits (Wake_Sit) until Start.
 	else if ((StartScreenOpen() || respawnWaiting) && has("wakeSit")) { role = "wakeSit"; loop = true; }
 	else if (playerWakeRemaining > 0 && speed < 15.0f && has("wake")) { role = "wake"; loop = false; }
+	if(inventory->Get(1)>0&&playerActionRemaining<=0&&!lowPose&&mode==PlayerMode::Moving){if(role=="idle"&&has("carryIdle"))role="carryIdle";else if(role.starts_with("walk")&&has("carryWalk"))role="carryWalk";else if((role.starts_with("run")||role.starts_with("jog"))&&has("carryRun"))role="carryRun";}
 	playerActionRemaining = (std::max)(0.0f, playerActionRemaining - deltaTime);
 	crawlEnterRemaining = (std::max)(0.0f, crawlEnterRemaining - deltaTime);
 	crawlExitRemaining = speed < 15.0f ? (std::max)(0.0f, crawlExitRemaining - deltaTime) : 0.0f;
 	playerWakeRemaining = speed < 15.0f ? (std::max)(0.0f, playerWakeRemaining - deltaTime) : 0.0f;
-	if (!playerCharacter.clips.contains(std::string(role))) { role = "idle"; loop = true; }
+	if (!has(role)) { role = "idle"; loop = true; }
 	const auto isFootClip = [](std::string_view r) { return r.size() >= 2 && (r.back() == 'L' || r.back() == 'R') && (r.starts_with("walk") || r.starts_with("jog") || r.starts_with("run")); };
 	const bool footClip = isFootClip(role);
-	const bool locomotion = role == "walk" || role == "jog" || role == "run";
-	const bool previousLocomotion = playerAnimationRole == "walk" || playerAnimationRole == "jog" || playerAnimationRole == "run";
+	const bool locomotion = role == "walk" || role == "jog" || role == "run" || role=="carryWalk" || role=="carryRun";
+	const bool previousLocomotion = playerAnimationRole == "walk" || playerAnimationRole == "jog" || playerAnimationRole == "run" || playerAnimationRole=="carryWalk" || playerAnimationRole=="carryRun";
 	// 걸음 표시: 발 입력 한 번 = 그 발의 한 걸음. 새 걸음이 들어왔는지 먼저 센다.
 	const int steps = player->GetStepCount();
 	sinceStride += deltaTime;
@@ -545,15 +554,11 @@ void BabyDollApplication::PresentPlayerCharacter(float deltaTime, float speed)
 		playerAnimationRole = role;
 		pendingStrides = 0;
 		playerAnimator->Step(deltaTime, footClipRate);
-		Vector3 anchor;
-		Matrix4x4 inv;
-		if (!playerCharacter.anchorNode.empty() && playerAnimator->TryGetNodeWorldPosition(playerCharacter.anchorNode, anchor)
-			&& playerObject->GetComponent<TransformComponent>()->GetWorldMatrix().GetAffineInverse(inv))
-			playerHandAnchor->GetComponent<TransformComponent>()->SetPosition(inv.TransformPoint(anchor));
+		updateCarryAnchor();
 		return;
 	}
 	// 새로 받아들인 상호작용은 같은 동작 중이어도 처음부터 다시 재생한다.
-	const bool restart = !loop && (role != playerAnimationRole || (role == "interact" && playerActionRestart));
+	const bool restart = !loop && (role != playerAnimationRole || playerActionRestart);
 	playerActionRestart = false;
 	// v5 7.3: Crawl_Enter blends into Hide_Idle over 0.2 s.
 	const float blend = role == "hide" && playerAnimationRole == "crawlEnter" ? 0.2f : 0.15f;
@@ -580,14 +585,10 @@ void BabyDollApplication::PresentPlayerCharacter(float deltaTime, float speed)
 		}
 	}
 	playerAnimator->Step(deltaTime, playbackRate);
-	Vector3 worldAnchor;
-	Matrix4x4 inverse;
-	if (!playerCharacter.anchorNode.empty() && playerAnimator->TryGetNodeWorldPosition(playerCharacter.anchorNode, worldAnchor)
-		&& playerObject->GetComponent<TransformComponent>()->GetWorldMatrix().GetAffineInverse(inverse))
-		playerHandAnchor->GetComponent<TransformComponent>()->SetPosition(inverse.TransformPoint(worldAnchor));
+	updateCarryAnchor();
 }
 
-bool BabyDollApplication::BuildMonster()
+bool BabyDollApplication::BuildMonster(std::string_view role)
 {
 	monsterModel = AssetManager::Get().LoadModel(stitchCharacter.IsCustom() ? stitchCharacter.modelPath : "Game/Content/BabyDoll/Scissorman/Scissorman.gltf");
 	if (!monsterModel) { return false; }
@@ -595,7 +596,7 @@ bool BabyDollApplication::BuildMonster()
 	// Stitch and its lights are placed in the map (GameRigComponent). They are
 	// built here only when a map has not placed them yet; authored values win.
 	bool created = false, attached = false;
-	monsterObject = GameRig::FindOrCreate(*world, "stitch", "SCISSORMAN", created);
+	monsterObject = GameRig::FindOrCreate(*world, role, "SCISSORMAN", created);
 	if (!monsterObject) { return false; }
 	brain = Attach<StitchBrainComponent>(*monsterObject);
 	GameObject* frontLight = GameRig::FindOrCreate(*world, "stitchFrontLight", "Stitch red front light", created);
@@ -872,6 +873,7 @@ void BabyDollApplication::SetCaptured(bool newCaptured)
 
 void BabyDollApplication::ResetRun(bool clearSaved)
 {
+	SelectScenarioStitch(1);
 	audio.Reset();
 	audioObstructionTimer = 0.0f;
 	monsterAudioOccluded = false;
@@ -899,7 +901,7 @@ void BabyDollApplication::ResetRun(bool clearSaved)
 	previousPlayerPosition = playerStart;
 	previousPlayerYaw = player->GetYaw();
 	if (doll) { doll->Reset(playerStart); }
-	playerActionRemaining = 0; doorCooldownRemaining = 0; doorCooldownIndex = -1;
+	playerActionRemaining = playerActionLockRemaining = 0; playerActionKind="interact"; doorCooldownRemaining = 0; doorCooldownIndex = -1;
 	playerWakeRemaining = playerAnimator && playerCharacter.clips.contains("wake") ? playerAnimator->GetClipDuration(playerCharacter.Clip("wake")) : 0.0f; wakeLockRemaining = playerWakeRemaining; respawnWaiting = false;
 	previousMonsterPosition = monsterStart;
 	previousMonsterYaw = brain->GetYaw();
@@ -969,6 +971,10 @@ void BabyDollApplication::ApplyProgressVisuals()
 
 void BabyDollApplication::RestoreCheckpoint()
 {
+	if (levelScenario && !checkpoint.scenarioState.empty()) {
+		LevelScenario saved = *levelScenario;
+		if (saved.Decode(checkpoint.scenarioState)) SelectScenarioStitch(saved.chapter);
+	}
 	audio.Reset();
 	audioObstructionTimer = 0.0f;
 	monsterAudioOccluded = false;
@@ -998,7 +1004,7 @@ void BabyDollApplication::RestoreCheckpoint()
 	previousPlayerPosition = checkpoint.playerPosition;
 	previousPlayerYaw = player->GetYaw();
 	if (doll) { doll->Reset(checkpoint.playerPosition); }
-	playerActionRemaining = 0; doorCooldownRemaining = 0; doorCooldownIndex = -1;
+	playerActionRemaining = playerActionLockRemaining = 0; playerActionKind="interact"; doorCooldownRemaining = 0; doorCooldownIndex = -1;
 	playerWakeRemaining = playerAnimator && playerCharacter.clips.contains("wake") ? playerAnimator->GetClipDuration(playerCharacter.Clip("wake")) : 0.0f; wakeLockRemaining = playerWakeRemaining;
 	monsterAnimationSpeed = 0.0f;
 	monsterLocomoting = false;
@@ -1031,7 +1037,7 @@ void BabyDollApplication::RestoreCheckpoint()
 	previousMonsterPosition = brain->GetPosition();
 	previousMonsterYaw = brain->GetYaw();
 	orbit->Reset(checkpoint.playerPosition + Vector3{0.0f, config.cameraAimHeight, 0.0f}, checkpoint.facingYaw, config);
-	toast = "Checkpoint restored.";
+	toast = "체크포인트에서 다시 시작했다";
 	toastTime = 5.0f;
 	if (!safeRestart)
 	{
@@ -1041,7 +1047,7 @@ void BabyDollApplication::RestoreCheckpoint()
 		previousMonsterYaw = brain->GetYaw();
 		paused = true;
 		SetCaptured(false);
-		toast = "Checkpoint restart blocked: no safe monster patrol position.";
+		toast = "스티치가 안전하게 다시 시작할 순찰 위치가 없다";
 	}
 }
 
@@ -1137,7 +1143,7 @@ void BabyDollApplication::Interact(int selected)
 	if (index < 0) { return; }
 	if (!tables[index]->CanEnter(player->GetPosition(), space, config.playerRadius, config.playerHeight))
 	{
-		toast = "Hiding path or standing exit blocked. Try another side.";
+		toast = "들어가는 길이나 출구가 막혀 있다. 다른 쪽을 살펴보자";
 		toastTime = 3.f;
 		return;
 	}
@@ -1160,7 +1166,7 @@ void BabyDollApplication::Interact(int selected)
 	player->SetMode(PlayerMode::Hidden);
 	player->Teleport(tables[index]->center);
 	if(levelScenario)for(const auto& b:contentScene->gameplay)if(b.table==index){ScenarioEvent("hide",b.item.designID);break;}
-	if (tables[index]->IsBreakableOccupancy()) { toast = "This hiding place has already been used."; toastTime = 4.0f; }
+	if (tables[index]->IsBreakableOccupancy()) { toast = "여기는 이미 한 번 숨었던 곳이다"; toastTime = 4.0f; }
 }
 
 void BabyDollApplication::LeaveTable(bool forced)
@@ -1183,7 +1189,7 @@ void BabyDollApplication::LeaveTable(bool forced)
 		}
 		else
 		{
-		toast = "Exit blocked. Look toward another side.";
+		toast = "출구가 막혀 있다. 다른 방향을 살펴보자";
 		toastTime = 3.0f;
 		return;
 		}
@@ -1210,7 +1216,7 @@ void BabyDollApplication::LeaveTable(bool forced)
 		exitDuration = (std::max)(0.1f, playerAnimator->GetClipDuration(playerCharacter.Clip("hideExit")));
 	player->SetMode(PlayerMode::Exiting);
 	hearing->Emit(exitStart, 50.0f, SoundKind::Foot, true, config.FloorAt(exitStart.y));
-	if (forced) { toast = "TABLE BROKEN - escape while it recovers!"; toastTime = 2.0f; }
+	if (forced) { toast = "테이블이 부서졌다. 스티치가 회복하기 전에 달아나자"; toastTime = 2.0f; }
 }
 
 void BabyDollApplication::ApplyTableVisuals()
@@ -1222,7 +1228,7 @@ void BabyDollApplication::ApplyTableVisuals()
 		if(tables[index]->customVisual)
 								{
 												space.obstacles[tables[index]->obstacleIndex].enabled=!broken;
-												if(!tables[index]->authored)tables[index]->GetGameObject()->GetComponent<TransformComponent>()->SetPosition(tables[index]->center+Vector3{0,broken?-100000.0f:0.0f,0});
+												if(!tables[index]->authored)tables[index]->GetGameObject()->GetComponent<TransformComponent>()->SetPosition(tables[index]->center);
 												continue;
 								}
 		space.obstacles[tables[index]->obstacleIndex].enabled = !broken;
@@ -1275,6 +1281,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 		command.run = command.interact = command.interactHeld = false;
 	}
 	wakeLockRemaining = (std::max)(0.0f, wakeLockRemaining - deltaTime);
+	if(playerActionLockRemaining>0){command.feet.clear();command.forward=command.right=0;command.run=command.interact=command.interactHeld=false;playerActionLockRemaining=(std::max)(0.f,playerActionLockRemaining-deltaTime);}
 	ScenarioPerformance::Scope profile("Simulate");
 	if (progress.stage == EscapeStage::Cleared) { return; }
 	gameTime += deltaTime;
@@ -1408,7 +1415,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 		observation.breakableTable = occupiedTable >= 0 && tables[occupiedTable]->IsBreakableOccupancy();
 		observation.heartBPM = heart->GetBPM();
 		observation.sound = hearing->Hear(brain->GetPosition(), monsterFloor);
-		if(levelScenario && levelScenario->Flag("chase") && (!observation.sound || observation.sound->kind!=SoundKind::Lure)) observation.sound=SoundStimulus{player->GetPosition(),99999,SoundKind::Foot,playerFloor,true,hearing->GetSequence()+1,false,true,100,StitchState::Chase};
+		if(levelScenario && levelScenario->Flag("chase") && (levelScenario->cut>0 || levelScenario->moving || levelScenario->scriptMonster) && (!observation.sound || observation.sound->kind!=SoundKind::Lure)) observation.sound=SoundStimulus{player->GetPosition(),99999,SoundKind::Foot,playerFloor,true,hearing->GetSequence()+1,false,true,100,StitchState::Chase};
 		observation.inCrawl = traversal->GetLink()&&traversal->GetLink()->kind==TraversalKind::Crawl;
 		observation.onLadder = player->GetMode() == PlayerMode::Ladder;
 		if (v4 || levelScenario)
@@ -1484,7 +1491,7 @@ void BabyDollApplication::Present(float deltaTime)
 	if (inspect || player->GetMode() == PlayerMode::Caught) { rearView->Clear(); }
 	else if (progress.stage != EscapeStage::Cleared && !rearView->Step(brain->GetState() == StitchState::Chase || (levelScenario && levelScenario->Flag("chase")), previewRear, playerPosition, monsterPosition, brain->GetYaw(), paused ? 0.0f : deltaTime, config, space))
 	{
-		toast = "Rear camera setup failed"; toastTime = 3.0f;
+		toast = "후방 카메라를 준비하지 못했다"; toastTime = 3.0f;
 	}
 	for (std::size_t index = 0; index < lamps.size(); ++index)
 	{
@@ -1538,7 +1545,8 @@ void BabyDollApplication::Present(float deltaTime)
 	playerFillLight->SetRange(lowPose ? 125.0f : 180.0f);
 	playerFillLight->SetEnabled(!inspect && !grayboxReview && mode != PlayerMode::Caught);
 	const float playerSpeed = traversal->IsActive() ? traversal->GetSpeed() : player->GetSpeed();
-	if (playerAnimator) { PresentPlayerCharacter(paused ? 0.0f : deltaTime, playerSpeed); }
+	const float characterElapsed = !paused || (playerUi && (StartScreenOpen() || respawnWaiting)) ? deltaTime : 0.0f;
+	if (playerAnimator) { PresentPlayerCharacter(characterElapsed, playerSpeed); }
 	else doll->Present(playerPosition, playerSpeed, playerYaw, traversal->UsesFixedCamera()?playerYaw:orbit->GetYaw(), mode, paused ? 0.0f : deltaTime, config,
 		std::clamp((heart->GetBPM()-90.0f)/30.0f,0.0f,1.0f),player->GetLastFoot(),traversal->GetLink()&&traversal->GetLink()->kind==TraversalKind::Crawl,
 		player->IsStumbling() ? (footErrorTime[1] - footErrorTime[0]) / 0.32f : 0.0f);
@@ -1580,7 +1588,8 @@ void BabyDollApplication::Present(float deltaTime)
 		const bool locomotion = role == "walk" || role == "run";
 		const bool wasLocomotion = stitchAnimationRole == "walk" || stitchAnimationRole == "run";
 		const bool loop = !stitchCharacter.IsCustom() || locomotion || role == "idle";
-		animator->Play(clip, 0.22f, loop, locomotion && wasLocomotion, !loop && role != stitchAnimationRole);
+		if(role!=stitchAnimationRole || animator->GetClipName()!=clip)
+			animator->Play(clip, 0.22f, loop, locomotion && wasLocomotion, !loop && role != stitchAnimationRole);
 		stitchAnimationRole = role;
 		if (locomotion) { playbackRate = std::clamp(monsterAnimationSpeed / (role == "walk" ? config.patrolSpeed : config.chaseSpeed), 0.55f, 1.6f); }
 	}
@@ -1718,7 +1727,7 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 		const std::optional<CheckpointWriteResult> result = checkpointWriter->Poll();
 		if (result && !result->cleared)
 		{
-			toast = result->success ? "Checkpoint saved" : "Checkpoint saved in memory; disk write failed";
+			toast = result->success ? "진행을 저장했다" : "현재 진행은 유지되지만 파일에 저장하지 못했다";
 			toastTime = result->success ? 2.0f : 5.0f;
 			if (!result->success) { Log::Write(LogLevel::Error, "BabyDoll", toast); }
 		}
@@ -1743,10 +1752,14 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 	}
 	if (dropPropsRequested) { physicsProps.Reset(*world); physicsProps.SyncSpace(*world, space); dropPropsRequested = false; }
 	PrototypeInputFrame frame = inputAdapter.Read(input, soloControls && !OnlineActive());
+	const bool widgetMenuConsumed = HandleWidgetMenu(input, elapsed);
+	if (widgetMenuConsumed) { frame.command = {}; frame.togglePause = false; }
+	if (respawnWaiting) { for (const auto& event : input.GetFrameEvents()) { if (event.type == KeyEventType::Pressed) { frame.command.skip = true; frame.togglePause = false; break; } } }
+	UpdateWidgetModals(input, elapsed);
 	if (levelScenario && !OnlineActive() && levelScenario->readID.empty()) {
 		for (const auto& event : input.GetFrameEvents()) {
 			if (event.type != KeyEventType::Pressed) continue;
-			if (event.key == Key::H) scenarioHints = !scenarioHints;
+			if (showDebug && event.key == Key::H) scenarioHints = !scenarioHints;
 		}
 		if (!captured && paused) for (int foot : frame.command.feet) {
 			scenarioPracticeError = foot == scenarioPracticeLast;
@@ -1785,7 +1798,7 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 		else if (!inspect) { grayboxReview=false; paused = false; SetCaptured(true); }
 	}
 	if (frame.toggleDiagnostics) { showDebug = !showDebug; }
-	const bool orbitInput = captured && !justCaptured;
+	const bool orbitInput = captured && !justCaptured && (!playerUi || playerUi->transition <= 0);
 	if (!scenarioModal && player->GetMode() != PlayerMode::Caught && !traversal->UsesFixedCamera())
 	{
 		orbit->Look(orbitInput ? frame.command.mouseX : 0.0f, orbitInput ? frame.command.mouseY : 0.0f, elapsed, config);
@@ -1822,6 +1835,8 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 	if (!world || !player) { return; }
 	Present(mapPaused ? 0.0f : elapsed); // a map view freezes animation too
 	PresentScenarioCamera();
+	UpdateWidgetHud(elapsed);
+	UpdateWidgetMenus(input, elapsed);
 	UpdateInteractionPrompt();
 	CameraViewInfo audioView;
 	if (camera->GetCameraViewInfo(audioView))
@@ -1859,6 +1874,8 @@ void BabyDollApplication::UpdateInteractionPrompt()
 		state.interact = target.kind != InteractionKind::None;
 		state.interactAction = InteractionActionLabel(target, locked);
 		state.interactActive = active && !locked;
+		const float deniedAge=gameTime-lockedFeedbackStart;
+		state.shakeOffset=lockedFeedback&&deniedAge>=0&&deniedAge<.15f?4*std::sin(deniedAge*120)*(1-deniedAge/.15f):0;
 		const bool sameTarget = target.kind == promptActiveTarget.kind && target.index == promptActiveTarget.index;
 		if (state.interactActive && !sameTarget)
 		{
@@ -1870,11 +1887,13 @@ void BabyDollApplication::UpdateInteractionPrompt()
 		const float popTime = levelScenario ? levelScenario->Tune("interactPopTime", 0.1f) : 0.1f;
 		const float popT = popTime > 0.0f ? (gameTime - promptPopStart) / popTime : 1.0f;
 		state.interactScale = state.interactActive && popT >= 0.0f && popT < 1.0f ? 1.0f + 0.18f * std::sin(popT * 3.14159265f) : 1.0f;
+		if (levelScenario && levelScenario->cargoRead > 0) state.holdProgress = levelScenario->cargoRead / levelScenario->Tune("cargoReadSeconds", 1);
+		else if (player->GetMode() == PlayerMode::Hidden && pending.interactHeld) { state.interact = true; state.interactAction = "숨기"; state.holdProgress = 1; }
 		// 아이템 사용은 대상이 없을 때 같은 키로 일어난다(UseHand). 키가 같으면 대상이 있을 때는 상호작용만 안내한다.
 		state.useItem = inventory->Get(1) != 0 && player->GetMode() == PlayerMode::Moving && !traversal->IsActive() &&
 			(!state.interact || state.useItemKey != state.interactKey);
 	}
-	interactionPrompt.Update(world.get(), state);
+	interactionPrompt.Update(GetWidgetWorld(), state);
 }
 
 std::optional<SceneRenderRequest> BabyDollApplication::GetRenderRequest()
@@ -1904,7 +1923,9 @@ std::optional<SceneRenderRequest> BabyDollApplication::GetRenderRequest()
 
 void BabyDollApplication::OnShutdown() noexcept
 {
+	scenarioStitches.reset();
 	scenarioOverlaps.reset();
+	interactionOverlaps.reset();
 	ReleaseScenarioUi();
 	online.reset();
 	StopContentAudio();
@@ -1941,6 +1962,8 @@ void BabyDollApplication::OnShutdown() noexcept
 	tables.assign(2,nullptr);tableVisuals.assign(2,nullptr);
 	// 빌린 Play World는 앱보다 오래 살 수 있으므로 위젯을 그 층에서 먼저 뺀다.
 	interactionPrompt.Detach();
+	if (playerUi) { playerUi->game.root.Detach(); playerUi->modal.root.Detach(); playerUi->hud.Detach(); playerUi.reset(); }
+	widgetWorld = nullptr;
 	world.reset();
 	monsterModel.reset();
 	ringModel.reset();

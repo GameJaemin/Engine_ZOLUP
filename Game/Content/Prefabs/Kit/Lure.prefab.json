@@ -3,7 +3,7 @@
 	"objects": [{
 			"id": "afb4735d-441e-4383-90a5-5c74756af02f",
 			"name": "Lure · 기능",
-			"children": ["1d1f8801-7c5f-4de2-9666-893fa330059e"],
+			"children": ["1d1f8801-7c5f-4de2-9666-893fa330059e", "bd52d8df-1686-4ce4-b855-0a4f14b44fd6"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -140,5 +140,46 @@
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}]
+		},
+		{
+			"id": "bd52d8df-1686-4ce4-b855-0a4f14b44fd6",
+			"name": "LureLight",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0,
+							0,
+							0
+						],
+						"rotationQuaternion": [
+							0.38268343,
+							0,
+							0,
+							0.9238795
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							1,
+							1
+						],
+						"intensity": 0.5,
+						"enabled": false,
+						"rangeCm": 300,
+						"outerConeAngleDegrees": 30
+					}
+				}
+			]
 		}]
 }

@@ -173,14 +173,14 @@ std::string BabyDollApplication::InteractionActionLabel(const InteractionTarget&
 			|| inventory->Contains(b.door->keyID);
 		if (permitted) { return "카드키 사용"; }
 		locked = true;
-		return "문 열기 (잠김)";
+		return "카드키가 필요하다";
 	}
 	if (levelScenario && b.item.role == "staffLever")
 	{
 		// Inner card reader of the staff room door: needs the temporary staff card.
 		if (levelScenario->Flag("card1") || levelScenario->Flag("stairs.unlocked")) { return "카드키 사용"; }
 		locked = true;
-		return "카드키 사용 (카드 없음)";
+		return "카드키가 필요하다";
 	}
 	switch (b.item.behavior)
 	{
@@ -193,6 +193,7 @@ std::string BabyDollApplication::InteractionActionLabel(const InteractionTarget&
 void BabyDollApplication::UseHand(int hand)
 {
 	if (hand != 1) { return; }
+	if(playerActionLockRemaining>0)return;
 	// 방금 쓴 문을 연타하면 대기 시간이 끝날 때까지 문도, 상호작용 동작도 받지 않는다.
 	if (!traversal->IsActive() && player->GetMode() == PlayerMode::Moving)
 	{
@@ -208,18 +209,25 @@ void BabyDollApplication::UseHand(int hand)
 			const bool moving = door && std::abs((door->state.targetOpen ? 1.0f : 0.0f) - door->state.opening) > 0.001f;
 			const bool sameDoorBusy = pressed.index == doorCooldownIndex && doorCooldownRemaining > 0.0f;
 			if (moving || (door && sameDoorBusy)) { return; }
+			bool locked=false;
+			const auto reason=InteractionActionLabel(pressed,locked);
+			if(locked) {
+				if(lockedFeedback){lockedFeedbackStart=gameTime;toast=reason;toastTime=2;audio.Play("ui_tick",player->GetPosition(),.25f);}
+				return;
+			}
 		}
 	}
 	if (doll) { doll->UseHand(hand); }
 	playerActionRemaining = 0.45f;
+	playerActionKind=inventory->Get(1)>0&&playerCharacter.clips.contains("interactCarry")&&playerAnimator&&playerAnimator->GetClipDuration(playerCharacter.Clip("interactCarry"))>0?"interactCarry":"interact";
 	playerActionRestart = true;
-	if (playerAnimator && playerCharacter.clips.contains("interact"))
-		playerActionRemaining = (std::max)(0.45f, playerAnimator->GetClipDuration(playerCharacter.Clip("interact")));
+	if (playerAnimator && playerCharacter.clips.contains(std::string(playerActionKind)))
+		playerActionRemaining = (std::max)(0.45f, playerAnimator->GetClipDuration(playerCharacter.Clip(playerActionKind)));
 	if (traversal->IsActive())
 	{
 		if(traversal->GetLink()->kind==TraversalKind::Ladder)
 		{
-			if(!traversal->Leave(*player,space,config)&&traversal->GetLink()->kind==TraversalKind::Crawl) {toast="Keep crawling to an exit before standing up."; toastTime=2.0f;}
+			if(!traversal->Leave(*player,space,config)&&traversal->GetLink()->kind==TraversalKind::Crawl) {toast="출구까지 기어간 뒤 일어나자"; toastTime=2.0f;}
 		}
 		return;
 	}
@@ -227,7 +235,7 @@ void BabyDollApplication::UseHand(int hand)
 	if (player->GetMode() != PlayerMode::Moving) { return; }
 	const auto target = SelectInteraction();
 	if (target.kind == InteractionKind::Traversal) {
-		if(!traversal->Begin(target.index, *player, config, &space)){toast="Move closer to the passage entrance";toastTime=2;Log::Write(LogLevel::Warning,"BabyDoll","Selected passage entry is blocked");return;}
+		if(!traversal->Begin(target.index, *player, config, &space)){toast="통로 입구에 더 가까이 다가가자";toastTime=2;Log::Write(LogLevel::Warning,"BabyDoll","Selected passage entry is blocked");return;}
 		// v5 4.0·4.4: T enters the passage; the crawl to the far end is automatic
 		// (TraversalComponent). passageUsed is raised when the crawl finishes.
 		return;
@@ -239,7 +247,11 @@ void BabyDollApplication::UseHand(int hand)
 			doorCooldownIndex = target.index;
 			doorCooldownRemaining = config.doorUseCooldown;
 		}
-		UseContentGameplay(hand, config.v4Rules ? target.index : -1);
+		const auto heldBefore=inventory->Capture();
+		const bool used=UseContentGameplay(hand, config.v4Rules ? target.index : -1);
+		if(used&&inventory->Capture()!=heldBefore&&(contentScene->gameplay[target.index].item.behavior==ContentBehavior::Key||contentScene->gameplay[target.index].item.behavior==ContentBehavior::Lure)){
+			playerActionKind="pickup";playerActionRemaining=playerActionLockRemaining=levelScenario?levelScenario->Tune("pickupSeconds",1.2f):1.2f;playerActionRestart=true;
+		}
 		return;
 	}
 	if (target.kind == InteractionKind::SilverKey)
@@ -261,17 +273,17 @@ void BabyDollApplication::UseHand(int hand)
 			if (progress.HasKey()) { progress.stage = exitDoor->state.targetOpen ? EscapeStage::ReachExit : EscapeStage::ReturnToExit; }
 			objectSounds->Trigger("exit","door",exitDoor->state.targetOpen ? "Open" : "Close",layout.doorPosition);
 		}
-		else { toast = "The matching key is required."; toastTime = 2.0f; }
+		else { toast = "맞는 카드키가 필요하다"; toastTime = 2.0f; }
 		return;
 	}
 	if (target.kind == InteractionKind::Table) { Interact(config.v4Rules ? target.index : -1); return; }
-	if (levelScenario) { DropScenarioItem(); return; }
+	if (levelScenario) { if(DropScenarioItem()&&playerAnimator&&playerCharacter.clips.contains("putDown")&&playerAnimator->GetClipDuration(playerCharacter.Clip("putDown"))>0){playerActionKind="putDown";playerActionRemaining=playerAnimator->GetClipDuration(playerCharacter.Clip("putDown"));playerActionLockRemaining=playerActionRemaining;} return; }
 	if (config.v4Rules) { DropV4Item(player->GetPosition() + PrototypeMath::Direction(orbit->GetYaw()) * 65.0f, true); return; }
 	if (!ReleaseLure() && inventory->Contains(2))
 	{
 		inventory->Consume();
 		ApplyProgressVisuals();
-		toast = "Silver key returned to its display.";
+		toast = "카드키를 원래 자리에 돌려놓았다";
 		toastTime = 2;
 	}
 }

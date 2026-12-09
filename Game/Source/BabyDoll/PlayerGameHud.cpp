@@ -1,0 +1,24 @@
+#include "PlayerGameHud.h"
+PlayerGameHud::PlayerGameHud() {
+  for (auto &v : errors)
+    v = root.AddImage();
+  rear = root.AddPanel();
+  card = root.AddPanel();
+  bpm = root.AddText(26);
+  held = root.AddText(20);
+  subtitle = root.AddText();
+  radio = root.AddText();
+  respawn = root.AddText(40);
+  objective = root.AddText(20);
+  rearTitle = root.AddText(20);
+  rearDistance = root.AddText(20);
+  exitArrow = root.AddText(40);
+  toast = root.AddText(20);
+  cardText = root.AddText(20);
+  for (auto &v : feet)
+    v = root.AddImage();
+  for (auto &v : ecg)
+    v = root.AddImage();
+  for (auto &v : crosshair)
+    v = root.AddImage();
+}

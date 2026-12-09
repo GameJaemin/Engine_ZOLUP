@@ -29,15 +29,6 @@ def atlas():
    f=font(16 if len(line)<8 else 13);bb=d.textbbox((0,0),line,font=f);d.text((x+64-(bb[2]-bb[0])/2,y+61+k*23),line,font=f,fill='#fff4db')
  im.save(OUT/'Atlas.png')
  (OUT/'Atlas.material.json').write_text(json.dumps(dict(baseColor=[1,1,1],baseColorTexture=PREFIX+'Atlas.png',roughness=.86,metallic=0)),encoding='utf8')
- # UI atlas: Korean captions are editable images, independent of engine fonts.
- ui=Image.new('RGBA',(1024,1024),(0,0,0,0));u=ImageDraw.Draw(ui)
- cards=[('분홍 커튼으로 이동','두 발을 번갈아 눌러 걸어가세요'),('안내데스크에서 팸플릿 보기','화면 중앙으로 바라보고 상호작용'),('화장실로 도망치기','문을 열고 들어가 안에서 닫으세요'),('청소 캐비닛으로 탈출','노란 캐비닛을 보고 상호작용'),('테이블 아래 숨기','누르고 숨기 · 방향을 보고 놓으면 나오기'),('고객 휴게실 찾기','크리처가 지나간 뒤 이동하세요'),('직원 휴게실 열기','캐비닛 진입 → 안쪽 손잡이 → 카드'),('태엽 병아리 가져오기','판매점 선반에서 병아리를 집으세요'),('직원 휴게실에 병아리 놓기','빈 바닥을 보고 놓은 뒤 밖으로 나오세요'),('크리처를 가두기','안으로 들어가면 바깥에서 문을 닫으세요'),('카드로 계단 문 열기','문을 두드리는 동안 지하로 이동'),('지하 시설 복구하기','전원 · 보안 패널 · 발전기 · 벨트'),('열기','가까이에서 문을 바라보세요'),('닫기','문을 바라보고 상호작용'),('집기 / 사용','화면 중앙으로 물건을 바라보세요'),('캐비닛 통과','상호작용 후 두 발을 번갈아 누르기'),('숨기 / 나오기','누르고 숨기 · 놓으면 나오기'),('물건 내려놓기','다른 물건이 없는 빈 바닥을 보세요'),('깨진 유리 구간 통과','유리를 밟으면 바로 테이블에 숨으세요'),('연출 진행 중','잠시 기다리면 조작할 수 있습니다')]
- for n,(title,sub) in enumerate(cards):
-  x=n%2*512;y=n//2*96
-  u.text((x+8,y+6),title,font=font(26),fill='#fff5df');u.text((x+8,y+48),sub,font=font(17),fill='#b9cfd2')
- for n,label in enumerate(['수장고','포토존','메인홀','화장실','특별전시실','고객휴게실','직원휴게실','판매점']):
-  u.text((n*128+4,972),label,font=font(19),fill='#d3e3dc')
- ui.save(OUT/'HudLabels.png')
  # Room floor tones: retain contrast against the door/cabinet accents.
  for name,col in [('Storage','#4d635d'),('Photo','#986c7e'),('Hall','#c1ae8f'),('Toilet','#8caeb9'),('Exhibit','#77886d'),('Shop','#ae8d6b'),('Staff','#b4a878'),('Wall','#c4cec2')]:
   rgb=tuple(int(col[i:i+2],16) for i in (1,3,5));tex=Image.new('RGB',(128,128),rgb);dr=ImageDraw.Draw(tex)

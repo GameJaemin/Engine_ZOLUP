@@ -23,11 +23,19 @@
       "crawlEnter": "A_Doll_Crawl_Enter",
       "crawlExit": "A_Doll_Crawl_Exit",
       "wake": "A_Doll_Wake_Up",
-      "wakeSit": "A_Doll_Wake_Sit"
+      "wakeSit": "A_Doll_Wake_Sit",
+      "pickup": "A_Doll_Pickup",
+      "carryIdle": "A_Doll_Carry_Idle",
+      "carryWalk": "A_Doll_Carry_Walk",
+      "carryRun": "A_Doll_Carry_Run",
+      "putDown": "A_Doll_PutDown",
+      "caught": "A_Doll_Caught",
+      "interactCarry": "A_Doll_Interact_Door_Carry"
     },
     "anchor": "hand_r",
     "height": 120,
     "yaw": 0,
-    "groundOffset": 0
+    "groundOffset": 0,
+    "headAnchor": "head"
   }
 }

@@ -319,12 +319,11 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	if (!registry.AddField<ReflectionCaptureComponent>("intensity", &ReflectionCaptureComponent::GetIntensity, &ReflectionCaptureComponent::SetIntensity, { .dragSpeed = 0.05f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
 	if (!registry.AddField<ReflectionCaptureComponent>("boxHalfExtents", &ReflectionCaptureComponent::GetBoxHalfExtents, &ReflectionCaptureComponent::SetBoxHalfExtents, { .displayName = "Box Half Extents (cm)", .dragSpeed = 1.0f })) { return false; }
 
-	if (registry.Register<ExponentialHeightFogComponent, Component>("ExponentialHeightFogComponent", { .description = "높이가 올라갈수록 옅어지는 안개를 장면에 깐다. World에서 켜진 첫 컴포넌트만 쓴다." }) == nullptr) { return false; }
+	if (registry.Register<ExponentialHeightFogComponent, Component>("ExponentialHeightFogComponent", { .description = "높이가 올라갈수록 옅어지는 안개를 장면에 깐다. 기준 높이는 GameObject의 Y 위치다. World에서 켜진 첫 컴포넌트만 쓴다." }) == nullptr) { return false; }
 	if (!registry.AddField<ExponentialHeightFogComponent>("enabled", &ExponentialHeightFogComponent::IsEnabled, &ExponentialHeightFogComponent::SetEnabled)) { return false; }
 	if (!registry.AddField<ExponentialHeightFogComponent>("color", &ExponentialHeightFogComponent::GetColor, &ExponentialHeightFogComponent::SetColor, { .isColor = true })) { return false; }
 	if (!registry.AddField<ExponentialHeightFogComponent>("density", &ExponentialHeightFogComponent::GetDensity, &ExponentialHeightFogComponent::SetDensity, { .dragSpeed = 0.001f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
 	if (!registry.AddField<ExponentialHeightFogComponent>("heightFalloff", &ExponentialHeightFogComponent::GetHeightFalloff, &ExponentialHeightFogComponent::SetHeightFalloff, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
-	if (!registry.AddField<ExponentialHeightFogComponent>("baseHeight", &ExponentialHeightFogComponent::GetBaseHeight, &ExponentialHeightFogComponent::SetBaseHeight, { .displayName = "Base Height (cm)", .dragSpeed = 1.0f })) { return false; }
 	if (!registry.AddField<ExponentialHeightFogComponent>("startDistance", &ExponentialHeightFogComponent::GetStartDistance, &ExponentialHeightFogComponent::SetStartDistance, { .displayName = "Start Distance (cm)", .dragSpeed = 10.0f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
 	// 0이면 끊는 거리가 없다.
 	if (!registry.AddField<ExponentialHeightFogComponent>("cutoffDistance", &ExponentialHeightFogComponent::GetCutoffDistance, &ExponentialHeightFogComponent::SetCutoffDistance, { .displayName = "Cutoff Distance (cm)", .dragSpeed = 10.0f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
@@ -337,7 +336,7 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	if (registry.Register<AnimationComponent, Component>("AnimationComponent", { .description = "클립 하나를 재생해 노드 객체의 Transform을 움직인다. 붙이기만 해서는 재생되지 않는다." }) == nullptr) { return false; }
 	// 노드 배치표와 클립을 가진 모델이다. 원래 자세는 이 모델에서 계산하므로 따로 저장하지 않는다.
 	if (!registry.AddField<AnimationComponent>("model", &AnimationComponent::GetModel, &AnimationComponent::SetModel)) { return false; }
-	// 클립 노드 번호 순서의 노드 Transform 목록이다. 객체로 만들지 않은 뼈 노드는 가리키지 않는 원소다. 길이는 모델의 노드 수와 같다.
+	// 클립 노드 번호 순서의 노드 Transform 목록이다. 객체로 만들지 않은 뼈 노드는 가리키지 않는 원소다. 길이는 모델의 노드 수와 같다(모델이 Missing이면 저장된 그대로).
 	if (!registry.AddField<AnimationComponent>("nodeTransforms", &AnimationComponent::GetNodeTransforms, &AnimationComponent::SetNodeTransforms, { .displayName = "Nodes" })) { return false; }
 
 	if (registry.Register<AudioComponent, Component>("AudioComponent", { .description = "소속 객체 위치에서 클립을 3D로 재생한다. Auto Play를 켜면 플레이를 시작할 때 재생한다. 최대 거리가 0이면 멀어져도 무음이 되지 않는다." }) == nullptr) { return false; }

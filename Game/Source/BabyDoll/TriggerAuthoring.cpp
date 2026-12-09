@@ -308,6 +308,7 @@ auto TriggerAuthoring::DrawPanel() -> void {
     ImGui::Checkbox("이벤트형도 표시", &showEvents);
     ImGui::Combo("층 필터", &floorFilter, "모든 층\0지상 1층\0지하 1층\0");
     ImGui::TextWrapped("초록: 진입 영역 / 주황: 이벤트형 / 회색: 비활성");
+      ImGui::TextWrapped("파랑: 상호작용 박스 (Inspector에서 중심·반크기 편집, 모두 0이면 자동)");
     ImGui::TextWrapped("프레임을 클릭하거나 Hierarchy에서 TRG를 선택하세요. "
                        "F로 확대하고 Transform으로 이동하세요.");
     ImGui::TextWrapped("Inspector의 전체 크기(cm)는 실제 판정 크기입니다. "

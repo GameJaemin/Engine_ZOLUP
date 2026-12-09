@@ -78,6 +78,10 @@ bool ValidateContentDocument(const ContentDocument& doc, std::string& error, boo
 	std::string playerNames, monsterNames;
 	for (const auto& i : doc.items)
 	{
+		const auto& h = i.interactionBoxHalf;
+		if (!Finite(i.interactionBoxCenter) || !Finite(h) ||
+			!((h.x == 0 && h.y == 0 && h.z == 0) || (h.x > 0 && h.y > 0 && h.z > 0)))
+		{ error = "상호작용 박스는 모든 반크기가 양수이거나 모두 0이어야 합니다: " + i.name; return false; }
 		if(i.reusableDevice && (i.puzzleCount<1||i.puzzleCount>16||i.puzzleMistakes<1||i.puzzleMistakes>9||
 			!Finite(i.puzzleMarkerSpeed)||i.puzzleMarkerSpeed<=0||!Finite(i.puzzleTrackRadius)||i.puzzleTrackRadius<=0||i.puzzleTrackRadius>1||
 			!Finite(i.puzzleTrackGain)||i.puzzleTrackGain<=0||!Finite(i.puzzleTrackLoss)||i.puzzleTrackLoss<0||
@@ -99,6 +103,7 @@ bool ValidateContentDocument(const ContentDocument& doc, std::string& error, boo
 		const auto& vt = i.visualTransform;
 		const auto& vq = vt.rotation;
 		const auto& sound = i.sound;
+		if(!Finite(i.passageFixedPosition)||!Finite(i.passageFixedTarget)||!Finite(i.passageFixedFov)||i.passageFixedFov<10||i.passageFixedFov>120||(i.passageFixedCamera&&(i.passageFixedTarget-i.passageFixedPosition).Length()<.001f)){error="통로 고정 카메라의 위치·시점·화각을 확인하세요: "+i.name;return false;}
 		if (((sound.hearingRadius || !sound.wav.empty() || sound.volume != 1.0f) && !GetContentSoundEvent(i.behavior)) ||
 			(sound.hearingRadius && !(Finite(*sound.hearingRadius) && *sound.hearingRadius >= 0 && *sound.hearingRadius <= 100000)) ||
 			!(Finite(sound.volume) && sound.volume >= 0 && sound.volume <= 1) ||
@@ -224,6 +229,8 @@ std::string EncodeContentDocument(const ContentDocument& doc)
 			w.Key("behavior");
 			w.Int(static_cast<int>(i.behavior));
 			vec("collisionOffset", i.collisionOffset);
+			vec("interactionBoxCenter", i.interactionBoxCenter);
+			vec("interactionBoxHalf", i.interactionBoxHalf);
 			vec("entryPoint", i.entryPoint);
 			vec("hidePoint", i.hidePoint);
 			vec("exitPoint", i.exitPoint);
@@ -243,6 +250,7 @@ std::string EncodeContentDocument(const ContentDocument& doc)
 			w.Key("hidingCamera"); w.StartArray(); for (float v : {i.hidingCameraHeight, i.hidingAimHeight, i.hidingCameraDistance, i.hidingCameraFov}) w.Double(v); w.EndArray();
 			w.Key("passageKind");
 			w.Int(i.passageKind);
+			boolean("passageFixedCamera",i.passageFixedCamera);vec("passageFixedPosition",i.passageFixedPosition);vec("passageFixedTarget",i.passageFixedTarget);number("passageFixedFov",i.passageFixedFov);
 			boolean("initiallyLocked", i.initiallyLocked);
 			boolean("breakable", i.breakable);
 		}

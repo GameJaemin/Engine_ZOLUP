@@ -63,7 +63,10 @@ public:
 	/** 엔진이 이번 프레임의 입력을 건넨다. 게임 코드에서 호출하지 않는다. */
 	void SetInput(const InputState& newInput) { input = newInput; }
 
-	/** 엔진이 이번 프레임에 입력을 건네지 않을 때 호출한다. 누르던 키마다 뗌 이벤트를 만들고 마우스 입력을 비운다. */
+	/**
+	 * 엔진이 이번 프레임에 입력을 건네지 않을 때 호출한다. 누르던 키마다 뗌 이벤트를 만들고 마우스 입력을 비운다.
+	 * 위젯이 가진 마우스 버튼과 hover도 끝낸다.
+	 */
 	void ReleaseInput();
 
 private:

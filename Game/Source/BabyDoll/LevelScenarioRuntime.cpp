@@ -2,6 +2,7 @@
 #define NOMINMAX
 #endif
 #include "BabyDollApplication.h"
+#include "PlayerUi.h"
 #include "Paths.h"
 #include <filesystem>
 #include "GameRig.h"
@@ -11,6 +12,7 @@
 #include "BabyDollOnline.h"
 #include "ContentSceneState.h"
 #include "ScenarioOverlapTriggers.h"
+#include "InteractionOverlaps.h"
 #include "CheckpointWriter.h"
 
 #include "HeartComponent.h"
@@ -147,6 +149,8 @@ void BabyDollApplication::ScenarioEvent(const std::string &event,
 }
 bool BabyDollApplication::InitializeScenario() {
   scenarioOverlaps.reset();
+  interactionOverlaps.reset();
+  interactionLatch = {};
   levelScenario = std::make_unique<LevelScenario>();
   auto &s = *levelScenario;
   s.Bind(contentScene->document);
@@ -195,11 +199,12 @@ bool BabyDollApplication::InitializeScenario() {
   config.patrolSpeed = s.Tune("patrol1", 170);
   config.chaseSpeed = s.Tune("chase1", 400);
   config.suspiciousSpeed = s.Tune("investigate1", config.chaseSpeed);
+  // Keep the map clearance: native traversal fails at 30cm (player) / 60cm (Stitch).
   config.monsterRadius = s.Tune("monsterRadius", 28);
-  // Keep a small clearance inside the source's 60cm visual footprint. Exact
-  // 30cm tangencies trap movement between the photo table and the rear wall.
   config.playerRadius = s.Tune("playerRadius", 28);
-  config.lureDuration = 10;
+  config.lureDuration = s.Tune("lureDuration",10);
+  orbit->SetFixedBlendSeconds(s.Tune("fixedCamBlendTime",.5f));
+  if(!stitchVisual->ConfigureOpening(s.Tune("tentacleOpenStartDistance",1500),s.Tune("tentacleOpenFullDistance",650),s.Tune("tentacleOpenSpeed",.9f),s.Tune("tentacleCloseSpeed",.55f))){Log::Write(LogLevel::Error,"LevelScenario","촉수 수치에서 열리기 시작 거리는 완전히 열리는 거리보다 커야 한다");return false;}
   config.lureDistance = s.Tune("lureSpeed", 50) * config.lureDuration;
   space.navigationCell = s.Tune("navigationCell", 20);
   if (std::string error; !ValidatePrototypeConfig(config, error)) {
@@ -210,6 +215,7 @@ bool BabyDollApplication::InitializeScenario() {
   exitGoalEnabled = false;
   hearing->SetV4Space(&space);
   for (auto &b : contentScene->gameplay) {
+    if(b.item.behavior==ContentBehavior::Lure){b.item.mechanismSeconds=b.item.role=="radio"?s.Tune("radioCrackleSeconds",3.2f)+s.Tune("radioDuration",10):config.lureDuration;b.item.mechanismRadius=s.Tune("lureRadius",4500);}
     if (b.door) {
       const bool open = b.item.triggerCondition == "열림";
       b.door->Restore({b.item.initiallyLocked && b.door->keyID != 0, open,
@@ -242,9 +248,9 @@ bool BabyDollApplication::InitializeScenario() {
     if ((b.door || b.table >= 0 || b.item.breakable) &&
         b.obstacle < space.obstacles.size())
       space.obstacles[b.obstacle].navigationDynamic = true;
-  config.cameraDistance = s.Tune("cameraDistance", 240);
-  config.runningCameraDistance = s.Tune("runningCameraDistance", 280);
-  config.cameraShoulder = s.Tune("cameraShoulder", 5);
+  config.cameraDistance = s.Tune("cameraDistance", 430);
+  config.runningCameraDistance = s.Tune("runningCameraDistance", 560);
+  config.cameraShoulder = s.Tune("cameraShoulder", 35);
   // The placed character's own camera (Player prefab) wins over GameRules.
   if (const auto *view = playerObject ? playerObject->GetComponent<ThirdPersonCameraComponent>() : nullptr)
     view->Apply(config);
@@ -268,6 +274,7 @@ bool BabyDollApplication::InitializeScenario() {
 
   if(genericContentMode){s.visible=monsterPlaced;s.scriptMonster=false;aiEnabled=monsterPlaced;brain->Reset(monsterStart);s.objective="주변을 살펴보세요";}
   else {aiEnabled = false;monsterPlaced = false;brain->Reset(s.Find("monster.1")->transform.position);s.visible = false;}
+  if (!InitializeScenarioStitches()) return false;
   scenarioOverlaps = std::make_unique<ScenarioOverlapTriggers>(*world);
   if (!scenarioOverlaps->Initialize(contentScene->document, player->GetPosition(),
                                      &contentScene->placedRoots)) {
@@ -275,6 +282,10 @@ bool BabyDollApplication::InitializeScenario() {
     return false;
   }
   ScenarioEvent("start");
+  interactionOverlaps = std::make_unique<InteractionOverlaps>(*world);
+  if (!interactionOverlaps->Initialize(contentScene->document, contentScene->runtimeRoots, scenarioOverlaps->PlayerProbe()))
+    return false;
+  interactionOverlaps->Synchronize(player->GetPosition());
   RefreshScenarioVisuals();
   checkpoint.scenarioState = s.Encode();
   return true;
@@ -553,7 +564,8 @@ Vector3 BabyDollApplication::FreeStrandedShutters(const Vector3 &monsterPosition
   auto &s = *levelScenario;
   Vector3 restart = monsterPosition;
   for (auto &[id, sh] : s.shutters) {
-    if (!sh.closed || sh.broken || (id == "doll.shutter" && s.Flag("confined")))
+    if (!sh.closed || sh.broken || (id == "doll.shutter" && s.Flag("confined")) ||
+        (id == "stairs.shutter" && s.chapter == 2))
       continue;
     sh.closed = false;
     sh.bash = 0;
@@ -758,12 +770,13 @@ bool BabyDollApplication::DropScenarioItem(bool activate) {
   for (auto &b : contentScene->gameplay) {
     if (!b.acquired || !inventory->Holds(b.item.keyID))
       continue;
+    if(b.item.behavior==ContentBehavior::Lure){b.item.mechanismSeconds=b.item.role=="radio"?levelScenario->Tune("radioCrackleSeconds",3.2f)+levelScenario->Tune("radioDuration",10):levelScenario->Tune("lureDuration",10);b.item.mechanismRadius=levelScenario->Tune("lureRadius",4500);}
     // On the floor in front of the player, where they face. A wall or a step
     // right ahead brings it closer; with no room it goes at the feet.
     const Vector3 feet = player->GetPosition();
     const Vector3 ahead = PrototypeMath::Direction(orbit->GetYaw());
     Vector3 spot = feet;
-    for (const float reach : {60.f, 45.f, 30.f}) {
+    for (const float reach : {config.playerRadius, 0.f}) {
       Vector3 p = feet + ahead * reach;
       const auto ground = space.GroundHeight(p, feet.y);
       p.y = ground.value_or(feet.y);
@@ -796,6 +809,7 @@ bool BabyDollApplication::DropScenarioItem(bool activate) {
 // Returns true when this tick is fully owned by a sequence or belt ride.
 bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   scenarioOverlaps->MovePlayer(player->GetPosition());
+  if(interactionOverlaps)interactionOverlaps->Synchronize(player->GetPosition());
   ScenarioPerformance::Scope profile("Scenario");
   auto &s = *levelScenario;
   s.time += dt;
@@ -1181,6 +1195,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         if (run.skipping)
           continue;
         s.cut = num(2, 2);
+        if (a(1) == "player.start" && playerUi && playerUi->transition > 0) { s.cut = playerUi->transitionDuration; }
         run.wait = s.cut;
         break;
       } else if (op == "spawn") {
@@ -1271,7 +1286,9 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         s.scriptMonster = false;
         s.visible = true;
         player->Teleport(point("b1.start"));
-        brain->Reset(point("monster.2"));
+        SelectScenarioStitch(2);
+        brain->Reset(monsterStart);
+        CloseStairShutter();
         if (auto placedRoute = PatrolRouteAuthoring::Find(*world, "b1.patrol"))
           brain->SetPatrolRoute(placedRoute->points, placedRoute->wait);
         else { // legacy maps: loose patrol2 points
@@ -1292,7 +1309,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         config.patrolSpeed = s.Tune("patrol2", 160);
         config.chaseSpeed = s.Tune("chase2", 320);
         s.objective =
-            "Inspect the cargo elevator, then take the descending belt";
+            "화물 엘리베이터를 확인하고 하행 벨트를 타자";
       } else if (op == "clear") {
         progress.stage = EscapeStage::Cleared;
         clearTime = gameTime;
@@ -1344,7 +1361,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       player->Teleport(point(up ? "b1.top" : "b1.landing"));
       s.stage = up ? 21 : 5;
       s.scriptMonster = false;
-      s.objective = up ? "Run to the powered cargo elevator"
+      s.objective = up ? "전원이 들어온 화물 엘리베이터로 달아나자"
                        : "Learn the security panel, then connect the power";
       s.saveRequested = !up;
     }
@@ -1457,6 +1474,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     }
     for (auto &[id, sh] : s.shutters)
       if (sh.closed && !sh.broken) {
+        if (const auto *door=s.Find(id); door && (!door->breakable || door->monsterCannotOpen)) continue;
         // Only the enclosing room's shutter or the alarm room's entrance
         // obstructs this alarm route. A neighbouring closed room is unrelated.
         if(const auto *door=s.Find(id);door&&(!door->ownerRoom.empty()||!door->triggerTarget.empty())) {
@@ -1512,6 +1530,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
             s.Tune("lureBreakDistance", 130)) {
       b->lureRemaining = 0;
       ScenarioBreak(l.id);
+      // Breaking the source is the arrival of an investigated sound.
+      auto arrived=brain->Capture();arrived.state=StitchState::Suspicious;arrived.action=StitchAction::Listening;arrived.actionTime=0;arrived.destination=brain->GetPosition();arrived.movement.InvalidatePath();brain->Restore(arrived);l.investigating=false;
       PlayReplicatedCue("pot_break", b->lurePosition); // no dedicated lure-break sound yet
       ScenarioEvent("signal", "lure.broken");
       continue;
@@ -1608,6 +1628,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     heart->OnDetected();
   StepCardDoorWait(dt);
   monsterPlaced = s.visible;
+  FilterScenarioPatrol();
   aiEnabled = s.visible && !s.scriptMonster && s.ride <= 0 &&
               s.monsterBelt < 0 && s.knockID.empty() && s.doorWaitID.empty() &&
               !s.Flag("alarm.driving");
@@ -1675,7 +1696,7 @@ void BabyDollApplication::RefreshScenarioVisuals() {
       continue;
     bool hide = item.role == "trigger" || item.role == "marker" ||
                 item.role == "patrol2" || item.role == "room" ||
-                item.role == "oneway" || s.Flag("broken:" + item.designID) ||
+                item.role == "oneway" || (s.Flag("broken:" + item.designID) && item.behavior!=ContentBehavior::Hiding) ||
                 (item.role == "endingArt" && !s.Flag("ending")) ||
                 (item.role == "headProp" && !s.Flag("head.severed"));
     if (item.role == "stateVisual" && !ScenarioCondition(item.triggerCondition)) hide = true;
@@ -1693,14 +1714,14 @@ void BabyDollApplication::RefreshScenarioVisuals() {
         inactive = (s.chapter == 1 ? visualY < -100 : visualY > -100) ||
                    s.Flag("ending");
       }
-      if (b->destroyed)
+      if (b->destroyed && b->table<0)
         hide = true;
       if ((item.role == "card1" || item.role == "card2") && b->acquired)
         hide = true;
       if (b->item.role == "shutter") {
         auto &sh = s.shutters[item.designID];
         if (sh.closed && !sh.broken) {
-          hide=true;
+          hide = s.Find("presentation.b1.shutter." + item.designID) != nullptr;
           b->door->Restore({true, false, 0});
           if (b->obstacle < space.obstacles.size())
             space.obstacles[b->obstacle].enabled = true;
@@ -1793,6 +1814,7 @@ void BabyDollApplication::PresentScenarioCamera() {
   else if (monsterObject)
     monsterObject->GetComponent<TransformComponent>()->SetScale({1, 1, 1});
   if (s.cut > 0 || (s.moving && s.moveID == "radio.target")) {
+    if (s.cameraID == "player.start" && playerUi) { return; }
     auto *item = s.Find(s.cameraID);
     if (item) {
       auto p = item->transform.position;
@@ -1811,8 +1833,15 @@ void BabyDollApplication::PresentScenarioCamera() {
       auto *b = ScenarioBinding(s.cameraID);
       const auto ignored =
           b ? std::optional<std::size_t>{b->obstacle} : std::nullopt;
-      const float distance =
+      float distance =
           space.CameraDistance(aim, ray / length, length, 12, ignored);
+      // The authored opening shot may meet a shelf on an art replacement map.
+      // Choose a clear nearby azimuth instead of pushing the lens into the doll.
+      if (s.cameraID == "player.start" && distance < 120) {
+        float best=distance; Vector3 safeRay=ray;
+        for(int n=0;n<8;++n){Vector3 candidate=PrototypeMath::Direction(playerStartYaw+n*45.f)*config.cameraDistance+Vector3{0,170,0};float len=candidate.Length();float clear=space.CameraDistance(aim,candidate/len,len,12,ignored);if(clear>best){best=clear;safeRay=candidate*(clear/len);}}
+        if(best>distance){Vector3 p=aim+safeRay,d=aim-p;t->SetPosition(p);t->SetRotation({std::atan2(-d.y,std::hypot(d.x,d.z))*57.2957795f,std::atan2(d.x,d.z)*57.2957795f,0});return;}
+      }
       if (distance > 20) {
         const Vector3 position = aim + ray * (distance / length),
                       delta = aim - position;

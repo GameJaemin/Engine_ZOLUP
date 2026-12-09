@@ -31,7 +31,7 @@ void BabyDollApplication::SaveCheckpoint(bool writeDisk)
 	// 온라인 판의 체크포인트는 두 PC 메모리에만 둔다. 각자의 로컬 저장을 덮어쓰지 않는다.
 	if(!writeDisk||online)return;
 	std::filesystem::path path;
-	if (checkpointWriter && Paths::GetAbsolutePath(CheckpointPath(),path) && checkpointWriter->Save(path,checkpoint)) { toast="Saving checkpoint..."; toastTime=2.0f; }
+	if (checkpointWriter && Paths::GetAbsolutePath(CheckpointPath(),path) && checkpointWriter->Save(path,checkpoint)) { toast="진행을 저장하는 중이다"; toastTime=2.0f; }
 	else { Log::Write(LogLevel::Error,"BabyDoll","Checkpoint is kept in memory; disk write failed"); }
 }
 

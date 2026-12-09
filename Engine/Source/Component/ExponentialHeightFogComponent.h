@@ -7,6 +7,7 @@ class RenderScene;
 
 /**
  * 장면에 높이에 따라 옅어지는 안개를 깐다. 한 World에서 켜진 첫 컴포넌트를 쓴다.
+ * 밀도의 기준 높이는 GameObject의 월드 Y 위치(cm)이며 X, Z 위치와 회전은 쓰지 않는다.
  */
 class ExponentialHeightFogComponent : public Component
 {
@@ -33,10 +34,6 @@ public:
 	float GetHeightFalloff() const { return heightFalloff; }
 	bool SetHeightFalloff(float newHeightFalloff);
 
-	/** 밀도의 기준이 되는 월드 Y 높이이며 단위는 cm다. 유한한 값만 받고, 아니면 바꾸지 않고 false를 반환한다. */
-	float GetBaseHeight() const { return baseHeight; }
-	bool SetBaseHeight(float newBaseHeight);
-
 	/** 카메라에서 이 거리(cm)까지는 안개가 없다. 유한한 0 이상만 받고, 아니면 바꾸지 않고 false를 반환한다. */
 	float GetStartDistance() const { return startDistance; }
 	bool SetStartDistance(float newStartDistance);
@@ -57,7 +54,6 @@ private:
 	// density와 heightFalloff는 Inspector에서 다루기 쉬운 크기로 저장한다. RenderScene이 cm당 값으로 바꿔 보낸다.
 	float density = 0.02f;
 	float heightFalloff = 0.2f;
-	float baseHeight = 0.0f;
 	float startDistance = 0.0f;
 	float cutoffDistance = 0.0f;
 	float maxOpacity = 1.0f;

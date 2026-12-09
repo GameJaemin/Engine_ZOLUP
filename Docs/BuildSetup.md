@@ -104,6 +104,8 @@ MSBuild가 자동으로 읽는 [Directory.Build.props](../Directory.Build.props)
 
 [Directory.Build.props](../Directory.Build.props)의 공통 C++ 컴파일 옵션 `/utf-8`은 Debug와 Release의 소스 및 실행 문자 집합을 UTF-8로 지정합니다. 프로젝트의 `CharacterSet=Unicode`는 Windows API의 문자 형식 선택에 사용되며 소스 파일 인코딩 설정과 별개입니다. Win32의 `W` 계열 API에 전달하는 wide 문자열은 계속 UTF-16을 사용합니다.
 
+같은 위치의 `/bigobj`는 obj 파일이 담을 수 있는 섹션 수 한도(기본 65,279개)를 늘립니다. 템플릿 인스턴스가 많은 소스가 이 한도를 넘으면 C1128 오류가 나기 때문에 공통으로 켭니다.
+
 ## C++ 병렬 컴파일
 
 `Debug|x64`는 MSVC의 `/MP` 옵션으로 여러 C++ 소스 파일을 병렬 컴파일합니다. 이 설정은 `SeonEngine.vcxproj`의 `MultiProcessorCompilation`에서 지정합니다.
