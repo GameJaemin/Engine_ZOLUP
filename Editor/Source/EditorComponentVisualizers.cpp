@@ -1,9 +1,9 @@
 #include "EditorComponentVisualizers.h"
 
+#include "CameraVisualizer.h"
 #include "ColliderVisualizer.h"
 #include "Component/AudioComponent.h"
 #include "Component/AudioListenerComponent.h"
-#include "Component/CameraComponent.h"
 #include "Component/ParticleSystemComponent.h"
 #include "ComponentVisualizer.h"
 #include "LightVisualizer.h"
@@ -17,14 +17,6 @@
 namespace
 {
 	// 아이콘 모양 함수의 center는 아이콘 중심의 ImGui 화면 좌표이며 y는 아래로 갈수록 커진다.
-
-	void DrawCameraIcon(ImDrawList& drawList, const ImVec2& center, ImU32 color)
-	{
-		const float x = center.x;
-		const float y = center.y;
-		drawList.AddRectFilled(ImVec2{ x - 7.0f, y - 4.0f }, ImVec2{ x + 2.0f, y + 4.0f }, color, 1.0f);
-		drawList.AddQuadFilled(ImVec2{ x + 2.0f, y - 2.0f }, ImVec2{ x + 7.0f, y - 4.0f }, ImVec2{ x + 7.0f, y + 4.0f }, ImVec2{ x + 2.0f, y + 2.0f }, color);
-	}
 
 	/** 헤드폰 모양: 머리띠 반원과 양쪽 귀덮개. pi부터 2 * pi까지가 화면 위쪽 반원이다. */
 	void DrawAudioListenerIcon(ImDrawList& drawList, const ImVec2& center, ImU32 color)
@@ -61,7 +53,7 @@ namespace
 bool RegisterEditorComponentVisualizers(ComponentVisualizerRegistry& registry)
 {
 	// 한 객체에 여러 개가 붙으면 먼저 등록한 아이콘이 보이므로 이 순서가 아이콘 우선순위다. 선 표시의 Show 팝업 순서도 이 순서를 따른다.
-	if (!registry.Register<CameraComponent>({ .drawIcon = DrawCameraIcon })) { return false; }
+	if (!RegisterCameraVisualizer(registry)) { return false; }
 	if (!RegisterLightVisualizers(registry)) { return false; }
 	if (!registry.Register<AudioListenerComponent>({ .drawIcon = DrawAudioListenerIcon })) { return false; }
 	if (!registry.Register<AudioComponent>({ .drawIcon = DrawAudioIcon })) { return false; }

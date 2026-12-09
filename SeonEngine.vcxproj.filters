@@ -136,6 +136,9 @@
     <ClCompile Include="Editor\Source\LightVisualizer.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
+    <ClCompile Include="Editor\Source\CameraVisualizer.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
     <ClCompile Include="Editor\Source\GizmoDrawing.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
@@ -583,6 +586,9 @@
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\LightVisualizer.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\CameraVisualizer.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\GizmoDrawing.h">

@@ -33,6 +33,7 @@
     <ClCompile Include="Editor\Source\SelectionHighlight.cpp" />
     <ClCompile Include="Editor\Source\SelectionBounds.cpp" />
     <ClCompile Include="Editor\Source\LightVisualizer.cpp" />
+    <ClCompile Include="Editor\Source\CameraVisualizer.cpp" />
     <ClCompile Include="Editor\Source\GizmoDrawing.cpp" />
     <ClCompile Include="Editor\Source\ColliderVisualizer.cpp" />
     <ClCompile Include="Editor\Source\ComponentVisualizer.cpp" />
@@ -244,6 +245,7 @@
     <ClInclude Include="Editor\Source\SelectionHighlight.h" />
     <ClInclude Include="Editor\Source\SelectionBounds.h" />
     <ClInclude Include="Editor\Source\LightVisualizer.h" />
+    <ClInclude Include="Editor\Source\CameraVisualizer.h" />
     <ClInclude Include="Editor\Source\GizmoDrawing.h" />
     <ClInclude Include="Editor\Source\ColliderVisualizer.h" />
     <ClInclude Include="Editor\Source\ComponentVisualizer.h" />

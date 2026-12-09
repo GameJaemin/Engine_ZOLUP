@@ -599,6 +599,17 @@ void EditorApplication::OnGui()
 		worldSession->DuplicateSelectedGameObjects(selection);
 	}
 
+	// Play 중 게임 창에 초점이 있으면 QWER은 게임 입력이므로 모드를 바꾸지 않는다.
+	const bool isGameViewFocused = worldSession->GetPlayState() != EditorPlayState::Editing
+		&& viewportSlots[playViewportIndex].viewport->IsPanelFocused();
+	if (canEditSelection && !isGameViewFocused)
+	{
+		if (ImGui::Shortcut(ImGuiKey_Q, ImGuiInputFlags_RouteGlobal)) { gizmoSettings.mode = ViewportGizmoMode::Select; }
+		if (ImGui::Shortcut(ImGuiKey_W, ImGuiInputFlags_RouteGlobal)) { gizmoSettings.mode = ViewportGizmoMode::Move; }
+		if (ImGui::Shortcut(ImGuiKey_E, ImGuiInputFlags_RouteGlobal)) { gizmoSettings.mode = ViewportGizmoMode::Rotate; }
+		if (ImGui::Shortcut(ImGuiKey_R, ImGuiInputFlags_RouteGlobal)) { gizmoSettings.mode = ViewportGizmoMode::Scale; }
+	}
+
 	// 창마다 기즈모 편집, 프리팹 드롭, 클릭과 사각형 선택을 그 창의 카메라로 처리한다.
 	for (int i = 0; i < MaxViewportCount; ++i)
 	{
