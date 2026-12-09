@@ -2,6 +2,7 @@
 #define NOMINMAX
 #endif
 #include "BabyDollApplication.h"
+#include "ScenarioStitchActors.h"
 #include "PlayerUi.h"
 #include <cmath>
 #include "GameRig.h"
@@ -587,7 +588,7 @@ void BabyDollApplication::PresentPlayerCharacter(float deltaTime, float speed)
 	updateCarryAnchor();
 }
 
-bool BabyDollApplication::BuildMonster()
+bool BabyDollApplication::BuildMonster(std::string_view role)
 {
 	monsterModel = AssetManager::Get().LoadModel(stitchCharacter.IsCustom() ? stitchCharacter.modelPath : "Game/Content/BabyDoll/Scissorman/Scissorman.gltf");
 	if (!monsterModel) { return false; }
@@ -595,7 +596,7 @@ bool BabyDollApplication::BuildMonster()
 	// Stitch and its lights are placed in the map (GameRigComponent). They are
 	// built here only when a map has not placed them yet; authored values win.
 	bool created = false, attached = false;
-	monsterObject = GameRig::FindOrCreate(*world, "stitch", "SCISSORMAN", created);
+	monsterObject = GameRig::FindOrCreate(*world, role, "SCISSORMAN", created);
 	if (!monsterObject) { return false; }
 	brain = Attach<StitchBrainComponent>(*monsterObject);
 	GameObject* frontLight = GameRig::FindOrCreate(*world, "stitchFrontLight", "Stitch red front light", created);
@@ -872,6 +873,7 @@ void BabyDollApplication::SetCaptured(bool newCaptured)
 
 void BabyDollApplication::ResetRun(bool clearSaved)
 {
+	SelectScenarioStitch(1);
 	audio.Reset();
 	audioObstructionTimer = 0.0f;
 	monsterAudioOccluded = false;
@@ -969,6 +971,10 @@ void BabyDollApplication::ApplyProgressVisuals()
 
 void BabyDollApplication::RestoreCheckpoint()
 {
+	if (levelScenario && !checkpoint.scenarioState.empty()) {
+		LevelScenario saved = *levelScenario;
+		if (saved.Decode(checkpoint.scenarioState)) SelectScenarioStitch(saved.chapter);
+	}
 	audio.Reset();
 	audioObstructionTimer = 0.0f;
 	monsterAudioOccluded = false;
@@ -1916,6 +1922,7 @@ std::optional<SceneRenderRequest> BabyDollApplication::GetRenderRequest()
 
 void BabyDollApplication::OnShutdown() noexcept
 {
+	scenarioStitches.reset();
 	scenarioOverlaps.reset();
 	interactionOverlaps.reset();
 	ReleaseScenarioUi();

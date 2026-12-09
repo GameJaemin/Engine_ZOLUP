@@ -68,6 +68,7 @@ struct OnlineEvent;
 namespace ScenarioPresentation { struct Goal; }
 
 struct BabyDollV4;
+struct ScenarioStitchActors;
 
 struct ContentGameplaySnapshot
 {
@@ -182,7 +183,12 @@ private:
 	std::vector<SoundLoop> soundLoops;
 	GameObject* Box(const std::string& name, const Vector3& center, const Vector3& size, const Vector3& color, GameObject* parent = nullptr, bool collides = true);
 	bool BuildRoom();
-	bool BuildMonster();
+	bool BuildMonster(std::string_view role = "stitch");
+	bool InitializeScenarioStitches();
+	void SelectScenarioStitch(int chapter);
+	void FilterScenarioPatrol();
+	void CloseStairShutter();
+	std::unique_ptr<ScenarioStitchActors> scenarioStitches;
 	bool LoadCharacterContent();
 	bool BuildPlayerCharacter();
 	void ApplyPlayerStartCharacter(const ContentItem& start);

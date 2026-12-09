@@ -23,7 +23,7 @@ int wmain(int argc, wchar_t* argv[])
 	bool resaveOnly=false;
 	int prefabize=0;
 	bool playerCharacterCapture=false;
-	bool scenarioB1Review=false,scenarioGuide=false,scenarioReview=false,scenarioTest=false,scenarioNetTest=false,scenarioFlow=false,scenarioFirstFloor=false,scenarioEditTest=false;
+	bool scenarioB1Review=false,scenarioGuide=false,scenarioReview=false,scenarioTest=false,scenarioNetTest=false,scenarioFlow=false,scenarioFirstFloor=false,scenarioEditTest=false,scenarioFloorsOnly=false;
 	bool testPrototype = false, testPrototypeNet = false;
 	bool runEditor = false;
 	bool startFullscreen = true, windowTest=false;
@@ -72,6 +72,7 @@ int wmain(int argc, wchar_t* argv[])
 		if(argument==L"--level-scenario-guide-test")scenarioGuide=true;
 		if(argument==L"--level-scenario-rules-test") return GameLaunch::RunScenarioRules();
 		if(argument==L"--level-scenario-test")scenarioTest=true;
+		if(argument==L"--level-scenario-floor-test"){scenarioTest=true;scenarioFloorsOnly=true;}
 		if(argument==L"--uiux-v5-test")widgetCaptureTest=true;
 		if(argument==L"--level-scenario-flow-test")scenarioFlow=true;
 		if(argument==L"--level-scenario-1f-test"){scenarioFlow=true;scenarioFirstFloor=true;}
@@ -155,7 +156,7 @@ int wmain(int argc, wchar_t* argv[])
 	if(scenarioEditTest){try{return GameLaunch::RunScenarioEdit(engine);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(scenarioFlow){try{return GameLaunch::RunScenarioFlow(engine, scenarioFirstFloor, scenarioArtSwap);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(scenarioNetTest){onlineLaunch.autoTest=true;onlineLaunch.v4Scenario=false;try{return GameLaunch::RunPrototypeMap(engine, onlineLaunch, true);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
-	if(scenarioTest){try{return GameLaunch::RunScenario(engine);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
+	if(scenarioTest){try{return GameLaunch::RunScenario(engine,scenarioFloorsOnly);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if (testPrototypeNet)
 	{
 		onlineLaunch.autoTest = true; onlineLaunch.v4Scenario = !onlineLaunch.expectReject;

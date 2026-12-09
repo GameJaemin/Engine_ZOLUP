@@ -3461,7 +3461,7 @@
 			"name": "Stitch spawn",
 			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
 			"transform": {
-				"position": [1280.0, -1280.0, 300.0],
+				"position": [650.0, -1280.0, -320.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -25048,5 +25048,160 @@
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			}
-		}]
+		},
+{
+	"id": "2dfc8559-fb5b-42b9-a4ee-5e9f710274ba",
+	"name": "스티치 · 지하",
+	"folder": "Actors",
+	"prefab": "Game/Content/Prefabs/Characters/Stitch.prefab.json",
+	"transform": {
+		"position": [
+			650,
+			-1280,
+			-320
+		],
+		"rotation": [
+			0,
+			0,
+			0,
+			1
+		],
+		"scale": [
+			0.00001,
+			0.00001,
+			0.00001
+		]
+	},
+	"overrides": [
+		{
+			"target": "d0071de8-8266-429d-b711-dac3fb89fa2f",
+			"targetName": "Stitch",
+			"component": "GameRigComponent",
+			"field": "role",
+			"value": "stitchBasement"
+		}
+	]
+},
+{
+	"id": "c5bdedc9-65b7-4cd2-b49d-b587b9d37345",
+	"name": "지하 계단 방화 셔터",
+	"folder": "B1 Navigation",
+	"prefab": "Game/Content/Prefabs/Kit/Shutter.prefab.json",
+	"transform": {
+		"position": [
+			450,
+			-640,
+			-1450
+		],
+		"rotation": [
+			0,
+			0,
+			0,
+			1
+		],
+		"scale": [
+			1,
+			1,
+			1
+		]
+	},
+	"overrides": [
+		{
+			"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+			"targetName": "Shutter · 기능",
+			"component": "ShutterContentComponent",
+			"field": "designID",
+			"value": "stairs.shutter"
+		},
+		{
+			"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+			"targetName": "Shutter · 기능",
+			"component": "ShutterContentComponent",
+			"field": "identityOwner",
+			"value": "26bf9d08-87ec-ceac-9eb3-e6e4ac70b236"
+		},
+		{
+			"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+			"targetName": "Shutter · 기능",
+			"component": "ShutterContentComponent",
+			"field": "triggerCondition",
+			"value": "열림"
+		},
+		{
+			"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+			"targetName": "Shutter · 기능",
+			"component": "ShutterContentComponent",
+			"field": "initiallyLocked",
+			"value": false
+		},
+		{
+			"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+			"targetName": "Shutter · 기능",
+			"component": "ShutterContentComponent",
+			"field": "breakable",
+			"value": false
+		},
+		{
+			"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+			"targetName": "Shutter · 기능",
+			"component": "ShutterContentComponent",
+			"field": "monsterCannotOpen",
+			"value": true
+		},
+		{
+			"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+			"targetName": "Shutter · 기능",
+			"component": "ShutterContentComponent",
+			"field": "requiredKeyID",
+			"value": 0
+		},
+		{
+			"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+			"targetName": "Shutter · 기능",
+			"component": "ShutterContentComponent",
+			"field": "halfExtents",
+			"value": [
+				150,
+				150,
+				15
+			]
+		},
+		{
+			"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+			"targetName": "Shutter · 기능",
+			"component": "ShutterContentComponent",
+			"field": "openOffset",
+			"value": [
+				0,
+				300,
+				0
+			]
+		},
+		{
+			"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+			"targetName": "Shutter · 기능",
+			"component": "ShutterContentComponent",
+			"field": "triggerTarget",
+			"value": "L2:vuswt3yelzj5x"
+		},
+		{
+			"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+			"targetName": "Shutter · 기능",
+			"component": "ShutterContentComponent",
+			"field": "ownerRoom",
+			"value": "L2:vuswt3yelzj5x"
+		},
+		{
+			"target": "f035795f-6185-4f72-bc4d-ea021c5173a5",
+			"targetName": "Art B1 readable prototype (replaceable)",
+			"component": "TransformComponent",
+			"field": "scale",
+			"value": [
+				3,
+				3,
+				0.3
+			]
+		}
+	]
+}]
 }

@@ -40,7 +40,7 @@ int RunScenarioEdit(Engine& engine);
 int RunScenarioFlow(Engine& engine, bool firstFloor, bool artSwap);
 int RunPrototypeMap(Engine& engine);
 int RunPrototypeMap(Engine& engine, const BabyDollOnlineLaunch& launch, bool scenario = false);
-int RunScenario(Engine& engine);
+int RunScenario(Engine& engine, bool floorsOnly = false);
 int RunWalkModeTests(Engine& engine);
 int RunEditorPlayTests(Engine& engine);
 int RunWalk(Engine& engine, const std::string& path, bool test, bool capture);

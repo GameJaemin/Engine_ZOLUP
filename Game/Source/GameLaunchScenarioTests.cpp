@@ -12,9 +12,10 @@ int RunScenarioRules()
 {
 	return LevelScenarioTests::Rules();
 }
-int RunScenario(Engine& engine)
+int RunScenario(Engine& engine, bool floorsOnly)
 {
 	LevelScenarioTests app;
+	app.floorsOnly = floorsOnly;
 	try { return engine.Run(app); }
 	catch (...) { app.OnShutdown(); throw; }
 }

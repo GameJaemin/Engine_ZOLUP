@@ -5,6 +5,8 @@
 #include "InteractionVolumeTests.h"
 #include "InteractionVolumes.h"
 #include "V5ItemTests.h"
+#include "ScenarioStitchActors.h"
+#include "GameRig.h"
 #include "Engine.h"
 #include "CheckpointIO.h"
 
@@ -18,6 +20,19 @@ auto LevelScenarioTests::Check(bool ok, const char *label) -> void {
 auto LevelScenarioTests::Rules() -> int {
     RunInteractionVolumeTests();
     V5ItemTests::Rules();
+    {
+      GameplaySpace route;
+      route.baseGroundEnabled=false;
+      route.halfWidth=600; route.halfDepth=300; route.navigationCell=20;
+      route.groundPatches={{{-600,0,-300},{600,0,300},0,0,0}};
+      route.obstacles={{{-10,0,-300},{10,400,300},true,false,0,true,true}};
+      const std::vector<Vector3> points{{-400,0,0},{400,0,0},{-200,640,0}};
+      auto filtered=ReachableScenarioPatrol(route,{-200,0,0},points,28);
+      Check(filtered.size()==1 && filtered[0].x<0,"patrol excludes points beyond a never-opened card door and on other floors");
+      route.obstacles[0].enabled=false;
+      Check(ReachableScenarioPatrol(route,{-200,0,0},points,28).size()==2,
+            "first card unlock makes the connected patrol points eligible again");
+    }
     {
       // Prototype.json values are edited in the map's GameRulesComponent.
       PrototypeConfig json;
@@ -376,6 +391,12 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
       throw std::runtime_error("Scenario Play initialization failed");
     auto &a = *c->GetSession();
     auto &s = *a.levelScenario;
+    if (floorsOnly) {
+      CheckFloors(a);
+      done=true;
+      engine->RequestExit();
+      return;
+    }
     if (captureFrame == 0) {
       // Starting Play queues the start event. Run it before checking the
       // intro camera, as the start button does in an interactive session.
@@ -1397,6 +1418,8 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
             "after the second roar the confinement sequence ends");
     }
 
+    auto *firstFloorBrain=a.brain;
+    const auto actorsBeforeDescent=a.world->GetGameObjects().size();
     a.UseScenarioInteraction(*a.ScenarioBinding("stairs.door"));
     Check(s.Flag("stairs.unlocked") && !s.Flag("card1"),
           "stair reader consumes temporary card once");
@@ -1404,6 +1427,30 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
     tick(2.5f);
     Check(s.chapter == 2 && s.stage == 1,
           "1F stairs transition to B1F upper corridor");
+    Check(a.brain!=firstFloorBrain && a.monsterObject==GameRig::Find(*a.world,"stitchBasement") &&
+          firstFloorBrain->GetPosition().y>-100 &&
+          GameRig::Find(*a.world,"stitch")->GetComponent<TransformComponent>()->GetScale().x<.001f,
+          "descent activates the preplaced basement Stitch and leaves 1F Stitch behind");
+    Check(a.world->GetGameObjects().size()==actorsBeforeDescent,
+          "floor transition never spawns gameplay actors");
+    auto *barrier=a.ScenarioBinding("stairs.shutter");
+    if(barrier)std::printf("  stair shutter closed=%d door=%d passable=%d obstacle=%zu/%zu enabled=%d role=%s\n",s.shutters["stairs.shutter"].closed,int(barrier->door!=nullptr),barrier->door?int(barrier->door->IsPassable()):-1,barrier->obstacle,a.space.obstacles.size(),barrier->obstacle<a.space.obstacles.size()?int(a.space.obstacles[barrier->obstacle].enabled):-1,barrier->item.role.c_str());
+    Check(barrier && s.shutters["stairs.shutter"].closed && barrier->door &&
+          !barrier->door->IsPassable() && a.space.obstacles[barrier->obstacle].enabled,
+          "stair fire shutter closes and blocks the return path");
+    a.FilterScenarioPatrol();
+    const auto basementRoute=a.brain->GetPatrolRoute(-1280);
+    std::printf("  basement start %.0f %.0f %.0f, reachable patrol points %zu\n",a.brain->GetPosition().x,a.brain->GetPosition().y,a.brain->GetPosition().z,basementRoute.size());
+    Check(basementRoute.size()>=2,"basement Stitch starts on a connected patrol route outside the locked room");
+    {
+      StitchBrainComponent patrol;
+      patrol.Reset(a.brain->GetPosition()); patrol.SetPatrolRoute(basementRoute,0.f);
+      StitchObservation silent; silent.playerPosition={0,0,0}; silent.playerFloor=a.config.FloorAt(0);silent.catchBlocked=true;
+      const auto start=patrol.GetPosition();
+      for(int n=0;n<1800;++n)patrol.Step(silent,1.f/120,a.config,a.space);
+      Check(std::abs(patrol.GetPosition().y-start.y)<1 && (patrol.GetPosition()-start).Length()>a.config.monsterRadius*2,
+            "basement Stitch actually walks his own floor instead of standing trapped or following upstairs");
+    }
     Check(!visibleMesh("toilet.m") && visibleMesh("L2:connector"),
           "chapter change detaches 1F meshes and restores B1F art");
     a.UseScenarioInteraction(*a.ScenarioBinding("belt.top"));

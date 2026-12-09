@@ -275,6 +275,7 @@ bool BabyDollApplication::InitializeScenario() {
 
   if(genericContentMode){s.visible=monsterPlaced;s.scriptMonster=false;aiEnabled=monsterPlaced;brain->Reset(monsterStart);s.objective="주변을 살펴보세요";}
   else {aiEnabled = false;monsterPlaced = false;brain->Reset(s.Find("monster.1")->transform.position);s.visible = false;}
+  if (!InitializeScenarioStitches()) return false;
   scenarioOverlaps = std::make_unique<ScenarioOverlapTriggers>(*world);
   if (!scenarioOverlaps->Initialize(contentScene->document, player->GetPosition(),
                                      &contentScene->placedRoots)) {
@@ -564,7 +565,8 @@ Vector3 BabyDollApplication::FreeStrandedShutters(const Vector3 &monsterPosition
   auto &s = *levelScenario;
   Vector3 restart = monsterPosition;
   for (auto &[id, sh] : s.shutters) {
-    if (!sh.closed || sh.broken || (id == "doll.shutter" && s.Flag("confined")))
+    if (!sh.closed || sh.broken || (id == "doll.shutter" && s.Flag("confined")) ||
+        (id == "stairs.shutter" && s.chapter == 2))
       continue;
     sh.closed = false;
     sh.bash = 0;
@@ -1285,7 +1287,9 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         s.scriptMonster = false;
         s.visible = true;
         player->Teleport(point("b1.start"));
-        brain->Reset(point("monster.2"));
+        SelectScenarioStitch(2);
+        brain->Reset(monsterStart);
+        CloseStairShutter();
         if (auto placedRoute = PatrolRouteAuthoring::Find(*world, "b1.patrol"))
           brain->SetPatrolRoute(placedRoute->points, placedRoute->wait);
         else { // legacy maps: loose patrol2 points
@@ -1471,6 +1475,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     }
     for (auto &[id, sh] : s.shutters)
       if (sh.closed && !sh.broken) {
+        if (const auto *door=s.Find(id); door && (!door->breakable || door->monsterCannotOpen)) continue;
         // Only the enclosing room's shutter or the alarm room's entrance
         // obstructs this alarm route. A neighbouring closed room is unrelated.
         if(const auto *door=s.Find(id);door&&(!door->ownerRoom.empty()||!door->triggerTarget.empty())) {
@@ -1624,6 +1629,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     heart->OnDetected();
   StepCardDoorWait(dt);
   monsterPlaced = s.visible;
+  FilterScenarioPatrol();
   aiEnabled = s.visible && !s.scriptMonster && s.ride <= 0 &&
               s.monsterBelt < 0 && s.knockID.empty() && s.doorWaitID.empty() &&
               !s.Flag("alarm.driving");
@@ -1716,7 +1722,7 @@ void BabyDollApplication::RefreshScenarioVisuals() {
       if (b->item.role == "shutter") {
         auto &sh = s.shutters[item.designID];
         if (sh.closed && !sh.broken) {
-          hide=true;
+          hide = s.Find("presentation.b1.shutter." + item.designID) != nullptr;
           b->door->Restore({true, false, 0});
           if (b->obstacle < space.obstacles.size())
             space.obstacles[b->obstacle].enabled = true;

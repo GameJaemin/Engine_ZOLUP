@@ -112,6 +112,7 @@ bool BabyDollApplication::ApplyScenarioOnline(
   // No world mutation until all fields and authored identities have passed
   // validation.
   *levelScenario = std::move(state);
+  SelectScenarioStitch(levelScenario->chapter);
   progress = live.progress;
   inventory->Restore(live.hands);
   RestoreContentGameplay(live.gameplay);

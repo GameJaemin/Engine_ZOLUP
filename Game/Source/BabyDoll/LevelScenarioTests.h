@@ -18,6 +18,8 @@ struct LevelScenarioTests final : IApplication {
   std::unique_ptr<EditorWorldSession> editor;
   TextureRenderTarget2D target;
   bool done = false;
+  bool floorsOnly = false;
+  void CheckFloors(BabyDollApplication& app);
   int captureFrame = 0;
   bool imageWritten = false;
   bool UsesGui() const noexcept override { return true; }
