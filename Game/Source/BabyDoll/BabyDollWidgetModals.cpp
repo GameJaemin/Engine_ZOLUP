@@ -38,11 +38,11 @@ void BabyDollApplication::UpdateWidgetModals(const InputState &input,
              {map ? 72.f : 408.f, map ? 56.f : 210.f});
   h.root.Set(h.hint,
              m.mode == "generator"
-                 ? "마우스로 공을 따라가기 · T 타이밍 맞추기 · Esc 닫기"
+                 ? (soloControls ? "마우스로 공을 따라가기 · 오른쪽 버튼 타이밍 맞추기 · Esc 닫기" : "마우스로 공을 따라가기 · T 타이밍 맞추기 · Esc 닫기")
              : m.mode == "convpanel"
-                 ? "선을 따라 색 확인 · S 파랑 / . 분홍 · Esc 닫기"
-             : m.mode == "secpanel" ? "T 셔터 조작 · ← → 층 선택 · Esc 닫기"
-                                    : "← → 층 선택 · T 또는 Esc 닫기",
+                 ? (soloControls ? "선을 따라 색 확인 · S 파랑 / D 분홍 · Esc 닫기" : "선을 따라 색 확인 · S 파랑 / . 분홍 · Esc 닫기")
+             : m.mode == "secpanel" ? (soloControls ? "오른쪽 버튼 셔터 조작 · ← → 층 선택 · Esc 닫기" : "T 셔터 조작 · ← → 층 선택 · Esc 닫기")
+                                    : (soloControls ? "← → 층 선택 · 오른쪽 버튼 또는 Esc 닫기" : "← → 층 선택 · T 또는 Esc 닫기"),
              {960, 970}, {}, {.5f, 1}, 1, Common);
   const auto *vp = HudViewport();
   if (auto p = input.GetMousePosition()) {
@@ -67,7 +67,7 @@ void BabyDollApplication::UpdateWidgetModals(const InputState &input,
         if (e.key == Key::Right)
           h.floor =
               (std::min)(int(config.floorHeights.size()) - 1, h.floor + 1);
-        if (m.mode == "secpanel" && (e.key == Key::T || e.key == Key::Enter)) {
+        if (m.mode == "secpanel" && (e.key == PrototypeInputAdapter::GetUseKey(soloControls) || e.key == Key::Enter)) {
           std::string id = item->monitoredShutter.empty()
                                ? (!s.Flag("control.secured") && !s.Flag("power")
                                       ? "L2:k32b7y9emqtde"

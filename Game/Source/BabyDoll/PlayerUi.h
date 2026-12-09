@@ -4,6 +4,7 @@
 #include "PlayerGameHud.h"
 #include "PlayerModalHud.h"
 #include <array>
+#include <string>
 struct PlayerUi {
   PlayerUi();
   PlayerGameHud game;
@@ -17,6 +18,8 @@ struct PlayerUi {
   int screen = 0, selected = 0, context = -1;
   float volume = 1, sensitivity = .1f;
   bool disableAssist = false, loaded = false;
+  bool soloControls = false, soloWasd = false;
+  std::string settingsPath = "Game/Saved/BabyDoll/Settings.json";
   float transition = 0, transitionDuration = 1.8f;
   Transform transitionFrom;
   float fromFov = 80;

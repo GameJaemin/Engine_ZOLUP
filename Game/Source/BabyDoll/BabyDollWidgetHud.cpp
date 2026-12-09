@@ -82,12 +82,14 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
     previous = q;
   }
   const int next = player->GetNextFoot();
+  const bool wasd = soloControls && freeMove && !OnlineActive();
+  h.root.Set(h.movement, "WASD 이동 · Shift 달리기", {0, -100}, {.5f, 1}, {.5f, .5f}, wasd ? 1.f : 0.f);
   for (int i = 0; i < 2; ++i) {
     Key key = i == 0         ? inputAdapter.leftFoot
               : soloControls ? Key::D
                              : inputAdapter.rightFoot;
     h.root.Set(h.feet[i], KeyImage(key), {-68.f + i * 80, -100}, {56, 56},
-               {.5f, 1}, (next < 0 || next == i) ? 1.f : .18f,
+               {.5f, 1}, wasd ? 0.f : (next < 0 || next == i) ? 1.f : .18f,
                i == 0 ? P1 : P2);
   }
   for (int i = 0; i < 2; ++i)

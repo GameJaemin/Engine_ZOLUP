@@ -26,15 +26,15 @@ public:
 	static constexpr Key SoloUseKey = Key::MouseRight;
 	static constexpr Key GetUseKey(bool solo) { return solo ? SoloUseKey : UseKey; }
 
-	PrototypeInputFrame Read(const InputState& input, bool solo = false) const
+	PrototypeInputFrame Read(const InputState& input, bool solo = false, bool wasd = false) const
 	{
 		PrototypeInputFrame frame;
 		const Key useKey = GetUseKey(solo);
 		for (const KeyEvent& event : input.GetFrameEvents())
 		{
 			if (event.type != KeyEventType::Pressed) { continue; }
-			if (event.key == leftFoot) { frame.command.feet.push_back(0); }
-			if (event.key == (solo ? Key::D : rightFoot)) { frame.command.feet.push_back(1); }
+			if (!(solo && wasd) && event.key == leftFoot) { frame.command.feet.push_back(0); }
+			if (!(solo && wasd) && event.key == (solo ? Key::D : rightFoot)) { frame.command.feet.push_back(1); }
 			if (event.key == useKey) { frame.command.interact = true; }
 			if (event.key == Key::Space) { frame.command.pulse = true; frame.command.skip = true; }
 			if (event.key == Key::Enter) { frame.command.skip = true; }

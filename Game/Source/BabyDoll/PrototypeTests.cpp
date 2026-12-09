@@ -36,6 +36,15 @@ auto PrototypeTests::Run() -> int {
 		InputState soloInput;
 		soloInput.PressKey(Key::D);
 		check(adapter.Read(soloInput).command.feet.empty() && adapter.Read(soloInput, true).command.feet == std::vector<int>{ 1 }, "D is only a right foot in the explicit solo profile");
+		InputState wasdInput;wasdInput.PressKey(Key::S);wasdInput.PressKey(Key::D);wasdInput.PressKey(Key::Shift);wasdInput.PressKey(Key::MouseRight);
+		const auto wasd=adapter.Read(wasdInput,true,true);
+		check(wasd.command.feet.empty() && wasd.command.forward==-1 && wasd.command.right==1 && wasd.command.run,
+		      "solo WASD reads directional movement without generating foot mistakes");
+		check(wasd.command.interact && wasd.command.interactHeld,"both solo layouts use right mouse interaction and hiding");
+		check(adapter.Read(wasdInput,true,false).command.feet==std::vector<int>({0,1}),"solo S/D keeps alternating foot events");
+		PlayerMoveComponent wasdPlayer;wasdPlayer.Reset({});GameplaySpace wasdSpace;
+		for(int n=0;n<60;++n)wasdPlayer.Step(wasd.command,0,1.f/120,config,wasdSpace,true);
+		check(wasdPlayer.GetPosition().x>0 && wasdPlayer.GetPosition().z<0 && !wasdPlayer.HasMistake(),"WASD actually moves diagonally without stumble");
 		GameplaySpace space;
 		PlayerMoveComponent player;
 		player.Reset({});

@@ -1751,7 +1751,7 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 		SetCaptured(true);
 	}
 	if (dropPropsRequested) { physicsProps.Reset(*world); physicsProps.SyncSpace(*world, space); dropPropsRequested = false; }
-	PrototypeInputFrame frame = inputAdapter.Read(input, soloControls && !OnlineActive());
+	PrototypeInputFrame frame = inputAdapter.Read(input, soloControls && !OnlineActive(), soloControls && freeMove && (!levelScenario || levelScenario->readID.empty()));
 	const bool widgetMenuConsumed = HandleWidgetMenu(input, elapsed);
 	if (widgetMenuConsumed) { frame.command = {}; frame.togglePause = false; }
 	if (respawnWaiting) { for (const auto& event : input.GetFrameEvents()) { if (event.type == KeyEventType::Pressed) { frame.command.skip = true; frame.togglePause = false; break; } } }

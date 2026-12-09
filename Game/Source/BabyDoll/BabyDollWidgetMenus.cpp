@@ -62,10 +62,19 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     playerUi = std::make_unique<PlayerUi>();
     playerUi->sensitivity = config.mouseSensitivity;
     playerUi->Load();
+    // Editor/test sessions keep their explicit input profile on initialization.
+    if (contentScene && contentScene->testing) {
+      playerUi->soloControls = soloControls;
+      playerUi->soloWasd = freeMove;
+    }
   }
-  if (OnlineActive())
+  if (OnlineActive()) {
+    soloControls = freeMove = false;
     return false;
+  }
   auto &ui = *playerUi;
+  soloControls = ui.soloControls;
+  freeMove = soloControls && ui.soloWasd;
   config.mouseSensitivity = ui.sensitivity;
   gameAudio.SetMasterVolume(ui.volume);
   if (v4)
@@ -84,7 +93,7 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     ui.screen = ui.selected = 0;
   }
   const auto rows = MenuRows(fresh, clear, HasSavedRun());
-  const int count = ui.screen == 1 ? 3 : ui.screen == 2 ? 1 : int(rows.size());
+  const int count = ui.screen == 1 ? 5 : ui.screen == 2 ? 1 : int(rows.size());
   for (const auto &e : input.GetFrameEvents())
     if (e.type == KeyEventType::Pressed) {
       if (e.key == Key::Escape) {
@@ -107,6 +116,12 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
           ui.sensitivity = std::clamp(ui.sensitivity + sign * .01f, .01f, 1.f);
         if (ui.selected == 2)
           ui.disableAssist = !ui.disableAssist;
+        if (ui.selected == 3)
+          ui.soloControls = !ui.soloControls;
+        if (ui.selected == 4)
+          ui.soloWasd = !ui.soloWasd;
+        soloControls = ui.soloControls;
+        freeMove = soloControls && ui.soloWasd;
         config.mouseSensitivity = ui.sensitivity;
         gameAudio.SetMasterVolume(ui.volume);
         if (!ui.Save()) {
@@ -183,15 +198,21 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
       std::snprintf(b, sizeof(b), "마우스 감도   %.2f", ui.sensitivity);
       rows = {a, b,
               std::string("도움 기능 끄기   ") +
-                  (ui.disableAssist ? "켜짐" : "꺼짐")};
+                  (ui.disableAssist ? "켜짐" : "꺼짐"),
+              std::string("플레이 모드   ") + (ui.soloControls ? "솔로" : "협동"),
+              std::string("솔로 이동   ") + (ui.soloWasd ? "WASD" : "S / D 교대")};
       for(int i=0;i<2;++i){const float value=i==0?ui.volume:(ui.sensitivity-.01f)/.99f;
         ui.hud.Set(ui.sliderTracks[i],SliderTrack(),{520,412.f+i*64},{280,8},{},fade*.55f);
         ui.hud.Set(ui.sliderHandles[i],SliderHandle(),{520+value*264,402.f+i*64},{16,28},{},fade*(ui.selected==i?1.f:.5f));}
     }
-    if (ui.screen == 2)
-      rows = {"S / . : 양발 번갈아 걷기\n마우스 : 시야 돌리기\nT : 상호작용 / "
-              "아이템 내려놓기\n테이블에서 T 누르기 : 숨기\nEsc : 메뉴 / 열린 "
-              "화면 닫기"};
+    if (ui.screen == 2) {
+      const std::string movement = !soloControls ? "S / . : 양발 번갈아 걷기" :
+          freeMove ? "WASD : 이동 · Shift : 달리기" : "S / D : 양발 번갈아 걷기";
+      const std::string use = soloControls ? "마우스 오른쪽 버튼" : "T";
+      rows = {movement + "\n마우스 : 시야 돌리기\n" + use +
+          " : 상호작용 / 아이템 내려놓기\n테이블에서 " + use +
+          " 누르기 : 숨기\nEsc : 메뉴 / 열린 화면 닫기"};
+    }
     for (size_t i = 0; i < rows.size() && i < ui.rows.size(); ++i)
       ui.hud.Set(ui.rows[i],
                  (ui.screen != 2 && int(i) == ui.selected ? "›  " : "    ") +
@@ -200,6 +221,9 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
                  fade * (int(i) == ui.selected ? 1.f : .52f));
     std::string notice =
         scenarioEscMenu ? "일시정지되지 않음 · 게임이 계속 진행 중" : "";
+    if (fresh) notice = !soloControls ? "협동 · S / . 교대 이동 · T 상호작용" :
+        freeMove ? "솔로 · WASD 이동 · 마우스 오른쪽 버튼 상호작용" :
+                   "솔로 · S / D 교대 이동 · 마우스 오른쪽 버튼 상호작용";
     if (clear) {
       char b[120];
       std::snprintf(b, sizeof(b), "클리어 시간 %02d:%02d · 잡힌 횟수 %d",
@@ -216,7 +240,7 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
             : "↑ ↓ 또는 W / S 선택     Enter 또는 T 결정     Esc 돌아가기",
         {96, 840}, {}, {}, fade * .65f);
     const std::array<Key, 6> keys{
-        Key::S,
+        soloControls && freeMove ? Key::W : Key::S,
         soloControls ? Key::D : Key::Period,
         PrototypeInputAdapter::GetUseKey(soloControls),
         Key::MouseMiddle,

@@ -5,7 +5,7 @@ struct PlayerGameHud {
   PlayerGameHud();
   BabyDoll::HudRoot root;
   BabyDoll::HudRoot::Text bpm, held, subtitle, radio, respawn, objective,
-      rearTitle, rearDistance, exitArrow, toast;
+      rearTitle, rearDistance, exitArrow, toast, movement;
   std::array<BabyDoll::HudRoot::Image, 2> feet, errors;
   std::array<BabyDoll::HudRoot::Image, 64> ecg;
   std::array<BabyDoll::HudRoot::Image, 16> crosshair;

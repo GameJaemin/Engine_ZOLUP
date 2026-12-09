@@ -6,6 +6,8 @@
 
 인자 없이 실행하면 `Game/Content/Maps/Map_Prototype.level.json`을 불러와 타이틀 화면부터 시작한다. 게임 시작·계속하기를 선택하기 전에는 진행과 플레이어 이동이 멈춘다. `--windowed`는 창 모드, F11은 전체 화면 전환이다. 편집은 `--editor`로 에디터를 열고 같은 맵의 Play를 사용한다. 구형 `--contents` 장면, Gallery 데이터, 전용 콘텐츠 편집기와 변환 도구는 제거했다.
 
+타이틀 또는 Esc → 설정에서 **플레이 모드**를 솔로/협동으로, **솔로 이동**을 S/D 교대 또는 WASD로 고른다(←/→ 변경). 솔로 상호작용·숨기는 마우스 오른쪽 버튼이다. WASD는 Shift 달리기를 지원하며 발 교대 실수 판정을 쓰지 않는다. 배선 퍼즐의 색 선택은 솔로 이동 방식과 관계없이 S/D다. 선택은 `Game/Saved/BabyDoll/Settings.json`에 저장하고, LAN에서는 협동 입력을 사용한다.
+
 - [실행·편집·LAN·검증 명령](../../../Docs/MapPrototype.md)
 - [v4 규칙과 에디터 도움 설정](../../../Docs/BabyDollV4Prototype.md)
 - [빌드 설정](../../../Docs/BuildSetup.md)

@@ -7,6 +7,7 @@
 void ContentAuthoringTests::CheckWidgetMenus(BabyDollApplication &a) {
   auto old = std::move(a.playerUi);
   bool paused = a.paused, captured = a.captured, esc = a.scenarioEscMenu;
+  const bool solo = a.soloControls, free = a.freeMove;
   float time = a.levelScenario->time, sensitivity = a.config.mouseSensitivity;
   struct Restore {
     std::function<void()> f;
@@ -20,6 +21,8 @@ void ContentAuthoringTests::CheckWidgetMenus(BabyDollApplication &a) {
     a.scenarioEscMenu = esc;
     a.levelScenario->time = time;
     a.config.mouseSensitivity = sensitivity;
+    a.soloControls = solo;
+    a.freeMove = free;
   }};
   a.paused = true;
   a.captured = false;
@@ -28,6 +31,7 @@ void ContentAuthoringTests::CheckWidgetMenus(BabyDollApplication &a) {
   InputState empty;
   a.HandleWidgetMenu(empty, .016f);
   auto &ui = *a.playerUi;
+  ui.settingsPath = "Intermediate/BabyDoll/Tests/SoloSettings.json";
   auto press = [&](Key key) {
     InputState input;
     input.PressKey(key);
@@ -39,6 +43,32 @@ void ContentAuthoringTests::CheckWidgetMenus(BabyDollApplication &a) {
         "keyboard Enter opens the settings widget");
   press(Key::Down);
   Check(ui.selected == 1, "settings keyboard focus moves once per press");
+  ui.selected = 3;
+  ui.soloControls = false;
+  ui.soloWasd = false;
+  press(Key::Right);
+  Check(a.soloControls && !a.freeMove,
+        "settings restores solo S/D alternating control mode");
+  ui.selected = 4;
+  press(Key::Right);
+  Check(a.soloControls && a.freeMove, "solo movement can switch to WASD");
+  const float titleTime = a.levelScenario->time;
+  a.levelScenario->time = 20;
+  a.UpdateWidgetHud(.2f);
+  Check(ui.game.movement.view->GetText() == "WASD 이동 · Shift 달리기",
+        "WASD HUD shows directional controls instead of alternating feet");
+  a.levelScenario->time = titleTime;
+  PlayerUi restored;
+  restored.settingsPath = ui.settingsPath;
+  restored.Load();
+  Check(restored.soloControls && restored.soloWasd,
+        "solo movement preference persists in settings");
+  press(Key::Left);
+  Check(a.soloControls && !a.freeMove, "solo movement can return to S/D");
+  ui.selected = 3;
+  press(Key::Left);
+  Check(!a.soloControls && !a.freeMove,
+        "co-op mode never keeps WASD movement enabled");
   press(Key::Escape);
   Check(ui.screen == 0,
         "Escape returns from settings without starting the run");

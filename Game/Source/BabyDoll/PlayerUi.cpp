@@ -4,9 +4,6 @@
 #include <cmath>
 #include <fstream>
 #include <rapidjson/document.h>
-namespace {
-const char *SettingsPath = "Game/Saved/BabyDoll/Settings.json";
-}
 PlayerUi::PlayerUi() {
   shade = hud.AddImage();
   title = hud.AddText(108, true);
@@ -16,15 +13,17 @@ PlayerUi::PlayerUi() {
     r = hud.AddText();
   for (auto &k : keys)
     k = hud.AddImage();
-  for(auto& v:sliderTracks)v=hud.AddImage();
-  for(auto& v:sliderHandles)v=hud.AddImage();
+  for (auto &v : sliderTracks)
+    v = hud.AddImage();
+  for (auto &v : sliderHandles)
+    v = hud.AddImage();
 }
 void PlayerUi::Load() {
   if (loaded)
     return;
   loaded = true;
   std::filesystem::path path;
-  if (!Paths::GetAbsolutePath(SettingsPath, path))
+  if (!Paths::GetAbsolutePath(settingsPath, path))
     return;
   std::ifstream f(path);
   std::string json((std::istreambuf_iterator<char>(f)), {});
@@ -41,10 +40,14 @@ void PlayerUi::Load() {
   }
   if (d.HasMember("disableAssist") && d["disableAssist"].IsBool())
     disableAssist = d["disableAssist"].GetBool();
+  if (d.HasMember("soloControls") && d["soloControls"].IsBool())
+    soloControls = d["soloControls"].GetBool();
+  if (d.HasMember("soloWasd") && d["soloWasd"].IsBool())
+    soloWasd = d["soloWasd"].GetBool();
 }
 bool PlayerUi::Save() const {
   std::filesystem::path path;
-  if (!Paths::GetAbsolutePath(SettingsPath, path))
+  if (!Paths::GetAbsolutePath(settingsPath, path))
     return false;
   std::error_code ec;
   std::filesystem::create_directories(path.parent_path(), ec);
@@ -55,7 +58,9 @@ bool PlayerUi::Save() const {
   {
     std::ofstream f(temp, std::ios::trunc);
     f << "{\"volume\":" << volume << ",\"sensitivity\":" << sensitivity
-      << ",\"disableAssist\":" << (disableAssist ? "true" : "false") << "}";
+      << ",\"disableAssist\":" << (disableAssist ? "true" : "false")
+      << ",\"soloControls\":" << (soloControls ? "true" : "false")
+      << ",\"soloWasd\":" << (soloWasd ? "true" : "false") << "}";
     if (!f)
       return false;
   }

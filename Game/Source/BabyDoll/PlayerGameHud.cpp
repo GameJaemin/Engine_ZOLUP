@@ -14,6 +14,7 @@ PlayerGameHud::PlayerGameHud() {
   rearDistance = root.AddText(20);
   exitArrow = root.AddText(40);
   toast = root.AddText(20);
+  movement = root.AddText(20);
   cardText = root.AddText(20);
   for (auto &v : feet)
     v = root.AddImage();
