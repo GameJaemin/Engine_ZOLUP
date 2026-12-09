@@ -1,2694 +1,1325 @@
 {
-  "activeCamera": "404bae62-1461-53dd-83d3-9505a387fa26",
-  "objects": [
-    {
-      "id": "7d98b5b5-aafb-5683-9056-ebd285edd905",
-      "name": "Lighting | amber receiving spot",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              41.8277,
-              214.11041,
-              590.6326
-            ],
-            "rotationQuaternion": [
-              0.6672,
-              0.0052389614,
-              0.005848572,
-              0.7448372
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.7,
-              0.45
-            ],
-            "intensity": 1.0,
-            "enabled": true,
-            "rangeCm": 425.0,
-            "outerConeAngleDegrees": 50.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "5dafecd1-0d2c-5bdb-acd2-c5538a1e91ea",
-      "name": "Lighting | cold aisle spot",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              44.0,
-              223.0,
-              943.00006
-            ],
-            "rotationQuaternion": [
-              0.6877158,
-              -0.007975532,
-              -0.010792141,
-              0.72585595
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              0.39,
-              0.62,
-              0.79
-            ],
-            "intensity": 0.45,
-            "enabled": true,
-            "rangeCm": 480.0,
-            "outerConeAngleDegrees": 54.5
-          }
-        }
-      ]
-    },
-    {
-      "id": "ab1ecb33-9a15-5b01-ad99-b096cbaa23d5",
-      "name": "Lighting | rose through sheer curtain",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              160.0,
-              129.00002,
-              1420.0
-            ],
-            "rotationQuaternion": [
-              0.007236657,
-              0.97521263,
-              -0.21878634,
-              0.032256495
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.46,
-              0.39
-            ],
-            "intensity": 1.0,
-            "enabled": true,
-            "rangeCm": 565.0,
-            "outerConeAngleDegrees": 59.5
-          }
-        }
-      ]
-    },
-    {
-      "id": "d9f4176e-6993-54e5-9ea4-643ffcb5d312",
-      "name": "Lighting | cabinet side key",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              142.0,
-              163.0,
-              530.0
-            ],
-            "rotationQuaternion": [
-              0.34770137,
-              0.44262108,
-              -0.19139692,
-              0.80408806
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              0.88,
-              0.66,
-              0.45
-            ],
-            "intensity": 4.37,
-            "enabled": false,
-            "rangeCm": 245.0,
-            "outerConeAngleDegrees": 30.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "f3fe70a3-04e3-505b-8274-0a6a073355f1",
-      "name": "Camera | Storage player eye",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              0.0,
-              0.0
-            ],
-            "rotationQuaternion": [
-              -0.0335829,
-              0.03910347,
-              0.0013149623,
-              0.9986698
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "CameraComponent",
-          "fields": {
-            "verticalFovDegrees": 42.554176,
-            "orthographicHeight": 1000.0,
-            "clipDistances": [
-              6.0,
-              6000.0
-            ],
-            "projectionMode": 0,
-            "saturation": 0.72,
-            "postProcessShaderPath": "",
-            "postProcessParameters": []
-          }
-        }
-      ]
-    },
-    {
-      "id": "dad8c06b-8fc6-40d2-b3a7-3df8ea2eff27",
-      "name": "Empty Object",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              0.0,
-              0.0,
-              0.0
-            ],
-            "rotationQuaternion": [
-              -2.0809408e-09,
-              0.117520064,
-              2.462588e-10,
-              0.9930705
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SkyLightComponent",
-          "fields": {
-            "enabled": true,
-            "sourceType": 0,
-            "cubemap": {
-              "path": "Game/Content/Hdr/night_free_Env.hdr"
-            },
-            "color": [
-              1.0,
-              1.0,
-              1.0
-            ],
-            "intensity": 4.0
-          }
-        },
-        {
-          "type": "SkyboxComponent",
-          "fields": {
-            "enabled": true,
-            "cubemap": {
-              "path": "Game/Content/Hdr/night_free_Env.hdr"
-            },
-            "facePositiveX": null,
-            "faceNegativeX": null,
-            "facePositiveY": null,
-            "faceNegativeY": null,
-            "facePositiveZ": null,
-            "faceNegativeZ": null
-          }
-        }
-      ]
-    },
-    {
-      "id": "cae5fce1-d8ab-53dd-8d0a-dd4d48112174",
-      "name": "Lighting | castle panel face",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              182.0,
-              219.0,
-              1538.0
-            ],
-            "rotationQuaternion": [
-              0.0012324566,
-              -0.9589711,
-              0.28347066,
-              0.0041693565
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.75,
-              0.56
-            ],
-            "intensity": 1.36,
-            "enabled": false,
-            "rangeCm": 360.0,
-            "outerConeAngleDegrees": 45.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "85742050-03f0-5d38-bce9-3149403883c2",
-      "name": "Lighting | curtain foot bounce",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              236.31354,
-              -4.0984497,
-              1260.0
-            ],
-            "rotationQuaternion": [
-              0.0,
-              0.0,
-              0.0,
-              1.0
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "PointLightComponent",
-          "fields": {
-            "color": [
-              0.9679715,
-              0.19635011,
-              0.19635011
-            ],
-            "intensity": 0.63,
-            "enabled": true,
-            "rangeCm": 245.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "35a3e2e3-3d51-538e-8d73-65241892bbfa",
-      "name": "Atmosphere | storage low haze",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              38.0,
-              -12.0,
-              129.0
-            ],
-            "rotationQuaternion": [
-              0.0,
-              0.0,
-              0.0,
-              1.0
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "ExponentialHeightFogComponent",
-          "fields": {
-            "enabled": true,
-            "color": [
-              0.10182242,
-              0.14234877,
-              0.14191611
-            ],
-            "density": 0.229,
-            "heightFalloff": 0.81,
-            "baseHeight": 10.0,
-            "startDistance": 105.0,
-            "cutoffDistance": 0.0,
-            "maxOpacity": 0.16
-          }
-        }
-      ]
-    },
-    {
-      "id": "35fa7ed7-9776-5b58-89b8-59469a8a0264",
-      "name": "LV01 Final | 01_Storage",
-      "prefab": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/01_Storage.gltf",
-      "transform": {
-        "position": [
-          32.0,
-          -86.0,
-          108.00001
-        ],
-        "rotation": [
-          0.0,
-          1.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "19222993-a83e-5513-8480-52e7d613b6a2",
-      "name": "LV01 Final | 02_Curtain",
-      "prefab": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Curtain.gltf",
-      "transform": {
-        "position": [
-          32.0,
-          -86.0,
-          108.00001
-        ],
-        "rotation": [
-          0.0,
-          1.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "f454ab81-51c4-5350-8ba5-7340699e7f9e",
-      "name": "LV01 Final | 02_PhotoZone",
-      "prefab": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_PhotoZone.gltf",
-      "transform": {
-        "position": [
-          32.0,
-          -86.0,
-          108.00001
-        ],
-        "rotation": [
-          0.0,
-          1.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "9a132861-0c05-5b90-b579-05c74752bd7a",
-      "name": "LV01 Final | 02_Threshold",
-      "prefab": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Threshold.gltf",
-      "transform": {
-        "position": [
-          32.0,
-          -86.0,
-          108.00001
-        ],
-        "rotation": [
-          0.0,
-          1.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "064e398f-c261-526c-8a5a-f4bf42fa3e9e",
-      "name": "LV01 Final | 03_MainHall_and_Linkage",
-      "prefab": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/03_MainHall_and_Linkage.gltf",
-      "transform": {
-        "position": [
-          32.0,
-          -86.0,
-          108.00001
-        ],
-        "rotation": [
-          0.0,
-          1.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      "overrides": [
-        {
-          "target": "a3522663-a4b0-93ca-084d-ed6790403824",
-          "targetName": "Hall | east partition.004",
-          "component": "TransformComponent",
-          "field": "scale",
-          "value": [
-            1.0,
-            1.8747084,
-            1.0
-          ]
-        },
-        {
-          "target": "7a93de1c-7337-b403-5c60-25b9ebb8a0b5",
-          "targetName": "Hall | east partition.005",
-          "component": "TransformComponent",
-          "field": "scale",
-          "value": [
-            1.0,
-            1.9287736,
-            1.0
-          ]
-        }
-      ]
-    },
-    {
-      "id": "bf70c7a9-d06a-5e59-a6ab-72b02ddb240c",
-      "name": "LV01 Final | 04_West_Restroom",
-      "prefab": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/04_West_Restroom_UV0_DoorSwap.gltf",
-      "transform": {
-        "position": [
-          32.0,
-          -86.0,
-          108.00001
-        ],
-        "rotation": [
-          0.0,
-          1.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "00b5a01b-7a0c-513b-bf82-aa35ca8a5379",
-      "name": "LV01 Final | 05_East_Restroom",
-      "prefab": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/05_East_Restroom_UV0_DoorSwap.gltf",
-      "transform": {
-        "position": [
-          32.0,
-          -86.0,
-          108.00001
-        ],
-        "rotation": [
-          0.0,
-          1.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "5da35d95-cd1c-5caf-812e-0675d06c0022",
-      "name": "LV01 Final | 06_Special_Exhibition",
-      "prefab": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/06_Special_Exhibition.gltf",
-      "transform": {
-        "position": [
-          32.0,
-          -86.0,
-          108.00001
-        ],
-        "rotation": [
-          0.0,
-          1.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "c7e53a2a-6bc1-54b4-9aab-1245413feddc",
-      "name": "LV01 Final | Booth | warm portrait pool",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              27.6775,
-              201.0,
-              1909.0
-            ],
-            "rotationQuaternion": [
-              0.15119974,
-              -0.76520044,
-              0.19452107,
-              0.5947844
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.69,
-              0.42
-            ],
-            "intensity": 0.823,
-            "enabled": true,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "a964ef9d-e0e1-574d-a889-217ebcad2a29",
-      "name": "LV01 Final | Booth | silk edge",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -65.3225,
-              222.0,
-              1642.0001
-            ],
-            "rotationQuaternion": [
-              0.19448511,
-              -0.41142914,
-              0.090327024,
-              0.88585705
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              0.76,
-              0.48,
-              0.39
-            ],
-            "intensity": 0.447,
-            "enabled": true,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "a8341a84-1d17-5ad3-957f-b163a360f88d",
-      "name": "LV01 Final | Elevator moon shaft",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -1447.3225,
-              519.0,
-              4148.0005
-            ],
-            "rotationQuaternion": [
-              0.70710677,
-              0.0,
-              0.0,
-              0.70710677
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              0.38,
-              0.52,
-              0.75
-            ],
-            "intensity": 2.35,
-            "enabled": false,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 34.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "014abcc4-bff8-5fe0-82f1-3b6f7926297f",
-      "name": "LV01 Final | Restroom entrance | amber wall pool",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -1452.3226,
-              192.0,
-              1578.0001
-            ],
-            "rotationQuaternion": [
-              0.38087925,
-              -0.5957608,
-              0.38087922,
-              0.5957609
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.71,
-              0.47
-            ],
-            "intensity": 0.419,
-            "enabled": true,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "825460ba-9a49-530d-a7e5-c86ed254702f",
-      "name": "LV01 Final | Restroom aisle | softened sage light",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -1897.3226,
-              167.0,
-              1578.0002
-            ],
-            "rotationQuaternion": [
-              0.36225513,
-              -0.6072653,
-              0.3622551,
-              0.6072654
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              0.67,
-              0.79,
-              0.68
-            ],
-            "intensity": 0.34,
-            "enabled": true,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "df1c03c0-2063-5184-803e-cd4b8d2fdb89",
-      "name": "LV01 Final | Restroom cabinet | faint warm edge",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -2159.8225,
-              144.0,
-              1678.0002
-            ],
-            "rotationQuaternion": [
-              0.007507311,
-              -0.850607,
-              0.52560806,
-              0.0121492995
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.72,
-              0.45
-            ],
-            "intensity": 0.102,
-            "enabled": true,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "68eb4735-287e-5c1e-83b5-a4db08f16c2d",
-      "name": "LV01 Final | Restroom entrance | amber wall pool.001",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -1452.3226,
-              192.0,
-              1953.0002
-            ],
-            "rotationQuaternion": [
-              0.38087925,
-              -0.5957608,
-              0.38087922,
-              0.5957609
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.71,
-              0.47
-            ],
-            "intensity": 0.419,
-            "enabled": true,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "ce7b86d4-1593-56b5-b879-418e56e39397",
-      "name": "LV01 Final | Restroom aisle | softened sage light.001",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -1897.3226,
-              167.0,
-              1953.0002
-            ],
-            "rotationQuaternion": [
-              0.36225513,
-              -0.6072653,
-              0.3622551,
-              0.6072654
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              0.67,
-              0.79,
-              0.68
-            ],
-            "intensity": 0.34,
-            "enabled": true,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "ece61505-9dd0-582e-a8d7-33f8be55c011",
-      "name": "LV01 Final | Restroom cabinet | faint warm edge.001",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -2159.8225,
-              144.0,
-              2053.0002
-            ],
-            "rotationQuaternion": [
-              0.007507311,
-              -0.850607,
-              0.52560806,
-              0.0121492995
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.72,
-              0.45
-            ],
-            "intensity": 0.102,
-            "enabled": true,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "3f565d88-2393-5a86-8745-640039dbcc29",
-      "name": "LV01 Final | Hall | cool low fill",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -1237.3226,
-              164.0,
-              2468.0002
-            ],
-            "rotationQuaternion": [
-              0.23844351,
-              -0.14741936,
-              0.036646266,
-              0.9592024
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              0.46,
-              0.63,
-              0.7
-            ],
-            "intensity": 0.112,
-            "enabled": false,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "73162186-18ac-5fe7-ab87-715518941d88",
-      "name": "LV01 Final | Gallery | cool falloff from duct",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -2166.3228,
-              96.0,
-              2210.0002
-            ],
-            "rotationQuaternion": [
-              0.14939077,
-              0.12268092,
-              -0.018683122,
-              0.98096013
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              0.45,
-              0.7,
-              0.62
-            ],
-            "intensity": 0.512,
-            "enabled": true,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "e87a31ff-f651-5e43-a09e-4c3453c96093",
-      "name": "LV01 Final | Gallery | low sage aisle wash",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -1952.3225,
-              211.0,
-              2888.0
-            ],
-            "rotationQuaternion": [
-              0.23451024,
-              0.017665887,
-              -0.004262419,
-              0.9719438
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              0.47,
-              0.7,
-              0.57
-            ],
-            "intensity": 0.581,
-            "enabled": true,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "64344fd3-323a-57dd-98c9-c41a618d61c1",
-      "name": "LV01 Final | Gallery | faded cold end light",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -2072.3225,
-              208.0,
-              4128.0
-            ],
-            "rotationQuaternion": [
-              1.0060799e-09,
-              -0.97249603,
-              0.23291929,
-              4.200634e-09
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              0.43,
-              0.65,
-              0.58
-            ],
-            "intensity": 0.674,
-            "enabled": true,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "8bf726f1-bafe-58bc-b8df-400f6d170e05",
-      "name": "LV01 Final | Gallery | exit silhouette",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -1589.3226,
-              131.0,
-              3787.0
-            ],
-            "rotationQuaternion": [
-              0.2497657,
-              -0.6615263,
-              0.24976568,
-              0.6615264
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              0.61,
-              0.74,
-              0.6
-            ],
-            "intensity": 0.316,
-            "enabled": false,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "83428c1b-7ac3-58d7-8706-b5b60b56c2b2",
-      "name": "LV01 Final | Gallery | amber exhibit pool 1",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -2127.3225,
-              202.0,
-              2648.0002
-            ],
-            "rotationQuaternion": [
-              0.58983004,
-              -0.12844001,
-              0.09571647,
-              0.791481
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.71,
-              0.43
-            ],
-            "intensity": 0.502,
-            "enabled": false,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "245dd4b2-d1bb-5fc3-a3b5-9e82b9c56b3f",
-      "name": "LV01 Final | Gallery | amber exhibit pool 2",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -2197.3225,
-              202.0,
-              2953.0002
-            ],
-            "rotationQuaternion": [
-              0.75340843,
-              -0.04426931,
-              -0.038482916,
-              0.6549313
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.71,
-              0.43
-            ],
-            "intensity": 0.581,
-            "enabled": true,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "4f45ce24-1c9b-5258-b732-66c745c2c0aa",
-      "name": "LV01 Final | Gallery | amber exhibit pool 3",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -2032.3228,
-              202.0,
-              3396.0
-            ],
-            "rotationQuaternion": [
-              0.29134083,
-              -0.68462986,
-              0.3507565,
-              0.5686585
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.71,
-              0.43
-            ],
-            "intensity": 0.535,
-            "enabled": true,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "7a59b25c-e640-5cdb-8871-775ea59cec12",
-      "name": "LV01 Final | Gallery | amber exhibit pool 4",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -1910.3225,
-              202.0,
-              3678.0
-            ],
-            "rotationQuaternion": [
-              0.7206336,
-              -0.062413912,
-              -0.059581082,
-              0.6879257
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.71,
-              0.43
-            ],
-            "intensity": 0.581,
-            "enabled": true,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "fa0065c5-83ea-5a9a-9495-6ba1b9904d39",
-      "name": "LV01 Final | Gallery | amber exhibit pool 5",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -2127.3223,
-              202.0,
-              4036.0002
-            ],
-            "rotationQuaternion": [
-              0.33463764,
-              -0.6635039,
-              0.50265783,
-              0.44171867
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.71,
-              0.43
-            ],
-            "intensity": 0.474,
-            "enabled": true,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "d12f1172-170f-5d47-99e0-ff8a46d7bccd",
-      "name": "LV01 Final | Gallery | amber exhibit pool 6",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -1962.3226,
-              202.0,
-              2748.0002
-            ],
-            "rotationQuaternion": [
-              0.19627121,
-              0.74384004,
-              -0.5888142,
-              0.24794641
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.71,
-              0.43
-            ],
-            "intensity": 0.358,
-            "enabled": false,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "a888ba24-22f6-5214-9c76-193cf38d670d",
-      "name": "LV01 Final | Gallery | amber exhibit pool 7",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -1752.3225,
-              202.0,
-              3398.0002
-            ],
-            "rotationQuaternion": [
-              0.32394388,
-              0.6690326,
-              -0.41012904,
-              0.52844113
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.71,
-              0.43
-            ],
-            "intensity": 0.395,
-            "enabled": true,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "b2fbf97e-34bc-55a0-9198-83142e32ac5a",
-      "name": "LV01 Final | Gallery | painting accent 1",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -2208.3228,
-              175.0,
-              2446.0002
-            ],
-            "rotationQuaternion": [
-              0.238082,
-              -0.66582054,
-              0.23808198,
-              0.66582054
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.82,
-              0.6
-            ],
-            "intensity": 0.098,
-            "enabled": true,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "de454d13-907e-5c1f-849e-6a5365ba6ff3",
-      "name": "LV01 Final | Gallery | painting accent 2",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -2232.3228,
-              175.0,
-              2918.0002
-            ],
-            "rotationQuaternion": [
-              0.2829466,
-              -0.64802873,
-              0.2829466,
-              0.6480288
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.82,
-              0.6
-            ],
-            "intensity": 0.098,
-            "enabled": false,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "b0d43dc2-6545-55db-86a2-bc72dfc3d66f",
-      "name": "LV01 Final | Gallery | painting accent 3",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -2225.3228,
-              175.0,
-              3698.0002
-            ],
-            "rotationQuaternion": [
-              0.26861718,
-              -0.65409845,
-              0.26861715,
-              0.6540985
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.82,
-              0.6
-            ],
-            "intensity": 0.098,
-            "enabled": true,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "d0e210c7-fa2d-5b72-8a26-0985d7d3acaa",
-      "name": "LV01 Final | Atrium | cool recessed skylight wash",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -572.3226,
-              397.0,
-              2898.0002
-            ],
-            "rotationQuaternion": [
-              0.70710677,
-              0.0,
-              0.0,
-              0.70710677
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              0.44,
-              0.65,
-              0.76
-            ],
-            "intensity": 1.093,
-            "enabled": true,
-            "rangeCm": 555.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "f9b06b04-c7e5-5114-a39a-cd6bb46d01b1",
-      "name": "LV01 Final | Atrium | desk opal practical",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -692.1003,
-              67.167,
-              2679.7578
-            ],
-            "rotationQuaternion": [
-              0.0,
-              0.0,
-              0.0,
-              1.0
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "PointLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.67,
-              0.36
-            ],
-            "intensity": 0.579,
-            "enabled": false,
-            "rangeCm": 285.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "df1b6969-1bbb-500a-bbb2-278aeab0a803",
-      "name": "LV01 Final | Atrium | desk opal practical.001",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -323.4346,
-              61.752373,
-              2892.41
-            ],
-            "rotationQuaternion": [
-              0.0,
-              0.0,
-              0.0,
-              1.0
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "PointLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.67,
-              0.36
-            ],
-            "intensity": 0.579,
-            "enabled": false,
-            "rangeCm": 285.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "a1fd2814-8be8-55ee-85ac-add87a81cdad",
-      "name": "LV01 Final | Atrium | warm exhibit 1",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -543.2137,
-              216.0,
-              2295.3513
-            ],
-            "rotationQuaternion": [
-              0.5141181,
-              -0.41104043,
-              0.30754623,
-              0.6871271
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              0.79,
-              0.79,
-              0.68
-            ],
-            "intensity": 0.107,
-            "enabled": false,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 42.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "69139503-2c36-549e-a009-b30450424837",
-      "name": "LV01 Final | Atrium | warm exhibit 2",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -65.2302,
-              216.0,
-              2571.0598
-            ],
-            "rotationQuaternion": [
-              0.5990084,
-              0.012729512,
-              -0.009524392,
-              0.8005849
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              0.79,
-              0.79,
-              0.68
-            ],
-            "intensity": 0.107,
-            "enabled": false,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 42.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "7003ffc2-023c-5cca-b9a8-09ff2bdd157e",
-      "name": "LV01 Final | Atrium | warm exhibit 3",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -736.1551,
-              216.0,
-              2478.4402
-            ],
-            "rotationQuaternion": [
-              0.48839045,
-              -0.4531207,
-              0.33119786,
-              0.66818
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              0.79,
-              0.79,
-              0.68
-            ],
-            "intensity": 0.056,
-            "enabled": false,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 42.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "cdfb05b7-ab4d-549d-bd0b-f8edff022e7b",
-      "name": "LV01 Final | Atrium | warm exhibit 4",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -127.1116,
-              216.0,
-              2829.746
-            ],
-            "rotationQuaternion": [
-              0.58854,
-              0.05864739,
-              -0.0428669,
-              0.8051979
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              0.79,
-              0.79,
-              0.68
-            ],
-            "intensity": 0.056,
-            "enabled": false,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 42.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "9b8bec88-c018-5cb1-867f-a2f38e6693a0",
-      "name": "LV01 Final | Atrium | warm exhibit 5",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -1055.0055,
-              216.0,
-              3004.4988
-            ],
-            "rotationQuaternion": [
-              0.48393857,
-              -0.45989898,
-              0.33465058,
-              0.6650604
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              0.79,
-              0.79,
-              0.68
-            ],
-            "intensity": 0.056,
-            "enabled": true,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 42.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "db06f16d-3afb-5ba3-88af-22d88fb26ff6",
-      "name": "LV01 Final | Atrium | warm exhibit 6",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -422.8338,
-              216.0,
-              3369.1455
-            ],
-            "rotationQuaternion": [
-              0.586409,
-              0.066077396,
-              -0.048081923,
-              0.8058824
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              0.79,
-              0.79,
-              0.68
-            ],
-            "intensity": 0.056,
-            "enabled": false,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 42.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "d508a4c5-826c-5441-b6cc-7c1a69f9ae11",
-      "name": "LV01 Final | Atrium | soft threshold falloff",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -246.7618,
-              183.0,
-              2333.5896
-            ],
-            "rotationQuaternion": [
-              0.3387815,
-              -0.24219812,
-              0.0907034,
-              0.9046215
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              0.42,
-              0.59,
-              0.69
-            ],
-            "intensity": 0.088,
-            "enabled": true,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "d3caa191-8bbf-5ef4-b046-a7e8d69644ce",
-      "name": "LV01 Final | Atrium | rear green separation",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -927.7956,
-              333.0,
-              3424.2056
-            ],
-            "rotationQuaternion": [
-              0.19562355,
-              0.79601,
-              -0.46439746,
-              0.33531255
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              0.44,
-              0.6,
-              0.65
-            ],
-            "intensity": 0.405,
-            "enabled": false,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 83.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "be042fad-f7fe-58dd-9f2a-067b813f6121",
-      "name": "LV01 Final | Atrium | moon beam through east roof glass",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -542.7911,
-              450.56033,
-              3078.964
-            ],
-            "rotationQuaternion": [
-              0.058538295,
-              0.9023564,
-              -0.40677175,
-              0.1298576
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              0.53,
-              0.76,
-              0.84
-            ],
-            "intensity": 2.35,
-            "enabled": false,
-            "rangeCm": 555.0,
-            "outerConeAngleDegrees": 43.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "b0617bc3-c7af-55af-92d7-45af8883f144",
-      "name": "LV01 Final | Atrium | faint roof spill",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -754.3135,
-              440.0,
-              2997.3596
-            ],
-            "rotationQuaternion": [
-              0.09969013,
-              -0.78887975,
-              0.59166116,
-              0.13291988
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              0.44,
-              0.64,
-              0.73
-            ],
-            "intensity": 1.442,
-            "enabled": true,
-            "rangeCm": 555.0,
-            "outerConeAngleDegrees": 53.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "feb36b9c-de64-5c8e-bacc-1e97ff25d019",
-      "name": "LV01 Final | Atrium | cool grazing light at the desk",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -286.2781,
-              176.0,
-              2526.1836
-            ],
-            "rotationQuaternion": [
-              0.2753029,
-              -0.3741947,
-              0.11736725,
-              0.87773097
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "SpotLightComponent",
-          "fields": {
-            "color": [
-              0.46,
-              0.66,
-              0.76
-            ],
-            "intensity": 0.721,
-            "enabled": false,
-            "rangeCm": 365.0,
-            "outerConeAngleDegrees": 62.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "34743908-8a56-544e-9e11-858f668fa5ad",
-      "name": "LV01 Final | Warm lantern | Atrium | reused warm wall sconce",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -651.8701,
-              133.52,
-              2335.4214
-            ],
-            "rotationQuaternion": [
-              0.0,
-              0.0,
-              0.0,
-              1.0
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "PointLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.63,
-              0.37
-            ],
-            "intensity": 0.171,
-            "enabled": false,
-            "rangeCm": 285.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "63d684ca-e832-5376-9d97-afd53359072f",
-      "name": "LV01 Final | Warm lantern | Atrium | reused warm wall sconce.001",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -45.5119,
-              133.52,
-              2685.1782
-            ],
-            "rotationQuaternion": [
-              0.0,
-              0.0,
-              0.0,
-              1.0
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "PointLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.63,
-              0.37
-            ],
-            "intensity": 0.171,
-            "enabled": false,
-            "rangeCm": 285.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "070589fb-37a4-5ebe-a4f4-106cb32f4cc8",
-      "name": "LV01 Final | Warm lantern | Atrium | reused warm wall sconce.002",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -1138.5787,
-              133.52,
-              3007.0874
-            ],
-            "rotationQuaternion": [
-              0.0,
-              0.0,
-              0.0,
-              1.0
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "PointLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.63,
-              0.37
-            ],
-            "intensity": 0.171,
-            "enabled": false,
-            "rangeCm": 285.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "1858c333-718e-51ac-959c-14ed6eac55e8",
-      "name": "LV01 Final | Warm lantern | Atrium | reused warm wall sconce.003",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -383.2297,
-              133.52,
-              3442.7844
-            ],
-            "rotationQuaternion": [
-              0.0,
-              0.0,
-              0.0,
-              1.0
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "PointLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.63,
-              0.37
-            ],
-            "intensity": 0.171,
-            "enabled": false,
-            "rangeCm": 285.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "95feac64-c57d-53c9-bf22-47d4f08890c7",
-      "name": "LV01 Final | Warm lantern | Gallery north 1",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -2278.3228,
-              122.64,
-              2408.0005
-            ],
-            "rotationQuaternion": [
-              0.0,
-              0.0,
-              0.0,
-              1.0
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "PointLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.6,
-              0.29
-            ],
-            "intensity": 0.474,
-            "enabled": true,
-            "rangeCm": 285.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "79dc7662-a372-5de3-a806-dd5a2b20dee0",
-      "name": "LV01 Final | Warm lantern | Gallery north 2",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -2278.3228,
-              122.64,
-              2798.0002
-            ],
-            "rotationQuaternion": [
-              0.0,
-              0.0,
-              0.0,
-              1.0
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "PointLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.6,
-              0.29
-            ],
-            "intensity": 0.474,
-            "enabled": true,
-            "rangeCm": 285.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "dfa66801-17fb-5311-89a2-d97a176ca496",
-      "name": "LV01 Final | Warm lantern | Gallery north 3",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -338.93817,
-              107.75467,
-              2546.7627
-            ],
-            "rotationQuaternion": [
-              0.0,
-              0.0,
-              0.0,
-              1.0
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "PointLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.6,
-              0.29
-            ],
-            "intensity": 0.35,
-            "enabled": true,
-            "rangeCm": 375.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "9e4f4974-ddb3-537a-b615-30d9b79f0916",
-      "name": "LV01 Final | Warm lantern | Gallery north 4",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -2278.3228,
-              122.64,
-              3858.0005
-            ],
-            "rotationQuaternion": [
-              0.0,
-              0.0,
-              0.0,
-              1.0
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "PointLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.6,
-              0.29
-            ],
-            "intensity": 0.474,
-            "enabled": true,
-            "rangeCm": 285.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "30cbe74a-ea78-58df-9632-df5aba553552",
-      "name": "LV01 Final | Warm lantern | Gallery north 5",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -2278.3225,
-              122.64,
-              4198.0005
-            ],
-            "rotationQuaternion": [
-              0.0,
-              0.0,
-              0.0,
-              1.0
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "PointLightComponent",
-          "fields": {
-            "color": [
-              1.0,
-              0.6,
-              0.29
-            ],
-            "intensity": 0.474,
-            "enabled": true,
-            "rangeCm": 285.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "404bae62-1461-53dd-83d3-9505a387fa26",
-      "name": "LV01 Final | Atrium | player from Photo Zone",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -160.76382,
-              18.0,
-              2182.0002
-            ],
-            "rotationQuaternion": [
-              -0.05983858,
-              -0.2581286,
-              -0.016020859,
-              0.96412253
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "CameraComponent",
-          "fields": {
-            "verticalFovDegrees": 58.323032,
-            "orthographicHeight": 1000.0,
-            "clipDistances": [
-              5.0,
-              10500.0
-            ],
-            "projectionMode": 0,
-            "saturation": 0.79,
-            "postProcessShaderPath": "",
-            "postProcessParameters": []
-          }
-        }
-      ]
-    },
-    {
-      "id": "0b94a3b2-6a30-5fd8-8cb1-ae3d251524ab",
-      "name": "LV01 Final | Gallery | 01 duct-side player view",
-      "components": [
-        {
-          "type": "TransformComponent",
-          "fields": {
-            "position": [
-              -2090.3228,
-              42.0,
-              2293.0002
-            ],
-            "rotationQuaternion": [
-              0.005132126,
-              0.07338842,
-              -0.0003775955,
-              0.99729013
-            ],
-            "scale": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "type": "CameraComponent",
-          "fields": {
-            "verticalFovDegrees": 49.876854,
-            "orthographicHeight": 1000.0,
-            "clipDistances": [
-              5.0,
-              10500.0
-            ],
-            "projectionMode": 0,
-            "saturation": 0.79,
-            "postProcessShaderPath": "",
-            "postProcessParameters": []
-          }
-        }
-      ]
-    },
-    {
-      "id": "51e2744b-dee8-5a90-8d25-b8daefc8ee91",
-      "name": "LV01 | Restroom Women Static",
-      "prefab": "Game/Content/BabyDoll/LV01_Restroom_Doors/Women_Red/Restroom_Red_Static.gltf",
-      "transform": {
-        "position": [
-          -1575.3228,
-          -86.0,
-          1535.4752
-        ],
-        "rotation": [
-          0,
-          1,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      }
-    },
-    {
-      "id": "3808a3f0-94f8-584b-9a0d-403a1cd08d3e",
-      "name": "LV01 | Restroom Women Leaf",
-      "prefab": "Game/Content/BabyDoll/LV01_Restroom_Doors/Women_Red/Restroom_Red_Leaf.gltf",
-      "transform": {
-        "position": [
-          -1575.3228,
-          -86.0,
-          1483.2252
-        ],
-        "rotation": [
-          0,
-          1,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      }
-    },
-    {
-      "id": "3a0a14ba-4f2b-5e4c-82b8-54e22d4b4767",
-      "name": "LV01 | Restroom Men Static",
-      "prefab": "Game/Content/BabyDoll/LV01_Restroom_Doors/Men_Blue/Restroom_Blue_Static.gltf",
-      "transform": {
-        "position": [
-          -1575.3228,
-          -86.0,
-          1935.5254
-        ],
-        "rotation": [
-          0,
-          1,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      }
-    },
-    {
-      "id": "f5356973-8a67-5caa-b73d-a84e81bc5ad4",
-      "name": "LV01 | Restroom Men Leaf",
-      "prefab": "Game/Content/BabyDoll/LV01_Restroom_Doors/Men_Blue/Restroom_Blue_Leaf.gltf",
-      "transform": {
-        "position": [
-          -1575.3228,
-          -86.0,
-          1883.2753
-        ],
-        "rotation": [
-          0,
-          1,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      }
-    }
-  ]
+	"activeCamera": "404bae62-1461-53dd-83d3-9505a387fa26",
+	"objects": [{
+			"id": "7d98b5b5-aafb-5683-9056-ebd285edd905",
+			"name": "Lighting | amber receiving spot",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [39.29638, 214.11041, 590.6326],
+						"rotationQuaternion": [0.6672, 0.0052389614, 0.005848572, 0.7448372],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.7, 0.45],
+						"intensity": 0.55,
+						"enabled": true,
+						"rangeCm": 425.0,
+						"outerConeAngleDegrees": 50.0
+					}
+				}]
+		}, {
+			"id": "5dafecd1-0d2c-5bdb-acd2-c5538a1e91ea",
+			"name": "Lighting | cold aisle spot",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [44.0, 223.0, 943.00006],
+						"rotationQuaternion": [0.6877158, -0.007975532, -0.010792141, 0.72585595],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.39, 0.62, 0.79],
+						"intensity": 0.45,
+						"enabled": true,
+						"rangeCm": 480.0,
+						"outerConeAngleDegrees": 54.5
+					}
+				}]
+		}, {
+			"id": "ab1ecb33-9a15-5b01-ad99-b096cbaa23d5",
+			"name": "Lighting | rose through sheer curtain",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [122.47223, 129.00002, 1456.8547],
+						"rotationQuaternion": [0.007236657, 0.97521263, -0.21878634, 0.032256495],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.46, 0.39],
+						"intensity": 1.0,
+						"enabled": true,
+						"rangeCm": 565.0,
+						"outerConeAngleDegrees": 59.5
+					}
+				}]
+		}, {
+			"id": "d9f4176e-6993-54e5-9ea4-643ffcb5d312",
+			"name": "Lighting | cabinet side key",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [142.0, 163.0, 530.0],
+						"rotationQuaternion": [0.34770137, 0.44262108, -0.19139692, 0.80408806],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.88, 0.66, 0.45],
+						"intensity": 4.37,
+						"enabled": false,
+						"rangeCm": 245.0,
+						"outerConeAngleDegrees": 30.0
+					}
+				}]
+		}, {
+			"id": "f3fe70a3-04e3-505b-8274-0a6a073355f1",
+			"name": "Camera | Storage player eye",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [-0.0335829, 0.03910347, 0.0013149623, 0.9986698],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "CameraComponent",
+					"fields": {
+						"verticalFovDegrees": 42.554176,
+						"orthographicHeight": 1000.0,
+						"clipDistances": [6.0, 6000.0],
+						"projectionMode": 0,
+						"saturation": 0.72,
+						"postProcessShaderPath": "",
+						"postProcessParameters": []
+					}
+				}]
+		}, {
+			"id": "dad8c06b-8fc6-40d2-b3a7-3df8ea2eff27",
+			"name": "Empty Object",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [-2.0809408e-9, 0.117520064, 2.462588e-10, 0.9930705],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SkyLightComponent",
+					"fields": {
+						"enabled": true,
+						"sourceType": 0,
+						"cubemap": {
+							"path": "Game/Content/Hdr/night_free_Env.hdr"
+						},
+						"color": [1.0, 1.0, 1.0],
+						"intensity": 0.1
+					}
+				}, {
+					"type": "SkyboxComponent",
+					"fields": {
+						"enabled": true,
+						"cubemap": {
+							"path": "Game/Content/Hdr/night_free_Env.hdr"
+						},
+						"facePositiveX": null,
+						"faceNegativeX": null,
+						"facePositiveY": null,
+						"faceNegativeY": null,
+						"facePositiveZ": null,
+						"faceNegativeZ": null
+					}
+				}]
+		}, {
+			"id": "cae5fce1-d8ab-53dd-8d0a-dd4d48112174",
+			"name": "Lighting | castle panel face",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [182.0, 219.0, 1538.0],
+						"rotationQuaternion": [0.0012324566, -0.9589711, 0.28347066, 0.0041693565],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.75, 0.56],
+						"intensity": 1.36,
+						"enabled": false,
+						"rangeCm": 360.0,
+						"outerConeAngleDegrees": 45.0
+					}
+				}]
+		}, {
+			"id": "85742050-03f0-5d38-bce9-3149403883c2",
+			"name": "Lighting | curtain foot bounce",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [236.31354, -4.0984497, 1260.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [0.9679715, 0.19635011, 0.19635011],
+						"intensity": 0.63,
+						"enabled": true,
+						"rangeCm": 245.0
+					}
+				}]
+		}, {
+			"id": "35a3e2e3-3d51-538e-8d73-65241892bbfa",
+			"name": "Atmosphere | storage low haze",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [32.0, -86.0, 108.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ExponentialHeightFogComponent",
+					"fields": {
+						"enabled": true,
+						"color": [0.105000004, 0.164, 0.16337012],
+						"density": 0.112,
+						"heightFalloff": 0.75,
+						"baseHeight": -42.0,
+						"startDistance": 135.0,
+						"cutoffDistance": 0.0,
+						"maxOpacity": 0.17
+					}
+				}]
+		}, {
+			"id": "35fa7ed7-9776-5b58-89b8-59469a8a0264",
+			"name": "LV01 Final | 01_Storage",
+			"prefab": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/01_Storage_RestoredPBR.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "19222993-a83e-5513-8480-52e7d613b6a2",
+			"name": "LV01 Final | 02_Curtain",
+			"prefab": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Curtain.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "f454ab81-51c4-5350-8ba5-7340699e7f9e",
+			"name": "LV01 Final | 02_PhotoZone",
+			"prefab": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_PhotoZone.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "9a132861-0c05-5b90-b579-05c74752bd7a",
+			"name": "LV01 Final | 02_Threshold",
+			"prefab": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Threshold.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "064e398f-c261-526c-8a5a-f4bf42fa3e9e",
+			"name": "LV01 Final | 03_MainHall_and_Linkage",
+			"prefab": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/03_MainHall_and_Linkage.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "a3522663-a4b0-93ca-084d-ed6790403824",
+					"targetName": "Hall | east partition.004",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.0, 1.8747084, 1.0]
+				}, {
+					"target": "7a93de1c-7337-b403-5c60-25b9ebb8a0b5",
+					"targetName": "Hall | east partition.005",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.0, 1.9287736, 1.0]
+				}]
+		}, {
+			"id": "bf70c7a9-d06a-5e59-a6ab-72b02ddb240c",
+			"name": "LV01 Final | 04_West_Restroom",
+			"prefab": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/04_West_Restroom_UV0_DoorSwap.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "00b5a01b-7a0c-513b-bf82-aa35ca8a5379",
+			"name": "LV01 Final | 05_East_Restroom",
+			"prefab": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/05_East_Restroom_UV0_DoorSwap.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "5da35d95-cd1c-5caf-812e-0675d06c0022",
+			"name": "LV01 Final | 06_Special_Exhibition",
+			"prefab": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/06_Special_Exhibition.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "c7e53a2a-6bc1-54b4-9aab-1245413feddc",
+			"name": "LV01 Final | Booth | warm portrait pool",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [27.6775, 201.0, 1909.0],
+						"rotationQuaternion": [0.15119974, -0.76520044, 0.19452107, 0.5947844],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.69, 0.42],
+						"intensity": 0.823,
+						"enabled": true,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "a964ef9d-e0e1-574d-a889-217ebcad2a29",
+			"name": "LV01 Final | Booth | silk edge",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-65.3225, 222.0, 1642.0001],
+						"rotationQuaternion": [0.19448511, -0.41142914, 0.090327024, 0.88585705],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.76, 0.48, 0.39],
+						"intensity": 0.447,
+						"enabled": true,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "a8341a84-1d17-5ad3-957f-b163a360f88d",
+			"name": "LV01 Final | Elevator moon shaft",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1447.3225, 519.0, 4148.0005],
+						"rotationQuaternion": [0.70710677, 0.0, 0.0, 0.70710677],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.38, 0.52, 0.75],
+						"intensity": 2.35,
+						"enabled": false,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 34.0
+					}
+				}]
+		}, {
+			"id": "014abcc4-bff8-5fe0-82f1-3b6f7926297f",
+			"name": "LV01 Final | Restroom entrance | amber wall pool",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1452.3226, 192.0, 1578.0001],
+						"rotationQuaternion": [0.38087925, -0.5957608, 0.38087922, 0.5957609],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.71, 0.47],
+						"intensity": 0.419,
+						"enabled": true,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "825460ba-9a49-530d-a7e5-c86ed254702f",
+			"name": "LV01 Final | Restroom aisle | softened sage light",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1897.3226, 167.0, 1578.0002],
+						"rotationQuaternion": [0.36225513, -0.6072653, 0.3622551, 0.6072654],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.67, 0.79, 0.68],
+						"intensity": 0.34,
+						"enabled": true,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "df1c03c0-2063-5184-803e-cd4b8d2fdb89",
+			"name": "LV01 Final | Restroom cabinet | faint warm edge",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2159.8225, 144.0, 1678.0002],
+						"rotationQuaternion": [0.007507311, -0.850607, 0.52560806, 0.0121492995],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.72, 0.45],
+						"intensity": 0.102,
+						"enabled": true,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "68eb4735-287e-5c1e-83b5-a4db08f16c2d",
+			"name": "LV01 Final | Restroom entrance | amber wall pool.001",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1452.3226, 192.0, 1953.0002],
+						"rotationQuaternion": [0.38087925, -0.5957608, 0.38087922, 0.5957609],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.71, 0.47],
+						"intensity": 0.419,
+						"enabled": true,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "ce7b86d4-1593-56b5-b879-418e56e39397",
+			"name": "LV01 Final | Restroom aisle | softened sage light.001",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1897.3226, 167.0, 1953.0002],
+						"rotationQuaternion": [0.36225513, -0.6072653, 0.3622551, 0.6072654],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.67, 0.79, 0.68],
+						"intensity": 0.34,
+						"enabled": true,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "ece61505-9dd0-582e-a8d7-33f8be55c011",
+			"name": "LV01 Final | Restroom cabinet | faint warm edge.001",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2159.8225, 144.0, 2053.0002],
+						"rotationQuaternion": [0.007507311, -0.850607, 0.52560806, 0.0121492995],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.72, 0.45],
+						"intensity": 0.102,
+						"enabled": true,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "3f565d88-2393-5a86-8745-640039dbcc29",
+			"name": "LV01 Final | Hall | cool low fill",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1237.3226, 164.0, 2468.0002],
+						"rotationQuaternion": [0.23844351, -0.14741936, 0.036646266, 0.9592024],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.46, 0.63, 0.7],
+						"intensity": 0.112,
+						"enabled": false,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "73162186-18ac-5fe7-ab87-715518941d88",
+			"name": "LV01 Final | Gallery | cool falloff from duct",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2166.3228, 96.0, 2210.0002],
+						"rotationQuaternion": [0.14939077, 0.12268092, -0.018683122, 0.98096013],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.45, 0.7, 0.62],
+						"intensity": 0.512,
+						"enabled": true,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "e87a31ff-f651-5e43-a09e-4c3453c96093",
+			"name": "LV01 Final | Gallery | low sage aisle wash",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1952.3225, 211.0, 2888.0],
+						"rotationQuaternion": [0.23451024, 0.017665887, -0.004262419, 0.9719438],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.47, 0.7, 0.57],
+						"intensity": 0.581,
+						"enabled": true,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "64344fd3-323a-57dd-98c9-c41a618d61c1",
+			"name": "LV01 Final | Gallery | faded cold end light",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2072.3225, 208.0, 4128.0],
+						"rotationQuaternion": [1.0060799e-9, -0.97249603, 0.23291929, 4.200634e-9],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.43, 0.65, 0.58],
+						"intensity": 0.674,
+						"enabled": true,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "8bf726f1-bafe-58bc-b8df-400f6d170e05",
+			"name": "LV01 Final | Gallery | exit silhouette",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1589.3226, 131.0, 3787.0],
+						"rotationQuaternion": [0.2497657, -0.6615263, 0.24976568, 0.6615264],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.61, 0.74, 0.6],
+						"intensity": 0.316,
+						"enabled": false,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "83428c1b-7ac3-58d7-8706-b5b60b56c2b2",
+			"name": "LV01 Final | Gallery | amber exhibit pool 1",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2127.3225, 202.0, 2648.0002],
+						"rotationQuaternion": [0.58983004, -0.12844001, 0.09571647, 0.791481],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.71, 0.43],
+						"intensity": 0.502,
+						"enabled": false,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "245dd4b2-d1bb-5fc3-a3b5-9e82b9c56b3f",
+			"name": "LV01 Final | Gallery | amber exhibit pool 2",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2197.3225, 202.0, 2953.0002],
+						"rotationQuaternion": [0.75340843, -0.04426931, -0.038482916, 0.6549313],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.71, 0.43],
+						"intensity": 0.581,
+						"enabled": true,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "4f45ce24-1c9b-5258-b732-66c745c2c0aa",
+			"name": "LV01 Final | Gallery | amber exhibit pool 3",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2032.3228, 202.0, 3396.0],
+						"rotationQuaternion": [0.29134083, -0.68462986, 0.3507565, 0.5686585],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.71, 0.43],
+						"intensity": 0.535,
+						"enabled": true,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "7a59b25c-e640-5cdb-8871-775ea59cec12",
+			"name": "LV01 Final | Gallery | amber exhibit pool 4",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1910.3225, 202.0, 3678.0],
+						"rotationQuaternion": [0.7206336, -0.062413912, -0.059581082, 0.6879257],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.71, 0.43],
+						"intensity": 0.581,
+						"enabled": true,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "fa0065c5-83ea-5a9a-9495-6ba1b9904d39",
+			"name": "LV01 Final | Gallery | amber exhibit pool 5",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2127.3223, 202.0, 4036.0002],
+						"rotationQuaternion": [0.33463764, -0.6635039, 0.50265783, 0.44171867],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.71, 0.43],
+						"intensity": 0.474,
+						"enabled": true,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "d12f1172-170f-5d47-99e0-ff8a46d7bccd",
+			"name": "LV01 Final | Gallery | amber exhibit pool 6",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1962.3226, 202.0, 2748.0002],
+						"rotationQuaternion": [0.19627121, 0.74384004, -0.5888142, 0.24794641],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.71, 0.43],
+						"intensity": 0.358,
+						"enabled": false,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "a888ba24-22f6-5214-9c76-193cf38d670d",
+			"name": "LV01 Final | Gallery | amber exhibit pool 7",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1752.3225, 202.0, 3398.0002],
+						"rotationQuaternion": [0.32394388, 0.6690326, -0.41012904, 0.52844113],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.71, 0.43],
+						"intensity": 0.395,
+						"enabled": false,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "b2fbf97e-34bc-55a0-9198-83142e32ac5a",
+			"name": "LV01 Final | Gallery | painting accent 1",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2208.3228, 175.0, 2446.0002],
+						"rotationQuaternion": [0.238082, -0.66582054, 0.23808198, 0.66582054],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.82, 0.6],
+						"intensity": 0.098,
+						"enabled": true,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "de454d13-907e-5c1f-849e-6a5365ba6ff3",
+			"name": "LV01 Final | Gallery | painting accent 2",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2232.3228, 175.0, 2918.0002],
+						"rotationQuaternion": [0.2829466, -0.64802873, 0.2829466, 0.6480288],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.82, 0.6],
+						"intensity": 0.098,
+						"enabled": false,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "b0d43dc2-6545-55db-86a2-bc72dfc3d66f",
+			"name": "LV01 Final | Gallery | painting accent 3",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2225.3228, 175.0, 3698.0002],
+						"rotationQuaternion": [0.26861718, -0.65409845, 0.26861715, 0.6540985],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.82, 0.6],
+						"intensity": 0.098,
+						"enabled": true,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "d0e210c7-fa2d-5b72-8a26-0985d7d3acaa",
+			"name": "LV01 Final | Atrium | cool recessed skylight wash",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-572.3226, 397.0, 2898.0002],
+						"rotationQuaternion": [0.70710677, 0.0, 0.0, 0.70710677],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.44, 0.65, 0.76],
+						"intensity": 1.093,
+						"enabled": true,
+						"rangeCm": 555.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "f9b06b04-c7e5-5114-a39a-cd6bb46d01b1",
+			"name": "LV01 Final | Atrium | desk opal practical",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-692.1003, 67.167, 2679.7578],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.67, 0.36],
+						"intensity": 0.579,
+						"enabled": false,
+						"rangeCm": 285.0
+					}
+				}]
+		}, {
+			"id": "df1b6969-1bbb-500a-bbb2-278aeab0a803",
+			"name": "LV01 Final | Atrium | desk opal practical.001",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-323.4346, 61.752373, 2892.41],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.67, 0.36],
+						"intensity": 0.579,
+						"enabled": false,
+						"rangeCm": 285.0
+					}
+				}]
+		}, {
+			"id": "a1fd2814-8be8-55ee-85ac-add87a81cdad",
+			"name": "LV01 Final | Atrium | warm exhibit 1",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-543.2137, 216.0, 2295.3513],
+						"rotationQuaternion": [0.5141181, -0.41104043, 0.30754623, 0.6871271],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.79, 0.79, 0.68],
+						"intensity": 0.107,
+						"enabled": false,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 42.0
+					}
+				}]
+		}, {
+			"id": "69139503-2c36-549e-a009-b30450424837",
+			"name": "LV01 Final | Atrium | warm exhibit 2",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-65.2302, 216.0, 2571.0598],
+						"rotationQuaternion": [0.5990084, 0.012729512, -0.009524392, 0.8005849],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.79, 0.79, 0.68],
+						"intensity": 0.107,
+						"enabled": false,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 42.0
+					}
+				}]
+		}, {
+			"id": "7003ffc2-023c-5cca-b9a8-09ff2bdd157e",
+			"name": "LV01 Final | Atrium | warm exhibit 3",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-736.1551, 216.0, 2478.4402],
+						"rotationQuaternion": [0.48839045, -0.4531207, 0.33119786, 0.66818],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.79, 0.79, 0.68],
+						"intensity": 0.056,
+						"enabled": false,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 42.0
+					}
+				}]
+		}, {
+			"id": "cdfb05b7-ab4d-549d-bd0b-f8edff022e7b",
+			"name": "LV01 Final | Atrium | warm exhibit 4",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-127.1116, 216.0, 2829.746],
+						"rotationQuaternion": [0.58854, 0.05864739, -0.0428669, 0.8051979],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.79, 0.79, 0.68],
+						"intensity": 0.056,
+						"enabled": false,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 42.0
+					}
+				}]
+		}, {
+			"id": "9b8bec88-c018-5cb1-867f-a2f38e6693a0",
+			"name": "LV01 Final | Atrium | warm exhibit 5",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1055.0055, 216.0, 3004.4988],
+						"rotationQuaternion": [0.48393857, -0.45989898, 0.33465058, 0.6650604],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.79, 0.79, 0.68],
+						"intensity": 0.056,
+						"enabled": true,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 42.0
+					}
+				}]
+		}, {
+			"id": "db06f16d-3afb-5ba3-88af-22d88fb26ff6",
+			"name": "LV01 Final | Atrium | warm exhibit 6",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-422.8338, 216.0, 3369.1455],
+						"rotationQuaternion": [0.586409, 0.066077396, -0.048081923, 0.8058824],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.79, 0.79, 0.68],
+						"intensity": 0.056,
+						"enabled": false,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 42.0
+					}
+				}]
+		}, {
+			"id": "d508a4c5-826c-5441-b6cc-7c1a69f9ae11",
+			"name": "LV01 Final | Atrium | soft threshold falloff",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-246.7618, 183.0, 2333.5896],
+						"rotationQuaternion": [0.3387815, -0.24219812, 0.0907034, 0.9046215],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.42, 0.59, 0.69],
+						"intensity": 0.088,
+						"enabled": true,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "d3caa191-8bbf-5ef4-b046-a7e8d69644ce",
+			"name": "LV01 Final | Atrium | rear green separation",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-927.7956, 333.0, 3424.2056],
+						"rotationQuaternion": [0.19562355, 0.79601, -0.46439746, 0.33531255],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.44, 0.6, 0.65],
+						"intensity": 0.405,
+						"enabled": false,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 83.0
+					}
+				}]
+		}, {
+			"id": "be042fad-f7fe-58dd-9f2a-067b813f6121",
+			"name": "LV01 Final | Atrium | moon beam through east roof glass",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-542.7911, 450.56033, 3078.964],
+						"rotationQuaternion": [0.058538295, 0.9023564, -0.40677175, 0.1298576],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.53, 0.76, 0.84],
+						"intensity": 2.35,
+						"enabled": false,
+						"rangeCm": 555.0,
+						"outerConeAngleDegrees": 43.0
+					}
+				}]
+		}, {
+			"id": "b0617bc3-c7af-55af-92d7-45af8883f144",
+			"name": "LV01 Final | Atrium | faint roof spill",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-754.3135, 440.0, 2997.3596],
+						"rotationQuaternion": [0.09969013, -0.78887975, 0.59166116, 0.13291988],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.44, 0.64, 0.73],
+						"intensity": 1.442,
+						"enabled": true,
+						"rangeCm": 555.0,
+						"outerConeAngleDegrees": 53.0
+					}
+				}]
+		}, {
+			"id": "feb36b9c-de64-5c8e-bacc-1e97ff25d019",
+			"name": "LV01 Final | Atrium | cool grazing light at the desk",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-286.2781, 176.0, 2526.1836],
+						"rotationQuaternion": [0.2753029, -0.3741947, 0.11736725, 0.87773097],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.46, 0.66, 0.76],
+						"intensity": 0.721,
+						"enabled": false,
+						"rangeCm": 365.0,
+						"outerConeAngleDegrees": 62.0
+					}
+				}]
+		}, {
+			"id": "34743908-8a56-544e-9e11-858f668fa5ad",
+			"name": "LV01 Final | Warm lantern | Atrium | reused warm wall sconce",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-651.8701, 133.52, 2335.4214],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.63, 0.37],
+						"intensity": 0.171,
+						"enabled": false,
+						"rangeCm": 285.0
+					}
+				}]
+		}, {
+			"id": "63d684ca-e832-5376-9d97-afd53359072f",
+			"name": "LV01 Final | Warm lantern | Atrium | reused warm wall sconce.001",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-45.5119, 133.52, 2685.1782],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.63, 0.37],
+						"intensity": 0.171,
+						"enabled": false,
+						"rangeCm": 285.0
+					}
+				}]
+		}, {
+			"id": "070589fb-37a4-5ebe-a4f4-106cb32f4cc8",
+			"name": "LV01 Final | Warm lantern | Atrium | reused warm wall sconce.002",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1138.5787, 133.52, 3007.0874],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.63, 0.37],
+						"intensity": 0.171,
+						"enabled": false,
+						"rangeCm": 285.0
+					}
+				}]
+		}, {
+			"id": "1858c333-718e-51ac-959c-14ed6eac55e8",
+			"name": "LV01 Final | Warm lantern | Atrium | reused warm wall sconce.003",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-383.2297, 133.52, 3442.7844],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.63, 0.37],
+						"intensity": 0.171,
+						"enabled": false,
+						"rangeCm": 285.0
+					}
+				}]
+		}, {
+			"id": "95feac64-c57d-53c9-bf22-47d4f08890c7",
+			"name": "LV01 Final | Warm lantern | Gallery north 1",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2278.3228, 122.64, 2408.0005],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.6, 0.29],
+						"intensity": 0.474,
+						"enabled": true,
+						"rangeCm": 285.0
+					}
+				}]
+		}, {
+			"id": "79dc7662-a372-5de3-a806-dd5a2b20dee0",
+			"name": "LV01 Final | Warm lantern | Gallery north 2",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2278.3228, 122.64, 2798.0002],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.6, 0.29],
+						"intensity": 0.474,
+						"enabled": true,
+						"rangeCm": 285.0
+					}
+				}]
+		}, {
+			"id": "dfa66801-17fb-5311-89a2-d97a176ca496",
+			"name": "LV01 Final | Warm lantern | Gallery north 3",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-338.93817, 107.75467, 2546.7627],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.6, 0.29],
+						"intensity": 0.35,
+						"enabled": true,
+						"rangeCm": 375.0
+					}
+				}]
+		}, {
+			"id": "9e4f4974-ddb3-537a-b615-30d9b79f0916",
+			"name": "LV01 Final | Warm lantern | Gallery north 4",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2278.3228, 122.64, 3858.0005],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.6, 0.29],
+						"intensity": 0.474,
+						"enabled": true,
+						"rangeCm": 285.0
+					}
+				}]
+		}, {
+			"id": "30cbe74a-ea78-58df-9632-df5aba553552",
+			"name": "LV01 Final | Warm lantern | Gallery north 5",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2278.3225, 122.64, 4198.0005],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.6, 0.29],
+						"intensity": 0.474,
+						"enabled": true,
+						"rangeCm": 285.0
+					}
+				}]
+		}, {
+			"id": "404bae62-1461-53dd-83d3-9505a387fa26",
+			"name": "LV01 Final | Atrium | player from Photo Zone",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-160.76382, 18.0, 2182.0002],
+						"rotationQuaternion": [-0.05983858, -0.2581286, -0.016020859, 0.96412253],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "CameraComponent",
+					"fields": {
+						"verticalFovDegrees": 100.0,
+						"orthographicHeight": 1000.0,
+						"clipDistances": [5.0, 10500.0],
+						"projectionMode": 0,
+						"saturation": 0.79,
+						"postProcessShaderPath": "",
+						"postProcessParameters": []
+					}
+				}]
+		}, {
+			"id": "0b94a3b2-6a30-5fd8-8cb1-ae3d251524ab",
+			"name": "LV01 Final | Gallery | 01 duct-side player view",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2090.3228, 42.0, 2293.0002],
+						"rotationQuaternion": [0.005132126, 0.07338842, -0.0003775955, 0.99729013],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "CameraComponent",
+					"fields": {
+						"verticalFovDegrees": 49.876854,
+						"orthographicHeight": 1000.0,
+						"clipDistances": [5.0, 10500.0],
+						"projectionMode": 0,
+						"saturation": 0.79,
+						"postProcessShaderPath": "",
+						"postProcessParameters": []
+					}
+				}]
+		}, {
+			"id": "51e2744b-dee8-5a90-8d25-b8daefc8ee91",
+			"name": "LV01 | Restroom Women Static",
+			"prefab": "Game/Content/BabyDoll/LV01_Restroom_Doors/Women_Red/Restroom_Red_Static.gltf",
+			"transform": {
+				"position": [-1575.3228, -86.0, 1535.4752],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "3808a3f0-94f8-584b-9a0d-403a1cd08d3e",
+			"name": "LV01 | Restroom Women Leaf",
+			"prefab": "Game/Content/BabyDoll/LV01_Restroom_Doors/Women_Red/Restroom_Red_Leaf.gltf",
+			"transform": {
+				"position": [-1575.3228, -86.0, 1483.2252],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "3a0a14ba-4f2b-5e4c-82b8-54e22d4b4767",
+			"name": "LV01 | Restroom Men Static",
+			"prefab": "Game/Content/BabyDoll/LV01_Restroom_Doors/Men_Blue/Restroom_Blue_Static.gltf",
+			"transform": {
+				"position": [-1575.3228, -86.0, 1935.5254],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "f5356973-8a67-5caa-b73d-a84e81bc5ad4",
+			"name": "LV01 | Restroom Men Leaf",
+			"prefab": "Game/Content/BabyDoll/LV01_Restroom_Doors/Men_Blue/Restroom_Blue_Leaf.gltf",
+			"transform": {
+				"position": [-1575.3228, -86.0, 1883.2753],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "c328f853-9e39-5e8e-9a17-c076c13a3117",
+			"name": "LV01 | Card Reader Large | Gallery",
+			"prefab": "Game/Content/BabyDoll/LV01_CardReader_Large/SM_CardReader_Large.gltf",
+			"transform": {
+				"position": [-2312.4465, 9.6, 2816.0005],
+				"rotation": [0.0, 0.70710677, 0.0, 0.70710677],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "a2ba2b38-1794-5f93-bf65-8ff17557ad00",
+			"name": "LV01 | Card Reader Compact | West Restroom",
+			"prefab": "Game/Content/BabyDoll/LV01_CardReader_Large/SM_CardReader_Restroom_Compact.gltf",
+			"transform": {
+				"position": [-1564.0227, 1.0, 1647.0002],
+				"rotation": [0.0, 0.70710677, 0.0, 0.70710677],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "f829b80b-88ca-51f8-9165-343814c0aa16",
+			"name": "LV01 | Card Reader Large | Staff Door Interior",
+			"prefab": "Game/Content/BabyDoll/LV01_CardReader_Large/SM_CardReader_Large.gltf",
+			"transform": {
+				"position": [-536.3228, 9.6, 1387.7002],
+				"rotation": [-0.0, -1.0, -0.0, 3.774895e-8],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}]
 }

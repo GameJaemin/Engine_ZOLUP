@@ -1,0 +1,14 @@
+{
+  "baseColorTexture": "Game/Content/BabyDoll/LV01_CardReader_Large/Textures/BD_CardReader_Large_BaseColor.png",
+  "normalTexture": "Game/Content/BabyDoll/LV01_CardReader_Large/Textures/BD_CardReader_Large_Normal.png",
+  "ormTexture": "Game/Content/BabyDoll/LV01_CardReader_Large/Textures/BD_CardReader_Large_ORM.png",
+  "baseColor": [
+    1,
+    1,
+    1
+  ],
+  "roughness": 1,
+  "metallic": 1,
+  "alphaMode": "Opaque",
+  "emissiveTexture": "Game/Content/BabyDoll/LV01_CardReader_Large/Textures/BD_CardReader_Large_Emissive.png"
+}
