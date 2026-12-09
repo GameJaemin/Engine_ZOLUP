@@ -289,7 +289,7 @@ void PrototypeMapComponent::Prepare()
 	candidate->nativeScene = std::make_unique<ContentSceneState>();
 	candidate->contentScene = candidate->nativeScene.get();
 	auto &state = *candidate->contentScene;
-	state.testing = true;
+	state.testing = !standaloneGame;
 	state.absolutePlacements = true;
 	state.document.independent = rulesVersion >= 5;
 	for(const auto& object:world.GetGameObjects())if(auto* rules=object->GetComponent<GameRulesComponent>()) {
@@ -412,7 +412,7 @@ void PrototypeMapComponent::Prepare()
 	}
 	if (PrototypeMap::onlineLaunch) { candidate->ConfigureOnlineLaunch(*PrototypeMap::onlineLaunch); }
 	candidate->soloControls = soloControls;
-	candidate->paused = false;
+	candidate->paused = standaloneGame;
 	candidate->inspect = false;
 	candidate->SetCaptured(false);
 	candidate->ApplyConfiguredOnlineLaunch();
@@ -428,7 +428,7 @@ void PrototypeMapComponent::Prepare()
 void PrototypeMapComponent::RouteInput(const InputState &raw)
 {
 	input = {};
-	if (ready && (focused || session->captured || session->evacuationMapOpen || (session->levelScenario && !session->levelScenario->readID.empty())) && (!ImGui::GetCurrentContext() || !ImGui::GetIO().WantTextInput))
+	if (ready && (standaloneGame || focused || session->captured || session->evacuationMapOpen || (session->levelScenario && !session->levelScenario->readID.empty())) && (!ImGui::GetCurrentContext() || !ImGui::GetIO().WantTextInput))
 	{
 		input = raw;
 	}

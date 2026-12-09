@@ -46,5 +46,6 @@ int RunEditorPlayTests(Engine& engine);
 int RunWalk(Engine& engine, const std::string& path, bool test, bool capture);
 int RunReview(Engine& engine, const std::string& path);
 int RunEditor(Engine& engine, const BabyDollOnlineLaunch& launch, bool fullscreen);
+int RunGameStart(Engine& engine, const BabyDollOnlineLaunch& launch, bool fullscreen, bool test = false);
 int RunThirdPerson(Engine& engine);
 }

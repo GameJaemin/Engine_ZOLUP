@@ -119,6 +119,7 @@ class BabyDollApplication final : public IApplication
 	friend struct ContentAuthoringTests;
 	friend struct WidgetCaptureTests;
 	friend struct V5ItemTests;
+	friend class GameStartApplication;
 	friend class PrototypeMapViewport;
 	friend struct ContentKitTests;
 public:

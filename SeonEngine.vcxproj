@@ -447,7 +447,7 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
-    <LocalDebuggerCommandArguments>--editor</LocalDebuggerCommandArguments>
+    <LocalDebuggerCommandArguments></LocalDebuggerCommandArguments>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
@@ -716,5 +716,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioFloorTests.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\GameStartApplication.h" />
+    <ClCompile Include="Game\Source\BabyDoll\GameStartApplication.cpp" />
   </ItemGroup>
 </Project>

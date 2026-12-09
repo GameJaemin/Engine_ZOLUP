@@ -4,7 +4,9 @@
 
 ## 실행과 편집
 
-인자 없이 실행하거나 `--editor`로 에디터를 연다. Content Browser에서 `Game/Content/Maps/Map_Prototype.level.json`을 열고 기본 툴바의 Play로 실행한다. `Map_Prototype Play` 창의 Game 화면을 클릭하면 조작한다. Esc로 마우스를 해제하고 툴바의 Pause / Resume / Stop을 사용한다. Controls / Settings의 Continue로 게임에 복귀한다.
+인자 없이 실행하면 `Game/Content/Maps/Map_Prototype.level.json`의 타이틀 화면부터 시작한다. 저장이 있으면 계속하기가 표시되고, 게임 시작 또는 계속하기를 선택하면 카메라 이동·일어나기 연출 뒤 플레이한다. 타이틀의 방향키·W/S는 메뉴만 움직이고 게임 진행은 멈춘다. `--windowed`로 창 모드 실행, F11로 전체 화면을 전환한다.
+
+편집할 때는 `--editor`로 에디터를 연다. Content Browser에서 같은 맵을 열고 기본 툴바의 Play로 실행한다. 에디터의 Play / Pause / Stop 경로는 별도로 유지한다. `--game-start-test`는 게임 전용 실행 경로의 타이틀 대기·설정 복귀·시작 전환을 검사한다.
 
 Hierarchy에서 배치 루트를 선택해 Transform을 바꾼다. 게임 기능은 `PrototypePlacementComponent`, 자식의 외형은 기본 Mesh / Material / Light 컴포넌트로 편집한다. 저장·Undo/Redo는 최신 에디터 기능을 사용한다. `Map_Prototype session`의 `PrototypeMapComponent`에서 도움 방식 A/B/C, 발동 사망 횟수, 입력 무시 횟수, 소리 배율 및 대피도 일시정지 여부를 설정한다. 기본 도움 방식은 A다.
 

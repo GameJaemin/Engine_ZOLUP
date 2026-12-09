@@ -4,13 +4,13 @@
 
 [2026-12-08 실행 검증 기록](../../../Docs/ContentHandoffValidation.md): Debug/Release 빌드와 자동 검사 10개 통과. 시작 카메라 거리 및 RenderMap의 JSON 충돌 표식으로 인한 걷기 검사는 실패 상태다. 아래 과거 기록과 현재 결과를 구분한다.
 
-최신 에디터에서 `Game/Content/Maps/Map_Prototype.level.json`을 열고 Play로 실행한다. 기본 실행도 에디터를 연다. 구형 `--contents` 장면, Gallery 데이터, 전용 콘텐츠 편집기와 변환 도구는 제거했다.
+인자 없이 실행하면 `Game/Content/Maps/Map_Prototype.level.json`을 불러와 타이틀 화면부터 시작한다. 게임 시작·계속하기를 선택하기 전에는 진행과 플레이어 이동이 멈춘다. `--windowed`는 창 모드, F11은 전체 화면 전환이다. 편집은 `--editor`로 에디터를 열고 같은 맵의 Play를 사용한다. 구형 `--contents` 장면, Gallery 데이터, 전용 콘텐츠 편집기와 변환 도구는 제거했다.
 
 - [실행·편집·LAN·검증 명령](../../../Docs/MapPrototype.md)
 - [v4 규칙과 에디터 도움 설정](../../../Docs/BabyDollV4Prototype.md)
 - [빌드 설정](../../../Docs/BuildSetup.md)
 
-`PrototypeMapComponent`는 에디터가 소유하는 Play World에 게임을 준비한다. `PrototypePlacementComponent`의 설정과 기본 Transform / Mesh / Material / Light 계층을 적용한다. `BabyDollApplication`, ContentSceneRuntime 및 게임 컴포넌트는 네이티브 맵이 사용하는 게임 규칙·조립·판정을 담당한다. 별도 콘텐츠 에디터나 독립 게임 World는 생성하지 않는다. 네이티브 맵에 없는 기본 배치는 비활성화한다.
+`GameStartApplication`은 배치 맵을 게임 World로 불러오고, 에디터 실행에서는 에디터가 복제한 Play World를 사용한다. 두 경로 모두 `PrototypeMapComponent`가 같은 게임 세션을 준비한다. `PrototypePlacementComponent`의 설정과 기본 Transform / Mesh / Material / Light 계층을 적용한다. `BabyDollApplication`, ContentSceneRuntime 및 게임 컴포넌트는 네이티브 맵이 사용하는 게임 규칙·조립·판정을 담당한다. 네이티브 맵에 없는 기본 배치는 비활성화한다.
 
 v4는 1F/B1F 진행, 랜덤 열쇠·문, 특수 이동과 숨기, 사물 소리, 스티치 AI, 소지품·소모품, 체크포인트, CCTV, 심박·입력 도움을 지원한다. 도움 방식 A/B/C는 에디터에서 설정하며 기본값은 A다. 근접 조명·Jolt 프랍·게임 오디오와 공용 캐릭터 설정도 유지한다.
 

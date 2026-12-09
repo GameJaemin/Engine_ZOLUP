@@ -14,6 +14,7 @@ int wmain(int argc, wchar_t* argv[])
 {
 	bool triggerAuthoringTest=false;
 	bool widgetCaptureTest=false;
+	bool gameStartTest=false;
 	bool scenarioArtSwap=false;
 	bool hidingAuthoringTest=false;
 	bool contentAuthoringTest=false;
@@ -74,6 +75,7 @@ int wmain(int argc, wchar_t* argv[])
 		if(argument==L"--level-scenario-test")scenarioTest=true;
 		if(argument==L"--level-scenario-floor-test"){scenarioTest=true;scenarioFloorsOnly=true;}
 		if(argument==L"--uiux-v5-test")widgetCaptureTest=true;
+		if(argument==L"--game-start-test"){gameStartTest=true;startFullscreen=false;}
 		if(argument==L"--level-scenario-flow-test")scenarioFlow=true;
 		if(argument==L"--level-scenario-1f-test"){scenarioFlow=true;scenarioFirstFloor=true;}
 		if(argument==L"--art-swap-flow-test"){scenarioFlow=true;scenarioArtSwap=true;}
@@ -141,6 +143,7 @@ int wmain(int argc, wchar_t* argv[])
 	}
 
 	Engine engine(stockLevelReview ? nullptr : &GameLaunch::RegisterComponents);
+	if(gameStartTest){try{return GameLaunch::RunGameStart(engine,onlineLaunch,false,true);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(widgetCaptureTest){try{return GameLaunch::RunWidgetCapture(engine);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(prefabize==4){try{return GameLaunch::RunSpreadBasement(engine, resaveOnly);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
 	if(prefabize){try{return GameLaunch::RunPrefabize(engine, prefabize);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
@@ -196,5 +199,6 @@ int wmain(int argc, wchar_t* argv[])
 		return GameLaunch::RunThirdPerson(engine);
 	}
 
-	return GameLaunch::RunEditor(engine, onlineLaunch, startFullscreen);
+	try { return GameLaunch::RunGameStart(engine, onlineLaunch, startFullscreen); }
+	catch(const std::exception& error){std::fprintf(stderr,"%s\n",error.what());return 1;}
 }
