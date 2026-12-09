@@ -319,12 +319,11 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	if (!registry.AddField<ReflectionCaptureComponent>("intensity", &ReflectionCaptureComponent::GetIntensity, &ReflectionCaptureComponent::SetIntensity, { .dragSpeed = 0.05f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
 	if (!registry.AddField<ReflectionCaptureComponent>("boxHalfExtents", &ReflectionCaptureComponent::GetBoxHalfExtents, &ReflectionCaptureComponent::SetBoxHalfExtents, { .displayName = "Box Half Extents (cm)", .dragSpeed = 1.0f })) { return false; }
 
-	if (registry.Register<ExponentialHeightFogComponent, Component>("ExponentialHeightFogComponent", { .description = "높이가 올라갈수록 옅어지는 안개를 장면에 깐다. World에서 켜진 첫 컴포넌트만 쓴다." }) == nullptr) { return false; }
+	if (registry.Register<ExponentialHeightFogComponent, Component>("ExponentialHeightFogComponent", { .description = "높이가 올라갈수록 옅어지는 안개를 장면에 깐다. 기준 높이는 GameObject의 Y 위치다. World에서 켜진 첫 컴포넌트만 쓴다." }) == nullptr) { return false; }
 	if (!registry.AddField<ExponentialHeightFogComponent>("enabled", &ExponentialHeightFogComponent::IsEnabled, &ExponentialHeightFogComponent::SetEnabled)) { return false; }
 	if (!registry.AddField<ExponentialHeightFogComponent>("color", &ExponentialHeightFogComponent::GetColor, &ExponentialHeightFogComponent::SetColor, { .isColor = true })) { return false; }
 	if (!registry.AddField<ExponentialHeightFogComponent>("density", &ExponentialHeightFogComponent::GetDensity, &ExponentialHeightFogComponent::SetDensity, { .dragSpeed = 0.001f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
 	if (!registry.AddField<ExponentialHeightFogComponent>("heightFalloff", &ExponentialHeightFogComponent::GetHeightFalloff, &ExponentialHeightFogComponent::SetHeightFalloff, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
-	if (!registry.AddField<ExponentialHeightFogComponent>("baseHeight", &ExponentialHeightFogComponent::GetBaseHeight, &ExponentialHeightFogComponent::SetBaseHeight, { .displayName = "Base Height (cm)", .dragSpeed = 1.0f })) { return false; }
 	if (!registry.AddField<ExponentialHeightFogComponent>("startDistance", &ExponentialHeightFogComponent::GetStartDistance, &ExponentialHeightFogComponent::SetStartDistance, { .displayName = "Start Distance (cm)", .dragSpeed = 10.0f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
 	// 0이면 끊는 거리가 없다.
 	if (!registry.AddField<ExponentialHeightFogComponent>("cutoffDistance", &ExponentialHeightFogComponent::GetCutoffDistance, &ExponentialHeightFogComponent::SetCutoffDistance, { .displayName = "Cutoff Distance (cm)", .dragSpeed = 10.0f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }

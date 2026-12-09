@@ -734,13 +734,16 @@ void RenderScene::PrepareFog(std::uint8_t layer) const
 	for (const ExponentialHeightFogComponent* component : exponentialHeightFogComponents)
 	{
 		if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
+		const TransformComponent* transform = component->GetGameObject()->GetComponent<TransformComponent>();
+		if (transform == nullptr) { continue; }
 
 		const Vector3 color = component->GetColor();
 		fog.enable = true;
 		fog.color = { color.x, color.y, color.z };
 		fog.density = component->GetDensity() * FogValueScale;
 		fog.heightFalloff = component->GetHeightFalloff() * FogValueScale;
-		fog.baseHeight = component->GetBaseHeight();
+		// 높이 안개라 위치의 높이만 쓴다.
+		fog.baseHeight = transform->GetWorldPosition().y;
 		fog.startDistance = component->GetStartDistance();
 		fog.cutoffDistance = component->GetCutoffDistance();
 		fog.maxOpacity = component->GetMaxOpacity();

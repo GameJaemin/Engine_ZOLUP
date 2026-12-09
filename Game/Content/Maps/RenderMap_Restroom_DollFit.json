@@ -275,7 +275,7 @@
           "fields": {
             "position": [
               0,
-              0,
+              36,
               0
             ],
             "scale": [
@@ -302,7 +302,6 @@
             ],
             "density": 0.099,
             "heightFalloff": 0.47,
-            "baseHeight": 36,
             "startDistance": 92,
             "cutoffDistance": 0,
             "maxOpacity": 0.15
