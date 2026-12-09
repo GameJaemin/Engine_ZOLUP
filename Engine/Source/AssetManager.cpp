@@ -1,5 +1,6 @@
 #include "AssetManager.h"
 
+#include "Audio/AudioClip.h"
 #include "Audio/AudioClipLoader.h"
 #include "Core/FileHelper.h"
 #include "Core/Log.h"
@@ -35,6 +36,10 @@
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <tuple>
+#include <type_traits>
+#include <typeindex>
+#include <typeinfo>
 #include <utility>
 #include <vector>
 
@@ -927,3 +932,82 @@ std::shared_ptr<const Prefab> AssetManager::LoadPrefab(std::string_view relative
 
 	return result;
 }
+
+namespace
+{
+	/** 경로의 마지막 조각(하위 이름 또는 파일 이름)을 Missing 객체의 표시용 이름으로 쓴다. */
+	std::string MakeMissingAssetName(std::string_view path)
+	{
+		const std::size_t cut = path.find_last_of("|/\\");
+		return std::string(cut == std::string_view::npos ? path : path.substr(cut + 1));
+	}
+
+	/** 내용이 빈 AssetType 객체를 만든다. 생성자 모양이 다른 타입은 빈 값을 넘긴다. */
+	template <typename AssetType>
+	std::shared_ptr<AssetType> CreateEmptyAsset(std::string name, std::string path)
+	{
+		if constexpr (std::is_same_v<AssetType, Material>)
+		{
+			return std::make_shared<Material>(std::move(name), std::move(path), MaterialParameters{});
+		}
+		else if constexpr (std::is_same_v<AssetType, AudioClip>)
+		{
+			return std::make_shared<AudioClip>(std::move(name), std::move(path), std::vector<float>{}, 0u, 0u);
+		}
+		else if constexpr (std::is_same_v<AssetType, ParticleEffect>)
+		{
+			return std::make_shared<ParticleEffect>(std::move(name), std::move(path), ParticleSettings{}, nullptr);
+		}
+		else
+		{
+			return std::make_shared<AssetType>(std::move(name), std::move(path));
+		}
+	}
+}
+
+template <typename AssetType>
+std::shared_ptr<const AssetType> AssetManager::GetMissingAsset(std::string_view path, TextureFormat textureFormat)
+{
+	constexpr bool isTexture2D = std::is_same_v<AssetType, Texture2D>;
+	if constexpr (isTexture2D)
+	{
+		if (textureFormat == TextureFormat::Unknown) { return nullptr; }
+	}
+
+	// 다른 캐시와 같은 키를 써서 표기만 다른 경로도 같은 객체로 모은다. 하위 에셋은 파일 부분만 정리하고 하위 이름을 붙인다.
+	const std::optional<std::pair<std::string_view, std::string_view>> parts = Paths::SplitSubAssetPath(path);
+	const std::optional<ResolvedAssetPath> resolved = ResolveAssetPath(parts.has_value() ? parts->first : path);
+	if (!resolved.has_value()) { return nullptr; }
+	std::string key = parts.has_value() ? std::format("{}|{}", resolved->cacheKey, parts->second) : resolved->cacheKey;
+
+	const TextureFormat keyFormat = isTexture2D ? textureFormat : TextureFormat::Unknown;
+	auto cacheKey = std::make_tuple(std::type_index(typeid(AssetType)), std::move(key), keyFormat);
+	if (const auto found = missingAssets.find(cacheKey); found != missingAssets.end())
+	{
+		// 키에 타입이 들어 있으므로 캐시한 객체는 AssetType이다.
+		return std::static_pointer_cast<const AssetType>(found->second);
+	}
+
+	std::shared_ptr<AssetType> created = CreateEmptyAsset<AssetType>(MakeMissingAssetName(path), std::string(path));
+	if constexpr (isTexture2D)
+	{
+		if (!created->InitializeMissing(textureFormat)) { return nullptr; }
+	}
+	else
+	{
+		created->MarkMissing();
+	}
+
+	Log::Write(LogLevel::Warning, "AssetManager", std::format("Missing asset '{}': the reference is kept without content", path));
+	missingAssets.emplace(std::move(cacheKey), created);
+	return created;
+}
+
+// 템플릿 본문을 이 파일에 두므로, 저장할 수 있는 7개 타입만 여기서 만든다.
+template std::shared_ptr<const StaticMesh> AssetManager::GetMissingAsset<StaticMesh>(std::string_view, TextureFormat);
+template std::shared_ptr<const Material> AssetManager::GetMissingAsset<Material>(std::string_view, TextureFormat);
+template std::shared_ptr<const Texture2D> AssetManager::GetMissingAsset<Texture2D>(std::string_view, TextureFormat);
+template std::shared_ptr<const TextureCube> AssetManager::GetMissingAsset<TextureCube>(std::string_view, TextureFormat);
+template std::shared_ptr<const Model> AssetManager::GetMissingAsset<Model>(std::string_view, TextureFormat);
+template std::shared_ptr<const AudioClip> AssetManager::GetMissingAsset<AudioClip>(std::string_view, TextureFormat);
+template std::shared_ptr<const ParticleEffect> AssetManager::GetMissingAsset<ParticleEffect>(std::string_view, TextureFormat);

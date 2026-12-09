@@ -337,7 +337,7 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	if (registry.Register<AnimationComponent, Component>("AnimationComponent", { .description = "클립 하나를 재생해 노드 객체의 Transform을 움직인다. 붙이기만 해서는 재생되지 않는다." }) == nullptr) { return false; }
 	// 노드 배치표와 클립을 가진 모델이다. 원래 자세는 이 모델에서 계산하므로 따로 저장하지 않는다.
 	if (!registry.AddField<AnimationComponent>("model", &AnimationComponent::GetModel, &AnimationComponent::SetModel)) { return false; }
-	// 클립 노드 번호 순서의 노드 Transform 목록이다. 객체로 만들지 않은 뼈 노드는 가리키지 않는 원소다. 길이는 모델의 노드 수와 같다.
+	// 클립 노드 번호 순서의 노드 Transform 목록이다. 객체로 만들지 않은 뼈 노드는 가리키지 않는 원소다. 길이는 모델의 노드 수와 같다(모델이 Missing이면 저장된 그대로).
 	if (!registry.AddField<AnimationComponent>("nodeTransforms", &AnimationComponent::GetNodeTransforms, &AnimationComponent::SetNodeTransforms, { .displayName = "Nodes" })) { return false; }
 
 	if (registry.Register<AudioComponent, Component>("AudioComponent", { .description = "소속 객체 위치에서 클립을 3D로 재생한다. Auto Play를 켜면 플레이를 시작할 때 재생한다. 최대 거리가 0이면 멀어져도 무음이 되지 않는다." }) == nullptr) { return false; }

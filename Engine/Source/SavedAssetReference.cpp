@@ -21,13 +21,22 @@
 
 namespace
 {
+	/** 저장한 경로(Texture2D는 형식까지)의 Missing 객체를 참조로 돌려준다. 같은 경로면 같은 객체다. */
+	template <typename AssetType>
+	AssetReference GetMissingAssetReference(AssetManager& assets, const SavedAssetReference& saved)
+	{
+		return AssetReference(assets.GetMissingAsset<AssetType>(saved.path, saved.textureFormat));
+	}
+
 	// 저장할 수 있는 에셋 타입 하나다. load는 저장한 경로로 AssetManager가 캐시한 같은 에셋을 얻어 참조로 돌려준다.
+	// missing은 load가 실패했을 때 경로를 잃지 않도록 대신 쓸 Missing 객체를 돌려준다.
 	struct SavedAssetType
 	{
 		std::type_index type;
 		// 파일에 적는 이름이다. typeid의 이름은 컴파일러마다 달라 직접 정한다.
 		std::string_view name;
 		AssetReference (*load)(AssetManager& assets, const SavedAssetReference& saved);
+		AssetReference (*missing)(AssetManager& assets, const SavedAssetReference& saved);
 	};
 
 	// type_index는 컴파일 시점 상수가 될 수 없어, 처음 부를 때 한 번 만드는 지역 정적 변수로 둔다.
@@ -35,13 +44,13 @@ namespace
 	{
 		// Texture2D의 저장 이름은 클래스 이름을 Texture에서 바꾸기 전에 저장한 파일을 그대로 읽도록 "Texture"로 둔다.
 		static const std::array<SavedAssetType, 7> types = { {
-			{ typeid(StaticMesh), "StaticMesh", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadStaticMesh(saved.path)); } },
-			{ typeid(Material), "Material", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadMaterial(saved.path)); } },
-			{ typeid(Texture2D), "Texture", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadTexture2D(saved.path, saved.textureFormat)); } },
-			{ typeid(TextureCube), "TextureCube", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadTextureCube(saved.path)); } },
-			{ typeid(Model), "Model", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadModel(saved.path)); } },
-			{ typeid(AudioClip), "AudioClip", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadAudioClip(saved.path)); } },
-			{ typeid(ParticleEffect), "ParticleEffect", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadParticleEffect(saved.path)); } },
+			{ typeid(StaticMesh), "StaticMesh", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadStaticMesh(saved.path)); }, &GetMissingAssetReference<StaticMesh> },
+			{ typeid(Material), "Material", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadMaterial(saved.path)); }, &GetMissingAssetReference<Material> },
+			{ typeid(Texture2D), "Texture", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadTexture2D(saved.path, saved.textureFormat)); }, &GetMissingAssetReference<Texture2D> },
+			{ typeid(TextureCube), "TextureCube", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadTextureCube(saved.path)); }, &GetMissingAssetReference<TextureCube> },
+			{ typeid(Model), "Model", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadModel(saved.path)); }, &GetMissingAssetReference<Model> },
+			{ typeid(AudioClip), "AudioClip", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadAudioClip(saved.path)); }, &GetMissingAssetReference<AudioClip> },
+			{ typeid(ParticleEffect), "ParticleEffect", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadParticleEffect(saved.path)); }, &GetMissingAssetReference<ParticleEffect> },
 		} };
 		return types;
 	}
@@ -110,15 +119,30 @@ std::optional<SavedAssetReference> SaveAssetReference(const AssetReference& refe
 		return std::nullopt;
 	}
 
-	// 에셋에 남은 경로는 처음 요청한 표기일 수 있어, 파일에는 디스크를 조회한 실제 표기를 기록한다(PathConvention).
-	// 아래의 다시 얻기 확인은 캐시만 보므로 지워진 파일도 통과한다. 여기서 파일이 실제로 있는지도 함께 확인된다.
-	const std::optional<std::string> diskPath = FindDiskAssetPath(path);
-	if (!diskPath.has_value())
+	// Missing은 파일이 없어 디스크 표기를 조회할 수 없다. 이 경로를 다시 읽으면 진짜 에셋이 생기지 않는 한
+	// 같은 Missing 객체가 나오므로(LoadAssetReference), 보관한 경로를 그대로 적어 참조를 잃지 않는다.
+	if (asset->IsMissing())
 	{
-		LogFailure(context, std::format("{} '{}' has no file on disk for '{}'", assetType->name, asset->GetName(), path));
-		return std::nullopt;
+		saved.path = path;
+		if (assetType->type == std::type_index(typeid(Texture2D)))
+		{
+			saved.textureFormat = static_cast<const Texture2D&>(*asset).GetFormat();
+		}
+		return saved;
 	}
-	saved.path = *diskPath;
+
+	// 에셋에 남은 경로는 처음 요청한 표기일 수 있어, 파일에는 디스크를 조회한 실제 표기를 기록한다(PathConvention).
+	// 연 뒤에 파일이 지워졌으면 표기를 조회할 수 없다. 다시 읽으면 Missing이 되므로 Missing처럼 보관한 경로를 그대로 적는다.
+	const std::optional<std::string> diskPath = FindDiskAssetPath(path);
+	if (diskPath.has_value())
+	{
+		saved.path = *diskPath;
+	}
+	else
+	{
+		Log::Write(LogLevel::Warning, "AssetReference", std::format("{}: {} '{}' has no file on disk, keeping the path '{}'", context, assetType->name, asset->GetName(), path));
+		saved.path = path;
+	}
 
 	if (assetType->type == std::type_index(typeid(Texture2D)))
 	{
@@ -155,14 +179,16 @@ std::optional<AssetReference> LoadAssetReference(const SavedAssetReference& save
 		return std::nullopt;
 	}
 
-	// 실패 이유는 각 Load 함수가 먼저 로그로 남긴다.
+	// 진짜 읽기를 먼저 해서, 없던 파일이 다시 생기면 원래 에셋을 쓴다. 실패 이유는 각 Load 함수가 먼저 로그로 남긴다.
 	AssetReference loaded = assetType->load(assets, saved);
-	const std::shared_ptr<const Asset>& asset = loaded.GetAsset();
-	if (asset == nullptr)
+	if (loaded.GetAsset() != nullptr) { return loaded; }
+
+	// 읽지 못한 참조도 경로를 잃지 않게 내용 없는 Missing 객체로 대신한다. 맵이나 Prefab 전체를 실패시키지 않는다.
+	AssetReference missing = assetType->missing(assets, saved);
+	if (missing.GetAsset() == nullptr)
 	{
 		LogFailure(context, std::format("could not load {} '{}'", saved.type, saved.path));
 		return std::nullopt;
 	}
-
-	return loaded;
+	return missing;
 }
