@@ -1,4 +1,5 @@
 #include "PrototypeTests.h"
+#include "GameKeyboardInputTests.h"
 #include "HandInventoryComponent.h"
 
 auto PrototypeTests::Run() -> int {
@@ -10,6 +11,7 @@ auto PrototypeTests::Run() -> int {
 			if (!condition) { ++failures; }
 		};
 		PrototypeConfig config;
+		RunGameKeyboardInputTests(check);
 		RunChapterTests(check);
 		std::filesystem::path checkpointTestDirectory;
 		if (Paths::GetAbsolutePath("Intermediate/BabyDoll/Tests", checkpointTestDirectory)) { RunCheckpointWriterTests(checkpointTestDirectory, check); }

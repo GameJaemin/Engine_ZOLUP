@@ -47,6 +47,8 @@
 							"scale": [1.0, 1.0, 1.0]
 						},
 						"collisionOffset": [0.0, 0.0, 0.0],
+						"interactionBoxCenter": [0.0, 0.0, 0.0],
+						"interactionBoxHalf": [0.0, 0.0, 0.0],
 						"entryPoint": [0.0, 0.0, 0.0],
 						"hidePoint": [0.0, 0.0, 0.0],
 						"exitPoint": [0.0, 0.0, -230.0],
@@ -65,6 +67,10 @@
 						"hidingCameraDistance": 135.0,
 						"hidingCameraFov": 55.0,
 						"passageKind": 0,
+						"passageFixedCamera": false,
+						"passageFixedPosition": [0.0, 150.0, -300.0],
+						"passageFixedTarget": [0.0, 60.0, 0.0],
+						"passageFixedFov": 65.0,
 						"initiallyLocked": true,
 						"breakable": true,
 						"color": [0.35, 0.4, 0.45],
@@ -83,6 +89,11 @@
 						"enabled": true,
 						"collision": false,
 						"soundPassThrough": false,
+						"monsterBlocked": false,
+						"spawnFacing": -1.0,
+						"monsterCannotOpen": false,
+						"doorType": "",
+						"inventoryIcon": "",
 						"designID": "L2:patrol_hall/node0",
 						"identityOwner": "1cadce3b-9d83-5625-8c1a-5aaff5dad06b",
 						"role": "patrol2",
@@ -98,6 +109,7 @@
 						"successSignal": "",
 						"failureSignal": "",
 						"unlockCondition": "",
+						"openedBy": "",
 						"ownerRoom": "",
 						"monitoredShutter": "",
 						"requiredKeyObject": null,
@@ -184,6 +196,8 @@
 							"scale": [1.0, 1.0, 1.0]
 						},
 						"collisionOffset": [0.0, 0.0, 0.0],
+						"interactionBoxCenter": [0.0, 0.0, 0.0],
+						"interactionBoxHalf": [0.0, 0.0, 0.0],
 						"entryPoint": [0.0, 0.0, 0.0],
 						"hidePoint": [0.0, 0.0, 0.0],
 						"exitPoint": [0.0, 0.0, -230.0],
@@ -202,6 +216,10 @@
 						"hidingCameraDistance": 135.0,
 						"hidingCameraFov": 55.0,
 						"passageKind": 0,
+						"passageFixedCamera": false,
+						"passageFixedPosition": [0.0, 150.0, -300.0],
+						"passageFixedTarget": [0.0, 60.0, 0.0],
+						"passageFixedFov": 65.0,
 						"initiallyLocked": true,
 						"breakable": true,
 						"color": [0.35, 0.4, 0.45],
@@ -220,6 +238,11 @@
 						"enabled": true,
 						"collision": false,
 						"soundPassThrough": false,
+						"monsterBlocked": false,
+						"spawnFacing": -1.0,
+						"monsterCannotOpen": false,
+						"doorType": "",
+						"inventoryIcon": "",
 						"designID": "L2:patrol_hall/node1",
 						"identityOwner": "060516e1-ee94-5b5d-96d6-6e3e8e3ff52c",
 						"role": "patrol2",
@@ -235,6 +258,7 @@
 						"successSignal": "",
 						"failureSignal": "",
 						"unlockCondition": "",
+						"openedBy": "",
 						"ownerRoom": "",
 						"monitoredShutter": "",
 						"requiredKeyObject": null,
@@ -321,6 +345,8 @@
 							"scale": [1.0, 1.0, 1.0]
 						},
 						"collisionOffset": [0.0, 0.0, 0.0],
+						"interactionBoxCenter": [0.0, 0.0, 0.0],
+						"interactionBoxHalf": [0.0, 0.0, 0.0],
 						"entryPoint": [0.0, 0.0, 0.0],
 						"hidePoint": [0.0, 0.0, 0.0],
 						"exitPoint": [0.0, 0.0, -230.0],
@@ -339,6 +365,10 @@
 						"hidingCameraDistance": 135.0,
 						"hidingCameraFov": 55.0,
 						"passageKind": 0,
+						"passageFixedCamera": false,
+						"passageFixedPosition": [0.0, 150.0, -300.0],
+						"passageFixedTarget": [0.0, 60.0, 0.0],
+						"passageFixedFov": 65.0,
 						"initiallyLocked": true,
 						"breakable": true,
 						"color": [0.35, 0.4, 0.45],
@@ -357,6 +387,11 @@
 						"enabled": true,
 						"collision": false,
 						"soundPassThrough": false,
+						"monsterBlocked": false,
+						"spawnFacing": -1.0,
+						"monsterCannotOpen": false,
+						"doorType": "",
+						"inventoryIcon": "",
 						"designID": "L2:patrol_hall/node2",
 						"identityOwner": "f01a7593-60a8-5171-9902-c1e2b255d571",
 						"role": "patrol2",
@@ -372,6 +407,7 @@
 						"successSignal": "",
 						"failureSignal": "",
 						"unlockCondition": "",
+						"openedBy": "",
 						"ownerRoom": "",
 						"monitoredShutter": "",
 						"requiredKeyObject": null,
@@ -458,6 +494,8 @@
 							"scale": [1.0, 1.0, 1.0]
 						},
 						"collisionOffset": [0.0, 0.0, 0.0],
+						"interactionBoxCenter": [0.0, 0.0, 0.0],
+						"interactionBoxHalf": [0.0, 0.0, 0.0],
 						"entryPoint": [0.0, 0.0, 0.0],
 						"hidePoint": [0.0, 0.0, 0.0],
 						"exitPoint": [0.0, 0.0, -230.0],
@@ -476,6 +514,10 @@
 						"hidingCameraDistance": 135.0,
 						"hidingCameraFov": 55.0,
 						"passageKind": 0,
+						"passageFixedCamera": false,
+						"passageFixedPosition": [0.0, 150.0, -300.0],
+						"passageFixedTarget": [0.0, 60.0, 0.0],
+						"passageFixedFov": 65.0,
 						"initiallyLocked": true,
 						"breakable": true,
 						"color": [0.35, 0.4, 0.45],
@@ -494,6 +536,11 @@
 						"enabled": true,
 						"collision": false,
 						"soundPassThrough": false,
+						"monsterBlocked": false,
+						"spawnFacing": -1.0,
+						"monsterCannotOpen": false,
+						"doorType": "",
+						"inventoryIcon": "",
 						"designID": "L2:patrol_hall/node3",
 						"identityOwner": "4f386fb2-b905-5928-9bac-1b8cb4fd5cb7",
 						"role": "patrol2",
@@ -509,6 +556,7 @@
 						"successSignal": "",
 						"failureSignal": "",
 						"unlockCondition": "",
+						"openedBy": "",
 						"ownerRoom": "",
 						"monitoredShutter": "",
 						"requiredKeyObject": null,
@@ -595,6 +643,8 @@
 							"scale": [1.0, 1.0, 1.0]
 						},
 						"collisionOffset": [0.0, 0.0, 0.0],
+						"interactionBoxCenter": [0.0, 0.0, 0.0],
+						"interactionBoxHalf": [0.0, 0.0, 0.0],
 						"entryPoint": [0.0, 0.0, 0.0],
 						"hidePoint": [0.0, 0.0, 0.0],
 						"exitPoint": [0.0, 0.0, -230.0],
@@ -613,6 +663,10 @@
 						"hidingCameraDistance": 135.0,
 						"hidingCameraFov": 55.0,
 						"passageKind": 0,
+						"passageFixedCamera": false,
+						"passageFixedPosition": [0.0, 150.0, -300.0],
+						"passageFixedTarget": [0.0, 60.0, 0.0],
+						"passageFixedFov": 65.0,
 						"initiallyLocked": true,
 						"breakable": true,
 						"color": [0.35, 0.4, 0.45],
@@ -631,6 +685,11 @@
 						"enabled": true,
 						"collision": false,
 						"soundPassThrough": false,
+						"monsterBlocked": false,
+						"spawnFacing": -1.0,
+						"monsterCannotOpen": false,
+						"doorType": "",
+						"inventoryIcon": "",
 						"designID": "L2:patrol_hall/node4",
 						"identityOwner": "fb789d8e-7195-522a-b5be-3cd5a4608a3b",
 						"role": "patrol2",
@@ -646,6 +705,7 @@
 						"successSignal": "",
 						"failureSignal": "",
 						"unlockCondition": "",
+						"openedBy": "",
 						"ownerRoom": "",
 						"monitoredShutter": "",
 						"requiredKeyObject": null,
@@ -732,6 +792,8 @@
 							"scale": [1.0, 1.0, 1.0]
 						},
 						"collisionOffset": [0.0, 0.0, 0.0],
+						"interactionBoxCenter": [0.0, 0.0, 0.0],
+						"interactionBoxHalf": [0.0, 0.0, 0.0],
 						"entryPoint": [0.0, 0.0, 0.0],
 						"hidePoint": [0.0, 0.0, 0.0],
 						"exitPoint": [0.0, 0.0, -230.0],
@@ -750,6 +812,10 @@
 						"hidingCameraDistance": 135.0,
 						"hidingCameraFov": 55.0,
 						"passageKind": 0,
+						"passageFixedCamera": false,
+						"passageFixedPosition": [0.0, 150.0, -300.0],
+						"passageFixedTarget": [0.0, 60.0, 0.0],
+						"passageFixedFov": 65.0,
 						"initiallyLocked": true,
 						"breakable": true,
 						"color": [0.35, 0.4, 0.45],
@@ -768,6 +834,11 @@
 						"enabled": true,
 						"collision": false,
 						"soundPassThrough": false,
+						"monsterBlocked": false,
+						"spawnFacing": -1.0,
+						"monsterCannotOpen": false,
+						"doorType": "",
+						"inventoryIcon": "",
 						"designID": "L2:patrol_hall/node5",
 						"identityOwner": "df9413df-aada-5b20-ab76-211d1212e1e5",
 						"role": "patrol2",
@@ -783,6 +854,7 @@
 						"successSignal": "",
 						"failureSignal": "",
 						"unlockCondition": "",
+						"openedBy": "",
 						"ownerRoom": "",
 						"monitoredShutter": "",
 						"requiredKeyObject": null,
@@ -903,6 +975,12 @@
 				}, {
 					"type": "GameRulesComponent",
 					"fields": {
+						"tentacleOpenStartDistance": 1500.0,
+						"tentacleOpenFullDistance": 650.0,
+						"tentacleOpenSpeed": 0.9,
+						"tentacleCloseSpeed": 0.55,
+						"titleCameraBlendSeconds": 1.8,
+						"titleCameraEasePower": 2.0,
 						"runSpeed": 680.0,
 						"minimumWalkSpeed": 200.0,
 						"patrol1": 170.0,
@@ -911,10 +989,18 @@
 						"patrol2": 170.0,
 						"chase2": 400.0,
 						"investigate2": 600.0,
-						"monsterRadius": 28,
-						"playerRadius": 28,
+						"monsterRadius": 28.0,
+						"playerRadius": 28.0,
 						"navigationCell": 10.0,
 						"lureSpeed": 50.0,
+						"fixedCamBlendTime": 0.5,
+						"pickupSeconds": 1.2,
+						"radioDuration": 10.0,
+						"lureDuration": 10.0,
+						"lureRadius": 4500.0,
+						"lureBreakDistance": 130.0,
+						"cardDoorWaitSeconds": 3.0,
+						"cardDoorWaitRadius": 250.0,
 						"beltDownSpeed": 260.0,
 						"beltUpSpeed": 190.0,
 						"monsterBeltSpeed": 300.0,
@@ -924,14 +1010,21 @@
 						"reinforcedDoorBreakCount": 10.0,
 						"doorKnockInterval": 1.0,
 						"doorOpenTimePatrol": 1.5,
-						
 						"assistDeaths": 5.0,
-						"cameraDistance": 430,
-						"cameraShoulder": 35,
-						"runningCameraDistance": 560,
+						"cameraDistance": 430.0,
+						"cameraShoulder": 35.0,
+						"runningCameraDistance": 560.0,
 						"radioApproachSpeed": 400.0,
 						"spaceScale1": 1.35,
 						"interactionFacingAngle": 45.0,
+						"crawlZoneAngle": 55.0,
+						"interactShowRadius": 400.0,
+						"radioTypeSpeed": 15.0,
+						"radioTextMaxLines": 3.0,
+						"respawnWaitForKey": 1.0,
+						"wakeInputLock": 1.0,
+						"hidePushOutDistance": 70.0,
+						"interactPopTime": 0.1,
 						"catchDistance2": 130.0,
 						"generatorShutterBreakSeconds": 3.2,
 						"radioCrackleSeconds": 3.2,
@@ -944,6 +1037,11 @@
 						"rhythmWindow": 0.75,
 						"fastInterval": 0.17,
 						"momentumDecay": 0.9,
+						"stepMoveTime": 0.38,
+						"walkToRunSpeed": 300.0,
+						"runToSprintSpeed": 480.0,
+						"scaredIdleRadius": 1000.0,
+						"doorUseCooldown": 1.2,
 						"stumbleTime": 0.28,
 						"stumbleMashSpeed": 100.0,
 						"approachRoarDistance": 0.0,
@@ -955,12 +1053,15 @@
 						"heartFearRise": 10.0,
 						"heartHideDrop": 4.0,
 						"heartIdleDrop": 2.5,
+						"topSpeedRatio": 0.95,
+						"heartSprintHoldTime": 3.0,
 						"footRadiusMinimum": 50.0,
 						"footRadiusMaximum": 408.0,
 						"heartRadiusMinimum": 50.0,
 						"heartRadiusMaximum": 1500.0,
 						"soundCurveExponent": 2.0,
 						"crawlSpeed": 175.0,
+						"suspiciousSlowRadius": 500.0,
 						"monsterAcceleration": 650.0,
 						"monsterBraking": 1100.0,
 						"monsterTurnRate": 220.0,
@@ -978,6 +1079,9 @@
 						"wrongSoundRadius": 4500.0,
 						"chaseStartDistance": 1000.0,
 						"mouseSensitivity": 0.13,
+						"cameraAimHeight": 195.0,
+						"cameraVerticalOffset": 10.0,
+						"cameraMaxLag": 60.0,
 						"cameraFov": 80.0,
 						"runningCameraFov": 96.0,
 						"cameraFollow": 16.0,
@@ -1006,10 +1110,7 @@
 						"caughtShakeStrength": 14.0,
 						"caughtShakeAngle": 8.0,
 						"caughtFadeStart": 1.15,
-						"caughtFadeTime": 0.35,
-						"cameraAimHeight": 195.0,
-						"cameraVerticalOffset": 10.0,
-						"cameraMaxLag": 60.0
+						"caughtFadeTime": 0.35
 					}
 				}]
 		}, {
@@ -1163,7 +1264,8 @@
 					"type": "SoundRingAppearanceComponent",
 					"fields": {
 						"color": [0.1, 0.65, 0.72],
-						"opacity": 0.3
+						"opacity": 0.3,
+						"maxRadius": 600.0
 					}
 				}]
 		}, {
@@ -1656,7 +1758,7 @@
 			"name": "청소 캐비닛 통로 (여→남)",
 			"prefab": "Game/Content/Prefabs/Kit/Crawl Passage.prefab.json",
 			"transform": {
-				"position": [-810.0, 0.0, 654.75],
+				"position": [-850.96234, 0.0, 654.75],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -1672,7 +1774,7 @@
 			"name": "청소 캐비닛 통로 (남→전시실)",
 			"prefab": "Game/Content/Prefabs/Kit/Crawl Passage.prefab.json",
 			"transform": {
-				"position": [-607.5, 0.0, 654.75],
+				"position": [-592.07385, 0.0, 654.75],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -1700,6 +1802,18 @@
 					"component": "PassageContentComponent",
 					"field": "identityOwner",
 					"value": "af18854e-853a-d361-e4d5-667b8f74a377"
+				}, {
+					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
+					"targetName": "Crawl Passage · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localCenter",
+					"value": [2.375, -100.0, 0.0]
+				}, {
+					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
+					"targetName": "Crawl Passage · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [94.125, 100.0, 90.75]
 				}, {
 					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
 					"targetName": "Art readable blockout (replaceable)",
@@ -1787,6 +1901,12 @@
 					"field": "identityOwner",
 					"value": "35a7cdc8-3c41-77e9-280d-be01851af393"
 				}, {
+					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
+					"targetName": "Crawl Passage · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [90.75, 100.0, 124.5]
+				}, {
 					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "TransformComponent",
@@ -1814,6 +1934,12 @@
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
+					"field": "doorType",
+					"value": "keycard"
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
 					"field": "designID",
 					"value": "staff.door"
 				}, {
@@ -1828,12 +1954,6 @@
 					"component": "DoorContentComponent",
 					"field": "role",
 					"value": "staffDoor"
-				}, {
-					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
-					"targetName": "Door · 기능",
-					"component": "DoorContentComponent",
-					"field": "doorType",
-					"value": "keycard"
 				}, {
 					"target": "7107e57a-a622-4ebb-80ac-b3b2825eb8c1",
 					"targetName": "Art readable blockout (replaceable)",
@@ -1862,14 +1982,14 @@
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
-					"field": "designID",
-					"value": "stairs.door"
+					"field": "doorType",
+					"value": "keycard"
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
-					"field": "doorType",
-					"value": "keycard"
+					"field": "designID",
+					"value": "stairs.door"
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
@@ -2041,6 +2161,18 @@
 					"field": "identityOwner",
 					"value": "90a41f1a-f265-91c3-88f1-1aeb85238553"
 				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localCenter",
+					"value": [0.0, -45.0, 72.0]
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [210.0, 150.0, 180.0]
+				}, {
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
@@ -2154,6 +2286,18 @@
 					"component": "HidingContentComponent",
 					"field": "identityOwner",
 					"value": "d45c2947-ccda-b029-a3a2-1139b5deb726"
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localCenter",
+					"value": [0.0, -45.0, 72.0]
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [210.0, 150.0, 180.0]
 				}, {
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
@@ -2269,6 +2413,18 @@
 					"field": "identityOwner",
 					"value": "425d70e2-421b-9efe-ae9a-2d524c329579"
 				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localCenter",
+					"value": [0.0, -45.0, 72.0]
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [200.0, 150.0, 180.0]
+				}, {
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
@@ -2377,6 +2533,18 @@
 					"field": "identityOwner",
 					"value": "44734a69-2df5-fb79-5ebd-a62954fd40a3"
 				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localCenter",
+					"value": [0.0, -45.0, 67.0]
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [205.0, 150.0, 175.0]
+				}, {
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
@@ -2476,6 +2644,18 @@
 					"component": "HidingContentComponent",
 					"field": "identityOwner",
 					"value": "da7ec6eb-17d4-b0d6-045a-b477c1e296a2"
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localCenter",
+					"value": [0.0, -45.0, 77.0]
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [220.0, 150.0, 185.0]
 				}, {
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
@@ -2607,6 +2787,12 @@
 					"field": "identityOwner",
 					"value": "a98e847e-2972-c4c0-34db-4f6fb8432cc1"
 				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [210.0, 150.0, 175.0]
+				}, {
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
@@ -2668,12 +2854,6 @@
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
-					"field": "openedBy",
-					"value": "cargo.reader"
-				}, {
-					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
-					"targetName": "Door · 기능",
-					"component": "DoorContentComponent",
 					"field": "identityOwner",
 					"value": "7297cbd6-b12d-aeb4-6578-ce8eef01d57c"
 				}, {
@@ -2682,6 +2862,12 @@
 					"component": "DoorContentComponent",
 					"field": "role",
 					"value": "cargo"
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "openedBy",
+					"value": "cargo.reader"
 				}, {
 					"target": "7107e57a-a622-4ebb-80ac-b3b2825eb8c1",
 					"targetName": "Art readable blockout (replaceable)",
@@ -3697,6 +3883,18 @@
 					"field": "identityOwner",
 					"value": "bb116075-f614-2558-4dee-56447da8a959"
 				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localCenter",
+					"value": [0.0, -45.0, 112.0]
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [290.0, 150.0, 220.0]
+				}, {
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
@@ -4287,6 +4485,12 @@
 					"field": "identityOwner",
 					"value": "da33a919-d80a-6a70-b2f9-6799e9e0af48"
 				}, {
+					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
+					"targetName": "Crawl Passage · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [135.0, 100.0, 90.0]
+				}, {
 					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "TransformComponent",
@@ -4829,6 +5033,18 @@
 					"field": "identityOwner",
 					"value": "d804a686-2b37-5e89-c112-aa86009e895b"
 				}, {
+					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
+					"targetName": "Crawl Passage · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localCenter",
+					"value": [15.0, -100.0, 0.0]
+				}, {
+					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
+					"targetName": "Crawl Passage · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [120.0, 100.0, 90.0]
+				}, {
 					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "TransformComponent",
@@ -4890,6 +5106,12 @@
 					"component": "PassageContentComponent",
 					"field": "identityOwner",
 					"value": "35d37543-ae88-5566-6f08-5cf94ada46d0"
+				}, {
+					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
+					"targetName": "Crawl Passage · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [135.0, 100.0, 90.0]
 				}, {
 					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
 					"targetName": "Art readable blockout (replaceable)",
@@ -5031,18 +5253,6 @@
 					"field": "identityOwner",
 					"value": "d7ccd782-55b9-8e01-d20e-8acf351f4ab0"
 				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismSeconds",
-					"value": 10.0
-				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismRadius",
-					"value": 4500.0
-				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
@@ -5110,18 +5320,6 @@
 					"component": "LureContentComponent",
 					"field": "identityOwner",
 					"value": "256337a6-07a2-5d53-6a39-3d854b0e244f"
-				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismSeconds",
-					"value": 10.0
-				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismRadius",
-					"value": 4500.0
 				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
@@ -5191,18 +5389,6 @@
 					"field": "identityOwner",
 					"value": "d0a467f2-dd42-080f-a3f4-9e846f9bf3e1"
 				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismSeconds",
-					"value": 10.0
-				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismRadius",
-					"value": 4500.0
-				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
@@ -5271,18 +5457,6 @@
 					"field": "identityOwner",
 					"value": "2be80e54-0edf-cb76-6fa3-50a625348f41"
 				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismSeconds",
-					"value": 10.0
-				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismRadius",
-					"value": 4500.0
-				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
@@ -5350,18 +5524,6 @@
 					"component": "LureContentComponent",
 					"field": "identityOwner",
 					"value": "32eb5608-0e88-51d7-ec36-399de5983bba"
-				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismSeconds",
-					"value": 10.0
-				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismRadius",
-					"value": 4500.0
 				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
@@ -5893,12 +6055,6 @@
 					"field": "mechanismSeconds",
 					"value": 13.2
 				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismRadius",
-					"value": 4500.0
-				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
@@ -5985,12 +6141,6 @@
 					"field": "mechanismSeconds",
 					"value": 13.2
 				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismRadius",
-					"value": 4500.0
-				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
@@ -6076,12 +6226,6 @@
 					"component": "LureContentComponent",
 					"field": "mechanismSeconds",
 					"value": 13.2
-				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismRadius",
-					"value": 4500.0
 				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
@@ -6183,18 +6327,6 @@
 					"field": "identityOwner",
 					"value": "39ba9c3b-ac38-6943-19d2-ea75860dc5c7"
 				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismSeconds",
-					"value": 10.0
-				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismRadius",
-					"value": 4500.0
-				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
@@ -6262,18 +6394,6 @@
 					"component": "LureContentComponent",
 					"field": "identityOwner",
 					"value": "f2f8441b-3b12-7aeb-bbfb-6f8f5876fd70"
-				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismSeconds",
-					"value": 10.0
-				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismRadius",
-					"value": 4500.0
 				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
@@ -6343,18 +6463,6 @@
 					"field": "identityOwner",
 					"value": "f7c567b6-7aec-1c19-7bd7-f28d9f620435"
 				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismSeconds",
-					"value": 10.0
-				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismRadius",
-					"value": 4500.0
-				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
@@ -6423,18 +6531,6 @@
 					"field": "identityOwner",
 					"value": "98bc129a-a0ba-f442-28d8-9928a82b34f0"
 				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismSeconds",
-					"value": 10.0
-				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismRadius",
-					"value": 4500.0
-				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
@@ -6502,18 +6598,6 @@
 					"component": "LureContentComponent",
 					"field": "identityOwner",
 					"value": "461be949-028c-8a4b-97cf-17768bd9f143"
-				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismSeconds",
-					"value": 10.0
-				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismRadius",
-					"value": 4500.0
 				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
@@ -6707,6 +6791,18 @@
 					"field": "identityOwner",
 					"value": "a5bc1339-e5ef-a3b7-0a02-82a3d3dac8e9"
 				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localCenter",
+					"value": [0.0, -45.0, 112.0]
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [290.0, 150.0, 220.0]
+				}, {
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
@@ -6829,6 +6925,18 @@
 					"field": "identityOwner",
 					"value": "874b4bf1-6f94-ad45-5eaa-7a4043417267"
 				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localCenter",
+					"value": [0.0, -45.0, 112.0]
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [290.0, 150.0, 220.0]
+				}, {
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
@@ -6942,6 +7050,18 @@
 					"component": "HidingContentComponent",
 					"field": "identityOwner",
 					"value": "66a5b9e0-e04d-aa31-dbb9-5136f7db87e9"
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localCenter",
+					"value": [0.0, -45.0, 112.0]
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [290.0, 150.0, 220.0]
 				}, {
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
@@ -7057,6 +7177,18 @@
 					"field": "identityOwner",
 					"value": "186237d2-13cb-6c79-51b0-7ce831f49945"
 				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localCenter",
+					"value": [0.0, -45.0, 112.0]
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [290.0, 150.0, 220.0]
+				}, {
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
@@ -7171,6 +7303,18 @@
 					"field": "identityOwner",
 					"value": "24a54dd1-23bf-7b2d-1b7a-66e06ea62b70"
 				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localCenter",
+					"value": [0.0, -45.0, 112.0]
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [290.0, 150.0, 220.0]
+				}, {
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
@@ -7284,6 +7428,18 @@
 					"component": "HidingContentComponent",
 					"field": "identityOwner",
 					"value": "7c7df646-f663-6548-d7e7-a63ed3d9cb5c"
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localCenter",
+					"value": [0.0, -45.0, 112.0]
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [290.0, 150.0, 220.0]
 				}, {
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
@@ -7889,9 +8045,15 @@
 			"overrides": [{
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [0.0, 480.0, 0.0]
+				}, {
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
 					"component": "CollisionContentComponent",
 					"field": "halfExtents",
-					"value": [10.0, 160.0, 700.0]
+					"value": [10.0, 480.0, 700.0]
 				}, {
 					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
 					"targetName": "Wall · 기능",
@@ -7904,6 +8066,12 @@
 					"component": "CollisionContentComponent",
 					"field": "identityOwner",
 					"value": "db058f41-44f2-0b02-cec7-5d5d32624fee"
+				}, {
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.0, 3.0, 1.0]
 				}, {
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
@@ -8722,6 +8890,12 @@
 					"component": "PassageContentComponent",
 					"field": "identityOwner",
 					"value": "97e65a49-1fa1-472b-4aaa-ebe6125a7683"
+				}, {
+					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
+					"targetName": "Crawl Passage · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [120.0, 100.0, 128.0]
 				}, {
 					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
 					"targetName": "Art readable blockout (replaceable)",
@@ -10161,12 +10335,6 @@
 					"field": "mechanismSeconds",
 					"value": 13.2
 				}, {
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
-					"component": "LureContentComponent",
-					"field": "mechanismRadius",
-					"value": 4500.0
-				}, {
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
@@ -10264,6 +10432,18 @@
 					"component": "HidingContentComponent",
 					"field": "identityOwner",
 					"value": "04dedc00-582f-c059-9141-8904c679fce9"
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localCenter",
+					"value": [0.0, -30.0, 102.0]
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [230.0, 150.0, 210.0]
 				}, {
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
@@ -14437,6 +14617,12 @@
 					"target": "4b622750-b860-42df-abb8-9c6894947ae9",
 					"targetName": "Room Area",
 					"component": "PrototypePlacementComponent",
+					"field": "monsterBlocked",
+					"value": true
+				}, {
+					"target": "4b622750-b860-42df-abb8-9c6894947ae9",
+					"targetName": "Room Area",
+					"component": "PrototypePlacementComponent",
 					"field": "designID",
 					"value": "L1:itf5x56m2wdcn"
 				}, {
@@ -14445,12 +14631,6 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "b86a6fa3-a4d2-4ac7-b379-c1da47d507ef"
-				}, {
-					"target": "4b622750-b860-42df-abb8-9c6894947ae9",
-					"targetName": "Room Area",
-					"component": "PrototypePlacementComponent",
-					"field": "monsterBlocked",
-					"value": true
 				}]
 		}, {
 			"id": "5c46deef-15df-4987-b20a-d175e607f62c",
@@ -14513,6 +14693,12 @@
 					"target": "4b622750-b860-42df-abb8-9c6894947ae9",
 					"targetName": "Room Area",
 					"component": "PrototypePlacementComponent",
+					"field": "monsterBlocked",
+					"value": true
+				}, {
+					"target": "4b622750-b860-42df-abb8-9c6894947ae9",
+					"targetName": "Room Area",
+					"component": "PrototypePlacementComponent",
 					"field": "designID",
 					"value": "L1:scqt0b1i2weh7"
 				}, {
@@ -14521,12 +14707,6 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "d9796447-4b95-4e1c-80bf-ed7fcd350231"
-				}, {
-					"target": "4b622750-b860-42df-abb8-9c6894947ae9",
-					"targetName": "Room Area",
-					"component": "PrototypePlacementComponent",
-					"field": "monsterBlocked",
-					"value": true
 				}]
 		}, {
 			"id": "41580330-c272-4397-a801-3031b5fdd186",
@@ -17479,7 +17659,7 @@
 			"name": "Wendy + Teddy",
 			"prefab": "Game/Content/Prefabs/Kit/Player Start.prefab.json",
 			"transform": {
-				"position": [-1507.3372, 0.0, -544.6346],
+				"position": [-1367.5354, 0.0, -544.6346],
 				"rotation": [0.0, 0.77334213, 0.0, 0.6339889],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -22943,14 +23123,14 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
-					"field": "triggerActions",
-					"value": "roar\ndarken\nflag|chase|0"
+					"field": "triggerCondition",
+					"value": "chasing"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
-					"field": "triggerCondition",
-					"value": "chasing"
+					"field": "triggerActions",
+					"value": "roar\ndarken\nflag|chase|0"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -25051,160 +25231,93 @@
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-{
-	"id": "2dfc8559-fb5b-42b9-a4ee-5e9f710274ba",
-	"name": "스티치 · 지하",
-	"folder": "Actors",
-	"prefab": "Game/Content/Prefabs/Characters/Stitch.prefab.json",
-	"transform": {
-		"position": [
-			650,
-			-1280,
-			-320
-		],
-		"rotation": [
-			0,
-			0,
-			0,
-			1
-		],
-		"scale": [
-			0.00001,
-			0.00001,
-			0.00001
-		]
-	},
-	"overrides": [
-		{
-			"target": "d0071de8-8266-429d-b711-dac3fb89fa2f",
-			"targetName": "Stitch",
-			"component": "GameRigComponent",
-			"field": "role",
-			"value": "stitchBasement"
-		}
-	]
-},
-{
-	"id": "c5bdedc9-65b7-4cd2-b49d-b587b9d37345",
-	"name": "지하 계단 방화 셔터",
-	"folder": "B1 Navigation",
-	"prefab": "Game/Content/Prefabs/Kit/Shutter.prefab.json",
-	"transform": {
-		"position": [
-			450,
-			-640,
-			-1450
-		],
-		"rotation": [
-			0,
-			0,
-			0,
-			1
-		],
-		"scale": [
-			1,
-			1,
-			1
-		]
-	},
-	"overrides": [
-		{
-			"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-			"targetName": "Shutter · 기능",
-			"component": "ShutterContentComponent",
-			"field": "designID",
-			"value": "stairs.shutter"
-		},
-		{
-			"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-			"targetName": "Shutter · 기능",
-			"component": "ShutterContentComponent",
-			"field": "identityOwner",
-			"value": "26bf9d08-87ec-ceac-9eb3-e6e4ac70b236"
-		},
-		{
-			"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-			"targetName": "Shutter · 기능",
-			"component": "ShutterContentComponent",
-			"field": "triggerCondition",
-			"value": "열림"
-		},
-		{
-			"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-			"targetName": "Shutter · 기능",
-			"component": "ShutterContentComponent",
-			"field": "initiallyLocked",
-			"value": false
-		},
-		{
-			"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-			"targetName": "Shutter · 기능",
-			"component": "ShutterContentComponent",
-			"field": "breakable",
-			"value": false
-		},
-		{
-			"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-			"targetName": "Shutter · 기능",
-			"component": "ShutterContentComponent",
-			"field": "monsterCannotOpen",
-			"value": true
-		},
-		{
-			"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-			"targetName": "Shutter · 기능",
-			"component": "ShutterContentComponent",
-			"field": "requiredKeyID",
-			"value": 0
-		},
-		{
-			"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-			"targetName": "Shutter · 기능",
-			"component": "ShutterContentComponent",
-			"field": "halfExtents",
-			"value": [
-				150,
-				150,
-				15
-			]
-		},
-		{
-			"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-			"targetName": "Shutter · 기능",
-			"component": "ShutterContentComponent",
-			"field": "openOffset",
-			"value": [
-				0,
-				300,
-				0
-			]
-		},
-		{
-			"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-			"targetName": "Shutter · 기능",
-			"component": "ShutterContentComponent",
-			"field": "triggerTarget",
-			"value": "L2:vuswt3yelzj5x"
-		},
-		{
-			"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-			"targetName": "Shutter · 기능",
-			"component": "ShutterContentComponent",
-			"field": "ownerRoom",
-			"value": "L2:vuswt3yelzj5x"
-		},
-		{
-			"target": "f035795f-6185-4f72-bc4d-ea021c5173a5",
-			"targetName": "Art B1 readable prototype (replaceable)",
-			"component": "TransformComponent",
-			"field": "scale",
-			"value": [
-				3,
-				3,
-				0.3
-			]
-		}
-	]
-}]
+		}, {
+			"id": "2dfc8559-fb5b-42b9-a4ee-5e9f710274ba",
+			"name": "스티치 · 지하",
+			"folder": "Actors",
+			"prefab": "Game/Content/Prefabs/Characters/Stitch.prefab.json",
+			"transform": {
+				"position": [650.0, -1280.0, -320.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [0.00001, 0.00001, 0.00001]
+			},
+			"overrides": [{
+					"target": "d0071de8-8266-429d-b711-dac3fb89fa2f",
+					"targetName": "Stitch",
+					"component": "GameRigComponent",
+					"field": "role",
+					"value": "stitchBasement"
+				}]
+		}, {
+			"id": "c5bdedc9-65b7-4cd2-b49d-b587b9d37345",
+			"name": "지하 계단 방화 셔터",
+			"folder": "B1 Navigation",
+			"prefab": "Game/Content/Prefabs/Kit/Shutter.prefab.json",
+			"transform": {
+				"position": [450.0, -640.0, -1450.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "openOffset",
+					"value": [0.0, 300.0, 0.0]
+				}, {
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "breakable",
+					"value": false
+				}, {
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "monsterCannotOpen",
+					"value": true
+				}, {
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "halfExtents",
+					"value": [150.0, 150.0, 15.0]
+				}, {
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "designID",
+					"value": "stairs.shutter"
+				}, {
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "identityOwner",
+					"value": "26bf9d08-87ec-ceac-9eb3-e6e4ac70b236"
+				}, {
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "triggerTarget",
+					"value": "L2:vuswt3yelzj5x"
+				}, {
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "triggerCondition",
+					"value": "열림"
+				}, {
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "ownerRoom",
+					"value": "L2:vuswt3yelzj5x"
+				}, {
+					"target": "f035795f-6185-4f72-bc4d-ea021c5173a5",
+					"targetName": "Art B1 readable prototype (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [3.0, 3.0, 0.3]
+				}]
+		}]
 }

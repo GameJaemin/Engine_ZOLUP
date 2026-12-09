@@ -514,6 +514,7 @@ void BabyDollApplication::PresentPlayerCharacter(float deltaTime, float speed)
 	crawlExitRemaining = speed < 15.0f ? (std::max)(0.0f, crawlExitRemaining - deltaTime) : 0.0f;
 	playerWakeRemaining = speed < 15.0f ? (std::max)(0.0f, playerWakeRemaining - deltaTime) : 0.0f;
 	if (!has(role)) { role = "idle"; loop = true; }
+	playerAnimator->SetRootMotionInPlace(role=="hideExit" && exitPushOut);
 	const auto isFootClip = [](std::string_view r) { return r.size() >= 2 && (r.back() == 'L' || r.back() == 'R') && (r.starts_with("walk") || r.starts_with("jog") || r.starts_with("run")); };
 	const bool footClip = isFootClip(role);
 	const bool locomotion = role == "walk" || role == "jog" || role == "run" || role=="carryWalk" || role=="carryRun";
@@ -1207,6 +1208,11 @@ void BabyDollApplication::LeaveTable(bool forced)
 		if (length > 0.01f && space.IsFree(rolled, config.playerRadius, config.playerHeight)) { destination = rolled; }
 	}
 	exitDestination = destination;
+	if (forced) {
+		const auto direction=exitDestination-exitStart;
+		if (direction.x*direction.x+direction.z*direction.z>.001f)
+			player->SetYaw(std::atan2(direction.x,direction.z)*57.2957795f);
+	}
 	exitTime = 0.0f;
 	// v5 4.2·7.3: normal exit = Crawl_Exit over HideExitTime; a broken table rolls
 	// the player out with Hide_PushOut (its clip length, 1.5 s).
@@ -1325,10 +1331,11 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 	}
 	if (player->GetMode() == PlayerMode::Exiting)
 	{
-		exitTime += deltaTime;
-		const float alpha = std::clamp(exitTime / exitDuration, 0.0f, 1.0f);
-		player->Teleport(Vector3::Lerp(exitStart, exitDestination, alpha * alpha * (3.0f - 2.0f * alpha)));
-		if (alpha >= 1.0f) { if(levelScenario)for(const auto& b:contentScene->gameplay)if(b.table==occupiedTable){ScenarioEvent("exit",b.item.designID);break;} player->SetMode(PlayerMode::Moving); occupiedTable = -1; }
+		if(!AdvanceTableExit(deltaTime)) {
+			occupiedTable=-1;
+			BeginCaught();
+			return;
+		}
 	}
 	// Entering the elevator ends this tick before the pursuer can catch up to the player.
 	Matrix4x4 exitInverse;
@@ -1612,8 +1619,10 @@ void BabyDollApplication::Present(float deltaTime)
 	if (soundRing)
 	{
 		// 0 배율의 역행렬이 렌더 경로로 전달되지 않게 보이지 않을 정도의 최소 반경을 쓴다.
-		// v5 8.2: 표시 반경 = 적이 듣는 반경 = max(발소리, 심장 소리). 상한을 두지 않는다(심박 150에서 1500cm).
-		const float shownRadius = soundRadius;
+		// v5 8.2: 적이 듣는 반경 = max(발소리, 심장 소리), 심박 150에서 1500cm.
+		// 화면에는 SoundRingAppearanceComponent.maxRadius(기본 600cm)까지만 그린다. 매 프레임 읽어 Play 중 수정도 반영한다.
+		const auto* ringAppearance = soundRing->GetComponent<SoundRingAppearanceComponent>();
+		const float shownRadius = (std::min)(soundRadius, ringAppearance ? ringAppearance->maxRadius : SoundRingAppearanceComponent::DefaultMaxRadius);
 		const float radius = (std::max)(0.001f, inspect ? 0.0f : shownRadius / 100.0f);
 		// 링은 평평한 띠라 경사·턱이 있는 바닥(지하 컨베이어 경사 등)에서는 바닥 아래로 묻힌다.
 		// 링 둘레와 중간의 바닥 높이 중 가장 높은 곳(같은 층, 60cm 이내) 위에 띄운다.
@@ -1856,7 +1865,7 @@ void BabyDollApplication::UpdateInteractionPrompt()
 {
 	if (!world) { return; }
 	InteractionPromptState state;
-	const Key useKey = PrototypeInputAdapter::GetUseKey(soloControls && !OnlineActive());
+	const Key useKey = inputAdapter.Use(soloControls && !OnlineActive());
 	state.interactKey = useKey;
 	state.useItemKey = useKey;
 	// 게임 진행 중에만 보인다. 메뉴(일시정지), 모델 미리보기, 대피도, 읽기·미니게임 창, 연출 중에는 숨긴다.

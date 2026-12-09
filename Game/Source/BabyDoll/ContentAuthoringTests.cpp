@@ -251,7 +251,12 @@ auto ContentAuthoringTests::OnUpdate(const InputState &, float) -> void {
             "saved map rule overrides reach actual movement config");
       CheckObjectSounds(a);
       CheckInteractionBoxes(a);
+      CheckCrawlInteractions(a);
+      CheckPushOutRootMotion(a);
+      CheckTableExitRecovery(a);
       CheckWidgetMenus(a);
+      CheckPlayerSettingsIO();
+      CheckPrefabOverrideFields();
       RunStitchVisualTests(*a.stitchVisual);
       CheckPatrolRoute(a);
       CheckCutsceneSkip(a);

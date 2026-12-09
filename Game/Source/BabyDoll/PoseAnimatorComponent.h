@@ -4,6 +4,7 @@
 #include "Core/Math/Transform.h"
 
 #include <memory>
+#include <optional>
 #include <string_view>
 #include <vector>
 
@@ -28,6 +29,8 @@ public:
 	/** 반복 위치를 직접 맞춘다. 걸음 표시가 왼발/오른발 반주기를 고를 때 쓴다. */
 	void SetCyclePosition(float cycles);
 	bool TryGetNodeWorldPosition(std::string_view name, Vector3& position) const;
+	std::optional<float> RootMotionProgress(std::string_view name, float normalizedTime) const;
+	void SetRootMotionInPlace(bool value) { rootMotionInPlace = value; }
 	void SetPlaying(bool newPlaying) { playing = newPlaying; }
 
 private:
@@ -42,4 +45,6 @@ private:
 	float blendDuration = 0.18f;
 	bool looping = true;
 	bool playing = true;
+	bool rootMotionInPlace = false;
+	std::optional<std::size_t> rootNode;
 };

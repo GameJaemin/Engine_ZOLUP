@@ -29,8 +29,15 @@ void RunInteractionVolumeTests()
 	}
 	space.obstacles.push_back({{-100,0,40},{100,200,50},true,true});
 	check(!InteractionAssist::Score(space,{0,0,0},{0,0,1},{0,100,100},150,45,{}, {},120,true),"box membership never bypasses intervening wall");
-	i={};i.behavior=ContentBehavior::Passage;i.entryPoint={0,0,0};i.exitPoint={0,0,1000};
-	check(InteractionVolumes::Contains(i,{0,0,-100})&&InteractionVolumes::Contains(i,{0,0,1100}),"both passage mouths have entry boxes");
-	check(!InteractionVolumes::Contains(i,{0,0,500}),"passage middle is never an entry box");
+	i={};i.behavior=ContentBehavior::Passage;i.entryPoint={0,0,0};i.exitPoint={0,0,1000};i.halfExtents={60,150,10};i.collisionOffset={0,0,500};
+	const float m=InteractionVolumes::PassageMargin;
+	check(InteractionVolumes::Boxes(i).size()==1,"passage has one trigger box around the whole passage");
+	for(float z:{-m+1,0.f,500.f,1000.f,1000+m-1})for(float x:{-60-m+1,0.f,60+m-1})
+		check(InteractionVolumes::Contains(i,{x,0,z}),"passage trigger covers both mouths, its body and the side margin");
+	check(!InteractionVolumes::Contains(i,{60+m+1,0,500})&&!InteractionVolumes::Contains(i,{0,0,-m-1})&&!InteractionVolumes::Contains(i,{0,0,1000+m+1}),"passage trigger ends at its margin");
+	i.transform.scale={1,1,2};
+	check(InteractionVolumes::Contains(i,{0,0,-m+1})&&!InteractionVolumes::Contains(i,{0,0,-m-1}),"passage margin stays in world cm on a scaled placement");
+	i.transform.scale={1,1,1};i.interactionBoxCenter={0,0,0};i.interactionBoxHalf={20,100,20};
+	check(InteractionVolumes::Contains(i,{0,0,15})&&!InteractionVolumes::Contains(i,{0,0,500}),"an authored passage trigger replaces the automatic one");
 }
 

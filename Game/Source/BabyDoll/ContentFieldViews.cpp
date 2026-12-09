@@ -43,6 +43,12 @@ inline Names Profile(std::string_view type) {
       own.insert(own.end(), part->begin(), part->end());
     return own;
   };
+  // Reach is an engine trigger (BoxColliderComponent beside the component):
+  // the game-side interaction box fields are hidden.
+  const auto WithTrigger = [](Names own) {
+    std::erase_if(own, [](std::string_view f) { return f == "interactionBoxCenter" || f == "interactionBoxHalf"; });
+    return own;
+  };
   if (type == "DoorContentComponent")
     return join({&Common(), &SoundEvent()},
                 {"requiredKeyObject", "requiredKeyID", "initiallyLocked", "unlockCondition", "openedBy", "openOffset",
@@ -51,13 +57,16 @@ inline Names Profile(std::string_view type) {
   if (type == "ShutterContentComponent")
     return {"ownerRoomObject", "ownerRoom", "shutterBreakSeconds", "generatorShutterBreakSeconds"};
   if (type == "HidingContentComponent")
-    return join({&Common()}, {"entryPoint", "hidePoint", "exitPoint", "hidingUses", "hidingCameraHeight", "hidingAimHeight",
+    return WithTrigger(join({&Common()}, {"fitInteractionTrigger", "entryPoint", "hidePoint", "exitPoint", "hidingUses", "hidingCameraHeight", "hidingAimHeight",
                               "hidingCameraDistance", "hidingCameraFov", "interactionRadius", "breakable",
-                              "soundPassThrough"});
+                              "soundPassThrough"}));
   if (type == "PickupContentComponent")
     return join({&Common(), &SoundEvent()}, {"keyID", "interactionRadius", "inventoryIcon"});
-  if (type == "PassageContentComponent")
-    return join({&Common()}, {"entryPoint", "exitPoint", "passageKind", "interactionRadius", "passageFixedCamera", "passageFixedPosition", "passageFixedTarget", "passageFixedFov"});
+  if (type == "PassageContentComponent") {
+    // The reach is the BoxColliderComponent beside it, not the game-side box.
+    return WithTrigger(join({&Common()}, {"fitInteractionTrigger", "entryPoint", "exitPoint", "passageKind", "interactionRadius",
+                                          "passageFixedCamera", "passageFixedPosition", "passageFixedTarget", "passageFixedFov"}));
+  }
   if (type == "LureContentComponent")
     return join({&Common(), &SoundEvent()}, {"interactionRadius", "mechanismSeconds", "mechanismRadius", "inventoryIcon"});
   if (type == "GeneratorPuzzleComponent" || type == "WiringPuzzleComponent")

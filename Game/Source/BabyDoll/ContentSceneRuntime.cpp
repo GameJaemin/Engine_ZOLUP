@@ -7,6 +7,8 @@
 #include "BabyDollApplication.h"
 #include "CheckpointWriter.h"
 #include "Component/BoxColliderComponent.h"
+#include "InteractionTrigger.h"
+#include "Physics/CollisionProfile.h"
 #include "Component/CameraComponent.h"
 #include "Component/DirectionalLightComponent.h"
 #include "Component/PointLightComponent.h"
@@ -38,6 +40,14 @@
 
 namespace
 {
+	// Interaction triggers (Pawn-only sensors on placements) start switched off
+	// in Play and hold a body only near the player (InteractionOverlaps), so they
+	// cost nothing at load; every other box collider is a permanent body.
+	bool CountsTowardPhysicsBudget(const GameObject& object)
+	{
+		return object.GetComponent<BoxColliderComponent>() && !InteractionTrigger::IsTriggerObject(object);
+	}
+
 	const ContentItem* SourceItem(const ContentDocument& document, const std::string& source)
 	{
 		for (const ContentItem& item : document.items)
@@ -179,6 +189,15 @@ namespace
 			{
 				BoxColliderComponent* clone = Add<BoxColliderComponent>(*copies[n]);
 				(void)clone->SetLocalBox(box->GetLocalCenter(), box->GetLocalHalfExtents());
+				// Keep the collision settings too: an interaction trigger must stay a
+				// Pawn-only sensor, never become a default blocking box.
+				(void)clone->SetCollisionChannel(box->GetCollisionChannel());
+				for (std::size_t c = 0; c < MaxCollisionChannelCount; ++c)
+				{
+					const auto channel = static_cast<CollisionChannel>(c);
+					if (CollisionProfile::Get().IsChannelDefined(channel))
+						(void)clone->SetResponseToChannel(channel, box->GetResponseToChannel(channel));
+				}
 			}
 			if (const RigidBodyComponent* body = originals[n]->GetComponent<RigidBodyComponent>())
 			{
@@ -787,7 +806,12 @@ bool BabyDollApplication::ApplyContentScene()
 						{
 							light->SetEnabled(false);
 						}
-						if (auto* box = node->GetComponent<BoxColliderComponent>())
+						// A disabled placement keeps its object; its interaction trigger only goes off.
+						if (InteractionTrigger::IsTriggerObject(*node))
+						{
+							InteractionTrigger::SetOn(*node->GetComponent<BoxColliderComponent>(), false);
+						}
+						else if (auto* box = node->GetComponent<BoxColliderComponent>())
 						{
 							box->UnregisterStaticBody();
 							node->Destroy();
@@ -1187,7 +1211,7 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 				{
 					for (GameObject* node : Tree(*root))
 					{
-						if (node->GetComponent<BoxColliderComponent>())
+						if (CountsTowardPhysicsBudget(*node))
 						{
 							++extraBodies;
 						}
@@ -1283,9 +1307,14 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 	std::size_t bodies = extraBodies;
 	for (const auto& o : world->GetGameObjects())
 	{
-		if (o->GetComponent<BoxColliderComponent>() && !removed.contains(o.get()))
+		if (CountsTowardPhysicsBudget(*o) && !removed.contains(o.get()))
 		{
 			++bodies;
+		}
+		// Interaction triggers start off; InteractionOverlaps switches on the near ones.
+		else if (InteractionTrigger::IsTriggerObject(*o))
+		{
+			InteractionTrigger::SetOn(*o->GetComponent<BoxColliderComponent>(), false);
 		}
 	}
 	if (bodies > 64)

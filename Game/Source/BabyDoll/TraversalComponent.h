@@ -25,18 +25,6 @@ struct TraversalLink
 	float passageCameraHeight=130.0f;
 };
 
-// Crawl entry zone: a box in front of each passage opening (cm). The player
-// may use the passage while standing anywhere inside it (including pressed
-// against the opening) and looking into the passage.
-struct CrawlEntryZone
-{
-	float depth = 90.0f;      // out from the opening
-	float inside = 40.0f;     // into the opening
-	float halfWidth = 50.0f;  // to each side of the passage axis
-	float height = 100.0f;    // vertical tolerance
-	float facingDegrees = 55.0f;
-};
-
 struct TraversalCameraShot
 {
 	Vector3 position;
@@ -63,9 +51,11 @@ public:
 		active = value.active; lastFoot = value.lastFoot; mistakeFoot = value.mistakeFoot; slips = value.slips; floor = value.floor; progress = value.progress; targetProgress = value.targetProgress; stamina = value.stamina; sinceFoot = value.sinceFoot; speed = value.speed; stumbleTime = value.stumbleTime; reverse = value.reverse; mistake = value.mistake;
 	}
 	int Find(const Vector3& position, float yaw, const GameplaySpace* space=nullptr) const;
+	/** A crawl-only opening never lets a standing player use an object across it. */
+	bool SeparatesInteraction(const Vector3& player, const Vector3& target, float bodyHeight) const;
 	bool Begin(int index, PlayerMoveComponent& player, const PrototypeConfig& config = {}, const GameplaySpace* space=nullptr);
-	/** 기어가기 진입구 앞 상자 영역 안에서 view가 통로 안쪽을 향하면 정렬값(cos)을, 아니면 nullopt를 돌려준다. */
-	std::optional<float> EntryZoneFacing(int index, const Vector3& position, const Vector3& view, const CrawlEntryZone& zone) const;
+	/** 기어가기 통로: position 쪽 입구에서 반대편으로 가는 방향을 view가 maxDegrees 안으로 바라보면 정렬값(cos)을, 아니면 nullopt를 돌려준다. 거리 판정은 하지 않는다(배치 트리거 박스가 담당). */
+	std::optional<float> CrawlEntryFacing(int index, const Vector3& position, const Vector3& view, float maxDegrees) const;
 	bool CanBegin(int index, const PlayerMoveComponent& player, const PrototypeConfig& config = {}, const GameplaySpace* space=nullptr) const;
 	bool Leave(PlayerMoveComponent& player, const GameplaySpace& space, const PrototypeConfig& config = {});
 	/** 진행 중인 기어가기 통로를 반대편 끝에서 바로 나온다. 출구가 막혀 있으면 아무것도 바꾸지 않고 false다. */

@@ -661,6 +661,8 @@
     <ClCompile Include="Game\Source\BabyDoll\InteractionVolumes.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\InteractionOverlaps.h" />
     <ClCompile Include="Game\Source\BabyDoll\InteractionOverlaps.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\InteractionTrigger.h" />
+    <ClCompile Include="Game\Source\BabyDoll\InteractionTrigger.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game\Source\BabyDoll\InteractionVolumeVisualizer.h" />
@@ -720,5 +722,39 @@
   <ItemGroup>
     <ClInclude Include="Game\Source\BabyDoll\GameStartApplication.h" />
     <ClCompile Include="Game\Source\BabyDoll\GameStartApplication.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\GameKeyboardInput.h" />
+    <ClCompile Include="Game\Source\BabyDoll\GameKeyboardInput.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\GameKeyboardInputTests.h" />
+    <ClCompile Include="Game\Source\BabyDoll\GameKeyboardInputTests.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\EditorTitleTests.h" />
+    <ClCompile Include="Game\Source\BabyDoll\EditorTitleTests.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\InteractionSelection.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\CrawlInteractionTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\PrefabOverrideFieldTests.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\GameKeyBindings.h" />
+    <ClCompile Include="Game\Source\BabyDoll\GameKeyBindings.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\KeyBindingMenu.h" />
+    <ClCompile Include="Game\Source\BabyDoll\KeyBindingMenu.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\PrototypeInputAdapter.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\PushOutRootMotionTests.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Source\BabyDoll\AtomicTextFile.h" />
+    <ClCompile Include="Game\Source\BabyDoll\AtomicTextFile.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\TableExitRecovery.h" />
+    <ClCompile Include="Game\Source\BabyDoll\TableExitRecovery.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\TableExit.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\TableExitRecoveryTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\PlayerSettingsIOTests.cpp" />
   </ItemGroup>
 </Project>

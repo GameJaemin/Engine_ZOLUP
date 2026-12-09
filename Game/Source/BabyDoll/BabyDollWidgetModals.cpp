@@ -26,6 +26,7 @@ void BabyDollApplication::UpdateWidgetModals(const InputState &input,
     return;
   const bool map =
       m.mode == "map" || m.mode == "pamphlet" || m.mode == "secpanel";
+  const std::string use = GameKeyBindings::Name(inputAdapter.Use(soloControls));
   h.root.Set(h.panel, map ? Vector2{24, 24} : Vector2{360, 170},
              map ? Vector2{1872, 1032} : Vector2{1200, 740}, .96f,
              {.015f, .015f, .018f});
@@ -37,12 +38,19 @@ void BabyDollApplication::UpdateWidgetModals(const InputState &input,
                                      : "안내 지도",
              {map ? 72.f : 408.f, map ? 56.f : 210.f});
   h.root.Set(h.hint,
-             m.mode == "generator"
-                 ? (soloControls ? "마우스로 공을 따라가기 · 오른쪽 버튼 타이밍 맞추기 · Esc 닫기" : "마우스로 공을 따라가기 · T 타이밍 맞추기 · Esc 닫기")
+             m.mode == "generator" ? "마우스로 공을 따라가기 · " + use +
+                                         " 타이밍 맞추기 · Esc 닫기"
              : m.mode == "convpanel"
-                 ? (soloControls ? "선을 따라 색 확인 · S 파랑 / D 분홍 · Esc 닫기" : "선을 따라 색 확인 · S 파랑 / . 분홍 · Esc 닫기")
-             : m.mode == "secpanel" ? (soloControls ? "오른쪽 버튼 셔터 조작 · ← → 층 선택 · Esc 닫기" : "T 셔터 조작 · ← → 층 선택 · Esc 닫기")
-                                    : (soloControls ? "← → 층 선택 · 오른쪽 버튼 또는 Esc 닫기" : "← → 층 선택 · T 또는 Esc 닫기"),
+                 ? "선을 따라 색 확인 · " +
+                       GameKeyBindings::Name(
+                           inputAdapter.keys[GameKeyBindings::LeftFoot]) +
+                       " 파랑 / " +
+                       GameKeyBindings::Name(
+                           inputAdapter.keys.RightFoot(soloControls)) +
+                       " 분홍 · Esc 닫기"
+             : m.mode == "secpanel"
+                 ? use + " 셔터 조작 · ← → 층 선택 · Esc 닫기"
+                 : "← → 층 선택 · " + use + " 또는 Esc 닫기",
              {960, 970}, {}, {.5f, 1}, 1, Common);
   const auto *vp = HudViewport();
   if (auto p = input.GetMousePosition()) {
@@ -67,7 +75,8 @@ void BabyDollApplication::UpdateWidgetModals(const InputState &input,
         if (e.key == Key::Right)
           h.floor =
               (std::min)(int(config.floorHeights.size()) - 1, h.floor + 1);
-        if (m.mode == "secpanel" && (e.key == PrototypeInputAdapter::GetUseKey(soloControls) || e.key == Key::Enter)) {
+        if (m.mode == "secpanel" &&
+            (e.key == inputAdapter.Use(soloControls) || e.key == Key::Enter)) {
           std::string id = item->monitoredShutter.empty()
                                ? (!s.Flag("control.secured") && !s.Flag("power")
                                       ? "L2:k32b7y9emqtde"
@@ -161,7 +170,10 @@ void BabyDollApplication::UpdateWidgetModals(const InputState &input,
                   item->puzzleMistakes);
     h.root.Set(h.status, text, {408, 280});
     if (!m.running) {
-      h.root.Set(h.body, soloControls?"S 또는 D 키로 시작한다":"S 또는 . 키로 시작한다", {408, 330});
+      h.root.Set(h.body,
+                 soloControls ? "S 또는 D 키로 시작한다"
+                              : "S 또는 . 키로 시작한다",
+                 {408, 330});
       return;
     }
     const int first = (m.index / 5) * 5;

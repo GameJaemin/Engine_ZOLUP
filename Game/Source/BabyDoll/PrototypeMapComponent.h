@@ -53,6 +53,7 @@ public:
 
 // The stock editor owns the Play World and its lifetime. This game component owns
 // only the shared BabyDoll simulation and a standard SceneCapture2D output.
+class GameKeyboardInput;
 class PrototypeMapComponent : public SceneCapture2DComponent
 {
   public:
@@ -62,8 +63,9 @@ class PrototypeMapComponent : public SceneCapture2DComponent
 	void EndPlay() override;
 	void Tick(float dt) override;
 	void Prepare();
+	void PrepareForEditorPlay();
 	void Advance();
-	void RouteInput(const InputState &input);
+	void RouteInput(const InputState &input, bool physicalKeyboard = true);
 	void DrawPanel();
 	int assistMode = 0;
 	float assistDeathCount = 5, assistIgnoreCount = 10, assistWrongSoundScale = .25f;
@@ -80,10 +82,12 @@ class PrototypeMapComponent : public SceneCapture2DComponent
 
   private:
 	std::unique_ptr<BabyDollApplication> session;
+	std::unique_ptr<GameKeyboardInput> keyboard;
 	InputState input;
 	int rulesVersion = 4;
 	bool soloControls = false;
 	bool ready = false, attempted = false, focused = false;
+	bool startAtTitle = false;
 	bool showControls = true, wasCaptured = false;
 	bool networkEditorSuspended = false;
 	std::string startupError;

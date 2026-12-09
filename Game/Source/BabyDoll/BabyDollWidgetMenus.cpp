@@ -7,6 +7,7 @@
 #include "Engine.h"
 #include "GameObject.h"
 #include "HudStyle.h"
+#include "KeyBindingMenu.h"
 #include "OrbitCameraComponent.h"
 #include "PlayerMoveComponent.h"
 #include "PlayerUi.h"
@@ -66,8 +67,10 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     if (contentScene && contentScene->testing) {
       playerUi->soloControls = soloControls;
       playerUi->soloWasd = freeMove;
+      playerUi->bindings = inputAdapter.keys;
     }
   }
+  inputAdapter.keys = playerUi->bindings;
   if (OnlineActive()) {
     soloControls = freeMove = false;
     return false;
@@ -93,7 +96,15 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     ui.screen = ui.selected = 0;
   }
   const auto rows = MenuRows(fresh, clear, HasSavedRun());
-  const int count = ui.screen == 1 ? 5 : ui.screen == 2 ? 1 : int(rows.size());
+  if (ui.screen == 3) {
+    if (HandleKeyBindingMenu(ui, input) && !ui.Save()) {
+      toast = "설정을 저장하지 못했다";
+      toastTime = 3;
+    }
+    inputAdapter.keys = ui.bindings;
+    return true;
+  }
+  const int count = ui.screen == 1 ? 7 : ui.screen == 2 ? 1 : int(rows.size());
   for (const auto &e : input.GetFrameEvents())
     if (e.type == KeyEventType::Pressed) {
       if (e.key == Key::Escape) {
@@ -110,6 +121,15 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
       if (ui.screen == 1 && (e.key == Key::Left || e.key == Key::Right ||
                              e.key == Key::T || e.key == Key::Enter)) {
         float sign = e.key == Key::Left ? -1.f : 1.f;
+        if (ui.selected == 6) {
+          if (e.key == Key::Enter || e.key == Key::T) {
+            ui.screen = 3;
+            ui.selected = 0;
+            ui.captureBinding = -1;
+            ui.bindingMessage.clear();
+          }
+          continue;
+        }
         if (ui.selected == 0)
           ui.volume = std::clamp(ui.volume + sign * .05f, 0.f, 1.f);
         if (ui.selected == 1)
@@ -120,6 +140,11 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
           ui.soloControls = !ui.soloControls;
         if (ui.selected == 4)
           ui.soloWasd = !ui.soloWasd;
+        if (ui.selected == 5)
+          ui.resolution =
+              (ui.resolution +
+               (sign < 0 ? int(PlayerUi::Resolutions.size()) - 1 : 1)) %
+              int(PlayerUi::Resolutions.size());
         soloControls = ui.soloControls;
         freeMove = soloControls && ui.soloWasd;
         config.mouseSensitivity = ui.sensitivity;
@@ -180,15 +205,16 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
       0); // reset retained widgets; Set below writes this frame's opacity.
   if (menu || fade > 0) {
     ui.hud.Set(ui.shade, TitleShade(), {0, 0}, {1920, 1080}, {}, fade);
-    ui.title.view->SetFont(
-        AssetManager::Get().LoadFont(fresh ? TitleFont() : BodyFont()));
-    ui.title.view->SetFontSize(fresh ? 108.f : Large);
+    ui.title.view->SetFont(AssetManager::Get().LoadFont(
+        fresh && ui.screen == 0 ? TitleFont() : BodyFont()));
+    ui.title.view->SetFontSize(fresh && ui.screen == 0 ? 108.f : Large);
     ui.hud.Set(ui.title,
-               fresh            ? "BABY DOLL"
-               : clear          ? "탈출 성공"
-               : ui.screen == 1 ? "설정"
-               : ui.screen == 2 ? "조작 가이드"
-                                : "메뉴",
+               ui.screen == 3            ? "키 설정"
+               : fresh && ui.screen == 0 ? "BABY DOLL"
+               : clear                   ? "탈출 성공"
+               : ui.screen == 1          ? "설정"
+               : ui.screen == 2          ? "조작 가이드"
+                                         : "메뉴",
                {96, 185}, {}, {}, fade);
     auto rows = MenuRows(fresh, clear, HasSavedRun());
     if (ui.screen == 1) {
@@ -196,34 +222,72 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
       std::snprintf(a, sizeof(a), "마스터 볼륨   %d%%",
                     int(ui.volume * 100 + .5f));
       std::snprintf(b, sizeof(b), "마우스 감도   %.2f", ui.sensitivity);
-      rows = {a, b,
-              std::string("도움 기능 끄기   ") +
-                  (ui.disableAssist ? "켜짐" : "꺼짐"),
-              std::string("플레이 모드   ") + (ui.soloControls ? "솔로" : "협동"),
-              std::string("솔로 이동   ") + (ui.soloWasd ? "WASD" : "S / D 교대")};
-      for(int i=0;i<2;++i){const float value=i==0?ui.volume:(ui.sensitivity-.01f)/.99f;
-        ui.hud.Set(ui.sliderTracks[i],SliderTrack(),{520,412.f+i*64},{280,8},{},fade*.55f);
-        ui.hud.Set(ui.sliderHandles[i],SliderHandle(),{520+value*264,402.f+i*64},{16,28},{},fade*(ui.selected==i?1.f:.5f));}
+      rows = {
+          a, b,
+          std::string("도움 기능 끄기   ") +
+              (ui.disableAssist ? "켜짐" : "꺼짐"),
+          std::string("플레이 모드   ") + (ui.soloControls ? "솔로" : "협동"),
+          std::string("솔로 이동   ") + (ui.soloWasd ? "방향 이동" : inputAdapter.keys.Feet(true)+" 교대")};
+      const auto resolution = PlayerUi::Resolutions[ui.resolution];
+      rows.push_back(ui.resolution == 0
+                         ? "해상도   자동 (화면에 맞춤)"
+                         : "해상도   " + std::to_string(resolution[0]) + " × " +
+                               std::to_string(resolution[1]));
+      rows.push_back("키 설정");
+      for (int i = 0; i < 2; ++i) {
+        const float value = i == 0 ? ui.volume : (ui.sensitivity - .01f) / .99f;
+        ui.hud.Set(ui.sliderTracks[i], SliderTrack(), {520, 412.f + i * 64},
+                   {280, 8}, {}, fade * .55f);
+        ui.hud.Set(ui.sliderHandles[i], SliderHandle(),
+                   {520 + value * 264, 402.f + i * 64}, {16, 28}, {},
+                   fade * (ui.selected == i ? 1.f : .5f));
+      }
     }
     if (ui.screen == 2) {
-      const std::string movement = !soloControls ? "S / . : 양발 번갈아 걷기" :
-          freeMove ? "WASD : 이동 · Shift : 달리기" : "S / D : 양발 번갈아 걷기";
-      const std::string use = soloControls ? "마우스 오른쪽 버튼" : "T";
+      const std::string movement =
+          soloControls && freeMove
+              ? inputAdapter.keys.Movement()
+              : inputAdapter.keys.Feet(soloControls) + " : 양발 번갈아 걷기";
+      const std::string use =
+          GameKeyBindings::Name(inputAdapter.Use(soloControls));
       rows = {movement + "\n마우스 : 시야 돌리기\n" + use +
-          " : 상호작용 / 아이템 내려놓기\n테이블에서 " + use +
-          " 누르기 : 숨기\nEsc : 메뉴 / 열린 화면 닫기"};
+              " : 상호작용 / 아이템 내려놓기\n테이블에서 " + use +
+              " 누르기 : 숨기\nEsc : 메뉴 / 열린 화면 닫기"};
     }
-    for (size_t i = 0; i < rows.size() && i < ui.rows.size(); ++i)
-      ui.hud.Set(ui.rows[i],
+    if (ui.screen == 3) {
+      rows.clear();
+      for (int i = 0; i < GameKeyBindings::Count; ++i)
+        rows.push_back(std::string(GameKeyBindings::ActionName(i)) + "   " +
+                       (ui.captureBinding == i
+                            ? "[ 입력 대기 ]"
+                            : GameKeyBindings::Name(ui.bindings.values[i])));
+      rows.push_back("기본 키로 초기화");
+    }
+    const int firstRow =
+        ui.screen == 3
+            ? std::clamp(ui.selected - 3, 0, int(rows.size() - ui.rows.size()))
+            : 0;
+    for (size_t i = firstRow; i < rows.size() && i < firstRow + ui.rows.size();
+         ++i)
+      ui.hud.Set(ui.rows[i - firstRow],
                  (ui.screen != 2 && int(i) == ui.selected ? "›  " : "    ") +
                      rows[i],
-                 {100, 390 + float(i) * 64}, {}, {},
+                 {100, 390 + float(i - firstRow) * 64}, {}, {},
                  fade * (int(i) == ui.selected ? 1.f : .52f));
     std::string notice =
         scenarioEscMenu ? "일시정지되지 않음 · 게임이 계속 진행 중" : "";
-    if (fresh) notice = !soloControls ? "협동 · S / . 교대 이동 · T 상호작용" :
-        freeMove ? "솔로 · WASD 이동 · 마우스 오른쪽 버튼 상호작용" :
-                   "솔로 · S / D 교대 이동 · 마우스 오른쪽 버튼 상호작용";
+    if (fresh)
+      notice = std::string(soloControls ? "솔로 · " : "협동 · ") +
+               (soloControls && freeMove
+                    ? inputAdapter.keys.Movement()
+                    : inputAdapter.keys.Feet(soloControls) + " 교대 이동") +
+               " · " + GameKeyBindings::Name(inputAdapter.Use(soloControls)) +
+               " 상호작용";
+    if (ui.screen == 3)
+      notice = ui.bindingMessage.empty()
+                   ? "동작 선택 → Enter → 사용할 키 입력 · 모드 안의 중복 키는 "
+                     "사용할 수 없습니다"
+                   : ui.bindingMessage;
     if (clear) {
       char b[120];
       std::snprintf(b, sizeof(b), "클리어 시간 %02d:%02d · 잡힌 횟수 %d",
@@ -235,25 +299,35 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
     ui.hud.Set(ui.notice, notice, {100, 320}, {}, {}, fade, Gray);
     ui.hud.Set(
         ui.hint,
-        ui.screen == 1
-            ? "← → 값 변경     Esc 돌아가기"
+        ui.screen == 3 ? "↑ ↓ 선택 · Enter 변경 · Esc 돌아가기\nEsc / Enter / "
+                         "Tab / Space는 공통 조작 키로 유지됩니다"
+        : ui.screen == 1
+            ? "← → 값 변경     Esc 돌아가기\n해상도는 게임 화면 기준 · 창보다 "
+              "크면 화면에 맞춤"
             : "↑ ↓ 또는 W / S 선택     Enter 또는 T 결정     Esc 돌아가기",
         {96, 840}, {}, {}, fade * .65f);
     const std::array<Key, 6> keys{
-        soloControls && freeMove ? Key::W : Key::S,
-        soloControls ? Key::D : Key::Period,
-        PrototypeInputAdapter::GetUseKey(soloControls),
+        soloControls && freeMove ? inputAdapter.keys[GameKeyBindings::Forward]
+                                 : inputAdapter.keys[GameKeyBindings::LeftFoot],
+        inputAdapter.keys.RightFoot(soloControls),
+        inputAdapter.Use(soloControls),
         Key::MouseMiddle,
         Key::Escape,
-        ui.screen==2?Key::W:Key::Enter};
-    for (int i = 0; i < 6; ++i)
-      ui.hud.Set(ui.keys[i], KeyImage(keys[i]), {96.f + i * 74, 920}, {52, 52},
+        ui.screen == 2 ? Key::W : Key::Enter};
+    for (int i = 0; i < 6; ++i) {
+      const std::string icon = i==3 ? MouseLookImage() : KeyImage(keys[i]);
+      ui.hud.Set(ui.keys[i], icon, {96.f + i * 74, 920}, {52, 52},
                  {},
                  (fresh || ui.screen == 2 ? fade : 0.f) *
                      (input.IsKeyDown(keys[i]) ? 1.f : .45f),
                  i == 0   ? P1
                  : i == 1 ? P2
                           : Common);
+      ui.hud.Set(ui.keyLabels[i], GameKeyBindings::Name(keys[i]),
+                 {122.f + i * 74, 932}, {}, {.5f, 0},
+                 icon.empty() && (fresh || ui.screen == 2) ? fade
+                                                                        : 0.f);
+    }
   }
   if (ui.transition > 0) {
     auto *t = camera->GetGameObject()->GetComponent<TransformComponent>();
@@ -275,7 +349,8 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
         p = aim + ray * (safe / length);
     }
     t->SetPosition(p);
-    camera->SetVerticalFovDegrees(ui.fromFov + (camera->GetVerticalFovDegrees() - ui.fromFov) * k);
+    camera->SetVerticalFovDegrees(
+        ui.fromFov + (camera->GetVerticalFovDegrees() - ui.fromFov) * k);
     Vector3 delta = aim - p;
     t->SetRotation(
         {std::atan2(-delta.y, std::hypot(delta.x, delta.z)) * 57.2957795f,

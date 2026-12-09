@@ -4,6 +4,9 @@
 #include "InteractionPromptUi.h"
 #include "InteractionVolumeTests.h"
 #include "InteractionVolumes.h"
+#include "InteractionTrigger.h"
+#include "InteractionOverlaps.h"
+#include "Component/BoxColliderComponent.h"
 #include "V5ItemTests.h"
 #include "ScenarioStitchActors.h"
 #include "GameRig.h"
@@ -455,6 +458,18 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
       for (std::size_t n = 0; n < a.traversal->links.size(); ++n) {
         const auto &link = a.traversal->links[n];
         if (link.kind != TraversalKind::Crawl || std::abs(link.start.y) > 1) continue;
+        const ContentItem *trigger = nullptr;
+        for (const auto &b : a.contentScene->gameplay)
+          if (b.traversal == int(n)) trigger = &b.item;
+        if (!trigger) continue;
+        {
+          const auto placed = a.contentScene->placedRoots.find(trigger->id);
+          auto *object = placed == a.contentScene->placedRoots.end() ? nullptr : a.world->FindGameObject(placed->second);
+          const auto *collider = object ? InteractionTrigger::Find(*object) : nullptr;
+          Check(collider && InteractionTrigger::IsPlayTrigger(*collider) &&
+                    (collider->GetLocalHalfExtents() - trigger->interactionBoxHalf).Length() < .01f,
+                "placed passage reach is its engine BoxCollider trigger (Pawn overlap)");
+        }
         auto axis = link.end - link.start;
         axis.y = 0;
         axis = axis / (std::max)(axis.Length(), .001f);
@@ -464,16 +479,30 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
           for (float out : {-5.f, 10.f, 40.f})
             for (float lateral : {-25.f, 0.f, 25.f}) {
               const auto spot = (back ? link.end : link.start) - dir * out + side * lateral;
-              if (!a.space.IsFree(spot, a.config.playerRadius, a.config.playerHeight))
+              if (!a.space.IsFree(spot, a.config.playerRadius, a.config.playerHeight) ||
+                  !InteractionVolumes::Contains(*trigger, spot))
                 continue;
               a.player->Teleport(spot);
+              // The passage reach is an engine trigger: its overlap arrives
+              // with the following physics steps, as in play.
+              for (int step = 0; step < 2; ++step) {
+                a.interactionOverlaps->Synchronize(a.player->GetPosition());
+                a.scenarioOverlaps->MovePlayer(a.player->GetPosition());
+                if (!a.world->GetPhysicsScene().Update(1.f / 120))
+                  Check(false, "engine overlap physics tick");
+              }
               for (bool lookAway : {false, true}) {
                 const Vector3 d = lookAway ? dir * -1.f : dir;
                 a.orbit->ApplyRemoteLook(std::atan2(d.x, d.z) * 57.2957795f, 20);
                 a.Present(1.f / 60);
                 const auto sel = a.SelectInteraction();
                 const bool picked = sel.kind == BabyDollApplication::InteractionKind::Traversal && sel.index == int(n);
-                if (lookAway) { ++away; awayOk += !picked; }
+                if (lookAway) {
+                  ++away;
+                  // Looking back the way the player came never offers the
+                  // passage, though the player may still enter it after turning.
+                  awayOk += !picked && a.traversal->CanBegin(int(n),*a.player,a.config,&a.space);
+                }
                 else {
                   ++inside; insideOk += picked;
                   if (!picked)
@@ -486,8 +515,54 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
       a.player->Teleport(keep);
       a.paused = wasPaused;
       Check(inside > 20 && insideOk == inside,
-            "crawl opening is selected from its entry box when looking in, even pressed against it");
-      Check(away > 20 && awayOk == away, "crawl opening is not selected while looking away from it");
+            "crawl opening is selected inside its trigger box when looking along it, even pressed against it");
+      Check(away > 20 && awayOk == away, "crawl opening is not offered while looking back, yet stays enterable");
+    }
+    {
+      // Hiding spots: the reach is the engine trigger on the placement, sized
+      // like the former automatic reach (entry side + table + 150cm).
+      int hidingChecked = 0, hidingOk = 0;
+      for (const auto &b : a.contentScene->gameplay) {
+        if (b.item.behavior != ContentBehavior::Hiding || !b.item.enabled) continue;
+        ++hidingChecked;
+        const auto placed = a.contentScene->placedRoots.find(b.item.id);
+        auto *object = placed == a.contentScene->placedRoots.end() ? nullptr : a.world->FindGameObject(placed->second);
+        const auto *collider = object ? InteractionTrigger::Find(*object) : nullptr;
+        auto automatic = b.item;
+        automatic.interactionBoxHalf = {};
+        const auto expected = InteractionVolumes::Boxes(automatic).front();
+        const bool ok = collider && InteractionTrigger::IsPlayTrigger(*collider) &&
+                        (collider->GetLocalCenter() - expected.center).Length() < .01f &&
+                        (collider->GetLocalHalfExtents() - expected.half).Length() < .01f;
+        hidingOk += ok;
+        if (!ok)
+          std::printf("  hiding trigger mismatch %s\n", b.item.name.c_str());
+      }
+      Check(hidingChecked >= 10 && hidingOk == hidingChecked,
+            "placed hiding spots carry an engine trigger sized like their former reach");
+      // Only triggers near the player hold a physics body.
+      a.interactionOverlaps->Synchronize(a.player->GetPosition());
+      int triggers = 0, bodies = 0, farBodies = 0;
+      const Vector3 at = a.player->GetPosition();
+      for (const auto &o : a.world->GetGameObjects())
+        if (InteractionTrigger::IsTriggerObject(*o)) {
+          const auto *box = o->GetComponent<BoxColliderComponent>();
+          ++triggers;
+          if (!box->HasStaticBody()) continue;
+          ++bodies;
+          // Within the box plus 2m (the switch-on margin), in placement-local cm.
+          const auto world = o->GetComponent<TransformComponent>()->GetWorldTransform();
+          Matrix4x4 inverse;
+          const Vector3 local = world.ToMatrix().GetAffineInverse(inverse)
+                                    ? inverse.TransformPoint(at) - box->GetLocalCenter()
+                                    : Vector3{1e9f, 0, 0};
+          const Vector3 h = box->GetLocalHalfExtents();
+          if (std::abs(local.x) > h.x + 201 || std::abs(local.y) > h.y + 201 || std::abs(local.z) > h.z + 201)
+            { ++farBodies; std::printf("  far trigger with a body: %s\n", o->GetName().c_str()); }
+        }
+      std::printf("  interaction triggers %d, with a physics body %d, far with a body %d\n", triggers, bodies, farBodies);
+      Check(triggers >= 20 && bodies < triggers / 2 && farBodies == 0,
+            "only interaction triggers near the player hold a physics body");
     }
     const auto visibleMesh = [&](const std::string &id) {
       auto found = a.scenarioVisualCache.find(id);

@@ -6,9 +6,14 @@
 #include "BabyDoll/PrototypeMapTests.h"
 #include "BabyDoll/WalkModeTests.h"
 #include "BabyDoll/LevelEditorPlayTests.h"
+#include "BabyDoll/EditorTitleTests.h"
 
 namespace GameLaunch
 {
+int RunEditorTitle(Engine& engine)
+{
+	return RunEditorTitleTests(engine);
+}
 int RunAudioPreview()
 {
 	return RunBabyDollAudioPreview();

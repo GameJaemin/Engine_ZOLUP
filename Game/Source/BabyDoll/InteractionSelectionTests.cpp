@@ -52,5 +52,32 @@ void ContentAuthoringTests::CheckInteractionBoxes(BabyDollApplication& a)
 	auto selected=a.SelectV4Interaction();
 	Check(selected.kind==BabyDollApplication::InteractionKind::Authored&&selected.index==1,
 		"leaving latched box immediately releases it for remaining candidate");
+	first.item.transform.position={0,0,100};first.item.interactionBoxHalf={300,150,300};
+	a.contentScene->gameplay={first};a.interactionLatch={};
+	TraversalLink passage;passage.kind=TraversalKind::Crawl;passage.start={0,0,-50};passage.end={0,0,50};passage.width=100;
+	a.traversal->links={passage};a.player->Teleport({0,0,-100});
+	Transform view;view.position={0,100,-300};view.rotation=Quaternion::CreateFromEulerAngles({0,0,0});transform->SetTransform(view);
+	Check(a.traversal->SeparatesInteraction(a.player->GetPosition(),first.item.transform.position,120),
+		"crawl-only passage separates a nearby object on the opposite side");
+	for(float height:{-1.f,80.f,200.f})
+		Check(a.traversal->SeparatesInteraction({0,0,-100},{0,height,100},120),
+			"far-side shelf height and slightly sunken pickup never bypass the crawl barrier");
+	Check(a.traversal->SeparatesInteraction({0,0,-100},{250,0,100},120),
+		"standing at a crawl mouth also excludes diagonally placed far-side objects");
+	Check(a.SelectV4Interaction().kind!=BabyDollApplication::InteractionKind::Authored,
+		"object beyond crawl passage cannot compete with the passage prompt");
+	a.contentScene->gameplay[0].item.interactionBoxHalf={20,150,20};
+	Check(a.SelectV4Interaction(400).kind!=BabyDollApplication::InteractionKind::Authored,
+		"grey preview also excludes objects beyond a crawl passage");
+	a.contentScene->gameplay[0].item.interactionBoxHalf={300,150,300};
+	a.player->Teleport({0,0,100});a.contentScene->gameplay[0].item.transform.position={0,0,-100};
+	Check(a.SelectV4Interaction().kind!=BabyDollApplication::InteractionKind::Authored,
+		"opposite-side object is excluded from either end of the passage");
+	a.player->Teleport({0,0,200});
+	a.contentScene->gameplay[0].item.transform.position={0,0,230};
+	Check(a.SelectV4Interaction().kind==BabyDollApplication::InteractionKind::Authored,
+		"after crossing the passage the object becomes usable normally");
+	Check(!a.traversal->SeparatesInteraction({200,0,-100},{200,0,100},120),
+		"an unrelated passage beside the reach line does not suppress interaction");
 }
 

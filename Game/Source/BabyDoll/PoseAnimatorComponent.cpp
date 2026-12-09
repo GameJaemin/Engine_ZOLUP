@@ -18,7 +18,10 @@ bool PoseAnimatorComponent::Initialize(std::shared_ptr<const Model> source, Anim
 	model = std::move(source);
 	target = &output;
 	target->Play(nullptr, false);
+	rest.clear(); rootNode.reset();
 	for (const GLTFSceneNode& node : model->sceneNodes) { rest.push_back(node.localTransform); }
+	for (std::size_t i=0;i<model->sceneNodes.size();++i)
+		if (model->sceneNodes[i].name=="root") { rootNode=i; break; }
 	pose = transitionStart = rest;
 	return true;
 }
@@ -56,7 +59,30 @@ void PoseAnimatorComponent::Step(float deltaTime, float playbackRate)
 		pose[node].scale = Vector3::Lerp(transitionStart[node].scale, pose[node].scale, alpha);
 	}
 	// 원본 bind pose는 rest에 보존하고 최종 포즈 쓰기는 이 어댑터로 제한한다.
+	// The game applies extracted root travel to its collision body. Do not
+	// also translate the rendered skeleton and move it twice.
+	if (rootMotionInPlace && rootNode) pose[*rootNode].position=rest[*rootNode].position;
 	target->SetPose(pose);
+}
+
+std::optional<float> PoseAnimatorComponent::RootMotionProgress(std::string_view name, float normalizedTime) const
+{
+	if (!model || !rootNode || !std::isfinite(normalizedTime)) return {};
+	for (const auto& animation : model->animations)
+	{
+		if (animation->GetName()!=name || animation->duration<=0) continue;
+		for (const auto& track : animation->tracks)
+		{
+			if (track.node!=*rootNode || track.values.empty()) continue;
+			const auto start=track.Sample(0).position;
+			const auto travel=track.Sample(animation->duration).position-start;
+			const float length2=travel.Dot(travel);
+			if (length2<.0001f) return {};
+			const auto now=track.Sample(std::clamp(normalizedTime,0.f,1.f)*animation->duration).position-start;
+			return std::clamp(now.Dot(travel)/length2,0.f,1.f);
+		}
+	}
+	return {};
 }
 
 float PoseAnimatorComponent::GetClipDuration(std::string_view name) const

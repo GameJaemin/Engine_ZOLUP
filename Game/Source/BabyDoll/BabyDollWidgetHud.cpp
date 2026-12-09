@@ -83,30 +83,52 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
   }
   const int next = player->GetNextFoot();
   const bool wasd = soloControls && freeMove && !OnlineActive();
-  h.root.Set(h.movement, "WASD 이동 · Shift 달리기", {0, -100}, {.5f, 1}, {.5f, .5f}, wasd ? 1.f : 0.f);
+  h.root.Set(h.movement, inputAdapter.keys.Movement(), {0, -100}, {.5f, 1}, {.5f, .5f}, wasd ? 1.f : 0.f);
   for (int i = 0; i < 2; ++i) {
-    Key key = i == 0         ? inputAdapter.leftFoot
-              : soloControls ? Key::D
-                             : inputAdapter.rightFoot;
+    Key key = i == 0 ? inputAdapter.keys[GameKeyBindings::LeftFoot] : inputAdapter.keys.RightFoot(soloControls);
     h.root.Set(h.feet[i], KeyImage(key), {-68.f + i * 80, -100}, {56, 56},
                {.5f, 1}, wasd ? 0.f : (next < 0 || next == i) ? 1.f : .18f,
                i == 0 ? P1 : P2);
+    h.root.Set(h.footLabels[i],GameKeyBindings::Name(key),{-40.f+i*80,-88},{.5f,1},{.5f,0},
+               !wasd && KeyImage(key).empty() ? (next<0 || next==i ? 1.f:.18f) : 0.f);
   }
   for (int i = 0; i < 2; ++i)
     h.root.Set(h.errors[i], MistakeImage(i), {i * 960.f, 0}, {960, 1080}, {},
                std::clamp(footErrorTime[i] / .32f, 0.f, 1.f), Red);
-  const bool card = inventory->GetCard() != 0;
-  h.root.Set(h.card, {1776, 936}, {96, 96}, card ? .7f : 0.f,
-             {.025f, .025f, .025f});
-  h.root.Set(h.cardText, "카드키", {-96, -80}, {1, 1}, {.5f, .5f},
-             card ? 1.f : 0.f);
+  // v5 4.7/4.8 카드키 칸: 우하단에 늘 보이는 1칸, 카드키를 얻으면 아이콘이 켜진다.
+  const int cardID = inventory->GetCard();
+  if (cardID != h.lastCard) {
+    if (cardID != 0)
+      h.cardSince = gameTime;
+    h.lastCard = cardID;
+  }
+  const bool card = cardID != 0;
+  std::string cardIcon = KeycardImage();
+  for (const auto &v : contentScene->gameplay)
+    if (card && v.item.keyID == cardID && !v.item.inventoryIcon.empty()) {
+      cardIcon = v.item.inventoryIcon;
+      break;
+    }
+  const float slot = 96, slotX = 1920 - Margin - slot,
+              slotY = 1080 - Margin - slot;
+  const float since = gameTime - h.cardSince,
+              appear = card ? std::clamp(since / .15f, 0.f, 1.f) : 0.f,
+              pop = card && since < .2f ? 1 + .12f * std::sin(since / .2f * 3.1415927f) : 1.f;
+  h.root.Set(h.card, {slotX, slotY}, {slot, slot}, card ? .8f : .5f,
+             card ? Vector3{.05f, .05f, .05f} : Vector3{.025f, .025f, .025f});
+  const float icon = 72 * pop;
+  h.root.Set(h.cardIcon, cardIcon,
+             {slotX + (slot - icon) / 2, slotY + (slot - icon) / 2},
+             {icon, icon}, {}, appear, White);
+  h.root.Set(h.cardText, "카드키", {-Margin - slot / 2, -Margin - slot - 18},
+             {1, 1}, {.5f, .5f}, appear * .8f, White);
   std::string held;
   for (const auto &v : contentScene->gameplay)
     if (v.acquired && inventory->Holds(v.item.keyID)) {
       held = "들고 있는 물건: " + v.item.name;
       break;
     }
-  h.root.Set(h.held, held, {-48, -160}, {1, 1}, {1, 1});
+  h.root.Set(h.held, held, {-Margin, -194}, {1, 1}, {1, 1});
   for (int i = 0; i < 16; ++i) {
     float a = i * 6.2831853f / 16;
     h.root.Set(h.crosshair[i], "", {std::cos(a) * 4 - 1, std::sin(a) * 4 - 1},

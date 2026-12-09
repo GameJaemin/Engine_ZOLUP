@@ -109,6 +109,14 @@
 						"soundWav": "",
 						"soundVolume": 1.0
 					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"localCenter": [0.0, -45.0, -67.0],
+						"localHalfExtents": [190.0, 150.0, 175.0],
+						"collisionPreset": "Custom",
+						"customCollision": [1, 0, 0, 1, 0, 2, 1, 3, 0]
+					}
 				}]
 		}, {
 			"id": "162723af-f147-415f-8240-d51a70265226",

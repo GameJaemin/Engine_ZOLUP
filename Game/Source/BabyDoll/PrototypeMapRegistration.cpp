@@ -3,12 +3,44 @@
 #include "ContentAuthoring.h"
 #include "TriggerAuthoring.h"
 #include "HidingAuthoring.h"
+#include "InteractionVolumes.h"
+#include "InteractionTrigger.h"
+#include "Component/BoxColliderComponent.h"
+#include "Component/TransformComponent.h"
 #include "GameObject.h"
 #include "World.h"
 #include <algorithm>
 #include <cmath>
 #include <string>
 #include <vector>
+
+namespace
+{
+// The box the game would use if this placement had no authored box, in
+// placement-local cm (the placed transform's scale affects the padding).
+InteractionVolumes::Box AutomaticInteractionBox(const PrototypePlacementComponent& c, bool ignoreAuthored = false)
+{
+	// Hiding spots read their points from the anchor children.
+	auto item = HidingAuthoring::SnapshotItem(c);
+	item.interactionBoxCenter = c.item.interactionBoxCenter;
+	item.interactionBoxHalf = c.item.interactionBoxHalf;
+	if (const auto* object = c.GetGameObject())
+		if (const auto* transform = object->GetComponent<TransformComponent>())
+			item.transform = transform->GetWorldTransform();
+	if (ignoreAuthored || !InteractionVolumes::IsExplicit(item))
+		item.interactionBoxHalf = {};
+	const auto boxes = InteractionVolumes::Boxes(item);
+	if (boxes.empty()) return {{}, {50, 50, 50}};
+	auto low = boxes.front().center - boxes.front().half, high = boxes.front().center + boxes.front().half;
+	for (const auto& box : boxes)
+	{
+		const auto a = box.center - box.half, b = box.center + box.half;
+		low = {(std::min)(low.x, a.x), (std::min)(low.y, a.y), (std::min)(low.z, a.z)};
+		high = {(std::max)(high.x, b.x), (std::max)(high.y, b.y), (std::max)(high.z, b.z)};
+	}
+	return {(low + high) * .5f, (high - low) * .5f};
+}
+}
 
 bool RegisterPrototypeMapComponents(ComponentTypeRegistry &registry)
 {
@@ -42,8 +74,39 @@ ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMa
 	FIELD(doorCloseWav);
 	FIELD(visualTransform);
 	FIELD(collisionOffset);
-	ok = ContentFieldViews::Expose(registry,"interactionBoxCenter",[](const C& c){return c.item.interactionBoxCenter;},[](C& c,Vector3 v){c.item.interactionBoxCenter=v;},{.displayName="상호작용 박스 / 로컬 중심 cm"}) && ok;
-	ok = ContentFieldViews::Expose(registry,"interactionBoxHalf",[](const C& c){return c.item.interactionBoxHalf;},[](C& c,Vector3 v){if(v.x<0||v.y<0||v.z<0)return false;if((v.x==0||v.y==0||v.z==0)&&(v.x!=0||v.y!=0||v.z!=0))return false;c.item.interactionBoxHalf=v;return true;},{.displayName="상호작용 박스 / 반크기 cm (모두 0=자동)"}) && ok;
+	// Editing either value of an automatic box (half all 0) starts from the
+	// automatic box itself, so a placed prefab's trigger can be resized in place.
+	ok = ContentFieldViews::Expose(registry,"interactionBoxCenter",[](const C& c){return c.item.interactionBoxCenter;},[](C& c,Vector3 v){
+		if(!std::isfinite(v.x)||!std::isfinite(v.y)||!std::isfinite(v.z))return false;
+		if(!InteractionVolumes::IsExplicit(c.item))c.item.interactionBoxHalf=AutomaticInteractionBox(c).half;
+		c.item.interactionBoxCenter=v;return true;},{.displayName="상호작용 박스 / 로컬 중심 cm"}) && ok;
+	ok = ContentFieldViews::Expose(registry,"interactionBoxHalf",[](const C& c){return c.item.interactionBoxHalf;},[](C& c,Vector3 v){
+		if(!(v.x>=0&&v.y>=0&&v.z>=0)||!std::isfinite(v.x)||!std::isfinite(v.y)||!std::isfinite(v.z))return false;
+		if(v.x==0&&v.y==0&&v.z==0){c.item.interactionBoxHalf={};return true;}
+		if(!InteractionVolumes::IsExplicit(c.item))
+		{
+			const auto automatic=AutomaticInteractionBox(c);
+			if(v.x==0)v.x=automatic.half.x; if(v.y==0)v.y=automatic.half.y; if(v.z==0)v.z=automatic.half.z;
+			c.item.interactionBoxCenter=automatic.center;
+		}
+		if(!InteractionVolumes::Valid(v))return false;
+		c.item.interactionBoxHalf=v;return true;},{.displayName="상호작용 박스 / 반크기 cm (모두 0=자동)"}) && ok;
+	// Sizes the engine trigger (BoxColliderComponent on this object,
+	// added as a Pawn-only sensor if missing) to the automatic reach (passage:
+	// both mouths + body + 30cm; hiding spot: its entry side).
+	ok = ContentFieldViews::Expose(registry,"fitInteractionTrigger",[](const C&){return false;},[](C& c,bool run){
+		auto* object=c.GetGameObject();
+		if(!run||!object||object->GetWorld().HasBegunPlay())return run?false:true;
+		auto* trigger=InteractionTrigger::Find(*object);
+		if(!trigger)
+		{
+			trigger=static_cast<BoxColliderComponent*>(object->AddComponent(std::make_unique<BoxColliderComponent>()));
+			if(!trigger)return false;
+			InteractionTrigger::Configure(*trigger);
+		}
+		const auto automatic=AutomaticInteractionBox(c,true);
+		return trigger->SetLocalBox(automatic.center,automatic.half);},
+		{.displayName="트리거(BoxCollider)를 자동 크기로 맞추기 · 크기는 BoxColliderComponent에서 수정"},true) && ok;
 	ok=ContentFieldViews::Expose(registry, "replaceArt",[](const C&){return std::string();},ContentAuthoring::ReplaceArt,{.displayName="아트 교체 (glTF/프리팹 경로 입력 · 기능은 유지)"},true)&&ok;
 	ok=ContentFieldViews::Expose(registry, "artFromPrefab",[](const C&){return false;},[](C& c,bool run){return ContentAuthoring::ArtFromPrefabAction(c,run,false);},{.displayName="아트를 프리팹 원본으로 (이 인스턴스)"},true)&&ok;
 	ok=ContentFieldViews::Expose(registry, "artFromPrefabAll",[](const C&){return false;},[](C& c,bool run){return ContentAuthoring::ArtFromPrefabAction(c,run,true);},{.displayName="아트를 프리팹 원본으로 (같은 프리팹 전체)"},true)&&ok;

@@ -1,5 +1,7 @@
 #include "BabyDollApplication.h"
 #include "ContentSceneState.h"
+#include "InteractionOverlaps.h"
+#include "ScenarioOverlapTriggers.h"
 #include "TraversalComponent.h"
 #include "HandInventoryComponent.h"
 #include "ObjectSoundComponent.h"
@@ -95,6 +97,14 @@ void BabyDollApplication::TeleportForTest(const Vector3& position)
 	playerActionRemaining = 0; doorCooldownRemaining = 0; doorCooldownIndex = -1;
 	orbit->Reset(position+Vector3{0.0f,config.cameraAimHeight,0.0f},0.0f,config);
 	inspect=paused=false; SetCaptured(true);
+	// Interaction reach is engine triggers switched on near the player; their
+	// overlap events arrive with physics steps, as after any teleport in play.
+	for (int step = 0; step < 2 && interactionOverlaps; ++step)
+	{
+		if (scenarioOverlaps) { scenarioOverlaps->MovePlayer(position); }
+		interactionOverlaps->Synchronize(position);
+		(void)world->GetPhysicsScene().Update(1.0f / 60.0f);
+	}
 }
 
 BabyDollApplication::InteractionTarget BabyDollApplication::SelectInteraction() const

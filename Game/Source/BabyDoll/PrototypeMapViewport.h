@@ -10,6 +10,7 @@ public:
   ~PrototypeMapViewport() override;
   void ClearCaptures();
   void PreparePresentation();
+  void SetDirectWindowOutput(bool value) { directWindowOutput=value; }
   bool BuildSceneView(SceneView &view) override;
   bool BuildGameInput(const InputState &, InputState &) override {
     return false;
@@ -18,4 +19,5 @@ public:
 private:
   struct Impl;
   std::unique_ptr<Impl> impl;
+  bool directWindowOutput = false;
 };

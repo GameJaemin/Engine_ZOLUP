@@ -4,6 +4,7 @@ PlayerGameHud::PlayerGameHud() {
     v = root.AddImage();
   rear = root.AddPanel();
   card = root.AddPanel();
+  cardIcon = root.AddImage();
   bpm = root.AddText(26);
   held = root.AddText(20);
   subtitle = root.AddText();
@@ -18,6 +19,8 @@ PlayerGameHud::PlayerGameHud() {
   cardText = root.AddText(20);
   for (auto &v : feet)
     v = root.AddImage();
+  for (auto &v : footLabels)
+    v = root.AddText(18);
   for (auto &v : ecg)
     v = root.AddImage();
   for (auto &v : crosshair)

@@ -11,9 +11,11 @@ inline const Vector3 P1{.30f, .83f, .92f}, P2{.95f, .40f, .63f},
 const char *BodyFont();
 const char *TitleFont();
 std::string KeyImage(Key key);
+const char *MouseLookImage();
 std::string PanelImage(int row, int column);
 const char *TitleShade();
 const char *SliderTrack();
 const char *SliderHandle();
 const char *MistakeImage(int foot);
+const char *KeycardImage();
 } // namespace BabyDollHudStyle

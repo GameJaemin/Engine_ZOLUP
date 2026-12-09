@@ -1,4 +1,9 @@
 #include "PrototypeMapComponent.h"
+#include "InteractionTrigger.h"
+#include "InteractionVolumes.h"
+#include "Component/BoxColliderComponent.h"
+#include "GameKeyboardInput.h"
+#include "PlayerUi.h"
 #include "TriggerAuthoring.h"
 #include "HidingAuthoring.h"
 #include "ContentAuthoring.h"
@@ -25,6 +30,7 @@
 #include <rapidjson/stringbuffer.h>
 #include "World.h"
 #include <functional>
+#include <cmath>
 #include <imgui.h>
 #include <map>
 #include <set>
@@ -45,6 +51,13 @@ ContentItem PrototypePlacementComponent::Export() const
 {
 	auto result=item;
 	result.designID=DesignID();
+	// A placement with an engine trigger collider: gameplay data mirrors its box.
+	if(InteractionVolumes::IsTarget(result)&&GetGameObject())
+		if(const auto* trigger=InteractionTrigger::Find(*GetGameObject()))
+		{
+			result.interactionBoxCenter=trigger->GetLocalCenter();
+			result.interactionBoxHalf=trigger->GetLocalHalfExtents();
+		}
 	result.triggerActions=ContentAuthoring::Compile(*this);
 	if(auto* room=LinkedContent(ownerRoomObject))result.ownerRoom=room->DesignID();
 	else if(ownerRoomObject.IsValid())result.ownerRoom="missing:"+ownerRoomObject.ToString();
@@ -229,6 +242,7 @@ void PrototypeMapComponent::BeginPlay()
 
 void PrototypeMapComponent::EndPlay()
 {
+	keyboard.reset();
 	if (session)
 	{
 		session->OnShutdown();
@@ -241,6 +255,14 @@ void PrototypeMapComponent::EndPlay()
 	ready = attempted = false;startupError.clear();
  showControls = true; wasCaptured = false; pendingDelta = 0;
 	SceneCapture2DComponent::EndPlay();
+}
+
+void PrototypeMapComponent::PrepareForEditorPlay()
+{
+	// The story scenario supplies the title menu; generic content maps and
+	// older rule sets keep their existing editor Play behavior.
+	startAtTitle = rulesVersion == 5;
+	Prepare();
 }
 
 void PrototypeMapComponent::Prepare()
@@ -289,7 +311,7 @@ void PrototypeMapComponent::Prepare()
 	candidate->nativeScene = std::make_unique<ContentSceneState>();
 	candidate->contentScene = candidate->nativeScene.get();
 	auto &state = *candidate->contentScene;
-	state.testing = !standaloneGame;
+	state.testing = !(standaloneGame || startAtTitle);
 	state.absolutePlacements = true;
 	state.document.independent = rulesVersion >= 5;
 	for(const auto& object:world.GetGameObjects())if(auto* rules=object->GetComponent<GameRulesComponent>()) {
@@ -412,7 +434,7 @@ void PrototypeMapComponent::Prepare()
 	}
 	if (PrototypeMap::onlineLaunch) { candidate->ConfigureOnlineLaunch(*PrototypeMap::onlineLaunch); }
 	candidate->soloControls = soloControls;
-	candidate->paused = standaloneGame;
+	candidate->paused = standaloneGame || startAtTitle;
 	candidate->inspect = false;
 	candidate->SetCaptured(false);
 	candidate->ApplyConfiguredOnlineLaunch();
@@ -425,12 +447,21 @@ void PrototypeMapComponent::Prepare()
 	}
 }
 
-void PrototypeMapComponent::RouteInput(const InputState &raw)
+void PrototypeMapComponent::RouteInput(const InputState &raw, bool physicalKeyboard)
 {
+	InputState game = raw;
+	if (physicalKeyboard && ready && ImGui::GetCurrentContext())
+	{
+		if (!keyboard) keyboard = std::make_unique<GameKeyboardInput>();
+		auto *viewport = ImGui::GetMainViewport();
+		if (!keyboard->Attach(viewport->PlatformHandleRaw ? viewport->PlatformHandleRaw : viewport->PlatformHandle))
+			throw std::runtime_error("게임 키보드 원시 입력을 등록하지 못했습니다.");
+		game = keyboard->Read(raw);
+	}
 	input = {};
 	if (ready && (standaloneGame || focused || session->captured || session->evacuationMapOpen || (session->levelScenario && !session->levelScenario->readID.empty())) && (!ImGui::GetCurrentContext() || !ImGui::GetIO().WantTextInput))
 	{
-		input = raw;
+		input = game;
 	}
 }
 
@@ -544,6 +575,27 @@ void PrototypeMapComponent::DrawPanel()
    auto size = ImGui::GetContentRegionAvail();
    size.y = (std::max)(1.0f, (std::min)(size.y, size.x * 9.0f / 16.0f));
    size.x = size.y * 16.0f / 9.0f;
+   const auto framebuffer = ImGui::GetIO().DisplayFramebufferScale;
+   const Vector2 pixelScale{(std::max)(1.f,framebuffer.x),(std::max)(1.f,framebuffer.y)};
+   if (session->playerUi && session->playerUi->resolution > 0)
+   {
+    const auto resolution=PlayerUi::Resolutions[session->playerUi->resolution];
+    const float fit=(std::min)({1.f,size.x*pixelScale.x/resolution[0],size.y*pixelScale.y/resolution[1]});
+    size={resolution[0]*fit/pixelScale.x,resolution[1]*fit/pixelScale.y};
+   }
+   // Rasterize text and icons at their displayed pixel size, rather than
+   // stretching the map's saved 1280x720 capture across the Game view.
+   size.x = std::floor(size.x*pixelScale.x)/pixelScale.x;
+   size.y = std::floor(size.y*pixelScale.y)/pixelScale.y;
+   if (size.x >= 320 && size.y >= 180)
+   {
+    const float pixelsX=size.x*pixelScale.x,pixelsY=size.y*pixelScale.y;
+    const float limit=(std::min)(1.f,float(MaxResolution)/(std::max)(pixelsX,pixelsY));
+    const auto width=static_cast<std::uint32_t>((std::max)(1.f,std::round(pixelsX*limit)));
+    const auto height=static_cast<std::uint32_t>((std::max)(1.f,std::round(pixelsY*limit)));
+    if ((GetWidth()!=width && !SetWidth(width)) || (GetHeight()!=height && !SetHeight(height)))
+     throw std::runtime_error("게임 화면의 표시 해상도를 적용하지 못했습니다.");
+   }
    if (size.x < 320 || size.y < 180)
    {
     ImGui::TextWrapped("Enlarge the Game view to at least 320 x 180. Controls remain available in Controls / Settings.");
@@ -553,6 +605,8 @@ void PrototypeMapComponent::DrawPanel()
    {
     const auto available = ImGui::GetContentRegionAvail();
     ImGui::SetCursorPos({ImGui::GetCursorPosX()+(available.x-size.x)*.5f,ImGui::GetCursorPosY()+(available.y-size.y)*.5f});
+    const auto cursor=ImGui::GetCursorScreenPos();
+    ImGui::SetCursorScreenPos({std::round(cursor.x*pixelScale.x)/pixelScale.x,std::round(cursor.y*pixelScale.y)/pixelScale.y});
     const auto origin = ImGui::GetCursorScreenPos();
     session->nativeUiRect = {origin.x, origin.y, size.x, size.y};
     ImGui::Image(static_cast<ImTextureID>(texture), size);

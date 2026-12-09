@@ -20,7 +20,6 @@ struct GameStartApplication::Impl {
   Engine *engine = nullptr;
   WorldContext *context = nullptr;
   PrototypeMapViewport *viewport = nullptr;
-  TextureRenderTarget2D bootstrap;
   GamePlayWindow display;
   BabyDollOnlineLaunch launch;
   bool fullscreen, test;
@@ -52,11 +51,9 @@ bool GameStartApplication::OnInitialize(Engine &engine) {
                               path) ||
       !LoadLevel(path, *s.context->GetWorld()))
     return false;
-  if (!s.bootstrap.Initialize(L"BabyDoll.Start", 1, 1))
-    return false;
   auto viewport = std::make_unique<PrototypeMapViewport>();
   s.viewport = viewport.get();
-  viewport->SetRenderTarget(&s.bootstrap);
+  viewport->SetDirectWindowOutput(true);
   engine.AddViewport(std::move(viewport));
   return true;
 }
@@ -72,8 +69,10 @@ void GameStartApplication::OnUpdate(const InputState &input, float) {
   if (s.test) {
     InputState testInput;
     auto &app = *map->GetSession();
-    if (s.frames == 0)
+    if (s.frames == 0) {
+      map->RouteInput({}, true); // Also exercise native keyboard setup/cleanup.
       s.initialPosition = app.player->GetPosition();
+    }
     if (s.frames == 8) {
       app.playerUi->selected = app.HasSavedRun() ? 2 : 1;
       testInput.PressKey(Key::Enter);
@@ -85,7 +84,7 @@ void GameStartApplication::OnUpdate(const InputState &input, float) {
     }
     if (s.frames > 15)
       testInput.PressKey(Key::S);
-    map->RouteInput(testInput);
+    map->RouteInput(testInput, false);
   } else
     map->RouteInput(input);
 }
@@ -103,26 +102,14 @@ void GameStartApplication::OnGui() {
   map->Advance();
   auto &app = *map->GetSession();
   const auto *vp = ImGui::GetMainViewport();
-  ImGui::SetNextWindowPos(vp->Pos);
-  ImGui::SetNextWindowSize(vp->Size);
-  ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0, 0});
-  ImGui::Begin("BabyDoll", nullptr,
-               ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
-                   ImGuiWindowFlags_NoSavedSettings |
-                   ImGuiWindowFlags_NoDocking |
-                   ImGuiWindowFlags_NoBringToFrontOnFocus);
-  const auto size = ImGui::GetContentRegionAvail();
-  map->SetWidth((std::max)(1, int(size.x)));
-  map->SetHeight((std::max)(1, int(size.y)));
-  const auto origin = ImGui::GetCursorScreenPos();
-  app.nativeUiRect = {origin.x, origin.y, size.x, size.y};
-  if (auto texture = map->GetRenderTarget().FindTextureID())
-    ImGui::Image(static_cast<ImTextureID>(texture), size);
+  // Render the scene and retained widgets at the final backbuffer resolution.
+  // Sampling the composed game texture again softened text and small icons.
+  app.nativeUiRect = {vp->Pos.x, vp->Pos.y, vp->Size.x, vp->Size.y};
   app.OnGui();
-  ImGui::End();
-  ImGui::PopStyleVar();
   s.viewport->PreparePresentation();
   if (s.test && ++s.frames == 30) {
+    s.Check(s.viewport->GetRenderTarget()==nullptr,
+            "game UI renders directly at window pixels without an intermediate scaled texture");
     s.Check(app.StartScreenOpen() && app.paused && !app.captured,
             "default game launch stays at the title until Start or Continue");
     s.Check(app.levelScenario->time == 0 &&
@@ -152,7 +139,6 @@ void GameStartApplication::OnShutdown() noexcept {
     s.context->SetRunning(false);
     s.context->SetWorld(nullptr);
   }
-  s.bootstrap.Shutdown();
   s.display.Restore();
   PrototypeMap::active = nullptr;
   PrototypeMap::host = nullptr;

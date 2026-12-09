@@ -120,6 +120,7 @@ class BabyDollApplication final : public IApplication
 	friend struct WidgetCaptureTests;
 	friend struct V5ItemTests;
 	friend class GameStartApplication;
+	friend struct EditorTitleTests;
 	friend class PrototypeMapViewport;
 	friend struct ContentKitTests;
 public:
@@ -225,6 +226,8 @@ private:
 	void Interact(int selected = -1);
 	bool IsOccupiedTableBeingSmashed() const;
 	void LeaveTable(bool forced);
+	/** False means no reachable standing landing remains; recover via checkpoint. */
+	bool AdvanceTableExit(float deltaTime);
 	void ApplyTableVisuals();
 	void DrawHud();
 	void DrawHidingExits();
@@ -408,7 +411,6 @@ private:
 	float doorCooldownRemaining = 0.0f;
 	// A crawl passage used this tick (instant pass-through), for scenario stage checks.
 	bool passageUsed = false;
-	// Largest drawn noise ring (cm), from the map's SoundRingAppearanceComponent.
 	// Inventory images that failed to load (not retried every frame).
 	std::set<std::string> missingInventoryIcons;
 	TraversalComponent* traversal = nullptr;

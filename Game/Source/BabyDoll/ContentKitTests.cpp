@@ -93,7 +93,7 @@ auto ContentKitTests::CaptureView() -> void {
       a.paused = false; // a background test window loses focus and would pause
       if (!a.captured)
         a.SetCaptured(true);
-      PrototypeMap::active->RouteInput(held);
+      PrototypeMap::active->RouteInput(held, false);
     }
     if (!views.empty() && captureFrame == 0)
       TeleportToView();

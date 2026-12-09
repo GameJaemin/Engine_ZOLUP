@@ -8,6 +8,12 @@ void LevelScenarioTests::CheckFloors(BabyDollApplication &a) {
   auto &s = *a.levelScenario;
   auto *first = a.brain;
   const auto count = a.world->GetGameObjects().size();
+  for (float height : {-1100.f,-900.f,-700.f,-500.f})
+    for (float z : {-650.f,-300.f,100.f,500.f}) {
+      const Vector3 from{-810,height,z};
+      const float distance=a.space.CameraDistance(from,{-1,0,0},350,18);
+      Check(distance<90,"conveyor left shaft wall blocks the camera throughout the slope height");
+    }
   Check(!GameRig::Find(*a.world,"stitchBasement")->IsActiveInHierarchy(),
         "placed basement actor is inactive before the descent");
   Check(a.config.cameraDistance == 430 &&

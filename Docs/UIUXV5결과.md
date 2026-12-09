@@ -1,5 +1,7 @@
 # UIUX v5 작업 결과
 
+후속 요청을 포함한 현재 상태는 [BabyDoll v5 현재 작업 목록](BabyDollV5작업목록.md)을 따른다. 아래는 최초 UIUX 작업의 결과/검증 이력이며, 이후 추가된 에디터 Play 타이틀·물리 키 입력·해상도·키 재설정·통로 선택·루트 이동 보완은 현재 작업 목록에서 확인한다.
+
 기준: `CodexPrompt_UIUX_v5.md`, 2026-12-08 20:08 업데이트 기획서. 2026-12-09 추가 요청에 따라 **C 항목 전체는 이번 작업에서 제외**한다. 엔진과 `RenderMap.json`은 수정하지 않았다.
 
 ## UI 이전
@@ -135,7 +137,6 @@ Debug x64(v143 14.44.35207) 빌드와 규칙·층별 전환·콘텐츠·컴포�
 41e14f0 이후 이번 UIUX 작업 전체의 파일 목록이다. A=추가, M=수정, D=삭제, R=이동/이름 변경. 입력 프롬프트 원본은 커밋하지 않았다.
 
 ```text
-A	Docs/UIUXV5진행.md
 M	Game/Content/BabyDoll/Config/Characters.json
 M	Game/Content/BabyDoll/Config/Prototype.json
 A	Game/Content/BabyDoll/Fonts/LICENSE

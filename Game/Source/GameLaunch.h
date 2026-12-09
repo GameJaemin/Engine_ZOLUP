@@ -43,6 +43,7 @@ int RunPrototypeMap(Engine& engine, const BabyDollOnlineLaunch& launch, bool sce
 int RunScenario(Engine& engine, bool floorsOnly = false);
 int RunWalkModeTests(Engine& engine);
 int RunEditorPlayTests(Engine& engine);
+int RunEditorTitle(Engine& engine);
 int RunWalk(Engine& engine, const std::string& path, bool test, bool capture);
 int RunReview(Engine& engine, const std::string& path);
 int RunEditor(Engine& engine, const BabyDollOnlineLaunch& launch, bool fullscreen);

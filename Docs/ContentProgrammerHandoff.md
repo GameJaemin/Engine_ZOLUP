@@ -9,7 +9,7 @@
 ## 1. 첫 실행
 
 1. Windows에서 Visual Studio의 C++ 데스크톱 개발 환경과 vcpkg를 준비한다. 세부 요건은 [빌드 설정](BuildSetup.md)을 따른다.
-2. 루트 `SeonEngine.slnx`를 열고 `Debug | x64`로 빌드한다. 기본 F5 실행은 게임 타이틀로 시작한다. 에디터를 실행하려면 디버깅 명령 인자에 `--editor`를 지정한다.
+2. 루트 `SeonEngine.slnx`를 열고 `Debug | x64`로 빌드한다. 기본 F5 실행은 에디터로 시작한다. Map_Prototype을 열고 Play를 누르면 게임 타이틀부터 시작한다.
 3. Content Browser에서 `Game/Content/Maps/Map_Prototype.level.json`을 열고 Play를 누른다.
 4. 시작 안내에서 **혼자 플레이 [ S / D ]**를 선택하고 **준비됐어요 · 플레이 시작**을 누른다. 약 9초 인트로 뒤 S/D를 번갈아 누르고 오른쪽 마우스로 상호작용한다. 로컬 협동은 **둘이 한 키보드 [ S / . ]**이며 S/Period 교대 보행, T 상호작용이다. 마우스로 시야를 바꾼다. 같은 키를 계속 누르는 동작과 WASD는 이 모드의 보행이 아니다.
 5. Stop 후 배치나 수치를 수정하고 Ctrl+S → 다시 Play한다. Play는 편집 월드의 복사본이므로 실행 중 상태를 편집 데이터로 저장하지 않는다.

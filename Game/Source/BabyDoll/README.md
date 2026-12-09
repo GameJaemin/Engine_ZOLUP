@@ -149,7 +149,7 @@ Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-net-test --net-join=12
 - UI 자산 경로·폰트·색·크기는 HudStyle에서 관리한다. Kenney CC0, Noto/Creepster OFL 출처와 라이선스를 각 자산 폴더에 보관한다.
 - 설정은 Game/Saved/BabyDoll/Settings.json에 저장한다. 엔진/RenderMap은 수정하지 않는다.
 - --uiux-v5-test: 실제 GPU 위젯 캡처 12상태×3해상도. 결과는 Intermediate/UIUXV5/. --level-scenario-guide-test는 메뉴 입력과 장치 UI가 시뮬레이션을 변경하지 않는지 검사한다.
-- 기존 HudLabels/PlayGuide 이미지·생성기는 위젯 문자로 대체되어 제거했다. 자세한 변경·제약은 Docs/UIUXV5진행.md를 참고한다.
+- 기존 HudLabels/PlayGuide 이미지·생성기는 위젯 문자로 대체되어 제거했다. 최초 변경 기록은 [UIUX 작업 결과](../../../Docs/UIUXV5결과.md), 최신 상태와 제약은 [현재 작업 목록](../../../Docs/BabyDollV5작업목록.md)을 참고한다.
 
 ### 지하 1층 플레이 개선
 
@@ -397,5 +397,7 @@ Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-net-test --net-join=12
 ## 소리 링 표시 설정
 
 Hierarchy에서 `Sound radius`를 선택하고 `SoundRingAppearanceComponent`의 **링 색상**과 **링 불투명도**를 수정한 뒤 맵을 저장한다. 색상 선택기는 기존 Inspector 기능을 사용하며, 설정은 다음 Play 시작 때 적용된다. 기본 색상은 청록색, 불투명도는 0.3이다. Map_Prototype, Map_Overview와 BabyDoll Game 키트 프리팹에 컴포넌트가 포함돼 있다. 이전 맵은 `Sound radius` 루트에 같은 컴포넌트를 추가하면 된다. 컴포넌트가 없는 맵은 `SoundRing.material.json`의 기본값을 쓴다.
+
+**링 최대 표시 반경**(`maxRadius`, 기본 600cm)은 화면에 그리는 링만 제한하고 적이 듣는 반경(최대 1500cm)은 바꾸지 않는다. 기획서 v5에 표시 상한이 없어 기획 확인 전까지 쓰는 임시값이다. 이 값은 매 프레임 읽으므로 Play 중에 바꿔도 바로 반영된다. 컴포넌트가 없는 맵은 600cm를 쓴다.
 
 게임 전용 `SoundRingSurface.gltf`와 `Shaders/SoundRing_PS.hlsl`이 소리 반경 안쪽에 폭 12cm의 띠를 그린다. 안팎 경계는 같은 농도이고 띠 중앙의 농도는 경계의 22%다. 반경 15cm 미만에서는 폭을 줄여 중심을 넘지 않게 하고, 1cm 미만은 표시하지 않는다. 벽이나 오브젝트에 가려진 부분은 기존 깊이 판정대로 숨겨진다. 소리 전파 판정과 엔진·렌더러·에디터 코드는 변경하지 않는다.

@@ -4,29 +4,79 @@ namespace {
 float Distance3(const Vector3 &a, const Vector3 &b) {
   return PrototypeMath::Length(a - b);
 }
+// Which mouth a player at `position` uses. A crawl passage is symmetric: the
+// side of its midpoint the player stands on picks the mouth, so either end
+// works the same way. Ladders/bars keep their landing-distance rule.
+bool EntersFromEnd(const TraversalLink &link, const Vector3 &position) {
+  if (link.kind == TraversalKind::Bar)
+    return false;
+  if (link.kind == TraversalKind::Crawl) {
+    Vector3 axis = link.end - link.start;
+    axis.y = 0.f;
+    if (axis.Dot(axis) > 1e-6f)
+      return (position - (link.start + link.end) * .5f).Dot(axis) > 0.f;
+  }
+  return Distance3(position, link.end + link.exitOffset) <
+         Distance3(position, link.start);
+}
+// The trigger box already decided the player may use the passage, so the
+// crawl starts on the passage line level with the player (snapped sideways
+// onto it; the Crawl_Enter pose covers the step), clamped to the player's own
+// half so it never jumps backward past the mouth or across the middle. Only
+// the crawl-height space there has to be free, not a sweep from beside it.
 std::optional<std::pair<float, Vector3>>
-CrawlStart(const TraversalLink &link, Vector3 player, bool fromEnd,
+CrawlStart(const TraversalLink &link, const Vector3 &player, bool fromEnd,
            const PrototypeConfig &config, const GameplaySpace *space) {
   const auto axis = link.end - link.start;
   const float length = (std::max)(axis.Length(), .001f);
-  const float projected = std::clamp((player - link.start).Dot(axis) /
-                                         (std::max)(axis.Dot(axis), .001f),
-                                     0.f, 1.f);
+  const float projected =
+      (player - link.start).Dot(axis) / (std::max)(axis.Dot(axis), .001f);
+  const float from = fromEnd ? std::clamp(projected, .5f, 1.f)
+                             : std::clamp(projected, 0.f, .5f);
   const float align = (std::min)(config.playerRadius, length * .25f);
-  // A small, swept move into the opening avoids requiring millimetre-perfect
-  // alignment beside a cabinet/table corner. Every candidate is collision-safe.
   for (float offset : {0.f, align * .5f, align}) {
     const float progress =
-        std::clamp(projected + (fromEnd ? -offset : offset) / length, 0.f, 1.f);
+        std::clamp(from + (fromEnd ? -offset : offset) / length, 0.f, 1.f);
     const auto position = Vector3::Lerp(link.start, link.end, progress);
-    if (!space ||
-        (space->IsFree(position, config.playerRadius, 75.f) &&
-         space->CanTraverse(player, position, config.playerRadius, 75.f)))
+    if (!space || space->IsFree(position, config.playerRadius, 75.f))
       return std::pair{progress, position};
   }
   return {};
 }
 } // namespace
+
+bool TraversalComponent::SeparatesInteraction(const Vector3 &player,
+                                             const Vector3 &target,
+                                             float bodyHeight) const {
+  for (const auto &link : links) {
+    if (link.kind != TraversalKind::Crawl)
+      continue;
+    Vector3 axis = link.end - link.start;
+    axis.y = 0;
+    const float length = axis.Length();
+    if (length < .001f)
+      continue;
+    axis = axis / length;
+    const Vector3 middle = (link.start + link.end) * .5f;
+    if (std::abs(player.y - middle.y) > bodyHeight)
+      continue;
+    const float from = (player - middle).Dot(axis);
+    const float to = (target - middle).Dot(axis);
+    if (from * to >= 0)
+      continue;
+    const float fraction = from / (from - to);
+    const Vector3 crossing = player + (target - player) * fraction;
+    const Vector3 side{-axis.z, 0, axis.x};
+    const float halfWidth=(std::max)(link.width*.5f,100.f);
+    const bool atMouth=std::abs((player-middle).Dot(side))<=halfWidth &&
+                       std::abs(from)<=length*.5f+link.width;
+    // It is a routing barrier, not a sight ray through the low opening.
+    // A shelf height or a slightly sunken pickup must not bypass it.
+    if (atMouth || std::abs((crossing - middle).Dot(side)) <= halfWidth)
+      return true;
+  }
+  return false;
+}
 
 std::optional<TraversalCameraShot>
 TraversalComponent::GetCameraShot(const Vector3 &playerPosition) const {
@@ -69,12 +119,11 @@ int TraversalComponent::Find(const Vector3 &position, float yaw,
   float best = -2.0f;
   for (std::size_t index = 0; index < links.size(); ++index) {
     const TraversalLink &link = links[index];
-    const Vector3 landing = link.end + link.exitOffset;
+    const bool fromEnd = EntersFromEnd(link, position);
     const Vector3 target =
-        link.kind != TraversalKind::Bar &&
-                Distance3(position, landing) < Distance3(position, link.start)
-            ? landing
-            : link.start;
+        fromEnd ? (link.kind == TraversalKind::Crawl ? link.end
+                                                     : link.end + link.exitOffset)
+                : link.start;
     const Vector3 delta = target - position;
     const float distance = Distance3(position, target);
     if (distance > link.width) {
@@ -90,9 +139,7 @@ int TraversalComponent::Find(const Vector3 &position, float yaw,
     Vector3 facingDirection = delta / (std::max)(horizontal, 0.001f);
     if (link.kind == TraversalKind::Crawl) {
       const Vector3 direction =
-          Distance3(position, landing) < Distance3(position, link.start)
-              ? link.start - link.end
-              : link.end - link.start;
+          fromEnd ? link.start - link.end : link.end - link.start;
       facingDirection =
           direction /
           (std::max)(PrototypeMath::Distance(link.start, link.end), 0.001f);
@@ -110,46 +157,25 @@ int TraversalComponent::Find(const Vector3 &position, float yaw,
 }
 
 std::optional<float>
-TraversalComponent::EntryZoneFacing(int index, const Vector3 &position,
-                                    const Vector3 &view,
-                                    const CrawlEntryZone &zone) const {
+TraversalComponent::CrawlEntryFacing(int index, const Vector3 &position,
+                                     const Vector3 &view,
+                                     float maxDegrees) const {
   if (index < 0 || index >= static_cast<int>(links.size()) ||
       links[index].kind != TraversalKind::Crawl)
     return std::nullopt;
   const TraversalLink &link = links[index];
-  // Same end choice as CanBegin/Begin, so the zone never offers an entry
-  // that Begin would take from the other side.
-  const bool fromEnd = Distance3(position, link.end + link.exitOffset) <
-                       Distance3(position, link.start);
-  const Vector3 entry = fromEnd ? link.end : link.start;
-  Vector3 inward = fromEnd ? link.start - link.end : link.end - link.start;
-  inward.y = 0.0f;
-  const float length = inward.Length();
-  if (length < 0.001f)
-    return std::nullopt;
-  inward = inward / length;
-  const Vector3 side{-inward.z, 0.0f, inward.x};
-  const Vector3 offset = position - entry;
-  const float out = -offset.Dot(inward);
-  const float lateral = Vector3{offset.x, 0.0f, offset.z}.Dot(side);
-  if (std::abs(offset.y) > zone.height || out > zone.depth ||
-      out < -(std::min)(zone.inside, length * 0.5f) ||
-      std::abs(lateral) > zone.halfWidth)
-    return std::nullopt;
+  // Same mouth as CanBegin/Begin: the travel direction from that mouth is
+  // where the player is going, so that is where the view must point.
+  const bool fromEnd = EntersFromEnd(link, position);
+  Vector3 travel = fromEnd ? link.start - link.end : link.end - link.start;
+  travel.y = 0.0f;
+  const float length = travel.Length();
   Vector3 look{view.x, 0.0f, view.z};
   const float lookLength = look.Length();
-  if (lookLength < 0.001f)
+  if (length < 0.001f || lookLength < 0.001f)
     return std::nullopt;
-  look = look / lookLength;
-  // Looking down the passage, or at its mouth from beside it.
-  float facing = look.Dot(inward);
-  Vector3 mouth = entry + inward * (std::min)(30.0f, length * 0.5f) - position;
-  mouth.y = 0.0f;
-  const float mouthDistance = mouth.Length();
-  if (mouthDistance > 1.0f)
-    facing = (std::max)(facing, look.Dot(mouth / mouthDistance));
-  if (facing < std::cos(std::clamp(zone.facingDegrees, 5.0f, 89.0f) *
-                        0.01745329252f))
+  const float facing = (look / lookLength).Dot(travel / length);
+  if (facing < std::cos(std::clamp(maxDegrees, 5.0f, 89.0f) * 0.01745329252f))
     return std::nullopt;
   return facing;
 }
@@ -165,22 +191,13 @@ bool TraversalComponent::CanBegin(int index, const PlayerMoveComponent &player,
   if (link.kind == TraversalKind::Bar && stamina <= 0.0f) {
     return false;
   }
-  const Vector3 upperLanding = link.end + link.exitOffset;
-  const bool fromEnd = link.kind != TraversalKind::Bar &&
-                       Distance3(player.GetPosition(), upperLanding) <
-                           Distance3(player.GetPosition(), link.start);
-  const Vector3 entry = fromEnd ? upperLanding : link.start;
-  if (Distance3(player.GetPosition(), entry) > link.width) {
-    return false;
-  }
-  float initialProgress = fromEnd ? 1.0f : 0.0f;
-  Vector3 initialPosition =
-      link.kind == TraversalKind::Bar || fromEnd ? link.end : entry;
-  if (link.kind == TraversalKind::Crawl) {
-    return CrawlStart(link, player.GetPosition(), fromEnd, config, space)
-        .has_value();
-  }
-  return true;
+  const bool fromEnd = EntersFromEnd(link, player.GetPosition());
+  // A crawl passage's reach is its placed trigger box, checked by the
+  // interaction selection; here only its chosen mouth must be enterable.
+  if (link.kind == TraversalKind::Crawl)
+    return CrawlStart(link, player.GetPosition(), fromEnd, config, space).has_value();
+  const Vector3 entry = fromEnd ? link.end + link.exitOffset : link.start;
+  return Distance3(player.GetPosition(), entry) <= link.width;
 }
 
 bool TraversalComponent::Begin(int index, PlayerMoveComponent &player,
@@ -189,17 +206,13 @@ bool TraversalComponent::Begin(int index, PlayerMoveComponent &player,
   if (!CanBegin(index, player, config, space))
     return false;
   const TraversalLink &link = links[index];
-  const Vector3 upperLanding = link.end + link.exitOffset;
-  const bool fromEnd = link.kind != TraversalKind::Bar &&
-                       Distance3(player.GetPosition(), upperLanding) <
-                           Distance3(player.GetPosition(), link.start);
-  const Vector3 entry = fromEnd ? upperLanding : link.start;
+  const bool fromEnd = EntersFromEnd(link, player.GetPosition());
+  const Vector3 entry = fromEnd ? link.end + link.exitOffset : link.start;
   float initialProgress = fromEnd ? 1.f : 0.f;
   Vector3 initialPosition =
       link.kind == TraversalKind::Bar || fromEnd ? link.end : entry;
   if (link.kind == TraversalKind::Crawl) {
-    const auto start =
-        CrawlStart(link, player.GetPosition(), fromEnd, config, space);
+    const auto start = CrawlStart(link, player.GetPosition(), fromEnd, config, space);
     if (!start)
       return false;
     initialProgress = start->first;

@@ -45,6 +45,7 @@
 						"passageKind": 0,
 						"initiallyLocked": true,
 						"breakable": true,
+						"doorType": "",
 						"color": [0.35, 0.4, 0.45],
 						"halfExtents": [6.75, 150.0, 60.75],
 						"respawnOffset": [0.0, 0.0, 0.0],

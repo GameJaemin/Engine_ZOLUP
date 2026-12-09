@@ -47,7 +47,13 @@ struct ContentAuthoringTests final : IApplication {
   // The placed B1 route returns its child points in order with its own wait.
   static void CheckPatrolRoute(BabyDollApplication &a);
   static void CheckInteractionBoxes(BabyDollApplication &a);
+  static void CheckCrawlInteractions(BabyDollApplication &a);
+  static void CheckPushOutRootMotion(BabyDollApplication &a);
   static void CheckWidgetMenus(BabyDollApplication &a);
+  static void CheckPlayerSettingsIO();
+  static void CheckTableExitRecovery(BabyDollApplication &a);
+  // Map overrides must name fields their prefab stores (else a save drops them).
+  static void CheckPrefabOverrideFields();
   void OnUpdate(const InputState &, float) override;
   void OnGui() override;
   void OnShutdown() noexcept override { fixture.OnShutdown(); }

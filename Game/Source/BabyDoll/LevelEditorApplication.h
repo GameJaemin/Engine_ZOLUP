@@ -54,7 +54,7 @@ class LevelEditorApplication final : public IApplication
 		// Toolbar requests may have destroyed the previous Play World.
 		if (PrototypeMap::active)
 		{
-			PrototypeMap::active->Prepare();
+			PrototypeMap::active->PrepareForEditorPlay();
 			PrototypeMap::active->RouteInput(input);
 		}
 	}

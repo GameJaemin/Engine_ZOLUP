@@ -46,7 +46,8 @@ constexpr const char *Names[]{"title",         "start_transition",
                               "prompt_active", "hiding",
                               "radio",         "esc",
                               "settings",      "map",
-                              "respawn",       "clear"};
+                              "respawn",       "clear",
+                              "key_settings"};
 constexpr unsigned Widths[]{1920, 1280, 2560}, Heights[]{1080, 720, 1440};
 } // namespace
 struct WidgetCaptureTests::Impl {
@@ -148,6 +149,13 @@ void WidgetCaptureTests::OnUpdate(const InputState &, float) {
       a.paused = true;
       a.clearTime = 125;
       a.deaths = 3;
+    }
+    if (t.shot == 12) {
+      a.captured = false;
+      a.scenarioEscMenu = true;
+      a.playerUi->screen = 3;
+      a.playerUi->selected = GameKeyBindings::Count;
+      a.playerUi->bindings.Assign(GameKeyBindings::LeftFoot, Key::K);
     }
     // Match a real Start/teleport: each view begins with its own camera pivot.
     if (t.shot != 0)

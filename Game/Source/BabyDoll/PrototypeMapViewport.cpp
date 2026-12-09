@@ -117,7 +117,7 @@ bool PrototypeMapViewport::BuildSceneView(SceneView &view) {
     return false;
   PreparePresentation();
   impl->Sync(&owner->GetWorld(), runner);
-  SetRenderTarget(&runner->GetRenderTarget());
+  SetRenderTarget(directWindowOutput ? nullptr : &runner->GetRenderTarget());
   if (auto *app = runner->GetSession())
     app->SetWidgetWorld(impl->context.GetWorld());
   view.saturation = camera->GetSaturation();
