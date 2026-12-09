@@ -583,7 +583,12 @@ void RenderScene::PrepareParticles(const CameraViewInfo& cameraViewInfo, const M
 	}
 
 	// 지난 프레임에 쓰던 칸이나 같은 레이어를 쓰던 다른 World의 칸이 계속 돌지 않게 끈다.
-	for (; slot < RENDER_BUILTIN_PRECOMPUTE_MAX; ++slot)
+	DisableParticleSimulations(layer, slot);
+}
+
+void RenderScene::DisableParticleSimulations(std::uint8_t layer, std::uint8_t firstSlot)
+{
+	for (std::uint8_t slot = firstSlot; slot < RENDER_BUILTIN_PRECOMPUTE_MAX; ++slot)
 	{
 		Hakko::DataHub::RTB_SetParticle disabled{};
 		disabled.enable = false;

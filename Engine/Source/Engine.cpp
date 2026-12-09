@@ -482,6 +482,8 @@ int Engine::RunFrameLoop(IApplication& application)
 		Hakko::DataHub::SetLayerBackground(0);
 		Hakko::DataHub::SetLayerCompositeTarget({});
 		Hakko::DataHub::SetLayerViewport(Hakko::DataHub::Layer_Viewport{ renderArea.x, renderArea.y, renderArea.width, renderArea.height });
+		// 레이어 0은 장면을 그리지 않는 프레임에도 남으므로, 지난 프레임의 계산 칸이 해제된 버퍼로 돌지 않게 먼저 끈다.
+		RenderScene::DisableParticleSimulations(0, 0);
 
 		// 뷰포트마다 레이어 하나에 장면을 그린다. 준비에 성공한 요청만 0번부터 빈칸 없이 채운다.
 		// 건너뛴 요청이 쓰던 칸은 다음 요청이 덮거나 아래 축소로 사라진다. 방향광 그림자는 레이어 0에만 있다.
