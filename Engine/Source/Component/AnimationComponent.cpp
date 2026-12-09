@@ -67,7 +67,9 @@ void AnimationComponent::SetModel(std::shared_ptr<const Model> newModel)
 bool AnimationComponent::SetNodeTransforms(std::vector<TransformComponent*> newNodeTransforms)
 {
 	// 원래 자세가 모델의 노드 수만큼 있으므로 그 길이로 확인한다. 모델이 없으면 0이다.
-	if (newNodeTransforms.size() != restPose.size()) { return false; }
+	// 모델이 Missing이면 노드 수를 알 수 없다. 저장할 때 연결을 잃지 않도록 길이를 검사하지 않고 그대로 보관한다.
+	const bool isModelMissing = model != nullptr && model->IsMissing();
+	if (!isModelMissing && newNodeTransforms.size() != restPose.size()) { return false; }
 	nodeTransforms = std::move(newNodeTransforms);
 	return true;
 }

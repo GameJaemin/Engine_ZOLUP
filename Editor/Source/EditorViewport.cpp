@@ -23,6 +23,11 @@ namespace
 	// 직교 뷰에서 카메라를 보는 중심보다 이만큼(cm) 뒤에 둔다. far의 절반이라 중심 앞뒤가 모두 보인다.
 	constexpr float OrthographicCameraDistance = 50000.0f;
 
+	bool IsMouseButton(Key key)
+	{
+		return key == Key::MouseLeft || key == Key::MouseRight || key == Key::MouseMiddle;
+	}
+
 	Vector3 GetForward(const Quaternion& rotation)
 	{
 		const Matrix4x4 matrix = Matrix4x4::CreateFromQuaternion(rotation);
@@ -56,10 +61,17 @@ EditorViewport::EditorViewport(const EditorSelection& inSelection, const EditorV
 
 bool EditorViewport::BuildSceneView(SceneView& view)
 {
+	isShowingGameCamera = false;
 	// 패널이 이번 프레임에 렌더 타깃을 준비했을 때만 그린다.
 	if (!shouldRenderScene) { return false; }
 
-	// Play 중에도 World의 활성 카메라가 아니라 에디터 카메라로 본다.
+	// 게임 창은 게임 화면 그대로 보여 주므로 에디터 표시를 넣지 않는다. 활성 카메라가 없으면 아래 에디터 카메라로 본다.
+	if (playRole == EditorViewportPlayRole::GameView && Viewport::BuildSceneView(view))
+	{
+		isShowingGameCamera = true;
+		return true;
+	}
+
 	view.camera = camera.GetCameraViewInfo();
 	if (showFlags.selectionOutline) { AppendSelectionHighlight(selection, view.debugDraws); }
 
@@ -79,15 +91,41 @@ bool EditorViewport::BuildSceneView(SceneView& view)
 
 bool EditorViewport::BuildGameInput(const InputState& windowInput, InputState& gameInput)
 {
-	if (!isPanelFocused || isViewportCameraActive) { return false; }
+	if (playRole == EditorViewportPlayRole::EditorView || isViewportCameraActive) { return false; }
 
-	return Viewport::BuildGameInput(windowInput, gameInput);
+	// ImGui는 클릭한 프레임의 끝에서 포커스를 옮긴다. 마우스를 누른 프레임은 이미지 위에서 눌렀는지로 먼저 판단해,
+	// 다른 창으로 가는 클릭이 게임에 들어가거나 이 창으로 돌아오는 첫 클릭을 놓치지 않게 한다.
+	const bool hasMousePress = std::ranges::any_of(windowInput.GetFrameEvents(), [](const KeyEvent& event)
+		{ return IsMouseButton(event.key) && event.type == KeyEventType::Pressed; });
+	const bool receivesInput = hasMousePress ? isImageHovered : isPanelFocused;
+	if (!receivesInput) { return false; }
+	if (!Viewport::BuildGameInput(windowInput, gameInput)) { return false; }
+
+	// World는 렌더 타깃 기준 좌표를 받으므로 창 좌표에서 이미지 위치를 뺀다.
+	if (const std::optional<MouseCoordinates> mouse = gameInput.GetMousePosition())
+	{
+		gameInput.RecordMousePosition(mouse->x - static_cast<int>(std::lround(imageOrigin.x)),
+			mouse->y - static_cast<int>(std::lround(imageOrigin.y)));
+	}
+	return true;
 }
 
 bool EditorViewport::BuildAudioListener(AudioListenerPose& pose)
 {
-	// 포커스를 잃으면 false라 엔진이 마지막 자세를 유지한다. 다른 패널을 눌러도 듣는 위치가 튀지 않는다.
-	if (!isPanelFocused) { return false; }
+	switch (playRole)
+	{
+	case EditorViewportPlayRole::GameView:
+		// 다른 창이나 패널로 포커스가 가도 게임 기준으로 계속 듣는다.
+		if (Viewport::BuildAudioListener(pose)) { return true; }
+		break;
+	case EditorViewportPlayRole::EditorView:
+		// Play 중에는 게임 창 하나만 듣는 위치를 준다.
+		return false;
+	case EditorViewportPlayRole::Editing:
+		// 포커스를 잃으면 false라 엔진이 마지막 자세를 유지한다. 다른 패널을 눌러도 듣는 위치가 튀지 않는다.
+		if (!isPanelFocused) { return false; }
+		break;
+	}
 
 	const CameraViewInfo view = camera.GetCameraViewInfo();
 	pose = MakeAudioListenerPose(view.position, view.rotation);
@@ -112,7 +150,8 @@ bool EditorViewport::UpdateCamera(const InputState& input, float deltaTime)
 
 	// 휠은 패널의 포커스와 관계없이 마우스가 이미지 위에 있으면 받는다.
 	// 카메라 조작 중에는 커서를 숨기므로 이미지 위가 아니어도 받는다.
-	const bool allowWheel = isImageHovered || isViewportCameraActive;
+	// 게임 카메라로 그리는 동안은 보이지 않는 에디터 카메라가 움직이지 않게 받지 않는다.
+	const bool allowWheel = !isShowingGameCamera && (isImageHovered || isViewportCameraActive);
 	cameraController.Update(camera, input, deltaTime, isViewportCameraActive, allowWheel);
 	UpdateFocusTransition(deltaTime);
 	return wasViewportCameraActive && !isViewportCameraActive;
@@ -120,7 +159,7 @@ bool EditorViewport::UpdateCamera(const InputState& input, float deltaTime)
 
 bool EditorViewport::TryBeginCameraControl(bool wasImageCameraPressed)
 {
-	if (!hasViewportCameraPress || !wasImageCameraPressed) { return false; }
+	if (isShowingGameCamera || !hasViewportCameraPress || !wasImageCameraPressed) { return false; }
 
 	isViewportCameraActive = true;
 	return true;

@@ -33,3 +33,8 @@ bool Asset::IsMissing() const
 {
 	return missing;
 }
+
+void Asset::MarkMissing()
+{
+	missing = true;
+}

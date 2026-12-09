@@ -66,6 +66,8 @@
     <ClCompile Include="Engine\Source\Audio\MiniaudioImplementation.cpp" />
     <ClCompile Include="Engine\Source\Audio\PlayingSound.cpp" />
     <ClCompile Include="Engine\Source\UI\CanvasPanel.cpp" />
+    <ClCompile Include="Engine\Source\UI\Button.cpp" />
+    <ClCompile Include="Engine\Source\UI\ButtonSlot.cpp" />
     <ClCompile Include="Engine\Source\UI\CanvasPanelSlot.cpp" />
     <ClCompile Include="Engine\Source\UI\Geometry.cpp" />
     <ClCompile Include="Engine\Source\UI\PanelSlot.cpp" />
@@ -174,6 +176,9 @@
     <ClInclude Include="Engine\Source\Audio\SoundPlayOptions.h" />
     <ClInclude Include="Engine\Source\Audio\SoundAttenuation.h" />
     <ClInclude Include="Engine\Source\UI\CanvasPanel.h" />
+    <ClInclude Include="Engine\Source\UI\Alignment.h" />
+    <ClInclude Include="Engine\Source\UI\Button.h" />
+    <ClInclude Include="Engine\Source\UI\ButtonSlot.h" />
     <ClInclude Include="Engine\Source\UI\CanvasPanelSlot.h" />
     <ClInclude Include="Engine\Source\UI\Geometry.h" />
     <ClInclude Include="Engine\Source\UI\Margin.h" />

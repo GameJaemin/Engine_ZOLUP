@@ -38,3 +38,11 @@ bool Texture2D::Initialize(TexturePixelData&& newData)
 	data = std::move(newData);
 	return true;
 }
+
+bool Texture2D::InitializeMissing(TextureFormat format)
+{
+	if (data.format != TextureFormat::Unknown || format == TextureFormat::Unknown) { return false; }
+	data.format = format;
+	MarkMissing();
+	return true;
+}

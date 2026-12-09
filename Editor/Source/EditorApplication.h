@@ -59,6 +59,9 @@ private:
 	/** Hierarchy의 Prefab 만들기 요청을 세션에 전달하고, 성공하면 콘텐츠 브라우저를 새로고침한다. */
 	void ProcessCreatePrefabRequest();
 
+	/** 콘텐츠 브라우저의 Reimport 요청을 세션에 전달하고, 성공하면 Inspector의 컴포넌트 복사본을 비운다. 결과는 로그로 알린다. */
+	void ProcessReimportRequest();
+
 	// 툴바 버튼이 남기는 요청이다. Paused에서 Play 버튼은 Resume을 남긴다.
 	enum class EditorPlayRequest : unsigned char { Play, Pause, Resume, Stop };
 
@@ -126,6 +129,10 @@ private:
 	std::array<ViewportSlot, MaxViewportCount> viewportSlots;
 	// 마지막으로 포커스한 창 번호다. F 포커스가 이 창의 카메라를 옮긴다. 열린 창만 가리킨다.
 	int activeViewportIndex = 0;
+	// Play를 시작할 때의 activeViewportIndex다. Play 중 이 창이 게임 카메라로 그리고 게임 입력과 소리를 맡는다.
+	int playViewportIndex = 0;
+	// Play를 시작한 직후 true다. 다음 그리기에서 게임 창에 포커스를 주고 비운다.
+	bool shouldFocusPlayViewport = false;
 	HierarchyPanel hierarchyPanel;
 	InspectorPanel inspectorPanel;
 	// 콘텐츠 파일 선택은 GameObject 전용 EditorSelection과 별도로 관리한다.

@@ -82,14 +82,39 @@ namespace
 		return found;
 	}
 
+	// Missing 에셋 칸의 글자색이다.
+	constexpr ImVec4 MissingTextColor(1.0f, 0.4f, 0.4f, 1.0f);
+
+	/**
+	 * 에셋 칸의 글자다. 없으면 "없음", Missing이면 "Missing: 경로", 그 밖에는 "이름 (경로)"다.
+	 * 이름 없는 메시도 있어 경로를 함께 보여 준다.
+	 */
+	std::string MakeAssetLabel(const Asset* asset)
+	{
+		if (asset == nullptr) { return "없음"; }
+		if (asset->IsMissing()) { return std::format("Missing: {}", asset->GetPath()); }
+		return std::format("{} ({})", asset->GetName(), asset->GetPath());
+	}
+
+	/** 에셋 칸 버튼을 칸 너비로 그리고, 눌렸으면 true를 반환한다. Missing이면 붉은 글자로 그리고 이유를 툴팁으로 보여 준다. */
+	bool DrawAssetButton(const Asset* asset)
+	{
+		const bool isMissing = asset != nullptr && asset->IsMissing();
+		if (isMissing) { ImGui::PushStyleColor(ImGuiCol_Text, MissingTextColor); }
+		const bool pressed = ImGui::Button(MakeAssetLabel(asset).c_str(), ImVec2(-FLT_MIN, 0.0f));
+		if (isMissing)
+		{
+			ImGui::PopStyleColor();
+			ImGui::SetItemTooltip("파일이나 하위 에셋을 찾지 못했습니다. 경로는 저장할 때 그대로 남습니다. 파일을 되돌린 뒤 콘텐츠 브라우저에서 그 파일을 우클릭해 Reimport하면 연결됩니다. 다른 에셋을 고르면 바뀝니다.");
+		}
+		return pressed;
+	}
+
 	/** 메시 칸을 버튼으로 그리고, 팝업에서 glTF 파일과 그 안의 메시를 고르면 edited를 바꾸고 true를 반환한다. */
 	bool PickStaticMesh(AssetReference& edited)
 	{
 		const std::shared_ptr<const Asset>& current = edited.GetAsset();
-		// 이름 없는 메시도 있으므로 경로를 함께 보여 준다.
-		const std::string label = current == nullptr ? std::string("없음") : std::format("{} ({})", current->GetName(), current->GetPath());
-
-		if (ImGui::Button(label.c_str(), ImVec2(-FLT_MIN, 0.0f)))
+		if (DrawAssetButton(current.get()))
 		{
 			modelFiles.clear();
 			for (std::string& path : FindContentFiles(".gltf")) { modelFiles.push_back(ModelFileEntry{ std::move(path) }); }
@@ -163,9 +188,7 @@ namespace
 	bool PickAssetFile(AssetReference& edited, std::string_view extension, AssetReference (*load)(const std::string& path))
 	{
 		const std::shared_ptr<const Asset>& current = edited.GetAsset();
-		const std::string label = current == nullptr ? std::string("없음") : std::format("{} ({})", current->GetName(), current->GetPath());
-
-		if (ImGui::Button(label.c_str(), ImVec2(-FLT_MIN, 0.0f)))
+		if (DrawAssetButton(current.get()))
 		{
 			assetFiles = FindContentFiles(extension);
 			ImGui::OpenPopup(PopupID);
@@ -250,9 +273,7 @@ namespace
 	bool PickMaterial(AssetReference& edited)
 	{
 		const std::shared_ptr<const Asset>& current = edited.GetAsset();
-		const std::string label = current == nullptr ? std::string("없음") : std::format("{} ({})", current->GetName(), current->GetPath());
-
-		if (ImGui::Button(label.c_str(), ImVec2(-FLT_MIN, 0.0f)))
+		if (DrawAssetButton(current.get()))
 		{
 			materialFiles = FindContentFiles(".material.json");
 			modelFiles.clear();
@@ -309,7 +330,9 @@ bool PickAsset(AssetReference& edited)
 	if (edited.GetType() == typeid(Material)) { return PickMaterial(edited); }
 
 	// 아직 고르는 창이 없는 타입은 지정 여부만 읽기 전용으로 보여 준다.
-	ImGui::TextDisabled("%s", edited.GetAsset() != nullptr ? "할당됨" : "없음");
+	const Asset* asset = edited.GetAsset().get();
+	if (asset != nullptr && asset->IsMissing()) { ImGui::TextColored(MissingTextColor, "%s", MakeAssetLabel(asset).c_str()); }
+	else { ImGui::TextDisabled("%s", asset != nullptr ? "할당됨" : "없음"); }
 	return false;
 }
 

@@ -583,7 +583,12 @@ void RenderScene::PrepareParticles(const CameraViewInfo& cameraViewInfo, const M
 	}
 
 	// 지난 프레임에 쓰던 칸이나 같은 레이어를 쓰던 다른 World의 칸이 계속 돌지 않게 끈다.
-	for (; slot < RENDER_BUILTIN_PRECOMPUTE_MAX; ++slot)
+	DisableParticleSimulations(layer, slot);
+}
+
+void RenderScene::DisableParticleSimulations(std::uint8_t layer, std::uint8_t firstSlot)
+{
+	for (std::uint8_t slot = firstSlot; slot < RENDER_BUILTIN_PRECOMPUTE_MAX; ++slot)
 	{
 		Hakko::DataHub::RTB_SetParticle disabled{};
 		disabled.enable = false;
@@ -729,13 +734,16 @@ void RenderScene::PrepareFog(std::uint8_t layer) const
 	for (const ExponentialHeightFogComponent* component : exponentialHeightFogComponents)
 	{
 		if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
+		const TransformComponent* transform = component->GetGameObject()->GetComponent<TransformComponent>();
+		if (transform == nullptr) { continue; }
 
 		const Vector3 color = component->GetColor();
 		fog.enable = true;
 		fog.color = { color.x, color.y, color.z };
 		fog.density = component->GetDensity() * FogValueScale;
 		fog.heightFalloff = component->GetHeightFalloff() * FogValueScale;
-		fog.baseHeight = component->GetBaseHeight();
+		// 높이 안개라 위치의 높이만 쓴다.
+		fog.baseHeight = transform->GetWorldPosition().y;
 		fog.startDistance = component->GetStartDistance();
 		fog.cutoffDistance = component->GetCutoffDistance();
 		fog.maxOpacity = component->GetMaxOpacity();

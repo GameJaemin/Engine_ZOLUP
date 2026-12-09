@@ -232,6 +232,12 @@
     <ClCompile Include="Engine\Source\UI\CanvasPanel.cpp">
       <Filter>Engine\Source\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\UI\Button.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\UI\ButtonSlot.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\UI\CanvasPanelSlot.cpp">
       <Filter>Engine\Source\UI</Filter>
     </ClCompile>
@@ -631,6 +637,15 @@
       <Filter>Engine\Source\Audio</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\UI\CanvasPanel.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\UI\Alignment.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\UI\Button.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\UI\ButtonSlot.h">
       <Filter>Engine\Source\UI</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\UI\CanvasPanelSlot.h">

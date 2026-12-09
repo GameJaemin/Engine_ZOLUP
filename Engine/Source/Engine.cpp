@@ -170,6 +170,18 @@ namespace
 
 		world->GetWidgetLayer().Paint(drawList);
 	}
+
+	// 뷰포트가 보여 주는 World의 위젯 층에 마우스 버튼 입력을 먼저 주고, 위젯이 가져간 입력을 gameInput에서 뺀다.
+	// 같은 World를 크기가 다른 뷰포트가 보여도 맞게 판정하도록, 입력을 준 뷰포트 크기로 다시 배치한 뒤 판정한다.
+	void RouteWidgetInput(Viewport& viewport, World& world, const Vector2& clientSize, InputState& gameInput)
+	{
+		const Vector2 outputSize = GetViewportOutputSize(viewport, clientSize);
+		// 최소화되어 창 크기가 0이면 배치할 수 없다. 이때는 클릭도 없다.
+		if (outputSize.x <= 0.0f || outputSize.y <= 0.0f) { return; }
+
+		LayoutViewportWidgets(viewport, outputSize);
+		world.GetWidgetLayer().ProcessMouseInput(gameInput);
+	}
 }
 
 // IApplication.h는 Engine을 전방 선언만 하므로 기본 구현은 Engine 정의를 아는 여기에 둔다.
@@ -436,7 +448,7 @@ int Engine::RunFrameLoop(IApplication& application)
 		const float deltaSeconds = frameTimer.Tick();
 		elapsedSeconds += deltaSeconds;
 		application.OnUpdate(windowsApplication.GetInputState(), deltaSeconds);
-		UpdateWorldContexts(deltaSeconds);
+		UpdateWorldContexts(deltaSeconds, Vector2{ static_cast<float>(clientWidth), static_cast<float>(clientHeight) });
 		audioSystem.Update();
 
 		if (runsGuiFrame)
@@ -470,6 +482,8 @@ int Engine::RunFrameLoop(IApplication& application)
 		Hakko::DataHub::SetLayerBackground(0);
 		Hakko::DataHub::SetLayerCompositeTarget({});
 		Hakko::DataHub::SetLayerViewport(Hakko::DataHub::Layer_Viewport{ renderArea.x, renderArea.y, renderArea.width, renderArea.height });
+		// 레이어 0은 장면을 그리지 않는 프레임에도 남으므로, 지난 프레임의 계산 칸이 해제된 버퍼로 돌지 않게 먼저 끈다.
+		RenderScene::DisableParticleSimulations(0, 0);
 
 		// 뷰포트마다 레이어 하나에 장면을 그린다. 준비에 성공한 요청만 0번부터 빈칸 없이 채운다.
 		// 건너뛴 요청이 쓰던 칸은 다음 요청이 덮거나 아래 축소로 사라진다. 방향광 그림자는 레이어 0에만 있다.
@@ -543,10 +557,13 @@ int Engine::RunFrameLoop(IApplication& application)
 		{
 			Viewport& viewport = *rendered.first;
 			const Vector2 outputSize = GetViewportOutputSize(viewport, clientSize);
-			LayoutViewportWidgets(viewport, outputSize);
-
+			// 그리지 않는 뷰포트도 빈 목록으로 Submit해야 지난 프레임에 이 레이어에 보낸 UI 요청이 비워진다.
 			widgetDrawList.clear();
-			PaintViewportWidgets(viewport, widgetDrawList);
+			if (viewport.ShouldDrawWidgets())
+			{
+				LayoutViewportWidgets(viewport, outputSize);
+				PaintViewportWidgets(viewport, widgetDrawList);
+			}
 
 			// 레이어는 창 크기로 그려진 뒤 출력 대상 크기로 늘려진다. 출력 대상의 픽셀을 창의 픽셀로 바꿔 보낸다.
 			const Vector2 outputToLayerScale{ clientSize.x / outputSize.x, clientSize.y / outputSize.y };
@@ -561,7 +578,7 @@ int Engine::RunFrameLoop(IApplication& application)
 	return exitCode;
 }
 
-void Engine::UpdateWorldContexts(float deltaSeconds)
+void Engine::UpdateWorldContexts(float deltaSeconds, const Vector2& clientSize)
 {
 	// 갱신 중에 칸이 만들어지면 목록이 늘어난다. 반복자가 무효가 되지 않게 번호로 돈다.
 	for (std::size_t index = 0; index < worldContexts.size(); ++index)
@@ -576,6 +593,7 @@ void Engine::UpdateWorldContexts(float deltaSeconds)
 		if (!context.IsRunning()) { continue; }
 
 		// 이 칸을 보여 주는 뷰포트가 만든 입력을 건넨다. 그런 뷰포트가 없거나 입력을 주지 않으면 누르던 키를 뗀다.
+		// UI가 먼저 마우스 버튼을 받고, World의 게임 코드는 UI가 가져가지 않은 입력만 받는다.
 		bool receivedInput = false;
 		for (const std::unique_ptr<Viewport>& viewport : viewports)
 		{
@@ -584,6 +602,7 @@ void Engine::UpdateWorldContexts(float deltaSeconds)
 			InputState gameInput;
 			if (viewport->BuildGameInput(windowsApplication.GetInputState(), gameInput))
 			{
+				RouteWidgetInput(*viewport, *world, clientSize, gameInput);
 				world->SetInput(gameInput);
 				receivedInput = true;
 				break;

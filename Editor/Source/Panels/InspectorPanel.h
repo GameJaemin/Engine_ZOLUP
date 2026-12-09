@@ -34,6 +34,9 @@ public:
 	 */
 	bool ApplyPendingComponentChange(World& world);
 
+	/** 컴포넌트 복사본을 비운다. 복사본이 쥔 에셋 객체를 더 쓰지 않게 될 때(리임포트) 부른다. */
+	void ClearCopiedComponent() { copiedComponent.reset(); }
+
 public:
 	// ImGui 창 이름이다. 도킹 기본 배치도 이 이름으로 창을 찾으므로 같은 상수를 쓴다.
 	static constexpr const char* WindowName = "Inspector";

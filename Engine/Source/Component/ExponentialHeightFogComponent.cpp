@@ -54,14 +54,6 @@ bool ExponentialHeightFogComponent::SetHeightFalloff(float newHeightFalloff)
 	return true;
 }
 
-bool ExponentialHeightFogComponent::SetBaseHeight(float newBaseHeight)
-{
-	if (!std::isfinite(newBaseHeight)) { return false; }
-
-	baseHeight = newBaseHeight;
-	return true;
-}
-
 bool ExponentialHeightFogComponent::SetStartDistance(float newStartDistance)
 {
 	if (!std::isfinite(newStartDistance) || newStartDistance < 0.0f) { return false; }

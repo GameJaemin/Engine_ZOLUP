@@ -28,6 +28,12 @@ public:
 	 */
 	bool Initialize(TexturePixelData&& newData);
 
+	/**
+	 * 형식만 정하고 픽셀은 비운 Missing 텍스처로 만든다. 같은 파일도 형식이 다르면 다른 텍스처라서, 다시 저장하려면 형식을 알아야 한다.
+	 * AssetManager::GetMissingAsset만 부른다. 이미 초기화했거나 형식이 Unknown이면 바꾸지 않고 false를 반환한다.
+	 */
+	bool InitializeMissing(TextureFormat format);
+
 	// 크기는 밉 0 기준이다.
 	std::uint32_t GetWidth() const { return data.width; }
 	std::uint32_t GetHeight() const { return data.height; }

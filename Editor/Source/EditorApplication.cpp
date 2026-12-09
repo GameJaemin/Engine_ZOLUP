@@ -477,14 +477,21 @@ void EditorApplication::OnUpdate(const InputState& input, float deltaTime)
 	ProcessSaveRequest();
 	ProcessUnsavedChangesChoice();
 	ProcessLevelOpenRequest();
+	ProcessReimportRequest();
 	ProcessCreatePrefabRequest();
 
 	// Play World의 갱신은 엔진이 OnUpdate 뒤에 한다. 일시정지는 세션이 칸을 멈춰서 한다.
 
 	// 지금 보여 줄 칸을 매 프레임 맞춘다. Play 중이면 모든 창이 같은 Play 칸, 아니면 Edit 칸을 본다.
-	for (ViewportSlot& slot : viewportSlots)
+	// 일시정지도 Play 중으로 보아 게임 창을 유지한다.
+	const bool isPlaying = worldSession->GetPlayState() != EditorPlayState::Editing;
+	for (int i = 0; i < MaxViewportCount; ++i)
 	{
+		ViewportSlot& slot = viewportSlots[i];
 		slot.viewport->SetWorldContext(&worldSession->GetActiveContext());
+		if (!isPlaying) { slot.viewport->SetPlayRole(EditorViewportPlayRole::Editing); }
+		else if (i == playViewportIndex) { slot.viewport->SetPlayRole(EditorViewportPlayRole::GameView); }
+		else { slot.viewport->SetPlayRole(EditorViewportPlayRole::EditorView); }
 
 		if (slot.viewport->UpdateCamera(input, deltaTime))
 		{
@@ -529,6 +536,11 @@ void EditorApplication::OnGui()
 
 		// 처음 여는 창은 0번 창이 붙은 칸에 탭으로 붙인다. 저장된 배치가 있으면 그 배치를 따른다.
 		if (i > 0) { ImGui::SetNextWindowDockID(viewportSlots[0].panel->GetDockID(), ImGuiCond_FirstUseEver); }
+		if (shouldFocusPlayViewport && i == playViewportIndex)
+		{
+			ImGui::SetNextWindowFocus();
+			shouldFocusPlayViewport = false;
+		}
 		droppedPrefabPaths[i] = slot.panel->Draw(*slot.viewport, gizmoSettings, i == 0 ? nullptr : &slot.isOpen, selection, visibility, world);
 
 		if (slot.viewport->TryBeginCameraControl(slot.panel->WasImageCameraPressed()))
@@ -859,6 +871,30 @@ void EditorApplication::ProcessCreatePrefabRequest()
 	}
 }
 
+void EditorApplication::ProcessReimportRequest()
+{
+	const std::optional<std::string> relativePath = contentBrowserPanel.TakeReimportRequest();
+	if (!relativePath) { return; }
+
+	// 세션도 거절하지만, 원인을 알 수 있도록 먼저 안내한다. 요청은 꺼냈으므로 Stop 뒤에 다시 실행되지 않는다.
+	if (worldSession->GetPlayState() != EditorPlayState::Editing)
+	{
+		Log::Write(LogLevel::Warning, "Editor", "Stop play before reimporting: " + *relativePath);
+		return;
+	}
+
+	// 자세한 실패 이유는 ReimportAssetFile이 부르는 함수들이 로그로 남긴다.
+	if (!worldSession->ReimportAssetFile(*relativePath, selection))
+	{
+		Log::Write(LogLevel::Error, "Editor", "Could not reimport: " + *relativePath);
+		return;
+	}
+
+	// 복사본이 옛 에셋 객체를 쥐고 있어, 붙여넣으면 옛 내용이 다시 들어온다.
+	inspectorPanel.ClearCopiedComponent();
+	Log::Write(LogLevel::Info, "Editor", "Reimported: " + *relativePath);
+}
+
 void EditorApplication::DrawPlayToolbar()
 {
 	if (ImGui::Begin(PlayToolbarWindowName, nullptr, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse))
@@ -1027,7 +1063,11 @@ void EditorApplication::ProcessPlayRequest()
 		if (!worldSession->StartPlay(selection))
 		{
 			Log::Write(LogLevel::Error, "Editor", "Could not start play");
+			break;
 		}
+		// Play 버튼을 누르면 포커스가 툴바로 가므로, 그 전에 보던 창을 게임 창으로 삼고 포커스를 돌려준다.
+		playViewportIndex = activeViewportIndex;
+		shouldFocusPlayViewport = true;
 		break;
 	case EditorPlayRequest::Pause:
 		worldSession->SetPaused(true);

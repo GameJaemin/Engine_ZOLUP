@@ -4,6 +4,7 @@
 #include "Core/Log.h"
 #include "EditorSelection.h"
 #include "GameObject.h"
+#include "Scene/LevelFile.h"
 #include "Scene/LevelLoader.h"
 #include "ObjectID.h"
 #include "Paths.h"
@@ -12,8 +13,11 @@
 #include "World.h"
 #include "WorldContext.h"
 
+#include <format>
+#include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -347,6 +351,48 @@ bool EditorWorldSession::Redo(EditorSelection& selection)
 	if (!RestoreEditWorld(*next, selection)) { return false; }
 
 	undoHistory.MoveToNext();
+	return true;
+}
+
+bool EditorWorldSession::ReimportAssetFile(std::string_view assetPath, EditorSelection& selection)
+{
+	// Play World는 Edit World의 복사본이라, Play 중에 Edit World를 바꾸면 둘이 어긋난다.
+	if (playState != EditorPlayState::Editing) { return false; }
+
+	AssetManager& assets = AssetManager::Get();
+	const std::string context = std::format("Reimport {}", assetPath);
+
+	// 1) 캐시를 버리기 전에 저장 형식으로 바꾼다. 접기는 옛 Prefab 원본과 비교해 Override만 남기기 때문이다.
+	//    실패 이유는 각 함수가 로그로 남기며, 여기서 실패하면 아무것도 버리지 않았다.
+	std::optional<SceneSnapshot> snapshot = CaptureWorld(*editContext.GetWorld());
+	if (!snapshot.has_value()) { return false; }
+	if (!CollapsePrefabInstances(snapshot->objects, assets, context)) { return false; }
+	rapidjson::Document document;
+	if (!WriteLevelDocument(*snapshot, assets, document, context)) { return false; }
+
+	// 2) 그 파일과 거기 기대는 캐시를 버린다. 여기부터는 실패해도 캐시를 되돌리지 않는다.
+	if (!assets.UnloadAssetFile(assetPath))
+	{
+		Log::Write(LogLevel::Error, "Editor", context + ": could not resolve the asset path");
+		return false;
+	}
+
+	// 3) 맵을 열 때와 같은 길(LoadLevel)로 다시 읽는다. 경로가 새 객체나 Missing 객체로 다시 찾아진다.
+	std::optional<SceneSnapshot> reloaded = ReadLevelDocument(document, assets, context);
+	if (!reloaded.has_value()) { return false; }
+	if (!ExpandPrefabInstances(reloaded->objects, nullptr, assets, context)) { return false; }
+	std::unique_ptr<World> newWorld = std::make_unique<World>();
+	if (!RestoreWorld(*reloaded, *newWorld)) { return false; }
+
+	const SelectionRecord selectionRecord = RecordSelection(selection);
+	if (!selection.SetWorld(newWorld.get())) { return false; }
+	RestoreSelection(selection, *newWorld, selectionRecord);
+	// 기존 World의 정리(조명 슬롯 비우기)는 SetWorld가 한다.
+	editContext.SetWorld(std::move(newWorld));
+
+	// 4) 옛 에셋 객체를 쥔 기록을 비운다. 편집 번호는 그대로라 저장할 변경이 있는지는 바뀌지 않는다.
+	copiedGameObjects.reset();
+	ResetUndoHistory();
 	return true;
 }
 

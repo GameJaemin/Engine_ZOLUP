@@ -43,12 +43,18 @@ public:
 	 */
 	bool IsMissing() const;
 
+	/**
+	 * 이 객체를 Missing으로 정한다. AssetManager::GetMissingAsset만 부르며, 만든 직후 공유하기 전에 한 번 부른다.
+	 * 공유된 에셋은 const라서 이 함수를 부를 수 없다.
+	 */
+	void MarkMissing();
+
 private:
 	std::string name;
 	std::string path;
 	// 생성자에서 정한다. 이동하면 새 객체로 옮겨지고, 이동한 원본은 더 사용하지 않는다.
 	std::uint64_t instanceID;
-	// 만들 때 정하고 바꾸지 않는다.
+	// 만든 직후 MarkMissing으로만 정하고, 공유한 뒤에는 바꾸지 않는다.
 	bool missing = false;
 };
 

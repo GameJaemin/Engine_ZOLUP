@@ -7,6 +7,7 @@
 #include <array>
 #include <cstddef>
 #include <memory>
+#include <optional>
 #include <vector>
 
 class Geometry;
@@ -58,14 +59,26 @@ public:
 	 */
 	void ProcessMouseInput(InputState& input);
 
-	/** 위젯이 가진 마우스 버튼을 모두 놓게 하고 OnMouseCaptureLost를 부른다. 이 층에 입력을 주지 않는 프레임에 호출한다. */
-	void ReleaseMouseCapture();
+	/**
+	 * 위젯이 가진 마우스 버튼을 모두 놓게 하고(OnMouseCaptureLost), hover 중인 위젯에 OnMouseLeave를 부른다.
+	 * 이 층에 입력을 주지 않는 프레임에 호출한다.
+	 */
+	void ReleaseMouseInput();
 
 private:
 	static constexpr std::size_t MouseButtonCount = 3;
 
+	/** point 아래 맨 위 위젯부터 루트 쪽 순서의 경로를 반환한다. 아무 위젯도 없으면 비어 있다. */
+	std::vector<Widget*> FindHitPath(const Vector2& point);
+
 	/** point 아래 맨 위 위젯부터 부모 쪽으로 OnMouseButtonDown을 부른다. true를 반환한 위젯을 돌려주고 없으면 nullptr다. */
 	Widget* RouteMouseButtonDown(Key button, const Vector2& point);
+
+	/** point 아래 경로로 hover를 갱신한다. 버튼을 가진 위젯이 있으면 그 위젯과 조상만 hover로 본다. nullopt면 모두 나간다. */
+	void UpdateHover(const std::optional<Vector2>& point);
+
+	/** widget이 마우스 버튼을 가진 위젯이거나 그 조상이면 true다. 가진 위젯이 없으면 항상 true다. */
+	bool IsInCapturePath(const Widget& widget) const;
 
 	/** slot 버튼을 가진 위젯이 트리에 있으면 OnMouseCaptureLost를 부르고, 가진 위젯을 비운다. */
 	void LoseMouseCapture(std::size_t slot);
@@ -76,4 +89,8 @@ private:
 	// 마우스 버튼마다 그 버튼을 가진 위젯이다. 인덱스는 MouseLeft, MouseRight, MouseMiddle 순서다.
 	// 비소유이며, 가진 동안 위젯이 떼어져 파괴되었을 수 있어 부르기 전에 ContainsWidget으로 확인한다.
 	std::array<Widget*, MouseButtonCount> mouseCaptures{};
+
+	// 지난 갱신에서 hover로 본 위젯이다. 커서 아래 맨 위 위젯부터 루트 쪽 순서다.
+	// 비소유이며, 떼어져 파괴되었을 수 있어 부르기 전에 ContainsWidget으로 확인한다.
+	std::vector<Widget*> hoveredWidgets;
 };

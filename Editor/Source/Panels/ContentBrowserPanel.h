@@ -120,6 +120,9 @@ public:
 	/** 놓은 요청을 반환하고 비운다. 요청이 없으면 std::nullopt다. */
 	std::optional<ContentBrowserPrefabDrop> TakePrefabDropRequest();
 
+	/** 우클릭 메뉴의 Reimport가 남긴 파일의 저장소 기준 UTF-8 경로를 반환하고 요청을 비운다. 요청이 없으면 std::nullopt다. */
+	std::optional<std::string> TakeReimportRequest();
+
 	/** 렌더러가 살아 있고 이 패널을 더 그리지 않는 시점에 썸네일 해제를 요청한다. */
 	void ShutdownThumbnails();
 
@@ -479,6 +482,9 @@ private:
 
 	// Hierarchy 객체를 놓은 요청이 있으면 보관한다. EditorApplication이 다음 프레임에 꺼낸다.
 	std::optional<ContentBrowserPrefabDrop> prefabDropRequest;
+
+	// 우클릭 메뉴의 Reimport가 남긴 파일 경로다. EditorApplication이 다음 프레임에 꺼낸다.
+	std::optional<std::string> reimportRequest;
 
 	// 마지막 Draw에서 판정한 놓일 폴더다. 비어 있으면 받을 위치가 아니다.
 	std::string fileDropDirectory;
