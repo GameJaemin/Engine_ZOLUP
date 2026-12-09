@@ -10,6 +10,7 @@
 #include "Renderer/SceneRenderRequest.h"
 #include "Renderer/TextureRenderTarget2D.h"
 #include "Renderer/ViewportRect.h"
+#include "UI/EngineWidgetTypes.h"
 #include "UI/UIScale.h"
 #include "Viewport.h"
 #include "World.h"
@@ -295,6 +296,12 @@ bool Engine::Initialize(bool enableGui)
 	if (registerGameComponentTypes != nullptr && !registerGameComponentTypes(componentTypeRegistry))
 	{
 		Log::Write(LogLevel::Error, "Engine", "Game component type registration failed");
+		return false;
+	}
+
+	if (!RegisterEngineWidgetTypes(widgetTypeRegistry, panelSlotTypeRegistry))
+	{
+		Log::Write(LogLevel::Error, "Engine", "Widget type registration failed");
 		return false;
 	}
 

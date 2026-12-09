@@ -4,22 +4,27 @@
 #include "AssetReference.h"
 #include "Audio/AudioClip.h"
 #include "Core/Log.h"
+#include "Font.h"
 #include "Mesh/StaticMesh.h"
 #include "Paths.h"
 #include "Renderer/Material.h"
 #include "Renderer/ParticleEffect.h"
 #include "Texture/Texture2D.h"
 #include "Texture/TextureCube.h"
+#include "Texture/TexturePixelData.h"
 
 #include <imgui.h>
 
 #include <algorithm>
+#include <array>
 #include <cfloat>
 #include <cstddef>
 #include <filesystem>
 #include <format>
+#include <initializer_list>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -51,14 +56,22 @@ namespace
 	// 텍스처 팝업에 보여 줄 .png 파일 경로다. 팝업을 열 때 다시 채운다.
 	std::vector<std::string> textureFiles;
 
-	/** Game/Content와 Engine/Content 아래에서 이름이 extension(소문자, 점 포함)으로 끝나는 파일을 저장소 루트 기준 경로로 찾아 경로순으로 돌려준다. 읽지 못한 폴더는 로그를 남기고 건너뛴다. */
-	std::vector<std::string> FindContentFiles(std::string_view extension)
+	// 에셋을 찾는 기본 폴더다.
+	constexpr std::array<const char*, 2> ContentFolders = { "Game/Content", "Engine/Content" };
+	// 쓸 수 있는 폰트가 에디터 폴더에만 있고 게임 코드도 그 폰트를 쓴다. 폰트를 Engine/Content로 옮기면 Editor/Content를 뺀다.
+	constexpr std::array<const char*, 3> FontFolders = { "Game/Content", "Engine/Content", "Editor/Content" };
+
+	/**
+	 * folders(저장소 루트 기준) 아래에서 이름이 extensions 중 하나(소문자, 점 포함)로 끝나는 파일을 저장소 루트 기준 경로로 찾아 경로순으로 돌려준다.
+	 * 읽지 못한 폴더는 로그를 남기고 건너뛴다.
+	 */
+	std::vector<std::string> FindContentFiles(std::initializer_list<std::string_view> extensions, std::span<const char* const> folders)
 	{
 		std::vector<std::string> found;
 		std::filesystem::path root;
 		if (!Paths::GetRootDirectory(root)) { return found; }
 
-		for (const char* contentFolder : { "Game/Content", "Engine/Content" })
+		for (const char* contentFolder : folders)
 		{
 			std::error_code error;
 			std::filesystem::recursive_directory_iterator iterator(root / contentFolder, error);
@@ -72,7 +85,8 @@ namespace
 				std::string path(relative.begin(), relative.end());
 
 				// 확장자 대소문자는 Content Browser와 같은 기준(MakeAssetKey)으로 비교한다.
-				if (Paths::MakeAssetKey(path).ends_with(extension)) { found.push_back(std::move(path)); }
+				const std::string key = Paths::MakeAssetKey(path);
+				if (std::ranges::any_of(extensions, [&key](std::string_view extension) { return key.ends_with(extension); })) { found.push_back(std::move(path)); }
 			}
 
 			if (error) { Log::Write(LogLevel::Warning, "AssetPicker", std::format("Failed to read {}: {}", contentFolder, error.message())); }
@@ -80,6 +94,12 @@ namespace
 
 		std::sort(found.begin(), found.end());
 		return found;
+	}
+
+	/** Game/Content와 Engine/Content 아래에서 이름이 extension으로 끝나는 파일을 찾는다. */
+	std::vector<std::string> FindContentFiles(std::string_view extension)
+	{
+		return FindContentFiles({ extension }, ContentFolders);
 	}
 
 	// Missing 에셋 칸의 글자색이다.
@@ -182,15 +202,15 @@ namespace
 	}
 
 	/**
-	 * 에셋 칸을 버튼으로 그리고, 팝업에서 extension 파일을 고르면 load로 불러와 edited를 바꾸고 true를 반환한다.
+	 * 에셋 칸을 버튼으로 그리고, 팝업에서 folders 아래의 extensions 파일을 고르면 load로 불러와 edited를 바꾸고 true를 반환한다.
 	 * load가 빈 참조를 돌려주면(실패 이유는 로더가 로그로 남김) 바꾸지 않는다.
 	 */
-	bool PickAssetFile(AssetReference& edited, std::string_view extension, AssetReference (*load)(const std::string& path))
+	bool PickAssetFile(AssetReference& edited, std::initializer_list<std::string_view> extensions, std::span<const char* const> folders, AssetReference (*load)(const std::string& path))
 	{
 		const std::shared_ptr<const Asset>& current = edited.GetAsset();
 		if (DrawAssetButton(current.get()))
 		{
-			assetFiles = FindContentFiles(extension);
+			assetFiles = FindContentFiles(extensions, folders);
 			ImGui::OpenPopup(PopupID);
 		}
 
@@ -324,9 +344,12 @@ bool PickAsset(AssetReference& edited)
 {
 	if (edited.GetType() == typeid(StaticMesh)) { return PickStaticMesh(edited); }
 	// 큰 .hdr은 큐브로 바꾸는 동안 에디터가 잠깐 멈춘다.
-	if (edited.GetType() == typeid(TextureCube)) { return PickAssetFile(edited, ".hdr", [](const std::string& path) { return AssetReference(AssetManager::Get().LoadTextureCube(path)); }); }
-	if (edited.GetType() == typeid(AudioClip)) { return PickAssetFile(edited, ".wav", [](const std::string& path) { return AssetReference(AssetManager::Get().LoadAudioClip(path)); }); }
-	if (edited.GetType() == typeid(ParticleEffect)) { return PickAssetFile(edited, ".particle.json", [](const std::string& path) { return AssetReference(AssetManager::Get().LoadParticleEffect(path)); }); }
+	if (edited.GetType() == typeid(TextureCube)) { return PickAssetFile(edited, { ".hdr" }, ContentFolders, [](const std::string& path) { return AssetReference(AssetManager::Get().LoadTextureCube(path)); }); }
+	if (edited.GetType() == typeid(AudioClip)) { return PickAssetFile(edited, { ".wav" }, ContentFolders, [](const std::string& path) { return AssetReference(AssetManager::Get().LoadAudioClip(path)); }); }
+	if (edited.GetType() == typeid(ParticleEffect)) { return PickAssetFile(edited, { ".particle.json" }, ContentFolders, [](const std::string& path) { return AssetReference(AssetManager::Get().LoadParticleEffect(path)); }); }
+	// 선택기는 필드가 원하는 형식을 모르므로 색 이미지(sRGB)로 불러온다. UI 이미지와 파티클 텍스처가 색 이미지다.
+	if (edited.GetType() == typeid(Texture2D)) { return PickAssetFile(edited, { ".png" }, ContentFolders, [](const std::string& path) { return AssetReference(AssetManager::Get().LoadTexture2D(path, TextureFormat::RGBA8SRGB)); }); }
+	if (edited.GetType() == typeid(Font)) { return PickAssetFile(edited, { ".ttf", ".otf" }, FontFolders, [](const std::string& path) { return AssetReference(AssetManager::Get().LoadFont(path)); }); }
 	if (edited.GetType() == typeid(Material)) { return PickMaterial(edited); }
 
 	// 아직 고르는 창이 없는 타입은 지정 여부만 읽기 전용으로 보여 준다.

@@ -94,3 +94,9 @@ private:
 	// 비소유이며, 떼어져 파괴되었을 수 있어 부르기 전에 ContainsWidget으로 확인한다.
 	std::vector<Widget*> hoveredWidgets;
 };
+
+/**
+ * root 트리에서 absolutePoint 아래 가장 위에 그려진, 가장 깊은 위젯을 찾는다. 없으면 nullptr이다.
+ * 마지막 Layout의 Geometry로 판단하며, 자식이 부모 영역 밖에 놓여도 찾는다.
+ */
+Widget* FindTopWidgetAt(Widget& root, const Vector2& absolutePoint);

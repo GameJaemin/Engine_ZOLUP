@@ -106,6 +106,9 @@
     <ClCompile Include="Editor\Source\UnsavedChangesDialog.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
+    <ClCompile Include="Editor\Source\WidgetPreviewViewport.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
     <ClCompile Include="Editor\Source\EditorUndoHistory.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
@@ -164,6 +167,9 @@
       <Filter>Editor\Source\Panels</Filter>
     </ClCompile>
     <ClCompile Include="Editor\Source\Panels\StatsPanel.cpp">
+      <Filter>Editor\Source\Panels</Filter>
+    </ClCompile>
+    <ClCompile Include="Editor\Source\Panels\WidgetDesignerPanel.cpp">
       <Filter>Editor\Source\Panels</Filter>
     </ClCompile>
     <ClCompile Include="Editor\Source\Panels\ViewportPanel.cpp">
@@ -239,6 +245,15 @@
       <Filter>Engine\Source\UI</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\UI\Button.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\UI\EngineWidgetTypes.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\UI\WidgetTree.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\UI\WidgetTreeFile.cpp">
       <Filter>Engine\Source\UI</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\UI\ButtonSlot.cpp">
@@ -540,6 +555,9 @@
     <ClInclude Include="Editor\Source\UnsavedChangesDialog.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
+    <ClInclude Include="Editor\Source\WidgetPreviewViewport.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
     <ClInclude Include="Editor\Source\EditorUndoHistory.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
@@ -598,6 +616,9 @@
       <Filter>Editor\Source\Panels</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\Panels\StatsPanel.h">
+      <Filter>Editor\Source\Panels</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\Panels\WidgetDesignerPanel.h">
       <Filter>Editor\Source\Panels</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\Panels\ViewportPanel.h">
@@ -661,6 +682,15 @@
       <Filter>Engine\Source\UI</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\UI\Button.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\UI\EngineWidgetTypes.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\UI\WidgetTree.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\UI\WidgetTreeFile.h">
       <Filter>Engine\Source\UI</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\UI\ButtonSlot.h">

@@ -10,6 +10,8 @@
 #include "Renderer/MaterialFile.h"
 #include "Renderer/ParticleEffectFile.h"
 #include "Scene/LevelFile.h"
+#include "UI/WidgetTree.h"
+#include "UI/WidgetTreeFile.h"
 
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -40,6 +42,7 @@ namespace
 	constexpr const char* CreateMapPopupTitle = "새 맵###ContentCreate";
 	constexpr const char* CreateMaterialPopupTitle = "새 재질###ContentCreate";
 	constexpr const char* CreateParticleEffectPopupTitle = "새 파티클 효과###ContentCreate";
+	constexpr const char* CreateWidgetPopupTitle = "새 위젯###ContentCreate";
 	constexpr const char* ImportPopupTitle = "파일을 덮어쓰시겠습니까?###ContentImport";
 	constexpr const char* DeletePopupTitle = "삭제하시겠습니까?###ContentDelete";
 	constexpr const char* RenamePopupTitle = "이름 바꾸기###ContentRename";
@@ -98,7 +101,7 @@ namespace
 		return !relative.empty() && *relative.begin() != "..";
 	}
 
-	/** 새 항목의 디스크 이름이다. 맵은 Level 파일, 재질은 재질 파일, 파티클 효과는 파티클 파일 확장자를 붙인다. */
+	/** 새 항목의 디스크 이름이다. 맵은 Level 파일, 재질은 재질 파일, 파티클 효과는 파티클 파일, 위젯은 UI 파일 확장자를 붙인다. */
 	std::string MakeCreateFileName(ContentBrowserCreateKind kind, std::string_view name)
 	{
 		std::string fileName(name);
@@ -114,6 +117,10 @@ namespace
 		{
 			fileName += ".particle.json";
 		}
+		else if (kind == ContentBrowserCreateKind::Widget)
+		{
+			fileName += ".widget.json";
+		}
 
 		return fileName;
 	}
@@ -126,6 +133,7 @@ namespace
 		case ContentBrowserCreateKind::Map: return CreateMapPopupTitle;
 		case ContentBrowserCreateKind::Material: return CreateMaterialPopupTitle;
 		case ContentBrowserCreateKind::ParticleEffect: return CreateParticleEffectPopupTitle;
+		case ContentBrowserCreateKind::Widget: return CreateWidgetPopupTitle;
 		default: return CreateFolderPopupTitle;
 		}
 	}
@@ -138,6 +146,7 @@ namespace
 		case ContentBrowserCreateKind::Map: return "NewMap";
 		case ContentBrowserCreateKind::Material: return "NewMaterial";
 		case ContentBrowserCreateKind::ParticleEffect: return "NewParticleEffect";
+		case ContentBrowserCreateKind::Widget: return "NewWidget";
 		default: return "NewFolder";
 		}
 	}
@@ -265,7 +274,8 @@ namespace
 
 		if (key.ends_with(".prefab.json")) { return ContentBrowserEntryType::Prefab; }
 		if (key.ends_with(".gltf")) { return ContentBrowserEntryType::Model; }
-		// Maps 폴더 안에서 만든 재질, 파티클 파일을 맵으로 분류하지 않도록 맵 검사보다 먼저 본다.
+		// Maps 폴더 안에서 만든 재질, 파티클, UI 파일을 맵으로 분류하지 않도록 맵 검사보다 먼저 본다.
+		if (key.ends_with(".widget.json")) { return ContentBrowserEntryType::Widget; }
 		if (key.ends_with(".material.json") || key.ends_with(".particle.json")) { return ContentBrowserEntryType::File; }
 
 		if (key.ends_with(".json") && HasMapsFolder(relativePath.parent_path()))
@@ -285,12 +295,12 @@ namespace
 
 	/**
 	 * 파일 이름에서 이름 바꾸기가 유지할 확장자 부분을 반환한다. 반환값은 fileName의 뒷부분을 가리킨다.
-	 * .prefab.json, .material.json, .particle.json, .level.json은 통째로, 그 밖에는 마지막 점부터다. 점이 없거나 맨 앞에만 있으면 빈 문자열이다.
+	 * .prefab.json, .material.json, .particle.json, .widget.json, .level.json은 통째로, 그 밖에는 마지막 점부터다. 점이 없거나 맨 앞에만 있으면 빈 문자열이다.
 	 */
 	std::string_view GetFixedExtension(std::string_view fileName)
 	{
 		const std::string key = Paths::MakeAssetKey(fileName);
-		for (const std::string_view suffix : { std::string_view(".prefab.json"), std::string_view(".material.json"), std::string_view(".particle.json"), std::string_view(".level.json") })
+		for (const std::string_view suffix : { std::string_view(".prefab.json"), std::string_view(".material.json"), std::string_view(".particle.json"), std::string_view(".widget.json"), std::string_view(".level.json") })
 		{
 			// 접미사만 있는 이름은 이름 부분이 비게 되므로 겹 확장자로 보지 않는다.
 			if (key.size() > suffix.size() && key.ends_with(suffix)) { return fileName.substr(fileName.size() - suffix.size()); }
@@ -350,6 +360,9 @@ namespace
 		case ContentBrowserEntryType::Map:
 			return "Map";
 
+		case ContentBrowserEntryType::Widget:
+			return "Widget";
+
 		case ContentBrowserEntryType::Image:
 			return "Image";
 
@@ -376,6 +389,7 @@ namespace
 		case ContentBrowserEntryType::Model: return "\xEF\x86\xB2";  // U+F1B2 cube
 		case ContentBrowserEntryType::Prefab: return "\xEF\x86\xB3"; // U+F1B3 cubes
 		case ContentBrowserEntryType::Map: return "\xEF\x89\xB9";    // U+F279 map
+		case ContentBrowserEntryType::Widget: return "\xEF\x8B\x90"; // U+F2D0 window-maximize
 		case ContentBrowserEntryType::Image: return "\xEF\x80\xBE";  // U+F03E image
 		case ContentBrowserEntryType::Binary: return "\xEF\x87\x86"; // U+F1C6 file-zipper
 		case ContentBrowserEntryType::File: return "\xEF\x85\x9B";   // U+F15B file
@@ -398,9 +412,10 @@ bool ContentBrowserPanel::Initialize()
 	currentEntries.clear();
 	shouldClearThumbnails = true;
 
-	// 이전 탐색에서 선택한 파일과 맵 열기 요청을 비운다.
+	// 이전 탐색에서 선택한 파일과 맵, UI 파일 열기 요청을 비운다.
 	selectedFilePath.clear();
 	requestedLevelPath.reset();
+	requestedWidgetPath.reset();
 
 	// 이전 폴더의 조회 결과와 오류 캐시를 모두 제거한다.
 	directoryCache.clear();
@@ -780,6 +795,11 @@ std::optional<std::string> ContentBrowserPanel::TakeLevelOpenRequest()
 	return std::exchange(requestedLevelPath, std::nullopt);
 }
 
+std::optional<std::string> ContentBrowserPanel::TakeWidgetOpenRequest()
+{
+	return std::exchange(requestedWidgetPath, std::nullopt);
+}
+
 std::optional<ContentBrowserPrefabDrop> ContentBrowserPanel::TakePrefabDropRequest()
 {
 	return std::exchange(prefabDropRequest, std::nullopt);
@@ -1136,6 +1156,10 @@ std::error_code ContentBrowserPanel::DrawEntryTile(const ContentBrowserEntry& en
 			{
 				requestedLevelPath = entry.relativePath;
 			}
+			if (selected && entry.type == ContentBrowserEntryType::Widget && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+			{
+				requestedWidgetPath = entry.relativePath;
+			}
 		}
 	}
 
@@ -1381,6 +1405,11 @@ void ContentBrowserPanel::DrawContentContextMenu()
 		createPopupRequest = ContentBrowserCreateKind::ParticleEffect;
 	}
 
+	if (ImGui::MenuItem("새 위젯..."))
+	{
+		createPopupRequest = ContentBrowserCreateKind::Widget;
+	}
+
 	ImGui::EndPopup();
 }
 
@@ -1487,6 +1516,17 @@ bool ContentBrowserPanel::CreateEntry(ContentBrowserCreateKind kind, std::string
 	{
 		// 값이 없는 재질이라 base와 텍스처 없이 기본값으로 그린다.
 		if (!WriteMaterialFileDefinition(target, MaterialFileDefinition{}))
+		{
+			outError = std::make_error_code(std::errc::io_error);
+			return false;
+		}
+	}
+	else if (kind == ContentBrowserCreateKind::Widget)
+	{
+		// 루트만 있는 UI다. 화면 전체를 덮는 CanvasPanel이라 자식을 앵커로 배치할 수 있다. 실패 이유는 WriteWidgetTreeFile이 로그로 남긴다.
+		WidgetNodeData root;
+		root.typeName = "CanvasPanel";
+		if (!WriteWidgetTreeFile(target, root, AssetManager::Get()))
 		{
 			outError = std::make_error_code(std::errc::io_error);
 			return false;

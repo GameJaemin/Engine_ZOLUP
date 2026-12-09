@@ -6,6 +6,8 @@
 #include "UI/WidgetDrawList.h"
 
 #include <cstddef>
+#include <string>
+#include <utility>
 #include <vector>
 
 class PanelSlot;
@@ -23,6 +25,15 @@ public:
 	Widget& operator=(const Widget&) = delete;
 	Widget(Widget&&) = delete;
 	Widget& operator=(Widget&&) = delete;
+
+	// 이름
+public:
+	/** FindWidget이 찾는 이름이다. 코드로 만든 위젯은 비어 있다. UI 파일 안에서 유일한지는 에디터가 지킨다. */
+	const std::string& GetName() const { return name; }
+	void SetName(std::string newName) { name = std::move(newName); }
+
+private:
+	std::string name;
 
 	// 부모
 public:

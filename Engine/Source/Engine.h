@@ -22,7 +22,9 @@ namespace Hakko
 }
 
 class IApplication;
+class PanelSlot;
 class Viewport;
+class Widget;
 class WorldContext;
 
 /** 게임 컴포넌트 타입을 등록하는 함수다. 하나라도 실패하면 false를 반환한다. 게임 충돌 채널도 이 함수 안에서 정의한다. */
@@ -147,6 +149,9 @@ private:
 
 	// 창, ImGui와 렌더러에 의존하지 않으므로 기존 소멸 순서 제약과 무관하다.
 	TypeRegistry<Component> componentTypeRegistry;
+	// 위젯과 슬롯의 타입 이름, 생성 및 필드다. 컴포넌트 등록부와 같은 규칙을 따른다.
+	TypeRegistry<Widget> widgetTypeRegistry;
+	TypeRegistry<PanelSlot> panelSlotTypeRegistry;
 
 	// 비소유 함수 포인터. nullptr이면 게임 타입 등록을 건너뛴다.
 	ComponentTypeRegistration registerGameComponentTypes = nullptr;

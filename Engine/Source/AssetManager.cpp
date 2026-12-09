@@ -23,6 +23,8 @@
 #include "Texture/ORMImageBuilder.h"
 #include "Texture/Texture2D.h"
 #include "Texture/TextureCube.h"
+#include "UI/WidgetTree.h"
+#include "UI/WidgetTreeFile.h"
 #include "Texture/TexturePixelData.h"
 
 #include <array>
@@ -872,6 +874,41 @@ std::shared_ptr<const ParticleEffect> AssetManager::ReloadParticleEffectFile(std
 	return cached->second;
 }
 
+std::shared_ptr<const WidgetTree> AssetManager::LoadWidgetTree(std::string_view relativePath)
+{
+	// 에셋 이름을 파일 이름에서 이 확장자를 뺀 부분으로 정하므로 확장자를 강제한다.
+	constexpr std::string_view WidgetTreeFileExtension = ".widget.json";
+	if (!Paths::MakeAssetKey(relativePath).ends_with(WidgetTreeFileExtension))
+	{
+		Log::Write(LogLevel::Error, "AssetManager", "Widget tree file name must end with .widget.json: " + std::string(relativePath));
+		return nullptr;
+	}
+
+	const std::optional<ResolvedAssetPath> resolved = ResolveAssetPath(relativePath);
+	if (!resolved.has_value())
+	{
+		Log::Write(LogLevel::Error, "AssetManager", "Failed to resolve widget tree path: " + std::string(relativePath));
+		return nullptr;
+	}
+
+	const auto cached = widgetTrees.find(resolved->cacheKey);
+	if (cached != widgetTrees.end()) { return cached->second; }
+
+	// 실패 이유는 ReadWidgetTreeFile이 남긴다.
+	WidgetNodeData root;
+	if (!ReadWidgetTreeFile(resolved->absolutePath, *this, root)) { return nullptr; }
+
+	// 경로는 LoadParticleEffect처럼 요청 경로를 정리한 값이다. 이름은 파일 이름에서 확장자를 뺀 부분이다.
+	const std::filesystem::path requestedPath = std::filesystem::path(std::u8string(relativePath.begin(), relativePath.end())).lexically_normal();
+	const std::u8string fileNameUtf8 = requestedPath.filename().u8string();
+	const std::u8string nameUtf8 = fileNameUtf8.substr(0, fileNameUtf8.size() - WidgetTreeFileExtension.size());
+	const std::u8string pathUtf8 = requestedPath.generic_u8string();
+
+	std::shared_ptr<const WidgetTree> tree = std::make_shared<const WidgetTree>(std::string(nameUtf8.begin(), nameUtf8.end()), std::string(pathUtf8.begin(), pathUtf8.end()), std::move(root));
+	widgetTrees.emplace(resolved->cacheKey, tree);
+	return tree;
+}
+
 std::shared_ptr<const Prefab> AssetManager::LoadPrefab(std::string_view relativePath)
 {
 	std::filesystem::path absolutePath;
@@ -959,6 +996,7 @@ bool AssetManager::UnloadAssetFile(std::string_view relativePath)
 	materialFiles.clear();
 	particleEffects.clear();
 	prefabs.clear();
+	widgetTrees.clear();
 
 	// 3) Missing 객체는 내용이 없으므로 모두 버려, 다음 읽기에서 파일을 다시 찾게 한다.
 	missingAssets.clear();
@@ -989,6 +1027,10 @@ namespace
 		else if constexpr (std::is_same_v<AssetType, ParticleEffect>)
 		{
 			return std::make_shared<ParticleEffect>(std::move(name), std::move(path), ParticleSettings{}, nullptr);
+		}
+		else if constexpr (std::is_same_v<AssetType, Font>)
+		{
+			return std::make_shared<Font>(std::move(name), std::move(path), std::vector<std::byte>{});
 		}
 		else
 		{
@@ -1035,7 +1077,7 @@ std::shared_ptr<const AssetType> AssetManager::GetMissingAsset(std::string_view 
 	return created;
 }
 
-// 템플릿 본문을 이 파일에 두므로, 저장할 수 있는 7개 타입만 여기서 만든다.
+// 템플릿 본문을 이 파일에 두므로, 저장할 수 있는 8개 타입만 여기서 만든다.
 template std::shared_ptr<const StaticMesh> AssetManager::GetMissingAsset<StaticMesh>(std::string_view, TextureFormat);
 template std::shared_ptr<const Material> AssetManager::GetMissingAsset<Material>(std::string_view, TextureFormat);
 template std::shared_ptr<const Texture2D> AssetManager::GetMissingAsset<Texture2D>(std::string_view, TextureFormat);
@@ -1043,3 +1085,4 @@ template std::shared_ptr<const TextureCube> AssetManager::GetMissingAsset<Textur
 template std::shared_ptr<const Model> AssetManager::GetMissingAsset<Model>(std::string_view, TextureFormat);
 template std::shared_ptr<const AudioClip> AssetManager::GetMissingAsset<AudioClip>(std::string_view, TextureFormat);
 template std::shared_ptr<const ParticleEffect> AssetManager::GetMissingAsset<ParticleEffect>(std::string_view, TextureFormat);
+template std::shared_ptr<const Font> AssetManager::GetMissingAsset<Font>(std::string_view, TextureFormat);
