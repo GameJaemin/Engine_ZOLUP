@@ -51,6 +51,8 @@ void World::ReleaseInput()
 	input.ClearFrameEvents();
 	input.ReleaseAllKeys();
 	input.ResetMouseInput();
+	// 위젯은 다음 입력을 받을 수 없으므로 가진 버튼과 hover를 끝낸다.
+	widgetLayer.ReleaseMouseInput();
 }
 
 RenderScene& World::GetRenderScene()

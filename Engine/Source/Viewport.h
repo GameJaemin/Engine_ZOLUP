@@ -75,6 +75,8 @@ public:
 	/**
 	 * 엔진이 칸을 갱신하기 전에 프레임마다 호출한다. 창 입력에서 이 뷰포트의 World가 볼 입력을 gameInput에 만들고 true를 반환한다.
 	 * 이번 프레임에 입력을 주지 않으려면 false다. 기본 구현은 창 입력을 그대로 준다.
+	 * gameInput의 마우스 위치는 이 뷰포트 출력 대상의 픽셀 좌표여야 한다. UI 입력 판정이 이 좌표를 쓴다.
+	 * 출력 대상이 창의 일부에 그려지면 재정의해서 마우스 위치를 옮긴다.
 	 */
 	virtual bool BuildGameInput(const InputState& windowInput, InputState& gameInput);
 
