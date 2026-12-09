@@ -7,6 +7,27 @@
 #include <string>
 #include <unordered_map>
 
+namespace
+{
+	/** 하위 이름에 그대로 쓸 수 없는 글자를 퍼센트 표기로 바꾼다. '%'도 바꿔야 서로 다른 이름이 같은 결과가 되지 않는다. */
+	std::string EscapeSubAssetName(std::string_view name)
+	{
+		std::string escaped;
+		escaped.reserve(name.size());
+		for (const char character : name)
+		{
+			switch (character)
+			{
+			case '%': escaped += "%25"; break;
+			case Paths::SubAssetSeparator: escaped += "%7C"; break;
+			case Paths::SubAssetNumberMarker: escaped += "%23"; break;
+			default: escaped += character; break;
+			}
+		}
+		return escaped;
+	}
+}
+
 bool Paths::GetRootDirectory(std::filesystem::path& outPath)
 {
 	// MAX_PATH(260자)보다 긴 경로도 받도록 Windows 최대 경로 길이로 잡는다.
@@ -116,22 +137,20 @@ std::vector<std::string> Paths::MakeSubAssetNames(const std::vector<std::string>
 	std::vector<std::string> subAssetNames;
 	subAssetNames.reserve(names.size());
 
-	// 이름마다 지금까지 나온 횟수다. 키는 names의 문자열을 가리키며 names는 이 함수 안에서 바뀌지 않는다.
-	std::unordered_map<std::string_view, std::size_t> nameCounts;
+	// 바꿔 적은 이름마다 지금까지 나온 횟수다.
+	std::unordered_map<std::string, std::size_t> nameCounts;
 	for (std::size_t i = 0; i < names.size(); ++i)
 	{
-		const std::string& name = names[i];
-
-		// 구분 글자가 든 이름을 그대로 쓰면 경로를 나누거나 엔진이 만든 하위 이름과 구별할 수 없다.
-		const bool isUsable = !name.empty() && name.find(SubAssetSeparator) == std::string::npos && name.find(SubAssetNumberMarker) == std::string::npos;
-		if (!isUsable)
+		// 빈 이름은 이름으로 구별할 수 없어 위치로 정한다.
+		if (names[i].empty())
 		{
 			subAssetNames.push_back(std::format("{}{}", SubAssetNumberMarker, i));
 			continue;
 		}
 
-		const std::size_t count = ++nameCounts[name];
-		subAssetNames.push_back(count == 1 ? name : std::format("{}{}{}", name, SubAssetNumberMarker, count));
+		std::string escaped = EscapeSubAssetName(names[i]);
+		const std::size_t count = ++nameCounts[escaped];
+		subAssetNames.push_back(count == 1 ? std::move(escaped) : std::format("{}{}{}", escaped, SubAssetNumberMarker, count));
 	}
 
 	return subAssetNames;
