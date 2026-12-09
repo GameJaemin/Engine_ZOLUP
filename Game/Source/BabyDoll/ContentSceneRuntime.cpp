@@ -1731,7 +1731,7 @@ void BabyDollApplication::StepContentGameplay(float dt)
 		const auto& item = binding.item;
 		if(!item.enabled)continue;
 		Transform transform = item.transform;
-		if (binding.destroyed) { transform.scale = {.00001f, .00001f, .00001f}; }
+		if (binding.destroyed && binding.table<0) { transform.scale = {.00001f, .00001f, .00001f}; }
 		if (dt > 0.0f && (item.behavior == ContentBehavior::GlassTile || item.behavior == ContentBehavior::BreakablePot || item.behavior == ContentBehavior::CymbalToy))
 		{
 			const auto position = player->GetPosition();
@@ -1804,7 +1804,11 @@ void BabyDollApplication::StepContentGameplay(float dt)
 		}
 		if (binding.table >= 0 && tables[binding.table]->IsBroken())
 		{
-			transform.position.y -= 100000;
+			// Temporary debris uses the existing art and its own dimensions.
+			transform.position.y -= item.halfExtents.y*.5f;
+			const float tilt=std::atan2(item.halfExtents.y,(std::max)(item.halfExtents.x,item.halfExtents.z))*57.2957795f;
+			transform.rotation=Quaternion::CreateFromRotationMatrix(Matrix4x4::CreateFromQuaternion(item.transform.rotation)*Matrix4x4::CreateFromQuaternion(Quaternion::CreateFromEulerAngles({0,0,tilt})));
+			if(binding.obstacle<space.obstacles.size())space.obstacles[binding.obstacle].enabled=false;
 		}
 		root->GetComponent<TransformComponent>()->SetTransform(transform);
 	}

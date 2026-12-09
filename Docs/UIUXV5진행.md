@@ -38,3 +38,5 @@
 UI 정리 검증 완료: Debug 빌드, --level-scenario-guide-test, --content-authoring-test, --uiux-v5-test, --babydoll-window-test 모두 exit 0. Game HUD가 플랫폼 뷰포트의 내부 포인터를 복사하던 종료 어설션을 위치·크기만 사용하는 방식으로 수정했다. HudLabels/PlayGuide 이미지와 생성기를 제거하고 논리적 가이드 키는 ScenarioGuideKeys.h에 유지했다. 플레이어 기본 토스트도 한국어로 바꿨다.
 
 A10: OpenStartDist 1500 / OpenFullDist 650 / OpenSpeed 0.9 / CloseSpeed 0.55를 GameRules로 노출하고 실제 촉수 컴포넌트의 거리·증감 속도 테스트를 통과했다. A12: 기존 상태별 걷기/달리기는 유지하고 클립이 바뀔 때만 교차 재생한다. 현재 스티치 자산에는 Patrol_Walk가 없어 기존 Scissorman_Walk를 유지한다. Debug, 콘텐츠 및 규칙 검사 exit 0.
+
+A4/A6/A11/A16: radioDuration=10초를 인형과 분리(라디오 총 3.2+10초), lureDuration/lureRadius GameRules, 발 앞(플레이어 반지름 이내) 내려놓기, 물체 이동을 따라가는 상호작용 박스, 유인 물체 파괴 직후 의심 도착의 듣기 상태, 테이블 잔해 유지·논리 충돌 해제, 가짜 추격 소리를 잠긴 연출 중에만 적용. 규칙·콘텐츠·전체 시나리오 검사 exit 0. A5의 벽 앞 걷는 임시 표시는 아이템 표현 보완에서 처리한다.

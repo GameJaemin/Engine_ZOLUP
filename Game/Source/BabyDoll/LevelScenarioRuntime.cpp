@@ -203,7 +203,7 @@ bool BabyDollApplication::InitializeScenario() {
   // Keep a small clearance inside the source's 60cm visual footprint. Exact
   // 30cm tangencies trap movement between the photo table and the rear wall.
   config.playerRadius = s.Tune("playerRadius", 28);
-  config.lureDuration = 10;
+  config.lureDuration = s.Tune("lureDuration",10);
   if(!stitchVisual->ConfigureOpening(s.Tune("tentacleOpenStartDistance",1500),s.Tune("tentacleOpenFullDistance",650),s.Tune("tentacleOpenSpeed",.9f),s.Tune("tentacleCloseSpeed",.55f))){Log::Write(LogLevel::Error,"LevelScenario","촉수 수치에서 열리기 시작 거리는 완전히 열리는 거리보다 커야 한다");return false;}
   config.lureDistance = s.Tune("lureSpeed", 50) * config.lureDuration;
   space.navigationCell = s.Tune("navigationCell", 20);
@@ -215,6 +215,7 @@ bool BabyDollApplication::InitializeScenario() {
   exitGoalEnabled = false;
   hearing->SetV4Space(&space);
   for (auto &b : contentScene->gameplay) {
+    if(b.item.behavior==ContentBehavior::Lure){b.item.mechanismSeconds=b.item.role=="radio"?s.Tune("radioCrackleSeconds",3.2f)+s.Tune("radioDuration",10):config.lureDuration;b.item.mechanismRadius=s.Tune("lureRadius",4500);}
     if (b.door) {
       const bool open = b.item.triggerCondition == "열림";
       b.door->Restore({b.item.initiallyLocked && b.door->keyID != 0, open,
@@ -772,7 +773,7 @@ bool BabyDollApplication::DropScenarioItem(bool activate) {
     const Vector3 feet = player->GetPosition();
     const Vector3 ahead = PrototypeMath::Direction(orbit->GetYaw());
     Vector3 spot = feet;
-    for (const float reach : {60.f, 45.f, 30.f}) {
+    for (const float reach : {config.playerRadius, 0.f}) {
       Vector3 p = feet + ahead * reach;
       const auto ground = space.GroundHeight(p, feet.y);
       p.y = ground.value_or(feet.y);
@@ -1523,6 +1524,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
             s.Tune("lureBreakDistance", 130)) {
       b->lureRemaining = 0;
       ScenarioBreak(l.id);
+      // Breaking the source is the arrival of an investigated sound.
+      auto arrived=brain->Capture();arrived.state=StitchState::Suspicious;arrived.action=StitchAction::Listening;arrived.actionTime=0;arrived.destination=brain->GetPosition();arrived.movement.InvalidatePath();brain->Restore(arrived);l.investigating=false;
       PlayReplicatedCue("pot_break", b->lurePosition); // no dedicated lure-break sound yet
       ScenarioEvent("signal", "lure.broken");
       continue;
@@ -1686,7 +1689,7 @@ void BabyDollApplication::RefreshScenarioVisuals() {
       continue;
     bool hide = item.role == "trigger" || item.role == "marker" ||
                 item.role == "patrol2" || item.role == "room" ||
-                item.role == "oneway" || s.Flag("broken:" + item.designID) ||
+                item.role == "oneway" || (s.Flag("broken:" + item.designID) && item.behavior!=ContentBehavior::Hiding) ||
                 (item.role == "endingArt" && !s.Flag("ending")) ||
                 (item.role == "headProp" && !s.Flag("head.severed"));
     if (item.role == "stateVisual" && !ScenarioCondition(item.triggerCondition)) hide = true;
@@ -1704,7 +1707,7 @@ void BabyDollApplication::RefreshScenarioVisuals() {
         inactive = (s.chapter == 1 ? visualY < -100 : visualY > -100) ||
                    s.Flag("ending");
       }
-      if (b->destroyed)
+      if (b->destroyed && b->table<0)
         hide = true;
       if ((item.role == "card1" || item.role == "card2") && b->acquired)
         hide = true;

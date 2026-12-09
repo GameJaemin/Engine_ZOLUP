@@ -1224,7 +1224,7 @@ void BabyDollApplication::ApplyTableVisuals()
 		if(tables[index]->customVisual)
 								{
 												space.obstacles[tables[index]->obstacleIndex].enabled=!broken;
-												if(!tables[index]->authored)tables[index]->GetGameObject()->GetComponent<TransformComponent>()->SetPosition(tables[index]->center+Vector3{0,broken?-100000.0f:0.0f,0});
+												if(!tables[index]->authored)tables[index]->GetGameObject()->GetComponent<TransformComponent>()->SetPosition(tables[index]->center);
 												continue;
 								}
 		space.obstacles[tables[index]->obstacleIndex].enabled = !broken;
@@ -1410,7 +1410,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 		observation.breakableTable = occupiedTable >= 0 && tables[occupiedTable]->IsBreakableOccupancy();
 		observation.heartBPM = heart->GetBPM();
 		observation.sound = hearing->Hear(brain->GetPosition(), monsterFloor);
-		if(levelScenario && levelScenario->Flag("chase") && (!observation.sound || observation.sound->kind!=SoundKind::Lure)) observation.sound=SoundStimulus{player->GetPosition(),99999,SoundKind::Foot,playerFloor,true,hearing->GetSequence()+1,false,true,100,StitchState::Chase};
+		if(levelScenario && levelScenario->Flag("chase") && (levelScenario->cut>0 || levelScenario->moving || levelScenario->scriptMonster) && (!observation.sound || observation.sound->kind!=SoundKind::Lure)) observation.sound=SoundStimulus{player->GetPosition(),99999,SoundKind::Foot,playerFloor,true,hearing->GetSequence()+1,false,true,100,StitchState::Chase};
 		observation.inCrawl = traversal->GetLink()&&traversal->GetLink()->kind==TraversalKind::Crawl;
 		observation.onLadder = player->GetMode() == PlayerMode::Ladder;
 		if (v4 || levelScenario)

@@ -83,8 +83,9 @@ void InteractionOverlaps::Synchronize(const Vector3& player)
 {
 	// Exact OBB narrow phase reconciles the callback cache after teleport/checkpoint
 	// and after movement, before the next physics step. No radius/facing gate.
-	for (const auto& sensor : impl->sensors)
+	for (auto& sensor : impl->sensors)
 	{
+		if(auto* owner=impl->world.FindGameObject(sensor.owner))sensor.item.transform=owner->GetComponent<TransformComponent>()->GetWorldTransform();
 		const bool inside=InteractionVolumes::Contains(sensor.item,player);
 		if (inside) impl->state->touching.insert(sensor.item.id);
 		else {
