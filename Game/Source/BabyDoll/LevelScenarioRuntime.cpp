@@ -199,9 +199,8 @@ bool BabyDollApplication::InitializeScenario() {
   config.patrolSpeed = s.Tune("patrol1", 170);
   config.chaseSpeed = s.Tune("chase1", 400);
   config.suspiciousSpeed = s.Tune("investigate1", config.chaseSpeed);
+  // Keep the map clearance: native traversal fails at 30cm (player) / 60cm (Stitch).
   config.monsterRadius = s.Tune("monsterRadius", 28);
-  // Keep a small clearance inside the source's 60cm visual footprint. Exact
-  // 30cm tangencies trap movement between the photo table and the rear wall.
   config.playerRadius = s.Tune("playerRadius", 28);
   config.lureDuration = s.Tune("lureDuration",10);
   orbit->SetFixedBlendSeconds(s.Tune("fixedCamBlendTime",.5f));
@@ -249,9 +248,9 @@ bool BabyDollApplication::InitializeScenario() {
     if ((b.door || b.table >= 0 || b.item.breakable) &&
         b.obstacle < space.obstacles.size())
       space.obstacles[b.obstacle].navigationDynamic = true;
-  config.cameraDistance = s.Tune("cameraDistance", 240);
-  config.runningCameraDistance = s.Tune("runningCameraDistance", 280);
-  config.cameraShoulder = s.Tune("cameraShoulder", 5);
+  config.cameraDistance = s.Tune("cameraDistance", 430);
+  config.runningCameraDistance = s.Tune("runningCameraDistance", 560);
+  config.cameraShoulder = s.Tune("cameraShoulder", 35);
   // The placed character's own camera (Player prefab) wins over GameRules.
   if (const auto *view = playerObject ? playerObject->GetComponent<ThirdPersonCameraComponent>() : nullptr)
     view->Apply(config);

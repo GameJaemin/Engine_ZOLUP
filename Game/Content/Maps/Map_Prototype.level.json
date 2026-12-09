@@ -911,8 +911,8 @@
 						"patrol2": 170.0,
 						"chase2": 400.0,
 						"investigate2": 600.0,
-						"monsterRadius": 28.0,
-						"playerRadius": 28.0,
+						"monsterRadius": 28,
+						"playerRadius": 28,
 						"navigationCell": 10.0,
 						"lureSpeed": 50.0,
 						"beltDownSpeed": 260.0,
@@ -926,9 +926,9 @@
 						"doorOpenTimePatrol": 1.5,
 						
 						"assistDeaths": 5.0,
-						"cameraDistance": 240.0,
-						"cameraShoulder": 5.0,
-						"runningCameraDistance": 280.0,
+						"cameraDistance": 430,
+						"cameraShoulder": 35,
+						"runningCameraDistance": 560,
 						"radioApproachSpeed": 400.0,
 						"spaceScale1": 1.35,
 						"interactionFacingAngle": 45.0,
@@ -1006,7 +1006,10 @@
 						"caughtShakeStrength": 14.0,
 						"caughtShakeAngle": 8.0,
 						"caughtFadeStart": 1.15,
-						"caughtFadeTime": 0.35
+						"caughtFadeTime": 0.35,
+						"cameraAimHeight": 195.0,
+						"cameraVerticalOffset": 10.0,
+						"cameraMaxLag": 60.0
 					}
 				}]
 		}, {

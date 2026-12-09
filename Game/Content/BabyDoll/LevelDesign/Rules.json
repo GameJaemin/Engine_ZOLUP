@@ -23,9 +23,9 @@
   "doorOpenTimePatrol": 1.5,
   
   "assistDeaths": 5,
-  "cameraDistance": 240,
-  "cameraShoulder": 5,
-  "runningCameraDistance": 280,
+  "cameraDistance": 430,
+  "cameraShoulder": 35,
+  "runningCameraDistance": 560,
   "radioApproachSpeed": 400,
   "spaceScale1": 1.35,
   "interactionFacingAngle": 45,
