@@ -46,6 +46,8 @@ auto ContentAuthoring::Rules() -> const std::vector<Rule> & {
       {"playerRadius", "충돌 / 플레이어 반지름 cm", 28.0f, .001f, 10000},
       {"navigationCell", "길찾기 / 격자 크기 cm", 10.0f, .001f, 10000},
       {"lureSpeed", "유인 / 접근 속도", 50.0f, .001f, 10000},
+      {"fixedCamBlendTime", "통로 / 고정 카메라 전환 초 (FixedCamBlendTime)", .5f, .001f, 15},
+      {"pickupSeconds", "동작 / 아이템 줍기 잠금 초", 1.2f, .001f, 15},
       {"radioDuration", "유인 / 라디오 소리 지속 초 (RadioDuration)", 10.f, .1f, 600},
       {"lureDuration", "유인 / 인형 소리 지속 초 (LureDuration)", 10.f, .1f, 30},
       {"lureRadius", "유인 / 소리 반경 cm (LureRadius)", 4500.f, .001f, 10000},

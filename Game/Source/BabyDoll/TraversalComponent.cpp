@@ -36,6 +36,7 @@ TraversalComponent::GetCameraShot(const Vector3 &playerPosition) const {
   const TraversalLink &link = links[active];
   TraversalCameraShot shot{link.cameraPosition, link.cameraTarget,
                            link.cameraFov};
+  if(link.authoredFixedCamera)return shot;
   if (link.kind == TraversalKind::Ladder) {
     // 오르기/내리기 모두 사다리 정면을 향하고 카메라는 그 반대편에 둔다.
     shot.target = playerPosition + Vector3{0.0f, link.cameraFollowHeight, 0.0f};

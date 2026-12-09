@@ -57,7 +57,7 @@ inline Names Profile(std::string_view type) {
   if (type == "PickupContentComponent")
     return join({&Common(), &SoundEvent()}, {"keyID", "interactionRadius", "inventoryIcon"});
   if (type == "PassageContentComponent")
-    return join({&Common()}, {"entryPoint", "exitPoint", "passageKind", "interactionRadius"});
+    return join({&Common()}, {"entryPoint", "exitPoint", "passageKind", "interactionRadius", "passageFixedCamera", "passageFixedPosition", "passageFixedTarget", "passageFixedFov"});
   if (type == "LureContentComponent")
     return join({&Common(), &SoundEvent()}, {"interactionRadius", "mechanismSeconds", "mechanismRadius", "inventoryIcon"});
   if (type == "GeneratorPuzzleComponent" || type == "WiringPuzzleComponent")

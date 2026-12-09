@@ -204,6 +204,7 @@ bool BabyDollApplication::InitializeScenario() {
   // 30cm tangencies trap movement between the photo table and the rear wall.
   config.playerRadius = s.Tune("playerRadius", 28);
   config.lureDuration = s.Tune("lureDuration",10);
+  orbit->SetFixedBlendSeconds(s.Tune("fixedCamBlendTime",.5f));
   if(!stitchVisual->ConfigureOpening(s.Tune("tentacleOpenStartDistance",1500),s.Tune("tentacleOpenFullDistance",650),s.Tune("tentacleOpenSpeed",.9f),s.Tune("tentacleCloseSpeed",.55f))){Log::Write(LogLevel::Error,"LevelScenario","촉수 수치에서 열리기 시작 거리는 완전히 열리는 거리보다 커야 한다");return false;}
   config.lureDistance = s.Tune("lureSpeed", 50) * config.lureDuration;
   space.navigationCell = s.Tune("navigationCell", 20);
@@ -768,6 +769,7 @@ bool BabyDollApplication::DropScenarioItem(bool activate) {
   for (auto &b : contentScene->gameplay) {
     if (!b.acquired || !inventory->Holds(b.item.keyID))
       continue;
+    if(b.item.behavior==ContentBehavior::Lure){b.item.mechanismSeconds=b.item.role=="radio"?levelScenario->Tune("radioCrackleSeconds",3.2f)+levelScenario->Tune("radioDuration",10):levelScenario->Tune("lureDuration",10);b.item.mechanismRadius=levelScenario->Tune("lureRadius",4500);}
     // On the floor in front of the player, where they face. A wall or a step
     // right ahead brings it closer; with no room it goes at the feet.
     const Vector3 feet = player->GetPosition();

@@ -117,6 +117,7 @@ class BabyDollApplication final : public IApplication
 	friend struct HidingAuthoringTests;
 	friend struct ContentAuthoringTests;
 	friend struct WidgetCaptureTests;
+	friend struct V5ItemTests;
 	friend class PrototypeMapViewport;
 	friend struct ContentKitTests;
 public:
@@ -386,6 +387,8 @@ private:
 	GameObject* playerHandAnchor = nullptr;
 	std::string_view playerAnimationRole, stitchAnimationRole;
 	float playerActionRemaining = 0.0f;
+	float playerActionLockRemaining = 0.0f;
+	std::string_view playerActionKind = "interact";
 	bool playerActionRestart = false; // a new accepted interaction replays the interact clip from its start
 	float playerWakeRemaining = 0.0f; // authored character: wake-up clip time left after a (re)start
 	// Walk clip gating: each accepted foot press plays one half cycle (one foot), then the pose holds.

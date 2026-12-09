@@ -7,6 +7,7 @@
 #include "BabyDollApplication.h"
 #include "CheckpointWriter.h"
 #include "Component/BoxColliderComponent.h"
+#include "Component/CameraComponent.h"
 #include "Component/DirectionalLightComponent.h"
 #include "Component/PointLightComponent.h"
 #include "Component/RigidBodyComponent.h"
@@ -1545,6 +1546,7 @@ void BabyDollApplication::BuildContentGameplay()
 			link.cameraPosition = link.start + Vector3{0, 150, -300};
 			link.cameraTarget = (link.start + link.end) * 0.5f + Vector3{0, 60, 0};
 			link.cameraAlongPassage = true; // camera in line with the doorway, behind the side entered
+			if(item.passageFixedCamera){link.authoredFixedCamera=true;link.cameraAlongPassage=false;link.cameraPosition=item.transform.ToMatrix().TransformPoint(item.passageFixedPosition);link.cameraTarget=item.transform.ToMatrix().TransformPoint(item.passageFixedTarget);link.cameraFov=item.passageFixedFov;}
 			binding.traversal = static_cast<int>(traversal->links.size());
 			traversal->links.push_back(link);
 		}
@@ -1708,6 +1710,7 @@ bool BabyDollApplication::ReleaseLure()
 		inventory->Consume();
 		binding.lurePosition = player->GetPosition();
 		binding.lureDirection = PrototypeMath::Direction(orbit->GetYaw());
+		if(binding.item.role!="radio")binding.item.transform.rotation=Quaternion::CreateFromEulerAngles({0,orbit->GetYaw(),0});
 		binding.lureRemaining = config.lureDuration;
 		if (auto* root = world->FindGameObject(binding.root)) { root->SetParent(nullptr); }
 		return true;
@@ -1773,8 +1776,10 @@ void BabyDollApplication::StepContentGameplay(float dt)
 			root->SetParent(hand >= 0 ? GetPlayerHandAnchor(hand) : nullptr);
 			if (hand >= 0)
 			{
-				transform.position = {0, -32, 12};
+				const bool headCarry=traversal->GetLink()&&traversal->GetLink()->kind==TraversalKind::Crawl;
+				transform.position = headCarry?Vector3{0,item.halfExtents.y,0}:Vector3{0,-32,12};
 				transform.rotation = {};
+				if(item.role=="radio"&&camera){auto* anchor=GetPlayerHandAnchor(hand);if(anchor){const auto parent=anchor->GetComponent<TransformComponent>()->GetWorldTransform();const auto eye=camera->GetGameObject()->GetComponent<TransformComponent>()->GetWorldPosition();const auto direction=eye-parent.ToMatrix().TransformPoint(transform.position);Matrix4x4 inverse;if(Matrix4x4::CreateFromQuaternion(parent.rotation).GetAffineInverse(inverse)){const auto wanted=Quaternion::CreateFromEulerAngles({0,std::atan2(direction.x,direction.z)*57.2957795f,0});transform.rotation=Quaternion::CreateFromRotationMatrix(Matrix4x4::CreateFromQuaternion(wanted)*inverse);}}}
 			}
 			else
 			{
@@ -1811,6 +1816,24 @@ void BabyDollApplication::StepContentGameplay(float dt)
 			if(binding.obstacle<space.obstacles.size())space.obstacles[binding.obstacle].enabled=false;
 		}
 		root->GetComponent<TransformComponent>()->SetTransform(transform);
+		if(item.behavior==ContentBehavior::Lure){
+			const bool held=inventory->Holds(item.keyID)&&binding.acquired;
+			const bool walking=binding.lureRemaining>0&&!binding.destroyed;
+			if(auto* lightObject=GameRig::FindPart(root,"LureLight"))if(auto* light=lightObject->GetComponent<SpotLightComponent>()){
+				light->SetEnabled(!binding.destroyed&&(held||walking||(levelScenario&&item.designID=="radio.target"&&(levelScenario->Flag("radio.static")||levelScenario->Flag("radio.broadcast")))));
+				if(item.role!="radio")lightObject->GetComponent<TransformComponent>()->SetRotation({held?90.f:45.f,0,0});
+			}
+			if(auto* art=GameRig::FindPart(root,"Art readable blockout (replaceable)")){
+				if(!binding.lureArtRestPose)binding.lureArtRestPose=art->GetComponent<TransformComponent>()->GetTransform();
+				auto pose=*binding.lureArtRestPose;
+				if(walking&&item.role!="radio"){
+					const float stride=(std::max)(item.halfExtents.x*2,1.f),phase=gameTime*(levelScenario?levelScenario->Tune("lureSpeed",50):50)/stride*6.2831853f;
+					const float rock=std::atan2(item.halfExtents.y,stride)*57.2957795f*.1f*std::sin(phase);
+					pose.rotation=Quaternion::CreateFromRotationMatrix(Matrix4x4::CreateFromQuaternion(pose.rotation)*Matrix4x4::CreateFromQuaternion(Quaternion::CreateFromEulerAngles({0,0,rock})));
+				}
+				art->GetComponent<TransformComponent>()->SetTransform(pose);
+			}
+		}
 	}
 }
 void BabyDollApplication::ResetContentGameplay()

@@ -18,6 +18,7 @@ void OrbitCameraComponent::Reset(const Vector3& target, float initialYaw, const 
 	fixedArmLength = 0.0f;
 }
 
+void OrbitCameraComponent::SetFixedBlendSeconds(float seconds){if(std::isfinite(seconds)&&seconds>0)fixedBlendSeconds=seconds;}
 void OrbitCameraComponent::BlendFixed(CameraComponent& camera, const std::optional<Vector3>& requested, const Vector3& target, float deltaTime, float requestedFov, const GameplaySpace* space, float framingHeight)
 {
 	if (requested)
@@ -48,7 +49,7 @@ void OrbitCameraComponent::BlendFixed(CameraComponent& camera, const std::option
 		fixedRotation = { std::atan2(-direction.y, (std::max)(1.0f, PrototypeMath::Distance(target, fixedPosition))) * 57.2957795f,
 			std::atan2(direction.x, direction.z) * 57.2957795f, 0.0f };
 	}
-	fixedBlend = std::clamp(fixedBlend + (requested ? 1.0f : -1.0f) * deltaTime / 0.5f, 0.0f, 1.0f);
+	fixedBlend = std::clamp(fixedBlend + (requested ? 1.0f : -1.0f) * deltaTime / fixedBlendSeconds, 0.0f, 1.0f);
 	const float blend = fixedBlend * fixedBlend * (3.0f - 2.0f * fixedBlend);
 	if (blend <= 0.0f) { return; }
 	TransformComponent* transform = camera.GetGameObject()->GetComponent<TransformComponent>();

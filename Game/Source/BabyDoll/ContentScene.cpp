@@ -103,6 +103,7 @@ bool ValidateContentDocument(const ContentDocument& doc, std::string& error, boo
 		const auto& vt = i.visualTransform;
 		const auto& vq = vt.rotation;
 		const auto& sound = i.sound;
+		if(!Finite(i.passageFixedPosition)||!Finite(i.passageFixedTarget)||!Finite(i.passageFixedFov)||i.passageFixedFov<10||i.passageFixedFov>120||(i.passageFixedCamera&&(i.passageFixedTarget-i.passageFixedPosition).Length()<.001f)){error="통로 고정 카메라의 위치·시점·화각을 확인하세요: "+i.name;return false;}
 		if (((sound.hearingRadius || !sound.wav.empty() || sound.volume != 1.0f) && !GetContentSoundEvent(i.behavior)) ||
 			(sound.hearingRadius && !(Finite(*sound.hearingRadius) && *sound.hearingRadius >= 0 && *sound.hearingRadius <= 100000)) ||
 			!(Finite(sound.volume) && sound.volume >= 0 && sound.volume <= 1) ||
@@ -249,6 +250,7 @@ std::string EncodeContentDocument(const ContentDocument& doc)
 			w.Key("hidingCamera"); w.StartArray(); for (float v : {i.hidingCameraHeight, i.hidingAimHeight, i.hidingCameraDistance, i.hidingCameraFov}) w.Double(v); w.EndArray();
 			w.Key("passageKind");
 			w.Int(i.passageKind);
+			boolean("passageFixedCamera",i.passageFixedCamera);vec("passageFixedPosition",i.passageFixedPosition);vec("passageFixedTarget",i.passageFixedTarget);number("passageFixedFov",i.passageFixedFov);
 			boolean("initiallyLocked", i.initiallyLocked);
 			boolean("breakable", i.breakable);
 		}

@@ -4,6 +4,7 @@
 #include "InteractionPromptUi.h"
 #include "InteractionVolumeTests.h"
 #include "InteractionVolumes.h"
+#include "V5ItemTests.h"
 #include "Engine.h"
 #include "CheckpointIO.h"
 
@@ -16,6 +17,7 @@ auto LevelScenarioTests::Check(bool ok, const char *label) -> void {
 
 auto LevelScenarioTests::Rules() -> int {
     RunInteractionVolumeTests();
+    V5ItemTests::Rules();
     {
       // Prototype.json values are edited in the map's GameRulesComponent.
       PrototypeConfig json;
@@ -418,6 +420,7 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
           "scenario uses independent native map and existing game session");
     Check(a.audio.GetCueCount() >= 20,
           "audio catalog loads including radio loops and door knock");
+    V5ItemTests::Check(a);
     auto *cabinet = s.Find("L1:e7l2ooiqoed2e");
     auto center = cabinet->transform.position;
     center.y = 0;

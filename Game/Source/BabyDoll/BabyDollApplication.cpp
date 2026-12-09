@@ -304,6 +304,9 @@ namespace
 		{
 			if (std::count_if(model.animations.begin(), model.animations.end(),
 				[&](const auto& animation) { return animation->GetName() == clip && animation->duration > 0.0f; }) == 1) { continue; }
+			// Art-pending roles are optional. A later export with this same clip
+			// name becomes playable without changing the game code.
+			if(name=="Player"&&(role=="caught"||role=="pickup"||role=="carryIdle"||role=="carryWalk"||role=="carryRun"||role=="putDown"||role=="interactCarry"))continue;
 			Log::Write(LogLevel::Error, "BabyDoll Character", name + ": " + role + " requires one playable clip named " + clip);
 			return false;
 		}
@@ -380,6 +383,7 @@ bool LoadBabyDollCharacters(const std::filesystem::path& path, BabyDollCharacter
 			if (!row["anchor"].IsString()) { return false; }
 			character.anchorNode = row["anchor"].GetString();
 		}
+		if(row.HasMember("headAnchor")){if(!row["headAnchor"].IsString())return false;character.headAnchorNode=row["headAnchor"].GetString();}
 		const auto number = [&](const char* key, float& target, float low, float high)
 		{
 			if (!row.HasMember(key) || !row[key].IsNumber()) { return false; }
@@ -450,8 +454,9 @@ GameObject* BabyDollApplication::GetPlayerHandAnchor(int hand)
 void BabyDollApplication::PresentPlayerCharacter(float deltaTime, float speed)
 {
 	const auto mode = player->GetMode();
-	const auto has = [&](std::string_view name) { return playerCharacter.clips.contains(std::string(name)); };
+	const auto has = [&](std::string_view name) { return playerCharacter.clips.contains(std::string(name)) && playerAnimator->GetClipDuration(playerCharacter.Clip(name))>0; };
 	const bool crawlPassage = traversal->GetLink() && traversal->GetLink()->kind == TraversalKind::Crawl;
+	const auto updateCarryAnchor=[&]{if(!playerHandAnchor)return;Vector3 anchor;Matrix4x4 inv;const bool head=inventory->Get(1)>0&&(crawlPassage||mode==PlayerMode::Crawling);const auto& node=head?playerCharacter.headAnchorNode:playerCharacter.anchorNode;bool found=!node.empty()&&playerAnimator->TryGetNodeWorldPosition(node,anchor);if(head&&!found){anchor=player->GetPosition()+Vector3{0,config.playerHeight,0};found=true;}if(found&&playerObject->GetComponent<TransformComponent>()->GetWorldMatrix().GetAffineInverse(inv))playerHandAnchor->GetComponent<TransformComponent>()->SetPosition(inv.TransformPoint(anchor));};
 	// v5 7.3: standing still with Stitch within ScaredIdleRadius (horizontal, same
 	// floor) plays Idle_Scared. It is a distance rule, not a heart-rate one.
 	bool scared = false;
@@ -498,19 +503,20 @@ void BabyDollApplication::PresentPlayerCharacter(float deltaTime, float speed)
 		const bool right = player->IsStumbling() && footErrorTime[1] < footErrorTime[0];
 		role = right && has("stumbleRight") ? "stumbleRight" : "stumble"; loop = false;
 	}
-	else if (playerActionRemaining > 0 && has("interact")) { role = "interact"; loop = false; }
+	else if (playerActionRemaining > 0 && (has(playerActionKind)||has("interact"))) { role = has(playerActionKind)?playerActionKind:"interact"; loop = false; }
 	// v5 4.14: on the start screen the doll sits (Wake_Sit) until Start.
 	else if ((StartScreenOpen() || respawnWaiting) && has("wakeSit")) { role = "wakeSit"; loop = true; }
 	else if (playerWakeRemaining > 0 && speed < 15.0f && has("wake")) { role = "wake"; loop = false; }
+	if(inventory->Get(1)>0&&playerActionRemaining<=0&&!lowPose&&mode==PlayerMode::Moving){if(role=="idle"&&has("carryIdle"))role="carryIdle";else if(role.starts_with("walk")&&has("carryWalk"))role="carryWalk";else if((role.starts_with("run")||role.starts_with("jog"))&&has("carryRun"))role="carryRun";}
 	playerActionRemaining = (std::max)(0.0f, playerActionRemaining - deltaTime);
 	crawlEnterRemaining = (std::max)(0.0f, crawlEnterRemaining - deltaTime);
 	crawlExitRemaining = speed < 15.0f ? (std::max)(0.0f, crawlExitRemaining - deltaTime) : 0.0f;
 	playerWakeRemaining = speed < 15.0f ? (std::max)(0.0f, playerWakeRemaining - deltaTime) : 0.0f;
-	if (!playerCharacter.clips.contains(std::string(role))) { role = "idle"; loop = true; }
+	if (!has(role)) { role = "idle"; loop = true; }
 	const auto isFootClip = [](std::string_view r) { return r.size() >= 2 && (r.back() == 'L' || r.back() == 'R') && (r.starts_with("walk") || r.starts_with("jog") || r.starts_with("run")); };
 	const bool footClip = isFootClip(role);
-	const bool locomotion = role == "walk" || role == "jog" || role == "run";
-	const bool previousLocomotion = playerAnimationRole == "walk" || playerAnimationRole == "jog" || playerAnimationRole == "run";
+	const bool locomotion = role == "walk" || role == "jog" || role == "run" || role=="carryWalk" || role=="carryRun";
+	const bool previousLocomotion = playerAnimationRole == "walk" || playerAnimationRole == "jog" || playerAnimationRole == "run" || playerAnimationRole=="carryWalk" || playerAnimationRole=="carryRun";
 	// 걸음 표시: 발 입력 한 번 = 그 발의 한 걸음. 새 걸음이 들어왔는지 먼저 센다.
 	const int steps = player->GetStepCount();
 	sinceStride += deltaTime;
@@ -547,15 +553,11 @@ void BabyDollApplication::PresentPlayerCharacter(float deltaTime, float speed)
 		playerAnimationRole = role;
 		pendingStrides = 0;
 		playerAnimator->Step(deltaTime, footClipRate);
-		Vector3 anchor;
-		Matrix4x4 inv;
-		if (!playerCharacter.anchorNode.empty() && playerAnimator->TryGetNodeWorldPosition(playerCharacter.anchorNode, anchor)
-			&& playerObject->GetComponent<TransformComponent>()->GetWorldMatrix().GetAffineInverse(inv))
-			playerHandAnchor->GetComponent<TransformComponent>()->SetPosition(inv.TransformPoint(anchor));
+		updateCarryAnchor();
 		return;
 	}
 	// 새로 받아들인 상호작용은 같은 동작 중이어도 처음부터 다시 재생한다.
-	const bool restart = !loop && (role != playerAnimationRole || (role == "interact" && playerActionRestart));
+	const bool restart = !loop && (role != playerAnimationRole || playerActionRestart);
 	playerActionRestart = false;
 	// v5 7.3: Crawl_Enter blends into Hide_Idle over 0.2 s.
 	const float blend = role == "hide" && playerAnimationRole == "crawlEnter" ? 0.2f : 0.15f;
@@ -582,11 +584,7 @@ void BabyDollApplication::PresentPlayerCharacter(float deltaTime, float speed)
 		}
 	}
 	playerAnimator->Step(deltaTime, playbackRate);
-	Vector3 worldAnchor;
-	Matrix4x4 inverse;
-	if (!playerCharacter.anchorNode.empty() && playerAnimator->TryGetNodeWorldPosition(playerCharacter.anchorNode, worldAnchor)
-		&& playerObject->GetComponent<TransformComponent>()->GetWorldMatrix().GetAffineInverse(inverse))
-		playerHandAnchor->GetComponent<TransformComponent>()->SetPosition(inverse.TransformPoint(worldAnchor));
+	updateCarryAnchor();
 }
 
 bool BabyDollApplication::BuildMonster()
@@ -901,7 +899,7 @@ void BabyDollApplication::ResetRun(bool clearSaved)
 	previousPlayerPosition = playerStart;
 	previousPlayerYaw = player->GetYaw();
 	if (doll) { doll->Reset(playerStart); }
-	playerActionRemaining = 0; doorCooldownRemaining = 0; doorCooldownIndex = -1;
+	playerActionRemaining = playerActionLockRemaining = 0; playerActionKind="interact"; doorCooldownRemaining = 0; doorCooldownIndex = -1;
 	playerWakeRemaining = playerAnimator && playerCharacter.clips.contains("wake") ? playerAnimator->GetClipDuration(playerCharacter.Clip("wake")) : 0.0f; wakeLockRemaining = playerWakeRemaining; respawnWaiting = false;
 	previousMonsterPosition = monsterStart;
 	previousMonsterYaw = brain->GetYaw();
@@ -1000,7 +998,7 @@ void BabyDollApplication::RestoreCheckpoint()
 	previousPlayerPosition = checkpoint.playerPosition;
 	previousPlayerYaw = player->GetYaw();
 	if (doll) { doll->Reset(checkpoint.playerPosition); }
-	playerActionRemaining = 0; doorCooldownRemaining = 0; doorCooldownIndex = -1;
+	playerActionRemaining = playerActionLockRemaining = 0; playerActionKind="interact"; doorCooldownRemaining = 0; doorCooldownIndex = -1;
 	playerWakeRemaining = playerAnimator && playerCharacter.clips.contains("wake") ? playerAnimator->GetClipDuration(playerCharacter.Clip("wake")) : 0.0f; wakeLockRemaining = playerWakeRemaining;
 	monsterAnimationSpeed = 0.0f;
 	monsterLocomoting = false;
@@ -1277,6 +1275,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 		command.run = command.interact = command.interactHeld = false;
 	}
 	wakeLockRemaining = (std::max)(0.0f, wakeLockRemaining - deltaTime);
+	if(playerActionLockRemaining>0){command.feet.clear();command.forward=command.right=0;command.run=command.interact=command.interactHeld=false;playerActionLockRemaining=(std::max)(0.f,playerActionLockRemaining-deltaTime);}
 	ScenarioPerformance::Scope profile("Simulate");
 	if (progress.stage == EscapeStage::Cleared) { return; }
 	gameTime += deltaTime;

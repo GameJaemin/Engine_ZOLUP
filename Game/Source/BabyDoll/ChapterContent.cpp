@@ -193,6 +193,7 @@ std::string BabyDollApplication::InteractionActionLabel(const InteractionTarget&
 void BabyDollApplication::UseHand(int hand)
 {
 	if (hand != 1) { return; }
+	if(playerActionLockRemaining>0)return;
 	// 방금 쓴 문을 연타하면 대기 시간이 끝날 때까지 문도, 상호작용 동작도 받지 않는다.
 	if (!traversal->IsActive() && player->GetMode() == PlayerMode::Moving)
 	{
@@ -218,9 +219,10 @@ void BabyDollApplication::UseHand(int hand)
 	}
 	if (doll) { doll->UseHand(hand); }
 	playerActionRemaining = 0.45f;
+	playerActionKind=inventory->Get(1)>0&&playerCharacter.clips.contains("interactCarry")&&playerAnimator&&playerAnimator->GetClipDuration(playerCharacter.Clip("interactCarry"))>0?"interactCarry":"interact";
 	playerActionRestart = true;
-	if (playerAnimator && playerCharacter.clips.contains("interact"))
-		playerActionRemaining = (std::max)(0.45f, playerAnimator->GetClipDuration(playerCharacter.Clip("interact")));
+	if (playerAnimator && playerCharacter.clips.contains(std::string(playerActionKind)))
+		playerActionRemaining = (std::max)(0.45f, playerAnimator->GetClipDuration(playerCharacter.Clip(playerActionKind)));
 	if (traversal->IsActive())
 	{
 		if(traversal->GetLink()->kind==TraversalKind::Ladder)
@@ -245,7 +247,11 @@ void BabyDollApplication::UseHand(int hand)
 			doorCooldownIndex = target.index;
 			doorCooldownRemaining = config.doorUseCooldown;
 		}
-		UseContentGameplay(hand, config.v4Rules ? target.index : -1);
+		const auto heldBefore=inventory->Capture();
+		const bool used=UseContentGameplay(hand, config.v4Rules ? target.index : -1);
+		if(used&&inventory->Capture()!=heldBefore&&(contentScene->gameplay[target.index].item.behavior==ContentBehavior::Key||contentScene->gameplay[target.index].item.behavior==ContentBehavior::Lure)){
+			playerActionKind="pickup";playerActionRemaining=playerActionLockRemaining=levelScenario?levelScenario->Tune("pickupSeconds",1.2f):1.2f;playerActionRestart=true;
+		}
 		return;
 	}
 	if (target.kind == InteractionKind::SilverKey)
@@ -271,7 +277,7 @@ void BabyDollApplication::UseHand(int hand)
 		return;
 	}
 	if (target.kind == InteractionKind::Table) { Interact(config.v4Rules ? target.index : -1); return; }
-	if (levelScenario) { DropScenarioItem(); return; }
+	if (levelScenario) { if(DropScenarioItem()&&playerAnimator&&playerCharacter.clips.contains("putDown")&&playerAnimator->GetClipDuration(playerCharacter.Clip("putDown"))>0){playerActionKind="putDown";playerActionRemaining=playerAnimator->GetClipDuration(playerCharacter.Clip("putDown"));playerActionLockRemaining=playerActionRemaining;} return; }
 	if (config.v4Rules) { DropV4Item(player->GetPosition() + PrototypeMath::Direction(orbit->GetYaw()) * 65.0f, true); return; }
 	if (!ReleaseLure() && inventory->Contains(2))
 	{

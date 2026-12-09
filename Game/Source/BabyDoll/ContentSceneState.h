@@ -39,6 +39,7 @@ struct ContentGameplayBinding
 	float lureRemaining = 0.0f;
 	Vector3 lurePosition;
 	Vector3 lureDirection;
+	std::optional<Transform> lureArtRestPose; // presentation only
 };
 struct ContentSceneState
 {
