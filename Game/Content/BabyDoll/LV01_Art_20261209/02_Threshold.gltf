@@ -1,0 +1,664 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v5.2.40",
+    "version": "2.0"
+  },
+  "extensionsUsed": [
+    "KHR_materials_specular"
+  ],
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "RenderMap glTF staging",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "Aged bronze curtain rail.001",
+      "scale": [
+        1.2300000190734863,
+        1,
+        1
+      ],
+      "translation": [
+        -0.838627278804779,
+        0.09799999743700027,
+        -1.0800012350082397
+      ]
+    },
+    {
+      "name": "SM_PhotoZone_CastleArch.001",
+      "rotation": [
+        0,
+        -1,
+        0,
+        7.549790126404332e-08
+      ],
+      "translation": [
+        0.976773738861084,
+        0.014000000432133675,
+        -13.085000991821289
+      ],
+      "children": [
+        5,
+        6
+      ]
+    },
+    {
+      "mesh": 3,
+      "name": "Storage to Photo Zone | curtain wall | header.001",
+      "rotation": [
+        0,
+        0.7071066498756409,
+        0,
+        0.70710688829422
+      ],
+      "translation": [
+        0.9767727851867676,
+        2.2899999618530273,
+        -12.90000057220459
+      ]
+    },
+    {
+      "mesh": 4,
+      "name": "Storage to Photo Zone | curtain wall.002",
+      "rotation": [
+        0,
+        0.7071066498756409,
+        0,
+        0.70710688829422
+      ],
+      "translation": [
+        3.1017727851867676,
+        0,
+        -12.90000057220459
+      ]
+    },
+    {
+      "mesh": 5,
+      "name": "Storage to Photo Zone | curtain wall.003",
+      "rotation": [
+        0,
+        0.7071066498756409,
+        0,
+        0.70710688829422
+      ],
+      "translation": [
+        -1.918227195739746,
+        0,
+        -12.90000057220459
+      ]
+    },
+    {
+      "name": "SM_PhotoZone_CastleArch.001_Part0",
+      "mesh": 1
+    },
+    {
+      "name": "SM_PhotoZone_CastleArch.001_Part1",
+      "mesh": 2
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "Photo Booth | aged brass.001",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.30000001192092896,
+          0.15000000596046448,
+          0.04600000008940697,
+          1
+        ],
+        "metallicFactor": 0.7200000286102295,
+        "roughnessFactor": 0.44999998807907104
+      }
+    },
+    {
+      "doubleSided": true,
+      "extensions": {
+        "KHR_materials_specular": {
+          "specularFactor": 0.6600000262260437
+        }
+      },
+      "name": "M_CastleArch_Front.002",
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicRoughnessTexture": {
+          "index": 2
+        }
+      }
+    },
+    {
+      "doubleSided": true,
+      "extensions": {
+        "KHR_materials_specular": {
+          "specularFactor": 0.6000000238418579
+        }
+      },
+      "name": "M_CastleArch_Wood.002",
+      "normalTexture": {
+        "index": 3
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 4
+        },
+        "metallicRoughnessTexture": {
+          "index": 5
+        }
+      }
+    },
+    {
+      "name": "Storage | Faded olive plaster.001",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.41999998688697815,
+          0.45500001311302185,
+          0.38999998569488525,
+          1
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 0.8999999761581421
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Aged bronze curtain rail_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2,
+            "TANGENT": 3
+          },
+          "indices": 4,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "SM_PhotoZone_CastleArch | bottom pivot.001_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 5,
+            "NORMAL": 6,
+            "TEXCOORD_0": 7,
+            "TANGENT": 8
+          },
+          "indices": 9,
+          "material": 1
+        }
+      ]
+    },
+    {
+      "name": "SM_PhotoZone_CastleArch | bottom pivot.001_Part1",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 10,
+            "NORMAL": 11,
+            "TEXCOORD_0": 12,
+            "TANGENT": 13
+          },
+          "indices": 14,
+          "material": 2
+        }
+      ]
+    },
+    {
+      "name": "Storage to Photo Zone | curtain wall | header.001 | bottom pivot.001_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 15,
+            "NORMAL": 16
+          },
+          "indices": 17,
+          "material": 3
+        }
+      ]
+    },
+    {
+      "name": "Storage to Photo Zone | curtain wall.002 | bottom pivot.001_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 18,
+            "NORMAL": 19
+          },
+          "indices": 17,
+          "material": 3
+        }
+      ]
+    },
+    {
+      "name": "Storage to Photo Zone | curtain wall.003 | bottom pivot.001_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 20,
+            "NORMAL": 21
+          },
+          "indices": 17,
+          "material": 3
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    },
+    {
+      "sampler": 0,
+      "source": 3
+    },
+    {
+      "sampler": 0,
+      "source": 4
+    },
+    {
+      "sampler": 0,
+      "source": 5
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "T_CastleArch_Front_Normal",
+      "uri": "Textures/T_CastleArch_Front_Normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_CastleArch_Front_BaseColor",
+      "uri": "Textures/T_CastleArch_Front_BaseColor.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_CastleArch_Front_Metallic.png-T_CastleArch_Front_Roughness.png",
+      "uri": "Textures/T_CastleArch_Front_Metallic.png-T_CastleArch_Front_Roughness.png.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_CastleArch_Wood_Normal",
+      "uri": "Textures/T_CastleArch_Wood_Normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_CastleArch_Wood_BaseColor",
+      "uri": "Textures/T_CastleArch_Wood_BaseColor.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_CastleArch_Wood_Metallic.png-T_CastleArch_Wood_Roughness.png",
+      "uri": "Textures/T_CastleArch_Wood_Metallic.png-T_CastleArch_Wood_Roughness.png.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 225,
+      "max": [
+        2.630000114440918,
+        2.1540000438690186,
+        -11.86299991607666
+      ],
+      "min": [
+        0.33000001311302185,
+        2.120000123977661,
+        -11.897000312805176
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 225,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 225,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5126,
+      "count": 225,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5123,
+      "count": 1152,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 300,
+      "max": [
+        2.7248997688293457,
+        3.815261125564575,
+        0.014999999664723873
+      ],
+      "min": [
+        -2.7248995304107666,
+        0,
+        0.013700000010430813
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 300,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5126,
+      "count": 300,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5126,
+      "count": 300,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 9,
+      "componentType": 5123,
+      "count": 894,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 10,
+      "componentType": 5126,
+      "count": 302,
+      "max": [
+        2.7248997688293457,
+        3.815261125564575,
+        0.013700000010430813
+      ],
+      "min": [
+        -2.7248995304107666,
+        0,
+        -0.014999999664723873
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5126,
+      "count": 302,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 12,
+      "componentType": 5126,
+      "count": 302,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 13,
+      "componentType": 5126,
+      "count": 302,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 14,
+      "componentType": 5123,
+      "count": 894,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 15,
+      "componentType": 5126,
+      "count": 24,
+      "max": [
+        0.10000000149011612,
+        2.3600001335144043,
+        1.2699999809265137
+      ],
+      "min": [
+        -0.10000000149011612,
+        0,
+        -1.2699999809265137
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 16,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 17,
+      "componentType": 5123,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 18,
+      "componentType": 5126,
+      "count": 24,
+      "max": [
+        0.10000000149011612,
+        4.650000095367432,
+        0.8550000190734863
+      ],
+      "min": [
+        -0.10000000149011612,
+        0,
+        -0.8550000190734863
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 19,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 20,
+      "componentType": 5126,
+      "count": 24,
+      "max": [
+        0.10000000149011612,
+        4.650000095367432,
+        1.625
+      ],
+      "min": [
+        -0.10000000149011612,
+        0,
+        -1.625
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 21,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 2700,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 2700,
+      "byteOffset": 2700,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 1800,
+      "byteOffset": 5400,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3600,
+      "byteOffset": 7200,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 2304,
+      "byteOffset": 10800,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3600,
+      "byteOffset": 13104,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3600,
+      "byteOffset": 16704,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 2400,
+      "byteOffset": 20304,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 4800,
+      "byteOffset": 22704,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 1788,
+      "byteOffset": 27504,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3624,
+      "byteOffset": 29292,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3624,
+      "byteOffset": 32916,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 2416,
+      "byteOffset": 36540,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 4832,
+      "byteOffset": 38956,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 1788,
+      "byteOffset": 43788,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 288,
+      "byteOffset": 45576,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 288,
+      "byteOffset": 45864,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 72,
+      "byteOffset": 46152,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 288,
+      "byteOffset": 46224,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 288,
+      "byteOffset": 46512,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 288,
+      "byteOffset": 46800,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 288,
+      "byteOffset": 47088,
+      "target": 34962
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987,
+      "wrapS": 33071,
+      "wrapT": 33071
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 47376,
+      "uri": "02_Threshold.bin"
+    }
+  ]
+}

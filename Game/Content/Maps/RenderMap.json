@@ -194,7 +194,6 @@
 						"color": [0.105000004, 0.164, 0.16337012],
 						"density": 0.112,
 						"heightFalloff": 0.75,
-						"baseHeight": -42.0,
 						"startDistance": 135.0,
 						"cutoffDistance": 0.0,
 						"maxOpacity": 0.17
@@ -203,7 +202,7 @@
 		}, {
 			"id": "35fa7ed7-9776-5b58-89b8-59469a8a0264",
 			"name": "LV01 Final | 01_Storage",
-			"prefab": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/01_Storage_RestoredPBR.gltf",
+			"prefab": "Game/Content/BabyDoll/LV01_Storage_BoxPivots_20261209/01_Storage_BoxPivots.gltf",
 			"transform": {
 				"position": [32.0, -86.0, 108.00001],
 				"rotation": [0.0, 1.0, 0.0, 0.0],
@@ -221,7 +220,7 @@
 		}, {
 			"id": "f454ab81-51c4-5350-8ba5-7340699e7f9e",
 			"name": "LV01 Final | 02_PhotoZone",
-			"prefab": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_PhotoZone.gltf",
+			"prefab": "Game/Content/BabyDoll/LV01_Art_20261209_R2/02_PhotoZone.gltf",
 			"transform": {
 				"position": [32.0, -86.0, 108.00001],
 				"rotation": [0.0, 1.0, 0.0, 0.0],
@@ -230,7 +229,7 @@
 		}, {
 			"id": "9a132861-0c05-5b90-b579-05c74752bd7a",
 			"name": "LV01 Final | 02_Threshold",
-			"prefab": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Threshold.gltf",
+			"prefab": "Game/Content/BabyDoll/LV01_Art_20261209_R2/02_Threshold.gltf",
 			"transform": {
 				"position": [32.0, -86.0, 108.00001],
 				"rotation": [0.0, 1.0, 0.0, 0.0],
@@ -239,29 +238,16 @@
 		}, {
 			"id": "064e398f-c261-526c-8a5a-f4bf42fa3e9e",
 			"name": "LV01 Final | 03_MainHall_and_Linkage",
-			"prefab": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/03_MainHall_and_Linkage.gltf",
+			"prefab": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf",
 			"transform": {
 				"position": [32.0, -86.0, 108.00001],
 				"rotation": [0.0, 1.0, 0.0, 0.0],
 				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "a3522663-a4b0-93ca-084d-ed6790403824",
-					"targetName": "Hall | east partition.004",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [1.0, 1.8747084, 1.0]
-				}, {
-					"target": "7a93de1c-7337-b403-5c60-25b9ebb8a0b5",
-					"targetName": "Hall | east partition.005",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [1.0, 1.9287736, 1.0]
-				}]
+			}
 		}, {
 			"id": "bf70c7a9-d06a-5e59-a6ab-72b02ddb240c",
 			"name": "LV01 Final | 04_West_Restroom",
-			"prefab": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/04_West_Restroom_UV0_DoorSwap.gltf",
+			"prefab": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf",
 			"transform": {
 				"position": [32.0, -86.0, 108.00001],
 				"rotation": [0.0, 1.0, 0.0, 0.0],
@@ -270,7 +256,7 @@
 		}, {
 			"id": "00b5a01b-7a0c-513b-bf82-aa35ca8a5379",
 			"name": "LV01 Final | 05_East_Restroom",
-			"prefab": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/05_East_Restroom_UV0_DoorSwap.gltf",
+			"prefab": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf",
 			"transform": {
 				"position": [32.0, -86.0, 108.00001],
 				"rotation": [0.0, 1.0, 0.0, 0.0],
@@ -279,7 +265,7 @@
 		}, {
 			"id": "5da35d95-cd1c-5caf-812e-0675d06c0022",
 			"name": "LV01 Final | 06_Special_Exhibition",
-			"prefab": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/06_Special_Exhibition.gltf",
+			"prefab": "Game/Content/BabyDoll/LV01_Art_20261209_R2/06_Special_Exhibition.gltf",
 			"transform": {
 				"position": [32.0, -86.0, 108.00001],
 				"rotation": [0.0, 1.0, 0.0, 0.0],
@@ -1295,24 +1281,6 @@
 				"scale": [1.0, 1.0, 1.0]
 			}
 		}, {
-			"id": "c328f853-9e39-5e8e-9a17-c076c13a3117",
-			"name": "LV01 | Card Reader Large | Gallery",
-			"prefab": "Game/Content/BabyDoll/LV01_CardReader_Large/SM_CardReader_Large.gltf",
-			"transform": {
-				"position": [-2312.4465, 9.6, 2816.0005],
-				"rotation": [0.0, 0.70710677, 0.0, 0.70710677],
-				"scale": [1.0, 1.0, 1.0]
-			}
-		}, {
-			"id": "a2ba2b38-1794-5f93-bf65-8ff17557ad00",
-			"name": "LV01 | Card Reader Compact | West Restroom",
-			"prefab": "Game/Content/BabyDoll/LV01_CardReader_Large/SM_CardReader_Restroom_Compact.gltf",
-			"transform": {
-				"position": [-1564.0227, 1.0, 1647.0002],
-				"rotation": [0.0, 0.70710677, 0.0, 0.70710677],
-				"scale": [1.0, 1.0, 1.0]
-			}
-		}, {
 			"id": "f829b80b-88ca-51f8-9165-343814c0aa16",
 			"name": "LV01 | Card Reader Large | Staff Door Interior",
 			"prefab": "Game/Content/BabyDoll/LV01_CardReader_Large/SM_CardReader_Large.gltf",
@@ -1321,5 +1289,214 @@
 				"rotation": [-0.0, -1.0, -0.0, 3.774895e-8],
 				"scale": [1.0, 1.0, 1.0]
 			}
+		}, {
+			"id": "c8533643-17c8-4359-8108-a6a2b01c6bfd",
+			"name": "Door Frame Sign",
+			"folder": "Presentation",
+			"prefab": "Game/Content/Prefabs/Level_1F/Door Frame Sign.prefab.json",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "8cbbb26a-2ba8-5926-adc4-9342f047e292",
+			"name": "LV01 Final | 07_GiftShop_and_Lounges",
+			"prefab": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "127e5fec-ad34-5d7f-a9ad-67857b7cf2dd",
+			"name": "LV01 Art | Gift Shop A",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-37.3225, 192.0, 4633.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.78, 0.52],
+						"intensity": 0.72,
+						"enabled": true,
+						"rangeCm": 350.0
+					}
+				}]
+		}, {
+			"id": "7fe3c882-0898-52ae-9a75-362649f126f6",
+			"name": "LV01 Art | Gift Shop B",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-527.3225, 190.0, 4638.0005],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.75, 0.48],
+						"intensity": 1.04,
+						"enabled": true,
+						"rangeCm": 350.0
+					}
+				}]
+		}, {
+			"id": "ec029fad-c600-53d4-bbb7-263bea4102ef",
+			"name": "LV01 Art | Gift Shop C",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1097.3224, 190.0, 4628.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [0.82, 0.88, 0.66],
+						"intensity": 0.656,
+						"enabled": true,
+						"rangeCm": 350.0
+					}
+				}]
+		}, {
+			"id": "2145d0ca-1b71-524f-833c-74f515eed41a",
+			"name": "LV01 Art | Gift Shop D",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1966.3225, 190.0, 4618.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.75, 0.5],
+						"intensity": 0.752,
+						"enabled": true,
+						"rangeCm": 350.0
+					}
+				}]
+		}, {
+			"id": "7a05fd81-bfc6-560b-a901-121a8c44211a",
+			"name": "LV01 Art | Gift Shop compact reader wall spill",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-489.8225, 169.0, 4816.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.77, 0.56],
+						"intensity": 0.272,
+						"enabled": true,
+						"rangeCm": 350.0
+					}
+				}]
+		}, {
+			"id": "a73db665-272b-5ab3-b5c8-aca57f05a99a",
+			"name": "LV01 Art | Guest pendant",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2116.3225, 175.0, 5323.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.77, 0.53],
+						"intensity": 1.168,
+						"enabled": true,
+						"rangeCm": 350.0
+					}
+				}]
+		}, {
+			"id": "e61afe6f-2b72-5764-a848-1da26a78544e",
+			"name": "LV01 Art | Guest sage return",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1702.3224, 190.0, 5208.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [0.56, 0.73, 0.57],
+						"intensity": 0.736,
+						"enabled": true,
+						"rangeCm": 350.0
+					}
+				}]
+		}, {
+			"id": "73fee610-4b82-5425-af77-014e5d71c379",
+			"name": "LV01 Art | Staff corridor warm spill",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-427.3224, 191.0, 5108.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.67, 0.38],
+						"intensity": 0.424,
+						"enabled": true,
+						"rangeCm": 350.0
+					}
+				}]
+		}, {
+			"id": "93d37b87-115b-5145-b16a-52d7a0bf6ba7",
+			"name": "LV01 Art | Staff locker sage spill",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1062.3223, 186.0, 5938.0005],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [0.62, 0.78, 0.61],
+						"intensity": 0.392,
+						"enabled": true,
+						"rangeCm": 350.0
+					}
+				}]
+		}, {
+			"id": "4fef502d-5bcf-5e2b-aee0-4e99b444af78",
+			"name": "LV01 Art | Staff pendant",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-629.3223, 174.0, 5740.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.74, 0.43],
+						"intensity": 1.048,
+						"enabled": true,
+						"rangeCm": 350.0
+					}
+				}]
 		}]
 }
