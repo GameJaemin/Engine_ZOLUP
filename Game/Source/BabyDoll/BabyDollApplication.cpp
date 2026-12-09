@@ -1545,7 +1545,8 @@ void BabyDollApplication::Present(float deltaTime)
 	playerFillLight->SetRange(lowPose ? 125.0f : 180.0f);
 	playerFillLight->SetEnabled(!inspect && !grayboxReview && mode != PlayerMode::Caught);
 	const float playerSpeed = traversal->IsActive() ? traversal->GetSpeed() : player->GetSpeed();
-	if (playerAnimator) { PresentPlayerCharacter(paused ? 0.0f : deltaTime, playerSpeed); }
+	const float characterElapsed = !paused || (playerUi && (StartScreenOpen() || respawnWaiting)) ? deltaTime : 0.0f;
+	if (playerAnimator) { PresentPlayerCharacter(characterElapsed, playerSpeed); }
 	else doll->Present(playerPosition, playerSpeed, playerYaw, traversal->UsesFixedCamera()?playerYaw:orbit->GetYaw(), mode, paused ? 0.0f : deltaTime, config,
 		std::clamp((heart->GetBPM()-90.0f)/30.0f,0.0f,1.0f),player->GetLastFoot(),traversal->GetLink()&&traversal->GetLink()->kind==TraversalKind::Crawl,
 		player->IsStumbling() ? (footErrorTime[1] - footErrorTime[0]) / 0.32f : 0.0f);

@@ -8,6 +8,8 @@ void LevelScenarioTests::CheckFloors(BabyDollApplication &a) {
   auto &s = *a.levelScenario;
   auto *first = a.brain;
   const auto count = a.world->GetGameObjects().size();
+  Check(!GameRig::Find(*a.world,"stitchBasement")->IsActiveInHierarchy(),
+        "placed basement actor is inactive before the descent");
   Check(a.config.cameraDistance == 430 &&
             a.config.runningCameraDistance == 560 &&
             a.config.cameraShoulder == 35 && a.config.cameraAimHeight == 195 &&
@@ -43,6 +45,18 @@ void LevelScenarioTests::CheckFloors(BabyDollApplication &a) {
   Check(narrower == 0 || a.config.monsterRadius < 60,
         "configured Stitch radius keeps every previously reachable authored "
         "patrol leg");
+  if (auto route = PatrolRouteAuthoring::Find(*a.world, "1f.exhibit")) {
+    const auto connected =
+        ReachableScenarioPatrol(allowed, {33, 0, -314}, route->points, 28);
+    std::printf(
+        "  first-floor exhibit route: %zu/%zu connected from radio arrival\n",
+        connected.size(), route->points.size());
+    for (auto p : route->points)
+      std::printf("  authored exhibit %.0f %.0f %.0f free=%d\n", p.x, p.y, p.z,
+                  allowed.IsFree(p, 28, 296));
+    for (auto p : connected)
+      std::printf("  connected exhibit %.0f %.0f %.0f\n", p.x, p.y, p.z);
+  }
   s.runs.clear();
   s.cut = 0;
   s.moving = false;
@@ -54,6 +68,9 @@ void LevelScenarioTests::CheckFloors(BabyDollApplication &a) {
   Check(s.chapter == 2 && a.brain != first &&
             a.monsterObject == GameRig::Find(*a.world, "stitchBasement"),
         "floor change selects the preplaced basement actor");
+  Check(a.monsterObject->IsActiveInHierarchy() &&
+        !GameRig::Find(*a.world,"stitch")->IsActiveInHierarchy(),
+        "descent disables 1F component ticks and rendering while activating B1");
   auto *barrier = a.ScenarioBinding("stairs.shutter");
   Check(barrier != nullptr, "stair fire shutter binding exists");
   std::printf("  stair shutter closed=%d door=%d passable=%d obstacle=%zu/%zu "
@@ -77,6 +94,36 @@ void LevelScenarioTests::CheckFloors(BabyDollApplication &a) {
               start.x, start.y, start.z, route.size());
   Check(route.size() >= 2,
         "basement starts outside the locked room with connected patrol points");
+  a.space.obstacles.push_back(
+      {{-a.space.halfWidth, start.y, -a.space.halfDepth},
+       {a.space.halfWidth, start.y + 296, a.space.halfDepth},
+       true});
+  a.FilterScenarioPatrol();
+  Check(a.brain->GetPatrolRoute(start.y).size() == 1,
+        "new non-door obstruction invalidates the filtered patrol route");
+  a.space.obstacles.back().enabled = false;
+  a.FilterScenarioPatrol();
+  Check(a.brain->GetPatrolRoute(start.y).size() == route.size(),
+        "removing a non-door obstruction restores the original reachable "
+        "patrol points");
+  a.space.obstacles.pop_back();
+  a.FilterScenarioPatrol();
+  const auto beforeProgress = a.brain->Capture();
+  auto advanced = beforeProgress;
+  advanced.patrolIndex = 1;
+  advanced.destination = route[1];
+  a.brain->Restore(advanced);
+  a.space.obstacles.push_back({{a.space.halfWidth + 100, start.y, 0},
+                               {a.space.halfWidth + 200, start.y + 296, 100},
+                               true});
+  a.FilterScenarioPatrol();
+  Check(a.brain->Capture().patrolIndex == 1 &&
+            (a.brain->GetDestination() - route[1]).Length() < .01f,
+        "connectivity recheck preserves progress along an unchanged patrol "
+        "route");
+  a.space.obstacles.pop_back();
+  a.brain->Restore(beforeProgress);
+  a.FilterScenarioPatrol();
   for (auto p : route)
     std::printf("  patrol %.0f %.0f %.0f\n", p.x, p.y, p.z);
   StitchBrainComponent walker;

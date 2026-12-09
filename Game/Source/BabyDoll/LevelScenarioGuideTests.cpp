@@ -88,6 +88,7 @@ auto LevelScenarioGuideTests::OnUpdate(const InputState &, float) -> void {
       check(a.CurrentScenarioGoal().id == "L1:ul10we2moal6m",
             "new player is guided to the open curtain");
       s.chapter = 2;
+      a.RefreshScenarioVisuals();
       a.player->Teleport(s.Find("b1.start")->transform.position);
       check(a.CurrentScenarioGoal().id == "belt.top",
             "B1 arrival leads straight to the descending belt (cargo reader optional)");
@@ -142,6 +143,8 @@ auto LevelScenarioGuideTests::OnUpdate(const InputState &, float) -> void {
       a.player->Teleport(
           {connectorPoint.x, -1280,
            connectorPoint.z + connector->item.interactionRadius * .6f});
+      a.previousPlayerPosition = a.player->GetPosition();
+      a.orbit->Reset(a.player->GetPosition()+Vector3{0,a.config.cameraAimHeight,0},210,a.config);
       a.Present(1);
       selected = a.SelectInteraction();
       check(
@@ -155,6 +158,7 @@ auto LevelScenarioGuideTests::OnUpdate(const InputState &, float) -> void {
       connector->acquired = false;
       a.inventory->Consume();
       s = saved;
+      a.RefreshScenarioVisuals();
       a.player->Teleport(a.playerStart);
       const float before = s.time;
       InputState keys;

@@ -22,7 +22,8 @@ int RunScenario(Engine& engine, bool floorsOnly)
 int RunScenarioFlow(Engine& engine, bool firstFloor, bool artSwap)
 {
 	LevelScenarioFlowTests app(firstFloor, artSwap);
-	return engine.Run(app);
+	try { return engine.Run(app); }
+	catch (...) { app.OnShutdown(); throw; }
 }
 int RunScenarioEdit(Engine& engine)
 {

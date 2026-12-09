@@ -15,7 +15,8 @@ int RunScenarioReview(Engine& engine, bool basement)
 int RunScenarioGuide(Engine& engine)
 {
 	LevelScenarioGuideTests app;
-	return engine.Run(app);
+	try { return engine.Run(app); }
+	catch (...) { app.OnShutdown(); throw; }
 }
 int RunPlayerCapture(Engine& engine)
 {

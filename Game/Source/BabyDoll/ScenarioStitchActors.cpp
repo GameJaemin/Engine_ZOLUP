@@ -127,11 +127,13 @@ void BabyDollApplication::SelectScenarioStitch(int chapter) {
   auto &actor = scenarioStitches->actors[next];
   if (scenarioStitches->active == next && brain == actor.brain)
     return;
-  for (int i = 0; i < 2; ++i)
+  for (int i = 0; i < 2; ++i) {
+    scenarioStitches->actors[i].root->SetActive(i == next);
     if (i != next)
       scenarioStitches->actors[i]
           .root->GetComponent<TransformComponent>()
           ->SetScale({.00001f, .00001f, .00001f});
+  }
   scenarioStitches->active = next;
   monsterObject = actor.root;
   monsterVisual = actor.model;
@@ -179,6 +181,12 @@ void BabyDollApplication::FilterScenarioPatrol() {
                   (std::uint64_t(b.item.enabled) << 2);
       topology *= 1099511628211ull;
     }
+  // Broken furniture and story barriers also change connectivity without a
+  // keycard state change. Reconsider the original route when they change.
+  for (const auto &obstacle : space.obstacles) {
+    topology ^= std::uint64_t(obstacle.enabled);
+    topology *= 1099511628211ull;
+  }
   topology ^= std::bit_cast<std::uint32_t>(config.monsterRadius);
   topology ^= std::uint64_t(config.FloorAt(brain->GetPosition().y)) << 32;
   if (!changed && topology == actor.topology)
@@ -199,7 +207,9 @@ void BabyDollApplication::FilterScenarioPatrol() {
       patrol, brain->GetPosition(), actor.authoredRoute, config.monsterRadius);
   if (actor.appliedRoute.empty())
     actor.appliedRoute.push_back(brain->GetPosition());
-  brain->SetPatrolRoute(actor.appliedRoute, brain->GetPatrolWait());
+  // Rechecking connectivity must not restart an unchanged patrol at point 0.
+  if (!SameRoute(current, actor.appliedRoute))
+    brain->SetPatrolRoute(actor.appliedRoute, brain->GetPatrolWait());
   actor.topology = topology;
   actor.filtered = true;
 }

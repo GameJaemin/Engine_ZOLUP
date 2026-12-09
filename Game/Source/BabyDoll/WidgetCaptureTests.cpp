@@ -4,6 +4,7 @@
 #include "Engine.h"
 #include "LevelScenarioTests.h"
 #include "PlayerUi.h"
+#include "PoseAnimatorComponent.h"
 #include "UI/Geometry.h"
 #include "UI/WidgetLayer.h"
 #include <cstdio>
@@ -148,9 +149,28 @@ void WidgetCaptureTests::OnUpdate(const InputState &, float) {
       a.clearTime = 125;
       a.deaths = 3;
     }
+    // Match a real Start/teleport: each view begins with its own camera pivot.
+    if (t.shot != 0)
+      a.orbit->Reset(a.player->GetPosition() +
+                         Vector3{0, a.config.cameraAimHeight, 0},
+                     a.playerStartYaw, a.config);
+    if (t.shot >= 2)
+      a.playerWakeRemaining = 0;
+    // Capture the settled hiding/respawn pose rather than the first crossfade
+    // frame.
+    if (t.shot == 0 || t.shot == 5 || t.shot == 10)
+      for (int poseFrame = 0; poseFrame < 180; ++poseFrame)
+        a.PresentPlayerCharacter(1.f / 60, 0);
   }
-  a.previousPlayerPosition=a.player->GetPosition();a.previousPlayerYaw=a.player->GetYaw();
+  a.previousPlayerPosition = a.player->GetPosition();
+  a.previousPlayerYaw = a.player->GetYaw();
+  const float poseBefore =
+      a.playerAnimator ? a.playerAnimator->GetCyclePosition() : 0;
   a.Present(.016f);
+  if (t.shot == 0 && a.playerAnimator)
+    LevelScenarioTests::Check(
+        a.playerAnimator->GetCyclePosition() > poseBefore,
+        "title doll pose animates while the gameplay clock is paused");
   a.PresentScenarioCamera();
   a.UpdateWidgetHud(.2f);
   a.UpdateWidgetModals(empty, 0);
