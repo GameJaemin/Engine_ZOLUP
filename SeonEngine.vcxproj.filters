@@ -531,6 +531,9 @@
     <ClInclude Include="Editor\Source\EditorAssetPicker.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
+    <ClInclude Include="Editor\Source\EditorPrefabApply.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
     <ClInclude Include="Editor\Source\FieldEditor.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>

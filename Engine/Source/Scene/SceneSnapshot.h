@@ -17,6 +17,7 @@ class World;
 
 /**
  * 컴포넌트 하나의 상태다. 타입은 등록부의 이름이고, 속성은 등록 이름과 값을 부모 속성부터 등록 순서대로 담는다.
+ * 편집 전용 속성을 뺀 모든 저장 속성이 있다. 파일에서 읽은 것도 파일에 없는 속성은 기본값(MakeDefaultComponentSnapshot)으로 채워져 같은 모양이다.
  * 등록하지 않은 컴포넌트 상태는 담기지 않아 복원하면 기본값이 된다.
  */
 struct ComponentSnapshot
@@ -30,7 +31,8 @@ struct PrefabOverrideSnapshot
 {
 	// 원본 Prefab 안 대상 객체의 원본 ID다. World에서 쓰는 계산된 ID("직접 소유한 인스턴스의 ID|원본 ID")가 아니다.
 	ObjectID targetObjectID;
-	// 저장할 때 원본 객체의 이름이다. 적용할 때 원본 Prefab의 지금 이름과 다르면 다른 객체로 보고 건너뛴다.
+	// 저장할 때 원본 객체의 이름이다. 로그와 파일을 읽는 사람을 위한 참고용이며, 대상은 targetObjectID로만 찾는다.
+	// 저장할 때마다 원본의 지금 이름으로 다시 쓰인다.
 	std::string targetName;
 	// 등록부의 컴포넌트 타입 이름과 속성 이름이다.
 	std::string componentType;
@@ -38,12 +40,27 @@ struct PrefabOverrideSnapshot
 	FieldValue value;
 };
 
+/** Prefab 인스턴스 안쪽 객체 하나의 이름이나 활성 값을 원본과 다르게 바꾼 내용이다. 컴포넌트가 아니라 객체 자체의 값이다. */
+struct PrefabObjectOverrideSnapshot
+{
+	// 원본 Prefab 안 대상 객체의 원본 ID다. World에서 쓰는 계산된 ID가 아니다.
+	ObjectID targetObjectID;
+	// 저장할 때 원본 객체의 이름이다(바뀐 이름이 아니다). 로그와 파일을 읽는 사람을 위한 참고용이며, 대상은 targetObjectID로만 찾는다.
+	// 저장할 때마다 원본의 지금 이름으로 다시 쓰인다.
+	std::string targetName;
+	// 바뀐 이름이다. 없으면 원본 이름 그대로다.
+	std::optional<std::string> name;
+	// 바뀐 활성 값(IsActiveSelf)이다. 없으면 원본 값 그대로다.
+	std::optional<bool> isActive;
+};
+
 /** Prefab 인스턴스에서 지운 원본 객체 하나다. 이 객체와 그 자손은 펼칠 때 만들지 않는다. */
 struct PrefabRemovedObjectSnapshot
 {
 	// 원본 Prefab 안 대상 객체의 원본 ID다. World에서 쓰는 계산된 ID가 아니다.
 	ObjectID targetObjectID;
-	// 저장할 때 원본 객체의 이름이다. 적용할 때 원본의 지금 이름과 다르면 건너뛴다.
+	// 저장할 때 원본 객체의 이름이다. 로그와 파일을 읽는 사람을 위한 참고용이며, 대상은 targetObjectID로만 찾는다.
+	// 저장할 때마다 원본의 지금 이름으로 다시 쓰인다.
 	std::string targetName;
 };
 
@@ -52,7 +69,8 @@ struct PrefabRemovedComponentSnapshot
 {
 	// 원본 Prefab 안 대상 객체의 원본 ID다. World에서 쓰는 계산된 ID가 아니다.
 	ObjectID targetObjectID;
-	// 저장할 때 원본 객체의 이름이다. 적용할 때 원본의 지금 이름과 다르면 건너뛴다.
+	// 저장할 때 원본 객체의 이름이다. 로그와 파일을 읽는 사람을 위한 참고용이며, 대상은 targetObjectID로만 찾는다.
+	// 저장할 때마다 원본의 지금 이름으로 다시 쓰인다.
 	std::string targetName;
 	// 뗀 컴포넌트의 등록부 타입 이름이다.
 	std::string componentType;
@@ -63,15 +81,32 @@ struct PrefabAddedComponentSnapshot
 {
 	// 원본 Prefab 안 대상 객체의 원본 ID다. World에서 쓰는 계산된 ID가 아니다.
 	ObjectID targetObjectID;
-	// 저장할 때 원본 객체의 이름이다. 적용할 때 원본의 지금 이름과 다르면 건너뛴다.
+	// 저장할 때 원본 객체의 이름이다. 로그와 파일을 읽는 사람을 위한 참고용이며, 대상은 targetObjectID로만 찾는다.
+	// 저장할 때마다 원본의 지금 이름으로 다시 쓰인다.
 	std::string targetName;
 	// 추가한 컴포넌트의 전체 상태다. 원본에 비교할 값이 없어 차이가 아니라 저장되는 속성을 모두 담는다.
 	ComponentSnapshot component;
 };
 
 /**
+ * Prefab 인스턴스의 안쪽 객체 하나 아래에 나중에 붙인 객체들이다. 펼칠 때 대상 객체의 원본 자식 뒤에 붙인다.
+ * 붙인 객체 자체는 같은 목록에 일반 객체로 따로 있으므로, 접힌 목록에서 그 객체의 부모는 childObjectIDs가 아니라 이 항목으로 알 수 있다.
+ */
+struct PrefabAddedObjectsSnapshot
+{
+	// 원본 Prefab 안 부모 객체의 원본 ID다. World에서 쓰는 계산된 ID가 아니다.
+	ObjectID targetObjectID;
+	// 저장할 때 원본 객체의 이름이다. 로그와 파일을 읽는 사람을 위한 참고용이며, 대상은 targetObjectID로만 찾는다.
+	// 저장할 때마다 원본의 지금 이름으로 다시 쓰인다.
+	std::string targetName;
+	// 붙인 순서대로 담는다.
+	std::vector<ObjectID> childObjectIDs;
+};
+
+/**
  * 객체 목록 안에서 Prefab 인스턴스 하나를 나타낸다. 이 항목의 objectID와 name은 놓았을 때 인스턴스 루트가 받는다.
- * 인스턴스 안쪽 객체는 원본 Prefab에서 가져오므로 담지 않고, 원본과 다른 값만 overrides에 담는다.
+ * 인스턴스 안쪽 객체는 원본 Prefab에서 가져오므로 담지 않고, 원본과 다른 값만 담는다.
+ * 컴포넌트 속성은 overrides, 안쪽 객체의 이름과 활성 값은 objectOverrides, 객체와 컴포넌트의 추가와 제거는 각 목록이 맡는다.
  */
 struct PrefabInstanceSnapshot
 {
@@ -81,12 +116,16 @@ struct PrefabInstanceSnapshot
 	Transform transform;
 	// 원본과 다른 속성 값이다. 비어 있으면 원본 그대로다.
 	std::vector<PrefabOverrideSnapshot> overrides;
+	// 안쪽 객체의 이름과 활성 값 차이다. 루트는 이 항목의 GameObjectSnapshot::name과 isActive가 맡는다. 비어 있으면 원본 그대로다.
+	std::vector<PrefabObjectOverrideSnapshot> objectOverrides;
 	// 지운 원본 객체 중 부모가 남아 있는 것만 담는다. 비어 있으면 원본 객체를 모두 만든다.
 	std::vector<PrefabRemovedObjectSnapshot> removedObjects;
 	// 남아 있는 원본 객체에서 뗀 원본 컴포넌트다. 객체째 지운 경우는 removedObjects가 맡는다. 비어 있으면 원본 컴포넌트를 모두 둔다.
 	std::vector<PrefabRemovedComponentSnapshot> removedComponents;
 	// 원본에 없던 컴포넌트다. 원본 객체 순서, 객체 안에서는 붙은 순서로 담는다. 비어 있으면 원본 컴포넌트만 있다.
 	std::vector<PrefabAddedComponentSnapshot> addedComponents;
+	// 안쪽 객체 아래에 나중에 붙인 객체다. 루트 아래에 붙인 객체는 이 항목의 GameObjectSnapshot::childObjectIDs가 맡는다. 비어 있으면 없다.
+	std::vector<PrefabAddedObjectsSnapshot> addedObjects;
 };
 
 /** 객체 하나의 상태다. 다른 객체를 가리키는 참조는 속성 값 안의 ObjectID로 담긴다. */

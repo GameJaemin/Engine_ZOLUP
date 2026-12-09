@@ -7,6 +7,7 @@
 #include <string>
 #include <string_view>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 class EditorSelection;
@@ -33,6 +34,7 @@ public:
 	 * 우클릭 메뉴의 Delete는 객체와 자손을 삭제 예정으로만 표시하며, 실제 삭제는 호출자가 Draw 뒤에 World::DestroyPendingGameObjects로 한다.
 	 * 선택된 객체의 Delete와 선택된 폴더의 Delete Folder는 목록 순회가 끝난 뒤 선택된 객체와 선택된 폴더를 함께 지운다(DeleteSelectedFolders).
 	 * 우클릭 메뉴의 Create Prefab...은 저장 폴더 나무와 이름 칸이 있는 창을 열고, Create를 누르면 요청만 남긴다(TakeCreatePrefabRequest).
+	 * 인스턴스 루트의 우클릭 메뉴에서 프리팹에 적용을 고르면 요청만 남긴다(TakeApplyPrefabRequest).
 	 * 노드를 끌어 다른 노드나 목록 아래 빈 곳에 놓으면 요청만 남기고, 목록 순회가 끝난 뒤 이 함수 안에서 부모를 바꾼다.
 	 * 선택이 바뀐 뒤 창이 처음 그려질 때 한 번, 선택 객체의 조상 노드를 펼치고 그 줄이 창 밖이면 스크롤한다.
 	 * 루트 객체는 폴더 경로별로 묶어 보여 주며 폴더를 객체보다 먼저 그린다. World의 폴더 목록에 있는 폴더는 객체가 없어도 보인다.
@@ -53,6 +55,9 @@ public:
 
 	/** 남은 Prefab 만들기 요청을 꺼내고 비운다. 없으면 std::nullopt다. */
 	std::optional<HierarchyCreatePrefabRequest> TakeCreatePrefabRequest();
+
+	/** 우클릭 메뉴의 프리팹에 적용으로 남은 인스턴스 루트 ID를 꺼내고 비운다. 없으면 std::nullopt다. */
+	std::optional<ObjectID> TakeApplyPrefabRequest() { return std::exchange(applyPrefabRequest, std::nullopt); }
 
 	/** Create Prefab 창을 열 때 처음 고를 저장소 기준 폴더다. Game/Content 아래가 아니면 Game/Content/Prefabs를 고른다. */
 	void SetDefaultPrefabFolder(std::string_view folder) { defaultPrefabFolder = folder; }
@@ -207,6 +212,8 @@ private:
 	// 이름 창에서 편집 중인 UTF-8 파일 이름이다. 확장자는 붙이지 않는다.
 	std::string prefabNameBuffer;
 	std::optional<HierarchyCreatePrefabRequest> createPrefabRequest;
+	// 원본에 적용할 인스턴스 루트다. World를 통째로 바꾸므로 호출자가 다음 갱신에서 처리한다.
+	std::optional<ObjectID> applyPrefabRequest;
 	// 호출자가 알려 준 처음 고를 폴더다. 창을 열 때 createPrefabFolder로 옮긴다.
 	std::string defaultPrefabFolder;
 	// 창에서 고른 저장소 기준 저장 폴더다. 창이 열려 있는 동안 유지한다.

@@ -479,6 +479,7 @@ void EditorApplication::OnUpdate(const InputState& input, float deltaTime)
 	ProcessLevelOpenRequest();
 	ProcessReimportRequest();
 	ProcessCreatePrefabRequest();
+	ProcessApplyPrefabRequest();
 
 	// Play World의 갱신은 엔진이 OnUpdate 뒤에 한다. 일시정지는 세션이 칸을 멈춰서 한다.
 
@@ -869,6 +870,33 @@ void EditorApplication::ProcessCreatePrefabRequest()
 	{
 		Log::Write(LogLevel::Warning, "Editor", "Could not refresh the content browser: " + refreshError.message());
 	}
+}
+
+void EditorApplication::ProcessApplyPrefabRequest()
+{
+	// 두 패널의 요청을 매 프레임 모두 꺼내 다음 프레임에 남지 않게 한다. 한 프레임에 두 곳을 함께 누를 수 없으므로 있는 쪽 하나만 처리한다.
+	const std::optional<ObjectID> hierarchyRequest = hierarchyPanel.TakeApplyPrefabRequest();
+	const std::optional<ObjectID> inspectorRequest = inspectorPanel.TakeApplyPrefabRequest();
+	const std::optional<ObjectID> rootID = hierarchyRequest ? hierarchyRequest : inspectorRequest;
+	if (!rootID) { return; }
+
+	// 세션도 거절하지만, 원인을 알 수 있도록 먼저 안내한다. 요청은 꺼냈으므로 Stop 뒤에 다시 실행되지 않는다.
+	if (worldSession->GetPlayState() != EditorPlayState::Editing)
+	{
+		Log::Write(LogLevel::Warning, "Editor", "Stop play before applying a prefab");
+		return;
+	}
+
+	// 자세한 실패 이유는 ApplyPrefab이 부르는 함수들이 로그로 남긴다.
+	if (!worldSession->ApplyPrefab(*rootID, selection))
+	{
+		Log::Write(LogLevel::Error, "Editor", "Could not apply the prefab instance");
+		return;
+	}
+
+	// 복사본이 옛 원본의 값을 쥐고 있어, 붙여넣으면 옛 내용이 다시 들어온다.
+	inspectorPanel.ClearCopiedComponent();
+	Log::Write(LogLevel::Info, "Editor", "Applied the prefab instance to its prefab");
 }
 
 void EditorApplication::ProcessReimportRequest()

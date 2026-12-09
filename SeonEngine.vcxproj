@@ -223,6 +223,7 @@
     <ClInclude Include="Editor\Source\EditorApplication.h" />
     <ClInclude Include="Editor\Source\EditorAssetDragDrop.h" />
     <ClInclude Include="Editor\Source\EditorAssetPicker.h" />
+    <ClInclude Include="Editor\Source\EditorPrefabApply.h" />
     <ClInclude Include="Editor\Source\FieldEditor.h" />
     <ClInclude Include="Editor\Source\UnsavedChangesDialog.h" />
     <ClInclude Include="Editor\Source\EditorUndoHistory.h" />

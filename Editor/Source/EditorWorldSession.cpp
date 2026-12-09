@@ -1,6 +1,7 @@
 #include "EditorWorldSession.h"
 
 #include "AssetManager.h"
+#include "Core/FileHelper.h"
 #include "Core/Log.h"
 #include "EditorSelection.h"
 #include "GameObject.h"
@@ -13,6 +14,7 @@
 #include "World.h"
 #include "WorldContext.h"
 
+#include <cstddef>
 #include <format>
 #include <memory>
 #include <optional>
@@ -391,6 +393,79 @@ bool EditorWorldSession::ReimportAssetFile(std::string_view assetPath, EditorSel
 	editContext.SetWorld(std::move(newWorld));
 
 	// 4) 옛 에셋 객체를 쥔 기록을 비운다. 편집 번호는 그대로라 저장할 변경이 있는지는 바뀌지 않는다.
+	copiedGameObjects.reset();
+	ResetUndoHistory();
+	return true;
+}
+
+bool EditorWorldSession::ApplyPrefab(const ObjectID& rootID, EditorSelection& selection)
+{
+	// Play World는 Edit World의 복사본이라, Play 중에 Edit World를 바꾸면 둘이 어긋난다.
+	if (playState != EditorPlayState::Editing) { return false; }
+
+	AssetManager& assets = AssetManager::Get();
+
+	// 1) 새 Prefab 내용과 맵의 저장 형식을 메모리에서 만든다. 다른 인스턴스는 옛 원본과 비교해야 하므로 캐시를 버리기 전에 접는다.
+	//    실패 이유는 각 함수가 로그로 남기며, 여기서 실패하면 파일과 캐시는 그대로다.
+	std::optional<SceneSnapshot> snapshot = CaptureWorld(*editContext.GetWorld());
+	if (!snapshot.has_value()) { return false; }
+	const std::optional<Prefab> prefab = ApplyPrefabInstance(*snapshot, rootID, assets);
+	if (!prefab.has_value()) { return false; }
+	const std::string context = std::format("Apply prefab {}", prefab->path);
+	rapidjson::Document document;
+	if (!WriteLevelDocument(*snapshot, assets, document, context)) { return false; }
+	std::filesystem::path absolutePath;
+	if (!Paths::GetAbsolutePath(prefab->path, absolutePath))
+	{
+		Log::Write(LogLevel::Error, "Editor", context + ": could not resolve the prefab path");
+		return false;
+	}
+
+	// 2) 파일을 덮어쓰고 그 파일과 거기 기대는 캐시를 버린다.
+	//    다시 읽기가 실패하면 되돌리도록 옛 파일 내용을 먼저 읽어 둔다. 읽지 못하면 되돌릴 수 없으므로 쓰지 않는다.
+	std::vector<std::byte> previousBytes;
+	if (!FileHelper::ReadAllBytes(absolutePath, previousBytes))
+	{
+		Log::Write(LogLevel::Error, "Editor", context + ": could not read the current prefab file");
+		return false;
+	}
+	if (!SavePrefabFile(absolutePath, *prefab, assets)) { return false; }
+
+	// 여기부터 실패하면 옛 파일 내용을 다시 쓰고 캐시를 버려, 파일을 Apply 전으로 되돌린다.
+	// World는 성공한 뒤에만 바꾸므로 그대로다. 실패 이유는 각 함수가 먼저 로그로 남긴다.
+	const auto restorePreviousFile = [&]()
+	{
+		if (!FileHelper::WriteAllBytes(absolutePath, previousBytes))
+		{
+			Log::Write(LogLevel::Error, "Editor", context + ": could not restore the previous prefab file, reopen the map");
+			return false;
+		}
+		assets.UnloadAssetFile(prefab->path);
+		Log::Write(LogLevel::Warning, "Editor", context + ": restored the previous prefab file");
+		return false;
+	};
+	if (!assets.UnloadAssetFile(prefab->path))
+	{
+		Log::Write(LogLevel::Error, "Editor", context + ": could not resolve the asset path");
+		return restorePreviousFile();
+	}
+
+	// 3) 맵을 열 때와 같은 길로 다시 읽는다. 모든 인스턴스가 새 원본으로 펼쳐진다.
+	std::optional<SceneSnapshot> reloaded = ReadLevelDocument(document, assets, context);
+	if (!reloaded.has_value()) { return restorePreviousFile(); }
+	if (!ExpandPrefabInstances(reloaded->objects, nullptr, assets, context)) { return restorePreviousFile(); }
+	std::unique_ptr<World> newWorld = std::make_unique<World>();
+	if (!RestoreWorld(*reloaded, *newWorld)) { return restorePreviousFile(); }
+
+	const SelectionRecord selectionRecord = RecordSelection(selection);
+	if (!selection.SetWorld(newWorld.get())) { return restorePreviousFile(); }
+	RestoreSelection(selection, *newWorld, selectionRecord);
+	// 기존 World의 정리(조명 슬롯 비우기)는 SetWorld가 한다.
+	editContext.SetWorld(std::move(newWorld));
+
+	// 4) 이 인스턴스의 차이가 원본으로 옮겨져 맵의 저장 내용이 달라졌으므로 저장할 변경이다.
+	//    새 번호를 먼저 받아야 Undo 기록의 첫 상태가 이 번호로 남는다. 옛 번호로 남으면 Undo가 저장 상태로 잘못 되돌아갈 수 있다.
+	editVersion = ++lastIssuedVersion;
 	copiedGameObjects.reset();
 	ResetUndoHistory();
 	return true;

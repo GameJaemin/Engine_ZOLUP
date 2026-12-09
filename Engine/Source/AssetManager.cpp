@@ -896,9 +896,9 @@ std::shared_ptr<const Prefab> AssetManager::LoadPrefab(std::string_view relative
 	}
 
 	// glTF는 그 모델을 그대로 Prefab으로 만들고, 그 밖의 파일은 Prefab 파일로 읽는다.
-	// 캐시 키는 소문자로 바뀐 경로라 확장자 대소문자와 상관없이 비교된다.
+	// Apply가 같은 규칙으로 모델 원본에 쓰기를 거절하도록 IsModelPrefabPath 하나로 판단한다.
 	std::optional<Prefab> objects;
-	if (cacheKey.ends_with(".gltf"))
+	if (IsModelPrefabPath(cacheKey))
 	{
 		const std::shared_ptr<const Model> model = LoadModel(relativePath);
 		if (model != nullptr)

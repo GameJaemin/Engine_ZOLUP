@@ -17,6 +17,7 @@
 #include "Core/Math/Vector3.h"
 #include "DataHub_Resource.h"
 #include "EditorAssetPicker.h"
+#include "EditorPrefabApply.h"
 #include "EditorSelection.h"
 #include "FieldEditor.h"
 #include "EnvironmentBake.h"
@@ -496,6 +497,8 @@ void InspectorPanel::Draw(EditorSelection& selection)
 	ImGui::SameLine();
 	ImGui::TextUnformatted(parent != nullptr ? parent->GetName().c_str() : "없음");
 
+	DrawPrefabRow(*selected);
+
 	ImGui::SeparatorText("Components");
 
 	for (const std::unique_ptr<Component>& component : selected->GetComponents())
@@ -565,6 +568,30 @@ bool InspectorPanel::ApplyPendingComponentChange(World& world)
 		return false;
 	}
 	return true;
+}
+
+void InspectorPanel::DrawPrefabRow(const GameObject& selected)
+{
+	const PrefabInstanceComponent* marker = selected.GetComponent<PrefabInstanceComponent>();
+	if (marker == nullptr) { return; }
+
+	// 긴 경로가 버튼을 창 밖으로 밀지 않게 파일 이름만 보이고, 전체 경로는 툴팁으로 알린다.
+	const std::string& prefabPath = marker->GetPrefabPath();
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextUnformatted("프리팹");
+	ImGui::SameLine();
+	const size_t slash = prefabPath.find_last_of("/\\");
+	const std::string_view fileName = slash == std::string::npos ? std::string_view(prefabPath) : std::string_view(prefabPath).substr(slash + 1);
+	ImGui::TextUnformatted(fileName.data(), fileName.data() + fileName.size());
+	ImGui::SetItemTooltip("%s", prefabPath.c_str());
+	ImGui::SameLine();
+
+	// 적용은 World를 통째로 바꾸므로 요청만 남긴다. 막는 조건과 문구는 Hierarchy 메뉴와 같다.
+	const char* blockReason = GetPrefabApplyBlockReason(selected, AssetManager::Get());
+	ImGui::BeginDisabled(blockReason != nullptr);
+	if (ImGui::Button("적용")) { applyPrefabRequest = selected.GetObjectID(); }
+	ImGui::EndDisabled();
+	ImGui::SetItemTooltip("%s", blockReason != nullptr ? blockReason : PrefabApplyTooltip);
 }
 
 void InspectorPanel::DrawComponentContextMenu(const GameObject& selected, const TypeInfo<Component>* typeInfo, Component& component)

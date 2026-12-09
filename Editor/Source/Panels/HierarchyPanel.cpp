@@ -8,6 +8,7 @@
 #include "Core/Log.h"
 #include "Core/Math/Transform.h"
 #include "EditorAssetDragDrop.h"
+#include "EditorPrefabApply.h"
 #include "EditorSelection.h"
 #include "EditorVisibility.h"
 #include "GameObject.h"
@@ -1065,21 +1066,27 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 		// 객체 목록만 순회 중이고 컴포넌트 목록은 순회하지 않으므로 여기서 표시를 떼도 된다. 실패 이유는 UnpackPrefabInstance가 로그로 남긴다.
 		if (isInstanceRoot)
 		{
-			constexpr const char* InsideTooltip = "다른 프리팹 인스턴스 안에 있습니다. 바깥쪽 프리팹 연결부터 해제하세요.";
 			const bool canUnpack = !isInsideInstance;
 			ImGui::Separator();
+			// 적용은 World를 통째로 바꾸므로 요청만 남긴다. 막는 조건은 Inspector의 적용 버튼과 같다.
+			const char* applyBlockReason = GetPrefabApplyBlockReason(gameObject, AssetManager::Get());
+			if (ImGui::MenuItem("프리팹에 적용", nullptr, false, applyBlockReason == nullptr))
+			{
+				applyPrefabRequest = gameObject.GetObjectID();
+			}
+			ImGui::SetItemTooltip("%s", applyBlockReason != nullptr ? applyBlockReason : PrefabApplyTooltip);
 			if (ImGui::MenuItem("프리팹 연결 해제", nullptr, false, canUnpack))
 			{
 				const bool unpacked = UnpackPrefabInstance(gameObject, PrefabUnpackMode::OneLevel, AssetManager::Get());
 				if (unpacked) { didModifyWorld = true; }
 			}
-			if (!canUnpack) { ImGui::SetItemTooltip("%s", InsideTooltip); }
+			if (!canUnpack) { ImGui::SetItemTooltip("%s", PrefabInsideInstanceTooltip); }
 			if (ImGui::MenuItem("프리팹 연결 모두 해제", nullptr, false, canUnpack))
 			{
 				const bool unpacked = UnpackPrefabInstance(gameObject, PrefabUnpackMode::Completely, AssetManager::Get());
 				if (unpacked) { didModifyWorld = true; }
 			}
-			if (!canUnpack) { ImGui::SetItemTooltip("%s", InsideTooltip); }
+			if (!canUnpack) { ImGui::SetItemTooltip("%s", PrefabInsideInstanceTooltip); }
 		}
 		ImGui::EndPopup();
 	}
