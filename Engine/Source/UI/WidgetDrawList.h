@@ -4,9 +4,17 @@
 #include "Core/Math/Vector3.h"
 
 #include <memory>
+#include <variant>
 #include <vector>
 
+class FontAtlasPage;
 class Texture2D;
+
+/**
+ * 요소가 쓰는 텍스처다. 빈 shared_ptr 또는 nullptr이면 텍스처 없이 color만으로 채운다.
+ * FontAtlasPage는 비소유이며 GlyphCache가 장을 지우지 않으므로 엔진이 끝날 때까지 유효하다.
+ */
+using WidgetTextureSource = std::variant<std::shared_ptr<const Texture2D>, const FontAtlasPage*>;
 
 /** 화면에 그릴 사각형 하나다. */
 struct WidgetDrawElement
@@ -17,8 +25,11 @@ struct WidgetDrawElement
 	// 픽셀 크기다.
 	Vector2 size;
 
-	// nullptr이면 color만으로 채운다.
-	std::shared_ptr<const Texture2D> texture;
+	// 텍스처 안에서 쓸 영역의 왼쪽 위와 크기다. 0에서 1 사이 UV이며 기본은 텍스처 전체다.
+	Vector2 uvPosition = { 0.0f, 0.0f };
+	Vector2 uvSize = { 1.0f, 1.0f };
+
+	WidgetTextureSource texture;
 
 	// 텍스처에 곱하는 색이다. 선형 색 공간의 값이다.
 	Vector3 color = { 1.0f, 1.0f, 1.0f };

@@ -2,10 +2,12 @@
 
 #include "AssetManager.h"
 #include "AssetReference.h"
+#include "Audio/AudioClip.h"
 #include "Core/Log.h"
 #include "Mesh/StaticMesh.h"
 #include "Paths.h"
 #include "Renderer/Material.h"
+#include "Renderer/ParticleEffect.h"
 #include "Texture/Texture2D.h"
 #include "Texture/TextureCube.h"
 
@@ -42,8 +44,8 @@ namespace
 
 	// ImGui 팝업은 한 번에 하나만 열리므로 상태도 하나만 둔다. 팝업을 열 때 다시 채운다.
 	std::vector<ModelFileEntry> modelFiles;
-	// 큐브 팝업에 보여 줄 .hdr 파일 경로다. 팝업을 열 때 다시 채운다.
-	std::vector<std::string> cubeFiles;
+	// PickAssetFile 팝업에 보여 줄 파일 경로다. 팝업을 열 때 다시 채운다.
+	std::vector<std::string> assetFiles;
 	// 재질 팝업에 보여 줄 .material.json 파일 경로다. 팝업을 열 때 다시 채운다.
 	std::vector<std::string> materialFiles;
 	// 텍스처 팝업에 보여 줄 .png 파일 경로다. 팝업을 열 때 다시 채운다.
@@ -154,15 +156,18 @@ namespace
 		return changed;
 	}
 
-	/** 큐브 칸을 버튼으로 그리고, 팝업에서 .hdr 파일을 고르면 불러와 edited를 바꾸고 true를 반환한다. */
-	bool PickTextureCube(AssetReference& edited)
+	/**
+	 * 에셋 칸을 버튼으로 그리고, 팝업에서 extension 파일을 고르면 load로 불러와 edited를 바꾸고 true를 반환한다.
+	 * load가 빈 참조를 돌려주면(실패 이유는 로더가 로그로 남김) 바꾸지 않는다.
+	 */
+	bool PickAssetFile(AssetReference& edited, std::string_view extension, AssetReference (*load)(const std::string& path))
 	{
 		const std::shared_ptr<const Asset>& current = edited.GetAsset();
 		const std::string label = current == nullptr ? std::string("없음") : std::format("{} ({})", current->GetName(), current->GetPath());
 
 		if (ImGui::Button(label.c_str(), ImVec2(-FLT_MIN, 0.0f)))
 		{
-			cubeFiles = FindContentFiles(".hdr");
+			assetFiles = FindContentFiles(extension);
 			ImGui::OpenPopup(PopupID);
 		}
 
@@ -173,20 +178,20 @@ namespace
 		bool changed = false;
 		if (ImGui::Selectable("없음", current == nullptr))
 		{
-			edited = AssetReference(std::shared_ptr<const TextureCube>());
+			edited = AssetReference(edited.GetType());
 			changed = true;
 		}
 
-		for (const std::string& path : cubeFiles)
+		for (const std::string& path : assetFiles)
 		{
 			// 이미 지정된 파일을 다시 누르면 바꾸지 않는다.
 			const bool isCurrent = current != nullptr && current->GetPath() == path;
 			if (!ImGui::Selectable(path.c_str(), isCurrent) || isCurrent) { continue; }
 
-			// 고른 파일만 불러온다. 큰 .hdr은 큐브로 바꾸는 동안 에디터가 잠깐 멈춘다. 실패 이유는 로더가 로그로 남긴다.
-			std::shared_ptr<const TextureCube> cube = AssetManager::Get().LoadTextureCube(path);
-			if (cube == nullptr) { continue; }
-			edited = AssetReference(std::move(cube));
+			// 고른 파일만 불러온다.
+			AssetReference loaded = load(path);
+			if (loaded.GetAsset() == nullptr) { continue; }
+			edited = std::move(loaded);
 			changed = true;
 		}
 
@@ -297,7 +302,10 @@ namespace
 bool PickAsset(AssetReference& edited)
 {
 	if (edited.GetType() == typeid(StaticMesh)) { return PickStaticMesh(edited); }
-	if (edited.GetType() == typeid(TextureCube)) { return PickTextureCube(edited); }
+	// 큰 .hdr은 큐브로 바꾸는 동안 에디터가 잠깐 멈춘다.
+	if (edited.GetType() == typeid(TextureCube)) { return PickAssetFile(edited, ".hdr", [](const std::string& path) { return AssetReference(AssetManager::Get().LoadTextureCube(path)); }); }
+	if (edited.GetType() == typeid(AudioClip)) { return PickAssetFile(edited, ".wav", [](const std::string& path) { return AssetReference(AssetManager::Get().LoadAudioClip(path)); }); }
+	if (edited.GetType() == typeid(ParticleEffect)) { return PickAssetFile(edited, ".particle.json", [](const std::string& path) { return AssetReference(AssetManager::Get().LoadParticleEffect(path)); }); }
 	if (edited.GetType() == typeid(Material)) { return PickMaterial(edited); }
 
 	// 아직 고르는 창이 없는 타입은 지정 여부만 읽기 전용으로 보여 준다.
@@ -339,7 +347,7 @@ bool PickBaseMaterial(std::string_view currentPath, std::optional<std::string>& 
 	return chosen;
 }
 
-bool PickTextureFile(const Texture2D* current, std::optional<std::string>& outPath)
+bool PickTextureFile(const Texture2D* current, const char* noneLabel, std::optional<std::string>& outPath)
 {
 	// glTF ORM과 발광처럼 불러올 때 합쳐 만든 텍스처는 파일 경로가 없다.
 	const std::string label = current == nullptr ? std::string("없음") : current->GetPath().empty() ? std::string("(합성 텍스처)") : current->GetPath();
@@ -355,7 +363,7 @@ bool PickTextureFile(const Texture2D* current, std::optional<std::string>& outPa
 	if (!ImGui::BeginPopup(PopupID)) { return false; }
 
 	bool chosen = false;
-	if (ImGui::Selectable("base 값 사용"))
+	if (ImGui::Selectable(noneLabel))
 	{
 		outPath.reset();
 		chosen = true;

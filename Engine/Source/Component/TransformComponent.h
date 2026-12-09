@@ -56,6 +56,9 @@ public:
 	 */
 	Vector3 GetForwardVector() const;
 
+	/** GetForwardVector와 같은 방식으로 로컬 +Y를 돌려 위쪽 방향을 구한다. */
+	Vector3 GetUpVector() const;
+
 	/** 부모 기준 축별 배율의 복사본을 반환한다. */
 	Vector3 GetScale() const;
 

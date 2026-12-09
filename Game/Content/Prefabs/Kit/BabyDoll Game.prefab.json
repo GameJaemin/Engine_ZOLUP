@@ -1,30 +1,6 @@
 {
 	"rootObject": "17a3fc5b-05d3-4ea2-958d-c9ef5a24ea9d",
 	"objects": [{
-			"id": "61775c0c-4f88-420d-b839-5251aad134fe",
-			"name": "Map ambient lighting",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "GameRigComponent",
-					"fields": {
-						"role": "ambient"
-					}
-				}, {
-					"type": "SkyLightComponent",
-					"fields": {
-						"sourceType": 1,
-						"color": [1.0, 1.0, 1.0],
-						"intensity": 0.18,
-						"enabled": true
-					}
-				}]
-		}, {
 			"id": "be2dcc28-3e76-4b41-9e8a-2b05fb4c9918",
 			"name": "SCISSORMAN",
 			"children": ["670073a1-3728-4a26-9e8f-034efc3ae4aa", "f3690a05-e768-4090-a315-38b76f583c75"],
@@ -1720,7 +1696,7 @@
 					"fields": {
 						"role": "soundRing"
 					}
-				}]
+				}, {"type":"SoundRingAppearanceComponent","fields":{"color":[0.10,0.65,0.72],"opacity":0.3}}]
 		}, {
 			"id": "e1db6bd5-4c2d-4918-a5df-7b86b212eac3",
 			"name": "GameObject",
@@ -1735,7 +1711,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/Geometry/Ring.gltf|#0"
+							"path": "Game/Content/BabyDoll/Geometry/SoundRingSurface.gltf|#0"
 						},
 						"material": {
 							"path": "Game/Content/BabyDoll/Materials/SoundRing.material.json"
@@ -1761,7 +1737,7 @@
 		}, {
 			"id": "17a3fc5b-05d3-4ea2-958d-c9ef5a24ea9d",
 			"name": "BabyDoll Game",
-			"children": ["5536bee7-1fb6-47cb-bcbd-d46b7764b608", "61775c0c-4f88-420d-b839-5251aad134fe", "be2dcc28-3e76-4b41-9e8a-2b05fb4c9918", "d28394e4-3bcf-4160-b586-d17b5a8e2a5a", "b900f3bc-0aac-49e5-95b0-9133f863df7d", "5c6a8246-9551-4a9a-b7e5-fa91045817df", "fad75574-c56a-49fe-9140-7aa3dadbbf00", "3da98c1e-b151-4319-8e48-d216ffcd60c9", "e9879285-3c08-4296-bfe0-1e8a1691bede"],
+			"children": ["5536bee7-1fb6-47cb-bcbd-d46b7764b608", "be2dcc28-3e76-4b41-9e8a-2b05fb4c9918", "d28394e4-3bcf-4160-b586-d17b5a8e2a5a", "b900f3bc-0aac-49e5-95b0-9133f863df7d", "5c6a8246-9551-4a9a-b7e5-fa91045817df", "fad75574-c56a-49fe-9140-7aa3dadbbf00", "3da98c1e-b151-4319-8e48-d216ffcd60c9", "e9879285-3c08-4296-bfe0-1e8a1691bede"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -1772,14 +1748,14 @@
 				}, {
 					"type": "GameRulesComponent",
 					"fields": {
-						"runSpeed": 400.0,
+						"runSpeed": 680.0,
 						"minimumWalkSpeed": 200.0,
-						"patrol1": 80.0,
-						"chase1": 160.0,
-						"investigate1": 160.0,
-						"patrol2": 160.0,
-						"chase2": 320.0,
-						"investigate2": 320.0,
+						"patrol1": 170.0,
+						"chase1": 400.0,
+						"investigate1": 600.0,
+						"patrol2": 170.0,
+						"chase2": 400.0,
+						"investigate2": 600.0,
 						"monsterRadius": 28.0,
 						"playerRadius": 28.0,
 						"navigationCell": 10.0,
@@ -1789,18 +1765,19 @@
 						"monsterBeltSpeed": 300.0,
 						"beltAlarmInterval": 1.15,
 						"shutterBreakSeconds": 3.2,
-						"knockCount": 10.0,
-						"knockInterval": 1.0,
+						"normalDoorBreakCount": 2.0,
+						"reinforcedDoorBreakCount": 10.0,
+						"doorKnockInterval": 1.0,
+						"doorOpenTimePatrol": 1.5,
+						
 						"assistDeaths": 5.0,
 						"cameraDistance": 240.0,
 						"cameraShoulder": 5.0,
 						"runningCameraDistance": 280.0,
 						"radioApproachSpeed": 400.0,
 						"spaceScale1": 1.35,
-						"readableAmbient": 0.18,
-						"readableFill": 0.1,
 						"interactionFacingAngle": 45.0,
-						"catchDistance2": 70.0,
+						"catchDistance2": 130.0,
 						"generatorShutterBreakSeconds": 3.2,
 						"radioCrackleSeconds": 3.2,
 						"lureInvestigateSeconds": 10.0,
@@ -1842,7 +1819,7 @@
 						"listenTime": 1.3,
 						"lookTime": 2.2,
 						"patrolWait": 2.2,
-						"hideExitTime": 1.1,
+						"hideExitTime": 1.0,
 						"wrongSoundRadius": 4500.0,
 						"chaseStartDistance": 1000.0,
 						"mouseSensitivity": 0.13,

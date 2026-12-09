@@ -51,7 +51,7 @@ void AnimationComponent::SetModel(std::shared_ptr<const Model> newModel)
 
 	// 원래 자세는 모델 배치표의 부모 기준 값이다.
 	restPose.clear();
-	if (model != nullptr)
+	if (IsAssetUsable(model))
 	{
 		restPose.reserve(model->sceneNodes.size());
 		for (const GLTFSceneNode& sceneNode : model->sceneNodes) { restPose.push_back(sceneNode.localTransform); }
@@ -93,7 +93,7 @@ bool AnimationComponent::Play(std::shared_ptr<const AnimationClip> newClip, bool
 	// 트랙의 노드 번호는 그 클립을 가진 모델의 번호라, 같은 모델의 클립만 받는다.
 	if (newClip != nullptr)
 	{
-		const bool isModelClip = model != nullptr && std::ranges::find(model->animations, newClip) != model->animations.end();
+		const bool isModelClip = IsAssetUsable(model) && std::ranges::find(model->animations, newClip) != model->animations.end();
 		if (!isModelClip) { return false; }
 	}
 

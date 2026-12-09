@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Audio/SoundGroupID.h"
 #include "Input/InputDispatcher.h"
 #include "Input/InputState.h"
 #include "ObjectID.h"
@@ -16,6 +17,7 @@
 #include <unordered_map>
 #include <vector>
 
+class AudioListenerComponent;
 class AudioSystem;
 class CameraComponent;
 class Component;
@@ -90,14 +92,23 @@ private:
 
 	// 오디오
 public:
-	/** 이 월드의 컴포넌트가 쓸 AudioSystem을 지정한다. 비소유이며 nullptr는 해제다. 대상은 월드보다 오래 살아 있어야 한다. 재생 중인 컴포넌트가 있을 때는 바꾸지 않는다. */
-	void SetAudioSystem(AudioSystem* newAudioSystem) { audioSystem = newAudioSystem; }
+	/**
+	 * 이 월드의 컴포넌트가 쓸 AudioSystem을 지정하고 이 월드의 소리 묶음을 새로 받는다. 비소유이며 nullptr는 해제다.
+	 * 이전 AudioSystem의 묶음 재생은 모두 정리된다. 대상은 월드보다 오래 살아야 한다. BeginPlay 전에 부른다. 엔진 칸에 넣은 World는 엔진이 연결한다.
+	 */
+	void SetAudioSystem(AudioSystem* newAudioSystem);
 
 	/** 지정한 AudioSystem을 빌려준다. 지정하지 않았으면 nullptr이다. */
 	AudioSystem* GetAudioSystem() { return audioSystem; }
+	const AudioSystem* GetAudioSystem() const { return audioSystem; }
+
+	/** 이 월드의 소리 묶음이다. 컴포넌트는 이 묶음으로 재생한다. AudioSystem이 없으면 묶음 없음이다. */
+	SoundGroupID GetSoundGroup() const { return soundGroup; }
 
 private:
 	AudioSystem* audioSystem = nullptr;
+	// audioSystem에서 받은 이 월드의 묶음이다. 월드가 파괴되거나 AudioSystem이 바뀔 때 돌려준다.
+	SoundGroupID soundGroup;
 
 	// 카메라
 public:
@@ -117,6 +128,21 @@ public:
 private:
 	// 비소유. gameObjects보다 먼저 선언해 더 늦게 파괴한다. 소멸하는 CameraComponent가 지정을 해제할 수 있게 하기 위해서다.
 	CameraComponent* activeCamera = nullptr;
+
+	// 청취자
+public:
+	/** 플레이를 시작한 청취자를 등록한다. AudioListenerComponent가 BeginPlay에서 부른다. 이미 있으면 무시한다. */
+	void RegisterAudioListener(AudioListenerComponent* listener);
+
+	/** 등록을 해제한다. AudioListenerComponent가 EndPlay에서 부른다. 없으면 무시한다. */
+	void UnregisterAudioListener(AudioListenerComponent* listener);
+
+	/** 등록 순서대로 소속 객체가 켜진 첫 청취자를 빌려준다. 없으면 nullptr이다. */
+	const AudioListenerComponent* FindAudioListener() const;
+
+private:
+	// 비소유. 플레이 중인 청취자를 등록 순서대로 둔다. 여러 개면 FindAudioListener는 켜진 첫 번째를 쓴다.
+	std::vector<AudioListenerComponent*> audioListeners;
 
 	// Hierarchy 폴더
 public:
@@ -273,7 +299,7 @@ private:
 	/**
 	 * 활성 값이나 부모가 바뀐 gameObject를 알린다. GameObject::SetActive와 SetParent만 부른다.
 	 * 플레이 중이면 gameObject와 자손 중 지금 켜졌고 아직 BeginPlay를 받지 않은 객체에 부모부터 BeginPlay를 넘긴다.
-	 * 플레이 중에 꺼졌으면 gameObject와 자손의 AudioComponent 재생을 모두 멈춘다.
+	 * 플레이 중에 꺼졌으면 gameObject와 자손의 AudioComponent 재생을 멈춘다.
 	 */
 	void NotifyActiveChanged(GameObject& gameObject);
 

@@ -1,5 +1,7 @@
 # 프리팹 안내
 
+신규 콘텐츠 프로그래머는 [전체 116개 프리팹 목록과 사용법](../../../Docs/ContentPrefabCatalog.md), [콘텐츠 개발 인수인계](../../../Docs/ContentProgrammerHandoff.md)를 함께 확인한다.
+
 에디터 Content Browser의 `Prefabs` 폴더 구성이다. 맵에 놓인 오브젝트는 거의 모두 아래 프리팹의 인스턴스다.
 프리팹을 고치면 그 프리팹을 쓰는 모든 인스턴스에 반영된다. 단, 인스턴스에서 따로 바꾼 값(오버라이드)은 인스턴스 값이 이긴다.
 
@@ -67,6 +69,32 @@
 | Trigger | TriggerContent | 밟으면 실행되는 단계 |
 | Player Start / Enemy Start / Patrol Route | 시작 위치, 순찰 경로 | |
 | Ambient Sound / Sound Loop | 소리 | |
+| Lamp | PointLight + ProximityLight | 스티치가 오면 깜빡이다 꺼지는 조명. 아래 "스티치 근처 소등" |
+
+## 스티치 근처 소등 (ProximityLightComponent)
+
+조명 오브젝트에 `ProximityLightComponent`가 붙어 있으면 스티치가 가까이 올 때 `Flicker Time`초 깜빡이다 꺼지고, 멀어지면 다시 켜진다. 컴포넌트가 없는 조명은 반응하지 않는다(분위기용 보조광은 그대로 둔다).
+
+- 놓는 법: `Kit/Lamp`를 놓고 `Art lamp (replaceable)` 메시만 바꾼다. 아트가 이미 넣은 조명이면 그 조명 오브젝트에 Add Component로 `ProximityLightComponent`만 붙인다. 프리팹 인스턴스가 아니어도 된다.
+- Point Light, Spot Light 모두 된다. 컴포넌트는 Light와 같은 오브젝트에 붙인다.
+- **Dark By**
+  - `Radius`: 조명에서 `Dark Radius (cm)` 안, 같은 층에 스티치가 있으면 꺼진다. 벽 너머 옆방도 반경 안이면 꺼진다.
+  - `Room`: 조명과 스티치가 같은 방 영역(Room Area)에 있으면 꺼진다. 방 크기와 상관없이 그 방 조명만 꺼진다. 조명이 어느 방에도 들어 있지 않으면 Radius로 판단한다.
+  - 방은 Play 시작 때 조명 위치로 정한다: 바닥(방 영역 루트 높이)에서 위로 600cm 안, 가로·세로가 방 영역 안. 방이 겹치면 더 작은 방.
+- **Switch Art Mesh**: 켜 두면 조명 오브젝트와 그 자식의 메시, 그리고 바로 위 부모 오브젝트 자신의 메시가 꺼질 때 `Art Off Material`로 바뀌고 켜질 때 아트 원래 재질로 돌아온다. 램프 메시 아래에 조명을 붙여도 된다. 비우면 `LampOff` 재질을 쓴다.
+- `Base Intensity`가 켜진 밝기다(Light의 Intensity가 아니라 이 값을 쓴다).
+- Play 로그 `[Lamps]`에 반응하는 조명 수, 방 기준 조명 수, 방 영역 수가 찍힌다.
+
+## 소리 표시 (씬뷰)
+
+소리 줄(`ObjectSoundEventComponent`)이나 Ambient Sound(`SoundEmitterContentComponent`)가 붙은 오브젝트는 씬뷰에 스피커 아이콘이 뜬다. 아이콘을 클릭하면 그 소리 오브젝트가 선택된다.
+
+- **빨간 원**: 스티치가 듣는 반경. 소리 줄의 `스티치가 듣는 반경 (cm)`. 스티치 반응이 Ignore이거나 `반경 무시`면 없다.
+- **파란 원**: 플레이어에게 들리는 거리. 효과음 ID의 `Config/AudioCues.json` `maxDistanceCm`, Ambient Sound는 `maxDistance`. 2D 소리(방 공기음 등)와 최대 거리가 없는 소리는 없다.
+- 원은 소리 오브젝트 높이의 수평면에 그린다. 값을 바꾸면 바로 따라간다.
+- 원을 끄려면: 소리 오브젝트의 `SoundIconMarkerComponent`에서 `반경 원 표시`를 끈다(오브젝트마다).
+- 아이콘(`SoundIconMarkerComponent`)은 에디터 표시용이다. 소리를 내지 않는다. Kit 소리 프리팹과 Radio에는 들어 있고, 다른 곳에 소리 줄을 붙이면 에디터가 자동으로 붙인다(맵에 저장됨).
+- 원은 화면에 그릴 때만 있고 맵 파일·Undo·Play에는 들어가지 않는다.
 
 ## Common/
 

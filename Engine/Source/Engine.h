@@ -7,6 +7,7 @@
 #include "Physics/CollisionProfile.h"
 #include "Physics/JoltRuntime.h"
 #include "Renderer/WidgetRenderer.h"
+#include "UI/GlyphCache.h"
 #include "WindowsApplication.h"
 
 #include "DataHub_Interface.h"
@@ -119,7 +120,7 @@ private:
 	 */
 	bool Initialize(bool enableGui);
 	int RunFrameLoop(IApplication& application);
-	/** 칸마다 창 입력을 건네고, 처음이면 플레이를 시작한 뒤 한 프레임을 갱신한다. */
+	/** 칸마다 창 입력을 건네고, 처음이면 오디오를 연결해 플레이를 시작한 뒤 한 프레임을 갱신한다. 멈춘 칸의 World는 소리를 멈춘다. */
 	void UpdateWorldContexts(float deltaSeconds);
 	/** 모든 칸의 World에 플레이 끝을 알린다. 앱이 정리되기 전에 호출한다. */
 	void EndPlayWorldContexts();
@@ -133,6 +134,9 @@ private:
 	ImGuiSystem imguiSystem;
 
 	AssetManager assetManager;
+
+	// 게임 UI 글리프 아틀라스다. 렌더러와 무관한 CPU 자원이라 소멸 순서 제약이 없다.
+	GlyphCache glyphCache;
 
 	// 게임 등록 함수가 채널을 정의하므로 등록 전에 만들어져 있어야 한다.
 	CollisionProfile collisionProfile;

@@ -7,8 +7,8 @@
 #include <span>
 #include <utility>
 
-PlayingSound::PlayingSound(std::shared_ptr<const AudioClip> newClip, SoundID newSoundID)
-	: clip(std::move(newClip)), soundID(newSoundID)
+PlayingSound::PlayingSound(std::shared_ptr<const AudioClip> newClip, SoundID newSoundID, SoundGroupID newGroup, std::uint32_t newListenerIndex)
+	: clip(std::move(newClip)), soundID(newSoundID), group(newGroup), listenerIndex(newListenerIndex)
 {
 }
 
@@ -25,15 +25,15 @@ PlayingSound::~PlayingSound()
 	}
 }
 
-bool PlayingSound::Start(ma_engine& engine, const SoundPlayOptions& options)
+bool PlayingSound::Start(ma_engine& engine, const SoundPlayOptions& options, bool startPaused)
 {
 	if (!InitializeSound(engine, MA_SOUND_FLAG_NO_SPATIALIZATION)) { return false; }
 
 	ApplyPlayOptions(options);
-	return ma_sound_start(&sound) == MA_SUCCESS;
+	return startPaused || ma_sound_start(&sound) == MA_SUCCESS;
 }
 
-bool PlayingSound::Start(ma_engine& engine, const Vector3& audioPosition, float minDistanceMeters, float maxDistanceMeters, const SoundPlayOptions& options)
+bool PlayingSound::Start(ma_engine& engine, const Vector3& audioPosition, float minDistanceMeters, float maxDistanceMeters, const SoundPlayOptions& options, bool startPaused)
 {
 	if (!InitializeSound(engine, 0)) { return false; }
 
@@ -46,7 +46,15 @@ bool PlayingSound::Start(ma_engine& engine, const Vector3& audioPosition, float 
 		ma_sound_set_max_distance(&sound, maxDistanceMeters);
 	}
 	ApplyPlayOptions(options);
-	return ma_sound_start(&sound) == MA_SUCCESS;
+	return startPaused || ma_sound_start(&sound) == MA_SUCCESS;
+}
+
+bool PlayingSound::SetPaused(bool isPaused)
+{
+	if (!isSoundInitialized) { return false; }
+
+	// ma_sound_stop은 재생 위치를 그대로 두고, ma_sound_start는 끝에 도달하지 않은 소리를 그 자리에서 잇는다.
+	return (isPaused ? ma_sound_stop(&sound) : ma_sound_start(&sound)) == MA_SUCCESS;
 }
 
 void PlayingSound::ApplyPlayOptions(const SoundPlayOptions& options)
@@ -58,7 +66,7 @@ void PlayingSound::ApplyPlayOptions(const SoundPlayOptions& options)
 
 bool PlayingSound::InitializeSound(ma_engine& engine, ma_uint32 soundFlags)
 {
-	if (!clip || isBufferInitialized) { return false; }
+	if (!IsAssetUsable(clip) || isBufferInitialized) { return false; }
 
 	const std::span<const float> samples = clip->GetSamples();
 	const std::uint32_t channelCount = clip->GetChannelCount();
@@ -75,6 +83,9 @@ bool PlayingSound::InitializeSound(ma_engine& engine, ma_uint32 soundFlags)
 
 	if (ma_sound_init_from_data_source(&engine, &buffer, soundFlags, nullptr, &sound) != MA_SUCCESS) { return false; }
 	isSoundInitialized = true;
+
+	// 가장 가까운 청취자를 고르는 기본 동작 대신 묶음의 청취자로 고정한다. 다른 World의 청취자로 들리지 않게 하기 위해서다.
+	ma_sound_set_pinned_listener_index(&sound, listenerIndex);
 
 	return true;
 }

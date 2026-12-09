@@ -3,6 +3,7 @@
 #include "Component/ColliderComponent.h"
 #include "Component/Component.h"
 #include "Component/ComponentTypeRegistry.h"
+#include "Component/ParticleSystemComponent.h"
 #include "Component/ReflectionCaptureComponent.h"
 #include "Component/SceneCapture2DComponent.h"
 #include "Component/SkyLightComponent.h"
@@ -23,6 +24,7 @@
 #include "Physics/CollisionProfile.h"
 #include "Renderer/Material.h"
 #include "Renderer/MaterialFile.h"
+#include "Renderer/ParticleEffectFile.h"
 #include "Renderer/TextureRenderTarget2D.h"
 #include "Texture/TextureCube.h"
 #include "World.h"
@@ -316,7 +318,7 @@ namespace
 		if (meshComponent == nullptr) { return; }
 
 		const std::shared_ptr<const Material> material = meshComponent->GetMaterial();
-		if (material == nullptr || material->GetPath().empty() || Paths::SplitSubAssetPath(material->GetPath()).has_value())
+		if (!IsAssetUsable(material) || material->GetPath().empty() || Paths::SplitSubAssetPath(material->GetPath()).has_value())
 		{
 			// 좁은 Inspector에서도 문장이 잘리지 않게 칸 폭에서 줄을 바꾼다.
 			ImGui::PushTextWrapPos(0.0f);
@@ -364,7 +366,7 @@ namespace
 				ImGui::AlignTextToFramePadding();
 				ImGui::TextUnformatted(slot.label);
 				ImGui::TableSetColumnIndex(1);
-				if (PickTextureFile(slot.current, chosenPath)) { chosenSlot = &slot; }
+				if (PickTextureFile(slot.current, "base 값 사용", chosenPath)) { chosenSlot = &slot; }
 				ImGui::PopID();
 			}
 			ImGui::EndTable();
@@ -387,13 +389,91 @@ namespace
 	constexpr const char* CollisionResponseNames[] = { "Ignore", "Overlap", "Block" };
 
 	/** 2열 표에 새 줄을 열고 이름 열에 label을 쓴 뒤, 값 열을 남은 폭으로 채울 준비를 한다. */
-	void BeginCollisionRow(const char* label)
+	void BeginFieldRow(const char* label)
 	{
 		ImGui::TableNextRow();
 		ImGui::TableSetColumnIndex(0);
 		ImGui::TextUnformatted(label);
 		ImGui::TableSetColumnIndex(1);
 		ImGui::SetNextItemWidth(-FLT_MIN);
+	}
+
+	/**
+	 * component가 ParticleSystemComponent이고 에셋이 있으면 에셋 값을 그린다.
+	 * 바꾸면 파일에 쓰고 같은 에셋 객체를 다시 읽는다. 파일은 바로 저장되므로 World 수정으로 알리지 않는다.
+	 */
+	void DrawParticleEffectFields(Component& component)
+	{
+		const auto* particleSystem = dynamic_cast<const ParticleSystemComponent*>(&component);
+		if (particleSystem == nullptr) { return; }
+
+		// 좁은 Inspector에서도 문장이 잘리지 않게 칸 폭에서 줄을 바꾼다.
+		ImGui::PushTextWrapPos(0.0f);
+		const std::shared_ptr<const ParticleEffect>& effect = particleSystem->GetEffect();
+		if (!IsAssetUsable(effect))
+		{
+			ImGui::TextDisabled("Content Browser에서 새 파티클 효과를 만들어 effect에 지정하세요.");
+			ImGui::PopTextWrapPos();
+			return;
+		}
+		ImGui::TextDisabled("아래 값은 %s 파일에 바로 저장되며, 이 효과를 쓰는 모든 방출기에 적용됩니다.", effect->GetPath().c_str());
+		ImGui::PopTextWrapPos();
+
+		ParticleSettings edited = effect->settings;
+		int shape = static_cast<int>(edited.shape);
+		int blendMode = static_cast<int>(edited.blendMode);
+		bool changed = false;
+		// 표시 정보는 값을 컴포넌트에 두던 때의 필드 등록과 같다.
+		const auto editRow = [&](const char* label, auto& value, const ComponentFieldDisplay& display)
+		{
+			ImGui::PushID(label);
+			BeginFieldRow(label);
+			changed |= EditValue(display, component, value);
+			ImGui::PopID();
+		};
+		if (ImGui::BeginTable("ParticleEffectFields", 2, ImGuiTableFlags_SizingStretchProp))
+		{
+			editRow("Max Particles", edited.maxParticles, {});
+			editRow("Shape", shape, { .enumNames = { "Cone", "Sphere", "Box" } });
+			editRow("Cone Angle (deg)", edited.coneAngleDegrees, { .dragSpeed = 0.5f, .minValue = 0.0f, .maxValue = 180.0f });
+			editRow("Shape Size (cm)", edited.shapeSize, { .dragSpeed = 1.0f });
+			editRow("Speed Min (cm/s)", edited.speedMin, { .dragSpeed = 1.0f, .minValue = 0.0f, .maxValue = FLT_MAX });
+			editRow("Speed Max (cm/s)", edited.speedMax, { .dragSpeed = 1.0f, .minValue = 0.0f, .maxValue = FLT_MAX });
+			editRow("Life Min (s)", edited.lifeMin, { .dragSpeed = 0.01f, .minValue = 0.01f, .maxValue = FLT_MAX });
+			editRow("Life Max (s)", edited.lifeMax, { .dragSpeed = 0.01f, .minValue = 0.01f, .maxValue = FLT_MAX });
+			editRow("Acceleration (cm/s^2)", edited.acceleration, { .dragSpeed = 1.0f });
+			editRow("Drag", edited.drag, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = FLT_MAX });
+			editRow("Size Min (cm)", edited.sizeMin, { .dragSpeed = 0.1f, .minValue = 0.0f, .maxValue = FLT_MAX });
+			editRow("Size Max (cm)", edited.sizeMax, { .dragSpeed = 0.1f, .minValue = 0.0f, .maxValue = FLT_MAX });
+			// 수명이 끝날 때의 크기 배율이다. 1이면 그대로다.
+			editRow("Size End", edited.sizeEnd, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = FLT_MAX });
+			editRow("Start Color", edited.startColor, { .isColor = true });
+			editRow("End Color", edited.endColor, { .isColor = true });
+			editRow("Brightness", edited.brightness, { .dragSpeed = 0.05f, .minValue = 0.0f, .maxValue = FLT_MAX });
+			editRow("Blend Mode", blendMode, { .enumNames = { "Additive", "Lit" } });
+
+			ImGui::PushID("Texture");
+			BeginFieldRow("Texture");
+			std::optional<std::string> chosenTexture;
+			if (PickTextureFile(effect->texture.get(), "없음 (둥근 점)", chosenTexture))
+			{
+				edited.texturePath = chosenTexture;
+				changed = true;
+			}
+			ImGui::PopID();
+			ImGui::EndTable();
+		}
+		if (!changed) { return; }
+		edited.shape = static_cast<ParticleEmitShape>(shape);
+		edited.blendMode = static_cast<ParticleBlendMode>(blendMode);
+
+		// 범위를 벗어난 값(예: 직접 입력한 maxParticles 0)은 쓰지 않아 다음 프레임에 원래 값이 다시 보인다.
+		if (FindInvalidParticleField(edited).has_value()) { return; }
+		// 실패 이유는 쓰기, 다시 읽기 함수가 남긴다.
+		std::filesystem::path absolutePath;
+		if (!Paths::GetAbsolutePath(effect->GetPath(), absolutePath) || !WriteParticleEffectFile(absolutePath, edited)) { return; }
+		// 같은 객체의 값이 바뀌므로 이 효과를 쥔 방출기는 다시 지정하지 않아도 다음 프레임부터 새 값으로 뿜는다.
+		AssetManager::Get().ReloadParticleEffectFile(effect->GetPath());
 	}
 
 	/**
@@ -416,7 +496,7 @@ namespace
 		const std::string customName(CustomCollisionPresetName);
 		bool modified = false;
 
-		BeginCollisionRow("Collision Preset");
+		BeginFieldRow("Collision Preset");
 		const std::string presetName(collider->GetCollisionPresetName());
 		if (ImGui::BeginCombo("##Preset", presetName.c_str()))
 		{
@@ -448,7 +528,7 @@ namespace
 		const bool locked = collider->GetCollisionPresetName() != CustomCollisionPresetName;
 		if (locked) { ImGui::BeginDisabled(); }
 
-		BeginCollisionRow("Channel");
+		BeginFieldRow("Channel");
 		const CollisionChannel currentChannel = collider->GetCollisionChannel();
 		const std::string channelName(profile.GetChannelName(currentChannel));
 		if (ImGui::BeginCombo("##Channel", channelName.c_str()))
@@ -668,6 +748,7 @@ void InspectorPanel::Draw(EditorSelection& selection)
 			DrawCapturePreview(*component);
 			DrawEnvironmentBake(*component);
 			DrawMaterialFileFields(*component);
+			DrawParticleEffectFields(*component);
 		}
 		ImGui::PopID();
 	}
@@ -842,7 +923,7 @@ void InspectorPanel::DrawEnvironmentBake(const Component& component)
 	else if (const auto* reflectionCapture = dynamic_cast<const ReflectionCaptureComponent*>(&component)) { cubemap = reflectionCapture->GetCubemap(); }
 
 	// 원본 큐브가 없거나 코드로 만든 큐브(경로 없음)면 구울 대상이 없다.
-	if (cubemap == nullptr || cubemap->GetPath().empty()) { return; }
+	if (!IsAssetUsable(cubemap) || cubemap->GetPath().empty()) { return; }
 	const std::string& sourceAssetPath = cubemap->GetPath();
 
 	// 수정 시각은 다시 확인할 신호로만 쓴다. 최신인지는 CheckBakedEnvironmentFile이 내용 해시로 판단한다.

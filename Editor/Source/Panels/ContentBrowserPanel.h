@@ -3,7 +3,6 @@
 #include "Input/FileDragState.h"
 #include "ObjectID.h"
 
-#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -31,7 +30,8 @@ enum class ContentBrowserCreateKind
 {
 	Folder,
 	Map,
-	Material
+	Material,
+	ParticleEffect
 };
 
 struct ContentBrowserEntry
@@ -295,7 +295,7 @@ private:
 	std::error_code DrawCreatePopup();
 
 	/**
-	 * 현재 폴더에 kind의 새 항목을 만든다. 맵은 name에 .json을 붙여 빈 Level 파일로, 재질은 .material.json을 붙여 값이 없는 재질 파일로 쓴다.
+	 * 현재 폴더에 kind의 새 항목을 만든다. 맵은 name에 .json을 붙여 빈 Level 파일로, 재질은 .material.json을 붙여 값이 없는 재질 파일로, 파티클 효과는 .particle.json을 붙여 기본값 파일로 쓴다.
 	 * outError는 오류가 없는 상태로 전달한다. 이름이 잘못됐거나 같은 이름이 있으면 아무것도 만들지 않고 실패한다.
 	 * 항목을 만들면 true를 반환한다. 이어서 현재 폴더를 새로고침하고 폴더가 아니면 새 파일을 선택하며, 이 둘의 실패는 로그만 남긴다.
 	 */
@@ -499,15 +499,15 @@ private:
 	// 다음 DrawImportPopup에서 묻는 창을 열도록 요청한다.
 	bool importPopupRequest = false;
 
-	// 널 종료 문자를 포함한 UTF-8 검색어 버퍼. 초기 상태는 빈 문자열이다.
-	std::array<char, 256> searchText{};
+	// UTF-8 검색어. 비어 있으면 검색하지 않는다.
+	std::string searchText;
 
 	// 다음 DrawCreatePopup에서 이름 창을 열도록 요청한다. 비어 있으면 요청이 없다.
 	std::optional<ContentBrowserCreateKind> createPopupRequest;
 	// 열린 이름 창이 만들 항목이다.
 	ContentBrowserCreateKind createKind = ContentBrowserCreateKind::Folder;
-	// 널 종료 문자를 포함한 UTF-8 이름 버퍼다. 확장자는 넣지 않는다.
-	std::array<char, 128> createNameBuffer{};
+	// 이름 창에서 편집 중인 UTF-8 이름이다. 확장자는 넣지 않는다.
+	std::string createNameBuffer;
 
 	// 다음 DrawDeletePopup에서 확인 창을 열도록 요청한다. 비어 있으면 요청이 없다.
 	std::optional<ContentBrowserEntry> deletePopupRequest;
@@ -518,8 +518,8 @@ private:
 	std::optional<ContentBrowserEntry> renamePopupRequest;
 	// 열린 이름 창이 이름을 바꿀 항목이다.
 	ContentBrowserEntry renameTarget;
-	// 널 종료 문자를 포함한 UTF-8 이름 버퍼다. 확장자는 넣지 않는다.
-	std::array<char, 256> renameNameBuffer{};
+	// 이름 창에서 편집 중인 UTF-8 이름이다. 확장자는 넣지 않는다.
+	std::string renameNameBuffer;
 
 	/** 확인을 기다리는 이동 요청이다. 둘 다 저장소 기준 UTF-8 상대 경로다. */
 	struct PendingMove

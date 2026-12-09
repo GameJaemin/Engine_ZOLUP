@@ -34,8 +34,8 @@ bool BabyDollV4::Load()
 		{"basementDepth", &basementDepth, 400, 2000},
 		{"lureRadius", &lureRadius, 0, 10000}, {"lureDuration", &lureDuration, .1f, 60},
 		{"lureWalkSpeed", &lureWalkSpeed, 0, 500}, {"lureBreakDistance", &lureBreakDistance, 1, 500},
-		{"doorKnockCount", &doorKnockCount, 1, 100}, {"doorKnockInterval", &doorKnockInterval, .1f, 10},
-		{"doorPatrolTime", &doorPatrolTime, .1f, 10}, {"assistDeathCount", &assistDeathCount, 1, 100},
+		{"normalDoorBreakCount", &normalDoorBreakCount, 1, 100}, {"reinforcedDoorBreakCount", &reinforcedDoorBreakCount, 1, 100},
+		{"doorKnockInterval", &doorKnockInterval, .1f, 10}, {"doorOpenTimePatrol", &doorOpenTimePatrol, .1f, 10}, {"assistDeathCount", &assistDeathCount, 1, 100},
 		{"assistIgnoreCount", &assistIgnoreCount, 1, 100}, {"assistWrongSoundScale", &assistWrongSoundScale, 0, 1}};
 	for (const Value& value : values)
 	{
@@ -179,7 +179,7 @@ bool BabyDollApplication::DropV4Item(const Vector3& position, bool activate)
 	if (!v4 || inventory->Get(1) == 0) { return false; }
 	for (ContentGameplayBinding& binding : contentScene->gameplay)
 	{
-		if (!binding.acquired || binding.destroyed || !inventory->Contains(binding.item.keyID)) { continue; }
+		if (!binding.acquired || binding.destroyed || !inventory->Holds(binding.item.keyID)) { continue; }
 		Vector3 destination = position;
 		const auto support = space.GroundHeight(destination, player->GetPosition().y);
 		destination.y = support.value_or(player->GetPosition().y) + 20;
@@ -204,36 +204,49 @@ bool BabyDollApplication::UseV4Door(DoorComponent& door, float dt)
 {
 	if (door.IsPassable()) { v4->doorTimers.erase(&door); v4->doorKnocks.erase(&door); return false; }
 	if (door.state.targetOpen) { return true; }
-	v4->knocking = brain->GetState() != StitchState::Patrol;
-	float& elapsed = v4->doorTimers[&door];
+	// v5 5.1.3 (2008): a keycard door the player never unlocked is a wall.
+	if (!door.MonsterCanBreak()) { return false; }
 	const bool patrol = brain->GetState() == StitchState::Patrol;
-	if (elapsed == 0 && !patrol) { PlayReplicatedCue("roar", brain->GetPosition()); }
+	v4->knocking = !patrol;
+	float& elapsed = v4->doorTimers[&door];
 	elapsed += dt;
+	if (patrol)
+	{
+		// Patrol stops and opens slowly (DoorOpenTimePatrol, design check pending).
+		if (elapsed >= v4->doorOpenTimePatrol)
+		{
+			door.OpenForMonster(false);
+			objectSounds->Trigger("v4-door", "door", "Open", door.position);
+		}
+		return true;
+	}
+	// Suspicious or chasing: one knock per interval until the door breaks (no knock-then-open).
 	const int knocks = static_cast<int>(elapsed / v4->doorKnockInterval);
-	if (!patrol && knocks > v4->doorKnocks[&door])
+	if (knocks > v4->doorKnocks[&door])
 	{
 		v4->doorKnocks[&door] = knocks;
-		PlayReplicatedCue("door_open", door.position);
-	}
-	if (elapsed >= (patrol ? v4->doorPatrolTime : v4->doorKnockCount * v4->doorKnockInterval))
-	{
-		door.OpenForMonster(false);
-		objectSounds->Trigger("v4-door", "door", "Open", door.position);
-		if (!patrol) { PlayReplicatedCue("roar", brain->GetPosition()); }
+		PlayReplicatedCue("door_knock", door.position);
+		if (door.Knock(door.BreakKnocks(static_cast<int>(v4->normalDoorBreakCount), static_cast<int>(v4->reinforcedDoorBreakCount))))
+		{
+			PlayReplicatedCue("table_break", door.position);
+			if (contentScene) { for (auto& binding : contentScene->gameplay) { if (binding.door == &door) { binding.destroyed = true; } } }
+		}
 	}
 	return true;
 }
 
-BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction() const
+BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(float previewRange) const
 {
 	InteractionTarget selected;
 	if (player->GetMode() != PlayerMode::Moving) { return selected; }
-	// Looking down with a sound toy in hand deliberately places it rather than
-	// letting the wider facing cone steal the input for a nearby door/panel.
+	// With a sound toy in hand the use key places it in front of the player.
+	// Another target takes the key only when aimed at directly; looking down
+	// leaves only low passages (to crawl through while carrying it).
 	bool placeLure = false;
-	if (levelScenario && inventory->Get(1) && orbit->GetPitch() > 45)
+	const bool lookingDown = orbit->GetPitch() > 45;
+	if (levelScenario && inventory->Get(1))
 		for (const auto& b : contentScene->gameplay)
-			if (b.item.behavior == ContentBehavior::Lure && b.acquired && inventory->Contains(b.item.keyID)) placeLure = true;
+			if (b.item.behavior == ContentBehavior::Lure && b.acquired && inventory->Holds(b.item.keyID)) placeLure = true;
 	const Matrix4x4 matrix = camera->GetGameObject()->GetComponent<TransformComponent>()->GetWorldMatrix();
 	const Vector3 eye = matrix.TransformPoint({});
 	Vector3 direction = matrix.TransformPoint({0, 0, 1}) - eye;
@@ -242,17 +255,20 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 	const auto consider = [&](InteractionKind kind, int index, Vector3 point, float range, std::optional<std::size_t> ownObstacle = {})
 	{
 		if (levelScenario) {
+			range = (std::max)(range, previewRange);
 			const auto score = InteractionAssist::Score(space, player->GetPosition(),
 				direction, point, range,
 				levelScenario->Tune("interactionFacingAngle", 45.f), ownObstacle,eye);
 			const auto ray=point-eye;
 			const float cameraAim=ray.Length()>.01f ? direction.Dot(ray/ray.Length()) : 1.f;
 			if (placeLure && kind == InteractionKind::Traversal && cameraAim < .985f) return;
+			if (placeLure && kind != InteractionKind::Traversal && (lookingDown || cameraAim < .97f)) return;
 			const bool underfoot=kind==InteractionKind::Traversal && PrototypeMath::Distance(point,player->GetPosition()+Vector3{0,60,0})<35;
 			float priority = 0;
             if (kind==InteractionKind::Authored && levelScenario->chapter==2 &&
                 ScenarioInteraction::Evaluate(*levelScenario,contentScene->gameplay[index].item,ScenarioCondition(contentScene->gameplay[index].item.activationCondition))==ScenarioInteraction::Status::Ready) priority=.06f;
-            const float rank=score ? .7f*cameraAim+.3f*(*score)-(underfoot?.06f:0.f)+priority : -2.f;
+            // Facing inside the zone decides; crosshair aim only breaks near ties.
+            const float rank=score ? *score+.15f*cameraAim-(underfoot?.06f:0.f)+priority : -2.f;
 			if (score && rank > best) { best = rank; selected = {kind,index}; }
 			return;
 		}
@@ -283,14 +299,18 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectV4Interaction(
 	}
 	// Low passages remain usable while carrying bait, including when viewed
 	// from directly above. Elsewhere a downward view deliberately places it.
-	if (placeLure) return selected.kind == InteractionKind::Traversal ? selected : InteractionTarget{};
+	if (placeLure && lookingDown) return selected.kind == InteractionKind::Traversal ? selected : InteractionTarget{};
 	for (std::size_t i = 0; i < contentScene->gameplay.size(); ++i)
 	{
 		if(!contentScene->gameplay[i].item.enabled)continue;
 		const ContentGameplayBinding& binding = contentScene->gameplay[i];
 		if (binding.acquired || binding.destroyed) { continue; }
 		if (binding.item.behavior != ContentBehavior::Key && binding.item.behavior != ContentBehavior::Lure && binding.item.behavior != ContentBehavior::Door && binding.item.behavior != ContentBehavior::EvacuationMap && binding.item.behavior != ContentBehavior::Mechanism) { continue; }
-		consider(InteractionKind::Authored, static_cast<int>(i), binding.item.transform.ToMatrix().TransformPoint(binding.item.entryPoint), binding.item.interactionRadius, binding.obstacle);
+		if (ContentInteractionDelegated(*contentScene, binding)) { continue; } // e.g. a card-reader door: only the reader
+		// The staff room door works only through its inner card reader from inside.
+		if (levelScenario && binding.item.role == "staffDoor")
+			if (const ContentItem* room = levelScenario->Find("staff.room"); room && ScenarioContains(*room, player->GetPosition())) { continue; }
+		consider(InteractionKind::Authored, static_cast<int>(i), ContentInteractionPoint(binding, player->GetPosition()), binding.item.interactionRadius, binding.obstacle);
 	}
 	if (doorEnabled) { consider(InteractionKind::Gate, 3, layout.ClosestDoorPoint(player->GetPosition()) + Vector3{0, 120, 0}, layout.interactionDistance); }
 	return selected;

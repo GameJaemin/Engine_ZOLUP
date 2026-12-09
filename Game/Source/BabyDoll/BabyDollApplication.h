@@ -1,7 +1,9 @@
 #pragma once
 
+#include "CameraCeiling.h"
 #include "GameplaySpace.h"
 #include "HideTableComponent.h"
+#include "InteractionPromptUi.h"
 #include "PrototypeInputAdapter.h"
 #include "PhysicsProps.h"
 #include "EscapeScenario.h"
@@ -13,6 +15,7 @@
 #include "CharacterContent.h"
 #include "ContextWorld.h"
 #include "LevelScenario.h"
+#include "ProximityLightComponent.h"
 
 #include "IApplication.h"
 #include "ObjectID.h"
@@ -20,6 +23,7 @@
 
 #include <array>
 #include <filesystem>
+#include <set>
 #include <memory>
 #include <optional>
 #include <string>
@@ -36,6 +40,8 @@ class OrbitCameraComponent;
 class PoseAnimatorComponent;
 class RearCameraComponent;
 class ProximityLightComponent;
+struct ImDrawList;
+struct ImVec2;
 class CaughtCameraComponent;
 class PointLightComponent;
 class SpotLightComponent;
@@ -174,6 +180,12 @@ private:
 	enum class InteractionKind { None, Table, Traversal, Authored, BrassKey, SilverKey, Gate };
 	struct InteractionTarget { InteractionKind kind = InteractionKind::None; int index = -1; };
 	InteractionTarget SelectInteraction() const;
+	/** v5 4.8: 사용 반경 밖, interactShowRadius(400 cm) 안의 대상. 회색 비활성 안내에만 쓴다. */
+	InteractionTarget SelectInteractionPreview() const;
+	/** v5 4.8 고정 행동 이름(들기, 문 열기, 숨기 …). locked는 눌러도 동작하지 않는 잠긴 대상이다. */
+	std::string InteractionActionLabel(const InteractionTarget& target, bool& locked) const;
+	/** 엔진 위젯 상호작용 안내를 이번 프레임 상태에 맞춘다. Present 뒤에 호출한다. */
+	void UpdateInteractionPrompt();
 	void TeleportForTest(const Vector3& position);
 	void SaveCheckpoint(bool writeDisk = true);
 	bool LoadCheckpoint();
@@ -201,6 +213,9 @@ private:
 	void InitializeContentScene();
 	void RegisterContentObjects(const std::vector<ObjectID>& before);
 	bool ApplyContentScene();
+	// Registers every ProximityLightComponent in the world (art lights included) and
+	// gives each its Room Area for the Room mode.
+	void CollectProximityLights();
 	void UpdateContentAudio();
 	void StopContentAudio();
 	void CheckContentCheckpoints();
@@ -248,6 +263,8 @@ private:
    bool visible=true;
  };
  std::map<std::string,ScenarioVisualEntry> scenarioVisualCache;
+ /** 카메라 팔이 뚫지 않도록 모은 천장(playCeiling) 삼각형. orbit이 참조한다. */
+ CameraCeiling cameraCeiling;
  void CacheScenarioVisuals();
  void ReleaseScenarioUi();
  void DrawScenarioMenu();
@@ -261,6 +278,15 @@ private:
  // Presentation/practice only: deliberately excluded from checkpoints and LAN.
  bool scenarioHints = true, scenarioMoreControls = false;
  bool scenarioDeveloper = false, scenarioPracticeError = false;
+ // v5 4.11: Esc opens the menu while the game keeps running (local play only).
+ bool scenarioEscMenu = false;
+ // v5 4.12: a map / pamphlet / poster read that freezes the game while it is open.
+ bool ScenarioMapPaused() const;
+ void CloseScenarioRead();
+	/** v5 4.8 / 7.3: start and restart light one random foot for the first step. */
+	void ApplyFirstFootRule();
+	void DrawSoundDebug();
+	void DrawMistakeEdges();
  int scenarioPracticeLast = -1, scenarioPracticeSteps = 0;
  std::string scenarioGuideGoal;
  float scenarioGuideChanged = -100, scenarioLastMoved = 0; Vector3 scenarioGuidePosition;
@@ -270,6 +296,14 @@ private:
 	bool StepScenario(PrototypeCommand& command, float dt);
 	void ScenarioEvent(const std::string& event, const std::string& target = "");
 	bool ScenarioCondition(const std::string& expression) const;
+	void StepCardDoorWait(float deltaTime);
+	void StartScenarioKnock(const ContentItem& item, bool trapped = false);
+	// v5 5.1.3: knocks that break this door (GameRules normal/reinforcedDoorBreakCount).
+	int ScenarioDoorBreakKnocks(const DoorComponent& door) const;
+	void DrawRadioSubtitle(ImDrawList* draw, ImVec2 corner, ImVec2 size);
+	/** v5 5.5: true when a scenario event broke this light (lightsout|point|radius, or darken). */
+	bool ScenarioLightBroken(const Vector3& lamp) const;
+	void ChaseAfterKnock();
 	bool ScenarioContains(const ContentItem& item, const Vector3& point) const;
 	ContentGameplayBinding* ScenarioBinding(const std::string& id);
 	bool UseScenarioInteraction(ContentGameplayBinding& binding);
@@ -278,7 +312,8 @@ private:
 	// Where Stitch restarts after a death: kept, unless he would be within reach
 	// of the respawn; then the farthest clear patrol point / chapter start.
 	Vector3 SafeScenarioRestart(const Vector3& monsterPosition, const Vector3& playerPosition) const;
-	bool DropScenarioItem();
+	/** activate=false: v5 4.4 table exception — the item is dropped in front of the table and a lure stays off. */
+	bool DropScenarioItem(bool activate = true);
 	void ScenarioBreak(const std::string& id);
 	void RefreshScenarioVisuals();
 	void DrawScenario();
@@ -292,11 +327,24 @@ private:
 	void SaveV4Checkpoint();
 	void RestoreV4Checkpoint();
 	void DrawV4Settings();
-	InteractionTarget SelectV4Interaction() const;
+	InteractionTarget SelectV4Interaction(float previewRange = 0) const;
 	BabyDollAudioSystem gameAudio;
 	BabyDollAudio audio;
 	std::unique_ptr<CheckpointWriter> checkpointWriter;
 	PrototypeInputAdapter inputAdapter;
+	InteractionPromptUi interactionPrompt;
+	InteractionTarget promptActiveTarget;
+	float promptPopStart = -100;
+	// v5 4.14: input lock while Wake_Up plays (simulation time).
+	float wakeLockRemaining = 0;
+	// v5 4.14: after a death, sitting at the checkpoint until any key.
+	bool respawnWaiting = false;
+	// v5 5.5: seconds since each scenario-broken light began to fail (-1 = intact).
+	std::vector<float> lampBrokenTime;
+	/** v5 4.14: the start screen (first menu before Start) is showing. */
+	bool StartScreenOpen() const;
+	/** A saved run for this map exists on disk (start screen Continue). */
+	bool HasSavedRun() const;
 	GameplaySpace space;
 	PhysicsProps physicsProps;
 	std::shared_ptr<const Model> boxModel;
@@ -323,7 +371,21 @@ private:
 	GameObject* playerHandAnchor = nullptr;
 	std::string_view playerAnimationRole, stitchAnimationRole;
 	float playerActionRemaining = 0.0f;
+	bool playerActionRestart = false; // a new accepted interaction replays the interact clip from its start
 	float playerWakeRemaining = 0.0f; // authored character: wake-up clip time left after a (re)start
+	// Walk clip gating: each accepted foot press plays one half cycle (one foot), then the pose holds.
+	int presentedStepCount = 0;
+	int pendingStrides = 0;
+	float strideRate = 1.0f;
+	float sinceStride = 10.0f;
+	// Door mashing: the last used door does not take another use until the cooldown ends.
+	int doorCooldownIndex = -1;
+	float doorCooldownRemaining = 0.0f;
+	// A crawl passage used this tick (instant pass-through), for scenario stage checks.
+	bool passageUsed = false;
+	// Largest drawn noise ring (cm), from the map's SoundRingAppearanceComponent.
+	// Inventory images that failed to load (not retried every frame).
+	std::set<std::string> missingInventoryIcons;
 	TraversalComponent* traversal = nullptr;
 	HandInventoryComponent* inventory = nullptr;
 	ObjectSoundComponent* objectSounds = nullptr;
@@ -339,6 +401,7 @@ private:
 	PointLightComponent* playerFillLight = nullptr;
 	float chaseViewWeight = 0.0f;
 	std::vector<ProximityLightComponent*> lamps;
+	std::vector<ProximityLightRoom> lampRooms;
 	std::vector<HideTableComponent*> tables = std::vector<HideTableComponent*>(2,nullptr);
 	std::vector<GameObject*> tableVisuals = std::vector<GameObject*>(2,nullptr);
 	PrototypeCheckpoint checkpoint;
@@ -390,6 +453,13 @@ private:
 	bool captured = false;
 	bool justCaptured = false;
 	bool freeMove = false;
+	float footClipRate = 1.0f;
+	// v5 7.2·7.3 crawl/hide clips: Crawl_Enter before Hide_Idle / Crawl_Loop, Crawl_Exit after.
+	float crawlEnterRemaining = 0.0f, crawlExitRemaining = 0.0f;
+	bool wasLowPose = false, wasCrawlPassage = false;
+	// v5 4.2: a broken table pushes the player out (Hide_PushOut, 1.5 s); a normal exit is HideExitTime.
+	bool exitPushOut = false;
+	float exitDuration = 1.0f;
 	bool soloControls = false;
 	bool previewRear = false;
 	bool lightsEnabled = true;

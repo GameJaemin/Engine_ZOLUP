@@ -69,6 +69,18 @@ float PoseAnimatorComponent::GetClipDuration(std::string_view name) const
 
 std::string_view PoseAnimatorComponent::GetClipName() const { return clip ? clip->GetName() : std::string_view{}; }
 
+float PoseAnimatorComponent::GetCurrentClipDuration() const { return clip ? clip->duration : 0.0f; }
+
+float PoseAnimatorComponent::GetCyclePosition() const
+{
+	return clip && clip->duration > 0.0f ? time / clip->duration : 0.0f;
+}
+
+void PoseAnimatorComponent::SetCyclePosition(float cycles)
+{
+	if (clip && clip->duration > 0.0f && std::isfinite(cycles)) { time = cycles * clip->duration; }
+}
+
 bool PoseAnimatorComponent::TryGetNodeWorldPosition(std::string_view name, Vector3& position) const
 {
 	if (!model || !GetGameObject()) { return false; }

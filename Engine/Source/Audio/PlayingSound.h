@@ -5,6 +5,7 @@
 
 #include <miniaudio.h>
 
+#include <cstdint>
 #include <memory>
 
 class AudioClip;
@@ -13,7 +14,8 @@ struct Vector3;
 class PlayingSound
 {
 public:
-	PlayingSound(std::shared_ptr<const AudioClip> newClip, SoundID newSoundID);
+	/** newListenerIndex는 3D 재생이 쓸 miniaudio 청취자 번호다. 엔진이 연 청취자 수보다 작아야 한다. */
+	PlayingSound(std::shared_ptr<const AudioClip> newClip, SoundID newSoundID, SoundGroupID newGroup, std::uint32_t newListenerIndex);
 	~PlayingSound();
 
 	PlayingSound(const PlayingSound&) = delete;
@@ -21,11 +23,14 @@ public:
 	PlayingSound(PlayingSound&&) = delete;
 	PlayingSound& operator=(PlayingSound&&) = delete;
 
-	/** 공간 효과 없이 옵션을 적용해 재생한다. 실패한 인스턴스는 소멸할 때 정리한다. */
-	bool Start(ma_engine& engine, const SoundPlayOptions& options);
+	/** 공간 효과 없이 옵션을 적용해 재생한다. startPaused면 준비만 하고 SetPaused(false)까지 시작하지 않는다. 실패한 인스턴스는 소멸할 때 정리한다. */
+	bool Start(ma_engine& engine, const SoundPlayOptions& options, bool startPaused);
 
-	/** miniaudio 좌표계의 위치(m)에서 옵션을 적용해 재생한다. 거리 감쇠는 minDistanceMeters를 넘으면 시작하고, maxDistanceMeters가 양수이면 그 거리에서 무음이 된다. 0이면 무음이 되지 않는다. 실패한 인스턴스는 소멸할 때 정리한다. */
-	bool Start(ma_engine& engine, const Vector3& audioPosition, float minDistanceMeters, float maxDistanceMeters, const SoundPlayOptions& options);
+	/** miniaudio 좌표계의 위치(m)에서 옵션을 적용해 재생한다. 거리 감쇠는 minDistanceMeters를 넘으면 시작하고, maxDistanceMeters가 양수이면 그 거리에서 무음이 된다. 0이면 무음이 되지 않는다. startPaused면 준비만 하고 SetPaused(false)까지 시작하지 않는다. 실패한 인스턴스는 소멸할 때 정리한다. */
+	bool Start(ma_engine& engine, const Vector3& audioPosition, float minDistanceMeters, float maxDistanceMeters, const SoundPlayOptions& options, bool startPaused);
+
+	/** 재생을 멈추거나 멈춘 자리에서 이어서 재생한다. 멈춘 재생은 끝난 것으로 보지 않는다. */
+	bool SetPaused(bool isPaused);
 
 	/** 초기화된 소리의 위치를 바꾼다. 위치는 miniaudio 좌표계의 미터 단위다. */
 	bool SetPosition(const Vector3& audioPosition);
@@ -39,6 +44,7 @@ public:
 	/** 재생이 클립의 끝에 도달했으면 true를 반환한다. 반복 재생은 끝에 도달하지 않는다. */
 	bool HasEnded() const;
 	SoundID GetSoundID() const noexcept { return soundID; }
+	SoundGroupID GetGroup() const noexcept { return group; }
 
 private:
 	bool InitializeSound(ma_engine& engine, ma_uint32 soundFlags);
@@ -51,6 +57,10 @@ private:
 	std::shared_ptr<const AudioClip> clip;
 	// AudioSystem이 이 재생을 찾을 때 쓰는 ID다.
 	SoundID soundID;
+	// 이 재생이 속한 묶음이다. AudioSystem이 묶음 단위로 멈추고 정리할 때 쓴다.
+	SoundGroupID group;
+	// 이 재생이 공간 효과에 쓰는 청취자 번호다. 묶음의 청취자다.
+	std::uint32_t listenerIndex = 0;
 	ma_audio_buffer buffer;
 	ma_sound sound;
 	bool isBufferInitialized = false;

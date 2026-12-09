@@ -12,7 +12,8 @@ struct BabyDollV4
 {
 	float basementDepth = 640;
 	float lureRadius = 4500, lureDuration = 10, lureWalkSpeed = 50, lureBreakDistance = 130;
-	float doorKnockCount = 10, doorKnockInterval = 1, doorPatrolTime = 1.5f;
+	// v5 5.1.3 (2008): knocks that break a door by kind, knock interval, patrol open time.
+	float normalDoorBreakCount = 2, reinforcedDoorBreakCount = 10, doorKnockInterval = 1, doorOpenTimePatrol = 1.5f;
 	float assistDeathCount = 5, assistIgnoreCount = 10, assistWrongSoundScale = .25f;
 	int assistMode = 1;
 	bool assistEnabled = false, assistAuto = true, shutterClosed = false;

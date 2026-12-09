@@ -21,8 +21,8 @@ bool PickAsset(AssetReference& edited);
 bool PickBaseMaterial(std::string_view currentPath, std::optional<std::string>& outPath);
 
 /**
- * 텍스처 칸을 버튼으로 그리고, 팝업에서 PNG를 고르거나 "base 값 사용"을 고르면 outPath에 담고 true를 반환한다.
- * outPath가 비어 있으면 재질 파일에서 이 항목을 빼서 base 재질의 텍스처를 쓴다는 뜻이다. 텍스처는 불러오지 않는다.
+ * 텍스처 칸을 버튼으로 그리고, 팝업에서 PNG를 고르거나 noneLabel 항목을 고르면 outPath에 담고 true를 반환한다.
+ * noneLabel을 고르면 outPath는 비어 있으며, 그 뜻(재질의 base 텍스처, 파티클의 둥근 점 등)은 호출하는 쪽이 정한다. 텍스처는 불러오지 않는다.
  * 팝업 ID가 칸마다 섞이지 않게 호출하는 쪽이 PushID로 구분한다.
  */
-bool PickTextureFile(const Texture2D* current, std::optional<std::string>& outPath);
+bool PickTextureFile(const Texture2D* current, const char* noneLabel, std::optional<std::string>& outPath);

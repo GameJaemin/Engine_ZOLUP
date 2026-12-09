@@ -52,9 +52,11 @@ TraversalComponent::GetCameraShot(const Vector3 &playerPosition) const {
     const float length = travel.Length();
     if (length > 0.001f) {
       travel = travel / length;
-      shot.position = entry - travel * link.passageCameraDistance +
+      // Behind the crawling player, looking along the passage. The blend pulls
+      // the camera in from the player, so walls never come between them.
+      shot.target = playerPosition + Vector3{0.0f, 60.0f, 0.0f};
+      shot.position = playerPosition - travel * link.passageCameraDistance +
                       Vector3{0.0f, link.passageCameraHeight, 0.0f};
-      shot.target = (entry + exit) * 0.5f + Vector3{0.0f, 60.0f, 0.0f};
     }
   }
   return shot;
@@ -181,6 +183,27 @@ bool TraversalComponent::Begin(int index, PlayerMoveComponent &player,
   return true;
 }
 
+bool TraversalComponent::PassThrough(PlayerMoveComponent &player,
+                                     const GameplaySpace &space,
+                                     const PrototypeConfig &config) {
+  if (!IsActive() || links[active].kind != TraversalKind::Crawl) {
+    return false;
+  }
+  const TraversalLink &link = links[active];
+  const Vector3 entryPosition = player.GetPosition();
+  const float entryProgress = progress;
+  progress = targetProgress = reverse ? 0.0f : 1.0f;
+  player.Teleport(reverse ? link.start : link.end);
+  if (Leave(player, space, config)) {
+    lastFoot = -1;
+    return true;
+  }
+  // The far end is blocked: stay at the entrance and crawl as before.
+  progress = targetProgress = entryProgress;
+  player.Teleport(entryPosition);
+  return false;
+}
+
 bool TraversalComponent::Leave(PlayerMoveComponent &player,
                                const GameplaySpace &space,
                                const PrototypeConfig &config) {
@@ -271,7 +294,10 @@ void TraversalComponent::Step(const PrototypeCommand &command, float deltaTime,
   }
   const Vector3 before = player.GetPosition();
   const float previousProgress = progress;
-  for (int foot : command.feet) {
+  // v5 4.0·4.4: a crawl passage is entered with T and crawled automatically.
+  // Foot keys do nothing inside (no step, no stumble, no mistake sound).
+  const bool autoCrawl = link.kind == TraversalKind::Crawl;
+  for (int foot : autoCrawl ? std::vector<int>{} : command.feet) {
     if (foot == lastFoot) {
       mistakeFoot = foot;
       if (link.kind == TraversalKind::Ladder) {
@@ -290,13 +316,9 @@ void TraversalComponent::Step(const PrototypeCommand &command, float deltaTime,
     lastFoot = foot;
     sinceFoot = 0.0f;
   }
-  if (link.kind == TraversalKind::Crawl && lastFoot >= 0 &&
-      sinceFoot <= config.rhythmWindow) {
-    const float crawlSpeed =
-        stumbleTime > 0.0f
-            ? (std::min)(config.crawlSpeed, config.stumbleMashSpeed)
-            : config.crawlSpeed;
-    progress += (reverse ? -1.0f : 1.0f) * crawlSpeed * deltaTime / length;
+  if (autoCrawl) {
+    // CrawlSpeed (v5 8.1; the value is still to be set by design) drives it.
+    progress += (reverse ? -1.0f : 1.0f) * config.crawlSpeed * deltaTime / length;
   }
   targetProgress = std::clamp(targetProgress, 0.0f, 1.0f);
   if (link.kind == TraversalKind::Ladder) {

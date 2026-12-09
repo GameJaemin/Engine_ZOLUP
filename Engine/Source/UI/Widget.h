@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Core/Math/Vector2.h"
+#include "Input/Key.h"
 #include "UI/Geometry.h"
 #include "UI/WidgetDrawList.h"
 
@@ -51,8 +52,11 @@ public:
 
 	// 레이아웃
 public:
-	/** 자식부터 원하는 크기를 계산해 저장한다. 레이아웃 때 루트 위젯에 호출한다. */
-	void Prepass();
+	/**
+	 * 자식부터 원하는 크기를 계산해 저장한다. 레이아웃 때 루트 위젯에 호출한다.
+	 * layoutScale은 위젯 기준 단위 1이 절대 좌표 몇 픽셀인지이며 0보다 크다.
+	 */
+	void Prepass(float layoutScale);
 
 	/** 마지막 Prepass에서 계산한 원하는 크기다. 위젯 기준 단위다. */
 	const Vector2& GetDesiredSize() const { return desiredSize; }
@@ -64,8 +68,11 @@ public:
 	const Geometry& GetCachedGeometry() const { return cachedGeometry; }
 
 protected:
-	/** 자식의 원하는 크기가 이미 계산된 상태에서 이 위젯의 원하는 크기를 반환한다. */
-	virtual Vector2 ComputeDesiredSize() const = 0;
+	/**
+	 * 자식의 원하는 크기가 이미 계산된 상태에서 이 위젯의 원하는 크기를 위젯 기준 단위로 반환한다.
+	 * layoutScale은 글자처럼 화면 픽셀에 맞춰 재야 하는 위젯이 쓴다.
+	 */
+	virtual Vector2 ComputeDesiredSize(float layoutScale) const = 0;
 
 	/**
 	 * 자식마다 Geometry를 계산해 자식 순서대로 outChildGeometries에 넣는다. 호출될 때 비어 있다.
@@ -88,4 +95,19 @@ public:
 protected:
 	/** 이 위젯 자신의 그리기 요소를 drawList 뒤에 넣는다. 자식은 넣지 않는다. 자리는 GetCachedGeometry로 읽는다. */
 	virtual void PaintSelf(WidgetDrawList&) const {}
+
+	// 입력
+public:
+	/**
+	 * 마우스 버튼을 이 위젯이나 자손 위에서 눌렀을 때 호출된다. absolutePosition은 절대 좌표 픽셀이다.
+	 * 처리했으면 true를 반환한다. 그러면 뗄 때까지 이 위젯이 그 버튼을 가지며 게임은 그 버튼 입력을 받지 않는다.
+	 * false면 부모에게 넘어간다. false를 반환할 때는 위젯을 붙이거나 떼지 않는다.
+	 */
+	virtual bool OnMouseButtonDown(Key, const Vector2&) { return false; }
+
+	/** OnMouseButtonDown에서 true를 반환한 뒤 그 버튼을 떼면 호출된다. 커서가 이 위젯 밖이어도 호출된다. */
+	virtual void OnMouseButtonUp(Key, const Vector2&) {}
+
+	/** 버튼을 가진 동안 뗌을 받지 못한 채 가져감이 끝나면 호출된다. 예: 뷰포트가 입력을 더 주지 않음. */
+	virtual void OnMouseCaptureLost(Key) {}
 };

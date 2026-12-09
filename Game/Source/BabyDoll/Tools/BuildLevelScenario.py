@@ -115,7 +115,7 @@ def apply_lv01_playability(data):
    f['halfExtents']=[45,150,45] # first actual glass patch, not an invisible corridor-wide event
    f['triggerActions']='\n'.join('patrol|exhibit.route,exhibit.west,exhibit.east' if line.startswith('patrol|exhibit.route') else line for line in f['triggerActions'].splitlines())
    if not f['triggerActions'].startswith('noise|'):
-    f['triggerActions']='noise|TRG01_08|1500\n'+f['triggerActions']
+    f['triggerActions']='noise|TRG01_08|1500\nlightsout|TRG01_08|1000\n'+f['triggerActions']
   if f.get('behavior')!=1 or not key.startswith('L1:') and key!='break.table':continue
   for child_id in list(root['children']):
    child=byid[child_id]
@@ -210,6 +210,8 @@ def build():
  # Distinguish closed/restricted entrances from quest cards.
  for key in ['stairs.door']:entries[key]['components'][1]['fields']['requiredKeyID']=101
  role('staff.door','staffDoor');role('staff.lever','staffLever');role('stairs.door','stairsDoor')
+ # v5 5.1.3 (2008): 1F staff room and staff passage doors are keycard doors
+ for key in ['staff.door','stairs.door']:entries[key]['components'][1]['fields']['doorType']='keycard'
  role('cargo.door','cargo');role('cargo.reader','cargo');role('connector.slot','slot');role('shutter.panel','secpanel');role('belt.panel','convpanel');role('generator','generator');role('belt.top','beltDown');role('belt.bottom','beltUp')
  entries['belt.panel']['components'][1]['fields']['mechanismSeconds']=10
  entries['belt.panel']['components'][1]['fields']['entryPoint']=[0,40,-60] # panel face, rather than behind the room's back wall
@@ -227,11 +229,11 @@ def build():
  def P(x,y):return pos(x,y)
  def B(x,y,fl='L'):return pos(x,y,2,fl)
  trigger('TRG01_01',P(500,1200),(400,300,300),'start','stage|1\nshot|player.start|9|버려진 인형이 깨어난다. 분홍 커튼을 따라가자.\ncheckpoint')
- trigger('TRG01_02',P(850,1150),(280,300,280),'enter','stage|2\nflag|radio.static|1\nsay|라디오: 지지직...\nobjective|Follow the radio into the main hall')
- trigger('TRG01_03',P(1290,750),(1180,300,480),'enter','stage|3\nflag|radio.broadcast|1\nsay|해피 버스데이 인형 박물관에 오신 것을 환영합니다\nobjective|Read the pamphlet at the reception desk')
- trigger('TRG01_04',P(1300,800),(100,100,100),'readClose','stage|4\nspawn|monster.1\nshot|monster.1|3|유리 엘리베이터가 내려온다\nmove|radio.target\nshot|radio.target|8|스티치가 당신을 지나쳐 라디오를 내려친다\nattack|radio.target\nflag|radio.attack|1\nobjective|Go to the toilets','pamphlet')
+ trigger('TRG01_02',P(850,1150),(280,300,280),'enter','stage|2\nflag|radio.static|1\nradiosay|radio.target|지지직...\nobjective|Follow the radio into the main hall')
+ trigger('TRG01_03',P(1290,750),(1180,300,480),'enter','stage|3\nflag|radio.broadcast|1\nradiosay|radio.target|해피 버스데이 인형 박물관에 오신 것을 환영합니다\nobjective|Read the pamphlet at the reception desk')
+ trigger('TRG01_04',P(1300,800),(100,100,100),'readClose','stage|4\nspawn|monster.1\nlightsout|TRG01_04|1200\nshot|monster.1|3|유리 엘리베이터가 내려온다\nmove|radio.target\nshot|radio.target|8|스티치가 당신을 지나쳐 라디오를 내려친다\nattack|radio.target\nflag|radio.attack|1\nobjective|Go to the toilets','pamphlet')
  add('radio.target','Reception radio',P(1465,990),(45,40,35),role='radioProp')
- trigger('TRG01_05',P(850,612),(290,300,210),'enter','stage|5\nbreak|radio.target\nflag|radio.attack|0\nflag|toilet.chase|1\nheart|max\nflag|chase|1\nobjective|Open a toilet door and escape through the cabinet',condition='radio.attack')
+ trigger('TRG01_05',P(850,612),(290,300,210),'enter','stage|5\nbreak|radio.target\nflag|radio.attack|0\nflag|toilet.chase|1\nheart|max\nobjective|Open a toilet door and escape through the cabinet\nwait|1.5\nflag|chase|1',condition='radio.attack')
  trigger('toilet.arrival',P(850,350),(290,300,280),'enter','stage|6\nflag|toilet.visited|1\nheart|normal',once=False)
  trigger('TRG01_06',P(850,350),(290,300,280),'close','flag|radio.attack|0\nbreak|radio.target\nroar\npatrol|hall.route\nsay|포효... 그리고 정적','toilets','monster.active,!chasing')
  trigger('TRG01_07',P(850,350),(290,300,280),'close','say|열 번의 노크. 청소 캐비닛으로 탈출하자!','toilets','monster.active,chasing')
@@ -240,6 +242,8 @@ def build():
  trigger('glass.repeat.a',P(1345,315),(90,300,90),'enter','noise|glass.repeat.a|1500',condition='glass.breached',once=False)
  trigger('TRG01_09',P(2250,400),(280,300,380),'enter','stage|12\npatrol|hall.route,shop.route,exhibit.route\nobjective|Find the staff room and lure toy')
  trigger('TRG01_13',P(2000,750),(190,300,1090),'enter','stage|14\npatrol|hall.route,shop.route,exhibit.route',condition='glass.breached')
+ # v5 5.5 TRG01_14: chased into the shop -> roar, then the whole map goes dark.
+ trigger('TRG01_14',P(2094,780),(370,300,163),'enter','roar\ndarken\nflag|chase|0',condition='chasing')
  trigger('TRG01_10',P(2000,790),(40,40,40),'signal','say|The chick calls Stitch away from the player','lure1',once=False)
  trigger('TRG01_11',P(2450,800),(280,300,380),'close','stage|15\nflag|staff.trapped|1\nobjective|Use the temporary staff card at the stair door','staff.door','monsterInside:staff.room')
  trigger('TRG01_12',P(2200,1200),(150,300,180),'enter','stage|16\nshot|stairs.door|2|유일한 출구인 지하 1층으로\nchapter|2\ncheckpoint',condition='stairs.unlocked')

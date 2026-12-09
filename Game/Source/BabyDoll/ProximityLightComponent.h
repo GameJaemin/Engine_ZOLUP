@@ -3,12 +3,15 @@
 #include "PrototypeTypes.h"
 
 #include "Component/Component.h"
+#include "Core/Math/Matrix4x4.h"
 #include "ObjectID.h"
 #include <array>
 #include <memory>
+#include <vector>
 
 class Material;
 class GameObject;
+class World;
 
 struct ProximityLightNetState
 {
@@ -16,11 +19,31 @@ struct ProximityLightNetState
 	bool dark = false;
 };
 
+/** 조명이 꺼지는 기준. Radius: 조명에서 Dark Radius 안. Room: 조명과 스티치가 같은 방 영역(Room Area). */
+enum class ProximityLightMode : int { Radius = 0, Room = 1 };
+
+/** 방 영역 하나. 바닥(루트 위치)에서 위로 한 층(storeyHeight) 안의 점을 이 방으로 본다. */
+struct ProximityLightRoom
+{
+	Matrix4x4 toLocal;
+	Vector3 halfExtents;
+	float floorY = 0.0f;
+	float area = 0.0f;
+};
+
+/** p가 속한 방의 번호(rooms 안의 위치). 바닥이 가장 가까운(높은) 방, 같으면 작은 방. 없으면 -1. */
+int FindProximityLightRoom(const std::vector<ProximityLightRoom>& rooms, const Vector3& p);
+
+/**
+ * 스티치가 가까이 오면 깜빡이다 꺼지는 조명. 같은 오브젝트의 Point/Spot Light 세기를 바꾼다.
+ * 이 컴포넌트가 붙은 조명만 반응한다. 아트가 넣은 조명에 붙이거나 Kit/Lamp 프리팹을 놓는다.
+ */
 class ProximityLightComponent final : public Component
 {
 public:
 	void SetProximityEnabled(bool value) { proximityEnabled=value; }
-	void Step(const Vector3& monster, float deltaTime, bool enabled, const PrototypeConfig& config = {});
+	/** monsterRoom: 스티치가 있는 방 번호. Room 모드이고 이 조명의 방이 정해졌을 때만 쓴다. */
+	void Step(const Vector3& monster, float deltaTime, bool enabled, const PrototypeConfig& config = {}, int monsterRoom = -1);
 	void Reset();
 	ProximityLightNetState CaptureNetwork() const { return {elapsed, outputIntensity, dark}; }
 	void ApplyNetwork(const ProximityLightNetState& state)
@@ -29,12 +52,28 @@ public:
 	}
 	/** 같은 월드의 발광 메시를 연결한다. 재질 순서는 소등/약광/점등이며 상태 변경 때만 교체한다. */
 	bool BindEmissiveVisual(GameObject& visual, const std::array<std::shared_ptr<const Material>, 3>& materials);
+	/**
+	 * 아트 메시를 연결한다: 이 오브젝트와 자식의 StaticMesh, 그리고 부모 오브젝트 자신의 StaticMesh.
+	 * 켜짐은 아트가 넣은 원래 재질, 꺼짐·깜빡임은 Off Material. 연결한 메시 수를 반환한다.
+	 */
+	int BindArtVisual();
+	bool HasVisual() const { return !visualMeshes.empty(); }
 	float GetDarkRadius() const { return darkRadius; }
 	float GetFlickerTime() const { return flickerTime; }
 	float GetBaseIntensity() const { return baseIntensity; }
 	bool SetDarkRadius(float value);
 	bool SetFlickerTime(float value);
 	bool SetBaseIntensity(float value);
+	int GetMode() const { return static_cast<int>(mode); }
+	bool SetMode(int value);
+	ProximityLightMode GetModeEnum() const { return mode; }
+	bool GetSwitchArt() const { return switchArt; }
+	void SetSwitchArt(bool value) { switchArt = value; }
+	const std::shared_ptr<const Material>& GetOffMaterial() const { return offMaterial; }
+	void SetOffMaterial(std::shared_ptr<const Material> value) { offMaterial = std::move(value); }
+	/** Play 시작 때 정한 이 조명의 방 번호. -1이면 방 밖이라 Room 모드에서도 반경으로 판단한다. */
+	void SetRoom(int value) { room = value; }
+	int GetRoom() const { return room; }
 	bool IsDark() const { return dark; }
 	float GetOutputIntensity() const { return outputIntensity; }
 
@@ -42,8 +81,15 @@ private:
 	bool proximityEnabled=true;
 	void ApplyOutput();
 	std::vector<ObjectID> visualMeshes;
+	// 3재질 모드(그레이박스 램프)면 visualMaterials, 아트 모드면 메시별 원래 재질(artOnMaterials).
 	std::array<std::shared_ptr<const Material>, 3> visualMaterials;
+	std::vector<std::shared_ptr<const Material>> artOnMaterials;
+	bool artVisual = false;
 	int appliedVisualLevel = -1;
+	ProximityLightMode mode = ProximityLightMode::Radius;
+	bool switchArt = true;
+	std::shared_ptr<const Material> offMaterial;
+	int room = -1;
 	float darkRadius = 1500.0f;
 	float flickerTime = 0.6f;
 	float baseIntensity = 2.8f;

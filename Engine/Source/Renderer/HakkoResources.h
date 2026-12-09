@@ -8,6 +8,7 @@
 
 struct Vector3;
 class BakedEnvironment;
+class FontAtlasPage;
 class StaticMesh;
 class Texture2D;
 class TextureCube;
@@ -36,6 +37,13 @@ namespace HakkoResources
 	 * 할당 실패 예외는 전파한다. 실패 전에 등록한 텍스처는 유지한다.
 	 */
 	bool PrepareTextureProp(const Material* material, Hakko::DataHub::TexPropID& outTexturePropID);
+
+	/**
+	 * DataHub 초기화 후 메인 스레드에서 호출한다. 0번 칸에만 texture를 넣은 파티클용 텍스처 조합 ID를 출력한다.
+	 * texture가 nullptr이면 0(렌더러의 둥근 점)을 출력하고 true를 반환한다. 같은 텍스처는 등록된 조합을 재사용한다.
+	 * ID는 프레임 사이에 저장하지 않는다. 실패하면 false를 반환하고 출력값은 0이다.
+	 */
+	bool PrepareParticleTextureProp(const Texture2D* texture, Hakko::DataHub::TexPropID& outTexturePropID);
 
 	/**
 	 * DataHub 초기화 후 메인 스레드에서 호출한다. 재질과 정점 종류에 맞는 그리기 설정 ID를 출력한다.
@@ -77,6 +85,13 @@ namespace HakkoResources
 	 * 할당 실패 예외는 전파한다.
 	 */
 	bool PrepareSkyboxTexture(const std::array<const Texture2D*, 6>& faces, Hakko::DataHub::TexID& outTextureID);
+
+	/**
+	 * DataHub 초기화 후 메인 스레드에서 호출한다. 글리프 아틀라스 장을 동적 Hakko 텍스처로 등록하고 현재 ID를 출력한다.
+	 * 처음이면 만들고, 이미 있으면 pixelsChanged일 때만 픽셀 전체를 다시 보낸다. ID는 프레임 사이에 저장하지 않는다.
+	 * 실패하면 false이고 outTextureID는 0이다. 성공은 GPU 업로드 완료를 뜻하지 않는다.
+	 */
+	bool PrepareFontAtlasPage(const FontAtlasPage& page, bool pixelsChanged, Hakko::DataHub::TexID& outTextureID);
 
 	/**
 	 * DataHub 초기화 후 메인 스레드에서 호출한다. 저장소 루트 기준 경로의 픽셀 셰이더를 화면 전체 후처리용 그리기 설정으로 등록한다.

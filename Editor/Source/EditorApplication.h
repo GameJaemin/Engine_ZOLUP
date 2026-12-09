@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ComponentVisualizer.h"
 #include "EditorSelection.h"
 #include "EditorViewport.h"
 #include "EditorVisibility.h"
@@ -113,6 +114,9 @@ private:
 private:
 	// OnInitialize에서 빌리고 OnShutdown에서 비운다. 소유하지 않는다.
 	Engine* engine = nullptr;
+
+	// 뷰포트 아이콘과 선 표시의 등록부다. 패널보다 먼저 만들어지고 늦게 파괴되도록 앞에 둔다. 게임은 OnInitialize 뒤에 Get으로 등록한다.
+	ComponentVisualizerRegistry componentVisualizers;
 
 	// OnInitialize에서 엔진의 칸을 받아 만들고 OnShutdown에서 파괴한다. 그 사이에는 항상 유효하다.
 	std::unique_ptr<EditorWorldSession> worldSession;

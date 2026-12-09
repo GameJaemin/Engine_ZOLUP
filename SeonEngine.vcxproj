@@ -30,9 +30,12 @@
     <ClCompile Include="Editor\Source\EnvironmentBake.cpp" />
     <ClCompile Include="Editor\Source\SelectionHighlight.cpp" />
     <ClCompile Include="Editor\Source\SelectionBounds.cpp" />
-    <ClCompile Include="Editor\Source\LightGizmo.cpp" />
+    <ClCompile Include="Editor\Source\LightVisualizer.cpp" />
     <ClCompile Include="Editor\Source\GizmoDrawing.cpp" />
-    <ClCompile Include="Editor\Source\ColliderGizmo.cpp" />
+    <ClCompile Include="Editor\Source\ColliderVisualizer.cpp" />
+    <ClCompile Include="Editor\Source\ComponentVisualizer.cpp" />
+    <ClCompile Include="Editor\Source\EditorComponentVisualizers.cpp" />
+    <ClCompile Include="Editor\Source\ReflectionCaptureVisualizer.cpp" />
     <ClCompile Include="Editor\Source\EditorViewport.cpp" />
     <ClCompile Include="Editor\Source\EditorWorldSession.cpp" />
     <ClCompile Include="Editor\Source\Panels\ContentBrowserPanel.cpp" />
@@ -71,6 +74,8 @@
     <ClCompile Include="Engine\Source\UI\Widget.cpp" />
     <ClCompile Include="Engine\Source\UI\WidgetLayer.cpp" />
     <ClCompile Include="Engine\Source\UI\ImageWidget.cpp" />
+    <ClCompile Include="Engine\Source\UI\GlyphCache.cpp" />
+    <ClCompile Include="Engine\Source\UI\TextBlock.cpp" />
     <ClCompile Include="Engine\Source\Physics\CollisionProfile.cpp" />
     <ClCompile Include="Engine\Source\Physics\JoltBroadPhaseLayers.cpp">
       <PreprocessorDefinitions>JPH_OBJECT_STREAM;JPH_FLOATING_POINT_EXCEPTIONS_ENABLED;%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -108,6 +113,7 @@
     <ClCompile Include="Engine\Source\Component\GravityComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\PrefabInstanceComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\LightComponent.cpp" />
+    <ClCompile Include="Engine\Source\Component\ParticleSystemComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\PointLightComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\RigidBodyComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\SceneCapture2DComponent.cpp" />
@@ -144,6 +150,8 @@
     <ClCompile Include="Engine\Source\Renderer\TextureRenderTarget2D.cpp" />
     <ClCompile Include="Engine\Source\Renderer\WidgetRenderer.cpp" />
     <ClCompile Include="Engine\Source\Renderer\MaterialFile.cpp" />
+    <ClCompile Include="Engine\Source\Renderer\ParticleEffect.cpp" />
+    <ClCompile Include="Engine\Source\Renderer\ParticleEffectFile.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Source\Camera\CameraViewInfo.h" />
@@ -161,6 +169,7 @@
     <ClInclude Include="Engine\Source\Audio\AudioClipLoader.h" />
     <ClInclude Include="Engine\Source\Audio\AudioSystem.h" />
     <ClInclude Include="Engine\Source\Audio\PlayingSound.h" />
+    <ClInclude Include="Engine\Source\Audio\SoundGroupID.h" />
     <ClInclude Include="Engine\Source\Audio\SoundID.h" />
     <ClInclude Include="Engine\Source\Audio\SoundPlayOptions.h" />
     <ClInclude Include="Engine\Source\Audio\SoundAttenuation.h" />
@@ -175,6 +184,8 @@
     <ClInclude Include="Engine\Source\UI\WidgetLayer.h" />
     <ClInclude Include="Engine\Source\UI\WidgetDrawList.h" />
     <ClInclude Include="Engine\Source\UI\ImageWidget.h" />
+    <ClInclude Include="Engine\Source\UI\GlyphCache.h" />
+    <ClInclude Include="Engine\Source\UI\TextBlock.h" />
     <ClInclude Include="Engine\Source\Physics\CollisionChannel.h" />
     <ClInclude Include="Engine\Source\Physics\CollisionProfile.h" />
     <ClInclude Include="Engine\Source\Physics\OverlapInfo.h" />
@@ -213,9 +224,12 @@
     <ClInclude Include="Editor\Source\EnvironmentBake.h" />
     <ClInclude Include="Editor\Source\SelectionHighlight.h" />
     <ClInclude Include="Editor\Source\SelectionBounds.h" />
-    <ClInclude Include="Editor\Source\LightGizmo.h" />
+    <ClInclude Include="Editor\Source\LightVisualizer.h" />
     <ClInclude Include="Editor\Source\GizmoDrawing.h" />
-    <ClInclude Include="Editor\Source\ColliderGizmo.h" />
+    <ClInclude Include="Editor\Source\ColliderVisualizer.h" />
+    <ClInclude Include="Editor\Source\ComponentVisualizer.h" />
+    <ClInclude Include="Editor\Source\EditorComponentVisualizers.h" />
+    <ClInclude Include="Editor\Source\ReflectionCaptureVisualizer.h" />
     <ClInclude Include="Editor\Source\EditorViewport.h" />
     <ClInclude Include="Editor\Source\EditorWorldSession.h" />
     <ClInclude Include="Editor\Source\Panels\ContentBrowserPanel.h" />
@@ -244,6 +258,7 @@
     <ClInclude Include="Engine\Source\Component\GravityComponent.h" />
     <ClInclude Include="Engine\Source\Component\PrefabInstanceComponent.h" />
     <ClInclude Include="Engine\Source\Component\LightComponent.h" />
+    <ClInclude Include="Engine\Source\Component\ParticleSystemComponent.h" />
     <ClInclude Include="Engine\Source\Component\PointLightComponent.h" />
     <ClInclude Include="Engine\Source\Component\RigidBodyComponent.h" />
     <ClInclude Include="Engine\Source\Component\SceneCapture2DComponent.h" />
@@ -286,6 +301,8 @@
     <ClInclude Include="Engine\Source\Renderer\DebugDrawList.h" />
     <ClInclude Include="Engine\Source\Renderer\Material.h" />
     <ClInclude Include="Engine\Source\Renderer\MaterialFile.h" />
+    <ClInclude Include="Engine\Source\Renderer\ParticleEffect.h" />
+    <ClInclude Include="Engine\Source\Renderer\ParticleEffectFile.h" />
     <ClInclude Include="Engine\Source\Renderer\RenderScene.h" />
     <ClInclude Include="Engine\Source\Renderer\SceneRenderRequest.h" />
     <ClInclude Include="Engine\Source\Renderer\TextureRenderTarget2D.h" />
@@ -389,6 +406,7 @@
     <ClInclude Include="Engine\Renderer\Render\public\RenderOption.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
+    <PreferredToolArchitecture>x64</PreferredToolArchitecture>
     <VCProjectVersion>18.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
     <ProjectGuid>{92f1cd33-eb0d-4d78-b698-943535cae418}</ProjectGuid>
@@ -547,6 +565,10 @@
     <ClInclude Include="Game\Source\BabyDoll\RearCameraComponent.h" />
     <ClCompile Include="Game\Source\BabyDoll\CaughtCameraComponent.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\CaughtCameraComponent.h" />
+    <ClCompile Include="Game\Source\BabyDoll\CameraCeiling.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\CameraCeiling.h" />
+    <ClCompile Include="Game\Source\BabyDoll\InteractionPromptUi.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\InteractionPromptUi.h" />
     <ClCompile Include="Game\Source\BabyDoll\VoxelDollComponent.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\VoxelDollComponent.h" />
     <ClCompile Include="Game\Source\BabyDoll\TraversalComponent.cpp" />
@@ -558,7 +580,10 @@
     <ClCompile Include="Game\Source\BabyDoll\ObjectSoundComponent.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\ObjectSoundComponent.h" />
     <ClCompile Include="Game\Source\BabyDoll\ChapterContent.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\PrototypeMapComponent.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\PrototypeMapComponent.cpp">
+      <!-- Debug: its many registered field lambdas exceed the default COFF section limit (C1128). -->
+      <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\ChapterSave.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\CheckpointIO.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\CheckpointWriter.cpp" />
@@ -575,5 +600,55 @@
     <ClInclude Include="Game\Source\BabyDoll\BabyDollPlayingSound.h" />
     <ClCompile Include="Game\Source\BabyDoll\BabyDollPlayingSound.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollPlaybackOptions.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\GameLaunchApplications.cpp" />
+    <ClCompile Include="Game\Source\GameLaunchAuthoringTests.cpp" />
+    <ClCompile Include="Game\Source\GameLaunchContentKit.cpp" />
+    <ClCompile Include="Game\Source\GameLaunchMapTools.cpp" />
+    <ClCompile Include="Game\Source\GameLaunchPlayTests.cpp" />
+    <ClCompile Include="Game\Source\GameLaunchReviewTests.cpp" />
+    <ClCompile Include="Game\Source\GameLaunchScenarioTests.cpp" />
+    <ClCompile Include="Game\Source\GameComponentRegistration.cpp" />
+    <ClInclude Include="Game\Source\GameLaunch.h" />
+    <ClInclude Include="Game\Source\BabyDoll\BabyDollOnlineLaunch.h" />
+  </ItemGroup>
+  <ItemGroup>
+<ClInclude Include="Game\Source\BabyDoll\SoundRingAppearanceComponent.h" />
+<ClCompile Include="Game\Source\BabyDoll\SoundRingAppearanceComponent.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\ContentAuthoring.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\HidingAuthoring.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\TriggerAuthoring.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenario.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\ContentKitTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioFlowTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\PrefabizeLevel.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\PrototypeMapTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioGuide.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\PrototypeTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\ContentAuthoringTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\HidingAuthoringTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LevelEditorPlayTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\TriggerAuthoringTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\ChapterTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\SpreadBasement.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LevelEditorPlayComponent.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LevelWalkApplication.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioRuntime.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioUi.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioGuideTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioPresentation.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\PrototypeMapRegistration.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\ContentFieldViews.cpp">
+      <!-- Debug: its many field-view lambdas exceed the default COFF section limit (C1128). -->
+      <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
   </ItemGroup>
 </Project>

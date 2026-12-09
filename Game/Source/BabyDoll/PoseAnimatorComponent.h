@@ -21,6 +21,12 @@ public:
 	std::string_view GetClipName() const;
 	/** 이름이 같은 클립의 길이(초). 없으면 0이다. */
 	float GetClipDuration(std::string_view name) const;
+	/** 현재 클립 길이(초). 클립이 없으면 0이다. */
+	float GetCurrentClipDuration() const;
+	/** 반복 횟수를 포함한 재생 위치(클립 길이 단위). 1.5는 두 번째 반복의 중간이다. */
+	float GetCyclePosition() const;
+	/** 반복 위치를 직접 맞춘다. 걸음 표시가 왼발/오른발 반주기를 고를 때 쓴다. */
+	void SetCyclePosition(float cycles);
 	bool TryGetNodeWorldPosition(std::string_view name, Vector3& position) const;
 	void SetPlaying(bool newPlaying) { playing = newPlaying; }
 

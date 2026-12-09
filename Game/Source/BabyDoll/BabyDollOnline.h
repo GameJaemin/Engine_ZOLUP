@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BabyDollNet.h"
+#include "BabyDollOnlineLaunch.h"
 #include "ObjectSoundComponent.h"
 #include "Core/Math/Transform.h"
 
@@ -17,17 +18,6 @@
  *
  * 역할: 호스트 = P1(S 왼발, T 상호작용, Space). 참가자 = P2(S 또는 마침표 오른발, 마우스 시야).
  */
-struct BabyDollOnlineLaunch
-{
-	bool host = false;
-	bool join = false;
-	std::string address = "127.0.0.1";
-	// 자동 시험: 두 창이 봇 입력으로 걷고 보며 해시 비교 결과를 로그에 남긴 뒤 종료한다.
-	bool autoTest = false;
-	float autoTestSeconds = 45.0f;
-	bool v4Scenario = false, expectReject = false, mismatch = false;
-};
-
 enum class OnlineMessage : std::uint8_t
 {
 	// 호스트 → 참가자

@@ -29,7 +29,7 @@ public:
 	const Vector2& GetImageSize() const { return imageSize; }
 
 protected:
-	Vector2 ComputeDesiredSize() const override;
+	Vector2 ComputeDesiredSize(float layoutScale) const override;
 	void PaintSelf(WidgetDrawList& drawList) const override;
 
 private:

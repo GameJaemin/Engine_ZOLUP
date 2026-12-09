@@ -8,7 +8,14 @@
 class PlayerMoveComponent final : public Component
 {
 public:
-	void Reset(const Vector3& spawn);
+	/** firstFoot: v5 4.8 — at start/restart only that foot (0 = S left, 1 = . right) may take the first step; -1 = either. */
+	void Reset(const Vector3& spawn, int firstFoot = -1);
+	/** v5 4.8: start/restart — only this foot may take the first step (0 = S, 1 = .). */
+	void RequireFirstFoot(int foot) { lastFoot = -1; sinceFoot = 10.0f; requiredFirstFoot = foot == 0 || foot == 1 ? foot : -1; }
+	/** Off in automated test runs so scripted feet stay deterministic. */
+	inline static bool randomFirstFoot = true;
+	/** The foot the next step must use, or -1 when either works (first step with no rule). */
+	int GetNextFoot() const { return lastFoot >= 0 ? 1 - lastFoot : requiredFirstFoot; }
 	void Step(const PrototypeCommand& command, float viewYaw, float deltaTime, const PrototypeConfig& config, const GameplaySpace& space, bool freeMove);
 	void SetMode(PlayerMode newMode);
 	void Teleport(const Vector3& destination);
@@ -20,9 +27,11 @@ public:
 	void SetYaw(float yaw) { if(std::isfinite(yaw)) {bodyYaw=std::remainder(yaw,360.0f);} }
 	float GetMomentum() const { return momentum; }
 	int GetLastFoot() const { return lastFoot; }
+	/** 받아들인 발 입력 수. 표시 쪽이 새 걸음을 세는 데만 쓴다(저장·동기화하지 않는다). */
+	int GetStepCount() const { return stepCount; }
 	void ApplyRemote(const Vector3& value, float yaw, PlayerMode state, float speed, int foot, bool stumbling)
 	{
-		position = value; bodyYaw = yaw; mode = state; actualSpeed = speed; velocity = PrototypeMath::Direction(yaw) * speed; lastFoot = foot; stumbleRemaining = stumbling ? 1.0f : 0.0f;
+		position = value; bodyYaw = yaw; mode = state; actualSpeed = speed; velocity = PrototypeMath::Direction(yaw) * speed; if (foot >= 0 && foot != lastFoot) { ++stepCount; } lastFoot = foot; stumbleRemaining = stumbling ? 1.0f : 0.0f;
 	}
 	void RestoreFoot(int foot) { if (foot >= -1 && foot <= 1) { lastFoot = foot; sinceFoot = 10.0f; } }
 	bool HasMistake() const { return mistakeCount > 0; }
@@ -41,6 +50,8 @@ private:
 	float stepInterval = 0.6f;
 	float stateTime = 0.0f;
 	int lastFoot = -1;
+	int requiredFirstFoot = -1;
+	int stepCount = 0;
 	int mistakeCount = 0;
 	int mistakeFoot = -1;
 	float stumbleRemaining = 0.0f;

@@ -1,23 +1,18 @@
 #include "ViewportPanel.h"
 
 #include "Camera/CameraViewInfo.h"
-#include "Component/AudioComponent.h"
-#include "Component/AudioListenerComponent.h"
-#include "Component/CameraComponent.h"
-#include "Component/LightComponent.h"
 #include "Component/TransformComponent.h"
+#include "ComponentVisualizer.h"
 #include "Core/Math/Matrix4x4.h"
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Transform.h"
 #include "Core/Math/Vector3.h"
 #include "DataHub_Resource.h"
 #include "EditorAssetDragDrop.h"
-#include "ColliderGizmo.h"
 #include "EditorSelection.h"
 #include "EditorViewport.h"
 #include "EditorVisibility.h"
 #include "GameObject.h"
-#include "LightGizmo.h"
 #include "ObjectID.h"
 #include "Renderer/TextureRenderTarget2D.h"
 #include "World.h"
@@ -31,7 +26,6 @@
 #include <cstdint>
 #include <cstdio>
 #include <memory>
-#include <numbers>
 #include <optional>
 #include <span>
 #include <string>
@@ -39,63 +33,14 @@
 
 namespace
 {
-	enum class ViewportIconKind
-	{
-		Camera,
-		Light,
-		AudioListener,
-		Audio,
-	};
-
-	// 아이콘을 가진 컴포넌트가 없으면 nullopt다. 컴포넌트가 여러 개면 위에서부터 처음 찾은 종류를 쓴다.
-	std::optional<ViewportIconKind> FindIconKind(const GameObject& gameObject)
-	{
-		if (gameObject.GetComponent<CameraComponent>() != nullptr) { return ViewportIconKind::Camera; }
-		if (gameObject.GetComponent<LightComponent>() != nullptr) { return ViewportIconKind::Light; }
-		if (gameObject.GetComponent<AudioListenerComponent>() != nullptr) { return ViewportIconKind::AudioListener; }
-		if (gameObject.GetComponent<AudioComponent>() != nullptr) { return ViewportIconKind::Audio; }
-		return std::nullopt;
-	}
-
-	// (x, y)는 아이콘 중심의 ImGui 화면 좌표이며 y는 아래로 갈수록 커진다.
-	void DrawIconShape(ImDrawList& drawList, ViewportIconKind kind, float x, float y, ImU32 color)
-	{
-		switch (kind)
-		{
-		case ViewportIconKind::Camera:
-			drawList.AddRectFilled(ImVec2{ x - 7.0f, y - 4.0f }, ImVec2{ x + 2.0f, y + 4.0f }, color, 1.0f);
-			drawList.AddQuadFilled(ImVec2{ x + 2.0f, y - 2.0f }, ImVec2{ x + 7.0f, y - 4.0f }, ImVec2{ x + 7.0f, y + 4.0f }, ImVec2{ x + 2.0f, y + 2.0f }, color);
-			break;
-		case ViewportIconKind::Light:
-			// 해 모양: 가운데 원과 상하좌우 빛줄기
-			drawList.AddCircleFilled(ImVec2{ x, y }, 3.5f, color);
-			drawList.AddLine(ImVec2{ x, y - 8.0f }, ImVec2{ x, y - 5.5f }, color, 1.5f);
-			drawList.AddLine(ImVec2{ x, y + 5.5f }, ImVec2{ x, y + 8.0f }, color, 1.5f);
-			drawList.AddLine(ImVec2{ x - 8.0f, y }, ImVec2{ x - 5.5f, y }, color, 1.5f);
-			drawList.AddLine(ImVec2{ x + 5.5f, y }, ImVec2{ x + 8.0f, y }, color, 1.5f);
-			break;
-		case ViewportIconKind::AudioListener:
-			// 헤드폰 모양: 머리띠 반원과 양쪽 귀덮개. pi부터 2 * pi까지가 화면 위쪽 반원이다.
-			drawList.PathArcTo(ImVec2{ x, y + 1.0f }, 6.0f, std::numbers::pi_v<float>, 2.0f * std::numbers::pi_v<float>);
-			drawList.PathStroke(color, 0, 1.5f);
-			drawList.AddRectFilled(ImVec2{ x - 7.5f, y }, ImVec2{ x - 4.0f, y + 6.0f }, color, 1.0f);
-			drawList.AddRectFilled(ImVec2{ x + 4.0f, y }, ImVec2{ x + 7.5f, y + 6.0f }, color, 1.0f);
-			break;
-		case ViewportIconKind::Audio:
-			// 스피커 모양
-			drawList.AddRectFilled(ImVec2{ x - 6.0f, y - 3.0f }, ImVec2{ x - 2.0f, y + 3.0f }, color);
-			drawList.AddQuadFilled(ImVec2{ x - 2.0f, y - 3.0f }, ImVec2{ x + 4.0f, y - 7.0f }, ImVec2{ x + 4.0f, y + 7.0f }, ImVec2{ x - 2.0f, y + 3.0f }, color);
-			break;
-		}
-	}
-
 	// 아이콘 배경 원의 반지름(픽셀)이다. 클릭 판정도 같은 값을 쓴다.
 	constexpr float IconRadius = 11.0f;
 
 	struct ObjectIcon
 	{
 		ObjectID objectID;
-		ViewportIconKind kind;
+		// 아이콘 모양을 그리는 표시다. ComponentVisualizerRegistry가 소유하며 등록부가 살아 있는 동안 유효하다.
+		const ComponentVisualizer* visualizer = nullptr;
 		// 아이콘 중심의 ImGui 화면 좌표다.
 		ImVec2 center;
 	};
@@ -113,14 +58,15 @@ namespace
 		Matrix4x4 projection;
 		if (!cameraViewInfo.CalculateProjectionMatrix(imageWidth / imageHeight, projection)) { return icons; }
 		const Matrix4x4 viewProjection = cameraViewInfo.CalculateViewMatrix() * projection;
+		const ComponentVisualizerRegistry& visualizers = ComponentVisualizerRegistry::Get();
 
 		for (const std::unique_ptr<GameObject>& object : world->GetGameObjects())
 		{
 			const GameObject& gameObject = *object;
 			if (gameObject.IsPendingDestroy()) { continue; }
 			if (visibility.IsHidden(gameObject) || !gameObject.IsActiveInHierarchy()) { continue; }
-			const std::optional<ViewportIconKind> kind = FindIconKind(gameObject);
-			if (!kind.has_value()) { continue; }
+			const ComponentVisualizer* visualizer = visualizers.FindIcon(gameObject);
+			if (visualizer == nullptr) { continue; }
 			const TransformComponent* transform = gameObject.GetComponent<TransformComponent>();
 			if (transform == nullptr) { continue; }
 
@@ -137,7 +83,7 @@ namespace
 
 			const float x = imageMin.x + (ndcX + 1.0f) * 0.5f * imageWidth;
 			const float y = imageMin.y + (1.0f - ndcY) * 0.5f * imageHeight;
-			icons.push_back(ObjectIcon{ gameObject.GetObjectID(), *kind, ImVec2{ x, y } });
+			icons.push_back(ObjectIcon{ gameObject.GetObjectID(), visualizer, ImVec2{ x, y } });
 		}
 		return icons;
 	}
@@ -153,7 +99,7 @@ namespace
 		for (const ObjectIcon& icon : icons)
 		{
 			drawList->AddCircleFilled(icon.center, IconRadius, IconBackground);
-			DrawIconShape(*drawList, icon.kind, icon.center.x, icon.center.y, IconForeground);
+			icon.visualizer->drawIcon(*drawList, icon.center, IconForeground);
 		}
 		drawList->PopClipRect();
 	}
@@ -670,8 +616,16 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, Viewpor
 		// Checkbox는 눌러도 팝업을 닫지 않아 여러 항목을 한 번에 바꿀 수 있다.
 		EditorShowFlags& showFlags = viewport.GetShowFlags();
 		ImGui::Checkbox("Icons", &showFlags.icons);
-		ImGui::Checkbox("Light", &showFlags.lightGizmo);
-		ImGui::Checkbox("Collider", &showFlags.colliderGizmo);
+		for (const std::string& name : ComponentVisualizerRegistry::Get().GetShowNames())
+		{
+			// 체크박스는 bool이 필요해서, 집합에 없으면 켜진 것으로 바꿔 넘긴 뒤 바뀐 값을 집합에 되돌린다.
+			bool isShown = !showFlags.hiddenVisualizers.contains(name);
+			if (ImGui::Checkbox(name.c_str(), &isShown))
+			{
+				if (isShown) { showFlags.hiddenVisualizers.erase(name); }
+				else { showFlags.hiddenVisualizers.insert(name); }
+			}
+		}
 		ImGui::Checkbox("Transform", &showFlags.transformGizmo);
 		ImGui::Checkbox("Selection Outline", &showFlags.selectionOutline);
 		ImGui::EndPopup();
@@ -739,8 +693,10 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, Viewpor
 				// world가 nullptr이면 아이콘을 모으지 않으므로 클릭과 사각형 판정에서도 함께 빠진다.
 				const std::vector<ObjectIcon> icons = CollectObjectIcons(showFlags.icons ? world : nullptr, visibility, viewport.GetCameraViewInfo(), imageMin, imageMax);
 				DrawObjectIcons(icons, imageMin, imageMax);
-				if (showFlags.lightGizmo) { DrawSelectedLightGizmo(selection, viewport.GetCameraViewInfo(), imageMin, imageMax); }
-				if (showFlags.colliderGizmo) { DrawSelectedColliderGizmo(selection, visibility, viewport.GetCameraViewInfo(), imageMin, imageMax); }
+				if (world != nullptr)
+				{
+					ComponentVisualizerRegistry::Get().DrawLines(*world, selection, visibility, viewport.GetCameraViewInfo(), imageMin, imageMax, showFlags.hiddenVisualizers);
+				}
 				if (showFlags.transformGizmo) { gizmoResult = DrawTransformGizmo(selection, viewport, index, gizmoMode, snapStep, scaleDragStarts, imageMin, imageMax); }
 				didModifyWorld = gizmoResult.didChangeTransform;
 				const bool gizmoClaimsClick = ImGuizmo::IsUsingAny() || (gizmoResult.wasDrawn && ImGuizmo::IsOver());

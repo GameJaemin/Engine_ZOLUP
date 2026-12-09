@@ -1,6 +1,7 @@
 #include "Input/InputState.h"
 
 #include <cstddef>
+#include <vector>
 
 namespace
 {
@@ -57,6 +58,14 @@ void InputState::ReleaseAllKeys()
 		frameEvents.push_back(KeyEvent{ static_cast<Key>(index), KeyEventType::Released });
 		downKeys[index] = false;
 	}
+}
+
+void InputState::ConsumeKey(Key key)
+{
+	if (!IsRecordableKey(key)) { return; }
+
+	std::erase_if(frameEvents, [key](const KeyEvent& keyEvent) { return keyEvent.key == key; });
+	downKeys[ToIndex(key)] = false;
 }
 
 bool InputState::IsKeyDown(Key key) const

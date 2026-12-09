@@ -13,7 +13,7 @@ class AssetManager;
 /** 파일에 적을 수 있는 에셋 참조다. path가 비어 있으면 "지정 안 함"이다. */
 struct SavedAssetReference
 {
-	// 에셋 타입 이름이다. "StaticMesh", "Material", "Texture"(Texture2D), "TextureCube", "Model" 중 하나다.
+	// 에셋 타입 이름이다. "StaticMesh", "Material", "Texture"(Texture2D), "TextureCube", "Model", "AudioClip", "ParticleEffect" 중 하나다.
 	std::string type;
 	// 에셋 경로(Asset::GetPath)의 파일 부분을 디스크의 실제 표기로 바꾼 값이다. 비어 있으면 가리키지 않는 참조다.
 	std::string path;

@@ -793,13 +793,13 @@ std::optional<std::vector<GameObjectSnapshot>> ReadGameObjects(const rapidjson::
 	{
 		const std::string objectContext = std::format("{}: objects[{}]", context, objects.size());
 		GameObjectSnapshot& object = objects.emplace_back();
-		// prefab이 있으면 인스턴스 항목이다. 인스턴스는 id, name, folder, children, prefab, transform, overrides, removedObjects, removedComponents, addedComponents만,
-		// 일반 객체는 id, name, folder, children, components만 받는다. 오타를 조용히 넘기지 않으려고 그 밖의 항목은 실패한다.
+		// prefab이 있으면 인스턴스 항목이다. 인스턴스는 id, name, folder, active, children, prefab, transform, overrides, removedObjects, removedComponents, addedComponents만,
+		// 일반 객체는 id, name, folder, active, children, components만 받는다. 오타를 조용히 넘기지 않으려고 그 밖의 항목은 실패한다.
 		const bool isInstance = objectJson.IsObject() && objectJson.HasMember("prefab");
-		const bool hasKnownMembers = isInstance ? HasOnlyMembers(objectJson, { "id", "name", "folder", "children", "prefab", "transform", "overrides", "removedObjects", "removedComponents", "addedComponents" }) : HasOnlyMembers(objectJson, { "id", "name", "folder", "children", "components" });
+		const bool hasKnownMembers = isInstance ? HasOnlyMembers(objectJson, { "id", "name", "folder", "active", "children", "prefab", "transform", "overrides", "removedObjects", "removedComponents", "addedComponents" }) : HasOnlyMembers(objectJson, { "id", "name", "folder", "active", "children", "components" });
 		if (!hasKnownMembers)
 		{
-			LogFormatError(objectContext, isInstance ? "prefab instance must be an object with only id, name, folder, children, prefab, transform, overrides, removedObjects, removedComponents and addedComponents" : "object must be an object with only id, name, folder, children and components");
+			LogFormatError(objectContext, isInstance ? "prefab instance must be an object with only id, name, folder, active, children, prefab, transform, overrides, removedObjects, removedComponents and addedComponents" : "object must be an object with only id, name, folder, active, children and components");
 			return std::nullopt;
 		}
 		const auto id = objectJson.FindMember("id");

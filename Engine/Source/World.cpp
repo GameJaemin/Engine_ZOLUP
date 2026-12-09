@@ -1,5 +1,7 @@
 #include "World.h"
 
+#include "Audio/AudioSystem.h"
+#include "Component/AudioListenerComponent.h"
 #include "Component/AudioComponent.h"
 #include "Component/CameraComponent.h"
 #include "Component/TransformComponent.h"
@@ -32,6 +34,9 @@ World::~World()
 	// 플레이 중에 파괴되어도 BeginPlay를 받은 객체가 EndPlay를 받게 한다. ID 조회가 되도록 인덱스를 비우기 전에 부른다.
 	EndPlay();
 
+	// 이 월드의 재생을 모두 정리한다. 컴포넌트를 거치지 않은 재생도 함께 정리된다.
+	if (audioSystem != nullptr) { audioSystem->ReleaseSoundGroup(soundGroup); }
+
 	// 객체 파괴 도중 들어오는 ID 조회가 파괴 중인 객체를 돌려주지 않게 인덱스를 먼저 비운다.
 	gameObjectsByID.clear();
 }
@@ -56,6 +61,14 @@ RenderScene& World::GetRenderScene()
 JoltPhysicsScene& World::GetPhysicsScene()
 {
 	return physicsScene;
+}
+
+void World::SetAudioSystem(AudioSystem* newAudioSystem)
+{
+	if (audioSystem != nullptr) { audioSystem->ReleaseSoundGroup(soundGroup); }
+
+	audioSystem = newAudioSystem;
+	soundGroup = audioSystem != nullptr ? audioSystem->CreateSoundGroup() : SoundGroupID{};
 }
 
 GameObject* World::AddGameObject(std::unique_ptr<GameObject> newGameObject)
@@ -338,6 +351,28 @@ bool World::SetActiveCamera(CameraComponent* camera)
 	return true;
 }
 
+void World::RegisterAudioListener(AudioListenerComponent* listener)
+{
+	if (listener == nullptr || std::ranges::find(audioListeners, listener) != audioListeners.end()) { return; }
+
+	audioListeners.push_back(listener);
+	if (audioListeners.size() == 2)
+	{
+		Log::Write(LogLevel::Warning, "Audio", "World has more than one AudioListenerComponent; the first active one is used");
+	}
+}
+
+void World::UnregisterAudioListener(AudioListenerComponent* listener)
+{
+	std::erase(audioListeners, listener);
+}
+
+const AudioListenerComponent* World::FindAudioListener() const
+{
+	const auto found = std::ranges::find_if(audioListeners, [](const AudioListenerComponent* listener) { return listener->IsOwnerActive(); });
+	return found != audioListeners.end() ? *found : nullptr;
+}
+
 void World::BeginPlay()
 {
 	if (hasBegunPlay) { return; }
@@ -404,7 +439,7 @@ void World::NotifyActiveChanged(GameObject& gameObject)
 			GameObject* target = targets[index];
 			for (const std::unique_ptr<Component>& component : target->GetComponents())
 			{
-				if (auto* audio = dynamic_cast<AudioComponent*>(component.get())) { audio->StopAll(); }
+				if (auto* audio = dynamic_cast<AudioComponent*>(component.get())) { audio->Stop(); }
 			}
 
 			const std::vector<GameObject*>& children = target->GetChildren();

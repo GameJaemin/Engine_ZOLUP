@@ -8,6 +8,7 @@
 #include "Core/Math/Matrix4x4.h"
 #include "Core/Math/Transform.h"
 #include "Core/Math/Vector3.h"
+#include "EditorComponentVisualizers.h"
 #include "Engine.h"
 #include "Font.h"
 #include "GameObject.h"
@@ -201,7 +202,7 @@ namespace
 				const StaticMeshComponent* meshComponent = dynamic_cast<const StaticMeshComponent*>(component.get());
 				if (meshComponent == nullptr) { continue; }
 				const std::shared_ptr<const StaticMesh>& mesh = meshComponent->GetStaticMesh();
-				if (mesh == nullptr || !mesh->skinWeights.empty()) { continue; }
+				if (!IsAssetUsable(mesh) || !mesh->skinWeights.empty()) { continue; }
 
 				for (std::size_t index = 2; index < mesh->indices.size(); index += 3)
 				{
@@ -320,7 +321,7 @@ namespace
 					const StaticMeshComponent* meshComponent = dynamic_cast<const StaticMeshComponent*>(component.get());
 					if (meshComponent == nullptr) { continue; }
 					const std::shared_ptr<const StaticMesh>& mesh = meshComponent->GetStaticMesh();
-					if (mesh == nullptr || mesh->vertices.empty() || !mesh->skinWeights.empty()) { continue; }
+					if (!IsAssetUsable(mesh) || mesh->vertices.empty() || !mesh->skinWeights.empty()) { continue; }
 
 					hasMesh = true;
 					if (!IsMeshInsideBox(*mesh, worldViewProjection, box))
@@ -400,6 +401,13 @@ namespace
 bool EditorApplication::OnInitialize(Engine& inEngine)
 {
 	engine = &inEngine;
+
+	// 에디터 표시를 먼저 등록해야 게임 표시보다 아이콘 우선순위가 앞선다.
+	if (!RegisterEditorComponentVisualizers(componentVisualizers))
+	{
+		Log::Write(LogLevel::Error, "Editor", "Component visualizer registration failed");
+		return false;
+	}
 
 	// Edit World와 Play World를 담을 칸을 엔진에서 받아 세션에 넘긴다. 칸은 엔진이 소유한다.
 	WorldContext& editContext = engine->CreateWorldContext();

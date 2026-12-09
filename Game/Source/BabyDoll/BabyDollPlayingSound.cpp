@@ -54,7 +54,9 @@ bool BabyDollPlayingSound::Start(ma_engine& engine, const Vector3& audioPosition
 	{
 		ma_sound_set_attenuation_model(&sound, ma_attenuation_model_linear);
 		ma_sound_set_max_distance(&sound, options.maxDistanceCm * 0.01f);
-		ma_sound_set_rolloff(&sound, 1.0f);
+		// Linear gain reaches exactly minGain at maxDistance (v5 roar: 100% at 5 m -> 20% at 80 m).
+		ma_sound_set_rolloff(&sound, 1.0f - options.minGain);
+		ma_sound_set_min_gain(&sound, options.minGain);
 	}
 	return ma_sound_start(&sound) == MA_SUCCESS;
 }

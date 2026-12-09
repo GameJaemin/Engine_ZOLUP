@@ -22,7 +22,7 @@ void ImageWidget::SetImageSize(const Vector2& newImageSize)
 	imageSize = newImageSize;
 }
 
-Vector2 ImageWidget::ComputeDesiredSize() const
+Vector2 ImageWidget::ComputeDesiredSize(float) const
 {
 	return imageSize;
 }

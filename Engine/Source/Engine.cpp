@@ -104,7 +104,7 @@ namespace
 		}
 
 		RenderScene& scene = request.scene.get();
-		const FramePreparationResult result = scene.PrepareFrame(request.camera, renderArea, projectionAspectRatio, shadowAtlas, request.debugDraws, request.hiddenGameObjects, layer);
+		const FramePreparationResult result = scene.PrepareFrame(request.camera, renderArea, projectionAspectRatio, shadowAtlas, request.debugDraws, request.hiddenGameObjects, elapsedSeconds, layer);
 		if (result == FramePreparationResult::Ready)
 		{
 			Hakko::DataHub::SetLayerCompositeTarget(output, layer);
@@ -568,8 +568,12 @@ void Engine::UpdateWorldContexts(float deltaSeconds)
 	{
 		WorldContext& context = *worldContexts[index];
 		World* world = context.GetWorld();
-		// 빈 칸과 멈춘 칸은 건드리지 않는다. 멈춘 칸은 편집 중이거나 일시정지한 World다.
-		if (world == nullptr || !context.IsRunning()) { continue; }
+		if (world == nullptr) { continue; }
+
+		// 멈춘 칸의 World는 소리도 멈춘다. 상태가 그대로이거나 연결 전(묶음 없음)이면 아무 일도 하지 않는다.
+		audioSystem.SetSoundGroupPaused(world->GetSoundGroup(), !context.IsRunning());
+		// 멈춘 칸은 갱신하지 않는다. 멈춘 칸은 편집 중이거나 일시정지한 World다.
+		if (!context.IsRunning()) { continue; }
 
 		// 이 칸을 보여 주는 뷰포트가 만든 입력을 건넨다. 그런 뷰포트가 없거나 입력을 주지 않으면 누르던 키를 뗀다.
 		bool receivedInput = false;
@@ -586,8 +590,28 @@ void Engine::UpdateWorldContexts(float deltaSeconds)
 			}
 		}
 		if (!receivedInput) { world->ReleaseInput(); }
-		if (!world->HasBegunPlay()) { world->BeginPlay(); }
+		if (!world->HasBegunPlay())
+		{
+			// 엔진이 돌리는 World만 소리를 낸다. 첫 BeginPlay 전에 한 번 연결한다.
+			// audioSystem은 worldContexts보다 먼저 선언되고 Shutdown에서 칸을 비운 뒤 닫으므로 World보다 오래 산다.
+			if (world->GetAudioSystem() == nullptr) { world->SetAudioSystem(&audioSystem); }
+			world->BeginPlay();
+		}
 		world->Update(deltaSeconds);
+
+		// 이 칸을 보여 주는 뷰포트 중 처음으로 청취 자세를 준 것을 이 World의 청취자로 쓴다.
+		// 갱신 뒤에 정해야 이번 프레임에 움직인 위치로 듣는다. 아무도 주지 않으면 이전 자세를 유지한다.
+		for (const std::unique_ptr<Viewport>& viewport : viewports)
+		{
+			if (viewport->GetWorldContext() != &context) { continue; }
+
+			AudioListenerPose pose;
+			if (viewport->BuildAudioListener(pose))
+			{
+				audioSystem.SetSoundGroupListenerPose(world->GetSoundGroup(), pose.position, pose.forward, pose.up);
+				break;
+			}
+		}
 	}
 }
 

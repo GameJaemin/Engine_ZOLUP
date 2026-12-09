@@ -1,0 +1,234 @@
+#include "Renderer/ParticleEffectFile.h"
+
+#include "Core/FileHelper.h"
+#include "Core/Log.h"
+#include "Scene/SnapshotJson.h"
+
+#include "rapidjson/document.h"
+#include "rapidjson/error/en.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <format>
+#include <limits>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <unordered_set>
+#include <vector>
+
+namespace
+{
+	void LogFailure(std::string_view pathText, std::string_view reason)
+	{
+		Log::Write(LogLevel::Error, "ParticleEffect", std::format("{}: {}", pathText, reason));
+	}
+
+	/** float로 나타낼 수 있는 유한한 숫자면 그 값을, 아니면 nullopt를 반환한다. 범위는 FindInvalidParticleField가 본다. */
+	std::optional<float> ReadFloat(const rapidjson::Value& value)
+	{
+		if (!value.IsNumber()) { return std::nullopt; }
+
+		const double number = value.GetDouble();
+		if (!std::isfinite(number) || std::abs(number) > std::numeric_limits<float>::max()) { return std::nullopt; }
+		return static_cast<float>(number);
+	}
+
+	/** 숫자 3개로 된 배열이면 Vector3를, 아니면 nullopt를 반환한다. */
+	std::optional<Vector3> ReadVector3(const rapidjson::Value& value)
+	{
+		if (!value.IsArray() || value.Size() != 3) { return std::nullopt; }
+
+		const std::optional<float> x = ReadFloat(value[0]);
+		const std::optional<float> y = ReadFloat(value[1]);
+		const std::optional<float> z = ReadFloat(value[2]);
+		if (!x.has_value() || !y.has_value() || !z.has_value()) { return std::nullopt; }
+		return Vector3{ *x, *y, *z };
+	}
+
+	/** int 범위의 정수면 그 값을, 아니면 nullopt를 반환한다. */
+	std::optional<int> ReadInt(const rapidjson::Value& value)
+	{
+		if (!value.IsInt()) { return std::nullopt; }
+		return value.GetInt();
+	}
+
+	std::optional<ParticleEmitShape> ReadShape(const rapidjson::Value& value)
+	{
+		if (!value.IsString()) { return std::nullopt; }
+
+		const std::string_view text(value.GetString(), value.GetStringLength());
+		if (text == "Cone") { return ParticleEmitShape::Cone; }
+		if (text == "Sphere") { return ParticleEmitShape::Sphere; }
+		if (text == "Box") { return ParticleEmitShape::Box; }
+		return std::nullopt;
+	}
+
+	std::optional<ParticleBlendMode> ReadBlendMode(const rapidjson::Value& value)
+	{
+		if (!value.IsString()) { return std::nullopt; }
+
+		const std::string_view text(value.GetString(), value.GetStringLength());
+		if (text == "Additive") { return ParticleBlendMode::Additive; }
+		if (text == "Lit") { return ParticleBlendMode::Lit; }
+		return std::nullopt;
+	}
+
+	/** 비어 있지 않은 문자열이면 경로를, null이면 경로 없음을 담아 반환한다. 다른 값이면 nullopt를 반환한다. */
+	std::optional<std::optional<std::string>> ReadTexturePath(const rapidjson::Value& value)
+	{
+		if (value.IsNull()) { return std::optional<std::string>(); }
+		if (!value.IsString() || value.GetStringLength() == 0) { return std::nullopt; }
+		return std::optional<std::string>(std::string(value.GetString(), value.GetStringLength()));
+	}
+
+	const char* GetShapeName(ParticleEmitShape shape)
+	{
+		switch (shape)
+		{
+		case ParticleEmitShape::Sphere: return "Sphere";
+		case ParticleEmitShape::Box: return "Box";
+		default: return "Cone";
+		}
+	}
+
+	/** 읽은 값을 target에 넣는다. 값이 없으면(잘못된 값) false를 반환한다. */
+	template <typename T>
+	bool Assign(T& target, const std::optional<T>& value)
+	{
+		if (!value.has_value()) { return false; }
+		target = *value;
+		return true;
+	}
+}
+
+bool ReadParticleEffectFile(const std::filesystem::path& absolutePath, ParticleSettings& outSettings)
+{
+	const std::string pathText = PathToText(absolutePath);
+
+	std::vector<std::byte> bytes;
+	if (!FileHelper::ReadAllBytes(absolutePath, bytes))
+	{
+		LogFailure(pathText, "could not read particle effect file");
+		return false;
+	}
+
+	// RapidJSON이 원시 NUL 바이트를 입력 끝으로 처리할 수 있다.
+	if (bytes.empty() || std::ranges::find(bytes, std::byte{ 0 }) != bytes.end())
+	{
+		LogFailure(pathText, "file is empty or contains a raw NUL byte");
+		return false;
+	}
+
+	rapidjson::Document document;
+	document.Parse<rapidjson::kParseValidateEncodingFlag>(reinterpret_cast<const char*>(bytes.data()), bytes.size());
+	if (document.HasParseError())
+	{
+		LogFailure(pathText, std::format("invalid JSON at byte {}: {}", document.GetErrorOffset(), rapidjson::GetParseError_En(document.GetParseError())));
+		return false;
+	}
+	if (!document.IsObject())
+	{
+		LogFailure(pathText, "JSON root must be an object");
+		return false;
+	}
+
+	// 사람이 고칠 수 있는 고정 형식이라 오타를 조용히 넘기지 않도록 모르는 항목과 반복은 실패로 둔다.
+	ParticleSettings settings;
+	std::unordered_set<std::string_view> seenNames;
+	for (const auto& member : document.GetObject())
+	{
+		const std::string_view name(member.name.GetString(), member.name.GetStringLength());
+		const rapidjson::Value& value = member.value;
+
+		if (!seenNames.insert(name).second)
+		{
+			LogFailure(pathText, std::format("'{}' appears more than once", name));
+			return false;
+		}
+
+		bool assigned = false;
+		if (name == "maxParticles") { assigned = Assign(settings.maxParticles, ReadInt(value)); }
+		else if (name == "shape") { assigned = Assign(settings.shape, ReadShape(value)); }
+		else if (name == "coneAngle") { assigned = Assign(settings.coneAngleDegrees, ReadFloat(value)); }
+		else if (name == "shapeSize") { assigned = Assign(settings.shapeSize, ReadVector3(value)); }
+		else if (name == "speedMin") { assigned = Assign(settings.speedMin, ReadFloat(value)); }
+		else if (name == "speedMax") { assigned = Assign(settings.speedMax, ReadFloat(value)); }
+		else if (name == "lifeMin") { assigned = Assign(settings.lifeMin, ReadFloat(value)); }
+		else if (name == "lifeMax") { assigned = Assign(settings.lifeMax, ReadFloat(value)); }
+		else if (name == "acceleration") { assigned = Assign(settings.acceleration, ReadVector3(value)); }
+		else if (name == "drag") { assigned = Assign(settings.drag, ReadFloat(value)); }
+		else if (name == "sizeMin") { assigned = Assign(settings.sizeMin, ReadFloat(value)); }
+		else if (name == "sizeMax") { assigned = Assign(settings.sizeMax, ReadFloat(value)); }
+		else if (name == "sizeEnd") { assigned = Assign(settings.sizeEnd, ReadFloat(value)); }
+		else if (name == "startColor") { assigned = Assign(settings.startColor, ReadVector3(value)); }
+		else if (name == "endColor") { assigned = Assign(settings.endColor, ReadVector3(value)); }
+		else if (name == "brightness") { assigned = Assign(settings.brightness, ReadFloat(value)); }
+		else if (name == "blendMode") { assigned = Assign(settings.blendMode, ReadBlendMode(value)); }
+		else if (name == "texture") { assigned = Assign(settings.texturePath, ReadTexturePath(value)); }
+		else
+		{
+			LogFailure(pathText, std::format("unknown member '{}'", name));
+			return false;
+		}
+
+		if (!assigned)
+		{
+			LogFailure(pathText, std::format("'{}' has a value of the wrong type", name));
+			return false;
+		}
+	}
+
+	if (const std::optional<std::string_view> invalidField = FindInvalidParticleField(settings))
+	{
+		LogFailure(pathText, std::format("'{}' is out of range", *invalidField));
+		return false;
+	}
+
+	outSettings = settings;
+	return true;
+}
+
+bool WriteParticleEffectFile(const std::filesystem::path& absolutePath, const ParticleSettings& settings)
+{
+	rapidjson::Document document(rapidjson::kObjectType);
+	rapidjson::Document::AllocatorType& allocator = document.GetAllocator();
+
+	// 읽는 쪽과 같은 이름으로 ParticleSettings의 선언 순서대로 쓴다.
+	const auto addFloat = [&document, &allocator](const char* name, float value)
+	{
+		document.AddMember(rapidjson::StringRef(name), rapidjson::Value(ToJsonNumber(value)), allocator);
+	};
+	const auto addVector3 = [&document, &allocator](const char* name, const Vector3& value)
+	{
+		rapidjson::Value array(rapidjson::kArrayType);
+		array.PushBack(ToJsonNumber(value.x), allocator).PushBack(ToJsonNumber(value.y), allocator).PushBack(ToJsonNumber(value.z), allocator);
+		document.AddMember(rapidjson::StringRef(name), array, allocator);
+	};
+
+	document.AddMember("maxParticles", settings.maxParticles, allocator);
+	document.AddMember("shape", rapidjson::StringRef(GetShapeName(settings.shape)), allocator);
+	addFloat("coneAngle", settings.coneAngleDegrees);
+	addVector3("shapeSize", settings.shapeSize);
+	addFloat("speedMin", settings.speedMin);
+	addFloat("speedMax", settings.speedMax);
+	addFloat("lifeMin", settings.lifeMin);
+	addFloat("lifeMax", settings.lifeMax);
+	addFloat("sizeMin", settings.sizeMin);
+	addFloat("sizeMax", settings.sizeMax);
+	addFloat("sizeEnd", settings.sizeEnd);
+	addVector3("acceleration", settings.acceleration);
+	addFloat("drag", settings.drag);
+	addVector3("startColor", settings.startColor);
+	addVector3("endColor", settings.endColor);
+	addFloat("brightness", settings.brightness);
+	document.AddMember("blendMode", rapidjson::StringRef(settings.blendMode == ParticleBlendMode::Lit ? "Lit" : "Additive"), allocator);
+	// 텍스처가 없어도 null로 써서 파일만 보고 항목을 알 수 있게 한다.
+	rapidjson::Value texture;
+	if (settings.texturePath.has_value()) { texture.SetString(settings.texturePath->c_str(), static_cast<rapidjson::SizeType>(settings.texturePath->size()), allocator); }
+	document.AddMember("texture", texture, allocator);
+
+	// 실패 이유는 WriteJsonFile이 남긴다.
+	return WriteJsonFile(absolutePath, document, PathToText(absolutePath));
+}

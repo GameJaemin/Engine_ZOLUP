@@ -28,3 +28,8 @@ std::uint64_t Asset::GetInstanceID() const
 {
 	return instanceID;
 }
+
+bool Asset::IsMissing() const
+{
+	return missing;
+}

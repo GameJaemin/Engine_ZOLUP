@@ -58,6 +58,9 @@ struct ContentItem
 	std::string activationCondition, completionFlag, successSignal, failureSignal;
 	// Door: stays locked until this condition holds, then unlocks once for good.
 	std::string unlockCondition;
+	// Door: designID of the device (card reader, switch) that opens it. While that
+	// device exists, only the device is interactable, never the door itself.
+	std::string openedBy;
 	int puzzleCount = 5, puzzleMistakes = 3;
 	float puzzleMarkerSpeed = .8f, puzzleTrackRadius = .12f, puzzleTrackGain = .8f, puzzleTrackLoss = .45f;
 	float puzzleWindow = .08f, puzzleWindowBonus = .14f, puzzleBallX = .33f, puzzleBallY = .21f;
@@ -86,10 +89,24 @@ struct ContentItem
 	float hidingCameraHeight = 55.0f, hidingAimHeight = 50.0f, hidingCameraDistance = 135.0f, hidingCameraFov = 55.0f;
 	bool initiallyLocked = true, breakable = true;
 	bool soundPassThrough = false;
+	// Room / area: Stitch cannot path or step into this volume (the player still can).
+	bool monsterBlocked = false;
+	// Door: Stitch can neither open nor break it in any state. Superseded on
+	// 2026-12-08 20:08 by doorType "keycard" (passable once unlocked); kept for
+	// old maps. He waits in front of it, then returns to patrol.
+	bool monsterCannotOpen = false;
+	// Door kind (v5 5.1.3): "normal" (breaks on 2nd knock), "reinforced"
+	// (10th knock, B1F only) or "keycard" (impassable until the player unlocks
+	// it once, then 10th knock). Empty = normal.
+	std::string doorType;
+	// Pickup / lure: image shown in the bottom-right inventory slot while held (empty = built-in icon).
+	std::string inventoryIcon;
 	Transform transform;
 	Vector3 color{1.0f, 0.93f, 0.82f};
 	Vector3 halfExtents{50.0f, 50.0f, 50.0f};
 	Vector3 respawnOffset;
+	// Checkpoint: respawn facing yaw in degrees (v5 4.14 / 8.7 SpawnFacing). -1 = the object's rotation.
+	float spawnFacing = -1.0f;
 	float groundRise = 0.0f;
 	float intensity = 1.0f, range = 600.0f, cone = 30.0f;
 	float volume = 0.5f, minDistance = 100.0f, maxDistance = 1200.0f;

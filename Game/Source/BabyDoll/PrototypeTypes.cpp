@@ -29,6 +29,11 @@ const std::vector<PrototypeTuningField>& PrototypeTuningFields()
 		{ "rhythmWindow", &PrototypeConfig::rhythmWindow, 0.1f, 3.0f, "이동 / 걸음 박자가 끊기는 간격 초" },
 		{ "fastInterval", &PrototypeConfig::fastInterval, 0.05f, 1.0f, "이동 / 가장 빠른 걸음 간격 초" },
 		{ "momentumDecay", &PrototypeConfig::momentumDecay, 0.01f, 10.0f, "이동 / 입력 없을 때 감속 (초당 비율)" },
+		{ "stepMoveTime", &PrototypeConfig::stepMoveTime, 0.1f, 1.5f, "이동 / 발 한 번에 움직이는 시간 초" },
+		{ "walkToRunSpeed", &PrototypeConfig::walkToRunSpeed, 1.0f, 2000.0f, "이동 / 달리기 클립 시작 속도 (WalkToRunSpeed)" },
+		{ "runToSprintSpeed", &PrototypeConfig::runToSprintSpeed, 1.0f, 2000.0f, "이동 / 전력 질주 클립 시작 속도 (RunToSprintSpeed)" },
+		{ "scaredIdleRadius", &PrototypeConfig::scaredIdleRadius, 0.0f, 10000.0f, "애니메이션 / 겁먹은 대기 반경 cm (ScaredIdleRadius)" },
+		{ "doorUseCooldown", &PrototypeConfig::doorUseCooldown, 0.0f, 5.0f, "상호작용 / 문 연타 대기 시간 초" },
 		{ "playerRadius", &PrototypeConfig::playerRadius, 5.0f, 50.0f },
 		{ "playerHeight", &PrototypeConfig::playerHeight, 60.0f, 150.0f },
 		{ "fallenTime", &PrototypeConfig::fallenTime, 0.1f, 10.0f },
@@ -46,6 +51,8 @@ const std::vector<PrototypeTuningField>& PrototypeTuningFields()
 		{ "heartFearRise", &PrototypeConfig::heartFearRise, 0.0f, 100.0f, "심박 / 공포 상승 BPM/초" },
 		{ "heartHideDrop", &PrototypeConfig::heartHideDrop, 0.0f, 100.0f, "심박 / 숨었을 때 하강 BPM/초" },
 		{ "heartIdleDrop", &PrototypeConfig::heartIdleDrop, 0.0f, 100.0f, "심박 / 멈췄을 때 하강 BPM/초" },
+		{ "topSpeedRatio", &PrototypeConfig::topSpeedRatio, 0.5f, 1.0f, "심박 / 최고 속도 판정 비율 (TopSpeedRatio)" },
+		{ "heartSprintHoldTime", &PrototypeConfig::heartSprintHoldTime, 0.1f, 20.0f, "심박 / 최고 속도 유지 시간 초 (HeartSprintHoldTime)" },
 		{ "footRadiusMinimum", &PrototypeConfig::footRadiusMinimum, 0.0f, 10000.0f, "소리 / 발소리 최소 반경 cm" },
 		{ "footRadiusMaximum", &PrototypeConfig::footRadiusMaximum, 0.0f, 10000.0f, "소리 / 발소리 최대 반경 cm" },
 		{ "heartRadiusMinimum", &PrototypeConfig::heartRadiusMinimum, 0.0f, 10000.0f, "소리 / 심장 소리 최소 반경 cm" },
@@ -59,6 +66,7 @@ const std::vector<PrototypeTuningField>& PrototypeTuningFields()
 		{ "patrolSpeed", &PrototypeConfig::patrolSpeed, 1.0f, 1000.0f },
 		{ "chaseSpeed", &PrototypeConfig::chaseSpeed, 1.0f, 1500.0f },
 		{ "suspiciousSpeed", &PrototypeConfig::suspiciousSpeed, 1.0f, 1500.0f },
+		{ "suspiciousSlowRadius", &PrototypeConfig::suspiciousSlowRadius, 0.0f, 5000.0f, "적 행동 / 의심 중 감속 반경 cm (SuspiciousSlowRadius)" },
 		{ "monsterAcceleration", &PrototypeConfig::monsterAcceleration, 50.0f, 5000.0f, "적 움직임 / 가속 cm/s²" },
 		{ "monsterBraking", &PrototypeConfig::monsterBraking, 50.0f, 5000.0f, "적 움직임 / 감속 cm/s²" },
 		{ "monsterTurnRate", &PrototypeConfig::monsterTurnRate, 30.0f, 720.0f, "적 움직임 / 회전 속도 도/초" },
@@ -132,6 +140,7 @@ bool ValidatePrototypeConfig(const PrototypeConfig& c, std::string& error)
 	if (c.footRadiusMinimum > c.footRadiusMaximum) { return fail("소리: 발소리 최소 반경이 최대 반경보다 큽니다"); }
 	if (c.heartRadiusMinimum > c.heartRadiusMaximum) { return fail("소리: 심장 소리 최소 반경이 최대 반경보다 큽니다"); }
 	if (std::floor(c.ladderNoiseCount) != c.ladderNoiseCount) { return fail("ladderNoiseCount는 정수여야 합니다"); }
+	if (c.walkToRunSpeed >= c.runToSprintSpeed) { return fail("이동: 달리기 클립 시작 속도가 전력 질주 시작 속도보다 낮아야 합니다"); }
 	if (c.fastInterval >= c.rhythmWindow) { return fail("이동: 가장 빠른 걸음 간격이 박자 끊김 간격보다 짧아야 합니다"); }
 	if (c.playerHeight < c.playerRadius * 2.0f) { return fail("플레이어 높이가 반지름의 두 배보다 작습니다"); }
 	if (c.rearNearDistance >= c.rearFarDistance) { return fail("후방 CCTV: 최대로 다가가는 거리가 시작 거리보다 짧아야 합니다"); }

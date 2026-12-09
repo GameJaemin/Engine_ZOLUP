@@ -30,6 +30,19 @@ struct SceneView
 	std::unordered_set<const GameObject*> hiddenGameObjects;
 };
 
+/** 뷰포트가 이번 프레임에 소리를 듣는 위치와 방향이다. Viewport::BuildAudioListener가 채운다. */
+struct AudioListenerPose
+{
+	// 월드 좌표이며 단위는 cm다.
+	Vector3 position;
+	// forward와 up은 서로 직교하는 단위 벡터다.
+	Vector3 forward{ 0.0f, 0.0f, 1.0f };
+	Vector3 up{ 0.0f, 1.0f, 0.0f };
+};
+
+/** 월드 위치(cm)와 회전으로 청취 자세를 만든다. 정면은 로컬 +Z, 위는 로컬 +Y다. */
+AudioListenerPose MakeAudioListenerPose(const Vector3& position, const Quaternion& rotation);
+
 /**
  * 칸 하나의 World를 출력 대상 하나에 보여 주는 단위다. Engine::AddViewport로 넘기면 Engine이 소유한다.
  * 메인 스레드에서 사용한다.
@@ -64,6 +77,12 @@ public:
 	 * 이번 프레임에 입력을 주지 않으려면 false다. 기본 구현은 창 입력을 그대로 준다.
 	 */
 	virtual bool BuildGameInput(const InputState& windowInput, InputState& gameInput);
+
+	/**
+	 * 엔진이 칸을 갱신한 뒤 프레임마다 호출한다. 이 뷰포트의 World가 소리를 들을 자세를 pose에 채우고 true를 반환한다. 주지 않으려면 false다.
+	 * 기본 구현은 켜진 AudioListenerComponent를 쓰고, 없으면 BuildSceneView와 같은 조건의 활성 카메라를 쓴다. 둘 다 없으면 false다.
+	 */
+	virtual bool BuildAudioListener(AudioListenerPose& pose);
 
 private:
 	// 둘 다 비소유다.

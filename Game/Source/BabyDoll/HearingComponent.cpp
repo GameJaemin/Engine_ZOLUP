@@ -38,7 +38,7 @@ std::optional<SoundStimulus> HearingComponent::Hear(const Vector3& listener, int
 			}
 			if (blocked) { continue; }
 		}
-		if (!selected || Rank(stimulus, soundSpace != nullptr) > Rank(*selected, soundSpace != nullptr) || (Rank(stimulus, soundSpace != nullptr) == Rank(*selected, soundSpace != nullptr) && (stimulus.priority > selected->priority || (stimulus.priority == selected->priority && stimulus.sequence > selected->sequence)))) { selected = stimulus; }
+		if (!selected || Prefer(stimulus, *selected, listener, soundSpace != nullptr)) { selected = stimulus; }
 	}
 	return selected;
 }

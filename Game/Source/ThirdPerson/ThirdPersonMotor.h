@@ -11,10 +11,11 @@
 
 struct ThirdPersonConfig
 {
-	std::string modelPath = "Game/Content/Characters/XBot/XBot.gltf";
-	std::string idleClip = "Idle";
-	std::string walkClip = "Walk";
-	std::string runClip = "Run";
+	std::string modelPath = "Game/Content/Characters/Doll/Doll.gltf";
+	// 기본 캐릭터는 뼈대가 있는 곰 인형 Doll이다. 이 세 클립이 모두 있는 모델만 걷기 애니메이션을 재생한다.
+	std::string idleClip = "A_Doll_Idle";
+	std::string walkClip = "A_Doll_Walk";
+	std::string runClip = "A_Doll_Run";
 	// 엔진 좌표계: cm, cm/s, 도. 발바닥을 캐릭터 원점으로 사용한다.
 	float walkSpeed = 160.0f;
 	float runSpeed = 450.0f;

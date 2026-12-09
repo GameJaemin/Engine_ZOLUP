@@ -26,6 +26,18 @@ struct PrototypeConfig
 	float rhythmWindow = 0.75f;
 	float fastInterval = 0.17f;
 	float momentumDecay = 0.9f;
+	// v5 7.1·8.1: Walk → Run (Run_L/R) at WalkToRunSpeed, Run → Sprint (Sprint_L/R) at RunToSprintSpeed.
+	float walkToRunSpeed = 300.0f;
+	float runToSprintSpeed = 480.0f;
+	// v5 7.3·8.1: standing still with Stitch this close (same floor) plays Idle_Scared.
+	float scaredIdleRadius = 1000.0f;
+	// v5 8.3: TopSpeedRatio and HeartSprintHoldTime.
+	float topSpeedRatio = 0.95f;
+	float heartSprintHoldTime = 3.0f;
+	// 발 입력 한 번이 몸을 미는 시간. 이 시간이 지나면 다음 발까지 멈춰 한 번에 한 걸음만 나간다.
+	float stepMoveTime = 0.38f;
+	// 같은 문을 연타할 때 다음 사용을 받기까지 기다리는 시간.
+	float doorUseCooldown = 1.2f; // v5 7.3: Interact_Door 1.2 s
 	float playerRadius = 30.0f;
 	float playerHeight = 120.0f;
 	float fallenTime = 1.5f;
@@ -62,6 +74,8 @@ struct PrototypeConfig
 	float patrolSpeed = 170.0f;
 	float chaseSpeed = 400.0f;
 	float suspiciousSpeed = 600.0f;
+	// v5 8.5: while suspicious, within this distance of the player he slows to ChaseSpeed.
+	float suspiciousSlowRadius = 500.0f;
 	float monsterAcceleration = 650.0f;
 	float monsterBraking = 1100.0f;
 	float monsterTurnRate = 220.0f;
@@ -79,7 +93,7 @@ struct PrototypeConfig
 	float listenTime = 1.3f;
 	float lookTime = 2.2f;
 	float patrolWait = 2.2f;
-	float hideExitTime = 1.1f;
+	float hideExitTime = 1.0f;
 	float wrongSoundRadius = 4500.0f;
 	float chaseStartDistance = 1000.0f;
 	float mouseSensitivity = 0.13f;

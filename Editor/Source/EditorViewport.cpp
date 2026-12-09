@@ -84,6 +84,16 @@ bool EditorViewport::BuildGameInput(const InputState& windowInput, InputState& g
 	return Viewport::BuildGameInput(windowInput, gameInput);
 }
 
+bool EditorViewport::BuildAudioListener(AudioListenerPose& pose)
+{
+	// 포커스를 잃으면 false라 엔진이 마지막 자세를 유지한다. 다른 패널을 눌러도 듣는 위치가 튀지 않는다.
+	if (!isPanelFocused) { return false; }
+
+	const CameraViewInfo view = camera.GetCameraViewInfo();
+	pose = MakeAudioListenerPose(view.position, view.rotation);
+	return true;
+}
+
 bool EditorViewport::UpdateCamera(const InputState& input, float deltaTime)
 {
 	const bool wasViewportCameraActive = isViewportCameraActive;

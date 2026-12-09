@@ -35,7 +35,7 @@ namespace
 		for (const std::unique_ptr<Component>& component : gameObject.GetComponents())
 		{
 			const StaticMeshComponent* meshComponent = dynamic_cast<const StaticMeshComponent*>(component.get());
-			if (transform == nullptr || meshComponent == nullptr || meshComponent->GetStaticMesh() == nullptr) { continue; }
+			if (transform == nullptr || meshComponent == nullptr || !IsAssetUsable(meshComponent->GetStaticMesh())) { continue; }
 
 			const Matrix4x4 worldMatrix = transform->GetWorldMatrix();
 			for (const MeshVertex& vertex : meshComponent->GetStaticMesh()->vertices)

@@ -91,6 +91,12 @@ bool BabyDollAudio::Initialize(BabyDollAudioSystem& system)
 			cue.maxDistanceCm = row["maxDistanceCm"].GetFloat();
 			if (!std::isfinite(cue.maxDistanceCm) || cue.maxDistanceCm <= cue.minDistanceCm) { return false; }
 		}
+		if (row.HasMember("minGain"))
+		{
+			if (!row["minGain"].IsNumber() || cue.maxDistanceCm <= 0.0f) { return false; }
+			cue.minGain = row["minGain"].GetFloat();
+			if (!std::isfinite(cue.minGain) || cue.minGain < 0.0f || cue.minGain > 1.0f) { return false; }
+		}
 		for (const rapidjson::Value& clipPath : row["files"].GetArray())
 		{
 			if (!clipPath.IsString()) { return false; }
@@ -337,7 +343,7 @@ bool BabyDollAudio::StartCue(std::string_view cueID, const Vector3& position, fl
 		(cue.replacement ? cue.replacement : (muffled ? cue.muffledClips[*index] : cue.clips[*index]));
 	if (!clip || (cue.spatial && clip->GetChannelCount() != 1)) { return false; }
 	const float startVolume = cue.looping ? 0.0f : voice.requestedVolume;
-	const BabyDollPlaybackOptions options{startVolume, pitch(random), cue.maxDistanceCm, cue.looping};
+	const BabyDollPlaybackOptions options{startVolume, pitch(random), cue.maxDistanceCm, cue.looping, cue.minGain};
 	const Vector3 origin = position + Vector3{0.0f, cue.heightCm, 0.0f};
 	const std::optional<SoundID> id = cue.spatial ? audioSystem->PlaySoundAtLocation(clip, origin, cue.minDistanceCm, options) : audioSystem->PlaySound2D(clip, options);
 	if (!id) { return false; }

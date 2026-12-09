@@ -1,5 +1,9 @@
 # BabyDoll 프로토타입
 
+새 콘텐츠 프로그래머는 [개발 인수인계](../../../Docs/ContentProgrammerHandoff.md)에서 첫 실행, 구조, 제작 절차와 검증을 확인하고, [프리팹 전체 목록과 사용법](../../../Docs/ContentPrefabCatalog.md)에서 필요한 부품을 고른다.
+
+[2026-12-08 실행 검증 기록](../../../Docs/ContentHandoffValidation.md): Debug/Release 빌드와 자동 검사 10개 통과. 시작 카메라 거리 및 RenderMap의 JSON 충돌 표식으로 인한 걷기 검사는 실패 상태다. 아래 과거 기록과 현재 결과를 구분한다.
+
 최신 에디터에서 `Game/Content/Maps/Map_Prototype.level.json`을 열고 Play로 실행한다. 기본 실행도 에디터를 연다. 구형 `--contents` 장면, Gallery 데이터, 전용 콘텐츠 편집기와 변환 도구는 제거했다.
 
 - [실행·편집·LAN·검증 명령](../../../Docs/MapPrototype.md)
@@ -20,7 +24,7 @@ LAN은 호스트가 게임을 계산하고 참가자에게 v4 진행·사물·�
 
 Play 전 편집 화면에는 `Editor graybox lighting (off in Play)`의 주변광·방향광과 벽/바닥/문/가구별 회색 재질을 사용한다. 이 Game 컴포넌트는 Play 복사본에서 편집 조명만 끄며 Stop 후 원래 편집 조명은 유지된다. 조명은 해당 오브젝트의 Light 컴포넌트, 회색 값은 `LevelDesign/Graybox*.material.json`에서 수정한다.
 
-시작 조작: 에디터 Play → `Begin escape`(또는 Game 화면 클릭) → 약 9초 인트로가 끝나면 `S → . → S → .`를 번갈아 눌러 걷는다. 기본 협동 모드에서 `WASD`나 키를 계속 누르는 동작은 보행이 아니다. 한 명이 시험할 때는 `Single player (S / D)`를 선택하고 S와 D를 번갈아 누른다. 상호작용은 협동 모드 T, 싱글 모드 마우스 오른쪽 버튼이다. 마우스 시야를 따라 이동하며 시작방 오른쪽 벽 뒤편의 열린 커튼으로 나간다. 시작 방향도 커튼 너머를 향하도록 맞췄고 화면에 다음 발 키·인트로 대기·커튼 방향을 표시한다.
+시작 조작: 에디터 Play → **준비됐어요 · 플레이 시작** → 약 9초 인트로가 끝나면 `S → . → S → .`를 번갈아 눌러 걷는다. 기본 협동 모드에서 `WASD`나 키를 계속 누르는 동작은 보행이 아니다. 한 명이 시험할 때는 **혼자 플레이 [ S / D ]**를 선택하고 S와 D를 번갈아 누른다. 상호작용은 협동 모드 T, 싱글 모드 마우스 오른쪽 버튼이다. 로컬 게임에서 Esc 설정 메뉴는 게임을 멈추지 않으므로 실제 일시정지는 에디터 Pause를 사용한다. 마우스 시야를 따라 이동하며 시작방 오른쪽 벽 뒤편의 열린 커튼으로 나간다.
 
 현재 `Map_Prototype.level.json`에는 제공받은 두 levelmap의 방, 바닥, 벽과 문 개구부, 가구, 은신처, 소모품, 패널 위치를 가져왔다. 1층 기획서와 B1F 상세 기획서를 기준으로 TRG01_01~13, TRG02_01~11의 진행을 연결한다. source levelmap의 원본 사본과 가져오기 결과는 `Game/Content/BabyDoll/LevelDesign`에 보관한다. 원본 PDF/HTML을 수정하거나 실행 스크립트로 취급하지 않는다.
 
@@ -61,11 +65,11 @@ Play 시작 때 값 사이의 관계를 검사한다. 심박은 평상시 < 소�
 `BabyDoll Game` 없이 `Player Start`만 있는 맵도 에디터 Play에서 걸어 다닐 수 있다. 아트팀 라이팅 맵을 그대로 확인하는 용도다.
 
 - 켜지는 조건: Play World에 `Player Start`가 있고 `BabyDoll Game`(PrototypeMap), 배치된 Player, 걷기 컨트롤러가 없을 때. `PlayerStartWalk.h`
-- 캐릭터: `--third-person`과 같은 3인칭 캐릭터(`ThirdPerson/ThirdPersonCharacter.h`, XBot Idle/Walk/Run 애니메이션)와 그 카메라를 Play 중에만 만들고 Stop하면 사라진다. Player Start의 `visualAsset` 모델에 Idle/Walk/Run 클립이 있으면 그 모델을 쓰고, 없으면(Bear.gltf 등) XBot을 쓴다. 조명·안개·하늘은 추가하거나 바꾸지 않는다.
+- 캐릭터: `--third-person`과 같은 3인칭 캐릭터(`ThirdPerson/ThirdPersonCharacter.h`, 기본 캐릭터는 뼈대·애니메이션이 있는 곰 인형 `Characters/Doll/Doll.gltf`)와 그 카메라를 Play 중에만 만들고 Stop하면 사라진다. Player Start의 `visualAsset` 모델을 쓴다(Kit/Player Start 기본값은 Doll). A_Doll_Idle/A_Doll_Walk/A_Doll_Run 클립이 있으면 걷기 애니메이션을 재생하고, 클립이 없는 정적 모델은 포즈 없이 그대로 움직인다. 조명·안개·하늘은 추가하거나 바꾸지 않는다.
 - 조작(3인칭 게임과 동일): `Walk Play` 창 이미지를 클릭해 마우스 잡기 → WASD 걷기 / Shift 달리기 / 마우스 시점 / Esc 마우스 놓기 / R 시작 위치로.
 - 충돌: 맵의 엔진 `BoxColliderComponent`가 하나라도 있으면 박스만 쓴다(박스마다 회전 포함 삼각형 12개, 윗면이 바닥이고 옆면이 벽). `NoCollision`/`Trigger`/Overlap 프리셋은 무시한다. 박스가 하나도 없으면 맵 메시 삼각형을 그대로 쓴다(Player Start만 놓은 아트 맵). `Walk Play` 창에 어느 쪽인지 표시된다.
 - 시작 위치: Player Start 아래 가장 높은 바닥(30cm 이하로 묻혀 있으면 그 위)으로 내려놓는다. 아래에 바닥이 없으면 위쪽의 가장 가까운 바닥을 쓴다.
-- 검사: `--walk-mode-test`는 `RenderMap.json`을 읽기만 해서 `Intermediate/WalkMode/Maps/RenderMap_WalkTest.json` 복사본으로 (1) 공중 Player Start + 박스 두 개: XBot 착지·벽·W 이동·조명 불변, (2) Player Start만: 메시 바닥 착지를 확인하고 원본 불변을 검사한다.
+- 검사: `--walk-mode-test`는 `RenderMap.json`을 읽기만 해서 `Intermediate/WalkMode/Maps/RenderMap_WalkTest.json` 복사본으로 (1) 공중 Player Start + 박스 두 개: Doll 착지·벽·W 이동·조명 불변, (2) Player Start만: 메시 바닥 착지를 확인하고 원본 불변을 검사한다.
 
 ### 아트 교체
 
@@ -86,7 +90,7 @@ Play 시작 때 값 사이의 관계를 검사한다. 심박은 평상시 < 소�
 - radioApproachSpeed는 등장 컷의 이동 속도다. 3초 엘리베이터 컷 뒤 8초 이동 컷을 재생한다. 실제 충돌 경로의 이동이 더 걸리면 라디오 공격 상태에 들어갈 때까지 카메라와 입력 잠금을 유지해 발견 트리거를 놓치는 우회를 방지한다. 0~7초 HUD를 숨기고, 7초부터 표시해 9초에 조작을 시작한다.
 - 라디오 잡음 → 안내방송 반복 → 파괴 시 정지를 위치 기반 음원으로 연결했다. `Audio/Prototype/RadioStatic.wav`는 고정 시드로 만든 잡음, `RadioAnnouncement.wav`는 로컬 Microsoft Heami TTS의 임시 한국어 안내방송이다. 최종 아트/음향에서 WAV와 `Config/AudioCues.json`을 교체한다.
 - 컷씬은 카메라·자막·게임 상태·임시 메시로 사건을 표현한다. 엘리베이터 이동/머리 절단·솜·군중의 최종 모델·음성·애니메이션은 아트 전달 후 교체할 부분이다.
-- UI는 `LevelScenarioUi.h`의 임시 ImGui다. 상태/명령 처리와 분리해 향후 엔진 UI로 교체할 수 있다. 한글 사물 이름은 원본 그대로 유지한다. 주요 목표·상호작용·시작 안내·장치 조작법은 한글 이미지 캡션과 벡터 아이콘으로 표시하며, 엔진 폰트 구성을 변경하지 않는다. 지하 장치의 보조 수치/진단 일부는 영어다.
+- UI는 `LevelScenarioUi.cpp`의 임시 ImGui다. 상태/명령 처리와 분리해 향후 엔진 UI로 교체할 수 있다. 한글 사물 이름은 원본 그대로 유지한다. 주요 목표·상호작용·시작 안내·장치 조작법은 한글 이미지 캡션과 벡터 아이콘으로 표시하며, 엔진 폰트 구성을 변경하지 않는다. 지하 장치의 보조 수치/진단 일부는 영어다.
 
 `Tools/BuildLevelScenario.py`는 원본을 처음 가져온 재현용 도구다. **다시 실행하면 Map_Prototype의 생성 배치를 덮어쓴다.** 일반적인 아트/기획 작업에서는 에디터 맵을 편집하고 이 도구를 다시 실행하지 않는다. 원본 사본은 근거 자료로 보존한다.
 
@@ -130,7 +134,7 @@ Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-net-test --net-join=12
 - 긴 상태 텍스트를 목표 카드, 방향 핀, 벽·개구부가 보이는 작은 지도, 양발 키 표시, 소지품 아이콘, 선택 윤곽선과 T 안내로 바꿨다. `Presentation/HudLabels.png`와 `Tools/ApplyLevelPresentation.py`의 캡션 목록을 수정하면 된다. UI는 계속 Game 소유 ImGui다.
 - 최종 아트는 배치 루트의 `visualAsset` 또는 `Art readable blockout (replaceable)` 자식 메시를 교체한다. 문틀·표지판은 별도 배치여서 문짝과 함께 움직이지 않는다. 충돌/상호작용 데이터는 계속 루트에서 편집한다.
 - `ApplyLevelPresentation.py`는 최초 레이아웃에 한 번 적용하는 도구다. 설치 표식이 있는 맵을 반복 확대하지 않는다. `BuildLevelScenario.py`의 재현 가져오기에서도 호출한다. 일반 아트/기획 작업 중에는 가져오기 도구를 재실행하지 않는다. `spaceScale1`은 가져오기 보정/검증 경로의 기준값이며 실행 중 맵을 자동 확대하는 옵션이 아니다.
-- `Rules.json`의 `readableAmbient`, `readableFill`, `interactionFacingAngle`으로 밝기와 정면 상호작용 허용 범위를 조절한다.
+- `Rules.json`의 `interactionFacingAngle`으로 정면 상호작용 허용 범위를 조절한다. 맵 밝기는 맵에 배치한 조명(`Map ambient lighting` 등)이 그대로 정한다. `BabyDoll Game` 프리팹과 GameRules는 조명을 만들거나 바꾸지 않는다.
 - 게임 길찾기는 최대 8개 지형 격자와 격자별 최대 64개 경로를 보관한다. 벽·바닥·치수 변경은 격자 키를 바꾸고, 문 개폐/가구 파괴는 동적 경로를 갱신한다. 모서리의 원형 충돌 판정을 유지하고 가까운 정적 장애물만 검사한다. 크리처 층의 격자는 로딩 중 준비한다.
 - 미사용 층과 편집용 트리거의 메시를 실제 렌더 대상에서 제외한다. 지하 진입 시 1층을 숨기고, 체크포인트 복원 시 원래 메시를 다시 연결한다. 이 처리는 게임 진행/충돌/저장 상태를 바꾸지 않는다.
 - `--level-scenario-flow-test`는 실제 HUD도 렌더하며 구간별 CPU 평균/P95/최대 시간을 `PERF`로 출력한다. 기존/개선 로그는 `Intermediate/ReadabilityBaseline.log`, `ReadabilityFlow.log`다. 측정값은 GPU 프레임 시간이 아닌 게임 CPU 구간 비용이다.
@@ -161,6 +165,16 @@ Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-net-test --net-join=12
 
 1층 캐비닛 역방향 탈출 보정: 도착점이 낮은 통로 볼륨에 걸려 서지 못하면 실제 플레이어 반지름 안에서 바깥쪽으로 짧게 기어 나온다. 이동 전 구간의 낮은 자세 충돌과 도착점의 서기 충돌을 모두 검사한다. 여·남 화장실 연결 캐비닛은 세면대와 겹치지 않도록 이동 앵커의 로컬 Z를 -20cm로 보정했다. 배치 루트와 원본 문서는 유지한다. `--level-scenario-rules-test`의 역방향/벽 차단 재현 검사와 `--level-scenario-test`의 1층 4개 통로 양방향·다중 접근 위치 검사가 재발을 확인한다. 이번 로그는 `Intermediate/CabinetFix*.log`다.
 
+### 지하 1층 넓히기·조명·유인물 놓기
+
+- 좁은 통로는 기어서만 지나간다. 통로 충돌의 `passHeight`가 90cm라 선 플레이어(120cm)는 막히고 기는 자세(75cm)만 통과한다. 1층 `L1:tnnifsh3oe1tb`만 예외로 140cm다. 기는 동안 카메라는 플레이어 뒤 240cm, 위 130cm에서 플레이어를 따라가므로 통로 벽에 가려지지 않는다(`TraversalComponent`의 `passageCameraDistance`/`passageCameraHeight`).
+- 라디오·인형 같은 유인물은 들고 있을 때 사용하면 바라보는 방향 60/45/30cm 앞 바닥에 놓인다. 바닥 높이 차이가 40cm 안이고 비어 있고 벽에 막히지 않은 첫 자리를 쓴다. 바닥을 내려다볼 필요는 없다. 지정 받침대(인형 창고 미끼 등)는 표시 위치를 정면으로 볼 때만 선택된다.
+- `--spread-b1`은 지하 하층(y -1500~-900, x < 2500)을 한 번 넓힌다. 벨트 축(x ≤ -700)은 그대로 두고 x는 1.5배, z < 100은 1.4배로 늘린다. 벽·바닥·문·방 영역·통로 같은 상자형은 양 끝을 옮겨 크기를 늘리고, 나머지는 중심만 옮긴다. 늘린 홀 위에 충돌 없는 천장판 `B1 홀 천장`과 `Kit/Lamp` 조명 10개(`B1 조명 (넓힌 방)`)를 둔다. 조명이 이미 있으면 다시 실행되지 않는다. `--resave-map`은 맵을 읽어 같은 형식으로 다시 저장만 한다.
+- B1 순찰 경로 `b1.patrol`의 6개 지점은 넓힌 홀 좌표로 하나씩 옮겼다(경로 루트는 원점).
+- 스티치가 닫히는 셔터·문에 몇 cm 파고들면 이동이 모두 거부돼 그 자리에 굳던 문제를 고쳤다. 경로 탐색은 얇은 폭으로 가장 가까운 빈 노드를 찾아 빠져나오고(`LayerNavigation.h`), 이동은 그 노드로 한 번 옮겨 선다(`AgentMovement.cpp`). 닫힌 셔터 너머처럼 갈 수 없는 소리·순찰 목적지는 2초 뒤 도착한 것으로 보고 듣기/다음 순찰 지점으로 넘어간다(`StitchBrainComponent.cpp`). 이전에는 보안 교육에서 제어실 셔터를 내리면 스티치가 그 앞에 끝까지 서 있었다.
+- 그래서 `--level-scenario-flow-test`는 B1 홀을 건너기 전에 스티치의 순찰 위치를 기다린다(`monsterAway`, `patrolAhead` 단계).
+- 화면 확인용: `--play-map-test --view-at=x,y,z,yaw;...`(전원 켠 상태는 `--view-power` 추가)가 지점마다 `Intermediate/PlayMapView_<n>.rgba`(1280×720)를 남긴다.
+
 ### 지하 출구와 다음 행동 안내
 
 - 진열대 창고 북쪽 출입구를 가리던 메인홀 은신 책상을 옆으로 옮겼다. 은신 기능과 사용 횟수는 유지한다. 창고의 망가진 진열대와 지도판은 벽 쪽으로 돌려 이동선이 눈에 보이게 했다. 방, 문, 트리거와 필수 퍼즐 순서는 유지한다.
@@ -179,7 +193,7 @@ Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-net-test --net-join=12
 - 편집 화면의 **BabyDoll 트리거 표시 (F7)** 창에서 프레임 표시와 전체/1층/지하 필터를 선택한다. 초록 프레임은 실제 진입 영역, 주황은 이벤트 연결 표식, 회색은 비활성 트리거다. 이벤트 표식은 기본적으로 숨기며 **이벤트형도 표시**를 켜서 확인한다. 지하의 이벤트형 트리거를 볼 때 이 옵션을 켠다.
 - 프레임을 클릭하거나 Hierarchy에서 `TRG01_`/`TRG02_` 개체를 선택한다. 기존 선택 윤곽선과 F로 초점 맞추기를 그대로 사용한다. Inspector의 `PrototypeTriggerVolumeComponent`를 펼치면 ID, 중심 위치, 전체 크기, 발동 시점/대상/횟수, 활성화, 한 번만 실행 여부를 확인·수정할 수 있다.
 - 위치는 기존 Transform 이동 조작 또는 **중심 위치 (로컬 cm)** 로 수정한다. 영역 크기는 **전체 크기**의 X/Y/Z 또는 기존 Transform 배율로 바꾼다. 전체 크기는 반지름이 아닌 각 축의 길이다. 위치와 크기를 바꾸면 프레임과 실제 판정이 함께 바뀐다. 맵의 트리거는 루트 개체다. 부모를 추가할 경우 위치/크기 값은 부모 좌표계 기준이며 부모 배율도 최종 영역에 적용된다.
-- 선택한 컴포넌트가 Inspector에 펼쳐져 있으면 F7 창에 조건과 동작의 전체 설명을 줄바꿈해 표시한다. 조건은 모두 충족해야 하는 AND이며 실행 동작은 위에서부터 순서대로다. 알려진 명령과 대상은 한국어로 풀어 쓰고 원문 코드를 함께 보존한다. **조건 코드 편집**과 **실행 코드 편집** 목록에서 한 항목씩 수정하고 Enter로 적용한다. 목록의 추가/삭제 조작도 기존 Inspector를 사용한다. 발동 이벤트 코드와 대상/연결 ID도 수정할 수 있다. 원문 DSL 정의는 `LevelScenarioRuntime.h`의 조건/명령 처리와 기존 트리거 항목을 참고한다.
+- 선택한 컴포넌트가 Inspector에 펼쳐져 있으면 F7 창에 조건과 동작의 전체 설명을 줄바꿈해 표시한다. 조건은 모두 충족해야 하는 AND이며 실행 동작은 위에서부터 순서대로다. 알려진 명령과 대상은 한국어로 풀어 쓰고 원문 코드를 함께 보존한다. **조건 코드 편집**과 **실행 코드 편집** 목록에서 한 항목씩 수정하고 Enter로 적용한다. 목록의 추가/삭제 조작도 기존 Inspector를 사용한다. 발동 이벤트 코드와 대상/연결 ID도 수정할 수 있다. 원문 DSL 정의는 `LevelScenarioRuntime.cpp`의 조건/명령 처리와 기존 트리거 항목을 참고한다.
 - `enter`는 플레이어의 실제 영역 진입을 검사한다. `start`, `readClose`, `close`, `signal` 등은 지정 이벤트와 대상/신호가 일치할 때 실행된다. **이벤트형 표식의 위치/크기를 바꾸어도 발동 범위가 생기지 않는다.** 프레임/정보 창에서도 이 차이를 표시한다.
 - Ctrl+Z/Y, Ctrl+S와 기존 맵 열기/저장, Play 복사를 재사용한다. 프레임과 편집 안내는 Play에서 숨긴다. 표시 필터는 편집 세션용이며 트리거 활성 상태를 바꾸지 않는다. 개별 프레임 표시 설정은 저장된다.
 - Game 소유 `PrototypeTriggerVolumeComponent`가 기존 StaticMesh 선택/윤곽선/Inspector 기능을 사용한다. 각 트리거의 기존 halfExtents를 50cm로 정규화하고 동일한 실제 크기를 Transform 배율에 보존했다. 직접 halfExtents를 고치지 말고 전체 크기 또는 Transform 배율을 사용한다. 보조 메시/머티리얼은 `Game/Content/BabyDoll/TriggerAuthoring`의 공용 자산이며 일반 트리거 편집에서 교체하지 않는다. 기존의 선택하기 어려운 4개 선 자식 대신 루트 프레임 하나를 사용한다.
@@ -379,3 +393,9 @@ Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-net-test --net-join=12
 새 퍼즐은 원본 발전기/벨트 플래그 없이 각각 독립적으로 작동한다. 완료 상태와 성공/실패 신호를 트리거에 연결한다. 퍼즐이 경고할 셔터는 **감시 셔터** 참조로 지정한다. Map_Prototype의 기존 두 퍼즐에는 원래 진행 조건과 완료 신호를 명시적으로 보존했다. 기존 1층/지하 실행기는 계속 `PrototypeMapComponent`의 스토리 모드를 사용한다. 원본 스토리 ID에 의존하지 않는 별도 실험 맵은 `ContentMapComponent` 하나와 GameRules, PlayerStart, 바닥을 배치한다. 현재 적 런타임은 한 번에 한 NPC를 제어하는 프로토타입 구조다.
 
 검증 명령 `--content-authoring-test`는 실제 네이티브 에디터 사본에서 공통 수치, 독립 퍼즐/이동 장치, 아트 보존, 단계 추가, 참조 연결과 계층 복사, Undo/Redo, 저장/재열기, Play/Stop을 검사한다. 원본 스토리 ID가 없는 별도 맵의 시작/목표/영역 이벤트도 검사한다. 자동 검사는 수동 OS 조작 플레이테스트를 대신하지 않으며 LAN 연결 검사는 제외한다.
+
+## 소리 링 표시 설정
+
+Hierarchy에서 `Sound radius`를 선택하고 `SoundRingAppearanceComponent`의 **링 색상**과 **링 불투명도**를 수정한 뒤 맵을 저장한다. 색상 선택기는 기존 Inspector 기능을 사용하며, 설정은 다음 Play 시작 때 적용된다. 기본 색상은 청록색, 불투명도는 0.3이다. Map_Prototype, Map_Overview와 BabyDoll Game 키트 프리팹에 컴포넌트가 포함돼 있다. 이전 맵은 `Sound radius` 루트에 같은 컴포넌트를 추가하면 된다. 컴포넌트가 없는 맵은 `SoundRing.material.json`의 기본값을 쓴다.
+
+게임 전용 `SoundRingSurface.gltf`와 `Shaders/SoundRing_PS.hlsl`이 소리 반경 안쪽에 폭 12cm의 띠를 그린다. 안팎 경계는 같은 농도이고 띠 중앙의 농도는 경계의 22%다. 반경 15cm 미만에서는 폭을 줄여 중심을 넘지 않게 하고, 1cm 미만은 표시하지 않는다. 벽이나 오브젝트에 가려진 부분은 기존 깊이 판정대로 숨겨진다. 소리 전파 판정과 엔진·렌더러·에디터 코드는 변경하지 않는다.

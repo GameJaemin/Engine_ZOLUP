@@ -124,13 +124,22 @@
     <ClCompile Include="Editor\Source\SelectionBounds.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
-    <ClCompile Include="Editor\Source\LightGizmo.cpp">
+    <ClCompile Include="Editor\Source\LightVisualizer.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
     <ClCompile Include="Editor\Source\GizmoDrawing.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
-    <ClCompile Include="Editor\Source\ColliderGizmo.cpp">
+    <ClCompile Include="Editor\Source\ColliderVisualizer.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Editor\Source\ComponentVisualizer.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Editor\Source\EditorComponentVisualizers.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Editor\Source\ReflectionCaptureVisualizer.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
     <ClCompile Include="Editor\Source\EditorViewport.cpp">
@@ -247,6 +256,12 @@
     <ClCompile Include="Engine\Source\UI\ImageWidget.cpp">
       <Filter>Engine\Source\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\UI\GlyphCache.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\UI\TextBlock.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Physics\CollisionProfile.cpp">
       <Filter>Engine\Source\Physics</Filter>
     </ClCompile>
@@ -301,6 +316,12 @@
     <ClCompile Include="Engine\Source\Renderer\MaterialFile.cpp">
       <Filter>Engine\Source\Renderer</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Renderer\ParticleEffect.cpp">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Renderer\ParticleEffectFile.cpp">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Component\AnimationComponent.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
@@ -344,6 +365,9 @@
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Component\LightComponent.cpp">
+      <Filter>Engine\Source\Component</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Component\ParticleSystemComponent.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Component\PointLightComponent.cpp">
@@ -516,13 +540,22 @@
     <ClInclude Include="Editor\Source\SelectionBounds.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
-    <ClInclude Include="Editor\Source\LightGizmo.h">
+    <ClInclude Include="Editor\Source\LightVisualizer.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\GizmoDrawing.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
-    <ClInclude Include="Editor\Source\ColliderGizmo.h">
+    <ClInclude Include="Editor\Source\ColliderVisualizer.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\ComponentVisualizer.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\EditorComponentVisualizers.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\ReflectionCaptureVisualizer.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\EditorViewport.h">
@@ -585,6 +618,9 @@
     <ClInclude Include="Engine\Source\Audio\PlayingSound.h">
       <Filter>Engine\Source\Audio</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\Audio\SoundGroupID.h">
+      <Filter>Engine\Source\Audio</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\Audio\SoundID.h">
       <Filter>Engine\Source\Audio</Filter>
     </ClInclude>
@@ -625,6 +661,12 @@
       <Filter>Engine\Source\UI</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\UI\ImageWidget.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\UI\GlyphCache.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\UI\TextBlock.h">
       <Filter>Engine\Source\UI</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Physics\CollisionChannel.h">
@@ -688,6 +730,12 @@
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\MaterialFile.h">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Renderer\ParticleEffect.h">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Renderer\ParticleEffectFile.h">
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\RenderScene.h">
@@ -766,6 +814,9 @@
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Component\LightComponent.h">
+      <Filter>Engine\Source\Component</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Component\ParticleSystemComponent.h">
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Component\PointLightComponent.h">
@@ -1218,6 +1269,10 @@
     <ClInclude Include="Game\Source\BabyDoll\RearCameraComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\CaughtCameraComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\CaughtCameraComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\CameraCeiling.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\CameraCeiling.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\InteractionPromptUi.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\InteractionPromptUi.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\VoxelDollComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\VoxelDollComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
   </ItemGroup>
@@ -1262,5 +1317,52 @@
     <ClInclude Include="Game\Source\BabyDoll\BabyDollPlayingSound.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\BabyDollPlayingSound.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\BabyDollPlaybackOptions.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\GameLaunchApplications.cpp"><Filter>Game\Source</Filter></ClCompile>
+    <ClCompile Include="Game\Source\GameLaunchAuthoringTests.cpp"><Filter>Game\Source</Filter></ClCompile>
+    <ClCompile Include="Game\Source\GameLaunchContentKit.cpp"><Filter>Game\Source</Filter></ClCompile>
+    <ClCompile Include="Game\Source\GameLaunchMapTools.cpp"><Filter>Game\Source</Filter></ClCompile>
+    <ClCompile Include="Game\Source\GameLaunchPlayTests.cpp"><Filter>Game\Source</Filter></ClCompile>
+    <ClCompile Include="Game\Source\GameLaunchReviewTests.cpp"><Filter>Game\Source</Filter></ClCompile>
+    <ClCompile Include="Game\Source\GameLaunchScenarioTests.cpp"><Filter>Game\Source</Filter></ClCompile>
+    <ClCompile Include="Game\Source\GameComponentRegistration.cpp"><Filter>Game\Source</Filter></ClCompile>
+    <ClInclude Include="Game\Source\GameLaunch.h"><Filter>Game\Source</Filter></ClInclude>
+    <ClInclude Include="Game\Source\BabyDoll\BabyDollOnlineLaunch.h"><Filter>Game\Source</Filter></ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+<ClInclude Include="Game\Source\BabyDoll\SoundRingAppearanceComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+<ClCompile Include="Game\Source\BabyDoll\SoundRingAppearanceComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\ContentAuthoring.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\HidingAuthoring.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\TriggerAuthoring.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenario.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\ContentKitTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioFlowTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\PrefabizeLevel.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\PrototypeMapTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioGuide.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\PrototypeTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\ContentAuthoringTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\HidingAuthoringTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\LevelEditorPlayTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\TriggerAuthoringTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\ChapterTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\SpreadBasement.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\LevelEditorPlayComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\LevelWalkApplication.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioRuntime.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioUi.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioGuideTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioPresentation.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Source\BabyDoll\PrototypeMapRegistration.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\ContentFieldViews.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
 </Project>

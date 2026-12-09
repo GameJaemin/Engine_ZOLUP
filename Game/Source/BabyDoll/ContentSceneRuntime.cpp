@@ -28,8 +28,10 @@
 #include "Paths.h"
 #include "PlayerMoveComponent.h"
 #include "Prefab/Prefab.h"
+#include "PrototypeMapComponent.h"
 #include "ProximityLightComponent.h"
 #include "World.h"
+#include <unordered_set>
 #include <algorithm>
 #include <map>
 
@@ -298,6 +300,7 @@ namespace
 	void ComposeSpace(const ContentSceneState& e, GameplaySpace& result)
 	{
 		result = e.originalSpace;
+		std::vector<std::pair<Vector3, Vector3>> monsterBlocked;
 		for (ContentItem i : e.document.items)
 		{
 			i.transform = ContentWorldTransform(e, i);
@@ -373,7 +376,20 @@ namespace
 				Bounds(i.collisionOffset - i.halfExtents, i.collisionOffset + i.halfExtents, i.transform.ToMatrix(), low, high);
 				result.obstacles.push_back({low, high, true, false, i.behavior == ContentBehavior::Hiding ? 45.0f : 0.0f});
 			}
+			if (i.enabled && i.monsterBlocked)
+			{
+				Vector3 low, high;
+				Bounds(i.halfExtents * -1.0f, i.halfExtents, i.transform.ToMatrix(), low, high);
+				monsterBlocked.push_back({low, high});
+			}
 		}
+		// Stitch-only walls go after every placement obstacle: other code recounts
+		// placement obstacle indices in document order. The player (120cm, crawl
+		// 75cm) fits under the pass height, the 296cm creature does not, so it never
+		// paths or steps inside. They neither stop sound nor pull the camera in.
+		constexpr float PlayerOnlyPassHeight = 200.0f;
+		for (const auto& [low, high] : monsterBlocked)
+			result.obstacles.push_back({low, high, true, false, PlayerOnlyPassHeight, false});
 	}
 } // namespace
 
@@ -917,10 +933,17 @@ bool BabyDollApplication::ApplyContentScene()
 					if (i.kind == ContentKind::PointLight) { Add<PointLightComponent>(*added); }
 					else { Add<SpotLightComponent>(*added); }
 				}
-				if (i.proximity && i.kind == ContentKind::PointLight)
+				if (i.proximity && (i.kind == ContentKind::PointLight || i.kind == ContentKind::SpotLight))
 				{
-					auto* p = added->GetComponent<ProximityLightComponent>();
-					if (!p) { p = Add<ProximityLightComponent>(*added); }
+					// The light may sit on a child (art lamp); the dimmer goes on that light's object.
+					ProximityLightComponent* p = nullptr;
+					GameObject* lightNode = nullptr;
+					for (GameObject* node : Tree(*added))
+					{
+						if (!p) { p = node->GetComponent<ProximityLightComponent>(); }
+						if (!lightNode && node->GetComponent<LightComponent>()) { lightNode = node; }
+					}
+					if (!p) { p = Add<ProximityLightComponent>(lightNode ? *lightNode : *added); }
 					lamps.push_back(p);
 					deletedLamps.push_back(false);
 				}
@@ -964,7 +987,7 @@ bool BabyDollApplication::ApplyContentScene()
 				{
 					Add<SpotLightComponent>(*added);
 				}
-				if (i.proximity && i.kind == ContentKind::PointLight)
+				if (i.proximity)
 				{
 					auto* p = Add<ProximityLightComponent>(*added);
 					lamps.push_back(p);
@@ -1007,6 +1030,7 @@ bool BabyDollApplication::ApplyContentScene()
 				characterStart = &item;
 		if (characterStart) { ApplyPlayerStartCharacter(*characterStart); }
 	}
+	CollectProximityLights();
 	ComposeContentGameplaySpace(e, space);
 	// Put the starts exactly on the floor (Play validation allows them within 25 cm).
 	if (const auto ground = space.GroundHeight(playerStart, playerStart.y)) { playerStart.y = *ground; }
@@ -1024,6 +1048,60 @@ bool BabyDollApplication::ApplyContentScene()
 	aiEnabled = monsterPlaced;
 	BuildContentGameplay();
 	return true;
+}
+
+void BabyDollApplication::CollectProximityLights()
+{
+	// Room Areas of this map, for lights set to "Room".
+	lampRooms.clear();
+	if (contentScene)
+	{
+		for (const ContentItem& item : contentScene->document.items)
+		{
+			if (item.role != "room" || !ContentPlacementEnabled(*contentScene, item)) { continue; }
+			ProximityLightRoom room;
+			if (!item.transform.ToMatrix().GetAffineInverse(room.toLocal)) { continue; }
+			room.halfExtents = item.halfExtents;
+			room.floorY = item.transform.position.y;
+			room.area = item.halfExtents.x * std::abs(item.transform.scale.x) * item.halfExtents.z * std::abs(item.transform.scale.z);
+			lampRooms.push_back(room);
+		}
+	}
+	// Lights the map placed without a content placement (art lights, Kit/Lamp):
+	// the component alone is enough. Placement-owned lights were added above.
+	std::unordered_set<const ProximityLightComponent*> known(lamps.begin(), lamps.end());
+	for (const auto& owned : world->GetGameObjects())
+	{
+		GameObject* object = owned.get();
+		if (!object || object->IsPendingDestroy()) { continue; }
+		auto* lamp = object->GetComponent<ProximityLightComponent>();
+		if (!lamp || known.contains(lamp)) { continue; }
+		bool placementOwned = false;
+		for (const GameObject* node = object; node && !placementOwned; node = node->GetParent())
+		{
+			placementOwned = node->GetComponent<PrototypePlacementComponent>() != nullptr;
+		}
+		if (placementOwned) { continue; }
+		lamps.push_back(lamp);
+		deletedLamps.push_back(false);
+		known.insert(lamp);
+	}
+	for (std::size_t index = 0; index < lamps.size(); ++index)
+	{
+		ProximityLightComponent* lamp = lamps[index];
+		if (!lamp || !lamp->GetGameObject() || (index < deletedLamps.size() && deletedLamps[index])) { continue; }
+		if (!lamp->HasVisual()) { lamp->BindArtVisual(); }
+		const Vector3 position = lamp->GetGameObject()->GetComponent<TransformComponent>()->GetWorldPosition();
+		lamp->SetRoom(FindProximityLightRoom(lampRooms, position));
+	}
+	std::size_t roomed = 0, roomMode = 0;
+	for (const ProximityLightComponent* lamp : lamps)
+	{
+		if (lamp && lamp->GetRoom() >= 0) { ++roomed; }
+		if (lamp && lamp->GetModeEnum() == ProximityLightMode::Room) { ++roomMode; }
+	}
+	Log::Write(LogLevel::Info, "Lamps", std::to_string(lamps.size()) + " Stitch-dimmed lights (" + std::to_string(roomMode) + " by room), "
+		+ std::to_string(lampRooms.size()) + " Room Areas, " + std::to_string(roomed) + " lights inside a room");
 }
 
 bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePlayer) const
@@ -1295,7 +1373,8 @@ void BabyDollApplication::CheckContentCheckpoints()
 		SaveCheckpoint(false);
 		checkpoint.playerPosition = respawn;
 		checkpoint.checkpointID = i.id;
-		checkpoint.facingYaw = i.transform.rotation.ToEulerAngles().yaw;
+		// v5 4.14·8.7: SpawnFacing decides the respawn view; -1 keeps the object's rotation.
+		checkpoint.facingYaw = i.spawnFacing >= 0.0f ? i.spawnFacing : i.transform.rotation.ToEulerAngles().yaw;
 		// SaveCheckpoint captures progress first; write the authored respawn rather than the trigger entry position.
 		checkpoint.contentRevision = ContentFingerprint(contentScene->document);
 		std::filesystem::path path;
@@ -1430,6 +1509,7 @@ void BabyDollApplication::BuildContentGameplay()
 		{
 			binding.door = Add<DoorComponent>(*root);
 			binding.door->keyID = item.requiredKeyID;
+			binding.door->kind = ParseDoorKind(item.doorType);
 			binding.door->useDuration = item.openSeconds;
 			binding.door->Restore({item.initiallyLocked && item.requiredKeyID != 0, false, 0});
 		}
@@ -1470,6 +1550,36 @@ void BabyDollApplication::BuildContentGameplay()
 		e.gameplay.push_back(binding);
 	}
 }
+Vector3 ContentInteractionPoint(const ContentGameplayBinding& binding, const Vector3& from)
+{
+	const auto& item = binding.item;
+	if (!binding.door) { return item.transform.ToMatrix().TransformPoint(item.entryPoint); }
+	const float alpha = binding.door->state.opening;
+	Transform leaf = item.transform;
+	leaf.position = item.transform.ToMatrix().TransformPoint(item.openOffset * alpha);
+	leaf.rotation = Quaternion::CreateFromRotationMatrix(
+		Matrix4x4::CreateFromQuaternion(item.transform.rotation) *
+		Matrix4x4::CreateFromQuaternion(Quaternion::CreateFromEulerAngles({0, item.openYaw * alpha, 0})));
+	const Matrix4x4 matrix = leaf.ToMatrix();
+	// The panel spans its wider horizontal half-extent; stay off its edges,
+	// which sit against the frame and walls (they would block line of sight).
+	const float span = 0.6f * (std::max)(item.halfExtents.x, item.halfExtents.z);
+	const Vector3 half = item.halfExtents.x > item.halfExtents.z ? Vector3{span, 0, 0} : Vector3{0, 0, span};
+	const Vector3 a = matrix.TransformPoint(item.entryPoint - half), b = matrix.TransformPoint(item.entryPoint + half);
+	const Vector3 ab{b.x - a.x, 0, b.z - a.z};
+	const float lengthSq = ab.Dot(ab);
+	const float t = lengthSq > 1e-4f ? std::clamp(Vector3{from.x - a.x, 0, from.z - a.z}.Dot(ab) / lengthSq, 0.0f, 1.0f) : 0.5f;
+	return a + (b - a) * t;
+}
+bool ContentInteractionDelegated(const ContentSceneState& scene, const ContentGameplayBinding& binding)
+{
+	if (!binding.door || binding.item.openedBy.empty()) { return false; }
+	for (const auto& other : scene.gameplay)
+	{
+		if (&other != &binding && other.item.enabled && !other.destroyed && other.item.designID == binding.item.openedBy) { return true; }
+	}
+	return false;
+}
 int BabyDollApplication::FindContentGameplayInteraction() const
 {
 	if (!contentScene || player->GetMode() != PlayerMode::Moving)
@@ -1486,11 +1596,11 @@ int BabyDollApplication::FindContentGameplayInteraction() const
 		{
 			continue;
 		}
-		if (binding.acquired || binding.destroyed)
+		if (binding.acquired || binding.destroyed || ContentInteractionDelegated(*contentScene, binding))
 		{
 			continue;
 		}
-		const Vector3 target = item.transform.ToMatrix().TransformPoint(item.entryPoint);
+		const Vector3 target = ContentInteractionPoint(binding, player->GetPosition());
 		Vector3 delta = target - player->GetPosition();
 		if (std::abs(delta.y) > 180)
 		{
@@ -1540,7 +1650,25 @@ bool BabyDollApplication::UseContentGameplay(int hand, int selectedIndex)
 		engine->SetCursorVisible(true);
 		return true;
 	}
-	if (selected->item.behavior == ContentBehavior::Key || selected->item.behavior == ContentBehavior::Lure)
+	// v5 4.7: a key that opens a door is a card key. It goes straight to the
+	// card slot, apart from the hand, and is used up on that door.
+	const auto opensDoor = [&](int keyID)
+	{
+		for (const auto& b : contentScene->gameplay)
+			if (b.door && b.door->keyID == keyID) { return true; }
+		return false;
+	};
+	if (selected->item.behavior == ContentBehavior::Key && opensDoor(selected->item.keyID))
+	{
+		if (inventory->TakeCard(selected->item.keyID))
+		{
+			selected->acquired = true;
+			if(levelScenario)ScenarioEvent("pickup",selected->item.designID);
+			toast = "카드키를 얻었다: " + selected->item.name;
+		}
+		else { toast = "카드키는 하나만 가질 수 있다."; }
+	}
+	else if (selected->item.behavior == ContentBehavior::Key || selected->item.behavior == ContentBehavior::Lure)
 	{
 		if (inventory->Take(selected->item.keyID, hand))
 		{
@@ -1556,9 +1684,10 @@ bool BabyDollApplication::UseContentGameplay(int hand, int selectedIndex)
 	else
 	{
 		const bool wasLocked = selected->door->state.locked;
-		if (selected->door->Use(inventory->Get(hand)))
+		const bool cardFits = inventory->GetCard() > 0 && inventory->GetCard() == selected->door->keyID;
+		if (selected->door->Use(cardFits ? inventory->GetCard() : inventory->Get(hand)))
 		{
-			if (wasLocked && selected->door->keyID > 0) { inventory->Consume(); }
+			if (wasLocked && selected->door->keyID > 0) { if (cardFits) { inventory->ConsumeCard(); } else { inventory->Consume(); } }
 			const bool opened = selected->door->state.targetOpen;
 			objectSounds->Trigger(selected->item.id, "door", opened ? "Open" : "Close", selected->item.transform.position);
 			toast = opened ? "Door opened." : "Door closed.";
@@ -1574,7 +1703,7 @@ bool BabyDollApplication::ReleaseLure()
 	if (!contentScene) { return false; }
 	for (auto& binding : contentScene->gameplay)
 	{
-		if (binding.item.behavior != ContentBehavior::Lure || !binding.acquired || !inventory->Contains(binding.item.keyID)) { continue; }
+		if (binding.item.behavior != ContentBehavior::Lure || !binding.acquired || !inventory->Holds(binding.item.keyID)) { continue; }
 		inventory->Consume();
 		binding.lurePosition = player->GetPosition();
 		binding.lureDirection = PrototypeMath::Direction(orbit->GetYaw());
@@ -1629,7 +1758,7 @@ void BabyDollApplication::StepContentGameplay(float dt)
 			binding.lurePosition = space.Move(binding.lurePosition,
 				binding.lureDirection * ((levelScenario && binding.item.role == "radio") ? 0.0f : config.lureDistance * step / config.lureDuration), 15.0f, 25.0f);
 			transform.position = binding.lurePosition + Vector3{0, 20, 0};
-			if (config.v4Rules || levelScenario) { binding.item.transform.position = transform.position; if (binding.lureRemaining <= 0) { binding.acquired = false; if(levelScenario)binding.destroyed=true; } }
+			if (config.v4Rules || levelScenario) { binding.item.transform.position = transform.position; if (binding.lureRemaining <= 0) { binding.acquired = false; } } // v5 4.7.2: a finished, unbroken lure can be picked up and used again
 			if (step > 0.0f && !levelScenario)
 			{
 				const auto sound = GetContentSoundEvent(item.behavior);

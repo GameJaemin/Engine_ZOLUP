@@ -96,6 +96,14 @@ Vector3 TransformComponent::GetForwardVector() const
 	return { rotationMatrix.m[2][0], rotationMatrix.m[2][1], rotationMatrix.m[2][2] };
 }
 
+Vector3 TransformComponent::GetUpVector() const
+{
+	const Matrix4x4 rotationMatrix = Matrix4x4::CreateFromQuaternion(GetWorldTransform().rotation);
+
+	// 행 벡터 (0, 1, 0)과 회전 행렬을 곱한 결과는 두 번째 행이다.
+	return { rotationMatrix.m[1][0], rotationMatrix.m[1][1], rotationMatrix.m[1][2] };
+}
+
 Vector3 TransformComponent::GetScale() const
 {
 	return transform.scale;

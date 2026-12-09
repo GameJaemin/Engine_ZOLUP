@@ -1,0 +1,27 @@
+#include "SoundRingAppearanceComponent.h"
+
+#include "Component/ComponentTypeRegistry.h"
+
+#include <cmath>
+
+bool RegisterSoundRingAppearanceComponent(ComponentTypeRegistry& registry)
+{
+	using C = SoundRingAppearanceComponent;
+	const auto unit = [](float value) { return std::isfinite(value) && value >= 0.0f && value <= 1.0f; };
+	return registry.Register<C, Component>("SoundRingAppearanceComponent",
+		{ .description = "Sound radius 루트의 소리 링 색상·불투명도·최대 표시 반경. 맵에 저장되며 Play 시작 때 적용된다. 띠 폭은 12cm다." })
+		&& registry.AddField<C>("color", [](const C& c) { return c.color; },
+			[unit](C& c, const Vector3& value)
+			{
+				if (!unit(value.x) || !unit(value.y) || !unit(value.z)) { return false; }
+				c.color = value;
+				return true;
+			}, { .displayName = "링 색상 (Play 시 적용)", .minValue = 0, .maxValue = 1, .isColor = true })
+		&& registry.AddField<C>("opacity", [](const C& c) { return c.opacity; },
+			[unit](C& c, float value)
+			{
+				if (!unit(value)) { return false; }
+				c.opacity = value;
+				return true;
+			}, { .displayName = "링 불투명도 (Play 시 적용)", .dragSpeed = 0.01f, .minValue = 0, .maxValue = 1 });
+}

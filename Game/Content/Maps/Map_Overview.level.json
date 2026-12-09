@@ -3627,7 +3627,7 @@
 					"fields": {
 						"role": "soundRing"
 					}
-				}
+				}, {"type":"SoundRingAppearanceComponent","fields":{"color":[0.10,0.65,0.72],"opacity":0.3}}
 			]
 		},
 		{
@@ -3659,7 +3659,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/Geometry/Ring.gltf|#0"
+							"path": "Game/Content/BabyDoll/Geometry/SoundRingSurface.gltf|#0"
 						},
 						"material": {
 							"path": "Game/Content/BabyDoll/Materials/SoundRing.material.json"
@@ -3757,8 +3757,11 @@
 						"monsterBeltSpeed": 300,
 						"beltAlarmInterval": 1.15,
 						"shutterBreakSeconds": 3.2,
-						"knockCount": 10,
-						"knockInterval": 1,
+						"normalDoorBreakCount": 2,
+						"reinforcedDoorBreakCount": 10,
+						"doorKnockInterval": 1,
+						"doorOpenTimePatrol": 1.5,
+						
 						"assistDeaths": 5,
 						"cameraDistance": 240,
 						"cameraShoulder": 5,
@@ -5777,7 +5780,7 @@
 						"source": "",
 						"templateSource": "",
 						"asset": "",
-						"visualAsset": "Game/Content/Characters/Bear/Bear.gltf",
+						"visualAsset": "Game/Content/Characters/Doll/Doll.gltf",
 						"doorOpenWav": "",
 						"doorCloseWav": "",
 						"visualTransform": {

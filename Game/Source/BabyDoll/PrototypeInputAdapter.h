@@ -21,10 +21,15 @@ public:
 	Key leftFoot = Key::S;
 	Key rightFoot = Key::Period;
 
+	// 상호작용과 손에 든 아이템 사용(내려놓기/유인)은 같은 키를 쓴다. 화면 안내도 이 값을 읽는다.
+	static constexpr Key UseKey = Key::T;
+	static constexpr Key SoloUseKey = Key::MouseRight;
+	static constexpr Key GetUseKey(bool solo) { return solo ? SoloUseKey : UseKey; }
+
 	PrototypeInputFrame Read(const InputState& input, bool solo = false) const
 	{
 		PrototypeInputFrame frame;
-		const Key useKey = solo ? Key::MouseRight : Key::T;
+		const Key useKey = GetUseKey(solo);
 		for (const KeyEvent& event : input.GetFrameEvents())
 		{
 			if (event.type != KeyEventType::Pressed) { continue; }

@@ -9,7 +9,7 @@ Blender 5.1에서 검증했습니다. Blender는 PATH 또는 `Program Files/Blen
 저장소 루트의 PowerShell에서 실행합니다.
 
 ```powershell
-.\Tools\AssetPipeline\ConvertAsset.ps1 -Recipe .\Tools\AssetPipeline\Recipes\XBot.json
+.\Tools\AssetPipeline\ConvertAsset.ps1 -Recipe .\Tools\AssetPipeline\Recipes\Doll.json
 ```
 
 이미 도구가 생성한 자산을 재변환할 때만 `-Force`를 추가합니다. 이전 결과물의 해시가 바뀌었다면 `-Force`로도 덮어쓰지 않습니다. 수정본을 다른 위치에 보관한 뒤 다시 변환해야 합니다. 원본 FBX는 읽기만 합니다.
@@ -85,7 +85,7 @@ Blender 5.1에서 검증했습니다. Blender는 PATH 또는 `Program Files/Blen
 
 클립은 0초부터 시작하고 `sampleRate`에 맞춰 재샘플링하며 마지막 키도 유지합니다. FBX 자체 프레임률에 따라 import/export한 뒤 시간 단위로 재샘플링하므로 재생 시간을 변경하지 않습니다. 같은 노드의 TRS 채널은 동일 시각 배열을 사용하며 쿼터니언은 최단 경로 slerp로 보간합니다.
 
-XBot recipe에는 다음 옵션을 명시했습니다.
+Mixamo 리그(뼈 이름 `mixamorig:*`)를 변환할 때는 다음 옵션을 씁니다.
 
 - `allowRootRestTranslation=true`: 단일 루트 스켈레톤의 공통 기준 위치 차이를 허용합니다. 오프셋을 보고서에 남깁니다.
 - `retarget="restRotation"`: 같은 이름/계층, 뼈 길이 차이 1% 이내에서 모델 공간 회전의 기준 자세 차이를 보정하고 타깃 뼈 길이를 유지해 베이크합니다. 기본값 `none`은 기준 행렬까지 일치해야 합니다.
@@ -112,7 +112,7 @@ XBot recipe에는 다음 옵션을 명시했습니다.
 일반 Python 3.11 이상 또는 Blender 번들 Python으로 호환성 검사를 단독 실행할 수 있습니다.
 
 ```powershell
-& 'C:\Program Files\Blender Foundation\Blender 5.1\5.1\python\bin\python.exe' .\Tools\AssetPipeline\Scripts\gltf_asset.py .\Game\Content\Characters\XBot\XBot.gltf
+& 'C:\Program Files\Blender Foundation\Blender 5.1\5.1\python\bin\python.exe' .\Tools\AssetPipeline\Scripts\gltf_asset.py .\Game\Content\Characters\Doll\Doll.gltf
 ```
 
 Blender 통합 테스트는 실제 FBX fixture를 만들어 Static/혼합/다중 재질/실패 보호/인플레이스/기준 자세 보정을 검증합니다. 결과는 `Intermediate/AssetPipeline/Tests/Results.json`에 남깁니다. 테스트 데이터는 `Intermediate` 안의 독립 워크스페이스에만 생성합니다.
@@ -124,7 +124,7 @@ Blender 통합 테스트는 실제 FBX fixture를 만들어 Static/혼합/다중
 실제 엔진 로더 검증은 Visual Studio C++ 도구로 별도 probe를 빌드합니다. 엔진 프로젝트 파일과 소스는 변경하지 않으며 렌더러도 링크하지 않습니다.
 
 ```powershell
-.\Tools\AssetPipeline\Tests\TestEngineImport.ps1 -Assets @('.\Game\Content\Characters\XBot\XBot.gltf')
+.\Tools\AssetPipeline\Tests\TestEngineImport.ps1 -Assets @('.\Game\Content\Characters\Doll\Doll.gltf')
 ```
 
 probe 성공은 실제 엔진의 메시/스킨/클립 로딩과 중간 시각 샘플링 성공을 뜻합니다. 게임 화면의 조명, 재질 일치, GPU 스키닝, 캐릭터 조작감까지 검증한 것은 아닙니다.

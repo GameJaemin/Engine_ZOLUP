@@ -92,7 +92,7 @@ void BabyDollApplication::TeleportForTest(const Vector3& position)
 	audio.Reset();
 	traversal->Reset(config.hangDuration); player->Reset(position); previousPlayerPosition=position; previousPlayerYaw=0.0f;
 	if (doll) { doll->Reset(position); }
-	playerActionRemaining = 0;
+	playerActionRemaining = 0; doorCooldownRemaining = 0; doorCooldownIndex = -1;
 	orbit->Reset(position+Vector3{0.0f,config.cameraAimHeight,0.0f},0.0f,config);
 	inspect=paused=false; SetCaptured(true);
 }
@@ -125,8 +125,7 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectInteraction() 
 	const int authored = FindContentGameplayInteraction();
 	if (authored >= 0)
 	{
-		const auto& item = contentScene->gameplay[authored].item;
-		consider(InteractionKind::Authored, authored, item.transform.ToMatrix().TransformPoint(item.entryPoint));
+		consider(InteractionKind::Authored, authored, ContentInteractionPoint(contentScene->gameplay[authored], position));
 	}
 	const int objective = FindObjectiveInteraction();
 	if (objective == 1) { consider(InteractionKind::BrassKey, 0, layout.keyPosition); }
@@ -142,11 +141,78 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectInteraction() 
 	return best;
 }
 
+BabyDollApplication::InteractionTarget BabyDollApplication::SelectInteractionPreview() const
+{
+	if (!config.v4Rules || !levelScenario) { return {}; }
+	return SelectV4Interaction(levelScenario->Tune("interactShowRadius", 400.0f));
+}
+
+std::string BabyDollApplication::InteractionActionLabel(const InteractionTarget& target, bool& locked) const
+{
+	locked = false;
+	switch (target.kind)
+	{
+	case InteractionKind::Table: return "숨기";
+	case InteractionKind::Traversal: return "통로 들어가기";
+	case InteractionKind::BrassKey: case InteractionKind::SilverKey: return "들기";
+	case InteractionKind::Gate: return exitDoor && exitDoor->state.targetOpen ? "문 닫기" : "문 열기";
+	case InteractionKind::Authored: break;
+	default: return {};
+	}
+	if (!contentScene || target.index < 0 || target.index >= static_cast<int>(contentScene->gameplay.size())) { return {}; }
+	const auto& b = contentScene->gameplay[target.index];
+	if (b.door)
+	{
+		if (b.door->state.targetOpen) { return "문 닫기"; }
+		if (!b.door->state.locked) { return "문 열기"; }
+		// 잠긴 문: 열 수 있는 카드키·플래그가 있으면 "카드키 사용", 없으면 회색 안내만 띄운다(v5 4.8).
+		const auto* s = levelScenario.get();
+		const bool permitted = (s && b.item.role == "stairsDoor" && (s->Flag("card1") || s->Flag("stairs.unlocked")))
+			|| (s && b.item.role == "staffDoor" && s->Flag("staff.opened"))
+			|| (s && b.item.role == "cargo" && s->Flag("card2") && s->Flag("elevator.power") && s->Flag("belt.up"))
+			|| inventory->Contains(b.door->keyID);
+		if (permitted) { return "카드키 사용"; }
+		locked = true;
+		return "문 열기 (잠김)";
+	}
+	if (levelScenario && b.item.role == "staffLever")
+	{
+		// Inner card reader of the staff room door: needs the temporary staff card.
+		if (levelScenario->Flag("card1") || levelScenario->Flag("stairs.unlocked")) { return "카드키 사용"; }
+		locked = true;
+		return "카드키 사용 (카드 없음)";
+	}
+	switch (b.item.behavior)
+	{
+	case ContentBehavior::Key: case ContentBehavior::Lure: return "들기";
+	case ContentBehavior::EvacuationMap: return "지도 보기";
+	default: return "작동";
+	}
+}
+
 void BabyDollApplication::UseHand(int hand)
 {
 	if (hand != 1) { return; }
+	// 방금 쓴 문을 연타하면 대기 시간이 끝날 때까지 문도, 상호작용 동작도 받지 않는다.
+	if (!traversal->IsActive() && player->GetMode() == PlayerMode::Moving)
+	{
+		const auto pressed = SelectInteraction();
+		if (pressed.kind == InteractionKind::Authored && contentScene && pressed.index >= 0
+			&& pressed.index < static_cast<int>(contentScene->gameplay.size()))
+		{
+			// v5 4.0·7.3: while a door is still opening or closing, or within
+			// doorUseCooldown (Interact_Door 1.2 s) of the last use, T on it does
+			// nothing (no second animation either). The lock follows the rule
+			// value, not the imported clip length.
+			const auto* door = contentScene->gameplay[pressed.index].door;
+			const bool moving = door && std::abs((door->state.targetOpen ? 1.0f : 0.0f) - door->state.opening) > 0.001f;
+			const bool sameDoorBusy = pressed.index == doorCooldownIndex && doorCooldownRemaining > 0.0f;
+			if (moving || (door && sameDoorBusy)) { return; }
+		}
+	}
 	if (doll) { doll->UseHand(hand); }
 	playerActionRemaining = 0.45f;
+	playerActionRestart = true;
 	if (playerAnimator && playerCharacter.clips.contains("interact"))
 		playerActionRemaining = (std::max)(0.45f, playerAnimator->GetClipDuration(playerCharacter.Clip("interact")));
 	if (traversal->IsActive())
@@ -161,10 +227,21 @@ void BabyDollApplication::UseHand(int hand)
 	if (player->GetMode() != PlayerMode::Moving) { return; }
 	const auto target = SelectInteraction();
 	if (target.kind == InteractionKind::Traversal) {
-		if(!traversal->Begin(target.index, *player, config, &space)){toast="Move closer to the passage entrance";toastTime=2;Log::Write(LogLevel::Warning,"BabyDoll","Selected passage entry is blocked");}
+		if(!traversal->Begin(target.index, *player, config, &space)){toast="Move closer to the passage entrance";toastTime=2;Log::Write(LogLevel::Warning,"BabyDoll","Selected passage entry is blocked");return;}
+		// v5 4.0·4.4: T enters the passage; the crawl to the far end is automatic
+		// (TraversalComponent). passageUsed is raised when the crawl finishes.
 		return;
 	}
-	if (target.kind == InteractionKind::Authored) { UseContentGameplay(hand, config.v4Rules ? target.index : -1); return; }
+	if (target.kind == InteractionKind::Authored)
+	{
+		if (contentScene && target.index >= 0 && target.index < static_cast<int>(contentScene->gameplay.size()) && contentScene->gameplay[target.index].door)
+		{
+			doorCooldownIndex = target.index;
+			doorCooldownRemaining = config.doorUseCooldown;
+		}
+		UseContentGameplay(hand, config.v4Rules ? target.index : -1);
+		return;
+	}
 	if (target.kind == InteractionKind::SilverKey)
 	{
 		if (inventory->Take(2,hand)) { ApplyProgressVisuals(); }
