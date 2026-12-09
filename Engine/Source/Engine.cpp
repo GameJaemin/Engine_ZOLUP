@@ -555,10 +555,13 @@ int Engine::RunFrameLoop(IApplication& application)
 		{
 			Viewport& viewport = *rendered.first;
 			const Vector2 outputSize = GetViewportOutputSize(viewport, clientSize);
-			LayoutViewportWidgets(viewport, outputSize);
-
+			// 그리지 않는 뷰포트도 빈 목록으로 Submit해야 지난 프레임에 이 레이어에 보낸 UI 요청이 비워진다.
 			widgetDrawList.clear();
-			PaintViewportWidgets(viewport, widgetDrawList);
+			if (viewport.ShouldDrawWidgets())
+			{
+				LayoutViewportWidgets(viewport, outputSize);
+				PaintViewportWidgets(viewport, widgetDrawList);
+			}
 
 			// 레이어는 창 크기로 그려진 뒤 출력 대상 크기로 늘려진다. 출력 대상의 픽셀을 창의 픽셀로 바꿔 보낸다.
 			const Vector2 outputToLayerScale{ clientSize.x / outputSize.x, clientSize.y / outputSize.y };

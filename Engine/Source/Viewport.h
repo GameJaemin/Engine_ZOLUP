@@ -86,6 +86,9 @@ public:
 	 */
 	virtual bool BuildAudioListener(AudioListenerPose& pose);
 
+	/** 이번 프레임에 그려진 뷰포트마다 호출한다. false면 이 뷰포트에는 World의 위젯 층을 배치하지도 그리지도 않는다. 기본은 true다. */
+	virtual bool ShouldDrawWidgets() const { return true; }
+
 private:
 	// 둘 다 비소유다.
 	WorldContext* context = nullptr;

@@ -129,6 +129,10 @@ private:
 	std::array<ViewportSlot, MaxViewportCount> viewportSlots;
 	// 마지막으로 포커스한 창 번호다. F 포커스가 이 창의 카메라를 옮긴다. 열린 창만 가리킨다.
 	int activeViewportIndex = 0;
+	// Play를 시작할 때의 activeViewportIndex다. Play 중 이 창이 게임 카메라로 그리고 게임 입력과 소리를 맡는다.
+	int playViewportIndex = 0;
+	// Play를 시작한 직후 true다. 다음 그리기에서 게임 창에 포커스를 주고 비운다.
+	bool shouldFocusPlayViewport = false;
 	HierarchyPanel hierarchyPanel;
 	InspectorPanel inspectorPanel;
 	// 콘텐츠 파일 선택은 GameObject 전용 EditorSelection과 별도로 관리한다.

@@ -664,6 +664,8 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, Viewpor
 				isImageHovered = ImGui::IsItemHovered();
 				const ImVec2 imageMin = ImGui::GetItemRectMin();
 				const ImVec2 imageMax = ImGui::GetItemRectMax();
+				// Play World의 게임 입력은 이미지 기준 좌표를 받으므로 이미지 위치를 뷰포트에 알린다.
+				viewport.SetImageOrigin(Vector2{ imageMin.x, imageMin.y });
 				const bool imageLeftClicked = ImGui::IsItemClicked(ImGuiMouseButton_Left);
 				const bool hasDragPayload = ImGui::GetDragDropPayload() != nullptr;
 
@@ -690,17 +692,19 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, Viewpor
 				}
 
 				const EditorShowFlags& showFlags = viewport.GetShowFlags();
+				// 아이콘, 선, 기즈모와 클릭 선택은 에디터 카메라 기준이라 게임 카메라 화면에서는 모두 건너뛴다.
+				const bool showsEditorOverlay = !viewport.IsShowingGameCamera();
 				// world가 nullptr이면 아이콘을 모으지 않으므로 클릭과 사각형 판정에서도 함께 빠진다.
-				const std::vector<ObjectIcon> icons = CollectObjectIcons(showFlags.icons ? world : nullptr, visibility, viewport.GetCameraViewInfo(), imageMin, imageMax);
+				const std::vector<ObjectIcon> icons = CollectObjectIcons(showFlags.icons && showsEditorOverlay ? world : nullptr, visibility, viewport.GetCameraViewInfo(), imageMin, imageMax);
 				DrawObjectIcons(icons, imageMin, imageMax);
-				if (world != nullptr)
+				if (world != nullptr && showsEditorOverlay)
 				{
 					ComponentVisualizerRegistry::Get().DrawLines(*world, selection, visibility, viewport.GetCameraViewInfo(), imageMin, imageMax, showFlags.hiddenVisualizers);
 				}
-				if (showFlags.transformGizmo) { gizmoResult = DrawTransformGizmo(selection, viewport, index, gizmoMode, snapStep, scaleDragStarts, imageMin, imageMax); }
+				if (showFlags.transformGizmo && showsEditorOverlay) { gizmoResult = DrawTransformGizmo(selection, viewport, index, gizmoMode, snapStep, scaleDragStarts, imageMin, imageMax); }
 				didModifyWorld = gizmoResult.didChangeTransform;
 				const bool gizmoClaimsClick = ImGuizmo::IsUsingAny() || (gizmoResult.wasDrawn && ImGuizmo::IsOver());
-				const bool canPick = !isGizmoModeLocked && !gizmoClaimsClick && !hasDragPayload;
+				const bool canPick = showsEditorOverlay && !isGizmoModeLocked && !gizmoClaimsClick && !hasDragPayload;
 				isImageDrawn = true;
 
 				// 누른 순간에는 클릭인지 끌기인지 알 수 없으므로 위치만 기억하고 놓을 때 판단한다.
