@@ -199,6 +199,10 @@ int wmain(int argc, wchar_t* argv[])
 		return GameLaunch::RunThirdPerson(engine);
 	}
 
+	if (!onlineLaunch.host && !onlineLaunch.join)
+	{
+		return GameLaunch::RunEditor(engine, onlineLaunch, false);
+	}
 	try { return GameLaunch::RunGameStart(engine, onlineLaunch, startFullscreen); }
 	catch(const std::exception& error){std::fprintf(stderr,"%s\n",error.what());return 1;}
 }
