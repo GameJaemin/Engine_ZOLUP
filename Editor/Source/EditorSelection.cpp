@@ -6,6 +6,8 @@
 
 #include <algorithm>
 #include <format>
+#include <string_view>
+#include <unordered_set>
 
 namespace
 {
@@ -119,6 +121,32 @@ bool EditorSelection::ToggleSelection(GameObject* gameObject)
 	selectedGameObjects.push_back(gameObject);
 	++selectionVersion;
 	return true;
+}
+
+void EditorSelection::SetSelection(const std::vector<GameObject*>& objects, const std::vector<std::string>& folderPaths)
+{
+	// 뒤에서부터 넣어 겹친 항목은 뒤쪽 하나만 남긴다. 그래야 마지막에 넣은 객체가 대표 객체로 남는다.
+	std::vector<GameObject*> newObjects;
+	std::unordered_set<const GameObject*> seenObjects;
+	for (auto it = objects.rbegin(); it != objects.rend(); ++it)
+	{
+		if (CanSelect(observedWorld, *it) && seenObjects.insert(*it).second) { newObjects.push_back(*it); }
+	}
+	std::ranges::reverse(newObjects);
+
+	std::vector<std::string> newFolderPaths;
+	std::unordered_set<std::string_view> seenFolderPaths;
+	for (auto it = folderPaths.rbegin(); it != folderPaths.rend(); ++it)
+	{
+		if (!it->empty() && seenFolderPaths.insert(*it).second) { newFolderPaths.push_back(*it); }
+	}
+	std::ranges::reverse(newFolderPaths);
+
+	if (newObjects == selectedGameObjects && newFolderPaths == selectedFolderPaths) { return; }
+
+	selectedGameObjects = std::move(newObjects);
+	selectedFolderPaths = std::move(newFolderPaths);
+	++selectionVersion;
 }
 
 void EditorSelection::ClearSelection() noexcept

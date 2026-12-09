@@ -707,7 +707,10 @@ void ContentBrowserPanel::Draw(const FileDragState& fileDrag)
 			{
 				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(GameObjectDragPayloadType))
 				{
-					prefabDropRequest = ContentBrowserPrefabDrop{ ReadDraggedObjectID(*payload), currentDirectory };
+					// 프리팹은 루트 하나로 만든다. 여러 개를 여러 프리팹으로 만들지 하나로 묶을지는 정하지 않아 받지 않는다.
+					const std::vector<ObjectID> droppedIDs = ReadDraggedObjectIDs(*payload);
+					if (droppedIDs.size() == 1) { prefabDropRequest = ContentBrowserPrefabDrop{ droppedIDs[0], currentDirectory }; }
+					else { Log::Write(LogLevel::Warning, "ContentBrowser", "Could not create a prefab: drop a single object"); }
 				}
 				ImGui::EndDragDropTarget();
 			}

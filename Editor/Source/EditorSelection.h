@@ -45,6 +45,12 @@ public:
 	/** 선택에 없으면 추가해 대표 객체로 만들고, 있으면 뺀다. 추가할 객체가 Select와 같은 이유로 거절되면 false를 반환한다. */
 	bool ToggleSelection(GameObject* gameObject);
 
+	/**
+	 * 객체와 폴더 선택을 한 번에 바꾼다. objects의 마지막이 대표 객체다.
+	 * Select가 거절하는 객체와 겹친 항목(뒤쪽을 남긴다)은 빼며, 결과가 지금과 다를 때만 선택 번호를 올린다.
+	 */
+	void SetSelection(const std::vector<GameObject*>& objects, const std::vector<std::string>& folderPaths);
+
 	/** 객체와 폴더 선택을 모두 비운다. */
 	void ClearSelection() noexcept;
 
