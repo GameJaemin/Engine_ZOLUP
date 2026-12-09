@@ -933,6 +933,38 @@ std::shared_ptr<const Prefab> AssetManager::LoadPrefab(std::string_view relative
 	return result;
 }
 
+bool AssetManager::UnloadAssetFile(std::string_view relativePath)
+{
+	const std::optional<ResolvedAssetPath> resolved = ResolveAssetPath(relativePath);
+	if (!resolved.has_value()) { return false; }
+	const std::string& fileKey = resolved->cacheKey;
+
+	// 1) 이 파일로 만든 캐시다. 텍스처는 형식마다 하나씩이고, 그 텍스처로 만든 발광 텍스처도 함께 버린다.
+	models.erase(fileKey);
+	textureCubes.erase(fileKey);
+	audioClips.erase(fileKey);
+	bakedEnvironments.erase(fileKey);
+	failedBakedEnvironments.erase(fileKey);
+	std::unordered_set<std::uint64_t> removedTextureIDs;
+	std::erase_if(textures, [&](const auto& entry)
+	{
+		if (entry.first.first != fileKey) { return false; }
+		removedTextureIDs.insert(entry.second->GetInstanceID());
+		return true;
+	});
+	std::erase_if(emissiveTextures, [&](const auto& entry) { return removedTextureIDs.contains(entry.first.sourceInstanceID); });
+	std::erase_if(ormTextures, [&](const auto& entry) { return entry.first.first == fileKey || entry.first.second == fileKey; });
+
+	// 2) 다른 파일을 담아 만든 캐시다. 무엇을 담았는지 기록하지 않으므로 모두 버린다. 다시 만들 때 담긴 모델과 텍스처는 위 캐시에서 다시 쓴다.
+	materialFiles.clear();
+	particleEffects.clear();
+	prefabs.clear();
+
+	// 3) Missing 객체는 내용이 없으므로 모두 버려, 다음 읽기에서 파일을 다시 찾게 한다.
+	missingAssets.clear();
+	return true;
+}
+
 namespace
 {
 	/** 경로의 마지막 조각(하위 이름 또는 파일 이름)을 Missing 객체의 표시용 이름으로 쓴다. */

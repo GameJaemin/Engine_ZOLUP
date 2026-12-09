@@ -477,6 +477,7 @@ void EditorApplication::OnUpdate(const InputState& input, float deltaTime)
 	ProcessSaveRequest();
 	ProcessUnsavedChangesChoice();
 	ProcessLevelOpenRequest();
+	ProcessReimportRequest();
 	ProcessCreatePrefabRequest();
 
 	// Play World의 갱신은 엔진이 OnUpdate 뒤에 한다. 일시정지는 세션이 칸을 멈춰서 한다.
@@ -857,6 +858,30 @@ void EditorApplication::ProcessCreatePrefabRequest()
 	{
 		Log::Write(LogLevel::Warning, "Editor", "Could not refresh the content browser: " + refreshError.message());
 	}
+}
+
+void EditorApplication::ProcessReimportRequest()
+{
+	const std::optional<std::string> relativePath = contentBrowserPanel.TakeReimportRequest();
+	if (!relativePath) { return; }
+
+	// 세션도 거절하지만, 원인을 알 수 있도록 먼저 안내한다. 요청은 꺼냈으므로 Stop 뒤에 다시 실행되지 않는다.
+	if (worldSession->GetPlayState() != EditorPlayState::Editing)
+	{
+		Log::Write(LogLevel::Warning, "Editor", "Stop play before reimporting: " + *relativePath);
+		return;
+	}
+
+	// 자세한 실패 이유는 ReimportAssetFile이 부르는 함수들이 로그로 남긴다.
+	if (!worldSession->ReimportAssetFile(*relativePath, selection))
+	{
+		Log::Write(LogLevel::Error, "Editor", "Could not reimport: " + *relativePath);
+		return;
+	}
+
+	// 복사본이 옛 에셋 객체를 쥐고 있어, 붙여넣으면 옛 내용이 다시 들어온다.
+	inspectorPanel.ClearCopiedComponent();
+	Log::Write(LogLevel::Info, "Editor", "Reimported: " + *relativePath);
 }
 
 void EditorApplication::DrawPlayToolbar()

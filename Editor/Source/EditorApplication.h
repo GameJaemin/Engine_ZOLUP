@@ -59,6 +59,9 @@ private:
 	/** Hierarchy의 Prefab 만들기 요청을 세션에 전달하고, 성공하면 콘텐츠 브라우저를 새로고침한다. */
 	void ProcessCreatePrefabRequest();
 
+	/** 콘텐츠 브라우저의 Reimport 요청을 세션에 전달하고, 성공하면 Inspector의 컴포넌트 복사본을 비운다. 결과는 로그로 알린다. */
+	void ProcessReimportRequest();
+
 	// 툴바 버튼이 남기는 요청이다. Paused에서 Play 버튼은 Resume을 남긴다.
 	enum class EditorPlayRequest : unsigned char { Play, Pause, Resume, Stop };
 

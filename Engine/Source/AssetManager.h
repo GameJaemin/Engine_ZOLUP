@@ -252,6 +252,15 @@ private:
 	// 지금 불러오는 중인 Prefab의 캐시 키다. 인스턴스가 자기 자신을 다시 담는 순환을 찾는다. 불러오기가 끝나면 성공과 실패 모두 빠진다.
 	std::unordered_set<std::string> loadingPrefabs;
 
+	// 다시 읽기
+public:
+	/**
+	 * 저장소 루트 기준 UTF-8 경로의 파일로 만든 캐시와 그 파일을 담았을 수 있는 캐시를 버려, 다음 Load가 파일을 다시 읽게 한다.
+	 * 이미 나눠 준 객체는 쥔 곳에서 그대로 살아 있고 내용도 바뀌지 않는다. 쥔 곳을 새 객체로 바꾸는 일은 부르는 쪽이 한다.
+	 * 메인 스레드에서 프레임 사이에 부른다. 경로를 해석하지 못하면 아무것도 버리지 않고 false를 반환한다.
+	 */
+	bool UnloadAssetFile(std::string_view relativePath);
+
 	// 없는 에셋
 public:
 	/**

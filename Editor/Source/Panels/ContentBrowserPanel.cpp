@@ -566,6 +566,13 @@ void ContentBrowserPanel::DrawEntryContextMenu(const ContentBrowserEntry& entry)
 		ImGui::Separator();
 	}
 
+	// 폴더와 맵은 AssetManager가 읽는 에셋이 아니라 다시 읽을 것이 없다.
+	if (entry.type != ContentBrowserEntryType::Folder && entry.type != ContentBrowserEntryType::Map)
+	{
+		if (ImGui::MenuItem("Reimport")) { reimportRequest = entry.relativePath; }
+		ImGui::Separator();
+	}
+
 	// 이름 창과 확인 창은 자식 영역 밖에서 열어야 하므로 여기서는 요청만 남긴다.
 	// F2는 선택한 파일에만 동작하므로 폴더에는 단축키를 표시하지 않는다.
 	if (ImGui::MenuItem("이름 바꾸기...", entry.type == ContentBrowserEntryType::Folder ? nullptr : "F2"))
@@ -776,6 +783,11 @@ std::optional<std::string> ContentBrowserPanel::TakeLevelOpenRequest()
 std::optional<ContentBrowserPrefabDrop> ContentBrowserPanel::TakePrefabDropRequest()
 {
 	return std::exchange(prefabDropRequest, std::nullopt);
+}
+
+std::optional<std::string> ContentBrowserPanel::TakeReimportRequest()
+{
+	return std::exchange(reimportRequest, std::nullopt);
 }
 
 std::error_code ContentBrowserPanel::DrawToolbar()

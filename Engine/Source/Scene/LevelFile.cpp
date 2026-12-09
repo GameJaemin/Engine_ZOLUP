@@ -21,11 +21,8 @@ namespace
 	}
 }
 
-bool SaveLevelFile(const std::filesystem::path& path, const SceneSnapshot& snapshot, AssetManager& assets)
+bool WriteLevelDocument(const SceneSnapshot& snapshot, AssetManager& assets, rapidjson::Document& outDocument, std::string_view context)
 {
-	const std::string context = PathToText(path);
-
-	// JSON 트리를 먼저 모두 만든다. 에셋 참조를 저장할 수 없으면 파일을 건드리기 전에 실패한다.
 	rapidjson::Document document(rapidjson::kObjectType);
 	rapidjson::Document::AllocatorType& allocator = document.GetAllocator();
 	rapidjson::Value activeCamera;
@@ -49,27 +46,25 @@ bool SaveLevelFile(const std::filesystem::path& path, const SceneSnapshot& snaps
 	if (!WriteGameObjects(snapshot.objects, assets, allocator, objects, context)) { return false; }
 	document.AddMember("objects", objects, allocator);
 
-	return WriteJsonFile(path, document, context);
+	// 끝까지 만든 뒤에만 바꿔, 실패하면 outDocument가 그대로다.
+	outDocument.Swap(document);
+	return true;
 }
 
-std::optional<SceneSnapshot> LoadLevelFile(const std::filesystem::path& path, AssetManager& assets)
+std::optional<SceneSnapshot> ReadLevelDocument(const rapidjson::Value& json, AssetManager& assets, std::string_view context)
 {
-	const std::string context = PathToText(path);
-	rapidjson::Document document;
-	if (!ReadJsonFile(path, document, context)) { return std::nullopt; }
-
 	// 맨 위는 activeCamera와 objects가 꼭 있고 folders는 생략할 수 있다. 찾은 항목 수와 전체 항목 수가 같으면 다른 이름은 끼어 있을 수 없다.
 	// 형식 번호는 두지 않는다. Prefab 파일과 같이 구조가 바뀌면 옛 파일은 이 검사로 실패하고, 파일을 한꺼번에 다시 저장해 맞춘다.
-	if (!document.IsObject())
+	if (!json.IsObject())
 	{
 		LogLevelFileError(context, "top level must be an object");
 		return std::nullopt;
 	}
-	const auto cameraJson = document.FindMember("activeCamera");
-	const auto foldersJson = document.FindMember("folders");
-	const auto objectsJson = document.FindMember("objects");
-	const bool hasFolders = foldersJson != document.MemberEnd();
-	if (cameraJson == document.MemberEnd() || objectsJson == document.MemberEnd() || document.MemberCount() != (hasFolders ? 3u : 2u))
+	const auto cameraJson = json.FindMember("activeCamera");
+	const auto foldersJson = json.FindMember("folders");
+	const auto objectsJson = json.FindMember("objects");
+	const bool hasFolders = foldersJson != json.MemberEnd();
+	if (cameraJson == json.MemberEnd() || objectsJson == json.MemberEnd() || json.MemberCount() != (hasFolders ? 3u : 2u))
 	{
 		LogLevelFileError(context, "top level must have activeCamera and objects, may have folders, and nothing else");
 		return std::nullopt;
@@ -107,4 +102,22 @@ std::optional<SceneSnapshot> LoadLevelFile(const std::filesystem::path& path, As
 	if (!objects.has_value()) { return std::nullopt; }
 	snapshot.objects = std::move(*objects);
 	return snapshot;
+}
+
+bool SaveLevelFile(const std::filesystem::path& path, const SceneSnapshot& snapshot, AssetManager& assets)
+{
+	const std::string context = PathToText(path);
+
+	// 문서를 모두 만든 뒤에 쓴다. 에셋 참조를 저장할 수 없으면 파일을 건드리기 전에 실패한다.
+	rapidjson::Document document;
+	if (!WriteLevelDocument(snapshot, assets, document, context)) { return false; }
+	return WriteJsonFile(path, document, context);
+}
+
+std::optional<SceneSnapshot> LoadLevelFile(const std::filesystem::path& path, AssetManager& assets)
+{
+	const std::string context = PathToText(path);
+	rapidjson::Document document;
+	if (!ReadJsonFile(path, document, context)) { return std::nullopt; }
+	return ReadLevelDocument(document, assets, context);
 }
