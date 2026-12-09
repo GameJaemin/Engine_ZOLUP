@@ -83,9 +83,9 @@ namespace
 {
 ComponentSnapshot CaptureComponent(const Component &component)
 {
-	const auto *type = ComponentTypeRegistry::Get().Find(component);
+	const auto *type = TypeRegistry<Component>::Get().Find(component);
 	ComponentSnapshot result{.typeName = type->name};
-	ComponentTypeRegistry::ForEachField(*type, [&](const ComponentFieldInfo &field)
+	TypeRegistry<Component>::ForEachField(*type, [&](const FieldInfo<Component> &field)
 		{
    if (!field.isTransient)
    {
@@ -109,8 +109,8 @@ void CaptureVisual(GameObject &object, SceneSnapshot &result)
 	for (const auto &component : object.GetComponents())
 	{
 		if(dynamic_cast<const PrototypePlacementComponent*>(component.get())||dynamic_cast<const TriggerActionComponent*>(component.get()))continue;
-		const auto *type = ComponentTypeRegistry::Get().Find(*component);
-		if (!type || !ComponentTypeRegistry::HasSavedField(*type))
+		const auto *type = TypeRegistry<Component>::Get().Find(*component);
+		if (!type || !TypeRegistry<Component>::HasSavedField(*type))
 		{
 			continue;
 		}
@@ -152,14 +152,14 @@ void CopyAppearance(const SceneSnapshot &saved, GameObject &target)
 			{
 				continue;
 			}
-			const auto *type = ComponentTypeRegistry::Get().FindByName(data.typeName);
+			const auto *type = TypeRegistry<Component>::Get().FindByName(data.typeName);
 			if (!type)
 			{
 				continue;
 			}
 			Component *destination = nullptr;
 			for (const auto &component : object.GetComponents())
-				if (ComponentTypeRegistry::Get().Find(*component) == type)
+				if (TypeRegistry<Component>::Get().Find(*component) == type)
 				{
 					destination = component.get();
 					break;
@@ -170,8 +170,8 @@ void CopyAppearance(const SceneSnapshot &saved, GameObject &target)
 			}
 			if (destination)
 				for (const auto &[name, value] : data.fields)
-					if (const auto *field = ComponentTypeRegistry::FindField(*type, name))
-						if (!ComponentTypeRegistry::IsReferenceField(*field) && !field->set(*destination, value))
+					if (const auto *field = TypeRegistry<Component>::FindField(*type, name))
+						if (!TypeRegistry<Component>::IsReferenceField(*field) && !field->set(*destination, value))
 						{
 							throw std::runtime_error("Could not apply authored " + data.typeName + "." + name);
 						}

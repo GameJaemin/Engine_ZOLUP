@@ -528,7 +528,7 @@ auto HidingAuthoring::DrawPanel() -> void {
     a->Refresh();
 }
 
-auto HidingAuthoring::Register(ComponentTypeRegistry &r) -> bool {
+auto HidingAuthoring::Register(TypeRegistry<Component> &r) -> bool {
   using A = PrototypeHidingAnchorComponent;
   using C = PrototypeHidingAuthoringComponent;
   if (!r.Register<A, StaticMeshComponent>(
@@ -550,7 +550,7 @@ auto HidingAuthoring::Register(ComponentTypeRegistry &r) -> bool {
         return true;
       },
       {.displayName = "마커 역할",
-       .visibility = ComponentFieldVisibility::ReadOnly,
+       .visibility = FieldVisibility::ReadOnly,
        .enumNames = {"진입", "숨기", "탈출", "사용 안 함", "사용 안 함", "사용 안 함",
                      "사용 안 함", "사용 안 함", "사용 안 함"}});
   // Direction checkboxes on the entry and exit markers. Each edits one bit of
@@ -590,7 +590,7 @@ auto HidingAuthoring::Register(ComponentTypeRegistry &r) -> bool {
   ok = r.AddField<A>(
            "status", &A::Inspect, [](A &, std::string) {},
            {.displayName = "은신 출입 상태",
-            .visibility = ComponentFieldVisibility::ReadOnly},
+            .visibility = FieldVisibility::ReadOnly},
            true) &&
        ok;
   ok = r.AddField<C>(
@@ -619,7 +619,7 @@ auto HidingAuthoring::Register(ComponentTypeRegistry &r) -> bool {
   ok = r.AddField<C>(
            "status", &C::Inspect, [](C &, std::string) {},
            {.displayName = "은신 출입 상태",
-            .visibility = ComponentFieldVisibility::ReadOnly},
+            .visibility = FieldVisibility::ReadOnly},
            true) &&
        ok;
   return ok;

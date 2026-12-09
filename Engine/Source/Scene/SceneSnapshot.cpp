@@ -2,7 +2,7 @@
 
 #include "Component/CameraComponent.h"
 #include "Component/Component.h"
-#include "Component/ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 #include "Core/Log.h"
 #include "GameObject.h"
 #include "World.h"
@@ -37,11 +37,11 @@ namespace
 			data.childObjectIDs.push_back(child->GetObjectID());
 		}
 
-		const ComponentTypeRegistry& registry = ComponentTypeRegistry::Get();
-		std::unordered_set<const ComponentTypeInfo*> capturedTypes;
+		const TypeRegistry<Component>& registry = TypeRegistry<Component>::Get();
+		std::unordered_set<const TypeInfo<Component>*> capturedTypes;
 		for (const std::unique_ptr<Component>& component : object.GetComponents())
 		{
-			const ComponentTypeInfo* typeInfo = registry.Find(*component);
+			const TypeInfo<Component>* typeInfo = registry.Find(*component);
 			if (typeInfo == nullptr)
 			{
 				Log::Write(LogLevel::Error, "Snapshot", std::format("{}: unregistered component {}", object.GetName(), typeid(*component).name()));
@@ -53,7 +53,7 @@ namespace
 				return false;
 			}
 			// 저장되는 속성이 없는 타입은 상태를 옮길 수 없으므로 빈 컴포넌트로 바꿔 담지 않는다.
-			if (!ComponentTypeRegistry::HasSavedField(*typeInfo))
+			if (!TypeRegistry<Component>::HasSavedField(*typeInfo))
 			{
 				Log::Write(LogLevel::Error, "Snapshot", std::format("{}: component {} has no saved fields", object.GetName(), typeInfo->name));
 				return false;
@@ -65,25 +65,9 @@ namespace
 				return false;
 			}
 
-			ComponentSnapshot componentData{ .typeName = typeInfo->name };
-			bool allFieldsCaptured = true;
-			ComponentTypeRegistry::ForEachField(*typeInfo, [&](const ComponentFieldInfo& field)
-			{
-				// 편집 전용 속성의 상태는 저장되는 다른 속성에 담겨 있으므로 담지 않는다.
-				if (!allFieldsCaptured || field.isTransient) { return; }
-
-				// 비어 있으면 다른 World나 등록되지 않은 객체의 컴포넌트를 가리키는 참조가 있다. 빈 참조로 바꿔 담지 않는다.
-				std::optional<ComponentFieldValue> value = field.get(*component);
-				if (!value.has_value())
-				{
-					Log::Write(LogLevel::Error, "Snapshot", std::format("{}: {}.{} refers to a component outside this world", object.GetName(), typeInfo->name, field.name));
-					allFieldsCaptured = false;
-					return;
-				}
-				componentData.fields.emplace_back(field.name, std::move(*value));
-			});
-			if (!allFieldsCaptured) { return false; }
-			data.components.push_back(std::move(componentData));
+			std::optional<ComponentSnapshot> componentData = CaptureComponent(*component, *typeInfo, object.GetName());
+			if (!componentData.has_value()) { return false; }
+			data.components.push_back(std::move(*componentData));
 		}
 
 		snapshot.objects.push_back(std::move(data));
@@ -102,9 +86,9 @@ namespace
 	}
 
 	/** typeName 타입이 required 타입이거나 그 파생이면 true를 반환한다. 등록부의 부모 연결을 따라 올라가며 확인한다. */
-	bool IsTypeOrDerived(const std::string& typeName, const ComponentTypeInfo& required)
+	bool IsTypeOrDerived(const std::string& typeName, const TypeInfo<Component>& required)
 	{
-		const ComponentTypeInfo* current = ComponentTypeRegistry::Get().FindByName(typeName);
+		const TypeInfo<Component>* current = TypeRegistry<Component>::Get().FindByName(typeName);
 		while (current != nullptr)
 		{
 			if (current == &required) { return true; }
@@ -119,7 +103,7 @@ namespace
 		if (!reference.objectID.IsValid()) { return true; }
 
 		const auto foundObject = objectsByID.find(reference.objectID);
-		const ComponentTypeInfo* required = ComponentTypeRegistry::Get().FindByType(reference.componentType);
+		const TypeInfo<Component>* required = TypeRegistry<Component>::Get().FindByType(reference.componentType);
 		if (foundObject == objectsByID.end() || required == nullptr) { return false; }
 
 		for (const ComponentSnapshot& component : foundObject->second->components)
@@ -130,17 +114,17 @@ namespace
 	}
 
 	/** value 안의 컴포넌트 참조가 모두 스냅샷 안을 가리키면 true를 반환한다. 목록이면 원소마다 확인하고, 참조가 아니면 true다. */
-	bool AreReferencesInSnapshot(const ComponentFieldValue& value, const ObjectSnapshotMap& objectsByID)
+	bool AreReferencesInSnapshot(const FieldValue& value, const ObjectSnapshotMap& objectsByID)
 	{
 		if (const ComponentReference* reference = std::get_if<ComponentReference>(&value))
 		{
 			return IsReferenceInSnapshot(*reference, objectsByID);
 		}
 
-		const ComponentFieldList* list = std::get_if<ComponentFieldList>(&value);
+		const FieldList* list = std::get_if<FieldList>(&value);
 		if (list == nullptr) { return true; }
 
-		for (const ComponentFieldScalar& element : list->elements)
+		for (const FieldScalar& element : list->elements)
 		{
 			const ComponentReference* reference = std::get_if<ComponentReference>(&element);
 			if (reference != nullptr && !IsReferenceInSnapshot(*reference, objectsByID)) { return false; }
@@ -159,7 +143,7 @@ bool ValidateSnapshotReferences(const SceneSnapshot& snapshot)
 	{
 		for (const ComponentSnapshot& component : object.components)
 		{
-			for (const std::pair<std::string, ComponentFieldValue>& field : component.fields)
+			for (const std::pair<std::string, FieldValue>& field : component.fields)
 			{
 				if (AreReferencesInSnapshot(field.second, objectsByID)) { continue; }
 
@@ -174,9 +158,9 @@ bool ValidateSnapshotReferences(const SceneSnapshot& snapshot)
 namespace
 {
 	/** object에 이미 붙은 컴포넌트 중 실제 타입이 typeInfo인 것을 찾는다. 생성자가 붙인 Transform처럼 새로 만들면 중복되는 경우에 쓴다. 없으면 nullptr을 반환한다. */
-	Component* FindAttachedComponent(GameObject& object, const ComponentTypeInfo& typeInfo)
+	Component* FindAttachedComponent(GameObject& object, const TypeInfo<Component>& typeInfo)
 	{
-		const ComponentTypeRegistry& registry = ComponentTypeRegistry::Get();
+		const TypeRegistry<Component>& registry = TypeRegistry<Component>::Get();
 		for (const std::unique_ptr<Component>& component : object.GetComponents())
 		{
 			if (registry.Find(*component) == &typeInfo) { return component.get(); }
@@ -190,7 +174,7 @@ namespace
 	 */
 	bool RestoreComponent(GameObject& object, const ComponentSnapshot& data)
 	{
-		const ComponentTypeInfo* typeInfo = ComponentTypeRegistry::Get().FindByName(data.typeName);
+		const TypeInfo<Component>* typeInfo = TypeRegistry<Component>::Get().FindByName(data.typeName);
 		if (typeInfo == nullptr || !typeInfo->create)
 		{
 			Log::Write(LogLevel::Error, "Snapshot", std::format("{}: cannot create component {}", object.GetName(), data.typeName));
@@ -206,16 +190,16 @@ namespace
 			target = created.get();
 		}
 
-		for (const std::pair<std::string, ComponentFieldValue>& field : data.fields)
+		for (const std::pair<std::string, FieldValue>& field : data.fields)
 		{
-			const ComponentFieldInfo* fieldInfo = ComponentTypeRegistry::FindField(*typeInfo, field.first);
+			const FieldInfo<Component>* fieldInfo = TypeRegistry<Component>::FindField(*typeInfo, field.first);
 			if (fieldInfo == nullptr)
 			{
 				Log::Write(LogLevel::Error, "Snapshot", std::format("{}: {} has no field {}", object.GetName(), data.typeName, field.first));
 				return false;
 			}
 			// 컴포넌트 참조는 모든 컴포넌트를 붙인 뒤 RestoreDeferredFields가 쓴다.
-			if (ComponentTypeRegistry::IsReferenceField(*fieldInfo)) { continue; }
+			if (TypeRegistry<Component>::IsReferenceField(*fieldInfo)) { continue; }
 			if (!fieldInfo->set(*target, field.second))
 			{
 				Log::Write(LogLevel::Error, "Snapshot", std::format("{}: {}.{} rejected the value", object.GetName(), data.typeName, field.first));
@@ -228,7 +212,7 @@ namespace
 		return true;
 	}
 
-	/** value 안의 컴포넌트 참조마다 visit을 부른다. 목록이면 참조인 원소마다 부른다. Value는 ComponentFieldValue이며 const일 수 있다. */
+	/** value 안의 컴포넌트 참조마다 visit을 부른다. 목록이면 참조인 원소마다 부른다. Value는 FieldValue이며 const일 수 있다. */
 	template <typename Value, typename Visit>
 	void ForEachComponentReference(Value& value, Visit&& visit)
 	{
@@ -237,7 +221,7 @@ namespace
 			visit(*reference);
 			return;
 		}
-		if (auto* list = std::get_if<ComponentFieldList>(&value))
+		if (auto* list = std::get_if<FieldList>(&value))
 		{
 			for (auto& element : list->elements)
 			{
@@ -256,13 +240,13 @@ namespace
 	bool RestoreDeferredFields(GameObject& object, const ComponentSnapshot& data, const std::unordered_map<ObjectID, GameObject*>& createdByID, SnapshotReferenceScope referenceScope)
 	{
 		// RestoreComponent가 같은 이름으로 타입과 속성을 찾고 컴포넌트를 붙인 뒤에만 부르므로 셋 다 있다.
-		const ComponentTypeInfo& typeInfo = *ComponentTypeRegistry::Get().FindByName(data.typeName);
+		const TypeInfo<Component>& typeInfo = *TypeRegistry<Component>::Get().FindByName(data.typeName);
 		Component& target = *FindAttachedComponent(object, typeInfo);
 
-		for (const std::pair<std::string, ComponentFieldValue>& field : data.fields)
+		for (const std::pair<std::string, FieldValue>& field : data.fields)
 		{
-			const ComponentFieldInfo& fieldInfo = *ComponentTypeRegistry::FindField(typeInfo, field.first);
-			if (!ComponentTypeRegistry::IsReferenceField(fieldInfo)) { continue; }
+			const FieldInfo<Component>& fieldInfo = *TypeRegistry<Component>::FindField(typeInfo, field.first);
+			if (!TypeRegistry<Component>::IsReferenceField(fieldInfo)) { continue; }
 
 			// set은 World 전체에서 ID를 찾아 연결하므로, 범위가 RestoredObjects면 쓰기 전에 이번에 만든 객체만 가리키는지 확인한다. 무효 ID는 가리키지 않는 상태라 통과한다.
 			bool insideObjects = true;
@@ -379,6 +363,41 @@ namespace
 	}
 }
 
+std::optional<ComponentSnapshot> CaptureComponent(const Component& component, const TypeInfo<Component>& typeInfo, std::string_view context)
+{
+	ComponentSnapshot data{ .typeName = typeInfo.name };
+	bool allFieldsCaptured = true;
+	TypeRegistry<Component>::ForEachField(typeInfo, [&](const FieldInfo<Component>& field)
+	{
+		// 편집 전용 속성의 상태는 저장되는 다른 속성에 담겨 있으므로 담지 않는다.
+		if (!allFieldsCaptured || field.isTransient) { return; }
+
+		// 비어 있으면 다른 World나 등록되지 않은 객체의 컴포넌트를 가리키는 참조가 있다. 빈 참조로 바꿔 담지 않는다.
+		std::optional<FieldValue> value = field.get(component);
+		if (!value.has_value())
+		{
+			Log::Write(LogLevel::Error, "Snapshot", std::format("{}: {}.{} refers to a component outside this world", context, typeInfo.name, field.name));
+			allFieldsCaptured = false;
+			return;
+		}
+		data.fields.emplace_back(field.name, std::move(*value));
+	});
+	if (!allFieldsCaptured) { return std::nullopt; }
+	return data;
+}
+
+std::optional<ComponentSnapshot> MakeDefaultComponentSnapshot(const TypeInfo<Component>& typeInfo, std::string_view context)
+{
+	if (!typeInfo.create)
+	{
+		Log::Write(LogLevel::Error, "Snapshot", std::format("{}: component {} cannot be created", context, typeInfo.name));
+		return std::nullopt;
+	}
+	// World에 붙이지 않은 컴포넌트다. 빈 컴포넌트 참조는 무효 ID로 담기므로 World 없이도 담을 수 있다.
+	const std::unique_ptr<Component> component = typeInfo.create();
+	return CaptureComponent(*component, typeInfo, context);
+}
+
 std::optional<SceneSnapshot> CaptureWorld(const World& world)
 {
 	SceneSnapshot snapshot;
@@ -441,7 +460,7 @@ void ReplaceObjectIDs(std::vector<GameObjectSnapshot>& objects, const std::unord
 
 		for (ComponentSnapshot& component : data.components)
 		{
-			for (std::pair<std::string, ComponentFieldValue>& field : component.fields)
+			for (std::pair<std::string, FieldValue>& field : component.fields)
 			{
 				ForEachComponentReference(field.second, [&replace](ComponentReference& reference) { replace(reference.objectID); });
 			}

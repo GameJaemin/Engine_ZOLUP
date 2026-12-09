@@ -2,7 +2,7 @@
 
 #include "AssetManager.h"
 #include "Audio/AudioSystem.h"
-#include "Component/ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 #include "Core/Math/Vector2.h"
 #include "ImGuiSystem.h"
 #include "Physics/CollisionProfile.h"
@@ -26,10 +26,10 @@ class Viewport;
 class WorldContext;
 
 /** 게임 컴포넌트 타입을 등록하는 함수다. 하나라도 실패하면 false를 반환한다. 게임 충돌 채널도 이 함수 안에서 정의한다. */
-using ComponentTypeRegistration = bool (*)(ComponentTypeRegistry& registry);
+using ComponentTypeRegistration = bool (*)(TypeRegistry<Component>& registry);
 
 /**
- * 창, 렌더러, AssetManager, ComponentTypeRegistry, JoltRuntime 및 AudioSystem을 소유하고 메인 스레드에서 공통 프레임 순서를 실행한다.
+ * 창, 렌더러, AssetManager, TypeRegistry<Component>, JoltRuntime 및 AudioSystem을 소유하고 메인 스레드에서 공통 프레임 순서를 실행한다.
  */
 class Engine
 {
@@ -146,7 +146,7 @@ private:
 	CollisionProfile collisionProfile;
 
 	// 창, ImGui와 렌더러에 의존하지 않으므로 기존 소멸 순서 제약과 무관하다.
-	ComponentTypeRegistry componentTypeRegistry;
+	TypeRegistry<Component> componentTypeRegistry;
 
 	// 비소유 함수 포인터. nullptr이면 게임 타입 등록을 건너뛴다.
 	ComponentTypeRegistration registerGameComponentTypes = nullptr;

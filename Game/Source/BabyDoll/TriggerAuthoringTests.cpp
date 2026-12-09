@@ -29,9 +29,9 @@ auto TriggerAuthoringTests::Find(World &w, const char *id) -> PrototypeTriggerVo
     return nullptr;
   }
 
-auto TriggerAuthoringTests::Field(const char *name) -> const ComponentFieldInfo & {
+auto TriggerAuthoringTests::Field(const char *name) -> const FieldInfo<Component> & {
     PrototypeTriggerVolumeComponent prototype;
-    const auto *t = ComponentTypeRegistry::Get().Find(prototype);
+    const auto *t = TypeRegistry<Component>::Get().Find(prototype);
     for (const auto &f : t->fields)
       if (f.name == name)
         return f;
@@ -274,21 +274,21 @@ auto TriggerAuthoringTests::OnUpdate(const InputState &, float) -> void {
             "visible frame bounds exactly match all three trigger extents");
       Check(Field("centerCm").set(*c, pos + Vector3{30, 0, 20}),
             "Inspector position alias edits Transform");
-      ComponentFieldList conditions;
+      FieldList conditions;
       conditions.elements = {std::string("power"), std::string("!chasing")};
-      ComponentFieldList actions;
+      FieldList actions;
       actions.elements = {std::string("say|editor test"),
                           std::string("flag|authoring.test|1")};
-      ComponentFieldList blank;
+      FieldList blank;
       blank.elements = {std::string("power"), std::string("")};
       Check(Field("conditionLines").set(*c, blank) &&
-                std::get<ComponentFieldList>(*Field("conditionLines").get(*c))
+                std::get<FieldList>(*Field("conditionLines").get(*c))
                         .elements.size() == 2,
             "condition list preserves new empty row for native plus-button "
             "editing");
       Check(
           Field("actionLines").set(*c, blank) &&
-              std::get<ComponentFieldList>(*Field("actionLines").get(*c))
+              std::get<FieldList>(*Field("actionLines").get(*c))
                       .elements.size() == 2,
           "action list preserves new empty row for native plus-button editing");
       Check(Field("conditionLines").set(*c, conditions) &&

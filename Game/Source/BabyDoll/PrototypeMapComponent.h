@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Component/ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 #include "Component/SceneCapture2DComponent.h"
 #include "ContentSceneState.h"
 #include "BabyDollOnline.h"
@@ -95,4 +95,4 @@ class PrototypeMapComponent : public SceneCapture2DComponent
 	float pendingDelta = 0;
 };
 
-bool RegisterPrototypeMapComponents(ComponentTypeRegistry &registry);
+bool RegisterPrototypeMapComponents(TypeRegistry<Component> &registry);

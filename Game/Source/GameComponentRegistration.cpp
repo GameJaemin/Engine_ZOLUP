@@ -14,7 +14,7 @@
 
 namespace GameLaunch
 {
-bool RegisterComponents(ComponentTypeRegistry& registry)
+bool RegisterComponents(TypeRegistry<Component>& registry)
 {
 	return RegisterSoundRingAppearanceComponent(registry) && RegisterPrototypeLightType() && GameRig::Register(registry) && ThirdPersonCameraAuthoring::Register(registry) && ObjectSoundAuthoring::Register(registry) && SoundAuthoring::Register(registry) && PatrolRouteAuthoring::Register(registry) && RegisterLevelCharacterComponents(registry) && RegisterLevelCollisionComponents(registry) && RegisterLevelPrototypePresentation(registry) && RegisterLevelEditorPlayComponent(registry) && RegisterPrototypeMapComponents(registry);
 }

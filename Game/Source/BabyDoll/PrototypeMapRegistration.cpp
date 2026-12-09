@@ -42,7 +42,7 @@ InteractionVolumes::Box AutomaticInteractionBox(const PrototypePlacementComponen
 }
 }
 
-bool RegisterPrototypeMapComponents(ComponentTypeRegistry &registry)
+bool RegisterPrototypeMapComponents(TypeRegistry<Component> &registry)
 {
 	if(!registry.Register<PrototypeEditorPreviewComponent,Component>("PrototypeEditorPreviewComponent",{.description="Graybox authoring lights; disable only in the Play World"}) ||
 		!registry.AddField<PrototypeEditorPreviewComponent>("disableInPlay",[](const PrototypeEditorPreviewComponent& c){return c.disableInPlay;},[](PrototypeEditorPreviewComponent& c,bool value){c.disableInPlay=value;}))return false;
@@ -167,7 +167,7 @@ ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMa
 	ok=ContentFieldViews::Expose(registry, "doorType",[](const C& c){return c.item.doorType;},[](C& c,std::string v){c.item.doorType=std::move(v);},{.displayName="문 / 종류 (normal 일반 2회, reinforced 강화 10회, keycard 카드키: 연 뒤 10회)"})&&ok;
 	ok=ContentFieldViews::Expose(registry, "inventoryIcon",[](const C& c){return c.item.inventoryIcon;},[](C& c,std::string v){c.item.inventoryIcon=std::move(v);},{.displayName="인벤토리 / 들고 있을 때 이미지 (png, 예: Game/Content/BabyDoll/UI/Key.png)"})&&ok;
 	ok=ContentFieldViews::Expose(registry, "designID",[](const C& c){return c.item.designID;},[](C& c,std::string id){c.item.designID=id;if(c.GetGameObject())c.identityOwner=c.GetGameObject()->GetObjectID().ToString();},{.displayName="식별 ID (비우면 자동 / 복제 시 새 ID)"})&&ok;
-	ok=ContentFieldViews::Expose(registry, "identityOwner",[](const C& c){return c.identityOwner.empty()&&c.GetGameObject()?c.GetGameObject()->GetObjectID().ToString():c.identityOwner;},[](C& c,std::string id){c.identityOwner=id;},{.visibility=ComponentFieldVisibility::Hidden})&&ok;
+	ok=ContentFieldViews::Expose(registry, "identityOwner",[](const C& c){return c.identityOwner.empty()&&c.GetGameObject()?c.GetGameObject()->GetObjectID().ToString():c.identityOwner;},[](C& c,std::string id){c.identityOwner=id;},{.visibility=FieldVisibility::Hidden})&&ok;
 	FIELD(role); FIELD(triggerEvent); FIELD(triggerTarget);
 	const std::vector<std::string> eventCodes={"","enter","start","interact","pickup","hide","exit","open","close","signal","readClose"};
 	ok=ContentFieldViews::Expose(registry, "eventType",[eventCodes](const C& c){auto it=std::find(eventCodes.begin(),eventCodes.end(),c.item.triggerEvent);return it==eventCodes.end()?int(eventCodes.size()):int(it-eventCodes.begin());},[eventCodes](C& c,int v){if(v<0||v>int(eventCodes.size()))return false;if(v==int(eventCodes.size()))return true;c.item.triggerEvent=eventCodes[v];if(v>2&&c.item.triggerTarget.empty())c.item.triggerTarget="$self";return true;},{.displayName="트리거 / 발동 이벤트",.enumNames={"이벤트 없음","영역 진입","시작","상호작용","습득","은신 진입","은신 탈출","문 열기","문 닫기","신호 수신","읽기 종료","직접 입력 코드"}},true)&&ok;
@@ -175,7 +175,7 @@ ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMa
 	ok=ContentFieldViews::Expose(registry, "triggerActions",[](const C& c){return ContentAuthoring::Compile(c);},[](C& c,std::string s){return c.SetActions(std::move(s));},{.displayName="직접 실행 코드 (구조화 단계 사용 시 읽기 전용)"})&&ok;
 	ok=ContentFieldViews::Expose(registry, "useStructuredSteps",[](const C& c){return c.useStructuredSteps;},[](C& c,bool v){c.useStructuredSteps=v;},{.displayName="자식 컴포넌트의 순차 실행 단계 사용"})&&ok;
 	ok=ContentFieldViews::Expose(registry, "addActionStep",[](const C&){return false;},ContentAuthoring::AddStep,{.displayName="실행 단계 하나 추가"},true)&&ok;
-	ok=ContentFieldViews::Expose(registry, "resolvedID",[](const C& c){return c.Export().designID;},[](C&,std::string){},{.displayName="실제 참조 ID (비우면 자동 생성)",.visibility=ComponentFieldVisibility::ReadOnly},true)&&ok;
+	ok=ContentFieldViews::Expose(registry, "resolvedID",[](const C& c){return c.Export().designID;},[](C&,std::string){},{.displayName="실제 참조 ID (비우면 자동 생성)",.visibility=FieldVisibility::ReadOnly},true)&&ok;
 	FIELD(reusableDevice);FIELD(activationCondition);FIELD(completionFlag);FIELD(successSignal);FIELD(failureSignal);
 	ok=ContentFieldViews::Expose(registry, "unlockCondition",[](const C& c){return c.item.unlockCondition;},[](C& c,std::string v){c.item.unlockCondition=std::move(v);},{.displayName="문 / 해제 조건 (비우면 기존 잠금 규칙, 예: fired:TRG01_04)"})&&ok;
 	ok=ContentFieldViews::Expose(registry, "openedBy",[](const C& c){return c.item.openedBy;},[](C& c,std::string v){c.item.openedBy=std::move(v);},{.displayName="문 / 이 장치로만 열림 (카드리더기 식별 ID, 있으면 문은 상호작용 안 됨)"})&&ok;

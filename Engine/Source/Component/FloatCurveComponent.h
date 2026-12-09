@@ -7,7 +7,8 @@
 #include <string_view>
 #include <vector>
 
-struct ComponentFieldInfo;
+class Component;
+template <typename Base> struct FieldInfo;
 
 /**
  * 플레이 중 매 프레임 커브 값을 같은 객체의 컴포넌트 실수 필드 하나에 넣는다. 커브의 x는 재생 시각(초)이다.
@@ -52,7 +53,7 @@ public:
 
 private:
 	/** 대상 컴포넌트와 그 실수 필드를 찾는다. 못 찾으면 이유를 남기고 nullptr를 반환한다. */
-	const ComponentFieldInfo* FindTargetField(Component*& outTarget);
+	const FieldInfo<Component>* FindTargetField(Component*& outTarget);
 
 	std::string targetComponent;
 	std::string targetField;

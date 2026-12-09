@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Component/ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 #include "Core/Math/Transform.h"
 #include "Core/Math/Vector3.h"
 #include <functional>
@@ -24,14 +24,14 @@ using Setter = std::function<bool(PrototypePlacementComponent&, const Value&)>;
 
 // Implemented once per supported value type in ContentFieldViews.cpp.
 template <class Value>
-bool ExposeValue(ComponentTypeRegistry& registry, std::string_view field,
+bool ExposeValue(TypeRegistry<Component>& registry, std::string_view field,
                  Getter<Value> get, Setter<Value> set,
-                 ComponentFieldDisplay display, bool transient);
+                 FieldDisplay display, bool transient);
 }
 
 template <class G, class S>
-bool Expose(ComponentTypeRegistry& registry, std::string_view field, G get, S set,
-            ComponentFieldDisplay display = {}, bool transient = false)
+bool Expose(TypeRegistry<Component>& registry, std::string_view field, G get, S set,
+            FieldDisplay display = {}, bool transient = false)
 {
 	using C = PrototypePlacementComponent;
 	using Value = std::remove_cvref_t<std::invoke_result_t<G&, const C&>>;

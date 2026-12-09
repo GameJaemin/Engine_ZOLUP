@@ -1,7 +1,7 @@
 #include "HierarchyPanel.h"
 
 #include "AssetManager.h"
-#include "Component/ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 #include "Component/PrefabInstanceComponent.h"
 #include "Component/RigidBodyComponent.h"
 #include "Component/TransformComponent.h"
@@ -168,10 +168,10 @@ namespace
 	{
 		if (ContainsIgnoreCase(object.GetName(), text)) { return true; }
 
-		const ComponentTypeRegistry& registry = ComponentTypeRegistry::Get();
+		const TypeRegistry<Component>& registry = TypeRegistry<Component>::Get();
 		for (const std::unique_ptr<Component>& component : object.GetComponents())
 		{
-			const ComponentTypeInfo* typeInfo = registry.Find(*component);
+			const TypeInfo<Component>* typeInfo = registry.Find(*component);
 			const char* typeName = typeInfo != nullptr ? typeInfo->name.c_str() : typeid(*component).name();
 			if (ContainsIgnoreCase(typeName, text)) { return true; }
 		}

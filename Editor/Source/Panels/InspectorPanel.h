@@ -12,7 +12,8 @@ class Component;
 class EditorSelection;
 class GameObject;
 class World;
-struct ComponentTypeInfo;
+class Component;
+template <typename Base> struct TypeInfo;
 
 class InspectorPanel
 {
@@ -49,7 +50,7 @@ private:
 	 * 바로 앞에 그린 컴포넌트 머리글의 우클릭 메뉴를 그린다. 값 붙여넣기는 component에 바로 쓰고, 새 컴포넌트로 붙여넣기와 Remove Component는 요청으로만 남긴다.
 	 * typeInfo가 nullptr(등록되지 않은 타입)이거나 내부용 타입이면 복사, 값 붙여넣기 및 제거를 잠그고, Transform은 제거만 잠근다.
 	 */
-	void DrawComponentContextMenu(const GameObject& selected, const ComponentTypeInfo* typeInfo, Component& component);
+	void DrawComponentContextMenu(const GameObject& selected, const TypeInfo<Component>* typeInfo, Component& component);
 
 	/** component가 SkyLightComponent(Cubemap 모드) 또는 ReflectionCaptureComponent이고 원본 큐브가 있으면 구운 환경 파일의 상태와 Bake 버튼을 그린다. */
 	void DrawEnvironmentBake(const Component& component);
@@ -63,7 +64,7 @@ private:
 		ComponentChangeKind kind;
 		ObjectID target;
 		// 추가할 타입이거나 뗄 컴포넌트의 실제 타입이다. 등록부가 소유하며 nullptr가 아니다.
-		const ComponentTypeInfo* type;
+		const TypeInfo<Component>* type;
 		// Add일 때 새 컴포넌트에 쓸 값이다. 비어 있으면 기본값으로 붙인다.
 		std::optional<ComponentSnapshot> values;
 	};

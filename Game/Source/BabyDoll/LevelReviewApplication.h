@@ -26,7 +26,7 @@ public:
 	bool OnInitialize(Engine& owner) override
 	{
 		engine=&owner;
-		if(ComponentTypeRegistry::Get().FindByName("BabyDollCharacterComponent"))ValidateEmptyAuthoring();
+		if(TypeRegistry<Component>::Get().FindByName("BabyDollCharacterComponent"))ValidateEmptyAuthoring();
 		context=&engine->CreateWorldContext();context->SetRunning(false);
 		context->SetWorld(std::make_unique<World>());
 		std::filesystem::path source,saved;

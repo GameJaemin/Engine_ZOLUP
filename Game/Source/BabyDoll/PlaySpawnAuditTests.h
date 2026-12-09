@@ -1,5 +1,5 @@
 #pragma once
-#include "Component/ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 #include "Component/TransformComponent.h"
 #include "EditorSelection.h"
 #include "EditorViewport.h"
@@ -43,7 +43,7 @@ struct PlaySpawnAuditTests final : IApplication
 
 	static std::string TypeName(const Component& c)
 	{
-		const auto* t = ComponentTypeRegistry::Get().Find(c);
+		const auto* t = TypeRegistry<Component>::Get().Find(c);
 		return t ? t->name : std::string(typeid(c).name());
 	}
 
@@ -115,7 +115,7 @@ struct PlaySpawnAuditTests final : IApplication
 					// Unregistered components are internal runtime state (movement, AI,
 					// door state): nothing a designer sees or edits. BoxCollider is the
 					// trigger/probe sensor derived from the placement's halfExtents.
-					const auto* type = ComponentTypeRegistry::Get().Find(*c);
+					const auto* type = TypeRegistry<Component>::Get().Find(*c);
 					const bool editable = type && type->name != "BoxColliderComponent";
 					if (editable) ++componentCount;
 					++(editable ? added : internal)[TypeName(*c) + " on " + o->GetName()];
@@ -147,11 +147,11 @@ struct PlaySpawnAuditTests final : IApplication
 
 	// Registered components with saved fields only: internal runtime components
 	// (movement, AI, animators) are attached again by code at Play.
-	static bool Bakeable(const ComponentTypeInfo& t)
+	static bool Bakeable(const TypeInfo<Component>& t)
 	{
 		static const std::set<std::string> skip = {"BoxColliderComponent", "CapsuleColliderComponent", "RigidBodyComponent",
 			"KinematicCapsuleComponent", "PrefabInstanceComponent", "SceneCapture2DComponent"};
-		return t.create && ComponentTypeRegistry::HasSavedField(t) && !skip.contains(t.name);
+		return t.create && TypeRegistry<Component>::HasSavedField(t) && !skip.contains(t.name);
 	}
 	void CaptureNode(GameObject& o, std::vector<GameObjectSnapshot>& out)
 	{
@@ -159,11 +159,11 @@ struct PlaySpawnAuditTests final : IApplication
 		std::set<std::string> types;
 		for (const auto& c : o.GetComponents())
 		{
-			const auto* t = ComponentTypeRegistry::Get().Find(*c);
+			const auto* t = TypeRegistry<Component>::Get().Find(*c);
 			if (!t || !Bakeable(*t) || !types.insert(t->name).second) continue;
 			ComponentSnapshot data{.typeName = t->name};
 			bool ok = true;
-			ComponentTypeRegistry::ForEachField(*t, [&](const ComponentFieldInfo& field) {
+			TypeRegistry<Component>::ForEachField(*t, [&](const FieldInfo<Component>& field) {
 				if (!ok || field.isTransient) return;
 				auto value = field.get(*c);
 				if (!value) { ok = false; return; }
@@ -219,11 +219,11 @@ struct PlaySpawnAuditTests final : IApplication
 		int addedCount = 0;
 		for (const auto& [id, data] : addedComponents)
 			if (auto* object = edit->GetWorld()->FindGameObject(id))
-				if (const auto* type = ComponentTypeRegistry::Get().FindByName(data.typeName); type && type->create)
+				if (const auto* type = TypeRegistry<Component>::Get().FindByName(data.typeName); type && type->create)
 				{
 					auto* component = object->AddComponent(type->create());
 					for (const auto& [name, value] : data.fields)
-						if (const auto* field = ComponentTypeRegistry::FindField(*type, name)) (void)field->set(*component, value);
+						if (const auto* field = TypeRegistry<Component>::FindField(*type, name)) (void)field->set(*component, value);
 					++addedCount;
 				}
 		std::printf("[BAKE] %d components saved onto placed objects\n", addedCount);

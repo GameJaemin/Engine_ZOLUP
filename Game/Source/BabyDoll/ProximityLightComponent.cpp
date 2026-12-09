@@ -1,7 +1,7 @@
 #include "ProximityLightComponent.h"
 
 #include "AssetManager.h"
-#include "Component/ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 #include "Component/LightComponent.h"
 #include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
@@ -187,7 +187,7 @@ void ProximityLightComponent::Step(const Vector3& monster, float deltaTime, bool
 }
 bool RegisterPrototypeLightType()
 {
-	ComponentTypeRegistry& registry = ComponentTypeRegistry::Get();
+	TypeRegistry<Component>& registry = TypeRegistry<Component>::Get();
 	if (registry.FindByName("ProximityLightComponent")) { return true; }
 	if (!registry.Register<ProximityLightComponent, Component>("ProximityLightComponent")) { return false; }
 	if (!registry.AddField<ProximityLightComponent>("mode", &ProximityLightComponent::GetMode, &ProximityLightComponent::SetMode, { .displayName = "Dark By", .enumNames = { "Radius (around the light)", "Room (same Room Area)" } })) { return false; }

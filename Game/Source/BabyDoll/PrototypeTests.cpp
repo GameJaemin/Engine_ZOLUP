@@ -352,7 +352,7 @@ auto PrototypeTests::Run() -> int {
 		check(rear.GetPush(1500.0f, config) == 0.0f && rear.GetPush(250.0f, config) == 1.0f, "rear camera framing respects far and near thresholds");
 		JoltRuntime runtime;
 		if (!runtime.Initialize()) { check(false, "Jolt runtime initializes"); return 1; }
-		ComponentTypeRegistry registry;
+		TypeRegistry<Component> registry;
 		CollisionProfile collisionProfile;
 		const bool registered = RegisterEngineComponentTypes(registry) && RegisterPrototypeLightType();
 		check(registered, "game lamp type registers beside engine component types");

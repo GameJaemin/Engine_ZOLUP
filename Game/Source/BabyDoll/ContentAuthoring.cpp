@@ -451,7 +451,7 @@ auto ContentAuthoring::ArtFromPrefab(GameObject &root) -> int {
   const auto start = source.find(prefab->rootObjectID);
   if (start == source.end())
     return -1;
-  auto &registry = ComponentTypeRegistry::Get();
+  auto &registry = TypeRegistry<Component>::Get();
   int changed = 0;
   std::function<void(GameObject &, const GameObjectSnapshot &)> walk = [&](GameObject &live,
                                                                            const GameObjectSnapshot &from) {
@@ -467,7 +467,7 @@ auto ContentAuthoring::ArtFromPrefab(GameObject &root) -> int {
       if (!type || !target)
         continue;
       for (const auto &[name, value] : snapshot.fields) {
-        const auto *field = ComponentTypeRegistry::FindField(*type, name);
+        const auto *field = TypeRegistry<Component>::FindField(*type, name);
         if (!field || field->isTransient)
           continue;
         if (const auto now = field->get(*target); now && AreFieldValuesEqual(*now, value))
@@ -719,7 +719,7 @@ auto ContentAuthoring::AddStep(PrototypePlacementComponent &p, bool create) -> b
   return true;
 }
 
-auto ContentAuthoring::RegisterViews(ComponentTypeRegistry &r) -> bool {
+auto ContentAuthoring::RegisterViews(TypeRegistry<Component> &r) -> bool {
   bool ok = true;
 #define MODULE(Type, Description, Base)                                        \
   ok = r.Register<Type, Base>(#Type, {.description = Description}) && ok
@@ -782,7 +782,7 @@ auto ContentAuthoring::RegisterViews(ComponentTypeRegistry &r) -> bool {
   return ok;
 }
 
-auto ContentAuthoring::Register(ComponentTypeRegistry &r) -> bool {
+auto ContentAuthoring::Register(TypeRegistry<Component> &r) -> bool {
   bool ok = r.Register<GameRulesComponent, Component>(
       "GameRulesComponent",
       {.description =
@@ -863,7 +863,7 @@ auto ContentAuthoring::Register(ComponentTypeRegistry &r) -> bool {
   ok = r.AddField<S>(
            "compiled", &S::Line, [](S &, std::string) {},
            {.displayName = "실제 실행 명령",
-            .visibility = ComponentFieldVisibility::ReadOnly},
+            .visibility = FieldVisibility::ReadOnly},
            true) &&
        ok;
   ok =

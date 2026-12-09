@@ -23,7 +23,7 @@ struct TriggerAuthoringTests final : IApplication {
     LevelScenarioTests::Check(value, text);
   }
   static PrototypeTriggerVolumeComponent *Find(World &w, const char *id);
-  static const ComponentFieldInfo &Field(const char *name);
+  static const FieldInfo<Component> &Field(const char *name);
   static void CheckRuntimeOverlaps(BabyDollApplication &a);
   static void CheckSensorGeometry(World &world);
   bool UsesGui() const noexcept override { return true; }

@@ -1,5 +1,5 @@
 #pragma once
-#include "Component/ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 #include "GameObject.h"
 #include "ObjectSoundComponent.h"
 #include "SoundAuthoringSources.h"
@@ -71,7 +71,7 @@ inline std::vector<const ObjectSoundEventComponent *> Rows(const GameObject *roo
   return out;
 }
 
-inline bool Register(ComponentTypeRegistry &r) {
+inline bool Register(TypeRegistry<Component> &r) {
   using S = ObjectSoundEventComponent;
   bool ok = r.Register<S, Component>(
       "ObjectSoundEventComponent",

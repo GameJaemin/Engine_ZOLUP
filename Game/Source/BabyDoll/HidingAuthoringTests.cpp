@@ -9,11 +9,11 @@ auto HidingAuthoringTests::Find(World &w) -> GameObject * {
     throw std::runtime_error("missing actual staff dining table");
   }
 
-auto HidingAuthoringTests::Field(const Component &c, const char *name) -> const ComponentFieldInfo & {
+auto HidingAuthoringTests::Field(const Component &c, const char *name) -> const FieldInfo<Component> & {
     // Typed content components (e.g. HidingContentComponent) inherit the
     // placement fields, so look the field up through the parent chain.
-    if (auto *t = ComponentTypeRegistry::Get().Find(c))
-      if (auto *f = ComponentTypeRegistry::FindField(*t, name))
+    if (auto *t = TypeRegistry<Component>::Get().Find(c))
+      if (auto *f = TypeRegistry<Component>::FindField(*t, name))
         return *f;
     throw std::runtime_error(std::string("missing hiding authoring field: ") + name);
   }

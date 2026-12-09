@@ -77,7 +77,7 @@ namespace
 		return json;
 	}
 
-	/** 목록이 아닌 값 하나를 쓴다. Variant는 ComponentFieldValue나 ComponentFieldScalar다. 에셋 참조를 저장할 수 없으면 false다. */
+	/** 목록이 아닌 값 하나를 쓴다. Variant는 FieldValue나 FieldScalar다. 에셋 참조를 저장할 수 없으면 false다. */
 	template <typename Variant>
 	bool WriteScalar(const Variant& value, AssetManager& assets, rapidjson::Document::AllocatorType& allocator, rapidjson::Value& out, std::string_view context)
 	{
@@ -119,6 +119,11 @@ namespace
 		if (const Transform* v = std::get_if<Transform>(&value))
 		{
 			out = MakeTransformJson(*v, allocator);
+			return true;
+		}
+		if (const Margin* v = std::get_if<Margin>(&value))
+		{
+			out = MakeFloatArray({ v->left, v->top, v->right, v->bottom }, allocator);
 			return true;
 		}
 		if (const std::string* v = std::get_if<std::string>(&value))
@@ -288,6 +293,12 @@ namespace
 			if (!transform.has_value()) { return std::nullopt; }
 			return Variant(*transform);
 		}
+		if (std::holds_alternative<Margin>(prototype))
+		{
+			std::array<float, 4> a{};
+			if (!ReadFloatArray(json, a)) { return std::nullopt; }
+			return Variant(Margin{ a[0], a[1], a[2], a[3] });
+		}
 		if (std::holds_alternative<std::string>(prototype))
 		{
 			if (!json.IsString()) { return std::nullopt; }
@@ -379,7 +390,7 @@ namespace
 			return false;
 		}
 		// 모르는 컴포넌트 타입은 실패한다. 건너뛰면 다시 저장할 때 객체의 일부가 조용히 사라진다.
-		const ComponentTypeInfo* typeInfo = ComponentTypeRegistry::Get().FindByName(typeName);
+		const TypeInfo<Component>* typeInfo = TypeRegistry<Component>::Get().FindByName(typeName);
 		if (typeInfo == nullptr)
 		{
 			LogFormatError(context, std::format("unknown component type {}", typeName));
@@ -397,7 +408,7 @@ namespace
 		{
 			const std::string_view fieldName(member.name.GetString(), member.name.GetStringLength());
 			const std::string fieldContext = std::format("{}.{}.{}", context, typeName, fieldName);
-			const ComponentFieldInfo* field = ComponentTypeRegistry::FindField(*typeInfo, fieldName);
+			const FieldInfo<Component>* field = TypeRegistry<Component>::FindField(*typeInfo, fieldName);
 			// 모르는 속성은 경고 후 건너뛴다. 속성 이름 하나를 바꿔도 모든 파일이 열리지 않는 일을 막는다. 다시 저장하면 그 값은 사라진다.
 			// 저장 제외 속성은 같은 상태가 저장되는 다른 속성에 담기므로 같은 방식으로 건너뛴다.
 			if (field == nullptr || field->isTransient)
@@ -406,14 +417,14 @@ namespace
 				continue;
 			}
 			// JSON 문법은 같은 이름을 막지 않는다. 어느 값이 맞는지 알 수 없어 실패한다.
-			const bool isDuplicate = std::any_of(outComponent.fields.begin(), outComponent.fields.end(), [field](const std::pair<std::string, ComponentFieldValue>& existing) { return existing.first == field->name; });
+			const bool isDuplicate = std::any_of(outComponent.fields.begin(), outComponent.fields.end(), [field](const std::pair<std::string, FieldValue>& existing) { return existing.first == field->name; });
 			if (isDuplicate)
 			{
 				LogFormatError(fieldContext, "field appears twice");
 				return false;
 			}
 
-			std::optional<ComponentFieldValue> value = ReadFieldValue(member.value, *field, assets, fieldContext);
+			std::optional<FieldValue> value = ReadFieldValue(member.value, field->valuePrototype, field->elementPrototype, assets, fieldContext);
 			if (!value.has_value()) { return false; }
 			outComponent.fields.emplace_back(field->name, std::move(*value));
 		}
@@ -472,14 +483,14 @@ namespace
 
 			// 값의 종류는 등록부의 속성 견본으로 정한다. 코드에서 이름이 바뀌어 찾지 못하면 이 항목만 건너뛴다.
 			const std::string fieldContext = std::format("{} {}.{}", entryContext, entry.componentType, entry.fieldName);
-			const ComponentTypeInfo* typeInfo = ComponentTypeRegistry::Get().FindByName(entry.componentType);
-			const ComponentFieldInfo* field = typeInfo != nullptr ? ComponentTypeRegistry::FindField(*typeInfo, entry.fieldName) : nullptr;
+			const TypeInfo<Component>* typeInfo = TypeRegistry<Component>::Get().FindByName(entry.componentType);
+			const FieldInfo<Component>* field = typeInfo != nullptr ? TypeRegistry<Component>::FindField(*typeInfo, entry.fieldName) : nullptr;
 			if (field == nullptr || field->isTransient)
 			{
 				Log::Write(LogLevel::Warning, "Snapshot", std::format("{}: unknown or unsaved field override is ignored", fieldContext));
 				continue;
 			}
-			std::optional<ComponentFieldValue> fieldValue = ReadFieldValue(value->value, *field, assets, fieldContext);
+			std::optional<FieldValue> fieldValue = ReadFieldValue(value->value, field->valuePrototype, field->elementPrototype, assets, fieldContext);
 			if (!fieldValue.has_value()) { return false; }
 			entry.value = std::move(*fieldValue);
 			outOverrides.push_back(std::move(entry));
@@ -617,13 +628,13 @@ namespace
 	}
 }
 
-bool WriteFieldValue(const ComponentFieldValue& value, AssetManager& assets, rapidjson::Document::AllocatorType& allocator, rapidjson::Value& outJson, std::string_view context)
+bool WriteFieldValue(const FieldValue& value, AssetManager& assets, rapidjson::Document::AllocatorType& allocator, rapidjson::Value& outJson, std::string_view context)
 {
-	const ComponentFieldList* list = std::get_if<ComponentFieldList>(&value);
+	const FieldList* list = std::get_if<FieldList>(&value);
 	if (list == nullptr) { return WriteScalar(value, assets, allocator, outJson, context); }
 
 	outJson.SetArray();
-	for (const ComponentFieldScalar& element : list->elements)
+	for (const FieldScalar& element : list->elements)
 	{
 		rapidjson::Value elementJson;
 		if (!WriteScalar(element, assets, allocator, elementJson, context)) { return false; }
@@ -632,11 +643,11 @@ bool WriteFieldValue(const ComponentFieldValue& value, AssetManager& assets, rap
 	return true;
 }
 
-std::optional<ComponentFieldValue> ReadFieldValue(const rapidjson::Value& json, const ComponentFieldInfo& field, AssetManager& assets, std::string_view context)
+std::optional<FieldValue> ReadFieldValue(const rapidjson::Value& json, const FieldValue& valuePrototype, const std::optional<FieldScalar>& elementPrototype, AssetManager& assets, std::string_view context)
 {
-	if (!std::holds_alternative<ComponentFieldList>(field.valuePrototype))
+	if (!std::holds_alternative<FieldList>(valuePrototype))
 	{
-		std::optional<ComponentFieldValue> value = ReadScalar(json, field.valuePrototype, assets, context);
+		std::optional<FieldValue> value = ReadScalar(json, valuePrototype, assets, context);
 		if (!value.has_value())
 		{
 			LogReadFailure(context);
@@ -645,16 +656,16 @@ std::optional<ComponentFieldValue> ReadFieldValue(const rapidjson::Value& json, 
 	}
 
 	// 목록이면 원소마다 원소 견본으로 읽는다. 목록 속성은 등록할 때 원소 견본이 항상 채워진다.
-	if (!json.IsArray())
+	if (!json.IsArray() || !elementPrototype.has_value())
 	{
 		LogReadFailure(context);
 		return std::nullopt;
 	}
-	ComponentFieldList list;
+	FieldList list;
 	list.elements.reserve(json.Size());
 	for (const rapidjson::Value& elementJson : json.GetArray())
 	{
-		std::optional<ComponentFieldScalar> element = ReadScalar(elementJson, *field.elementPrototype, assets, context);
+		std::optional<FieldScalar> element = ReadScalar(elementJson, *elementPrototype, assets, context);
 		if (!element.has_value())
 		{
 			LogReadFailure(context);
@@ -662,7 +673,7 @@ std::optional<ComponentFieldValue> ReadFieldValue(const rapidjson::Value& json, 
 		}
 		list.elements.push_back(std::move(*element));
 	}
-	return ComponentFieldValue(std::move(list));
+	return FieldValue(std::move(list));
 }
 
 bool WriteGameObjects(const std::vector<GameObjectSnapshot>& objects, AssetManager& assets, rapidjson::Document::AllocatorType& allocator, rapidjson::Value& outJson, std::string_view context)

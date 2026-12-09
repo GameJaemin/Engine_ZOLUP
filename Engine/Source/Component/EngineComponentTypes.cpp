@@ -29,7 +29,7 @@
 #include "Component/SpotLightComponent.h"
 #include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
-#include "ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 // 에셋 참조 속성은 typeid로 에셋 타입을 구분하므로 전방 선언이 아닌 전체 정의가 필요하다. Model은 AssetManager.h에 있다.
 #include "AssetManager.h"
 #include "Mesh/StaticMesh.h"
@@ -255,12 +255,12 @@ namespace
 	}
 }
 
-bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
+bool RegisterEngineComponentTypes(TypeRegistry<Component>& registry)
 {
 	if (registry.Register<TransformComponent, Component>("TransformComponent", { .description = "부모 기준(부모가 없으면 월드) 위치, 회전, 크기를 정한다." }) == nullptr) { return false; }
 	if (!registry.AddField<TransformComponent>("position", &TransformComponent::GetPosition, &TransformComponent::SetPosition, { .dragSpeed = 1.0f })) { return false; }
 	// 저장과 Play 복제는 내부 값인 쿼터니언을 그대로 옮기고, Inspector는 오일러 각으로 편집한다. 각도를 거쳐 저장하면 변환 오차가 생긴다.
-	if (!registry.AddField<TransformComponent>("rotationQuaternion", &TransformComponent::GetRotationQuaternion, &TransformComponent::SetRotationQuaternion, { .visibility = ComponentFieldVisibility::Hidden })) { return false; }
+	if (!registry.AddField<TransformComponent>("rotationQuaternion", &TransformComponent::GetRotationQuaternion, &TransformComponent::SetRotationQuaternion, { .visibility = FieldVisibility::Hidden })) { return false; }
 	if (!registry.AddField<TransformComponent>("rotation", &TransformComponent::GetRotation, &TransformComponent::SetRotation, { .dragSpeed = 0.5f }, true)) { return false; }
 	if (!registry.AddField<TransformComponent>("scale", &TransformComponent::GetScale, &TransformComponent::SetScale, { .dragSpeed = 0.01f })) { return false; }
 
@@ -269,7 +269,7 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	if (!registry.AddField<CameraComponent>("orthographicHeight", &CameraComponent::GetOrthographicHeight, &CameraComponent::SetOrthographicHeight, { .displayName = "Orthographic Height (cm)", .dragSpeed = 10.0f, .minValue = 1.0f, .maxValue = FLT_MAX })) { return false; }
 	// near와 far는 0 < near < far를 함께 검사하므로, 저장과 Play 복제는 한 번에 쓰는 clipDistances로 하고 Inspector는 near와 far를 따로 편집한다.
 	// SetClipDistances는 (near, far)와 Vector2 두 가지가 있어 Vector2를 받는 것을 지정한다.
-	if (!registry.AddField<CameraComponent>("clipDistances", &CameraComponent::GetClipDistances, static_cast<bool (CameraComponent::*)(const Vector2&)>(&CameraComponent::SetClipDistances), { .visibility = ComponentFieldVisibility::Hidden })) { return false; }
+	if (!registry.AddField<CameraComponent>("clipDistances", &CameraComponent::GetClipDistances, static_cast<bool (CameraComponent::*)(const Vector2&)>(&CameraComponent::SetClipDistances), { .visibility = FieldVisibility::Hidden })) { return false; }
 	if (!registry.AddField<CameraComponent>("nearClipDistance", &CameraComponent::GetNearClipDistance, &CameraComponent::SetNearClipDistance, { .displayName = "Near Clip (cm)", .dragSpeed = 0.1f, .minValue = 0.01f, .maxValue = FLT_MAX }, true)) { return false; }
 	if (!registry.AddField<CameraComponent>("farClipDistance", &CameraComponent::GetFarClipDistance, &CameraComponent::SetFarClipDistance, { .displayName = "Far Clip (cm)", .dragSpeed = 100.0f }, true)) { return false; }
 	// 파일에는 정수로 저장하므로 0 Perspective, 1 Orthographic 순서가 파일 약속이다. 순서를 바꾸면 저장된 파일의 뜻이 바뀐다.
@@ -346,7 +346,7 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	if (!registry.AddField<AudioComponent>("looping", &AudioComponent::IsLooping, &AudioComponent::SetLooping)) { return false; }
 	if (!registry.AddField<AudioComponent>("autoPlay", &AudioComponent::IsAutoPlay, &AudioComponent::SetAutoPlay, { .displayName = "Auto Play" })) { return false; }
 	// 최소와 최대는 서로를 검사하므로 저장과 복원은 둘을 함께 담은 값 하나로 한다. CameraComponent의 clipDistances와 같다.
-	if (!registry.AddField<AudioComponent>("attenuationDistances", &GetAudioAttenuationDistances, &SetAudioAttenuationDistances, { .visibility = ComponentFieldVisibility::Hidden })) { return false; }
+	if (!registry.AddField<AudioComponent>("attenuationDistances", &GetAudioAttenuationDistances, &SetAudioAttenuationDistances, { .visibility = FieldVisibility::Hidden })) { return false; }
 	if (!registry.AddField<AudioComponent>("minDistance", &GetAudioMinDistance, &SetAudioMinDistance, { .displayName = "Min Distance (cm)", .dragSpeed = 1.0f, .minValue = 1.0f, .maxValue = FLT_MAX }, true)) { return false; }
 	if (!registry.AddField<AudioComponent>("maxDistance", &GetAudioMaxDistance, &SetAudioMaxDistance, { .displayName = "Max Distance (cm)", .dragSpeed = 10.0f, .minValue = 0.0f, .maxValue = FLT_MAX }, true)) { return false; }
 	if (registry.Register<AudioListenerComponent, Component>("AudioListenerComponent") == nullptr) { return false; }
@@ -354,7 +354,7 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	if (registry.Register<SkinComponent, Component>("SkinComponent", { .description = "같은 객체의 StaticMeshComponent가 그리는 스킨 메시를 뼈 포즈에 맞춰 휘게 한다." }) == nullptr) { return false; }
 	if (!registry.AddField<SkinComponent>("model", &SkinComponent::GetModel, &SkinComponent::SetModel)) { return false; }
 	// 프리팹 구조로 정해지는 번호라 Inspector에서는 읽기 전용이다. Play 복제와 저장은 set으로 그대로 옮긴다.
-	if (!registry.AddField<SkinComponent>("nodeIndex", &GetSkinNodeIndex, &SetSkinNodeIndex, { .visibility = ComponentFieldVisibility::ReadOnly })) { return false; }
+	if (!registry.AddField<SkinComponent>("nodeIndex", &GetSkinNodeIndex, &SetSkinNodeIndex, { .visibility = FieldVisibility::ReadOnly })) { return false; }
 	if (!registry.AddField<SkinComponent>("animation", &SkinComponent::GetAnimation, &SkinComponent::SetAnimation)) { return false; }
 	if (registry.Register<InputComponent, Component>("InputComponent") == nullptr) { return false; }
 
@@ -365,14 +365,14 @@ bool RegisterEngineComponentTypes(ComponentTypeRegistry& registry)
 	// 떼면 저장할 때 인스턴스가 일반 객체로 풀리므로 Inspector에서 추가와 제거를 막는다.
 	if (registry.Register<PrefabInstanceComponent, Component>("PrefabInstanceComponent", { .isInternal = true }) == nullptr) { return false; }
 	// 인스턴스 루트의 원본 Prefab 경로다. 저장할 때 인스턴스를 다시 접는 데 쓰므로 편집 창에서는 읽기만 한다.
-	if (!registry.AddField<PrefabInstanceComponent>("prefabPath", &PrefabInstanceComponent::GetPrefabPath, &PrefabInstanceComponent::SetPrefabPath, { .displayName = "Prefab", .visibility = ComponentFieldVisibility::ReadOnly })) { return false; }
+	if (!registry.AddField<PrefabInstanceComponent>("prefabPath", &PrefabInstanceComponent::GetPrefabPath, &PrefabInstanceComponent::SetPrefabPath, { .displayName = "Prefab", .visibility = FieldVisibility::ReadOnly })) { return false; }
 
 	// 콜라이더 모양들은 부모 정보를 찾으므로 ColliderComponent를 먼저 등록한다. 충돌 설정 속성은 ColliderComponent에만 등록한다.
 	if (registry.Register<ColliderComponent, Component>("ColliderComponent") == nullptr) { return false; }
 	// 프리셋을 쓰면 이름과 빈 목록, Custom이면 Custom과 채널 및 다른 칸 목록을 저장한다. 두 setter는 서로의 값에 기대지 않아 읽는 순서와 상관없다.
 	// Inspector는 콜라이더 전용 구역에서 드롭다운으로 편집하므로 속성 표에서는 숨긴다.
-	if (!registry.AddField<ColliderComponent>("collisionPreset", &GetColliderPreset, &SetColliderPreset, { .displayName = "Collision Preset", .visibility = ComponentFieldVisibility::Hidden })) { return false; }
-	if (!registry.AddField<ColliderComponent>("customCollision", &GetColliderCustomCollision, &SetColliderCustomCollision, { .displayName = "Custom Collision", .visibility = ComponentFieldVisibility::Hidden })) { return false; }
+	if (!registry.AddField<ColliderComponent>("collisionPreset", &GetColliderPreset, &SetColliderPreset, { .displayName = "Collision Preset", .visibility = FieldVisibility::Hidden })) { return false; }
+	if (!registry.AddField<ColliderComponent>("customCollision", &GetColliderCustomCollision, &SetColliderCustomCollision, { .displayName = "Custom Collision", .visibility = FieldVisibility::Hidden })) { return false; }
 
 	if (registry.Register<BoxColliderComponent, ColliderComponent>("BoxColliderComponent", { .description = "객체 원점 기준의 박스 모양 콜라이더다. 충돌 채널, 응답, 겹침 알림을 정한다." }) == nullptr) { return false; }
 	// 객체 원점 기준의 박스 중심과 반크기다. 반크기는 setter가 양수만 받는다.

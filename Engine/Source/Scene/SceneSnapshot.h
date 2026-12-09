@@ -1,15 +1,17 @@
 #pragma once
 
-#include "Component/ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 #include "Core/Math/Transform.h"
 #include "ObjectID.h"
 
 #include <optional>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
+class Component;
 class GameObject;
 class World;
 
@@ -20,7 +22,7 @@ class World;
 struct ComponentSnapshot
 {
 	std::string typeName;
-	std::vector<std::pair<std::string, ComponentFieldValue>> fields;
+	std::vector<std::pair<std::string, FieldValue>> fields;
 };
 
 /** Prefab 인스턴스 안쪽 객체 하나의 컴포넌트 속성 하나를 원본과 다른 값으로 바꾼 내용이다. */
@@ -33,7 +35,7 @@ struct PrefabOverrideSnapshot
 	// 등록부의 컴포넌트 타입 이름과 속성 이름이다.
 	std::string componentType;
 	std::string fieldName;
-	ComponentFieldValue value;
+	FieldValue value;
 };
 
 /** Prefab 인스턴스에서 지운 원본 객체 하나다. 이 객체와 그 자손은 펼칠 때 만들지 않는다. */
@@ -121,6 +123,18 @@ struct SceneSnapshot
  * 다른 World나 등록되지 않은 객체 또는 스냅샷 밖을 가리키는 컴포넌트 참조가 있으면 로그를 남기고 nullopt를 반환한다.
  */
 [[nodiscard]] std::optional<SceneSnapshot> CaptureWorld(const World& world);
+
+/**
+ * component의 저장 속성을 등록 순서대로 담는다. typeInfo는 component의 등록 정보다.
+ * 다른 World나 등록되지 않은 객체의 컴포넌트를 가리키는 참조가 있으면 context를 붙여 로그를 남기고 nullopt를 반환한다.
+ */
+std::optional<ComponentSnapshot> CaptureComponent(const Component& component, const TypeInfo<Component>& typeInfo, std::string_view context);
+
+/**
+ * typeInfo 컴포넌트를 새로 만들었을 때의 저장 속성을 담는다. 복원할 때 스냅샷에 없는 속성이 받는 값과 같다.
+ * 만들 수 없는 타입이거나 담지 못하면 context를 붙여 로그를 남기고 nullopt를 반환한다.
+ */
+std::optional<ComponentSnapshot> MakeDefaultComponentSnapshot(const TypeInfo<Component>& typeInfo, std::string_view context);
 
 /** RestoreGameObjects가 복원하는 객체의 컴포넌트 참조로 가리킬 수 있는 범위다. */
 enum class SnapshotReferenceScope

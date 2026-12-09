@@ -2,7 +2,7 @@
 
 #include "AssetManager.h"
 #include "Component/AnimationComponent.h"
-#include "Component/ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 #include "Component/PrefabInstanceComponent.h"
 #include "Component/SkinComponent.h"
 #include "Component/StaticMeshComponent.h"
@@ -44,10 +44,10 @@ namespace
 	}
 
 	/** component의 name 속성 값을 value로 바꾼다. 없는 속성은 끝에 추가한다. */
-	void SetSnapshotField(ComponentSnapshot& component, std::string_view name, ComponentFieldValue value)
+	void SetSnapshotField(ComponentSnapshot& component, std::string_view name, FieldValue value)
 	{
-		std::vector<std::pair<std::string, ComponentFieldValue>>& fields = component.fields;
-		const auto field = std::find_if(fields.begin(), fields.end(), [name](const std::pair<std::string, ComponentFieldValue>& entry) { return entry.first == name; });
+		std::vector<std::pair<std::string, FieldValue>>& fields = component.fields;
+		const auto field = std::find_if(fields.begin(), fields.end(), [name](const std::pair<std::string, FieldValue>& entry) { return entry.first == name; });
 		if (field != fields.end())
 		{
 			field->second = std::move(value);
@@ -275,11 +275,11 @@ namespace
 
 	/**
 	 * instance(MakeInstanceObjects 결과)에 addedComponents를 대상 객체의 컴포넌트 끝에 붙인다. 대상은 FindPrefabTargetObject로 찾는다.
-	 * 대상을 찾지 못하거나, 대상에 함께 붙일 수 없는 타입(ComponentTypeRegistry::AreTypesRelated)이 이미 있으면(원본에 나중에 생긴 경우) 경고를 남기고 그 항목만 건너뛴다.
+	 * 대상을 찾지 못하거나, 대상에 함께 붙일 수 없는 타입(TypeRegistry<Component>::AreTypesRelated)이 이미 있으면(원본에 나중에 생긴 경우) 경고를 남기고 그 항목만 건너뛴다.
 	 */
 	void ApplyPrefabAddedComponents(PrefabInstanceObjects& instance, const Prefab& prefab, const std::vector<PrefabAddedComponentSnapshot>& addedComponents, std::string_view context)
 	{
-		const ComponentTypeRegistry& registry = ComponentTypeRegistry::Get();
+		const TypeRegistry<Component>& registry = TypeRegistry<Component>::Get();
 		for (const PrefabAddedComponentSnapshot& entry : addedComponents)
 		{
 			const std::string entryContext = std::format("{}: added component {} on {}", context, entry.component.typeName, entry.targetName);
@@ -288,7 +288,7 @@ namespace
 			if (object == nullptr) { continue; }
 
 			// 파일에서 읽을 때 등록부 이름을 확인했지만, 코드에서 만든 스냅샷도 받으므로 다시 찾는다.
-			const ComponentTypeInfo* addedType = registry.FindByName(entry.component.typeName);
+			const TypeInfo<Component>* addedType = registry.FindByName(entry.component.typeName);
 			if (addedType == nullptr)
 			{
 				Log::Write(LogLevel::Warning, "Prefab", std::format("{}: unknown component type, skipped", entryContext));
@@ -296,8 +296,8 @@ namespace
 			}
 			const auto related = std::find_if(object->components.begin(), object->components.end(), [&registry, addedType](const ComponentSnapshot& component)
 			{
-				const ComponentTypeInfo* existing = registry.FindByName(component.typeName);
-				return existing != nullptr && ComponentTypeRegistry::AreTypesRelated(*existing, *addedType);
+				const TypeInfo<Component>* existing = registry.FindByName(component.typeName);
+				return existing != nullptr && TypeRegistry<Component>::AreTypesRelated(*existing, *addedType);
 			});
 			if (related != object->components.end())
 			{
@@ -369,7 +369,7 @@ namespace
 		{
 			std::vector<ComponentSnapshot>& components = root->components;
 			const auto marker = std::find_if(components.begin(), components.end(), [](const ComponentSnapshot& component) { return component.typeName == "PrefabInstanceComponent"; });
-			ComponentSnapshot newMarker{ "PrefabInstanceComponent", { { "prefabPath", ComponentFieldValue(prefab.path) } } };
+			ComponentSnapshot newMarker{ "PrefabInstanceComponent", { { "prefabPath", FieldValue(prefab.path) } } };
 			if (marker != components.end())
 			{
 				*marker = std::move(newMarker);
@@ -433,7 +433,7 @@ namespace
 
 				for (const auto& [fieldName, expectedValue] : expectedComponent.fields)
 				{
-					const auto currentField = std::find_if(currentComponent->fields.begin(), currentComponent->fields.end(), [&fieldName](const std::pair<std::string, ComponentFieldValue>& entry) { return entry.first == fieldName; });
+					const auto currentField = std::find_if(currentComponent->fields.begin(), currentComponent->fields.end(), [&fieldName](const std::pair<std::string, FieldValue>& entry) { return entry.first == fieldName; });
 					if (currentField == currentComponent->fields.end() || AreFieldValuesEqual(expectedValue, currentField->second)) { continue; }
 
 					overrides.push_back(PrefabOverrideSnapshot{ source->second->objectID, source->second->name, expectedComponent.typeName, fieldName, currentField->second });

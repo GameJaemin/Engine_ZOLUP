@@ -207,6 +207,6 @@ std::unique_ptr<TriggerActionComponent> Parse(const std::string &line);
 bool AddStep(PrototypePlacementComponent &p, bool create);
 // Content component types. Registered right after the placement base and
 // before its fields, so each type can show the fields it uses.
-bool RegisterViews(ComponentTypeRegistry &r);
-bool Register(ComponentTypeRegistry &r);
+bool RegisterViews(TypeRegistry<Component> &r);
+bool Register(TypeRegistry<Component> &r);
 } // namespace ContentAuthoring

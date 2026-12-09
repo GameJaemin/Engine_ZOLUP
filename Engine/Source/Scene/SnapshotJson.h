@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Component/ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 #include "SceneSnapshot.h"
 
 #include "rapidjson/document.h"
@@ -17,13 +17,13 @@ class AssetManager;
  * value를 JSON 값으로 바꿔 outJson에 담는다. 에셋 참조는 경로 정보로, 컴포넌트 참조는 대상 객체 ID로 적고, 가리키지 않으면 null이다.
  * 에셋 참조를 저장할 수 없으면 context와 이유를 로그로 남기고 false를 반환한다.
  */
-bool WriteFieldValue(const ComponentFieldValue& value, AssetManager& assets, rapidjson::Document::AllocatorType& allocator, rapidjson::Value& outJson, std::string_view context);
+bool WriteFieldValue(const FieldValue& value, AssetManager& assets, rapidjson::Document::AllocatorType& allocator, rapidjson::Value& outJson, std::string_view context);
 
 /**
- * json을 field의 값 견본과 같은 종류로 읽는다. 목록이면 원소를 원소 견본으로 읽는다.
+ * json을 valuePrototype과 같은 종류로 읽는다. valuePrototype이 목록이면 원소를 elementPrototype으로 읽는다. 둘 다 등록부 속성의 견본을 넘긴다.
  * 종류나 길이가 맞지 않거나, 유한하지 않은 수이거나, 에셋을 얻지 못하면 context와 이유를 로그로 남기고 nullopt를 반환한다.
  */
-std::optional<ComponentFieldValue> ReadFieldValue(const rapidjson::Value& json, const ComponentFieldInfo& field, AssetManager& assets, std::string_view context);
+std::optional<FieldValue> ReadFieldValue(const rapidjson::Value& json, const FieldValue& valuePrototype, const std::optional<FieldScalar>& elementPrototype, AssetManager& assets, std::string_view context);
 
 /**
  * objects를 JSON 배열로 쓴다. 객체마다 id, name, 폴더가 있으면 folder, 자식이 있으면 children, components를 적고, 속성은 담긴 순서대로 적는다.

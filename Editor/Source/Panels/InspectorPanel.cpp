@@ -2,7 +2,7 @@
 
 #include "Component/ColliderComponent.h"
 #include "Component/Component.h"
-#include "Component/ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 #include "Component/ParticleSystemComponent.h"
 #include "Component/ReflectionCaptureComponent.h"
 #include "Component/SceneCapture2DComponent.h"
@@ -18,6 +18,7 @@
 #include "DataHub_Resource.h"
 #include "EditorAssetPicker.h"
 #include "EditorSelection.h"
+#include "FieldEditor.h"
 #include "EnvironmentBake.h"
 #include "GameObject.h"
 #include "Paths.h"
@@ -51,224 +52,19 @@
 
 namespace
 {
-	// if constexpr 마지막 분기에서 처리하지 않은 타입을 빌드 오류로 만들기 위한 항상 거짓인 값이다.
-	template <typename>
-	inline constexpr bool AlwaysFalse = false;
-
-	/** camelCase 속성 이름을 화면 표시용으로 바꾼다. 첫 글자를 대문자로 하고 대문자 앞에 공백을 넣는다. 예: verticalFovDegrees -> Vertical Fov Degrees */
-	std::string MakeDisplayName(std::string_view fieldName)
-	{
-		std::string displayName;
-		displayName.reserve(fieldName.size() + 4);
-
-		for (std::size_t index = 0; index < fieldName.size(); ++index)
-		{
-			const char character = fieldName[index];
-			if (index == 0)
-			{
-				displayName.push_back(static_cast<char>(std::toupper(static_cast<unsigned char>(character))));
-				continue;
-			}
-			if (std::isupper(static_cast<unsigned char>(character))) { displayName.push_back(' '); }
-			displayName.push_back(character);
-		}
-		return displayName;
-	}
-
 	/** typeInfo나 그 부모에 Inspector에 보이는(Hidden이 아닌) 속성이 하나라도 있으면 true를 반환한다. */
-	bool HasVisibleFields(const ComponentTypeInfo& typeInfo)
+	bool HasVisibleFields(const TypeInfo<Component>& typeInfo)
 	{
-		const ComponentTypeInfo* current = &typeInfo;
+		const TypeInfo<Component>* current = &typeInfo;
 		while (current != nullptr)
 		{
-			for (const ComponentFieldInfo& field : current->fields)
+			for (const FieldInfo<Component>& field : current->fields)
 			{
-				if (field.display.visibility != ComponentFieldVisibility::Hidden) { return true; }
+				if (field.display.visibility != FieldVisibility::Hidden) { return true; }
 			}
 			current = current->parent;
 		}
 		return false;
-	}
-
-	/** 값 하나를 종류에 맞는 입력 칸으로 그리고 바뀌면 true를 반환한다. 칸 폭은 부르는 쪽이 정한다. 목록은 다루지 않는다. */
-	template <typename Value>
-	bool EditValue(const ComponentFieldDisplay& display, const Component& component, Value& edited)
-	{
-		// 직접 입력한 값도 범위로 맞춘다. AlwaysClamp는 범위가 0~0인 칸도 0에 묶으므로(ClampZeroRange 포함) 쓰지 않는다.
-		constexpr ImGuiSliderFlags dragFlags = ImGuiSliderFlags_ClampOnInput;
-
-		if constexpr (std::is_same_v<Value, bool>)
-		{
-			return ImGui::Checkbox("##Value", &edited);
-		}
-		else if constexpr (std::is_same_v<Value, int>)
-		{
-			if (display.enumNames.empty())
-			{
-				return ImGui::InputInt("##Value", &edited);
-			}
-
-			// 값이 이름 목록 밖이면 숫자 그대로 보여 준다.
-			bool changed = false;
-			const int nameCount = static_cast<int>(display.enumNames.size());
-			const std::string preview = (edited >= 0 && edited < nameCount) ? display.enumNames[edited] : std::to_string(edited);
-			if (ImGui::BeginCombo("##Value", preview.c_str()))
-			{
-				for (int index = 0; index < nameCount; ++index)
-				{
-					const bool isSelected = index == edited;
-					if (ImGui::Selectable(display.enumNames[index].c_str(), isSelected))
-					{
-						edited = index;
-						changed = true;
-					}
-					if (isSelected) { ImGui::SetItemDefaultFocus(); }
-				}
-				ImGui::EndCombo();
-			}
-			return changed;
-		}
-		else if constexpr (std::is_same_v<Value, float>)
-		{
-			return ImGui::DragFloat("##Value", &edited, display.dragSpeed, display.minValue, display.maxValue, "%.3f", dragFlags);
-		}
-		else if constexpr (std::is_same_v<Value, Vector2>)
-		{
-			float values[2] = { edited.x, edited.y };
-			const bool changed = ImGui::DragFloat2("##Value", values, display.dragSpeed, display.minValue, display.maxValue, "%.3f", dragFlags);
-			edited = Vector2{ values[0], values[1] };
-			return changed;
-		}
-		else if constexpr (std::is_same_v<Value, Vector3>)
-		{
-			float values[3] = { edited.x, edited.y, edited.z };
-			const bool changed = display.isColor
-				? ImGui::ColorEdit3("##Value", values, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR)
-				: ImGui::DragFloat3("##Value", values, display.dragSpeed, display.minValue, display.maxValue, "%.3f", dragFlags);
-			edited = Vector3{ values[0], values[1], values[2] };
-			return changed;
-		}
-		else if constexpr (std::is_same_v<Value, EulerAngles>)
-		{
-			float values[3] = { edited.pitch, edited.yaw, edited.roll };
-			const bool changed = ImGui::DragFloat3("##Value", values, display.dragSpeed, display.minValue, display.maxValue, "%.3f", dragFlags);
-			edited = EulerAngles{ values[0], values[1], values[2] };
-			return changed;
-		}
-		else if constexpr (std::is_same_v<Value, Quaternion>)
-		{
-			// 쿼터니언은 저장용 숨김 속성으로 쓰고 편집은 오일러 각 속성으로 한다. 숨기지 않았을 때를 위해 값만 읽기 전용으로 보여 준다.
-			ImGui::TextDisabled("%.4f, %.4f, %.4f, %.4f", edited.x, edited.y, edited.z, edited.w);
-			return false;
-		}
-		else if constexpr (std::is_same_v<Value, Transform>)
-		{
-			// Transform 하나짜리 속성은 아직 없다. 생기면 위치, 회전, 크기 편집 칸으로 바꾼다.
-			ImGui::TextDisabled("position %.1f, %.1f, %.1f", edited.position.x, edited.position.y, edited.position.z);
-			return false;
-		}
-		else if constexpr (std::is_same_v<Value, AssetReference>)
-		{
-			return PickAsset(edited);
-		}
-		else if constexpr (std::is_same_v<Value, ComponentReference>)
-		{
-			// 가리키는 객체를 이 컴포넌트의 World에서 찾아 이름을 읽기 전용으로 보여 준다.
-			const GameObject* owner = component.GetGameObject();
-			const GameObject* target = (owner != nullptr && edited.objectID.IsValid()) ? owner->GetWorld().FindGameObject(edited.objectID) : nullptr;
-			ImGui::TextDisabled("%s", target != nullptr ? target->GetName().c_str() : "None");
-			return false;
-		}
-		else if constexpr (std::is_same_v<Value, std::string>)
-		{
-			// 경로를 반쯤 입력한 값이 setter로 가지 않게 Enter를 눌렀을 때만 적용한다.
-			return ImGui::InputText("##Value", &edited, ImGuiInputTextFlags_EnterReturnsTrue);
-		}
-		else { static_assert(AlwaysFalse<Value>, "Unhandled ComponentFieldScalar type."); }
-	}
-
-	/**
-	 * 목록을 접어서 개수를 보여 주고, 펼치면 원소마다 입력 칸을 그린다.
-	 * canResize이고 원소 기본값이 있으면 원소 추가와 삭제 버튼도 그린다. 바뀌면 true를 반환한다.
-	 */
-	bool EditList(const ComponentFieldInfo& field, const Component& component, ComponentFieldList& list)
-	{
-		if (!ImGui::TreeNode("##List", "%zu elements", list.elements.size())) { return false; }
-
-		const bool canResize = field.display.canResize && field.elementPrototype.has_value();
-		bool changed = false;
-		std::optional<std::size_t> removeIndex;
-
-		for (std::size_t index = 0; index < list.elements.size(); ++index)
-		{
-			ImGui::PushID(static_cast<int>(index));
-			ImGui::Text("[%zu]", index);
-			ImGui::SameLine();
-
-			// 삭제 버튼이 있으면 그 자리를 남긴다.
-			ImGui::SetNextItemWidth(canResize ? -ImGui::GetFrameHeightWithSpacing() : -FLT_MIN);
-			changed |= std::visit([&field, &component](auto& element) { return EditValue(field.display, component, element); }, list.elements[index]);
-
-			if (canResize)
-			{
-				ImGui::SameLine();
-				if (ImGui::SmallButton("-")) { removeIndex = index; }
-			}
-			ImGui::PopID();
-		}
-
-		// 반복 중에 지우면 다음 원소를 건너뛰므로 반복이 끝난 뒤 지운다.
-		if (removeIndex.has_value())
-		{
-			list.elements.erase(list.elements.begin() + static_cast<std::ptrdiff_t>(*removeIndex));
-			changed = true;
-		}
-		if (canResize && ImGui::SmallButton("+"))
-		{
-			list.elements.push_back(*field.elementPrototype);
-			changed = true;
-		}
-
-		ImGui::TreePop();
-		return changed;
-	}
-
-	/**
-	 * field의 현재 값을 값 종류에 맞는 입력 칸으로 그리고, 바뀌면 set으로 쓴다. setter가 거부하면 다음 프레임에 원래 값이 보인다.
-	 * 바뀐 값을 set이 받아들여 컴포넌트에 썼으면 true를 반환한다.
-	 */
-	bool EditField(const ComponentFieldInfo& field, Component& component)
-	{
-		const std::optional<ComponentFieldValue> value = field.get(component);
-		if (!value.has_value())
-		{
-			// 다른 World나 등록되지 않은 객체의 컴포넌트를 가리키는 참조다. 빈 참조(None)와 구분해 보여 주고 편집하지 않는다.
-			ImGui::TextDisabled("Invalid");
-			return false;
-		}
-
-		return std::visit([&field, &component](const auto& current)
-		{
-			using Value = std::decay_t<decltype(current)>;
-			Value edited = current;
-			bool changed = false;
-
-			if constexpr (std::is_same_v<Value, ComponentFieldList>)
-			{
-				changed = EditList(field, component, edited);
-			}
-			else
-			{
-				// 입력 칸을 값 열의 남은 폭만큼 넓힌다. 체크박스는 폭의 영향을 받지 않는다.
-				ImGui::SetNextItemWidth(-FLT_MIN);
-				changed = EditValue(field.display, component, edited);
-			}
-
-			if (!changed) { return false; }
-
-			// setter가 거부하면 값이 그대로이므로 썼다고 보지 않는다.
-			return field.set(component, ComponentFieldValue(edited));
-		}, *value);
 	}
 
 	/** component가 SceneCapture2DComponent면 캡처 결과를 확인할 수 있게 렌더 타깃을 Inspector 폭에 맞춰 그린다. 타깃 생성 전이면 그리지 않는다. */
@@ -424,11 +220,11 @@ namespace
 		int blendMode = static_cast<int>(edited.blendMode);
 		bool changed = false;
 		// 표시 정보는 값을 컴포넌트에 두던 때의 필드 등록과 같다.
-		const auto editRow = [&](const char* label, auto& value, const ComponentFieldDisplay& display)
+		const auto editRow = [&](const char* label, auto& value, const FieldDisplay& display)
 		{
 			ImGui::PushID(label);
 			BeginFieldRow(label);
-			changed |= EditValue(display, component, value);
+			changed |= EditValue(display, &component, value);
 			ImGui::PopID();
 		};
 		if (ImGui::BeginTable("ParticleEffectFields", 2, ImGuiTableFlags_SizingStretchProp))
@@ -582,50 +378,23 @@ namespace
 	}
 
 	/** typeInfo의 속성(부모 속성 포함)을 이름과 값의 2열 표로 그리고 편집을 적용한다. 속성 하나라도 컴포넌트에 썼으면 true를 반환한다. */
-	bool EditFieldTable(const ComponentTypeInfo& typeInfo, Component& component)
+	bool EditFieldTable(const TypeInfo<Component>& typeInfo, Component& component)
 	{
-		// 표가 보이지 않아 그릴 필요가 없으면 false이며, 이때는 EndTable을 부르지 않는다.
-		if (!ImGui::BeginTable("Fields", 2, ImGuiTableFlags_SizingStretchProp)) { return false; }
-
-		ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthStretch, 0.4f);
-		ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthStretch, 0.6f);
-
 		bool modified = false;
-		ComponentTypeRegistry::ForEachField(typeInfo, [&component, &modified](const ComponentFieldInfo& field)
-		{
-			if (field.display.visibility == ComponentFieldVisibility::Hidden) { return; }
-
-			// 행마다 입력 칸의 ID가 섞이지 않게 속성 이름으로 구분한다.
-			ImGui::PushID(field.name.c_str());
-			ImGui::TableNextRow();
-			ImGui::TableSetColumnIndex(0);
-			const std::string displayName = field.display.displayName.empty() ? MakeDisplayName(field.name) : field.display.displayName;
-			ImGui::TextUnformatted(displayName.c_str());
-			ImGui::TableSetColumnIndex(1);
-
-			// 읽기 전용이면 편집 칸을 흐리게 그리고 입력을 막는다.
-			const bool readOnly = field.display.visibility == ComponentFieldVisibility::ReadOnly;
-			if (readOnly) { ImGui::BeginDisabled(); }
-			modified |= EditField(field, component);
-			if (readOnly) { ImGui::EndDisabled(); }
-
-			ImGui::PopID();
-		});
-
-		ImGui::EndTable();
+		// 이 함수와 이름이 같아 가려지지 않게 공용 함수를 전역 이름으로 부른다.
+		::EditFieldTable("Fields", typeInfo, component, &component, [&modified](const FieldInfo<Component>&) { modified = true; });
 		return modified;
 	}
-
-	/** candidate와 함께 붙일 수 없는 컴포넌트(ComponentTypeRegistry::AreTypesRelated)가 이미 있으면 true다. */
-	bool HasRelatedComponent(const GameObject& gameObject, const ComponentTypeInfo& candidate)
+	/** candidate와 함께 붙일 수 없는 컴포넌트(TypeRegistry<Component>::AreTypesRelated)가 이미 있으면 true다. */
+	bool HasRelatedComponent(const GameObject& gameObject, const TypeInfo<Component>& candidate)
 	{
 		for (const std::unique_ptr<Component>& component : gameObject.GetComponents())
 		{
 			// 등록되지 않은 파생 타입은 등록 정보로 관계를 알 수 없어 isInstance로 먼저 본다.
 			if (candidate.isInstance(*component)) { return true; }
 
-			const ComponentTypeInfo* existing = ComponentTypeRegistry::Get().Find(*component);
-			if (existing != nullptr && ComponentTypeRegistry::AreTypesRelated(*existing, candidate)) { return true; }
+			const TypeInfo<Component>* existing = TypeRegistry<Component>::Get().Find(*component);
+			if (existing != nullptr && TypeRegistry<Component>::AreTypesRelated(*existing, candidate)) { return true; }
 		}
 		return false;
 	}
@@ -640,14 +409,14 @@ namespace
 	}
 
 	/** component의 저장되는 속성을 부모 속성부터 담는다. 다른 World를 가리키는 참조처럼 담을 수 없는 속성은 로그를 남기고 뺀다. */
-	ComponentSnapshot CopyComponentFields(const ComponentTypeInfo& typeInfo, const Component& component)
+	ComponentSnapshot CopyComponentFields(const TypeInfo<Component>& typeInfo, const Component& component)
 	{
 		ComponentSnapshot copied{ .typeName = typeInfo.name };
-		ComponentTypeRegistry::ForEachField(typeInfo, [&](const ComponentFieldInfo& field)
+		TypeRegistry<Component>::ForEachField(typeInfo, [&](const FieldInfo<Component>& field)
 		{
 			if (field.isTransient) { return; }
 
-			std::optional<ComponentFieldValue> value = field.get(component);
+			std::optional<FieldValue> value = field.get(component);
 			if (!value.has_value())
 			{
 				Log::Write(LogLevel::Warning, "Editor", std::format("{}.{} could not be copied", typeInfo.name, field.name));
@@ -662,13 +431,13 @@ namespace
 	enum class PasteFields : unsigned char { All, NonReference, ReferenceOnly };
 
 	/** copied의 값 중 which에 해당하는 것을 같은 타입인 component에 담긴 순서대로 쓴다. 거부된 속성은 로그를 남기고 건너뛴다. 하나라도 썼으면 true다. */
-	bool PasteComponentFields(const ComponentTypeInfo& typeInfo, const ComponentSnapshot& copied, Component& component, PasteFields which)
+	bool PasteComponentFields(const TypeInfo<Component>& typeInfo, const ComponentSnapshot& copied, Component& component, PasteFields which)
 	{
 		bool anyWritten = false;
 		for (const auto& [fieldName, value] : copied.fields)
 		{
-			const ComponentFieldInfo* field = ComponentTypeRegistry::FindField(typeInfo, fieldName);
-			if (field != nullptr && which != PasteFields::All && ComponentTypeRegistry::IsReferenceField(*field) != (which == PasteFields::ReferenceOnly)) { continue; }
+			const FieldInfo<Component>* field = TypeRegistry<Component>::FindField(typeInfo, fieldName);
+			if (field != nullptr && which != PasteFields::All && TypeRegistry<Component>::IsReferenceField(*field) != (which == PasteFields::ReferenceOnly)) { continue; }
 			if (field == nullptr || !field->set(component, value))
 			{
 				Log::Write(LogLevel::Warning, "Editor", std::format("{}.{} could not be pasted", typeInfo.name, fieldName));
@@ -732,7 +501,7 @@ void InspectorPanel::Draw(EditorSelection& selection)
 	for (const std::unique_ptr<Component>& component : selected->GetComponents())
 	{
 		// 등록되지 않은 타입(게임이 등록하지 않은 컴포넌트)은 컴파일러가 정한 타입 이름으로 표시한다.
-		const ComponentTypeInfo* typeInfo = ComponentTypeRegistry::Get().Find(*component);
+		const TypeInfo<Component>* typeInfo = TypeRegistry<Component>::Get().Find(*component);
 		const char* typeName = typeInfo != nullptr ? typeInfo->name.c_str() : typeid(*component).name();
 		// 같은 타입 컴포넌트가 둘이어도 머리글의 열림 상태가 섞이지 않게 컴포넌트 주소로 구분한다.
 		ImGui::PushID(component.get());
@@ -787,7 +556,7 @@ bool InspectorPanel::ApplyPendingComponentChange(World& world)
 	}
 
 	// 같은 타입은 객체당 하나이므로 실제 타입이 같은 첫 컴포넌트를 뗀다.
-	const ComponentTypeRegistry& registry = ComponentTypeRegistry::Get();
+	const TypeRegistry<Component>& registry = TypeRegistry<Component>::Get();
 	const auto& components = target->GetComponents();
 	const auto found = std::find_if(components.begin(), components.end(), [&registry, &change](const std::unique_ptr<Component>& component) { return registry.Find(*component) == change->type; });
 	if (found == components.end() || !target->RemoveComponent(found->get()))
@@ -798,7 +567,7 @@ bool InspectorPanel::ApplyPendingComponentChange(World& world)
 	return true;
 }
 
-void InspectorPanel::DrawComponentContextMenu(const GameObject& selected, const ComponentTypeInfo* typeInfo, Component& component)
+void InspectorPanel::DrawComponentContextMenu(const GameObject& selected, const TypeInfo<Component>* typeInfo, Component& component)
 {
 	if (!ImGui::BeginPopupContextItem("ComponentContext")) { return; }
 
@@ -815,7 +584,7 @@ void InspectorPanel::DrawComponentContextMenu(const GameObject& selected, const 
 		didModifyWorld |= PasteComponentFields(*typeInfo, *copiedComponent, component, PasteFields::All);
 	}
 	// 어느 머리글에서든 보인다. 함께 붙일 수 없는 타입(같은 타입, 부모나 자식 타입)이 이미 있으면 잠근다.
-	const ComponentTypeInfo* copiedType = copiedComponent.has_value() ? ComponentTypeRegistry::Get().FindByName(copiedComponent->typeName) : nullptr;
+	const TypeInfo<Component>* copiedType = copiedComponent.has_value() ? TypeRegistry<Component>::Get().FindByName(copiedComponent->typeName) : nullptr;
 	const bool canPasteAsNew = copiedType != nullptr && copiedType->create && !HasRelatedComponent(selected, *copiedType);
 	if (ImGui::MenuItem("새 컴포넌트로 붙여넣기", nullptr, false, canPasteAsNew))
 	{
@@ -873,12 +642,12 @@ void InspectorPanel::DrawAddComponentMenu(const GameObject& selected)
 	ImGui::InputTextWithHint("##Filter", "검색", &addComponentFilter);
 
 	// 보여 줄 타입을 먼저 모아 목록 높이를 정한다.
-	std::vector<const ComponentTypeInfo*> types;
-	ComponentTypeRegistry::Get().ForEachType([this, &types](const ComponentTypeInfo& type)
+	std::vector<const TypeInfo<Component>*> types;
+	TypeRegistry<Component>::Get().ForEachType([this, &types](const TypeInfo<Component>& type)
 	{
 		// 직접 만들 수 없는 기반 타입과 메뉴에서 숨긴 내부용 타입은 뺀다.
 		// 저장되는 속성이 없는 타입은 붙이면 CaptureWorld가 실패해 저장과 Play 시작이 막히므로 뺀다.
-		if (!type.create || type.display.isInternal || !ComponentTypeRegistry::HasSavedField(type)) { return; }
+		if (!type.create || type.display.isInternal || !TypeRegistry<Component>::HasSavedField(type)) { return; }
 		if (!ContainsIgnoreCase(type.name, addComponentFilter)) { return; }
 		types.push_back(&type);
 	});
@@ -893,7 +662,7 @@ void InspectorPanel::DrawAddComponentMenu(const GameObject& selected)
 		const int visibleRows = std::min(static_cast<int>(types.size()), MaxVisibleRows);
 		if (ImGui::BeginChild("Types", ImVec2(0.0f, rowHeight * static_cast<float>(visibleRows))))
 		{
-			for (const ComponentTypeInfo* type : types)
+			for (const TypeInfo<Component>* type : types)
 			{
 				// 네 번째 인자가 false면 회색으로 보이고 누를 수 없다.
 				// 자식 창(BeginChild) 안의 항목은 팝업을 자동으로 닫지 않으므로 직접 닫는다.

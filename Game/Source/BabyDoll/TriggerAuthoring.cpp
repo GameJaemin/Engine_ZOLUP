@@ -335,7 +335,7 @@ auto TriggerAuthoring::DrawPanel() -> void {
   RefreshAll();
 }
 
-auto TriggerAuthoring::Register(ComponentTypeRegistry &r) -> bool {
+auto TriggerAuthoring::Register(TypeRegistry<Component> &r) -> bool {
   using C = PrototypeTriggerVolumeComponent;
   if (!r.Register<C, StaticMeshComponent>(
           "PrototypeTriggerVolumeComponent",
@@ -350,7 +350,7 @@ auto TriggerAuthoring::Register(ComponentTypeRegistry &r) -> bool {
         c.Refresh();
       },
       {.displayName = "이 트리거 프레임 표시"});
-  const auto read = ComponentFieldVisibility::ReadOnly;
+  const auto read = FieldVisibility::ReadOnly;
   ok = r.AddField<C>(
            "triggerIdentity",
            [](const C &c) {

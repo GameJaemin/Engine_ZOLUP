@@ -21,6 +21,7 @@
     <ClCompile Include="Game\Source\GameApplication.cpp" />
     <ClCompile Include="Editor\Source\EditorApplication.cpp" />
     <ClCompile Include="Editor\Source\EditorAssetPicker.cpp" />
+    <ClCompile Include="Editor\Source\FieldEditor.cpp" />
     <ClCompile Include="Editor\Source\UnsavedChangesDialog.cpp" />
     <ClCompile Include="Editor\Source\EditorUndoHistory.cpp" />
     <ClCompile Include="Editor\Source\EditorCamera.cpp" />
@@ -128,7 +129,9 @@
     <ClCompile Include="Engine\Source\Component\TransformComponent.cpp" />
     <ClCompile Include="Engine\Source\Core\Math\Vector3.cpp" />
     <ClCompile Include="Engine\Source\Core\Math\FloatCurve.cpp" />
-    <ClCompile Include="Engine\Source\Component\ComponentTypeRegistry.cpp" />
+    <ClCompile Include="Engine\Source\Component\ComponentReference.cpp" />
+    <ClCompile Include="Engine\Source\Reflection\FieldValue.cpp" />
+    <ClCompile Include="Engine\Source\Reflection\TypeRegistry.cpp" />
     <ClCompile Include="Engine\Source\Component\EngineComponentTypes.cpp" />
     <ClCompile Include="Engine\Source\GameObject.cpp" />
     <ClCompile Include="Engine\Source\TickFunction.cpp" />
@@ -181,7 +184,7 @@
     <ClInclude Include="Engine\Source\UI\ButtonSlot.h" />
     <ClInclude Include="Engine\Source\UI\CanvasPanelSlot.h" />
     <ClInclude Include="Engine\Source\UI\Geometry.h" />
-    <ClInclude Include="Engine\Source\UI\Margin.h" />
+    <ClInclude Include="Engine\Source\Core\Math\Margin.h" />
     <ClInclude Include="Engine\Source\UI\PanelSlot.h" />
     <ClInclude Include="Engine\Source\UI\PanelWidget.h" />
     <ClInclude Include="Engine\Source\UI\UIScale.h" />
@@ -220,6 +223,7 @@
     <ClInclude Include="Editor\Source\EditorApplication.h" />
     <ClInclude Include="Editor\Source\EditorAssetDragDrop.h" />
     <ClInclude Include="Editor\Source\EditorAssetPicker.h" />
+    <ClInclude Include="Editor\Source\FieldEditor.h" />
     <ClInclude Include="Editor\Source\UnsavedChangesDialog.h" />
     <ClInclude Include="Editor\Source\EditorUndoHistory.h" />
     <ClInclude Include="Editor\Source\EditorCamera.h" />
@@ -283,7 +287,9 @@
     <ClInclude Include="Engine\Source\Core\Math\KeyInterpolation.h" />
     <ClInclude Include="Engine\Source\Core\Math\Vector3.h" />
     <ClInclude Include="Engine\Source\Core\Math\AABB.h" />
-    <ClInclude Include="Engine\Source\Component\ComponentTypeRegistry.h" />
+    <ClInclude Include="Engine\Source\Component\ComponentReference.h" />
+    <ClInclude Include="Engine\Source\Reflection\FieldValue.h" />
+    <ClInclude Include="Engine\Source\Reflection\TypeRegistry.h" />
     <ClInclude Include="Engine\Source\Component\EngineComponentTypes.h" />
     <ClInclude Include="Engine\Source\GameObject.h" />
     <ClInclude Include="Engine\Source\GLTF\GLTFDocument.h" />

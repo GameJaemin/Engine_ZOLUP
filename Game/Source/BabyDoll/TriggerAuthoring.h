@@ -71,5 +71,5 @@ inline void RefreshAll() {
     c->Refresh();
 }
 void DrawPanel();
-bool Register(ComponentTypeRegistry &r);
+bool Register(TypeRegistry<Component> &r);
 } // namespace TriggerAuthoring

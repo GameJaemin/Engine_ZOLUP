@@ -8,9 +8,9 @@
 #include <rapidjson/writer.h>
 #include "Engine.h"
 
-auto ContentAuthoringTests::Field(const Component &c, const char *name) -> const ComponentFieldInfo & {
-    auto *f = ComponentTypeRegistry::FindField(
-        *ComponentTypeRegistry::Get().Find(c), name);
+auto ContentAuthoringTests::Field(const Component &c, const char *name) -> const FieldInfo<Component> & {
+    auto *f = TypeRegistry<Component>::FindField(
+        *TypeRegistry<Component>::Get().Find(c), name);
     if (!f)
       throw std::runtime_error(name);
     return *f;

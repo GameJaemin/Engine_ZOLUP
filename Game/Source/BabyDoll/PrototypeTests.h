@@ -24,7 +24,7 @@
 #include "Component/CameraComponent.h"
 
 #include "Component/BoxColliderComponent.h"
-#include "Component/ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 #include "Component/EngineComponentTypes.h"
 #include "Component/PointLightComponent.h"
 #include "Component/SpotLightComponent.h"

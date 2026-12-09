@@ -151,10 +151,10 @@ auto SetupAuthoredLevelPlayer(GameObject& actor,float height,float radius) -> bo
  return true;
 }
 
-auto RegisterLevelEditorPlayComponent(ComponentTypeRegistry& registry) -> bool {
+auto RegisterLevelEditorPlayComponent(TypeRegistry<Component>& registry) -> bool {
  if(!registry.Register<LevelEditorPlayComponent,SceneCapture2DComponent>("LevelEditorPlayComponent"))return false;
  const bool ok=registry.AddField<LevelEditorPlayComponent>("player",&LevelEditorPlayComponent::GetPlayer,&LevelEditorPlayComponent::SetPlayer)
-  &&registry.AddField<LevelEditorPlayComponent>("htmlYToNegativeZ",&LevelEditorPlayComponent::GetHtmlYToNegativeZ,&LevelEditorPlayComponent::SetHtmlYToNegativeZ,{.visibility=ComponentFieldVisibility::ReadOnly});
+  &&registry.AddField<LevelEditorPlayComponent>("htmlYToNegativeZ",&LevelEditorPlayComponent::GetHtmlYToNegativeZ,&LevelEditorPlayComponent::SetHtmlYToNegativeZ,{.visibility=FieldVisibility::ReadOnly});
  if(ok)LevelCharacterAuthoring::setupPlayer=&SetupAuthoredLevelPlayer;return ok;
 }
 
