@@ -138,6 +138,14 @@ class MarkerContentComponent final : public PrototypePlacementComponent {
 public:
   MarkerContentComponent();
 };
+// Title screen shot: while the title is open the game camera sits at this
+// object and looks along its +Z. Meshes below it are an editor-only gizmo
+// (cleared in Play). Without one, the title camera frames the player.
+class TitleCameraContentComponent final : public PrototypePlacementComponent {
+public:
+  TitleCameraContentComponent();
+  void BeginPlay() override;
+};
 class CheckpointContentComponent final : public PrototypePlacementComponent {
 public:
   CheckpointContentComponent();

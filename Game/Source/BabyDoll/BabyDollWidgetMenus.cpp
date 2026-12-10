@@ -359,9 +359,12 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
   if (fresh) {
     auto *t = camera->GetGameObject()->GetComponent<TransformComponent>();
     bool placed = false;
+    // A placed Title Camera (Kit/Title Camera) frames the title; its scale is
+    // ignored so resizing the gizmo never distorts the view.
     for (const auto &item : contentScene->document.items)
       if (item.enabled && item.role == "titleCamera") {
-        t->SetTransform(item.transform);
+        t->SetPosition(item.transform.position);
+        (void)t->SetRotationQuaternion(item.transform.rotation);
         placed = true;
         break;
       }

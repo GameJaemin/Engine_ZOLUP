@@ -94,6 +94,8 @@ inline Names Profile(std::string_view type) {
     return join({&Common()}, {"monsterBlocked"});
   if (type == "MarkerContentComponent")
     return join({&Common()}, {});
+  if (type == "TitleCameraContentComponent")
+    return {"designID", "resolvedID", "enabled"};
   if (type == "GroundContentComponent")
     return join({&Common()}, {"groundRise"});
   if (type == "CheckpointContentComponent")
@@ -167,7 +169,8 @@ bool ExposeValue(ComponentTypeRegistry &r, std::string_view field, Getter<Value>
                      GlassContentComponent, BreakableContentComponent, NoisePropContentComponent,
                      SecurityPanelContentComponent, ConveyorContentComponent, AreaContentComponent,
                      GroundContentComponent, CheckpointContentComponent, CollisionContentComponent,
-                     MarkerContentComponent, SoundEmitterContentComponent>(r, field, get, set, display,
+                     MarkerContentComponent, TitleCameraContentComponent,
+                     SoundEmitterContentComponent>(r, field, get, set, display,
                                                                             transient) &&
          ok;
 }

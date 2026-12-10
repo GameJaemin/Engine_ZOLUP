@@ -257,6 +257,25 @@ MarkerContentComponent::MarkerContentComponent() {
     item.role = "marker";
   }
 
+TitleCameraContentComponent::TitleCameraContentComponent() {
+    item.kind = ContentKind::Box;
+    item.role = "titleCamera";
+    item.collision = false;
+    item.halfExtents = {20, 20, 20};
+  }
+
+void TitleCameraContentComponent::BeginPlay() {
+    PrototypePlacementComponent::BeginPlay();
+    // The camera-shaped meshes only help aiming in the editor.
+    std::vector<GameObject *> nodes{GetGameObject()};
+    for (std::size_t n = 0; n < nodes.size(); ++n) {
+      if (auto *mesh = nodes[n]->GetComponent<StaticMeshComponent>())
+        mesh->SetStaticMesh(nullptr);
+      for (auto *child : nodes[n]->GetChildren())
+        nodes.push_back(child);
+    }
+  }
+
 CheckpointContentComponent::CheckpointContentComponent() {
     item.kind = ContentKind::Checkpoint;
     item.role = "marker";
@@ -775,6 +794,10 @@ auto ContentAuthoring::RegisterViews(ComponentTypeRegistry &r) -> bool {
          PrototypePlacementComponent);
   MODULE(MarkerContentComponent,
          "위치 표시 · 카메라/이동/소음 단계가 designID로 가리키는 지점",
+         PrototypePlacementComponent);
+  MODULE(TitleCameraContentComponent,
+         "타이틀 화면 카메라 · 이 위치에서 앞(+Z, 렌즈 쪽)을 찍음 / "
+         "카메라 모양 메시는 Play에서 숨김",
          PrototypePlacementComponent);
   MODULE(SoundEmitterContentComponent, "음원 · asset WAV / 반복·거리·볼륨",
          PrototypePlacementComponent);
