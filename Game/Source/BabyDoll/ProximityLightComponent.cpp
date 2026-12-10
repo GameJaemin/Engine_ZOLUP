@@ -71,6 +71,26 @@ bool ProximityLightComponent::SetMode(int value)
 	mode = static_cast<ProximityLightMode>(value);
 	return true;
 }
+bool ProximityLightComponent::SetNoiseVolume(float value)
+{
+	if (!std::isfinite(value) || value < 0.0f || value > 1.0f) { return false; }
+	noiseVolume = value;
+	return true;
+}
+bool ProximityLightComponent::SetNoiseMinDistance(float value)
+{
+	if (!std::isfinite(value) || value <= 0.0f || value > 99999.0f) { return false; }
+	noiseMinDistanceCm = value;
+	if (noiseMaxDistanceCm <= value) { noiseMaxDistanceCm = value + 1.0f; }
+	return true;
+}
+bool ProximityLightComponent::SetNoiseMaxDistance(float value)
+{
+	if (!std::isfinite(value) || value <= 1.0f || value > 100000.0f) { return false; }
+	noiseMaxDistanceCm = value;
+	if (noiseMinDistanceCm >= value) { noiseMinDistanceCm = value - 1.0f; }
+	return true;
+}
 void ProximityLightComponent::Reset()
 {
 	elapsed = 0.0f;
@@ -185,7 +205,7 @@ void ProximityLightComponent::Step(const Vector3& monster, float deltaTime, bool
 		const bool sameFloor = config.FloorAt(position.y) == config.FloorAt(monster.y);
 		inRange = sameFloor && PrototypeMath::Distance(position, monster) <= darkRadius;
 	}
-	if (!proximityEnabled || !enabled || !inRange) { Reset(); }
+	if (!proximityEnabled || !reactToStitch || !enabled || !inRange) { Reset(); }
 	else
 	{
 		elapsed += deltaTime;
@@ -205,5 +225,10 @@ bool RegisterPrototypeLightType()
 	if (!registry.AddField<ProximityLightComponent>("flickerTime", &ProximityLightComponent::GetFlickerTime, &ProximityLightComponent::SetFlickerTime, { .minValue = 0.05f, .maxValue = 5.0f })) { return false; }
 	if (!registry.AddField<ProximityLightComponent>("baseIntensity", &ProximityLightComponent::GetBaseIntensity, &ProximityLightComponent::SetBaseIntensity, { .minValue = 0.0f, .maxValue = 20.0f })) { return false; }
 	if (!registry.AddField<ProximityLightComponent>("switchArt", &ProximityLightComponent::GetSwitchArt, &ProximityLightComponent::SetSwitchArt, { .displayName = "Switch Art Mesh" })) { return false; }
+	if (!registry.AddField<ProximityLightComponent>("reactToStitch", &ProximityLightComponent::GetReactToStitch, &ProximityLightComponent::SetReactToStitch, { .displayName = "React To Stitch" })) { return false; }
+	if (!registry.AddField<ProximityLightComponent>("noiseWav", &ProximityLightComponent::GetNoiseWav, &ProximityLightComponent::SetNoiseWav, { .displayName = "조명 WAV (비우면 기본 LampNoise.wav)" })) { return false; }
+	if (!registry.AddField<ProximityLightComponent>("noiseVolume", &ProximityLightComponent::GetNoiseVolume, &ProximityLightComponent::SetNoiseVolume, { .displayName = "조명 소리 음량 (0 = 무음)", .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 1.0f })) { return false; }
+	if (!registry.AddField<ProximityLightComponent>("noiseMinDistanceCm", &ProximityLightComponent::GetNoiseMinDistance, &ProximityLightComponent::SetNoiseMinDistance, { .displayName = "조명 소리 최소 거리 (cm)", .dragSpeed = 10.0f, .minValue = 1.0f, .maxValue = 99999.0f })) { return false; }
+	if (!registry.AddField<ProximityLightComponent>("noiseMaxDistanceCm", &ProximityLightComponent::GetNoiseMaxDistance, &ProximityLightComponent::SetNoiseMaxDistance, { .displayName = "조명 소리 최대 거리 (cm)", .dragSpeed = 10.0f, .minValue = 2.0f, .maxValue = 100000.0f })) { return false; }
 	return registry.AddField<ProximityLightComponent>("offMaterial", &ProximityLightComponent::GetOffMaterial, &ProximityLightComponent::SetOffMaterial, { .displayName = "Art Off Material" });
 }

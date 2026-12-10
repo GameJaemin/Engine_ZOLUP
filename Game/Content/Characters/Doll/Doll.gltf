@@ -770,6 +770,9 @@
       "normalTexture": {
         "index": 1
       },
+      "occlusionTexture": {
+        "index": 3
+      },
       "pbrMetallicRoughness": {
         "baseColorTexture": {
           "index": 2
@@ -793,6 +796,9 @@
       "normalTexture": {
         "index": 5
       },
+      "occlusionTexture": {
+        "index": 7
+      },
       "pbrMetallicRoughness": {
         "baseColorTexture": {
           "index": 6
@@ -815,6 +821,9 @@
       "name": "Ribbon - PBR",
       "normalTexture": {
         "index": 9
+      },
+      "occlusionTexture": {
+        "index": 11
       },
       "pbrMetallicRoughness": {
         "baseColorTexture": {

@@ -1,5 +1,6 @@
 #include "BabyDollApplication.h"
 #include "ContentSceneState.h"
+#include "CardReaderComponent.h"
 #include "InteractionOverlaps.h"
 #include "ScenarioOverlapTriggers.h"
 #include "TraversalComponent.h"
@@ -222,6 +223,7 @@ void BabyDollApplication::UseHand(int hand)
 			bool locked=false;
 			const auto reason=InteractionActionLabel(pressed,locked);
 			if(locked) {
+				CardReaderComponent::Notify(contentScene->gameplay[pressed.index].item.designID,false);
 				if(lockedFeedback){lockedFeedbackStart=gameTime;toast=reason;toastTime=2;audio.Play("ui_tick",player->GetPosition(),.25f);}
 				return;
 			}

@@ -50,3 +50,5 @@ SONNISS GameAudioGDC의 전문 제작용 녹음을 사용한다. 특정 출시 �
 `SeonEngine.exe --babydoll-test`는 큐 디코딩, 상태별 믹스 정책, 실제 오프라인 오디오 그래프의 공간화·루프·음량 페이드와 기존 게임/체크포인트 검사를 실행한다. `--babydoll-audio-test`는 기본 출력 장치로 각 큐와 움직이는 공간음·피치를 검사한다.
 
 `Intermediate/HorrorAudioSources/SoundscapeReview.wav`는 탐색→접근→추격→숨기→진정을 잇는 38초 연출 참고 믹스다. 실제 게임 캡처가 아니며 최종 음질 평가는 게임에서 청취해야 한다. 검사 결과와 편집 타임라인은 같은 위치의 `quality-report.json`에 있다.
+
+`Horror/glass_step_1..5.wav`(깨진 유리 밟기, 큐 `glass_step`)는 Kenney Impact Sounds 1.0의 `impactGlass_light_000..004.ogg`(CC0, 원본과 라이선스는 `Intermediate/AudioSources/Impact/`)를 `ConvertSound.exe`로 모노 48kHz 변환한 뒤 PCM24로 담은 것이다.

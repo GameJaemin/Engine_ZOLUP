@@ -117,7 +117,11 @@
 					"fields": {
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 1.2
+						"baseIntensity": 1.2,
+						"noiseWav": "",
+						"noiseVolume": 0.22,
+						"noiseMinDistanceCm": 200.0,
+						"noiseMaxDistanceCm": 1400.0
 					}
 				}]
 		}]

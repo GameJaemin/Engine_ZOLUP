@@ -108,6 +108,9 @@ TraversalComponent::GetCameraShot(const Vector3 &playerPosition) const {
       shot.target = playerPosition + Vector3{0.0f, 60.0f, 0.0f};
       shot.position = playerPosition - travel * link.passageCameraDistance +
                       Vector3{0.0f, link.passageCameraHeight, 0.0f};
+      // Pulled in close (a wall over the mouth), widen the view to keep the
+      // whole crawling doll in the picture.
+      shot.framingHeight = 110.0f;
     }
   }
   return shot;

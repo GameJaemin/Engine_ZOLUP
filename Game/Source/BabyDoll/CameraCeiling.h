@@ -23,6 +23,12 @@ public:
 	/** 숨겨진 천장은 카메라를 막지 않는다. */
 	void SetEnabled(const std::string& key, bool enabled);
 	void Clear() { groups.clear(); }
+	std::size_t TriangleCount() const
+	{
+		std::size_t count = 0;
+		for (const auto& [key, group] : groups) { count += group.triangles.size(); }
+		return count;
+	}
 	/**
 	 * origin에서 direction(단위 벡터)으로 distance까지 반경 radius인 카메라 구가 천장에
 	 * 닿기 전까지 갈 수 있는 거리. 막히지 않으면 distance를 그대로 돌려준다.

@@ -19,6 +19,8 @@ struct ContentKitOptions
 	bool hideCamera = false;
 	std::string playMap;
 	std::vector<std::array<float, 4>> views;
+	int crawlCapture = -1;
+	bool crawlReverse = false;
 };
 bool RegisterComponents(TypeRegistry<Component>& registry);
 int RunPrototype();
@@ -28,6 +30,7 @@ int RunWidgetCapture(Engine& engine);
 int RunAudioPreview();
 int RunContentKit(Engine& engine, bool exportKit, bool overview, const ContentKitOptions& options);
 int RunSpreadBasement(Engine& engine, bool resaveOnly);
+int RunRenderMap1F(Engine& engine, const std::string& dumpLevel);
 int RunPrefabize(Engine& engine, int mode);
 int RunPlaySpawnAudit(Engine& engine, int mode);
 int RunContentAuthoring(Engine& engine);

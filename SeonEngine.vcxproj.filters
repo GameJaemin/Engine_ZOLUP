@@ -1397,6 +1397,8 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Game\Source\BabyDoll\BabyDollAudio.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\AudioAuthoringTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\AudioAuthoringTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\BabyDollAudio.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\SoundVariation.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\SoundscapeMix.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
@@ -1443,6 +1445,9 @@
     <ClCompile Include="Game\Source\BabyDoll\TriggerAuthoringTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\ChapterTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\SpreadBasement.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\RenderMap1F.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\CardReaderComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\CameraCeilingComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\LevelEditorPlayComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\LevelWalkApplication.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioRuntime.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>

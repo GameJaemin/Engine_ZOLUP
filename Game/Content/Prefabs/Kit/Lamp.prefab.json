@@ -50,6 +50,10 @@
 						"flickerTime": 0.6,
 						"baseIntensity": 1.2,
 						"switchArt": true,
+						"noiseWav": "",
+						"noiseVolume": 0.22,
+						"noiseMinDistanceCm": 200.0,
+						"noiseMaxDistanceCm": 1400.0,
 						"offMaterial": {
 							"path": "Game/Content/BabyDoll/Materials/LampOff.material.json"
 						}

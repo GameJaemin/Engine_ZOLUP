@@ -1,4 +1,5 @@
 #include "PrototypeTests.h"
+#include "AudioAuthoringTests.h"
 #include "GameKeyboardInputTests.h"
 #include "HandInventoryComponent.h"
 
@@ -16,6 +17,7 @@ auto PrototypeTests::Run() -> int {
 		std::filesystem::path checkpointTestDirectory;
 		if (Paths::GetAbsolutePath("Intermediate/BabyDoll/Tests", checkpointTestDirectory)) { RunCheckpointWriterTests(checkpointTestDirectory, check); }
 		RunBabyDollAudioTests(check);
+		RunAudioAuthoringTests(check);
 		RunContentSceneTests(check);
 		InputState rawInput;
 		rawInput.PressKey(Key::S);

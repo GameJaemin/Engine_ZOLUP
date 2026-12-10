@@ -1,4 +1,5 @@
 #include "ContentAuthoringTests.h"
+#include "AudioAuthoringTests.h"
 #include "StitchVisualTests.h"
 #include "InteractionOverlaps.h"
 #include "Core/Math/EulerAngles.h"
@@ -124,6 +125,7 @@ auto ContentAuthoringTests::CheckArtFromPrefab(World &w) -> void {
   }
 
 auto ContentAuthoringTests::CheckObjectSounds(BabyDollApplication &a) -> void {
+    RunPlacedLoopAudioTests(a, [](bool ok, const char* text) { Check(ok, text); });
     Check(a.HasAuthoredLoop("radio_static") && a.HasAuthoredLoop("radio_broadcast"),
           "radio loop sounds come from rows placed on the radio object");
     auto &sounds = *a.objectSounds;

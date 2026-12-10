@@ -6,6 +6,7 @@
 #include <rapidjson/stringbuffer.h>
 #include <rapidjson/writer.h>
 #include "Engine.h"
+#include "Component/CameraComponent.h"
 
 auto ContentKitTests::TeleportToView() -> void {
     auto &a = *PrototypeMap::active->GetSession();
@@ -161,6 +162,78 @@ auto ContentKitTests::CrawlEveryPassage() -> void {
     a.traversal->ApplyNetwork(savedNetwork);
     a.player->Teleport(savedPosition);
     a.player->SetMode(savedMode);
+  }
+
+auto ContentKitTests::CrawlCapture() -> void {
+    auto &a = *PrototypeMap::active->GetSession();
+    auto &t = *a.traversal;
+    // A background test window never has focus: a captured mouse would pause the
+    // game on every frame. Leave it released and keep the game running.
+    if (a.captured)
+      a.SetCaptured(false);
+    a.paused = false;
+    Check(crawlCapture < int(t.links.size()) && t.links[crawlCapture].kind == TraversalKind::Crawl, "--crawl-capture names a crawl passage");
+    const auto &L = t.links[crawlCapture];
+    const Vector3 from = crawlReverse ? L.end : L.start;
+    Vector3 dir = (crawlReverse ? L.start : L.end) - from;
+    dir.y = 0;
+    dir = dir / (std::max)(dir.Length(), .001f);
+    if (++crawlFrame < 0)
+      return;
+    if (crawlFrame == 0) { // stand a step before the mouth, facing along the passage
+      const float yaw = std::atan2(dir.x, dir.z) * 57.29578f;
+      a.TeleportForTest(from - dir * 40);
+      a.player->SetYaw(yaw);
+      a.orbit->Reset(a.player->GetPosition() + Vector3{0, a.config.cameraAimHeight, 0}, yaw, a.config);
+    }
+    // Without focus the editor feeds the game no input and does not advance it:
+    // drive it here exactly like a player (interact once the passage is offered).
+    PrototypeCommand command;
+    if (crawlFrame >= 60 && !crawlBegan)
+      command.interact = a.SelectInteraction().kind == BabyDollApplication::InteractionKind::Traversal;
+    a.Simulate(command, 1.f / 60);
+    (void)a.world->GetPhysicsScene().Update(1.f / 60);
+    a.Present(1.f / 60);
+    { // the editor's runner view follows the game camera only while focused
+      auto *runner = PrototypeMap::active->GetGameObject();
+      if (runner->GetParent()) (void)runner->SetParent(nullptr);
+      runner->GetComponent<TransformComponent>()->SetTransform(a.camera->GetGameObject()->GetComponent<TransformComponent>()->GetWorldTransform());
+      if (auto *view = runner->GetComponent<CameraComponent>()) {
+        (void)view->SetVerticalFovDegrees(a.camera->GetVerticalFovDegrees());
+        (void)view->SetClipDistances(5, 10000);
+      }
+    }
+    crawlBegan = crawlBegan || t.IsActive();
+    if (crawlBegan && !t.IsActive())
+      ++crawlAfter;
+    const auto texture = PrototypeMap::active->GetRenderTarget().FindTextureID();
+    for (const auto &result : Hakko::DataHub::ReadbackResultList) {
+      if (crawlPending <= 0 || result.texId != texture || result.width != 1280)
+        continue;
+      --crawlPending;
+      std::filesystem::path out;
+      Check(Paths::GetAbsolutePath("Intermediate/Crawl_" + std::to_string(crawlShots) + ".rgba", out), "crawl capture path");
+      std::ofstream(out, std::ios::binary).write(reinterpret_cast<const char *>(result.rawData.data()), result.rawData.size());
+      const auto cam = a.camera->GetGameObject()->GetComponent<TransformComponent>()->GetWorldTransform().position;
+      const auto p = a.player->GetPosition();
+      std::printf("CRAWLSHOT %d frame %d phase %s cam (%.0f %.0f %.0f) doll (%.0f %.0f %.0f)\n", crawlShots, crawlFrame,
+                  !crawlBegan ? "approach" : t.IsActive() ? "crawl" : "out", cam.x, cam.y, cam.z, p.x, p.y, p.z);
+      std::fflush(stdout);
+      ++crawlShots;
+      break;
+    }
+    if (crawlFrame >= 50 && crawlFrame % 8 == 0 && crawlAfter < 150) {
+      Hakko::DataHub::RTB_ReadbackTexture request{};
+      request.texId = texture;
+      Hakko::DataHub::SendRTB(request);
+      ++crawlPending;
+    }
+    if (crawlAfter >= 160 || crawlFrame > 4000) {
+      Check(crawlBegan, "the crawl began from the mouth");
+      crawlFrame = 100000;
+      editor->StopPlay(selection);
+      engine->RequestExit();
+    }
   }
 
 auto ContentKitTests::CaptureView() -> void {
@@ -1073,6 +1146,11 @@ auto ContentKitTests::BuildMap() -> void {
   }
 
 auto ContentKitTests::OnUpdate(const InputState &, float) -> void {
+    if (overview && done && crawlCapture >= 0) {
+      if (crawlFrame < 100000)
+        CrawlCapture();
+      return;
+    }
     if (overview && done && captureFrame > -1000 && captureFrame < 1000) {
       CaptureView();
       return;
@@ -1087,6 +1165,11 @@ auto ContentKitTests::OnUpdate(const InputState &, float) -> void {
       return;
     }
     done = true;
+    if (overview && crawlCapture >= 0) {
+      crawlFrame = -620; // the map intro, as the first --view-at view
+      CrawlCapture();
+      return;
+    }
     if (overview && hideCamera) {
       auto &a = *PrototypeMap::active->GetSession();
       int table = -1;

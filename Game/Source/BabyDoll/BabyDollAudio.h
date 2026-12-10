@@ -64,6 +64,9 @@ struct BabyDollSoundVoice
 	float retireTime = 0.0f;
 	bool retiring = false;
 	bool looping = false;
+	std::string loopSource;
+	std::string wav;
+	float cueVolume = 1.0f;
 };
 
 struct BabyDollPendingSound
@@ -73,6 +76,7 @@ struct BabyDollPendingSound
 	float volumeScale = 1.0f;
 	float remaining = 0.0f;
 	std::string wav;
+	std::string loopSource;
 };
 
 /** 게임 청각 판정과 독립적인 표현 계층이다. 재생은 엔진 AudioSystem으로 하며 그 AudioSystem보다 먼저 Shutdown한다. */
@@ -86,18 +90,21 @@ public:
 	void Reset();
 	void StopAll();
 	/** Game-authored positional loops; presentation only, no AI hearing stimulus. */
-	void UpdateLoop(std::string_view cueID, const Vector3& position, bool enabled);
+	void UpdateLoop(std::string_view cueID, const Vector3& position, bool enabled,
+		float volumeScale = 1.0f, std::string_view wav = {}, std::string_view source = {});
 	bool Play(std::string_view cueID, const Vector3& position = {}, float volumeScale = 1.0f, std::string_view wav = {});
 	/** 화면에 표시하는 보간 위치로 재생 중인 괴물 부착 음원을 이동한다. */
 	void UpdateMonsterPosition(const Vector3& position);
 	/** 고정 시뮬레이션 틱에서 실제 이동량과 BPM을 전달한다. deltaTime은 초다. */
 	void Step(float deltaTime, const BabyDollAudioFrame& frame);
 	/** 전시관 등기구의 고정 모노 루프. 소등/거리 이탈은 부드럽게 음소거한다. */
-	bool UpdateLampNoise(std::size_t index, const Vector3& position, float gain);
+	bool UpdateLampNoise(std::size_t index, const Vector3& position, float gain, std::string_view wav = {},
+		float minDistanceCm = LampNoiseNearDistanceCm, float maxDistanceCm = LampNoiseFarDistanceCm);
 	std::size_t GetCueCount() const { return cues.size(); }
 
 private:
-	bool StartCue(std::string_view cueID, const Vector3& position, float volumeScale, std::string_view wav, bool fromQueue);
+	friend struct AudioAuthoringTests;
+	bool StartCue(std::string_view cueID, const Vector3& position, float volumeScale, std::string_view wav, bool fromQueue, std::string_view loopSource = {});
 	bool IsCueActive(std::string_view cueID) const;
 	void RetireCue(std::string_view cueID);
 	void UpdateMix();
@@ -108,6 +115,10 @@ private:
 	{
 		std::optional<SoundID> id;
 		float gain = 0.0f;
+		std::string wav;
+		std::shared_ptr<const AudioClip> clip;
+		float minDistanceCm = 0.0f;
+		float maxDistanceCm = 0.0f;
 	};
 	std::shared_ptr<const AudioClip> lampNoise;
 	std::vector<LampNoiseVoice> lampVoices = std::vector<LampNoiseVoice>(10);

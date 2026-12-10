@@ -25,6 +25,7 @@ int wmain(int argc, wchar_t* argv[])
 	GameLaunch::ContentKitOptions contentKitOptions;
 	bool resaveOnly=false;
 	int prefabize=0;
+	std::string renderMapDump;
 	bool playerCharacterCapture=false;
 	bool scenarioB1Review=false,scenarioGuide=false,scenarioReview=false,scenarioTest=false,scenarioNetTest=false,scenarioFlow=false,scenarioFirstFloor=false,scenarioEditTest=false,scenarioFloorsOnly=false;
 	bool testPrototype = false, testPrototypeNet = false;
@@ -59,6 +60,8 @@ int wmain(int argc, wchar_t* argv[])
 		if (argument == L"--view-power") contentKitOptions.viewPower = true;
 		if (argument.starts_with(L"--view-at=")) { std::wstringstream list{std::wstring(argument.substr(10))}; std::wstring one; while (std::getline(list, one, L';')) { std::array<float,4> v{}; if (swscanf_s(one.c_str(), L"%f,%f,%f,%f", &v[0], &v[1], &v[2], &v[3]) == 4) contentKitOptions.views.push_back(v); } }
 		if (argument == L"--prefabize-rest") prefabize=3;
+		if (argument.starts_with(L"--rendermap-dump=")) { const auto text=std::filesystem::path(argument.substr(17)).generic_u8string(); renderMapDump.assign(text.begin(),text.end()); }
+		if (argument.starts_with(L"--crawl-capture=")) { int link = -1, back = 0; if (swscanf_s(std::wstring(argument.substr(16)).c_str(), L"%d,%d", &link, &back) >= 1) { contentKitOptions.crawlCapture = link; contentKitOptions.crawlReverse = back != 0; } }
 		if (argument == L"--hide-camera-test") { contentKitOptions.hideCamera = true; contentKit=3; }
 		if (argument.starts_with(L"--play-map-test=")) { const auto text=std::filesystem::path(argument.substr(16)).generic_u8string(); contentKitOptions.playMap.assign(text.begin(),text.end()); contentKit=3; }
 		if (argument == L"--babydoll-window-test") windowTest = true;
@@ -159,6 +162,7 @@ int wmain(int argc, wchar_t* argv[])
 	if (editorTitleTest) { run = guarded([](Engine& e) { return GameLaunch::RunEditorTitle(e); }); }
 	else if (gameStartTest) { run = guarded([&](Engine& e) { return GameLaunch::RunGameStart(e, onlineLaunch, true); }); }
 	else if (widgetCaptureTest) { run = guarded([](Engine& e) { return GameLaunch::RunWidgetCapture(e); }); }
+	else if (!renderMapDump.empty()) { run = guarded([&](Engine& e) { return GameLaunch::RunRenderMap1F(e, renderMapDump); }); }
 	else if (prefabize == 4) { run = guarded([&](Engine& e) { return GameLaunch::RunSpreadBasement(e, resaveOnly); }); }
 	else if (prefabize) { run = guarded([&](Engine& e) { return GameLaunch::RunPrefabize(e, prefabize); }); }
 	else if (contentKit) { run = guarded([&](Engine& e) { return GameLaunch::RunContentKit(e, contentKit == 1, contentKit == 3, contentKitOptions); }); }

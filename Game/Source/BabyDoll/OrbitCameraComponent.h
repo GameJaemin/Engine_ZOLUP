@@ -18,6 +18,8 @@ public:
 	void LookDegrees(float yawDegrees, float pitchDegrees, float deltaTime, const PrototypeConfig& config);
 	void Present(CameraComponent& camera, const Vector3& target, float speedRatio, float deltaTime, const PrototypeConfig& config, const GameplaySpace& space, bool inspect);
 	float GetPitch() const { return view.pitch; }
+	/** 천장 제한을 적용해 화면에 실제로 쓴 피치. */
+	float GetPresentedPitch() const { return presentedPitch; }
 	void ApplyRemoteLook(float yaw, float pitch)
 	{
 		view.yaw = targetYaw = yaw; view.pitch = targetPitch = pitch;
@@ -25,6 +27,8 @@ public:
 	float GetYaw() const { return view.yaw; }
 	/** Turns the view toward yaw over the normal look response, without a jump. */
 	void TurnTo(float yaw) { targetYaw = yaw; }
+	/** Face yaw at once (no easing): e.g. along a passage the player just left. */
+	void SnapYaw(float yaw) { view.yaw = targetYaw = yaw; }
 	const Vector3& GetPosition() const { return position; }
 	float GetFov() const { return fov; }
 	void SetFixedBlendSeconds(float seconds);
@@ -50,7 +54,14 @@ private:
 	float fixedBlendSeconds = .5f;
 	float fixedArmLength = 0.0f;
 	Vector3 fixedPosition;
+	Vector3 fixedTarget; // what the fixed shot looks at
+	Vector3 lastRequested; // a jump between requests is a cut
 	EulerAngles fixedRotation;
 	float fixedFov=65.0f;
 	float lookIdle = 0.0f;
+	/** 낮은 천장 아래에서 카메라가 팔 길이를 지킨 채 내려갈 수 있는 최대 피치(도, 부드럽게 따라감). */
+	float ceilingPitch = 90.0f;
+	/** 이번 프레임 실제로 쓴 피치. */
+	float presentedPitch = 12.0f;
+	Vector3 aim; // the arm's origin of the last Present: blends are pulled toward it
 };

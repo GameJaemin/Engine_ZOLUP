@@ -49,6 +49,15 @@ struct ContentKitTests final : IApplication {
   // The first view waits out the map intro (about 9 s), then each view
   // teleports on frame 0 and reads back on frame 20.
   void StandAtView() { captureFrame = view == 0 ? -620 : 0; }
+  // --crawl-capture=<passage>,<0|1>: with --play-map-test, crawl that passage
+  // (1 = from its far mouth) the way a player does (stand at the mouth, press
+  // T) and save the game view every 8 frames, from the approach until 150
+  // frames after standing up, as Intermediate/Crawl_<n>.rgba.
+  static inline int crawlCapture = -1;
+  static inline bool crawlReverse = false;
+  int crawlFrame = 0, crawlShots = 0, crawlAfter = 0, crawlPending = 0;
+  bool crawlBegan = false;
+  void CrawlCapture();
   void TeleportToView();
   // --export-kit-variants: write only the variant / set prefabs (built from the
   // kit prefabs) into the editor's prefab folder.

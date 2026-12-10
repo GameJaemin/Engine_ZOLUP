@@ -547,6 +547,8 @@
     <ClCompile Include="Game\Source\BabyDoll\BabyDollApplication.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\BabyDollV4.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\BabyDollAudio.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\AudioAuthoringTests.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\AudioAuthoringTests.h" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollAudio.h" />
     <ClInclude Include="Game\Source\BabyDoll\SoundVariation.h" />
     <ClInclude Include="Game\Source\BabyDoll\SoundscapeMix.h" />
@@ -669,6 +671,9 @@
     <ClCompile Include="Game\Source\BabyDoll\TriggerAuthoringTests.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\ChapterTests.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\SpreadBasement.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\RenderMap1F.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\CardReaderComponent.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\CameraCeilingComponent.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\LevelEditorPlayComponent.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\LevelWalkApplication.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioRuntime.cpp" />

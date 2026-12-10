@@ -92,12 +92,14 @@ inline constexpr float LampNoiseAttenuationDistanceCm = 2000.0f;
 inline constexpr float LampNoiseFadeSeconds = 0.4f;
 
 // 소리의 위치는 점광원의 보정 좌표가 아닌 실제 등기구 중심이다.
-inline float CalculateLampNoiseGain(float intensity, float baseIntensity, const Vector3& lamp, const Vector3& player, bool enabled)
+inline float CalculateLampNoiseGain(float intensity, float baseIntensity, const Vector3& lamp, const Vector3& player, bool enabled,
+	float volume = 0.22f, float minDistanceCm = LampNoiseNearDistanceCm, float maxDistanceCm = LampNoiseFarDistanceCm)
 {
 	if (!enabled || baseIntensity <= 0.0f || !std::isfinite(intensity) || !std::isfinite(baseIntensity)) { return 0.0f; }
+	if (!std::isfinite(volume) || volume < 0.0f || volume > 1.0f || !std::isfinite(minDistanceCm) || !std::isfinite(maxDistanceCm) || minDistanceCm <= 0.0f || maxDistanceCm <= minDistanceCm) { return 0.0f; }
 	if (std::floor(lamp.y / 640.0f) != std::floor((player.y + 1.0f) / 640.0f)) { return 0.0f; }
 	const float distance = PrototypeMath::Distance(lamp, player + Vector3{0.0f, 105.0f, 0.0f});
-	const float t = std::clamp((distance - LampNoiseNearDistanceCm) / (LampNoiseFarDistanceCm - LampNoiseNearDistanceCm), 0.0f, 1.0f);
+	const float t = std::clamp((distance - minDistanceCm) / (maxDistanceCm - minDistanceCm), 0.0f, 1.0f);
 	const float falloff = 1.0f - t * t * (3.0f - 2.0f * t);
-	return 0.22f * std::clamp(intensity / baseIntensity, 0.0f, 1.0f) * falloff;
+	return volume * std::clamp(intensity / baseIntensity, 0.0f, 1.0f) * falloff;
 }

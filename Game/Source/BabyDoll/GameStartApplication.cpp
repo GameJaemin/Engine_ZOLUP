@@ -12,6 +12,22 @@
 #include "PrototypeMapViewport.h"
 #include "PrototypeTypes.h"
 #include "TraversalComponent.h"
+#include "LayerNavigation.h"
+#include "SoundRingAppearanceComponent.h"
+#include <chrono>
+#include <map>
+#include "Component/StaticMeshComponent.h"
+#include "Mesh/StaticMesh.h"
+#include "CameraCeiling.h"
+#include "ContentSceneState.h"
+#include "Component/CameraComponent.h"
+#include "Component/SkyLightComponent.h"
+#include "ProximityLightComponent.h"
+#include "Component/TransformComponent.h"
+#include "InteractionOverlaps.h"
+#include "InteractionVolumes.h"
+#include "InteractionAssist.h"
+#include "HandInventoryComponent.h"
 #include "Scene/LevelLoader.h"
 #include "World.h"
 #include "WorldContext.h"
@@ -212,6 +228,10 @@ void GameStartApplication::OnGui() {
       app.Simulate(command, 1.f / 120);
     }
   }
+  // The fade runs on simulation time. The app's own loop pauses while the test
+  // window is not in front, so the test keeps stepping until the map changes.
+  if (s.test && s.stairsWalk >= 0 && s.floorFrames < 0 && !app.levelTransition.level.empty())
+    app.Simulate({}, 1.f / 60);
   if (s.test && s.stairsWalk > 0 && s.stairsWalk % 30 == 0 && app.levelTransition.level.empty()) {
     const auto p = app.player->GetPosition();
     std::printf("  stairs walk (%.0f, %.0f, %.0f)\n", p.x, p.y, p.z);
@@ -226,7 +246,16 @@ void GameStartApplication::OnGui() {
       const auto *start = app.levelScenario->Find("b1.start");
       s.Check(app.mapStartChapter == 2 && app.levelScenario->chapter == 2,
               "the 1F stairs Level Transition loads the B1F map at chapter 2");
-      s.Check(!app.paused && app.captured && !app.StartScreenOpen(),
+      // A window that is not in front pauses any game (focus loss); only then is
+      // a pause expected here. The title must never come back.
+      DWORD process = 0;
+      GetWindowThreadProcessId(GetForegroundWindow(), &process);
+      const bool focused = process == GetCurrentProcessId();
+      std::printf("  B1F start: focused=%d paused=%d captured=%d title=%d\n", int(focused), int(app.paused), int(app.captured), int(app.StartScreenOpen()));
+      // StartScreenOpen() is "paused before any scenario time": a focus-loss
+      // pause at the first B1F frame looks the same, so only a focused window
+      // can tell the title apart.
+      s.Check(!focused || (!app.StartScreenOpen() && !app.paused && app.captured),
               "B1F starts playing at once, without the title");
       s.Check(start && (app.player->GetPosition() - start->transform.position).Length() < 50,
               "the player arrives at b1.start");
@@ -287,6 +316,373 @@ void GameStartApplication::OnGui() {
       std::printf("  1F walk (%.1f, %.1f, %.1f) -> (%.1f, %.1f, %.1f)\n", before.x, before.y, before.z, after.x, after.y, after.z);
       s.Check((after - before).Length() > 50, "the player walks on 1F");
     }
+    {
+      // The exhibition opens north into the lounge wing (RenderMap has no wall there).
+      const auto path = app.space.FindPath({-2150, 0, 4250}, {-2150, 0, 4600}, app.config.playerRadius, app.config.playerHeight);
+      float length = 0;
+      for (std::size_t k = 1; k < path.size(); ++k) length += (path[k] - path[k - 1]).Length();
+      std::printf("  exhibition -> lounge: %zu points, %.0f cm\n", path.size(), length);
+      s.Check(!path.empty() && length < 600, "the exhibition opens straight into the lounge wing");
+      // Broken glass lies on the floor, and after the first break every patch
+      // still makes the glass step noise (a repeat trigger covers it).
+      int patches = 0, ok = 0;
+      for (const auto &g : app.contentScene->document.items) {
+        if (g.role != "glassArt") continue;
+        ++patches;
+        const auto at = g.transform.position;
+        const auto ground = app.space.GroundHeight(at, at.y);
+        bool covered = false;
+        for (const auto &t : app.contentScene->document.items) {
+          if (t.triggerCondition != "glass.breached" || t.triggerActions.find("noise|") != 0) continue;
+          Matrix4x4 inverse;
+          if (!t.transform.ToMatrix().GetAffineInverse(inverse)) continue;
+          const auto local = inverse.TransformPoint(at + Vector3{0, 10, 0});
+          covered = covered || (std::abs(local.x) <= t.halfExtents.x && std::abs(local.y) <= t.halfExtents.y && std::abs(local.z) <= t.halfExtents.z);
+        }
+        const bool onFloor = ground && std::abs(*ground - at.y) < 5;
+        std::printf("  glass patch %s (%.0f, %.0f, %.0f) floor=%d sound=%d\n", g.designID.c_str(), at.x, at.y, at.z, int(onFloor), int(covered));
+        ok += onFloor && covered;
+      }
+      s.Check(patches >= 3 && ok == patches, "every 1F broken glass patch lies on the floor and makes the glass step noise");
+    }
+    {
+      // Entering, crawling and leaving a passage, the camera (blend included)
+      // must keep the doll in view: no wall or cabinet art between them.
+      auto &t = *app.traversal;
+      std::vector<CameraCeiling> meshes;
+      std::vector<const GameObject *> meshOwners; // a cutaway lid is hidden while crawling
+      for (const auto &o : app.world->GetGameObjects()) {
+        const auto *mc = o->GetComponent<StaticMeshComponent>();
+        const auto *tc = o->GetComponent<TransformComponent>();
+        if (!mc || !tc || !mc->GetStaticMesh() || !o->IsActiveInHierarchy()) continue;
+        const auto m = tc->GetWorldMatrix();
+        Vector3 lo{1e9, 1e9, 1e9}, hi{-1e9, -1e9, -1e9};
+        for (const auto &v : mc->GetStaticMesh()->vertices) {
+          const auto w = m.TransformPoint(v.position);
+          lo = {(std::min)(lo.x, w.x), (std::min)(lo.y, w.y), (std::min)(lo.z, w.z)};
+          hi = {(std::max)(hi.x, w.x), (std::max)(hi.y, w.y), (std::max)(hi.z, w.z)};
+        }
+        bool closeBy = false;
+        for (const auto &L : t.links)
+          if (L.kind == TraversalKind::Crawl) {
+            const auto c = (L.start + L.end) * .5f;
+            closeBy = closeBy || (hi.x > c.x - 700 && lo.x < c.x + 700 && hi.z > c.z - 700 && lo.z < c.z + 700 && lo.y < 400 && hi.y > -20);
+          }
+        if (!closeBy) continue;
+        meshes.emplace_back();
+        meshes.back().Build("mesh", *o);
+        meshOwners.push_back(o.get());
+      }
+      const auto savedPos = app.player->GetPosition();
+      int frames = 0, hiddenFrames = 0;
+      float worstShare = 0;
+      for (int i = 0; i < int(t.links.size()); ++i) {
+        if (t.links[i].kind != TraversalKind::Crawl) continue;
+        const auto L = t.links[i];
+        for (bool reverse : {false, true}) {
+          const Vector3 from = reverse ? L.end : L.start;
+          Vector3 dir = (reverse ? L.start : L.end) - from; dir.y = 0; dir = dir / (std::max)(dir.Length(), .001f);
+          const float yaw = std::atan2(dir.x, dir.z) * 57.2958f;
+          app.player->SetMode(PlayerMode::Moving);
+          app.player->Teleport(from - dir * 40);
+          app.player->SetYaw(yaw);
+          app.orbit->Reset(app.player->GetPosition() + Vector3{0, app.config.cameraAimHeight, 0}, yaw, app.config);
+          for (int f = 0; f < 120; ++f) app.Present(1.f / 120);
+          app.interactionLatch = {};
+          bool began = false; int after = 0, hidden = 0, partial = 0, n = 0;
+          for (int f = 0; f < 120 * 20 && after < 240; ++f) {
+            PrototypeCommand c;
+            if (!began) c.interact = app.SelectInteraction().kind == BabyDollApplication::InteractionKind::Traversal;
+            else if (!t.IsActive()) ++after;
+            app.Simulate(c, 1.f / 120);
+            (void)app.world->GetPhysicsScene().Update(1.f / 120);
+            app.Present(1.f / 120);
+            const bool pressed = began || c.interact;
+            began = began || t.IsActive();
+            if (!pressed && !began) continue;
+            // Shown: most of the doll's body points are inside the picture and not
+            // behind art, and the doll is not hidden for a camera inside it.
+            const auto view = app.camera->GetGameObject()->GetComponent<TransformComponent>()->GetWorldMatrix();
+            const auto cam = view.TransformPoint({});
+            Vector3 forward = view.TransformPoint({0, 0, 1}) - cam, up = view.TransformPoint({0, 1, 0}) - cam, right = view.TransformPoint({1, 0, 0}) - cam;
+            forward = forward / (std::max)(forward.Length(), .001f); up = up / (std::max)(up.Length(), .001f); right = right / (std::max)(right.Length(), .001f);
+            const float tanV = std::tan(app.camera->GetVerticalFovDegrees() * .5f * .01745329f) * .97f, tanH = tanV * 16.f / 9.f;
+            const auto p = app.player->GetPosition();
+            const float top = t.IsActive() ? 45.f : 120.f;
+            Vector3 side{dir.z, 0, -dir.x};
+            int shown = 0, behind = 0;
+            for (const Vector3 o : {Vector3{0, top * .5f, 0}, Vector3{0, top, 0}, Vector3{0, 8, 0}, side * 22 + Vector3{0, top * .5f, 0}, side * -22 + Vector3{0, top * .5f, 0}, dir * 25 + Vector3{0, top * .4f, 0}, dir * -25 + Vector3{0, top * .4f, 0}}) {
+              const Vector3 target = p + o, rel = target - cam;
+              const float z = rel.Dot(forward);
+              const bool inFrame = z > 5 && std::abs(rel.Dot(up)) <= z * tanV && std::abs(rel.Dot(right)) <= z * tanH;
+              Vector3 d = rel; const float len = d.Length(); d = d / (std::max)(len, .001f);
+              bool cut = false;
+              for (std::size_t mi = 0; mi < meshes.size(); ++mi)
+                cut = cut || (meshOwners[mi]->IsActiveInHierarchy() && meshes[mi].Clip(cam, d, len, 0) < len - 8);
+              behind += cut;
+              shown += inFrame && !cut;
+            }
+            const bool visible = shown >= 4 && !app.characterHiddenByCamera;
+            ++n; hidden += !visible; partial += behind > 0;
+          }
+          std::printf("  crawl camera %d %s: doll not shown in %d of %d frames (%d with some art in front)\n", i, reverse ? "back" : "forth", hidden, n, partial);
+          frames += n; hiddenFrames += hidden;
+          worstShare = (std::max)(worstShare, n > 0 ? float(hidden) / n : 1.f);
+          t.Reset();
+          app.player->SetMode(PlayerMode::Moving);
+        }
+      }
+      app.player->Teleport(savedPos);
+      for (int f = 0; f < 240; ++f) app.Present(1.f / 120);
+      s.Check(frames > 0 && worstShare <= .05f, "pressing use, crawling, coming out and 2 s after: the doll is on screen and not behind art (each passage, both ways, <=5% of frames)");
+    }
+    {
+      // Entering the lounge sends Stitch (patrol 1f.loop) and the objective guide
+      // across the whole floor. Those first routes ran inside one frame (100-250 ms
+      // hitch); the grid links are now built at load, so a fresh route is cheap.
+      const auto stitchFloor = LayerNavigation::AgentFloor(app.space, 0, app.config.monsterRadius);
+      double worst = 0;
+      // Stitch/player around the lounge door; targets: staff room (still locked
+      // here, so unreachable: asked twice, the second must fail at once), the
+      // lounge and the exhibition hall.
+      const Vector3 from[] = {{-2150, 0, 4200}, {-1950, 0, 4900}, {-1500, 0, 5450}, {-2100, 0, 4300}};
+      const Vector3 to[] = {{-822, 0, 5773}, {-1500, 0, 5450}, {-2000, 0, 3300}, {-850, 0, 5800}};
+      for (const auto &a : from)
+        for (const auto &b : to) {
+          const auto t0 = std::chrono::steady_clock::now();
+          const auto ps = stitchFloor.FindPath(a, b, app.config.monsterRadius + (app.config.monsterRadius < 60 ? 0.f : 12.f), 296);
+          const auto t1 = std::chrono::steady_clock::now();
+          const auto pg = app.space.FindPath(a + Vector3{7, 0, 3}, b, app.config.playerRadius, app.config.playerHeight);
+          const auto t2 = std::chrono::steady_clock::now();
+          const double ms1 = std::chrono::duration<double, std::milli>(t1 - t0).count(), ms2 = std::chrono::duration<double, std::milli>(t2 - t1).count();
+          if (&a != &from[0]) // the first start pays the one-off sealed-area scan
+            worst = (std::max)(worst, (std::max)(ms1, ms2));
+        }
+      std::printf("  slowest fresh route around the lounge after the first: %.1f ms\n", worst);
+      s.Check(worst < 25, "a first Stitch/guide route across 1F (lounge entry) stays under 25 ms after the first, no frame hitch");
+      bool mealHides = false, mealPresent = false;
+      if (auto *binding = app.ScenarioBinding("L1:lv7ns26lrwbqc")) { mealPresent = true; mealHides = binding->table >= 0; }
+      for (const auto &item : app.contentScene->document.items)
+        mealPresent = mealPresent || item.designID == "L1:lv7ns26lrwbqc";
+      std::printf("  staff-card desk: present %d hides %d\n", int(mealPresent), int(mealHides));
+      s.Check(mealPresent && !mealHides, "the lounge staff-card desk is a plain desk (keeps its story ID, no hiding)");
+      // The two ornate display tables in the main hall are hiding spots: walking
+      // up to one and pressing use hides the doll, pressing again comes out.
+      {
+        const Vector3 keep = app.player->GetPosition();
+        int hallHides = 0;
+        for (const char *id : {"L1:hallhidewest", "L1:hallhideeast"}) {
+          auto *binding = app.ScenarioBinding(id);
+          if (!binding || binding->table < 0) { std::printf("  hall table %s: no hiding binding\n", id); continue; }
+          const Matrix4x4 m = binding->item.transform.ToMatrix();
+          const Vector3 entry = m.TransformPoint(binding->item.entryPoint), middle = m.TransformPoint(binding->item.hidePoint);
+          app.TeleportForTest({entry.x, 0, entry.z});
+          bool hidden = false, out = false;
+          for (int f = 0; f < 120 * 4 && !out; ++f) {
+            const Vector3 eye = app.camera->GetGameObject()->GetComponent<TransformComponent>()->GetPosition();
+            const Vector3 d = middle + Vector3{0, 40, 0} - eye;
+            app.orbit->ApplyRemoteLook(std::atan2(d.x, d.z) * 57.2957795f, std::clamp(std::atan2(-d.y, std::hypot(d.x, d.z)) * 57.2957795f, -45.f, 65.f));
+            PrototypeCommand c;
+            const auto sel = app.SelectInteraction();
+            const bool mine = sel.kind == BabyDollApplication::InteractionKind::Table && sel.index == binding->table;
+            // Hiding takes use held down (as a player does); a second press comes out.
+            c.interactHeld = !hidden && mine;
+            c.interact = f % 30 == 0 && ((!hidden && mine && app.player->GetMode() == PlayerMode::Moving) || (hidden && app.player->GetMode() == PlayerMode::Hidden));
+            app.Simulate(c, 1.f / 120);
+            (void)app.world->GetPhysicsScene().Update(1.f / 120);
+            app.Present(1.f / 120);
+            hidden = hidden || app.player->GetMode() == PlayerMode::Hidden;
+            out = hidden && app.player->GetMode() == PlayerMode::Moving;
+          }
+          std::printf("  hall table %s: hides %d comes out %d\n", id, int(hidden), int(out));
+          hallHides += hidden && out;
+        }
+        app.player->SetMode(PlayerMode::Moving);
+        app.TeleportForTest(keep);
+        s.Check(hallHides == 2, "both main hall display tables are hiding spots (use hides the doll, use again comes out)");
+      }
+      {
+        const auto *ring = app.soundRing ? app.soundRing->GetComponent<SoundRingAppearanceComponent>() : nullptr;
+        s.Check(ring && std::abs(ring->maxRadius - 400.f) < .5f, "the player's sound ring is drawn out to 4 m at most");
+      }
+      {
+        // Lighting is RenderMap's every run: Stitch walking past a light does
+        // not dim it (only scripted lights-out does), and the one sky light the
+        // renderer uses is RenderMap's HDR one.
+        int fixedLamps = 0, kept = 0;
+        for (ProximityLightComponent *lamp : app.lamps) {
+          if (!lamp || lamp->GetReactToStitch()) continue;
+          ++fixedLamps;
+          const Vector3 at = lamp->GetGameObject()->GetComponent<TransformComponent>()->GetWorldPosition();
+          lamp->Step(at, 2.0f, true, app.config);
+          kept += !lamp->IsDark() && std::abs(lamp->GetOutputIntensity() - lamp->GetBaseIntensity()) < .001f;
+          lamp->Reset();
+        }
+        int skies = 0; float skyIntensity = -1;
+        for (const auto &o : app.world->GetGameObjects())
+          if (const auto *sky = o->GetComponent<SkyLightComponent>(); sky && sky->IsEnabled() && o->IsActiveInHierarchy()) { ++skies; skyIntensity = sky->GetIntensity(); }
+        std::printf("  lights: %d fixed (%d unchanged next to Stitch), %d active sky light(s), intensity %.2f\n", fixedLamps, kept, skies, skyIntensity);
+        s.Check(fixedLamps >= 63 && kept == fixedLamps && skies == 1 && std::abs(skyIntensity - .1f) < .001f,
+                "1F lighting stays as RenderMap set it: Stitch nearby does not dim lights, one sky light (RenderMap HDR 0.1)");
+      }
+      // The staff card lies on that desk. Interaction needs a clear sight line
+      // from the player's chest to the card, so the desk's collision must stay
+      // below the card, and a player beside the desk must be able to pick it up.
+      int cardReach = 0, cardSpots = 0;
+      if (auto *card = app.ScenarioBinding("L1:lvab69m64p2g1")) {
+        const Vector3 at = card->item.transform.ToMatrix().TransformPoint(card->item.collisionOffset);
+        for (int k = 0; k < 16; ++k) {
+          const float a = k * 22.5f * 3.14159265f / 180.f;
+          const Vector3 stand{at.x + std::sin(a) * 85.f, 0, at.z + std::cos(a) * 85.f};
+          if (!app.space.IsFree(stand, app.config.playerRadius, app.config.playerHeight)) continue;
+          ++cardSpots;
+          Vector3 toward{at.x - stand.x, 0, at.z - stand.z};
+          toward = toward / (std::max)(toward.Length(), .001f);
+          // What the game tests: the card's own interaction point (not its art), the
+          // same sight line from the chest, the player inside the card's box.
+          const bool inBox = InteractionVolumes::Contains(card->item, stand);
+          const Vector3 point = ContentInteractionPoint(*card, stand);
+          if (inBox && InteractionAssist::Score(app.space, stand, toward, point, card->item.interactionRadius, 45, card->obstacle, {}, app.config.playerHeight, true))
+            ++cardReach;
+        }
+        std::printf("  staff card on the desk: reachable from %d of %d free spots around it\n", cardReach, cardSpots);
+      }
+      s.Check(cardReach >= 3, "the staff card on the lounge desk can be picked up from beside the desk");
+    }
+    {
+      // Each crawl passage is entered the way a player does it: standing at a mouth,
+      // looking along it, pressing interact. The crawl must reach the far mouth
+      // (generated collision must not fill the opening, or the crawl turns back).
+      auto &t = *app.traversal;
+      const auto savedPos = app.player->GetPosition();
+      bool all = true; int tried = 0;
+      for (int i = 0; i < int(t.links.size()); ++i) {
+        if (t.links[i].kind != TraversalKind::Crawl) continue;
+        const auto L = t.links[i];
+        for (bool reverse : {false, true}) {
+          const Vector3 from = reverse ? L.end : L.start, to = reverse ? L.start : L.end;
+          Vector3 dir = to - from; dir.y = 0; dir = dir / (std::max)(dir.Length(), .001f);
+          const float yaw = std::atan2(dir.x, dir.z) * 57.2958f;
+          app.player->SetMode(PlayerMode::Moving);
+          app.player->Teleport(from - dir * 40);
+          app.player->SetYaw(yaw);
+          app.orbit->Reset(app.player->GetPosition() + Vector3{0, app.config.cameraAimHeight, 0}, yaw, app.config);
+          app.interactionLatch = {};
+          bool began = false;
+          for (int f = 0; f < 120 * 15; ++f) {
+            PrototypeCommand c;
+            app.orbit->Present(*app.camera, app.player->GetPosition() + Vector3{0, app.config.cameraAimHeight, 0}, 0, 1.f / 120, app.config, app.space, false);
+            if (!t.IsActive() && !began) c.interact = app.SelectInteraction().kind == BabyDollApplication::InteractionKind::Traversal;
+            else if (!t.IsActive()) break;
+            began = began || t.IsActive();
+            app.Simulate(c, 1.f / 120);
+            (void)app.world->GetPhysicsScene().Update(1.f / 120);
+          }
+          const auto p = app.player->GetPosition();
+          const bool ok = began && !t.IsActive() && PrototypeMath::Distance(p, to) < 60;
+          std::printf("  crawl %d %s: began=%d end (%.0f, %.0f, %.0f) %s\n", i, reverse ? "back" : "forth", int(began), p.x, p.y, p.z, ok ? "ok" : "FAILED");
+          all = all && ok; ++tried;
+          t.Reset();
+        }
+      }
+      app.player->SetMode(PlayerMode::Moving);
+      app.player->Teleport(savedPos);
+      s.Check(all && tried > 0, "every 1F crawl passage is entered at a mouth and crawled to the far end");
+    }
+    {
+      // Small rooms: art (lintels, lockers, partitions) must not sit between the
+      // camera and the player. Sample the restrooms and count hidden views.
+      std::vector<CameraCeiling> meshes;
+      const Vector3 roomLo{-2400, -10, 1300}, roomHi{-1500, 400, 2450};
+      for (const auto &o : app.world->GetGameObjects()) {
+        const auto *mc = o->GetComponent<StaticMeshComponent>();
+        const auto *tc = o->GetComponent<TransformComponent>();
+        if (!mc || !tc || !mc->GetStaticMesh() || !o->IsActiveInHierarchy()) continue;
+        const auto m = tc->GetWorldMatrix();
+        Vector3 lo{1e9, 1e9, 1e9}, hi{-1e9, -1e9, -1e9};
+        for (const auto &v : mc->GetStaticMesh()->vertices) {
+          const auto w = m.TransformPoint(v.position);
+          lo = {(std::min)(lo.x, w.x), (std::min)(lo.y, w.y), (std::min)(lo.z, w.z)};
+          hi = {(std::max)(hi.x, w.x), (std::max)(hi.y, w.y), (std::max)(hi.z, w.z)};
+        }
+        if (hi.x < roomLo.x || lo.x > roomHi.x || hi.z < roomLo.z || lo.z > roomHi.z || hi.y < roomLo.y || lo.y > roomHi.y) continue;
+        meshes.emplace_back();
+        meshes.back().Build("mesh", *o);
+      }
+      const auto savedPos = app.player->GetPosition();
+      int samples = 0, hidden = 0;
+      for (float z = 1450; z <= 2400; z += 60)
+        for (float x = -2300; x <= -1600; x += 60) {
+          const Vector3 at{x, 0, z};
+          if (!app.space.IsFree(at, app.config.playerRadius, app.config.playerHeight) || !app.space.GroundHeight(at, 0)) continue;
+          for (float yaw = 0; yaw < 360; yaw += 45) {
+            app.player->Teleport(at);
+            const Vector3 aim = at + Vector3{0, app.config.cameraAimHeight, 0};
+            app.orbit->Reset(aim, yaw, app.config);
+            for (int f = 0; f < 60; ++f) app.orbit->Present(*app.camera, aim, 0, 1.f / 60, app.config, app.space, false);
+            const auto cam = app.camera->GetGameObject()->GetComponent<TransformComponent>()->GetWorldMatrix().TransformPoint({});
+            ++samples;
+            bool any = false;
+            for (const Vector3 target : {at + Vector3{0, 140, 0}, at + Vector3{0, 70, 0}}) {
+              Vector3 d = target - cam; const float len = d.Length(); d = d / len;
+              for (const auto &mm : meshes) any = any || mm.Clip(cam, d, len, 0) < len - 25;
+            }
+            hidden += any;
+          }
+        }
+      app.player->Teleport(savedPos);
+      std::printf("  restroom camera: %d of %d views hide the player behind art\n", hidden, samples);
+      s.Check(samples > 100 && hidden * 10 <= samples, "in the restrooms the camera rarely ends up behind art (<=10% of views)");
+    }
+    {
+      // Indoors the camera stays under the ceiling art (CameraCeilingComponent)
+      // and keeps its distance: a steep look-down is limited to the pitch that
+      // fits under the storage room's beams (y 374) instead of the arm being
+      // cut short against the player's head.
+      const auto home = app.player->GetPosition();
+      app.player->Teleport({90, 0, 450});
+      const Vector3 aim = app.player->GetPosition() + Vector3{0, app.config.cameraAimHeight, 0};
+      app.orbit->Reset(aim, 180, app.config);
+      app.orbit->ApplyRemoteLook(180, 60);
+      for (int frame = 0; frame < 120; ++frame)
+        app.orbit->Present(*app.camera, aim, 0, 1.f / 60, app.config, app.space, false);
+      const auto c = app.orbit->GetPosition();
+      std::printf("  storage camera (%.0f, %.0f, %.0f) arm %.0f pitch %.1f (asked 60)\n", c.x, c.y, c.z, app.orbit->GetArmLength(),
+                  app.orbit->GetPresentedPitch());
+      s.Check(c.y < 374 && app.orbit->GetArmLength() > 250 && app.orbit->GetPresentedPitch() < 60,
+              "indoors the camera stays under the ceiling and keeps its distance");
+      app.player->Teleport(home);
+    }
+    {
+      // TRG01_04 / TRG01_08 walks: Stitch leaves the glass elevator (its
+      // locked door swings open for him), reaches the radio on its console
+      // top, then the barricade and, once it is broken, the hide table.
+      auto &sc = *app.levelScenario;
+      const auto saved = sc.flags;
+      const auto running = [&] {
+        return std::any_of(sc.runs.begin(), sc.runs.end(), [](const auto &r) { return r.source == "start.test"; });
+      };
+      const auto walk = [&](std::vector<std::string> lines, const char *target, const char *what) {
+        sc.runs.push_back({"start.test", std::move(lines)});
+        for (int frame = 0; frame < 120 * 25 && (running() || sc.moving); ++frame)
+          app.Simulate({}, 1.f / 120);
+        const auto *goal = sc.Find(target);
+        Vector3 gap = goal ? goal->transform.position - app.brain->GetPosition() : Vector3{};
+        gap.y = 0;
+        const auto m = app.brain->GetPosition();
+        std::printf("  Stitch -> %s: (%.0f, %.0f, %.0f), %.0f cm away\n", target, m.x, m.y, m.z, gap.Length());
+        s.Check(goal && !sc.moving && !sc.Flag("movement.failed") && gap.Length() < 150, what);
+      };
+      walk({"spawn|monster.1", "move|radio.target"}, "radio.target", "Stitch walks out of the 1F elevator to the radio");
+      walk({"move|barricade.approach"}, "barricade.approach", "Stitch walks from the radio to the barricade");
+      walk({"break|barricade", "move|break.table.approach"}, "break.table.approach",
+           "Stitch breaks the barricade and walks to the hide table");
+      std::erase_if(sc.runs, [](const auto &r) { return r.source == "start.test"; });
+      sc.flags = saved;
+      sc.moving = sc.scriptMonster = sc.visible = false;
+      if (const auto *home = sc.Find("monster.1"))
+        app.brain->Reset(home->transform.position);
+    }
     const LevelTransitionComponent *transition = nullptr;
     for (const auto &object : app.world->GetGameObjects())
       if (auto *t = object->GetComponent<LevelTransitionComponent>())
@@ -294,7 +690,7 @@ void GameStartApplication::OnGui() {
     s.Check(transition && transition->targetLevel == "Game/Content/Maps/L_B1F_Factory.level.json" && transition->arrivalID == "b1.start",
             "1F has a Level Transition (engine trigger) to B1F at the stairs");
     // From the top of the stairs, without any story flag: just walk down.
-    app.player->Teleport({2560, 0, 6720});
+    app.player->Teleport({-210, 0, 5148}); // RenderMap 1F: top of the basement stairs, descending east
     app.player->SetYaw(90);
     app.orbit->Reset(app.player->GetPosition() + Vector3{0, app.config.cameraAimHeight, 0}, 90, app.config);
     s.stairsWalk = 0;

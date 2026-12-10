@@ -1510,6 +1510,127 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 	CheckContentCheckpoints();
 }
 
+BabyDollApplication::CrawlExitShot BabyDollApplication::ChooseCrawlExitShot(int index, bool back) const
+{
+	CrawlExitShot result;
+	result.link = index;
+	result.reverse = back;
+	if (index < 0 || index >= static_cast<int>(traversal->links.size())) { return result; }
+	const TraversalLink& link = traversal->links[index];
+	const Vector3 entry = back ? link.end : link.start;
+	const Vector3 mouth = back ? link.start : link.end;
+	Vector3 travel = mouth - entry;
+	travel.y = 0.0f;
+	const float length = travel.Length();
+	if (length < 1.0f) { return result; }
+	travel = travel / length;
+	result.travel = travel;
+	const Vector3 side{ travel.z, 0.0f, -travel.x };
+	// What the shot must show: the doll inside the opening, the mouth, and where it stands up.
+	const Vector3 aim = mouth + travel * 35.0f + Vector3{ 0.0f, 45.0f, 0.0f };
+	const Vector3 inside = mouth - travel * 25.0f + Vector3{ 0.0f, 30.0f, 0.0f };
+	const Vector3 stand = mouth + travel * 80.0f + Vector3{ 0.0f, 70.0f, 0.0f };
+	const auto clear = [&](const Vector3& from, const Vector3& to, float radius, float slack)
+	{
+		Vector3 direction = to - from;
+		const float distance = direction.Length();
+		if (distance < 1.0f) { return true; }
+		direction = direction / distance;
+		float available = space.CameraDistance(from, direction, distance, radius);
+		available = cameraCeiling.Clip(from, direction, available, radius);
+		return available >= distance - slack;
+	};
+	float best = -1e9f;
+	for (const float angle : { 45.0f, 30.0f, 60.0f, 75.0f, 15.0f })
+		for (const float sign : { 1.0f, -1.0f })
+			for (const float distance : { 270.0f, 230.0f, 190.0f, 150.0f })
+				for (const float height : { 150.0f, 185.0f, 120.0f })
+				{
+					const float radians = angle * 0.01745329252f;
+					const Vector3 eye = mouth + (travel * std::cos(radians) + side * (sign * std::sin(radians))) * distance + Vector3{ 0.0f, height, 0.0f };
+					// The camera's own arm (from the mouth) must be free, as BlendFixed checks it.
+					if (!clear(aim, eye, 18.0f, 1.0f)) { continue; }
+					const int seen = int(clear(eye, inside, 0.0f, 12.0f)) + int(clear(eye, aim, 0.0f, 8.0f)) + int(clear(eye, stand, 0.0f, 8.0f));
+					if (seen < 2) { continue; }
+					const float score = seen * 1000.0f + distance - std::abs(angle - 45.0f) * 3.0f - std::abs(height - 150.0f) * 1.5f + (sign > 0.0f ? 0.5f : 0.0f);
+					if (score > best)
+					{
+						best = score;
+						result.eye = eye;
+						result.aim = aim;
+						result.valid = true;
+					}
+				}
+	return result;
+}
+
+const std::vector<ObjectID>& BabyDollApplication::CrawlLids(int index)
+{
+	if (const auto found = crawlLids.find(index); found != crawlLids.end()) { return found->second; }
+	auto& lids = crawlLids[index];
+	if (index < 0 || index >= static_cast<int>(traversal->links.size())) { return lids; }
+	const TraversalLink& link = traversal->links[index];
+	Vector3 travel = link.end - link.start;
+	travel.y = 0.0f;
+	const float length = travel.Length();
+	if (link.kind != TraversalKind::Crawl || length < 1.0f) { return lids; }
+	travel = travel / length;
+	const Vector3 side{ travel.z, 0.0f, -travel.x };
+	const Vector3 middle = (link.start + link.end) * 0.5f;
+	for (const auto& object : world->GetGameObjects())
+	{
+		const auto* mesh = object->GetComponent<StaticMeshComponent>();
+		const auto* transform = object->GetComponent<TransformComponent>();
+		if (!mesh || !transform || !mesh->GetStaticMesh() || !object->GetChildren().empty() || !object->IsActiveInHierarchy()) { continue; }
+		const Matrix4x4 matrix = transform->GetWorldMatrix();
+		if (PrototypeMath::Distance(matrix.TransformPoint({}), middle) > 800.0f) { continue; }
+		Vector3 low{ 1e9f, 1e9f, 1e9f }, high{ -1e9f, -1e9f, -1e9f };
+		float along0 = 1e9f, along1 = -1e9f, across0 = 1e9f, across1 = -1e9f;
+		for (const auto& vertex : mesh->GetStaticMesh()->vertices)
+		{
+			const Vector3 p = matrix.TransformPoint(vertex.position);
+			low = { (std::min)(low.x, p.x), (std::min)(low.y, p.y), (std::min)(low.z, p.z) };
+			high = { (std::max)(high.x, p.x), (std::max)(high.y, p.y), (std::max)(high.z, p.z) };
+			const Vector3 flat{ p.x - link.start.x, 0.0f, p.z - link.start.z };
+			along0 = (std::min)(along0, flat.Dot(travel)); along1 = (std::max)(along1, flat.Dot(travel));
+			across0 = (std::min)(across0, flat.Dot(side)); across1 = (std::max)(across1, flat.Dot(side));
+		}
+		// Above the crawling doll's back, under the room's ceiling, small, and
+		// covering a real stretch of the passage (a cabinet's top edge is not a lid).
+		const float floor = (std::min)(link.start.y, link.end.y);
+		const float covered = (std::min)(along1, length + 20.0f) - (std::max)(along0, -20.0f);
+		if (low.y - floor >= 30.0f && high.y - floor <= 260.0f && high.x - low.x <= 600.0f && high.z - low.z <= 600.0f &&
+			covered >= 80.0f && across0 < 60.0f && across1 > -60.0f)
+		{
+			lids.push_back(object->GetObjectID());
+		}
+	}
+	return lids;
+}
+
+void BabyDollApplication::SetCrawlCutaway(int index)
+{
+	if (index == crawlCutawayLink) { return; }
+	const auto apply = [&](int link, bool hidden)
+	{
+		if (link < 0) { return; }
+		for (const ObjectID& id : CrawlLids(link))
+			if (GameObject* object = world->FindGameObject(id))
+			{
+				object->SetActive(!hidden);
+				// The camera-blocking mark may sit on the mesh or on the node above it.
+				for (const GameObject* owner = object; owner; owner = owner->GetParent())
+				{
+					const std::string key = "ceiling:" + owner->GetObjectID().ToString();
+					if (cameraCeiling.Has(key)) { cameraCeiling.SetEnabled(key, !hidden); break; }
+				}
+			}
+	};
+	apply(crawlCutawayLink, false);
+	crawlCutawayLink = index;
+	apply(crawlCutawayLink, true);
+}
+
 void BabyDollApplication::Present(float deltaTime)
 {
 	// v5 4.14 start screen: the camera faces the seated doll; the menu sits on
@@ -1563,8 +1684,9 @@ void BabyDollApplication::Present(float deltaTime)
 		}
 		const Vector3 source = lamp->GetGameObject()->GetComponent<TransformComponent>()->GetWorldTransform().position;
 		const bool audible = !paused && !inspect && captured && progress.stage != EscapeStage::Cleared;
-		const float gain = CalculateLampNoiseGain(lamp->GetOutputIntensity(), lamp->GetBaseIntensity(), source, playerPosition, audible);
-		audio.UpdateLampNoise(index, source, gain);
+		const float gain = CalculateLampNoiseGain(lamp->GetOutputIntensity(), lamp->GetBaseIntensity(), source, playerPosition, audible,
+			lamp->GetNoiseVolume(), lamp->GetNoiseMinDistance(), lamp->GetNoiseMaxDistance());
+		audio.UpdateLampNoise(index, source, gain, lamp->GetNoiseWav(), lamp->GetNoiseMinDistance(), lamp->GetNoiseMaxDistance());
 	}
 	playerObject->GetComponent<TransformComponent>()->SetPosition(playerPosition);
 	const float playerYaw = player->GetMode()==PlayerMode::Ladder ? player->GetYaw() : PrototypeMath::ApproachAngle(previousPlayerYaw, player->GetYaw(), interpolation);
@@ -1645,7 +1767,7 @@ void BabyDollApplication::Present(float deltaTime)
 	{
 		// 0 배율의 역행렬이 렌더 경로로 전달되지 않게 보이지 않을 정도의 최소 반경을 쓴다.
 		// v5 8.2: 적이 듣는 반경 = max(발소리, 심장 소리), 심박 150에서 1500cm.
-		// 화면에는 SoundRingAppearanceComponent.maxRadius(기본 600cm)까지만 그린다. 매 프레임 읽어 Play 중 수정도 반영한다.
+		// 화면에는 SoundRingAppearanceComponent.maxRadius(기본 400cm)까지만 그린다. 매 프레임 읽어 Play 중 수정도 반영한다.
 		const auto* ringAppearance = soundRing->GetComponent<SoundRingAppearanceComponent>();
 		const float shownRadius = (std::min)(soundRadius, ringAppearance ? ringAppearance->maxRadius : SoundRingAppearanceComponent::DefaultMaxRadius);
 		const float radius = (std::max)(0.001f, inspect ? 0.0f : shownRadius / 100.0f);
@@ -1685,6 +1807,84 @@ void BabyDollApplication::Present(float deltaTime)
 	{
 		orbit->Present(*camera, target, std::clamp(player->GetSpeed() / config.maxSpeed, 0.0f, 1.0f), deltaTime, config, space, inspect);
 		auto shot = !inspect ? traversal->GetCameraShot(playerPosition) : std::nullopt;
+		// Leaving a crawl passage the camera behind the doll is on the wrong side of
+		// the wall it crawls through. Near the far mouth cut to a shot from the room
+		// it opens into; after standing up keep it until the orbit camera has room
+		// behind the doll, then blend back.
+		if (const TraversalLink* crawl = traversal->IsActive() ? traversal->GetLink() : nullptr; !inspect && crawl && crawl->kind == TraversalKind::Crawl && crawl->cameraAlongPassage && !crawl->authoredFixedCamera)
+		{
+			if (crawlExit.link != traversal->GetActiveIndex() || crawlExit.reverse != traversal->IsReverse())
+			{
+				crawlExit = ChooseCrawlExitShot(traversal->GetActiveIndex(), traversal->IsReverse());
+			}
+			SetCrawlCutaway(traversal->GetActiveIndex());
+			crawlExit.hold = 0.0f;
+			crawlExit.last = playerPosition;
+			if (crawlExit.valid && !crawlExit.cut)
+			{
+				// Cut once the exit shot sees the doll (it is under or past the wall it
+				// crawls through), or near the far mouth in any case. No cutting back.
+				const Vector3 mouth = traversal->IsReverse() ? crawl->start : crawl->end;
+				const float length = PrototypeMath::Distance(crawl->start, crawl->end);
+				const float remaining = (mouth - playerPosition).Dot(crawlExit.travel);
+				const Vector3 body = playerPosition + Vector3{ 0.0f, 30.0f, 0.0f };
+				Vector3 look = body - crawlExit.eye;
+				const float distance = look.Length();
+				bool seen = distance > 1.0f;
+				if (seen)
+				{
+					look = look / distance;
+					float available = space.CameraDistance(crawlExit.eye, look, distance, 0.0f);
+					available = cameraCeiling.Clip(crawlExit.eye, look, available, 0.0f);
+					seen = available >= distance - 10.0f;
+				}
+				crawlExit.cut = remaining <= 70.0f || (seen && remaining <= 0.75f * length);
+			}
+			if (crawlExit.valid && crawlExit.cut)
+			{
+				shot = TraversalCameraShot{ crawlExit.eye, crawlExit.aim, shot ? shot->fov : 65.0f, 0.0f };
+			}
+		}
+		else if (!inspect && crawlExit.valid && crawlExit.hold >= 0.0f && mode == PlayerMode::Moving && !traversal->IsActive() &&
+			PrototypeMath::Distance(playerPosition, crawlExit.last) < 80.0f) // a jump is a teleport (checkpoint, respawn)
+		{
+			crawlExit.last = playerPosition;
+			if (!crawlExit.snapped)
+			{
+				crawlExit.snapped = true;
+				crawlExit.yaw = std::atan2(crawlExit.travel.x, crawlExit.travel.z) * 57.2957795f;
+				orbit->SnapYaw(crawlExit.yaw);
+				crawlExit.pitch = orbit->GetPitch();
+				crawlExit.stood = playerPosition;
+			}
+			crawlExit.hold += paused ? 0.0f : deltaTime;
+			const Vector3 from = playerPosition + Vector3{ 0.0f, config.cameraAimHeight, 0.0f };
+			const float pitch = 12.0f * 0.01745329252f;
+			const Vector3 back = crawlExit.travel * -std::cos(pitch) + Vector3{ 0.0f, std::sin(pitch), 0.0f };
+			const float need = config.cameraDistance * 0.55f;
+			float room = space.CameraDistance(from, back, need, 18.0f);
+			room = cameraCeiling.Clip(from, back, room, 18.0f);
+			// Any look input gives the view back: aiming (and so choosing what to use)
+			// goes by the camera.
+			const bool looked = std::abs(std::remainder(orbit->GetYaw() - crawlExit.yaw, 360.0f)) > 3.0f ||
+				std::abs(orbit->GetPitch() - crawlExit.pitch) > 3.0f;
+			// Hold while there is no room for the orbit camera, but give the view back
+			// once the player walks off or turns the view, and after 2.5 s at most.
+			const bool walked = PrototypeMath::Distance(playerPosition, crawlExit.stood) > 40.0f;
+			if (!looked && !walked && crawlExit.hold < 2.5f && (crawlExit.hold < 0.6f || room < need - 1.0f))
+			{
+				shot = TraversalCameraShot{ crawlExit.eye, playerPosition + Vector3{ 0.0f, 70.0f, 0.0f }, 65.0f, 0.0f };
+			}
+			else
+			{
+				crawlExit = {};
+			}
+		}
+		else if (!traversal->IsActive())
+		{
+			crawlExit = {};
+		}
+		if (!traversal->IsActive()) { SetCrawlCutaway(-1); }
 		// Hiding: blend to a shot from outside the hiding place, behind the player
 		// on the view side (the side they entered), framed from the hips up.
 		bool hidingShot = false;
@@ -2082,6 +2282,7 @@ void BabyDollApplication::UpdateAuthoredSoundLoops(bool live)
 		const auto* row = object ? object->GetComponent<ObjectSoundEventComponent>() : nullptr;
 		if (!row || !owner) { continue; }
 		const bool on = live && row->enabled && (row->condition.empty() || ScenarioCondition(row->condition));
-		audio.UpdateLoop(row->sfxID, object->GetComponent<TransformComponent>()->GetWorldTransform().position, on);
+		audio.UpdateLoop(row->sfxID, object->GetComponent<TransformComponent>()->GetWorldTransform().position, on,
+			row->volume, row->wav, object->GetObjectID().ToString());
 	}
 }

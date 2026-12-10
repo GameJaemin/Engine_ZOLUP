@@ -1,6 +1,9 @@
 #pragma once
 #include "GameplaySpace.h"
 #include "ScenarioPerformance.h"
+#include "Core/Log.h"
+#include <chrono>
+#include <cstdio>
 #include <bit>
 #include <cstdint>
 #include <functional>
@@ -47,6 +50,12 @@ struct Graph {
   std::vector<std::vector<int>> cells, edges;
   std::vector<bool> edgesReady;
   std::unordered_map<std::uint64_t, std::vector<int>> routes;
+  // Areas cut off by the current doors: a search that runs out of nodes has
+  // visited everything reachable from its start, so those nodes form a closed
+  // region; a later route from it to a node outside it fails at once instead of
+  // scanning the whole floor again (an objective behind a locked door).
+  std::vector<int> region;
+  int regions = 0;
 };
 inline std::uint64_t Key(const GameplaySpace &s, float radius, float height) {
   std::uint64_t h = 1469598103934665603ull;
@@ -107,6 +116,7 @@ inline Graph &Get(const GameplaySpace &space, float radius, float height) {
       return *cache.back();
     }
   ScenarioPerformance::Scope build("GridBuild");
+  const auto buildStart = std::chrono::steady_clock::now();
   auto g = std::make_unique<Graph>();
   g->key = key;
   g->permanent = space;
@@ -140,17 +150,20 @@ inline Graph &Get(const GameplaySpace &space, float radius, float height) {
             std::all_of(g->nodes.begin(), g->nodes.end(), [&](Vector3 p) {
               return std::abs(p.y - g->nodes.front().y) < .01f;
             });
-  if (g->flat) {
-    g->floor = g->nodes.front().y;
+  // Obstacle bins (1 m, grown by the agent and two cells): a link sweep only
+  // tests the obstacles of its own bin. Flat graphs also drop obstacles above
+  // or below their single floor; layered graphs keep every height.
+  {
+    if (g->flat)
+      g->floor = g->nodes.front().y;
     g->binWidth = int(space.halfWidth * 2 / 100) + 1;
     g->binDepth = int(space.halfDepth * 2 / 100) + 1;
     g->obstacleBins.resize(g->binWidth * g->binDepth);
     const float expansion = radius + 2 * cell;
     for (std::size_t n = 0; n < g->permanent.obstacles.size(); ++n) {
       const auto &o = g->permanent.obstacles[n];
-      if (!o.enabled || o.groundOnly ||
-          (o.passHeight > 0 && height <= o.passHeight) ||
-          g->floor + height <= o.minimum.y || g->floor >= o.maximum.y)
+      if (!o.enabled || o.groundOnly || (o.passHeight > 0 && height <= o.passHeight) ||
+          (g->flat && (g->floor + height <= o.minimum.y || g->floor >= o.maximum.y)))
         continue;
       int x0 = std::clamp(
               int(std::floor((o.minimum.x - expansion + space.halfWidth) /
@@ -175,6 +188,57 @@ inline Graph &Get(const GameplaySpace &space, float radius, float height) {
   }
   g->edges.resize(g->nodes.size());
   g->edgesReady.resize(g->nodes.size(), false);
+  // Link every node now, while the grid is being built (at level load), not on
+  // the first search that reaches it: a first route across a fresh room used to
+  // test hundreds of thousands of sweeps inside one game frame.
+  {
+    GameplaySpace edgeSpace;
+    if (g->flat) {
+      edgeSpace.baseGroundEnabled = false;
+      edgeSpace.halfWidth = space.halfWidth;
+      edgeSpace.halfDepth = space.halfDepth;
+      edgeSpace.groundPatches = {{{-space.halfWidth, g->floor, -space.halfDepth},
+                                  {space.halfWidth, g->floor, space.halfDepth},
+                                  g->floor, g->floor, 0}};
+    } else {
+      edgeSpace = g->permanent;
+      edgeSpace.obstacles.clear();
+    }
+    int binX = -1, binZ = -1;
+    for (std::size_t current = 0; current < g->nodes.size(); ++current) {
+      const Vector3 at = g->nodes[current];
+      {
+        const int x = std::clamp(int((at.x + space.halfWidth) / 100), 0, g->binWidth - 1),
+                  z = std::clamp(int((at.z + space.halfDepth) / 100), 0, g->binDepth - 1);
+        if (x != binX || z != binZ) {
+          binX = x; binZ = z;
+          edgeSpace.obstacles.clear();
+          for (int n : g->obstacleBins[z * g->binWidth + x])
+            edgeSpace.obstacles.push_back(g->permanent.obstacles[n]);
+        }
+      }
+      const int cx = int(std::round((at.x + space.halfWidth) / cell)),
+                cz = int(std::round((at.z + space.halfDepth) / cell));
+      for (int dz = -1; dz <= 1; ++dz)
+        for (int dx = -1; dx <= 1; ++dx) {
+          if (cx + dx < 0 || cx + dx >= g->width || cz + dz < 0 || cz + dz >= g->depth)
+            continue;
+          for (int next : g->cells[(cz + dz) * g->width + cx + dx])
+            if (next != int(current) && std::abs(at.y - g->nodes[next].y) <= 65 &&
+                edgeSpace.CanTraverse(at, g->nodes[next], radius, height))
+              g->edges[current].push_back(next);
+        }
+      g->edgesReady[current] = true;
+    }
+  }
+  {
+    std::size_t links = 0;
+    for (const auto &e : g->edges) links += e.size();
+    char text[256];
+    std::snprintf(text, sizeof(text), "navigation grid r%.0f h%.0f: %zu nodes, %zu links, flat %d, %zu obstacles, %zu patches in %.0f ms", radius, height, g->nodes.size(), links, int(g->flat), g->permanent.obstacles.size(), g->permanent.groundPatches.size(),
+                  std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - buildStart).count());
+    Log::Write(LogLevel::Info, "Navigation", text);
+  }
   if (cache.size() >= 8)
     cache.erase(cache.begin());
   cache.push_back(std::move(g));
@@ -207,9 +271,11 @@ inline std::vector<Vector3> FindLayeredPath(const GameplaySpace &space,
     dynamicKey ^= o.enabled ? 1ull : 0ull;
     dynamicKey *= 1099511628211ull;
   }
-  if (g.dynamicKey != dynamicKey) {
+  if (g.dynamicKey != dynamicKey || g.region.size() != g.nodes.size()) {
     g.routes.clear();
     g.dynamicKey = dynamicKey;
+    g.region.assign(g.nodes.size(), -1);
+    g.regions = 0;
   }
   const auto &nodes = g.nodes;
   auto &cells = g.cells;
@@ -254,6 +320,8 @@ inline std::vector<Vector3> FindLayeredPath(const GameplaySpace &space,
   }
   if (first < 0 || last < 0)
     return {};
+  if (g.region[first] >= 0 && g.region[last] != g.region[first])
+    return {};
   const std::uint64_t query =
       (std::uint64_t(std::uint32_t(first)) << 32) | std::uint32_t(last);
   auto found = g.routes.find(query);
@@ -267,14 +335,38 @@ inline std::vector<Vector3> FindLayeredPath(const GameplaySpace &space,
         open;
     costs[first] = 0;
     open.push({0, first});
+    // Doors and breakables (dynamic obstacles) only matter on links near them:
+    // mark the 1 m bins they reach (plus the agent) and sweep only those links.
+    const int dynWidth = int(space.halfWidth * 2 / 100) + 1,
+              dynDepth = int(space.halfDepth * 2 / 100) + 1;
+    std::vector<char> dynamicBin(std::size_t(dynWidth) * dynDepth, 0);
+    for (const auto &o : dynamic.obstacles) {
+      if (!o.enabled || o.groundOnly)
+        continue;
+      const float grow = radius + 2 * cell + 100;
+      const int x0 = std::clamp(int(std::floor((o.minimum.x - grow + space.halfWidth) / 100)), 0, dynWidth - 1),
+                x1 = std::clamp(int(std::floor((o.maximum.x + grow + space.halfWidth) / 100)), 0, dynWidth - 1),
+                z0 = std::clamp(int(std::floor((o.minimum.z - grow + space.halfDepth) / 100)), 0, dynDepth - 1),
+                z1 = std::clamp(int(std::floor((o.maximum.z + grow + space.halfDepth) / 100)), 0, dynDepth - 1);
+      for (int z = z0; z <= z1; ++z)
+        for (int x = x0; x <= x1; ++x)
+          dynamicBin[std::size_t(z) * dynWidth + x] = 1;
+    }
+    const auto nearDynamic = [&](const Vector3 &at) {
+      const int x = std::clamp(int((at.x + space.halfWidth) / 100), 0, dynWidth - 1),
+                z = std::clamp(int((at.z + space.halfDepth) / 100), 0, dynDepth - 1);
+      return dynamicBin[std::size_t(z) * dynWidth + x] != 0;
+    };
     GameplaySpace edgeSpace;
     if (g.flat) {
       edgeSpace.baseGroundEnabled = false;
       edgeSpace.halfWidth = space.halfWidth;
       edgeSpace.halfDepth = space.halfDepth;
       edgeSpace.groundPatches = dynamic.groundPatches;
-    } else
+    } else {
       edgeSpace = g.permanent;
+      edgeSpace.obstacles.clear();
+    }
     while (!open.empty()) {
       const auto [priority, current] = open.top();
       open.pop();
@@ -285,7 +377,7 @@ inline std::vector<Vector3> FindLayeredPath(const GameplaySpace &space,
         continue;
       if (!g.edgesReady[current]) {
         g.edgesReady[current] = true;
-        if (g.flat) {
+        {
           edgeSpace.obstacles.clear();
           int x = std::clamp(int((nodes[current].x + space.halfWidth) / 100), 0,
                              g.binWidth - 1),
@@ -311,8 +403,10 @@ inline std::vector<Vector3> FindLayeredPath(const GameplaySpace &space,
                 g.edges[current].push_back(next);
           }
       }
+      const bool checkDynamic = nearDynamic(nodes[current]);
       for (int next : g.edges[current]) {
-        if (!dynamic.CanTraverse(nodes[current], nodes[next], radius, height))
+        if (checkDynamic &&
+            !dynamic.CanTraverse(nodes[current], nodes[next], radius, height))
           continue;
         const float cost =
             costs[current] + (nodes[current] - nodes[next]).Length();
@@ -322,6 +416,12 @@ inline std::vector<Vector3> FindLayeredPath(const GameplaySpace &space,
         parents[next] = current;
         open.push({cost + (nodes[next] - nodes[last]).Length(), next});
       }
+    }
+    if (first != last && parents[last] < 0) {
+      const int id = g.regions++;
+      for (std::size_t n = 0; n < nodes.size(); ++n)
+        if (costs[n] < (std::numeric_limits<float>::max)())
+          g.region[n] = id;
     }
     std::vector<int> route;
     if (first == last || parents[last] >= 0) {

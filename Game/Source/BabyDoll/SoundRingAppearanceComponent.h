@@ -13,8 +13,8 @@ public:
 	Vector3 color{ 0.10f, 0.65f, 0.72f };
 	float opacity = 0.3f;
 	// 화면에 그리는 링의 최대 반경(cm). 적이 듣는 실제 반경(v5 4.5, 8.2)은 바꾸지 않는다.
-	// 기획서에 표시 상한이 없어 기획 확인 전까지 600cm(6m)를 임시로 쓴다.
-	static constexpr float DefaultMaxRadius = 600.0f;
+	// 표시 상한은 4 m로 확정.
+	static constexpr float DefaultMaxRadius = 400.0f;
 	float maxRadius = DefaultMaxRadius;
 };
 

@@ -2,6 +2,8 @@
 #define NOMINMAX
 #endif
 #include "BabyDollApplication.h"
+#include "CardReaderComponent.h"
+#include "CameraCeilingComponent.h"
 #include "LureMotion.h"
 #include "PlayerUi.h"
 #include "Paths.h"
@@ -276,6 +278,9 @@ bool BabyDollApplication::InitializeScenario() {
       if (!navigation.groundPatches.empty())
         (void)LayerNavigation::Get(navigation, config.monsterRadius, 296);
     }
+  // The objective guide routes the player over the whole map with the same grid.
+  if (!space.groundPatches.empty())
+    (void)LayerNavigation::Get(space, config.playerRadius, config.playerHeight);
 
   if(genericContentMode){s.visible=monsterPlaced;s.scriptMonster=false;aiEnabled=monsterPlaced;brain->Reset(monsterStart);s.objective="주변을 살펴보세요";}
   else {aiEnabled = false;monsterPlaced = false;brain->Reset(MapHasChapter(1) ? s.Find("monster.1")->transform.position : monsterStart);s.visible = false;}
@@ -403,9 +408,11 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
       return true;
     }
     if (!s.Flag("card1") && !s.Flag("stairs.unlocked")) {
+      CardReaderComponent::Notify(i.designID, false);
       s.subtitle = "임시 직원 카드가 필요하다";
       return true;
     }
+    CardReaderComponent::Notify(i.designID, true);
     if (auto *door = ScenarioBinding("staff.door"); door && door->door) {
       if (!door->door->state.broken && !door->door->state.targetOpen) {
         door->door->SetState(false, true, door->door->state.opening);
@@ -436,9 +443,11 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
       return true;
     }
     if (!s.Flag("card1")) {
+      CardReaderComponent::Notify(i.designID, false);
       s.subtitle = "임시 직원 카드가 필요하다";
       return true;
     }
+    CardReaderComponent::Notify(i.designID, true);
     s.flags["card1"] = false;
     s.flags["stairs.unlocked"] = true;
     // The card unlock is this keycard door's first unlock (v5 5.1.3).
@@ -1099,7 +1108,13 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         space, config.floorHeights[config.FloorAt(brain->GetPosition().y)],
         config.monsterRadius);
     const Vector3 from = brain->GetPosition();
-    snap.movement.Step(point(s.moveID), speed, dt, config, movementFloor);
+    // A scripted target can be a prop on furniture (the 1F radio sits on a
+    // console top). Stitch walks to the floor under it: on his own floor the
+    // goal takes his height, or 3D arrival would never be reached.
+    Vector3 goal = point(s.moveID);
+    if (config.FloorAt(goal.y) == config.FloorAt(from.y))
+      goal.y = from.y;
+    snap.movement.Step(goal, speed, dt, config, movementFloor);
     brain->Restore(snap);
     // The AI's door handling is off while a script drives Stitch, so a shut
     // door in his way would stop a scripted walk for good: the 1F entrance
@@ -1687,6 +1702,18 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
 void BabyDollApplication::CacheScenarioVisuals() {
   scenarioVisualCache.clear();
   cameraCeiling.Clear();
+  crawlLids.clear(); // a new level: new objects
+  crawlCutawayLink = -1;
+  // 맵 아트 천장(CameraCeilingComponent)은 항상 보이므로 처음부터 카메라를 막는다.
+  int ceilings = 0;
+  for (const auto &object : world->GetGameObjects())
+    if (const auto *mark = object->GetComponent<CameraCeilingComponent>(); mark && mark->blockCamera) {
+      cameraCeiling.Build("ceiling:" + object->GetObjectID().ToString(), *object);
+      ++ceilings;
+    }
+  if (ceilings)
+    Log::Write(LogLevel::Info, "Camera", std::to_string(ceilings) + " camera ceilings (" +
+                                             std::to_string(cameraCeiling.TriangleCount()) + " triangles)");
   for (const auto &item : contentScene->document.items) {
     auto found = contentScene->runtimeRoots.find(item.id);
     if (found == contentScene->runtimeRoots.end())

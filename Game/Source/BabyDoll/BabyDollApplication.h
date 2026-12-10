@@ -121,6 +121,7 @@ class BabyDollApplication final : public IApplication
 	friend struct TriggerAuthoringTests;
 	friend struct HidingAuthoringTests;
 	friend struct ContentAuthoringTests;
+	friend struct AudioAuthoringTests;
 	friend struct WidgetCaptureTests;
 	friend struct V5ItemTests;
 	friend class GameStartApplication;
@@ -331,6 +332,20 @@ private:
  std::map<std::string,ScenarioVisualEntry> scenarioVisualCache;
  /** 카메라 팔이 뚫지 않도록 모은 천장(playCeiling) 삼각형. orbit이 참조한다. */
  CameraCeiling cameraCeiling;
+ /** Crawl exit shot: a camera in the room the passage opens into, looking at
+  * its far mouth, so the player sees the doll come out (behind it the wall it
+  * crawls through leaves no room). Chosen once per crawl; held after standing
+  * up until the orbit camera has room behind the doll or the player turns the view. */
+ struct CrawlExitShot { int link = -1; bool reverse = false, valid = false, cut = false, snapped = false; Vector3 eye, aim, travel, last, stood; float hold = -1.0f, yaw = 0.0f, pitch = 0.0f; };
+ CrawlExitShot crawlExit;
+ CrawlExitShot ChooseCrawlExitShot(int link, bool reverse) const;
+ /** Crawl cutaway: an enclosed duct's own lid (art above the doll's back along
+  * the passage) is hidden while crawling, and stops blocking the camera, so the
+  * camera stays above and looks down into the duct instead of squeezing in. */
+ std::map<int, std::vector<ObjectID>> crawlLids; // per passage, found on first use
+ int crawlCutawayLink = -1;
+ const std::vector<ObjectID>& CrawlLids(int link);
+ void SetCrawlCutaway(int link);
  void CacheScenarioVisuals();
  void ReleaseScenarioUi();
  void DrawScenarioMenu();

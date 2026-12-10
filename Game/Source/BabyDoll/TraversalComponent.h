@@ -67,6 +67,9 @@ public:
 	bool UsesFixedCamera() const { return active >= 0 && (links[active].authoredFixedCamera || links[active].kind == TraversalKind::Crawl || (links[active].kind == TraversalKind::Ladder && reverse)); }
 	std::optional<TraversalCameraShot> GetCameraShot(const Vector3& playerPosition) const;
 	const TraversalLink* GetLink() const { return active >= 0 ? &links[active] : nullptr; }
+	int GetActiveIndex() const { return active; }
+	/** The active traversal runs from its end mouth toward its start. */
+	bool IsReverse() const { return reverse; }
 	float GetStamina() const { return stamina; }
 	float GetSpeed() const { return speed; }
 	bool MadeMistake() const { return mistake; }

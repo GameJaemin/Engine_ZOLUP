@@ -7,6 +7,8 @@
 #include "ObjectID.h"
 #include <array>
 #include <memory>
+#include <string>
+#include <utility>
 #include <vector>
 
 class Material;
@@ -68,7 +70,18 @@ public:
 	bool SetMode(int value);
 	ProximityLightMode GetModeEnum() const { return mode; }
 	bool GetSwitchArt() const { return switchArt; }
+	/** 꺼 두면 스티치가 가까이 와도 그대로다(아트가 맞춘 조명 유지). 시나리오 소등(lightsout/darken)은 그대로 받는다. */
+	bool GetReactToStitch() const { return reactToStitch; }
+	void SetReactToStitch(bool value) { reactToStitch = value; }
 	void SetSwitchArt(bool value) { switchArt = value; }
+	const std::string& GetNoiseWav() const { return noiseWav; }
+	void SetNoiseWav(std::string value) { noiseWav = std::move(value); }
+	float GetNoiseVolume() const { return noiseVolume; }
+	bool SetNoiseVolume(float value);
+	float GetNoiseMinDistance() const { return noiseMinDistanceCm; }
+	bool SetNoiseMinDistance(float value);
+	float GetNoiseMaxDistance() const { return noiseMaxDistanceCm; }
+	bool SetNoiseMaxDistance(float value);
 	const std::shared_ptr<const Material>& GetOffMaterial() const { return offMaterial; }
 	void SetOffMaterial(std::shared_ptr<const Material> value) { offMaterial = std::move(value); }
 	/** Play 시작 때 정한 이 조명의 방 번호. -1이면 방 밖이라 Room 모드에서도 반경으로 판단한다. */
@@ -88,6 +101,12 @@ private:
 	int appliedVisualLevel = -1;
 	ProximityLightMode mode = ProximityLightMode::Radius;
 	bool switchArt = true;
+	bool reactToStitch = true;
+	// Empty WAV uses the shared lamp noise. Defaults preserve existing maps.
+	std::string noiseWav;
+	float noiseVolume = 0.22f;
+	float noiseMinDistanceCm = 200.0f;
+	float noiseMaxDistanceCm = 1400.0f;
 	std::shared_ptr<const Material> offMaterial;
 	int room = -1;
 	float darkRadius = 1500.0f;

@@ -218,7 +218,7 @@ void BabyDollAudio::Step(float deltaTime, const BabyDollAudioFrame& frame)
 		if (request.remaining <= 0.0f) { ready.push_back(request); }
 	}
 	std::erase_if(pending, [](const BabyDollPendingSound& request) { return request.remaining <= 0.0f; });
-	for (const BabyDollPendingSound& request : ready) { StartCue(request.cueID, request.position, request.volumeScale, request.wav, true); }
+	for (const BabyDollPendingSound& request : ready) { StartCue(request.cueID, request.position, request.volumeScale, request.wav, true, request.loopSource); }
 
 	if (!initializedPosition)
 	{
@@ -303,23 +303,24 @@ void BabyDollAudio::Step(float deltaTime, const BabyDollAudioFrame& frame)
 	previousMonsterState = frame.monsterEnabled ? frame.monsterState : StitchState::Patrol;
 }
 
-bool BabyDollAudio::StartCue(std::string_view cueID, const Vector3& position, float volumeScale, std::string_view wav, bool fromQueue)
+bool BabyDollAudio::StartCue(std::string_view cueID, const Vector3& position, float volumeScale, std::string_view wav, bool fromQueue, std::string_view loopSource)
 {
 	if (!audioSystem || !std::isfinite(volumeScale) || volumeScale <= 0.0f) { return false; }
 	const auto found = cues.find(std::string(cueID));
 	if (found == cues.end()) { return false; }
 	BabyDollSoundCue& cue = found->second;
-	if (!fromQueue && cue.cooldownRemaining > 0.0f) { return false; }
+	if (!loopSource.empty() && !cue.looping) { return false; }
+	if (!fromQueue && loopSource.empty() && cue.cooldownRemaining > 0.0f) { return false; }
 	if (!fromQueue && cue.delaySeconds > 0.0f)
 	{
-		if (pending.size() >= 16 || std::any_of(pending.begin(), pending.end(), [cueID](const BabyDollPendingSound& request) { return request.cueID == cueID; })) { return false; }
-		pending.push_back({std::string(cueID), position, volumeScale, cue.delaySeconds, std::string(wav)});
-		cue.cooldownRemaining = cue.cooldownSeconds;
+		if (pending.size() >= 16 || std::any_of(pending.begin(), pending.end(), [cueID, loopSource](const BabyDollPendingSound& request) { return request.loopSource == loopSource && (!loopSource.empty() || request.cueID == cueID); })) { return false; }
+		pending.push_back({std::string(cueID), position, volumeScale, cue.delaySeconds, std::string(wav), std::string(loopSource)});
+		if (loopSource.empty()) { cue.cooldownRemaining = cue.cooldownSeconds; }
 		return true;
 	}
 	std::erase_if(playing, [this](const BabyDollSoundVoice& voice) { return !audioSystem->IsSoundPlaying(voice.id); });
-	const std::size_t instances = std::count_if(playing.begin(), playing.end(), [cueID](const BabyDollSoundVoice& voice) { return voice.cueID == cueID && !voice.retiring; });
-	if (instances >= static_cast<std::size_t>(cue.maxInstances)) { return false; }
+	const std::size_t instances = std::count_if(playing.begin(), playing.end(), [cueID, loopSource](const BabyDollSoundVoice& voice) { return !voice.retiring && voice.loopSource == loopSource && (!loopSource.empty() || voice.cueID == cueID); });
+	if (instances >= (loopSource.empty() ? static_cast<std::size_t>(cue.maxInstances) : 1)) { return false; }
 	if (playing.size() >= 12)
 	{
 		const auto lowest = std::min_element(playing.begin(), playing.end(), [](const BabyDollSoundVoice& left, const BabyDollSoundVoice& right) { return (left.looping ? 100 : left.priority) < (right.looping ? 100 : right.priority); });
@@ -338,7 +339,10 @@ bool BabyDollAudio::StartCue(std::string_view cueID, const Vector3& position, fl
 	voice.bus = cue.bus;
 	voice.priority = cue.priority;
 	voice.looping = cue.looping;
-	voice.baseVolume = std::clamp(volume(random) * volumeScale, 0.0f, 1.0f);
+	voice.loopSource = loopSource;
+	voice.wav = wav;
+	voice.cueVolume = volume(random);
+	voice.baseVolume = std::clamp(voice.cueVolume * volumeScale, 0.0f, 1.0f);
 	voice.requestedVolume = VoiceVolume(voice);
 	const bool muffled = !cue.muffledClips.empty() && (!currentFrame.sameFloor || currentFrame.occluded);
 	const auto clip = !wav.empty() ? AssetManager::Get().LoadAudioClip(wav) :
@@ -359,21 +363,21 @@ bool BabyDollAudio::StartCue(std::string_view cueID, const Vector3& position, fl
 		impactFocusTime = 0.35f;
 		mix = CalculateSoundscapeMix(currentFrame, 1.0f);
 	}
-	if (!fromQueue) { cue.cooldownRemaining = cue.cooldownSeconds; }
+	if (!fromQueue && loopSource.empty()) { cue.cooldownRemaining = cue.cooldownSeconds; }
 	cue.lastVariant = *index;
 	return true;
 }
 
 bool BabyDollAudio::IsCueActive(std::string_view cueID) const
 {
-	return std::any_of(playing.begin(), playing.end(), [this, cueID](const BabyDollSoundVoice& voice) { return voice.cueID == cueID && !voice.retiring && audioSystem->IsSoundPlaying(voice.id); });
+	return std::any_of(playing.begin(), playing.end(), [this, cueID](const BabyDollSoundVoice& voice) { return voice.loopSource.empty() && voice.cueID == cueID && !voice.retiring && audioSystem->IsSoundPlaying(voice.id); });
 }
 
 void BabyDollAudio::RetireCue(std::string_view cueID)
 {
 	for (BabyDollSoundVoice& voice : playing)
 	{
-		if (voice.cueID != cueID || voice.retiring) { continue; }
+		if (!voice.loopSource.empty() || voice.cueID != cueID || voice.retiring) { continue; }
 		voice.retiring = true;
 		voice.retireTime = 0.12f;
 		audioSystem->FadeSoundVolume(voice.id, 0.0f, 0.1f);
@@ -399,19 +403,34 @@ float BabyDollAudio::VoiceVolume(const BabyDollSoundVoice& voice) const
 }
 
 
-bool BabyDollAudio::UpdateLampNoise(std::size_t index, const Vector3& position, float gain)
+bool BabyDollAudio::UpdateLampNoise(std::size_t index, const Vector3& position, float gain, std::string_view wav, float minDistanceCm, float maxDistanceCm)
 {
 	if (!audioSystem || !lampNoise || index >= 256 || !std::isfinite(gain) || gain < 0.0f || gain > 1.0f) { return false; }
+	if (!std::isfinite(minDistanceCm) || !std::isfinite(maxDistanceCm) || minDistanceCm <= 0.0f || maxDistanceCm <= minDistanceCm) { return false; }
 	if(index>=lampVoices.size())lampVoices.resize(index+1);
 	LampNoiseVoice& voice = lampVoices[index];
-	if (voice.id && !audioSystem->IsSoundPlaying(*voice.id)) { voice = {}; }
+	if (voice.wav != wav || voice.minDistanceCm != minDistanceCm || voice.maxDistanceCm != maxDistanceCm)
+	{
+		if (voice.id) { audioSystem->StopSound(*voice.id); }
+		voice = {};
+		voice.wav = wav;
+		voice.minDistanceCm = minDistanceCm;
+		voice.maxDistanceCm = maxDistanceCm;
+		voice.clip = wav.empty() ? lampNoise : AssetManager::Get().LoadAudioClip(wav);
+		if (voice.clip && voice.clip->GetChannelCount() != 1) { voice.clip.reset(); }
+	}
+	if (!voice.clip) { return false; }
+	if (voice.id && !audioSystem->IsSoundPlaying(*voice.id)) { voice.id.reset(); }
 	if (!voice.id)
 	{
 		// 들릴 일이 없는 동안(타이틀, 일시정지, 다른 층)은 만들지 않는다. 이때는 매 프레임 StopAll이 정리하므로
 		// 만들면 모든 램프 루프를 프레임마다 새로 만들고 지우게 된다. 처음 들릴 때 0에서 페이드 인으로 시작한다.
 		if (gain <= 0.0f) { return true; }
 		// 한 번 시작한 루프는 가청 범위 밖에서도 무음으로 진행해 거리 경계에서 처음부터 재생하지 않는다.
-		voice.id = audioSystem->PlaySoundAtLocation(lampNoise, position, { .volume = 0.0f, .isLooping = true, .pitch = 0.98f + static_cast<float>(index) * 0.004f, .group = soundGroup }, { .minDistanceCm = LampNoiseNearDistanceCm, .maxDistanceCm = LampNoiseAttenuationDistanceCm });
+		// Keep the original secondary attenuation curve; the authored maximum is
+		// where CalculateLampNoiseGain reaches silence, before this tail ends.
+		const float attenuationMax = maxDistanceCm + (maxDistanceCm - minDistanceCm) * 0.5f;
+		voice.id = audioSystem->PlaySoundAtLocation(voice.clip, position, { .volume = 0.0f, .isLooping = true, .pitch = 0.98f + static_cast<float>(index) * 0.004f, .group = soundGroup }, { .minDistanceCm = minDistanceCm, .maxDistanceCm = attenuationMax });
 		if (!voice.id) { return false; }
 		voice.gain = -1.0f;
 	}
@@ -424,8 +443,35 @@ bool BabyDollAudio::UpdateLampNoise(std::size_t index, const Vector3& position, 
 	return true;
 }
 
-void BabyDollAudio::UpdateLoop(std::string_view cueID, const Vector3& position, bool enabled)
+void BabyDollAudio::UpdateLoop(std::string_view cueID, const Vector3& position, bool enabled, float volumeScale, std::string_view wav, std::string_view source)
 {
-	if (enabled) { if (!IsCueActive(cueID)) { Play(cueID, position); } }
-	else { RetireCue(cueID); }
+	if (!audioSystem) { return; }
+	const auto matches = [cueID, source](const auto& voice) {
+		return voice.loopSource == source && (!source.empty() || voice.cueID == cueID);
+	};
+	const bool on = enabled && std::isfinite(volumeScale) && volumeScale > 0.0f;
+	std::erase_if(pending, [&](const BabyDollPendingSound& request) {
+		return matches(request) && (!on || request.cueID != cueID || request.wav != wav);
+	});
+	for (auto& request : pending)
+	{
+		if (matches(request)) { request.volumeScale = volumeScale; request.position = position; }
+	}
+	bool active = false;
+	for (auto& voice : playing)
+	{
+		if (!matches(voice) || voice.retiring || !audioSystem->IsSoundPlaying(voice.id)) { continue; }
+		if (!on || voice.cueID != cueID || voice.wav != wav)
+		{
+			voice.retiring = true;
+			voice.retireTime = 0.12f;
+			audioSystem->FadeSoundVolume(voice.id, 0.0f, 0.1f);
+			continue;
+		}
+		active = true;
+		voice.baseVolume = std::clamp(voice.cueVolume * volumeScale, 0.0f, 1.0f);
+		audioSystem->SetSoundLocation(voice.id, position + Vector3{0.0f, voice.heightCm, 0.0f});
+	}
+	if (on && !active) { StartCue(cueID, position, volumeScale, wav, false, source); }
+	UpdateMix();
 }
