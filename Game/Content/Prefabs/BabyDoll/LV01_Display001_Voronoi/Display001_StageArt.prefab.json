@@ -1,0 +1,210 @@
+{
+  "rootObject": "20b71e77-5b45-5b38-b073-f31d16b6796b",
+  "objects": [
+    {
+      "id": "20b71e77-5b45-5b38-b073-f31d16b6796b",
+      "name": "Display001 Stage Art",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      ],
+      "children": [
+        "a22830f9-3c3b-5163-a624-7266fe34cb75",
+        "9e0fcdb7-42af-5c8d-b3f5-ffa5483de8be",
+        "0bcf8db7-9a94-5c27-a505-7fd60b2d1507"
+      ]
+    },
+    {
+      "id": "a22830f9-3c3b-5163-a624-7266fe34cb75",
+      "name": "Display001 Normal",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      ],
+      "children": [
+        "be10de7a-154b-5ae1-8690-660f4e583c3b"
+      ]
+    },
+    {
+      "id": "be10de7a-154b-5ae1-8690-660f4e583c3b",
+      "name": "Display001 Normal visual",
+      "prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Normal.gltf",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "9e0fcdb7-42af-5c8d-b3f5-ffa5483de8be",
+      "name": "Display001 Damaged",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "HideTableStageComponent",
+          "fields": {
+            "stage": 0
+          }
+        }
+      ],
+      "children": [
+        "ea563e55-08ac-555f-9893-480391577d51"
+      ],
+      "active": false
+    },
+    {
+      "id": "ea563e55-08ac-555f-9893-480391577d51",
+      "name": "Display001 Damaged visual",
+      "prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Damaged.gltf",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "0bcf8db7-9a94-5c27-a505-7fd60b2d1507",
+      "name": "Display001 Fragments",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "HideTableStageComponent",
+          "fields": {
+            "stage": 1
+          }
+        }
+      ],
+      "children": [
+        "9ed60fea-a9c4-595b-a00d-6520f8fd627f"
+      ],
+      "active": false
+    },
+    {
+      "id": "9ed60fea-a9c4-595b-a00d-6520f8fd627f",
+      "name": "Display001 Fragments visual",
+      "prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Break.gltf",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ]
+}

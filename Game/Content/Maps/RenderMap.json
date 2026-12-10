@@ -1645,15 +1645,18 @@
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"removedObjects": [{
+					"target": "6e760b48-6234-9b21-c593-2ea958422ecc",
+					"targetName": "BD12 | Hide table A (LV01_09) | fitted Display001"
+				}, {
 					"target": "7caefca4-ded5-f2dd-d49c-993949110229",
 					"targetName": "BD12 | SM_CollapsedFurnitureSet"
 				}]
 		}, {
 			"id": "6343ed1b-3cbf-5f32-b899-4d5fcc287e4e",
 			"name": "LV01 12-10 | Windup_Duck",
-			"prefab": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Windup_Duck.gltf",
+			"prefab": "Game/Content/Prefabs/BabyDoll/LV01_Display001_Voronoi/Windup_Duck_Selectable_R2.prefab.json",
 			"transform": {
-				"position": [32.0, -86.0, 108.00001],
+				"position": [-481.32245, -17.800003, 4680.0],
 				"rotation": [0.0, 1.0, 0.0, 0.0],
 				"scale": [1.0, 1.0, 1.0]
 			}
@@ -1663,6 +1666,24 @@
 			"prefab": "Game/Content/BabyDoll/LV01_CollapsedFurniture_Solid_20261210/SM_CollapsedFurnitureSet_Solid.gltf",
 			"transform": {
 				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "597772a0-bdb0-5527-af0a-2b8b88c949d0",
+			"name": "LV01 Gallery | Display001 Voronoi stages",
+			"prefab": "Game/Content/Prefabs/BabyDoll/LV01_Display001_Voronoi/Display001_StageArt.prefab.json",
+			"transform": {
+				"position": [-2222.3225, -86.0, 3034.6204],
+				"rotation": [0.0, 0.7071069, 0.0, 0.70710665],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "8ba98a07-18b0-5a94-af66-56e5596daf52",
+			"name": "LV01 Gallery | Glass shard tile",
+			"prefab": "Game/Content/BabyDoll/LV01_GlassShards_Only_20261210/SM_GlassShards_Only.gltf",
+			"transform": {
+				"position": [-2139.3228, -85.7, 3081.62],
 				"rotation": [0.0, 1.0, 0.0, 0.0],
 				"scale": [1.0, 1.0, 1.0]
 			}
