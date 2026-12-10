@@ -243,7 +243,48 @@
 				"position": [32.0, -86.0, 108.00001],
 				"rotation": [0.0, 1.0, 0.0, 0.0],
 				"scale": [1.0, 1.0, 1.0]
-			}
+			},
+			"overrides": [{
+					"target": "a91d0da9-e3aa-618d-93b2-df6cf41bc3fc",
+					"targetName": "Staff corridor | closed door.001",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.0, 2.1650314, 1.0]
+				}],
+			"removedObjects": [{
+					"target": "8c4e563a-f97d-47fd-a856-9cd690872479",
+					"targetName": "Crossbar.001"
+				}, {
+					"target": "8ea67849-47e7-e227-06e0-1fabdd1d29ee",
+					"targetName": "Frame.001"
+				}, {
+					"target": "a419a788-dc8a-6202-13d5-d15bae0b43f2",
+					"targetName": "Hall | west staff corridor wall | header.001"
+				}, {
+					"target": "23d7cfb9-cbc2-4539-6d9d-38f403b1170d",
+					"targetName": "Panel_Board.001"
+				}, {
+					"target": "d0989414-09d9-04a3-ecaa-8abab0139317",
+					"targetName": "Post_L.001"
+				}, {
+					"target": "da327cec-e7a9-029a-9695-0034394217eb",
+					"targetName": "Post_R.001"
+				}, {
+					"target": "61185956-6b9e-b12f-edc5-b846215f09fc",
+					"targetName": "Radio antenna.001"
+				}, {
+					"target": "86212873-b22f-ef26-d4bc-6876341e404f",
+					"targetName": "Radio cabinet (crackling).001"
+				}, {
+					"target": "21f34eda-17cc-1b90-d767-b4a9ae6188d7",
+					"targetName": "Radio dial 0.001"
+				}, {
+					"target": "7d9473af-f476-e829-f8cd-a407c3e37fa2",
+					"targetName": "Radio dial 1.001"
+				}, {
+					"target": "20801cb1-2695-aa18-fc59-fe18baf708e6",
+					"targetName": "Radio speaker cloth.001"
+				}]
 		}, {
 			"id": "bf70c7a9-d06a-5e59-a6ab-72b02ddb240c",
 			"name": "LV01 Final | 04_West_Restroom",
@@ -252,7 +293,14 @@
 				"position": [32.0, -86.0, 108.00001],
 				"rotation": [0.0, 1.0, 0.0, 0.0],
 				"scale": [1.0, 1.0, 1.0]
-			}
+			},
+			"overrides": [{
+					"target": "687fb6bd-6503-5db2-9d8b-bda08cc7227f",
+					"targetName": "Restrooms | continuous ceiling.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1988.5298, 277.5, -1665.7504]
+				}]
 		}, {
 			"id": "00b5a01b-7a0c-513b-bf82-aa35ca8a5379",
 			"name": "LV01 Final | 05_East_Restroom",
@@ -270,7 +318,71 @@
 				"position": [32.0, -86.0, 108.00001],
 				"rotation": [0.0, 1.0, 0.0, 0.0],
 				"scale": [1.0, 1.0, 1.0]
-			}
+			},
+			"removedObjects": [{
+					"target": "df953eca-63cd-f690-10b7-5036f2f13e2e",
+					"targetName": "Barricade | cabinet on its side.001"
+				}, {
+					"target": "00ba5af7-fadb-0a17-fe5c-c5f254ae8d91",
+					"targetName": "Barricade | caution tape.001"
+				}, {
+					"target": "62c3c1b7-ecd4-a998-3bb5-72520fcf17a7",
+					"targetName": "Barricade | jammed chair (Fab).001"
+				}, {
+					"target": "4ffb31e2-6001-a552-14e1-84e1c4e5b62d",
+					"targetName": "Barricade | overturned display table.001"
+				}, {
+					"target": "b6e3d3ab-98ea-4620-4256-30a1c87ac084",
+					"targetName": "Barricade | plank 0.001"
+				}, {
+					"target": "012f3eaf-2539-a522-1369-8b2a077dd285",
+					"targetName": "Barricade | plank 1.001"
+				}, {
+					"target": "b1cd683d-e0b0-23d3-719b-caa5ba4c71d2",
+					"targetName": "Barricade | plank 2.001"
+				}, {
+					"target": "f0d584a9-1b40-0468-6382-c178f84118a4",
+					"targetName": "Display cabinet (asset shelf_001).001"
+				}, {
+					"target": "8aa298d4-ead5-215f-bcca-de6c1ab6a813",
+					"targetName": "Gallery bear | Hide table B (LV01_11) | miniature bear 1.001"
+				}, {
+					"target": "dbe479a0-1f6f-b051-cd97-ddd64a313c5b",
+					"targetName": "Gallery bear | Hide table B (LV01_11) | miniature bear 2.001"
+				}, {
+					"target": "b400118c-11d5-013a-546b-06d6da6a07ba",
+					"targetName": "Gallery bear | Hide table C (LV01_11) | miniature bear 1.001"
+				}, {
+					"target": "7a0bbb5a-6e93-3c11-8f31-f67823140ae0",
+					"targetName": "Gallery bear | Hide table C (LV01_11) | miniature bear 2.001"
+				}, {
+					"target": "6b7cefd4-1b77-f8db-9b82-adf0ee32f893",
+					"targetName": "Gallery bear | Tutorial table (LV01_08) | miniature bear 1.001"
+				}, {
+					"target": "4fad7439-15e0-b8dc-85eb-bc0fd888dfff",
+					"targetName": "Gallery bear | Tutorial table (LV01_08) | miniature bear 2.001"
+				}, {
+					"target": "94b53af0-faf0-a42b-62e3-6dbe653c43eb",
+					"targetName": "Gallery bear | Tutorial table B (LV01_08) | miniature bear 1.001"
+				}, {
+					"target": "60401973-2011-3071-4d7c-1af92264419f",
+					"targetName": "Gallery bear | Tutorial table B (LV01_08) | miniature bear 2.001"
+				}, {
+					"target": "07678bba-bafc-3be8-33f1-ae583bbdb784",
+					"targetName": "Hide table A (LV01_09) | fitted Display001.001"
+				}, {
+					"target": "e94f6f94-db1d-747f-24aa-fde63a29b7ed",
+					"targetName": "Hide table B (LV01_11) | authored ornate table LOD.001"
+				}, {
+					"target": "fc64574f-9ad0-19ea-92e5-3f9da5a915c1",
+					"targetName": "Hide table C (LV01_11) | authored ornate table LOD.001"
+				}, {
+					"target": "74d4137e-38d0-16b0-78e0-fe40ee620795",
+					"targetName": "Tutorial table (LV01_08) | authored ornate table LOD.001"
+				}, {
+					"target": "190c8edd-4bcc-e0e0-0cb1-d465b7d987db",
+					"targetName": "Tutorial table B (LV01_08) | authored ornate table LOD.001"
+				}]
 		}, {
 			"id": "c7e53a2a-6bc1-54b4-9aab-1245413feddc",
 			"name": "LV01 Final | Booth | warm portrait pool",
@@ -497,18 +609,18 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1952.3225, 211.0, 2888.0],
-						"rotationQuaternion": [0.23451024, 0.017665887, -0.004262419, 0.9719438],
+						"position": [-1952.3225, 79.04062, 2888.0],
+						"rotationQuaternion": [-0.7082024, 0.005546825, -0.017305696, 0.7057755],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
 						"color": [0.47, 0.7, 0.57],
-						"intensity": 0.581,
+						"intensity": 0.7,
 						"enabled": true,
-						"rangeCm": 365.0,
-						"outerConeAngleDegrees": 83.0
+						"rangeCm": 341.0,
+						"outerConeAngleDegrees": 69.5
 					}
 				}]
 		}, {
@@ -1307,7 +1419,32 @@
 				"position": [32.0, -86.0, 108.00001],
 				"rotation": [0.0, 1.0, 0.0, 0.0],
 				"scale": [1.0, 1.0, 1.0]
-			}
+			},
+			"removedObjects": [{
+					"target": "69eb930e-b307-925d-9026-9b3bfaf146c2",
+					"targetName": "Display 02.001"
+				}, {
+					"target": "dbef3af0-52ed-3843-9794-d182f6466ab1",
+					"targetName": "Duck | Brass winding key.002"
+				}, {
+					"target": "930a2854-98b0-3793-1b86-9a3d209fc351",
+					"targetName": "Duck | Fixed brass socket.002"
+				}, {
+					"target": "177b6b24-51be-56aa-ebf3-f8dd42eeb1ad",
+					"targetName": "Duck | Fixed retaining collar.002"
+				}, {
+					"target": "c0b84e3f-a7c2-4fa9-0329-c65a792f81d6",
+					"targetName": "Duck | Foot - screen left.002"
+				}, {
+					"target": "62d31b2b-54b1-db7b-29dd-647ae8d4b35d",
+					"targetName": "Duck | Foot - screen right.002"
+				}, {
+					"target": "d5480ea5-cb23-2cad-7fc8-ef91e783a076",
+					"targetName": "Duck | Head and body.002"
+				}, {
+					"target": "1e4bea1d-54ee-c98f-9957-865469c2973c",
+					"targetName": "Duck | Seated rotating axle.002"
+				}]
 		}, {
 			"id": "127e5fec-ad34-5d7f-a9ad-67857b7cf2dd",
 			"name": "LV01 Art | Gift Shop A",
@@ -1498,5 +1635,36 @@
 						"rangeCm": 350.0
 					}
 				}]
+		}, {
+			"id": "d9b6111e-48cc-5d9c-800d-22f907c05a79",
+			"name": "LV01 12-10 | Display_Cases_and_Props",
+			"prefab": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"removedObjects": [{
+					"target": "7caefca4-ded5-f2dd-d49c-993949110229",
+					"targetName": "BD12 | SM_CollapsedFurnitureSet"
+				}]
+		}, {
+			"id": "6343ed1b-3cbf-5f32-b899-4d5fcc287e4e",
+			"name": "LV01 12-10 | Windup_Duck",
+			"prefab": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Windup_Duck.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "ec71c5b2-9c3f-5d02-b567-a71a52740480",
+			"name": "LV01 12-10 | Solid collapsed furniture",
+			"prefab": "Game/Content/BabyDoll/LV01_CollapsedFurniture_Solid_20261210/SM_CollapsedFurnitureSet_Solid.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
 		}]
 }

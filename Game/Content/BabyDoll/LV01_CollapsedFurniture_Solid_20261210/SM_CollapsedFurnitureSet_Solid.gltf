@@ -1,0 +1,175 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v5.2.40",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "BabyDoll LV01 | Storage, Photo Zone and Restrooms",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "SM_CollapsedFurnitureSet_Solid",
+      "translation": [
+        -16.443986892700195,
+        0.17318083230936154,
+        -24.03167152404785
+      ],
+      "rotation": [
+        0,
+        0.7071066498756409,
+        0,
+        0.70710688829422
+      ],
+      "scale": [
+        2.8899999,
+        2.8899999,
+        2.8899999
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "name": "MI_CollapsedFurniture_Solid",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 1
+        }
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "SM_CollapsedFurnitureSet | solid back and atlas",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2,
+            "TANGENT": 3
+          },
+          "indices": 4,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "T_CollapsedFurniture_Solid_BaseColor",
+      "uri": "Textures/T_CollapsedFurniture_Solid_BaseColor.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_CollapsedFurniture_Solid_ORM",
+      "uri": "Textures/T_CollapsedFurniture_Solid_ORM.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 9941,
+      "max": [
+        0.48874539136886597,
+        0.9997788071632385,
+        0.44679924845695496
+      ],
+      "min": [
+        -0.4920845627784729,
+        -0.0599241629242897,
+        -0.18527989089488983
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 9941,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 9941,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5126,
+      "count": 9941,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5123,
+      "count": 18414,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 119292,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 119292,
+      "byteOffset": 119292,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 79528,
+      "byteOffset": 238584,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 159056,
+      "byteOffset": 318112,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 36828,
+      "byteOffset": 477168,
+      "target": 34963
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 513996,
+      "uri": "SM_CollapsedFurnitureSet_Solid.bin"
+    }
+  ]
+}
