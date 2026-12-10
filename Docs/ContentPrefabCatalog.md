@@ -74,6 +74,7 @@
 | `Common/Items/Small Key` | 상호작용 반경 90의 열쇠. 원하는 문의 여는 열쇠 참조에 연결한다. |
 | `Common/Items/Short Lure` | 지속 5초, 반경 1200 유인물. |
 | `Common/Items/Long Lure` | 지속 12초, 반경 2500 유인물. |
+| `Common/Items/Windup Duck` | 아트팀 태엽 오리(RenderMap 원본) 모델을 붙인 유인 오리. `Windup Duck · 기능`의 `오리 /` 칸으로 소리 시작·끝, 거리, 범위, 속도, 소리 간격을 조정하고, `Sound Wav`·`Sound Volume`으로 소리를 교체한다(비우면 공용 `lure_tick`). 모델은 `Art (replaceable)` 아래에서 교체한다. 예전 `Windup_Duck_*_Selectable` 세 프리팹을 대신한다. |
 | `Common/Props/Breakable Vase` | 깨지는 꽃병. 깨지기 전 충돌과 파괴 후 통과를 확인한다. |
 | `Common/Props/Breakable Crate` | 깨지는 상자. |
 | `Common/Props/Squeaky Board` | 밟으면 소리가 나는 판자. |

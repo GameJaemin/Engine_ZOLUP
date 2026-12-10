@@ -20,6 +20,7 @@ namespace LureMotion
 		t.distance = (std::max)(0.0f, item.lureTravelDistance >= 0.0f ? item.lureTravelDistance : t.speed * defaults.duration);
 		t.radius = (std::max)(0.0f, item.lureNoiseRadius >= 0.0f ? item.lureNoiseRadius : defaults.radius);
 		t.wallStopAngle = std::clamp(item.lureWallStopAngle, 0.0f, 89.0f);
+		t.soundInterval = std::clamp(item.lureSoundInterval, 0.05f, 60.0f);
 		return t;
 	}
 

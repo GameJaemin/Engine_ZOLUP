@@ -1570,12 +1570,14 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
                       1000, StitchState::Suspicious);
       continue;
     }
-    // A wind-up lure starts its sound lureSoundStart seconds after release.
-    if (!l.radio && l.elapsed < ResolveLure(b->item).soundStart)
+    // A lure (duck or radio) starts its sound lureSoundStart seconds after release.
+    const float soundStart = ResolveLure(b->item).soundStart;
+    if (l.elapsed < soundStart)
       continue;
     // Design: the radio crackles quietly first (3.2s), then plays loud for
-    // the rest of its mechanismSeconds (13.2s total = 3.2 + 10).
-    if (l.radio && l.elapsed < s.Tune("radioCrackleSeconds", 3.2f)) {
+    // the rest of its mechanismSeconds (13.2s total = 3.2 + 10). Both phases
+    // follow its sound start.
+    if (l.radio && l.elapsed - soundStart < s.Tune("radioCrackleSeconds", 3.2f)) {
       if (l.next <= 0 && l.crackles < 5) {
         ++l.crackles;
         l.next = s.Tune("radioCrackleSeconds", 3.2f) / 5;
@@ -1587,8 +1589,14 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
                   false, config.FloorAt(b->lurePosition.y), false, false, 1000,
                   StitchState::Suspicious);
     if (l.next <= 0) {
-      l.next = 1;
-      PlayReplicatedCue("lure_tick", b->lurePosition);
+      // A lure's own Sound Wav / Sound Volume replace the shared tick.
+      if (l.radio) {
+        l.next = 1;
+        PlayReplicatedCue("lure_tick", b->lurePosition);
+      } else {
+        l.next = ResolveLure(b->item).soundInterval;
+        PlayReplicatedCue("lure_tick", b->lurePosition, b->item.sound.volume, b->item.sound.wav);
+      }
     }
   }
   std::erase_if(s.lures, [&](const auto &l) {

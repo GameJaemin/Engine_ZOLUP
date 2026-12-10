@@ -1,0 +1,316 @@
+{
+  "rootObject": "53ef0b83-d756-5061-b705-7adc936c1630",
+  "objects": [
+    {
+      "id": "53ef0b83-d756-5061-b705-7adc936c1630",
+      "name": "태엽 오리",
+      "children": [
+        "37a67500-c8ec-5b9a-8cf6-443c9850272a"
+      ],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "37a67500-c8ec-5b9a-8cf6-443c9850272a",
+      "name": "Windup Duck · 기능",
+      "children": [
+        "660b6ac2-9ba1-5292-a8f4-b74750fa7244",
+        "1aa9e063-85ba-5580-a3e5-e841d052da4f"
+      ],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              20,
+              0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "LureContentComponent",
+          "fields": {
+            "source": "",
+            "templateSource": "",
+            "asset": "",
+            "visualAsset": "",
+            "doorOpenWav": "",
+            "doorCloseWav": "",
+            "visualTransform": {
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            "collisionOffset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "entryPoint": [
+              0.0,
+              20.0,
+              0.0
+            ],
+            "hidePoint": [
+              0.0,
+              -5.0,
+              0.0
+            ],
+            "exitPoint": [
+              0.0,
+              -5.0,
+              60.0
+            ],
+            "openOffset": [
+              0.0,
+              300.0,
+              0.0
+            ],
+            "interactionRadius": 100.0,
+            "openSeconds": 0.5,
+            "openYaw": 0.0,
+            "keyID": 33384,
+            "requiredKeyID": 3,
+            "hidingUses": 1,
+            "hidingExitMask": 15,
+            "hidingEntrySideOnly": false,
+            "hidingCameraHeight": 55.0,
+            "hidingAimHeight": 50.0,
+            "hidingCameraDistance": 135.0,
+            "hidingCameraFov": 55.0,
+            "passageKind": 0,
+            "initiallyLocked": true,
+            "breakable": false,
+            "color": [
+              0.95,
+              0.8,
+              0.25
+            ],
+            "halfExtents": [
+              10.0,
+              11.0,
+              9.0
+            ],
+            "respawnOffset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "groundRise": 0.0,
+            "intensity": 1.0,
+            "range": 600.0,
+            "cone": 30.0,
+            "volume": 0.5,
+            "minDistance": 100.0,
+            "maxDistance": 1200.0,
+            "darkRadius": 1500.0,
+            "flickerTime": 0.6,
+            "order": 0,
+            "enabled": true,
+            "collision": false,
+            "soundPassThrough": false,
+            "monsterBlocked": false,
+            "inventoryIcon": "",
+            "designID": "",
+            "identityOwner": "",
+            "role": "doll",
+            "triggerEvent": "",
+            "triggerTarget": "",
+            "triggerCondition": "",
+            "triggerOnce": true,
+            "triggerActions": "",
+            "useStructuredSteps": false,
+            "reusableDevice": false,
+            "activationCondition": "",
+            "completionFlag": "",
+            "successSignal": "",
+            "failureSignal": "",
+            "unlockCondition": "",
+            "ownerRoom": "",
+            "monitoredShutter": "",
+            "requiredKeyObject": null,
+            "ownerRoomObject": null,
+            "monitoredShutterObject": null,
+            "shutterBreakSeconds": 0.0,
+            "generatorShutterBreakSeconds": 0.0,
+            "puzzleCount": 5,
+            "puzzleMistakes": 3,
+            "puzzleMarkerSpeed": 0.8,
+            "puzzleTrackRadius": 0.12,
+            "puzzleTrackGain": 0.8,
+            "puzzleTrackLoss": 0.45,
+            "puzzleWindow": 0.08,
+            "puzzleWindowBonus": 0.14,
+            "puzzleBallX": 0.33,
+            "puzzleBallY": 0.21,
+            "alarmSeconds": 4.5,
+            "mechanismSeconds": 10.0,
+            "mechanismRadius": 4500.0,
+            "looping": true,
+            "proximity": false,
+            "kind": 1,
+            "behavior": 9,
+            "soundRadius": -1.0,
+            "soundWav": "",
+            "soundVolume": 1.0,
+            "lureSoundStart": 0.0,
+            "lureSoundEnd": -1.0,
+            "lureTravelDistance": -1.0,
+            "lureNoiseRadius": -1.0,
+            "lureMoveSpeed": -1.0,
+            "lureWallStopAngle": 10.0,
+            "lureSoundInterval": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "660b6ac2-9ba1-5292-a8f4-b74750fa7244",
+      "name": "Art (replaceable)",
+      "children": [
+        "d70f8ce2-a9fd-5474-b7eb-34c78b1ed7dc"
+      ],
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              -20,
+              0
+            ],
+            "rotationQuaternion": [
+              0,
+              0.7071067811865476,
+              0,
+              0.7071067811865476
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/LV01_Display001_Voronoi/SM_Duck_SelectionProxy_R2.gltf|SM_Duck_SelectionProxy_R2"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "d70f8ce2-a9fd-5474-b7eb-34c78b1ed7dc",
+      "name": "Windup Duck art",
+      "prefab": "Game/Content/BabyDoll/LV01_WindupDuck_Original_20261210/SM_WindupDuck_Original.gltf",
+      "transform": {
+        "position": [
+          -513.3224487304688,
+          -68.19999814033508,
+          4572.0001220703125
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "1aa9e063-85ba-5580-a3e5-e841d052da4f",
+      "name": "LureLight",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotationQuaternion": [
+              0.38268343,
+              0,
+              0,
+              0.9238795
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "SpotLightComponent",
+          "fields": {
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "intensity": 0.5,
+            "enabled": false,
+            "rangeCm": 300,
+            "outerConeAngleDegrees": 30
+          }
+        }
+      ]
+    }
+  ]
+}

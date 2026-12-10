@@ -194,6 +194,7 @@ std::string EncodeContentDocument(const ContentDocument& doc)
 			number("lureSoundStart", i.lureSoundStart); number("lureSoundEnd", i.lureSoundEnd);
 			number("lureTravelDistance", i.lureTravelDistance); number("lureNoiseRadius", i.lureNoiseRadius);
 			number("lureMoveSpeed", i.lureMoveSpeed); number("lureWallStopAngle", i.lureWallStopAngle);
+			number("lureSoundInterval", i.lureSoundInterval);
 		}
 		str("name", i.name);
 		str("source", i.source);

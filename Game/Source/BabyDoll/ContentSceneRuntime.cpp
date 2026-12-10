@@ -1968,7 +1968,9 @@ void BabyDollApplication::StepContentGameplay(float dt)
 					lightObject->GetComponent<TransformComponent>()->SetRotation({45.f,0,0});
 				}
 			}
-			if(auto* art=GameRig::FindPart(root,"Art readable blockout (replaceable)")){
+			// The rocking pivot: the blockout's art child, or "Art (replaceable)" in art-based lures (duck).
+			GameObject* art=GameRig::FindPart(root,"Art readable blockout (replaceable)");if(!art)art=GameRig::FindPart(root,"Art (replaceable)");
+			if(art){
 				if(!binding.lureArtRestPose)binding.lureArtRestPose=art->GetComponent<TransformComponent>()->GetTransform();
 				auto pose=*binding.lureArtRestPose;
 				if(walking&&item.role!="radio"){

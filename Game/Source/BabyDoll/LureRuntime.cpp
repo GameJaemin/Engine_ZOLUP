@@ -29,11 +29,11 @@ LureTuning BabyDollApplication::ResolveLure(const ContentItem& item) const
 	}
 	if (levelScenario && item.role == "radio")
 	{
-		// The radio stays where it is put: crackle, then the broadcast.
-		LureTuning radio;
-		radio.speed = radio.distance = radio.soundStart = 0.0f;
-		radio.soundEnd = levelScenario->Tune("radioCrackleSeconds", 3.2f) + levelScenario->Tune("radioDuration", 10);
-		radio.radius = defaults.radius;
+		// The radio stays where it is put. Its own sound start / end / noise
+		// radius apply like a duck's; an unset end is crackle + broadcast.
+		defaults.duration = levelScenario->Tune("radioCrackleSeconds", 3.2f) + levelScenario->Tune("radioDuration", 10);
+		LureTuning radio = LureMotion::Resolve(item, defaults);
+		radio.speed = radio.distance = 0.0f;
 		return radio;
 	}
 	return LureMotion::Resolve(item, defaults);

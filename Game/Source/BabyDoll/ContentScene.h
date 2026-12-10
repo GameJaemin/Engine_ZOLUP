@@ -58,6 +58,8 @@ struct ContentItem
 	float lureSoundStart = 0.0f, lureSoundEnd = -1.0f, lureTravelDistance = -1.0f, lureNoiseRadius = -1.0f, lureMoveSpeed = -1.0f;
 	// Degrees from head-on within which a wall stops the lure instead of sliding along it.
 	float lureWallStopAngle = 10.0f;
+	// Seconds between the lure's sound plays (its soundWav, else the lure_tick cue).
+	float lureSoundInterval = 1.0f;
 	// Reusable devices carry their own requirements, outcomes and tuning.
 	bool reusableDevice = false;
 	std::string activationCondition, completionFlag, successSignal, failureSignal;
