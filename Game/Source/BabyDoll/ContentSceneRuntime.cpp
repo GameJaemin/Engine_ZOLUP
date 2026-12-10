@@ -8,6 +8,7 @@
 #include "CheckpointWriter.h"
 #include "Component/BoxColliderComponent.h"
 #include "InteractionTrigger.h"
+#include "HideTableStages.h"
 #include "Physics/CollisionProfile.h"
 #include "Component/CameraComponent.h"
 #include "Component/DirectionalLightComponent.h"
@@ -1836,12 +1837,27 @@ void BabyDollApplication::StepContentGameplay(float dt)
 				space.obstacles[binding.obstacle].enabled = !binding.door->IsPassable();
 			}
 		}
+		if (binding.table >= 0)
+		{
+			// Smash stages: intact, damaged after the first strike, debris once
+			// broken. Art placed in the hiding spot's stage slots is swapped in;
+			// an empty slot keeps the table art with a stand-in tilt.
+			const int stage = tables[binding.table]->VisualStage();
+			if (stage != binding.tableStage)
+			{
+				binding.tableStageArt = HideTableStages::Apply(*root, stage, binding.tableStage >= 0 && binding.tableStage < stage);
+				binding.tableStage = stage;
+			}
+			if (stage > 0 && !binding.tableStageArt)
+			{
+				const bool broken = stage == 2;
+				if (broken) { transform.position.y -= item.halfExtents.y*.5f; }
+				const float tilt=std::atan2(item.halfExtents.y,(std::max)(item.halfExtents.x,item.halfExtents.z))*57.2957795f*(broken?1.f:.15f);
+				transform.rotation=Quaternion::CreateFromRotationMatrix(Matrix4x4::CreateFromQuaternion(item.transform.rotation)*Matrix4x4::CreateFromQuaternion(Quaternion::CreateFromEulerAngles({0,0,tilt})));
+			}
+		}
 		if (binding.table >= 0 && tables[binding.table]->IsBroken())
 		{
-			// Temporary debris uses the existing art and its own dimensions.
-			transform.position.y -= item.halfExtents.y*.5f;
-			const float tilt=std::atan2(item.halfExtents.y,(std::max)(item.halfExtents.x,item.halfExtents.z))*57.2957795f;
-			transform.rotation=Quaternion::CreateFromRotationMatrix(Matrix4x4::CreateFromQuaternion(item.transform.rotation)*Matrix4x4::CreateFromQuaternion(Quaternion::CreateFromEulerAngles({0,0,tilt})));
 			if(binding.obstacle<space.obstacles.size())space.obstacles[binding.obstacle].enabled=false;
 		}
 		root->GetComponent<TransformComponent>()->SetTransform(transform);
@@ -1875,6 +1891,7 @@ void BabyDollApplication::ResetContentGameplay()
 	{
 		binding.acquired = false;
 		binding.destroyed = false;
+		binding.tableStage = -1;
 		binding.playerTouching = false;
 		binding.lureRemaining = 0.0f;
 		if (binding.item.behavior == ContentBehavior::BreakablePot && binding.obstacle < space.obstacles.size())

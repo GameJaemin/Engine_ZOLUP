@@ -20,6 +20,10 @@ struct LevelScenarioTests final : IApplication {
   bool done = false;
   bool floorsOnly = false;
   void CheckFloors(BabyDollApplication& app);
+  // Two-strike table smash: damaged look at the first strike, debris at the
+  // second; art in the hiding spot slots replaces the table, empty slots keep
+  // a stand-in. Leaves the table and player as it found them.
+  static void CheckTableSmashStages(BabyDollApplication &a, const std::string &tableID);
   int captureFrame = 0;
   bool imageWritten = false;
   bool UsesGui() const noexcept override { return true; }

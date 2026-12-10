@@ -767,6 +767,7 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
       Check(!a.IsOccupiedTableBeingSmashed(),"distant smashing animation does not lock current hiding prop");
       prop->Restore(lifetime);a.occupiedTable=-1;
       a.brain->Restore(before);s.scriptMonster=false;
+      CheckTableSmashStages(a,"L1:lv7ns26lrwbqc");s.scriptMonster=false;
       a.RestoreCheckpoint();tick(9.2f);
     }
     {

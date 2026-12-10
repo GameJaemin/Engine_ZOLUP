@@ -79,6 +79,7 @@ const std::vector<PrototypeTuningField>& PrototypeTuningFields()
 		{ "hideSuspicionTime", &PrototypeConfig::hideSuspicionTime, 0.1f, 20.0f, "은신 / 의심으로 바뀌는 시간 초" },
 		{ "searchTimeout", &PrototypeConfig::searchTimeout, 0.1f, 30.0f, "적 행동 / 마지막 지점 수색 초" },
 		{ "smashTime", &PrototypeConfig::smashTime, 0.1f, 10.0f, "은신 / 테이블 부수는 시간 초" },
+		{ "smashStrikeTime", &PrototypeConfig::smashStrikeTime, 0.0f, 10.0f, "은신 / 첫 내리치기 시각 초 (망가진 모습으로 바뀜)" },
 		{ "roarTime", &PrototypeConfig::roarTime, 0.1f, 10.0f, "적 행동 / 포효 시간 초" },
 		{ "listenTime", &PrototypeConfig::listenTime, 0.1f, 10.0f, "적 행동 / 소리 지점에서 듣기 초" },
 		{ "lookTime", &PrototypeConfig::lookTime, 0.1f, 10.0f, "적 행동 / 두리번 시간 초" },

@@ -89,6 +89,8 @@ struct PrototypeConfig
 	float hideSuspicionTime = 2.0f;
 	float searchTimeout = 3.0f;
 	float smashTime = 1.4f;
+	// 부수기의 첫 내리치기 시각(초). 이때 망가진 모습, smashTime에 둘째 내리치기로 부서진다.
+	float smashStrikeTime = 0.7f;
 	float roarTime = 2.0f;
 	float listenTime = 1.3f;
 	float lookTime = 2.2f;

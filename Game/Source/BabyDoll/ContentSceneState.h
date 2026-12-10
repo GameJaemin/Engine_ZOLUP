@@ -40,6 +40,10 @@ struct ContentGameplayBinding
 	Vector3 lurePosition;
 	Vector3 lureDirection;
 	std::optional<Transform> lureArtRestPose; // presentation only
+	// Hiding table smash stage last shown (-1 = not yet: the next one is shown
+	// without replaying its clip) and whether art filled that stage.
+	int tableStage = -1;
+	bool tableStageArt = false;
 };
 struct ContentSceneState
 {

@@ -22,6 +22,7 @@ void HideTableComponent::Break() {
 void HideTableComponent::Restore(const HideTableSnapshot &snapshot) {
   remainingUses = snapshot.remainingUses;
   broken = snapshot.broken;
+  damaged = snapshot.damaged;
   breakableOccupancy = false;
   occupied = false;
 }

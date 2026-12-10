@@ -1445,6 +1445,14 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 		if (waitV4Door || (monsterPatrolling && monsterAtDoor && !exitDoor->IsPassable()) || waitForAuthoredDoor) { brain->Hold(deltaTime, config, space); }
 		else { brain->Step(observation, deltaTime, config, navigation); }
 		if (brain->GetState() == StitchState::Chase) { heart->OnDetected(); }
+		// First of two strikes: the table takes its damaged look; the second
+		// strike at smashTime breaks it (below).
+		if (IsOccupiedTableBeingSmashed() && !tables[occupiedTable]->IsDamaged()
+			&& brain->GetActionTime() >= (std::min)(config.smashStrikeTime, config.smashTime))
+		{
+			tables[occupiedTable]->Strike();
+			PlayReplicatedCue("table_break", tables[occupiedTable]->center, 0.6f);
+		}
 		if (brain->DidBreakTable() && occupiedTable >= 0)
 		{
 			tables[occupiedTable]->Break();

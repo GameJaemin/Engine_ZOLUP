@@ -63,6 +63,7 @@ public:
 	}
 	StitchState GetState() const { return state; }
 	StitchAction GetAction() const { return action; }
+	float GetActionTime() const { return actionTime; }
 	const Vector3& GetPosition() const { return movement.GetPosition(); }
 	const Vector3& GetDestination() const { return destination; }
 	const std::vector<Vector3>& GetPath() const { return movement.GetPath(); }

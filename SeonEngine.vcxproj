@@ -548,6 +548,8 @@
     <ClInclude Include="Game\Source\BabyDoll\HeartComponent.h" />
     <ClCompile Include="Game\Source\BabyDoll\HideTableComponent.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\HideTableComponent.h" />
+    <ClCompile Include="Game\Source\BabyDoll\HideTableStages.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\HideTableStages.h" />
     <ClCompile Include="Game\Source\BabyDoll\OrbitCameraComponent.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\OrbitCameraComponent.h" />
     <ClCompile Include="Game\Source\BabyDoll\PlayerMoveComponent.cpp" />
@@ -737,6 +739,7 @@
     <ClCompile Include="Game\Source\BabyDoll\InteractionSelection.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\CrawlInteractionTests.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\PrefabOverrideFieldTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\TableSmashStageTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game\Source\BabyDoll\GameKeyBindings.h" />

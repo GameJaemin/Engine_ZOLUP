@@ -9,6 +9,8 @@
 struct HideTableSnapshot {
   int remainingUses = 1;
   bool broken = false;
+  // 스티치의 첫 내리치기가 들어간 상태. 부서지기 전까지 망가진 모습을 보인다.
+  bool damaged = false;
 };
 
 /** 모델 이름과 무관하게 은신처의 수명과 안전한 출입 경로를 관리한다.
@@ -33,8 +35,10 @@ public:
                 float radius = 30, float height = 120) const;
   void Leave();
   void Break();
+  /** 부수기의 첫 내리치기. 부서질 때까지 망가진 단계로 보인다. */
+  void Strike() { damaged = true; }
   void Restore(const HideTableSnapshot &snapshot);
-  HideTableSnapshot Capture() const { return {remainingUses, broken}; }
+  HideTableSnapshot Capture() const { return {remainingUses, broken, damaged}; }
   /** 파괴 후 강제 탈출은 세 방향이 막혀도 현재 자리에 설 수 있으면 숨기 상태를
    * 해제한다. */
   bool FindExit(float viewYaw, const Vector3 &monster,
@@ -62,6 +66,9 @@ public:
                                       float radius = 30, float height = 120,
                                       const Vector3 *entry = nullptr) const;
   bool IsBroken() const { return broken; }
+  bool IsDamaged() const { return damaged; }
+  /** 0 = 멀쩡함, 1 = 망가짐(첫 내리치기 후), 2 = 부서짐(파편). */
+  int VisualStage() const { return broken ? 2 : damaged ? 1 : 0; }
   bool IsBreakableOccupancy() const { return breakableOccupancy; }
   int GetRemainingUses() const { return remainingUses; }
 
@@ -74,5 +81,6 @@ private:
   bool occupied = false;
   int remainingUses = 1;
   bool broken = false;
+  bool damaged = false;
   bool breakableOccupancy = false;
 };
