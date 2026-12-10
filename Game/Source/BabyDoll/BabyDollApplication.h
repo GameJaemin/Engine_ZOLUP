@@ -3,6 +3,7 @@
 #include "CameraCeiling.h"
 #include "GameplaySpace.h"
 #include "HideTableComponent.h"
+#include "InteractionHighlight.h"
 #include "InteractionPromptUi.h"
 #include "PrototypeInputAdapter.h"
 #include "PhysicsProps.h"
@@ -213,8 +214,10 @@ private:
 	InteractionTarget SelectInteractionPreview() const;
 	/** v5 4.8 고정 행동 이름(들기, 문 열기, 숨기 …). locked는 눌러도 동작하지 않는 잠긴 대상이다. */
 	std::string InteractionActionLabel(const InteractionTarget& target, bool& locked) const;
-	/** 엔진 위젯 상호작용 안내를 이번 프레임 상태에 맞춘다. Present 뒤에 호출한다. */
+	/** 엔진 위젯 상호작용 안내와 대상 외곽선을 이번 프레임 상태에 맞춘다. Present 뒤에 호출한다. */
 	void UpdateInteractionPrompt();
+	/** target이 가리키는 맵 배치 오브젝트(프리팹의 "기능" 오브젝트)다. 배치 오브젝트가 없는 대상(이전 규칙의 Gate, 열쇠)이면 nullopt다. */
+	std::optional<ObjectID> FindInteractionRoot(const InteractionTarget& target) const;
 	void TeleportForTest(const Vector3& position);
 	void SaveCheckpoint(bool writeDisk = true);
 	bool LoadCheckpoint();
@@ -384,6 +387,9 @@ private:
 	std::unique_ptr<CheckpointWriter> checkpointWriter;
 	PrototypeInputAdapter inputAdapter;
 	InteractionPromptUi interactionPrompt;
+	// 대상 외곽선 요청이다. PrototypeMapViewport가 그릴 때 읽는다. 상호작용 안내는 InteractionPromptHighlightOwner 칸을 쓴다.
+	InteractionHighlight interactionHighlight;
+	static constexpr const char* InteractionPromptHighlightOwner = "interaction";
 	InteractionTarget promptActiveTarget;
 	float promptPopStart = -100;
 	// v5 4.14: input lock while Wake_Up plays (simulation time).

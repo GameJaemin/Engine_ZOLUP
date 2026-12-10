@@ -1871,8 +1871,14 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 
 void BabyDollApplication::UpdateInteractionPrompt()
 {
-	if (!world) { return; }
+	if (!world)
+	{
+		interactionHighlight.Hide(InteractionPromptHighlightOwner);
+		return;
+	}
 	InteractionPromptState state;
+	std::optional<ObjectID> highlightRoot;
+	InteractionHighlightStyle highlightStyle = InteractionHighlightStyle::Active;
 	const Key useKey = inputAdapter.Use(soloControls && !OnlineActive());
 	state.interactKey = useKey;
 	state.useItemKey = useKey;
@@ -1909,8 +1915,40 @@ void BabyDollApplication::UpdateInteractionPrompt()
 		// 아이템 사용은 대상이 없을 때 같은 키로 일어난다(UseHand). 키가 같으면 대상이 있을 때는 상호작용만 안내한다.
 		state.useItem = inventory->Get(1) != 0 && player->GetMode() == PlayerMode::Moving && !traversal->IsActive() &&
 			(!state.interact || state.useItemKey != state.interactKey);
+		// 안내 UI만으로는 어느 물체에 작동하는지 알 수 없어서, 안내가 가리키는 대상에 같은 상태 색으로 외곽선을 두른다.
+		highlightRoot = FindInteractionRoot(target);
+		highlightStyle = !active ? InteractionHighlightStyle::Preview : locked ? InteractionHighlightStyle::Locked : InteractionHighlightStyle::Active;
 	}
 	interactionPrompt.Update(GetWidgetWorld(), state);
+	// 안내가 숨는 상황(일시정지, 지도, 연출, 잡힘 등)이나 대상이 없으면 외곽선도 끈다.
+	if (highlightRoot) { interactionHighlight.Show(InteractionPromptHighlightOwner, *highlightRoot, highlightStyle); }
+	else { interactionHighlight.Hide(InteractionPromptHighlightOwner); }
+}
+
+std::optional<ObjectID> BabyDollApplication::FindInteractionRoot(const InteractionTarget& target) const
+{
+	if (!contentScene || target.index < 0) { return std::nullopt; }
+	const std::vector<ContentGameplayBinding>& gameplay = contentScene->gameplay;
+	switch (target.kind)
+	{
+	case InteractionKind::Authored:
+		if (target.index >= static_cast<int>(gameplay.size())) { return std::nullopt; }
+		return gameplay[target.index].root;
+	case InteractionKind::Table:
+		for (const ContentGameplayBinding& binding : gameplay)
+		{
+			if (binding.table == target.index) { return binding.root; }
+		}
+		return std::nullopt;
+	case InteractionKind::Traversal:
+		for (const ContentGameplayBinding& binding : gameplay)
+		{
+			if (binding.traversal == target.index) { return binding.root; }
+		}
+		return std::nullopt;
+	default:
+		return std::nullopt;
+	}
 }
 
 std::optional<SceneRenderRequest> BabyDollApplication::GetRenderRequest()
