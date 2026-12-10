@@ -163,6 +163,29 @@ namespace
 	}
 }
 
+Hakko::DataHub::VertexSkinned HakkoResources::MakeSkinnedVertex(const StaticMesh& mesh, std::size_t index)
+{
+	const MeshVertex& vertex = mesh.vertices[index];
+
+	// 스킨 정점은 일반 정점을 상속하므로 공통 칸을 채운 뒤 뼈 칸을 채운다. 일반 정점이 필요하면 공통 칸만 잘라 쓴다.
+	Hakko::DataHub::VertexSkinned renderVertex{};
+	renderVertex.Pos = { vertex.position.x, vertex.position.y, vertex.position.z };
+	renderVertex.UV = { vertex.uv.x, vertex.uv.y };
+	renderVertex.Normal = { vertex.normal.x, vertex.normal.y, vertex.normal.z };
+	renderVertex.Tangent = { vertex.tangent.x, vertex.tangent.y, vertex.tangent.z };
+	// 엔진 정점에는 색상이 없으므로 흰색으로 채운다.
+	renderVertex.Color = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+	if (mesh.skinWeights.empty()) { return renderVertex; }
+
+	for (std::size_t c = 0; c < 4; ++c)
+	{
+		renderVertex.BoneIdx[c] = mesh.skinWeights[index].joints[c];
+		renderVertex.BoneWeight[c] = mesh.skinWeights[index].weights[c];
+	}
+	return renderVertex;
+}
+
 bool HakkoResources::PrepareStaticMesh(const StaticMesh& mesh)
 {
 	const std::string hakkoName = MakeHakkoAssetName("StaticMesh", mesh);
@@ -179,32 +202,9 @@ bool HakkoResources::PrepareStaticMesh(const StaticMesh& mesh)
 
 	for (std::size_t i = 0; i < mesh.vertices.size(); ++i)
 	{
-		const MeshVertex& vertex = mesh.vertices[i];
-
-		Hakko::DataHub::VertexStatic renderVertex{};
-		renderVertex.Pos = { vertex.position.x, vertex.position.y, vertex.position.z };
-		renderVertex.UV = { vertex.uv.x, vertex.uv.y };
-		renderVertex.Normal = { vertex.normal.x, vertex.normal.y, vertex.normal.z };
-		renderVertex.Tangent = { vertex.tangent.x, vertex.tangent.y, vertex.tangent.z };
-		// 엔진 정점에는 색상이 없으므로 흰색으로 채운다.
-		renderVertex.Color = { 1.0f, 1.0f, 1.0f, 1.0f };
-
-		if (!isSkinned)
-		{
-			renderMesh.verticesStatic.push_back(renderVertex);
-			continue;
-		}
-
-		// 스킨 정점은 일반 정점을 상속하므로 공통 칸을 복사한 뒤 뼈 칸만 채운다.
-		Hakko::DataHub::VertexSkinned skinnedVertex{};
-		static_cast<Hakko::DataHub::VertexStatic&>(skinnedVertex) = renderVertex;
-		for (std::size_t c = 0; c < 4; ++c)
-		{
-			skinnedVertex.BoneIdx[c] = mesh.skinWeights[i].joints[c];
-			skinnedVertex.BoneWeight[c] = mesh.skinWeights[i].weights[c];
-		}
-
-		renderMesh.verticesSkinned.push_back(skinnedVertex);
+		const Hakko::DataHub::VertexSkinned skinnedVertex = MakeSkinnedVertex(mesh, i);
+		if (isSkinned) { renderMesh.verticesSkinned.push_back(skinnedVertex); }
+		else { renderMesh.verticesStatic.push_back(skinnedVertex); }
 	}
 
 	// Hakko의 인덱스 타입이 std::uint32_t로 전환된 것을 전제로 한다.
@@ -240,79 +240,95 @@ Hakko::DataHub::MeshID HakkoResources::FindStaticMeshId(const StaticMesh& mesh)
 	return Hakko::DataHub::GetMeshId(ToWideName(MakeHakkoAssetName("StaticMesh", mesh)));
 }
 
-bool HakkoResources::PrepareTextureProp(const Material* material, Hakko::DataHub::TexPropID& outTexturePropID)
+namespace
 {
-	outTexturePropID = 0;
-
-	// 재질 미지정은 오류용 조합 0을 사용한다.
-	if (material == nullptr) { return true; }
-
-	// 색상 텍스처가 없으면 흰색을 곱해 재질의 기본 색상 계수를 그대로 적용한다.
-	Hakko::DataHub::TexID baseColorTextureID = RESERVED_TEX_NONE_DIFFUSE_ID;
-	std::string name = "__DEFAULT_BASE_COLOR";
-	if (material->parameters.baseColorTexture != nullptr)
+	/**
+	 * PrepareTextureProp와 PrepareFurTextureProp의 공통 본문이다. 칸 3에는 slot3Texture를 넣고, 없으면 검정 기본값을 넣는다.
+	 * slot3Tag는 조합 이름에서 칸 3 텍스처를 구분하는 표시다. 같은 텍스처라도 칸 3의 뜻이 다르면 다른 조합이 된다.
+	 */
+	bool PrepareTexturePropWithSlot3(const Material* material, const Texture2D* slot3Texture, const char* slot3Tag, Hakko::DataHub::TexPropID& outTexturePropID)
 	{
-		const Texture2D& texture = *material->parameters.baseColorTexture;
-		if (!PrepareTexture2D(texture, baseColorTextureID)) { return false; }
-		name = MakeHakkoAssetName("Texture", texture);
-	}
+		outTexturePropID = 0;
 
-	// 노멀 텍스처가 없으면 평평한 기본 노멀을 쓰고 조합 이름도 색 텍스처 조각만 쓴다.
-	// 있으면 이름에 노멀 조각을 더해, 색이 같고 노멀만 다른 재질이 같은 조합을 쓰지 않게 한다.
-	Hakko::DataHub::TexID normalTextureID = RESERVED_TEX_NONE_NORMAL_ID;
-	if (material->parameters.normalTexture != nullptr)
-	{
-		const Texture2D& normalTexture = *material->parameters.normalTexture;
-		if (!PrepareTexture2D(normalTexture, normalTextureID)) { return false; }
-		name += "|N=" + MakeHakkoAssetName("Texture", normalTexture);
-	}
+		// 재질 미지정은 오류용 조합 0을 사용한다.
+		if (material == nullptr) { return true; }
 
-	// ORM 텍스처가 없으면 흰색(모두 1)을 써서 차폐 없이 거칠기와 금속성 계수를 그대로 적용한다.
-	// 있으면 이름에 ORM 조각을 더해, 색과 노멀이 같고 ORM만 다른 재질이 같은 조합을 쓰지 않게 한다.
-	// 같은 텍스처가 여러 칸에 쓰일 수 있어 N=, O=, E= 표시로 자리를 구분한다.
-	Hakko::DataHub::TexID ormTextureID = RESERVED_TEX_NONE_DIFFUSE_ID;
-	if (material->parameters.ormTexture != nullptr)
-	{
-		const Texture2D& ormTexture = *material->parameters.ormTexture;
-		if (!PrepareTexture2D(ormTexture, ormTextureID)) { return false; }
-		name += "|O=" + MakeHakkoAssetName("Texture", ormTexture);
-	}
+		// 색상 텍스처가 없으면 흰색을 곱해 재질의 기본 색상 계수를 그대로 적용한다.
+		Hakko::DataHub::TexID baseColorTextureID = RESERVED_TEX_NONE_DIFFUSE_ID;
+		std::string name = "__DEFAULT_BASE_COLOR";
+		if (material->parameters.baseColorTexture != nullptr)
+		{
+			const Texture2D& texture = *material->parameters.baseColorTexture;
+			if (!HakkoResources::PrepareTexture2D(texture, baseColorTextureID)) { return false; }
+			name = MakeHakkoAssetName("Texture", texture);
+		}
 
-	Hakko::DataHub::TexID emissiveTextureID = RESERVED_TEX_NONE_EMISSION_ID;
-	if (material->parameters.emissiveTexture != nullptr)
-	{
-		const Texture2D& emissiveTexture = *material->parameters.emissiveTexture;
-		if (!PrepareTexture2D(emissiveTexture, emissiveTextureID)) { return false; }
-		name += "|E=" + MakeHakkoAssetName("Texture", emissiveTexture);
-	}
+		// 노멀 텍스처가 없으면 평평한 기본 노멀을 쓰고 조합 이름도 색 텍스처 조각만 쓴다.
+		// 있으면 이름에 노멀 조각을 더해, 색이 같고 노멀만 다른 재질이 같은 조합을 쓰지 않게 한다.
+		Hakko::DataHub::TexID normalTextureID = RESERVED_TEX_NONE_NORMAL_ID;
+		if (material->parameters.normalTexture != nullptr)
+		{
+			const Texture2D& normalTexture = *material->parameters.normalTexture;
+			if (!HakkoResources::PrepareTexture2D(normalTexture, normalTextureID)) { return false; }
+			name += "|N=" + MakeHakkoAssetName("Texture", normalTexture);
+		}
 
-	const Hakko::DataHub::TexPropID existingTexturePropID = Hakko::DataHub::GetTexPropId(name);
-	if (existingTexturePropID != 0)
-	{
-		outTexturePropID = existingTexturePropID;
+		// ORM 텍스처가 없으면 흰색(모두 1)을 써서 차폐 없이 거칠기와 금속성 계수를 그대로 적용한다.
+		// 있으면 이름에 ORM 조각을 더해, 색과 노멀이 같고 ORM만 다른 재질이 같은 조합을 쓰지 않게 한다.
+		// 같은 텍스처가 여러 칸에 쓰일 수 있어 N=, O=, E=(발광), M=(털 마스크) 표시로 자리를 구분한다.
+		Hakko::DataHub::TexID ormTextureID = RESERVED_TEX_NONE_DIFFUSE_ID;
+		if (material->parameters.ormTexture != nullptr)
+		{
+			const Texture2D& ormTexture = *material->parameters.ormTexture;
+			if (!HakkoResources::PrepareTexture2D(ormTexture, ormTextureID)) { return false; }
+			name += "|O=" + MakeHakkoAssetName("Texture", ormTexture);
+		}
+
+		Hakko::DataHub::TexID slot3TextureID = RESERVED_TEX_NONE_EMISSION_ID;
+		if (slot3Texture != nullptr)
+		{
+			if (!HakkoResources::PrepareTexture2D(*slot3Texture, slot3TextureID)) { return false; }
+			name += slot3Tag + MakeHakkoAssetName("Texture", *slot3Texture);
+		}
+
+		const Hakko::DataHub::TexPropID existingTexturePropID = Hakko::DataHub::GetTexPropId(name);
+		if (existingTexturePropID != 0)
+		{
+			outTexturePropID = existingTexturePropID;
+			return true;
+		}
+
+		Hakko::DataHub::TextureProp prop{};
+		prop.texId[0] = baseColorTextureID;
+		prop.texId[1] = normalTextureID;
+		prop.texId[2] = ormTextureID;
+		prop.texId[3] = slot3TextureID;
+
+		const Hakko::DataHub::TexPropID texturePropID = Hakko::DataHub::CreateTexProp(name.c_str(), prop);
+		if (texturePropID == 0)
+		{
+			Log::Write(LogLevel::Error, "RenderScene", "Failed to register texture combination: " + name);
+			return false;
+		}
+
+		Hakko::DataHub::RTB_UpdateResources upload{};
+		upload.command = Hakko::DataHub::RTBCMD_Upload_Prop;
+		Hakko::DataHub::SendRTB(upload);
+
+		outTexturePropID = texturePropID;
+
 		return true;
 	}
+}
 
-	Hakko::DataHub::TextureProp prop{};
-	prop.texId[0] = baseColorTextureID;
-	prop.texId[1] = normalTextureID;
-	prop.texId[2] = ormTextureID;
-	prop.texId[3] = emissiveTextureID;
+bool HakkoResources::PrepareTextureProp(const Material* material, Hakko::DataHub::TexPropID& outTexturePropID)
+{
+	return PrepareTexturePropWithSlot3(material, material != nullptr ? material->parameters.emissiveTexture.get() : nullptr, "|E=", outTexturePropID);
+}
 
-	const Hakko::DataHub::TexPropID texturePropID = Hakko::DataHub::CreateTexProp(name.c_str(), prop);
-	if (texturePropID == 0)
-	{
-		Log::Write(LogLevel::Error, "RenderScene", "Failed to register texture combination: " + name);
-		return false;
-	}
-
-	Hakko::DataHub::RTB_UpdateResources upload{};
-	upload.command = Hakko::DataHub::RTBCMD_Upload_Prop;
-	Hakko::DataHub::SendRTB(upload);
-
-	outTexturePropID = texturePropID;
-
-	return true;
+bool HakkoResources::PrepareFurTextureProp(const Material* material, Hakko::DataHub::TexPropID& outTexturePropID)
+{
+	return PrepareTexturePropWithSlot3(material, material != nullptr ? material->parameters.furMaskTexture.get() : nullptr, "|M=", outTexturePropID);
 }
 
 bool HakkoResources::PrepareParticleTextureProp(const Texture2D* texture, Hakko::DataHub::TexPropID& outTexturePropID)

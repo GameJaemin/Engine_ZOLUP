@@ -79,4 +79,9 @@ private:
 
 	// 슬롯 번호 순서인 덮어쓴 재질이다. nullptr거나 목록보다 뒤인 슬롯은 메시의 재질을 쓴다. 끝 원소는 nullptr가 아니다.
 	std::vector<std::shared_ptr<const Material>> materials;
+
+	// 털
+public:
+	/** 다음 털 계산에서 털끝을 쉬는 자리에 놓는다. 순간이동처럼 지난 움직임을 이어받으면 안 될 때 부른다. 털 재질이 없으면 아무 일도 없다. */
+	void ResetFurSimulation();
 };

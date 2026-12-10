@@ -162,8 +162,10 @@
     <ClCompile Include="Engine\Source\Viewport.cpp" />
     <ClCompile Include="Engine\Source\Renderer\RenderScene.cpp" />
     <ClCompile Include="Engine\Source\Renderer\FurMaterialFields.cpp" />
+    <ClCompile Include="Engine\Source\Renderer\FurRendering.cpp" />
     <ClCompile Include="Engine\Source\Renderer\HakkoResources.cpp" />
     <ClCompile Include="Engine\Source\Renderer\PostProcessPasses.cpp" />
+    <ClCompile Include="Engine\Source\Renderer\PreComputeSlotAllocator.cpp" />
     <ClCompile Include="Engine\Source\Renderer\TextureRenderTarget2D.cpp" />
     <ClCompile Include="Engine\Source\Renderer\WidgetRenderer.cpp" />
     <ClCompile Include="Engine\Source\Renderer\MaterialFile.cpp" />
@@ -343,8 +345,10 @@
     <ClInclude Include="Engine\Source\Renderer\TextureRenderTarget2D.h" />
     <ClInclude Include="Engine\Source\Renderer\ViewportRect.h" />
     <ClInclude Include="Engine\Source\Renderer\FurMaterialFields.h" />
+    <ClInclude Include="Engine\Source\Renderer\FurRendering.h" />
     <ClInclude Include="Engine\Source\Renderer\HakkoResources.h" />
     <ClInclude Include="Engine\Source\Renderer\PostProcessPasses.h" />
+    <ClInclude Include="Engine\Source\Renderer\PreComputeSlotAllocator.h" />
     <ClInclude Include="Engine\Source\Renderer\WidgetRenderer.h" />
     <ClInclude Include="Engine\Source\Animation\AnimationClip.h" />
     <ClInclude Include="Engine\Source\Mesh\MeshVertex.h" />

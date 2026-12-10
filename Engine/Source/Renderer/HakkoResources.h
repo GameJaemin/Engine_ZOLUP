@@ -3,6 +3,7 @@
 #include "DataHub_Types.h"
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <string>
 
@@ -24,6 +25,9 @@ namespace HakkoResources
 	 */
 	bool PrepareStaticMesh(const StaticMesh& mesh);
 
+	/** mesh의 index번 정점을 렌더러 스킨 정점으로 바꾼다. skinWeights가 없으면 뼈 번호와 가중치는 0이다. index는 정점 수보다 작아야 한다. */
+	Hakko::DataHub::VertexSkinned MakeSkinnedVertex(const StaticMesh& mesh, std::size_t index);
+
 	/** DataHub에서 메시 객체로 ID를 조회한다. 미등록이면 0을 반환한다. 할당 실패 예외는 전파한다. */
 	Hakko::DataHub::MeshID FindStaticMeshId(const StaticMesh& mesh);
 
@@ -37,6 +41,9 @@ namespace HakkoResources
 	 * 할당 실패 예외는 전파한다. 실패 전에 등록한 텍스처는 유지한다.
 	 */
 	bool PrepareTextureProp(const Material* material, Hakko::DataHub::TexPropID& outTexturePropID);
+
+	/** PrepareTextureProp와 같지만 칸 3에 발광 대신 털 마스크(furMaskTexture)를 넣는다. 털 셸 그리기에만 쓴다. */
+	bool PrepareFurTextureProp(const Material* material, Hakko::DataHub::TexPropID& outTexturePropID);
 
 	/**
 	 * DataHub 초기화 후 메인 스레드에서 호출한다. 0번 칸에만 texture를 넣은 파티클용 텍스처 조합 ID를 출력한다.

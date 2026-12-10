@@ -23,6 +23,7 @@
 #include "Mesh/StaticMesh.h"
 #include "Renderer/DebugDrawList.h"
 #include "Renderer/Material.h"
+#include "Renderer/PreComputeSlotAllocator.h"
 #include "Renderer/SceneRenderRequest.h"
 #include "Renderer/ViewportRect.h"
 #include "Texture/BakedEnvironment.h"
@@ -30,6 +31,7 @@
 #include "Texture/TextureCube.h"
 
 #include "DataHub.h"
+#include "DataHub_DataBoxCustomizer.h"
 #include "DataHub_Interface.h"
 
 #include <algorithm>
@@ -37,6 +39,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <iterator>
 #include <limits>
 #include <memory>
@@ -58,6 +61,33 @@ namespace
 
 	// 파티클 버퍼 이름에 붙이는 다음 번호다. 모든 World가 같은 DataHub를 쓰므로 RenderScene마다 따로 세지 않는다.
 	std::uint32_t nextParticleBufferNumber = 0;
+	// 털 버퍼 이름에 붙이는 다음 번호다. 해제한 이름은 같은 프레임에 다시 쓸 수 없어 매번 새 번호로 만든다.
+	std::uint32_t nextFurBufferNumber = 0;
+	// 털 계산 한 번에 지나는 최대 시간(초)이다. FurViewer와 같은 값이다.
+	constexpr float MaxFurDeltaSeconds = 1.0f / 30.0f;
+
+	// 털이 섹션을 어떻게 그리는지다. 재질 묶음마다 레이어의 첫 털 섹션에서 정한다.
+	enum class FurDrawState
+	{
+		Undecided,
+		// 셸 요청을 보냈다. 묶음의 다른 섹션은 그리지 않는다.
+		Shell,
+		// 털로 그릴 수 없어 섹션마다 일반 재질로 그린다.
+		Fallback
+	};
+
+	/** id가 0이면 value를 새로 넣어 id를 받고, 아니면 내용만 바꾼다. 실패하면 false다. */
+	template <typename CustomDataBox>
+	bool StoreCustomDataBox(Hakko::DataHub::DataBoxID& id, const CustomDataBox& value)
+	{
+		if (id == 0)
+		{
+			// 256바이트 맞춤 타입은 값으로 넘길 수 없어 참조로 받고, AddDataBox에는 복사본을 넘긴다.
+			id = Hakko::DataHub::DataBoxCustomizer::AddDataBox<CustomDataBox>(CustomDataBox(value));
+			return id != 0;
+		}
+		return Hakko::DataHub::DataBoxCustomizer::UpdateDataBox<CustomDataBox>(id, value);
+	}
 
 	// 파티클 버퍼 해제를 요청한다. 실제 해제는 같은 프레임의 렌더러 처리에서 일어난다.
 	void ReleaseParticleBuffer(const std::wstring& name)
@@ -350,6 +380,13 @@ void RenderScene::RemoveStaticMeshComponent(StaticMeshComponent* component)
 		boneDataIds.erase(boneData);
 	}
 
+	const auto fur = furBuffers.find(component);
+	if (fur != furBuffers.end())
+	{
+		ReleaseFurBufferEntries(fur->second);
+		furBuffers.erase(fur);
+	}
+
 	// 그리는 순서가 의미를 가질 수 있으므로 마지막 원소와 바꾸지 않고 순서를 유지해 지운다.
 	staticMeshComponents.erase(found);
 }
@@ -536,12 +573,11 @@ float RenderScene::PickBurstInterval(const ParticleSettings& settings)
 	return std::lerp(settings.burstIntervalMin, settings.burstIntervalMax, unit(burstRandom));
 }
 
-void RenderScene::PrepareParticles(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, const std::unordered_set<const GameObject*>& hiddenGameObjects, float deltaSeconds, std::uint8_t layer)
+void RenderScene::PrepareParticles(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, const std::unordered_set<const GameObject*>& hiddenGameObjects, float deltaSeconds, PreComputeSlotAllocator& computeSlots, std::uint8_t layer)
 {
 	// 같은 프레임의 다음 레이어와 시간이 흐르지 않은 프레임(일시정지)은 그리기만 한다.
 	const bool simulates = deltaSeconds > 0.0f;
 
-	std::uint8_t slot = 0;
 	// 칸이 모자라 그리지 못한 방출기 수다.
 	std::size_t skippedCount = 0;
 	for (const ParticleSystemComponent* component : particleSystemComponents)
@@ -553,7 +589,8 @@ void RenderScene::PrepareParticles(const CameraViewInfo& cameraViewInfo, const M
 		const TransformComponent* transform = component->GetGameObject()->GetComponent<TransformComponent>();
 		if (transform == nullptr) { continue; }
 
-		if (slot >= RENDER_BUILTIN_PRECOMPUTE_MAX)
+		const std::optional<std::uint8_t> slot = computeSlots.Allocate();
+		if (!slot.has_value())
 		{
 			++skippedCount;
 			continue;
@@ -569,7 +606,7 @@ void RenderScene::PrepareParticles(const CameraViewInfo& cameraViewInfo, const M
 
 		Hakko::DataHub::RTB_SetParticle simulation{};
 		simulation.enable = simulates;
-		simulation.computeSlot = slot;
+		simulation.computeSlot = *slot;
 		simulation.buffer = buffer;
 		simulation.dt = deltaSeconds;
 		// 난수 씨앗으로만 쓰므로 프레임마다 달라지기만 하면 된다.
@@ -614,8 +651,6 @@ void RenderScene::PrepareParticles(const CameraViewInfo& cameraViewInfo, const M
 			request.depth = CalculateTranslucentDepth(Vector3{ 0.0f, 0.0f, 0.0f }, transform->GetWorldMatrix(), viewMatrix, cameraViewInfo.nearClipDistance, cameraViewInfo.farClipDistance);
 			Hakko::DataHub::SendRTB(request, layer);
 		}
-
-		++slot;
 	}
 
 	// 매 프레임, 레이어마다 불리므로 칸 수를 넘는 순간에만 한 번 경고한다.
@@ -623,27 +658,13 @@ void RenderScene::PrepareParticles(const CameraViewInfo& cameraViewInfo, const M
 	{
 		if (!hasWarnedParticleSlotLimit)
 		{
-			Log::Write(LogLevel::Warning, "RenderScene", "Too many active particle systems; only the first 8 are drawn");
+			Log::Write(LogLevel::Warning, "RenderScene", "Not enough compute slots for particle systems; particles and fur share 8 slots per layer");
 		}
 		hasWarnedParticleSlotLimit = true;
 	}
 	else
 	{
 		hasWarnedParticleSlotLimit = false;
-	}
-
-	// 지난 프레임에 쓰던 칸이나 같은 레이어를 쓰던 다른 World의 칸이 계속 돌지 않게 끈다.
-	DisableParticleSimulations(layer, slot);
-}
-
-void RenderScene::DisableParticleSimulations(std::uint8_t layer, std::uint8_t firstSlot)
-{
-	for (std::uint8_t slot = firstSlot; slot < RENDER_BUILTIN_PRECOMPUTE_MAX; ++slot)
-	{
-		Hakko::DataHub::RTB_SetParticle disabled{};
-		disabled.enable = false;
-		disabled.computeSlot = slot;
-		Hakko::DataHub::SendRTB(disabled, layer);
 	}
 }
 
@@ -848,6 +869,7 @@ FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraVie
 	{
 		return FramePreparationResult::Failed;
 	}
+	PrepareFurBuffers();
 
 	const float splitEnd = (std::min)(DirectionalShadowDistanceCm, cameraViewInfo.farClipDistance);
 	const bool hasDirectionalShadow = layer == 0U && directionalLightDirection.has_value() && splitEnd > cameraViewInfo.nearClipDistance;
@@ -857,12 +879,19 @@ FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraVie
 		return FramePreparationResult::Failed;
 	}
 
-	if (!PrepareDrawRequests(cameraViewInfo, viewMatrix, hasDirectionalShadow, debugDraws, hiddenGameObjects, layer))
+	// 파티클은 칸을 못 받으면 보이지 않고 털은 털 없이 그려지므로 파티클이 먼저 칸을 받는다. 털 칸은 PrepareDrawRequests가 받는다.
+	PreComputeSlotAllocator computeSlots(layer);
+	PrepareParticles(cameraViewInfo, viewMatrix, hiddenGameObjects, particleDeltaSeconds, computeSlots, layer);
+
+	// 털은 파티클과 같은 시간을 쓰되, 큰 시간 한 번에 털끝이 튀지 않게 FurViewer처럼 1/30초까지만 진행한다.
+	const float furDeltaSeconds = (std::min)(particleDeltaSeconds, MaxFurDeltaSeconds);
+	if (!PrepareDrawRequests(cameraViewInfo, viewMatrix, hasDirectionalShadow, debugDraws, hiddenGameObjects, furDeltaSeconds, computeSlots, layer))
 	{
 		return FramePreparationResult::Failed;
 	}
 
-	PrepareParticles(cameraViewInfo, viewMatrix, hiddenGameObjects, particleDeltaSeconds, layer);
+	// 지난 프레임에 쓰던 칸이나 같은 레이어를 쓰던 다른 World의 칸이 계속 돌지 않게 끈다.
+	computeSlots.DisableUnused();
 
 	return FramePreparationResult::Ready;
 }
@@ -878,6 +907,151 @@ bool RenderScene::PrepareStaticMeshes()
 		if (!HakkoResources::PrepareStaticMesh(*mesh)) { return false; }
 	}
 
+	return true;
+}
+
+void RenderScene::PrepareFurBuffers()
+{
+	for (const StaticMeshComponent* component : staticMeshComponents)
+	{
+		const std::shared_ptr<const StaticMesh>& mesh = component->GetStaticMesh();
+
+		// 이번 프레임에 있어야 할 묶음이다. 재질이 처음 나온 섹션 순서를 따른다.
+		std::vector<FurBufferEntry> wanted;
+		if (component->IsOwnerActive() && IsAssetUsable(mesh))
+		{
+			for (std::size_t sectionIndex = 0; sectionIndex < mesh->GetSectionCount(); ++sectionIndex)
+			{
+				const std::shared_ptr<const Material>& material = component->GetActiveMaterial(mesh->GetSection(sectionIndex).materialIndex);
+				if (material == nullptr || material->parameters.shadingModel != MaterialShadingModel::Fur) { continue; }
+
+				const auto group = std::ranges::find(wanted, material, &FurBufferEntry::material);
+				if (group != wanted.end()) { group->sectionIndices.push_back(sectionIndex); }
+				else { wanted.push_back({ mesh, material, { sectionIndex }, {} }); }
+			}
+		}
+
+		const auto found = furBuffers.find(component);
+		const auto isSameGroup = [](const FurBufferEntry& left, const FurBufferEntry& right)
+		{
+			return left.mesh == right.mesh && left.material == right.material && left.sectionIndices == right.sectionIndices;
+		};
+		if (found != furBuffers.end() && std::ranges::equal(found->second, wanted, isSameGroup)) { continue; }
+		if (found == furBuffers.end() && wanted.empty()) { continue; }
+
+		// 하나라도 바뀌면 컴포넌트의 묶음을 모두 다시 만든다. 재질 전환이나 메시 교체처럼 드문 일이라 묶음별로 맞추지 않는다.
+		if (found != furBuffers.end())
+		{
+			ReleaseFurBufferEntries(found->second);
+			furBuffers.erase(found);
+		}
+		if (wanted.empty()) { continue; }
+
+		for (FurBufferEntry& entry : wanted)
+		{
+			entry.buffers = FurRendering::CreateFurBuffers(L"Fur_" + std::to_wstring(nextFurBufferNumber++), *entry.mesh, entry.sectionIndices);
+		}
+		furBuffers.emplace(component, std::move(wanted));
+	}
+}
+
+void RenderScene::ReleaseFurBufferEntries(const std::vector<FurBufferEntry>& entries)
+{
+	for (const FurBufferEntry& entry : entries)
+	{
+		FurRendering::ReleaseFurBuffers(entry.buffers);
+		// 0이면 아무것도 하지 않는다.
+		Hakko::DataHub::DataBoxCustomizer::RemoveDataBox<DtB_Fur>(entry.furParamsId);
+		Hakko::DataHub::DataBoxCustomizer::RemoveDataBox<DtB_FurSim>(entry.simId);
+		Hakko::DataHub::DataBoxCustomizer::RemoveDataBox<DtB_FurSim>(entry.skinOnlySimId);
+	}
+}
+
+void RenderScene::ResetFurSimulation(const StaticMeshComponent* component)
+{
+	const auto found = furBuffers.find(component);
+	if (found == furBuffers.end()) { return; }
+
+	for (FurBufferEntry& entry : found->second) { entry.needsReset = true; }
+}
+
+bool RenderScene::PrepareFurDraw(FurBufferEntry& entry, Hakko::DataHub::DataBoxID generalId, Hakko::DataHub::DataBoxID boneDataId, const DirectX::XMMATRIX& shaderWorldMatrix, float deltaSeconds, bool hasDirectionalShadow, PreComputeSlotAllocator& computeSlots, std::uint8_t layer)
+{
+	if (entry.buffers.bufferCount == 0) { return false; }
+
+	const MaterialParameters& parameters = entry.material->parameters;
+	// 등록 실패 로그는 FurRendering::RegisterShaders가 남긴다.
+	const Hakko::DataHub::DrawPropID drawProp = FurRendering::FindShellDrawProp(parameters.fur.lightingStyle == FurLightingStyle::Toon);
+	if (drawProp == 0) { return false; }
+
+	// 실패 이유는 PrepareFurTextureProp이 남긴다.
+	Hakko::DataHub::TexPropID texProp = 0;
+	if (!HakkoResources::PrepareFurTextureProp(entry.material.get(), texProp)) { return false; }
+
+	if (!StoreCustomDataBox(entry.furParamsId, FurRendering::MakeFurParams(parameters.fur, parameters.furMaskTexture != nullptr)))
+	{
+		Log::Write(LogLevel::Warning, "RenderScene", "Failed to store fur material data");
+		return false;
+	}
+
+	DirectX::XMFLOAT4X4 worldMatrix;
+	DirectX::XMStoreFloat4x4(&worldMatrix, shaderWorldMatrix);
+	const bool hasMoved = std::memcmp(&worldMatrix, &entry.computedWorldMatrix, sizeof(worldMatrix)) != 0;
+	// 시간이 흐르면 털끝이 스스로 따라오므로 쉬는 자리로 되돌리지 않는다. 일시정지 중 옮긴 객체는 털이 늘어나지 않게 되돌린다.
+	const bool reset = entry.needsReset || (deltaSeconds <= 0.0f && hasMoved);
+	const bool simulates = deltaSeconds > 0.0f || reset;
+	// 스킨 메시는 객체가 그대로여도 뼈가 움직이면 피부가 움직이므로, 털을 흔들지 않는 레이어에서도 피부 위치를 다시 계산한다.
+	const bool skinsOnly = !simulates && boneDataId != 0;
+	if (simulates || skinsOnly)
+	{
+		// 값을 먼저 맞춘다. 칸을 받은 뒤 실패하면 그 칸이 지난 프레임 설정으로 남기 때문이다.
+		// 스키닝 전용은 상자를 따로 써서, 같은 프레임 앞 레이어가 시뮬레이션 상자에 쓴 시간 값을 덮지 않는다.
+		Hakko::DataHub::DataBoxID& simId = skinsOnly ? entry.skinOnlySimId : entry.simId;
+		if (!StoreCustomDataBox(simId, FurRendering::MakeFurSim(parameters.fur, entry.buffers.vertexCount, reset || skinsOnly ? 0.0f : deltaSeconds, reset)))
+		{
+			Log::Write(LogLevel::Warning, "RenderScene", "Failed to store fur simulation data");
+			return false;
+		}
+
+		const std::optional<std::uint8_t> slot = computeSlots.Allocate();
+		if (!slot.has_value())
+		{
+			// 매 프레임 일어날 수 있어 장면마다 한 번만 남긴다.
+			if (!hasWarnedFurSlotLimit) { Log::Write(LogLevel::Warning, "RenderScene", "Not enough compute slots for fur; fur sections are drawn without fur. Particles and fur share 8 slots per layer"); }
+			hasWarnedFurSlotLimit = true;
+			return false;
+		}
+		if (!FurRendering::SetCompute(entry.buffers, layer, *slot, generalId, simId, boneDataId))
+		{
+			Log::Write(LogLevel::Warning, "RenderScene", "Failed to set fur compute");
+			return false;
+		}
+
+		// 스키닝만 한 계산은 털끝을 옮기지 않으므로 이동 기준으로 삼지 않는다.
+		if (simulates)
+		{
+			entry.needsReset = false;
+			entry.computedWorldMatrix = worldMatrix;
+		}
+	}
+
+	FurRendering::ShellDraw draw;
+	draw.generalId = generalId;
+	draw.furParamsId = entry.furParamsId;
+	draw.texProp = texProp;
+	draw.drawProp = drawProp;
+	draw.shellCount = static_cast<std::uint32_t>(parameters.fur.shellCount);
+	if (!FurRendering::SendShellDraw(entry.buffers, draw, layer))
+	{
+		Log::Write(LogLevel::Warning, "RenderScene", "Failed to send fur shell draw");
+		return false;
+	}
+
+	// 일반 메시처럼 레이어의 캐스케이드 0에 넣는다. 셸은 이미 보냈으므로 실패해도 털로 그린다.
+	if (hasDirectionalShadow && !FurRendering::SendShellShadow(entry.buffers, draw, Hakko::DataHub::LayerList[layer].actionGlobalSDWs[0]))
+	{
+		Log::Write(LogLevel::Warning, "RenderScene", "Failed to send fur shadow");
+	}
 	return true;
 }
 
@@ -1069,7 +1243,7 @@ void RenderScene::AppendParticleFlashLights(std::vector<Hakko::DataHub::DataBox_
 	}
 }
 
-bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, bool hasDirectionalShadow, const DebugDrawList& debugDraws, const std::unordered_set<const GameObject*>& hiddenGameObjects, std::uint8_t layer)
+bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, bool hasDirectionalShadow, const DebugDrawList& debugDraws, const std::unordered_set<const GameObject*>& hiddenGameObjects, float furDeltaSeconds, PreComputeSlotAllocator& computeSlots, std::uint8_t layer)
 {
 	// 외곽선 마스크 요청은 메인 요청의 객체 데이터와 뼈 행렬을 그대로 써야 하므로 메인 요청을 제출할 때 함께 보낸다.
 	MeshOutlineColorIds outlineColorIds;
@@ -1174,6 +1348,11 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 		Vector3 localBoundsCenter;
 		std::uint32_t affectLights[std::extent_v<decltype(Hakko::DataHub::DataBox_Render3DGeneral::affectLights)>] = {};
 
+		// 이 컴포넌트의 털 묶음과 이번 레이어에서 정한 그리는 방식이다. 순서가 같다.
+		const auto furFound = furBuffers.find(component);
+		std::vector<FurBufferEntry>* furEntries = furFound != furBuffers.end() ? &furFound->second : nullptr;
+		std::vector<FurDrawState> furDrawStates(furEntries != nullptr ? furEntries->size() : 0, FurDrawState::Undecided);
+
 		// 섹션마다 재질이 다르므로 객체 데이터(재질 색과 수치)도 섹션마다 하나다. 번호는 섹션 번호다.
 		std::vector<Hakko::DataHub::DataBoxID>& objectDataIds = objectDataIdsByLayer[layer][component];
 		for (std::size_t sectionIndex = 0; sectionIndex < mesh->GetSectionCount(); ++sectionIndex)
@@ -1248,6 +1427,30 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 			}
 
 			const Hakko::DataHub::DataBoxID objectDataId = objectDataIds[sectionIndex];
+
+			// 털 섹션은 묶음의 첫 섹션에서 털로 그릴지 정한다. 털로 그렸으면 일반 요청, 그림자와 외곽선을 보내지 않는다.
+			if (furEntries != nullptr)
+			{
+				const auto furEntry = std::ranges::find_if(*furEntries, [sectionIndex](const FurBufferEntry& entry) { return std::ranges::binary_search(entry.sectionIndices, sectionIndex); });
+				if (furEntry != furEntries->end())
+				{
+					FurDrawState& state = furDrawStates[static_cast<std::size_t>(furEntry - furEntries->begin())];
+					if (state == FurDrawState::Undecided)
+					{
+						state = PrepareFurDraw(*furEntry, objectDataId, boneDataId, shaderWorldMatrix, furDeltaSeconds, hasDirectionalShadow, computeSlots, layer) ? FurDrawState::Shell : FurDrawState::Fallback;
+						if (state == FurDrawState::Shell)
+						{
+							// 외곽선은 털끝이 아니라 피부 윤곽이다. 털 계산이 스키닝한 일반 결과 메시라 정적 정점용 채우기로 그린다.
+							Hakko::DataHub::RTB_DrawOPQ outlineRequest{};
+							outlineRequest.meshId = FurRendering::FindPlainMeshId(furEntry->buffers);
+							outlineRequest.subMeshId = 0;
+							outlineRequest.generalId = objectDataId;
+							if (outlineRequest.meshId != 0) { SendMeshOutline(outlineRequest, false, component, outlineColorIds, layer); }
+						}
+					}
+					if (state == FurDrawState::Shell) { continue; }
+				}
+			}
 
 			// 실패 이유는 PrepareMaterialDrawProp이 먼저 남긴다.
 			Hakko::DataHub::DrawPropID drawPropID = 0;
@@ -1331,6 +1534,7 @@ void RenderScene::ClearObjectDataIds()
 	}
 	boneDataIds.clear();
 	particleBuffers.clear();
+	furBuffers.clear();
 	meshBounds.clear();
 	debugColorIds.clear();
 }
