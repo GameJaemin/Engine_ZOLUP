@@ -47,7 +47,8 @@ int RunEditorPlayTests(Engine& engine);
 int RunEditorTitle(Engine& engine);
 int RunWalk(Engine& engine, const std::string& path, bool test, bool capture);
 int RunReview(Engine& engine, const std::string& path);
-int RunEditor(Engine& engine, const BabyDollOnlineLaunch& launch, bool fullscreen);
-int RunGameStart(Engine& engine, const BabyDollOnlineLaunch& launch, bool fullscreen, bool test = false);
+// 시작 창 모드는 Engine 생성자가 정한다. 앱은 실행 중 F11 전환만 맡는다.
+int RunEditor(Engine& engine, const BabyDollOnlineLaunch& launch);
+int RunGameStart(Engine& engine, const BabyDollOnlineLaunch& launch, bool test = false);
 int RunThirdPerson(Engine& engine);
 }

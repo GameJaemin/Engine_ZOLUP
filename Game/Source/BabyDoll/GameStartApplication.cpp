@@ -5,7 +5,6 @@
 #include "CheckpointWriter.h"
 #include "Engine.h"
 #include "GameObject.h"
-#include "GamePlayWindow.h"
 #include "Paths.h"
 #include "PlayerMoveComponent.h"
 #include "PlayerUi.h"
@@ -16,6 +15,7 @@
 #include "Scene/LevelLoader.h"
 #include "World.h"
 #include "WorldContext.h"
+#include <imgui.h>
 #include <algorithm>
 #include <cstdio>
 #include <fstream>
@@ -52,9 +52,8 @@ struct GameStartApplication::Impl {
   Engine *engine = nullptr;
   WorldContext *context = nullptr;
   PrototypeMapViewport *viewport = nullptr;
-  GamePlayWindow display;
   BabyDollOnlineLaunch launch;
-  bool fullscreen, test;
+  bool test;
   int frames = 0;
   Vector3 initialPosition;
   std::string pendingLevel; // level change asked by the session, loaded next update
@@ -68,8 +67,8 @@ struct GameStartApplication::Impl {
     context->SetWorld(std::make_unique<World>());
     return Paths::GetAbsolutePath(level, path) && LoadLevel(path, *context->GetWorld());
   }
-  explicit Impl(const BabyDollOnlineLaunch &value, bool full, bool check)
-      : launch(value), fullscreen(full), test(check) {}
+  explicit Impl(const BabyDollOnlineLaunch &value, bool check)
+      : launch(value), test(check) {}
   // Every crawl passage takes the player from one end to the other, standing on a floor.
   void CheckPassages(BabyDollApplication &app, const char *floor) {
     auto &t = *app.traversal;
@@ -103,8 +102,8 @@ struct GameStartApplication::Impl {
   }
 };
 GameStartApplication::GameStartApplication(const BabyDollOnlineLaunch &launch,
-                                           bool fullscreen, bool test)
-    : impl(std::make_unique<Impl>(launch, fullscreen, test)) {}
+                                           bool test)
+    : impl(std::make_unique<Impl>(launch, test)) {}
 GameStartApplication::~GameStartApplication() = default;
 bool GameStartApplication::OnInitialize(Engine &engine) {
   auto &s = *impl;
@@ -180,11 +179,10 @@ void GameStartApplication::OnUpdate(const InputState &input, float) {
 }
 void GameStartApplication::OnGui() {
   auto &s = *impl;
-  if (s.fullscreen && !s.display.IsFullscreen())
-    s.display.Enter();
   if (ImGui::IsKeyPressed(ImGuiKey_F11, false)) {
-    s.display.Toggle();
-    s.fullscreen = false;
+    const bool windowed = s.engine->GetWindowMode() == WindowMode::Windowed;
+    s.engine->SetWindowMode(windowed ? WindowMode::WindowedFullscreen
+                                     : WindowMode::Windowed);
   }
   auto *map = PrototypeMap::active;
   if (!map || !map->IsReady())
@@ -314,7 +312,6 @@ void GameStartApplication::OnShutdown() noexcept {
     s.context->SetRunning(false);
     s.context->SetWorld(nullptr);
   }
-  s.display.Restore();
   PrototypeMap::active = nullptr;
   PrototypeMap::host = nullptr;
   PrototypeMap::onlineLaunch.reset();

@@ -1,12 +1,16 @@
 #pragma once
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include "Engine.h"
-#include "GamePlayWindow.h"
+#include <Windows.h>
+#include <imgui.h>
 #include <cstdio>
 #include <stdexcept>
 
+// Checks the engine's borderless fullscreen (Engine::SetWindowMode) that the game uses for F11.
 struct GamePlayWindowTests final : IApplication {
   Engine *engine = nullptr;
-  GamePlayWindow display;
   HWND window = nullptr;
   LONG_PTR style = 0;
   RECT original{};
@@ -33,20 +37,27 @@ struct GamePlayWindowTests final : IApplication {
             "game display resolves only its native process window");
       style = GetWindowLongPtrW(window, GWL_STYLE);
       GetWindowRect(window, &original);
-      Check(display.Enter(),
-            "borderless fullscreen starts through game-owned policy");
+      Check(engine->SetWindowMode(WindowMode::WindowedFullscreen),
+            "borderless fullscreen starts through Engine::SetWindowMode");
     }
     if (frame == 3) {
-      Check(display.CoversMonitor(),
+      RECT covered;
+      MONITORINFO monitor{sizeof(monitor)};
+      Check(engine->GetWindowMode() == WindowMode::WindowedFullscreen &&
+                GetWindowRect(window, &covered) &&
+                GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST),
+                                &monitor) &&
+                EqualRect(&covered, &monitor.rcMonitor),
             "native game window covers the entire selected monitor");
       Check(!(GetWindowLongPtrW(window, GWL_STYLE) & WS_CAPTION),
             "fullscreen removes the window title bar");
-      display.Toggle();
+      Check(engine->SetWindowMode(WindowMode::Windowed),
+            "windowed mode is requested through Engine::SetWindowMode");
     }
     if (frame == 6) {
       RECT restored;
       GetWindowRect(window, &restored);
-      Check(!display.IsFullscreen() &&
+      Check(engine->GetWindowMode() == WindowMode::Windowed &&
                 GetWindowLongPtrW(window, GWL_STYLE) == style,
             "windowed toggle restores original native style");
       Check(EqualRect(&restored, &original),
@@ -54,5 +65,5 @@ struct GamePlayWindowTests final : IApplication {
       engine->RequestExit();
     }
   }
-  void OnShutdown() noexcept override { display.Restore(); }
+  void OnShutdown() noexcept override {}
 };

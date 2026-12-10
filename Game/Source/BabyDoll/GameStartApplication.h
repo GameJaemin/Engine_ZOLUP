@@ -7,8 +7,8 @@ struct BabyDollOnlineLaunch;
 // Player launch: load the authored map and show its title, without the editor.
 class GameStartApplication final : public IApplication {
 public:
-  GameStartApplication(const BabyDollOnlineLaunch &launch, bool fullscreen,
-                       bool test = false);
+  explicit GameStartApplication(const BabyDollOnlineLaunch &launch,
+                                bool test = false);
   ~GameStartApplication() override;
   bool UsesGui() const noexcept override { return true; }
   bool OnInitialize(Engine &engine) override;

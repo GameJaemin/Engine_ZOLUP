@@ -8,9 +8,9 @@
 
 namespace GameLaunch
 {
-int RunGameStart(Engine& engine, const BabyDollOnlineLaunch& launch, bool fullscreen, bool test)
+int RunGameStart(Engine& engine, const BabyDollOnlineLaunch& launch, bool test)
 {
-	GameStartApplication app(launch,fullscreen,test);
+	GameStartApplication app(launch,test);
 	try { return engine.Run(app); }
 	catch (...) { app.OnShutdown(); throw; }
 }
@@ -24,9 +24,9 @@ int RunReview(Engine& engine, const std::string& path)
 	LevelReviewApplication app(path);
 	return engine.Run(app);
 }
-int RunEditor(Engine& engine, const BabyDollOnlineLaunch& launch, bool fullscreen)
+int RunEditor(Engine& engine, const BabyDollOnlineLaunch& launch)
 {
-	LevelEditorApplication app(launch, fullscreen);
+	LevelEditorApplication app(launch);
 	return engine.Run(app);
 }
 int RunThirdPerson(Engine& engine)

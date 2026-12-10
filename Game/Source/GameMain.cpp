@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <exception>
+#include <functional>
 
 int wmain(int argc, wchar_t* argv[])
 {
@@ -144,68 +145,64 @@ int wmain(int argc, wchar_t* argv[])
 		}
 	}
 
-	Engine engine(stockLevelReview ? nullptr : &GameLaunch::RegisterComponents);
-	if(editorTitleTest){try{return GameLaunch::RunEditorTitle(engine);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
-	if(gameStartTest){try{return GameLaunch::RunGameStart(engine,onlineLaunch,false,true);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
-	if(widgetCaptureTest){try{return GameLaunch::RunWidgetCapture(engine);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
-	if(prefabize==4){try{return GameLaunch::RunSpreadBasement(engine, resaveOnly);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
-	if(prefabize){try{return GameLaunch::RunPrefabize(engine, prefabize);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
-	if(contentKit){try{return GameLaunch::RunContentKit(engine, contentKit==1, contentKit==3, contentKitOptions);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
-	if(playSpawnAudit){try{return GameLaunch::RunPlaySpawnAudit(engine, playSpawnAudit);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
-	if(contentAuthoringTest){try{return GameLaunch::RunContentAuthoring(engine);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
-	if(hidingAuthoringTest){try{return GameLaunch::RunHidingAuthoring(engine);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
-	if(triggerAuthoringTest){try{return GameLaunch::RunTriggerAuthoring(engine);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
-	if(windowTest){try{return GameLaunch::RunWindowTests(engine);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
-	if(scenarioGuide){try{return GameLaunch::RunScenarioGuide(engine);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
-	if(playerCharacterCapture){try{return GameLaunch::RunPlayerCapture(engine);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
-	if(scenarioReview){try{return GameLaunch::RunScenarioReview(engine, scenarioB1Review);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
-	if(scenarioEditTest){try{return GameLaunch::RunScenarioEdit(engine);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
-	if(scenarioFlow){try{return GameLaunch::RunScenarioFlow(engine, scenarioFirstFloor, scenarioArtSwap);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
-	if(scenarioNetTest){onlineLaunch.autoTest=true;onlineLaunch.v4Scenario=false;try{return GameLaunch::RunPrototypeMap(engine, onlineLaunch, true);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
-	if(scenarioTest){try{return GameLaunch::RunScenario(engine,scenarioFloorsOnly);}catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}}
-	if (testPrototypeNet)
+	// 실행할 것을 먼저 고르고 Engine은 그 뒤에 만든다. 시작 창 모드를 Engine 생성자로 넘겨 창이 처음부터 그 모드로 보이게 하기 위해서다.
+	// 분기는 위에서부터 먼저 맞는 하나만 고르며, 이 순서가 인자 조합의 우선순위다.
+	WindowMode windowMode = WindowMode::Windowed;
+	std::function<int(Engine&)> run;
+	// 예외를 메시지로 출력하고 1을 돌려준다. 에디터와 3인칭 실행은 디버거가 예외 자리에서 멈추도록 감싸지 않는다.
+	const auto guarded = [](auto body) {
+		return [body](Engine& engine) {
+			try { return body(engine); }
+			catch (const std::exception& error) { std::fprintf(stderr, "%s\n", error.what()); return 1; }
+		};
+	};
+	if (editorTitleTest) { run = guarded([](Engine& e) { return GameLaunch::RunEditorTitle(e); }); }
+	else if (gameStartTest) { run = guarded([&](Engine& e) { return GameLaunch::RunGameStart(e, onlineLaunch, true); }); }
+	else if (widgetCaptureTest) { run = guarded([](Engine& e) { return GameLaunch::RunWidgetCapture(e); }); }
+	else if (prefabize == 4) { run = guarded([&](Engine& e) { return GameLaunch::RunSpreadBasement(e, resaveOnly); }); }
+	else if (prefabize) { run = guarded([&](Engine& e) { return GameLaunch::RunPrefabize(e, prefabize); }); }
+	else if (contentKit) { run = guarded([&](Engine& e) { return GameLaunch::RunContentKit(e, contentKit == 1, contentKit == 3, contentKitOptions); }); }
+	else if (playSpawnAudit) { run = guarded([&](Engine& e) { return GameLaunch::RunPlaySpawnAudit(e, playSpawnAudit); }); }
+	else if (contentAuthoringTest) { run = guarded([](Engine& e) { return GameLaunch::RunContentAuthoring(e); }); }
+	else if (hidingAuthoringTest) { run = guarded([](Engine& e) { return GameLaunch::RunHidingAuthoring(e); }); }
+	else if (triggerAuthoringTest) { run = guarded([](Engine& e) { return GameLaunch::RunTriggerAuthoring(e); }); }
+	else if (windowTest) { run = guarded([](Engine& e) { return GameLaunch::RunWindowTests(e); }); }
+	else if (scenarioGuide) { run = guarded([](Engine& e) { return GameLaunch::RunScenarioGuide(e); }); }
+	else if (playerCharacterCapture) { run = guarded([](Engine& e) { return GameLaunch::RunPlayerCapture(e); }); }
+	else if (scenarioReview) { run = guarded([&](Engine& e) { return GameLaunch::RunScenarioReview(e, scenarioB1Review); }); }
+	else if (scenarioEditTest) { run = guarded([](Engine& e) { return GameLaunch::RunScenarioEdit(e); }); }
+	else if (scenarioFlow) { run = guarded([&](Engine& e) { return GameLaunch::RunScenarioFlow(e, scenarioFirstFloor, scenarioArtSwap); }); }
+	else if (scenarioNetTest)
+	{
+		onlineLaunch.autoTest = true; onlineLaunch.v4Scenario = false;
+		run = guarded([&](Engine& e) { return GameLaunch::RunPrototypeMap(e, onlineLaunch, true); });
+	}
+	else if (scenarioTest) { run = guarded([&](Engine& e) { return GameLaunch::RunScenario(e, scenarioFloorsOnly); }); }
+	else if (testPrototypeNet)
 	{
 		onlineLaunch.autoTest = true; onlineLaunch.v4Scenario = !onlineLaunch.expectReject;
 		if (onlineLaunch.autoTestSeconds == 45) { onlineLaunch.autoTestSeconds = 22; }
-		try { return GameLaunch::RunPrototypeMap(engine, onlineLaunch); }
-		catch (const std::exception& error) { std::fprintf(stderr, "%s\n", error.what()); return 1; }
+		run = guarded([&](Engine& e) { return GameLaunch::RunPrototypeMap(e, onlineLaunch); });
 	}
-	if (testPrototype) { try { return GameLaunch::RunPrototypeMap(engine); } catch (const std::exception& e) { std::fprintf(stderr, "%s\n", e.what()); return 1; } }
-	if(walkModeTest)
-	{
-		try{return GameLaunch::RunWalkModeTests(engine);}
-		catch(const std::exception& error){std::fprintf(stderr,"%s\n",error.what());return 1;}
-	}
-	if(editorPlayTest)
-	{
-		try{return GameLaunch::RunEditorPlayTests(engine);}
-		catch(const std::exception& error){std::fprintf(stderr,"%s\n",error.what());return 1;}
-	}
-	if(walkLevel)
-	{
-		try{return GameLaunch::RunWalk(engine, walkPath, walkTest, walkCapture);}
-		catch(const std::exception& error){std::fprintf(stderr,"%s\n",error.what());return 1;}
-	}
-	if(!reviewLevel.empty())
-	{
-		try { return GameLaunch::RunReview(engine, reviewLevel); }
-		catch(const std::exception& error){std::fprintf(stderr,"%s\n",error.what());return 1;}
-	}
-	if (runEditor)
+	else if (testPrototype) { run = guarded([](Engine& e) { return GameLaunch::RunPrototypeMap(e); }); }
+	else if (walkModeTest) { run = guarded([](Engine& e) { return GameLaunch::RunWalkModeTests(e); }); }
+	else if (editorPlayTest) { run = guarded([](Engine& e) { return GameLaunch::RunEditorPlayTests(e); }); }
+	else if (walkLevel) { run = guarded([&](Engine& e) { return GameLaunch::RunWalk(e, walkPath, walkTest, walkCapture); }); }
+	else if (!reviewLevel.empty()) { run = guarded([&](Engine& e) { return GameLaunch::RunReview(e, reviewLevel); }); }
+	else if (runEditor)
 	{
 		// 편집하려고 여는 실행이라 창 모드로 시작한다. 전체 화면은 F11로 켠다.
-		return GameLaunch::RunEditor(engine, onlineLaunch, false);
+		run = [&](Engine& e) { return GameLaunch::RunEditor(e, onlineLaunch); };
+	}
+	else if (runThirdPerson) { run = [](Engine& e) { return GameLaunch::RunThirdPerson(e); }; }
+	else if (!onlineLaunch.host && !onlineLaunch.join) { run = [&](Engine& e) { return GameLaunch::RunEditor(e, onlineLaunch); }; }
+	else
+	{
+		// 전체 화면으로 시작하는 실행은 온라인 게임 시작 하나다. --windowed로 끈다.
+		if (startFullscreen) { windowMode = WindowMode::WindowedFullscreen; }
+		run = guarded([&](Engine& e) { return GameLaunch::RunGameStart(e, onlineLaunch); });
 	}
 
-	if (runThirdPerson)
-	{
-		return GameLaunch::RunThirdPerson(engine);
-	}
-
-	if (!onlineLaunch.host && !onlineLaunch.join)
-	{
-		return GameLaunch::RunEditor(engine, onlineLaunch, false);
-	}
-	try { return GameLaunch::RunGameStart(engine, onlineLaunch, startFullscreen); }
-	catch(const std::exception& error){std::fprintf(stderr,"%s\n",error.what());return 1;}
+	Engine engine(stockLevelReview ? nullptr : &GameLaunch::RegisterComponents, windowMode);
+	return run(engine);
 }

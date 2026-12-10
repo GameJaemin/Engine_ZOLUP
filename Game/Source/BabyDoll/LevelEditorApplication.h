@@ -4,7 +4,6 @@
 #include "LevelEditorPlayComponent.h"
 #include "PrototypeMapComponent.h"
 #include "PrototypeMapViewport.h"
-#include "GamePlayWindow.h"
 #include "TriggerAuthoring.h"
 #include "HidingAuthoring.h"
 #include "PatrolRouteAuthoring.h"
@@ -17,18 +16,18 @@
 class LevelEditorApplication final : public IApplication
 {
   public:
-	explicit LevelEditorApplication(const BabyDollOnlineLaunch& launch = {}, bool fullscreen = true) : startFullscreen(fullscreen)
+	explicit LevelEditorApplication(const BabyDollOnlineLaunch& launch = {})
 	{
 		if (launch.host || launch.join) { PrototypeMap::onlineLaunch = launch; }
 	}
 	bool UsesGui() const noexcept override { return editor.UsesGui(); }
 	bool OnInitialize(Engine &engine) override
 	{
+		host = &engine;
 		LevelEditorPlay::host = &engine;
 		PrototypeMap::host = &engine;
 		if (!editor.OnInitialize(engine)) { return false; }
 		if (!RegisterInteractionVolumeVisualizer(ComponentVisualizerRegistry::Get())) { return false; }
-		if (startFullscreen) display.Enter();
 		if (!capturePumpTarget.Initialize(L"MapPrototype.CapturePump", 1, 1)) { return false; }
 		auto viewport = std::make_unique<PrototypeMapViewport>();
 		capturePump = viewport.get();
@@ -75,8 +74,11 @@ class LevelEditorApplication final : public IApplication
 	}
 	void OnGui() override
 	{
-		if (startFullscreen && !displayInitialized) { displayInitialized = display.Enter(); }
-		if (ImGui::IsKeyPressed(ImGuiKey_F11, false)) { display.Toggle(); startFullscreen=false; displayInitialized=true; }
+		if (ImGui::IsKeyPressed(ImGuiKey_F11, false))
+		{
+			const bool windowed = host->GetWindowMode() == WindowMode::Windowed;
+			host->SetWindowMode(windowed ? WindowMode::WindowedFullscreen : WindowMode::Windowed);
+		}
 		SoundAuthoring::HideRings();
 		editor.OnGui();
 		TriggerAuthoring::DrawPanel();
@@ -118,7 +120,6 @@ class LevelEditorApplication final : public IApplication
 	void OnShutdown() noexcept override
 	{
 		SoundAuthoring::HideRings();
-		display.Restore();
 		if (capturePump) { capturePump->ClearCaptures(); capturePump->SetRenderTarget(nullptr); }
 		editor.OnShutdown();
 		capturePumpTarget.Shutdown();
@@ -126,11 +127,11 @@ class LevelEditorApplication final : public IApplication
 		LevelEditorPlay::host = nullptr;
 		PrototypeMap::host = nullptr;
 		PrototypeMap::onlineLaunch.reset();
+		host = nullptr;
 	}
 
   private:
-	GamePlayWindow display;
-	bool startFullscreen=true, displayInitialized=false;
+	Engine* host = nullptr; // OnInitialize부터 OnShutdown까지 유효하다. F11 창 모드 전환에 쓴다.
 	EditorApplication editor;
 	TextureRenderTarget2D capturePumpTarget;
 	PrototypeMapViewport* capturePump = nullptr;
