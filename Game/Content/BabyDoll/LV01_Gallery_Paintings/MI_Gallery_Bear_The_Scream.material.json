@@ -1,0 +1,10 @@
+{
+  "baseColor": [
+    1,
+    1,
+    1
+  ],
+  "baseColorTexture": "Game/Content/BabyDoll/LV01_Gallery_Paintings/Textures/T_Gallery_Bear_The_Scream.png",
+  "roughness": 0.86,
+  "metallic": 0
+}
