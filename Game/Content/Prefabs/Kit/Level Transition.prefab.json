@@ -1,0 +1,67 @@
+{
+	"rootObject": "222b7b85-0607-4810-b2dc-6052ef7ef6fa",
+	"objects": [
+		{
+			"id": "222b7b85-0607-4810-b2dc-6052ef7ef6fa",
+			"name": "Level Transition",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							1.0,
+							1.0,
+							1.0
+						]
+					}
+				},
+				{
+					"type": "BoxColliderComponent",
+					"fields": {
+						"localCenter": [
+							0.0,
+							150.0,
+							0.0
+						],
+						"localHalfExtents": [
+							120.0,
+							150.0,
+							120.0
+						],
+						"collisionPreset": "Custom",
+						"customCollision": [
+							1,
+							0,
+							0,
+							1,
+							0,
+							2,
+							1,
+							3,
+							0
+						]
+					}
+				},
+				{
+					"type": "LevelTransitionComponent",
+					"fields": {
+						"targetLevel": "Game/Content/Maps/L_B1F_Factory.level.json",
+						"arrivalID": "b1.start",
+						"fadeSeconds": 1.0
+					}
+				}
+			]
+		}
+	]
+}

@@ -329,7 +329,8 @@ auto TriggerActionComponent::Names() -> const std::vector<std::string> & {
                                                "완료",
                                                "셔터 닫기",
                                                "셔터 열기",
-                                               "직접 명령 (호환)"};
+                                               "직접 명령 (호환)",
+                                               "다른 맵으로 이동 (레벨 전환)"};
     return n;
   }
 
@@ -399,6 +400,8 @@ auto TriggerActionComponent::Line() const -> std::string {
       return "shutter|" + target + "|open";
     case 25:
       return text;
+    case 26: // text: map path, target: arrival designID, value: fade seconds
+      return "level|" + text + "|" + target + "|" + number(value);
     }
     return {};
   }
@@ -675,6 +678,12 @@ auto ContentAuthoring::Parse(const std::string &line) -> std::unique_ptr<Trigger
     s->action = arg(2) == "0" ? 8 : 7;
   if (op == "shutter")
     s->action = arg(2) == "open" ? 24 : 23;
+  if (op == "level") {
+    s->action = 26;
+    s->text = arg(1);
+    s->target = arg(2);
+    s->value = number(3, 1);
+  }
   if (op == "wait" || op == "stage" || op == "chapter")
     s->value = number(1, 1);
   if (op == "flag")
@@ -853,8 +862,8 @@ auto ContentAuthoring::Register(TypeRegistry<Component> &r) -> bool {
        ok
   SF(order, "실행 순서");
   SF(enabled, "단계 활성");
-  SF(target, "대상 ID / 상태 이름 ($self 가능)");
-  SF(text, "문구 / 자막 / 소음 효과음 ID");
+  SF(target, "대상 ID / 상태 이름 ($self 가능) / 맵 이동: 도착 지점 ID");
+  SF(text, "문구 / 자막 / 소음 효과음 ID / 맵 이동: 맵 경로");
 #undef SF
   ok = r.AddField<S>(
            "action", [](const S &s) { return s.action; },

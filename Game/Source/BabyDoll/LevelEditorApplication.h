@@ -10,6 +10,8 @@
 #include "PatrolRouteAuthoring.h"
 #include "PlayerStartWalk.h"
 #include "SoundAuthoring.h"
+#include <string>
+#include <utility>
 
 // Game-side composition of the stock editor and its original Play toolbar.
 class LevelEditorApplication final : public IApplication
@@ -36,6 +38,14 @@ class LevelEditorApplication final : public IApplication
 	}
 	void OnUpdate(const InputState &input, float dt) override
 	{
+		// The game asked for the next floor map (1F stairs -> B1F): swap the Play
+		// World before anything updates it. Stop still returns to the edited map.
+		if (!pendingLevel.empty())
+		{
+			if (capturePump) { capturePump->ClearCaptures(); }
+			continuedRun = editor.ReplacePlayLevel(std::exchange(pendingLevel, {}));
+			arrival = continuedRun ? std::exchange(pendingArrival, {}) : std::string{};
+		}
 		if (LevelEditorPlay::active)
 		{
 			LevelEditorPlay::active->RouteEditorInput(input);
@@ -54,6 +64,11 @@ class LevelEditorApplication final : public IApplication
 		// Toolbar requests may have destroyed the previous Play World.
 		if (PrototypeMap::active)
 		{
+			if (!PrototypeMap::active->IsReady())
+			{
+				PrototypeMap::active->continueRun = std::exchange(continuedRun, false);
+				PrototypeMap::active->arrivalID = std::exchange(arrival, {});
+			}
 			PrototypeMap::active->PrepareForEditorPlay();
 			PrototypeMap::active->RouteInput(input);
 		}
@@ -69,6 +84,11 @@ class LevelEditorApplication final : public IApplication
 		if (PrototypeMap::active)
 		{
 			PrototypeMap::active->Advance();
+			if (auto request = PrototypeMap::active->TakeRequestedLevel(); !request.level.empty())
+			{
+				pendingLevel = std::move(request.level);
+				pendingArrival = std::move(request.arrival);
+			}
 			PrototypeMap::active->DrawPanel();
 			if(capturePump)capturePump->PreparePresentation();
 		}
@@ -114,4 +134,7 @@ class LevelEditorApplication final : public IApplication
 	EditorApplication editor;
 	TextureRenderTarget2D capturePumpTarget;
 	PrototypeMapViewport* capturePump = nullptr;
+	std::string pendingLevel; // next map asked by the game in Play (level step)
+	std::string pendingArrival, arrival; // designID to arrive at in that map
+	bool continuedRun = false; // the Play World was loaded by a floor change
 };

@@ -58,6 +58,9 @@ bool RegisterPrototypeMapComponents(TypeRegistry<Component> &registry)
 	}
 	bool ok = TriggerAuthoring::Register(registry) && HidingAuthoring::Register(registry);
 	ok = registry.AddField<PrototypeMapComponent>("rulesVersion", &PrototypeMapComponent::GetRulesVersion, &PrototypeMapComponent::SetRulesVersion) && ok;
+	ok = registry.AddField<PrototypeMapComponent>("nextLevel", [](const PrototypeMapComponent& c) { return c.nextLevel; }, [](PrototypeMapComponent& c, const std::string& value) { c.nextLevel = value; }, {.displayName = "다음 층 맵 (chapter|2에서 불러옴)"}) && ok;
+	ok = registry.AddField<PrototypeMapComponent>("firstLevel", [](const PrototypeMapComponent& c) { return c.firstLevel; }, [](PrototypeMapComponent& c, const std::string& value) { c.firstLevel = value; }, {.displayName = "새 게임 시작 맵 (게임 실행기)"}) && ok;
+	ok = registry.AddField<PrototypeMapComponent>("startChapter", [](const PrototypeMapComponent& c) { return c.startChapter; }, [](PrototypeMapComponent& c, int value) { if (value < 1 || value > 2) { return false; } c.startChapter = value; return true; }, {.displayName = "시작 챕터 (1: 1층, 2: 지하 1층)"}) && ok;
 	ok = registry.AddField<PrototypeMapComponent>("soloControls", &PrototypeMapComponent::GetSoloControls, &PrototypeMapComponent::SetSoloControls) && ok;
 ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMapComponent& c) { return c.assistMode; }, [](PrototypeMapComponent& c, int value) { if (value < 0 || value > 2) { return false; } c.assistMode = value; return true; }, {.enumNames = {"A - Ignore mistakes", "B - Interaction sounds only", "C - Reduce mistake radius"}}) && ok;
 	ok = registry.AddField<PrototypeMapComponent>("assistDeathCount", [](const PrototypeMapComponent& c) { return c.assistDeathCount; }, [](PrototypeMapComponent& c, float value) { c.assistDeathCount = value; }) && ok;

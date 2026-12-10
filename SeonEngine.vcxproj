@@ -585,6 +585,8 @@
   <ItemGroup>
     <ClCompile Include="Game\Source\BabyDoll\PhysicsProps.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\PhysicsProps.h" />
+    <ClCompile Include="Game\Source\BabyDoll\LevelTransitionComponent.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\LevelTransitionComponent.h" />
     <ClCompile Include="Game\Source\BabyDoll\ProximityLightComponent.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\ProximityLightComponent.h" />
     <ClCompile Include="Game\Source\BabyDoll\RearCameraComponent.cpp" />

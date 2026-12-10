@@ -71,6 +71,26 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     }
   }
   inputAdapter.keys = playerUi->bindings;
+  if (arrivalPending) {
+    // Loaded by a floor change (1F stairs -> B1F, or New Game -> 1F): start
+    // the run at once. B1F arrives awake, without the title camera blend.
+    arrivalPending = false;
+    BeginWidgetRun(false);
+    if (mapStartChapter == 2) {
+      playerUi->transition = 0;
+      playerWakeRemaining = wakeLockRemaining = 0;
+    }
+    // Arrive where the level step asked (a marker or start in this map).
+    if (const auto *spot = arrivalID.empty() ? nullptr : levelScenario->Find(arrivalID)) {
+      player->Teleport(spot->transform.position);
+      player->SetYaw(spot->transform.rotation.ToEulerAngles().yaw);
+      orbit->Reset(player->GetPosition() + Vector3{0, config.cameraAimHeight, 0}, player->GetYaw(), config);
+    }
+    arrivalFade = ArrivalFadeSeconds;
+    paused = false;
+    SetCaptured(true);
+    SaveCheckpoint(mapStandalone); // the game saves the arrival; editor Play keeps it in memory
+  }
   if (OnlineActive()) {
     soloControls = freeMove = false;
     return false;
@@ -167,8 +187,13 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
         } else if (action == "조작 가이드") {
           ui.screen = 2;
           ui.selected = 0;
-        } else if (action == "게임 시작" || action == "다시 하기")
-          BeginWidgetRun(false);
+        } else if (action == "게임 시작" || action == "다시 하기") {
+          // A later floor map in the game launcher: a new game starts on 1F.
+          if (mapStandalone && !mapFirstLevel.empty())
+            requestedLevel = mapFirstLevel;
+          else
+            BeginWidgetRun(false);
+        }
         else if (action == "계속하기") {
           if (fresh)
             BeginWidgetRun(true);

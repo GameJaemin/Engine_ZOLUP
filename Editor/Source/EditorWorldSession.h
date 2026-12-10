@@ -174,6 +174,12 @@ public:
 	/** Play World를 버리고 선택을 Edit World의 같은 ObjectID 객체로 되돌린다. 편집 중이면 아무 일도 하지 않는다. */
 	void StopPlay(EditorSelection& selection);
 
+	/**
+	 * Play 중에만 path(절대 경로)의 맵을 새 Play World로 불러와 지금 Play World를 버리고 바꾼다. 선택은 새 World에서 비운다.
+	 * Edit World와 Play 상태(Playing/Paused)는 그대로다. 편집 중이거나 불러오지 못하면 아무것도 바꾸지 않고 false를 반환한다.
+	 */
+	bool ReplacePlayWorld(const std::filesystem::path& path, EditorSelection& selection);
+
 	/** Playing과 Paused 사이만 바꾸고 Play 칸을 돌리거나 멈춘다. 편집 중이면 false를 반환한다. */
 	bool SetPaused(bool paused);
 

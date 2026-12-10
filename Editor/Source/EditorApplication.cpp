@@ -877,6 +877,17 @@ void EditorApplication::ProcessWidgetCloseRequest()
 	if (widgetDesignerPanel.TakeCloseRequest()) { StartAction(PendingActionType::CloseWidget); }
 }
 
+bool EditorApplication::ReplacePlayLevel(const std::string& relativePath)
+{
+	std::filesystem::path absolutePath;
+	if (!Paths::GetAbsolutePath(relativePath, absolutePath) || !worldSession->ReplacePlayWorld(absolutePath, selection))
+	{
+		Log::Write(LogLevel::Error, "Editor", "Could not load the next map in Play: " + relativePath);
+		return false;
+	}
+	return true;
+}
+
 void EditorApplication::OpenRequestedLevel(const std::string& relativePath)
 {
 	std::filesystem::path absolutePath;

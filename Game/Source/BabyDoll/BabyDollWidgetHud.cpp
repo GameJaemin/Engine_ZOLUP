@@ -151,22 +151,17 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
       auto text = BabyDoll::HudRoot::Typed(s.radioSay, age, speed);
       text = BabyDoll::HudRoot::Wrap(*h.radio.view, text, 420,
                                      int(s.Tune("radioTextMaxLines", 3)));
-      Vector2 pos{960, 750};
-      Vector3 source{};
-      bool found = false;
-      if (auto *v = ScenarioBinding(s.radioSayID); v && v->acquired) {
-        source = player->GetPosition() + Vector3{0, 150, 0};
-        found = true;
-      } else if (auto *item = s.Find(s.radioSayID)) {
+      // 라디오(또는 들고 있는 플레이어) 머리 위 월드 위치에 고정한다.
+      // 화면 밖이나 카메라 뒤면 화면에 고정해 따라오게 하지 않고 숨긴다.
+      std::optional<Vector3> source;
+      if (auto *v = ScenarioBinding(s.radioSayID))
+        source = v->acquired ? player->GetPosition() + Vector3{0, 150, 0}
+                             : v->item.transform.position + Vector3{0, 60, 0};
+      else if (auto *item = s.Find(s.radioSayID))
         source = item->transform.position + Vector3{0, 60, 0};
-        found = true;
-      }
-      if (found)
-        if (auto p = Project(*camera, source))
-          pos = *p;
-      pos.x = std::clamp(pos.x, 280.f, 1640.f);
-      pos.y = std::clamp(pos.y, 140.f, 770.f);
-      h.root.Set(h.radio, text, pos, {}, {.5f, 1});
+      if (source)
+        if (auto p = Project(*camera, *source))
+          h.root.Set(h.radio, text, *p, {}, {.5f, 1});
     }
   }
   if (respawnWaiting)

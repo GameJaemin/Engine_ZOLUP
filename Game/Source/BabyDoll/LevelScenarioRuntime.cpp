@@ -152,11 +152,15 @@ bool BabyDollApplication::InitializeScenario() {
   interactionOverlaps.reset();
   interactionLatch = {};
   levelScenario = std::make_unique<LevelScenario>();
+  levelTransition = {};
   auto &s = *levelScenario;
   s.Bind(contentScene->document);
+  // A floor map needs only its own chapter's anchors (1F: start and Stitch;
+  // B1F: arrival, landing and the belt). The combined map needs all of them.
   if(!genericContentMode)for (auto id : {"player.start", "monster.1", "monster.2", "b1.start",
                   "b1.landing", "belt.start", "belt.finish"})
-    if (!s.Find(id)) {
+    if (std::string_view key = id; !(key == "player.start" || key == "monster.1" ? MapHasChapter(1) : MapHasChapter(2))) continue;
+    else if (!s.Find(id)) {
       Log::Write(LogLevel::Error, "LevelScenario",
                  std::string("Missing required placement ") + id);
       return false;
@@ -273,8 +277,9 @@ bool BabyDollApplication::InitializeScenario() {
     }
 
   if(genericContentMode){s.visible=monsterPlaced;s.scriptMonster=false;aiEnabled=monsterPlaced;brain->Reset(monsterStart);s.objective="주변을 살펴보세요";}
-  else {aiEnabled = false;monsterPlaced = false;brain->Reset(s.Find("monster.1")->transform.position);s.visible = false;}
+  else {aiEnabled = false;monsterPlaced = false;brain->Reset(MapHasChapter(1) ? s.Find("monster.1")->transform.position : monsterStart);s.visible = false;}
   if (!InitializeScenarioStitches()) return false;
+  if (!genericContentMode && !MapHasChapter(1)) EnterBasementChapter();
   scenarioOverlaps = std::make_unique<ScenarioOverlapTriggers>(*world);
   if (!scenarioOverlaps->Initialize(contentScene->document, player->GetPosition(),
                                      &contentScene->placedRoots)) {
@@ -813,6 +818,15 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   ScenarioPerformance::Scope profile("Scenario");
   auto &s = *levelScenario;
   s.time += dt;
+  if (!levelTransition.level.empty()) {
+    command = {}; // leaving: no walking while the screen fades out
+    levelTransition.elapsed += dt;
+    if (levelTransition.elapsed >= levelTransition.seconds && requestedLevel.empty()) {
+      requestedLevel = levelTransition.level;
+      requestedArrival = levelTransition.arrival;
+    }
+  }
+  arrivalFade = (std::max)(0.f, arrivalFade - dt);
   if (s.chapter == 2)
     if (const auto *room = s.Find("control.room"); room && ScenarioContains(*room, player->GetPosition()))
       s.flags["control.visited"] = true;
@@ -1275,41 +1289,24 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
           continue;
         run.wait = config.roarTime;
         break;
+      } else if (op == "level") {
+        // level|<map path>|<arrival designID>|<fade seconds>: fade out, then
+        // the host loads the map. Later lines of this run do not run here.
+        BeginLevelTransition(a(1), a(2), num(3, 1.f));
+        run.next = run.lines.size();
+        break;
       } else if (op == "chapter") {
-        s.chapter = int(num(1, 2));
+        const int chapter = int(num(1, 2));
+        // 1F floor map: B1F is its own map. The host loads it after this update.
+        if (!genericContentMode && chapter == 2 && !mapNextLevel.empty()) {
+          requestedLevel = mapNextLevel;
+          run.next = run.lines.size();
+          break;
+        }
+        s.chapter = chapter;
         s.stage = 1;
         if(genericContentMode)continue;
-        s.inside.clear();
-        s.knockID.clear();
-        s.flags["chase"] = false;
-        s.forceHeart = false;
-        s.scriptMonster = false;
-        s.visible = true;
-        player->Teleport(point("b1.start"));
-        SelectScenarioStitch(2);
-        brain->Reset(monsterStart);
-        CloseStairShutter();
-        if (auto placedRoute = PatrolRouteAuthoring::Find(*world, "b1.patrol"))
-          brain->SetPatrolRoute(placedRoute->points, placedRoute->wait);
-        else { // legacy maps: loose patrol2 points
-          std::vector<const ContentItem *> nodes;
-          for (auto &i : contentScene->document.items)
-            if (i.role == "patrol2")
-              nodes.push_back(&i);
-          std::sort(nodes.begin(), nodes.end(),
-                    [](auto *a, auto *b) { return a->order < b->order; });
-          std::vector<Vector3> route;
-          for (auto *n : nodes)
-            route.push_back(n->transform.position);
-          brain->SetPatrolRoute(
-              route.empty()
-                  ? std::vector<Vector3>{point("monster.2"), point("b1.hall")}
-                  : route);
-        }
-        config.patrolSpeed = s.Tune("patrol2", 160);
-        config.chaseSpeed = s.Tune("chase2", 320);
-        s.objective =
-            "화물 엘리베이터를 확인하고 하행 벨트를 타자";
+        EnterBasementChapter();
       } else if (op == "clear") {
         progress.stage = EscapeStage::Cleared;
         clearTime = gameTime;
@@ -1702,7 +1699,7 @@ void BabyDollApplication::RefreshScenarioVisuals() {
     if (item.role == "stateVisual" && !ScenarioCondition(item.triggerCondition)) hide = true;
     float visualY = item.transform.position.y;
     const bool endingSet = item.designID.starts_with("ending.");
-    bool inactive = (s.chapter == 1 ? visualY < -100 : visualY > -100) ||
+    bool inactive = (SplitFloorsByHeight() && (s.chapter == 1 ? visualY < -100 : visualY > -100)) ||
                     (endingSet != s.Flag("ending"));
     if(genericContentMode)inactive=false;
     if (auto *b = ScenarioBinding(item.designID)) {
@@ -1711,7 +1708,7 @@ void BabyDollApplication::RefreshScenarioVisuals() {
       if (b->item.behavior == ContentBehavior::Lure && b->acquired) {
         visualY = inventory->Holds(b->item.keyID) ? player->GetPosition().y
                                                      : b->lurePosition.y;
-        inactive = (s.chapter == 1 ? visualY < -100 : visualY > -100) ||
+        inactive = (SplitFloorsByHeight() && (s.chapter == 1 ? visualY < -100 : visualY > -100)) ||
                    s.Flag("ending");
       }
       if (b->destroyed && b->table<0)
@@ -1761,8 +1758,8 @@ void BabyDollApplication::RefreshScenarioVisuals() {
         cameraCeiling.Build(item.designID, *root);
       cameraCeiling.SetEnabled(item.designID, !hide);
     }
-    if(!hide && item.role=="beltPart") {
-      const auto a=s.Find("belt.start")->transform.position,b=s.Find("belt.finish")->transform.position;
+    if(const auto *from=!hide && item.role=="beltPart"?s.Find("belt.start"):nullptr,*to=from?s.Find("belt.finish"):nullptr; to) {
+      const auto a=from->transform.position,b=to->transform.position;
       float t=std::fmod(s.time*s.Tune(s.Flag("belt.up")?"beltUpSpeed":"beltDownSpeed",s.Flag("belt.up")?190.f:260.f)/BeltPath::Length(a,b)+item.order*.173f,1.f);
       if(s.Flag("belt.up"))t=1-t;
       root->GetComponent<TransformComponent>()->SetPosition(BeltPath::Position(a,b,t)+Vector3{0,15,0});
@@ -1783,7 +1780,7 @@ void BabyDollApplication::RefreshScenarioVisuals() {
             s.Flag(item.role == "powerIndicator" ? "power" : "elevator.power")
                 ? Vector3{.05f, 1, .1f}
                 : Vector3{1, .05f, .02f});
-      } else if (item.transform.position.y < -900)
+      } else if (InBasement(item.transform.position))
         light->SetEnabled(s.Flag("power"));
       else
         light->SetEnabled(true);
@@ -1852,4 +1849,62 @@ void BabyDollApplication::PresentScenarioCamera() {
       }
     }
   }
+}
+
+// Chapter 2 starts on B1F: from the 1F stairs in the combined map, or when a
+// B1F floor map starts (startChapter 2) or restarts its run.
+void BabyDollApplication::EnterBasementChapter() {
+  if (!levelScenario || genericContentMode)
+    return;
+  auto &s = *levelScenario;
+  const auto point = [&](const std::string &id) {
+    auto *i = s.Find(id);
+    return i ? i->transform.position : player->GetPosition();
+  };
+  s.chapter = 2;
+  s.inside.clear();
+  s.knockID.clear();
+  s.flags["chase"] = false;
+  s.forceHeart = false;
+  s.scriptMonster = false;
+  s.visible = true;
+  player->Teleport(point("b1.start"));
+  SelectScenarioStitch(2);
+
+  brain->Reset(monsterStart);
+  CloseStairShutter();
+  if (auto placedRoute = PatrolRouteAuthoring::Find(*world, "b1.patrol"))
+    brain->SetPatrolRoute(placedRoute->points, placedRoute->wait);
+  else { // legacy maps: loose patrol2 points
+    std::vector<const ContentItem *> nodes;
+    for (auto &i : contentScene->document.items)
+      if (i.role == "patrol2")
+        nodes.push_back(&i);
+    std::sort(nodes.begin(), nodes.end(),
+              [](auto *a, auto *b) { return a->order < b->order; });
+    std::vector<Vector3> route;
+    for (auto *n : nodes)
+      route.push_back(n->transform.position);
+    brain->SetPatrolRoute(
+        route.empty()
+            ? std::vector<Vector3>{point("monster.2"), point("b1.hall")}
+            : route);
+  }
+  config.patrolSpeed = s.Tune("patrol2", 160);
+  config.chaseSpeed = s.Tune("chase2", 320);
+  s.objective =
+      "화물 엘리베이터를 확인하고 하행 벨트를 타자";
+}
+
+float BabyDollApplication::LevelFadeAlpha() const {
+  float alpha = arrivalFade / ArrivalFadeSeconds;
+  if (!levelTransition.level.empty())
+    alpha = (std::max)(alpha, levelTransition.seconds > 0 ? levelTransition.elapsed / levelTransition.seconds : 1.f);
+  return std::clamp(alpha, 0.f, 1.f);
+}
+
+void BabyDollApplication::BeginLevelTransition(const std::string &level, const std::string &arrival, float seconds) {
+  if (level.empty() || !levelTransition.level.empty() || !requestedLevel.empty())
+    return;
+  levelTransition = {level, arrival, std::isfinite(seconds) ? std::clamp(seconds, 0.f, 10.f) : 1.f, 0.f};
 }

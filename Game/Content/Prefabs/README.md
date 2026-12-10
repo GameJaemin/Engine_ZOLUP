@@ -67,6 +67,7 @@
 | Room | AreaContent | 방 영역 (새 맵용) |
 | Marker | MarkerContent | 시나리오가 찾는 위치 (스폰, 착지점 등) |
 | Trigger | TriggerContent | 밟으면 실행되는 단계 |
+| Level Transition | BoxCollider(엔진 트리거) + LevelTransition | 플레이어가 박스에 겹치면 화면이 어두워지고 다른 맵으로 이동. 이동할 맵 경로, 도착 지점 designID(비우면 그 맵의 시작), 페이드 초를 컴포넌트에 넣는다. 콜라이더는 WorldDynamic, Pawn에만 Overlap |
 | Player Start / Enemy Start / Patrol Route | 시작 위치, 순찰 경로 | |
 | Ambient Sound / Sound Loop | 소리 | |
 | Lamp | PointLight + ProximityLight | 스티치가 오면 깜빡이다 꺼지는 조명. 아래 "스티치 근처 소등" |

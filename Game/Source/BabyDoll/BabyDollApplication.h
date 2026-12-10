@@ -136,6 +136,9 @@ public:
 	void OnShutdown() noexcept override;
 	/** 명령줄로 받은 온라인 시작 설정이다. Engine::Run 전에 호출한다. */
 	void ConfigureOnlineLaunch(const BabyDollOnlineLaunch& launch);
+	// Starts a level change (LevelTransitionComponent, or a "level" trigger step).
+	// Ignored while one is already running.
+	void BeginLevelTransition(const std::string& level, const std::string& arrival, float seconds);
 
 private:
 	bool HandleWidgetMenu(const InputState& input, float elapsed);
@@ -190,6 +193,7 @@ private:
 	void SelectScenarioStitch(int chapter);
 	void FilterScenarioPatrol();
 	void CloseStairShutter();
+	void EnterBasementChapter();
 	std::unique_ptr<ScenarioStitchActors> scenarioStitches;
 	bool LoadCharacterContent();
 	bool BuildPlayerCharacter();
@@ -283,6 +287,27 @@ private:
 	std::unique_ptr<BabyDollV4> v4;
 	bool levelScenarioEnabled = false;
 	bool genericContentMode = false;
+	// Story floor maps (PrototypeMapComponent). The combined map keeps both
+	// chapters: startChapter 1 and no nextLevel.
+	int mapStartChapter = 1;
+	std::string mapNextLevel, mapFirstLevel;
+	bool mapStandalone = false; // game launcher, not editor Play
+	bool arrivalPending = false; // loaded by a floor change: start without the title
+	std::string requestedLevel; // floor change for the host, project-relative
+	std::string requestedArrival; // designID to stand at in the requested map (empty: its start)
+	std::string arrivalID; // set when this map was loaded by a level step: where to arrive
+	// A trigger's "level|map|arrival|seconds" step: the screen fades to black,
+	// input stops, then the host loads the map (Kit/Level Transition prefab).
+	struct LevelTransitionState { std::string level, arrival; float seconds = 1, elapsed = 0; };
+	LevelTransitionState levelTransition;
+	float arrivalFade = 0; // fade-in left after arriving from another map
+	static constexpr float ArrivalFadeSeconds = .8f;
+	float LevelFadeAlpha() const;
+	bool MapHasChapter(int chapter) const { return chapter == 2 ? mapStartChapter == 2 || mapNextLevel.empty() : mapStartChapter == 1; }
+	// The combined map keeps both floors and shows only the current one (by
+	// height). A floor map holds one floor: its stairs below -100 stay visible.
+	bool SplitFloorsByHeight() const { return MapHasChapter(1) && MapHasChapter(2); }
+	bool InBasement(const Vector3& p) const { return mapStartChapter == 2 || p.y < -900; }
 	std::unique_ptr<LevelScenario> levelScenario;
 	std::unique_ptr<ScenarioOverlapTriggers> scenarioOverlaps;
 	std::unique_ptr<InteractionOverlaps> interactionOverlaps;

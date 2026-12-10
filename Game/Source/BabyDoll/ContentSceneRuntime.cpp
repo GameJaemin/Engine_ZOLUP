@@ -29,12 +29,15 @@
 #include "HandInventoryComponent.h"
 #include "ObjectSoundComponent.h"
 #include "VoxelDollComponent.h"
+#include "LevelScenario.h"
+#include "LevelTransitionComponent.h"
 #include "Paths.h"
 #include "PlayerMoveComponent.h"
 #include "Prefab/Prefab.h"
 #include "PrototypeMapComponent.h"
 #include "ProximityLightComponent.h"
 #include "World.h"
+#include <filesystem>
 #include <unordered_set>
 #include <algorithm>
 #include <map>
@@ -251,6 +254,31 @@ namespace
 		}
 		return result;
 	}
+	// A Ground region as a walkable patch. Unturned regions rise along +z; a region
+	// turned in 90-degree steps of yaw rises along its turned +z (world x or z).
+	GroundPatch GroundPatchOf(const ContentItem& i)
+	{
+		const Transform turn{{}, i.transform.rotation, {1, 1, 1}};
+		const Matrix4x4 m = turn.ToMatrix();
+		const Vector3 forward = m.TransformPoint({0, 0, 1}) - m.TransformPoint({});
+		const bool alongX = std::abs(forward.x) > 0.5f;
+		const float halfX = (alongX ? i.halfExtents.z * i.transform.scale.z : i.halfExtents.x * i.transform.scale.x);
+		const float halfZ = (alongX ? i.halfExtents.x * i.transform.scale.x : i.halfExtents.z * i.transform.scale.z);
+		const Vector3 ext{halfX, 1, halfZ};
+		GroundPatch p;
+		p.minimum = i.transform.position - ext;
+		p.maximum = i.transform.position + ext;
+		const float base = i.transform.position.y, top = base + i.groundRise * i.transform.scale.y;
+		// The region's own start (local -z edge) sits at the low edge unless it faces -x/-z.
+		const bool reversed = (alongX ? forward.x : forward.z) < 0;
+		p.startHeight = reversed ? top : base;
+		p.endHeight = reversed ? base : top;
+		p.steps = i.order;
+		p.treadThickness = GroundPatch::StairTreadThickness * i.transform.scale.y;
+		p.alongX = alongX;
+		return p;
+	}
+
 	void ContentVisual(World& target, GameObject& root, const ContentItem& item)
 	{
 		const std::string path = !item.visualAsset.empty() ? item.visualAsset : (item.kind == ContentKind::Model ? item.asset : "");
@@ -366,13 +394,7 @@ namespace
 					if (i.source == "ground:" + std::to_string(n))
 					{
 						auto& p = result.groundPatches[n];
-						const Vector3 ext{i.halfExtents.x * i.transform.scale.x, 1, i.halfExtents.z * i.transform.scale.z};
-						p.minimum = i.transform.position - ext;
-						p.maximum = i.transform.position + ext;
-						p.startHeight = i.transform.position.y;
-						p.endHeight = p.startHeight + i.groundRise * i.transform.scale.y;
-						p.steps = i.order;
-						p.treadThickness = GroundPatch::StairTreadThickness * i.transform.scale.y;
+						p = GroundPatchOf(i);
 						if (!i.enabled)
 						{
 							p.minimum = {100000, 0, 100000};
@@ -383,12 +405,11 @@ namespace
 			}
 			if (i.enabled && i.kind == ContentKind::Ground && i.source.empty())
 			{
-				const Vector3 ext{i.halfExtents.x * i.transform.scale.x, 1, i.halfExtents.z * i.transform.scale.z};
-				result.groundPatches.push_back({i.transform.position - ext, i.transform.position + ext, i.transform.position.y, i.transform.position.y + i.groundRise * i.transform.scale.y, i.order, GroundPatch::StairTreadThickness * i.transform.scale.y});
+				const GroundPatch& patch = result.groundPatches.emplace_back(GroundPatchOf(i));
 				if (e.document.independent)
 				{
-					result.halfWidth = (std::max)(result.halfWidth, std::abs(i.transform.position.x) + ext.x);
-					result.halfDepth = (std::max)(result.halfDepth, std::abs(i.transform.position.z) + ext.z);
+					result.halfWidth = (std::max)({result.halfWidth, std::abs(patch.minimum.x), std::abs(patch.maximum.x)});
+					result.halfDepth = (std::max)({result.halfDepth, std::abs(patch.minimum.z), std::abs(patch.maximum.z)});
 				}
 			}
 			if (i.enabled && i.source.empty() && i.templateSource.empty() && i.collision && (i.kind == ContentKind::Box || i.kind == ContentKind::Model || i.kind == ContentKind::Obstacle))
@@ -1155,7 +1176,41 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 		error = "Place a Player prefab or an enabled player start before Play.";
 		return false;
 	}
-	if (requirePlayer && e.document.independent && !genericContentMode && std::none_of(e.document.items.begin(), e.document.items.end(),
+	// A level step ("level|map|arrival|seconds", Kit/Level Transition) loads
+	// another map: that map must exist, and the step is this map's way out.
+	bool leavesByLevel = false;
+	for (const ContentItem& item : e.document.items)
+	{
+		if (!item.enabled) { continue; }
+		for (const auto& line : LevelDesign::Split(item.triggerActions, '\n'))
+		{
+			const auto args = LevelDesign::Split(line);
+			if (args.empty() || args[0] != "level") { continue; }
+			std::filesystem::path target;
+			if (args.size() < 2 || !args[1].ends_with(".level.json") || !Paths::GetAbsolutePath(args[1], target) || !std::filesystem::exists(target))
+			{
+				error = item.name + ": the level step's map does not exist: " + (args.size() < 2 ? std::string("(empty)") : args[1]) + ". Use a project path like Game/Content/Maps/L_B1F_Factory.level.json.";
+				return false;
+			}
+			leavesByLevel = true;
+		}
+	}
+	if (world)
+	{
+		for (const auto& object : world->GetGameObjects())
+		{
+			const auto* transition = object->IsPendingDestroy() ? nullptr : object->GetComponent<LevelTransitionComponent>();
+			if (!transition) { continue; }
+			if (!transition->TargetExists())
+			{
+				error = object->GetName() + ": Level Transition map does not exist: " + (transition->targetLevel.empty() ? std::string("(empty)") : transition->targetLevel) + ". Use a project path like Game/Content/Maps/L_B1F_Factory.level.json.";
+				return false;
+			}
+			leavesByLevel = true;
+		}
+	}
+	// A 1F floor map leaves by loading the next floor (nextLevel or a level step), not by an exit.
+	if (requirePlayer && e.document.independent && !genericContentMode && mapNextLevel.empty() && !leavesByLevel && std::none_of(e.document.items.begin(), e.document.items.end(),
 		[](const ContentItem& item) { return item.enabled && item.kind == ContentKind::Exit; }))
 	{
 		error = "Place an enabled chapter exit before Play.";
@@ -1250,9 +1305,13 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 			error = "Traversal links use translation, endpoint offset and kind 0/1/2 only: " + i.name;
 			return false;
 		}
-		if (i.kind == ContentKind::Ground && std::abs(i.transform.rotation.x) + std::abs(i.transform.rotation.y) + std::abs(i.transform.rotation.z) > 0.00001f)
+		const auto& q = i.transform.rotation;
+		// Yaw only, in 90-degree steps: (0,0,0,1), (0,±.707,0,.707) or (0,1,0,0).
+		const bool rightAngleYaw = std::abs(q.x) + std::abs(q.z) < 0.00001f &&
+			(std::abs(q.y) < 0.00001f || std::abs(std::abs(q.y) - std::sqrt(0.5f)) < 0.001f || std::abs(std::abs(q.y) - 1) < 0.00001f);
+		if (i.kind == ContentKind::Ground && !rightAngleYaw)
 		{
-			error = "Ground regions use world axes. Move/resize the region; rotation is not supported: " + i.name;
+			error = "Ground regions turn only in 90-degree steps of yaw (the slope then runs along world x or z): " + i.name;
 			return false;
 		}
 		if (i.source.empty() && i.templateSource.empty() && i.collision && (i.kind == ContentKind::Box || i.kind == ContentKind::Model || i.kind == ContentKind::Obstacle))
@@ -1361,6 +1420,27 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 			if (!candidate.IsFree({p.x, *ground, p.z}, radius, height))
 			{
 				error = i.name + ": overlaps a wall or obstacle" + at + ". It needs " + cm(radius) + " cm of free space around it and " + cm(height) + " cm above the floor; move it away from walls and furniture.";
+				return false;
+			}
+		}
+	}
+	// A passage moves the player between its two points: both must stand on a
+	// floor, or the player is placed under the map. Points are local to the
+	// passage's function node, so resizing the node must move them too.
+	for (const auto& i : e.document.items)
+	{
+		if (!i.enabled || i.behavior != ContentBehavior::Passage) { continue; }
+		const auto matrix = i.transform.ToMatrix();
+		for (const auto& [label, local] : {std::pair{"entry", i.entryPoint}, std::pair{"exit", i.exitPoint}})
+		{
+			const auto p = matrix.TransformPoint(local);
+			const auto ground = candidate.GroundHeight(p, p.y);
+			if (!ground || std::abs(*ground - p.y) > 25)
+			{
+				char text[200];
+				std::snprintf(text, sizeof(text), ": passage %s point (%.1f, %.1f, %.1f) is not on a floor%s. Set its local Y so it lands on the floor (-function node Y).",
+					label, p.x, p.y, p.z, ground ? (" (floor at " + std::to_string(int(std::lround(*ground))) + ")").c_str() : "");
+				error = i.name + text;
 				return false;
 			}
 		}

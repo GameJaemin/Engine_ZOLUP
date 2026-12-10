@@ -95,7 +95,7 @@ void BabyDollApplication::DrawHud()
 	}
 	draw->AddText(ImVec2(origin.x + 28.0f, origin.y + 22.0f), Pink, "B A B Y D O L L");
 	const bool independent = contentScene && contentScene->document.independent;
-	constexpr const char* mapName = "Map_Prototype";
+	const char* mapName = mapStartChapter == 2 ? "L_B1F_Factory" : !mapNextLevel.empty() ? "L_1F_Exhibition" : "Map_Prototype";
 	draw->AddText(ImVec2(origin.x + 28.0f, origin.y + 43.0f), Muted,
 		independent ? mapName : grayboxReview ? "LAYOUT REVIEW / 200cm GRID / SIMULATION PAUSED" : v4 ? (config.FloorAt(player->GetPosition().y) ? "1F / EXHIBITION" : "B1F / BASEMENT") : GrayboxLayout::Zone(player->GetPosition()));
 	if(grayboxReview) {return;}
@@ -428,6 +428,17 @@ void BabyDollApplication::OnGui()
 	if (!world || !player || !brain) { return; }
 	if(levelScenario){
         if (!StartScreenOpen() && !paused) { DrawScenario(); DrawRearView(); }
+        if (const float fade = LevelFadeAlpha(); fade > 0) {
+            // Level transition: black over the game view (fade out, then in on arrival).
+            const auto& r = nativeUiRect;
+            auto* draw = ImGui::GetForegroundDrawList();
+            draw->AddRectFilled({r[0], r[1]}, {r[0] + r[2], r[1] + r[3]}, IM_COL32(0, 0, 0, int(fade * 255)));
+            if (!levelTransition.level.empty() && fade > .6f) {
+                const char* text = "이동 중...";
+                const ImVec2 size = ImGui::CalcTextSize(text);
+                draw->AddText({r[0] + r[2] - size.x - 48, r[1] + r[3] - size.y - 40}, IM_COL32(230, 230, 230, int((fade - .6f) / .4f * 255)), text);
+            }
+        }
         if(showDebug){DrawSoundDebug();ImGui::Begin("개발자 도구");DrawPanelContents();ImGui::End();}
         return;
     }
