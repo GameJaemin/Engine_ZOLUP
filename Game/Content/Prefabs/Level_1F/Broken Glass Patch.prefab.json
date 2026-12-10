@@ -16,9 +16,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -37,9 +39,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -58,9 +62,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -79,9 +85,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -100,9 +108,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+							}
+						]
 					}
 				}]
 		}, {

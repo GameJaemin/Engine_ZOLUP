@@ -126,7 +126,7 @@ auto PrototypeMapTests::OnInitialize(Engine &e) -> bool {
 					object->SetName("Renamed native wall");
 					auto *mesh = FirstMesh(*object);
 					Check(mesh != nullptr, "native wall has editable mesh");
-					mesh->SetMaterial(AssetManager::Get().LoadMaterial("Game/Content/BabyDoll/Materials/LampOff.material.json"));
+					mesh->SetMaterial(0, AssetManager::Get().LoadMaterial("Game/Content/BabyDoll/Materials/LampOff.material.json"));
 				}
 			}
 		Check(placements >= 140, "all saved placements and new gameplay defaults migrated");
@@ -192,7 +192,7 @@ auto PrototypeMapTests::OnUpdate(const InputState &, float) -> void {
 			for (const auto &object : play->GetWorld()->GetGameObjects())
 				if (object->GetName() == "Renamed native wall")
 					if (auto *m = FirstMesh(*object))
-						material |= m->GetMaterial() && m->GetMaterial()->GetPath() == "Game/Content/BabyDoll/Materials/LampOff.material.json";
+						material |= m->GetMaterial(0) && m->GetMaterial(0)->GetPath() == "Game/Content/BabyDoll/Materials/LampOff.material.json";
 			Check(material, "saved native material edit reaches runtime geometry");
 			if (app.v4) { RunV4Checks(app); }
 			else

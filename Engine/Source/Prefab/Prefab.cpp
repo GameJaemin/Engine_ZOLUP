@@ -682,9 +682,12 @@ GameObject* InstantiateModel(World& world, const std::shared_ptr<const Model>& m
 				const auto found = std::find(model->meshes.begin(), model->meshes.end(), meshComponent->GetStaticMesh());
 				if (found != model->meshes.end())
 				{
+					// 메시 하나의 재질이므로 그 메시의 모든 슬롯에 넣는다.
 					const std::shared_ptr<const Material>& material = materialOverrides[static_cast<std::size_t>(found - model->meshes.begin())];
-					if (material != nullptr && !meshComponent->SetMaterial(material))
+					for (std::size_t slotIndex = 0; material != nullptr && slotIndex < meshComponent->GetMaterialSlotCount(); ++slotIndex)
 					{
+						if (meshComponent->SetMaterial(slotIndex, material)) { continue; }
+
 						Log::Write(LogLevel::Error, "Prefab", std::format("{}: could not set the override material on {}", model->GetPath(), object->GetName()));
 						// 시작하지 않은 채 삭제 예정이 된다.
 						world.DestroyGameObject(root);
@@ -766,10 +769,13 @@ bool BuildModelHierarchy(GameObject& root, const std::shared_ptr<const Model>& m
 			std::unique_ptr<StaticMeshComponent> mesh = std::make_unique<StaticMeshComponent>();
 			mesh->SetStaticMesh(model.meshes[meshIndex]);
 
-			// 덮어쓸 재질이 있을 때만 지정한다. 없으면 메시의 재질로 그리므로, 나중에 메시를 바꾸면 재질도 따라 바뀐다.
+			// 덮어쓸 재질이 있을 때만 그 메시의 모든 슬롯에 지정한다. 없으면 메시의 재질로 그리므로, 나중에 메시를 바꾸면 재질도 따라 바뀐다.
 			if (!materialOverrides.empty() && materialOverrides[meshIndex] != nullptr)
 			{
-				mesh->SetMaterial(materialOverrides[meshIndex]);
+				for (std::size_t slotIndex = 0; slotIndex < mesh->GetMaterialSlotCount(); ++slotIndex)
+				{
+					mesh->SetMaterial(slotIndex, materialOverrides[meshIndex]);
+				}
 			}
 			newNodeObject->AddComponent(std::move(mesh));
 		}

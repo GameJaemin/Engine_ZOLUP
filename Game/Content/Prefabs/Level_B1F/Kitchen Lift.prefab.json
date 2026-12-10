@@ -16,9 +16,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+							}
+						]
 					}
 				}]
 		}, {

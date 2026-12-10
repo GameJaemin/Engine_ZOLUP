@@ -34,6 +34,15 @@ enum class ParticleBlendMode
 	Lit
 };
 
+/** 새 파티클을 내보내는 방식이다. */
+enum class ParticleEmitMode
+{
+	// 죽은 칸이 계속 다시 태어난다.
+	Continuous,
+	// burstInterval 간격마다 burstCount개를 한 번에 내보낸다.
+	Burst
+};
+
 /**
  * 방출기 하나의 동작 값이다. 길이 단위는 cm, 시간 단위는 초다.
  * 범위 검사는 FindInvalidParticleField가 한다.
@@ -67,6 +76,20 @@ struct ParticleSettings
 	// 두 색에 곱하는 HDR 배율이다.
 	float brightness = 4.0f;
 	ParticleBlendMode blendMode = ParticleBlendMode::Additive;
+	ParticleEmitMode emitMode = ParticleEmitMode::Continuous;
+	// Burst 한 번에 내보낼 수다. 실제 수는 그 순간의 빈 칸 수를 넘지 않는다.
+	int burstCount = 32;
+	// Burst 사이 간격(초)이다. 두 값 사이에서 고르므로 크기 순서는 요구하지 않는다.
+	float burstIntervalMin = 0.5f;
+	float burstIntervalMax = 2.0f;
+	// Burst 순간 방출 위치에 켜는 점광원의 선형 RGB 색이다.
+	Vector3 flashColor = { 1.0f, 0.8f, 0.5f };
+	// 섬광 세기다. 0이면 섬광을 켜지 않는다.
+	float flashIntensity = 0.0f;
+	// 섬광이 닿는 거리(cm)다.
+	float flashRange = 300.0f;
+	// 섬광이 꺼질 때까지의 시간(초)이다.
+	float flashDuration = 0.08f;
 	// 저장소 루트 기준 .png 경로다. 없으면 둥근 점으로 그린다. 파일이 있는지는 AssetManager가 불러올 때 본다.
 	std::optional<std::string> texturePath;
 };
@@ -74,7 +97,8 @@ struct ParticleSettings
 /**
  * 범위를 벗어난 첫 필드의 이름(파티클 파일의 항목 이름)을 반환하고, 모두 맞으면 nullopt를 반환한다.
  * maxParticles는 1 이상 MaxParticleCount 이하, coneAngle은 0 이상 180 이하, 수명은 유한한 양수,
- * acceleration은 유한한 값, 두 색은 0 이상 1 이하, 나머지 실수는 유한한 0 이상이다. 열거형 값은 검사하지 않는다.
+ * burstCount는 1 이상 MaxParticleCount 이하, burstInterval은 유한한 양수,
+ * acceleration은 유한한 값, 세 색은 0 이상 1 이하, 나머지 실수는 유한한 0 이상이다. 열거형 값은 검사하지 않는다.
  */
 std::optional<std::string_view> FindInvalidParticleField(const ParticleSettings& settings);
 

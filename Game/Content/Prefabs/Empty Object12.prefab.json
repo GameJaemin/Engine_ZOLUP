@@ -16,7 +16,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Ring.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}]

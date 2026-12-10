@@ -555,18 +555,18 @@ auto PrototypeTests::Run() -> int {
 			StaticMeshComponent* lensMesh = static_cast<StaticMeshComponent*>(lens->AddComponent(std::make_unique<StaticMeshComponent>()));
 			std::array<std::shared_ptr<const Material>, 3> materials;
 			for (int level = 0; level < 3; ++level) { materials[level] = std::make_shared<const Material>("Lamp test", "", MaterialParameters{}); }
-			check(lamp->BindEmissiveVisual(*lens, materials) && lensMesh->GetMaterial() == materials[2], "lamp lens binds with its lit material");
+			check(lamp->BindEmissiveVisual(*lens, materials) && lensMesh->GetMaterial(0) == materials[2], "lamp lens binds with its lit material");
 			lamp->Step({}, 0.05f, true);
-			check(lensMesh->GetMaterial() == materials[1] && std::abs(lampObject->GetComponent<PointLightComponent>()->GetIntensity() - 0.36f) < 0.001f,
+			check(lensMesh->GetMaterial(0) == materials[1] && std::abs(lampObject->GetComponent<PointLightComponent>()->GetIntensity() - 0.36f) < 0.001f,
 				"lamp emission and point light enter the same dim flicker phase");
 			lamp->Step({}, 0.1f, true);
-			check(lensMesh->GetMaterial() == materials[2] && lampObject->GetComponent<PointLightComponent>()->GetIntensity() == 3.0f,
+			check(lensMesh->GetMaterial(0) == materials[2] && lampObject->GetComponent<PointLightComponent>()->GetIntensity() == 3.0f,
 				"lamp emission and point light brighten on the same tick");
 			lamp->Step({}, 0.3f, true);
-			check(lensMesh->GetMaterial() == materials[0] && lampObject->GetComponent<PointLightComponent>()->GetIntensity() == 0.0f,
+			check(lensMesh->GetMaterial(0) == materials[0] && lampObject->GetComponent<PointLightComponent>()->GetIntensity() == 0.0f,
 				"lamp emission and point light extinguish together");
 			lamp->Reset();
-			check(lensMesh->GetMaterial() == materials[2] && lampObject->GetComponent<PointLightComponent>()->GetIntensity() == 3.0f,
+			check(lensMesh->GetMaterial(0) == materials[2] && lampObject->GetComponent<PointLightComponent>()->GetIntensity() == 3.0f,
 				"checkpoint lamp reset immediately restores both outputs");
 			original.DestroyGameObject(lens);
 			original.DestroyPendingGameObjects();
@@ -631,14 +631,14 @@ auto PrototypeTests::Run() -> int {
 				auto* shadeMesh = static_cast<StaticMeshComponent*>(shade->AddComponent(std::make_unique<StaticMeshComponent>()));
 				const auto artMaterial = std::make_shared<const Material>("Art glow", "", MaterialParameters{});
 				const auto offArt = std::make_shared<const Material>("Art off", "", MaterialParameters{});
-				shadeMesh->SetMaterial(artMaterial);
+				shadeMesh->SetMaterial(0, artMaterial);
 				artDimmer->SetOffMaterial(offArt);
 				artDimmer->SetBaseIntensity(1.0f); artDimmer->SetFlickerTime(0.1f);
-				check(artDimmer->BindArtVisual() == 1 && shadeMesh->GetMaterial() == artMaterial, "art lamp binds its child mesh and keeps the art material lit");
+				check(artDimmer->BindArtVisual() == 1 && shadeMesh->GetMaterial(0) == artMaterial, "art lamp binds its child mesh and keeps the art material lit");
 				artDimmer->Step({}, 0.5f, true);
-				check(shadeMesh->GetMaterial() == offArt, "art lamp mesh switches to Off Material when dark");
+				check(shadeMesh->GetMaterial(0) == offArt, "art lamp mesh switches to Off Material when dark");
 				artDimmer->Step({ 9000, 0, 0 }, 0.0f, true);
-				check(shadeMesh->GetMaterial() == artMaterial, "art lamp mesh returns to its own material");
+				check(shadeMesh->GetMaterial(0) == artMaterial, "art lamp mesh returns to its own material");
 				GameObject* parentMesh = spotWorld.CreateGameObject("Lamp body (art)", {});
 				auto* bodyMesh = static_cast<StaticMeshComponent*>(parentMesh->AddComponent(std::make_unique<StaticMeshComponent>()));
 				GameObject* childLight = spotWorld.CreateGameObject("Bulb", {});
@@ -648,10 +648,10 @@ auto PrototypeTests::Run() -> int {
 				bulb->SetOffMaterial(offArt); bulb->SetFlickerTime(0.1f);
 				check(bulb->BindArtVisual() == 1, "a light placed under an art mesh binds that parent mesh");
 				bulb->Step({}, 0.5f, true);
-				check(bodyMesh->GetMaterial() == offArt, "the parent art mesh darkens with its light");
+				check(bodyMesh->GetMaterial(0) == offArt, "the parent art mesh darkens with its light");
 				bulb->Reset();
 				bulb->SetSwitchArt(false);
-				check(bulb->BindArtVisual() == 0 && !bulb->HasVisual() && bodyMesh->GetMaterial() == nullptr, "Switch Art Mesh off leaves the art alone");
+				check(bulb->BindArtVisual() == 0 && !bulb->HasVisual() && bodyMesh->GetMaterial(0) == nullptr, "Switch Art Mesh off leaves the art alone");
 
 			}
 			lamp->Step({}, 0.05f, true);

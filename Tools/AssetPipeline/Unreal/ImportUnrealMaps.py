@@ -176,7 +176,7 @@ def box_piece(kind, name, center, half, rotation, folder, ident, design, collisi
           override(body, "CollisionContentComponent", "identityOwner", ident),
           override(art, "TransformComponent", "scale", rounded([2 * h / 100.0 for h in half], 5)),
           override(art, "StaticMeshComponent", "mesh", {"path": BOX}),
-          override(art, "StaticMeshComponent", "material", {"path": MATERIAL[material]})]
+          override(art, "StaticMeshComponent", "materials", [{"path": MATERIAL[material]}])]
     return instance(prefab, name, base, rotation, folder, ov, ident)
 
 
@@ -191,7 +191,7 @@ def floor_piece(name, top_center, half, folder, ident, design):
           override(art, "TransformComponent", "position", [0.0, -thickness * 0.5, 0.0]),
           override(art, "TransformComponent", "scale", rounded([2 * half[0] / 100.0, thickness / 100.0, 2 * half[2] / 100.0], 5)),
           override(art, "StaticMeshComponent", "mesh", {"path": BOX}),
-          override(art, "StaticMeshComponent", "material", {"path": MATERIAL["floor"]})]
+          override(art, "StaticMeshComponent", "materials", [{"path": MATERIAL["floor"]}])]
     return instance(prefab, name, top_center, [0.0, 0.0, 0.0, 1.0], folder, ov, ident)
 
 
@@ -204,7 +204,7 @@ def ceiling_piece(name, center, half, folder, ident, design):
           override(body, "PrototypePlacementComponent", "identityOwner", ident),
           override(art, "TransformComponent", "scale", rounded([2 * h / 100.0 for h in half], 5)),
           override(art, "StaticMeshComponent", "mesh", {"path": BOX}),
-          override(art, "StaticMeshComponent", "material", {"path": MATERIAL["wall"]})]
+          override(art, "StaticMeshComponent", "materials", [{"path": MATERIAL["wall"]}])]
     return instance(prefab, name, [center[0], center[1] - offset, center[2]], [0.0, 0.0, 0.0, 1.0], folder, ov, ident)
 
 

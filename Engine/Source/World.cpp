@@ -493,6 +493,9 @@ void World::Update(float deltaTime)
 	Tick(deltaTime, TickGroup::PostPhysics);
 
 	DestroyPendingGameObjects();
+
+	// 갱신하지 않는 World(편집 중, 일시정지)의 파티클은 시간이 쌓이지 않아 멈춘다.
+	renderScene->AdvanceParticleTime(deltaTime);
 }
 
 void World::Tick(float deltaTime, TickGroup currentTickGroup)

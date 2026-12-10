@@ -3,17 +3,29 @@
 #include "Asset.h"
 #include "Mesh/MeshVertex.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <vector>
 
 class Material;
 
+/** 한 재질로 그리는 인덱스 구간이다. 렌더러의 SubMesh 하나이며, 렌더러 요청의 subMeshId는 섹션 번호다. */
+struct StaticMeshSection
+{
+	// StaticMesh::indices 안의 시작 위치다.
+	std::uint32_t firstIndex = 0;
+	// 3의 배수다.
+	std::uint32_t indexCount = 0;
+	// 재질 슬롯 번호다. StaticMesh::GetMaterialSlotCount()보다 작다.
+	std::uint32_t materialIndex = 0;
+};
+
 /**
  * 이름과 경로 및 CPU 정점과 인덱스 배열을 소유하는 정적 메시 에셋이다. 인덱스 3개가 삼각형 하나이며,
  * 바깥에서 볼 때 시계 방향으로 감긴 면이 앞면이다. GPU 자원은 소유하지 않는다.
  * 스킨 메시면 정점별 뼈 가중치(skinWeights)도 가진다. 어느 스킨의 뼈인지는 메시가 아니라 메시를 쓰는 노드가 정한다.
- * 메시에 지정된 재질(material)은 이 메시를 쓰는 컴포넌트가 재질을 덮어쓰지 않았을 때 쓰인다.
+ * 섹션마다 재질 슬롯 하나를 쓰며, 슬롯의 재질(materials)은 이 메시를 쓰는 컴포넌트가 그 슬롯을 덮어쓰지 않았을 때 쓰인다.
  */
 class StaticMesh : public Asset
 {
@@ -24,12 +36,24 @@ public:
 	 */
 	StaticMesh(std::string newName, std::string newPath);
 
+	/** 그릴 섹션 수다. sections가 비어 있으면 인덱스 전체를 섹션 하나로 보아 1이다. */
+	std::size_t GetSectionCount() const;
+
+	/** sectionIndex번 섹션이다. sections가 비어 있으면 인덱스 전체이며 슬롯 0을 쓴다. sectionIndex는 GetSectionCount()보다 작아야 한다. */
+	StaticMeshSection GetSection(std::size_t sectionIndex) const;
+
+	/** 재질 슬롯 수다. 코드로 만든 메시처럼 materials가 비어 있어도 슬롯 0은 있으므로 1 이상이다. */
+	std::size_t GetMaterialSlotCount() const;
+
 public:
 	std::vector<MeshVertex> vertices;
-	// 각 값은 vertices의 요소 번호다.
+	// 각 값은 vertices 전체 기준 요소 번호다. 섹션이 나뉘어도 번호는 섹션마다 다시 세지 않는다.
 	std::vector<std::uint32_t> indices;
 	// 비어 있으면 스킨이 없는 메시다. 있으면 vertices와 같은 개수와 순서다.
 	std::vector<SkinWeights> skinWeights;
-	// 파일에서 이 메시에 지정된 재질이다. 다른 메시와 같은 객체를 공유할 수 있다. 코드로 만든 메시처럼 재질 정보가 없으면 nullptr이다.
-	std::shared_ptr<const Material> material;
+	// 인덱스 순서대로 이어진 구간이다. 비어 있으면 인덱스 전체가 섹션 하나다.
+	std::vector<StaticMeshSection> sections;
+	// 슬롯 번호 순서인, 파일에서 이 메시에 지정된 재질이다. 다른 메시와 같은 객체를 공유할 수 있다.
+	// 코드로 만든 메시처럼 재질 정보가 없으면 비어 있거나 원소가 nullptr이다.
+	std::vector<std::shared_ptr<const Material>> materials;
 };

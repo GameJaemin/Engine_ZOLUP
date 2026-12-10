@@ -131,8 +131,8 @@ inline int RefreshMarkers() {
         if (const auto model = AssetManager::Get().LoadModel(Mesh); model && !model->meshes.empty())
           marker->SetStaticMesh(model->meshes.front());
       const auto material = AssetManager::Get().LoadMaterial(Colors[n == 0 ? 0 : 1]);
-      if (material && marker->GetMaterial() != material)
-        marker->SetMaterial(material);
+      if (material && marker->GetMaterial(0) != material)
+        marker->SetMaterial(0, material);
     }
   }
   return added;

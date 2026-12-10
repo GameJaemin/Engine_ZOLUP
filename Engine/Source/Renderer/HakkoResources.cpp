@@ -210,6 +210,15 @@ bool HakkoResources::PrepareStaticMesh(const StaticMesh& mesh)
 	// Hakko의 인덱스 타입이 std::uint32_t로 전환된 것을 전제로 한다.
 	renderMesh.indices = mesh.indices;
 
+	// 섹션 번호가 렌더러의 서브메시 번호다. 인덱스가 정점 전체 기준 번호라 baseVertex는 0이다.
+	// 섹션이 하나뿐인 메시도 같은 방식으로 넣는다(비워 두면 렌더러가 전체를 서브메시 0으로 본다).
+	renderMesh.subMeshes.reserve(mesh.GetSectionCount());
+	for (std::size_t sectionIndex = 0; sectionIndex < mesh.GetSectionCount(); ++sectionIndex)
+	{
+		const StaticMeshSection section = mesh.GetSection(sectionIndex);
+		renderMesh.subMeshes.push_back({ section.firstIndex, section.indexCount, 0 });
+	}
+
 	const Hakko::DataHub::MeshID meshId = Hakko::DataHub::CreateMesh(name.c_str(), std::move(renderMesh));
 
 	if (meshId == 0)

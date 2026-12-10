@@ -1,0 +1,32 @@
+#pragma once
+
+#include <memory>
+#include <optional>
+#include <string>
+#include <unordered_map>
+
+class Material;
+
+/**
+ * Content Browser에서 연 재질 파일(.material.json) 하나의 Base와 텍스처 칸을 고치는 창이다.
+ * 고르면 파일에 바로 쓰고 같은 재질 객체에 다시 읽으므로, 저장하지 않은 변경 상태와 Undo가 없다.
+ */
+class MaterialEditorPanel
+{
+public:
+	/** 저장소 루트 기준 relativePath의 재질 파일을 열고 창을 앞으로 가져온다. 이미 연 파일이 있으면 바꾼다. 읽지 못하면 로그를 남기고 지금 연 파일을 유지한다. */
+	void Open(const std::string& relativePath);
+
+	/** 연 파일이 없으면 아무것도 그리지 않는다. 창의 닫기 버튼을 누르면 파일을 닫는다. */
+	void Draw();
+
+private:
+	/** Base 칸에 쓸 base 경로다. 파일을 처음 볼 때만 읽고, 읽지 못하면(이유는 읽는 함수가 남김) base가 없는 것으로 기억한다. */
+	const std::optional<std::string>& GetCachedBasePath();
+
+	// 연 재질이다. 파일을 고치면 ReloadMaterialFile이 이 객체의 값을 바꾼다. nullptr면 창이 닫힌 상태다.
+	std::shared_ptr<const Material> material;
+	// 매 프레임 파일을 읽지 않으려고 연 파일의 base 경로를 기억한다. 비어 있으면 아직 읽지 않았다.
+	std::optional<std::optional<std::string>> basePathCache;
+	bool shouldFocusWindow = false;
+};

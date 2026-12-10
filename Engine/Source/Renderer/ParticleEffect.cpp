@@ -47,5 +47,12 @@ std::optional<std::string_view> FindInvalidParticleField(const ParticleSettings&
 	if (!IsUnitColor(settings.startColor)) { return "startColor"; }
 	if (!IsUnitColor(settings.endColor)) { return "endColor"; }
 	if (!IsFiniteNonNegative(settings.brightness)) { return "brightness"; }
+	if (settings.burstCount < 1 || settings.burstCount > MaxParticleCount) { return "burstCount"; }
+	if (!IsFinitePositive(settings.burstIntervalMin)) { return "burstIntervalMin"; }
+	if (!IsFinitePositive(settings.burstIntervalMax)) { return "burstIntervalMax"; }
+	if (!IsUnitColor(settings.flashColor)) { return "flashColor"; }
+	if (!IsFiniteNonNegative(settings.flashIntensity)) { return "flashIntensity"; }
+	if (!IsFiniteNonNegative(settings.flashRange)) { return "flashRange"; }
+	if (!IsFiniteNonNegative(settings.flashDuration)) { return "flashDuration"; }
 	return std::nullopt;
 }
