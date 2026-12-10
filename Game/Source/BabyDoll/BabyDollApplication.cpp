@@ -35,6 +35,7 @@
 
 #include "AssetManager.h"
 #include "Component/AnimationComponent.h"
+#include "Component/AudioListenerComponent.h"
 #include "Component/CameraComponent.h"
 #include "Component/BoxColliderComponent.h"
 #include "Component/DirectionalLightComponent.h"
@@ -701,11 +702,16 @@ bool BabyDollApplication::BuildMonster(std::string_view role)
 bool BabyDollApplication::OnInitialize(Engine& inEngine)
 {
 	engine = &inEngine;
-	if (!gameAudio.Initialize()) { Log::Write(LogLevel::Warning, "BabyDoll", "Game audio output is unavailable"); }
-	if (!audio.Initialize(gameAudio)) { Log::Write(LogLevel::Warning, "BabyDoll", "Audio cues could not be loaded; continuing without SFX"); }
+	// 설정 메뉴가 전체 볼륨을 바꾸므로 종료할 때 되돌릴 값을 먼저 기억한다.
+	masterVolumeBeforePlay = engine->GetAudioSystem().GetMasterVolume();
 	if (!RegisterPrototypeLightType()) { return false; }
 	if (!LoadPrototypeConfig(config)) { Log::Write(LogLevel::Error, "BabyDoll", "Invalid or missing Prototype.json"); return false; }
 	if (!contentScene || !world.IsBorrowed()) { Log::Write(LogLevel::Error, "MapPrototype", "An editor-owned Play World and map placements are required"); return false; }
+	// 게임 소리는 엔진이 이 World에 연결한 AudioSystem과 묶음으로 낸다. 연결이 없으면 소리 없이 진행한다.
+	if (AudioSystem* worldAudio = world->GetAudioSystem(); !worldAudio || !audio.Initialize(*worldAudio, world->GetSoundGroup()))
+	{
+		Log::Write(LogLevel::Warning, "BabyDoll", "Audio cues could not be loaded; continuing without SFX");
+	}
 	const bool independent = contentScene->document.independent;
 	layout = {};
 	if (!independent && !LoadEscapeLayout(layout)) { Log::Write(LogLevel::Error, "BabyDoll", "Invalid or missing Escape.json"); return false; }
@@ -749,6 +755,12 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 	const bool cameraCreated = created;
 	GameObject* soundObject = GameRig::FindOrCreate(*world, "hearing", "Gameplay hearing", created);
 	if (!playerObject || !cameraObject || !soundObject) { return false; }
+	// 소리를 듣는 귀다. 루트 객체로 두어 매 프레임 넣는 위치와 회전이 곧 월드 값이 되게 한다.
+	GameObject* listenerObject = GameRig::FindOrCreate(*world, "listener", "Audio listener", created);
+	if (!listenerObject) { return false; }
+	GameRig::Ensure<AudioListenerComponent>(*listenerObject, attached);
+	listenerTransform = listenerObject->GetComponent<TransformComponent>();
+	if (!listenerTransform) { return false; }
 	GameObject* playerFillObject = GameRig::FindOrCreatePart(playerObject, "Player local fill", created);
 	if (!playerFillObject) { return false; }
 	playerFillLight = GameRig::Ensure<PointLightComponent>(*playerFillObject, attached);
@@ -1745,7 +1757,6 @@ void BabyDollApplication::Present(float deltaTime)
 
 void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 {
-	gameAudio.Update();
 	if (!world || !std::isfinite(deltaTime) || deltaTime <= 0.0f) { return; }
 	if (checkpointWriter)
 	{
@@ -1866,10 +1877,11 @@ void BabyDollApplication::OnUpdate(const InputState& input, float deltaTime)
 	CameraViewInfo audioView;
 	if (camera->GetCameraViewInfo(audioView))
 	{
-		const Matrix4x4 rotation = Matrix4x4::CreateFromQuaternion(audioView.rotation);
+		// 듣는 위치는 플레이어 귀, 방향은 카메라다. 엔진이 World 갱신 뒤 이 객체로 World 소리의 청취자를 정한다.
 		const bool lowListener = player->GetMode() == PlayerMode::Hidden || player->GetMode() == PlayerMode::Crawling;
 		const Vector3 earPosition = playerObject->GetComponent<TransformComponent>()->GetPosition() + Vector3{0.0f, lowListener ? 55.0f : 105.0f, 0.0f};
-		gameAudio.SetListenerPose(earPosition, {rotation.m[2][0], rotation.m[2][1], rotation.m[2][2]}, {rotation.m[1][0], rotation.m[1][1], rotation.m[1][2]});
+		listenerTransform->SetPosition(earPosition);
+		listenerTransform->SetRotationQuaternion(audioView.rotation);
 	}
 	if (paused || inspect || !OnlineAudioLive() || progress.stage == EscapeStage::Cleared) { audio.StopAll(); }
 	UpdateContentAudio();
@@ -1997,7 +2009,7 @@ void BabyDollApplication::OnShutdown() noexcept
 	physicsProps = {};
 	if (checkpointWriter) { checkpointWriter->Shutdown(); checkpointWriter.reset(); }
 	audio.Shutdown();
-	gameAudio.Shutdown();
+	if (engine) { engine->GetAudioSystem().SetMasterVolume(masterVolumeBeforePlay); }
 	if (engine) { engine->SetCursorVisible(true); engine->SetCursorConfined(false); }
 	if (rearView) { rearView->Clear(); }
 	rearView = nullptr;
@@ -2022,6 +2034,7 @@ void BabyDollApplication::OnShutdown() noexcept
 	orbit = nullptr;
 	animator = nullptr;
 	camera = nullptr;
+	listenerTransform = nullptr;
 	tables.assign(2,nullptr);tableVisuals.assign(2,nullptr);
 	// 빌린 Play World는 앱보다 오래 살 수 있으므로 위젯을 그 층에서 먼저 뺀다.
 	interactionPrompt.Detach();

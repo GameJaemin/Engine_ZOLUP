@@ -547,7 +547,6 @@
     <ClInclude Include="Game\Source\BabyDoll\BabyDollAudio.h" />
     <ClInclude Include="Game\Source\BabyDoll\SoundVariation.h" />
     <ClInclude Include="Game\Source\BabyDoll\SoundscapeMix.h" />
-    <ClInclude Include="Game\Source\BabyDoll\SpatialAudioTests.h" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollAudioTests.h" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollApplication.h" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollV4.h" />
@@ -632,11 +631,6 @@
     <ClInclude Include="Game\Source\BabyDoll\ChapterTests.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Game\Source\BabyDoll\BabyDollAudioSystem.h" />
-    <ClCompile Include="Game\Source\BabyDoll\BabyDollAudioSystem.cpp" />
-    <ClInclude Include="Game\Source\BabyDoll\BabyDollPlayingSound.h" />
-    <ClCompile Include="Game\Source\BabyDoll\BabyDollPlayingSound.cpp" />
-    <ClInclude Include="Game\Source\BabyDoll\BabyDollPlaybackOptions.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Game\Source\GameLaunchApplications.cpp" />

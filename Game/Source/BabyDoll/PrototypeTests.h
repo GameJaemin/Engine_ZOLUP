@@ -15,7 +15,6 @@
 #include "ChapterTests.h"
 #include "BabyDollAudioTests.h"
 #include "CheckpointWriterTests.h"
-#include "SpatialAudioTests.h"
 #include "ContentSceneTests.h"
 #include "AssetManager.h"
 #include "Component/AnimationComponent.h"

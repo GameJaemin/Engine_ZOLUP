@@ -49,6 +49,7 @@ bool AudioSystem::IsValidAttenuation(const SoundAttenuation& attenuation)
 {
 	if (!std::isfinite(attenuation.minDistanceCm) || attenuation.minDistanceCm <= 0.0f) { return false; }
 	if (!std::isfinite(attenuation.maxDistanceCm) || attenuation.maxDistanceCm < 0.0f) { return false; }
+	if (!std::isfinite(attenuation.volumeAtMaxDistance) || attenuation.volumeAtMaxDistance < 0.0f || attenuation.volumeAtMaxDistance > 1.0f) { return false; }
 	return attenuation.maxDistanceCm == 0.0f || attenuation.maxDistanceCm > attenuation.minDistanceCm;
 }
 
@@ -78,6 +79,8 @@ bool AudioSystem::Initialize()
 		return false;
 	}
 
+	// 장치를 열기 전에 정한 전체 볼륨을 적용한다.
+	ma_engine_set_volume(newAudioEngine.get(), masterVolume);
 	audioEngine = std::move(newAudioEngine);
 	Log::Write(LogLevel::Info, "Audio", "Audio engine initialized");
 	return true;
@@ -92,6 +95,15 @@ void AudioSystem::Shutdown()
 	ma_engine_uninit(audioEngine.get());
 	audioEngine.reset();
 	Log::Write(LogLevel::Info, "Audio", "Audio engine shut down");
+}
+
+bool AudioSystem::SetMasterVolume(float volume)
+{
+	if (!IsValidVolume(volume)) { return false; }
+
+	masterVolume = volume;
+	if (audioEngine) { ma_engine_set_volume(audioEngine.get(), masterVolume); }
+	return true;
 }
 
 std::optional<SoundID> AudioSystem::PlaySound2D(std::shared_ptr<const AudioClip> clip, const SoundPlayOptions& options)
@@ -117,7 +129,7 @@ std::optional<SoundID> AudioSystem::PlaySoundAtLocation(std::shared_ptr<const Au
 	const Vector3 audioPosition = ToAudioPosition(position);
 	const SoundID soundID{ nextSoundID };
 	std::unique_ptr<PlayingSound> sound = std::make_unique<PlayingSound>(std::move(clip), soundID, options.group, GetListenerIndex(options.group));
-	if (!sound->Start(*audioEngine, audioPosition, minDistanceMeters, maxDistanceMeters, options, IsSoundGroupPaused(options.group))) { return std::nullopt; }
+	if (!sound->Start(*audioEngine, audioPosition, minDistanceMeters, maxDistanceMeters, attenuation.volumeAtMaxDistance, options, IsSoundGroupPaused(options.group))) { return std::nullopt; }
 
 	playingSounds.push_back(std::move(sound));
 	++nextSoundID;

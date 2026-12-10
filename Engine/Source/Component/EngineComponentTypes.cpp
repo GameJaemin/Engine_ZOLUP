@@ -219,10 +219,13 @@ namespace
 		return Vector2{ attenuation.minDistanceCm, attenuation.maxDistanceCm };
 	}
 
-	/** x를 최소 거리, y를 최대 거리로 함께 검사하고 설정한다. */
+	/** x를 최소 거리, y를 최대 거리로 함께 검사하고 설정한다. 최대 거리 볼륨은 유지한다. */
 	bool SetAudioAttenuationDistances(AudioComponent& audio, const Vector2& value)
 	{
-		return audio.SetAttenuation({ .minDistanceCm = value.x, .maxDistanceCm = value.y });
+		SoundAttenuation attenuation = audio.GetAttenuation();
+		attenuation.minDistanceCm = value.x;
+		attenuation.maxDistanceCm = value.y;
+		return audio.SetAttenuation(attenuation);
 	}
 
 	float GetAudioMinDistance(const AudioComponent& audio)
@@ -251,6 +254,19 @@ namespace
 	{
 		SoundAttenuation attenuation = audio.GetAttenuation();
 		attenuation.maxDistanceCm = value > 0.0f && value <= attenuation.minDistanceCm ? attenuation.minDistanceCm + 1.0f : value;
+		return audio.SetAttenuation(attenuation);
+	}
+
+	float GetAudioVolumeAtMaxDistance(const AudioComponent& audio)
+	{
+		return audio.GetAttenuation().volumeAtMaxDistance;
+	}
+
+	/** 현재 거리 값을 유지하고 최대 거리 볼륨만 바꾼다. */
+	bool SetAudioVolumeAtMaxDistance(AudioComponent& audio, float value)
+	{
+		SoundAttenuation attenuation = audio.GetAttenuation();
+		attenuation.volumeAtMaxDistance = value;
 		return audio.SetAttenuation(attenuation);
 	}
 }
@@ -339,7 +355,7 @@ bool RegisterEngineComponentTypes(TypeRegistry<Component>& registry)
 	// 클립 노드 번호 순서의 노드 Transform 목록이다. 객체로 만들지 않은 뼈 노드는 가리키지 않는 원소다. 길이는 모델의 노드 수와 같다(모델이 Missing이면 저장된 그대로).
 	if (!registry.AddField<AnimationComponent>("nodeTransforms", &AnimationComponent::GetNodeTransforms, &AnimationComponent::SetNodeTransforms, { .displayName = "Nodes" })) { return false; }
 
-	if (registry.Register<AudioComponent, Component>("AudioComponent", { .description = "소속 객체 위치에서 클립을 3D로 재생한다. Auto Play를 켜면 플레이를 시작할 때 재생한다. 최대 거리가 0이면 멀어져도 무음이 되지 않는다." }) == nullptr) { return false; }
+	if (registry.Register<AudioComponent, Component>("AudioComponent", { .description = "소속 객체 위치에서 클립을 3D로 재생한다. Auto Play를 켜면 플레이를 시작할 때 재생한다. 최대 거리가 0이면 멀어져도 무음이 되지 않는다. 최대 거리 볼륨을 주면 그 거리부터 그 크기를 유지한다." }) == nullptr) { return false; }
 	if (!registry.AddField<AudioComponent>("clip", &AudioComponent::GetClip, &AudioComponent::SetClip)) { return false; }
 	if (!registry.AddField<AudioComponent>("volume", &AudioComponent::GetVolume, &AudioComponent::SetVolume, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
 	if (!registry.AddField<AudioComponent>("pitch", &AudioComponent::GetPitch, &AudioComponent::SetPitch, { .dragSpeed = 0.01f, .minValue = 0.01f, .maxValue = FLT_MAX })) { return false; }
@@ -349,6 +365,7 @@ bool RegisterEngineComponentTypes(TypeRegistry<Component>& registry)
 	if (!registry.AddField<AudioComponent>("attenuationDistances", &GetAudioAttenuationDistances, &SetAudioAttenuationDistances, { .visibility = FieldVisibility::Hidden })) { return false; }
 	if (!registry.AddField<AudioComponent>("minDistance", &GetAudioMinDistance, &SetAudioMinDistance, { .displayName = "Min Distance (cm)", .dragSpeed = 1.0f, .minValue = 1.0f, .maxValue = FLT_MAX }, true)) { return false; }
 	if (!registry.AddField<AudioComponent>("maxDistance", &GetAudioMaxDistance, &SetAudioMaxDistance, { .displayName = "Max Distance (cm)", .dragSpeed = 10.0f, .minValue = 0.0f, .maxValue = FLT_MAX }, true)) { return false; }
+	if (!registry.AddField<AudioComponent>("volumeAtMaxDistance", &GetAudioVolumeAtMaxDistance, &SetAudioVolumeAtMaxDistance, { .displayName = "Volume At Max Distance", .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 1.0f })) { return false; }
 	if (registry.Register<AudioListenerComponent, Component>("AudioListenerComponent") == nullptr) { return false; }
 
 	if (registry.Register<SkinComponent, Component>("SkinComponent", { .description = "같은 객체의 StaticMeshComponent가 그리는 스킨 메시를 뼈 포즈에 맞춰 휘게 한다." }) == nullptr) { return false; }

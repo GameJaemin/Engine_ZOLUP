@@ -26,8 +26,8 @@ public:
 	/** 공간 효과 없이 옵션을 적용해 재생한다. startPaused면 준비만 하고 SetPaused(false)까지 시작하지 않는다. 실패한 인스턴스는 소멸할 때 정리한다. */
 	bool Start(ma_engine& engine, const SoundPlayOptions& options, bool startPaused);
 
-	/** miniaudio 좌표계의 위치(m)에서 옵션을 적용해 재생한다. 거리 감쇠는 minDistanceMeters를 넘으면 시작하고, maxDistanceMeters가 양수이면 그 거리에서 무음이 된다. 0이면 무음이 되지 않는다. startPaused면 준비만 하고 SetPaused(false)까지 시작하지 않는다. 실패한 인스턴스는 소멸할 때 정리한다. */
-	bool Start(ma_engine& engine, const Vector3& audioPosition, float minDistanceMeters, float maxDistanceMeters, const SoundPlayOptions& options, bool startPaused);
+	/** miniaudio 좌표계의 위치(m)에서 옵션을 적용해 재생한다. 거리 감쇠는 minDistanceMeters를 넘으면 시작하고, maxDistanceMeters가 양수이면 그 거리에서 볼륨이 volumeAtMaxDistance가 되고 더 멀어도 유지된다. 0이면 무음이 되지 않으며 volumeAtMaxDistance는 쓰지 않는다. startPaused면 준비만 하고 SetPaused(false)까지 시작하지 않는다. 실패한 인스턴스는 소멸할 때 정리한다. */
+	bool Start(ma_engine& engine, const Vector3& audioPosition, float minDistanceMeters, float maxDistanceMeters, float volumeAtMaxDistance, const SoundPlayOptions& options, bool startPaused);
 
 	/** 재생을 멈추거나 멈춘 자리에서 이어서 재생한다. 멈춘 재생은 끝난 것으로 보지 않는다. */
 	bool SetPaused(bool isPaused);

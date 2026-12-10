@@ -12,7 +12,6 @@
 #include "StitchBrainComponent.h"
 #include "HeartComponent.h"
 #include "BabyDollAudio.h"
-#include "BabyDollAudioSystem.h"
 #include "CharacterContent.h"
 #include "ContextWorld.h"
 #include "LevelScenario.h"
@@ -33,6 +32,7 @@ class Engine;
 class World;
 class GameObject;
 class CameraComponent;
+class TransformComponent;
 class PlayerMoveComponent;
 class HeartComponent;
 class HearingComponent;
@@ -392,7 +392,8 @@ private:
 	void RestoreV4Checkpoint();
 	void DrawV4Settings();
 	InteractionTarget SelectV4Interaction(float previewRange = 0) const;
-	BabyDollAudioSystem gameAudio;
+	// 시작할 때의 엔진 전체 볼륨이다. 설정 메뉴가 바꾼 값을 종료할 때 이 값으로 되돌린다.
+	float masterVolumeBeforePlay = 1.0f;
 	BabyDollAudio audio;
 	std::unique_ptr<CheckpointWriter> checkpointWriter;
 	PrototypeInputAdapter inputAdapter;
@@ -424,6 +425,8 @@ private:
 	GameObject* monsterVisual = nullptr;
 	GameObject* soundRing = nullptr;
 	CameraComponent* camera = nullptr;
+	// 엔진이 World 갱신 뒤 이 객체의 월드 Transform으로 청취자를 정한다. World 소유이며 앱이 World보다 먼저 참조를 비운다.
+	TransformComponent* listenerTransform = nullptr;
 	PlayerMoveComponent* player = nullptr;
 	HeartComponent* heart = nullptr;
 	HearingComponent* hearing = nullptr;

@@ -1391,7 +1391,6 @@
     <ClInclude Include="Game\Source\BabyDoll\BabyDollAudio.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\SoundVariation.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\SoundscapeMix.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClInclude Include="Game\Source\BabyDoll\SpatialAudioTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\BabyDollAudioTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -1400,11 +1399,6 @@
     <ClInclude Include="Game\Source\BabyDoll\CheckpointWriterTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Game\Source\BabyDoll\BabyDollAudioSystem.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClCompile Include="Game\Source\BabyDoll\BabyDollAudioSystem.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClInclude Include="Game\Source\BabyDoll\BabyDollPlayingSound.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClCompile Include="Game\Source\BabyDoll\BabyDollPlayingSound.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClInclude Include="Game\Source\BabyDoll\BabyDollPlaybackOptions.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Game\Source\GameLaunchApplications.cpp"><Filter>Game\Source</Filter></ClCompile>

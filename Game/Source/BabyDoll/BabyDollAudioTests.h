@@ -4,7 +4,7 @@
 #include "ObjectSoundComponent.h"
 
 #include "AssetManager.h"
-#include "BabyDollAudioSystem.h"
+#include "Audio/AudioSystem.h"
 
 #include <algorithm>
 #include <array>
@@ -51,8 +51,8 @@ inline void RunBabyDollAudioTests(const std::function<void(bool, const char*)>& 
 	check(!steps.Advance(1000.0f, 100.0f) && !steps.Advance(1.0f, 100.0f), "teleports discard accumulated footstep distance");
 	steps.Reset();
 	check(!steps.Advance(0.0f, 0.0f), "invalid stride does not produce a sound");
-	check(!BabyDollPlaybackOptions{0.5f, std::numeric_limits<float>::quiet_NaN()}.IsValid(), "NaN pitch is rejected");
-	check(!BabyDollPlaybackOptions{1.1f, 1.0f}.IsValid() && !BabyDollPlaybackOptions{0.5f, 0.0f}.IsValid(), "unsafe volume and pitch are rejected");
+	check(!IsValidCueSetting(0.5f, std::numeric_limits<float>::quiet_NaN()), "NaN pitch is rejected");
+	check(!IsValidCueSetting(1.1f, 1.0f) && !IsValidCueSetting(0.5f, 0.0f), "unsafe volume and pitch are rejected");
 	BabyDollAudioFrame frame;
 	const SoundscapeMix calm = CalculateSoundscapeMix(frame, 0.0f);
 	frame.monsterState = StitchState::Chase;
@@ -96,7 +96,8 @@ inline void RunBabyDollAudioTests(const std::function<void(bool, const char*)>& 
 	const float afterOldEdge = CalculateLampNoiseGain(2.0f, 2.0f, fixture, {1001.0f, 0.0f, 0.0f}, true);
 	check(atOldEdge > 0.0f && afterOldEdge > 0.0f && std::abs(atOldEdge - afterOldEdge) < 0.001f, "crossing the old ten-meter boundary does not switch lamp audio off");
 	AssetManager assets;
-	BabyDollAudioSystem silent;
+	// 장치를 열지 않은 엔진 AudioSystem이다. 재생은 모두 실패한다.
+	AudioSystem silent;
 	BabyDollAudio audio;
 	check(audio.Initialize(silent) && audio.GetCueCount() == 26, "base, prop, level radio/knock and UI tick cues load their WAV variants without an output device");
 	check(!audio.Play("player_step") && !audio.Play("missing"), "unavailable output or cue fails without changing game state");
@@ -118,7 +119,7 @@ inline void RunBabyDollAudioTests(const std::function<void(bool, const char*)>& 
 inline int RunBabyDollAudioPreview()
 {
 	AssetManager assets;
-	BabyDollAudioSystem system;
+	AudioSystem system;
 	if (!system.Initialize()) { return 1; }
 	BabyDollAudio audio;
 	if (!audio.Initialize(system)) { return 2; }
@@ -148,8 +149,8 @@ inline int RunBabyDollAudioPreview()
 	if (!attached) { ++failures; }
 	audio.Reset();
 	const std::shared_ptr<const AudioClip> clip = AssetManager::Get().LoadAudioClip("Game/Content/BabyDoll/Audio/Horror/door_open_slow_2.wav");
-	const std::optional<SoundID> slow = system.PlaySound2D(clip, {0.05f, 0.5f});
-	const std::optional<SoundID> fast = system.PlaySound2D(clip, {0.05f, 2.0f});
+	const std::optional<SoundID> slow = system.PlaySound2D(clip, { .volume = 0.05f, .pitch = 0.5f });
+	const std::optional<SoundID> fast = system.PlaySound2D(clip, { .volume = 0.05f, .pitch = 2.0f });
 	std::this_thread::sleep_for(std::chrono::milliseconds(1100));
 	const bool pitchWorks = slow && fast && system.IsSoundPlaying(*slow) && !system.IsSoundPlaying(*fast);
 	std::printf("%s pitch changes playback duration\n", pitchWorks ? "PASS" : "FAIL");

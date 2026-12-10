@@ -7,4 +7,6 @@ struct SoundAttenuation
 	float minDistanceCm = 100.0f;
 	// 0이면 거리에 반비례해 줄어들며 무음이 되지 않는다. 양수이면 minDistanceCm부터 이 거리(cm)까지 선형으로 줄어 무음이 되며, minDistanceCm보다 커야 한다.
 	float maxDistanceCm = 0.0f;
+	// maxDistanceCm에서의 볼륨 배율 [0, 1]이다. 그보다 멀어도 이 크기를 유지한다. 0이면 최대 거리에서 무음이 된다. maxDistanceCm이 0이면 쓰지 않는다.
+	float volumeAtMaxDistance = 0.0f;
 };

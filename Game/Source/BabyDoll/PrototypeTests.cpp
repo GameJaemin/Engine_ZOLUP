@@ -16,7 +16,6 @@ auto PrototypeTests::Run() -> int {
 		std::filesystem::path checkpointTestDirectory;
 		if (Paths::GetAbsolutePath("Intermediate/BabyDoll/Tests", checkpointTestDirectory)) { RunCheckpointWriterTests(checkpointTestDirectory, check); }
 		RunBabyDollAudioTests(check);
-		RunSpatialAudioTests(check);
 		RunContentSceneTests(check);
 		InputState rawInput;
 		rawInput.PressKey(Key::S);

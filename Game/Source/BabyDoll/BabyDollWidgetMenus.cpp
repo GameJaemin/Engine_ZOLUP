@@ -99,7 +99,7 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
   soloControls = ui.soloControls;
   freeMove = soloControls && ui.soloWasd;
   config.mouseSensitivity = ui.sensitivity;
-  gameAudio.SetMasterVolume(ui.volume);
+  engine->GetAudioSystem().SetMasterVolume(ui.volume);
   if (v4)
     v4->assistEnabled = !ui.disableAssist;
   const bool fresh = StartScreenOpen(),
@@ -168,7 +168,7 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
         soloControls = ui.soloControls;
         freeMove = soloControls && ui.soloWasd;
         config.mouseSensitivity = ui.sensitivity;
-        gameAudio.SetMasterVolume(ui.volume);
+        engine->GetAudioSystem().SetMasterVolume(ui.volume);
         if (!ui.Save()) {
           toast = "설정을 저장하지 못했다";
           toastTime = 3;

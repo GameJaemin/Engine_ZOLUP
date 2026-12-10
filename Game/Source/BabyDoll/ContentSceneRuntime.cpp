@@ -1503,11 +1503,12 @@ void BabyDollApplication::StopContentAudio()
 	{
 		return;
 	}
+	AudioSystem* system = world ? world->GetAudioSystem() : nullptr;
 	for (auto& [key, id] : contentScene->sounds)
 	{
-		if (id)
+		if (id && system)
 		{
-			gameAudio.StopSound(*id);
+			system->StopSound(*id);
 		}
 	}
 	contentScene->sounds.clear();
@@ -1523,7 +1524,12 @@ void BabyDollApplication::UpdateContentAudio()
 		StopContentAudio();
 		return;
 	}
-	auto& system = gameAudio;
+	// 맵에 배치한 소리라 AudioComponent처럼 World의 AudioSystem과 묶음으로 재생한다.
+	AudioSystem* system = world ? world->GetAudioSystem() : nullptr;
+	if (!system)
+	{
+		return;
+	}
 	for (const auto& i : contentScene->document.items)
 	{
 		if (i.enabled && i.kind == ContentKind::Sound && !i.asset.empty())
@@ -1533,13 +1539,15 @@ void BabyDollApplication::UpdateContentAudio()
 			{
 				if (found->second)
 				{
-					system.SetSoundLocation(*found->second, i.transform.position);
+					system->SetSoundLocation(*found->second, i.transform.position);
 				}
 				continue;
 			}
 			if (auto clip = AssetManager::Get().LoadAudioClip(i.asset))
 			{
-				contentScene->sounds[i.id] = system.PlaySoundAtLocation(clip, i.transform.position, i.minDistance, {i.volume, 1.0f, i.maxDistance, i.looping});
+				contentScene->sounds[i.id] = system->PlaySoundAtLocation(clip, i.transform.position,
+					{ .volume = i.volume, .isLooping = i.looping, .group = world->GetSoundGroup() },
+					{ .minDistanceCm = i.minDistance, .maxDistanceCm = i.maxDistance });
 			}
 		}
 	}

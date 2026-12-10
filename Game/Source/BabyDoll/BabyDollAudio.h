@@ -4,9 +4,11 @@
 #include "SoundVariation.h"
 #include "SoundscapeMix.h"
 
+#include "Audio/SoundGroupID.h"
 #include "Audio/SoundID.h"
 
 #include <array>
+#include <cmath>
 #include <memory>
 #include <optional>
 #include <random>
@@ -16,7 +18,13 @@
 #include <vector>
 
 class AudioClip;
-class BabyDollAudioSystem;
+class AudioSystem;
+
+/** 효과음 목록의 볼륨(0~1)과 재생 속도(0.25~4)가 게임 데이터 범위 안이면 true다. */
+inline bool IsValidCueSetting(float volume, float pitch)
+{
+	return std::isfinite(volume) && volume >= 0.0f && volume <= 1.0f && std::isfinite(pitch) && pitch >= 0.25f && pitch <= 4.0f;
+}
 
 struct BabyDollSoundCue
 {
@@ -67,11 +75,12 @@ struct BabyDollPendingSound
 	std::string wav;
 };
 
-/** 게임 청각 판정과 독립적인 표현 계층이다. BabyDollAudioSystem보다 먼저 Shutdown한다. */
+/** 게임 청각 판정과 독립적인 표현 계층이다. 재생은 엔진 AudioSystem으로 하며 그 AudioSystem보다 먼저 Shutdown한다. */
 class BabyDollAudio
 {
 public:
-	bool Initialize(BabyDollAudioSystem& system);
+	/** 효과음 목록을 읽고 system으로 재생할 준비를 한다. group은 재생이 속할 World 소리 묶음이며, 묶음 없음이면 묶음 없는 청취자로 듣는다. */
+	bool Initialize(AudioSystem& system, SoundGroupID group = {});
 	void SetDoorCueOverrides(const std::string& openWav, const std::string& closeWav);
 	void Shutdown();
 	void Reset();
@@ -102,7 +111,9 @@ private:
 	};
 	std::shared_ptr<const AudioClip> lampNoise;
 	std::vector<LampNoiseVoice> lampVoices = std::vector<LampNoiseVoice>(10);
-	BabyDollAudioSystem* audioSystem = nullptr;
+	AudioSystem* audioSystem = nullptr;
+	// 모든 재생에 넣는 World 소리 묶음이다.
+	SoundGroupID soundGroup;
 	std::unordered_map<std::string, BabyDollSoundCue> cues;
 	std::vector<BabyDollSoundVoice> playing;
 	std::vector<BabyDollPendingSound> pending;

@@ -33,7 +33,7 @@ bool PlayingSound::Start(ma_engine& engine, const SoundPlayOptions& options, boo
 	return startPaused || ma_sound_start(&sound) == MA_SUCCESS;
 }
 
-bool PlayingSound::Start(ma_engine& engine, const Vector3& audioPosition, float minDistanceMeters, float maxDistanceMeters, const SoundPlayOptions& options, bool startPaused)
+bool PlayingSound::Start(ma_engine& engine, const Vector3& audioPosition, float minDistanceMeters, float maxDistanceMeters, float volumeAtMaxDistance, const SoundPlayOptions& options, bool startPaused)
 {
 	if (!InitializeSound(engine, 0)) { return false; }
 
@@ -44,6 +44,9 @@ bool PlayingSound::Start(ma_engine& engine, const Vector3& audioPosition, float 
 		// 역거리 모델은 최대 거리에서 감쇠를 멈출 뿐 무음이 되지 않아 선형 모델로 바꾼다.
 		ma_sound_set_attenuation_model(&sound, ma_attenuation_model_linear);
 		ma_sound_set_max_distance(&sound, maxDistanceMeters);
+		// 선형 모델은 최소 거리에서 1, 최대 거리에서 1 - rolloff가 된다. rolloff를 1 - 값으로 두면 최대 거리에서 정확히 그 값이 되고, min_gain이 더 먼 곳에서도 그 값을 유지시킨다.
+		ma_sound_set_rolloff(&sound, 1.0f - volumeAtMaxDistance);
+		ma_sound_set_min_gain(&sound, volumeAtMaxDistance);
 	}
 	ApplyPlayOptions(options);
 	return startPaused || ma_sound_start(&sound) == MA_SUCCESS;

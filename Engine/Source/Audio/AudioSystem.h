@@ -33,7 +33,7 @@ public:
 	/** 재생 속도 배율로 쓸 수 있는 값이면 true다. 유한한 0 초과여야 하며 상한은 없다. */
 	static bool IsValidPitch(float pitch);
 
-	/** 거리 감쇠로 쓸 수 있는 값이면 true다. 최소 거리는 유한한 양수, 최대 거리는 0이거나 최소 거리보다 큰 유한한 값이어야 한다. */
+	/** 거리 감쇠로 쓸 수 있는 값이면 true다. 최소 거리는 유한한 양수, 최대 거리는 0이거나 최소 거리보다 큰 유한한 값, 최대 거리 볼륨은 0~1이어야 한다. */
 	static bool IsValidAttenuation(const SoundAttenuation& attenuation);
 
 	/** 기본 출력 장치를 연다. 이미 열었거나 장치를 열지 못하면 false를 반환한다. */
@@ -81,6 +81,10 @@ public:
 	/** 묶음 없는 3D 재생이 쓰는 청취자의 월드 위치(cm)와 방향을 설정한다. forward와 up은 서로 직교하는 단위 벡터다. */
 	void SetListenerPose(const Vector3& position, const Vector3& forward, const Vector3& up);
 
+	/** 모든 재생에 곱하는 장치 전체 볼륨 배율을 정한다. 1이 원래 크기다. 장치를 열기 전에 정해도 열 때 적용한다. 유한한 0 이상이 아니면 바꾸지 않고 false다. */
+	bool SetMasterVolume(float volume);
+	float GetMasterVolume() const noexcept { return masterVolume; }
+
 	/** 재생이 끝난 인스턴스를 목록에서 제거한다. */
 	void Update();
 
@@ -114,4 +118,6 @@ private:
 	std::uint64_t nextSoundGroupID = 1;
 	// 발급한 묶음이다. 몇 개뿐이라 vector로 둔다.
 	std::vector<SoundGroupState> soundGroups;
+	// 장치 전체 볼륨 배율이다. 장치를 다시 열어도 유지한다.
+	float masterVolume = 1.0f;
 };

@@ -2,7 +2,7 @@
 
 #include "AssetManager.h"
 #include "Audio/AudioClip.h"
-#include "BabyDollAudioSystem.h"
+#include "Audio/AudioSystem.h"
 #include "Core/Log.h"
 #include "Paths.h"
 
@@ -14,7 +14,7 @@
 #include <iterator>
 #include <utility>
 
-bool BabyDollAudio::Initialize(BabyDollAudioSystem& system)
+bool BabyDollAudio::Initialize(AudioSystem& system, SoundGroupID group)
 {
 	Shutdown();
 	std::filesystem::path path;
@@ -37,7 +37,7 @@ bool BabyDollAudio::Initialize(BabyDollAudioSystem& system)
 			if (!row.HasMember(field.first) || !row[field.first].IsNumber()) { return false; }
 			*field.second = row[field.first].GetFloat();
 		}
-		if (!BabyDollPlaybackOptions{cue.volumeMin, cue.pitchMin}.IsValid() || !BabyDollPlaybackOptions{cue.volumeMax, cue.pitchMax}.IsValid()) { return false; }
+		if (!IsValidCueSetting(cue.volumeMin, cue.pitchMin) || !IsValidCueSetting(cue.volumeMax, cue.pitchMax)) { return false; }
 		if (cue.volumeMin > cue.volumeMax || cue.pitchMin > cue.pitchMax || !std::isfinite(cue.minDistanceCm) || cue.minDistanceCm <= 0.0f) { return false; }
 		if (!row.HasMember("spatial") || !row["spatial"].IsBool()) { return false; }
 		cue.spatial = row["spatial"].GetBool();
@@ -125,6 +125,7 @@ bool BabyDollAudio::Initialize(BabyDollAudioSystem& system)
 	if (!lampNoise || lampNoise->GetChannelCount() != 1) { lampNoise.reset(); return false; }
 	cues = std::move(candidate);
 	audioSystem = &system;
+	soundGroup = group;
 	return true;
 }
 
@@ -144,6 +145,7 @@ void BabyDollAudio::Shutdown()
 	cues.clear();
 	lampNoise.reset();
 	audioSystem = nullptr;
+	soundGroup = {};
 }
 
 void BabyDollAudio::Reset()
@@ -343,13 +345,15 @@ bool BabyDollAudio::StartCue(std::string_view cueID, const Vector3& position, fl
 		(cue.replacement ? cue.replacement : (muffled ? cue.muffledClips[*index] : cue.clips[*index]));
 	if (!clip || (cue.spatial && clip->GetChannelCount() != 1)) { return false; }
 	const float startVolume = cue.looping ? 0.0f : voice.requestedVolume;
-	const BabyDollPlaybackOptions options{startVolume, pitch(random), cue.maxDistanceCm, cue.looping, cue.minGain};
+	// 게임 소리는 World 묶음으로 재생해 World 청취자로 듣고, World가 멈추거나 파괴될 때 함께 멈추고 정리되게 한다.
+	const SoundPlayOptions options{ .volume = startVolume, .isLooping = cue.looping, .pitch = pitch(random), .group = soundGroup };
+	const SoundAttenuation attenuation{ .minDistanceCm = cue.minDistanceCm, .maxDistanceCm = cue.maxDistanceCm, .volumeAtMaxDistance = cue.minGain };
 	const Vector3 origin = position + Vector3{0.0f, cue.heightCm, 0.0f};
-	const std::optional<SoundID> id = cue.spatial ? audioSystem->PlaySoundAtLocation(clip, origin, cue.minDistanceCm, options) : audioSystem->PlaySound2D(clip, options);
+	const std::optional<SoundID> id = cue.spatial ? audioSystem->PlaySoundAtLocation(clip, origin, options, attenuation) : audioSystem->PlaySound2D(clip, options);
 	if (!id) { return false; }
 	voice.id = *id;
 	playing.push_back(voice);
-	if (cue.looping) { audioSystem->SetSoundVolume(*id, voice.requestedVolume, 0.45f); }
+	if (cue.looping) { audioSystem->FadeSoundVolume(*id, voice.requestedVolume, 0.45f); }
 	if (cue.bus == BabyDollSoundBus::Impact || cueID == "monster_alert")
 	{
 		impactFocusTime = 0.35f;
@@ -372,7 +376,7 @@ void BabyDollAudio::RetireCue(std::string_view cueID)
 		if (voice.cueID != cueID || voice.retiring) { continue; }
 		voice.retiring = true;
 		voice.retireTime = 0.12f;
-		audioSystem->SetSoundVolume(voice.id, 0.0f, 0.1f);
+		audioSystem->FadeSoundVolume(voice.id, 0.0f, 0.1f);
 	}
 }
 
@@ -384,7 +388,7 @@ void BabyDollAudio::UpdateMix()
 		const float target = VoiceVolume(voice);
 		if (std::abs(target - voice.requestedVolume) <= 0.001f) { continue; }
 		voice.requestedVolume = target;
-		audioSystem->SetSoundVolume(voice.id, target, voice.looping ? 0.25f : 0.07f);
+		audioSystem->FadeSoundVolume(voice.id, target, voice.looping ? 0.25f : 0.07f);
 	}
 }
 
@@ -407,14 +411,14 @@ bool BabyDollAudio::UpdateLampNoise(std::size_t index, const Vector3& position, 
 		// 만들면 모든 램프 루프를 프레임마다 새로 만들고 지우게 된다. 처음 들릴 때 0에서 페이드 인으로 시작한다.
 		if (gain <= 0.0f) { return true; }
 		// 한 번 시작한 루프는 가청 범위 밖에서도 무음으로 진행해 거리 경계에서 처음부터 재생하지 않는다.
-		voice.id = audioSystem->PlaySoundAtLocation(lampNoise, position, LampNoiseNearDistanceCm, {0.0f, 0.98f + static_cast<float>(index) * 0.004f, LampNoiseAttenuationDistanceCm, true});
+		voice.id = audioSystem->PlaySoundAtLocation(lampNoise, position, { .volume = 0.0f, .isLooping = true, .pitch = 0.98f + static_cast<float>(index) * 0.004f, .group = soundGroup }, { .minDistanceCm = LampNoiseNearDistanceCm, .maxDistanceCm = LampNoiseAttenuationDistanceCm });
 		if (!voice.id) { return false; }
 		voice.gain = -1.0f;
 	}
 	audioSystem->SetSoundLocation(*voice.id, position);
 	if (std::abs(gain - voice.gain) > 0.0001f)
 	{
-		audioSystem->SetSoundVolume(*voice.id, gain, LampNoiseFadeSeconds);
+		audioSystem->FadeSoundVolume(*voice.id, gain, LampNoiseFadeSeconds);
 		voice.gain = gain;
 	}
 	return true;
