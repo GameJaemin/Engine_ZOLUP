@@ -3,7 +3,7 @@
 	"objects": [{
 			"id": "094fcdf8-817b-4885-8295-9142ae3c1eb7",
 			"name": "Reception radio",
-			"children": ["36e04f38-2749-40d2-859d-0d59efdeabb4", "6dff45f4-be78-4933-abe9-684e42a2140a", "8c97696d-5b7f-4050-a49e-4bba163b21f5"],
+			"children": ["36e04f38-2749-40d2-859d-0d59efdeabb4", "f14d02f0-e007-48cf-b44b-4cb1033c6627", "b8663cfe-792b-4f24-8f1b-e8706f098fde", "6dff45f4-be78-4933-abe9-684e42a2140a", "8c97696d-5b7f-4050-a49e-4bba163b21f5"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -107,11 +107,11 @@
 				}]
 		}, {
 			"id": "36e04f38-2749-40d2-859d-0d59efdeabb4",
-			"name": "Art readable blockout (replaceable)",
+			"name": "Art: SM_Radio_Part0 (body)",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0.0, 0.0, 0.0],
+						"position": [0.0, 5.0, 0.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -119,10 +119,52 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/radio.target.gltf|#0"
+							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|SM_Radio_Body Engine_Part0"
 						},
 						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|MI_Radio %7C walnut and brass.001"
+						}
+					}
+				}]
+		}, {
+			"id": "f14d02f0-e007-48cf-b44b-4cb1033c6627",
+			"name": "Art: SM_Radio_Part1 (dial bezel)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 5.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|SM_Radio_Body Engine_Part1"
+						},
+						"material": {
+							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|MI_Radio_Dial_Bezel %7C aged brass.001"
+						}
+					}
+				}]
+		}, {
+			"id": "b8663cfe-792b-4f24-8f1b-e8706f098fde",
+			"name": "Art: SM_Radio_Part2 (dial emissive)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 5.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|SM_Radio_Body Engine_Part2"
+						},
+						"material": {
+							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|MI_Radio_Dial_Emissive.001"
 						}
 					}
 				}]

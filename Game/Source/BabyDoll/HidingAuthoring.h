@@ -56,6 +56,9 @@ void RefreshAll();
 class PrototypeHidingAnchorComponent final : public StaticMeshComponent {
 public:
   int kind = 0;
+  // Editor icon state Refresh last chose: "Entry", "Hide", "Clear",
+  // "Alternative", "Blocked" or "Disabled". nullptr while the marker is hidden.
+  const char *markerState = nullptr;
   ~PrototypeHidingAnchorComponent() override;
   void OnRegister() override {
     StaticMeshComponent::OnRegister();

@@ -1,5 +1,6 @@
 #include "InteractionVolumeVisualizer.h"
 #include "ContentAuthoring.h"
+#include "HidingAuthoring.h"
 #include "InteractionVolumes.h"
 #include "InteractionTrigger.h"
 #include "PrototypeMapComponent.h"
@@ -11,6 +12,8 @@
 #include "World.h"
 
 #include <cstdio>
+#include <string>
+#include <string_view>
 #include <utility>
 
 namespace
@@ -37,7 +40,7 @@ namespace
 		DrawWorldLine(view,at+Vector3{-12,0,0},at+Vector3{12,0,0});
 		DrawWorldLine(view,at+Vector3{0,0,-12},at+Vector3{0,0,12});
 		ImVec2 screen;
-		if(view.drawList&&ToScreen(view,at+Vector3{0,48,0},screen))
+		if(label&&*label&&view.drawList&&ToScreen(view,at+Vector3{0,48,0},screen))
 		{
 			const ImVec2 size=ImGui::CalcTextSize(label);
 			const ImVec2 min{screen.x-size.x*0.5f-4,screen.y-size.y-2};
@@ -80,11 +83,96 @@ namespace
 		std::snprintf(text,sizeof(text),"출구 Exit Point (%.0f, %.0f, %.0f)",p.item.exitPoint.x,p.item.exitPoint.y,p.item.exitPoint.z);
 		DrawMouth(view,exit,IM_COL32(255,170,60,255),text);
 	}
+
+	// Icon color of a hiding marker for the state Refresh chose (same meaning as the old 3D marker materials).
+	ImU32 HidingMarkerColor(int kind,std::string_view state)
+	{
+		if(state=="Disabled")return IM_COL32(150,150,150,255);
+		if(state=="Blocked")return IM_COL32(255,80,80,255);
+		if(state=="Alternative")return IM_COL32(255,215,70,255);
+		if(kind==1)return IM_COL32(110,180,255,255);
+		return kind==0?IM_COL32(90,230,120,255):IM_COL32(255,170,60,255);
+	}
+
+	const char* HidingMarkerStateText(std::string_view state)
+	{
+		if(state=="Disabled")return " · 사용 안 함";
+		if(state=="Blocked")return " · 막힘";
+		if(state=="Alternative")return " · 대체 탈출";
+		return "";
+	}
+
+	// One arrow per turned-on direction around an entry / exit marker. Same axes as the game
+	// (HideTableComponent): front = from the hiding point toward this marker, then right, back, left.
+	void DrawHidingDirections(const PrototypeHidingAnchorComponent& a,GizmoView view,const Vector3& at)
+	{
+		if(a.kind!=0&&a.kind!=2)return;
+		const auto* placement=a.Placement();
+		const auto* root=a.Root();
+		const auto* rootTransform=root?root->GetComponent<TransformComponent>():nullptr;
+		if(!placement||!rootTransform)return;
+		const Vector3 hide=rootTransform->GetWorldMatrix().TransformPoint(HidingAuthoring::Point(*placement,1));
+		Vector3 axis{at.x-hide.x,0,at.z-hide.z};
+		if(axis.Length()<.01f)axis=rootTransform->GetWorldMatrix().TransformPoint({0,0,1})-rootTransform->GetWorldPosition();
+		axis.y=0;
+		if(axis.Length()<.01f)axis={0,0,1};
+		axis=axis.Normalized();
+		const int mask=HidingAuthoring::MarkerMask(placement->item,a.kind)&15;
+		const Vector3 directions[4]={axis,{axis.z,0,-axis.x},axis*-1.0f,{-axis.z,0,axis.x}};
+		view.thickness=2.5f;
+		for(int d=0;d<4;++d)
+		{
+			if(!(mask&(1<<d)))continue;
+			const Vector3 dir=directions[d];
+			const Vector3 side{dir.z,0,-dir.x};
+			const Vector3 base=at+dir*34.0f;
+			const Vector3 tip=at+dir*72.0f;
+			DrawWorldLine(view,base,tip);
+			DrawWorldLine(view,tip,tip-dir*14.0f+side*9.0f);
+			DrawWorldLine(view,tip,tip-dir*14.0f-side*9.0f);
+		}
+	}
+
+	// Hiding spot entry / hide / exit markers, drawn like passage mouths. The name shows while selected.
+	void DrawHidingMarker(const Component& component,GizmoView view,VisualizerSelection selection)
+	{
+		const auto& a=static_cast<const PrototypeHidingAnchorComponent&>(component);
+		const auto* object=a.GetGameObject();
+		if(!a.markerState||!object||object->GetWorld().HasBegunPlay())return;
+		const auto* transform=object->GetComponent<TransformComponent>();
+		if(!transform)return;
+		const Vector3 at=transform->GetWorldPosition();
+		const Vector3 local=a.Position();
+		const ImU32 color=HidingMarkerColor(a.kind,a.markerState);
+		view.color=color;
+		DrawHidingDirections(a,view,at);
+		const char* name=a.kind==0?"진입 Entry Point":a.kind==1?"숨는 위치 Hide Point":"탈출 Exit Point";
+		// Turned-on directions in words, e.g. " · 앞/뒤" (entry and exit markers only).
+		std::string directions;
+		if(a.kind!=1)
+			if(const auto* placement=a.Placement())
+			{
+				const int mask=HidingAuthoring::MarkerMask(placement->item,a.kind)&15;
+				for(int d=0;d<4;++d)
+					if(mask&(1<<d))directions+=std::string(directions.empty()?" · ":"/")+HidingAuthoring::DirectionLabel(d);
+			}
+		char text[192];
+		std::snprintf(text,sizeof(text),"%s (%.0f, %.0f, %.0f)%s%s",name,local.x,local.y,local.z,directions.c_str(),HidingMarkerStateText(a.markerState));
+		DrawMouth(view,at,color,selection==VisualizerSelection::None?"":text);
+	}
+
+	// Clickable viewport icon of a hiding marker: a small ring with a post.
+	void DrawHidingMarkerIcon(ImDrawList& drawList,const ImVec2& center,ImU32 color)
+	{
+		drawList.AddCircle(center,6.0f,color,16,1.5f);
+		drawList.AddLine({center.x,center.y-9.0f},{center.x,center.y+9.0f},color,1.5f);
+	}
 }
 
 bool RegisterInteractionVolumeVisualizer(ComponentVisualizerRegistry& registry)
 {
 	if(!registry.Register<PassageContentComponent>({.showName="통로 입구/출구",.drawLines=DrawPassagePoints}))return false;
+	if(!registry.Register<PrototypeHidingAnchorComponent>({.showName="은신 진입/숨기/탈출",.drawIcon=DrawHidingMarkerIcon,.drawLines=DrawHidingMarker}))return false;
 	return registry.Register<PrototypePlacementComponent>({
 		.showName="상호작용 박스",
 		.drawLines=[](const Component& component,GizmoView view,VisualizerSelection)
