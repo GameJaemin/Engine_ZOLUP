@@ -125,5 +125,5 @@ void RefreshAll();
 namespace HidingAuthoring {
 const GameObject *SelectedRoot();
 void DrawPanel();
-bool Register(ComponentTypeRegistry &r);
+bool Register(TypeRegistry<Component> &r);
 } // namespace HidingAuthoring

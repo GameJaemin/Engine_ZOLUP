@@ -2,7 +2,7 @@
 
 // Prefab 데이터(Prefab), 놓기(InstantiatePrefab, InstantiateModel), 생성기(CreateModelPrefab, CreatePrefabFromWorld),
 // 파일 쓰기와 읽기(SavePrefabFile, LoadPrefabFile), 인스턴스 펼치기와 접기(ExpandPrefabInstances, CollapsePrefabInstances),
-// 인스턴스 풀기(UnpackPrefabInstance)를 담는다.
+// 인스턴스 풀기(UnpackPrefabInstance), 인스턴스를 원본에 넣기(ApplyPrefabInstance)를 담는다.
 
 #include "Core/Math/Transform.h"
 #include "ObjectID.h"
@@ -88,6 +88,9 @@ bool BuildModelHierarchy(GameObject& root, const std::shared_ptr<const Model>& m
  */
 std::optional<Prefab> CreatePrefabFromWorld(const World& world, const GameObject& root);
 
+/** path가 glTF 모델 원본(.gltf, 대소문자 무시)이면 true다. 모델 원본은 Prefab으로 읽기만 하고 Prefab 파일로 쓰지 않는다. */
+bool IsModelPrefabPath(std::string_view path);
+
 /**
  * glTF model을 Prefab 객체 상태로 만든다. 모델 이름의 루트 아래에 모델 노드 계층이 붙는다.
  * 임시 World에 객체를 만든 뒤 찍으므로 JoltRuntime 초기화 뒤 메인 스레드에서 부른다. 실패하면 로그를 남기고 nullopt를 반환한다.
@@ -112,6 +115,8 @@ std::optional<Prefab> LoadPrefabFile(const std::filesystem::path& path, AssetMan
  * outNestedOwners가 있으면 펼친 안쪽 객체(인스턴스 루트 제외)의 소유 정보를 담는다. Prefab은 ExpandPrefab이 Prefab::nestedOwners를 넘긴다.
  * 인스턴스 루트에는 원본 경로를 담은 PrefabInstanceComponent가 붙는다. 항목의 removedObjects에 적힌 원본 객체와 그 자손은 만들지 않는다.
  * 항목의 removedComponents에 적힌 원본 컴포넌트는 빼고, addedComponents는 그다음 대상 객체의 컴포넌트 끝에 붙이며, 대상이 없거나 함께 붙일 수 없는 타입이 이미 있으면 경고 후 그 항목만 건너뛴다.
+ * 항목의 objectOverrides는 대상 안쪽 객체의 이름과 활성 값을 바꾸며, 대상이 없으면 경고 후 그 항목만 건너뛴다.
+ * 항목의 addedObjects에 적힌 객체는 대상 안쪽 객체의 자식 끝에 붙고, 대상이 없으면 경고 후 인스턴스 루트의 자식 끝에 붙는다.
  * 원본을 읽지 못하거나 순환 참조면 로그를 남기고 false를 반환하며, 이때 objects는 쓰지 않아야 한다.
  */
 bool ExpandPrefabInstances(std::vector<GameObjectSnapshot>& objects, std::unordered_map<ObjectID, PrefabObjectOwner>* outNestedOwners, AssetManager& assets, std::string_view context);
@@ -124,9 +129,11 @@ bool ExpandPrefab(Prefab& prefab, AssetManager& assets, std::string_view context
 
 /**
  * objects 안에서 PrefabInstanceComponent가 붙은 바깥 인스턴스 루트마다, 원본 Prefab에서 계산한 안쪽 객체를 빼고 루트를 인스턴스 항목으로 바꾼다.
- * 항목은 루트의 ID, 이름, 원본 경로, 루트 TransformComponent의 배치를 받고, 원본에 없는 루트의 자식은 children으로 남는다.
- * 원본과 다른 기존 컴포넌트 속성 값은 overrides로, 지운 안쪽 객체는 맨 위 객체만 removedObjects로, 남은 객체에서 뗀 원본 컴포넌트는 removedComponents로, 원본에 없던 컴포넌트는 전체 값으로 addedComponents로 남긴다(안쪽 객체 이름은 담지 않는다). 원본을 읽지 못하거나, 원본에 없는 객체가 안쪽 객체의 자식이면
- * 로그를 남기고 false를 반환하며, 이때 objects는 쓰지 않아야 한다.
+ * 항목은 루트의 ID, 이름, 활성 값, 원본 경로, 루트 TransformComponent의 배치를 받고, 원본에 없는 루트의 자식은 children으로 남는다.
+ * 원본과 다른 기존 컴포넌트 속성 값은 overrides로, 지운 안쪽 객체는 맨 위 객체만 removedObjects로, 남은 객체에서 뗀 원본 컴포넌트는 removedComponents로, 원본에 없던 컴포넌트는 전체 값으로 addedComponents로 남긴다.
+ * 안쪽 객체(루트 제외)의 이름이나 활성 값이 원본과 다르면 바뀐 값만 objectOverrides로 남긴다.
+ * 안쪽 객체에 나중에 붙인 자식은 addedObjects로 남기며, 그 자식 객체는 목록에 일반 객체로 남는다.
+ * 원본을 읽지 못하면 로그를 남기고 false를 반환하며, 이때 objects는 쓰지 않아야 한다.
  */
 bool CollapsePrefabInstances(std::vector<GameObjectSnapshot>& objects, AssetManager& assets, std::string_view context);
 
@@ -174,6 +181,17 @@ std::optional<PrefabFromSubtree> CreatePrefabFromSubtree(const SceneSnapshot& sn
  * 루트가 없거나 펼치기에 실패하거나 짝 표의 ID가 펼친 결과에 없으면 로그를 남기고 snapshot을 바꾸지 않은 채 false를 반환한다.
  */
 bool ReplaceSubtreeWithInstance(SceneSnapshot& snapshot, ObjectID rootID, const PrefabFromSubtree& created, AssetManager& assets);
+
+/**
+ * 펼친 snapshot 안 인스턴스 루트 rootID의 지금 상태로 그 원본 Prefab의 새 파일 모양을 만들어 반환한다. 파일은 바꾸지 않는다.
+ * 원본에서 온 객체는 원본 ID를 그대로 써서 다른 맵의 Override가 계속 대상을 찾고, 나중에 붙인 객체만 새 ID를 받는다.
+ * 원본 루트의 이름, 활성 값, Transform은 원본 값을 지킨다.
+ * 성공하면 snapshot은 파일 모양(접힌 상태)이 되며, 이 인스턴스는 차이가 없는 항목이고 다른 인스턴스는 지금 캐시의 원본과 비교해 접힌다.
+ * 루트가 없거나 인스턴스 루트가 아니거나 원본이 모델(IsModelPrefabPath)이거나 다른 인스턴스의 안쪽이거나, 자손이 바깥 객체를 참조하거나,
+ * 새 원본이 파일에 적힌 경로를 따라 자기 파일을 다시 읽게 되거나(지운 중첩 인스턴스 포함), 따라간 Prefab 파일을 읽지 못하거나, 원본을 읽지 못하거나 접기에 실패하면
+ * 로그를 남기고 snapshot을 바꾸지 않은 채 nullopt를 반환한다.
+ */
+std::optional<Prefab> ApplyPrefabInstance(SceneSnapshot& snapshot, ObjectID rootID, AssetManager& assets);
 
 /**
  * copy의 객체를 새 ID로 world에 만든다. Prefab 인스턴스는 인스턴스로 남는다. copy의 맨 위 객체는 다른 인스턴스의 안쪽 객체가 아니어야 한다.

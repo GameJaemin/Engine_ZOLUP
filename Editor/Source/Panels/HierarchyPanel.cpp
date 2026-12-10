@@ -1,13 +1,14 @@
 #include "HierarchyPanel.h"
 
 #include "AssetManager.h"
-#include "Component/ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 #include "Component/PrefabInstanceComponent.h"
 #include "Component/RigidBodyComponent.h"
 #include "Component/TransformComponent.h"
 #include "Core/Log.h"
 #include "Core/Math/Transform.h"
 #include "EditorAssetDragDrop.h"
+#include "EditorPrefabApply.h"
 #include "EditorSelection.h"
 #include "EditorVisibility.h"
 #include "GameObject.h"
@@ -80,6 +81,18 @@ namespace
 		if (!child.SetParent(newParent)) { return false; }
 		transform->SetTransform(local);
 		return true;
+	}
+
+	// object와 자손을 Hierarchy 표시 순서로 돌며 선택된 객체의 ID를 더한다. 선택된 객체에서 내려가지 않으므로 선택된 조상이 있는 객체는 빠진다.
+	void CollectTopSelectedInSubtree(const GameObject& object, const EditorSelection& selection, std::vector<ObjectID>& outIDs)
+	{
+		if (object.IsPendingDestroy()) { return; }
+		if (selection.IsSelected(&object))
+		{
+			outIDs.push_back(object.GetObjectID());
+			return;
+		}
+		for (const GameObject* child : object.GetChildren()) { CollectTopSelectedInSubtree(*child, selection, outIDs); }
 	}
 
 	// 이름에 문제가 있으면 창에 보일 이유를, 없으면 nullptr를 돌려준다.
@@ -168,21 +181,14 @@ namespace
 	{
 		if (ContainsIgnoreCase(object.GetName(), text)) { return true; }
 
-		const ComponentTypeRegistry& registry = ComponentTypeRegistry::Get();
+		const TypeRegistry<Component>& registry = TypeRegistry<Component>::Get();
 		for (const std::unique_ptr<Component>& component : object.GetComponents())
 		{
-			const ComponentTypeInfo* typeInfo = registry.Find(*component);
+			const TypeInfo<Component>* typeInfo = registry.Find(*component);
 			const char* typeName = typeInfo != nullptr ? typeInfo->name.c_str() : typeid(*component).name();
 			if (ContainsIgnoreCase(typeName, text)) { return true; }
 		}
 		return false;
-	}
-
-	// 선택에 없으면 끝에 더하고, 이미 있으면 뺐다가 다시 넣어 끝으로 옮긴다. 목록 끝이 대표 객체다.
-	void AddAsPrimary(EditorSelection& selection, GameObject& gameObject)
-	{
-		if (selection.IsSelected(&gameObject)) { selection.ToggleSelection(&gameObject); }
-		selection.ToggleSelection(&gameObject);
 	}
 }
 
@@ -238,6 +244,13 @@ HierarchyPanel::FolderNode HierarchyPanel::BuildFolderTree(World& world)
 	return root;
 }
 
+void HierarchyPanel::CollectTopSelectedObjectIDs(const FolderNode& folder, const EditorSelection& selection, std::vector<ObjectID>& outIDs)
+{
+	// DrawFolderNode와 같은 순서다. 하위 폴더를 먼저, 이 폴더의 루트 객체를 뒤에 돈다.
+	for (const FolderNode& child : folder.folders) { CollectTopSelectedObjectIDs(child, selection, outIDs); }
+	for (const GameObject* object : folder.objects) { CollectTopSelectedInSubtree(*object, selection, outIDs); }
+}
+
 void HierarchyPanel::BuildSearchResult(World& world)
 {
 	searchMatches.clear();
@@ -279,31 +292,20 @@ void HierarchyPanel::DrawFolderNode(const FolderNode& folder, EditorSelection& s
 		// 처음에는 펼쳐 두어 객체가 접힌 폴더에 숨지 않게 한다. 폴더 아이콘으로 객체 줄과 구분한다.
 		// 한 번 클릭은 선택에 쓰므로 펼치기와 접기는 화살표나 더블클릭으로 한다(Unreal Outliner와 같다).
 		ImGuiTreeNodeFlags folderFlags = ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth
-			| ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick;
+			| ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick | ImGuiTreeNodeFlags_NavLeftJumpsToParent;
 		if (selection.IsFolderSelected(child.path)) { folderFlags |= ImGuiTreeNodeFlags_Selected; }
+		// 클릭 선택은 Draw의 BeginMultiSelect 범위가 이 번호로 요청을 남긴다.
+		const std::int64_t selectionKey = GetRowSelectionKey(nullptr, child.path);
+		ImGui::SetNextItemSelectionUserData(selectionKey);
 		const bool isOpen = ImGui::TreeNodeEx(child.name.c_str(), folderFlags, "%s %s", FolderIcon, child.name.c_str());
-		visibleRows.push_back({ nullptr, child.path });
-
-		// 화살표나 더블클릭으로 펼친 클릭은 선택으로 보지 않는다. Shift면 범위 선택을 순회 뒤로 미룬다.
-		if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && !ImGui::IsItemToggledOpen())
-		{
-			const ImGuiIO& io = ImGui::GetIO();
-			if (io.KeyShift) { rangeSelectEnd = VisibleRow{ nullptr, child.path }; }
-			else
-			{
-				if (io.KeyCtrl) { selection.ToggleFolderSelection(child.path); }
-				else { selection.SelectFolder(child.path); }
-				rangeAnchorID = ObjectID{};
-				rangeAnchorFolderPath = child.path;
-			}
-		}
+		visibleRows.push_back({ nullptr, child.path, selectionKey });
 
 		// 객체를 폴더 줄에 놓으면 그 폴더로 옮기는 요청만 남긴다. 적용은 Draw의 순회가 끝난 뒤에 한다.
 		if (ImGui::BeginDragDropTarget())
 		{
 			if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(GameObjectDragPayloadType))
 			{
-				folderMoveRequest = FolderMoveRequest{ ReadDraggedObjectID(*payload), child.path };
+				folderMoveRequest = FolderMoveRequest{ ReadDraggedObjectIDs(*payload), child.path };
 			}
 			ImGui::EndDragDropTarget();
 		}
@@ -389,7 +391,7 @@ void HierarchyPanel::DrawFolderNamePopup(const FolderNode& rootFolder)
 		{
 			// 만든 폴더는 목록에 남겨, 나중에 객체가 모두 빠져도 사라지지 않게 한다.
 			folderCreateRequest = newPath;
-			if (popup.mode == FolderNamePopupMode::MoveToNewFolder) { folderMoveRequest = FolderMoveRequest{ popup.objectID, newPath }; }
+			if (popup.mode == FolderNamePopupMode::MoveToNewFolder) { folderMoveRequest = FolderMoveRequest{ { popup.objectID }, newPath }; }
 		}
 		folderNamePopup.reset();
 		ImGui::CloseCurrentPopup();
@@ -425,30 +427,44 @@ void HierarchyPanel::ApplyFolderMoveRequest(World& world)
 	const std::optional<FolderMoveRequest> request = std::exchange(folderMoveRequest, std::nullopt);
 	if (!request) { return; }
 
-	// 같은 프레임에 삭제되었거나 다른 World의 객체면 아무것도 바꾸지 않는다.
-	GameObject* object = world.FindGameObject(request->objectID);
-	if (object == nullptr || object->IsPendingDestroy()) { return; }
-
-	// 폴더는 루트 객체에만 있으므로 자식이면 먼저 뗀다. 프리팹 인스턴스 안쪽을 떼면 저장할 때 인스턴스를 접을 수 없다.
-	if (object->GetParent() != nullptr)
+	// 같은 프레임에 삭제되었거나 다른 World의 객체가 있으면 아무것도 바꾸지 않는다.
+	std::vector<GameObject*> objects;
+	for (const ObjectID objectID : request->objectIDs)
 	{
-		if (IsInsidePrefabInstance(*object, AssetManager::Get()))
+		GameObject* object = world.FindGameObject(objectID);
+		if (object == nullptr || object->IsPendingDestroy()) { return; }
+		objects.push_back(object);
+	}
+
+	// 일부만 옮겨지면 무엇이 남았는지 찾기 어려우므로, 하나라도 거절되면 아무것도 옮기지 않는다.
+	// 폴더는 루트 객체에만 있으므로 자식은 아래에서 뗀다. 프리팹 인스턴스 안쪽을 떼면 저장할 때 인스턴스를 접을 수 없다.
+	for (const GameObject* object : objects)
+	{
+		if (object->GetParent() != nullptr && IsInsidePrefabInstance(*object, AssetManager::Get()))
 		{
 			Log::Write(LogLevel::Warning, "Editor", std::format("Could not move {} to a folder: inside a prefab instance", object->GetName()));
 			return;
 		}
-		if (!SetParentKeepingWorldTransform(*object, nullptr))
-		{
-			Log::Write(LogLevel::Warning, "Editor", std::format("Could not move {} to a folder: could not detach it from its parent", object->GetName()));
-			return;
-		}
-		didModifyWorld = true;
 	}
 
-	if (object->GetFolderPath() == request->folderPath) { return; }
-	// 위에서 루트로 만들었으므로 항상 받아들인다.
-	object->SetFolderPath(request->folderPath);
-	didModifyWorld = true;
+	for (GameObject* object : objects)
+	{
+		if (object->GetParent() != nullptr)
+		{
+			// 루트로 떼기는 객체 자신의 Transform이 망가진 경우에만 실패한다. 그때는 앞의 객체만 옮겨진 채 남는다.
+			if (!SetParentKeepingWorldTransform(*object, nullptr))
+			{
+				Log::Write(LogLevel::Warning, "Editor", std::format("Could not move {} to a folder: could not detach it from its parent", object->GetName()));
+				return;
+			}
+			didModifyWorld = true;
+		}
+
+		if (object->GetFolderPath() == request->folderPath) { continue; }
+		// 위에서 루트로 만들었으므로 항상 받아들인다.
+		object->SetFolderPath(request->folderPath);
+		didModifyWorld = true;
+	}
 }
 
 void HierarchyPanel::ApplyFolderRenameRequest(World& world)
@@ -607,6 +623,16 @@ void HierarchyPanel::Draw(World& world, EditorSelection& selection, EditorVisibi
 			}
 		}
 
+		// 여러 개를 선택했으면 모든 선택 객체의 조상을 모은다. 선택 객체 자신은 넣지 않는다.
+		selectedAncestors.clear();
+		for (const GameObject* selected : selection.GetSelectedGameObjects())
+		{
+			for (const GameObject* parent = selected->GetParent(); parent != nullptr; parent = parent->GetParent())
+			{
+				selectedAncestors.insert(parent);
+			}
+		}
+
 		// 루트 객체를 폴더별로 먼저 모은 뒤 그린다. 등록 순서대로 바로 그리면 같은 폴더의 객체가 흩어지기 때문이다.
 		const FolderNode rootFolder = BuildFolderTree(world);
 
@@ -623,6 +649,8 @@ void HierarchyPanel::Draw(World& world, EditorSelection& selection, EditorVisibi
 		if (!revealPath.empty()) { revealFolderPath = JoinFolderPath(SplitFolderPath(revealPath.back()->GetFolderPath())); }
 
 		// 목록만 자식 창에서 스크롤해, 위의 버튼과 검색 칸은 스크롤해도 남게 한다.
+		// 목록이 끝난 화면 높이. 목록을 그리지 못한 프레임에는 놓기를 받지 않는다.
+		float rootDropMinY = FLT_MAX;
 		if (ImGui::BeginChild("##HierarchyList"))
 		{
 			visibleRows.clear();
@@ -633,12 +661,31 @@ void HierarchyPanel::Draw(World& world, EditorSelection& selection, EditorVisibi
 			ImGui::Indent(visibilityColumnWidth);
 			// 검색 중의 펼침 상태를 평소 트리와 나눠, 검색어를 지우면 원래 접힘 상태로 돌아가게 한다.
 			const bool isSearching = IsSearching();
+			// 클릭, Ctrl, Shift 선택은 ImGui가 요청으로 알려 주고 순회 뒤에 한 번에 반영한다. 화살표 클릭은 펼치기만 한다.
+			// 시작 줄이 검색 결과에 남으면 같은 시작 줄을 쓰도록 Search ID 밖에서 연다.
+			const int selectionSize = static_cast<int>(selection.GetSelectedGameObjects().size() + selection.GetSelectedFolderPaths().size());
+			// 빈 곳 클릭(보조 키 없이)은 모두 해제를, 목록 포커스 중 Ctrl+A는 모두 선택을 요청한다.
+			const ImGuiMultiSelectIO* beginIO = ImGui::BeginMultiSelect(ImGuiMultiSelectFlags_ClearOnClickVoid, selectionSize);
+			// Begin의 요청은 첫 줄이 같은 IO를 비우기 전에 복사하고, 순회 뒤 End의 요청보다 먼저 반영한다.
+			// Begin의 "모두 해제"는 화살표 이동(옮긴 줄 선택이 End 요청으로 뒤따른다)과 F2 입력 칸으로 포커스가 옮겨 갈 때 온다.
+			// 이름을 고치는 중에는 뒤의 경우이므로 해제를 버려 선택과 입력 칸을 지킨다.
+			std::vector<ImGuiSelectionRequest> selectionRequests;
+			for (const ImGuiSelectionRequest& request : beginIO->Requests)
+			{
+				const bool isClear = request.Type == ImGuiSelectionRequestType_SetAll && !request.Selected;
+				if (isClear && renamingObjectID.IsValid()) { continue; }
+				selectionRequests.push_back(request);
+			}
+			// Esc는 BeginMultiSelect가 연 포커스 범위 안에서 받아, 목록에 포커스가 있을 때만 동작한다(ClearOnEscape와 같은 경로).
+			if (selectionSize > 0 && ImGui::Shortcut(ImGuiKey_Escape)) { selectionRequests.push_back(ImGuiSelectionRequest{ ImGuiSelectionRequestType_SetAll, false }); }
 			if (isSearching) { ImGui::PushID("Search"); }
 			DrawFolderNode(rootFolder, selection, visibility, revealPath, revealFolderPath);
 			if (isSearching) { ImGui::PopID(); }
+			const ImGuiMultiSelectIO* endIO = ImGui::EndMultiSelect();
+			selectionRequests.insert(selectionRequests.end(), endIO->Requests.begin(), endIO->Requests.end());
 			expandSearchResults = false;
 			ImGui::Unindent(visibilityColumnWidth);
-			ApplyRangeSelection(selection);
+			ApplySelectionRequests(selectionRequests, selection);
 			// 고치던 객체의 줄을 그리지 못했으면(삭제 예정, Undo로 사라짐 등) 끝낸다.
 			if (!drewRenameRow) { renamingObjectID = ObjectID{}; }
 
@@ -646,20 +693,13 @@ void HierarchyPanel::Draw(World& world, EditorSelection& selection, EditorVisibi
 			// 순회 중 노드 클릭으로 바뀐 선택은 이미 보이는 줄이므로 함께 처리된 것으로 본다.
 			revealedSelectionVersion = selection.GetSelectionVersion();
 
-			// 목록 아래 남은 공간에 놓으면 루트로 뗀다. 목록이 창을 채워도 놓을 수 있게 한 줄 높이는 남긴다.
-			const float rootDropHeight = std::max(ImGui::GetContentRegionAvail().y, ImGui::GetFrameHeight());
-			ImGui::InvisibleButton("##HierarchyRootDrop", ImVec2(-FLT_MIN, rootDropHeight));
-			if (ImGui::BeginDragDropTarget())
-			{
-				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(GameObjectDragPayloadType))
-				{
-					reparentRequest = ReparentRequest{ ReadDraggedObjectID(*payload), ObjectID{} };
-				}
-				ImGui::EndDragDropTarget();
-			}
+			// 목록 아래 빈 곳은 항목을 두지 않는다. 항목이 클릭을 잡으면 ImGui가 빈 곳 클릭으로 보지 않는다.
+			// 목록이 창을 채워도 놓을 자리가 남도록 한 줄을 비운다. Dummy는 입력을 받지 않는다.
+			rootDropMinY = ImGui::GetCursorScreenPos().y;
+			ImGui::Dummy(ImVec2(0.0f, ImGui::GetFrameHeight()));
 
-			// 빈 곳 우클릭은 맨 위에 폴더를 만든다. 창은 폴더 줄 메뉴와 같이 다음 Draw에서 연다.
-			if (ImGui::BeginPopupContextItem())
+			// 빈 곳 우클릭은 맨 위에 폴더를 만든다. 줄 위의 우클릭은 줄 메뉴가 받는다. 창은 폴더 줄 메뉴와 같이 다음 Draw에서 연다.
+			if (ImGui::BeginPopupContextWindow("HierarchyVoidMenu", ImGuiPopupFlags_MouseButtonRight | ImGuiPopupFlags_NoOpenOverItems))
 			{
 				if (ImGui::MenuItem("새 폴더..."))
 				{
@@ -672,6 +712,18 @@ void HierarchyPanel::Draw(World& world, EditorSelection& selection, EditorVisibi
 		}
 		// BeginChild의 결과와 상관없이 항상 짝을 맞춘다.
 		ImGui::EndChild();
+		// 목록 창 전체를 놓기 대상으로 두고 목록 아래에 놓을 때만 루트로 뗀다. 겹친 대상은 ImGui가 작은 쪽을 고르므로 줄 위에서는 줄이 받는다.
+		if (ImGui::BeginDragDropTarget())
+		{
+			if (ImGui::GetMousePos().y >= rootDropMinY)
+			{
+				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(GameObjectDragPayloadType))
+				{
+					reparentRequest = ReparentRequest{ ReadDraggedObjectIDs(*payload), ObjectID{} };
+				}
+			}
+			ImGui::EndDragDropTarget();
+		}
 
 		// 이름 창은 자식 창 밖, Hierarchy 창 범위에서 연다.
 		DrawCreatePrefabPopup();
@@ -700,57 +752,92 @@ void HierarchyPanel::Draw(World& world, EditorSelection& selection, EditorVisibi
 		}
 	}
 
+	// ImGui 키보드 이동(화살표, Home/End, Space)은 Hierarchy 창이나 그 목록에 포커스가 있는 동안만 켠다.
+	// 에디터 전체에서 켜면 다른 창에서 Space와 Enter가 마지막으로 누른 버튼을 다시 누른다. 설정은 다음 NewFrame부터 적용된다.
+	ImGuiIO& io = ImGui::GetIO();
+	if (ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows)) { io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard; }
+	else { io.ConfigFlags &= ~ImGuiConfigFlags_NavEnableKeyboard; }
+
 	ImGui::End();
 }
 
-void HierarchyPanel::ApplyRangeSelection(EditorSelection& selection)
+void HierarchyPanel::ApplySelectionRequests(std::span<const ImGuiSelectionRequest> requests, EditorSelection& selection)
 {
-	const std::optional<VisibleRow> end = std::exchange(rangeSelectEnd, std::nullopt);
-	if (!end.has_value()) { return; }
+	if (requests.empty()) { return; }
 
-	// 객체 줄은 주소로, 폴더 줄은 경로로 같은 줄인지 본다.
-	const auto endIt = std::ranges::find_if(visibleRows, [&end](const VisibleRow& row)
+	std::vector<GameObject*> objects = selection.GetSelectedGameObjects();
+	std::vector<std::string> folderPaths = selection.GetSelectedFolderPaths();
+	GameObject* const primary = objects.empty() ? nullptr : objects.back(); // 요청 전의 대표 객체
+	// 넣는 줄은 목록 끝으로 옮긴다. 마지막에 넣은 객체가 대표 객체다.
+	const auto setRowSelected = [&objects, &folderPaths](const VisibleRow& row, bool selected)
 	{
-		return row.object == end->object && (row.object != nullptr || row.folderPath == end->folderPath);
-	});
-	if (endIt == visibleRows.end()) { return; }
-
-	// 이미 선택된 줄은 그대로 둔다.
-	const auto addRow = [&selection](const VisibleRow& row)
-	{
-		if (row.object == nullptr)
+		if (row.object != nullptr)
 		{
-			if (!selection.IsFolderSelected(row.folderPath)) { selection.ToggleFolderSelection(row.folderPath); }
+			std::erase(objects, row.object);
+			if (selected) { objects.push_back(row.object); }
 		}
-		else if (!selection.IsSelected(row.object)) { selection.ToggleSelection(row.object); }
-	};
-	// 클릭한 줄은 마지막에 넣는다. 객체면 목록 끝으로 옮겨 대표 객체가 되게 한다.
-	const auto addEndRow = [&selection, &addRow](const VisibleRow& row)
-	{
-		if (row.object != nullptr) { AddAsPrimary(selection, *row.object); }
-		else { addRow(row); }
+		else
+		{
+			std::erase(folderPaths, row.folderPath);
+			if (selected) { folderPaths.push_back(row.folderPath); }
+		}
 	};
 
-	const auto anchorIt = std::ranges::find_if(visibleRows, [this](const VisibleRow& row)
+	for (const ImGuiSelectionRequest& request : requests)
 	{
-		if (row.object == nullptr) { return !rangeAnchorFolderPath.empty() && row.folderPath == rangeAnchorFolderPath; }
-		return rangeAnchorID.IsValid() && row.object->GetObjectID() == rangeAnchorID;
-	});
-	if (anchorIt == visibleRows.end())
-	{
-		// Unreal은 맨 위 줄부터 고르지만, 뜻하지 않게 많이 선택되지 않도록 클릭한 줄만 더한다.
-		addEndRow(*endIt);
-		rangeAnchorID = (endIt->object != nullptr) ? endIt->object->GetObjectID() : ObjectID{};
-		rangeAnchorFolderPath = endIt->folderPath;
-		return;
+		// SetAll은 모두 해제(클릭, 빈 곳 클릭, Esc) 또는 Ctrl+A의 모두 선택이다. 모두 선택은 보이는 줄만 넣는다.
+		if (request.Type == ImGuiSelectionRequestType_SetAll)
+		{
+			objects.clear();
+			folderPaths.clear();
+			if (request.Selected)
+			{
+				for (const VisibleRow& row : visibleRows) { setRowSelected(row, true); }
+				// 요청 전의 대표 객체가 보이면 그대로 대표로 둔다.
+				if (primary != nullptr && std::erase(objects, primary) > 0) { objects.push_back(primary); }
+			}
+			continue;
+		}
+		if (request.Type != ImGuiSelectionRequestType_SetRange) { continue; }
+
+		// First가 화면 위쪽 줄이다. 클릭한 줄은 Direction이 +1이면 Last, -1이면 First다.
+		const auto firstIt = std::ranges::find(visibleRows, request.RangeFirstItem, &VisibleRow::selectionKey);
+		const auto lastIt = std::ranges::find(visibleRows, request.RangeLastItem, &VisibleRow::selectionKey);
+		const auto clickedIt = (request.RangeDirection > 0) ? lastIt : firstIt;
+		const auto sourceIt = (request.RangeDirection > 0) ? firstIt : lastIt;
+		if (clickedIt == visibleRows.end()) { continue; }
+
+		// 가려진 시작 줄은 EndMultiSelect가 지우고 다음 클릭에 다른 줄로 바꾸므로, 여기에는 같은 프레임에 사라진 경우만 온다.
+		if (sourceIt == visibleRows.end())
+		{
+			setRowSelected(*clickedIt, request.Selected);
+			continue;
+		}
+
+		// 시작 줄에서 클릭한 줄 쪽으로 넣어 클릭한 줄이 대표 객체가 되게 한다.
+		const std::ptrdiff_t step = (clickedIt >= sourceIt) ? 1 : -1;
+		for (auto it = sourceIt; ; it += step)
+		{
+			setRowSelected(*it, request.Selected);
+			if (it == clickedIt) { break; }
+		}
 	}
 
-	const std::ptrdiff_t step = (endIt >= anchorIt) ? 1 : -1;
-	for (auto it = anchorIt; it != endIt; it += step)
+	selection.SetSelection(objects, folderPaths);
+}
+
+std::int64_t HierarchyPanel::GetRowSelectionKey(const GameObject* object, const std::string& folderPath)
+{
+	// try_emplace는 이미 있으면 기존 번호를 남기고, 없을 때만 새 번호를 넣는다.
+	if (object != nullptr)
 	{
-		addRow(*it);
+		const auto [it, inserted] = objectSelectionKeys.try_emplace(object->GetObjectID(), nextSelectionKey);
+		if (inserted) { ++nextSelectionKey; }
+		return it->second;
 	}
-	addEndRow(*endIt);
+	const auto [it, inserted] = folderSelectionKeys.try_emplace(folderPath, nextSelectionKey);
+	if (inserted) { ++nextSelectionKey; }
+	return it->second;
 }
 
 void HierarchyPanel::DrawCreatePrefabPopup()
@@ -866,56 +953,84 @@ void HierarchyPanel::ApplyReparentRequest(World& world)
 	const std::optional<ReparentRequest> request = std::exchange(reparentRequest, std::nullopt);
 	if (!request) { return; }
 
-	// 같은 프레임에 삭제되었거나 다른 World의 객체면 찾지 못하므로 아무것도 바꾸지 않는다.
-	GameObject* child = world.FindGameObject(request->childID);
+	// 같은 프레임에 삭제되었거나 다른 World의 객체가 있으면 찾지 못하므로 아무것도 바꾸지 않는다.
 	GameObject* newParent = request->newParentID.IsValid() ? world.FindGameObject(request->newParentID) : nullptr;
-	if (child == nullptr || (request->newParentID.IsValid() && newParent == nullptr)) { return; }
-
-	// 지금 부모 위에 다시 놓으면 관계는 바뀌지 않으므로 검사와 로그 없이 끝낸다.
-	// 다만 이미 루트인 객체를 빈 곳에 놓은 것은 폴더에서 빼 맨 위로 보내라는 뜻으로 본다.
-	if (newParent == child->GetParent())
+	if (request->newParentID.IsValid() && newParent == nullptr) { return; }
+	std::vector<GameObject*> children;
+	for (const ObjectID childID : request->childIDs)
 	{
-		if (newParent == nullptr && !child->GetFolderPath().empty())
+		GameObject* child = world.FindGameObject(childID);
+		if (child == nullptr) { return; }
+		children.push_back(child);
+	}
+
+	// 일부만 옮겨지면 무엇이 남았는지 찾기 어려우므로, 하나라도 거절되면 아무것도 옮기지 않는다.
+	// 지금 부모 위에 다시 놓은 객체는 관계가 바뀌지 않으므로 검사하지 않는다.
+	const std::string parentName = newParent != nullptr ? newParent->GetName() : "root";
+	for (const GameObject* child : children)
+	{
+		if (newParent == child->GetParent()) { continue; }
+
+		// 프리팹 인스턴스 안쪽 객체를 옮기면 원본과 계층이 달라지는데 이를 담을 형식이 없어 거절한다.
+		// 안쪽 객체 아래에 붙이는 것은 접을 때 addedObjects로 저장되므로 허용한다.
+		if (IsInsidePrefabInstance(*child, AssetManager::Get()))
 		{
-			child->SetFolderPath({});
-			didModifyWorld = true;
+			Log::Write(LogLevel::Warning, "Editor", std::format("Could not move {}: inside a prefab instance", child->GetName()));
+			return;
 		}
-		return;
+
+		// 동적 물리 바디는 루트 객체에만 등록되고 자세도 루트에만 반영된다. 자식이 되면 시뮬레이션 결과가 객체에 반영되지 않는다.
+		const RigidBodyComponent* rigidBody = child->GetComponent<RigidBodyComponent>();
+		if (newParent != nullptr && rigidBody != nullptr && rigidBody->IsSimulatingPhysics())
+		{
+			Log::Write(LogLevel::Warning, "Editor", std::format("Could not move {}: simulated rigid bodies must stay root objects", child->GetName()));
+			return;
+		}
+
+		// 자신이나 자손 아래로는 붙일 수 없다. 옮기는 도중에 걸리면 앞의 객체만 옮겨지므로 미리 거른다.
+		for (const GameObject* ancestor = newParent; ancestor != nullptr; ancestor = ancestor->GetParent())
+		{
+			if (ancestor == child)
+			{
+				Log::Write(LogLevel::Warning, "Editor", std::format("Could not move {} under {}: it is the object itself or its descendant", child->GetName(), parentName));
+				return;
+			}
+		}
 	}
 
-	// 프리팹 인스턴스 안쪽 객체를 옮기거나 그 아래에 붙이면 저장할 때 인스턴스를 접을 수 없다. 인스턴스 루트 아래는 허용한다.
-	AssetManager& assets = AssetManager::Get();
-	if (IsInsidePrefabInstance(*child, assets) || (newParent != nullptr && IsInsidePrefabInstance(*newParent, assets)))
+	bool didReparent = false;
+	for (GameObject* child : children)
 	{
-		Log::Write(LogLevel::Warning, "Editor", std::format("Could not move {}: inside a prefab instance", child->GetName()));
-		return;
-	}
+		// 이미 루트인 객체를 빈 곳에 놓은 것은 폴더에서 빼 맨 위로 보내라는 뜻으로 본다.
+		if (newParent == child->GetParent())
+		{
+			if (newParent == nullptr && !child->GetFolderPath().empty())
+			{
+				child->SetFolderPath({});
+				didModifyWorld = true;
+			}
+			continue;
+		}
 
-	// 동적 물리 바디는 루트 객체에만 등록되고 자세도 루트에만 반영된다. 자식이 되면 시뮬레이션 결과가 객체에 반영되지 않는다.
-	const RigidBodyComponent* rigidBody = child->GetComponent<RigidBodyComponent>();
-	if (newParent != nullptr && rigidBody != nullptr && rigidBody->IsSimulatingPhysics())
-	{
-		Log::Write(LogLevel::Warning, "Editor", std::format("Could not move {}: simulated rigid bodies must stay root objects", child->GetName()));
-		return;
+		// 삭제 예정이거나 크기가 0이라 되돌릴 수 없는 부모는 모든 객체에서 같으므로 첫 객체에서 걸려 아무것도 바뀌지 않는다.
+		// 객체 자신의 Transform이 망가진 경우만 앞의 객체가 옮겨진 채 남는다.
+		if (!SetParentKeepingWorldTransform(*child, newParent))
+		{
+			Log::Write(LogLevel::Warning, "Editor", std::format("Could not move {} under {}", child->GetName(), parentName));
+			return;
+		}
+		didModifyWorld = true;
+		didReparent = true;
 	}
-
-	// 순환, 삭제 예정, 크기가 0이라 되돌릴 수 없는 부모는 거절된다.
-	if (!SetParentKeepingWorldTransform(*child, newParent))
-	{
-		const std::string parentName = newParent != nullptr ? newParent->GetName() : "root";
-		Log::Write(LogLevel::Warning, "Editor", std::format("Could not move {} under {}", child->GetName(), parentName));
-		return;
-	}
-	// 위에서 같은 부모를 걸렀으므로 여기까지 오면 부모가 실제로 바뀌었다.
-	didModifyWorld = true;
-	if (newParent != nullptr) { openParentID = newParent->GetObjectID(); }
+	if (didReparent && newParent != nullptr) { openParentID = newParent->GetObjectID(); }
 }
 
 void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection& selection, EditorVisibility& visibility, const std::vector<const GameObject*>& revealPath)
 {
 	if (gameObject.IsPendingDestroy()) { return; }
 
-	visibleRows.push_back({ &gameObject, {} });
+	const std::int64_t selectionKey = GetRowSelectionKey(&gameObject, {});
+	visibleRows.push_back({ &gameObject, {}, selectionKey });
 
 	bool hasVisibleChild = false;
 	for (GameObject* child : gameObject.GetChildren())
@@ -927,7 +1042,8 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 		break;
 	}
 
-	ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_SpanAvailWidth;
+	// 키보드 Left는 펼친 줄을 접고, 접혔거나 자식이 없으면 부모 줄로 간다(Unreal Outliner와 같다).
+	ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_SpanAvailWidth | ImGuiTreeNodeFlags_NavLeftJumpsToParent;
 
 	if (!hasVisibleChild)
 	{
@@ -939,6 +1055,34 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 		flags |= ImGuiTreeNodeFlags_Selected;
 	}
 
+	// 줄 전체 폭을 쓰는 TreeNode 위에 이름 입력 칸을 겹쳐 놓으므로, 뒤에 그린 입력 칸이 마우스를 받게 한다.
+	const bool isRenaming = renamingObjectID.IsValid() && renamingObjectID == gameObject.GetObjectID();
+	if (isRenaming) { flags |= ImGuiTreeNodeFlags_AllowOverlap; }
+
+	// 눈 버튼은 맨 왼쪽 눈 칸에 TreeNode보다 먼저 그린다. TreeNode와 자리가 겹치지 않으므로 버튼 클릭이 줄 선택이 되지 않는다.
+	// 누르면 이 객체 자신의 숨김만 바꾼다. World를 바꾸지 않으므로 didModifyWorld를 세우지 않아 저장 필요 표시와 Undo 기록이 생기지 않는다.
+	{
+		const float rowX = ImGui::GetCursorPosX();
+		const bool isHiddenSelf = visibility.IsHiddenSelf(gameObject);
+		ImGui::SetCursorPosX(visibilityColumnX);
+		ImGui::PushID(&gameObject);
+		ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.0f, 0.0f, 0.0f));
+		// 키보드 이동에서 빼, 접힌 줄에서 Left를 누를 때 이 버튼으로 가서 Space로 숨김이 바뀌지 않게 한다.
+		ImGui::PushItemFlag(ImGuiItemFlags_NoNav, true);
+		if (ImGui::SmallButton(isHiddenSelf ? EyeSlashIcon : EyeIcon)) { visibility.SetHidden(gameObject, !isHiddenSelf); }
+		ImGui::PopItemFlag();
+		ImGui::PopStyleColor();
+		ImGui::SetItemTooltip(isHiddenSelf ? "에디터 뷰포트에 다시 보이기" : "에디터 뷰포트에서 숨기기 (저장되지 않음)");
+		ImGui::PopID();
+		ImGui::SameLine();
+		ImGui::SetCursorPosX(rowX);
+	}
+
+	// 자신이나 조상이 숨겨졌거나 꺼진 줄과 검색에 걸리지 않은 조상 줄은 흐리게 그린다.
+	const bool isDimmed = visibility.IsHidden(gameObject) || !gameObject.IsActiveInHierarchy() || (IsSearching() && !searchMatches.contains(&gameObject));
+	if (isDimmed) { ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled)); }
+
+	// 아래 SetNextItem 설정은 바로 다음에 그리는 항목 하나에만 쓰이므로, 눈 버튼 뒤 TreeNode 바로 앞에 둔다.
 	// 직전 프레임에 자식을 놓은 부모면 펼쳐서 옮긴 객체가 보이게 한다.
 	if (openParentID.IsValid() && openParentID == gameObject.GetObjectID())
 	{
@@ -956,29 +1100,8 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 		ImGui::SetNextItemOpen(true);
 	}
 
-	// 줄 전체 폭을 쓰는 TreeNode 위에 이름 입력 칸을 겹쳐 놓으므로, 뒤에 그린 입력 칸이 마우스를 받게 한다.
-	const bool isRenaming = renamingObjectID.IsValid() && renamingObjectID == gameObject.GetObjectID();
-	if (isRenaming) { flags |= ImGuiTreeNodeFlags_AllowOverlap; }
-
-	// 눈 버튼은 맨 왼쪽 눈 칸에 TreeNode보다 먼저 그린다. TreeNode와 자리가 겹치지 않으므로 버튼 클릭이 줄 선택이 되지 않는다.
-	// 누르면 이 객체 자신의 숨김만 바꾼다. World를 바꾸지 않으므로 didModifyWorld를 세우지 않아 저장 필요 표시와 Undo 기록이 생기지 않는다.
-	{
-		const float rowX = ImGui::GetCursorPosX();
-		const bool isHiddenSelf = visibility.IsHiddenSelf(gameObject);
-		ImGui::SetCursorPosX(visibilityColumnX);
-		ImGui::PushID(&gameObject);
-		ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.0f, 0.0f, 0.0f));
-		if (ImGui::SmallButton(isHiddenSelf ? EyeSlashIcon : EyeIcon)) { visibility.SetHidden(gameObject, !isHiddenSelf); }
-		ImGui::PopStyleColor();
-		ImGui::SetItemTooltip(isHiddenSelf ? "에디터 뷰포트에 다시 보이기" : "에디터 뷰포트에서 숨기기 (저장되지 않음)");
-		ImGui::PopID();
-		ImGui::SameLine();
-		ImGui::SetCursorPosX(rowX);
-	}
-
-	// 자신이나 조상이 숨겨졌거나 꺼진 줄과 검색에 걸리지 않은 조상 줄은 흐리게 그린다.
-	const bool isDimmed = visibility.IsHidden(gameObject) || !gameObject.IsActiveInHierarchy() || (IsSearching() && !searchMatches.contains(&gameObject));
-	if (isDimmed) { ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled)); }
+	// 클릭 선택은 Draw의 BeginMultiSelect 범위가 이 번호로 요청을 남긴다.
+	ImGui::SetNextItemSelectionUserData(selectionKey);
 
 	// 이름과 별개로 객체 주소를 ID에 사용해 같은 이름의 객체를 구분한다. 이름을 고치는 줄은 이름 자리에 입력 칸을 그린다.
 	const bool isOpen = isRenaming
@@ -987,39 +1110,44 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 
 	if (isDimmed) { ImGui::PopStyleColor(); }
 
+	// 접혀서 선택된 자손이 안 보이면 줄을 옅은 선택색으로 덮어, 그 안에 선택 객체가 있음을 알린다. 펼쳐져 있으면 자손이 직접 보이므로 칠하지 않는다.
+	if (!isOpen && selectedAncestors.contains(&gameObject))
+	{
+		ImVec4 color = ImGui::GetStyleColorVec4(ImGuiCol_Header);
+		color.w *= 0.45f;
+		ImGui::GetWindowDrawList()->AddRectFilled(ImGui::GetItemRectMin(), ImGui::GetItemRectMax(), ImGui::GetColorU32(color));
+	}
+
 	// 드러낼 선택 객체가 창 밖에 있으면 그 줄이 창 가운데 오도록 스크롤한다.
 	if (isRevealTarget && !ImGui::IsItemVisible())
 	{
 		ImGui::SetScrollHereY(0.5f);
 	}
 
-	// Shift면 범위 선택을 순회 뒤로 미룬다. Ctrl이면 선택에 추가하거나 빼고, 아니면 이 객체 하나만 선택한다.
-	if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
-	{
-		const ImGuiIO& io = ImGui::GetIO();
-		if (io.KeyShift) { rangeSelectEnd = VisibleRow{ &gameObject, {} }; }
-		else
-		{
-			if (io.KeyCtrl) { selection.ToggleSelection(&gameObject); }
-			else { selection.Select(&gameObject); }
-			rangeAnchorID = gameObject.GetObjectID();
-			rangeAnchorFolderPath.clear();
-		}
-	}
-
-	// 끌면 객체 ID를 싣고, 다른 노드 위에 놓으면 그 노드의 자식으로 요청한다. 적용은 Draw의 순회가 끝난 뒤에 한다.
+	// 끌면 옮길 객체 ID를 싣고, 다른 노드 위에 놓으면 그 노드의 자식으로 요청한다. 적용은 Draw의 순회가 끝난 뒤에 한다.
 	if (ImGui::BeginDragDropSource())
 	{
-		const ObjectID draggedID = gameObject.GetObjectID();
-		ImGui::SetDragDropPayload(GameObjectDragPayloadType, &draggedID, sizeof(draggedID));
-		ImGui::TextUnformatted(gameObject.GetName().c_str());
+		// 끌기 첫 프레임에만 싣고, 끄는 동안 선택이 바뀌어도 처음 목록을 쓴다.
+		// 선택된 줄을 끌면 선택된 조상이 없는 선택 객체 모두를 표시 순서로, 선택되지 않은 줄이면 그 객체만 싣는다.
+		if (ImGui::GetDragDropPayload() == nullptr)
+		{
+			std::vector<ObjectID> draggedIDs;
+			if (selection.IsSelected(&gameObject)) { CollectTopSelectedObjectIDs(BuildFolderTree(gameObject.GetWorld()), selection, draggedIDs); }
+			// 빈 목록은 실을 수 없다. 선택된 줄인데 못 모았으면(삭제 예정인 조상 아래 등) 끈 객체만 싣는다.
+			if (draggedIDs.empty()) { draggedIDs.push_back(gameObject.GetObjectID()); }
+			ImGui::SetDragDropPayload(GameObjectDragPayloadType, draggedIDs.data(), draggedIDs.size() * sizeof(ObjectID));
+		}
+		const std::vector<ObjectID> draggedIDs = ReadDraggedObjectIDs(*ImGui::GetDragDropPayload());
+		const GameObject* single = draggedIDs.size() == 1 ? gameObject.GetWorld().FindGameObject(draggedIDs[0]) : nullptr;
+		if (single != nullptr) { ImGui::TextUnformatted(single->GetName().c_str()); }
+		else { ImGui::Text("오브젝트 %zu개", draggedIDs.size()); }
 		ImGui::EndDragDropSource();
 	}
 	if (ImGui::BeginDragDropTarget())
 	{
 		if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(GameObjectDragPayloadType))
 		{
-			reparentRequest = ReparentRequest{ ReadDraggedObjectID(*payload), gameObject.GetObjectID() };
+			reparentRequest = ReparentRequest{ ReadDraggedObjectIDs(*payload), gameObject.GetObjectID() };
 		}
 		ImGui::EndDragDropTarget();
 	}
@@ -1065,21 +1193,27 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 		// 객체 목록만 순회 중이고 컴포넌트 목록은 순회하지 않으므로 여기서 표시를 떼도 된다. 실패 이유는 UnpackPrefabInstance가 로그로 남긴다.
 		if (isInstanceRoot)
 		{
-			constexpr const char* InsideTooltip = "다른 프리팹 인스턴스 안에 있습니다. 바깥쪽 프리팹 연결부터 해제하세요.";
 			const bool canUnpack = !isInsideInstance;
 			ImGui::Separator();
+			// 적용은 World를 통째로 바꾸므로 요청만 남긴다. 막는 조건은 Inspector의 적용 버튼과 같다.
+			const char* applyBlockReason = GetPrefabApplyBlockReason(gameObject, AssetManager::Get());
+			if (ImGui::MenuItem("프리팹에 적용", nullptr, false, applyBlockReason == nullptr))
+			{
+				applyPrefabRequest = gameObject.GetObjectID();
+			}
+			ImGui::SetItemTooltip("%s", applyBlockReason != nullptr ? applyBlockReason : PrefabApplyTooltip);
 			if (ImGui::MenuItem("프리팹 연결 해제", nullptr, false, canUnpack))
 			{
 				const bool unpacked = UnpackPrefabInstance(gameObject, PrefabUnpackMode::OneLevel, AssetManager::Get());
 				if (unpacked) { didModifyWorld = true; }
 			}
-			if (!canUnpack) { ImGui::SetItemTooltip("%s", InsideTooltip); }
+			if (!canUnpack) { ImGui::SetItemTooltip("%s", PrefabInsideInstanceTooltip); }
 			if (ImGui::MenuItem("프리팹 연결 모두 해제", nullptr, false, canUnpack))
 			{
 				const bool unpacked = UnpackPrefabInstance(gameObject, PrefabUnpackMode::Completely, AssetManager::Get());
 				if (unpacked) { didModifyWorld = true; }
 			}
-			if (!canUnpack) { ImGui::SetItemTooltip("%s", InsideTooltip); }
+			if (!canUnpack) { ImGui::SetItemTooltip("%s", PrefabInsideInstanceTooltip); }
 		}
 		ImGui::EndPopup();
 	}

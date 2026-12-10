@@ -3,7 +3,8 @@
 #include "Component/Component.h"
 #include "Core/Math/Vector3.h"
 
-class ComponentTypeRegistry;
+class Component;
+template <typename Base> class TypeRegistry;
 
 // Sound radius 루트에 저장하는 게임 전용 표시 설정. Play 시작 때 재질에 적용한다.
 class SoundRingAppearanceComponent final : public Component
@@ -17,4 +18,4 @@ public:
 	float maxRadius = DefaultMaxRadius;
 };
 
-bool RegisterSoundRingAppearanceComponent(ComponentTypeRegistry& registry);
+bool RegisterSoundRingAppearanceComponent(TypeRegistry<Component>& registry);

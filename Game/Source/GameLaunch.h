@@ -6,7 +6,8 @@
 #include <vector>
 
 class Engine;
-class ComponentTypeRegistry;
+class Component;
+template <typename Base> class TypeRegistry;
 
 // Keep command routing independent of application and content implementation headers.
 namespace GameLaunch
@@ -19,7 +20,7 @@ struct ContentKitOptions
 	std::string playMap;
 	std::vector<std::array<float, 4>> views;
 };
-bool RegisterComponents(ComponentTypeRegistry& registry);
+bool RegisterComponents(TypeRegistry<Component>& registry);
 int RunPrototype();
 int RunThirdPersonTests();
 int RunScenarioRules();

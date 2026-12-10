@@ -17,6 +17,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cassert>
 #include <charconv>
 #include <cmath>
 #include <cstddef>
@@ -77,7 +78,7 @@ namespace
 		return json;
 	}
 
-	/** 목록이 아닌 값 하나를 쓴다. Variant는 ComponentFieldValue나 ComponentFieldScalar다. 에셋 참조를 저장할 수 없으면 false다. */
+	/** 목록이 아닌 값 하나를 쓴다. Variant는 FieldValue나 FieldScalar다. 에셋 참조를 저장할 수 없으면 false다. */
 	template <typename Variant>
 	bool WriteScalar(const Variant& value, AssetManager& assets, rapidjson::Document::AllocatorType& allocator, rapidjson::Value& out, std::string_view context)
 	{
@@ -119,6 +120,11 @@ namespace
 		if (const Transform* v = std::get_if<Transform>(&value))
 		{
 			out = MakeTransformJson(*v, allocator);
+			return true;
+		}
+		if (const Margin* v = std::get_if<Margin>(&value))
+		{
+			out = MakeFloatArray({ v->left, v->top, v->right, v->bottom }, allocator);
 			return true;
 		}
 		if (const std::string* v = std::get_if<std::string>(&value))
@@ -288,6 +294,12 @@ namespace
 			if (!transform.has_value()) { return std::nullopt; }
 			return Variant(*transform);
 		}
+		if (std::holds_alternative<Margin>(prototype))
+		{
+			std::array<float, 4> a{};
+			if (!ReadFloatArray(json, a)) { return std::nullopt; }
+			return Variant(Margin{ a[0], a[1], a[2], a[3] });
+		}
 		if (std::holds_alternative<std::string>(prototype))
 		{
 			if (!json.IsString()) { return std::nullopt; }
@@ -379,13 +391,17 @@ namespace
 			return false;
 		}
 		// 모르는 컴포넌트 타입은 실패한다. 건너뛰면 다시 저장할 때 객체의 일부가 조용히 사라진다.
-		const ComponentTypeInfo* typeInfo = ComponentTypeRegistry::Get().FindByName(typeName);
+		const TypeInfo<Component>* typeInfo = TypeRegistry<Component>::Get().FindByName(typeName);
 		if (typeInfo == nullptr)
 		{
 			LogFormatError(context, std::format("unknown component type {}", typeName));
 			return false;
 		}
-		outComponent.typeName = typeInfo->name;
+		// 새로 만든 컴포넌트의 값에서 시작해 파일 값을 덮는다. 파일에 없는 속성도 담겨 찍은 스냅샷(CaptureWorld)과 같은 모양이 된다.
+		// 복원도 새로 만든 컴포넌트에 값을 덮으므로 없는 속성이 받는 값은 같다. 채우지 않으면 원본 Prefab과 비교할 때 그 속성이 빠진다.
+		std::optional<ComponentSnapshot> defaults = MakeDefaultComponentSnapshot(*typeInfo, context);
+		if (!defaults.has_value()) { return false; }
+		outComponent = std::move(*defaults);
 
 		const auto fields = json.FindMember("fields");
 		if (fields == json.MemberEnd() || !fields->value.IsObject())
@@ -393,11 +409,12 @@ namespace
 			LogFormatError(context, std::format("{} fields must be an object", typeName));
 			return false;
 		}
+		std::unordered_set<const FieldInfo<Component>*> readFields;
 		for (const auto& member : fields->value.GetObject())
 		{
 			const std::string_view fieldName(member.name.GetString(), member.name.GetStringLength());
 			const std::string fieldContext = std::format("{}.{}.{}", context, typeName, fieldName);
-			const ComponentFieldInfo* field = ComponentTypeRegistry::FindField(*typeInfo, fieldName);
+			const FieldInfo<Component>* field = TypeRegistry<Component>::FindField(*typeInfo, fieldName);
 			// 모르는 속성은 경고 후 건너뛴다. 속성 이름 하나를 바꿔도 모든 파일이 열리지 않는 일을 막는다. 다시 저장하면 그 값은 사라진다.
 			// 저장 제외 속성은 같은 상태가 저장되는 다른 속성에 담기므로 같은 방식으로 건너뛴다.
 			if (field == nullptr || field->isTransient)
@@ -406,16 +423,18 @@ namespace
 				continue;
 			}
 			// JSON 문법은 같은 이름을 막지 않는다. 어느 값이 맞는지 알 수 없어 실패한다.
-			const bool isDuplicate = std::any_of(outComponent.fields.begin(), outComponent.fields.end(), [field](const std::pair<std::string, ComponentFieldValue>& existing) { return existing.first == field->name; });
-			if (isDuplicate)
+			if (!readFields.insert(field).second)
 			{
 				LogFormatError(fieldContext, "field appears twice");
 				return false;
 			}
 
-			std::optional<ComponentFieldValue> value = ReadFieldValue(member.value, *field, assets, fieldContext);
+			std::optional<FieldValue> value = ReadFieldValue(member.value, field->valuePrototype, field->elementPrototype, assets, fieldContext);
 			if (!value.has_value()) { return false; }
-			outComponent.fields.emplace_back(field->name, std::move(*value));
+			// 기본값은 편집 전용이 아닌 모든 속성을 담으므로 자리가 항상 있다.
+			const auto slot = std::find_if(outComponent.fields.begin(), outComponent.fields.end(), [field](const std::pair<std::string, FieldValue>& entry) { return entry.first == field->name; });
+			assert(slot != outComponent.fields.end() && "기본값 스냅샷에 저장 속성이 빠졌다.");
+			slot->second = std::move(*value);
 		}
 		return true;
 	}
@@ -472,17 +491,79 @@ namespace
 
 			// 값의 종류는 등록부의 속성 견본으로 정한다. 코드에서 이름이 바뀌어 찾지 못하면 이 항목만 건너뛴다.
 			const std::string fieldContext = std::format("{} {}.{}", entryContext, entry.componentType, entry.fieldName);
-			const ComponentTypeInfo* typeInfo = ComponentTypeRegistry::Get().FindByName(entry.componentType);
-			const ComponentFieldInfo* field = typeInfo != nullptr ? ComponentTypeRegistry::FindField(*typeInfo, entry.fieldName) : nullptr;
+			const TypeInfo<Component>* typeInfo = TypeRegistry<Component>::Get().FindByName(entry.componentType);
+			const FieldInfo<Component>* field = typeInfo != nullptr ? TypeRegistry<Component>::FindField(*typeInfo, entry.fieldName) : nullptr;
 			if (field == nullptr || field->isTransient)
 			{
 				Log::Write(LogLevel::Warning, "Snapshot", std::format("{}: unknown or unsaved field override is ignored", fieldContext));
 				continue;
 			}
-			std::optional<ComponentFieldValue> fieldValue = ReadFieldValue(value->value, *field, assets, fieldContext);
+			std::optional<FieldValue> fieldValue = ReadFieldValue(value->value, field->valuePrototype, field->elementPrototype, assets, fieldContext);
 			if (!fieldValue.has_value()) { return false; }
 			entry.value = std::move(*fieldValue);
 			outOverrides.push_back(std::move(entry));
+		}
+		return true;
+	}
+
+	/**
+	 * 인스턴스 항목의 objectOverrides 배열을 읽는다. 항목은 target, targetName과 name, active 중 하나 이상만 가진 객체여야 하며, 모양이 틀리면 실패한다.
+	 */
+	bool ReadPrefabObjectOverrides(const rapidjson::Value& json, std::string_view context, std::vector<PrefabObjectOverrideSnapshot>& outObjectOverrides)
+	{
+		if (!json.IsArray())
+		{
+			LogFormatError(context, "objectOverrides must be an array");
+			return false;
+		}
+		for (const rapidjson::Value& entryJson : json.GetArray())
+		{
+			const std::string entryContext = std::format("{}.objectOverrides[{}]", context, outObjectOverrides.size());
+			if (!HasOnlyMembers(entryJson, { "target", "targetName", "name", "active" }))
+			{
+				LogFormatError(entryContext, "object override must be an object with only target, targetName, name and active");
+				return false;
+			}
+
+			PrefabObjectOverrideSnapshot entry;
+			const auto target = entryJson.FindMember("target");
+			if (target == entryJson.MemberEnd() || !ReadObjectID(target->value, entry.targetObjectID))
+			{
+				LogFormatError(entryContext, "target must be a valid ObjectID string");
+				return false;
+			}
+			if (!ReadStringMember(entryJson, "targetName", entry.targetName))
+			{
+				LogFormatError(entryContext, "targetName must be a string");
+				return false;
+			}
+			if (entryJson.HasMember("name"))
+			{
+				std::string name;
+				if (!ReadStringMember(entryJson, "name", name))
+				{
+					LogFormatError(entryContext, "name must be a string");
+					return false;
+				}
+				entry.name = std::move(name);
+			}
+			const auto active = entryJson.FindMember("active");
+			if (active != entryJson.MemberEnd())
+			{
+				if (!active->value.IsBool())
+				{
+					LogFormatError(entryContext, "active must be a bool");
+					return false;
+				}
+				entry.isActive = active->value.GetBool();
+			}
+			// 바뀐 값이 하나도 없는 항목은 쓰지 않으므로, 있으면 손상된 파일로 본다.
+			if (!entry.name.has_value() && !entry.isActive.has_value())
+			{
+				LogFormatError(entryContext, "object override must have name or active");
+				return false;
+			}
+			outObjectOverrides.push_back(std::move(entry));
 		}
 		return true;
 	}
@@ -558,6 +639,56 @@ namespace
 		return true;
 	}
 
+	/** 인스턴스 항목의 addedObjects 배열을 읽는다. 항목은 target, targetName, children만 가진 객체여야 하며, 모양이 틀리면 실패한다. */
+	bool ReadPrefabAddedObjects(const rapidjson::Value& json, std::string_view context, std::vector<PrefabAddedObjectsSnapshot>& outAddedObjects)
+	{
+		if (!json.IsArray())
+		{
+			LogFormatError(context, "addedObjects must be an array");
+			return false;
+		}
+		for (const rapidjson::Value& entryJson : json.GetArray())
+		{
+			const std::string entryContext = std::format("{}.addedObjects[{}]", context, outAddedObjects.size());
+			if (!HasOnlyMembers(entryJson, { "target", "targetName", "children" }))
+			{
+				LogFormatError(entryContext, "added objects must be an object with only target, targetName and children");
+				return false;
+			}
+
+			PrefabAddedObjectsSnapshot entry;
+			const auto target = entryJson.FindMember("target");
+			if (target == entryJson.MemberEnd() || !ReadObjectID(target->value, entry.targetObjectID))
+			{
+				LogFormatError(entryContext, "target must be a valid ObjectID string");
+				return false;
+			}
+			if (!ReadStringMember(entryJson, "targetName", entry.targetName))
+			{
+				LogFormatError(entryContext, "targetName must be a string");
+				return false;
+			}
+			const auto children = entryJson.FindMember("children");
+			if (children == entryJson.MemberEnd() || !children->value.IsArray() || children->value.Empty())
+			{
+				LogFormatError(entryContext, "children must be a non-empty array");
+				return false;
+			}
+			for (const rapidjson::Value& childJson : children->value.GetArray())
+			{
+				ObjectID childObjectID;
+				if (!ReadObjectID(childJson, childObjectID))
+				{
+					LogFormatError(entryContext, "children must contain valid ObjectID strings");
+					return false;
+				}
+				entry.childObjectIDs.push_back(childObjectID);
+			}
+			outAddedObjects.push_back(std::move(entry));
+		}
+		return true;
+	}
+
 	/**
 	 * 인스턴스 항목의 addedComponents 배열을 읽는다. 항목은 일반 컴포넌트 항목(type, fields)에 target과 targetName을 더한 모양이다.
 	 * 모르는 컴포넌트 타입은 일반 컴포넌트와 같이 실패한다. 건너뛰면 다시 저장할 때 그 컴포넌트가 조용히 사라지기 때문이다.
@@ -617,13 +748,13 @@ namespace
 	}
 }
 
-bool WriteFieldValue(const ComponentFieldValue& value, AssetManager& assets, rapidjson::Document::AllocatorType& allocator, rapidjson::Value& outJson, std::string_view context)
+bool WriteFieldValue(const FieldValue& value, AssetManager& assets, rapidjson::Document::AllocatorType& allocator, rapidjson::Value& outJson, std::string_view context)
 {
-	const ComponentFieldList* list = std::get_if<ComponentFieldList>(&value);
+	const FieldList* list = std::get_if<FieldList>(&value);
 	if (list == nullptr) { return WriteScalar(value, assets, allocator, outJson, context); }
 
 	outJson.SetArray();
-	for (const ComponentFieldScalar& element : list->elements)
+	for (const FieldScalar& element : list->elements)
 	{
 		rapidjson::Value elementJson;
 		if (!WriteScalar(element, assets, allocator, elementJson, context)) { return false; }
@@ -632,11 +763,11 @@ bool WriteFieldValue(const ComponentFieldValue& value, AssetManager& assets, rap
 	return true;
 }
 
-std::optional<ComponentFieldValue> ReadFieldValue(const rapidjson::Value& json, const ComponentFieldInfo& field, AssetManager& assets, std::string_view context)
+std::optional<FieldValue> ReadFieldValue(const rapidjson::Value& json, const FieldValue& valuePrototype, const std::optional<FieldScalar>& elementPrototype, AssetManager& assets, std::string_view context)
 {
-	if (!std::holds_alternative<ComponentFieldList>(field.valuePrototype))
+	if (!std::holds_alternative<FieldList>(valuePrototype))
 	{
-		std::optional<ComponentFieldValue> value = ReadScalar(json, field.valuePrototype, assets, context);
+		std::optional<FieldValue> value = ReadScalar(json, valuePrototype, assets, context);
 		if (!value.has_value())
 		{
 			LogReadFailure(context);
@@ -645,16 +776,16 @@ std::optional<ComponentFieldValue> ReadFieldValue(const rapidjson::Value& json, 
 	}
 
 	// 목록이면 원소마다 원소 견본으로 읽는다. 목록 속성은 등록할 때 원소 견본이 항상 채워진다.
-	if (!json.IsArray())
+	if (!json.IsArray() || !elementPrototype.has_value())
 	{
 		LogReadFailure(context);
 		return std::nullopt;
 	}
-	ComponentFieldList list;
+	FieldList list;
 	list.elements.reserve(json.Size());
 	for (const rapidjson::Value& elementJson : json.GetArray())
 	{
-		std::optional<ComponentFieldScalar> element = ReadScalar(elementJson, *field.elementPrototype, assets, context);
+		std::optional<FieldScalar> element = ReadScalar(elementJson, *elementPrototype, assets, context);
 		if (!element.has_value())
 		{
 			LogReadFailure(context);
@@ -662,7 +793,7 @@ std::optional<ComponentFieldValue> ReadFieldValue(const rapidjson::Value& json, 
 		}
 		list.elements.push_back(std::move(*element));
 	}
-	return ComponentFieldValue(std::move(list));
+	return FieldValue(std::move(list));
 }
 
 bool WriteGameObjects(const std::vector<GameObjectSnapshot>& objects, AssetManager& assets, rapidjson::Document::AllocatorType& allocator, rapidjson::Value& outJson, std::string_view context)
@@ -696,7 +827,7 @@ bool WriteGameObjects(const std::vector<GameObjectSnapshot>& objects, AssetManag
 
 		if (object.prefabInstance.has_value())
 		{
-			// 인스턴스는 원본 경로와 배치만 적는다. 안쪽 객체는 원본 Prefab에서 가져온다.
+			// 인스턴스는 원본 경로와 배치, 그리고 원본과 다른 값의 목록만 적는다. 안쪽 객체는 원본 Prefab에서 가져온다.
 			objectJson.AddMember("prefab", MakeString(object.prefabInstance->prefabPath, allocator), allocator);
 			objectJson.AddMember("transform", MakeTransformJson(object.prefabInstance->transform, allocator), allocator);
 			// 원본과 다른 값이 있을 때만 쓴다. Override가 없는 인스턴스는 지금 파일 모양 그대로다.
@@ -717,6 +848,21 @@ bool WriteGameObjects(const std::vector<GameObjectSnapshot>& objects, AssetManag
 					overrides.PushBack(entryJson, allocator);
 				}
 				objectJson.AddMember("overrides", overrides, allocator);
+			}
+			// 안쪽 객체의 이름이나 활성 값이 원본과 다를 때만 쓴다. 항목 안에서도 바뀐 값만 적는다.
+			if (!object.prefabInstance->objectOverrides.empty())
+			{
+				rapidjson::Value objectOverrides(rapidjson::kArrayType);
+				for (const PrefabObjectOverrideSnapshot& entry : object.prefabInstance->objectOverrides)
+				{
+					rapidjson::Value entryJson(rapidjson::kObjectType);
+					entryJson.AddMember("target", MakeString(entry.targetObjectID.ToString(), allocator), allocator);
+					entryJson.AddMember("targetName", MakeString(entry.targetName, allocator), allocator);
+					if (entry.name.has_value()) { entryJson.AddMember("name", MakeString(*entry.name, allocator), allocator); }
+					if (entry.isActive.has_value()) { entryJson.AddMember("active", *entry.isActive, allocator); }
+					objectOverrides.PushBack(entryJson, allocator);
+				}
+				objectJson.AddMember("objectOverrides", objectOverrides, allocator);
 			}
 			// 지운 원본 객체가 있을 때만 쓴다.
 			if (!object.prefabInstance->removedObjects.empty())
@@ -760,6 +906,25 @@ bool WriteGameObjects(const std::vector<GameObjectSnapshot>& objects, AssetManag
 				}
 				objectJson.AddMember("addedComponents", addedComponents, allocator);
 			}
+			// 안쪽 객체 아래에 붙인 객체가 있을 때만 쓴다. 붙인 객체 자체는 목록에 일반 객체로 따로 쓰인다.
+			if (!object.prefabInstance->addedObjects.empty())
+			{
+				rapidjson::Value addedObjects(rapidjson::kArrayType);
+				for (const PrefabAddedObjectsSnapshot& entry : object.prefabInstance->addedObjects)
+				{
+					rapidjson::Value entryJson(rapidjson::kObjectType);
+					entryJson.AddMember("target", MakeString(entry.targetObjectID.ToString(), allocator), allocator);
+					entryJson.AddMember("targetName", MakeString(entry.targetName, allocator), allocator);
+					rapidjson::Value children(rapidjson::kArrayType);
+					for (const ObjectID& child : entry.childObjectIDs)
+					{
+						children.PushBack(MakeString(child.ToString(), allocator), allocator);
+					}
+					entryJson.AddMember("children", children, allocator);
+					addedObjects.PushBack(entryJson, allocator);
+				}
+				objectJson.AddMember("addedObjects", addedObjects, allocator);
+			}
 			outJson.PushBack(objectJson, allocator);
 			continue;
 		}
@@ -793,13 +958,13 @@ std::optional<std::vector<GameObjectSnapshot>> ReadGameObjects(const rapidjson::
 	{
 		const std::string objectContext = std::format("{}: objects[{}]", context, objects.size());
 		GameObjectSnapshot& object = objects.emplace_back();
-		// prefab이 있으면 인스턴스 항목이다. 인스턴스는 id, name, folder, active, children, prefab, transform, overrides, removedObjects, removedComponents, addedComponents만,
+		// prefab이 있으면 인스턴스 항목이다. 인스턴스는 id, name, folder, active, children, prefab, transform, overrides, objectOverrides, removedObjects, removedComponents, addedComponents, addedObjects만,
 		// 일반 객체는 id, name, folder, active, children, components만 받는다. 오타를 조용히 넘기지 않으려고 그 밖의 항목은 실패한다.
 		const bool isInstance = objectJson.IsObject() && objectJson.HasMember("prefab");
-		const bool hasKnownMembers = isInstance ? HasOnlyMembers(objectJson, { "id", "name", "folder", "active", "children", "prefab", "transform", "overrides", "removedObjects", "removedComponents", "addedComponents" }) : HasOnlyMembers(objectJson, { "id", "name", "folder", "active", "children", "components" });
+		const bool hasKnownMembers = isInstance ? HasOnlyMembers(objectJson, { "id", "name", "folder", "active", "children", "prefab", "transform", "overrides", "objectOverrides", "removedObjects", "removedComponents", "addedComponents", "addedObjects" }) : HasOnlyMembers(objectJson, { "id", "name", "folder", "active", "children", "components" });
 		if (!hasKnownMembers)
 		{
-			LogFormatError(objectContext, isInstance ? "prefab instance must be an object with only id, name, folder, active, children, prefab, transform, overrides, removedObjects, removedComponents and addedComponents" : "object must be an object with only id, name, folder, active, children and components");
+			LogFormatError(objectContext, isInstance ? "prefab instance must be an object with only id, name, folder, active, children, prefab, transform, overrides, objectOverrides, removedObjects, removedComponents, addedComponents and addedObjects" : "object must be an object with only id, name, folder, active, children and components");
 			return std::nullopt;
 		}
 		const auto id = objectJson.FindMember("id");
@@ -879,6 +1044,9 @@ std::optional<std::vector<GameObjectSnapshot>> ReadGameObjects(const rapidjson::
 			// overrides는 생략할 수 있다. 생략하면 원본 그대로다.
 			const auto overrides = objectJson.FindMember("overrides");
 			if (overrides != objectJson.MemberEnd() && !ReadPrefabOverrides(overrides->value, assets, objectContext, instance.overrides)) { return std::nullopt; }
+			// objectOverrides는 생략할 수 있다. 생략하면 안쪽 객체의 이름과 활성 값이 원본 그대로다.
+			const auto objectOverrides = objectJson.FindMember("objectOverrides");
+			if (objectOverrides != objectJson.MemberEnd() && !ReadPrefabObjectOverrides(objectOverrides->value, objectContext, instance.objectOverrides)) { return std::nullopt; }
 			// removedObjects는 생략할 수 있다. 생략하면 원본 객체를 모두 만든다.
 			const auto removedObjects = objectJson.FindMember("removedObjects");
 			if (removedObjects != objectJson.MemberEnd() && !ReadPrefabRemovedObjects(removedObjects->value, objectContext, instance.removedObjects)) { return std::nullopt; }
@@ -888,6 +1056,9 @@ std::optional<std::vector<GameObjectSnapshot>> ReadGameObjects(const rapidjson::
 			// addedComponents는 생략할 수 있다. 생략하면 원본 컴포넌트만 있다.
 			const auto addedComponents = objectJson.FindMember("addedComponents");
 			if (addedComponents != objectJson.MemberEnd() && !ReadPrefabAddedComponents(addedComponents->value, assets, objectContext, instance.addedComponents)) { return std::nullopt; }
+			// addedObjects는 생략할 수 있다. 생략하면 안쪽 객체 아래에 붙인 객체가 없다.
+			const auto addedObjects = objectJson.FindMember("addedObjects");
+			if (addedObjects != objectJson.MemberEnd() && !ReadPrefabAddedObjects(addedObjects->value, objectContext, instance.addedObjects)) { return std::nullopt; }
 			continue;
 		}
 

@@ -17,7 +17,9 @@
 #include "Prefab/Prefab.h"
 #include "SelectionBounds.h"
 #include "SelectionHighlight.h"
+#include "WidgetPreviewViewport.h"
 #include "World.h"
+#include "WorldContext.h"
 
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -426,6 +428,15 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 		slot.isOpen = i == 0;
 	}
 
+	// 위젯 디자이너 미리보기용 칸이다. 위젯 층만 쓰므로 갱신하지 않고 BeginPlay도 부르지 않는다.
+	WorldContext& widgetPreviewContext = engine->CreateWorldContext();
+	widgetPreviewContext.SetRunning(false);
+	widgetPreviewContext.SetWorld(std::make_unique<World>());
+	std::unique_ptr<WidgetPreviewViewport> widgetPreviewViewport = std::make_unique<WidgetPreviewViewport>();
+	widgetPreviewViewport->SetWorldContext(&widgetPreviewContext);
+	widgetDesignerPanel.Initialize(widgetPreviewContext, *widgetPreviewViewport);
+	engine->AddViewport(std::move(widgetPreviewViewport));
+
 	// 실패해도 드롭만 못 쓸 뿐이므로 계속한다. 실패 이유는 창이 로그로 남긴다.
 	if (!inEngine.SetFileDropEnabled(true))
 	{
@@ -456,17 +467,10 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 	return true;
 }
 
-void EditorApplication::OnCloseRequested(Engine& inEngine)
+void EditorApplication::OnCloseRequested(Engine&)
 {
-	if (!worldSession->HasUnsavedChanges())
-	{
-		inEngine.RequestExit();
-		return;
-	}
-
-	// 저장은 편집 중에만 되므로 Play를 먼저 끝낸다. 취소해도 Play로 돌아가지 않는다.
-	worldSession->StopPlay(selection);
-	AskToSaveBefore({ PendingActionType::Exit, {} });
+	// UI 파일, 맵 순서로 묻고 끝낸다. 끝내기는 OnInitialize에서 받은 engine 멤버로 요청한다.
+	StartAction(PendingActionType::Exit);
 }
 
 void EditorApplication::OnUpdate(const InputState& input, float deltaTime)
@@ -475,10 +479,14 @@ void EditorApplication::OnUpdate(const InputState& input, float deltaTime)
 	ProcessUndoRequest();
 	ProcessRedoRequest();
 	ProcessSaveRequest();
+	ProcessWidgetSaveRequest();
 	ProcessUnsavedChangesChoice();
 	ProcessLevelOpenRequest();
+	ProcessWidgetOpenRequest();
+	ProcessWidgetCloseRequest();
 	ProcessReimportRequest();
 	ProcessCreatePrefabRequest();
+	ProcessApplyPrefabRequest();
 
 	// Play World의 갱신은 엔진이 OnUpdate 뒤에 한다. 일시정지는 세션이 칸을 멈춰서 한다.
 
@@ -591,6 +599,17 @@ void EditorApplication::OnGui()
 		worldSession->DuplicateSelectedGameObjects(selection);
 	}
 
+	// Play 중 게임 창에 초점이 있으면 QWER은 게임 입력이므로 모드를 바꾸지 않는다.
+	const bool isGameViewFocused = worldSession->GetPlayState() != EditorPlayState::Editing
+		&& viewportSlots[playViewportIndex].viewport->IsPanelFocused();
+	if (canEditSelection && !isGameViewFocused)
+	{
+		if (ImGui::Shortcut(ImGuiKey_Q, ImGuiInputFlags_RouteGlobal)) { gizmoSettings.mode = ViewportGizmoMode::Select; }
+		if (ImGui::Shortcut(ImGuiKey_W, ImGuiInputFlags_RouteGlobal)) { gizmoSettings.mode = ViewportGizmoMode::Move; }
+		if (ImGui::Shortcut(ImGuiKey_E, ImGuiInputFlags_RouteGlobal)) { gizmoSettings.mode = ViewportGizmoMode::Rotate; }
+		if (ImGui::Shortcut(ImGuiKey_R, ImGuiInputFlags_RouteGlobal)) { gizmoSettings.mode = ViewportGizmoMode::Scale; }
+	}
+
 	// 창마다 기즈모 편집, 프리팹 드롭, 클릭과 사각형 선택을 그 창의 카메라로 처리한다.
 	for (int i = 0; i < MaxViewportCount; ++i)
 	{
@@ -666,6 +685,7 @@ void EditorApplication::OnGui()
 	engine->SetFileDropAccepted(!contentBrowserPanel.GetFileDropDirectory().empty());
 
 	statsPanel.Draw(*world, isStatsOpen);
+	widgetDesignerPanel.Draw();
 
 	// Inspector가 남긴 컴포넌트 추가 또는 제거를 패널 순회가 끝난 뒤 적용한다.
 	const bool componentChangeApplied = inspectorPanel.ApplyPendingComponentChange(*world);
@@ -702,6 +722,7 @@ void EditorApplication::OnShutdown() noexcept
 	}
 
 	contentBrowserPanel.ShutdownThumbnails();
+	widgetDesignerPanel.Shutdown();
 
 	selection.SetWorld(nullptr);
 	worldSession.reset();
@@ -714,44 +735,84 @@ void EditorApplication::OnShutdown() noexcept
 	engine = nullptr;
 }
 
-void EditorApplication::AskToSaveBefore(PendingAction action)
+void EditorApplication::StartAction(PendingActionType type, std::string path)
 {
+	// 물을 대상은 시작할 때 한 번만 정한다. "저장 안 함"을 고른 대상을 다시 검사해 같은 질문이 반복되지 않게 한다.
+	const bool needsWidget = type == PendingActionType::Exit || type == PendingActionType::OpenWidget || type == PendingActionType::CloseWidget;
+	const bool needsLevel = type == PendingActionType::Exit || type == PendingActionType::OpenLevel;
+
+	PendingAction action{ type, std::move(path), {} };
+	if (needsWidget && widgetDesignerPanel.HasUnsavedChanges()) { action.remainingTargets.push_back(SaveTarget::Widget); }
+	if (needsLevel && worldSession->HasUnsavedChanges()) { action.remainingTargets.push_back(SaveTarget::Level); }
+
+	if (action.remainingTargets.empty())
+	{
+		// 새 작업을 바로 실행하므로 기다리던 작업은 버린다. 확인 창이 떠 있다면 그 답은 버려진다.
+		pendingAction.reset();
+		ContinuePendingAction(action);
+		return;
+	}
+
 	// 보류 작업은 하나만 둔다. 이미 기다리는 작업이 있으면 새 작업으로 바꾸고 창도 새로 묻는다.
 	pendingAction = std::move(action);
-	unsavedChangesDialog.Open(MakeLevelDisplayName(worldSession->GetLevelPath()), CanSave());
+	AskNextTarget();
+}
+
+void EditorApplication::AskNextTarget()
+{
+	switch (pendingAction->remainingTargets.front())
+	{
+	case SaveTarget::Level:
+		// 저장은 편집 중에만 되므로 Play를 먼저 끝낸다. 취소해도 Play로 돌아가지 않는다.
+		worldSession->StopPlay(selection);
+		unsavedChangesDialog.Open("'" + MakeLevelDisplayName(worldSession->GetLevelPath()) + "' 맵", CanSave());
+		break;
+	case SaveTarget::Widget:
+	{
+		// 디자이너는 World를 건드리지 않으므로 Play를 멈추지 않는다. UI 파일은 언제나 저장할 곳이 있다.
+		// 경로는 UTF-8 글자이므로 마지막 구분자 뒤를 그대로 파일 이름으로 쓴다.
+		const std::string& widgetPath = widgetDesignerPanel.GetRelativePath();
+		const std::string fileName = widgetPath.substr(widgetPath.find_last_of("/\\") + 1);
+		unsavedChangesDialog.Open("'" + fileName + "' UI 파일", true);
+		break;
+	}
+	}
 }
 
 void EditorApplication::ProcessUnsavedChangesChoice()
 {
 	const std::optional<UnsavedChangesChoice> choice = unsavedChangesDialog.TakeChoice();
-	if (!choice) { return; }
+	if (!choice || !pendingAction) { return; }
 
-	// 답을 받으면 결과와 상관없이 보류를 끝낸다. 저장에 실패하면 다시 묻지 않고 지금 맵에 남는다.
-	const std::optional<PendingAction> action = std::exchange(pendingAction, std::nullopt);
-	if (!action) { return; }
+	if (*choice == UnsavedChangesChoice::Cancel)
+	{
+		pendingAction.reset();
+		return;
+	}
 
-	switch (*choice)
+	if (*choice == UnsavedChangesChoice::Save)
 	{
-	case UnsavedChangesChoice::Save:
+		// 저장 실패의 이유는 저장 함수가 로그로 남긴다. 실패하면 다시 묻지 않고 작업을 취소한다.
+		const SaveTarget target = pendingAction->remainingTargets.front();
+		const bool saved = target == SaveTarget::Level ? SaveCurrentLevel() : widgetDesignerPanel.Save();
+		if (!saved)
+		{
+			Log::Write(LogLevel::Warning, "Editor", "Cancelled the pending action because saving failed");
+			pendingAction.reset();
+			return;
+		}
+	}
+
+	// 저장했거나 저장하지 않기로 한 대상을 빼고 다음 대상을 묻는다. 남은 대상이 없으면 작업을 실행한다.
+	pendingAction->remainingTargets.erase(pendingAction->remainingTargets.begin());
+	if (!pendingAction->remainingTargets.empty())
 	{
-		// 저장 실패의 이유는 SaveCurrentLevel이 로그로 남긴다.
-		const bool saved = SaveCurrentLevel();
-		if (saved)
-		{
-			ContinuePendingAction(*action);
-		}
-		else
-		{
-			Log::Write(LogLevel::Warning, "Editor", "Stayed on the current map because saving failed");
-		}
-		break;
+		AskNextTarget();
+		return;
 	}
-	case UnsavedChangesChoice::DontSave:
-		ContinuePendingAction(*action);
-		break;
-	case UnsavedChangesChoice::Cancel:
-		break;
-	}
+	const PendingAction action = std::move(*pendingAction);
+	pendingAction.reset();
+	ContinuePendingAction(action);
 }
 
 void EditorApplication::ContinuePendingAction(const PendingAction& action)
@@ -759,10 +820,17 @@ void EditorApplication::ContinuePendingAction(const PendingAction& action)
 	switch (action.type)
 	{
 	case PendingActionType::OpenLevel:
-		OpenRequestedLevel(action.levelPath);
+		OpenRequestedLevel(action.path);
 		break;
 	case PendingActionType::Exit:
 		engine->RequestExit();
+		break;
+	case PendingActionType::OpenWidget:
+		// 실패 이유는 패널이 로그로 남기고, 열려 있던 파일은 그대로 둔다.
+		widgetDesignerPanel.Open(action.path);
+		break;
+	case PendingActionType::CloseWidget:
+		widgetDesignerPanel.Close();
 		break;
 	}
 }
@@ -779,14 +847,34 @@ void EditorApplication::ProcessLevelOpenRequest()
 		return;
 	}
 
-	// 바로 열면 편집이 사라지므로 답을 받을 때까지 미룬다.
-	if (worldSession->HasUnsavedChanges())
+	// 바로 열면 편집이 사라지므로 바뀐 내용이 있으면 답을 받을 때까지 미룬다.
+	StartAction(PendingActionType::OpenLevel, *relativePath);
+}
+
+void EditorApplication::ProcessWidgetOpenRequest()
+{
+	// 디자이너는 Edit World와 Play World를 건드리지 않으므로 Play 중에도 연다.
+	const std::optional<std::string> relativePath = contentBrowserPanel.TakeWidgetOpenRequest();
+	if (!relativePath) { return; }
+
+	// 고친 파일을 다시 더블클릭하면 디스크에서 다시 읽어 고친 내용을 잃지 않도록 창만 앞으로 가져온다.
+	if (widgetDesignerPanel.HasUnsavedChanges() && *relativePath == widgetDesignerPanel.GetRelativePath())
 	{
-		AskToSaveBefore({ PendingActionType::OpenLevel, *relativePath });
+		widgetDesignerPanel.Focus();
 		return;
 	}
+	StartAction(PendingActionType::OpenWidget, *relativePath);
+}
 
-	OpenRequestedLevel(*relativePath);
+void EditorApplication::ProcessWidgetSaveRequest()
+{
+	// 실패 이유는 패널이 로그로 남긴다.
+	if (widgetDesignerPanel.TakeSaveRequest()) { widgetDesignerPanel.Save(); }
+}
+
+void EditorApplication::ProcessWidgetCloseRequest()
+{
+	if (widgetDesignerPanel.TakeCloseRequest()) { StartAction(PendingActionType::CloseWidget); }
 }
 
 void EditorApplication::OpenRequestedLevel(const std::string& relativePath)
@@ -869,6 +957,33 @@ void EditorApplication::ProcessCreatePrefabRequest()
 	{
 		Log::Write(LogLevel::Warning, "Editor", "Could not refresh the content browser: " + refreshError.message());
 	}
+}
+
+void EditorApplication::ProcessApplyPrefabRequest()
+{
+	// 두 패널의 요청을 매 프레임 모두 꺼내 다음 프레임에 남지 않게 한다. 한 프레임에 두 곳을 함께 누를 수 없으므로 있는 쪽 하나만 처리한다.
+	const std::optional<ObjectID> hierarchyRequest = hierarchyPanel.TakeApplyPrefabRequest();
+	const std::optional<ObjectID> inspectorRequest = inspectorPanel.TakeApplyPrefabRequest();
+	const std::optional<ObjectID> rootID = hierarchyRequest ? hierarchyRequest : inspectorRequest;
+	if (!rootID) { return; }
+
+	// 세션도 거절하지만, 원인을 알 수 있도록 먼저 안내한다. 요청은 꺼냈으므로 Stop 뒤에 다시 실행되지 않는다.
+	if (worldSession->GetPlayState() != EditorPlayState::Editing)
+	{
+		Log::Write(LogLevel::Warning, "Editor", "Stop play before applying a prefab");
+		return;
+	}
+
+	// 자세한 실패 이유는 ApplyPrefab이 부르는 함수들이 로그로 남긴다.
+	if (!worldSession->ApplyPrefab(*rootID, selection))
+	{
+		Log::Write(LogLevel::Error, "Editor", "Could not apply the prefab instance");
+		return;
+	}
+
+	// 복사본이 옛 원본의 값을 쥐고 있어, 붙여넣으면 옛 내용이 다시 들어온다.
+	inspectorPanel.ClearCopiedComponent();
+	Log::Write(LogLevel::Info, "Editor", "Applied the prefab instance to its prefab");
 }
 
 void EditorApplication::ProcessReimportRequest()

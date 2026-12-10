@@ -15,7 +15,7 @@
 // holds only the icon. Nothing here changes how a sound plays.
 #include "AssetManager.h"
 #include "Component/AudioComponent.h"
-#include "Component/ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 #include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
 #include "GameObject.h"
@@ -194,7 +194,7 @@ inline int RefreshAll() {
   return added;
 }
 
-inline bool Register(ComponentTypeRegistry &r) {
+inline bool Register(TypeRegistry<Component> &r) {
   // The rings are not registered on purpose (see HideRings).
   if (!r.Register<SoundIconMarkerComponent, AudioComponent>(
           "SoundIconMarkerComponent",

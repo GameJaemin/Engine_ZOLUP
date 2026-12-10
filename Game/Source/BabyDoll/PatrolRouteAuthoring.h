@@ -1,6 +1,6 @@
 #pragma once
 #include "AssetManager.h"
-#include "Component/ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 #include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
 #include "GameObject.h"
@@ -138,7 +138,7 @@ inline int RefreshMarkers() {
   return added;
 }
 
-inline bool Register(ComponentTypeRegistry &r) {
+inline bool Register(TypeRegistry<Component> &r) {
   using S = PatrolRouteComponent;
   if (!r.Register<PatrolPointMarkerComponent, StaticMeshComponent>(
           "PatrolPointMarkerComponent",

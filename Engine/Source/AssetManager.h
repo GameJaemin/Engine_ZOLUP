@@ -29,6 +29,7 @@ class StaticMesh;
 class Texture2D;
 class TextureCube;
 enum class TextureFormat;
+class WidgetTree;
 
 /**
  * glTF 파일 하나에서 불러온 메시들과 배치표와 애니메이션 클립들과 스킨들이다. 모두 엔진 좌표계(왼손, cm)다.
@@ -235,6 +236,18 @@ public:
 private:
 	// 파티클 파일의 캐시 키에서 그 파일로 만든 효과로 가는 캐시다. ReloadParticleEffectFile이 값을 바꾸므로 const가 아니다.
 	std::unordered_map<std::string, std::shared_ptr<ParticleEffect>> particleEffects;
+
+	// UI 위젯 트리
+public:
+	/**
+	 * UI 파일(.widget.json)을 읽어 위젯 트리 데이터를 만든다. 같은 파일은 처음 만든 객체를 돌려준다.
+	 * 이름이 .widget.json으로 끝나지 않거나, 경로를 해석하지 못하거나, 파일이 틀렸으면 로그를 남기고 nullptr를 반환한다.
+	 */
+	std::shared_ptr<const WidgetTree> LoadWidgetTree(std::string_view relativePath);
+
+private:
+	// UI 파일의 캐시 키에서 그 파일로 만든 데이터로 가는 캐시다. 텍스처와 폰트를 담으므로 UnloadAssetFile이 모두 버린다.
+	std::unordered_map<std::string, std::shared_ptr<const WidgetTree>> widgetTrees;
 
 	// 프리팹
 public:

@@ -2,7 +2,7 @@
 
 #include "AssetManager.h"
 #include "Component/BoxColliderComponent.h"
-#include "Component/ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 #include "Component/TransformComponent.h"
 #include "GameObject.h"
 #include "Prefab/Prefab.h"
@@ -129,7 +129,7 @@ protected:
 	bool IsEnemy() const override { return true; }
 };
 
-inline bool RegisterLevelCharacterComponents(ComponentTypeRegistry& registry)
+inline bool RegisterLevelCharacterComponents(TypeRegistry<Component>& registry)
 {
 	auto& collision=CollisionProfile::Get();
 	if (!collision.FindPreset("BabyDollCharacter") && !collision.DefinePreset({"BabyDollCharacter",CollisionChannel::Pawn,{}})) return false;
@@ -137,8 +137,8 @@ inline bool RegisterLevelCharacterComponents(ComponentTypeRegistry& registry)
 	if (!registry.Register<BabyDollCharacterComponent,Component>("BabyDollCharacterComponent")) return false;
 	if (!registry.AddField<BabyDollCharacterComponent>("heightCm",&BabyDollCharacterComponent::GetHeight,&BabyDollCharacterComponent::SetHeight,{.displayName="Height (cm)",.dragSpeed=1,.minValue=1,.maxValue=1000})) return false;
 	if (!registry.AddField<BabyDollCharacterComponent>("radiusCm",&BabyDollCharacterComponent::GetRadius,&BabyDollCharacterComponent::SetRadius,{.displayName="Collision radius (cm)",.dragSpeed=1,.minValue=1,.maxValue=500})) return false;
-	if (!registry.AddField<BabyDollCharacterComponent>("sourceHeightCm",&BabyDollCharacterComponent::GetSourceHeight,&BabyDollCharacterComponent::SetSourceHeight,{.visibility=ComponentFieldVisibility::ReadOnly})) return false;
-	if (!registry.AddField<BabyDollCharacterComponent>("sourceFloorCm",&BabyDollCharacterComponent::GetSourceFloor,&BabyDollCharacterComponent::SetSourceFloor,{.visibility=ComponentFieldVisibility::ReadOnly})) return false;
+	if (!registry.AddField<BabyDollCharacterComponent>("sourceHeightCm",&BabyDollCharacterComponent::GetSourceHeight,&BabyDollCharacterComponent::SetSourceHeight,{.visibility=FieldVisibility::ReadOnly})) return false;
+	if (!registry.AddField<BabyDollCharacterComponent>("sourceFloorCm",&BabyDollCharacterComponent::GetSourceFloor,&BabyDollCharacterComponent::SetSourceFloor,{.visibility=FieldVisibility::ReadOnly})) return false;
 	if (!registry.AddField<BabyDollCharacterComponent>("visualRoot",&BabyDollCharacterComponent::GetVisualRoot,&BabyDollCharacterComponent::SetVisualRoot)) return false;
 	if (!registry.AddField<BabyDollCharacterComponent>("buildPrototypeVisual",&BabyDollCharacterComponent::GetBuildPrototype,&BabyDollCharacterComponent::SetBuildPrototype,{.displayName="Build prototype visual"})) return false;
 	return registry.Register<BabyDollEnemyComponent,BabyDollCharacterComponent>("BabyDollEnemyComponent")!=nullptr;

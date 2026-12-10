@@ -17,7 +17,7 @@ struct ContentAuthoringTests final : IApplication {
     LevelScenarioTests::Check(ok, text);
   }
   World &Edit() { return *fixture.edit->GetWorld(); }
-  static const ComponentFieldInfo &Field(const Component &c, const char *name);
+  static const FieldInfo<Component> &Field(const Component &c, const char *name);
   static GameRulesComponent *Settings(World &w);
   static GameObject *Find(World &w, const std::string &id);
   template <class T>

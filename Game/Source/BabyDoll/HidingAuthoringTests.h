@@ -16,7 +16,7 @@ struct HidingAuthoringTests final : IApplication {
     LevelScenarioTests::Check(ok, text);
   }
   static GameObject *Find(World &w);
-  static const ComponentFieldInfo &Field(const Component &c, const char *name);
+  static const FieldInfo<Component> &Field(const Component &c, const char *name);
   struct View final : Viewport {
     EditorSelection *selection = nullptr;
     bool BuildSceneView(SceneView &v) override;

@@ -403,7 +403,10 @@ bool BabyDollAudio::UpdateLampNoise(std::size_t index, const Vector3& position, 
 	if (voice.id && !audioSystem->IsSoundPlaying(*voice.id)) { voice = {}; }
 	if (!voice.id)
 	{
-		// 가청 범위 밖에서도 무음으로 루프를 진행해 거리 경계에서 처음부터 재생하지 않는다.
+		// 들릴 일이 없는 동안(타이틀, 일시정지, 다른 층)은 만들지 않는다. 이때는 매 프레임 StopAll이 정리하므로
+		// 만들면 모든 램프 루프를 프레임마다 새로 만들고 지우게 된다. 처음 들릴 때 0에서 페이드 인으로 시작한다.
+		if (gain <= 0.0f) { return true; }
+		// 한 번 시작한 루프는 가청 범위 밖에서도 무음으로 진행해 거리 경계에서 처음부터 재생하지 않는다.
 		voice.id = audioSystem->PlaySoundAtLocation(lampNoise, position, LampNoiseNearDistanceCm, {0.0f, 0.98f + static_cast<float>(index) * 0.004f, LampNoiseAttenuationDistanceCm, true});
 		if (!voice.id) { return false; }
 		voice.gain = -1.0f;

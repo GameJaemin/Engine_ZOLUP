@@ -21,7 +21,9 @@
     <ClCompile Include="Game\Source\GameApplication.cpp" />
     <ClCompile Include="Editor\Source\EditorApplication.cpp" />
     <ClCompile Include="Editor\Source\EditorAssetPicker.cpp" />
+    <ClCompile Include="Editor\Source\FieldEditor.cpp" />
     <ClCompile Include="Editor\Source\UnsavedChangesDialog.cpp" />
+    <ClCompile Include="Editor\Source\WidgetPreviewViewport.cpp" />
     <ClCompile Include="Editor\Source\EditorUndoHistory.cpp" />
     <ClCompile Include="Editor\Source\EditorCamera.cpp" />
     <ClCompile Include="Editor\Source\EditorCameraController.cpp" />
@@ -31,6 +33,7 @@
     <ClCompile Include="Editor\Source\SelectionHighlight.cpp" />
     <ClCompile Include="Editor\Source\SelectionBounds.cpp" />
     <ClCompile Include="Editor\Source\LightVisualizer.cpp" />
+    <ClCompile Include="Editor\Source\CameraVisualizer.cpp" />
     <ClCompile Include="Editor\Source\GizmoDrawing.cpp" />
     <ClCompile Include="Editor\Source\ColliderVisualizer.cpp" />
     <ClCompile Include="Editor\Source\ComponentVisualizer.cpp" />
@@ -42,6 +45,7 @@
     <ClCompile Include="Editor\Source\Panels\HierarchyPanel.cpp" />
     <ClCompile Include="Editor\Source\Panels\InspectorPanel.cpp" />
     <ClCompile Include="Editor\Source\Panels\StatsPanel.cpp" />
+    <ClCompile Include="Editor\Source\Panels\WidgetDesignerPanel.cpp" />
     <ClCompile Include="Editor\Source\Panels\ViewportPanel.cpp" />
     <ClCompile Include="Game\Source\PlayerObject.cpp" />
     <ClCompile Include="Engine\Source\Asset.cpp" />
@@ -67,6 +71,9 @@
     <ClCompile Include="Engine\Source\Audio\PlayingSound.cpp" />
     <ClCompile Include="Engine\Source\UI\CanvasPanel.cpp" />
     <ClCompile Include="Engine\Source\UI\Button.cpp" />
+    <ClCompile Include="Engine\Source\UI\EngineWidgetTypes.cpp" />
+    <ClCompile Include="Engine\Source\UI\WidgetTree.cpp" />
+    <ClCompile Include="Engine\Source\UI\WidgetTreeFile.cpp" />
     <ClCompile Include="Engine\Source\UI\ButtonSlot.cpp" />
     <ClCompile Include="Engine\Source\UI\CanvasPanelSlot.cpp" />
     <ClCompile Include="Engine\Source\UI\Geometry.cpp" />
@@ -128,7 +135,9 @@
     <ClCompile Include="Engine\Source\Component\TransformComponent.cpp" />
     <ClCompile Include="Engine\Source\Core\Math\Vector3.cpp" />
     <ClCompile Include="Engine\Source\Core\Math\FloatCurve.cpp" />
-    <ClCompile Include="Engine\Source\Component\ComponentTypeRegistry.cpp" />
+    <ClCompile Include="Engine\Source\Component\ComponentReference.cpp" />
+    <ClCompile Include="Engine\Source\Reflection\FieldValue.cpp" />
+    <ClCompile Include="Engine\Source\Reflection\TypeRegistry.cpp" />
     <ClCompile Include="Engine\Source\Component\EngineComponentTypes.cpp" />
     <ClCompile Include="Engine\Source\GameObject.cpp" />
     <ClCompile Include="Engine\Source\TickFunction.cpp" />
@@ -178,10 +187,13 @@
     <ClInclude Include="Engine\Source\UI\CanvasPanel.h" />
     <ClInclude Include="Engine\Source\UI\Alignment.h" />
     <ClInclude Include="Engine\Source\UI\Button.h" />
+    <ClInclude Include="Engine\Source\UI\EngineWidgetTypes.h" />
+    <ClInclude Include="Engine\Source\UI\WidgetTree.h" />
+    <ClInclude Include="Engine\Source\UI\WidgetTreeFile.h" />
     <ClInclude Include="Engine\Source\UI\ButtonSlot.h" />
     <ClInclude Include="Engine\Source\UI\CanvasPanelSlot.h" />
     <ClInclude Include="Engine\Source\UI\Geometry.h" />
-    <ClInclude Include="Engine\Source\UI\Margin.h" />
+    <ClInclude Include="Engine\Source\Core\Math\Margin.h" />
     <ClInclude Include="Engine\Source\UI\PanelSlot.h" />
     <ClInclude Include="Engine\Source\UI\PanelWidget.h" />
     <ClInclude Include="Engine\Source\UI\UIScale.h" />
@@ -220,7 +232,10 @@
     <ClInclude Include="Editor\Source\EditorApplication.h" />
     <ClInclude Include="Editor\Source\EditorAssetDragDrop.h" />
     <ClInclude Include="Editor\Source\EditorAssetPicker.h" />
+    <ClInclude Include="Editor\Source\EditorPrefabApply.h" />
+    <ClInclude Include="Editor\Source\FieldEditor.h" />
     <ClInclude Include="Editor\Source\UnsavedChangesDialog.h" />
+    <ClInclude Include="Editor\Source\WidgetPreviewViewport.h" />
     <ClInclude Include="Editor\Source\EditorUndoHistory.h" />
     <ClInclude Include="Editor\Source\EditorCamera.h" />
     <ClInclude Include="Editor\Source\EditorCameraController.h" />
@@ -230,6 +245,7 @@
     <ClInclude Include="Editor\Source\SelectionHighlight.h" />
     <ClInclude Include="Editor\Source\SelectionBounds.h" />
     <ClInclude Include="Editor\Source\LightVisualizer.h" />
+    <ClInclude Include="Editor\Source\CameraVisualizer.h" />
     <ClInclude Include="Editor\Source\GizmoDrawing.h" />
     <ClInclude Include="Editor\Source\ColliderVisualizer.h" />
     <ClInclude Include="Editor\Source\ComponentVisualizer.h" />
@@ -241,6 +257,7 @@
     <ClInclude Include="Editor\Source\Panels\HierarchyPanel.h" />
     <ClInclude Include="Editor\Source\Panels\InspectorPanel.h" />
     <ClInclude Include="Editor\Source\Panels\StatsPanel.h" />
+    <ClInclude Include="Editor\Source\Panels\WidgetDesignerPanel.h" />
     <ClInclude Include="Editor\Source\Panels\ViewportPanel.h" />
     <ClInclude Include="Engine\Source\Input\InputState.h" />
     <ClInclude Include="Engine\Source\Input\FileDragState.h" />
@@ -283,7 +300,9 @@
     <ClInclude Include="Engine\Source\Core\Math\KeyInterpolation.h" />
     <ClInclude Include="Engine\Source\Core\Math\Vector3.h" />
     <ClInclude Include="Engine\Source\Core\Math\AABB.h" />
-    <ClInclude Include="Engine\Source\Component\ComponentTypeRegistry.h" />
+    <ClInclude Include="Engine\Source\Component\ComponentReference.h" />
+    <ClInclude Include="Engine\Source\Reflection\FieldValue.h" />
+    <ClInclude Include="Engine\Source\Reflection\TypeRegistry.h" />
     <ClInclude Include="Engine\Source\Component\EngineComponentTypes.h" />
     <ClInclude Include="Engine\Source\GameObject.h" />
     <ClInclude Include="Engine\Source\GLTF\GLTFDocument.h" />

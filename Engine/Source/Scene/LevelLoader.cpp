@@ -14,7 +14,7 @@
 
 std::optional<std::vector<GameObject*>> LoadLevel(const std::filesystem::path& path, World& world)
 {
-	// 1) 파일을 읽는다. 인스턴스 항목은 아직 원본 경로와 배치만 가진다.
+	// 1) 파일을 읽는다. 인스턴스 항목은 아직 펼치지 않아 원본 경로, 배치, 원본과 다른 값만 가진다.
 	std::optional<SceneSnapshot> snapshot = LoadLevelFile(path, AssetManager::Get());
 	if (!snapshot.has_value()) { return std::nullopt; }
 
@@ -42,7 +42,7 @@ bool SaveLevel(const std::filesystem::path& path, const World& world)
 	std::optional<SceneSnapshot> snapshot = CaptureWorld(world);
 	if (!snapshot.has_value()) { return false; }
 
-	// 2) 인스턴스를 원본 경로와 배치만 가진 항목으로 접는다.
+	// 2) 인스턴스를 원본 경로, 배치, 원본과 다른 값만 가진 항목으로 접는다.
 	if (!CollapsePrefabInstances(snapshot->objects, AssetManager::Get(), PathToText(path))) { return false; }
 
 	// 3) 파일로 쓴다. 쓰기는 임시 파일에 끝까지 쓴 뒤 이름을 바꾸므로 실패해도 기존 파일이 남는다.

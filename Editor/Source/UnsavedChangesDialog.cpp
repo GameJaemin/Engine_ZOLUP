@@ -10,9 +10,9 @@ namespace
 	constexpr const char* PopupName = "저장하지 않은 변경 사항###Unsaved Changes";
 }
 
-void UnsavedChangesDialog::Open(std::string newLevelName, bool newCanSave)
+void UnsavedChangesDialog::Open(std::string newSubject, bool newCanSave)
 {
-	levelName = std::move(newLevelName);
+	subject = std::move(newSubject);
 	canSave = newCanSave;
 	// 이전 질문에 대한 답이므로 새 질문에 쓰지 않는다.
 	choice.reset();
@@ -27,7 +27,7 @@ void UnsavedChangesDialog::Draw()
 	ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
 	if (!ImGui::BeginPopupModal(PopupName, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) { return; }
 
-	ImGui::Text("'%s' 맵에 저장하지 않은 변경 사항이 있습니다.", levelName.c_str());
+	ImGui::Text("%s에 저장하지 않은 변경 사항이 있습니다.", subject.c_str());
 	ImGui::TextUnformatted("계속하기 전에 변경 사항을 저장하시겠습니까?");
 	// 파일 없이 시작한 맵은 저장할 곳이 없어 이유를 보여 주고 저장 버튼을 막는다.
 	if (!canSave) { ImGui::TextDisabled("파일에서 연 맵이 아니므로 저장할 수 없습니다."); }

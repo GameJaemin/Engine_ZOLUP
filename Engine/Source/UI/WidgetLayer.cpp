@@ -28,17 +28,6 @@ namespace
 		return Vector2{ static_cast<float>(coordinates.x), static_cast<float>(coordinates.y) };
 	}
 
-	// 위에 그려지는 것부터 point 아래의 가장 깊은 위젯을 찾는다. 그리기는 자신 다음 자식 앞부터이므로 반대로 본다.
-	// 자식이 부모 영역 밖에 놓여도 찾는다.
-	Widget* FindTopWidgetAt(Widget& widget, const Vector2& point)
-	{
-		for (std::size_t index = widget.GetChildCount(); index > 0; --index)
-		{
-			if (Widget* hit = FindTopWidgetAt(widget.GetChildAt(index - 1), point)) { return hit; }
-		}
-		return widget.GetCachedGeometry().IsUnderLocation(point) ? &widget : nullptr;
-	}
-
 	bool Contains(const std::vector<Widget*>& widgets, const Widget* target)
 	{
 		return std::ranges::find(widgets, target) != widgets.end();
@@ -55,6 +44,16 @@ namespace
 		}
 		return false;
 	}
+}
+
+Widget* FindTopWidgetAt(Widget& root, const Vector2& absolutePoint)
+{
+	// 그리기는 자신 다음 자식 앞부터이므로, 위에 그려지는 것부터 보려면 자식을 뒤에서부터 본다.
+	for (std::size_t index = root.GetChildCount(); index > 0; --index)
+	{
+		if (Widget* hit = FindTopWidgetAt(root.GetChildAt(index - 1), absolutePoint)) { return hit; }
+	}
+	return root.GetCachedGeometry().IsUnderLocation(absolutePoint) ? &root : nullptr;
 }
 
 WidgetLayer::WidgetLayer() = default;

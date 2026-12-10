@@ -801,11 +801,11 @@ auto ContentKitTests::Named(World &world, const std::string &name) -> GameObject
   }
 
 auto ContentKitTests::Shown(const char *type, const std::string &field) -> bool {
-    const auto *t = ComponentTypeRegistry::Get().FindByName(type);
+    const auto *t = TypeRegistry<Component>::Get().FindByName(type);
     Check(t != nullptr, type);
     bool shown = false;
-    ComponentTypeRegistry::ForEachField(*t, [&](const ComponentFieldInfo &f) {
-      if ((f.name == field || f.name == field + "View") && f.display.visibility != ComponentFieldVisibility::Hidden)
+    TypeRegistry<Component>::ForEachField(*t, [&](const FieldInfo<Component> &f) {
+      if ((f.name == field || f.name == field + "View") && f.display.visibility != FieldVisibility::Hidden)
         shown = true;
     });
     return shown;
@@ -826,12 +826,12 @@ auto ContentKitTests::CheckInspectorViews() -> void {
     Check(Shown("GroundContentComponent", "groundRise") && Shown("CheckpointContentComponent", "respawnOffset") &&
               Shown("BreakableContentComponent", "soundRadius") && !Shown("BreakableContentComponent", "keyID"),
           "floor, checkpoint and breakable Inspectors show their own fields");
-    const auto *sign = ComponentTypeRegistry::Get().FindByName("ReadableContentComponent");
-    const auto *text = sign ? ComponentTypeRegistry::FindField(*sign, "triggerActionsView") : nullptr;
+    const auto *sign = TypeRegistry<Component>::Get().FindByName("ReadableContentComponent");
+    const auto *text = sign ? TypeRegistry<Component>::FindField(*sign, "triggerActionsView") : nullptr;
     Check(text && text->display.displayName.starts_with("표지판 문구"), "a sign's text field is labelled as sign text");
-    const auto *door = ComponentTypeRegistry::Get().FindByName("DoorContentComponent");
-    const auto *saved = ComponentTypeRegistry::FindField(*door, "requiredKeyID");
-    Check(saved && !saved->isTransient && saved->display.visibility == ComponentFieldVisibility::Hidden,
+    const auto *door = TypeRegistry<Component>::Get().FindByName("DoorContentComponent");
+    const auto *saved = TypeRegistry<Component>::FindField(*door, "requiredKeyID");
+    Check(saved && !saved->isTransient && saved->display.visibility == FieldVisibility::Hidden,
           "door still saves under the same field names");
   }
 

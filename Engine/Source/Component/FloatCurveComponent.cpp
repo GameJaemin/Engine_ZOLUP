@@ -1,6 +1,6 @@
 #include "FloatCurveComponent.h"
 
-#include "ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 #include "Core/Log.h"
 #include "GameObject.h"
 
@@ -51,15 +51,15 @@ void FloatCurveComponent::SetTargetField(std::string value)
 	hasReportedProblem = false;
 }
 
-const ComponentFieldInfo* FloatCurveComponent::FindTargetField(Component*& outTarget)
+const FieldInfo<Component>* FloatCurveComponent::FindTargetField(Component*& outTarget)
 {
 	GameObject* owner = GetGameObject();
 	if (owner == nullptr) { return nullptr; }
 
-	const ComponentTypeInfo* type = ComponentTypeRegistry::Get().FindByName(targetComponent);
+	const TypeInfo<Component>* type = TypeRegistry<Component>::Get().FindByName(targetComponent);
 	if (type == nullptr) { ReportProblem("Target Component에 적은 이름의 컴포넌트 타입이 등록되어 있지 않다."); return nullptr; }
 
-	const ComponentFieldInfo* field = ComponentTypeRegistry::FindField(*type, targetField);
+	const FieldInfo<Component>* field = TypeRegistry<Component>::FindField(*type, targetField);
 	if (field == nullptr || !std::holds_alternative<float>(field->valuePrototype))
 	{
 		ReportProblem("Target Component 타입에 Target Field 이름의 실수 필드가 없다.");
@@ -91,11 +91,11 @@ void FloatCurveComponent::Tick(float deltaTime)
 
 	// 대상 컴포넌트가 플레이 중에 지워질 수 있어 포인터를 보관하지 않고 매번 찾는다.
 	Component* target = nullptr;
-	const ComponentFieldInfo* field = FindTargetField(target);
+	const FieldInfo<Component>* field = FindTargetField(target);
 	if (field == nullptr) { return; }
 
 	// float로 정확히 담기게 대안 타입을 지정한다. 지정하지 않으면 bool이나 int 대안과 변환 후보가 겹칠 수 있다.
-	const ComponentFieldValue value(std::in_place_type<float>, curve.Sample(currentTime));
+	const FieldValue value(std::in_place_type<float>, curve.Sample(currentTime));
 	if (!field->set(*target, value))
 	{
 		ReportProblem("대상 필드가 커브 값을 거부했다. 값의 허용 범위를 확인한다.");

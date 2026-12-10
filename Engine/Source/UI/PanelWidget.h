@@ -21,6 +21,9 @@ public:
 	/** child를 떼어 소유권을 돌려준다. 이 패널의 직계 자식이 아니면 nullptr이다. */
 	std::unique_ptr<Widget> RemoveChild(Widget& child);
 
+	/** 자식을 더 받을 수 있으면 true다. 기본은 제한 없음이며, 자식 하나짜리 패널이 재정의한다. */
+	virtual bool CanAddMoreChildren() const { return true; }
+
 	std::size_t GetSlotCount() const { return slots.size(); }
 
 	/** index는 GetSlotCount()보다 작아야 한다. 추가 순서이며 뒤의 자식이 위에 그려진다. */
@@ -36,9 +39,6 @@ public:
 protected:
 	/** 이 패널을 부모로, newChild를 내용으로 하는 파생 슬롯을 만든다. nullptr를 반환하지 않는다. */
 	virtual std::unique_ptr<PanelSlot> CreateSlot(std::unique_ptr<Widget> newChild) = 0;
-
-	/** 자식을 더 받을 수 있으면 true다. 기본은 제한 없음이며, 자식 하나짜리 패널이 재정의한다. */
-	virtual bool CanAddMoreChildren() const { return true; }
 
 	/** 슬롯 설정으로 자식 자리를 정한다. 파생 패널이 반드시 구현한다. */
 	void ArrangeChildren(const Geometry& allottedGeometry, std::vector<Geometry>& outChildGeometries) const override = 0;

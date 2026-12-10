@@ -69,7 +69,7 @@ private:
 
 bool SetupAuthoredLevelPlayer(GameObject& actor,float height,float radius);
 
-bool RegisterLevelEditorPlayComponent(ComponentTypeRegistry& registry);
+bool RegisterLevelEditorPlayComponent(TypeRegistry<Component>& registry);
 
 Vector3 HtmlToLevelPosition(const World& world,Vector3 p);
 float HtmlToLevelYaw(const World& world,float yaw);

@@ -1,7 +1,7 @@
 #pragma once
 
+#include "Core/Math/Margin.h"
 #include "UI/Alignment.h"
-#include "UI/Margin.h"
 #include "UI/PanelSlot.h"
 
 #include <memory>

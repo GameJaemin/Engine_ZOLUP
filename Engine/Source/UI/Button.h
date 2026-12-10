@@ -22,6 +22,8 @@ public:
 	/** 내용을 붙이고 만든 슬롯을 빌려준다. 이미 내용이 있으면 실패하며, 실패 조건은 AddChild와 같다. */
 	ButtonSlot* AddChildToButton(std::unique_ptr<Widget> newChild);
 
+	bool CanAddMoreChildren() const override { return GetSlotCount() == 0; }
+
 	// 클릭
 public:
 	/**
@@ -67,7 +69,6 @@ public:
 
 protected:
 	std::unique_ptr<PanelSlot> CreateSlot(std::unique_ptr<Widget> newChild) override;
-	bool CanAddMoreChildren() const override { return GetSlotCount() == 0; }
 	Vector2 ComputeDesiredSize(float layoutScale) const override;
 	void ArrangeChildren(const Geometry& allottedGeometry, std::vector<Geometry>& outChildGeometries) const override;
 	void PaintSelf(WidgetDrawList& drawList) const override;

@@ -23,6 +23,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -1600,7 +1601,7 @@ namespace
 
 	/**
 	 * items의 name으로 하위 이름을 만든다(Paths::MakeSubAssetNames). kind는 로그에 쓸 종류 이름(예: "mesh")이다.
-	 * 이름이 있는데 그대로 쓰지 못한 것(겹치거나 '|', '#'가 든 이름)이 있으면 그 개수를 경고로 남긴다.
+	 * 이름이 겹친 항목(첫째 포함)이 있으면 그 개수를 경고로 남긴다.
 	 */
 	template <typename T>
 	std::vector<std::string> MakeDocumentSubAssetNames(const std::filesystem::path& path, std::string_view kind, const std::vector<T>& items)
@@ -1611,16 +1612,22 @@ namespace
 
 		std::vector<std::string> subAssetNames = Paths::MakeSubAssetNames(names);
 
-		// 이런 항목은 순서로 식별되므로, 원본에서 순서가 바뀌면 저장된 참조가 어긋난다.
-		std::size_t changedCount = 0;
-		for (std::size_t i = 0; i < names.size(); ++i)
+		// 겹친 이름은 첫째도 순서로 정해진다. 앞쪽의 같은 이름을 지우거나 옮기면 "이름"과 "이름#2"가 가리키는 항목이 바뀌어 저장된 참조가 어긋난다.
+		// 바꿔 적기는 서로 다른 이름을 다르게 두므로 원래 이름으로 센다. 빈 이름은 세지 않는다.
+		std::unordered_map<std::string_view, std::size_t> nameCounts;
+		for (const std::string& name : names)
 		{
-			if (!names[i].empty() && subAssetNames[i] != names[i]) { ++changedCount; }
+			if (!name.empty()) { ++nameCounts[name]; }
 		}
-		if (changedCount > 0)
+		std::size_t orderedCount = 0;
+		for (const auto& [name, count] : nameCounts)
+		{
+			if (count > 1) { orderedCount += count; }
+		}
+		if (orderedCount > 0)
 		{
 			const std::u8string fileName = path.filename().u8string();
-			Log::Write(LogLevel::Warning, "GLTFLoader", std::format("{}: {} {} names are duplicated or contain '|' or '#'; they are identified by order", std::string(fileName.begin(), fileName.end()), changedCount, kind));
+			Log::Write(LogLevel::Warning, "GLTFLoader", std::format("{}: {} {} names are duplicated; they are identified by order", std::string(fileName.begin(), fileName.end()), orderedCount, kind));
 		}
 
 		return subAssetNames;

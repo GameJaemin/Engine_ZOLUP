@@ -47,12 +47,14 @@ namespace Paths
 	std::optional<std::pair<std::string_view, std::string_view>> SplitSubAssetPath(std::string_view path);
 
 	// 엔진이 만든 하위 이름에 쓰는 글자다. "#3"은 이름 없는 3번, "Arm#2"는 Arm이라는 이름의 둘째다.
+	// 파일 안 이름에서 온 부분에는 이 글자가 나오지 않는다(MakeSubAssetNames가 바꿔 적는다).
 	inline constexpr char SubAssetNumberMarker = '#';
 
 	/**
 	 * 파일 안 에셋들의 이름을 받아 같은 순서로 하위 이름을 만든다. 메시끼리, 재질끼리처럼 같은 종류의 이름만 넘긴다.
-	 * 이름이 처음 나오면 이름 그대로, 다시 나오면 "이름#순서"(2부터)다.
-	 * 비었거나 '|' 또는 '#'가 든 이름은 쓰지 않고 "#번호"(names 안의 위치, 0부터)로 만든다. 대소문자가 다르면 다른 이름이다.
+	 * 이름 안의 '%', '|', '#'는 "%25", "%7C", "%23"으로 바꿔 적는다. 서로 다른 이름은 바꾼 뒤에도 다르다.
+	 * 바꾼 이름이 처음 나오면 그대로, 다시 나오면 "이름#순서"(2부터)다. 빈 이름은 "#번호"(names 안의 위치, 0부터)다. 대소문자가 다르면 다른 이름이다.
+	 * 빈 이름과 겹친 이름은 첫째를 포함해 파일 안 순서에 따라 정해진다(첫째 Arm을 지우면 둘째가 "Arm"을 받는다). 겹치지 않는 이름은 순서가 바뀌어도 같다.
 	 */
 	std::vector<std::string> MakeSubAssetNames(const std::vector<std::string>& names);
 

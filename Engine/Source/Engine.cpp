@@ -10,6 +10,7 @@
 #include "Renderer/SceneRenderRequest.h"
 #include "Renderer/TextureRenderTarget2D.h"
 #include "Renderer/ViewportRect.h"
+#include "UI/EngineWidgetTypes.h"
 #include "UI/UIScale.h"
 #include "Viewport.h"
 #include "World.h"
@@ -29,10 +30,6 @@
 
 namespace
 {
-	// 게임 UI를 설계한 기준 해상도(픽셀)다. 게임과 에디터가 같은 값을 쓰도록 엔진 한 곳에만 둔다.
-	// 게임마다 바꿔야 하면 프로젝트 설정 파일에서 읽도록 옮긴다.
-	constexpr Vector2 UIDesignSize{ 1920.0f, 1080.0f };
-
 	// 후처리 슬롯 0에 ACES 톤매핑을 설정한다. saturation은 0이면 흑백, 1이면 기본 채도다.
 	void ConfigureTonemap(std::uint8_t layer, float saturation)
 	{
@@ -299,6 +296,12 @@ bool Engine::Initialize(bool enableGui)
 	if (registerGameComponentTypes != nullptr && !registerGameComponentTypes(componentTypeRegistry))
 	{
 		Log::Write(LogLevel::Error, "Engine", "Game component type registration failed");
+		return false;
+	}
+
+	if (!RegisterEngineWidgetTypes(widgetTypeRegistry, panelSlotTypeRegistry))
+	{
+		Log::Write(LogLevel::Error, "Engine", "Widget type registration failed");
 		return false;
 	}
 

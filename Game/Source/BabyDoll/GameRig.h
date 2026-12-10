@@ -1,5 +1,5 @@
 #pragma once
-#include "Component/ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 #include "Component/Component.h"
 #include "GameObject.h"
 #include "World.h"
@@ -79,7 +79,7 @@ T* Ensure(GameObject& object, bool& created)
 	return static_cast<T*>(object.AddComponent(std::make_unique<T>()));
 }
 
-inline bool Register(ComponentTypeRegistry& registry)
+inline bool Register(TypeRegistry<Component>& registry)
 {
 	return registry.Register<GameRigComponent, Component>("GameRigComponent",
 			   {.description = "맵에 배치된 액터의 루트 · role로 게임 코드가 찾는다 (player, camera, stitch ...)"}) &&

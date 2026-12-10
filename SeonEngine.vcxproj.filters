@@ -29,6 +29,9 @@
     <Filter Include="Engine\Source\Audio">
       <UniqueIdentifier>{394fff9f-8d7b-48cf-99d5-0345fbefc288}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Engine\Source\Reflection">
+      <UniqueIdentifier>{39456d4d-2e1b-4af2-b5ce-16b37df57fdd}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Engine\Source\UI">
       <UniqueIdentifier>{7c2e5b14-3f8a-4d61-9b0e-5a1d2c8e4f73}</UniqueIdentifier>
     </Filter>
@@ -97,7 +100,13 @@
     <ClCompile Include="Editor\Source\EditorAssetPicker.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
+    <ClCompile Include="Editor\Source\FieldEditor.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
     <ClCompile Include="Editor\Source\UnsavedChangesDialog.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Editor\Source\WidgetPreviewViewport.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
     <ClCompile Include="Editor\Source\EditorUndoHistory.cpp">
@@ -125,6 +134,9 @@
       <Filter>Editor\Source</Filter>
     </ClCompile>
     <ClCompile Include="Editor\Source\LightVisualizer.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Editor\Source\CameraVisualizer.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
     <ClCompile Include="Editor\Source\GizmoDrawing.cpp">
@@ -158,6 +170,9 @@
       <Filter>Editor\Source\Panels</Filter>
     </ClCompile>
     <ClCompile Include="Editor\Source\Panels\StatsPanel.cpp">
+      <Filter>Editor\Source\Panels</Filter>
+    </ClCompile>
+    <ClCompile Include="Editor\Source\Panels\WidgetDesignerPanel.cpp">
       <Filter>Editor\Source\Panels</Filter>
     </ClCompile>
     <ClCompile Include="Editor\Source\Panels\ViewportPanel.cpp">
@@ -233,6 +248,15 @@
       <Filter>Engine\Source\UI</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\UI\Button.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\UI\EngineWidgetTypes.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\UI\WidgetTree.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\UI\WidgetTreeFile.cpp">
       <Filter>Engine\Source\UI</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\UI\ButtonSlot.cpp">
@@ -421,8 +445,14 @@
     <ClCompile Include="Engine\Source\Core\Math\FloatCurve.cpp">
       <Filter>Engine\Source\Core\Math</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Source\Component\ComponentTypeRegistry.cpp">
+    <ClCompile Include="Engine\Source\Component\ComponentReference.cpp">
       <Filter>Engine\Source\Component</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Reflection\FieldValue.cpp">
+      <Filter>Engine\Source\Reflection</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Reflection\TypeRegistry.cpp">
+      <Filter>Engine\Source\Reflection</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Component\EngineComponentTypes.cpp">
       <Filter>Engine\Source\Component</Filter>
@@ -519,7 +549,16 @@
     <ClInclude Include="Editor\Source\EditorAssetPicker.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
+    <ClInclude Include="Editor\Source\EditorPrefabApply.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\FieldEditor.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
     <ClInclude Include="Editor\Source\UnsavedChangesDialog.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\WidgetPreviewViewport.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\EditorUndoHistory.h">
@@ -547,6 +586,9 @@
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\LightVisualizer.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\CameraVisualizer.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\GizmoDrawing.h">
@@ -580,6 +622,9 @@
       <Filter>Editor\Source\Panels</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\Panels\StatsPanel.h">
+      <Filter>Editor\Source\Panels</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\Panels\WidgetDesignerPanel.h">
       <Filter>Editor\Source\Panels</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\Panels\ViewportPanel.h">
@@ -645,6 +690,15 @@
     <ClInclude Include="Engine\Source\UI\Button.h">
       <Filter>Engine\Source\UI</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\UI\EngineWidgetTypes.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\UI\WidgetTree.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\UI\WidgetTreeFile.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\UI\ButtonSlot.h">
       <Filter>Engine\Source\UI</Filter>
     </ClInclude>
@@ -654,8 +708,8 @@
     <ClInclude Include="Engine\Source\UI\Geometry.h">
       <Filter>Engine\Source\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Source\UI\Margin.h">
-      <Filter>Engine\Source\UI</Filter>
+    <ClInclude Include="Engine\Source\Core\Math\Margin.h">
+      <Filter>Engine\Source\Core\Math</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\UI\PanelSlot.h">
       <Filter>Engine\Source\UI</Filter>
@@ -933,8 +987,14 @@
     <ClInclude Include="Engine\Source\Texture\ORMImageBuilder.h">
       <Filter>Engine\Source\Texture</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Source\Component\ComponentTypeRegistry.h">
+    <ClInclude Include="Engine\Source\Component\ComponentReference.h">
       <Filter>Engine\Source\Component</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Reflection\FieldValue.h">
+      <Filter>Engine\Source\Reflection</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Reflection\TypeRegistry.h">
+      <Filter>Engine\Source\Reflection</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Component\EngineComponentTypes.h">
       <Filter>Engine\Source\Component</Filter>

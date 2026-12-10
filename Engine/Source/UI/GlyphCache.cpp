@@ -169,7 +169,8 @@ const GlyphEntry* GlyphCache::FindOrAddGlyph(const std::shared_ptr<const Font>& 
 
 GlyphCache::FaceEntry* GlyphCache::PrepareFace(const std::shared_ptr<const Font>& font, std::uint32_t pixelSize)
 {
-	if (library == nullptr || font == nullptr || pixelSize == 0) { return nullptr; }
+	// Missing 폰트는 바이트가 비어 FreeType이 열지 못한다. 없는 파일이라는 경고는 Missing을 만들 때 이미 남았다.
+	if (library == nullptr || !IsAssetUsable(font.get()) || pixelSize == 0) { return nullptr; }
 
 	auto found = faces.find(font.get());
 	if (found == faces.end())

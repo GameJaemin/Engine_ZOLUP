@@ -11,6 +11,7 @@
 #include "Panels/InspectorPanel.h"
 #include "Panels/StatsPanel.h"
 #include "Panels/ViewportPanel.h"
+#include "Panels/WidgetDesignerPanel.h"
 #include "Renderer/SceneRenderRequest.h"
 #include "UnsavedChangesDialog.h"
 
@@ -18,6 +19,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <vector>
 
 class Engine;
 class GameObject;
@@ -35,22 +37,39 @@ public:
 	void OnShutdown() noexcept override;
 
 private:
-	// 저장 확인 창의 답을 기다리는 작업의 종류다.
-	enum class PendingActionType : unsigned char { OpenLevel, Exit };
+	// 저장 확인을 거쳐 실행하는 작업의 종류다.
+	enum class PendingActionType : unsigned char { OpenLevel, Exit, OpenWidget, CloseWidget };
+
+	// 저장 여부를 물을 대상이다.
+	enum class SaveTarget : unsigned char { Level, Widget };
 
 	struct PendingAction
 	{
 		PendingActionType type;
-		// 열려던 맵의 콘텐츠 기준 경로다. OpenLevel일 때만 쓴다.
-		std::string levelPath;
+		// OpenLevel이면 맵, OpenWidget이면 UI 파일의 콘텐츠 기준 경로다. 다른 종류는 비어 있다.
+		std::string path;
+		// 아직 묻지 않은 대상이다. 앞에서부터 묻고, 비면 작업을 실행한다.
+		std::vector<SaveTarget> remainingTargets;
 	};
 
 	void ProcessLevelOpenRequest();
 
-	/** action을 보류하고 저장 확인 창을 연다. 답은 ProcessUnsavedChangesChoice가 처리한다. */
-	void AskToSaveBefore(PendingAction action);
+	/** 콘텐츠 브라우저에서 더블클릭한 UI 파일을 위젯 디자이너로 연다. 바뀐 내용이 있으면 먼저 묻는다. */
+	void ProcessWidgetOpenRequest();
 
-	/** 저장 확인 창의 답을 꺼내 보류한 작업을 이어 가거나 취소한다. */
+	/** 위젯 디자이너의 저장 버튼이나 Ctrl+S가 남긴 요청으로 UI 파일을 저장한다. */
+	void ProcessWidgetSaveRequest();
+
+	/** 바뀐 내용이 있는 위젯 디자이너의 X 버튼 요청에 저장 여부를 물은 뒤 닫는다. */
+	void ProcessWidgetCloseRequest();
+
+	/** type에 필요한 대상 중 바뀐 것만 골라 차례로 저장 여부를 묻는다. 물을 것이 없으면 바로 실행한다. 기다리던 작업은 버린다. */
+	void StartAction(PendingActionType type, std::string path = {});
+
+	/** pendingAction의 첫 대상을 확인 창으로 묻는다. 답은 ProcessUnsavedChangesChoice가 처리한다. */
+	void AskNextTarget();
+
+	/** 저장 확인 창의 답을 꺼내 다음 대상을 묻거나, 보류한 작업을 실행하거나 취소한다. */
 	void ProcessUnsavedChangesChoice();
 
 	/** 저장 확인이 끝난 action을 실행한다. */
@@ -58,6 +77,9 @@ private:
 
 	/** Hierarchy의 Prefab 만들기 요청을 세션에 전달하고, 성공하면 콘텐츠 브라우저를 새로고침한다. */
 	void ProcessCreatePrefabRequest();
+
+	/** Hierarchy나 Inspector의 프리팹에 적용 요청을 세션에 전달하고, 성공하면 Inspector의 컴포넌트 복사본을 비운다. 결과는 로그로 알린다. */
+	void ProcessApplyPrefabRequest();
 
 	/** 콘텐츠 브라우저의 Reimport 요청을 세션에 전달하고, 성공하면 Inspector의 컴포넌트 복사본을 비운다. 결과는 로그로 알린다. */
 	void ProcessReimportRequest();
@@ -140,6 +162,8 @@ private:
 	StatsPanel statsPanel;
 	// "창" 메뉴와 창의 X 버튼이 바꾼다. 저장하지 않아 에디터를 켜면 닫혀 있다.
 	bool isStatsOpen = false;
+	// 미리보기 칸과 뷰포트는 엔진이 소유하고 이 패널이 빌려 쓴다.
+	WidgetDesignerPanel widgetDesignerPanel;
 	// 모든 뷰포트 창이 함께 쓰는 기즈모 모드와 스냅 설정이다.
 	ViewportGizmoSettings gizmoSettings;
 

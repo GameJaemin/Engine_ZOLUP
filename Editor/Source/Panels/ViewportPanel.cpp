@@ -565,6 +565,14 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, Viewpor
 	// 모드 전환만 조작 중에 막는다. 각 모드 옆의 스냅 설정은 항상 바꿀 수 있다.
 	const float modeGroupSpacing = ImGui::GetFontSize();
 	ImGui::BeginDisabled(isGizmoModeLocked);
+	if (ImGui::RadioButton("Select", gizmoSettings.mode == ViewportGizmoMode::Select))
+	{
+		gizmoSettings.mode = ViewportGizmoMode::Select;
+	}
+	ImGui::EndDisabled();
+
+	ImGui::SameLine(0.0f, modeGroupSpacing);
+	ImGui::BeginDisabled(isGizmoModeLocked);
 	if (ImGui::RadioButton("Move", gizmoSettings.mode == ViewportGizmoMode::Move))
 	{
 		gizmoSettings.mode = ViewportGizmoMode::Move;
@@ -701,7 +709,7 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, Viewpor
 				{
 					ComponentVisualizerRegistry::Get().DrawLines(*world, selection, visibility, viewport.GetCameraViewInfo(), imageMin, imageMax, showFlags.hiddenVisualizers);
 				}
-				if (showFlags.transformGizmo && showsEditorOverlay) { gizmoResult = DrawTransformGizmo(selection, viewport, index, gizmoMode, snapStep, scaleDragStarts, imageMin, imageMax); }
+				if (showFlags.transformGizmo && showsEditorOverlay && gizmoMode != ViewportGizmoMode::Select) { gizmoResult = DrawTransformGizmo(selection, viewport, index, gizmoMode, snapStep, scaleDragStarts, imageMin, imageMax); }
 				didModifyWorld = gizmoResult.didChangeTransform;
 				const bool gizmoClaimsClick = ImGuizmo::IsUsingAny() || (gizmoResult.wasDrawn && ImGuizmo::IsOver());
 				const bool canPick = showsEditorOverlay && !isGizmoModeLocked && !gizmoClaimsClick && !hasDragPayload;

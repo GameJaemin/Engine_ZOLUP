@@ -1,5 +1,5 @@
 #pragma once
-#include "Component/ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 #include "GameObject.h"
 #include "PrototypeTypes.h"
 #include <cmath>
@@ -44,7 +44,7 @@ public:
 };
 
 namespace ThirdPersonCameraAuthoring {
-inline bool Register(ComponentTypeRegistry &r) {
+inline bool Register(TypeRegistry<Component> &r) {
   using C = ThirdPersonCameraComponent;
   bool ok = r.Register<C, Component>(
       "ThirdPersonCameraComponent",

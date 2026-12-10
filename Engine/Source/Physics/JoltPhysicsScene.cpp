@@ -172,6 +172,12 @@ struct HitEvent
 
 namespace
 {
+	/** 바디의 사용자 데이터에 넣어 둔 콜라이더 주소를 꺼낸다. 0이면 nullptr다. */
+	ColliderComponent* ToCollider(JPH::uint64 userData)
+	{
+		return reinterpret_cast<ColliderComponent*>(userData);
+	}
+
 	/** 한 갱신 안의 같은 쌍은 다가오는 속도가 큰 기록 하나만 남긴다. 스텝 여러 번과 Kinematic 바디의 두 기록 경로가 같은 쌍을 다시 보낼 수 있다. */
 	void AddHitEvent(std::vector<HitEvent>& hits, const HitEvent& hit)
 	{
@@ -198,8 +204,6 @@ struct KinematicRegistration
 	PhysicsBodyID bodyID;
 	// Kinematic 바디의 구현이다. PhysicsSystem의 주소를 갖는다.
 	JPH::Ref<JPH::CharacterVirtual> virtualBody;
-	// 비소유. BodyRegistration::collider와 같은 수명 계약이다.
-	ColliderComponent* collider = nullptr;
 };
 
 /** Kinematic 바디가 옮겨지는 중에 만난 바디를 두 콜라이더의 응답으로 걸러 Block 쌍에만 막히게 한다. 이동은 호출 스레드에서만 일어난다. */
@@ -227,9 +231,7 @@ public:
 		RecordHit(character, bodyID2, position, normal);
 	}
 
-	// 비소유. 씬 상태의 등록 목록, Hit 기록 목록과 잠그지 않는 바디 인터페이스이며 씬 상태가 생성할 때 채운다.
-	const std::vector<BodyRegistration>* bodies = nullptr;
-	const std::vector<KinematicRegistration>* kinematicBodies = nullptr;
+	// 비소유. 씬 상태의 Hit 기록 목록과 잠그지 않는 바디 인터페이스이며 씬 상태가 생성할 때 채운다.
 	std::vector<HitEvent>* hits = nullptr;
 	// 이동은 물리 스텝 밖의 호출 스레드에서 일어나고 콜백 시점에 Jolt가 바디를 잠그고 있지 않아 잠금 없이 읽는다.
 	const JPH::BodyInterface* bodyInterface = nullptr;
@@ -269,21 +271,16 @@ private:
 		});
 	}
 
-	const ColliderComponent* FindKinematicCollider(const JPH::CharacterVirtual* character) const
+	static const ColliderComponent* FindKinematicCollider(const JPH::CharacterVirtual* character)
 	{
-		if (kinematicBodies == nullptr) { return nullptr; }
-		const auto registration = std::ranges::find_if(*kinematicBodies, [character](const KinematicRegistration& kinematic)
-		{
-			return kinematic.virtualBody.GetPtr() == character;
-		});
-		return registration != kinematicBodies->end() ? registration->collider : nullptr;
+		return ToCollider(character->GetUserData());
 	}
 
 	const ColliderComponent* FindCollider(const JPH::BodyID& joltBodyID) const
 	{
-		if (bodies == nullptr) { return nullptr; }
-		const auto registration = std::ranges::find(*bodies, joltBodyID, &BodyRegistration::joltBodyID);
-		return registration != bodies->end() ? registration->collider : nullptr;
+		if (bodyInterface == nullptr) { return nullptr; }
+		// 제거된 바디는 0을 돌려주므로 nullptr이 된다.
+		return ToCollider(bodyInterface->GetUserData(joltBodyID));
 	}
 };
 
@@ -331,16 +328,14 @@ public:
 	std::vector<ContactEvent> events;
 	// 물리 갱신 동안 쌓은 막는 접촉이다. 같은 쌍은 하나만 두며 DispatchHits가 비운다.
 	std::vector<HitEvent> hits;
-	// 비소유. 씬 상태의 바디 등록 목록이며 씬 상태가 생성할 때 채운다. 스텝 중에는 바뀌지 않는다.
-	const std::vector<BodyRegistration>* bodies = nullptr;
 
 private:
 	/** 어느 쪽이든 Hit 함수가 있으면 막는 접촉을 기록한다. 한 갱신 안의 같은 쌍은 다가오는 속도가 큰 기록 하나만 남긴다. */
 	void RecordHit(const JPH::Body& body1, const JPH::Body& body2, const JPH::ContactManifold& manifold)
 	{
 		// Kinematic 바디의 내부 바디와 동적 바디의 접촉도 기록한다. 같은 쌍을 이동 중 접촉으로도 기록하면 AddHitEvent가 합친다.
-		const ColliderComponent* collider1 = FindCollider(body1.GetID());
-		const ColliderComponent* collider2 = FindCollider(body2.GetID());
+		const ColliderComponent* collider1 = ToCollider(body1.GetUserData());
+		const ColliderComponent* collider2 = ToCollider(body2.GetUserData());
 		if (collider1 == nullptr || collider2 == nullptr) { return; }
 		if (!collider1->HasHitCallbacks() && !collider2->HasHitCallbacks()) { return; }
 		if (manifold.mRelativeContactPointsOn1.empty()) { return; }
@@ -378,17 +373,10 @@ private:
 	/** 두 바디를 등록한 콜라이더의 쌍 응답이다. 콜라이더를 찾지 못하면 Jolt 기본 동작인 Block이다. */
 	CollisionResponse GetResponse(const JPH::Body& body1, const JPH::Body& body2) const
 	{
-		const ColliderComponent* collider1 = FindCollider(body1.GetID());
-		const ColliderComponent* collider2 = FindCollider(body2.GetID());
+		const ColliderComponent* collider1 = ToCollider(body1.GetUserData());
+		const ColliderComponent* collider2 = ToCollider(body2.GetUserData());
 		if (collider1 == nullptr || collider2 == nullptr) { return CollisionResponse::Block; }
 		return GetPairResponse(*collider1, *collider2);
-	}
-
-	const ColliderComponent* FindCollider(const JPH::BodyID& joltBodyID) const
-	{
-		if (bodies == nullptr) { return nullptr; }
-		const auto registration = std::ranges::find(*bodies, joltBodyID, &BodyRegistration::joltBodyID);
-		return registration != bodies->end() ? registration->collider : nullptr;
 	}
 };
 
@@ -403,11 +391,11 @@ struct OverlapPair
 	bool notified = false;
 };
 
-/** 스텝 뒤에 양쪽 콜라이더에 보낼 겹침 알림 하나다. */
+/** 스텝 뒤에 양쪽 콜라이더에 보낼 겹침 알림 하나다. 앞선 알림 함수가 콜라이더를 지울 수 있어 포인터 대신 바디 ID를 둔다. */
 struct OverlapNotification
 {
-	ColliderComponent* collider1 = nullptr;
-	ColliderComponent* collider2 = nullptr;
+	JPH::BodyID body1;
+	JPH::BodyID body2;
 	// true면 겹침 시작, false면 겹침 끝이다.
 	bool begin = false;
 };
@@ -439,17 +427,15 @@ struct JoltPhysicsSceneState
 
 	JoltPhysicsSceneState()
 	{
-		constexpr JPH::uint MaxBodies = 64;
+		// 맵 하나의 콜라이더 수에 여유를 둔 값이다. 임시 World도 Init마다 이 크기를 미리 할당하므로 Jolt 권장값보다 작게 둔다.
+		constexpr JPH::uint MaxBodies = 4096;
 		constexpr JPH::uint AutoBodyMutexCount = 0;
-		constexpr JPH::uint MaxBodyPairs = 256;
-		constexpr JPH::uint MaxContactConstraints = 64;
+		constexpr JPH::uint MaxBodyPairs = 4096;
+		constexpr JPH::uint MaxContactConstraints = 4096;
 		// Jolt 바디 생성 이후 등록 목록에 추가할 때 재할당하지 않도록 공간을 확보한다.
 		bodies.reserve(MaxBodies);
 		physicsSystem.Init(MaxBodies, AutoBodyMutexCount, MaxBodyPairs, MaxContactConstraints, broadPhaseLayerMapping, objectVsBroadPhaseLayerFilter, objectLayerPairFilter);
-		contactListener.bodies = &bodies;
 		physicsSystem.SetContactListener(&contactListener);
-		kinematicContactListener.bodies = &bodies;
-		kinematicContactListener.kinematicBodies = &kinematicBodies;
 		kinematicContactListener.hits = &contactListener.hits;
 		kinematicContactListener.bodyInterface = &physicsSystem.GetBodyInterfaceNoLock();
 	}
@@ -460,8 +446,7 @@ namespace
 	/** Jolt 바디 ID로 그 바디를 등록한 콜라이더를 찾는다. 이미 제거된 바디면 nullptr다. */
 	ColliderComponent* FindCollider(const JoltPhysicsSceneState& state, const JPH::BodyID& joltBodyID)
 	{
-		const auto registration = std::ranges::find(state.bodies, joltBodyID, &BodyRegistration::joltBodyID);
-		return registration != state.bodies.end() ? registration->collider : nullptr;
+		return ToCollider(state.physicsSystem.GetBodyInterface().GetUserData(joltBodyID));
 	}
 
 	/** 질의가 만난 바디를 콜라이더의 응답으로 걸러 channel에 대한 응답이 minResponse 이상인 것만 맞게 한다. */
@@ -490,6 +475,24 @@ namespace
 		const GameObject* ignoredGameObject = nullptr;
 	};
 
+	/** 받는 쪽과 상대 콜라이더를 부르기 직전에 다시 찾아, 앞선 알림 함수가 바디를 지웠으면 건너뛴다. */
+	void NotifyOverlapSide(const JoltPhysicsSceneState& state, const JPH::BodyID& receiverBody, const JPH::BodyID& otherBody, bool begin)
+	{
+		ColliderComponent* receiver = FindCollider(state, receiverBody);
+		ColliderComponent* other = FindCollider(state, otherBody);
+		if (receiver == nullptr || other == nullptr) { return; }
+
+		GameObject* otherOwner = other->GetGameObject();
+		if (otherOwner == nullptr) { return; }
+
+		if (begin)
+		{
+			receiver->NotifyBeginOverlap(OverlapInfo{ *otherOwner });
+			return;
+		}
+		receiver->NotifyEndOverlap(OverlapInfo{ *otherOwner });
+	}
+
 	/** 스텝 중 기록한 접촉을 일어난 순서대로 읽어 겹침의 시작과 끝을 양쪽 콜라이더에 알린다. */
 	void DispatchOverlaps(JoltPhysicsSceneState& state)
 	{
@@ -517,7 +520,7 @@ namespace
 				if (collider1 == nullptr || collider2 == nullptr || !ShouldNotifyOverlap(*collider1, *collider2)) { continue; }
 
 				pair->notified = true;
-				notifications.push_back(OverlapNotification{ collider1, collider2, true });
+				notifications.push_back(OverlapNotification{ event.body1, event.body2, true });
 				continue;
 			}
 
@@ -529,31 +532,15 @@ namespace
 			state.overlaps.pop_back();
 			if (!notified) { continue; }
 
-			// 바디가 이미 제거된 쌍은 콜라이더를 찾을 수 없어 여기서 알리지 않는다.
-			ColliderComponent* collider1 = FindCollider(state, event.body1);
-			ColliderComponent* collider2 = FindCollider(state, event.body2);
-			if (collider1 == nullptr || collider2 == nullptr) { continue; }
-
-			notifications.push_back(OverlapNotification{ collider1, collider2, false });
+			// 바디가 이미 제거된 쌍은 보낼 때 콜라이더를 찾을 수 없어 알리지 않는다.
+			notifications.push_back(OverlapNotification{ event.body1, event.body2, false });
 		}
 		state.contactListener.events.clear();
 
 		for (const OverlapNotification& notification : notifications)
 		{
-			GameObject* owner1 = notification.collider1->GetGameObject();
-			GameObject* owner2 = notification.collider2->GetGameObject();
-			if (owner1 == nullptr || owner2 == nullptr) { continue; }
-
-			if (notification.begin)
-			{
-				notification.collider1->NotifyBeginOverlap(OverlapInfo{ *owner2 });
-				notification.collider2->NotifyBeginOverlap(OverlapInfo{ *owner1 });
-			}
-			else
-			{
-				notification.collider1->NotifyEndOverlap(OverlapInfo{ *owner2 });
-				notification.collider2->NotifyEndOverlap(OverlapInfo{ *owner1 });
-			}
+			NotifyOverlapSide(state, notification.body1, notification.body2, notification.begin);
+			NotifyOverlapSide(state, notification.body2, notification.body1, notification.begin);
 		}
 	}
 
@@ -712,14 +699,14 @@ std::optional<PhysicsBodyID> JoltPhysicsScene::AddBody(const PhysicsBodySettings
 		virtualSettings->mInnerBodyShape = shape;
 		virtualSettings->mInnerBodyLayer = JoltObjectLayers::Kinematic;
 		const JPH::Ref<JPH::CharacterVirtual> virtualBody = new JPH::CharacterVirtual(
-			virtualSettings, JPH::RVec3(position.x, position.y, position.z), *rotation, 0, &state->physicsSystem);
+			virtualSettings, JPH::RVec3(position.x, position.y, position.z), *rotation, reinterpret_cast<JPH::uint64>(collider), &state->physicsSystem);
 		const JPH::BodyID innerBodyID = virtualBody->GetInnerBodyID();
 		if (innerBodyID.IsInvalid()) { return std::nullopt; }
 		virtualBody->SetListener(&state->kinematicContactListener);
 
-		// 내부 바디도 일반 등록 목록에 넣어 기존 접촉 리스너와 겹침 처리가 콜라이더를 찾게 한다.
+		// 내부 바디도 일반 등록 목록에 넣어 제거와 겹침 정리가 다른 바디와 같은 경로를 쓰게 한다.
 		const PhysicsBodyID bodyID{ state->nextBodyID };
-		state->kinematicBodies.push_back(KinematicRegistration{ bodyID, virtualBody, collider });
+		state->kinematicBodies.push_back(KinematicRegistration{ bodyID, virtualBody });
 		state->bodies.push_back(BodyRegistration{ bodyID, innerBodyID, PhysicsBodyKind::Kinematic, collider });
 		++state->nextBodyID;
 		return bodyID;
@@ -751,6 +738,8 @@ std::optional<PhysicsBodyID> JoltPhysicsScene::AddBody(const PhysicsBodySettings
 	if (!creationSettings.has_value()) { return std::nullopt; }
 	// 센서는 접촉 콜백은 받지만 상대를 밀어내지 않는다.
 	creationSettings->mIsSensor = kind == PhysicsBodyKind::Sensor;
+	// 접촉과 질의 결과의 바디에서 콜라이더를 바로 찾도록 주소를 넣는다.
+	creationSettings->mUserData = reinterpret_cast<JPH::uint64>(collider);
 
 	JPH::BodyInterface& bodyInterface = state->physicsSystem.GetBodyInterface();
 	const JPH::BodyID joltBodyID = bodyInterface.CreateAndAddBody(*creationSettings, activation);

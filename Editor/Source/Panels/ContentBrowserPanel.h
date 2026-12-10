@@ -20,6 +20,7 @@ enum class ContentBrowserEntryType
 	Model,
 	Prefab,
 	Map,
+	Widget,
 	Image,
 	Binary,
 	File
@@ -31,7 +32,8 @@ enum class ContentBrowserCreateKind
 	Folder,
 	Map,
 	Material,
-	ParticleEffect
+	ParticleEffect,
+	Widget
 };
 
 struct ContentBrowserEntry
@@ -116,6 +118,9 @@ public:
 
 	/** 저장소 기준 UTF-8 상대 경로를 반환하고 요청을 비운다. 요청이 없으면 std::nullopt다. */
 	std::optional<std::string> TakeLevelOpenRequest();
+
+	/** 더블클릭한 UI 파일의 저장소 기준 UTF-8 상대 경로를 반환하고 요청을 비운다. 요청이 없으면 std::nullopt다. */
+	std::optional<std::string> TakeWidgetOpenRequest();
 
 	/** 놓은 요청을 반환하고 비운다. 요청이 없으면 std::nullopt다. */
 	std::optional<ContentBrowserPrefabDrop> TakePrefabDropRequest();
@@ -298,7 +303,7 @@ private:
 	std::error_code DrawCreatePopup();
 
 	/**
-	 * 현재 폴더에 kind의 새 항목을 만든다. 맵은 name에 .json을 붙여 빈 Level 파일로, 재질은 .material.json을 붙여 값이 없는 재질 파일로, 파티클 효과는 .particle.json을 붙여 기본값 파일로 쓴다.
+	 * 현재 폴더에 kind의 새 항목을 만든다. 맵은 name에 .json을 붙여 빈 Level 파일로, 재질은 .material.json을 붙여 값이 없는 재질 파일로, 파티클 효과는 .particle.json을 붙여 기본값 파일로, 위젯은 .widget.json을 붙여 루트가 빈 CanvasPanel인 UI 파일로 쓴다.
 	 * outError는 오류가 없는 상태로 전달한다. 이름이 잘못됐거나 같은 이름이 있으면 아무것도 만들지 않고 실패한다.
 	 * 항목을 만들면 true를 반환한다. 이어서 현재 폴더를 새로고침하고 폴더가 아니면 새 파일을 선택하며, 이 둘의 실패는 로그만 남긴다.
 	 */
@@ -479,6 +484,9 @@ private:
 
 	// 맵 열기 요청이 있으면 저장소 기준 UTF-8 상대 경로를 보관한다.
 	std::optional<std::string> requestedLevelPath;
+
+	// UI 파일 열기 요청이 있으면 저장소 기준 UTF-8 상대 경로를 보관한다.
+	std::optional<std::string> requestedWidgetPath;
 
 	// Hierarchy 객체를 놓은 요청이 있으면 보관한다. EditorApplication이 다음 프레임에 꺼낸다.
 	std::optional<ContentBrowserPrefabDrop> prefabDropRequest;

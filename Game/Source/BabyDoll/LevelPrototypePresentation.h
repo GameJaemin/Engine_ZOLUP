@@ -1,6 +1,6 @@
 #pragma once
 #include "VoxelDollComponent.h"
-#include "Component/ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 #include "GameObject.h"
 #include "Component/CameraComponent.h"
 #include "Component/TransformComponent.h"
@@ -27,7 +27,7 @@ inline VoxelDollComponent* FindLevelDoll(GameObject& actor)
  for(auto* child:actor.GetChildren())if(auto* doll=FindLevelDoll(*child))return doll;
  return nullptr;
 }
-inline bool RegisterLevelPrototypePresentation(ComponentTypeRegistry& registry)
+inline bool RegisterLevelPrototypePresentation(TypeRegistry<Component>& registry)
 {
  if(!registry.Register<VoxelDollComponent,Component>("VoxelDollComponent"))return false;
  return registry.AddField<VoxelDollComponent>("body",&VoxelDollComponent::GetBody,&VoxelDollComponent::SetBody)

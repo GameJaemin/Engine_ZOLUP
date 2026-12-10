@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Component/ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 #include "Component/TransformComponent.h"
 #include "GameObject.h"
 #include "World.h"
@@ -86,7 +86,7 @@ inline void ReadLevelWalkBody(const GameObject& actor,PrototypeConfig& config,fl
  }
 }
 
-inline bool RegisterLevelCollisionComponents(ComponentTypeRegistry& registry)
+inline bool RegisterLevelCollisionComponents(TypeRegistry<Component>& registry)
 {
  if(!registry.Register<LevelCollisionBoxComponent,Component>("LevelCollisionBoxComponent"))return false;
  if(!registry.AddField<LevelCollisionBoxComponent>("localCenter",&LevelCollisionBoxComponent::GetLocalCenter,&LevelCollisionBoxComponent::SetLocalCenter,{.displayName="Collision center (cm)"}))return false;

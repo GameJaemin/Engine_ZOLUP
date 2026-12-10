@@ -107,14 +107,14 @@ inline Names Profile(std::string_view type) {
   return {};
 }
 
-inline bool Shows(const ComponentTypeInfo &type, std::string_view field) {
+inline bool Shows(const TypeInfo<Component> &type, std::string_view field) {
   if (type.name == "PrototypePlacementComponent")
     return true; // older maps: every field
   const auto own = Profile(type.name);
   return std::find(own.begin(), own.end(), field) != own.end();
 }
 // Inspector label of an editable view: the saved field's label.
-inline ComponentFieldDisplay ViewDisplay(std::string_view field, ComponentFieldDisplay display) {
+inline FieldDisplay ViewDisplay(std::string_view field, FieldDisplay display) {
   if (display.displayName.empty())
     for (char c : field) {
       if (display.displayName.empty())
@@ -127,8 +127,8 @@ inline ComponentFieldDisplay ViewDisplay(std::string_view field, ComponentFieldD
 }
 
 template <class T, class Value>
-bool ExposeOn(ComponentTypeRegistry &r, std::string_view field, const Detail::Getter<Value> &get, const Detail::Setter<Value> &set,
-              const ComponentFieldDisplay &display, bool transient) {
+bool ExposeOn(TypeRegistry<Component> &r, std::string_view field, const Detail::Getter<Value> &get, const Detail::Setter<Value> &set,
+              const FieldDisplay &display, bool transient) {
   const auto *type = r.FindByType(typeid(T));
   if (!type || !Shows(*type, field))
     return true;
@@ -142,8 +142,8 @@ bool ExposeOn(ComponentTypeRegistry &r, std::string_view field, const Detail::Ge
 }
 
 template <class Value, class... Views>
-bool ExposeOnAll(ComponentTypeRegistry &r, std::string_view field, const Detail::Getter<Value> &get, const Detail::Setter<Value> &set,
-                 const ComponentFieldDisplay &display, bool transient) {
+bool ExposeOnAll(TypeRegistry<Component> &r, std::string_view field, const Detail::Getter<Value> &get, const Detail::Setter<Value> &set,
+                 const FieldDisplay &display, bool transient) {
   return (ExposeOn<Views, Value>(r, field, get, set, display, transient) & ...);
 }
 }
@@ -153,12 +153,12 @@ namespace Detail
 // Registers one placement field: saved and hidden on the base (unless it is an
 // editor action), editable on every content component that uses it.
 template <class Value>
-bool ExposeValue(ComponentTypeRegistry &r, std::string_view field, Getter<Value> get, Setter<Value> set, ComponentFieldDisplay display,
+bool ExposeValue(TypeRegistry<Component> &r, std::string_view field, Getter<Value> get, Setter<Value> set, FieldDisplay display,
             bool transient) {
   bool ok = true;
   if (!transient) {
     auto hidden = display;
-    hidden.visibility = ComponentFieldVisibility::Hidden;
+    hidden.visibility = FieldVisibility::Hidden;
     ok = r.AddField<PrototypePlacementComponent>(field, get, set, hidden, false);
   }
   return ExposeOnAll<Value, LegacyPlacementComponent, HidingContentComponent, DoorContentComponent,
@@ -176,12 +176,12 @@ bool ExposeValue(ComponentTypeRegistry &r, std::string_view field, Getter<Value>
 }
 
 using PlacementReference = const PrototypePlacementComponent*;
-template bool ExposeValue<bool>(ComponentTypeRegistry&, std::string_view, Getter<bool>, Setter<bool>, ComponentFieldDisplay, bool);
-template bool ExposeValue<int>(ComponentTypeRegistry&, std::string_view, Getter<int>, Setter<int>, ComponentFieldDisplay, bool);
-template bool ExposeValue<float>(ComponentTypeRegistry&, std::string_view, Getter<float>, Setter<float>, ComponentFieldDisplay, bool);
-template bool ExposeValue<std::string>(ComponentTypeRegistry&, std::string_view, Getter<std::string>, Setter<std::string>, ComponentFieldDisplay, bool);
-template bool ExposeValue<Vector3>(ComponentTypeRegistry&, std::string_view, Getter<Vector3>, Setter<Vector3>, ComponentFieldDisplay, bool);
-template bool ExposeValue<Transform>(ComponentTypeRegistry&, std::string_view, Getter<Transform>, Setter<Transform>, ComponentFieldDisplay, bool);
-template bool ExposeValue<PlacementReference>(ComponentTypeRegistry&, std::string_view, Getter<PlacementReference>, Setter<PlacementReference>, ComponentFieldDisplay, bool);
+template bool ExposeValue<bool>(TypeRegistry<Component>&, std::string_view, Getter<bool>, Setter<bool>, FieldDisplay, bool);
+template bool ExposeValue<int>(TypeRegistry<Component>&, std::string_view, Getter<int>, Setter<int>, FieldDisplay, bool);
+template bool ExposeValue<float>(TypeRegistry<Component>&, std::string_view, Getter<float>, Setter<float>, FieldDisplay, bool);
+template bool ExposeValue<std::string>(TypeRegistry<Component>&, std::string_view, Getter<std::string>, Setter<std::string>, FieldDisplay, bool);
+template bool ExposeValue<Vector3>(TypeRegistry<Component>&, std::string_view, Getter<Vector3>, Setter<Vector3>, FieldDisplay, bool);
+template bool ExposeValue<Transform>(TypeRegistry<Component>&, std::string_view, Getter<Transform>, Setter<Transform>, FieldDisplay, bool);
+template bool ExposeValue<PlacementReference>(TypeRegistry<Component>&, std::string_view, Getter<PlacementReference>, Setter<PlacementReference>, FieldDisplay, bool);
 }
 }

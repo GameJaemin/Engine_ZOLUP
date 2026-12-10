@@ -1,10 +1,10 @@
 #include "SoundRingAppearanceComponent.h"
 
-#include "Component/ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 
 #include <cmath>
 
-bool RegisterSoundRingAppearanceComponent(ComponentTypeRegistry& registry)
+bool RegisterSoundRingAppearanceComponent(TypeRegistry<Component>& registry)
 {
 	using C = SoundRingAppearanceComponent;
 	const auto unit = [](float value) { return std::isfinite(value) && value >= 0.0f && value <= 1.0f; };

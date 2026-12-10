@@ -117,6 +117,16 @@ public:
 	 */
 	bool ReimportAssetFile(std::string_view assetPath, EditorSelection& selection);
 
+	/**
+	 * Edit World의 인스턴스 루트 rootID의 지금 상태로 그 원본 Prefab 파일을 덮어쓰고(ApplyPrefabInstance), 모든 인스턴스를 새 원본으로 다시 펼친 World로 교체한다.
+	 * 원본에서 온 객체의 ID가 유지되어 다른 인스턴스와 다른 맵의 Override는 남는다. 선택은 같은 ObjectID로 되살린다.
+	 * 옛 원본을 쥔 Undo 기록과 객체 복사본은 비우고, 맵 파일은 저장하지 않으므로 성공하면 저장하지 않은 변경으로 센다.
+	 * Play 중이거나, Apply할 수 없거나, 옛 파일을 읽지 못하거나, 파일 저장에 실패하면 파일과 Edit World를 그대로 두고 false를 반환한다.
+	 * 파일 저장 뒤 다시 읽기나 선택 연결에 실패하면 옛 파일 내용을 다시 쓰고 Edit World를 그대로 두고 false를 반환한다.
+	 * 그 되돌리기 쓰기도 실패하면 파일은 새 내용, Edit World는 옛 내용인 채로 남는다.
+	 */
+	bool ApplyPrefab(const ObjectID& rootID, EditorSelection& selection);
+
 private:
 	// 맵을 열거나 새로 시작한 직후의 Edit World를 Undo 기록의 첫 상태로 둔다.
 	void ResetUndoHistory();

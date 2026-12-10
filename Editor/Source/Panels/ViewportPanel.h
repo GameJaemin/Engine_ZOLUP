@@ -18,6 +18,7 @@ class World;
 
 enum class ViewportGizmoMode
 {
+	Select, // 기즈모를 숨기고 클릭 선택만 한다.
 	Move,
 	Rotate,
 	Scale,
