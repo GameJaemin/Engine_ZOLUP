@@ -64,6 +64,8 @@ struct ContentKitTests final : IApplication {
   bool OnInitialize(Engine &e) override;
   // --overview-map-test: Play Map_Overview and walk forward with foot steps.
   void WalkOverview();
+  // --play-map-test: crawl every placed passage from both mouths and check the player stands up on the far side.
+  void CrawlEveryPassage();
   // Reads back the runner's game view and saves it to Intermediate/PlayMapView.rgba.
   void CaptureView();
 

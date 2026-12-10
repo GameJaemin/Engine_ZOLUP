@@ -10,6 +10,7 @@
 #include "OrbitCameraComponent.h"
 #include "StitchVisualComponent.h"
 #include "HandInventoryComponent.h"
+#include "LureMotion.h"
 #include "ObjectSoundComponent.h"
 #include "Paths.h"
 #include <rapidjson/document.h>
@@ -149,7 +150,9 @@ void BabyDollApplication::StepV4(float dt)
 			objectSounds->Trigger(binding.item.id, "pot", "Break", binding.lurePosition);
 			continue;
 		}
-		hearing->Emit(binding.lurePosition, v4->lureRadius, SoundKind::Lure, false, config.FloorAt(binding.lurePosition.y), false, false, 1000, StitchState::Suspicious);
+		const LureTuning tuning = ResolveLure(binding.item);
+		if (!tuning.Sounding(tuning.ActiveSeconds() - binding.lureRemaining)) { continue; }
+		hearing->Emit(binding.lurePosition, tuning.radius, SoundKind::Lure, false, config.FloorAt(binding.lurePosition.y), false, false, 1000, StitchState::Suspicious);
 	}
 }
 
@@ -190,9 +193,10 @@ bool BabyDollApplication::DropV4Item(const Vector3& position, bool activate)
 		{
 			binding.lurePosition = destination - Vector3{0, 20, 0};
 			binding.lureDirection = PrototypeMath::Direction(orbit->GetYaw());
-			binding.lureRemaining = v4->lureDuration;
+			binding.lureRemaining = ResolveLure(binding.item).ActiveSeconds();
 			binding.acquired = true;
 		}
+		if (binding.item.behavior == ContentBehavior::Lure) { binding.lurePlaced = true; }
 		if (GameObject* object = world->FindGameObject(binding.root)) { object->SetParent(nullptr); }
 		inventory->Consume(); StepContentGameplay(0); return true;
 	}

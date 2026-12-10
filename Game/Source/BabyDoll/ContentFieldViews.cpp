@@ -68,7 +68,8 @@ inline Names Profile(std::string_view type) {
                                           "passageFixedCamera", "passageFixedPosition", "passageFixedTarget", "passageFixedFov"}));
   }
   if (type == "LureContentComponent")
-    return join({&Common(), &SoundEvent()}, {"interactionRadius", "mechanismSeconds", "mechanismRadius", "inventoryIcon"});
+    return join({&Common(), &SoundEvent()}, {"interactionRadius", "lureSoundStart", "lureSoundEnd", "lureTravelDistance",
+                                             "lureNoiseRadius", "lureMoveSpeed", "lureWallStopAngle", "inventoryIcon"});
   if (type == "GeneratorPuzzleComponent" || type == "WiringPuzzleComponent")
     return join({&Common(), &Device()}, {"mechanismSeconds", "mechanismRadius"});
   if (type == "TriggerContentComponent")

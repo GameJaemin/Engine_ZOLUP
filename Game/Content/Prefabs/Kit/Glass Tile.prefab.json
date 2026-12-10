@@ -6,18 +6,18 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0.0, 0.0, 0.0],
+						"position": [0.0, -3.75, 0.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.3, 0.08, 1.1]
+						"scale": [2.06, 1.0, 1.74]
 					}
 				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/L2_uzvcq7fjny830.gltf|#0"
+							"path": "Game/Content/BabyDoll/LV01_GlassShards_Only_20261210/SM_GlassShards_Only.gltf|SM_GlassShards_Only"
 						},
 						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+							"path": "Game/Content/BabyDoll/LV01_GlassShards_Only_20261210/SM_GlassShards_Only.gltf|MI_GlassShards_ClearBlueAndSilver"
 						}
 					}
 				}]

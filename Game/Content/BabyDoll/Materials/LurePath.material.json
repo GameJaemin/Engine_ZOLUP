@@ -1,0 +1,7 @@
+{
+  "baseColor": [0.18, 0.95, 0.35],
+  "alphaMode": "Blend",
+  "baseColorAlpha": 0.35,
+  "metallic": 0,
+  "pixelShader": "Game/Content/BabyDoll/Shaders/LurePath_PS.hlsl"
+}

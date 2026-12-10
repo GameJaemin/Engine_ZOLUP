@@ -189,6 +189,12 @@ std::string EncodeContentDocument(const ContentDocument& doc)
 		str("triggerCondition", i.triggerCondition); str("triggerActions", i.triggerActions);
 		boolean("triggerOnce", i.triggerOnce);
 		number("mechanismSeconds", i.mechanismSeconds); number("mechanismRadius", i.mechanismRadius);
+		if (i.behavior == ContentBehavior::Lure)
+		{
+			number("lureSoundStart", i.lureSoundStart); number("lureSoundEnd", i.lureSoundEnd);
+			number("lureTravelDistance", i.lureTravelDistance); number("lureNoiseRadius", i.lureNoiseRadius);
+			number("lureMoveSpeed", i.lureMoveSpeed); number("lureWallStopAngle", i.lureWallStopAngle);
+		}
 		str("name", i.name);
 		str("source", i.source);
 		if (!i.templateSource.empty())

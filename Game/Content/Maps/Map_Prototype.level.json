@@ -1814,14 +1814,6 @@
 					"component": "BoxColliderComponent",
 					"field": "localHalfExtents",
 					"value": [94.125, 100.0, 90.75]
-				}, {
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)",
-					"component": "StaticMeshComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/L1_hnqevqhjodvz4.gltf|#0"
-					}
 				}]
 		}, {
 			"id": "3dcfc928-444e-4240-8c54-14ab513b8593",
@@ -1856,10 +1848,6 @@
 					"component": "PassageContentComponent",
 					"field": "identityOwner",
 					"value": "e2da46e8-8cd5-76a9-b25c-d845c7d3c0cf"
-				}],
-			"removedObjects": [{
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)"
 				}]
 		}, {
 			"id": "6ad0e134-f992-4224-ba77-53f5a0731261",
@@ -1906,20 +1894,6 @@
 					"component": "BoxColliderComponent",
 					"field": "localHalfExtents",
 					"value": [90.75, 100.0, 124.5]
-				}, {
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)",
-					"component": "TransformComponent",
-					"field": "rotationQuaternion",
-					"value": [0.0, 0.0, 0.0, 1.0]
-				}, {
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)",
-					"component": "StaticMeshComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/L1_e7l2ooiqoed2e.gltf|#0"
-					}
 				}]
 		}, {
 			"id": "b76bd111-22d6-4e5c-a33c-4b3faaa46a50",
@@ -4490,28 +4464,6 @@
 					"component": "BoxColliderComponent",
 					"field": "localHalfExtents",
 					"value": [135.0, 100.0, 90.0]
-				}, {
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [1.0, 1.0, 1.5]
-				}, {
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)",
-					"component": "StaticMeshComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/L2_datzrwb2mqkru.gltf|#0"
-					}
-				}, {
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)",
-					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
 				}]
 		}, {
 			"id": "8067ee6f-0b74-4854-92fb-3bf1fe6f0d4a",
@@ -5044,28 +4996,6 @@
 					"component": "BoxColliderComponent",
 					"field": "localHalfExtents",
 					"value": [120.0, 100.0, 90.0]
-				}, {
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [1.0, 1.0, 1.5]
-				}, {
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)",
-					"component": "StaticMeshComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/L2_j0gc3o2vmr954.gltf|#0"
-					}
-				}, {
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)",
-					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
 				}]
 		}, {
 			"id": "022de8da-dd21-44b7-8dd0-b5942e2ac8ca",
@@ -5112,28 +5042,6 @@
 					"component": "BoxColliderComponent",
 					"field": "localHalfExtents",
 					"value": [135.0, 100.0, 90.0]
-				}, {
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [1.0, 1.0, 1.5]
-				}, {
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)",
-					"component": "StaticMeshComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/L2_cfjzi4gnmr9t4.gltf|#0"
-					}
-				}, {
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)",
-					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
 				}]
 		}, {
 			"id": "8aa8a261-0419-44ae-b1c9-638dc64f6bcf",
@@ -7637,14 +7545,6 @@
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
-					"target": "0a77d487-d13e-4173-9638-c542e519bfd6",
-					"targetName": "Art (replaceable)",
-					"component": "StaticMeshComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/L2_xckdgvvonyana.gltf|#0"
-					}
-				}, {
 					"target": "3fe98166-971e-4b75-9846-d7be8cd6aa2e",
 					"targetName": "Glass Tile · 기능",
 					"component": "GlassContentComponent",
@@ -7667,14 +7567,6 @@
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
-					"target": "0a77d487-d13e-4173-9638-c542e519bfd6",
-					"targetName": "Art (replaceable)",
-					"component": "StaticMeshComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/L2_p7asqb5hnybj0.gltf|#0"
-					}
-				}, {
 					"target": "3fe98166-971e-4b75-9846-d7be8cd6aa2e",
 					"targetName": "Glass Tile · 기능",
 					"component": "GlassContentComponent",
@@ -7701,15 +7593,7 @@
 					"targetName": "Art (replaceable)",
 					"component": "TransformComponent",
 					"field": "scale",
-					"value": [1.5, 0.08, 1.3]
-				}, {
-					"target": "0a77d487-d13e-4173-9638-c542e519bfd6",
-					"targetName": "Art (replaceable)",
-					"component": "StaticMeshComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/L2_k8iukx2nnydan.gltf|#0"
-					}
+					"value": [2.38, 1.0, 2.05]
 				}, {
 					"target": "3fe98166-971e-4b75-9846-d7be8cd6aa2e",
 					"targetName": "Glass Tile · 기능",
@@ -7757,14 +7641,6 @@
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
-					"target": "0a77d487-d13e-4173-9638-c542e519bfd6",
-					"targetName": "Art (replaceable)",
-					"component": "StaticMeshComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/L2_c76qhgb2nyefn.gltf|#0"
-					}
-				}, {
 					"target": "3fe98166-971e-4b75-9846-d7be8cd6aa2e",
 					"targetName": "Glass Tile · 기능",
 					"component": "GlassContentComponent",
@@ -8896,34 +8772,6 @@
 					"component": "BoxColliderComponent",
 					"field": "localHalfExtents",
 					"value": [120.0, 100.0, 128.0]
-				}, {
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)",
-					"component": "TransformComponent",
-					"field": "rotationQuaternion",
-					"value": [0.0, 0.0, 0.0, 1.0]
-				}, {
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [1.5, 1.0, 1.4]
-				}, {
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)",
-					"component": "StaticMeshComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/L2_4ekb8zeopjwyt.gltf|#0"
-					}
-				}, {
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)",
-					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
 				}]
 		}, {
 			"id": "ad770a9d-2ea7-44f3-af19-9ebe253bfa93",

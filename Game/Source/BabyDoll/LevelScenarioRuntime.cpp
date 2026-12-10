@@ -2,6 +2,7 @@
 #define NOMINMAX
 #endif
 #include "BabyDollApplication.h"
+#include "LureMotion.h"
 #include "PlayerUi.h"
 #include "Paths.h"
 #include <filesystem>
@@ -775,23 +776,14 @@ bool BabyDollApplication::DropScenarioItem(bool activate) {
   for (auto &b : contentScene->gameplay) {
     if (!b.acquired || !inventory->Holds(b.item.keyID))
       continue;
-    if(b.item.behavior==ContentBehavior::Lure){b.item.mechanismSeconds=b.item.role=="radio"?levelScenario->Tune("radioCrackleSeconds",3.2f)+levelScenario->Tune("radioDuration",10):levelScenario->Tune("lureDuration",10);b.item.mechanismRadius=levelScenario->Tune("lureRadius",4500);}
-    // On the floor in front of the player, where they face. A wall or a step
-    // right ahead brings it closer; with no room it goes at the feet.
-    const Vector3 feet = player->GetPosition();
-    const Vector3 ahead = PrototypeMath::Direction(orbit->GetYaw());
-    Vector3 spot = feet;
-    for (const float reach : {config.playerRadius, 0.f}) {
-      Vector3 p = feet + ahead * reach;
-      const auto ground = space.GroundHeight(p, feet.y);
-      p.y = ground.value_or(feet.y);
-      if (std::abs(p.y - feet.y) < 40 && space.IsFree(p + Vector3{0, 20, 0}, 15, 30) &&
-          space.CameraDistance(feet + Vector3{0, 40, 0}, ahead, reach, 0) >= reach - 1) {
-        spot = p;
-        break;
-      }
+    const LureTuning tuning = ResolveLure(b.item);
+    if(b.item.behavior==ContentBehavior::Lure){b.item.mechanismSeconds=tuning.soundEnd;b.item.mechanismRadius=tuning.radius;}
+    b.item.transform.position = LureDropSpot() + Vector3{0, 20, 0};
+    if (b.item.behavior == ContentBehavior::Lure && b.item.role != "radio") {
+      // Put down facing where the player looks; its spot light shines ahead.
+      b.item.transform.rotation = Quaternion::CreateFromEulerAngles({0, orbit->GetYaw(), 0});
+      b.lurePlaced = true;
     }
-    b.item.transform.position = spot + Vector3{0, 20, 0};
     if (b.item.behavior != ContentBehavior::Lure || !activate) {
       inventory->Consume();
       b.acquired = false;
@@ -799,7 +791,7 @@ bool BabyDollApplication::DropScenarioItem(bool activate) {
     }
     if (!ReleaseLure())
       return false;
-    b.lureRemaining = b.item.mechanismSeconds;
+    b.lureRemaining = tuning.ActiveSeconds();
     b.lurePosition = b.item.transform.position - Vector3{0, 20, 0};
     levelScenario->lures.push_back(
         {b.item.designID, 0, 0, 0, b.item.role == "radio"});
@@ -1106,8 +1098,38 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     auto movementFloor = LayerNavigation::AgentFloor(
         space, config.floorHeights[config.FloorAt(brain->GetPosition().y)],
         config.monsterRadius);
+    const Vector3 from = brain->GetPosition();
     snap.movement.Step(point(s.moveID), speed, dt, config, movementFloor);
     brain->Restore(snap);
+    // The AI's door handling is off while a script drives Stitch, so a shut
+    // door in his way would stop a scripted walk for good: the 1F entrance
+    // starts him behind the glass elevator's locked door. When he cannot
+    // move, he opens the nearby doors he is allowed through, locked or not.
+    // Content stepping waits out a locked cinematic (see the return below),
+    // so those doors are swung here until they let him through.
+    const bool stuck = !snap.movement.HasArrived() &&
+                       PrototypeMath::Distance(from, brain->GetPosition()) < .01f;
+    const bool contentWaits = s.cut > 0 || s.moveID == "radio.target";
+    bool doorSwung = false;
+    if (contentScene)
+      for (auto &b : contentScene->gameplay) {
+        if (!b.door || b.door->IsPassable() || b.item.monsterCannotOpen ||
+            !b.door->MonsterCanBreak() ||
+            (b.item.role == "shutter" && s.shutters[b.item.designID].closed) ||
+            config.FloorAt(b.item.transform.position.y) != config.FloorAt(from.y) ||
+            PrototypeMath::Distance(from, b.item.transform.position) > 185.0f)
+          continue;
+        if (stuck && !b.door->state.targetOpen) {
+          b.door->OpenForMonster(true, s.Tune("doorOpenTimePatrol", 1.5f));
+          objectSounds->Trigger(b.item.id, "door", "Open", b.item.transform.position);
+        }
+        if (contentWaits && b.door->state.targetOpen) {
+          b.door->Step(dt, false);
+          doorSwung = true;
+        }
+      }
+    if (doorSwung)
+      StepContentGameplay(0); // moves the leaf and frees its collision
     s.moveTimeout -= dt;
     if (snap.movement.HasArrived()) {
       s.moving = false;
@@ -1548,6 +1570,9 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
                       1000, StitchState::Suspicious);
       continue;
     }
+    // A wind-up lure starts its sound lureSoundStart seconds after release.
+    if (!l.radio && l.elapsed < ResolveLure(b->item).soundStart)
+      continue;
     // Design: the radio crackles quietly first (3.2s), then plays loud for
     // the rest of its mechanismSeconds (13.2s total = 3.2 + 10).
     if (l.radio && l.elapsed < s.Tune("radioCrackleSeconds", 3.2f)) {

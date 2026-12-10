@@ -53,6 +53,11 @@ struct ContentItem
 	std::string designID, role, triggerEvent, triggerTarget, triggerCondition, triggerActions;
 	bool triggerOnce = true;
 	float mechanismSeconds = 10.0f, mechanismRadius = 1500.0f;
+	// Wind-up lure (doll / duck), per placement. -1 = the map GameRules value
+	// (lureDuration / lureSpeed x lureDuration / lureRadius / lureSpeed).
+	float lureSoundStart = 0.0f, lureSoundEnd = -1.0f, lureTravelDistance = -1.0f, lureNoiseRadius = -1.0f, lureMoveSpeed = -1.0f;
+	// Degrees from head-on within which a wall stops the lure instead of sliding along it.
+	float lureWallStopAngle = 10.0f;
 	// Reusable devices carry their own requirements, outcomes and tuning.
 	bool reusableDevice = false;
 	std::string activationCondition, completionFlag, successSignal, failureSignal;

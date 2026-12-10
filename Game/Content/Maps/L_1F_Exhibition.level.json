@@ -20264,17 +20264,6 @@
 						50.0,
 						0.0
 					]
-				},
-				{
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [
-						1.0,
-						0.66667,
-						1.15226
-					]
 				}
 			]
 		},
@@ -20360,15 +20349,6 @@
 					]
 				},
 				{
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)",
-					"component": "StaticMeshComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/L1_hnqevqhjodvz4.gltf|#0"
-					}
-				},
-				{
 					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
 					"targetName": "Crawl Passage · 기능",
 					"component": "PassageContentComponent",
@@ -20399,17 +20379,6 @@
 						0.0,
 						50.0,
 						0.0
-					]
-				},
-				{
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [
-						1.0,
-						0.66667,
-						1.15226
 					]
 				}
 			]
@@ -20472,12 +20441,6 @@
 					"component": "PassageContentComponent",
 					"field": "identityOwner",
 					"value": "e2da46e8-8cd5-76a9-b25c-d845c7d3c0cf"
-				}
-			],
-			"removedObjects": [
-				{
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)"
 				}
 			]
 		},
@@ -20563,27 +20526,6 @@
 					]
 				},
 				{
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)",
-					"component": "TransformComponent",
-					"field": "rotationQuaternion",
-					"value": [
-						0.0,
-						0.0,
-						0.0,
-						1.0
-					]
-				},
-				{
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)",
-					"component": "StaticMeshComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/L1_e7l2ooiqoed2e.gltf|#0"
-					}
-				},
-				{
 					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
 					"targetName": "Crawl Passage · 기능",
 					"component": "TransformComponent",
@@ -20614,17 +20556,6 @@
 						0.0,
 						50.0,
 						0.0
-					]
-				},
-				{
-					"target": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-					"targetName": "Art readable blockout (replaceable)",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [
-						1.0,
-						0.66667,
-						10.37037
 					]
 				}
 			]
@@ -21142,6 +21073,20 @@
 						"a2f9908d-fd04-4874-9358-080207ca8885",
 						"7dc77e98-d8e2-4df3-adf5-e2591434a4dc"
 					]
+				},
+				{
+					"target": "5de25470-3eff-452f-ae38-71831caadc87",
+					"targetName": "Art damaged (replaceable)",
+					"children": [
+						"dad4d1dc-531a-4539-9a3e-66d856281952"
+					]
+				},
+				{
+					"target": "2633e59d-d0b6-41bc-81fd-69fa56ec32ee",
+					"targetName": "Art debris (replaceable)",
+					"children": [
+						"3e9ec7ec-44b8-4ac9-a432-0fb52e610d9b"
+					]
 				}
 			]
 		},
@@ -21258,6 +21203,52 @@
 					}
 				}
 			]
+		},
+		{
+			"id": "dad4d1dc-531a-4539-9a3e-66d856281952",
+			"name": "Display001 Damaged visual",
+			"prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Damaged.gltf",
+			"transform": {
+				"position": [
+					0.0,
+					-45.0,
+					0.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			}
+		},
+		{
+			"id": "3e9ec7ec-44b8-4ac9-a432-0fb52e610d9b",
+			"name": "Display001 Break visual",
+			"prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Break.gltf",
+			"transform": {
+				"position": [
+					0.0,
+					-45.0,
+					0.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			}
 		},
 		{
 			"id": "4e183f1d-23be-4053-971e-358fabceb61e",
@@ -22435,6 +22426,20 @@
 						"7e380699-d86e-47b7-b47c-cdf72a66b6f8",
 						"96767caf-15b0-49b3-bfd2-0cf8e89ee4ff"
 					]
+				},
+				{
+					"target": "5de25470-3eff-452f-ae38-71831caadc87",
+					"targetName": "Art damaged (replaceable)",
+					"children": [
+						"8d351c3d-76cc-4bb7-a254-3601a0a1d1cc"
+					]
+				},
+				{
+					"target": "2633e59d-d0b6-41bc-81fd-69fa56ec32ee",
+					"targetName": "Art debris (replaceable)",
+					"children": [
+						"2406507e-5227-44e8-a3ad-429d292d2ec8"
+					]
 				}
 			]
 		},
@@ -22551,6 +22556,52 @@
 					}
 				}
 			]
+		},
+		{
+			"id": "8d351c3d-76cc-4bb7-a254-3601a0a1d1cc",
+			"name": "Display001 Damaged visual",
+			"prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Damaged.gltf",
+			"transform": {
+				"position": [
+					0.0,
+					-45.0,
+					0.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			}
+		},
+		{
+			"id": "2406507e-5227-44e8-a3ad-429d292d2ec8",
+			"name": "Display001 Break visual",
+			"prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Break.gltf",
+			"transform": {
+				"position": [
+					0.0,
+					-45.0,
+					0.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			}
 		},
 		{
 			"id": "5f57d6f1-2a96-4758-a487-747b76c66af8",

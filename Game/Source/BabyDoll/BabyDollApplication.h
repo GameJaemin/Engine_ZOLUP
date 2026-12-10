@@ -69,6 +69,8 @@ struct OnlineEvent;
 namespace ScenarioPresentation { struct Goal; }
 
 struct BabyDollV4;
+struct LureTuning;
+class LurePathPreview;
 struct ScenarioStitchActors;
 
 struct ContentGameplaySnapshot
@@ -82,6 +84,7 @@ struct ContentGameplaySnapshot
 	Vector3 lurePosition;
 	Vector3 lureDirection;
 	float lureRemaining = 0.0f;
+	bool lurePlaced = false;
 };
 struct PrototypeCheckpoint
 {
@@ -204,6 +207,13 @@ private:
 	bool BuildChapter();
 	void UseHand(int hand);
 	bool ReleaseLure();
+	/** The held lure's timing, distance, speed and noise radius: its own fields, else the map rules. */
+	LureTuning ResolveLure(const ContentItem& item) const;
+	/** Floor point in front of the player where a held item is put down. */
+	Vector3 LureDropSpot() const;
+	/** Green path arrow for a held wind-up lure (LureMotion prediction). */
+	void PresentLurePath();
+	std::unique_ptr<LurePathPreview> lurePathPreview;
 	enum class InteractionKind { None, Table, Traversal, Authored, BrassKey, SilverKey, Gate };
 	struct InteractionTarget { InteractionKind kind = InteractionKind::None; int index = -1; };
 	mutable InteractionTarget interactionLatch;

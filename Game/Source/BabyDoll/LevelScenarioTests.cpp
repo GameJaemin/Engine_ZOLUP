@@ -8,6 +8,7 @@
 #include "InteractionOverlaps.h"
 #include "Component/BoxColliderComponent.h"
 #include "V5ItemTests.h"
+#include "LureMotionTests.h"
 #include "ScenarioStitchActors.h"
 #include "GameRig.h"
 #include "Engine.h"
@@ -23,6 +24,7 @@ auto LevelScenarioTests::Check(bool ok, const char *label) -> void {
 auto LevelScenarioTests::Rules() -> int {
     RunInteractionVolumeTests();
     V5ItemTests::Rules();
+    RunLureMotionTests();
     {
       GameplaySpace route;
       route.baseGroundEnabled=false;

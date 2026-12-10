@@ -55,6 +55,7 @@ std::string EncodePrototypeCheckpoint(const PrototypeCheckpoint& state)
 		array("doorState", {item.door.unlockedOnce ? 1.0 : 0.0, static_cast<double>(item.door.knocks), item.door.broken ? 1.0 : 0.0});
 		writer.Key("uses"); writer.Int(item.hiding.remainingUses);
 		writer.Key("broken"); writer.Bool(item.hiding.broken);
+		if (item.lurePlaced) { writer.Key("lurePlaced"); writer.Bool(true); } // older saves omit it
 		if (item.lureRemaining > 0)
 		{
 			array("lure", {item.lurePosition.x, item.lurePosition.y, item.lurePosition.z,
@@ -192,8 +193,14 @@ bool DecodePrototypeCheckpoint(std::string_view json, PrototypeCheckpoint& outpu
 				item.lurePosition = vector(lure);
 				item.lureDirection = vector(lure, 3);
 				item.lureRemaining = lure[6].GetFloat();
-				if (item.lureRemaining <= 0 || item.lureRemaining > 30 || std::abs(item.lureDirection.y) > 0.001f
+				// Per-lure timing (sound end, distance / speed) may run long.
+				if (item.lureRemaining <= 0 || item.lureRemaining > 20000 || std::abs(item.lureDirection.y) > 0.001f
 					|| std::abs(item.lureDirection.Length() - 1.0f) > 0.01f) { return false; }
+			}
+			if (v.HasMember("lurePlaced"))
+			{
+				if (!v["lurePlaced"].IsBool()) { return false; }
+				item.lurePlaced = v["lurePlaced"].GetBool();
 			}
 			state.gameplay.push_back(std::move(item));
         }

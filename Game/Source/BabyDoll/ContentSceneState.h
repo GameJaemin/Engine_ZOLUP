@@ -40,6 +40,8 @@ struct ContentGameplayBinding
 	Vector3 lurePosition;
 	Vector3 lureDirection;
 	std::optional<Transform> lureArtRestPose; // presentation only
+	// The lure was put down by the player (its forward spot light is on) and not picked up since.
+	bool lurePlaced = false;
 	// Hiding table smash stage last shown (-1 = not yet: the next one is shown
 	// without replaying its clip) and whether art filled that stage.
 	int tableStage = -1;

@@ -30,6 +30,7 @@
 #include "ObjectSoundComponent.h"
 #include "VoxelDollComponent.h"
 #include "LevelScenario.h"
+#include "LureMotion.h"
 #include "LevelTransitionComponent.h"
 #include "Paths.h"
 #include "PlayerMoveComponent.h"
@@ -1821,7 +1822,8 @@ bool BabyDollApplication::ReleaseLure()
 		binding.lurePosition = player->GetPosition();
 		binding.lureDirection = PrototypeMath::Direction(orbit->GetYaw());
 		if(binding.item.role!="radio")binding.item.transform.rotation=Quaternion::CreateFromEulerAngles({0,orbit->GetYaw(),0});
-		binding.lureRemaining = config.lureDuration;
+		binding.lureRemaining = ResolveLure(binding.item).ActiveSeconds();
+		binding.lurePlaced = true;
 		if (auto* root = world->FindGameObject(binding.root)) { root->SetParent(nullptr); }
 		return true;
 	}
@@ -1867,13 +1869,18 @@ void BabyDollApplication::StepContentGameplay(float dt)
 		}
 		if (item.behavior == ContentBehavior::Lure && binding.lureRemaining > 0.0f)
 		{
+			// Per-lure timing: it walks for distance/speed seconds and sounds
+			// between soundStart and soundEnd; it stays active for the longer.
+			const LureTuning tuning = ResolveLure(item);
+			const float elapsed = (std::max)(0.0f, tuning.ActiveSeconds() - binding.lureRemaining);
 			const float step = (std::min)(dt, binding.lureRemaining);
 			binding.lureRemaining -= step;
-			binding.lurePosition = space.Move(binding.lurePosition,
-				binding.lureDirection * ((levelScenario && binding.item.role == "radio") ? 0.0f : config.lureDistance * step / config.lureDuration), 15.0f, 25.0f);
+			const float walking = std::clamp((std::min)(elapsed + step, tuning.MoveSeconds()) - elapsed, 0.0f, step);
+			if (walking > 0.0f && !(levelScenario && binding.item.role == "radio"))
+				binding.lurePosition = LureMotion::Move(space, binding.lurePosition, binding.lureDirection * (tuning.speed * walking), tuning.wallStopAngle);
 			transform.position = binding.lurePosition + Vector3{0, 20, 0};
 			if (config.v4Rules || levelScenario) { binding.item.transform.position = transform.position; if (binding.lureRemaining <= 0) { binding.acquired = false; } } // v5 4.7.2: a finished, unbroken lure can be picked up and used again
-			if (step > 0.0f && !levelScenario)
+			if (step > 0.0f && !levelScenario && tuning.Sounding(elapsed))
 			{
 				const auto sound = GetContentSoundEvent(item.behavior);
 				objectSounds->Trigger(item.id, sound->kind, sound->event, binding.lurePosition, 0.0f, &item.sound);
@@ -1943,16 +1950,22 @@ void BabyDollApplication::StepContentGameplay(float dt)
 		root->GetComponent<TransformComponent>()->SetTransform(transform);
 		if(item.behavior==ContentBehavior::Lure){
 			const bool held=inventory->Holds(item.keyID)&&binding.acquired;
-			const bool walking=binding.lureRemaining>0&&!binding.destroyed;
+			if(held)binding.lurePlaced=false;
+			const LureTuning tuning=ResolveLure(item);
+			const bool walking=binding.lureRemaining>0&&!binding.destroyed&&tuning.ActiveSeconds()-binding.lureRemaining<tuning.MoveSeconds();
 			if(auto* lightObject=GameRig::FindPart(root,"LureLight"))if(auto* light=lightObject->GetComponent<SpotLightComponent>()){
-				light->SetEnabled(!binding.destroyed&&(held||walking||(levelScenario&&item.designID=="radio.target"&&(levelScenario->Flag("radio.static")||levelScenario->Flag("radio.broadcast")))));
-				if(item.role!="radio")lightObject->GetComponent<TransformComponent>()->SetRotation({held?90.f:45.f,0,0});
+				if(item.role=="radio")light->SetEnabled(!binding.destroyed&&(held||binding.lureRemaining>0||(levelScenario&&item.designID=="radio.target"&&(levelScenario->Flag("radio.static")||levelScenario->Flag("radio.broadcast")))));
+				else{
+					// Off in the hand; once put down it lights the floor ahead of the lure until picked up again.
+					light->SetEnabled(!binding.destroyed&&!held&&binding.lurePlaced);
+					lightObject->GetComponent<TransformComponent>()->SetRotation({45.f,0,0});
+				}
 			}
 			if(auto* art=GameRig::FindPart(root,"Art readable blockout (replaceable)")){
 				if(!binding.lureArtRestPose)binding.lureArtRestPose=art->GetComponent<TransformComponent>()->GetTransform();
 				auto pose=*binding.lureArtRestPose;
 				if(walking&&item.role!="radio"){
-					const float stride=(std::max)(item.halfExtents.x*2,1.f),phase=gameTime*(levelScenario?levelScenario->Tune("lureSpeed",50):50)/stride*6.2831853f;
+					const float stride=(std::max)(item.halfExtents.x*2,1.f),phase=gameTime*tuning.speed/stride*6.2831853f;
 					const float rock=std::atan2(item.halfExtents.y,stride)*57.2957795f*.1f*std::sin(phase);
 					pose.rotation=Quaternion::CreateFromRotationMatrix(Matrix4x4::CreateFromQuaternion(pose.rotation)*Matrix4x4::CreateFromQuaternion(Quaternion::CreateFromEulerAngles({0,0,rock})));
 				}
@@ -1974,6 +1987,7 @@ void BabyDollApplication::ResetContentGameplay()
 		binding.tableStage = -1;
 		binding.playerTouching = false;
 		binding.lureRemaining = 0.0f;
+		binding.lurePlaced = false;
 		if (binding.item.behavior == ContentBehavior::BreakablePot && binding.obstacle < space.obstacles.size())
 			space.obstacles[binding.obstacle].enabled = true;
 		if (auto* root = world->FindGameObject(binding.root))
@@ -2004,6 +2018,7 @@ std::vector<ContentGameplaySnapshot> BabyDollApplication::CaptureContentGameplay
 		state.lurePosition = binding.lurePosition;
 		state.lureDirection = binding.lureDirection;
 		state.lureRemaining = binding.lureRemaining;
+		state.lurePlaced = binding.lurePlaced;
 		if (binding.door)
 		{
 			state.door = binding.door->state;
@@ -2036,6 +2051,7 @@ void BabyDollApplication::RestoreContentGameplay(const std::vector<ContentGamepl
 					binding.lurePosition = state.lurePosition;
 					binding.lureDirection = state.lureDirection;
 					binding.lureRemaining = state.lureRemaining;
+					binding.lurePlaced = state.lurePlaced;
 				}
 				if (binding.door)
 				{

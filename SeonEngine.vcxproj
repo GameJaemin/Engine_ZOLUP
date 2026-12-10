@@ -18,6 +18,10 @@
     <ClCompile Include="Game\Source\GameMain.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\ContentScene.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\ContentSceneRuntime.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LureMotion.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LurePathPreview.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LureRuntime.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LureMotionTests.cpp" />
     <ClCompile Include="Game\Source\GameApplication.cpp" />
     <ClCompile Include="Editor\Source\EditorApplication.cpp" />
     <ClCompile Include="Editor\Source\EditorAssetPicker.cpp" />
@@ -548,6 +552,9 @@
     <ClInclude Include="Game\Source\BabyDoll\BabyDollApplication.h" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollV4.h" />
     <ClInclude Include="Game\Source\BabyDoll\ContentSceneState.h" />
+    <ClInclude Include="Game\Source\BabyDoll\LureMotion.h" />
+    <ClInclude Include="Game\Source\BabyDoll\LurePathPreview.h" />
+    <ClInclude Include="Game\Source\BabyDoll\LureMotionTests.h" />
     <ClInclude Include="Game\Source\BabyDoll\PrototypeMapComponent.h" />
     <ClInclude Include="Game\Source\BabyDoll\PrototypeMapTests.h" />
     <ClInclude Include="Game\Source\BabyDoll\PrototypeMapViewport.h" />

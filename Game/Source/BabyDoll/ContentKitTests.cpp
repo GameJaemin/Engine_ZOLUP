@@ -1,6 +1,7 @@
 #include "ContentKitTests.h"
 #include "HidingAuthoring.h"
 #include "TriggerAuthoring.h"
+#include "TraversalComponent.h"
 #include <rapidjson/document.h>
 #include <rapidjson/stringbuffer.h>
 #include <rapidjson/writer.h>
@@ -80,9 +81,86 @@ auto ContentKitTests::WalkOverview() -> void {
     std::printf("  end (%.1f, %.1f, %.1f) mode %d free %d\n", after.x, after.y, after.z,
                 int(a.player->GetMode()),
                 int(a.space.IsFree(after, a.config.playerRadius, a.config.playerHeight)));
+    if (!playMap.empty())
+      CrawlEveryPassage();
     Check(PrototypeMath::Length(after - before) > 50, "player walks in Map_Overview");
     editor->StopPlay(selection);
     engine->RequestExit();
+  }
+
+auto ContentKitTests::CrawlEveryPassage() -> void {
+    auto &a = *PrototypeMap::active->GetSession();
+    const auto savedNetwork = a.traversal->CaptureNetwork();
+    const auto savedPosition = a.player->GetPosition();
+    const auto savedMode = a.player->GetMode();
+    const auto &links = a.traversal->links;
+    int passages = 0, stuck = 0;
+    for (std::size_t index = 0; index < links.size(); ++index) {
+      const TraversalLink link = links[index];
+      if (link.kind != TraversalKind::Crawl)
+        continue;
+      ++passages;
+      std::string name = "#" + std::to_string(index);
+      if (a.contentScene)
+        for (const auto &binding : a.contentScene->gameplay)
+          if (binding.traversal == int(index))
+            name = binding.item.name + " (" + binding.item.id + ")";
+      Vector3 axis = link.end - link.start;
+      axis.y = 0;
+      const float length = axis.Length();
+      if (length <= 1) {
+        std::printf("[FAIL] passage has two mouths: %s\n", name.c_str());
+        ++stuck;
+        continue;
+      }
+      axis = axis / length;
+      for (bool fromEnd : {false, true}) {
+        a.traversal->ApplyNetwork({});
+        a.player->SetMode(PlayerMode::Moving);
+        const Vector3 mouth = fromEnd ? link.end : link.start;
+        const Vector3 farMouth = fromEnd ? link.start : link.end;
+        a.player->Teleport(mouth + axis * ((fromEnd ? 1.f : -1.f) * a.config.playerRadius));
+        const bool begun = a.traversal->Begin(int(index), *a.player, a.config, &a.space);
+        float time = 0;
+        while (begun && a.traversal->IsActive() && time < 60.f) {
+          a.traversal->Step({}, 1.f / 60, a.config, a.space, *a.player);
+          time += 1.f / 60;
+        }
+        const bool left = begun && !a.traversal->IsActive();
+        const bool out = left && !a.traversal->TurnedBack();
+        const auto p = a.player->GetPosition();
+        std::printf("  [crawl] %s from %s: %s at (%.1f, %.1f, %.1f), %.0f cm from far mouth, %.1f s; "
+                    "start (%.1f, %.1f, %.1f) end (%.1f, %.1f, %.1f)\n",
+                    name.c_str(), fromEnd ? "end" : "start",
+                    !begun ? "CANNOT ENTER" : out ? "out" : left ? "TURNED BACK" : "STUCK", p.x, p.y, p.z,
+                    PrototypeMath::Length(p - farMouth), time, link.start.x, link.start.y, link.start.z,
+                    link.end.x, link.end.y, link.end.z);
+        if (!out) {
+          // Name what holds the player: every enabled obstacle touching a body around the stop point.
+          const float reach = a.config.playerRadius + 40.f;
+          for (std::size_t o = 0; o < a.space.obstacles.size(); ++o) {
+            const auto &ob = a.space.obstacles[o];
+            if (!ob.enabled || ob.groundOnly)
+              continue;
+            if (ob.maximum.x < p.x - reach || ob.minimum.x > p.x + reach || ob.maximum.z < p.z - reach ||
+                ob.minimum.z > p.z + reach || ob.maximum.y < p.y || ob.minimum.y > p.y + a.config.playerHeight)
+              continue;
+            std::printf("    obstacle %zu min (%.1f, %.1f, %.1f) max (%.1f, %.1f, %.1f) passHeight %.1f\n", o,
+                        ob.minimum.x, ob.minimum.y, ob.minimum.z, ob.maximum.x, ob.maximum.y, ob.maximum.z,
+                        ob.passHeight);
+          }
+        }
+        // Report every passage before failing, so one run lists all of them.
+        std::printf("[%s] crawl through %s from its %s\n", out ? "PASS" : "FAIL", name.c_str(), fromEnd ? "end" : "start");
+        if (!out)
+          ++stuck;
+      }
+    }
+    std::printf("  [crawl] %d passages\n", passages);
+    Check(stuck == 0, "every passage can be crawled through from both mouths");
+    a.traversal->ApplyNetwork(savedNetwork);
+    a.player->Teleport(savedPosition);
+    a.player->SetMode(savedMode);
   }
 
 auto ContentKitTests::CaptureView() -> void {

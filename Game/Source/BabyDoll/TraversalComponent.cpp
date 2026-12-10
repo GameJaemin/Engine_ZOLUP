@@ -225,6 +225,7 @@ bool TraversalComponent::Begin(int index, PlayerMoveComponent &player,
   lastFoot = -1;
   stumbleTime = 0.0f;
   slips = 0;
+  turnedBack = false;
   sinceFoot = 10.0f;
   stamina = (std::min)(stamina, config.hangDuration);
   floor = config.FloorAt(entry.y);
@@ -283,10 +284,12 @@ bool TraversalComponent::Leave(PlayerMoveComponent &player,
         progress < .5f ? link.start - link.end : link.end - link.start;
     const auto direction = outward / (std::max)(outward.Length(), .001f);
     bool safe = false;
-    // Authored ends can still overlap the low crawl-only volume by a few cm.
-    // Continue crawling a short, swept distance into the room before standing.
+    // Authored ends can still overlap the low crawl-only volume (a mouth placed
+    // a little inside it). Continue crawling a short, swept distance into the
+    // room before standing.
     for (float distance : {0.f, config.playerRadius * .25f,
-                           config.playerRadius * .5f, config.playerRadius}) {
+                           config.playerRadius * .5f, config.playerRadius,
+                           config.playerRadius * 2.f, config.playerRadius * 3.f}) {
       const auto candidate = landing + direction * distance;
       if (space.IsFree(candidate, config.playerRadius, config.playerHeight) &&
           space.CanTraverse(player.GetPosition(), candidate,
@@ -392,10 +395,26 @@ void TraversalComponent::Step(const PrototypeCommand &command, float deltaTime,
     player.Teleport(next);
   } else {
     progress = previousProgress;
+    // Something blocks the passage itself: crawl back out instead of waiting
+    // forever (input is locked while crawling).
+    if (autoCrawl)
+      TurnBack(player);
   }
   speed = Distance3(player.GetPosition(), before) / deltaTime;
   const bool reached = reverse ? progress <= 0.0f : progress >= 1.0f;
-  if (reached) {
-    Leave(player, space, config);
+  if (reached && !Leave(player, space, config) && autoCrawl) {
+    // No room to stand at this mouth: go back to the one the player came in by.
+    TurnBack(player);
   }
+}
+
+bool TraversalComponent::TurnBack(PlayerMoveComponent &player) {
+  if (!IsActive() || links[active].kind != TraversalKind::Crawl || turnedBack)
+    return false;
+  turnedBack = true;
+  reverse = !reverse;
+  const TraversalLink &link = links[active];
+  const Vector3 direction = reverse ? link.start - link.end : link.end - link.start;
+  player.SetYaw(std::atan2(direction.x, direction.z) * 57.2957795f);
+  return true;
 }

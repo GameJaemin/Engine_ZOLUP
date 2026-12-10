@@ -3,7 +3,6 @@
 	"objects": [{
 			"id": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
 			"name": "Crawl Passage · 기능",
-			"children": ["c35838db-e34d-4e0d-8247-4a9d8ed91f80"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -111,27 +110,6 @@
 						"localHalfExtents": [124.5, 100.0, 90.75],
 						"collisionPreset": "Custom",
 						"customCollision": [1, 0, 0, 1, 0, 2, 1, 3, 0]
-					}
-				}]
-		}, {
-			"id": "c35838db-e34d-4e0d-8247-4a9d8ed91f80",
-			"name": "Art readable blockout (replaceable)",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.70710677, 0.0, 0.70710677],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/L1_io8wadezodu9y.gltf|#0"
-						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-						}
 					}
 				}]
 		}, {
