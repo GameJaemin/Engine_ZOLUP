@@ -16,25 +16,6 @@
     {
       "name": "Base_Left_Rubble",
       "translation": [
-        -0.04713952913880348,
-        -0.0923788771033287,
-        0.12284700572490692
-      ],
-      "rotation": [
-        0.0,
-        0.0,
-        0.0,
-        1.0
-      ],
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "name": "Base_Left_Rubble_Piece_02",
-      "translation": [
         0.09391523897647858,
         -0.12131453305482864,
         0.1436643898487091
@@ -52,7 +33,7 @@
       ]
     },
     {
-      "name": "Base_Left_Rubble_Piece_03",
+      "name": "Base_Left_Rubble_Piece_02",
       "translation": [
         0.1237792819738388,
         -0.014864601194858551,
@@ -71,7 +52,7 @@
       ]
     },
     {
-      "name": "Base_Left_Rubble_Piece_04",
+      "name": "Base_Left_Rubble_Piece_03",
       "translation": [
         0.00014351308345794678,
         -0.09111163765192032,
@@ -90,7 +71,7 @@
       ]
     },
     {
-      "name": "Base_Left_Rubble_Piece_05",
+      "name": "Base_Left_Rubble_Piece_04",
       "translation": [
         0.12205807864665985,
         -0.1525103747844696,
@@ -109,7 +90,7 @@
       ]
     },
     {
-      "name": "Base_Left_Rubble_Piece_06",
+      "name": "Base_Left_Rubble_Piece_05",
       "translation": [
         0.0776367336511612,
         -0.15330052375793457,
@@ -128,7 +109,7 @@
       ]
     },
     {
-      "name": "Base_Left_Rubble_Piece_07",
+      "name": "Base_Left_Rubble_Piece_06",
       "translation": [
         0.09929368644952774,
         -0.16725391149520874,
@@ -147,7 +128,7 @@
       ]
     },
     {
-      "name": "Base_Left_Rubble_Piece_08",
+      "name": "Base_Left_Rubble_Piece_07",
       "translation": [
         0.15189367532730103,
         -0.09423544257879257,
@@ -166,7 +147,7 @@
       ]
     },
     {
-      "name": "Base_Left_Rubble_Piece_09",
+      "name": "Base_Left_Rubble_Piece_08",
       "translation": [
         0.2494029849767685,
         -0.02693185955286026,
@@ -206,6 +187,25 @@
     {
       "name": "Base_Right_Rubble_Piece_02",
       "translation": [
+        -0.04713952913880348,
+        -0.0923788771033287,
+        0.12284700572490692
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Base_Right_Rubble_Piece_03",
+      "translation": [
         -0.3053320646286011,
         -0.06743163615465164,
         0.17681884765625
@@ -223,7 +223,7 @@
       ]
     },
     {
-      "name": "Base_Right_Rubble_Piece_03",
+      "name": "Base_Right_Rubble_Piece_04",
       "translation": [
         -0.38210201263427734,
         -0.21706166863441467,
@@ -242,7 +242,7 @@
       ]
     },
     {
-      "name": "Base_Right_Rubble_Piece_04",
+      "name": "Base_Right_Rubble_Piece_05",
       "translation": [
         -0.24153819680213928,
         0.08203903585672379,
@@ -261,7 +261,7 @@
       ]
     },
     {
-      "name": "Base_Right_Rubble_Piece_05",
+      "name": "Base_Right_Rubble_Piece_06",
       "translation": [
         -0.28066056966781616,
         0.11444190889596939,
@@ -280,7 +280,7 @@
       ]
     },
     {
-      "name": "Base_Right_Rubble_Piece_06",
+      "name": "Base_Right_Rubble_Piece_07",
       "translation": [
         -0.1552734375,
         -0.08419511467218399,
@@ -299,7 +299,7 @@
       ]
     },
     {
-      "name": "Base_Right_Rubble_Piece_07",
+      "name": "Base_Right_Rubble_Piece_08",
       "translation": [
         -0.306413471698761,
         -0.0650123730301857,
@@ -318,7 +318,7 @@
       ]
     },
     {
-      "name": "Base_Right_Rubble_Piece_08",
+      "name": "Base_Right_Rubble_Piece_09",
       "translation": [
         -0.15078191459178925,
         -0.05129022151231766,
@@ -337,7 +337,7 @@
       ]
     },
     {
-      "name": "Base_Right_Rubble_Piece_09",
+      "name": "Base_Right_Rubble_Piece_10",
       "translation": [
         -0.15714478492736816,
         0.1492430567741394,
@@ -356,7 +356,7 @@
       ]
     },
     {
-      "name": "Base_Right_Rubble_Piece_10",
+      "name": "Base_Right_Rubble_Piece_11",
       "translation": [
         -0.07861330360174179,
         -0.01803719252347946,
@@ -375,7 +375,7 @@
       ]
     },
     {
-      "name": "Base_Right_Rubble_Piece_11",
+      "name": "Base_Right_Rubble_Piece_12",
       "translation": [
         -0.16120919585227966,
         0.09133052825927734,
@@ -394,7 +394,7 @@
       ]
     },
     {
-      "name": "Base_Right_Rubble_Piece_12",
+      "name": "Base_Right_Rubble_Piece_13",
       "translation": [
         -0.3501995801925659,
         -0.36724066734313965,
@@ -413,7 +413,7 @@
       ]
     },
     {
-      "name": "Base_Right_Rubble_Piece_13",
+      "name": "Base_Right_Rubble_Piece_14",
       "translation": [
         -0.2582377791404724,
         0.11364096403121948,

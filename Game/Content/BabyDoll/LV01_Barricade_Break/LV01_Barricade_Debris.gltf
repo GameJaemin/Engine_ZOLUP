@@ -73,29 +73,29 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 11239,
+      "count": 11242,
       "max": [
-        1.0792181491851807,
-        0.4797300100326538,
-        0.46513527631759644
+        0.8386654853820801,
+        0.3465769588947296,
+        -0.07127222418785095
       ],
       "min": [
-        -0.6006211042404175,
-        0.001999974250793457,
-        -0.9942988753318787
+        -0.6406904458999634,
+        0.0019999444484710693,
+        -1.1544638872146606
       ],
       "type": "VEC3"
     },
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 11239,
+      "count": 11242,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 11239,
+      "count": 11242,
       "type": "VEC2"
     },
     {
@@ -108,26 +108,26 @@
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 134868,
+      "byteLength": 134904,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 134868,
-      "byteOffset": 134868,
+      "byteLength": 134904,
+      "byteOffset": 134904,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 89912,
-      "byteOffset": 269736,
+      "byteLength": 89936,
+      "byteOffset": 269808,
       "target": 34962
     },
     {
       "buffer": 0,
       "byteLength": 42288,
-      "byteOffset": 359648,
+      "byteOffset": 359744,
       "target": 34963
     }
   ],
@@ -139,7 +139,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 401936,
+      "byteLength": 402032,
       "uri": "LV01_Barricade_Debris.bin"
     }
   ]
