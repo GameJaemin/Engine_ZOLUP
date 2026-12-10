@@ -43,6 +43,18 @@
 					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
 					"targetName": "Hiding Spot · 기능",
 					"component": "HidingContentComponent",
+					"field": "hidingExitMask",
+					"value": 1
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "HidingContentComponent",
+					"field": "hidingEntrySideOnly",
+					"value": true
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "HidingContentComponent",
 					"field": "exitPoint",
 					"value": [0.0, -95.0, 70.0]
 				}, {

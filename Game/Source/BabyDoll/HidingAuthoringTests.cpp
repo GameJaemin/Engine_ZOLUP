@@ -1,5 +1,6 @@
 #include "HidingAuthoringTests.h"
 #include "Engine.h"
+#include <string_view>
 
 auto HidingAuthoringTests::Find(World &w) -> GameObject * {
     for (auto &o : w.GetGameObjects())
@@ -88,7 +89,7 @@ auto HidingAuthoringTests::OnUpdate(const InputState &, float) -> void {
         return;
       for (auto *a : HidingAuthoring::anchors)
         if (&a->GetGameObject()->GetWorld() == play->GetWorld())
-          Check(!a->GetStaticMesh(),
+          Check(!a->GetStaticMesh() && !a->markerState,
                 "Play clone hides editor position markers");
       Check(PrototypeMap::active != nullptr,
             "native Play session starts with hiding markers");
@@ -142,7 +143,7 @@ auto HidingAuthoringTests::OnUpdate(const InputState &, float) -> void {
       session->StopPlay(selection);
       HidingAuthoring::RefreshAll();
       root = Find(*edit->GetWorld());
-      Check(HidingAuthoring::Anchor(root, 0)->GetStaticMesh() != nullptr,
+      Check(HidingAuthoring::Anchor(root, 0)->markerState != nullptr,
             "Stop restores edit markers");
       Check(!session->HasUnsavedChanges(),
             "preview diagnosis and Play do not dirty saved edit map");
@@ -188,12 +189,8 @@ auto HidingAuthoringTests::OnUpdate(const InputState &, float) -> void {
             "root alias moves selectable hiding marker immediately");
       Check(!Field(*a, "positionCm").set(*a, Vector3{NAN, 0, 0}),
             "invalid anchor edit rejected");
-      DebugDrawList debug;
-      selection.Select(a->GetGameObject());
-      AppendSelectionHighlight(selection, debug);
-      Check(std::any_of(debug.meshOutlines.begin(), debug.meshOutlines.end(),
-                        [&](const auto &v) { return v.component == a; }),
-            "native selection outline highlights clicked hiding marker");
+      Check(!a->GetStaticMesh() && a->markerState != nullptr,
+            "hiding marker is a clickable editor icon, not a 3D mesh");
       session->NotifyWorldModified(*edit->GetWorld());
       session->RecordUndoState();
       Check(session->HasUnsavedChanges() && session->Undo(selection),
@@ -240,21 +237,17 @@ auto HidingAuthoringTests::OnUpdate(const InputState &, float) -> void {
       auto *r = HidingAuthoring::GetReport(root);
       Check(r && !r->literalExitClear && !r->exits.empty(),
             "obstructed specified point distinguishes alternative safe exits");
-      Check(HidingAuthoring::Anchor(root, 2)->GetMaterial() ==
-                AssetManager::Get().LoadMaterial(
-                    "Game/Content/BabyDoll/HidingAuthoring/"
-                    "Alternative.material.json"),
-            "alternative exit has amber 3D marker");
+      Check(HidingAuthoring::Anchor(root, 2)->markerState &&
+                std::string_view(HidingAuthoring::Anchor(root, 2)->markerState) == std::string_view("Alternative"),
+            "alternative exit has amber marker icon");
       block->item.halfExtents = {300, 180, 300};
       HidingAuthoring::RefreshAll();
       r = HidingAuthoring::GetReport(root);
       Check(r && r->exits.empty() && !r->canEnter,
             "live geometry resize marks all exit routes blocked");
-      Check(HidingAuthoring::Anchor(root, 2)->GetMaterial() ==
-                AssetManager::Get().LoadMaterial(
-                    "Game/Content/BabyDoll/HidingAuthoring/"
-                    "Blocked.material.json"),
-            "fully blocked exit has red 3D marker");
+      Check(HidingAuthoring::Anchor(root, 2)->markerState &&
+                std::string_view(HidingAuthoring::Anchor(root, 2)->markerState) == std::string_view("Blocked"),
+            "fully blocked exit has red marker icon");
       block->item.collision = false;
       HidingAuthoring::RefreshAll();
       r = HidingAuthoring::GetReport(root);
@@ -262,12 +255,7 @@ auto HidingAuthoringTests::OnUpdate(const InputState &, float) -> void {
             "removing blocker restores clear diagnosis without reopening map");
       {
         // Direction checkboxes live on the entry and exit markers. Each one is
-        // a mask bit; the marker gets an arrow per turned-on direction.
-        const auto material = [](const char *name) {
-          return AssetManager::Get().LoadMaterial(
-              std::string("Game/Content/BabyDoll/HidingAuthoring/") + name +
-              ".material.json");
-        };
+        // a mask bit of the hiding spot.
         const char *names[] = {"directionFront", "directionRight",
                                "directionBack", "directionLeft"};
         const int exitMask = p->item.hidingExitMask;
@@ -283,42 +271,24 @@ auto HidingAuthoringTests::OnUpdate(const InputState &, float) -> void {
           for (int d = 0; d < 4; ++d)
             Check(Field(*marker, names[d]).set(*marker, true),
                   "turn every direction on from the marker");
-          const auto all = marker->GetStaticMesh();
           Check(HidingAuthoring::MarkerMask(p->item, marker->kind) == 15 &&
-                    (!entry || !p->item.hidingEntrySideOnly) && all &&
-                    all->GetPath() == std::string("Game/Content/BabyDoll/HidingAuthoring/Directions/") +
-                                          (entry ? "Entry" : "Exit") + "_15.gltf|#0",
-                entry ? "entry marker edits the entry mask, saved as its file mesh"
-                      : "exit marker edits the exit mask, saved as its file mesh");
+                    (!entry || !p->item.hidingEntrySideOnly) && !marker->GetStaticMesh(),
+                entry ? "entry marker edits the entry mask" : "exit marker edits the exit mask");
           for (int d = 0; d < 4; ++d) {
             Check(Field(*marker, names[d]).set(*marker, false) &&
                       !(HidingAuthoring::MarkerMask(p->item, marker->kind) & (1 << d)),
                   (std::string(entry ? "entry " : "exit ") + names[d] + " turns off").c_str());
             r = HidingAuthoring::GetReport(root);
             const auto &rows = entry ? r->entries : r->directions;
-            Check(!rows[d].allowed && marker->GetStaticMesh() != all &&
-                      marker->GetStaticMesh()->vertices.size() < all->vertices.size(),
-                  "turning a direction off removes its arrow at once");
+            Check(!rows[d].allowed, "turning a direction off closes it at once");
             Check(Field(*marker, names[d]).set(*marker, true) &&
-                      marker->GetStaticMesh() == all,
-                  "turning it back on brings the arrow back");
-          }
-          {
-            // The marker faces away from the hiding point, so "front" reads
-            // right in the viewport whatever way the spot is turned.
-            const auto m = marker->GetGameObject()->GetComponent<TransformComponent>()->GetWorldMatrix();
-            Vector3 facing = m.TransformPoint({0, 0, 1}) - m.TransformPoint({});
-            const auto hide = root->GetComponent<TransformComponent>()->GetWorldMatrix().TransformPoint(
-                HidingAuthoring::Point(*p, 1));
-            Vector3 out = m.TransformPoint({}) - hide;
-            facing.y = out.y = 0;
-            Check(facing.Length() > 0 && out.Length() > 0 &&
-                      facing.Dot(out) / (facing.Length() * out.Length()) > .999f,
-                  "marker arrows point away from the hiding point");
+                      (HidingAuthoring::MarkerMask(p->item, marker->kind) & (1 << d)),
+                  "turning it back on reopens it");
           }
           for (int d = 0; d < 4; ++d)
             Check(Field(*marker, names[d]).set(*marker, false), "all off");
-          Check(marker->GetMaterial() == material("Disabled"),
+          Check(marker->markerState &&
+                std::string_view(marker->markerState) == std::string_view("Disabled"),
                 "a marker with every direction off turns gray");
         }
         p->item.hidingExitMask = exitMask;
@@ -346,7 +316,7 @@ auto HidingAuthoringTests::OnUpdate(const InputState &, float) -> void {
       }
       HidingAuthoring::floorFilter = 2;
       HidingAuthoring::RefreshAll();
-      Check(!HidingAuthoring::Anchor(root, 0)->GetStaticMesh(),
+      Check(!HidingAuthoring::Anchor(root, 0)->markerState,
             "basement filter hides ground-floor anchors");
       HidingAuthoring::floorFilter = 0;
       HidingAuthoring::RefreshAll();

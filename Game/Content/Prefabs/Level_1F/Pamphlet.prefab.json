@@ -1,23 +1,45 @@
 {
 	"rootObject": "536a15bf-d94c-4f85-8720-372dfec81330",
 	"objects": [{
-			"id": "b27c799b-52f0-4ecf-b107-07c292b530b0",
-			"name": "Art (replaceable)",
+			"id": "58cb8210-73cf-476a-9538-37f1c26a4922",
+			"name": "Pamphlet red circle mark",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [0.44, 0.08, 0.3]
+						"position": [6.5144, 0.2147, -3.945],
+						"rotationQuaternion": [0.0, 0.0697566, 0.0, 0.997564],
+						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Torus.006 %7C bottom pivot.001_Part0"
 						},
 						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|BD Faded red cloth.005"
+						}
+					}
+				}]
+		}, {
+			"id": "b27c799b-52f0-4ecf-b107-07c292b530b0",
+			"name": "Art (replaceable)",
+			"children": ["58cb8210-73cf-476a-9538-37f1c26a4922"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, -4.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.14, 1.0, 1.14]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|box 0.30x0.21x0.00 %7C bottom pivot.001_Part0"
+						},
+						"material": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|BD Cream paper.005"
 						}
 					}
 				}]

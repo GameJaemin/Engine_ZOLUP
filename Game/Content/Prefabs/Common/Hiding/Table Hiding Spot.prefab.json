@@ -56,7 +56,29 @@
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "TransformComponent",
 					"field": "scale",
-					"value": [1.5, 1.0, 1.2]
+					"value": [1.0, 1.0, 1.0]
+				}, {
+					"target": "162723af-f147-415f-8240-d51a70265226",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [0.0, -45.0, 0.0]
+				}, {
+					"target": "162723af-f147-415f-8240-d51a70265226",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Display001 %7C fitted mesh and original UVs Engine_Part2"
+					}
+				}, {
+					"target": "162723af-f147-415f-8240-d51a70265226",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "material",
+					"value": {
+						"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Ornate mantel %7C lower walnut and aged brass.001"
+					}
 				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
@@ -69,6 +91,74 @@
 					"component": "TransformComponent",
 					"field": "position",
 					"value": [0.0, -45.0, 72.0]
+				}],
+			"addedObjects": [{
+					"target": "162723af-f147-415f-8240-d51a70265226",
+					"targetName": "Art readable blockout (replaceable)",
+					"children": ["e0cfd8df-7822-4076-a3f7-371d7761045f", "fb632f45-40db-4068-9b1b-81c157e5527c", "396d4895-b772-4095-a57b-408685e5c190"]
+				}]
+		}, {
+			"id": "e0cfd8df-7822-4076-a3f7-371d7761045f",
+			"name": "Art: Display001_Part0",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Display001 %7C fitted mesh and original UVs Engine_Part0"
+						},
+						"material": {
+							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|tripo_mat_6d390efa.001"
+						}
+					}
+				}]
+		}, {
+			"id": "fb632f45-40db-4068-9b1b-81c157e5527c",
+			"name": "Art: Display001_Part1",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Display001 %7C fitted mesh and original UVs Engine_Part1"
+						},
+						"material": {
+							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Ornate mantel %7C upper rim satin walnut.001"
+						}
+					}
+				}]
+		}, {
+			"id": "396d4895-b772-4095-a57b-408685e5c190",
+			"name": "Art: Display001_Part4",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Display001 %7C fitted mesh and original UVs Engine_Part4"
+						},
+						"material": {
+							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Ornate mantel %7C clear exhibition side glazing.001"
+						}
+					}
 				}]
 		}]
 }

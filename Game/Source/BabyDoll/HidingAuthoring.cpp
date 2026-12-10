@@ -306,22 +306,23 @@ auto PrototypeHidingAuthoringComponent::CreateMarkers(bool create) -> bool {
 }
 
 auto PrototypeHidingAnchorComponent::Refresh() -> void {
+  // Markers are drawn as editor icons (InteractionVolumeVisualizer), the same
+  // ring-and-post icon as player passages; the anchor keeps no 3D mesh.
+  if (GetStaticMesh())
+    SetStaticMesh(nullptr);
+  markerState = nullptr;
   auto *p = Placement();
   auto *root = Root();
   auto *owner =
       root ? root->GetComponent<PrototypeHidingAuthoringComponent>() : nullptr;
   if (!p || kind < 0 || kind >= HidingAuthoring::AnchorKinds || HasBegunPlay() ||
       GetGameObject()->GetWorld().HasBegunPlay() || !HidingAuthoring::show ||
-      (owner && !owner->previewEnabled)) {
-    SetStaticMesh(nullptr);
+      (owner && !owner->previewEnabled))
     return;
-  }
   float y = root->GetComponent<TransformComponent>()->GetWorldPosition().y;
   if ((HidingAuthoring::floorFilter == 1 && y < -100) ||
-      (HidingAuthoring::floorFilter == 2 && y >= -100)) {
-    SetStaticMesh(nullptr);
+      (HidingAuthoring::floorFilter == 2 && y >= -100))
     return;
-  }
   const char *material = kind == 0 ? "Entry" : kind == 1 ? "Hide" : "Clear";
   auto *r = HidingAuthoring::GetReport(root);
   const int mask = HidingAuthoring::MarkerMask(p->item, kind);
@@ -337,27 +338,7 @@ auto PrototypeHidingAnchorComponent::Refresh() -> void {
                  : r->literalExitClear || !(mask & 1) ? "Clear"
                                                       : "Alternative";
   }
-  const char *shape = kind == 0 ? "Entry" : kind == 1 ? "Hide" : "Exit";
-  std::string path = std::string("Game/Content/BabyDoll/HidingAuthoring/") + shape + ".gltf|#0";
-  if (kind != 1) {
-    // Entry / exit marker: an arrow per turned-on direction. The marker turns
-    // so its arrows read from the hiding point (front = away from it).
-    path = std::string("Game/Content/BabyDoll/HidingAuthoring/Directions/") + shape + "_" +
-           std::to_string(mask & 15) + ".gltf|#0";
-    auto *t = GetGameObject()->GetComponent<TransformComponent>();
-    const Vector3 out = Position() - HidingAuthoring::Point(*p, 1);
-    if (std::abs(out.x) + std::abs(out.z) > .01f) {
-      const float yaw = std::atan2(out.x, out.z) * 57.2957795f;
-      const auto want = Quaternion::CreateFromEulerAngles({0, yaw, 0});
-      const auto now = t->GetRotationQuaternion();
-      if (std::abs(want.x * now.x + want.y * now.y + want.z * now.z + want.w * now.w) < .99999f)
-        t->SetRotation({0, yaw, 0});
-    }
-  }
-  SetStaticMesh(AssetManager::Get().LoadStaticMesh(path));
-  (void)SetMaterial(AssetManager::Get().LoadMaterial(
-      std::string("Game/Content/BabyDoll/HidingAuthoring/") + material +
-      ".material.json"));
+  markerState = material;
 }
 
 auto HidingAuthoring::SelectedRoot() -> const GameObject * {
