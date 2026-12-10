@@ -78,7 +78,7 @@ auto LevelWalkApplication::OnGui() -> void {
  }
 
 auto LevelWalkApplication::OnShutdown() noexcept -> void {
-  if(engine){engine->SetCursorConfined(false);engine->SetCursorVisible(true);}
+  if(engine){engine->SetCursorMode(CursorMode::Visible);}
   target.Shutdown();meshes.clear();if(context)context->SetWorld(nullptr);context=nullptr;engine=nullptr;
  }
 

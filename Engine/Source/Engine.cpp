@@ -224,14 +224,9 @@ int Engine::Run(IApplication& application)
 	return exitCode;
 }
 
-void Engine::SetCursorConfined(bool confined)
+void Engine::SetCursorMode(CursorMode mode)
 {
-	windowsApplication.SetCursorConfined(confined);
-}
-
-void Engine::SetCursorVisible(bool visible)
-{
-	windowsApplication.SetCursorVisible(visible);
+	windowsApplication.SetCursorMode(mode);
 }
 
 bool Engine::SetWindowMode(WindowMode mode)

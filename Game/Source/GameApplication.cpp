@@ -110,8 +110,7 @@ bool GameApplication::OnInitialize(Engine& inEngine)
 	}
 
 	cursorCaptured = true;
-	engine->SetCursorConfined(true);
-	engine->SetCursorVisible(false);
+	engine->SetCursorMode(CursorMode::Captured);
 	Log::Write(LogLevel::Info, "Camera", "Active camera: third-person orbit");
 	return true;
 }
@@ -125,15 +124,13 @@ void GameApplication::OnUpdate(const InputState& input, float deltaTime)
 		if (event.key == Key::Escape && cursorCaptured)
 		{
 			cursorCaptured = false;
-			engine->SetCursorConfined(false);
-			engine->SetCursorVisible(true);
+			engine->SetCursorMode(CursorMode::Visible);
 		}
 		else if (event.key == Key::MouseLeft && !cursorCaptured)
 		{
 			cursorCaptured = true;
 			justCaptured = true;
-			engine->SetCursorConfined(true);
-			engine->SetCursorVisible(false);
+			engine->SetCursorMode(CursorMode::Captured);
 		}
 	}
 	// World 갱신은 엔진이 OnUpdate 뒤에 한다. 여기서는 그 전에 캐릭터의 이동, 포즈 선택, 카메라를 적용한다.
@@ -155,8 +152,7 @@ void GameApplication::OnShutdown() noexcept
 
 	if (engine != nullptr)
 	{
-		engine->SetCursorVisible(true);
-		engine->SetCursorConfined(false);
+		engine->SetCursorMode(CursorMode::Visible);
 	}
 
 	engine = nullptr;

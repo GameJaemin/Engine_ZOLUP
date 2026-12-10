@@ -257,10 +257,9 @@ bool WindowsApplication::Shutdown()
 {
 	shutdownStarted = true;
 
-	SetCursorVisible(true);
-
-	cursorConfinementRequested = false;
-	const bool cursorReleased = UpdateCursorConfinement();
+	cursorMode = CursorMode::Visible;
+	UpdateCursorVisibility();
+	const bool cursorReleased = UpdateCursorClip();
 	const bool rawInputUnregistered = UnregisterRawMouseInput();
 
 	// 창을 파괴하기 전에 드롭 대상 등록을 해제한다.
@@ -566,18 +565,17 @@ LRESULT WindowsApplication::WindowProc(HWND windowHandle, UINT message, WPARAM w
 		{
 		// WM_CLOSE는 앱이 거절할 수 있으므로 커서 설정을 바꾸지 않는다. 실제 종료 때는 Shutdown이 되돌린다.
 		case WM_DESTROY:
-			windowsApplication->SetCursorVisible(true);
-			windowsApplication->SetCursorConfined(false);
+			windowsApplication->SetCursorMode(CursorMode::Visible);
 			break;
 
 		case WM_KILLFOCUS:
 			windowsApplication->UpdateCursorVisibility(true);
-			// 설정은 유지하고 실제 제한만 해제한다.
-			if (windowsApplication->cursorConfined)
+			// 요청한 상태는 유지하고 실제 붙잡기만 푼다.
+			if (windowsApplication->cursorClipped)
 			{
 				if (ClipCursor(nullptr))
 				{
-					windowsApplication->cursorConfined = false;
+					windowsApplication->cursorClipped = false;
 				}
 				else
 				{
@@ -589,7 +587,7 @@ LRESULT WindowsApplication::WindowProc(HWND windowHandle, UINT message, WPARAM w
 		case WM_SETFOCUS:
 		case WM_MOVE:
 		case WM_SIZE:
-			windowsApplication->UpdateCursorConfinement();
+			windowsApplication->UpdateCursorClip();
 			windowsApplication->UpdateCursorVisibility();
 			break;
 
@@ -650,15 +648,19 @@ const InputState& WindowsApplication::GetInputState() const
 	return inputState;
 }
 
-void WindowsApplication::SetCursorConfined(bool confined)
+void WindowsApplication::SetCursorMode(CursorMode mode)
 {
-	cursorConfinementRequested = confined;
-	UpdateCursorConfinement();
-}
+	if (mode == cursorMode) { return; }
 
-void WindowsApplication::SetCursorVisible(bool visible)
-{
-	cursorVisibleRequested = visible;
+	if (mode == CursorMode::Captured && !GetCursorPos(&capturedCursorPosition))
+	{
+		// 붙잡을 위치를 모르면 상태를 바꾸지 않는다.
+		LogWindowsError("GetCursorPos", GetLastError());
+		return;
+	}
+
+	cursorMode = mode;
+	UpdateCursorClip();
 	UpdateCursorVisibility();
 }
 
@@ -709,16 +711,16 @@ bool WindowsApplication::UnregisterRawMouseInput()
 	return true;
 }
 
-bool WindowsApplication::UpdateCursorConfinement()
+bool WindowsApplication::UpdateCursorClip()
 {
-	const bool shouldConfine = cursorConfinementRequested && window != nullptr && GetFocus() == window && !IsIconic(window);
+	const bool shouldClip = cursorMode == CursorMode::Captured && window != nullptr && GetFocus() == window && !IsIconic(window);
 
-	if (shouldConfine)
+	if (shouldClip)
 	{
-		return ApplyCursorConfinement();
+		return ApplyCursorClip();
 	}
 
-	if (!cursorConfined) { return true; }
+	if (!cursorClipped) { return true; }
 
 	if (!ClipCursor(nullptr))
 	{
@@ -726,42 +728,22 @@ bool WindowsApplication::UpdateCursorConfinement()
 		return false;
 	}
 
-	cursorConfined = false;
+	cursorClipped = false;
 	return true;
 }
 
-bool WindowsApplication::ApplyCursorConfinement()
+bool WindowsApplication::ApplyCursorClip()
 {
-	RECT clientRect = {};
-	if (!GetClientRect(window, &clientRect))
-	{
-		LogWindowsError("GetClientRect", GetLastError());
-		return false;
-	}
+	// right와 bottom은 포함하지 않으므로 커서가 머물 수 있는 곳은 붙잡은 한 점뿐이다. 다른 곳에 있던 커서는 이 점으로 옮겨진다.
+	const RECT clipRect{ capturedCursorPosition.x, capturedCursorPosition.y, capturedCursorPosition.x + 1, capturedCursorPosition.y + 1 };
 
-	if (clientRect.right <= clientRect.left || clientRect.bottom <= clientRect.top)
-	{
-		return false;
-	}
-
-	POINT topLeft{ clientRect.left, clientRect.top };
-	POINT bottomRight{ clientRect.right, clientRect.bottom };
-
-	if (!ClientToScreen(window, &topLeft) || !ClientToScreen(window, &bottomRight))
-	{
-		LogWindowsError("ClientToScreen", GetLastError());
-		return false;
-	}
-
-	const RECT screenRect{ topLeft.x, topLeft.y, bottomRight.x, bottomRight.y };
-
-	if (!ClipCursor(&screenRect))
+	if (!ClipCursor(&clipRect))
 	{
 		LogWindowsError("ClipCursor", GetLastError());
 		return false;
 	}
 
-	cursorConfined = true;
+	cursorClipped = true;
 	return true;
 }
 
@@ -797,7 +779,7 @@ void WindowsApplication::UpdateCursorVisibility(bool forceVisible)
 		if (!PtInRect(&clientRect, cursorPosition)) { return; }
 	}
 
-	const bool shouldShow = forceVisible || cursorVisibleRequested || GetFocus() != window || IsIconic(window);
+	const bool shouldShow = forceVisible || cursorMode == CursorMode::Visible || GetFocus() != window || IsIconic(window);
 	HCURSOR cursor = nullptr;
 	if (shouldShow)
 	{

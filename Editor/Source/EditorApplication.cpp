@@ -503,7 +503,7 @@ void EditorApplication::OnUpdate(const InputState& input, float deltaTime)
 
 		if (slot.viewport->UpdateCamera(input, deltaTime))
 		{
-			engine->SetCursorVisible(true);
+			engine->SetCursorMode(CursorMode::Visible);
 		}
 	}
 }
@@ -553,7 +553,7 @@ void EditorApplication::OnGui()
 
 		if (slot.viewport->TryBeginCameraControl(slot.panel->WasImageCameraPressed()))
 		{
-			engine->SetCursorVisible(false);
+			engine->SetCursorMode(CursorMode::Captured);
 		}
 		if (slot.viewport->IsPanelFocused()) { activeViewportIndex = i; }
 		// 닫기 버튼을 누른 프레임이다.
@@ -711,7 +711,7 @@ void EditorApplication::OnShutdown() noexcept
 		// 조작 중에 종료되면 숨긴 커서가 남지 않도록 되돌린다.
 		if (slot.viewport->StopCameraControl())
 		{
-			engine->SetCursorVisible(true);
+			engine->SetCursorMode(CursorMode::Visible);
 		}
 
 		// 한 번도 연 적 없는 창은 등록한 렌더 타깃이 없어 바로 성공한다.
@@ -937,7 +937,7 @@ void EditorApplication::HandleViewportClosed(int index)
 {
 	if (viewportSlots[index].viewport->StopCameraControl())
 	{
-		engine->SetCursorVisible(true);
+		engine->SetCursorMode(CursorMode::Visible);
 	}
 	if (activeViewportIndex == index) { activeViewportIndex = 0; }
 }

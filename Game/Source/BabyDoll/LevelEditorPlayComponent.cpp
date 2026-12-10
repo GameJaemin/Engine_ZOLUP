@@ -83,7 +83,7 @@ auto LevelEditorPlayComponent::DrawPanel() -> void {
    if(ImGui::Button(firstPerson?"Third person":"Eye height 1.10m"))SetFirstPerson(!firstPerson);ImGui::SameLine();if(ImGui::Button(overviewMode?"Return to teddy":"Whole map")){overviewMode=!overviewMode;PresentCamera(1);}
    if(ImGui::BeginCombo("Go to room",room.c_str())){for(const auto& [name,p]:destinations)if(ImGui::Selectable(name.c_str())){movement.Teleport(p);room=name;overviewMode=false;orbit.Reset(Pivot(),90,config);yaw=90;PresentActor();PresentCamera(1);}ImGui::EndCombo();}
    auto size=ImGui::GetContentRegionAvail();size.x=(std::max)(1.0f,size.x);size.y=(std::max)(1.0f,(std::min)(size.y,size.x*9.0f/16.0f));size.x=(std::min)(size.x,size.y*16.0f/9.0f);
-   const auto tex=GetRenderTarget().FindTextureID();if(tex){ImGui::Image(static_cast<ImTextureID>(tex),size);if(running&&ImGui::IsItemClicked(ImGuiMouseButton_Left)){captured=true;skipMouse=true;if(LevelEditorPlay::host){LevelEditorPlay::host->SetCursorConfined(true);LevelEditorPlay::host->SetCursorVisible(false);}}}
+   const auto tex=GetRenderTarget().FindTextureID();if(tex){ImGui::Image(static_cast<ImTextureID>(tex),size);if(running&&ImGui::IsItemClicked(ImGuiMouseButton_Left)){captured=true;skipMouse=true;if(LevelEditorPlay::host){LevelEditorPlay::host->SetCursorMode(CursorMode::Captured);}}}
    if(!focused&&!captured)input={};
   }
   else{focused=false;ReleaseCapture();input={};}
@@ -108,7 +108,7 @@ auto LevelEditorPlayComponent::CollectMeshes(GameObject& object) -> void {if(aut
 
 auto LevelEditorPlayComponent::RestoreMeshes(bool hide) -> void {if(!GetGameObject())return;for(const auto& v:meshes)if(auto* object=GetGameObject()->GetWorld().FindGameObject(v.id))if(auto* c=object->GetComponent<StaticMeshComponent>())c->SetStaticMesh(hide?nullptr:v.mesh);}
 
-auto LevelEditorPlayComponent::ReleaseCapture() -> void {captured=false;if(LevelEditorPlay::host){LevelEditorPlay::host->SetCursorConfined(false);LevelEditorPlay::host->SetCursorVisible(true);}}
+auto LevelEditorPlayComponent::ReleaseCapture() -> void {captured=false;if(LevelEditorPlay::host){LevelEditorPlay::host->SetCursorMode(CursorMode::Visible);}}
 
 auto LevelEditorPlayComponent::Reset() -> void {movement.Reset(initialPlayer.position);movement.SetYaw(90);yaw=90;pitch=0;orbit.Reset(Pivot(),90,config);if(auto* doll=GetDoll()){doll->RestoreAuthoredPose();doll->Reset(initialPlayer.position,false);}PresentActor();PresentCamera(1);}
 

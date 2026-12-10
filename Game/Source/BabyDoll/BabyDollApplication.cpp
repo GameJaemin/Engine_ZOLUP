@@ -885,8 +885,7 @@ void BabyDollApplication::SetCaptured(bool newCaptured)
 	if (newCaptured) { grayboxReview = false; scenarioEscMenu = false; }
 	captured = newCaptured;
 	justCaptured = newCaptured;
-	engine->SetCursorConfined(newCaptured);
-	engine->SetCursorVisible(!newCaptured);
+	engine->SetCursorMode(newCaptured ? CursorMode::Captured : CursorMode::Visible);
 	pending = {};
 	accumulator = 0.0f;
 }
@@ -1369,8 +1368,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 		rearView->Clear();
 		// 고정 틱 처리 도중 입력 누적기를 초기화하지 않는다.
 		captured = false;
-		engine->SetCursorConfined(false);
-		engine->SetCursorVisible(true);
+		engine->SetCursorMode(CursorMode::Visible);
 		return;
 	}
 	if (config.v4Rules) { StepV4(deltaTime); }
@@ -2010,7 +2008,7 @@ void BabyDollApplication::OnShutdown() noexcept
 	if (checkpointWriter) { checkpointWriter->Shutdown(); checkpointWriter.reset(); }
 	audio.Shutdown();
 	if (engine) { engine->GetAudioSystem().SetMasterVolume(masterVolumeBeforePlay); }
-	if (engine) { engine->SetCursorVisible(true); engine->SetCursorConfined(false); }
+	if (engine) { engine->SetCursorMode(CursorMode::Visible); }
 	if (rearView) { rearView->Clear(); }
 	rearView = nullptr;
 	caughtCamera = nullptr;

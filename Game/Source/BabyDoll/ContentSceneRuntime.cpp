@@ -1768,8 +1768,7 @@ bool BabyDollApplication::UseContentGameplay(int hand, int selectedIndex)
 		evacuationMapOpen = true;
 		paused = !config.v4Rules || v4MapViewPause;
 		captured = false;
-		engine->SetCursorConfined(false);
-		engine->SetCursorVisible(true);
+		engine->SetCursorMode(CursorMode::Visible);
 		return true;
 	}
 	// v5 4.7: a key that opens a door is a card key. It goes straight to the

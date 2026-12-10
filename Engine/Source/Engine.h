@@ -59,19 +59,10 @@ public:
 	int Run(IApplication& application);
 
 	/**
-	 * 커서 가두기 설정을 지정한다. 메인 스레드에서 호출한다.
-	 * 애플리케이션의 OnInitialize부터 OnShutdown까지 사용할 수 있다.
-	 * 포커스 상실 또는 최소화 중에는 설정을 유지하고 실제 제한만 해제한다.
-	 * 설정이 켜져 있으면 창으로 복귀해 조작 가능한 상태가 될 때 다시 적용한다.
+	 * 커서 상태를 바꾼다. Captured는 숨기고 지금 위치에 붙잡으며, Visible로 돌아오면 그 자리에 다시 보인다.
+	 * 애플리케이션의 OnInitialize부터 OnShutdown까지 메인 스레드에서 호출한다. 포커스 상실 또는 최소화 중에도 요청한 상태는 유지하고 복귀 시 다시 반영한다.
 	 */
-	void SetCursorConfined(bool confined);
-
-	/**
-	 * 커서 표시 설정을 지정한다. 메인 스레드에서 호출한다.
-	 * 애플리케이션의 OnInitialize부터 OnShutdown까지 사용할 수 있다.
-	 * 숨김 설정은 포커스 상실 또는 최소화 중에도 유지하며 복귀 시 다시 반영한다.
-	 */
-	void SetCursorVisible(bool visible);
+	void SetCursorMode(CursorMode mode);
 
 	/**
 	 * 창 모드를 바꾼다. WindowedFullscreen은 창이 있는 모니터 전체를 덮고, Windowed는 덮기 전의 위치, 크기, 최대화 상태로 되돌린다.

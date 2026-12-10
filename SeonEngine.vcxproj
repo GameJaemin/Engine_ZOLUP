@@ -218,6 +218,7 @@
     <ClInclude Include="Engine\Source\Physics\JoltPhysicsScene.h" />
     <ClInclude Include="Engine\Source\Physics\JoltRuntime.h" />
     <ClInclude Include="Engine\Source\IApplication.h" />
+    <ClInclude Include="Engine\Source\CursorMode.h" />
     <ClInclude Include="Engine\Source\CursorShape.h" />
     <ClInclude Include="Engine\Source\ImGuiSystem.h" />
     <ClInclude Include="Engine\Source\Core\FileHelper.h" />

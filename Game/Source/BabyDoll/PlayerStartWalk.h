@@ -120,8 +120,7 @@ public:
           captured = true;
           skipMouse = true;
           if (LevelEditorPlay::host) {
-            LevelEditorPlay::host->SetCursorConfined(true);
-            LevelEditorPlay::host->SetCursorVisible(false);
+            LevelEditorPlay::host->SetCursorMode(CursorMode::Captured);
           }
         }
       }
@@ -153,8 +152,7 @@ private:
   }
   void ReleaseCapture() {
     if (captured && LevelEditorPlay::host) {
-      LevelEditorPlay::host->SetCursorConfined(false);
-      LevelEditorPlay::host->SetCursorVisible(true);
+      LevelEditorPlay::host->SetCursorMode(CursorMode::Visible);
     }
     captured = false;
   }

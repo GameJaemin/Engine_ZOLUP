@@ -771,6 +771,9 @@
     <ClInclude Include="Engine\Source\IApplication.h">
       <Filter>Engine\Source</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\CursorMode.h">
+      <Filter>Engine\Source</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\CursorShape.h">
       <Filter>Engine\Source</Filter>
     </ClInclude>

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CursorMode.h"
 #include "CursorShape.h"
 #include "Input/FileDragState.h"
 #include "Input/InputState.h"
@@ -137,25 +138,14 @@ public:
 	const InputState& GetInputState() const;
 
 	/**
-	 * 커서 가두기 설정을 저장하고 현재 창 상태에 맞춰 실제 제한을 갱신한다.
-	 * 메인 스레드에서 호출한다.
-	 * 포커스 상실 또는 최소화 중에는 설정을 유지하고 실제 제한만 해제한다.
-	 * 설정이 켜져 있으면 포커스가 있고 최소화되지 않은 창으로 복귀할 때 다시 적용한다.
-	 * 실제 적용 또는 해제에 실패해도 설정은 유지한다.
+	 * 커서 상태를 바꾼다. 메인 스레드에서 호출한다. 같은 상태의 반복 호출은 붙잡은 위치를 바꾸지 않는다.
+	 * Captured는 포커스가 있고 최소화되지 않은 동안만 실제로 숨기고 붙잡으며, 그 밖에는 보이고 풀린다. 복귀하면 처음 붙잡은 위치에 다시 붙잡는다.
 	 */
-	void SetCursorConfined(bool confined);
-
-	/**
-	 * 커서 표시 설정을 저장하고 현재 커서에 반영한다. 메인 스레드에서 호출한다.
-	 * 우리 창의 클라이언트 영역 또는 마우스 캡처 중에만 커서 모양을 변경한다.
-	 * 숨김은 포커스가 있고 최소화되지 않은 창에서 적용하며, 그 외에는 SetCursorShape로 지정한 모양을 사용한다.
-	 * 포커스 상실 또는 최소화 중에도 저장한 설정은 유지한다.
-	 */
-	void SetCursorVisible(bool visible);
+	void SetCursorMode(CursorMode mode);
 
 	/**
 	 * 클라이언트 영역에서 보일 커서 모양을 지정한다. 메인 스레드에서 호출한다.
-	 * SetCursorVisible로 숨긴 동안에는 모양과 관계없이 숨긴다. 기본값은 Arrow다.
+	 * Captured 동안에는 모양과 관계없이 숨긴다. 기본값은 Arrow다.
 	 */
 	void SetCursorShape(CursorShape shape);
 
@@ -166,15 +156,15 @@ private:
 	/** 등록을 해제한다. 미등록 상태의 반복 호출은 성공한다. */
 	bool UnregisterRawMouseInput();
 
-	/** 저장한 설정과 창의 포커스 및 최소화 상태에 따라 실제 제한을 적용하거나 해제한다. */
-	bool UpdateCursorConfinement();
+	/** 요청한 상태와 창의 포커스 및 최소화 상태에 따라 붙잡기를 적용하거나 푼다. */
+	bool UpdateCursorClip();
 
-	/** 현재 클라이언트 영역을 화면 좌표로 변환해 제한을 적용한다. */
-	bool ApplyCursorConfinement();
+	/** 붙잡은 위치를 1픽셀 사각형으로 제한해 커서가 움직이지 않게 한다. */
+	bool ApplyCursorClip();
 
 	/**
 	 * 우리 창의 클라이언트 영역 또는 마우스 캡처 중인 커서에 표시 설정을 반영한다.
-	 * forceVisible이 true면 저장된 설정을 바꾸지 않고 표시를 우선한다.
+	 * forceVisible이 true면 요청한 상태를 바꾸지 않고 표시를 우선한다.
 	 */
 	void UpdateCursorVisibility(bool forceVisible = false);
 
@@ -182,12 +172,12 @@ private:
 	InputState inputState;
 	// 등록 성공 후 설정하고, 해제 성공 후 지운다.
 	bool rawMouseInputRegistered{false};
-	// 호출자가 요청한 설정이며 포커스 상실 또는 최소화 중에도 유지한다.
-	bool cursorConfinementRequested = false;
-	// 실제 제한 적용에 성공하면 설정하고, 해제에 성공하면 지운다.
-	bool cursorConfined = false;
-	// 호출자가 요청한 표시 설정이며 포커스 상실 또는 최소화 중에도 유지한다.
-	bool cursorVisibleRequested = true;
+	// 호출자가 요청한 상태이며 포커스 상실 또는 최소화 중에도 유지한다.
+	CursorMode cursorMode = CursorMode::Visible;
+	// Captured로 들어간 순간의 화면 좌표다. cursorMode가 Captured인 동안만 의미가 있다.
+	POINT capturedCursorPosition = {};
+	// 실제 붙잡기에 성공하면 설정하고, 해제에 성공하면 지운다.
+	bool cursorClipped = false;
 	// 커서를 보일 때 사용할 모양이다.
 	CursorShape cursorShape = CursorShape::Arrow;
 };

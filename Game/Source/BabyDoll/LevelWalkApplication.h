@@ -28,7 +28,7 @@ private:
  static void HideReviewVisuals(GameObject& object);
  static void Check(bool ok,const char* message){if(!ok)throw std::runtime_error(std::string("LV01 walk: ")+message);}
  void CollectMeshes(GameObject& object);
- void Capture(bool value){captured=value;skipMouse=value;engine->SetCursorConfined(value);engine->SetCursorVisible(!value);}
+ void Capture(bool value){captured=value;skipMouse=value;engine->SetCursorMode(value?CursorMode::Captured:CursorMode::Visible);}
  Vector3 Pivot() const{return move->GetPosition()+Vector3{0,config.playerHeight+40,0};}
  void Reset();
  void SetFirstPerson(bool value);
