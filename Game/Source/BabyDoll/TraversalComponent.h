@@ -61,7 +61,7 @@ public:
 	/** 진행 중인 기어가기 통로를 반대편 끝에서 바로 나온다. 출구가 막혀 있으면 아무것도 바꾸지 않고 false다. */
 	bool PassThrough(PlayerMoveComponent& player, const GameplaySpace& space, const PrototypeConfig& config = {});
 	void Step(const PrototypeCommand& command, float deltaTime, const PrototypeConfig& config, const GameplaySpace& space, PlayerMoveComponent& player);
-	void Reset(float capacity=10.0f) { active = -1; progress = sinceFoot = stumbleTime = 0.0f; stamina=capacity; lastFoot = -1; slips = 0; }
+	void Reset(float capacity=10.0f) { active = -1; progress = sinceFoot = stumbleTime = 0.0f; stamina=capacity; lastFoot = -1; slips = 0; turnedBack = false; }
 	bool IsActive() const { return active >= 0; }
 	bool IsHidden() const { return active >= 0 && links[active].kind != TraversalKind::Ladder; }
 	bool UsesFixedCamera() const { return active >= 0 && (links[active].authoredFixedCamera || links[active].kind == TraversalKind::Crawl || (links[active].kind == TraversalKind::Ladder && reverse)); }
@@ -70,6 +70,8 @@ public:
 	float GetStamina() const { return stamina; }
 	float GetSpeed() const { return speed; }
 	bool MadeMistake() const { return mistake; }
+	/** The last crawl turned back and left by the mouth it came in by (it did not pass through). */
+	bool TurnedBack() const { return turnedBack; }
 	int GetFloor() const { return floor; }
 	int GetLastFoot() const { return lastFoot; }
 	int GetMistakeFoot() const { return mistakeFoot; }
@@ -87,4 +89,8 @@ private:
 	bool reverse = false;
 	bool mistake = false;
 	float stumbleTime=0.0f;
+	// Crawl: the player already turned back once this crawl (blocked inside or no room to stand at the far mouth).
+	bool turnedBack = false;
+	/** Crawl only: head back to the mouth the player came in by, once per crawl. False if it already turned. */
+	bool TurnBack(PlayerMoveComponent& player);
 };

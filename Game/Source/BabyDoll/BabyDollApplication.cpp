@@ -2,6 +2,7 @@
 #define NOMINMAX
 #endif
 #include "BabyDollApplication.h"
+#include "LurePathPreview.h"
 #include "ScenarioStitchActors.h"
 #include "PlayerUi.h"
 #include <cmath>
@@ -842,6 +843,12 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 		const auto& children = part->GetChildren();
 		ringParts.insert(ringParts.end(), children.begin(), children.end());
 	}
+	lurePathPreview = std::make_unique<LurePathPreview>();
+	if (!lurePathPreview->Initialize(*world, ringModel))
+	{
+		Log::Write(LogLevel::Warning, "BabyDoll", "Lure path preview materials are missing; the held lure shows no path");
+		lurePathPreview.reset();
+	}
 	const std::vector<ObjectID> beforeProps=SnapshotObjects(*world);
 	if (!independent && !physicsProps.Initialize(*world, boxModel, space, config)) { return false; }
 	RegisterContentObjects(beforeProps);
@@ -1324,7 +1331,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 	if(!traversal->IsActive()) {player->Step(command, orbit->GetYaw(), deltaTime, config, space, freeMove);}
 	const bool crawlingBefore = traversal->IsActive() && traversal->GetLink() && traversal->GetLink()->kind == TraversalKind::Crawl;
 	traversal->Step(command, deltaTime, config, space, *player);
-	if (crawlingBefore && !traversal->IsActive()) { passageUsed = true; } // the automatic crawl reached the far end
+	if (crawlingBefore && !traversal->IsActive() && !traversal->TurnedBack()) { passageUsed = true; } // the automatic crawl reached the far end
 	for (int mistakeFoot : {player->GetMistakeFoot(), traversal->GetMistakeFoot()})
 	{
 		if (mistakeFoot >= 0) { footErrorTime[mistakeFoot] = 0.32f; }
@@ -1646,6 +1653,7 @@ void BabyDollApplication::Present(float deltaTime)
 		soundRing->GetComponent<TransformComponent>()->SetPosition({ playerPosition.x, ringHeight + 3.0f, playerPosition.z });
 		soundRing->GetComponent<TransformComponent>()->SetScale({ radius, 1.0f, radius });
 	}
+	PresentLurePath();
 	const Vector3 target = inspect ? monsterPosition + Vector3{ 0.0f, 155.0f, 0.0f } : playerPosition + Vector3{ 0.0f, config.cameraAimHeight, 0.0f };
 	if (mode == PlayerMode::Caught && !inspect)
 	{

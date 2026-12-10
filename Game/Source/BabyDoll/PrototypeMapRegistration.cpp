@@ -190,6 +190,20 @@ ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMa
 	struct DeviceField{const char* key;const char* label;float ContentItem::*member;float minimum,maximum;};
 	for(const auto& f:std::vector<DeviceField>{{"puzzleMarkerSpeed","퍼즐 / 타이밍 표시 속도",&ContentItem::puzzleMarkerSpeed,.001f,100},{"puzzleTrackRadius","퍼즐 / 마우스 추적 허용 반경",&ContentItem::puzzleTrackRadius,.001f,1},{"puzzleTrackGain","퍼즐 / 추적 게이지 증가 속도",&ContentItem::puzzleTrackGain,.001f,100},{"puzzleTrackLoss","퍼즐 / 추적 게이지 감소 속도",&ContentItem::puzzleTrackLoss,0,100},{"puzzleWindow","퍼즐 / 기본 타이밍 판정 폭",&ContentItem::puzzleWindow,.001f,1},{"puzzleWindowBonus","퍼즐 / 추적 보너스 판정 폭",&ContentItem::puzzleWindowBonus,0,1},{"puzzleBallX","퍼즐 / 공 가로 속도",&ContentItem::puzzleBallX,.001f,10},{"puzzleBallY","퍼즐 / 공 세로 속도",&ContentItem::puzzleBallY,.001f,10},{"alarmSeconds","장치 / 소음 경보 유지 초 (0=없음)",&ContentItem::alarmSeconds,0,600}}){auto member=f.member;float lo=f.minimum,hi=f.maximum;ok=ContentFieldViews::Expose(registry, f.key,[member](const C& c){return c.item.*member;},[member,lo,hi](C& c,float v){if(!std::isfinite(v)||v<lo||v>hi)return false;c.item.*member=v;return true;},{.displayName=f.label,.dragSpeed=.01f,.minValue=lo,.maxValue=hi})&&ok;}
 	FIELD(mechanismSeconds); FIELD(mechanismRadius);
+	{
+		struct LureField{const char* key;const char* label;float ContentItem::*member;float minimum,maximum,speed;};
+		for(const auto& f:std::vector<LureField>{
+			{"lureSoundStart","오리 / 소리 시작 초 (내려놓은 뒤)",&ContentItem::lureSoundStart,0,600,.1f},
+			{"lureSoundEnd","오리 / 소리 끝 초 (내려놓은 뒤, -1 = 맵 공통 lureDuration)",&ContentItem::lureSoundEnd,-1,600,.1f},
+			{"lureTravelDistance","오리 / 이동 거리 cm (-1 = 속도 x 소리 지속)",&ContentItem::lureTravelDistance,-1,10000,5},
+			{"lureNoiseRadius","오리 / 소음 범위 cm (-1 = 맵 공통 lureRadius)",&ContentItem::lureNoiseRadius,-1,10000,10},
+			{"lureMoveSpeed","오리 / 이동 속도 cm/초 (-1 = 맵 공통 lureSpeed)",&ContentItem::lureMoveSpeed,-1,2000,1},
+			{"lureWallStopAngle","오리 / 벽 정면 판정 각도 도 (이 안이면 벽 앞에서 멈춤, 밖이면 벽을 따라 미끄러짐)",&ContentItem::lureWallStopAngle,0,89,.5f}})
+		{
+			auto member=f.member;const float lo=f.minimum,hi=f.maximum;
+			ok=ContentFieldViews::Expose(registry,f.key,[member](const C& c){return c.item.*member;},[member,lo,hi](C& c,float v){if(!std::isfinite(v)||v<lo||v>hi)return false;c.item.*member=v;return true;},{.displayName=f.label,.dragSpeed=f.speed,.minValue=lo,.maxValue=hi})&&ok;
+		}
+	}
 	FIELD(looping);
 	FIELD(proximity);
 #undef FIELD
