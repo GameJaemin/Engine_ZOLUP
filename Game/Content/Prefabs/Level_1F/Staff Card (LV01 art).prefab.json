@@ -122,9 +122,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Staff card.001 %7C bottom pivot.001_Part0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|BD Cream paper.004"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|BD Cream paper.004"
+							}
+						]
 					}
 				}]
 		}, {
@@ -143,9 +145,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Staff card stripe %7C bottom pivot.001_Part0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|BD Olive wainscot.001"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|BD Olive wainscot.001"
+							}
+						]
 					}
 				}]
 		}, {

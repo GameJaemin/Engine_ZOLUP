@@ -169,6 +169,9 @@
     <ClCompile Include="Editor\Source\Panels\InspectorPanel.cpp">
       <Filter>Editor\Source\Panels</Filter>
     </ClCompile>
+    <ClCompile Include="Editor\Source\Panels\MaterialEditorPanel.cpp">
+      <Filter>Editor\Source\Panels</Filter>
+    </ClCompile>
     <ClCompile Include="Editor\Source\Panels\StatsPanel.cpp">
       <Filter>Editor\Source\Panels</Filter>
     </ClCompile>
@@ -619,6 +622,9 @@
       <Filter>Editor\Source\Panels</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\Panels\InspectorPanel.h">
+      <Filter>Editor\Source\Panels</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\Panels\MaterialEditorPanel.h">
       <Filter>Editor\Source\Panels</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\Panels\StatsPanel.h">

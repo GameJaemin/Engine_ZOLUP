@@ -607,9 +607,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/SoundRingSurface.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/SoundRing.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/SoundRing.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -731,10 +733,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Floor"
@@ -822,10 +826,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Floor"
@@ -913,10 +919,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Floor"
@@ -1004,10 +1012,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Floor"
@@ -1095,10 +1105,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Floor"
@@ -1186,10 +1198,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Floor"
@@ -1277,10 +1291,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Floor"
@@ -1368,10 +1384,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Floor"
@@ -1459,10 +1477,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Floor"
@@ -1550,10 +1570,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Floor"
@@ -1641,10 +1663,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Floor"
@@ -1732,10 +1756,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Floor"
@@ -1823,10 +1849,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Floor"
@@ -1914,10 +1942,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Floor"
@@ -2005,10 +2035,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Floor"
@@ -2096,10 +2128,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Floor"
@@ -2187,10 +2221,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Floor"
@@ -2278,10 +2314,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Floor"
@@ -2369,10 +2407,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Floor"
@@ -2460,10 +2500,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Floor"
@@ -2551,10 +2593,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Floor"
@@ -2642,10 +2686,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Floor"
@@ -2733,10 +2779,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Floor"
@@ -2802,10 +2850,12 @@
 					"target": "fd62e859-cb3a-41d7-bd07-39cfb012ed1e",
 					"targetName": "Art B1 readable prototype (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Ceiling"
@@ -2907,10 +2957,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -3012,10 +3064,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -3117,10 +3171,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -3222,10 +3278,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -3327,10 +3385,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -3432,10 +3492,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -3537,10 +3599,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -3642,10 +3706,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -3747,10 +3813,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -3852,10 +3920,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -3957,10 +4027,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -4062,10 +4134,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -4167,10 +4241,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -4272,10 +4348,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -4377,10 +4455,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -4482,10 +4562,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -4587,10 +4669,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -4692,10 +4776,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -4797,10 +4883,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -4902,10 +4990,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -5007,10 +5097,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -5112,10 +5204,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -5217,10 +5311,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -5322,10 +5418,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -5427,10 +5525,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -5532,10 +5632,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -5637,10 +5739,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -5742,10 +5846,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -5847,10 +5953,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -5952,10 +6060,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -6057,10 +6167,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -6162,10 +6274,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -6267,10 +6381,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -6372,10 +6488,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -6477,10 +6595,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -6582,10 +6702,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -6687,10 +6809,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -6792,10 +6916,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -6897,10 +7023,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -7002,10 +7130,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -7107,10 +7237,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -7212,10 +7344,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -7317,10 +7451,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -7422,10 +7558,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -7527,10 +7665,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -7632,10 +7772,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -7737,10 +7879,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -7842,10 +7986,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -7947,10 +8093,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -8052,10 +8200,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -8157,10 +8307,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -8262,10 +8414,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -8367,10 +8521,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -8472,10 +8628,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -8577,10 +8735,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -8682,10 +8842,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -8787,10 +8949,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -8892,10 +9056,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -8997,10 +9163,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -9102,10 +9270,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -9207,10 +9377,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -9312,10 +9484,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -9417,10 +9591,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -9522,10 +9698,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -9627,10 +9805,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -9732,10 +9912,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -9837,10 +10019,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -9942,10 +10126,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -10047,10 +10233,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -10152,10 +10340,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -10257,10 +10447,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -10362,10 +10554,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -10467,10 +10661,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -10572,10 +10768,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Walls"
@@ -10677,10 +10875,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -10782,10 +10982,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -10887,10 +11089,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -10992,10 +11196,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -11097,10 +11303,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -11202,10 +11410,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -11307,10 +11517,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -11412,10 +11624,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -11517,10 +11731,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -11622,10 +11838,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -11727,10 +11945,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -11832,10 +12052,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -11937,10 +12159,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -12042,10 +12266,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -12147,10 +12373,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -12252,10 +12480,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -12357,10 +12587,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -12462,10 +12694,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -12567,10 +12801,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -12672,10 +12908,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -12777,10 +13015,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -12882,10 +13122,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -12987,10 +13229,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -13092,10 +13336,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -13197,10 +13443,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -13302,10 +13550,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -13407,10 +13657,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -13512,10 +13764,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -13617,10 +13871,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -13722,10 +13978,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -13827,10 +14085,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -13932,10 +14192,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -14037,10 +14299,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -14142,10 +14406,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -14247,10 +14513,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -14352,10 +14620,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -14457,10 +14727,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -14562,10 +14834,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -14667,10 +14941,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -14772,10 +15048,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -14877,10 +15155,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -14982,10 +15262,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -15087,10 +15369,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -15192,10 +15476,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -15297,10 +15583,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -15402,10 +15690,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -15507,10 +15797,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -15612,10 +15904,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -15717,10 +16011,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -15822,10 +16118,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -15927,10 +16225,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -16032,10 +16332,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -16137,10 +16439,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -16242,10 +16546,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exhibits"
@@ -16347,10 +16653,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Toilets"
@@ -16452,10 +16760,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Toilets"
@@ -16557,10 +16867,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Toilets"
@@ -16662,10 +16974,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Toilets"
@@ -16767,10 +17081,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Toilets"
@@ -16872,10 +17188,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Toilets"
@@ -16977,10 +17295,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Toilets"
@@ -17082,10 +17402,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Toilets"
@@ -17187,10 +17509,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Toilets"
@@ -17292,10 +17616,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Toilets"
@@ -17397,10 +17723,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Toilets"
@@ -17502,10 +17830,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Toilets"
@@ -17607,10 +17937,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Lounge"
@@ -17712,10 +18044,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Lounge"
@@ -17817,10 +18151,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Lounge"
@@ -17922,10 +18258,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Lounge"
@@ -18027,10 +18365,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Lounge"
@@ -18132,10 +18472,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Lounge"
@@ -18237,10 +18579,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Lounge"
@@ -18342,10 +18686,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Lounge"
@@ -18447,10 +18793,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Lounge"
@@ -18552,10 +18900,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Lounge"
@@ -18657,10 +19007,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Lounge"
@@ -18762,10 +19114,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Lounge"
@@ -18867,10 +19221,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Lounge"
@@ -18972,10 +19328,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -19077,10 +19435,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -19182,10 +19542,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -19287,10 +19649,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -19392,10 +19756,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Furniture"
@@ -21058,10 +21424,12 @@
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Ornate mantel %7C lower walnut and aged brass.001"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Ornate mantel %7C lower walnut and aged brass.001"
+						}
+					]
 				}
 			],
 			"addedObjects": [
@@ -21121,9 +21489,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Display001 %7C fitted mesh and original UVs Engine_Part0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|tripo_mat_6d390efa.001"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|tripo_mat_6d390efa.001"
+							}
+						]
 					}
 				}
 			]
@@ -21159,9 +21529,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Display001 %7C fitted mesh and original UVs Engine_Part1"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Ornate mantel %7C upper rim satin walnut.001"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Ornate mantel %7C upper rim satin walnut.001"
+							}
+						]
 					}
 				}
 			]
@@ -21197,9 +21569,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Display001 %7C fitted mesh and original UVs Engine_Part4"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Ornate mantel %7C clear exhibition side glazing.001"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Ornate mantel %7C clear exhibition side glazing.001"
+							}
+						]
 					}
 				}
 			]
@@ -21440,10 +21814,12 @@
 					"target": "39551e17-8259-443f-96c9-acf0137628f6",
 					"targetName": "은신 지정 탈출 위치",
 					"component": "PrototypeHidingAnchorComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Alternative.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/HidingAuthoring/Alternative.material.json"
+						}
+					]
 				}
 			]
 		},
@@ -21637,10 +22013,12 @@
 					"target": "39551e17-8259-443f-96c9-acf0137628f6",
 					"targetName": "은신 지정 탈출 위치",
 					"component": "PrototypeHidingAnchorComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Alternative.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/HidingAuthoring/Alternative.material.json"
+						}
+					]
 				}
 			]
 		},
@@ -21834,10 +22212,12 @@
 					"target": "39551e17-8259-443f-96c9-acf0137628f6",
 					"targetName": "은신 지정 탈출 위치",
 					"component": "PrototypeHidingAnchorComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Alternative.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/HidingAuthoring/Alternative.material.json"
+						}
+					]
 				}
 			]
 		},
@@ -22389,19 +22769,23 @@
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
 					"component": "PrototypeHidingAnchorComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Blocked.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/HidingAuthoring/Blocked.material.json"
+						}
+					]
 				},
 				{
 					"target": "39551e17-8259-443f-96c9-acf0137628f6",
 					"targetName": "은신 지정 탈출 위치",
 					"component": "PrototypeHidingAnchorComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Blocked.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/HidingAuthoring/Blocked.material.json"
+						}
+					]
 				},
 				{
 					"target": "162723af-f147-415f-8240-d51a70265226",
@@ -22418,10 +22802,12 @@
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Ornate mantel %7C lower walnut and aged brass.001"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Ornate mantel %7C lower walnut and aged brass.001"
+						}
+					]
 				}
 			],
 			"addedObjects": [
@@ -22481,9 +22867,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Display001 %7C fitted mesh and original UVs Engine_Part0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|tripo_mat_6d390efa.001"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|tripo_mat_6d390efa.001"
+							}
+						]
 					}
 				}
 			]
@@ -22519,9 +22907,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Display001 %7C fitted mesh and original UVs Engine_Part1"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Ornate mantel %7C upper rim satin walnut.001"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Ornate mantel %7C upper rim satin walnut.001"
+							}
+						]
 					}
 				}
 			]
@@ -22557,9 +22947,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Display001 %7C fitted mesh and original UVs Engine_Part4"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Ornate mantel %7C clear exhibition side glazing.001"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Ornate mantel %7C clear exhibition side glazing.001"
+							}
+						]
 					}
 				}
 			]
@@ -23704,10 +24096,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+						}
+					]
 				}
 			],
 			"removedObjects": [
@@ -23803,10 +24197,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}
 			],
 			"removedObjects": [
@@ -23902,10 +24298,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}
 			],
 			"removedObjects": [
@@ -24013,10 +24411,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+						}
+					]
 				}
 			],
 			"removedObjects": [
@@ -24119,10 +24519,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}
 			],
 			"removedObjects": [
@@ -24225,10 +24627,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}
 			],
 			"removedObjects": [
@@ -24336,10 +24740,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+						}
+					]
 				}
 			],
 			"removedObjects": [
@@ -24447,10 +24853,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+						}
+					]
 				}
 			],
 			"removedObjects": [
@@ -24553,10 +24961,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}
 			],
 			"removedObjects": [
@@ -24666,10 +25076,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}
 			],
 			"removedObjects": [
@@ -24779,10 +25191,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}
 			],
 			"removedObjects": [
@@ -24878,10 +25292,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}
 			],
 			"removedObjects": [
@@ -24984,10 +25400,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}
 			],
 			"removedObjects": [
@@ -25090,10 +25508,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}
 			],
 			"removedObjects": [
@@ -25201,10 +25621,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+						}
+					]
 				}
 			],
 			"removedObjects": [
@@ -25312,10 +25734,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+						}
+					]
 				}
 			],
 			"removedObjects": [
@@ -25418,10 +25842,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}
 			],
 			"removedObjects": [
@@ -26205,10 +26631,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}
 			],
 			"removedObjects": [
@@ -26311,10 +26739,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}
 			],
 			"removedObjects": [
@@ -26424,10 +26854,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}
 			],
 			"removedObjects": [
@@ -27573,9 +28005,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -27663,9 +28097,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -27701,9 +28137,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -27739,9 +28177,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -27829,9 +28269,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -27867,9 +28309,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -27905,9 +28349,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -28009,10 +28455,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exit"
@@ -28114,10 +28562,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exit"
@@ -28219,10 +28669,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exit"
@@ -28324,10 +28776,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exit"
@@ -28429,10 +28883,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exit"
@@ -28534,10 +28990,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exit"
@@ -28639,10 +29097,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exit"
@@ -28744,10 +29204,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exit"
@@ -28849,10 +29311,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exit"
@@ -28954,10 +29418,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exit"
@@ -29059,10 +29525,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exit"
@@ -29164,10 +29632,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}
 			],
 			"folder": "Unreal/1F Exit"

@@ -111,9 +111,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/sign_storage.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+							}
+						]
 					}
 				}]
 		}]

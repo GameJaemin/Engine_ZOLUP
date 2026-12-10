@@ -292,8 +292,11 @@ auto PrefabizeLevel::Visuals(::World &world) -> std::multiset<std::string> {
           continue;
         std::string what = type.name();
         if (const auto *mesh = dynamic_cast<const StaticMeshComponent *>(c.get()); mesh && type != typeid(PrototypeTriggerVolumeComponent))
-          what += std::to_string(reinterpret_cast<std::uintptr_t>(mesh->GetStaticMesh().get())) + "/" +
-                  std::to_string(reinterpret_cast<std::uintptr_t>(mesh->GetMaterial().get()));
+        {
+          what += std::to_string(reinterpret_cast<std::uintptr_t>(mesh->GetStaticMesh().get()));
+          for (const auto &material : mesh->GetMaterials())
+            what += "/" + std::to_string(reinterpret_cast<std::uintptr_t>(material.get()));
+        }
         std::snprintf(text, sizeof text, "@%.1f,%.1f,%.1f s%.2f,%.2f,%.2f", pose.position.x, pose.position.y,
                       pose.position.z, pose.scale.x, pose.scale.y, pose.scale.z);
         out.insert(what + text);

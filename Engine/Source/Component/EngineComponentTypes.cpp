@@ -298,9 +298,10 @@ bool RegisterEngineComponentTypes(TypeRegistry<Component>& registry)
 	if (!registry.AddField<SceneCapture2DComponent>("width", &GetCaptureWidth, &SetCaptureWidth, { .displayName = "Width (px)", .dragSpeed = 1.0f, .minValue = 1.0f, .maxValue = 4096.0f })) { return false; }
 	if (!registry.AddField<SceneCapture2DComponent>("height", &GetCaptureHeight, &SetCaptureHeight, { .displayName = "Height (px)", .dragSpeed = 1.0f, .minValue = 1.0f, .maxValue = 4096.0f })) { return false; }
 
-	if (registry.Register<StaticMeshComponent, Component>("StaticMeshComponent", { .description = "메시를 그린다. 재질을 덮어쓰지 않으면 메시에 지정된 재질을 쓴다." }) == nullptr) { return false; }
+	if (registry.Register<StaticMeshComponent, Component>("StaticMeshComponent", { .description = "메시를 그린다. 재질 슬롯을 덮어쓰지 않으면 메시에 지정된 그 슬롯의 재질을 쓴다." }) == nullptr) { return false; }
 	if (!registry.AddField<StaticMeshComponent>("mesh", &StaticMeshComponent::GetStaticMesh, &StaticMeshComponent::SetStaticMesh)) { return false; }
-	if (!registry.AddField<StaticMeshComponent>("material", &StaticMeshComponent::GetMaterial, &StaticMeshComponent::SetMaterial)) { return false; }
+	// 원소 번호가 재질 슬롯 번호다. 끝쪽의 덮어쓰지 않은 슬롯은 저장하지 않는다. 에디터는 메시 슬롯 이름과 함께 슬롯마다 줄을 그리는 전용 칸으로 보여 준다.
+	if (!registry.AddField<StaticMeshComponent>("materials", &StaticMeshComponent::GetMaterials, &StaticMeshComponent::SetMaterials, { .visibility = FieldVisibility::Hidden })) { return false; }
 
 	if (registry.Register<SkyboxComponent, Component>("SkyboxComponent", { .description = "World 배경으로 쓸 큐브 에셋 또는 큐브맵 6면을 지정한다." }) == nullptr) { return false; }
 	if (!registry.AddField<SkyboxComponent>("enabled", &SkyboxComponent::IsEnabled, &SkyboxComponent::SetEnabled)) { return false; }

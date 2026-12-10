@@ -216,7 +216,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Scissorman/Scissorman.gltf|Cylinder"
 						},
-						"material": null
+						"materials": []
 					}
 				},
 				{
@@ -388,7 +388,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/StitchTorsoLeft.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -484,7 +484,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/StitchTorsoRight.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -583,7 +583,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/StitchHeadLeft.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -619,7 +619,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/StitchHeadLeft.gltf|#1"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -655,7 +655,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/StitchHeadLeft.gltf|#2"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -691,7 +691,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/StitchHeadLeft.gltf|#3"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -790,7 +790,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/StitchHeadRight.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -826,7 +826,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/StitchHeadRight.gltf|#1"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -862,7 +862,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/StitchHeadRight.gltf|#2"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -898,7 +898,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/StitchHeadRight.gltf|#3"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -995,7 +995,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/LeftArm.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -1031,7 +1031,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/LeftArm.gltf|#1"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -1128,7 +1128,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/RightArm.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -1164,7 +1164,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/RightArm.gltf|#1"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -1261,7 +1261,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/LeftLeg.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -1297,7 +1297,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/LeftLeg.gltf|#1"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -1394,7 +1394,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/RightLeg.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -1430,7 +1430,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/RightLeg.gltf|#1"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -1496,9 +1496,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchMouth.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchMouth.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -1564,9 +1566,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -1632,9 +1636,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -1700,9 +1706,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -1768,9 +1776,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -1836,9 +1846,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -1904,9 +1916,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -1972,9 +1986,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -2040,9 +2056,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -2108,9 +2126,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -2176,9 +2196,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -2244,9 +2266,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -2312,9 +2336,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -2380,9 +2406,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -2448,9 +2476,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -2516,9 +2546,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -2584,9 +2616,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -2652,9 +2686,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -2720,9 +2756,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchTentacle.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -2788,9 +2826,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchFang.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchFang.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -2856,9 +2896,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchFang.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchFang.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -2924,9 +2966,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchFang.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchFang.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -2992,9 +3036,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchFang.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchFang.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -3060,9 +3106,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchFang.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchFang.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -3128,9 +3176,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchFang.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchFang.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -3196,9 +3246,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchFang.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchFang.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -3264,9 +3316,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchFang.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchFang.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -3332,9 +3386,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchFang.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchFang.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -3400,9 +3456,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/StitchFang.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/StitchFang.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -3661,9 +3719,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/SoundRingSurface.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/SoundRing.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/SoundRing.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -3870,9 +3930,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Staff.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Staff.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -4347,7 +4409,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/Body.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -4383,7 +4445,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/Body.gltf|#1"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -4419,7 +4481,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/Body.gltf|#2"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -4455,7 +4517,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/Body.gltf|#3"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -4491,7 +4553,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/Body.gltf|#4"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -4527,7 +4589,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/Body.gltf|#5"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -4628,7 +4690,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/Head.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -4664,7 +4726,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/Head.gltf|#1"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -4700,7 +4762,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/Head.gltf|#2"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -4736,7 +4798,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/Head.gltf|#3"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -4772,7 +4834,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/Head.gltf|#4"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -4808,7 +4870,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/Head.gltf|#5"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -4905,7 +4967,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/LeftArm.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -4941,7 +5003,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/LeftArm.gltf|#1"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -5040,7 +5102,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/RightArm.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -5076,7 +5138,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/RightArm.gltf|#1"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -5173,9 +5235,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/BrassKey.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/BrassKey.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -5241,9 +5305,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/BrassKey.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/BrassKey.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -5340,9 +5406,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/SilverKey.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/SilverKey.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -5408,9 +5476,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/SilverKey.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/SilverKey.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -5507,7 +5577,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/LeftLeg.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -5543,7 +5613,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/LeftLeg.gltf|#1"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -5640,7 +5710,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/RightLeg.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -5676,7 +5746,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/VoxelDoll/RightLeg.gltf|#1"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -5742,9 +5812,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/Rig/ChickCap.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/Rig/ChickCap.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -6405,9 +6477,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/L1_rgf0rn3tb9th9_wall0.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -6643,9 +6717,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/L1_qn6wi1y6oaol7.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -6881,9 +6957,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/L1_io8wadezodu9y.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -7119,9 +7197,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/L2_k32b7y9emqtde.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -7188,9 +7268,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/L2_uzvcq7fjny830.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -7626,7 +7708,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -8037,9 +8119,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/L1_lv4qmw2wxfogo.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -8075,9 +8159,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/HidingAuthoring/Entry.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/HidingAuthoring/Entry.material.json"
-						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/HidingAuthoring/Entry.material.json"
+							}
+						],
 						"kind": 0
 					}
 				}
@@ -8114,9 +8200,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/HidingAuthoring/Hide.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/HidingAuthoring/Hide.material.json"
-						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/HidingAuthoring/Hide.material.json"
+							}
+						],
 						"kind": 1
 					}
 				}
@@ -8153,9 +8241,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/HidingAuthoring/Exit.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/HidingAuthoring/Clear.material.json"
-						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/HidingAuthoring/Clear.material.json"
+							}
+						],
 						"kind": 2
 					}
 				}
@@ -8392,9 +8482,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/L2_connector.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -8630,9 +8722,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/L1_lv6spsc3lkr2a.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -9389,7 +9483,7 @@
 					"type": "PrototypeTriggerVolumeComponent",
 					"fields": {
 						"mesh": null,
-						"material": null,
+						"materials": [],
 						"previewEnabled": true
 					}
 				}
@@ -9636,9 +9730,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/generator.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -9874,9 +9970,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/belt.panel.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+							}
+						]
 					}
 				}
 			]
@@ -10144,7 +10242,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -10617,7 +10715,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -10853,7 +10951,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -11272,7 +11370,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -11554,7 +11652,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]
@@ -11790,7 +11888,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}
 			]

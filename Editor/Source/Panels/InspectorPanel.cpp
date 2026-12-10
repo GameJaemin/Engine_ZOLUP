@@ -10,6 +10,7 @@
 #include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
 #include "AssetManager.h"
+#include "AssetReference.h"
 #include "Core/Log.h"
 #include "Core/Math/EulerAngles.h"
 #include "Core/Math/Quaternion.h"
@@ -23,9 +24,9 @@
 #include "EnvironmentBake.h"
 #include "GameObject.h"
 #include "Paths.h"
+#include "Mesh/StaticMesh.h"
 #include "Physics/CollisionProfile.h"
 #include "Renderer/Material.h"
-#include "Renderer/MaterialFile.h"
 #include "Renderer/ParticleEffectFile.h"
 #include "Renderer/TextureRenderTarget2D.h"
 #include "Texture/TextureCube.h"
@@ -84,102 +85,47 @@ namespace
 		ImGui::Image(static_cast<ImTextureID>(textureID), ImVec2(width, height));
 	}
 
-	// Base 칸 라벨에 쓸 base 경로다. 매 프레임 파일을 읽지 않으려고 마지막으로 본 재질 파일 하나만 기억한다.
-	struct BasePathCache
+	/** 슬롯 줄 이름이다. 메시 슬롯의 기본 재질 이름(glTF 재질 이름)을 붙이고, 메시에 없는 슬롯은 그렇다고 적는다. */
+	std::string MakeMaterialSlotLabel(const StaticMeshComponent& meshComponent, std::size_t slotIndex)
 	{
-		std::string materialPath;
-		std::optional<std::string> basePath;
-	};
-	BasePathCache basePathCache;
-
-	/** 재질 파일의 base 경로를 반환한다. 기억한 재질과 다를 때만 파일을 읽고, 읽지 못하면(이유는 읽는 함수가 남김) base가 없는 것으로 기억한다. */
-	const std::optional<std::string>& GetCachedBasePath(const std::string& materialPath)
-	{
-		if (basePathCache.materialPath != materialPath)
-		{
-			std::filesystem::path absolutePath;
-			MaterialFileDefinition definition;
-			if (Paths::GetAbsolutePath(materialPath, absolutePath)) { ReadMaterialFileDefinition(absolutePath, definition); }
-			basePathCache = BasePathCache{ materialPath, definition.basePath };
-		}
-		return basePathCache.basePath;
+		const std::shared_ptr<const StaticMesh>& mesh = meshComponent.GetStaticMesh();
+		if (!IsAssetUsable(mesh) || slotIndex >= mesh->GetMaterialSlotCount()) { return std::format("{}  (메시에 없는 슬롯)", slotIndex); }
+		const std::shared_ptr<const Material>& slotMaterial = slotIndex < mesh->materials.size() ? mesh->materials[slotIndex] : nullptr;
+		return std::format("{}  {}", slotIndex, slotMaterial != nullptr ? slotMaterial->GetName() : std::string("(재질 없음)"));
 	}
 
 	/**
-	 * component가 StaticMeshComponent이고 덮어쓴 재질이 재질 파일이면 Base 칸과 텍스처 네 칸을 그린다.
-	 * 고르면 파일을 고쳐 같은 재질 객체에 다시 읽는다. 파일은 바로 저장되므로 World 수정으로 알리지 않는다.
+	 * component가 StaticMeshComponent면 메시 슬롯마다 슬롯 이름과 덮어쓸 재질 칸을 그린다. None은 메시 재질로 그린다는 뜻이다.
+	 * 메시에 없는 슬롯의 덮어쓰기가 남아 있으면 지울 수 있게 그 줄도 그린다. 바꿨으면 true를 반환한다.
 	 */
-	void DrawMaterialFileFields(Component& component)
+	bool EditMaterialSlots(Component& component)
 	{
 		auto* meshComponent = dynamic_cast<StaticMeshComponent*>(&component);
-		if (meshComponent == nullptr) { return; }
+		if (meshComponent == nullptr) { return false; }
 
-		const std::shared_ptr<const Material> material = meshComponent->GetMaterial();
-		if (!IsAssetUsable(material) || material->GetPath().empty() || Paths::SplitSubAssetPath(material->GetPath()).has_value())
+		ImGui::SeparatorText("Materials");
+		const std::size_t rowCount = std::max(meshComponent->GetMaterialSlotCount(), meshComponent->GetMaterials().size());
+		bool modified = false;
+		if (!ImGui::BeginTable("MaterialSlots", 2, ImGuiTableFlags_SizingStretchProp)) { return false; }
+		for (std::size_t slotIndex = 0; slotIndex < rowCount; ++slotIndex)
 		{
-			// 좁은 Inspector에서도 문장이 잘리지 않게 칸 폭에서 줄을 바꾼다.
-			ImGui::PushTextWrapPos(0.0f);
-			ImGui::TextDisabled("텍스처를 바꾸려면 Content Browser에서 새 재질을 만들어 지정하세요.");
-			ImGui::PopTextWrapPos();
-			return;
-		}
-
-		// 칸 이름, 지금 텍스처, 재질 파일 항목이다.
-		struct TextureSlot
-		{
-			const char* label;
-			const Texture2D* current;
-			std::optional<std::string> MaterialFileDefinition::* path;
-		};
-		const MaterialParameters& parameters = material->parameters;
-		const TextureSlot slots[] = {
-			{ "색상", parameters.baseColorTexture.get(), &MaterialFileDefinition::baseColorTexturePath },
-			{ "노멀", parameters.normalTexture.get(), &MaterialFileDefinition::normalTexturePath },
-			{ "ORM", parameters.ormTexture.get(), &MaterialFileDefinition::ormTexturePath },
-			{ "발광", parameters.emissiveTexture.get(), &MaterialFileDefinition::emissiveTexturePath },
-		};
-
-		const std::optional<std::string>& currentBase = GetCachedBasePath(material->GetPath());
-		bool baseChosen = false;
-		std::optional<std::string> chosenBase;
-		const TextureSlot* chosenSlot = nullptr;
-		std::optional<std::string> chosenPath;
-		if (ImGui::BeginTable("MaterialTextures", 2, ImGuiTableFlags_SizingStretchProp))
-		{
-			ImGui::PushID("Base");
+			ImGui::PushID(static_cast<int>(slotIndex));
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
 			ImGui::AlignTextToFramePadding();
-			ImGui::TextUnformatted("Base");
+			ImGui::TextUnformatted(MakeMaterialSlotLabel(*meshComponent, slotIndex).c_str());
 			ImGui::TableSetColumnIndex(1);
-			if (PickBaseMaterial(currentBase.has_value() ? std::string_view(*currentBase) : std::string_view(), chosenBase)) { baseChosen = true; }
-			ImGui::PopID();
-
-			for (const TextureSlot& slot : slots)
+			ImGui::SetNextItemWidth(-FLT_MIN);
+			AssetReference reference(meshComponent->GetMaterial(slotIndex));
+			if (PickAsset(reference))
 			{
-				ImGui::PushID(slot.label);
-				ImGui::TableNextRow();
-				ImGui::TableSetColumnIndex(0);
-				ImGui::AlignTextToFramePadding();
-				ImGui::TextUnformatted(slot.label);
-				ImGui::TableSetColumnIndex(1);
-				if (PickTextureFile(slot.current, "base 값 사용", chosenPath)) { chosenSlot = &slot; }
-				ImGui::PopID();
+				// 선택기는 재질만 고르게 하므로 다른 타입은 오지 않는다. 범위를 벗어난 값은 SetMaterial이 거부하고 로그를 남긴다.
+				modified |= meshComponent->SetMaterial(slotIndex, std::dynamic_pointer_cast<const Material>(reference.GetAsset()));
 			}
-			ImGui::EndTable();
+			ImGui::PopID();
 		}
-		if (!baseChosen && chosenSlot == nullptr) { return; }
-
-		// 실패 이유는 읽기, 쓰기, 다시 읽기 함수가 남긴다.
-		std::filesystem::path absolutePath;
-		MaterialFileDefinition definition;
-		if (!Paths::GetAbsolutePath(material->GetPath(), absolutePath) || !ReadMaterialFileDefinition(absolutePath, definition)) { return; }
-		if (baseChosen) { definition.basePath = chosenBase; }
-		else { definition.*(chosenSlot->path) = chosenPath; }
-		if (!WriteMaterialFileDefinition(absolutePath, definition)) { return; }
-		if (baseChosen) { basePathCache.basePath = chosenBase; }
-		// 같은 객체의 값이 바뀌므로 이 재질을 쥔 곳은 다시 지정하지 않아도 다음 프레임부터 새 텍스처로 그린다.
-		AssetManager::Get().ReloadMaterialFile(material->GetPath());
+		ImGui::EndTable();
+		return modified;
 	}
 
 	// 응답 드롭다운의 이름이다. CollisionResponse의 번호 순서와 같다.
@@ -219,6 +165,7 @@ namespace
 		ParticleSettings edited = effect->settings;
 		int shape = static_cast<int>(edited.shape);
 		int blendMode = static_cast<int>(edited.blendMode);
+		int emitMode = static_cast<int>(edited.emitMode);
 		bool changed = false;
 		// 표시 정보는 값을 컴포넌트에 두던 때의 필드 등록과 같다.
 		const auto editRow = [&](const char* label, auto& value, const FieldDisplay& display)
@@ -248,6 +195,14 @@ namespace
 			editRow("End Color", edited.endColor, { .isColor = true });
 			editRow("Brightness", edited.brightness, { .dragSpeed = 0.05f, .minValue = 0.0f, .maxValue = FLT_MAX });
 			editRow("Blend Mode", blendMode, { .enumNames = { "Additive", "Lit" } });
+			editRow("Emit Mode", emitMode, { .enumNames = { "Continuous", "Burst" } });
+			editRow("Burst Count", edited.burstCount, {});
+			editRow("Burst Interval Min (s)", edited.burstIntervalMin, { .dragSpeed = 0.01f, .minValue = 0.01f, .maxValue = FLT_MAX });
+			editRow("Burst Interval Max (s)", edited.burstIntervalMax, { .dragSpeed = 0.01f, .minValue = 0.01f, .maxValue = FLT_MAX });
+			editRow("Flash Color", edited.flashColor, { .isColor = true });
+			editRow("Flash Intensity", edited.flashIntensity, { .dragSpeed = 0.05f, .minValue = 0.0f, .maxValue = FLT_MAX });
+			editRow("Flash Range (cm)", edited.flashRange, { .dragSpeed = 1.0f, .minValue = 0.0f, .maxValue = FLT_MAX });
+			editRow("Flash Duration (s)", edited.flashDuration, { .dragSpeed = 0.005f, .minValue = 0.0f, .maxValue = FLT_MAX });
 
 			ImGui::PushID("Texture");
 			BeginFieldRow("Texture");
@@ -263,6 +218,7 @@ namespace
 		if (!changed) { return; }
 		edited.shape = static_cast<ParticleEmitShape>(shape);
 		edited.blendMode = static_cast<ParticleBlendMode>(blendMode);
+		edited.emitMode = static_cast<ParticleEmitMode>(emitMode);
 
 		// 범위를 벗어난 값(예: 직접 입력한 maxParticles 0)은 쓰지 않아 다음 프레임에 원래 값이 다시 보인다.
 		if (FindInvalidParticleField(edited).has_value()) { return; }
@@ -519,7 +475,7 @@ void InspectorPanel::Draw(EditorSelection& selection)
 			didModifyWorld |= EditCollisionSettings(*component);
 			DrawCapturePreview(*component);
 			DrawEnvironmentBake(*component);
-			DrawMaterialFileFields(*component);
+			didModifyWorld |= EditMaterialSlots(*component);
 			DrawParticleEffectFields(*component);
 		}
 		ImGui::PopID();

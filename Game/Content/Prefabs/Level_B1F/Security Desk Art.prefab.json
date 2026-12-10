@@ -111,9 +111,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/SecurityDesk.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+							}
+						]
 					}
 				}]
 		}]

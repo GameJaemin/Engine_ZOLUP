@@ -75,10 +75,12 @@
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Ornate mantel %7C lower walnut and aged brass.001"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Ornate mantel %7C lower walnut and aged brass.001"
+						}
+					]
 				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
@@ -113,9 +115,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Display001 %7C fitted mesh and original UVs Engine_Part0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|tripo_mat_6d390efa.001"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|tripo_mat_6d390efa.001"
+							}
+						]
 					}
 				}]
 		}, {
@@ -134,9 +138,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Display001 %7C fitted mesh and original UVs Engine_Part1"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Ornate mantel %7C upper rim satin walnut.001"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Ornate mantel %7C upper rim satin walnut.001"
+							}
+						]
 					}
 				}]
 		}, {
@@ -155,9 +161,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Display001 %7C fitted mesh and original UVs Engine_Part4"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Ornate mantel %7C clear exhibition side glazing.001"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Ornate mantel %7C clear exhibition side glazing.001"
+							}
+						]
 					}
 				}]
 		}]

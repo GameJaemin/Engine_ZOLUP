@@ -143,7 +143,7 @@ namespace
 		{
 			auto* d = Add<StaticMeshComponent>(*o);
 			d->SetStaticMesh(c->GetStaticMesh());
-			d->SetMaterial(c->GetMaterial());
+			d->SetMaterials(c->GetMaterials());
 		}
 		const auto copyLight = [&](LightComponent* src, LightComponent* dst)
 		{dst->SetColor(src->GetColor());dst->SetIntensity(src->GetIntensity());dst->SetEnabled(src->IsEnabled()); };

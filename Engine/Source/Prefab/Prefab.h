@@ -68,7 +68,7 @@ GameObject* InstantiatePrefab(World& world, const Prefab& prefab, const PrefabPl
 /**
  * model의 glTF Prefab(AssetManager::LoadPrefab)을 world에 놓고 루트를 반환한다.
  * materialOverrides는 비어 있거나 모델 메시 수와 같아야 하며, nullptr 원소는 모델 기본 재질이다.
- * 놓은 객체의 StaticMeshComponent마다 메시 번호를 찾아 그 번호의 재질로 바꾼다. 바꾼 재질은 실행 중에만 있고 Prefab에는 남지 않는다.
+ * 놓은 객체의 StaticMeshComponent마다 메시 번호를 찾아 그 메시의 모든 재질 슬롯을 그 번호의 재질로 바꾼다. 바꾼 재질은 실행 중에만 있고 Prefab에는 남지 않는다.
  * world가 플레이 중이면 재질을 바꾼 뒤 BeginPlay를 넘긴다.
  * 실패하면 로그를 남기고 이번에 만든 객체를 삭제 예정으로 표시한 뒤 nullptr를 반환한다.
  */
@@ -76,7 +76,7 @@ GameObject* InstantiateModel(World& world, const std::shared_ptr<const Model>& m
 
 /**
  * model의 노드 계층을 root 아래에 객체로 만든다. 메시 노드에 StaticMesh, 클립이 있으면 root에 Animation, 스킨 노드에 Skin을 붙인다.
- * materialOverrides는 비어 있거나 모델 메시 수와 같아야 하며 nullptr 원소는 모델 기본 재질이다.
+ * materialOverrides는 비어 있거나 모델 메시 수와 같아야 하며 nullptr 원소는 모델 기본 재질이다. 원소는 그 메시의 모든 재질 슬롯에 지정한다.
  * 성공하면 노드 번호 칸마다 만든 객체를 outNodeObjects에 담는다. 뼈 노드처럼 객체를 만들지 않은 노드는 nullptr다.
  * 실패하면 이번에 만든 노드 중 root 아래에 연결하지 못한 것만 삭제 예정으로 표시하고 false를 반환한다. 나머지 정리는 호출자가 한다.
  */

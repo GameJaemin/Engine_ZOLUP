@@ -46,7 +46,7 @@ public:
 
 public:
 	// glTF meshes 번호 순서다. 각 경로는 "파일경로|하위이름"(Paths::MakeSubAssetNames)이며, 이 경로로 같은 메시를 다시 얻고 저장한다.
-	// 각 메시의 material은 nullptr가 아니며 materials나 defaultMaterial의 객체를 함께 가리킨다. 같은 재질을 쓰는 메시끼리 같은 객체를 공유한다.
+	// 각 메시의 materials는 슬롯마다 nullptr가 아니며 materials나 defaultMaterial의 객체를 함께 가리킨다. 같은 재질을 쓰는 슬롯끼리 같은 객체를 공유한다.
 	std::vector<std::shared_ptr<const StaticMesh>> meshes;
 	// glTF 파일의 재질 목록과 같은 순서다. 각 경로는 "파일경로|하위이름"이다. 어느 메시도 쓰지 않는 재질도 들어 있다.
 	std::vector<std::shared_ptr<const Material>> materials;

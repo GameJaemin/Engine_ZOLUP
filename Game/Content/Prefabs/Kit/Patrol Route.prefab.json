@@ -35,9 +35,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -56,9 +58,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -77,9 +81,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
+							}
+						]
 					}
 				}]
 		}]

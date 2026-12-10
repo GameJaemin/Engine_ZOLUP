@@ -15,6 +15,7 @@
 #include "Mesh/StaticMesh.h"
 #include "Paths.h"
 #include "Prefab/Prefab.h"
+#include "Renderer/RenderScene.h"
 #include "SelectionBounds.h"
 #include "SelectionHighlight.h"
 #include "WidgetPreviewViewport.h"
@@ -484,6 +485,7 @@ void EditorApplication::OnUpdate(const InputState& input, float deltaTime)
 	ProcessLevelOpenRequest();
 	ProcessWidgetOpenRequest();
 	ProcessWidgetCloseRequest();
+	ProcessMaterialOpenRequest();
 	ProcessReimportRequest();
 	ProcessCreatePrefabRequest();
 	ProcessApplyPrefabRequest();
@@ -493,6 +495,8 @@ void EditorApplication::OnUpdate(const InputState& input, float deltaTime)
 	// 지금 보여 줄 칸을 매 프레임 맞춘다. Play 중이면 모든 창이 같은 Play 칸, 아니면 Edit 칸을 본다.
 	// 일시정지도 Play 중으로 보아 게임 창을 유지한다.
 	const bool isPlaying = worldSession->GetPlayState() != EditorPlayState::Editing;
+	// 편집 World는 엔진이 갱신하지 않으므로 파티클 미리보기 시간만 에디터가 흘린다. 일시정지한 Play World는 흘리지 않는다.
+	if (!isPlaying) { worldSession->GetEditWorld()->GetRenderScene().AdvanceParticleTime(deltaTime); }
 	for (int i = 0; i < MaxViewportCount; ++i)
 	{
 		ViewportSlot& slot = viewportSlots[i];
@@ -686,6 +690,7 @@ void EditorApplication::OnGui()
 
 	statsPanel.Draw(*world, isStatsOpen);
 	widgetDesignerPanel.Draw();
+	materialEditorPanel.Draw();
 
 	// Inspector가 남긴 컴포넌트 추가 또는 제거를 패널 순회가 끝난 뒤 적용한다.
 	const bool componentChangeApplied = inspectorPanel.ApplyPendingComponentChange(*world);
@@ -864,6 +869,13 @@ void EditorApplication::ProcessWidgetOpenRequest()
 		return;
 	}
 	StartAction(PendingActionType::OpenWidget, *relativePath);
+}
+
+void EditorApplication::ProcessMaterialOpenRequest()
+{
+	// 재질 편집은 World를 건드리지 않으므로 Play 중에도 연다. 실패 이유는 패널이 로그로 남긴다.
+	const std::optional<std::string> relativePath = contentBrowserPanel.TakeMaterialOpenRequest();
+	if (relativePath) { materialEditorPanel.Open(*relativePath); }
 }
 
 void EditorApplication::ProcessWidgetSaveRequest()

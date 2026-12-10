@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <random>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -28,6 +29,7 @@ class StaticMeshComponent;
 struct CameraViewInfo;
 struct DebugDrawList;
 struct Matrix4x4;
+struct ParticleSettings;
 struct SceneRenderRequest;
 struct ViewportRect;
 
@@ -162,6 +164,12 @@ public:
 	/** layer의 파티클 계산 칸을 firstSlot부터 끝까지 끈다. 칸 설정은 다시 보내기 전까지 레이어에 남으므로 쓰지 않는 칸에 부른다. */
 	static void DisableParticleSimulations(std::uint8_t layer, std::uint8_t firstSlot);
 
+	/**
+	 * 파티클 시간을 deltaSeconds(초)만큼 쌓는다. 시뮬레이션은 다음 PrepareFrame에서 한다. 양수가 아니면 무시한다.
+	 * 시간을 쌓지 않은 프레임의 파티클은 멈춘 채로 그려진다. World::Update가 부르고, 멈춘 World를 움직여 보여 줄 쪽은 직접 부른다.
+	 */
+	void AdvanceParticleTime(float deltaSeconds);
+
 private:
 	// 방출기 하나의 GPU 버퍼 상태다.
 	struct ParticleBufferEntry
@@ -172,6 +180,12 @@ private:
 		int requestedCount = 0;
 		// 렌더러가 64의 배수로 올린 실제 칸 수다. 0이면 생성에 실패한 것이며 요청 수가 바뀔 때까지 다시 시도하지 않는다.
 		std::uint32_t bufferCount = 0;
+		// Burst까지 남은 시간(초)이다. 버퍼를 만들 때 간격 하나를 골라 방출기마다 처음 터지는 때가 다르다.
+		float secondsUntilNextBurst = 0.0f;
+		// 마지막 Burst 뒤 흐른 시간(초)이다. 아직 터진 적이 없으면 비어 있다.
+		std::optional<float> secondsSinceLastBurst;
+		// 이번 프레임에 Burst를 내보내면 true다. 시뮬레이션하는 레이어에서만 의미가 있다.
+		bool burstsThisFrame = false;
 	};
 
 	/**
@@ -182,15 +196,29 @@ private:
 	void PrepareParticleBuffers();
 
 	/**
+	 * 버퍼가 있는 방출기의 Burst 타이머를 deltaSeconds(초)만큼 진행하고 이번 프레임에 내보낼지 정한다.
+	 * 양수가 아니면(같은 프레임의 다음 레이어, 일시정지) 상태를 그대로 둔다. Burst가 아니거나 Emitting이 꺼진 방출기는 타이머를 멈춘다.
+	 */
+	void UpdateParticleBursts(float deltaSeconds);
+
+	/** settings의 두 간격 사이에서 다음 Burst까지의 시간(초)을 고른다. */
+	float PickBurstInterval(const ParticleSettings& settings);
+
+	/**
 	 * 버퍼를 만든 방출기를 등록 순서대로 최대 RENDER_BUILTIN_PRECOMPUTE_MAX개까지 지정한 레이어에 그린다. 넘친 방출기는 경고 후 그리지 않는다.
-	 * 이 프레임에 처음 준비하는 레이어면 시뮬레이션 칸도 채우고, 아니면 칸을 끈다.
-	 * Emitting이 꺼진 방출기는 새로 내보내지 않는다. hiddenGameObjects에 든 객체는 시뮬레이션은 하고 그리지만 않는다.
+	 * deltaSeconds(초)가 양수면 이번 레이어에서 시뮬레이션 칸을 켜고, 아니면 칸을 끄고 그리기만 한다.
+	 * Emitting이 꺼진 방출기는 새로 내보내지 않는다. Burst 방출기는 burstsThisFrame인 프레임에만 내보낸다.
+	 * hiddenGameObjects에 든 객체는 시뮬레이션은 하고 그리지만 않는다.
 	 * 칸 설정은 레이어에 남으므로 쓰지 않는 칸까지 매번 모두 덮어쓴다.
 	 */
-	void PrepareParticles(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, const std::unordered_set<const GameObject*>& hiddenGameObjects, float elapsedSeconds, std::uint8_t layer);
+	void PrepareParticles(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, const std::unordered_set<const GameObject*>& hiddenGameObjects, float deltaSeconds, std::uint8_t layer);
 
-	// 파티클 시뮬레이션을 마지막으로 진행한 elapsedSeconds다. 비어 있으면 아직 한 번도 진행하지 않았다.
-	std::optional<float> lastParticleSeconds;
+	// 아직 시뮬레이션에 쓰지 않은 파티클 시간(초)이다. 이번 프레임에 처음 준비하는 레이어가 가져가고 0으로 비운다.
+	float pendingParticleSeconds = 0.0f;
+	// Burst 간격을 고른다. 엔진에 공용 난수가 없어 장면마다 하나 둔다.
+	std::mt19937 burstRandom{ std::random_device{}() };
+	// 지금까지 쌓은 파티클 시간(초)이다. 셰이더 난수 씨앗으로 쓴다.
+	double totalParticleSeconds = 0.0;
 	// 켜진 방출기가 칸 수를 넘었다고 경고했으면 true다. 칸 수 이하로 돌아오면 false로 되돌려 다음에 넘을 때 다시 경고한다.
 	bool hasWarnedParticleSlotLimit = false;
 
@@ -222,13 +250,13 @@ public:
 	 * shadowAtlas는 레이어 0에서 사용하는 등록된 방향광 깊이 텍스처다. 레이어 0을 준비하기 전에 캐스케이드 0을 꺼 둔다.
 	 * debugDraws는 이 레이어에만 덧그리며 같은 프레임의 렌더러 요청 소비까지만 쓴다.
 	 * hiddenGameObjects에 든 객체의 메시는 이 레이어에서 그리지 않는다.
-	 * elapsedSeconds는 엔진 시작부터 흐른 시간(초)이며 같은 프레임의 모든 레이어에 같은 값을 넘긴다. 파티클은 이 값이 바뀐 첫 레이어에서만 시간을 진행한다.
+	 * 파티클은 AdvanceParticleTime으로 쌓인 시간을 이 프레임에 처음 준비하는 레이어에서 진행한다.
 	 * 영역 크기가 양수가 아니거나, 투영 비율이 유한한 양수가 아니거나,
 	 * 카메라 투영 계산에 실패하면 SkipFrame을 반환한다.
 	 * 레이어가 등록되지 않았거나 조명, 리소스 또는 그리기 요청 준비에 실패하면 Failed를 반환한다.
 	 * Ready를 반환한 프레임은 Sketch에서 준비한 요청을 소비해야 한다.
 	 */
-	FramePreparationResult PrepareFrame(const CameraViewInfo& cameraViewInfo, const ViewportRect& viewport, float projectionAspectRatio, const Hakko::DataHub::ShadowAtlas& shadowAtlas, const DebugDrawList& debugDraws, const std::unordered_set<const GameObject*>& hiddenGameObjects, float elapsedSeconds, std::uint8_t layer);
+	FramePreparationResult PrepareFrame(const CameraViewInfo& cameraViewInfo, const ViewportRect& viewport, float projectionAspectRatio, const Hakko::DataHub::ShadowAtlas& shadowAtlas, const DebugDrawList& debugDraws, const std::unordered_set<const GameObject*>& hiddenGameObjects, std::uint8_t layer);
 
 	// Hakko 메시 등록
 private:
@@ -263,9 +291,16 @@ private:
 	/**
 	 * Point와 Spot을 지정한 레이어의 1번부터 63번까지 공유 슬롯에 연결한다.
 	 * 후보가 슬롯보다 많으면 카메라 시야에 영향을 줄 수 있는 조명과 예상 기여도가 높은 조명을 우선한다.
+	 * 파티클 Burst 섬광(AppendParticleFlashLights)도 같은 후보에 넣는다.
 	 * 남는 슬롯은 비운다. 조명 데이터 등록이나 갱신 실패 시 false를 반환한다.
 	 */
 	bool PrepareLocalLights(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, float aspectRatio, std::uint8_t layer);
+
+	/**
+	 * 마지막 Burst 뒤 flashDuration이 지나지 않은 방출기마다 그 위치에 점광원 하나를 lights에 더한다.
+	 * 세기는 Burst 순간 flashIntensity에서 flashDuration 동안 선형으로 0이 된다. flashIntensity가 0이면 더하지 않는다.
+	 */
+	void AppendParticleFlashLights(std::vector<Hakko::DataHub::DataBox_RenderLight>& lights) const;
 
 private:
 	// 모든 레이어의 요청을 준비한 뒤 Sketch가 읽으므로 레이어마다 등록 ID를 따로 보관한다.
@@ -306,7 +341,8 @@ public:
 
 private:
 	// 각 레이어의 객체 데이터에 그 레이어의 조명 슬롯을 저장한다. 컴포넌트 키는 비소유다.
-	std::array<std::unordered_map<const StaticMeshComponent*, Hakko::DataHub::DataBoxID>, RENDER_LAYER_MAX> objectDataIdsByLayer;
+	// 값은 섹션 번호 순서인 객체 데이터 ID이며, 메시를 바꿔 섹션이 줄어도 남은 ID는 컴포넌트를 제거할 때까지 보관한다.
+	std::array<std::unordered_map<const StaticMeshComponent*, std::vector<Hakko::DataHub::DataBoxID>>, RENDER_LAYER_MAX> objectDataIdsByLayer;
 	// 스킨 메시 컴포넌트별 뼈 행렬 데이터 ID다. 키는 비소유이며 컴포넌트 제거 시 항목도 제거해야 한다.
 	std::unordered_map<const StaticMeshComponent*, Hakko::DataHub::DataBoxID> boneDataIds;
 	// 조명 선택 및 투명 정렬에 쓰는 메시 로컬 경계 상자다. 스킨 메시는 원본 정점 기준이다.

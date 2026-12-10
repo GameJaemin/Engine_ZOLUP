@@ -282,7 +282,7 @@ auto PrototypeTriggerVolumeComponent::Refresh() -> void {
                                                      : "Event";
     SetStaticMesh(AssetManager::Get().LoadStaticMesh(
         "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"));
-    (void)SetMaterial(AssetManager::Get().LoadMaterial(
+    (void)SetMaterial(0, AssetManager::Get().LoadMaterial(
         std::string("Game/Content/BabyDoll/TriggerAuthoring/") + style +
         ".material.json"));
   }

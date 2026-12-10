@@ -121,9 +121,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|SM_Radio_Body Engine_Part0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|MI_Radio %7C walnut and brass.001"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|MI_Radio %7C walnut and brass.001"
+							}
+						]
 					}
 				}]
 		}, {
@@ -142,9 +144,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|SM_Radio_Body Engine_Part1"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|MI_Radio_Dial_Bezel %7C aged brass.001"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|MI_Radio_Dial_Bezel %7C aged brass.001"
+							}
+						]
 					}
 				}]
 		}, {
@@ -163,9 +167,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|SM_Radio_Body Engine_Part2"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|MI_Radio_Dial_Emissive.001"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|MI_Radio_Dial_Emissive.001"
+							}
+						]
 					}
 				}]
 		}, {

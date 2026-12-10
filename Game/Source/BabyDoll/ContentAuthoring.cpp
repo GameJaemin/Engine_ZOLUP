@@ -564,7 +564,7 @@ auto ContentAuthoring::SceneryArtToCollisionPreview(World &world) -> int {
     }
     auto *box = preview->GetComponent<CollisionPreviewComponent>();
     box->SetStaticMesh(mesh);
-    (void)box->SetMaterial(material);
+    (void)box->SetMaterial(0, material);
     const bool ground = item.kind == ContentKind::Ground;
     Transform t;
     t.position = ground ? Vector3{} : item.collisionOffset;

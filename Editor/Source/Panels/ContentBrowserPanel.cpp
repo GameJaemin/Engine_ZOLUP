@@ -37,6 +37,61 @@ namespace
 	constexpr int ThumbnailLoadsPerFrame = 2;
 	constexpr std::size_t BytesPerPixel = 4;
 
+	/** UTF-8 이름을 두 줄까지 그리고, 둘째 줄을 넘기면 그 줄에 말줄임표를 붙인다. */
+	void DrawTileName(ImDrawList& drawList, ImVec2 position, float tileWidth, float padding, std::string_view name)
+	{
+		ImFont* font = ImGui::GetFont();
+		const float fontSize = ImGui::GetFontSize();
+		const ImU32 color = ImGui::GetColorU32(ImGuiCol_Text);
+		constexpr char Ellipsis[] = "...";
+		const float ellipsisWidth = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, Ellipsis).x;
+		const char* const nameEnd = name.data() + name.size();
+		float width = tileWidth - padding * 2.0f;
+		const char* firstLineEnd = font->CalcWordWrapPosition(fontSize, name.data(), nameEnd, width);
+		// ImGui는 너비가 부족해도 첫 글자 하나를 반환할 수 있다.
+		const float firstLineWidth = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, name.data(), firstLineEnd).x;
+		const float minimumWidth = (std::max)(firstLineWidth, ellipsisWidth);
+		if (width < minimumWidth)
+		{
+			width = (std::min)(minimumWidth, tileWidth);
+			firstLineEnd = font->CalcWordWrapPosition(fontSize, name.data(), nameEnd, width);
+		}
+		position.x += (tileWidth - width) * 0.5f;
+
+		const char* lastLine = name.data();
+		if (firstLineWidth <= width)
+		{
+			drawList.AddText(font, fontSize, position, color, name.data(), firstLineEnd);
+			lastLine = firstLineEnd;
+			while (lastLine < nameEnd && ImCharIsBlankA(*lastLine)) { ++lastLine; }
+			if (lastLine == nameEnd) { return; }
+
+			position.y += fontSize;
+			if (font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, lastLine, nameEnd).x <= width)
+			{
+				drawList.AddText(font, fontSize, position, color, lastLine, nameEnd);
+				return;
+			}
+		}
+
+		if (ellipsisWidth > width)
+		{
+			const char* ellipsisEnd = Ellipsis;
+			font->CalcTextSizeA(fontSize, width, 0.0f, Ellipsis, nullptr, &ellipsisEnd);
+			drawList.AddText(font, fontSize, position, color, Ellipsis, ellipsisEnd);
+			return;
+		}
+
+		const char* lastLineEnd = lastLine;
+		// 글자 폭을 재면서 UTF-8 문자 경계에서 멈춘다.
+		font->CalcTextSizeA(fontSize, width - ellipsisWidth, 0.0f, lastLine, nameEnd, &lastLineEnd);
+		while (lastLineEnd > lastLine && ImCharIsBlankA(lastLineEnd[-1])) { --lastLineEnd; }
+
+		std::string shortenedName(lastLine, lastLineEnd);
+		shortenedName += Ellipsis;
+		drawList.AddText(font, fontSize, position, color, shortenedName.c_str());
+	}
+
 	// ###뒤만 ID로 쓰므로 제목이 바뀌어도 같은 창이다.
 	constexpr const char* CreateFolderPopupTitle = "새 폴더###ContentCreate";
 	constexpr const char* CreateMapPopupTitle = "새 맵###ContentCreate";
@@ -276,7 +331,8 @@ namespace
 		if (key.ends_with(".gltf")) { return ContentBrowserEntryType::Model; }
 		// Maps 폴더 안에서 만든 재질, 파티클, UI 파일을 맵으로 분류하지 않도록 맵 검사보다 먼저 본다.
 		if (key.ends_with(".widget.json")) { return ContentBrowserEntryType::Widget; }
-		if (key.ends_with(".material.json") || key.ends_with(".particle.json")) { return ContentBrowserEntryType::File; }
+		if (key.ends_with(".material.json")) { return ContentBrowserEntryType::Material; }
+		if (key.ends_with(".particle.json")) { return ContentBrowserEntryType::File; }
 
 		if (key.ends_with(".json") && HasMapsFolder(relativePath.parent_path()))
 		{
@@ -363,6 +419,9 @@ namespace
 		case ContentBrowserEntryType::Widget:
 			return "Widget";
 
+		case ContentBrowserEntryType::Material:
+			return "Material";
+
 		case ContentBrowserEntryType::Image:
 			return "Image";
 
@@ -390,6 +449,7 @@ namespace
 		case ContentBrowserEntryType::Prefab: return "\xEF\x86\xB3"; // U+F1B3 cubes
 		case ContentBrowserEntryType::Map: return "\xEF\x89\xB9";    // U+F279 map
 		case ContentBrowserEntryType::Widget: return "\xEF\x8B\x90"; // U+F2D0 window-maximize
+		case ContentBrowserEntryType::Material: return "\xEF\x94\xBF"; // U+F53F palette
 		case ContentBrowserEntryType::Image: return "\xEF\x80\xBE";  // U+F03E image
 		case ContentBrowserEntryType::Binary: return "\xEF\x87\x86"; // U+F1C6 file-zipper
 		case ContentBrowserEntryType::File: return "\xEF\x85\x9B";   // U+F15B file
@@ -803,6 +863,11 @@ std::optional<std::string> ContentBrowserPanel::TakeWidgetOpenRequest()
 	return std::exchange(requestedWidgetPath, std::nullopt);
 }
 
+std::optional<std::string> ContentBrowserPanel::TakeMaterialOpenRequest()
+{
+	return std::exchange(requestedMaterialPath, std::nullopt);
+}
+
 std::optional<ContentBrowserPrefabDrop> ContentBrowserPanel::TakePrefabDropRequest()
 {
 	return std::exchange(prefabDropRequest, std::nullopt);
@@ -1136,7 +1201,10 @@ std::error_code ContentBrowserPanel::DrawEntryTile(const ContentBrowserEntry& en
 	}
 
 	const ImVec2 tilePosition = ImGui::GetCursorScreenPos();
-	const ImVec2 tileSize(tileWidth, 80.0f);
+	constexpr float tilePadding = 6.0f;
+	constexpr float thumbnailHeight = 42.0f;
+	constexpr float nameSpacing = 4.0f;
+	const ImVec2 tileSize(tileWidth, tilePadding * 2.0f + thumbnailHeight + nameSpacing + ImGui::GetFontSize() * 2.0f);
 
 	// 표시 이름과 별개로 전체 상대 경로를 ID에 사용한다.
 	ImGui::PushID(entry.relativePath.c_str());
@@ -1163,6 +1231,10 @@ std::error_code ContentBrowserPanel::DrawEntryTile(const ContentBrowserEntry& en
 			{
 				requestedWidgetPath = entry.relativePath;
 			}
+			if (selected && entry.type == ContentBrowserEntryType::Material && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+			{
+				requestedMaterialPath = entry.relativePath;
+			}
 		}
 	}
 
@@ -1186,18 +1258,18 @@ std::error_code ContentBrowserPanel::DrawEntryTile(const ContentBrowserEntry& en
 	if (isFolder) { AcceptEntryDrop(entry.relativePath); }
 
 	const ImVec2 tileEnd(tilePosition.x + tileSize.x, tilePosition.y + tileSize.y);
-	ImVec2 textPosition(tilePosition.x + 6.0f, tilePosition.y + 6.0f);
+	const bool isTileVisible = ImGui::IsRectVisible(tilePosition, tileEnd);
+	ImVec2 textPosition(tilePosition.x + tilePadding, tilePosition.y + tilePadding);
 	ImDrawList* drawList = ImGui::GetWindowDrawList();
 
 	const Thumbnail* thumbnail = nullptr;
 	const bool isImage = entry.type == ContentBrowserEntryType::Image;
-	if (isImage && ImGui::IsRectVisible(tilePosition, tileEnd))
+	if (isImage && isTileVisible)
 	{
 		thumbnail = FindOrPrepareThumbnail(entry);
 	}
 
 	const Hakko::DataHub::TexID textureID = thumbnail != nullptr ? Hakko::DataHub::GetTexId(thumbnail->textureName) : 0;
-	constexpr float thumbnailHeight = 42.0f;
 	if (textureID != 0)
 	{
 		const float availableWidth = tileWidth - 12.0f;
@@ -1220,15 +1292,14 @@ std::error_code ContentBrowserPanel::DrawEntryTile(const ContentBrowserEntry& en
 		const ImU32 iconColor = folderColor ? *folderColor : ImGui::GetColorU32(ImGuiCol_Text);
 		drawList->AddText(ImGui::GetFont(), iconSize, iconPosition, iconColor, icon);
 	}
-	textPosition.y += thumbnailHeight + 4.0f;
-
-	// 이름에 ## 같은 문자가 있어도 그대로 표시하도록 버튼 라벨과 분리한다.
-	const std::string& text = entry.name;
-
-	// 긴 이름은 타일 안에서 줄바꿈하고 타일 밖으로 그리지 않는다.
-	drawList->PushClipRect(tilePosition, tileEnd, true);
-	drawList->AddText(ImGui::GetFont(), ImGui::GetFontSize(), textPosition, ImGui::GetColorU32(ImGuiCol_Text), text.c_str(), nullptr, tileWidth - 12.0f);
-	drawList->PopClipRect();
+	if (isTileVisible)
+	{
+		textPosition.y += thumbnailHeight + nameSpacing;
+		// 이름에 ##가 있어도 그대로 표시하고 타일 밖으로 그리지 않는다.
+		drawList->PushClipRect(tilePosition, tileEnd, true);
+		DrawTileName(*drawList, ImVec2(tilePosition.x, textPosition.y), tileWidth, tilePadding, entry.name);
+		drawList->PopClipRect();
+	}
 
 	ImGui::PopID();
 
