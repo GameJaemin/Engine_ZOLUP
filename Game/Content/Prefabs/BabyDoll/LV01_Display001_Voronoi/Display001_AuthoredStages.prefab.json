@@ -1,0 +1,210 @@
+{
+  "rootObject": "69a38b4e-94c8-5ee9-91f6-1157cc76fdca",
+  "objects": [
+    {
+      "id": "69a38b4e-94c8-5ee9-91f6-1157cc76fdca",
+      "name": "Authored stand stage root",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      ],
+      "children": [
+        "45d322e5-7ef7-5566-a0fa-35804116553b",
+        "027dfee0-8c2e-5457-a9a7-4bbd76e969ba",
+        "7ab96d7a-c3a2-5e78-a20a-a8d30731b1ac"
+      ]
+    },
+    {
+      "id": "45d322e5-7ef7-5566-a0fa-35804116553b",
+      "name": "Authored stand Normal",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      ],
+      "children": [
+        "1c08ccf9-9093-54f8-b49b-b662846640af"
+      ]
+    },
+    {
+      "id": "1c08ccf9-9093-54f8-b49b-b662846640af",
+      "name": "Authored stand Normal visual",
+      "prefab": "Game/Content/BabyDoll/LV01_Display001_AuthoredStages/Display001_Authored_Normal.gltf",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "027dfee0-8c2e-5457-a9a7-4bbd76e969ba",
+      "name": "Authored stand Damaged",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "HideTableStageComponent",
+          "fields": {
+            "stage": 0
+          }
+        }
+      ],
+      "children": [
+        "41a99464-daa4-51c4-bb6a-ce83e1d09231"
+      ],
+      "active": false
+    },
+    {
+      "id": "41a99464-daa4-51c4-bb6a-ce83e1d09231",
+      "name": "Authored stand Damaged visual",
+      "prefab": "Game/Content/BabyDoll/LV01_Display001_AuthoredStages/Display001_Authored_Damaged.gltf",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "7ab96d7a-c3a2-5e78-a20a-a8d30731b1ac",
+      "name": "Authored stand Break",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "HideTableStageComponent",
+          "fields": {
+            "stage": 1
+          }
+        }
+      ],
+      "children": [
+        "6000972e-996d-5173-bd9e-eeea5f4c78bb"
+      ],
+      "active": false
+    },
+    {
+      "id": "6000972e-996d-5173-bd9e-eeea5f4c78bb",
+      "name": "Authored stand Break visual",
+      "prefab": "Game/Content/BabyDoll/LV01_Display001_AuthoredStages/Display001_Authored_Break.gltf",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ]
+}

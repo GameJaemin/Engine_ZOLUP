@@ -1,0 +1,149 @@
+{
+  "rootObject": "28be7f5b-e4f4-52f2-91e7-084577ba1d88",
+  "objects": [
+    {
+      "id": "28be7f5b-e4f4-52f2-91e7-084577ba1d88",
+      "name": "LV01 Barricade Stage Art",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      ],
+      "children": [
+        "c010201f-5237-52ad-b673-fac7a9859e5e",
+        "3bbb3cfa-3bfa-5fec-b75d-5a28b18f8d5d"
+      ]
+    },
+    {
+      "id": "c010201f-5237-52ad-b673-fac7a9859e5e",
+      "name": "Barricade Intact",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      ],
+      "children": [
+        "de44855f-134f-5a41-9886-b10e8ebfbc49"
+      ]
+    },
+    {
+      "id": "de44855f-134f-5a41-9886-b10e8ebfbc49",
+      "name": "Barricade Intact Visual",
+      "prefab": "Game/Content/BabyDoll/LV01_Barricade_Break/LV01_Barricade_Intact.gltf",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "3bbb3cfa-3bfa-5fec-b75d-5a28b18f8d5d",
+      "name": "Barricade Break",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "HideTableStageComponent",
+          "fields": {
+            "stage": 1
+          }
+        }
+      ],
+      "children": [
+        "74e65404-ecaa-552e-a932-e0f134a1a2d0"
+      ],
+      "active": false
+    },
+    {
+      "id": "74e65404-ecaa-552e-a932-e0f134a1a2d0",
+      "name": "Barricade Break Visual",
+      "prefab": "Game/Content/BabyDoll/LV01_Barricade_Break/LV01_Barricade_Break.gltf",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ]
+}

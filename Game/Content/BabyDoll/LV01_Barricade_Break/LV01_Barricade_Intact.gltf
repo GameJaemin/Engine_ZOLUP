@@ -1,0 +1,146 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v5.2.40",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "01 | 바리케이드 파괴 애니메이션",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "SM_LV01_Barricade_Intact"
+    }
+  ],
+  "materials": [
+    {
+      "name": "MI_CollapsedFurniture_Solid",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 1
+        }
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "SM_CollapsedFurnitureSet | solid back and atlas",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "T_CollapsedFurniture_Solid_BaseColor",
+      "uri": "Textures/T_CollapsedFurniture_Solid_BaseColor.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_CollapsedFurniture_Solid_ORM",
+      "uri": "Textures/T_CollapsedFurniture_Solid_ORM.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 9941,
+      "max": [
+        0.48874539136886597,
+        1.05970299243927,
+        0.44679924845695496
+      ],
+      "min": [
+        -0.4920845627784729,
+        0,
+        -0.18527989089488983
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 9941,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 9941,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 18414,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 119292,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 119292,
+      "byteOffset": 119292,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 79528,
+      "byteOffset": 238584,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 36828,
+      "byteOffset": 318112,
+      "target": 34963
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 354940,
+      "uri": "LV01_Barricade_Intact.bin"
+    }
+  ]
+}

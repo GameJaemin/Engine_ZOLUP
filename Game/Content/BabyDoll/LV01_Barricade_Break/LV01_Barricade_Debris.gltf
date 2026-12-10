@@ -1,0 +1,146 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v5.2.40",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "01 | 바리케이드 파괴 애니메이션",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "SM_LV01_Barricade_Debris"
+    }
+  ],
+  "materials": [
+    {
+      "name": "MI_CollapsedFurniture_Solid",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 1
+        }
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "LV01 Barricade | rigid fracture mesh.001",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "T_CollapsedFurniture_Solid_BaseColor",
+      "uri": "Textures/T_CollapsedFurniture_Solid_BaseColor.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_CollapsedFurniture_Solid_ORM",
+      "uri": "Textures/T_CollapsedFurniture_Solid_ORM.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 11239,
+      "max": [
+        1.0792181491851807,
+        0.4797300100326538,
+        0.46513527631759644
+      ],
+      "min": [
+        -0.6006211042404175,
+        0.001999974250793457,
+        -0.9942988753318787
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 11239,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 11239,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 21144,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 134868,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 134868,
+      "byteOffset": 134868,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 89912,
+      "byteOffset": 269736,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 42288,
+      "byteOffset": 359648,
+      "target": 34963
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 401936,
+      "uri": "LV01_Barricade_Debris.bin"
+    }
+  ]
+}
