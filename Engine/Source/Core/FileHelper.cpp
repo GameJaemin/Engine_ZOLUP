@@ -46,6 +46,14 @@ bool FileHelper::WriteAllText(const std::filesystem::path& path, std::string_vie
 
 bool FileHelper::WriteAllBytes(const std::filesystem::path& path, std::span<const std::byte> bytes)
 {
+	// 처음 저장하는 위치라도 쓸 수 있게 없는 상위 폴더를 만든다. 이미 있으면 아무것도 하지 않는다.
+	if (const std::filesystem::path folder = path.parent_path(); !folder.empty())
+	{
+		std::error_code folderError;
+		std::filesystem::create_directories(folder, folderError);
+		if (folderError) { return false; }
+	}
+
 	// 같은 폴더의 임시 파일에 끝까지 쓴 뒤 이름을 바꾼다. 쓰다가 실패해도 원래 파일은 그대로 남는다.
 	std::filesystem::path temporaryPath = path;
 	temporaryPath += ".tmp";

@@ -3,10 +3,10 @@
 #endif
 #include "CheckpointIO.h"
 #include "BabyDollApplication.h"
+#include "Core/FileHelper.h"
 #include <rapidjson/document.h>
 #include <rapidjson/writer.h>
 #include <rapidjson/stringbuffer.h>
-#include <Windows.h>
 #include <fstream>
 #include <iterator>
 #include <set>
@@ -76,16 +76,7 @@ std::string EncodePrototypeCheckpoint(const PrototypeCheckpoint& state)
 
 bool WritePrototypeCheckpoint(const std::filesystem::path& path, const PrototypeCheckpoint& state)
 {
-	const std::string json = EncodePrototypeCheckpoint(state);
-	std::error_code error;
-	std::filesystem::create_directories(path.parent_path(),error);
-	if (error) { return false; }
-	const std::filesystem::path temporary=path.wstring()+L".tmp";
-	std::ofstream output(temporary,std::ios::binary|std::ios::trunc);
-	if (!output) { return false; }
-	output.write(json.data(),static_cast<std::streamsize>(json.size())); output.close();
-	if (!output) { return false; }
-	return MoveFileExW(temporary.c_str(),path.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)!=FALSE;
+	return FileHelper::WriteAllText(path, EncodePrototypeCheckpoint(state));
 }
 
 bool ReadPrototypeCheckpoint(const std::filesystem::path& path, PrototypeCheckpoint& output)

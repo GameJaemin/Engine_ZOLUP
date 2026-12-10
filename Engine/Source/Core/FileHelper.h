@@ -17,14 +17,14 @@ namespace FileHelper
 	bool ReadAllText(const std::filesystem::path& path, std::string& outText);
 
 	/**
-	 * text를 바꾸지 않고 그대로 path에 쓴다. 같은 폴더의 path.tmp에 모두 쓴 뒤 바꿔치기하므로 실패해도 기존 파일은 그대로다.
-	 * 쓰거나 바꾸지 못하면 임시 파일을 지우고 false를 반환한다.
+	 * text를 바꾸지 않고 그대로 path에 쓴다. 없는 상위 폴더는 만든다. 같은 폴더의 path.tmp에 모두 쓴 뒤 바꿔치기하므로 실패해도 기존 파일은 그대로다.
+	 * 폴더를 만들거나 쓰거나 바꾸지 못하면 임시 파일을 지우고 false를 반환한다.
 	 */
 	bool WriteAllText(const std::filesystem::path& path, std::string_view text);
 
 	/**
-	 * bytes를 그대로 path에 쓴다. 같은 폴더의 path.tmp에 모두 쓴 뒤 바꿔치기하므로 실패해도 기존 파일은 그대로다.
-	 * 쓰거나 바꾸지 못하면 임시 파일을 지우고 false를 반환한다.
+	 * bytes를 그대로 path에 쓴다. 없는 상위 폴더는 만든다. 같은 폴더의 path.tmp에 모두 쓴 뒤 바꿔치기하므로 실패해도 기존 파일은 그대로다.
+	 * 폴더를 만들거나 쓰거나 바꾸지 못하면 임시 파일을 지우고 false를 반환한다.
 	 */
 	bool WriteAllBytes(const std::filesystem::path& path, std::span<const std::byte> bytes);
 }

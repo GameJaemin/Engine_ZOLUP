@@ -1,5 +1,5 @@
 #include "PlayerUi.h"
-#include "AtomicTextFile.h"
+#include "Core/FileHelper.h"
 #include "Paths.h"
 #include <algorithm>
 #include <cmath>
@@ -91,5 +91,5 @@ bool PlayerUi::Save() const {
     f << int(bindings.values[i]);
   }
   f << "]}";
-  return f && WriteAtomicTextFile(path, f.str());
+  return f && FileHelper::WriteAllText(path, f.str());
 }

@@ -777,8 +777,6 @@
     <ClCompile Include="Game\Source\BabyDoll\PushOutRootMotionTests.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Game\Source\BabyDoll\AtomicTextFile.h" />
-    <ClCompile Include="Game\Source\BabyDoll\AtomicTextFile.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\TableExitRecovery.h" />
     <ClCompile Include="Game\Source\BabyDoll\TableExitRecovery.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\TableExit.cpp" />

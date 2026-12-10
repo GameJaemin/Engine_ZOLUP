@@ -1544,8 +1544,6 @@
     <ClCompile Include="Game\Source\BabyDoll\PushOutRootMotionTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Game\Source\BabyDoll\AtomicTextFile.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClCompile Include="Game\Source\BabyDoll\AtomicTextFile.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\TableExitRecovery.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\TableExitRecovery.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\TableExit.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
