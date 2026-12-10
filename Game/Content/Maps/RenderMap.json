@@ -7974,7 +7974,7 @@
     {
       "id": "6343ed1b-3cbf-5f32-b899-4d5fcc287e4e",
       "name": "LV01 12-10 | Windup_Duck",
-      "prefab": "Game/Content/Prefabs/Common/Items/Windup Duck.prefab.json",
+      "prefab": "Game/Content/Prefabs/BabyDoll/LV01_Display001_Voronoi/Windup_Duck_Original_Selectable.prefab.json",
       "transform": {
         "position": [
           -481.32245,
@@ -7983,9 +7983,9 @@
         ],
         "rotation": [
           0,
-          0.70710678,
+          1,
           0,
-          0.70710678
+          0
         ],
         "scale": [
           1,
