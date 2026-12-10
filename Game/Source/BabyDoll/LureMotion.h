@@ -25,6 +25,7 @@ struct LureTuning
 	float speed = 50.0f;      // cm/s
 	float radius = 4500.0f;   // hearing radius cm
 	float wallStopAngle = 10.0f; // degrees from head-on at which a wall stops it
+	float soundInterval = 1.0f;  // seconds between sound plays
 	float MoveSeconds() const { return speed > 0.0f ? distance / speed : 0.0f; }
 	// The lure stays active while it walks or makes sound.
 	float ActiveSeconds() const { return soundEnd > MoveSeconds() ? soundEnd : MoveSeconds(); }

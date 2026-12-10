@@ -198,6 +198,7 @@ ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMa
 			{"lureTravelDistance","오리 / 이동 거리 cm (-1 = 속도 x 소리 지속)",&ContentItem::lureTravelDistance,-1,10000,5},
 			{"lureNoiseRadius","오리 / 소음 범위 cm (-1 = 맵 공통 lureRadius)",&ContentItem::lureNoiseRadius,-1,10000,10},
 			{"lureMoveSpeed","오리 / 이동 속도 cm/초 (-1 = 맵 공통 lureSpeed)",&ContentItem::lureMoveSpeed,-1,2000,1},
+			{"lureSoundInterval","오리 / 소리 재생 간격 초 (Sound Wav가 있으면 그 파일, 없으면 lure_tick)",&ContentItem::lureSoundInterval,.05f,60,.05f},
 			{"lureWallStopAngle","오리 / 벽 정면 판정 각도 도 (이 안이면 벽 앞에서 멈춤, 밖이면 벽을 따라 미끄러짐)",&ContentItem::lureWallStopAngle,0,89,.5f}})
 		{
 			auto member=f.member;const float lo=f.minimum,hi=f.maximum;

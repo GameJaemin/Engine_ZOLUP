@@ -22261,8 +22261,8 @@
 		},
 		{
 			"id": "9cf45791-b8ad-4815-b7b9-2d5e2b3d7443",
-			"name": "기믹용 인형 (태엽 병아리)",
-			"prefab": "Game/Content/Prefabs/Kit/Lure.prefab.json",
+			"name": "기믹용 인형 (태엽 오리)",
+			"prefab": "Game/Content/Prefabs/Common/Items/Windup Duck.prefab.json",
 			"transform": {
 				"position": [
 					1945.0,
@@ -22283,8 +22283,15 @@
 			},
 			"overrides": [
 				{
-					"target": "afb4735d-441e-4383-90a5-5c74756af02f",
-					"targetName": "Lure · 기능",
+					"target": "37a67500-c8ec-5b9a-8cf6-443c9850272a",
+					"targetName": "Windup Duck · 기능",
+					"component": "LureContentComponent",
+					"field": "designID",
+					"value": "L1:lv6spsc3lkr2a"
+				},
+				{
+					"target": "37a67500-c8ec-5b9a-8cf6-443c9850272a",
+					"targetName": "Windup Duck · 기능",
 					"component": "LureContentComponent",
 					"field": "identityOwner",
 					"value": "48595dcd-d14d-0a0b-def8-3b0e76929906"

@@ -69,7 +69,8 @@ inline Names Profile(std::string_view type) {
   }
   if (type == "LureContentComponent")
     return join({&Common(), &SoundEvent()}, {"interactionRadius", "lureSoundStart", "lureSoundEnd", "lureTravelDistance",
-                                             "lureNoiseRadius", "lureMoveSpeed", "lureWallStopAngle", "inventoryIcon"});
+                                             "lureNoiseRadius", "lureMoveSpeed", "lureWallStopAngle", "lureSoundInterval",
+                                             "inventoryIcon"});
   if (type == "GeneratorPuzzleComponent" || type == "WiringPuzzleComponent")
     return join({&Common(), &Device()}, {"mechanismSeconds", "mechanismRadius"});
   if (type == "TriggerContentComponent")

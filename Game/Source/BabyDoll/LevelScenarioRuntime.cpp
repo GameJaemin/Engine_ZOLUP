@@ -1587,8 +1587,14 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
                   false, config.FloorAt(b->lurePosition.y), false, false, 1000,
                   StitchState::Suspicious);
     if (l.next <= 0) {
-      l.next = 1;
-      PlayReplicatedCue("lure_tick", b->lurePosition);
+      // A lure's own Sound Wav / Sound Volume replace the shared tick.
+      if (l.radio) {
+        l.next = 1;
+        PlayReplicatedCue("lure_tick", b->lurePosition);
+      } else {
+        l.next = ResolveLure(b->item).soundInterval;
+        PlayReplicatedCue("lure_tick", b->lurePosition, b->item.sound.volume, b->item.sound.wav);
+      }
     }
   }
   std::erase_if(s.lures, [&](const auto &l) {

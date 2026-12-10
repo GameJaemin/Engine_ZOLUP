@@ -3,6 +3,7 @@
 #include "Component/StaticMeshComponent.h"
 #include "GameObject.h"
 #include "Renderer/DebugDrawList.h"
+#include "Renderer/Material.h"
 #include "World.h"
 
 #include <memory>
@@ -17,6 +18,10 @@ namespace
 		{
 			if (const StaticMeshComponent* mesh = dynamic_cast<const StaticMeshComponent*>(component.get()))
 			{
+				// Invisible click pickers (fully transparent blended meshes, e.g. the duck's
+				// selection proxy) would outline a box instead of the art: outline only what is seen.
+				const std::shared_ptr<const Material>& material = mesh->GetActiveMaterial();
+				if (material && material->parameters.alphaMode == MaterialAlphaMode::Blend && material->parameters.baseColorAlpha <= 0.001f) { continue; }
 				debugDraws.meshOutlines.push_back({ mesh, color });
 				++count;
 			}
