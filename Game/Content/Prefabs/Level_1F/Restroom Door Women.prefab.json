@@ -1,0 +1,141 @@
+{
+	"rootObject": "78256620-8cd2-4371-a0ff-e978831e07c9",
+	"objects": [{
+			"id": "48d7abac-9b02-466f-9a18-27d287d87259",
+			"name": "Door · 기능",
+			"children": ["5b0e3f0c-6a1d-4e7b-9a52-2f7c1e0d4a11"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 112.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "DoorContentComponent",
+					"fields": {
+						"source": "",
+						"templateSource": "",
+						"asset": "",
+						"visualAsset": "",
+						"doorOpenWav": "",
+						"doorCloseWav": "",
+						"visualTransform": {
+							"position": [0.0, 0.0, 0.0],
+							"rotation": [0.0, 0.0, 0.0, 1.0],
+							"scale": [1.0, 1.0, 1.0]
+						},
+						"collisionOffset": [0.0, 0.0, 0.0],
+						"entryPoint": [0.0, 0.0, 0.0],
+						"hidePoint": [0.0, 0.0, 0.0],
+						"exitPoint": [0.0, 0.0, -230.0],
+						"openOffset": [-52.25, 0.0, -52.25],
+						"interactionRadius": 200.0,
+						"openSeconds": 0.5,
+						"openYaw": -90.0,
+						"keyID": 3,
+						"requiredKeyID": 0,
+						"hidingUses": 1,
+						"hidingExitMask": 15,
+						"hidingEntrySideOnly": false,
+						"hidingCameraHeight": 55.0,
+						"hidingAimHeight": 50.0,
+						"hidingCameraDistance": 135.0,
+						"hidingCameraFov": 55.0,
+						"passageKind": 0,
+						"initiallyLocked": false,
+						"breakable": true,
+						"doorType": "",
+						"color": [0.35, 0.4, 0.45],
+						"halfExtents": [6.75, 112.0, 52.25],
+						"respawnOffset": [0.0, 0.0, 0.0],
+						"groundRise": 0.0,
+						"intensity": 1.0,
+						"range": 600.0,
+						"cone": 30.0,
+						"volume": 0.5,
+						"minDistance": 100.0,
+						"maxDistance": 1200.0,
+						"darkRadius": 1500.0,
+						"flickerTime": 0.6,
+						"order": 0,
+						"enabled": true,
+						"collision": true,
+						"soundPassThrough": false,
+						"designID": "",
+						"identityOwner": "",
+						"role": "door",
+						"triggerEvent": "",
+						"triggerTarget": "",
+						"triggerCondition": "잠김",
+						"triggerOnce": true,
+						"triggerActions": "",
+						"useStructuredSteps": false,
+						"reusableDevice": false,
+						"activationCondition": "",
+						"completionFlag": "",
+						"successSignal": "",
+						"failureSignal": "",
+						"unlockCondition": "",
+						"openedBy": "",
+						"ownerRoom": "",
+						"monitoredShutter": "",
+						"requiredKeyObject": null,
+						"ownerRoomObject": null,
+						"monitoredShutterObject": null,
+						"shutterBreakSeconds": 0.0,
+						"generatorShutterBreakSeconds": 0.0,
+						"puzzleCount": 5,
+						"puzzleMistakes": 3,
+						"puzzleMarkerSpeed": 0.8,
+						"puzzleTrackRadius": 0.12,
+						"puzzleTrackGain": 0.8,
+						"puzzleTrackLoss": 0.45,
+						"puzzleWindow": 0.08,
+						"puzzleWindowBonus": 0.14,
+						"puzzleBallX": 0.33,
+						"puzzleBallY": 0.21,
+						"alarmSeconds": 4.5,
+						"mechanismSeconds": 10.0,
+						"mechanismRadius": 1500.0,
+						"looping": true,
+						"proximity": false,
+						"kind": 1,
+						"behavior": 3,
+						"soundRadius": -1.0,
+						"soundWav": "",
+						"soundVolume": 1.0
+					}
+				}]
+		}, {
+			"id": "5b0e3f0c-6a1d-4e7b-9a52-2f7c1e0d4a11",
+			"name": "Art Restroom_Red_Leaf (replaceable)",
+			"prefab": "Game/Content/BabyDoll/LV01_Restroom_Doors/Women_Red/Restroom_Red_Leaf.gltf",
+			"transform": {
+				"position": [0.0, -112.0, -52.25],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "78256620-8cd2-4371-a0ff-e978831e07c9",
+			"name": "Restroom Door Women",
+			"children": ["48d7abac-9b02-466f-9a18-27d287d87259", "9c4d2a7e-1f63-4b8a-8e05-6d3b7a2c5f22"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "9c4d2a7e-1f63-4b8a-8e05-6d3b7a2c5f22",
+			"name": "Art Restroom_Red_Static frame (replaceable)",
+			"prefab": "Game/Content/BabyDoll/LV01_Restroom_Doors/Women_Red/Restroom_Red_Static.gltf",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}]
+}
