@@ -1,8 +1,8 @@
 #pragma once
 
 #include "Component/Component.h"
+#include "Reflection/TypeRegistry.h"
 
-class ComponentTypeRegistry;
 class GameObject;
 
 /**
@@ -17,7 +17,7 @@ public:
 };
 
 namespace HideTableStages {
-bool Register(ComponentTypeRegistry &registry);
+bool Register(TypeRegistry<Component> &registry);
 
 /**
  * root(은신 테이블 배치) 아래 아트를 단계에 맞춰 켜고 끈다.

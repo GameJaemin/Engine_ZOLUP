@@ -5,7 +5,7 @@
 #include "HidingAuthoring.h"
 #include "Animation/AnimationClip.h"
 #include "Component/AnimationComponent.h"
-#include "Component/ComponentTypeRegistry.h"
+#include "Reflection/TypeRegistry.h"
 #include "Component/StaticMeshComponent.h"
 
 #include <algorithm>
@@ -45,7 +45,7 @@ void PlayClips(GameObject &node, bool live) {
 }
 } // namespace
 
-bool HideTableStages::Register(ComponentTypeRegistry &registry) {
+bool HideTableStages::Register(TypeRegistry<Component> &registry) {
   using S = HideTableStageComponent;
   if (!registry.Register<S, Component>(
           "HideTableStageComponent",
