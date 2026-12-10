@@ -1,0 +1,58 @@
+{
+  "rootObject": "cd41bc6a-a6e7-5bbb-aecd-9bd94226c155",
+  "objects": [
+    {
+      "id": "cd41bc6a-a6e7-5bbb-aecd-9bd94226c155",
+      "name": "Display001_Break",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      ],
+      "children": [
+        "3437743e-f278-5246-bbef-ea8c79f80a5f"
+      ]
+    },
+    {
+      "id": "3437743e-f278-5246-bbef-ea8c79f80a5f",
+      "name": "Display001_Break visual",
+      "prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Break.gltf",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ]
+}

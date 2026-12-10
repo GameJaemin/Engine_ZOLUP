@@ -1,0 +1,58 @@
+{
+  "rootObject": "2a148355-0ebe-5cf4-bab8-106644cc3567",
+  "objects": [
+    {
+      "id": "2a148355-0ebe-5cf4-bab8-106644cc3567",
+      "name": "Display001_Damaged",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      ],
+      "children": [
+        "9e5570bc-5221-5e56-909c-4cca0217fc36"
+      ]
+    },
+    {
+      "id": "9e5570bc-5221-5e56-909c-4cca0217fc36",
+      "name": "Display001_Damaged visual",
+      "prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Damaged.gltf",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ]
+}

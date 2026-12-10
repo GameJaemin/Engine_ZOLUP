@@ -1,0 +1,66 @@
+{
+  "rootObject": "f282ab13-95d5-5b5a-8638-ed3c93331959",
+  "objects": [
+    {
+      "id": "f282ab13-95d5-5b5a-8638-ed3c93331959",
+      "name": "Windup Duck selectable root",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/BabyDoll/LV01_Display001_Voronoi/SM_Duck_SelectionProxy.gltf|SM_Duck_SelectionProxy"
+            }
+          }
+        }
+      ],
+      "children": [
+        "dfdc52e5-c496-5171-8a0f-d77a299ad713"
+      ]
+    },
+    {
+      "id": "dfdc52e5-c496-5171-8a0f-d77a299ad713",
+      "name": "Windup Duck animated visual",
+      "prefab": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Windup_Duck.gltf",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ]
+}
