@@ -1570,12 +1570,14 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
                       1000, StitchState::Suspicious);
       continue;
     }
-    // A wind-up lure starts its sound lureSoundStart seconds after release.
-    if (!l.radio && l.elapsed < ResolveLure(b->item).soundStart)
+    // A lure (duck or radio) starts its sound lureSoundStart seconds after release.
+    const float soundStart = ResolveLure(b->item).soundStart;
+    if (l.elapsed < soundStart)
       continue;
     // Design: the radio crackles quietly first (3.2s), then plays loud for
-    // the rest of its mechanismSeconds (13.2s total = 3.2 + 10).
-    if (l.radio && l.elapsed < s.Tune("radioCrackleSeconds", 3.2f)) {
+    // the rest of its mechanismSeconds (13.2s total = 3.2 + 10). Both phases
+    // follow its sound start.
+    if (l.radio && l.elapsed - soundStart < s.Tune("radioCrackleSeconds", 3.2f)) {
       if (l.next <= 0 && l.crackles < 5) {
         ++l.crackles;
         l.next = s.Tune("radioCrackleSeconds", 3.2f) / 5;

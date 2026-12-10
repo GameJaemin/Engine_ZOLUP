@@ -193,10 +193,10 @@ ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMa
 	{
 		struct LureField{const char* key;const char* label;float ContentItem::*member;float minimum,maximum,speed;};
 		for(const auto& f:std::vector<LureField>{
-			{"lureSoundStart","오리 / 소리 시작 초 (내려놓은 뒤)",&ContentItem::lureSoundStart,0,600,.1f},
-			{"lureSoundEnd","오리 / 소리 끝 초 (내려놓은 뒤, -1 = 맵 공통 lureDuration)",&ContentItem::lureSoundEnd,-1,600,.1f},
+			{"lureSoundStart","오리·라디오 / 소리 시작 초 (내려놓은 뒤)",&ContentItem::lureSoundStart,0,600,.1f},
+			{"lureSoundEnd","오리·라디오 / 소리 끝 초 (내려놓은 뒤, -1 = 맵 공통: 오리 lureDuration, 라디오 지직+방송)",&ContentItem::lureSoundEnd,-1,600,.1f},
 			{"lureTravelDistance","오리 / 이동 거리 cm (-1 = 속도 x 소리 지속)",&ContentItem::lureTravelDistance,-1,10000,5},
-			{"lureNoiseRadius","오리 / 소음 범위 cm (-1 = 맵 공통 lureRadius)",&ContentItem::lureNoiseRadius,-1,10000,10},
+			{"lureNoiseRadius","오리·라디오 / 소음 범위 cm (-1 = 맵 공통 lureRadius)",&ContentItem::lureNoiseRadius,-1,10000,10},
 			{"lureMoveSpeed","오리 / 이동 속도 cm/초 (-1 = 맵 공통 lureSpeed)",&ContentItem::lureMoveSpeed,-1,2000,1},
 			{"lureSoundInterval","오리 / 소리 재생 간격 초 (Sound Wav가 있으면 그 파일, 없으면 lure_tick)",&ContentItem::lureSoundInterval,.05f,60,.05f},
 			{"lureWallStopAngle","오리 / 벽 정면 판정 각도 도 (이 안이면 벽 앞에서 멈춤, 밖이면 벽을 따라 미끄러짐)",&ContentItem::lureWallStopAngle,0,89,.5f}})
