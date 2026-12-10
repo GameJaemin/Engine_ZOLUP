@@ -28,6 +28,7 @@
 #include "Physics/CollisionProfile.h"
 #include "Renderer/Material.h"
 #include "Renderer/ParticleEffectFile.h"
+#include "Renderer/ParticleSettingsFields.h"
 #include "Renderer/TextureRenderTarget2D.h"
 #include "Texture/TextureCube.h"
 #include "World.h"
@@ -141,6 +142,18 @@ namespace
 		ImGui::SetNextItemWidth(-FLT_MIN);
 	}
 
+	/** GetParticleSettingsFields의 원소 주소를 목록 순서대로 담는다. 원본 목록이 프로그램 끝까지 살아 있어 주소가 유효하다. */
+	const std::vector<const FieldInfo<ParticleSettings>*>& GetParticleSettingsFieldPointers()
+	{
+		static const std::vector<const FieldInfo<ParticleSettings>*> pointers = []
+		{
+			std::vector<const FieldInfo<ParticleSettings>*> result;
+			for (const FieldInfo<ParticleSettings>& field : GetParticleSettingsFields()) { result.push_back(&field); }
+			return result;
+		}();
+		return pointers;
+	}
+
 	/**
 	 * component가 ParticleSystemComponent이고 에셋이 있으면 에셋 값을 그린다.
 	 * 바꾸면 파일에 쓰고 같은 에셋 객체를 다시 읽는다. 파일은 바로 저장되므로 World 수정으로 알리지 않는다.
@@ -163,47 +176,11 @@ namespace
 		ImGui::PopTextWrapPos();
 
 		ParticleSettings edited = effect->settings;
-		int shape = static_cast<int>(edited.shape);
-		int blendMode = static_cast<int>(edited.blendMode);
-		int emitMode = static_cast<int>(edited.emitMode);
 		bool changed = false;
-		// 표시 정보는 값을 컴포넌트에 두던 때의 필드 등록과 같다.
-		const auto editRow = [&](const char* label, auto& value, const FieldDisplay& display)
+		// Texture는 경로 문자열이 아니라 파일 선택기로 고르므로 속성 목록에 없고, Rendering 묶음 끝에 따로 그린다.
+		const auto drawTextureRow = [&](std::string_view category)
 		{
-			ImGui::PushID(label);
-			BeginFieldRow(label);
-			changed |= EditValue(display, &component, value);
-			ImGui::PopID();
-		};
-		if (ImGui::BeginTable("ParticleEffectFields", 2, ImGuiTableFlags_SizingStretchProp))
-		{
-			editRow("Max Particles", edited.maxParticles, {});
-			editRow("Shape", shape, { .enumNames = { "Cone", "Sphere", "Box" } });
-			editRow("Cone Angle (deg)", edited.coneAngleDegrees, { .dragSpeed = 0.5f, .minValue = 0.0f, .maxValue = 180.0f });
-			editRow("Shape Size (cm)", edited.shapeSize, { .dragSpeed = 1.0f });
-			editRow("Speed Min (cm/s)", edited.speedMin, { .dragSpeed = 1.0f, .minValue = 0.0f, .maxValue = FLT_MAX });
-			editRow("Speed Max (cm/s)", edited.speedMax, { .dragSpeed = 1.0f, .minValue = 0.0f, .maxValue = FLT_MAX });
-			editRow("Life Min (s)", edited.lifeMin, { .dragSpeed = 0.01f, .minValue = 0.01f, .maxValue = FLT_MAX });
-			editRow("Life Max (s)", edited.lifeMax, { .dragSpeed = 0.01f, .minValue = 0.01f, .maxValue = FLT_MAX });
-			editRow("Acceleration (cm/s^2)", edited.acceleration, { .dragSpeed = 1.0f });
-			editRow("Drag", edited.drag, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = FLT_MAX });
-			editRow("Size Min (cm)", edited.sizeMin, { .dragSpeed = 0.1f, .minValue = 0.0f, .maxValue = FLT_MAX });
-			editRow("Size Max (cm)", edited.sizeMax, { .dragSpeed = 0.1f, .minValue = 0.0f, .maxValue = FLT_MAX });
-			// 수명이 끝날 때의 크기 배율이다. 1이면 그대로다.
-			editRow("Size End", edited.sizeEnd, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = FLT_MAX });
-			editRow("Start Color", edited.startColor, { .isColor = true });
-			editRow("End Color", edited.endColor, { .isColor = true });
-			editRow("Brightness", edited.brightness, { .dragSpeed = 0.05f, .minValue = 0.0f, .maxValue = FLT_MAX });
-			editRow("Blend Mode", blendMode, { .enumNames = { "Additive", "Lit" } });
-			editRow("Emit Mode", emitMode, { .enumNames = { "Continuous", "Burst" } });
-			editRow("Burst Count", edited.burstCount, {});
-			editRow("Burst Interval Min (s)", edited.burstIntervalMin, { .dragSpeed = 0.01f, .minValue = 0.01f, .maxValue = FLT_MAX });
-			editRow("Burst Interval Max (s)", edited.burstIntervalMax, { .dragSpeed = 0.01f, .minValue = 0.01f, .maxValue = FLT_MAX });
-			editRow("Flash Color", edited.flashColor, { .isColor = true });
-			editRow("Flash Intensity", edited.flashIntensity, { .dragSpeed = 0.05f, .minValue = 0.0f, .maxValue = FLT_MAX });
-			editRow("Flash Range (cm)", edited.flashRange, { .dragSpeed = 1.0f, .minValue = 0.0f, .maxValue = FLT_MAX });
-			editRow("Flash Duration (s)", edited.flashDuration, { .dragSpeed = 0.005f, .minValue = 0.0f, .maxValue = FLT_MAX });
-
+			if (category != "Rendering") { return; }
 			ImGui::PushID("Texture");
 			BeginFieldRow("Texture");
 			std::optional<std::string> chosenTexture;
@@ -213,12 +190,10 @@ namespace
 				changed = true;
 			}
 			ImGui::PopID();
-			ImGui::EndTable();
-		}
+		};
+		EditFieldList("ParticleEffectFields", GetParticleSettingsFieldPointers(), edited, &component,
+			[&changed](const FieldInfo<ParticleSettings>&) { changed = true; }, drawTextureRow);
 		if (!changed) { return; }
-		edited.shape = static_cast<ParticleEmitShape>(shape);
-		edited.blendMode = static_cast<ParticleBlendMode>(blendMode);
-		edited.emitMode = static_cast<ParticleEmitMode>(emitMode);
 
 		// 범위를 벗어난 값(예: 직접 입력한 maxParticles 0)은 쓰지 않아 다음 프레임에 원래 값이 다시 보인다.
 		if (FindInvalidParticleField(edited).has_value()) { return; }

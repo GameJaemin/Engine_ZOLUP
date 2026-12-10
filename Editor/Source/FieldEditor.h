@@ -7,11 +7,14 @@
 #include <imgui.h>
 #include <imgui_stdlib.h>
 
+#include <algorithm>
 #include <cfloat>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <variant>
+#include <vector>
 
 class Component;
 
@@ -163,38 +166,118 @@ bool EditField(const FieldInfo<Base>& field, Base& object, const Component* owne
 }
 
 /**
- * typeInfo의 속성(부모 속성 포함) 중 Hidden이 아닌 것을 이름과 값의 2열 표로 그린다. ReadOnly는 흐리게 그리고 입력을 막는다.
+ * field의 display.visibleWhen이 없거나, 조건 속성의 지금 값이 values 중 하나면 true를 반환한다.
+ * 조건 속성은 fields 안에서 이름으로 찾으며, 찾지 못하거나 읽지 못하면 숨기지 않는다.
+ */
+template <typename Base>
+bool IsFieldConditionMet(const std::vector<const FieldInfo<Base>*>& fields, const Base& object, const FieldInfo<Base>& field)
+{
+	if (!field.display.visibleWhen.has_value()) { return true; }
+
+	const FieldCondition& condition = *field.display.visibleWhen;
+	const auto found = std::ranges::find_if(fields, [&condition](const FieldInfo<Base>* candidate) { return candidate->name == condition.field; });
+	const std::optional<FieldValue> value = found != fields.end() ? (*found)->get(object) : std::nullopt;
+	if (!value.has_value()) { return true; }
+
+	int current = 0;
+	if (const int* number = std::get_if<int>(&*value)) { current = *number; }
+	else if (const bool* flag = std::get_if<bool>(&*value)) { current = *flag ? 1 : 0; }
+	else { return true; }
+	return std::ranges::find(condition.values, current) != condition.values.end();
+}
+
+namespace FieldEditorInternal
+{
+	/**
+	 * fields 중 display.category가 category와 같은 것을 이름과 값의 2열 표로 그린다. 해당하는 속성이 없으면 표를 열지 않는다.
+	 * ReadOnly는 흐리게 그리고 입력을 막으며, 바꾼 값을 set이 받아들이면 onFieldSet(field)를 부른다. 표를 닫기 전에 drawExtraRows(category)를 부른다.
+	 */
+	template <typename Base, typename OnFieldSet, typename DrawExtraRows>
+	void DrawFieldRows(const char* tableID, const std::vector<const FieldInfo<Base>*>& fields, std::string_view category, Base& object, const Component* owner, OnFieldSet& onFieldSet, DrawExtraRows& drawExtraRows)
+	{
+		const auto isInCategory = [category](const FieldInfo<Base>* field) { return field->display.category == category; };
+		if (std::ranges::none_of(fields, isInCategory)) { return; }
+
+		// 표가 보이지 않아 그릴 필요가 없으면 false이며, 이때는 EndTable을 부르지 않는다.
+		if (!ImGui::BeginTable(tableID, 2, ImGuiTableFlags_SizingStretchProp)) { return; }
+
+		ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthStretch, 0.4f);
+		ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthStretch, 0.6f);
+
+		for (const FieldInfo<Base>* field : fields)
+		{
+			if (!isInCategory(field)) { continue; }
+
+			// 행마다 입력 칸의 ID가 섞이지 않게 속성 이름으로 구분한다.
+			ImGui::PushID(field->name.c_str());
+			ImGui::TableNextRow();
+			ImGui::TableSetColumnIndex(0);
+			const std::string displayName = field->display.displayName.empty() ? MakeFieldDisplayName(field->name) : field->display.displayName;
+			ImGui::TextUnformatted(displayName.c_str());
+			ImGui::TableSetColumnIndex(1);
+
+			const bool readOnly = field->display.visibility == FieldVisibility::ReadOnly;
+			if (readOnly) { ImGui::BeginDisabled(); }
+			const bool written = EditField(*field, object, owner);
+			if (readOnly) { ImGui::EndDisabled(); }
+			if (written) { onFieldSet(*field); }
+
+			ImGui::PopID();
+		}
+
+		drawExtraRows(category);
+		ImGui::EndTable();
+	}
+}
+
+/**
+ * fields 중 Hidden이 아니고 visibleWhen을 만족하는 속성을 이름과 값의 2열 표로 그린다. ReadOnly는 흐리게 그리고 입력을 막는다.
+ * fields는 그리는 순서이며 조건 속성도 들어 있어야 한다(숨김 속성 포함). 묶음 없는 속성을 먼저 그리고, 묶음은 처음 나온 순서대로 접을 수 있는 제목 아래에 그린다.
+ * 바꾼 값을 set이 받아들이면 onFieldSet(field)를 부른다. drawExtraRows(category)는 속성이 하나 이상 그려진 묶음의 표 끝에서 불러,
+ * 속성 값으로 나타낼 수 없는 행을 같은 표에 더하게 한다. tableID는 같은 창 안의 다른 표와 겹치지 않아야 한다.
+ */
+template <typename Base, typename OnFieldSet, typename DrawExtraRows>
+void EditFieldList(const char* tableID, const std::vector<const FieldInfo<Base>*>& fields, Base& object, const Component* owner, OnFieldSet&& onFieldSet, DrawExtraRows&& drawExtraRows)
+{
+	// 조건은 이번 프레임을 그리기 전의 값으로 판단한다.
+	std::vector<const FieldInfo<Base>*> visibleFields;
+	for (const FieldInfo<Base>* field : fields)
+	{
+		if (field->display.visibility == FieldVisibility::Hidden || !IsFieldConditionMet(fields, object, *field)) { continue; }
+		visibleFields.push_back(field);
+	}
+
+	FieldEditorInternal::DrawFieldRows(tableID, visibleFields, std::string_view(), object, owner, onFieldSet, drawExtraRows);
+
+	std::vector<std::string_view> categories;
+	for (const FieldInfo<Base>* field : visibleFields)
+	{
+		const std::string& category = field->display.category;
+		if (!category.empty() && std::ranges::find(categories, category) == categories.end()) { categories.push_back(category); }
+	}
+	for (const std::string_view category : categories)
+	{
+		const std::string label(category);
+		// 같은 tableID를 묶음마다 다시 써도 표가 섞이지 않게 묶음 이름으로 구분한다.
+		ImGui::PushID(label.c_str());
+		if (ImGui::TreeNodeEx(label.c_str(), ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth))
+		{
+			FieldEditorInternal::DrawFieldRows(tableID, visibleFields, category, object, owner, onFieldSet, drawExtraRows);
+			ImGui::TreePop();
+		}
+		ImGui::PopID();
+	}
+}
+
+/**
+ * typeInfo의 속성(부모 속성 포함)을 부모부터 등록 순서대로 EditFieldList로 그린다. 더 그릴 행은 없다.
  * 바꾼 값을 set이 받아들이면 onFieldSet(field)를 부른다. tableID는 같은 창 안의 다른 표와 겹치지 않아야 한다.
  */
 template <typename Base, typename OnFieldSet>
 void EditFieldTable(const char* tableID, const TypeInfo<Base>& typeInfo, Base& object, const Component* owner, OnFieldSet&& onFieldSet)
 {
-	// 표가 보이지 않아 그릴 필요가 없으면 false이며, 이때는 EndTable을 부르지 않는다.
-	if (!ImGui::BeginTable(tableID, 2, ImGuiTableFlags_SizingStretchProp)) { return; }
-
-	ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthStretch, 0.4f);
-	ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthStretch, 0.6f);
-
-	TypeRegistry<Base>::ForEachField(typeInfo, [&object, owner, &onFieldSet](const FieldInfo<Base>& field)
-	{
-		if (field.display.visibility == FieldVisibility::Hidden) { return; }
-
-		// 행마다 입력 칸의 ID가 섞이지 않게 속성 이름으로 구분한다.
-		ImGui::PushID(field.name.c_str());
-		ImGui::TableNextRow();
-		ImGui::TableSetColumnIndex(0);
-		const std::string displayName = field.display.displayName.empty() ? MakeFieldDisplayName(field.name) : field.display.displayName;
-		ImGui::TextUnformatted(displayName.c_str());
-		ImGui::TableSetColumnIndex(1);
-
-		const bool readOnly = field.display.visibility == FieldVisibility::ReadOnly;
-		if (readOnly) { ImGui::BeginDisabled(); }
-		const bool written = EditField(field, object, owner);
-		if (readOnly) { ImGui::EndDisabled(); }
-		if (written) { onFieldSet(field); }
-
-		ImGui::PopID();
-	});
-
-	ImGui::EndTable();
+	// 조건 속성이 숨김일 수 있으므로 숨김 속성도 모은다. 숨김은 EditFieldList가 거른다.
+	std::vector<const FieldInfo<Base>*> fields;
+	TypeRegistry<Base>::ForEachField(typeInfo, [&fields](const FieldInfo<Base>& field) { fields.push_back(&field); });
+	EditFieldList(tableID, fields, object, owner, onFieldSet, [](std::string_view) {});
 }

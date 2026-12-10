@@ -165,6 +165,27 @@ bool TypeRegistry<Base>::AddFieldInfo(std::type_index type, FieldInfo<Base> fiel
 }
 
 template <typename Base>
+bool TypeRegistry<Base>::ValidateFieldConditions() const
+{
+	bool isValid = true;
+	for (const std::unique_ptr<TypeInfo<Base>>& type : types)
+	{
+		for (const FieldInfo<Base>& field : type->fields)
+		{
+			if (!field.display.visibleWhen.has_value()) { continue; }
+
+			// 자기 타입과 부모에서만 찾는다. 부모 속성이 자식 속성에 기대면 다른 자식에서는 조건 속성이 없다.
+			const FieldInfo<Base>* target = FindField(*type, field.display.visibleWhen->field);
+			if (IsValidFieldCondition(field, target)) { continue; }
+
+			Log::Write(LogLevel::Error, "TypeRegistry", std::format("{}.{}: visibleWhen must name another int or bool field and list at least one value", type->name, field.name));
+			isValid = false;
+		}
+	}
+	return isValid;
+}
+
+template <typename Base>
 const TypeInfo<Base>* TypeRegistry<Base>::FindByName(std::string_view name) const
 {
 	const auto found = typesByName.find(name);

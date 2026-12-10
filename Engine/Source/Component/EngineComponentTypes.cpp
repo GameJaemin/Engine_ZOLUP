@@ -281,18 +281,19 @@ bool RegisterEngineComponentTypes(TypeRegistry<Component>& registry)
 	if (!registry.AddField<TransformComponent>("scale", &TransformComponent::GetScale, &TransformComponent::SetScale, { .dragSpeed = 0.01f })) { return false; }
 
 	if (registry.Register<CameraComponent, Component>("CameraComponent", { .description = "원근 또는 직교 카메라 설정을 담는다. 위치와 회전은 같은 객체의 TransformComponent를 따른다." }) == nullptr) { return false; }
-	if (!registry.AddField<CameraComponent>("verticalFovDegrees", &CameraComponent::GetVerticalFovDegrees, &CameraComponent::SetVerticalFovDegrees, { .displayName = "Vertical FOV (deg)", .dragSpeed = 0.5f, .minValue = 1.0f, .maxValue = 179.0f })) { return false; }
-	if (!registry.AddField<CameraComponent>("orthographicHeight", &CameraComponent::GetOrthographicHeight, &CameraComponent::SetOrthographicHeight, { .displayName = "Orthographic Height (cm)", .dragSpeed = 10.0f, .minValue = 1.0f, .maxValue = FLT_MAX })) { return false; }
+	// 파일에는 정수로 저장하므로 0 Perspective, 1 Orthographic 순서가 파일 약속이다. 순서를 바꾸면 저장된 파일의 뜻이 바뀐다.
+	// 투영 모드를 먼저 등록해 Inspector에서 모드를 바꾸면 바로 아래의 FOV와 직교 높이 행이 바뀌게 한다. 읽기는 이름으로 하므로 등록 순서는 파일 호환과 상관없다.
+	if (!registry.AddField<CameraComponent>("projectionMode", &GetCameraProjectionMode, &SetCameraProjectionMode, { .enumNames = { "Perspective", "Orthographic" }, .category = "Projection" })) { return false; }
+	if (!registry.AddField<CameraComponent>("verticalFovDegrees", &CameraComponent::GetVerticalFovDegrees, &CameraComponent::SetVerticalFovDegrees, { .displayName = "Vertical FOV (deg)", .dragSpeed = 0.5f, .minValue = 1.0f, .maxValue = 179.0f, .category = "Projection", .visibleWhen = FieldCondition{ "projectionMode", { static_cast<int>(CameraProjectionMode::Perspective) } } })) { return false; }
+	if (!registry.AddField<CameraComponent>("orthographicHeight", &CameraComponent::GetOrthographicHeight, &CameraComponent::SetOrthographicHeight, { .displayName = "Orthographic Height (cm)", .dragSpeed = 10.0f, .minValue = 1.0f, .maxValue = FLT_MAX, .category = "Projection", .visibleWhen = FieldCondition{ "projectionMode", { static_cast<int>(CameraProjectionMode::Orthographic) } } })) { return false; }
 	// near와 far는 0 < near < far를 함께 검사하므로, 저장과 Play 복제는 한 번에 쓰는 clipDistances로 하고 Inspector는 near와 far를 따로 편집한다.
 	// SetClipDistances는 (near, far)와 Vector2 두 가지가 있어 Vector2를 받는 것을 지정한다.
 	if (!registry.AddField<CameraComponent>("clipDistances", &CameraComponent::GetClipDistances, static_cast<bool (CameraComponent::*)(const Vector2&)>(&CameraComponent::SetClipDistances), { .visibility = FieldVisibility::Hidden })) { return false; }
-	if (!registry.AddField<CameraComponent>("nearClipDistance", &CameraComponent::GetNearClipDistance, &CameraComponent::SetNearClipDistance, { .displayName = "Near Clip (cm)", .dragSpeed = 0.1f, .minValue = 0.01f, .maxValue = FLT_MAX }, true)) { return false; }
-	if (!registry.AddField<CameraComponent>("farClipDistance", &CameraComponent::GetFarClipDistance, &CameraComponent::SetFarClipDistance, { .displayName = "Far Clip (cm)", .dragSpeed = 100.0f }, true)) { return false; }
-	// 파일에는 정수로 저장하므로 0 Perspective, 1 Orthographic 순서가 파일 약속이다. 순서를 바꾸면 저장된 파일의 뜻이 바뀐다.
-	if (!registry.AddField<CameraComponent>("projectionMode", &GetCameraProjectionMode, &SetCameraProjectionMode, { .enumNames = { "Perspective", "Orthographic" } })) { return false; }
-	if (!registry.AddField<CameraComponent>("saturation", &CameraComponent::GetSaturation, &CameraComponent::SetSaturation, { .displayName = "Saturation", .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 2.0f })) { return false; }
-	if (!registry.AddField<CameraComponent>("postProcessShaderPath", &CameraComponent::GetPostProcessShaderPath, &CameraComponent::SetPostProcessShaderPath, { .displayName = "Post Process Shader" })) { return false; }
-	if (!registry.AddField<CameraComponent>("postProcessParameters", &CameraComponent::GetPostProcessParameters, &CameraComponent::SetPostProcessParameters, { .displayName = "Post Process Parameters", .canResize = true })) { return false; }
+	if (!registry.AddField<CameraComponent>("nearClipDistance", &CameraComponent::GetNearClipDistance, &CameraComponent::SetNearClipDistance, { .displayName = "Near Clip (cm)", .dragSpeed = 0.1f, .minValue = 0.01f, .maxValue = FLT_MAX, .category = "Projection" }, true)) { return false; }
+	if (!registry.AddField<CameraComponent>("farClipDistance", &CameraComponent::GetFarClipDistance, &CameraComponent::SetFarClipDistance, { .displayName = "Far Clip (cm)", .dragSpeed = 100.0f, .category = "Projection" }, true)) { return false; }
+	if (!registry.AddField<CameraComponent>("saturation", &CameraComponent::GetSaturation, &CameraComponent::SetSaturation, { .displayName = "Saturation", .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 2.0f, .category = "Post Process" })) { return false; }
+	if (!registry.AddField<CameraComponent>("postProcessShaderPath", &CameraComponent::GetPostProcessShaderPath, &CameraComponent::SetPostProcessShaderPath, { .displayName = "Post Process Shader", .category = "Post Process" })) { return false; }
+	if (!registry.AddField<CameraComponent>("postProcessParameters", &CameraComponent::GetPostProcessParameters, &CameraComponent::SetPostProcessParameters, { .displayName = "Post Process Parameters", .canResize = true, .category = "Post Process" })) { return false; }
 
 	if (registry.Register<SceneCapture2DComponent, Component>("SceneCapture2DComponent", { .description = "같은 객체의 CameraComponent 시점으로 장면을 렌더 타깃에 그린다. CameraComponent가 함께 있어야 한다." }) == nullptr) { return false; }
 	if (!registry.AddField<SceneCapture2DComponent>("width", &GetCaptureWidth, &SetCaptureWidth, { .displayName = "Width (px)", .dragSpeed = 1.0f, .minValue = 1.0f, .maxValue = 4096.0f })) { return false; }
@@ -326,8 +327,9 @@ bool RegisterEngineComponentTypes(TypeRegistry<Component>& registry)
 	if (registry.Register<SkyLightComponent, Component>("SkyLightComponent", { .description = "환경 큐브 또는 단색으로 장면 전체의 하늘빛 반사와 확산(IBL)을 정한다. World에서 켜진 첫 컴포넌트만 쓴다." }) == nullptr) { return false; }
 	if (!registry.AddField<SkyLightComponent>("enabled", &SkyLightComponent::IsEnabled, &SkyLightComponent::SetEnabled)) { return false; }
 	if (!registry.AddField<SkyLightComponent>("sourceType", &GetSkyLightSourceType, &SetSkyLightSourceType, { .enumNames = { "Cubemap", "Color" } })) { return false; }
-	if (!registry.AddField<SkyLightComponent>("cubemap", &SkyLightComponent::GetCubemap, &SkyLightComponent::SetCubemap)) { return false; }
-	if (!registry.AddField<SkyLightComponent>("color", &SkyLightComponent::GetColor, &SkyLightComponent::SetColor, { .isColor = true })) { return false; }
+	// 모드마다 한쪽 값만 쓰므로 고른 모드의 값만 보인다. 숨긴 값도 저장되어 모드를 되돌리면 그대로 쓴다.
+	if (!registry.AddField<SkyLightComponent>("cubemap", &SkyLightComponent::GetCubemap, &SkyLightComponent::SetCubemap, { .visibleWhen = FieldCondition{ "sourceType", { static_cast<int>(SkyLightSourceType::Cubemap) } } })) { return false; }
+	if (!registry.AddField<SkyLightComponent>("color", &SkyLightComponent::GetColor, &SkyLightComponent::SetColor, { .isColor = true, .visibleWhen = FieldCondition{ "sourceType", { static_cast<int>(SkyLightSourceType::Color) } } })) { return false; }
 	if (!registry.AddField<SkyLightComponent>("intensity", &SkyLightComponent::GetIntensity, &SkyLightComponent::SetIntensity, { .dragSpeed = 0.05f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
 
 	if (registry.Register<ReflectionCaptureComponent, Component>("ReflectionCaptureComponent", { .description = "상자 범위 안에서만 쓰는 반사와 확산(IBL)을 정한다. 범위 밖은 SkyLightComponent를 쓴다." }) == nullptr) { return false; }
@@ -346,7 +348,7 @@ bool RegisterEngineComponentTypes(TypeRegistry<Component>& registry)
 	if (!registry.AddField<ExponentialHeightFogComponent>("cutoffDistance", &ExponentialHeightFogComponent::GetCutoffDistance, &ExponentialHeightFogComponent::SetCutoffDistance, { .displayName = "Cutoff Distance (cm)", .dragSpeed = 10.0f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
 	if (!registry.AddField<ExponentialHeightFogComponent>("maxOpacity", &ExponentialHeightFogComponent::GetMaxOpacity, &ExponentialHeightFogComponent::SetMaxOpacity, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 1.0f })) { return false; }
 
-	if (registry.Register<ParticleSystemComponent, Component>("ParticleSystemComponent", { .description = "객체 위치에서 파티클을 뿜는다. 불꽃, 먼지처럼 계속 나오는 효과에 쓴다." }) == nullptr) { return false; }
+	if (registry.Register<ParticleSystemComponent, Component>("ParticleSystemComponent", { .description = "객체 위치에서 파티클을 뿜는다. 불꽃, 먼지처럼 계속 나오는 효과나 스파크처럼 간격마다 터지는 효과에 쓴다." }) == nullptr) { return false; }
 	if (!registry.AddField<ParticleSystemComponent>("emitting", &ParticleSystemComponent::IsEmitting, &ParticleSystemComponent::SetEmitting)) { return false; }
 	if (!registry.AddField<ParticleSystemComponent>("effect", &ParticleSystemComponent::GetEffect, &ParticleSystemComponent::SetEffect)) { return false; }
 

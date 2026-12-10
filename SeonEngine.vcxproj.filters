@@ -355,6 +355,9 @@
     <ClCompile Include="Engine\Source\Renderer\ParticleEffectFile.cpp">
       <Filter>Engine\Source\Renderer</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Renderer\ParticleSettingsFields.cpp">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Component\AnimationComponent.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
@@ -816,6 +819,9 @@
     <ClInclude Include="Engine\Source\Renderer\ParticleEffectFile.h">
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\Renderer\ParticleSettingsFields.h">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\RenderScene.h">
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
@@ -1000,6 +1006,9 @@
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Reflection\FieldValue.h">
+      <Filter>Engine\Source\Reflection</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Reflection\FieldInfo.h">
       <Filter>Engine\Source\Reflection</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Reflection\TypeRegistry.h">

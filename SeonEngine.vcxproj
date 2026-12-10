@@ -168,6 +168,7 @@
     <ClCompile Include="Engine\Source\Renderer\MaterialFile.cpp" />
     <ClCompile Include="Engine\Source\Renderer\ParticleEffect.cpp" />
     <ClCompile Include="Engine\Source\Renderer\ParticleEffectFile.cpp" />
+    <ClCompile Include="Engine\Source\Renderer\ParticleSettingsFields.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Source\Camera\CameraViewInfo.h" />
@@ -309,6 +310,7 @@
     <ClInclude Include="Engine\Source\Core\Math\AABB.h" />
     <ClInclude Include="Engine\Source\Component\ComponentReference.h" />
     <ClInclude Include="Engine\Source\Reflection\FieldValue.h" />
+    <ClInclude Include="Engine\Source\Reflection\FieldInfo.h" />
     <ClInclude Include="Engine\Source\Reflection\TypeRegistry.h" />
     <ClInclude Include="Engine\Source\Component\EngineComponentTypes.h" />
     <ClInclude Include="Engine\Source\GameObject.h" />
@@ -334,6 +336,7 @@
     <ClInclude Include="Engine\Source\Renderer\MaterialFile.h" />
     <ClInclude Include="Engine\Source\Renderer\ParticleEffect.h" />
     <ClInclude Include="Engine\Source\Renderer\ParticleEffectFile.h" />
+    <ClInclude Include="Engine\Source\Renderer\ParticleSettingsFields.h" />
     <ClInclude Include="Engine\Source\Renderer\RenderScene.h" />
     <ClInclude Include="Engine\Source\Renderer\SceneRenderRequest.h" />
     <ClInclude Include="Engine\Source\Renderer\TextureRenderTarget2D.h" />

@@ -300,6 +300,17 @@ bool Engine::Initialize(bool enableGui)
 		return false;
 	}
 
+	// 표시 조건은 같은 타입의 다른 속성을 가리키므로, 게임 타입까지 모두 등록한 뒤 한 번에 검사한다.
+	// 잘못된 조건을 한 번에 모두 로그로 남기도록 세 등록부를 모두 검사한 뒤 판단한다.
+	const bool areComponentConditionsValid = componentTypeRegistry.ValidateFieldConditions();
+	const bool areWidgetConditionsValid = widgetTypeRegistry.ValidateFieldConditions();
+	const bool arePanelSlotConditionsValid = panelSlotTypeRegistry.ValidateFieldConditions();
+	if (!areComponentConditionsValid || !areWidgetConditionsValid || !arePanelSlotConditionsValid)
+	{
+		Log::Write(LogLevel::Error, "Engine", "Field display condition is invalid");
+		return false;
+	}
+
 	if (!joltRuntime.Initialize()) { return false; }
 
 	// 창 초기화가 메인 스레드의 COM 방식을 정하므로, COM을 쓰는 오디오보다 먼저 한다.
