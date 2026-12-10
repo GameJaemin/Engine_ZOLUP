@@ -414,7 +414,7 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 	// Edit World와 Play World를 담을 칸을 엔진에서 받아 세션에 넘긴다. 칸은 엔진이 소유한다.
 	WorldContext& editContext = engine->CreateWorldContext();
 	WorldContext& playContext = engine->CreateWorldContext();
-	worldSession = std::make_unique<EditorWorldSession>(editContext, playContext);
+	worldSession = std::make_unique<EditorWorldSession>(editContext, playContext, undoRedo, selection);
 
 	// 뷰포트 창을 최대 개수만큼 미리 만든다. 뷰포트는 엔진에 넘겨 엔진이 소유하고, 여기서는 빌려 쓴다.
 	// 닫힌 창은 렌더 타깃을 준비하지 않으므로 그려지지 않는다.
@@ -434,7 +434,7 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 	widgetPreviewContext.SetWorld(std::make_unique<World>());
 	std::unique_ptr<WidgetPreviewViewport> widgetPreviewViewport = std::make_unique<WidgetPreviewViewport>();
 	widgetPreviewViewport->SetWorldContext(&widgetPreviewContext);
-	widgetDesignerPanel.Initialize(widgetPreviewContext, *widgetPreviewViewport);
+	widgetDesignerPanel.Initialize(widgetPreviewContext, *widgetPreviewViewport, undoRedo);
 	engine->AddViewport(std::move(widgetPreviewViewport));
 
 	// 실패해도 드롭만 못 쓸 뿐이므로 계속한다. 실패 이유는 창이 로그로 남긴다.
@@ -701,7 +701,7 @@ void EditorApplication::OnGui()
 
 	// 드래그나 글자 입력 중에는 미뤘다가 끝난 프레임에 한 번만 기록해, 조작 하나가 Undo 한 번이 되게 한다.
 	const bool isEditInProgress = ImGuizmo::IsUsingAny() || ImGui::IsAnyItemActive();
-	if (!isEditInProgress) { worldSession->RecordUndoState(); }
+	if (!isEditInProgress) { undoRedo.Record(); }
 }
 
 void EditorApplication::OnShutdown() noexcept
@@ -1077,8 +1077,8 @@ void EditorApplication::DrawMainMenuBar()
 
 	// 글자 입력 칸에 커서가 있으면 ImGui의 글자 되돌리기가 먼저 받는다. Gizmo를 끄는 중이거나 저장 확인 창이 답을 기다리는 중에는 World를 바꾸지 않는다.
 	const bool canReplaceWorld = !ImGuizmo::IsUsingAny() && !pendingAction.has_value();
-	const bool canUndo = canReplaceWorld && worldSession->CanUndo();
-	const bool canRedo = canReplaceWorld && worldSession->CanRedo();
+	const bool canUndo = canReplaceWorld && undoRedo.CanUndo();
+	const bool canRedo = canReplaceWorld && undoRedo.CanRedo();
 	if (canUndo && ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_Z, ImGuiInputFlags_RouteGlobal))
 	{
 		undoRequested = true;
@@ -1135,7 +1135,7 @@ void EditorApplication::ProcessUndoRequest()
 {
 	if (!std::exchange(undoRequested, false)) { return; }
 	// 복원 실패의 이유는 RestoreWorld가 로그로 남긴다.
-	if (!worldSession->Undo(selection))
+	if (!undoRedo.Undo())
 	{
 		Log::Write(LogLevel::Warning, "Editor", "Could not undo");
 	}
@@ -1145,7 +1145,7 @@ void EditorApplication::ProcessRedoRequest()
 {
 	if (!std::exchange(redoRequested, false)) { return; }
 	// 복원 실패의 이유는 RestoreWorld가 로그로 남긴다.
-	if (!worldSession->Redo(selection))
+	if (!undoRedo.Redo())
 	{
 		Log::Write(LogLevel::Warning, "Editor", "Could not redo");
 	}

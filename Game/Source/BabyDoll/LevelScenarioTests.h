@@ -15,6 +15,7 @@ struct LevelScenarioTests final : IApplication {
   WorldContext *edit = nullptr, *play = nullptr;
   EditorSelection selection;
   EditorVisibility visibility;
+  EditorUndoRedo undoRedo;
   std::unique_ptr<EditorWorldSession> editor;
   TextureRenderTarget2D target;
   bool done = false;

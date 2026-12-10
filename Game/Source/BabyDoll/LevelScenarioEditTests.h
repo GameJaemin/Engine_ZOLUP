@@ -20,6 +20,7 @@ struct LevelScenarioEditTests final : IApplication {
   Engine *engine = nullptr;
   WorldContext *edit = nullptr, *play = nullptr;
   EditorSelection selection;
+  EditorUndoRedo undoRedo;
   std::unique_ptr<EditorWorldSession> editor;
   TextureRenderTarget2D target;
   int frame = 0;
@@ -40,7 +41,7 @@ struct LevelScenarioEditTests final : IApplication {
     PrototypeMap::host = &e;
     edit = &e.CreateWorldContext();
     play = &e.CreateWorldContext();
-    editor = std::make_unique<EditorWorldSession>(*edit, *play);
+    editor = std::make_unique<EditorWorldSession>(*edit, *play, undoRedo, selection);
     std::filesystem::path path;
     Paths::GetAbsolutePath("Game/Content/Maps/Map_Prototype.level.json", path);
     LevelScenarioTests::Check(editor->OpenLevel(path, selection),

@@ -29,6 +29,7 @@ struct EditorTitleTests final : IApplication {
   Engine *engine = nullptr;
   WorldContext *edit = nullptr, *play = nullptr;
   EditorSelection selection;
+  EditorUndoRedo undoRedo;
   std::unique_ptr<EditorWorldSession> editor;
   int frame = 0;
   Vector3 spawn;
@@ -49,7 +50,7 @@ struct EditorTitleTests final : IApplication {
     PrototypeMap::host = engine;
     edit = &engine->CreateWorldContext();
     play = &engine->CreateWorldContext();
-    editor = std::make_unique<EditorWorldSession>(*edit, *play);
+    editor = std::make_unique<EditorWorldSession>(*edit, *play, undoRedo, selection);
     std::filesystem::path path;
     Check(Paths::GetAbsolutePath("Game/Content/Maps/Map_Prototype.level.json",
                                  path) &&

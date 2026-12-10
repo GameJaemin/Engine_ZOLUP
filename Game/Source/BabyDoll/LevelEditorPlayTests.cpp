@@ -2,7 +2,7 @@
 #include "Engine.h"
 
 auto LevelEditorPlayTests::OnInitialize(Engine& value) -> bool {
-  engine=&value;LevelEditorPlay::host=engine;edit=&engine->CreateWorldContext();play=&engine->CreateWorldContext();session=std::make_unique<EditorWorldSession>(*edit,*play);
+  engine=&value;LevelEditorPlay::host=engine;edit=&engine->CreateWorldContext();play=&engine->CreateWorldContext();session=std::make_unique<EditorWorldSession>(*edit,*play,undoRedo,selection);
   Check(Paths::GetAbsolutePath("Game/Content/Maps/LV01_Exhibition.level.json",source),"map path");originalFile=Read(source);
   Check(session->OpenLevel(source,selection),"editor open level");
   VerifyEmptyPlayerAuthoring();

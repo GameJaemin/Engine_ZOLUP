@@ -28,7 +28,7 @@
     <ClCompile Include="Editor\Source\FieldEditor.cpp" />
     <ClCompile Include="Editor\Source\UnsavedChangesDialog.cpp" />
     <ClCompile Include="Editor\Source\WidgetPreviewViewport.cpp" />
-    <ClCompile Include="Editor\Source\EditorUndoHistory.cpp" />
+    <ClCompile Include="Editor\Source\EditorUndoRedo.cpp" />
     <ClCompile Include="Editor\Source\EditorCamera.cpp" />
     <ClCompile Include="Editor\Source\EditorCameraController.cpp" />
     <ClCompile Include="Editor\Source\EditorSelection.cpp" />
@@ -240,7 +240,7 @@
     <ClInclude Include="Editor\Source\FieldEditor.h" />
     <ClInclude Include="Editor\Source\UnsavedChangesDialog.h" />
     <ClInclude Include="Editor\Source\WidgetPreviewViewport.h" />
-    <ClInclude Include="Editor\Source\EditorUndoHistory.h" />
+    <ClInclude Include="Editor\Source\EditorUndoRedo.h" />
     <ClInclude Include="Editor\Source\EditorCamera.h" />
     <ClInclude Include="Editor\Source\EditorCameraController.h" />
     <ClInclude Include="Editor\Source\EditorSelection.h" />

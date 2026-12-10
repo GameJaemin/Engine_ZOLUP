@@ -51,7 +51,7 @@ auto HidingAuthoringTests::OnInitialize(Engine &e) -> bool {
     PrototypeMap::host = &e;
     edit = &e.CreateWorldContext();
     play = &e.CreateWorldContext();
-    session = std::make_unique<EditorWorldSession>(*edit, *play);
+    session = std::make_unique<EditorWorldSession>(*edit, *play, undoRedo, selection);
     std::filesystem::path source, temp;
     Paths::GetAbsolutePath("Game/Content/Maps/Map_Prototype.level.json",
                            source);
@@ -192,15 +192,15 @@ auto HidingAuthoringTests::OnUpdate(const InputState &, float) -> void {
       Check(!a->GetStaticMesh() && a->markerState != nullptr,
             "hiding marker is a clickable editor icon, not a 3D mesh");
       session->NotifyWorldModified(*edit->GetWorld());
-      session->RecordUndoState();
-      Check(session->HasUnsavedChanges() && session->Undo(selection),
+      undoRedo.Record();
+      Check(session->HasUnsavedChanges() && undoRedo.Undo(),
             "native Undo captures anchor and placement edits");
       root = Find(*edit->GetWorld());
       p = root->GetComponent<PrototypePlacementComponent>();
       Check((HidingAuthoring::Point(*p, 0) - original).Length() < .01f &&
                 (HidingAuthoring::Point(*p, 1) - originalHide).Length() < .01f,
             "Undo restores all anchor coordinates");
-      Check(session->Redo(selection), "native Redo restores hiding edit");
+      Check(undoRedo.Redo(), "native Redo restores hiding edit");
       root = Find(*edit->GetWorld());
       p = root->GetComponent<PrototypePlacementComponent>();
       Check((HidingAuthoring::Point(*p, 0) - moved).Length() < .01f,
@@ -324,7 +324,7 @@ auto HidingAuthoringTests::OnUpdate(const InputState &, float) -> void {
       savedHide = HidingAuthoring::Point(*p, 1);
       savedExit = HidingAuthoring::Point(*p, 2);
       session->NotifyWorldModified(*edit->GetWorld());
-      session->RecordUndoState();
+      undoRedo.Record();
       auto capture = CaptureWorld(*edit->GetWorld());
       Check(capture.has_value(),
             "file-backed marker assets permit native scene capture");
@@ -365,22 +365,22 @@ auto HidingAuthoringTests::OnUpdate(const InputState &, float) -> void {
       auto *h = help.get();
       fresh->AddComponent(std::move(help));
       session->NotifyWorldModified(*edit->GetWorld());
-      session->RecordUndoState();
+      undoRedo.Record();
       Check(
           Field(*h, "createMarkers").set(*h, true) && h->Ready(),
           "new arbitrary hiding object can create all three editable handles");
       Check(!h->CreateMarkers(true) && fresh->GetChildren().size() == HidingAuthoring::AnchorKinds,
             "marker creation is idempotent");
       session->NotifyWorldModified(*edit->GetWorld());
-      session->RecordUndoState();
-      Check(session->Undo(selection), "native Undo accepts marker creation");
+      undoRedo.Record();
+      Check(undoRedo.Undo(), "native Undo accepts marker creation");
       fresh = edit->GetWorld()->FindGameObject(freshID);
       Check(fresh &&
                 !fresh->GetComponent<PrototypeHidingAuthoringComponent>()
                      ->Ready() &&
                 fresh->GetChildren().empty(),
             "Undo removes newly created anchor objects");
-      Check(session->Redo(selection), "native Redo accepts marker creation");
+      Check(undoRedo.Redo(), "native Redo accepts marker creation");
       fresh = edit->GetWorld()->FindGameObject(freshID);
       Check(
           fresh &&
@@ -398,7 +398,7 @@ auto HidingAuthoringTests::OnUpdate(const InputState &, float) -> void {
                        k)))
                       .Length() < .02f,
               "new markers respect transformed arbitrary parent");
-      Check(session->Undo(selection) && session->Undo(selection),
+      Check(undoRedo.Undo() && undoRedo.Undo(),
             "remove disposable authoring fixture through native history");
       Check(!edit->GetWorld()->FindGameObject(freshID),
             "fixture removed before Play validation");

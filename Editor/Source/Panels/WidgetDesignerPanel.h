@@ -2,9 +2,11 @@
 
 #include "Core/Math/Margin.h"
 #include "Core/Math/Vector2.h"
+#include "EditorUndoRedo.h"
 #include "UI/WidgetTree.h"
 
 #include <cstddef>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -18,12 +20,16 @@ class WorldContext;
  * UI 파일(.widget.json) 하나를 열어 위젯 트리와 미리보기를 보여 주는 창이다. 한 번에 파일 하나만 연다.
  * 미리보기는 열린 데이터로 위젯을 새로 만들어 미리보기 World의 위젯 층에 붙이고, 엔진의 UI 배치와 그리기로 보여 준다.
  * Details에서 값을 바꾸면 미리보기 위젯의 setter로 먼저 검사하고, 받아들여진 값만 데이터에 넣은 뒤 미리보기를 데이터에서 다시 만든다.
+ * 파일이 열려 있는 동안 편집 이력(EditorUndoRedo)에 문서로 등록되어, Undo와 Redo는 이력이 부른다.
  */
-class WidgetDesignerPanel
+class WidgetDesignerPanel : public EditorUndoTarget
 {
 public:
-	/** 미리보기 칸과 뷰포트를 받는다. 둘 다 엔진이 소유하며 Shutdown까지 살아 있어야 한다. 칸에는 World가 있어야 한다. */
-	void Initialize(WorldContext& newPreviewContext, WidgetPreviewViewport& newPreviewViewport);
+	/**
+	 * 미리보기 칸, 뷰포트, 편집 이력을 받는다. 칸과 뷰포트는 엔진이 소유하며, 셋 모두 Shutdown까지 살아 있어야 한다.
+	 * 칸에는 World가 있어야 한다.
+	 */
+	void Initialize(WorldContext& newPreviewContext, WidgetPreviewViewport& newPreviewViewport, EditorUndoRedo& newUndoRedo);
 
 	/** 저장소 기준 UTF-8 상대 경로의 UI 파일을 디스크에서 읽어 연다. 실패하면 로그를 남기고 열려 있던 파일을 그대로 둔다. */
 	bool Open(const std::string& newRelativePath);
@@ -49,13 +55,23 @@ public:
 	/** 바뀐 내용이 있을 때 X 버튼이 남긴 닫기 요청을 꺼내고 비운다. */
 	bool TakeCloseRequest();
 
-	bool HasUnsavedChanges() const { return hasUnsavedChanges; }
+	/** 열거나 저장한 뒤 바뀐 내용이 있으면 true다. Undo로 그 시점에 돌아오면 다시 false다. 열린 파일이 없으면 false다. */
+	bool HasUnsavedChanges() const;
 
 	/** 열린 파일의 저장소 기준 경로다. 열린 파일이 없으면 비어 있다. */
 	const std::string& GetRelativePath() const { return relativePath; }
 
-	/** 미리보기 렌더 타깃 해제를 요청한다. 미리보기 World와 뷰포트는 엔진이 정리한다. */
+	/** 편집 이력에서 등록을 풀고 미리보기 렌더 타깃 해제를 요청한다. 미리보기 World와 뷰포트는 엔진이 정리한다. */
 	void Shutdown();
+
+	/** 열린 파일의 데이터와 선택을 찍는다. */
+	std::shared_ptr<const EditorUndoState> CaptureUndoState() override;
+
+	/** 데이터와 선택을 state로 바꾸고, 끌기, 대기 중인 트리 편집, 이름 입력을 버린 뒤 미리보기를 다시 만든다. 프레임 사이에 불린다. */
+	bool RestoreUndoState(const EditorUndoState& state) override;
+
+	/** 열린 파일이 있으면 true다. */
+	bool CanRestoreUndoState() const override { return !relativePath.empty(); }
 
 public:
 	static constexpr const char* WindowName = "Widget Designer";
@@ -95,16 +111,16 @@ private:
 	void ClearPreview();
 
 private:
-	// 둘 다 비소유다.
+	// 모두 비소유다.
 	WorldContext* previewContext = nullptr;
 	WidgetPreviewViewport* previewViewport = nullptr;
+	// 편집 번호, 저장 시점, Undo 기록을 맡는다. 파일을 연 동안만 이 패널이 등록되어 있다.
+	EditorUndoRedo* undoRedo = nullptr;
 
 	// 열린 파일의 저장소 기준 경로다. 비어 있으면 열린 파일이 없다.
 	std::string relativePath;
 	// 열린 파일의 데이터 사본이다. AssetManager 캐시와 공유하지 않는다.
 	WidgetNodeData document;
-	// document가 파일과 달라졌으면 true다. Open, Save, Close에서 false가 된다.
-	bool hasUnsavedChanges = false;
 	// Draw가 남기고 EditorApplication이 꺼내는 요청이다.
 	bool saveRequested = false;
 	bool closeRequested = false;

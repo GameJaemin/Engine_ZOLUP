@@ -155,7 +155,7 @@ auto TriggerAuthoringTests::OnInitialize(Engine &e) -> bool {
     PrototypeMap::host = &e;
     edit = &e.CreateWorldContext();
     play = &e.CreateWorldContext();
-    session = std::make_unique<EditorWorldSession>(*edit, *play);
+    session = std::make_unique<EditorWorldSession>(*edit, *play, undoRedo, selection);
     std::filesystem::path source, temp;
     Paths::GetAbsolutePath("Game/Content/Maps/Map_Prototype.level.json",
                            source);
@@ -297,17 +297,17 @@ auto TriggerAuthoringTests::OnUpdate(const InputState &, float) -> void {
       Check(c->Conditions().size() == 2 && c->Actions().size() == 2,
             "selected trigger provides decoded conditions and ordered actions");
       session->NotifyWorldModified(*edit->GetWorld());
-      session->RecordUndoState();
+      undoRedo.Record();
       Check(session->HasUnsavedChanges(),
             "authoring edits participate in stock dirty tracking");
-      Check(session->Undo(selection),
+      Check(undoRedo.Undo(),
             "stock Undo accepts trigger authoring edits");
       TriggerAuthoring::RefreshAll();
       c = Find(*edit->GetWorld(), "TRG01_02");
       Check((c->Size() - original).Length() < .01f &&
                 (c->Position() - pos).Length() < .01f,
             "Undo restores trigger shape and pose");
-      Check(session->Redo(selection),
+      Check(undoRedo.Redo(),
             "stock Redo accepts trigger authoring edits");
       TriggerAuthoring::RefreshAll();
       c = Find(*edit->GetWorld(), "TRG01_02");

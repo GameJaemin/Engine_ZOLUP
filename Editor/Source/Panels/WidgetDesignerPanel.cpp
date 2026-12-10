@@ -46,6 +46,21 @@ namespace
 		else { fields.emplace_back(name, std::move(value)); }
 	}
 
+	// Undo 기록 한 칸에 담는 디자이너의 상태다. 위젯에는 ID가 없어 경로로 고르므로, 경로가 가리키는 위젯이
+	// 바뀌지 않도록 그 상태일 때의 선택도 함께 담는다.
+	class DesignerUndoState final : public EditorUndoState
+	{
+	public:
+		DesignerUndoState(WidgetNodeData inDocument, std::optional<std::vector<std::size_t>> inSelectedPath)
+			: document(std::move(inDocument))
+			, selectedPath(std::move(inSelectedPath))
+		{
+		}
+
+		WidgetNodeData document;
+		std::optional<std::vector<std::size_t>> selectedPath;
+	};
+
 	/** node와 그 자손 중 except가 아닌 위젯이 name을 쓰면 true다. */
 	bool HasNameExcept(const WidgetNodeData& node, const WidgetNodeData& except, std::string_view name)
 	{
@@ -54,10 +69,17 @@ namespace
 	}
 }
 
-void WidgetDesignerPanel::Initialize(WorldContext& newPreviewContext, WidgetPreviewViewport& newPreviewViewport)
+void WidgetDesignerPanel::Initialize(WorldContext& newPreviewContext, WidgetPreviewViewport& newPreviewViewport, EditorUndoRedo& newUndoRedo)
 {
 	previewContext = &newPreviewContext;
 	previewViewport = &newPreviewViewport;
+	undoRedo = &newUndoRedo;
+}
+
+bool WidgetDesignerPanel::HasUnsavedChanges() const
+{
+	// 등록하지 않은 문서는 이력이 false를 준다.
+	return undoRedo->HasUnsavedChanges(*this);
 }
 
 bool WidgetDesignerPanel::Open(const std::string& newRelativePath)
@@ -73,15 +95,20 @@ bool WidgetDesignerPanel::Open(const std::string& newRelativePath)
 	WidgetNodeData root;
 	if (!ReadWidgetTreeFile(absolutePath, AssetManager::Get(), root)) { return false; }
 
+	// 열려 있던 파일의 기록은 이 파일에 적용할 수 없으므로 뺀다.
+	undoRedo->Unregister(*this);
+
 	relativePath = newRelativePath;
 	document = std::move(root);
-	hasUnsavedChanges = false;
 	selectedPath.reset();
 	pendingTreeEdit.reset();
 	// 다른 파일의 같은 위치를 고를 때 이전 이름이 남지 않게 한다.
 	nameBufferPath.reset();
 	shouldFocusWindow = true;
 	RebuildPreview();
+
+	// 방금 읽은 파일과 document가 같다. 등록하면 지금 상태가 첫 상태이자 저장 시점이 된다.
+	undoRedo->Register(*this);
 	return true;
 }
 
@@ -98,7 +125,7 @@ void WidgetDesignerPanel::Draw()
 	}
 
 	// 제목에 파일과 바뀜 표시(*)를 보이되, ### 뒤의 이름으로 창 위치와 크기를 파일과 상관없이 기억한다.
-	const std::string title = std::string(WindowName) + " - " + relativePath + (hasUnsavedChanges ? "*" : "") + "###WidgetDesigner";
+	const std::string title = std::string(WindowName) + " - " + relativePath + (HasUnsavedChanges() ? "*" : "") + "###WidgetDesigner";
 	// 처음 열 때 크기다. 내용이 남은 영역을 채우는 표와 자식 창뿐이라 자동 맞춤에 맡기면 제목 막대만 남는다.
 	ImGui::SetNextWindowSize(ImVec2{ 1280.0f, 720.0f }, ImGuiCond_FirstUseEver);
 	// 떠 있는 창이 트리, 미리보기, Details를 볼 수 없을 만큼 작아지지 않게 한다.
@@ -151,8 +178,8 @@ void WidgetDesignerPanel::Draw()
 
 	if (!isOpen)
 	{
-		// 바뀐 내용이 있으면 창을 남기고 저장 여부를 묻도록 요청만 남긴다.
-		if (hasUnsavedChanges)
+		// 바뀐 내용이 있으면 창을 남기고 저장 여부를 묻도록 요청만 남긴다. 이 프레임의 편집까지 보도록 다시 묻는다.
+		if (HasUnsavedChanges())
 		{
 			closeRequested = true;
 		}
@@ -188,7 +215,7 @@ bool WidgetDesignerPanel::Save()
 
 	// 다음에 이 파일을 읽는 곳이 새 내용을 보도록 캐시를 버린다. 이미 띄운 위젯은 그대로다.
 	AssetManager::Get().UnloadAssetFile(relativePath);
-	hasUnsavedChanges = false;
+	undoRedo->MarkSaved(*this);
 	Log::Write(LogLevel::Info, "Editor", "Saved widget file: " + relativePath);
 	return true;
 }
@@ -210,6 +237,7 @@ bool WidgetDesignerPanel::TakeCloseRequest()
 
 void WidgetDesignerPanel::Shutdown()
 {
+	if (undoRedo != nullptr) { undoRedo->Unregister(*this); }
 	if (previewViewport != nullptr && !previewViewport->ShutdownRenderTarget())
 	{
 		Log::Write(LogLevel::Error, "Editor", "Failed to request widget preview render target release");
@@ -228,7 +256,12 @@ void WidgetDesignerPanel::DrawTreeNode(const WidgetNodeData& node, std::vector<s
 	const std::string label = node.name.empty() ? node.typeName : node.typeName + "  " + node.name;
 	ImGui::PushID(path.empty() ? -1 : static_cast<int>(path.back()));
 	const bool isOpen = ImGui::TreeNodeEx("##Node", flags, "%s", label.c_str());
-	if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen()) { selectedPath = path; }
+	if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen())
+	{
+		selectedPath = path;
+		// 다음 편집을 Undo하면 이 선택으로 돌아오게 한다.
+		undoRedo->RefreshRecordedState(*this);
+	}
 	// 끌기와 놓기는 트리 줄이 마지막 항목일 때 불러야 하므로 메뉴(열리면 메뉴 항목이 마지막이 됨)보다 먼저 부른다.
 	HandleTreeDragDrop(path, label);
 	DrawTreeContextMenu(path);
@@ -308,7 +341,7 @@ void WidgetDesignerPanel::ApplyTreeEdit()
 		didChange = ApplyMove(edit);
 	}
 
-	if (didChange) { hasUnsavedChanges = true; }
+	if (didChange) { undoRedo->MarkEdited(*this); }
 	// 슬롯 타입 확인이 미리보기 패널을 바꿨을 수 있어 바뀐 것이 없어도 다시 만든다.
 	// 트리는 다 그렸고 Details는 아직 그리지 않았으므로, 이 시점에 미리보기를 다시 만들어도 쓰는 중인 위젯이 없다.
 	RebuildPreview();
@@ -516,6 +549,8 @@ void WidgetDesignerPanel::HandlePreviewMouse(const Vector2& imageMin)
 		std::optional<std::vector<std::size_t>> path = MakePreviewPath(*hit);
 		if (!path.has_value()) { return; }
 		selectedPath = *path;
+		// 다음 편집(이어지는 끌기 포함)을 Undo하면 이 선택으로 돌아오게 한다.
+		undoRedo->RefreshRecordedState(*this);
 
 		// 루트는 슬롯이 없고, 다른 슬롯은 위치 값이 없어 선택만 한다.
 		const auto* canvasSlot = dynamic_cast<const CanvasPanelSlot*>(hit->GetSlot());
@@ -563,7 +598,7 @@ void WidgetDesignerPanel::HandlePreviewMouse(const Vector2& imageMin)
 	if (node == nullptr || canvasSlot == nullptr) { return; }
 	// "offsets"는 RegisterEngineWidgetTypes(UI/EngineWidgetTypes.cpp)가 CanvasPanelSlot에 등록한 필드 이름이다.
 	StoreField(node->slotFields, "offsets", canvasSlot->GetOffsets());
-	hasUnsavedChanges = true;
+	undoRedo->MarkEdited(*this);
 	shouldRebuildPreview = true;
 }
 
@@ -636,7 +671,7 @@ void WidgetDesignerPanel::DrawDetails()
 		EditFieldTable("SlotFields", *slotType, *slot, nullptr, [this, node, slot](const FieldInfo<PanelSlot>& field)
 		{
 			if (std::optional<FieldValue> value = field.get(*slot)) { StoreField(node->slotFields, field.name, std::move(*value)); }
-			hasUnsavedChanges = true;
+			undoRedo->MarkEdited(*this);
 			shouldRebuildPreview = true;
 		});
 	}
@@ -647,7 +682,7 @@ void WidgetDesignerPanel::DrawDetails()
 		EditFieldTable("WidgetFields", *widgetType, *widget, nullptr, [this, node, widget](const FieldInfo<Widget>& field)
 		{
 			if (std::optional<FieldValue> value = field.get(*widget)) { StoreField(node->fields, field.name, std::move(*value)); }
-			hasUnsavedChanges = true;
+			undoRedo->MarkEdited(*this);
 			shouldRebuildPreview = true;
 		});
 	}
@@ -682,7 +717,7 @@ void WidgetDesignerPanel::DrawNameField(WidgetNodeData& node)
 			if (node.name != nameBuffer)
 			{
 				node.name = nameBuffer;
-				hasUnsavedChanges = true;
+				undoRedo->MarkEdited(*this);
 				shouldRebuildPreview = true;
 			}
 			nameError.clear();
@@ -741,11 +776,30 @@ void WidgetDesignerPanel::ClearPreview()
 	previewRoot = nullptr;
 }
 
+std::shared_ptr<const EditorUndoState> WidgetDesignerPanel::CaptureUndoState()
+{
+	return std::make_shared<const DesignerUndoState>(document, selectedPath);
+}
+
+bool WidgetDesignerPanel::RestoreUndoState(const EditorUndoState& state)
+{
+	// 이 패널이 찍은 상태만 받는다(EditorUndoRedo가 칸마다 찍은 문서를 기억한다).
+	const DesignerUndoState& designerState = static_cast<const DesignerUndoState&>(state);
+	document = designerState.document;
+	selectedPath = designerState.selectedPath;
+	// 이전 데이터의 경로를 가리키는 작업과 입력을 버린다. 끌기는 RebuildPreview가 버린다.
+	pendingTreeEdit.reset();
+	nameBufferPath.reset();
+	RebuildPreview();
+	return true;
+}
+
 void WidgetDesignerPanel::Close()
 {
+	// 닫은 파일의 기록은 되돌릴 대상이 없으므로 뺀다.
+	undoRedo->Unregister(*this);
 	relativePath.clear();
 	document = WidgetNodeData{};
-	hasUnsavedChanges = false;
 	// 닫은 파일에 남긴 요청을 다음 파일에 쓰지 않는다.
 	saveRequested = false;
 	closeRequested = false;

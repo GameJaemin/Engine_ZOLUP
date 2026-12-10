@@ -25,6 +25,18 @@
 
 namespace
 {
+	// Undo 기록 한 칸에 담는 Edit World의 상태다.
+	class LevelUndoState final : public EditorUndoState
+	{
+	public:
+		explicit LevelUndoState(SceneSnapshot inSnapshot)
+			: snapshot(std::move(inSnapshot))
+		{
+		}
+
+		SceneSnapshot snapshot;
+	};
+
 	// World를 바꾸기 전에 적어 두는 선택이다. 둘 다 선택 순서대로 담고, objectIDs의 마지막이 대표 객체다.
 	struct SelectionRecord
 	{
@@ -62,13 +74,21 @@ namespace
 	}
 }
 
-EditorWorldSession::EditorWorldSession(WorldContext& inEditContext, WorldContext& inPlayContext)
+EditorWorldSession::EditorWorldSession(WorldContext& inEditContext, WorldContext& inPlayContext, EditorUndoRedo& inUndoRedo, EditorSelection& inSelection)
 	: editContext(inEditContext)
+	, undoRedo(inUndoRedo)
+	, undoSelection(inSelection)
 	, playContext(inPlayContext)
 {
 	editContext.SetRunning(false);
 	editContext.SetWorld(std::make_unique<World>());
-	ResetUndoHistory();
+	// 빈 World가 첫 상태가 된다.
+	undoRedo.Register(*this);
+}
+
+EditorWorldSession::~EditorWorldSession()
+{
+	undoRedo.Unregister(*this);
 }
 
 bool EditorWorldSession::OpenLevel(const std::filesystem::path& levelPath, EditorSelection& selection)
@@ -83,11 +103,9 @@ bool EditorWorldSession::OpenLevel(const std::filesystem::path& levelPath, Edito
 	// 기존 World의 정리(조명 슬롯 비우기)는 SetWorld가 한다.
 	editContext.SetWorld(std::move(newWorld));
 	openedLevelPath = levelPath;
-	// 방금 읽은 파일과 Edit World가 같다.
-	editVersion = 0;
-	lastIssuedVersion = 0;
-	savedVersion = 0;
-	ResetUndoHistory();
+	// 방금 읽은 파일과 Edit World가 같다. 이전 맵의 기록은 이 World에 적용할 수 없으므로 뺀다.
+	undoRedo.MarkSaved(*this);
+	undoRedo.ResetHistory(*this);
 
 	return true;
 }
@@ -100,8 +118,8 @@ bool EditorWorldSession::SaveLevel()
 	// 엔진의 자유 함수다. 멤버 함수와 이름이 같아 전역 범위로 부른다.
 	if (!::SaveLevel(openedLevelPath, *editContext.GetWorld())) { return false; }
 
-	// 실패하면 파일은 이전 내용 그대로이므로 번호를 맞추지 않아 변경이 남은 것으로 둔다.
-	savedVersion = editVersion;
+	// 실패하면 파일은 이전 내용 그대로이므로 표시하지 않아 변경이 남은 것으로 둔다.
+	undoRedo.MarkSaved(*this);
 	return true;
 }
 
@@ -110,7 +128,7 @@ void EditorWorldSession::NotifyWorldModified(const World& world)
 	// Play World의 편집은 Stop에서 사라지므로 저장할 변경이 아니다.
 	if (&world != editContext.GetWorld()) { return; }
 
-	editVersion = ++lastIssuedVersion;
+	undoRedo.MarkEdited(*this);
 }
 
 World* EditorWorldSession::GetEditWorld()
@@ -173,7 +191,7 @@ bool EditorWorldSession::CreatePrefab(const ObjectID& rootID, const std::string&
 	SelectByObjectID(selection, *newWorld, rootID);
 	editContext.SetWorld(std::move(newWorld));
 	// 맵의 객체가 인스턴스로 바뀌었지만 맵 파일은 저장하지 않았으므로 저장할 변경이다.
-	editVersion = ++lastIssuedVersion;
+	undoRedo.MarkEdited(*this);
 	return true;
 }
 
@@ -265,94 +283,30 @@ bool EditorWorldSession::PasteCopy(const GameObjectCopy& copy, EditorSelection& 
 	return true;
 }
 
-void EditorWorldSession::RecordUndoState()
+std::shared_ptr<const EditorUndoState> EditorWorldSession::CaptureUndoState()
 {
-	if (editVersion == recordedVersion) { return; }
-	// 이 편집은 이미 담지 못했다. 새 편집으로 번호가 바뀔 때까지 다시 시도하지 않는다.
-	if (failedCaptureVersion == editVersion) { return; }
-
+	// 실패 이유는 CaptureWorld가 로그로 남긴다.
 	std::optional<SceneSnapshot> snapshot = CaptureWorld(*editContext.GetWorld());
-	if (!snapshot.has_value())
-	{
-		// recordedVersion을 맞추지 않아 기록하지 못한 편집이 있음을 남긴다. Redo가 이 편집을 덮어쓰지 않게 하기 위해서다.
-		// 실패 이유는 CaptureWorld가 로그로 남긴다.
-		failedCaptureVersion = editVersion;
-		return;
-	}
-
-	undoHistory.Record(std::move(*snapshot), editVersion);
-	recordedVersion = editVersion;
-	failedCaptureVersion.reset();
+	if (!snapshot.has_value()) { return nullptr; }
+	return std::make_shared<const LevelUndoState>(std::move(*snapshot));
 }
 
-void EditorWorldSession::ResetUndoHistory()
+bool EditorWorldSession::RestoreUndoState(const EditorUndoState& state)
 {
-	recordedVersion = editVersion;
-	// 편집 번호가 0부터 다시 시작하므로 이전 맵의 실패 번호가 새 맵의 번호와 겹치지 않게 비운다.
-	failedCaptureVersion.reset();
+	// 이 세션이 찍은 상태만 받는다(EditorUndoRedo가 칸마다 찍은 문서를 기억한다).
+	const LevelUndoState& levelState = static_cast<const LevelUndoState&>(state);
 
-	std::optional<SceneSnapshot> snapshot = CaptureWorld(*editContext.GetWorld());
-	if (!snapshot.has_value())
-	{
-		// 첫 상태가 없으므로 다음에 성공한 기록이 첫 상태가 되고, 그 전의 편집은 되돌릴 수 없다.
-		Log::Write(LogLevel::Warning, "Editor", "Could not capture the opened world for undo");
-		undoHistory = EditorUndoHistory{};
-		return;
-	}
+	// 실패한 새 World는 한 번도 그리지 않았으므로 렌더 자원을 정리할 필요 없이 버린다. 실패 이유는 RestoreWorld가 로그로 남긴다.
+	std::unique_ptr<World> newWorld = std::make_unique<World>();
+	if (!RestoreWorld(levelState.snapshot, *newWorld)) { return false; }
 
-	undoHistory.Reset(std::move(*snapshot), editVersion);
-}
+	// 객체는 새로 만들어져 주소가 바뀌지만 ObjectID는 같으므로 ID로 다시 선택한다. 그 상태에 없는 객체만 선택에서 빠진다.
+	const SelectionRecord selectionRecord = RecordSelection(undoSelection);
+	if (!undoSelection.SetWorld(newWorld.get())) { return false; }
+	RestoreSelection(undoSelection, *newWorld, selectionRecord);
 
-bool EditorWorldSession::CanUndo() const
-{
-	if (playState != EditorPlayState::Editing) { return false; }
-
-	// 기록하지 않은 편집은 Undo가 먼저 기록하므로 되돌릴 상태로 센다.
-	return undoHistory.GetPrevious() != nullptr || editVersion != recordedVersion;
-}
-
-bool EditorWorldSession::Undo(EditorSelection& selection)
-{
-	// Play World는 Edit World의 복사본이라, Play 중에 Edit World를 바꾸면 둘이 어긋난다.
-	if (playState != EditorPlayState::Editing) { return false; }
-
-	// 기록하지 않은 편집이 있으면 그것까지 한 상태로 쌓아야 "한 칸 앞"이 그 편집 전이 된다.
-	RecordUndoState();
-
-	// 위에서도 담지 못한 편집이 남아 있으면 기록의 지금 위치가 그 편집 전의 상태다. 그 상태를 복원해 그 편집만 되돌린다.
-	const bool hasUnrecordedEdit = editVersion != recordedVersion;
-	const EditorUndoEntry* target = hasUnrecordedEdit ? undoHistory.GetCurrent() : undoHistory.GetPrevious();
-	if (target == nullptr) { return false; }
-	if (!RestoreEditWorld(*target, selection)) { return false; }
-
-	if (!hasUnrecordedEdit) { undoHistory.MoveToPrevious(); }
-	return true;
-}
-
-bool EditorWorldSession::CanRedo() const
-{
-	if (playState != EditorPlayState::Editing) { return false; }
-
-	// 기록하지 않은 편집이 있으면 Redo가 그것을 먼저 기록하면서 뒤 상태가 버려진다.
-	return editVersion == recordedVersion && undoHistory.GetNext() != nullptr;
-}
-
-bool EditorWorldSession::Redo(EditorSelection& selection)
-{
-	// Play World는 Edit World의 복사본이라, Play 중에 Edit World를 바꾸면 둘이 어긋난다.
-	if (playState != EditorPlayState::Editing) { return false; }
-
-	// Undo 뒤에 새로 편집했다면 여기서 기록되면서 뒤 상태가 버려져, 새 편집이 덮어써지지 않는다.
-	RecordUndoState();
-
-	// 담지 못한 편집이 남아 있으면 뒤 상태가 버려지지 않았다. 그대로 옮기면 그 편집을 덮어쓰므로 거절한다.
-	if (editVersion != recordedVersion) { return false; }
-
-	const EditorUndoEntry* next = undoHistory.GetNext();
-	if (next == nullptr) { return false; }
-	if (!RestoreEditWorld(*next, selection)) { return false; }
-
-	undoHistory.MoveToNext();
+	// 기존 World의 정리(조명 슬롯 비우기)는 SetWorld가 한다.
+	editContext.SetWorld(std::move(newWorld));
 	return true;
 }
 
@@ -394,7 +348,7 @@ bool EditorWorldSession::ReimportAssetFile(std::string_view assetPath, EditorSel
 
 	// 4) 옛 에셋 객체를 쥔 기록을 비운다. 편집 번호는 그대로라 저장할 변경이 있는지는 바뀌지 않는다.
 	copiedGameObjects.reset();
-	ResetUndoHistory();
+	undoRedo.ResetHistory(*this);
 	return true;
 }
 
@@ -465,28 +419,9 @@ bool EditorWorldSession::ApplyPrefab(const ObjectID& rootID, EditorSelection& se
 
 	// 4) 이 인스턴스의 차이가 원본으로 옮겨져 맵의 저장 내용이 달라졌으므로 저장할 변경이다.
 	//    새 번호를 먼저 받아야 Undo 기록의 첫 상태가 이 번호로 남는다. 옛 번호로 남으면 Undo가 저장 상태로 잘못 되돌아갈 수 있다.
-	editVersion = ++lastIssuedVersion;
+	undoRedo.MarkEdited(*this);
 	copiedGameObjects.reset();
-	ResetUndoHistory();
-	return true;
-}
-
-bool EditorWorldSession::RestoreEditWorld(const EditorUndoEntry& entry, EditorSelection& selection)
-{
-	// 실패한 새 World는 한 번도 그리지 않았으므로 렌더 자원을 정리할 필요 없이 버린다. 실패 이유는 RestoreWorld가 로그로 남긴다.
-	std::unique_ptr<World> newWorld = std::make_unique<World>();
-	if (!RestoreWorld(entry.snapshot, *newWorld)) { return false; }
-
-	// 객체는 새로 만들어져 주소가 바뀌지만 ObjectID는 같으므로 ID로 다시 선택한다. 그 상태에 없는 객체만 선택에서 빠진다.
-	const SelectionRecord selectionRecord = RecordSelection(selection);
-	if (!selection.SetWorld(newWorld.get())) { return false; }
-	RestoreSelection(selection, *newWorld, selectionRecord);
-
-	// 기존 World의 정리(조명 슬롯 비우기)는 SetWorld가 한다.
-	editContext.SetWorld(std::move(newWorld));
-	// 이 상태는 이미 기록에 있으므로 기록할 편집이 없는 것으로 맞춘다.
-	editVersion = entry.editVersion;
-	recordedVersion = entry.editVersion;
+	undoRedo.ResetHistory(*this);
 	return true;
 }
 

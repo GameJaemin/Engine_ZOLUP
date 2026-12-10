@@ -109,7 +109,7 @@
     <ClCompile Include="Editor\Source\WidgetPreviewViewport.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
-    <ClCompile Include="Editor\Source\EditorUndoHistory.cpp">
+    <ClCompile Include="Editor\Source\EditorUndoRedo.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
     <ClCompile Include="Editor\Source\EditorCamera.cpp">
@@ -561,7 +561,7 @@
     <ClInclude Include="Editor\Source\WidgetPreviewViewport.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
-    <ClInclude Include="Editor\Source\EditorUndoHistory.h">
+    <ClInclude Include="Editor\Source\EditorUndoRedo.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\EditorCamera.h">

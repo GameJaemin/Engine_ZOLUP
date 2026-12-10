@@ -37,7 +37,7 @@ public:
     LevelEditorPlay::host = engine;
     edit = &engine->CreateWorldContext();
     play = &engine->CreateWorldContext();
-    session = std::make_unique<EditorWorldSession>(*edit, *play);
+    session = std::make_unique<EditorWorldSession>(*edit, *play, undoRedo, selection);
     Check(Paths::GetAbsolutePath("Game/Content/Maps/RenderMap.json", source), "RenderMap path");
     original = Read(source);
     Check(!original.empty(), "read RenderMap.json");
@@ -190,6 +190,7 @@ private:
   }
   Engine *engine = nullptr;
   WorldContext *edit = nullptr, *play = nullptr;
+  EditorUndoRedo undoRedo;
   std::unique_ptr<EditorWorldSession> session;
   EditorSelection selection;
   TestViewport *viewport = nullptr;

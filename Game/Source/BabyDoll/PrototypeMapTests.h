@@ -60,6 +60,7 @@ struct PrototypeMapTests final : IApplication
 	Engine *engine = nullptr;
 	WorldContext *edit = nullptr;
 	WorldContext *play = nullptr;
+	EditorUndoRedo undoRedo;
 	std::unique_ptr<EditorWorldSession> editor;
 	EditorSelection selection;
 	ObjectID playerID, wallID;

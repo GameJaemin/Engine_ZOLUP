@@ -36,6 +36,6 @@ private:
  static const GameObject* FindPlayer(const World& world);
  static void ReplaceArtAndNames(World& world);
  static void VerifyCollisionIsolation(World& sourceWorld);
- Engine* engine=nullptr;WorldContext *edit=nullptr,*play=nullptr;std::unique_ptr<EditorWorldSession> session;EditorSelection selection;TestViewport* viewport=nullptr;
+ Engine* engine=nullptr;WorldContext *edit=nullptr,*play=nullptr;EditorUndoRedo undoRedo;std::unique_ptr<EditorWorldSession> session;EditorSelection selection;TestViewport* viewport=nullptr;
  std::filesystem::path source;std::string originalFile;ObjectID playerID,shelfID,nearWallID;Vector3 spawn,paused,editedSpawn;Transform shelfTransform;int frame=0;float pausedPhase=0;
 };

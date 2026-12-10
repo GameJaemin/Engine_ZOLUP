@@ -542,12 +542,12 @@ auto ContentAuthoringTests::OnUpdate(const InputState &, float) -> void {
                 "door|" + cloneDoorID + "|open") != std::string::npos,
             "cloned action resolves cloned target rather than original ID");
       fixture.session->NotifyWorldModified(Edit());
-      fixture.session->RecordUndoState();
-      Check(fixture.session->Undo(fixture.selection) &&
+      fixture.undoRedo.Record();
+      Check(fixture.undoRedo.Undo() &&
                 !Find(Edit(), switchID) &&
                 std::abs(Settings(Edit())->values["runSpeed"] - 680) < .01f, // v5 PlayerMaxSpeed default
             "Undo restores settings and removes assembled components");
-      Check(fixture.session->Redo(fixture.selection) && Find(Edit(), switchID),
+      Check(fixture.undoRedo.Redo() && Find(Edit(), switchID),
             "Redo restores typed assembly and references");
       Check(fixture.session->SaveLevel(),
             "save edited rules, modules and ordered steps");

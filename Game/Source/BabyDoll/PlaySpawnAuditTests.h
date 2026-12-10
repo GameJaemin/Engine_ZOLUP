@@ -53,7 +53,7 @@ struct PlaySpawnAuditTests final : IApplication
 		PrototypeMap::host = &e;
 		edit = &e.CreateWorldContext();
 		play = &e.CreateWorldContext();
-		editor = std::make_unique<EditorWorldSession>(*edit, *play);
+		editor = std::make_unique<EditorWorldSession>(*edit, *play, undoRedo, selection);
 		auto hidden = std::make_unique<EditorViewport>(selection, visibility, 0);
 		hidden->SetWorldContext(play);
 		e.AddViewport(std::move(hidden));
@@ -257,6 +257,7 @@ struct PlaySpawnAuditTests final : IApplication
 	Engine* engine = nullptr;
 	WorldContext* edit = nullptr;
 	WorldContext* play = nullptr;
+	EditorUndoRedo undoRedo;
 	std::unique_ptr<EditorWorldSession> editor;
 	EditorSelection selection;
 	EditorVisibility visibility;

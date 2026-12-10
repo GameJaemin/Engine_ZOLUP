@@ -6,6 +6,7 @@ struct HidingAuthoringTests final : IApplication {
   Engine *engine = nullptr;
   WorldContext *edit = nullptr, *play = nullptr;
   EditorSelection selection;
+  EditorUndoRedo undoRedo;
   std::unique_ptr<EditorWorldSession> session;
   InspectorPanel inspector;
   TextureRenderTarget2D target;
