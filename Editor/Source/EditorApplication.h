@@ -9,6 +9,7 @@
 #include "Panels/ContentBrowserPanel.h"
 #include "Panels/HierarchyPanel.h"
 #include "Panels/InspectorPanel.h"
+#include "Panels/MaterialEditorPanel.h"
 #include "Panels/StatsPanel.h"
 #include "Panels/ViewportPanel.h"
 #include "Panels/WidgetDesignerPanel.h"
@@ -62,6 +63,9 @@ private:
 
 	/** 콘텐츠 브라우저에서 더블클릭한 UI 파일을 위젯 디자이너로 연다. 바뀐 내용이 있으면 먼저 묻는다. */
 	void ProcessWidgetOpenRequest();
+
+	/** 콘텐츠 브라우저에서 더블클릭한 재질 파일을 재질 편집 창으로 연다. 고친 값은 바로 저장되므로 묻지 않는다. */
+	void ProcessMaterialOpenRequest();
 
 	/** 위젯 디자이너의 저장 버튼이나 Ctrl+S가 남긴 요청으로 UI 파일을 저장한다. */
 	void ProcessWidgetSaveRequest();
@@ -172,6 +176,7 @@ private:
 	bool isStatsOpen = false;
 	// 미리보기 칸과 뷰포트는 엔진이 소유하고 이 패널이 빌려 쓴다.
 	WidgetDesignerPanel widgetDesignerPanel;
+	MaterialEditorPanel materialEditorPanel;
 	// 모든 뷰포트 창이 함께 쓰는 기즈모 모드와 스냅 설정이다.
 	ViewportGizmoSettings gizmoSettings;
 

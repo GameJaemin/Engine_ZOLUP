@@ -276,7 +276,8 @@ namespace
 		if (key.ends_with(".gltf")) { return ContentBrowserEntryType::Model; }
 		// Maps 폴더 안에서 만든 재질, 파티클, UI 파일을 맵으로 분류하지 않도록 맵 검사보다 먼저 본다.
 		if (key.ends_with(".widget.json")) { return ContentBrowserEntryType::Widget; }
-		if (key.ends_with(".material.json") || key.ends_with(".particle.json")) { return ContentBrowserEntryType::File; }
+		if (key.ends_with(".material.json")) { return ContentBrowserEntryType::Material; }
+		if (key.ends_with(".particle.json")) { return ContentBrowserEntryType::File; }
 
 		if (key.ends_with(".json") && HasMapsFolder(relativePath.parent_path()))
 		{
@@ -363,6 +364,9 @@ namespace
 		case ContentBrowserEntryType::Widget:
 			return "Widget";
 
+		case ContentBrowserEntryType::Material:
+			return "Material";
+
 		case ContentBrowserEntryType::Image:
 			return "Image";
 
@@ -390,6 +394,7 @@ namespace
 		case ContentBrowserEntryType::Prefab: return "\xEF\x86\xB3"; // U+F1B3 cubes
 		case ContentBrowserEntryType::Map: return "\xEF\x89\xB9";    // U+F279 map
 		case ContentBrowserEntryType::Widget: return "\xEF\x8B\x90"; // U+F2D0 window-maximize
+		case ContentBrowserEntryType::Material: return "\xEF\x94\xBF"; // U+F53F palette
 		case ContentBrowserEntryType::Image: return "\xEF\x80\xBE";  // U+F03E image
 		case ContentBrowserEntryType::Binary: return "\xEF\x87\x86"; // U+F1C6 file-zipper
 		case ContentBrowserEntryType::File: return "\xEF\x85\x9B";   // U+F15B file
@@ -803,6 +808,11 @@ std::optional<std::string> ContentBrowserPanel::TakeWidgetOpenRequest()
 	return std::exchange(requestedWidgetPath, std::nullopt);
 }
 
+std::optional<std::string> ContentBrowserPanel::TakeMaterialOpenRequest()
+{
+	return std::exchange(requestedMaterialPath, std::nullopt);
+}
+
 std::optional<ContentBrowserPrefabDrop> ContentBrowserPanel::TakePrefabDropRequest()
 {
 	return std::exchange(prefabDropRequest, std::nullopt);
@@ -1162,6 +1172,10 @@ std::error_code ContentBrowserPanel::DrawEntryTile(const ContentBrowserEntry& en
 			if (selected && entry.type == ContentBrowserEntryType::Widget && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 			{
 				requestedWidgetPath = entry.relativePath;
+			}
+			if (selected && entry.type == ContentBrowserEntryType::Material && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+			{
+				requestedMaterialPath = entry.relativePath;
 			}
 		}
 	}
