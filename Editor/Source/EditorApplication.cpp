@@ -15,6 +15,7 @@
 #include "Mesh/StaticMesh.h"
 #include "Paths.h"
 #include "Prefab/Prefab.h"
+#include "Renderer/RenderScene.h"
 #include "SelectionBounds.h"
 #include "SelectionHighlight.h"
 #include "WidgetPreviewViewport.h"
@@ -494,6 +495,8 @@ void EditorApplication::OnUpdate(const InputState& input, float deltaTime)
 	// 지금 보여 줄 칸을 매 프레임 맞춘다. Play 중이면 모든 창이 같은 Play 칸, 아니면 Edit 칸을 본다.
 	// 일시정지도 Play 중으로 보아 게임 창을 유지한다.
 	const bool isPlaying = worldSession->GetPlayState() != EditorPlayState::Editing;
+	// 편집 World는 엔진이 갱신하지 않으므로 파티클 미리보기 시간만 에디터가 흘린다. 일시정지한 Play World는 흘리지 않는다.
+	if (!isPlaying) { worldSession->GetEditWorld()->GetRenderScene().AdvanceParticleTime(deltaTime); }
 	for (int i = 0; i < MaxViewportCount; ++i)
 	{
 		ViewportSlot& slot = viewportSlots[i];

@@ -75,6 +75,16 @@ namespace
 		return std::nullopt;
 	}
 
+	std::optional<ParticleEmitMode> ReadEmitMode(const rapidjson::Value& value)
+	{
+		if (!value.IsString()) { return std::nullopt; }
+
+		const std::string_view text(value.GetString(), value.GetStringLength());
+		if (text == "Continuous") { return ParticleEmitMode::Continuous; }
+		if (text == "Burst") { return ParticleEmitMode::Burst; }
+		return std::nullopt;
+	}
+
 	/** 비어 있지 않은 문자열이면 경로를, null이면 경로 없음을 담아 반환한다. 다른 값이면 nullopt를 반환한다. */
 	std::optional<std::optional<std::string>> ReadTexturePath(const rapidjson::Value& value)
 	{
@@ -91,6 +101,11 @@ namespace
 		case ParticleEmitShape::Box: return "Box";
 		default: return "Cone";
 		}
+	}
+
+	const char* GetEmitModeName(ParticleEmitMode emitMode)
+	{
+		return emitMode == ParticleEmitMode::Burst ? "Burst" : "Continuous";
 	}
 
 	/** 읽은 값을 target에 넣는다. 값이 없으면(잘못된 값) false를 반환한다. */
@@ -166,6 +181,14 @@ bool ReadParticleEffectFile(const std::filesystem::path& absolutePath, ParticleS
 		else if (name == "endColor") { assigned = Assign(settings.endColor, ReadVector3(value)); }
 		else if (name == "brightness") { assigned = Assign(settings.brightness, ReadFloat(value)); }
 		else if (name == "blendMode") { assigned = Assign(settings.blendMode, ReadBlendMode(value)); }
+		else if (name == "emitMode") { assigned = Assign(settings.emitMode, ReadEmitMode(value)); }
+		else if (name == "burstCount") { assigned = Assign(settings.burstCount, ReadInt(value)); }
+		else if (name == "burstIntervalMin") { assigned = Assign(settings.burstIntervalMin, ReadFloat(value)); }
+		else if (name == "burstIntervalMax") { assigned = Assign(settings.burstIntervalMax, ReadFloat(value)); }
+		else if (name == "flashColor") { assigned = Assign(settings.flashColor, ReadVector3(value)); }
+		else if (name == "flashIntensity") { assigned = Assign(settings.flashIntensity, ReadFloat(value)); }
+		else if (name == "flashRange") { assigned = Assign(settings.flashRange, ReadFloat(value)); }
+		else if (name == "flashDuration") { assigned = Assign(settings.flashDuration, ReadFloat(value)); }
 		else if (name == "texture") { assigned = Assign(settings.texturePath, ReadTexturePath(value)); }
 		else
 		{
@@ -224,6 +247,14 @@ bool WriteParticleEffectFile(const std::filesystem::path& absolutePath, const Pa
 	addVector3("endColor", settings.endColor);
 	addFloat("brightness", settings.brightness);
 	document.AddMember("blendMode", rapidjson::StringRef(settings.blendMode == ParticleBlendMode::Lit ? "Lit" : "Additive"), allocator);
+	document.AddMember("emitMode", rapidjson::StringRef(GetEmitModeName(settings.emitMode)), allocator);
+	document.AddMember("burstCount", settings.burstCount, allocator);
+	addFloat("burstIntervalMin", settings.burstIntervalMin);
+	addFloat("burstIntervalMax", settings.burstIntervalMax);
+	addVector3("flashColor", settings.flashColor);
+	addFloat("flashIntensity", settings.flashIntensity);
+	addFloat("flashRange", settings.flashRange);
+	addFloat("flashDuration", settings.flashDuration);
 	// 텍스처가 없어도 null로 써서 파일만 보고 항목을 알 수 있게 한다.
 	rapidjson::Value texture;
 	if (settings.texturePath.has_value()) { texture.SetString(settings.texturePath->c_str(), static_cast<rapidjson::SizeType>(settings.texturePath->size()), allocator); }

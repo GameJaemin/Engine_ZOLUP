@@ -165,6 +165,7 @@ namespace
 		ParticleSettings edited = effect->settings;
 		int shape = static_cast<int>(edited.shape);
 		int blendMode = static_cast<int>(edited.blendMode);
+		int emitMode = static_cast<int>(edited.emitMode);
 		bool changed = false;
 		// 표시 정보는 값을 컴포넌트에 두던 때의 필드 등록과 같다.
 		const auto editRow = [&](const char* label, auto& value, const FieldDisplay& display)
@@ -194,6 +195,14 @@ namespace
 			editRow("End Color", edited.endColor, { .isColor = true });
 			editRow("Brightness", edited.brightness, { .dragSpeed = 0.05f, .minValue = 0.0f, .maxValue = FLT_MAX });
 			editRow("Blend Mode", blendMode, { .enumNames = { "Additive", "Lit" } });
+			editRow("Emit Mode", emitMode, { .enumNames = { "Continuous", "Burst" } });
+			editRow("Burst Count", edited.burstCount, {});
+			editRow("Burst Interval Min (s)", edited.burstIntervalMin, { .dragSpeed = 0.01f, .minValue = 0.01f, .maxValue = FLT_MAX });
+			editRow("Burst Interval Max (s)", edited.burstIntervalMax, { .dragSpeed = 0.01f, .minValue = 0.01f, .maxValue = FLT_MAX });
+			editRow("Flash Color", edited.flashColor, { .isColor = true });
+			editRow("Flash Intensity", edited.flashIntensity, { .dragSpeed = 0.05f, .minValue = 0.0f, .maxValue = FLT_MAX });
+			editRow("Flash Range (cm)", edited.flashRange, { .dragSpeed = 1.0f, .minValue = 0.0f, .maxValue = FLT_MAX });
+			editRow("Flash Duration (s)", edited.flashDuration, { .dragSpeed = 0.005f, .minValue = 0.0f, .maxValue = FLT_MAX });
 
 			ImGui::PushID("Texture");
 			BeginFieldRow("Texture");
@@ -209,6 +218,7 @@ namespace
 		if (!changed) { return; }
 		edited.shape = static_cast<ParticleEmitShape>(shape);
 		edited.blendMode = static_cast<ParticleBlendMode>(blendMode);
+		edited.emitMode = static_cast<ParticleEmitMode>(emitMode);
 
 		// 범위를 벗어난 값(예: 직접 입력한 maxParticles 0)은 쓰지 않아 다음 프레임에 원래 값이 다시 보인다.
 		if (FindInvalidParticleField(edited).has_value()) { return; }
