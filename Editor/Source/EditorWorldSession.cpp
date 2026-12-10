@@ -534,6 +534,22 @@ void EditorWorldSession::StopPlay(EditorSelection& selection)
 	playState = EditorPlayState::Editing;
 }
 
+bool EditorWorldSession::ReplacePlayWorld(const std::filesystem::path& path, EditorSelection& selection)
+{
+	if (playState == EditorPlayState::Editing) { return false; }
+
+	// LoadLevel은 실패 이유를 로그로 남기고 새 World를 빈 채로 둔다. 한 번도 그리지 않았으므로 그대로 버린다.
+	std::unique_ptr<World> newWorld = std::make_unique<World>();
+	if (!LoadLevel(path, *newWorld)) { return false; }
+
+	// 파괴할 Play World의 객체를 계속 가리키지 않도록 선택을 새 World로 옮긴다(빈 선택).
+	if (!selection.SetWorld(newWorld.get())) { selection.SetWorld(nullptr); }
+
+	// 옛 Play World의 EndPlay와 조명 슬롯 비우기는 SetWorld가 한다. 새 World는 다음 엔진 갱신에서 BeginPlay를 받는다.
+	playContext.SetWorld(std::move(newWorld));
+	return true;
+}
+
 bool EditorWorldSession::SetPaused(bool paused)
 {
 	if (playState == EditorPlayState::Editing) { return false; }

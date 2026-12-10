@@ -3,6 +3,7 @@
 #include "CameraCeiling.h"
 #include "GameplaySpace.h"
 #include "HideTableComponent.h"
+#include "InteractionHighlight.h"
 #include "InteractionPromptUi.h"
 #include "PrototypeInputAdapter.h"
 #include "PhysicsProps.h"
@@ -136,6 +137,9 @@ public:
 	void OnShutdown() noexcept override;
 	/** 명령줄로 받은 온라인 시작 설정이다. Engine::Run 전에 호출한다. */
 	void ConfigureOnlineLaunch(const BabyDollOnlineLaunch& launch);
+	// Starts a level change (LevelTransitionComponent, or a "level" trigger step).
+	// Ignored while one is already running.
+	void BeginLevelTransition(const std::string& level, const std::string& arrival, float seconds);
 
 private:
 	bool HandleWidgetMenu(const InputState& input, float elapsed);
@@ -190,6 +194,7 @@ private:
 	void SelectScenarioStitch(int chapter);
 	void FilterScenarioPatrol();
 	void CloseStairShutter();
+	void EnterBasementChapter();
 	std::unique_ptr<ScenarioStitchActors> scenarioStitches;
 	bool LoadCharacterContent();
 	bool BuildPlayerCharacter();
@@ -209,8 +214,10 @@ private:
 	InteractionTarget SelectInteractionPreview() const;
 	/** v5 4.8 고정 행동 이름(들기, 문 열기, 숨기 …). locked는 눌러도 동작하지 않는 잠긴 대상이다. */
 	std::string InteractionActionLabel(const InteractionTarget& target, bool& locked) const;
-	/** 엔진 위젯 상호작용 안내를 이번 프레임 상태에 맞춘다. Present 뒤에 호출한다. */
+	/** 엔진 위젯 상호작용 안내와 대상 외곽선을 이번 프레임 상태에 맞춘다. Present 뒤에 호출한다. */
 	void UpdateInteractionPrompt();
+	/** target이 가리키는 맵 배치 오브젝트(프리팹의 "기능" 오브젝트)다. 배치 오브젝트가 없는 대상(이전 규칙의 Gate, 열쇠)이면 nullopt다. */
+	std::optional<ObjectID> FindInteractionRoot(const InteractionTarget& target) const;
 	void TeleportForTest(const Vector3& position);
 	void SaveCheckpoint(bool writeDisk = true);
 	bool LoadCheckpoint();
@@ -283,6 +290,27 @@ private:
 	std::unique_ptr<BabyDollV4> v4;
 	bool levelScenarioEnabled = false;
 	bool genericContentMode = false;
+	// Story floor maps (PrototypeMapComponent). The combined map keeps both
+	// chapters: startChapter 1 and no nextLevel.
+	int mapStartChapter = 1;
+	std::string mapNextLevel, mapFirstLevel;
+	bool mapStandalone = false; // game launcher, not editor Play
+	bool arrivalPending = false; // loaded by a floor change: start without the title
+	std::string requestedLevel; // floor change for the host, project-relative
+	std::string requestedArrival; // designID to stand at in the requested map (empty: its start)
+	std::string arrivalID; // set when this map was loaded by a level step: where to arrive
+	// A trigger's "level|map|arrival|seconds" step: the screen fades to black,
+	// input stops, then the host loads the map (Kit/Level Transition prefab).
+	struct LevelTransitionState { std::string level, arrival; float seconds = 1, elapsed = 0; };
+	LevelTransitionState levelTransition;
+	float arrivalFade = 0; // fade-in left after arriving from another map
+	static constexpr float ArrivalFadeSeconds = .8f;
+	float LevelFadeAlpha() const;
+	bool MapHasChapter(int chapter) const { return chapter == 2 ? mapStartChapter == 2 || mapNextLevel.empty() : mapStartChapter == 1; }
+	// The combined map keeps both floors and shows only the current one (by
+	// height). A floor map holds one floor: its stairs below -100 stay visible.
+	bool SplitFloorsByHeight() const { return MapHasChapter(1) && MapHasChapter(2); }
+	bool InBasement(const Vector3& p) const { return mapStartChapter == 2 || p.y < -900; }
 	std::unique_ptr<LevelScenario> levelScenario;
 	std::unique_ptr<ScenarioOverlapTriggers> scenarioOverlaps;
 	std::unique_ptr<InteractionOverlaps> interactionOverlaps;
@@ -359,6 +387,9 @@ private:
 	std::unique_ptr<CheckpointWriter> checkpointWriter;
 	PrototypeInputAdapter inputAdapter;
 	InteractionPromptUi interactionPrompt;
+	// 대상 외곽선 요청이다. PrototypeMapViewport가 그릴 때 읽는다. 상호작용 안내는 InteractionPromptHighlightOwner 칸을 쓴다.
+	InteractionHighlight interactionHighlight;
+	static constexpr const char* InteractionPromptHighlightOwner = "interaction";
 	InteractionTarget promptActiveTarget;
 	float promptPopStart = -100;
 	// v5 4.14: input lock while Wake_Up plays (simulation time).

@@ -118,8 +118,12 @@ bool PrototypeMapViewport::BuildSceneView(SceneView &view) {
   PreparePresentation();
   impl->Sync(&owner->GetWorld(), runner);
   SetRenderTarget(directWindowOutput ? nullptr : &runner->GetRenderTarget());
-  if (auto *app = runner->GetSession())
+  if (auto *app = runner->GetSession()) {
     app->SetWidgetWorld(impl->context.GetWorld());
+    // The mirror scene registers the game World's own mesh components, so
+    // outline keys taken from that World match what this view draws.
+    app->interactionHighlight.AppendTo(owner->GetWorld(), view.debugDraws);
+  }
   view.saturation = camera->GetSaturation();
   view.postProcessPasses = camera->MakePostProcessPasses();
   return true;

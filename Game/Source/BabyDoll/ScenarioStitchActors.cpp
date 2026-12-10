@@ -61,6 +61,21 @@ std::vector<Vector3> ReachableScenarioPatrol(const GameplaySpace &space,
 bool BabyDollApplication::InitializeScenarioStitches() {
   if (genericContentMode)
     return true;
+  // A floor map (one chapter) places one Stitch: the map's own "stitch" rig
+  // plays both slots. Only the combined map needs the second basement rig.
+  if (!scenarioStitches && !(MapHasChapter(1) && MapHasChapter(2))) {
+    scenarioStitches = std::make_unique<ScenarioStitchActors>();
+    const auto *spawn = levelScenario->Find(MapHasChapter(1) ? "monster.1" : "monster.2");
+    scenarioStitches->actors[0] = {.root = monsterObject,
+                                   .model = monsterVisual,
+                                   .effectRoot = stitchVisualObject,
+                                   .brain = brain,
+                                   .animator = animator,
+                                   .effect = stitchVisual,
+                                   .start = spawn ? spawn->transform.position
+                                                  : monsterObject->GetComponent<TransformComponent>()->GetWorldPosition()};
+    scenarioStitches->actors[1] = scenarioStitches->actors[0];
+  }
   if (!scenarioStitches) {
     auto *second = GameRig::Find(*world, "stitchBasement");
     auto *model = GameRig::FindPart(second, "ScissormanVisual");
@@ -128,6 +143,8 @@ void BabyDollApplication::SelectScenarioStitch(int chapter) {
   if (scenarioStitches->active == next && brain == actor.brain)
     return;
   for (int i = 0; i < 2; ++i) {
+    if (scenarioStitches->actors[0].root == scenarioStitches->actors[1].root)
+      break; // one Stitch on a floor map: always active
     scenarioStitches->actors[i].root->SetActive(i == next);
     if (i != next)
       scenarioStitches->actors[i]

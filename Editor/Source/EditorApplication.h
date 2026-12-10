@@ -36,6 +36,12 @@ public:
 	void OnGui() override;
 	void OnShutdown() noexcept override;
 
+	/**
+	 * Play 중에만 relativePath(콘텐츠 기준 경로)의 맵을 불러와 지금 Play World와 바꾼다. 게임이 다음 맵으로 넘어갈 때 쓴다.
+	 * Stop하면 처음 편집하던 맵으로 돌아간다. World 갱신 중에는 부르지 않는다. 실패하면 지금 Play World를 두고 false를 반환한다.
+	 */
+	bool ReplacePlayLevel(const std::string& relativePath);
+
 private:
 	// 저장 확인을 거쳐 실행하는 작업의 종류다.
 	enum class PendingActionType : unsigned char { OpenLevel, Exit, OpenWidget, CloseWidget };

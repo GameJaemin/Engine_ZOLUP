@@ -308,9 +308,16 @@ void PrototypeMapComponent::Prepare()
 	candidate->config.v4Rules = rulesVersion >= 4;
 	candidate->levelScenarioEnabled = rulesVersion >= 5;
 	candidate->genericContentMode = rulesVersion >= 6;
+	candidate->mapStartChapter = startChapter;
+	candidate->mapNextLevel = nextLevel;
+	candidate->mapFirstLevel = firstLevel;
+	candidate->mapStandalone = standaloneGame;
+	candidate->arrivalPending = continueRun;
+	candidate->arrivalID = continueRun ? arrivalID : std::string{};
 	candidate->nativeScene = std::make_unique<ContentSceneState>();
 	candidate->contentScene = candidate->nativeScene.get();
 	auto &state = *candidate->contentScene;
+	if (continueRun) startAtTitle = false;
 	state.testing = !(standaloneGame || startAtTitle);
 	state.absolutePlacements = true;
 	state.document.independent = rulesVersion >= 5;
@@ -386,7 +393,7 @@ void PrototypeMapComponent::Prepare()
 	}
 	// Story maps: name every ID the 1F/B1F code needs but the map no longer has.
 	if (candidate->levelScenarioEnabled && !candidate->genericContentMode)
-		if (const auto missing = StoryIDs::Missing(state.document); !missing.empty())
+		if (const auto missing = StoryIDs::Missing(state.document, candidate->MapHasChapter(1), candidate->MapHasChapter(2)); !missing.empty())
 		{
 			std::string list;
 			for (const auto& id : missing) list += (list.empty() ? "" : ", ") + id;
@@ -434,17 +441,23 @@ void PrototypeMapComponent::Prepare()
 	}
 	if (PrototypeMap::onlineLaunch) { candidate->ConfigureOnlineLaunch(*PrototypeMap::onlineLaunch); }
 	candidate->soloControls = soloControls;
-	candidate->paused = standaloneGame || startAtTitle;
+	candidate->paused = (standaloneGame || startAtTitle) && !continueRun;
 	candidate->inspect = false;
 	candidate->SetCaptured(false);
 	candidate->ApplyConfiguredOnlineLaunch();
 	session = std::move(candidate);
 	ready = true;
-	Log::Write(LogLevel::Info, "MapPrototype", "Native Map_Prototype Play ready");
+	Log::Write(LogLevel::Info, "MapPrototype", "Native map Play ready (chapter " + std::to_string(startChapter) + (nextLevel.empty() ? "" : ", next " + nextLevel) + ")");
 	} catch(const std::exception& error) {
 		if(candidate)candidate->OnShutdown();startupError=error.what();ready=false;
 		Log::Write(LogLevel::Error,"MapPrototype",startupError);
 	}
+}
+
+PrototypeMapComponent::LevelRequest PrototypeMapComponent::TakeRequestedLevel()
+{
+	if (!ready || !session || session->requestedLevel.empty()) return {};
+	return {std::exchange(session->requestedLevel, {}), std::exchange(session->requestedArrival, {})};
 }
 
 void PrototypeMapComponent::RouteInput(const InputState &raw, bool physicalKeyboard)

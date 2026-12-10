@@ -330,9 +330,9 @@ auto BabyDollApplication::CurrentScenarioGoal() -> ScenarioPresentation::Goal {
         held = b.item.role;
         break;
       }
-    const bool lower =
-        std::abs(player->GetPosition().y -
-                 s.Find("b1.landing")->transform.position.y) < 150;
+    const auto *landing = s.Find("b1.landing");
+    const bool lower = landing &&
+        std::abs(player->GetPosition().y - landing->transform.position.y) < 150;
     if (!s.Flag("power")) {
       // LV02 play flow: the cargo reader and the security-panel lesson are
       // optional. Upper floor -> descending belt; lower floor -> connector.

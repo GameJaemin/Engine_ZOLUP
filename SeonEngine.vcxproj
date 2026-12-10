@@ -585,6 +585,8 @@
   <ItemGroup>
     <ClCompile Include="Game\Source\BabyDoll\PhysicsProps.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\PhysicsProps.h" />
+    <ClCompile Include="Game\Source\BabyDoll\LevelTransitionComponent.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\LevelTransitionComponent.h" />
     <ClCompile Include="Game\Source\BabyDoll\ProximityLightComponent.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\ProximityLightComponent.h" />
     <ClCompile Include="Game\Source\BabyDoll\RearCameraComponent.cpp" />
@@ -593,6 +595,8 @@
     <ClInclude Include="Game\Source\BabyDoll\CaughtCameraComponent.h" />
     <ClCompile Include="Game\Source\BabyDoll\CameraCeiling.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\CameraCeiling.h" />
+    <ClCompile Include="Game\Source\BabyDoll\InteractionHighlight.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\InteractionHighlight.h" />
     <ClCompile Include="Game\Source\BabyDoll\InteractionPromptUi.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\InteractionPromptUi.h" />
     <ClCompile Include="Game\Source\BabyDoll\VoxelDollComponent.cpp" />

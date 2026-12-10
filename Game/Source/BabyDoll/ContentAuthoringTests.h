@@ -47,6 +47,9 @@ struct ContentAuthoringTests final : IApplication {
   // The placed B1 route returns its child points in order with its own wait.
   static void CheckPatrolRoute(BabyDollApplication &a);
   static void CheckInteractionBoxes(BabyDollApplication &a);
+  // The prompt's target (usable / grey preview) is outlined through its placed
+  // function object's art mesh; no prompt means no outline.
+  static void CheckInteractionHighlight(BabyDollApplication &a);
   static void CheckCrawlInteractions(BabyDollApplication &a);
   static void CheckPushOutRootMotion(BabyDollApplication &a);
   static void CheckWidgetMenus(BabyDollApplication &a);

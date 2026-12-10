@@ -1,9 +1,72 @@
 #include "ContentAuthoringTests.h"
 #include "InteractionOverlaps.h"
 #include "Component/CameraComponent.h"
+#include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
 #include "Core/Math/EulerAngles.h"
+#include "Renderer/DebugDrawList.h"
 #include <functional>
+
+void ContentAuthoringTests::CheckInteractionHighlight(BabyDollApplication& a)
+{
+	World& w=*a.world;
+	// A placed prefab: function object (binding root) with one replaceable art mesh child.
+	Transform placed;placed.position={40000,0,0};
+	GameObject* root=w.CreateGameObject("Highlight test function",placed);
+	GameObject* art=w.CreateGameObject("Art highlight test (replaceable)",Transform{});
+	art->SetParent(root);
+	const auto* mesh=static_cast<StaticMeshComponent*>(art->AddComponent(std::make_unique<StaticMeshComponent>()));
+	const ObjectID rootID=root->GetObjectID();
+
+	InteractionHighlight module;
+	DebugDrawList draws;
+	Check(module.AppendTo(w,draws)==0,"highlight: no request adds no outline");
+	module.Show("test",rootID,InteractionHighlightStyle::Active);
+	Check(module.AppendTo(w,draws)==1&&draws.meshOutlines[0].component==mesh,"highlight: request outlines the art mesh under the function object");
+	module.Show("other",ObjectID::Generate(),InteractionHighlightStyle::Preview);
+	draws={};
+	Check(module.AppendTo(w,draws)==1,"highlight: a request for a missing object is skipped");
+	module.Show("test",ObjectID{},InteractionHighlightStyle::Active);
+	Check(module.Find("test")==nullptr,"highlight: an invalid root hides that owner");
+
+	auto gameplay=std::move(a.contentScene->gameplay);
+	auto sensors=std::move(a.interactionOverlaps);
+	auto tables=std::move(a.tables);
+	auto links=std::move(a.traversal->links);
+	auto space=a.space;
+	auto latch=a.interactionLatch;
+	auto prompt=a.promptActiveTarget;
+	auto position=a.player->GetPosition();
+	auto* transform=a.camera->GetGameObject()->GetComponent<TransformComponent>();
+	auto camera=transform->GetTransform();
+	auto gate=a.doorEnabled;
+	struct Restore { std::function<void()> run; ~Restore(){run();} } restore{[&]{
+		a.contentScene->gameplay=std::move(gameplay);a.interactionOverlaps=std::move(sensors);
+		a.tables=std::move(tables);a.traversal->links=std::move(links);a.space=std::move(space);
+		a.interactionLatch=latch;a.promptActiveTarget=prompt;a.player->Teleport(position);transform->SetTransform(camera);a.doorEnabled=gate;
+		a.interactionHighlight.Hide(BabyDollApplication::InteractionPromptHighlightOwner);
+		w.DestroyGameObject(root);
+	}};
+	a.space={};a.doorEnabled=false;a.interactionLatch={};
+	ContentGameplayBinding key;key.item.id="highlight.key";key.item.behavior=ContentBehavior::Key;
+	key.item.transform=placed;key.item.interactionBoxHalf={100,120,100};key.root=rootID;
+	a.contentScene->gameplay={key};
+	const auto look=[&](Vector3 playerAt)
+	{
+		a.player->Teleport(playerAt);
+		Transform view;view.position=playerAt+Vector3{0,100,-200};
+		view.rotation=Quaternion::CreateFromEulerAngles({0,0,0});transform->SetTransform(view);
+		a.UpdateInteractionPrompt();
+		return a.interactionHighlight.Find(BabyDollApplication::InteractionPromptHighlightOwner);
+	};
+	const InteractionHighlightTarget* target=look({40000,0,-50});
+	Check(target&&target->root==rootID&&target->style==InteractionHighlightStyle::Active,
+		"highlight: the usable prompt target is outlined as active");
+	target=look({40000,0,-250});
+	Check(target&&target->root==rootID&&target->style==InteractionHighlightStyle::Preview,
+		"highlight: the grey preview target (outside its box, inside show radius) is outlined as preview");
+	Check(look({40000,0,-1000})==nullptr,"highlight: no prompt beyond the show radius means no outline");
+}
 
 void ContentAuthoringTests::CheckInteractionBoxes(BabyDollApplication& a)
 {

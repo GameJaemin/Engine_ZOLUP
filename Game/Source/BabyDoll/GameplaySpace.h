@@ -26,10 +26,14 @@ struct GroundPatch
 	float endHeight = 0.0f;
 	int steps = 0;
 	float treadThickness = StairTreadThickness;
+	// The slope runs along world x instead of z (a Ground region turned 90 degrees).
+	// startHeight is at the low-coordinate edge of that axis, endHeight at the high one.
+	bool alongX = false;
 	bool Contains(const Vector3& point) const { return point.x >= minimum.x && point.x <= maximum.x && point.z >= minimum.z && point.z <= maximum.z; }
 	float Height(const Vector3& point) const
 	{
-		const float t = std::clamp((point.z - minimum.z) / (std::max)(1.0f, maximum.z - minimum.z), 0.0f, 1.0f);
+		const float low = alongX ? minimum.x : minimum.z, high = alongX ? maximum.x : maximum.z;
+		const float t = std::clamp(((alongX ? point.x : point.z) - low) / (std::max)(1.0f, high - low), 0.0f, 1.0f);
 		return startHeight + (endHeight - startHeight) * (steps > 0 ? std::ceil(t * steps - 0.0001f) / steps : t);
 	}
 };

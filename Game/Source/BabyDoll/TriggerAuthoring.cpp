@@ -220,6 +220,7 @@ auto PrototypeTriggerVolumeComponent::Actions() const -> std::vector<std::string
         {"roar", "포효"},
         {"patrol", "순찰 경로 변경"},
         {"chapter", "층/챕터 전환"},
+        {"level", "다른 맵으로 이동 (레벨 전환)"},
         {"clear", "게임 클리어"},
         {"wait", "대기"}};
     std::vector<std::string> out;

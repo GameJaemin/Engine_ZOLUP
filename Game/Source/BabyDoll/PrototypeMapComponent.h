@@ -73,6 +73,19 @@ class PrototypeMapComponent : public SceneCapture2DComponent
 	bool fullscreenPlay = true; // View preference, never serialized into the level.
 	bool standaloneGame = false; // Game launcher starts at the title; editor/test flow stays independent.
 	bool resetPlayLayout = true;
+	// Story floor maps (saved). A map with nextLevel ends chapter 1 by loading
+	// that map; startChapter 2 starts the B1F story on this map; firstLevel is
+	// where New Game goes from a later floor in the game launcher.
+	std::string nextLevel, firstLevel;
+	int startChapter = 1;
+	// Set by the host before Prepare when this map was loaded by a floor change:
+	// skip the title and start playing at once.
+	bool continueRun = false;
+	std::string arrivalID; // with continueRun: designID to arrive at (empty: the map's start)
+	// A level change the session asked for (project-relative map path and
+	// arrival designID), taken by the host. Empty level: none.
+	struct LevelRequest { std::string level, arrival; };
+	LevelRequest TakeRequestedLevel();
 	int GetRulesVersion() const { return rulesVersion; }
 	void SetRulesVersion(int value) { rulesVersion = value; }
 	bool GetSoloControls() const { return soloControls; }
