@@ -33,7 +33,7 @@ bool BabyDollPlayingSound::Start(ma_engine& engine, const BabyDollPlaybackOption
 	if (!InitializeSound(engine, MA_SOUND_FLAG_NO_SPATIALIZATION)) { return false; }
 
 	ma_sound_set_volume(&sound, 1.0f);
-	ma_sound_set_fade_in_milliseconds(&sound, options.volume, options.volume, 0);
+	SetStartVolume(options.volume);
 	ma_sound_set_looping(&sound, options.looping ? MA_TRUE : MA_FALSE);
 	ma_sound_set_pitch(&sound, options.pitch);
 	return ma_sound_start(&sound) == MA_SUCCESS;
@@ -45,7 +45,7 @@ bool BabyDollPlayingSound::Start(ma_engine& engine, const Vector3& audioPosition
 	if (!InitializeSound(engine, 0)) { return false; }
 
 	ma_sound_set_volume(&sound, 1.0f);
-	ma_sound_set_fade_in_milliseconds(&sound, options.volume, options.volume, 0);
+	SetStartVolume(options.volume);
 	ma_sound_set_looping(&sound, options.looping ? MA_TRUE : MA_FALSE);
 	ma_sound_set_pitch(&sound, options.pitch);
 	SetPosition(audioPosition);
@@ -59,6 +59,15 @@ bool BabyDollPlayingSound::Start(ma_engine& engine, const Vector3& audioPosition
 		ma_sound_set_min_gain(&sound, options.minGain);
 	}
 	return ma_sound_start(&sound) == MA_SUCCESS;
+}
+
+void BabyDollPlayingSound::SetStartVolume(float volume)
+{
+	// ma_sound_set_fade_*는 페이드를 한 칸에만 맡겨 두고 오디오 스레드가 다음 처리 때 적용한다.
+	// 시작 직후 같은 프레임에 SetVolume(-1 = 현재 볼륨에서 시작)이 그 칸을 덮어쓰면 시작 볼륨이 사라지고,
+	// 아직 한 번도 처리되지 않은 페이더의 현재 볼륨인 1.0에서 페이드가 시작돼 원래 크기로 튄다.
+	// 시작 전의 소리는 오디오 스레드가 처리하지 않으므로 페이더를 직접 정해 둔다.
+	ma_fader_set_fade(&sound.engineNode.fader, volume, volume, 0);
 }
 
 bool BabyDollPlayingSound::InitializeSound(ma_engine& engine, ma_uint32 soundFlags)

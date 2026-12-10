@@ -38,6 +38,8 @@ public:
 
 private:
 	bool InitializeSound(ma_engine& engine, ma_uint32 soundFlags);
+	/** 시작 전에만 부른다. 이후의 SetVolume 페이드가 이 볼륨에서 시작한다. */
+	void SetStartVolume(float volume);
 
 private:
 	// 재생 인스턴스가 살아 있는 동안 클립의 PCM 데이터를 유지한다.

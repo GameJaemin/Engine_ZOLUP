@@ -59,7 +59,10 @@ bool PlayingSound::SetPaused(bool isPaused)
 
 void PlayingSound::ApplyPlayOptions(const SoundPlayOptions& options)
 {
-	SetVolume(options.volume, 0);
+	// ma_sound_set_fade_*는 오디오 스레드가 다음 처리 때 적용하는 한 칸짜리 요청이다. 시작 직후 같은 프레임의
+	// 페이드(-1 = 현재 볼륨에서 시작)가 그 칸을 덮어쓰면, 아직 처리되지 않은 페이더의 현재 볼륨 1.0에서 시작해 원래 크기로 튄다.
+	// 시작 전의 소리는 오디오 스레드가 처리하지 않으므로 페이더를 직접 정한다.
+	ma_fader_set_fade(&sound.engineNode.fader, options.volume, options.volume, 0);
 	SetLooping(options.isLooping);
 	ma_sound_set_pitch(&sound, options.pitch);
 }
