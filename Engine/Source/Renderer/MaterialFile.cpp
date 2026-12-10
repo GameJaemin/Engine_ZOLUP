@@ -2,15 +2,18 @@
 
 #include "Core/FileHelper.h"
 #include "Core/Log.h"
+#include "Renderer/FurMaterialFields.h"
 #include "Scene/SnapshotJson.h"
 
 #include "rapidjson/document.h"
 #include "rapidjson/error/en.h"
 
 #include <algorithm>
+#include <cfloat>
 #include <cmath>
 #include <cstddef>
 #include <format>
+#include <span>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -70,6 +73,17 @@ namespace
 		return std::nullopt;
 	}
 
+	/** "DefaultLit" 또는 "Fur"면 그 값을, 아니면 nullopt를 반환한다. */
+	std::optional<MaterialShadingModel> ReadShadingModel(const rapidjson::Value& value)
+	{
+		if (!value.IsString()) { return std::nullopt; }
+
+		const std::string_view text(value.GetString(), value.GetStringLength());
+		if (text == "DefaultLit") { return MaterialShadingModel::DefaultLit; }
+		if (text == "Fur") { return MaterialShadingModel::Fur; }
+		return std::nullopt;
+	}
+
 	/** 읽은 값을 target에 넣는다. 값이 없거나(잘못된 값), target에 이미 값이 있으면(같은 항목 반복) false를 반환한다. */
 	template <typename T>
 	bool Assign(std::optional<T>& target, std::optional<T> value)
@@ -78,6 +92,189 @@ namespace
 		target = std::move(value);
 		return true;
 	}
+
+	/**
+	 * 셰이딩 모델마다 쓰는 항목의 목록이다. 두 모델이 모두 쓰는 base와 baseColorTexture는 들어 있지 않다.
+	 * visit(파일 이름, 쓰는 모델, 항목)을 항목마다 부른다. 검사와 지우기가 같은 목록을 쓰도록 한 곳에 둔다.
+	 */
+	template <typename Definition, typename Visit>
+	void ForEachShadingModelValue(Definition& definition, Visit&& visit)
+	{
+		using Model = MaterialShadingModel;
+		visit("normalTexture", Model::DefaultLit, definition.normalTexturePath);
+		visit("ormTexture", Model::DefaultLit, definition.ormTexturePath);
+		visit("emissiveTexture", Model::DefaultLit, definition.emissiveTexturePath);
+		visit("pixelShader", Model::DefaultLit, definition.pixelShaderPath);
+		visit("baseColor", Model::DefaultLit, definition.baseColor);
+		visit("alphaMode", Model::DefaultLit, definition.alphaMode);
+		visit("baseColorAlpha", Model::DefaultLit, definition.baseColorAlpha);
+		visit("roughness", Model::DefaultLit, definition.roughness);
+		visit("metallic", Model::DefaultLit, definition.metallic);
+		visit("furMaskTexture", Model::Fur, definition.furMaskTexturePath);
+		visit("fur", Model::Fur, definition.fur);
+	}
+
+	// 털 값의 파일 이름과 멤버다. 읽기와 쓰기가 같은 목록을 쓴다. lightingStyle은 문자열이라 따로 다룬다.
+	using Fur = FurMaterialParameters;
+	template <typename Value>
+	struct FurMember
+	{
+		const char* name;
+		Value Fur::* member;
+	};
+	constexpr FurMember<float> FurFloatMembers[] = {
+		{ "length", &Fur::length }, { "densityU", &Fur::densityU }, { "densityV", &Fur::densityV }, { "thickness", &Fur::thickness },
+		{ "minLength", &Fur::minLength }, { "bendCurve", &Fur::bendCurve }, { "body", &Fur::body }, { "tipSharp", &Fur::tipSharp },
+		{ "scatter", &Fur::scatter }, { "fineDensity", &Fur::fineDensity }, { "fineVariation", &Fur::fineVariation },
+		{ "rootDarkness", &Fur::rootDarkness }, { "colorJitter", &Fur::colorJitter }, { "wrap", &Fur::wrap },
+		{ "shadeStrength", &Fur::shadeStrength }, { "shadeThreshold", &Fur::shadeThreshold }, { "shadeSoftness", &Fur::shadeSoftness },
+		{ "shadeJitter", &Fur::shadeJitter }, { "envAmount", &Fur::envAmount }, { "rimStrength", &Fur::rimStrength },
+		{ "rimPower", &Fur::rimPower }, { "backStrength", &Fur::backStrength }, { "backPower", &Fur::backPower },
+		{ "stiffness", &Fur::stiffness }, { "damping", &Fur::damping },
+	};
+	constexpr FurMember<Vector3> FurVectorMembers[] = {
+		{ "rootColor", &Fur::rootColor }, { "tipColor", &Fur::tipColor }, { "shadeColor", &Fur::shadeColor },
+		{ "gravity", &Fur::gravity }, { "comb", &Fur::comb },
+	};
+	constexpr FurMember<int> FurIntMembers[] = { { "shellCount", &Fur::shellCount } };
+	constexpr FurMember<bool> FurBoolMembers[] = { { "multiplyBaseColorTexture", &Fur::multiplyBaseColorTexture } };
+
+	std::optional<float> ReadFiniteFloat(const rapidjson::Value& value)
+	{
+		if (!value.IsNumber()) { return std::nullopt; }
+
+		const double number = value.GetDouble();
+		if (!std::isfinite(number) || std::abs(number) > static_cast<double>(FLT_MAX)) { return std::nullopt; }
+		return static_cast<float>(number);
+	}
+
+	std::optional<Vector3> ReadFiniteVector3(const rapidjson::Value& value)
+	{
+		if (!value.IsArray() || value.Size() != 3) { return std::nullopt; }
+
+		const std::optional<float> x = ReadFiniteFloat(value[0]);
+		const std::optional<float> y = ReadFiniteFloat(value[1]);
+		const std::optional<float> z = ReadFiniteFloat(value[2]);
+		if (!x.has_value() || !y.has_value() || !z.has_value()) { return std::nullopt; }
+		return Vector3{ *x, *y, *z };
+	}
+
+	std::optional<int> ReadInt(const rapidjson::Value& value)
+	{
+		if (!value.IsInt()) { return std::nullopt; }
+		return value.GetInt();
+	}
+
+	std::optional<bool> ReadBool(const rapidjson::Value& value)
+	{
+		if (!value.IsBool()) { return std::nullopt; }
+		return value.GetBool();
+	}
+
+	/** name이 members에 있으면 읽어 fur에 넣고 true를, 없으면 false를 반환한다. 읽기에 실패하면 outValid를 false로 둔다. */
+	template <typename Value, typename Reader>
+	bool ReadFurMember(std::span<const FurMember<Value>> members, std::string_view name, const rapidjson::Value& value, Reader reader, Fur& fur, bool& outValid)
+	{
+		const auto found = std::ranges::find_if(members, [name](const FurMember<Value>& member) { return name == member.name; });
+		if (found == members.end()) { return false; }
+
+		const std::optional<Value> read = reader(value);
+		outValid = read.has_value();
+		if (outValid) { fur.*(found->member) = *read; }
+		return true;
+	}
+
+	/** "fur" 객체를 읽는다. 빠진 항목은 기본값이고, 모르는 항목, 반복, 타입이나 범위가 틀린 값이면 로그를 남기고 nullopt를 반환한다. */
+	std::optional<Fur> ReadFurObject(const rapidjson::Value& value, std::string_view pathText)
+	{
+		if (!value.IsObject())
+		{
+			LogFailure(pathText, "'fur' must be an object");
+			return std::nullopt;
+		}
+
+		Fur fur;
+		std::vector<std::string_view> readNames;
+		for (const auto& member : value.GetObject())
+		{
+			const std::string_view name(member.name.GetString(), member.name.GetStringLength());
+			if (std::ranges::find(readNames, name) != readNames.end())
+			{
+				LogFailure(pathText, std::format("'fur.{}' appears more than once", name));
+				return std::nullopt;
+			}
+			readNames.push_back(name);
+
+			bool valid = false;
+			bool known = ReadFurMember<float>(FurFloatMembers, name, member.value, ReadFiniteFloat, fur, valid)
+				|| ReadFurMember<Vector3>(FurVectorMembers, name, member.value, ReadFiniteVector3, fur, valid)
+				|| ReadFurMember<int>(FurIntMembers, name, member.value, ReadInt, fur, valid)
+				|| ReadFurMember<bool>(FurBoolMembers, name, member.value, ReadBool, fur, valid);
+			if (!known && name == "lightingStyle")
+			{
+				known = true;
+				const std::string_view text = member.value.IsString() ? std::string_view(member.value.GetString(), member.value.GetStringLength()) : std::string_view();
+				valid = text == "Lit" || text == "Toon";
+				if (valid) { fur.lightingStyle = text == "Toon" ? FurLightingStyle::Toon : FurLightingStyle::Lit; }
+			}
+
+			if (!known)
+			{
+				LogFailure(pathText, std::format("unknown member 'fur.{}'", name));
+				return std::nullopt;
+			}
+			if (!valid)
+			{
+				LogFailure(pathText, std::format("'fur.{}' has an invalid value", name));
+				return std::nullopt;
+			}
+		}
+
+		if (const std::optional<std::string_view> invalidField = FindInvalidFurMaterialField(fur))
+		{
+			LogFailure(pathText, std::format("'fur.{}' is out of range", *invalidField));
+			return std::nullopt;
+		}
+		return fur;
+	}
+
+	rapidjson::Value MakeVector3Json(const Vector3& value, rapidjson::Document::AllocatorType& allocator)
+	{
+		rapidjson::Value array(rapidjson::kArrayType);
+		array.PushBack(ToJsonNumber(value.x), allocator).PushBack(ToJsonNumber(value.y), allocator).PushBack(ToJsonNumber(value.z), allocator);
+		return array;
+	}
+
+	rapidjson::Value MakeFurJson(const Fur& fur, rapidjson::Document::AllocatorType& allocator)
+	{
+		rapidjson::Value object(rapidjson::kObjectType);
+		for (const FurMember<int>& member : FurIntMembers) { object.AddMember(rapidjson::StringRef(member.name), fur.*(member.member), allocator); }
+		for (const FurMember<float>& member : FurFloatMembers) { object.AddMember(rapidjson::StringRef(member.name), ToJsonNumber(fur.*(member.member)), allocator); }
+		for (const FurMember<Vector3>& member : FurVectorMembers) { object.AddMember(rapidjson::StringRef(member.name), MakeVector3Json(fur.*(member.member), allocator), allocator); }
+		for (const FurMember<bool>& member : FurBoolMembers) { object.AddMember(rapidjson::StringRef(member.name), fur.*(member.member), allocator); }
+		object.AddMember("lightingStyle", rapidjson::StringRef(fur.lightingStyle == FurLightingStyle::Toon ? "Toon" : "Lit"), allocator);
+		return object;
+	}
+}
+
+std::optional<std::string_view> FindValueUnusedByShadingModel(const MaterialFileDefinition& definition)
+{
+	const MaterialShadingModel model = definition.shadingModel.value_or(MaterialShadingModel::DefaultLit);
+	std::optional<std::string_view> unused;
+	ForEachShadingModelValue(definition, [model, &unused](std::string_view name, MaterialShadingModel usedBy, const auto& value)
+	{
+		if (!unused.has_value() && usedBy != model && value.has_value()) { unused = name; }
+	});
+	return unused;
+}
+
+void RemoveValuesUnusedByShadingModel(MaterialFileDefinition& definition)
+{
+	const MaterialShadingModel model = definition.shadingModel.value_or(MaterialShadingModel::DefaultLit);
+	ForEachShadingModelValue(definition, [model](std::string_view, MaterialShadingModel usedBy, auto& value)
+	{
+		if (usedBy != model) { value.reset(); }
+	});
 }
 
 bool ReadMaterialFileDefinition(const std::filesystem::path& absolutePath, MaterialFileDefinition& outDefinition)
@@ -131,6 +328,20 @@ bool ReadMaterialFileDefinition(const std::filesystem::path& absolutePath, Mater
 		else if (name == "baseColorAlpha") { assigned = Assign(definition.baseColorAlpha, ReadUnitFloat(value)); }
 		else if (name == "roughness") { assigned = Assign(definition.roughness, ReadUnitFloat(value)); }
 		else if (name == "metallic") { assigned = Assign(definition.metallic, ReadUnitFloat(value)); }
+		else if (name == "shadingModel") { assigned = Assign(definition.shadingModel, ReadShadingModel(value)); }
+		else if (name == "furMaskTexture") { assigned = Assign(definition.furMaskTexturePath, ReadRelativePath(value)); }
+		else if (name == "fur")
+		{
+			// 털 값의 실패 이유는 ReadFurObject가 먼저 남긴다.
+			if (definition.fur.has_value())
+			{
+				LogFailure(pathText, "'fur' appears more than once");
+				return false;
+			}
+			definition.fur = ReadFurObject(value, pathText);
+			if (!definition.fur.has_value()) { return false; }
+			assigned = true;
+		}
 		else
 		{
 			LogFailure(pathText, std::format("unknown member '{}'", name));
@@ -142,6 +353,12 @@ bool ReadMaterialFileDefinition(const std::filesystem::path& absolutePath, Mater
 			LogFailure(pathText, std::format("'{}' has an invalid value or appears more than once", name));
 			return false;
 		}
+	}
+
+	if (const std::optional<std::string_view> unused = FindValueUnusedByShadingModel(definition))
+	{
+		LogFailure(pathText, std::format("'{}' is not used by the shading model", *unused));
+		return false;
 	}
 
 	outDefinition = std::move(definition);
@@ -185,6 +402,13 @@ bool WriteMaterialFileDefinition(const std::filesystem::path& absolutePath, cons
 	addFloat("baseColorAlpha", definition.baseColorAlpha);
 	addFloat("roughness", definition.roughness);
 	addFloat("metallic", definition.metallic);
+	if (definition.shadingModel.has_value())
+	{
+		const char* modelText = *definition.shadingModel == MaterialShadingModel::Fur ? "Fur" : "DefaultLit";
+		document.AddMember("shadingModel", rapidjson::StringRef(modelText), allocator);
+	}
+	addString("furMaskTexture", definition.furMaskTexturePath);
+	if (definition.fur.has_value()) { document.AddMember("fur", MakeFurJson(*definition.fur, allocator), allocator); }
 
 	// 실패 이유는 WriteJsonFile이 남긴다.
 	return WriteJsonFile(absolutePath, document, PathToText(absolutePath));

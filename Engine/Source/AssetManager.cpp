@@ -154,7 +154,8 @@ namespace
 		const bool texturesLoaded = replaceTexture(definition.baseColorTexturePath, TextureFormat::RGBA8SRGB, parameters.baseColorTexture)
 			&& replaceTexture(definition.normalTexturePath, TextureFormat::RGBA8UNorm, parameters.normalTexture)
 			&& replaceTexture(definition.ormTexturePath, TextureFormat::RGBA8UNorm, parameters.ormTexture)
-			&& replaceTexture(definition.emissiveTexturePath, TextureFormat::RGBA8SRGB, parameters.emissiveTexture);
+			&& replaceTexture(definition.emissiveTexturePath, TextureFormat::RGBA8SRGB, parameters.emissiveTexture)
+			&& replaceTexture(definition.furMaskTexturePath, TextureFormat::RGBA8UNorm, parameters.furMaskTexture);
 		if (!texturesLoaded)
 		{
 			Log::Write(LogLevel::Error, "AssetManager", "Failed to load texture for material file: " + std::string(relativePath));
@@ -166,6 +167,9 @@ namespace
 		if (definition.baseColorAlpha.has_value()) { parameters.baseColorAlpha = *definition.baseColorAlpha; }
 		if (definition.roughness.has_value()) { parameters.roughness = *definition.roughness; }
 		if (definition.metallic.has_value()) { parameters.metallic = *definition.metallic; }
+		// 모델이 쓰지 않는 값은 ReadMaterialFileDefinition이 이미 거부했다.
+		if (definition.shadingModel.has_value()) { parameters.shadingModel = *definition.shadingModel; }
+		if (definition.fur.has_value()) { parameters.fur = *definition.fur; }
 
 		if (definition.pixelShaderPath.has_value())
 		{

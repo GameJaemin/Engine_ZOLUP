@@ -161,6 +161,7 @@
     <ClCompile Include="Engine\Source\WorldContext.cpp" />
     <ClCompile Include="Engine\Source\Viewport.cpp" />
     <ClCompile Include="Engine\Source\Renderer\RenderScene.cpp" />
+    <ClCompile Include="Engine\Source\Renderer\FurMaterialFields.cpp" />
     <ClCompile Include="Engine\Source\Renderer\HakkoResources.cpp" />
     <ClCompile Include="Engine\Source\Renderer\PostProcessPasses.cpp" />
     <ClCompile Include="Engine\Source\Renderer\TextureRenderTarget2D.cpp" />
@@ -341,6 +342,7 @@
     <ClInclude Include="Engine\Source\Renderer\SceneRenderRequest.h" />
     <ClInclude Include="Engine\Source\Renderer\TextureRenderTarget2D.h" />
     <ClInclude Include="Engine\Source\Renderer\ViewportRect.h" />
+    <ClInclude Include="Engine\Source\Renderer\FurMaterialFields.h" />
     <ClInclude Include="Engine\Source\Renderer\HakkoResources.h" />
     <ClInclude Include="Engine\Source\Renderer\PostProcessPasses.h" />
     <ClInclude Include="Engine\Source\Renderer\WidgetRenderer.h" />
