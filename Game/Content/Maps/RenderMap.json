@@ -791,91 +791,111 @@
           "target": "caeb876a-9959-f89b-466c-3ebf9a7a735c",
           "targetName": "Gallery | Museum framed artwork 01.001_Part1",
           "component": "StaticMeshComponent",
-          "field": "material",
-          "value": {
-            "path": "Game/Content/BabyDoll/LV01_Gallery_Paintings/MI_Gallery_Bear_Mona_Lisa.material.json"
-          }
+          "field": "materials",
+          "value": [
+            {
+              "path": "Game/Content/BabyDoll/LV01_Gallery_Paintings/MI_Gallery_Bear_Mona_Lisa.material.json"
+            }
+          ]
         },
         {
           "target": "6080d00a-d452-8a2e-d589-01ca3b76ef43",
           "targetName": "Gallery | Museum framed artwork 02.001_Part1",
           "component": "StaticMeshComponent",
-          "field": "material",
-          "value": {
-            "path": "Game/Content/BabyDoll/LV01_Gallery_Paintings/MI_Gallery_Bear_Pearl_Earring.material.json"
-          }
+          "field": "materials",
+          "value": [
+            {
+              "path": "Game/Content/BabyDoll/LV01_Gallery_Paintings/MI_Gallery_Bear_Pearl_Earring.material.json"
+            }
+          ]
         },
         {
           "target": "e993fb49-923f-2ea3-c2d1-1e9074d64aef",
           "targetName": "Gallery | Museum framed artwork 03.001_Part1",
           "component": "StaticMeshComponent",
-          "field": "material",
-          "value": {
-            "path": "Game/Content/BabyDoll/LV01_Gallery_Paintings/MI_Gallery_Bear_The_Scream.material.json"
-          }
+          "field": "materials",
+          "value": [
+            {
+              "path": "Game/Content/BabyDoll/LV01_Gallery_Paintings/MI_Gallery_Bear_The_Scream.material.json"
+            }
+          ]
         },
         {
           "target": "42c09eb9-1657-0c4e-a440-38475912b4e7",
           "targetName": "Gallery | Museum framed artwork 04.001_Part1",
           "component": "StaticMeshComponent",
-          "field": "material",
-          "value": {
-            "path": "Game/Content/BabyDoll/LV01_Gallery_Paintings/MI_Gallery_Bear_Pearl_Earring.material.json"
-          }
+          "field": "materials",
+          "value": [
+            {
+              "path": "Game/Content/BabyDoll/LV01_Gallery_Paintings/MI_Gallery_Bear_Pearl_Earring.material.json"
+            }
+          ]
         },
         {
           "target": "dbb134d8-611b-7842-a38f-79703934f578",
           "targetName": "Gallery | Museum framed artwork 05.001_Part1",
           "component": "StaticMeshComponent",
-          "field": "material",
-          "value": {
-            "path": "Game/Content/BabyDoll/LV01_Gallery_Paintings/MI_Gallery_Bear_Mona_Lisa.material.json"
-          }
+          "field": "materials",
+          "value": [
+            {
+              "path": "Game/Content/BabyDoll/LV01_Gallery_Paintings/MI_Gallery_Bear_Mona_Lisa.material.json"
+            }
+          ]
         },
         {
           "target": "63af2995-69f6-e53a-b682-442efa4d2682",
           "targetName": "Gallery | Museum framed artwork 06.001_Part1",
           "component": "StaticMeshComponent",
-          "field": "material",
-          "value": {
-            "path": "Game/Content/BabyDoll/LV01_Gallery_Paintings/MI_Gallery_Bear_The_Scream.material.json"
-          }
+          "field": "materials",
+          "value": [
+            {
+              "path": "Game/Content/BabyDoll/LV01_Gallery_Paintings/MI_Gallery_Bear_The_Scream.material.json"
+            }
+          ]
         },
         {
           "target": "7b87edf3-a362-0532-03dc-fc39ed7ab569",
           "targetName": "Gallery | Museum framed artwork 07.001_Part1",
           "component": "StaticMeshComponent",
-          "field": "material",
-          "value": {
-            "path": "Game/Content/BabyDoll/LV01_Gallery_Paintings/MI_Gallery_Bear_Pearl_Earring.material.json"
-          }
+          "field": "materials",
+          "value": [
+            {
+              "path": "Game/Content/BabyDoll/LV01_Gallery_Paintings/MI_Gallery_Bear_Pearl_Earring.material.json"
+            }
+          ]
         },
         {
           "target": "d51afac2-4812-0538-c85f-1fbf6bfad722",
           "targetName": "Gallery | Museum framed artwork 08.001_Part1",
           "component": "StaticMeshComponent",
-          "field": "material",
-          "value": {
-            "path": "Game/Content/BabyDoll/LV01_Gallery_Paintings/MI_Gallery_Bear_Mona_Lisa.material.json"
-          }
+          "field": "materials",
+          "value": [
+            {
+              "path": "Game/Content/BabyDoll/LV01_Gallery_Paintings/MI_Gallery_Bear_Mona_Lisa.material.json"
+            }
+          ]
         },
         {
           "target": "d7a208d7-41d2-9740-ca47-99daaa27e22b",
           "targetName": "Gallery | Museum framed artwork 09.001_Part1",
           "component": "StaticMeshComponent",
-          "field": "material",
-          "value": {
-            "path": "Game/Content/BabyDoll/LV01_Gallery_Paintings/MI_Gallery_Bear_The_Scream.material.json"
-          }
+          "field": "materials",
+          "value": [
+            {
+              "path": "Game/Content/BabyDoll/LV01_Gallery_Paintings/MI_Gallery_Bear_The_Scream.material.json"
+            }
+          ]
         },
         {
           "target": "d7076267-4c85-25b3-dbb6-428c8a3c9884",
           "targetName": "Gallery | Museum framed artwork 10.001_Part1",
           "component": "StaticMeshComponent",
-          "field": "material",
-          "value": {
-            "path": "Game/Content/BabyDoll/LV01_Gallery_Paintings/MI_Gallery_Bear_Pearl_Earring.material.json"
-          }
+          "field": "materials",
+          "value": [
+            {
+              "path": "Game/Content/BabyDoll/LV01_Gallery_Paintings/MI_Gallery_Bear_Pearl_Earring.material.json"
+            }
+          ]
         }
       ]
     },

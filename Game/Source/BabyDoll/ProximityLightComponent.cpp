@@ -9,6 +9,7 @@
 #include "Renderer/Material.h"
 #include "World.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace
@@ -17,6 +18,13 @@ namespace
 	constexpr float RoomBelow = 60.0f;
 	constexpr float RoomStorey = 600.0f;
 	constexpr const char* DefaultOffMaterial = "Game/Content/BabyDoll/Materials/LampOff.material.json";
+
+	/** 램프 메시 전체가 함께 켜지고 꺼지도록 모든 재질 슬롯에 같은 재질을 넣는다. 메시가 없어도 슬롯 0은 넣는다. */
+	void SetAllMaterialSlots(StaticMeshComponent& mesh, const std::shared_ptr<const Material>& material)
+	{
+		const std::size_t slotCount = std::max<std::size_t>(mesh.GetMaterialSlotCount(), 1);
+		for (std::size_t slotIndex = 0; slotIndex < slotCount; ++slotIndex) { mesh.SetMaterial(slotIndex, material); }
+	}
 }
 
 int FindProximityLightRoom(const std::vector<ProximityLightRoom>& rooms, const Vector3& p)
@@ -122,7 +130,7 @@ int ProximityLightComponent::BindArtVisual()
 		if (const StaticMeshComponent* mesh = object->GetComponent<StaticMeshComponent>())
 		{
 			visualMeshes.push_back(object->GetObjectID());
-			artOnMaterials.push_back(mesh->GetMaterial());
+			artOnMaterials.push_back(mesh->GetMaterials());
 		}
 	}
 	artVisual = !visualMeshes.empty();
@@ -148,7 +156,9 @@ void ProximityLightComponent::ApplyOutput()
 			if (!object || object->IsPendingDestroy()) { continue; }
 			if (StaticMeshComponent* mesh = object->GetComponent<StaticMeshComponent>())
 			{
-				mesh->SetMaterial(level == 2 ? artOnMaterials[index] : offMaterial);
+				// 켜짐은 원래 덮어쓴 재질 목록으로 되돌리고, 꺼짐은 아트 메시의 모든 슬롯을 끈 재질로 바꾼다.
+				if (level == 2) { mesh->SetMaterials(artOnMaterials[index]); }
+				else { SetAllMaterialSlots(*mesh, offMaterial); }
 			}
 		}
 		appliedVisualLevel = level;
@@ -160,7 +170,7 @@ void ProximityLightComponent::ApplyOutput()
 	{
 		GameObject* object = world.FindGameObject(id);
 		if (!object || object->IsPendingDestroy()) { continue; }
-		if (StaticMeshComponent* mesh = object->GetComponent<StaticMeshComponent>()) { mesh->SetMaterial(visualMaterials[level]); }
+		if (StaticMeshComponent* mesh = object->GetComponent<StaticMeshComponent>()) { SetAllMaterialSlots(*mesh, visualMaterials[level]); }
 	}
 	appliedVisualLevel = level;
 }

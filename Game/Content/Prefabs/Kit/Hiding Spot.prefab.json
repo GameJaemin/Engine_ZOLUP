@@ -134,9 +134,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/L1_lv4qmw2wxfogo.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -189,9 +191,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Entry_1.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/HidingAuthoring/Entry.material.json"
-						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/HidingAuthoring/Entry.material.json"
+							}
+						],
 						"kind": 0
 					}
 				}]
@@ -211,9 +215,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/HidingAuthoring/Hide.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/HidingAuthoring/Hide.material.json"
-						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/HidingAuthoring/Hide.material.json"
+							}
+						],
 						"kind": 1
 					}
 				}]
@@ -233,9 +239,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/HidingAuthoring/Directions/Exit_1.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/HidingAuthoring/Clear.material.json"
-						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/HidingAuthoring/Clear.material.json"
+							}
+						],
 						"kind": 2
 					}
 				}]

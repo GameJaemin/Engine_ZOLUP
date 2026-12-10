@@ -850,7 +850,7 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 		if (auto* mesh = part->GetComponent<StaticMeshComponent>())
 		{
 			mesh->SetStaticMesh(ringModel->meshes.front());
-			if (!mesh->SetMaterial(ringInstance)) { return false; }
+			if (!mesh->SetMaterial(0, ringInstance)) { return false; }
 		}
 		const auto& children = part->GetChildren();
 		ringParts.insert(ringParts.end(), children.begin(), children.end());

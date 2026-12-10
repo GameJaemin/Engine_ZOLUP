@@ -68,7 +68,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -87,7 +87,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -106,7 +106,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -125,7 +125,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}]

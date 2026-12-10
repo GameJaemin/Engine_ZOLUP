@@ -64,8 +64,9 @@ struct GLTFModel
 	// meshes와 같은 순서인 하위 이름이다(Paths::MakeSubAssetNames). 받는 쪽이 메시 경로를 만들 때 쓴다.
 	std::vector<std::string> meshSubAssetNames;
 	std::vector<GLTFModelMaterial> materials;
-	// meshes와 같은 순서이며, 각 메시 첫 프리미티브의 materials 번호다. 없으면 glTF 기본 재질을 쓴다는 뜻이다.
-	std::vector<std::optional<std::size_t>> meshMaterials;
+	// meshes와 같은 순서다. 원소마다 그 메시의 재질 슬롯 순서인 materials 번호이며, 개수는 그 메시의 슬롯 수다.
+	// 비어 있는 값은 glTF 기본 재질을 쓴다는 뜻이다.
+	std::vector<std::vector<std::optional<std::size_t>>> meshMaterials;
 	std::vector<GLTFSceneNode> sceneNodes;
 	// glTF animations 번호 순서다. 각 클립의 node 번호는 sceneNodes 번호와 같다.
 	std::vector<AnimationClip> animations;

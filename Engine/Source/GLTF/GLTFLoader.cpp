@@ -19,6 +19,7 @@
 #include <cstdint>
 #include <cstring>
 #include <format>
+#include <limits>
 #include <optional>
 #include <span>
 #include <string>
@@ -1492,18 +1493,14 @@ namespace
 	}
 
 	/**
-	 * LoadDocument로 채운 원본 문서의 meshIndex번 메시의 첫 프리미티브를 엔진 좌표계(왼손, cm)의 정점과 인덱스로 바꿔 채운다.
-	 * JOINTS_0과 WEIGHTS_0이 있으면 정점별 스킨 가중치도 채운다. 이름과 경로는 유지하며, 실패하면 출력값을 유지하고 false를 반환한다.
+	 * 프리미티브 하나를 엔진 좌표계(왼손, cm)의 정점과 인덱스로 바꿔 채운다. 인덱스는 이 프리미티브의 정점 기준 번호다.
+	 * JOINTS_0과 WEIGHTS_0이 있으면 정점별 스킨 가중치도 채운다. 실패하면 출력값을 유지하고 false를 반환한다.
 	 */
-	bool ConvertStaticMesh(const GLTFDocument& gltfDocument, std::size_t meshIndex, StaticMesh& outMeshData)
+	bool ConvertMeshPrimitive(const GLTFDocument& gltfDocument, std::size_t meshIndex, const GLTFMeshPrimitive& primitive, std::vector<MeshVertex>& outVertices, std::vector<std::uint32_t>& outIndices, std::vector<SkinWeights>& outSkinWeights)
 	{
 		// ----------
-		// 프리미티브 선택 및 정점 속성과 인덱스 읽기
+		// 정점 속성과 인덱스 읽기
 		// ----------
-		// 메시 번호가 범위를 벗어나면 없는 메시를 읽게 되므로 확인한다. 메시의 첫 프리미티브만 읽으며, 메시가 있으면 프리미티브도 하나 이상이다.
-		if (meshIndex >= gltfDocument.meshes.size()) { return false; }
-		const GLTFMeshPrimitive& primitive = gltfDocument.meshes[meshIndex].primitives[0];
-
 		// 삼각형 목록(4, 인덱스 3개마다 삼각형 하나)만 지원한다.
 		if (primitive.mode != 4) { return false; }
 
@@ -1592,9 +1589,75 @@ namespace
 		const bool hasTexcoords = texcoordAttribute != primitive.attributes.end();
 		if (!GenerateTangents(vertices, indices, hasTexcoords)) { return false; }
 
+		outVertices = std::move(vertices);
+		outIndices = std::move(indices);
+		outSkinWeights = std::move(skinWeights);
+
+		return true;
+	}
+
+	/**
+	 * LoadDocument로 채운 원본 문서의 meshIndex번 메시를 엔진 좌표계(왼손, cm)의 정점, 인덱스와 섹션으로 바꿔 채운다.
+	 * 프리미티브 하나가 섹션 하나이며, 같은 glTF 재질을 쓰는 섹션은 같은 슬롯을 쓴다.
+	 * outSlotMaterials는 슬롯 순서인 glTF 재질 번호이고, 비어 있는 값은 glTF 기본 재질이다. 재질은 만들지 않는다.
+	 * 이름과 경로는 유지하며, 실패하면 출력값을 유지하고 false를 반환한다.
+	 */
+	bool ConvertStaticMesh(const GLTFDocument& gltfDocument, std::size_t meshIndex, StaticMesh& outMeshData, std::vector<std::optional<std::size_t>>& outSlotMaterials)
+	{
+		// 메시 번호가 범위를 벗어나면 없는 메시를 읽게 되므로 확인한다. 메시가 있으면 프리미티브도 하나 이상이다.
+		if (meshIndex >= gltfDocument.meshes.size()) { return false; }
+		const std::vector<GLTFMeshPrimitive>& primitives = gltfDocument.meshes[meshIndex].primitives;
+
+		std::vector<MeshVertex> vertices;
+		std::vector<std::uint32_t> indices;
+		std::vector<SkinWeights> skinWeights;
+		std::vector<StaticMeshSection> sections;
+		std::vector<std::optional<std::size_t>> slotMaterials;
+		for (std::size_t primitiveIndex = 0; primitiveIndex < primitives.size(); ++primitiveIndex)
+		{
+			const GLTFMeshPrimitive& primitive = primitives[primitiveIndex];
+
+			std::vector<MeshVertex> primitiveVertices;
+			std::vector<std::uint32_t> primitiveIndices;
+			std::vector<SkinWeights> primitiveSkinWeights;
+			if (!ConvertMeshPrimitive(gltfDocument, meshIndex, primitive, primitiveVertices, primitiveIndices, primitiveSkinWeights)) { return false; }
+
+			// 가중치가 없는 정점은 스킨 셰이더에서 뼈를 따라가지 못하므로, 한 메시의 프리미티브는 모두 스킨이 있거나 모두 없어야 한다.
+			if (primitiveIndex != 0 && primitiveSkinWeights.empty() != skinWeights.empty())
+			{
+				Log::Write(LogLevel::Error, "GLTFLoader", std::format("Mesh {}: primitives must all have skin weights or all have none", meshIndex));
+				return false;
+			}
+
+			// 재질 번호는 파일에 적힌 값이라 범위를 확인한다.
+			const std::optional<std::size_t>& materialIndex = primitive.material;
+			if (materialIndex.has_value() && materialIndex.value() >= gltfDocument.materials.size()) { return false; }
+
+			// 같은 재질이 이미 슬롯에 있으면 그 슬롯을 쓰고, 없으면 새 슬롯을 만든다.
+			const auto foundSlot = std::find(slotMaterials.begin(), slotMaterials.end(), materialIndex);
+			const std::size_t slotIndex = static_cast<std::size_t>(foundSlot - slotMaterials.begin());
+			if (foundSlot == slotMaterials.end()) { slotMaterials.push_back(materialIndex); }
+
+			// 정점을 이어 붙이므로 인덱스에 앞 프리미티브들의 정점 수를 더해 메시 전체 기준 번호로 바꾼다.
+			const std::size_t baseVertex = vertices.size();
+			if (baseVertex + primitiveVertices.size() > std::numeric_limits<std::uint32_t>::max()) { return false; }
+
+			StaticMeshSection section;
+			section.firstIndex = static_cast<std::uint32_t>(indices.size());
+			section.indexCount = static_cast<std::uint32_t>(primitiveIndices.size());
+			section.materialIndex = static_cast<std::uint32_t>(slotIndex);
+			sections.push_back(section);
+
+			for (const std::uint32_t index : primitiveIndices) { indices.push_back(index + static_cast<std::uint32_t>(baseVertex)); }
+			vertices.insert(vertices.end(), primitiveVertices.begin(), primitiveVertices.end());
+			skinWeights.insert(skinWeights.end(), primitiveSkinWeights.begin(), primitiveSkinWeights.end());
+		}
+
 		outMeshData.vertices = std::move(vertices);
 		outMeshData.indices = std::move(indices);
 		outMeshData.skinWeights = std::move(skinWeights);
+		outMeshData.sections = std::move(sections);
+		outSlotMaterials = std::move(slotMaterials);
 
 		return true;
 	}
@@ -1672,12 +1735,9 @@ bool GLTFLoader::LoadModel(const std::filesystem::path& path, GLTFModel& outMode
 		}
 
 		model.meshes.emplace_back(std::move(name), std::string());
-		if (!ConvertStaticMesh(gltfDocument, i, model.meshes.back())) { return false; }
-
-		// 첫 프리미티브의 재질 번호를 메시의 재질로 쓴다. 번호는 파일에 적힌 값이라 범위를 확인한다.
-		const std::optional<std::size_t>& materialIndex = gltfDocument.meshes[i].primitives[0].material;
-		if (materialIndex.has_value() && materialIndex.value() >= gltfDocument.materials.size()) { return false; }
-		model.meshMaterials.push_back(materialIndex);
+		std::vector<std::optional<std::size_t>> slotMaterials;
+		if (!ConvertStaticMesh(gltfDocument, i, model.meshes.back(), slotMaterials)) { return false; }
+		model.meshMaterials.push_back(std::move(slotMaterials));
 	}
 
 	// ----------

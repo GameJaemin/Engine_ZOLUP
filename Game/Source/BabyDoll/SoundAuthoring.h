@@ -155,7 +155,7 @@ void ShowRing(GameObject &object, float radius, const char *materialPath) {
   ring->SetStaticMesh(RingMesh(local));
   ring->shownRadius = radius;
   if (const auto material = AssetManager::Get().LoadMaterial(materialPath))
-    ring->SetMaterial(material);
+    ring->SetMaterial(0, material);
 }
 
 // Removes every ring. Call before anything can capture or save a World.

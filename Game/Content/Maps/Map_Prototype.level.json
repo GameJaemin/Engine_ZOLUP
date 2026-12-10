@@ -16,9 +16,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -144,9 +146,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -165,9 +169,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -293,9 +299,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -314,9 +322,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -442,9 +452,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -463,9 +475,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -591,9 +605,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -612,9 +628,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -740,9 +758,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -761,9 +781,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -889,9 +911,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -1284,9 +1308,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/Geometry/SoundRingSurface.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/Materials/SoundRing.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/Materials/SoundRing.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -1322,9 +1348,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -1343,9 +1371,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -1364,9 +1394,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -1385,9 +1417,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -1406,9 +1440,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -1427,9 +1463,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -1448,9 +1486,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
+							}
+						]
 					}
 				}]
 		}, {
@@ -2192,10 +2232,12 @@
 					"target": "39551e17-8259-443f-96c9-acf0137628f6",
 					"targetName": "은신 지정 탈출 위치",
 					"component": "PrototypeHidingAnchorComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Alternative.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/HidingAuthoring/Alternative.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "d2dd4dfb-b995-4cd7-b9cc-184605484da5",
@@ -2318,10 +2360,12 @@
 					"target": "39551e17-8259-443f-96c9-acf0137628f6",
 					"targetName": "은신 지정 탈출 위치",
 					"component": "PrototypeHidingAnchorComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Alternative.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/HidingAuthoring/Alternative.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "df8081df-531b-4e3a-872a-d6d9f52846fa",
@@ -2444,10 +2488,12 @@
 					"target": "39551e17-8259-443f-96c9-acf0137628f6",
 					"targetName": "은신 지정 탈출 위치",
 					"component": "PrototypeHidingAnchorComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Alternative.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/HidingAuthoring/Alternative.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "da45c21a-f42e-4c8b-b5a2-7e122aa6f5c0",
@@ -2778,18 +2824,22 @@
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
 					"component": "PrototypeHidingAnchorComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Blocked.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/HidingAuthoring/Blocked.material.json"
+						}
+					]
 				}, {
 					"target": "39551e17-8259-443f-96c9-acf0137628f6",
 					"targetName": "은신 지정 탈출 위치",
 					"component": "PrototypeHidingAnchorComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Blocked.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/HidingAuthoring/Blocked.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "d2dfb89c-af57-42b7-acb4-bba05b283487",
@@ -2860,10 +2910,12 @@
 					"target": "7107e57a-a622-4ebb-80ac-b3b2825eb8c1",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "9f38a0dc-5972-4ffc-97f6-547d0dc870f9",
@@ -2946,10 +2998,12 @@
 					"target": "7107e57a-a622-4ebb-80ac-b3b2825eb8c1",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "5f57d6f1-2a96-4758-a487-747b76c66af8",
@@ -3026,10 +3080,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Control.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Control.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "d92637df-dd6e-4176-8fbb-9fe67c81f014",
@@ -3096,10 +3152,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Upper.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Upper.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "d4f349a8-5cfb-44bf-947e-542514dbe24e",
@@ -3166,10 +3224,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Upper.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Upper.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "1238740b-d6f7-44f9-aba3-d76b3aff58c1",
@@ -3236,10 +3296,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Upper.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Upper.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "9623eeb1-0073-4abc-bea5-42a13a4003fa",
@@ -3306,10 +3368,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Upper.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Upper.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "76dd2d0d-d37d-44d7-88dd-caa6408def4a",
@@ -3388,10 +3452,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Security.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Security.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "c77df53e-0430-4a43-b1d9-a9cf5b2c3cb8",
@@ -3458,10 +3524,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Power.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Power.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "6159a3f8-b948-49ab-a21e-985819ada634",
@@ -3544,10 +3612,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Upper.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Upper.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "ace649b5-be5a-4d5a-b321-113988c02ca2",
@@ -3614,10 +3684,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Upper.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Upper.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "5b242bc3-3f34-437b-958d-b0ffeb599db5",
@@ -3718,10 +3790,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Display.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Display.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "4919903a-b843-4976-b8ff-2ff27ceea520",
@@ -3788,10 +3862,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Hall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Hall.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "a8d39612-fcb2-4506-a4bc-f15a5f34d643",
@@ -3880,10 +3956,12 @@
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
@@ -3970,10 +4048,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "4b1156b6-985b-417c-8fc2-1c833390787a",
@@ -4026,10 +4106,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "eb244a8b-59e7-458e-90af-334acf719cd5",
@@ -4082,10 +4164,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "ff308a6a-0b99-4822-925e-01b4b88f0a2e",
@@ -4138,10 +4222,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "7556d0ef-2beb-478c-845b-3cbc48eb7d94",
@@ -4194,10 +4280,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "43328af9-4188-4e47-a436-182527c65a5c",
@@ -4264,10 +4352,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Dolls.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Dolls.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "1bda9ce3-bf91-4433-a372-28e556415bc3",
@@ -4314,10 +4404,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "89910e6d-4990-40eb-8a38-39802a082e7a",
@@ -4364,10 +4456,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "3bc81259-362d-46a7-9ef4-49264bd2aa20",
@@ -4414,10 +4508,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "020d4fca-a0ad-4283-abdf-835f987b8047",
@@ -4628,10 +4724,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "407246e4-4e55-423f-ad6f-071454210114",
@@ -4678,10 +4776,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "7ed1b986-7306-4649-9e01-2fc672bc0c37",
@@ -4728,10 +4828,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "b20178ca-124d-4434-8b50-a62cb8c325da",
@@ -4784,10 +4886,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "d9f5e84b-16ab-4d33-929e-769804b9839d",
@@ -4840,10 +4944,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "f4d4b020-e45c-4a5a-af24-f75dbca3b6ae",
@@ -4890,10 +4996,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "0b57a50e-a870-4ca5-9f8c-9adc405c91c0",
@@ -4940,10 +5048,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "5f529013-b3a1-4572-9086-866fd9a113db",
@@ -5172,10 +5282,12 @@
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "75003fd6-c73b-4fe6-9f9d-9193d4585234",
@@ -5240,10 +5352,12 @@
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "d773ce32-2dd1-415a-870e-26a2cf1eb91c",
@@ -5308,10 +5422,12 @@
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "37ee51ed-3363-4055-8fe2-ee6367c183b8",
@@ -5376,10 +5492,12 @@
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "d058b473-cdaf-46a7-9840-afe027e95763",
@@ -5444,10 +5562,12 @@
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "8720de81-6936-4d6c-b42d-80454e173ec2",
@@ -5494,10 +5614,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "831e098f-2241-41a5-8170-6cc1167289bb",
@@ -5576,10 +5698,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Hall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Hall.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "73b83bd1-cb8f-46a5-8564-8fc02df239f7",
@@ -5632,10 +5756,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "05b81f30-3a8f-4faa-a472-5cea81c938b1",
@@ -5688,10 +5814,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "17134b60-d67a-4a83-a2f8-fbacc3a564df",
@@ -5744,10 +5872,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "5ee540e9-1ed3-47c1-848c-ae04fca7fd55",
@@ -5974,10 +6104,12 @@
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "4ee0628b-d411-4407-be61-b18e2218f280",
@@ -6060,10 +6192,12 @@
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "964eafcf-8c29-4b93-9280-e1359a877e20",
@@ -6146,10 +6280,12 @@
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "f5ea5b20-b137-4a41-857a-0672b4391bba",
@@ -6246,10 +6382,12 @@
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "ef7ed26e-215d-4bbb-8589-195033cf1625",
@@ -6314,10 +6452,12 @@
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "8ab53afd-d269-4752-9874-2a10dd05b096",
@@ -6382,10 +6522,12 @@
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "5cd2c971-4fdb-4e4d-a2cb-9db8ea20584b",
@@ -6450,10 +6592,12 @@
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "375c6da5-dbdc-43d3-acac-f2b60a6b7ca4",
@@ -6518,10 +6662,12 @@
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "9e0c0a8e-5073-4c0a-ba11-aa82841f440a",
@@ -6574,10 +6720,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "4edfff6f-729d-4d4d-a987-12add1d42a28",
@@ -6630,10 +6778,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "439d4e39-5076-42c6-b2f7-bd20febacabb",
@@ -6722,10 +6872,12 @@
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
@@ -6764,10 +6916,12 @@
 					"target": "39551e17-8259-443f-96c9-acf0137628f6",
 					"targetName": "은신 지정 탈출 위치",
 					"component": "PrototypeHidingAnchorComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/HidingAuthoring/Alternative.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/HidingAuthoring/Alternative.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "61801bab-3100-4b0d-a19d-fae8b6329819",
@@ -6856,10 +7010,12 @@
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
@@ -6982,10 +7138,12 @@
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
@@ -7108,10 +7266,12 @@
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
@@ -7234,10 +7394,12 @@
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
@@ -7360,10 +7522,12 @@
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
@@ -7698,10 +7862,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "abdc1dab-cb3b-45ae-88bf-cfcc71ad6659",
@@ -7754,10 +7920,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "2918a67a-9c82-4c53-b835-8fe161a9e9cf",
@@ -7810,10 +7978,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "80175796-134d-423e-8501-f2d985582665",
@@ -7860,10 +8030,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "30151a09-9408-451c-a53b-674107dbf362",
@@ -7904,10 +8076,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "90f54172-47be-41c7-a9e2-2e49e5caea01",
@@ -7960,10 +8134,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "88327db1-7c51-4a01-bdd5-9e44883a3477",
@@ -8004,10 +8180,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "3bf787d7-0b2b-476f-92a9-44e8e3877b52",
@@ -8048,10 +8226,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "0fd6e26e-8240-47ca-957e-456ba78219ba",
@@ -8098,10 +8278,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "4abcbedb-ccb7-459f-b602-f3b7b0459eb2",
@@ -8148,10 +8330,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "648b2290-3814-4405-a9f1-69658c7955a4",
@@ -8204,10 +8388,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "f48c3d76-fed3-41d8-b250-3df3120e2761",
@@ -8260,10 +8446,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "61aabf26-44ce-4564-b7b9-fa699e5c2cf9",
@@ -8316,10 +8504,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "e5dadb77-e4a2-4e4d-8dc2-55f4c80b89b6",
@@ -8372,10 +8562,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "1ea9576a-eb21-4aaf-8ba7-22b2f9f8dddf",
@@ -8938,10 +9130,12 @@
 					"target": "9230953c-9d7e-42b7-b34b-a8a8a71c1369",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "df2d9cf0-1518-4c4a-87c4-98e119b4215a",
@@ -9020,10 +9214,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Hall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Hall.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "ea89404b-ee51-4cbd-9229-e8763bf485ce",
@@ -9174,10 +9370,12 @@
 					"target": "9230953c-9d7e-42b7-b34b-a8a8a71c1369",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "1b710f23-419b-41c0-9801-c8ebae243f10",
@@ -9260,10 +9458,12 @@
 					"target": "7107e57a-a622-4ebb-80ac-b3b2825eb8c1",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxDoor.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "da424acd-d880-4135-8b6c-92adb5d66dd3",
@@ -9330,10 +9530,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Hall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Hall.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "3c07ee11-d6a6-4c0b-b317-acff63228721",
@@ -9434,10 +9636,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "7a9edfdf-aee8-406c-9c30-6a66bfe03c1e",
@@ -9958,10 +10162,12 @@
 					"target": "07a95c08-7a02-42d8-bea8-4274378b3433",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "0e9c34a7-459e-4e18-981b-d65c1fd8bd69",
@@ -10194,10 +10400,12 @@
 					"target": "1d1f8801-7c5f-4de2-9666-893fa330059e",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "2e89fdfd-7635-430d-bff4-6e5d6a6a9199",
@@ -10304,10 +10512,12 @@
 					"target": "162723af-f147-415f-8240-d51a70265226",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
@@ -10796,10 +11006,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -10872,10 +11084,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -10948,10 +11162,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -11018,10 +11234,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -11088,10 +11306,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -11158,10 +11378,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -11234,10 +11456,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -11310,10 +11534,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -11380,10 +11606,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -11450,10 +11678,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -11520,10 +11750,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -12438,10 +12670,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxFloor.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "9a2f3690-9a26-4db4-bc01-96de74a9a783",
@@ -14517,10 +14751,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Toilet.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Toilet.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "d9796447-4b95-4e1c-80bf-ed7fcd350231",
@@ -14593,10 +14829,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Toilet.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Toilet.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "87c4b06a-aa90-4e44-a151-2027aa4bf43b",
@@ -14663,10 +14901,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Exhibit.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Exhibit.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "cbfcf99c-1244-41c6-a52c-4599e6c8464f",
@@ -14705,10 +14945,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Exhibit.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Exhibit.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "8e01d7d7-4037-4b48-8acc-144df5028143",
@@ -14747,10 +14989,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Exhibit.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Exhibit.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "9c5b9d7e-83ce-4822-9576-8fa37af46481",
@@ -14789,10 +15033,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Exhibit.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Exhibit.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "808f03ff-a069-4998-8c60-caa863d99896",
@@ -14831,10 +15077,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Exhibit.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Exhibit.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "d857a910-9043-490e-9d03-fd50a7a81e6b",
@@ -14873,10 +15121,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Exhibit.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Exhibit.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "8447b43d-54ae-4983-b6df-ab2ae9a45a10",
@@ -14943,10 +15193,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "d1f1086e-9a57-4655-8125-640ceaf5abc2",
@@ -14985,10 +15237,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "8b9888e7-2b61-4e07-969d-002767d7d753",
@@ -15027,10 +15281,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "a8375eed-0d7d-461b-9924-a8a353e22e14",
@@ -15069,10 +15325,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "10f6ec27-9b01-416c-b84d-41ad4a64ec46",
@@ -15111,10 +15369,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "b368fa54-b6d2-439a-ad91-0848861d0110",
@@ -15153,10 +15413,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "cb4d75b9-8f43-4031-b7c5-6bf71b3d23c3",
@@ -15195,10 +15457,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "03b45966-e17e-4d4d-a3c9-af652aec2724",
@@ -15237,10 +15501,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "5f8133a2-3ee2-452c-b47d-4d210ff9a39e",
@@ -15279,10 +15545,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "14e32566-e8af-42ec-a0fc-1e919827c578",
@@ -15321,10 +15589,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "c7c1ddcf-bd11-4c62-8119-61a4463e4e92",
@@ -15363,10 +15633,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "f3e10686-e2e4-4ab8-a089-1e0a4288cf75",
@@ -15405,10 +15677,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "a57112d5-d8db-41a9-975d-f798d8f68916",
@@ -15447,10 +15721,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "552a6e03-02ec-4d48-956f-6626a96750ac",
@@ -15489,10 +15765,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "aaeb932c-a9e4-48cc-91be-73429332535a",
@@ -15531,10 +15809,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "9d48fef2-4d43-4637-b48b-ad9048ba4a14",
@@ -15573,10 +15853,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "6bbeedbe-823d-4ede-b296-07a00c6f3bc7",
@@ -15643,10 +15925,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Photo.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Photo.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "ff837ef6-75a5-4e22-8788-986503d91b22",
@@ -15713,10 +15997,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "f4a8f33a-67e3-4e9d-909c-416e71a89028",
@@ -15783,10 +16069,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "3dd44658-5d7d-4a0e-88ec-ddbdd76344f0",
@@ -15825,10 +16113,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "7000fce7-b387-4683-9af4-160359a86916",
@@ -15867,10 +16157,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "e45f71e4-2f29-4473-939a-8dca274cf1e9",
@@ -15909,10 +16201,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "4a8de0b9-f231-429c-95b3-c71eebac84c0",
@@ -15951,10 +16245,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "c9d48cc5-2c5b-4d81-b915-8484e9857c3c",
@@ -15993,10 +16289,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "441173ea-9a83-4673-abca-2ad9d21fe455",
@@ -16035,10 +16333,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "074b65b7-bbe8-464d-a548-daa88a5176ed",
@@ -16077,10 +16377,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "934cc836-d3af-4c37-b2fe-c252a2826b19",
@@ -16119,10 +16421,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "cd3ef74e-b1cd-4c6c-8f73-22bc502a057f",
@@ -16161,10 +16465,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "e7f21d32-692e-41ac-ba1d-8e1d56ee682f",
@@ -16203,10 +16509,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "713478d8-e5ce-4022-b649-923bb4ddbea0",
@@ -16245,10 +16553,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "821d0b22-40b2-4f27-96f6-92be5d3a8174",
@@ -16287,10 +16597,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "1c06cc91-0663-459b-9d3e-bc86ee12265e",
@@ -16329,10 +16641,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "da481dff-bc50-4d10-82b0-3cfeb0e45945",
@@ -16371,10 +16685,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "93be70e6-1b8a-4c60-869e-52aed1263870",
@@ -16413,10 +16729,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "a8e00dcd-7157-41d7-b204-f679a4eb5124",
@@ -16455,10 +16773,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "ae2a999a-cd54-41f7-808b-d4392a881566",
@@ -16497,10 +16817,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "4a58c991-7a35-485e-8d8d-94e5efaf61cc",
@@ -16539,10 +16861,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "a483bc59-075a-485c-9f7e-ad1aa6190f40",
@@ -16581,10 +16905,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "99df09b1-ee94-497b-8f8f-02ec022d88d8",
@@ -16623,10 +16949,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "80ac6282-39e8-4e26-a65d-5578af331b77",
@@ -16665,10 +16993,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Shop.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "b06851ae-d9dc-4736-9681-6ae3c8de3da1",
@@ -16735,10 +17065,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "b6fe87cc-b0e4-4604-b5d5-3fc7c3033c13",
@@ -16917,10 +17249,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Storage.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Storage.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "9bf61574-4a00-4495-a52e-cf441021e149",
@@ -17049,10 +17383,12 @@
 					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
 					"targetName": "Art (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Hall.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "323699ee-8132-4ef0-9b38-8182eabcb2a4",
@@ -18071,10 +18407,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "1b047890-7292-4250-a9df-0ca036c507f8",
@@ -18133,10 +18471,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "eebdec26-99d4-4b66-b03d-39d4f5f08525",
@@ -18195,10 +18535,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "4910ba79-ca16-46c2-b03e-297043856c09",
@@ -18653,10 +18995,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "7a84ded4-7ab0-4354-9452-4daf08c53b0d",
@@ -18715,10 +19059,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "9b5723a6-34dc-43c5-8204-23d46ef2bea1",
@@ -18777,10 +19123,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "8cd66b50-e60b-4f83-9a4b-19aaead279aa",
@@ -18839,10 +19187,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "9e8d32e7-99aa-41f4-828c-02952b22c9bb",
@@ -18943,10 +19293,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "7a4dcf72-a686-410f-bd39-4e72815da7a8",
@@ -19047,10 +19399,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "54a82a57-f43d-4d68-b464-27c3c93dd47e",
@@ -19151,10 +19505,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "1488c765-795a-4575-b3c2-af9affd6d3b4",
@@ -19255,10 +19611,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "6f43d67d-3b2b-44d6-a83f-2bdcb0dd0ffc",
@@ -19353,10 +19711,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "aad83d54-8440-46f3-aca0-2a04d75dea9f",
@@ -19457,10 +19817,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "987f8f40-91d1-4442-86ef-4c0b9c206dc1",
@@ -19561,10 +19923,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "e36f68cc-de3d-45ee-b5d7-9d9e30901600",
@@ -19665,10 +20029,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "f4dd4c7e-e349-4d46-9a7c-38ed9b4cb5ca",
@@ -19769,10 +20135,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "5eb83c6c-1aa1-45e2-b251-f4719bcdc1d1",
@@ -19889,10 +20257,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "fdc1a37b-b740-4d51-be30-7f95c82c940a",
@@ -19987,10 +20357,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "6ab93d22-89e7-4d18-89ea-b1129665ba3d",
@@ -20091,10 +20463,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "19abf144-a7bc-4f2c-ab3c-8929e4073f86",
@@ -20195,10 +20569,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "81881895-d056-4dfc-b5c7-ca4a33ab14bf",
@@ -20293,10 +20669,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "8c7e8288-3334-4e58-b118-df0a9b6ca9d8",
@@ -20391,10 +20769,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "ad1df1e4-430e-4a35-9e13-164107e53457",
@@ -20489,10 +20869,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "d08776b4-c97b-4e1f-9c45-810a68290560",
@@ -20609,10 +20991,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "22925a5b-3301-4fa8-ac8b-6b8475dea83f",
@@ -20713,10 +21097,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "29ca2da0-87e2-4ca9-ae33-b1adf2cf5318",
@@ -20849,10 +21235,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "507dd5ee-6c83-4c4a-8745-fadb3b148712",
@@ -20953,10 +21341,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "d14f9cbd-1169-4f03-8d98-1f982bdff495",
@@ -21057,10 +21447,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "4cd0f02d-c2d8-4879-b8c2-95d7ea6021ea",
@@ -21161,10 +21553,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "acf35580-7a9f-45b6-82c6-0d7413f3bde4",
@@ -21265,10 +21659,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "7cbe1c98-8669-47f0-9d5a-9aa56cd935fe",
@@ -21369,10 +21765,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "7be34767-7100-49dd-9d30-ae83ec9adf89",
@@ -21467,10 +21865,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "442c8efa-85d7-433c-8e8e-80662bb06e85",
@@ -21523,10 +21923,12 @@
 					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "d80bb2e8-d134-4a64-b0da-528d9402d0ab",
@@ -21567,10 +21969,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "eafa1bda-ff50-4d35-932d-0c79b25ebfb6",
@@ -21611,10 +22015,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "187785d4-8ce9-43cd-b736-5d197d679c76",
@@ -21655,10 +22061,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "e66352a7-2f82-4bd5-9677-58e9a79bffc6",
@@ -21699,10 +22107,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "15a3a8db-0021-481d-a54e-2c5f6d3f79b2",
@@ -21759,10 +22169,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "84af19ab-3b84-46e3-ba73-79a0bce46572",
@@ -21803,10 +22215,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "40ad0a61-ea2b-460a-8800-e1a002130cbd",
@@ -21847,10 +22261,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "e2679c26-fda1-410b-b428-2f67e3556a81",
@@ -21891,10 +22307,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "9adb0f22-31c3-4be0-a1af-6638ed815cee",
@@ -21935,10 +22353,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "e0deb459-21eb-4925-9a25-b0bead147c7b",
@@ -21979,10 +22399,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "aec65073-c6ba-4fc1-bae0-9564ad8da1c7",
@@ -22023,10 +22445,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "c29cfbc6-f5ad-4489-9aac-8dc37c3c2e74",
@@ -22067,10 +22491,12 @@
 					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
 					"targetName": "Art readable blockout (replaceable)",
 					"component": "StaticMeshComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
+						}
+					]
 				}]
 		}, {
 			"id": "741b6225-3be5-4868-a2da-0b639a74c423",
@@ -22127,10 +22553,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -22193,10 +22621,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -22259,10 +22689,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -22335,10 +22767,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -22407,10 +22841,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -22479,10 +22915,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -22555,10 +22993,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -22631,10 +23071,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -22703,10 +23145,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -22781,10 +23225,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -22859,10 +23305,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -22925,10 +23373,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -22997,10 +23447,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -23069,10 +23521,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -23145,10 +23599,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -23221,10 +23677,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -23293,10 +23751,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -23847,10 +24307,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -23919,10 +24381,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -23997,10 +24461,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "PrototypeTriggerVolumeComponent",
-					"field": "material",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-					}
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
+						}
+					]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",

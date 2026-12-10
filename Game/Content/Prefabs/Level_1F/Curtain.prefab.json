@@ -121,9 +121,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/L1_ul10we2moal6m.gltf|#0"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/Presentation/Atlas.material.json"
+							}
+						]
 					}
 				}]
 		}, {

@@ -44,6 +44,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -328,12 +329,15 @@ void RenderScene::RemoveStaticMeshComponent(StaticMeshComponent* component)
 	const auto found = std::find(staticMeshComponents.begin(), staticMeshComponents.end(), component);
 	if (found == staticMeshComponents.end()) { return; }
 
-	for (std::unordered_map<const StaticMeshComponent*, Hakko::DataHub::DataBoxID>& objectDataIds : objectDataIdsByLayer)
+	for (std::unordered_map<const StaticMeshComponent*, std::vector<Hakko::DataHub::DataBoxID>>& objectDataIds : objectDataIdsByLayer)
 	{
 		const auto objectData = objectDataIds.find(component);
 		if (objectData == objectDataIds.end()) { continue; }
 
-		Hakko::DataHub::RemoveDataBox(Hakko::DataHub::DataBoxType_DtB_3DGeneral, objectData->second);
+		for (const Hakko::DataHub::DataBoxID dataId : objectData->second)
+		{
+			Hakko::DataHub::RemoveDataBox(Hakko::DataHub::DataBoxType_DtB_3DGeneral, dataId);
+		}
 		objectDataIds.erase(objectData);
 	}
 
@@ -1031,84 +1035,12 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 		}
 
 		const Matrix4x4 worldMatrix = transform->GetWorldMatrix();
-
-		Hakko::DataHub::DataBox_Render3DGeneral objectData{};
-		objectData.worldMat = ToShaderMatrix(worldMatrix);
-		// 재질 미지정 시에도 객체 데이터에는 유효한 수치를 채운다.
-		// 정상 표면과 오류용 표면의 구분은 텍스처 조합에서 처리한다.
-		objectData.blendColor = { 1.0f, 1.0f, 1.0f, 1.0f };
-		objectData.roughness = 0.5f;
-		objectData.metalic = 0.0f;
-
-		const std::shared_ptr<const Material>& material = component->GetActiveMaterial();
-		const bool isBlended = material != nullptr && material->parameters.alphaMode == MaterialAlphaMode::Blend;
-		const bool usesObjectLights = isBlended || Hakko::DataHub::LayerList[layer].pipelineType == Hakko::DataHub::Layer_PipelineType_Forward;
-		Vector3 localBoundsCenter;
-		if (usesObjectLights)
-		{
-			const auto bounds = meshBounds.try_emplace(meshId);
-			if (bounds.second)
-			{
-				bounds.first->second = CalculateLocalBounds(*mesh);
-			}
-			const DirectX::BoundingBox& localBounds = bounds.first->second;
-			localBoundsCenter = { localBounds.Center.x, localBounds.Center.y, localBounds.Center.z };
-			DirectX::BoundingBox worldBounds;
-			localBounds.Transform(worldBounds, DirectX::XMMatrixTranspose(objectData.worldMat));
-			FillAffectLights(localLightsByLayer[layer].lights, worldBounds, objectData.affectLights);
-		}
-		Hakko::DataHub::TexPropID texturePropID = 0;
-		if (!HakkoResources::PrepareTextureProp(material.get(), texturePropID))
-		{
-			ClearDrawRequests(layer);
-			return false;
-		}
-
-		if (material != nullptr)
-		{
-			const MaterialParameters& parameters = material->parameters;
-			const Vector3& color = parameters.baseColor;
-
-			objectData.blendColor = { color.x, color.y, color.z, isBlended ? parameters.baseColorAlpha : 1.0f };
-			objectData.roughness = parameters.roughness;
-			objectData.metalic = parameters.metallic;
-		}
-
-		std::unordered_map<const StaticMeshComponent*, Hakko::DataHub::DataBoxID>& objectDataIds = objectDataIdsByLayer[layer];
-		const auto found = objectDataIds.find(component);
-		if (found == objectDataIds.end())
-		{
-			const Hakko::DataHub::DataBoxID dataId = Hakko::DataHub::AddDataBox(objectData);
-			if (dataId == 0)
-			{
-				Log::Write(LogLevel::Error, "RenderScene", "Failed to register static mesh object data");
-				ClearDrawRequests(layer);
-				return false;
-			}
-
-			objectDataIds.emplace(component, dataId);
-		}
-		else if (!Hakko::DataHub::UpdateDataBox(found->second, objectData))
-		{
-			Log::Write(LogLevel::Error, "RenderScene", "Failed to update static mesh object data");
-			ClearDrawRequests(layer);
-			return false;
-		}
-
-		const Hakko::DataHub::DataBoxID objectDataId = objectDataIds.at(component);
+		const DirectX::XMMATRIX shaderWorldMatrix = ToShaderMatrix(worldMatrix);
 
 		// HakkoResources::PrepareStaticMesh와 같은 기준이다. 스킨 정점으로 등록한 메시는 스킨용 설정과 뼈 행렬로 그린다.
 		const bool isSkinned = !mesh->skinWeights.empty();
 
-		// 실패 이유는 PrepareMaterialDrawProp이 먼저 남긴다.
-		Hakko::DataHub::DrawPropID drawPropID = 0;
-		if (!HakkoResources::PrepareMaterialDrawProp(material.get(), isSkinned, drawPropID))
-		{
-			ClearDrawRequests(layer);
-			return false;
-		}
-
-		// 0은 뼈 행렬 없음이다. 스킨 메시가 아니면 그대로 둔다.
+		// 0은 뼈 행렬 없음이다. 스킨 메시가 아니면 그대로 둔다. 뼈 행렬은 섹션이 나뉘어도 컴포넌트에 하나다.
 		Hakko::DataHub::DataBoxID boneDataId = 0;
 		if (isSkinned)
 		{
@@ -1156,37 +1088,129 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 			boneDataId = boneDataIds.at(component);
 		}
 
-		if (isBlended)
-		{
-			Hakko::DataHub::RTB_DrawTP request{};
-			request.drawProp = drawPropID;
-			request.depth = CalculateTranslucentDepth(localBoundsCenter, worldMatrix, viewMatrix, cameraViewInfo.nearClipDistance, cameraViewInfo.farClipDistance);
-			request.texProp = texturePropID;
-			request.meshId = meshId;
-			request.subMeshId = 0;
-			request.generalId = objectDataId;
-			request.optionalId = boneDataId;
-			Hakko::DataHub::SendRTB(request, layer);
-			SendMeshOutline(request, isSkinned, component, outlineColorIds, layer);
-		}
-		else
-		{
-			Hakko::DataHub::RTB_DrawOPQ request{};
-			request.drawProp = drawPropID;
-			request.texProp = texturePropID;
-			request.meshId = meshId;
-			request.subMeshId = 0;
-			request.generalId = objectDataId;
-			request.optionalId = boneDataId;
-			Hakko::DataHub::SendRTB(request, layer);
-			SendMeshOutline(request, isSkinned, component, outlineColorIds, layer);
+		// 조명 선택과 투명 정렬은 메시 전체 경계 상자 기준이라 섹션마다 같다. 필요한 섹션이 처음 나올 때 한 번 계산한다.
+		const bool isForward = Hakko::DataHub::LayerList[layer].pipelineType == Hakko::DataHub::Layer_PipelineType_Forward;
+		bool hasObjectLights = false;
+		Vector3 localBoundsCenter;
+		std::uint32_t affectLights[std::extent_v<decltype(Hakko::DataHub::DataBox_Render3DGeneral::affectLights)>] = {};
 
-			if (hasDirectionalShadow)
+		// 섹션마다 재질이 다르므로 객체 데이터(재질 색과 수치)도 섹션마다 하나다. 번호는 섹션 번호다.
+		std::vector<Hakko::DataHub::DataBoxID>& objectDataIds = objectDataIdsByLayer[layer][component];
+		for (std::size_t sectionIndex = 0; sectionIndex < mesh->GetSectionCount(); ++sectionIndex)
+		{
+			const StaticMeshSection section = mesh->GetSection(sectionIndex);
+			const std::shared_ptr<const Material>& material = component->GetActiveMaterial(section.materialIndex);
+			const bool isBlended = material != nullptr && material->parameters.alphaMode == MaterialAlphaMode::Blend;
+
+			Hakko::DataHub::DataBox_Render3DGeneral objectData{};
+			objectData.worldMat = shaderWorldMatrix;
+			// 재질 미지정 시에도 객체 데이터에는 유효한 수치를 채운다.
+			// 정상 표면과 오류용 표면의 구분은 텍스처 조합에서 처리한다.
+			objectData.blendColor = { 1.0f, 1.0f, 1.0f, 1.0f };
+			objectData.roughness = 0.5f;
+			objectData.metalic = 0.0f;
+
+			if (isBlended || isForward)
 			{
-				// 직접 만든 그리기 설정에는 짝이 되는 그림자 설정이 없어서 정점 종류에 맞는 기본 그림자 설정을 넘긴다.
-				const Hakko::DataHub::DrawPropID shadowDrawPropID = isSkinned ? RESERVED_DRAWPROP_SHADOW_SKINNED_ID : RESERVED_DRAWPROP_SHADOW_ID;
-				const Hakko::DataHub::RTB_DrawSDW shadowRequest = Hakko::DataHub::MakeShadowRequest(request, shadowDrawPropID);
-				Hakko::DataHub::SendRTB(shadowRequest, Hakko::DataHub::LayerList[layer].actionGlobalSDWs[0]);
+				if (!hasObjectLights)
+				{
+					const auto bounds = meshBounds.try_emplace(meshId);
+					if (bounds.second)
+					{
+						bounds.first->second = CalculateLocalBounds(*mesh);
+					}
+					const DirectX::BoundingBox& localBounds = bounds.first->second;
+					localBoundsCenter = { localBounds.Center.x, localBounds.Center.y, localBounds.Center.z };
+					DirectX::BoundingBox worldBounds;
+					localBounds.Transform(worldBounds, DirectX::XMMatrixTranspose(shaderWorldMatrix));
+					FillAffectLights(localLightsByLayer[layer].lights, worldBounds, affectLights);
+					hasObjectLights = true;
+				}
+				std::copy(std::begin(affectLights), std::end(affectLights), std::begin(objectData.affectLights));
+			}
+
+			Hakko::DataHub::TexPropID texturePropID = 0;
+			if (!HakkoResources::PrepareTextureProp(material.get(), texturePropID))
+			{
+				ClearDrawRequests(layer);
+				return false;
+			}
+
+			if (material != nullptr)
+			{
+				const MaterialParameters& parameters = material->parameters;
+				const Vector3& color = parameters.baseColor;
+
+				objectData.blendColor = { color.x, color.y, color.z, isBlended ? parameters.baseColorAlpha : 1.0f };
+				objectData.roughness = parameters.roughness;
+				objectData.metalic = parameters.metallic;
+			}
+
+			// 처음 그리는 섹션은 넣어 ID를 받아 두고, 이후 프레임에는 내용만 바꾼다.
+			// 메시를 바꿔 섹션이 줄어도 남는 ID는 지우지 않고 다시 늘어날 때 쓴다. 컴포넌트를 제거할 때 모두 지운다.
+			if (sectionIndex == objectDataIds.size())
+			{
+				const Hakko::DataHub::DataBoxID dataId = Hakko::DataHub::AddDataBox(objectData);
+				if (dataId == 0)
+				{
+					Log::Write(LogLevel::Error, "RenderScene", "Failed to register static mesh object data");
+					ClearDrawRequests(layer);
+					return false;
+				}
+
+				objectDataIds.push_back(dataId);
+			}
+			else if (!Hakko::DataHub::UpdateDataBox(objectDataIds[sectionIndex], objectData))
+			{
+				Log::Write(LogLevel::Error, "RenderScene", "Failed to update static mesh object data");
+				ClearDrawRequests(layer);
+				return false;
+			}
+
+			const Hakko::DataHub::DataBoxID objectDataId = objectDataIds[sectionIndex];
+
+			// 실패 이유는 PrepareMaterialDrawProp이 먼저 남긴다.
+			Hakko::DataHub::DrawPropID drawPropID = 0;
+			if (!HakkoResources::PrepareMaterialDrawProp(material.get(), isSkinned, drawPropID))
+			{
+				ClearDrawRequests(layer);
+				return false;
+			}
+
+			// 렌더러의 서브메시 번호가 섹션 번호다(HakkoResources::PrepareStaticMesh).
+			const Hakko::DataHub::SubMeshID subMeshId = static_cast<Hakko::DataHub::SubMeshID>(sectionIndex);
+			if (isBlended)
+			{
+				Hakko::DataHub::RTB_DrawTP request{};
+				request.drawProp = drawPropID;
+				request.depth = CalculateTranslucentDepth(localBoundsCenter, worldMatrix, viewMatrix, cameraViewInfo.nearClipDistance, cameraViewInfo.farClipDistance);
+				request.texProp = texturePropID;
+				request.meshId = meshId;
+				request.subMeshId = subMeshId;
+				request.generalId = objectDataId;
+				request.optionalId = boneDataId;
+				Hakko::DataHub::SendRTB(request, layer);
+				SendMeshOutline(request, isSkinned, component, outlineColorIds, layer);
+			}
+			else
+			{
+				Hakko::DataHub::RTB_DrawOPQ request{};
+				request.drawProp = drawPropID;
+				request.texProp = texturePropID;
+				request.meshId = meshId;
+				request.subMeshId = subMeshId;
+				request.generalId = objectDataId;
+				request.optionalId = boneDataId;
+				Hakko::DataHub::SendRTB(request, layer);
+				SendMeshOutline(request, isSkinned, component, outlineColorIds, layer);
+
+				if (hasDirectionalShadow)
+				{
+					// 직접 만든 그리기 설정에는 짝이 되는 그림자 설정이 없어서 정점 종류에 맞는 기본 그림자 설정을 넘긴다.
+					const Hakko::DataHub::DrawPropID shadowDrawPropID = isSkinned ? RESERVED_DRAWPROP_SHADOW_SKINNED_ID : RESERVED_DRAWPROP_SHADOW_ID;
+					const Hakko::DataHub::RTB_DrawSDW shadowRequest = Hakko::DataHub::MakeShadowRequest(request, shadowDrawPropID);
+					Hakko::DataHub::SendRTB(shadowRequest, Hakko::DataHub::LayerList[layer].actionGlobalSDWs[0]);
+				}
 			}
 		}
 	}
@@ -1221,7 +1245,7 @@ void RenderScene::ReleaseLightData()
 
 void RenderScene::ClearObjectDataIds()
 {
-	for (std::unordered_map<const StaticMeshComponent*, Hakko::DataHub::DataBoxID>& objectDataIds : objectDataIdsByLayer)
+	for (std::unordered_map<const StaticMeshComponent*, std::vector<Hakko::DataHub::DataBoxID>>& objectDataIds : objectDataIdsByLayer)
 	{
 		objectDataIds.clear();
 	}

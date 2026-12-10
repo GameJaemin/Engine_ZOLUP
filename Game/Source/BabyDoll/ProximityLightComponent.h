@@ -81,9 +81,9 @@ private:
 	bool proximityEnabled=true;
 	void ApplyOutput();
 	std::vector<ObjectID> visualMeshes;
-	// 3재질 모드(그레이박스 램프)면 visualMaterials, 아트 모드면 메시별 원래 재질(artOnMaterials).
+	// 3재질 모드(그레이박스 램프)면 visualMaterials, 아트 모드면 메시별 원래 덮어쓴 재질 목록(artOnMaterials, 원소는 슬롯 순서).
 	std::array<std::shared_ptr<const Material>, 3> visualMaterials;
-	std::vector<std::shared_ptr<const Material>> artOnMaterials;
+	std::vector<std::vector<std::shared_ptr<const Material>>> artOnMaterials;
 	bool artVisual = false;
 	int appliedVisualLevel = -1;
 	ProximityLightMode mode = ProximityLightMode::Radius;

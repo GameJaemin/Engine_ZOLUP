@@ -108,7 +108,7 @@
 					"type": "PrototypeTriggerVolumeComponent",
 					"fields": {
 						"mesh": null,
-						"material": null,
+						"materials": [],
 						"previewEnabled": true
 					}
 				}]

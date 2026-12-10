@@ -16,9 +16,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_GlassShards_Only_20261210/SM_GlassShards_Only.gltf|SM_GlassShards_Only"
 						},
-						"material": {
-							"path": "Game/Content/BabyDoll/LV01_GlassShards_Only_20261210/SM_GlassShards_Only.gltf|MI_GlassShards_ClearBlueAndSilver"
-						}
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LV01_GlassShards_Only_20261210/SM_GlassShards_Only.gltf|MI_GlassShards_ClearBlueAndSilver"
+							}
+						]
 					}
 				}]
 		}, {

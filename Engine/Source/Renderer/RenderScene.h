@@ -306,7 +306,8 @@ public:
 
 private:
 	// 각 레이어의 객체 데이터에 그 레이어의 조명 슬롯을 저장한다. 컴포넌트 키는 비소유다.
-	std::array<std::unordered_map<const StaticMeshComponent*, Hakko::DataHub::DataBoxID>, RENDER_LAYER_MAX> objectDataIdsByLayer;
+	// 값은 섹션 번호 순서인 객체 데이터 ID이며, 메시를 바꿔 섹션이 줄어도 남은 ID는 컴포넌트를 제거할 때까지 보관한다.
+	std::array<std::unordered_map<const StaticMeshComponent*, std::vector<Hakko::DataHub::DataBoxID>>, RENDER_LAYER_MAX> objectDataIdsByLayer;
 	// 스킨 메시 컴포넌트별 뼈 행렬 데이터 ID다. 키는 비소유이며 컴포넌트 제거 시 항목도 제거해야 한다.
 	std::unordered_map<const StaticMeshComponent*, Hakko::DataHub::DataBoxID> boneDataIds;
 	// 조명 선택 및 투명 정렬에 쓰는 메시 로컬 경계 상자다. 스킨 메시는 원본 정점 기준이다.

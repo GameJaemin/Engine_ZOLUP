@@ -50,7 +50,7 @@ bool LurePathPreview::Initialize(World& targetWorld, const std::shared_ptr<const
 	head = world->CreateGameObject("Lure path preview head", {});
 	if (!head) { return false; }
 	auto* headMesh = static_cast<StaticMeshComponent*>(head->AddComponent(std::make_unique<StaticMeshComponent>()));
-	if (!headMesh || !headMesh->SetMaterial(headLevels.front())) { return false; }
+	if (!headMesh || !headMesh->SetMaterial(0, headLevels.front())) { return false; }
 	Hide();
 	return true;
 }
@@ -62,7 +62,7 @@ GameObject* LurePathPreview::Part(std::size_t index)
 		GameObject* part = world->CreateGameObject("Lure path preview", {});
 		if (!part) { return nullptr; }
 		auto* partMesh = static_cast<StaticMeshComponent*>(part->AddComponent(std::make_unique<StaticMeshComponent>()));
-		if (!partMesh || !partMesh->SetMaterial(bodyLevels[shownLevel < 0 ? 0 : shownLevel])) { return nullptr; }
+		if (!partMesh || !partMesh->SetMaterial(0, bodyLevels[shownLevel < 0 ? 0 : shownLevel])) { return nullptr; }
 		segments.push_back(part);
 	}
 	return segments[index];
@@ -138,8 +138,8 @@ void LurePathPreview::Show(const std::vector<Vector3>& path, const Vector3& faci
 	if (level != shownLevel || used != shownCount || !visible)
 	{
 		for (std::size_t index = 0; index < used; ++index)
-			segments[index]->GetComponent<StaticMeshComponent>()->SetMaterial(bodyLevels[level]);
-		head->GetComponent<StaticMeshComponent>()->SetMaterial(headLevels[level]);
+			segments[index]->GetComponent<StaticMeshComponent>()->SetMaterial(0, bodyLevels[level]);
+		head->GetComponent<StaticMeshComponent>()->SetMaterial(0, headLevels[level]);
 		shownLevel = level;
 		shownCount = used;
 	}

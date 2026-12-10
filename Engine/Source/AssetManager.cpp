@@ -336,23 +336,28 @@ std::shared_ptr<const Model> AssetManager::LoadModel(std::string_view relativePa
 		// 경로는 만든 뒤 바꿀 수 없으므로, 이름과 "파일경로|하위이름" 경로로 메시를 새로 만든다.
 		StaticMesh meshData(source.GetName(), Paths::MakeSubAssetPath(modelPath, gltfModel.meshSubAssetNames[i]));
 
-		// 정점, 인덱스와 정점별 뼈 가중치는 복사하지 않고 옮겨 담는다.
+		// 정점, 인덱스, 정점별 뼈 가중치와 섹션은 복사하지 않고 옮겨 담는다.
 		meshData.vertices = std::move(source.vertices);
 		meshData.indices = std::move(source.indices);
 		meshData.skinWeights = std::move(source.skinWeights);
+		meshData.sections = std::move(source.sections);
 
-		// 메시의 재질을 정한다. 재질 번호는 로더가 범위를 확인했다.
-		// 재질이 없는 메시는 glTF 기본 재질을 쓰며, MaterialParameters의 기본값(흰색, 금속성 1, 거칠기 1, 텍스처 없음)이 이와 같다.
+		// 슬롯마다 재질을 정한다. 재질 번호는 로더가 범위를 확인했다.
+		// 재질이 없는 슬롯은 glTF 기본 재질을 쓰며, MaterialParameters의 기본값(흰색, 금속성 1, 거칠기 1, 텍스처 없음)이 이와 같다.
 		// 기본 재질은 필요할 때 한 번만 "파일경로|#default" 경로로 만들어 공유한다.
-		const std::optional<std::size_t>& materialIndex = gltfModel.meshMaterials[i];
-		if (materialIndex.has_value())
+		const std::vector<std::optional<std::size_t>>& slotMaterials = gltfModel.meshMaterials[i];
+		meshData.materials.reserve(slotMaterials.size());
+		for (const std::optional<std::size_t>& materialIndex : slotMaterials)
 		{
-			meshData.material = model.materials[materialIndex.value()];
-		}
-		else
-		{
-			if (model.defaultMaterial == nullptr) { model.defaultMaterial = std::make_shared<const Material>("DefaultMaterial", Paths::MakeSubAssetPath(modelPath, DefaultMaterialSubAssetName), MaterialParameters{}); }
-			meshData.material = model.defaultMaterial;
+			if (materialIndex.has_value())
+			{
+				meshData.materials.push_back(model.materials[materialIndex.value()]);
+			}
+			else
+			{
+				if (model.defaultMaterial == nullptr) { model.defaultMaterial = std::make_shared<const Material>("DefaultMaterial", Paths::MakeSubAssetPath(modelPath, DefaultMaterialSubAssetName), MaterialParameters{}); }
+				meshData.materials.push_back(model.defaultMaterial);
+			}
 		}
 
 		model.meshes.push_back(std::make_shared<const StaticMesh>(std::move(meshData)));

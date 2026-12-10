@@ -10,6 +10,7 @@
 #include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
 #include "AssetManager.h"
+#include "AssetReference.h"
 #include "Core/Log.h"
 #include "Core/Math/EulerAngles.h"
 #include "Core/Math/Quaternion.h"
@@ -23,6 +24,7 @@
 #include "EnvironmentBake.h"
 #include "GameObject.h"
 #include "Paths.h"
+#include "Mesh/StaticMesh.h"
 #include "Physics/CollisionProfile.h"
 #include "Renderer/Material.h"
 #include "Renderer/ParticleEffectFile.h"
@@ -81,6 +83,49 @@ namespace
 		const float width = ImGui::GetContentRegionAvail().x;
 		const float height = width * static_cast<float>(target.GetHeight()) / static_cast<float>(target.GetWidth());
 		ImGui::Image(static_cast<ImTextureID>(textureID), ImVec2(width, height));
+	}
+
+	/** 슬롯 줄 이름이다. 메시 슬롯의 기본 재질 이름(glTF 재질 이름)을 붙이고, 메시에 없는 슬롯은 그렇다고 적는다. */
+	std::string MakeMaterialSlotLabel(const StaticMeshComponent& meshComponent, std::size_t slotIndex)
+	{
+		const std::shared_ptr<const StaticMesh>& mesh = meshComponent.GetStaticMesh();
+		if (!IsAssetUsable(mesh) || slotIndex >= mesh->GetMaterialSlotCount()) { return std::format("{}  (메시에 없는 슬롯)", slotIndex); }
+		const std::shared_ptr<const Material>& slotMaterial = slotIndex < mesh->materials.size() ? mesh->materials[slotIndex] : nullptr;
+		return std::format("{}  {}", slotIndex, slotMaterial != nullptr ? slotMaterial->GetName() : std::string("(재질 없음)"));
+	}
+
+	/**
+	 * component가 StaticMeshComponent면 메시 슬롯마다 슬롯 이름과 덮어쓸 재질 칸을 그린다. None은 메시 재질로 그린다는 뜻이다.
+	 * 메시에 없는 슬롯의 덮어쓰기가 남아 있으면 지울 수 있게 그 줄도 그린다. 바꿨으면 true를 반환한다.
+	 */
+	bool EditMaterialSlots(Component& component)
+	{
+		auto* meshComponent = dynamic_cast<StaticMeshComponent*>(&component);
+		if (meshComponent == nullptr) { return false; }
+
+		ImGui::SeparatorText("Materials");
+		const std::size_t rowCount = std::max(meshComponent->GetMaterialSlotCount(), meshComponent->GetMaterials().size());
+		bool modified = false;
+		if (!ImGui::BeginTable("MaterialSlots", 2, ImGuiTableFlags_SizingStretchProp)) { return false; }
+		for (std::size_t slotIndex = 0; slotIndex < rowCount; ++slotIndex)
+		{
+			ImGui::PushID(static_cast<int>(slotIndex));
+			ImGui::TableNextRow();
+			ImGui::TableSetColumnIndex(0);
+			ImGui::AlignTextToFramePadding();
+			ImGui::TextUnformatted(MakeMaterialSlotLabel(*meshComponent, slotIndex).c_str());
+			ImGui::TableSetColumnIndex(1);
+			ImGui::SetNextItemWidth(-FLT_MIN);
+			AssetReference reference(meshComponent->GetMaterial(slotIndex));
+			if (PickAsset(reference))
+			{
+				// 선택기는 재질만 고르게 하므로 다른 타입은 오지 않는다. 범위를 벗어난 값은 SetMaterial이 거부하고 로그를 남긴다.
+				modified |= meshComponent->SetMaterial(slotIndex, std::dynamic_pointer_cast<const Material>(reference.GetAsset()));
+			}
+			ImGui::PopID();
+		}
+		ImGui::EndTable();
+		return modified;
 	}
 
 	// 응답 드롭다운의 이름이다. CollisionResponse의 번호 순서와 같다.
@@ -420,6 +465,7 @@ void InspectorPanel::Draw(EditorSelection& selection)
 			didModifyWorld |= EditCollisionSettings(*component);
 			DrawCapturePreview(*component);
 			DrawEnvironmentBake(*component);
+			didModifyWorld |= EditMaterialSlots(*component);
 			DrawParticleEffectFields(*component);
 		}
 		ImGui::PopID();
