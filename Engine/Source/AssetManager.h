@@ -245,9 +245,17 @@ public:
 	 */
 	std::shared_ptr<const WidgetTree> LoadWidgetTree(std::string_view relativePath);
 
+	/**
+	 * UI 파일을 다시 읽어, 이미 불러온 트리면 같은 객체의 값만 바꾸고 그 객체를 돌려준다. 쥔 곳은 다시 지정하지 않아도 된다.
+	 * 메인 스레드에서 프레임 사이에 부른다. 아직 불러오지 않았으면 처음 불러온다.
+	 * 파일을 다시 읽지 못하면 로그를 남기고 값을 바꾸지 않은 채 nullptr를 반환한다.
+	 */
+	std::shared_ptr<const WidgetTree> ReloadWidgetTreeFile(std::string_view relativePath);
+
 private:
-	// UI 파일의 캐시 키에서 그 파일로 만든 데이터로 가는 캐시다. 텍스처와 폰트를 담으므로 UnloadAssetFile이 모두 버린다.
-	std::unordered_map<std::string, std::shared_ptr<const WidgetTree>> widgetTrees;
+	// UI 파일의 캐시 키에서 그 파일로 만든 데이터로 가는 캐시다. ReloadWidgetTreeFile이 값을 바꾸므로 const가 아니다.
+	// 텍스처와 폰트를 담으므로 UnloadAssetFile이 모두 버린다.
+	std::unordered_map<std::string, std::shared_ptr<WidgetTree>> widgetTrees;
 
 	// 프리팹
 public:
@@ -270,6 +278,7 @@ public:
 	/**
 	 * 저장소 루트 기준 UTF-8 경로의 파일로 만든 캐시와 그 파일을 담았을 수 있는 캐시를 버려, 다음 Load가 파일을 다시 읽게 한다.
 	 * 이미 나눠 준 객체는 쥔 곳에서 그대로 살아 있고 내용도 바뀌지 않는다. 쥔 곳을 새 객체로 바꾸는 일은 부르는 쪽이 한다.
+	 * 쥔 곳이 남으면 저장할 때 같은 객체로 다시 얻지 못해 실패하므로, 부른 뒤에는 World를 다시 읽는다. 에디터 안의 값 편집에는 Reload...File을 쓴다.
 	 * 메인 스레드에서 프레임 사이에 부른다. 경로를 해석하지 못하면 아무것도 버리지 않고 false를 반환한다.
 	 */
 	bool UnloadAssetFile(std::string_view relativePath);

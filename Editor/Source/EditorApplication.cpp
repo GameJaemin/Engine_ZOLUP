@@ -486,6 +486,7 @@ void EditorApplication::OnUpdate(const InputState& input, float deltaTime)
 	ProcessWidgetOpenRequest();
 	ProcessWidgetCloseRequest();
 	ProcessMaterialOpenRequest();
+	ProcessParticleEffectOpenRequest();
 	ProcessReimportRequest();
 	ProcessCreatePrefabRequest();
 	ProcessApplyPrefabRequest();
@@ -691,6 +692,7 @@ void EditorApplication::OnGui()
 	statsPanel.Draw(*world, isStatsOpen);
 	widgetDesignerPanel.Draw();
 	materialEditorPanel.Draw();
+	particleEditorPanel.Draw();
 
 	// Inspector가 남긴 컴포넌트 추가 또는 제거를 패널 순회가 끝난 뒤 적용한다.
 	const bool componentChangeApplied = inspectorPanel.ApplyPendingComponentChange(*world);
@@ -878,6 +880,13 @@ void EditorApplication::ProcessMaterialOpenRequest()
 	if (relativePath) { materialEditorPanel.Open(*relativePath); }
 }
 
+void EditorApplication::ProcessParticleEffectOpenRequest()
+{
+	// 효과 편집은 World를 건드리지 않으므로 Play 중에도 연다. 실패 이유는 패널이 로그로 남긴다.
+	const std::optional<std::string> relativePath = contentBrowserPanel.TakeParticleEffectOpenRequest();
+	if (relativePath) { particleEditorPanel.Open(*relativePath); }
+}
+
 void EditorApplication::ProcessWidgetSaveRequest()
 {
 	// 실패 이유는 패널이 로그로 남긴다.
@@ -1004,8 +1013,7 @@ void EditorApplication::ProcessApplyPrefabRequest()
 		return;
 	}
 
-	// 복사본이 옛 원본의 값을 쥐고 있어, 붙여넣으면 옛 내용이 다시 들어온다.
-	inspectorPanel.ClearCopiedComponent();
+	ReleaseOldAssetObjects();
 	Log::Write(LogLevel::Info, "Editor", "Applied the prefab instance to its prefab");
 }
 
@@ -1028,9 +1036,17 @@ void EditorApplication::ProcessReimportRequest()
 		return;
 	}
 
-	// 복사본이 옛 에셋 객체를 쥐고 있어, 붙여넣으면 옛 내용이 다시 들어온다.
-	inspectorPanel.ClearCopiedComponent();
+	ReleaseOldAssetObjects();
 	Log::Write(LogLevel::Info, "Editor", "Reimported: " + *relativePath);
+}
+
+void EditorApplication::ReleaseOldAssetObjects()
+{
+	// 복사본이 옛 에셋 객체와 옛 원본의 값을 쥐고 있어, 붙여넣으면 옛 내용이 다시 들어온다.
+	inspectorPanel.ClearCopiedComponent();
+	// 열린 편집 창이 옛 객체를 고치면 World의 새 객체에 보이지 않고, 파일을 옛 값으로 덮어쓴다.
+	materialEditorPanel.ReopenAfterAssetReload();
+	particleEditorPanel.ReopenAfterAssetReload();
 }
 
 void EditorApplication::DrawPlayToolbar()

@@ -20,6 +20,9 @@ public:
 	/** 연 파일이 없으면 아무것도 그리지 않는다. 창의 닫기 버튼을 누르면 파일을 닫는다. */
 	void Draw();
 
+	/** 에셋 캐시가 새 객체로 바뀐 뒤 부른다. 연 파일이 있으면 같은 경로로 다시 찾아 쥐고 편집 중인 사본을 버린다. 찾지 못하면 로그를 남기고 창을 닫는다. */
+	void ReopenAfterAssetReload();
+
 private:
 	/** Base 칸에 쓸 base 경로다. 파일을 처음 볼 때만 읽고, 읽지 못하면(이유는 읽는 함수가 남김) base가 없는 것으로 기억한다. */
 	const std::optional<std::string>& GetCachedBasePath();

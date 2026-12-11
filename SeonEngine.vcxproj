@@ -52,6 +52,7 @@
     <ClCompile Include="Editor\Source\Panels\HierarchyPanel.cpp" />
     <ClCompile Include="Editor\Source\Panels\InspectorPanel.cpp" />
     <ClCompile Include="Editor\Source\Panels\MaterialEditorPanel.cpp" />
+    <ClCompile Include="Editor\Source\Panels\ParticleEditorPanel.cpp" />
     <ClCompile Include="Editor\Source\Panels\StatsPanel.cpp" />
     <ClCompile Include="Editor\Source\Panels\WidgetDesignerPanel.cpp" />
     <ClCompile Include="Editor\Source\Panels\ViewportPanel.cpp" />
@@ -270,6 +271,7 @@
     <ClInclude Include="Editor\Source\Panels\HierarchyPanel.h" />
     <ClInclude Include="Editor\Source\Panels\InspectorPanel.h" />
     <ClInclude Include="Editor\Source\Panels\MaterialEditorPanel.h" />
+    <ClInclude Include="Editor\Source\Panels\ParticleEditorPanel.h" />
     <ClInclude Include="Editor\Source\Panels\StatsPanel.h" />
     <ClInclude Include="Editor\Source\Panels\WidgetDesignerPanel.h" />
     <ClInclude Include="Editor\Source\Panels\ViewportPanel.h" />

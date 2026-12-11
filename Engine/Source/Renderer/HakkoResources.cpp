@@ -19,10 +19,12 @@
 #include <cstdint>
 #include <filesystem>
 #include <format>
+#include <functional>
 #include <limits>
 #include <span>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -39,6 +41,22 @@ namespace
 	std::wstring ToWideName(const std::string& name)
 	{
 		return std::wstring(name.begin(), name.end());
+	}
+
+	// StaticMesh 실행 중 번호별 Hakko 등록 이름이다. 번호는 다시 쓰이지 않고 이름은 번호로만 정해지므로 지우지 않는다.
+	// ID는 저장하지 않는다. 메시 해제로 다른 메시의 ID가 옮겨질 수 있어 매번 이 이름으로 현재 ID를 조회한다.
+	std::unordered_map<std::uint64_t, std::wstring> staticMeshNames;
+
+	const std::wstring& GetStaticMeshName(const StaticMesh& mesh)
+	{
+		const std::uint64_t instanceID = mesh.GetInstanceID();
+		const auto found = staticMeshNames.find(instanceID);
+		if (found != staticMeshNames.end()) { return found->second; }
+
+		// 처음 보는 메시만 이름을 만든다. 다 만든 뒤 넣어, 만드는 중 예외가 나도 빈 이름이 남지 않게 한다.
+		std::wstring name = ToWideName(MakeHakkoAssetName("StaticMesh", mesh));
+		const auto [entry, isInserted] = staticMeshNames.emplace(instanceID, std::move(name));
+		return entry->second;
 	}
 
 	/**
@@ -188,8 +206,7 @@ Hakko::DataHub::VertexSkinned HakkoResources::MakeSkinnedVertex(const StaticMesh
 
 bool HakkoResources::PrepareStaticMesh(const StaticMesh& mesh)
 {
-	const std::string hakkoName = MakeHakkoAssetName("StaticMesh", mesh);
-	const std::wstring name = ToWideName(hakkoName);
+	const std::wstring& name = GetStaticMeshName(mesh);
 	if (Hakko::DataHub::GetMeshId(name) != 0) { return true; }
 
 	// 스킨 메시는 정점마다 뼈 번호와 가중치를 더한 스킨 정점으로 등록한다. skinWeights는 vertices와 같은 개수와 순서다.
@@ -223,7 +240,7 @@ bool HakkoResources::PrepareStaticMesh(const StaticMesh& mesh)
 
 	if (meshId == 0)
 	{
-		Log::Write(LogLevel::Error, "RenderScene", std::format("Failed to register static mesh {} ('{}')", hakkoName, mesh.GetPath()));
+		Log::Write(LogLevel::Error, "RenderScene", std::format("Failed to register static mesh {} ('{}')", MakeHakkoAssetName("StaticMesh", mesh), mesh.GetPath()));
 
 		return false;
 	}
@@ -237,21 +254,78 @@ bool HakkoResources::PrepareStaticMesh(const StaticMesh& mesh)
 
 Hakko::DataHub::MeshID HakkoResources::FindStaticMeshId(const StaticMesh& mesh)
 {
-	return Hakko::DataHub::GetMeshId(ToWideName(MakeHakkoAssetName("StaticMesh", mesh)));
+	return Hakko::DataHub::GetMeshId(GetStaticMeshName(mesh));
 }
 
 namespace
 {
+	// 텍스처 조합의 정체다. 칸마다 넣은 Texture2D의 실행 중 번호이고, 0이면 그 칸은 기본 텍스처다.
+	// slot3Kind는 칸 3 텍스처의 뜻('E' 발광, 'M' 털 마스크)이며, 칸 3이 비면 두 뜻이 같은 조합이므로 0이다.
+	struct TexturePropKey
+	{
+		std::uint64_t baseColor = 0;
+		std::uint64_t normal = 0;
+		std::uint64_t orm = 0;
+		std::uint64_t slot3 = 0;
+		char slot3Kind = 0;
+
+		bool operator==(const TexturePropKey&) const = default;
+	};
+
+	// seed에 value의 해시를 섞는다. 계산식은 boost::hash_combine과 같고, 상수는 비트를 고르게 퍼뜨리려는 고정값이다.
+	template <typename T>
+	void HashCombine(std::size_t& seed, const T& value)
+	{
+		seed ^= std::hash<T>{}(value) + 0x9e3779b97f4a7c15ull + (seed << 6) + (seed >> 2);
+	}
+
+	struct TexturePropKeyHash
+	{
+		std::size_t operator()(const TexturePropKey& key) const noexcept
+		{
+			std::size_t seed = 0;
+			HashCombine(seed, key.baseColor);
+			HashCombine(seed, key.normal);
+			HashCombine(seed, key.orm);
+			HashCombine(seed, key.slot3);
+			HashCombine(seed, key.slot3Kind);
+			return seed;
+		}
+	};
+
+	// 이미 등록한 조합의 ID다. 엔진은 에셋 텍스처와 조합을 Hakko에서 해제하지 않고 Hakko도 한 번만 초기화하므로 계속 유효하다.
+	// 조합을 해제하면 Hakko가 다른 조합의 ID를 옮기므로, 에셋 텍스처나 조합을 해제하는 코드를 추가하면 이 표를 함께 비워야 한다.
+	std::unordered_map<TexturePropKey, Hakko::DataHub::TexPropID, TexturePropKeyHash> preparedTextureProps;
+
+	std::uint64_t GetTextureInstanceID(const Texture2D* texture)
+	{
+		return texture != nullptr ? texture->GetInstanceID() : 0;
+	}
+
 	/**
 	 * PrepareTextureProp와 PrepareFurTextureProp의 공통 본문이다. 칸 3에는 slot3Texture를 넣고, 없으면 검정 기본값을 넣는다.
-	 * slot3Tag는 조합 이름에서 칸 3 텍스처를 구분하는 표시다. 같은 텍스처라도 칸 3의 뜻이 다르면 다른 조합이 된다.
+	 * slot3Kind는 칸 3 텍스처의 뜻('E' 또는 'M')이다. 같은 텍스처라도 칸 3의 뜻이 다르면 다른 조합이 된다.
 	 */
-	bool PrepareTexturePropWithSlot3(const Material* material, const Texture2D* slot3Texture, const char* slot3Tag, Hakko::DataHub::TexPropID& outTexturePropID)
+	bool PrepareTexturePropWithSlot3(const Material* material, const Texture2D* slot3Texture, char slot3Kind, Hakko::DataHub::TexPropID& outTexturePropID)
 	{
 		outTexturePropID = 0;
 
 		// 재질 미지정은 오류용 조합 0을 사용한다.
 		if (material == nullptr) { return true; }
+
+		// 같은 칸 구성이면 처음 준비한 ID를 그대로 쓴다. 키는 재질의 현재 값으로 만들므로 재질을 다시 읽거나 리임포트하면 새 키가 된다.
+		const MaterialParameters& parameters = material->parameters;
+		const TexturePropKey key{
+			GetTextureInstanceID(parameters.baseColorTexture.get()),
+			GetTextureInstanceID(parameters.normalTexture.get()),
+			GetTextureInstanceID(parameters.ormTexture.get()),
+			GetTextureInstanceID(slot3Texture),
+			slot3Texture != nullptr ? slot3Kind : '\0' };
+		if (const auto found = preparedTextureProps.find(key); found != preparedTextureProps.end())
+		{
+			outTexturePropID = found->second;
+			return true;
+		}
 
 		// 색상 텍스처가 없으면 흰색을 곱해 재질의 기본 색상 계수를 그대로 적용한다.
 		Hakko::DataHub::TexID baseColorTextureID = RESERVED_TEX_NONE_DIFFUSE_ID;
@@ -288,12 +362,14 @@ namespace
 		if (slot3Texture != nullptr)
 		{
 			if (!HakkoResources::PrepareTexture2D(*slot3Texture, slot3TextureID)) { return false; }
+			const char slot3Tag[] = { '|', slot3Kind, '=', '\0' };
 			name += slot3Tag + MakeHakkoAssetName("Texture", *slot3Texture);
 		}
 
 		const Hakko::DataHub::TexPropID existingTexturePropID = Hakko::DataHub::GetTexPropId(name);
 		if (existingTexturePropID != 0)
 		{
+			preparedTextureProps.emplace(key, existingTexturePropID);
 			outTexturePropID = existingTexturePropID;
 			return true;
 		}
@@ -315,6 +391,7 @@ namespace
 		upload.command = Hakko::DataHub::RTBCMD_Upload_Prop;
 		Hakko::DataHub::SendRTB(upload);
 
+		preparedTextureProps.emplace(key, texturePropID);
 		outTexturePropID = texturePropID;
 
 		return true;
@@ -323,12 +400,12 @@ namespace
 
 bool HakkoResources::PrepareTextureProp(const Material* material, Hakko::DataHub::TexPropID& outTexturePropID)
 {
-	return PrepareTexturePropWithSlot3(material, material != nullptr ? material->parameters.emissiveTexture.get() : nullptr, "|E=", outTexturePropID);
+	return PrepareTexturePropWithSlot3(material, material != nullptr ? material->parameters.emissiveTexture.get() : nullptr, 'E', outTexturePropID);
 }
 
 bool HakkoResources::PrepareFurTextureProp(const Material* material, Hakko::DataHub::TexPropID& outTexturePropID)
 {
-	return PrepareTexturePropWithSlot3(material, material != nullptr ? material->parameters.furMaskTexture.get() : nullptr, "|M=", outTexturePropID);
+	return PrepareTexturePropWithSlot3(material, material != nullptr ? material->parameters.furMaskTexture.get() : nullptr, 'M', outTexturePropID);
 }
 
 bool HakkoResources::PrepareParticleTextureProp(const Texture2D* texture, Hakko::DataHub::TexPropID& outTexturePropID)

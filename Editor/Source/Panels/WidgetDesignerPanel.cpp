@@ -213,8 +213,12 @@ bool WidgetDesignerPanel::Save()
 		return false;
 	}
 
-	// 다음에 이 파일을 읽는 곳이 새 내용을 보도록 캐시를 버린다. 이미 띄운 위젯은 그대로다.
-	AssetManager::Get().UnloadAssetFile(relativePath);
+	// 에디터 안 편집이므로 캐시한 같은 트리의 값을 바꾼다. 다음에 위젯을 만드는 곳이 새 내용을 보고, 이미 띄운 위젯은 그대로다.
+	// 파일은 이미 썼으므로 다시 읽기에 실패해도 저장한 것으로 둔다. 실패 이유는 ReloadWidgetTreeFile이 남긴다.
+	if (AssetManager::Get().ReloadWidgetTreeFile(relativePath) == nullptr)
+	{
+		Log::Write(LogLevel::Warning, "Editor", "Saved, but could not reload the widget file: " + relativePath);
+	}
 	undoRedo->MarkSaved(*this);
 	Log::Write(LogLevel::Info, "Editor", "Saved widget file: " + relativePath);
 	return true;

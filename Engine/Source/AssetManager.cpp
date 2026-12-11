@@ -913,9 +913,30 @@ std::shared_ptr<const WidgetTree> AssetManager::LoadWidgetTree(std::string_view 
 	const std::u8string nameUtf8 = fileNameUtf8.substr(0, fileNameUtf8.size() - WidgetTreeFileExtension.size());
 	const std::u8string pathUtf8 = requestedPath.generic_u8string();
 
-	std::shared_ptr<const WidgetTree> tree = std::make_shared<const WidgetTree>(std::string(nameUtf8.begin(), nameUtf8.end()), std::string(pathUtf8.begin(), pathUtf8.end()), std::move(root));
+	std::shared_ptr<WidgetTree> tree = std::make_shared<WidgetTree>(std::string(nameUtf8.begin(), nameUtf8.end()), std::string(pathUtf8.begin(), pathUtf8.end()), std::move(root));
 	widgetTrees.emplace(resolved->cacheKey, tree);
 	return tree;
+}
+
+std::shared_ptr<const WidgetTree> AssetManager::ReloadWidgetTreeFile(std::string_view relativePath)
+{
+	const std::optional<ResolvedAssetPath> resolved = ResolveAssetPath(relativePath);
+	if (!resolved.has_value())
+	{
+		Log::Write(LogLevel::Error, "AssetManager", "Failed to resolve widget tree path: " + std::string(relativePath));
+		return nullptr;
+	}
+
+	// 아직 불러온 적이 없으면 쥔 곳도 없으므로 처음 불러오는 것과 같다.
+	const auto cached = widgetTrees.find(resolved->cacheKey);
+	if (cached == widgetTrees.end()) { return LoadWidgetTree(relativePath); }
+
+	// 같은 객체의 값만 바꿔, 이 트리를 쥔 모든 곳이 다음에 위젯을 만들 때 새 값을 읽게 한다.
+	// 실패 이유는 ReadWidgetTreeFile이 남기며, 실패하면 값을 바꾸지 않는다.
+	WidgetNodeData root;
+	if (!ReadWidgetTreeFile(resolved->absolutePath, *this, root)) { return nullptr; }
+	cached->second->root = std::move(root);
+	return cached->second;
 }
 
 std::shared_ptr<const Prefab> AssetManager::LoadPrefab(std::string_view relativePath)

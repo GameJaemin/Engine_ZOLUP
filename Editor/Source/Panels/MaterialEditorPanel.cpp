@@ -51,6 +51,25 @@ void MaterialEditorPanel::Open(const std::string& relativePath)
 	shouldFocusWindow = true;
 }
 
+void MaterialEditorPanel::ReopenAfterAssetReload()
+{
+	if (material == nullptr) { return; }
+
+	// 옛 객체를 놓기 전에 경로를 복사해 둔다. 실패 이유는 LoadMaterial이 남긴다.
+	const std::string path = material->GetPath();
+	std::shared_ptr<const Material> reloaded = AssetManager::Get().LoadMaterial(path);
+	if (!IsAssetUsable(reloaded))
+	{
+		Log::Write(LogLevel::Warning, "Editor", "Closed the material editor because the material could not be reloaded: " + path);
+		material.reset();
+		return;
+	}
+	material = std::move(reloaded);
+	// base 경로와 털 값 사본은 옛 파일 내용에서 왔으므로 새 객체에서 다시 채운다.
+	basePathCache.reset();
+	isFurEdited = false;
+}
+
 void MaterialEditorPanel::Draw()
 {
 	if (material == nullptr) { return; }
