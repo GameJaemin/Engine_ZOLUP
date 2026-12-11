@@ -27,16 +27,16 @@ struct WidgetNodeData
 	std::vector<WidgetNodeData> children;
 };
 
-/** UI 파일(.widget.json) 하나의 내용이다. AssetManager가 캐시하고 const로 공유하며, 위젯은 InstantiateWidgetTree로 만든다. */
+/**
+ * UI 파일(.widget.json) 하나의 내용이다. 이름과 경로는 정체성이고, 값은 root에 있다. 위젯은 InstantiateWidgetTree로 만든다.
+ * 쓰는 쪽은 const로 공유한다. 파일로 만든 트리의 값은 AssetManager::ReloadWidgetTreeFile이 메인 스레드에서 프레임 사이에 같은 객체 안에서 바꿀 수 있다.
+ */
 class WidgetTree : public Asset
 {
 public:
 	WidgetTree(std::string newName, std::string newPath, WidgetNodeData newRoot);
 
-	/** 루트 위젯의 데이터다. 반환한 참조는 이 객체가 살아 있는 동안 사용한다. */
-	const WidgetNodeData& GetRoot() const { return root; }
-
-private:
+	// 루트 위젯의 데이터다.
 	WidgetNodeData root;
 };
 

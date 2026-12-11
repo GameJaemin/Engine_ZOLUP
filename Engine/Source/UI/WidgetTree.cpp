@@ -86,7 +86,7 @@ std::unique_ptr<Widget> InstantiateWidgetTree(const WidgetNodeData& root, std::s
 
 std::unique_ptr<Widget> InstantiateWidgetTree(const WidgetTree& tree)
 {
-	return InstantiateWidgetTree(tree.GetRoot(), tree.GetPath());
+	return InstantiateWidgetTree(tree.root, tree.GetPath());
 }
 
 void LogWidgetNotFound(std::string_view name, const std::type_info& type)
