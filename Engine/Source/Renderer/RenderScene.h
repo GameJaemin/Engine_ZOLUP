@@ -3,12 +3,14 @@
 #include "Core/Math/Vector3.h"
 #include "DataHub_RTB.h"
 #include "DataHub_Types.h"
+#include "Renderer/FurRendering.h"
 
 #include <DirectXCollision.h>
 
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <random>
 #include <string>
@@ -20,11 +22,14 @@
 class ExponentialHeightFogComponent;
 class GameObject;
 class LightComponent;
+class Material;
 class ParticleSystemComponent;
+class PreComputeSlotAllocator;
 class ReflectionCaptureComponent;
 class SceneCapture2DComponent;
 class SkyboxComponent;
 class SkyLightComponent;
+class StaticMesh;
 class StaticMeshComponent;
 struct CameraViewInfo;
 struct DebugDrawList;
@@ -77,6 +82,9 @@ public:
 
 	/** 렌더링 대상에서 제거하고 등록한 객체 데이터 ID를 반납한다. 추가하지 않은 대상은 무시한다. */
 	void RemoveStaticMeshComponent(StaticMeshComponent* component);
+
+	/** component의 털 묶음이 다음 계산에서 털끝을 쉬는 자리에 놓게 한다. 털 묶음이 없으면 아무것도 하지 않는다. */
+	void ResetFurSimulation(const StaticMeshComponent* component);
 
 private:
 	// 비소유이며 추가한 순서를 유지한다.
@@ -161,9 +169,6 @@ public:
 	/** 방출기에서 제거하고 만든 파티클 버퍼를 해제한다. 등록되지 않은 대상은 무시한다. */
 	void RemoveParticleSystemComponent(ParticleSystemComponent* component);
 
-	/** layer의 파티클 계산 칸을 firstSlot부터 끝까지 끈다. 칸 설정은 다시 보내기 전까지 레이어에 남으므로 쓰지 않는 칸에 부른다. */
-	static void DisableParticleSimulations(std::uint8_t layer, std::uint8_t firstSlot);
-
 	/**
 	 * 파티클 시간을 deltaSeconds(초)만큼 쌓는다. 시뮬레이션은 다음 PrepareFrame에서 한다. 양수가 아니면 무시한다.
 	 * 시간을 쌓지 않은 프레임의 파티클은 멈춘 채로 그려진다. World::Update가 부르고, 멈춘 World를 움직여 보여 줄 쪽은 직접 부른다.
@@ -205,13 +210,13 @@ private:
 	float PickBurstInterval(const ParticleSettings& settings);
 
 	/**
-	 * 버퍼를 만든 방출기를 등록 순서대로 최대 RENDER_BUILTIN_PRECOMPUTE_MAX개까지 지정한 레이어에 그린다. 넘친 방출기는 경고 후 그리지 않는다.
+	 * 버퍼를 만든 방출기를 등록 순서대로 computeSlots에서 칸을 받아 지정한 레이어에 그린다. 칸을 받지 못한 방출기는 경고 후 그리지 않는다.
 	 * deltaSeconds(초)가 양수면 이번 레이어에서 시뮬레이션 칸을 켜고, 아니면 칸을 끄고 그리기만 한다.
 	 * Emitting이 꺼진 방출기는 새로 내보내지 않는다. Burst 방출기는 burstsThisFrame인 프레임에만 내보낸다.
 	 * hiddenGameObjects에 든 객체는 시뮬레이션은 하고 그리지만 않는다.
-	 * 칸 설정은 레이어에 남으므로 쓰지 않는 칸까지 매번 모두 덮어쓴다.
+	 * 쓰지 않은 칸은 부르는 쪽이 computeSlots.DisableUnused로 끈다.
 	 */
-	void PrepareParticles(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, const std::unordered_set<const GameObject*>& hiddenGameObjects, float deltaSeconds, std::uint8_t layer);
+	void PrepareParticles(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, const std::unordered_set<const GameObject*>& hiddenGameObjects, float deltaSeconds, PreComputeSlotAllocator& computeSlots, std::uint8_t layer);
 
 	// 아직 시뮬레이션에 쓰지 않은 파티클 시간(초)이다. 이번 프레임에 처음 준비하는 레이어가 가져가고 0으로 비운다.
 	float pendingParticleSeconds = 0.0f;
@@ -226,6 +231,54 @@ private:
 	std::vector<ParticleSystemComponent*> particleSystemComponents;
 	// 키는 비소유다. 컴포넌트 제거 시 항목도 제거한다.
 	std::unordered_map<const ParticleSystemComponent*, ParticleBufferEntry> particleBuffers;
+
+	// 털
+private:
+	// 컴포넌트 하나에서 같은 털 재질을 쓰는 섹션들의 버퍼다. 털 끝 상태가 객체마다 다르므로 메시 에셋이 아니라 컴포넌트마다 둔다.
+	struct FurBufferEntry
+	{
+		// 만들 때의 메시와 털 재질이다. 해제된 에셋 자리에 새 에셋이 같은 주소로 생겨도 같다고 보지 않도록 공유 참조로 든다.
+		std::shared_ptr<const StaticMesh> mesh;
+		std::shared_ptr<const Material> material;
+		// 이 재질을 쓰는 섹션 번호를 오름차순으로 담는다.
+		std::vector<std::size_t> sectionIndices;
+		// bufferCount가 0이면 만들기에 실패한 것이며 메시, 재질 및 섹션이 바뀔 때까지 다시 시도하지 않는다.
+		FurRendering::FurBuffers buffers;
+		// 재질 값(DtB_Fur)과 계산 값(DtB_FurSim) DataBox다. 0이면 아직 만들지 않았다. 버퍼를 해제할 때 함께 지운다.
+		Hakko::DataHub::DataBoxID furParamsId = 0;
+		Hakko::DataHub::DataBoxID simId = 0;
+		// 스킨 메시에서 피부 위치만 다시 계산하는 DtB_FurSim이다(dt 0, reset 0). simId와 나눠 같은 프레임 다른 레이어의 시간 값을 덮지 않는다.
+		Hakko::DataHub::DataBoxID skinOnlySimId = 0;
+		// 계산 결과가 아직 없거나 ResetFurSimulation을 불렀으면 true다. 다음 계산에서 털끝을 쉬는 자리에 놓는다.
+		bool needsReset = true;
+		// 마지막으로 계산할 때의 셰이더 월드 행렬이다. 시간이 흐르지 않는데 이 값이 바뀌면 털끝을 쉬는 자리로 다시 놓는다.
+		DirectX::XMFLOAT4X4 computedWorldMatrix{};
+	};
+
+	/**
+	 * DataHub 초기화 후 Sketch 전에 호출한다. 컴포넌트마다 실제로 쓰는 재질이 Fur인 섹션을 재질별로 묶어 버퍼를 맞춘다.
+	 * 묶음(메시, 재질, 섹션)이 같으면 그대로 두고, 바뀌었으면 이전 버퍼를 해제하고 새로 만든다. 털 값만 바뀐 경우는 버퍼를 다시 만들지 않는다.
+	 * 꺼진 객체나 메시가 없는 컴포넌트는 버퍼를 해제하므로 다시 켜면 털이 처음 상태에서 시작한다. 할당 실패 예외는 전파한다.
+	 */
+	void PrepareFurBuffers();
+
+	/** entries의 버퍼와 DataBox를 모두 해제한다. */
+	static void ReleaseFurBufferEntries(const std::vector<FurBufferEntry>& entries);
+
+	/**
+	 * entry를 털로 그릴 수 있으면 값을 갱신하고 필요할 때 계산 칸을 받아 털 계산을 꽂은 뒤 셸 요청을 보내고 true를 반환한다.
+	 * 계산은 시간이 흐른 레이어(deltaSeconds가 양수), 결과가 아직 없거나 리셋을 요청했을 때, 시간이 멈췄는데 객체가 움직였을 때 한다.
+	 * boneDataId가 0이 아니면(스킨 메시) 그 밖의 레이어에서도 털끝은 두고 피부 위치만 다시 계산한다. 아니면 같은 결과를 그리기만 한다.
+	 * hasDirectionalShadow면 셸을 털 겹까지 캐스케이드 0 그림자에도 보낸다. 그림자를 보내지 못해도 셸은 그린 것으로 본다.
+	 * 버퍼, DrawProp, 텍스처 조합, 계산 칸 중 하나라도 없으면 false를 반환하며 부르는 쪽이 털 없이 일반 재질로 그린다.
+	 * generalId는 그 레이어 첫 털 섹션의 객체 데이터다. 월드 행렬이 객체마다 하나라 계산과 셸 그리기에 같이 쓴다.
+	 */
+	bool PrepareFurDraw(FurBufferEntry& entry, Hakko::DataHub::DataBoxID generalId, Hakko::DataHub::DataBoxID boneDataId, const DirectX::XMMATRIX& shaderWorldMatrix, float deltaSeconds, bool hasDirectionalShadow, PreComputeSlotAllocator& computeSlots, std::uint8_t layer);
+
+	// 키는 비소유다. 컴포넌트를 제거할 때 버퍼를 해제하고 항목도 지운다. 값은 재질이 처음 나온 섹션 순서다.
+	std::unordered_map<const StaticMeshComponent*, std::vector<FurBufferEntry>> furBuffers;
+	// 계산 칸이 모자라 털을 털 없이 그렸다고 경고했으면 true다. 장면마다 한 번만 경고한다.
+	bool hasWarnedFurSlotLimit = false;
 
 	// 캡처
 public:
@@ -318,13 +371,15 @@ private:
 	 * debugDraws의 메시 외곽선은 그 컴포넌트의 요청을 제출할 때 같은 객체 데이터로 마스크 요청을 추가하며 깊이 검사 없이 그린다.
 	 * hiddenGameObjects에 든 객체의 메시는 요청을 만들지 않으므로 그림자와 외곽선도 그리지 않는다.
 	 * 지정한 레이어의 외곽선 기능은 외곽선이 있을 때만 켠다. 외곽선 색 데이터 등록에 실패하면 경고를 남기고 그 외곽선만 건너뛴다.
+	 * 털 섹션은 PrepareFurDraw가 성공하면 재질 묶음마다 셸 요청 하나와 털 그림자로 그리고, 외곽선은 털 계산의 일반 결과 메시(피부 윤곽)로 한 번 보낸다.
+	 * furDeltaSeconds(초)는 이 레이어의 털 계산 시간이고, 계산 칸은 computeSlots에서 받는다.
 	 * 준비 실패 시 지정한 레이어의 불투명, 투명, 그림자, 디버그 및 외곽선 마스크 요청 목록을 비우고 false를 반환한다.
 	 * 요청 생성부터 렌더러의 요청 소비까지 메시, 텍스처와 조합 ID를 재배치하거나 DataHub를 종료하면 안 된다.
 	 * 새 텍스처와 조합의 업로드 요청은 같은 프레임에 렌더러가 처리해야 한다.
 	 * 경로 변환과 할당 실패 예외는 전파한다.
 	 * 재질 미지정은 오류용 조합 0을 사용한다. 색상 텍스처가 없는 재질은 기본 흰색에 재질 색상 계수를 적용한다.
 	 */
-	bool PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, bool hasDirectionalShadow, const DebugDrawList& debugDraws, const std::unordered_set<const GameObject*>& hiddenGameObjects, std::uint8_t layer);
+	bool PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, bool hasDirectionalShadow, const DebugDrawList& debugDraws, const std::unordered_set<const GameObject*>& hiddenGameObjects, float furDeltaSeconds, PreComputeSlotAllocator& computeSlots, std::uint8_t layer);
 
 	/** color의 디버그 색 데이터 ID를 찾고 없으면 등록한다. 등록에 실패하면 0을 반환한다. */
 	Hakko::DataHub::DataBoxID FindOrAddDebugColorId(const Vector3& color);
@@ -334,8 +389,8 @@ public:
 	void ReleaseLightData();
 
 	/**
-	 * 종료 시 장면 제출을 중단한 뒤 객체, 뼈 행렬 및 디버그 색 데이터 ID, 파티클 버퍼 목록과 메시 경계 상자 캐시를 비운다. 이후 이 장면을 제출하지 않는다.
-	 * 실제 객체 데이터와 파티클 버퍼는 DataHub에 남으며 GPU 작업 완료 뒤 DataHub 종료에서 정리한다.
+	 * 종료 시 장면 제출을 중단한 뒤 객체, 뼈 행렬 및 디버그 색 데이터 ID, 파티클과 털 버퍼 목록과 메시 경계 상자 캐시를 비운다. 이후 이 장면을 제출하지 않는다.
+	 * 실제 객체 데이터, 파티클과 털 버퍼는 DataHub에 남으며 GPU 작업 완료 뒤 DataHub 종료에서 정리한다.
 	 */
 	void ClearObjectDataIds();
 

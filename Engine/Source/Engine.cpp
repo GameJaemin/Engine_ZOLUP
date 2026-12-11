@@ -5,7 +5,9 @@
 #include "Core/Math/Vector2.h"
 #include "Component/EngineComponentTypes.h"
 #include "IApplication.h"
+#include "Renderer/FurRendering.h"
 #include "Renderer/PostProcessPasses.h"
+#include "Renderer/PreComputeSlotAllocator.h"
 #include "Renderer/RenderScene.h"
 #include "Renderer/SceneRenderRequest.h"
 #include "Renderer/TextureRenderTarget2D.h"
@@ -43,6 +45,9 @@ namespace
 	// 후처리 설정은 레이어마다 따로 저장되므로 새로 만든 레이어에도 같은 설정을 보낸다.
 	void ConfigureDefaultRenderPasses(std::uint8_t layer)
 	{
+		// 털 셸이 그리기 데이터 칸에서 털 값을 읽도록 칸 타입을 정한다. 털을 그리지 않는 요청은 이 칸이 비어 있다.
+		FurRendering::ConfigureLayer(layer);
+
 		// 포워드 SSAO가 읽을 불투명 깊이를 먼저 만든다.
 		Hakko::DataHub::SetLayerEarlyZ(true, layer);
 
@@ -300,6 +305,17 @@ bool Engine::Initialize(bool enableGui)
 		return false;
 	}
 
+	// 표시 조건은 같은 타입의 다른 속성을 가리키므로, 게임 타입까지 모두 등록한 뒤 한 번에 검사한다.
+	// 잘못된 조건을 한 번에 모두 로그로 남기도록 세 등록부를 모두 검사한 뒤 판단한다.
+	const bool areComponentConditionsValid = componentTypeRegistry.ValidateFieldConditions();
+	const bool areWidgetConditionsValid = widgetTypeRegistry.ValidateFieldConditions();
+	const bool arePanelSlotConditionsValid = panelSlotTypeRegistry.ValidateFieldConditions();
+	if (!areComponentConditionsValid || !areWidgetConditionsValid || !arePanelSlotConditionsValid)
+	{
+		Log::Write(LogLevel::Error, "Engine", "Field display condition is invalid");
+		return false;
+	}
+
 	if (!joltRuntime.Initialize()) { return false; }
 
 	// 창 초기화가 메인 스레드의 COM 방식을 정하므로, COM을 쓰는 오디오보다 먼저 한다.
@@ -340,6 +356,11 @@ bool Engine::Initialize(bool enableGui)
 		Log::Write(LogLevel::Error, "Engine", "DataHub initialization failed");
 		return false;
 	}
+
+	// 렌더러는 Init 때 있는 DataBox 타입만 데이터 칸을 만들므로 털 타입을 먼저 등록한다.
+	FurRendering::RegisterDataBoxTypes();
+	// 털 셰이더 등록에 실패해도 털만 쓸 수 없고 나머지는 동작하므로 엔진 초기화는 계속한다. 실패 이유는 함수가 남긴다.
+	if (!FurRendering::RegisterShaders()) { Log::Write(LogLevel::Warning, "Engine", "Shell fur is disabled"); }
 
 	if (!newRenderer->Init(windowsApplication.GetWindowHandle(), clientWidth, clientHeight))
 	{
@@ -481,7 +502,7 @@ int Engine::RunFrameLoop(IApplication& application)
 		Hakko::DataHub::SetLayerCompositeTarget({});
 		Hakko::DataHub::SetLayerViewport(Hakko::DataHub::Layer_Viewport{ renderArea.x, renderArea.y, renderArea.width, renderArea.height });
 		// 레이어 0은 장면을 그리지 않는 프레임에도 남으므로, 지난 프레임의 계산 칸이 해제된 버퍼로 돌지 않게 먼저 끈다.
-		RenderScene::DisableParticleSimulations(0, 0);
+		PreComputeSlotAllocator::DisableAll(0);
 
 		// 뷰포트마다 레이어 하나에 장면을 그린다. 준비에 성공한 요청만 0번부터 빈칸 없이 채운다.
 		// 건너뛴 요청이 쓰던 칸은 다음 요청이 덮거나 아래 축소로 사라진다. 방향광 그림자는 레이어 0에만 있다.

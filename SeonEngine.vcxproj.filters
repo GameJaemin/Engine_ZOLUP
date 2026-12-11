@@ -334,10 +334,19 @@
     <ClCompile Include="Engine\Source\Renderer\RenderScene.cpp">
       <Filter>Engine\Source\Renderer</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Renderer\FurMaterialFields.cpp">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Renderer\FurRendering.cpp">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Renderer\HakkoResources.cpp">
       <Filter>Engine\Source\Renderer</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Renderer\PostProcessPasses.cpp">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Renderer\PreComputeSlotAllocator.cpp">
       <Filter>Engine\Source\Renderer</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Renderer\TextureRenderTarget2D.cpp">
@@ -353,6 +362,9 @@
       <Filter>Engine\Source\Renderer</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Renderer\ParticleEffectFile.cpp">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Renderer\ParticleSettingsFields.cpp">
       <Filter>Engine\Source\Renderer</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Component\AnimationComponent.cpp">
@@ -816,6 +828,9 @@
     <ClInclude Include="Engine\Source\Renderer\ParticleEffectFile.h">
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\Renderer\ParticleSettingsFields.h">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\RenderScene.h">
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
@@ -828,10 +843,19 @@
     <ClInclude Include="Engine\Source\Renderer\ViewportRect.h">
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\Renderer\FurMaterialFields.h">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Renderer\FurRendering.h">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\HakkoResources.h">
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\PostProcessPasses.h">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Renderer\PreComputeSlotAllocator.h">
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\WidgetRenderer.h">
@@ -1000,6 +1024,9 @@
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Reflection\FieldValue.h">
+      <Filter>Engine\Source\Reflection</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Reflection\FieldInfo.h">
       <Filter>Engine\Source\Reflection</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Reflection\TypeRegistry.h">

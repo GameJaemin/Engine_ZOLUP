@@ -6,8 +6,12 @@
 #include <filesystem>
 #include <optional>
 #include <string>
+#include <string_view>
 
-/** 재질 파일(.material.json)에 적힌 값이다. 비어 있는 항목은 base 재질의 값(base가 없으면 MaterialParameters 기본값)을 쓴다. */
+/**
+ * 재질 파일(.material.json)에 적힌 값이다. 비어 있는 항목은 base 재질의 값(base가 없으면 MaterialParameters 기본값)을 쓴다.
+ * 셰이딩 모델이 쓰지 않는 항목은 적을 수 없다(FindValueUnusedByShadingModel).
+ */
 struct MaterialFileDefinition
 {
 	// 값을 복사해 올 재질의 경로다.
@@ -26,7 +30,19 @@ struct MaterialFileDefinition
 	std::optional<float> baseColorAlpha;
 	std::optional<float> roughness;
 	std::optional<float> metallic;
+	// 비어 있으면 DefaultLit이다. 모델 재질(base)은 항상 DefaultLit이라 Fur는 이 항목으로만 정한다.
+	std::optional<MaterialShadingModel> shadingModel;
+	// Fur: 저장소 루트 기준 털 마스크 텍스처 경로다. 선형(UNorm)으로 읽는다.
+	std::optional<std::string> furMaskTexturePath;
+	// Fur: 털 값이다. 파일의 "fur" 객체에서 빠진 항목은 FurMaterialParameters 기본값이며, 쓸 때는 모든 항목을 쓴다.
+	std::optional<FurMaterialParameters> fur;
 };
+
+/** definition의 셰이딩 모델이 쓰지 않는데 값이 있는 첫 항목의 파일 이름을, 없으면 nullopt를 반환한다. */
+std::optional<std::string_view> FindValueUnusedByShadingModel(const MaterialFileDefinition& definition);
+
+/** definition의 셰이딩 모델이 쓰지 않는 항목을 모두 비운다. 셰이딩 모델을 바꾼 뒤 저장하기 전에 부른다. */
+void RemoveValuesUnusedByShadingModel(MaterialFileDefinition& definition);
 
 /**
  * 절대 경로의 재질 파일을 읽고 검사한다. 에셋은 불러오지 않는다.

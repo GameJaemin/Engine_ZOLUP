@@ -11,6 +11,7 @@
 
 #include <cmath>
 #include <memory>
+#include <optional>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -103,6 +104,13 @@ enum class FieldVisibility : unsigned char
 	Hidden
 };
 
+/** 속성을 보일 조건이다. 같은 타입이나 부모의 int 또는 bool 속성 field의 값이 values 중 하나일 때만 보인다. bool은 false가 0, true가 1이다. */
+struct FieldCondition
+{
+	std::string field;
+	std::vector<int> values;
+};
+
 /** Inspector가 속성을 그릴 때 쓰는 표시 정보다. 값이 올바른지는 setter가 판단하며, 이 정보는 화면에만 쓴다. */
 struct FieldDisplay
 {
@@ -121,6 +129,10 @@ struct FieldDisplay
 	// 목록 속성에서 Inspector가 원소 추가와 삭제 버튼을 그릴지 정한다. 원소 값 편집은 이 값과 상관없이 된다.
 	// 원소 개수가 다른 상태와 맞아야 하는 목록(예: 애니메이션 노드)은 false로 둔다.
 	bool canResize = false;
+	// 같은 값을 가진 속성끼리 접을 수 있는 제목 아래에 모은다. 비어 있으면 묶음 없이 맨 위에 그린다.
+	std::string category;
+	// 있으면 조건을 만족할 때만 Inspector에 보인다. 숨겨도 저장과 복제에는 들어간다.
+	std::optional<FieldCondition> visibleWhen;
 };
 
 /** Inspector가 등록된 타입을 다룰 때 쓰는 표시 정보다. 저장, 생성 및 상속 규칙과는 별개다. */

@@ -27,6 +27,11 @@ void StaticMeshComponent::OnRegister()
 	registeredRenderScene = &renderScene;
 }
 
+void StaticMeshComponent::ResetFurSimulation()
+{
+	if (registeredRenderScene != nullptr) { registeredRenderScene->ResetFurSimulation(this); }
+}
+
 void StaticMeshComponent::SetStaticMesh(std::shared_ptr<const StaticMesh> newStaticMesh)
 {
 	staticMesh = std::move(newStaticMesh);

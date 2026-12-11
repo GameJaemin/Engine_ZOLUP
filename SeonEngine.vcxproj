@@ -164,13 +164,17 @@
     <ClCompile Include="Engine\Source\WorldContext.cpp" />
     <ClCompile Include="Engine\Source\Viewport.cpp" />
     <ClCompile Include="Engine\Source\Renderer\RenderScene.cpp" />
+    <ClCompile Include="Engine\Source\Renderer\FurMaterialFields.cpp" />
+    <ClCompile Include="Engine\Source\Renderer\FurRendering.cpp" />
     <ClCompile Include="Engine\Source\Renderer\HakkoResources.cpp" />
     <ClCompile Include="Engine\Source\Renderer\PostProcessPasses.cpp" />
+    <ClCompile Include="Engine\Source\Renderer\PreComputeSlotAllocator.cpp" />
     <ClCompile Include="Engine\Source\Renderer\TextureRenderTarget2D.cpp" />
     <ClCompile Include="Engine\Source\Renderer\WidgetRenderer.cpp" />
     <ClCompile Include="Engine\Source\Renderer\MaterialFile.cpp" />
     <ClCompile Include="Engine\Source\Renderer\ParticleEffect.cpp" />
     <ClCompile Include="Engine\Source\Renderer\ParticleEffectFile.cpp" />
+    <ClCompile Include="Engine\Source\Renderer\ParticleSettingsFields.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Source\Camera\CameraViewInfo.h" />
@@ -312,6 +316,7 @@
     <ClInclude Include="Engine\Source\Core\Math\AABB.h" />
     <ClInclude Include="Engine\Source\Component\ComponentReference.h" />
     <ClInclude Include="Engine\Source\Reflection\FieldValue.h" />
+    <ClInclude Include="Engine\Source\Reflection\FieldInfo.h" />
     <ClInclude Include="Engine\Source\Reflection\TypeRegistry.h" />
     <ClInclude Include="Engine\Source\Component\EngineComponentTypes.h" />
     <ClInclude Include="Engine\Source\GameObject.h" />
@@ -337,12 +342,16 @@
     <ClInclude Include="Engine\Source\Renderer\MaterialFile.h" />
     <ClInclude Include="Engine\Source\Renderer\ParticleEffect.h" />
     <ClInclude Include="Engine\Source\Renderer\ParticleEffectFile.h" />
+    <ClInclude Include="Engine\Source\Renderer\ParticleSettingsFields.h" />
     <ClInclude Include="Engine\Source\Renderer\RenderScene.h" />
     <ClInclude Include="Engine\Source\Renderer\SceneRenderRequest.h" />
     <ClInclude Include="Engine\Source\Renderer\TextureRenderTarget2D.h" />
     <ClInclude Include="Engine\Source\Renderer\ViewportRect.h" />
+    <ClInclude Include="Engine\Source\Renderer\FurMaterialFields.h" />
+    <ClInclude Include="Engine\Source\Renderer\FurRendering.h" />
     <ClInclude Include="Engine\Source\Renderer\HakkoResources.h" />
     <ClInclude Include="Engine\Source\Renderer\PostProcessPasses.h" />
+    <ClInclude Include="Engine\Source\Renderer\PreComputeSlotAllocator.h" />
     <ClInclude Include="Engine\Source\Renderer\WidgetRenderer.h" />
     <ClInclude Include="Engine\Source\Animation\AnimationClip.h" />
     <ClInclude Include="Engine\Source\Mesh\MeshVertex.h" />
