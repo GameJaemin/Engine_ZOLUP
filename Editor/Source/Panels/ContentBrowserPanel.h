@@ -22,6 +22,7 @@ enum class ContentBrowserEntryType
 	Map,
 	Widget,
 	Material,
+	ParticleEffect,
 	Image,
 	Binary,
 	File
@@ -125,6 +126,9 @@ public:
 
 	/** 더블클릭한 재질 파일의 저장소 기준 UTF-8 상대 경로를 반환하고 요청을 비운다. 요청이 없으면 std::nullopt다. */
 	std::optional<std::string> TakeMaterialOpenRequest();
+
+	/** 더블클릭한 파티클 효과 파일의 저장소 기준 UTF-8 상대 경로를 반환하고 요청을 비운다. 요청이 없으면 std::nullopt다. */
+	std::optional<std::string> TakeParticleEffectOpenRequest();
 
 	/** 놓은 요청을 반환하고 비운다. 요청이 없으면 std::nullopt다. */
 	std::optional<ContentBrowserPrefabDrop> TakePrefabDropRequest();
@@ -494,6 +498,9 @@ private:
 
 	// 재질 파일 열기 요청이 있으면 저장소 기준 UTF-8 상대 경로를 보관한다.
 	std::optional<std::string> requestedMaterialPath;
+
+	// 파티클 효과 파일 열기 요청이 있으면 저장소 기준 UTF-8 상대 경로를 보관한다.
+	std::optional<std::string> requestedParticleEffectPath;
 
 	// Hierarchy 객체를 놓은 요청이 있으면 보관한다. EditorApplication이 다음 프레임에 꺼낸다.
 	std::optional<ContentBrowserPrefabDrop> prefabDropRequest;

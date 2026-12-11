@@ -10,6 +10,7 @@
 #include "Panels/HierarchyPanel.h"
 #include "Panels/InspectorPanel.h"
 #include "Panels/MaterialEditorPanel.h"
+#include "Panels/ParticleEditorPanel.h"
 #include "Panels/StatsPanel.h"
 #include "Panels/ViewportPanel.h"
 #include "Panels/WidgetDesignerPanel.h"
@@ -67,6 +68,9 @@ private:
 	/** 콘텐츠 브라우저에서 더블클릭한 재질 파일을 재질 편집 창으로 연다. 고친 값은 바로 저장되므로 묻지 않는다. */
 	void ProcessMaterialOpenRequest();
 
+	/** 콘텐츠 브라우저에서 더블클릭한 파티클 효과 파일을 파티클 편집 창으로 연다. 고친 값은 바로 저장되므로 묻지 않는다. */
+	void ProcessParticleEffectOpenRequest();
+
 	/** 위젯 디자이너의 저장 버튼이나 Ctrl+S가 남긴 요청으로 UI 파일을 저장한다. */
 	void ProcessWidgetSaveRequest();
 
@@ -88,11 +92,17 @@ private:
 	/** Hierarchy의 Prefab 만들기 요청을 세션에 전달하고, 성공하면 콘텐츠 브라우저를 새로고침한다. */
 	void ProcessCreatePrefabRequest();
 
-	/** Hierarchy나 Inspector의 프리팹에 적용 요청을 세션에 전달하고, 성공하면 Inspector의 컴포넌트 복사본을 비운다. 결과는 로그로 알린다. */
+	/** Hierarchy나 Inspector의 프리팹에 적용 요청을 세션에 전달하고, 성공하면 ReleaseOldAssetObjects를 부른다. 결과는 로그로 알린다. */
 	void ProcessApplyPrefabRequest();
 
-	/** 콘텐츠 브라우저의 Reimport 요청을 세션에 전달하고, 성공하면 Inspector의 컴포넌트 복사본을 비운다. 결과는 로그로 알린다. */
+	/** 콘텐츠 브라우저의 Reimport 요청을 세션에 전달하고, 성공하면 ReleaseOldAssetObjects를 부른다. 결과는 로그로 알린다. */
 	void ProcessReimportRequest();
+
+	/**
+	 * 리임포트나 프리팹 적용이 에셋 캐시를 새 객체로 바꾼 뒤 부른다. 옛 에셋 객체를 쥔 에디터 쪽 기록
+	 * (Inspector의 컴포넌트 복사본, 재질 편집 창, 파티클 편집 창)을 정리한다. 캐시를 새 객체로 바꾸는 기능을 더하면 여기서 부른다.
+	 */
+	void ReleaseOldAssetObjects();
 
 	// 툴바 버튼이 남기는 요청이다. Paused에서 Play 버튼은 Resume을 남긴다.
 	enum class EditorPlayRequest : unsigned char { Play, Pause, Resume, Stop };
@@ -177,6 +187,7 @@ private:
 	// 미리보기 칸과 뷰포트는 엔진이 소유하고 이 패널이 빌려 쓴다.
 	WidgetDesignerPanel widgetDesignerPanel;
 	MaterialEditorPanel materialEditorPanel;
+	ParticleEditorPanel particleEditorPanel;
 	// 모든 뷰포트 창이 함께 쓰는 기즈모 모드와 스냅 설정이다.
 	ViewportGizmoSettings gizmoSettings;
 

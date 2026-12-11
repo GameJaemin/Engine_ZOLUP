@@ -3,7 +3,6 @@
 #include "Component/ColliderComponent.h"
 #include "Component/Component.h"
 #include "Reflection/TypeRegistry.h"
-#include "Component/ParticleSystemComponent.h"
 #include "Component/ReflectionCaptureComponent.h"
 #include "Component/SceneCapture2DComponent.h"
 #include "Component/SkyLightComponent.h"
@@ -27,8 +26,6 @@
 #include "Mesh/StaticMesh.h"
 #include "Physics/CollisionProfile.h"
 #include "Renderer/Material.h"
-#include "Renderer/ParticleEffectFile.h"
-#include "Renderer/ParticleSettingsFields.h"
 #include "Renderer/TextureRenderTarget2D.h"
 #include "Texture/TextureCube.h"
 #include "World.h"
@@ -140,68 +137,6 @@ namespace
 		ImGui::TextUnformatted(label);
 		ImGui::TableSetColumnIndex(1);
 		ImGui::SetNextItemWidth(-FLT_MIN);
-	}
-
-	/** GetParticleSettingsFields의 원소 주소를 목록 순서대로 담는다. 원본 목록이 프로그램 끝까지 살아 있어 주소가 유효하다. */
-	const std::vector<const FieldInfo<ParticleSettings>*>& GetParticleSettingsFieldPointers()
-	{
-		static const std::vector<const FieldInfo<ParticleSettings>*> pointers = []
-		{
-			std::vector<const FieldInfo<ParticleSettings>*> result;
-			for (const FieldInfo<ParticleSettings>& field : GetParticleSettingsFields()) { result.push_back(&field); }
-			return result;
-		}();
-		return pointers;
-	}
-
-	/**
-	 * component가 ParticleSystemComponent이고 에셋이 있으면 에셋 값을 그린다.
-	 * 바꾸면 파일에 쓰고 같은 에셋 객체를 다시 읽는다. 파일은 바로 저장되므로 World 수정으로 알리지 않는다.
-	 */
-	void DrawParticleEffectFields(Component& component)
-	{
-		const auto* particleSystem = dynamic_cast<const ParticleSystemComponent*>(&component);
-		if (particleSystem == nullptr) { return; }
-
-		// 좁은 Inspector에서도 문장이 잘리지 않게 칸 폭에서 줄을 바꾼다.
-		ImGui::PushTextWrapPos(0.0f);
-		const std::shared_ptr<const ParticleEffect>& effect = particleSystem->GetEffect();
-		if (!IsAssetUsable(effect))
-		{
-			ImGui::TextDisabled("Content Browser에서 새 파티클 효과를 만들어 effect에 지정하세요.");
-			ImGui::PopTextWrapPos();
-			return;
-		}
-		ImGui::TextDisabled("아래 값은 %s 파일에 바로 저장되며, 이 효과를 쓰는 모든 방출기에 적용됩니다.", effect->GetPath().c_str());
-		ImGui::PopTextWrapPos();
-
-		ParticleSettings edited = effect->settings;
-		bool changed = false;
-		// Texture는 경로 문자열이 아니라 파일 선택기로 고르므로 속성 목록에 없고, Rendering 묶음 끝에 따로 그린다.
-		const auto drawTextureRow = [&](std::string_view category)
-		{
-			if (category != "Rendering") { return; }
-			ImGui::PushID("Texture");
-			BeginFieldRow("Texture");
-			std::optional<std::string> chosenTexture;
-			if (PickTextureFile(effect->texture.get(), "없음 (둥근 점)", chosenTexture))
-			{
-				edited.texturePath = chosenTexture;
-				changed = true;
-			}
-			ImGui::PopID();
-		};
-		EditFieldList("ParticleEffectFields", GetParticleSettingsFieldPointers(), edited, &component,
-			[&changed](const FieldInfo<ParticleSettings>&) { changed = true; }, drawTextureRow);
-		if (!changed) { return; }
-
-		// 범위를 벗어난 값(예: 직접 입력한 maxParticles 0)은 쓰지 않아 다음 프레임에 원래 값이 다시 보인다.
-		if (FindInvalidParticleField(edited).has_value()) { return; }
-		// 실패 이유는 쓰기, 다시 읽기 함수가 남긴다.
-		std::filesystem::path absolutePath;
-		if (!Paths::GetAbsolutePath(effect->GetPath(), absolutePath) || !WriteParticleEffectFile(absolutePath, edited)) { return; }
-		// 같은 객체의 값이 바뀌므로 이 효과를 쥔 방출기는 다시 지정하지 않아도 다음 프레임부터 새 값으로 뿜는다.
-		AssetManager::Get().ReloadParticleEffectFile(effect->GetPath());
 	}
 
 	/**
@@ -451,7 +386,6 @@ void InspectorPanel::Draw(EditorSelection& selection)
 			DrawCapturePreview(*component);
 			DrawEnvironmentBake(*component);
 			didModifyWorld |= EditMaterialSlots(*component);
-			DrawParticleEffectFields(*component);
 		}
 		ImGui::PopID();
 	}
