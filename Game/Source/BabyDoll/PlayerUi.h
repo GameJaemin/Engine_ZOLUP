@@ -1,10 +1,12 @@
 #pragma once
 #include "Core/Math/Transform.h"
+#include "Core/Math/Vector2.h"
 #include "GameKeyBindings.h"
 #include "HudRoot.h"
 #include "PlayerGameHud.h"
 #include "PlayerModalHud.h"
 #include <array>
+#include <optional>
 #include <string>
 struct PlayerUi {
   PlayerUi();
@@ -13,7 +15,11 @@ struct PlayerUi {
   BabyDoll::HudRoot hud;
   BabyDoll::HudRoot::Image shade;
   BabyDoll::HudRoot::Text title, notice, hint;
-  std::array<BabyDoll::HudRoot::Text, 7> rows;
+  // 메뉴 줄 글자. 설정 화면에서는 rows가 항목 이름, values가 값 칸이다.
+  std::array<BabyDoll::HudRoot::Text, 12> rows, values;
+  // 설정 탭(조작 · 화면 · 소리 · 게임)과 지금 탭 밑줄, 키 매핑 묶음 제목.
+  std::array<BabyDoll::HudRoot::Text, 4> tabs, groups;
+  BabyDoll::HudRoot::Image tabLine;
   std::array<BabyDoll::HudRoot::Text, 6> keyLabels;
   std::array<BabyDoll::HudRoot::Image, 6> keys;
   std::array<BabyDoll::HudRoot::Image, 2> sliderTracks, sliderHandles;
@@ -21,6 +27,24 @@ struct PlayerUi {
   float volume = 1, sensitivity = .1f;
   bool disableAssist = false, loaded = false;
   bool soloControls = false, soloWasd = false;
+  // 스티치 추격 중 화면 오른쪽 위 후방 CCTV 화면 표시.
+  bool rearCam = false;
+  // 스티치 앞의 빨간 불(정면 조명 + 보조 조명). 기본은 꺼짐.
+  bool stitchRedLight = false;
+  // 스티치가 테이블·라디오·오리·문을 내려칠 때의 화면 흔들림. 기본은 켜짐.
+  bool smashShake = true;
+  // UI 기획서 v2 24장 필수 설정: 마우스 상하 반전, 발 차례 안내 표시.
+  bool invertY = false, footHint = true;
+  // 벽 뒤 링: 0 점선, 1 흐린 윤곽, 2 점 입자, 3 기본(가려짐).
+  int soundRingOcclusion = 0;
+  // 기본값으로 되돌리기의 감도. 게임 설정(config)의 처음 감도를 쓴다.
+  float defaultSensitivity = .1f;
+  // 설정 화면의 지금 탭, 조작 가이드를 설정에서 열었는지, 기본값 확인 대기.
+  int settingsTab = 0;
+  bool guideFromSettings = false, resetArmed = false;
+  std::string settingsMessage;
+  // 마우스로 메뉴를 고를 때 커서가 움직였는지 보려고 지난 위치를 둔다.
+  std::optional<Vector2> lastCursor;
   GameKeyBindings bindings;
   int captureBinding = -1;
   std::string bindingMessage;

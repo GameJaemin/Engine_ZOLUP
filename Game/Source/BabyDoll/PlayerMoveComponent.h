@@ -34,6 +34,8 @@ public:
 		position = value; bodyYaw = yaw; mode = state; actualSpeed = speed; velocity = PrototypeMath::Direction(yaw) * speed; if (foot >= 0 && foot != lastFoot) { ++stepCount; } lastFoot = foot; stumbleRemaining = stumbling ? 1.0f : 0.0f;
 	}
 	void RestoreFoot(int foot) { if (foot >= -1 && foot <= 1) { lastFoot = foot; sinceFoot = 10.0f; } }
+	/** 이동키 순서를 초기화한다. 다음 걸음은 어느 발로 시작해도 된다(멈춤·줍기·상호작용 동작 뒤). */
+	void ResetFootOrder() { lastFoot = -1; requiredFirstFoot = -1; sinceFoot = 10.0f; momentum = 0.0f; stumbleRemaining = 0.0f; }
 	bool HasMistake() const { return mistakeCount > 0; }
 	int GetMistakeCount() const { return mistakeCount; }
 	int GetMistakeFoot() const { return mistakeFoot; }

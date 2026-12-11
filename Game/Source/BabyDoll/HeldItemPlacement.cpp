@@ -156,6 +156,16 @@ bool BabyDollApplication::DropScenarioItem(bool activate, const HideTableCompone
   return false;
 }
 
+bool BabyDollApplication::HeldItemOnHead() const {
+  if (!contentScene || !inventory || inventory->Get(1) <= 0)
+    return false;
+  for (const auto &binding : contentScene->gameplay)
+    if (binding.acquired && binding.item.behavior == ContentBehavior::Lure &&
+        inventory->Holds(binding.item.keyID))
+      return true;
+  return false;
+}
+
 bool BabyDollApplication::SwapHeldItem(ContentGameplayBinding &target) {
   if (target.acquired || target.destroyed || target.lureRemaining>0 || target.item.keyID<=0) return false;
   for (const auto &held : contentScene->gameplay) {

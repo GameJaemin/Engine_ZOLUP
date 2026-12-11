@@ -9,6 +9,7 @@
 #include <cmath>
 #include "GameRig.h"
 #include "SoundRingAppearanceComponent.h"
+#include "SoundRingOcclusion.h"
 #include "ObjectSoundAuthoring.h"
 #include "ScenarioPerformance.h"
 #include "BabyDollV4.h"
@@ -310,7 +311,7 @@ namespace
 				[&](const auto& animation) { return animation->GetName() == clip && animation->duration > 0.0f; }) == 1) { continue; }
 			// Art-pending roles are optional. A later export with this same clip
 			// name becomes playable without changing the game code.
-			if(name=="Player"&&(role=="caught"||role=="pickup"||role=="carryIdle"||role=="carryWalk"||role=="carryRun"||role=="putDown"||role=="interactCarry"))continue;
+			if(name=="Player"&&(role=="caught"||role=="pickup"||role=="carryArms"||role=="carryIdle"||role=="carryWalk"||role=="carryRun"||role=="putDown"||role=="interactCarry"))continue;
 			Log::Write(LogLevel::Error, "BabyDoll Character", name + ": " + role + " requires one playable clip named " + clip);
 			return false;
 		}
@@ -388,6 +389,8 @@ bool LoadBabyDollCharacters(const std::filesystem::path& path, BabyDollCharacter
 			character.anchorNode = row["anchor"].GetString();
 		}
 		if(row.HasMember("headAnchor")){if(!row["headAnchor"].IsString())return false;character.headAnchorNode=row["headAnchor"].GetString();}
+		if(row.HasMember("carryArmsTime")){if(!row["carryArmsTime"].IsNumber())return false;character.carryArmsTime=row["carryArmsTime"].GetFloat();if(!std::isfinite(character.carryArmsTime)||character.carryArmsTime<0||character.carryArmsTime>60)return false;}
+		if(row.HasMember("headCarryOffset")){if(!row["headCarryOffset"].IsNumber())return false;character.headCarryOffset=row["headCarryOffset"].GetFloat();if(!std::isfinite(character.headCarryOffset)||std::abs(character.headCarryOffset)>200)return false;}
 		const auto number = [&](const char* key, float& target, float low, float high)
 		{
 			if (!row.HasMember(key) || !row[key].IsNumber()) { return false; }
@@ -401,6 +404,7 @@ bool LoadBabyDollCharacters(const std::filesystem::path& path, BabyDollCharacter
 		return number("height", character.height, 10, 2000) && number("yaw", character.yaw, -360, 360)
 			&& number("groundOffset", character.groundOffset, -500, 500)
 			&& optionalNumber("fidgetMin", character.fidgetMinSeconds, 0, 600) && optionalNumber("fidgetMax", character.fidgetMaxSeconds, 0, 600)
+			&& optionalNumber("tentacleOutSeconds", character.tentacleOutSeconds, 0, 30)
 			&& character.fidgetMinSeconds <= character.fidgetMaxSeconds
 			&& (!row.HasMember("fullBodyTentaclesOpen") || (row["fullBodyTentaclesOpen"].IsBool()
 				&& ((character.fullBodyTentaclesOpen = row["fullBodyTentaclesOpen"].GetBool()), true)));
@@ -468,7 +472,10 @@ void BabyDollApplication::PresentPlayerCharacter(float deltaTime, float speed)
 	const auto mode = player->GetMode();
 	const auto has = [&](std::string_view name) { return playerCharacter.clips.contains(std::string(name)) && playerAnimator->GetClipDuration(playerCharacter.Clip(name))>0; };
 	const bool crawlPassage = traversal->GetLink() && traversal->GetLink()->kind == TraversalKind::Crawl;
-	const auto updateCarryAnchor=[&]{if(!playerHandAnchor)return;Vector3 anchor;Matrix4x4 inv;const bool head=inventory->Get(1)>0&&(crawlPassage||mode==PlayerMode::Crawling);const auto& node=head?playerCharacter.headAnchorNode:playerCharacter.anchorNode;bool found=!node.empty()&&playerAnimator->TryGetNodeWorldPosition(node,anchor);if(head&&!found){anchor=player->GetPosition()+Vector3{0,config.playerHeight,0};found=true;}if(found&&playerObject->GetComponent<TransformComponent>()->GetWorldMatrix().GetAffineInverse(inv))playerHandAnchor->GetComponent<TransformComponent>()->SetPosition(inv.TransformPoint(anchor));};
+	// 미끼(오리·라디오)는 머리 위에 얹고 다닌다. 통로를 기어갈 때는 들고 있는 물건이 무엇이든 머리에 얹는다.
+	const bool crawlCarry=crawlPassage||mode==PlayerMode::Crawling;
+	const bool headCarry=inventory->Get(1)>0&&(crawlCarry||HeldItemOnHead());
+	const auto updateCarryAnchor=[&]{if(!playerHandAnchor)return;Vector3 anchor;Matrix4x4 inv;const bool head=headCarry;const auto& node=head?playerCharacter.headAnchorNode:playerCharacter.anchorNode;bool found=!node.empty()&&playerAnimator->TryGetNodeWorldPosition(node,anchor);if(head&&!found){anchor=player->GetPosition()+Vector3{0,config.playerHeight,0};found=true;}else if(head&&!crawlCarry){anchor.y+=playerCharacter.headCarryOffset;}if(found&&playerObject->GetComponent<TransformComponent>()->GetWorldMatrix().GetAffineInverse(inv))playerHandAnchor->GetComponent<TransformComponent>()->SetPosition(inv.TransformPoint(anchor));};
 	// v5 7.3: standing still with Stitch within ScaredIdleRadius (horizontal, same
 	// floor) plays Idle_Scared. It is a distance rule, not a heart-rate one.
 	bool scared = false;
@@ -525,6 +532,18 @@ void BabyDollApplication::PresentPlayerCharacter(float deltaTime, float speed)
 	crawlExitRemaining = speed < 15.0f ? (std::max)(0.0f, crawlExitRemaining - deltaTime) : 0.0f;
 	playerWakeRemaining = speed < 15.0f ? (std::max)(0.0f, playerWakeRemaining - deltaTime) : 0.0f;
 	if (!has(role)) { role = "idle"; loop = true; }
+	// 미끼를 머리 위에 얹고 다닐 때: 두 팔만 carryArms(Sprint) 클립의 머리 위로 든 자세로 고정하고,
+	// 하체·몸통은 위에서 고른 평소 대기/걷기/달리기 동작을 그대로 쓴다.
+	// 숨기·기어가기·잡힘·줍기 같은 다른 동작 중에는 팔 레이어를 끈다.
+	const bool carryArms = headCarry && has("carryArms") && !lowPose && mode == PlayerMode::Moving && playerActionRemaining <= 0
+		&& role != "crawlExit" && role != "wake" && role != "wakeSit";
+	if (carryArms)
+	{
+		const bool fresh = playerAnimator->GetLayerClipName() != playerCharacter.Clip("carryArms");
+		playerAnimator->PlayMaskedLayer(playerCharacter.Clip("carryArms"), {"clavicle_l", "clavicle_r"}, 0.2f, true, 0.0f);
+		if (fresh) { playerAnimator->SetLayerTime(playerCharacter.carryArmsTime); }
+	}
+	else if (!playerAnimator->GetLayerClipName().empty()) { playerAnimator->StopLayer(0.2f); }
 	playerAnimator->SetRootMotionInPlace(role=="hideExit" && exitPushOut);
 	const auto isFootClip = [](std::string_view r) { return r.size() >= 2 && (r.back() == 'L' || r.back() == 'R') && (r.starts_with("walk") || r.starts_with("jog") || r.starts_with("run")); };
 	const bool footClip = isFootClip(role);
@@ -581,6 +600,7 @@ void BabyDollApplication::PresentPlayerCharacter(float deltaTime, float speed)
 	playerAnimationRole = role;
 	// 기어가기 통로 안에서는 실제로 움직일 때만 크롤 동작을 진행하고, 멈추면 현재 포즈로 멈춘다.
 	float playbackRate = role == "crawl" && speed < 5.0f ? 0.0f : 1.0f;
+
 	const float clipDuration = playerAnimator->GetCurrentClipDuration();
 	if (locomotion && clipDuration > 0.0f && !freeMove && !player->IsStumbling())
 	{
@@ -614,6 +634,7 @@ bool BabyDollApplication::BuildMonster(std::string_view role)
 	GameObject* frontLight = GameRig::FindOrCreate(*world, "stitchFrontLight", "Stitch red front light", created);
 	if (!frontLight) { return false; }
 	monsterFrontLight = GameRig::Ensure<SpotLightComponent>(*frontLight, attached);
+	monsterFrontLightPlaced = monsterFrontLight->IsEnabled();
 	if (created || attached)
 	{
 		monsterFrontLight->SetColor({1.0f, 0.018f, 0.025f});
@@ -624,6 +645,7 @@ bool BabyDollApplication::BuildMonster(std::string_view role)
 	GameObject* frontFill = GameRig::FindOrCreate(*world, "stitchFill", "Stitch red close fill", created);
 	if (!frontFill) { return false; }
 	monsterFrontFill = GameRig::Ensure<PointLightComponent>(*frontFill, attached);
+	monsterFrontFillPlaced = monsterFrontFill->IsEnabled();
 	if (created || attached)
 	{
 		monsterFrontFill->SetColor({1.0f, 0.018f, 0.025f});
@@ -856,13 +878,21 @@ bool BabyDollApplication::OnInitialize(Engine& inEngine)
 	}
 	if (!soundRing || ringModel->meshes.empty()) { return false; }
 	// 맵의 표시 설정을 Play 복사본에만 적용한다. 편집 원본의 재질은 바꾸지 않는다.
+	// 왼발(파란 발)과 오른발(빨간 발) 두 가지 재질을 만들어 두고 걸음마다 바꾼다.
+	// 색만 다르고 셰이더(안쪽으로 갈수록 희미해지는 띠)는 같다.
 	MaterialParameters ringParameters = ringMaterial->parameters;
+	MaterialParameters rightRingParameters = ringMaterial->parameters;
+	rightRingParameters.baseColor = SoundRingAppearanceComponent{}.rightColor;
 	if (const auto* appearance = soundRing->GetComponent<SoundRingAppearanceComponent>())
 	{
 		ringParameters.baseColor = appearance->color;
 		ringParameters.baseColorAlpha = appearance->opacity;
+		rightRingParameters.baseColor = appearance->rightColor;
+		rightRingParameters.baseColorAlpha = appearance->opacity;
 	}
-	const auto ringInstance = std::make_shared<const Material>("Sound ring appearance", "", std::move(ringParameters));
+	const auto ringInstance = std::make_shared<const Material>("Sound ring appearance (left foot)", "", std::move(ringParameters));
+	soundRingMaterials = {ringInstance, std::make_shared<const Material>("Sound ring appearance (right foot)", "", std::move(rightRingParameters))};
+	soundRingFoot = 0;
 	std::vector<GameObject*> ringParts{ soundRing };
 	while (!ringParts.empty())
 	{
@@ -941,7 +971,7 @@ void BabyDollApplication::ResetRun(bool clearSaved)
 	previousPlayerPosition = playerStart;
 	previousPlayerYaw = player->GetYaw();
 	if (doll) { doll->Reset(playerStart); }
-	playerActionRemaining = playerActionLockRemaining = 0; playerActionKind="interact"; doorCooldownRemaining = 0; doorCooldownIndex = -1;
+	playerActionRemaining = playerActionLockRemaining = 0; catchGraceRemaining = 0; playerActionKind="interact"; doorCooldownRemaining = 0; doorCooldownIndex = -1;
 	playerWakeRemaining = playerAnimator && playerCharacter.clips.contains("wake") ? playerAnimator->GetClipDuration(playerCharacter.Clip("wake")) : 0.0f; wakeLockRemaining = playerWakeRemaining; respawnWaiting = false;
 	previousMonsterPosition = monsterStart;
 	previousMonsterYaw = brain->GetYaw();
@@ -1046,7 +1076,7 @@ void BabyDollApplication::RestoreCheckpoint()
 	previousPlayerPosition = checkpoint.playerPosition;
 	previousPlayerYaw = player->GetYaw();
 	if (doll) { doll->Reset(checkpoint.playerPosition); }
-	playerActionRemaining = playerActionLockRemaining = 0; playerActionKind="interact"; doorCooldownRemaining = 0; doorCooldownIndex = -1;
+	playerActionRemaining = playerActionLockRemaining = 0; catchGraceRemaining = 0; playerActionKind="interact"; doorCooldownRemaining = 0; doorCooldownIndex = -1;
 	playerWakeRemaining = playerAnimator && playerCharacter.clips.contains("wake") ? playerAnimator->GetClipDuration(playerCharacter.Clip("wake")) : 0.0f; wakeLockRemaining = playerWakeRemaining;
 	monsterAnimationSpeed = 0.0f;
 	monsterLocomoting = false;
@@ -1134,15 +1164,26 @@ int BabyDollApplication::FindInteraction() const
 	return selected;
 }
 
+namespace
+{
+	// Creature 잡힘 구도: 얼굴과 펼친 촉수가 한 화면에 들어오도록 모델 키에 비례해 물러선다.
+	float CreatureCaughtAimHeight(const BabyDollCharacter& character) { return character.height * 0.8f; }
+	CaughtCameraFraming CreatureCaughtFraming(const BabyDollCharacter& character)
+	{
+		return CaughtCameraFraming{ character.height * 0.95f, character.height * 0.95f, 54.0f, 0.0f };
+	}
+}
+
 void BabyDollApplication::BeginCaught()
 {
 	if (player->GetMode() == PlayerMode::Caught) { return; }
 	caughtCamera->Begin(brain->GetPosition(), player->GetPosition(), brain->GetYaw());
-	if(useVoxelStitch && !stitchCharacter.IsCustom())
+	const bool creature=StitchCreatureAnimation::Supports(stitchCharacter);
+	if((useVoxelStitch && !stitchCharacter.IsCustom()) || creature)
 	{
 		// 촉수 바깥의 구도가 벽에 막히면 가까운 방향부터 빈 구도를 찾는다.
-		const Vector3 origin=brain->GetPosition()+Vector3{0.0f,config.caughtTentacleAimHeight,0.0f};
-		const float required=35.0f+config.caughtTentacleDistance+18.0f;
+		const Vector3 origin=brain->GetPosition()+Vector3{0.0f,creature?CreatureCaughtAimHeight(stitchCharacter):config.caughtTentacleAimHeight,0.0f};
+		const float required=creature?CreatureCaughtFraming(stitchCharacter).distance+18.0f:35.0f+config.caughtTentacleDistance+18.0f;
 		const float initialYaw=caughtCamera->GetFacingYaw();
 		float bestYaw=initialYaw, bestClearance=-1.0f;
 		for(float offset:{0.0f,30.0f,-30.0f,60.0f,-60.0f,90.0f,-90.0f,135.0f,-135.0f,180.0f})
@@ -1153,7 +1194,7 @@ void BabyDollApplication::BeginCaught()
 			if(clearance>=required-0.01f) {break;}
 		}
 		caughtCamera->Begin(brain->GetPosition(),brain->GetPosition()+PrototypeMath::Direction(bestYaw)*100.0f,bestYaw);
-		stitchVisual->RevealForCapture();
+		if(!creature) stitchVisual->RevealForCapture();
 		caughtCamera->BlendFrom(*camera);
 	}
 	player->SetMode(PlayerMode::Caught);
@@ -1167,12 +1208,44 @@ void BabyDollApplication::BeginCaught()
 	else animator->Play(stitchCharacter.IsCustom() ? stitchCharacter.Clip("catch") : "Scissorman_SimplesAttack", 0.06f, false, false, true);
 }
 
+void BabyDollApplication::StitchImpactShake(const Vector3& at, float scale)
+{
+	if (!smashShakeEnabled) { return; } // settings: 내려치기 화면 흔들림 off
+	// Felt fully within 4 m of the doll, fading out at smashShakeRange.
+	const float distance = PrototypeMath::Distance(at, player->GetPosition());
+	const float reach = std::clamp(1.0f - (distance - 400.0f) / (std::max)(1.0f, config.smashShakeRange - 400.0f), 0.0f, 1.0f);
+	if (scale * reach <= 0.0f) { return; }
+	impactShakeScale = impactShakeTime > 0.0f ? (std::max)(impactShakeScale, scale * reach) : scale * reach;
+	impactShakeTime = config.smashShakeTime;
+}
+
+void BabyDollApplication::ApplyImpactShake(float deltaTime)
+{
+	if (impactShakeTime <= 0.0f || config.smashShakeTime <= 0.0f) { return; }
+	// A thud: the view drops at once and dips forward, then settles in a few quick, fading bounces.
+	const float age = config.smashShakeTime - impactShakeTime;
+	const float fade = impactShakeTime / config.smashShakeTime;
+	const float envelope = impactShakeScale * fade * fade;
+	auto* transform = camera->GetGameObject()->GetComponent<TransformComponent>();
+	const EulerAngles rotation = transform->GetRotation();
+	const float yaw = rotation.yaw * 0.01745329252f;
+	const Vector3 right{ std::cos(yaw), 0.0f, -std::sin(yaw) };
+	const float bounce = std::cos(age * 52.0f);
+	transform->SetPosition(transform->GetPosition() + Vector3{ 0.0f, -config.smashShakeStrength * envelope * bounce, 0.0f }
+		+ right * (config.smashShakeStrength * 0.3f * envelope * std::sin(age * 71.0f)));
+	transform->SetRotation({ rotation.pitch + config.smashShakeAngle * envelope * bounce,
+		rotation.yaw + config.smashShakeAngle * 0.25f * envelope * std::sin(age * 63.0f),
+		rotation.roll + config.smashShakeAngle * 0.5f * envelope * std::sin(age * 47.0f) });
+	impactShakeTime = (std::max)(0.0f, impactShakeTime - deltaTime);
+}
+
 bool BabyDollApplication::IsOccupiedTableBeingSmashed() const
 {
 	// A door knock or scripted radio attack uses the same animation. It must
 	// never lock an unrelated hiding prop, especially while that AI is paused.
 	return occupiedTable >= 0 && tables[occupiedTable]->IsBreakableOccupancy()
-		&& aiEnabled && (!levelScenario || (!levelScenario->scriptMonster && levelScenario->knockID.empty()))
+		&& aiEnabled && (!levelScenario || (!levelScenario->scriptMonster && levelScenario->knockID.empty()
+			&& std::none_of(levelScenario->lures.begin(), levelScenario->lures.end(), [](const auto& lure) { return lure.smash >= 0; })))
 		&& brain->GetAction() == StitchAction::Smashing
 		&& PrototypeMath::Distance(brain->GetPosition(), tables[occupiedTable]->center) <= config.hideSuspicionRadius;
 }
@@ -1222,21 +1295,48 @@ void BabyDollApplication::Interact(int selected)
 	if (tables[index]->IsBreakableOccupancy()) { toast = "여기는 이미 한 번 숨었던 곳이다"; toastTime = 4.0f; }
 }
 
+bool BabyDollApplication::TableLeaveDestination(bool forced, Vector3& destination) const
+{
+	if (occupiedTable < 0) { return false; }
+	float exitYaw = orbit->GetYaw();
+	if (hiddenMoveForward * hiddenMoveForward + hiddenMoveRight * hiddenMoveRight > 0.04f)
+		exitYaw += std::atan2(hiddenMoveRight, hiddenMoveForward) * 57.2957795f;
+	if (!tables[occupiedTable]->FindExit(exitYaw, brain->GetPosition(), space, destination, forced, config.playerRadius, config.playerHeight)) { return false; }
+	// 테이블이 부서지면 고른 출구 쪽으로 구르며(Hide_PushOut) 튀어나와 출구보다 더 멀리 간다.
+	// 거리는 hidePushOutDistance(숨은 자리 기준, 출구보다 가까우면 출구까지)이고, 그 자리가
+	// 막혀 있으면 출구 쪽으로 조금씩 당겨 비어 있는 곳을 쓴다. 다 막히면 출구 지점이다.
+	if (forced && levelScenario)
+	{
+		const Vector3 exitStart = player->GetPosition();
+		Vector3 toward{destination.x - exitStart.x, 0.0f, destination.z - exitStart.z};
+		const float length = toward.Length();
+		const float reach = (std::max)(length, levelScenario->Tune("hidePushOutDistance", 260.0f));
+		for (float fraction : {1.0f, 0.75f, 0.5f, 0.25f})
+		{
+			const float distance = length + (reach - length) * fraction;
+			Vector3 rolled = exitStart + toward / (std::max)(length, 0.001f) * distance;
+			rolled.y = destination.y;
+			if (length > 0.01f && space.IsFree(rolled, config.playerRadius, config.playerHeight)
+				&& space.CanTraverse(destination, rolled, config.playerRadius, 75.0f)) { destination = rolled; break; }
+		}
+	}
+	return true;
+}
+
 void BabyDollApplication::LeaveTable(bool forced)
 {
 	if (occupiedTable < 0) { return; }
 	Vector3 destination;
-	float exitYaw = orbit->GetYaw();
-	if (hiddenMoveForward * hiddenMoveForward + hiddenMoveRight * hiddenMoveRight > 0.04f)
-		exitYaw += std::atan2(hiddenMoveRight, hiddenMoveForward) * 57.2957795f;
+	const bool found = TableLeaveDestination(forced, destination);
 	hiddenMoveForward = hiddenMoveRight = 0.0f;
-	if (!tables[occupiedTable]->FindExit(exitYaw, brain->GetPosition(), space, destination, forced, config.playerRadius, config.playerHeight))
+	if (!found)
 	{
 		if (forced)
 		{
 			// 모든 출구가 막혀도 부서진 테이블의 숨기 보호가 남지 않게 한다.
 			tables[occupiedTable]->Leave();
 			occupiedTable = -1;
+			if (godMode) { player->SetMode(PlayerMode::Moving); return; } // 무적 모드: 잡히지 않고 그 자리에서 나온다.
 			BeginCaught();
 			return;
 		}
@@ -1249,16 +1349,6 @@ void BabyDollApplication::LeaveTable(bool forced)
 	}
 	tables[occupiedTable]->Leave();
 	exitStart = player->GetPosition();
-	// v5 4.2·7.3: a broken table rolls the player HidePushOut cm (0.7 m) toward
-	// the chosen exit side, when that spot is free; otherwise the exit point.
-	if (forced && levelScenario)
-	{
-		Vector3 toward{destination.x - exitStart.x, 0.0f, destination.z - exitStart.z};
-		const float length = toward.Length();
-		Vector3 rolled = exitStart + toward / (std::max)(length, 0.001f) * levelScenario->Tune("hidePushOutDistance", 70.0f);
-		rolled.y = destination.y;
-		if (length > 0.01f && space.IsFree(rolled, config.playerRadius, config.playerHeight)) { destination = rolled; }
-	}
 	exitDestination = destination;
 	if (forced) {
 		const auto direction=exitDestination-exitStart;
@@ -1274,6 +1364,8 @@ void BabyDollApplication::LeaveTable(bool forced)
 		exitDuration = (std::max)(0.1f, playerAnimator->GetClipDuration(playerCharacter.Clip("hideExit")));
 	player->SetMode(PlayerMode::Exiting);
 	hearing->Emit(exitStart, 50.0f, SoundKind::Foot, true, config.FloorAt(exitStart.y));
+	// 구르는 동안과 굴러 나온 직후 잠깐은 스티치에게 바로 잡히지 않는다.
+	catchGraceRemaining = forced ? exitDuration + (levelScenario ? levelScenario->Tune("hidePushOutCatchGrace", 1.0f) : 1.0f) : 0.0f;
 	if (forced) { toast = "테이블이 부서졌다. 스티치가 회복하기 전에 달아나자"; toastTime = 2.0f; }
 }
 
@@ -1339,6 +1431,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 		command.run = command.interact = command.interactHeld = false;
 	}
 	wakeLockRemaining = (std::max)(0.0f, wakeLockRemaining - deltaTime);
+	catchGraceRemaining = (std::max)(0.0f, catchGraceRemaining - deltaTime);
 	if(playerActionLockRemaining>0){command.feet.clear();command.forward=command.right=0;command.run=command.interact=command.interactHeld=false;playerActionLockRemaining=(std::max)(0.f,playerActionLockRemaining-deltaTime);}
 	ScenarioPerformance::Scope profile("Simulate");
 	if (progress.stage == EscapeStage::Cleared) { return; }
@@ -1385,8 +1478,8 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 	{
 		if(!AdvanceTableExit(deltaTime)) {
 			occupiedTable=-1;
-			BeginCaught();
-			return;
+			if (godMode) { player->SetMode(PlayerMode::Moving); }
+			else { BeginCaught(); return; }
 		}
 	}
 	// Entering the elevator ends this tick before the pursuer can catch up to the player.
@@ -1510,15 +1603,17 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 		{
 			tables[occupiedTable]->Strike();
 			PlayReplicatedCue("table_break", tables[occupiedTable]->center, 0.6f);
+			StitchImpactShake(tables[occupiedTable]->center, 0.75f);
 		}
 		if (brain->DidBreakTable() && occupiedTable >= 0)
 		{
 			tables[occupiedTable]->Break();
 			objectSounds->Trigger("table" + std::to_string(occupiedTable), "table", "Break", tables[occupiedTable]->center);
+			StitchImpactShake(tables[occupiedTable]->center);
 			ApplyTableVisuals();
 			LeaveTable(true);
 		}
-		if (brain->HasCaughtPlayer() && !godMode)
+		if (brain->HasCaughtPlayer() && !godMode && catchGraceRemaining <= 0.0f)
 		{
 			BeginCaught();
 		}
@@ -1682,7 +1777,7 @@ void BabyDollApplication::Present(float deltaTime)
 	const Vector3 playerPosition = Vector3::Lerp(previousPlayerPosition, player->GetPosition(), interpolation);
 	const Vector3 monsterPosition = Vector3::Lerp(previousMonsterPosition, brain->GetPosition(), interpolation);
 	audio.UpdateMonsterPosition(monsterPosition);
-	if (inspect || player->GetMode() == PlayerMode::Caught) { rearView->Clear(); }
+	if (inspect || player->GetMode() == PlayerMode::Caught || !rearCamEnabled) { rearView->Clear(); }
 	else if (progress.stage != EscapeStage::Cleared && !rearView->Step(brain->GetState() == StitchState::Chase || (levelScenario && levelScenario->Flag("chase")), previewRear, playerPosition, monsterPosition, brain->GetYaw(), paused ? 0.0f : deltaTime, config, space))
 	{
 		toast = "후방 카메라를 준비하지 못했다"; toastTime = 3.0f;
@@ -1754,11 +1849,11 @@ void BabyDollApplication::Present(float deltaTime)
 	auto* frontLightTransform = monsterFrontLight->GetGameObject()->GetComponent<TransformComponent>();
 	frontLightTransform->SetPosition(monsterPosition + PrototypeMath::Direction(monsterYaw) * 105.0f + Vector3{0.0f, 165.0f, 0.0f});
 	frontLightTransform->SetRotation({22.0f, monsterYaw, 0.0f});
-	monsterFrontLight->SetEnabled(showThreat);
+	monsterFrontLight->SetEnabled(showThreat && stitchRedLightEnabled && monsterFrontLightPlaced);
 	const float presentedMonsterYaw = mode == PlayerMode::Caught ? caughtCamera->GetFacingYaw() : monsterYaw;
 	auto* frontFillTransform = monsterFrontFill->GetGameObject()->GetComponent<TransformComponent>();
 	frontFillTransform->SetPosition(monsterPosition + PrototypeMath::Direction(presentedMonsterYaw) * 105.0f + Vector3{0.0f, 155.0f, 0.0f});
-	monsterFrontFill->SetEnabled(showThreat || (mode == PlayerMode::Caught && !inspect && !grayboxReview));
+	monsterFrontFill->SetEnabled(stitchRedLightEnabled && monsterFrontFillPlaced && (showThreat || (mode == PlayerMode::Caught && !inspect && !grayboxReview)));
 	monsterObject->GetComponent<TransformComponent>()->SetRotation({ 0.0f, presentedMonsterYaw + visualYawOffset, 0.0f });
 	float playbackRate = 1.0f;
 	if (!inspect && mode != PlayerMode::Caught)
@@ -1843,6 +1938,20 @@ void BabyDollApplication::Present(float deltaTime)
 		}
 		soundRing->GetComponent<TransformComponent>()->SetPosition({ playerPosition.x, ringHeight + 3.0f, playerPosition.z });
 		soundRing->GetComponent<TransformComponent>()->SetScale({ radius, 1.0f, radius });
+		// 링 색은 마지막으로 디딘 발을 따른다: 왼발 파랑, 오른발 빨강. 멈춰서 순서가 초기화돼도 마지막 색을 유지한다.
+		const int ringFoot = player->GetLastFoot();
+		if (ringFoot >= 0 && ringFoot != soundRingFoot && soundRingMaterials[ringFoot])
+		{
+			soundRingFoot = ringFoot;
+			std::vector<GameObject*> parts{ soundRing };
+			while (!parts.empty())
+			{
+				GameObject* part = parts.back();
+				parts.pop_back();
+				if (auto* mesh = part->GetComponent<StaticMeshComponent>()) { mesh->SetMaterial(0, soundRingMaterials[ringFoot]); }
+				parts.insert(parts.end(), part->GetChildren().begin(), part->GetChildren().end());
+			}
+		}
 	}
 	PresentLurePath();
 	const Vector3 target = inspect ? monsterPosition + Vector3{ 0.0f, 155.0f, 0.0f } : playerPosition + Vector3{ 0.0f, config.cameraAimHeight, 0.0f };
@@ -1852,10 +1961,14 @@ void BabyDollApplication::Present(float deltaTime)
 		// 곰돌이는 촉수와 벌어진 몸을 담고, 가져온 모델은 애니메이션 머리를 추적한다.
 		const bool hasHead = (!stitchCharacter.anchorNode.empty() && animator->TryGetNodeWorldPosition(stitchCharacter.anchorNode, head))
 			|| animator->TryGetNodeWorldPosition("Head2", head) || animator->TryGetNodeWorldPosition("Head", head);
-		const std::optional<Vector3> face = voxelMonster ? std::optional<Vector3>{monsterPosition+Vector3{0.0f,config.caughtTentacleAimHeight,0.0f}+PrototypeMath::Direction(caughtCamera->GetFacingYaw())*35.0f} : hasHead
-			? std::optional<Vector3>{ head + Vector3{ 0.0f, 12.0f, 0.0f } } : std::nullopt;
+		// Creature는 머리만 잡으면 화면을 가득 채워 촉수가 잘린다. 머리보다 조금 아래를 겨누고 키에 비례해 물러선다.
+		const bool creature = StitchCreatureAnimation::Supports(stitchCharacter);
+		const std::optional<Vector3> face = voxelMonster ? std::optional<Vector3>{monsterPosition+Vector3{0.0f,config.caughtTentacleAimHeight,0.0f}+PrototypeMath::Direction(caughtCamera->GetFacingYaw())*35.0f}
+			: creature ? std::optional<Vector3>{ hasHead ? head - Vector3{ 0.0f, stitchCharacter.height * 0.1f, 0.0f } : monsterPosition + Vector3{ 0.0f, CreatureCaughtAimHeight(stitchCharacter), 0.0f } }
+			: hasHead ? std::optional<Vector3>{ head + Vector3{ 0.0f, 12.0f, 0.0f } } : std::nullopt;
 		const std::optional<CaughtCameraFraming> framing = voxelMonster ? std::optional<CaughtCameraFraming>{
-			CaughtCameraFraming{config.caughtTentacleDistance,config.caughtTentacleMinimumDistance,config.caughtTentacleFov,4.0f}} : std::nullopt;
+			CaughtCameraFraming{config.caughtTentacleDistance,config.caughtTentacleMinimumDistance,config.caughtTentacleFov,4.0f}}
+			: creature ? std::optional<CaughtCameraFraming>{ CreatureCaughtFraming(stitchCharacter) } : std::nullopt;
 		caughtCamera->Present(*camera, caughtTime, config, face, framing);
 		if (voxelMonster)
 		{
@@ -1944,6 +2057,49 @@ void BabyDollApplication::Present(float deltaTime)
 			crawlExit = {};
 		}
 		if (!traversal->IsActive()) { SetCrawlCutaway(-1); }
+		// Table smash: under the table the low hiding shot sees neither Stitch's
+		// blows nor the roll out. From the moment he starts smashing until the
+		// roll ends, a wider side shot frames the table, Stitch and the roll.
+		const bool smashing = mode == PlayerMode::Hidden && IsOccupiedTableBeingSmashed();
+		const bool rolling = mode == PlayerMode::Exiting && exitPushOut;
+		bool smashView = false;
+		if (!shot && !inspect && (smashing || (rolling && smashShotSet)))
+		{
+			if (!smashShotSet && occupiedTable >= 0)
+			{
+				// Frame the whole action: Stitch, the table and where the doll will roll
+				// to (the same exit the break will use).
+				const Vector3 table = tables[occupiedTable]->center;
+				const Vector3 stitch = brain->GetPosition();
+				Vector3 rollEnd = table;
+				if (!TableLeaveDestination(true, rollEnd)) { rollEnd = table; }
+				Vector3 middle = (stitch + table + rollEnd) / 3.0f;
+				middle.y = table.y;
+				// Look across the line from Stitch to the roll end, from the side with more room.
+				Vector3 along{ rollEnd.x - stitch.x, 0.0f, rollEnd.z - stitch.z };
+				const float span = along.Length();
+				along = span > 1.0f ? along / span : Vector3{ 0.0f, 0.0f, 1.0f };
+				const Vector3 origin = middle + Vector3{ 0.0f, 230.0f, 0.0f };
+				const Vector3 side{ -along.z, 0.0f, along.x };
+				float bestReach = -1.0f;
+				Vector3 bestDirection = side;
+				for (const float sign : { 1.0f, -1.0f })
+				{
+					const Vector3 direction = side * sign;
+					const float reach = space.CameraDistance(origin, direction, 420.0f, 18.0f, tables[occupiedTable]->obstacleIndex);
+					if (reach > bestReach) { bestReach = reach; bestDirection = direction; }
+				}
+				smashShotEye = origin + bestDirection * bestReach;
+				smashShotAim = middle + Vector3{ 0.0f, 95.0f, 0.0f };
+				smashShotSet = true;
+			}
+			// Placed clear of walls above; the camera's own wall check would stop at the table.
+			if (smashShotSet) { shot = TraversalCameraShot{ smashShotEye, smashShotAim, 62.0f, 0.0f }; smashView = true; }
+		}
+		else if (!rolling)
+		{
+			smashShotSet = false;
+		}
 		// Hiding: blend to a shot from outside the hiding place, behind the player
 		// on the view side (the side they entered), framed from the hips up.
 		bool hidingShot = false;
@@ -1974,7 +2130,7 @@ void BabyDollApplication::Present(float deltaTime)
 			hidingShot = true;
 		}
 		orbit->BlendFixed(*camera, shot ? std::optional<Vector3>{shot->position} : std::nullopt,
-			shot?shot->target:playerPosition, paused ? 0.0f : deltaTime,shot?shot->fov:65.0f,hidingShot?nullptr:&space,shot?shot->framingHeight:0.0f);
+			shot?shot->target:playerPosition, paused ? 0.0f : deltaTime,shot?shot->fov:65.0f,(hidingShot||smashView)?nullptr:&space,shot?shot->framingHeight:0.0f);
 		// Pushed against a wall, the camera can end up inside the doll: hide it
 		// for this frame (the doll sets its own scale again every frame).
 		characterHiddenByCamera = false;
@@ -1989,6 +2145,7 @@ void BabyDollApplication::Present(float deltaTime)
 			}
 		}
 	}
+	ApplyImpactShake(paused ? 0.0f : deltaTime);
 	if(grayboxReview)
 	{
 		auto* transform=camera->GetGameObject()->GetComponent<TransformComponent>();
@@ -2299,6 +2456,15 @@ std::optional<SceneRenderRequest> BabyDollApplication::GetRenderRequest()
 			"Game/Content/BabyDoll/Shaders/ChaseView_PS.hlsl",
 			{0.055f * chaseViewWeight, 0.76f * chaseViewWeight, std::floor(gameTime * 24.0f)}
 		});
+	}
+	if (!inspect && soundRing && playerUi && !StartScreenOpen())
+	{
+		const auto pose = soundRing->GetComponent<TransformComponent>()->GetWorldTransform();
+		const auto &material = soundRingMaterials[(std::clamp)(soundRingFoot, 0, 1)];
+		if (material)
+			AppendSoundRingOcclusion(request, pose.position, pose.scale.x * 100.f,
+				material->parameters.baseColor, material->parameters.baseColorAlpha,
+				playerUi->soundRingOcclusion);
 	}
 	return request;
 }

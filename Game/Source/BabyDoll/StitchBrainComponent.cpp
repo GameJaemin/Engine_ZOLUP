@@ -43,6 +43,7 @@ void StitchBrainComponent::Reset(const Vector3& spawn)
 	patrolIndex = 0;
 	resumeAfterRoar = brokeTable = caught = false;
 	insideRoarRange = false;
+	ignorePlayerTime = shortOfPlayerTime = 0.0f;
 	deferredSound.reset();
 }
 
@@ -72,6 +73,7 @@ void StitchBrainComponent::Roar(bool resumeChase)
 void StitchBrainComponent::Step(const StitchObservation& observation, float deltaTime, const PrototypeConfig& config, const GameplaySpace& space)
 {
 	brokeTable = caught = false;
+	ignorePlayerTime = (std::max)(0.0f, ignorePlayerTime - deltaTime);
 	stateTime += deltaTime;
 	actionTime += deltaTime;
 	const float playerDistance = PrototypeMath::Distance(movement.GetPosition(), observation.playerPosition);
@@ -120,6 +122,7 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 		deferredSound.reset();
 	}
 	if(observation.inCrawl&&heard&&heard->player) {heard.reset();}
+	if(ignorePlayerTime>0.0f&&heard&&heard->player) {heard.reset();}
 	if (heard)
 	{
 		const SoundStimulus& sound = *heard;
@@ -150,6 +153,22 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 			ChangeState(StitchState::Suspicious);
 			BeginAction(StitchAction::Listening);
 		}
+	}
+	// A doll in plain sight he cannot get to (a gap between desks too narrow
+	// for him): standing at the nearest point for searchTimeout, he gives up
+	// and goes back to patrol, deaf to her for a while so he leaves.
+	// Her sounds flip him chase/suspicious between beats; both count, and
+	// the flips (ChangeState) do not reset this timer.
+	const bool shortOfHer = (state == StitchState::Chase || state == StitchState::Suspicious)
+		&& action == StitchAction::Moving && !observation.hidden && sameFloor
+		&& (movement.HasArrived() || movement.GetPath().empty())
+		&& playerDistance > config.catchDistance + 10.0f;
+	shortOfPlayerTime = shortOfHer ? shortOfPlayerTime + deltaTime : 0.0f;
+	if (shortOfPlayerTime >= config.searchTimeout)
+	{
+		shortOfPlayerTime = 0.0f;
+		ChangeState(StitchState::Patrol);
+		ignorePlayerTime = config.searchTimeout * 2.0f;
 	}
 	// 숨기는 이미 들은 소리를 지우지 않는다. 목적지 조사 후에만 심박으로 수색 종료를 판단한다.
 	if (state == StitchState::Suspicious && observation.hidden && action != StitchAction::Moving)

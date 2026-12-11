@@ -1162,6 +1162,12 @@
 					"target": "8c4e563a-f97d-47fd-a856-9cd690872479",
 					"targetName": "Crossbar.001"
 				}, {
+					"target": "9387d5c1-3162-2ca8-4207-27c9a721b592",
+					"targetName": "Atrium | restored ornate display table right.001"
+				}, {
+					"target": "ba7a5035-cea0-3ae3-b756-42aad702929e",
+					"targetName": "Atrium | restored ornate display table.001"
+				}, {
 					"target": "a508daf8-e438-ccbb-9c85-26c99c5694c2",
 					"targetName": "Desk_Opal_Lamp_East.001"
 				}, {
@@ -1975,26 +1981,6 @@
 					"type": "CameraCeilingComponent",
 					"fields": {
 						"blockCamera": true
-					}
-				}, {
-					"target": "9387d5c1-3162-2ca8-4207-27c9a721b592",
-					"targetName": "Atrium | restored ornate display table right.001",
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_063"
-						},
-						"materials": []
-					}
-				}, {
-					"target": "ba7a5035-cea0-3ae3-b756-42aad702929e",
-					"targetName": "Atrium | restored ornate display table.001",
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_064"
-						},
-						"materials": []
 					}
 				}, {
 					"target": "5b24644d-3862-abcd-e2f8-dd4e759f377a",
@@ -13084,7 +13070,7 @@
 		}, {
 			"id": "60f60e41-7f3f-7e68-088e-04d60ba0d198",
 			"name": "Authored stand Normal visual",
-			"prefab": "Game/Content/BabyDoll/LV01_Display001_AuthoredStages/Display001_Authored_Normal.gltf",
+			"prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Normal.gltf",
 			"transform": {
 				"position": [0.0, 0.0, 0.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
@@ -13110,7 +13096,7 @@
 		}, {
 			"id": "718aff6d-0d2f-9f01-c6fe-d1bbfc812a1d",
 			"name": "Authored stand Damaged visual",
-			"prefab": "Game/Content/BabyDoll/LV01_Display001_AuthoredStages/Display001_Authored_Damaged.gltf",
+			"prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Damaged.gltf",
 			"transform": {
 				"position": [0.0, 0.0, 0.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
@@ -13136,7 +13122,7 @@
 		}, {
 			"id": "f89867ca-c4f5-3097-7f90-85519bdb5d2f",
 			"name": "Authored stand Break visual",
-			"prefab": "Game/Content/BabyDoll/LV01_Display001_AuthoredStages/Display001_Authored_Break.gltf",
+			"prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Break.gltf",
 			"transform": {
 				"position": [0.0, 0.0, 0.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
@@ -13255,7 +13241,7 @@
 		}, {
 			"id": "b273dd3f-04ab-d2ff-cb7c-93abe4d204c1",
 			"name": "Authored stand Normal visual",
-			"prefab": "Game/Content/BabyDoll/LV01_Display001_AuthoredStages/Display001_Authored_Normal.gltf",
+			"prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Normal.gltf",
 			"transform": {
 				"position": [0.0, 0.0, 0.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
@@ -13281,7 +13267,7 @@
 		}, {
 			"id": "b58896c8-8ace-e908-7670-f647d319c4a6",
 			"name": "Authored stand Damaged visual",
-			"prefab": "Game/Content/BabyDoll/LV01_Display001_AuthoredStages/Display001_Authored_Damaged.gltf",
+			"prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Damaged.gltf",
 			"transform": {
 				"position": [0.0, 0.0, 0.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
@@ -13307,7 +13293,7 @@
 		}, {
 			"id": "cb870a57-02d1-145c-d825-5bd83799d21f",
 			"name": "Authored stand Break visual",
-			"prefab": "Game/Content/BabyDoll/LV01_Display001_AuthoredStages/Display001_Authored_Break.gltf",
+			"prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Break.gltf",
 			"transform": {
 				"position": [0.0, 0.0, 0.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
@@ -13621,7 +13607,7 @@
 		}, {
 			"id": "db9b1063-ef13-7c12-a9eb-aa6c77913d69",
 			"name": "Authored stand Normal visual",
-			"prefab": "Game/Content/BabyDoll/LV01_Display001_AuthoredStages/Display001_Authored_Normal.gltf",
+			"prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Normal.gltf",
 			"transform": {
 				"position": [0.0, 0.0, 0.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
@@ -13647,7 +13633,7 @@
 		}, {
 			"id": "a9284f83-88e8-c340-02ab-cc1e034ce19f",
 			"name": "Authored stand Damaged visual",
-			"prefab": "Game/Content/BabyDoll/LV01_Display001_AuthoredStages/Display001_Authored_Damaged.gltf",
+			"prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Damaged.gltf",
 			"transform": {
 				"position": [0.0, 0.0, 0.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
@@ -13673,7 +13659,7 @@
 		}, {
 			"id": "3a69984a-aab8-1324-d729-574cb13cf35a",
 			"name": "Authored stand Break visual",
-			"prefab": "Game/Content/BabyDoll/LV01_Display001_AuthoredStages/Display001_Authored_Break.gltf",
+			"prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Break.gltf",
 			"transform": {
 				"position": [0.0, 0.0, 0.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
@@ -13804,7 +13790,7 @@
 		}, {
 			"id": "98c32887-9e6e-a85d-44dc-4d507485b939",
 			"name": "Authored stand Normal visual",
-			"prefab": "Game/Content/BabyDoll/LV01_Display001_AuthoredStages/Display001_Authored_Normal.gltf",
+			"prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Normal.gltf",
 			"transform": {
 				"position": [0.0, 0.0, 0.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
@@ -13830,7 +13816,7 @@
 		}, {
 			"id": "63c34535-9eae-b67d-3747-c0c2f8b037d5",
 			"name": "Authored stand Damaged visual",
-			"prefab": "Game/Content/BabyDoll/LV01_Display001_AuthoredStages/Display001_Authored_Damaged.gltf",
+			"prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Damaged.gltf",
 			"transform": {
 				"position": [0.0, 0.0, 0.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
@@ -13856,7 +13842,7 @@
 		}, {
 			"id": "e95c13c9-9818-c201-d5b1-de66ba5e03c0",
 			"name": "Authored stand Break visual",
-			"prefab": "Game/Content/BabyDoll/LV01_Display001_AuthoredStages/Display001_Authored_Break.gltf",
+			"prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Break.gltf",
 			"transform": {
 				"position": [0.0, 0.0, 0.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
@@ -13993,19 +13979,25 @@
 					"targetName": "Hiding Spot · 기능",
 					"component": "HidingContentComponent",
 					"field": "entryPoint",
-					"value": [0.0, -45.0, 188.38948]
+					"value": [0.0, -45.0, 140.0]
 				}, {
 					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
 					"targetName": "Hiding Spot · 기능",
 					"component": "HidingContentComponent",
 					"field": "exitPoint",
-					"value": [0.0, -45.0, 188.38948]
+					"value": [0.0, -45.0, 140.0]
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "HidingContentComponent",
+					"field": "interactionRadius",
+					"value": 130.0
 				}, {
 					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
 					"targetName": "Hiding Spot · 기능",
 					"component": "HidingContentComponent",
 					"field": "halfExtents",
-					"value": [108.9673, 45.0, 63.2695]
+					"value": [70.0, 45.0, 42.0]
 				}, {
 					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
 					"targetName": "Hiding Spot · 기능",
@@ -14023,13 +14015,13 @@
 					"targetName": "Hiding Spot · 기능",
 					"component": "BoxColliderComponent",
 					"field": "localCenter",
-					"value": [0.0, -45.0, 188.38948]
+					"value": [0.0, -45.0, 140.0]
 				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
 					"component": "TransformComponent",
 					"field": "position",
-					"value": [0.0, -45.0, 188.38948]
+					"value": [0.0, -45.0, 140.0]
 				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
@@ -14053,7 +14045,7 @@
 					"targetName": "은신 지정 탈출 위치",
 					"component": "TransformComponent",
 					"field": "position",
-					"value": [0.0, -45.0, 188.38948]
+					"value": [0.0, -45.0, 140.0]
 				}, {
 					"target": "39551e17-8259-443f-96c9-acf0137628f6",
 					"targetName": "은신 지정 탈출 위치",
@@ -14070,7 +14062,85 @@
 				}, {
 					"target": "2633e59d-d0b6-41bc-81fd-69fa56ec32ee",
 					"targetName": "Art debris (replaceable)"
+				}],
+			"addedObjects": [{
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"children": ["e846de44-a35d-4c18-843c-2a859108503f", "a626a405-e84b-4ba2-b677-cbc512751041", "40a44a95-0297-4eea-b2b0-e51814813654"]
 				}]
+		}, {
+			"id": "e846de44-a35d-4c18-843c-2a859108503f",
+			"name": "Display001 Normal",
+			"children": ["c48059fe-403b-4902-802c-ae87ee91385c"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, -45.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "c48059fe-403b-4902-802c-ae87ee91385c",
+			"name": "Display001 Normal visual",
+			"prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Normal.gltf",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "a626a405-e84b-4ba2-b677-cbc512751041",
+			"name": "Display001 Damaged",
+			"children": ["6a9dd8d1-762c-456b-81cc-78ff83168232"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, -45.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "HideTableStageComponent",
+					"fields": {
+						"stage": 0
+					}
+				}]
+		}, {
+			"id": "6a9dd8d1-762c-456b-81cc-78ff83168232",
+			"name": "Display001 Damaged visual",
+			"prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Damaged.gltf",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "40a44a95-0297-4eea-b2b0-e51814813654",
+			"name": "Display001 Fragments",
+			"children": ["5926bff9-7cfc-4e5d-85e6-5884baee07c1"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, -45.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "HideTableStageComponent",
+					"fields": {
+						"stage": 1
+					}
+				}]
+		}, {
+			"id": "5926bff9-7cfc-4e5d-85e6-5884baee07c1",
+			"name": "Display001 Fragments visual",
+			"prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Break.gltf",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
 		}, {
 			"id": "a944744d-aa4b-549a-642e-3cd6361d32cb",
 			"name": "홀 전시 테이블 (동)",
@@ -14092,19 +14162,25 @@
 					"targetName": "Hiding Spot · 기능",
 					"component": "HidingContentComponent",
 					"field": "entryPoint",
-					"value": [0.0, -45.0, 154.02992]
+					"value": [0.0, -45.0, 140.0]
 				}, {
 					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
 					"targetName": "Hiding Spot · 기능",
 					"component": "HidingContentComponent",
 					"field": "exitPoint",
-					"value": [0.0, -45.0, 154.02992]
+					"value": [0.0, -45.0, 140.0]
+				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "HidingContentComponent",
+					"field": "interactionRadius",
+					"value": 130.0
 				}, {
 					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
 					"targetName": "Hiding Spot · 기능",
 					"component": "HidingContentComponent",
 					"field": "halfExtents",
-					"value": [108.9673, 45.0, 63.2699]
+					"value": [70.0, 45.0, 42.0]
 				}, {
 					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
 					"targetName": "Hiding Spot · 기능",
@@ -14122,13 +14198,13 @@
 					"targetName": "Hiding Spot · 기능",
 					"component": "BoxColliderComponent",
 					"field": "localCenter",
-					"value": [0.0, -45.0, 154.02992]
+					"value": [0.0, -45.0, 140.0]
 				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
 					"component": "TransformComponent",
 					"field": "position",
-					"value": [0.0, -45.0, 154.02992]
+					"value": [0.0, -45.0, 140.0]
 				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
@@ -14152,7 +14228,7 @@
 					"targetName": "은신 지정 탈출 위치",
 					"component": "TransformComponent",
 					"field": "position",
-					"value": [0.0, -45.0, 154.02992]
+					"value": [0.0, -45.0, 140.0]
 				}, {
 					"target": "39551e17-8259-443f-96c9-acf0137628f6",
 					"targetName": "은신 지정 탈출 위치",
@@ -14169,7 +14245,85 @@
 				}, {
 					"target": "2633e59d-d0b6-41bc-81fd-69fa56ec32ee",
 					"targetName": "Art debris (replaceable)"
+				}],
+			"addedObjects": [{
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"children": ["c0e03c47-bac5-4b85-8ae9-bdab88f3ffdb", "0f50ce83-57d2-4c4b-82ab-cf27d50b874b", "61cae3b7-5c48-4442-a43b-6e167f8991ca"]
 				}]
+		}, {
+			"id": "c0e03c47-bac5-4b85-8ae9-bdab88f3ffdb",
+			"name": "Display001 Normal",
+			"children": ["71910073-7e0e-424a-a67c-d6615f591887"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, -45.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "71910073-7e0e-424a-a67c-d6615f591887",
+			"name": "Display001 Normal visual",
+			"prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Normal.gltf",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "0f50ce83-57d2-4c4b-82ab-cf27d50b874b",
+			"name": "Display001 Damaged",
+			"children": ["d28dfb47-0c80-4849-913b-98395aaeaf06"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, -45.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "HideTableStageComponent",
+					"fields": {
+						"stage": 0
+					}
+				}]
+		}, {
+			"id": "d28dfb47-0c80-4849-913b-98395aaeaf06",
+			"name": "Display001 Damaged visual",
+			"prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Damaged.gltf",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "61cae3b7-5c48-4442-a43b-6e167f8991ca",
+			"name": "Display001 Fragments",
+			"children": ["cab93dc2-1dbd-43ed-b4fa-d5971d6768b3"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, -45.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "HideTableStageComponent",
+					"fields": {
+						"stage": 1
+					}
+				}]
+		}, {
+			"id": "cab93dc2-1dbd-43ed-b4fa-d5971d6768b3",
+			"name": "Display001 Fragments visual",
+			"prefab": "Game/Content/BabyDoll/LV01_Display001_Voronoi/Display001_Break.gltf",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
 		}, {
 			"id": "f2878173-b7b5-e010-239e-910d8b6b2a9a",
 			"name": "Art: Staff meal table",
@@ -16492,7 +16646,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "stage|4\nspawn|monster.1\nlightsout|TRG01_04|1200\nshot|monster.1|3|유리 엘리베이터가 내려온다\nmove|radio.target|8|스티치가 당신을 지나쳐 라디오를 내려친다\nattack|radio.target\nwait|0.8\nbreak|radio.target\nwait|0.7\npatrol|1f.hall\nflag|radio.attack|1\nobjective|Go to the toilets"
+					"value": "stage|4\nspawn|monster.1\nlightsout|TRG01_04|1200\nshot|monster.1|3|유리 엘리베이터가 내려온다\nmove|radio.target|8|스티치가 당신을 지나쳐 라디오를 내려친다\nattack|radio.target\nwait|0.8\nbreak|radio.target\nwait|0.7\nsmashloop|radio.target\nflag|radio.attack|1\nobjective|Go to the toilets"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -16557,7 +16711,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "stage|5\nbreak|radio.target\nflag|radio.attack|0\nflag|toilet.chase|1\nheart|max\nobjective|Open a toilet door and escape through the cabinet\nwait|1.5\nflag|chase|1"
+					"value": "stage|5\nbreak|radio.target\nflag|radio.attack|0\npatrol|1f.hall\nflag|toilet.chase|1\nheart|max\nobjective|Open a toilet door and escape through the cabinet\nwait|1.5\nflag|chase|1"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -18719,7 +18873,7 @@
 						"radioTextMaxLines": 3.0,
 						"respawnWaitForKey": 1.0,
 						"wakeInputLock": 1.0,
-						"hidePushOutDistance": 70.0,
+						"hidePushOutDistance": 260.0,
 						"interactPopTime": 0.1,
 						"interactPromptBox": 0.0,
 						"catchDistance2": 130.0,
@@ -18858,7 +19012,7 @@
 					"fields": {
 						"color": [1.0, 0.018, 0.025],
 						"intensity": 2.1,
-						"enabled": false,
+						"enabled": true,
 						"rangeCm": 730.0,
 						"outerConeAngleDegrees": 38.0
 					}
@@ -18884,7 +19038,7 @@
 					"fields": {
 						"color": [1.0, 0.018, 0.025],
 						"intensity": 0.65,
-						"enabled": false,
+						"enabled": true,
 						"rangeCm": 235.0
 					}
 				}]

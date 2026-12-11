@@ -25,6 +25,7 @@
       "wake": "A_Doll_Wake_Up",
       "wakeSit": "A_Doll_Wake_Sit",
       "pickup": "A_Doll_Pickup",
+      "carryArms": "A_Doll_Sprint",
       "carryIdle": "A_Doll_Carry_Idle",
       "carryWalk": "A_Doll_Carry_Walk",
       "carryRun": "A_Doll_Carry_Run",
@@ -36,7 +37,9 @@
     "height": 120,
     "yaw": 0,
     "groundOffset": 0,
-    "headAnchor": "head"
+    "headAnchor": "head",
+    "headCarryOffset": 44,
+    "carryArmsTime": 0.14
   },
   "stitch": {
     "model": "Game/Content/Characters/Creature/Creature.gltf",
@@ -49,7 +52,7 @@
       "fidget": "Tentacle_Hi",
       "roar": "Scream",
       "smash": "Smash",
-      "catch": "Smash",
+      "catch": "Scream",
       "tentacleOut": "Tentacle_Out",
       "tentacleLoop": "Tentacle_Loop",
       "tentacleIn": "Tentacle_In"
@@ -60,6 +63,7 @@
     "groundOffset": 0,
     "fidgetMin": 8,
     "fidgetMax": 15,
-    "fullBodyTentaclesOpen": false
+    "fullBodyTentaclesOpen": false,
+    "tentacleOutSeconds": 2.0
   }
 }

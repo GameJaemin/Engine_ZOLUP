@@ -50,6 +50,7 @@ class SpotLightComponent;
 class SkyLightComponent;
 class DirectionalLightComponent;
 class Model;
+class Material;
 class StaticMesh;
 class VoxelDollComponent;
 class TraversalComponent;
@@ -117,6 +118,8 @@ class BabyDollApplication final : public IApplication
 	friend struct LevelScenarioTests;
 	friend struct LevelScenarioFlowTests;
 	friend struct LevelScenarioReviewTests;
+	friend struct HideSmashReviewTests;
+	friend struct StitchStuckTests;
 	friend struct PlayerCharacterCaptureTests;
 	friend struct LevelScenarioGuideTests;
 	friend struct TriggerAuthoringTests;
@@ -253,6 +256,9 @@ private:
 	void Interact(int selected = -1);
 	bool IsOccupiedTableBeingSmashed() const;
 	void LeaveTable(bool forced);
+	// Where the player comes out of the occupied table: the exit the view (and held
+	// move keys) picks, and for a broken table (forced) the roll past it.
+	bool TableLeaveDestination(bool forced, Vector3& destination) const;
 	/** False means no reachable standing landing remains; recover via checkpoint. */
 	bool AdvanceTableExit(float deltaTime);
 	void ApplyTableVisuals();
@@ -392,6 +398,8 @@ private:
 	// Stand-off in front of a barrier Stitch cannot pass while the player is
 	// beyond it: a never-opened keycard door, or a no-entry room (toilet).
 	void StepBarrierWait(float deltaTime);
+	// smashloop|<id>: Stitch keeps smashing <id> while he patrols.
+	void StepSmashLoop(float deltaTime);
 	void StartScenarioKnock(const ContentItem& item, bool trapped = false);
 	// v5 5.1.3: knocks that break this door (GameRules normal/reinforcedDoorBreakCount).
 	int ScenarioDoorBreakKnocks(const DoorComponent& door) const;
@@ -437,6 +445,8 @@ private:
 		const ContentGameplayBinding* replacing = nullptr, const HideTableComponent* hidingTable = nullptr) const;
 	bool PlaceHeldItem(Vector3 position, bool activate);
 	bool SwapHeldItem(ContentGameplayBinding& target);
+	/** 손에 든 물건이 머리 위에 얹는 미끼(오리·라디오 등 Lure)인지. */
+	bool HeldItemOnHead() const;
 	void ScenarioBreak(const std::string& id);
 	void RefreshScenarioVisuals();
 	void DrawScenario();
@@ -483,6 +493,9 @@ private:
 	GameObject* monsterObject = nullptr;
 	GameObject* monsterVisual = nullptr;
 	GameObject* soundRing = nullptr;
+	// 소음링 재질: [0] 왼발(파란 발), [1] 오른발(빨간 발). 마지막 걸음의 발에 맞춰 바꾼다.
+	std::array<std::shared_ptr<const Material>, 2> soundRingMaterials;
+	int soundRingFoot = -1;
 	CameraComponent* camera = nullptr;
 	// 엔진이 World 갱신 뒤 이 객체의 월드 Transform으로 청취자를 정한다. World 소유이며 앱이 World보다 먼저 참조를 비운다.
 	TransformComponent* listenerTransform = nullptr;
@@ -503,6 +516,8 @@ private:
 	StitchCreatureAnimation creatureAnimation;
 	PoseAnimatorComponent* creatureAnimationTarget = nullptr;
 	float playerActionRemaining = 0.0f;
+	// 테이블이 부서져 굴러 나온 뒤 스티치에게 잡히지 않는 남은 시간.
+	float catchGraceRemaining = 0.0f;
 	float playerActionLockRemaining = 0.0f;
 	std::string_view playerActionKind = "interact";
 	bool playerActionRestart = false; // a new accepted interaction replays the interact clip from its start
@@ -531,6 +546,8 @@ private:
 	PointLightComponent* caughtLight = nullptr;
 	SpotLightComponent* monsterFrontLight = nullptr;
 	PointLightComponent* monsterFrontFill = nullptr;
+	// 맵(에디터)에서 빨간 불 조명의 Enabled를 켜 두었는지. 게임은 매 프레임 조명을 켜고 끄므로 시작할 때 읽어 둔다.
+	bool monsterFrontLightPlaced = true, monsterFrontFillPlaced = true;
 	PointLightComponent* playerFillLight = nullptr;
 	float chaseViewWeight = 0.0f;
 	std::vector<ProximityLightComponent*> lamps;
@@ -592,6 +609,14 @@ private:
 	bool wasLowPose = false, wasCrawlPassage = false;
 	// v5 4.2: a broken table pushes the player out (Hide_PushOut, 1.5 s); a normal exit is HideExitTime.
 	bool exitPushOut = false;
+	// 스티치가 숨은 테이블을 내려치는 동안과 부서져 굴러 나오는 동안 쓰는 옆 화면.
+	// 내려치기가 시작될 때 한 번 정하고, 구르기가 끝나면 지운다.
+	// Camera thud when Stitch's arm lands (StitchImpactShake); Present adds it to the final pose.
+	float impactShakeTime = 0.0f, impactShakeScale = 0.0f;
+	void StitchImpactShake(const Vector3& at, float scale = 1.0f);
+	void ApplyImpactShake(float deltaTime);
+	bool smashShotSet = false;
+	Vector3 smashShotEye, smashShotAim;
 	float exitDuration = 1.0f;
 	bool soloControls = false;
 	bool previewRear = false;
@@ -603,6 +628,12 @@ private:
 	bool showDebug = false;
 	bool aiEnabled = true;
 	bool godMode = false;
+	// 설정: 추격 중 후방 CCTV 화면을 띄울지. 끄면 캡처도 만들지 않는다.
+	bool rearCamEnabled = true;
+	// 설정 "스티치 빨간 불"(PlayerUi::stitchRedLight). 기본 꺼짐.
+	bool stitchRedLightEnabled = false;
+	// 설정 "내려치기 화면 흔들림"(PlayerUi::smashShake). 기본 켜짐.
+	bool smashShakeEnabled = true;
 	bool resetRequested = false;
 	bool previewCaughtRequested = false;
 	bool grayboxReview = false;

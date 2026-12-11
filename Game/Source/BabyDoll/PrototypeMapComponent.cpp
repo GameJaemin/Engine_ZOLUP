@@ -508,7 +508,7 @@ void PrototypeMapComponent::Advance()
 		if (GetGameObject()->GetParent()) { (void)GetGameObject()->SetParent(nullptr); }
 		GetGameObject()->GetComponent<TransformComponent>()->SetTransform(session->camera->GetGameObject()->GetComponent<TransformComponent>()->GetWorldTransform());
 		(void)camera->SetVerticalFovDegrees(session->camera->GetVerticalFovDegrees());
-		(void)camera->SetClipDistances(5, 10000);
+		(void)camera->SetClipDistances(session->camera->GetNearClipDistance(), session->camera->GetFarClipDistance());
 		if (const auto request = session->GetRenderRequest())
 		{
 			(void)camera->SetSaturation(request->saturation);

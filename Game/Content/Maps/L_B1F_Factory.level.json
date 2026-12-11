@@ -196,7 +196,7 @@
 						"radioTextMaxLines": 3.0,
 						"respawnWaitForKey": 1.0,
 						"wakeInputLock": 1.0,
-						"hidePushOutDistance": 70.0,
+						"hidePushOutDistance": 260.0,
 						"interactPopTime": 0.1,
 						"catchDistance2": 130.0,
 						"generatorShutterBreakSeconds": 3.2,
@@ -377,7 +377,7 @@
 							0.025
 						],
 						"intensity": 2.1,
-						"enabled": false,
+						"enabled": true,
 						"rangeCm": 730.0,
 						"outerConeAngleDegrees": 38.0
 					}
@@ -425,7 +425,7 @@
 							0.025
 						],
 						"intensity": 0.65,
-						"enabled": false,
+						"enabled": true,
 						"rangeCm": 235.0
 					}
 				}

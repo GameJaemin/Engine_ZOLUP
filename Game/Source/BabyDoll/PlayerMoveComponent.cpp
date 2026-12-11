@@ -57,7 +57,7 @@ void PlayerMoveComponent::Step(const PrototypeCommand& command, float viewYaw, f
 	{
 		for (int foot : command.feet)
 		{
-			// 박자 콤보만 끊는다. 멈춰도 다음에 써야 할 발은 바뀌지 않는다.
+			// 걷는 도중에는 박자 콤보만 끊는다. 완전히 멈추면(아래) 발 순서를 초기화한다.
 			// v5 4.8: the first step after start/restart is the one lit button. The other
 			// key does nothing (no stumble, no mistake sound) until that step is taken.
 			if (lastFoot < 0 && requiredFirstFoot >= 0 && foot != requiredFirstFoot) { continue; }
@@ -97,6 +97,14 @@ void PlayerMoveComponent::Step(const PrototypeCommand& command, float viewYaw, f
 	// 조향은 현재 시야를 따르고 속도만 보간해 회전에 이중 지연을 주지 않는다.
 	const float speed=PrototypeMath::Length(velocity);
 	velocity = direction*(speed+(targetSpeed-speed)*PrototypeMath::Response(targetSpeed>0.0f?18.0f:20.0f,deltaTime));
+	// 이동속도가 0이 되면 멈춘 것으로 보고 이동키 누르는 순서를 초기화한다.
+	// 다음 걸음은 어느 발로 시작해도 실수가 아니다. 시작·재시작의 첫 발 규칙(requiredFirstFoot)은
+	// 아직 첫 걸음을 하지 않았으므로(lastFoot < 0) 건드리지 않는다.
+	if (!freeMove && lastFoot >= 0 && sinceFoot > config.stepMoveTime && !IsStumbling() && PrototypeMath::Length(velocity) < 1.0f)
+	{
+		velocity = {};
+		ResetFootOrder();
+	}
 	const Vector3 before = position;
 	position = space.Move(position, velocity * deltaTime, config.playerRadius, config.playerHeight);
 	actualSpeed = PrototypeMath::Distance(before, position) / deltaTime;

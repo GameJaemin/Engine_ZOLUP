@@ -30,7 +30,7 @@ int wmain(int argc, wchar_t* argv[])
 	int prefabize=0;
 	std::string renderMapDump;
 	bool playerCharacterCapture=false;
-	bool scenarioB1Review=false,scenarioGuide=false,scenarioReview=false,scenarioTest=false,scenarioNetTest=false,scenarioFlow=false,scenarioFirstFloor=false,scenarioEditTest=false,scenarioFloorsOnly=false;
+	bool scenarioB1Review=false,scenarioGuide=false,scenarioReview=false,scenarioTest=false,scenarioNetTest=false,scenarioFlow=false,scenarioFirstFloor=false,scenarioEditTest=false,scenarioFloorsOnly=false,hideSmashReview=false,hideTableReview=false,stitchStuckTest=false;
 	bool testPrototype = false, testPrototypeNet = false;
 	bool runEditor = false;
 	bool startFullscreen = true, windowTest=false;
@@ -77,6 +77,9 @@ int wmain(int argc, wchar_t* argv[])
 		}
 		if(argument==L"--player-character-capture")playerCharacterCapture=true;
 		if(argument==L"--level-scenario-review")scenarioReview=true;
+		if(argument==L"--hide-smash-review")hideSmashReview=true;
+		if(argument==L"--hide-table-review")hideSmashReview=hideTableReview=true;
+		if(argument==L"--stitch-stuck-test")stitchStuckTest=true;
 		if(argument==L"--level-scenario-b1-review"){scenarioReview=true;scenarioB1Review=true;}
 		if(argument==L"--level-scenario-guide-test")scenarioGuide=true;
 		if(argument==L"--level-scenario-rules-test") return GameLaunch::RunScenarioRules();
@@ -182,6 +185,8 @@ int wmain(int argc, wchar_t* argv[])
 	else if (windowTest) { run = guarded([](Engine& e) { return GameLaunch::RunWindowTests(e); }); }
 	else if (scenarioGuide) { run = guarded([](Engine& e) { return GameLaunch::RunScenarioGuide(e); }); }
 	else if (playerCharacterCapture) { run = guarded([](Engine& e) { return GameLaunch::RunPlayerCapture(e); }); }
+	else if (stitchStuckTest) { run = guarded([&](Engine& e) { return GameLaunch::RunStitchStuckTest(e); }); }
+	else if (hideSmashReview) { run = guarded([&](Engine& e) { return GameLaunch::RunHideSmashReview(e, hideTableReview); }); }
 	else if (scenarioReview) { run = guarded([&](Engine& e) { return GameLaunch::RunScenarioReview(e, scenarioB1Review); }); }
 	else if (scenarioEditTest) { run = guarded([](Engine& e) { return GameLaunch::RunScenarioEdit(e); }); }
 	else if (scenarioFlow) { run = guarded([&](Engine& e) { return GameLaunch::RunScenarioFlow(e, scenarioFirstFloor, scenarioArtSwap); }); }

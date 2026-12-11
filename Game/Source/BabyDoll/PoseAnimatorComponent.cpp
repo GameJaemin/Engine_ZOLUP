@@ -32,7 +32,7 @@ void PoseAnimatorComponent::BeginLayerBlend(float blendSeconds)
 	// 직전에 화면에 낸 포즈에서 출발한다. 이전 레이어 노드와 새 레이어 노드를 모두 섞는다.
 	layerStart = pose;
 	layerFade.assign(pose.size(), false);
-	if (layer) for (const AnimationNodeTrack& track : layer->tracks) if (track.node < layerFade.size()) layerFade[track.node] = true;
+	if (layer) for (const AnimationNodeTrack& track : layer->tracks) if (track.node < layerFade.size() && LayerCovers(track.node)) layerFade[track.node] = true;
 	layerBlendTime = 0.0f;
 	layerBlendDuration = blendSeconds;
 }
@@ -45,6 +45,7 @@ bool PoseAnimatorComponent::PlayLayer(std::string_view name, float blendSeconds,
 		if (candidate->GetName() != name) { continue; }
 		BeginLayerBlend(blendSeconds);
 		layer = candidate;
+		layerMask.clear();
 		for (const AnimationNodeTrack& track : layer->tracks) if (track.node < layerFade.size()) layerFade[track.node] = true;
 		layerTime = 0.0f;
 		layerLooping = loop;
@@ -52,6 +53,25 @@ bool PoseAnimatorComponent::PlayLayer(std::string_view name, float blendSeconds,
 		return true;
 	}
 	return false;
+}
+
+bool PoseAnimatorComponent::PlayMaskedLayer(std::string_view name, std::initializer_list<std::string_view> maskRoots, float blendSeconds, bool loop, float playbackRate)
+{
+	if (!model) { return false; }
+	std::vector<bool> mask(model->sceneNodes.size(), false);
+	for (std::size_t i = 0; i < model->sceneNodes.size(); ++i)
+		for (std::optional<std::size_t> node = i; node; node = model->sceneNodes[*node].parent)
+			if (std::find(maskRoots.begin(), maskRoots.end(), model->sceneNodes[*node].name) != maskRoots.end()) { mask[i] = true; break; }
+	if (maskRoots.size() == 0) { mask.clear(); }
+	if (layer && layer->GetName() == name && layerMask == mask && layerLooping == loop) { layerRate = playbackRate; return true; }
+	const auto previous = layer;
+	if (!PlayLayer(name, blendSeconds, loop, playbackRate)) { return false; }
+	layerMask = std::move(mask);
+	// 섞는 노드 = 이전 레이어가 덮던 노드 + 새 마스크 안의 레이어 트랙
+	layerFade.assign(pose.size(), false);
+	if (previous) for (const AnimationNodeTrack& track : previous->tracks) if (track.node < layerFade.size()) layerFade[track.node] = true;
+	for (const AnimationNodeTrack& track : layer->tracks) if (track.node < layerFade.size() && LayerCovers(track.node)) layerFade[track.node] = true;
+	return true;
 }
 
 void PoseAnimatorComponent::StopLayer(float blendSeconds)
@@ -111,7 +131,7 @@ void PoseAnimatorComponent::Step(float deltaTime, float playbackRate)
 	{
 		if (playing) { layerTime += deltaTime * layerRate; }
 		const float layerSample = layerLooping && layer->duration > 0.0f ? std::fmod(layerTime, layer->duration) : (std::min)(layerTime, layer->duration);
-		for (const AnimationNodeTrack& track : layer->tracks) { pose[track.node] = track.Sample(layerSample); }
+		for (const AnimationNodeTrack& track : layer->tracks) { if (LayerCovers(track.node)) pose[track.node] = track.Sample(layerSample); }
 	}
 	if (playing) { layerBlendTime += deltaTime; }
 	const float layerAlpha = layerBlendDuration > 0.0f ? std::clamp(layerBlendTime / layerBlendDuration, 0.0f, 1.0f) : 1.0f;

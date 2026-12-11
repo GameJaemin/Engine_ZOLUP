@@ -130,6 +130,10 @@ const std::vector<PrototypeTuningField>& PrototypeTuningFields()
 		{ "caughtTentacleFov", &PrototypeConfig::caughtTentacleFov, 35.0f, 100.0f, "잡힘 연출 / 촉수 화각" },
 		{ "caughtShakeStrength", &PrototypeConfig::caughtShakeStrength, 0.0f, 16.0f, "잡힘 연출 / 흔들림 세기" },
 		{ "caughtShakeAngle", &PrototypeConfig::caughtShakeAngle, 0.0f, 9.0f, "잡힘 연출 / 흔들림 각도" },
+		{ "smashShakeStrength", &PrototypeConfig::smashShakeStrength, 0.0f, 30.0f, "부수기 / 내려칠 때 카메라 흔들림 세기 cm" },
+		{ "smashShakeAngle", &PrototypeConfig::smashShakeAngle, 0.0f, 8.0f, "부수기 / 내려칠 때 카메라 흔들림 각도" },
+		{ "smashShakeTime", &PrototypeConfig::smashShakeTime, 0.05f, 2.0f, "부수기 / 내려칠 때 카메라 흔들림 시간 초" },
+		{ "smashShakeRange", &PrototypeConfig::smashShakeRange, 100.0f, 5000.0f, "부수기 / 흔들림이 닿는 거리 cm" },
 		{ "caughtFadeStart", &PrototypeConfig::caughtFadeStart, 0.1f, 1.8f, "잡힘 연출 / 암전 시작 초" },
 		{ "caughtFadeTime", &PrototypeConfig::caughtFadeTime, 0.1f, 1.0f, "잡힘 연출 / 암전 시간 초" }
 	};

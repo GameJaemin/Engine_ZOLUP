@@ -1,11 +1,13 @@
 #include "PlayerGameHud.h"
 PlayerGameHud::PlayerGameHud() : bodyHeart(root) {
+  hideShade = root.AddImage();
   for (auto &v : errors)
     v = root.AddImage();
   rear = root.AddPanel();
   card = root.AddPanel();
   cardIcon = root.AddImage();
-  bpm = root.AddText(26);
+  bpm = root.AddText(56);
+  bpmLabel = root.AddText(20);
   held = root.AddText(20);
   subtitle = root.AddText();
   radio = root.AddText();

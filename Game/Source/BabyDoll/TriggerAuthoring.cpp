@@ -219,6 +219,7 @@ auto PrototypeTriggerVolumeComponent::Actions() const -> std::vector<std::string
         {"heart", "심박 상태 변경"},
         {"roar", "포효"},
         {"patrol", "순찰 경로 변경"},
+        {"smashloop", "그 자리에서 계속 내려치기 (0이면 멈춤)"},
         {"chapter", "층/챕터 전환"},
         {"level", "다른 맵으로 이동 (레벨 전환)"},
         {"clear", "게임 클리어"},

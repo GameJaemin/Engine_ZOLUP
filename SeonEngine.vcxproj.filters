@@ -1339,6 +1339,8 @@
     <ClCompile Include="Game\Source\BabyDoll\BabyDollApplication.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\BabyDollV4.h"><Filter>Game</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\BabyDollApplication.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClInclude Include="Game\Source\BabyDoll\HideSmashReviewTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClInclude Include="Game\Source\BabyDoll\StitchStuckTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\ContextWorld.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\BabyDollNet.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\BabyDollNet.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
@@ -1453,6 +1455,8 @@
     <ClCompile Include="Game\Source\GameLaunchMapTools.cpp"><Filter>Game\Source</Filter></ClCompile>
     <ClCompile Include="Game\Source\GameLaunchPlayTests.cpp"><Filter>Game\Source</Filter></ClCompile>
     <ClCompile Include="Game\Source\GameLaunchReviewTests.cpp"><Filter>Game\Source</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\HideSmashReviewTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\StitchStuckTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\GameLaunchScenarioTests.cpp"><Filter>Game\Source</Filter></ClCompile>
     <ClCompile Include="Game\Source\GameComponentRegistration.cpp"><Filter>Game\Source</Filter></ClCompile>
     <ClInclude Include="Game\Source\GameLaunch.h"><Filter>Game\Source</Filter></ClInclude>
@@ -1461,6 +1465,8 @@
   <ItemGroup>
 <ClInclude Include="Game\Source\BabyDoll\SoundRingAppearanceComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
 <ClCompile Include="Game\Source\BabyDoll\SoundRingAppearanceComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+<ClCompile Include="Game\Source\BabyDoll\SoundRingOcclusion.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+<ClInclude Include="Game\Source\BabyDoll\SoundRingOcclusion.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Game\Source\BabyDoll\ContentAuthoring.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
@@ -1587,6 +1593,8 @@
     <ClCompile Include="Game\Source\BabyDoll\GameKeyBindings.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\KeyBindingMenu.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\KeyBindingMenu.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\SettingsMenu.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\SettingsMenu.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\PrototypeInputAdapter.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>

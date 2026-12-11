@@ -317,6 +317,7 @@ void BabyDollApplication::UseHand(int hand)
 		playerActionRemaining = 0.45f;
 		playerActionKind=inventory->Get(1)>0&&playerCharacter.clips.contains("interactCarry")&&playerAnimator&&playerAnimator->GetClipDuration(playerCharacter.Clip("interactCarry"))>0?"interactCarry":"interact";
 		playerActionRestart = true;
+		player->ResetFootOrder(); // 상호작용 동작이 들어가면 이동키 순서를 처음부터 다시 받는다.
 		if (playerAnimator && playerCharacter.clips.contains(std::string(playerActionKind)))
 			playerActionRemaining = (std::max)(0.45f, playerAnimator->GetClipDuration(playerCharacter.Clip(playerActionKind)));
 	}
@@ -346,7 +347,7 @@ void BabyDollApplication::UseHand(int hand)
 		const auto heldBefore=inventory->Capture();
 		const bool used=UseContentGameplay(hand, config.v4Rules ? target.index : -1);
 		if(used&&inventory->Capture()!=heldBefore&&(contentScene->gameplay[target.index].item.behavior==ContentBehavior::Key||contentScene->gameplay[target.index].item.behavior==ContentBehavior::Lure)){
-			playerActionKind="pickup";playerActionRemaining=playerActionLockRemaining=levelScenario?levelScenario->Tune("pickupSeconds",1.2f):1.2f;playerActionRestart=true;
+			playerActionKind="pickup";playerActionRemaining=playerActionLockRemaining=levelScenario?levelScenario->Tune("pickupSeconds",1.2f):1.2f;playerActionRestart=true;player->ResetFootOrder();
 		}
 		return;
 	}
@@ -373,7 +374,7 @@ void BabyDollApplication::UseHand(int hand)
 		return;
 	}
 	if (target.kind == InteractionKind::Table) { Interact(config.v4Rules ? target.index : -1); return; }
-	if (levelScenario) { if(DropScenarioItem()&&playerAnimator&&playerCharacter.clips.contains("putDown")&&playerAnimator->GetClipDuration(playerCharacter.Clip("putDown"))>0){playerActionKind="putDown";playerActionRemaining=playerAnimator->GetClipDuration(playerCharacter.Clip("putDown"));playerActionLockRemaining=playerActionRemaining;} return; }
+	if (levelScenario) { if(DropScenarioItem()&&playerAnimator&&playerCharacter.clips.contains("putDown")&&playerAnimator->GetClipDuration(playerCharacter.Clip("putDown"))>0){playerActionKind="putDown";playerActionRemaining=playerAnimator->GetClipDuration(playerCharacter.Clip("putDown"));playerActionLockRemaining=playerActionRemaining;player->ResetFootOrder();} return; }
 	if (config.v4Rules) { DropV4Item(player->GetPosition() + PrototypeMath::Direction(orbit->GetYaw()) * 65.0f, true); return; }
 	if (!ReleaseLure() && inventory->Contains(2))
 	{

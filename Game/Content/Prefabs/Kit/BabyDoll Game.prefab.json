@@ -1658,7 +1658,7 @@
 					"fields": {
 						"color": [1.0, 0.018, 0.025],
 						"intensity": 2.1,
-						"enabled": false,
+						"enabled": true,
 						"rangeCm": 730.0,
 						"outerConeAngleDegrees": 38.0
 					}
@@ -1683,7 +1683,7 @@
 					"fields": {
 						"color": [1.0, 0.018, 0.025],
 						"intensity": 0.65,
-						"enabled": false,
+						"enabled": true,
 						"rangeCm": 235.0
 					}
 				}]

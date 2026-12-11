@@ -98,10 +98,12 @@ void CardReaderComponent::Collect() {
 
 void CardReaderComponent::Apply() {
   Collect();
-  const auto red = Load(state == 1 ? redOnMaterial : redOffMaterial);
+  // 평상시(0)와 거부(1)는 빨간 LED가 켜진 상태다. 카드를 인식한 동안(2)만 초록으로 바뀐다.
+  const bool redLit = state != 2;
+  const auto red = Load(redLit ? redOnMaterial : redOffMaterial);
   const auto green = Load(state == 2 ? greenOnMaterial : greenOffMaterial);
   for (auto *o : reds)
-    Paint(*o, red, state == 1);
+    Paint(*o, red, redLit);
   for (auto *o : greens)
     Paint(*o, green, state == 2);
 }
@@ -122,7 +124,7 @@ bool CardReaderComponent::Register(TypeRegistry<Component> &registry) {
   using C = CardReaderComponent;
   if (!registry.Register<C, Component>(
           "CardReaderComponent",
-          {.description = "카드 리더기 LED. 카드 없이 상호작용하면 빨강, 카드가 있으면 초록, 평상시는 꺼짐"}))
+          {.description = "카드 리더기 LED. 평상시와 카드 없이 상호작용하면 빨강, 카드를 인식하면 showSeconds 동안 초록"}))
     return false;
   const auto text = [&](const char *name, std::string C::*field, const char *label) {
     return registry.AddField<C>(

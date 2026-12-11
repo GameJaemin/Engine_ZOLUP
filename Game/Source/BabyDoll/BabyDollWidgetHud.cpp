@@ -45,8 +45,14 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
     h.bodyHeart.Draw(h.root, *camera, playerAnimator,
                      player->GetPosition() + Vector3{0, 72, 0}, space);
   char b[100];
+  // UI 기획서 v2 3.1: 심박은 오른쪽 아래 안전 영역의 280×110 패널. 숫자(56px) 왼쪽,
+  // "BPM"(20px)은 숫자 아래, 심전도(130×44)는 오른쪽.
+  constexpr float heartW = 280, heartH = 110, heartPad = 16, ecgW = 130, ecgH = 44;
+  const float heartX = 1920 - SafeSide - heartW, heartY = 1080 - SafeBottom - heartH;
+  const float numberLeft = heartX + heartPad - 1920;
   std::snprintf(b, sizeof(b), "%.0f", heart->GetBPM());
-  h.root.Set(h.bpm, b, {48, -105}, {0, 1}, {0, 1}, 1, White);
+  h.root.Set(h.bpm, b, {numberLeft, heartY + heartPad + 62 - 1080}, {1, 1}, {0, 1}, 1, White);
+  h.root.Set(h.bpmLabel, "BPM", {numberLeft + 2, heartY + heartPad + 64 - 1080}, {1, 1}, {0, 0}, .8f, White);
   // Sparse QRS segments, with no horizontal baseline.
   auto waveform = [](float p) {
     return p < .06f   ? -p / .06f * .35f
@@ -56,32 +62,52 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
                       : 0.f;
   };
   float previous = 0;
+  const float ecgX = heartX + heartW - heartPad - ecgW,
+              ecgMid = heartY + heartH * .5f, ecgStep = ecgW / 64,
+              ecgScale = ecgH / 1.85f;
   for (int i = 0; i < 64; ++i) {
     float phase = std::fmod(gameTime * heart->GetBPM() / 60 - i / 64.f + 100.f,
                             1.f),
           q = waveform(phase);
-    float y = 1000 - q * 30, py = 1000 - previous * 30;
-    h.root.Set(h.ecg[i], "", {48 + i * 3.f, (std::min)(y, py)},
-               {3, (std::max)(std::abs(y - py), 2.f)}, {},
+    float y = ecgMid - q * ecgScale, py = ecgMid - previous * ecgScale;
+    h.root.Set(h.ecg[i], "", {ecgX + i * ecgStep, (std::min)(y, py)},
+               {ecgStep + .2f, (std::max)(std::abs(y - py), 2.f)}, {},
                std::abs(q) + std::abs(previous) > .01f ? 1.f : 0.f, Red);
     previous = q;
   }
   const int next = player->GetNextFoot();
+  const bool footHint = !playerUi || playerUi->footHint;
   const bool wasd = soloControls && freeMove && !OnlineActive();
   h.root.Set(h.movement, inputAdapter.keys.Movement(), {0, -100}, {.5f, 1}, {.5f, .5f}, wasd ? 1.f : 0.f);
   for (int i = 0; i < 2; ++i) {
     Key key = i == 0 ? inputAdapter.keys[GameKeyBindings::LeftFoot] : inputAdapter.keys.RightFoot(soloControls);
+    // 설정 "발 차례 안내 표시"를 끄면 차례 강조(색 · 흐림) 없이 두 버튼을 똑같이 보여 준다.
+    const bool turn = !footHint || next < 0 || next == i;
     h.root.Set(h.feet[i], KeyImage(key), {-68.f + i * 80, -100}, {56, 56},
-               {.5f, 1}, wasd ? 0.f : (next < 0 || next == i) ? 1.f : .18f,
-               i == 0 ? P1 : P2);
+               {.5f, 1}, wasd ? 0.f : turn ? 1.f : .18f,
+               !footHint ? White : i == 0 ? P1 : P2);
     h.root.Set(h.footLabels[i],GameKeyBindings::Name(key),{-40.f+i*80,-88},{.5f,1},{.5f,0},
-               !wasd && KeyImage(key).empty() ? (next<0 || next==i ? 1.f:.18f) : 0.f);
+               !wasd && KeyImage(key).empty() ? (turn ? 1.f:.18f) : 0.f);
   }
+  // 숨는 책상 아래: 화면 외곽에 검은 그라데이션을 0.35초에 걸쳐 깔고 나오면 걷어 낸다.
+  const bool hiding = player->GetMode() == PlayerMode::Hidden;
+  h.hideShadeAlpha = std::clamp(h.hideShadeAlpha + (hiding ? elapsed : -elapsed) / .35f, 0.f, 1.f);
+  h.root.Set(h.hideShade, HideVignetteImage(), {0, 0}, {1920, 1080}, {},
+             h.hideShadeAlpha, Vector3{0, 0, 0});
   for (int i = 0; i < 2; ++i)
     h.root.Set(h.errors[i], MistakeImage(i), {i * 960.f, 0}, {960, 1080}, {},
                std::clamp(footErrorTime[i] / .32f, 0.f, 1.f), Red);
-  // v5 4.7/4.8 카드키 칸: 우하단에 늘 보이는 1칸, 카드키를 얻으면 아이콘이 켜진다.
-  const int cardID = inventory->GetCard();
+  // UI 기획서 v2 3.2: 카드키 칸은 왼쪽 아래 150×150 한 칸이고 카드키가 있을 때만 보인다.
+  // 문을 여는 카드키(카드 칸)와 스토리 카드(임시 직원 카드·마스터 카드 권한)를 함께 표시한다.
+  int cardID = inventory->GetCard();
+  std::string cardRole;
+  if (cardID == 0)
+    for (const char *role : {"card2", "card1"})
+      if (s.Flag(role)) {
+        cardID = role[4] == '2' ? -2 : -1;
+        cardRole = role;
+        break;
+      }
   if (cardID != h.lastCard) {
     if (cardID != 0)
       h.cardSince = gameTime;
@@ -90,30 +116,21 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
   const bool card = cardID != 0;
   std::string cardIcon = KeycardImage();
   for (const auto &v : contentScene->gameplay)
-    if (card && v.item.keyID == cardID && !v.item.inventoryIcon.empty()) {
+    if (card && !v.item.inventoryIcon.empty() &&
+        (cardRole.empty() ? v.item.keyID == cardID : v.item.role == cardRole)) {
       cardIcon = v.item.inventoryIcon;
       break;
     }
-  const float slot = 96, slotX = 1920 - Margin - slot,
-              slotY = 1080 - Margin - slot;
+  const float slot = 150, slotX = SafeSide, slotY = 1080 - SafeBottom - slot;
   const float since = gameTime - h.cardSince,
               appear = card ? std::clamp(since / .15f, 0.f, 1.f) : 0.f,
               pop = card && since < .2f ? 1 + .12f * std::sin(since / .2f * 3.1415927f) : 1.f;
-  h.root.Set(h.card, {slotX, slotY}, {slot, slot}, card ? .8f : .5f,
-             card ? Vector3{.05f, .05f, .05f} : Vector3{.025f, .025f, .025f});
-  const float icon = 72 * pop;
+  h.root.Set(h.card, {slotX, slotY}, {slot, slot}, appear * .8f,
+             Vector3{.05f, .05f, .05f});
+  const float icon = 112 * pop;
   h.root.Set(h.cardIcon, cardIcon,
              {slotX + (slot - icon) / 2, slotY + (slot - icon) / 2},
              {icon, icon}, {}, appear, White);
-  h.root.Set(h.cardText, "카드키", {-Margin - slot / 2, -Margin - slot - 18},
-             {1, 1}, {.5f, .5f}, appear * .8f, White);
-  std::string held;
-  for (const auto &v : contentScene->gameplay)
-    if (v.acquired && inventory->Holds(v.item.keyID)) {
-      held = "들고 있는 물건: " + v.item.name;
-      break;
-    }
-  h.root.Set(h.held, held, {-Margin, -194}, {1, 1}, {1, 1});
   for (int i = 0; i < 16; ++i) {
     float a = i * 6.2831853f / 16;
     h.root.Set(h.crosshair[i], "", {std::cos(a) * 4 - 1, std::sin(a) * 4 - 1},

@@ -100,6 +100,12 @@ private:
 	float actionTime = 0.0f;
 	float hiddenTime = 0.0f;
 	float unreachableTime = 0.0f;
+	// After giving up on a doll he cannot reach, her sounds are ignored this
+	// long so he really walks away (transient, not saved).
+	float ignorePlayerTime = 0.0f;
+	// Seconds standing short of a doll in plain sight he cannot reach. Not
+	// reset by the chase/suspicious flips between her sounds (transient).
+	float shortOfPlayerTime = 0.0f;
 	bool resumeAfterRoar = false;
 	bool brokeTable = false;
 	bool caught = false;

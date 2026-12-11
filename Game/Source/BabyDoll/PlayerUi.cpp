@@ -14,6 +14,13 @@ PlayerUi::PlayerUi() {
   hint = hud.AddText(20);
   for (auto &r : rows)
     r = hud.AddText();
+  for (auto &v : values)
+    v = hud.AddText();
+  for (auto &t : tabs)
+    t = hud.AddText();
+  for (auto &g : groups)
+    g = hud.AddText(20);
+  tabLine = hud.AddImage();
   for (auto &k : keys)
     k = hud.AddImage();
   for (auto &label : keyLabels)
@@ -49,6 +56,18 @@ void PlayerUi::Load() {
     soloControls = d["soloControls"].GetBool();
   if (d.HasMember("soloWasd") && d["soloWasd"].IsBool())
     soloWasd = d["soloWasd"].GetBool();
+  if (d.HasMember("rearCam") && d["rearCam"].IsBool())
+    rearCam = d["rearCam"].GetBool();
+  if (d.HasMember("stitchRedLight") && d["stitchRedLight"].IsBool())
+    stitchRedLight = d["stitchRedLight"].GetBool();
+  if (d.HasMember("smashShake") && d["smashShake"].IsBool())
+    smashShake = d["smashShake"].GetBool();
+  if (d.HasMember("invertY") && d["invertY"].IsBool())
+    invertY = d["invertY"].GetBool();
+  if (d.HasMember("footHint") && d["footHint"].IsBool())
+    footHint = d["footHint"].GetBool();
+  if (d.HasMember("soundRingOcclusion") && d["soundRingOcclusion"].IsInt())
+    soundRingOcclusion = std::clamp(d["soundRingOcclusion"].GetInt(), 0, 3);
   if (d.HasMember("resolution") && d["resolution"].IsInt())
     resolution =
         std::clamp(d["resolution"].GetInt(), 0, int(Resolutions.size()) - 1);
@@ -73,7 +92,8 @@ bool PlayerUi::Save() const {
   if (!std::isfinite(volume) || !std::isfinite(sensitivity) ||
       !bindings.Valid() || volume < 0 || volume > 1 || sensitivity < .01f ||
       sensitivity > 1 || resolution < 0 ||
-      resolution >= int(Resolutions.size()))
+      resolution >= int(Resolutions.size()) || soundRingOcclusion < 0 ||
+      soundRingOcclusion > 3)
     return false;
   std::filesystem::path path;
   if (!Paths::GetAbsolutePath(settingsPath, path))
@@ -84,6 +104,12 @@ bool PlayerUi::Save() const {
     << ",\"disableAssist\":" << (disableAssist ? "true" : "false")
     << ",\"soloControls\":" << (soloControls ? "true" : "false")
     << ",\"soloWasd\":" << (soloWasd ? "true" : "false")
+    << ",\"rearCam\":" << (rearCam ? "true" : "false")
+    << ",\"stitchRedLight\":" << (stitchRedLight ? "true" : "false")
+    << ",\"smashShake\":" << (smashShake ? "true" : "false")
+    << ",\"invertY\":" << (invertY ? "true" : "false")
+    << ",\"footHint\":" << (footHint ? "true" : "false")
+    << ",\"soundRingOcclusion\":" << soundRingOcclusion
     << ",\"resolution\":" << resolution << ",\"keyBindings\":[";
   for (int i = 0; i < GameKeyBindings::Count; ++i) {
     if (i)

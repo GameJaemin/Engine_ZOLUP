@@ -566,6 +566,8 @@
     <ClInclude Include="Game\Source\BabyDoll\SoundscapeMix.h" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollAudioTests.h" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollApplication.h" />
+    <ClInclude Include="Game\Source\BabyDoll\HideSmashReviewTests.h" />
+    <ClInclude Include="Game\Source\BabyDoll\StitchStuckTests.h" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollV4.h" />
     <ClInclude Include="Game\Source\BabyDoll\ContentSceneState.h" />
     <ClInclude Include="Game\Source\BabyDoll\LureMotion.h" />
@@ -661,6 +663,8 @@
     <ClCompile Include="Game\Source\GameLaunchMapTools.cpp" />
     <ClCompile Include="Game\Source\GameLaunchPlayTests.cpp" />
     <ClCompile Include="Game\Source\GameLaunchReviewTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\HideSmashReviewTests.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\StitchStuckTests.cpp" />
     <ClCompile Include="Game\Source\GameLaunchScenarioTests.cpp" />
     <ClCompile Include="Game\Source\GameComponentRegistration.cpp" />
     <ClInclude Include="Game\Source\GameLaunch.h" />
@@ -669,6 +673,8 @@
   <ItemGroup>
 <ClInclude Include="Game\Source\BabyDoll\SoundRingAppearanceComponent.h" />
 <ClCompile Include="Game\Source\BabyDoll\SoundRingAppearanceComponent.cpp" />
+<ClCompile Include="Game\Source\BabyDoll\SoundRingOcclusion.cpp" />
+<ClInclude Include="Game\Source\BabyDoll\SoundRingOcclusion.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Game\Source\BabyDoll\ContentAuthoring.cpp" />
@@ -798,6 +804,8 @@
     <ClCompile Include="Game\Source\BabyDoll\GameKeyBindings.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\KeyBindingMenu.h" />
     <ClCompile Include="Game\Source\BabyDoll\KeyBindingMenu.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\SettingsMenu.h" />
+    <ClCompile Include="Game\Source\BabyDoll\SettingsMenu.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\PrototypeInputAdapter.cpp" />
   </ItemGroup>
   <ItemGroup>

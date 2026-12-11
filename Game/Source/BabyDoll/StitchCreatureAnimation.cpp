@@ -67,6 +67,10 @@ float StitchCreatureAnimation::NextFidgetDelay(const BabyDollCharacter& characte
 void StitchCreatureAnimation::PlayCatch(PoseAnimatorComponent& animator, const BabyDollCharacter& character)
 {
 	PlayFullBody(animator, character, "catch", FullBody::Smash, 1.0f);
+	// Jumpscare: the tentacles burst out of his body over the catch pose, at the
+	// clip's own speed (1 s, done before the fade). Out starts closed, so open
+	// tentacles snap shut and burst out again.
+	if (animator.PlayLayer(character.Clip("tentacleOut"), 0.0f, false)) { tentacles = Tentacles::Opening; }
 }
 
 float StitchCreatureAnimation::Update(PoseAnimatorComponent& animator, const BabyDollCharacter& character, const Input& input)
@@ -118,7 +122,12 @@ float StitchCreatureAnimation::Update(PoseAnimatorComponent& animator, const Bab
 	switch (tentacles)
 	{
 	case Tentacles::Closed:
-		if (wantOpen && animator.PlayLayer(character.Clip("tentacleOut"), OpenBlend, false)) { tentacles = Tentacles::Opening; }
+	{
+		// tentacleOutSeconds가 있으면 그 시간에 맞춰 Out을 느리게(또는 빠르게) 재생한다.
+		const float outDuration = animator.GetClipDuration(character.Clip("tentacleOut"));
+		const float outRate = character.tentacleOutSeconds > 0.0f && outDuration > 0.0f ? outDuration / character.tentacleOutSeconds : 1.0f;
+		if (wantOpen && animator.PlayLayer(character.Clip("tentacleOut"), OpenBlend, false, outRate)) { tentacles = Tentacles::Opening; }
+	}
 		break;
 	case Tentacles::Opening:
 		if (animator.IsLayerFinished())

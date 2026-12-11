@@ -99,6 +99,8 @@ struct PrototypeConfig
 	float wrongSoundRadius = 4500.0f;
 	float chaseStartDistance = 1000.0f;
 	float mouseSensitivity = 0.13f;
+	// 설정 "마우스 상하 반전": 마우스를 위로 밀면 시선이 아래로 간다.
+	bool invertMouseY = false;
 	float cameraDistance = 430.0f;
 	float cameraShoulder = 35.0f;
 	float runningCameraDistance = 560.0f;
@@ -149,6 +151,11 @@ struct PrototypeConfig
 	float caughtTentacleFov = 54.0f;
 	float caughtShakeStrength = 14.0f;
 	float caughtShakeAngle = 8.0f;
+	// Stitch's arm lands (table strike, radio/duck/door broken): a short thud of the camera.
+	float smashShakeStrength = 7.0f;
+	float smashShakeAngle = 1.8f;
+	float smashShakeTime = 0.45f;
+	float smashShakeRange = 1500.0f;
 	float caughtFadeStart = 1.15f;
 	float caughtFadeTime = 0.35f;
 };

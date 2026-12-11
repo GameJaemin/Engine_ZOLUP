@@ -67,9 +67,12 @@ auto PrototypeTests::Run() -> int {
 		player.Reset({});
 		player.Step(left, 0.0f, 1.0f / 120.0f, config, space, false);
 		for (int frame = 0; frame < 240; ++frame) { player.Step({}, 0.0f, 1.0f / 120.0f, config, space, false); }
-		check(player.GetLastFoot() == 0 && player.GetSpeed() < 0.1f, "stopping clears speed but remembers the last foot");
+		check(player.GetLastFoot() < 0 && player.GetNextFoot() < 0 && player.GetSpeed() < 0.1f, "stopping clears speed and resets the foot order");
 		player.Step(left, 0.0f, 1.0f / 120.0f, config, space, false);
-		check(player.GetMode() == PlayerMode::Moving && player.IsStumbling() && player.HasMistake(), "same foot after a long pause still causes a stumble");
+		check(player.GetMode() == PlayerMode::Moving && !player.IsStumbling() && !player.HasMistake() && player.GetLastFoot() == 0,
+			"after a full stop the same foot starts a new step without a stumble");
+		player.ResetFootOrder();
+		check(player.GetLastFoot() < 0 && player.GetNextFoot() < 0, "an interaction animation resets the foot order");
 		player.Reset({});
 		player.Step(left, 0.0f, 1.0f / 120.0f, config, space, false);
 		for (int frame = 0; frame < 240; ++frame) { player.Step({}, 0.0f, 1.0f / 120.0f, config, space, false); }

@@ -5,11 +5,21 @@ cbuffer ChaseView : register(b0, space2)
     float grainStrength;
     float vignetteStrength;
     float grainFrame;
+    float ringStyle;
+    float4 ringCenterRadius;
+    float4 ringColorOpacity;
+    float4 ringCameraTan;
+    float4 ringRightNear;
+    float4 ringUpFar;
+    float4 ringForward;
 };
+
+#include "SoundRingOcclusion.hlsli"
 
 float4 PSMain(float4 position : SV_POSITION, float2 uv : TEXCOORD0) : SV_TARGET
 {
-    const float4 scene = sceneColor.Load(int3(int2(position.xy), 0));
+    float4 scene = sceneColor.Load(int3(int2(position.xy), 0));
+    scene.rgb = CompositeOccludedSoundRing(scene.rgb, uv, int2(position.xy));
     const uint2 pixel = uint2(position.xy);
     uint seed = pixel.x * 1973u + pixel.y * 9277u + uint(grainFrame) * 26699u;
     seed = (seed ^ (seed >> 16)) * 0x7feb352du;

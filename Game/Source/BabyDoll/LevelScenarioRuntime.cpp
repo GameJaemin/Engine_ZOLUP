@@ -340,7 +340,12 @@ void BabyDollApplication::ScenarioBreak(const std::string &id) {
   // object's authored sound rows); everything else keeps the fracture cue.
   std::string soundKind;
   if (auto *b = ScenarioBinding(id)) {
-    at = b->item.transform.position;
+    // A lure breaks where it lies now (it may have been carried and dropped).
+    at = b->item.behavior == ContentBehavior::Lure ? b->lurePosition : b->item.transform.position;
+    // Stitch's arm lands on what he breaks (radio, duck, door, shutter):
+    // the camera thuds. A scripted break far from him does not.
+    if (PrototypeMath::Distance(brain->GetPosition(), at) <= 300)
+      StitchImpactShake(at);
     if (b->item.role == "radio")
       soundKind = "radio";
     else if (b->item.behavior == ContentBehavior::Lure)
@@ -687,15 +692,22 @@ void BabyDollApplication::StartScenarioKnock(const ContentItem &i, bool trapped)
   s.knockID = i.designID;
   s.knockTime = 0;
   s.knockCount = 0;
-  auto delta = brain->GetPosition() - i.transform.position;
-  s.knockPoint = i.transform.position;
-  s.knockPoint.y = brain->GetPosition().y;
+  s.knockApproachBest = 1e9f;
+  s.knockApproachStall = 0;
+  // His side of the door, along its thin axis in the door's own frame (a
+  // turned door's thin axis is not world x or z).
+  const auto frame = i.transform.ToMatrix();
+  Matrix4x4 inverse;
+  Vector3 local{};
+  if (frame.GetAffineInverse(inverse))
+    local = inverse.TransformPoint(brain->GetPosition());
+  Vector3 offset{};
   if (i.halfExtents.x < i.halfExtents.z)
-    s.knockPoint.x += (delta.x < 0 ? -1.f : 1.f) *
-                      (i.halfExtents.x + config.monsterRadius + 12);
+    offset.x = (local.x < 0 ? -1.f : 1.f) * (i.halfExtents.x + config.monsterRadius + 12);
   else
-    s.knockPoint.z += (delta.z < 0 ? -1.f : 1.f) *
-                      (i.halfExtents.z + config.monsterRadius + 12);
+    offset.z = (local.z < 0 ? -1.f : 1.f) * (i.halfExtents.z + config.monsterRadius + 12);
+  s.knockPoint = frame.TransformPoint(offset);
+  s.knockPoint.y = brain->GetPosition().y;
   s.flags["chase"] = false;
 }
 // v5 5.1.3: after a pursuer's knocks, or when the player opens the door
@@ -732,6 +744,9 @@ bool BabyDollApplication::UseScenarioDoor(ContentGameplayBinding &b, float) {
   // doorOpenTimePatrol (1.5 s, design check pending).
   if (brain->GetState() != StitchState::Patrol && !b.door->state.targetOpen &&
       !b.item.designID.empty()) {
+    // A door he just failed to reach for knocking is left alone for a while.
+    if (levelScenario->knockSkipTime > 0 && levelScenario->knockSkipID == b.item.designID)
+      return false;
     // Busy knocking elsewhere: this door stays shut (never a quick open).
     if (levelScenario->knockID.empty())
       StartScenarioKnock(b.item);
@@ -764,6 +779,60 @@ BabyDollApplication::StitchControl BabyDollApplication::CurrentStitchControl() c
 // The same stand-off holds at a no-entry room (the 1F toilets): with the
 // player inside, he waits at the spot outside its entrance (StitchApproach)
 // and gives up with "noentry.giveup" (Docs/Stitch_출입제한_설계.md R3).
+// smashloop|<id> (hall radio after the TRG01_04 cinematic): while his AI
+// patrols, Stitch walks to <id> and smashes it again and again, each strike
+// landing with a thud (smashStrikeTime, then just before smashTime, so his
+// own table-smash ending and roar never run), resting smashLoopRest between
+// swings. A sound or a chase takes him away; back on patrol he returns.
+void BabyDollApplication::StepSmashLoop(float dt) {
+  auto &s = *levelScenario;
+  const ContentItem *target = nullptr;
+  for (auto &[k, v] : s.flags)
+    if (v && k.starts_with("smashloop:"))
+      target = s.Find(k.substr(10));
+  if (!target || !s.visible || CurrentStitchControl() != StitchControl::Brain ||
+      brain->GetState() != StitchState::Patrol) {
+    s.smashLoopTime = -1;
+    return;
+  }
+  const Vector3 at = target->transform.position;
+  Vector3 gap = at - brain->GetPosition();
+  gap.y = 0;
+  if (s.smashLoopTime < 0) {
+    // Back from a chase or a checkpoint on another route: head for it.
+    const Vector3 stand{at.x, brain->GetPosition().y, at.z};
+    if (PrototypeMath::Distance(brain->GetDestination(), stand) > 60)
+      brain->SetPatrolRoute({stand}, 0.0f);
+    if (gap.Length() > s.Tune("lureBreakDistance", 130) ||
+        config.FloorAt(brain->GetPosition().y) != config.FloorAt(at.y))
+      return;
+    s.smashLoopTime = 0;
+    auto face = brain->Capture();
+    face.movement.Reset(face.movement.GetPosition(),
+                        gap.Length() > 1 ? std::atan2(gap.x, gap.z) * 57.2957795f : face.movement.GetYaw());
+    brain->Restore(face);
+  }
+  const float before = s.smashLoopTime;
+  s.smashLoopTime += dt;
+  const float last = config.smashTime - 0.05f;
+  if (before < last) {
+    for (float hit : {config.smashStrikeTime, last})
+      if (before < hit && s.smashLoopTime >= hit) {
+        StitchImpactShake(at, hit < last ? 0.75f : 1.0f);
+        PlayReplicatedCue("door_knock", at);
+      }
+    auto strike = brain->Capture();
+    if (s.smashLoopTime < last) {
+      strike.action = StitchAction::Smashing;
+      strike.actionTime = s.smashLoopTime;
+    } else {
+      strike.action = StitchAction::Waiting;
+      strike.actionTime = 0;
+    }
+    brain->Restore(strike);
+  } else if (s.smashLoopTime >= last + s.Tune("smashLoopRest", 0.8f))
+    s.smashLoopTime = -1;
+}
 void BabyDollApplication::StepBarrierWait(float dt) {
   auto &s = *levelScenario;
   const auto control = CurrentStitchControl();
@@ -1322,8 +1391,32 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         brain->Restore(snap);
       } else if (op == "break")
         ScenarioBreak(a(1));
-      else if (op == "patrol") {
+      else if (op == "smashloop") {
+        // smashloop|<id>[|0]: Stitch stays at <id> (the broken hall radio)
+        // and keeps smashing it on his own AI until patrol| or |0 ends it.
+        // He still hears and chases; afterwards he comes back to it.
+        for (auto &[k, v] : s.flags)
+          if (k.starts_with("smashloop:"))
+            v = false;
+        s.smashLoopTime = -1;
+        if (a(2) != "0") {
+          s.flags["smashloop:" + a(1)] = true;
+          s.flags["chase"] = false;
+          brain->ChangeState(StitchState::Patrol);
+          // On the floor below it (the radio sits on a stand).
+          brain->SetPatrolRoute({Vector3{point(a(1)).x, brain->GetPosition().y, point(a(1)).z}}, 0.0f);
+          auto walk = brain->Capture();
+          walk.action = StitchAction::Moving; // not the scripted attack's Smash
+          walk.actionTime = 0;
+          brain->Restore(walk);
+          s.scriptMonster = false;
+        }
+      } else if (op == "patrol") {
         s.flags["chase"] = false;
+        for (auto &[k, v] : s.flags)
+          if (k.starts_with("smashloop:"))
+            v = false;
+        s.smashLoopTime = -1;
         // patrol|<routeID> uses a placed PatrolRouteComponent; otherwise the
         // argument is the legacy comma list of point IDs.
         if (auto placedRoute = PatrolRouteAuthoring::Find(*world, a(1)))
@@ -1461,6 +1554,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   // v5 5.1.3 (2008): one knock per doorKnockInterval; the door breaks on its
   // kind's knock. Confinement: roar -> knocks -> break -> roar. Opening the
   // door mid-knock (or mid-roar) is an instant chase.
+  s.knockSkipTime = (std::max)(0.f, s.knockSkipTime - dt);
   if (!s.knockID.empty()) {
     auto *b = ScenarioBinding(s.knockID);
     const bool brokenOut = b && b->door && b->door->state.broken;
@@ -1473,7 +1567,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       s.knockTrapped = s.knockBroken = false;
     } else {
       auto snap = brain->Capture();
-      bool knockDone = false;
+      bool knockDone = false, gaveUp = false;
       if (s.knockRoar > 0) {
         snap.action = StitchAction::Roaring;
         s.knockRoar -= dt;
@@ -1484,12 +1578,28 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
             knockDone = true;
           }
         }
-      } else if (PrototypeMath::Distance(brain->GetPosition(), s.knockPoint) > 18) {
-        auto movementFloor = LayerNavigation::AgentFloor(
-            space, config.floorHeights[config.FloorAt(brain->GetPosition().y)],
-            config.monsterRadius);
-        snap.movement.Step(s.knockPoint, config.chaseSpeed, dt, config,
-                           movementFloor);
+      } else if (const float gap = PrototypeMath::Distance(brain->GetPosition(), s.knockPoint); gap > 18) {
+        // A knock spot he cannot reach (behind a wall, inside a no-entry
+        // room) must not hold him walking on the spot for ever.
+        if (gap < s.knockApproachBest - 20) {
+          s.knockApproachBest = gap;
+          s.knockApproachStall = 0;
+        } else if ((s.knockApproachStall += dt) >= (snap.movement.GetPath().empty() && s.knockApproachStall > dt
+                                                        ? 1.f // no route there at all
+                                                        : s.Tune("knockGiveUpSeconds", 4))) {
+          Log::Write(LogLevel::Info, "LevelScenario", "Stitch cannot reach " + s.knockID + " to knock; gives up");
+          gaveUp = knockDone = true;
+          snap.movement.InvalidatePath();
+          s.knockSkipID = s.knockID;
+          s.knockSkipTime = s.Tune("knockGiveUpSeconds", 4) * 2.5f;
+        }
+        if (!gaveUp) {
+          auto movementFloor = LayerNavigation::AgentFloor(
+              space, config.floorHeights[config.FloorAt(brain->GetPosition().y)],
+              config.monsterRadius);
+          snap.movement.Step(s.knockPoint, config.chaseSpeed, dt, config,
+                             movementFloor);
+        }
         snap.action = StitchAction::Moving;
       } else {
         snap.action = StitchAction::Smashing;
@@ -1498,6 +1608,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         if (count > s.knockCount) {
           s.knockCount = count;
           PlayReplicatedCue("door_knock", point(s.knockID));
+          StitchImpactShake(point(s.knockID), 0.45f);
           if (b->door->Knock(ScenarioDoorBreakKnocks(*b->door))) {
             Log::Write(LogLevel::Info, "LevelScenario", "Stitch breaks " + s.knockID);
             const std::string id = s.knockID;
@@ -1587,6 +1698,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         }
       }
   }
+  StepSmashLoop(dt);
   for (auto &l : s.lures) {
     l.elapsed += dt;
     l.next -= dt;
@@ -1606,11 +1718,35 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     // v5 4.7.1·4.7.2: Stitch breaks a lure doll or radio he finds within
     // LureBreakDist (130 cm, same floor). A broken one cannot be used again;
     // he then behaves as on reaching a sound while suspicious.
-    if (!b->destroyed && !lureNoEntry && brain->GetState() != StitchState::Chase &&
+    // He first turns to it and plays Smash; it breaks when his arm lands.
+    if (l.smash < 0 && !b->destroyed && !lureNoEntry && brain->GetState() != StitchState::Chase &&
         config.FloorAt(brain->GetPosition().y) == config.FloorAt(b->lurePosition.y) &&
         PrototypeMath::Distance(brain->GetPosition(), b->lurePosition) <=
             s.Tune("lureBreakDistance", 130)) {
-      b->lureRemaining = 0;
+      b->lureRemaining = 0; // the sound stops as he raises his arm
+      l.smash = 0;
+      auto strike = brain->Capture();
+      const Vector3 toLure = b->lurePosition - strike.movement.GetPosition();
+      strike.movement.Reset(strike.movement.GetPosition(),
+                            std::hypot(toLure.x, toLure.z) > 1 ? std::atan2(toLure.x, toLure.z) * 57.2957795f
+                                                               : strike.movement.GetYaw());
+      strike.action = StitchAction::Smashing;
+      strike.actionTime = 0;
+      brain->Restore(strike);
+      continue;
+    }
+    if (l.smash >= 0) {
+      l.smash += dt;
+      if (b->destroyed) { l.smash = -1; continue; }
+      if (l.smash < s.Tune("lureSmashStrike", config.smashStrikeTime)) {
+        // Hold the Smash (his own AI would finish it as a table smash).
+        auto strike = brain->Capture();
+        strike.action = StitchAction::Smashing;
+        strike.actionTime = l.smash;
+        brain->Restore(strike);
+        continue;
+      }
+      l.smash = -1;
       ScenarioBreak(l.id);
       // Breaking the source is the arrival of an investigated sound.
       auto arrived=brain->Capture();arrived.state=StitchState::Suspicious;arrived.action=StitchAction::Listening;arrived.actionTime=0;arrived.destination=brain->GetPosition();arrived.movement.InvalidatePath();brain->Restore(arrived);l.investigating=false;
@@ -1666,6 +1802,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     auto *b = ScenarioBinding(l.id);
     if (!b)
       return true;
+    if (l.smash >= 0)
+      return false; // kept until his arm lands and it breaks
     if (l.elapsed < b->item.mechanismSeconds && !b->destroyed)
       return false;
     Vector3 away = brain->GetPosition() - b->lurePosition;

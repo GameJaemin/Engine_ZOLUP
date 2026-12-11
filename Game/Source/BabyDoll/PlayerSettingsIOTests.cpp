@@ -1,6 +1,10 @@
 #include "ContentAuthoringTests.h"
 #include "Paths.h"
 #include "PlayerUi.h"
+#include "SettingsMenu.h"
+#include "SoundRingOcclusion.h"
+#include "Renderer/SceneRenderRequest.h"
+#include "Renderer/RenderScene.h"
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -15,6 +19,7 @@ void ContentAuthoringTests::CheckPlayerSettingsIO() {
   settings.volume = .35f;
   settings.sensitivity = .17f;
   settings.resolution = 2;
+  settings.soundRingOcclusion = 2;
   Check(settings.bindings.Assign(GameKeyBindings::SoloUse, Key::F) &&
             settings.Save(),
         "atomic settings writer creates a valid settings file");
@@ -57,9 +62,48 @@ void ContentAuthoringTests::CheckPlayerSettingsIO() {
   reloaded.settingsPath = settings.settingsPath;
   reloaded.Load();
   Check(std::abs(reloaded.volume - .8f) < .001f && reloaded.resolution == 2 &&
-            reloaded.bindings.Use(true) == Key::F,
+            reloaded.bindings.Use(true) == Key::F && reloaded.soundRingOcclusion == 2,
         "atomic replacement reloads the new settings and bindings");
   const auto valid = read();
+  reloaded.soundRingOcclusion = 3;
+  for (int style = 0; style < 4; ++style) {
+    SettingsMenu::Step(reloaded, SettingsMenu::Item::SoundRingOcclusion, 1);
+    Check(reloaded.soundRingOcclusion == style && reloaded.Save(),
+          "sound ring style cycles and saves all four choices");
+    PlayerUi styleReload;
+    styleReload.settingsPath = settings.settingsPath;
+    styleReload.Load();
+    Check(styleReload.soundRingOcclusion == style,
+          "sound ring style survives settings reload");
+  }
+  // Restore the byte sequence used by the existing atomic-save checks below.
+  Check(settings.Save(), "restore settings after ring style checks");
+  SettingsMenu::ResetDefaults(reloaded);
+  Check(reloaded.soundRingOcclusion == 0 &&
+            SettingsMenu::TabOf(SettingsMenu::Item::SoundRingOcclusion) == 1,
+        "sound ring defaults to dashed and is available in display settings");
+  {
+    RenderScene scene;
+    SceneRenderRequest request{scene, {}};
+    request.camera.nearClipDistance = 10;
+    request.camera.farClipDistance = 10000;
+    request.camera.verticalFovDegrees = 70;
+    AppendSoundRingOcclusion(request, {20, 3, 40}, 400, {.1f, .65f, .72f}, .3f, 3);
+    Check(request.postProcessPasses.empty(), "basic ring mode adds no wall overlay pass");
+    request.postProcessPasses = {{"Game/Content/BabyDoll/Shaders/ChaseView_PS.hlsl", {.02f, .4f, 7}}};
+    AppendSoundRingOcclusion(request, {20, 3, 40}, 400, {.1f, .65f, .72f}, .3f, 3);
+    Check(request.postProcessPasses.front().parameters.size() == 3,
+          "basic ring mode preserves existing chase effects without an overlay");
+    for (int style = 0; style < 3; ++style) {
+      request.postProcessPasses = {{"Game/Content/BabyDoll/Shaders/ChaseView_PS.hlsl", {.02f, .4f, 7}}};
+      AppendSoundRingOcclusion(request, {20, 3, 40}, 400, {.1f, .65f, .72f}, .3f, style);
+      const auto &p = request.postProcessPasses.front().parameters;
+      Check(request.postProcessPasses.size() == 1 && p.size() == 28 &&
+                p[0] == .02f && p[2] == 7 && p[3] == float(style + 1) &&
+                p[7] == 400 && p[19] == 10 && p[23] == 10000,
+            "ring styles preserve chase effects and pack camera depth/radius correctly");
+    }
+  }
   settings.volume = std::numeric_limits<float>::quiet_NaN();
   Check(!settings.Save() && read() == valid,
         "invalid settings values cannot overwrite the last valid file");

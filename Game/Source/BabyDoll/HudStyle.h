@@ -23,5 +23,7 @@ const char *SliderTrack();
 const char *SliderHandle();
 const char *MistakeImage(int foot);
 const char *KeycardImage();
+// 숨는 책상 아래에서 화면 외곽을 어둡게 하는 그라데이션(흰색+알파, 검정으로 칠해 쓴다).
+const char *HideVignetteImage();
 const char *InteractDotImage();
 } // namespace BabyDollHudStyle

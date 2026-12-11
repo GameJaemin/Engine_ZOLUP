@@ -43,6 +43,8 @@ int RunWindowTests(Engine& engine);
 int RunScenarioGuide(Engine& engine);
 int RunPlayerCapture(Engine& engine);
 int RunScenarioReview(Engine& engine, bool basement);
+int RunHideSmashReview(Engine& engine, bool tableViews);
+int RunStitchStuckTest(Engine& engine);
 int RunScenarioEdit(Engine& engine);
 int RunScenarioFlow(Engine& engine, bool firstFloor, bool artSwap);
 int RunPrototypeMap(Engine& engine);

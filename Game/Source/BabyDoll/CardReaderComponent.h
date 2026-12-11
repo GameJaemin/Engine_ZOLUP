@@ -9,9 +9,9 @@ class GameObject;
 
 /**
  * 카드 리더기의 LED 표시. 리더기 프리팹 루트에 붙인다.
- * - 평상시: 두 LED 모두 꺼진 재질(발광 없음).
- * - 카드 없이 상호작용: 빨간 LED가 켜진 재질로 showSeconds 동안 켜진다.
- * - 카드를 가지고 상호작용: 초록 LED가 켜진 재질로 showSeconds 동안 켜진다.
+ * - 평상시: 빨간 LED가 켜진 재질(항상 빨간 상태).
+ * - 카드 없이 상호작용: 빨간 LED가 켜진 채 유지된다.
+ * - 카드를 가지고 상호작용: 초록 LED가 켜진 재질로 showSeconds 동안 켜지고(빨강 꺼짐) 다시 빨강으로 돌아간다.
  * LED는 이 오브젝트 아래에서 이름에 redName / greenName이 들어간 객체의 메시다.
  * LED 아래(또는 LED 자신)의 조명 컴포넌트도 함께 켜고 끈다.
  * 판정은 게임이 한다: linkedID(상호작용한 배치의 designID)로 Notify가 불린다.
@@ -34,7 +34,7 @@ public:
 
   // accepted: 카드 인식(초록) / 거부(빨강)
   void Show(bool accepted);
-  int GetState() const { return state; } // 0 평상시, 1 빨강, 2 초록
+  int GetState() const { return state; } // 0 평상시(빨강), 1 거부(빨강), 2 초록
 
   // Play 중인 모든 리더기 중 linkedID가 id인 것에 결과를 보여 준다. 반응한 리더기 수를 반환한다.
   static int Notify(const std::string &id, bool accepted);

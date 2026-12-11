@@ -112,7 +112,7 @@ auto LevelScenario::Bind(const ContentDocument &document) -> void {
         "flag",  "say",    "objective",  "stage",   "wait",   "shot",
         "spawn", "move",   "attack",     "break",   "patrol", "noise",
         "heart", "checkpoint", "chapter", "clear",  "roar", "signal", "door", "enable", "shutter", "objectiveCustom",
-        "radiosay", "lightsout", "darken", "level"};
+        "radiosay", "lightsout", "darken", "level", "smashloop"};
     for (const auto &[id, item] : authored)
       if (!item->triggerEvent.empty())
         for (const auto &line :

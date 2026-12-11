@@ -62,14 +62,20 @@ void LevelScenarioTests::CheckTableSmashStages(BabyDollApplication &a, const std
   const float step = 1.f / 120;
   float struck = -1, broke = -1;
   int stageAfterStrike = -1;
+  float shakeAtStrike = 0, shakeAtBreak = 0;
+  a.impactShakeTime = 0;
   for (int i = 1; i <= 480 && broke < 0; ++i) {
     a.Simulate({}, step);
     if (struck >= 0 && stageAfterStrike < 0)
       stageAfterStrike = binding->tableStage;
-    if (struck < 0 && prop->IsDamaged())
+    if (struck < 0 && prop->IsDamaged()) {
       struck = i * step;
-    if (prop->IsBroken())
+      shakeAtStrike = a.impactShakeTime * a.impactShakeScale;
+    }
+    if (prop->IsBroken()) {
       broke = i * step;
+      shakeAtBreak = a.impactShakeTime * a.impactShakeScale;
+    }
   }
   std::printf("  smash strikes at %.3fs and %.3fs (config %.2f / %.2f)\n", struck, broke,
               a.config.smashStrikeTime, a.config.smashTime);
@@ -77,6 +83,31 @@ void LevelScenarioTests::CheckTableSmashStages(BabyDollApplication &a, const std
             std::abs(broke - a.config.smashTime) < .05f,
         "smash lands its first strike at smashStrikeTime and breaks the table at smashTime");
   Check(stageAfterStrike == 1, "the first strike shows the damaged stage before the table breaks");
+  std::printf("  smash camera thud: strike %.2f break %.2f\n", shakeAtStrike, shakeAtBreak);
+  Check(shakeAtStrike > 0 && shakeAtBreak > shakeAtStrike,
+        "both of Stitch's strikes on the table thud the camera, the breaking one harder");
+  {
+    // The thud moves the presented view down and dips it, then settles back to nothing.
+    auto *t = a.camera->GetGameObject()->GetComponent<TransformComponent>();
+    const auto pose = t->GetTransform();
+    const float pitch0 = t->GetRotation().pitch;
+    a.impactShakeTime = 0;
+    a.StitchImpactShake(a.player->GetPosition());
+    a.ApplyImpactShake(1.f / 60);
+    const float drop = pose.position.y - t->GetPosition().y;
+    const float dip = t->GetRotation().pitch - pitch0;
+    float last = 0;
+    for (int i = 0; i < 120; ++i) {
+      t->SetTransform(pose);
+      a.ApplyImpactShake(1.f / 60);
+      last = PrototypeMath::Distance(t->GetPosition(), pose.position);
+    }
+    t->SetTransform(pose);
+    a.StitchImpactShake(a.player->GetPosition() + Vector3{a.config.smashShakeRange + 100, 0, 0});
+    std::printf("  thud drop %.1f cm dip %.2f deg, after %.2f cm, far impact %.2f\n", drop, dip, last, a.impactShakeTime);
+    Check(drop > a.config.smashShakeStrength * .8f && dip > 0 && last < .01f && a.impactShakeTime == 0,
+          "the smash thud drops and dips the camera, settles, and is not felt beyond smashShakeRange");
+  }
   a.Simulate({}, step); // presentation follows on the next content step
   Check(binding->tableStage == 2, "the second strike shows the debris stage");
 

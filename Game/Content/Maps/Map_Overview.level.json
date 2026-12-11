@@ -3505,7 +3505,7 @@
 							0.025
 						],
 						"intensity": 2.1,
-						"enabled": false,
+						"enabled": true,
 						"rangeCm": 730,
 						"outerConeAngleDegrees": 38
 					}
@@ -3552,7 +3552,7 @@
 							0.025
 						],
 						"intensity": 0.65,
-						"enabled": false,
+						"enabled": true,
 						"rangeCm": 235
 					}
 				}

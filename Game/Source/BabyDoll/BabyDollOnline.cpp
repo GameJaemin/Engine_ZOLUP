@@ -660,7 +660,7 @@ void BabyDollApplication::UpdateOnlineGuest(const PrototypeInputFrame& frame, fl
 	{
 		int feet = static_cast<int>(frame.command.feet.size());
 		float yaw = frame.command.mouseX * config.mouseSensitivity;
-		float pitch = frame.command.mouseY * config.mouseSensitivity;
+		float pitch = frame.command.mouseY * (config.invertMouseY ? -1.0f : 1.0f) * config.mouseSensitivity;
 		if (OnlineAutoTest())
 		{
 			if (o.now >= o.nextBotFoot) { ++feet; o.nextBotFoot = o.now + 0.44; }

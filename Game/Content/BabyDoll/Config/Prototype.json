@@ -105,6 +105,10 @@
   "caughtTentacleFov": 54,
   "caughtShakeStrength": 14,
   "caughtShakeAngle": 8,
+  "smashShakeStrength": 7,
+  "smashShakeAngle": 1.8,
+  "smashShakeTime": 0.45,
+  "smashShakeRange": 1500,
   "caughtFadeStart": 1.15,
   "caughtFadeTime": 0.35
 }

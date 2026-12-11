@@ -4,6 +4,7 @@
 #include "Core/Math/Transform.h"
 
 #include <memory>
+#include <initializer_list>
 #include <optional>
 #include <string_view>
 #include <vector>
@@ -33,8 +34,16 @@ public:
 	 * 다른 레이어 클립으로 바꾸거나 끌 때는 blendSeconds 동안 마지막 표시 포즈에서 섞는다.
 	 */
 	bool PlayLayer(std::string_view name, float blendSeconds = 0.1f, bool loop = true, float playbackRate = 1.0f);
+	/**
+	 * maskRoots에 적힌 뼈와 그 아래 뼈만 레이어 클립으로 덮는다(예: clavicle_l/r = 두 팔).
+	 * 나머지(하체·몸통)는 기본 클립을 그대로 쓴다. 비어 있으면 PlayLayer와 같다.
+	 * 같은 클립·같은 마스크가 이미 재생 중이면 처음부터 다시 틀지 않는다.
+	 */
+	bool PlayMaskedLayer(std::string_view name, std::initializer_list<std::string_view> maskRoots, float blendSeconds = 0.2f, bool loop = true, float playbackRate = 1.0f);
 	void StopLayer(float blendSeconds = 0.1f);
 	std::string_view GetLayerClipName() const;
+	/** 레이어 재생 위치(초)를 직접 정한다. 속도 0과 함께 쓰면 그 자세로 고정된다. */
+	void SetLayerTime(float seconds) { layerTime = seconds; }
 	/** 레이어 클립의 재생 위치(클립 길이 단위). 레이어가 없으면 0이다. */
 	float GetLayerCyclePosition() const;
 	/** 기본 클립을 끝까지 1회 재생했는지. 반복 클립은 항상 false다. */
@@ -65,5 +74,7 @@ private:
 	std::vector<bool> layerFade; // 섞는 중인 노드(이전·현재 레이어 트랙의 합)
 	float layerTime = 0.0f, layerBlendTime = 0.0f, layerBlendDuration = 0.0f, layerRate = 1.0f;
 	bool layerLooping = true;
+	std::vector<bool> layerMask; // 비어 있으면 레이어 트랙 전부
+	bool LayerCovers(std::size_t node) const { return layerMask.empty() || (node < layerMask.size() && layerMask[node]); }
 	void BeginLayerBlend(float blendSeconds);
 };

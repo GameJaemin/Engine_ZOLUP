@@ -32,6 +32,9 @@ struct Lure {
   bool unreachable = false;
   // Sound over, Stitch still walking to it (transient, not saved).
   bool investigating = false;
+  // Seconds into Stitch's Smash on it; it breaks when his arm lands
+  // (lureSmashStrike). -1: not being smashed (transient, not saved).
+  float smash = -1;
 };
 struct MiniGame {
   std::string mode, source;
@@ -69,6 +72,15 @@ struct LevelScenario {
               cameraID, knockID, closedID, rideID;
   Vector3 knockPoint;
   float knockTime = 0;
+  // Walking to the knock spot: the nearest he has come, and seconds without
+  // coming 20 cm nearer. A spot he cannot reach is given up (knockGiveUpSeconds).
+  float knockApproachBest = 1e9f, knockApproachStall = 0;
+  // A door given up that way is not knocked again for a while (transient).
+  std::string knockSkipID;
+  float knockSkipTime = 0;
+  // smashloop: seconds into the current strike at the target (-1 idle).
+  // The target itself is the saved flag "smashloop:<id>".
+  float smashLoopTime = -1;
   // Card door stand-off (monsterCannotOpen): door Stitch waits at, and for how long.
   // checkpoint|yaw : respawn facing for the pending save (v5 SpawnFacing). -1 = player yaw.
   float saveFacing = -1;

@@ -1907,7 +1907,8 @@ void BabyDollApplication::StepContentGameplay(float dt)
 			root->SetParent(hand >= 0 ? GetPlayerHandAnchor(hand) : nullptr);
 			if (hand >= 0)
 			{
-				const bool headCarry=traversal->GetLink()&&traversal->GetLink()->kind==TraversalKind::Crawl;
+				// 미끼(오리·라디오)는 늘 머리 위에, 다른 물건은 통로를 기어갈 때만 머리 위에 얹는다.
+				const bool headCarry=item.behavior==ContentBehavior::Lure||(traversal->GetLink()&&traversal->GetLink()->kind==TraversalKind::Crawl);
 				transform.position = headCarry?Vector3{0,item.halfExtents.y,0}:Vector3{0,-32,12};
 				transform.rotation = {};
 				if(item.role=="radio"&&camera){auto* anchor=GetPlayerHandAnchor(hand);if(anchor){const auto parent=anchor->GetComponent<TransformComponent>()->GetWorldTransform();const auto eye=camera->GetGameObject()->GetComponent<TransformComponent>()->GetWorldPosition();const auto direction=eye-parent.ToMatrix().TransformPoint(transform.position);Matrix4x4 inverse;if(Matrix4x4::CreateFromQuaternion(parent.rotation).GetAffineInverse(inverse)){const auto wanted=Quaternion::CreateFromEulerAngles({0,std::atan2(direction.x,direction.z)*57.2957795f,0});transform.rotation=Quaternion::CreateFromRotationMatrix(Matrix4x4::CreateFromQuaternion(wanted)*inverse);}}}

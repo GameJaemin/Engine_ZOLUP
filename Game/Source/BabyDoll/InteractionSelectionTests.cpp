@@ -63,8 +63,9 @@ void ContentAuthoringTests::CheckInteractionHighlight(BabyDollApplication& a)
 	Check(target&&target->root==rootID&&target->style==InteractionHighlightStyle::Active,
 		"highlight: the usable prompt target is outlined as active");
 	target=look({40000,0,-250});
-	Check(target&&target->root==rootID&&target->style==InteractionHighlightStyle::Preview,
-		"highlight: the grey preview target (outside its box, inside show radius) is outlined as preview");
+	// UI 기획서 v2 14장: 손이 닿지 않는 대상은 작은 흰 점만 띄우고 테두리는 그리지 않는다.
+	Check(target==nullptr,
+		"highlight: a preview target (outside its box, inside show radius) shows only the white dot, no outline");
 	Check(look({40000,0,-1000})==nullptr,"highlight: no prompt beyond the show radius means no outline");
 }
 

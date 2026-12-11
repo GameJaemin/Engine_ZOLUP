@@ -47,7 +47,7 @@ constexpr const char *Names[]{"title",         "start_transition",
                               "radio",         "esc",
                               "settings",      "map",
                               "respawn",       "clear",
-                              "key_settings"};
+                              "key_settings", "ring_dashed", "ring_soft", "ring_dots"};
 constexpr unsigned Widths[]{1920, 1280, 2560}, Heights[]{1080, 720, 1440};
 } // namespace
 struct WidgetCaptureTests::Impl {
@@ -175,6 +175,14 @@ void WidgetCaptureTests::OnUpdate(const InputState &, float) {
   const float poseBefore =
       a.playerAnimator ? a.playerAnimator->GetCyclePosition() : 0;
   a.Present(.016f);
+  if (t.shot >= 13) {
+    a.playerUi->soundRingOcclusion = t.shot - 13;
+    a.soundRadius = 400;
+    a.Present(0);
+    auto *cameraPose = a.camera->GetGameObject()->GetComponent<TransformComponent>();
+    cameraPose->SetPosition(t.spawn + Vector3{0, 380, -650});
+    cameraPose->SetRotation({28, 0, 0});
+  }
   if (t.shot == 0 && a.playerAnimator)
     LevelScenarioTests::Check(
         a.playerAnimator->GetCyclePosition() > poseBefore,
@@ -201,6 +209,13 @@ void WidgetCaptureTests::OnUpdate(const InputState &, float) {
                               ->GetWorldTransform());
   c->GetGameObject()->GetComponent<CameraComponent>()->SetVerticalFovDegrees(
       a.camera->GetVerticalFovDegrees());
+  auto *outputCamera = c->GetGameObject()->GetComponent<CameraComponent>();
+  outputCamera->SetClipDistances(a.camera->GetNearClipDistance(), a.camera->GetFarClipDistance());
+  if (const auto request = a.GetRenderRequest()) {
+    const auto &passes = request->postProcessPasses;
+    outputCamera->SetPostProcessShaderPath(passes.empty() ? "" : passes.front().shaderPath);
+    outputCamera->SetPostProcessParameters(passes.empty() ? std::vector<float>{} : passes.front().parameters);
+  }
   // Layout the real engine widgets at every requested resolution and reject
   // overflow.
   const float scale = Widths[t.resolution] / 1920.f;

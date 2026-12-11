@@ -23,6 +23,8 @@
 #include "ContentSceneState.h"
 #include "Component/CameraComponent.h"
 #include "Component/SkyLightComponent.h"
+#include "Component/SpotLightComponent.h"
+#include "Component/PointLightComponent.h"
 #include "ProximityLightComponent.h"
 #include "Component/TransformComponent.h"
 #include "InteractionOverlaps.h"
@@ -376,12 +378,12 @@ void GameStartApplication::OnGui() {
       // Skipping the pamphlet cutscene (TRG01_04) still brings Stitch out of
       // the glass elevator to the radio: the skip walks the scripted move at
       // once and opens the locked elevator door, as the watched move does.
-      // There he breaks the radio once and patrols the hall on his own AI
-      // (no endless scripted smashing).
+      // There he breaks the radio and, on his own AI, stays smashing it
+      // (smashloop) until a later patrol| sends him round the hall.
       auto &sc = *app.levelScenario;
       const auto saved = sc.flags;
       sc.runs.push_back({"skip.test", {"spawn|monster.1", "shot|monster.1|3|a", "move|radio.target|8|b",
-                                       "break|radio.target", "patrol|1f.hall", "flag|radio.attack|1"}});
+                                       "break|radio.target", "smashloop|radio.target", "flag|radio.attack|1"}});
       for (int frame = 0; frame < 120 * 2; ++frame) {
         PrototypeCommand c;
         c.skip = frame == 60;
@@ -395,8 +397,30 @@ void GameStartApplication::OnGui() {
                   "skipping the radio cutscene walks Stitch out of the elevator, he breaks the radio once and is on his own AI");
         }
       }
-      // Then he patrols around the main hall (1f.hall: south, east, north,
-      // west of the reception desk) instead of standing on one spot.
+      // He keeps smashing the radio: every strike thuds the camera, and he
+      // does not wander off while nothing calls him.
+      {
+        const auto *radio = sc.Find("radio.target");
+        int swings = 0;
+        float farthest = 0;
+        bool smashing = false;
+        for (int frame = 0; frame < 120 * 12; ++frame) {
+          app.Simulate({}, 1.f / 120);
+          app.Present(1.f / 120);
+          const bool now = app.brain->GetAction() == StitchAction::Smashing;
+          swings += int(now && !smashing);
+          smashing = now;
+          Vector3 gap = radio ? radio->transform.position - app.brain->GetPosition() : Vector3{};
+          gap.y = 0;
+          farthest = (std::max)(farthest, gap.Length());
+        }
+        std::printf("  radio smash loop: %d swings in 12 s, at most %.0f cm from the radio\n", swings, farthest);
+        s.Check(radio && swings >= 5 && farthest < 200 && app.brain->GetState() == StitchState::Patrol,
+                "after the radio cutscene Stitch stays at the radio and keeps smashing it");
+      }
+      // A later patrol| (TRG01_05/06) ends it: he patrols around the main
+      // hall (1f.hall: south, east, north, west of the reception desk).
+      sc.runs.push_back({"loop.end.test", {"patrol|1f.hall"}});
       const auto route = PatrolRouteAuthoring::Find(*app.world, "1f.hall");
       std::vector<bool> visited(route ? route->points.size() : 0);
       bool chased = false;
@@ -413,6 +437,170 @@ void GameStartApplication::OnGui() {
       std::printf("  hall patrol: %d of %zu points reached in 75 s (chased %d)\n", reached, visited.size(), int(chased));
       s.Check(route && route->points.size() >= 4 && !chased && reached == int(route->points.size()),
               "after breaking the hall radio Stitch patrols every point around the main hall");
+      // Chase -> hide -> Stitch's call, on the real hall table (v5: hide check
+      // 3 m / 2 s, table life 1, smash 1.4 s + roar 2 s). T is held to stay
+      // hidden. First hide in a chase spends the table: Stitch stands at it,
+      // listens and, with the heart calming, returns to patrol. A second chase
+      // hide in the spent table: he smashes it, the doll is pushed out, he roars
+      // and the chase goes on.
+      if (auto *tb = app.ScenarioBinding("L1:hallhidewest"); tb && tb->table >= 0) {
+        auto *prop = app.tables[tb->table];
+        const auto exits = prop->AvailableExits(app.space, app.config.playerRadius, app.config.playerHeight);
+        const auto tableBefore = prop->Capture();
+        const auto brainBefore = app.brain->Capture();
+        const auto playerBefore = app.player->GetPosition();
+        const bool godBefore = app.godMode;
+        app.godMode = true; // a caught doll would respawn and end the check
+        struct Seen {
+          bool smashed = false, listened = false, patrolled = false, pushedOut = false, chaseAfterRoar = false, roared = false;
+          int framed = 0, looked = 0; // camera frames that show both Stitch and the doll / frames checked
+          int thuds = 0;              // camera thuds started (each of Stitch's strikes)
+          float dropped = 0;          // most the thud lowered the presented camera, cm
+        };
+        // Is the point on screen (16:9, vertical FOV of the camera) and not behind a wall?
+        auto onScreen = [&](const Vector3 &point) {
+          const auto *t = app.camera->GetGameObject()->GetComponent<TransformComponent>();
+          const Vector3 eye = t->GetWorldTransform().position, forward = t->GetForwardVector(), up = t->GetUpVector();
+          const Vector3 right = up.Cross(forward);
+          const Vector3 d = point - eye;
+          const float z = d.Dot(forward);
+          if (z < 30.f)
+            return false;
+          const float halfV = app.camera->GetVerticalFovDegrees() * .5f * 0.01745329f;
+          const float halfH = std::atan(std::tan(halfV) * 16.f / 9.f);
+          if (std::abs(d.Dot(right)) > z * std::tan(halfH) || std::abs(d.Dot(up)) > z * std::tan(halfV))
+            return false;
+          const float length = d.Length();
+          return app.space.CameraDistance(eye, d / length, length, 4.f, prop->obstacleIndex) >= length - 25.f;
+        };
+        auto hideAndWatch = [&](float seconds) {
+          Seen seen;
+          if (app.player->GetMode() == PlayerMode::Hidden)
+            app.Interact(tb->table);
+          app.player->Teleport(exits.front());
+          auto chase = app.brain->Capture();
+          chase.movement.Reset(exits.front() + Vector3{600, 0, 0}, 0);
+          chase.state = StitchState::Chase;
+          chase.action = StitchAction::Moving;
+          chase.destination = exits.front();
+          app.brain->Restore(chase);
+          app.Interact(tb->table);
+          app.impactShakeTime = 0;
+          for (int frame = 0; frame < int(seconds * 120); ++frame) {
+            PrototypeCommand held;
+            held.interactHeld = true;
+            const float shakeBefore = app.impactShakeTime;
+            app.Simulate(held, 1.f / 120);
+            seen.thuds += int(app.impactShakeTime > shakeBefore);
+            const bool rollingOut = app.player->GetMode() == PlayerMode::Exiting && app.exitPushOut;
+            if (app.brain->GetAction() == StitchAction::Smashing || rollingOut) {
+              if (app.impactShakeTime > 0) {
+                // Same frame twice, the second time without the thud: the difference is the thud.
+                const float remaining = app.impactShakeTime;
+                app.Present(0);
+                const float shaken = app.camera->GetGameObject()->GetComponent<TransformComponent>()->GetPosition().y;
+                app.impactShakeTime = 0;
+                app.Present(0);
+                const float still = app.camera->GetGameObject()->GetComponent<TransformComponent>()->GetPosition().y;
+                app.impactShakeTime = remaining;
+                seen.dropped = (std::max)(seen.dropped, still - shaken);
+              }
+              app.Present(1.f / 120);
+              // After a short blend (0.3 s) into the smash shot, every frame should show both.
+              if (seen.smashed && (app.brain->GetActionTime() > .3f || rollingOut)) {
+                ++seen.looked;
+                const bool stitchSeen = onScreen(app.brain->GetPosition() + Vector3{0, 120, 0});
+                const bool dollSeen = onScreen(app.player->GetPosition() + Vector3{0, 35, 0});
+                seen.framed += int(stitchSeen && dollSeen);
+              }
+            }
+            const auto st = app.brain->GetState();
+            const auto ac = app.brain->GetAction();
+            seen.smashed = seen.smashed || ac == StitchAction::Smashing;
+            seen.listened = seen.listened || (st == StitchState::Suspicious && ac == StitchAction::Listening);
+            seen.patrolled = seen.patrolled || (!seen.smashed && st == StitchState::Patrol);
+            seen.pushedOut = seen.pushedOut || (prop->IsBroken() && app.player->GetMode() != PlayerMode::Hidden);
+            seen.roared = seen.roared || (seen.smashed && ac == StitchAction::Roaring);
+            seen.chaseAfterRoar = seen.chaseAfterRoar || (seen.roared && ac == StitchAction::Moving && st == StitchState::Chase);
+            if (seen.patrolled || seen.chaseAfterRoar)
+              break;
+          }
+          return seen;
+        };
+        // Noticed: a wrong-foot noise (4500 cm) within 10 m starts a chase;
+        // farther away he only comes to look (Suspicious).
+        auto noticeAt = [&](Vector3 offset) {
+          auto patrol = app.brain->Capture();
+          patrol.movement.Reset(exits.front() + offset, 0);
+          patrol.state = StitchState::Patrol;
+          patrol.action = StitchAction::Waiting;
+          patrol.actionTime = 0;
+          app.brain->Restore(patrol);
+          app.player->Teleport(exits.front());
+          PrototypeCommand slip;
+          slip.pulse = true;
+          app.Simulate(slip, 1.f / 120);
+          for (int frame = 0; frame < 30; ++frame)
+            app.Simulate({}, 1.f / 120);
+          return app.brain->GetState();
+        };
+        if (!exits.empty()) {
+          // Both inside the main hall (east is its wall beyond ~11 m).
+          const auto nearState = noticeAt({600, 0, 0}), farState = noticeAt({0, 0, 1600});
+          std::printf("  noticed by a slip: 6 m -> state %d, 16 m -> state %d\n", int(nearState), int(farState));
+          s.Check(nearState == StitchState::Chase && farState == StitchState::Suspicious,
+                  "a slip within 10 m makes patrolling Stitch chase; farther away he comes to check");
+        }
+        if (!exits.empty()) {
+          prop->Restore({1, false, false});
+          const auto first = hideAndWatch(12);
+          std::printf("  hall table, first chase hide: uses left %d, listened %d, patrol %d, smashed %d\n",
+                      prop->GetRemainingUses(), int(first.listened), int(first.patrolled), int(first.smashed));
+          s.Check(prop->GetRemainingUses() == 0 && first.listened && first.patrolled && !first.smashed && !prop->IsBroken(),
+                  "hiding from a chase in a fresh table: Stitch stops at it, listens, then patrols (the table is spent, not broken)");
+          const auto second = hideAndWatch(12);
+          std::printf("  hall table, second chase hide: smashed %d, broken %d, pushed out %d, roared %d, chase after roar %d\n",
+                      int(second.smashed), int(prop->IsBroken()), int(second.pushedOut), int(second.roared), int(second.chaseAfterRoar));
+          std::printf("  smash and roll on screen: %d of %d frames show Stitch and the doll\n", second.framed, second.looked);
+          std::printf("  smash camera thuds: first hide %d, second hide %d, camera dropped up to %.1f cm\n", first.thuds, second.thuds, second.dropped);
+          s.Check(first.thuds == 0 && second.thuds == 2 && second.dropped > app.config.smashShakeStrength * .5f,
+                  "each of Stitch's two strikes on the table thuds the camera down (none when he only listens)");
+          s.Check(second.looked > 100 && second.framed >= second.looked * 9 / 10,
+                  "while Stitch smashes the table and the doll rolls out, the camera shows both");
+          s.Check(second.smashed && prop->IsBroken() && second.pushedOut && second.roared && second.chaseAfterRoar,
+                  "hiding again in the spent table: Stitch smashes it, the doll is pushed out, he roars and the chase goes on");
+        }
+        // The settings menu "스티치 빨간 불" turns his red lights on and off (off by default).
+        {
+          const bool redBefore = app.stitchRedLightEnabled;
+          app.stitchRedLightEnabled = false;
+          app.Present(0);
+          const bool offWorks = !app.monsterFrontLight->IsEnabled() && !app.monsterFrontFill->IsEnabled();
+          app.stitchRedLightEnabled = true;
+          app.Present(0);
+          const bool onWorks = app.monsterFrontLight->IsEnabled() && app.monsterFrontFill->IsEnabled();
+          // The editor's Enabled box on each placed light (read at Play) turns that light off.
+          std::printf("  red lights placed on in the map: front %d fill %d\n", int(app.monsterFrontLightPlaced), int(app.monsterFrontFillPlaced));
+          app.monsterFrontLightPlaced = false;
+          app.Present(0);
+          const bool editorOff = !app.monsterFrontLight->IsEnabled() && app.monsterFrontFill->IsEnabled();
+          app.monsterFrontLightPlaced = true;
+          app.stitchRedLightEnabled = redBefore;
+          app.Present(0);
+          s.Check(offWorks && onWorks, "the 스티치 빨간 불 setting switches Stitch's red lights off and on");
+          s.Check(editorOff, "unticking Enabled on the placed red light in the editor keeps that light off in play");
+        }
+        // Put the table, the doll and Stitch back for the checks after this.
+        if (app.player->GetMode() == PlayerMode::Hidden)
+          app.Interact(tb->table);
+        app.occupiedTable = -1;
+        app.player->SetMode(PlayerMode::Moving);
+        app.player->Teleport(playerBefore);
+        prop->Restore(tableBefore);
+        app.ApplyTableVisuals();
+        app.brain->Restore(brainBefore);
+        app.godMode = godBefore;
+      }
       std::erase_if(sc.runs, [](const auto &r) { return r.source == "skip.test"; });
       sc.flags = saved;
       sc.moving = sc.scriptMonster = sc.visible = false;

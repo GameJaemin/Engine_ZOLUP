@@ -50,7 +50,8 @@ struct StitchCreatureAnimationTests final : IApplication {
     Check(StitchCreatureAnimation::Supports(c), "Characters.json stitch binds tentacleOut/Loop/In");
     const std::string walk(c.Clip("walk")), run(c.Clip("run")), listen(c.Clip("listen")), smash(c.Clip("smash")),
         roar(c.Clip("roar")), out(c.Clip("tentacleOut")), loop(c.Clip("tentacleLoop")), in(c.Clip("tentacleIn"));
-    const float outLen = animator.GetClipDuration(out), inLen = animator.GetClipDuration(in);
+    // Tentacle_Out plays over tentacleOutSeconds when Characters.json sets it.
+    const float outLen = c.tentacleOutSeconds > 0 ? c.tentacleOutSeconds : animator.GetClipDuration(out), inLen = animator.GetClipDuration(in);
     const float smashLen = animator.GetClipDuration(smash), roarLen = animator.GetClipDuration(roar);
 
     BabyDollCharacter noFidget = c;
@@ -148,7 +149,8 @@ struct StitchCreatureAnimationTests final : IApplication {
 
     // catch
     r.director.PlayCatch(animator, noFidget);
-    Check(r.Base() == std::string(c.Clip("catch")) && r.Layer().empty(), "catch: catch clip, layer off");
+    Check(r.Base() == std::string(c.Clip("catch")) && r.Layer() == std::string(c.Clip("tentacleOut")),
+          "catch: catch clip with the tentacles bursting out (Tentacle_Out layer)");
 
     // random idle (only while patrolling and standing still)
     BabyDollCharacter fidget = c;
@@ -177,7 +179,7 @@ struct StitchCreatureAnimationTests final : IApplication {
     a.paused = false;
     a.TeleportForTest(radio->transform.position + Vector3{0, 0, 600});
     sc.runs.push_back({"radio.anim.test", {"spawn|monster.1", "attack|radio.target", "wait|0.8",
-                                           "break|radio.target", "wait|0.7", "patrol|1f.hall"}});
+                                           "break|radio.target", "wait|0.7", "smashloop|radio.target"}});
     a.brain->Reset(radio->transform.position + Vector3{0, 0, 120});
     const std::string smash(a.stitchCharacter.Clip("smash"));
     bool smashed = false, brokenDuringSmash = false, smashBeforeBreak = false;
@@ -193,6 +195,83 @@ struct StitchCreatureAnimationTests final : IApplication {
     Check(smashed && smashBeforeBreak, "radio scene: Stitch plays Smash before the radio breaks");
     Check(brokenDuringSmash && sc.Flag("broken:radio.target"), "radio scene: the radio breaks during the Smash strike");
     Check(!sc.scriptMonster && a.brain->GetState() == StitchState::Patrol, "radio scene: then he patrols on his own AI");
+    // smashloop: he stays at the broken radio and keeps smashing it.
+    // (Here he was spawned in the shut elevator; in the game the scripted
+    // move has already brought him out to the radio.)
+    a.brain->Reset(radio->transform.position + Vector3{0, -radio->transform.position.y, 100});
+    sc.runs.push_back({"radio.loop.test", {"smashloop|radio.target"}});
+    int swings = 0;
+    float farthest = 0;
+    bool wasPlaying = a.animator->GetClipName() == smash;
+    for (int frame = 0; frame < 60 * 8; ++frame) {
+      a.Simulate({}, 1.f / 60);
+      a.Present(1.f / 60);
+      const bool playing = a.animator->GetClipName() == smash;
+      swings += int(playing && !wasPlaying);
+      wasPlaying = playing;
+      Vector3 gap = radio->transform.position - a.brain->GetPosition();
+      gap.y = 0;
+      farthest = (std::max)(farthest, gap.Length());
+    }
+    std::printf("  radio smash loop: %d new swings in 8 s, at most %.0f cm from the radio\n", swings, farthest);
+    Check(swings >= 3 && farthest < 200, "radio scene: he stays at the broken radio and keeps playing Smash on it");
+  }
+
+  // A lure (duck or radio) Stitch walks up to: he turns to it, plays Smash,
+  // it breaks when his arm lands (the camera thuds), then he listens there.
+  void LureScene(BabyDollApplication &a) {
+    auto &sc = *a.levelScenario;
+    ContentGameplayBinding *lure = nullptr;
+    for (auto &b : a.contentScene->gameplay)
+      if (b.item.behavior == ContentBehavior::Lure && !b.destroyed && !a.InStitchNoEntry(b.lurePosition) &&
+          std::abs(b.lurePosition.y) < 100) {
+        lure = &b;
+        break;
+      }
+    Check(lure != nullptr, "1F has a lure Stitch can reach");
+    if (!lure) return;
+    a.paused = false;
+    sc.runs.clear();
+    sc.scriptMonster = false;
+    sc.visible = true;
+    a.aiEnabled = a.monsterPlaced = true;
+    a.TeleportForTest(lure->lurePosition + Vector3{0, 0, 500});
+    sc.lures.push_back({lure->item.designID, 20, 1, 5, lure->item.role == "radio"});
+    // Patrolling, 1 m from it, facing away.
+    auto patrol = a.brain->Capture();
+    patrol.movement.Reset(lure->lurePosition + Vector3{100, 0, 0}, 90);
+    patrol.state = StitchState::Patrol;
+    patrol.action = StitchAction::Waiting;
+    patrol.actionTime = 0;
+    a.brain->Restore(patrol);
+    a.impactShakeTime = 0;
+    const std::string smash(a.stitchCharacter.Clip("smash"));
+    bool smashedFirst = false, brokenDuringSmash = false, thudAtBreak = false, listened = false;
+    float facing = 999, brokeAt = -1;
+    for (int frame = 0; frame < 60 * 3; ++frame) {
+      const bool wasBroken = lure->destroyed;
+      a.Simulate({}, 1.f / 60);
+      a.Present(1.f / 60);
+      const bool playing = a.animator->GetClipName() == smash;
+      if (playing && !lure->destroyed) {
+        smashedFirst = true;
+        const Vector3 d = lure->lurePosition - a.brain->GetPosition();
+        facing = std::abs(std::remainder(std::atan2(d.x, d.z) * 57.2957795f - a.brain->GetYaw(), 360.f));
+      }
+      if (!wasBroken && lure->destroyed) {
+        brokeAt = frame / 60.f;
+        brokenDuringSmash = playing || a.brain->GetAction() == StitchAction::Smashing;
+        thudAtBreak = a.impactShakeTime > 0;
+      }
+      listened = listened || (lure->destroyed && a.brain->GetState() == StitchState::Suspicious &&
+                              a.brain->GetAction() == StitchAction::Listening);
+    }
+    std::printf("  lure %s: smash first %d (facing off %.0f deg), broken at %.2fs during smash %d, thud %d, then listens %d\n",
+                lure->item.designID.c_str(), int(smashedFirst), facing, brokeAt, int(brokenDuringSmash), int(thudAtBreak), int(listened));
+    Check(smashedFirst && facing < 15, "lure: Stitch turns to it and plays Smash before it breaks");
+    Check(brokenDuringSmash && brokeAt > .5f && brokeAt < 1.f, "lure: it breaks when his arm lands, during the Smash");
+    Check(thudAtBreak, "lure: the camera thuds as it breaks");
+    Check(listened, "lure: then he listens there, as on reaching a sound");
   }
 
   void OnUpdate(const InputState &, float) override {
@@ -206,6 +285,7 @@ struct StitchCreatureAnimationTests final : IApplication {
     if (!a.animator) throw std::runtime_error("no Stitch animator");
     Scenario(*a.animator, a.stitchCharacter);
     RadioScene(a);
+    LureScene(a);
     std::printf("StitchCreatureAnimation: %d failure(s)\n", failures);
     std::fflush(stdout);
     if (failures) throw std::runtime_error("StitchCreatureAnimation tests failed");
