@@ -22,9 +22,55 @@ bool PoseAnimatorComponent::Initialize(std::shared_ptr<const Model> source, Anim
 	for (const GLTFSceneNode& node : model->sceneNodes) { rest.push_back(node.localTransform); }
 	for (std::size_t i=0;i<model->sceneNodes.size();++i)
 		if (model->sceneNodes[i].name=="root") { rootNode=i; break; }
-	pose = transitionStart = rest;
+	pose = transitionStart = layerStart = rest;
+	layer.reset(); layerFade.assign(rest.size(), false); layerBlendDuration = 0.0f;
 	return true;
 }
+
+void PoseAnimatorComponent::BeginLayerBlend(float blendSeconds)
+{
+	// 직전에 화면에 낸 포즈에서 출발한다. 이전 레이어 노드와 새 레이어 노드를 모두 섞는다.
+	layerStart = pose;
+	layerFade.assign(pose.size(), false);
+	if (layer) for (const AnimationNodeTrack& track : layer->tracks) if (track.node < layerFade.size()) layerFade[track.node] = true;
+	layerBlendTime = 0.0f;
+	layerBlendDuration = blendSeconds;
+}
+
+bool PoseAnimatorComponent::PlayLayer(std::string_view name, float blendSeconds, bool loop, float playbackRate)
+{
+	if (!model) { return false; }
+	for (const std::shared_ptr<const AnimationClip>& candidate : model->animations)
+	{
+		if (candidate->GetName() != name) { continue; }
+		BeginLayerBlend(blendSeconds);
+		layer = candidate;
+		for (const AnimationNodeTrack& track : layer->tracks) if (track.node < layerFade.size()) layerFade[track.node] = true;
+		layerTime = 0.0f;
+		layerLooping = loop;
+		layerRate = playbackRate;
+		return true;
+	}
+	return false;
+}
+
+void PoseAnimatorComponent::StopLayer(float blendSeconds)
+{
+	if (!layer) { return; }
+	BeginLayerBlend(blendSeconds);
+	layer.reset();
+}
+
+std::string_view PoseAnimatorComponent::GetLayerClipName() const { return layer ? layer->GetName() : std::string_view{}; }
+
+float PoseAnimatorComponent::GetLayerCyclePosition() const
+{
+	return layer && layer->duration > 0.0f ? layerTime / layer->duration : 0.0f;
+}
+
+bool PoseAnimatorComponent::IsFinished() const { return clip && !looping && time >= clip->duration; }
+
+bool PoseAnimatorComponent::IsLayerFinished() const { return layer && !layerLooping && layerTime >= layer->duration; }
 
 bool PoseAnimatorComponent::Play(std::string_view name, float blendSeconds, bool loop, bool synchronizePhase, bool restart)
 {
@@ -61,6 +107,24 @@ void PoseAnimatorComponent::Step(float deltaTime, float playbackRate)
 	// 원본 bind pose는 rest에 보존하고 최종 포즈 쓰기는 이 어댑터로 제한한다.
 	// The game applies extracted root travel to its collision body. Do not
 	// also translate the rendered skeleton and move it twice.
+	if (layer)
+	{
+		if (playing) { layerTime += deltaTime * layerRate; }
+		const float layerSample = layerLooping && layer->duration > 0.0f ? std::fmod(layerTime, layer->duration) : (std::min)(layerTime, layer->duration);
+		for (const AnimationNodeTrack& track : layer->tracks) { pose[track.node] = track.Sample(layerSample); }
+	}
+	if (playing) { layerBlendTime += deltaTime; }
+	const float layerAlpha = layerBlendDuration > 0.0f ? std::clamp(layerBlendTime / layerBlendDuration, 0.0f, 1.0f) : 1.0f;
+	if (layerAlpha < 1.0f)
+	{
+		for (std::size_t node = 0; node < pose.size(); ++node)
+		{
+			if (!layerFade[node]) { continue; }
+			pose[node].position = Vector3::Lerp(layerStart[node].position, pose[node].position, layerAlpha);
+			pose[node].rotation = Quaternion::Slerp(layerStart[node].rotation, pose[node].rotation, layerAlpha);
+			pose[node].scale = Vector3::Lerp(layerStart[node].scale, pose[node].scale, layerAlpha);
+		}
+	}
 	if (rootMotionInPlace && rootNode) pose[*rootNode].position=rest[*rootNode].position;
 	target->SetPose(pose);
 }

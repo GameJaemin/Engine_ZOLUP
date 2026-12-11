@@ -6,6 +6,7 @@
 #include "Engine.h"
 #include "GameObject.h"
 #include "Paths.h"
+#include "PatrolRouteAuthoring.h"
 #include "PlayerMoveComponent.h"
 #include "PlayerUi.h"
 #include "PrototypeMapComponent.h"
@@ -297,10 +298,128 @@ void GameStartApplication::OnGui() {
                 app.wakeLockRemaining >= app.playerUi->transitionDuration,
             "Start leaves the title through the camera transition with "
             "gameplay input locked");
+    {
+      auto *cameraTransform =
+          app.camera->GetGameObject()->GetComponent<TransformComponent>();
+      auto angle = [](const Quaternion &a, const Quaternion &b) {
+        const float dot = std::abs(a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w);
+        return 2.f * std::acos(std::clamp(dot, 0.f, 1.f)) * 57.2957795f;
+      };
+      const auto titleRotation = app.playerUi->transitionFrom.rotation;
+      app.Present(0);
+      app.UpdateWidgetMenus({}, 0);
+      s.Check(angle(titleRotation, cameraTransform->GetRotationQuaternion()) < .1f,
+              "Start preserves the title camera facing at the first transition frame");
+      auto previous = cameraTransform->GetRotationQuaternion();
+      float maxTurn = 0;
+      const int steps = int(std::ceil(app.playerUi->transitionDuration * 120)) + 1;
+      for (int frame = 0; frame < steps; ++frame) {
+        app.Present(1.f / 120);
+        app.UpdateWidgetMenus({}, 1.f / 120);
+        const auto current = cameraTransform->GetRotationQuaternion();
+        maxTurn = (std::max)(maxTurn, angle(previous, current));
+        previous = current;
+      }
+      app.Present(0);
+      const float handoff = angle(previous, cameraTransform->GetRotationQuaternion());
+      std::printf("  title camera: maximum turn %.3f deg/frame, handoff %.3f deg\n",
+                  maxTurn, handoff);
+      s.Check(app.playerUi->transition == 0 && maxTurn < 5.f && handoff < .1f,
+              "the title camera turns smoothly and hands off to the gameplay facing without a snap");
+    }
     // Floor change: stand in the 1F stairs exit (TRG01_12) once the stairs are open.
     s.Check(app.mapNextLevel == "Game/Content/Maps/L_B1F_Factory.level.json",
             "the game starts on the 1F floor map, which leads to B1F");
     s.CheckPassages(app, "1F");
+    {
+      // Stitch no-entry on the real 1F (Docs/Stitch_출입제한_설계.md): the map
+      // passes the load check, every stall door is shut to him, both restroom
+      // entrances have a spot outside, and a goal inside a restroom is walked
+      // to that spot instead.
+      s.Check(app.ValidateStitchAccess(), "1F passes the Stitch no-entry load check");
+      int stalls = 0, stallsBlocked = 0, entrances = 0;
+      bool approachOutside = true;
+      for (const auto &b : app.contentScene->gameplay) {
+        if (!b.door)
+          continue;
+        // Stall doors load under generated ids (content.<guid>), so find them
+        // by place: a door standing inside a restroom.
+        Vector3 at = b.item.transform.position;
+        at.y = app.config.floorHeights[app.config.FloorAt(at.y)];
+        if (b.item.designID != "toilet.f" && b.item.designID != "toilet.m" && app.InStitchNoEntry(at)) {
+          ++stalls;
+          stallsBlocked += app.StitchDoorBlocked(b) ? 1 : 0;
+        } else if (b.item.designID == "toilet.f" || b.item.designID == "toilet.m") {
+          const auto spot = app.StitchEntranceSpot(b);
+          if (!spot)
+            continue;
+          ++entrances;
+          // The middle of the restroom behind this door.
+          Vector3 inside = b.item.transform.position;
+          inside.x -= 372;
+          inside.y = spot->y;
+          const auto *room = app.StitchNoEntryRoom(inside);
+          const Vector3 goal = app.StitchApproach(inside);
+          Vector3 gap = goal - *spot;
+          gap.y = 0;
+          std::printf("  %s: room %s spot (%.0f, %.0f) approach (%.0f, %.0f)\n", b.item.designID.c_str(),
+                      room ? room->designID.c_str() : "-", spot->x, spot->z, goal.x, goal.z);
+          approachOutside = approachOutside && room && !app.InStitchNoEntry(goal) && gap.Length() < 1;
+        }
+      }
+      std::printf("  1F stall doors %d (blocked %d), restroom entrances %d\n", stalls, stallsBlocked, entrances);
+      s.Check(stalls == 6 && stallsBlocked == stalls, "every 1F restroom stall door is shut to Stitch");
+      s.Check(entrances == 2 && approachOutside,
+              "both 1F restroom entrances have a spot outside, and a goal inside is walked to it");
+    }
+    {
+      // Skipping the pamphlet cutscene (TRG01_04) still brings Stitch out of
+      // the glass elevator to the radio: the skip walks the scripted move at
+      // once and opens the locked elevator door, as the watched move does.
+      // There he breaks the radio once and patrols the hall on his own AI
+      // (no endless scripted smashing).
+      auto &sc = *app.levelScenario;
+      const auto saved = sc.flags;
+      sc.runs.push_back({"skip.test", {"spawn|monster.1", "shot|monster.1|3|a", "move|radio.target|8|b",
+                                       "break|radio.target", "patrol|1f.hall", "flag|radio.attack|1"}});
+      for (int frame = 0; frame < 120 * 2; ++frame) {
+        PrototypeCommand c;
+        c.skip = frame == 60;
+        app.Simulate(c, 1.f / 120);
+        if (frame == 61) {
+          const auto *radio = sc.Find("radio.target");
+          Vector3 gap = radio ? radio->transform.position - app.brain->GetPosition() : Vector3{};
+          gap.y = 0;
+          std::printf("  skipped radio cutscene: Stitch %.0f cm from the radio, broken %d\n", gap.Length(), int(sc.Flag("broken:radio.target")));
+          s.Check(radio && gap.Length() < 150 && sc.Flag("broken:radio.target") && sc.cut == 0 && !sc.scriptMonster,
+                  "skipping the radio cutscene walks Stitch out of the elevator, he breaks the radio once and is on his own AI");
+        }
+      }
+      // Then he patrols around the main hall (1f.hall: south, east, north,
+      // west of the reception desk) instead of standing on one spot.
+      const auto route = PatrolRouteAuthoring::Find(*app.world, "1f.hall");
+      std::vector<bool> visited(route ? route->points.size() : 0);
+      bool chased = false;
+      for (int frame = 0; frame < 120 * 75; ++frame) {
+        app.Simulate({}, 1.f / 120);
+        chased = chased || app.brain->GetState() == StitchState::Chase;
+        for (std::size_t k = 0; k < visited.size(); ++k) {
+          Vector3 gap = route->points[k] - app.brain->GetPosition();
+          gap.y = 0;
+          visited[k] = visited[k] || gap.Length() < 80;
+        }
+      }
+      const int reached = int(std::count(visited.begin(), visited.end(), true));
+      std::printf("  hall patrol: %d of %zu points reached in 75 s (chased %d)\n", reached, visited.size(), int(chased));
+      s.Check(route && route->points.size() >= 4 && !chased && reached == int(route->points.size()),
+              "after breaking the hall radio Stitch patrols every point around the main hall");
+      std::erase_if(sc.runs, [](const auto &r) { return r.source == "skip.test"; });
+      sc.flags = saved;
+      sc.moving = sc.scriptMonster = sc.visible = false;
+      sc.cut = 0;
+      if (const auto *home = sc.Find("monster.1"))
+        app.brain->Reset(home->transform.position);
+    }
     {
       // After the wake-up, the player walks from the 1F start.
       app.playerWakeRemaining = app.wakeLockRemaining = 0;

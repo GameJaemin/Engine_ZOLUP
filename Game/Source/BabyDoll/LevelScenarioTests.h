@@ -11,6 +11,7 @@
 
 struct LevelScenarioTests final : IApplication {
   std::function<void(World &)> beforePlay;
+  std::string mapPath = "Game/Content/Maps/Map_Prototype.level.json";
   Engine *engine = nullptr;
   WorldContext *edit = nullptr, *play = nullptr;
   EditorSelection selection;

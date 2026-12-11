@@ -21,6 +21,9 @@
     <ClCompile Include="Game\Source\BabyDoll\LureMotion.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\LurePathPreview.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\LureRuntime.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\HeldItemPlacement.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\HeldItemInteractionTests.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\HeldItemInteractionTests.h" />
     <ClCompile Include="Game\Source\BabyDoll\LureMotionTests.cpp" />
     <ClCompile Include="Game\Source\GameApplication.cpp" />
     <ClCompile Include="Editor\Source\EditorApplication.cpp" />
@@ -591,6 +594,9 @@
     <ClInclude Include="Game\Source\BabyDoll\PrototypeInputAdapter.h" />
     <ClInclude Include="Game\Source\BabyDoll\PrototypeTypes.h" />
     <ClCompile Include="Game\Source\BabyDoll\StitchBrainComponent.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\StitchCreatureAnimation.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\StitchCreatureAnimationTests.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\StitchCreatureAnimation.h" />
     <ClInclude Include="Game\Source\BabyDoll\StitchBrainComponent.h" />
   </ItemGroup>
   <ItemGroup>
@@ -608,6 +614,8 @@
     <ClInclude Include="Game\Source\BabyDoll\CameraCeiling.h" />
     <ClCompile Include="Game\Source\BabyDoll\InteractionHighlight.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\InteractionHighlight.h" />
+    <ClCompile Include="Game\Source\BabyDoll\HudProjection.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\HudProjection.h" />
     <ClCompile Include="Game\Source\BabyDoll\InteractionPromptUi.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\InteractionPromptUi.h" />
     <ClCompile Include="Game\Source\BabyDoll\VoxelDollComponent.cpp" />
@@ -724,6 +732,9 @@
   <ItemGroup>
     <ClInclude Include="Game\Source\BabyDoll\PlayerGameHud.h" />
     <ClCompile Include="Game\Source\BabyDoll\PlayerGameHud.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\BodyHeartVisual.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\BodyHeartVisualTests.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\BodyHeartVisual.h" />
     <ClCompile Include="Game\Source\BabyDoll\BabyDollWidgetHud.cpp" />
   </ItemGroup>
   <ItemGroup>

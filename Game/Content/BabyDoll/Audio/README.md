@@ -52,3 +52,6 @@ SONNISS GameAudioGDC의 전문 제작용 녹음을 사용한다. 특정 출시 �
 `Intermediate/HorrorAudioSources/SoundscapeReview.wav`는 탐색→접근→추격→숨기→진정을 잇는 38초 연출 참고 믹스다. 실제 게임 캡처가 아니며 최종 음질 평가는 게임에서 청취해야 한다. 검사 결과와 편집 타임라인은 같은 위치의 `quality-report.json`에 있다.
 
 `Horror/glass_step_1..5.wav`(깨진 유리 밟기, 큐 `glass_step`)는 Kenney Impact Sounds 1.0의 `impactGlass_light_000..004.ogg`(CC0, 원본과 라이선스는 `Intermediate/AudioSources/Impact/`)를 `ConvertSound.exe`로 모노 48kHz 변환한 뒤 PCM24로 담은 것이다.
+
+
+`Horror/radio_break_1..3.wav`(큐 `radio_break`, 스티치가 라디오를 부술 때)와 `Horror/lure_break_1..3.wav`(큐 `lure_break`, 유인 인형을 부술 때)는 `Tools/AssetPipeline/MakeBreakSounds.py`로 만든다. Kenney Impact Sounds 1.0(CC0, 원본은 `Intermediate/AudioSources/Impact/`)의 `impactPlate_heavy`·`impactGlass_light`와 프로젝트의 `Prototype/RadioStatic.wav` 앞부분(라디오), `impactPlate_light`·`impactGeneric_light`(인형)를 겹쳐 모노 48kHz PCM24로 담았다. 겹친 원본·지연·음량은 `Horror/BreakSounds.json`에 있다. 조합을 바꾸려면 스크립트의 `LAYERS`를 고쳐 다시 실행하고, 파일만 바꾸려면 `Config/AudioCues.json`의 두 큐 경로를 고친다. 어떤 물건이 어느 큐를 쓰는지는 `Config/ObjectSounds.json`의 `radio`/`lure` "Break" 행이 정한다.

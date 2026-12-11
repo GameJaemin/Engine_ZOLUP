@@ -28,6 +28,18 @@ public:
 	float GetCyclePosition() const;
 	/** 반복 위치를 직접 맞춘다. 걸음 표시가 왼발/오른발 반주기를 고를 때 쓴다. */
 	void SetCyclePosition(float cycles);
+	/**
+	 * 레이어 클립을 기본 클립 위에 얹는다. 레이어 클립에 트랙이 있는 노드만 덮는다(촉수·가슴처럼 일부 뼈만 키가 든 클립).
+	 * 다른 레이어 클립으로 바꾸거나 끌 때는 blendSeconds 동안 마지막 표시 포즈에서 섞는다.
+	 */
+	bool PlayLayer(std::string_view name, float blendSeconds = 0.1f, bool loop = true, float playbackRate = 1.0f);
+	void StopLayer(float blendSeconds = 0.1f);
+	std::string_view GetLayerClipName() const;
+	/** 레이어 클립의 재생 위치(클립 길이 단위). 레이어가 없으면 0이다. */
+	float GetLayerCyclePosition() const;
+	/** 기본 클립을 끝까지 1회 재생했는지. 반복 클립은 항상 false다. */
+	bool IsFinished() const;
+	bool IsLayerFinished() const;
 	bool TryGetNodeWorldPosition(std::string_view name, Vector3& position) const;
 	std::optional<float> RootMotionProgress(std::string_view name, float normalizedTime) const;
 	void SetRootMotionInPlace(bool value) { rootMotionInPlace = value; }
@@ -47,4 +59,11 @@ private:
 	bool playing = true;
 	bool rootMotionInPlace = false;
 	std::optional<std::size_t> rootNode;
+	// 레이어
+	std::shared_ptr<const AnimationClip> layer;
+	std::vector<Transform> layerStart;
+	std::vector<bool> layerFade; // 섞는 중인 노드(이전·현재 레이어 트랙의 합)
+	float layerTime = 0.0f, layerBlendTime = 0.0f, layerBlendDuration = 0.0f, layerRate = 1.0f;
+	bool layerLooping = true;
+	void BeginLayerBlend(float blendSeconds);
 };

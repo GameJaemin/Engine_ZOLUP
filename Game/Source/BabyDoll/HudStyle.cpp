@@ -10,6 +10,7 @@ const char *TitleShade() { return "Game/Content/BabyDoll/UI/title_shade.png"; }
 const char *SliderTrack() { return "Game/Content/BabyDoll/UI/ThirdParty/KenneyUI/slider_track.png"; }
 const char *SliderHandle() { return "Game/Content/BabyDoll/UI/ThirdParty/KenneyUI/slider_handle.png"; }
 const char *KeycardImage() { return "Game/Content/BabyDoll/UI/keycard.png"; }
+const char *InteractDotImage() { return "Game/Content/BabyDoll/UI/interact_dot.png"; }
 const char *MouseLookImage() { return "Game/Content/BabyDoll/UI/ThirdParty/KenneyInput/mouse_move.png"; }
 const char *MistakeImage(int foot) {
   return foot == 0 ? "Game/Content/BabyDoll/UI/error_left.png"

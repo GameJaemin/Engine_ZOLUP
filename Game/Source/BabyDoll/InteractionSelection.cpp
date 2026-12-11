@@ -19,15 +19,8 @@ BabyDollApplication::SelectV4Interaction(float previewRange) const {
   }
   if (interactionOverlaps)
     interactionOverlaps->Synchronize(player->GetPosition());
-  // With a sound toy in hand the use key places it in front of the player.
-  // Another target takes the key only when aimed at directly; looking down
-  // leaves only low passages (to crawl through while carrying it).
-  bool placeLure = false;
-  if (levelScenario && inventory->Get(1))
-    for (const auto &b : contentScene->gameplay)
-      if (b.item.behavior == ContentBehavior::Lure && b.acquired &&
-          inventory->Holds(b.item.keyID))
-        placeLure = true;
+  // A held item yields to the selected pickup/device as well as doors,
+  // hiding places and passages. With no target, use places it on the floor.
   const Matrix4x4 matrix = camera->GetGameObject()
                                ->GetComponent<TransformComponent>()
                                ->GetWorldMatrix();
@@ -94,9 +87,6 @@ BabyDollApplication::SelectV4Interaction(float previewRange) const {
       // beneath the mouth. Deliberately looking down still lets it be picked
       // up.
       if (crawlAvailable && floorPickup && !aimedDown)
-        return;
-      if (placeLure && kind == InteractionKind::Authored && placed &&
-          !placed->door)
         return;
       const bool underfoot =
           kind == InteractionKind::Traversal &&
@@ -235,7 +225,7 @@ BabyDollApplication::SelectV4Interaction(float previewRange) const {
   }
   // Low passages remain usable while carrying bait, including when viewed
   // from directly above. Elsewhere a downward view deliberately places it.
-  // A held item yields only to doors, hiding places and passage mouths.
+  // Other pickups can be exchanged while carrying an item; devices stay usable.
   for (std::size_t i = 0; i < contentScene->gameplay.size(); ++i) {
     if (!contentScene->gameplay[i].item.enabled)
       continue;

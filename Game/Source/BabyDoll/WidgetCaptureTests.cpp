@@ -188,8 +188,11 @@ void WidgetCaptureTests::OnUpdate(const InputState &, float) {
     InteractionPromptState p;
     p.interact = true;
     p.interactKey = Key::T;
-    p.interactAction = t.shot == 3 ? "카드키가 필요하다" : "문 열기";
+    p.interactAction = t.shot == 3 ? "Lv.01 카드키 필요" : "문 열기";
     p.interactActive = t.shot == 4;
+    // 활성 안내는 대상 옆(대상 오른쪽 40 px)에 붙는다.
+    if (t.shot == 4)
+      p.interactAnchor = Vector2{1100, 560};
     a.interactionPrompt.Update(a.GetWidgetWorld(), p);
   }
   auto *transform = c->GetGameObject()->GetComponent<TransformComponent>();

@@ -27,6 +27,9 @@ struct Lure {
   float elapsed = 0, next = 0;
   int crackles = 0;
   bool radio = false;
+  // In a no-entry room (toilet) and already investigated from its entrance:
+  // its sound no longer calls Stitch (Docs/Stitch_출입제한_설계.md R7). Saved.
+  bool unreachable = false;
   // Sound over, Stitch still walking to it (transient, not saved).
   bool investigating = false;
 };

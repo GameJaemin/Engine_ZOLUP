@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "model": "Game/Content/Characters/Creature/Creature.gltf",
+  "classification": "skeletal",
+  "clips": {
+    "Patrol_Walk": {
+      "animationName": "Patrol_Walk",
+      "durationSeconds": 0.6666666865348816
+    },
+    "Listen": {
+      "animationName": "Listen",
+      "durationSeconds": 1.2916666269302368
+    },
+    "Tentacle_Hi": {
+      "animationName": "Tentacle_Hi",
+      "durationSeconds": 2.0
+    },
+    "Run": {
+      "animationName": "Run",
+      "durationSeconds": 0.5833333134651184
+    },
+    "Tentacle_Out": {
+      "animationName": "Tentacle_Out",
+      "durationSeconds": 1.0
+    },
+    "Tentacle_Loop": {
+      "animationName": "Tentacle_Loop",
+      "durationSeconds": 2.0
+    },
+    "Tentacle_In": {
+      "animationName": "Tentacle_In",
+      "durationSeconds": 0.75
+    },
+    "Smash": {
+      "animationName": "Smash",
+      "durationSeconds": 1.4166666269302368
+    },
+    "Scream": {
+      "animationName": "Scream",
+      "durationSeconds": 2.0
+    }
+  }
+}

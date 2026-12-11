@@ -4,9 +4,16 @@
 #include "BabyDoll/LevelScenarioTests.h"
 #include "BabyDoll/LevelScenarioFlowTests.h"
 #include "BabyDoll/LevelScenarioEditTests.h"
+#include "BabyDoll/HeldItemInteractionTests.h"
 
 namespace GameLaunch
 {
+int RunHeldItemInteractionTests(Engine& engine)
+{
+  HeldItemInteractionTests app;
+  try { return engine.Run(app); }
+  catch (...) { app.OnShutdown(); throw; }
+}
 int RunWidgetCapture(Engine& engine){WidgetCaptureTests app;return engine.Run(app);}
 int RunScenarioRules()
 {

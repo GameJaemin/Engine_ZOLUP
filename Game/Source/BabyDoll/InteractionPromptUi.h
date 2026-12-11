@@ -1,8 +1,10 @@
 #pragma once
 
+#include "Core/Math/Vector2.h"
 #include "Input/Key.h"
 
 #include <memory>
+#include <optional>
 #include <string>
 
 class CanvasPanel;
@@ -23,18 +25,36 @@ struct InteractionPromptState {
   // v5 4.8: 고정 행동 이름(들기, 문 열기 …). 비어 있으면 "상호작용"이다.
   std::string interactAction;
   std::string useItemAction;
-  // false면 회색 비활성 안내다(사용 반경 밖 표시 반경 안, 또는 잠긴 대상).
-  // 눌러도 동작하지 않는다.
+  // UI 기획서 v2 14장의 세 단계다.
+  // - interactPreview: 사용 범위 밖, 표시 반경(4 m) 안. 대상 위 작은 흰 점만.
+  //   키·글자를 띄우지 않아 "누르면 될 것 같은" 오해를 막는다.
+  // - interactActive: 사용 범위 안. 흰 키 + 행동 이름. T가 동작한다.
+  // - 둘 다 false: 사용 범위 안이지만 잠김. 키 없이 회색 사유만.
+  bool interactPreview = false;
   bool interactActive = true;
+  // 대상의 HUD 좌표(1920×1080). 있으면 안내를 대상 오른쪽에 붙이고, 없으면
+  // (화면 밖, 숨기 등) 화면 아래 가운데에 띄운다. 흰 점은 이 값이 있을 때만.
+  std::optional<Vector2> interactAnchor;
+  // B안: 사각 상자 안의 키 + 행동 이름. 기본은 A안(상자 없음, 글자 그림자).
+  bool boxStyle = false;
   // 활성이 될 때 잠깐 커졌다 돌아오는 배율(InteractPopTime)이다.
   float interactScale = 1.0f;
   float shakeOffset = 0.0f;
+  // 시간이 걸리는 동작(화물 카드 읽기)의 진행도. 키 둘레가 차오른다.
   float holdProgress = 0.0f;
+  // UI 기획서 v2 15·17장 Press/Hold B안. hold = 누르고 있어야 하는 대상(숨기):
+  // 키 둘레에 원형 테두리 + 작은 글씨 줄(interactSubAction, "누르고 있기").
+  // holding = 지금 누르고 있는 중: 점 하나가 테두리를 따라 끝없이 돈다
+  // (차오르는 게이지 아님). holdTime은 그 점의 위상(초)이다.
+  bool hold = false;
+  bool holding = false;
+  float holdTime = 0.0f;
+  std::string interactSubAction;
 };
 
 /**
- * 엔진 위젯(WidgetLayer/CanvasPanel/TextBlock)으로 화면 아래 가운데에 상호작용
- * 안내 줄을 그린다. 위젯은 World의 WidgetLayer가 소유하고, 엔진이 그 World를
+ * 엔진 위젯(WidgetLayer/CanvasPanel/TextBlock)으로 상호작용 안내를 그린다.
+ * 대상이 화면에 보이면 대상 옆, 아니면 화면 아래 가운데다. 위젯은 World의 WidgetLayer가 소유하고, 엔진이 그 World를
  * 보여 주는 뷰포트마다 배치·그린다. World가 사라지기 전에 Detach를 호출해야
  * 한다. 메인 스레드에서 사용한다.
  */

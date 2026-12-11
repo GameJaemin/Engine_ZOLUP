@@ -10,6 +10,7 @@
 #include "EscapeScenario.h"
 #include "DoorComponent.h"
 #include "StitchBrainComponent.h"
+#include "StitchCreatureAnimation.h"
 #include "HeartComponent.h"
 #include "BabyDollAudio.h"
 #include "CharacterContent.h"
@@ -123,7 +124,10 @@ class BabyDollApplication final : public IApplication
 	friend struct ContentAuthoringTests;
 	friend struct AudioAuthoringTests;
 	friend struct WidgetCaptureTests;
+	friend struct BodyHeartVisualTests;
+	friend struct StitchCreatureAnimationTests;
 	friend struct V5ItemTests;
+	friend struct HeldItemInteractionTests;
 	friend class GameStartApplication;
 	friend struct EditorTitleTests;
 	friend class PrototypeMapViewport;
@@ -225,10 +229,15 @@ private:
 	InteractionTarget SelectInteractionPreview() const;
 	/** v5 4.8 고정 행동 이름(들기, 문 열기, 숨기 …). locked는 눌러도 동작하지 않는 잠긴 대상이다. */
 	std::string InteractionActionLabel(const InteractionTarget& target, bool& locked) const;
+	/** 카드키가 없어 잠긴 대상의 회색 사유 문구다. */
+	std::string LockedCardLabel() const;
+	bool InteractionNeedsHold(const InteractionTarget& target) const;
 	/** 엔진 위젯 상호작용 안내와 대상 외곽선을 이번 프레임 상태에 맞춘다. Present 뒤에 호출한다. */
 	void UpdateInteractionPrompt();
 	/** target이 가리키는 맵 배치 오브젝트(프리팹의 "기능" 오브젝트)다. 배치 오브젝트가 없는 대상(이전 규칙의 Gate, 열쇠)이면 nullopt다. */
 	std::optional<ObjectID> FindInteractionRoot(const InteractionTarget& target) const;
+	/** 상호작용 안내(흰 점·키 안내)를 붙일 대상의 월드 위치다. 대상이 없으면 nullopt다. */
+	std::optional<Vector3> InteractionAnchor(const InteractionTarget& target) const;
 	void TeleportForTest(const Vector3& position);
 	void SaveCheckpoint(bool writeDisk = true);
 	bool LoadCheckpoint();
@@ -376,7 +385,13 @@ private:
 	bool StepScenario(PrototypeCommand& command, float dt);
 	void ScenarioEvent(const std::string& event, const std::string& target = "");
 	bool ScenarioCondition(const std::string& expression) const;
-	void StepCardDoorWait(float deltaTime);
+	// Who drives Stitch this frame (Docs/Stitch_출입제한_설계.md 5.1), highest
+	// first. Only Brain steps the AI; the others are scenario overrides.
+	enum class StitchControl { Hidden, Script, Knock, AlarmPursuit, BarrierWait, Brain };
+	StitchControl CurrentStitchControl() const;
+	// Stand-off in front of a barrier Stitch cannot pass while the player is
+	// beyond it: a never-opened keycard door, or a no-entry room (toilet).
+	void StepBarrierWait(float deltaTime);
 	void StartScenarioKnock(const ContentItem& item, bool trapped = false);
 	// v5 5.1.3: knocks that break this door (GameRules normal/reinforcedDoorBreakCount).
 	int ScenarioDoorBreakKnocks(const DoorComponent& door) const;
@@ -387,12 +402,41 @@ private:
 	ContentGameplayBinding* ScenarioBinding(const std::string& id);
 	bool UseScenarioInteraction(ContentGameplayBinding& binding);
 	bool UseScenarioDoor(ContentGameplayBinding& binding, float dt);
+	// Stitch access (Docs/Stitch_출입제한_설계.md): the one rule for which doors
+	// and rooms Stitch may pass, used by patrol filtering, pathing and door use.
+	// A door he can never open or break: a keycard door not yet opened by the
+	// player, monsterCannotOpen, a closed story shutter, or a door wholly inside
+	// a monsterBlocked room (toilet stalls). A room's entrance door is not one.
+	bool StitchDoorBlocked(const ContentGameplayBinding& binding) const;
+	bool InStitchNoEntry(const Vector3& point) const;
+	// The no-entry room (monsterBlocked Area) holding the point, or null.
+	const ContentItem* StitchNoEntryRoom(const Vector3& point) const;
+	// Path space for Stitch in this state. Only door/shutter obstacles change
+	// (navigation-dynamic), so the cached grid is never rebuilt.
+	GameplaySpace StitchNavigation(StitchState state) const;
+	// The door lies on Stitch's next path segments (within reach), not merely near him.
+	bool StitchDoorOnPath(const ContentGameplayBinding& binding) const;
+	// Where Stitch heads for a goal: a goal inside a no-entry room becomes the
+	// spot just outside that room's nearest entrance door (same floor).
+	Vector3 StitchApproach(const Vector3& goal) const;
+	// For an entrance door of a no-entry room: the nearest spot outside it where
+	// Stitch fits (searched outward and sideways past props). Null otherwise.
+	std::optional<Vector3> StitchEntranceSpot(const ContentGameplayBinding& door) const;
+	// Level load check: no patrol point, Stitch start, scripted spawn/move or
+	// alarm spot inside a no-entry room, and every no-entry entrance has a spot
+	// outside he can stand on. Logs each problem; false fails the load.
+	bool ValidateStitchAccess() const;
 	Vector3 FreeStrandedShutters(const Vector3& monsterPosition);
 	// Where Stitch restarts after a death: kept, unless he would be within reach
 	// of the respawn; then the farthest clear patrol point / chapter start.
 	Vector3 SafeScenarioRestart(const Vector3& monsterPosition, const Vector3& playerPosition) const;
-	/** activate=false: v5 4.4 table exception — the item is dropped in front of the table and a lure stays off. */
-	bool DropScenarioItem(bool activate = true);
+	/** Finds supported, unoccupied space before releasing the hand. Hiding drops
+	 * stay outside the table on the approached side and do not activate bait. */
+	bool DropScenarioItem(bool activate = true, const HideTableComponent* hidingTable = nullptr);
+	std::optional<Vector3> FindItemPlacement(const ContentGameplayBinding& held, Vector3 preferred,
+		const ContentGameplayBinding* replacing = nullptr, const HideTableComponent* hidingTable = nullptr) const;
+	bool PlaceHeldItem(Vector3 position, bool activate);
+	bool SwapHeldItem(ContentGameplayBinding& target);
 	void ScenarioBreak(const std::string& id);
 	void RefreshScenarioVisuals();
 	void DrawScenario();
@@ -455,6 +499,9 @@ private:
 	PoseAnimatorComponent* playerAnimator = nullptr;
 	GameObject* playerHandAnchor = nullptr;
 	std::string_view playerAnimationRole, stitchAnimationRole;
+	// 촉수 몬스터(tentacleOut/Loop/In 역할이 있는 stitch 캐릭터) 전환. 대상 애니메이터가 바뀌면 처음부터 다시 판단한다.
+	StitchCreatureAnimation creatureAnimation;
+	PoseAnimatorComponent* creatureAnimationTarget = nullptr;
 	float playerActionRemaining = 0.0f;
 	float playerActionLockRemaining = 0.0f;
 	std::string_view playerActionKind = "interact";

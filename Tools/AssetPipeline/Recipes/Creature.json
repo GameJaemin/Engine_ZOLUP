@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "name": "Creature",
+  "source": "D:/D_Download/Creature_Animation1.blend",
+  "output": "Game/Content/Characters/Creature",
+  "sampleRate": 24,
+  "includeSourceAnimations": false,
+  "applyModifiers": ["SUBSURF"],
+  "clips": [
+    { "name": "Patrol_Walk", "action": "Patrol_Walk" },
+    { "name": "Listen", "action": "Listen" },
+    { "name": "Tentacle_Hi", "action": "Tentacle_Hi" },
+    { "name": "Run", "action": "Run" },
+    { "name": "Tentacle_Out", "action": "Tentacle_Out", "keyedBonesOnly": true },
+    { "name": "Tentacle_Loop", "action": "Tentacle_Loop", "keyedBonesOnly": true },
+    { "name": "Tentacle_In", "action": "Tentacle_In", "keyedBonesOnly": true },
+    { "name": "Smash", "action": "Smash" },
+    { "name": "Scream", "action": "Scream" }
+  ]
+}

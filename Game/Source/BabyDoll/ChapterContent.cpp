@@ -158,8 +158,18 @@ BabyDollApplication::InteractionTarget BabyDollApplication::SelectInteractionPre
 	return SelectV4Interaction(levelScenario->Tune("interactShowRadius", 400.0f));
 }
 
+std::string BabyDollApplication::LockedCardLabel() const
+{
+	// UI 기획서 v2 20장: 카드가 없으면 키 표시 없이 회색 "Lv.01 카드키 필요".
+	// 1층 카드키만 Lv.01로 정해졌다. B1F 레벨 체계는 미정이라 숫자를 붙이지 않는다.
+	return levelScenario && levelScenario->chapter == 1 ? "Lv.01 카드키 필요" : "카드키 필요";
+}
+
 std::string BabyDollApplication::InteractionActionLabel(const InteractionTarget& target, bool& locked) const
 {
+	// UI 기획서 v2 14장. 키가 보이는 문구 = 지금 누르면 동작한다. locked = 눌러도 동작하지 않으니 키 없이 회색 사유.
+	// 빈 문구 + locked = 플레이어가 쓸 일이 없는 대상(이야기로만 부서지는 바리케이드, 이미 끝난 장치)이라 안내를 띄우지 않는다.
+	// 조건은 UseScenarioInteraction의 실제 동작과 같게 둔다. 문구표는 Docs/UIUX_v2_적용설계.md 7장.
 	locked = false;
 	switch (target.kind)
 	{
@@ -172,43 +182,113 @@ std::string BabyDollApplication::InteractionActionLabel(const InteractionTarget&
 	}
 	if (!contentScene || target.index < 0 || target.index >= static_cast<int>(contentScene->gameplay.size())) { return {}; }
 	const auto& b = contentScene->gameplay[target.index];
+	const auto& item = b.item;
+	const std::string& role = item.role;
+	const auto* s = levelScenario.get();
+	const auto flag = [s](const char* name) { return s && s->Flag(name); };
+	const auto deny = [&locked](std::string reason) { locked = true; return reason; };
+	const auto hide = [&locked]() { locked = true; return std::string(); };
+	const auto insideStaffRoom = [&]()
+	{
+		const ContentItem* room = s ? s->Find("staff.room") : nullptr;
+		return room && ScenarioContains(*room, player->GetPosition());
+	};
 	if (b.door)
 	{
+		// 가구 바리케이드는 문 키트로 배치됐지만 플레이어가 여는 문이 아니다. 스티치가 이야기에서 부순다(TRG01_08).
+		if (item.designID == "barricade") { return hide(); }
+		if (b.door->state.broken) { return hide(); }
 		if (b.door->state.targetOpen) { return "문 닫기"; }
+		if (s && !item.unlockCondition.empty() && !s->Flag("unlocked:" + item.designID) && !ScenarioCondition(item.unlockCondition))
+			return deny("잠겨 있다");
+		if (role == "staffDoor" && !flag("staff.opened")) { return deny("안쪽에서 열어야 한다"); }
 		if (!b.door->state.locked) { return "문 열기"; }
-		// 잠긴 문: 열 수 있는 카드키·플래그가 있으면 "카드키 사용", 없으면 회색 안내만 띄운다(v5 4.8).
-		const auto* s = levelScenario.get();
-		const bool permitted = (s && b.item.role == "stairsDoor" && (s->Flag("card1") || s->Flag("stairs.unlocked")))
-			|| (s && b.item.role == "staffDoor" && s->Flag("staff.opened"))
-			|| (s && b.item.role == "cargo" && s->Flag("card2") && s->Flag("elevator.power") && s->Flag("belt.up"))
+		const bool permitted = (role == "stairsDoor" && (flag("card1") || flag("stairs.unlocked")))
+			|| (role == "cargo" && flag("card2") && flag("elevator.power") && flag("belt.up"))
 			|| inventory->Contains(b.door->keyID);
-		if (permitted) { return "카드키 사용"; }
-		locked = true;
-		return "카드키가 필요하다";
+		const bool keycard = b.door->kind == DoorKind::Keycard || role == "stairsDoor" || role == "cargo";
+		if (permitted) { return keycard ? "카드키 사용" : "문 열기"; }
+		return deny(keycard ? LockedCardLabel() : "잠겨 있다");
 	}
-	if (levelScenario && b.item.role == "staffLever")
+	if (s)
 	{
-		// Inner card reader of the staff room door: needs the temporary staff card.
-		if (levelScenario->Flag("card1") || levelScenario->Flag("stairs.unlocked")) { return "카드키 사용"; }
-		locked = true;
-		return "카드키가 필요하다";
+		if (role == "staffLever")
+		{
+			if (!insideStaffRoom()) { return deny("안쪽에서 열어야 한다"); }
+			if (flag("card1") || flag("stairs.unlocked")) { return "카드키 사용"; }
+			return deny(LockedCardLabel());
+		}
+		if (role == "cargo")
+		{
+			if (flag("cargo.started")) { return hide(); }
+			if (!flag("card2")) { return deny(LockedCardLabel()); }
+			if (!flag("elevator.power") || !flag("belt.up")) { return deny("전원이 필요하다"); }
+			return "카드키 사용";
+		}
+		if (role == "card1" || role == "card2") { return "들기"; }
+		if (role == "slot")
+		{
+			if (flag("power")) { return hide(); }
+			if (!inventory->Contains(102)) { return deny("연결 부품 필요"); }
+			return "연결하기";
+		}
+		if (role == "pamphlet" || role == "map") { return "지도 보기"; }
+		if (role == "sign") { return "읽기"; }
+		if (role == "secpanel") { return "제어판 열기"; }
+		if (item.reusableDevice && (role == "generator" || role == "convpanel"))
+		{
+			if (!item.completionFlag.empty() && s->Flag(item.completionFlag)) { return hide(); }
+			if (!ScenarioCondition(item.activationCondition)) { return deny("아직 쓸 수 없다"); }
+			return role == "generator" ? "발전기 열기" : "제어판 열기";
+		}
+		if (role == "generator")
+		{
+			if (flag("elevator.power")) { return hide(); }
+			if (!flag("power")) { return deny("전선을 먼저 연결해야 한다"); }
+			return "발전기 열기";
+		}
+		if (role == "convpanel")
+		{
+			if (flag("belt.up")) { return hide(); }
+			if (!flag("power") || !flag("card2") || !flag("elevator.power")) { return deny("아직 쓸 수 없다"); }
+			return "제어판 열기";
+		}
+		if (role == "beltDown" || role == "beltUp" || role == "conveyor")
+		{
+			if (s->ride > 0) { return hide(); }
+			if (role == "beltDown" && flag("belt.up")) { return hide(); }
+			if (role == "beltUp" && (!flag("belt.up") || !flag("card2") || !flag("elevator.power"))) { return deny("아직 쓸 수 없다"); }
+			if (role == "conveyor" && !ScenarioCondition(item.activationCondition)) { return deny("아직 쓸 수 없다"); }
+			return "벨트 타기";
+		}
 	}
-	switch (b.item.behavior)
+	switch (item.behavior)
 	{
-	case ContentBehavior::Key: case ContentBehavior::Lure: return "들기";
+	case ContentBehavior::Key: case ContentBehavior::Lure:
+		return inventory->Get(1) > 0 && item.behavior == ContentBehavior::Lure ? "바꿔 들기" : "들기";
 	case ContentBehavior::EvacuationMap: return "지도 보기";
 	default: return "작동";
 	}
+}
+
+/** 숨기처럼 키를 누르고 있어야 하는 대상인가. 안내를 Hold 모양(원형 테두리 + "누르고 있기")으로 그린다. */
+bool BabyDollApplication::InteractionNeedsHold(const InteractionTarget& target) const
+{
+	return target.kind == InteractionKind::Table;
 }
 
 void BabyDollApplication::UseHand(int hand)
 {
 	if (hand != 1) { return; }
 	if(playerActionLockRemaining>0)return;
+	const auto target = SelectInteraction();
+	const bool keepCarry = inventory->Get(1) > 0 && target.kind == InteractionKind::Authored &&
+		contentScene && target.index >= 0 && target.index < static_cast<int>(contentScene->gameplay.size()) &&
+		(contentScene->gameplay[target.index].door || contentScene->gameplay[target.index].item.behavior == ContentBehavior::Mechanism);
 	// 방금 쓴 문을 연타하면 대기 시간이 끝날 때까지 문도, 상호작용 동작도 받지 않는다.
 	if (!traversal->IsActive() && player->GetMode() == PlayerMode::Moving)
 	{
-		const auto pressed = SelectInteraction();
+		const auto pressed = target;
 		if (pressed.kind == InteractionKind::Authored && contentScene && pressed.index >= 0
 			&& pressed.index < static_cast<int>(contentScene->gameplay.size()))
 		{
@@ -223,18 +303,23 @@ void BabyDollApplication::UseHand(int hand)
 			bool locked=false;
 			const auto reason=InteractionActionLabel(pressed,locked);
 			if(locked) {
+				// 빈 사유 = 안내를 띄우지 않는 대상(바리케이드, 끝난 장치). 눌러도 조용히 아무 일도 없다.
+				if(reason.empty())return;
 				CardReaderComponent::Notify(contentScene->gameplay[pressed.index].item.designID,false);
 				if(lockedFeedback){lockedFeedbackStart=gameTime;toast=reason;toastTime=2;audio.Play("ui_tick",player->GetPosition(),.25f);}
 				return;
 			}
 		}
 	}
-	if (doll) { doll->UseHand(hand); }
-	playerActionRemaining = 0.45f;
-	playerActionKind=inventory->Get(1)>0&&playerCharacter.clips.contains("interactCarry")&&playerAnimator&&playerAnimator->GetClipDuration(playerCharacter.Clip("interactCarry"))>0?"interactCarry":"interact";
-	playerActionRestart = true;
-	if (playerAnimator && playerCharacter.clips.contains(std::string(playerActionKind)))
-		playerActionRemaining = (std::max)(0.45f, playerAnimator->GetClipDuration(playerCharacter.Clip(playerActionKind)));
+	if (!keepCarry)
+	{
+		if (doll) { doll->UseHand(hand); }
+		playerActionRemaining = 0.45f;
+		playerActionKind=inventory->Get(1)>0&&playerCharacter.clips.contains("interactCarry")&&playerAnimator&&playerAnimator->GetClipDuration(playerCharacter.Clip("interactCarry"))>0?"interactCarry":"interact";
+		playerActionRestart = true;
+		if (playerAnimator && playerCharacter.clips.contains(std::string(playerActionKind)))
+			playerActionRemaining = (std::max)(0.45f, playerAnimator->GetClipDuration(playerCharacter.Clip(playerActionKind)));
+	}
 	if (traversal->IsActive())
 	{
 		if(traversal->GetLink()->kind==TraversalKind::Ladder)
@@ -245,7 +330,6 @@ void BabyDollApplication::UseHand(int hand)
 	}
 	if (player->GetMode() == PlayerMode::Hidden) { return; }
 	if (player->GetMode() != PlayerMode::Moving) { return; }
-	const auto target = SelectInteraction();
 	if (target.kind == InteractionKind::Traversal) {
 		if(!traversal->Begin(target.index, *player, config, &space)){toast="통로 입구에 더 가까이 다가가자";toastTime=2;Log::Write(LogLevel::Warning,"BabyDoll","Selected passage entry is blocked");return;}
 		// v5 4.0·4.4: T enters the passage; the crawl to the far end is automatic

@@ -285,6 +285,7 @@ bool BabyDollApplication::InitializeScenario() {
   if(genericContentMode){s.visible=monsterPlaced;s.scriptMonster=false;aiEnabled=monsterPlaced;brain->Reset(monsterStart);s.objective="주변을 살펴보세요";}
   else {aiEnabled = false;monsterPlaced = false;brain->Reset(MapHasChapter(1) ? s.Find("monster.1")->transform.position : monsterStart);s.visible = false;}
   if (!InitializeScenarioStitches()) return false;
+  if (!genericContentMode && !ValidateStitchAccess()) return false;
   if (!genericContentMode && !MapHasChapter(1)) EnterBasementChapter();
   scenarioOverlaps = std::make_unique<ScenarioOverlapTriggers>(*world);
   if (!scenarioOverlaps->Initialize(contentScene->document, player->GetPosition(),
@@ -334,9 +335,18 @@ void BabyDollApplication::ScenarioBreak(const std::string &id) {
   auto &s = *levelScenario;
   s.flags["broken:" + id] = true;
   Vector3 at = player->GetPosition();
+  // Radios and lure dolls sound their own "Break" row (Config/ObjectSounds.json
+  // radio/lure -> Config/AudioCues.json radio_break/lure_break, or the
+  // object's authored sound rows); everything else keeps the fracture cue.
+  std::string soundKind;
   if (auto *b = ScenarioBinding(id)) {
-    if (b->door)
-      at = b->item.transform.position;
+    at = b->item.transform.position;
+    if (b->item.role == "radio")
+      soundKind = "radio";
+    else if (b->item.behavior == ContentBehavior::Lure)
+      soundKind = "lure";
+    if (!soundKind.empty() && b->destroyed)
+      return; // already broken: no second crash
     b->destroyed = true;
     if (b->door) {
       // v5 5.1.3: a broken door stays open for good (no close, no use, no
@@ -351,6 +361,10 @@ void BabyDollApplication::ScenarioBreak(const std::string &id) {
     }
     if (b->obstacle < space.obstacles.size())
       space.obstacles[b->obstacle].enabled = false;
+    if (!soundKind.empty()) {
+      objectSounds->Trigger(b->item.id, soundKind, "Break", at);
+      return;
+    }
   }
   PlayReplicatedCue("table_break", at);
 }
@@ -563,7 +577,7 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
               "monsterInside:staff.room,!playerInside:staff.room");
       // v5 5.1.3: a keycard door the player never unlocked stays a wall for
       // Stitch (no knocking); every other door is knocked until it breaks.
-      if ((chasing || trap) && !i.monsterCannotOpen && b.door->MonsterCanBreak())
+      if ((chasing || trap) && !StitchDoorBlocked(b))
         StartScenarioKnock(i, trap);
     }
     return true;
@@ -706,7 +720,7 @@ bool BabyDollApplication::UseScenarioDoor(ContentGameplayBinding &b, float) {
   // v5 5.1.3 (2008): a keycard door the player has not unlocked yet cannot be
   // passed in any state (monsterCannotOpen: never). The door-wait rule below
   // handles the stand-off.
-  if (b.item.monsterCannotOpen || !b.door->MonsterCanBreak())
+  if (StitchDoorBlocked(b))
     return false;
   // v5 5.0 (confirmed 2026-12-08): Stitch opens locked doors too. Card doors
   // are kept out of his patrol routes, so while patrolling he leaves a locked
@@ -727,17 +741,36 @@ bool BabyDollApplication::UseScenarioDoor(ContentGameplayBinding &b, float) {
                          levelScenario->Tune("doorOpenTimePatrol", 1.5f));
   return !b.door->IsPassable();
 }
+BabyDollApplication::StitchControl BabyDollApplication::CurrentStitchControl() const {
+  const auto &s = *levelScenario;
+  if (!s.visible)
+    return StitchControl::Hidden;
+  if (s.scriptMonster || s.ride > 0 || s.monsterBelt >= 0)
+    return StitchControl::Script;
+  if (!s.knockID.empty())
+    return StitchControl::Knock;
+  if (s.Flag("alarm.driving"))
+    return StitchControl::AlarmPursuit;
+  if (!s.doorWaitID.empty())
+    return StitchControl::BarrierWait;
+  return StitchControl::Brain;
+}
 // Confirmed 2026-12-08: Stitch cannot open or break a card door
 // (monsterCannotOpen), even while chasing. When he reaches one that is shut
 // with the player on the far side, he stands waiting in front of it for
 // cardDoorWaitSeconds, then gives up the pursuit and returns to patrol. If
 // the player comes back to his side, or the door opens, the wait ends and
 // the normal AI resumes.
-void BabyDollApplication::StepCardDoorWait(float dt) {
+// The same stand-off holds at a no-entry room (the 1F toilets): with the
+// player inside, he waits at the spot outside its entrance (StitchApproach)
+// and gives up with "noentry.giveup" (Docs/Stitch_출입제한_설계.md R3).
+void BabyDollApplication::StepBarrierWait(float dt) {
   auto &s = *levelScenario;
-  const ContentGameplayBinding *blocking = nullptr;
-  if (contentScene && s.visible && !s.scriptMonster && s.knockID.empty() &&
-      brain->GetState() != StitchState::Patrol)
+  const auto control = CurrentStitchControl();
+  const bool pursuing = contentScene && brain->GetState() != StitchState::Patrol &&
+                        (control == StitchControl::Brain || control == StitchControl::BarrierWait);
+  std::string blockingID, giveUp = "carddoor.giveup";
+  if (pursuing)
     for (const auto &b : contentScene->gameplay) {
       const auto &i = b.item;
       if (!b.door || (!i.monsterCannotOpen && b.door->MonsterCanBreak()) ||
@@ -755,17 +788,26 @@ void BabyDollApplication::StepCardDoorWait(float dt) {
       const Vector3 p = inverse.TransformPoint(player->GetPosition());
       const bool thinX = i.halfExtents.x < i.halfExtents.z;
       if ((thinX ? m.x * p.x : m.z * p.z) < 0) {
-        blocking = &b;
+        blockingID = i.designID;
         break;
       }
     }
-  if (!blocking) {
+  if (pursuing && blockingID.empty())
+    if (const auto *room = StitchNoEntryRoom(player->GetPosition());
+        room && config.FloorAt(player->GetPosition().y) == config.FloorAt(brain->GetPosition().y) &&
+        !InStitchNoEntry(brain->GetPosition()) &&
+        PrototypeMath::Distance(brain->GetPosition(), StitchApproach(player->GetPosition())) <=
+            s.Tune("noEntryWaitRadius", 60)) {
+      blockingID = room->designID.empty() ? std::string("noentry") : room->designID;
+      giveUp = "noentry.giveup";
+    }
+  if (blockingID.empty()) {
     s.doorWaitID.clear();
     s.doorWait = 0;
     return;
   }
-  if (s.doorWaitID != blocking->item.designID) {
-    s.doorWaitID = blocking->item.designID;
+  if (s.doorWaitID != blockingID) {
+    s.doorWaitID = blockingID;
     s.doorWait = 0;
     auto snap = brain->Capture();
     snap.action = StitchAction::Waiting;
@@ -779,38 +821,7 @@ void BabyDollApplication::StepCardDoorWait(float dt) {
   brain->ChangeState(StitchState::Patrol);
   s.doorWaitID.clear();
   s.doorWait = 0;
-  ScenarioEvent("signal", "carddoor.giveup");
-}
-bool BabyDollApplication::DropScenarioItem(bool activate) {
-  for (auto &b : contentScene->gameplay) {
-    if (!b.acquired || !inventory->Holds(b.item.keyID))
-      continue;
-    const LureTuning tuning = ResolveLure(b.item);
-    if(b.item.behavior==ContentBehavior::Lure){b.item.mechanismSeconds=tuning.soundEnd;b.item.mechanismRadius=tuning.radius;}
-    b.item.transform.position = LureDropSpot() + Vector3{0, 20, 0};
-    if (b.item.behavior == ContentBehavior::Lure && b.item.role != "radio") {
-      // Put down facing where the player looks; its spot light shines ahead.
-      b.item.transform.rotation = Quaternion::CreateFromEulerAngles({0, orbit->GetYaw(), 0});
-      b.lurePlaced = true;
-    }
-    if (b.item.behavior != ContentBehavior::Lure || !activate) {
-      inventory->Consume();
-      b.acquired = false;
-      return true;
-    }
-    if (!ReleaseLure())
-      return false;
-    b.lureRemaining = tuning.ActiveSeconds();
-    b.lurePosition = b.item.transform.position - Vector3{0, 20, 0};
-    levelScenario->lures.push_back(
-        {b.item.designID, 0, 0, 0, b.item.role == "radio"});
-    ScenarioEvent("signal", b.item.role == "radio" ? "radio" : "doll");
-    if (levelScenario->chapter == 1) {
-      ScenarioEvent("signal", "lure1");
-    }
-    return true;
-  }
-  return false;
+  ScenarioEvent("signal", giveUp);
 }
 // Returns true when this tick is fully owned by a sequence or belt ride.
 bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
@@ -1063,13 +1074,42 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   // in order, so the story state is the same as watching the cutscene.
   // Walk the scripted move to its end at once, with the same pathing and
   // collision as the watched move (never teleport into furniture).
-  auto placeMonster = [&](const Vector3 &goal) {
+  auto placeMonster = [&](Vector3 goal) {
     auto snap = brain->Capture();
     const float speed = s.moveID == "radio.target" ? s.Tune("radioApproachSpeed", 400) : config.chaseSpeed;
+    // As in the watched move: a goal on furniture (the radio on its console)
+    // is reached on the floor under it.
+    if (config.FloorAt(goal.y) == config.FloorAt(snap.movement.GetPosition().y))
+      goal.y = snap.movement.GetPosition().y;
     for (int n = 0; n < 20 * 60 && (n == 0 || !snap.movement.HasArrived()); ++n) {
+      const Vector3 from = snap.movement.GetPosition();
       auto floor = LayerNavigation::AgentFloor(
-          space, config.floorHeights[config.FloorAt(snap.movement.GetPosition().y)], config.monsterRadius);
+          space, config.floorHeights[config.FloorAt(from.y)], config.monsterRadius);
       snap.movement.Step(goal, speed, 1.f / 60, config, floor);
+      // No route (turning on the spot is not stuck): the watched move opens
+      // the doors he is allowed through (the 1F entrance starts him behind
+      // the glass elevator's locked door). Skipping swings them fully open at
+      // once; none left to open ends it.
+      if (snap.movement.HasArrived() || !snap.movement.GetPath().empty() || !contentScene)
+        continue;
+      bool opened = false;
+      for (auto &b : contentScene->gameplay) {
+        if (!b.door || b.door->IsPassable() || StitchDoorBlocked(b) ||
+            config.FloorAt(b.item.transform.position.y) != config.FloorAt(from.y) ||
+            PrototypeMath::Distance(from, b.item.transform.position) > 185.0f)
+          continue;
+        if (!b.door->state.targetOpen) {
+          b.door->OpenForMonster(true, s.Tune("doorOpenTimePatrol", 1.5f));
+          objectSounds->Trigger(b.item.id, "door", "Open", b.item.transform.position);
+        }
+        for (int k = 0; k < 40 && !b.door->IsPassable(); ++k)
+          b.door->Step(.1f, false);
+        opened = true;
+      }
+      if (!opened)
+        break;
+      StepContentGameplay(0); // moves the leaves and frees their collision
+      snap.movement.InvalidatePath();
     }
     auto motion = snap.movement.CaptureMotion();
     motion.linearSpeed = motion.actualSpeed = motion.turnVelocity = 0;
@@ -1128,9 +1168,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     bool doorSwung = false;
     if (contentScene)
       for (auto &b : contentScene->gameplay) {
-        if (!b.door || b.door->IsPassable() || b.item.monsterCannotOpen ||
-            !b.door->MonsterCanBreak() ||
-            (b.item.role == "shutter" && s.shutters[b.item.designID].closed) ||
+        if (!b.door || b.door->IsPassable() || StitchDoorBlocked(b) ||
             config.FloorAt(b.item.transform.position.y) != config.FloorAt(from.y) ||
             PrototypeMath::Distance(from, b.item.transform.position) > 185.0f)
           continue;
@@ -1555,10 +1593,20 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     auto *b = ScenarioBinding(l.id);
     if (!b)
       continue;
+    // R7: a lure in a no-entry room (toilet) calls Stitch only to its
+    // entrance. Once he has listened there for it, its sound is ignored and
+    // he never breaks it through the wall. The sound itself still plays.
+    const bool lureNoEntry = InStitchNoEntry(b->lurePosition);
+    if (lureNoEntry && !l.unreachable && brain->GetState() == StitchState::Suspicious &&
+        brain->GetAction() != StitchAction::Moving &&
+        PrototypeMath::Distance(brain->GetDestination(), b->lurePosition) < 60) {
+      l.unreachable = true;
+      l.investigating = false;
+    }
     // v5 4.7.1·4.7.2: Stitch breaks a lure doll or radio he finds within
     // LureBreakDist (130 cm, same floor). A broken one cannot be used again;
     // he then behaves as on reaching a sound while suspicious.
-    if (!b->destroyed && brain->GetState() != StitchState::Chase &&
+    if (!b->destroyed && !lureNoEntry && brain->GetState() != StitchState::Chase &&
         config.FloorAt(brain->GetPosition().y) == config.FloorAt(b->lurePosition.y) &&
         PrototypeMath::Distance(brain->GetPosition(), b->lurePosition) <=
             s.Tune("lureBreakDistance", 130)) {
@@ -1566,7 +1614,6 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       ScenarioBreak(l.id);
       // Breaking the source is the arrival of an investigated sound.
       auto arrived=brain->Capture();arrived.state=StitchState::Suspicious;arrived.action=StitchAction::Listening;arrived.actionTime=0;arrived.destination=brain->GetPosition();arrived.movement.InvalidatePath();brain->Restore(arrived);l.investigating=false;
-      PlayReplicatedCue("pot_break", b->lurePosition); // no dedicated lure-break sound yet
       ScenarioEvent("signal", "lure.broken");
       continue;
     }
@@ -1579,7 +1626,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       if (!l.investigating && brain->GetState() == StitchState::Suspicious &&
           toLure.Length() < 60)
         l.investigating = true;
-      if (l.investigating)
+      if (l.investigating && !l.unreachable)
         hearing->Emit(b->lurePosition, b->item.mechanismRadius, SoundKind::Lure,
                       false, config.FloorAt(b->lurePosition.y), false, false,
                       1000, StitchState::Suspicious);
@@ -1600,9 +1647,10 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       }
       continue;
     }
-    hearing->Emit(b->lurePosition, b->item.mechanismRadius, SoundKind::Lure,
-                  false, config.FloorAt(b->lurePosition.y), false, false, 1000,
-                  StitchState::Suspicious);
+    if (!l.unreachable)
+      hearing->Emit(b->lurePosition, b->item.mechanismRadius, SoundKind::Lure,
+                    false, config.FloorAt(b->lurePosition.y), false, false, 1000,
+                    StitchState::Suspicious);
     if (l.next <= 0) {
       // A lure's own Sound Wav / Sound Volume replace the shared tick.
       if (l.radio) {
@@ -1671,12 +1719,10 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     }
   if (s.forceHeart)
     heart->OnDetected();
-  StepCardDoorWait(dt);
+  StepBarrierWait(dt);
   monsterPlaced = s.visible;
   FilterScenarioPatrol();
-  aiEnabled = s.visible && !s.scriptMonster && s.ride <= 0 &&
-              s.monsterBelt < 0 && s.knockID.empty() && s.doorWaitID.empty() &&
-              !s.Flag("alarm.driving");
+  aiEnabled = CurrentStitchControl() == StitchControl::Brain;
   if (s.saveRequested && s.cut <= 0 && s.runs.empty() && s.ride <= 0 &&
       player->GetMode() == PlayerMode::Moving &&
       space.IsFree(player->GetPosition(), config.playerRadius,

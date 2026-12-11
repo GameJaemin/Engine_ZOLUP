@@ -12,6 +12,19 @@
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
+					"type": "CameraComponent",
+					"fields": {
+						"verticalFovDegrees": 80.0,
+						"clipDistances": [10.0, 100000.0],
+						"projectionMode": 0
+					}
+				}, {
+					"type": "SceneCapture2DComponent",
+					"fields": {
+						"width": 640,
+						"height": 360
+					}
+				}, {
 					"type": "TitleCameraContentComponent",
 					"fields": {
 						"source": "",
@@ -111,7 +124,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0.0, 0.0, -10.0],
+						"position": [0.0, 0.0, -40.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [30.0, 24.0, 40.0]
 					}
@@ -130,7 +143,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0.0, 0.0, 18.0],
+						"position": [0.0, 0.0, -16.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [16.0, 16.0, 16.0]
 					}

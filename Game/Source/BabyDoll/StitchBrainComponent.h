@@ -6,6 +6,7 @@
 
 #include "Component/Component.h"
 #include <array>
+#include <functional>
 
 struct StitchObservation
 {
@@ -46,6 +47,10 @@ public:
 	// wait: seconds at each point for this route (PatrolRouteComponent); empty = rule patrolWait.
 	void SetPatrolRoute(std::vector<Vector3> route, std::optional<float> wait = {}) { authoredPatrol=std::move(route);routeWait=wait;patrolIndex=0;if(state==StitchState::Patrol){destination=PatrolDestination();movement.InvalidatePath();} }
 	void SetStartYaw(float yaw) { startYaw=yaw; }
+	// Level knowledge stays outside the brain: the owner may turn the goal he
+	// walks to into a reachable one (a no-entry room becomes its entrance).
+	// The destination itself (what he heard / who he chases) is kept.
+	void SetGoalFilter(std::function<Vector3(const Vector3&)> filter) { goalFilter=std::move(filter); movement.InvalidatePath(); }
 	const std::vector<Vector3>& GetPatrolRoute(float height) const { return Route(height); }
 	std::optional<float> GetPatrolWait() const { return routeWait; }
 	/** 재시작은 저장 당시의 추격 기억 대신 안전한 위치에서 새 순찰을 시작한다. 적합한 바닥이 없으면 실패한다. */
@@ -67,6 +72,7 @@ public:
 	const Vector3& GetPosition() const { return movement.GetPosition(); }
 	const Vector3& GetDestination() const { return destination; }
 	const std::vector<Vector3>& GetPath() const { return movement.GetPath(); }
+	std::size_t GetPathIndex() const { return movement.GetPathIndex(); }
 	float GetYaw() const { return movement.GetYaw(); }
 	float GetSpeed() const { return movement.GetSpeed(); }
 	float GetStateTime() const { return stateTime; }
@@ -99,4 +105,5 @@ private:
 	bool caught = false;
 	bool insideRoarRange = false;
 	std::optional<SoundStimulus> deferredSound;
+	std::function<Vector3(const Vector3&)> goalFilter;
 };

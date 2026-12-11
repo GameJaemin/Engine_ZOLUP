@@ -376,10 +376,11 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
     t->SetPosition(p);
     camera->SetVerticalFovDegrees(
         ui.fromFov + (camera->GetVerticalFovDegrees() - ui.fromFov) * k);
-    Vector3 delta = aim - p;
-    t->SetRotation(
-        {std::atan2(-delta.y, std::hypot(delta.x, delta.z)) * 57.2957795f,
-         std::atan2(delta.x, delta.z) * 57.2957795f, 0});
+    // Preserve both shots' framing, including shoulder offset and pitch.
+    // Looking at the player here snaps away from the title's facing at entry
+    // and away from the orbit camera's facing again when the blend finishes.
+    (void)t->SetRotationQuaternion(
+        Quaternion::Slerp(ui.transitionFrom.rotation, end.rotation, k));
   }
   if (fresh) {
     auto *t = camera->GetGameObject()->GetComponent<TransformComponent>();

@@ -2,6 +2,7 @@
 #include "Component/CameraComponent.h"
 #include "ContentSceneState.h"
 #include "HandInventoryComponent.h"
+#include "HudProjection.h"
 #include "HudStyle.h"
 #include "OrbitCameraComponent.h"
 #include "PlayerMoveComponent.h"
@@ -11,27 +12,7 @@
 #include <algorithm>
 #include <cstdio>
 namespace {
-std::optional<Vector2> Project(CameraComponent &camera, Vector3 source) {
-  CameraViewInfo view;
-  Matrix4x4 projection;
-  if (!camera.GetCameraViewInfo(view) ||
-      !view.CalculateProjectionMatrix(1920.f / 1080, projection))
-    return {};
-  const auto m = view.CalculateViewMatrix() * projection;
-  float w = source.x * m.m[0][3] + source.y * m.m[1][3] + source.z * m.m[2][3] +
-            m.m[3][3];
-  if (w <= .01f)
-    return {};
-  float x = (source.x * m.m[0][0] + source.y * m.m[1][0] +
-             source.z * m.m[2][0] + m.m[3][0]) /
-            w,
-        y = (source.x * m.m[0][1] + source.y * m.m[1][1] +
-             source.z * m.m[2][1] + m.m[3][1]) /
-            w;
-  if (std::abs(x) > .94f || std::abs(y) > .9f)
-    return {};
-  return Vector2{(x + 1) * 960, (1 - y) * 540};
-}
+using BabyDoll::ProjectToHud;
 } // namespace
 void BabyDollApplication::SetWidgetWorld(World *target) {
   if (widgetWorld == target)
@@ -53,12 +34,16 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
   using namespace BabyDollHudStyle;
   h.root.Attach(GetWidgetWorld());
   h.root.Fade(0);
+  h.bodyHeart.Step(heart->GetBPM(), gameTime);
   const bool visible = !StartScreenOpen() && !inspect &&
                        progress.stage != EscapeStage::Cleared &&
                        s.readID.empty();
   h.fade = std::clamp(h.fade + (visible ? elapsed : -elapsed) / .15f, 0.f, 1.f);
   if (!visible && h.fade <= 0)
     return;
+  if (visible && !respawnWaiting && !characterHiddenByCamera && player->GetMode() != PlayerMode::Caught)
+    h.bodyHeart.Draw(h.root, *camera, playerAnimator,
+                     player->GetPosition() + Vector3{0, 72, 0}, space);
   char b[100];
   std::snprintf(b, sizeof(b), "%.0f", heart->GetBPM());
   h.root.Set(h.bpm, b, {48, -105}, {0, 1}, {0, 1}, 1, White);
@@ -160,7 +145,7 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
       else if (auto *item = s.Find(s.radioSayID))
         source = item->transform.position + Vector3{0, 60, 0};
       if (source)
-        if (auto p = Project(*camera, *source))
+        if (auto p = ProjectToHud(*camera, *source))
           h.root.Set(h.radio, text, *p, {}, {.5f, 1});
     }
   }
@@ -191,7 +176,7 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
     if (table &&
         table->FindExit(orbit->GetYaw(), brain->GetPosition(), space, exit,
                         false, config.playerRadius, config.playerHeight))
-      if (auto p = Project(*camera, exit + Vector3{0, 8, 0}))
+      if (auto p = ProjectToHud(*camera, exit + Vector3{0, 8, 0}))
         h.root.Set(h.exitArrow, "↑", *p, {}, {.5f, .5f});
   }
   h.root.Fade(h.fade);

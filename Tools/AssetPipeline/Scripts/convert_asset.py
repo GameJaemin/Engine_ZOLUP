@@ -136,6 +136,41 @@ def BakeRestRotation(target, source, sourceAction):
     return target.animation_data.action
 
 
+def ApplyModifiers(objects, types, warnings):
+    """recipe의 applyModifiers에 적은 종류만 armature보다 앞에 있을 때 메시에 굳힌다(가중치는 Blender가 보간)."""
+    for obj in objects:
+        if obj.type != 'MESH':
+            continue
+        for modifier in list(obj.modifiers):
+            if modifier.type not in types:
+                continue
+            Require(obj.modifiers[0] == modifier, f'{obj.name}: {modifier.name} must be first in the stack to apply before skinning')
+            if modifier.type == 'SUBSURF':
+                modifier.levels = modifier.render_levels
+            before = len(obj.data.vertices)
+            with bpy.context.temp_override(object=obj, active_object=obj, selected_objects=[obj]):
+                bpy.ops.object.modifier_apply(modifier=modifier.name)
+            warnings.append(f'{obj.name}: applied {modifier.type} ({before} -> {len(obj.data.vertices)} vertices)')
+
+
+def KeyedBones(rig, action):
+    """액션에 키가 있는 뼈와, 그 뼈를 제약으로 따라가는 뼈(이빨 Copy Scale 등)의 이름."""
+    curves = list(getattr(action, 'fcurves', []) or [])
+    for layer in getattr(action, 'layers', []):
+        for strip in layer.strips:
+            for bag in strip.channelbags:
+                curves.extend(bag.fcurves)
+    keyed = set()
+    for curve in curves:
+        match = re.match(r'pose\.bones\["(.+?)"\]', curve.data_path)
+        if match:
+            keyed.add(match.group(1))
+    for bone in rig.pose.bones:
+        if any(getattr(constraint, 'target', None) == rig and getattr(constraint, 'subtarget', '') in keyed for constraint in bone.constraints):
+            keyed.add(bone.name)
+    return keyed
+
+
 def PrepareMeshes(objects, profile, warnings):
     result = []
     for obj in objects:
@@ -258,6 +293,7 @@ def Convert(recipePath, root, force):
         beforeActions = set(bpy.data.actions)
         objects = ImportSource(source)
         sourceActions = set(bpy.data.actions) - beforeActions
+        ApplyModifiers(objects, set(recipe.get('applyModifiers', [])), report['warnings'])
         report['sourceMeshes'] = PrepareMeshes(objects, profile, report['warnings'])
         DropOpaqueAlpha(objects, report['warnings'])
         rigs = [obj for obj in objects if obj.type == 'ARMATURE']
@@ -316,7 +352,11 @@ def Convert(recipePath, root, force):
                 exported = Document(clipPath)
                 animations = exported.data.get('animations', [])
                 Require(len(animations) == 1, f'{clip["action"]}: expected one exported animation, got {len(animations)}')
-                MergeAnimation(document, exported, animations[0], clip['name'], clip.get('inPlaceBone'), sampleRate)
+                # keyedBonesOnly: 키가 있는 뼈만 남겨 게임에서 아래 클립 위에 얹는 레이어로 쓴다.
+                keepNodes = KeyedBones(target, action) if clip.get('keyedBonesOnly') else None
+                if keepNodes is not None:
+                    report['warnings'].append(f'{clip["name"]}: layer clip keeps {len(keepNodes)} keyed bones')
+                MergeAnimation(document, exported, animations[0], clip['name'], clip.get('inPlaceBone'), sampleRate, keepNodes)
                 target.animation_data_clear()
                 for bone in target.pose.bones:
                     bone.matrix_basis.identity()

@@ -373,7 +373,7 @@ auto LevelScenarioTests::OnInitialize(Engine &e) -> bool {
     viewport->SetRenderTarget(&target);
     e.AddViewport(std::move(viewport));
     std::filesystem::path path;
-    Check(Paths::GetAbsolutePath("Game/Content/Maps/Map_Prototype.level.json",
+      Check(Paths::GetAbsolutePath(mapPath,
                                  path),
           "scenario map path");
     Check(editor->OpenLevel(path, selection),
@@ -1044,7 +1044,7 @@ auto LevelScenarioTests::OnUpdate(const InputState &, float) -> void {
                     &a.contentScene->gameplay[preview.index] == card,
                 "door outside its interaction box shows only as a grey preview");
           bool locked = false;
-          Check(a.InteractionActionLabel(preview, locked) == "카드키가 필요하다" && locked,
+          Check(a.InteractionActionLabel(preview, locked) == a.LockedCardLabel() && locked,
                 "locked card door without the card is a grey, inert prompt");
           s.flags["card1"] = true;
           Check(a.InteractionActionLabel(preview, locked) == "카드키 사용" && !locked,

@@ -102,5 +102,31 @@
     "IgnoreRadius": false,
     "Priority": 1,
     "SfxId": "lure_tick"
+  },
+  {
+    "ObjectId": "radio",
+    "SoundEvent": "Break",
+    "Radius": 0,
+    "MinImpactSpeed": 0,
+    "Duration": 0,
+    "Cooldown": 0.5,
+    "StitchReaction": "Ignore",
+    "CrossFloor": false,
+    "IgnoreRadius": false,
+    "Priority": 1,
+    "SfxId": "radio_break"
+  },
+  {
+    "ObjectId": "lure",
+    "SoundEvent": "Break",
+    "Radius": 0,
+    "MinImpactSpeed": 0,
+    "Duration": 0,
+    "Cooldown": 0.5,
+    "StitchReaction": "Ignore",
+    "CrossFloor": false,
+    "IgnoreRadius": false,
+    "Priority": 1,
+    "SfxId": "lure_break"
   }
 ]

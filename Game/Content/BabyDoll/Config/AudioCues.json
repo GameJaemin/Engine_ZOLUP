@@ -359,6 +359,38 @@
     "priority": 4,
     "maxInstances": 2
   },
+  "radio_break": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/radio_break_1.wav",
+      "Game/Content/BabyDoll/Audio/Horror/radio_break_2.wav",
+      "Game/Content/BabyDoll/Audio/Horror/radio_break_3.wav"
+    ],
+    "volumeMin": 0.8,
+    "volumeMax": 0.9,
+    "pitchMin": 0.96,
+    "pitchMax": 1.04,
+    "spatial": true,
+    "minDistanceCm": 250,
+    "bus": "world",
+    "priority": 3,
+    "maxInstances": 2
+  },
+  "lure_break": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Horror/lure_break_1.wav",
+      "Game/Content/BabyDoll/Audio/Horror/lure_break_2.wav",
+      "Game/Content/BabyDoll/Audio/Horror/lure_break_3.wav"
+    ],
+    "volumeMin": 0.8,
+    "volumeMax": 0.9,
+    "pitchMin": 0.96,
+    "pitchMax": 1.04,
+    "spatial": true,
+    "minDistanceCm": 250,
+    "bus": "world",
+    "priority": 3,
+    "maxInstances": 2
+  },
   "cymbal_toy": {
     "files": [
       "Game/Content/BabyDoll/Audio/Horror/ladder_contact_2.wav"

@@ -37,5 +37,29 @@
     "yaw": 0,
     "groundOffset": 0,
     "headAnchor": "head"
+  },
+  "stitch": {
+    "model": "Game/Content/Characters/Creature/Creature.gltf",
+    "clips": {
+      "idle": "Patrol_Walk",
+      "walk": "Patrol_Walk",
+      "run": "Run",
+      "look": "Listen",
+      "listen": "Listen",
+      "fidget": "Tentacle_Hi",
+      "roar": "Scream",
+      "smash": "Smash",
+      "catch": "Smash",
+      "tentacleOut": "Tentacle_Out",
+      "tentacleLoop": "Tentacle_Loop",
+      "tentacleIn": "Tentacle_In"
+    },
+    "anchor": "Head",
+    "height": 307,
+    "yaw": 0,
+    "groundOffset": 0,
+    "fidgetMin": 8,
+    "fidgetMax": 15,
+    "fullBodyTentaclesOpen": false
   }
 }

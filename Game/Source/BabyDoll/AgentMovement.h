@@ -15,6 +15,7 @@ public:
 	void Stop(float deltaTime, const PrototypeConfig& config, const GameplaySpace& space);
 	const Vector3& GetPosition() const { return position; }
 	const std::vector<Vector3>& GetPath() const { return path; }
+	std::size_t GetPathIndex() const { return pathIndex; }
 	float GetYaw() const { return yaw; }
 	float GetSpeed() const { return actualSpeed; }
 	bool HasArrived() const { return arrived; }

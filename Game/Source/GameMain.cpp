@@ -15,6 +15,9 @@ int wmain(int argc, wchar_t* argv[])
 {
 	bool triggerAuthoringTest=false;
 	bool widgetCaptureTest=false;
+	bool bodyHeartVisualTest=false;
+	bool stitchCreatureAnimationTest=false;
+	bool heldItemInteractionTest=false;
 	bool gameStartTest=false;
 	bool editorTitleTest=false;
 	bool scenarioArtSwap=false;
@@ -80,6 +83,9 @@ int wmain(int argc, wchar_t* argv[])
 		if(argument==L"--level-scenario-test")scenarioTest=true;
 		if(argument==L"--level-scenario-floor-test"){scenarioTest=true;scenarioFloorsOnly=true;}
 		if(argument==L"--uiux-v5-test")widgetCaptureTest=true;
+		if(argument==L"--body-heart-visual-test"){bodyHeartVisualTest=true;startFullscreen=false;}
+		if(argument==L"--stitch-creature-animation-test"){stitchCreatureAnimationTest=true;startFullscreen=false;}
+		if(argument==L"--held-item-interaction-test"){heldItemInteractionTest=true;startFullscreen=false;}
 		if(argument==L"--game-start-test"){gameStartTest=true;startFullscreen=false;}
 		if(argument==L"--editor-title-test")editorTitleTest=true;
 		if(argument==L"--level-scenario-flow-test")scenarioFlow=true;
@@ -162,6 +168,9 @@ int wmain(int argc, wchar_t* argv[])
 	if (editorTitleTest) { run = guarded([](Engine& e) { return GameLaunch::RunEditorTitle(e); }); }
 	else if (gameStartTest) { run = guarded([&](Engine& e) { return GameLaunch::RunGameStart(e, onlineLaunch, true); }); }
 	else if (widgetCaptureTest) { run = guarded([](Engine& e) { return GameLaunch::RunWidgetCapture(e); }); }
+	else if (bodyHeartVisualTest) { run = guarded([](Engine& e) { return GameLaunch::RunBodyHeartVisualTests(e); }); }
+	else if (stitchCreatureAnimationTest) { run = guarded([](Engine& e) { return GameLaunch::RunStitchCreatureAnimationTests(e); }); }
+	else if (heldItemInteractionTest) { run = guarded([](Engine& e) { return GameLaunch::RunHeldItemInteractionTests(e); }); }
 	else if (!renderMapDump.empty()) { run = guarded([&](Engine& e) { return GameLaunch::RunRenderMap1F(e, renderMapDump); }); }
 	else if (prefabize == 4) { run = guarded([&](Engine& e) { return GameLaunch::RunSpreadBasement(e, resaveOnly); }); }
 	else if (prefabize) { run = guarded([&](Engine& e) { return GameLaunch::RunPrefabize(e, prefabize); }); }

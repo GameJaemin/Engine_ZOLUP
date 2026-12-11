@@ -173,7 +173,8 @@ def RemoveHorizontalMotion(values, parentMatrix):
         values[index] = [first[axis] + inverseUp[axis] * height for axis in range(3)]
 
 
-def MergeAnimation(target, source, animation, name, inPlaceBone=None, sampleRate=30):
+def MergeAnimation(target, source, animation, name, inPlaceBone=None, sampleRate=30, keepNodes=None):
+    """keepNodes가 있으면 그 이름의 노드 채널만 남긴다(상체 레이어처럼 일부 뼈만 덮는 클립)."""
     targetPaths, targetParents = NodePaths(target.data['nodes'])
     sourcePaths, _ = NodePaths(source.data['nodes'])
     Require(len(targetPaths) == len(set(targetPaths)), 'Ambiguous target node paths')
@@ -183,6 +184,8 @@ def MergeAnimation(target, source, animation, name, inPlaceBone=None, sampleRate
         path = channel['target']['path']
         Require(path in ('translation', 'rotation', 'scale'), f'Unsupported animation path: {path}')
         sourceNode = channel['target']['node']
+        if keepNodes is not None and source.data['nodes'][sourceNode].get('name') not in keepNodes:
+            continue
         nodePath = sourcePaths[sourceNode]
         Require(nodePath in targetIndices, f'Animation node not present in base model: {nodePath}')
         sampler = animation['samplers'][channel['sampler']]

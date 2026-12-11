@@ -1,0 +1,186 @@
+{
+  "tool": "Tools/AssetPipeline/MakeBreakSounds.py",
+  "kenney": "https://kenney.nl/assets/impact-sounds (CC0 1.0, zip sha256 029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8)",
+  "files": [
+    {
+      "file": "radio_break_1.wav",
+      "durationSeconds": 0.489,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peak": 0.7,
+      "sources": [
+        {
+          "file": "Intermediate/AudioSources/Impact/Audio/impactPlate_heavy_000.ogg",
+          "delaySeconds": 0.0,
+          "gain": 1.0,
+          "lengthSeconds": null,
+          "fadeOutSeconds": 0.0,
+          "license": "CC0 (Kenney Impact Sounds 1.0)"
+        },
+        {
+          "file": "Intermediate/AudioSources/Impact/Audio/impactGlass_light_000.ogg",
+          "delaySeconds": 0.03,
+          "gain": 0.45,
+          "lengthSeconds": null,
+          "fadeOutSeconds": 0.0,
+          "license": "CC0 (Kenney Impact Sounds 1.0)"
+        },
+        {
+          "file": "Game/Content/BabyDoll/Audio/Prototype/RadioStatic.wav",
+          "delaySeconds": 0.01,
+          "gain": 0.35,
+          "lengthSeconds": 0.32,
+          "fadeOutSeconds": 0.25,
+          "license": "project asset"
+        }
+      ]
+    },
+    {
+      "file": "radio_break_2.wav",
+      "durationSeconds": 0.352,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peak": 0.7,
+      "sources": [
+        {
+          "file": "Intermediate/AudioSources/Impact/Audio/impactPlate_heavy_001.ogg",
+          "delaySeconds": 0.0,
+          "gain": 1.0,
+          "lengthSeconds": null,
+          "fadeOutSeconds": 0.0,
+          "license": "CC0 (Kenney Impact Sounds 1.0)"
+        },
+        {
+          "file": "Intermediate/AudioSources/Impact/Audio/impactGlass_light_001.ogg",
+          "delaySeconds": 0.03,
+          "gain": 0.45,
+          "lengthSeconds": null,
+          "fadeOutSeconds": 0.0,
+          "license": "CC0 (Kenney Impact Sounds 1.0)"
+        },
+        {
+          "file": "Game/Content/BabyDoll/Audio/Prototype/RadioStatic.wav",
+          "delaySeconds": 0.01,
+          "gain": 0.35,
+          "lengthSeconds": 0.32,
+          "fadeOutSeconds": 0.25,
+          "license": "project asset"
+        }
+      ]
+    },
+    {
+      "file": "radio_break_3.wav",
+      "durationSeconds": 0.494,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peak": 0.7,
+      "sources": [
+        {
+          "file": "Intermediate/AudioSources/Impact/Audio/impactPlate_heavy_002.ogg",
+          "delaySeconds": 0.0,
+          "gain": 1.0,
+          "lengthSeconds": null,
+          "fadeOutSeconds": 0.0,
+          "license": "CC0 (Kenney Impact Sounds 1.0)"
+        },
+        {
+          "file": "Intermediate/AudioSources/Impact/Audio/impactGlass_light_002.ogg",
+          "delaySeconds": 0.03,
+          "gain": 0.45,
+          "lengthSeconds": null,
+          "fadeOutSeconds": 0.0,
+          "license": "CC0 (Kenney Impact Sounds 1.0)"
+        },
+        {
+          "file": "Game/Content/BabyDoll/Audio/Prototype/RadioStatic.wav",
+          "delaySeconds": 0.01,
+          "gain": 0.35,
+          "lengthSeconds": 0.32,
+          "fadeOutSeconds": 0.25,
+          "license": "project asset"
+        }
+      ]
+    },
+    {
+      "file": "lure_break_1.wav",
+      "durationSeconds": 0.542,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peak": 0.7,
+      "sources": [
+        {
+          "file": "Intermediate/AudioSources/Impact/Audio/impactPlate_light_000.ogg",
+          "delaySeconds": 0.0,
+          "gain": 1.0,
+          "lengthSeconds": null,
+          "fadeOutSeconds": 0.0,
+          "license": "CC0 (Kenney Impact Sounds 1.0)"
+        },
+        {
+          "file": "Intermediate/AudioSources/Impact/Audio/impactGeneric_light_000.ogg",
+          "delaySeconds": 0.015,
+          "gain": 0.6,
+          "lengthSeconds": null,
+          "fadeOutSeconds": 0.0,
+          "license": "CC0 (Kenney Impact Sounds 1.0)"
+        }
+      ]
+    },
+    {
+      "file": "lure_break_2.wav",
+      "durationSeconds": 0.655,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peak": 0.7,
+      "sources": [
+        {
+          "file": "Intermediate/AudioSources/Impact/Audio/impactPlate_light_001.ogg",
+          "delaySeconds": 0.0,
+          "gain": 1.0,
+          "lengthSeconds": null,
+          "fadeOutSeconds": 0.0,
+          "license": "CC0 (Kenney Impact Sounds 1.0)"
+        },
+        {
+          "file": "Intermediate/AudioSources/Impact/Audio/impactGeneric_light_001.ogg",
+          "delaySeconds": 0.015,
+          "gain": 0.6,
+          "lengthSeconds": null,
+          "fadeOutSeconds": 0.0,
+          "license": "CC0 (Kenney Impact Sounds 1.0)"
+        }
+      ]
+    },
+    {
+      "file": "lure_break_3.wav",
+      "durationSeconds": 0.489,
+      "sampleRate": 48000,
+      "bits": 24,
+      "channels": 1,
+      "peak": 0.7,
+      "sources": [
+        {
+          "file": "Intermediate/AudioSources/Impact/Audio/impactPlate_light_002.ogg",
+          "delaySeconds": 0.0,
+          "gain": 1.0,
+          "lengthSeconds": null,
+          "fadeOutSeconds": 0.0,
+          "license": "CC0 (Kenney Impact Sounds 1.0)"
+        },
+        {
+          "file": "Intermediate/AudioSources/Impact/Audio/impactGeneric_light_002.ogg",
+          "delaySeconds": 0.015,
+          "gain": 0.6,
+          "lengthSeconds": null,
+          "fadeOutSeconds": 0.0,
+          "license": "CC0 (Kenney Impact Sounds 1.0)"
+        }
+      ]
+    }
+  ]
+}

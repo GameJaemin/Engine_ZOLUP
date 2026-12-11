@@ -227,6 +227,7 @@ auto LevelScenario::Encode() const -> std::string {
       w.Double(l.next);
       w.Int(l.crackles);
       w.Bool(l.radio);
+      w.Bool(l.unreachable);
       w.EndArray();
     }
     w.EndArray();
@@ -307,9 +308,9 @@ auto LevelScenario::Decode(const std::string &json) -> bool {
             return false;
       }
       for (auto &v : d["lures"].GetArray())
-        if (!v.IsArray() || v.Size() != 5 || !v[0].IsString() ||
+        if (!v.IsArray() || v.Size() < 5 || v.Size() > 6 || !v[0].IsString() ||
             !v[1].IsNumber() || !v[2].IsNumber() || !v[3].IsInt() ||
-            !v[4].IsBool())
+            !v[4].IsBool() || (v.Size() > 5 && !v[5].IsBool()))
           return false;
       LevelScenario t;
       t.authored = authored;
@@ -366,7 +367,8 @@ auto LevelScenario::Decode(const std::string &json) -> bool {
       }
       for (auto &v : d["lures"].GetArray())
         t.lures.push_back({v[0].GetString(), v[1].GetFloat(), v[2].GetFloat(),
-                           v[3].GetInt(), v[4].GetBool()});
+                           v[3].GetInt(), v[4].GetBool(),
+                           v.Size() > 5 && v[5].GetBool()}); // older saves: 5 fields
       t.mini.mode = m[0].GetString();
       t.mini.source = m[1].GetString();
       t.mini.successes = int(m[2].GetDouble());

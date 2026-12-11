@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "generator": "SeonAssetPipeline",
+  "status": "passed",
+  "asset": "Creature",
+  "blenderVersion": "5.3.0",
+  "scriptHashes": {
+    "convert_asset.py": "2e3e40db6d1f9a7c510455ca668bf671befe74ceb23c2a4f144b0a92c75f7aef",
+    "gltf_asset.py": "1f79641889706d3f244a6a478706ec6b272d35c953a5fdc8b78063bab2aa605b"
+  },
+  "profile": {
+    "schemaVersion": 1,
+    "name": "SeonEngine",
+    "maxJoints": 512,
+    "maxInfluences": 4,
+    "animationInterpolation": "LINEAR",
+    "imageFormat": "PNG",
+    "skeletonTolerance": 0.0001
+  },
+  "recipe": {
+    "schemaVersion": 1,
+    "name": "Creature",
+    "source": "D:/D_Download/Creature_Animation1.blend",
+    "output": "Game/Content/Characters/Creature",
+    "sampleRate": 24,
+    "includeSourceAnimations": false,
+    "applyModifiers": [
+      "SUBSURF"
+    ],
+    "clips": [
+      {
+        "name": "Patrol_Walk",
+        "action": "Patrol_Walk"
+      },
+      {
+        "name": "Listen",
+        "action": "Listen"
+      },
+      {
+        "name": "Tentacle_Hi",
+        "action": "Tentacle_Hi"
+      },
+      {
+        "name": "Run",
+        "action": "Run"
+      },
+      {
+        "name": "Tentacle_Out",
+        "action": "Tentacle_Out",
+        "keyedBonesOnly": true
+      },
+      {
+        "name": "Tentacle_Loop",
+        "action": "Tentacle_Loop",
+        "keyedBonesOnly": true
+      },
+      {
+        "name": "Tentacle_In",
+        "action": "Tentacle_In",
+        "keyedBonesOnly": true
+      },
+      {
+        "name": "Smash",
+        "action": "Smash"
+      },
+      {
+        "name": "Scream",
+        "action": "Scream"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "path": "D:\\D_Download\\Creature_Animation1.blend",
+      "sha256": "0d6a5123b5822bbc9c56fa2da8273d5929a892dfc07b6f5c37ec96f1bd6e8d45"
+    }
+  ],
+  "stage": "D:\\ZolUp\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\Creature\\conversion-xfyag268",
+  "output": "D:\\ZolUp\\Engine_ZOLUP\\Game\\Content\\Characters\\Creature",
+  "warnings": [
+    "Creature.001_L: applied SUBSURF (1339 -> 5266 vertices)",
+    "Creature.002_L: removed 2491 small influences and normalized the remaining weights",
+    "Creature.001_L: removed 5 small influences and normalized the remaining weights",
+    "Source FBX animations were explicitly excluded by includeSourceAnimations=false",
+    "FBX cameras/lights are excluded from the mesh conversion",
+    "Tentacle_Out: layer clip keeps 83 keyed bones",
+    "Tentacle_Loop: layer clip keeps 83 keyed bones",
+    "Tentacle_In: layer clip keeps 83 keyed bones",
+    "Creature.001: doubleSided is not represented by the engine material",
+    "Creature.002: doubleSided is not represented by the engine material",
+    "Creature.003: doubleSided is not represented by the engine material"
+  ],
+  "sourceMeshes": [
+    {
+      "name": "Creature.003_L",
+      "kind": "skeletal",
+      "vertices": 6309
+    },
+    {
+      "name": "Creature.002_L",
+      "kind": "skeletal",
+      "vertices": 4115
+    },
+    {
+      "name": "Creature.001_L",
+      "kind": "skeletal",
+      "vertices": 5266
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "classification": "skeletal",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "RetopoFlow_Part0",
+        "kind": "skeletal"
+      },
+      {
+        "index": 1,
+        "name": "Creature.002_L_lower_belly_subdivided_Part0",
+        "kind": "skeletal"
+      },
+      {
+        "index": 2,
+        "name": "RetopoFlow.004_Part0",
+        "kind": "skeletal"
+      }
+    ],
+    "vertices": 18197,
+    "triangles": 30628,
+    "skins": 1,
+    "jointCounts": [
+      161
+    ],
+    "animations": [
+      {
+        "name": "Patrol_Walk",
+        "durationSeconds": 0.6666666865348816,
+        "channels": 483
+      },
+      {
+        "name": "Listen",
+        "durationSeconds": 1.2916666269302368,
+        "channels": 483
+      },
+      {
+        "name": "Tentacle_Hi",
+        "durationSeconds": 2.0,
+        "channels": 483
+      },
+      {
+        "name": "Run",
+        "durationSeconds": 0.5833333134651184,
+        "channels": 483
+      },
+      {
+        "name": "Tentacle_Out",
+        "durationSeconds": 1.0,
+        "channels": 249
+      },
+      {
+        "name": "Tentacle_Loop",
+        "durationSeconds": 2.0,
+        "channels": 249
+      },
+      {
+        "name": "Tentacle_In",
+        "durationSeconds": 0.75,
+        "channels": 249
+      },
+      {
+        "name": "Smash",
+        "durationSeconds": 1.4166666269302368,
+        "channels": 483
+      },
+      {
+        "name": "Scream",
+        "durationSeconds": 2.0,
+        "channels": 483
+      }
+    ],
+    "warnings": [
+      "Creature.001: doubleSided is not represented by the engine material",
+      "Creature.002: doubleSided is not represented by the engine material",
+      "Creature.003: doubleSided is not represented by the engine material"
+    ]
+  },
+  "files": {
+    "AssetDefinition.json": "7b0ce870a21804d16ac51953e5c574d72e3cfd363b7d748ab406043fefc3a9a7",
+    "Creature.bin": "4d949fa55f22be9681a5d99a47632aef76cc6e18276313f876b7539b87e5e02c",
+    "Creature.gltf": "55cbe23193c071b8d078995db37f8828329ab2a3c672e334a76f357cdfa708d3",
+    "Textures/Texture0.png": "55304dc7e2d48c5aca2b8c7bab9c2318a256dee8888f1279fd8627b01e29a825",
+    "Textures/Texture1.png": "2979a78d77d836ea7329cce5feb07cea789696256d25e821c69e7844af317be4",
+    "Textures/Texture10.png": "2d5a20e473023b42f4e6ad56270686ee08aa5057374963032f9ecdbe8b212d71",
+    "Textures/Texture11.png": "c602786d044c275827662883e78bcbe94ebddb026cfa3a195390d0999967c683",
+    "Textures/Texture2.png": "be91ae13ccf731ffeed1f5cfdfb3b537df03271c078640a279ce9f38816f668b",
+    "Textures/Texture3.png": "779b6699555809fa6b24229f96ad7b03e9d0b6c84e1f7b9c4097beecaab5821e",
+    "Textures/Texture4.png": "55304dc7e2d48c5aca2b8c7bab9c2318a256dee8888f1279fd8627b01e29a825",
+    "Textures/Texture5.png": "fb8ea066aa941508b853cd8ee7d2894374f5cde7e9cd81ec6b43f81d97528013",
+    "Textures/Texture6.png": "ed30e4837d2242062a05faf2f9984175bd685524417088cd6a5d8130e526d717",
+    "Textures/Texture7.png": "6d9b18006a26d44b28aa206777e3cd3e0f4728bd7f6f20dd65161a0f8c4e97f9",
+    "Textures/Texture8.png": "55304dc7e2d48c5aca2b8c7bab9c2318a256dee8888f1279fd8627b01e29a825",
+    "Textures/Texture9.png": "aad45ea52d3be05766a4de91f2a5d4269430952331fe5788ece89bcbe2c76721"
+  }
+}

@@ -7,6 +7,7 @@
 #include "GameRig.h"
 #include "GameplaySpace.h"
 #include "LayerNavigation.h"
+#include "PatrolRouteAuthoring.h"
 #include "PoseAnimatorComponent.h"
 #include "StitchVisualComponent.h"
 #include <algorithm>
@@ -40,7 +41,238 @@ bool HasPlacedEffect(GameObject *root) {
   }
   return segments == 18 && fangs == 10;
 }
+// Floor points just either side of a door leaf, along its thin axis. A door's
+// origin may sit at mid-height, so the points take the given floor height.
+std::pair<Vector3, Vector3> DoorSides(const ContentItem &i, float reach, float floor) {
+  const bool thinX = i.halfExtents.x < i.halfExtents.z;
+  const float d = (thinX ? i.halfExtents.x : i.halfExtents.z) + reach;
+  Vector3 a{}, b{};
+  (thinX ? a.x : a.z) = d;
+  (thinX ? b.x : b.z) = -d;
+  const auto m = i.transform.ToMatrix();
+  Vector3 pa = m.TransformPoint(a), pb = m.TransformPoint(b);
+  pa.y = pb.y = floor;
+  return {pa, pb};
+}
+// The monsterBlocked room (Area) holding the point, if any.
+const ContentItem *NoEntryRoomAt(const ContentSceneState &scene, const Vector3 &point) {
+  for (const auto &room : scene.document.items) {
+    if (!room.monsterBlocked || !ContentPlacementEnabled(scene, room))
+      continue;
+    Matrix4x4 inverse;
+    if (!ContentWorldTransform(scene, room).ToMatrix().GetAffineInverse(inverse))
+      continue;
+    const Vector3 q = inverse.TransformPoint(point);
+    if (std::abs(q.x) <= room.halfExtents.x && std::abs(q.y) <= room.halfExtents.y &&
+        std::abs(q.z) <= room.halfExtents.z)
+      return &room;
+  }
+  return nullptr;
+}
 } // namespace
+
+bool BabyDollApplication::InStitchNoEntry(const Vector3 &point) const {
+  return StitchNoEntryRoom(point) != nullptr;
+}
+
+const ContentItem *BabyDollApplication::StitchNoEntryRoom(const Vector3 &point) const {
+  return contentScene ? NoEntryRoomAt(*contentScene, point) : nullptr;
+}
+
+bool BabyDollApplication::StitchDoorBlocked(const ContentGameplayBinding &b) const {
+  if (!b.door)
+    return false;
+  const auto &i = b.item;
+  // v5 5.1.3 / 20:08: a keycard door is a wall until the player first opens it.
+  if (i.monsterCannotOpen || !b.door->MonsterCanBreak())
+    return true;
+  if (levelScenario && i.role == "shutter") {
+    const auto shutter = levelScenario->shutters.find(i.designID);
+    if (shutter != levelScenario->shutters.end() && shutter->second.closed)
+      return true;
+  }
+  // A door with both sides inside a no-entry room (toilet stall) is out of his
+  // reach. The room's entrance has one side outside: he knocks and breaks it
+  // (v5 5.1.3) but still cannot enter.
+  if (b.door->state.broken)
+    return false;
+  const auto [front, back] = DoorSides(
+      i, config.monsterRadius + 12,
+      config.floorHeights[config.FloorAt(i.transform.position.y)]);
+  return InStitchNoEntry(front) && InStitchNoEntry(back);
+}
+
+GameplaySpace BabyDollApplication::StitchNavigation(StitchState state) const {
+  GameplaySpace result = space;
+  if (!contentScene)
+    return result;
+  for (const auto &b : contentScene->gameplay) {
+    if (!b.door || b.obstacle >= result.obstacles.size() || StitchDoorBlocked(b))
+      continue; // blocked: stays as it is (shut = wall)
+    if (state == StitchState::Patrol && b.door->state.locked)
+      continue; // on patrol he leaves a locked door shut
+    // Every other door is opened (patrol) or knocked down (suspicious/chase)
+    // when he reaches it, so his route may run through it.
+    result.obstacles[b.obstacle].enabled = false;
+  }
+  return result;
+}
+
+std::optional<Vector3> BabyDollApplication::StitchEntranceSpot(const ContentGameplayBinding &b) const {
+  if (!b.door || StitchDoorBlocked(b))
+    return std::nullopt;
+  const int floor = config.FloorAt(b.item.transform.position.y);
+  const auto [front, back] = DoorSides(b.item, config.monsterRadius + 12, config.floorHeights[floor]);
+  const bool frontIn = InStitchNoEntry(front);
+  if (frontIn == InStitchNoEntry(back))
+    return std::nullopt; // not an entrance
+  const Vector3 outside = frontIn ? back : front, inside = frontIn ? front : back;
+  Vector3 out = outside - inside;
+  out.y = 0;
+  const float length = out.Length();
+  if (length < .001f)
+    return std::nullopt;
+  out = out / length;
+  const Vector3 side{-out.z, 0, out.x};
+  // Right outside the door first; a prop beside the doorway pushes the spot
+  // further out or along the wall.
+  for (float away : {0.f, 15.f, 30.f, 45.f, 60.f, 80.f, 100.f})
+    for (float along : {0.f, 15.f, -15.f, 30.f, -30.f}) {
+      const Vector3 spot = outside + out * away + side * along;
+      if (!InStitchNoEntry(spot) && space.IsFree(spot, config.monsterRadius, 296))
+        return spot;
+    }
+  return std::nullopt;
+}
+
+Vector3 BabyDollApplication::StitchApproach(const Vector3 &goal) const {
+  const ContentItem *room = contentScene ? NoEntryRoomAt(*contentScene, goal) : nullptr;
+  if (!room)
+    return goal;
+  const int floor = config.FloorAt(goal.y);
+  std::optional<Vector3> best;
+  for (const auto &b : contentScene->gameplay) {
+    if (!b.door || StitchDoorBlocked(b) || config.FloorAt(b.item.transform.position.y) != floor)
+      continue;
+    const auto [front, back] = DoorSides(b.item, config.monsterRadius + 12, config.floorHeights[floor]);
+    const bool frontIn = InStitchNoEntry(front);
+    if (frontIn == InStitchNoEntry(back))
+      continue; // not an entrance
+    const Vector3 inside = frontIn ? front : back;
+    const auto spot = StitchEntranceSpot(b);
+    if (!spot)
+      continue;
+    const Vector3 outside = *spot;
+    // Only an entrance of the room that holds the goal (the two toilets sit
+    // side by side: the other one's door can be nearer).
+    if (NoEntryRoomAt(*contentScene, inside) != room)
+      continue;
+    if (!best || PrototypeMath::Distance(outside, goal) < PrototypeMath::Distance(*best, goal))
+      best = outside;
+  }
+  return best.value_or(goal);
+}
+
+bool BabyDollApplication::ValidateStitchAccess() const {
+  if (!contentScene || !levelScenario)
+    return true;
+  const auto &s = *levelScenario;
+  std::vector<std::string> errors;
+  const auto check = [&](const Vector3 &p, const std::string &what) {
+    if (const auto *room = StitchNoEntryRoom(p))
+      errors.push_back(what + " 지점이 스티치 진입 금지 방(" + room->designID + ") 안에 있다");
+  };
+  for (const auto &object : world->GetGameObjects())
+    if (const auto *route = object->GetComponent<PatrolRouteComponent>();
+        route && !object->IsPendingDestroy()) {
+      const auto points = PatrolRouteAuthoring::Collect(*route).points;
+      for (std::size_t n = 0; n < points.size(); ++n)
+        check(points[n], "순찰 경로 " + route->routeID + "[" + std::to_string(n) + "]");
+    }
+  for (const char *id : {"monster.1", "monster.2"})
+    if (const auto *i = s.Find(id))
+      check(i->transform.position, std::string("스티치 시작 ") + id);
+  // Scripted steps that place or walk Stitch (spawn|point, move|point, the
+  // legacy patrol|p1,p2 list). Alarms call him to their device.
+  for (const auto &[id, item] : s.authored) {
+    if (!item)
+      continue;
+    if ((item->role == "generator" || item->role == "convpanel" || id == "belt.panel") &&
+        item->enabled)
+      check(item->transform.position, "경보 장치 " + id);
+    for (const auto &line : LevelDesign::Split(item->triggerActions, '\n')) {
+      const auto a = LevelDesign::Split(line, '|');
+      if (a.size() < 2)
+        continue;
+      if (a[0] == "spawn" || a[0] == "move") {
+        if (const auto *target = s.Find(a[1]))
+          check(target->transform.position, id + " 단계 " + a[0] + "|" + a[1]);
+      } else if (a[0] == "patrol" && !PatrolRouteAuthoring::Find(*world, a[1])) {
+        for (const auto &point : LevelDesign::Split(a[1], ','))
+          if (const auto *target = s.Find(point))
+            check(target->transform.position, id + " 단계 patrol|" + point);
+      }
+    }
+  }
+  // Each entrance of a no-entry room needs a spot outside it where Stitch can
+  // stand: that is where he listens, waits and knocks.
+  for (const auto &b : contentScene->gameplay) {
+    if (!b.door || StitchDoorBlocked(b))
+      continue;
+    const int floor = config.FloorAt(b.item.transform.position.y);
+    const auto [front, back] = DoorSides(b.item, config.monsterRadius + 12, config.floorHeights[floor]);
+    if (InStitchNoEntry(front) == InStitchNoEntry(back))
+      continue;
+    if (!StitchEntranceSpot(b))
+      errors.push_back("스티치 진입 금지 방 입구 " + b.item.designID +
+                       " 바깥에 스티치가 설 자리가 없다");
+  }
+  for (const auto &error : errors)
+    Log::Write(LogLevel::Error, "LevelScenario", error);
+  return errors.empty();
+}
+
+bool BabyDollApplication::StitchDoorOnPath(const ContentGameplayBinding &b) const {
+  Matrix4x4 inverse;
+  if (!b.item.transform.ToMatrix().GetAffineInverse(inverse))
+    return false;
+  const float grow = config.monsterRadius + 12;
+  const Vector3 h = b.item.halfExtents;
+  // Segment against the door box grown by his radius, in the door's own frame (xz).
+  const auto crosses = [&](Vector3 p, Vector3 q) {
+    p = inverse.TransformPoint(p);
+    q = inverse.TransformPoint(q);
+    float enter = 0, leave = 1;
+    const float from[2]{p.x, p.z}, to[2]{q.x, q.z}, half[2]{h.x + grow, h.z + grow};
+    for (int axis = 0; axis < 2; ++axis) {
+      const float d = to[axis] - from[axis];
+      if (std::abs(d) < 1e-4f) {
+        if (std::abs(from[axis]) > half[axis])
+          return false;
+        continue;
+      }
+      float t0 = (-half[axis] - from[axis]) / d, t1 = (half[axis] - from[axis]) / d;
+      if (t0 > t1)
+        std::swap(t0, t1);
+      enter = (std::max)(enter, t0);
+      leave = (std::min)(leave, t1);
+      if (enter > leave)
+        return false;
+    }
+    return true;
+  };
+  const auto &path = brain->GetPath();
+  Vector3 from = brain->GetPosition();
+  std::size_t n = brain->GetPathIndex(), k = 0;
+  for (; n < path.size() && k < 3; ++n, ++k) {
+    if (crosses(from, path[n]))
+      return true;
+    from = path[n];
+  }
+  // A route that stops short of a goal behind the door (the player in a
+  // no-entry toilet) still has the door between him and where he heads.
+  return n == path.size() && crosses(from, brain->GetDestination());
+}
 
 std::vector<Vector3> ReachableScenarioPatrol(const GameplaySpace &space,
                                              const Vector3 &start,
@@ -106,8 +338,12 @@ bool BabyDollApplication::InitializeScenarioStitches() {
     monsterVisual->GetComponent<TransformComponent>()->SetTransform(fitted);
     bool attached = false;
     auto *visual = GameRig::Ensure<StitchVisualComponent>(*effect, attached);
+    // BuildMonster may swap a placed visual of an older model for the
+    // Characters.json model; only then may the object count change.
+    const bool replacedModel = monsterVisual != model;
+    model = monsterVisual;
     if (!visual->Initialize(boxModel) ||
-        world->GetGameObjects().size() != count)
+        (!replacedModel && world->GetGameObjects().size() != count))
       return false;
     auto &basement = scenarioStitches->actors[1];
     basement = {
@@ -121,6 +357,8 @@ bool BabyDollApplication::InitializeScenarioStitches() {
             second->GetComponent<TransformComponent>()->GetWorldPosition()};
   }
   for (auto &actor : scenarioStitches->actors) {
+    actor.brain->SetGoalFilter(
+        [this](const Vector3 &goal) { return StitchApproach(goal); });
     actor.brain->Reset(actor.start);
     actor.effect->Reset();
     actor.filtered = false;
@@ -195,7 +433,8 @@ void BabyDollApplication::FilterScenarioPatrol() {
     if (b.door) {
       topology ^= std::uint64_t(b.door->state.unlockedOnce) |
                   (std::uint64_t(b.door->state.broken) << 1) |
-                  (std::uint64_t(b.item.enabled) << 2);
+                  (std::uint64_t(b.item.enabled) << 2) |
+                  (std::uint64_t(b.door->state.locked) << 3);
       topology *= 1099511628211ull;
     }
   // Broken furniture and story barriers also change connectivity without a
@@ -208,18 +447,10 @@ void BabyDollApplication::FilterScenarioPatrol() {
   topology ^= std::uint64_t(config.FloorAt(brain->GetPosition().y)) << 32;
   if (!changed && topology == actor.topology)
     return;
-  GameplaySpace patrol = space;
-  for (const auto &b : contentScene->gameplay)
-    if (b.door && b.obstacle < patrol.obstacles.size()) {
-      // Closed ordinary doors can be opened on patrol. Never-opened card doors,
-      // authored no-entry doors and closed story shutters remain barriers.
-      const bool shutter = b.item.role == "shutter" &&
-                           levelScenario->shutters[b.item.designID].closed;
-      const bool card = b.door->kind == DoorKind::Keycard &&
-                        !b.door->state.unlockedOnce && !b.door->state.broken;
-      patrol.obstacles[b.obstacle].enabled =
-          b.item.enabled && (card || shutter || b.item.monsterCannotOpen);
-    }
+  // The same rule his patrol walk uses: a point is kept only if he can
+  // really path to it (closed ordinary doors open on arrival; never-opened
+  // card doors, closed story shutters, locked doors and no-entry rooms do not).
+  const GameplaySpace patrol = StitchNavigation(StitchState::Patrol);
   actor.appliedRoute = ReachableScenarioPatrol(
       patrol, brain->GetPosition(), actor.authoredRoute, config.monsterRadius);
   if (actor.appliedRoute.empty())

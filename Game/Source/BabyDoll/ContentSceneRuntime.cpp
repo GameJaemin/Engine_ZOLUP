@@ -1791,7 +1791,8 @@ bool BabyDollApplication::UseContentGameplay(int hand, int selectedIndex)
 	}
 	else if (selected->item.behavior == ContentBehavior::Key || selected->item.behavior == ContentBehavior::Lure)
 	{
-		if (inventory->Take(selected->item.keyID, hand))
+		if (selected->destroyed || selected->acquired || selected->lureRemaining > 0) { return false; }
+		if (inventory->Get(1) > 0 ? SwapHeldItem(*selected) : inventory->Take(selected->item.keyID, hand))
 		{
 			selected->acquired = true;
 			if(levelScenario)ScenarioEvent("pickup",selected->item.designID);
@@ -1799,11 +1800,12 @@ bool BabyDollApplication::UseContentGameplay(int hand, int selectedIndex)
 		}
 		else
 		{
-			toast = "물건은 하나만 들 수 있다";
+			toast = inventory->Get(1) > 0 ? "아이템을 바꿔 놓을 공간이 없다" : "물건은 하나만 들 수 있다";
 		}
 	}
 	else
 	{
+		if (!selected->door) { return false; }
 		const bool wasLocked = selected->door->state.locked;
 		const bool cardFits = inventory->GetCard() > 0 && inventory->GetCard() == selected->door->keyID;
 		if (selected->door->Use(cardFits ? inventory->GetCard() : inventory->Get(hand)))
@@ -1853,6 +1855,11 @@ void BabyDollApplication::StepContentGameplay(float dt)
 		const auto& item = binding.item;
 		if(!item.enabled)continue;
 		Transform transform = item.transform;
+		// World items must never retain the hand parent after an inactive drop
+		// (table entry/exchange/checkpoint restore), even when acquired is false.
+		if ((item.behavior == ContentBehavior::Key || item.behavior == ContentBehavior::Lure) &&
+			!(binding.acquired && inventory->Holds(item.keyID)))
+			root->SetParent(nullptr);
 		if (binding.destroyed && binding.table<0) { transform.scale = {.00001f, .00001f, .00001f}; }
 		if (dt > 0.0f && (item.behavior == ContentBehavior::GlassTile || item.behavior == ContentBehavior::BreakablePot || item.behavior == ContentBehavior::CymbalToy))
 		{

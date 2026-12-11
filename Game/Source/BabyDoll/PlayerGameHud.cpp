@@ -1,5 +1,5 @@
 #include "PlayerGameHud.h"
-PlayerGameHud::PlayerGameHud() {
+PlayerGameHud::PlayerGameHud() : bodyHeart(root) {
   for (auto &v : errors)
     v = root.AddImage();
   rear = root.AddPanel();

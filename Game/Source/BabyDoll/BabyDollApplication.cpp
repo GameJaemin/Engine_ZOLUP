@@ -5,6 +5,7 @@
 #include "LurePathPreview.h"
 #include "ScenarioStitchActors.h"
 #include "PlayerUi.h"
+#include "HudProjection.h"
 #include <cmath>
 #include "GameRig.h"
 #include "SoundRingAppearanceComponent.h"
@@ -393,8 +394,16 @@ bool LoadBabyDollCharacters(const std::filesystem::path& path, BabyDollCharacter
 			target = row[key].GetFloat();
 			return std::isfinite(target) && target >= low && target <= high;
 		};
+		const auto optionalNumber = [&](const char* key, float& target, float low, float high)
+		{
+			return !row.HasMember(key) || number(key, target, low, high);
+		};
 		return number("height", character.height, 10, 2000) && number("yaw", character.yaw, -360, 360)
-			&& number("groundOffset", character.groundOffset, -500, 500);
+			&& number("groundOffset", character.groundOffset, -500, 500)
+			&& optionalNumber("fidgetMin", character.fidgetMinSeconds, 0, 600) && optionalNumber("fidgetMax", character.fidgetMaxSeconds, 0, 600)
+			&& character.fidgetMinSeconds <= character.fidgetMaxSeconds
+			&& (!row.HasMember("fullBodyTentaclesOpen") || (row["fullBodyTentaclesOpen"].IsBool()
+				&& ((character.fullBodyTentaclesOpen = row["fullBodyTentaclesOpen"].GetBool()), true)));
 	};
 	if (!read("player", candidate.player, false) || !read("stitch", candidate.stitch, true)) { return false; }
 	characters = std::move(candidate);
@@ -622,6 +631,18 @@ bool BabyDollApplication::BuildMonster(std::string_view role)
 		monsterFrontFill->SetIntensity(0.65f);
 	}
 	monsterVisual = GameRig::FindPart(monsterObject, "ScissormanVisual");
+	if (monsterVisual)
+	{
+		// 맵/프리팹에 저장된 외형이 다른 모델(예: 예전 Scissorman)이면 Characters.json의 모델로 바꾼다.
+		const AnimationComponent* placed = monsterVisual->GetComponent<AnimationComponent>();
+		if (!placed || !placed->GetModel() || placed->GetModel()->GetPath() != monsterModel->GetPath())
+		{
+			monsterVisual->SetName("ScissormanVisual (replaced)");
+			(void)monsterVisual->SetParent(nullptr);
+			world->DestroyGameObject(monsterVisual);
+			monsterVisual = nullptr;
+		}
+	}
 	if (!monsterVisual)
 	{
 		monsterVisual = InstantiateModel(*world, monsterModel, {}, { std::string("ScissormanVisual"), Transform{} });
@@ -926,6 +947,8 @@ void BabyDollApplication::ResetRun(bool clearSaved)
 	previousMonsterYaw = brain->GetYaw();
 	monsterAnimationSpeed = 0.0f;
 	monsterLocomoting = false;
+	creatureAnimation.Reset();
+	if (animator) { animator->StopLayer(0.0f); }
 	for (HideTableComponent* table : tables) { table->Restore({table->initialUses,false}); }
 	ResetContentGameplay();
 	occupiedTable = -1;
@@ -1027,6 +1050,8 @@ void BabyDollApplication::RestoreCheckpoint()
 	playerWakeRemaining = playerAnimator && playerCharacter.clips.contains("wake") ? playerAnimator->GetClipDuration(playerCharacter.Clip("wake")) : 0.0f; wakeLockRemaining = playerWakeRemaining;
 	monsterAnimationSpeed = 0.0f;
 	monsterLocomoting = false;
+	creatureAnimation.Reset();
+	if (animator) { animator->StopLayer(0.0f); }
 	ApplyTableVisuals();
 	ApplyProgressVisuals();
 	if (v4) { RestoreV4Checkpoint(); }
@@ -1138,7 +1163,8 @@ void BabyDollApplication::BeginCaught()
 	pending = {};
 	rearView->Clear();
 	toastTime = 0.0f;
-	animator->Play(stitchCharacter.IsCustom() ? stitchCharacter.Clip("catch") : "Scissorman_SimplesAttack", 0.06f, false, false, true);
+	if (StitchCreatureAnimation::Supports(stitchCharacter)) { creatureAnimation.PlayCatch(*animator, stitchCharacter); creatureAnimationTarget = animator; }
+	else animator->Play(stitchCharacter.IsCustom() ? stitchCharacter.Clip("catch") : "Scissorman_SimplesAttack", 0.06f, false, false, true);
 }
 
 bool BabyDollApplication::IsOccupiedTableBeingSmashed() const
@@ -1168,7 +1194,15 @@ void BabyDollApplication::Interact(int selected)
 	}
 	// v5 4.4·4.7: holding an item, T at a table drops it in front and hides at once.
 	// A lure dropped this way does not start.
-	if (levelScenario) { DropScenarioItem(false); }
+	if (levelScenario)
+	{
+		if (inventory->Get(1) > 0 && !DropScenarioItem(false, tables[index]))
+		{
+			toast = "아이템을 내려놓을 공간이 없다";
+			toastTime = 2.0f;
+			return;
+		}
+	}
 	else if (config.v4Rules) { DropV4Item(tables[index]->center + Vector3{0, 0, -230}, false); }
 	occupiedTable = index;
 	hideEntryPosition = player->GetPosition();
@@ -1411,7 +1445,14 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 		{
 			if (!binding.door || config.FloorAt(binding.item.transform.position.y) != monsterFloor
 				|| PrototypeMath::Distance(brain->GetPosition(), binding.item.transform.position) > 185.0f) { continue; }
-			if (levelScenario) { waitV4Door=UseScenarioDoor(binding,deltaTime)||waitV4Door; continue; }
+			if (levelScenario)
+			{
+				// Only the door his route runs through (or the one he is knocking on);
+				// a stall door beside the toilet entrance is not in his way.
+				const bool knocking = !levelScenario->knockID.empty() && binding.item.designID == levelScenario->knockID;
+				if (knocking || brain->GetPath().empty() || StitchDoorOnPath(binding)) { waitV4Door=UseScenarioDoor(binding,deltaTime)||waitV4Door; }
+				continue;
+			}
 			if (config.v4Rules) { waitV4Door = UseV4Door(*binding.door, deltaTime) || waitV4Door; }
 			if (!config.v4Rules && !binding.door->state.targetOpen)
 			{
@@ -1448,9 +1489,9 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 			const float distance = ray.Length();
 			observation.catchOccluded = distance > 1 && space.CameraDistance(brain->GetPosition() + Vector3{0, 60, 0}, ray / distance, distance, 0) < distance - 1;
 		}
-		GameplaySpace navigation = space;
+		GameplaySpace navigation = levelScenario && contentScene ? StitchNavigation(brain->GetState()) : space;
 		if (exitDoor) { navigation.obstacles[doorObstacle].enabled = false; }
-		if (!monsterPatrolling && contentScene)
+		if (!levelScenario && !monsterPatrolling && contentScene)
 		{
 			for (const auto& binding : contentScene->gameplay)
 			{
@@ -1726,6 +1767,23 @@ void BabyDollApplication::Present(float deltaTime)
 		if (monsterAnimationSpeed > 35.0f) { monsterLocomoting = true; }
 		else if (monsterAnimationSpeed < 15.0f) { monsterLocomoting = false; }
 		const StitchAction action = v4 && v4->knocking ? StitchAction::Smashing : brain->GetAction();
+		if (StitchCreatureAnimation::Supports(stitchCharacter))
+		{
+			if (creatureAnimationTarget != animator) { creatureAnimation.Reset(); creatureAnimationTarget = animator; }
+			StitchCreatureAnimation::Input input;
+			input.state = brain->GetState();
+			input.action = action;
+			input.actionTime = brain->GetActionTime();
+			input.locomoting = monsterLocomoting;
+			input.locomotionRate = std::clamp(monsterAnimationSpeed / (input.state == StitchState::Patrol ? config.patrolSpeed : config.chaseSpeed), 0.55f, 1.6f);
+			input.roarTime = config.roarTime;
+			input.deltaTime = paused ? 0.0f : deltaTime;
+			// 대본·문 두드리기가 정한 포효는 연출이므로 촉수가 닫혀 있어도 Scream을 낸다(AI의 정찰 포효는 Listen).
+			input.scripted = (v4 && v4->knocking) || (levelScenario && CurrentStitchControl() != StitchControl::Brain);
+			playbackRate = creatureAnimation.Update(*animator, stitchCharacter, input);
+			stitchAnimationRole = creatureAnimation.GetRole();
+		}
+		else {
 		std::string_view role = !monsterLocomoting ? "idle" : brain->GetState() == StitchState::Patrol ? "walk" : "run";
 		std::string_view clip = role == "idle" ? "Scissorman_Idle" : role == "walk" ? "Scissorman_Walk" : "Scissorman_Run";
 		if (action == StitchAction::Smashing) { role = "smash"; clip = "Scissorman_SimplesAttack"; }
@@ -1746,6 +1804,7 @@ void BabyDollApplication::Present(float deltaTime)
 			animator->Play(clip, 0.22f, loop, locomotion && wasLocomotion, !loop && role != stitchAnimationRole);
 		stitchAnimationRole = role;
 		if (locomotion) { playbackRate = std::clamp(monsterAnimationSpeed / (role == "walk" ? config.patrolSpeed : config.chaseSpeed), 0.55f, 1.6f); }
+		}
 	}
 	animator->Step(paused && !inspect ? 0.0f : deltaTime, playbackRate);
 	const bool voxelMonster=useVoxelStitch&&!inspect&&!stitchCharacter.IsCustom();
@@ -2108,13 +2167,22 @@ void BabyDollApplication::UpdateInteractionPrompt()
 	if (gameplay)
 	{
 		InteractionTarget target = SelectInteraction();
-		// v5 4.8: 사용 반경 안 = 흰색 활성, 표시 반경(interactShowRadius 400) 안 = 회색 비활성.
+		// UI 기획서 v2 14장: 사용 범위(상호작용 박스 = 물체 가장자리 + 150 cm) 안 = 흰 키 + 행동 이름,
+		// 표시 반경(interactShowRadius 400) 안 = 대상 위 흰 점만, 잠김 = 키 없이 회색 사유.
+		// 범위 밖에서 키를 보여 주면 눌러도 안 되는 이유를 알 수 없으므로 키·글자는 쓸 수 있을 때만 띄운다.
 		bool active = target.kind != InteractionKind::None;
 		if (!active) { target = SelectInteractionPreview(); }
 		bool locked = false;
 		state.interact = target.kind != InteractionKind::None;
 		state.interactAction = InteractionActionLabel(target, locked);
+		// 빈 문구 = 플레이어가 쓸 일이 없는 대상(바리케이드, 끝난 장치). 흰 점도 외곽선도 띄우지 않는다.
+		if (state.interact && state.interactAction.empty()) { state.interact = false; active = false; }
+		state.interactPreview = !active;
 		state.interactActive = active && !locked;
+		if (state.interactActive && InteractionNeedsHold(target)) { state.hold = true; state.interactSubAction = "누르고 있기"; }
+		state.boxStyle = levelScenario && levelScenario->Tune("interactPromptBox", 0.0f) > 0.5f;
+		if (state.interact && camera)
+			if (const auto anchor = InteractionAnchor(target)) { state.interactAnchor = BabyDoll::ProjectToHud(*camera, *anchor); }
 		const float deniedAge=gameTime-lockedFeedbackStart;
 		state.shakeOffset=lockedFeedback&&deniedAge>=0&&deniedAge<.15f?4*std::sin(deniedAge*120)*(1-deniedAge/.15f):0;
 		const bool sameTarget = target.kind == promptActiveTarget.kind && target.index == promptActiveTarget.index;
@@ -2129,13 +2197,21 @@ void BabyDollApplication::UpdateInteractionPrompt()
 		const float popT = popTime > 0.0f ? (gameTime - promptPopStart) / popTime : 1.0f;
 		state.interactScale = state.interactActive && popT >= 0.0f && popT < 1.0f ? 1.0f + 0.18f * std::sin(popT * 3.14159265f) : 1.0f;
 		if (levelScenario && levelScenario->cargoRead > 0) state.holdProgress = levelScenario->cargoRead / levelScenario->Tune("cargoReadSeconds", 1);
-		else if (player->GetMode() == PlayerMode::Hidden && pending.interactHeld) { state.interact = true; state.interactAction = "숨기"; state.holdProgress = 1; }
+		else if (player->GetMode() == PlayerMode::Hidden && pending.interactHeld)
+		{
+			// 16장: 숨는 동안 캐릭터 오른쪽 위에 "숨는 중 / 떼면 나옴" + 키 둘레를 도는 점.
+			state.interact = true; state.interactPreview = false; state.interactActive = true;
+			state.interactAction = "숨는 중"; state.interactSubAction = "떼면 나옴";
+			state.hold = state.holding = true; state.holdTime = gameTime;
+			state.interactAnchor = camera ? BabyDoll::ProjectToHud(*camera, player->GetPosition() + Vector3{0.0f, 110.0f, 0.0f}) : std::nullopt;
+		}
 		// 아이템 사용은 대상이 없을 때 같은 키로 일어난다(UseHand). 키가 같으면 대상이 있을 때는 상호작용만 안내한다.
 		state.useItem = inventory->Get(1) != 0 && player->GetMode() == PlayerMode::Moving && !traversal->IsActive() &&
 			(!state.interact || state.useItemKey != state.interactKey);
 		// 안내 UI만으로는 어느 물체에 작동하는지 알 수 없어서, 안내가 가리키는 대상에 같은 상태 색으로 외곽선을 두른다.
-		highlightRoot = FindInteractionRoot(target);
-		highlightStyle = !active ? InteractionHighlightStyle::Preview : locked ? InteractionHighlightStyle::Locked : InteractionHighlightStyle::Active;
+		// 외곽선은 사용 범위 안(활성·잠김)에서만 두른다. 범위 밖은 흰 점만 보여 "아직 닿지 않음"과 구분한다.
+		if (active && state.interact) { highlightRoot = FindInteractionRoot(target); }
+		highlightStyle = locked ? InteractionHighlightStyle::Locked : InteractionHighlightStyle::Active;
 	}
 	interactionPrompt.Update(GetWidgetWorld(), state);
 	// 안내가 숨는 상황(일시정지, 지도, 연출, 잡힘 등)이나 대상이 없으면 외곽선도 끈다.
@@ -2166,6 +2242,39 @@ std::optional<ObjectID> BabyDollApplication::FindInteractionRoot(const Interacti
 		return std::nullopt;
 	default:
 		return std::nullopt;
+	}
+}
+
+std::optional<Vector3> BabyDollApplication::InteractionAnchor(const InteractionTarget& target) const
+{
+	if (!player) { return std::nullopt; }
+	const Vector3 position = player->GetPosition();
+	switch (target.kind)
+	{
+	case InteractionKind::Authored:
+	{
+		if (!contentScene || target.index < 0 || target.index >= static_cast<int>(contentScene->gameplay.size())) { return std::nullopt; }
+		// 배치된 몸체의 가운데. 문처럼 큰 물체도 안내가 물체 위에 붙는다.
+		const ContentItem& item = contentScene->gameplay[target.index].item;
+		return item.transform.ToMatrix().TransformPoint(item.collisionOffset);
+	}
+	case InteractionKind::Table:
+	{
+		if (target.index < 0 || target.index >= static_cast<int>(tables.size()) || !tables[target.index]) { return std::nullopt; }
+		const auto* table = tables[target.index];
+		return (table->authored && table->entrySideOnly ? table->interactionPosition : table->center) + Vector3{0.0f, 60.0f, 0.0f};
+	}
+	case InteractionKind::Traversal:
+	{
+		if (!traversal || target.index < 0 || target.index >= static_cast<int>(traversal->links.size())) { return std::nullopt; }
+		const auto& link = traversal->links[target.index];
+		const Vector3 mouth = PrototypeMath::Distance(position, link.start) < PrototypeMath::Distance(position, link.end) ? link.start : link.end;
+		return mouth + Vector3{0.0f, 60.0f, 0.0f};
+	}
+	case InteractionKind::BrassKey: return layout.keyPosition;
+	case InteractionKind::SilverKey: return silverKeyPosition;
+	case InteractionKind::Gate: return layout.ClosestDoorPoint(position) + Vector3{0.0f, 120.0f, 0.0f};
+	default: return std::nullopt;
 	}
 }
 
@@ -2216,6 +2325,7 @@ void BabyDollApplication::OnShutdown() noexcept
 	playerAnimator = nullptr;
 	playerHandAnchor = nullptr;
 	playerAnimationRole = stitchAnimationRole = {};
+	creatureAnimationTarget = nullptr;
 	traversal=nullptr; inventory=nullptr; objectSounds=nullptr; exitDoor=nullptr; stitchVisual=nullptr; stitchVisualObject=nullptr;
 	doorVisual = keyVisual = secondKeyVisual = escapeVisual = nullptr;
 	caughtLight = nullptr;

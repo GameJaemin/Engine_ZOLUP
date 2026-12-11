@@ -78,6 +78,7 @@ auto ContentAuthoring::Rules() -> const std::vector<Rule> & {
       {"wakeInputLock", "재시작 / Wake_Up 동안 입력 잠금 (1 = 켬)", 1.0f, 0, 1},
       {"hidePushOutDistance", "숨기 / 테이블 파괴 시 굴러 나오는 거리 cm (v5 0.7 m)", 70.0f, .001f, 1000},
       {"interactPopTime", "상호작용 / 활성 시 커졌다 돌아오는 초 (v5 InteractPopTime)", .1f, .001f, 5},
+      {"interactPromptBox", "상호작용 / 안내 모양 0 = A안 입체 키(상자 없음), 1 = B안 사각 상자 (UI v2 14장)", 0.0f, 0, 1},
       {"catchDistance2", "적 지하 / 포획 거리 cm", 130.0f, .001f, 10000},
       {"generatorShutterBreakSeconds", "셔터 / 발전기 소음 파괴 초", 3.2f,
        .001f, 10000},

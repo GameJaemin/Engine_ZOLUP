@@ -41,6 +41,14 @@ LureTuning BabyDollApplication::ResolveLure(const ContentItem& item) const
 
 Vector3 BabyDollApplication::LureDropSpot() const
 {
+	if (contentScene)
+		for (const auto& b : contentScene->gameplay)
+			if (b.acquired && inventory->Holds(b.item.keyID))
+			{
+				const auto preferred = player->GetPosition() + PrototypeMath::Direction(orbit->GetYaw()) * config.playerRadius;
+				if (auto spot = FindItemPlacement(b, preferred)) return *spot - Vector3{0, 20, 0};
+				return player->GetPosition();
+			}
 	// On the floor in front of the player, where they face. A wall or a step
 	// right ahead brings it closer; with no room it goes at the feet.
 	const Vector3 feet = player->GetPosition();

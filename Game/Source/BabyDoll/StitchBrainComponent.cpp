@@ -167,7 +167,8 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 		float targetSpeed = state == StitchState::Patrol ? config.patrolSpeed : config.chaseSpeed;
 		if (state == StitchState::Suspicious && playerDistance > config.suspiciousSlowRadius) { targetSpeed = config.suspiciousSpeed; }
 		GameplaySpace floorSpace = config.v4Rules ? LayerNavigation::AgentFloor(space,config.floorHeights[ownFloor],config.monsterRadius) : space;
-		movement.Step(destination, targetSpeed, deltaTime, config, config.v4Rules ? floorSpace : space);
+		const Vector3 goal = goalFilter ? goalFilter(destination) : destination;
+		movement.Step(goal, targetSpeed, deltaTime, config, config.v4Rules ? floorSpace : space);
 		// A destination behind a closed door or shutter has no route. Without this
 		// the agent stands in front of it forever; give up after a moment and
 		// listen (or move on to the next patrol point) as if it had arrived.
