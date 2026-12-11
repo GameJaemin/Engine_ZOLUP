@@ -93,10 +93,10 @@
 				}, {
 					"type": "CameraComponent",
 					"fields": {
+						"projectionMode": 0,
 						"verticalFovDegrees": 42.554176,
 						"orthographicHeight": 1000.0,
 						"clipDistances": [6.0, 6000.0],
-						"projectionMode": 0,
 						"saturation": 0.72,
 						"postProcessShaderPath": "",
 						"postProcessParameters": []
@@ -475,7 +475,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_022"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "6b8f3dc3-7eb4-e794-d276-378e72bcd9f7",
@@ -485,7 +485,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_023"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "aa51a0b1-c60e-1380-85bd-90ad93c1878d",
@@ -495,7 +495,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_024"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "732ce407-aec3-aa0f-9b58-9d470f984ff6",
@@ -505,7 +505,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_025"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "d20911ab-0400-f58d-8c9b-9a107cbd74f2",
@@ -515,7 +515,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_026"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "e236dbc1-1bc7-4b29-7d7b-1e068e593ac2",
@@ -525,7 +525,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_027"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "2dc775cf-9522-895e-55c6-0b66c97988f2",
@@ -535,7 +535,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_013"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "af577b90-2624-bd40-5e6d-4916b89c0703",
@@ -545,7 +545,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_028"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "053833e1-7a79-7d5d-0ba4-c32d8bc0d0b0",
@@ -555,7 +555,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_029"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "2bd76bdd-813b-8e89-1620-04d3b0616163",
@@ -565,7 +565,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_030"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "34970b5e-0cad-2c0a-bf5f-3218c13c88ca",
@@ -575,7 +575,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_031"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "ae6eb14b-196b-a92a-ce81-d876fd0e27b7",
@@ -585,7 +585,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_032"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "24059607-84d6-09bf-784c-078cdd2b37b0",
@@ -595,7 +595,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_033"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "8e832569-ade0-a966-c6e4-39d8ca9e4051",
@@ -605,7 +605,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_034"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "3b5d9eee-45d6-c446-0b92-46b26e6dbb46",
@@ -615,7 +615,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_035"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "bbe87e91-3c21-c02c-2fe8-22f9f6af0297",
@@ -625,7 +625,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_036"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "ca18c029-5a3b-c670-84ca-1537ab344d5a",
@@ -635,7 +635,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_037"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "aa0d35ff-4b06-6180-a969-da39f839178b",
@@ -645,7 +645,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_038"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "b26b541a-262f-e85e-5896-3ad36270bc1a",
@@ -655,7 +655,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_039"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "fb418b21-7f5c-b65b-1904-ccb1bfa32a3f",
@@ -665,7 +665,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_040"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "177fb080-7778-05e2-1d20-a7565b16bbad",
@@ -675,7 +675,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_041"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "a91e5d96-9811-bf2a-a167-048367b2da89",
@@ -685,7 +685,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_042"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "d99c18aa-91b9-443a-c1b1-f4ad4b5b6ed2",
@@ -695,7 +695,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_043"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "63b5c754-f010-d64c-99bb-86bc851d5ebd",
@@ -705,7 +705,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_044"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "beccee07-f018-c76a-75b7-a939caabc322",
@@ -715,7 +715,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_045"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "2860ebf6-bd88-5005-a9dc-de101b726c4c",
@@ -725,7 +725,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_046"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "7e28d48c-4c64-6153-e36f-4bae82ceb935",
@@ -735,7 +735,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_047"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "4acb9d60-57f6-e231-2ecc-07cba615d282",
@@ -745,7 +745,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_048"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "eec517ee-6fbb-5c48-ff5a-aaa73cce3f4e",
@@ -755,7 +755,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_049"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "1c76c935-1309-9a4b-5a36-e43740e43523",
@@ -765,7 +765,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_050"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "b6b19645-481d-131f-5cae-8e2b2ac43982",
@@ -775,7 +775,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_051"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "9ff130be-f088-d212-c17c-888e1f934599",
@@ -785,7 +785,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_052"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "f11a0d86-b3fb-a16b-30d5-f9d9bf59fea1",
@@ -795,7 +795,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_053"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "e395c400-41b0-09ab-9b33-517eb0e7d0cc",
@@ -805,7 +805,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_054"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "e59d39f2-4142-c60d-f077-d874fef62305",
@@ -815,7 +815,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_055"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "fde8eb7e-655d-3901-d03c-40ddcc16e4e6",
@@ -825,7 +825,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_056"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -982,7 +982,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_057"
 						},
-						"material": null
+						"materials": []
 					}
 				}],
 			"addedObjects": [{
@@ -1810,7 +1810,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_058"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "be88aad5-6dc0-1f77-bc87-e22fd80eeaba",
@@ -1820,7 +1820,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_059"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "788eb1d8-3761-2a34-fe4c-ca20728fb8fc",
@@ -1830,7 +1830,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_060"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "ecf83a31-2887-6689-4494-6bc0f167578c",
@@ -1840,7 +1840,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_061"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "0152a444-3e43-767d-1455-3fa854110d95",
@@ -1850,7 +1850,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_062"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "9387d5c1-3162-2ca8-4207-27c9a721b592",
@@ -1860,7 +1860,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_063"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "ba7a5035-cea0-3ae3-b756-42aad702929e",
@@ -1870,7 +1870,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_064"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "5b24644d-3862-abcd-e2f8-dd4e759f377a",
@@ -1880,7 +1880,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_065"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "49072b12-bd5f-3aed-ff93-322681fd8410",
@@ -1890,7 +1890,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_066"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "99f1eba8-2c2c-39a9-e2bd-bda25d04b1ca",
@@ -1900,7 +1900,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_067"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "4470b246-bc16-8b80-a547-6127bcee35fa",
@@ -1910,7 +1910,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_068"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "a91d8940-1838-ce43-847b-4879471aa603",
@@ -1920,7 +1920,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_069"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "d3fa1175-d32f-4bb1-6595-e699fcad7b99",
@@ -1930,7 +1930,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_070"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "4ef95c79-bea3-d0fd-d563-8440c20af131",
@@ -1940,7 +1940,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_071"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "2186a027-5743-96d2-3681-79bb3685a64c",
@@ -1950,7 +1950,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_072"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "3a0be681-89a3-895c-957c-b3b1bbe5bf91",
@@ -1960,7 +1960,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_073"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "1e6a1467-e29c-b108-90f1-6daacb1b68c0",
@@ -1970,7 +1970,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_074"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "fda1ba9c-1150-010a-8c4e-f08a3e19a2d4",
@@ -1980,7 +1980,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_075"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "06113af1-f55d-8987-c0a6-dac75389bf51",
@@ -1990,7 +1990,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_076"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "fde9d4af-bf56-9f0a-f34f-c7f8045bd54a",
@@ -2000,7 +2000,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_077"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "aa3c1583-66a8-5434-6d1b-c7f5a9b3ae49",
@@ -2010,7 +2010,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_077"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "c6ccfd72-a80e-243c-6e93-b670e265e0d8",
@@ -2020,7 +2020,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_077"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "6804797f-2315-00a5-5c5d-ec888b07039f",
@@ -2030,7 +2030,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_077"
 						},
-						"material": null
+						"materials": []
 					}
 				}],
 			"addedObjects": [{
@@ -2262,7 +2262,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_078"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "976e9d5f-702a-22af-250d-44f8f9209e78",
@@ -2272,7 +2272,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_079"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "6c49c05c-2299-91aa-1b65-037e7f4c0467",
@@ -2282,7 +2282,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_080"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "2a628033-f67b-4396-9079-0ecfe62767d6",
@@ -2292,7 +2292,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_081"
 						},
-						"material": null
+						"materials": []
 					}
 				}],
 			"addedObjects": [{
@@ -2845,7 +2845,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ObjectParts_Merged_20261210/LV01_ObjectParts_Merged.gltf|Panel_12"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "266f8440-6d3a-e30a-d641-2e4d1c51d92d",
@@ -2855,7 +2855,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_082"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "40c59255-4922-d71a-810a-79fa167913a6",
@@ -2865,7 +2865,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_083"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "0fe48ff7-a2c9-72a3-b938-c0f5b4f4cebb",
@@ -2875,7 +2875,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_084"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "be59f168-d0c5-0e2c-0aaa-99b66b2b413d",
@@ -2885,7 +2885,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_085"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "7b8f22c9-10be-858d-8f27-1e21d7bd8f41",
@@ -2895,7 +2895,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_086"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "c84c348c-b55a-88f3-979b-aaa6380fa3df",
@@ -2905,7 +2905,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_087"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "c53fa01d-dc5f-4234-fc59-6fa24cea72cd",
@@ -2915,7 +2915,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_088"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "a122fa6d-dc86-daf8-08b7-c40160e11ed3",
@@ -2925,7 +2925,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_089"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "e68438d2-61a5-1023-485c-64a0dcca14a2",
@@ -2935,7 +2935,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_090"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "6fa40116-d1dc-053c-485c-c059159cb803",
@@ -2945,7 +2945,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_091"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "b682d5b3-a950-4ed8-bb16-93d3f388d487",
@@ -2955,7 +2955,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_092"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "82676195-c209-ec92-88a8-c10bb5f45041",
@@ -2965,7 +2965,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_093"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "4937730e-d133-7192-9b16-6a42d383c912",
@@ -2975,7 +2975,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_094"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "f0563536-8294-b169-aa73-1172f080e97d",
@@ -2985,7 +2985,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_095"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "ae8da663-bbd7-6d7f-ffc8-547ffb0bde94",
@@ -2995,7 +2995,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ObjectParts_Merged_20261210/LV01_ObjectParts_Merged.gltf|Panel_07"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "ea0eb9f5-d3e7-aa94-be15-5c44b5fcf6d4",
@@ -3005,7 +3005,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ObjectParts_Merged_20261210/LV01_ObjectParts_Merged.gltf|Panel_02"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "22847318-42ff-37e4-e764-62eab600abb6",
@@ -3015,7 +3015,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ObjectParts_Merged_20261210/LV01_ObjectParts_Merged.gltf|Panel_08"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "18647221-eae4-6872-dd25-c38b5bac7041",
@@ -3025,7 +3025,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ObjectParts_Merged_20261210/LV01_ObjectParts_Merged.gltf|Panel_03"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "1fe1a3bf-7324-6987-4145-6699099682a7",
@@ -3035,7 +3035,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_096"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "a11725f6-43f7-d5ed-77a2-fb8a9e4c72c7",
@@ -3045,7 +3045,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ObjectParts_Merged_20261210/LV01_ObjectParts_Merged.gltf|Panel_09"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "e70a9a26-0ac2-355e-1407-2a6aa53da686",
@@ -3055,7 +3055,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ObjectParts_Merged_20261210/LV01_ObjectParts_Merged.gltf|Panel_04"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "271e3aab-1213-04f1-2f3e-ca25c4b98ca5",
@@ -3065,7 +3065,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ObjectParts_Merged_20261210/LV01_ObjectParts_Merged.gltf|Panel_10"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "fac34448-1232-ef01-07b1-2ecf3ad667c6",
@@ -3075,7 +3075,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ObjectParts_Merged_20261210/LV01_ObjectParts_Merged.gltf|Panel_11"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "7976edca-ac89-2d95-7e4c-432a57f5dde7",
@@ -3085,7 +3085,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ObjectParts_Merged_20261210/LV01_ObjectParts_Merged.gltf|Panel_05"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "6b85f92a-c730-307a-c07d-33d5ae6b4eb6",
@@ -3095,7 +3095,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ObjectParts_Merged_20261210/LV01_ObjectParts_Merged.gltf|Panel_06"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "446a67a2-a5fe-4677-39b8-480439ed00b6",
@@ -3105,7 +3105,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_097"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "f238758f-6bcd-7103-f3f2-b0a0ecfbe0d9",
@@ -3115,7 +3115,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_098"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "839ac33c-f9ed-b0b9-a321-aec5c749cdeb",
@@ -3125,7 +3125,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_099"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "e51bf676-855f-b6f2-7fda-94a0d22ff6ec",
@@ -3135,7 +3135,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ObjectParts_Merged_20261210/LV01_ObjectParts_Merged.gltf|Bench_00"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "d4f74204-4163-1b5e-74c7-47821d6987df",
@@ -3145,7 +3145,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ObjectParts_Merged_20261210/LV01_ObjectParts_Merged.gltf|Chair_01"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "5c8d03a8-a47d-f3b7-fa4c-890b1dd259ce",
@@ -3155,7 +3155,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ObjectParts_Merged_20261210/LV01_ObjectParts_Merged.gltf|Bench_00"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "45ffd306-be3b-83f2-c663-a9fcdd79efd4",
@@ -3165,7 +3165,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ObjectParts_Merged_20261210/LV01_ObjectParts_Merged.gltf|Chair_01"
 						},
-						"material": null
+						"materials": []
 					}
 				}],
 			"addedObjects": [{
@@ -4167,10 +4167,10 @@
 				}, {
 					"type": "CameraComponent",
 					"fields": {
+						"projectionMode": 0,
 						"verticalFovDegrees": 100.0,
 						"orthographicHeight": 1000.0,
 						"clipDistances": [5.0, 10500.0],
-						"projectionMode": 0,
 						"saturation": 0.79,
 						"postProcessShaderPath": "",
 						"postProcessParameters": []
@@ -4189,10 +4189,10 @@
 				}, {
 					"type": "CameraComponent",
 					"fields": {
+						"projectionMode": 0,
 						"verticalFovDegrees": 49.876854,
 						"orthographicHeight": 1000.0,
 						"clipDistances": [5.0, 10500.0],
-						"projectionMode": 0,
 						"saturation": 0.79,
 						"postProcessShaderPath": "",
 						"postProcessParameters": []
@@ -4215,7 +4215,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_000"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -4234,7 +4234,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_001"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -4254,7 +4254,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_003"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -4273,7 +4273,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_004"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -4722,7 +4722,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_100"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "3be4674b-2277-7421-7f56-794da85a5d9c",
@@ -4732,7 +4732,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_101"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "3a3c359a-294c-0de5-866d-4ea3a776f505",
@@ -4742,7 +4742,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_102"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "df549809-0b0f-a892-2278-02090fb61bb3",
@@ -4752,7 +4752,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_103"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "145a0a3d-507e-4191-16dc-938aab0fa569",
@@ -4762,7 +4762,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_104"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "d6f865b4-fe5f-9cf5-bf08-f4e613e329f8",
@@ -4772,7 +4772,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_105"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "d21ac546-c93f-28d8-772c-fdb7c581e650",
@@ -4782,7 +4782,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_106"
 						},
-						"material": null
+						"materials": []
 					}
 				}],
 			"addedObjects": [{
@@ -5122,7 +5122,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_107"
 						},
-						"material": null
+						"materials": []
 					}
 				}, {
 					"target": "49a33569-d31b-a4b0-a038-6ed84440d2fa",
@@ -5132,7 +5132,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_108"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5201,7 +5201,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 2 Joined.001 Engine_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5220,7 +5220,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 2 Joined.001 Engine_Part1"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5239,7 +5239,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 1 Joined.001 Engine_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5258,7 +5258,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 1 Joined.001 Engine_Part1"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5277,7 +5277,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 2 Joined.001 Engine_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5296,7 +5296,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 2 Joined.001 Engine_Part1"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5315,7 +5315,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 1 Joined.001 Engine_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5334,7 +5334,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 1 Joined.001 Engine_Part1"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5371,7 +5371,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 2 Joined.002 Engine_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5390,7 +5390,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 2 Joined.002 Engine_Part1"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5409,7 +5409,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 1 Joined.002 Engine_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5428,7 +5428,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 1 Joined.002 Engine_Part1"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5447,7 +5447,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 2 Joined.002 Engine_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5466,7 +5466,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 2 Joined.002 Engine_Part1"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5485,7 +5485,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 1 Joined.002 Engine_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5504,7 +5504,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 1 Joined.002 Engine_Part1"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5541,7 +5541,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 2 Joined.002 Engine_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5560,7 +5560,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 2 Joined.002 Engine_Part1"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5579,7 +5579,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 1 Joined.003 Engine_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5598,7 +5598,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 1 Joined.003 Engine_Part1"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5617,7 +5617,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 2 Joined.002 Engine_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5636,7 +5636,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 2 Joined.002 Engine_Part1"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5655,7 +5655,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 1 Joined.003 Engine_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5674,7 +5674,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 1 Joined.003 Engine_Part1"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5711,7 +5711,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 2 Joined.003 Engine_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5730,7 +5730,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 2 Joined.003 Engine_Part1"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5749,7 +5749,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 1 Joined.004 Engine_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5768,7 +5768,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 1 Joined.004 Engine_Part1"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5787,7 +5787,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 2 Joined.003 Engine_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5806,7 +5806,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 2 Joined.003 Engine_Part1"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5825,7 +5825,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 1 Joined.004 Engine_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5844,7 +5844,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|Doll_low %7C Relaxed exhibit pose 1 Joined.004 Engine_Part1"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5905,7 +5905,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Curtain.gltf|Curtain strips %7C L08.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5924,7 +5924,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Staff east outer wall %7C walnut rail %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5943,7 +5943,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C thin brass trim %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5962,7 +5962,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -5981,7 +5981,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_109"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6000,7 +6000,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_110"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6019,7 +6019,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Curtain.gltf|Curtain strips %7C L01.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6038,7 +6038,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|K16_Wall_Sconce_Brass_Mesh.001 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6057,7 +6057,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator shaft above ceiling %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6076,7 +6076,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Guest / shop acoustic partition %7C walnut rail %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6096,7 +6096,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared wall lamp body %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6115,7 +6115,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/06_Special_Exhibition.gltf|Torus.013 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6134,7 +6134,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Card locked corridor wall %7C jamb B %7C walnut rail %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6154,7 +6154,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_111"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6173,7 +6173,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery east %7C panel field.002 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6192,7 +6192,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_112"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6211,7 +6211,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_113"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6230,7 +6230,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|Cube.073_Part0.001 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6249,7 +6249,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cube.075_Part0.001 %7C bottom pivot.002_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6269,7 +6269,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared wall lamp body %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6288,7 +6288,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|Cube.074_Part0.001 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6307,7 +6307,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Cube.007 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6326,7 +6326,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|Cube.076_Part0.001 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6345,7 +6345,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C thin brass trim.008 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6364,7 +6364,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|Cube.068_Part0 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6383,7 +6383,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Curtain.gltf|Curtain strips %7C L06.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6402,7 +6402,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|Cube.066_Part0 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6421,7 +6421,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Staff Lounge door wall %7C jamb A %7C green dado %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6440,7 +6440,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6459,7 +6459,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Gift Shop and corridor division %7C green dado %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6478,7 +6478,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator brass mullion 0 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6498,7 +6498,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared wall lamp body %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6517,7 +6517,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C panel field.004 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6536,7 +6536,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_114"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6555,7 +6555,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|North continuous outer wall %7C walnut rail %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6574,7 +6574,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C thin brass trim.011 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6593,7 +6593,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Curtain.gltf|Curtain strips %7C L03.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6612,7 +6612,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Curtain.gltf|Curtain strips %7C L08.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6631,7 +6631,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_115"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6650,7 +6650,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C panel field %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6669,7 +6669,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Curtain.gltf|Curtain strips %7C L07.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6688,7 +6688,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C panel field.005 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6707,7 +6707,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_116"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6726,7 +6726,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Curtain.gltf|Curtain strips %7C L08.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6746,7 +6746,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared wall lamp body %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6765,7 +6765,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Torus.012 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6784,7 +6784,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6803,7 +6803,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_117"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6822,7 +6822,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|K16_Wall_Sconce_Brass_Mesh.002 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6841,7 +6841,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Basement stair door wall %7C jamb B %7C walnut rail %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6860,7 +6860,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6879,7 +6879,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C thin brass trim.012 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6898,7 +6898,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery east %7C panel field.003 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6917,7 +6917,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery east %7C thin brass trim.002 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6936,7 +6936,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/06_Special_Exhibition.gltf|SM_Doll_01.002_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6955,7 +6955,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery east %7C thin brass trim.006 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6975,7 +6975,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared wall lamp body %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -6994,7 +6994,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Staff Lounge door wall %7C jamb A %7C walnut rail %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7013,7 +7013,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery east %7C thin brass trim %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7032,7 +7032,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery east %7C thin brass trim.005 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7051,7 +7051,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C thin brass trim.004 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7070,7 +7070,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Curtain.gltf|Curtain strips %7C L04.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7089,7 +7089,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Cabinet header trim.001 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7108,7 +7108,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cube.077_Part0.001 %7C bottom pivot.002_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7127,7 +7127,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_118"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7146,7 +7146,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Staff north return %7C green dado %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7165,7 +7165,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery east %7C thin brass trim.004 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7184,7 +7184,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Torus.007 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7203,7 +7203,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Guest and Staff pass-through %7C jamb B %7C green dado %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7222,7 +7222,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery east %7C thin brass trim.009 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7241,7 +7241,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7260,7 +7260,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Curtain.gltf|Curtain strips %7C L04.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7279,7 +7279,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C thin brass trim.009 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7298,7 +7298,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7317,7 +7317,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery east %7C thin brass trim.003 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7336,7 +7336,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|K16_Wall_Sconce_Brass_Mesh.001 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7355,7 +7355,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|Cube.081_Part0 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7374,7 +7374,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cube.079_Part0.001 %7C bottom pivot.002_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7393,7 +7393,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Card locked corridor wall %7C jamb A %7C green dado %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7412,7 +7412,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cube.067_Part0 %7C bottom pivot.002_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7431,7 +7431,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C panel field.003 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7451,7 +7451,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared wall lamp body %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7470,7 +7470,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Curtain.gltf|Curtain strips %7C L01.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7489,7 +7489,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_119"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7508,7 +7508,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator brass mullion 0 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7527,7 +7527,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Curtain.gltf|Curtain strips %7C L05.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7546,7 +7546,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|SM_LockerDoor.001_Part0 %7C bottom pivot.002_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7565,7 +7565,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cube.076_Part0.001 %7C bottom pivot.002_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7584,7 +7584,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery east %7C thin brass trim.007 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7603,7 +7603,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Torus.007 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7622,7 +7622,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator brass mullion 0 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7641,7 +7641,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cube.080_Part0 %7C bottom pivot.002_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7660,7 +7660,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|Cube.078_Part0.001 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7679,7 +7679,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_120"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7698,7 +7698,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Guest and Staff pass-through %7C jamb A %7C green dado %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7717,7 +7717,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C thin brass trim.001 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7736,7 +7736,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|Cube.056_Part0 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7755,7 +7755,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Staff Lounge door wall %7C jamb B %7C green dado %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7774,7 +7774,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Pass-through cabinet cap.001 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7793,7 +7793,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Card locked corridor wall %7C jamb A %7C walnut rail %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7812,7 +7812,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Pass-through cabinet West.001 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7831,7 +7831,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Guest east return %7C walnut rail %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7850,7 +7850,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Cube.003 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7869,7 +7869,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7888,7 +7888,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Cube.004 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7907,7 +7907,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C low plinth %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7926,7 +7926,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Torus.007 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7945,7 +7945,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Curtain.gltf|Curtain strips %7C L08.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7964,7 +7964,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cube.058_Part0 %7C bottom pivot.002_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -7983,7 +7983,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_121"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8002,7 +8002,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Plan_Structure_20261210_ObjectParts/LV01_Plan_Structure.gltf|LV01_Plan_WalnutRail_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8021,7 +8021,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cube.074_Part0.001 %7C bottom pivot.002_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8040,7 +8040,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery east %7C thin brass trim.008 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8059,7 +8059,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8078,7 +8078,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C thin brass trim.006 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8098,7 +8098,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/02_Threshold.gltf|Aged bronze curtain rail_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8117,7 +8117,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8136,7 +8136,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C thin brass trim.007 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8155,7 +8155,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery east %7C thin brass trim.001 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8174,7 +8174,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_122"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8193,7 +8193,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator brass mullion 0 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8212,7 +8212,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C thin brass trim.010 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8232,7 +8232,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared wall lamp body %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8251,7 +8251,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8270,7 +8270,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/06_Special_Exhibition.gltf|Torus.015 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8289,7 +8289,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8308,7 +8308,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/06_Special_Exhibition.gltf|Torus.014 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8328,7 +8328,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared wall lamp body %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8347,7 +8347,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C panel field.006 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8366,7 +8366,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Staff south outer wall %7C green dado %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8385,7 +8385,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|K16_Wall_Sconce_Brass_Mesh.002 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8404,7 +8404,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|Cube.077_Part0.001 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8423,7 +8423,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator brass mullion 0 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8442,7 +8442,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Curtain.gltf|Curtain strips %7C L02.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8461,7 +8461,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C dado cap %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8480,7 +8480,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_123"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8499,7 +8499,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Guest / shop acoustic partition %7C green dado %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8518,7 +8518,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Basement stair door wall %7C jamb A %7C green dado %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8538,7 +8538,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared wall lamp body %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8557,7 +8557,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery east %7C dado cap %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8576,7 +8576,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|SM_LockerDoor.002_Part0 %7C bottom pivot.002_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8596,7 +8596,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared wall lamp body %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8615,7 +8615,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_124"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8635,7 +8635,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared wall lamp body %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8654,7 +8654,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Staff north return %7C walnut rail %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8673,7 +8673,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Curtain.gltf|Curtain strips %7C L08.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8692,7 +8692,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Curtain.gltf|Curtain strips %7C L06.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8711,7 +8711,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cube.078_Part0.001 %7C bottom pivot.002_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8730,7 +8730,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|BD decal Gift_Sign %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8749,7 +8749,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|Cube.079_Part0.001 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8768,7 +8768,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|Cube.075_Part0.001 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8788,7 +8788,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared wall lamp body %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8807,7 +8807,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C thin brass trim.003 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8826,7 +8826,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Guest east return %7C green dado %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8845,7 +8845,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8864,7 +8864,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Cabinet open door.002_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8883,7 +8883,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/06_Special_Exhibition.gltf|SM_Horse.003_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8902,7 +8902,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Staff east outer wall %7C green dado %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8921,7 +8921,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_125"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8940,7 +8940,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Guest and Staff pass-through %7C jamb B %7C walnut rail %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8959,7 +8959,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Curtain.gltf|Curtain strips %7C L03.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8978,7 +8978,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Staff Lounge door wall %7C jamb B %7C walnut rail %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -8997,7 +8997,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cube.068_Part0 %7C bottom pivot.002_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9016,7 +9016,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Guest and Staff pass-through %7C jamb A %7C walnut rail %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9035,7 +9035,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|North continuous outer wall %7C green dado %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9054,7 +9054,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|Cube.065_Part0.001 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9073,7 +9073,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cube.071_Part0 %7C bottom pivot.002_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9092,7 +9092,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|Cube.080_Part0 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9111,7 +9111,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|Cube.070_Part0 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9130,7 +9130,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|SM_LockerDoor.002_Part0 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9149,7 +9149,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_126"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9168,7 +9168,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cube.065_Part0.001 %7C bottom pivot.002_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9187,7 +9187,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C thin brass trim.002 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9207,7 +9207,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared wall lamp body %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9226,7 +9226,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator brass mullion 0 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9246,7 +9246,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared wall lamp body %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9265,7 +9265,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_127"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9284,7 +9284,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cube.081_Part0 %7C bottom pivot.002_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9303,7 +9303,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Torus.007 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9322,7 +9322,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C panel field.001 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9341,7 +9341,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|BD decal Guest_Poster.001 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9360,7 +9360,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|Cube.067_Part0 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9379,7 +9379,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_128"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9398,7 +9398,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|BD decal Staff_Board %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9417,7 +9417,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cube.056_Part0 %7C bottom pivot.002_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9436,7 +9436,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/06_Special_Exhibition.gltf|SM_Duck_Toy.003_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9455,7 +9455,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_129"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9474,7 +9474,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|Cube.071_Part0 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9493,7 +9493,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9512,7 +9512,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_130"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9531,7 +9531,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Basement stair door wall %7C jamb A %7C walnut rail %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9550,7 +9550,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery east %7C panel field %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9569,7 +9569,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9588,7 +9588,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Curtain.gltf|Curtain strips %7C L08.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9607,7 +9607,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|Cube.058_Part0 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9626,7 +9626,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery east %7C panel field.001 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9645,7 +9645,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|SM_LockerDoor.001_Part0 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9664,7 +9664,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Card locked corridor wall %7C jamb B %7C green dado %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9684,7 +9684,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared wall lamp body %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9703,7 +9703,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Gift Shop and corridor division %7C walnut rail %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9722,7 +9722,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Staff south outer wall %7C walnut rail %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9741,7 +9741,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Basement stair door wall %7C jamb B %7C green dado %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9760,7 +9760,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C panel field.002 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9779,7 +9779,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery east %7C low plinth %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9798,7 +9798,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cube.070_Part0 %7C bottom pivot.002_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9817,7 +9817,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9836,7 +9836,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C thin brass trim.005 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9855,7 +9855,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Curtain.gltf|Curtain strips %7C L07.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9874,7 +9874,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9893,7 +9893,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Curtain.gltf|Curtain strips %7C L05.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9913,7 +9913,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared wall lamp body %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9932,7 +9932,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Plan_Structure_20261210_ObjectParts/LV01_Plan_Structure.gltf|LV01_Plan_GreenDado_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9951,7 +9951,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery east %7C panel field.004 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9970,7 +9970,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cube.066_Part0 %7C bottom pivot.002_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -9989,7 +9989,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cube.069_Part0.001 %7C bottom pivot.002_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10008,7 +10008,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cube.073_Part0.001 %7C bottom pivot.002_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10027,7 +10027,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator cable -1 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10046,7 +10046,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_131"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10065,7 +10065,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator cable -1 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10085,7 +10085,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator glass tube %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10104,7 +10104,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10123,7 +10123,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Final_Bears_20261208/02_Curtain.gltf|Curtain strips %7C L02.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10142,7 +10142,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C thin brass trim.013 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10161,7 +10161,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Cube.006 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10181,7 +10181,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared wall lamp body %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10200,7 +10200,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Torus.007 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10219,7 +10219,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|Cube.069_Part0.001 %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10262,7 +10262,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_002"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10281,7 +10281,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_005"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10301,7 +10301,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_006"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10320,7 +10320,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_007"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10340,7 +10340,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_008"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10359,7 +10359,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_009"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10379,7 +10379,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_010"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10398,7 +10398,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_011"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10417,7 +10417,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_CardReader_Large/SM_CardReader_Large.gltf|CardReader_Large_LED_Red_Mesh"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10436,7 +10436,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_CardReader_Large/SM_CardReader_Large.gltf|CardReader_Large_LED_Green_Mesh"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10466,7 +10466,7 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|CardReader_Compact_LED_Red_Mesh %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
 					}
 				}]
 		}, {
@@ -10485,7 +10485,26 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|CardReader_Compact_LED_Green_Mesh %7C bottom pivot.001_Part0"
 						},
-						"material": null
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "08fd23fa-b0ed-499d-b3c7-d30e1b01dc83",
+			"name": "Exhibition wall | Main Hall partition | Gap fill",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1572.323, -86.0, 3785.475],
+						"rotationQuaternion": [0.0, 0.70710677, 0.0, 0.70710677],
+						"scale": [0.73, 1.0, 0.8]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_095"
+						},
+						"materials": []
 					}
 				}]
 		}]
