@@ -3,18 +3,38 @@
 #include "GameApplication.h"
 #include "BabyDoll/LevelEditorApplication.h"
 #include "BabyDoll/GameStartApplication.h"
+#include "BabyDoll/PrototypeMapComponent.h"
+
+namespace
+{
+// Online options the map runner reads when its Play starts (PrototypeMap::onlineLaunch).
+// Set for one run and cleared on every exit, exceptions included.
+struct OnlineLaunchScope
+{
+	explicit OnlineLaunchScope(const BabyDollOnlineLaunch& launch)
+	{
+		if (launch.host || launch.join) { PrototypeMap::onlineLaunch = launch; }
+	}
+	~OnlineLaunchScope() { PrototypeMap::onlineLaunch.reset(); }
+
+	OnlineLaunchScope(const OnlineLaunchScope&) = delete;
+	OnlineLaunchScope& operator=(const OnlineLaunchScope&) = delete;
+};
+}
 
 namespace GameLaunch
 {
 int RunGameStart(Engine& engine, const BabyDollOnlineLaunch& launch)
 {
-	GameStartApplication app(launch);
+	OnlineLaunchScope online(launch);
+	GameStartApplication app;
 	try { return engine.Run(app); }
 	catch (...) { app.OnShutdown(); throw; }
 }
 int RunEditor(Engine& engine, const BabyDollOnlineLaunch& launch)
 {
-	LevelEditorApplication app(launch);
+	OnlineLaunchScope online(launch);
+	LevelEditorApplication app;
 	return engine.Run(app);
 }
 int RunThirdPerson(Engine& engine)

@@ -1,7 +1,6 @@
 #pragma once
 #include "EditorApplication.h"
 #include "InteractionVolumeVisualizer.h"
-#include "PrototypeMapComponent.h"
 #include "TriggerAuthoring.h"
 #include "HidingAuthoring.h"
 #include "PatrolRouteAuthoring.h"
@@ -13,10 +12,6 @@
 class LevelEditorApplication final : public IApplication
 {
   public:
-	explicit LevelEditorApplication(const BabyDollOnlineLaunch& launch = {})
-	{
-		if (launch.host || launch.join) { PrototypeMap::onlineLaunch = launch; }
-	}
 	bool UsesGui() const noexcept override { return editor.UsesGui(); }
 	bool OnInitialize(Engine &engine) override
 	{
@@ -36,11 +31,7 @@ class LevelEditorApplication final : public IApplication
 		}
 	}
 	void OnCloseRequested(Engine &engine) override { editor.OnCloseRequested(engine); }
-	void OnShutdown() noexcept override
-	{
-		editor.OnShutdown();
-		PrototypeMap::onlineLaunch.reset();
-	}
+	void OnShutdown() noexcept override { editor.OnShutdown(); }
 
   private:
 	EditorApplication editor;
