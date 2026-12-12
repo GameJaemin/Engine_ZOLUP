@@ -130,7 +130,9 @@ auto LevelScenario::Bind(const ContentDocument &document) -> void {
           if (args.size() > 1 &&
               (args[0] == "spawn" || args[0] == "move" || args[0] == "attack" ||
                args[0] == "break" || args[0] == "shot") &&
-              !Find(args[1]))
+              !Find(args[1]) &&
+              !((args[0] == "spawn" || args[0] == "move") &&
+                (args[1] == "trigger" || args[1] == "player")))
             throw std::runtime_error("Missing design reference: " + args[1]);
         }
     for(const auto& [id,item]:authored)if(item->reusableDevice)
@@ -215,6 +217,7 @@ auto LevelScenario::Encode() const -> std::string {
       for (auto &l : r.lines)
         w.String(l.c_str());
       w.EndArray();
+      w.String(r.origin.c_str());
       w.EndArray();
     }
     w.EndArray();
@@ -299,9 +302,9 @@ auto LevelScenario::Decode(const std::string &json) -> bool {
             !v[1].IsBool() || !v[2].IsBool() || !v[3].IsNumber())
           return false;
       for (auto &v : d["runs"].GetArray()) {
-        if (!v.IsArray() || v.Size() != 5 || !v[0].IsString() ||
+        if (!v.IsArray() || v.Size() < 5 || v.Size() > 6 || !v[0].IsString() ||
             !v[1].IsUint() || !v[2].IsNumber() || !v[3].IsBool() ||
-            !v[4].IsArray())
+            !v[4].IsArray() || (v.Size() > 5 && !v[5].IsString()))
           return false;
         for (auto &l : v[4].GetArray())
           if (!l.IsString())
@@ -361,6 +364,8 @@ auto LevelScenario::Decode(const std::string &json) -> bool {
         r.arrive = v[3].GetBool();
         for (auto &l : v[4].GetArray())
           r.lines.push_back(l.GetString());
+        if (v.Size() > 5 && v[5].IsString()) // older saves have no origin
+          r.origin = v[5].GetString();
         if (r.next > r.lines.size())
           return false;
         t.runs.push_back(r);

@@ -127,7 +127,7 @@
 | One-way Partition | 일방통행 (전시실→메인홀) | 한쪽으로만 지나감 |
 | Door Frame Sign | Door frame / destination sign | 문틀 위 행선 표지 (아트) |
 | Landmark Sign | 수장고 / landmark 등 | 방 랜드마크 표지 (아트) |
-| Broken Glass Patch | Broken glass patch (replaceable) | 깨진 유리 조각 5개 (아트) |
+| Broken Glass Patch | Broken glass patch (replaceable) | 깨진 유리 (SM_GlassShards_Only). 트리거 내장: 첫 밟음은 TRG01_08 돌파(TRG01_08 자체 진입 영역도 그대로 유지), 이후 밟을 때마다 그 유리 위치에 `glass_step` 소음. TRG01_08은 스티치를 바리케이드 앞에 두고 부순 뒤, 테이블을 부수고 실제로 밟은 유리 쪽으로 다가온다(스크립트의 `trigger` = 발동시킨 영역). 옮기거나 복사해도 그대로 동작한다. 크기를 바꿀 때는 기능의 halfExtents, 아트 scale(=2×반크기/63), 두 트리거의 halfExtents를 같이 맞춘다. 소리는 `Config/AudioCues.json`의 `glass_step` WAV를 교체한다 |
 | Museum Ceiling | Museum ceiling (Play only) | 1층 천장, Play에서만 보임 |
 | Radio Set Art | 라디오 | 라디오 모양 소품 (아트) |
 | Furniture Barricade | 가구 바리케이드 | 막힌 통로 소품 |

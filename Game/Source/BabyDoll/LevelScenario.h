@@ -17,6 +17,9 @@ struct Run {
   float wait = 0;
   bool arrive = false;
   bool skipping = false; // cutscene skip in progress (transient, not saved)
+  // designID of the enter volume that started this run (e.g. the glass patch
+  // stepped on). Steps name it "trigger": noise|trigger, move|trigger.
+  std::string origin;
 };
 struct Shutter {
   bool closed = false, broken = false;

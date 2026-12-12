@@ -147,6 +147,7 @@ void BabyDollApplication::ScenarioEvent(const std::string &event,
     s.fired.insert(item.designID);
     s.runs.push_back(
         {item.designID, LevelDesign::Split(item.triggerActions, '\n')});
+    s.runs.back().origin = item.designID;
   }
 }
 bool BabyDollApplication::InitializeScenario() {
@@ -262,7 +263,9 @@ bool BabyDollApplication::InitializeScenario() {
     view->Apply(config);
   orbit->Reset(player->GetPosition() + Vector3{0, config.cameraAimHeight, 0}, playerStartYaw,
                config);
-  ApplyFirstFootRule();
+  // Game start: either foot (S or .) may take the first step. The random
+  // first-foot rule applies only to restarts after being caught.
+  player->ResetFootOrder();
   if (!scenarioAssistVisual)
     scenarioAssistVisual = GameRig::FindPart(playerObject, "Chick assist cap");
   if (!scenarioAssistVisual)
@@ -1005,7 +1008,11 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
           13,
           "Open the shop-side door from the inside and collect the staff card");
   }
+  // "player" names the player's own position, so a step placed inside a
+  // prefab (e.g. a glass patch's noise) needs no designID and survives copies.
   const auto point = [&](const std::string &id) {
+    if (id == "player")
+      return player->GetPosition();
     auto *i = s.Find(id);
     return i ? i->transform.position : player->GetPosition();
   };
@@ -1287,6 +1294,10 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         }
       };
       auto op = a(0);
+      // "trigger" = the volume that started this run (the glass patch stepped on).
+      const auto where = [&](const std::string &id) {
+        return id != "trigger" ? id : run.origin.empty() ? std::string("player") : run.origin;
+      };
       if(op=="objectiveCustom"){s.objective=a(1);s.objectiveTarget=a(2);s.flags["ui.customObjective"]=true;continue;}
       if(op=="signal") {emittedEvents.emplace_back("signal",a(1));continue;}
       if(op=="door"||op=="shutter"||op=="enable") {
@@ -1359,12 +1370,12 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         // (e.g. the player skipped the pamphlet scene).
         if (a(2) == "ifInactive" && s.Flag("monster.active"))
           continue;
-        brain->Reset(point(a(1)));
+        brain->Reset(point(where(a(1))));
         s.visible = true;
         s.flags["monster.active"] = true;
         s.scriptMonster = true;
       } else if (op == "move") {
-        s.moveID = a(1);
+        s.moveID = where(a(1));
         if (run.skipping) {
           placeMonster(point(s.moveID));
           s.scriptMonster = true;
@@ -1433,9 +1444,10 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         s.scriptMonster = false;
       } else if (op == "noise") {
         // noise|point|radius|cue : cue defaults to glass_step; radius 0 = sound only.
-        PlayReplicatedCue(a(3).empty() ? "glass_step" : a(3), point(a(1)));
+        // point "player" = where the player stands; "trigger" = the volume that started the run.
+        PlayReplicatedCue(a(3).empty() ? "glass_step" : a(3), point(where(a(1))));
         if (num(2, 1500) > 0)
-          hearing->Emit(point(a(1)), num(2, 1500), SoundKind::Forced, false,
+          hearing->Emit(point(where(a(1))), num(2, 1500), SoundKind::Forced, false,
                         config.FloorAt(player->GetPosition().y), false, false, 10,
                         StitchState::Suspicious);
       } else if (op == "heart")
@@ -1833,6 +1845,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
           s.fired.insert(script->designID);
           s.runs.push_back({script->designID,
                             LevelDesign::Split(script->triggerActions, '\n')});
+          s.runs.back().origin = item.designID; // the volume stepped into
         }
       }
       if (inside)

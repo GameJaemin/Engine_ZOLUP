@@ -22886,131 +22886,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "noise|TRG01_08|1500\nlightsout|TRG01_08|1000\nstage|10\nflag|glass.breached|1\nspawn|monster.1|ifInactive\nmove|barricade.approach\nshot|barricade|2|스티치가 가구 바리케이드를 부순다\nbreak|barricade\nmove|break.table.approach\nbreak|break.table\nshot|break.table|2|테이블이 부서졌다\npatrol|1f.exhibit\ncheckpoint"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "useStructuredSteps",
-					"value": false
-				}],
-			"removedObjects": [{
-					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
-					"targetName": "트리거 실행 단계"
-				}]
-		}, {
-			"id": "8e2836b1-93ce-4d77-ba32-6a68da5a1ce6",
-			"name": "glass.repeat",
-			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
-			"transform": {
-				"position": [33.75, 0.0, 479.25],
-				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [2.295, 3.0, 1.215]
-			},
-			"overrides": [{
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "color",
-					"value": [0.35, 0.4, 0.45]
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "halfExtents",
-					"value": [50.0, 50.0, 50.0]
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "designID",
-					"value": "glass.repeat"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "identityOwner",
-					"value": "8e2836b1-93ce-4d77-ba32-6a68da5a1ce6"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerCondition",
-					"value": "glass.breached"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerOnce",
-					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerActions",
-					"value": "noise|glass.repeat|1500"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "useStructuredSteps",
-					"value": false
-				}],
-			"removedObjects": [{
-					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
-					"targetName": "트리거 실행 단계"
-				}]
-		}, {
-			"id": "12cedb5a-47ec-4577-9ad2-bdba72be2b04",
-			"name": "glass.repeat.a",
-			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
-			"transform": {
-				"position": [-141.75, 0.0, 587.25],
-				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [1.215, 3.0, 1.215]
-			},
-			"overrides": [{
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "color",
-					"value": [0.35, 0.4, 0.45]
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "halfExtents",
-					"value": [50.0, 50.0, 50.0]
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "designID",
-					"value": "glass.repeat.a"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "identityOwner",
-					"value": "12cedb5a-47ec-4577-9ad2-bdba72be2b04"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerCondition",
-					"value": "glass.breached"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerOnce",
-					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerActions",
-					"value": "noise|glass.repeat.a|1500"
+					"value": "noise|trigger|1500\nlightsout|TRG01_08|1000\nstage|10\nflag|glass.breached|1\nspawn|barricade.approach\nshot|barricade|2|스티치가 가구 바리케이드를 부순다\nbreak|barricade\nmove|break.table.approach\nbreak|break.table\nshot|break.table|2|테이블이 부서졌다\nmove|trigger\npatrol|1f.exhibit\ncheckpoint"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -23859,180 +23735,6 @@
 					"value": "e1dc3aa0-63ef-4972-9602-221ac015e7f0"
 				}]
 		}, {
-			"id": "a0b6107a-72c3-42fc-a817-bece32e4440d",
-			"name": "glass.first.b",
-			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
-			"transform": {
-				"position": [33.75, 0.0, 479.25],
-				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [2.295, 3.0, 1.215]
-			},
-			"overrides": [{
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "color",
-					"value": [0.35, 0.4, 0.45]
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "halfExtents",
-					"value": [50.0, 50.0, 50.0]
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "designID",
-					"value": "glass.first.b"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "identityOwner",
-					"value": "a0b6107a-72c3-42fc-a817-bece32e4440d"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerTarget",
-					"value": "TRG01_08"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerActions",
-					"value": ""
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "useStructuredSteps",
-					"value": false
-				}],
-			"removedObjects": [{
-					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
-					"targetName": "트리거 실행 단계"
-				}]
-		}, {
-			"id": "9227aff0-63b9-4f13-88b9-077c069162b1",
-			"name": "glass.first.c",
-			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
-			"transform": {
-				"position": [172.8, 0.0, 673.65],
-				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [1.215, 3.0, 1.296]
-			},
-			"overrides": [{
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "color",
-					"value": [0.35, 0.4, 0.45]
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "halfExtents",
-					"value": [50.0, 50.0, 50.0]
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "designID",
-					"value": "glass.first.c"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "identityOwner",
-					"value": "9227aff0-63b9-4f13-88b9-077c069162b1"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerTarget",
-					"value": "TRG01_08"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerActions",
-					"value": ""
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "useStructuredSteps",
-					"value": false
-				}],
-			"removedObjects": [{
-					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
-					"targetName": "트리거 실행 단계"
-				}]
-		}, {
-			"id": "2227b657-2fe1-424a-85f8-642a6e515581",
-			"name": "glass.repeat.c",
-			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
-			"transform": {
-				"position": [172.8, 0.0, 673.65],
-				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [1.215, 3.0, 1.296]
-			},
-			"overrides": [{
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "color",
-					"value": [0.35, 0.4, 0.45]
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "halfExtents",
-					"value": [50.0, 50.0, 50.0]
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "designID",
-					"value": "glass.repeat.c"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "identityOwner",
-					"value": "2227b657-2fe1-424a-85f8-642a6e515581"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerCondition",
-					"value": "glass.breached"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerOnce",
-					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerActions",
-					"value": "noise|glass.repeat.c|1500"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "useStructuredSteps",
-					"value": false
-				}],
-			"removedObjects": [{
-					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
-					"targetName": "트리거 실행 단계"
-				}]
-		}, {
 			"id": "5a468f18-b479-486a-b557-5b0670224974",
 			"name": "Broken glass patch (replaceable)",
 			"prefab": "Game/Content/Prefabs/Level_1F/Broken Glass Patch.prefab.json",
@@ -24058,54 +23760,6 @@
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
-					"target": "fc1fbca9-653f-42a3-8dac-5df89492aeda",
-					"targetName": "Art glass shard (replaceable)",
-					"component": "TransformComponent",
-					"field": "position",
-					"value": [-34.0, 1.0, -22.5]
-				}, {
-					"target": "fc1fbca9-653f-42a3-8dac-5df89492aeda",
-					"targetName": "Art glass shard (replaceable)",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [0.65384614, 0.01, 0.05]
-				}, {
-					"target": "621e3efb-791f-47c6-b098-96f8685db065",
-					"targetName": "Art glass shard (replaceable)",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [0.65384614, 0.01, 0.05]
-				}, {
-					"target": "82852c64-27cb-4134-9eab-dae144a7fdc7",
-					"targetName": "Art glass shard (replaceable)",
-					"component": "TransformComponent",
-					"field": "position",
-					"value": [34.0, 1.0, -22.5]
-				}, {
-					"target": "82852c64-27cb-4134-9eab-dae144a7fdc7",
-					"targetName": "Art glass shard (replaceable)",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [0.65384614, 0.01, 0.05]
-				}, {
-					"target": "bd5e49b9-e5ce-4d83-bd97-78380138f0e0",
-					"targetName": "Art glass shard (replaceable)",
-					"component": "TransformComponent",
-					"field": "position",
-					"value": [-34.0, 1.0, 22.5]
-				}, {
-					"target": "bd5e49b9-e5ce-4d83-bd97-78380138f0e0",
-					"targetName": "Art glass shard (replaceable)",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [0.65384614, 0.01, 0.05]
-				}, {
-					"target": "41d9832b-283a-47cf-938f-d42cdbb6a406",
-					"targetName": "Art glass shard (replaceable)",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [0.65384614, 0.01, 0.05]
-				}, {
 					"target": "55ce0cc1-d2b7-4355-98dd-59cdf4eed7b4",
 					"targetName": "Broken Glass Patch · 기능",
 					"component": "PrototypePlacementComponent",
@@ -24123,6 +23777,24 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "e60f6866-0bcf-53da-c2bb-92083cc72392"
+				}, {
+					"target": "b7d3e0a2-5c41-4f6e-9a18-2e6c3d9f0a11",
+					"targetName": "Art glass shards (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [2.69841, 1.0, 1.42857]
+				}, {
+					"target": "c2a8f4d1-7e35-4b90-8c62-4a1f7e2b5d22",
+					"targetName": "Glass · 첫 밟음 → TRG01_08",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [85.0, 50.0, 45.0]
+				}, {
+					"target": "d9e1b6c3-3f72-4a58-9d04-6b2c8e4a7f33",
+					"targetName": "Glass · 다시 밟음 소음",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [85.0, 50.0, 45.0]
 				}]
 		}, {
 			"id": "c1329b49-06e9-47ce-95e4-e2766abcc7b6",
@@ -24134,36 +23806,6 @@
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
-					"target": "fc1fbca9-653f-42a3-8dac-5df89492aeda",
-					"targetName": "Art glass shard (replaceable)",
-					"component": "TransformComponent",
-					"field": "position",
-					"value": [-18.0, 1.0, -24.0]
-				}, {
-					"target": "621e3efb-791f-47c6-b098-96f8685db065",
-					"targetName": "Art glass shard (replaceable)",
-					"component": "TransformComponent",
-					"field": "position",
-					"value": [0.0, 1.0, 24.0]
-				}, {
-					"target": "82852c64-27cb-4134-9eab-dae144a7fdc7",
-					"targetName": "Art glass shard (replaceable)",
-					"component": "TransformComponent",
-					"field": "position",
-					"value": [18.0, 1.0, -24.0]
-				}, {
-					"target": "bd5e49b9-e5ce-4d83-bd97-78380138f0e0",
-					"targetName": "Art glass shard (replaceable)",
-					"component": "TransformComponent",
-					"field": "position",
-					"value": [-18.0, 1.0, 24.0]
-				}, {
-					"target": "41d9832b-283a-47cf-938f-d42cdbb6a406",
-					"targetName": "Art glass shard (replaceable)",
-					"component": "TransformComponent",
-					"field": "position",
-					"value": [0.0, 1.0, -24.0]
-				}, {
 					"target": "55ce0cc1-d2b7-4355-98dd-59cdf4eed7b4",
 					"targetName": "Broken Glass Patch · 기능",
 					"component": "PrototypePlacementComponent",
@@ -24181,6 +23823,24 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "d20ea3be-cb05-b1f0-5d98-8748e03dc2a4"
+				}, {
+					"target": "b7d3e0a2-5c41-4f6e-9a18-2e6c3d9f0a11",
+					"targetName": "Art glass shards (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.42857, 1.0, 1.52381]
+				}, {
+					"target": "c2a8f4d1-7e35-4b90-8c62-4a1f7e2b5d22",
+					"targetName": "Glass · 첫 밟음 → TRG01_08",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [45.0, 50.0, 48.0]
+				}, {
+					"target": "d9e1b6c3-3f72-4a58-9d04-6b2c8e4a7f33",
+					"targetName": "Glass · 다시 밟음 소음",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [45.0, 50.0, 48.0]
 				}]
 		}, {
 			"id": "a8ab8d7f-8f60-48b6-9c91-e069ca94818c",
