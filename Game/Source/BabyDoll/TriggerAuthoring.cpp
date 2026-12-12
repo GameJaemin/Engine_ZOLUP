@@ -289,7 +289,9 @@ auto TriggerAuthoring::DrawPanel() -> void {
     panelOpen = !panelOpen;
   if (!panelOpen)
     return;
-  ImGui::SetNextWindowSize({440, 540}, ImGuiCond_FirstUseEver);
+  // First-open size in 100% pixels, scaled by the monitor DPI.
+  const float dpi = ImGui::GetStyle().FontScaleDpi;
+  ImGui::SetNextWindowSize({440 * dpi, 540 * dpi}, ImGuiCond_FirstUseEver);
   if (ImGui::Begin("BabyDoll 트리거 표시 (F7)", &panelOpen)) {
     ImGui::Checkbox("트리거 프레임 표시", &show);
     ImGui::SameLine();

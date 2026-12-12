@@ -136,6 +136,18 @@ void ImGuiSystem::ConsumeCapturedInput(InputState& input) const
 	}
 }
 
+void ImGuiSystem::SetDpiScale(float scale)
+{
+	if (context == nullptr || scale == appliedDpiScale) { return; }
+
+	// ScaleAllSizes는 반올림하므로 지금 스타일에 거듭 곱하지 않고 기본 스타일에서 다시 만든다.
+	ImGuiStyle style;
+	style.ScaleAllSizes(scale);
+	style.FontScaleDpi = scale;
+	ImGui::GetStyle() = style;
+	appliedDpiScale = scale;
+}
+
 bool ImGuiSystem::IsRendererBackendReady() const
 {
 	if (context == nullptr || ImGui::GetCurrentContext() != context) { return false; }

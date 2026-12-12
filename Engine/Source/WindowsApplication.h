@@ -27,7 +27,9 @@ public:
 	WindowsApplication& operator=(WindowsApplication&&) = delete;
 
 	/**
+	 * 프로세스를 모니터별 화면 배율 인식으로 정해 모든 크기와 좌표를 실제 픽셀로 받게 한다. 그래서 프로세스의 첫 창보다 먼저 호출한다.
 	 * 창 클래스를 등록하고 창을 만들어 initialWindowMode로 보인다. 그 모드를 적용하지 못하면 경고를 남기고 Windowed로 보인다.
+	 * Windowed 창의 클라이언트 영역은 1280x720에 모니터 배율을 곱한 크기다.
 	 * 이미 등록했거나 종료를 시작한 객체의 재호출은 실패한다.
 	 * 호출한 스레드의 COM 방식을 STA로 정하므로, 같은 스레드에서 COM을 초기화하는 다른 코드보다 먼저 호출한다.
 	 */
@@ -67,6 +69,9 @@ public:
 
 	/** 창의 최소화 상태를 조회한다. 창이 없으면 false다. */
 	bool IsMinimized() const;
+
+	/** 창이 놓인 모니터의 화면 배율이다. 1이 100%(96 DPI), 1.5가 150%다. 창이 없으면 1이다. */
+	float GetDpiScale() const;
 
 	/**
 	 * 창 모드를 바꾼다. WindowedFullscreen은 창이 있는 모니터 전체를 덮고, Windowed는 덮기 전의 위치, 크기, 최대화 상태로 되돌린다.

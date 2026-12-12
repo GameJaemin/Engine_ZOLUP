@@ -356,7 +356,9 @@ auto HidingAuthoring::DrawPanel() -> void {
     panelOpen = !panelOpen;
   if (!panelOpen)
     return;
-  ImGui::SetNextWindowSize({470, 650}, ImGuiCond_FirstUseEver);
+  // First-open size in 100% pixels, scaled by the monitor DPI.
+  const float dpi = ImGui::GetStyle().FontScaleDpi;
+  ImGui::SetNextWindowSize({470 * dpi, 650 * dpi}, ImGuiCond_FirstUseEver);
   if (ImGui::Begin("BabyDoll 은신 편집 (F8)", &panelOpen)) {
     ImGui::Checkbox("은신 위치 마커 표시", &show);
     ImGui::Combo("표시 층", &floorFilter, "전체\0001층\000지하 1층\000");

@@ -82,7 +82,9 @@ void MaterialEditorPanel::Draw()
 
 	// 제목에 파일을 보이되, ### 뒤의 이름으로 창 위치와 크기를 파일과 상관없이 기억한다.
 	const std::string title = std::string(WindowName) + " - " + material->GetPath() + "###MaterialEditor";
-	ImGui::SetNextWindowSize(ImVec2{ 420.0f, 220.0f }, ImGuiCond_FirstUseEver);
+	// 처음 열 때 크기다. 배율 100% 기준 픽셀에 모니터 DPI 배율을 곱한다.
+	const float dpi = ImGui::GetStyle().FontScaleDpi;
+	ImGui::SetNextWindowSize(ImVec2{ 420.0f * dpi, 220.0f * dpi }, ImGuiCond_FirstUseEver);
 	bool isOpen = true;
 	const bool isVisible = ImGui::Begin(title.c_str(), &isOpen);
 	if (!isOpen)

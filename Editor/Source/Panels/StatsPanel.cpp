@@ -13,6 +13,7 @@ namespace
 {
 	// 그래프 세로 범위의 위쪽 끝(ms)이다. 30 FPS의 프레임 시간이며, 60 FPS면 선이 가운데쯤에 온다. 더 긴 프레임은 위쪽 끝에 붙는다.
 	constexpr float GraphMaxMs = 1000.0f / 30.0f;
+	// 그래프 높이(배율 100% 기준 픽셀)다. 쓸 때 모니터 DPI 배율을 곱한다.
 	constexpr float GraphHeight = 60.0f;
 }
 
@@ -32,7 +33,7 @@ void StatsPanel::Draw(const World& world, bool& isOpen)
 		ImGui::Text("Frame: %.2f ms (%.0f FPS)", averageMs, io.Framerate);
 
 		// values_offset에 가장 오래된 값의 자리를 넘기면 왼쪽이 오래된 값, 오른쪽이 최신 값으로 그려진다. 너비 -FLT_MIN은 창 너비를 채운다.
-		ImGui::PlotLines("##FrameTimes", frameTimesMs.data(), FrameHistoryCount, nextFrameIndex, nullptr, 0.0f, GraphMaxMs, ImVec2(-FLT_MIN, GraphHeight));
+		ImGui::PlotLines("##FrameTimes", frameTimesMs.data(), FrameHistoryCount, nextFrameIndex, nullptr, 0.0f, GraphMaxMs, ImVec2(-FLT_MIN, GraphHeight * ImGui::GetStyle().FontScaleDpi));
 
 		// 삭제 예정 객체는 이번 프레임 끝에 사라지므로 세지 않는다.
 		std::size_t gameObjectCount = 0;

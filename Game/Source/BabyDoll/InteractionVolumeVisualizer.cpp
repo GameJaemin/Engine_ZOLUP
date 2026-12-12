@@ -44,9 +44,11 @@ namespace
 		if(label&&*label&&view.drawList&&ToScreen(view,at+Vector3{0,48,0},screen))
 		{
 			const ImVec2 size=ImGui::CalcTextSize(label);
-			const ImVec2 min{screen.x-size.x*0.5f-4,screen.y-size.y-2};
-			view.drawList->AddRectFilled(min,{min.x+size.x+8,min.y+size.y+4},IM_COL32(0,0,0,170),3.0f);
-			view.drawList->AddText({min.x+4,min.y+2},color,label);
+			// Label box padding is in 100% pixels, scaled by the monitor DPI like the text.
+			const float s=view.pixelScale;
+			const ImVec2 min{screen.x-size.x*0.5f-4*s,screen.y-size.y-2*s};
+			view.drawList->AddRectFilled(min,{min.x+size.x+8*s,min.y+size.y+4*s},IM_COL32(0,0,0,170),3.0f*s);
+			view.drawList->AddText({min.x+4*s,min.y+2*s},color,label);
 		}
 	}
 
@@ -187,16 +189,16 @@ namespace
 	}
 
 	// Clickable viewport icon of a hiding marker: a small ring with a post.
-	void DrawHidingMarkerIcon(ImDrawList& drawList,const ImVec2& center,ImU32 color)
+	void DrawHidingMarkerIcon(ImDrawList& drawList,const ImVec2& center,ImU32 color,float scale)
 	{
-		drawList.AddCircle(center,6.0f,color,16,1.5f);
-		drawList.AddLine({center.x,center.y-9.0f},{center.x,center.y+9.0f},color,1.5f);
+		drawList.AddCircle(center,6.0f*scale,color,16,1.5f*scale);
+		drawList.AddLine({center.x,center.y-9.0f*scale},{center.x,center.y+9.0f*scale},color,1.5f*scale);
 	}
 
 	// Clickable viewport icon of a trigger: a small square.
-	void DrawTriggerIcon(ImDrawList& drawList,const ImVec2& center,ImU32 color)
+	void DrawTriggerIcon(ImDrawList& drawList,const ImVec2& center,ImU32 color,float scale)
 	{
-		drawList.AddRect({center.x-6.0f,center.y-6.0f},{center.x+6.0f,center.y+6.0f},color,0.0f,0,1.5f);
+		drawList.AddRect({center.x-6.0f*scale,center.y-6.0f*scale},{center.x+6.0f*scale,center.y+6.0f*scale},color,0.0f,0,1.5f*scale);
 	}
 
 	// Trigger box: green enter area, orange event trigger, grey disabled. Thicker while selected.

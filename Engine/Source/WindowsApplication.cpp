@@ -265,6 +265,13 @@ bool WindowsApplication::Initialize(WindowMode initialWindowMode)
 {
 	if (shutdownStarted) { return false; }
 
+	// 화면 배율이 100%가 아닌 모니터에서 Windows가 작게 그린 화면을 늘이지 않고 엔진이 실제 픽셀로 그리게 한다.
+	// 프로세스의 첫 창을 만들기 전에만 바꿀 수 있다. 실패해도 배율 모니터에서 흐려질 뿐 동작은 같으므로 계속한다.
+	if (!SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2))
+	{
+		LogWindowsError("SetProcessDpiAwarenessContext", GetLastError());
+	}
+
 	// 이 스레드의 COM 방식은 처음 정한 것으로 고정되므로 창을 만들기 전에 먼저 잡는다.
 	// 실패해도 창과 입력은 쓸 수 있으므로 계속하고, 파일 드롭만 쓰지 못한다.
 	const HRESULT oleResult = OleInitialize(nullptr);
@@ -364,9 +371,10 @@ bool WindowsApplication::Create(WindowMode initialWindowMode)
 	const DWORD windowStyle = WS_OVERLAPPEDWINDOW;
 	const DWORD windowExStyle = 0;
 
-	const int windowWidth = 1280;
-	const int windowHeight = 720;
-	window = CreateWindowExW(windowExStyle, WindowClassName, L"SeonEngine", windowStyle, CW_USEDEFAULT, CW_USEDEFAULT, windowWidth, windowHeight, nullptr, nullptr, instance, nullptr);
+	// 처음 창의 클라이언트 영역 크기다. 배율 100% 기준이며 아래에서 창이 놓인 모니터의 배율을 곱한다.
+	constexpr int defaultClientWidth = 1280;
+	constexpr int defaultClientHeight = 720;
+	window = CreateWindowExW(windowExStyle, WindowClassName, L"SeonEngine", windowStyle, CW_USEDEFAULT, CW_USEDEFAULT, defaultClientWidth, defaultClientHeight, nullptr, nullptr, instance, nullptr);
 	if (window == nullptr)
 	{
 		LogWindowsError("CreateWindowExW", GetLastError());
@@ -394,6 +402,16 @@ bool WindowsApplication::Create(WindowMode initialWindowMode)
 			LogWindowsError("DestroyWindow", GetLastError());
 		}
 		return false;
+	}
+
+	// 창이 놓인 모니터의 배율은 창을 만든 뒤에 알 수 있으므로, 보이기 전에 클라이언트 영역을 배율에 맞춘 크기로 다시 정한다.
+	// 실패하면 만든 크기로 남을 뿐이므로 계속한다.
+	const UINT windowDpi = GetDpiForWindow(window);
+	RECT windowRect = { 0, 0, MulDiv(defaultClientWidth, windowDpi, USER_DEFAULT_SCREEN_DPI), MulDiv(defaultClientHeight, windowDpi, USER_DEFAULT_SCREEN_DPI) };
+	if (!AdjustWindowRectExForDpi(&windowRect, windowStyle, FALSE, windowExStyle, windowDpi) ||
+		!SetWindowPos(window, nullptr, 0, 0, windowRect.right - windowRect.left, windowRect.bottom - windowRect.top, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE))
+	{
+		LogWindowsError("Initial window size", GetLastError());
 	}
 
 	// 보이기 전에 모드를 맞춰, 보통 창이 먼저 보였다가 바뀌지 않게 한다.
@@ -460,6 +478,15 @@ bool WindowsApplication::GetClientSize(int& outWidth, int& outHeight) const
 bool WindowsApplication::IsMinimized() const
 {
 	return window != nullptr && IsIconic(window) != FALSE;
+}
+
+float WindowsApplication::GetDpiScale() const
+{
+	if (window == nullptr) { return 1.0f; }
+
+	// 0은 창 핸들이 잘못되었을 때만 온다.
+	const UINT dpi = GetDpiForWindow(window);
+	return dpi == 0 ? 1.0f : static_cast<float>(dpi) / USER_DEFAULT_SCREEN_DPI;
 }
 
 bool WindowsApplication::SetWindowMode(WindowMode mode)
@@ -620,6 +647,20 @@ LRESULT WindowsApplication::WindowProc(HWND windowHandle, UINT message, WPARAM w
 		case WM_SIZE:
 			windowsApplication->UpdateCursorClip();
 			windowsApplication->UpdateCursorVisibility();
+			break;
+
+		case WM_DPICHANGED:
+			// 배율이 다른 모니터로 옮기거나 배율 설정을 바꾸면 온다. 창 모드는 Windows가 제안한 위치와 크기로 맞춰 보이는 크기를 유지한다.
+			// 테두리 없는 전체 화면은 모니터의 실제 픽셀 크기가 그대로이므로 맞출 것이 없다.
+			if (windowsApplication->windowMode == WindowMode::Windowed)
+			{
+				const RECT& suggestedRect = *reinterpret_cast<const RECT*>(lParam);
+				if (!SetWindowPos(windowHandle, nullptr, suggestedRect.left, suggestedRect.top, suggestedRect.right - suggestedRect.left,
+					suggestedRect.bottom - suggestedRect.top, SWP_NOZORDER | SWP_NOACTIVATE))
+				{
+					LogWindowsError("SetWindowPos", GetLastError());
+				}
+			}
 			break;
 
 		case WM_SETCURSOR:

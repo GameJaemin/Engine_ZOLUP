@@ -452,6 +452,8 @@ int Engine::RunFrameLoop(IApplication& application)
 				imguiSystem.SetMousePosition(fileDrag.position.x, fileDrag.position.y);
 			}
 
+			// 모니터를 옮기거나 배율 설정을 바꾸면 달라지므로 프레임마다 확인한다. 같은 값이면 SetDpiScale이 바로 돌아온다.
+			imguiSystem.SetDpiScale(windowsApplication.GetDpiScale());
 			imguiSystem.BeginFrame();
 		}
 
