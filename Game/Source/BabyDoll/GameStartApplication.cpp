@@ -397,7 +397,7 @@ void GameStartApplication::OnGui() {
                   "skipping the radio cutscene walks Stitch out of the elevator, he breaks the radio once and is on his own AI");
         }
       }
-      // He keeps smashing the radio: every strike thuds the camera, and he
+      // He keeps smashing the radio (one thud per swing), and he
       // does not wander off while nothing calls him.
       {
         const auto *radio = sc.Find("radio.target");
@@ -563,8 +563,8 @@ void GameStartApplication::OnGui() {
                       int(second.smashed), int(prop->IsBroken()), int(second.pushedOut), int(second.roared), int(second.chaseAfterRoar));
           std::printf("  smash and roll on screen: %d of %d frames show Stitch and the doll\n", second.framed, second.looked);
           std::printf("  smash camera thuds: first hide %d, second hide %d, camera dropped up to %.1f cm\n", first.thuds, second.thuds, second.dropped);
-          s.Check(first.thuds == 0 && second.thuds == 2 && second.dropped > app.config.smashShakeStrength * .5f,
-                  "each of Stitch's two strikes on the table thuds the camera down (none when he only listens)");
+          s.Check(first.thuds == 0 && second.thuds == 1 && second.dropped > app.config.smashShakeStrength * .5f,
+                  "only the first strike of Stitch's smash thuds the camera down (none when he only listens)");
           s.Check(second.looked > 100 && second.framed >= second.looked * 9 / 10,
                   "while Stitch smashes the table and the doll rolls out, the camera shows both");
           s.Check(second.smashed && prop->IsBroken() && second.pushedOut && second.roared && second.chaseAfterRoar,

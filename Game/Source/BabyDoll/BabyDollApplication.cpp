@@ -1609,7 +1609,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 		{
 			tables[occupiedTable]->Break();
 			objectSounds->Trigger("table" + std::to_string(occupiedTable), "table", "Break", tables[occupiedTable]->center);
-			StitchImpactShake(tables[occupiedTable]->center);
+			// No second shake: only the first strike of the Smash thuds.
 			ApplyTableVisuals();
 			LeaveTable(true);
 		}

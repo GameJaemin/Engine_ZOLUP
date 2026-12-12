@@ -105,14 +105,20 @@ HideTableComponent::Candidates(const Vector3 &anchor, const Vector3 &fallback,
         direction = direction / length;
         // Compute clearance from the actual transformed body. A fixed 160cm
         // search cap cannot support large or scaled replacement art.
+        // A turned body is tested in its own frame (distances are unchanged).
         float near = 0, far = std::numeric_limits<float>::max();
+        float fp[2], fd[2];
+        own.ToFootprint(center.x, center.z, fp[0], fp[1]);
+        own.ToFootprintDirection(direction.x, direction.z, fd[0], fd[1]);
         for (int axisIndex : {0, 2}) {
-          float p = axisIndex == 0 ? center.x : center.z;
-          float d = axisIndex == 0 ? direction.x : direction.z;
-          float lo =
-              (axisIndex == 0 ? own.minimum.x : own.minimum.z) - radius - 2;
-          float hi =
-              (axisIndex == 0 ? own.maximum.x : own.maximum.z) + radius + 2;
+          float p = fp[axisIndex / 2];
+          float d = fd[axisIndex / 2];
+          float lo = (axisIndex == 0 ? own.FootprintLowX()
+                                     : own.FootprintLowZ()) -
+                     radius - 2;
+          float hi = (axisIndex == 0 ? own.FootprintHighX()
+                                     : own.FootprintHighZ()) +
+                     radius + 2;
           if (std::abs(d) < .00001f) {
             if (p < lo || p > hi)
               far = -1;

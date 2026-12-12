@@ -418,6 +418,8 @@ namespace
 				Vector3 low, high;
 				Bounds(i.collisionOffset - i.halfExtents, i.collisionOffset + i.halfExtents, i.transform.ToMatrix(), low, high);
 				result.obstacles.push_back({low, high, true, false, i.behavior == ContentBehavior::Hiding ? 45.0f : 0.0f});
+				// 비스듬히 돌린 배치는 감싸는 월드 상자 대신 같은 각도로 돌린 박스로 막는다.
+				result.obstacles.back().SetTurnedBox(i.transform.ToMatrix(), i.collisionOffset, i.halfExtents);
 			}
 			if (i.enabled && i.monsterBlocked)
 			{
@@ -1925,7 +1927,9 @@ void BabyDollApplication::StepContentGameplay(float dt)
 			{
 				const auto& ob = space.obstacles[binding.obstacle];
 				const auto p = player->GetPosition();
-				const float dx = p.x - std::clamp(p.x, ob.minimum.x, ob.maximum.x), dz = p.z - std::clamp(p.z, ob.minimum.z, ob.maximum.z);
+				float px, pz;
+				ob.ToFootprint(p.x, p.z, px, pz);
+				const float dx = px - std::clamp(px, ob.FootprintLowX(), ob.FootprintHighX()), dz = pz - std::clamp(pz, ob.FootprintLowZ(), ob.FootprintHighZ());
 				occupied = p.y + config.playerHeight > ob.minimum.y && p.y < ob.maximum.y && dx * dx + dz * dz < config.playerRadius * config.playerRadius;
 			}
 			binding.door->Step(dt, occupied);

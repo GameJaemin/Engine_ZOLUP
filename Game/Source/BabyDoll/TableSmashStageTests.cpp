@@ -84,8 +84,8 @@ void LevelScenarioTests::CheckTableSmashStages(BabyDollApplication &a, const std
         "smash lands its first strike at smashStrikeTime and breaks the table at smashTime");
   Check(stageAfterStrike == 1, "the first strike shows the damaged stage before the table breaks");
   std::printf("  smash camera thud: strike %.2f break %.2f\n", shakeAtStrike, shakeAtBreak);
-  Check(shakeAtStrike > 0 && shakeAtBreak > shakeAtStrike,
-        "both of Stitch's strikes on the table thud the camera, the breaking one harder");
+  Check(shakeAtStrike > 0 && shakeAtBreak < shakeAtStrike,
+        "only Stitch's first strike on the table thuds the camera, not the breaking one");
   {
     // The thud moves the presented view down and dips it, then settles back to nothing.
     auto *t = a.camera->GetGameObject()->GetComponent<TransformComponent>();

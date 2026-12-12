@@ -82,6 +82,11 @@ inline std::uint64_t Key(const GameplaySpace &s, float radius, float height) {
     add(o.navigationDynamic ? 2.f : (o.enabled ? 1.f : 0.f));
     add(o.groundOnly ? 1.f : 0.f);
     add(o.passHeight);
+    add(o.turned ? 1.f : 0.f);
+    add(o.axisX);
+    add(o.axisZ);
+    add(o.halfX);
+    add(o.halfZ);
   }
   for (auto &p : s.groundPatches) {
     vec(p.minimum);

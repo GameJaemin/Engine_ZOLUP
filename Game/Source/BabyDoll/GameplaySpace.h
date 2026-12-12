@@ -15,6 +15,28 @@ struct PrototypeObstacle
 	bool blocksSound = true;
 	// Game-owned doors/breakable props: topology is cached separately from state.
 	bool navigationDynamic = false;
+	// 위쪽 축으로만 비스듬히 돌린 박스(예: -36° 테이블). turned이면 바닥 면(x, z) 판정은 이 돌린 박스로 하고,
+	// minimum/maximum은 그 박스를 감싸는 월드 경계로 남는다(높이, 넓은 범위 검색, 다른 코드용).
+	// 중심은 minimum/maximum의 가운데다. {low, high, ...}로 새로 채우면 돌리지 않은 박스로 돌아간다.
+	bool turned = false;
+	float axisX = 1.0f, axisZ = 0.0f; // 박스 로컬 +X 축의 월드 방향 (x, z)
+	float halfX = 0.0f, halfZ = 0.0f;
+
+	/** 박스 판정 좌표: turned이면 박스 로컬 (x, z), 아니면 월드 (x, z) 그대로다. */
+	void ToFootprint(float x, float z, float& fx, float& fz) const;
+	/** 방향 벡터를 ToFootprint와 같은 좌표로 돌린다(이동 없음). */
+	void ToFootprintDirection(float x, float z, float& fx, float& fz) const;
+	/** ToFootprintDirection의 역변환. */
+	void FromFootprintDirection(float fx, float fz, float& x, float& z) const;
+	float FootprintLowX() const { return turned ? -halfX : minimum.x; }
+	float FootprintHighX() const { return turned ? halfX : maximum.x; }
+	float FootprintLowZ() const { return turned ? -halfZ : minimum.z; }
+	float FootprintHighZ() const { return turned ? halfZ : maximum.z; }
+	/**
+	 * 박스(중심 center, 반 크기 half)를 matrix로 놓은 모양을 위쪽 축 회전 박스로 적는다.
+	 * 기울었거나 90° 단위 회전이면(월드 경계가 곧 박스) 아무것도 바꾸지 않는다.
+	 */
+	void SetTurnedBox(const Matrix4x4& matrix, const Vector3& center, const Vector3& half);
 };
 
 struct GroundPatch

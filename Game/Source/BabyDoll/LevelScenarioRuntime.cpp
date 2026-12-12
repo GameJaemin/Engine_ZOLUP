@@ -818,7 +818,8 @@ void BabyDollApplication::StepSmashLoop(float dt) {
   if (before < last) {
     for (float hit : {config.smashStrikeTime, last})
       if (before < hit && s.smashLoopTime >= hit) {
-        StitchImpactShake(at, hit < last ? 0.75f : 1.0f);
+        if (hit < last) // only the first strike of each swing thuds
+          StitchImpactShake(at, 0.75f);
         PlayReplicatedCue("door_knock", at);
       }
     auto strike = brain->Capture();

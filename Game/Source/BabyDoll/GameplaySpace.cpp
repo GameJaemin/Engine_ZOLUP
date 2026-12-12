@@ -6,6 +6,68 @@
 #include <queue>
 #include <utility>
 
+void PrototypeObstacle::ToFootprint(float x, float z, float &fx,
+                                    float &fz) const {
+  if (!turned) {
+    fx = x;
+    fz = z;
+    return;
+  }
+  ToFootprintDirection(x - (minimum.x + maximum.x) * .5f,
+                       z - (minimum.z + maximum.z) * .5f, fx, fz);
+}
+
+void PrototypeObstacle::ToFootprintDirection(float x, float z, float &fx,
+                                             float &fz) const {
+  if (!turned) {
+    fx = x;
+    fz = z;
+    return;
+  }
+  // 로컬 +X = (axisX, axisZ), 로컬 +Z = (-axisZ, axisX) (위쪽 축 회전).
+  fx = x * axisX + z * axisZ;
+  fz = -x * axisZ + z * axisX;
+}
+
+void PrototypeObstacle::FromFootprintDirection(float fx, float fz, float &x,
+                                               float &z) const {
+  if (!turned) {
+    x = fx;
+    z = fz;
+    return;
+  }
+  x = fx * axisX - fz * axisZ;
+  z = fx * axisZ + fz * axisX;
+}
+
+void PrototypeObstacle::SetTurnedBox(const Matrix4x4 &matrix,
+                                     const Vector3 &center,
+                                     const Vector3 &half) {
+  const Vector3 origin = matrix.TransformPoint(center);
+  const Vector3 x = matrix.TransformPoint(center + Vector3{1, 0, 0}) - origin;
+  const Vector3 y = matrix.TransformPoint(center + Vector3{0, 1, 0}) - origin;
+  const Vector3 z = matrix.TransformPoint(center + Vector3{0, 0, 1}) - origin;
+  const float lx = std::sqrt(x.x * x.x + x.z * x.z),
+              lz = std::sqrt(z.x * z.x + z.z * z.z);
+  const float ly = std::sqrt(y.x * y.x + y.y * y.y + y.z * y.z);
+  // 기울었거나(로컬 축이 위아래로 섞임) 비어 있으면 감싸는 월드 경계 그대로 쓴다.
+  if (lx < 1e-4f || lz < 1e-4f || ly < 1e-4f || std::abs(x.y) > 1e-3f * lx ||
+      std::abs(z.y) > 1e-3f * lz || y.y < .999f * ly)
+    return;
+  const float ax = x.x / lx, az = x.z / lx;
+  // 로컬 +Z가 로컬 +X를 위쪽 축으로 90° 돌린 방향이어야 한다(뒤집힌 배치는 제외).
+  if (std::abs(z.x / lz + az) > 1e-3f || std::abs(z.z / lz - ax) > 1e-3f)
+    return;
+  // 90° 단위 회전이면 월드 경계가 곧 박스다.
+  if ((std::min)(std::abs(ax), std::abs(az)) < 1e-3f)
+    return;
+  turned = true;
+  axisX = ax;
+  axisZ = az;
+  halfX = std::abs(half.x) * lx;
+  halfZ = std::abs(half.z) * lz;
+}
+
 bool GameplaySpace::IsFree(const Vector3 &position, float radius,
                            float height) const {
   if (std::abs(position.x) > halfWidth - radius ||
@@ -39,10 +101,12 @@ bool GameplaySpace::IsFree(const Vector3 &position, float radius,
         position.y >= obstacle.maximum.y) {
       continue;
     }
-    const float dx = position.x - std::clamp(position.x, obstacle.minimum.x,
-                                             obstacle.maximum.x);
-    const float dz = position.z - std::clamp(position.z, obstacle.minimum.z,
-                                             obstacle.maximum.z);
+    float px, pz;
+    obstacle.ToFootprint(position.x, position.z, px, pz);
+    const float dx = px - std::clamp(px, obstacle.FootprintLowX(),
+                                     obstacle.FootprintHighX());
+    const float dz = pz - std::clamp(pz, obstacle.FootprintLowZ(),
+                                     obstacle.FootprintHighZ());
     if (dx * dx + dz * dz < radius * radius) {
       return false;
     }
@@ -84,12 +148,16 @@ bool GameplaySpace::CanTraverse(const Vector3 &start, const Vector3 &end,
           (o.passHeight > 0 && height <= o.passHeight) ||
           start.y + height <= o.minimum.y || start.y >= o.maximum.y)
         continue;
+      // 돌린 박스는 그 박스 로컬 좌표에서 검사한다(거리는 회전해도 같다).
+      float sx, sz, rx, rz;
+      o.ToFootprint(start.x, start.z, sx, sz);
+      o.ToFootprintDirection(ray.x, ray.z, rx, rz);
       float enter = 0, leave = 1;
       bool intersects = true;
       for (int axis : {0, 2}) {
-        float p = axis == 0 ? start.x : start.z, d = axis == 0 ? ray.x : ray.z,
-              lo = axis == 0 ? o.minimum.x : o.minimum.z,
-              hi = axis == 0 ? o.maximum.x : o.maximum.z;
+        float p = axis == 0 ? sx : sz, d = axis == 0 ? rx : rz,
+              lo = axis == 0 ? o.FootprintLowX() : o.FootprintLowZ(),
+              hi = axis == 0 ? o.FootprintHighX() : o.FootprintHighZ();
         if (std::abs(d) < .00001f) {
           if (p < lo || p > hi) {
             intersects = false;
@@ -109,15 +177,14 @@ bool GameplaySpace::CanTraverse(const Vector3 &start, const Vector3 &end,
       }
       if (intersects)
         return false;
-      for (float x : {o.minimum.x, o.maximum.x})
-        for (float z : {o.minimum.z, o.maximum.z}) {
-          Vector3 corner{x, start.y, z};
-          float t =
-              length2 > .0001f
-                  ? std::clamp((corner - start).Dot(ray) / length2, 0.f, 1.f)
-                  : 0;
-          const Vector3 gap = corner - (start + ray * t);
-          if (gap.Dot(gap) < radius * radius - .001f)
+      for (float x : {o.FootprintLowX(), o.FootprintHighX()})
+        for (float z : {o.FootprintLowZ(), o.FootprintHighZ()}) {
+          const float cx = x - sx, cz = z - sz;
+          float t = length2 > .0001f
+                        ? std::clamp((cx * rx + cz * rz) / length2, 0.f, 1.f)
+                        : 0;
+          const float gx = cx - rx * t, gz = cz - rz * t;
+          if (gx * gx + gz * gz < radius * radius - .001f)
             return false;
         }
     }
@@ -135,12 +202,14 @@ bool GameplaySpace::CanTraverse(const Vector3 &start, const Vector3 &end,
     }
     float nearTime = 0.0f;
     float farTime = 1.0f;
-    const float origin[]{start.x, start.z};
-    const float delta[]{end.x - start.x, end.z - start.z};
-    const float minimum[]{obstacle.minimum.x - radius,
-                          obstacle.minimum.z - radius};
-    const float maximum[]{obstacle.maximum.x + radius,
-                          obstacle.maximum.z + radius};
+    float origin[2], delta[2];
+    obstacle.ToFootprint(start.x, start.z, origin[0], origin[1]);
+    obstacle.ToFootprintDirection(end.x - start.x, end.z - start.z, delta[0],
+                                  delta[1]);
+    const float minimum[]{obstacle.FootprintLowX() - radius,
+                          obstacle.FootprintLowZ() - radius};
+    const float maximum[]{obstacle.FootprintHighX() + radius,
+                          obstacle.FootprintHighZ() + radius};
     bool hit = true;
     for (int axis = 0; axis < 2; ++axis) {
       if (std::abs(delta[axis]) < 0.00001f) {
@@ -190,6 +259,7 @@ Vector3 GameplaySpace::Move(const Vector3 &position,
       result = desired;
       continue;
     }
+    const Vector3 before = result;
     const Vector3 slideX{desired.x, result.y, result.z};
     if (IsFree(slideX, radius, height)) {
       result = slideX;
@@ -197,6 +267,37 @@ Vector3 GameplaySpace::Move(const Vector3 &position,
     const Vector3 slideZ{result.x, result.y, desired.z};
     if (IsFree(slideZ, radius, height)) {
       result = slideZ;
+    }
+    if (result.x != before.x || result.z != before.z)
+      continue;
+    // 비스듬한 면에 막히면 월드 축 미끄러짐이 둘 다 막힐 수 있다. 막은 돌린 박스의 면을 따라 미끄러진다.
+    for (const PrototypeObstacle &o : obstacles) {
+      if (!o.turned || !o.enabled || o.groundOnly ||
+          (o.passHeight > 0.0f && height <= o.passHeight) ||
+          desired.y + height <= o.minimum.y || desired.y >= o.maximum.y)
+        continue;
+      float px, pz;
+      o.ToFootprint(desired.x, desired.z, px, pz);
+      const float nx = px - std::clamp(px, o.FootprintLowX(), o.FootprintHighX()),
+                  nz = pz - std::clamp(pz, o.FootprintLowZ(), o.FootprintHighZ());
+      const float n2 = nx * nx + nz * nz;
+      if (n2 >= radius * radius || n2 < 1e-6f)
+        continue;
+      float sx, sz;
+      o.ToFootprintDirection(step.x, step.z, sx, sz);
+      const float along = (sx * -nz + sz * nx) / n2;
+      float wx, wz;
+      o.FromFootprintDirection(-nz * along, nx * along, wx, wz);
+      Vector3 slide{before.x + wx, before.y, before.z + wz};
+      if (!groundPatches.empty()) {
+        const auto ground = GroundHeight(slide, before.y);
+        if (!ground)
+          break;
+        slide.y = *ground;
+      }
+      if (IsFree(slide, radius, height))
+        result = slide;
+      break;
     }
   }
   return result;
@@ -215,20 +316,23 @@ float GameplaySpace::CameraDistance(
       continue;
     }
     if (ignoreThinner > 0.0f &&
-        obstacle.maximum.x - obstacle.minimum.x < ignoreThinner &&
-        obstacle.maximum.z - obstacle.minimum.z < ignoreThinner) {
+        obstacle.FootprintHighX() - obstacle.FootprintLowX() < ignoreThinner &&
+        obstacle.FootprintHighZ() - obstacle.FootprintLowZ() < ignoreThinner) {
       continue;
     }
     float nearTime = 0.0f;
     float farTime = available;
-    const float origins[3]{origin.x, origin.y, origin.z};
-    const float directions[3]{direction.x, direction.y, direction.z};
-    const float minimum[3]{obstacle.minimum.x - radius,
+    float origins[3]{0, origin.y, 0};
+    float directions[3]{0, direction.y, 0};
+    obstacle.ToFootprint(origin.x, origin.z, origins[0], origins[2]);
+    obstacle.ToFootprintDirection(direction.x, direction.z, directions[0],
+                                  directions[2]);
+    const float minimum[3]{obstacle.FootprintLowX() - radius,
                            obstacle.minimum.y - radius,
-                           obstacle.minimum.z - radius};
-    const float maximum[3]{obstacle.maximum.x + radius,
+                           obstacle.FootprintLowZ() - radius};
+    const float maximum[3]{obstacle.FootprintHighX() + radius,
                            obstacle.maximum.y + radius,
-                           obstacle.maximum.z + radius};
+                           obstacle.FootprintHighZ() + radius};
     bool hit = true;
     for (int axis = 0; axis < 3; ++axis) {
       if (std::abs(directions[axis]) < 0.00001f) {

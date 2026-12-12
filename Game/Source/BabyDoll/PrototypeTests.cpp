@@ -19,6 +19,65 @@ auto PrototypeTests::Run() -> int {
 		RunBabyDollAudioTests(check);
 		RunAudioAuthoringTests(check);
 		RunContentSceneTests(check);
+		{
+			// 비스듬히(-36°) 놓은 테이블 박스: 감싸는 월드 상자의 모서리는 비어 있고, 돌린 박스만 막는다.
+			const auto table = [](float degrees) {
+				Transform t;
+				t.position = {0, 0, 0};
+				const float half = degrees * 3.14159265f / 360.0f;
+				t.rotation.y = std::sin(half);
+				t.rotation.w = std::cos(half);
+				const Vector3 center{0, 45, 0}, size{70, 45, 42};
+				const auto m = t.ToMatrix();
+				Vector3 low{1e9f, 1e9f, 1e9f}, high{-1e9f, -1e9f, -1e9f};
+				for (float x : {-1.f, 1.f}) for (float y : {-1.f, 1.f}) for (float z : {-1.f, 1.f}) {
+					const auto p = m.TransformPoint(center + Vector3{size.x * x, size.y * y, size.z * z});
+					low = {(std::min)(low.x, p.x), (std::min)(low.y, p.y), (std::min)(low.z, p.z)};
+					high = {(std::max)(high.x, p.x), (std::max)(high.y, p.y), (std::max)(high.z, p.z)};
+				}
+				PrototypeObstacle o{low, high};
+				o.SetTurnedBox(m, center, size);
+				return o;
+			};
+			GameplaySpace turned;
+			turned.obstacles.push_back(table(-36));
+			const auto& o = turned.obstacles.back();
+			check(o.turned && std::abs(o.halfX - 70) < .01f && std::abs(o.halfZ - 42) < .01f, "a table turned -36 degrees keeps a turned collision box");
+			// 감싸는 월드 상자 모서리 근처 중, 돌린 박스에서 가장 먼 점
+			Vector3 corner;
+			float best = -1;
+			for (float sx : {-1.f, 1.f}) for (float sz : {-1.f, 1.f}) {
+				const Vector3 p{sx * (o.maximum.x - 22), 0, sz * (o.maximum.z - 22)};
+				float lx, lz;
+				o.ToFootprint(p.x, p.z, lx, lz);
+				const float dx = (std::max)(0.f, std::abs(lx) - 70), dz = (std::max)(0.f, std::abs(lz) - 42);
+				if (dx * dx + dz * dz > best) { best = dx * dx + dz * dz; corner = p; }
+			}
+			check(best > 21 * 21, "the old world-axis box has a corner well outside the turned table");
+			float wx, wz;
+			check(turned.IsFree(corner, 20, 120), "the empty corner of a turned table no longer blocks");
+			o.FromFootprintDirection(0, 42 + 15, wx, wz);
+			check(!turned.IsFree({wx, 0, wz}, 20, 120), "the turned table still blocks right at its long side");
+			o.FromFootprintDirection(0, 82, wx, wz);
+			check(turned.IsFree({wx, 0, wz}, 20, 120), "the authored 82cm hiding entry is free beside a turned table");
+			// 긴 면에 비스듬히 밀어도 면을 따라 미끄러진다.
+			float fx, fz, ax, az;
+			o.FromFootprintDirection(0, 42 + 21, fx, fz);
+			o.FromFootprintDirection(30, -30, ax, az);
+			const Vector3 slid = turned.Move({fx, 0, fz}, {ax, 0, az}, 20, 120);
+			float sx, sz;
+			o.ToFootprint(slid.x, slid.z, sx, sz);
+			check(sx > 20 && sz >= 42 + 19.9f, "pushing into a turned side slides along it without entering");
+			o.FromFootprintDirection(-150, 42 + 21, fx, fz);
+			o.FromFootprintDirection(300, 0, ax, az);
+			check(turned.CanTraverse({fx, 0, fz}, {fx + ax, 0, fz + az}, 20, 120), "a path along a turned side is open");
+			o.FromFootprintDirection(0, 200, fx, fz);
+			check(!turned.CanTraverse({fx, 0, fz}, {-fx, 0, -fz}, 20, 120), "a path through a turned table is closed");
+			check(turned.CameraDistance({corner.x, 60, corner.z}, {0, 1, 0}, 100, 5) > 99, "a camera above the empty corner is not pulled in");
+			GameplaySpace square;
+			square.obstacles.push_back(table(90));
+			check(!square.obstacles.back().turned, "a quarter turn keeps the exact world-axis box");
+		}
 		InputState rawInput;
 		rawInput.PressKey(Key::S);
 		rawInput.PressKey(Key::Period);
