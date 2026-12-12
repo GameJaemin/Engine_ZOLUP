@@ -97,6 +97,9 @@
     <ClCompile Include="Editor\Source\EditorApplication.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
+    <ClCompile Include="Editor\Source\EditorLayout.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
     <ClCompile Include="Editor\Source\EditorAssetPicker.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
@@ -562,6 +565,9 @@
       <Filter>Game\Source\ThirdPerson</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\EditorApplication.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\EditorLayout.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\EditorAssetDragDrop.h">

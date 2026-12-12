@@ -42,29 +42,8 @@
 
 namespace
 {
-	// 기본 도킹 배치와 창 생성에서 같은 이름을 사용한다.
-	constexpr const char* PlayToolbarWindowName = "Play Toolbar";
-
-	std::string ResolveLayoutIniPath()
-	{
-		std::filesystem::path iniPath;
-		if (!Paths::GetAbsolutePath("Saved/Editor/imgui.ini", iniPath))
-		{
-			Log::Write(LogLevel::Warning, "Editor", "Could not resolve the editor layout path");
-			return {};
-		}
-
-		std::error_code error;
-		std::filesystem::create_directories(iniPath.parent_path(), error);
-		if (error)
-		{
-			Log::Write(LogLevel::Warning, "Editor", "Could not create the editor layout directory: " + error.message());
-			return {};
-		}
-
-		const std::u8string utf8Path = iniPath.u8string();
-		return std::string(utf8Path.begin(), utf8Path.end());
-	}
+	// 도킹하지 않는 고정 줄이다. 옛 이름 "Play Toolbar"는 저장된 배치의 도킹 칸을 가리키므로 쓰지 않는다.
+	constexpr const char* PlayToolbarWindowName = "##PlayToolbar";
 
 	void LoadEditorFont()
 	{
@@ -367,38 +346,6 @@ namespace
 			break;
 		}
 	}
-
-	/**
-	 * 도킹 공간을 오른쪽 Inspector, 아래 Content Browser, 왼쪽 Hierarchy와 가운데 Viewport로 나눈다.
-	 * 비율은 viewport 작업 영역 기준이다. viewportWindowName은 가운데에 둘 장면 창의 이름이다.
-	 */
-	void BuildDefaultDockLayout(ImGuiID dockSpaceID, const ImGuiViewport& viewport, const char* viewportWindowName)
-	{
-		ImGui::DockBuilderAddNode(dockSpaceID, ImGuiDockNodeFlags_DockSpace);
-		// 나누기 전에 크기를 정해야 나눈 비율이 정확하다.
-		ImGui::DockBuilderSetNodeSize(dockSpaceID, viewport.WorkSize);
-
-		// 나눌 때마다 centerID는 남은 칸으로 바뀌고, 마지막에 남은 칸에 Viewport를 배치한다.
-		ImGuiID centerID = dockSpaceID;
-		const ImGuiID rightID = ImGui::DockBuilderSplitNode(centerID, ImGuiDir_Right, 0.25f, nullptr, &centerID);
-		const ImGuiID bottomID = ImGui::DockBuilderSplitNode(centerID, ImGuiDir_Down, 0.3f, nullptr, &centerID);
-		// 남은 폭은 전체의 75%이므로 전체의 20%가 되도록 0.2 / 0.75를 사용한다.
-		const ImGuiID leftID = ImGui::DockBuilderSplitNode(centerID, ImGuiDir_Left, 0.2f / 0.75f, nullptr, &centerID);
-
-		// 남은 가운데 칸의 위쪽을 버튼 한 줄 높이만큼 떼어 툴바를 둔다. 가운데 칸 높이는 전체의 70%다.
-		const float toolbarHeight = ImGui::GetFrameHeight() + ImGui::GetStyle().WindowPadding.y * 2.0f;
-		const float toolbarRatio = toolbarHeight / (viewport.WorkSize.y * 0.7f);
-		const ImGuiID toolbarID = ImGui::DockBuilderSplitNode(centerID, ImGuiDir_Up, toolbarRatio, nullptr, &centerID);
-		// 탭 막대가 있으면 버튼 한 줄보다 칸이 커지므로 숨긴다.
-		ImGui::DockBuilderGetNode(toolbarID)->LocalFlags |= ImGuiDockNodeFlags_NoTabBar;
-
-		ImGui::DockBuilderDockWindow(PlayToolbarWindowName, toolbarID);
-		ImGui::DockBuilderDockWindow(InspectorPanel::WindowName, rightID);
-		ImGui::DockBuilderDockWindow(ContentBrowserPanel::WindowName, bottomID);
-		ImGui::DockBuilderDockWindow(HierarchyPanel::WindowName, leftID);
-		ImGui::DockBuilderDockWindow(viewportWindowName, centerID);
-		ImGui::DockBuilderFinish(dockSpaceID);
-	}
 }
 
 bool EditorApplication::OnInitialize(Engine& inEngine)
@@ -445,8 +392,7 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 	}
 
 	// Engine이 Run 초기화에서 ImGui Context를 만든 뒤 호출하므로 UI 호출이 아닌 설정 변경은 여기서 할 수 있다.
-	// 패널을 탭과 칸으로 붙일 수 있게 한다. 렌더러가 창 밖 출력을 지원하지 않아 멀티 뷰포트는 켜지 않는다.
-	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+	layout.Initialize();
 	// 떠 있는 창은 본문을 끌어도 움직이므로, 떠 있는 Viewport에서 선택 사각형을 끌면 창이 따라 움직인다. 제목 막대로만 옮기게 한다.
 	ImGui::GetIO().ConfigWindowsMoveFromTitleBarOnly = true;
 	LoadEditorFont();
@@ -457,12 +403,6 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 	if (!contentBrowserPanel.Initialize())
 	{
 		return false;
-	}
-
-	layoutIniPath = ResolveLayoutIniPath();
-	if (!layoutIniPath.empty())
-	{
-		ImGui::GetIO().IniFilename = layoutIniPath.c_str();
 	}
 
 	return true;
@@ -522,23 +462,12 @@ void EditorApplication::OnGui()
 
 	ImGuizmo::BeginFrame();
 
-	// 메뉴 막대가 창 위쪽을 먼저 차지해야 아래 도킹 공간과 기본 배치가 그 아래 영역(WorkPos, WorkSize)을 기준으로 잡힌다.
+	// 메뉴 막대와 Play 툴바가 창 위쪽을 먼저 차지해야 아래 도킹 공간과 기본 배치가 그 아래 영역(WorkPos, WorkSize)을 기준으로 잡힌다.
 	DrawMainMenuBar();
-
-	const ImGuiViewport* viewport = ImGui::GetMainViewport();
-	const ImGuiID dockSpaceID = ImGui::GetID("EditorDockSpace");
-
-	// ImGui가 첫 프레임을 시작할 때 ini를 읽는다. 복원된 도킹 노드가 없을 때만 기본 배치를 만든다.
-	if (ImGui::DockBuilderGetNode(dockSpaceID) == nullptr)
-	{
-		BuildDefaultDockLayout(dockSpaceID, *viewport, viewportSlots[0].panel->GetWindowName());
-	}
-
-	// 엔진 창 전체를 패널을 붙일 수 있는 도킹 공간으로 만든다. 패널보다 먼저 매 프레임 호출한다.
-	// 가운데 도킹 창이 없을 때는 뒤의 화면이 보이고 입력도 통과하게 한다.
-	ImGui::DockSpaceOverViewport(dockSpaceID, viewport, ImGuiDockNodeFlags_PassthruCentralNode);
-
 	DrawPlayToolbar();
+	// 패널보다 먼저 도킹 공간을 깔아야 패널 창이 칸에 들어간다.
+	layout.DrawDockSpace(viewportSlots[0].panel->GetWindowName());
+
 	// World가 없어도 창을 닫을 수 있게 world 확인보다 먼저 그린다.
 	unsavedChangesDialog.Draw();
 
@@ -559,7 +488,9 @@ void EditorApplication::OnGui()
 			ImGui::SetNextWindowFocus();
 			shouldFocusPlayViewport = false;
 		}
-		droppedPrefabPaths[i] = slot.panel->Draw(*slot.viewport, gizmoSettings, i == 0 ? nullptr : &slot.isOpen, selection, visibility, world);
+		droppedPrefabPaths[i] = slot.panel->Draw(*slot.viewport, gizmoSettings, i == 0 ? nullptr : &slot.isOpen, selection, visibility, world,
+			layout.IsMaximized(slot.panel->GetWindowName()));
+		if (slot.panel->WasMaximizeTogglePressed()) { layout.RequestToggleMaximize(slot.panel->GetWindowName()); }
 
 		(void)slot.viewport->TryBeginCameraControl(slot.panel->WasImageCameraPressed());
 		if (slot.viewport->IsPanelFocused()) { activeViewportIndex = i; }
@@ -615,6 +546,12 @@ void EditorApplication::OnGui()
 		if (ImGui::Shortcut(ImGuiKey_W, ImGuiInputFlags_RouteGlobal)) { gizmoSettings.mode = ViewportGizmoMode::Move; }
 		if (ImGui::Shortcut(ImGuiKey_E, ImGuiInputFlags_RouteGlobal)) { gizmoSettings.mode = ViewportGizmoMode::Rotate; }
 		if (ImGui::Shortcut(ImGuiKey_R, ImGuiInputFlags_RouteGlobal)) { gizmoSettings.mode = ViewportGizmoMode::Scale; }
+	}
+
+	// 마지막으로 초점을 받은 패널을 최대화하거나 복원한다. Play 중 게임 창에 초점이 있으면 Shift+Space는 게임 입력이므로 받지 않는다.
+	if (canEditSelection && !isGameViewFocused && ImGui::Shortcut(ImGuiMod_Shift | ImGuiKey_Space, ImGuiInputFlags_RouteGlobal))
+	{
+		if (const char* panelName = layout.GetLastFocusedPanelName()) { layout.RequestToggleMaximize(panelName); }
 	}
 
 	// 창마다 기즈모 편집, 프리팹 드롭, 클릭과 사각형 선택을 그 창의 카메라로 처리한다.
@@ -1036,7 +973,11 @@ void EditorApplication::ReleaseOldAssetObjects()
 
 void EditorApplication::DrawPlayToolbar()
 {
-	if (ImGui::Begin(PlayToolbarWindowName, nullptr, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse))
+	// 메뉴 막대 바로 아래에 고정한다. 이 높이만큼 작업 영역(WorkPos, WorkSize)이 줄어 도킹 공간이 그 아래에 놓인다.
+	// 패널이 아니므로 도킹, 이동, 크기 조절을 하지 않고 위치도 저장하지 않는다.
+	const float toolbarHeight = ImGui::GetFrameHeight() + ImGui::GetStyle().WindowPadding.y * 2.0f;
+	if (ImGui::BeginViewportSideBar(PlayToolbarWindowName, ImGui::GetMainViewport(), ImGuiDir_Up, toolbarHeight,
+		ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoSavedSettings))
 	{
 		const EditorPlayState state = worldSession->GetPlayState();
 		const bool isPaused = state == EditorPlayState::Paused;
@@ -1068,7 +1009,7 @@ void EditorApplication::DrawPlayToolbar()
 		if (ColoredButton(StopLabel, ImVec4(0.65f, 0.20f, 0.20f, 1.0f))) { playRequest = EditorPlayRequest::Stop; }
 		ImGui::EndDisabled();
 	}
-	// Begin이 false를 반환해도 End는 항상 호출한다.
+	// BeginViewportSideBar 안에서 Begin을 부르므로 결과와 관계없이 End를 부른다.
 	ImGui::End();
 }
 
@@ -1126,6 +1067,17 @@ void EditorApplication::DrawMainMenuBar()
 		}
 		ImGui::Separator();
 		ImGui::MenuItem(StatsPanel::WindowName, nullptr, &isStatsOpen);
+
+		// 메뉴를 펼치면 초점이 메뉴로 옮겨 가므로, 그 전에 마지막으로 초점을 받은 패널을 대상으로 한다.
+		ImGui::Separator();
+		const char* panelName = layout.GetLastFocusedPanelName();
+		const bool isMaximized = layout.IsAnyMaximized();
+		const std::string maximizeLabel = isMaximized ? std::string("최대화 해제")
+			: "패널 최대화" + (panelName != nullptr ? " (" + std::string(panelName) + ")" : std::string());
+		if (ImGui::MenuItem(maximizeLabel.c_str(), "Shift+Space", false, isMaximized || panelName != nullptr))
+		{
+			layout.RequestToggleMaximize(panelName);
+		}
 		ImGui::EndMenu();
 	}
 
