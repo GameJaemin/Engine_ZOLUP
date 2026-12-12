@@ -9,6 +9,7 @@
 // Windowsx.h의 매크로가 WindowsApplication::IsMinimized 정의를 바꾸지 않도록 한다.
 #undef IsMinimized
 
+#include <algorithm>
 #include <cstdio>
 #include <utility>
 
@@ -472,6 +473,77 @@ bool WindowsApplication::GetClientSize(int& outWidth, int& outHeight) const
 
 	outWidth = clientRect.right - clientRect.left;
 	outHeight = clientRect.bottom - clientRect.top;
+	return true;
+}
+
+bool WindowsApplication::GetWindowedFrameMetrics(RECT& outWorkRect, SIZE& outFrameSize) const
+{
+	MONITORINFO monitorInfo = { sizeof(monitorInfo) };
+	if (!GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitorInfo))
+	{
+		LogWindowsError("GetMonitorInfoW", GetLastError());
+		return false;
+	}
+
+	// 테두리 없는 전체 화면 중에는 지금 스타일에 테두리가 없으므로 Windowed로 돌아갈 때의 스타일로 계산한다.
+	const DWORD style = static_cast<DWORD>(windowMode == WindowMode::Windowed ? GetWindowLongPtrW(window, GWL_STYLE) : windowedStyle);
+	const DWORD exStyle = static_cast<DWORD>(GetWindowLongPtrW(window, GWL_EXSTYLE));
+	// 빈 사각형을 넓히면 테두리 두께만 남는다.
+	RECT frameRect = {};
+	if (!AdjustWindowRectExForDpi(&frameRect, style, FALSE, exStyle, GetDpiForWindow(window)))
+	{
+		LogWindowsError("AdjustWindowRectExForDpi", GetLastError());
+		return false;
+	}
+
+	outWorkRect = monitorInfo.rcWork;
+	outFrameSize = { frameRect.right - frameRect.left, frameRect.bottom - frameRect.top };
+	return true;
+}
+
+bool WindowsApplication::GetMaxClientSize(int& outWidth, int& outHeight) const
+{
+	RECT workRect = {};
+	SIZE frameSize = {};
+	if (window == nullptr || !GetWindowedFrameMetrics(workRect, frameSize)) { return false; }
+
+	outWidth = (workRect.right - workRect.left) - frameSize.cx;
+	outHeight = (workRect.bottom - workRect.top) - frameSize.cy;
+	return true;
+}
+
+bool WindowsApplication::SetClientSize(int width, int height)
+{
+	if (window == nullptr || windowMode != WindowMode::Windowed || IsIconic(window) || width <= 0 || height <= 0) { return false; }
+
+	RECT workRect = {};
+	SIZE frameSize = {};
+	if (!GetWindowedFrameMetrics(workRect, frameSize)) { return false; }
+
+	// 작업 영역은 모니터에서 작업 표시줄을 뺀 영역이다. 넘치면 창 일부가 화면 밖에 놓이므로 줄이지 않고 거절한다.
+	const LONG windowWidth = width + frameSize.cx;
+	const LONG windowHeight = height + frameSize.cy;
+	if (windowWidth > workRect.right - workRect.left || windowHeight > workRect.bottom - workRect.top) { return false; }
+
+	// 최대화된 창의 크기만 바꾸면 Windows가 최대화 상태로 계속 기억하므로 먼저 푼다.
+	if (IsZoomed(window)) { ShowWindow(window, SW_RESTORE); }
+
+	RECT currentRect = {};
+	if (!GetWindowRect(window, &currentRect))
+	{
+		LogWindowsError("GetWindowRect", GetLastError());
+		return false;
+	}
+
+	// 사용자가 놓은 왼쪽 위를 유지하고, 커진 창이 작업 영역을 넘으면 넘친 만큼 안으로 옮긴다. 크기는 위에서 작업 영역 안으로 확인했다.
+	const LONG left = std::clamp(currentRect.left, workRect.left, workRect.right - windowWidth);
+	const LONG top = std::clamp(currentRect.top, workRect.top, workRect.bottom - windowHeight);
+	if (!SetWindowPos(window, nullptr, left, top, windowWidth, windowHeight, SWP_NOZORDER | SWP_NOACTIVATE))
+	{
+		LogWindowsError("SetWindowPos", GetLastError());
+		return false;
+	}
+
 	return true;
 }
 

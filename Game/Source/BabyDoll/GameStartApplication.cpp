@@ -56,6 +56,8 @@ GameStartApplication::~GameStartApplication() = default;
 bool GameStartApplication::OnInitialize(Engine &engine) {
   auto &s = *impl;
   s.engine = &engine;
+  // 창 전체가 게임 화면이므로 게임 설정 메뉴가 창 모드 해상도를 바꿀 수 있게 한다.
+  engine.SetDisplaySettingsAllowed(true);
   if (s.launch.host || s.launch.join)
     PrototypeMap::onlineLaunch = s.launch;
   s.context = &engine.CreateWorldContext();
@@ -85,5 +87,7 @@ void GameStartApplication::OnShutdown() noexcept {
     s.context->SetRunning(false);
     s.context->SetWorld(nullptr);
   }
+  if (s.engine)
+    s.engine->SetDisplaySettingsAllowed(false);
   PrototypeMap::onlineLaunch.reset();
 }

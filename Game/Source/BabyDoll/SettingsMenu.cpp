@@ -1,4 +1,5 @@
 #include "SettingsMenu.h"
+#include "DisplaySettings.h"
 #include "PlayerUi.h"
 #include <algorithm>
 #include <array>
@@ -18,9 +19,9 @@ const std::vector<Item> &Items(int tab) {
       std::vector<Item>{Item::KeyMapping, Item::Sensitivity, Item::InvertY,
                         Item::FootHint, Item::PlayMode, Item::SoloMove,
                         Item::Guide, Item::ResetDefaults},
-      // Resolution is hidden: the game view now fills the window, so it has no
-      // effect until the window resolution can be changed. The saved value stays.
-      std::vector<Item>{Item::HeartMonitor, Item::HeartVisual, Item::MistakeFlash, Item::RearCam, Item::StitchRedLight,
+      // 해상도는 창 모드 창 크기다. 에디터 Play에서도 보이고 값도 저장되지만 엔진이 에디터 창에는 적용하지 않는다.
+      std::vector<Item>{Item::Resolution, Item::HeartMonitor, Item::HeartVisual,
+                        Item::MistakeFlash, Item::RearCam, Item::StitchRedLight,
                         Item::SmashShake, Item::SoundRingOcclusion},
       std::vector<Item>{Item::Volume, Item::HeartSound},
       std::vector<Item>{Item::Assist, Item::GodMode}};
@@ -87,7 +88,7 @@ std::string Value(const PlayerUi &ui, Item item, bool godMode,
     return ui.soloWasd ? "방향 이동" : alternatingFeet + " 교대";
   case Item::Resolution: {
     const auto r = PlayerUi::Resolutions[ui.resolution];
-    return ui.resolution == 0 ? "자동 (화면에 맞춤)"
+    return ui.resolution == 0 ? "창 크기 유지"
                               : std::to_string(r[0]) + " × " +
                                     std::to_string(r[1]);
   }
@@ -145,11 +146,27 @@ bool Step(PlayerUi &ui, Item item, int sign) {
     return true;
   case Item::Assist: ui.disableAssist = !ui.disableAssist; return true;
   case Item::Resolution: {
+    int maxWidth = 0, maxHeight = 0;
+    const auto *display = DisplaySettings::Get();
+    if (!display || !display->GetMaxWindowedResolution(maxWidth, maxHeight))
+      return false;
+    // 창 모드로 쓸 수 없는 크기는 건너뛴다. 0번(창 크기 유지)은 크기가 0이라 항상 들어가므로 반복이 끝난다.
     const int count = int(PlayerUi::Resolutions.size());
-    ui.resolution = (ui.resolution + (sign < 0 ? count - 1 : 1)) % count;
+    int next = ui.resolution;
+    do {
+      next = (next + (sign < 0 ? count - 1 : 1)) % count;
+    } while (PlayerUi::Resolutions[next][0] > maxWidth ||
+             PlayerUi::Resolutions[next][1] > maxHeight);
+    ui.resolution = next;
     return true;
   }
   default: return false;
+  }
+}
+void ApplyResolution(const PlayerUi &ui) {
+  if (auto *display = DisplaySettings::Get()) {
+    const auto size = PlayerUi::Resolutions[ui.resolution];
+    display->SetWindowedResolution(size[0], size[1]);
   }
 }
 void ResetDefaults(PlayerUi &ui) {

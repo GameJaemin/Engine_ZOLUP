@@ -62,7 +62,7 @@ struct PlayerUi {
   GameKeyBindings bindings;
   int captureBinding = -1;
   std::string bindingMessage;
-  // Physical Game view size. Auto fills the available editor Play area.
+  // 창 모드 해상도(Resolutions의 번호, 클라이언트 실제 픽셀). 0번은 창 크기를 바꾸지 않는다.
   int resolution = 0;
   static constexpr std::array<std::array<int, 2>, 5> Resolutions{
       {{0, 0}, {1280, 720}, {1920, 1080}, {2560, 1440}, {3840, 2160}}};

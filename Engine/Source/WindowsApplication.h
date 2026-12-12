@@ -67,6 +67,18 @@ public:
 	/** 클라이언트 영역 크기를 조회한다. 실패하면 출력값을 유지한다. */
 	bool GetClientSize(int& outWidth, int& outHeight) const;
 
+	/**
+	 * Windowed 창의 클라이언트 영역을 width x height 실제 픽셀로 바꾼다. 창의 왼쪽 위 위치를 유지하고, 작업 영역을 넘으면 안으로 옮긴다. 최대화 상태면 먼저 푼다.
+	 * Windowed가 아니거나, 최소화 중이거나, 크기가 0 이하이거나, 테두리를 더한 창이 작업 영역보다 크면 false이며 바꾸지 않는다.
+	 */
+	bool SetClientSize(int width, int height);
+
+	/**
+	 * Windowed 창이 지금 모니터의 작업 영역에 들어가는 가장 큰 클라이언트 크기를 실제 픽셀로 조회한다.
+	 * 테두리 없는 전체 화면 중에도 Windowed로 돌아갈 때의 테두리로 계산한다. 창이 없거나 실패하면 false이며 출력값을 유지한다.
+	 */
+	bool GetMaxClientSize(int& outWidth, int& outHeight) const;
+
 	/** 창의 최소화 상태를 조회한다. 창이 없으면 false다. */
 	bool IsMinimized() const;
 
@@ -105,6 +117,9 @@ private:
 
 	/** 드롭 대상의 창 등록을 해제하고 객체를 놓는다. 등록하지 않았으면 아무것도 하지 않는다. */
 	void ReleaseFileDropTarget();
+
+	/** 창이 있는 모니터의 작업 영역과, Windowed 스타일과 지금 배율의 테두리 두께(가로, 세로 합)를 구한다. 실패하면 로그를 남기고 false다. */
+	bool GetWindowedFrameMetrics(RECT& outWorkRect, SIZE& outFrameSize) const;
 
 private:
 	HWND window = nullptr;

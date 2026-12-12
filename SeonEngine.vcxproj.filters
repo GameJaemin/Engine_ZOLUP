@@ -235,6 +235,9 @@
     <ClCompile Include="Engine\Source\AssetManager.cpp">
       <Filter>Engine\Source</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\DisplaySettings.cpp">
+      <Filter>Engine\Source</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Engine.cpp">
       <Filter>Engine\Source</Filter>
     </ClCompile>
@@ -685,6 +688,9 @@
       <Filter>Engine\Source\Image</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\AssetManager.h">
+      <Filter>Engine\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\DisplaySettings.h">
       <Filter>Engine\Source</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Engine.h">

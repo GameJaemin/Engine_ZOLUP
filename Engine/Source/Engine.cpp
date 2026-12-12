@@ -231,7 +231,8 @@ int Engine::Run(IApplication& application)
 
 bool Engine::SetWindowMode(WindowMode mode)
 {
-	return windowsApplication.SetWindowMode(mode);
+	// 해상도 적용 규칙을 한곳에 두려고 DisplaySettings에 맡긴다. 앱의 전환이라 창 적용 허용은 따지지 않는다.
+	return displaySettings.ChangeWindowMode(mode);
 }
 
 WindowMode Engine::GetWindowMode() const

@@ -45,6 +45,8 @@ float SliderValue(const PlayerUi &ui, Item item);
 void SetSlider(PlayerUi &ui, Item item, float t);
 // ← → 또는 클릭으로 값 바꾸기. 슬라이더·켜고 끄기·고르기 항목만 바뀐다.
 bool Step(PlayerUi &ui, Item item, int sign);
+// 고른 해상도를 엔진의 창 모드 해상도로 넘긴다. 에디터 Play에서는 엔진이 값만 남기고 에디터 창에는 적용하지 않는다.
+void ApplyResolution(const PlayerUi &ui);
 // 저장되는 설정을 처음 값으로 되돌린다. 플레이 모드(솔로·협동)와 솔로 이동 방식은 유지한다.
 void ResetDefaults(PlayerUi &ui);
 

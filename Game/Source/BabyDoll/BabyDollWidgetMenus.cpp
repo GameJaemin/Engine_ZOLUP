@@ -84,6 +84,7 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     playerUi->sensitivity = playerUi->defaultSensitivity =
         config.mouseSensitivity;
     playerUi->Load();
+    SettingsMenu::ApplyResolution(*playerUi);
     // Editor/test sessions keep their explicit input profile on initialization.
     if (contentScene && contentScene->testing) {
       playerUi->soloControls = soloControls;
@@ -160,6 +161,7 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     if (auto *worldAudio = world ? world->GetAudioSystem() : nullptr)
       worldAudio->SetMasterVolume(ui.volume);
     inputAdapter.keys = ui.bindings;
+    SettingsMenu::ApplyResolution(ui);
     if (!ui.Save()) {
       toast = "설정을 저장하지 못했다";
       toastTime = 3;
