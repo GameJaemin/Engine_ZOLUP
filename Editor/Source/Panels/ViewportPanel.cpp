@@ -541,12 +541,13 @@ ViewportPanel::ViewportPanel(int inIndex)
 }
 
 std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, ViewportGizmoSettings& gizmoSettings, bool* isOpen,
-	EditorSelection& selection, const EditorVisibility& visibility, const World* world)
+	EditorSelection& selection, const EditorVisibility& visibility, const World* world, bool isMaximized)
 {
 	wasImageCameraPressed = false;
 	pickClick.reset();
 	boxSelect.reset();
 	didModifyWorld = false;
+	wasMaximizeTogglePressed = false;
 
 	if (!ImGui::Begin(windowName.c_str(), isOpen))
 	{
@@ -556,7 +557,8 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, Viewpor
 		return std::nullopt;
 	}
 
-	dockID = ImGui::GetWindowDockID();
+	// 새 뷰포트 창을 처음 붙일 칸으로 쓰이므로, 최대화 공간의 칸은 남기지 않는다.
+	if (!isMaximized) { dockID = ImGui::GetWindowDockID(); }
 
 	// Play World가 게임 입력을 받을지는 이 패널의 포커스로 정한다.
 	viewport.SetPanelFocused(ImGui::IsWindowFocused());
@@ -613,11 +615,17 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, Viewpor
 	}
 	ImGui::EndDisabled();
 
-	// 툴바 오른쪽 끝에 붙인다. 창이 좁아 앞 항목과 겹치면 View 종류 바로 뒤에 둔다.
+	// Maximize와 Show를 한 묶음으로 툴바 오른쪽 끝에 붙인다. 창이 좁아 앞 항목과 겹치면 View 종류 바로 뒤에 둔다.
+	// ### 뒤는 ID라서 글자가 Restore로 바뀌어도 같은 버튼이다.
 	ImGui::SameLine(0.0f, modeGroupSpacing);
-	const float showButtonWidth = ImGui::CalcTextSize("Show").x + ImGui::GetStyle().FramePadding.x * 2.0f;
-	const float rightAlignOffset = ImGui::GetContentRegionAvail().x - showButtonWidth;
+	const char* maximizeLabel = isMaximized ? "Restore###Maximize" : "Maximize###Maximize";
+	const ImGuiStyle& style = ImGui::GetStyle();
+	const float maximizeButtonWidth = ImGui::CalcTextSize(maximizeLabel, nullptr, true).x + style.FramePadding.x * 2.0f;
+	const float showButtonWidth = ImGui::CalcTextSize("Show").x + style.FramePadding.x * 2.0f;
+	const float rightAlignOffset = ImGui::GetContentRegionAvail().x - (maximizeButtonWidth + style.ItemSpacing.x + showButtonWidth);
 	if (rightAlignOffset > 0.0f) { ImGui::SetCursorPosX(ImGui::GetCursorPosX() + rightAlignOffset); }
+	if (ImGui::Button(maximizeLabel)) { wasMaximizeTogglePressed = true; }
+	ImGui::SameLine();
 	if (ImGui::Button("Show")) { ImGui::OpenPopup("ShowFlags"); }
 	if (ImGui::BeginPopup("ShowFlags"))
 	{

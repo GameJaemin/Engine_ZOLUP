@@ -17038,14 +17038,6 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "materials",
-					"value": [{
-							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-						}]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -17097,22 +17089,6 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
-					}
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "materials",
-					"value": [{
-							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-						}]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -17164,22 +17140,6 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
-					}
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "materials",
-					"value": [{
-							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-						}]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -17249,14 +17209,6 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "materials",
-					"value": [{
-							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-						}]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -17314,22 +17266,6 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
-					}
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "materials",
-					"value": [{
-							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-						}]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -17387,22 +17323,6 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
-					}
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "materials",
-					"value": [{
-							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-						}]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -17472,14 +17392,6 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "materials",
-					"value": [{
-							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-						}]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -17549,14 +17461,6 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "materials",
-					"value": [{
-							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-						}]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -17614,22 +17518,6 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
-					}
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "materials",
-					"value": [{
-							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-						}]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -17693,22 +17581,6 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
-					}
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "materials",
-					"value": [{
-							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-						}]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -17772,22 +17644,6 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
-					}
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "materials",
-					"value": [{
-							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-						}]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -17839,22 +17695,6 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
-					}
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "materials",
-					"value": [{
-							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-						}]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -17912,22 +17752,6 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
-					}
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "materials",
-					"value": [{
-							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-						}]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -17985,22 +17809,6 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
-					}
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "materials",
-					"value": [{
-							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-						}]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -18070,14 +17878,6 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "materials",
-					"value": [{
-							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-						}]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -18147,14 +17947,6 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "materials",
-					"value": [{
-							"path": "Game/Content/BabyDoll/TriggerAuthoring/Event.material.json"
-						}]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -18212,22 +18004,6 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
-					}
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "materials",
-					"value": [{
-							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-						}]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -18518,22 +18294,6 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
-					}
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "materials",
-					"value": [{
-							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-						}]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -18591,22 +18351,6 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
-					}
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "materials",
-					"value": [{
-							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-						}]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -18670,22 +18414,6 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
-					}
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "materials",
-					"value": [{
-							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-						}]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -18999,22 +18727,6 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
-					}
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "materials",
-					"value": [{
-							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-						}]
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",

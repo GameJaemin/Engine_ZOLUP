@@ -3,6 +3,7 @@
 #include "ComponentVisualizer.h"
 #include "EditorSelection.h"
 #include "EditorViewport.h"
+#include "EditorLayout.h"
 #include "EditorVisibility.h"
 #include "EditorWorldSession.h"
 #include "IApplication.h"
@@ -104,7 +105,7 @@ private:
 	// 툴바 버튼이 남기는 요청이다. Paused에서 Play 버튼은 Resume을 남긴다.
 	enum class EditorPlayRequest : unsigned char { Play, Pause, Resume, Stop };
 
-	/** OnGui에서 Play, Pause, Stop 버튼을 그리고 누른 버튼의 요청만 남긴다. */
+	/** 메뉴 막대 바로 아래 고정 줄에 Play, Pause, Stop 버튼을 그리고 누른 버튼의 요청만 남긴다. 도킹 공간보다 먼저 부른다. */
 	void DrawPlayToolbar();
 
 	/** OnUpdate 시작에서 남은 요청을 세션에 전달하고 비운다. */
@@ -113,7 +114,7 @@ private:
 	/** 편집 중이고 연 맵이 있으면 true다. File > Save 항목과 Ctrl+S가 같은 조건을 쓴다. */
 	bool CanSave() const;
 
-	/** OnGui 맨 앞에서 창 맨 위의 메뉴 막대(File > Save, Edit > Undo, Redo, 창 > 뷰포트 창 열고 닫기)를 그리고, 고른 항목이나 단축키의 요청만 남긴다. 창 열고 닫기는 바로 바꾼다. */
+	/** OnGui 맨 앞에서 창 맨 위의 메뉴 막대(File > Save, Edit > Undo, Redo, 창 > 뷰포트 창 열고 닫기, 패널 최대화)를 그리고, 고른 항목이나 단축키의 요청만 남긴다. 창 열고 닫기는 바로 바꾼다. */
 	void DrawMainMenuBar();
 
 	/** File > Save나 Ctrl+S가 남긴 저장 요청을 처리하고 결과를 로그로 알린다. */
@@ -188,8 +189,8 @@ private:
 	// 모든 뷰포트 창이 함께 쓰는 기즈모 모드와 스냅 설정이다.
 	ViewportGizmoSettings gizmoSettings;
 
-	// ImGui가 이 문자열을 빌려 쓰며, OnShutdown 뒤 Context를 파괴할 때도 사용한다.
-	std::string layoutIniPath;
+	// 도킹 배치를 맡는다. ImGui가 Context를 파괴할 때도 배치 파일 경로를 읽으므로 이 앱과 수명이 같아야 한다.
+	EditorLayout layout;
 
 	// 다음 OnUpdate에서 처리할 요청이다. 패널이 World를 순회하는 중에 World를 바꾸지 않도록 미룬다.
 	std::optional<EditorPlayRequest> playRequest;

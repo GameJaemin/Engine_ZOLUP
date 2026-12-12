@@ -106,7 +106,6 @@ auto PrototypeTriggerVolumeComponent::SetSize(Vector3 full) -> bool {
       return false;
     Item()->halfExtents = {50, 50, 50};
     GetGameObject()->GetComponent<TransformComponent>()->SetScale(full / 100.f);
-    Refresh();
     return true;
   }
 
@@ -259,33 +258,22 @@ auto PrototypeTriggerVolumeComponent::Actions() const -> std::vector<std::string
     return out;
   }
 
-auto PrototypeTriggerVolumeComponent::Refresh() -> void {
-    auto *i = Item();
-    if (!i || !TriggerAuthoring::ValidSize(i->halfExtents) ||
-        i->role != "trigger" || HasBegunPlay() ||
+auto PrototypeTriggerVolumeComponent::Shown() const -> bool {
+    if (!GetGameObject() || GetGameObject()->IsPendingDestroy() ||
         !GetGameObject()->GetWorld().IsEditorWorld() || !previewEnabled ||
-        !TriggerAuthoring::show ||
-        (!TriggerAuthoring::showEvents && i->triggerEvent != "enter")) {
-      SetStaticMesh(nullptr);
-      return;
-    }
+        !TriggerAuthoring::show)
+      return false;
+    const auto *i = Item();
+    if (!i || !TriggerAuthoring::ValidSize(i->halfExtents) ||
+        i->role != "trigger" ||
+        (!TriggerAuthoring::showEvents && i->triggerEvent != "enter"))
+      return false;
     float y = GetGameObject()
                   ->GetComponent<TransformComponent>()
                   ->GetWorldPosition()
                   .y;
-    if ((TriggerAuthoring::floorFilter == 1 && y < -100) ||
-        (TriggerAuthoring::floorFilter == 2 && y >= -100)) {
-      SetStaticMesh(nullptr);
-      return;
-    }
-    const char *style = !i->enabled                  ? "Disabled"
-                        : i->triggerEvent == "enter" ? "Area"
-                                                     : "Event";
-    SetStaticMesh(AssetManager::Get().LoadStaticMesh(
-        "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"));
-    (void)SetMaterial(0, AssetManager::Get().LoadMaterial(
-        std::string("Game/Content/BabyDoll/TriggerAuthoring/") + style +
-        ".material.json"));
+    return !((TriggerAuthoring::floorFilter == 1 && y < -100) ||
+             (TriggerAuthoring::floorFilter == 2 && y >= -100));
   }
 
 auto TriggerAuthoring::DrawPanel() -> void {
@@ -309,7 +297,7 @@ auto TriggerAuthoring::DrawPanel() -> void {
     ImGui::Combo("층 필터", &floorFilter, "모든 층\0지상 1층\0지하 1층\0");
     ImGui::TextWrapped("초록: 진입 영역 / 주황: 이벤트형 / 회색: 비활성");
       ImGui::TextWrapped("파랑: 상호작용 박스 (Inspector에서 중심·반크기 편집, 모두 0이면 자동)");
-    ImGui::TextWrapped("프레임을 클릭하거나 Hierarchy에서 TRG를 선택하세요. "
+    ImGui::TextWrapped("아이콘을 클릭하거나 Hierarchy에서 TRG를 선택하세요. "
                        "F로 확대하고 Transform으로 이동하세요.");
     ImGui::TextWrapped("Inspector의 전체 크기(cm)는 실제 판정 크기입니다. "
                        "Ctrl+Z/Y 되돌리기, Ctrl+S 저장.");
@@ -332,12 +320,11 @@ auto TriggerAuthoring::DrawPanel() -> void {
     }
   }
   ImGui::End();
-  RefreshAll();
 }
 
 auto TriggerAuthoring::Register(TypeRegistry<Component> &r) -> bool {
   using C = PrototypeTriggerVolumeComponent;
-  if (!r.Register<C, StaticMeshComponent>(
+  if (!r.Register<C, Component>(
           "PrototypeTriggerVolumeComponent",
           {.isInternal = true,
            .description =
@@ -347,7 +334,6 @@ auto TriggerAuthoring::Register(TypeRegistry<Component> &r) -> bool {
       "previewEnabled", [](const C &c) { return c.previewEnabled; },
       [](C &c, bool v) {
         c.previewEnabled = v;
-        c.Refresh();
       },
       {.displayName = "이 트리거 프레임 표시"});
   const auto read = FieldVisibility::ReadOnly;
@@ -386,7 +372,6 @@ auto TriggerAuthoring::Register(TypeRegistry<Component> &r) -> bool {
              if (!c.Editable())
                return false;
              c.Item()->enabled = v;
-             c.Refresh();
              return true;
            },
            {.displayName = "트리거 활성화"}, true) &&
@@ -419,7 +404,6 @@ auto TriggerAuthoring::Register(TypeRegistry<Component> &r) -> bool {
              if (!c.Editable() || v.empty())
                return false;
              c.Item()->triggerEvent = v;
-             c.Refresh();
              return true;
            },
            {.displayName = "발동 이벤트 코드"}, true) &&

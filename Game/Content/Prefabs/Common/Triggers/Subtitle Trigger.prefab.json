@@ -28,24 +28,6 @@
 					"field": "triggerActions",
 					"value": "say|여기에 자막을 입력하세요"
 				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0"
-					}
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "PrototypeTriggerVolumeComponent",
-					"field": "materials",
-					"value": [
-						{
-							"path": "Game/Content/BabyDoll/TriggerAuthoring/Area.material.json"
-						}
-					]
-				}, {
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
 					"targetName": "트리거 실행 단계",
 					"component": "TriggerActionComponent",
