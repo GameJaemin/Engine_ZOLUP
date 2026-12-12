@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "name": "ObjectUVSet",
+  "source": "../../../Intermediate/AssetPipeline/ObjectUVSet/ObjectUVSet_Source_NoTex.blend",
+  "originalSource": "D:/Baby Doll/지하/Object UV Set.fbx (missing textures Connector_Baked_CurrentColors.png, ControlPanel_Baked_CurrentColors.png, sci-fi_energy_cylinder base colors; switch source back once found)",
+  "output": "Game/Content/BabyDoll/B1F/Props/ObjectUVSet",
+  "sampleRate": 30
+}
