@@ -513,7 +513,8 @@ namespace
 					pair = std::prev(state.overlaps.end());
 				}
 				// 한 쌍 사이에 접촉이 여럿일 수 있어 첫 접촉에서만 시작을 알린다.
-				if (++pair->contactCount != 1) { continue; }
+				++pair->contactCount;
+				if (pair->contactCount != 1) { continue; }
 
 				ColliderComponent* collider1 = FindCollider(state, event.body1);
 				ColliderComponent* collider2 = FindCollider(state, event.body2);
@@ -525,7 +526,10 @@ namespace
 			}
 
 			// 서로 막는 접촉처럼 겹침으로 기록하지 않은 쌍은 넘어간다.
-			if (pair == state.overlaps.end() || --pair->contactCount > 0) { continue; }
+			if (pair == state.overlaps.end()) { continue; }
+
+			--pair->contactCount;
+			if (pair->contactCount > 0) { continue; }
 
 			const bool notified = pair->notified;
 			*pair = state.overlaps.back();
