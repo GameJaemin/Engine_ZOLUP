@@ -21,6 +21,8 @@ struct BabyDollAudioFrame
 	bool hidden = false;
 	bool occluded = false;
 	bool sameFloor = true;
+	// 설정 "심장 소리". 꺼도 박동 위상은 계속 흘러 다시 켜면 박자가 맞는다.
+	bool heartbeat = true;
 };
 
 struct SoundscapeMix

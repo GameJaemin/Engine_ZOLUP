@@ -2,6 +2,7 @@
 #include "AssetManager.h"
 #include "HudStyle.h"
 #include "Texture/Texture2D.h"
+#include "UI/UIScale.h"
 #include "UI/CanvasPanel.h"
 #include "UI/CanvasPanelSlot.h"
 #include "UI/ImageWidget.h"
@@ -10,7 +11,7 @@
 #include "World.h"
 #include <algorithm>
 namespace BabyDoll {
-HudRoot::HudRoot() {
+HudRoot::HudRoot(Layout l) : layout(l) {
   auto p = std::make_unique<CanvasPanel>();
   root = p.get();
   detached = std::move(p);
@@ -24,8 +25,29 @@ void HudRoot::Attach(World *w) {
     world = w;
   }
 }
+Vector2 HudRoot::CanvasSize() const {
+  const Vector2 size = root->GetCachedGeometry().GetLocalSize();
+  return size.x > 0 && size.y > 0 ? size : UIDesignSize;
+}
 Vector2 HudRoot::ToCanvas(const Vector2 &absolute) const {
-  return root->GetCachedGeometry().AbsoluteToLocal(absolute);
+  Vector2 p = root->GetCachedGeometry().AbsoluteToLocal(absolute);
+  if (layout == Layout::Artboard) {
+    const Vector2 canvas = CanvasSize();
+    p.x -= (canvas.x - UIDesignSize.x) * .5f;
+    p.y -= (canvas.y - UIDesignSize.y) * .5f;
+  }
+  return p;
+}
+void HudRoot::Place(CanvasPanelSlot &slot, Vector2 pos, Vector2 size,
+                    Vector2 anchor) const {
+  if (layout == Layout::Artboard) {
+    // 아트보드 안의 앵커 점을 화면 가운데 기준 거리로 바꾼다.
+    pos.x += (anchor.x - .5f) * UIDesignSize.x;
+    pos.y += (anchor.y - .5f) * UIDesignSize.y;
+    anchor = {.5f, .5f};
+  }
+  slot.SetAnchors({anchor, anchor});
+  slot.SetOffsets({pos.x, pos.y, size.x, size.y});
 }
 void HudRoot::Detach() {
   if (world) {
@@ -63,9 +85,8 @@ void HudRoot::Set(Text &t, const std::string &v, Vector2 pos, Vector2 anchor,
   t.view->SetColor(c);
   t.view->SetAlpha(a);
   t.view->Prepass(1);
-  t.slot->SetAnchors({anchor, anchor});
   t.slot->SetAlignment(align);
-  t.slot->SetOffsets({pos.x, pos.y, 0, 0});
+  Place(*t.slot, pos, {}, anchor);
 }
 void HudRoot::Set(Image &t, const std::string &path, Vector2 pos, Vector2 size,
                   Vector2 anchor, float a, Vector3 c) {
@@ -77,8 +98,14 @@ void HudRoot::Set(Image &t, const std::string &path, Vector2 pos, Vector2 size,
   }
   t.view->SetColor(c);
   t.view->SetAlpha(a);
-  t.slot->SetAnchors({anchor, anchor});
-  t.slot->SetOffsets({pos.x, pos.y, size.x, size.y});
+  t.slot->SetAlignment({});
+  Place(*t.slot, pos, size, anchor);
+}
+void HudRoot::SetStretch(Image &t, const std::string &path, Vector2 minimum,
+                         Vector2 maximum, float a, Vector3 c) {
+  Set(t, path, {}, {}, {}, a, c);
+  t.slot->SetAnchors({minimum, maximum});
+  t.slot->SetOffsets({0, 0, 0, 0});
 }
 void HudRoot::SetRenderTarget(Image &t,
                               std::shared_ptr<const TextureRenderTarget2D> target,
@@ -88,17 +115,17 @@ void HudRoot::SetRenderTarget(Image &t,
   t.view->SetRenderTarget(std::move(target));
   t.view->SetColor({1, 1, 1});
   t.view->SetAlpha(a);
-  t.slot->SetAnchors({anchor, anchor});
-  t.slot->SetOffsets({pos.x, pos.y, size.x, size.y});
+  Place(*t.slot, pos, size, anchor);
 }
-void HudRoot::Set(Panel &p, Vector2 pos, Vector2 size, float a, Vector3 c) {
+void HudRoot::Set(Panel &p, Vector2 pos, Vector2 size, float a, Vector3 c,
+                  Vector2 anchor) {
   const float edge = 12;
   float x[4]{pos.x, pos.x + edge, pos.x + size.x - edge, pos.x + size.x};
   float y[4]{pos.y, pos.y + edge, pos.y + size.y - edge, pos.y + size.y};
   for (int r = 0; r < 3; ++r)
     for (int k = 0; k < 3; ++k)
       Set(p.slices[r * 3 + k], BabyDollHudStyle::PanelImage(r, k), {x[k], y[r]},
-          {x[k + 1] - x[k], y[r + 1] - y[r]}, {}, a, c);
+          {x[k + 1] - x[k], y[r + 1] - y[r]}, anchor, a, c);
 }
 void HudRoot::Fade(float a) {
   for (auto *v : texts)

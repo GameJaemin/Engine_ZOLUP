@@ -1389,6 +1389,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 	soundFrame.action = brain->GetAction();
 	soundFrame.monsterState = brain->GetState();
 	soundFrame.bpm = heart->GetBPM();
+	soundFrame.heartbeat = !playerUi || playerUi->heartSound;
 	soundFrame.strideCm = config.dollStrideLength;
 	soundFrame.ladderStepCm = config.ladderStep;
 	soundFrame.maxSpeed = config.maxSpeed;
@@ -2088,7 +2089,7 @@ void BabyDollApplication::UpdateInteractionPrompt()
 		if (state.interactActive && InteractionNeedsHold(target)) { state.hold = true; state.interactSubAction = "누르고 있기"; }
 		state.boxStyle = levelScenario && levelScenario->Tune("interactPromptBox", 0.0f) > 0.5f;
 		if (state.interact && camera)
-			if (const auto anchor = InteractionAnchor(target)) { state.interactAnchor = BabyDoll::ProjectToHud(*camera, *anchor); }
+			if (const auto anchor = InteractionAnchor(target)) { state.interactAnchor = BabyDoll::ProjectToHud(*camera, *anchor, interactionPrompt.CanvasSize()); }
 		const float deniedAge=gameTime-lockedFeedbackStart;
 		state.shakeOffset=lockedFeedback&&deniedAge>=0&&deniedAge<.15f?4*std::sin(deniedAge*120)*(1-deniedAge/.15f):0;
 		const bool sameTarget = target.kind == promptActiveTarget.kind && target.index == promptActiveTarget.index;
@@ -2109,7 +2110,7 @@ void BabyDollApplication::UpdateInteractionPrompt()
 			state.interact = true; state.interactPreview = false; state.interactActive = true;
 			state.interactAction = "숨는 중"; state.interactSubAction = "떼면 나옴";
 			state.hold = state.holding = true; state.holdTime = gameTime;
-			state.interactAnchor = camera ? BabyDoll::ProjectToHud(*camera, player->GetPosition() + Vector3{0.0f, 110.0f, 0.0f}) : std::nullopt;
+			state.interactAnchor = camera ? BabyDoll::ProjectToHud(*camera, player->GetPosition() + Vector3{0.0f, 110.0f, 0.0f}, interactionPrompt.CanvasSize()) : std::nullopt;
 		}
 		// 아이템 사용은 대상이 없을 때 같은 키로 일어난다(UseHand). 키가 같으면 대상이 있을 때는 상호작용만 안내한다.
 		state.useItem = inventory->Get(1) != 0 && player->GetMode() == PlayerMode::Moving && !traversal->IsActive() &&

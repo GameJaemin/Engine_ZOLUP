@@ -96,11 +96,12 @@ void BodyHeartVisual::Draw(HudRoot &root, CameraComponent &camera,
   ray = ray / distance;
   // The player mesh isn't in GameplaySpace; real walls/doors still occlude.
   if (space.CameraDistance(eye, ray, distance, 0) < distance - 3) return;
-  auto p = ProjectToHud(camera, chest);
+  const Vector2 canvas = root.CanvasSize();
+  auto p = ProjectToHud(camera, chest, canvas);
   if (!p) return;
   const float pixelWidth = camera.GetProjectionMode() == CameraProjectionMode::Orthographic
-    ? widthCm * 1080 / camera.GetOrthographicHeight()
-    : widthCm * 540 / ((std::max)(distance, 1.f) *
+    ? widthCm * canvas.y / camera.GetOrthographicHeight()
+    : widthCm * canvas.y * .5f / ((std::max)(distance, 1.f) *
         std::tan(camera.GetVerticalFovDegrees() * .00872664626f));
   const auto bump = [](float x) { return std::exp(-x*x); };
   // One lub-dub pair per cardiac cycle, 60/BPM seconds long.

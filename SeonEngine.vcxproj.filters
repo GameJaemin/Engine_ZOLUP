@@ -1507,6 +1507,8 @@
     <ClCompile Include="Game\Source\BabyDoll\PlayerGameHud.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\BodyHeartVisual.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\BodyHeartVisual.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\HeartMonitorHud.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\HeartMonitorHud.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\BabyDollWidgetHud.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>

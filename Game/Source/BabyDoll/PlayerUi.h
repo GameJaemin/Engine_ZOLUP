@@ -12,7 +12,8 @@ struct PlayerUi {
   PlayerUi();
   PlayerGameHud game;
   PlayerModalHud modal;
-  BabyDoll::HudRoot hud;
+  // 메뉴는 1920×1080 한 장으로 짰으므로 화면 가운데 아트보드에 놓는다.
+  BabyDoll::HudRoot hud{BabyDoll::HudRoot::Layout::Artboard};
   // Level change fade over the whole Game view. Attached after the other
   // roots so it covers them.
   BabyDoll::HudRoot levelFade;
@@ -32,6 +33,14 @@ struct PlayerUi {
   float volume = 1, sensitivity = .1f;
   bool disableAssist = false, loaded = false;
   bool soloControls = false, soloWasd = false;
+  // 화면 오른쪽 아래 심박 표시(숫자 · 심전도). 기본은 켜짐.
+  bool heartMonitor = true;
+  // 캐릭터 가슴 위에서 뛰는 심장(BodyHeartVisual). 기본은 꺼짐.
+  bool heartVisual = false;
+  // 박동마다 나는 심장 소리. 기본은 켜짐.
+  bool heartSound = true;
+  // 발을 틀렸을 때 틀린 발 쪽 화면 절반에 번지는 붉은 효과. 기본은 꺼짐.
+  bool mistakeFlash = false;
   // 스티치 추격 중 화면 오른쪽 위 후방 CCTV 화면 표시.
   bool rearCam = false;
   // 스티치 앞의 빨간 불(정면 조명 + 보조 조명). 기본은 꺼짐.

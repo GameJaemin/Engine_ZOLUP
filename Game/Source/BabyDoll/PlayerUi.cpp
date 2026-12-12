@@ -58,6 +58,14 @@ void PlayerUi::Load() {
     soloControls = d["soloControls"].GetBool();
   if (d.HasMember("soloWasd") && d["soloWasd"].IsBool())
     soloWasd = d["soloWasd"].GetBool();
+  if (d.HasMember("heartMonitor") && d["heartMonitor"].IsBool())
+    heartMonitor = d["heartMonitor"].GetBool();
+  if (d.HasMember("heartVisual") && d["heartVisual"].IsBool())
+    heartVisual = d["heartVisual"].GetBool();
+  if (d.HasMember("heartSound") && d["heartSound"].IsBool())
+    heartSound = d["heartSound"].GetBool();
+  if (d.HasMember("mistakeFlash") && d["mistakeFlash"].IsBool())
+    mistakeFlash = d["mistakeFlash"].GetBool();
   if (d.HasMember("rearCam") && d["rearCam"].IsBool())
     rearCam = d["rearCam"].GetBool();
   if (d.HasMember("stitchRedLight") && d["stitchRedLight"].IsBool())
@@ -106,6 +114,10 @@ bool PlayerUi::Save() const {
     << ",\"disableAssist\":" << (disableAssist ? "true" : "false")
     << ",\"soloControls\":" << (soloControls ? "true" : "false")
     << ",\"soloWasd\":" << (soloWasd ? "true" : "false")
+    << ",\"heartMonitor\":" << (heartMonitor ? "true" : "false")
+    << ",\"heartVisual\":" << (heartVisual ? "true" : "false")
+    << ",\"heartSound\":" << (heartSound ? "true" : "false")
+    << ",\"mistakeFlash\":" << (mistakeFlash ? "true" : "false")
     << ",\"rearCam\":" << (rearCam ? "true" : "false")
     << ",\"stitchRedLight\":" << (stitchRedLight ? "true" : "false")
     << ",\"smashShake\":" << (smashShake ? "true" : "false")

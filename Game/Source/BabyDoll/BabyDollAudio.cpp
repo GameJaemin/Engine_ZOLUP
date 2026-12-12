@@ -294,7 +294,7 @@ void BabyDollAudio::Step(float deltaTime, const BabyDollAudioFrame& frame)
 		if (heartPhase >= 1.0f)
 		{
 			heartPhase = std::fmod(heartPhase, 1.0f);
-			Play("heartbeat", {}, HeartbeatPresentationGain(frame.bpm));
+			if (frame.heartbeat) { Play("heartbeat", {}, HeartbeatPresentationGain(frame.bpm)); }
 		}
 	}
 	UpdateMix();

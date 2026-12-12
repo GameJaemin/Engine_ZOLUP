@@ -20,9 +20,9 @@ const std::vector<Item> &Items(int tab) {
                         Item::Guide, Item::ResetDefaults},
       // Resolution is hidden: the game view now fills the window, so it has no
       // effect until the window resolution can be changed. The saved value stays.
-      std::vector<Item>{Item::RearCam, Item::StitchRedLight,
+      std::vector<Item>{Item::HeartMonitor, Item::HeartVisual, Item::MistakeFlash, Item::RearCam, Item::StitchRedLight,
                         Item::SmashShake, Item::SoundRingOcclusion},
-      std::vector<Item>{Item::Volume},
+      std::vector<Item>{Item::Volume, Item::HeartSound},
       std::vector<Item>{Item::Assist, Item::GodMode}};
   return tabs[std::clamp(tab, 0, TabCount - 1)];
 }
@@ -53,6 +53,10 @@ std::string Label(Item item) {
   case Item::Guide: return "조작 가이드 다시 보기";
   case Item::ResetDefaults: return "기본값으로 되돌리기";
   case Item::Resolution: return "해상도";
+  case Item::HeartMonitor: return "심박 표시";
+  case Item::HeartVisual: return "심장 시각 효과";
+  case Item::HeartSound: return "심장 소리";
+  case Item::MistakeFlash: return "발 실수 붉은 화면";
   case Item::RearCam: return "추격 CCTV 화면";
   case Item::StitchRedLight: return "스티치 빨간 불";
   case Item::SmashShake: return "내려치기 화면 흔들림";
@@ -87,6 +91,10 @@ std::string Value(const PlayerUi &ui, Item item, bool godMode,
                               : std::to_string(r[0]) + " × " +
                                     std::to_string(r[1]);
   }
+  case Item::HeartMonitor: return OnOff(ui.heartMonitor);
+  case Item::HeartVisual: return OnOff(ui.heartVisual);
+  case Item::HeartSound: return OnOff(ui.heartSound);
+  case Item::MistakeFlash: return OnOff(ui.mistakeFlash);
   case Item::RearCam: return OnOff(ui.rearCam);
   case Item::StitchRedLight: return OnOff(ui.stitchRedLight);
   case Item::SmashShake: return OnOff(ui.smashShake);
@@ -125,6 +133,10 @@ bool Step(PlayerUi &ui, Item item, int sign) {
   case Item::FootHint: ui.footHint = !ui.footHint; return true;
   case Item::PlayMode: ui.soloControls = !ui.soloControls; return true;
   case Item::SoloMove: ui.soloWasd = !ui.soloWasd; return true;
+  case Item::HeartMonitor: ui.heartMonitor = !ui.heartMonitor; return true;
+  case Item::HeartVisual: ui.heartVisual = !ui.heartVisual; return true;
+  case Item::HeartSound: ui.heartSound = !ui.heartSound; return true;
+  case Item::MistakeFlash: ui.mistakeFlash = !ui.mistakeFlash; return true;
   case Item::RearCam: ui.rearCam = !ui.rearCam; return true;
   case Item::StitchRedLight: ui.stitchRedLight = !ui.stitchRedLight; return true;
   case Item::SmashShake: ui.smashShake = !ui.smashShake; return true;
@@ -148,6 +160,10 @@ void ResetDefaults(PlayerUi &ui) {
   ui.footHint = defaults.footHint;
   ui.volume = defaults.volume;
   ui.resolution = defaults.resolution;
+  ui.heartMonitor = defaults.heartMonitor;
+  ui.heartVisual = defaults.heartVisual;
+  ui.heartSound = defaults.heartSound;
+  ui.mistakeFlash = defaults.mistakeFlash;
   ui.rearCam = defaults.rearCam;
   ui.stitchRedLight = defaults.stitchRedLight;
   ui.smashShake = defaults.smashShake;

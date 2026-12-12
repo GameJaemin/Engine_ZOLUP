@@ -77,10 +77,14 @@ struct InteractionPromptUi::Impl {
     if (look.anchor) {
       // 14장: 대상에서 오른쪽으로 PromptOffset 띄우고 세로 가운데를 맞춘다.
       p = {look.anchor->x + PromptOffset, look.anchor->y - height * .5f};
-      p.x = std::clamp(p.x, SafeSide, (std::max)(SafeSide, 1920 - SafeSide - width));
-      p.y = std::clamp(p.y, SafeTop, 1080 - SafeBottom - height);
+      // 실제 화면 캔버스의 안전 영역 안에 둔다.
+      const Vector2 canvas = root.CanvasSize();
+      p.x = std::clamp(p.x, SafeSide, (std::max)(SafeSide, canvas.x - SafeSide - width));
+      p.y = std::clamp(p.y, SafeTop, (std::max)(SafeTop, canvas.y - SafeBottom - height));
     } else {
-      p = {960 - width * .5f, look.bottomY};
+      // bottomY는 1080 기준 높이이므로 화면 아래에서의 거리로 바꿔 아래 가운데에 둔다.
+      const Vector2 canvas = root.CanvasSize();
+      p = {canvas.x * .5f - width * .5f, canvas.y - (1080 - look.bottomY)};
     }
     p.x += look.shake;
     const float alpha = look.shown ? 1.f : 0.f;
@@ -216,6 +220,9 @@ void InteractionPromptUi::Update(World *world,
              {center.x + radius * std::cos(orbitAngle) - 5,
               center.y + radius * std::sin(orbitAngle) - 5},
              {10, 10}, {}, line && s.holding && progress <= 0 ? 1.f : 0.f, White);
+}
+Vector2 InteractionPromptUi::CanvasSize() const {
+  return impl ? impl->root.CanvasSize() : Vector2{1920, 1080};
 }
 void InteractionPromptUi::Detach() {
   if (impl)

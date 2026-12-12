@@ -39,7 +39,7 @@ int MenuRowAt(Vector2 p, int count) {
   const int row = int((p.y - (MenuRowY - 8)) / MenuRowStep);
   return row < count ? row : -1;
 }
-// Viewport mouse position to the 1920x1080 menu canvas, through the menu
+// Viewport mouse position to the 1920x1080 menu artboard, through the menu
 // root's layout of the last drawn frame (same as the mini game cursor).
 std::optional<Vector2> MenuCursor(const InputState &input,
                                   const BabyDoll::HudRoot &root) {
@@ -379,7 +379,7 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
   ui.hud.Fade(
       0); // reset retained widgets; Set below writes this frame's opacity.
   if (menu || fade > 0) {
-    ui.hud.Set(ui.shade, TitleShade(), {0, 0}, {1920, 1080}, {}, fade);
+    ui.hud.SetFill(ui.shade, TitleShade(), fade);
     ui.title.view->SetFont(AssetManager::Get().LoadFont(
         fresh && ui.screen == 0 ? TitleFont() : BodyFont()));
     ui.title.view->SetFontSize(fresh && ui.screen == 0 ? 108.f : Large);
