@@ -126,8 +126,6 @@ public:
 	void DrawDeveloperGui();
 	/** 게임 화면에서 클릭하면 마우스를 잡아도 되는 상태면 true다. 메뉴, 읽기 화면, 일시정지 중에는 false다. */
 	bool CanCaptureOnClick() const;
-	/** 설정의 화면 모드다. true는 테두리 없는 창(화면 해상도), false는 창 모드다. 설정을 아직 읽지 않았으면 nullopt다. */
-	std::optional<bool> BorderlessWindowSetting() const;
 	void Shutdown() noexcept;
 	/** 명령줄로 받은 온라인 시작 설정이다. Initialize 뒤, 첫 Update 전에 호출한다. */
 	void ConfigureOnlineLaunch(const BabyDollOnlineLaunch& launch);

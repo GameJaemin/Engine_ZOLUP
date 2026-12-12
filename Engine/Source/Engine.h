@@ -4,6 +4,7 @@
 #include "Audio/AudioSystem.h"
 #include "Reflection/TypeRegistry.h"
 #include "Core/Math/Vector2.h"
+#include "DisplaySettings.h"
 #include "ImGuiSystem.h"
 #include "Physics/CollisionProfile.h"
 #include "Physics/JoltRuntime.h"
@@ -59,13 +60,19 @@ public:
 	int Run(IApplication& application);
 
 	/**
-	 * 창 모드를 바꾼다. WindowedFullscreen은 창이 있는 모니터 전체를 덮고, Windowed는 덮기 전의 위치, 크기, 최대화 상태로 되돌린다.
-	 * 지원하지 않는 모드이거나 바꾸기에 실패하면 false이며 지금 모드로 남는다. OnInitialize부터 OnShutdown까지 메인 스레드에서 호출한다.
+	 * 창 모드를 바꾼다. WindowedFullscreen은 창이 있는 모니터 전체를 덮고, Windowed는 덮기 전의 위치, 크기, 최대화 상태로 되돌린 뒤 DisplaySettings의 창 모드 해상도가 있으면 적용한다.
+	 * 앱의 전환이라 DisplaySettings의 창 적용 허용과 상관없이 바꾼다. 해상도 적용만 허용된 동안 한다. 지금과 같은 모드면 아무것도 하지 않는다. 지원하지 않는 모드이거나 바꾸기에 실패하면 false이며 지금 모드로 남는다. OnInitialize부터 OnShutdown까지 메인 스레드에서 호출한다.
 	 */
 	bool SetWindowMode(WindowMode mode);
 
 	/** 지금 창 모드다. */
 	WindowMode GetWindowMode() const;
+
+	/**
+	 * DisplaySettings의 값을 실제 창에 적용할지 정한다. 기본은 허용하지 않으며, 그동안 게임 코드가 정한 값은 저장만 된다.
+	 * 창을 게임 화면으로 쓰는 앱만 허용한다. 에디터처럼 창이 게임 화면이 아닌 앱은 허용하지 않는다. OnInitialize부터 OnShutdown까지 메인 스레드에서 호출한다.
+	 */
+	void SetDisplaySettingsAllowed(bool allowed) { displaySettings.SetAllowed(allowed); }
 
 	/**
 	 * 탐색기에서 끌어온 파일을 창이 받을지 정한다. 기본은 받지 않는다.
@@ -122,6 +129,9 @@ private:
 private:
 	// Shutdown에서 렌더러를 먼저 해제한다. 멤버 자동 소멸에서도 창 객체가 가장 오래 살아 있도록 둔다.
 	WindowsApplication windowsApplication;
+
+	// 게임 코드가 원하는 화면 출력 설정이다. 창을 참조하므로 windowsApplication 뒤에 선언해 먼저 소멸한다.
+	DisplaySettings displaySettings{ windowsApplication };
 
 	// 렌더러가 Init부터 Finalize까지 ImGui Context를 사용하므로 렌더러보다 먼저 선언해 나중에 소멸한다.
 	ImGuiSystem imguiSystem;

@@ -496,8 +496,8 @@ void InspectorPanel::DrawComponentContextMenu(const GameObject& selected, const 
 void InspectorPanel::DrawAddComponentMenu(const GameObject& selected)
 {
 	constexpr const char* PopupName = "AddComponentPopup";
-	// 버튼과 목록의 너비(px)다.
-	constexpr float ButtonWidth = 200.0f;
+	// 버튼과 목록의 너비다. 배율 100% 기준 200픽셀에 모니터 DPI 배율을 곱한다.
+	const float buttonWidth = 200.0f * ImGui::GetStyle().FontScaleDpi;
 	// 목록이 스크롤 없이 보여 주는 최대 줄 수다. 넘으면 목록 안에서 스크롤한다.
 	constexpr int MaxVisibleRows = 12;
 
@@ -505,9 +505,9 @@ void InspectorPanel::DrawAddComponentMenu(const GameObject& selected)
 
 	// 남는 가로 공간의 절반만큼 커서를 옮겨 버튼을 가운데에 둔다. 창이 버튼보다 좁으면 왼쪽에 붙인다.
 	const float available = ImGui::GetContentRegionAvail().x;
-	ImGui::SetCursorPosX(ImGui::GetCursorPosX() + std::max(0.0f, (available - ButtonWidth) * 0.5f));
+	ImGui::SetCursorPosX(ImGui::GetCursorPosX() + std::max(0.0f, (available - buttonWidth) * 0.5f));
 	// Prefab 인스턴스 안쪽 객체에 붙인 컴포넌트는 Level 저장에서 인스턴스 항목의 addedComponents로 남는다.
-	if (ImGui::Button("컴포넌트 추가", ImVec2(ButtonWidth, 0.0f)))
+	if (ImGui::Button("컴포넌트 추가", ImVec2(buttonWidth, 0.0f)))
 	{
 		addComponentFilter.clear();
 		ImGui::OpenPopup(PopupName);

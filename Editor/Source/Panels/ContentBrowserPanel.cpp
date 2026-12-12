@@ -782,7 +782,8 @@ void ContentBrowserPanel::Draw(const FileDragState& fileDrag)
 			if (dropsIntoCurrentDirectory)
 			{
 				// EndChild 직후의 마지막 항목은 자식 영역 전체다.
-				ImGui::GetWindowDrawList()->AddRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax(), ImGui::GetColorU32(ImGuiCol_DragDropTarget), 0.0f, ImDrawFlags_None, 2.0f);
+				// 굵기는 배율 100% 기준 픽셀에 모니터 DPI 배율을 곱한다.
+				ImGui::GetWindowDrawList()->AddRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax(), ImGui::GetColorU32(ImGuiCol_DragDropTarget), 0.0f, ImDrawFlags_None, 2.0f * ImGui::GetStyle().FontScaleDpi);
 			}
 		}
 
@@ -1052,8 +1053,8 @@ std::error_code ContentBrowserPanel::DrawBreadcrumb()
 
 void ContentBrowserPanel::DrawSearchInput()
 {
-	// 툴바 전체 배치를 구성하기 전까지 사용할 입력창 너비다.
-	ImGui::SetNextItemWidth(200.0f);
+	// 툴바 전체 배치를 구성하기 전까지 사용할 입력창 너비다. 배율 100% 기준 픽셀에 모니터 DPI 배율을 곱한다.
+	ImGui::SetNextItemWidth(200.0f * ImGui::GetStyle().FontScaleDpi);
 
 	ImGui::InputTextWithHint("##ContentSearch", "검색...", &searchText);
 }
@@ -1210,9 +1211,11 @@ std::error_code ContentBrowserPanel::DrawEntryTile(const ContentBrowserEntry& en
 	}
 
 	const ImVec2 tilePosition = ImGui::GetCursorScreenPos();
-	constexpr float tilePadding = 6.0f;
-	constexpr float thumbnailHeight = 42.0f;
-	constexpr float nameSpacing = 4.0f;
+	// 타일 치수는 배율 100% 기준 픽셀에 모니터 DPI 배율을 곱한다.
+	const float dpi = ImGui::GetStyle().FontScaleDpi;
+	const float tilePadding = 6.0f * dpi;
+	const float thumbnailHeight = 42.0f * dpi;
+	const float nameSpacing = 4.0f * dpi;
 	const ImVec2 tileSize(tileWidth, tilePadding * 2.0f + thumbnailHeight + nameSpacing + ImGui::GetFontSize() * 2.0f);
 
 	// 표시 이름과 별개로 전체 상대 경로를 ID에 사용한다.
@@ -1285,7 +1288,7 @@ std::error_code ContentBrowserPanel::DrawEntryTile(const ContentBrowserEntry& en
 	const Hakko::DataHub::TexID textureID = thumbnail != nullptr ? Hakko::DataHub::GetTexId(thumbnail->textureName) : 0;
 	if (textureID != 0)
 	{
-		const float availableWidth = tileWidth - 12.0f;
+		const float availableWidth = tileWidth - tilePadding * 2.0f;
 		const float imageWidth = static_cast<float>(thumbnail->width);
 		const float imageHeight = static_cast<float>(thumbnail->height);
 		const float scale = (std::min)(availableWidth / imageWidth, thumbnailHeight / imageHeight);
@@ -1297,7 +1300,7 @@ std::error_code ContentBrowserPanel::DrawEntryTile(const ContentBrowserEntry& en
 	else
 	{
 		// 썸네일이 없거나 아직 읽지 않았으면 같은 자리에 유형 아이콘을 그린다.
-		constexpr float iconSize = 32.0f;
+		const float iconSize = 32.0f * dpi;
 		const char* icon = GetEntryTypeIcon(entry.type);
 		const ImVec2 iconExtent = ImGui::GetFont()->CalcTextSizeA(iconSize, FLT_MAX, 0.0f, icon);
 		const ImVec2 iconPosition(tilePosition.x + (tileWidth - iconExtent.x) * 0.5f, textPosition.y + (thumbnailHeight - iconExtent.y) * 0.5f);
@@ -1330,14 +1333,16 @@ std::error_code ContentBrowserPanel::DrawContentGrid()
 	}
 
 	const float availableWidth = ImGui::GetContentRegionAvail().x;
+	// 아래 너비들은 배율 100% 기준 픽셀에 모니터 DPI 배율을 곱한다.
+	const float dpi = ImGui::GetStyle().FontScaleDpi;
 
 	// 타일 내부 여백과 텍스트 영역을 확보할 수 없는 너비에서는 그리지 않는다.
-	if (availableWidth < 24.0f) { return error; }
+	if (availableWidth < 24.0f * dpi) { return error; }
 
-	constexpr float PreferredTileWidth = 128.0f;
+	const float preferredTileWidth = 128.0f * dpi;
 	const float spacing = ImGui::GetStyle().ItemSpacing.x;
 
-	int columnCount = static_cast<int>((availableWidth + spacing) / (PreferredTileWidth + spacing));
+	int columnCount = static_cast<int>((availableWidth + spacing) / (preferredTileWidth + spacing));
 	if (columnCount < 1)
 	{
 		columnCount = 1;

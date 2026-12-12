@@ -19,34 +19,37 @@ namespace
 	// 아이콘 모양 함수의 center는 아이콘 중심의 ImGui 화면 좌표이며 y는 아래로 갈수록 커진다.
 
 	/** 헤드폰 모양: 머리띠 반원과 양쪽 귀덮개. pi부터 2 * pi까지가 화면 위쪽 반원이다. */
-	void DrawAudioListenerIcon(ImDrawList& drawList, const ImVec2& center, ImU32 color)
+	void DrawAudioListenerIcon(ImDrawList& drawList, const ImVec2& center, ImU32 color, float scale)
 	{
 		const float x = center.x;
 		const float y = center.y;
-		drawList.PathArcTo(ImVec2{ x, y + 1.0f }, 6.0f, std::numbers::pi_v<float>, 2.0f * std::numbers::pi_v<float>);
-		drawList.PathStroke(color, 0, 1.5f);
-		drawList.AddRectFilled(ImVec2{ x - 7.5f, y }, ImVec2{ x - 4.0f, y + 6.0f }, color, 1.0f);
-		drawList.AddRectFilled(ImVec2{ x + 4.0f, y }, ImVec2{ x + 7.5f, y + 6.0f }, color, 1.0f);
+		const float s = scale;
+		drawList.PathArcTo(ImVec2{ x, y + 1.0f * s }, 6.0f * s, std::numbers::pi_v<float>, 2.0f * std::numbers::pi_v<float>);
+		drawList.PathStroke(color, 0, 1.5f * s);
+		drawList.AddRectFilled(ImVec2{ x - 7.5f * s, y }, ImVec2{ x - 4.0f * s, y + 6.0f * s }, color, 1.0f * s);
+		drawList.AddRectFilled(ImVec2{ x + 4.0f * s, y }, ImVec2{ x + 7.5f * s, y + 6.0f * s }, color, 1.0f * s);
 	}
 
 	/** 스피커 모양 */
-	void DrawAudioIcon(ImDrawList& drawList, const ImVec2& center, ImU32 color)
+	void DrawAudioIcon(ImDrawList& drawList, const ImVec2& center, ImU32 color, float scale)
 	{
 		const float x = center.x;
 		const float y = center.y;
-		drawList.AddRectFilled(ImVec2{ x - 6.0f, y - 3.0f }, ImVec2{ x - 2.0f, y + 3.0f }, color);
-		drawList.AddQuadFilled(ImVec2{ x - 2.0f, y - 3.0f }, ImVec2{ x + 4.0f, y - 7.0f }, ImVec2{ x + 4.0f, y + 7.0f }, ImVec2{ x - 2.0f, y + 3.0f }, color);
+		const float s = scale;
+		drawList.AddRectFilled(ImVec2{ x - 6.0f * s, y - 3.0f * s }, ImVec2{ x - 2.0f * s, y + 3.0f * s }, color);
+		drawList.AddQuadFilled(ImVec2{ x - 2.0f * s, y - 3.0f * s }, ImVec2{ x + 4.0f * s, y - 7.0f * s }, ImVec2{ x + 4.0f * s, y + 7.0f * s }, ImVec2{ x - 2.0f * s, y + 3.0f * s }, color);
 	}
 
 	/** 불꽃 모양: 아래쪽 큰 점과 위로 퍼지는 작은 점 세 개 */
-	void DrawParticleSystemIcon(ImDrawList& drawList, const ImVec2& center, ImU32 color)
+	void DrawParticleSystemIcon(ImDrawList& drawList, const ImVec2& center, ImU32 color, float scale)
 	{
 		const float x = center.x;
 		const float y = center.y;
-		drawList.AddCircleFilled(ImVec2{ x, y + 4.0f }, 2.5f, color);
-		drawList.AddCircleFilled(ImVec2{ x - 5.0f, y - 2.0f }, 1.8f, color);
-		drawList.AddCircleFilled(ImVec2{ x, y - 5.0f }, 1.8f, color);
-		drawList.AddCircleFilled(ImVec2{ x + 5.0f, y - 2.0f }, 1.8f, color);
+		const float s = scale;
+		drawList.AddCircleFilled(ImVec2{ x, y + 4.0f * s }, 2.5f * s, color);
+		drawList.AddCircleFilled(ImVec2{ x - 5.0f * s, y - 2.0f * s }, 1.8f * s, color);
+		drawList.AddCircleFilled(ImVec2{ x, y - 5.0f * s }, 1.8f * s, color);
+		drawList.AddCircleFilled(ImVec2{ x + 5.0f * s, y - 2.0f * s }, 1.8f * s, color);
 	}
 }
 

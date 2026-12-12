@@ -36,7 +36,8 @@ struct ComponentVisualizer
 	// Show 팝업에서 이 선 표시를 켜고 끄는 항목 이름이다. 같은 이름의 표시는 함께 켜지고 꺼진다. drawLines가 있으면 비워 두지 않는다.
 	std::string showName;
 	// 아이콘 모양을 center(ImGui 화면 좌표) 중심으로 그린다. 배경 원은 뷰포트가 그린다. 비어 있으면 아이콘이 없다.
-	std::function<void(ImDrawList&, const ImVec2& center, ImU32 color)> drawIcon;
+	// 모양 좌표와 굵기는 배율 100% 기준 픽셀로 적고 scale(모니터 DPI 배율)을 곱한다.
+	std::function<void(ImDrawList&, const ImVec2& center, ImU32 color, float scale)> drawIcon;
 	// 선을 그린다. view는 이번 호출만의 복사본이라 색과 굵기를 정해서 그린다. 숨기거나 꺼진 객체에는 부르지 않는다. 비어 있으면 선이 없다.
 	std::function<void(const Component&, GizmoView view, VisualizerSelection)> drawLines;
 };

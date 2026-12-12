@@ -33,8 +33,11 @@
 
 namespace
 {
-	// 아이콘 배경 원의 반지름(픽셀)이다. 클릭 판정도 같은 값을 쓴다.
+	// 아이콘 배경 원의 반지름(배율 100% 기준 픽셀)이다. 클릭 판정도 같은 값을 쓴다. 쓸 때 IconScale()을 곱한다.
 	constexpr float IconRadius = 11.0f;
+
+	/** 아이콘 크기에 곱할 모니터 DPI 배율이다. ImGuiSystem::SetDpiScale이 정한 값이다. */
+	float IconScale() { return ImGui::GetStyle().FontScaleDpi; }
 
 	struct ObjectIcon
 	{
@@ -95,11 +98,12 @@ namespace
 		constexpr ImU32 IconForeground = IM_COL32(244, 220, 144, 255);
 
 		ImDrawList* drawList = ImGui::GetWindowDrawList();
+		const float scale = IconScale();
 		drawList->PushClipRect(imageMin, imageMax, true);
 		for (const ObjectIcon& icon : icons)
 		{
-			drawList->AddCircleFilled(icon.center, IconRadius, IconBackground);
-			icon.visualizer->drawIcon(*drawList, icon.center, IconForeground);
+			drawList->AddCircleFilled(icon.center, IconRadius * scale, IconBackground);
+			icon.visualizer->drawIcon(*drawList, icon.center, IconForeground, scale);
 		}
 		drawList->PopClipRect();
 	}
@@ -108,12 +112,13 @@ namespace
 	std::optional<ObjectID> FindIconAt(const std::vector<ObjectIcon>& icons, const ImVec2& point)
 	{
 		std::optional<ObjectID> found;
+		const float radius = IconRadius * IconScale();
 		for (const ObjectIcon& icon : icons)
 		{
 			const float dx = point.x - icon.center.x;
 			const float dy = point.y - icon.center.y;
 			// 뒤의 아이콘이 위에 그려지므로 마지막으로 맞은 것을 남긴다.
-			if (dx * dx + dy * dy <= IconRadius * IconRadius) { found = icon.objectID; }
+			if (dx * dx + dy * dy <= radius * radius) { found = icon.objectID; }
 		}
 		return found;
 	}
@@ -425,11 +430,20 @@ namespace
 			}
 		}
 
-		std::optional<ImGuizmo::Style> originalStyle;
+		// ImGuizmo 스타일의 굵기와 크기는 배율 100% 기준 픽셀이라 그리는 동안만 DPI 배율을 곱하고 그린 뒤 복원한다.
+		ImGuizmo::Style& style = ImGuizmo::GetStyle();
+		const ImGuizmo::Style originalStyle = style;
+		const float dpi = ImGui::GetStyle().FontScaleDpi;
+		style.TranslationLineThickness *= dpi;
+		style.TranslationLineArrowSize *= dpi;
+		style.RotationLineThickness *= dpi;
+		style.RotationOuterLineThickness *= dpi;
+		style.ScaleLineThickness *= dpi;
+		style.ScaleLineCircleSize *= dpi;
+		style.HatchedAxisLineThickness *= dpi;
+		style.CenterCircleSize *= dpi;
 		if (isRotateMode)
 		{
-			ImGuizmo::Style& style = ImGuizmo::GetStyle();
-			originalStyle = style;
 			const ImVec4 highlightColor(1.0f, 0.83f, 0.36f, 1.0f);
 			style.Colors[ImGuizmo::DIRECTION_X] = ImVec4(1.0f, 0.38f, 0.43f, 1.0f);
 			style.Colors[ImGuizmo::DIRECTION_Y] = ImVec4(0.45f, 0.86f, 0.45f, 1.0f);
@@ -449,11 +463,8 @@ namespace
 		// 회전 변화량을 구하려고 Manipulate가 바꾸기 전 값을 남긴다.
 		const Matrix4x4 gizmoMatrixBefore = gizmoMatrix;
 		const bool changed = ImGuizmo::Manipulate(&view.m[0][0], &projection.m[0][0], operation, coordinateMode, &gizmoMatrix.m[0][0], deltaMatrix, snap);
-		if (originalStyle.has_value())
-		{
-			// ImGuizmo 스타일은 Move와 공유하므로 회전 링을 그린 뒤 복원한다.
-			ImGuizmo::GetStyle() = *originalStyle;
-		}
+		// ImGuizmo 스타일은 전역이라 다음 프레임에 배율을 다시 곱하지 않도록, 그리고 회전 색이 Move에 남지 않도록 복원한다.
+		style = originalStyle;
 
 		if (!isMoveMode && ImGuizmo::IsUsing() && !ImGui::IsMouseDown(ImGuiMouseButton_Left))
 		{

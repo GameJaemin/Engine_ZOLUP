@@ -75,11 +75,6 @@ void BabyDollApplication::BeginWidgetRun(bool load) {
   orbit->Reset(player->GetPosition() + Vector3{0, config.cameraAimHeight, 0},
                player->GetYaw(), config);
 }
-std::optional<bool> BabyDollApplication::BorderlessWindowSetting() const {
-  if (!playerUi || !playerUi->loaded)
-    return std::nullopt;
-  return playerUi->borderlessWindow;
-}
 bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
                                            float elapsed) {
   if (!levelScenario)
@@ -89,6 +84,7 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     playerUi->sensitivity = playerUi->defaultSensitivity =
         config.mouseSensitivity;
     playerUi->Load();
+    SettingsMenu::ApplyDisplay(*playerUi, true);
     // Editor/test sessions keep their explicit input profile on initialization.
     if (contentScene && contentScene->testing) {
       playerUi->soloControls = soloControls;
@@ -165,6 +161,7 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     if (auto *worldAudio = world ? world->GetAudioSystem() : nullptr)
       worldAudio->SetMasterVolume(ui.volume);
     inputAdapter.keys = ui.bindings;
+    SettingsMenu::ApplyDisplay(ui, false);
     if (!ui.Save()) {
       toast = "설정을 저장하지 못했다";
       toastTime = 3;

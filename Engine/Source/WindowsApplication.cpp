@@ -9,6 +9,7 @@
 // Windowsx.h의 매크로가 WindowsApplication::IsMinimized 정의를 바꾸지 않도록 한다.
 #undef IsMinimized
 
+#include <algorithm>
 #include <cstdio>
 #include <utility>
 
@@ -265,6 +266,13 @@ bool WindowsApplication::Initialize(WindowMode initialWindowMode)
 {
 	if (shutdownStarted) { return false; }
 
+	// 화면 배율이 100%가 아닌 모니터에서 Windows가 작게 그린 화면을 늘이지 않고 엔진이 실제 픽셀로 그리게 한다.
+	// 프로세스의 첫 창을 만들기 전에만 바꿀 수 있다. 실패해도 배율 모니터에서 흐려질 뿐 동작은 같으므로 계속한다.
+	if (!SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2))
+	{
+		LogWindowsError("SetProcessDpiAwarenessContext", GetLastError());
+	}
+
 	// 이 스레드의 COM 방식은 처음 정한 것으로 고정되므로 창을 만들기 전에 먼저 잡는다.
 	// 실패해도 창과 입력은 쓸 수 있으므로 계속하고, 파일 드롭만 쓰지 못한다.
 	const HRESULT oleResult = OleInitialize(nullptr);
@@ -364,9 +372,10 @@ bool WindowsApplication::Create(WindowMode initialWindowMode)
 	const DWORD windowStyle = WS_OVERLAPPEDWINDOW;
 	const DWORD windowExStyle = 0;
 
-	const int windowWidth = 1280;
-	const int windowHeight = 720;
-	window = CreateWindowExW(windowExStyle, WindowClassName, L"SeonEngine", windowStyle, CW_USEDEFAULT, CW_USEDEFAULT, windowWidth, windowHeight, nullptr, nullptr, instance, nullptr);
+	// 처음 창의 클라이언트 영역 크기다. 배율 100% 기준이며 아래에서 창이 놓인 모니터의 배율을 곱한다.
+	constexpr int defaultClientWidth = 1280;
+	constexpr int defaultClientHeight = 720;
+	window = CreateWindowExW(windowExStyle, WindowClassName, L"SeonEngine", windowStyle, CW_USEDEFAULT, CW_USEDEFAULT, defaultClientWidth, defaultClientHeight, nullptr, nullptr, instance, nullptr);
 	if (window == nullptr)
 	{
 		LogWindowsError("CreateWindowExW", GetLastError());
@@ -394,6 +403,16 @@ bool WindowsApplication::Create(WindowMode initialWindowMode)
 			LogWindowsError("DestroyWindow", GetLastError());
 		}
 		return false;
+	}
+
+	// 창이 놓인 모니터의 배율은 창을 만든 뒤에 알 수 있으므로, 보이기 전에 클라이언트 영역을 배율에 맞춘 크기로 다시 정한다.
+	// 실패하면 만든 크기로 남을 뿐이므로 계속한다.
+	const UINT windowDpi = GetDpiForWindow(window);
+	RECT windowRect = { 0, 0, MulDiv(defaultClientWidth, windowDpi, USER_DEFAULT_SCREEN_DPI), MulDiv(defaultClientHeight, windowDpi, USER_DEFAULT_SCREEN_DPI) };
+	if (!AdjustWindowRectExForDpi(&windowRect, windowStyle, FALSE, windowExStyle, windowDpi) ||
+		!SetWindowPos(window, nullptr, 0, 0, windowRect.right - windowRect.left, windowRect.bottom - windowRect.top, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE))
+	{
+		LogWindowsError("Initial window size", GetLastError());
 	}
 
 	// 보이기 전에 모드를 맞춰, 보통 창이 먼저 보였다가 바뀌지 않게 한다.
@@ -457,9 +476,119 @@ bool WindowsApplication::GetClientSize(int& outWidth, int& outHeight) const
 	return true;
 }
 
+bool WindowsApplication::GetWindowedFrameMetrics(RECT& outWorkRect, SIZE& outFrameSize) const
+{
+	MONITORINFO monitorInfo = { sizeof(monitorInfo) };
+	if (!GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitorInfo))
+	{
+		LogWindowsError("GetMonitorInfoW", GetLastError());
+		return false;
+	}
+
+	// 테두리 없는 전체 화면 중에는 지금 스타일에 테두리가 없으므로 Windowed로 돌아갈 때의 스타일로 계산한다.
+	const DWORD style = static_cast<DWORD>(windowMode == WindowMode::Windowed ? GetWindowLongPtrW(window, GWL_STYLE) : windowedStyle);
+	const DWORD exStyle = static_cast<DWORD>(GetWindowLongPtrW(window, GWL_EXSTYLE));
+	// 빈 사각형을 넓히면 테두리 두께만 남는다.
+	RECT frameRect = {};
+	if (!AdjustWindowRectExForDpi(&frameRect, style, FALSE, exStyle, GetDpiForWindow(window)))
+	{
+		LogWindowsError("AdjustWindowRectExForDpi", GetLastError());
+		return false;
+	}
+
+	outWorkRect = monitorInfo.rcWork;
+	outFrameSize = { frameRect.right - frameRect.left, frameRect.bottom - frameRect.top };
+	return true;
+}
+
+bool WindowsApplication::GetMonitorSize(int& outWidth, int& outHeight) const
+{
+	if (window == nullptr) { return false; }
+
+	MONITORINFO monitorInfo = { sizeof(monitorInfo) };
+	if (!GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitorInfo))
+	{
+		LogWindowsError("GetMonitorInfoW", GetLastError());
+		return false;
+	}
+
+	outWidth = monitorInfo.rcMonitor.right - monitorInfo.rcMonitor.left;
+	outHeight = monitorInfo.rcMonitor.bottom - monitorInfo.rcMonitor.top;
+	return true;
+}
+
+bool WindowsApplication::GetMonitorDisplayModes(std::vector<SIZE>& outModes) const
+{
+	outModes.clear();
+	if (window == nullptr) { return false; }
+
+	// 표시 모드는 모니터 장치 이름으로 조회하므로 MONITORINFOEXW로 이름까지 받는다.
+	MONITORINFOEXW monitorInfo = {};
+	monitorInfo.cbSize = sizeof(monitorInfo);
+	if (!GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitorInfo))
+	{
+		LogWindowsError("GetMonitorInfoW", GetLastError());
+		return false;
+	}
+
+	DEVMODEW mode = {};
+	mode.dmSize = sizeof(mode);
+	for (DWORD modeIndex = 0; EnumDisplaySettingsW(monitorInfo.szDevice, modeIndex, &mode); ++modeIndex)
+	{
+		outModes.push_back({ static_cast<LONG>(mode.dmPelsWidth), static_cast<LONG>(mode.dmPelsHeight) });
+	}
+	return !outModes.empty();
+}
+
+bool WindowsApplication::SetClientSize(int width, int height)
+{
+	if (window == nullptr || windowMode != WindowMode::Windowed || IsIconic(window) || width <= 0 || height <= 0) { return false; }
+
+	// 모니터보다 큰 창은 Windows가 줄여 요청과 다른 크기가 되므로 거절한다. 작업 영역보다 큰 것은 허용한다.
+	int monitorWidth = 0, monitorHeight = 0;
+	if (!GetMonitorSize(monitorWidth, monitorHeight) || width > monitorWidth || height > monitorHeight) { return false; }
+
+	RECT workRect = {};
+	SIZE frameSize = {};
+	if (!GetWindowedFrameMetrics(workRect, frameSize)) { return false; }
+	const LONG windowWidth = width + frameSize.cx;
+	const LONG windowHeight = height + frameSize.cy;
+
+	// 최대화된 창의 크기만 바꾸면 Windows가 최대화 상태로 계속 기억하므로 먼저 푼다.
+	if (IsZoomed(window)) { ShowWindow(window, SW_RESTORE); }
+
+	RECT currentRect = {};
+	if (!GetWindowRect(window, &currentRect))
+	{
+		LogWindowsError("GetWindowRect", GetLastError());
+		return false;
+	}
+
+	// 사용자가 놓은 왼쪽 위를 유지하되 오른쪽, 아래로 넘치면 안으로 옮긴다. 작업 영역보다 큰 창은 왼쪽 위에 붙여 제목 표시줄이 보이게 한다.
+	// std::clamp는 아래 한계가 위 한계보다 크면 쓸 수 없어 나눠 계산한다. Windows.h의 min, max 매크로를 피하려고 괄호로 감싼다.
+	const LONG left = (std::max)(workRect.left, (std::min)(currentRect.left, workRect.right - windowWidth));
+	const LONG top = (std::max)(workRect.top, (std::min)(currentRect.top, workRect.bottom - windowHeight));
+	if (!SetWindowPos(window, nullptr, left, top, windowWidth, windowHeight, SWP_NOZORDER | SWP_NOACTIVATE))
+	{
+		LogWindowsError("SetWindowPos", GetLastError());
+		return false;
+	}
+
+	return true;
+}
+
 bool WindowsApplication::IsMinimized() const
 {
 	return window != nullptr && IsIconic(window) != FALSE;
+}
+
+float WindowsApplication::GetDpiScale() const
+{
+	if (window == nullptr) { return 1.0f; }
+
+	// 0은 창 핸들이 잘못되었을 때만 온다.
+	const UINT dpi = GetDpiForWindow(window);
+	return dpi == 0 ? 1.0f : static_cast<float>(dpi) / USER_DEFAULT_SCREEN_DPI;
 }
 
 bool WindowsApplication::SetWindowMode(WindowMode mode)
@@ -621,6 +750,34 @@ LRESULT WindowsApplication::WindowProc(HWND windowHandle, UINT message, WPARAM w
 			windowsApplication->UpdateCursorClip();
 			windowsApplication->UpdateCursorVisibility();
 			break;
+
+		case WM_DPICHANGED:
+			// 배율이 다른 모니터로 옮기거나 배율 설정을 바꾸면 온다. 창 모드는 Windows가 제안한 위치와 크기로 맞춰 보이는 크기를 유지한다.
+			// 테두리 없는 전체 화면은 모니터의 실제 픽셀 크기가 그대로이므로 맞출 것이 없다.
+			if (windowsApplication->windowMode == WindowMode::Windowed)
+			{
+				const RECT& suggestedRect = *reinterpret_cast<const RECT*>(lParam);
+				if (!SetWindowPos(windowHandle, nullptr, suggestedRect.left, suggestedRect.top, suggestedRect.right - suggestedRect.left,
+					suggestedRect.bottom - suggestedRect.top, SWP_NOZORDER | SWP_NOACTIVATE))
+				{
+					LogWindowsError("SetWindowPos", GetLastError());
+				}
+			}
+			break;
+
+		case WM_GETMINMAXINFO:
+		{
+			// Windows 기본 최대 크기는 테두리를 포함한 창 크기여서, 클라이언트 영역을 모니터만큼 키우면 줄어든다. 테두리만큼 넓힌다(Unreal과 같음).
+			RECT workRect = {};
+			SIZE frameSize = {};
+			if (windowsApplication->GetWindowedFrameMetrics(workRect, frameSize))
+			{
+				MINMAXINFO* minMaxInfo = reinterpret_cast<MINMAXINFO*>(lParam);
+				minMaxInfo->ptMaxTrackSize.x += frameSize.cx;
+				minMaxInfo->ptMaxTrackSize.y += frameSize.cy;
+			}
+			return 0;
+		}
 
 		case WM_SETCURSOR:
 			if (reinterpret_cast<HWND>(wParam) == windowHandle && LOWORD(lParam) == HTCLIENT)

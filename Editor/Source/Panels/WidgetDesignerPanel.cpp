@@ -29,7 +29,7 @@
 
 namespace
 {
-	// 창을 처음 열 때 트리 열과 Details 열의 너비(픽셀)다. 이후에는 사용자가 끈 너비를 ImGui가 기억한다.
+	// 창을 처음 열 때 트리 열과 Details 열의 너비(배율 100% 기준 픽셀)다. 쓸 때 모니터 DPI 배율을 곱한다. 이후에는 사용자가 끈 너비를 ImGui가 기억한다.
 	constexpr float InitialTreeColumnWidth = 260.0f;
 	constexpr float InitialDetailsColumnWidth = 340.0f;
 
@@ -126,10 +126,12 @@ void WidgetDesignerPanel::Draw()
 
 	// 제목에 파일과 바뀜 표시(*)를 보이되, ### 뒤의 이름으로 창 위치와 크기를 파일과 상관없이 기억한다.
 	const std::string title = std::string(WindowName) + " - " + relativePath + (HasUnsavedChanges() ? "*" : "") + "###WidgetDesigner";
+	// 아래 창과 열 크기는 배율 100% 기준 픽셀에 모니터 DPI 배율을 곱한다.
+	const float dpi = ImGui::GetStyle().FontScaleDpi;
 	// 처음 열 때 크기다. 내용이 남은 영역을 채우는 표와 자식 창뿐이라 자동 맞춤에 맡기면 제목 막대만 남는다.
-	ImGui::SetNextWindowSize(ImVec2{ 1280.0f, 720.0f }, ImGuiCond_FirstUseEver);
+	ImGui::SetNextWindowSize(ImVec2{ 1280.0f * dpi, 720.0f * dpi }, ImGuiCond_FirstUseEver);
 	// 떠 있는 창이 트리, 미리보기, Details를 볼 수 없을 만큼 작아지지 않게 한다.
-	ImGui::SetNextWindowSizeConstraints(ImVec2{ 720.0f, 360.0f }, ImVec2{ FLT_MAX, FLT_MAX });
+	ImGui::SetNextWindowSizeConstraints(ImVec2{ 720.0f * dpi, 360.0f * dpi }, ImVec2{ FLT_MAX, FLT_MAX });
 	bool isOpen = true;
 	const bool isVisible = ImGui::Begin(title.c_str(), &isOpen);
 	if (isVisible)
@@ -149,9 +151,9 @@ void WidgetDesignerPanel::Draw()
 	}
 	if (isVisible && ImGui::BeginTable("##DesignerLayout", 3, ImGuiTableFlags_Resizable | ImGuiTableFlags_BordersInnerV))
 	{
-		ImGui::TableSetupColumn("Tree", ImGuiTableColumnFlags_WidthFixed, InitialTreeColumnWidth);
+		ImGui::TableSetupColumn("Tree", ImGuiTableColumnFlags_WidthFixed, InitialTreeColumnWidth * dpi);
 		ImGui::TableSetupColumn("Preview", ImGuiTableColumnFlags_WidthStretch);
-		ImGui::TableSetupColumn("Details", ImGuiTableColumnFlags_WidthFixed, InitialDetailsColumnWidth);
+		ImGui::TableSetupColumn("Details", ImGuiTableColumnFlags_WidthFixed, InitialDetailsColumnWidth * dpi);
 		ImGui::TableNextRow();
 
 		ImGui::TableNextColumn();
@@ -481,10 +483,11 @@ void WidgetDesignerPanel::HandleTreeDragDrop(const std::vector<std::size_t>& pat
 	const ImGuiPayload* payload = ImGui::GetDragDropPayload();
 	if (payload != nullptr && payload->IsDataType(WidgetTreeDragPayloadType))
 	{
-		// 줄 위아래 경계는 줄 높이의 25%(3~10픽셀)다. Unreal STableRow의 ZoneFromPointerPosition과 같은 기준이다.
+		// 줄 위아래 경계는 줄 높이의 25%(배율 100% 기준 3~10픽셀)다. Unreal STableRow의 ZoneFromPointerPosition과 같은 기준이다.
+		const float dpi = ImGui::GetStyle().FontScaleDpi;
 		const ImVec2 rowMin = ImGui::GetItemRectMin();
 		const ImVec2 rowMax = ImGui::GetItemRectMax();
-		const float edge = std::clamp((rowMax.y - rowMin.y) * 0.25f, 3.0f, 10.0f);
+		const float edge = std::clamp((rowMax.y - rowMin.y) * 0.25f, 3.0f * dpi, 10.0f * dpi);
 		const float mouseY = ImGui::GetMousePos().y;
 		DropZone zone = mouseY < rowMin.y + edge ? DropZone::Above : (mouseY > rowMax.y - edge ? DropZone::Below : DropZone::Onto);
 
@@ -496,7 +499,7 @@ void WidgetDesignerPanel::HandleTreeDragDrop(const std::vector<std::size_t>& pat
 			{
 				flags |= ImGuiDragDropFlags_AcceptNoDrawDefaultRect;
 				const float lineY = zone == DropZone::Above ? rowMin.y : rowMax.y;
-				ImGui::GetWindowDrawList()->AddLine(ImVec2{ rowMin.x, lineY }, ImVec2{ rowMax.x, lineY }, ImGui::GetColorU32(ImGuiCol_DragDropTarget), 2.0f);
+				ImGui::GetWindowDrawList()->AddLine(ImVec2{ rowMin.x, lineY }, ImVec2{ rowMax.x, lineY }, ImGui::GetColorU32(ImGuiCol_DragDropTarget), 2.0f * dpi);
 			}
 			if (ImGui::AcceptDragDropPayload(WidgetTreeDragPayloadType, flags) != nullptr) { pendingTreeEdit = std::move(*edit); }
 		}
@@ -618,7 +621,8 @@ void WidgetDesignerPanel::DrawSelectionOutline(const Vector2& imageMin)
 	const Vector2 size = geometry.GetAbsoluteSize();
 	const ImVec2 minimum{ imageMin.x + position.x, imageMin.y + position.y };
 	const ImVec2 maximum{ minimum.x + size.x, minimum.y + size.y };
-	ImGui::GetWindowDrawList()->AddRect(minimum, maximum, IM_COL32(255, 210, 0, 255), 0.0f, 0, 2.0f);
+	// 굵기는 배율 100% 기준 픽셀에 모니터 DPI 배율을 곱한다.
+	ImGui::GetWindowDrawList()->AddRect(minimum, maximum, IM_COL32(255, 210, 0, 255), 0.0f, 0, 2.0f * ImGui::GetStyle().FontScaleDpi);
 }
 
 std::optional<std::vector<std::size_t>> WidgetDesignerPanel::MakePreviewPath(const Widget& widget) const

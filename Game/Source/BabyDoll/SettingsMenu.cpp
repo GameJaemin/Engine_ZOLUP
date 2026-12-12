@@ -1,7 +1,9 @@
 #include "SettingsMenu.h"
+#include "DisplaySettings.h"
 #include "PlayerUi.h"
 #include <algorithm>
 #include <array>
+#include <optional>
 #include <cmath>
 #include <cstdio>
 namespace SettingsMenu {
@@ -18,9 +20,9 @@ const std::vector<Item> &Items(int tab) {
       std::vector<Item>{Item::KeyMapping, Item::Sensitivity, Item::InvertY,
                         Item::FootHint, Item::PlayMode, Item::SoloMove,
                         Item::Guide, Item::ResetDefaults},
-      // Resolution is hidden: the game view now fills the window, so it has no
-      // effect until the window resolution can be changed. The saved value stays.
-      std::vector<Item>{Item::WindowMode, Item::HeartMonitor, Item::HeartVisual, Item::MistakeFlash, Item::RearCam, Item::StitchRedLight,
+      // 화면 모드와 창 모드 해상도. 에디터 Play에서도 보이고 값도 저장되지만 엔진이 에디터 창에는 적용하지 않는다.
+      std::vector<Item>{Item::WindowMode, Item::Resolution, Item::HeartMonitor, Item::HeartVisual,
+                        Item::MistakeFlash, Item::RearCam, Item::StitchRedLight,
                         Item::SmashShake, Item::SoundRingOcclusion},
       std::vector<Item>{Item::Volume, Item::HeartSound},
       std::vector<Item>{Item::Assist, Item::GodMode}};
@@ -88,7 +90,7 @@ std::string Value(const PlayerUi &ui, Item item, bool godMode,
     return ui.soloWasd ? "방향 이동" : alternatingFeet + " 교대";
   case Item::Resolution: {
     const auto r = PlayerUi::Resolutions[ui.resolution];
-    return ui.resolution == 0 ? "자동 (화면에 맞춤)"
+    return ui.resolution == 0 ? "창 크기 유지"
                               : std::to_string(r[0]) + " × " +
                                     std::to_string(r[1]);
   }
@@ -149,12 +151,39 @@ bool Step(PlayerUi &ui, Item item, int sign) {
     return true;
   case Item::Assist: ui.disableAssist = !ui.disableAssist; return true;
   case Item::Resolution: {
+    int maxWidth = 0, maxHeight = 0;
+    const auto *display = DisplaySettings::Get();
+    if (!display || !display->GetMaxWindowedResolution(maxWidth, maxHeight))
+      return false;
+    // 창 모드로 쓸 수 없는 크기는 건너뛴다. 0번(창 크기 유지)은 크기가 0이라 항상 들어가므로 반복이 끝난다.
     const int count = int(PlayerUi::Resolutions.size());
-    ui.resolution = (ui.resolution + (sign < 0 ? count - 1 : 1)) % count;
+    int next = ui.resolution;
+    do {
+      next = (next + (sign < 0 ? count - 1 : 1)) % count;
+    } while (PlayerUi::Resolutions[next][0] > maxWidth ||
+             PlayerUi::Resolutions[next][1] > maxHeight);
+    ui.resolution = next;
     return true;
   }
   default: return false;
   }
+}
+void ApplyDisplay(const PlayerUi &ui, bool loading) {
+  auto *display = DisplaySettings::Get();
+  if (!display)
+    return;
+  // 해상도를 먼저 넘겨 창 모드로 바뀔 때 바로 그 크기가 된다.
+  const auto size = PlayerUi::Resolutions[ui.resolution];
+  display->SetWindowedResolution(size[0], size[1]);
+  // 화면 모드는 고른 값이 바뀔 때만 창에 적용해 F11 전환을 설정 저장마다 되돌리지 않는다.
+  // 처음 읽을 때는 창 모드 저장값만 적용한다. 게임은 이미 테두리 없는 창으로 시작하고,
+  // --windowed로 연 창은 그대로 둔다.
+  static std::optional<bool> applied;
+  if (loading ? !applied && !ui.borderlessWindow
+              : applied != ui.borderlessWindow)
+    display->SetWindowMode(ui.borderlessWindow ? WindowMode::WindowedFullscreen
+                                               : WindowMode::Windowed);
+  applied = ui.borderlessWindow;
 }
 void ResetDefaults(PlayerUi &ui) {
   const PlayerUi defaults;

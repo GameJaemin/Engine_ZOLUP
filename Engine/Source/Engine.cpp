@@ -231,7 +231,8 @@ int Engine::Run(IApplication& application)
 
 bool Engine::SetWindowMode(WindowMode mode)
 {
-	return windowsApplication.SetWindowMode(mode);
+	// 해상도 적용 규칙을 한곳에 두려고 DisplaySettings에 맡긴다. 앱의 전환이라 창 적용 허용은 따지지 않는다.
+	return displaySettings.ChangeWindowMode(mode);
 }
 
 WindowMode Engine::GetWindowMode() const
@@ -452,6 +453,8 @@ int Engine::RunFrameLoop(IApplication& application)
 				imguiSystem.SetMousePosition(fileDrag.position.x, fileDrag.position.y);
 			}
 
+			// 모니터를 옮기거나 배율 설정을 바꾸면 달라지므로 프레임마다 확인한다. 같은 값이면 SetDpiScale이 바로 돌아온다.
+			imguiSystem.SetDpiScale(windowsApplication.GetDpiScale());
 			imguiSystem.BeginFrame();
 		}
 
