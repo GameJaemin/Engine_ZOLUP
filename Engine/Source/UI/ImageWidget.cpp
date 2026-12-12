@@ -5,6 +5,13 @@
 void ImageWidget::SetTexture(std::shared_ptr<const Texture2D> newTexture)
 {
 	texture = std::move(newTexture);
+	renderTarget.reset();
+}
+
+void ImageWidget::SetRenderTarget(std::shared_ptr<const TextureRenderTarget2D> newRenderTarget)
+{
+	renderTarget = std::move(newRenderTarget);
+	texture.reset();
 }
 
 void ImageWidget::SetColor(const Vector3& newColor)
@@ -34,7 +41,8 @@ void ImageWidget::PaintSelf(WidgetDrawList& drawList) const
 	WidgetDrawElement element;
 	element.position = geometry.GetAbsolutePosition();
 	element.size = geometry.GetAbsoluteSize();
-	element.texture = texture;
+	if (renderTarget != nullptr) { element.texture = renderTarget; }
+	else { element.texture = texture; }
 	element.color = color;
 	element.alpha = alpha;
 	drawList.push_back(std::move(element));

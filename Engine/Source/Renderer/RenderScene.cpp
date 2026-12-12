@@ -1252,20 +1252,28 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 {
 	// 외곽선 마스크 요청은 메인 요청의 객체 데이터와 뼈 행렬을 그대로 써야 하므로 메인 요청을 제출할 때 함께 보낸다.
 	MeshOutlineColorIds outlineColorIds;
-	for (const DebugDrawList::MeshOutline& outline : debugDraws.meshOutlines)
+	const auto addOutline = [this, &outlineColorIds](const StaticMeshComponent* component, const Vector3& color)
 	{
-		if (outline.component == nullptr) { continue; }
-
-		const Hakko::DataHub::DataBoxID colorId = FindOrAddDebugColorId(outline.color);
+		const Hakko::DataHub::DataBoxID colorId = FindOrAddDebugColorId(color);
 		if (colorId == 0)
 		{
-			// 디버그 표시가 실패해도 장면은 그린다.
+			// 외곽선 표시가 실패해도 장면은 그린다.
 			Log::Write(LogLevel::Warning, "RenderScene", "Failed to register debug outline color");
-			continue;
+			return;
 		}
 
-		// 같은 컴포넌트가 여러 번 있으면 마지막 색을 쓴다.
-		outlineColorIds.insert_or_assign(outline.component, colorId);
+		// 같은 컴포넌트가 여러 번 오면 마지막 색을 쓴다.
+		outlineColorIds.insert_or_assign(component, colorId);
+	};
+
+	// 메시에 지정된 외곽선을 먼저 넣고, 뷰포트가 넣은 외곽선이 같은 메시를 덮어쓰게 한다.
+	for (const StaticMeshComponent* component : staticMeshComponents)
+	{
+		if (const std::optional<Vector3>& color = component->GetOutlineColor()) { addOutline(component, *color); }
+	}
+	for (const DebugDrawList::MeshOutline& outline : debugDraws.meshOutlines)
+	{
+		if (outline.component != nullptr) { addOutline(outline.component, outline.color); }
 	}
 
 	// 외곽선 설정은 레이어에 남으므로 매 프레임 보낸다. 외곽선이 없으면 마스크 그리기와 덧그리기를 끈다.

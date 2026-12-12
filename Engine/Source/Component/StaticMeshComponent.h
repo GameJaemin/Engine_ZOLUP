@@ -1,9 +1,11 @@
 #pragma once
 
 #include "Component.h"
+#include "Core/Math/Vector3.h"
 
 #include <cstddef>
 #include <memory>
+#include <optional>
 #include <vector>
 
 class Material;
@@ -84,4 +86,16 @@ private:
 public:
 	/** 다음 털 계산에서 털끝을 쉬는 자리에 놓는다. 순간이동처럼 지난 움직임을 이어받으면 안 될 때 부른다. 털 재질이 없으면 아무 일도 없다. */
 	void ResetFurSimulation();
+
+	// 외곽선
+public:
+	/**
+	 * 이 메시를 그리는 모든 화면에서 메시 실루엣 바깥에 두를 외곽선 색이다. 선형 RGB이며 각 성분은 0부터 1이다. nullopt면 두르지 않는다. 저장하지 않는다.
+	 * 처음 보는 색마다 GPU 색 데이터가 하나씩 생기고 지워지지 않으므로 고정된 색만 쓴다. 뷰포트가 넣는 외곽선(에디터 선택)이 같은 메시에 있으면 그 색이 앞선다.
+	 */
+	void SetOutlineColor(std::optional<Vector3> newOutlineColor) { outlineColor = newOutlineColor; }
+	const std::optional<Vector3>& GetOutlineColor() const { return outlineColor; }
+
+private:
+	std::optional<Vector3> outlineColor;
 };
