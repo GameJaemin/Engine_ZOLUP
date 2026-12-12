@@ -80,6 +80,35 @@ namespace
 		}
 	}
 
+	/**
+	 * 키 메시지의 가상 키 코드를 돌려준다. 입력기(IME)가 키를 가로채 VK_PROCESSKEY로 오면
+	 * lParam의 스캔 코드(16~23비트)와 확장 비트(24비트)로 실제 키를 다시 구한다.
+	 * 한글 입력기가 켜져 있어도 게임 키(글자, 숫자)를 잃지 않기 위해서다.
+	 */
+	WPARAM ResolveVirtualKey(WPARAM virtualKey, LPARAM lParam)
+	{
+		if (virtualKey != VK_PROCESSKEY) { return virtualKey; }
+
+		const UINT scanCode = (static_cast<UINT>(lParam) >> 16) & 0xFFU;
+		const bool isExtended = (static_cast<UINT>(lParam) & (1U << 24)) != 0;
+		const UINT resolved = MapVirtualKeyW(isExtended ? (0xE000U | scanCode) : scanCode, MAPVK_VSC_TO_VK_EX);
+		// 좌우 구분 코드는 TranslateKey가 받는 공통 코드로 바꾼다.
+		switch (resolved)
+		{
+		case VK_LSHIFT:
+		case VK_RSHIFT:
+			return VK_SHIFT;
+		case VK_LCONTROL:
+		case VK_RCONTROL:
+			return VK_CONTROL;
+		case VK_LMENU:
+		case VK_RMENU:
+			return VK_MENU;
+		default:
+			return resolved;
+		}
+	}
+
 	void RecordMouseButton(HWND windowHandle, InputState& inputState, Key button, bool isPressed)
 	{
 		if (isPressed)
@@ -156,11 +185,11 @@ namespace
 		{
 		case WM_KEYDOWN:
 		case WM_SYSKEYDOWN:
-			inputState.PressKey(TranslateKey(wParam));
+			inputState.PressKey(TranslateKey(ResolveVirtualKey(wParam, lParam)));
 			break;
 		case WM_KEYUP:
 		case WM_SYSKEYUP:
-			inputState.ReleaseKey(TranslateKey(wParam));
+			inputState.ReleaseKey(TranslateKey(ResolveVirtualKey(wParam, lParam)));
 			break;
 		case WM_LBUTTONDOWN:
 		case WM_LBUTTONUP:
@@ -472,7 +501,9 @@ bool WindowsApplication::SetWindowMode(WindowMode mode)
 	SetWindowLongPtrW(window, GWL_STYLE, (style & ~WS_OVERLAPPEDWINDOW) | WS_POPUP);
 
 	const RECT& monitorRect = monitorInfo.rcMonitor;
-	if (!SetWindowPos(window, HWND_TOP, monitorRect.left, monitorRect.top, monitorRect.right - monitorRect.left, monitorRect.bottom - monitorRect.top, SWP_NOOWNERZORDER | SWP_FRAMECHANGED))
+	const LONG monitorWidth = monitorRect.right - monitorRect.left;
+	const LONG monitorHeight = monitorRect.bottom - monitorRect.top;
+	if (!SetWindowPos(window, HWND_TOP, monitorRect.left, monitorRect.top, monitorWidth, monitorHeight, SWP_NOOWNERZORDER | SWP_FRAMECHANGED))
 	{
 		LogWindowsError("SetWindowPos", GetLastError());
 		SetWindowLongPtrW(window, GWL_STYLE, style);

@@ -74,11 +74,6 @@ class LevelEditorApplication final : public IApplication
 	}
 	void OnGui() override
 	{
-		if (ImGui::IsKeyPressed(ImGuiKey_F11, false))
-		{
-			const bool windowed = host->GetWindowMode() == WindowMode::Windowed;
-			host->SetWindowMode(windowed ? WindowMode::WindowedFullscreen : WindowMode::Windowed);
-		}
 		SoundAuthoring::HideRings();
 		editor.OnGui();
 		TriggerAuthoring::DrawPanel();

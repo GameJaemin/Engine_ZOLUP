@@ -515,6 +515,13 @@ void EditorApplication::OnUpdate(const InputState& input, float deltaTime)
 
 void EditorApplication::OnGui()
 {
+	// F11은 창 모드와 테두리 없는 전체 화면을 오간다. 어느 패널에 포커스가 있어도 받는다.
+	if (ImGui::IsKeyPressed(ImGuiKey_F11, false))
+	{
+		const bool windowed = engine->GetWindowMode() == WindowMode::Windowed;
+		engine->SetWindowMode(windowed ? WindowMode::WindowedFullscreen : WindowMode::Windowed);
+	}
+
 	ImGuizmo::BeginFrame();
 
 	// 메뉴 막대가 창 위쪽을 먼저 차지해야 아래 도킹 공간과 기본 배치가 그 아래 영역(WorkPos, WorkSize)을 기준으로 잡힌다.
