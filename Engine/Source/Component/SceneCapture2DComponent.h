@@ -5,6 +5,7 @@
 #include "Renderer/TextureRenderTarget2D.h"
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 
@@ -39,8 +40,11 @@ public:
 	/** 시점과 보이는 모양을 정하는 같은 객체의 CameraComponent를 빌려준다. 소속 객체나 카메라가 없으면 nullptr이다. */
 	const CameraComponent* FindCaptureCamera() const;
 
-	/** 이 컴포넌트가 소유한 타깃을 빌려준다. 등록 전이나 생성 요청이 거부되면 빈 타깃이다. */
-	const TextureRenderTarget2D& GetRenderTarget() const { return renderTarget; }
+	/**
+	 * 이 컴포넌트의 타깃을 나눠 준다. null이 아니다. 등록 전이나 생성 요청이 거부되면 빈 타깃이다.
+	 * 이 컴포넌트가 사라지면 GPU 텍스처는 해제되고 타깃은 빈 타깃으로 남는다.
+	 */
+	std::shared_ptr<const TextureRenderTarget2D> GetRenderTarget() const { return renderTarget; }
 
 	/**
 	 * 소속 World의 장면과 카메라 시점 및 출력 타깃을 요청으로 묶는다.
@@ -52,7 +56,8 @@ public:
 private:
 	// 비소유이며 World가 이 컴포넌트보다 오래 유지한다.
 	RenderScene* registeredRenderScene = nullptr;
-	TextureRenderTarget2D renderTarget;
+	// 위젯이 이 컴포넌트보다 오래 들고 있을 수 있어 공유한다. GPU 텍스처는 이 컴포넌트가 소멸할 때 해제한다.
+	std::shared_ptr<TextureRenderTarget2D> renderTarget = std::make_shared<TextureRenderTarget2D>();
 
 	// 등록 전에도 유지하는 요청 해상도다. GPU 생성 완료 여부와 별개로 타깃 크기는 이 값을 따른다.
 	std::uint32_t width = 256;

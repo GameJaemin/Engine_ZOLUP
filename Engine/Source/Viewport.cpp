@@ -41,6 +41,18 @@ bool Viewport::BuildGameInput(const InputState& windowInput, InputState& gameInp
 	return true;
 }
 
+bool Viewport::BuildCursorMode(CursorMode& mode)
+{
+	// 멈춘 칸은 편집 중이거나 일시정지한 World라 게임 코드의 요청을 따르지 않는다.
+	if (context == nullptr || !context->IsRunning()) { return false; }
+
+	const World* world = context->GetWorld();
+	if (world == nullptr) { return false; }
+
+	mode = world->GetCursorMode();
+	return true;
+}
+
 bool Viewport::BuildAudioListener(AudioListenerPose& pose)
 {
 	if (context == nullptr) { return false; }

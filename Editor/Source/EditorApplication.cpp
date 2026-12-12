@@ -432,7 +432,7 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 	// 위젯 디자이너 미리보기용 칸이다. 위젯 층만 쓰므로 갱신하지 않고 BeginPlay도 부르지 않는다.
 	WorldContext& widgetPreviewContext = engine->CreateWorldContext();
 	widgetPreviewContext.SetRunning(false);
-	widgetPreviewContext.SetWorld(std::make_unique<World>());
+	widgetPreviewContext.SetWorld(std::make_unique<World>(WorldType::Inactive));
 	std::unique_ptr<WidgetPreviewViewport> widgetPreviewViewport = std::make_unique<WidgetPreviewViewport>();
 	widgetPreviewViewport->SetWorldContext(&widgetPreviewContext);
 	widgetDesignerPanel.Initialize(widgetPreviewContext, *widgetPreviewViewport, undoRedo);
@@ -506,10 +506,8 @@ void EditorApplication::OnUpdate(const InputState& input, float deltaTime)
 		else if (i == playViewportIndex) { slot.viewport->SetPlayRole(EditorViewportPlayRole::GameView); }
 		else { slot.viewport->SetPlayRole(EditorViewportPlayRole::EditorView); }
 
-		if (slot.viewport->UpdateCamera(input, deltaTime))
-		{
-			engine->SetCursorMode(CursorMode::Visible);
-		}
+		// 조작이 끝나면 커서는 엔진이 프레임 끝에 EditorViewport::BuildCursorMode로 되돌린다.
+		(void)slot.viewport->UpdateCamera(input, deltaTime);
 	}
 }
 
@@ -563,10 +561,7 @@ void EditorApplication::OnGui()
 		}
 		droppedPrefabPaths[i] = slot.panel->Draw(*slot.viewport, gizmoSettings, i == 0 ? nullptr : &slot.isOpen, selection, visibility, world);
 
-		if (slot.viewport->TryBeginCameraControl(slot.panel->WasImageCameraPressed()))
-		{
-			engine->SetCursorMode(CursorMode::Captured);
-		}
+		(void)slot.viewport->TryBeginCameraControl(slot.panel->WasImageCameraPressed());
 		if (slot.viewport->IsPanelFocused()) { activeViewportIndex = i; }
 		// 닫기 버튼을 누른 프레임이다.
 		if (!slot.isOpen) { HandleViewportClosed(i); }
@@ -722,11 +717,8 @@ void EditorApplication::OnShutdown() noexcept
 {
 	for (const ViewportSlot& slot : viewportSlots)
 	{
-		// 조작 중에 종료되면 숨긴 커서가 남지 않도록 되돌린다.
-		if (slot.viewport->StopCameraControl())
-		{
-			engine->SetCursorMode(CursorMode::Visible);
-		}
+		// 숨긴 커서는 엔진 종료가 되돌린다. 여기서는 조작 상태만 끝낸다.
+		(void)slot.viewport->StopCameraControl();
 
 		// 한 번도 연 적 없는 창은 등록한 렌더 타깃이 없어 바로 성공한다.
 		if (!slot.viewport->ShutdownRenderTarget())
@@ -905,17 +897,6 @@ void EditorApplication::ProcessWidgetCloseRequest()
 	if (widgetDesignerPanel.TakeCloseRequest()) { StartAction(PendingActionType::CloseWidget); }
 }
 
-bool EditorApplication::ReplacePlayLevel(const std::string& relativePath)
-{
-	std::filesystem::path absolutePath;
-	if (!Paths::GetAbsolutePath(relativePath, absolutePath) || !worldSession->ReplacePlayWorld(absolutePath, selection))
-	{
-		Log::Write(LogLevel::Error, "Editor", "Could not load the next map in Play: " + relativePath);
-		return false;
-	}
-	return true;
-}
-
 void EditorApplication::OpenRequestedLevel(const std::string& relativePath)
 {
 	std::filesystem::path absolutePath;
@@ -963,10 +944,7 @@ bool EditorApplication::IsAnyViewportCameraActive() const
 
 void EditorApplication::HandleViewportClosed(int index)
 {
-	if (viewportSlots[index].viewport->StopCameraControl())
-	{
-		engine->SetCursorMode(CursorMode::Visible);
-	}
+	(void)viewportSlots[index].viewport->StopCameraControl();
 	if (activeViewportIndex == index) { activeViewportIndex = 0; }
 }
 
@@ -1212,8 +1190,15 @@ bool EditorApplication::SaveCurrentLevel()
 	return true;
 }
 
+EditorPlayState EditorApplication::GetPlayState() const
+{
+	return worldSession ? worldSession->GetPlayState() : EditorPlayState::Editing;
+}
+
 void EditorApplication::ProcessPlayRequest()
 {
+	// 게임 코드의 종료 요청(World::RequestQuitGame)은 Stop 버튼과 같이 처리한다.
+	if (worldSession->TakeQuitGameRequest()) { playRequest = EditorPlayRequest::Stop; }
 	const std::optional<EditorPlayRequest> request = std::exchange(playRequest, std::nullopt);
 	if (!request.has_value()) { return; }
 

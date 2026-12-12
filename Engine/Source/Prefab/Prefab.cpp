@@ -885,7 +885,7 @@ std::optional<Prefab> CreateModelPrefab(const std::shared_ptr<const Model>& mode
 	}
 
 	// 객체를 만들어 찍기만 하는 World다. 그리지 않으며 함수가 끝나면 객체와 함께 사라진다.
-	World builder;
+	World builder(WorldType::Inactive);
 	GameObject* root = builder.CreateGameObject(model->GetName(), Transform{});
 	std::vector<GameObject*> nodeObjects;
 	if (root == nullptr || !BuildModelHierarchy(*root, model, materialOverrides, nodeObjects))

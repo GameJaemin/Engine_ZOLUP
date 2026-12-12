@@ -407,11 +407,8 @@ namespace
 			if (i.enabled && i.kind == ContentKind::Ground && i.source.empty())
 			{
 				const GroundPatch& patch = result.groundPatches.emplace_back(GroundPatchOf(i));
-				if (e.document.independent)
-				{
-					result.halfWidth = (std::max)({result.halfWidth, std::abs(patch.minimum.x), std::abs(patch.maximum.x)});
-					result.halfDepth = (std::max)({result.halfDepth, std::abs(patch.minimum.z), std::abs(patch.maximum.z)});
-				}
+				result.halfWidth = (std::max)({result.halfWidth, std::abs(patch.minimum.x), std::abs(patch.maximum.x)});
+				result.halfDepth = (std::max)({result.halfDepth, std::abs(patch.minimum.z), std::abs(patch.maximum.z)});
 			}
 			if (i.enabled && i.source.empty() && i.templateSource.empty() && i.collision && (i.kind == ContentKind::Box || i.kind == ContentKind::Model || i.kind == ContentKind::Obstacle))
 			{
@@ -448,221 +445,7 @@ void BabyDollApplication::InitializeContentScene()
 	auto& e = *contentScene;
 	e.originalSpace = space;
 	e.originalTraversal = traversal->links;
-	if (e.document.independent)
-	{
-		e.original = {};
-		e.original.independent = true;
-		return;
-	}
-	ContentDocument defaults;
-	std::map<std::string, int> ordinals;
-	std::vector<bool> owned(space.obstacles.size(), false);
-	for (const auto& id : authoringRoots)
-	{
-		auto* o = world->FindGameObject(id);
-		if (!o)
-		{
-			continue;
-		}
-		ContentItem i;
-		i.source = o->GetName() + "#" + std::to_string(ordinals[o->GetName()]++);
-		i.id = "base:" + i.source;
-		i.name = o->GetName();
-		i.kind = ContentKind::Existing;
-		i.transform = o->GetComponent<TransformComponent>()->GetTransform();
-		if (i.name.starts_with("Evacuation map ")) { i.behavior = ContentBehavior::EvacuationMap; i.interactionRadius = 160; }
-		if (i.name == "Glass tile sample") { i.behavior = ContentBehavior::GlassTile; i.interactionRadius = 75; }
-		if (i.name == "Breakable pot sample") { i.behavior = ContentBehavior::BreakablePot; i.interactionRadius = 55; }
-		if (i.name == "Cymbal toy sample") { i.behavior = ContentBehavior::CymbalToy; i.interactionRadius = 55; }
-		if (i.name == "Lure sample") { i.behavior = ContentBehavior::Lure; i.keyID = 60000; i.interactionRadius = 120; }
-		if (o->GetName() == "Ground floor")
-		{
-			i.collision = true;
-			i.halfExtents = {2200, 1, 1800};
-		}
-		ContentBaseBinding binding;
-		binding.object = id;
-		binding.initial = i.transform;
-		if (i.name == "Ladder rail" || i.name == "Ladder rung")
-		{
-			binding.driverSource = "traversal:0";
-		}
-		if (i.name == "Doll passage")
-		{
-			binding.driverSource = "traversal:1";
-		}
-		if (i.name == "Hanging bar")
-		{
-			binding.driverSource = "traversal:2";
-		}
-		if (i.name == "Stair tread")
-		{
-			binding.driverSource = "ground:4";
-		}
-		if (i.name == "Elevator frame" || i.name == "Elevator header")
-		{
-			binding.driverSource = "Elevator floor#0";
-		}
-		if (i.name == "Upper floor around ladder opening")
-		{
-			binding.driverSource = "ground:" + i.source.substr(i.source.find_last_of('#') + 1);
-		}
-		for (int t = 0; t < 2; ++t)
-		{
-			if (tables[t]->GetGameObject() == o)
-			{
-				binding.table = t;
-			}
-		}
-		for (auto* node : Tree(*o))
-		{
-			if (auto* l = node->GetComponent<PointLightComponent>())
-			{
-				i.kind = ContentKind::PointLight;
-				i.color = l->GetColor();
-				i.intensity = l->GetIntensity();
-				i.range = l->GetRange();
-				if (auto* p = node->GetComponent<ProximityLightComponent>())
-				{
-					i.proximity = true;
-					i.darkRadius = p->GetDarkRadius();
-					i.flickerTime = p->GetFlickerTime();
-					i.intensity = p->GetBaseIntensity();
-				}
-				break;
-			}
-		}
-		Vector3 low, high;
-		Bounds({-50, -50, -50}, {50, 50, 50}, i.transform.ToMatrix(), low, high);
-		Matrix4x4 inverse;
-		i.transform.ToMatrix().GetAffineInverse(inverse);
-		for (std::size_t n = 0; n < space.obstacles.size(); ++n)
-		{
-			if (owned[n])
-			{
-				continue;
-			}
-			const auto& ob = space.obstacles[n];
-			const bool table = binding.table >= 0 && tables[binding.table]->obstacleIndex == n;
-			const float difference = (ob.minimum - low).Length() + (ob.maximum - high).Length();
-			const bool plinth = o->GetName() == "Display plinth" && std::abs((ob.minimum.x + ob.maximum.x) * 0.5f - i.transform.position.x) < 1 && std::abs((ob.minimum.z + ob.maximum.z) * 0.5f - i.transform.position.z) < 1;
-			if (table || (o == doorVisual && n == doorObstacle) || difference < 2.0f || plinth)
-			{
-				Vector3 a, b;
-				Bounds(ob.minimum, ob.maximum, inverse, a, b);
-				binding.obstacles.push_back({n, a, b, ob.groundOnly, ob.passHeight});
-				owned[n] = true;
-				i.collision = true;
-			}
-		}
-		e.bases[i.source] = std::move(binding);
-		defaults.items.push_back(std::move(i));
-	}
-	// Unmatched gameplay volumes remain explicit editable authoring objects, never hidden stale AABBs.
-	for (std::size_t n = 0; n < space.obstacles.size(); ++n)
-	{
-		if (owned[n] || n == doorObstacle || n + physicsProps.GetCount() >= space.obstacles.size())
-		{
-			continue;
-		}
-		const auto& ob = space.obstacles[n];
-		auto i = Marker("Collision " + std::to_string(n), ContentKind::Obstacle, (ob.minimum + ob.maximum) * 0.5f);
-		i.source = "obstacle:" + std::to_string(n);
-		i.halfExtents = (ob.maximum - ob.minimum) * 0.5f;
-		i.collision = true;
-		ContentBaseBinding b;
-		b.initial = i.transform;
-		if (ob.passHeight > 0)
-		{
-			b.driverSource = "traversal:1";
-		}
-		b.obstacles.push_back({n, i.halfExtents * -1.0f, i.halfExtents, ob.groundOnly, ob.passHeight});
-		e.bases[i.source] = b;
-		defaults.items.push_back(i);
-	}
-	for (std::size_t n = 0; n < space.groundPatches.size(); ++n)
-	{
-		const auto& p = space.groundPatches[n];
-		auto i = Marker("Ground " + std::to_string(n), ContentKind::Ground, {(p.minimum.x + p.maximum.x) * 0.5f, p.startHeight, (p.minimum.z + p.maximum.z) * 0.5f});
-		i.source = "ground:" + std::to_string(n);
-		i.halfExtents = {(p.maximum.x - p.minimum.x) * 0.5f, 1, (p.maximum.z - p.minimum.z) * 0.5f};
-		i.groundRise = p.endHeight - p.startHeight;
-		i.order = p.steps;
-		defaults.items.push_back(i);
-	}
-	for (std::size_t index = 0; index < e.originalTraversal.size(); ++index)
-	{
-		const TraversalLink& link = e.originalTraversal[index];
-		ContentItem item = Marker(index == 0 ? "Ladder interaction" : index == 1 ? "Crawl interaction"
-																				 : "Hanging interaction",
-								  ContentKind::Traversal, link.start);
-		item.source = "traversal:" + std::to_string(index);
-		item.id = "base:" + item.source;
-		item.respawnOffset = link.end - link.start;
-		item.range = link.width;
-		item.order = static_cast<int>(link.kind);
-		ContentBaseBinding binding;
-		binding.initial = item.transform;
-		e.bases[item.source] = binding;
-		defaults.items.push_back(item);
-	}
-	defaults.items.push_back(Marker("Player start", ContentKind::PlayerStart, {0, 0, -1100}));
-	defaults.items.push_back(Marker("Monster start", ContentKind::MonsterStart, {0, 0, 850}));
-	const auto safePatrol = [&](Vector3 point)
-	{
-		if (space.IsFree(point, 72, 296))
-		{
-			return point;
-		}
-		for (int radius = 50; radius <= 600; radius += 50)
-		{
-			for (int x = -radius; x <= radius; x += 50)
-			{
-				for (int z = -radius; z <= radius; z += 50)
-				{
-					if (std::abs(x) != radius && std::abs(z) != radius)
-					{
-						continue;
-					}
-					const auto p = point + Vector3{static_cast<float>(x), 0, static_cast<float>(z)};
-					if (space.GroundHeight(p, p.y) && space.IsFree(p, 72, 296))
-					{
-						return p;
-					}
-				}
-			}
-		}
-		return point;
-	};
-	int n = 0;
-	for (auto p : StitchBrainComponent::PatrolRoute)
-	{
-		auto i = Marker("Patrol " + std::to_string(n), ContentKind::Patrol, safePatrol(p));
-		i.order = n++;
-		defaults.items.push_back(i);
-	}
-	for (auto p : StitchBrainComponent::UpperPatrolRoute)
-	{
-		auto i = Marker("Patrol " + std::to_string(n), ContentKind::Patrol, p);
-		i.order = n++;
-		defaults.items.push_back(i);
-	}
-	auto checkpoint = Marker("Upper checkpoint", ContentKind::Checkpoint, {1300, 640, 700});
-	checkpoint.halfExtents = {200, 120, 200};
-	defaults.items.push_back(checkpoint);
-	e.original = defaults;
-	// Disable every base placement omitted from the native map.
-	{
-		for (auto item : e.original.items)
-		{
-			const bool placed = std::any_of(e.document.items.begin(), e.document.items.end(), [&](const auto& row) { return row.source == item.source; });
-			if (!item.source.empty() && !placed)
-			{
-				item.enabled = false;
-				e.document.items.push_back(std::move(item));
-			}
-		}
-	}
+	e.original = {};
 }
 
 // The Player Start's visualAsset (a .gltf or prefab) replaces the voxel teddy's
@@ -713,7 +496,7 @@ bool BabyDollApplication::ApplyContentScene()
 		playerStart = placedPlayerPose->position;
 		playerStartYaw = placedPlayerPose->rotation.ToEulerAngles().yaw;
 	}
-	if (e.document.independent) { exitGoalEnabled = false; }
+	exitGoalEnabled = false;
 	e.gameplay.clear();
 	e.runtimeRoots.clear();
 	deletedLamps.assign(lamps.size(), false);
@@ -760,7 +543,7 @@ bool BabyDollApplication::ApplyContentScene()
 			exitDoor->position = layout.doorPosition;
 			audio.SetDoorCueOverrides(i.doorOpenWav, i.doorCloseWav);
 		}
-		if (i.kind == ContentKind::Exit && e.document.independent)
+		if (i.kind == ContentKind::Exit)
 		{
 			if (i.enabled)
 			{
@@ -1007,7 +790,7 @@ bool BabyDollApplication::ApplyContentScene()
 			}
 			if (i.kind == ContentKind::Box)
 			{
-				const Vector3 color = e.document.independent ? i.color : Vector3{0.4f, 0.4f, 0.4f};
+				const Vector3 color = i.color;
 				added = Box(i.name, i.transform.position, i.transform.scale * 100.0f, color, nullptr, false);
 			}
 			if (i.kind == ContentKind::Model && !i.asset.empty())
@@ -1058,14 +841,6 @@ bool BabyDollApplication::ApplyContentScene()
 				space.obstacles.push_back({low, high, true});
 				++copyObstacleIndex;
 				// Static scenario geometry uses GameplaySpace; no duplicate Jolt bodies are needed.
-				if (added && !levelScenarioEnabled)
-				{
-					auto* c = Add<BoxColliderComponent>(*added);
-					if (!c->SetLocalBox(i.collisionOffset, i.halfExtents))
-					{
-						return false;
-					}
-				}
 			}
 		}
 	}
@@ -1157,7 +932,7 @@ void BabyDollApplication::CollectProximityLights()
 bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePlayer) const
 {
 	const auto& e = *contentScene;
-	if (!ValidateContentDocument(e.document, error, config.v4Rules))
+	if (!ValidateContentDocument(e.document, error))
 	{
 		return false;
 	}
@@ -1213,7 +988,7 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 		}
 	}
 	// A 1F floor map leaves by loading the next floor (nextLevel or a level step), not by an exit.
-	if (requirePlayer && e.document.independent && !genericContentMode && mapNextLevel.empty() && !leavesByLevel && std::none_of(e.document.items.begin(), e.document.items.end(),
+	if (requirePlayer && !genericContentMode && mapNextLevel.empty() && !leavesByLevel && std::none_of(e.document.items.begin(), e.document.items.end(),
 		[](const ContentItem& item) { return item.enabled && item.kind == ContentKind::Exit; }))
 	{
 		error = "Place an enabled chapter exit before Play.";
@@ -1317,10 +1092,6 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 			error = "Ground regions turn only in 90-degree steps of yaw (the slope then runs along world x or z): " + i.name;
 			return false;
 		}
-		if (i.source.empty() && i.templateSource.empty() && i.collision && (i.kind == ContentKind::Box || i.kind == ContentKind::Model || i.kind == ContentKind::Obstacle))
-		{
-			if (!levelScenarioEnabled) ++extraBodies;
-		}
 		if ((i.behavior == ContentBehavior::Door || i.behavior == ContentBehavior::Hiding) && !i.collision)
 		{
 			error = "Door/hiding space requires Gameplay collision: " + i.name;
@@ -1406,7 +1177,7 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 			// Starts are snapped onto the floor at Play (see ApplyContentScene), so a
 			// start dropped a little above or below the floor still works.
 			const bool snaps = i.kind == ContentKind::PlayerStart || i.kind == ContentKind::MonsterStart;
-			const float radius = monster ? (levelScenarioEnabled ? 28.0f : 72.0f) : config.playerRadius;
+			const float radius = monster ? 28.0f : config.playerRadius;
 			const float height = monster ? 296.0f : config.playerHeight;
 			const auto cm = [](float v) { char text[32]; std::snprintf(text, sizeof(text), "%.1f", v); return std::string(text); };
 			const std::string at = " at (" + cm(p.x) + ", " + cm(p.y) + ", " + cm(p.z) + ")";
@@ -1501,7 +1272,7 @@ void BabyDollApplication::CheckContentCheckpoints()
 }
 void BabyDollApplication::StopContentAudio()
 {
-	if (!contentScene || !engine)
+	if (!contentScene)
 	{
 		return;
 	}
@@ -1765,14 +1536,6 @@ bool BabyDollApplication::UseContentGameplay(int hand, int selectedIndex)
 	auto* selected = &contentScene->gameplay[target];
 	if(levelScenario)ScenarioEvent("interact",selected->item.designID);
 	if (levelScenario && UseScenarioInteraction(*selected)) { return true; }
-	if (selected->item.behavior == ContentBehavior::EvacuationMap)
-	{
-		evacuationMapOpen = true;
-		paused = !config.v4Rules || v4MapViewPause;
-		captured = false;
-		engine->SetCursorMode(CursorMode::Visible);
-		return true;
-	}
 	// v5 4.7: a key that opens a door is a card key. It goes straight to the
 	// card slot, apart from the hand, and is used up on that door.
 	const auto opensDoor = [&](int keyID)
@@ -1895,12 +1658,7 @@ void BabyDollApplication::StepContentGameplay(float dt)
 			if (walking > 0.0f && !(levelScenario && binding.item.role == "radio"))
 				binding.lurePosition = LureMotion::Move(space, binding.lurePosition, binding.lureDirection * (tuning.speed * walking), tuning.wallStopAngle);
 			transform.position = binding.lurePosition + Vector3{0, 20, 0};
-			if (config.v4Rules || levelScenario) { binding.item.transform.position = transform.position; if (binding.lureRemaining <= 0) { binding.acquired = false; } } // v5 4.7.2: a finished, unbroken lure can be picked up and used again
-			if (step > 0.0f && !levelScenario && tuning.Sounding(elapsed))
-			{
-				const auto sound = GetContentSoundEvent(item.behavior);
-				objectSounds->Trigger(item.id, sound->kind, sound->event, binding.lurePosition, 0.0f, &item.sound);
-			}
+			binding.item.transform.position = transform.position; if (binding.lureRemaining <= 0) { binding.acquired = false; } // v5 4.7.2: a finished, unbroken lure can be picked up and used again
 		}
 		else if ((item.behavior == ContentBehavior::Key || item.behavior == ContentBehavior::Lure) && binding.acquired)
 		{
@@ -2066,7 +1824,7 @@ void BabyDollApplication::RestoreContentGameplay(const std::vector<ContentGamepl
 			if (binding.item.id == state.id)
 			{
 				binding.acquired = state.acquired;
-				if (config.v4Rules) { binding.destroyed = state.destroyed; binding.item.transform.position = state.worldPosition; }
+				binding.destroyed = state.destroyed; binding.item.transform.position = state.worldPosition;
 				if (binding.item.behavior == ContentBehavior::Lure)
 				{
 					binding.lurePosition = state.lurePosition;

@@ -1,5 +1,5 @@
 {
-	"activeCamera": "c2dbfde5-78cf-56be-bfb3-6820f0f7a452",
+	"activeCamera": null,
 	"folders": ["1F Navigation", "Actors", "Collision (generated)", "Game Settings", "Gameplay", "Presentation"],
 	"objects": [{
 			"id": "7d98b5b5-aafb-5683-9056-ebd285edd905",
@@ -19348,31 +19348,13 @@
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
-					"type": "CameraComponent",
-					"fields": {
-						"projectionMode": 0,
-						"verticalFovDegrees": 60.0,
-						"orthographicHeight": 1000.0,
-						"clipDistances": [10.0, 100000.0],
-						"saturation": 1.0,
-						"postProcessShaderPath": "",
-						"postProcessParameters": []
-					}
-				}, {
 					"type": "PrototypeMapComponent",
 					"fields": {
-						"width": 1280,
-						"height": 720,
 						"rulesVersion": 5,
 						"nextLevel": "Game/Content/Maps/L_B1F_Factory.level.json",
 						"firstLevel": "",
 						"startChapter": 1,
-						"soloControls": false,
-						"assistMode": 0,
-						"assistDeathCount": 5.0,
-						"assistIgnoreCount": 10.0,
-						"assistWrongSoundScale": 0.25,
-						"mapViewPause": true
+						"soloControls": false
 					}
 				}]
 		}, {

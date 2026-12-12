@@ -3,11 +3,13 @@
 #include "EditorUndoRedo.h"
 #include "Scene/SceneSnapshot.h"
 
+#include <cstdint>
 #include <filesystem>
 #include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 
 class EditorSelection;
 struct ObjectID;
@@ -137,7 +139,7 @@ private:
 	std::filesystem::path openedLevelPath;
 	// 편집 번호, 저장 시점, Undo 기록을 맡는 에디터의 이력이다. 비소유다.
 	EditorUndoRedo& undoRedo;
-	// Undo와 Redo로 World를 바꿀 때 옮길 에디터의 선택이다. 비소유다.
+	// Undo와 Redo, 그리고 엔진의 Play World 교체 알림에서 옮길 에디터의 선택이다. 비소유다.
 	EditorSelection& undoSelection;
 	// CopySelectedGameObjects가 보관한 사본이다. 맵을 바꿔도 남고, 리임포트하면 비운다. 값이 없으면 복사한 적이 없다.
 	std::optional<GameObjectCopy> copiedGameObjects;
@@ -153,11 +155,8 @@ public:
 	/** Play World를 버리고 선택을 Edit World의 같은 ObjectID 객체로 되돌린다. 편집 중이면 아무 일도 하지 않는다. */
 	void StopPlay(EditorSelection& selection);
 
-	/**
-	 * Play 중에만 path(절대 경로)의 맵을 새 Play World로 불러와 지금 Play World를 버리고 바꾼다. 선택은 새 World에서 비운다.
-	 * Edit World와 Play 상태(Playing/Paused)는 그대로다. 편집 중이거나 불러오지 못하면 아무것도 바꾸지 않고 false를 반환한다.
-	 */
-	bool ReplacePlayWorld(const std::filesystem::path& path, EditorSelection& selection);
+	/** Play World의 게임 코드가 World::RequestQuitGame을 불렀으면 true를 반환하고 비운다. 에디터는 이때 Play를 멈춘다. */
+	bool TakeQuitGameRequest() { return std::exchange(quitGameRequested, false); }
 
 	/** Playing과 Paused 사이만 바꾸고 Play 칸을 돌리거나 멈춘다. 편집 중이면 false를 반환한다. */
 	bool SetPaused(bool paused);
@@ -175,4 +174,8 @@ private:
 	// 그 World는 Edit World와 ObjectID가 같은 독립 복사본이고 StopPlay에서 파괴한다.
 	WorldContext& playContext;
 	EditorPlayState playState = EditorPlayState::Editing;
+	// 게임 코드의 World::OpenLevel로 엔진이 Play World를 바꿀 때 선택을 따라 옮기는 구독이다. 소멸자에서 해제한다.
+	std::uint64_t playReplacingSubscription = 0;
+	// 엔진이 Play 칸의 게임 종료 요청을 넘기면 true다. 프로그램 대신 Play만 끝내도록 에디터가 다음 OnUpdate에서 읽는다.
+	bool quitGameRequested = false;
 };

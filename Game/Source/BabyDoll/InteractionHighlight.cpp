@@ -2,21 +2,21 @@
 
 #include "Component/StaticMeshComponent.h"
 #include "GameObject.h"
-#include "Renderer/DebugDrawList.h"
 #include "Renderer/Material.h"
 #include "World.h"
 
 #include <memory>
+#include <optional>
 
 namespace
 {
-	/** gameObject와 모든 자손의 메시를 color 외곽선으로 debugDraws에 넣고 넣은 수를 반환한다. */
-	std::size_t AppendMeshOutlines(const GameObject& gameObject, const Vector3& color, DebugDrawList& debugDraws)
+	/** gameObject와 모든 자손의 메시에 외곽선 색을 넣고 넣은 수를 반환한다. nullopt면 지운다. */
+	std::size_t SetMeshOutlines(const GameObject& gameObject, const std::optional<Vector3>& color)
 	{
 		std::size_t count = 0;
 		for (const std::unique_ptr<Component>& component : gameObject.GetComponents())
 		{
-			if (const StaticMeshComponent* mesh = dynamic_cast<const StaticMeshComponent*>(component.get()))
+			if (StaticMeshComponent* mesh = dynamic_cast<StaticMeshComponent*>(component.get()))
 			{
 				// Invisible click pickers (fully transparent blended meshes, e.g. the duck's
 				// selection proxy) would outline a box instead of the art: outline only what is seen.
@@ -27,15 +27,15 @@ namespace
 					const std::shared_ptr<const Material>& material = mesh->GetActiveMaterial(slot);
 					invisible = material && material->parameters.alphaMode == MaterialAlphaMode::Blend && material->parameters.baseColorAlpha <= 0.001f;
 				}
-				if (invisible) { continue; }
-				debugDraws.meshOutlines.push_back({ mesh, color });
+				if (invisible && color) { continue; }
+				mesh->SetOutlineColor(color);
 				++count;
 			}
 		}
 
 		for (const GameObject* child : gameObject.GetChildren())
 		{
-			count += AppendMeshOutlines(*child, color, debugDraws);
+			count += SetMeshOutlines(*child, color);
 		}
 		return count;
 	}
@@ -67,15 +67,22 @@ const InteractionHighlightTarget* InteractionHighlight::Find(const std::string& 
 	return found != targets.end() ? &found->second : nullptr;
 }
 
-std::size_t InteractionHighlight::AppendTo(const World& world, DebugDrawList& debugDraws) const
+std::size_t InteractionHighlight::Apply(World& world)
 {
+	for (const ObjectID& id : paintedRoots)
+	{
+		if (const GameObject* root = world.FindGameObject(id)) { SetMeshOutlines(*root, std::nullopt); }
+	}
+	paintedRoots.clear();
+
 	std::size_t count = 0;
 	for (const std::pair<const std::string, InteractionHighlightTarget>& entry : targets)
 	{
 		const InteractionHighlightTarget& target = entry.second;
 		const GameObject* root = world.FindGameObject(target.root);
 		if (root == nullptr) { continue; }
-		count += AppendMeshOutlines(*root, GetColor(target.style), debugDraws);
+		count += SetMeshOutlines(*root, GetColor(target.style));
+		paintedRoots.push_back(target.root);
 	}
 	return count;
 }

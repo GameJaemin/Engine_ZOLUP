@@ -97,7 +97,7 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 		&& !(state == StitchState::Suspicious && observation.hidden && observation.sound->kind == SoundKind::Heart))
 	{
 		const auto& sound = *observation.sound;
-		if (!deferredSound || sound.sequence == deferredSound->sequence || HearingComponent::Prefer(sound, *deferredSound, GetPosition(), config.v4Rules)) { deferredSound = sound; }
+		if (!deferredSound || sound.sequence == deferredSound->sequence || HearingComponent::Prefer(sound, *deferredSound, GetPosition())) { deferredSound = sound; }
 	}
 	if (action == StitchAction::Smashing)
 	{
@@ -118,7 +118,7 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 	std::optional<SoundStimulus> heard = observation.sound;
 	if (deferredSound)
 	{
-		if (!heard || HearingComponent::Prefer(*deferredSound, *heard, GetPosition(), config.v4Rules)) { heard = deferredSound; }
+		if (!heard || HearingComponent::Prefer(*deferredSound, *heard, GetPosition())) { heard = deferredSound; }
 		deferredSound.reset();
 	}
 	if(observation.inCrawl&&heard&&heard->player) {heard.reset();}
@@ -131,7 +131,7 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 		{
 			const bool chase = sound.reaction ? *sound.reaction == StitchState::Chase : sound.player && !(sound.kind == SoundKind::Mistake && PrototypeMath::Distance(movement.GetPosition(), sound.position) > config.chaseStartDistance);
 			if (chase) { ChangeState(StitchState::Chase); }
-			else if (state != StitchState::Chase || (config.v4Rules && sound.kind == SoundKind::Lure)) { ChangeState(StitchState::Suspicious); }
+			else if (state != StitchState::Chase || sound.kind == SoundKind::Lure) { ChangeState(StitchState::Suspicious); }
 			destination = sound.position;
 			if(observation.hidden&&!observation.inCrawl)
 			{
@@ -178,16 +178,11 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 	}
 	if (action == StitchAction::Moving)
 	{
-		if (!sameFloor && state != StitchState::Patrol && !config.v4Rules) { destination = observation.playerPosition; }
-		else if (state == StitchState::Patrol && ownFloor == 1 && !config.v4Rules)
-		{
-			destination = PatrolDestination();
-		}
 		float targetSpeed = state == StitchState::Patrol ? config.patrolSpeed : config.chaseSpeed;
 		if (state == StitchState::Suspicious && playerDistance > config.suspiciousSlowRadius) { targetSpeed = config.suspiciousSpeed; }
-		GameplaySpace floorSpace = config.v4Rules ? LayerNavigation::AgentFloor(space,config.floorHeights[ownFloor],config.monsterRadius) : space;
+		GameplaySpace floorSpace = LayerNavigation::AgentFloor(space,config.floorHeights[ownFloor],config.monsterRadius);
 		const Vector3 goal = goalFilter ? goalFilter(destination) : destination;
-		movement.Step(goal, targetSpeed, deltaTime, config, config.v4Rules ? floorSpace : space);
+		movement.Step(goal, targetSpeed, deltaTime, config, floorSpace);
 		// A destination behind a closed door or shutter has no route. Without this
 		// the agent stands in front of it forever; give up after a moment and
 		// listen (or move on to the next patrol point) as if it had arrived.
@@ -216,7 +211,7 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 	{
 		const Vector3 ray = observation.playerPosition - movement.GetPosition();
 		const float length = ray.Length();
-		const bool blocked = config.v4Rules && length > 1 && space.CameraDistance(movement.GetPosition() + Vector3{0, 60, 0}, ray / length, length, 0) < length - 1;
-		caught = !blocked && !(config.v4Rules && observation.catchOccluded);
+		const bool blocked = length > 1 && space.CameraDistance(movement.GetPosition() + Vector3{0, 60, 0}, ray / length, length, 0) < length - 1;
+		caught = !blocked && !observation.catchOccluded;
 	}
 }

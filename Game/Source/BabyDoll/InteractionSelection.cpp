@@ -12,7 +12,7 @@
 #include "TraversalComponent.h"
 
 BabyDollApplication::InteractionTarget
-BabyDollApplication::SelectV4Interaction(float previewRange) const {
+BabyDollApplication::SelectInteraction(float previewRange) const {
   InteractionTarget selected;
   if (player->GetMode() != PlayerMode::Moving) {
     return selected;

@@ -18,9 +18,8 @@
 #include "LevelScenario.h"
 #include "ProximityLightComponent.h"
 
-#include "IApplication.h"
+#include "Input/InputState.h"
 #include "ObjectID.h"
-#include "Renderer/SceneRenderRequest.h"
 
 #include <array>
 #include <filesystem>
@@ -29,7 +28,6 @@
 #include <optional>
 #include <string>
 
-class Engine;
 class World;
 class GameObject;
 class CameraComponent;
@@ -63,14 +61,12 @@ class InteractionOverlaps;
 struct PlayerUi;
 struct ContentSceneState;
 struct ContentGameplayBinding;
-struct ImGuiViewport;
 struct BabyDollOnline;
 struct BabyDollOnlineLaunch;
 struct OnlineTick;
 struct OnlineEvent;
 namespace ScenarioPresentation { struct Goal; }
 
-struct BabyDollV4;
 struct LureTuning;
 class LurePathPreview;
 struct ScenarioStitchActors;
@@ -104,73 +100,58 @@ struct PrototypeCheckpoint
 	std::uint64_t soundSequence = 0;
 	std::string contentRevision;
 	std::string checkpointID;
-	std::string v4State;
 	std::string scenarioState;
 	float facingYaw = 0.0f;
 	std::vector<ContentGameplaySnapshot> gameplay;
 };
 
 /** 조립과 실행 순서만 담당한다. 컴포넌트는 World 소유이며 이 앱이 World보다 먼저 참조를 비운다. */
-class BabyDollApplication final : public IApplication
+class BabyDollApplication final
 {
 	friend class PrototypeMapComponent;
-	friend struct PrototypeMapTests;
-	friend struct LevelScenarioTests;
-	friend struct LevelScenarioFlowTests;
-	friend struct LevelScenarioReviewTests;
-	friend struct HideSmashReviewTests;
-	friend struct StitchStuckTests;
-	friend struct PlayerCharacterCaptureTests;
-	friend struct LevelScenarioGuideTests;
-	friend struct TriggerAuthoringTests;
-	friend struct HidingAuthoringTests;
-	friend struct ContentAuthoringTests;
-	friend struct AudioAuthoringTests;
-	friend struct WidgetCaptureTests;
-	friend struct BodyHeartVisualTests;
-	friend struct StitchCreatureAnimationTests;
-	friend struct V5ItemTests;
-	friend struct HeldItemInteractionTests;
-	friend class GameStartApplication;
-	friend struct EditorTitleTests;
-	friend class PrototypeMapViewport;
-	friend struct ContentKitTests;
 public:
 	// 게임 규칙의 고정 시뮬레이션 간격이다. 온라인 두 PC도 이 틱 단위로 맞춘다.
 	static constexpr float SimulationStep = 1.0f / 120.0f;
 	BabyDollApplication();
-	~BabyDollApplication() override;
-	bool UsesGui() const noexcept override { return true; }
-	bool OnInitialize(Engine& inEngine) override;
-	void OnUpdate(const InputState& input, float deltaTime) override;
-	void OnGui() override;
-	std::optional<SceneRenderRequest> GetRenderRequest();
-	void OnShutdown() noexcept override;
-	/** 명령줄로 받은 온라인 시작 설정이다. Engine::Run 전에 호출한다. */
+	~BabyDollApplication();
+	/** world를 빌린 뒤 한 번 부른다. 실패하면 Shutdown으로 정리한다. */
+	bool Initialize();
+	/** 실행기 Tick에서 World의 이번 프레임 입력으로 부른다. */
+	void Update(const InputState& input, float deltaTime);
+	/** 시나리오 HUD 위젯을 이번 프레임 상태로 갱신한다. Update 뒤에 부른다. */
+	void UpdateScenarioWidgets();
+	/** 추격과 붙잡힘 화면 효과(채도, 후처리)를 세션 카메라에 넣는다. Update 뒤에 부른다. */
+	void ApplyCameraEffects();
+	/** Tab 개발자 도구(소리 값, 개발자 도구 창)를 ImGui로 그린다. 앱 OnGui 시간에만 부른다. */
+	void DrawDeveloperGui();
+	/** 게임 화면에서 클릭하면 마우스를 잡아도 되는 상태면 true다. 메뉴, 읽기 화면, 일시정지 중에는 false다. */
+	bool CanCaptureOnClick() const;
+	void Shutdown() noexcept;
+	/** 명령줄로 받은 온라인 시작 설정이다. Initialize 뒤, 첫 Update 전에 호출한다. */
 	void ConfigureOnlineLaunch(const BabyDollOnlineLaunch& launch);
 	// Starts a level change (LevelTransitionComponent, or a "level" trigger step).
 	// Ignored while one is already running.
 	void BeginLevelTransition(const std::string& level, const std::string& arrival, float seconds);
+	// Asks the Engine to open level (project-relative) next frame in place of
+	// this map; the new map's runner arrives at arrival (designID, empty: its
+	// start). Only the first request counts.
+	void RequestLevel(const std::string& level, const std::string& arrival);
 
 private:
 	bool HandleWidgetMenu(const InputState& input, float elapsed);
 	void UpdateWidgetMenus(const InputState& input, float elapsed);
 	void UpdateWidgetHud(float elapsed);
 	void UpdateWidgetModals(const InputState& input, float elapsed);
+	// Level change fade (LevelFadeAlpha) as widgets over the other HUD roots.
+	void UpdateWidgetLevelFade();
 	void BeginWidgetRun(bool load);
 	std::unique_ptr<PlayerUi> playerUi;
-	World* widgetWorld = nullptr;
-	World* GetWidgetWorld() const { return widgetWorld ? widgetWorld : world.get(); }
-	void SetWidgetWorld(World* target);
+	World* GetWidgetWorld() const { return world.get(); }
 	// 온라인 협동(LAN). BabyDollOnline.cpp에 구현한다. online이 없으면 기존 로컬 플레이 그대로다.
 	void ApplyConfiguredOnlineLaunch();
-	void SendV4OnlineState();
+	void SendOnlineState();
 	std::vector<std::uint8_t> CaptureScenarioOnline() const;
 	bool ApplyScenarioOnline(const std::vector<std::uint8_t>& bytes, std::uint64_t hash);
-	std::vector<std::uint8_t> CaptureV4OnlineCore() const;
-	bool ApplyV4OnlineState(const std::vector<std::uint8_t>& state, std::uint64_t expectedHash);
-	void RunV4OnlineScenario();
-	void ObserveV4OnlineState();
 	void PlayReplicatedCue(const std::string& cue, const Vector3& position, float volume = 1, const std::string& wav = {});
 	bool OnlineActive() const;
 	bool OnlineGuest() const;
@@ -186,8 +167,6 @@ private:
 	void RunOnlineTick(const OnlineTick& tick);
 	void StartOnlineRun();
 	void SetOnlineCaptured(bool value);
-	void DrawOnlinePanelContents();
-	void DrawOnlineOverlay();
 	void FinishOnlineAutoTest(const char* reason);
 	std::unique_ptr<BabyDollOnline> online;
 	std::unique_ptr<BabyDollOnlineLaunch> onlineLaunch;
@@ -199,7 +178,6 @@ private:
 	struct SoundLoop { ObjectID row, owner; };
 	std::vector<SoundLoop> soundLoops;
 	GameObject* Box(const std::string& name, const Vector3& center, const Vector3& size, const Vector3& color, GameObject* parent = nullptr, bool collides = true);
-	bool BuildRoom();
 	bool BuildMonster(std::string_view role = "stitch");
 	bool InitializeScenarioStitches();
 	void SelectScenarioStitch(int chapter);
@@ -212,7 +190,6 @@ private:
 	void ApplyPlayerStartCharacter(const ContentItem& start);
 	void PresentPlayerCharacter(float deltaTime, float speed);
 	GameObject* GetPlayerHandAnchor(int hand);
-	bool BuildChapter();
 	void UseHand(int hand);
 	bool ReleaseLure();
 	/** The held lure's timing, distance, speed and noise radius: its own fields, else the map rules. */
@@ -227,7 +204,8 @@ private:
 	mutable InteractionTarget interactionLatch;
 	bool lockedFeedback = true;
 	float lockedFeedbackStart = -100.0f;
-	InteractionTarget SelectInteraction() const;
+	/** previewRange가 0이면 지금 쓸 수 있는 대상을, 양수면 그 반경(cm) 안의 미리보기 대상을 고른다. */
+	InteractionTarget SelectInteraction(float previewRange = 0) const;
 	/** v5 4.8: 사용 반경 밖, interactShowRadius(400 cm) 안의 대상. 회색 비활성 안내에만 쓴다. */
 	InteractionTarget SelectInteractionPreview() const;
 	/** v5 4.8 고정 행동 이름(들기, 문 열기, 숨기 …). locked는 눌러도 동작하지 않는 잠긴 대상이다. */
@@ -262,11 +240,8 @@ private:
 	/** False means no reachable standing landing remains; recover via checkpoint. */
 	bool AdvanceTableExit(float deltaTime);
 	void ApplyTableVisuals();
-	void DrawHud();
-	void DrawHidingExits();
 	void DrawPanelContents();
 	void DrawDiagnosticsContents();
-	void DrawRearView();
 	int FindInteraction() const;
 
 private:
@@ -292,8 +267,6 @@ private:
 	std::map<std::string,float> nativeRuleOverrides;
 	std::unique_ptr<ContentSceneState> nativeScene;
 	std::string nativeNetworkIdentity;
-	std::array<float, 4> nativeUiRect{};
-	const ImGuiViewport* HudViewport() const;
 	std::vector<ObjectID> authoringRoots;
 	std::vector<ObjectID> contentBuildObjects;
 	bool collectingContent = false;
@@ -310,20 +283,17 @@ private:
 	Transform exitGoalTransform;
 	std::vector<bool> deletedTables = std::vector<bool>(2,false);
 	std::vector<bool> deletedLamps;
-	Engine* engine = nullptr;
 	ContextWorld world;
 	PrototypeConfig config;
-	std::unique_ptr<BabyDollV4> v4;
-	bool levelScenarioEnabled = false;
 	bool genericContentMode = false;
 	// Story floor maps (PrototypeMapComponent). The combined map keeps both
 	// chapters: startChapter 1 and no nextLevel.
 	int mapStartChapter = 1;
 	std::string mapNextLevel, mapFirstLevel;
-	bool mapStandalone = false; // game launcher, not editor Play
 	bool arrivalPending = false; // loaded by a floor change: start without the title
-	std::string requestedLevel; // floor change for the host, project-relative
-	std::string requestedArrival; // designID to stand at in the requested map (empty: its start)
+	bool levelOpenRequested = false; // RequestLevel ran: the Engine opens that map next frame
+	// World::SubscribeOpenLevelFailed; subscribed by Initialize, released by Shutdown.
+	std::uint64_t openLevelFailedSubscription = 0;
 	std::string arrivalID; // set when this map was loaded by a level step: where to arrive
 	// A trigger's "level|map|arrival|seconds" step: the screen fades to black,
 	// input stops, then the host loads the map (Kit/Level Transition prefab).
@@ -381,7 +351,6 @@ private:
 	/** v5 4.8 / 7.3: start and restart light one random foot for the first step. */
 	void ApplyFirstFootRule();
 	void DrawSoundDebug();
-	void DrawMistakeEdges();
  int scenarioPracticeLast = -1, scenarioPracticeSteps = 0;
  std::string scenarioGuideGoal;
  float scenarioGuideChanged = -100, scenarioLastMoved = 0; Vector3 scenarioGuidePosition;
@@ -451,23 +420,13 @@ private:
 	void RefreshScenarioVisuals();
 	void DrawScenario();
 	void PresentScenarioCamera();
-	bool InitializeV4();
-	void StepV4(float dt);
-	void PresentV4(float dt);
-	bool DropV4Item(const Vector3& position, bool activate);
-	bool UseV4Door(DoorComponent& door, float dt);
-	std::string CaptureV4State() const;
-	void SaveV4Checkpoint();
-	void RestoreV4Checkpoint();
-	void DrawV4Settings();
-	InteractionTarget SelectV4Interaction(float previewRange = 0) const;
 	// 시작할 때의 엔진 전체 볼륨이다. 설정 메뉴가 바꾼 값을 종료할 때 이 값으로 되돌린다.
 	float masterVolumeBeforePlay = 1.0f;
 	BabyDollAudio audio;
 	std::unique_ptr<CheckpointWriter> checkpointWriter;
 	PrototypeInputAdapter inputAdapter;
 	InteractionPromptUi interactionPrompt;
-	// 대상 외곽선 요청이다. PrototypeMapViewport가 그릴 때 읽는다. 상호작용 안내는 InteractionPromptHighlightOwner 칸을 쓴다.
+	// 대상 외곽선 요청이다. Apply가 World의 메시 컴포넌트 외곽선 값에 넣는다. 상호작용 안내는 InteractionPromptHighlightOwner 칸을 쓴다.
 	InteractionHighlight interactionHighlight;
 	static constexpr const char* InteractionPromptHighlightOwner = "interaction";
 	InteractionTarget promptActiveTarget;
@@ -566,8 +525,6 @@ private:
 	float clearTime = 0.0f;
 	float soundPulseTime = 0.0f;
 	std::array<float, 2> footErrorTime{};
-	bool evacuationMapOpen = false;
-	bool v4MapViewPause = true;
 	PrototypeCommand pending;
 	Vector3 exitStart;
 	// Where the player stood when entering the occupied hiding place: the hiding

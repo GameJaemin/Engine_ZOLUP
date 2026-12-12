@@ -9,18 +9,15 @@
 타이틀 또는 Esc → 설정에서 **플레이 모드**를 솔로/협동으로, **솔로 이동**을 S/D 교대 또는 WASD로 고른다(←/→ 변경). 솔로 상호작용·숨기는 마우스 오른쪽 버튼이다. WASD는 Shift 달리기를 지원하며 발 교대 실수 판정을 쓰지 않는다. 배선 퍼즐의 색 선택은 솔로 이동 방식과 관계없이 S/D다. 선택은 `Game/Saved/BabyDoll/Settings.json`에 저장하고, LAN에서는 협동 입력을 사용한다.
 
 - [실행·편집·LAN·검증 명령](../../../Docs/MapPrototype.md)
-- [v4 규칙과 에디터 도움 설정](../../../Docs/BabyDollV4Prototype.md)
 - [빌드 설정](../../../Docs/BuildSetup.md)
 
 `GameStartApplication`은 배치 맵을 게임 World로 불러오고, 에디터 실행에서는 에디터가 복제한 Play World를 사용한다. 두 경로 모두 `PrototypeMapComponent`가 같은 게임 세션을 준비한다. `PrototypePlacementComponent`의 설정과 기본 Transform / Mesh / Material / Light 계층을 적용한다. `BabyDollApplication`, ContentSceneRuntime 및 게임 컴포넌트는 네이티브 맵이 사용하는 게임 규칙·조립·판정을 담당한다. 네이티브 맵에 없는 기본 배치는 비활성화한다.
 
-v4는 1F/B1F 진행, 랜덤 열쇠·문, 특수 이동과 숨기, 사물 소리, 스티치 AI, 소지품·소모품, 체크포인트, CCTV, 심박·입력 도움을 지원한다. 도움 방식 A/B/C는 에디터에서 설정하며 기본값은 A다. 근접 조명·Jolt 프랍·게임 오디오와 공용 캐릭터 설정도 유지한다.
+v4는 1F/B1F 진행, 랜덤 열쇠·문, 특수 이동과 숨기, 사물 소리, 스티치 AI, 소지품·소모품, 체크포인트, CCTV, 심박·입력 도움을 지원한다. 근접 조명·Jolt 프랍·게임 오디오와 공용 캐릭터 설정도 유지한다.
 
 LAN은 호스트가 게임을 계산하고 참가자에게 v4 진행·사물·물리·카메라 상태와 소리 이벤트를 전송한다. 참가자는 상태 해시를 회신하며 호스트와 다른 맵·설정·빌드는 거절한다. 구형 LAN 입력 재실행은 사용하지 않는다. 두 PC에서 같은 맵을 Play하고 Controls / Settings의 Online co-op으로 연결한다. 호스트 입력은 S / T, 참가자 입력은 S 또는 Period / 마우스 시야다.
 
 게임 자료는 `Game/Content/BabyDoll`의 Config, Geometry, Materials, Audio, 캐릭터와 셰이더를 사용한다. 맵 배치는 `Game/Content/Maps/Map_Prototype.level.json`만 읽으며 구형 Gallery 파일에 의존하지 않는다. 캐릭터·음원 출처는 각 에셋의 Source 문서와 저장소 라이선스 자료를 확인한다.
-
-검사: `--babydoll-test`, `--prototype-map-test`, `--prototype-map-net-test`, `--lv01-editor-play-test`. 오디오 미리듣기는 `--babydoll-audio-test`를 사용한다. 네이티브 맵 검사는 실제 에디터 Play World와 렌더 출력을 사용한다. 상세 명령과 검증 범위는 맵 안내를 참고한다.
 
 ## 문서 기반 LV01 / LV02 (rulesVersion 5)
 
@@ -63,17 +60,6 @@ B1F 진행은 `BabyDoll_B1F_LV02_Play.html` 플레이 흐름을 따른다. 급�
 
 Play 시작 때 값 사이의 관계를 검사한다. 심박은 평상시 < 소리 시작 ≤ 달리기 최고 < 최대 순서, 최소 반경 ≤ 최대 반경, 가장 빠른 걸음 간격 < 박자 끊김 간격, CCTV·잡힘 연출 거리/시간 관계가 맞아야 한다. 어긋나면 Play를 시작하지 않고 로그에 `게임 설정 · 공통 수치(GameRulesComponent): <이유>`를 남긴다. `Game/Content/BabyDoll/LevelDesign/Rules.json`은 맵 공통 값의 기본값이다. 횟수는 양의 정수, 나머지는 Inspector에 표시된 범위의 유한한 값이다. `spaceScale1`은 문서 가져오기 기준 기록이며 기존 배치를 실시간으로 확대하지 않는다. 새 키는 키트 프리팹 `BabyDoll Game`에도 들어 있어 시작 세트 인스턴스에서 바꾼 값이 오버라이드로 저장된다.
 
-### Player Start 걷기 모드
-
-`BabyDoll Game` 없이 `Player Start`만 있는 맵도 에디터 Play에서 걸어 다닐 수 있다. 아트팀 라이팅 맵을 그대로 확인하는 용도다.
-
-- 켜지는 조건: Play World에 `Player Start`가 있고 `BabyDoll Game`(PrototypeMap), 배치된 Player, 걷기 컨트롤러가 없을 때. `PlayerStartWalk.h`
-- 캐릭터: `--third-person`과 같은 3인칭 캐릭터(`ThirdPerson/ThirdPersonCharacter.h`, 기본 캐릭터는 뼈대·애니메이션이 있는 곰 인형 `Characters/Doll/Doll.gltf`)와 그 카메라를 Play 중에만 만들고 Stop하면 사라진다. Player Start의 `visualAsset` 모델을 쓴다(Kit/Player Start 기본값은 Doll). A_Doll_Idle/A_Doll_Walk/A_Doll_Run 클립이 있으면 걷기 애니메이션을 재생하고, 클립이 없는 정적 모델은 포즈 없이 그대로 움직인다. 조명·안개·하늘은 추가하거나 바꾸지 않는다.
-- 조작(3인칭 게임과 동일): `Walk Play` 창 이미지를 클릭해 마우스 잡기 → WASD 걷기 / Shift 달리기 / 마우스 시점 / Esc 마우스 놓기 / R 시작 위치로.
-- 충돌: 맵의 엔진 `BoxColliderComponent`가 하나라도 있으면 박스만 쓴다(박스마다 회전 포함 삼각형 12개, 윗면이 바닥이고 옆면이 벽). `NoCollision`/`Trigger`/Overlap 프리셋은 무시한다. 박스가 하나도 없으면 맵 메시 삼각형을 그대로 쓴다(Player Start만 놓은 아트 맵). `Walk Play` 창에 어느 쪽인지 표시된다.
-- 시작 위치: Player Start 아래 가장 높은 바닥(30cm 이하로 묻혀 있으면 그 위)으로 내려놓는다. 아래에 바닥이 없으면 위쪽의 가장 가까운 바닥을 쓴다.
-- 검사: `--walk-mode-test`는 `RenderMap.json`을 읽기만 해서 `Intermediate/WalkMode/Maps/RenderMap_WalkTest.json` 복사본으로 (1) 공중 Player Start + 박스 두 개: Doll 착지·벽·W 이동·조명 불변, (2) Player Start만: 메시 바닥 착지를 확인하고 원본 불변을 검사한다.
-
 ### 아트 교체
 
 벽/가구/배경의 배치 루트와 `PrototypePlacementComponent`, `designID`는 유지하고 **`Art (replaceable)` 자식**의 Mesh/Material을 교체한다. 메시 위치·회전·크기는 자식 Transform에서 맞춘다. 바닥의 실제 보행 높이와 사물 충돌은 루트 데이터로 유지된다. 새 배경은 이 루트 아래 일반 시각용 자식으로 추가할 수 있다. 유리·발전기·패널·벨트/경고등·군중·잘린 머리도 같은 방식으로 교체한다.
@@ -111,7 +97,7 @@ Binaries/v143/x64/Release/SeonEngine.exe --babydoll-test
 Binaries/v143/x64/Release/SeonEngine.exe --prototype-map-test
 ```
 
-새 통합 검사는 실제 에디터 Open/Play/Stop, 네이티브 렌더 출력, 등장/라디오까지 AI 경로 이동, 문 분기·두드리기, 파괴·감금·카드·층 이동, 벨트·전원·두 퍼즐·경보·엔딩, 유인 장난감 이동·잡음·일회성 만료, 저장 상태와 LAN 스냅샷 복원을 확인한다. 주요 지점까지의 경로는 실제 바닥/충돌에서 검사하되 문과 이벤트 바리케이드를 연 복사본으로 지형 연결만 확인한다. 진행 검사는 구간별로 플레이어를 배치하고 상호작용을 호출하므로 사람이 처음부터 두 명이서 완주하는 플레이테스트를 대체하지 않는다. 기존 프로토타입 검사는 `Game/Content/BabyDoll/Tests/LegacyPrototype.level.json`의 보존된 원래 맵을 검사한다.
+새 통합 검사는 실제 에디터 Open/Play/Stop, 네이티브 렌더 출력, 등장/라디오까지 AI 경로 이동, 문 분기·두드리기, 파괴·감금·카드·층 이동, 벨트·전원·두 퍼즐·경보·엔딩, 유인 장난감 이동·잡음·일회성 만료, 저장 상태와 LAN 스냅샷 복원을 확인한다. 주요 지점까지의 경로는 실제 바닥/충돌에서 검사하되 문과 이벤트 바리케이드를 연 복사본으로 지형 연결만 확인한다. 진행 검사는 구간별로 플레이어를 배치하고 상호작용을 호출하므로 사람이 처음부터 두 명이서 완주하는 플레이테스트를 대체하지 않는다.
 
 `--level-scenario-1f-test`는 실제 Map_Prototype의 에디터 Play 복사본에서 1층 수장고 → 포토존 → 팸플릿 → 화장실 추격/문 닫기 → 캐비닛 → 왼쪽 테이블 은신/오른쪽 탈출 → 실제 유리 → 바리케이드/지정 테이블 파괴 → 배회 중 통과 → 고객/직원 휴게실 → 안쪽 손잡이/카드 → 판매점 병아리 → 직원실 배치/바깥 대기 → 크리처 입장/문 닫기 → 일회용 카드/계단 → B1F까지 44개 명령 단계를 진행한다. 순간이동, 아이템/플래그 지급, 무적, 충돌 해제를 사용하지 않는다. 문서의 대체 화장실 포효 분기와 양쪽 감금의 실제 10회 두드리기는 구간 통합 검사에서 확인한다.
 
@@ -397,7 +383,7 @@ Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-net-test --net-join=12
 
 ## 소리 링 표시 설정
 
-Hierarchy에서 `Sound radius`를 선택하고 `SoundRingAppearanceComponent`의 **링 색상**과 **링 불투명도**를 수정한 뒤 맵을 저장한다. 색상 선택기는 기존 Inspector 기능을 사용하며, 설정은 다음 Play 시작 때 적용된다. 기본 색상은 청록색, 불투명도는 0.3이다. Map_Prototype, Map_Overview와 BabyDoll Game 키트 프리팹에 컴포넌트가 포함돼 있다. 이전 맵은 `Sound radius` 루트에 같은 컴포넌트를 추가하면 된다. 컴포넌트가 없는 맵은 `SoundRing.material.json`의 기본값을 쓴다.
+Hierarchy에서 `Sound radius`를 선택하고 `SoundRingAppearanceComponent`의 **링 색상**과 **링 불투명도**를 수정한 뒤 맵을 저장한다. 색상 선택기는 기존 Inspector 기능을 사용하며, 설정은 다음 Play 시작 때 적용된다. 기본 색상은 청록색, 불투명도는 0.3이다. Map_Prototype과 BabyDoll Game 키트 프리팹에 컴포넌트가 포함돼 있다. 이전 맵은 `Sound radius` 루트에 같은 컴포넌트를 추가하면 된다. 컴포넌트가 없는 맵은 `SoundRing.material.json`의 기본값을 쓴다.
 
 **링 최대 표시 반경**(`maxRadius`, 기본 600cm)은 화면에 그리는 링만 제한하고 적이 듣는 반경(최대 1500cm)은 바꾸지 않는다. 기획서 v5에 표시 상한이 없어 기획 확인 전까지 쓰는 임시값이다. 이 값은 매 프레임 읽으므로 Play 중에 바꿔도 바로 반영된다. 컴포넌트가 없는 맵은 600cm를 쓴다.
 

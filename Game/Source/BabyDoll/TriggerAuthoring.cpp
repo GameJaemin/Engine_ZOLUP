@@ -87,7 +87,7 @@ auto PrototypeTriggerVolumeComponent::Item() const -> const ContentItem * {
   }
 
 auto PrototypeTriggerVolumeComponent::Editable() const -> bool {
-    return GetGameObject() && !GetGameObject()->GetWorld().HasBegunPlay() &&
+    return GetGameObject() && GetGameObject()->GetWorld().IsEditorWorld() &&
            Item();
   }
 
@@ -263,7 +263,7 @@ auto PrototypeTriggerVolumeComponent::Refresh() -> void {
     auto *i = Item();
     if (!i || !TriggerAuthoring::ValidSize(i->halfExtents) ||
         i->role != "trigger" || HasBegunPlay() ||
-        GetGameObject()->GetWorld().HasBegunPlay() || !previewEnabled ||
+        !GetGameObject()->GetWorld().IsEditorWorld() || !previewEnabled ||
         !TriggerAuthoring::show ||
         (!TriggerAuthoring::showEvents && i->triggerEvent != "enter")) {
       SetStaticMesh(nullptr);
@@ -289,8 +289,6 @@ auto PrototypeTriggerVolumeComponent::Refresh() -> void {
   }
 
 auto TriggerAuthoring::DrawPanel() -> void {
-  if (PrototypeMap::active)
-    return;
   bool found = false;
   for (auto *c : volumes)
     if (c->Editable()) {

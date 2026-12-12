@@ -103,7 +103,7 @@ inline std::vector<GameObject *> Points(const PatrolRouteComponent &route) {
   return out;
 }
 
-// Gives every point of every edited route its pin (no-op in Play worlds).
+// Gives every point of every edited route its pin (editor worlds only).
 // Returns how many pins were added.
 inline int RefreshMarkers() {
   static const char *Mesh = "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf";
@@ -113,7 +113,7 @@ inline int RefreshMarkers() {
   const auto routesNow = routes; // adding components may register more
   for (auto *route : routesNow) {
     auto *owner = route->GetGameObject();
-    if (!owner || owner->IsPendingDestroy() || owner->GetWorld().HasBegunPlay())
+    if (!owner || owner->IsPendingDestroy() || !owner->GetWorld().IsEditorWorld())
       continue;
     const auto points = Points(*route);
     for (std::size_t n = 0; n < points.size(); ++n) {

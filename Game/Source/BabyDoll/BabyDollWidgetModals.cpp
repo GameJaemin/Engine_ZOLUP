@@ -52,16 +52,10 @@ void BabyDollApplication::UpdateWidgetModals(const InputState &input,
                  ? use + " 셔터 조작 · ← → 층 선택 · Esc 닫기"
                  : "← → 층 선택 · " + use + " 또는 Esc 닫기",
              {960, 970}, {}, {.5f, 1}, 1, Common);
-  const auto *vp = HudViewport();
   if (auto p = input.GetMousePosition()) {
-    const float scale =
-        (std::min)(vp->WorkSize.x / 1920.f, vp->WorkSize.y / 1080.f);
-    if (scale > 0) {
-      float x = (p->x - vp->WorkPos.x) / scale,
-            y = (p->y - vp->WorkPos.y) / scale;
-      s.cursor = {std::clamp((x - 460) / 1000, 0.f, 1.f),
-                  std::clamp((y - 350) / 340, 0.f, 1.f)};
-    }
+    const Vector2 canvas = h.root.ToCanvas({float(p->x), float(p->y)});
+    s.cursor = {std::clamp((canvas.x - 460) / 1000, 0.f, 1.f),
+                std::clamp((canvas.y - 350) / 340, 0.f, 1.f)};
   }
   if (map) {
     std::vector<const ContentItem *> rooms;

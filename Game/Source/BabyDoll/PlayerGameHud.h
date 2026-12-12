@@ -16,6 +16,8 @@ struct PlayerGameHud {
   std::array<BabyDoll::HudRoot::Image, 16> crosshair;
   BabyDoll::HudRoot::Panel card, rear;
   BabyDoll::HudRoot::Image cardIcon;
+  // Rear camera video inside the rear panel, drawn from its capture target.
+  BabyDoll::HudRoot::Image rearVideo;
   BabyDoll::HudRoot::Text cardText;
   std::string lastSubtitle;
   float subtitleSince = -100, fade = 0, cardSince = -100, hideShadeAlpha = 0;

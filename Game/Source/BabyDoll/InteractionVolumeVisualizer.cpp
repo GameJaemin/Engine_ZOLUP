@@ -54,7 +54,7 @@ namespace
 	{
 		const auto& p=static_cast<const PrototypePlacementComponent&>(component);
 		const auto* object=p.GetGameObject();
-		if(selection==VisualizerSelection::None||!object||object->GetWorld().HasBegunPlay())return;
+		if(selection==VisualizerSelection::None||!object||!object->GetWorld().IsEditorWorld())return;
 		const auto* transform=object->GetComponent<TransformComponent>();
 		if(!transform)return;
 		const Matrix4x4 world=transform->GetWorldTransform().ToMatrix();
@@ -138,7 +138,7 @@ namespace
 	{
 		const auto& a=static_cast<const PrototypeHidingAnchorComponent&>(component);
 		const auto* object=a.GetGameObject();
-		if(!a.markerState||!object||object->GetWorld().HasBegunPlay())return;
+		if(!a.markerState||!object||!object->GetWorld().IsEditorWorld())return;
 		const auto* transform=object->GetComponent<TransformComponent>();
 		if(!transform)return;
 		const Vector3 at=transform->GetWorldPosition();
@@ -178,7 +178,7 @@ bool RegisterInteractionVolumeVisualizer(ComponentVisualizerRegistry& registry)
 		.drawLines=[](const Component& component,GizmoView view,VisualizerSelection)
 		{
 			const auto& p=static_cast<const PrototypePlacementComponent&>(component);
-			if(!TriggerAuthoring::panelOpen||!TriggerAuthoring::show||!p.GetGameObject()||p.GetGameObject()->GetWorld().HasBegunPlay())return;
+			if(!TriggerAuthoring::panelOpen||!TriggerAuthoring::show||!p.GetGameObject()||!p.GetGameObject()->GetWorld().IsEditorWorld())return;
 			auto item=p.Export();
 			item.transform=p.GetGameObject()->GetComponent<TransformComponent>()->GetWorldTransform();
 			if(!InteractionVolumes::IsTarget(item))return;

@@ -202,14 +202,6 @@ PlayerStartContentComponent::PlayerStartContentComponent() {
     item.role = "start";
   }
 
-PlayerStartContentComponent::~PlayerStartContentComponent() { std::erase(PlayerStartRegistry::all, this); }
-
-auto PlayerStartContentComponent::OnRegister() -> void {
-    PrototypePlacementComponent::OnRegister();
-    if (GetGameObject())
-      PlayerStartRegistry::all.push_back(this);
-  }
-
 EnemyStartContentComponent::EnemyStartContentComponent() {
     item.kind = ContentKind::MonsterStart;
     item.role = "enemyStart";
@@ -429,7 +421,7 @@ auto ContentAuthoring::IsArtOnly(const GameObject &node) -> bool {
 
 auto ContentAuthoring::ReplaceArt(PrototypePlacementComponent &p, std::string path) -> bool {
   auto *root = p.GetGameObject();
-  if (path.empty() || !root || root->GetWorld().HasBegunPlay())
+  if (path.empty() || !root || !root->GetWorld().IsEditorWorld())
     return false;
   const auto prefab = AssetManager::Get().LoadPrefab(path);
   if (!prefab)
@@ -522,7 +514,7 @@ auto ContentAuthoring::ArtFromPrefab(GameObject &root) -> int {
 
 auto ContentAuthoring::ArtFromPrefabAction(PrototypePlacementComponent &p, bool run, bool everyInstance) -> bool {
   auto *root = p.GetGameObject() ? InstanceRootOf(p.GetGameObject()) : nullptr;
-  if (!run || !root || root->GetWorld().HasBegunPlay())
+  if (!run || !root || !root->GetWorld().IsEditorWorld())
     return false;
   if (!everyInstance)
     return ArtFromPrefab(*root) >= 0;
@@ -536,7 +528,7 @@ auto ContentAuthoring::ArtFromPrefabAction(PrototypePlacementComponent &p, bool 
 }
 
 auto ContentAuthoring::SceneryArtToCollisionPreview(World &world) -> int {
-  if (world.HasBegunPlay())
+  if (!world.IsEditorWorld())
     return 0;
   const auto mesh = AssetManager::Get().LoadStaticMesh("Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0");
   const auto material = AssetManager::Get().LoadMaterial("Game/Content/BabyDoll/TriggerAuthoring/Disabled.material.json");
@@ -582,7 +574,7 @@ auto ContentAuthoring::SceneryArtToCollisionPreview(World &world) -> int {
 
 auto ContentAuthoring::FitVisualBounds(PrototypePlacementComponent &p, bool fit) -> bool {
   auto *root = p.GetGameObject();
-  if (!fit || !root || root->GetWorld().HasBegunPlay())
+  if (!fit || !root || !root->GetWorld().IsEditorWorld())
     return false;
   Matrix4x4 inverse;
   if (!root->GetComponent<TransformComponent>()
@@ -723,7 +715,7 @@ auto ContentAuthoring::Parse(const std::string &line) -> std::unique_ptr<Trigger
 
 auto ContentAuthoring::AddStep(PrototypePlacementComponent &p, bool create) -> bool {
   if (!create || !p.GetGameObject() ||
-      p.GetGameObject()->GetWorld().HasBegunPlay())
+      !p.GetGameObject()->GetWorld().IsEditorWorld())
     return false;
   auto list = Steps(p.GetGameObject());
   if (list.empty() && !p.useStructuredSteps && !p.item.triggerActions.empty()) {

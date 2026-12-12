@@ -4,6 +4,7 @@
 
 #include <Windows.h>
 
+class InputState;
 struct ImGuiContext;
 
 /**
@@ -61,6 +62,12 @@ public:
 
 	/** 창 메시지로 오지 않은 커서 위치를 ImGui에 알린다. 클라이언트 좌표이며 BeginFrame 전에 호출한다. */
 	void SetMousePosition(int x, int y);
+
+	/**
+	 * ImGui 창이 마우스를 쓰는 중이면 마우스 버튼을, 글자를 입력받는 중이면 마우스 버튼이 아닌 키를 input에서 뺀다.
+	 * BeginFrame 뒤에 호출하며 그 프레임 시작의 ImGui 판단을 쓴다. 초기화 전이면 아무것도 하지 않는다.
+	 */
+	void ConsumeCapturedInput(InputState& input) const;
 
 	// 렌더러 연결 확인
 public:

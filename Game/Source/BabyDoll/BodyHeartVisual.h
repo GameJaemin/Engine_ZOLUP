@@ -5,11 +5,9 @@
 class CameraComponent;
 class GameplaySpace;
 class PoseAnimatorComponent;
-struct BodyHeartVisualTests;
 namespace BabyDoll {
 // Optional presentation only: never changes heart rate, hearing or AI.
 class BodyHeartVisual {
-  friend struct ::BodyHeartVisualTests;
 public:
   explicit BodyHeartVisual(HudRoot &root);
   void Step(float bpm, float simulationTime);

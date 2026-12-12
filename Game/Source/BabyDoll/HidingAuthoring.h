@@ -127,6 +127,7 @@ void RefreshAll();
 
 namespace HidingAuthoring {
 const GameObject *SelectedRoot();
+// ImGui panel for editor worlds. Call only while the editor is editing (not in Play).
 void DrawPanel();
 bool Register(TypeRegistry<Component> &r);
 } // namespace HidingAuthoring

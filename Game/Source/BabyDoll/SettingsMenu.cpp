@@ -18,7 +18,9 @@ const std::vector<Item> &Items(int tab) {
       std::vector<Item>{Item::KeyMapping, Item::Sensitivity, Item::InvertY,
                         Item::FootHint, Item::PlayMode, Item::SoloMove,
                         Item::Guide, Item::ResetDefaults},
-      std::vector<Item>{Item::Resolution, Item::RearCam, Item::StitchRedLight,
+      // Resolution is hidden: the game view now fills the window, so it has no
+      // effect until the window resolution can be changed. The saved value stays.
+      std::vector<Item>{Item::RearCam, Item::StitchRedLight,
                         Item::SmashShake, Item::SoundRingOcclusion},
       std::vector<Item>{Item::Volume},
       std::vector<Item>{Item::Assist, Item::GodMode}};

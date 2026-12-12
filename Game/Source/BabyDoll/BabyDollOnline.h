@@ -13,7 +13,7 @@
 /**
  * 두 PC 온라인 협동(LAN) 세션 상태다. 기존 로컬 플레이는 이 객체가 없을 때 그대로 동작한다.
  *
- * 방식: 호스트가 고정 틱으로 게임을 계산하고 v4 진행·물리·카메라 상태와 소리 이벤트를 전송한다.
+ * 방식: 호스트가 고정 틱으로 게임을 계산하고 진행, 물리, 카메라 상태와 소리 이벤트를 전송한다.
  * 참가자는 받은 상태를 적용하고 확인 해시를 회신한다.
  *
  * 역할: 호스트 = P1(S 왼발, T 상호작용, Space). 참가자 = P2(S 또는 마침표 오른발, 마우스 시야).
@@ -25,7 +25,6 @@ enum class OnlineMessage : std::uint8_t
 	Reject = 2,
 	Start = 3,
 	Paused = 5,
-	CloseMap = 6,
 	StateChunk = 8,
 	StateAck = 9,
 	// 참가자 → 호스트
@@ -65,7 +64,6 @@ struct BabyDollOnline
 	std::string fingerprint;
 	std::string status;
 	std::vector<std::string> localAddresses;
-	char joinAddress[64] = "192.168.";
 
 	// 호스트: 참가자 확인 완료. 참가자: 호스트가 받아 줌.
 	bool peerReady = false;
@@ -87,7 +85,7 @@ struct BabyDollOnline
 	bool desync = false;
 	std::uint32_t desyncTick = 0;
 
-	// V4 host-authoritative snapshots; fragments are bounded and ordered by the transport.
+	// Host-authoritative snapshots; fragments are bounded and ordered by the transport.
 	std::uint32_t stateID = 0, receivedStateID = 0, assemblingID = 0;
 	std::uint32_t assemblingTick = 0, assemblingBytes = 0;
 	std::uint16_t assemblingNext = 0, assemblingCount = 0;
@@ -101,9 +99,8 @@ struct BabyDollOnline
 	bool autoFinishing = false;
 	std::uint32_t finalStateID = 0;
 	double finalWaitUntil = 0;
-	double nextStateAt = 0, retryAt = 0, autoStartedAt = -1, createdAt = 0;
-	int scenarioStage = 0, connections = 0, rejections = 0;
-	std::uint32_t scenarioCoverage = 0;
+	double nextStateAt = 0, retryAt = 0, createdAt = 0;
+	int rejections = 0;
 	// 자동 시험
 	double startedAt = -1.0;
 	double nextBotFoot = 0.0;

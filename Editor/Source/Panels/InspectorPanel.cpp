@@ -73,7 +73,7 @@ namespace
 		const auto* capture = dynamic_cast<const SceneCapture2DComponent*>(&component);
 		if (capture == nullptr) { return; }
 
-		const TextureRenderTarget2D& target = capture->GetRenderTarget();
+		const TextureRenderTarget2D& target = *capture->GetRenderTarget();
 		const Hakko::DataHub::TexID textureID = target.FindTextureID();
 		if (textureID == 0 || target.GetWidth() == 0) { return; }
 

@@ -1,6 +1,5 @@
 #include "BabyDollApplication.h"
 
-#include "BabyDollV4.h"
 #include "ContentSceneState.h"
 #include "HandInventoryComponent.h"
 #include "LurePathPreview.h"
@@ -25,7 +24,7 @@ LureTuning BabyDollApplication::ResolveLure(const ContentItem& item) const
 	{
 		defaults.duration = config.lureDuration;
 		defaults.speed = config.lureDistance / (std::max)(config.lureDuration, 0.001f);
-		defaults.radius = v4 ? v4->lureRadius : item.mechanismRadius;
+		defaults.radius = item.mechanismRadius;
 	}
 	if (levelScenario && item.role == "radio")
 	{

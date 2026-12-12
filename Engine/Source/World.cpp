@@ -25,8 +25,9 @@ namespace
 	constexpr int MaxObjectIDGenerateAttempts = 8;
 }
 
-World::World()
-	: renderScene(std::make_unique<RenderScene>())
+World::World(WorldType type)
+	: worldType(type)
+	, renderScene(std::make_unique<RenderScene>())
 {
 }
 World::~World()
@@ -254,6 +255,80 @@ void World::UnsubscribeGameObjectDestroying(std::uint64_t subscriptionId)
 	}
 
 	destroyingSubscriptions.erase(subscription);
+}
+
+void World::OpenLevel(std::string levelPath, std::string options)
+{
+	pendingOpenRequest = LevelOpenRequest{ std::move(levelPath), std::move(options) };
+}
+
+std::optional<LevelOpenRequest> World::TakePendingOpenRequest()
+{
+	return std::exchange(pendingOpenRequest, std::nullopt);
+}
+
+std::uint64_t World::SubscribeOpenLevelFailed(std::function<void(const LevelOpenRequest&)> callback)
+{
+	if (isNotifyingOpenLevelFailed || !callback || nextOpenLevelFailedSubscriptionId == 0) { return 0; }
+
+	const std::uint64_t subscriptionId = nextOpenLevelFailedSubscriptionId++;
+	openLevelFailedSubscriptions.push_back({ subscriptionId, std::move(callback) });
+	return subscriptionId;
+}
+
+void World::UnsubscribeOpenLevelFailed(std::uint64_t subscriptionId)
+{
+	if (subscriptionId == 0) { return; }
+
+	const auto subscription = std::ranges::find(openLevelFailedSubscriptions, subscriptionId, &OpenLevelFailedSubscription::id);
+	if (subscription == openLevelFailedSubscriptions.end()) { return; }
+
+	// 실행 중인 콜백과 반복자가 유효하도록 알림이 끝날 때까지 자리만 유지한다.
+	if (isNotifyingOpenLevelFailed) { subscription->id = 0; }
+	else { openLevelFailedSubscriptions.erase(subscription); }
+}
+
+void World::NotifyOpenLevelFailed(const LevelOpenRequest& request)
+{
+	isNotifyingOpenLevelFailed = true;
+	for (const OpenLevelFailedSubscription& subscription : openLevelFailedSubscriptions)
+	{
+		if (subscription.id != 0) { subscription.callback(request); }
+	}
+	isNotifyingOpenLevelFailed = false;
+	std::erase_if(openLevelFailedSubscriptions, [](const OpenLevelFailedSubscription& subscription) { return subscription.id == 0; });
+}
+
+std::uint64_t World::SubscribeGui(std::function<void()> callback)
+{
+	if (isDrawingGui || !callback || nextGuiSubscriptionId == 0) { return 0; }
+
+	const std::uint64_t subscriptionId = nextGuiSubscriptionId++;
+	guiSubscriptions.push_back({ subscriptionId, std::move(callback) });
+	return subscriptionId;
+}
+
+void World::UnsubscribeGui(std::uint64_t subscriptionId)
+{
+	if (subscriptionId == 0) { return; }
+
+	const auto subscription = std::ranges::find(guiSubscriptions, subscriptionId, &GuiSubscription::id);
+	if (subscription == guiSubscriptions.end()) { return; }
+
+	// 실행 중인 콜백과 반복자가 유효하도록 알림이 끝날 때까지 자리만 유지한다.
+	if (isDrawingGui) { subscription->id = 0; }
+	else { guiSubscriptions.erase(subscription); }
+}
+
+void World::DrawGui()
+{
+	isDrawingGui = true;
+	for (const GuiSubscription& subscription : guiSubscriptions)
+	{
+		if (subscription.id != 0) { subscription.callback(); }
+	}
+	isDrawingGui = false;
+	std::erase_if(guiSubscriptions, [](const GuiSubscription& subscription) { return subscription.id == 0; });
 }
 
 bool World::ContainsGameObject(const GameObject* gameObject) const

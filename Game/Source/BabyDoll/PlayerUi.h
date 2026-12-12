@@ -13,6 +13,11 @@ struct PlayerUi {
   PlayerGameHud game;
   PlayerModalHud modal;
   BabyDoll::HudRoot hud;
+  // Level change fade over the whole Game view. Attached after the other
+  // roots so it covers them.
+  BabyDoll::HudRoot levelFade;
+  BabyDoll::HudRoot::Image levelFadeShade;
+  BabyDoll::HudRoot::Text levelFadeText;
   BabyDoll::HudRoot::Image shade;
   BabyDoll::HudRoot::Text title, notice, hint;
   // 메뉴 줄 글자. 설정 화면에서는 rows가 항목 이름, values가 값 칸이다.

@@ -16,80 +16,6 @@
 #include "PoseAnimatorComponent.h"
 #include "Core/Log.h"
 
-bool BabyDollApplication::BuildChapter()
-{
-	// 기능 검증용 임시 배치다. 정식 방 위치나 퍼즐 조건을 확정하지 않는다.
-	space.groundPatches = {
-		{{1050.0f,0.0f,280.0f},{1620.0f,0.0f,1650.0f},640.0f,640.0f,0},
-		{{1780.0f,0.0f,280.0f},{2050.0f,0.0f,1650.0f},640.0f,640.0f,0},
-		{{1620.0f,0.0f,280.0f},{1780.0f,0.0f,320.0f},640.0f,640.0f,0},
-		{{1620.0f,0.0f,500.0f},{1780.0f,0.0f,1650.0f},640.0f,640.0f,0},
-		{{1350.0f,0.0f,-1000.0f},{1650.0f,0.0f,280.0f},0.0f,640.0f,32}
-	};
-	for(const auto& patch:space.groundPatches)
-	{
-		if(patch.steps>0) {continue;}
-		const Vector3 minimum{patch.minimum.x,600.0f,patch.minimum.z};
-		const Vector3 maximum{patch.maximum.x,640.0f,patch.maximum.z};
-		Box("Upper floor around ladder opening",(minimum+maximum)*0.5f,maximum-minimum,{0.18f,0.17f,0.23f},nullptr,false);
-		space.obstacles.push_back({minimum,maximum,true,true});
-	}
-	for (int step = 0; step < 32; ++step)
-	{
-		const float top = (step + 1) * 20.0f;
-		Box("Stair tread", {1500.0f,top-10.0f,-980.0f+step*40.0f}, {300.0f,20.0f,40.0f}, {0.22f,0.24f,0.29f}, nullptr, false);
-		space.obstacles.push_back({{1350.0f,top-20.0f,-1000.0f+step*40.0f},{1650.0f,top,-960.0f+step*40.0f},true,true});
-	}
-	for (const auto& wall : GrayboxLayout::UpperRoomShell)
-	{
-		space.obstacles.push_back(wall);
-		Box("Research room shell", (wall.minimum+wall.maximum)*0.5f, wall.maximum-wall.minimum, {0.09f,0.12f,0.17f}, nullptr, false);
-	}
-	traversal->links = {
-		{TraversalKind::Ladder,{1700.0f,0.0f,400.0f},{1700.0f,640.0f,400.0f},{1730.0f,700.0f,750.0f},180.0f,{0.0f,0.0f,150.0f},{1700.0f,700.0f,400.0f},80.0f},
-		{TraversalKind::Crawl,{-650.0f,0.0f,1100.0f},{250.0f,0.0f,1100.0f},{-900.0f,35.0f,1100.0f},180.0f,{}, {-200.0f,35.0f,1100.0f},30.0f},
-		{TraversalKind::Bar,{250.0f,0.0f,-1250.0f},{250.0f,330.0f,-1250.0f},{}}
-	};
-	for (float x : {1650.0f,1750.0f}) { Box("Ladder rail",{x,320.0f,440.0f},{12.0f,680.0f,12.0f},{0.75f,0.55f,0.2f},nullptr,false); }
-	for (int step=0; step<16; ++step) { Box("Ladder rung",{1700.0f,step*42.0f,440.0f},{110.0f,8.0f,12.0f},{0.75f,0.55f,0.2f},nullptr,false); }
-	Box("Hanging bar",{250.0f,450.0f,-1250.0f},{230.0f,12.0f,12.0f},{0.75f,0.55f,0.2f},nullptr,false);
-	const PrototypeObstacle tunnel[]{
-		{{-550.0f,140.0f,1000.0f},{150.0f,180.0f,1200.0f}},
-		{{-550.0f,0.0f,970.0f},{150.0f,180.0f,1000.0f}},
-		{{-550.0f,0.0f,1200.0f},{150.0f,180.0f,1230.0f}}
-	};
-	space.obstacles.push_back({{-550.0f,0.0f,1000.0f},{150.0f,140.0f,1200.0f},true,false,75.0f});
-	for (const auto& wall : tunnel)
-	{
-		space.obstacles.push_back(wall);
-		Box("Doll passage",(wall.minimum+wall.maximum)*0.5f,wall.maximum-wall.minimum,{0.16f,0.29f,0.3f},nullptr,false);
-	}
-	auto doorOwner = std::make_unique<DoorComponent>();
-	exitDoor = doorOwner.get();
-	exitDoor->position = layout.doorPosition;
-	doorVisual->AddComponent(std::move(doorOwner));
-	secondKeyVisual = world->CreateGameObject("Silver key",{});
-	if(!secondKeyVisual) {return false;}
-	secondKeyVisual->GetComponent<TransformComponent>()->SetPosition({1200.0f,740.0f,1200.0f});
-	Box("Silver shaft",{},{10.0f,40.0f,10.0f},{0.65f,0.8f,0.9f},secondKeyVisual,false);
-	Box("Silver head",{0.0f,27.0f,0.0f},{30.0f,25.0f,10.0f},{0.65f,0.8f,0.9f},secondKeyVisual,false);
-	Box("Research desk",{1200.0f,680.0f,1200.0f},{160.0f,65.0f,110.0f},{0.3f,0.18f,0.15f},nullptr,false);
-	constexpr Vector3 elevatorPosition = EscapeLayout::ElevatorPosition;
-	constexpr float elevatorWidth = EscapeLayout::ElevatorHalfWidth * 2.0f;
-	Box("Elevator floor",elevatorPosition+Vector3{0.0f,2.0f,0.0f},{elevatorWidth,4.0f,elevatorWidth},{0.3f,0.65f,0.5f},nullptr,false);
-	for (float x : {-140.0f,140.0f}) { Box("Elevator frame",elevatorPosition+Vector3{x,180.0f,100.0f},{20.0f,360.0f,220.0f},{0.35f,0.25f,0.12f},nullptr,false); }
-	Box("Elevator header",elevatorPosition+Vector3{0.0f,360.0f,100.0f},{300.0f,20.0f,220.0f},{0.35f,0.25f,0.12f},nullptr,false);
-	escapeVisual->GetComponent<TransformComponent>()->SetScale({0.001f,0.001f,0.001f});
-	// 정식 배치와 모델을 받기 전에 v3 기믹을 검증하는 임시 프랍이다.
-	Box("Evacuation map 1F", { -290, 100, -1360 }, { 72, 52, 10 }, { 0.2f, 0.9f, 0.8f }, nullptr, false);
-	Box("Evacuation map 2F", { 1350, 750, 820 }, { 72, 52, 10 }, { 0.2f, 0.9f, 0.8f }, nullptr, false);
-	Box("Glass tile sample", { -500, 2, -1180 }, { 140, 4, 140 }, { 0.5f, 0.8f, 0.9f }, nullptr, false);
-	Box("Breakable pot sample", { -650, 30, -1160 }, { 48, 60, 48 }, { 0.9f, 0.5f, 0.3f }, nullptr, false);
-	Box("Cymbal toy sample", { -340, 32, -1100 }, { 50, 64, 50 }, { 0.9f, 0.8f, 0.2f }, nullptr, false);
-	Box("Lure sample", { -250, 20, -1200 }, { 35, 40, 35 }, { 0.8f, 0.7f, 0.3f }, nullptr, false);
-	return secondKeyVisual != nullptr;
-}
-
 void BabyDollApplication::TeleportForTest(const Vector3& position)
 {
 	audio.Reset();
@@ -108,54 +34,10 @@ void BabyDollApplication::TeleportForTest(const Vector3& position)
 	}
 }
 
-BabyDollApplication::InteractionTarget BabyDollApplication::SelectInteraction() const
-{
-	if (config.v4Rules) { return SelectV4Interaction(); }
-	InteractionTarget best;
-	if (player->GetMode() != PlayerMode::Moving) { return best; }
-	const Vector3 position = player->GetPosition();
-	const Vector3 forward = PrototypeMath::Direction(orbit->GetYaw());
-	float bestScore = -2.0f;
-	const auto consider = [&](InteractionKind kind, int index, const Vector3& point)
-	{
-		const Vector3 delta{point.x - position.x, 0, point.z - position.z};
-		const float distance = delta.Length();
-		const float score = (distance < 30.0f ? 1.0f : delta.Dot(forward) / distance) - distance * 0.00001f;
-		if (score > bestScore) { bestScore = score; best = {kind, index}; }
-	};
-	const int table = FindInteraction();
-	if (table >= 0) { consider(InteractionKind::Table, table, tables[table]->authored ? tables[table]->interactionPosition : tables[table]->center); }
-	const int link = traversal->Find(position, orbit->GetYaw(), &space);
-	if (link >= 0)
-	{
-		const auto& route = traversal->links[link];
-		const auto end = route.end + route.exitOffset;
-		const auto point = route.kind != TraversalKind::Bar && PrototypeMath::Length(position - end) < PrototypeMath::Length(position - route.start) ? end : route.start;
-		consider(InteractionKind::Traversal, link, point);
-	}
-	const int authored = FindContentGameplayInteraction();
-	if (authored >= 0)
-	{
-		consider(InteractionKind::Authored, authored, ContentInteractionPoint(contentScene->gameplay[authored], position));
-	}
-	const int objective = FindObjectiveInteraction();
-	if (objective == 1) { consider(InteractionKind::BrassKey, 0, layout.keyPosition); }
-	if (objective >= 2)
-	{
-		consider(InteractionKind::Gate, objective, layout.ClosestDoorPoint(position));
-	}
-	const Vector3 delta = silverKeyPosition - position;
-	const float distance = PrototypeMath::Distance(position, silverKeyPosition);
-	if (silverKeyEnabled && !inventory->Contains(2) && std::abs(delta.y) < 80.0f && distance < 150.0f
-		&& (distance < 30.0f || Vector3{delta.x, 0, delta.z}.Dot(forward) > distance * 0.15f))
-		consider(InteractionKind::SilverKey, 0, silverKeyPosition);
-	return best;
-}
-
 BabyDollApplication::InteractionTarget BabyDollApplication::SelectInteractionPreview() const
 {
-	if (!config.v4Rules || !levelScenario) { return {}; }
-	return SelectV4Interaction(levelScenario->Tune("interactShowRadius", 400.0f));
+	if (!levelScenario) { return {}; }
+	return SelectInteraction(levelScenario->Tune("interactShowRadius", 400.0f));
 }
 
 std::string BabyDollApplication::LockedCardLabel() const
@@ -345,7 +227,7 @@ void BabyDollApplication::UseHand(int hand)
 			doorCooldownRemaining = config.doorUseCooldown;
 		}
 		const auto heldBefore=inventory->Capture();
-		const bool used=UseContentGameplay(hand, config.v4Rules ? target.index : -1);
+		const bool used=UseContentGameplay(hand, target.index);
 		if(used&&inventory->Capture()!=heldBefore&&(contentScene->gameplay[target.index].item.behavior==ContentBehavior::Key||contentScene->gameplay[target.index].item.behavior==ContentBehavior::Lure)){
 			playerActionKind="pickup";playerActionRemaining=playerActionLockRemaining=levelScenario?levelScenario->Tune("pickupSeconds",1.2f):1.2f;playerActionRestart=true;player->ResetFootOrder();
 		}
@@ -373,9 +255,8 @@ void BabyDollApplication::UseHand(int hand)
 		else { toast = "맞는 카드키가 필요하다"; toastTime = 2.0f; }
 		return;
 	}
-	if (target.kind == InteractionKind::Table) { Interact(config.v4Rules ? target.index : -1); return; }
+	if (target.kind == InteractionKind::Table) { Interact(target.index); return; }
 	if (levelScenario) { if(DropScenarioItem()&&playerAnimator&&playerCharacter.clips.contains("putDown")&&playerAnimator->GetClipDuration(playerCharacter.Clip("putDown"))>0){playerActionKind="putDown";playerActionRemaining=playerAnimator->GetClipDuration(playerCharacter.Clip("putDown"));playerActionLockRemaining=playerActionRemaining;player->ResetFootOrder();} return; }
-	if (config.v4Rules) { DropV4Item(player->GetPosition() + PrototypeMath::Direction(orbit->GetYaw()) * 65.0f, true); return; }
 	if (!ReleaseLure() && inventory->Contains(2))
 	{
 		inventory->Consume();

@@ -1927,26 +1927,8 @@
 				}, {
 					"type": "ContentMapComponent",
 					"fields": {
-						"width": 1280,
-						"height": 720,
 						"rulesVersion": 6,
-						"soloControls": false,
-						"assistMode": 0,
-						"assistDeathCount": 5.0,
-						"assistIgnoreCount": 10.0,
-						"assistWrongSoundScale": 0.25,
-						"mapViewPause": true
-					}
-				}, {
-					"type": "CameraComponent",
-					"fields": {
-						"verticalFovDegrees": 60.0,
-						"orthographicHeight": 1000.0,
-						"clipDistances": [5.0, 10000.0],
-						"projectionMode": 0,
-						"saturation": 1.0,
-						"postProcessShaderPath": "",
-						"postProcessParameters": []
+						"soloControls": false
 					}
 				}]
 		}]

@@ -1,5 +1,5 @@
 {
-	"activeCamera": "c2dbfde5-78cf-56be-bfb3-6820f0f7a452",
+	"activeCamera": null,
 	"objects": [{
 			"id": "b997c224-acef-531b-ba83-aabc04ca7045",
 			"name": "Art (replaceable)",
@@ -929,28 +929,10 @@
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
-					"type": "CameraComponent",
-					"fields": {
-						"verticalFovDegrees": 60.0,
-						"orthographicHeight": 1000.0,
-						"clipDistances": [10.0, 100000.0],
-						"projectionMode": 0,
-						"saturation": 1.0,
-						"postProcessShaderPath": "",
-						"postProcessParameters": []
-					}
-				}, {
 					"type": "PrototypeMapComponent",
 					"fields": {
-						"width": 1280,
-						"height": 720,
 						"rulesVersion": 5,
-						"soloControls": false,
-						"assistMode": 0,
-						"assistDeathCount": 5.0,
-						"assistIgnoreCount": 10.0,
-						"assistWrongSoundScale": 0.25,
-						"mapViewPause": true
+						"soloControls": false
 					}
 				}]
 		}, {

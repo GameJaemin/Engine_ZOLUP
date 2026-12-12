@@ -11,7 +11,6 @@
 #include "GameRig.h"
 #include "ObjectSoundAuthoring.h"
 #include "ScenarioPerformance.h"
-#include "BabyDollV4.h"
 #include "BabyDollOnline.h"
 #include "ContentSceneState.h"
 #include "ScenarioOverlapTriggers.h"
@@ -220,7 +219,7 @@ bool BabyDollApplication::InitializeScenario() {
     return false;
   }
   exitGoalEnabled = false;
-  hearing->SetV4Space(&space);
+  hearing->SetSoundSpace(&space);
   for (auto &b : contentScene->gameplay) {
     if(b.item.behavior==ContentBehavior::Lure){b.item.mechanismSeconds=b.item.role=="radio"?s.Tune("radioCrackleSeconds",3.2f)+s.Tune("radioDuration",10):config.lureDuration;b.item.mechanismRadius=s.Tune("lureRadius",4500);}
     if (b.door) {
@@ -903,10 +902,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   if (!levelTransition.level.empty()) {
     command = {}; // leaving: no walking while the screen fades out
     levelTransition.elapsed += dt;
-    if (levelTransition.elapsed >= levelTransition.seconds && requestedLevel.empty()) {
-      requestedLevel = levelTransition.level;
-      requestedArrival = levelTransition.arrival;
-    }
+    if (levelTransition.elapsed >= levelTransition.seconds)
+      RequestLevel(levelTransition.level, levelTransition.arrival);
   }
   arrivalFade = (std::max)(0.f, arrivalFade - dt);
   if (s.chapter == 2)
@@ -1468,7 +1465,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         const int chapter = int(num(1, 2));
         // 1F floor map: B1F is its own map. The host loads it after this update.
         if (!genericContentMode && chapter == 2 && !mapNextLevel.empty()) {
-          requestedLevel = mapNextLevel;
+          RequestLevel(mapNextLevel, {});
           run.next = run.lines.size();
           break;
         }
@@ -2149,7 +2146,14 @@ float BabyDollApplication::LevelFadeAlpha() const {
 }
 
 void BabyDollApplication::BeginLevelTransition(const std::string &level, const std::string &arrival, float seconds) {
-  if (level.empty() || !levelTransition.level.empty() || !requestedLevel.empty())
+  if (level.empty() || !levelTransition.level.empty() || levelOpenRequested)
     return;
   levelTransition = {level, arrival, std::isfinite(seconds) ? std::clamp(seconds, 0.f, 10.f) : 1.f, 0.f};
+}
+
+void BabyDollApplication::RequestLevel(const std::string &level, const std::string &arrival) {
+  if (levelOpenRequested || level.empty() || !world)
+    return;
+  levelOpenRequested = true;
+  world->OpenLevel(level, arrival);
 }

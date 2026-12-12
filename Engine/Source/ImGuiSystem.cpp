@@ -1,7 +1,10 @@
 #include "ImGuiSystem.h"
 
 #include "Core/Log.h"
+#include "Input/InputState.h"
+#include "Input/Key.h"
 
+#include <cstddef>
 #include <imgui.h>
 #include <imgui_impl_win32.h>
 
@@ -110,6 +113,27 @@ void ImGuiSystem::HandleWindowMessage(HWND windowHandle, UINT message, WPARAM wP
 void ImGuiSystem::SetMousePosition(int x, int y)
 {
 	ImGui::GetIO().AddMousePosEvent(static_cast<float>(x), static_cast<float>(y));
+}
+
+void ImGuiSystem::ConsumeCapturedInput(InputState& input) const
+{
+	if (context == nullptr || ImGui::GetCurrentContext() != context) { return; }
+
+	const ImGuiIO& io = ImGui::GetIO();
+	// 마우스가 ImGui 창 위에 있거나 ImGui가 끌기 중이면 그 클릭은 ImGui의 것이다.
+	if (io.WantCaptureMouse)
+	{
+		for (const Key button : { Key::MouseLeft, Key::MouseRight, Key::MouseMiddle }) { input.ConsumeKey(button); }
+	}
+	// 포커스만으로 참이 되는 WantCaptureKeyboard가 아니라 글자 입력 중일 때만 뺀다. 그래야 창을 닫는 게임 키(Tab 등)가 막히지 않는다.
+	if (io.WantTextInput)
+	{
+		for (std::size_t index = 0; index < KeyCount; ++index)
+		{
+			const Key key = static_cast<Key>(index);
+			if (key != Key::MouseLeft && key != Key::MouseRight && key != Key::MouseMiddle) { input.ConsumeKey(key); }
+		}
+	}
 }
 
 bool ImGuiSystem::IsRendererBackendReady() const

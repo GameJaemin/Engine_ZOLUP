@@ -4,6 +4,7 @@ PlayerGameHud::PlayerGameHud() : bodyHeart(root) {
   for (auto &v : errors)
     v = root.AddImage();
   rear = root.AddPanel();
+  rearVideo = root.AddImage();
   card = root.AddPanel();
   cardIcon = root.AddImage();
   bpm = root.AddText(56);

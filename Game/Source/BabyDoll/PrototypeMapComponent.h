@@ -1,23 +1,22 @@
 #pragma once
 
 #include "Reflection/TypeRegistry.h"
-#include "Component/SceneCapture2DComponent.h"
+#include "Component/Component.h"
 #include "ContentSceneState.h"
 #include "BabyDollOnline.h"
-#include "Input/InputState.h"
 #include <memory>
+#include <string>
 
 class BabyDollApplication;
-class Engine;
 class PrototypeMapComponent;
 class World;
 std::optional<float> FindMapRule(const World& world,std::string_view key);
 
 namespace PrototypeMap
 {
-inline Engine *host = nullptr;
-inline PrototypeMapComponent *active = nullptr;
 inline std::optional<BabyDollOnlineLaunch> onlineLaunch;
+// The map runner placed in world (the first one; a map has one), or nullptr.
+PrototypeMapComponent *Find(World &world);
 } // namespace PrototypeMap
 
 // Normal, serialized editor component. TransformComponent owns the placement pose.
@@ -51,41 +50,23 @@ public:
 	void BeginPlay() override;
 };
 
-// The stock editor owns the Play World and its lifetime. This game component owns
-// only the shared BabyDoll simulation and a standard SceneCapture2D output.
-class GameKeyboardInput;
-class PrototypeMapComponent : public SceneCapture2DComponent
+// The host (editor or game launcher) owns the Play World and its lifetime. This
+// component owns the BabyDoll session and runs it in the World's PostPhysics
+// Tick with the World's input; the session camera is the World's active camera.
+class PrototypeMapComponent : public Component
 {
   public:
 	PrototypeMapComponent();
 	~PrototypeMapComponent() override;
 	void BeginPlay() override;
 	void EndPlay() override;
+	/** The first Tick creates the session; later Ticks update it with World::GetInput. */
 	void Tick(float dt) override;
-	void Prepare();
-	void PrepareForEditorPlay();
-	void Advance();
-	void RouteInput(const InputState &input, bool physicalKeyboard = true);
-	void DrawPanel();
-	int assistMode = 0;
-	float assistDeathCount = 5, assistIgnoreCount = 10, assistWrongSoundScale = .25f;
-	bool mapViewPause = true;
-	bool fullscreenPlay = true; // View preference, never serialized into the level.
-	bool standaloneGame = false; // Game launcher starts at the title; editor/test flow stays independent.
-	bool resetPlayLayout = true;
 	// Story floor maps (saved). A map with nextLevel ends chapter 1 by loading
 	// that map; startChapter 2 starts the B1F story on this map; firstLevel is
 	// where New Game goes from a later floor in the game launcher.
 	std::string nextLevel, firstLevel;
 	int startChapter = 1;
-	// Set by the host before Prepare when this map was loaded by a floor change:
-	// skip the title and start playing at once.
-	bool continueRun = false;
-	std::string arrivalID; // with continueRun: designID to arrive at (empty: the map's start)
-	// A level change the session asked for (project-relative map path and
-	// arrival designID), taken by the host. Empty level: none.
-	struct LevelRequest { std::string level, arrival; };
-	LevelRequest TakeRequestedLevel();
 	int GetRulesVersion() const { return rulesVersion; }
 	void SetRulesVersion(int value) { rulesVersion = value; }
 	bool GetSoloControls() const { return soloControls; }
@@ -94,18 +75,17 @@ class PrototypeMapComponent : public SceneCapture2DComponent
 	BabyDollApplication *GetSession() { return session.get(); }
 
   private:
+	void Prepare();
 	std::unique_ptr<BabyDollApplication> session;
-	std::unique_ptr<GameKeyboardInput> keyboard;
-	InputState input;
-	int rulesVersion = 4;
+	int rulesVersion = 5;
 	bool soloControls = false;
-	bool ready = false, attempted = false, focused = false;
+	bool ready = false, attempted = false;
 	bool startAtTitle = false;
-	bool showControls = true, wasCaptured = false;
-	bool networkEditorSuspended = false;
 	std::string startupError;
-	int lastTickFrame = -1;
-	float pendingDelta = 0;
+	// World::SubscribeGui from BeginPlay to EndPlay: draws DrawGui each GUI frame.
+	std::uint64_t guiSubscription = 0;
+	/** Startup error window and the Tab developer tools (ImGui). */
+	void DrawGui();
 };
 
 bool RegisterPrototypeMapComponents(TypeRegistry<Component> &registry);

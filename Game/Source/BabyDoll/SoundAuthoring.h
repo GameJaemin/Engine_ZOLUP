@@ -176,7 +176,7 @@ inline int RefreshAll() {
   const auto now = sources; // adding components may register more
   for (auto *source : now) {
     auto *object = source->GetGameObject();
-    if (!object || object->IsPendingDestroy() || object->GetWorld().HasBegunPlay())
+    if (!object || object->IsPendingDestroy() || !object->GetWorld().IsEditorWorld())
       continue;
     auto *icon = object->GetComponent<SoundIconMarkerComponent>();
     if (!icon) {

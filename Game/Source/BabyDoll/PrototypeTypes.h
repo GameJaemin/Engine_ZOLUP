@@ -14,7 +14,6 @@ enum class SoundKind { Foot, Heart, Mistake, Object, Lure, Forced };
 
 struct PrototypeConfig
 {
-	bool v4Rules = false;
 	float monsterRadius = 60.0f;
 	float maxSpeed = 680.0f;
 	float minimumWalkSpeed = 200.0f;

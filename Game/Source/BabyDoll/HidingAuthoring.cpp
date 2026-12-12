@@ -75,7 +75,7 @@ auto HidingAuthoring::Point(const PrototypePlacementComponent &p, int kind) -> V
 
 auto HidingAuthoring::SetPoint(PrototypePlacementComponent &p, int kind, Vector3 v) -> bool {
   if (kind < 0 || kind > 2 || !Finite(v) ||
-      (p.GetGameObject() && p.GetGameObject()->GetWorld().HasBegunPlay()))
+      (p.GetGameObject() && !p.GetGameObject()->GetWorld().IsEditorWorld()))
     return false;
   RawSet(p.item, kind, v);
   if (auto *a = Anchor(p.GetGameObject(), kind))
@@ -192,7 +192,6 @@ auto HidingAuthoring::Status(const GameObject *root) -> std::string {
 auto HidingAuthoring::Rebuild(const World &world) -> void {
   ContentSceneState scene;
   scene.absolutePlacements = true;
-  scene.document.independent = true;
   scene.originalSpace.baseGroundEnabled = false;
   std::vector<const GameObject *> objects;
   size_t hash = 1;
@@ -262,10 +261,10 @@ auto HidingAuthoring::Rebuild(const World &world) -> void {
 auto HidingAuthoring::RefreshAll() -> void {
   std::set<const World *> worlds;
   for (auto *o : owners)
-    if (o->GetGameObject() && !o->GetGameObject()->GetWorld().HasBegunPlay())
+    if (o->GetGameObject() && o->GetGameObject()->GetWorld().IsEditorWorld())
       worlds.insert(&o->GetGameObject()->GetWorld());
   for (auto *a : anchors)
-    if (a->Root() && !a->Root()->GetWorld().HasBegunPlay())
+    if (a->Root() && a->Root()->GetWorld().IsEditorWorld())
       worlds.insert(&a->Root()->GetWorld());
   std::erase_if(caches,
                 [&](const auto &row) { return !worlds.contains(row.first); });
@@ -285,7 +284,7 @@ auto PrototypeHidingAuthoringComponent::Ready() const -> bool {
 auto PrototypeHidingAuthoringComponent::CreateMarkers(bool create) -> bool {
   auto *p = Placement();
   if (!create || !p || p->item.behavior != ContentBehavior::Hiding ||
-      GetGameObject()->GetWorld().HasBegunPlay())
+      !GetGameObject()->GetWorld().IsEditorWorld())
     return false;
   bool changed = false;
   for (int k = 0; k < HidingAuthoring::AnchorKinds; ++k)
@@ -316,7 +315,7 @@ auto PrototypeHidingAnchorComponent::Refresh() -> void {
   auto *owner =
       root ? root->GetComponent<PrototypeHidingAuthoringComponent>() : nullptr;
   if (!p || kind < 0 || kind >= HidingAuthoring::AnchorKinds || HasBegunPlay() ||
-      GetGameObject()->GetWorld().HasBegunPlay() || !HidingAuthoring::show ||
+      !GetGameObject()->GetWorld().IsEditorWorld() || !HidingAuthoring::show ||
       (owner && !owner->previewEnabled))
     return;
   float y = root->GetComponent<TransformComponent>()->GetWorldPosition().y;
@@ -350,7 +349,7 @@ auto HidingAuthoring::SelectedRoot() -> const GameObject * {
 }
 
 auto HidingAuthoring::DrawPanel() -> void {
-  if (PrototypeMap::active || owners.empty())
+  if (owners.empty())
     return;
   RefreshAll();
   if (ImGui::IsKeyPressed(ImGuiKey_F8, false))
@@ -548,7 +547,7 @@ auto HidingAuthoring::Register(TypeRegistry<Component> &r) -> bool {
              },
              [d](A &c, bool on) {
                auto *p = c.Placement();
-               if (!p || (c.kind != 0 && c.kind != 2) || c.GetGameObject()->GetWorld().HasBegunPlay())
+               if (!p || (c.kind != 0 && c.kind != 2) || !c.GetGameObject()->GetWorld().IsEditorWorld())
                  return false;
                const int mask = HidingAuthoring::MarkerMask(p->item, c.kind);
                const int next = on ? mask | (1 << d) : mask & ~(1 << d);

@@ -70,6 +70,7 @@ inline void RefreshAll() {
   for (auto *c : volumes)
     c->Refresh();
 }
+// ImGui panel for editor worlds. Call only while the editor is editing (not in Play).
 void DrawPanel();
 bool Register(TypeRegistry<Component> &r);
 } // namespace TriggerAuthoring

@@ -32,7 +32,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Release build failed' }
 
 현재 `Map_Prototype`은 **rulesVersion 5의 1F/B1F 스토리 맵**이다. 기존 문서의 “v4”는 기반 게임 규칙 설명도 포함한다. 새 독립 콘텐츠 맵용 `Kit/BabyDoll Game`은 **ContentMapComponent / rulesVersion 6**을 사용한다.
 
-`rulesVersion`은 실행 경로 선택 값이며 기획서의 v5와 같은 버전 번호가 아니다. 현재 초기화는 rulesVersion 4의 `BabyDollV4`와 5 이상 `LevelScenario` 경로가 나뉜다. `BabyDollV4.*`나 `PrototypeV4.json`만 수정해도 현재 스토리 맵에 적용된다고 가정하지 않는다. 실제 분기는 `PrototypeMapComponent::Prepare`와 `BabyDollApplication`의 초기화를 확인한다.
+`rulesVersion`은 실행 경로 선택 값이며 기획서의 v5와 같은 버전 번호가 아니다. rulesVersion 4의 `BabyDollV4` 경로와 `PrototypeV4.json`은 2026-12-12에 지웠다. 지금은 5 이상만 받고 모두 `LevelScenario` 경로로 초기화한다. 4 이하인 맵은 준비 단계에서 오류로 거절한다. 실제 분기는 `PrototypeMapComponent::Prepare`와 `BabyDollApplication`의 초기화를 확인한다.
 
 ## 2. 폴더와 실행 구조
 
@@ -49,7 +49,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Release build failed' }
 | `Tools/` | 자산 파이프라인 등 보조 도구 |
 | `Binaries/`, `Intermediate/`, `Saved/` | 실행 파일, 중간 결과와 로컬 저장 자료. 소스·원본 콘텐츠와 구분한다. |
 
-실행 흐름은 `GameMain → GameLaunch → 공용 에디터 → Play World 복제 → PrototypeMapComponent(ContentMapComponent 포함) → BabyDollApplication`이다. 맵 컴포넌트가 배치와 설정을 모으고, `ContentSceneRuntime.cpp`와 개별 게임 컴포넌트가 Play 객체에 게임 기능을 연결한다. World의 생성·종료는 에디터가 소유한다.
+실행 흐름은 `GameMain → GameLaunch → 공용 에디터 → Play World 복제 → PrototypeMapComponent(ContentMapComponent 포함) → BabyDollApplication`이다. 맵 컴포넌트가 배치와 설정을 모으고, `ContentSceneRuntime.cpp`와 개별 게임 컴포넌트가 Play 객체에 게임 기능을 연결한다. World의 생성·종료는 에디터가 소유한다. 세션은 실행기의 PostPhysics Tick에서 `World::GetInput`으로 갱신되고, 화면과 HUD는 세션 카메라(World 활성 카메라)로 에디터 Game 패널 또는 게임 창에 그려진다.
 
 ## 3. 작업별 시작 위치
 
@@ -117,7 +117,7 @@ $engineExe = './Binaries/v143/x64/Release/SeonEngine.exe'
 
 1. Content Browser에서 `Game/Content/Maps` 폴더를 열고 타일이 없는 빈 곳을 우클릭 → **새 맵…** → 이름 입력 → **만들기**를 누른다. `.level.json` 확장자는 자동으로 붙는다. Maps 폴더 밖에서는 새 맵 메뉴가 비활성화된다. 생성된 맵 타일을 더블클릭해 연다. 파일 메뉴에는 일반적인 새 맵/다른 이름으로 저장 경로가 없으므로 이 절차를 사용한다.
 2. `Common/Start/New Map Starter Set`을 Viewport에 드래그한다. 현재 프리팹은 원점에 생성되므로 루트를 선택해 위치를 조정한다.
-3. 세트 안 Game 실행기, GameRules, Player, Player Start, 바닥, Enemy Start, Patrol Route를 확인한다. 실행기(PrototypeMapComponent 또는 ContentMapComponent)는 맵 전체에 **하나만** 둔다. 실행기와 같은 오브젝트의 CameraComponent도 유지한다.
+3. 세트 안 Game 실행기, GameRules, Player, Player Start, 바닥, Enemy Start, Patrol Route를 확인한다. 실행기(PrototypeMapComponent 또는 ContentMapComponent)는 맵 전체에 **하나만** 둔다. 실행기 오브젝트에 CameraComponent는 필요 없다. 게임 화면은 세션이 만드는 카메라로 그린다.
 4. Player Start와 Enemy Start를 유효한 바닥 위에 놓고 순찰 핀을 옮긴다. 바닥을 늘리고 Wall/Block으로 경계를 만든다. 단순 배경 메시는 게임 바닥·길막 판정을 보장하지 않는다.
 5. Common의 문·은신처·트리거 등을 배치하고 개별 기능을 확인한다. 독립 퍼즐과 상태는 해당 오브젝트의 `$self` 기준으로 구성한다.
 6. 저장·재열기와 Play/Stop을 확인하고, 세트 두 개가 서로의 문·열쇠·셔터를 제어하지 않는지도 확인한다.
@@ -140,10 +140,8 @@ BabyDoll Game·배치 Player·걷기 컨트롤러가 없는 맵에 Player Start�
 
 | 맵 | 사용 목적·현재 검증 상태 |
 | --- | --- |
-| `Map_Overview.level.json` | 기존 부품을 살펴보는 데모. 실제 1280×720 화면과 교대 발 입력 이동 검사 통과 |
 | `Map_Prototype.level.json` | 1F/B1F 스토리 작업. Play·트리거·은신·엔딩 연속 진행 통과. 시작 카메라 거리 검사는 실패 상태 |
 | 새 Starter Set 맵 | 독립 콘텐츠 제작. 생성·저장·재열기·프리팹/참조/동작 API는 자동 검사 통과. 메뉴 클릭·드래그 손조작은 미검증 |
-| `LV01_Exhibition.level.json` | 별도 LV01 에디터 Play·걷기·충돌 확인. 자동 검사 통과 |
 | `RenderMap.json` | 현재 JSON 충돌 표식으로 사용 불가. 충돌 해결 후 재검증 필요 |
 | `RenderMap_Restroom_Test.json`, `RenderMap_Restroom_DollFit.json` | 별도 아트·캐릭터 실험 맵. JSON 형식만 확인했으며 이번 Play 검증 대상은 아님 |
 

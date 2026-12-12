@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Camera/CameraViewInfo.h"
+#include "CursorMode.h"
 #include "Renderer/DebugDrawList.h"
 #include "Renderer/SceneRenderRequest.h"
 
@@ -77,6 +78,7 @@ public:
 	 * 이번 프레임에 입력을 주지 않으려면 false다. 기본 구현은 창 입력을 그대로 준다.
 	 * gameInput의 마우스 위치는 이 뷰포트 출력 대상의 픽셀 좌표여야 한다. UI 입력 판정이 이 좌표를 쓴다.
 	 * 출력 대상이 창의 일부에 그려지면 재정의해서 마우스 위치를 옮긴다.
+	 * 출력 대상이 창이면(렌더 타깃 없음) 엔진이 이 결과에서 위에 그려지는 ImGui가 가져간 입력을 뺀다.
 	 */
 	virtual bool BuildGameInput(const InputState& windowInput, InputState& gameInput);
 
@@ -85,6 +87,12 @@ public:
 	 * 기본 구현은 켜진 AudioListenerComponent를 쓰고, 없으면 BuildSceneView와 같은 조건의 활성 카메라를 쓴다. 둘 다 없으면 false다.
 	 */
 	virtual bool BuildAudioListener(AudioListenerPose& pose);
+
+	/**
+	 * 엔진이 OnGui 뒤 프레임마다 호출한다. 이 뷰포트가 커서 상태를 정하면 mode에 채우고 true를 반환한다.
+	 * 엔진은 처음으로 true를 준 뷰포트의 값을 쓰고, 아무도 정하지 않으면 Visible로 둔다. 기본 구현은 돌아가는 칸 World의 요청을 쓴다.
+	 */
+	virtual bool BuildCursorMode(CursorMode& mode);
 
 	/** 이번 프레임에 그려진 뷰포트마다 호출한다. false면 이 뷰포트에는 World의 위젯 층을 배치하지도 그리지도 않는다. 기본은 true다. */
 	virtual bool ShouldDrawWidgets() const { return true; }

@@ -110,6 +110,17 @@ bool EditorViewport::BuildGameInput(const InputState& windowInput, InputState& g
 	return true;
 }
 
+bool EditorViewport::BuildCursorMode(CursorMode& mode)
+{
+	if (isViewportCameraActive)
+	{
+		mode = CursorMode::Captured;
+		return true;
+	}
+	if (playRole != EditorViewportPlayRole::GameView || !isPanelFocused) { return false; }
+	return Viewport::BuildCursorMode(mode);
+}
+
 bool EditorViewport::BuildAudioListener(AudioListenerPose& pose)
 {
 	switch (playRole)

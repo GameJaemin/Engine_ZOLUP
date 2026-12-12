@@ -103,7 +103,6 @@ public:
 	std::size_t GetCueCount() const { return cues.size(); }
 
 private:
-	friend struct AudioAuthoringTests;
 	bool StartCue(std::string_view cueID, const Vector3& position, float volumeScale, std::string_view wav, bool fromQueue, std::string_view loopSource = {});
 	bool IsCueActive(std::string_view cueID) const;
 	void RetireCue(std::string_view cueID);

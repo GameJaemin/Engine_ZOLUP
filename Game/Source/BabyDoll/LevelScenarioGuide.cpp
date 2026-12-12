@@ -8,7 +8,6 @@
 #include "GameRig.h"
 #include "ObjectSoundAuthoring.h"
 #include "ScenarioPerformance.h"
-#include "BabyDollV4.h"
 #include "BabyDollOnline.h"
 #include "ContentSceneState.h"
 #include "ScenarioOverlapTriggers.h"

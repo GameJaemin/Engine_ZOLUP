@@ -229,11 +229,6 @@ int Engine::Run(IApplication& application)
 	return exitCode;
 }
 
-void Engine::SetCursorMode(CursorMode mode)
-{
-	windowsApplication.SetCursorMode(mode);
-}
-
 bool Engine::SetWindowMode(WindowMode mode)
 {
 	return windowsApplication.SetWindowMode(mode);
@@ -473,11 +468,19 @@ int Engine::RunFrameLoop(IApplication& application)
 		if (runsGuiFrame)
 		{
 			application.OnGui();
+			// 게임 코드의 ImGui 창은 앱 UI 위에 그린다. 플레이를 시작한 World만 그리며, 일시정지한 칸도 그린다.
+			for (const std::unique_ptr<WorldContext>& context : worldContexts)
+			{
+				World* world = context->GetWorld();
+				if (world != nullptr && world->HasBegunPlay()) { world->DrawGui(); }
+			}
 			// ImGui는 커서를 직접 바꾸지 않으므로 이번 프레임에 원하는 모양을 창에 넘긴다.
 			// 이 값은 ImGui::Render 전까지만 유효하므로 RenderFrame보다 먼저 읽는다.
 			windowsApplication.SetCursorShape(imguiSystem.GetRequestedCursorShape());
 			imguiSystem.RenderFrame();
 		}
+		// 게임 코드의 요청(Tick)과 에디터의 카메라 조작 시작(OnGui)을 같은 프레임에 반영하도록 둘 다 끝난 뒤 적용한다.
+		ApplyCursorMode();
 
 		if (!canRender) { continue; }
 
@@ -603,6 +606,10 @@ void Engine::UpdateWorldContexts(float deltaSeconds, const Vector2& clientSize)
 	for (std::size_t index = 0; index < worldContexts.size(); ++index)
 	{
 		WorldContext& context = *worldContexts[index];
+		// 지난 프레임에 게임 코드가 OpenLevel로 남긴 요청이면 이 칸의 World를 먼저 바꾼다. 멈춘 칸에 남은 요청도 처리한다.
+		context.ProcessOpenRequest();
+		// 게임이 끝나기를 요청했고 칸에 처리 함수가 없으면 프로그램을 끝낸다. 에디터 Play 칸은 Play만 멈춘다.
+		if (context.ProcessQuitGameRequest()) { RequestExit(); }
 		World* world = context.GetWorld();
 		if (world == nullptr) { continue; }
 
@@ -621,6 +628,9 @@ void Engine::UpdateWorldContexts(float deltaSeconds, const Vector2& clientSize)
 			InputState gameInput;
 			if (viewport->BuildGameInput(windowsApplication.GetInputState(), gameInput))
 			{
+				// 창에 바로 그리는 뷰포트(렌더 타깃 없음) 위에는 ImGui가 겹쳐 그려진다. 위에 있는 UI부터 입력을 가져가므로 ImGui가 쓴 입력을 먼저 뺀다.
+				// 게임이 커서를 잡았으면 ImGui 창을 조작할 수 없으므로 빼지 않는다.
+				if (viewport->GetRenderTarget() == nullptr && world->GetCursorMode() != CursorMode::Captured) { imguiSystem.ConsumeCapturedInput(gameInput); }
 				RouteWidgetInput(*viewport, *world, clientSize, gameInput);
 				world->SetInput(gameInput);
 				receivedInput = true;
@@ -651,6 +661,23 @@ void Engine::UpdateWorldContexts(float deltaSeconds, const Vector2& clientSize)
 			}
 		}
 	}
+}
+
+void Engine::ApplyCursorMode()
+{
+	CursorMode mode = CursorMode::Visible;
+	for (const std::unique_ptr<Viewport>& viewport : viewports)
+	{
+		// false를 준 뷰포트가 값을 남겨도 쓰지 않도록 뷰포트마다 따로 받는다.
+		CursorMode requested = CursorMode::Visible;
+		if (viewport->BuildCursorMode(requested))
+		{
+			mode = requested;
+			break;
+		}
+	}
+	// 같은 상태면 WindowsApplication이 아무 일도 하지 않는다.
+	windowsApplication.SetCursorMode(mode);
 }
 
 void Engine::EndPlayWorldContexts()

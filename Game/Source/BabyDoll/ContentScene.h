@@ -31,7 +31,7 @@ enum class ContentBehavior
 	Key,
 	Door,
 	Passage,
-	EvacuationMap,
+	EvacuationMap, // 저장 번호 유지용. 대피 지도 기능은 지워져 이 값을 만드는 곳이 없다
 	GlassTile,
 	BreakablePot,
 	CymbalToy,
@@ -130,12 +130,11 @@ struct ContentItem
 struct ContentDocument
 {
 	std::vector<ContentItem> items;
-	bool independent = false;
 };
 
 bool IsContentKey(const ContentItem& item);
 bool IsContentDoor(const ContentItem& item);
 bool IsContentExit(const ContentItem& item);
-bool ValidateContentDocument(const ContentDocument& document, std::string& error, bool floorMonsters = false);
+bool ValidateContentDocument(const ContentDocument& document, std::string& error);
 std::string EncodeContentDocument(const ContentDocument& document);
 std::string ContentFingerprint(const ContentDocument& document);

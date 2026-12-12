@@ -11,6 +11,7 @@ class CanvasPanel;
 class CanvasPanelSlot;
 class TextBlock;
 class ImageWidget;
+class TextureRenderTarget2D;
 namespace BabyDoll {
 // Retained Game-owned view helpers. No simulation mutation and no per-frame
 // widget allocation.
@@ -45,7 +46,16 @@ public:
            Vector3 color = {1, 1, 1});
   void Set(Panel &panel, Vector2 position, Vector2 size, float alpha,
            Vector3 color);
+  // Shows the latest result of target; draws nothing once the target's owner
+  // has released it. An image used here is used only for render targets.
+  void SetRenderTarget(Image &image,
+                       std::shared_ptr<const TextureRenderTarget2D> target,
+                       Vector2 position, Vector2 size, Vector2 anchor = {},
+                       float alpha = 1);
   void Fade(float alpha);
+  // Viewport pixel (InputState mouse position) to this HUD's 1920x1080 design
+  // coordinates, using the layout of the last drawn frame.
+  Vector2 ToCanvas(const Vector2 &absolute) const;
   static std::string Wrap(TextBlock &measure, const std::string &value,
                           float maxWidth, int maxLines = 0);
   static std::string Typed(const std::string &value, float elapsed,

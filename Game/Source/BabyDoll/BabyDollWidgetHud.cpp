@@ -8,24 +8,13 @@
 #include "PlayerMoveComponent.h"
 #include "PlayerUi.h"
 #include "RearCameraComponent.h"
+#include "Component/SceneCapture2DComponent.h"
 #include "UI/TextBlock.h"
 #include <algorithm>
 #include <cstdio>
 namespace {
 using BabyDoll::ProjectToHud;
 } // namespace
-void BabyDollApplication::SetWidgetWorld(World *target) {
-  if (widgetWorld == target)
-    return;
-  widgetWorld = target;
-  if (playerUi) {
-    playerUi->game.root.Attach(GetWidgetWorld());
-    playerUi->modal.root.Attach(GetWidgetWorld());
-    playerUi->hud.Attach(GetWidgetWorld());
-  }
-  interactionPrompt.Detach();
-  UpdateInteractionPrompt();
-}
 void BabyDollApplication::UpdateWidgetHud(float elapsed) {
   if (!playerUi || !levelScenario)
     return;
@@ -176,6 +165,12 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
                {0, -340}, {.5f, 1}, {.5f, 1}, .8f);
   if (rearView->IsVisible()) {
     h.root.Set(h.rear, {1484, 48}, {388, 258}, .8f, Red);
+    // The video stops while paused; the frame and captions stay.
+    auto *capture = rearView->GetCapture();
+    h.root.SetRenderTarget(h.rearVideo,
+                           capture ? capture->GetRenderTarget() : nullptr,
+                           {1486, 82}, {384, 216}, {},
+                           capture && !paused ? 1.f : 0.f);
     h.root.Set(h.rearTitle,
                std::fmod(gameTime, 1.f) < .6f ? "후방 카메라   ● 녹화"
                                               : "후방 카메라     녹화",
@@ -197,4 +192,19 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
         h.root.Set(h.exitArrow, "↑", *p, {}, {.5f, .5f});
   }
   h.root.Fade(h.fade);
+}
+void BabyDollApplication::UpdateWidgetLevelFade() {
+  if (!playerUi || !levelScenario)
+    return;
+  auto &ui = *playerUi;
+  ui.levelFade.Attach(GetWidgetWorld());
+  const float fade = LevelFadeAlpha();
+  ui.levelFade.Set(ui.levelFadeShade, "", {0, 0}, {1920, 1080}, {}, fade,
+                   {0, 0, 0});
+  // While leaving for another map, "moving" fades in over the last 40%.
+  const float text = !levelTransition.level.empty() && fade > .6f
+                         ? (fade - .6f) / .4f
+                         : 0.f;
+  ui.levelFade.Set(ui.levelFadeText, "이동 중...", {-48, -40}, {1, 1}, {1, 1},
+                   text, BabyDollHudStyle::White);
 }

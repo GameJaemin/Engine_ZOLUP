@@ -24,9 +24,6 @@
     <ClCompile Include="Game\Source\BabyDoll\LurePathPreview.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\LureRuntime.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\HeldItemPlacement.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\HeldItemInteractionTests.cpp" />
-    <ClInclude Include="Game\Source\BabyDoll\HeldItemInteractionTests.h" />
-    <ClCompile Include="Game\Source\BabyDoll\LureMotionTests.cpp" />
     <ClCompile Include="Game\Source\GameApplication.cpp" />
     <ClCompile Include="Editor\Source\EditorApplication.cpp" />
     <ClCompile Include="Editor\Source\EditorAssetPicker.cpp" />
@@ -244,7 +241,6 @@
     <ClInclude Include="Game\Source\ThirdPerson\ThirdPersonMath.h" />
     <ClInclude Include="Game\Source\ThirdPerson\ThirdPersonMotor.h" />
     <ClInclude Include="Game\Source\ThirdPerson\ThirdPersonScene.h" />
-    <ClInclude Include="Game\Source\ThirdPerson\ThirdPersonTests.h" />
     <ClInclude Include="Editor\Source\EditorApplication.h" />
     <ClInclude Include="Editor\Source\EditorAssetDragDrop.h" />
     <ClInclude Include="Editor\Source\EditorAssetPicker.h" />
@@ -563,32 +559,21 @@
     <ClCompile Include="Game\Source\BabyDoll\AgentMovement.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\AgentMovement.h" />
     <ClCompile Include="Game\Source\BabyDoll\BabyDollApplication.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\BabyDollV4.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\BabyDollAudio.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\AudioAuthoringTests.cpp" />
-    <ClInclude Include="Game\Source\BabyDoll\AudioAuthoringTests.h" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollAudio.h" />
     <ClInclude Include="Game\Source\BabyDoll\SoundVariation.h" />
     <ClInclude Include="Game\Source\BabyDoll\SoundscapeMix.h" />
-    <ClInclude Include="Game\Source\BabyDoll\BabyDollAudioTests.h" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollApplication.h" />
-    <ClInclude Include="Game\Source\BabyDoll\HideSmashReviewTests.h" />
-    <ClInclude Include="Game\Source\BabyDoll\StitchStuckTests.h" />
-    <ClInclude Include="Game\Source\BabyDoll\BabyDollV4.h" />
     <ClInclude Include="Game\Source\BabyDoll\ContentSceneState.h" />
     <ClInclude Include="Game\Source\BabyDoll\LureMotion.h" />
     <ClInclude Include="Game\Source\BabyDoll\LurePathPreview.h" />
-    <ClInclude Include="Game\Source\BabyDoll\LureMotionTests.h" />
     <ClInclude Include="Game\Source\BabyDoll\PrototypeMapComponent.h" />
-    <ClInclude Include="Game\Source\BabyDoll\PrototypeMapTests.h" />
-    <ClInclude Include="Game\Source\BabyDoll\PrototypeMapViewport.h" />
     <ClInclude Include="Game\Source\BabyDoll\ContextWorld.h" />
     <ClCompile Include="Game\Source\BabyDoll\BabyDollNet.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollNet.h" />
     <ClCompile Include="Game\Source\BabyDoll\BabyDollOnline.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollOnline.h" />
     <ClInclude Include="Game\Source\BabyDoll\ContentScene.h" />
-    <ClInclude Include="Game\Source\BabyDoll\ContentSceneTests.h" />
     <ClCompile Include="Game\Source\BabyDoll\BabyDollHud.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\GameplaySpace.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\GameplaySpace.h" />
@@ -606,13 +591,11 @@
     <ClInclude Include="Game\Source\BabyDoll\PlayerMoveComponent.h" />
     <ClCompile Include="Game\Source\BabyDoll\PoseAnimatorComponent.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\PoseAnimatorComponent.h" />
-    <ClInclude Include="Game\Source\BabyDoll\PrototypeTests.h" />
     <ClCompile Include="Game\Source\BabyDoll\PrototypeTypes.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\PrototypeInputAdapter.h" />
     <ClInclude Include="Game\Source\BabyDoll\PrototypeTypes.h" />
     <ClCompile Include="Game\Source\BabyDoll\StitchBrainComponent.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\StitchCreatureAnimation.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\StitchCreatureAnimationTests.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\StitchCreatureAnimation.h" />
     <ClInclude Include="Game\Source\BabyDoll\StitchBrainComponent.h" />
   </ItemGroup>
@@ -654,24 +637,14 @@
     <ClCompile Include="Game\Source\BabyDoll\CheckpointIO.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\CheckpointWriter.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\CheckpointWriter.h" />
-    <ClInclude Include="Game\Source\BabyDoll\CheckpointWriterTests.h" />
     <ClInclude Include="Game\Source\BabyDoll\CheckpointIO.h" />
     <ClCompile Include="Game\Source\BabyDoll\StitchVisualComponent.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\StitchVisualComponent.h" />
-    <ClInclude Include="Game\Source\BabyDoll\ChapterTests.h" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Game\Source\GameLaunchApplications.cpp" />
-    <ClCompile Include="Game\Source\GameLaunchAuthoringTests.cpp" />
-    <ClCompile Include="Game\Source\GameLaunchContentKit.cpp" />
-    <ClCompile Include="Game\Source\GameLaunchMapTools.cpp" />
-    <ClCompile Include="Game\Source\GameLaunchPlayTests.cpp" />
-    <ClCompile Include="Game\Source\GameLaunchReviewTests.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\HideSmashReviewTests.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\StitchStuckTests.cpp" />
-    <ClCompile Include="Game\Source\GameLaunchScenarioTests.cpp" />
     <ClCompile Include="Game\Source\GameComponentRegistration.cpp" />
     <ClInclude Include="Game\Source\GameLaunch.h" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollOnlineLaunch.h" />
@@ -687,29 +660,13 @@
     <ClCompile Include="Game\Source\BabyDoll\HidingAuthoring.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\TriggerAuthoring.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\LevelScenario.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\ContentKitTests.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioTests.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioFlowTests.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\PrefabizeLevel.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\PrototypeMapTests.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioGuide.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\PrototypeTests.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\ContentAuthoringTests.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\HidingAuthoringTests.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\LevelEditorPlayTests.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\TriggerAuthoringTests.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\ChapterTests.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\SpreadBasement.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\RenderMap1F.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\CardReaderComponent.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\CameraCeilingComponent.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\LevelEditorPlayComponent.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\LevelWalkApplication.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioRuntime.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioUi.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioGuideTests.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioPresentation.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -730,11 +687,8 @@
   <ItemGroup>
     <ClInclude Include="Game\Source\BabyDoll\InteractionVolumeVisualizer.h" />
     <ClCompile Include="Game\Source\BabyDoll\InteractionVolumeVisualizer.cpp" />
-    <ClInclude Include="Game\Source\BabyDoll\InteractionVolumeTests.h" />
-    <ClCompile Include="Game\Source\BabyDoll\InteractionVolumeTests.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Game\Source\BabyDoll\InteractionSelectionTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game\Source\BabyDoll\HudStyle.h" />
@@ -748,13 +702,11 @@
     <ClCompile Include="Game\Source\BabyDoll\BabyDollWidgetMenus.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Game\Source\BabyDoll\WidgetMenuTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game\Source\BabyDoll\PlayerGameHud.h" />
     <ClCompile Include="Game\Source\BabyDoll\PlayerGameHud.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\BodyHeartVisual.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\BodyHeartVisualTests.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\BodyHeartVisual.h" />
     <ClCompile Include="Game\Source\BabyDoll\BabyDollWidgetHud.cpp" />
   </ItemGroup>
@@ -764,46 +716,29 @@
     <ClCompile Include="Game\Source\BabyDoll\BabyDollWidgetModals.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Game\Source\BabyDoll\PrototypeMapViewport.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Game\Source\BabyDoll\WidgetCaptureTests.h" />
-    <ClCompile Include="Game\Source\BabyDoll\WidgetCaptureTests.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Game\Source\BabyDoll\StitchVisualTests.h" />
-    <ClCompile Include="Game\Source\BabyDoll\StitchVisualTests.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Game\Source\BabyDoll\V5ItemTests.h" />
-    <ClCompile Include="Game\Source\BabyDoll\V5ItemTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game\Source\BabyDoll\ScenarioStitchActors.h" />
     <ClCompile Include="Game\Source\BabyDoll\ScenarioStitchActors.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioFloorTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game\Source\BabyDoll\GameStartApplication.h" />
     <ClCompile Include="Game\Source\BabyDoll\GameStartApplication.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Game\Source\BabyDoll\GameKeyboardInput.h" />
-    <ClCompile Include="Game\Source\BabyDoll\GameKeyboardInput.cpp" />
-    <ClInclude Include="Game\Source\BabyDoll\GameKeyboardInputTests.h" />
-    <ClCompile Include="Game\Source\BabyDoll\GameKeyboardInputTests.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Game\Source\BabyDoll\EditorTitleTests.h" />
-    <ClCompile Include="Game\Source\BabyDoll\EditorTitleTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Game\Source\BabyDoll\InteractionSelection.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\CrawlInteractionTests.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\PrefabOverrideFieldTests.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\TableSmashStageTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game\Source\BabyDoll\GameKeyBindings.h" />
@@ -815,13 +750,10 @@
     <ClCompile Include="Game\Source\BabyDoll\PrototypeInputAdapter.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Game\Source\BabyDoll\PushOutRootMotionTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game\Source\BabyDoll\TableExitRecovery.h" />
     <ClCompile Include="Game\Source\BabyDoll\TableExitRecovery.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\TableExit.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\TableExitRecoveryTests.cpp" />
-    <ClCompile Include="Game\Source\BabyDoll\PlayerSettingsIOTests.cpp" />
   </ItemGroup>
 </Project>

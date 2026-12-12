@@ -19,7 +19,7 @@ SceneCapture2DComponent::~SceneCapture2DComponent()
 		registeredRenderScene->RemoveSceneCaptureComponent(this);
 	}
 
-	if (!renderTarget.Shutdown())
+	if (!renderTarget->Shutdown())
 	{
 		Log::Write(LogLevel::Error, "SceneCapture", "Failed to request render target release");
 	}
@@ -38,7 +38,7 @@ void SceneCapture2DComponent::OnRegister()
 	// 해제 직후 같은 이름의 재등록은 보장되지 않으므로 번호는 다시 쓰지 않는다.
 	static std::uint32_t nextTargetNumber = 1;
 	std::wstring targetName = std::format(L"SceneCapture2D.{}", nextTargetNumber++);
-	if (!renderTarget.Initialize(std::move(targetName), width, height))
+	if (!renderTarget->Initialize(std::move(targetName), width, height))
 	{
 		Log::Write(LogLevel::Error, "SceneCapture", "Failed to request render target creation");
 	}
@@ -47,7 +47,7 @@ void SceneCapture2DComponent::OnRegister()
 bool SceneCapture2DComponent::SetWidth(std::uint32_t newWidth)
 {
 	if (newWidth == 0 || newWidth > MaxResolution) { return false; }
-	if (!renderTarget.GetName().empty() && !renderTarget.Resize(newWidth, height)) { return false; }
+	if (!renderTarget->GetName().empty() && !renderTarget->Resize(newWidth, height)) { return false; }
 
 	width = newWidth;
 	return true;
@@ -56,7 +56,7 @@ bool SceneCapture2DComponent::SetWidth(std::uint32_t newWidth)
 bool SceneCapture2DComponent::SetHeight(std::uint32_t newHeight)
 {
 	if (newHeight == 0 || newHeight > MaxResolution) { return false; }
-	if (!renderTarget.GetName().empty() && !renderTarget.Resize(width, newHeight)) { return false; }
+	if (!renderTarget->GetName().empty() && !renderTarget->Resize(width, newHeight)) { return false; }
 
 	height = newHeight;
 	return true;
@@ -74,7 +74,7 @@ std::optional<SceneRenderRequest> SceneCapture2DComponent::BuildRenderRequest()
 {
 	GameObject* owner = GetGameObject();
 	if (owner == nullptr || owner->IsPendingDestroy()) { return std::nullopt; }
-	if (renderTarget.GetName().empty()) { return std::nullopt; }
+	if (renderTarget->GetName().empty()) { return std::nullopt; }
 
 	// 시점과 보이는 모양은 같은 객체의 카메라를 따른다.
 	const CameraComponent* camera = FindCaptureCamera();
@@ -83,7 +83,7 @@ std::optional<SceneRenderRequest> SceneCapture2DComponent::BuildRenderRequest()
 	CameraViewInfo cameraViewInfo;
 	if (!camera->GetCameraViewInfo(cameraViewInfo)) { return std::nullopt; }
 
-	SceneRenderRequest request{ owner->GetWorld().GetRenderScene(), cameraViewInfo, &renderTarget, camera->GetSaturation() };
+	SceneRenderRequest request{ owner->GetWorld().GetRenderScene(), cameraViewInfo, renderTarget.get(), camera->GetSaturation() };
 	request.postProcessPasses = camera->MakePostProcessPasses();
 	return request;
 }

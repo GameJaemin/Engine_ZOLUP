@@ -24,6 +24,9 @@ void HudRoot::Attach(World *w) {
     world = w;
   }
 }
+Vector2 HudRoot::ToCanvas(const Vector2 &absolute) const {
+  return root->GetCachedGeometry().AbsoluteToLocal(absolute);
+}
 void HudRoot::Detach() {
   if (world) {
     detached = world->GetWidgetLayer().RemoveRootWidget(*root);
@@ -73,6 +76,17 @@ void HudRoot::Set(Image &t, const std::string &path, Vector2 pos, Vector2 size,
                                           path, TextureFormat::RGBA8SRGB));
   }
   t.view->SetColor(c);
+  t.view->SetAlpha(a);
+  t.slot->SetAnchors({anchor, anchor});
+  t.slot->SetOffsets({pos.x, pos.y, size.x, size.y});
+}
+void HudRoot::SetRenderTarget(Image &t,
+                              std::shared_ptr<const TextureRenderTarget2D> target,
+                              Vector2 pos, Vector2 size, Vector2 anchor,
+                              float a) {
+  t.path.clear();
+  t.view->SetRenderTarget(std::move(target));
+  t.view->SetColor({1, 1, 1});
   t.view->SetAlpha(a);
   t.slot->SetAnchors({anchor, anchor});
   t.slot->SetOffsets({pos.x, pos.y, size.x, size.y});

@@ -8,6 +8,8 @@
 #include <rapidjson/document.h>
 #include <sstream>
 PlayerUi::PlayerUi() {
+  levelFadeShade = levelFade.AddImage();
+  levelFadeText = levelFade.AddText(20);
   shade = hud.AddImage();
   title = hud.AddText(108, true);
   notice = hud.AddText(20);

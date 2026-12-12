@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Audio/SoundGroupID.h"
+#include "CursorMode.h"
 #include "Input/InputDispatcher.h"
 #include "Input/InputState.h"
 #include "ObjectID.h"
@@ -15,6 +16,7 @@
 #include <optional>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 class AudioListenerComponent;
@@ -38,19 +40,62 @@ struct ComponentRemovingSubscription
 	std::function<void(const Component&)> callback;
 };
 
+struct GuiSubscription
+{
+	std::uint64_t id;
+	std::function<void()> callback;
+};
+
+/** World가 무엇에 쓰이는지다. 만들 때 정하고 바뀌지 않는다. */
+enum class WorldType : unsigned char
+{
+	// 게임 실행에서 플레이하는 World다.
+	Game,
+	// 에디터가 편집하는 World다. 플레이하지 않는다.
+	Editor,
+	// 에디터 Play가 편집 World를 복사해 플레이하는 World다.
+	PlayInEditor,
+	// 객체를 만들어 읽기만 하는 임시 World다(프리팹 만들기, UI 미리보기). 편집도 플레이도 하지 않는다.
+	Inactive,
+};
+
+/** World::OpenLevel로 남긴 맵 열기 요청이다. */
+struct LevelOpenRequest
+{
+	// 프로젝트 기준 상대 경로다. 예: Game/Content/Maps/A.level.json
+	std::string levelPath;
+	// 요청한 게임 코드가 정하는 값이다. 엔진은 해석하지 않고 새 World에 그대로 넘긴다.
+	std::string options;
+};
+
+struct OpenLevelFailedSubscription
+{
+	std::uint64_t id;
+	std::function<void(const LevelOpenRequest&)> callback;
+};
+
 /** 메인 스레드에서 사용하며 등록한 게임 객체를 단독 소유한다. */
 class World
 {
 	// 생성과 소멸
 public:
-	/** 렌더 씬과 물리 씬을 생성한다. JoltRuntime 초기화 후 생성하고 런타임 종료 전에 소멸해야 한다. */
-	World();
+	/** 렌더 씬과 물리 씬을 생성한다. JoltRuntime 초기화 후 생성하고 런타임 종료 전에 소멸해야 한다. type은 World 수명 동안 바뀌지 않는다. */
+	explicit World(WorldType type);
 	~World();
 
 	World(const World&) = delete;
 	World& operator=(const World&) = delete;
 	World(World&&) = delete;
 	World& operator=(World&&) = delete;
+
+	WorldType GetWorldType() const { return worldType; }
+	/** 에디터가 편집하는 World인지다. 플레이 중인 World와 임시 World는 false다. */
+	bool IsEditorWorld() const { return worldType == WorldType::Editor; }
+	/** 에디터 Play로 플레이하는 World인지다. 게임 실행의 World는 false다. */
+	bool IsPlayInEditor() const { return worldType == WorldType::PlayInEditor; }
+
+private:
+	WorldType worldType;
 
 	// 입력
 public:
@@ -69,11 +114,16 @@ public:
 	 */
 	void ReleaseInput();
 
+	/** 이 World의 게임 코드가 바라는 커서 상태다. 적용 여부는 이 World를 보여 주는 뷰포트가 정한다. 기본은 Visible이다. */
+	void SetCursorMode(CursorMode mode) { cursorMode = mode; }
+	CursorMode GetCursorMode() const { return cursorMode; }
+
 private:
 	// gameObjects보다 먼저 선언해 더 늦게 파괴한다. 소멸하는 InputComponent가 전달자에서 자신을 제거할 수 있게 하기 위해서다.
 	InputDispatcher inputDispatcher;
 	// 엔진이 건넨 입력의 사본이다. 건네받기 전에는 아무 키도 눌리지 않은 상태다.
 	InputState input;
+	CursorMode cursorMode = CursorMode::Visible;
 
 	// 렌더
 public:
@@ -274,9 +324,28 @@ public:
 	/** 이 World에 속한 최상위 위젯 층을 빌려준다. World와 함께 파괴되므로 이 World의 객체를 가리키는 위젯을 둔다. */
 	WidgetLayer& GetWidgetLayer() { return widgetLayer; }
 
+	/**
+	 * 엔진의 GUI 단계에 부를 함수를 구독한다. 플레이를 시작한 World(일시정지 포함)에만 부르며 ImGui 창을 그려도 된다.
+	 * GUI를 쓰는 앱이 그리는 프레임에만 부른다. 콜백에서 바꾼 World 상태는 다음 갱신에 반영된다. 콜백은 예외를 내보내지 않는다.
+	 * World 안에서 유효한 구독 번호를 반환하며, 빈 콜백, 알림 중 또는 번호 소진 시 0을 반환한다.
+	 */
+	std::uint64_t SubscribeGui(std::function<void()> callback);
+
+	/** 해제는 알림 중에도 즉시 적용한다. 0이나 이미 해제된 번호는 무시한다. */
+	void UnsubscribeGui(std::uint64_t subscriptionId);
+
 private:
+	// GUI 단계에서 엔진만 부른다.
+	friend class Engine;
+	/** 구독을 등록 순서대로 부른다. */
+	void DrawGui();
+
 	// gameObjects보다 나중에 선언해 먼저 파괴한다. 위젯이 소멸하는 동안 가리키던 게임 객체가 남아 있게 하기 위해서다.
 	WidgetLayer widgetLayer;
+	std::vector<GuiSubscription> guiSubscriptions;
+	std::uint64_t nextGuiSubscriptionId = 1;
+	// 알림 중 해제는 번호만 0으로 바꾸고 끝난 뒤 지운다.
+	bool isDrawingGui = false;
 
 	// 플레이 시작과 끝
 public:
@@ -311,6 +380,51 @@ private:
 
 private:
 	bool hasBegunPlay = false;
+
+	// 맵 열기 요청
+public:
+	/**
+	 * 다음 프레임에 이 World가 든 엔진 칸을 levelPath 맵으로 바꾸도록 요청한다. 여러 번 부르면 마지막 요청만 남는다.
+	 * 읽기에 실패하면 엔진이 로그를 남기고 이 World를 유지한 채 SubscribeOpenLevelFailed로 알린다. 엔진 칸에 들지 않은 World에서는 처리되지 않는다.
+	 */
+	void OpenLevel(std::string levelPath, std::string options = {});
+
+	/** 이 World를 연 요청이다. 처음 실행이나 에디터 Play 시작처럼 요청 없이 만든 World면 nullptr다. World 수명 동안 유효하다. */
+	const LevelOpenRequest* GetOpenRequest() const { return openedBy ? &*openedBy : nullptr; }
+
+	/** 게임이 끝나기를 요청한다. 엔진이 다음 프레임에 이 World의 칸에서 처리한다(WorldContext::SetQuitGameHandler). */
+	void RequestQuitGame() { quitGameRequested = true; }
+
+	/**
+	 * 엔진이 이 World의 OpenLevel 요청을 열지 못하면 그 요청으로 알린다. 이때 이 World는 그대로 남는다. 등록 순서대로 부른다.
+	 * World 안에서 유효한 구독 번호를 반환하며, 빈 콜백, 알림 중 또는 번호 소진 시 0을 반환한다.
+	 * 콜백은 요청을 보관하거나 예외를 밖으로 내보내지 않는다. 콜백에서 다시 OpenLevel을 부르면 다음 프레임에 처리된다.
+	 */
+	std::uint64_t SubscribeOpenLevelFailed(std::function<void(const LevelOpenRequest&)> callback);
+
+	/** 해제는 알림 중에도 즉시 적용한다. 0이나 이미 해제된 번호는 무시한다. */
+	void UnsubscribeOpenLevelFailed(std::uint64_t subscriptionId);
+
+private:
+	// 아래는 요청을 처리하는 엔진 칸만 부른다.
+	friend class WorldContext;
+	/** 남은 요청을 꺼내고 비운다. 없으면 nullopt다. */
+	std::optional<LevelOpenRequest> TakePendingOpenRequest();
+	/** 새로 읽은 World에 자신을 연 요청을 적는다. */
+	void SetOpenRequest(LevelOpenRequest request) { openedBy = std::move(request); }
+	/** 요청이 있었으면 true를 반환하고 비운다. */
+	bool TakeQuitGameRequest() { return std::exchange(quitGameRequested, false); }
+	/** 요청을 열지 못했을 때 구독을 등록 순서대로 부른다. */
+	void NotifyOpenLevelFailed(const LevelOpenRequest& request);
+
+
+	std::optional<LevelOpenRequest> pendingOpenRequest;
+	std::optional<LevelOpenRequest> openedBy;
+	bool quitGameRequested = false;
+	std::vector<OpenLevelFailedSubscription> openLevelFailedSubscriptions;
+	std::uint64_t nextOpenLevelFailedSubscriptionId = 1;
+	// 알림 중 해제는 번호만 0으로 바꾸고 끝난 뒤 지운다.
+	bool isNotifyingOpenLevelFailed = false;
 
 	// 갱신
 public:
