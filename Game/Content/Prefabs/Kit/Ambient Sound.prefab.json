@@ -11,11 +11,6 @@
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
-					"type": "SoundIconMarkerComponent",
-					"fields": {
-						"showRings": true
-					}
-				}, {
 					"type": "SoundEmitterContentComponent",
 					"fields": {
 						"source": "",

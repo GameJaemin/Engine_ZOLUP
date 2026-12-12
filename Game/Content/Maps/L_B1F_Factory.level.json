@@ -62459,19 +62459,6 @@
 						"soundWav": "",
 						"soundVolume": 1.0
 					}
-				},
-				{
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [
-							{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
-							}
-						]
-					}
 				}
 			]
 		},
@@ -62709,19 +62696,6 @@
 						"soundRadius": -1.0,
 						"soundWav": "",
 						"soundVolume": 1.0
-					}
-				},
-				{
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [
-							{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-							}
-						]
 					}
 				}
 			]
@@ -62961,19 +62935,6 @@
 						"soundWav": "",
 						"soundVolume": 1.0
 					}
-				},
-				{
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [
-							{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-							}
-						]
-					}
 				}
 			]
 		},
@@ -63211,19 +63172,6 @@
 						"soundRadius": -1.0,
 						"soundWav": "",
 						"soundVolume": 1.0
-					}
-				},
-				{
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [
-							{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-							}
-						]
 					}
 				}
 			]
@@ -63463,19 +63411,6 @@
 						"soundWav": "",
 						"soundVolume": 1.0
 					}
-				},
-				{
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [
-							{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-							}
-						]
-					}
 				}
 			]
 		},
@@ -63713,19 +63648,6 @@
 						"soundRadius": -1.0,
 						"soundWav": "",
 						"soundVolume": 1.0
-					}
-				},
-				{
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [
-							{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-							}
-						]
 					}
 				}
 			]

@@ -145,8 +145,6 @@ public:
 class SoundEmitterContentComponent final : public PrototypePlacementComponent {
 public:
   SoundEmitterContentComponent();
-  ~SoundEmitterContentComponent() override;
-  void OnRegister() override;
 };
 
 class TriggerActionComponent final : public Component {

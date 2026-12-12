@@ -1,5 +1,4 @@
 #include "ContentAuthoring.h"
-#include "SoundAuthoringSources.h"
 #include "AssetManager.h"
 #include "Component/AnimationComponent.h"
 #include "Component/PrefabInstanceComponent.h"
@@ -16,11 +15,6 @@
 #include <map>
 #include <unordered_map>
 #include <limits>
-
-auto SoundEmitterContentComponent::OnRegister() -> void {
-  PrototypePlacementComponent::OnRegister();
-  SoundAuthoring::AddSource(this);
-}
 
 auto ContentAuthoring::Rules() -> const std::vector<Rule> & {
   // Map-wide numbers first, then every designer-facing Prototype.json value
@@ -286,8 +280,6 @@ SoundEmitterContentComponent::SoundEmitterContentComponent() {
     item.role = "sound";
     item.looping = true;
   }
-
-SoundEmitterContentComponent::~SoundEmitterContentComponent() { SoundAuthoring::RemoveSource(this); }
 
 auto TriggerActionComponent::TargetReference() const -> const PrototypePlacementComponent * {
     if (!GetGameObject() || !targetObject.IsValid())

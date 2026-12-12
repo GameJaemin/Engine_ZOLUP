@@ -61,15 +61,17 @@ namespace
 		Matrix4x4 projection;
 		if (!cameraViewInfo.CalculateProjectionMatrix(imageWidth / imageHeight, projection)) { return icons; }
 		const Matrix4x4 viewProjection = cameraViewInfo.CalculateViewMatrix() * projection;
-		const ComponentVisualizerRegistry& visualizers = ComponentVisualizerRegistry::Get();
+		// 다른 객체의 컴포넌트가 아이콘을 둘 수도 있으므로(순찰 경로의 지점 등) World 전체에서 한 번 모은다.
+		const std::unordered_map<const GameObject*, const ComponentVisualizer*> iconVisualizers = ComponentVisualizerRegistry::Get().CollectIcons(*world);
 
 		for (const std::unique_ptr<GameObject>& object : world->GetGameObjects())
 		{
 			const GameObject& gameObject = *object;
 			if (gameObject.IsPendingDestroy()) { continue; }
 			if (visibility.IsHidden(gameObject) || !gameObject.IsActiveInHierarchy()) { continue; }
-			const ComponentVisualizer* visualizer = visualizers.FindIcon(gameObject);
-			if (visualizer == nullptr) { continue; }
+			const auto found = iconVisualizers.find(&gameObject);
+			if (found == iconVisualizers.end()) { continue; }
+			const ComponentVisualizer* visualizer = found->second;
 			const TransformComponent* transform = gameObject.GetComponent<TransformComponent>();
 			if (transform == nullptr) { continue; }
 

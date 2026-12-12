@@ -349,9 +349,11 @@ auto HidingAuthoring::SelectedRoot() -> const GameObject * {
 }
 
 auto HidingAuthoring::DrawPanel() -> void {
+  // Before the owner check: anchors left without an owner still need their
+  // marker state.
+  RefreshAll();
   if (owners.empty())
     return;
-  RefreshAll();
   if (ImGui::IsKeyPressed(ImGuiKey_F8, false))
     panelOpen = !panelOpen;
   if (!panelOpen)

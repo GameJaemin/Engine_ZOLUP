@@ -41,7 +41,7 @@
 | `Kit/Trigger` | 영역/이벤트 발동기와 실행 단계. F7로 영역·조건·실행을 확인한다. |
 | `Kit/Player Start` | 게임 시작 위치. 루트를 바닥 기준으로 배치한다. Game 없는 아트 맵에서는 별도 WASD 걷기 모드도 제공한다. |
 | `Kit/Enemy Start` | 적 시작 위치. 유효한 바닥·이동 공간을 확보한다. |
-| `Kit/Patrol Route` | 자식 지점으로 순찰 경로를 편집한다. 첫 핀은 빨강, 나머지는 주황이며 Play에서 숨긴다. |
+| `Kit/Patrol Route` | 자식 지점으로 순찰 경로를 편집한다. 에디터가 지점마다 핀 아이콘과 기둥(첫 지점 빨강, 나머지 주황), 경로 선을 그리며 Play에서는 그리지 않는다. |
 | `Kit/Ambient Sound` | WAV 환경음 반복 재생. 음량·최소/최대 거리를 정한다. 스티치는 듣지 않는다. |
 | `Kit/Sound Loop` | Marker 아래 Loop 소리 줄을 둔 게임 사운드. 효과음과 조건·반응을 수정한다. 소리 줄을 콘텐츠 부모 밖으로 떼지 않는다. |
 | `Kit/Lamp` | PointLight + ProximityLight. 적 근접 시 깜빡임·소등을 설정한다. 켜진 밝기는 Base Intensity에서 정한다. |

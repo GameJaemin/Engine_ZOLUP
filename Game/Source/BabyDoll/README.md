@@ -270,7 +270,7 @@ Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-net-test --net-join=12
 
 #### 순찰 지점 표시
 
-순찰 경로(`PatrolRouteComponent`)의 자식 지점마다 에디터 전용 핀(`PatrolPointMarkerComponent`, `Game/Content/BabyDoll/PatrolAuthoring/Point.gltf`)이 붙는다. 첫 지점은 빨강, 나머지는 주황이다. 뷰포트에서 핀을 눌러 지점을 고르고 옮길 수 있다. 레벨 에디터가 핀이 없는 지점(새로 추가하거나 복제한 지점)에 자동으로 붙이고, Play에서는 숨긴다.
+순찰 경로(`PatrolRouteComponent`)의 에디터 표시 "순찰 경로"(`InteractionVolumeVisualizer.cpp`)가 자식 지점마다 핀 아이콘과 150cm 기둥(첫 지점 빨강, 나머지 주황)을 그리고, 방문 순서대로 닫힌 경로 선을 그린다. 뷰포트에서 아이콘을 눌러 지점을 고르고 옮길 수 있다. 지점에 따로 붙는 컴포넌트는 없어서, 빈 객체를 경로 아래에 넣으면 바로 지점으로 보이고 Play에서는 그리지 않는다. 뷰포트 `Show` 팝업에서 끌 수 있다.
 
 #### 변형·세트 프리팹 (`Game/Content/Prefabs`)
 

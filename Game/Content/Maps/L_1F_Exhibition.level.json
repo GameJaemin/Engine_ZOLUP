@@ -18473,16 +18473,6 @@
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
-				}, {
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
-							}]
-					}
 				}]
 		}, {
 			"id": "cfaa888f-89b8-4dc9-a113-f3d3ab277585",
@@ -18493,16 +18483,6 @@
 						"position": [100.0, 0.0, 2800.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-							}]
 					}
 				}]
 		}, {
@@ -18515,16 +18495,6 @@
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
-				}, {
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-							}]
-					}
 				}]
 		}, {
 			"id": "d27a39dd-5bff-4cd7-aaab-013d1b2432d5",
@@ -18535,16 +18505,6 @@
 						"position": [-1300.0, 0.0, 2900.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-							}]
 					}
 				}]
 		}, {
@@ -18585,16 +18545,6 @@
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
-				}, {
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
-							}]
-					}
 				}]
 		}, {
 			"id": "33eca09e-ee5c-41d5-8530-667df9c8dedf",
@@ -18606,16 +18556,6 @@
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
-				}, {
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-							}]
-					}
 				}]
 		}, {
 			"id": "aef33d9a-998b-4476-89e8-336f7ebda9d8",
@@ -18626,16 +18566,6 @@
 						"position": [-2047.15, 0.0, 4237.2856],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-							}]
 					}
 				}]
 		}, {
@@ -18676,16 +18606,6 @@
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
-				}, {
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
-							}]
-					}
 				}]
 		}, {
 			"id": "f514516a-5ebd-4282-8b83-b6100b778970",
@@ -18697,16 +18617,6 @@
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
-				}, {
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-							}]
-					}
 				}]
 		}, {
 			"id": "59021aac-62da-4dba-b953-f9a7c9238fa0",
@@ -18717,16 +18627,6 @@
 						"position": [-2008.3636, 0.0, 3594.4282],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-							}]
 					}
 				}]
 		}, {

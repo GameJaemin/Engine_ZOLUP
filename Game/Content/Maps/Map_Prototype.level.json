@@ -140,18 +140,6 @@
 						"soundWav": "",
 						"soundVolume": 1.0
 					}
-				}, {
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [
-							{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
-							}
-						]
-					}
 				}]
 		}, {
 			"id": "6ef91c57-e082-52e4-a335-4b8fb99d383d",
@@ -292,18 +280,6 @@
 						"soundRadius": -1.0,
 						"soundWav": "",
 						"soundVolume": 1.0
-					}
-				}, {
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [
-							{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-							}
-						]
 					}
 				}]
 		}, {
@@ -446,18 +422,6 @@
 						"soundWav": "",
 						"soundVolume": 1.0
 					}
-				}, {
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [
-							{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-							}
-						]
-					}
 				}]
 		}, {
 			"id": "6011e192-b80f-526c-8210-4a7f3557bdb2",
@@ -598,18 +562,6 @@
 						"soundRadius": -1.0,
 						"soundWav": "",
 						"soundVolume": 1.0
-					}
-				}, {
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [
-							{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-							}
-						]
 					}
 				}]
 		}, {
@@ -752,18 +704,6 @@
 						"soundWav": "",
 						"soundVolume": 1.0
 					}
-				}, {
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [
-							{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-							}
-						]
-					}
 				}]
 		}, {
 			"id": "1559a234-0aee-53cd-9d30-6344ba9fea96",
@@ -904,18 +844,6 @@
 						"soundRadius": -1.0,
 						"soundWav": "",
 						"soundVolume": 1.0
-					}
-				}, {
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [
-							{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-							}
-						]
 					}
 				}]
 		}, {
@@ -1324,18 +1252,6 @@
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
-				}, {
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [
-							{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
-							}
-						]
-					}
 				}]
 		}, {
 			"id": "57b33f0f-be7a-4a06-b833-620e30487f60",
@@ -1346,18 +1262,6 @@
 						"position": [202.5, 0.0, 607.5],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [
-							{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
-							}
-						]
 					}
 				}]
 		}, {
@@ -1370,18 +1274,6 @@
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
-				}, {
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [
-							{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-							}
-						]
-					}
 				}]
 		}, {
 			"id": "aef33d9a-998b-4476-89e8-336f7ebda9d8",
@@ -1392,18 +1284,6 @@
 						"position": [513.0, 0.0, 634.5],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [
-							{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-							}
-						]
 					}
 				}]
 		}, {
@@ -1416,18 +1296,6 @@
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
-				}, {
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [
-							{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/First.material.json"
-							}
-						]
-					}
 				}]
 		}, {
 			"id": "f514516a-5ebd-4282-8b83-b6100b778970",
@@ -1439,18 +1307,6 @@
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
-				}, {
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [
-							{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-							}
-						]
-					}
 				}]
 		}, {
 			"id": "59021aac-62da-4dba-b953-f9a7c9238fa0",
@@ -1461,18 +1317,6 @@
 						"position": [202.5, 0.0, 607.5],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "PatrolPointMarkerComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.gltf|#0"
-						},
-						"materials": [
-							{
-								"path": "Game/Content/BabyDoll/PatrolAuthoring/Point.material.json"
-							}
-						]
 					}
 				}]
 		}, {

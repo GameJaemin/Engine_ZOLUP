@@ -5,7 +5,6 @@
 #include "TriggerAuthoring.h"
 #include "HidingAuthoring.h"
 #include "PatrolRouteAuthoring.h"
-#include "SoundAuthoring.h"
 #include <string>
 #include <utility>
 
@@ -24,22 +23,16 @@ class LevelEditorApplication final : public IApplication
 		if (!editor.OnInitialize(engine)) { return false; }
 		return RegisterInteractionVolumeVisualizer(ComponentVisualizerRegistry::Get());
 	}
-	void OnUpdate(const InputState &input, float dt) override
-	{
-		editor.OnUpdate(input, dt);
-		if (editor.GetPlayState() == EditorPlayState::Editing) { HidingAuthoring::RefreshAll(); PatrolRouteAuthoring::RefreshMarkers(); }
-	}
+	void OnUpdate(const InputState &input, float dt) override { editor.OnUpdate(input, dt); }
 	void OnGui() override
 	{
 		editor.OnGui();
-		// Authoring panels and missing sound icons only while editing; the engine
-		// draws the Play runner's developer tools (World::SubscribeGui).
+		// Authoring panels only while editing; the engine draws the Play runner's
+		// developer tools (World::SubscribeGui).
 		if (editor.GetPlayState() == EditorPlayState::Editing)
 		{
 			TriggerAuthoring::DrawPanel();
 			HidingAuthoring::DrawPanel();
-			// After the editor UI (undo and saves run before this).
-			SoundAuthoring::AddMissingIcons();
 		}
 	}
 	void OnCloseRequested(Engine &engine) override { editor.OnCloseRequested(engine); }
