@@ -110,8 +110,10 @@ std::string BabyDollApplication::InteractionActionLabel(const InteractionTarget&
 		if (role == "card1" || role == "card2") { return "들기"; }
 		if (role == "slot")
 		{
-			if (flag("power")) { return hide(); }
-			if (!inventory->Contains(102)) { return deny("연결 부품 필요"); }
+			// completionFlag 가 있는 연결부는 배치된 장치다(B1F 상층 배터리 연결부). keyID 부품을 받는다.
+			const bool placed = !item.completionFlag.empty();
+			if (flag(placed ? item.completionFlag.c_str() : "power")) { return hide(); }
+			if (!inventory->Contains(placed ? item.keyID : 102)) { return deny(placed ? "배터리 커넥터 필요" : "연결 부품 필요"); }
 			return "연결하기";
 		}
 		if (role == "pamphlet" || role == "map") { return "지도 보기"; }

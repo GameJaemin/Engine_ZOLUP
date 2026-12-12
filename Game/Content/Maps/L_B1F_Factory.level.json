@@ -150,6 +150,8 @@
 						"lureDuration": 10.0,
 						"lureRadius": 4500.0,
 						"lureBreakDistance": 130.0,
+						"lureSmashStrike": 0.7,
+						"smashLoopRest": 0.8,
 						"cardDoorWaitSeconds": 3.0,
 						"cardDoorWaitRadius": 250.0,
 						"beltDownSpeed": 260.0,
@@ -160,11 +162,12 @@
 						"normalDoorBreakCount": 2.0,
 						"reinforcedDoorBreakCount": 10.0,
 						"doorKnockInterval": 1.0,
+						"knockGiveUpSeconds": 4.0,
 						"doorOpenTimePatrol": 1.5,
 						"assistDeaths": 5.0,
-						"cameraDistance": 430.0,
-						"cameraShoulder": 35.0,
-						"runningCameraDistance": 560.0,
+						"cameraDistance": 360.0,
+						"cameraShoulder": 20.0,
+						"runningCameraDistance": 430.0,
 						"radioApproachSpeed": 400.0,
 						"spaceScale1": 1.35,
 						"interactionFacingAngle": 45.0,
@@ -175,7 +178,9 @@
 						"respawnWaitForKey": 1.0,
 						"wakeInputLock": 1.0,
 						"hidePushOutDistance": 260.0,
+						"hidePushOutCatchGrace": 1.0,
 						"interactPopTime": 0.1,
+						"interactPromptBox": 0.0,
 						"catchDistance2": 130.0,
 						"generatorShutterBreakSeconds": 3.2,
 						"radioCrackleSeconds": 3.2,
@@ -222,6 +227,7 @@
 						"hideSuspicionTime": 2.0,
 						"searchTimeout": 3.0,
 						"smashTime": 1.4,
+						"smashStrikeTime": 0.7,
 						"roarTime": 2.0,
 						"listenTime": 1.3,
 						"lookTime": 2.2,
@@ -230,11 +236,11 @@
 						"wrongSoundRadius": 4500.0,
 						"chaseStartDistance": 1000.0,
 						"mouseSensitivity": 0.13,
-						"cameraAimHeight": 195.0,
-						"cameraVerticalOffset": 10.0,
+						"cameraAimHeight": 110.0,
+						"cameraVerticalOffset": 0.0,
 						"cameraMaxLag": 60.0,
-						"cameraFov": 80.0,
-						"runningCameraFov": 96.0,
+						"cameraFov": 70.0,
+						"runningCameraFov": 76.0,
 						"cameraFollow": 16.0,
 						"cameraLookResponse": 35.0,
 						"rearSaturation": 0.35,
@@ -260,6 +266,10 @@
 						"caughtTentacleFov": 54.0,
 						"caughtShakeStrength": 14.0,
 						"caughtShakeAngle": 8.0,
+						"smashShakeStrength": 7.0,
+						"smashShakeAngle": 1.8,
+						"smashShakeTime": 0.45,
+						"smashShakeRange": 1500.0,
 						"caughtFadeStart": 1.15,
 						"caughtFadeTime": 0.35
 					}
@@ -8845,7 +8855,7 @@
 					"targetName": "Block · 기능",
 					"component": "CollisionContentComponent",
 					"field": "collision",
-					"value": true
+					"value": false
 				},
 				{
 					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
@@ -8952,7 +8962,7 @@
 					"targetName": "Block · 기능",
 					"component": "CollisionContentComponent",
 					"field": "collision",
-					"value": true
+					"value": false
 				},
 				{
 					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
@@ -49128,7 +49138,7 @@
 		},
 		{
 			"id": "5ee540e9-1ed3-47c1-848c-ae04fca7fd55",
-			"name": "인형창고 문",
+			"name": "인형창고 강화문",
 			"prefab": "Game/Content/Prefabs/Kit/Shutter.prefab.json",
 			"transform": {
 				"position": [
@@ -49208,7 +49218,7 @@
 					"targetName": "Shutter · 기능",
 					"component": "ShutterContentComponent",
 					"field": "triggerCondition",
-					"value": "열림"
+					"value": "잠김"
 				},
 				{
 					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
@@ -49269,6 +49279,20 @@
 						-20.0,
 						0.0
 					]
+				},
+				{
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "monsterCannotOpen",
+					"value": true
+				},
+				{
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "breakable",
+					"value": false
 				}
 			]
 		},
@@ -49556,7 +49580,7 @@
 			"transform": {
 				"position": [
 					-1686.95,
-					188.531,
+					75.399,
 					-1442.194
 				],
 				"rotation": [
@@ -49850,7 +49874,7 @@
 			"transform": {
 				"position": [
 					-3885.0,
-					160.0,
+					75.0,
 					-1440.0
 				],
 				"rotation": [
@@ -49872,6 +49896,13 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "f4d48fd6-b8a8-59b2-2022-3584569f8360"
+				},
+				{
+					"target": "fad93dc2-11ee-4881-991e-e87d2e964386",
+					"targetName": "Notice Board · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerActions",
+					"value": "직원 안내수칙\n\n· 정전 시 컨베이어와 화물 엘리베이터가 멈춥니다.\n· 동력제어실 쪽 커넥터 연결부를 점검하고, 끊어진 전선 사이에 커넥터를 끼우십시오.\n· 연결 후 지하홀 발전기를 가동하십시오. 가동 중 큰 경보음이 발생합니다.\n· 컨베이어 제어판과 화물 엘리베이터는 LV3 카드키가 필요합니다. (경비실 보관)"
 				}
 			]
 		},
@@ -50322,7 +50353,7 @@
 			"transform": {
 				"position": [
 					-831.562,
-					153.0,
+					22.0,
 					-679.089
 				],
 				"rotation": [
@@ -51636,7 +51667,7 @@
 			"prefab": "Game/Content/Prefabs/Level_B1F/Wall Map.prefab.json",
 			"transform": {
 				"position": [
-					261.25,
+					375.0,
 					700.0,
 					-1695.0
 				],
@@ -51780,7 +51811,7 @@
 			"prefab": "Game/Content/Prefabs/Level_B1F/Wall Map.prefab.json",
 			"transform": {
 				"position": [
-					261.25,
+					375.0,
 					700.0,
 					947.632
 				],
@@ -52197,7 +52228,7 @@
 			"transform": {
 				"position": [
 					-3885.0,
-					160.0,
+					75.0,
 					-880.0
 				],
 				"rotation": [
@@ -52261,7 +52292,7 @@
 					"targetName": "Notice Board · 기능",
 					"component": "PrototypePlacementComponent",
 					"field": "triggerActions",
-					"value": "보안문 제어판\n· 평면도의 문 위치에 커서를 대고 [상호작용]\n· 누를 때마다 그 문의 방화셔터가 열림 ↔ 닫힘\n· 방화셔터는 메인 홀 쪽 문만 막는다\n\n컨베이어 제어판\n· 동력이 있어야 작동한다"
+					"value": "컨베이어 제어판 사용법\n\n· 지하홀 발전기가 돌아야 전원등이 초록이 된다\n· 옆 카드 리더기에 LV3 카드키를 대면 잠금이 풀린다\n· 신호등 순서대로 파랑/분홍 버튼을 누른다\n· 틀릴 때마다 위 경고등이 하나씩 켜지고, 세 개가 다 켜지면 경보가 울린다"
 				},
 				{
 					"target": "5013ea03-cbe6-4c86-9da1-2e984d3e8082",
@@ -52281,7 +52312,7 @@
 			"transform": {
 				"position": [
 					-2470.0,
-					150.0,
+					75.0,
 					90.0
 				],
 				"rotation": [
@@ -52754,7 +52785,7 @@
 			"transform": {
 				"position": [
 					-3885.0,
-					160.0,
+					75.0,
 					750.0
 				],
 				"rotation": [
@@ -52839,7 +52870,7 @@
 				"position": [
 					-3700.0,
 					77.0,
-					-2830.0
+					-2600.0
 				],
 				"rotation": [
 					0.0,
@@ -52927,7 +52958,7 @@
 					"value": [
 						35.0,
 						10.0,
-						100.0
+						140.0
 					]
 				},
 				{
@@ -55583,7 +55614,7 @@
 		},
 		{
 			"id": "656e8062-172e-40cc-869a-a954b6888f32",
-			"name": "마스터 카드키 (빨강)",
+			"name": "LV3 카드키 (빨강)",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Master Card Key.prefab.json",
 			"transform": {
 				"position": [
@@ -55610,6 +55641,17 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "f2be52b7-0f6f-f3d1-3644-2cec20bd2f06"
+				},
+				{
+					"target": "32c48fea-7e0f-4dc8-a91c-1b11cfeb3b36",
+					"targetName": "Art B1 readable prototype (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [
+						3.0,
+						3.0,
+						3.0
+					]
 				}
 			]
 		},
@@ -55950,7 +55992,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "stage|11\nflag|power|1\nobjective|Find the master card in the security room\ncheckpoint"
+					"value": "stage|11\nflag|power|1\nsay|불꽃이 멈추고 전류가 전선을 타고 지하홀 발전기로 흐른다\nobjective|지하홀 발전기를 가동하자\ncheckpoint"
 				},
 				{
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
@@ -56172,101 +56214,6 @@
 			]
 		},
 		{
-			"id": "ca0b49ba-be9e-4f5e-ae0a-b9e25ddc80e5",
-			"name": "TRG02_04",
-			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
-			"transform": {
-				"position": [
-					-3018.963,
-					0.0,
-					-1209.688
-				],
-				"rotation": [
-					0.0,
-					-0.7071068,
-					0.0,
-					0.7071068
-				],
-				"scale": [
-					0.3,
-					0.3,
-					0.3
-				]
-			},
-			"overrides": [
-				{
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "color",
-					"value": [
-						0.35,
-						0.4,
-						0.45
-					]
-				},
-				{
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "halfExtents",
-					"value": [
-						50.0,
-						50.0,
-						50.0
-					]
-				},
-				{
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "designID",
-					"value": "TRG02_04"
-				},
-				{
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "identityOwner",
-					"value": "ca0b49ba-be9e-4f5e-ae0a-b9e25ddc80e5"
-				},
-				{
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerEvent",
-					"value": "signal"
-				},
-				{
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerTarget",
-					"value": "confined"
-				},
-				{
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerActions",
-					"value": "stage|14\nflag|confined|1\nobjective|Operate the generator while Stitch is delayed\ncheckpoint"
-				},
-				{
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "useStructuredSteps",
-					"value": false
-				}
-			],
-			"removedObjects": [
-				{
-					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
-					"targetName": "트리거 실행 단계"
-				}
-			]
-		},
-		{
 			"id": "cbb1d7d1-bf35-4cfd-8a60-d07fedb2c6eb",
 			"name": "TRG02_05",
 			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
@@ -56344,7 +56291,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "stage|16\nflag|elevator.power|1\nshot|generator|2.3|발전기가 최대 출력에 도달했다\nshot|cargo.reader|4.8|화물 엘리베이터와 카드 리더기에 전원이 들어왔다\nobjective|Return to control and reverse the belt\ncheckpoint"
+					"value": "stage|16\nflag|elevator.power|1\nshot|generator|2.3|발전기가 최고 속도로 돈다\nshot|belt.panel|2.5|뒤쪽 제어실에 초록 불이 들어온다\nshot|L2:cardkey|2.5|경비실 창문에도 불이 들어온다\nobjective|제어실로 돌아가 컨베이어 제어판을 확인하자\ncheckpoint"
 				},
 				{
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
@@ -56439,7 +56386,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "stage|17\nflag|belt.up|1\nobjective|Board the ascending belt from the doll warehouse\ncheckpoint"
+					"value": "stage|17\nflag|belt.up|1\nobjective|인형창고의 상자 계단에서 상행 벨트를 타자\ncheckpoint"
 				},
 				{
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
@@ -56643,7 +56590,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "stage|19\nsay|붉은 경고등이 하나 더 켜졌다"
+					"value": "stage|19\nsay|알림음이 울리고 공장의 붉은 경고등이 하나 더 돈다"
 				},
 				{
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
@@ -56738,7 +56685,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "stage|20\nsay|스티치가 뒤따라 벨트에 올라탔다!"
+					"value": "stage|20\nsay|크리처가 벨트 아래에서 튀어나와 벨트를 타고 올라온다!"
 				},
 				{
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
@@ -57195,9 +57142,9 @@
 			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
 			"transform": {
 				"position": [
-					742.5,
+					640.0,
 					700.0,
-					-2490.0
+					-2450.0
 				],
 				"rotation": [
 					0.0,
@@ -59799,6 +59746,20 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "90bf9dcc-439f-40f0-b8c5-8cb423f3e4db"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "light.2.L.0"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "upper.generator.on"
 				}
 			]
 		},
@@ -59838,6 +59799,27 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "a661ec26-012a-47ea-98f9-507c854640ae"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "upper.generator.on"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "intensity",
+					"value": 0.45
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "intensity",
+					"value": 0.45
 				}
 			]
 		},
@@ -59877,6 +59859,13 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "adb5aa8d-ea31-4447-9802-f846c78dbc9c"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "upper.generator.on"
 				}
 			]
 		},
@@ -59916,6 +59905,13 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "5832a122-0b59-4271-a205-86c0cb2d0b69"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "upper.generator.on"
 				}
 			]
 		},
@@ -59955,6 +59951,13 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "6f4c0feb-a6e1-4c43-9963-6e88790d25a0"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "elevator.power"
 				}
 			]
 		},
@@ -61891,6 +61894,13 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "d583acf3-425b-4153-a3ac-54098c8a832c"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "upper.generator.on"
 				}
 			]
 		},
@@ -61930,6 +61940,13 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "7e3e9b67-208e-4406-a1bd-0b8c283afaa7"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "upper.generator.on"
 				}
 			]
 		},
@@ -62258,9 +62275,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							-3000.0,
+							-700.0,
 							0.0,
-							700.0
+							-1800.0
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -62509,9 +62526,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							-1650.0,
+							-1300.0,
 							0.0,
-							250.0
+							-700.0
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -62760,9 +62777,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							-1650.0,
+							-2700.0,
 							0.0,
-							-1100.0
+							700.0
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -63011,9 +63028,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							-700.0,
+							-3550.0,
 							0.0,
-							-1100.0
+							1000.0
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -63262,9 +63279,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							-320.0,
+							-1500.0,
 							0.0,
-							-380.0
+							300.0
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -63513,9 +63530,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							-1650.0,
+							-1000.0,
 							0.0,
-							250.0
+							-1200.0
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -63752,236 +63769,6 @@
 					}
 				}
 			]
-		},
-		{
-			"id": "d13caee4-ebfc-43e5-8b1d-b440563a8ec3",
-			"name": "B1 조명 (넓힌 방)",
-			"prefab": "Game/Content/Prefabs/Kit/Lamp.prefab.json",
-			"transform": {
-				"position": [
-					-2655.0,
-					300.0,
-					-275.0
-				],
-				"rotation": [
-					0.0,
-					-0.7071068,
-					0.0,
-					0.7071068
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
-			}
-		},
-		{
-			"id": "89aacf56-35e4-4d50-a912-31dfec6c69b4",
-			"name": "B1 조명 (넓힌 방)",
-			"prefab": "Game/Content/Prefabs/Kit/Lamp.prefab.json",
-			"transform": {
-				"position": [
-					-3095.86,
-					300.0,
-					186.607
-				],
-				"rotation": [
-					0.0,
-					-0.7071068,
-					0.0,
-					0.7071068
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
-			}
-		},
-		{
-			"id": "4f8a75f6-00c2-4d34-a846-b237f0725d63",
-			"name": "B1 조명 (넓힌 방)",
-			"prefab": "Game/Content/Prefabs/Kit/Lamp.prefab.json",
-			"transform": {
-				"position": [
-					-1817.153,
-					300.0,
-					-2400.0
-				],
-				"rotation": [
-					0.0,
-					-0.7071068,
-					0.0,
-					0.7071068
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
-			}
-		},
-		{
-			"id": "1e71dfa0-11c8-4e58-a184-95167e9c8928",
-			"name": "B1 조명 (넓힌 방)",
-			"prefab": "Game/Content/Prefabs/Kit/Lamp.prefab.json",
-			"transform": {
-				"position": [
-					-2100.0,
-					300.0,
-					-3000.0
-				],
-				"rotation": [
-					0.0,
-					-0.7071068,
-					0.0,
-					0.7071068
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
-			}
-		},
-		{
-			"id": "21126683-9101-4330-b8f9-02c22eefec4b",
-			"name": "B1 조명 (넓힌 방)",
-			"prefab": "Game/Content/Prefabs/Kit/Lamp.prefab.json",
-			"transform": {
-				"position": [
-					-2340.0,
-					300.0,
-					-3000.0
-				],
-				"rotation": [
-					0.0,
-					-0.7071068,
-					0.0,
-					0.7071068
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
-			}
-		},
-		{
-			"id": "bac61cb3-97c7-45e4-9e27-ecf7490b27dd",
-			"name": "B1 조명 (넓힌 방)",
-			"prefab": "Game/Content/Prefabs/Kit/Lamp.prefab.json",
-			"transform": {
-				"position": [
-					-1200.0,
-					300.0,
-					-2051.562
-				],
-				"rotation": [
-					0.0,
-					-0.7071068,
-					0.0,
-					0.7071068
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
-			}
-		},
-		{
-			"id": "86e14faa-d338-4798-8249-85e96a4b70fe",
-			"name": "B1 조명 (넓힌 방)",
-			"prefab": "Game/Content/Prefabs/Kit/Lamp.prefab.json",
-			"transform": {
-				"position": [
-					-150.0,
-					300.0,
-					-1950.0
-				],
-				"rotation": [
-					0.0,
-					-0.7071068,
-					0.0,
-					0.7071068
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
-			}
-		},
-		{
-			"id": "c11a2f7f-d8dc-44ea-ba40-3c47acb85c9a",
-			"name": "B1 조명 (넓힌 방)",
-			"prefab": "Game/Content/Prefabs/Kit/Lamp.prefab.json",
-			"transform": {
-				"position": [
-					-150.0,
-					300.0,
-					-235.938
-				],
-				"rotation": [
-					0.0,
-					-0.7071068,
-					0.0,
-					0.7071068
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
-			}
-		},
-		{
-			"id": "b0ce3fbe-4da2-40dc-8bd0-bc04245e4a47",
-			"name": "B1 조명 (넓힌 방)",
-			"prefab": "Game/Content/Prefabs/Kit/Lamp.prefab.json",
-			"transform": {
-				"position": [
-					-1350.0,
-					300.0,
-					801.562
-				],
-				"rotation": [
-					0.0,
-					-0.7071068,
-					0.0,
-					0.7071068
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
-			}
-		},
-		{
-			"id": "dd032a78-cc13-427b-969d-98aa0aa187ee",
-			"name": "B1 조명 (넓힌 방)",
-			"prefab": "Game/Content/Prefabs/Kit/Lamp.prefab.json",
-			"transform": {
-				"position": [
-					-150.0,
-					300.0,
-					801.562
-				],
-				"rotation": [
-					0.0,
-					-0.7071068,
-					0.0,
-					0.7071068
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
-			}
 		},
 		{
 			"id": "2dfc8559-fb5b-42b9-a4ee-5e9f710274ba",
@@ -64366,10 +64153,4928 @@
 				}
 			],
 			"folder": "Unreal/B1F Belt"
+		},
+		{
+			"id": "5fb63317-d88b-57c4-92f5-a959cb48442e",
+			"name": "상층 동력 발전기",
+			"prefab": "Game/Content/Prefabs/Kit/Generator Puzzle.prefab.json",
+			"transform": {
+				"position": [
+					600.0,
+					700.0,
+					1250.0
+				],
+				"rotation": [
+					0.0,
+					0.7071068,
+					0.0,
+					0.7071068
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "e3c90f22-3b89-4929-8263-48a10b6d4ad3",
+					"targetName": "Generator Puzzle · 기능",
+					"component": "GeneratorPuzzleComponent",
+					"field": "designID",
+					"value": "upper.generator"
+				},
+				{
+					"target": "e3c90f22-3b89-4929-8263-48a10b6d4ad3",
+					"targetName": "Generator Puzzle · 기능",
+					"component": "GeneratorPuzzleComponent",
+					"field": "identityOwner",
+					"value": "7a295ffe-8fd6-7576-0218-f6e6e2523dca"
+				},
+				{
+					"target": "e3c90f22-3b89-4929-8263-48a10b6d4ad3",
+					"targetName": "Generator Puzzle · 기능",
+					"component": "GeneratorPuzzleComponent",
+					"field": "triggerActions",
+					"value": ""
+				},
+				{
+					"target": "e3c90f22-3b89-4929-8263-48a10b6d4ad3",
+					"targetName": "Generator Puzzle · 기능",
+					"component": "GeneratorPuzzleComponent",
+					"field": "activationCondition",
+					"value": "upper.power"
+				},
+				{
+					"target": "e3c90f22-3b89-4929-8263-48a10b6d4ad3",
+					"targetName": "Generator Puzzle · 기능",
+					"component": "GeneratorPuzzleComponent",
+					"field": "completionFlag",
+					"value": "upper.generator.on"
+				},
+				{
+					"target": "e3c90f22-3b89-4929-8263-48a10b6d4ad3",
+					"targetName": "Generator Puzzle · 기능",
+					"component": "GeneratorPuzzleComponent",
+					"field": "successSignal",
+					"value": "upper.generator.done"
+				},
+				{
+					"target": "e3c90f22-3b89-4929-8263-48a10b6d4ad3",
+					"targetName": "Generator Puzzle · 기능",
+					"component": "GeneratorPuzzleComponent",
+					"field": "monitoredShutter",
+					"value": ""
+				}
+			],
+			"folder": "B1 LV02 V04/Upper"
+		},
+		{
+			"id": "e3f9774d-b9bf-5aeb-ba85-7839339bcb24",
+			"name": "상층 발전기 상태등 빨강 / state sign",
+			"folder": "B1 LV02 V04/Upper",
+			"prefab": "Game/Content/Prefabs/Level_B1F/State Sign.prefab.json",
+			"transform": {
+				"position": [
+					600.0,
+					875.0,
+					1160.0
+				],
+				"rotation": [
+					0.0,
+					0.7071068,
+					0.0,
+					0.7071068
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "d06e9661-7b65-4105-ad5a-4320151f85b9",
+					"targetName": "State Sign · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "presentation.b1.upper.generator.off"
+				},
+				{
+					"target": "d06e9661-7b65-4105-ad5a-4320151f85b9",
+					"targetName": "State Sign · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "38dea32e-0cff-45ff-7d15-09005fff0f1c"
+				},
+				{
+					"target": "68099763-f1f3-4d82-862d-aa2dabbdec00",
+					"targetName": "Art B1 readable prototype (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/generator.off.gltf|#0"
+					}
+				},
+				{
+					"target": "d06e9661-7b65-4105-ad5a-4320151f85b9",
+					"targetName": "State Sign · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "!upper.power"
+				}
+			]
+		},
+		{
+			"id": "30ab5b18-3683-59a6-b44d-6c923d300bb8",
+			"name": "상층 발전기 상태등 파랑 / state sign",
+			"folder": "B1 LV02 V04/Upper",
+			"prefab": "Game/Content/Prefabs/Level_B1F/State Sign.prefab.json",
+			"transform": {
+				"position": [
+					600.0,
+					875.0,
+					1160.0
+				],
+				"rotation": [
+					0.0,
+					0.7071068,
+					0.0,
+					0.7071068
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "d06e9661-7b65-4105-ad5a-4320151f85b9",
+					"targetName": "State Sign · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "presentation.b1.upper.generator.ready"
+				},
+				{
+					"target": "d06e9661-7b65-4105-ad5a-4320151f85b9",
+					"targetName": "State Sign · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "580f7a62-461b-605f-3fe0-0d9711f5dafd"
+				},
+				{
+					"target": "d06e9661-7b65-4105-ad5a-4320151f85b9",
+					"targetName": "State Sign · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "upper.power"
+				},
+				{
+					"target": "68099763-f1f3-4d82-862d-aa2dabbdec00",
+					"targetName": "Art B1 readable prototype (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/generator.on.gltf|#0"
+					}
+				}
+			]
+		},
+		{
+			"id": "fd647b42-e55f-5133-bb0a-2ff369823489",
+			"name": "상층 발전기 이머전시 경고등",
+			"folder": "B1 LV02 V04/Upper",
+			"prefab": "Game/Content/Prefabs/Level_B1F/Status Light.prefab.json",
+			"transform": {
+				"position": [
+					600.0,
+					930.0,
+					1250.0
+				],
+				"rotation": [
+					0.0,
+					0.7071068,
+					0.0,
+					0.7071068
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
+					"targetName": "Status Light",
+					"component": "PrototypePlacementComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.06,
+						0.02
+					]
+				},
+				{
+					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
+					"targetName": "Status Light",
+					"component": "PrototypePlacementComponent",
+					"field": "halfExtents",
+					"value": [
+						1.0,
+						1.0,
+						1.0
+					]
+				},
+				{
+					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
+					"targetName": "Status Light",
+					"component": "PrototypePlacementComponent",
+					"field": "intensity",
+					"value": 0.8
+				},
+				{
+					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
+					"targetName": "Status Light",
+					"component": "PrototypePlacementComponent",
+					"field": "range",
+					"value": 240.0
+				},
+				{
+					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
+					"targetName": "Status Light",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "presentation.b1.upper.generator.alarm"
+				},
+				{
+					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
+					"targetName": "Status Light",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "fd647b42-e55f-5133-bb0a-2ff369823489"
+				},
+				{
+					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
+					"targetName": "Status Light",
+					"component": "PrototypePlacementComponent",
+					"field": "role",
+					"value": "generatorAlarm"
+				},
+				{
+					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
+					"targetName": "Status Light",
+					"component": "PointLightComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.06,
+						0.02
+					]
+				},
+				{
+					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
+					"targetName": "Status Light",
+					"component": "PointLightComponent",
+					"field": "intensity",
+					"value": 0.8
+				},
+				{
+					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
+					"targetName": "Status Light",
+					"component": "PointLightComponent",
+					"field": "rangeCm",
+					"value": 240.0
+				}
+			]
+		},
+		{
+			"id": "c946a0f5-65fe-55ed-a400-0fdf6a1f8a8c",
+			"name": "상층 복도 동쪽 조명 (처음부터 켜짐)",
+			"prefab": "Game/Content/Prefabs/Level_B1F/Room Light.prefab.json",
+			"transform": {
+				"position": [
+					600.0,
+					1000.0,
+					1080.0
+				],
+				"rotation": [
+					0.0,
+					-0.7071068,
+					0.0,
+					0.7071068
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "c946a0f5-65fe-55ed-a400-0fdf6a1f8a8c"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "light.2.U.east"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "chapter:2"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.86,
+						0.66
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "intensity",
+					"value": 1.4
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "range",
+					"value": 900.0
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.86,
+						0.66
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "intensity",
+					"value": 1.4
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "rangeCm",
+					"value": 900.0
+				}
+			],
+			"folder": "B1 LV02 V04/Upper"
+		},
+		{
+			"id": "797d3e09-164a-5880-965c-3493fa8a1d09",
+			"name": "상층 연결부 (끊어진 전선 사이)",
+			"prefab": "Game/Content/Prefabs/Level_B1F/Connector Slot.prefab.json",
+			"transform": {
+				"position": [
+					845.0,
+					785.0,
+					940.0
+				],
+				"rotation": [
+					0.0,
+					0.7071068,
+					0.0,
+					0.7071068
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "5c3c02c2-2771-4020-b816-be391359092b",
+					"targetName": "Connector Slot · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "103d73d4-7f7c-03c9-1e2d-86cef1d1b02d"
+				},
+				{
+					"target": "5c3c02c2-2771-4020-b816-be391359092b",
+					"targetName": "Connector Slot · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "upper.slot"
+				},
+				{
+					"target": "5c3c02c2-2771-4020-b816-be391359092b",
+					"targetName": "Connector Slot · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "keyID",
+					"value": 103
+				},
+				{
+					"target": "5c3c02c2-2771-4020-b816-be391359092b",
+					"targetName": "Connector Slot · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "completionFlag",
+					"value": "upper.power"
+				},
+				{
+					"target": "5c3c02c2-2771-4020-b816-be391359092b",
+					"targetName": "Connector Slot · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "successSignal",
+					"value": "upper.power.done"
+				}
+			],
+			"folder": "B1 LV02 V04/Upper"
+		},
+		{
+			"id": "f2c8483b-b336-51a4-b8d5-9a7129b06494",
+			"name": "끼운 배터리 커넥터 / state sign",
+			"folder": "B1 LV02 V04/Upper",
+			"prefab": "Game/Content/Prefabs/Level_B1F/State Sign.prefab.json",
+			"transform": {
+				"position": [
+					845.0,
+					785.0,
+					940.0
+				],
+				"rotation": [
+					0.0,
+					0.7071068,
+					0.0,
+					0.7071068
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "d06e9661-7b65-4105-ad5a-4320151f85b9",
+					"targetName": "State Sign · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "presentation.b1.upper.battery.bridge"
+				},
+				{
+					"target": "d06e9661-7b65-4105-ad5a-4320151f85b9",
+					"targetName": "State Sign · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "d9e0a555-fabb-c0d4-751f-d358928f24d2"
+				},
+				{
+					"target": "d06e9661-7b65-4105-ad5a-4320151f85b9",
+					"targetName": "State Sign · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "upper.power"
+				},
+				{
+					"target": "68099763-f1f3-4d82-862d-aa2dabbdec00",
+					"targetName": "Art B1 readable prototype (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/connector.bridge.gltf|#0"
+					}
+				}
+			]
+		},
+		{
+			"id": "bd37a977-9126-51d0-8287-cf12041dfbe9",
+			"name": "연결부 옆 책상",
+			"prefab": "Game/Content/Prefabs/Kit/Block.prefab.json",
+			"transform": {
+				"position": [
+					790.0,
+					700.0,
+					1080.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "identityOwner",
+					"value": "153ceed3-6877-a2b6-201f-c5d6c58d1bb3"
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [
+						0.0,
+						40.0,
+						0.0
+					]
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "halfExtents",
+					"value": [
+						55.0,
+						40.0,
+						45.0
+					]
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "collision",
+					"value": true
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "soundPassThrough",
+					"value": false
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "designID",
+					"value": "B1U:upper.desk"
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [
+						1.1,
+						0.8,
+						0.9
+					]
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+					}
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/Desk.material.json"
+						}
+					]
+				}
+			],
+			"folder": "B1 LV02 V04/Upper"
+		},
+		{
+			"id": "de847171-aeef-542c-81ca-24e1db310bdd",
+			"name": "배터리 커넥터",
+			"prefab": "Game/Content/Prefabs/Kit/Pickup.prefab.json",
+			"transform": {
+				"position": [
+					775.0,
+					780.0,
+					1065.0
+				],
+				"rotation": [
+					0.0,
+					0.1736482,
+					0.0,
+					0.9848078
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "330a9595-858a-46ed-9b1e-05a9fe208280",
+					"targetName": "Pickup · 기능",
+					"component": "PickupContentComponent",
+					"field": "identityOwner",
+					"value": "c25d2323-50bb-7ac0-d3a3-b96723e2e962"
+				},
+				{
+					"target": "330a9595-858a-46ed-9b1e-05a9fe208280",
+					"targetName": "Pickup · 기능",
+					"component": "PickupContentComponent",
+					"field": "designID",
+					"value": "upper.battery"
+				},
+				{
+					"target": "330a9595-858a-46ed-9b1e-05a9fe208280",
+					"targetName": "Pickup · 기능",
+					"component": "PickupContentComponent",
+					"field": "role",
+					"value": "battery"
+				},
+				{
+					"target": "330a9595-858a-46ed-9b1e-05a9fe208280",
+					"targetName": "Pickup · 기능",
+					"component": "PickupContentComponent",
+					"field": "keyID",
+					"value": 103
+				},
+				{
+					"target": "a34d5c38-6b2d-422f-825f-279de2a36784",
+					"targetName": "Art B1 readable prototype (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [
+						1.6,
+						1.6,
+						1.6
+					]
+				},
+				{
+					"target": "a34d5c38-6b2d-422f-825f-279de2a36784",
+					"targetName": "Art B1 readable prototype (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/Battery.material.json"
+						}
+					]
+				}
+			],
+			"folder": "B1 LV02 V04/Upper"
+		},
+		{
+			"id": "496745c8-28d1-5466-8a47-7e0b9165a053",
+			"name": "LV2 카드키 (노랑)",
+			"prefab": "Game/Content/Prefabs/Level_B1F/Master Card Key.prefab.json",
+			"transform": {
+				"position": [
+					815.0,
+					780.0,
+					1105.0
+				],
+				"rotation": [
+					0.0,
+					0.1305262,
+					0.0,
+					0.9914449
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "9aae6e4a-7776-40e7-896b-a07317e2f180",
+					"targetName": "Master Card Key · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "91e5862d-0fcf-bff2-bff4-93c98a721b8c"
+				},
+				{
+					"target": "9aae6e4a-7776-40e7-896b-a07317e2f180",
+					"targetName": "Master Card Key · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "card.lv2"
+				},
+				{
+					"target": "9aae6e4a-7776-40e7-896b-a07317e2f180",
+					"targetName": "Master Card Key · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "role",
+					"value": "card1"
+				},
+				{
+					"target": "32c48fea-7e0f-4dc8-a91c-1b11cfeb3b36",
+					"targetName": "Art B1 readable prototype (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [
+						3.0,
+						3.0,
+						3.0
+					]
+				},
+				{
+					"target": "32c48fea-7e0f-4dc8-a91c-1b11cfeb3b36",
+					"targetName": "Art B1 readable prototype (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/CardLV2.material.json"
+						}
+					]
+				}
+			],
+			"folder": "B1 LV02 V04/Upper"
+		},
+		{
+			"id": "0ef24f6f-68bd-57fb-8534-72f13f2021f2",
+			"name": "컨베이어 출입문 벽 (왼쪽)",
+			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
+			"transform": {
+				"position": [
+					400.0,
+					700.0,
+					-2690.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [
+						0.0,
+						200.0,
+						0.0
+					]
+				},
+				{
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
+					"field": "halfExtents",
+					"value": [
+						100.0,
+						200.0,
+						10.0
+					]
+				},
+				{
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
+					"field": "collision",
+					"value": true
+				},
+				{
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
+					"field": "soundPassThrough",
+					"value": false
+				},
+				{
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
+					"field": "designID",
+					"value": "B1U:conveyor.wall.L"
+				},
+				{
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
+					"field": "identityOwner",
+					"value": "31acd93a-a076-ab56-9f3f-2bee55133ee9"
+				},
+				{
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [
+						2.0,
+						4.0,
+						0.2
+					]
+				},
+				{
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+					}
+				},
+				{
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
+				}
+			],
+			"folder": "B1 LV02 V04/Upper"
+		},
+		{
+			"id": "e0031f44-ae3c-5ac6-8b9a-00f49ad8df7b",
+			"name": "컨베이어 출입문 벽 (오른쪽)",
+			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
+			"transform": {
+				"position": [
+					800.0,
+					700.0,
+					-2690.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [
+						0.0,
+						200.0,
+						0.0
+					]
+				},
+				{
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
+					"field": "halfExtents",
+					"value": [
+						100.0,
+						200.0,
+						10.0
+					]
+				},
+				{
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
+					"field": "collision",
+					"value": true
+				},
+				{
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
+					"field": "soundPassThrough",
+					"value": false
+				},
+				{
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
+					"field": "designID",
+					"value": "B1U:conveyor.wall.R"
+				},
+				{
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
+					"field": "identityOwner",
+					"value": "63168942-fd0c-20b8-ece7-582603c4227d"
+				},
+				{
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [
+						2.0,
+						4.0,
+						0.2
+					]
+				},
+				{
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+					}
+				},
+				{
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
+				}
+			],
+			"folder": "B1 LV02 V04/Upper"
+		},
+		{
+			"id": "bb446722-9b59-5b56-ad2a-742c6e5b6777",
+			"name": "컨베이어 출입문 벽 (문 위)",
+			"prefab": "Game/Content/Prefabs/Kit/Wall.prefab.json",
+			"transform": {
+				"position": [
+					600.0,
+					940.0,
+					-2690.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [
+						0.0,
+						80.0,
+						0.0
+					]
+				},
+				{
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
+					"field": "halfExtents",
+					"value": [
+						100.0,
+						80.0,
+						10.0
+					]
+				},
+				{
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
+					"field": "collision",
+					"value": true
+				},
+				{
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
+					"field": "soundPassThrough",
+					"value": false
+				},
+				{
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
+					"field": "designID",
+					"value": "B1U:conveyor.wall.top"
+				},
+				{
+					"target": "0c80d5ba-d6d1-4e4f-93af-1df80a40e8f0",
+					"targetName": "Wall · 기능",
+					"component": "CollisionContentComponent",
+					"field": "identityOwner",
+					"value": "47d5ff85-52e6-ce99-c9d5-ea560dc469b3"
+				},
+				{
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [
+						2.0,
+						1.6,
+						0.2
+					]
+				},
+				{
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+					}
+				},
+				{
+					"target": "a5a62467-7691-4a96-ab13-095e6485275d",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/GrayboxWall.material.json"
+						}
+					]
+				}
+			],
+			"folder": "B1 LV02 V04/Upper"
+		},
+		{
+			"id": "7ab2d19a-9eb3-5262-911b-0e901fa554e8",
+			"name": "컨베이어 출입문",
+			"prefab": "Game/Content/Prefabs/Kit/Door.prefab.json",
+			"transform": {
+				"position": [
+					600.0,
+					700.0,
+					-2690.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "openOffset",
+					"value": [
+						0.0,
+						300.0,
+						0.0
+					]
+				},
+				{
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "openYaw",
+					"value": 0.0
+				},
+				{
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "requiredKeyID",
+					"value": 0
+				},
+				{
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "initiallyLocked",
+					"value": true
+				},
+				{
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "halfExtents",
+					"value": [
+						100.0,
+						120.0,
+						10.0
+					]
+				},
+				{
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "designID",
+					"value": "conveyor.door"
+				},
+				{
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "identityOwner",
+					"value": "2706e854-73af-8f13-9f45-5ea7c8e0069a"
+				},
+				{
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "triggerCondition",
+					"value": "잠김"
+				},
+				{
+					"target": "7107e57a-a622-4ebb-80ac-b3b2825eb8c1",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					]
+				},
+				{
+					"target": "7107e57a-a622-4ebb-80ac-b3b2825eb8c1",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [
+						2.0,
+						2.4,
+						0.2
+					]
+				},
+				{
+					"target": "7107e57a-a622-4ebb-80ac-b3b2825eb8c1",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+					}
+				},
+				{
+					"target": "7107e57a-a622-4ebb-80ac-b3b2825eb8c1",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/ConveyorDoor.material.json"
+						}
+					]
+				},
+				{
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "unlockCondition",
+					"value": "upper.generator.on,card1"
+				},
+				{
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "monsterCannotOpen",
+					"value": true
+				},
+				{
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [
+						0.0,
+						120.0,
+						0.0
+					]
+				}
+			],
+			"folder": "B1 LV02 V04/Upper"
+		},
+		{
+			"id": "68383a63-c95b-53bb-b3ab-e695414f553a",
+			"name": "컨베이어 출입문 리더기 (빨강)",
+			"prefab": "Game/Content/Prefabs/Kit/Block.prefab.json",
+			"transform": {
+				"position": [
+					735.0,
+					820.0,
+					-2677.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "identityOwner",
+					"value": "55ac2f3b-9293-64d2-ea24-7aef3963fb40"
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [
+						0.0,
+						10.0,
+						0.0
+					]
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "halfExtents",
+					"value": [
+						7.0,
+						10.0,
+						2.0
+					]
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "collision",
+					"value": false
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "soundPassThrough",
+					"value": true
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "designID",
+					"value": "presentation.b1.conveyor.reader.red"
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [
+						0.14,
+						0.2,
+						0.04
+					]
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+					}
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/ReaderRed.material.json"
+						}
+					]
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "role",
+					"value": "stateVisual"
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "triggerCondition",
+					"value": "!unlocked:conveyor.door"
+				}
+			],
+			"folder": "B1 LV02 V04/Upper"
+		},
+		{
+			"id": "fc09bb34-42e5-5566-8322-8744444bbe30",
+			"name": "컨베이어 출입문 리더기 (초록)",
+			"prefab": "Game/Content/Prefabs/Kit/Block.prefab.json",
+			"transform": {
+				"position": [
+					735.0,
+					820.0,
+					-2677.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "identityOwner",
+					"value": "6971e82b-0fc9-53d5-aea6-c21924f3675a"
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [
+						0.0,
+						10.0,
+						0.0
+					]
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "halfExtents",
+					"value": [
+						7.0,
+						10.0,
+						2.0
+					]
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "collision",
+					"value": false
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "soundPassThrough",
+					"value": true
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "designID",
+					"value": "presentation.b1.conveyor.reader.green"
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [
+						0.14,
+						0.2,
+						0.04
+					]
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+					}
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/ReaderGreen.material.json"
+						}
+					]
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "role",
+					"value": "stateVisual"
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "triggerCondition",
+					"value": "unlocked:conveyor.door"
+				}
+			],
+			"folder": "B1 LV02 V04/Upper"
+		},
+		{
+			"id": "dc556a4b-bb8d-5fe2-85cf-f199a1c27692",
+			"name": "전선 (상층) Red · 벽",
+			"prefab": "Game/Content/Prefabs/Kit/Block.prefab.json",
+			"transform": {
+				"position": [
+					885.0,
+					780.0,
+					1100.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "identityOwner",
+					"value": "1fb2ad20-7434-d666-07dc-1cabd1c2d5dc"
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [
+						0.0,
+						2.5,
+						0.0
+					]
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "halfExtents",
+					"value": [
+						2.5,
+						2.5,
+						155.0
+					]
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "collision",
+					"value": false
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "soundPassThrough",
+					"value": true
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "designID",
+					"value": "B1U:upper.wire.Red.wall"
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [
+						0.05,
+						0.05,
+						3.1
+					]
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+					}
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+						}
+					]
+				}
+			],
+			"folder": "B1 LV02 V04/Upper"
+		},
+		{
+			"id": "c758ee19-dd30-57a6-825d-a2ca80c6a5d3",
+			"name": "전선 (상층) Red · 벽→천장",
+			"prefab": "Game/Content/Prefabs/Kit/Block.prefab.json",
+			"transform": {
+				"position": [
+					885.0,
+					780.0,
+					945.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "identityOwner",
+					"value": "4dcec1ed-033c-0c46-80dd-1d23c49aa436"
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [
+						0.0,
+						160.0,
+						0.0
+					]
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "halfExtents",
+					"value": [
+						2.5,
+						160.0,
+						2.5
+					]
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "collision",
+					"value": false
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "soundPassThrough",
+					"value": true
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "designID",
+					"value": "B1U:upper.wire.Red.rise"
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [
+						0.05,
+						3.2,
+						0.05
+					]
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+					}
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+						}
+					]
+				}
+			],
+			"folder": "B1 LV02 V04/Upper"
+		},
+		{
+			"id": "b8c40089-7113-51c0-be9c-613e02ce18b6",
+			"name": "전선 (상층) Red · 천장",
+			"prefab": "Game/Content/Prefabs/Kit/Block.prefab.json",
+			"transform": {
+				"position": [
+					885.0,
+					1095.0,
+					-872.5
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "identityOwner",
+					"value": "36ed7bab-1d94-7ba3-fb9f-0bbc0b90eae4"
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [
+						0.0,
+						2.5,
+						0.0
+					]
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "halfExtents",
+					"value": [
+						2.5,
+						2.5,
+						1817.5
+					]
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "collision",
+					"value": false
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "soundPassThrough",
+					"value": true
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "designID",
+					"value": "B1U:upper.wire.Red.ceiling"
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [
+						0.05,
+						0.05,
+						36.35
+					]
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+					}
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+						}
+					]
+				}
+			],
+			"folder": "B1 LV02 V04/Upper"
+		},
+		{
+			"id": "5db76655-c041-59e0-8b99-8aeb71607480",
+			"name": "전선 (상층) Blue · 벽",
+			"prefab": "Game/Content/Prefabs/Kit/Block.prefab.json",
+			"transform": {
+				"position": [
+					878.0,
+					780.0,
+					1100.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "identityOwner",
+					"value": "94f87b89-c512-3a91-aa2d-3aeb2f67ca27"
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [
+						0.0,
+						2.5,
+						0.0
+					]
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "halfExtents",
+					"value": [
+						2.5,
+						2.5,
+						155.0
+					]
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "collision",
+					"value": false
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "soundPassThrough",
+					"value": true
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "designID",
+					"value": "B1U:upper.wire.Blue.wall"
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [
+						0.05,
+						0.05,
+						3.1
+					]
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+					}
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireBlue.material.json"
+						}
+					]
+				}
+			],
+			"folder": "B1 LV02 V04/Upper"
+		},
+		{
+			"id": "945e4cba-eaa2-58b6-a5f8-47be4fdb6514",
+			"name": "전선 (상층) Blue · 벽→천장",
+			"prefab": "Game/Content/Prefabs/Kit/Block.prefab.json",
+			"transform": {
+				"position": [
+					878.0,
+					780.0,
+					945.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "identityOwner",
+					"value": "e0ccf045-6e65-d500-8010-c68b21101b24"
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [
+						0.0,
+						160.0,
+						0.0
+					]
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "halfExtents",
+					"value": [
+						2.5,
+						160.0,
+						2.5
+					]
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "collision",
+					"value": false
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "soundPassThrough",
+					"value": true
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "designID",
+					"value": "B1U:upper.wire.Blue.rise"
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [
+						0.05,
+						3.2,
+						0.05
+					]
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+					}
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireBlue.material.json"
+						}
+					]
+				}
+			],
+			"folder": "B1 LV02 V04/Upper"
+		},
+		{
+			"id": "902bc0fe-4bdd-552a-9a54-eca878774724",
+			"name": "전선 (상층) Blue · 천장",
+			"prefab": "Game/Content/Prefabs/Kit/Block.prefab.json",
+			"transform": {
+				"position": [
+					878.0,
+					1095.0,
+					-872.5
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "identityOwner",
+					"value": "c5d0b22e-283c-db51-7de0-9270d3f09ba7"
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [
+						0.0,
+						2.5,
+						0.0
+					]
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "halfExtents",
+					"value": [
+						2.5,
+						2.5,
+						1817.5
+					]
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "collision",
+					"value": false
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "soundPassThrough",
+					"value": true
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "designID",
+					"value": "B1U:upper.wire.Blue.ceiling"
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [
+						0.05,
+						0.05,
+						36.35
+					]
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+					}
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireBlue.material.json"
+						}
+					]
+				}
+			],
+			"folder": "B1 LV02 V04/Upper"
+		},
+		{
+			"id": "77d0139a-703e-5340-90f6-255d506d18cc",
+			"name": "통창 암막 (상층 발전기 전까지)",
+			"prefab": "Game/Content/Prefabs/Kit/Block.prefab.json",
+			"transform": {
+				"position": [
+					195.0,
+					700.0,
+					-620.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "identityOwner",
+					"value": "fc0f1a1c-70da-d733-ef71-863b72f6b944"
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [
+						0.0,
+						350.0,
+						0.0
+					]
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "halfExtents",
+					"value": [
+						3.0,
+						350.0,
+						2085.0
+					]
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "collision",
+					"value": false
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "soundPassThrough",
+					"value": true
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "designID",
+					"value": "presentation.b1.upper.curtain"
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [
+						0.06,
+						7.0,
+						41.7
+					]
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+					}
+				},
+				{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [
+						{
+							"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/Blackout.material.json"
+						}
+					]
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "role",
+					"value": "stateVisual"
+				},
+				{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "triggerCondition",
+					"value": "!upper.generator.on"
+				}
+			],
+			"folder": "B1 LV02 V04/Upper"
+		},
+		{
+			"id": "3b2ef123-59b4-5e5b-a5f6-d031d6a5655f",
+			"name": "제어실 초록 조명 (지하홀 발전기 후)",
+			"prefab": "Game/Content/Prefabs/Level_B1F/Room Light.prefab.json",
+			"transform": {
+				"position": [
+					-3300.0,
+					300.0,
+					-1150.0
+				],
+				"rotation": [
+					0.0,
+					-0.7071068,
+					0.0,
+					0.7071068
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "3b2ef123-59b4-5e5b-a5f6-d031d6a5655f"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "light.2.L.1.green"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "elevator.power"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "color",
+					"value": [
+						0.25,
+						1.0,
+						0.4
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "intensity",
+					"value": 1.3
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "range",
+					"value": 900.0
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "color",
+					"value": [
+						0.25,
+						1.0,
+						0.4
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "intensity",
+					"value": 1.3
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "rangeCm",
+					"value": 900.0
+				}
+			],
+			"folder": "B1 LV02 V04/Lower"
+		},
+		{
+			"id": "e84ab3d8-2b95-5a4a-ad1b-6869e0fd0bbf",
+			"name": "B1 조명 (넓힌 방)",
+			"prefab": "Game/Content/Prefabs/Level_B1F/Room Light.prefab.json",
+			"transform": {
+				"position": [
+					-2655.0,
+					300.0,
+					-275.0
+				],
+				"rotation": [
+					0.0,
+					-0.7071068,
+					0.0,
+					0.7071068
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "e84ab3d8-2b95-5a4a-ad1b-6869e0fd0bbf"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "light.2.L.lamp0"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "upper.generator.on"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.88,
+						0.7
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "intensity",
+					"value": 0.85
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "range",
+					"value": 700.0
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.88,
+						0.7
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "intensity",
+					"value": 0.85
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "rangeCm",
+					"value": 700.0
+				}
+			],
+			"folder": "B1 LV02 V04/Lower"
+		},
+		{
+			"id": "38542abc-e9b8-56ae-8840-ef6722e3cefe",
+			"name": "B1 조명 (넓힌 방)",
+			"prefab": "Game/Content/Prefabs/Level_B1F/Room Light.prefab.json",
+			"transform": {
+				"position": [
+					-3095.86,
+					300.0,
+					186.607
+				],
+				"rotation": [
+					0.0,
+					-0.7071068,
+					0.0,
+					0.7071068
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "38542abc-e9b8-56ae-8840-ef6722e3cefe"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "light.2.L.lamp1"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "upper.generator.on"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.88,
+						0.7
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "intensity",
+					"value": 0.85
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "range",
+					"value": 700.0
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.88,
+						0.7
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "intensity",
+					"value": 0.85
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "rangeCm",
+					"value": 700.0
+				}
+			],
+			"folder": "B1 LV02 V04/Lower"
+		},
+		{
+			"id": "0aa92279-31ff-56a5-b617-4b9a80bab366",
+			"name": "B1 조명 (넓힌 방)",
+			"prefab": "Game/Content/Prefabs/Level_B1F/Room Light.prefab.json",
+			"transform": {
+				"position": [
+					-1817.153,
+					300.0,
+					-2400.0
+				],
+				"rotation": [
+					0.0,
+					-0.7071068,
+					0.0,
+					0.7071068
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "0aa92279-31ff-56a5-b617-4b9a80bab366"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "light.2.L.lamp2"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "upper.generator.on"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.88,
+						0.7
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "intensity",
+					"value": 0.85
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "range",
+					"value": 700.0
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.88,
+						0.7
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "intensity",
+					"value": 0.85
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "rangeCm",
+					"value": 700.0
+				}
+			],
+			"folder": "B1 LV02 V04/Lower"
+		},
+		{
+			"id": "e36a01df-77d2-51d1-bc56-d90e30368be7",
+			"name": "B1 조명 (넓힌 방)",
+			"prefab": "Game/Content/Prefabs/Level_B1F/Room Light.prefab.json",
+			"transform": {
+				"position": [
+					-2100.0,
+					300.0,
+					-3000.0
+				],
+				"rotation": [
+					0.0,
+					-0.7071068,
+					0.0,
+					0.7071068
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "e36a01df-77d2-51d1-bc56-d90e30368be7"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "light.2.L.lamp3"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "upper.generator.on"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.88,
+						0.7
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "intensity",
+					"value": 0.85
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "range",
+					"value": 700.0
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.88,
+						0.7
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "intensity",
+					"value": 0.85
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "rangeCm",
+					"value": 700.0
+				}
+			],
+			"folder": "B1 LV02 V04/Lower"
+		},
+		{
+			"id": "0aabe65b-f469-5e08-8a06-c0917eb13381",
+			"name": "B1 조명 (넓힌 방)",
+			"prefab": "Game/Content/Prefabs/Level_B1F/Room Light.prefab.json",
+			"transform": {
+				"position": [
+					-2340.0,
+					300.0,
+					-3000.0
+				],
+				"rotation": [
+					0.0,
+					-0.7071068,
+					0.0,
+					0.7071068
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "0aabe65b-f469-5e08-8a06-c0917eb13381"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "light.2.L.lamp4"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "upper.generator.on"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.88,
+						0.7
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "intensity",
+					"value": 0.85
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "range",
+					"value": 700.0
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.88,
+						0.7
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "intensity",
+					"value": 0.85
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "rangeCm",
+					"value": 700.0
+				}
+			],
+			"folder": "B1 LV02 V04/Lower"
+		},
+		{
+			"id": "db5102a6-a394-5274-9ea9-24e627458271",
+			"name": "B1 조명 (넓힌 방)",
+			"prefab": "Game/Content/Prefabs/Level_B1F/Room Light.prefab.json",
+			"transform": {
+				"position": [
+					-1200.0,
+					300.0,
+					-2051.562
+				],
+				"rotation": [
+					0.0,
+					-0.7071068,
+					0.0,
+					0.7071068
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "db5102a6-a394-5274-9ea9-24e627458271"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "light.2.L.lamp5"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "upper.generator.on"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.88,
+						0.7
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "intensity",
+					"value": 0.85
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "range",
+					"value": 700.0
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.88,
+						0.7
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "intensity",
+					"value": 0.85
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "rangeCm",
+					"value": 700.0
+				}
+			],
+			"folder": "B1 LV02 V04/Lower"
+		},
+		{
+			"id": "91cc8376-a0d2-5dba-8114-66f91acdbb89",
+			"name": "B1 조명 (넓힌 방)",
+			"prefab": "Game/Content/Prefabs/Level_B1F/Room Light.prefab.json",
+			"transform": {
+				"position": [
+					-150.0,
+					300.0,
+					-1950.0
+				],
+				"rotation": [
+					0.0,
+					-0.7071068,
+					0.0,
+					0.7071068
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "91cc8376-a0d2-5dba-8114-66f91acdbb89"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "light.2.L.lamp6"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "elevator.power"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.88,
+						0.7
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "intensity",
+					"value": 0.85
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "range",
+					"value": 700.0
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.88,
+						0.7
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "intensity",
+					"value": 0.85
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "rangeCm",
+					"value": 700.0
+				}
+			],
+			"folder": "B1 LV02 V04/Lower"
+		},
+		{
+			"id": "fd86869a-6d20-519c-af59-a19d6b044a83",
+			"name": "B1 조명 (넓힌 방)",
+			"prefab": "Game/Content/Prefabs/Level_B1F/Room Light.prefab.json",
+			"transform": {
+				"position": [
+					-150.0,
+					300.0,
+					-235.938
+				],
+				"rotation": [
+					0.0,
+					-0.7071068,
+					0.0,
+					0.7071068
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "fd86869a-6d20-519c-af59-a19d6b044a83"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "light.2.L.lamp7"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "upper.generator.on"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.88,
+						0.7
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "intensity",
+					"value": 0.85
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "range",
+					"value": 700.0
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.88,
+						0.7
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "intensity",
+					"value": 0.85
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "rangeCm",
+					"value": 700.0
+				}
+			],
+			"folder": "B1 LV02 V04/Lower"
+		},
+		{
+			"id": "be6436d6-eb04-5562-a732-688891920c98",
+			"name": "B1 조명 (넓힌 방)",
+			"prefab": "Game/Content/Prefabs/Level_B1F/Room Light.prefab.json",
+			"transform": {
+				"position": [
+					-1350.0,
+					300.0,
+					801.562
+				],
+				"rotation": [
+					0.0,
+					-0.7071068,
+					0.0,
+					0.7071068
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "be6436d6-eb04-5562-a732-688891920c98"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "light.2.L.lamp8"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "upper.generator.on"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.88,
+						0.7
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "intensity",
+					"value": 0.85
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "range",
+					"value": 700.0
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.88,
+						0.7
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "intensity",
+					"value": 0.85
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "rangeCm",
+					"value": 700.0
+				}
+			],
+			"folder": "B1 LV02 V04/Lower"
+		},
+		{
+			"id": "3a4c4fff-f895-59d2-bc5b-24c357c48416",
+			"name": "B1 조명 (넓힌 방)",
+			"prefab": "Game/Content/Prefabs/Level_B1F/Room Light.prefab.json",
+			"transform": {
+				"position": [
+					-150.0,
+					300.0,
+					801.562
+				],
+				"rotation": [
+					0.0,
+					-0.7071068,
+					0.0,
+					0.7071068
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "3a4c4fff-f895-59d2-bc5b-24c357c48416"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "light.2.L.lamp9"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "upper.generator.on"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.88,
+						0.7
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "intensity",
+					"value": 0.85
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "range",
+					"value": 700.0
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.88,
+						0.7
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "intensity",
+					"value": 0.85
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "rangeCm",
+					"value": 700.0
+				}
+			],
+			"folder": "B1 LV02 V04/Lower"
+		},
+		{
+			"id": "158bbde8-d64f-5379-8fb5-0830b8ff3673",
+			"name": "doll.door.front",
+			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
+			"transform": {
+				"position": [
+					-2010.0,
+					0.0,
+					-2408.0
+				],
+				"rotation": [
+					0.0,
+					-0.7071068,
+					0.0,
+					0.7071068
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "color",
+					"value": [
+						0.35,
+						0.4,
+						0.45
+					]
+				},
+				{
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "halfExtents",
+					"value": [
+						15.0,
+						15.0,
+						15.0
+					]
+				},
+				{
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "designID",
+					"value": "doll.door.front"
+				},
+				{
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "identityOwner",
+					"value": "158bbde8-d64f-5379-8fb5-0830b8ff3673"
+				}
+			],
+			"folder": "B1 LV02 V04/Lower"
+		},
+		{
+			"id": "0b00d9db-605c-520e-8a2f-d67307dac6a8",
+			"name": "TRG02_00",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [
+					-3019.0,
+					0.0,
+					-1210.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [
+						0.35,
+						0.4,
+						0.45
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "0b00d9db-605c-520e-8a2f-d67307dac6a8"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "TRG02_00"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [
+						50.0,
+						50.0,
+						50.0
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "start"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": ""
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "!conveyor.open"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerOnce",
+					"value": true
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "objective|복도 끝 불빛이 있는 발전기로 가자\nshutter|doll.shutter|close\nenable|shutter.panel|0\nsay|왼쪽 복도는 캄캄하다. 붉은 불빛만 보인다"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}
+			],
+			"removedObjects": [
+				{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}
+			],
+			"folder": "B1 LV02 V04/Triggers"
+		},
+		{
+			"id": "d9597ffd-463f-5b7e-b214-f412076b0677",
+			"name": "TRG02_12",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [
+					-3019.0,
+					0.0,
+					-1210.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [
+						0.35,
+						0.4,
+						0.45
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "d9597ffd-463f-5b7e-b214-f412076b0677"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "TRG02_12"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [
+						50.0,
+						50.0,
+						50.0
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "signal"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": "upper.power.done"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": ""
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerOnce",
+					"value": true
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "say|파지지직… 전류가 전선을 타고 발전기로 흐른다. 상태등이 파랑으로 바뀌었다\nobjective|상층 발전기를 돌리자"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}
+			],
+			"removedObjects": [
+				{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}
+			],
+			"folder": "B1 LV02 V04/Triggers"
+		},
+		{
+			"id": "8fabb679-5257-5064-8f2f-d85ad7fd3b2b",
+			"name": "TRG02_13",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [
+					-3019.0,
+					0.0,
+					-1210.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [
+						0.35,
+						0.4,
+						0.45
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "8fabb679-5257-5064-8f2f-d85ad7fd3b2b"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "TRG02_13"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [
+						50.0,
+						50.0,
+						50.0
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "interact"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": "upper.generator"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "upper.power,!upper.generator.on"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerOnce",
+					"value": true
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "say|빨간 이머전시 경고등이 돌며 경보가 울린다. 아래층에서 무언가가 울부짖는다"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}
+			],
+			"removedObjects": [
+				{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}
+			],
+			"folder": "B1 LV02 V04/Triggers"
+		},
+		{
+			"id": "5df7bbf9-a2af-53fb-8f87-ae599c43fb27",
+			"name": "TRG02_14",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [
+					-3019.0,
+					0.0,
+					-1210.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [
+						0.35,
+						0.4,
+						0.45
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "5df7bbf9-a2af-53fb-8f87-ae599c43fb27"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "TRG02_14"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [
+						50.0,
+						50.0,
+						50.0
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "signal"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": "upper.generator.done"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": ""
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerOnce",
+					"value": true
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "shot|upper.generator|2|발전기가 최고 속도로 돈다. 경보가 멈췄다\nshot|conveyor.door|2.5|뒤쪽 화물엘베와 컨베이어 출입문 쪽에 불이 들어왔다\nshot|b1.hall|3|암막이 걷히고, 하층부에 어둑한 불이 하나씩 켜진다\nobjective|LV2 카드키로 컨베이어 출입문을 열자"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}
+			],
+			"removedObjects": [
+				{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}
+			],
+			"folder": "B1 LV02 V04/Triggers"
+		},
+		{
+			"id": "15dfb85c-b037-588e-a9a4-58bea0af1192",
+			"name": "LV02_02",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [
+					650.0,
+					800.0,
+					-1950.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					4.0,
+					3.0,
+					4.4
+				]
+			},
+			"overrides": [
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [
+						0.35,
+						0.4,
+						0.45
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "15dfb85c-b037-588e-a9a4-58bea0af1192"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "LV02_02"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [
+						50.0,
+						50.0,
+						50.0
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "enter"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": ""
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "upper.generator.on"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerOnce",
+					"value": true
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "say|화물엘베 리더기는 여전히 빨갛다. 하층 전원과 LV3 카드키가 필요하다"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}
+			],
+			"removedObjects": [
+				{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}
+			],
+			"folder": "B1 LV02 V04/Triggers"
+		},
+		{
+			"id": "6762cf15-d674-5d2e-8616-46bc27c1f8fe",
+			"name": "LV02_03",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [
+					600.0,
+					800.0,
+					-2560.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					5.6,
+					3.0,
+					2.2
+				]
+			},
+			"overrides": [
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [
+						0.35,
+						0.4,
+						0.45
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "6762cf15-d674-5d2e-8616-46bc27c1f8fe"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "LV02_03"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [
+						50.0,
+						50.0,
+						50.0
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "enter"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": ""
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "upper.generator.on"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerOnce",
+					"value": true
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "say|작은 주황색 출입문이 잠겨 있다. 옆 리더기는 빨강이다"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}
+			],
+			"removedObjects": [
+				{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}
+			],
+			"folder": "B1 LV02 V04/Triggers"
+		},
+		{
+			"id": "416f9614-ff24-544d-a703-a67480e7b8fb",
+			"name": "TRG02_15",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [
+					-3019.0,
+					0.0,
+					-1210.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [
+						0.35,
+						0.4,
+						0.45
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "416f9614-ff24-544d-a703-a67480e7b8fb"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "TRG02_15"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [
+						50.0,
+						50.0,
+						50.0
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "open"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": "conveyor.door"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": ""
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerOnce",
+					"value": true
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "flag|conveyor.open|1\nsay|리더기가 초록으로 바뀌고 출입문이 열렸다\nobjective|급식엘베 앞 하행 벨트를 타고 하층부로 내려가자\ncheckpoint"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}
+			],
+			"removedObjects": [
+				{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}
+			],
+			"folder": "B1 LV02 V04/Triggers"
+		},
+		{
+			"id": "6a2550ed-b855-5900-8f06-8194b99ac993",
+			"name": "TRG02_16",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [
+					-3450.0,
+					100.0,
+					-2415.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					3.2,
+					3.0,
+					3.2
+				]
+			},
+			"overrides": [
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [
+						0.35,
+						0.4,
+						0.45
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "6a2550ed-b855-5900-8f06-8194b99ac993"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "TRG02_16"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [
+						50.0,
+						50.0,
+						50.0
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "enter"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": ""
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "conveyor.open,!power"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerOnce",
+					"value": true
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "spawn|doll.door.front\nattack|doll.shutter\nsay|컨베이어 입구 비상등이 빨갛게 돌며 경보가 울린다! 무언가가 강화문을 쾅쾅 두드린다\nobjective|강화문이 버티는 동안 플레이어 전용 통로로 제어실에 피하자\nwait|12\nshutter|doll.shutter|open\nbreak|doll.shutter\nsay|강화문이 부서졌다!\nflag|chase|1"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}
+			],
+			"removedObjects": [
+				{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}
+			],
+			"folder": "B1 LV02 V04/Triggers"
+		},
+		{
+			"id": "9462e975-8d89-53e9-b97f-c636342284e2",
+			"name": "LV02_06",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [
+					-3096.0,
+					100.0,
+					-1210.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					16.0,
+					3.0,
+					17.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [
+						0.35,
+						0.4,
+						0.45
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "9462e975-8d89-53e9-b97f-c636342284e2"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "LV02_06"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [
+						50.0,
+						50.0,
+						50.0
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "enter"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": ""
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "broken:doll.shutter,!power"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerOnce",
+					"value": true
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "objective|벽보를 읽고 책상 위 커넥터를 챙기자\ncheckpoint"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}
+			],
+			"removedObjects": [
+				{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}
+			],
+			"folder": "B1 LV02 V04/Triggers"
+		},
+		{
+			"id": "134370f1-4162-5615-9721-0e215a082ac7",
+			"name": "LV02_07",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [
+					-3019.0,
+					0.0,
+					-1210.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [
+						0.35,
+						0.4,
+						0.45
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "134370f1-4162-5615-9721-0e215a082ac7"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "LV02_07"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [
+						50.0,
+						50.0,
+						50.0
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "readClose"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": "L2:qi7yxytpniozg"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "!power"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerOnce",
+					"value": true
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "objective|커넥터를 들고 지하홀을 지나 커넥터 연결부로 가자"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}
+			],
+			"removedObjects": [
+				{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}
+			],
+			"folder": "B1 LV02 V04/Triggers"
+		},
+		{
+			"id": "d16f59c9-6755-5c80-a5e7-db2ca4e6deae",
+			"name": "TRG02_17",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [
+					-3019.0,
+					0.0,
+					-1210.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [
+						0.35,
+						0.4,
+						0.45
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "d16f59c9-6755-5c80-a5e7-db2ca4e6deae"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "TRG02_17"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [
+						50.0,
+						50.0,
+						50.0
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "interact"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": "generator"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "power,!elevator.power"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerOnce",
+					"value": true
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "say|빨간 이머전시 경고등이 돌며 큰 경보음이 울린다. 크리처가 온다!"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}
+			],
+			"removedObjects": [
+				{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}
+			],
+			"folder": "B1 LV02 V04/Triggers"
+		},
+		{
+			"id": "bfb3fb7e-7970-5c7c-a99a-c12bd81113bf",
+			"name": "LV02_17",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [
+					-3096.0,
+					100.0,
+					-1210.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					16.0,
+					3.0,
+					17.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [
+						0.35,
+						0.4,
+						0.45
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "bfb3fb7e-7970-5c7c-a99a-c12bd81113bf"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "LV02_17"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [
+						50.0,
+						50.0,
+						50.0
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "enter"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": ""
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "elevator.power,!card2"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerOnce",
+					"value": true
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "say|제어판에 불이 들어왔지만 옆 카드 리더기는 빨갛다. LV3 카드키가 필요하다\nobjective|경비실에서 LV3 카드키를 찾자"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}
+			],
+			"removedObjects": [
+				{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}
+			],
+			"folder": "B1 LV02 V04/Triggers"
+		},
+		{
+			"id": "1b5e451f-99f2-542e-a098-c630fcbad060",
+			"name": "LV02_12",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [
+					-3019.0,
+					0.0,
+					-1210.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [
+						0.35,
+						0.4,
+						0.45
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "1b5e451f-99f2-542e-a098-c630fcbad060"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "LV02_12"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [
+						50.0,
+						50.0,
+						50.0
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "interact"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": "L2:cardkey"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "elevator.power,!card2"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerOnce",
+					"value": true
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "objective|제어실로 돌아가 컨베이어를 상향으로 바꾸자"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}
+			],
+			"removedObjects": [
+				{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}
+			],
+			"folder": "B1 LV02 V04/Triggers"
+		},
+		{
+			"id": "ffd34144-7598-52bc-b0f3-8710f73f5dc8",
+			"name": "CP_ESCAPE",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [
+					742.0,
+					800.0,
+					-2450.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					5.0,
+					3.0,
+					4.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [
+						0.35,
+						0.4,
+						0.45
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "ffd34144-7598-52bc-b0f3-8710f73f5dc8"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "CP_ESCAPE"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [
+						50.0,
+						50.0,
+						50.0
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "enter"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": ""
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "belt.up"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerOnce",
+					"value": true
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "checkpoint\nobjective|화물엘베로 달려가 LV3 카드키를 대자"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}
+			],
+			"removedObjects": [
+				{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}
+			],
+			"folder": "B1 LV02 V04/Triggers"
 		}
 	],
 	"folders": [
 		"Actors",
+		"B1 LV02 V04",
+		"B1 LV02 V04/Lower",
+		"B1 LV02 V04/Triggers",
+		"B1 LV02 V04/Upper",
 		"B1 Navigation",
 		"B1 Presentation",
 		"Game Settings",

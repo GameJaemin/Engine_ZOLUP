@@ -60,6 +60,8 @@ auto ContentAuthoring::Rules() -> const std::vector<Rule> & {
       {"beltDownSpeed", "벨트 / 하행 속도", 260.0f, .001f, 10000},
       {"beltUpSpeed", "벨트 / 상행 속도", 190.0f, .001f, 10000},
       {"monsterBeltSpeed", "벨트 / 적 이동 속도", 300.0f, .001f, 10000},
+      {"monsterBeltGap", "벨트 / 상행 중 적이 플레이어 뒤에 두는 최소 거리 cm", 600.0f, 0, 10000},
+      {"beltLandGraceSeconds", "벨트 / 플레이어가 내린 뒤 적이 벨트에서 내리기까지 초", 5.0f, 0, 600},
       {"beltAlarmInterval", "벨트 / 경보 간격 초", 1.15f, .001f, 10000},
       {"shutterBreakSeconds", "셔터 / 일반 경보 파괴 초", 3.2f, .001f, 10000},
       {"normalDoorBreakCount", "문 / 일반 문 파괴 두드림 횟수 (NormalDoorBreakCount)", 2.0f, 1, 1000},

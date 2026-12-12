@@ -399,22 +399,40 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
   if (role == "card1" || role == "card2") {
     s.flags[role] = true;
     b.acquired = true;
-    s.subtitle = role == "card1"
-                     ? "임시 직원 카드를 얻었다"
-                     : "마스터 카드 권한을 얻었다 (손은 비어 있다)";
+    // B1F LV02: card1 is the LV2 card (conveyor door), card2 the LV3 card
+    // (control panel and cargo elevator). 1F keeps the staff card wording.
+    if (s.chapter == 2)
+      s.subtitle = role == "card1" ? "LV2 카드키를 얻었다"
+                                   : "LV3 카드키를 얻었다 (손은 비어 있다)";
+    else
+      s.subtitle = role == "card1"
+                       ? "임시 직원 카드를 얻었다"
+                       : "마스터 카드 권한을 얻었다 (손은 비어 있다)";
     s.saveRequested = true;
     return true;
   }
   if (role == "slot") {
-    if (s.Flag("power")) {
+    // A slot with its own completionFlag is a placed device (B1F upper battery
+    // slot): keyID names the part it takes, the flag records the connection
+    // and successSignal runs its triggers. Without one it is the lower
+    // connector slot, which signals "power".
+    const bool placed = !i.completionFlag.empty();
+    if (s.Flag(placed ? i.completionFlag : "power")) {
       s.subtitle = "회로는 이미 연결되어 있다";
       return true;
     }
-    if (!inventory->Contains(102)) {
-      s.subtitle = "연결 부품을 끊어진 전선 끝으로 가져가자";
+    if (!inventory->Contains(placed ? i.keyID : 102)) {
+      s.subtitle = placed ? "배터리 커넥터를 들고 와 끊어진 전선 사이에 끼우자"
+                          : "연결 부품을 끊어진 전선 끝으로 가져가자";
       return true;
     }
     inventory->Consume();
+    if (placed) {
+      s.flags[i.completionFlag] = true;
+      if (!i.successSignal.empty())
+        ScenarioEvent("signal", i.successSignal);
+      return true;
+    }
     ScenarioEvent("signal", "power");
     return true;
   }
@@ -1100,10 +1118,15 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     }
   }
   if (!s.readID.empty()) {
-    if (command.interact && M.mode == "generator")
-      s.intents.push_back("press");
-    else if (command.interact &&
-             (M.mode == "pamphlet" || M.mode == "sign" || M.mode == "map"))
+    // 발전기: P1의 발 버튼(왼발, S)이 판정이고 사용 키(T)는 닫기다
+    // (UI 기획 '미니게임 화면 ① 발전기').
+    if (M.mode == "generator")
+      for (int foot : command.feet)
+        if (foot == 0)
+          s.intents.push_back("press");
+    if (command.interact && (M.mode == "generator" || M.mode == "convpanel" ||
+                             M.mode == "pamphlet" || M.mode == "sign" ||
+                             M.mode == "map"))
       s.intents.push_back("close");
     if (M.mode == "convpanel")
       for (int foot : command.feet)
@@ -1127,9 +1150,14 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       s.alarmTime = device.reusableDevice?device.alarmSeconds:2.4f;s.alarmSource=M.source;
       s.flags["alarm.generator"] = true;
     }
+    // UI 기획 '미니게임 화면 ② 컨베이어 제어판': 열면 바로 시작한다.
+    if (M.mode == "convpanel" && !M.running)
+      M.Start(device.mechanismSeconds, device.puzzleCount);
     if (M.mode == "convpanel" && M.running) {
       M.time -= dt;
       if (M.time <= 0) {
+        // 시간 초과는 실수 1칸 (판과 차례는 그대로, 시간만 다시 채운다).
+        M.time = device.mechanismSeconds;
         int result = M.Fail(device.puzzleMistakes);
         if(device.reusableDevice)s.deviceMisses[M.source]=M.misses;
         if (result == -2) {
@@ -1527,33 +1555,80 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         ScenarioEvent("signal", "belt.warning");
         if (s.alarmCount == 5) {
           s.monsterBelt = 0;
+          s.beltLandTime = -1;
           ScenarioEvent("signal", "belt.monster");
         }
       }
     }
     if (alpha >= 1) {
       s.ride = 0;
-      player->Teleport(point(up ? "b1.top" : "b1.landing"));
+      // Step off at the arrival marker. A marker that overlaps a prop would
+      // leave the player stuck (every step stays blocked), so the nearest free
+      // spot around it is used instead.
+      Vector3 arrival = point(up ? "b1.top" : "b1.landing");
+      if (!space.IsFree(arrival, config.playerRadius, config.playerHeight)) {
+        bool found = false;
+        for (float r = 20; r <= 300 && !found; r += 20)
+          for (int n = 0; n < 16 && !found; ++n) {
+            const Vector3 c = arrival + PrototypeMath::Direction(n * 22.5f) * r;
+            if (space.IsFree(c, config.playerRadius, config.playerHeight)) {
+              arrival = c;
+              found = true;
+            }
+          }
+      }
+      player->Teleport(arrival);
       s.stage = up ? 21 : 5;
       s.scriptMonster = false;
       s.objective = up ? "전원이 들어온 화물 엘리베이터로 달아나자"
-                       : "Learn the security panel, then connect the power";
+                       : "플레이어 전용 통로로 제어실에 피하자";
       s.saveRequested = !up;
     }
   }
   if (s.monsterBelt >= 0) {
     s.monsterBelt += dt;
     auto a = point("belt.finish"), b = point("belt.start");
-    float alpha = std::clamp(
-        s.monsterBelt / (BeltPath::Length(a,b) / s.Tune("monsterBeltSpeed", 300)),
-        0.f, 1.f);
+    const float length = BeltPath::Length(a, b),
+                speed = s.Tune("monsterBeltSpeed", 300);
+    // CS02_03: Stitch rides up fast behind the player but never passes him.
+    // While the player still rides up, Stitch stays monsterBeltGap cm behind
+    // the player's belt distance, so he reaches b1.top only after the player
+    // has stepped off (at least gap / speed seconds later).
+    if (s.ride == 2) {
+      const float playerDistance =
+          s.rideElapsed * s.Tune("beltUpSpeed", 190);
+      const float limit = (std::max)(
+          0.f, playerDistance - s.Tune("monsterBeltGap", 600));
+      s.monsterBelt = (std::min)(s.monsterBelt, limit / speed);
+    } else if (s.ride <= 0) {
+      // Landing grace: Stitch steps off the belt only beltLandGraceSeconds
+      // after the player did, so the player is not caught right at the top.
+      // He slows to reach the end exactly when the grace runs out.
+      if (s.beltLandTime < 0)
+        s.beltLandTime = s.time;
+      const float wait = s.Tune("beltLandGraceSeconds", 5) - (s.time - s.beltLandTime);
+      if (wait > 0) {
+        const float before = (std::max)(0.f, s.monsterBelt - dt) * speed,
+                    remaining = (std::max)(0.f, length - before),
+                    step = (std::min)(dt * speed, remaining * dt / (std::max)(wait, dt));
+        s.monsterBelt = (std::min)(s.monsterBelt,
+                                   (std::min)(before + step, length - 1.f) / speed);
+      }
+    }
+    float alpha = std::clamp(s.monsterBelt / (length / speed), 0.f, 1.f);
     auto snap = brain->Capture();
-    snap.movement.Reset(BeltPath::Position(a, b, alpha), 180);
+    // He rides up facing the player (yaw = atan2(x, z) in degrees).
+    const Vector3 stitchAt = BeltPath::Position(a, b, alpha),
+                  toPlayer = player->GetPosition() - stitchAt;
+    snap.movement.Reset(stitchAt, std::hypot(toPlayer.x, toPlayer.z) > 1
+                                      ? std::atan2(toPlayer.x, toPlayer.z) * 57.2957795f
+                                      : snap.movement.GetYaw());
     brain->Restore(snap);
     s.visible = true;
     s.scriptMonster = true;
     if (alpha >= 1) {
       s.monsterBelt = -1;
+      s.beltLandTime = -1;
       brain->Reset(point("b1.top"));
       brain->ChangeState(StitchState::Chase);
       s.flags["chase"] = true;
@@ -1661,9 +1736,13 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     auto target = point(s.alarmSource.empty()?(s.Flag("alarm.generator") ? "generator" : "belt.panel"):s.alarmSource);
     if (s.alarmTime > 0) {
       s.alarmTime -= dt;
-      hearing->Emit(target, 99999, SoundKind::Forced, false,
-                    config.FloorAt(target.y), false, false, 100,
-                    StitchState::Suspicious);
+      // 기획서 4.5: 유인용 인형·라디오 > 플레이어 > 사물(발전기 등). 장치 경보는
+      // 사물 소리 순위라 유인용 인형이 먼저 끌고, 들리는 플레이어 소리도
+      // 먼저 쫓는다. 들리는 범위는 그대로 같은 층 전체이며 벽에 막히지 않는다
+      // (발전기: "거리와 관계없이 발전실로 의심 이동").
+      hearing->Emit(target, 99999, SoundKind::Object, false,
+                    config.FloorAt(target.y), false, true, 100,
+                    StitchState::Suspicious, true);
     }
     for (auto &[id, sh] : s.shutters)
       if (sh.closed && !sh.broken) {
@@ -2035,7 +2114,11 @@ void BabyDollApplication::RefreshScenarioVisuals() {
             s.Flag(item.role == "powerIndicator" ? "power" : "elevator.power")
                 ? Vector3{.05f, 1, .1f}
                 : Vector3{1, .05f, .02f});
-      } else if (InBasement(item.transform.position))
+      } else if (item.role == "light" && !item.triggerCondition.empty())
+        // A placed room light with a condition follows it (B1F LV02: upper
+        // east end lit from the start, the rest after each generator).
+        light->SetEnabled(ScenarioCondition(item.triggerCondition));
+      else if (InBasement(item.transform.position))
         light->SetEnabled(s.Flag("power"));
       else
         light->SetEnabled(true);
@@ -2147,8 +2230,7 @@ void BabyDollApplication::EnterBasementChapter() {
   }
   config.patrolSpeed = s.Tune("patrol2", 160);
   config.chaseSpeed = s.Tune("chase2", 320);
-  s.objective =
-      "화물 엘리베이터를 확인하고 하행 벨트를 타자";
+  s.objective = "복도 끝 불빛이 있는 발전기로 가자";
 }
 
 float BabyDollApplication::LevelFadeAlpha() const {

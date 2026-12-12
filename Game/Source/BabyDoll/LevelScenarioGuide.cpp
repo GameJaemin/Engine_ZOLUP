@@ -67,10 +67,10 @@
 
 auto ScenarioGuide::Objective(const LevelScenario &s) -> int {
   using namespace ScenarioGuideKey;
+  // LV02 V04 order: power, hall generator, LV3 card, belt reverse, exit.
   return !s.Flag("power")            ? TaskPower
-         : !s.Flag("card2")          ? TaskCard
-         : !s.Flag("confined")       ? TaskTrap
          : !s.Flag("elevator.power") ? TaskGenerator
+         : !s.Flag("card2")          ? TaskCard
          : !s.Flag("belt.up")        ? TaskReverse
                                      : TaskExit;
 }
@@ -171,7 +171,7 @@ auto ScenarioGuide::UseGuide(const std::string &role) -> int {
   using namespace ScenarioGuideKey;
   return role == "radio"                          ? UseRadio
          : role == "doll"                         ? UseToy
-         : role == "connector"                    ? UseConnector
+         : role == "connector" || role == "battery" ? UseConnector
          : role == "slot"                         ? UseSocket
          : role == "secpanel"                     ? UseSecurity
          : role == "generator"                    ? UseGenerator
@@ -280,8 +280,8 @@ auto ScenarioGuide::Milestones(const LevelScenario &s) -> std::array<bool, 6> {
             s.Flag("staff.opened") &&
                 (s.Flag("card1") || s.Flag("stairs.unlocked")),
             s.Flag("staff.trapped")};
-  return {s.Flag("power"),          s.Flag("card2"),   s.Flag("confined"),
-          s.Flag("elevator.power"), s.Flag("belt.up"), s.Flag("ending")};
+  return {s.Flag("upper.generator.on"), s.Flag("power"),   s.Flag("elevator.power"),
+          s.Flag("card2"),              s.Flag("belt.up"), s.Flag("ending")};
 }
 
 auto BabyDollApplication::CurrentScenarioGoal() -> ScenarioPresentation::Goal {
@@ -323,8 +323,10 @@ auto BabyDollApplication::CurrentScenarioGoal() -> ScenarioPresentation::Goal {
       goal = {"L1:hnqevqhjodvz4", 3, 1};
   }
   if (s.chapter == 2) {
-    // Map_Prototype routes through the display-room/power-room passage;
-    // L_B1F_Factory has no such passage, so its rooms connect through the hall.
+    // LV02 (B1F level design V04): upper battery -> upper generator -> LV2
+    // card -> conveyor door -> descending belt; lower connector -> hall
+    // generator -> LV3 card (security) -> control panel -> ascending belt ->
+    // cargo elevator. L_B1F_Factory rooms connect through the hall.
     const bool oldRoute = s.Find("L2:cfjzi4gnmr9t4") != nullptr;
     std::string held;
     for (auto &b : contentScene->gameplay)
@@ -335,132 +337,82 @@ auto BabyDollApplication::CurrentScenarioGoal() -> ScenarioPresentation::Goal {
     const auto *landing = s.Find("b1.landing");
     const bool lower = landing &&
         std::abs(player->GetPosition().y - landing->transform.position.y) < 150;
-    if (!s.Flag("power")) {
-      // LV02 play flow: the cargo reader and the security-panel lesson are
-      // optional. Upper floor -> descending belt; lower floor -> connector.
-      goal = {!lower ? "belt.top"
-              : held == "connector" ? "connector.slot"
-                                    : "L2:connector",
-              11, !lower ? 5 : 7};
-      if (lower && held != "connector" && !s.Flag("control.visited"))
-        goal = {"L2:datzrwb2mqkru", 11, 1};
-      else if (lower && held != "connector") {
-        // L_B1F keeps the connector inside the control room: point at it
-        // there instead of sending the player out through the passage.
-        const auto *connector = s.Find("L2:connector");
-        const auto *control = s.Find("control.room");
-        const bool connectorInControl =
-            connector && control &&
-            ScenarioContains(*control, connector->transform.position);
-        if (ScenarioCondition("playerInside:control.room") && !connectorInControl)
-          goal = {"L2:j0gc3o2vmr954", 11, 1};
-        else if (ScenarioCondition("playerInside:L2:v4qyzpk4m9jnj"))
-          { if (oldRoute) goal = {"L2:cfjzi4gnmr9t4", 11, 1}; }
-      }
-    } else if (!s.Flag("card2")) {
-      goal = {"L2:cardkey", 11, 4};
-      // Reach security through the player-only route, avoiding the main hall.
-      if (!oldRoute) {
-        // L_B1F: the 4ekb passage joins the main hall to the security room.
-        if (!ScenarioCondition("playerInside:L2:4mdwkhn7m0wov") &&
-            s.Find("L2:4ekb8zeopjwyt"))
-          goal = {"L2:4ekb8zeopjwyt", 11, 1};
-      } else if (ScenarioCondition("playerInside:L2:t3sukbjam4jvb"))
-        { if (oldRoute) goal = {"L2:cfjzi4gnmr9t4", 11, 1}; }
-      else if (ScenarioCondition("playerInside:L2:v4qyzpk4m9jnj"))
-        goal = {"L2:j0gc3o2vmr954", 11, 1};
-      else if (ScenarioCondition("playerInside:control.room"))
-        goal = {"L2:datzrwb2mqkru", 11, 1};
-      else if (ScenarioCondition("playerInside:doll.room"))
-        goal = {"L2:4ekb8zeopjwyt", 11, 1};
-    } else if (!s.Flag("confined")) {
-      bool baitInside = false;
-      if (const auto *room = s.Find("doll.room"))
-        for (const auto &lure : s.lures)
-          if (auto *b = ScenarioBinding(lure.id);
-              b && b->lureRemaining > 0 &&
-              ScenarioContains(*room, b->lurePosition))
-            baitInside = true;
-      goal = {baitInside || ScenarioCondition("monsterInside:doll.room")
-                  ? "shutter.panel"
-              : held == "radio" || held == "doll" ? "doll.room"
-                                                  : "L2:radio_shelf",
-              11, 6};
-      if (!baitInside && !ScenarioCondition("monsterInside:doll.room")) {
-        const bool carryingBait = held == "radio" || held == "doll";
-        if (ScenarioCondition("playerInside:control.room"))
-          goal = {carryingBait ? "L2:datzrwb2mqkru" : "L2:j0gc3o2vmr954", 11,
-                  1};
-        else if (ScenarioCondition("playerInside:doll.room") && !carryingBait)
-          goal = {"L2:datzrwb2mqkru", 11, 1};
-        else if (ScenarioCondition("playerInside:L2:4mdwkhn7m0wov"))
-          goal = {"L2:4ekb8zeopjwyt", 11, 1};
-        else if (ScenarioCondition("playerInside:L2:v4qyzpk4m9jnj") &&
-                 carryingBait)
-          goal = {"L2:j0gc3o2vmr954", 11, 1};
-        else if (ScenarioCondition("playerInside:L2:t3sukbjam4jvb"))
-          { if (oldRoute) goal = {"L2:cfjzi4gnmr9t4", 11, 1}; }
-      }
-      if (baitInside && ScenarioCondition("playerInside:doll.room"))
-        goal = {"L2:datzrwb2mqkru", 11, 1};
-    } else if (!s.Flag("elevator.power"))
-      goal = {"generator", 11, 7};
-    else if (!s.Flag("belt.up"))
-      goal = {"belt.panel", 11, 7};
-    else
-      goal = {lower ? "belt.bottom" : "cargo.reader", 11, 5};
-    if (goal.id == "shutter.panel" && s.Flag("power") && oldRoute &&
-        !ScenarioCondition("playerInside:control.room"))
-      goal = {ScenarioCondition("playerInside:L2:v4qyzpk4m9jnj")
-                  ? "L2:j0gc3o2vmr954"
-                  : "L2:cfjzi4gnmr9t4",
-              11, 1};
-    // Keep the next action local while the objective remains the same task.
+    // Maps without the upper sequence (Map_Prototype) start at the belt.
+    const bool upperSequence = s.Find("upper.generator") != nullptr;
     const bool control = ScenarioCondition("playerInside:control.room"),
                display = ScenarioCondition("playerInside:L2:v4qyzpk4m9jnj"),
                powerRoom = ScenarioCondition("playerInside:L2:t3sukbjam4jvb"),
-               dolls = ScenarioCondition("playerInside:doll.room");
-    if (goal.id == "generator") {
+               dolls = ScenarioCondition("playerInside:doll.room"),
+               security = ScenarioCondition("playerInside:L2:4mdwkhn7m0wov");
+    if (!lower && !s.Flag("belt.up")) {
+      if (upperSequence && !s.Flag("upper.power"))
+        goal = {held == "battery" ? "upper.slot" : "upper.battery", 11, 7};
+      else if (upperSequence && !s.Flag("upper.generator.on"))
+        goal = {"upper.generator", 11, 7};
+      else if (upperSequence && !s.Flag("conveyor.open"))
+        goal = {s.Flag("card1") ? "conveyor.door" : "card.lv2", 11,
+                s.Flag("card1") ? 1 : 4};
+      else
+        goal = {"belt.top", 11, 5};
+    } else if (!s.Flag("power")) {
+      goal = {held == "connector" ? "connector.slot" : "L2:connector", 11, 7};
+      if (held != "connector" && !s.Flag("control.visited"))
+        goal = {"L2:datzrwb2mqkru", 11, 1};
+      else if (held != "connector") {
+        // L_B1F keeps the connector inside the control room: point at it
+        // there instead of sending the player out through the passage.
+        const auto *connector = s.Find("L2:connector");
+        const auto *room = s.Find("control.room");
+        const bool connectorInControl =
+            connector && room &&
+            ScenarioContains(*room, connector->transform.position);
+        if (control && !connectorInControl)
+          goal = {"L2:j0gc3o2vmr954", 11, 1};
+        else if (display && oldRoute)
+          goal = {"L2:cfjzi4gnmr9t4", 11, 1};
+      }
+    } else if (!s.Flag("elevator.power")) {
+      goal = {"generator", 11, 7};
       if (control)
         goal = {"L2:j0gc3o2vmr954", 11, 1};
-      else if (display)
-        { if (oldRoute) goal = {"L2:cfjzi4gnmr9t4", 11, 1}; }
+      else if (display && oldRoute)
+        goal = {"L2:cfjzi4gnmr9t4", 11, 1};
       else if (dolls)
         goal = {"L2:datzrwb2mqkru", 11, 1};
-    } else if (goal.id == "belt.panel") {
-      if (powerRoom)
-        { if (oldRoute) goal = {"L2:cfjzi4gnmr9t4", 11, 1}; }
+    } else if (!s.Flag("card2")) {
+      goal = {"L2:cardkey", 11, 4};
+      // L_B1F: the 4ekb passage joins the main hall to the security room.
+      if (!oldRoute && !security && s.Find("L2:4ekb8zeopjwyt"))
+        goal = {"L2:4ekb8zeopjwyt", 11, 1};
+      else if (oldRoute && powerRoom)
+        goal = {"L2:cfjzi4gnmr9t4", 11, 1};
+      else if (display)
+        goal = {"L2:j0gc3o2vmr954", 11, 1};
+      else if (control)
+        goal = {"L2:datzrwb2mqkru", 11, 1};
+      else if (dolls)
+        goal = {"L2:4ekb8zeopjwyt", 11, 1};
+    } else if (!s.Flag("belt.up")) {
+      goal = {"belt.panel", 11, 7};
+      if (powerRoom && oldRoute)
+        goal = {"L2:cfjzi4gnmr9t4", 11, 1};
       else if (display)
         goal = {"L2:j0gc3o2vmr954", 11, 1};
       else if (dolls)
         goal = {"L2:datzrwb2mqkru", 11, 1};
-    } else if (goal.id == "belt.bottom") {
-      if (control)
-        goal = {"L2:datzrwb2mqkru", 11, 1};
-      else if (display)
-        goal = {"L2:j0gc3o2vmr954", 11, 1};
-      else if (powerRoom)
-        { if (oldRoute) goal = {"L2:cfjzi4gnmr9t4", 11, 1}; }
+    } else {
+      goal = {lower ? "belt.bottom" : "cargo.reader", 11, 5};
+      if (goal.id == "belt.bottom") {
+        if (control)
+          goal = {"L2:datzrwb2mqkru", 11, 1};
+        else if (display)
+          goal = {"L2:j0gc3o2vmr954", 11, 1};
+        else if (powerRoom && oldRoute)
+          goal = {"L2:cfjzi4gnmr9t4", 11, 1};
+      }
     }
     if (s.ride > 0)
       goal = {s.ride == 1 ? "b1.landing" : "cargo.reader", 11, 5};
-    if (goal.id == "L2:radio_shelf") {
-      auto *preferred = ScenarioBinding(goal.id);
-      if (!preferred || preferred->acquired || preferred->destroyed) {
-        float closest = 1e9f;
-        for (const auto &b : contentScene->gameplay)
-          if (!b.acquired && !b.destroyed && b.item.enabled &&
-              b.item.designID.starts_with("L2:") &&
-              (b.item.role == "radio" || b.item.role == "doll")) {
-            const float d = PrototypeMath::Distance(player->GetPosition(),
-                                                    b.item.transform.position);
-            if (d < closest) {
-              closest = d;
-              goal = {b.item.designID, 11, b.item.role == "radio" ? 6 : 3};
-            }
-          }
-      }
-    }
   }
   if (s.chapter == 2 && goal.id == "doll.room" && s.Find("doll.bait"))
     goal.id = "doll.bait";
@@ -472,16 +424,17 @@ auto BabyDollApplication::Lv02CheckpointLabel() const -> std::string {
   const auto *landing = s.Find("b1.landing");
   const bool lower = landing && std::abs(player->GetPosition().y -
                                          landing->transform.position.y) < 150;
-  return s.Flag("belt.up")          ? "벨트 상행 전환"
-         : s.Flag("elevator.power") ? "엘리베이터 전원"
-         : s.Flag("confined")       ? "크리처 감금"
-         : s.Flag("card2")          ? "카드키 습득"
-         : s.Flag("power")          ? "동력 복구"
-         : lower                    ? "인형창고 도착"
-                                    : "시작";
+  // Checkpoint names of the LV02 level design (V04).
+  return s.Flag("belt.up")            ? (lower ? "제어판 가동" : "탈출 복도")
+         : s.Flag("elevator.power")   ? "지하홀 발전기"
+         : s.Flag("power")            ? "하층 동력 복구"
+         : s.Flag("control.visited")  ? "하층 제어실"
+         : s.Flag("conveyor.open")    ? "컨베이어 출입문"
+                                      : "시작";
 }
 
 auto BabyDollApplication::Lv02Stage() -> std::array<std::string, 3> {
+  // Developer label: level ID, place and content of B1F LV02 (design V04).
   const auto &s = *levelScenario;
   const auto P = player->GetPosition();
   const auto *landing = s.Find("b1.landing");
@@ -494,73 +447,62 @@ auto BabyDollApplication::Lv02Stage() -> std::array<std::string, 3> {
   const auto in = [&](const std::string &room) {
     return ScenarioCondition("playerInside:" + room);
   };
+  using Row = std::array<std::string, 3>;
   if (s.Flag("cargo.started"))
-    return s.cut > 0 ? std::array<std::string, 3>{"LV02_22", "화물엘베",
-                                                  "엘리베이터가 내려간다"}
-                     : std::array<std::string, 3>{"LV02_23", "지하 대형 창고",
-                                                  "큰 창고에 불이 하나씩 켜진다…"};
-  if (s.cut > 0 && s.Flag("elevator.power") && !s.Flag("belt.up") &&
-      s.stage == 16)
-    return {"LV02_16", "동력제어실", "CS02_01 · 엘리베이터에 전력이 들어간다"};
+    return s.Flag("ending") ? Row{"LV02_26", "지하", "CS02_05 · 방에 불이 하나씩 켜진다"}
+                            : Row{"LV02_25", "화물엘베", "CS02_02 · 엘베 문"};
   if (s.ride == 2)
     return s.alarmCount >= 5
-               ? std::array<std::string, 3>{"LV02_20", "컨베이어 A",
-                                            "크리처가 벨트를 타고 올라온다!"}
-           : s.alarmCount >= 1
-               ? std::array<std::string, 3>{"LV02_19", "컨베이어 A",
-                                            "상행 오류 알림 " +
-                                                std::to_string(s.alarmCount) +
-                                                "/5"}
-               : std::array<std::string, 3>{"LV02_18", "컨베이어 A",
-                                            "상행 벨트로 상층부까지"};
+               ? Row{"LV02_23", "컨베이어 A (상행)", "CS02_03 · 크리처가 벨트를 타고 올라온다!"}
+               : Row{"LV02_22", "컨베이어 A (상행)",
+                     "알림등 " + std::to_string(s.alarmCount) + "/5"};
   if (s.ride == 1)
-    return {"LV02_04", "컨베이어 A", "하행 벨트로 하층부로 내려간다"};
+    return {"LV02_10", "컨베이어 A (하행)", "하행 벨트로 하층부에 내려간다"};
   if (s.Flag("belt.up") && !lower)
-    return {"LV02_21", "상층부 복도 → 화물엘베",
-            "화물엘베 카드 리더기에 카드키를 대고 잠시 자리를 지켜라"};
-  if (!lower && !s.Flag("power")) {
-    if (nearTo("belt.top", 400))
-      return {"LV02_03", "급식엘베 앞",
-              "급식엘베 입구로 걸어 들어가 하행 벨트에 올라탄다"};
-    if (nearTo("cargo.reader", 300))
-      return {"LV02_02", "직원용 화물엘베 앞",
-              "붉은 등 · 전원과 카드키가 필요하다 · 서쪽 급식엘베로"};
-    return {"LV02_01", "상층부 복도", "통창 너머 하층부를 내려다본다 · 서쪽으로"};
+    return {"LV02_24", "상층부 컨베이어 문 → 화물엘베",
+            "화물엘베 리더기에 LV3 카드키를 대라"};
+  if (!lower) {
+    if (!s.Flag("upper.power"))
+      return nearTo("upper.generator", 700)
+                 ? Row{"LV02_03", "상층부 복도 북쪽 벽 (연결부)",
+                       "배터리 커넥터를 연결부에 끼워라"}
+                 : Row{"LV02_01", "계단 → 상층부 복도",
+                       "왼쪽은 캄캄하다 · 불빛이 있는 발전기 쪽으로"};
+    if (!s.Flag("upper.generator.on"))
+      return {"LV02_04", "상층 발전기 앞", "동력 발전기 미니게임 (미니게임 1)"};
+    if (!s.Flag("card1") && !s.Flag("conveyor.open"))
+      return {"LV02_06", "연결부 옆 책상", "책상 위 LV2 카드키를 주워라"};
+    if (!s.Flag("conveyor.open"))
+      return nearTo("cargo.reader", 300)
+                 ? Row{"LV02_07", "직원용 화물엘베 앞",
+                       "리더기는 빨강 · 하층 전원과 LV3 카드키가 필요하다"}
+                 : Row{"LV02_08", "컨베이어 출입문 앞",
+                       "리더기에 LV2 카드키를 대라"};
+    return {"LV02_10", "급식엘베 앞", "하행 벨트에 올라탄다"};
   }
   if (!s.Flag("power")) {
-    if (inventory->Contains(102))
-      return {"LV02_10", "동력제어실", "커넥터를 끊어진 전선 사이 연결부에 끼워라"};
-    if (in("L2:t3sukbjam4jvb"))
-      return {"LV02_09", "동력제어실", "안내문을 읽고 커넥터를 찾아라 (통창 아래 벽)"};
-    if (in("L2:v4qyzpk4m9jnj"))
-      return {"LV02_08", "진열대 창고", "지도를 따라 동력제어실로 · 라디오·소리 인형"};
+    if (in("doll.room") && !s.Flag("control.visited"))
+      return {"LV02_11", "인형창고 (벨트 하차장)",
+              "크리처가 강화문을 두드린다 · 작은 틈으로 제어실에 피하라"};
     if (in("control.room"))
-      return s.Flag("poster.read")
-                 ? std::array<std::string, 3>{"LV02_07", "제어실",
-                                              "보안문 제어판으로 보안문을 여닫을 수 있다"}
-                 : std::array<std::string, 3>{"LV02_06", "제어실",
-                                              "컨베이어 제어판은 동력이 없다 · 벽보를 읽어라"};
-    return {"LV02_05", "인형창고", "플레이어 전용 통로로 제어실로"};
+      return {"LV02_13", "제어실", "벽보를 읽고 책상 위 커넥터를 챙겨라"};
+    if (inventory->Contains(102))
+      return nearTo("connector.slot", 400)
+                 ? Row{"LV02_16", "커넥터 연결부", "커넥터를 끊어진 전선 사이에 끼워라"}
+                 : Row{"LV02_14", "지하홀 → 진열대 창고",
+                       "크리처를 피해 커넥터 연결부로 · 유리 조심"};
+    return {"LV02_12", "인형창고 → 제어실", "플레이어 전용 통로로 제어실에"};
   }
+  if (!s.Flag("elevator.power"))
+    return {"LV02_17", "지하홀 발전기 앞",
+            "발전기 미니게임 · 경고등이 크리처를 부른다"};
   if (!s.Flag("card2"))
     return in("L2:4mdwkhn7m0wov")
-               ? std::array<std::string, 3>{"LV02_12", "경비실",
-                                            "빨간 마스터 카드키를 주워라"}
-               : std::array<std::string, 3>{"LV02_11", "메인 홀",
-                                            "조명이 켜졌다 · 경비실에서 카드키를 찾아라"};
-  if (!s.Flag("confined"))
-    return ScenarioCondition("monsterInside:doll.room")
-               ? std::array<std::string, 3>{"LV02_14", "제어실",
-                                            "보안문 제어판으로 인형창고 방화셔터를 내려 가둬라"}
-               : std::array<std::string, 3>{"LV02_13", "인형창고",
-                                            "라디오·소리 인형으로 크리처를 인형창고로 유인"};
-  if (!s.Flag("elevator.power"))
-    return {"LV02_15", "동력제어실",
-            "발전기 미니게임 · 경고등이 크리처를 부른다 · 숨을 곳을 확인"};
+               ? Row{"LV02_20", "경비실", "LV3 카드키를 주워라"}
+               : Row{"LV02_19", "제어실", "제어판 리더기는 빨강 · 경비실에서 LV3 카드키를"};
   if (!s.Flag("belt.up"))
-    return {"LV02_17", "제어실", "컨베이어 제어판 미니게임 · 벨트를 상행으로"};
-  return {"LV02_18", "인형창고",
-          "상자 계단을 밟고 서쪽 벨트 하차장으로 걸어가 상행 벨트에 올라탄다"};
+    return {"LV02_21", "제어실", "LV3 카드키로 제어판을 열고 미니게임 2"};
+  return {"LV02_22", "인형창고 상자 계단", "상자 계단에서 상행 벨트에 올라탄다"};
 }
 
 auto BabyDollApplication::ResumeScenarioGuide() -> void {

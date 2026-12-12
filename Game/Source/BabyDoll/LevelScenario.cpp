@@ -41,8 +41,10 @@ auto LevelDesign::MiniGame::Start(float seconds,int count) -> void {
       colors[i] = Next() % 2;
       permutation[i] = i;
     }
+    // 처음부터 꼬인 판: 어느 전선도 자기 줄의 끝 불로 곧장 가지 않는다
+    // (Sattolo 섞기는 한 바퀴 순환을 만들어 항상 이 조건을 지킨다).
     for (int i = count-1; i > 0; --i)
-      std::swap(permutation[i], permutation[Next() % (i + 1)]);
+      std::swap(permutation[i], permutation[Next() % i]);
   }
 
 auto LevelDesign::MiniGame::Input(int color, float seconds,int required,int mistakeLimit) -> int {
@@ -51,6 +53,7 @@ auto LevelDesign::MiniGame::Input(int color, float seconds,int required,int mist
       Start(seconds,required);
       return 0;
     }
+    // 틀려도 판과 지금 자를 차례는 그대로다. 실수 칸만 하나 찬다.
     if (colors[permutation[index]] != color)
       return Fail(mistakeLimit);
     if (++index == required) {
@@ -61,8 +64,6 @@ auto LevelDesign::MiniGame::Input(int color, float seconds,int required,int mist
   }
 
 auto LevelDesign::MiniGame::Fail(int mistakeLimit) -> int {
-    running = false;
-    index = 0;
     return ++misses >= mistakeLimit ? (misses = 0, -2) : -1;
   }
 
