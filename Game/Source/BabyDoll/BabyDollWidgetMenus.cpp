@@ -75,6 +75,11 @@ void BabyDollApplication::BeginWidgetRun(bool load) {
   orbit->Reset(player->GetPosition() + Vector3{0, config.cameraAimHeight, 0},
                player->GetYaw(), config);
 }
+std::optional<bool> BabyDollApplication::BorderlessWindowSetting() const {
+  if (!playerUi || !playerUi->loaded)
+    return std::nullopt;
+  return playerUi->borderlessWindow;
+}
 bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
                                            float elapsed) {
   if (!levelScenario)

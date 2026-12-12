@@ -17,6 +17,7 @@ enum class Item {
   Guide,
   ResetDefaults,
   Resolution,
+  WindowMode,
   HeartMonitor,
   HeartVisual,
   HeartSound,

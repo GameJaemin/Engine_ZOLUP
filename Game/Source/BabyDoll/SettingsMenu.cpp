@@ -20,7 +20,7 @@ const std::vector<Item> &Items(int tab) {
                         Item::Guide, Item::ResetDefaults},
       // Resolution is hidden: the game view now fills the window, so it has no
       // effect until the window resolution can be changed. The saved value stays.
-      std::vector<Item>{Item::HeartMonitor, Item::HeartVisual, Item::MistakeFlash, Item::RearCam, Item::StitchRedLight,
+      std::vector<Item>{Item::WindowMode, Item::HeartMonitor, Item::HeartVisual, Item::MistakeFlash, Item::RearCam, Item::StitchRedLight,
                         Item::SmashShake, Item::SoundRingOcclusion},
       std::vector<Item>{Item::Volume, Item::HeartSound},
       std::vector<Item>{Item::Assist, Item::GodMode}};
@@ -53,6 +53,7 @@ std::string Label(Item item) {
   case Item::Guide: return "조작 가이드 다시 보기";
   case Item::ResetDefaults: return "기본값으로 되돌리기";
   case Item::Resolution: return "해상도";
+  case Item::WindowMode: return "화면 모드";
   case Item::HeartMonitor: return "심박 표시";
   case Item::HeartVisual: return "심장 시각 효과";
   case Item::HeartSound: return "심장 소리";
@@ -91,6 +92,8 @@ std::string Value(const PlayerUi &ui, Item item, bool godMode,
                               : std::to_string(r[0]) + " × " +
                                     std::to_string(r[1]);
   }
+  case Item::WindowMode:
+    return ui.borderlessWindow ? "테두리 없는 창 (화면 해상도)" : "창 모드";
   case Item::HeartMonitor: return OnOff(ui.heartMonitor);
   case Item::HeartVisual: return OnOff(ui.heartVisual);
   case Item::HeartSound: return OnOff(ui.heartSound);
@@ -133,6 +136,7 @@ bool Step(PlayerUi &ui, Item item, int sign) {
   case Item::FootHint: ui.footHint = !ui.footHint; return true;
   case Item::PlayMode: ui.soloControls = !ui.soloControls; return true;
   case Item::SoloMove: ui.soloWasd = !ui.soloWasd; return true;
+  case Item::WindowMode: ui.borderlessWindow = !ui.borderlessWindow; return true;
   case Item::HeartMonitor: ui.heartMonitor = !ui.heartMonitor; return true;
   case Item::HeartVisual: ui.heartVisual = !ui.heartVisual; return true;
   case Item::HeartSound: ui.heartSound = !ui.heartSound; return true;
@@ -160,6 +164,7 @@ void ResetDefaults(PlayerUi &ui) {
   ui.footHint = defaults.footHint;
   ui.volume = defaults.volume;
   ui.resolution = defaults.resolution;
+  ui.borderlessWindow = defaults.borderlessWindow;
   ui.heartMonitor = defaults.heartMonitor;
   ui.heartVisual = defaults.heartVisual;
   ui.heartSound = defaults.heartSound;

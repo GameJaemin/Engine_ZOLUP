@@ -62,6 +62,9 @@ struct PlayerUi {
   GameKeyBindings bindings;
   int captureBinding = -1;
   std::string bindingMessage;
+  // 게임 창 모드. 켜면 테두리 없는 창으로 모니터 전체를 덮어 화면 해상도에 맞춘다.
+  // 끄면 테두리 있는 창이다. 기본은 켜짐. 게임 실행(GameStartApplication)만 창에 적용한다.
+  bool borderlessWindow = true;
   // Physical Game view size. Auto fills the available editor Play area.
   int resolution = 0;
   static constexpr std::array<std::array<int, 2>, 5> Resolutions{

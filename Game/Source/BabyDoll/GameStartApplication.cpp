@@ -1,4 +1,5 @@
 #include "GameStartApplication.h"
+#include "BabyDollApplication.h"
 #include "Engine.h"
 #include "Paths.h"
 #include "PrototypeMapComponent.h"
@@ -9,6 +10,7 @@
 #include <imgui.h>
 #include <filesystem>
 #include <fstream>
+#include <optional>
 #include <string>
 
 namespace {
@@ -43,6 +45,22 @@ struct GameStartApplication::Impl {
   // Saves the floor the Engine opened (World::OpenLevel) for Continue.
   std::uint64_t replacingSubscription = 0;
   BabyDollOnlineLaunch launch;
+  // 설정 "화면 모드"를 마지막으로 본 값. 값이 바뀔 때만 창에 적용해 F11 전환을 덮어쓰지 않는다.
+  std::optional<bool> appliedBorderless;
+  void ApplyWindowSetting() {
+    auto *world = context ? context->GetWorld() : nullptr;
+    auto *map = world ? PrototypeMap::Find(*world) : nullptr;
+    auto *session = map ? map->GetSession() : nullptr;
+    const auto borderless = session ? session->BorderlessWindowSetting() : std::nullopt;
+    if (!borderless || borderless == appliedBorderless)
+      return;
+    // 처음 읽을 때는 창 모드 저장값만 적용한다. 기본 시작이 이미 테두리 없는 창이고,
+    // --windowed로 연 창은 그대로 둔다.
+    if (appliedBorderless || !*borderless)
+      engine->SetWindowMode(*borderless ? WindowMode::WindowedFullscreen
+                                        : WindowMode::Windowed);
+    appliedBorderless = borderless;
+  }
   bool Load(const std::string &level) {
     std::filesystem::path path;
     context->SetWorld(std::make_unique<World>(WorldType::Game));
@@ -77,6 +95,7 @@ void GameStartApplication::OnGui() {
     s.engine->SetWindowMode(windowed ? WindowMode::WindowedFullscreen
                                      : WindowMode::Windowed);
   }
+  s.ApplyWindowSetting();
 }
 void GameStartApplication::OnShutdown() noexcept {
   auto &s = *impl;

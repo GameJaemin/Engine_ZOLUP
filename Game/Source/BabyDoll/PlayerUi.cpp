@@ -78,6 +78,8 @@ void PlayerUi::Load() {
     footHint = d["footHint"].GetBool();
   if (d.HasMember("soundRingOcclusion") && d["soundRingOcclusion"].IsInt())
     soundRingOcclusion = std::clamp(d["soundRingOcclusion"].GetInt(), 0, 3);
+  if (d.HasMember("borderlessWindow") && d["borderlessWindow"].IsBool())
+    borderlessWindow = d["borderlessWindow"].GetBool();
   if (d.HasMember("resolution") && d["resolution"].IsInt())
     resolution =
         std::clamp(d["resolution"].GetInt(), 0, int(Resolutions.size()) - 1);
@@ -124,6 +126,7 @@ bool PlayerUi::Save() const {
     << ",\"invertY\":" << (invertY ? "true" : "false")
     << ",\"footHint\":" << (footHint ? "true" : "false")
     << ",\"soundRingOcclusion\":" << soundRingOcclusion
+    << ",\"borderlessWindow\":" << (borderlessWindow ? "true" : "false")
     << ",\"resolution\":" << resolution << ",\"keyBindings\":[";
   for (int i = 0; i < GameKeyBindings::Count; ++i) {
     if (i)
