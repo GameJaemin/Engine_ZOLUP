@@ -53127,6 +53127,28 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "37794764-eace-db21-f199-066b409ce5c8"
+				},
+				{
+					"target": "b11917e4-a6d4-47d1-a97e-4ca32668da4e",
+					"targetName": "Cargo Card Reader · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "interactionBoxCenter",
+					"value": [
+						0.0,
+						-20.0,
+						0.0
+					]
+				},
+				{
+					"target": "b11917e4-a6d4-47d1-a97e-4ca32668da4e",
+					"targetName": "Cargo Card Reader · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "interactionBoxHalf",
+					"value": [
+						163.0,
+						130.0,
+						150.0
+					]
 				}
 			]
 		},

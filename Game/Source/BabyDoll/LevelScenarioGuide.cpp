@@ -323,6 +323,9 @@ auto BabyDollApplication::CurrentScenarioGoal() -> ScenarioPresentation::Goal {
       goal = {"L1:hnqevqhjodvz4", 3, 1};
   }
   if (s.chapter == 2) {
+    // Map_Prototype routes through the display-room/power-room passage;
+    // L_B1F_Factory has no such passage, so its rooms connect through the hall.
+    const bool oldRoute = s.Find("L2:cfjzi4gnmr9t4") != nullptr;
     std::string held;
     for (auto &b : contentScene->gameplay)
       if (b.acquired && inventory->Holds(b.item.keyID)) {
@@ -342,16 +345,28 @@ auto BabyDollApplication::CurrentScenarioGoal() -> ScenarioPresentation::Goal {
       if (lower && held != "connector" && !s.Flag("control.visited"))
         goal = {"L2:datzrwb2mqkru", 11, 1};
       else if (lower && held != "connector") {
-        if (ScenarioCondition("playerInside:control.room"))
+        // L_B1F keeps the connector inside the control room: point at it
+        // there instead of sending the player out through the passage.
+        const auto *connector = s.Find("L2:connector");
+        const auto *control = s.Find("control.room");
+        const bool connectorInControl =
+            connector && control &&
+            ScenarioContains(*control, connector->transform.position);
+        if (ScenarioCondition("playerInside:control.room") && !connectorInControl)
           goal = {"L2:j0gc3o2vmr954", 11, 1};
         else if (ScenarioCondition("playerInside:L2:v4qyzpk4m9jnj"))
-          goal = {"L2:cfjzi4gnmr9t4", 11, 1};
+          { if (oldRoute) goal = {"L2:cfjzi4gnmr9t4", 11, 1}; }
       }
     } else if (!s.Flag("card2")) {
       goal = {"L2:cardkey", 11, 4};
       // Reach security through the player-only route, avoiding the main hall.
-      if (ScenarioCondition("playerInside:L2:t3sukbjam4jvb"))
-        goal = {"L2:cfjzi4gnmr9t4", 11, 1};
+      if (!oldRoute) {
+        // L_B1F: the 4ekb passage joins the main hall to the security room.
+        if (!ScenarioCondition("playerInside:L2:4mdwkhn7m0wov") &&
+            s.Find("L2:4ekb8zeopjwyt"))
+          goal = {"L2:4ekb8zeopjwyt", 11, 1};
+      } else if (ScenarioCondition("playerInside:L2:t3sukbjam4jvb"))
+        { if (oldRoute) goal = {"L2:cfjzi4gnmr9t4", 11, 1}; }
       else if (ScenarioCondition("playerInside:L2:v4qyzpk4m9jnj"))
         goal = {"L2:j0gc3o2vmr954", 11, 1};
       else if (ScenarioCondition("playerInside:control.room"))
@@ -384,7 +399,7 @@ auto BabyDollApplication::CurrentScenarioGoal() -> ScenarioPresentation::Goal {
                  carryingBait)
           goal = {"L2:j0gc3o2vmr954", 11, 1};
         else if (ScenarioCondition("playerInside:L2:t3sukbjam4jvb"))
-          goal = {"L2:cfjzi4gnmr9t4", 11, 1};
+          { if (oldRoute) goal = {"L2:cfjzi4gnmr9t4", 11, 1}; }
       }
       if (baitInside && ScenarioCondition("playerInside:doll.room"))
         goal = {"L2:datzrwb2mqkru", 11, 1};
@@ -394,7 +409,7 @@ auto BabyDollApplication::CurrentScenarioGoal() -> ScenarioPresentation::Goal {
       goal = {"belt.panel", 11, 7};
     else
       goal = {lower ? "belt.bottom" : "cargo.reader", 11, 5};
-    if (goal.id == "shutter.panel" && s.Flag("power") &&
+    if (goal.id == "shutter.panel" && s.Flag("power") && oldRoute &&
         !ScenarioCondition("playerInside:control.room"))
       goal = {ScenarioCondition("playerInside:L2:v4qyzpk4m9jnj")
                   ? "L2:j0gc3o2vmr954"
@@ -409,12 +424,12 @@ auto BabyDollApplication::CurrentScenarioGoal() -> ScenarioPresentation::Goal {
       if (control)
         goal = {"L2:j0gc3o2vmr954", 11, 1};
       else if (display)
-        goal = {"L2:cfjzi4gnmr9t4", 11, 1};
+        { if (oldRoute) goal = {"L2:cfjzi4gnmr9t4", 11, 1}; }
       else if (dolls)
         goal = {"L2:datzrwb2mqkru", 11, 1};
     } else if (goal.id == "belt.panel") {
       if (powerRoom)
-        goal = {"L2:cfjzi4gnmr9t4", 11, 1};
+        { if (oldRoute) goal = {"L2:cfjzi4gnmr9t4", 11, 1}; }
       else if (display)
         goal = {"L2:j0gc3o2vmr954", 11, 1};
       else if (dolls)
@@ -425,7 +440,7 @@ auto BabyDollApplication::CurrentScenarioGoal() -> ScenarioPresentation::Goal {
       else if (display)
         goal = {"L2:j0gc3o2vmr954", 11, 1};
       else if (powerRoom)
-        goal = {"L2:cfjzi4gnmr9t4", 11, 1};
+        { if (oldRoute) goal = {"L2:cfjzi4gnmr9t4", 11, 1}; }
     }
     if (s.ride > 0)
       goal = {s.ride == 1 ? "b1.landing" : "cargo.reader", 11, 5};
