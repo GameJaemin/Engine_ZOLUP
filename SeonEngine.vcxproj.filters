@@ -1476,6 +1476,7 @@
     <ClCompile Include="Game\Source\BabyDoll\LevelScenario.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioGuide.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\CardReaderComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\PropAnimationComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\CameraCeilingComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioRuntime.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioUi.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>

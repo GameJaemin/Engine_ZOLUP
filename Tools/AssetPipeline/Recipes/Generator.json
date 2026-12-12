@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "name": "Generator",
+  "source": "../../../Intermediate/AssetPipeline/Generator/Generator_Source_NoTex.blend",
+  "originalSource": "D:/Baby Doll/지하/Generator.fbx (missing texture Baked_Parts_CurrentColors.png; switch source back once found)",
+  "output": "Game/Content/BabyDoll/B1F/Props/Generator",
+  "sampleRate": 30
+}

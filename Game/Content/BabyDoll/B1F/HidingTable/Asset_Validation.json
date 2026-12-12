@@ -1,0 +1,98 @@
+{
+  "Break": {
+    "status": "passed",
+    "classification": "skeletal",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "SM_B1F_HidingTable_Voronoi_Glass",
+        "kind": "skeletal"
+      },
+      {
+        "index": 1,
+        "name": "SM_B1F_HidingTable_Voronoi_WoodMetal",
+        "kind": "skeletal"
+      }
+    ],
+    "vertices": 4535,
+    "triangles": 4513,
+    "skins": 1,
+    "jointCounts": [
+      35
+    ],
+    "animations": [
+      {
+        "name": "B1F_HideTable_Voronoi_Break",
+        "durationSeconds": 1.75,
+        "channels": 70
+      }
+    ],
+    "warnings": []
+  },
+  "Damaged": {
+    "status": "passed",
+    "classification": "static",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "SM_B1F_HidingTable_Voronoi_WoodMetal.002",
+        "kind": "static"
+      },
+      {
+        "index": 1,
+        "name": "SM_B1F_HidingTable_Voronoi_Glass.002",
+        "kind": "static"
+      }
+    ],
+    "vertices": 4535,
+    "triangles": 4513,
+    "skins": 0,
+    "jointCounts": [],
+    "animations": [],
+    "warnings": []
+  },
+  "Destroyed": {
+    "status": "passed",
+    "classification": "static",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "SM_B1F_HidingTable_Voronoi_WoodMetal.003",
+        "kind": "static"
+      },
+      {
+        "index": 1,
+        "name": "SM_B1F_HidingTable_Voronoi_Glass.003",
+        "kind": "static"
+      }
+    ],
+    "vertices": 4561,
+    "triangles": 4513,
+    "skins": 0,
+    "jointCounts": [],
+    "animations": [],
+    "warnings": []
+  },
+  "Initial": {
+    "status": "passed",
+    "classification": "static",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "SM_B1F_HidingTable_Voronoi_WoodMetal.001",
+        "kind": "static"
+      },
+      {
+        "index": 1,
+        "name": "SM_B1F_HidingTable_Voronoi_Glass.001",
+        "kind": "static"
+      }
+    ],
+    "vertices": 4535,
+    "triangles": 4513,
+    "skins": 0,
+    "jointCounts": [],
+    "animations": [],
+    "warnings": []
+  }
+}

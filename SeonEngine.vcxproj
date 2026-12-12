@@ -666,6 +666,7 @@
     <ClCompile Include="Game\Source\BabyDoll\LevelScenario.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioGuide.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\CardReaderComponent.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\PropAnimationComponent.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\CameraCeilingComponent.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioRuntime.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioUi.cpp" />

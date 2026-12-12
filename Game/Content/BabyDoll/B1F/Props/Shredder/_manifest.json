@@ -1,0 +1,15 @@
+{
+ "name": "Shredder_Anim",
+ "meshes": [
+  "SM_Shredder_Anim_00_Shredder_Blade1",
+  "SM_Shredder_Anim_01_Shredder",
+  "SM_Shredder_Anim_02_Shredder_Blade2",
+  "SM_Shredder_Anim_03_Shredder_Blade3"
+ ],
+ "size_m": [
+  9.511480331420898,
+  9.999999046325684,
+  4.499268531799316
+ ],
+ "clip": "Shredder_Blades_Loop"
+}

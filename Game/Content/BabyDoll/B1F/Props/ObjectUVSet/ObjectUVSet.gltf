@@ -1,0 +1,441 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v5.2.41",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "Battery",
+      "scale": [
+        0.6699999570846558,
+        0.6699999570846558,
+        0.6699999570846558
+      ],
+      "translation": [
+        0,
+        0.5149999856948853,
+        -0.04529762268066406
+      ],
+      "children": [
+        3,
+        4
+      ]
+    },
+    {
+      "mesh": 2,
+      "name": "Connetor"
+    },
+    {
+      "mesh": 3,
+      "name": "ControlPanel",
+      "translation": [
+        -1.9588743448257446,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Battery_Part0",
+      "mesh": 0
+    },
+    {
+      "name": "Battery_Part1",
+      "mesh": 1
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "sci-fi_energy_cylinder_3d_model_material",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.44999998807907104,
+          0.44999998807907104,
+          0.44999998807907104,
+          1
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 0.8999999761581421
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "sci-fi_energy_cylinder_3d_model_001_material",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.44999998807907104,
+          0.44999998807907104,
+          0.44999998807907104,
+          1
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 0.8999999761581421
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "tripo_mat_f4629af0",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.44999998807907104,
+          0.44999998807907104,
+          0.44999998807907104,
+          1
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 0.8999999761581421
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "ControlPanel_Mat",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.44999998807907104,
+          0.44999998807907104,
+          0.44999998807907104,
+          1
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 0.6000000238418579
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Battery_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "Battery_Part1",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 4,
+            "NORMAL": 5,
+            "TEXCOORD_0": 6
+          },
+          "indices": 7,
+          "material": 1
+        }
+      ]
+    },
+    {
+      "name": "tripo_mesh_f4629af0_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 8,
+            "NORMAL": 9,
+            "TEXCOORD_0": 10,
+            "TEXCOORD_1": 11
+          },
+          "indices": 12,
+          "material": 2
+        }
+      ]
+    },
+    {
+      "name": "ControlPanel_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 13,
+            "NORMAL": 14,
+            "TEXCOORD_0": 15,
+            "TEXCOORD_1": 16
+          },
+          "indices": 17,
+          "material": 3
+        }
+      ]
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 5612,
+      "max": [
+        0.5,
+        0.2127503603696823,
+        0.215192973613739
+      ],
+      "min": [
+        -0.5,
+        -0.2127503603696823,
+        -0.215192973613739
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 5612,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 5612,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 16074,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 666,
+      "max": [
+        0.326079785823822,
+        0.19711773097515106,
+        0.20151442289352417
+      ],
+      "min": [
+        -0.29872268438339233,
+        -0.20151440799236298,
+        -0.20053741335868835
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 666,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 666,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5123,
+      "count": 1800,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5126,
+      "count": 3125,
+      "max": [
+        0.48314785957336426,
+        0.9999999403953552,
+        0.12366010248661041
+      ],
+      "min": [
+        -0.48314785957336426,
+        0,
+        -0.2679065763950348
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 9,
+      "componentType": 5126,
+      "count": 3125,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 10,
+      "componentType": 5126,
+      "count": 3125,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5126,
+      "count": 3125,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 12,
+      "componentType": 5123,
+      "count": 8316,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 13,
+      "componentType": 5126,
+      "count": 9917,
+      "max": [
+        0.4999999403953552,
+        0.8299950361251831,
+        0.3148510456085205
+      ],
+      "min": [
+        -0.5,
+        0,
+        -0.3148510456085205
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 14,
+      "componentType": 5126,
+      "count": 9917,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 15,
+      "componentType": 5126,
+      "count": 9917,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 16,
+      "componentType": 5126,
+      "count": 9917,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 17,
+      "componentType": 5123,
+      "count": 21309,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 67344,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 67344,
+      "byteOffset": 67344,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 44896,
+      "byteOffset": 134688,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 32148,
+      "byteOffset": 179584,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 7992,
+      "byteOffset": 211732,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 7992,
+      "byteOffset": 219724,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 5328,
+      "byteOffset": 227716,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3600,
+      "byteOffset": 233044,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 37500,
+      "byteOffset": 236644,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 37500,
+      "byteOffset": 274144,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 25000,
+      "byteOffset": 311644,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 25000,
+      "byteOffset": 336644,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 16632,
+      "byteOffset": 361644,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 119004,
+      "byteOffset": 378276,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 119004,
+      "byteOffset": 497280,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 79336,
+      "byteOffset": 616284,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 79336,
+      "byteOffset": 695620,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 42618,
+      "byteOffset": 774956,
+      "target": 34963
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 817576,
+      "uri": "ObjectUVSet.bin"
+    }
+  ]
+}
