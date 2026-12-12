@@ -4,6 +4,7 @@
 #include "InteractionVolumes.h"
 #include "InteractionTrigger.h"
 #include "PrototypeMapComponent.h"
+#include "SoundAuthoring.h"
 #include "TriggerAuthoring.h"
 #include "ComponentVisualizer.h"
 #include "Component/TransformComponent.h"
@@ -161,17 +162,64 @@ namespace
 		DrawMouth(view,at,color,selection==VisualizerSelection::None?"":text);
 	}
 
+	// Range circles of a placed sound, in the sound object's XZ plane (see SoundAuthoring.h).
+	void DrawSoundRanges(const Component& component,GizmoView view,VisualizerSelection)
+	{
+		const auto& icon=static_cast<const SoundIconMarkerComponent&>(component);
+		const GameObject* object=icon.GetGameObject();
+		if(!icon.showRings||!object||object->IsPendingDestroy()||!object->GetWorld().IsEditorWorld())return;
+		const Component* source=SoundAuthoring::FirstSourceOn(*object);
+		const auto* transform=object->GetComponent<TransformComponent>();
+		if(!source||!transform)return;
+		const SoundAuthoring::Ranges ranges=SoundAuthoring::RangesOf(*source);
+		const Vector3 center=transform->GetWorldPosition();
+		view.thickness=2.0f;
+		if(ranges.hearing>0)
+		{
+			view.color=IM_COL32(255,31,20,255);
+			DrawWorldCircle(view,center,{1,0,0},{0,0,1},ranges.hearing);
+		}
+		if(ranges.audible>0)
+		{
+			view.color=IM_COL32(26,179,255,255);
+			DrawWorldCircle(view,center,{1,0,0},{0,0,1},ranges.audible);
+		}
+	}
+
 	// Clickable viewport icon of a hiding marker: a small ring with a post.
 	void DrawHidingMarkerIcon(ImDrawList& drawList,const ImVec2& center,ImU32 color)
 	{
 		drawList.AddCircle(center,6.0f,color,16,1.5f);
 		drawList.AddLine({center.x,center.y-9.0f},{center.x,center.y+9.0f},color,1.5f);
 	}
+
+	// Clickable viewport icon of a trigger: a small square.
+	void DrawTriggerIcon(ImDrawList& drawList,const ImVec2& center,ImU32 color)
+	{
+		drawList.AddRect({center.x-6.0f,center.y-6.0f},{center.x+6.0f,center.y+6.0f},color,0.0f,0,1.5f);
+	}
+
+	// Trigger box: green enter area, orange event trigger, grey disabled. Thicker while selected.
+	void DrawTriggerBox(const Component& component,GizmoView view,VisualizerSelection selection)
+	{
+		const auto& trigger=static_cast<const PrototypeTriggerVolumeComponent&>(component);
+		if(!trigger.Shown())return;
+		const ContentItem* item=trigger.Item();
+		const auto* transform=trigger.GetGameObject()->GetComponent<TransformComponent>();
+		if(!item||!transform)return;
+		view.color=!item->enabled?IM_COL32(102,102,102,255)
+			:item->triggerEvent=="enter"?IM_COL32(38,255,166,255)
+			:IM_COL32(255,166,31,255);
+		view.thickness=selection==VisualizerSelection::Selected?3.0f:1.5f;
+		DrawWorldBox(view,transform->GetWorldMatrix(),item->halfExtents);
+	}
 }
 
 bool RegisterInteractionVolumeVisualizer(ComponentVisualizerRegistry& registry)
 {
 	if(!registry.Register<PassageContentComponent>({.showName="통로 입구/출구",.drawLines=DrawPassagePoints}))return false;
+	if(!registry.Register<SoundIconMarkerComponent>({.showName="소리 반경",.drawLines=DrawSoundRanges}))return false;
+	if(!registry.Register<PrototypeTriggerVolumeComponent>({.showName="트리거 영역",.drawIcon=DrawTriggerIcon,.drawLines=DrawTriggerBox}))return false;
 	if(!registry.Register<PrototypeHidingAnchorComponent>({.showName="은신 진입/숨기/탈출",.drawIcon=DrawHidingMarkerIcon,.drawLines=DrawHidingMarker}))return false;
 	return registry.Register<PrototypePlacementComponent>({
 		.showName="상호작용 박스",

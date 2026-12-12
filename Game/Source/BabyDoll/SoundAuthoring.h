@@ -1,62 +1,35 @@
 #pragma once
 // Editor display for placed sounds: a speaker icon in the scene view and range
-// rings on the floor plane of the sound object.
+// circles around the sound object.
 //  - Icon: SoundIconMarkerComponent is an AudioComponent with no clip, so the
 //    stock editor draws its speaker icon (click it to select the sound). It
 //    never plays anything.
-//  - Red ring: how far Stitch hears it (ObjectSoundEventComponent radius,
+//  - Red circle: how far Stitch hears it (ObjectSoundEventComponent radius,
 //    unless the row is "Ignore" or "ignore radius").
-//  - Blue ring: how far the player hears it (the cue's maxDistanceCm in
+//  - Blue circle: how far the player hears it (the cue's maxDistanceCm in
 //    Config/AudioCues.json, or an Ambient Sound's maxDistance). 2D cues and
-//    cues without a max distance have no blue ring.
-// The rings are meshes built in code that exist only while the editor draws:
-// RefreshAll adds them after the editor UI, HideRings removes them before the
-// next update. Saving, undo and Play therefore never see them, and the map file
-// holds only the icon. Nothing here changes how a sound plays.
-#include "AssetManager.h"
+//    cues without a max distance have no blue circle.
+// The circles are editor lines drawn by the icon's component visualizer
+// (InteractionVolumeVisualizer.cpp), so the World never holds them and the map
+// file holds only the icon. Nothing here changes how a sound plays.
 #include "Component/AudioComponent.h"
 #include "Reflection/TypeRegistry.h"
-#include "Component/StaticMeshComponent.h"
-#include "Component/TransformComponent.h"
 #include "GameObject.h"
-#include "Mesh/StaticMesh.h"
 #include "ObjectSoundAuthoring.h"
 #include "Paths.h"
 #include "PrototypeMapComponent.h"
 #include "SoundAuthoringSources.h"
 #include "World.h"
-#include <cmath>
 #include <filesystem>
 #include <fstream>
-#include <map>
-#include <numbers>
 #include <rapidjson/document.h>
 #include <string>
-#include <type_traits>
 #include <unordered_map>
 
 class SoundIconMarkerComponent final : public AudioComponent {
 public:
   bool showRings = true;
 };
-
-class SoundRangeRingComponent;
-namespace SoundAuthoring {
-inline std::vector<SoundRangeRingComponent *> rings;
-}
-// One ring per class so an object can carry both (one component per type).
-// Not registered: it must never be captured (its mesh has no file).
-class SoundRangeRingComponent : public StaticMeshComponent {
-public:
-  float shownRadius = -1;
-  ~SoundRangeRingComponent() override { std::erase(SoundAuthoring::rings, this); }
-  void OnRegister() override {
-    StaticMeshComponent::OnRegister();
-    SoundAuthoring::rings.push_back(this);
-  }
-};
-class SoundHearingRingComponent final : public SoundRangeRingComponent {};
-class SoundAudibleRingComponent final : public SoundRangeRingComponent {};
 
 namespace SoundAuthoring {
 struct Ranges {
@@ -106,96 +79,34 @@ inline Ranges RangesOf(const Component &source) {
   return r;
 }
 
-// Flat ring in the object's XZ plane, seen from above and below.
-inline std::shared_ptr<const StaticMesh> RingMesh(float radius) {
-  static std::map<int, std::shared_ptr<const StaticMesh>> cache;
-  const int key = static_cast<int>(std::lround(radius));
-  if (auto found = cache.find(key); found != cache.end())
-    return found->second;
-  auto mesh = std::make_shared<StaticMesh>("Sound range ring", "");
-  constexpr int Segments = 96;
-  const float half = std::clamp(radius * 0.004f, 3.f, 12.f);
-  for (int side = 0; side < 2; ++side) {
-    const auto base = static_cast<std::uint32_t>(mesh->vertices.size());
-    const Vector3 normal{0, side == 0 ? 1.f : -1.f, 0};
-    for (int n = 0; n <= Segments; ++n) {
-      const float a = 2.f * std::numbers::pi_v<float> * n / Segments;
-      const float c = std::cos(a), s = std::sin(a);
-      for (float r : {radius - half, radius + half}) {
-        MeshVertex v{};
-        v.position = {c * r, 0, s * r};
-        v.uv = {float(n) / Segments, r < radius ? 0.f : 1.f};
-        v.normal = normal;
-        v.tangent = {-s, 0, c};
-        mesh->vertices.push_back(v);
-      }
-    }
-    for (int n = 0; n < Segments; ++n) {
-      const std::uint32_t i0 = base + n * 2, i1 = i0 + 1, i2 = i0 + 2, i3 = i0 + 3;
-      if (side == 0)
-        mesh->indices.insert(mesh->indices.end(), {i0, i2, i1, i1, i2, i3});
-      else
-        mesh->indices.insert(mesh->indices.end(), {i0, i1, i2, i1, i3, i2});
-    }
-  }
-  cache[key] = mesh;
-  return mesh;
+// First registered sound source on the object (the one whose ranges are drawn),
+// or nullptr.
+inline const Component *FirstSourceOn(const GameObject &object) {
+  for (const Component *source : sources)
+    if (source->GetGameObject() == &object)
+      return source;
+  return nullptr;
 }
 
-template <typename Ring>
-void ShowRing(GameObject &object, float radius, const char *materialPath) {
-  if (radius <= 0 || object.GetComponent<Ring>())
-    return;
-  auto *ring = static_cast<Ring *>(object.AddComponent(std::make_unique<Ring>()));
-  if (!ring)
-    return;
-  // Rings are in world centimetres: undo the object's own world scale.
-  const float scale = std::abs(object.GetComponent<TransformComponent>()->GetWorldTransform().scale.x);
-  const float local = scale > 1e-4f ? radius / scale : radius;
-  ring->SetStaticMesh(RingMesh(local));
-  ring->shownRadius = radius;
-  if (const auto material = AssetManager::Get().LoadMaterial(materialPath))
-    ring->SetMaterial(0, material);
-}
-
-// Removes every ring. Call before anything can capture or save a World.
-inline void HideRings() {
-  const auto now = rings;
-  for (auto *ring : now)
-    if (auto *object = ring->GetGameObject())
-      object->RemoveComponent(ring);
-  rings.clear();
-}
-
-// Adds missing icons (saved with the map, like the patrol pins) and the rings
-// for this frame's drawing. Edit worlds only; call after the editor UI and
-// pair with HideRings before the next update. Returns how many icons it added.
-inline int RefreshAll() {
-  HideRings();
+// Adds the speaker icon (saved with the map, like the patrol pins) to every
+// sound source in an edit World that has none. Call after the editor UI so undo
+// and saves have already run. Returns how many icons it added.
+inline int AddMissingIcons() {
   int added = 0;
   const auto now = sources; // adding components may register more
   for (auto *source : now) {
     auto *object = source->GetGameObject();
     if (!object || object->IsPendingDestroy() || !object->GetWorld().IsEditorWorld())
       continue;
-    auto *icon = object->GetComponent<SoundIconMarkerComponent>();
-    if (!icon) {
-      icon = static_cast<SoundIconMarkerComponent *>(object->AddComponent(std::make_unique<SoundIconMarkerComponent>()));
-      if (!icon)
-        continue;
-      ++added;
-    }
-    if (!icon->showRings)
+    if (object->GetComponent<SoundIconMarkerComponent>())
       continue;
-    const Ranges r = RangesOf(*source);
-    ShowRing<SoundHearingRingComponent>(*object, r.hearing, "Game/Content/BabyDoll/SoundAuthoring/Hearing.material.json");
-    ShowRing<SoundAudibleRingComponent>(*object, r.audible, "Game/Content/BabyDoll/SoundAuthoring/Audible.material.json");
+    if (object->AddComponent(std::make_unique<SoundIconMarkerComponent>()))
+      ++added;
   }
   return added;
 }
 
 inline bool Register(TypeRegistry<Component> &r) {
-  // The rings are not registered on purpose (see HideRings).
   if (!r.Register<SoundIconMarkerComponent, AudioComponent>(
           "SoundIconMarkerComponent",
           {.isInternal = true, .description = "소리 아이콘 (에디터 전용 · 재생하지 않음)"}))

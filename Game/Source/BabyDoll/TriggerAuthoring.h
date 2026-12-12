@@ -1,12 +1,8 @@
 #pragma once
-#include "AssetManager.h"
-#include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
 #include "GameObject.h"
 #include "LevelScenario.h"
-#include "Mesh/StaticMesh.h"
 #include "PrototypeMapComponent.h"
-#include "Renderer/Material.h"
 #include "World.h"
 #include <imgui.h>
 
@@ -26,20 +22,16 @@ std::string EventName(const std::string &event);
 std::string FlagName(const std::string &flag);
 } // namespace TriggerAuthoring
 
-// Game-owned editor-only mesh. A shared file-backed unit frame follows the
-// trigger Transform, so native picking, scaling, saving and undo all agree.
-class PrototypeTriggerVolumeComponent final : public StaticMeshComponent {
+// Game-owned editor-only trigger box. The icon's component visualizer
+// (InteractionVolumeVisualizer.cpp) draws it from the trigger Transform.
+class PrototypeTriggerVolumeComponent final : public Component {
 public:
   bool previewEnabled = true;
   mutable ContentItem resolvedItem;
   ~PrototypeTriggerVolumeComponent() override;
   void OnRegister() override {
-    StaticMeshComponent::OnRegister();
+    Component::OnRegister();
     TriggerAuthoring::volumes.push_back(this);
-  }
-  void BeginPlay() override {
-    StaticMeshComponent::BeginPlay();
-    SetStaticMesh(nullptr);
   }
   ContentItem *Item();
   const ContentItem *Item() const;
@@ -62,14 +54,11 @@ public:
   std::string RegionNote() const;
   std::vector<std::string> Conditions() const;
   std::vector<std::string> Actions() const;
-  void Refresh();
+  // True when the editor-world box passes the panel, floor and per-trigger filters.
+  bool Shown() const;
 };
 
 namespace TriggerAuthoring {
-inline void RefreshAll() {
-  for (auto *c : volumes)
-    c->Refresh();
-}
 // ImGui panel for editor worlds. Call only while the editor is editing (not in Play).
 void DrawPanel();
 bool Register(TypeRegistry<Component> &r);

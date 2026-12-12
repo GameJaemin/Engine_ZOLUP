@@ -5,7 +5,7 @@
 class Component;
 
 // Sound components that register here get an editor speaker icon and range
-// rings (SoundAuthoring.h). Kept apart so the sound components need no
+// circles (SoundAuthoring.h). Kept apart so the sound components need no
 // renderer or editor headers.
 namespace SoundAuthoring {
 inline std::vector<Component *> sources;

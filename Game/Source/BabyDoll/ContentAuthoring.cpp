@@ -5,6 +5,7 @@
 #include "Component/PrefabInstanceComponent.h"
 #include "Component/SkinComponent.h"
 #include "GameObject.h"
+#include "Mesh/StaticMesh.h"
 #include "Prefab/Prefab.h"
 #include "HidingAuthoring.h"
 #include "LevelScenario.h"
@@ -441,7 +442,7 @@ auto ContentAuthoring::ReplaceArt(PrototypePlacementComponent &p, std::string pa
       old.push_back(child);
   for (auto *child : old)
     world.DestroyGameObject(child);
-  if (auto *mesh = root->GetComponent<StaticMeshComponent>(); mesh && !dynamic_cast<PrototypeTriggerVolumeComponent *>(mesh))
+  if (auto *mesh = root->GetComponent<StaticMeshComponent>())
     mesh->SetStaticMesh(nullptr);
   if (!visual->SetParent(root))
     return false;
@@ -593,8 +594,7 @@ auto ContentAuthoring::FitVisualBounds(PrototypePlacementComponent &p, bool fit)
     auto matrix = node->GetComponent<TransformComponent>()->GetWorldMatrix();
     for (const auto &component : node->GetComponents())
       if (auto *mesh = dynamic_cast<StaticMeshComponent *>(component.get());
-          mesh && !dynamic_cast<PrototypeTriggerVolumeComponent *>(mesh) &&
-          mesh->GetStaticMesh())
+          mesh && mesh->GetStaticMesh())
         for (const auto &vertex : mesh->GetStaticMesh()->vertices) {
           auto v =
               inverse.TransformPoint(matrix.TransformPoint(vertex.position));

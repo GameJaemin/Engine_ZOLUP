@@ -1,4 +1,5 @@
 #pragma once
+#include "Component/StaticMeshComponent.h"
 #include "HideTableComponent.h"
 #include "Paths.h"
 #include "TriggerAuthoring.h"
