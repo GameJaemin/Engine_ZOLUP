@@ -8,6 +8,8 @@
 
 #include <Windows.h>
 
+#include <vector>
+
 class WindowsFileDropTarget;
 
 /** 엔진보다 먼저 창 메시지를 보는 함수다. 엔진의 메시지 처리는 바꾸지 않는다. */
@@ -68,16 +70,17 @@ public:
 	bool GetClientSize(int& outWidth, int& outHeight) const;
 
 	/**
-	 * Windowed 창의 클라이언트 영역을 width x height 실제 픽셀로 바꾼다. 창의 왼쪽 위 위치를 유지하고, 작업 영역을 넘으면 안으로 옮긴다. 최대화 상태면 먼저 푼다.
-	 * Windowed가 아니거나, 최소화 중이거나, 크기가 0 이하이거나, 테두리를 더한 창이 작업 영역보다 크면 false이며 바꾸지 않는다.
+	 * Windowed 창의 클라이언트 영역을 width x height 실제 픽셀로 바꾼다. 창의 왼쪽 위 위치를 유지하고, 작업 영역을 넘으면 안으로 옮긴다.
+	 * 작업 영역보다 큰 창은 작업 영역 왼쪽 위에 붙이며 아래쪽이나 오른쪽이 작업 표시줄 뒤나 화면 밖으로 넘친다. 최대화 상태면 먼저 푼다.
+	 * Windowed가 아니거나, 최소화 중이거나, 크기가 0 이하이거나, 클라이언트 크기가 모니터보다 크면 false이며 바꾸지 않는다.
 	 */
 	bool SetClientSize(int width, int height);
 
-	/**
-	 * Windowed 창이 지금 모니터의 작업 영역에 들어가는 가장 큰 클라이언트 크기를 실제 픽셀로 조회한다.
-	 * 테두리 없는 전체 화면 중에도 Windowed로 돌아갈 때의 테두리로 계산한다. 창이 없거나 실패하면 false이며 출력값을 유지한다.
-	 */
-	bool GetMaxClientSize(int& outWidth, int& outHeight) const;
+	/** 창이 있는 모니터의 전체 크기(작업 표시줄 포함)를 실제 픽셀로 조회한다. 창이 없거나 실패하면 false이며 출력값을 유지한다. */
+	bool GetMonitorSize(int& outWidth, int& outHeight) const;
+
+	/** 창이 있는 모니터가 지원하는 표시 모드의 크기를 실제 픽셀로 조회한다. 주사율과 색 깊이만 다른 같은 크기도 그대로 들어 있다. 창이 없거나 실패하면 false이며 출력은 비운다. */
+	bool GetMonitorDisplayModes(std::vector<SIZE>& outModes) const;
 
 	/** 창의 최소화 상태를 조회한다. 창이 없으면 false다. */
 	bool IsMinimized() const;

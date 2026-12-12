@@ -501,29 +501,58 @@ bool WindowsApplication::GetWindowedFrameMetrics(RECT& outWorkRect, SIZE& outFra
 	return true;
 }
 
-bool WindowsApplication::GetMaxClientSize(int& outWidth, int& outHeight) const
+bool WindowsApplication::GetMonitorSize(int& outWidth, int& outHeight) const
 {
-	RECT workRect = {};
-	SIZE frameSize = {};
-	if (window == nullptr || !GetWindowedFrameMetrics(workRect, frameSize)) { return false; }
+	if (window == nullptr) { return false; }
 
-	outWidth = (workRect.right - workRect.left) - frameSize.cx;
-	outHeight = (workRect.bottom - workRect.top) - frameSize.cy;
+	MONITORINFO monitorInfo = { sizeof(monitorInfo) };
+	if (!GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitorInfo))
+	{
+		LogWindowsError("GetMonitorInfoW", GetLastError());
+		return false;
+	}
+
+	outWidth = monitorInfo.rcMonitor.right - monitorInfo.rcMonitor.left;
+	outHeight = monitorInfo.rcMonitor.bottom - monitorInfo.rcMonitor.top;
 	return true;
+}
+
+bool WindowsApplication::GetMonitorDisplayModes(std::vector<SIZE>& outModes) const
+{
+	outModes.clear();
+	if (window == nullptr) { return false; }
+
+	// 표시 모드는 모니터 장치 이름으로 조회하므로 MONITORINFOEXW로 이름까지 받는다.
+	MONITORINFOEXW monitorInfo = {};
+	monitorInfo.cbSize = sizeof(monitorInfo);
+	if (!GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitorInfo))
+	{
+		LogWindowsError("GetMonitorInfoW", GetLastError());
+		return false;
+	}
+
+	DEVMODEW mode = {};
+	mode.dmSize = sizeof(mode);
+	for (DWORD modeIndex = 0; EnumDisplaySettingsW(monitorInfo.szDevice, modeIndex, &mode); ++modeIndex)
+	{
+		outModes.push_back({ static_cast<LONG>(mode.dmPelsWidth), static_cast<LONG>(mode.dmPelsHeight) });
+	}
+	return !outModes.empty();
 }
 
 bool WindowsApplication::SetClientSize(int width, int height)
 {
 	if (window == nullptr || windowMode != WindowMode::Windowed || IsIconic(window) || width <= 0 || height <= 0) { return false; }
 
+	// 모니터보다 큰 창은 Windows가 줄여 요청과 다른 크기가 되므로 거절한다. 작업 영역보다 큰 것은 허용한다.
+	int monitorWidth = 0, monitorHeight = 0;
+	if (!GetMonitorSize(monitorWidth, monitorHeight) || width > monitorWidth || height > monitorHeight) { return false; }
+
 	RECT workRect = {};
 	SIZE frameSize = {};
 	if (!GetWindowedFrameMetrics(workRect, frameSize)) { return false; }
-
-	// 작업 영역은 모니터에서 작업 표시줄을 뺀 영역이다. 넘치면 창 일부가 화면 밖에 놓이므로 줄이지 않고 거절한다.
 	const LONG windowWidth = width + frameSize.cx;
 	const LONG windowHeight = height + frameSize.cy;
-	if (windowWidth > workRect.right - workRect.left || windowHeight > workRect.bottom - workRect.top) { return false; }
 
 	// 최대화된 창의 크기만 바꾸면 Windows가 최대화 상태로 계속 기억하므로 먼저 푼다.
 	if (IsZoomed(window)) { ShowWindow(window, SW_RESTORE); }
@@ -535,9 +564,10 @@ bool WindowsApplication::SetClientSize(int width, int height)
 		return false;
 	}
 
-	// 사용자가 놓은 왼쪽 위를 유지하고, 커진 창이 작업 영역을 넘으면 넘친 만큼 안으로 옮긴다. 크기는 위에서 작업 영역 안으로 확인했다.
-	const LONG left = std::clamp(currentRect.left, workRect.left, workRect.right - windowWidth);
-	const LONG top = std::clamp(currentRect.top, workRect.top, workRect.bottom - windowHeight);
+	// 사용자가 놓은 왼쪽 위를 유지하되 오른쪽, 아래로 넘치면 안으로 옮긴다. 작업 영역보다 큰 창은 왼쪽 위에 붙여 제목 표시줄이 보이게 한다.
+	// std::clamp는 아래 한계가 위 한계보다 크면 쓸 수 없어 나눠 계산한다. Windows.h의 min, max 매크로를 피하려고 괄호로 감싼다.
+	const LONG left = (std::max)(workRect.left, (std::min)(currentRect.left, workRect.right - windowWidth));
+	const LONG top = (std::max)(workRect.top, (std::min)(currentRect.top, workRect.bottom - windowHeight));
 	if (!SetWindowPos(window, nullptr, left, top, windowWidth, windowHeight, SWP_NOZORDER | SWP_NOACTIVATE))
 	{
 		LogWindowsError("SetWindowPos", GetLastError());
@@ -734,6 +764,20 @@ LRESULT WindowsApplication::WindowProc(HWND windowHandle, UINT message, WPARAM w
 				}
 			}
 			break;
+
+		case WM_GETMINMAXINFO:
+		{
+			// Windows 기본 최대 크기는 테두리를 포함한 창 크기여서, 클라이언트 영역을 모니터만큼 키우면 줄어든다. 테두리만큼 넓힌다(Unreal과 같음).
+			RECT workRect = {};
+			SIZE frameSize = {};
+			if (windowsApplication->GetWindowedFrameMetrics(workRect, frameSize))
+			{
+				MINMAXINFO* minMaxInfo = reinterpret_cast<MINMAXINFO*>(lParam);
+				minMaxInfo->ptMaxTrackSize.x += frameSize.cx;
+				minMaxInfo->ptMaxTrackSize.y += frameSize.cy;
+			}
+			return 0;
+		}
 
 		case WM_SETCURSOR:
 			if (reinterpret_cast<HWND>(wParam) == windowHandle && LOWORD(lParam) == HTCLIENT)

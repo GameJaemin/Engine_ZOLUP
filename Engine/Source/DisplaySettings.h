@@ -2,7 +2,16 @@
 
 #include "WindowMode.h"
 
+#include <vector>
+
 class WindowsApplication;
+
+/** 해상도 한 개다. 실제 픽셀이며, 창 모드에서는 클라이언트 크기다. */
+struct ScreenResolution
+{
+	int width = 0;
+	int height = 0;
+};
 
 /**
  * 게임 코드가 원하는 화면 출력 설정(창 모드, 창 모드 해상도)이다. Engine이 소유하고 창에 적용하며, 파일 저장은 하지 않는다(저장은 게임이 한다).
@@ -31,12 +40,25 @@ public:
 
 	/**
 	 * 창 모드 해상도(클라이언트 크기, 실제 픽셀)를 정한다. 0 이하이면 크기를 바꾸지 않는다. 지금 값과 같으면 아무것도 하지 않는다.
-	 * 창 적용이 허용되어 있고 지금 Windowed면 바로 적용하고, 아니면 다음에 Windowed가 될 때 적용한다. 작업 영역보다 크면 적용하지 않고 값만 남긴다.
+	 * 창 적용이 허용되어 있고 지금 Windowed면 바로 적용하고, 아니면 다음에 Windowed가 될 때 적용한다. 모니터보다 크면 적용하지 않고 값만 남긴다.
 	 */
 	void SetWindowedResolution(int width, int height);
 
-	/** 창 모드로 쓸 수 있는 가장 큰 해상도를 실제 픽셀로 조회한다. 테두리 없는 전체 화면 중에도 쓸 수 있다. 실패하면 false이며 출력값을 유지한다. */
+	/** 창 모드로 쓸 수 있는 가장 큰 해상도(창이 있는 모니터 크기)를 실제 픽셀로 조회한다. 작업 영역보다 크면 작업 표시줄에 가려진 채 적용된다. 실패하면 false이며 출력값을 유지한다. */
 	bool GetMaxWindowedResolution(int& outWidth, int& outHeight) const;
+
+	/**
+	 * 지금 모니터 크기에 맞춘 창 모드 해상도를 돌려준다(Unreal GetConvenientWindowedResolutions와 같은 계산).
+	 * 모니터 긴 변의 1/2, 2/3, 3/4, 5/6 배율마다 16:9, 16:10, 4:3 순서로 넣으며, 1280x720 이상이고 모니터보다 작은 것만 둔다.
+	 * 실패하면 false이며 출력은 비운다.
+	 */
+	bool GetWindowedResolutions(std::vector<ScreenResolution>& outResolutions) const;
+
+	/**
+	 * 창이 있는 모니터가 지원하는 해상도를 작은 것부터 중복 없이 돌려준다(Unreal GetSupportedFullscreenResolutions와 같은 목록).
+	 * 세로 720 미만은 빼고, 남는 것이 없으면 가장 큰 것만 둔다. 창 모드 메뉴는 GetMaxWindowedResolution보다 큰 것을 걸러 쓴다. 실패하면 false이며 출력은 비운다.
+	 */
+	bool GetSupportedResolutions(std::vector<ScreenResolution>& outResolutions) const;
 
 private:
 	friend class Engine;
