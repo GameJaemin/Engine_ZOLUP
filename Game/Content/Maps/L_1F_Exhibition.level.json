@@ -29146,15 +29146,15 @@
 					"targetName": "Art readable blockout (replaceable)"
 				}]
 		}, {
-			"id": "2f60cc50-9b24-4c72-b7b3-1aaa4f61a159",
-			"name": "Exhibition wall | Main Hall partition | 06.001",
+			"id": "08fd23fa-b0ed-499d-b3c7-d30e1b01dc83",
+			"name": "Exhibition wall | Main Hall partition | Gap fill",
 			"folder": "Art (standalone)",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1572.32, 0.0, 3808.0],
-						"rotationQuaternion": [0.0, 0.707107, 0.0, 0.707107],
-						"scale": [0.941708, 1.0, 0.8]
+						"position": [-1572.323, 0.0, 3785.475],
+						"rotationQuaternion": [0.0, 0.70710677, 0.0, 0.70710677],
+						"scale": [0.73, 1.0, 0.8]
 					}
 				}, {
 					"type": "StaticMeshComponent",
@@ -29164,6 +29164,39 @@
 						},
 						"materials": []
 					}
+				}]
+		}, {
+			"id": "89a2dccf-8657-453a-afff-6741ba5028a5",
+			"name": "Block | Main Hall partition gap fill",
+			"folder": "Collision (generated)",
+			"prefab": "Game/Content/Prefabs/Kit/Block.prefab.json",
+			"transform": {
+				"position": [-1572.323, 0.0, 3785.475],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [0.0, 130.0, 0.0]
+				}, {
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "halfExtents",
+					"value": [12.4, 130.0, 73.0]
+				}, {
+					"target": "4e5b8cc6-6b6d-4cbc-8935-ded28a5cd5f3",
+					"targetName": "Block · 기능",
+					"component": "CollisionContentComponent",
+					"field": "identityOwner",
+					"value": "17307471-4bdf-4602-8a04-b831096d9173"
+				}],
+			"removedObjects": [{
+					"target": "0e2b6844-b60f-4f43-a20a-84bae76422ef",
+					"targetName": "Art readable blockout (replaceable)"
 				}]
 		}]
 }
