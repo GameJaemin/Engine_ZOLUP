@@ -132,9 +132,13 @@ namespace
 			}
 			outNode.name.assign(name->value.GetString(), name->value.GetStringLength());
 			// 유일성은 에디터가 지킨다. 겹치면 FindWidget이 앞의 위젯을 찾으므로 실패로 보지 않는다.
-			if (!outNode.name.empty() && !usedNames.insert(outNode.name).second)
+			if (!outNode.name.empty())
 			{
-				Log::Write(LogLevel::Warning, "WidgetTree", std::format("{}: widget name '{}' is used more than once", context, outNode.name));
+				const bool firstUseOfName = usedNames.insert(outNode.name).second;
+				if (!firstUseOfName)
+				{
+					Log::Write(LogLevel::Warning, "WidgetTree", std::format("{}: widget name '{}' is used more than once", context, outNode.name));
+				}
 			}
 		}
 

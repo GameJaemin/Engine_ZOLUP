@@ -55,7 +55,11 @@ namespace
 		for (std::uint32_t mip = 0; mip < mipLevels; ++mip)
 		{
 			// 앞 밉이 이미 1이면 더 줄일 수 없으므로 밉 수가 너무 많은 것이다.
-			if (mip > 0 && (size >> (mip - 1)) <= 1) { return std::nullopt; }
+			if (mip > 0)
+			{
+				const std::uint32_t previousMipSize = size >> (mip - 1);
+				if (previousMipSize <= 1) { return std::nullopt; }
+			}
 			const std::size_t mipSize = std::max(1u, size >> mip);
 			faceBytes += mipSize * mipSize * BytesPerTexel;
 		}
@@ -80,7 +84,10 @@ namespace
 
 		// 픽셀 배열을 만들기 전에 파일에 그만큼 남아 있는지 확인한다.
 		const std::optional<std::size_t> pixelBytes = GetCubePixelBytes(size, mipLevels);
-		if (!pixelBytes.has_value() || bytes.size() - offset < *pixelBytes) { return false; }
+		if (!pixelBytes.has_value()) { return false; }
+
+		const std::size_t remainingBytes = bytes.size() - offset;
+		if (remainingBytes < *pixelBytes) { return false; }
 
 		TexturePixelData cube;
 		cube.format = TextureFormat::RGBA16Float;

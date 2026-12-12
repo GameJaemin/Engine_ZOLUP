@@ -82,7 +82,8 @@ bool TransformComponent::SetRotationQuaternion(const Quaternion& newRotation)
 	// 정규화하면 값이 바뀌어 저장한 회전을 그대로 되돌릴 수 없으므로 하지 않는다.
 	constexpr float UnitLengthTolerance = 0.001f;
 	const float lengthSquared = newRotation.x * newRotation.x + newRotation.y * newRotation.y + newRotation.z * newRotation.z + newRotation.w * newRotation.w;
-	if (std::fabs(std::sqrt(lengthSquared) - 1.0f) > UnitLengthTolerance) { return false; }
+	const float unitLengthError = std::fabs(std::sqrt(lengthSquared) - 1.0f);
+	if (unitLengthError > UnitLengthTolerance) { return false; }
 
 	transform.rotation = newRotation;
 	return true;

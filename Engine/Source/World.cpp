@@ -135,7 +135,8 @@ GameObject* World::RegisterGameObject(std::unique_ptr<GameObject> newGameObject,
 
 	GameObject* gameObject = newGameObject.get();
 	// 저장이나 복제에서 온 ID가 이미 있으면 데이터 손상이나 중복 등록이므로 다시 발급하지 않고 거절한다.
-	if (!gameObjectsByID.emplace(objectID, gameObject).second) { return nullptr; }
+	const bool registeredByID = gameObjectsByID.emplace(objectID, gameObject).second;
+	if (!registeredByID) { return nullptr; }
 
 	gameObject->SetObjectID(objectID);
 	// 공간을 확보했으므로 여기서는 실패하지 않는다.

@@ -956,7 +956,8 @@ std::shared_ptr<const Prefab> AssetManager::LoadPrefab(std::string_view relative
 	if (cachedPrefab != prefabs.end()) { return cachedPrefab->second; }
 
 	// 인스턴스가 자기를 다시 담으면(A가 B를, B가 A를 담는 경우) 끝없이 불러오게 되므로, 불러오는 중인 Prefab을 다시 요청하면 실패한다.
-	if (!loadingPrefabs.insert(cacheKey).second)
+	const bool markedAsLoading = loadingPrefabs.insert(cacheKey).second;
+	if (!markedAsLoading)
 	{
 		Log::Write(LogLevel::Error, "AssetManager", std::format("{}: prefab instance cycle", relativePath));
 		return nullptr;

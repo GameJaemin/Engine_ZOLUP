@@ -1618,7 +1618,10 @@ namespace
 			if (!key.has_value()) { return PrefabDependencyResult::Unreadable; }
 			if (*key == targetKey) { return PrefabDependencyResult::Cycle; }
 			// 모델 원본은 다른 Prefab을 담지 않고, 모델 캐시는 Prefab 파일을 내려도 지워지지 않아 다시 읽기에 영향이 없다.
-			if (IsModelPrefabPath(*key) || !visitedKeys.insert(*key).second) { continue; }
+			if (IsModelPrefabPath(*key)) { continue; }
+
+			const bool firstVisit = visitedKeys.insert(*key).second;
+			if (!firstVisit) { continue; }
 
 			const std::optional<Prefab> file = LoadPrefabFile(absolutePath, assets);
 			if (!file.has_value()) { return PrefabDependencyResult::Unreadable; }

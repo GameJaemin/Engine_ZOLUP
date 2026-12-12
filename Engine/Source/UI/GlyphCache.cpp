@@ -43,13 +43,17 @@ FontAtlasPage::FontAtlasPage(std::uint32_t newIndex, std::uint32_t newWidth, std
 bool FontAtlasPage::TryAllocate(std::uint32_t allocWidth, std::uint32_t allocHeight, std::uint32_t& outX, std::uint32_t& outY)
 {
 	// 지금 줄에 가로 자리가 없으면 다음 줄로 내려간다.
-	if (cursorX + allocWidth + GlyphSpacing > width)
+	std::uint32_t paddedRight = cursorX + allocWidth + GlyphSpacing;
+	if (paddedRight > width)
 	{
 		cursorX = GlyphSpacing;
 		cursorY += rowHeight + GlyphSpacing;
 		rowHeight = 0;
+		paddedRight = cursorX + allocWidth + GlyphSpacing;
 	}
-	if (cursorX + allocWidth + GlyphSpacing > width || cursorY + allocHeight + GlyphSpacing > height) { return false; }
+
+	const std::uint32_t paddedBottom = cursorY + allocHeight + GlyphSpacing;
+	if (paddedRight > width || paddedBottom > height) { return false; }
 
 	outX = cursorX;
 	outY = cursorY;
@@ -211,7 +215,9 @@ GlyphCache::FaceEntry* GlyphCache::PrepareFace(const std::shared_ptr<const Font>
 bool GlyphCache::AddToAtlas(std::uint32_t bitmapWidth, std::uint32_t bitmapHeight, const unsigned char* buffer,
 	std::uint32_t pitch, GlyphEntry& entry)
 {
-	if (bitmapWidth + GlyphSpacing * 2 > AtlasPageSize || bitmapHeight + GlyphSpacing * 2 > AtlasPageSize)
+	const std::uint32_t paddedWidth = bitmapWidth + GlyphSpacing * 2;
+	const std::uint32_t paddedHeight = bitmapHeight + GlyphSpacing * 2;
+	if (paddedWidth > AtlasPageSize || paddedHeight > AtlasPageSize)
 	{
 		Log::Write(LogLevel::Error, "GlyphCache", std::format("Glyph {}x{} is larger than atlas page", bitmapWidth, bitmapHeight));
 		return false;

@@ -54,7 +54,8 @@ namespace
 		{
 			TextureSubresourceLayout layout;
 			if (!GetMipLayout(data.format, data.width, data.height, mip, layout)) { return false; }
-			if (layout.size > (std::numeric_limits<std::size_t>::max)() - total) { return false; }
+			const std::size_t remainingCapacity = (std::numeric_limits<std::size_t>::max)() - total;
+			if (layout.size > remainingCapacity) { return false; }
 			total += layout.size;
 		}
 		outSize = total;
