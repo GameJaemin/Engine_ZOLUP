@@ -497,8 +497,13 @@ std::optional<float> GameplaySpace::GroundHeight(const Vector3 &point,
     evaluateFloor(baseGroundTransform);
   for (const Transform &transform : additionalGroundFloors)
     evaluateFloor(transform);
+  // Patches that meet edge to edge (one ends at x, the next starts at x) can
+  // leave a float hairline that neither contains; a 1 cm seam keeps that
+  // line walkable, so routes through such a doorway are not cut.
+  constexpr float Seam = 1.0f;
   for (const GroundPatch &patch : groundPatches) {
-    if (!patch.Contains(point)) {
+    if (point.x < patch.minimum.x - Seam || point.x > patch.maximum.x + Seam ||
+        point.z < patch.minimum.z - Seam || point.z > patch.maximum.z + Seam) {
       continue;
     }
     const float height = patch.Height(point);
