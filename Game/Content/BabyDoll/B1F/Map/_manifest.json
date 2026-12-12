@@ -1,0 +1,1181 @@
+[
+ {
+  "name": "Floor_L_메인 홀_7",
+  "collection": "B1F_Floor_Lower",
+  "struct": true,
+  "pivot": [
+   -7.550000190734863,
+   18.0,
+   -0.10000000149011612
+  ],
+  "size": [
+   44.30000305175781,
+   54.19999694824219,
+   0.20000000298023224
+  ],
+  "meshes": [
+   "M000_Floor_L___7"
+  ],
+  "faces": 5
+ },
+ {
+  "name": "Floor_U_직원용 화물엘베",
+  "collection": "B1F_Floor_Upper",
+  "struct": true,
+  "pivot": [
+   -19.5,
+   -16.600000381469727,
+   6.900000095367432
+  ],
+  "size": [
+   15.200000762939453,
+   15.0,
+   0.19999980926513672
+  ],
+  "meshes": [
+   "M001_Floor_U__"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Floor_U_복도_0",
+  "collection": "B1F_Floor_Upper",
+  "struct": true,
+  "pivot": [
+   -6.350000381469727,
+   -5.725000381469727,
+   6.900000095367432
+  ],
+  "size": [
+   41.5,
+   6.750000476837158,
+   0.19999980926513672
+  ],
+  "meshes": [
+   "M002_Floor_U__0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Floor_U_계단",
+  "collection": "B1F_Floor_Upper",
+  "struct": true,
+  "pivot": [
+   -1.7521171569824219,
+   -13.600000381469727,
+   6.900000095367432
+  ],
+  "size": [
+   5.219999313354492,
+   9.0,
+   0.19999980926513672
+  ],
+  "meshes": [
+   "M003_Floor_U_"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_qqmvop_0_2",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -26.24449920654297,
+   22.350000381469727,
+   3.1999995708465576
+  ],
+  "size": [
+   1.3109989166259766,
+   0.20000076293945312,
+   6.399999141693115
+  ],
+  "meshes": [
+   "M004_Wall_qqmvop_0_2"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_qqmvop_1_0",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -24.089000701904297,
+   22.350000381469727,
+   4.799999713897705
+  ],
+  "size": [
+   3.0,
+   0.20000076293945312,
+   3.1999990940093994
+  ],
+  "meshes": [
+   "M005_Wall_qqmvop_1_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_qqmvop_4_1_1",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -13.350000381469727,
+   22.350000381469727,
+   3.200000762939453
+  ],
+  "size": [
+   15.09999942779541,
+   0.20000076293945312,
+   6.400001525878906
+  ],
+  "meshes": [
+   "M006_Wall_qqmvop_4_1_1"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_omcg1r_0_0",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -21.0,
+   37.17499923706055,
+   3.200000047683716
+  ],
+  "size": [
+   0.20000076293945312,
+   3.6500015258789062,
+   6.400000095367432
+  ],
+  "meshes": [
+   "M007_Wall_omcg1r_0_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_omcg1r_1_0",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -21.0,
+   34.650001525878906,
+   4.199999809265137
+  ],
+  "size": [
+   0.20000076293945312,
+   1.3999977111816406,
+   4.400000095367432
+  ],
+  "meshes": [
+   "M008_Wall_omcg1r_1_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_omcg1r_2_0",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -21.0,
+   28.200000762939453,
+   3.200000047683716
+  ],
+  "size": [
+   0.20000076293945312,
+   11.5,
+   6.400000095367432
+  ],
+  "meshes": [
+   "M009_Wall_omcg1r_2_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_9s1u6f_0_0",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -6.25,
+   39.0,
+   3.200000047683716
+  ],
+  "size": [
+   41.29999923706055,
+   0.1999969482421875,
+   6.400000095367432
+  ],
+  "meshes": [
+   "M010_Wall_9s1u6f_0_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_480ka3_0_0_0",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   14.5,
+   14.999999046325684,
+   5.5
+  ],
+  "size": [
+   0.20000076293945312,
+   48.19999694824219,
+   11.0
+  ],
+  "meshes": [
+   "M011_Wall_480ka3_0_0_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_0j57f3_0_0",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -28.299999237060547,
+   45.0,
+   5.5
+  ],
+  "size": [
+   2.3999996185302734,
+   0.1999969482421875,
+   11.0
+  ],
+  "meshes": [
+   "M012_Wall_0j57f3_0_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_oxi7l2_0_0_0",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -27.0,
+   41.375,
+   5.5
+  ],
+  "size": [
+   0.20000076293945312,
+   7.4499969482421875,
+   11.0
+  ],
+  "meshes": [
+   "M013_Wall_oxi7l2_0_0_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_wfyzhn_0_0",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -24.474998474121094,
+   4.5,
+   3.3499999046325684
+  ],
+  "size": [
+   4.83799934387207,
+   0.19999980926513672,
+   6.699999809265137
+  ],
+  "meshes": [
+   "M014_Wall_wfyzhn_0_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_wfyzhn_1_0",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -20.652999877929688,
+   4.5,
+   4.724999904632568
+  ],
+  "size": [
+   2.805999755859375,
+   0.19999980926513672,
+   3.9499998092651367
+  ],
+  "meshes": [
+   "M015_Wall_wfyzhn_1_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_wfyzhn_2_0_0",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -18.575000762939453,
+   4.5,
+   3.3499999046325684
+  ],
+  "size": [
+   1.3500003814697266,
+   0.19999980926513672,
+   6.699999809265137
+  ],
+  "meshes": [
+   "M016_Wall_wfyzhn_2_0_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_ghxlru_0_0_0",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -18.0,
+   2.8405001163482666,
+   3.3499999046325684
+  ],
+  "size": [
+   0.20000076293945312,
+   3.11899995803833,
+   6.699999809265137
+  ],
+  "meshes": [
+   "M017_Wall_ghxlru_0_0_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_ghxlru_1_0_0",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -18.0,
+   0.515500009059906,
+   4.324999809265137
+  ],
+  "size": [
+   0.20000076293945312,
+   1.531000018119812,
+   4.75
+  ],
+  "meshes": [
+   "M018_Wall_ghxlru_1_0_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_ghxlru_2_0_0",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -18.0,
+   -1.2000000476837158,
+   3.3499999046325684
+  ],
+  "size": [
+   0.20000076293945312,
+   1.9000000953674316,
+   6.699999809265137
+  ],
+  "meshes": [
+   "M019_Wall_ghxlru_2_0_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_northL_0_0",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -6.25,
+   -2.25,
+   3.5
+  ],
+  "size": [
+   41.29999923706055,
+   0.19999980926513672,
+   7.0
+  ],
+  "meshes": [
+   "M020_Wall_northL_0_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_shaftW_0_0",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -29.600000381469727,
+   18.0,
+   5.5
+  ],
+  "size": [
+   0.20000076293945312,
+   54.19999694824219,
+   11.0
+  ],
+  "meshes": [
+   "M021_Wall_shaftW_0_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_86vn_L_1_0",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -27.0,
+   34.88100051879883,
+   7.099999904632568
+  ],
+  "size": [
+   0.20000076293945312,
+   5.538002014160156,
+   7.800000190734863
+  ],
+  "meshes": [
+   "M022_Wall_86vn_L_1_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_86vn_L_2_0_0",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -27.0,
+   22.243999481201172,
+   5.5
+  ],
+  "size": [
+   0.20000076293945312,
+   0.011999130249023438,
+   11.0
+  ],
+  "meshes": [
+   "M023_Wall_86vn_L_2_0_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_86vn_L_2_0_1",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -27.0,
+   27.180999755859375,
+   5.5
+  ],
+  "size": [
+   0.20000076293945312,
+   9.86199951171875,
+   11.0
+  ],
+  "meshes": [
+   "M024_Wall_86vn_L_2_0_1"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_86vn_N_0_0_1",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -27.0,
+   1.125,
+   5.5
+  ],
+  "size": [
+   0.20000076293945312,
+   6.949999809265137,
+   11.0
+  ],
+  "meshes": [
+   "M025_Wall_86vn_N_0_0_1"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_qqmvop_4_4",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -26.862499237060547,
+   13.419000625610352,
+   5.46999979019165
+  ],
+  "size": [
+   0.7269992828369141,
+   17.63800048828125,
+   11.0600004196167
+  ],
+  "meshes": [
+   "M026_Wall_qqmvop_4_4"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_ControlRoom_East",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -5.900000095367432,
+   33.147300720214844,
+   3.200000047683716
+  ],
+  "size": [
+   0.19999980926513672,
+   11.505399703979492,
+   6.400000095367432
+  ],
+  "meshes": [
+   "M027_Wall_ControlRoom_East"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_qqmvop_0_2.001",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -21.74449920654297,
+   22.350000381469727,
+   3.200000524520874
+  ],
+  "size": [
+   1.6890010833740234,
+   0.20000076293945312,
+   6.399999141693115
+  ],
+  "meshes": [
+   "M028_Wall_qqmvop_0_2_001"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_qqmvop_4_1_1.001",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -6.25,
+   22.350000381469727,
+   8.699999809265137
+  ],
+  "size": [
+   41.29999923706055,
+   0.20000076293945312,
+   4.599999904632568
+  ],
+  "meshes": [
+   "M029_Wall_qqmvop_4_1_1_001"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_ControlRoom_East.001",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -5.900000095367432,
+   23.123647689819336,
+   3.200000047683716
+  ],
+  "size": [
+   0.19999980926513672,
+   1.3472938537597656,
+   6.400000095367432
+  ],
+  "meshes": [
+   "M030_Wall_ControlRoom_East_001"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_ControlRoom_East.002",
+  "collection": "B1F_Wall_Lower",
+  "struct": true,
+  "pivot": [
+   -5.900000095367432,
+   25.595947265625,
+   4.800000190734863
+  ],
+  "size": [
+   0.19999980926513672,
+   3.5973072052001953,
+   3.200000047683716
+  ],
+  "meshes": [
+   "M031_Wall_ControlRoom_East_002"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_ps6tie_0_0",
+  "collection": "B1F_Wall_Upper",
+  "struct": true,
+  "pivot": [
+   -25.850000381469727,
+   -9.0,
+   9.0
+  ],
+  "size": [
+   7.299999237060547,
+   0.20000076293945312,
+   4.0
+  ],
+  "meshes": [
+   "M032_Wall_ps6tie_0_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_ps6tie_1_0",
+  "collection": "B1F_Wall_Upper",
+  "struct": true,
+  "pivot": [
+   -10.581058502197266,
+   -9.0,
+   9.0
+  ],
+  "size": [
+   12.437882423400879,
+   0.20000076293945312,
+   4.0
+  ],
+  "meshes": [
+   "M033_Wall_ps6tie_1_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_duzj3w_0_0",
+  "collection": "B1F_Wall_Upper",
+  "struct": true,
+  "pivot": [
+   -27.0,
+   -16.600000381469727,
+   9.0
+  ],
+  "size": [
+   0.20000076293945312,
+   15.0,
+   4.0
+  ],
+  "meshes": [
+   "M034_Wall_duzj3w_0_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_tzsq9e_0_0",
+  "collection": "B1F_Wall_Upper",
+  "struct": true,
+  "pivot": [
+   -19.5,
+   -24.0,
+   9.0
+  ],
+  "size": [
+   14.799999237060547,
+   0.20000076293945312,
+   4.0
+  ],
+  "meshes": [
+   "M035_Wall_tzsq9e_0_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_2krv9k_0_0",
+  "collection": "B1F_Wall_Upper",
+  "struct": true,
+  "pivot": [
+   -12.0,
+   -16.600000381469727,
+   9.0
+  ],
+  "size": [
+   0.20000076293945312,
+   15.0,
+   4.0
+  ],
+  "meshes": [
+   "M036_Wall_2krv9k_0_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_5la92k_0_0",
+  "collection": "B1F_Wall_Upper",
+  "struct": true,
+  "pivot": [
+   -4.2621169090271,
+   -13.5,
+   9.0
+  ],
+  "size": [
+   0.19999980926513672,
+   9.200000762939453,
+   4.0
+  ],
+  "meshes": [
+   "M037_Wall_5la92k_0_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_qsatpu_0_0",
+  "collection": "B1F_Wall_Upper",
+  "struct": true,
+  "pivot": [
+   -1.7521171569824219,
+   -18.0,
+   9.0
+  ],
+  "size": [
+   4.819999694824219,
+   0.20000076293945312,
+   4.0
+  ],
+  "meshes": [
+   "M038_Wall_qsatpu_0_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_upcdmc_0_0",
+  "collection": "B1F_Wall_Upper",
+  "struct": true,
+  "pivot": [
+   0.7578825950622559,
+   -13.5,
+   9.0
+  ],
+  "size": [
+   0.19999980926513672,
+   9.200000762939453,
+   4.0
+  ],
+  "meshes": [
+   "M039_Wall_upcdmc_0_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_f8e5so_0_0",
+  "collection": "B1F_Wall_Upper",
+  "struct": true,
+  "pivot": [
+   -21.774999618530273,
+   -2.25,
+   9.0
+  ],
+  "size": [
+   10.25,
+   0.19999980926513672,
+   4.0
+  ],
+  "meshes": [
+   "M040_Wall_f8e5so_0_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_ps6tie_2_0_1",
+  "collection": "B1F_Wall_Upper",
+  "struct": true,
+  "pivot": [
+   7.628941059112549,
+   -9.0,
+   9.0
+  ],
+  "size": [
+   13.54211711883545,
+   0.20000076293945312,
+   4.0
+  ],
+  "meshes": [
+   "M041_Wall_ps6tie_2_0_1"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "UP_LowerVeil",
+  "collection": "B1F_Wall_Upper",
+  "struct": true,
+  "pivot": [
+   -1.125,
+   -2.25,
+   9.0
+  ],
+  "size": [
+   31.049999237060547,
+   0.20000004768371582,
+   4.0
+  ],
+  "meshes": [
+   "M042_UP_LowerVeil"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_CorridorWest_S",
+  "collection": "B1F_Wall_Upper",
+  "struct": true,
+  "pivot": [
+   -27.0,
+   -8.274999618530273,
+   9.0
+  ],
+  "size": [
+   0.20000076293945312,
+   1.2499995231628418,
+   4.0
+  ],
+  "meshes": [
+   "M043_Wall_CorridorWest_S"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_CorridorWest_N",
+  "collection": "B1F_Wall_Upper",
+  "struct": true,
+  "pivot": [
+   -27.0,
+   -3.3499999046325684,
+   9.0
+  ],
+  "size": [
+   0.20000076293945312,
+   2.0,
+   4.0
+  ],
+  "meshes": [
+   "M044_Wall_CorridorWest_N"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Wall_CorridorWest_Top",
+  "collection": "B1F_Wall_Upper",
+  "struct": true,
+  "pivot": [
+   -27.0,
+   -6.0,
+   10.675000190734863
+  ],
+  "size": [
+   0.20000076293945312,
+   3.3000001907348633,
+   0.6499996185302734
+  ],
+  "meshes": [
+   "M045_Wall_CorridorWest_Top"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Ceil_U_직원용 화물엘베_2",
+  "collection": "B1F_Ceiling",
+  "struct": true,
+  "pivot": [
+   -19.5,
+   -16.600000381469727,
+   11.100000381469727
+  ],
+  "size": [
+   15.200000762939453,
+   15.0,
+   0.19999980926513672
+  ],
+  "meshes": [
+   "M046_Ceil_U___2"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Ceil_U_계단",
+  "collection": "B1F_Ceiling",
+  "struct": true,
+  "pivot": [
+   -1.7521171569824219,
+   -13.600000381469727,
+   11.100000381469727
+  ],
+  "size": [
+   5.219999313354492,
+   9.0,
+   0.19999980926513672
+  ],
+  "meshes": [
+   "M047_Ceil_U_"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Ceil_L_경비실(시큐리티실)_0",
+  "collection": "B1F_Ceiling",
+  "struct": true,
+  "pivot": [
+   -22.5,
+   1.125,
+   6.599999904632568
+  ],
+  "size": [
+   8.799999237060547,
+   6.550000190734863,
+   0.19999980926513672
+  ],
+  "meshes": [
+   "M048_Ceil_L____0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Ceil_Hall_10",
+  "collection": "B1F_Ceiling",
+  "struct": true,
+  "pivot": [
+   -6.149998664855957,
+   6.675000190734863,
+   11.100000381469727
+  ],
+  "size": [
+   41.5,
+   31.55000114440918,
+   0.19999980926513672
+  ],
+  "meshes": [
+   "M049_Ceil_Hall_10"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Ceil_Shaft_0",
+  "collection": "B1F_Ceiling",
+  "struct": true,
+  "pivot": [
+   -30.0,
+   18.0,
+   11.100000381469727
+  ],
+  "size": [
+   6.19999885559082,
+   54.19999694824219,
+   0.19999980926513672
+  ],
+  "meshes": [
+   "M050_Ceil_Shaft_0"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Ceil_Hall_10.001",
+  "collection": "B1F_Ceiling",
+  "struct": true,
+  "pivot": [
+   -6.25,
+   30.674999237060547,
+   6.5
+  ],
+  "size": [
+   41.29999923706055,
+   16.849998474121094,
+   0.19999980926513672
+  ],
+  "meshes": [
+   "M051_Ceil_Hall_10_001"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Frame_Conveyor_JambS",
+  "collection": "B1F_DoorFrames",
+  "struct": true,
+  "pivot": [
+   -27.0,
+   -7.574999809265137,
+   8.600000381469727
+  ],
+  "size": [
+   0.40000152587890625,
+   0.15000009536743164,
+   3.1999998092651367
+  ],
+  "meshes": [
+   "M052_Frame_Conveyor_JambS"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Frame_Conveyor_JambN",
+  "collection": "B1F_DoorFrames",
+  "struct": true,
+  "pivot": [
+   -27.0,
+   -4.425000190734863,
+   8.600000381469727
+  ],
+  "size": [
+   0.40000152587890625,
+   0.15000009536743164,
+   3.1999998092651367
+  ],
+  "meshes": [
+   "M053_Frame_Conveyor_JambN"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Frame_Conveyor_Head",
+  "collection": "B1F_DoorFrames",
+  "struct": true,
+  "pivot": [
+   -27.0,
+   -6.0,
+   10.274999618530273
+  ],
+  "size": [
+   0.40000152587890625,
+   3.3000001907348633,
+   0.15000057220458984
+  ],
+  "meshes": [
+   "M054_Frame_Conveyor_Head"
+  ],
+  "faces": 6
+ },
+ {
+  "name": "Creature.001_L",
+  "collection": "Export",
+  "struct": false,
+  "pivot": [
+   -20.476150512695312,
+   -6.100360870361328,
+   8.933257102966309
+  ],
+  "size": [
+   2.0862789154052734,
+   1.0416526794433594,
+   1.103652000427246
+  ],
+  "meshes": [
+   "M055_Creature_001_L"
+  ],
+  "faces": 1311
+ },
+ {
+  "name": "Creature.002_L",
+  "collection": "Export",
+  "struct": false,
+  "pivot": [
+   -20.330717086791992,
+   -6.310157775878906,
+   6.962578773498535
+  ],
+  "size": [
+   3.9278488159179688,
+   0.9760823249816895,
+   2.2804765701293945
+  ],
+  "meshes": [
+   "M056_Creature_002_L"
+  ],
+  "faces": 3892
+ },
+ {
+  "name": "Creature.003_L",
+  "collection": "Export",
+  "struct": false,
+  "pivot": [
+   -20.284870147705078,
+   -7.089102745056152,
+   7.906637191772461
+  ],
+  "size": [
+   1.5724678039550781,
+   1.60825777053833,
+   1.835479736328125
+  ],
+  "meshes": [
+   "M057_Creature_003_L"
+  ],
+  "faces": 7144
+ },
+ {
+  "name": "Doll_low",
+  "collection": "Export",
+  "struct": false,
+  "pivot": [
+   10.45020866394043,
+   -5.909667015075684,
+   6.985013008117676
+  ],
+  "size": [
+   0.5838479995727539,
+   1.0804414749145508,
+   1.1960325241088867
+  ],
+  "meshes": [
+   "M058_Doll_low_mat0",
+   "M059_Doll_low_mat1"
+  ],
+  "faces": 1424
+ },
+ {
+  "name": "ribbon_low",
+  "collection": "Export",
+  "struct": false,
+  "pivot": [
+   -21.908851623535156,
+   -6.088291645050049,
+   7.306426048278809
+  ],
+  "size": [
+   0.4971446990966797,
+   0.19028568267822266,
+   0.4490633010864258
+  ],
+  "meshes": [
+   "M060_ribbon_low"
+  ],
+  "faces": 2883
+ },
+ {
+  "name": "영상",
+  "collection": "Export",
+  "struct": false,
+  "pivot": [
+   11.509719848632812,
+   -5.947417736053467,
+   7.722357749938965
+  ],
+  "size": [
+   0.0,
+   1.601954460144043,
+   0.9766683578491211
+  ],
+  "meshes": [
+   "M061_obj"
+  ],
+  "faces": 1
+ },
+ {
+  "name": "발전기",
+  "collection": "Export",
+  "struct": false,
+  "pivot": [
+   12.231159210205078,
+   -5.71382999420166,
+   7.000000476837158
+  ],
+  "size": [
+   2.3173751831054688,
+   3.848383903503418,
+   2.10280179977417
+  ],
+  "meshes": [
+   "M062_obj"
+  ],
+  "faces": 4766
+ }
+]

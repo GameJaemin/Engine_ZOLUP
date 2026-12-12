@@ -1,0 +1,17 @@
+{
+ "name": "RustyMetalDoor_Anim",
+ "meshes": [
+  "SM_RustyMetalDoor_Anim_01_Door_Break_R_m0",
+  "SM_RustyMetalDoor_Anim_02_Door_Break_R_m1",
+  "SM_RustyMetalDoor_Anim_03_Door_Break_L_m0",
+  "SM_RustyMetalDoor_Anim_04_Door_Break_L_m1",
+  "SM_RustyMetalDoor_Anim_05_Door_Break_Hinges",
+  "SM_RustyMetalDoor_Anim_00_Part"
+ ],
+ "size_m": [
+  5.139228343963623,
+  0.9454246163368225,
+  4.987787246704102
+ ],
+ "clip": "Door_Break"
+}

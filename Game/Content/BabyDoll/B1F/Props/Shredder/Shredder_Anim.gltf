@@ -1,0 +1,637 @@
+{
+ "asset": {
+  "generator": "Khronos glTF Blender I/O v5.2.41",
+  "version": "2.0"
+ },
+ "extensionsUsed": [
+  "KHR_materials_specular"
+ ],
+ "scene": 0,
+ "scenes": [
+  {
+   "name": "Shredder_Blades_Loop",
+   "nodes": [
+    0,
+    1,
+    2,
+    3
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "mesh": 0,
+   "name": "SM_Shredder_Anim_00_Shredder_Blade1",
+   "rotation": [
+    0.7071787714958191,
+    0,
+    0,
+    0.7070348262786865
+   ],
+   "translation": [
+    -0.051392700523138046,
+    2.812634229660034,
+    -2.0980005264282227
+   ]
+  },
+  {
+   "mesh": 1,
+   "name": "SM_Shredder_Anim_01_Shredder",
+   "translation": [
+    0,
+    2.249634265899658,
+    4.999999523162842
+   ]
+  },
+  {
+   "mesh": 2,
+   "name": "SM_Shredder_Anim_02_Shredder_Blade2",
+   "rotation": [
+    -0.00011669994273688644,
+    -0.8195951581001282,
+    -0.5729432702064514,
+    0.00016693917859811336
+   ],
+   "translation": [
+    -0.05100409686565399,
+    2.812634229660034,
+    0.11899948120117188
+   ]
+  },
+  {
+   "mesh": 3,
+   "name": "SM_Shredder_Anim_03_Shredder_Blade3",
+   "rotation": [
+    -0.9111608862876892,
+    0,
+    0,
+    0.4120507836341858
+   ],
+   "translation": [
+    -0.051392700523138046,
+    2.812634229660034,
+    2.3359994888305664
+   ]
+  }
+ ],
+ "animations": [
+  {
+   "name": "Shredder_Blades_Loop",
+   "channels": [
+    {
+     "sampler": 0,
+     "target": {
+      "node": 0,
+      "path": "translation"
+     }
+    },
+    {
+     "sampler": 1,
+     "target": {
+      "node": 0,
+      "path": "rotation"
+     }
+    },
+    {
+     "sampler": 2,
+     "target": {
+      "node": 2,
+      "path": "translation"
+     }
+    },
+    {
+     "sampler": 3,
+     "target": {
+      "node": 2,
+      "path": "rotation"
+     }
+    },
+    {
+     "sampler": 4,
+     "target": {
+      "node": 3,
+      "path": "translation"
+     }
+    },
+    {
+     "sampler": 5,
+     "target": {
+      "node": 3,
+      "path": "rotation"
+     }
+    }
+   ],
+   "samplers": [
+    {
+     "input": 14,
+     "interpolation": "LINEAR",
+     "output": 15
+    },
+    {
+     "input": 14,
+     "interpolation": "LINEAR",
+     "output": 16
+    },
+    {
+     "input": 14,
+     "interpolation": "LINEAR",
+     "output": 17
+    },
+    {
+     "input": 14,
+     "interpolation": "LINEAR",
+     "output": 18
+    },
+    {
+     "input": 14,
+     "interpolation": "LINEAR",
+     "output": 19
+    },
+    {
+     "input": 14,
+     "interpolation": "LINEAR",
+     "output": 20
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularFactor": 0.699999988079071,
+     "specularColorFactor": [
+      0.800000011920929,
+      0.800000011920929,
+      0.800000011920929
+     ]
+    }
+   },
+   "name": "MI_Shredder_Anim_e7cc3fd8_a58b_4402_9f27_d82c600f899f",
+   "normalTexture": {
+    "index": 0,
+    "scale": 0.4000000059604645
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 1
+    },
+    "metallicFactor": 0.550000011920929,
+    "metallicRoughnessTexture": {
+     "index": 2
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularFactor": 0.6000000238418579,
+     "specularColorFactor": [
+      0.800000011920929,
+      0.800000011920929,
+      0.800000011920929
+     ]
+    }
+   },
+   "name": "MI_Shredder_Anim_tripo_361b23fe_a195_4f41_a30e_99510ca3b837",
+   "normalTexture": {
+    "index": 3,
+    "scale": 0.4000000059604645
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 4
+    },
+    "metallicFactor": 0.3499999940395355,
+    "metallicRoughnessTexture": {
+     "index": 5
+    }
+   }
+  }
+ ],
+ "meshes": [
+  {
+   "name": "SM_Shredder_Anim_00_Shredder_Blade1",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "indices": 3,
+     "material": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Shredder_Anim_01_Shredder",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 4,
+      "NORMAL": 5,
+      "TEXCOORD_0": 6
+     },
+     "indices": 7,
+     "material": 1
+    }
+   ]
+  },
+  {
+   "name": "SM_Shredder_Anim_02_Shredder_Blade2",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 8,
+      "NORMAL": 9,
+      "TEXCOORD_0": 10
+     },
+     "indices": 3,
+     "material": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Shredder_Anim_03_Shredder_Blade3",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 11,
+      "NORMAL": 12,
+      "TEXCOORD_0": 13
+     },
+     "indices": 3,
+     "material": 0
+    }
+   ]
+  }
+ ],
+ "textures": [
+  {
+   "sampler": 0,
+   "source": 0
+  },
+  {
+   "sampler": 0,
+   "source": 1
+  },
+  {
+   "sampler": 0,
+   "source": 2
+  },
+  {
+   "sampler": 0,
+   "source": 3
+  },
+  {
+   "sampler": 0,
+   "source": 4
+  },
+  {
+   "sampler": 0,
+   "source": 5
+  }
+ ],
+ "images": [
+  {
+   "mimeType": "image/png",
+   "name": "ShredderBlade_Normal_OpenGL",
+   "uri": "Textures/ShredderBlade_Normal_OpenGL.png"
+  },
+  {
+   "mimeType": "image/png",
+   "name": "ShredderBlade_BaseColor",
+   "uri": "Textures/ShredderBlade_BaseColor.png"
+  },
+  {
+   "mimeType": "image/png",
+   "name": "ShredderBlade_Metallic-ShredderBlade_Roughness",
+   "uri": "Textures/ShredderBlade_Metallic-ShredderBlade_Roughness.png"
+  },
+  {
+   "mimeType": "image/png",
+   "name": "ShredderHousing_Normal_OpenGL",
+   "uri": "Textures/ShredderHousing_Normal_OpenGL.png"
+  },
+  {
+   "mimeType": "image/png",
+   "name": "ShredderHousing_BaseColor",
+   "uri": "Textures/ShredderHousing_BaseColor.png"
+  },
+  {
+   "mimeType": "image/png",
+   "name": "ShredderHousing_Metallic-ShredderHousing_Roughness",
+   "uri": "Textures/ShredderHousing_Metallic-ShredderHousing_Roughness.png"
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 4068,
+   "max": [
+    3.6215014457702637,
+    1.3864881992340088,
+    1.2136292457580566
+   ],
+   "min": [
+    -3.6215014457702637,
+    -1.3864881992340088,
+    -1.2136292457580566
+   ],
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 4068,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 4068,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5123,
+   "count": 10812,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 4,
+   "componentType": 5126,
+   "count": 746,
+   "max": [
+    4.755740165710449,
+    2.249634265899658,
+    0
+   ],
+   "min": [
+    -4.755740165710449,
+    -2.249634265899658,
+    -9.999999046325684
+   ],
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 5,
+   "componentType": 5126,
+   "count": 746,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 6,
+   "componentType": 5126,
+   "count": 746,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 7,
+   "componentType": 5123,
+   "count": 2865,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 8,
+   "componentType": 5126,
+   "count": 4068,
+   "max": [
+    3.6215527057647705,
+    1.3697195053100586,
+    1.2215180397033691
+   ],
+   "min": [
+    -3.6215527057647705,
+    -1.3697195053100586,
+    -1.221517562866211
+   ],
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 9,
+   "componentType": 5126,
+   "count": 4068,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 10,
+   "componentType": 5126,
+   "count": 4068,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 11,
+   "componentType": 5126,
+   "count": 4068,
+   "max": [
+    3.6215014457702637,
+    1.2352765798568726,
+    1.1801908016204834
+   ],
+   "min": [
+    -3.6215014457702637,
+    -1.2352765798568726,
+    -1.1801905632019043
+   ],
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 12,
+   "componentType": 5126,
+   "count": 4068,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 13,
+   "componentType": 5126,
+   "count": 4068,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 14,
+   "componentType": 5126,
+   "count": 48,
+   "max": [
+    2
+   ],
+   "min": [
+    0.041666666666666664
+   ],
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 15,
+   "componentType": 5126,
+   "count": 48,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 16,
+   "componentType": 5126,
+   "count": 48,
+   "type": "VEC4"
+  },
+  {
+   "bufferView": 17,
+   "componentType": 5126,
+   "count": 48,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 18,
+   "componentType": 5126,
+   "count": 48,
+   "type": "VEC4"
+  },
+  {
+   "bufferView": 19,
+   "componentType": 5126,
+   "count": 48,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 20,
+   "componentType": 5126,
+   "count": 48,
+   "type": "VEC4"
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteLength": 48816,
+   "byteOffset": 0,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 48816,
+   "byteOffset": 48816,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 32544,
+   "byteOffset": 97632,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 21624,
+   "byteOffset": 130176,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteLength": 8952,
+   "byteOffset": 151800,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 8952,
+   "byteOffset": 160752,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 5968,
+   "byteOffset": 169704,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 5730,
+   "byteOffset": 175672,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteLength": 48816,
+   "byteOffset": 181404,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 48816,
+   "byteOffset": 230220,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 32544,
+   "byteOffset": 279036,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 48816,
+   "byteOffset": 311580,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 48816,
+   "byteOffset": 360396,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 32544,
+   "byteOffset": 409212,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 192,
+   "byteOffset": 441756
+  },
+  {
+   "buffer": 0,
+   "byteLength": 576,
+   "byteOffset": 441948
+  },
+  {
+   "buffer": 0,
+   "byteLength": 768,
+   "byteOffset": 442524
+  },
+  {
+   "buffer": 0,
+   "byteLength": 576,
+   "byteOffset": 443292
+  },
+  {
+   "buffer": 0,
+   "byteLength": 768,
+   "byteOffset": 443868
+  },
+  {
+   "buffer": 0,
+   "byteLength": 576,
+   "byteOffset": 444636
+  },
+  {
+   "buffer": 0,
+   "byteLength": 768,
+   "byteOffset": 445212
+  }
+ ],
+ "samplers": [
+  {
+   "magFilter": 9729,
+   "minFilter": 9987
+  }
+ ],
+ "buffers": [
+  {
+   "byteLength": 445980,
+   "uri": "Shredder_Anim.bin"
+  }
+ ]
+}

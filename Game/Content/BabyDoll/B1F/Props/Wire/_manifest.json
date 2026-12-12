@@ -1,0 +1,13 @@
+{
+ "name": "Wire",
+ "meshes": [
+  "SM_Wire_00_Wire_End_Blue_001_m0",
+  "SM_Wire_01_Wire_End_Blue_001_m1",
+  "SM_Wire_02_Wire_End_Blue_001_m2"
+ ],
+ "size_m": [
+  10.035801887512207,
+  1.577918291091919,
+  6.251234531402588
+ ]
+}
