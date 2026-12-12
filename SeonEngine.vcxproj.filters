@@ -448,6 +448,12 @@
     <ClCompile Include="Engine\Source\Component\TransformComponent.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Core\Math\AABB.cpp">
+      <Filter>Engine\Source\Core\Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Core\Math\Frustum.cpp">
+      <Filter>Engine\Source\Core\Math</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Core\Math\Matrix4x4.cpp">
       <Filter>Engine\Source\Core\Math</Filter>
     </ClCompile>
@@ -985,6 +991,12 @@
       <Filter>Engine\Source\Core\Math</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Core\Math\AABB.h">
+      <Filter>Engine\Source\Core\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Core\Math\Frustum.h">
+      <Filter>Engine\Source\Core\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Core\Math\Plane.h">
       <Filter>Engine\Source\Core\Math</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Animation\AnimationClip.h">

@@ -12,6 +12,8 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Engine\Source\Camera\CameraViewInfo.cpp" />
+    <ClCompile Include="Engine\Source\Core\Math\AABB.cpp" />
+    <ClCompile Include="Engine\Source\Core\Math\Frustum.cpp" />
     <ClCompile Include="Engine\Source\Core\Math\Matrix4x4.cpp" />
     <ClCompile Include="Engine\Source\Core\Math\Quaternion.cpp" />
     <ClCompile Include="Engine\Source\Core\Math\Transform.cpp" />
@@ -316,6 +318,8 @@
     <ClInclude Include="Engine\Source\Core\Math\KeyInterpolation.h" />
     <ClInclude Include="Engine\Source\Core\Math\Vector3.h" />
     <ClInclude Include="Engine\Source\Core\Math\AABB.h" />
+    <ClInclude Include="Engine\Source\Core\Math\Frustum.h" />
+    <ClInclude Include="Engine\Source\Core\Math\Plane.h" />
     <ClInclude Include="Engine\Source\Component\ComponentReference.h" />
     <ClInclude Include="Engine\Source\Reflection\FieldValue.h" />
     <ClInclude Include="Engine\Source\Reflection\FieldInfo.h" />

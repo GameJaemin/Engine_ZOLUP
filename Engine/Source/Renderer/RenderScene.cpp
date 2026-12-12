@@ -16,6 +16,7 @@
 #include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
 #include "Core/Log.h"
+#include "Core/Math/Frustum.h"
 #include "Core/Math/MathUtility.h"
 #include "Core/Math/Matrix4x4.h"
 #include "GameObject.h"
@@ -127,26 +128,22 @@ namespace
 		Hakko::DataHub::SendRTB(Hakko::DataHub::MakeDebugMaskRequest(request, found->second, fillDrawPropID), layer);
 	}
 
-	DirectX::BoundingBox CalculateLocalBounds(const StaticMesh& mesh)
+	AABB CalculateLocalBounds(const StaticMesh& mesh)
 	{
-		if (mesh.vertices.empty()) { return DirectX::BoundingBox{ {}, {} }; }
+		if (mesh.vertices.empty()) { return AABB{}; }
 
-		Vector3 minimum = mesh.vertices.front().position;
-		Vector3 maximum = minimum;
+		AABB bounds{ mesh.vertices.front().position, mesh.vertices.front().position };
 		for (const MeshVertex& vertex : mesh.vertices)
 		{
 			const Vector3& position = vertex.position;
-			minimum.x = (std::min)(minimum.x, position.x);
-			minimum.y = (std::min)(minimum.y, position.y);
-			minimum.z = (std::min)(minimum.z, position.z);
-			maximum.x = (std::max)(maximum.x, position.x);
-			maximum.y = (std::max)(maximum.y, position.y);
-			maximum.z = (std::max)(maximum.z, position.z);
+			bounds.minimum.x = (std::min)(bounds.minimum.x, position.x);
+			bounds.minimum.y = (std::min)(bounds.minimum.y, position.y);
+			bounds.minimum.z = (std::min)(bounds.minimum.z, position.z);
+			bounds.maximum.x = (std::max)(bounds.maximum.x, position.x);
+			bounds.maximum.y = (std::max)(bounds.maximum.y, position.y);
+			bounds.maximum.z = (std::max)(bounds.maximum.z, position.z);
 		}
-
-		const Vector3 center{ std::midpoint(minimum.x, maximum.x), std::midpoint(minimum.y, maximum.y), std::midpoint(minimum.z, maximum.z) };
-		const Vector3 extents = (maximum - minimum) * 0.5f;
-		return DirectX::BoundingBox{ { center.x, center.y, center.z }, { extents.x, extents.y, extents.z } };
+		return bounds;
 	}
 
 	float LightBrightness(const Hakko::DataHub::DataBox_RenderLight& light)
@@ -209,10 +206,11 @@ namespace
 		lights.swap(selected);
 	}
 
-	float EstimateLightContribution(const Hakko::DataHub::DataBox_RenderLight& light, const DirectX::BoundingBox& bounds)
+	float EstimateLightContribution(const Hakko::DataHub::DataBox_RenderLight& light, const AABB& bounds)
 	{
-		const Vector3 centerOffset{ bounds.Center.x - light.position.x, bounds.Center.y - light.position.y, bounds.Center.z - light.position.z };
-		const Vector3 extents{ bounds.Extents.x, bounds.Extents.y, bounds.Extents.z };
+		const Vector3 center = bounds.GetCenter();
+		const Vector3 centerOffset{ center.x - light.position.x, center.y - light.position.y, center.z - light.position.z };
+		const Vector3 extents = bounds.GetExtents();
 		const Vector3 nearestOffset{
 			(std::max)(std::abs(centerOffset.x) - extents.x, 0.0f),
 			(std::max)(std::abs(centerOffset.y) - extents.y, 0.0f),
@@ -243,7 +241,7 @@ namespace
 		return LightBrightness(light) * attenuation;
 	}
 
-	void FillAffectLights(std::span<const Hakko::DataHub::DataBox_RenderLight> lights, const DirectX::BoundingBox& bounds, std::uint32_t (&slots)[8])
+	void FillAffectLights(std::span<const Hakko::DataHub::DataBox_RenderLight> lights, const AABB& bounds, std::uint32_t (&slots)[8])
 	{
 		struct RankedLight
 		{
@@ -368,6 +366,8 @@ void RenderScene::RemoveStaticMeshComponent(StaticMeshComponent* component)
 
 		for (const Hakko::DataHub::DataBoxID dataId : objectData->second)
 		{
+			// ID를 받은 적 없는 칸이다.
+			if (dataId == 0) { continue; }
 			Hakko::DataHub::RemoveDataBox(Hakko::DataHub::DataBoxType_DtB_3DGeneral, dataId);
 		}
 		objectDataIds.erase(objectData);
@@ -843,7 +843,8 @@ FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraVie
 	Hakko::DataHub::SetLayerViewport(Hakko::DataHub::Layer_Viewport{ viewport.x, viewport.y, viewport.width, viewport.height }, layer);
 
 	const Matrix4x4 viewMatrix = cameraViewInfo.CalculateViewMatrix();
-	if (!PrepareCamera(cameraViewInfo, viewMatrix, projectionAspectRatio, layer))
+	Matrix4x4 viewProjection;
+	if (!PrepareCamera(cameraViewInfo, viewMatrix, projectionAspectRatio, viewProjection, layer))
 	{
 		return FramePreparationResult::SkipFrame;
 	}
@@ -885,7 +886,8 @@ FramePreparationResult RenderScene::PrepareFrame(const CameraViewInfo& cameraVie
 
 	// 털은 파티클과 같은 시간을 쓰되, 큰 시간 한 번에 털끝이 튀지 않게 FurViewer처럼 1/30초까지만 진행한다.
 	const float furDeltaSeconds = (std::min)(particleDeltaSeconds, MaxFurDeltaSeconds);
-	if (!PrepareDrawRequests(cameraViewInfo, viewMatrix, hasDirectionalShadow, debugDraws, hiddenGameObjects, furDeltaSeconds, computeSlots, layer))
+	const Frustum cameraFrustum = Frustum::FromViewProjection(viewProjection);
+	if (!PrepareDrawRequests(cameraViewInfo, viewMatrix, cameraFrustum, hasDirectionalShadow, debugDraws, hiddenGameObjects, furDeltaSeconds, computeSlots, layer))
 	{
 		return FramePreparationResult::Failed;
 	}
@@ -1007,7 +1009,9 @@ bool RenderScene::PrepareFurDraw(FurBufferEntry& entry, Hakko::DataHub::DataBoxI
 		// 값을 먼저 맞춘다. 칸을 받은 뒤 실패하면 그 칸이 지난 프레임 설정으로 남기 때문이다.
 		// 스키닝 전용은 상자를 따로 써서, 같은 프레임 앞 레이어가 시뮬레이션 상자에 쓴 시간 값을 덮지 않는다.
 		Hakko::DataHub::DataBoxID& simId = skinsOnly ? entry.skinOnlySimId : entry.simId;
-		if (!StoreCustomDataBox(simId, FurRendering::MakeFurSim(parameters.fur, entry.buffers.vertexCount, reset || skinsOnly ? 0.0f : deltaSeconds, reset)))
+		const float simulationDeltaSeconds = (reset || skinsOnly) ? 0.0f : deltaSeconds;
+		const DtB_FurSim simulationData = FurRendering::MakeFurSim(parameters.fur, entry.buffers.vertexCount, simulationDeltaSeconds, reset);
+		if (!StoreCustomDataBox(simId, simulationData))
 		{
 			Log::Write(LogLevel::Warning, "RenderScene", "Failed to store fur simulation data");
 			return false;
@@ -1055,7 +1059,7 @@ bool RenderScene::PrepareFurDraw(FurBufferEntry& entry, Hakko::DataHub::DataBoxI
 	return true;
 }
 
-bool RenderScene::PrepareCamera(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, float aspectRatio, std::uint8_t layer)
+bool RenderScene::PrepareCamera(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, float aspectRatio, Matrix4x4& outViewProjection, std::uint8_t layer)
 {
 	Matrix4x4 projectionMatrix;
 	if (!cameraViewInfo.CalculateProjectionMatrix(aspectRatio, projectionMatrix)) { return false; }
@@ -1069,6 +1073,7 @@ bool RenderScene::PrepareCamera(const CameraViewInfo& cameraViewInfo, const Matr
 	camera.eyePos = { cameraViewInfo.position.x, cameraViewInfo.position.y, cameraViewInfo.position.z };
 	Hakko::DataHub::SendRTB(camera, layer);
 
+	outViewProjection = viewProjectionMatrix;
 	return true;
 }
 
@@ -1243,7 +1248,7 @@ void RenderScene::AppendParticleFlashLights(std::vector<Hakko::DataHub::DataBox_
 	}
 }
 
-bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, bool hasDirectionalShadow, const DebugDrawList& debugDraws, const std::unordered_set<const GameObject*>& hiddenGameObjects, float furDeltaSeconds, PreComputeSlotAllocator& computeSlots, std::uint8_t layer)
+bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, const Frustum& cameraFrustum, bool hasDirectionalShadow, const DebugDrawList& debugDraws, const std::unordered_set<const GameObject*>& hiddenGameObjects, float furDeltaSeconds, PreComputeSlotAllocator& computeSlots, std::uint8_t layer)
 {
 	// 외곽선 마스크 요청은 메인 요청의 객체 데이터와 뼈 행렬을 그대로 써야 하므로 메인 요청을 제출할 때 함께 보낸다.
 	MeshOutlineColorIds outlineColorIds;
@@ -1279,6 +1284,26 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 		const TransformComponent* transform = component->GetGameObject()->GetComponent<TransformComponent>();
 		if (transform == nullptr) { continue; }
 
+		const Matrix4x4 worldMatrix = transform->GetWorldMatrix();
+		// HakkoResources::PrepareStaticMesh와 같은 기준이다. 스킨 정점으로 등록한 메시는 스킨용 설정과 뼈 행렬로 그린다.
+		const bool isSkinned = !mesh->skinWeights.empty();
+		const auto furFound = furBuffers.find(component);
+
+		// 메시 에셋마다 한 번 계산해 둔 로컬 경계 상자를 월드로 옮긴다. 시야 판정, 조명 선택, 투명 정렬이 함께 쓴다.
+		const auto bounds = meshBounds.try_emplace(mesh->GetInstanceID());
+		if (bounds.second)
+		{
+			bounds.first->second = CalculateLocalBounds(*mesh);
+		}
+		const AABB& localBounds = bounds.first->second;
+		const AABB worldBounds = localBounds.Transformed(worldMatrix);
+
+		// 스킨과 털은 변형된 정점이 원본 정점 상자 밖으로 나갈 수 있어 시야 판정을 하지 않는다.
+		const bool canCull = !isSkinned && furFound == furBuffers.end();
+		const bool drawCamera = !canCull || !cameraFrustum.IsOutside(worldBounds);
+		// 그림자는 아직 광원 영역으로 판정하지 않으므로 그림자가 없을 때만 컴포넌트 전체를 건너뛴다.
+		if (!drawCamera && !hasDirectionalShadow) { continue; }
+
 		const std::string& path = mesh->GetPath();
 		const Hakko::DataHub::MeshID meshId = HakkoResources::FindStaticMeshId(*mesh);
 		if (meshId == 0)
@@ -1288,11 +1313,7 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 			return false;
 		}
 
-		const Matrix4x4 worldMatrix = transform->GetWorldMatrix();
 		const DirectX::XMMATRIX shaderWorldMatrix = ToShaderMatrix(worldMatrix);
-
-		// HakkoResources::PrepareStaticMesh와 같은 기준이다. 스킨 정점으로 등록한 메시는 스킨용 설정과 뼈 행렬로 그린다.
-		const bool isSkinned = !mesh->skinWeights.empty();
 
 		// 0은 뼈 행렬 없음이다. 스킨 메시가 아니면 그대로 둔다. 뼈 행렬은 섹션이 나뉘어도 컴포넌트에 하나다.
 		Hakko::DataHub::DataBoxID boneDataId = 0;
@@ -1342,24 +1363,28 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 			boneDataId = boneDataIds.at(component);
 		}
 
-		// 조명 선택과 투명 정렬은 메시 전체 경계 상자 기준이라 섹션마다 같다. 필요한 섹션이 처음 나올 때 한 번 계산한다.
+		// 조명 선택은 메시 전체 경계 상자 기준이라 섹션마다 같다. 필요한 섹션이 처음 나올 때 한 번 계산한다.
 		const bool isForward = Hakko::DataHub::LayerList[layer].pipelineType == Hakko::DataHub::Layer_PipelineType_Forward;
 		bool hasObjectLights = false;
-		Vector3 localBoundsCenter;
+		const Vector3 localBoundsCenter = localBounds.GetCenter();
 		std::uint32_t affectLights[std::extent_v<decltype(Hakko::DataHub::DataBox_Render3DGeneral::affectLights)>] = {};
 
 		// 이 컴포넌트의 털 묶음과 이번 레이어에서 정한 그리는 방식이다. 순서가 같다.
-		const auto furFound = furBuffers.find(component);
 		std::vector<FurBufferEntry>* furEntries = furFound != furBuffers.end() ? &furFound->second : nullptr;
 		std::vector<FurDrawState> furDrawStates(furEntries != nullptr ? furEntries->size() : 0, FurDrawState::Undecided);
 
 		// 섹션마다 재질이 다르므로 객체 데이터(재질 색과 수치)도 섹션마다 하나다. 번호는 섹션 번호다.
+		// 섹션을 건너뛰어도 칸이 어긋나지 않게 미리 늘려 둔다. 0은 아직 ID를 받지 않은 칸이다.
 		std::vector<Hakko::DataHub::DataBoxID>& objectDataIds = objectDataIdsByLayer[layer][component];
+		if (objectDataIds.size() < mesh->GetSectionCount()) { objectDataIds.resize(mesh->GetSectionCount(), 0); }
 		for (std::size_t sectionIndex = 0; sectionIndex < mesh->GetSectionCount(); ++sectionIndex)
 		{
 			const StaticMeshSection section = mesh->GetSection(sectionIndex);
 			const std::shared_ptr<const Material>& material = component->GetActiveMaterial(section.materialIndex);
 			const bool isBlended = material != nullptr && material->parameters.alphaMode == MaterialAlphaMode::Blend;
+			// 투명 섹션은 그림자를 만들지 않는다. 화면 밖이면서 그림자도 필요 없는 섹션은 데이터도 준비하지 않는다.
+			const bool drawSectionShadow = hasDirectionalShadow && !isBlended;
+			if (!drawCamera && !drawSectionShadow) { continue; }
 
 			Hakko::DataHub::DataBox_Render3DGeneral objectData{};
 			objectData.worldMat = shaderWorldMatrix;
@@ -1369,19 +1394,11 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 			objectData.roughness = 0.5f;
 			objectData.metalic = 0.0f;
 
-			if (isBlended || isForward)
+			// 그림자만 보내는 섹션은 조명 목록을 쓰지 않는다.
+			if (drawCamera && (isBlended || isForward))
 			{
 				if (!hasObjectLights)
 				{
-					const auto bounds = meshBounds.try_emplace(meshId);
-					if (bounds.second)
-					{
-						bounds.first->second = CalculateLocalBounds(*mesh);
-					}
-					const DirectX::BoundingBox& localBounds = bounds.first->second;
-					localBoundsCenter = { localBounds.Center.x, localBounds.Center.y, localBounds.Center.z };
-					DirectX::BoundingBox worldBounds;
-					localBounds.Transform(worldBounds, DirectX::XMMatrixTranspose(shaderWorldMatrix));
 					FillAffectLights(localLightsByLayer[layer].lights, worldBounds, affectLights);
 					hasObjectLights = true;
 				}
@@ -1407,26 +1424,23 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 
 			// 처음 그리는 섹션은 넣어 ID를 받아 두고, 이후 프레임에는 내용만 바꾼다.
 			// 메시를 바꿔 섹션이 줄어도 남는 ID는 지우지 않고 다시 늘어날 때 쓴다. 컴포넌트를 제거할 때 모두 지운다.
-			if (sectionIndex == objectDataIds.size())
+			Hakko::DataHub::DataBoxID& objectDataId = objectDataIds[sectionIndex];
+			if (objectDataId == 0)
 			{
-				const Hakko::DataHub::DataBoxID dataId = Hakko::DataHub::AddDataBox(objectData);
-				if (dataId == 0)
+				objectDataId = Hakko::DataHub::AddDataBox(objectData);
+				if (objectDataId == 0)
 				{
 					Log::Write(LogLevel::Error, "RenderScene", "Failed to register static mesh object data");
 					ClearDrawRequests(layer);
 					return false;
 				}
-
-				objectDataIds.push_back(dataId);
 			}
-			else if (!Hakko::DataHub::UpdateDataBox(objectDataIds[sectionIndex], objectData))
+			else if (!Hakko::DataHub::UpdateDataBox(objectDataId, objectData))
 			{
 				Log::Write(LogLevel::Error, "RenderScene", "Failed to update static mesh object data");
 				ClearDrawRequests(layer);
 				return false;
 			}
-
-			const Hakko::DataHub::DataBoxID objectDataId = objectDataIds[sectionIndex];
 
 			// 털 섹션은 묶음의 첫 섹션에서 털로 그릴지 정한다. 털로 그렸으면 일반 요청, 그림자와 외곽선을 보내지 않는다.
 			if (furEntries != nullptr)
@@ -1464,6 +1478,7 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 			const Hakko::DataHub::SubMeshID subMeshId = static_cast<Hakko::DataHub::SubMeshID>(sectionIndex);
 			if (isBlended)
 			{
+				// 투명 섹션은 drawCamera가 참일 때만 여기까지 온다.
 				Hakko::DataHub::RTB_DrawTP request{};
 				request.drawProp = drawPropID;
 				request.depth = CalculateTranslucentDepth(localBoundsCenter, worldMatrix, viewMatrix, cameraViewInfo.nearClipDistance, cameraViewInfo.farClipDistance);
@@ -1484,10 +1499,14 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 				request.subMeshId = subMeshId;
 				request.generalId = objectDataId;
 				request.optionalId = boneDataId;
-				Hakko::DataHub::SendRTB(request, layer);
-				SendMeshOutline(request, isSkinned, component, outlineColorIds, layer);
+				if (drawCamera)
+				{
+					Hakko::DataHub::SendRTB(request, layer);
+					SendMeshOutline(request, isSkinned, component, outlineColorIds, layer);
+				}
 
-				if (hasDirectionalShadow)
+				// 그림자 요청은 메인 요청의 필드를 복사하므로 메인 요청을 보내지 않아도 만들 수 있다.
+				if (drawSectionShadow)
 				{
 					// 직접 만든 그리기 설정에는 짝이 되는 그림자 설정이 없어서 정점 종류에 맞는 기본 그림자 설정을 넘긴다.
 					const Hakko::DataHub::DrawPropID shadowDrawPropID = isSkinned ? RESERVED_DRAWPROP_SHADOW_SKINNED_ID : RESERVED_DRAWPROP_SHADOW_ID;
