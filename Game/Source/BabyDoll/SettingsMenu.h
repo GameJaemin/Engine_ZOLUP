@@ -1,5 +1,6 @@
 #pragma once
 #include "Core/Math/Vector2.h"
+#include <array>
 #include <optional>
 #include <string>
 #include <vector>
@@ -46,6 +47,9 @@ float SliderValue(const PlayerUi &ui, Item item);
 void SetSlider(PlayerUi &ui, Item item, float t);
 // ← → 또는 클릭으로 값 바꾸기. 슬라이더·켜고 끄기·고르기 항목만 바뀐다.
 bool Step(PlayerUi &ui, Item item, int sign);
+// 창 모드 해상도 메뉴의 목록이다. 0번은 0 × 0(창 크기 유지), 그 뒤는 엔진이 알려 주는
+// 모니터 지원 해상도 중 모니터보다 크지 않은 것을 작은 것부터 둔다.
+std::vector<std::array<int, 2>> WindowSizes();
 // 화면 모드와 창 모드 해상도를 엔진 DisplaySettings로 넘긴다. loading은 설정 파일을 처음 읽은 직후다.
 // 에디터 Play에서는 엔진이 값만 남기고 에디터 창에는 적용하지 않는다.
 void ApplyDisplay(const PlayerUi &ui, bool loading);

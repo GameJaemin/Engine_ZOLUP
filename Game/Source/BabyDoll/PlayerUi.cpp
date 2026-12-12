@@ -80,9 +80,14 @@ void PlayerUi::Load() {
     soundRingOcclusion = std::clamp(d["soundRingOcclusion"].GetInt(), 0, 3);
   if (d.HasMember("borderlessWindow") && d["borderlessWindow"].IsBool())
     borderlessWindow = d["borderlessWindow"].GetBool();
-  if (d.HasMember("resolution") && d["resolution"].IsInt())
-    resolution =
-        std::clamp(d["resolution"].GetInt(), 0, int(Resolutions.size()) - 1);
+  if (d.HasMember("windowSize") && d["windowSize"].IsArray() &&
+      d["windowSize"].Size() == 2 && d["windowSize"][0].IsInt() &&
+      d["windowSize"][1].IsInt()) {
+    const int w = d["windowSize"][0].GetInt(), h = d["windowSize"][1].GetInt();
+    windowSize = w > 0 && h > 0 ? std::array<int, 2>{w, h} : std::array<int, 2>{0, 0};
+  } else if (d.HasMember("resolution") && d["resolution"].IsInt())
+    windowSize = LegacyResolutions[std::clamp(
+        d["resolution"].GetInt(), 0, int(LegacyResolutions.size()) - 1)];
   if (d.HasMember("keyBindings") && d["keyBindings"].IsArray() &&
       d["keyBindings"].Size() == GameKeyBindings::Count) {
     GameKeyBindings next;
@@ -103,8 +108,8 @@ void PlayerUi::Load() {
 bool PlayerUi::Save() const {
   if (!std::isfinite(volume) || !std::isfinite(sensitivity) ||
       !bindings.Valid() || volume < 0 || volume > 1 || sensitivity < .01f ||
-      sensitivity > 1 || resolution < 0 ||
-      resolution >= int(Resolutions.size()) || soundRingOcclusion < 0 ||
+      sensitivity > 1 || windowSize[0] < 0 ||
+      windowSize[1] < 0 || soundRingOcclusion < 0 ||
       soundRingOcclusion > 3)
     return false;
   std::filesystem::path path;
@@ -127,7 +132,8 @@ bool PlayerUi::Save() const {
     << ",\"footHint\":" << (footHint ? "true" : "false")
     << ",\"soundRingOcclusion\":" << soundRingOcclusion
     << ",\"borderlessWindow\":" << (borderlessWindow ? "true" : "false")
-    << ",\"resolution\":" << resolution << ",\"keyBindings\":[";
+    << ",\"windowSize\":[" << windowSize[0] << ',' << windowSize[1]
+    << "],\"keyBindings\":[";
   for (int i = 0; i < GameKeyBindings::Count; ++i) {
     if (i)
       f << ',';

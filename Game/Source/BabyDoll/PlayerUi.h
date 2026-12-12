@@ -65,9 +65,11 @@ struct PlayerUi {
   // 화면 모드. 켜면 테두리 없는 창으로 모니터 전체를 덮고, 끄면 창 모드(아래 해상도)다. 기본은 켜짐.
   // 엔진 DisplaySettings가 게임 실행에서만 창에 적용하고 에디터 창은 바꾸지 않는다.
   bool borderlessWindow = true;
-  // 창 모드 해상도(Resolutions의 번호, 클라이언트 실제 픽셀). 0번은 창 크기를 바꾸지 않는다.
-  int resolution = 0;
-  static constexpr std::array<std::array<int, 2>, 5> Resolutions{
+  // 창 모드 해상도(가로, 세로 클라이언트 실제 픽셀). 0 × 0은 창 크기를 바꾸지 않는다.
+  // 메뉴는 엔진이 알려 주는 모니터 지원 해상도에서 고른다(SettingsMenu::WindowSizes).
+  std::array<int, 2> windowSize{0, 0};
+  // 예전 설정 파일의 "resolution" 번호가 가리키던 크기다. 읽을 때만 쓴다.
+  static constexpr std::array<std::array<int, 2>, 5> LegacyResolutions{
       {{0, 0}, {1280, 720}, {1920, 1080}, {2560, 1440}, {3840, 2160}}};
   std::string settingsPath = "Game/Saved/BabyDoll/Settings.json";
   float transition = 0, transitionDuration = 1.8f;

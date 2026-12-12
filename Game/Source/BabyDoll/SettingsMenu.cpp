@@ -88,12 +88,10 @@ std::string Value(const PlayerUi &ui, Item item, bool godMode,
   case Item::PlayMode: return ui.soloControls ? "솔로" : "협동";
   case Item::SoloMove:
     return ui.soloWasd ? "방향 이동" : alternatingFeet + " 교대";
-  case Item::Resolution: {
-    const auto r = PlayerUi::Resolutions[ui.resolution];
-    return ui.resolution == 0 ? "창 크기 유지"
-                              : std::to_string(r[0]) + " × " +
-                                    std::to_string(r[1]);
-  }
+  case Item::Resolution:
+    return ui.windowSize[0] <= 0 ? "창 크기 유지"
+                                 : std::to_string(ui.windowSize[0]) + " × " +
+                                       std::to_string(ui.windowSize[1]);
   case Item::WindowMode:
     return ui.borderlessWindow ? "테두리 없는 창 (화면 해상도)" : "창 모드";
   case Item::HeartMonitor: return OnOff(ui.heartMonitor);
@@ -151,30 +149,42 @@ bool Step(PlayerUi &ui, Item item, int sign) {
     return true;
   case Item::Assist: ui.disableAssist = !ui.disableAssist; return true;
   case Item::Resolution: {
-    int maxWidth = 0, maxHeight = 0;
-    const auto *display = DisplaySettings::Get();
-    if (!display || !display->GetMaxWindowedResolution(maxWidth, maxHeight))
+    const auto sizes = WindowSizes();
+    if (sizes.size() < 2)
       return false;
-    // 창 모드로 쓸 수 없는 크기는 건너뛴다. 0번(창 크기 유지)은 크기가 0이라 항상 들어가므로 반복이 끝난다.
-    const int count = int(PlayerUi::Resolutions.size());
-    int next = ui.resolution;
-    do {
-      next = (next + (sign < 0 ? count - 1 : 1)) % count;
-    } while (PlayerUi::Resolutions[next][0] > maxWidth ||
-             PlayerUi::Resolutions[next][1] > maxHeight);
-    ui.resolution = next;
+    // 지금 값의 자리에서 한 칸 옮긴다. 목록에 없는 값(다른 모니터에서 고른 크기)이면
+    // 크기 순서로 그 사이 자리에서 시작한다.
+    const auto at = std::lower_bound(sizes.begin(), sizes.end(), ui.windowSize);
+    const int count = int(sizes.size());
+    int index = int(at - sizes.begin());
+    if (at == sizes.end() || *at != ui.windowSize)
+      index -= sign < 0 ? 0 : 1;
+    ui.windowSize = sizes[((index + (sign < 0 ? -1 : 1)) % count + count) % count];
     return true;
   }
   default: return false;
   }
+}
+std::vector<std::array<int, 2>> WindowSizes() {
+  std::vector<std::array<int, 2>> sizes{{0, 0}};
+  const auto *display = DisplaySettings::Get();
+  int maxWidth = 0, maxHeight = 0;
+  std::vector<ScreenResolution> supported;
+  if (!display || !display->GetMaxWindowedResolution(maxWidth, maxHeight) ||
+      !display->GetSupportedResolutions(supported))
+    return sizes;
+  // 엔진 목록은 작은 것부터 정렬되어 있다. 창 모드로 쓸 수 없는 모니터보다 큰 크기만 뺀다.
+  for (const auto &r : supported)
+    if (r.width <= maxWidth && r.height <= maxHeight)
+      sizes.push_back({r.width, r.height});
+  return sizes;
 }
 void ApplyDisplay(const PlayerUi &ui, bool loading) {
   auto *display = DisplaySettings::Get();
   if (!display)
     return;
   // 해상도를 먼저 넘겨 창 모드로 바뀔 때 바로 그 크기가 된다.
-  const auto size = PlayerUi::Resolutions[ui.resolution];
-  display->SetWindowedResolution(size[0], size[1]);
+  display->SetWindowedResolution(ui.windowSize[0], ui.windowSize[1]);
   // 화면 모드는 고른 값이 바뀔 때만 창에 적용해 F11 전환을 설정 저장마다 되돌리지 않는다.
   // 처음 읽을 때는 창 모드 저장값만 적용한다. 게임은 이미 테두리 없는 창으로 시작하고,
   // --windowed로 연 창은 그대로 둔다.
@@ -192,7 +202,7 @@ void ResetDefaults(PlayerUi &ui) {
   ui.invertY = defaults.invertY;
   ui.footHint = defaults.footHint;
   ui.volume = defaults.volume;
-  ui.resolution = defaults.resolution;
+  ui.windowSize = defaults.windowSize;
   ui.borderlessWindow = defaults.borderlessWindow;
   ui.heartMonitor = defaults.heartMonitor;
   ui.heartVisual = defaults.heartVisual;
