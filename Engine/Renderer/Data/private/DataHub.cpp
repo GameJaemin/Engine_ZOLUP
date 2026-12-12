@@ -60,6 +60,7 @@ namespace Hakko::DataHub
         shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_FXAA_PS_NAME)), RESERVED_SHADER_FXAA_PS_ID);
         shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_SKINNING_CS_NAME)), RESERVED_SHADER_SKINNING_CS_ID);
         shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_PARTICLE_CS_NAME)), RESERVED_SHADER_PARTICLE_CS_ID);
+        shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_PARTICLE_BURST_CS_NAME)), RESERVED_SHADER_PARTICLE_BURST_CS_ID);
         shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_FOG_LIGHT_CS_NAME)), RESERVED_SHADER_FOG_LIGHT_CS_ID);
         shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_FOG_INTEGRATE_CS_NAME)), RESERVED_SHADER_FOG_INTEGRATE_CS_ID);
         shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_PICK_PS_NAME)), RESERVED_SHADER_PICK_PS_ID);
@@ -70,6 +71,14 @@ namespace Hakko::DataHub
         shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_SCREEN_PS_NAME)), RESERVED_SHADER_SCREEN_PS_ID);
         shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_SCREEN_MESH_VS_NAME)), RESERVED_SHADER_SCREEN_MESH_VS_ID);
         shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_SCREEN_INSTANCED_VS_NAME)), RESERVED_SHADER_SCREEN_INSTANCED_VS_ID);
+        shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_FINISH_PS_NAME)), RESERVED_SHADER_FINISH_PS_ID);
+        shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_LENS_PS_NAME)), RESERVED_SHADER_LENS_PS_ID);
+        shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_DOF_PS_NAME)), RESERVED_SHADER_DOF_PS_ID);
+        shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_GODRAY_PS_NAME)), RESERVED_SHADER_GODRAY_PS_ID);
+        shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_FXAA_QUALITY_PS_NAME)), RESERVED_SHADER_FXAA_QUALITY_PS_ID);
+        shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_SHARPEN_PS_NAME)), RESERVED_SHADER_SHARPEN_PS_ID);
+        shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_RADIAL_BLUR_PS_NAME)), RESERVED_SHADER_RADIAL_BLUR_PS_ID);
+        shaderIdLUT.emplace(HashString(std::wstring_view(RESERVED_SHADER_GLITCH_PS_NAME)), RESERVED_SHADER_GLITCH_PS_ID);
 
         drawPropIdLUT.emplace(HashString(std::string_view("__DRAWPROPDEFAULT")), 0U);
         drawPropIdLUT.emplace(HashString(std::string_view("__DRAWPROPSKYBOX")), RESERVED_DRAWPROP_SKYBOX_ID);
@@ -111,6 +120,14 @@ namespace Hakko::DataHub
         drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_SCREEN_QUAD_NAME)), RESERVED_DRAWPROP_SCREEN_QUAD_ID);
         drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_SCREEN_MESH_NAME)), RESERVED_DRAWPROP_SCREEN_MESH_ID);
         drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_SCREEN_INSTANCED_NAME)), RESERVED_DRAWPROP_SCREEN_INSTANCED_ID);
+        drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_FINISH_NAME)), RESERVED_DRAWPROP_FINISH_ID);
+        drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_LENS_NAME)), RESERVED_DRAWPROP_LENS_ID);
+        drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_DOF_NAME)), RESERVED_DRAWPROP_DOF_ID);
+        drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_GODRAY_NAME)), RESERVED_DRAWPROP_GODRAY_ID);
+        drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_FXAA_QUALITY_NAME)), RESERVED_DRAWPROP_FXAA_QUALITY_ID);
+        drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_SHARPEN_NAME)), RESERVED_DRAWPROP_SHARPEN_ID);
+        drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_RADIAL_BLUR_NAME)), RESERVED_DRAWPROP_RADIAL_BLUR_ID);
+        drawPropIdLUT.emplace(HashString(std::string_view(RESERVED_DRAWPROP_GLITCH_NAME)), RESERVED_DRAWPROP_GLITCH_ID);
 
         texPropIdLUT.emplace(HashString(std::string_view("__TEXPROPDEFAULT")), 0U);
 
@@ -184,6 +201,7 @@ namespace Hakko::DataHub
         updateTexPropList = {};
         updateDynamicMeshList = {};
         updateDynamicTextureList = {};
+        updateDynamicCSBufferList = {};
         uploadDrawPropList = {};
         uploadTexPropList = {};
 

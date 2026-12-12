@@ -1502,6 +1502,7 @@ bool D3D12Renderer::InitGraphicResource()
 
 	csBufferList.emplace_back(std::move(dummy));
 	csBufferViewList.push_back(dummyView);
+	csBufferRefList_Dynamic.assign(DEFAULT_RES_CSBUFFER_COUNT, DYNAMIC_UPLOAD_NONE);
 
 	#pragma endregion
 
@@ -1538,6 +1539,7 @@ bool D3D12Renderer::InitGraphicResource()
 	shaderList[DEFAULT_SHADER_FXAA_PS] = std::make_pair(defaultShaderDir + L"/defaultFXAA_PS.hlsl", ShaderType_PS);
 	shaderList[DEFAULT_SHADER_SKINNING_CS] = std::make_pair(defaultShaderDir + L"/defaultSkinning_CS.hlsl", ShaderType_CS);
 	shaderList[DEFAULT_SHADER_PARTICLE_CS] = std::make_pair(defaultShaderDir + L"/defaultParticle_CS.hlsl", ShaderType_CS);
+	shaderList[DEFAULT_SHADER_PARTICLE_BURST_CS] = std::make_pair(defaultShaderDir + L"/defaultParticleBurst_CS.hlsl", ShaderType_CS);
 	shaderList[DEFAULT_SHADER_PICK_PS] = std::make_pair(defaultShaderDir + L"/defaultPick_PS.hlsl", ShaderType_PS);
 	shaderList[DEFAULT_SHADER_DEBUG_PS] = std::make_pair(defaultShaderDir + L"/defaultDebug_PS.hlsl", ShaderType_PS);
 	shaderList[DEFAULT_SHADER_DEBUG_HIGHLIGHT_PS] = std::make_pair(defaultShaderDir + L"/defaultDebugHighlight_PS.hlsl", ShaderType_PS);
@@ -1548,6 +1550,14 @@ bool D3D12Renderer::InitGraphicResource()
 	shaderList[DEFAULT_SHADER_SCREEN_PS] = std::make_pair(defaultShaderDir + L"/defaultScreen_PS.hlsl", ShaderType_PS);
 	shaderList[DEFAULT_SHADER_SCREEN_MESH_VS] = std::make_pair(defaultShaderDir + L"/defaultScreenMesh_VS.hlsl", ShaderType_VS);
 	shaderList[DEFAULT_SHADER_SCREEN_INSTANCED_VS] = std::make_pair(defaultShaderDir + L"/defaultScreenInstanced_VS.hlsl", ShaderType_VS);
+	shaderList[DEFAULT_SHADER_FINISH_PS] = std::make_pair(defaultShaderDir + L"/defaultFinish_PS.hlsl", ShaderType_PS);
+	shaderList[DEFAULT_SHADER_LENS_PS] = std::make_pair(defaultShaderDir + L"/defaultLens_PS.hlsl", ShaderType_PS);
+	shaderList[DEFAULT_SHADER_DOF_PS] = std::make_pair(defaultShaderDir + L"/defaultDoF_PS.hlsl", ShaderType_PS);
+	shaderList[DEFAULT_SHADER_GODRAY_PS] = std::make_pair(defaultShaderDir + L"/defaultGodray_PS.hlsl", ShaderType_PS);
+	shaderList[DEFAULT_SHADER_FXAA_QUALITY_PS] = std::make_pair(defaultShaderDir + L"/defaultFXAAQuality_PS.hlsl", ShaderType_PS);
+	shaderList[DEFAULT_SHADER_SHARPEN_PS] = std::make_pair(defaultShaderDir + L"/defaultSharpen_PS.hlsl", ShaderType_PS);
+	shaderList[DEFAULT_SHADER_RADIAL_BLUR_PS] = std::make_pair(defaultShaderDir + L"/defaultRadialBlur_PS.hlsl", ShaderType_PS);
+	shaderList[DEFAULT_SHADER_GLITCH_PS] = std::make_pair(defaultShaderDir + L"/defaultGlitch_PS.hlsl", ShaderType_PS);
 
 
 	ComPtr<IDxcBlob> defaultPP_VSRaw;
@@ -1692,6 +1702,30 @@ bool D3D12Renderer::InitGraphicResource()
 
 	DrawProp& screenInstanced = psoGeneratorList[RESERVED_DRAWPROP_SCREEN_INSTANCED_ID].psoBody;
 	screenInstanced = screen;	screenInstanced.VSId = DEFAULT_SHADER_SCREEN_INSTANCED_VS;
+
+	DrawProp& finish = psoGeneratorList[RESERVED_DRAWPROP_FINISH_ID].psoBody;
+	finish = ssao;	finish.PSId = DEFAULT_SHADER_FINISH_PS;
+
+	DrawProp& lens = psoGeneratorList[RESERVED_DRAWPROP_LENS_ID].psoBody;
+	lens = ssao;	lens.PSId = DEFAULT_SHADER_LENS_PS;
+
+	DrawProp& dof = psoGeneratorList[RESERVED_DRAWPROP_DOF_ID].psoBody;
+	dof = ssao;	dof.PSId = DEFAULT_SHADER_DOF_PS;
+
+	DrawProp& godray = psoGeneratorList[RESERVED_DRAWPROP_GODRAY_ID].psoBody;
+	godray = ssao;	godray.PSId = DEFAULT_SHADER_GODRAY_PS;
+
+	DrawProp& fxaaQuality = psoGeneratorList[RESERVED_DRAWPROP_FXAA_QUALITY_ID].psoBody;
+	fxaaQuality = ssao;	fxaaQuality.PSId = DEFAULT_SHADER_FXAA_QUALITY_PS;
+
+	DrawProp& sharpen = psoGeneratorList[RESERVED_DRAWPROP_SHARPEN_ID].psoBody;
+	sharpen = ssao;	sharpen.PSId = DEFAULT_SHADER_SHARPEN_PS;
+
+	DrawProp& radialBlur = psoGeneratorList[RESERVED_DRAWPROP_RADIAL_BLUR_ID].psoBody;
+	radialBlur = ssao;	radialBlur.PSId = DEFAULT_SHADER_RADIAL_BLUR_PS;
+
+	DrawProp& glitch = psoGeneratorList[RESERVED_DRAWPROP_GLITCH_ID].psoBody;
+	glitch = ssao;	glitch.PSId = DEFAULT_SHADER_GLITCH_PS;
 
 	#pragma endregion
 
@@ -1907,7 +1941,7 @@ void D3D12Renderer::ScheduledReleaseResource()
 		|| !linkCSBufferAsMeshList.empty() || !uploadDrawPropList.empty() || !uploadTexPropList.empty()
 		|| !updateMeshList.empty() || !updateTextureList.empty() || !updateCSBufferList.empty()
 		|| !updateDrawPropList.empty() || !updateTexPropList.empty()
-		|| !updateDynamicMeshList.empty() || !updateDynamicTextureList.empty();
+		|| !updateDynamicMeshList.empty() || !updateDynamicTextureList.empty() || !updateDynamicCSBufferList.empty();
 
 	if (releasing && pending)
 		DebugReport(RenderReport_Contract, L"[Release] 해제 실행 시점에 허브 대기 리스트가 남아 있음 (Create / Update / Link 는 부른 프레임에 RTB 를 보내야 함)");
@@ -2099,6 +2133,7 @@ void D3D12Renderer::UploadCSBuffer(vector<ComPtr<ID3D12Resource>>& uploadBufferL
 
 	const size_t newListSize = csBufferList.size() + uploadCSBufferList.size();
 	csBufferLoadingMask.resize(newListSize, false);
+	csBufferRefList_Dynamic.resize(newListSize, DYNAMIC_UPLOAD_NONE);
 
 	if (uploadCSBufferList.empty())
 		return;
@@ -2135,6 +2170,7 @@ void D3D12Renderer::UploadCSBuffer(vector<ComPtr<ID3D12Resource>>& uploadBufferL
 
 		csBufferList.emplace_back(std::move(buffer));
 		csBufferViewList.push_back(view);
+		BuildDynamicUpload(csBufferList.back(), upload.isDynamic, csBufferRefList_Dynamic[csBufferList.size() - 1]);
 	}
 
 
@@ -2859,6 +2895,16 @@ void D3D12Renderer::UpdateCSBuffer(vector<ComPtr<ID3D12Resource>>& uploadBufferL
 		retiredCSBufferLists[retireSlot].push_back(std::move(csBufferList[id]));
 		csBufferList[id] = std::move(buffer);
 		csBufferViewList[id] = view;
+		BuildDynamicUpload(csBufferList[id], update.second.isDynamic, csBufferRefList_Dynamic[id]);
+
+		for (size_t p = 0; p < pendingDynamicCSBufferList.size(); p++)
+		{
+			if (pendingDynamicCSBufferList[p].first != id)
+				continue;
+
+			pendingDynamicCSBufferList.erase(pendingDynamicCSBufferList.begin() + p);
+			break;
+		}
 
 		for (size_t m = 0; m < csRefList_Mesh.size(); m++)
 		{
@@ -3115,6 +3161,65 @@ void D3D12Renderer::UpdateDynamicTexture()
 	updateDynamicTextureList.clear();
 }
 
+void D3D12Renderer::UpdateDynamicCSBuffer()
+{
+	using namespace DataHub;
+
+	if (updateDynamicCSBufferList.empty())
+		return;
+
+
+	for (auto& update : updateDynamicCSBufferList)
+	{
+		const CSBufferID id = update.first;
+		const ComputeBuffer& src = update.second;
+
+		if (id >= csBufferList.size() || csBufferRefList_Dynamic[id] == DYNAMIC_UPLOAD_NONE)
+		{
+			DebugReport(RenderReport_Contract, L"[Dynamic] csBufferId 범위 밖 / 동적 컴퓨트 버퍼가 아님 (무시)");
+			continue;
+		}
+
+		if (id < releaseCSBufferIdMask.size() && releaseCSBufferIdMask[id])
+		{
+			DebugReport(RenderReport_Contract, L"[Dynamic] 해제 예정 컴퓨트 버퍼 (무시)");
+			continue;
+		}
+
+		if (id < csBufferLoadingMask.size() && csBufferLoadingMask[id])
+		{
+			DebugReport(RenderReport_Contract, L"[Dynamic] 비동기 로딩 중인 컴퓨트 버퍼 (무시)");
+			continue;
+		}
+
+		const DX12_Buffer& buffer = csBufferList[id];
+
+		if (src.stride != buffer.stride || src.count != buffer.count || src.data.size() != (size_t)buffer.stride * buffer.count)
+		{
+			DebugReport(RenderReport_Contract, L"[Dynamic] 컴퓨트 버퍼 모양이 다름 (stride / count / data 크기), 기존 유지");
+			continue;
+		}
+
+		bool replaced = false;
+
+		for (auto& pending : pendingDynamicCSBufferList)
+		{
+			if (pending.first != id)
+				continue;
+
+			pending.second = std::move(update.second);
+			replaced = true;
+			break;
+		}
+
+		if (!replaced)
+			pendingDynamicCSBufferList.emplace_back(std::move(update));
+	}
+
+
+	updateDynamicCSBufferList.clear();
+}
+
 #pragma endregion
 
 
@@ -3227,6 +3332,7 @@ void D3D12Renderer::AdoptAsyncLoad()
 		retiredCSBufferLists[retireSlot].push_back(std::move(csBufferList[id]));
 		csBufferList[id] = std::move(batch.csBufferList[i]);
 		csBufferViewList[id] = batch.csBufferViewList[i];
+		BuildDynamicUpload(csBufferList[id], batch.csBufferSrcList[i].second.isDynamic, csBufferRefList_Dynamic[id]);
 
 		for (size_t m = 0; m < csRefList_Mesh.size(); m++)
 		{
@@ -3471,6 +3577,7 @@ void D3D12Renderer::ReleaseCSBuffer(vector<bool>& releaseResIdMask)
 
 
 	releaseResIdMask.resize(csBufferList.size(), false);
+	pendingDynamicCSBufferList.clear();
 
 	uint16_t lastId = (uint16_t)csBufferList.size();
 
@@ -3496,6 +3603,7 @@ void D3D12Renderer::ReleaseCSBuffer(vector<bool>& releaseResIdMask)
 
 		std::swap(csBufferList[id], csBufferList[idUsable]);
 		std::swap(csBufferViewList[id], csBufferViewList[idUsable]);
+		std::swap(csBufferRefList_Dynamic[id], csBufferRefList_Dynamic[idUsable]);
 
 		for (auto& ref : csRefList_Mesh)
 		{
@@ -3522,10 +3630,13 @@ void D3D12Renderer::ReleaseCSBuffer(vector<bool>& releaseResIdMask)
 			DebugReport(RenderReport_Contract, L"[Link] 컴퓨트 버퍼 해제로 링크 메쉬 끊김 (빈 메쉬로)");
 			UnlinkMesh((MeshID)m, retireSlot);
 		}
+
+		ReleaseDynamicUpload(csBufferRefList_Dynamic[k]);
 	}
 
 	csBufferList.resize(lastId);
 	csBufferViewList.resize(lastId);
+	csBufferRefList_Dynamic.resize(lastId);
 
 	releaseResIdMask = {};
 	releaseResIdMask.assign(csBufferList.size(), false);
@@ -4130,6 +4241,16 @@ void D3D12Renderer::BuildDynamicUpload(const DX12_Texture& texture, bool isDynam
 
 	if (ref != DYNAMIC_UPLOAD_NONE)
 		dynamicUploadList[ref].subCount = subCount;
+}
+
+void D3D12Renderer::BuildDynamicUpload(const DX12_Buffer& buffer, bool isDynamic, uint16_t& ref)
+{
+	ReleaseDynamicUpload(ref);
+
+	if (!isDynamic)
+		return;
+
+	BuildDynamicUpload((UINT64)buffer.stride * buffer.count, ref);
 }
 
 void D3D12Renderer::ReleaseDynamicUpload(uint16_t& ref)
