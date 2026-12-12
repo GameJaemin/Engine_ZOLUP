@@ -946,6 +946,7 @@ void D3D12Renderer::Render()
 
 	pendingDynamicTextureList.clear();
 	pendingDynamicMeshList.clear();
+	pendingDynamicCSBufferList.clear();
 	asyncHomeBarrierList.clear();
 
 	if (vsync)
@@ -2651,6 +2652,15 @@ void D3D12Renderer::CopyDynamicData(UINT frameIdx)
 				memcpy(dstData + (size_t)footprint.Footprint.RowPitch * r, srcData + (size_t)sub.slicePitch * (r / rowCount) + (size_t)sub.rowPitch * (r % rowCount), (size_t)rowSize);
 		}
 	}
+
+	for (const auto& pending : pendingDynamicCSBufferList)
+	{
+		const CSBufferID id = pending.first;
+		const ComputeBuffer& src = pending.second;
+		const DX12_DynamicUpload& dynamic = dynamicUploadList[csBufferRefList_Dynamic[id]];
+
+		memcpy(dynamic.mapped + dynamic.slotSize * frameIdx, src.data.data(), src.data.size());
+	}
 }
 
 void D3D12Renderer::RecordDynamicCopies(ID3D12GraphicsCommandList* cmdList, UINT frameIdx)
@@ -2718,6 +2728,22 @@ void D3D12Renderer::RecordDynamicCopies(ID3D12GraphicsCommandList* cmdList, UINT
 
 		auto dynamicEndBar = CD3DX12_RESOURCE_BARRIER::Transition(dstTex, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 		cmdList->ResourceBarrier(1, &dynamicEndBar);
+	}
+
+	for (const auto& pending : pendingDynamicCSBufferList)
+	{
+		const CSBufferID id = pending.first;
+		const DX12_DynamicUpload& dynamic = dynamicUploadList[csBufferRefList_Dynamic[id]];
+		const DX12_Buffer& buffer = csBufferList[id];
+		ID3D12Resource* dstBuffer = buffer.Res.Get();
+
+		auto bufferBeginBar = CD3DX12_RESOURCE_BARRIER::Transition(dstBuffer, CSBUFFER_HOME_STATE, D3D12_RESOURCE_STATE_COPY_DEST);
+		cmdList->ResourceBarrier(1, &bufferBeginBar);
+
+		cmdList->CopyBufferRegion(dstBuffer, 0, dynamic.Upload.Get(), dynamic.slotSize * frameIdx, (UINT64)buffer.stride * buffer.count);
+
+		auto bufferEndBar = CD3DX12_RESOURCE_BARRIER::Transition(dstBuffer, D3D12_RESOURCE_STATE_COPY_DEST, CSBUFFER_HOME_STATE);
+		cmdList->ResourceBarrier(1, &bufferEndBar);
 	}
 }
 

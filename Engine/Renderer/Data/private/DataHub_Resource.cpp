@@ -38,6 +38,7 @@ namespace Hakko::DataHub
 
     std::vector<std::pair<MeshID, Mesh>> updateDynamicMeshList;
     std::vector<std::pair<TexID, Texture>> updateDynamicTextureList;
+    std::vector<std::pair<CSBufferID, ComputeBuffer>> updateDynamicCSBufferList;
 
 
     std::vector<MeshID> ReleaseMeshList;
@@ -657,6 +658,34 @@ namespace Hakko::DataHub
         }
 
         updateDynamicTextureList.emplace_back(std::make_pair(id, std::move(tex)));
+
+        return true;
+    }
+
+    bool UpdateDynamicComputeBuffer(std::wstring_view name, ComputeBuffer&& desc)
+    {
+        if (desc.data.empty())
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] UpdateDynamicComputeBuffer: 빈 데이터");
+            return false;
+        }
+
+        auto key = HashString(name);
+
+        if (!csBufferIdLUT.contains(key))
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] UpdateDynamicComputeBuffer: 없는 이름");
+            return false;
+        }
+
+        auto id = csBufferIdLUT[key];
+        if (id < RESERVED_CSBUFFER_COUNT)
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] UpdateDynamicComputeBuffer: 예약 컴퓨트 버퍼 업데이트 시도");
+            return false;
+        }
+
+        updateDynamicCSBufferList.emplace_back(std::make_pair(id, std::move(desc)));
 
         return true;
     }

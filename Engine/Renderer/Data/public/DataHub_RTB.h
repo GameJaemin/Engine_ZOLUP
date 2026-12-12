@@ -173,7 +173,7 @@ namespace Hakko::DataHub
         RTBCMD_Update_Prop      = 1 << 3,
         RTBCMD_Release_Resource = 1 << 4,
         RTBCMD_Release_Prop     = 1 << 5,
-        RTBCMD_Update_Dynamic   = 1 << 6,       // 동적 리소스의 내용 덮어쓰기 (UpdateDynamicMesh / UpdateDynamicTexture)
+        RTBCMD_Update_Dynamic   = 1 << 6,       // 동적 리소스의 내용 덮어쓰기 (UpdateDynamicMesh / UpdateDynamicTexture / UpdateDynamicComputeBuffer)
 
         RTBCMD_Upload  = RTBCMD_Upload_Resource  | RTBCMD_Upload_Prop,
         RTBCMD_Update  = RTBCMD_Update_Resource  | RTBCMD_Update_Prop | RTBCMD_Update_Dynamic,
@@ -600,7 +600,7 @@ namespace Hakko::DataHub
         // 컴퓨트 선계산 (스키닝 / 파티클 시뮬)
         // csId 를 넣어야 노드가 생김
         // 칸끼리 같은 깊이, 서로 실행 순서 없음
-        // actionPreComputes[i].inputs[k].RTInputType.fill(Action_Input_OrderOnly);     // @public Compute 기본값 (선행 없음)
+        // actionPreComputes[i].inputs[k].RTInputType.fill(Action_Input_OrderOnly);     // Compute 기본값 (선행 없음)
         // actionPreComputes[i].inputs[k].DSInputType = Action_Input_OrderOnly;
 
 
@@ -612,7 +612,7 @@ namespace Hakko::DataHub
         }
         actionEarlyZ.output.outputLayout = OutputLayout_DepthOnly;
         actionEarlyZ.output.useRT[0] = false;
-        // actionEarlyZ.output.useDS = true;                // @public Draw 기본값
+        // actionEarlyZ.output.useDS = true;                // Draw 기본값
         actionEarlyZ.renderIdType = RenderIdType_Opaque;
         actionEarlyZ.dataBoxTypeIds[0] = DataBoxType_DataBox_Render3DGeneral;
         actionEarlyZ.dataBoxTypeIds[1] = DataBoxType_DataBox_Render3DOptional;
@@ -623,7 +623,7 @@ namespace Hakko::DataHub
             actionGBuffer.inputs[k].DSInputType = Action_Input_OrderOnly;
         }
         actionGBuffer.output.outputLayout = OutputLayout_GBuffer;
-        // actionGBuffer.output.useRT[0] = true;            // @public Draw 기본값
+        // actionGBuffer.output.useRT[0] = true;            // Draw 기본값
         // actionGBuffer.output.useDS = true;
         actionGBuffer.output.useRT[1] = true;
         actionGBuffer.output.useRT[2] = true;
@@ -678,7 +678,7 @@ namespace Hakko::DataHub
         // 포그 컴퓨트 (볼륨 포그 계산): 섀도우 줄 뒤, 불투명 (OPQ | Lighting) 앞
         // csId 를 넣어야 노드가 생김, 칸 0 다음에 칸 1 이 돎
         // 섀도우맵 / 조명을 읽는 컴퓨트용, 섀도우맵 텍스처는 reads 에 직접 넣을 것
-        // actionFogComputes[i].inputs[0].RTInputType.fill(Action_Input_OrderOnly);     // @public Compute 기본값 (순서만)
+        // actionFogComputes[i].inputs[0].RTInputType.fill(Action_Input_OrderOnly);     // Compute 기본값 (순서만)
         // actionFogComputes[i].inputs[0].DSInputType = Action_Input_OrderOnly;
 
 
@@ -693,7 +693,7 @@ namespace Hakko::DataHub
         // inputs[2] = 섀도우 줄 / 포그 컴퓨트의 끝 (순서만 지정, 아무것도 안 받음)
         actionOPQ.inputs[2].RTInputType.fill(Action_Input_OrderOnly);
         actionOPQ.inputs[2].DSInputType = Action_Input_OrderOnly;
-        // actionOPQ.output.outputLayout = OutputLayout_Color;      // @public Draw 기본값
+        // actionOPQ.output.outputLayout = OutputLayout_Color;      // Draw 기본값
         // actionOPQ.output.useRT[0] = true;
         // actionOPQ.output.useDS = true;
         actionOPQ.renderIdType = RenderIdType_Opaque;
@@ -732,7 +732,7 @@ namespace Hakko::DataHub
 
         // 반투명 물체 그리기
         actionTP.inputs[0].RTInputType[RENDER_BUILTIN_AO_SLOT] = Action_Input_OrderOnly;
-        // actionTP.inputs[0].RTInputType.fill(Action_InputType_NoConvert);  // @public Draw 기본값
+        // actionTP.inputs[0].RTInputType.fill(Action_InputType_NoConvert);  // Draw 기본값
         // actionTP.output.outputLayout = OutputLayout_Color;
         // actionTP.output.useRT[0] = true;
         // actionTP.output.useDS = true;
@@ -751,7 +751,7 @@ namespace Hakko::DataHub
 
 
         // 스크린 공간 그리기
-        // actionSC.inputs[0].RTInputType.fill(Action_InputType_NoConvert);  // @public Draw 기본값
+        // actionSC.inputs[0].RTInputType.fill(Action_InputType_NoConvert);  // Draw 기본값
         actionSC.inputs[1].RTInputType.fill(Action_Input_OrderOnly);
         actionSC.renderIdType = RenderIdType_Screen;
         actionSC.dataBoxTypeIds[0] = DataBoxType_DataBox_Render2DScreen;
@@ -760,7 +760,7 @@ namespace Hakko::DataHub
 
         // 디버그 그리기 (PP 안 먹는 3D 오버레이): inputs[0] = SC (RT0 / DS 이어 그리기)
         // 요청의 데이터 칸 2 = DataBox_RenderDebugColor (그 요청의 색)
-        // actionDebug.inputs[0].RTInputType.fill(Action_InputType_NoConvert);  // @public Draw 기본값
+        // actionDebug.inputs[0].RTInputType.fill(Action_InputType_NoConvert);  // Draw 기본값
         // actionDebug.output.outputLayout = OutputLayout_Color;
         // actionDebug.output.useRT[0] = true;
         // actionDebug.output.useDS = true;

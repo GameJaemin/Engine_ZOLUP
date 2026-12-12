@@ -189,6 +189,7 @@ private:
 
 	vector<DX12_Buffer>						csBufferList;
 	vector<DX12_BufferView>					csBufferViewList;
+	vector<uint16_t>						csBufferRefList_Dynamic;
 
 
     vector<DX12_Texture> 					textureList;
@@ -213,6 +214,7 @@ private:
 	vector<uint16_t>						blankedIdxList_Dynamic;
 	vector<pair<TexID, DataHub::Texture>>	pendingDynamicTextureList;
 	vector<pair<MeshID, DataHub::Mesh>>		pendingDynamicMeshList;
+	vector<pair<CSBufferID, DataHub::ComputeBuffer>>	pendingDynamicCSBufferList;
 
 	vector<DX12_SingleTextureView> 			rtSTexInstantLists[FRAME_COUNT];
 	vector<DX12_WritableTextureView>		rtvInstantLists[FRAME_COUNT];
@@ -423,6 +425,7 @@ private:
 	void UpdateCombinedTexture();
 	void UpdateDynamicMesh();
 	void UpdateDynamicTexture();
+	void UpdateDynamicCSBuffer();
 
 	void ReleaseRetiredResource();
 
@@ -448,6 +451,7 @@ private:
 	void BuildDynamicUpload(UINT64 dataSize, uint16_t& ref);
 	void BuildDynamicUpload(const DX12_MeshView& view, bool isDynamic, uint16_t& ref);
 	void BuildDynamicUpload(const DX12_Texture& texture, bool isDynamic, uint16_t& ref);
+	void BuildDynamicUpload(const DX12_Buffer& buffer, bool isDynamic, uint16_t& ref);
 	void ReleaseDynamicUpload(uint16_t& ref);
 
 	UINT64 PlaceDynamicSubresource(const D3D12_RESOURCE_DESC& desc, UINT subresource, UINT64 offset,

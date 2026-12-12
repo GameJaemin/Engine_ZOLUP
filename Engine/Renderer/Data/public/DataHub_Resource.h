@@ -13,8 +13,8 @@ namespace Hakko::DataHub
     #define RESERVED_MESH_COUNT 3
     #define RESERVED_TEXTURE_COUNT 10
     #define RESERVED_CSBUFFER_COUNT 1
-    #define RESERVED_SHADER_COUNT 34
-    #define RESERVED_DRAWPROP_COUNT 40
+    #define RESERVED_SHADER_COUNT 43
+    #define RESERVED_DRAWPROP_COUNT 48
     #define RESERVED_TEXPROP_COUNT 1
 
 
@@ -60,17 +60,26 @@ namespace Hakko::DataHub
     #define RESERVED_SHADER_BLOOM_COMBINE_PS_ID 20
     #define RESERVED_SHADER_TONEMAP_PS_ID 21
     #define RESERVED_SHADER_FXAA_PS_ID 22
-    #define RESERVED_SHADER_SKINNING_CS_ID 23
-    #define RESERVED_SHADER_PARTICLE_CS_ID 24
-    #define RESERVED_SHADER_FOG_LIGHT_CS_ID 25
-    #define RESERVED_SHADER_FOG_INTEGRATE_CS_ID 26
-    #define RESERVED_SHADER_PICK_PS_ID 27
-    #define RESERVED_SHADER_DEBUG_PS_ID 28
-    #define RESERVED_SHADER_DEBUG_HIGHLIGHT_PS_ID 29
-    #define RESERVED_SHADER_SCREEN_QUAD_VS_ID 30
-    #define RESERVED_SHADER_SCREEN_PS_ID 31
-    #define RESERVED_SHADER_SCREEN_MESH_VS_ID 32
-    #define RESERVED_SHADER_SCREEN_INSTANCED_VS_ID 33
+    #define RESERVED_SHADER_FINISH_PS_ID 23
+    #define RESERVED_SHADER_LENS_PS_ID 24
+    #define RESERVED_SHADER_DOF_PS_ID 25
+    #define RESERVED_SHADER_GODRAY_PS_ID 26
+    #define RESERVED_SHADER_FXAA_QUALITY_PS_ID 27
+    #define RESERVED_SHADER_SHARPEN_PS_ID 28
+    #define RESERVED_SHADER_RADIAL_BLUR_PS_ID 29
+    #define RESERVED_SHADER_GLITCH_PS_ID 30
+    #define RESERVED_SHADER_SKINNING_CS_ID 31
+    #define RESERVED_SHADER_PARTICLE_CS_ID 32
+    #define RESERVED_SHADER_PARTICLE_BURST_CS_ID 33
+    #define RESERVED_SHADER_FOG_LIGHT_CS_ID 34
+    #define RESERVED_SHADER_FOG_INTEGRATE_CS_ID 35
+    #define RESERVED_SHADER_PICK_PS_ID 36
+    #define RESERVED_SHADER_DEBUG_PS_ID 37
+    #define RESERVED_SHADER_DEBUG_HIGHLIGHT_PS_ID 38
+    #define RESERVED_SHADER_SCREEN_QUAD_VS_ID 39
+    #define RESERVED_SHADER_SCREEN_PS_ID 40
+    #define RESERVED_SHADER_SCREEN_MESH_VS_ID 41
+    #define RESERVED_SHADER_SCREEN_INSTANCED_VS_ID 42
 
     #define RESERVED_SHADER_WORLD_VS_NAME L"Default_World_VS"
     #define RESERVED_SHADER_WORLD_OPQ_PS_NAME L"Default_World_OPQ_PS"
@@ -91,6 +100,7 @@ namespace Hakko::DataHub
     #define RESERVED_SHADER_FXAA_PS_NAME L"Default_FXAA_PS"
     #define RESERVED_SHADER_SKINNING_CS_NAME L"Default_Skinning_CS"
     #define RESERVED_SHADER_PARTICLE_CS_NAME L"Default_Particle_CS"
+    #define RESERVED_SHADER_PARTICLE_BURST_CS_NAME L"Default_Particle_Burst_CS"
     #define RESERVED_SHADER_FOG_LIGHT_CS_NAME L"Default_FogLight_CS"
     #define RESERVED_SHADER_FOG_INTEGRATE_CS_NAME L"Default_FogIntegrate_CS"
     #define RESERVED_SHADER_PICK_PS_NAME L"Default_Pick_PS"
@@ -101,6 +111,14 @@ namespace Hakko::DataHub
     #define RESERVED_SHADER_SCREEN_PS_NAME L"Default_Screen_PS"
     #define RESERVED_SHADER_SCREEN_MESH_VS_NAME L"Default_Screen_Mesh_VS"
     #define RESERVED_SHADER_SCREEN_INSTANCED_VS_NAME L"Default_Screen_Instanced_VS"
+    #define RESERVED_SHADER_FINISH_PS_NAME L"Default_Finish_PS"
+    #define RESERVED_SHADER_LENS_PS_NAME L"Default_Lens_PS"
+    #define RESERVED_SHADER_DOF_PS_NAME L"Default_DoF_PS"
+    #define RESERVED_SHADER_GODRAY_PS_NAME L"Default_Godray_PS"
+    #define RESERVED_SHADER_FXAA_QUALITY_PS_NAME L"Default_FXAA_Quality_PS"
+    #define RESERVED_SHADER_SHARPEN_PS_NAME L"Default_Sharpen_PS"
+    #define RESERVED_SHADER_RADIAL_BLUR_PS_NAME L"Default_RadialBlur_PS"
+    #define RESERVED_SHADER_GLITCH_PS_NAME L"Default_Glitch_PS"
 
 
     #define RESERVED_DRAWPROP_SKYBOX_ID 1
@@ -127,21 +145,29 @@ namespace Hakko::DataHub
     #define RESERVED_DRAWPROP_BLOOM_COMBINE_ID 22
     #define RESERVED_DRAWPROP_TONEMAP_ID 23
     #define RESERVED_DRAWPROP_FXAA_ID 24
-    #define RESERVED_DRAWPROP_PICK_ID 25
-    #define RESERVED_DRAWPROP_PICK_SKINNED_ID 26
-    #define RESERVED_DRAWPROP_PICK_CLIP_ID 27
-    #define RESERVED_DRAWPROP_PICK_SKINNED_CLIP_ID 28
-    #define RESERVED_DRAWPROP_DEBUG_LINE_ID 29
-    #define RESERVED_DRAWPROP_DEBUG_WIRE_ID 30
-    #define RESERVED_DRAWPROP_DEBUG_WIRE_SKINNED_ID 31
-    #define RESERVED_DRAWPROP_DEBUG_FILL_ID 32
-    #define RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_ID 33
-    #define RESERVED_DRAWPROP_DEBUG_FILL_CLIP_ID 34
-    #define RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_CLIP_ID 35
-    #define RESERVED_DRAWPROP_DEBUG_HIGHLIGHT_ID 36
-    #define RESERVED_DRAWPROP_SCREEN_QUAD_ID 37
-    #define RESERVED_DRAWPROP_SCREEN_MESH_ID 38
-    #define RESERVED_DRAWPROP_SCREEN_INSTANCED_ID 39
+    #define RESERVED_DRAWPROP_FINISH_ID 25
+    #define RESERVED_DRAWPROP_LENS_ID 26
+    #define RESERVED_DRAWPROP_DOF_ID 27
+    #define RESERVED_DRAWPROP_GODRAY_ID 28
+    #define RESERVED_DRAWPROP_FXAA_QUALITY_ID 29
+    #define RESERVED_DRAWPROP_SHARPEN_ID 30
+    #define RESERVED_DRAWPROP_RADIAL_BLUR_ID 31
+    #define RESERVED_DRAWPROP_GLITCH_ID 32
+    #define RESERVED_DRAWPROP_PICK_ID 33
+    #define RESERVED_DRAWPROP_PICK_SKINNED_ID 34
+    #define RESERVED_DRAWPROP_PICK_CLIP_ID 35
+    #define RESERVED_DRAWPROP_PICK_SKINNED_CLIP_ID 36
+    #define RESERVED_DRAWPROP_DEBUG_LINE_ID 37
+    #define RESERVED_DRAWPROP_DEBUG_WIRE_ID 38
+    #define RESERVED_DRAWPROP_DEBUG_WIRE_SKINNED_ID 39
+    #define RESERVED_DRAWPROP_DEBUG_FILL_ID 40
+    #define RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_ID 41
+    #define RESERVED_DRAWPROP_DEBUG_FILL_CLIP_ID 42
+    #define RESERVED_DRAWPROP_DEBUG_FILL_SKINNED_CLIP_ID 43
+    #define RESERVED_DRAWPROP_DEBUG_HIGHLIGHT_ID 44
+    #define RESERVED_DRAWPROP_SCREEN_QUAD_ID 45
+    #define RESERVED_DRAWPROP_SCREEN_MESH_ID 46
+    #define RESERVED_DRAWPROP_SCREEN_INSTANCED_ID 47
 
     #define RESERVED_DRAWPROP_OPAQUE_NAME "Default_Opaque"
     #define RESERVED_DRAWPROP_OPAQUE_SKINNED_NAME "Default_Opaque_Skinned"
@@ -180,6 +206,14 @@ namespace Hakko::DataHub
     #define RESERVED_DRAWPROP_SCREEN_QUAD_NAME "Default_Screen_Quad"
     #define RESERVED_DRAWPROP_SCREEN_MESH_NAME "Default_Screen_Mesh"
     #define RESERVED_DRAWPROP_SCREEN_INSTANCED_NAME "Default_Screen_Instanced"
+    #define RESERVED_DRAWPROP_FINISH_NAME "Default_Finish"
+    #define RESERVED_DRAWPROP_LENS_NAME "Default_Lens"
+    #define RESERVED_DRAWPROP_DOF_NAME "Default_DoF"
+    #define RESERVED_DRAWPROP_GODRAY_NAME "Default_Godray"
+    #define RESERVED_DRAWPROP_FXAA_QUALITY_NAME "Default_FXAA_Quality"
+    #define RESERVED_DRAWPROP_SHARPEN_NAME "Default_Sharpen"
+    #define RESERVED_DRAWPROP_RADIAL_BLUR_NAME "Default_RadialBlur"
+    #define RESERVED_DRAWPROP_GLITCH_NAME "Default_Glitch"
 
     #pragma endregion
 
@@ -221,8 +255,10 @@ namespace Hakko::DataHub
     // Create / Update 와 같은 구조체를 넘기되 데이터 필드만 읽힘. 모양이 다르면 리포트 후 기존 유지, 모양이나 isDynamic 을 바꾸려면 위의 Update 로
     // 메쉬: vertexType 의 정점 배열 (종류 / 개수가 같아야 함). indices 는 비우면 그대로, 채우면 개수가 같을 때 덮어씀. subMeshes 는 안 읽음
     // 텍스처: rawData + subresources (data 의 포맷 / 크기 / 밉 / 배열 수가 같아야 함). usage / clearValue 는 안 읽음
+    // 컴퓨트 버퍼: data (stride / count 가 같아야 함, 통째로만). 액션들보다 먼저 덮어써지니까 그 프레임의 컴퓨트는 새 내용을 읽음
     bool UpdateDynamicMesh(std::wstring_view name, Mesh&& mesh);
     bool UpdateDynamicTexture(std::wstring_view name, Texture&& tex);
+    bool UpdateDynamicComputeBuffer(std::wstring_view name, ComputeBuffer&& desc);
 
 
     bool ReleaseMesh(std::wstring_view name);
@@ -262,6 +298,7 @@ namespace Hakko::DataHub
 
     extern std::vector<std::pair<MeshID, Mesh>> updateDynamicMeshList;
     extern std::vector<std::pair<TexID, Texture>> updateDynamicTextureList;
+    extern std::vector<std::pair<CSBufferID, ComputeBuffer>> updateDynamicCSBufferList;
 
 
     extern std::vector<MeshID> ReleaseMeshList;

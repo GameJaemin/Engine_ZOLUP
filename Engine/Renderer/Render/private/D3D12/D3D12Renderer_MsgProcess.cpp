@@ -1188,6 +1188,7 @@ void D3D12Renderer::ReadUpdateRequest(vector<ComPtr<ID3D12Resource>>& uploadBuff
 	{
 		UpdateDynamicMesh();
 		UpdateDynamicTexture();
+		UpdateDynamicCSBuffer();
 	}
 
 	flag_updateResources &= ~(uint32_t)RTBCMD_Update;

@@ -253,6 +253,7 @@ namespace Hakko::DataHub
         uint32_t count = 0;
         std::vector<uint8_t> data;
         bool isAsync = false;
+        bool isDynamic = false;     // 내용을 자주 덮어쓰는 컴퓨트 버퍼 (UpdateDynamicComputeBuffer). 덮어쓰면 컴퓨트가 써둔 내용은 사라짐
     };
     typedef ComputeBuffer CSBuffer;
 
