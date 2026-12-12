@@ -908,14 +908,6 @@
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
-					"target": "769e4f54-776c-00ae-fe38-1ec25a2f892e",
-					"targetName": "Painted castle backdrop.001",
-					"component": "StaticMeshComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_014"
-					}
-				}, {
 					"target": "ceb8847d-6041-f66c-75ed-83d987ccac7d",
 					"targetName": "Photo Zone | uniform stone tiles.001",
 					"component": "TransformComponent",
@@ -947,13 +939,47 @@
 					"target": "42636f03-99c1-b3b4-811e-9f4ce1568d56",
 					"targetName": "Backdrop | tied side drape.003"
 				}, {
+					"target": "1a7416f5-3789-eea4-d0b2-a4a9032e55c8",
+					"targetName": "Low timber stage.001"
+				}, {
+					"target": "769e4f54-776c-00ae-fe38-1ec25a2f892e",
+					"targetName": "Painted castle backdrop.001"
+				}, {
+					"target": "80edd4fd-0c65-4e71-e59e-79e2e3c65970",
+					"targetName": "Party cake (dried).001"
+				}, {
+					"target": "643b5505-1d1c-6c24-4f9b-24e0cb2d9f6e",
+					"targetName": "Party gift box.001"
+				}, {
+					"target": "9dd3da81-5e1b-ad91-9872-254f0544ce40",
+					"targetName": "Party table stem.001"
+				}, {
+					"target": "4f5a51e9-468d-ec28-f8e8-364e19f96ad6",
+					"targetName": "Party table top.001"
+				}, {
+					"target": "088595ab-2305-efcd-f8e3-f8b61a1bbb8c",
+					"targetName": "Photo Zone | Giant teddy bear.001"
+				}, {
+					"target": "052f5d8a-cd38-3b80-bb00-efdf66b9b85e",
+					"targetName": "Photo Zone | shared brass stanchion 01.001"
+				}, {
+					"target": "6cf7481e-a9fa-98fc-c4dd-5a9e521dcdaf",
+					"targetName": "Photo Zone | shared brass stanchion 02.001"
+				}, {
+					"target": "3263087d-f985-15f1-28bc-8aad3ff97347",
+					"targetName": "Photo Zone | shared brass stanchion 03.001"
+				}, {
+					"target": "b69076eb-e081-15d3-876b-e209a6ece4c3",
+					"targetName": "Prop | vintage parcel.001"
+				}, {
 					"target": "230147d8-b511-713b-e0f4-4873622c3e48",
 					"targetName": "SM_PhotoZone_Sign.001"
-				}],
-			"addedObjects": [{
-					"target": "769e4f54-776c-00ae-fe38-1ec25a2f892e",
-					"targetName": "Painted castle backdrop.001",
-					"children": ["719ba37c-1880-5b7f-9566-1ab50a121914"]
+				}, {
+					"target": "56595c4e-c71b-6cd2-f16d-26d9a057eaf0",
+					"targetName": "Velvet exhibit cord.002"
+				}, {
+					"target": "e2d97140-4d3b-98e0-4adc-c9ede84454a0",
+					"targetName": "Velvet exhibit cord.003"
 				}]
 		}, {
 			"id": "9a132861-0c05-5b90-b579-05c74752bd7a",
@@ -1187,6 +1213,9 @@
 					"target": "7a45f8c7-ced5-e0cb-7ebf-53921c9894d1",
 					"targetName": "Elevator brass mullion 7.001"
 				}, {
+					"target": "82a47b8f-2194-add3-4aaa-3981b0c65964",
+					"targetName": "Elevator cab floor (parked high).001"
+				}, {
 					"target": "3cd62139-045c-0567-48f2-99e8240abb5a",
 					"targetName": "Elevator cab floor ring (parked high).001"
 				}, {
@@ -1201,6 +1230,9 @@
 				}, {
 					"target": "daa18bf6-f02b-645d-09a0-e983a89c112d",
 					"targetName": "Elevator call panel.001"
+				}, {
+					"target": "71f0d0ec-9e98-c578-8696-adddc02e0766",
+					"targetName": "Elevator floor plinth.001"
 				}, {
 					"target": "fea1e3bb-0cb3-9890-2cde-d1a847a35c3e",
 					"targetName": "Elevator front railing W (Fab).001"
@@ -2054,14 +2086,6 @@
 					"targetName": "Desk_Countertop.001",
 					"children": ["b031cce5-b4a5-56f7-a95d-aa68dec63413", "bce2853c-c551-5860-9833-c0b9cdcb097b", "20e4660f-13ff-5019-848f-6409631c8f81", "02c70b01-1186-5e6b-af54-d19eaf71689c"]
 				}, {
-					"target": "82a47b8f-2194-add3-4aaa-3981b0c65964",
-					"targetName": "Elevator cab floor (parked high).001",
-					"children": ["6337d8ef-b0f6-5e22-b50e-36f429ee4c11"]
-				}, {
-					"target": "71f0d0ec-9e98-c578-8696-adddc02e0766",
-					"targetName": "Elevator floor plinth.001",
-					"children": ["19a60c88-01ab-5989-b550-a76d030b49e6"]
-				}, {
 					"target": "5736ccc8-7e1a-91f0-2944-82080fff5454",
 					"targetName": "Hall | east partition.004",
 					"children": ["43b5da21-9e69-5b68-9a66-a8823ad90d90", "d3351cfe-503b-5c41-a67f-a066ce981a28", "4a0c0431-c0c1-529c-b3f8-2c0ba2486a6c", "6b7be637-fab0-5ba4-bb80-86b9a7af35c4"]
@@ -2074,6 +2098,24 @@
 					"targetName": "Hall | west staff corridor wall.002",
 					"children": ["b6cb8785-2619-5e51-a7c7-2cc448d04f48", "9091de4f-10c3-5fce-9374-14db50c356e6", "3d461d10-fc9a-551c-8927-2fb84208fae4", "6ff1ca20-b974-5f97-89b2-4a5c10425c00", "9abaadb5-f84c-5e74-87ad-c37896f114a1"]
 				}]
+		}, {
+			"id": "eeb0afb9-e944-546f-8cf8-3f83803cb12f",
+			"name": "LV01 | Exhibition elevator",
+			"prefab": "Game/Content/BabyDoll/LV01_MainHall_EntranceLift/SM_LV01_ExhibitionElevator.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "0dcced40-4400-5879-a684-07397b3da5f9",
+			"name": "LV01 | Main hall grand entrance",
+			"prefab": "Game/Content/BabyDoll/LV01_MainHall_EntranceLift/SM_LV01_MainHall_GrandEntrance_CeilingFit.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
 		}, {
 			"id": "bf70c7a9-d06a-5e59-a6ab-72b02ddb240c",
 			"name": "LV01 Final | 04_West_Restroom",
@@ -6042,25 +6084,6 @@
 					}
 				}]
 		}, {
-			"id": "0a054f29-686e-5acd-9a35-90198a016cef",
-			"name": "Elevator shaft above ceiling.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-0.0004390221, 449.99997, -0.0000757376],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator shaft above ceiling %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
 			"id": "dec3ef73-7526-55b0-b05f-989c219c144f",
 			"name": "Guest / shop acoustic partition | walnut rail.001",
 			"components": [{
@@ -6463,25 +6486,6 @@
 					}
 				}]
 		}, {
-			"id": "b0f0e055-9127-5f96-b8a8-8b35d2430192",
-			"name": "Elevator brass mullion 2.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [31.379961, -14.999992, -75.75824],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator brass mullion 0 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
 			"id": "de1dc7cf-310d-5747-8c29-c9d5935c628b",
 			"name": "Wall lantern | Atrium | reused warm wall sconce.004",
 			"children": ["34743908-8a56-544e-9e11-858f668fa5ad", "7ca05c05-bb71-5a04-bdfd-0798eb56f0b6"],
@@ -6616,24 +6620,14 @@
 					}
 				}]
 		}, {
-			"id": "719ba37c-1880-5b7f-9566-1ab50a121914",
-			"name": "SM_PhotoZone_Sign.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0002874987, 252.70792, -37.499928],
-						"rotationQuaternion": [0.0, 1.0, 0.0, 5.0065154e-8],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_115"
-						},
-						"materials": []
-					}
-				}]
+			"id": "463d370b-1c84-57b9-91e8-d663d6b0a3bb",
+			"name": "LV01 | Vintage photo booth",
+			"prefab": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
 		}, {
 			"id": "0d4bae00-df66-5626-8d64-7891fe9079ea",
 			"name": "South gallery west | panel field.007",
@@ -6745,25 +6739,6 @@
 					"fields": {
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared wall lamp body %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
-			"id": "6337d8ef-b0f6-5e22-b50e-36f429ee4c11",
-			"name": "Elevator cab floor ring (parked high).001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-0.0004390221, -0.25527954, -0.0000757376],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Torus.012 %7C bottom pivot.001_Part0"
 						},
 						"materials": []
 					}
@@ -7169,25 +7144,6 @@
 					}
 				}]
 		}, {
-			"id": "4e51e3c8-3bc9-53d0-aaa9-a91714499ba5",
-			"name": "Elevator brass band 3.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-0.0004390221, 312.1468, -0.0000757376],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Torus.007 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
 			"id": "547dd4ad-c25d-58f9-9338-871f456ca760",
 			"name": "Guest and Staff pass-through | jamb B | green dado.001",
 			"components": [{
@@ -7493,25 +7449,6 @@
 					}
 				}]
 		}, {
-			"id": "1e17b215-f518-504a-b9be-b28036c6636a",
-			"name": "Elevator brass mullion 3.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [75.75787, -14.999992, -31.380175],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator brass mullion 0 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
 			"id": "9895bdec-dce0-5f25-aa14-d796527b33ac",
 			"name": "Curtain strips | R05.001",
 			"components": [{
@@ -7583,44 +7520,6 @@
 					"fields": {
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery east %7C thin brass trim.007 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
-			"id": "7c60c06a-7a88-5e93-ace5-4ae2c765042a",
-			"name": "Elevator brass band 4.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-0.0004390221, 442.1468, -0.0000757376],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Torus.007 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
-			"id": "1480cd65-9606-55cb-ab25-0b0a0c4e03b2",
-			"name": "Elevator brass mullion 7.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-75.75826, -14.999992, 31.379902],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator brass mullion 0 %7C bottom pivot.001_Part0"
 						},
 						"materials": []
 					}
@@ -7911,25 +7810,6 @@
 					}
 				}]
 		}, {
-			"id": "1f6be90b-936c-5f63-bb8c-e7d0ea82b73e",
-			"name": "Elevator brass band 1.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-0.0004390221, 82.146805, -0.0000757376],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Torus.007 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
 			"id": "8a98556e-3335-516b-81e5-31b78d675c85",
 			"name": "Curtain strips | L10.001",
 			"components": [{
@@ -8178,25 +8058,6 @@
 					}
 				}]
 		}, {
-			"id": "dc91a8e6-e84c-5ba7-b2d5-fb753d7c1a67",
-			"name": "Elevator brass mullion 4.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [75.75785, -14.999992, 31.379957],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator brass mullion 0 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
 			"id": "6cf6bf1e-46ed-5bf6-99c9-701b3d6f8ecf",
 			"name": "South gallery west | thin brass trim.024",
 			"components": [{
@@ -8403,25 +8264,6 @@
 					"fields": {
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|Cube.077_Part0.001 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
-			"id": "2f643512-dc46-5a32-b214-280674bcc7f3",
-			"name": "Elevator brass mullion 0.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-75.75824, -14.999992, -31.38023],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator brass mullion 0 %7C bottom pivot.001_Part0"
 						},
 						"materials": []
 					}
@@ -9211,25 +9053,6 @@
 					}
 				}]
 		}, {
-			"id": "d7daa37b-c2b6-52a4-abc6-25e0a83e1fea",
-			"name": "Elevator brass mullion 1.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-31.380293, -14.999992, -75.75826],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator brass mullion 0 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
 			"id": "fe27d671-7bc6-597f-9982-8528f815bbac",
 			"name": "Wall lantern | Gallery north 3.001",
 			"children": ["dfa66801-17fb-5311-89a2-d97a176ca496", "234be80e-256e-57d4-a6e1-4d34397745aa"],
@@ -9283,25 +9106,6 @@
 					"fields": {
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cube.081_Part0 %7C bottom pivot.002_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
-			"id": "8477ffd8-33c6-5342-aea0-dfb57cfc7c01",
-			"name": "Elevator brass band 0.002",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-0.0004390221, -5.853195, -0.0000757376],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Torus.007 %7C bottom pivot.001_Part0"
 						},
 						"materials": []
 					}
@@ -10012,25 +9816,6 @@
 					}
 				}]
 		}, {
-			"id": "9ef9f050-60e4-55a7-bd59-a7c2ad482c1f",
-			"name": "Elevator cable 1.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-25.000427, 85.00001, -30.000208],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator cable -1 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
 			"id": "46f1616c-7cc0-5d4e-bdc2-4de092904615",
 			"name": "Gallery | Museum framed artwork 06.001",
 			"components": [{
@@ -10045,45 +9830,6 @@
 					"fields": {
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_131"
-						},
-						"materials": []
-					}
-				}]
-		}, {
-			"id": "0b54da2f-5b71-57d9-97a5-aecfd8120b2b",
-			"name": "Elevator cable -1.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [24.999573, 85.00001, -30.000189],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator cable -1 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
-			"id": "19a60c88-01ab-5989-b550-a76d030b49e6",
-			"name": "Elevator glass tube.001",
-			"children": ["8477ffd8-33c6-5342-aea0-dfb57cfc7c01", "1f6be90b-936c-5f63-bb8c-e7d0ea82b73e", "62adb8b0-0fb0-55d9-88d5-65368c323a64", "4e51e3c8-3bc9-53d0-aaa9-a91714499ba5", "7c60c06a-7a88-5e93-ace5-4ae2c765042a", "2f643512-dc46-5a32-b214-280674bcc7f3", "d7daa37b-c2b6-52a4-abc6-25e0a83e1fea", "b0f0e055-9127-5f96-b8a8-8b35d2430192", "1e17b215-f518-504a-b9be-b28036c6636a", "dc91a8e6-e84c-5ba7-b2d5-fb753d7c1a67", "1480cd65-9606-55cb-ab25-0b0a0c4e03b2", "0a054f29-686e-5acd-9a35-90198a016cef", "0b54da2f-5b71-57d9-97a5-aecfd8120b2b", "9ef9f050-60e4-55a7-bd59-a7c2ad482c1f"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-0.0004390221, 14.999977, -0.0000757376],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator glass tube %7C bottom pivot.001_Part0"
 						},
 						"materials": []
 					}
@@ -10180,25 +9926,6 @@
 					"fields": {
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared wall lamp body %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
-			"id": "62adb8b0-0fb0-55d9-88d5-65368c323a64",
-			"name": "Elevator brass band 2.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-0.0004390221, 202.14682, -0.0000757376],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Torus.007 %7C bottom pivot.001_Part0"
 						},
 						"materials": []
 					}
