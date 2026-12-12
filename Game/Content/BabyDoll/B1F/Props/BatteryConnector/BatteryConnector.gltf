@@ -1,0 +1,970 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v5.2.41",
+    "version": "2.0"
+  },
+  "extensionsUsed": [
+    "KHR_materials_emissive_strength"
+  ],
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        5,
+        6
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "Battery_LED_Strip_01",
+      "translation": [
+        -0.30000001192092896,
+        0,
+        0.25499996542930603
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "Battery_LED_Strip_02",
+      "translation": [
+        -0.15000000596046448,
+        0,
+        0.25499996542930603
+      ]
+    },
+    {
+      "mesh": 2,
+      "name": "Battery_LED_Strip_03",
+      "translation": [
+        0,
+        0,
+        0.25499996542930603
+      ]
+    },
+    {
+      "mesh": 3,
+      "name": "Battery_LED_Strip_04",
+      "translation": [
+        0.15000000596046448,
+        0,
+        0.25499996542930603
+      ]
+    },
+    {
+      "mesh": 4,
+      "name": "Battery_LED_Strip_05",
+      "translation": [
+        0.30000001192092896,
+        0,
+        0.25499996542930603
+      ]
+    },
+    {
+      "children": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        7,
+        8
+      ],
+      "name": "Battery",
+      "scale": [
+        0.6700000166893005,
+        0.6700000166893005,
+        0.6700000166893005
+      ],
+      "translation": [
+        0,
+        0.5149999856948853,
+        0.3199999928474426
+      ]
+    },
+    {
+      "mesh": 7,
+      "name": "Connetor"
+    },
+    {
+      "name": "Battery_Part0",
+      "mesh": 5
+    },
+    {
+      "name": "Battery_Part1",
+      "mesh": 6
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "emissiveFactor": [
+        0.004999999888241291,
+        0.550000011920929,
+        1
+      ],
+      "extensions": {
+        "KHR_materials_emissive_strength": {
+          "emissiveStrength": 5
+        }
+      },
+      "name": "Battery_LED_Cyan_Animation",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.004999999888241291,
+          0.20000000298023224,
+          0.44999998807907104,
+          1
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 0.5
+      }
+    },
+    {
+      "doubleSided": true,
+      "emissiveTexture": {
+        "index": 0
+      },
+      "name": "sci-fi_energy_cylinder_3d_model_material",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.8999999761581421
+      }
+    },
+    {
+      "doubleSided": true,
+      "emissiveTexture": {
+        "index": 2
+      },
+      "name": "sci-fi_energy_cylinder_3d_model_001_material",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 3
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.8999999761581421
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "tripo_mat_f4629af0",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 4
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.8999999761581421
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Battery_LED_Strip_Mesh_00_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1
+          },
+          "indices": 2,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "Battery_LED_Strip_Mesh_01_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 3,
+            "NORMAL": 4
+          },
+          "indices": 2,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "Battery_LED_Strip_Mesh_02_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 5,
+            "NORMAL": 6
+          },
+          "indices": 2,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "Battery_LED_Strip_Mesh_03_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 7,
+            "NORMAL": 8
+          },
+          "indices": 2,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "Battery_LED_Strip_Mesh_04_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 9,
+            "NORMAL": 10
+          },
+          "indices": 2,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "Battery_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 11,
+            "NORMAL": 12,
+            "TEXCOORD_0": 13
+          },
+          "indices": 14,
+          "material": 1
+        }
+      ]
+    },
+    {
+      "name": "Battery_Part1",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 15,
+            "NORMAL": 16,
+            "TEXCOORD_0": 17
+          },
+          "indices": 18,
+          "material": 2
+        }
+      ]
+    },
+    {
+      "name": "tripo_mesh_f4629af0_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 19,
+            "NORMAL": 20,
+            "TEXCOORD_0": 21,
+            "TEXCOORD_1": 22
+          },
+          "indices": 23,
+          "material": 3
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/jpeg",
+      "name": "sci-fi_energy_cylinder_3d_model_base_color",
+      "uri": "Textures/Texture0.png"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "sci-fi_energy_cylinder_3d_model_001_base_color",
+      "uri": "Textures/Texture1.png"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "tripo_image_f4629af0-a602-419e-a1d7-d782da5eedd8_0_0",
+      "uri": "Textures/Texture2.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 384,
+      "max": [
+        0.012000000104308128,
+        0.07500000298023224,
+        0.004999999888241291
+      ],
+      "min": [
+        -0.012000000104308128,
+        -0.07500000298023224,
+        -0.004999999888241291
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 384,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5123,
+      "count": 564,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5126,
+      "count": 384,
+      "max": [
+        0.012000000104308128,
+        0.07500000298023224,
+        0.004999999888241291
+      ],
+      "min": [
+        -0.012000000104308128,
+        -0.07500000298023224,
+        -0.004999999888241291
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 384,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 384,
+      "max": [
+        0.012000000104308128,
+        0.07500000298023224,
+        0.004999999888241291
+      ],
+      "min": [
+        -0.012000000104308128,
+        -0.07500000298023224,
+        -0.004999999888241291
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 384,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5126,
+      "count": 384,
+      "max": [
+        0.012000000104308128,
+        0.07500000298023224,
+        0.004999999888241291
+      ],
+      "min": [
+        -0.012000000104308128,
+        -0.07500000298023224,
+        -0.004999999888241291
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5126,
+      "count": 384,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 9,
+      "componentType": 5126,
+      "count": 384,
+      "max": [
+        0.012000000104308128,
+        0.07500000298023224,
+        0.004999999888241291
+      ],
+      "min": [
+        -0.012000000104308128,
+        -0.07500000298023224,
+        -0.004999999888241291
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 10,
+      "componentType": 5126,
+      "count": 384,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5126,
+      "count": 5612,
+      "max": [
+        0.5,
+        0.2127503603696823,
+        0.215192973613739
+      ],
+      "min": [
+        -0.5,
+        -0.2127503603696823,
+        -0.215192973613739
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 12,
+      "componentType": 5126,
+      "count": 5612,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 13,
+      "componentType": 5126,
+      "count": 5612,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 14,
+      "componentType": 5123,
+      "count": 16074,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 15,
+      "componentType": 5126,
+      "count": 666,
+      "max": [
+        0.326079785823822,
+        0.19711773097515106,
+        0.20151442289352417
+      ],
+      "min": [
+        -0.29872268438339233,
+        -0.20151440799236298,
+        -0.20053741335868835
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 16,
+      "componentType": 5126,
+      "count": 666,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 17,
+      "componentType": 5126,
+      "count": 666,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 18,
+      "componentType": 5123,
+      "count": 1800,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 19,
+      "componentType": 5126,
+      "count": 3125,
+      "max": [
+        0.48314785957336426,
+        0.9999999403953552,
+        0.12366010248661041
+      ],
+      "min": [
+        -0.48314785957336426,
+        0,
+        -0.2679065763950348
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 20,
+      "componentType": 5126,
+      "count": 3125,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 21,
+      "componentType": 5126,
+      "count": 3125,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 22,
+      "componentType": 5126,
+      "count": 3125,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 23,
+      "componentType": 5123,
+      "count": 8316,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 24,
+      "componentType": 5126,
+      "count": 160,
+      "type": "SCALAR",
+      "min": [
+        0.0
+      ],
+      "max": [
+        6.625
+      ]
+    },
+    {
+      "bufferView": 25,
+      "componentType": 5126,
+      "count": 160,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 26,
+      "componentType": 5126,
+      "count": 160,
+      "type": "SCALAR",
+      "min": [
+        0.0
+      ],
+      "max": [
+        6.625
+      ]
+    },
+    {
+      "bufferView": 27,
+      "componentType": 5126,
+      "count": 160,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 28,
+      "componentType": 5126,
+      "count": 160,
+      "type": "SCALAR",
+      "min": [
+        0.0
+      ],
+      "max": [
+        6.625
+      ]
+    },
+    {
+      "bufferView": 29,
+      "componentType": 5126,
+      "count": 160,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 30,
+      "componentType": 5126,
+      "count": 160,
+      "type": "SCALAR",
+      "min": [
+        0.0
+      ],
+      "max": [
+        6.625
+      ]
+    },
+    {
+      "bufferView": 31,
+      "componentType": 5126,
+      "count": 160,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 32,
+      "componentType": 5126,
+      "count": 160,
+      "type": "SCALAR",
+      "min": [
+        0.0
+      ],
+      "max": [
+        6.625
+      ]
+    },
+    {
+      "bufferView": 33,
+      "componentType": 5126,
+      "count": 160,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 34,
+      "componentType": 5126,
+      "count": 160,
+      "type": "SCALAR",
+      "min": [
+        0.0
+      ],
+      "max": [
+        6.625
+      ]
+    },
+    {
+      "bufferView": 35,
+      "componentType": 5126,
+      "count": 160,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 36,
+      "componentType": 5126,
+      "count": 160,
+      "type": "VEC4"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 4608,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 4608,
+      "byteOffset": 4608,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 1128,
+      "byteOffset": 9216,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 4608,
+      "byteOffset": 10344,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 4608,
+      "byteOffset": 14952,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 4608,
+      "byteOffset": 19560,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 4608,
+      "byteOffset": 24168,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 4608,
+      "byteOffset": 28776,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 4608,
+      "byteOffset": 33384,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 4608,
+      "byteOffset": 37992,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 4608,
+      "byteOffset": 42600,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 67344,
+      "byteOffset": 47208,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 67344,
+      "byteOffset": 114552,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 44896,
+      "byteOffset": 181896,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 32148,
+      "byteOffset": 226792,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 7992,
+      "byteOffset": 258940,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 7992,
+      "byteOffset": 266932,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 5328,
+      "byteOffset": 274924,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3600,
+      "byteOffset": 280252,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 37500,
+      "byteOffset": 283852,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 37500,
+      "byteOffset": 321352,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 25000,
+      "byteOffset": 358852,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 25000,
+      "byteOffset": 383852,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 16632,
+      "byteOffset": 408852,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 425484,
+      "byteLength": 640
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 426124,
+      "byteLength": 1920
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 428044,
+      "byteLength": 640
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 428684,
+      "byteLength": 1920
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 430604,
+      "byteLength": 640
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 431244,
+      "byteLength": 1920
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 433164,
+      "byteLength": 640
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 433804,
+      "byteLength": 1920
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 435724,
+      "byteLength": 640
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 436364,
+      "byteLength": 1920
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 438284,
+      "byteLength": 640
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 438924,
+      "byteLength": 1920
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 440844,
+      "byteLength": 2560
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 443404,
+      "uri": "BatteryConnector.bin"
+    }
+  ],
+  "animations": [
+    {
+      "name": "Animation",
+      "channels": [
+        {
+          "sampler": 0,
+          "target": {
+            "node": 0,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 1,
+          "target": {
+            "node": 1,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 2,
+          "target": {
+            "node": 2,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 3,
+          "target": {
+            "node": 3,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 4,
+          "target": {
+            "node": 4,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 5,
+          "target": {
+            "node": 5,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 6,
+          "target": {
+            "node": 5,
+            "path": "rotation"
+          }
+        }
+      ],
+      "samplers": [
+        {
+          "input": 24,
+          "output": 25,
+          "interpolation": "LINEAR"
+        },
+        {
+          "input": 26,
+          "output": 27,
+          "interpolation": "LINEAR"
+        },
+        {
+          "input": 28,
+          "output": 29,
+          "interpolation": "LINEAR"
+        },
+        {
+          "input": 30,
+          "output": 31,
+          "interpolation": "LINEAR"
+        },
+        {
+          "input": 32,
+          "output": 33,
+          "interpolation": "LINEAR"
+        },
+        {
+          "input": 34,
+          "output": 35,
+          "interpolation": "LINEAR"
+        },
+        {
+          "input": 34,
+          "output": 36,
+          "interpolation": "LINEAR"
+        }
+      ]
+    }
+  ]
+}

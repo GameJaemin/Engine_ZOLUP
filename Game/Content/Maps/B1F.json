@@ -1,87 +1,45 @@
 {
 	"activeCamera": null,
-	"objects": [
-		{
+	"objects": [{
 			"id": "da96d34e-2c92-5313-8d32-f3c9eae9fe74",
 			"name": "B1F | Lighting",
 			"folder": "Lighting",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							0.0,
-							2000.0,
-							0.0
-						],
-						"rotationQuaternion": [
-							0.4460149,
-							-0.22957529,
-							0.11950933,
-							0.85678667
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [0.0, 2000.0, 0.0],
+						"rotationQuaternion": [0.4460149, -0.22957529, 0.11950933, 0.85678667],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "SkyLightComponent",
 					"fields": {
 						"enabled": true,
 						"sourceType": 1,
 						"cubemap": null,
-						"color": [
-							1.0,
-							1.0,
-							1.0
-						],
+						"color": [1.0, 1.0, 1.0],
 						"intensity": 0.3
 					}
-				},
-				{
+				}, {
 					"type": "DirectionalLightComponent",
 					"fields": {
-						"color": [
-							1.0,
-							1.0,
-							1.0
-						],
+						"color": [1.0, 1.0, 1.0],
 						"intensity": 0.65,
 						"enabled": true
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "2e9af09e-2a18-57a9-9393-e0d7a5643ebb",
 			"name": "Floor_L_메인 홀_7",
 			"folder": "B1F_Floor_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							755.0,
-							-10.0,
-							-1800.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [755.0, -10.0, -1800.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -89,53 +47,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							2215.0002,
-							10.0,
-							2709.9998
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [2215.0002, 10.0, 2709.9998]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "e6622620-ae41-579c-8542-9a34cd8bb5aa",
 			"name": "Floor_U_직원용 화물엘베",
 			"folder": "B1F_Floor_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1950.0,
-							690.0,
-							1660.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1950.0, 690.0, 1660.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -143,53 +75,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							760.0,
-							10.0,
-							750.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [760.0, 10.0, 750.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "d83028fa-b3ff-503f-8395-570ea37520f6",
 			"name": "Floor_U_복도_0",
 			"folder": "B1F_Floor_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							635.0,
-							690.0,
-							572.5
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [635.0, 690.0, 572.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -197,53 +103,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							2075.0,
-							10.0,
-							337.5
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [2075.0, 10.0, 337.5]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "9116d41d-e45d-5b47-a763-497fe7864321",
 			"name": "Floor_U_계단",
 			"folder": "B1F_Floor_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							175.2117,
-							690.0,
-							1360.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [175.2117, 690.0, 1360.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -251,53 +131,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							261.0,
-							10.0,
-							450.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [261.0, 10.0, 450.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "5a9f9375-c37b-5011-abfd-a4ae0a586536",
 			"name": "Wall_qqmvop_0_2",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2624.45,
-							320.0,
-							-2235.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2624.45, 320.0, -2235.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -305,53 +159,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							65.5499,
-							320.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [65.5499, 320.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "1ac56eea-9b2e-57f2-99d8-5d2906208d96",
 			"name": "Wall_qqmvop_1_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2408.9001,
-							480.0,
-							-2235.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.1,
-							1.0
-						]
+						"position": [2408.9001, 480.0, -2235.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.1, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -359,53 +187,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							150.0,
-							160.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [150.0, 160.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "b130883d-bd42-56a5-a0b0-8294fab53679",
 			"name": "Wall_qqmvop_4_1_1",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1335.0,
-							320.0001,
-							-2235.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1335.0, 320.0001, -2235.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -413,53 +215,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							755.0,
-							320.0001,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [755.0, 320.0001, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "fd0511db-c382-5e86-9272-eae540548248",
 			"name": "Wall_omcg1r_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2100.0,
-							320.0,
-							-3717.5
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2100.0, 320.0, -3717.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -467,53 +243,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							320.0,
-							182.5001
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 320.0, 182.5001]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "ef2063a3-33d1-5fdb-b744-ffcecc588041",
 			"name": "Wall_omcg1r_1_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2100.0,
-							420.0,
-							-3465.0002
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2100.0, 420.0, -3465.0002],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -521,53 +271,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							220.0,
-							69.9999
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 220.0, 69.9999]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "98927837-35fc-531d-acf9-909a91aafee6",
 			"name": "Wall_omcg1r_2_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2100.0,
-							320.0,
-							-2820.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2100.0, 320.0, -2820.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -575,53 +299,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							320.0,
-							575.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 320.0, 575.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "46a2c019-08e8-52e4-8cbc-4128eaa214d9",
 			"name": "Wall_9s1u6f_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							625.0,
-							320.0,
-							-3900.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [625.0, 320.0, -3900.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -629,53 +327,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							2065.0,
-							320.0,
-							9.9998
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [2065.0, 320.0, 9.9998]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "eb3bd568-2536-5398-86e0-4a34dac596a9",
 			"name": "Wall_480ka3_0_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							-1450.0,
-							550.0,
-							-1499.9999
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [-1450.0, 550.0, -1499.9999],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -683,53 +355,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							550.0,
-							2409.9998
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 550.0, 2409.9998]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "aa45ca12-7b70-5dfd-abe7-99d0fc1337ae",
 			"name": "Wall_0j57f3_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2830.0,
-							550.0,
-							-4024.669
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2830.0, 550.0, -4024.669],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -737,53 +383,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							120.0,
-							550.0,
-							9.9998
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [120.0, 550.0, 9.9998]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "53a0bee1-8953-5d00-88f5-b1aa28abd471",
 			"name": "Wall_oxi7l2_0_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							550.0,
-							-4137.5
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 550.0, -4137.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -791,53 +411,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							550.0,
-							372.4998
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 550.0, 372.4998]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "833549fc-ea98-5e94-ae01-6f8ad37b6f69",
 			"name": "Wall_wfyzhn_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2447.4998,
-							335.0,
-							-450.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2447.4998, 335.0, -450.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -845,53 +439,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							241.9,
-							335.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [241.9, 335.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "32cbb151-2ec8-52c8-b566-c5ad277aa4a3",
 			"name": "Wall_wfyzhn_1_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2065.3,
-							472.5,
-							-450.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2065.3, 472.5, -450.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -899,53 +467,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							140.3,
-							197.5,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [140.3, 197.5, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "0db1e5ed-075f-5f3f-b813-c9248e6c8c26",
 			"name": "Wall_wfyzhn_2_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1857.5001,
-							335.0,
-							-450.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1857.5001, 335.0, -450.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -953,53 +495,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							67.5,
-							335.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [67.5, 335.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "5a0e72c5-4dd7-5d19-9522-a787c9811f80",
 			"name": "Wall_ghxlru_0_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1800.0,
-							335.0,
-							-284.05
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1800.0, 335.0, -284.05],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1007,53 +523,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							335.0,
-							155.95
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 335.0, 155.95]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "098c4a7f-3c54-51a0-8291-143db77b467c",
 			"name": "Wall_ghxlru_1_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1800.0,
-							432.5,
-							-51.55
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1800.0, 432.5, -51.55],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1061,53 +551,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							237.5,
-							76.55
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 237.5, 76.55]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "30d93637-cfe1-5876-a0ac-5117a6e8dc35",
 			"name": "Wall_ghxlru_2_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1800.0,
-							335.0,
-							120.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1800.0, 335.0, 120.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1115,53 +579,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							335.0,
-							95.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 335.0, 95.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "16022ec8-e122-5c58-845c-0ccbc19d8451",
 			"name": "Wall_northL_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							625.0,
-							350.0,
-							225.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [625.0, 350.0, 225.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1169,53 +607,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							2065.0,
-							350.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [2065.0, 350.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "00b4bcab-1e24-5779-aa66-92416a62ce5d",
 			"name": "Wall_shaftW_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2960.0,
-							550.0,
-							-1800.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2960.0, 550.0, -1800.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1223,53 +635,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							550.0,
-							2709.9998
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 550.0, 2709.9998]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "b9f7b24e-fc44-585f-a885-eb2af594267e",
 			"name": "Wall_86vn_L_1_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							710.0,
-							-3488.1
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 710.0, -3488.1],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1277,53 +663,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							390.0,
-							276.9001
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 390.0, 276.9001]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "5e24461f-c72e-5aa6-9f2b-71d2c1e35f2c",
 			"name": "Wall_86vn_L_2_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							550.0,
-							-2224.4
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 550.0, -2224.4],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1331,53 +691,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							550.0,
-							0.6
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 550.0, 0.6]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "70fb8131-3241-5234-b079-958081bd22e4",
 			"name": "Wall_86vn_L_2_0_1",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							550.0,
-							-2718.1
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 550.0, -2718.1],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1385,53 +719,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							550.0,
-							493.1
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 550.0, 493.1]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "cfda49dd-cee2-53d3-bcd9-ff8548a12e64",
 			"name": "Wall_86vn_N_0_0_1",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							550.0,
-							-112.5
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 550.0, -112.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1439,53 +747,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							550.0,
-							347.5
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 550.0, 347.5]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "c4321593-5f5d-52ee-b049-087ded050cc6",
 			"name": "Wall_qqmvop_4_4",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2686.25,
-							547.0,
-							-1341.9001
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2686.25, 547.0, -1341.9001],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1493,53 +775,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							36.35,
-							553.0,
-							881.9
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [36.35, 553.0, 881.9]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "1c747599-5210-5369-b666-9c0fb4eff14e",
 			"name": "Wall_ControlRoom_East",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							590.0,
-							320.0,
-							-3314.73
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [590.0, 320.0, -3314.73],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1547,53 +803,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							320.0,
-							575.27
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 320.0, 575.27]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "5a674297-b365-5615-9a50-c6abeb5a3a0b",
 			"name": "Wall_qqmvop_0_2.001",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2174.45,
-							320.0001,
-							-2235.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2174.45, 320.0001, -2235.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1601,53 +831,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							84.4501,
-							320.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [84.4501, 320.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "aad76da3-6073-5326-a510-156f3baa972d",
 			"name": "Wall_qqmvop_4_1_1.001",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							625.0,
-							870.0,
-							-2235.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [625.0, 870.0, -2235.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1655,53 +859,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							2065.0,
-							230.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [2065.0, 230.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "096c99a6-3e13-59ad-967f-f7f3b07c738b",
 			"name": "Wall_ControlRoom_East.001",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							590.0,
-							320.0,
-							-2312.3647
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [590.0, 320.0, -2312.3647],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1709,53 +887,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							320.0,
-							67.3647
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 320.0, 67.3647]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "3b50ccb7-1131-54be-8254-065541587c94",
 			"name": "Wall_ControlRoom_East.002",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							590.0,
-							480.0,
-							-2559.5947
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [590.0, 480.0, -2559.5947],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1763,53 +915,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							160.0,
-							179.8654
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 160.0, 179.8654]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "2213ca66-0f1d-5958-85ba-53c935903eb9",
 			"name": "Wall_ps6tie_0_0",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2614.2659,
-							900.0,
-							900.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2614.2659, 900.0, 900.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1817,53 +943,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							365.0,
-							200.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [365.0, 200.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "95e89f9d-e1a2-5c8d-b5ba-d5dfb915e377",
 			"name": "Wall_ps6tie_1_0",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1040.3545,
-							900.0,
-							900.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1040.3545, 900.0, 900.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1871,53 +971,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							621.8941,
-							200.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [621.8941, 200.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "d4f785cc-d29e-5572-8911-4a95757989fb",
 			"name": "Wall_duzj3w_0_0",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							900.0,
-							1660.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 900.0, 1660.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1925,53 +999,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							200.0,
-							750.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 200.0, 750.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "88c2d3c2-c4d2-52a5-8370-21e52b8b0924",
 			"name": "Wall_tzsq9e_0_0",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1950.0,
-							900.0,
-							2400.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1950.0, 900.0, 2400.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1979,53 +1027,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							740.0,
-							200.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [740.0, 200.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "46cd07f3-3207-51b3-a35b-eaefbea751bf",
 			"name": "Wall_2krv9k_0_0",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1200.0,
-							900.0,
-							1660.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1200.0, 900.0, 1660.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2033,53 +1055,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							200.0,
-							750.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 200.0, 750.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "24e271ee-65f8-545b-840c-4eea992c0258",
 			"name": "Wall_5la92k_0_0",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							408.4602,
-							900.0,
-							1350.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [408.4602, 900.0, 1350.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2087,53 +1083,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							200.0,
-							460.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 200.0, 460.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "c3a08ba1-330a-51cf-b67f-c060b75b7901",
 			"name": "Wall_qsatpu_0_0",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							175.2117,
-							900.0,
-							1800.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [175.2117, 900.0, 1800.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2141,53 +1111,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							241.0,
-							200.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [241.0, 200.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "c2b27d9b-0886-506e-aa38-3919ed0140aa",
 			"name": "Wall_upcdmc_0_0",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							-75.7883,
-							900.0,
-							1350.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [-75.7883, 900.0, 1350.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2195,53 +1139,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							200.0,
-							460.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 200.0, 460.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "c7552e81-6dc8-5493-a866-e537c7c6d23d",
 			"name": "Wall_f8e5so_0_0",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2177.5,
-							900.0,
-							225.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2177.5, 900.0, 225.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2249,53 +1167,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							512.5,
-							200.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [512.5, 200.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "8a94eeeb-2546-575e-b792-83437e7a3d17",
 			"name": "Wall_ps6tie_2_0_1",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							-762.8941,
-							900.0,
-							900.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [-762.8941, 900.0, 900.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2303,53 +1195,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							677.1059,
-							200.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [677.1059, 200.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "7d9cb6e1-876a-5e7d-a14d-9b773bd28ad3",
 			"name": "UP_LowerVeil",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							112.5,
-							900.0,
-							225.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [112.5, 900.0, 225.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2357,53 +1223,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							1552.5,
-							200.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [1552.5, 200.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "f065961e-10bc-5f5c-a62f-ebea3560d822",
 			"name": "Wall_CorridorWest_S",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							900.0,
-							827.5
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 900.0, 827.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2411,53 +1251,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							200.0,
-							62.5
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 200.0, 62.5]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "e57dc3ab-110a-545c-812d-4cc831b6ad49",
 			"name": "Wall_CorridorWest_N",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							900.0,
-							335.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 900.0, 335.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2465,53 +1279,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							200.0,
-							100.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 200.0, 100.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "bd7e1334-26f8-5514-8ba7-d68d23d1d87f",
 			"name": "Wall_CorridorWest_Top",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							1067.5,
-							600.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 1067.5, 600.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2519,53 +1307,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							32.5,
-							165.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 32.5, 165.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "8bde9a8c-adb4-5b8c-9a87-a2e7011471ea",
 			"name": "Ceil_U_직원용 화물엘베_2",
 			"folder": "B1F_Ceiling",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1950.0,
-							1072.22,
-							1660.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1950.0, 1072.22, 1660.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2573,53 +1335,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							760.0,
-							10.0,
-							750.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [760.0, 10.0, 750.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "44caf5d8-fbf0-5d12-8f28-e0e95c1cf1a6",
 			"name": "Ceil_U_계단",
 			"folder": "B1F_Ceiling",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							175.2117,
-							1072.22,
-							1360.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [175.2117, 1072.22, 1360.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2627,53 +1363,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							261.0,
-							10.0,
-							450.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [261.0, 10.0, 450.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "afc8a306-e8d5-50fc-8238-34bfbaf39e73",
 			"name": "Ceil_L_경비실(시큐리티실)_0",
 			"folder": "B1F_Ceiling",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2250.0,
-							660.0,
-							-112.5
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2250.0, 660.0, -112.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2681,53 +1391,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							440.0,
-							10.0,
-							327.5
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [440.0, 10.0, 327.5]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "0dcd6ad6-3402-5bf8-a746-2566ff795642",
 			"name": "Ceil_Hall_10",
 			"folder": "B1F_Ceiling",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							614.9999,
-							1072.22,
-							-667.5
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [614.9999, 1072.22, -667.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2735,53 +1419,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							2075.0,
-							10.0,
-							1577.5001
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [2075.0, 10.0, 1577.5001]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "1dab341d-751a-5cb1-b585-b4c3d916b69b",
 			"name": "Ceil_Shaft_0",
 			"folder": "B1F_Ceiling",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							3000.0,
-							1072.22,
-							-1800.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [3000.0, 1072.22, -1800.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2789,53 +1447,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							309.9999,
-							10.0,
-							2709.9998
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [309.9999, 10.0, 2709.9998]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "a3206aad-a68e-53c2-b402-52d43729528e",
 			"name": "Ceil_Hall_10.001",
 			"folder": "B1F_Ceiling",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							625.0,
-							650.0,
-							-3067.5
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [625.0, 650.0, -3067.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2843,53 +1475,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							2065.0,
-							10.0,
-							842.4999
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [2065.0, 10.0, 842.4999]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "8698757a-de35-5104-bdab-4ffe44cd52ef",
 			"name": "Frame_Conveyor_JambS",
 			"folder": "B1F_DoorFrames",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							860.0,
-							757.5
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 860.0, 757.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2897,53 +1503,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							20.0001,
-							160.0,
-							7.5
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [20.0001, 160.0, 7.5]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "a514927a-11c9-58e9-97de-66fc39afca80",
 			"name": "Frame_Conveyor_JambN",
 			"folder": "B1F_DoorFrames",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							860.0,
-							442.5
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 860.0, 442.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2951,53 +1531,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							20.0001,
-							160.0,
-							7.5
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [20.0001, 160.0, 7.5]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "064b184a-4484-57a5-9d27-9790325bf397",
 			"name": "Frame_Conveyor_Head",
 			"folder": "B1F_DoorFrames",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							1027.5,
-							600.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 1027.5, 600.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -3005,134 +1559,28 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							20.0001,
-							7.5,
-							165.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [20.0001, 7.5, 165.0]
 					}
-				}
-			]
-		},
-		{
-			"id": "51e7ccb8-050f-5da3-a3a4-29995a3dcf35",
-			"name": "Cargo Elevator (Signed)",
-			"folder": "Assets/Elevator",
-			"children": [
-				"27b04cad-dd4b-5943-b05c-8dc6776befad"
-			],
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							1950.0,
-							700.0,
-							1930.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							1.0,
-							0.0,
-							0.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
-					}
-				},
-				{
-					"type": "PropAnimationComponent",
-					"fields": {
-						"clip": "",
-						"trigger": 1,
-						"loop": false,
-						"replay": true,
-						"radiusCm": 500.0,
-						"verticalCm": 300.0
-					}
-				}
-			]
-		},
-		{
-			"id": "27b04cad-dd4b-5943-b05c-8dc6776befad",
-			"name": "Cargo Elevator (Signed) | Model",
-			"prefab": "Game/Content/BabyDoll/B1F/CargoElevator/SM_B1F_CargoElevator_Standalone_Box_CenterLED_Signed.gltf",
-			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
-			},
-			"overrides": [
-				{
-					"target": "830e75b0-3a8f-dfaf-7791-c68855ee1415",
-					"targetName": "SM_B1F_CargoElevator_Standalone_Box_CenterLED_Signed",
-					"component": "TransformComponent",
-					"field": "position",
-					"value": [
-						0.0,
-						0.0,
-						1019.0126
-					]
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "96b6ce96-b547-5ec5-aa00-b14af8592d85",
 			"name": "Hiding Table (Break)",
 			"folder": "Assets/ControlRoom",
-			"children": [
-				"0209efff-6886-58ca-bc6c-244f1522c383"
-			],
-			"components": [
-				{
+			"children": ["0209efff-6886-58ca-bc6c-244f1522c383"],
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1400.0,
-							0.0,
-							-3000.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1400.0, 0.0, -3000.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PropAnimationComponent",
 					"fields": {
 						"clip": "",
@@ -3142,59 +1590,28 @@
 						"radiusCm": 250.0,
 						"verticalCm": 300.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "0209efff-6886-58ca-bc6c-244f1522c383",
 			"name": "Hiding Table (Break) | Model",
 			"prefab": "Game/Content/BabyDoll/B1F/HidingTable/SM_B1F_HidingTable_Voronoi_Break.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "3fbebab9-16d7-59b2-8bf1-cbbae45289a3",
 			"name": "CardKey LV01 Staff",
 			"folder": "Assets/ControlRoom",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1420.0,
-							121.2,
-							-2990.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1420.0, 121.2, -2990.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -3202,36 +1619,19 @@
 						},
 						"materials": []
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "ab4b7145-702b-50f7-a2b0-276ff2e770ce",
 			"name": "CardKey LV02 Service",
 			"folder": "Assets/ControlRoom",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1400.0,
-							121.2,
-							-2990.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1400.0, 121.2, -2990.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -3239,36 +1639,19 @@
 						},
 						"materials": []
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "1fcf9956-1321-5571-801e-259fd1318e68",
 			"name": "CardKey LV03 Control",
 			"folder": "Assets/ControlRoom",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1380.0,
-							121.2,
-							-2990.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1380.0, 121.2, -2990.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -3276,2574 +1659,233 @@
 						},
 						"materials": []
 					}
-				}
-			]
-		},
-		{
-			"id": "a1208a62-fe49-52f4-b1f4-52b7ef2efc35",
-			"name": "Poster Set",
+				}]
+		}, {
+			"id": "fce45312-af64-4763-9d25-a5750105f91d",
+			"name": "Object UV Set (ControlPanel, Connector, Battery)",
 			"folder": "Assets/ControlRoom",
-			"children": [
-				"336ce653-69c1-51da-bc8f-a3cbc27be1bd",
-				"2fea50ec-415b-5387-b708-e4120e32a326",
-				"1ce8d502-20a7-55ce-9cd4-bd8b19578791",
-				"98ce86f6-954a-54df-bdf3-2c83b23c2f29"
-			],
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							602.0,
-							100.0,
-							-3300.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
-					}
-				}
-			]
-		},
-		{
-			"id": "336ce653-69c1-51da-bc8f-a3cbc27be1bd",
-			"name": "Poster Set | Poster1",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/Posters/Posters.gltf|SM_Posters_00_Poster1"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "2fea50ec-415b-5387-b708-e4120e32a326",
-			"name": "Poster Set | 001",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/Posters/Posters.gltf|SM_Posters_01_Poster1_001"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "1ce8d502-20a7-55ce-9cd4-bd8b19578791",
-			"name": "Poster Set | 002",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/Posters/Posters.gltf|SM_Posters_02_Poster1_002"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "98ce86f6-954a-54df-bdf3-2c83b23c2f29",
-			"name": "Poster Set | 003",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/Posters/Posters.gltf|SM_Posters_03_Poster1_003"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "c0a30f91-3ebb-5843-98f4-9576de9ad14b",
-			"name": "Shredder",
-			"folder": "Assets/Hall",
-			"children": [
-				"053daea7-645b-594e-bcdc-e7fa202a1cef"
-			],
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							1300.0,
-							0.0,
-							-800.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
-					}
-				},
-				{
-					"type": "PropAnimationComponent",
-					"fields": {
-						"clip": "",
-						"trigger": 0,
-						"loop": true,
-						"replay": false,
-						"radiusCm": 400.0,
-						"verticalCm": 300.0
-					}
-				}
-			]
-		},
-		{
-			"id": "053daea7-645b-594e-bcdc-e7fa202a1cef",
-			"name": "Shredder | Model",
-			"prefab": "Game/Content/BabyDoll/B1F/Props/Shredder/Shredder_Anim.gltf",
+			"prefab": "Game/Content/BabyDoll/B1F/Props/ObjectUVSet/ObjectUVSet.gltf",
 			"transform": {
-				"position": [
-					1532.4973,
-					-56.898468,
-					-3089.2458
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					0.25399297,
-					0.25399297,
-					0.25399297
-				]
-			}
-		},
-		{
-			"id": "f283f8e0-50bb-5a74-806b-dbc6a8cad03b",
-			"name": "Signal Tower Light",
-			"folder": "Assets/Hall",
-			"children": [
-				"fcbd8ec6-f41b-5f25-9692-88b36afb34af",
-				"017f759f-c0c5-51fc-b228-842907568eae",
-				"fc7ee1ce-9980-51cf-a6f1-b31284f47967",
-				"59c1d641-f915-55de-8e8d-2da93ec651f1",
-				"785b9774-7d7e-58e1-84cf-a120d0665d36",
-				"e1594f2d-2119-5284-a98d-7949d2c60f9e",
-				"a4e71597-b252-4269-8e57-6d813da1db6d",
-				"28a3c19f-8d15-43aa-aa1d-a6d313f9e12d",
-				"acc6069a-85f6-460b-ba6b-3c00e566ebdd",
-				"b11a9d8e-c6d8-4c3c-8818-11e0ec6ab99b",
-				"9c093b02-fb3a-4481-b584-65176b2fcaa9",
-				"c9fae9af-4d00-41b0-b367-e752e5215d61",
-				"010789ee-e184-4980-a78d-e0663be61feb",
-				"becd5687-1df2-425f-ace1-8ea5bd331dda",
-				"8b3772fb-2a6b-4f77-9b49-4d7ea1534607",
-				"c049fb5b-3f30-4807-ae7c-b895f472fc06",
-				"a2549e32-bbda-45d8-9e3c-6b6d09c3922c",
-				"0473bd2d-2fab-4e9f-b27b-38f303001c5f",
-				"f160d60f-e23a-424d-affa-76bbae8ff4c6",
-				"38e68235-cf93-4d0e-8183-e0dab74a5b11",
-				"56cddaed-1107-4ac3-a773-1bcb3f67c0f3",
-				"656ba3d5-125d-417b-8286-7d0421dc5877",
-				"27cedf79-a738-4456-9fb6-6bed394cc57d",
-				"8655ebb2-7558-4469-be44-c42805afb333",
-				"9ed861e0-b276-4821-ae08-b5d0c3d20224",
-				"a2ebf861-75a2-4278-95b5-50f4aaad9bd2",
-				"cd51ebb2-a60c-4ccc-8802-1c86f385b963",
-				"69bd23e6-0a82-41cc-9b6e-58a650e446f2",
-				"5b686c5a-dbf6-43db-9dda-476f1208eb0e",
-				"eee92694-3223-4819-9941-7873fefa7480",
-				"9dac6921-1802-4955-ab1c-52bf5c2935a6",
-				"82af2a1f-5fad-4402-97bb-c067a324b267",
-				"00d0fb38-3e8c-4e6c-848f-6fe9aef460b1",
-				"71fb6e2a-f78e-4478-9d4c-dd140e96ed97",
-				"2d4ff851-57cc-4c5f-aef7-151c89220efa",
-				"50147701-4d80-426e-a839-bd2f4beb415c",
-				"d6f79f54-4649-471a-9bf1-740fe43ebec1",
-				"53064a5a-44c6-402a-b157-da02a136c966",
-				"e407032e-c71e-491b-8a4a-224e956fc4d3",
-				"d4d669f0-43c2-4933-9157-b2db4b5449d3",
-				"014bbbad-3c21-48ff-a467-b0df2dce3e8e",
-				"9ddf9d31-ebb3-4b49-bcc3-a24990ad2da5",
-				"67f8895e-907a-4815-936a-601bea0cb260",
-				"4e7d8317-9856-4cd3-a103-3bc14935d659",
-				"7f0a1a0d-ddc5-4bd0-9184-8e6b7a1782c1",
-				"bb7350de-79cd-4aeb-98e8-8f624086c4c5",
-				"4882ff47-9a51-440d-a835-50cdf5d63fac",
-				"8dd82d92-add7-49bc-a64c-70f923e3436f",
-				"0aeb6a99-72ff-4f79-91d9-4e36cbfdbf3d",
-				"66627007-67ad-4dd6-95da-cddf651fa7ef",
-				"5be7d7cb-7175-4248-b80b-5a986fb9bc0c",
-				"1fc03fa9-c72b-46d2-a1cb-bfa9f630dc48",
-				"17a9a79a-4ada-4cb7-962a-35b6edc063f0",
-				"2fdf7bee-d300-493e-8c97-ed040002799b"
-			],
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							400.0,
-							0.0,
-							-800.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
-					}
-				}
-			]
-		},
-		{
-			"id": "fcbd8ec6-f41b-5f25-9692-88b36afb34af",
-			"name": "Signal Tower Light | 1",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							0.0,
-							0.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_00_Cap_1"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "017f759f-c0c5-51fc-b228-842907568eae",
-			"name": "Signal Tower Light | Red",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							0.0,
-							0.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_01_Red"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "fc7ee1ce-9980-51cf-a6f1-b31284f47967",
-			"name": "Signal Tower Light | Yellow",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							0.0,
-							0.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_02_Yellow"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "59c1d641-f915-55de-8e8d-2da93ec651f1",
-			"name": "Signal Tower Light | Green",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							0.0,
-							0.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_03_Green"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "785b9774-7d7e-58e1-84cf-a120d0665d36",
-			"name": "Signal Tower Light | 2",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							0.0,
-							0.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_04_Cap_2"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "e1594f2d-2119-5284-a98d-7949d2c60f9e",
-			"name": "Signal Tower Light | Cylinder",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							0.0,
-							0.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_05_Cylinder"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "df32ccdc-f632-5262-b475-ae8fd5af0c93",
-			"name": "Wire",
-			"folder": "Assets/Hall",
-			"children": [
-				"368c0386-e2fe-501b-81d4-bd5fc0d78c57",
-				"9b39c8b3-2a0e-5368-abf6-35f4004f75bf",
-				"a1f45a8c-b6ff-5c2a-911a-2c2c0a880cde"
-			],
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							-200.0,
-							0.0,
-							-1600.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
-					}
-				}
-			]
-		},
-		{
-			"id": "368c0386-e2fe-501b-81d4-bd5fc0d78c57",
-			"name": "Wire | m0",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/Wire/Wire.gltf|SM_Wire_00_Wire_End_Blue_001_m0"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "9b39c8b3-2a0e-5368-abf6-35f4004f75bf",
-			"name": "Wire | m1",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/Wire/Wire.gltf|SM_Wire_01_Wire_End_Blue_001_m1"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "a1f45a8c-b6ff-5c2a-911a-2c2c0a880cde",
-			"name": "Wire | m2",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/Wire/Wire.gltf|SM_Wire_02_Wire_End_Blue_001_m2"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "ce780866-2aaa-5ed0-80f2-c1347f540c04",
-			"name": "Rusty Metal Door",
-			"folder": "Assets/Hall",
-			"children": [
-				"57f1f56b-e797-593a-866c-41c4b878bbcc"
-			],
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							1378.452,
-							0.27485657,
-							-1599.5833
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.61634207,
-							0.61634207,
-							0.61634207
-						]
-					}
-				},
-				{
-					"type": "PropAnimationComponent",
-					"fields": {
-						"clip": "",
-						"trigger": 1,
-						"loop": false,
-						"replay": false,
-						"radiusCm": 400.0,
-						"verticalCm": 300.0
-					}
-				}
-			]
-		},
-		{
-			"id": "57f1f56b-e797-593a-866c-41c4b878bbcc",
-			"name": "Rusty Metal Door | Model",
-			"prefab": "Game/Content/BabyDoll/B1F/Props/RustyMetalDoor/RustyMetalDoor_Anim.gltf",
-			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [1398.732, 0.0, -3780.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			},
-			"overrides": [
-				{
-					"target": "04595fdf-1e94-2d9e-490f-1f1ff1a0c78b",
-					"targetName": "RustyMetalDoor_Anim_Door_Break_Rig",
+			"overrides": [{
+					"target": "9af90f2d-fbca-77a7-0826-1e40e9fa16c7",
+					"targetName": "ControlPanel",
 					"component": "TransformComponent",
 					"field": "position",
-					"value": [
-						1425.1096,
-						-252.0762,
-						-1039.9905
-					]
-				},
-				{
-					"target": "5cce0b4f-649d-cb62-872b-dfb6e22d9755",
-					"targetName": "SM_RustyMetalDoor_Anim_00_Part",
+					"value": [39.90271, 0.0, -49.16992]
+				}, {
+					"target": "9af90f2d-fbca-77a7-0826-1e40e9fa16c7",
+					"targetName": "ControlPanel",
 					"component": "TransformComponent",
-					"field": "position",
-					"value": [
-						1425.1096,
-						-252.0762,
-						-1039.9905
-					]
-				}
-			]
-		},
-		{
-			"id": "af501140-5587-45be-9bb5-904a1e654923",
-			"name": "Hiding Table (Break)",
+					"field": "scale",
+					"value": [2.8138077, 2.8138077, 2.8138077]
+				}],
+			"removedObjects": [{
+					"target": "7119de73-3e7e-1577-8d1d-63f74dbd4fd0",
+					"targetName": "Connetor"
+				}, {
+					"target": "c993a2e2-4226-112c-0686-83d58498b1f3",
+					"targetName": "Battery_Part0"
+				}, {
+					"target": "82b78760-eb1e-84bd-0d7b-3e94e0a2bf60",
+					"targetName": "Battery_Part1"
+				}]
+		}, {
+			"id": "176adc44-c6a4-4cce-ab10-a7213f95065c",
+			"name": "Battery Connector (Anim)",
 			"folder": "Assets/ControlRoom",
-			"children": [
-				"c543240d-b528-447f-b0b5-d2165f574178"
-			],
-			"components": [
-				{
+			"children": ["3b7c6d8d-ad4e-4496-91aa-07582c27a538"],
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							271.1224,
-							0.0,
-							-2818.7007
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [-470.5826, 767.545, 863.3131],
+						"rotationQuaternion": [0.0, 1.0, -0.0, -4.371139e-8],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PropAnimationComponent",
 					"fields": {
 						"clip": "",
 						"trigger": 1,
 						"loop": false,
 						"replay": false,
-						"radiusCm": 250.0,
+						"radiusCm": 400.0,
 						"verticalCm": 300.0
 					}
-				}
-			]
-		},
-		{
-			"id": "c543240d-b528-447f-b0b5-d2165f574178",
-			"name": "Hiding Table (Break) | Model",
-			"prefab": "Game/Content/BabyDoll/B1F/HidingTable/SM_B1F_HidingTable_Voronoi_Break.gltf",
+				}]
+		}, {
+			"id": "3b7c6d8d-ad4e-4496-91aa-07582c27a538",
+			"name": "Battery Connector (Anim) | Model",
+			"prefab": "Game/Content/BabyDoll/B1F/Props/BatteryConnector/BatteryConnector.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
-			"id": "a4e71597-b252-4269-8e57-6d813da1db6d",
-			"name": "Signal Tower Light | 1",
-			"components": [
-				{
+		}, {
+			"id": "ae00a0c5-f412-4073-9f49-038ddac0ebea",
+			"name": "Generator",
+			"folder": "Assets/ControlRoom",
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2527.638,
-							708.9952,
-							1337.7
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
+						"position": [-1250.1361, 698.7918, 544.1738],
+						"rotationQuaternion": [0.0, 0.70710677, 0.0, 0.70710677],
+						"scale": [2.5132, 2.5132, 2.5132]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_00_Cap_1"
+							"path": "Game/Content/BabyDoll/B1F/Props/Generator/Generator.gltf|tripo_mesh_ec418e56_Part0"
 						},
 						"materials": []
 					}
-				}
-			]
-		},
-		{
-			"id": "28a3c19f-8d15-43aa-aa1d-a6d313f9e12d",
-			"name": "Signal Tower Light | Red",
-			"components": [
-				{
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [3.0, 41.0, 0.0],
+						"localHalfExtents": [75.0, 41.0, 52.0]
+					}
+				}]
+		}, {
+			"id": "7d8785b2-0781-4b84-a728-d555c9e52c8b",
+			"name": "Reception radio",
+			"folder": "Gameplay",
+			"prefab": "Game/Content/Prefabs/Level_1F/Radio.prefab.json",
+			"transform": {
+				"position": [1276.315, -26.629913, -3283.2537],
+				"rotation": [0.0, 0.608761, 0.0, 0.793353],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "094fcdf8-817b-4885-8295-9142ae3c1eb7",
+					"targetName": "Reception radio",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "45d5f074-d574-b662-f92f-7cb018e1bb05"
+				}]
+		}, {
+			"id": "fe7600ce-968e-473b-b99a-4b99e38be023",
+			"name": "Reception radio",
+			"folder": "Gameplay",
+			"prefab": "Game/Content/Prefabs/Level_1F/Radio.prefab.json",
+			"transform": {
+				"position": [1276.315, -26.629913, -1469.8688],
+				"rotation": [0.0, 0.608761, 0.0, 0.793353],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "094fcdf8-817b-4885-8295-9142ae3c1eb7",
+					"targetName": "Reception radio",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "45d5f074-d574-b662-f92f-7cb018e1bb05"
+				}]
+		}, {
+			"id": "e330f18c-e73f-4c8c-9ddb-e7dee36d2eaf",
+			"name": "Reception radio",
+			"folder": "Gameplay",
+			"prefab": "Game/Content/Prefabs/Level_1F/Radio.prefab.json",
+			"transform": {
+				"position": [2464.6636, -26.629913, -3163.05],
+				"rotation": [0.0, 0.608761, 0.0, 0.793353],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "094fcdf8-817b-4885-8295-9142ae3c1eb7",
+					"targetName": "Reception radio",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "45d5f074-d574-b662-f92f-7cb018e1bb05"
+				}]
+		}, {
+			"id": "f9f26231-fe6a-4a01-bc99-c44e7afa9a14",
+			"name": "직원 휴게실 안쪽 카드 리더기 (LED)",
+			"folder": "Gameplay",
+			"prefab": "Game/Content/Prefabs/Level_1F/Card Reader Large (LED).prefab.json",
+			"transform": {
+				"position": [2691.5947, 774.39514, 391.75674],
+				"rotation": [0.0, -0.70710856, 0.0, 0.7071051],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "34704127-c6e4-4b5c-9f4a-c12292612b51",
+					"targetName": "직원 휴게실 안쪽 카드 리더기 (LED)",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "bc8be76c-3836-ceae-0512-18d6198b2cc7"
+				}]
+		}, {
+			"id": "8d29dc19-51ff-473c-821e-51d88e71ec19",
+			"name": "직원 휴게실 안쪽 카드 리더기 (LED)",
+			"folder": "Gameplay",
+			"prefab": "Game/Content/Prefabs/Level_1F/Card Reader Large (LED).prefab.json",
+			"transform": {
+				"position": [2291.741, 774.39514, 890.8074],
+				"rotation": [0.0, 1.0, -0.0, -4.371139e-8],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "34704127-c6e4-4b5c-9f4a-c12292612b51",
+					"targetName": "직원 휴게실 안쪽 카드 리더기 (LED)",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "bc8be76c-3836-ceae-0512-18d6198b2cc7"
+				}]
+		}, {
+			"id": "48bad52d-fdfb-4aa6-9805-70c88b1bb662",
+			"name": "직원 휴게실 안쪽 카드 리더기 (LED)",
+			"folder": "Gameplay",
+			"prefab": "Game/Content/Prefabs/Level_1F/Card Reader Large (LED).prefab.json",
+			"transform": {
+				"position": [1328.3499, 46.022583, -3839.8328],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "34704127-c6e4-4b5c-9f4a-c12292612b51",
+					"targetName": "직원 휴게실 안쪽 카드 리더기 (LED)",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "bc8be76c-3836-ceae-0512-18d6198b2cc7"
+				}]
+		}, {
+			"id": "294f0180-5904-43fe-83af-e296f67f6e33",
+			"name": "Battery Connector (Anim)",
+			"folder": "Assets/ControlRoom",
+			"children": ["34b7b232-69e0-4daa-9682-2dca88df9856"],
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2527.638,
-							708.9952,
-							1337.7
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_01_Red"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "acc6069a-85f6-460b-ba6b-3c00e566ebdd",
-			"name": "Signal Tower Light | Yellow",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							708.9952,
-							1337.7
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_02_Yellow"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "b11a9d8e-c6d8-4c3c-8818-11e0ec6ab99b",
-			"name": "Signal Tower Light | Green",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							708.9952,
-							1337.7
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_03_Green"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "9c093b02-fb3a-4481-b584-65176b2fcaa9",
-			"name": "Signal Tower Light | 2",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							708.9952,
-							1337.7
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_04_Cap_2"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "c9fae9af-4d00-41b0-b367-e752e5215d61",
-			"name": "Signal Tower Light | Cylinder",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							708.9952,
-							1337.7
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_05_Cylinder"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "010789ee-e184-4980-a78d-e0663be61feb",
-			"name": "Signal Tower Light | 1",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							631.62695,
-							839.15424
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_00_Cap_1"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "becd5687-1df2-425f-ace1-8ea5bd331dda",
-			"name": "Signal Tower Light | Red",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							631.62695,
-							839.15424
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_01_Red"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "8b3772fb-2a6b-4f77-9b49-4d7ea1534607",
-			"name": "Signal Tower Light | Yellow",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							631.62695,
-							839.15424
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_02_Yellow"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "c049fb5b-3f30-4807-ae7c-b895f472fc06",
-			"name": "Signal Tower Light | Green",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							631.62695,
-							839.15424
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_03_Green"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "a2549e32-bbda-45d8-9e3c-6b6d09c3922c",
-			"name": "Signal Tower Light | 2",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							631.62695,
-							839.15424
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_04_Cap_2"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "0473bd2d-2fab-4e9f-b27b-38f303001c5f",
-			"name": "Signal Tower Light | Cylinder",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							631.62695,
-							839.15424
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_05_Cylinder"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "f160d60f-e23a-424d-affa-76bbae8ff4c6",
-			"name": "Signal Tower Light | 1",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							531.7977,
-							347.5883
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_00_Cap_1"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "38e68235-cf93-4d0e-8183-e0dab74a5b11",
-			"name": "Signal Tower Light | Red",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							531.7977,
-							347.5883
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_01_Red"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "56cddaed-1107-4ac3-a773-1bcb3f67c0f3",
-			"name": "Signal Tower Light | Yellow",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							531.7977,
-							347.5883
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_02_Yellow"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "656ba3d5-125d-417b-8286-7d0421dc5877",
-			"name": "Signal Tower Light | Green",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							531.7977,
-							347.5883
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_03_Green"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "27cedf79-a738-4456-9fb6-6bed394cc57d",
-			"name": "Signal Tower Light | 2",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							531.7977,
-							347.5883
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_04_Cap_2"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "8655ebb2-7558-4469-be44-c42805afb333",
-			"name": "Signal Tower Light | Cylinder",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							531.7977,
-							347.5883
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_05_Cylinder"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "9ed861e0-b276-4821-ae08-b5d0c3d20224",
-			"name": "Signal Tower Light | 1",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							433.30637,
-							-103.66852
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_00_Cap_1"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "a2ebf861-75a2-4278-95b5-50f4aaad9bd2",
-			"name": "Signal Tower Light | Red",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							433.30637,
-							-103.66852
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_01_Red"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "cd51ebb2-a60c-4ccc-8802-1c86f385b963",
-			"name": "Signal Tower Light | Yellow",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							433.30637,
-							-103.66852
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_02_Yellow"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "69bd23e6-0a82-41cc-9b6e-58a650e446f2",
-			"name": "Signal Tower Light | Green",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							433.30637,
-							-103.66852
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_03_Green"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "5b686c5a-dbf6-43db-9dda-476f1208eb0e",
-			"name": "Signal Tower Light | 2",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							433.30637,
-							-103.66852
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_04_Cap_2"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "eee92694-3223-4819-9941-7873fefa7480",
-			"name": "Signal Tower Light | Cylinder",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							433.30637,
-							-103.66852
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_05_Cylinder"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "9dac6921-1802-4955-ab1c-52bf5c2935a6",
-			"name": "Signal Tower Light | 1",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							295.85266,
-							-705.4662
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_00_Cap_1"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "82af2a1f-5fad-4402-97bb-c067a324b267",
-			"name": "Signal Tower Light | Red",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							295.85266,
-							-705.4662
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_01_Red"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "00d0fb38-3e8c-4e6c-848f-6fe9aef460b1",
-			"name": "Signal Tower Light | Yellow",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							295.85266,
-							-705.4662
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_02_Yellow"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "71fb6e2a-f78e-4478-9d4c-dd140e96ed97",
-			"name": "Signal Tower Light | Green",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							295.85266,
-							-705.4662
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_03_Green"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "2d4ff851-57cc-4c5f-aef7-151c89220efa",
-			"name": "Signal Tower Light | 2",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							295.85266,
-							-705.4662
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_04_Cap_2"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "50147701-4d80-426e-a839-bd2f4beb415c",
-			"name": "Signal Tower Light | Cylinder",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							295.85266,
-							-705.4662
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_05_Cylinder"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "d6f79f54-4649-471a-9bf1-740fe43ebec1",
-			"name": "Signal Tower Light | 1",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							226.57541,
-							-1209.1414
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_00_Cap_1"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "53064a5a-44c6-402a-b157-da02a136c966",
-			"name": "Signal Tower Light | Red",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							226.57541,
-							-1209.1414
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_01_Red"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "e407032e-c71e-491b-8a4a-224e956fc4d3",
-			"name": "Signal Tower Light | Yellow",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							226.57541,
-							-1209.1414
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_02_Yellow"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "d4d669f0-43c2-4933-9157-b2db4b5449d3",
-			"name": "Signal Tower Light | Green",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							226.57541,
-							-1209.1414
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_03_Green"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "014bbbad-3c21-48ff-a467-b0df2dce3e8e",
-			"name": "Signal Tower Light | 2",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							226.57541,
-							-1209.1414
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_04_Cap_2"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "9ddf9d31-ebb3-4b49-bcc3-a24990ad2da5",
-			"name": "Signal Tower Light | Cylinder",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							226.57541,
-							-1209.1414
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_05_Cylinder"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "67f8895e-907a-4815-936a-601bea0cb260",
-			"name": "Signal Tower Light | 1",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							129.83496,
-							-1957.9009
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_00_Cap_1"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "4e7d8317-9856-4cd3-a103-3bc14935d659",
-			"name": "Signal Tower Light | Red",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							129.83496,
-							-1957.9009
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_01_Red"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "7f0a1a0d-ddc5-4bd0-9184-8e6b7a1782c1",
-			"name": "Signal Tower Light | Yellow",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							129.83496,
-							-1957.9009
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_02_Yellow"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "bb7350de-79cd-4aeb-98e8-8f624086c4c5",
-			"name": "Signal Tower Light | Green",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							129.83496,
-							-1957.9009
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_03_Green"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "4882ff47-9a51-440d-a835-50cdf5d63fac",
-			"name": "Signal Tower Light | 2",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							129.83496,
-							-1957.9009
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_04_Cap_2"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "8dd82d92-add7-49bc-a64c-70f923e3436f",
-			"name": "Signal Tower Light | Cylinder",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							129.83496,
-							-1957.9009
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_05_Cylinder"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "0aeb6a99-72ff-4f79-91d9-4e36cbfdbf3d",
-			"name": "Signal Tower Light | 1",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							129.83496,
-							-3005.213
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_00_Cap_1"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "66627007-67ad-4dd6-95da-cddf651fa7ef",
-			"name": "Signal Tower Light | Red",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							129.83496,
-							-3005.213
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_01_Red"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "5be7d7cb-7175-4248-b80b-5a986fb9bc0c",
-			"name": "Signal Tower Light | Yellow",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							129.83496,
-							-3005.213
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_02_Yellow"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "1fc03fa9-c72b-46d2-a1cb-bfa9f630dc48",
-			"name": "Signal Tower Light | Green",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							129.83496,
-							-3005.213
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_03_Green"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "17a9a79a-4ada-4cb7-962a-35b6edc063f0",
-			"name": "Signal Tower Light | 2",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							129.83496,
-							-3005.213
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_04_Cap_2"
-						},
-						"materials": []
-					}
-				}
-			]
-		},
-		{
-			"id": "2fdf7bee-d300-493e-8c97-ed040002799b",
-			"name": "Signal Tower Light | Cylinder",
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2527.638,
-							129.83496,
-							-3005.213
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							0.24000001,
-							0.24000001,
-							0.24000001
-						]
-					}
-				},
-				{
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/SignalTowerLight.gltf|SM_SignalTowerLight_05_Cylinder"
-						},
-						"materials": []
-					}
-				}
-			]
-		}
-	]
+						"position": [-758.8298, 35.929127, -3864.5513],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 1,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0
+					}
+				}]
+		}, {
+			"id": "34b7b232-69e0-4daa-9682-2dca88df9856",
+			"name": "Battery Connector (Anim) | Model",
+			"prefab": "Game/Content/BabyDoll/B1F/Props/BatteryConnector/BatteryConnector.gltf",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}]
 }

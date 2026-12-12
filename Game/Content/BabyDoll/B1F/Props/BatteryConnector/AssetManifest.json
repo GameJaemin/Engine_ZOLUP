@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "generator": "SeonAssetPipeline",
+  "status": "passed",
+  "asset": "BatteryConnector",
+  "blenderVersion": "5.2.3 LTS",
+  "scriptHashes": {
+    "convert_asset.py": "687c4514b640b2485d5aad61e1f1931edb004ba38bb2926cba1c47ee0e4e0df7",
+    "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
+  },
+  "profile": {
+    "schemaVersion": 1,
+    "name": "SeonEngine",
+    "maxJoints": 512,
+    "maxInfluences": 4,
+    "animationInterpolation": "LINEAR",
+    "imageFormat": "PNG",
+    "skeletonTolerance": 0.0001
+  },
+  "recipe": {
+    "schemaVersion": 1,
+    "name": "BatteryConnector",
+    "source": "../../../Intermediate/AssetPipeline/BatteryConnector/BatteryConnector_Source.blend",
+    "originalSource": "Selected objects (Battery, Connetor, Battery_LED_Strip_01-05) of C:/Users/User/Documents/카카오톡 받은 파일/Object UV Set.blend; unused missing Connector_Baked_CurrentColors.png node dropped",
+    "output": "Game/Content/BabyDoll/B1F/Props/BatteryConnector",
+    "sampleRate": 24,
+    "applyModifiers": [
+      "BEVEL"
+    ]
+  },
+  "sources": [
+    {
+      "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\BatteryConnector\\BatteryConnector_Source.blend",
+      "sha256": "3d71689027524dfc0777e6aba2028a8dc262665d37188d2dc8e654f7737e9a9b"
+    }
+  ],
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\BatteryConnector\\conversion-_0xlineg",
+  "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\BatteryConnector",
+  "warnings": [
+    "Battery_LED_Strip_05: applied BEVEL (8 -> 96 vertices)",
+    "Battery_LED_Strip_04: applied BEVEL (8 -> 96 vertices)",
+    "Battery_LED_Strip_03: applied BEVEL (8 -> 96 vertices)",
+    "Battery_LED_Strip_02: applied BEVEL (8 -> 96 vertices)",
+    "Battery_LED_Strip_01: applied BEVEL (8 -> 96 vertices)",
+    "Battery_LED_Cyan_Animation: doubleSided is not represented by the engine material",
+    "Battery_LED_Cyan_Animation: optional material extensions are not represented by the engine material",
+    "sci-fi_energy_cylinder_3d_model_001_material: doubleSided is not represented by the engine material",
+    "sci-fi_energy_cylinder_3d_model_material: doubleSided is not represented by the engine material",
+    "tripo_mat_f4629af0: doubleSided is not represented by the engine material"
+  ],
+  "sourceMeshes": [
+    {
+      "name": "Connetor",
+      "kind": "static",
+      "vertices": 1612
+    },
+    {
+      "name": "Battery_LED_Strip_05",
+      "kind": "static",
+      "vertices": 96
+    },
+    {
+      "name": "Battery_LED_Strip_04",
+      "kind": "static",
+      "vertices": 96
+    },
+    {
+      "name": "Battery_LED_Strip_03",
+      "kind": "static",
+      "vertices": 96
+    },
+    {
+      "name": "Battery_LED_Strip_02",
+      "kind": "static",
+      "vertices": 96
+    },
+    {
+      "name": "Battery_LED_Strip_01",
+      "kind": "static",
+      "vertices": 96
+    },
+    {
+      "name": "Battery",
+      "kind": "static",
+      "vertices": 3232
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "classification": "static",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "Battery_LED_Strip_Mesh_00_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 1,
+        "name": "Battery_LED_Strip_Mesh_01_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 2,
+        "name": "Battery_LED_Strip_Mesh_02_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 3,
+        "name": "Battery_LED_Strip_Mesh_03_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 4,
+        "name": "Battery_LED_Strip_Mesh_04_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 5,
+        "name": "Battery_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 6,
+        "name": "Battery_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 7,
+        "name": "tripo_mesh_f4629af0_Part0",
+        "kind": "static"
+      }
+    ],
+    "vertices": 11323,
+    "triangles": 9670,
+    "skins": 0,
+    "jointCounts": [],
+    "animations": [
+      {
+        "name": "Animation",
+        "durationSeconds": 6.625,
+        "channels": 7
+      }
+    ],
+    "warnings": [
+      "Battery_LED_Cyan_Animation: doubleSided is not represented by the engine material",
+      "Battery_LED_Cyan_Animation: optional material extensions are not represented by the engine material",
+      "sci-fi_energy_cylinder_3d_model_001_material: doubleSided is not represented by the engine material",
+      "sci-fi_energy_cylinder_3d_model_material: doubleSided is not represented by the engine material",
+      "tripo_mat_f4629af0: doubleSided is not represented by the engine material"
+    ]
+  },
+  "files": {
+    "AssetDefinition.json": "cab6c6f17012589b42ebb597050e0c534c7159bf49b91c2f898d6b329ed6614f",
+    "BatteryConnector.bin": "d63b2049659c66dbfa6d6d342bfd1984e7eaa5d57ed6f6b25d8f747247819f18",
+    "BatteryConnector.gltf": "19d11c8b952b43f6771eac15a30cbe4de54fa603cbcf1cb8a8a4e5f1bfc1819c",
+    "Textures/Texture0.png": "e26cf06e4b1553b7814fe90e264430752e03cd4bb0d2dd45915a123724b4f1fb",
+    "Textures/Texture1.png": "6356f11480d1593682d6c30b9486b213fac4f3548b11d39a720190b6a60d2c6b",
+    "Textures/Texture2.png": "77b64039c6c49da14480e3491ff04870c0985dc6b41630da936b5565b785e7c4"
+  }
+}
