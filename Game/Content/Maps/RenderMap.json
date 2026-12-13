@@ -2945,9 +2945,9 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_087"
+							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Narrow"
 						},
-						"materials": []
+						"materials": [null, null, null, {"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"}]
 					}
 				}, {
 					"target": "c53fa01d-dc5f-4234-fc59-6fa24cea72cd",
@@ -2955,9 +2955,9 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_088"
+							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Wide"
 						},
-						"materials": []
+						"materials": [null, null, null, {"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"}]
 					}
 				}, {
 					"target": "a122fa6d-dc86-daf8-08b7-c40160e11ed3",
@@ -2975,9 +2975,9 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_090"
+							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Narrow"
 						},
-						"materials": []
+						"materials": [null, null, null, {"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"}]
 					}
 				}, {
 					"target": "6fa40116-d1dc-053c-485c-c059159cb803",
@@ -2985,9 +2985,9 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_091"
+							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Wide"
 						},
-						"materials": []
+						"materials": [null, null, null, {"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"}]
 					}
 				}, {
 					"target": "b682d5b3-a950-4ed8-bb16-93d3f388d487",
@@ -2995,9 +2995,9 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_092"
+							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Wide"
 						},
-						"materials": []
+						"materials": [null, null, null, {"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"}]
 					}
 				}, {
 					"target": "82676195-c209-ec92-88a8-c10bb5f45041",
@@ -3005,9 +3005,9 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_093"
+							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Wide"
 						},
-						"materials": []
+						"materials": [null, null, null, {"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"}]
 					}
 				}, {
 					"target": "4937730e-d133-7192-9b16-6a42d383c912",
@@ -3015,9 +3015,9 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_094"
+							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Wide"
 						},
-						"materials": []
+						"materials": [null, null, null, {"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"}]
 					}
 				}, {
 					"target": "f0563536-8294-b169-aa73-1172f080e97d",
@@ -3025,9 +3025,9 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_095"
+							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Wide"
 						},
-						"materials": []
+						"materials": [null, null, null, {"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"}]
 					}
 				}, {
 					"target": "ae8da663-bbd7-6d7f-ffc8-547ffb0bde94",
@@ -4395,35 +4395,65 @@
 						"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_016"
 					}
 				}, {
-					"target": "66e231cb-24d4-afde-1d00-d8b9579697c9",
-					"targetName": "Guest rug perimeter.001",
-					"component": "TransformComponent",
-					"field": "position",
-					"value": [1836.0497, -0.40000153, -5076.556]
-				}, {
-					"target": "66e231cb-24d4-afde-1d00-d8b9579697c9",
-					"targetName": "Guest rug perimeter.001",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [1.8700001, 1.87, 1.8700001]
-				}, {
-					"target": "4b5c09b4-2e2a-0f37-be76-55740c52c288",
-					"targetName": "Guest velvet booth.001",
-					"component": "TransformComponent",
-					"field": "position",
-					"value": [1729.3224, 0.0, -4898.7397]
-				}, {
-					"target": "4b5c09b4-2e2a-0f37-be76-55740c52c288",
-					"targetName": "Guest velvet booth.001",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [1.73, 1.73, 1.73]
-				}, {
 					"target": "0ea7122f-0ac6-1798-7bc6-fe01ed93d779",
 					"targetName": "Tall north gifts.001",
 					"component": "TransformComponent",
 					"field": "position",
 					"value": [1954.3225, 0.0, -4365.0]
+				}, {
+					"target": "f31a5182-55ac-33b5-d057-5e0d9dcab74e",
+					"targetName": "Museum display cabinet / K10_Tall_Glass_Cabinet_Glass.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [2323.0425, 42.76, -5056.99997]
+				}, {
+					"target": "4bc04fb8-fa53-f5c2-0ee7-b8677586a49a",
+					"targetName": "Museum display cabinet / K10_Tall_Glass_Cabinet_Shelves.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [2324.3025, 70.2, -5056.99997]
+				}, {
+					"target": "3be4674b-2277-7421-7f56-794da85a5d9c",
+					"targetName": "Museum display cabinet / K10_Tall_Glass_Cabinet_Wood_Frame.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [2323.66048, 0.2, -5056.99997]
+				}, {
+					"target": "3a3c359a-294c-0de5-866d-4ea3a776f505",
+					"targetName": "Museum exhibition doll / K15_Sage_Sailor_Doll_Outfit.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [2314.68584, 75.56, -5056.99959]
+				}, {
+					"target": "df549809-0b0f-a892-2278-02090fb61bb3",
+					"targetName": "Museum exhibition doll / K15_Sage_Sailor_Doll_Shared_Porcelain_Body.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [2314.94581, 71.0, -5056.99959]
+				}, {
+					"target": "145a0a3d-507e-4191-16dc-938aab0fa569",
+					"targetName": "Pendant 5.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [699.32236, 259.5084, -5723.00034]
+				}, {
+					"target": "fbe7d212-3149-4db9-693b-bf83627e8a82",
+					"targetName": "Pendant warm diffuser.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [699.32236, 267.00001, -5723.00034]
+				}, {
+					"target": "d6f865b4-fe5f-9cf5-bf08-f4e613e329f8",
+					"targetName": "Pendant 6.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [2161.32239, 259.5084, -5338.00011]
+				}, {
+					"target": "4d04470a-4c23-88a2-bae1-8fcae514998e",
+					"targetName": "Pendant warm diffuser.002",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [2161.32239, 267.00001, -5338.00011]
 				}],
 			"removedObjects": [{
 					"target": "c8b73dbe-04ef-af3a-3144-82dfa6dd7fb6",
@@ -4755,6 +4785,90 @@
 				}, {
 					"target": "d55edda6-5d03-f3a9-2101-4bebd1001f00",
 					"targetName": "Right tile wall | rear return.002 | rear seam closure.001_Part1"
+				}, {
+					"target": "4b5c09b4-2e2a-0f37-be76-55740c52c288",
+					"targetName": "Guest velvet booth.001"
+				}, {
+					"target": "18290693-1a9a-5c32-5c2f-bf5baf743791",
+					"targetName": "Guest side table.001"
+				}, {
+					"target": "b7c42836-38fb-6c9e-9411-f8c4e0c21e37",
+					"targetName": "Guest mug.001"
+				}, {
+					"target": "23e9285e-aff9-e121-d006-8319577c46a8",
+					"targetName": "Guest saucer.001"
+				}, {
+					"target": "66e231cb-24d4-afde-1d00-d8b9579697c9",
+					"targetName": "Guest rug perimeter.001"
+				}, {
+					"target": "4a4075ed-31a0-9b96-a24b-84ab19ad39c9",
+					"targetName": "Guest empty package base.001"
+				}, {
+					"target": "5e2e5ce8-bbe7-209e-f15b-df8adc6a1a60",
+					"targetName": "Guest package backing.001"
+				}, {
+					"target": "da235829-e6f1-8442-503c-998e47a71a49",
+					"targetName": "Guest package canopy.001"
+				}, {
+					"target": "eda06c91-733e-c7d5-de16-e80d2eabce47",
+					"targetName": "Guest package side.002"
+				}, {
+					"target": "2a9a7fb9-a534-73ad-fe4c-ffaa9429792c",
+					"targetName": "Guest package side.003"
+				}, {
+					"target": "ed212806-971a-bc05-0f8d-7d84f2b70fb5",
+					"targetName": "Wind-up packaging artwork.001"
+				}, {
+					"target": "20c554a3-5424-0782-cf68-f914df9c3eaf",
+					"targetName": "Guest instruction sheet.001"
+				}, {
+					"target": "d1cf8399-90fc-789b-a81a-9e67e74b6dd9",
+					"targetName": "Guest poster frame.001"
+				}, {
+					"target": "a6555212-cc2d-ea02-6a58-c57b1cedab06",
+					"targetName": "Staff meal and staff-card table.001"
+				}, {
+					"target": "ac6ab25a-e782-d835-87f3-e888d17b9b12",
+					"targetName": "Staff chair 1.001"
+				}, {
+					"target": "4931b704-7ae9-27cd-1713-9578709a13e2",
+					"targetName": "Staff chair 2.001"
+				}, {
+					"target": "517221a2-7c77-06af-7bc2-bad7108534a2",
+					"targetName": "Staff chair 3.001"
+				}, {
+					"target": "00a9efe2-1dd6-e77c-b319-519a2a0322fc",
+					"targetName": "Staff mug saucer.001"
+				}, {
+					"target": "4b080dba-4f95-0f99-c591-2389cbf65bf2",
+					"targetName": "Staff coffee mug.001"
+				}, {
+					"target": "4b188938-3fec-ac67-c8b7-9cc8d3f95b8a",
+					"targetName": "Staff card.001"
+				}, {
+					"target": "1d896326-64bf-caf9-a6e7-2c4fd756153d",
+					"targetName": "Staff card stripe.001"
+				}, {
+					"target": "a7e67349-ac54-6482-15a0-000a405259f5",
+					"targetName": "Staff Locker L.001"
+				}, {
+					"target": "193549e5-1bce-f616-9d58-bdf3508022e1",
+					"targetName": "Staff Locker L_HingeDoor_1.001"
+				}, {
+					"target": "8fb3617f-d391-5481-0ac4-dd15ed591491",
+					"targetName": "Staff Locker L_HingeDoor_2.001"
+				}, {
+					"target": "47dcc706-9429-d672-97e6-60ee2382a9d4",
+					"targetName": "Staff Locker L_HingeDoor_3.001"
+				}, {
+					"target": "58daf151-752d-ada2-e82f-331554b40c01",
+					"targetName": "Staff utility shelves.001"
+				}, {
+					"target": "9f2d5be2-85d8-570b-1832-b384a9814746",
+					"targetName": "Staff board frame.001"
+				}, {
+					"target": "ad60756a-d8ad-6b2f-a1b5-e0719d6c44e1",
+					"targetName": "Pass-through cabinet West.001"
 				}],
 			"addedComponents": [{
 					"target": "18ad2cd8-a488-b0a2-2dd3-dc53c661d35f",
@@ -4872,10 +4986,6 @@
 					"targetName": "North continuous outer wall.001",
 					"children": ["790fa783-d979-5ca2-8f0c-7313468f948f", "8d17fcf2-a962-5e9e-8692-ab7d16432b9e", "5261629c-231a-5784-bed2-6016d460048c", "e5139935-13b0-557a-9f35-c2ce6bdae40c", "8960849b-4dca-56ec-97d2-109a7170520c", "ebd32e0c-6675-5a62-a640-dc46de3d35f8", "164e37fa-5746-5485-83d6-4290815339d6", "7535d24c-0249-59ed-b975-c7c4ad38bbe4"]
 				}, {
-					"target": "ad60756a-d8ad-6b2f-a1b5-e0719d6c44e1",
-					"targetName": "Pass-through cabinet West.001",
-					"children": ["23ea75df-778d-501c-ae14-7b4d895e8a97", "48ba6646-33ef-5952-a4ca-18d5bbb6f147", "a12b3b94-8422-5b59-b184-2451e211c0dd", "b8d36d69-5156-5f5b-8617-532c8dfbdfb4"]
-				}, {
 					"target": "9fb27a66-1104-e696-abdb-2bd7a8aa396f",
 					"targetName": "Staff east outer wall.001",
 					"children": ["51972b3d-f1d1-55a4-a576-fa087c9b0e2c", "ebf39e01-4276-5cff-aef7-a86d83f5053a"]
@@ -4894,7 +5004,7 @@
 				}, {
 					"target": "68a358dd-104c-4a4a-24f0-ca26edb7271a",
 					"targetName": "Staff south outer wall.001",
-					"children": ["f211f460-3abb-564a-b3a8-d23e0f33c463", "dd4fafc8-5847-5178-954d-67c05182e1f7", "011de9d6-a63c-53af-9eaf-16287747b0ed", "8424620c-dffc-5016-b855-60329a7611cd", "fc327454-ad06-5c34-aea9-accf936d68e0", "87310d03-e569-59f5-bdf9-bfe86646c61b", "bb4bc0a0-abc3-5b76-993f-c98ae9e5d051"]
+					"children": ["f211f460-3abb-564a-b3a8-d23e0f33c463", "dd4fafc8-5847-5178-954d-67c05182e1f7", "8424620c-dffc-5016-b855-60329a7611cd", "fc327454-ad06-5c34-aea9-accf936d68e0", "87310d03-e569-59f5-bdf9-bfe86646c61b", "bb4bc0a0-abc3-5b76-993f-c98ae9e5d051"]
 				}]
 		}, {
 			"id": "127e5fec-ad34-5d7f-a9ad-67857b7cf2dd",
@@ -4997,17 +5107,17 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-2116.3225, 175.0, 5323.0],
+						"position": [-2129.32251, 169.39999, 5446.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.77, 0.53],
-						"intensity": 1.168,
+						"color": [1.0, 0.75, 0.5],
+						"intensity": 1.296,
 						"enabled": true,
-						"rangeCm": 350.0
+						"rangeCm": 365.0
 					}
 				}]
 		}, {
@@ -5016,17 +5126,17 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1702.3224, 190.0, 5208.0],
+						"position": [-1893.32239, 154.00002, 5282.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [0.56, 0.73, 0.57],
-						"intensity": 0.736,
+						"color": [0.6100000143051147, 0.8600000143051147, 0.7200000286102295],
+						"intensity": 0.432,
 						"enabled": true,
-						"rangeCm": 350.0
+						"rangeCm": 245.0
 					}
 				}]
 		}, {
@@ -5054,17 +5164,17 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1062.3223, 186.0, 5938.0005],
+						"position": [-1027.32239, 173.0, 5870.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [0.62, 0.78, 0.61],
-						"intensity": 0.392,
+						"color": [0.6100000143051147, 0.8500000238418579, 0.7699999809265137],
+						"intensity": 0.688,
 						"enabled": true,
-						"rangeCm": 350.0
+						"rangeCm": 285.0
 					}
 				}]
 		}, {
@@ -5073,17 +5183,17 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-629.3223, 174.0, 5740.0],
+						"position": [-667.32239, 170.29999, 5831.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.74, 0.43],
-						"intensity": 1.048,
+						"color": [1.0, 0.7900000214576721, 0.5199999809265137],
+						"intensity": 1.2,
 						"enabled": true,
-						"rangeCm": 350.0
+						"rangeCm": 365.0
 					}
 				}]
 		}, {
@@ -7049,25 +7159,6 @@
 					}
 				}]
 		}, {
-			"id": "a12b3b94-8422-5b59-b184-2451e211c0dd",
-			"name": "Cabinet header trim.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-49.499985, 123.99999, -17.000103],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Cabinet header trim.001 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
 			"id": "d3b648ac-2a74-5a06-ac71-201e27de8365",
 			"name": "Duct seam | vertical.016",
 			"components": [{
@@ -7658,25 +7749,6 @@
 					}
 				}]
 		}, {
-			"id": "48ba6646-33ef-5952-a4ca-18d5bbb6f147",
-			"name": "Pass-through cabinet cap.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-48.89989, 126.99999, 0.89992183],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Pass-through cabinet cap.001 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
 			"id": "7a992d14-9251-59cf-abab-d63f92426e4f",
 			"name": "Card locked corridor wall | jamb A | walnut rail.001",
 			"components": [{
@@ -7691,25 +7763,6 @@
 					"fields": {
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Card locked corridor wall %7C jamb A %7C walnut rail %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
-			"id": "23ea75df-778d-501c-ae14-7b4d895e8a97",
-			"name": "Pass-through cabinet East.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-99.00048, -0.0000076293945, -0.00012116297],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Pass-through cabinet West.001 %7C bottom pivot.001_Part0"
 						},
 						"materials": []
 					}
@@ -8691,25 +8744,6 @@
 					}
 				}]
 		}, {
-			"id": "b8d36d69-5156-5f5b-8617-532c8dfbdfb4",
-			"name": "Cabinet open door.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-97.49998, 64.99999, -33.30017],
-						"rotationQuaternion": [0.0, -0.12186956, 0.0, 0.99254614],
-						"scale": [1.0000001, 1.0, 1.0000001]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Cabinet open door.002_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
 			"id": "38b99279-66f0-5827-ac30-924f9eb2579a",
 			"name": "Blocked stand A | exhibit.001",
 			"components": [{
@@ -9182,25 +9216,6 @@
 					"fields": {
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_128"
-						},
-						"materials": []
-					}
-				}]
-		}, {
-			"id": "011de9d6-a63c-53af-9eaf-16287747b0ed",
-			"name": "Staff board.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-65.90954, 134.5, -21.480043],
-						"rotationQuaternion": [0.0, 1.0, 0.0, 3.7140336e-7],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|BD decal Staff_Board %7C bottom pivot.001_Part0"
 						},
 						"materials": []
 					}
@@ -10018,15 +10033,15 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [891.82245, 0.0, -5290.0],
-						"rotationQuaternion": [0.0, -0.7071066, 0.0, 0.70710695],
-						"scale": [0.99999994, 1.0, 0.99999994]
+						"position": [796.5224, 0.0, -5289.99999],
+						"rotationQuaternion": [0.0, -0.707106769, 0.0, 0.707106769],
+						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_006"
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_DoorFrame"
 						},
 						"materials": []
 					}
@@ -10037,15 +10052,15 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-0.0006948076, -0.0000076293945, 101.20002],
-						"rotationQuaternion": [0.0, -0.70710695, 0.0, 0.7071066],
-						"scale": [1.0000001, 1.0, 1.0000001]
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.12186934037797831, 0.0, 0.9925461863373688],
+						"scale": [0.9999999, 1.0, 0.9999999]
 					}
 				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_007"
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_DoorLeaf"
 						},
 						"materials": []
 					}
@@ -10115,15 +10130,15 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [101.19934, -0.0000076293945, -0.0000028591603],
-						"rotationQuaternion": [0.0, -0.70710695, 0.0, 0.7071066],
-						"scale": [1.0000001, 1.0, 1.0000001]
+						"position": [101.20021, 0.0, 5e-05],
+						"rotationQuaternion": [0.0, 0.15643419013591064, 0.0, 0.9876884219722311],
+						"scale": [0.9999999, 1.0, 0.9999999]
 					}
 				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_011"
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_B1_StairDoorLeaf"
 						},
 						"materials": []
 					}
@@ -10229,9 +10244,649 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_095"
+							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Narrow"
+						},
+						"materials": [null, null, null, {"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"}]
+					}
+				}]
+		}, {
+			"id": "136c9e4c-6111-58d9-bf53-b1fac65d069f",
+			"name": "LV01 Lounge | Guest_Settee",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1978.32239, -86.0, 5596.19971],
+						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Guest_Settee"
 						},
 						"materials": []
+					}
+				}]
+		}, {
+			"id": "4696776e-1f1b-52cf-92dd-603ce591a761",
+			"name": "LV01 Lounge | Guest_SideTable",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2231.82251, -86.0, 5391.0],
+						"rotationQuaternion": [0.0, 0.707106769, 0.0, 0.707106769],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Guest_SideTable"
+						},
+						"materials": []
+					}
+				}],
+			"children": ["eabdd084-6036-5720-84a4-84e59de8e0a7"]
+		}, {
+			"id": "891e915e-036b-5794-a3be-1b9a57ddc352",
+			"name": "LV01 Lounge | Guest_SideTable_Sofa",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2129.82251, -86.0, 5594.0],
+						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Guest_SideTable"
+						},
+						"materials": []
+					}
+				}],
+			"children": ["b5f5ab67-b838-5409-8c6b-4575cfac4486", "b0e180ab-9597-5b79-af2b-874d92a024d2"]
+		}, {
+			"id": "b5f5ab67-b838-5409-8c6b-4575cfac4486",
+			"name": "LV01 Lounge | Guest_CupSet",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [18.8999, 57.2, -10.0],
+						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.707106888],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Guest_CupSet"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "cea46232-8c67-5a7c-9ca4-dd52da492889",
+			"name": "LV01 Lounge | Guest_Rug",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1982.82239, -85.1, 5496.5],
+						"rotationQuaternion": [0.0, 0.707106769, 0.0, 0.707106769],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Guest_Rug"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "eabdd084-6036-5720-84a4-84e59de8e0a7",
+			"name": "LV01 Lounge | Guest_DuckPackage",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.00146, 62.0, -2.50146],
+						"rotationQuaternion": [0.0, 0.35020739453871774, 0.0, 0.9366721931143044],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Guest_DuckPackage"
+						},
+						"materials": []
+					}
+				}],
+			"children": ["f4d0d072-752b-592c-a026-fbd98b1d3bde"]
+		}, {
+			"id": "b0e180ab-9597-5b79-af2b-874d92a024d2",
+			"name": "LV01 Lounge | Guest_Instructions",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-20.80005, 57.2, 0.5],
+						"rotationQuaternion": [-0.44977530800000004, -0.545620978, -0.545620978, 0.4497751890000001],
+						"scale": [0.9999997, 0.9999997, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Guest_Instructions"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "3ba00c97-49f6-5427-a951-85108d2ad8e7",
+			"name": "LV01 Lounge | Guest_Poster",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1977.82239, 105.0, 5637.1001],
+						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Guest_Poster"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "33d97f9a-6a1f-5cf4-a2ac-9a3e8b13a01f",
+			"name": "LV01 Lounge | Guest_DoorFrame",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2186.62256, -86.0, 4898.0],
+						"rotationQuaternion": [0.0, 1.6e-08, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Guest_DoorFrame"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "f77e6594-8c50-512a-bbe3-8f471c412a1a",
+			"name": "LV01 Lounge | Guest_Door_L",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2072.32251, -86.0, 4902.8999],
+						"rotationQuaternion": [0.0, 0.669130623, 0.0, 0.74314481],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Guest_Door_L"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "3e3393ce-08ad-5c71-bb4f-d4d9bbb61d0e",
+			"name": "LV01 Lounge | Guest_Door_R",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2300.92236, -86.0, 4902.8999],
+						"rotationQuaternion": [0.0, 0.74314481, 0.0, 0.669130623],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Guest_Door_L"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "2cb8426b-1401-5564-b3b1-ae705c79fe0a",
+			"name": "LV01 Lounge | Staff_Table",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-667.32239, -86.0, 5831.0],
+						"rotationQuaternion": [0.0, 1.35e-07, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_Table"
+						},
+						"materials": []
+					}
+				}],
+			"children": ["f6dbef66-56c7-51c5-80e7-98c3feebd10e", "3c32c7a1-d7de-5495-96de-167a62393a20"]
+		}, {
+			"id": "32243402-d35d-5253-9eaa-fb101e7b1283",
+			"name": "LV01 Lounge | Staff_Chair_1",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-634.32239, -86.0, 5923.0],
+						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_Chair_1"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "e96d4a52-763a-5788-ab2c-e83a2df8fd92",
+			"name": "LV01 Lounge | Staff_Chair_2",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-706.32239, -86.0, 5923.0],
+						"rotationQuaternion": [0.0, 0.99909699, 0.0, 0.042487103],
+						"scale": [0.9999999, 1.0, 0.9999999]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_Chair_1"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "bdc7c626-1b3b-5611-9263-42743abdd611",
+			"name": "LV01 Lounge | Staff_Chair_3",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-542.32239, -86.0, 5837.0],
+						"rotationQuaternion": [0.0, -0.685578644, 0.0, 0.727998614],
+						"scale": [0.9999998, 1.0, 0.9999998]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_Chair_1"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "3c32c7a1-d7de-5495-96de-167a62393a20",
+			"name": "LV01 Lounge | Staff_CupSet",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [39.546387, 79.6, 12.899911],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.000000000000009],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_CupSet"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "f6dbef66-56c7-51c5-80e7-98c3feebd10e",
+			"name": "LV01 Lounge | Staff_KeyCard",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-34.300045, 80.1, -18.800299],
+						"rotationQuaternion": [0.0, 0.16504752685144697, 0.0, 0.9862855892814252],
+						"scale": [0.9999999, 1.0, 0.9999999]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_KeyCard"
+						},
+						"materials": []
+					}
+				}],
+			"children": ["11e68b13-a5aa-50c1-a1c2-0eda157eef53"]
+		}, {
+			"id": "7d66ed2d-67ed-53a9-9a28-562ddc8fd0b3",
+			"name": "LV01 Lounge | Staff_Locker",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1051.32239, -86.0, 6103.0],
+						"rotationQuaternion": [0.0, 1.95e-07, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_Locker"
+						},
+						"materials": []
+					}
+				}],
+			"children": ["6fb30636-ffac-5c11-8f19-f06384edecf6", "982bb6f8-5193-5ec9-a5cf-fc628f1a646f", "ec65771b-9078-5395-917d-7fac56f9681a"]
+		}, {
+			"id": "6fb30636-ffac-5c11-8f19-f06384edecf6",
+			"name": "LV01 Lounge | Staff_Locker_Door_1",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [68.179936, 14.3, -16.280243],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.000000000000019],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_Locker_Door_1"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "982bb6f8-5193-5ec9-a5cf-fc628f1a646f",
+			"name": "LV01 Lounge | Staff_Locker_Door_2",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [22.220466, 14.3, -16.280261],
+						"rotationQuaternion": [0.0, -0.139173105102279, 0.0, 0.9902680838612634],
+						"scale": [0.9999999, 1.0, 0.9999999]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_Locker_Door_1"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "ec65771b-9078-5395-917d-7fac56f9681a",
+			"name": "LV01 Lounge | Staff_Locker_Door_3",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-23.739004, 14.3, -16.280279],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.000000000000019],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_Locker_Door_1"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "e9253d8a-7c16-50b3-9ac5-fe2ff3b95117",
+			"name": "LV01 Lounge | Staff_Shelves",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-700.32239, 41.0, 6122.5],
+						"rotationQuaternion": [0.0, 1.0, 0.0, 6e-08],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_Shelves"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "a5dc242f-46c4-5c1d-bf30-52894031d1ce",
+			"name": "LV01 Lounge | Staff_Board",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-836.32239, 83.0, 6137.0],
+						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_Board"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "59133ebc-3116-5730-ae92-f22f3f86b0aa",
+			"name": "LV01 Lounge | PassThrough_Bookcase",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1350.72241, -86.0, 5535.5],
+						"rotationQuaternion": [-0.0, -0.707106769, -0.0, 0.707106769],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_PassThrough_Bookcase"
+						},
+						"materials": []
+					}
+				}],
+			"children": ["fe7b368e-a95a-5a17-b870-b9b37dcd0595"]
+		}, {
+			"id": "6d35ea6c-0404-5937-8609-289102586c40",
+			"name": "LV01 Lounge | Guest Lounge | clue alcove",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2154.32251, 185.0, 5401.0],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.8700000047683716, 0.6600000262260437],
+						"intensity": 0.256,
+						"enabled": true,
+						"rangeCm": 245.0
+					}
+				}]
+		}, {
+			"id": "5d0a2370-9dd5-5662-a81c-c20e02175cc7",
+			"name": "LV01 Lounge | Guest Lounge | entry brass",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2125.32251, 187.0, 4811.0],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.7799999713897705, 0.5299999713897705],
+						"intensity": 0.432,
+						"enabled": true,
+						"rangeCm": 245.0
+					}
+				}]
+		}, {
+			"id": "7ddebc0f-efc1-5136-86b8-7c29f4a60e14",
+			"name": "LV01 Lounge | Staff Lounge | apron bounce",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-666.32239, 107.0, 5644.0],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [0.7200000286102295, 0.8799999952316284, 0.8600000143051147],
+						"intensity": 0.52,
+						"enabled": true,
+						"rangeCm": 285.0
+					}
+				}]
+		}, {
+			"id": "763d4b11-bc47-560a-804a-1123c5ec1929",
+			"name": "LV01 Lounge | Staff Lounge | exit bounce",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-896.32245, 174.0, 5266.0],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [0.9200000166893005, 0.7900000214576721, 0.5400000214576721],
+						"intensity": 0.368,
+						"enabled": true,
+						"rangeCm": 245.0
+					}
+				}]
+		}, {
+			"id": "4f59882c-0251-598b-879f-c14a7f177c04",
+			"name": "LV01 Lounge | Staff Lounge | inside release accent",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-877.32239, 147.0, 5560.0],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.8399999737739563, 0.6200000047683716],
+						"intensity": 0.36,
+						"enabled": true,
+						"rangeCm": 245.0
+					}
+				}]
+		}, {
+			"id": "98a93336-a1b7-5d6e-84a3-f2fcc7c76773",
+			"name": "LV01 Lounge | Guest Lounge | bookcase edge",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1460.32227, 178.0, 5402.0],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.75, 0.49000000953674316],
+						"intensity": 0.416,
+						"enabled": true,
+						"rangeCm": 245.0
+					}
+				}]
+		}, {
+			"id": "53df9a21-349e-55c4-bc71-a8cad7f2898f",
+			"name": "LV01 Lounge | Staff Lounge | crawl landing",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1235.32227, 150.70001, 5553.0],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [0.5799999833106995, 0.8199999928474426, 0.7300000190734863],
+						"intensity": 0.4,
+						"enabled": true,
+						"rangeCm": 245.0
+					}
+				}]
+		}, {
+			"id": "f4d0d072-752b-592c-a026-fbd98b1d3bde",
+			"name": "LV01 Lounge | Anchor | Ducky box",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.000127, 3.0, 2.182036],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0000000082715788],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "11e68b13-a5aa-50c1-a1c2-0eda157eef53",
+			"name": "LV01 Lounge | Anchor | Staff KeyCard",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.9, 0.0],
+						"rotationQuaternion": [0.0, -0.16504747971191314, 0.0, 0.9862856226473042],
+						"scale": [0.9999998, 1.0, 0.9999998]
+					}
+				}]
+		}, {
+			"id": "fe7b368e-a95a-5a17-b870-b9b37dcd0595",
+			"name": "LV01 Lounge | Anchor | Bookcase crawl",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 5.0, -28.40002],
+						"rotationQuaternion": [0.0, 0.9999999827656193, 0.0, 0.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "660f119b-829c-5a2a-8c50-788743c738c8",
+			"name": "LV01 Lounge | Anchor | Staff door player stance",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-932.33783, -85.03528, 5433.78418],
+						"rotationQuaternion": [0.0, 0.906307876, 0.0, 0.422618061],
+						"scale": [0.9868759, 0.9868761, 0.9868759]
 					}
 				}]
 		}]

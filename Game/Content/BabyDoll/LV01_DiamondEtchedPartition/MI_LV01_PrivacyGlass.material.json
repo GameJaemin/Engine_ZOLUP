@@ -1,0 +1,13 @@
+{
+  "baseColor": [
+    0.56,
+    0.64,
+    0.61
+  ],
+  "normalTexture": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/T_LV01_EtchedGlass_Normal.png",
+  "emissiveTexture": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/T_LV01_PrivacyGlass_Scatter.png",
+  "alphaMode": "Blend",
+  "baseColorAlpha": 0.955,
+  "roughness": 0.87,
+  "metallic": 0.0
+}
