@@ -313,4 +313,6 @@ python -I Tools/Migration/l1f_from_rendermap.py . Saved/RenderMapDump.tsv Saved/
   - 예전 Kit 253개의 월드 상자를 행렬 곱으로 계산해 새 콜라이더와 비교했다. 253개가 모두 0.6cm 안에서 같고, 06.001 하나만 새로 생겼다.
   - Play 로그는 "Map art colliders: 240 obstacles, 14 floors"이고 Prefab 경고가 없다.
   - 예전 Kit는 게임에서 월드 Transform을 분해한 값으로 계산됐다. 그래서 부모 배율이 축마다 다르고 자식이 회전한 곳(화장실 칸막이 문틀 등)에서는 메시와 어긋났다. 이제는 행렬 그대로라 메시 경계와 맞는다.
-- L_B1F·Map_Prototype은 아직 Kit 충돌을 쓴다(Kit 프리팹은 계속 동작한다).
+- L_B1F도 같은 프리셋으로 옮겼다(Tools/Migration/b1f_kit_to_boxcollider_20261213.py). L_B1F의 Kit는 모두 최상위에 있고 자기 Art 자식이 B1F_Blender.gltf 메시를 그려서, Kit 하나를 같은 ID·이름·폴더의 일반 오브젝트 하나(Transform + StaticMesh + BoxCollider)로 바꿨다. 오브젝트 Transform은 예전 Art의 월드 Transform 그대로다. 벽 45개(SceneryWall)·바닥 4개(SceneryFloor)를 옮겼고, 스토리 ID가 있는 Kit 11개(파쇄기, 엔딩 창고 바닥, 리더기·전선·암막 연출)는 Kit로 둔다. 예전 상자·메시 Transform과 차이 0으로 확인했다.
+- Map_Prototype은 아직 Kit 충돌을 쓴다(Kit 프리팹은 계속 동작한다).
+- 패치 공용 모듈(l1f_patch_common.Level)은 맵 경로를 받고 원본 저장 형식을 지킨다(L_1F 엔진 형식, L_B1F 값마다 한 줄 들여쓰기).

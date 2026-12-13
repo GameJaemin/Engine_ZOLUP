@@ -77,9 +77,14 @@ def instance_node_boxes(root, inst):
 
 # ---------- 레벨 편집 ----------
 class Level:
-    def __init__(self, root):
-        self.root = root; self.path = os.path.join(root, L1F_PATH)
-        self.doc = load(self.path); self.out = self.doc['objects']; self.by = {o['id']: o for o in self.out}
+    def __init__(self, root, path=L1F_PATH):
+        self.root = root; self.path = os.path.join(root, path)
+        with open(self.path, 'rb') as f: raw = f.read()
+        self.doc = json.loads(raw.decode('utf-8')); self.out = self.doc['objects']; self.by = {o['id']: o for o in self.out}
+        # 맵마다 저장 형식이 다르다: L_1F는 엔진 형식, L_B1F는 값마다 한 줄. 원본 형식 그대로 쓴다.
+        self.indented = raw == self.indent_text().encode('utf-8')
+    def indent_text(self):
+        return (json.dumps(self.doc, indent='\t', ensure_ascii=False, separators=(',', ': ')) + '\n').replace('\n', '\r\n')
     def named(self, name): return next(o for o in self.out if o['name'] == name)
     def add(self, o): self.out.append(o); self.by[o['id']] = o; return o
     def delete(self, oid):
@@ -114,7 +119,8 @@ class Level:
                [c for o in self.out for a in (o.get('addedObjects') or []) for c in a['children']]
         missing = [c for c in refs if c not in self.by]; assert not missing, missing[:5]
         assert len(refs) == len(set(refs)), 'object listed under two parents'
-        with open(self.path, 'wb') as f: f.write((ser(self.doc, 0) + '\r\n').encode('utf-8'))
+        text = self.indent_text() if self.indented else ser(self.doc, 0) + '\r\n'
+        with open(self.path, 'wb') as f: f.write(text.encode('utf-8'))
 
 def ov(target, name, component, field, value):
     return {'target': target, 'targetName': name, 'component': component, 'field': field, 'value': value}
