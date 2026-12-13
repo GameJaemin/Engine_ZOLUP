@@ -5,7 +5,9 @@
   "asset": "Generator",
   "blenderVersion": "5.2.3 LTS",
   "scriptHashes": {
-    "convert_asset.py": "687c4514b640b2485d5aad61e1f1931edb004ba38bb2926cba1c47ee0e4e0df7",
+    "bake_material_textures.py": "632ed8e9895c0b66630485d01270587106d9b424a0987614f45322f45c1b571b",
+    "collapse_uv_layers.py": "c1ad2452fee1ccfb6763c499402bc5aada052d0161c7300ed89b78ab00677b49",
+    "convert_asset.py": "e88f5937f2d3760c4732b59266fa39ad519a6ad3ad72a5c0afa7f5466a7e10e2",
     "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
   },
   "profile": {
@@ -20,21 +22,21 @@
   "recipe": {
     "schemaVersion": 1,
     "name": "Generator",
-    "source": "../../../Intermediate/AssetPipeline/Generator/Generator_Source_NoTex.blend",
-    "originalSource": "D:/Baby Doll/지하/Generator.fbx (missing texture Baked_Parts_CurrentColors.png; switch source back once found)",
+    "source": "../../../Intermediate/AssetPipeline/Generator/Generator_Source_Cellar.blend",
+    "originalSource": "Generator_Source_NoTex.blend with its mesh swapped for Generator_Cellar_Mesh (21 Cellar materials, packed textures) from D:/Baby Doll/지하/B1F_SeonEngine.blend; looks baked to one UV with Scripts/bake_material_textures.py (2048)",
     "output": "Game/Content/BabyDoll/B1F/Props/Generator",
     "sampleRate": 30
   },
   "sources": [
     {
-      "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\Generator\\Generator_Source_NoTex.blend",
-      "sha256": "81f416473a6f28c174d0782b94735084317d58f039f11b40e2822526805c08be"
+      "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\Generator\\Generator_Source_Cellar.blend",
+      "sha256": "7cdf2f1b6468efc480532031bbd9ddf9a8d4608b50f6c80005b43fe6084669dc"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\Generator\\conversion-s4tt5o5j",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\Generator\\conversion-x7z5z70b",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\Generator",
   "warnings": [
-    "tripo_mat_ec418e56: doubleSided is not represented by the engine material"
+    "SM_Generator_Baked: doubleSided is not represented by the engine material"
   ],
   "sourceMeshes": [
     {
@@ -49,22 +51,25 @@
     "meshes": [
       {
         "index": 0,
-        "name": "tripo_mesh_ec418e56_Part0",
+        "name": "Generator_Cellar_Mesh_Part0",
         "kind": "static"
       }
     ],
-    "vertices": 17336,
+    "vertices": 18292,
     "triangles": 8906,
     "skins": 0,
     "jointCounts": [],
     "animations": [],
     "warnings": [
-      "tripo_mat_ec418e56: doubleSided is not represented by the engine material"
+      "SM_Generator_Baked: doubleSided is not represented by the engine material"
     ]
   },
   "files": {
     "AssetDefinition.json": "533bca9373e20a94136282ea6a760249c807c76eea729d679b00918b060eb8e8",
-    "Generator.bin": "4c07332755d300b43e64b2bee44bd48865ab7162c7faa2d4567b179e2598ffe1",
-    "Generator.gltf": "777e0ea7c6fb3c1f080ace1fee91b493273828ef60f1149db9f409ab61cb0e39"
+    "Generator.bin": "919dced7047ee7e031b4d785523d431c19b4c1d6257ba353d4d9e8b3841a3213",
+    "Generator.gltf": "6154f622621b6e577eceb6943e3df45f32f0353c45ef21c09b57cec5e87b9893",
+    "Textures/Texture0.png": "b08bbb7105af6ddad7ab082529741969b4c5d27074597c6e562ab0c7b2dc104c",
+    "Textures/Texture1.png": "f1938660e6f20a8ff79f030117b0ae1e921ba59c847901015146c3fd85cafc23",
+    "Textures/Texture2.png": "02324060beb17b6ef5e2bf43ede464c585f8b76b922045a1429cd51a1475a448"
   }
 }
