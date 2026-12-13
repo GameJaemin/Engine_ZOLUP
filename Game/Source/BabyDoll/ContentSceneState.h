@@ -3,6 +3,7 @@
 #include "ContentScene.h"
 #include "DoorComponent.h"
 #include "GameplaySpace.h"
+#include "SceneryCollision.h"
 #include "ObjectID.h"
 #include "TraversalComponent.h"
 #include <optional>
@@ -63,6 +64,9 @@ struct ContentSceneState
 	// Placed map objects that Play uses as they are (item id -> object in the
 	// editor's Play copy). Runtime code binds to these instead of rebuilding.
 	std::unordered_map<std::string, ObjectID> placedRoots;
+	// Engine BoxColliders on map art (walls, floors, props) by their Scenery*
+	// preset. Appended after every placement obstacle when the space is composed.
+	SceneryCollision::Boxes scenery;
 };
 Transform ContentWorldTransform(const ContentSceneState &scene, const ContentItem &item);
 bool ContentPlacementEnabled(const ContentSceneState &scene, const ContentItem &item);

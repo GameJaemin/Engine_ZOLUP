@@ -1858,6 +1858,9 @@ void BabyDollApplication::Present(float deltaTime)
 			}
 			else
 			{
+				// Back to the player's view: a slow, even turn, not a snap (the exit
+				// shot can look from far to the side of where the orbit sits).
+				orbit->SetReleaseBlendSeconds(levelScenario ? levelScenario->Tune("crawlExitBlendTime", 1.2f) : 1.2f);
 				crawlExit = {};
 			}
 		}

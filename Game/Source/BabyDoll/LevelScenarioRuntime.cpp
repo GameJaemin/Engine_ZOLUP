@@ -1560,9 +1560,12 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         brain->Restore(patrol);
         s.scriptMonster = false;
       } else if (op == "noise") {
-        // noise|point|radius|cue : cue defaults to glass_step; radius 0 = sound only.
+        // noise|point|radius|cue : cue defaults to glass_step; radius 0 = sound only;
+        // cue "-" = no sound effect, only the stimulus Stitch hears (a lure to a spot
+        // whose sound already played, e.g. the stepped glass at the end of TRG01_08).
         // point "player" = where the player stands; "trigger" = the volume that started the run.
-        PlayReplicatedCue(a(3).empty() ? "glass_step" : a(3), point(where(a(1))));
+        if (a(3) != "-")
+          PlayReplicatedCue(a(3).empty() ? "glass_step" : a(3), point(where(a(1))));
         if (num(2, 1500) > 0)
           hearing->Emit(point(where(a(1))), num(2, 1500), SoundKind::Forced, false,
                         config.FloorAt(player->GetPosition().y), false, false, 10,

@@ -4,6 +4,7 @@
 #include "GameRig.h"
 #include "PrototypeMapComponent.h"
 #include "Component/BoxColliderComponent.h"
+#include "SceneryCollision.h"
 #include "Component/TransformComponent.h"
 #include "GameObject.h"
 #include "World.h"
@@ -135,8 +136,11 @@ void InteractionOverlaps::Synchronize(const Vector3& player)
 	// The engine currently has 64 Jolt bodies per World. All authored OBBs remain
 	// authoritative, but only nearby sensors consume physics bodies. Keep spare
 	// capacity for gameplay bodies created by existing systems.
+	// Map art colliders (SceneryCollision: walls, floors, props) are static
+	// level geometry, like the old Kit boxes they replaced; they do not take
+	// the trigger allowance, or no interaction trigger could ever switch on.
 	std::size_t bodies=0;
-	for(const auto& o:impl->world.GetGameObjects())for(const auto& c:o->GetComponents())
+	for(const auto& o:impl->world.GetGameObjects())if(!SceneryCollision::IsScenery(*o))for(const auto& c:o->GetComponents())
 		if(auto* collider=dynamic_cast<ColliderComponent*>(c.get());collider&&(collider->HasStaticBody()||collider->HasDynamicBody()))++bodies;
 	// Engine triggers hold a body only while the player is within NearMargin of
 	// the authored box. Membership itself still comes only from overlap events.

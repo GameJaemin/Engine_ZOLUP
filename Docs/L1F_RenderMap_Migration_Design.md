@@ -268,3 +268,49 @@ python -I Tools/Migration/l1f_from_rendermap.py . Saved/RenderMapDump.tsv Saved/
   - `baseIntensity`는 RenderMap 세기 그대로다(상한 20을 넘는 조명은 없다).
 - 원인 2: 옛 1F의 `Map ambient lighting`(단색 SkyLight 0.18)이 RenderMap의 HDR SkyLight(0.1)와 함께 있었다. 렌더러는 켜진 SkyLight 하나만 쓰는데, HDR이 로드되기 전과 후에 잡히는 쪽이 달라질 수 있었다. 앞의 것은 끄고(오브젝트와 역할 ambient는 남긴다), Play 중 켜진 SkyLight는 RenderMap 것 하나뿐이다.
 - 테스트(`--game-start-test`, 32/32): 조명 63개는 스티치가 바로 옆에 있어도 RenderMap 세기를 유지해야 한다. 켜진 SkyLight는 하나(0.1)여야 한다.
+
+## 6.13 1층 휴게실 아트 패스 반영 (2026-12-13, RenderMap c4f008e)
+
+- `l1f_from_rendermap.py`를 다시 돌리면 12-11 이후 L_1F를 손으로 고친 내용이 사라진다. 그래서 RenderMap 차이(c4f008e^ → c4f008e)만 현재 L_1F에 덧입히는 `Tools/Migration/l1f_lounge_artpass_20261213.py`를 따로 두었다. 저장 형식은 엔진 형식(탭·CRLF·JS 숫자 표기) 그대로라 바뀐 줄만 diff에 나온다.
+  `python -I Tools/Migration/l1f_lounge_artpass_20261213.py . <c4f008e^ RenderMap> <c4f008e RenderMap>` (이미 적용된 맵에는 멈춘다)
+  공용 함수(좌표·glTF 경계·충돌 생성·저장 형식)는 `Tools/Migration/l1f_patch_common.py`에 있다.
+- **특별전시실 파티션**: 9개 메시를 `SM_LV01_Etched_Partition_Narrow/Wide` + `MI_LV01_PrivacyGlass`로 바꿨다. 독립 메시 06.001과 Gap fill도 포함한다. 메시 경계가 같아 충돌은 그대로다.
+- **휴게실 아트**: 07 인스턴스에서 숨긴 노드 28개에 붙어 있던 생성 충돌(부스·협탁·사물함 Block 6개)과 통과 캐비닛 조각, 직원 게시판을 지웠다. 그 대신 지민 메시 24개를 `Art (LV01 Lounge)`에, 조명 7개를 `Lighting (LV01 Lounge)`(ProximityLight, reactToStitch false)에 넣었다. 지민 앵커 4개도 그대로 둔다.
+- **기능 이동**
+  - 임시 직원 카드: 프리팹 아트를 `Staff_KeyCard` 메시로 바꿨다. 루트는 180°(진입점이 식탁 남쪽)이고, 메시는 지민 각도를 유지한다.
+  - 식탁 Block: 새 식탁 자리(−667, 5831)로 옮겼다. 140×70, 윗면 67이다.
+  - 빈 박스·사용설명서: 각각 협탁 위 지민 메시 자리로 옮겼다. 진입점이 벽·소파를 피하도록 박스는 90°, 설명서는 180°다.
+- **문**: 휴게실 문짝 `SM_Staff_DoorLeaf`와 계단실 문짝 `SM_B1_StairDoorLeaf`는 지민 맵에서 14°·18° 열려 있다. 문틀 기준 0°(닫힘)로 문 기능 아래에 두었다. 휴게실 문 경첩은 새 문틀에 맞춰 x −758.6 → −764.5다. 충돌 상자는 새 문짝 경계로 맞췄다.
+- **새 충돌**: 소파·협탁 2·사물함은 Block이다. 통과 책장은 통로 띠(x ±65, z ±33) 아래 90cm를 비운 Block 3개이고, 책장에는 CameraCeiling을 붙였다. 통로 입·출구(±125)는 책장 면에서 70cm 이상 떨어져 있다.
+- 검증: 정적 검사(ID 중복, 자식 참조, glTF 노드 대상 0 누락, 마커·트리거가 새 충돌 안에 없음)를 통과했다. `--third-person`으로 L_1F를 로드했을 때 Prefab 경고가 없다(로드 오브젝트 173 → 204). Play로 카드 줍기·통로·두 문 동작은 아직 확인하지 않았다.
+
+## 6.14 포토존 · 메인홀 입구 · 1층 엘리베이터 반영 (2026-12-13, RenderMap ea738e9)
+
+- 지민 12-12 커밋(ea738e9)은 12-11 이전 뒤에 들어와 L_1F에 빠져 있었다. `Tools/Migration/l1f_photozone_lift_20261212.py`로 덧입혔다(6.13 패치와 영역이 겹치지 않아 순서는 상관없다).
+  `python -I Tools/Migration/l1f_photozone_lift_20261212.py . <ea738e9^ RenderMap> <ea738e9 RenderMap>`
+- **새 인스턴스**: `LV01 | Vintage photo booth`(간판·주름상자 카메라·곰·우산 조명 등), `LV01 | Main hall grand entrance`(천장 맞춤), `LV01 | Exhibition elevator`.
+- **옛 것 제거**: 02_PhotoZone 노드 13개(무대·성 배경·곰·차단봉·파티 소품)를 숨기고, 성 배경에 붙어 있던 `SM_PhotoZone_Sign`과 생성 충돌을 지웠다. 03 인스턴스의 엘리베이터 바닥 2개를 숨겨 그 아래 옛 엘리베이터 오브젝트 16개(유리 통·황동 띠·프레임·케이블·샤프트·바닥 링)를 지웠다.
+- **엘리베이터 기능**: 유리 통 3면 막기 Block을 새 고정 유리(x −1574~−1365, z 4021~4275, 높이 322)에 맞췄다. 탈출 불가 문은 두 유리문 전체(z 4054~4242)를 막는다. 스티치 시작점·방·TRG01_04는 그대로 새 통 안이다.
+- **새 충돌**
+  - 메인홀 입구: 홀 동쪽 외벽 사이 열려 있던 개구부(z 3149~3648)를 Wall로 막았다.
+  - 포토존: 뒤가 메인홀이라 뒷벽을 Wall로 막았다. 카메라·간판, 무대 세트(무대 위 소품, 높이 150)는 Block이다.
+- 검증: glTF 노드 대상 누락 0, 마커·트리거·시작점이 새 충돌 안에 없음, `--third-person` 로드 Prefab 경고 없음(로드 오브젝트 204 → 212). 엘리베이터 연출·포토존 동선은 Play로 확인하지 않았다.
+
+## 6.14 벽·바닥·소품 충돌을 엔진 BoxCollider로 (2026-12-13)
+
+- 게임은 이제 맵 아트에 붙인 엔진 `BoxColliderComponent`를 이동·길찾기·소리·카메라 충돌(GameplaySpace)로 읽는다(`Game/Source/BabyDoll/SceneryCollision.*`). 콜라이더의 충돌 프리셋이 역할을 정한다.
+  - `SceneryWall`: 막고 소리도 막는다(채널 Sound에 Block).
+  - `SceneryProp`: 막지만 소리는 통과한다(선반·진열장·가구).
+  - `SceneryFloor`: 박스 윗면이 걷는 바닥이다(채널 Ground). 막지 않는다.
+  - 게임 채널 Ground·Sound의 기본 응답은 Ignore다. 그래서 기존 트리거나 물리 소품의 동작은 바뀌지 않는다. 이 세 프리셋의 콜라이더는 물리 바디 예산(64)에도, 상호작용 트리거를 켤 때 보는 바디 수(InteractionOverlaps, 56 미만일 때만 켬)에도 세지 않는다. 처음에는 후자를 빠뜨려, 바디가 254개로 늘면서 통로(crawl)와 은신 같은 트리거가 켜지지 않았다.
+  - 이 콜라이더들은 모든 배치 장애물 뒤에 붙는다. 그래서 문·은신·소품의 장애물 번호는 그대로다. 에디터의 은신 검사(HidingAuthoring)도 같은 충돌을 본다.
+- L_1F 변환: `python -I Tools/Migration/l1f_kit_to_boxcollider_20261213.py .`
+  - Kit 253개 중 186개는 메시 노드에 BoxCollider를 바로 붙였고(인스턴스 addedComponents), 6개는 같은 자리의 독립 메시(라운지 가구, 파티션 Gap fill)에 붙였다.
+  - 61개는 콜라이더 전용 오브젝트("Collider | …")로 바꿨다. 한 메시에 박스가 여러 개이거나(#top/#w/#e), 메시와 축이 어긋나거나, 대응하는 메시가 없는 경우다(엘리베이터 막기, 포토존, 정문). 자리는 예전 Kit와 같다(메시 아래 자식 또는 최상위).
+  - Kit로 남긴 것: 스토리 ID가 있는 직원 식탁(`L1:lv7ns26lrwbqc`), 경사 바닥(지하 계단 groundRise 216).
+  - 충돌이 빠져 있던 `Exhibition wall | Main Hall partition | 06.001`에 메시 경계로 SceneryWall을 붙였다(x −1585~−1560, z 3525~3713, 높이 260).
+- 검증
+  - 예전 Kit 253개의 월드 상자를 행렬 곱으로 계산해 새 콜라이더와 비교했다. 253개가 모두 0.6cm 안에서 같고, 06.001 하나만 새로 생겼다.
+  - Play 로그는 "Map art colliders: 240 obstacles, 14 floors"이고 Prefab 경고가 없다.
+  - 예전 Kit는 게임에서 월드 Transform을 분해한 값으로 계산됐다. 그래서 부모 배율이 축마다 다르고 자식이 회전한 곳(화장실 칸막이 문틀 등)에서는 메시와 어긋났다. 이제는 행렬 그대로라 메시 경계와 맞는다.
+- L_B1F·Map_Prototype은 아직 Kit 충돌을 쓴다(Kit 프리팹은 계속 동작한다).

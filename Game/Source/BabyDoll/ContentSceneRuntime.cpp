@@ -8,6 +8,7 @@
 #include "CheckpointWriter.h"
 #include "Component/BoxColliderComponent.h"
 #include "InteractionTrigger.h"
+#include "SceneryCollision.h"
 #include "HideTableStages.h"
 #include "Physics/CollisionProfile.h"
 #include "Component/CameraComponent.h"
@@ -50,7 +51,9 @@ namespace
 	// cost nothing at load; every other box collider is a permanent body.
 	bool CountsTowardPhysicsBudget(const GameObject& object)
 	{
-		return object.GetComponent<BoxColliderComponent>() && !InteractionTrigger::IsTriggerObject(object);
+		// Scenery colliders (walls, floors, props on map art) are game collision in
+		// GameplaySpace; their static bodies are cheap and are not counted.
+		return object.GetComponent<BoxColliderComponent>() && !InteractionTrigger::IsTriggerObject(object) && !SceneryCollision::IsScenery(object);
 	}
 
 	const ContentItem* SourceItem(const ContentDocument& document, const std::string& source)
@@ -432,6 +435,8 @@ namespace
 		constexpr float PlayerOnlyPassHeight = 200.0f;
 		for (const auto& [low, high] : monsterBlocked)
 			result.obstacles.push_back({low, high, true, false, PlayerOnlyPassHeight, false});
+		// Map art colliders come last, so no placement obstacle index moves.
+		SceneryCollision::Append(e.scenery, result);
 	}
 } // namespace
 
@@ -445,6 +450,8 @@ void BabyDollApplication::InitializeContentScene()
 	auto& e = *contentScene;
 	e.originalSpace = space;
 	e.originalTraversal = traversal->links;
+	e.scenery = SceneryCollision::Collect(*world);
+	Log::Write(LogLevel::Info, "SceneryCollision", "Map art colliders: " + std::to_string(e.scenery.obstacles.size()) + " obstacles, " + std::to_string(e.scenery.ground.size()) + " floors");
 	e.original = {};
 }
 

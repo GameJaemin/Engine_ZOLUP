@@ -22730,7 +22730,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "noise|trigger|1500\nlightsout|TRG01_08|1000\nstage|10\nflag|glass.breached|1\nspawn|barricade.approach\nshot|barricade|2|스티치가 가구 바리케이드를 부순다\nbreak|barricade\nmove|break.table.approach\nbreak|break.table\nshot|break.table|2|테이블이 부서졌다\nmove|trigger\npatrol|1f.exhibit\ncheckpoint"
+					"value": "noise|trigger|1500\nlightsout|TRG01_08|1000\nstage|10\nflag|glass.breached|1\nspawn|barricade.approach\nshot|barricade|2|스티치가 가구 바리케이드를 부순다\nbreak|barricade\nmove|break.table.approach\nbreak|break.table\nshot|break.table|2|테이블이 부서졌다\npatrol|1f.exhibit\nnoise|trigger|1500|-\ncheckpoint"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
