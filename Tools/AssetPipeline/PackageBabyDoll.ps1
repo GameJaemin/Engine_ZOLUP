@@ -7,7 +7,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
-$runtimeSource = if ($RuntimeDirectory) { [IO.Path]::GetFullPath($RuntimeDirectory) } else { Join-Path $repositoryRoot 'Binaries/v143/x64/Release' }
+$runtimeSource = if ($RuntimeDirectory) { [IO.Path]::GetFullPath($RuntimeDirectory) } else { Join-Path $repositoryRoot 'Binaries/v143/x64/ReleaseGame' }
 if (-not $OutputDirectory) {
     $OutputDirectory = Join-Path $repositoryRoot ('Binaries/Packages/BabyDoll_Windows_' + (Get-Date -Format 'yyyyMMdd_HHmmss'))
 }
@@ -29,7 +29,7 @@ $required = @(
     "$CrtDirectory/msvcp140.dll", "$CrtDirectory/vcruntime140.dll", "$CrtDirectory/vcruntime140_1.dll",
     "$repositoryRoot/Game/Content/BabyDoll/Scissorman/Scissorman.gltf",
     "$repositoryRoot/Game/Content/BabyDoll/Config/Prototype.json",
-    "$repositoryRoot/Game/Content/Maps/Map_Prototype.level.json",
+    "$repositoryRoot/Game/Content/Maps/L_1F_Exhibition.level.json",
     "$repositoryRoot/Editor/Content/Fonts/NotoSansCJKkr-Regular.otf",
     "$repositoryRoot/Game/Content/BabyDoll/Config/Escape.json",
     "$repositoryRoot/Game/Content/BabyDoll/Config/ObjectSounds.json",
@@ -37,11 +37,11 @@ $required = @(
     "$repositoryRoot/Game/Content/BabyDoll/VoxelDoll/StitchTorsoLeft.gltf"
 )
 foreach ($path in $required) {
-    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required runtime file missing: $path. Build Release first." }
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required runtime file missing: $path. Build ReleaseGame first." }
 }
 
 # Paths::GetRootDirectory requires this exact nesting; do not flatten the executable folder.
-$runtimeTarget = Join-Path $packageRoot 'Binaries/v143/x64/Release'
+$runtimeTarget = Join-Path $packageRoot 'Binaries/v143/x64/ReleaseGame'
 New-Item -ItemType Directory -Path $runtimeTarget -Force | Out-Null
 foreach ($name in @('SeonEngine.exe', 'dxcompiler.dll', 'dxil.dll')) {
     Copy-Item -LiteralPath (Join-Path $runtimeSource $name) -Destination $runtimeTarget
@@ -68,7 +68,7 @@ if (Test-Path -LiteralPath $share) {
 $launcher = @'
 @echo off
 cd /d "%~dp0"
-"%~dp0Binaries\v143\x64\Release\SeonEngine.exe" %*
+"%~dp0Binaries\v143\x64\ReleaseGame\SeonEngine.exe" %*
 '@
 [IO.File]::WriteAllText((Join-Path $packageRoot 'Play.cmd'), $launcher.Replace("`n", "`r`n") + "`r`n", [Text.Encoding]::ASCII)
 $instructions = @'
@@ -77,16 +77,12 @@ BabyDoll prototype - Windows x64 / DirectX 12
 Extract the entire ZIP, then double-click Play.cmd.
 Keep the folder structure intact. SeonEngine.exe needs the included assets,
 shader files, DXC and Visual C++ runtime DLLs. Visual Studio is not required.
-This package opens the latest editor. In Content Browser open
-Game/Content/Maps/Map_Prototype.level.json and press Play.
-Click the Game output to control the character. Esc releases the mouse.
-Use the editor Pause / Resume / Stop buttons to control the Play session.
+Play.cmd starts the game at the title screen in borderless fullscreen.
+Add --windowed to start in a window. This package does not include the editor.
 
 Choose Single player or Co-op in Controls / Settings, then Begin escape.
 For LAN, use the same build, map and settings on both PCs and choose Online co-op.
 Host: S left foot, T interact. Partner: S or period right foot, mouse look.
-Configure assist mode A/B/C on the Map_Prototype session before Play (default A).
-Legacy standalone contents scenes and the old content editor are removed.
 
 SCISSORMAN attribution and source information:
 Game/Content/BabyDoll/Scissorman/Source.json

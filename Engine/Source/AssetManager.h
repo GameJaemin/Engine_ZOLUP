@@ -288,7 +288,7 @@ public:
 	/**
 	 * 저장 파일이 가리킨 에셋을 읽지 못했을 때 그 자리를 지킬 Missing 객체를 돌려준다. 내용은 비어 있고 경로만 보관한다.
 	 * 같은 타입과 경로(Texture2D는 형식까지)면 같은 객체이며, 이 매니저의 수명 동안 보관한다. 처음 만들 때 경고를 한 번 남긴다.
-	 * AssetType은 저장할 수 있는 7개 타입(StaticMesh, Material, Texture2D, TextureCube, Model, AudioClip, ParticleEffect) 중 하나다.
+	 * AssetType은 저장할 수 있는 9개 타입(StaticMesh, Material, Texture2D, TextureCube, Model, AudioClip, ParticleEffect, Font, WidgetTree) 중 하나다.
 	 * textureFormat은 Texture2D만 쓰고 다른 타입은 무시한다. 경로를 정리하지 못하거나 Texture2D의 형식이 Unknown이면 nullptr를 반환한다.
 	 */
 	template <typename AssetType>

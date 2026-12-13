@@ -29,6 +29,7 @@
 #include "Component/SpotLightComponent.h"
 #include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
+#include "Component/WidgetComponent.h"
 #include "Reflection/TypeRegistry.h"
 // 에셋 참조 속성은 typeid로 에셋 타입을 구분하므로 전방 선언이 아닌 전체 정의가 필요하다. Model은 AssetManager.h에 있다.
 #include "AssetManager.h"
@@ -36,6 +37,7 @@
 #include "Renderer/Material.h"
 #include "Texture/Texture2D.h"
 #include "Texture/TextureCube.h"
+#include "UI/WidgetTree.h"
 #include "Core/Log.h"
 #include "Physics/CollisionProfile.h"
 
@@ -435,6 +437,13 @@ bool RegisterEngineComponentTypes(TypeRegistry<Component>& registry)
 	if (!registry.AddField<FloatCurveComponent>("looping", &FloatCurveComponent::IsLooping, &FloatCurveComponent::SetLooping)) { return false; }
 	if (!registry.AddField<FloatCurveComponent>("targetComponent", &FloatCurveComponent::GetTargetComponent, &FloatCurveComponent::SetTargetComponent, { .displayName = "Target Component" })) { return false; }
 	if (!registry.AddField<FloatCurveComponent>("targetField", &FloatCurveComponent::GetTargetField, &FloatCurveComponent::SetTargetField, { .displayName = "Target Field" })) { return false; }
+
+	if (registry.Register<WidgetComponent, Component>("WidgetComponent", { .description = "플레이 중 UI 파일의 위젯을 객체 위치에 맞춰 화면에 띄운다. 이름표나 머리 위 표시에 쓴다. HUD 아래에 그려지고 클릭은 받지 않는다." }) == nullptr) { return false; }
+	if (!registry.AddField<WidgetComponent>("enabled", &WidgetComponent::IsEnabled, &WidgetComponent::SetEnabled)) { return false; }
+	if (!registry.AddField<WidgetComponent>("widgetTree", &WidgetComponent::GetWidgetTree, &WidgetComponent::SetWidgetTree, { .displayName = "Widget" })) { return false; }
+	if (!registry.AddField<WidgetComponent>("offset", &WidgetComponent::GetOffset, &WidgetComponent::SetOffset, { .displayName = "Offset (cm)", .dragSpeed = 1.0f })) { return false; }
+	if (!registry.AddField<WidgetComponent>("drawSize", &WidgetComponent::GetDrawSize, &WidgetComponent::SetDrawSize, { .displayName = "Draw Size (0 = desired)", .dragSpeed = 1.0f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
+	if (!registry.AddField<WidgetComponent>("pivot", &WidgetComponent::GetPivot, &WidgetComponent::SetPivot, { .dragSpeed = 0.01f })) { return false; }
 
 	return true;
 }

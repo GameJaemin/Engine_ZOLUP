@@ -151,6 +151,12 @@ namespace
 		return clientSize;
 	}
 
+	// 뷰포트 출력 대상 전체를 덮는 UI 루트다. 절대 좌표는 출력 대상의 왼쪽 위가 (0, 0)이다.
+	Geometry MakeViewportRootGeometry(const Vector2& outputSize)
+	{
+		return MakeRootGeometry(Vector2{ 0.0f, 0.0f }, outputSize, ComputeUIScale(outputSize, UIDesignSize));
+	}
+
 	// 뷰포트가 보여 주는 World의 위젯 층을 출력 대상 크기(outputSize)에 맞춰 배치한다.
 	void LayoutViewportWidgets(Viewport& viewport, const Vector2& outputSize)
 	{
@@ -158,9 +164,19 @@ namespace
 		World* world = context != nullptr ? context->GetWorld() : nullptr;
 		if (world == nullptr) { return; }
 
-		// 위젯의 절대 좌표는 출력 대상의 왼쪽 위가 (0, 0)이다.
-		const float uiScale = ComputeUIScale(outputSize, UIDesignSize);
-		world->GetWidgetLayer().Layout(MakeRootGeometry(Vector2{ 0.0f, 0.0f }, outputSize, uiScale));
+		world->GetWidgetLayer().Layout(MakeViewportRootGeometry(outputSize));
+	}
+
+	// 뷰포트가 보여 주는 World의 WidgetComponent 위젯을 camera로 투영해 배치하고 drawList 뒤에 넣는다. HUD보다 먼저 불러 아래에 그린다.
+	void LayoutAndPaintWorldWidgets(Viewport& viewport, const Vector2& outputSize, const CameraViewInfo& camera, WidgetDrawList& drawList)
+	{
+		WorldContext* context = viewport.GetWorldContext();
+		World* world = context != nullptr ? context->GetWorld() : nullptr;
+		if (world == nullptr) { return; }
+
+		WorldWidgetScreenLayer& layer = world->GetWorldWidgetScreenLayer();
+		layer.Layout(MakeViewportRootGeometry(outputSize), camera);
+		layer.Paint(drawList);
 	}
 
 	// 뷰포트가 보여 주는 World의 위젯 층이 그릴 요소를 drawList 뒤에 넣는다. LayoutViewportWidgets 뒤에 호출한다.
@@ -516,8 +532,14 @@ int Engine::RunFrameLoop(IApplication& application)
 		std::vector<SceneRenderRequest> captureRequests;
 		// 캡처를 이미 모은 장면이다. 같은 World를 여러 뷰포트가 보여도 캡처는 한 번만 그린다.
 		std::vector<const RenderScene*> capturedScenes;
-		// 장면 준비에 성공한 뷰포트와 그 렌더 레이어다. UI를 같은 레이어에 그린다.
-		std::vector<std::pair<Viewport*, std::uint8_t>> renderedViewports;
+		// 장면 준비에 성공한 뷰포트다. UI를 같은 레이어에, 장면과 같은 카메라로 그린다.
+		struct RenderedViewport
+		{
+			Viewport* viewport = nullptr;
+			std::uint8_t layer = 0U;
+			CameraViewInfo camera;
+		};
+		std::vector<RenderedViewport> renderedViewports;
 		for (const std::unique_ptr<Viewport>& viewport : viewports)
 		{
 			std::optional<SceneRenderRequest> request = BuildSceneRenderRequest(*viewport);
@@ -532,7 +554,7 @@ int Engine::RunFrameLoop(IApplication& application)
 			const FramePreparationResult result = PrepareRenderRequest(*request, renderArea, directionalShadowAtlas, nextLayer, static_cast<float>(elapsedSeconds));
 			if (result == FramePreparationResult::Failed) { return 1; }
 			if (result != FramePreparationResult::Ready) { continue; }
-			renderedViewports.emplace_back(viewport.get(), nextLayer);
+			renderedViewports.push_back({ viewport.get(), nextLayer, request->camera });
 			++nextLayer;
 
 			// 그린 World의 캡처를 함께 그린다. 게임과 에디터 Play가 같은 경로를 쓴다.
@@ -578,21 +600,22 @@ int Engine::RunFrameLoop(IApplication& application)
 		// 같은 World를 여러 뷰포트가 보면 배치 결과를 서로 덮어쓰므로, 뷰포트마다 배치한 직후에 그린다.
 		const Vector2 clientSize{ static_cast<float>(clientWidth), static_cast<float>(clientHeight) };
 		WidgetDrawList widgetDrawList;
-		for (const std::pair<Viewport*, std::uint8_t>& rendered : renderedViewports)
+		for (const RenderedViewport& rendered : renderedViewports)
 		{
-			Viewport& viewport = *rendered.first;
+			Viewport& viewport = *rendered.viewport;
 			const Vector2 outputSize = GetViewportOutputSize(viewport, clientSize);
 			// 그리지 않는 뷰포트도 빈 목록으로 Submit해야 지난 프레임에 이 레이어에 보낸 UI 요청이 비워진다.
 			widgetDrawList.clear();
 			if (viewport.ShouldDrawWidgets())
 			{
+				LayoutAndPaintWorldWidgets(viewport, outputSize, rendered.camera, widgetDrawList);
 				LayoutViewportWidgets(viewport, outputSize);
 				PaintViewportWidgets(viewport, widgetDrawList);
 			}
 
 			// 레이어는 창 크기로 그려진 뒤 출력 대상 크기로 늘려진다. 출력 대상의 픽셀을 창의 픽셀로 바꿔 보낸다.
 			const Vector2 outputToLayerScale{ clientSize.x / outputSize.x, clientSize.y / outputSize.y };
-			widgetRenderer.Submit(widgetDrawList, rendered.second, outputToLayerScale);
+			widgetRenderer.Submit(widgetDrawList, rendered.layer, outputToLayerScale);
 		}
 
 		// 장면이 없어도 같은 프레임의 자원 요청과 GUI를 처리한다.

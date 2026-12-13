@@ -4,7 +4,7 @@ param()
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $runtimeRoot = [IO.Path]::GetFullPath((Join-Path $repositoryRoot 'Binaries/v143/x64'))
-$release = Join-Path $runtimeRoot 'Release'
+$release = Join-Path $runtimeRoot 'ReleaseGame'
 $packages = [IO.Path]::GetFullPath((Join-Path $repositoryRoot 'Binaries/Packages'))
 $stagingRoot = Join-Path $packages '.BabyDoll_Staging'
 $staging = Join-Path $stagingRoot 'BabyDoll_Latest'
@@ -48,11 +48,11 @@ $runningBuilds = Get-Process -Name SeonEngine -ErrorAction SilentlyContinue | Wh
 }
 if ($runningBuilds) { throw 'Close the running BabyDoll prototype before updating the latest build.' }
 
-# Reuse the canonical Release output; do not create per-change runtime directories.
+# Reuse the canonical ReleaseGame output; do not create per-change runtime directories.
 $oldCompilerOptions = $env:_CL_
 try {
     $env:_CL_ = (($oldCompilerOptions + ' /Z7').Trim())
-    & (Join-Path $PSScriptRoot 'BuildBabyDoll.ps1') -Configuration Release -NoDebugSymbols
+    & (Join-Path $PSScriptRoot 'BuildBabyDoll.ps1') -Configuration ReleaseGame -NoDebugSymbols
 }
 finally { $env:_CL_ = $oldCompilerOptions }
 $executable = Join-Path $release 'SeonEngine.exe'
@@ -61,7 +61,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Release verification failed; previous packages
 
 Remove-GeneratedChild $stagingRoot $packages
 & (Join-Path $PSScriptRoot 'PackageBabyDoll.ps1') -RuntimeDirectory $release -OutputDirectory $staging
-& (Join-Path $staging 'Binaries/v143/x64/Release/SeonEngine.exe') --babydoll-test
+& (Join-Path $staging 'Binaries/v143/x64/ReleaseGame/SeonEngine.exe') --babydoll-test
 if ($LASTEXITCODE -ne 0) { throw 'Package verification failed; previous packages were retained.' }
 
 # Carry forward the newest local checkpoint before removing previous playable folders.
@@ -90,7 +90,7 @@ Assert-GeneratedChild ($latest + '.zip') $packages | Out-Null
 Move-Item -LiteralPath $staging -Destination $latest
 Move-Item -LiteralPath ($staging + '.zip') -Destination ($latest + '.zip')
 Remove-GeneratedChild $stagingRoot $packages
-Get-ChildItem -LiteralPath $runtimeRoot -Directory | Where-Object { $_.Name -ne 'Release' } | ForEach-Object {
+Get-ChildItem -LiteralPath $runtimeRoot -Directory | Where-Object { $_.Name -ne 'ReleaseGame' } | ForEach-Object {
     Remove-GeneratedChild $_.FullName $runtimeRoot
 }
 Get-ChildItem -LiteralPath $release -File | Where-Object {
