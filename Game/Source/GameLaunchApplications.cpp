@@ -1,7 +1,7 @@
 #include "GameLaunch.h"
 #include "Engine.h"
+#include "EditorApplication.h"
 #include "GameApplication.h"
-#include "BabyDoll/LevelEditorApplication.h"
 #include "BabyDoll/GameStartApplication.h"
 #include "BabyDoll/PrototypeMapComponent.h"
 
@@ -34,8 +34,8 @@ int RunGameStart(Engine& engine, const BabyDollOnlineLaunch& launch)
 int RunEditor(Engine& engine, const BabyDollOnlineLaunch& launch)
 {
 	OnlineLaunchScope online(launch);
-	LevelEditorApplication app;
-	return engine.Run(app);
+	EditorApplication editor(&RegisterEditorExtensions);
+	return engine.Run(editor);
 }
 int RunThirdPerson(Engine& engine)
 {

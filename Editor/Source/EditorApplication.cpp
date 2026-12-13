@@ -348,14 +348,23 @@ namespace
 	}
 }
 
+EditorApplication::EditorApplication(EditorExtensionRegistration registerExtensions) : registerExtensions(registerExtensions)
+{
+}
+
 bool EditorApplication::OnInitialize(Engine& inEngine)
 {
 	engine = &inEngine;
 
 	// 에디터 표시를 먼저 등록해야 게임 표시보다 아이콘 우선순위가 앞선다.
-	if (!RegisterEditorComponentVisualizers(componentVisualizers))
+	if (!RegisterEditorComponentVisualizers(extensions.GetVisualizers()))
 	{
 		Log::Write(LogLevel::Error, "Editor", "Component visualizer registration failed");
+		return false;
+	}
+	if (registerExtensions != nullptr && !registerExtensions(extensions))
+	{
+		Log::Write(LogLevel::Error, "Editor", "Editor extension registration failed");
 		return false;
 	}
 
@@ -632,6 +641,9 @@ void EditorApplication::OnGui()
 	widgetDesignerPanel.Draw();
 	materialEditorPanel.Draw();
 	particleEditorPanel.Draw();
+
+	// 확장 패널은 편집 중에만 그린다. Play 중에는 엔진이 Play World의 GUI를 그린다(World::SubscribeGui).
+	if (worldSession->GetPlayState() == EditorPlayState::Editing) { extensions.DrawEditingPanels(); }
 
 	// Inspector가 남긴 컴포넌트 추가 또는 제거를 패널 순회가 끝난 뒤 적용한다.
 	const bool componentChangeApplied = inspectorPanel.ApplyPendingComponentChange(*world);
@@ -1140,11 +1152,6 @@ bool EditorApplication::SaveCurrentLevel()
 	}
 	Log::Write(LogLevel::Info, "Editor", "Saved map: " + pathString);
 	return true;
-}
-
-EditorPlayState EditorApplication::GetPlayState() const
-{
-	return worldSession ? worldSession->GetPlayState() : EditorPlayState::Editing;
 }
 
 void EditorApplication::ProcessPlayRequest()
