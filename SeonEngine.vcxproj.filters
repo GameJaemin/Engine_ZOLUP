@@ -630,6 +630,9 @@
     <ClInclude Include="Editor\Source\ComponentVisualizer.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
+    <ClInclude Include="Editor\Source\EditorExtensionRegistry.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
     <ClInclude Include="Editor\Source\EditorComponentVisualizers.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
@@ -1460,6 +1463,7 @@
   <ItemGroup>
     <ClCompile Include="Game\Source\GameLaunchApplications.cpp"><Filter>Game\Source</Filter></ClCompile>
     <ClCompile Include="Game\Source\GameComponentRegistration.cpp"><Filter>Game\Source</Filter></ClCompile>
+    <ClCompile Include="Game\Source\GameEditorRegistration.cpp"><Filter>Game\Source</Filter></ClCompile>
     <ClInclude Include="Game\Source\GameLaunch.h"><Filter>Game\Source</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\BabyDollOnlineLaunch.h"><Filter>Game\Source</Filter></ClInclude>
   </ItemGroup>

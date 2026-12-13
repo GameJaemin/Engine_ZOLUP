@@ -265,6 +265,7 @@
     <ClInclude Include="Editor\Source\GizmoDrawing.h" />
     <ClInclude Include="Editor\Source\ColliderVisualizer.h" />
     <ClInclude Include="Editor\Source\ComponentVisualizer.h" />
+    <ClInclude Include="Editor\Source\EditorExtensionRegistry.h" />
     <ClInclude Include="Editor\Source\EditorComponentVisualizers.h" />
     <ClInclude Include="Editor\Source\ReflectionCaptureVisualizer.h" />
     <ClInclude Include="Editor\Source\EditorViewport.h" />
@@ -650,6 +651,7 @@
   <ItemGroup>
     <ClCompile Include="Game\Source\GameLaunchApplications.cpp" />
     <ClCompile Include="Game\Source\GameComponentRegistration.cpp" />
+    <ClCompile Include="Game\Source\GameEditorRegistration.cpp" />
     <ClInclude Include="Game\Source\GameLaunch.h" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollOnlineLaunch.h" />
   </ItemGroup>

@@ -48,7 +48,7 @@ struct ComponentVisualizer
 
 /**
  * 컴포넌트 타입별 ComponentVisualizer를 담는다. 에디터가 자기 표시를 먼저 등록하고, 게임은 그 뒤에 자기 컴포넌트를 등록한다.
- * EditorApplication이 값으로 소유하며 Get으로 어디서든 빌려 쓴다. 한 번에 하나만 존재해야 하고 메인 스레드에서 사용한다.
+ * EditorExtensionRegistry가 값으로 소유하며 Get으로 어디서든 빌려 쓴다. 한 번에 하나만 존재해야 하고 메인 스레드에서 사용한다.
  */
 class ComponentVisualizerRegistry
 {
