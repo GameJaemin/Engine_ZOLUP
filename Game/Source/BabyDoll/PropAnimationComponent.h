@@ -10,6 +10,9 @@
  * - trigger 1: 플레이어(GameRig role "player", 없으면 활성 카메라)가 radiusCm 안에 들어오면 재생.
  *   위아래로 verticalCm보다 멀면(다른 층) 들어온 것으로 보지 않는다.
  *   replay가 켜져 있으면 반경을 벗어났다 다시 들어올 때마다 처음부터 다시 재생한다.
+ * - trigger 2: 레벨 시나리오 조건(condition, 예: "broken:doll.shutter")이 참이 되면 한 번 재생한다.
+ *   조건은 게임이 매 프레임 Follow로 알려 준다. 체크포인트 복원 등으로 조건이 다시 거짓이 되면 원래 자세로 되돌린다.
+ *   hiddenUntil을 켜면 조건이 참이 되기 전까지 자식 오브젝트를 숨긴다 (연결부에 끼워지는 배터리처럼).
  */
 class PropAnimationComponent final : public Component {
 public:
@@ -19,12 +22,16 @@ public:
   bool replay = false;
   float radiusCm = 400;
   float verticalCm = 300;
+  std::string condition; // trigger 2에서 재생을 시작하는 시나리오 조건
+  bool hiddenUntil = false; // trigger 2: 조건이 참이 되기 전에는 자식을 숨김
 
   void BeginPlay() override;
   void Tick(float deltaTime) override;
 
   // 자손의 AnimationComponent에서 clip을 재생한다. 재생을 시작한 컴포넌트 수를 반환한다.
   int Fire();
+  // trigger 2: 조건이 참이 되면 재생하고, 거짓으로 돌아가면 원래 자세로 되돌린다.
+  void Follow(bool holds);
   static bool Register(TypeRegistry<Component> &registry);
 
 private:

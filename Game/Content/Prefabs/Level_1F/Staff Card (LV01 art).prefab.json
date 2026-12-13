@@ -107,8 +107,7 @@
 				}]
 		}, {
 			"id": "0fcb0518-f47e-45c1-94fa-605cb8ed32d2",
-			"name": "Art Staff card (replaceable)",
-			"children": ["7d2e9b41-5c8a-4f36-a1e7-3b9c6d0f8e55"],
+			"name": "Art LV01 card key (replaceable)",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -120,36 +119,9 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Staff card.001 %7C bottom pivot.001_Part0"
+							"path": "Game/Content/BabyDoll/B1F/CardKeys/SM_CardKey_LV01_Staff.gltf|SM_CardKey_LV01_Staff"
 						},
-						"materials": [
-							{
-								"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|BD Cream paper.004"
-							}
-						]
-					}
-				}]
-		}, {
-			"id": "7d2e9b41-5c8a-4f36-a1e7-3b9c6d0f8e55",
-			"name": "Art Staff card stripe (replaceable)",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-1.073, 0.7, 3.117],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Staff card stripe %7C bottom pivot.001_Part0"
-						},
-						"materials": [
-							{
-								"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|BD Olive wainscot.001"
-							}
-						]
+						"materials": []
 					}
 				}]
 		}, {

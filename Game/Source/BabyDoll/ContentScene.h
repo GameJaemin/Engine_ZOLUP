@@ -133,6 +133,8 @@ struct ContentDocument
 };
 
 bool IsContentKey(const ContentItem& item);
+/** 손에 들면 머리 위에 얹는 물건인가: 미끼(오리·라디오)와 B1F 배터리(battery, connector 역할). */
+bool CarriedOnHead(const ContentItem& item);
 bool IsContentDoor(const ContentItem& item);
 bool IsContentExit(const ContentItem& item);
 bool ValidateContentDocument(const ContentDocument& document, std::string& error);

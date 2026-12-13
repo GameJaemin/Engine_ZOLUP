@@ -15,6 +15,7 @@
 #include "VoxelDollComponent.h"
 #include "PoseAnimatorComponent.h"
 #include "Core/Log.h"
+#include <algorithm>
 
 void BabyDollApplication::TeleportForTest(const Vector3& position)
 {
@@ -108,6 +109,15 @@ std::string BabyDollApplication::InteractionActionLabel(const InteractionTarget&
 			return "카드키 사용";
 		}
 		if (role == "card1" || role == "card2") { return "들기"; }
+		if (role == "doorReader")
+		{
+			// 이 리더기로만 열리는 문(openedBy)이 열려 있으면 더 할 일이 없다.
+			const auto door = std::find_if(contentScene->gameplay.begin(), contentScene->gameplay.end(),
+				[&](const ContentGameplayBinding& o) { return o.door && !o.destroyed && o.item.openedBy == item.designID; });
+			if (door == contentScene->gameplay.end() || door->door->state.targetOpen || door->door->state.broken) { return hide(); }
+			if (ScenarioCondition(item.activationCondition)) { return "카드키 사용"; }
+			return deny(flag("card1") ? "전원이 필요하다" : LockedCardLabel());
+		}
 		if (role == "slot")
 		{
 			// completionFlag 가 있는 연결부는 배치된 장치다(B1F 상층 배터리 연결부). keyID 부품을 받는다.

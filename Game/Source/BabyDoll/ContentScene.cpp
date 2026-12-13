@@ -9,6 +9,11 @@
 #include <set>
 #include <algorithm>
 
+bool CarriedOnHead(const ContentItem& item)
+{
+	return item.behavior == ContentBehavior::Lure || item.role == "battery" || item.role == "connector";
+}
+
 bool IsContentKey(const ContentItem& item)
 {
 	const std::string& source = item.templateSource.empty() ? item.source : item.templateSource;

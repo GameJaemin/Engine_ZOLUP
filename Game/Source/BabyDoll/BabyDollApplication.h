@@ -136,6 +136,8 @@ public:
 	// this map; the new map's runner arrives at arrival (designID, empty: its
 	// start). Only the first request counts.
 	void RequestLevel(const std::string& level, const std::string& arrival);
+	/** RequestLevel의 arrival 자리에 넣으면 그 레벨을 이어서 하지 않고 타이틀 화면으로 연다. */
+	static constexpr const char* OpenAtTitle = "@title";
 
 private:
 	bool HandleWidgetMenu(const InputState& input, float elapsed);
@@ -414,7 +416,7 @@ private:
 		const ContentGameplayBinding* replacing = nullptr, const HideTableComponent* hidingTable = nullptr) const;
 	bool PlaceHeldItem(Vector3 position, bool activate);
 	bool SwapHeldItem(ContentGameplayBinding& target);
-	/** 손에 든 물건이 머리 위에 얹는 미끼(오리·라디오 등 Lure)인지. */
+	/** 손에 든 물건이 머리 위에 얹는 물건(미끼, B1F 배터리)인지. CarriedOnHead 참고. */
 	bool HeldItemOnHead() const;
 	void ScenarioBreak(const std::string& id);
 	void RefreshScenarioVisuals();

@@ -57,6 +57,7 @@ void CardReaderComponent::BeginPlay() {
     Live().push_back(this);
   state = 0;
   remaining = 0;
+  held = false;
   Apply();
 }
 
@@ -67,7 +68,7 @@ void CardReaderComponent::EndPlay() {
 
 void CardReaderComponent::Tick(float deltaTime) {
   Component::Tick(deltaTime);
-  if (state == 0)
+  if (state == 0 || held)
     return;
   remaining -= deltaTime;
   if (remaining <= 0) {
@@ -77,8 +78,19 @@ void CardReaderComponent::Tick(float deltaTime) {
 }
 
 void CardReaderComponent::Show(bool accepted) {
+  if (held)
+    return;
   state = accepted ? 2 : 1;
   remaining = (std::max)(0.05f, showSeconds);
+  Apply();
+}
+
+void CardReaderComponent::Hold(bool on) {
+  if (!HasBegunPlay() || on == held)
+    return;
+  held = on;
+  state = on ? 2 : 0;
+  remaining = 0;
   Apply();
 }
 
@@ -142,6 +154,7 @@ bool CardReaderComponent::Register(TypeRegistry<Component> &registry) {
          text("greenOnMaterial", &C::greenOnMaterial, "초록 LED 켜짐 재질") &&
          text("redName", &C::redName, "빨간 LED 이름 포함") &&
          text("greenName", &C::greenName, "초록 LED 이름 포함") &&
+         text("greenCondition", &C::greenCondition, "초록 유지 시나리오 조건 (예: fired:TRG02_15)") &&
          registry.AddField<C>(
              "showSeconds", [](const C &c) { return c.showSeconds; },
              [](C &c, float v) {

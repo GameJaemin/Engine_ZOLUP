@@ -33,6 +33,9 @@
       "caught": "A_Doll_Caught",
       "interactCarry": "A_Doll_Interact_Door_Carry"
     },
+    "materials": {
+      "Doll_fur - PBR": "Game/Content/Characters/Doll/Doll_Fur.material.json"
+    },
     "anchor": "hand_r",
     "height": 120,
     "yaw": 0,

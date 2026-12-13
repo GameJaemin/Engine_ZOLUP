@@ -11,6 +11,8 @@ struct BabyDollCharacter
 {
 	std::string modelPath;
 	std::unordered_map<std::string, std::string> clips;
+	// glTF 재질 이름 -> 재질 파일 경로. 그 재질을 쓰는 메시의 재질을 이 파일로 바꾼다(예: 털 재질). Characters.json의 materials다.
+	std::unordered_map<std::string, std::string> materials;
 	std::string anchorNode;
 	std::string headAnchorNode = "head";
 	// 미끼(오리·라디오)를 머리 위에 얹을 때 머리 뼈 위치에서 위로 올리는 거리(cm). 머리 꼭대기에 닿게 맞춘다.

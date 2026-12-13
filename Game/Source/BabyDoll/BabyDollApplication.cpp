@@ -171,6 +171,40 @@ namespace
 		return true;
 	}
 
+	/**
+	 * character.materials(glTF 재질 이름 -> 재질 파일)를 InstantiateModel의 메시별 재질 덮어쓰기로 만든다.
+	 * 바꿀 재질이 없으면 빈 목록이다. 모델에 없는 재질 이름이나 불러오지 못한 재질 파일은 로그를 남기고 false를 반환한다.
+	 */
+	bool CharacterMaterialOverrides(const Model& model, const BabyDollCharacter& character, const std::string& name, std::vector<std::shared_ptr<const Material>>& outOverrides)
+	{
+		outOverrides.clear();
+		if (character.materials.empty()) { return true; }
+		outOverrides.resize(model.meshes.size());
+		for (const auto& [materialName, materialPath] : character.materials)
+		{
+			const std::string sourcePath = model.GetPath() + Paths::SubAssetSeparator + materialName;
+			const auto source = std::find_if(model.materials.begin(), model.materials.end(),
+				[&](const auto& material) { return material && material->GetPath() == sourcePath; });
+			if (source == model.materials.end())
+			{
+				Log::Write(LogLevel::Error, "BabyDoll Character", name + ": model has no material named " + materialName);
+				return false;
+			}
+			const std::shared_ptr<const Material> replacement = AssetManager::Get().LoadMaterial(materialPath);
+			if (!replacement)
+			{
+				Log::Write(LogLevel::Error, "BabyDoll Character", name + ": could not load material " + materialPath);
+				return false;
+			}
+			for (std::size_t meshIndex = 0; meshIndex < model.meshes.size(); ++meshIndex)
+			{
+				const auto& meshMaterials = model.meshes[meshIndex]->materials;
+				if (std::find(meshMaterials.begin(), meshMaterials.end(), *source) != meshMaterials.end()) { outOverrides[meshIndex] = replacement; }
+			}
+		}
+		return true;
+	}
+
 	void LogCharacter(const BabyDollCharacter& character, const std::string& name)
 	{
 		Log::Write(LogLevel::Info, "BabyDoll Character", name + " model: " + character.modelPath);
@@ -230,6 +264,16 @@ bool LoadBabyDollCharacters(const std::filesystem::path& path, BabyDollCharacter
 		}
 		for (const char* required : {"idle", "walk", "run"})
 			if (!character.clips.contains(required)) { return false; }
+		if (row.HasMember("materials"))
+		{
+			const auto& materials = row["materials"];
+			if (!materials.IsObject()) { return false; }
+			for (auto material = materials.MemberBegin(); material != materials.MemberEnd(); ++material)
+			{
+				if (!material->value.IsString() || material->value.GetStringLength() == 0
+					|| !character.materials.emplace(material->name.GetString(), material->value.GetString()).second) { return false; }
+			}
+		}
 		if (row.HasMember("anchor"))
 		{
 			if (!row["anchor"].IsString()) { return false; }
@@ -288,7 +332,9 @@ bool BabyDollApplication::BuildPlayerCharacter()
 	GameObject* visual = GameRig::FindPart(playerVisual, "Authored Player model");
 	if (!visual)
 	{
-		visual = InstantiateModel(*world, model, {}, {std::string("Authored Player model"), transform});
+		std::vector<std::shared_ptr<const Material>> materialOverrides;
+		if (!CharacterMaterialOverrides(*model, playerCharacter, "Player", materialOverrides)) { return false; }
+		visual = InstantiateModel(*world, model, materialOverrides, {std::string("Authored Player model"), transform});
 		if (!visual || !visual->SetParent(playerVisual)) { return false; }
 	}
 	// The placed voxel teddy stays in the map for editing; in play the authored model replaces it.
@@ -1345,6 +1391,13 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 		observation.breakableTable = occupiedTable >= 0 && tables[occupiedTable]->IsBreakableOccupancy();
 		observation.heartBPM = heart->GetBPM();
 		observation.sound = hearing->Hear(brain->GetPosition(), monsterFloor);
+		// 1F: from the TRG01_04 cinematic (Stitch walks to the hall radio and smashes it)
+		// until TRG01_05 or toilet.arrival ends the smash loop, the radio outranks the
+		// player: footsteps, heartbeat and wrong steps do not pull him off it.
+		// Not gated on radio.broadcast: TRG01_03 sets it and may not have fired.
+		if (levelScenario && observation.sound && observation.sound->player && !levelScenario->Flag("broken:radio.target")
+			&& (levelScenario->Flag("smashloop:radio.target")
+				|| ((levelScenario->moving || levelScenario->scriptMonster) && levelScenario->moveID == "radio.target"))) { observation.sound.reset(); }
 		if(levelScenario && levelScenario->Flag("chase") && (levelScenario->cut>0 || levelScenario->moving || levelScenario->scriptMonster) && (!observation.sound || observation.sound->kind!=SoundKind::Lure)) observation.sound=SoundStimulus{player->GetPosition(),99999,SoundKind::Foot,playerFloor,true,hearing->GetSequence()+1,false,true,100,StitchState::Chase};
 		observation.inCrawl = traversal->GetLink()&&traversal->GetLink()->kind==TraversalKind::Crawl;
 		observation.onLadder = player->GetMode() == PlayerMode::Ladder;

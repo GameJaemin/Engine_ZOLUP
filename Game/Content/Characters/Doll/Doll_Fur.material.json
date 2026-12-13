@@ -1,0 +1,20 @@
+{
+  "base": "Game/Content/Characters/Doll/Doll.gltf|Doll_fur - PBR",
+  "shadingModel": "Fur",
+  "fur": {
+    "length": 1.2,
+    "shellCount": 24,
+    "densityU": 160,
+    "densityV": 160,
+    "thickness": 1.4,
+    "minLength": 0.65,
+    "rootColor": [0.78, 0.78, 0.78],
+    "tipColor": [1.0, 1.0, 1.0],
+    "rootDarkness": 0.4,
+    "colorJitter": 0.25,
+    "multiplyBaseColorTexture": true,
+    "lightingStyle": "Lit",
+    "stiffness": 70,
+    "damping": 6
+  }
+}

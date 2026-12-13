@@ -273,7 +273,8 @@ void PrototypeMapComponent::Prepare()
 	// the run: no title, and options is the designID to arrive at (empty: the
 	// map's start). Editor Play and the first map have no request.
 	const LevelOpenRequest *openRequest = GetGameObject()->GetWorld().GetOpenRequest();
-	const bool continueRun = openRequest != nullptr;
+	// "타이틀로" (BabyDollApplication::OpenAtTitle) opens the map like a fresh launch.
+	const bool continueRun = openRequest != nullptr && openRequest->options != BabyDollApplication::OpenAtTitle;
 	// In the editor the story scenario supplies the title menu; generic content
 	// maps keep their existing editor Play behavior. The game launcher always
 	// starts at its own title (standaloneGame).

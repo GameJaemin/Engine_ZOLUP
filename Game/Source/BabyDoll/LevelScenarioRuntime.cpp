@@ -2,6 +2,7 @@
 #define NOMINMAX
 #endif
 #include "BabyDollApplication.h"
+#include "PropAnimationComponent.h"
 #include "CardReaderComponent.h"
 #include "CameraCeilingComponent.h"
 #include "LureMotion.h"
@@ -65,6 +66,7 @@
 
 #include <cstdio>
 #include <algorithm>
+#include <cmath>
 #include <fstream>
 #include <iterator>
 #include <limits>
@@ -434,6 +436,31 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
       return true;
     }
     ScenarioEvent("signal", "power");
+    return true;
+  }
+  // B1F V04 LV02_09 / TRG02_15: a card reader that opens the door whose
+  // openedBy names it (the conveyor door). It needs its activationCondition
+  // (power and the LV2 card); the prompt already refuses when that fails.
+  if (role == "doorReader") {
+    ContentGameplayBinding *door = nullptr;
+    for (auto &other : contentScene->gameplay)
+      if (other.door && !other.destroyed && other.item.openedBy == i.designID)
+        door = &other;
+    if (!door)
+      return true;
+    if (!ScenarioCondition(i.activationCondition)) {
+      CardReaderComponent::Notify(i.designID, false);
+      return true;
+    }
+    CardReaderComponent::Notify(i.designID, true);
+    if (!door->door->state.broken && !door->door->state.targetOpen) {
+      s.flags["unlocked:" + door->item.designID] = true;
+      door->door->SetState(false, true, door->door->state.opening);
+      door->door->state.unlockedOnce = true;
+      objectSounds->Trigger(door->item.id, "door", "Open",
+                            door->item.transform.position);
+      ScenarioEvent("open", door->item.designID);
+    }
     return true;
   }
   // Decided 2026-12-08: the staff room keycard door opens only from its inner
@@ -882,15 +909,36 @@ void BabyDollApplication::StepBarrierWait(float dt) {
         break;
       }
     }
+  bool nearEntrance = false;
   if (pursuing && blockingID.empty())
     if (const auto *room = StitchNoEntryRoom(player->GetPosition());
         room && config.FloorAt(player->GetPosition().y) == config.FloorAt(brain->GetPosition().y) &&
-        !InStitchNoEntry(brain->GetPosition()) &&
-        PrototypeMath::Distance(brain->GetPosition(), StitchApproach(player->GetPosition())) <=
-            s.Tune("noEntryWaitRadius", 60)) {
-      blockingID = room->designID.empty() ? std::string("noentry") : room->designID;
-      giveUp = "noentry.giveup";
+        !InStitchNoEntry(brain->GetPosition())) {
+      const Vector3 at = brain->GetPosition();
+      const float toEntrance = PrototypeMath::Distance(at, StitchApproach(player->GetPosition()));
+      // A door frame or prop can keep him short of the entrance spot, where he
+      // would walk in place against it. Near the entrance, half a second without
+      // moving 20 cm counts as arrived: he stands and waits instead.
+      nearEntrance = toEntrance <= s.Tune("noEntryStallRadius", 300);
+      if (nearEntrance) {
+        Vector3 moved = at - s.noEntryStallFrom;
+        moved.y = 0;
+        if (moved.Length() > 20) {
+          s.noEntryStallFrom = at;
+          s.noEntryStall = 0;
+        } else
+          s.noEntryStall += dt;
+      }
+      if (toEntrance <= s.Tune("noEntryWaitRadius", 60) ||
+          (nearEntrance && s.noEntryStall >= s.Tune("noEntryStallSeconds", .5f))) {
+        blockingID = room->designID.empty() ? std::string("noentry") : room->designID;
+        giveUp = "noentry.giveup";
+      }
     }
+  if (!nearEntrance) {
+    s.noEntryStallFrom = brain->GetPosition();
+    s.noEntryStall = 0;
+  }
   if (blockingID.empty()) {
     s.doorWaitID.clear();
     s.doorWait = 0;
@@ -902,6 +950,13 @@ void BabyDollApplication::StepBarrierWait(float dt) {
     auto snap = brain->Capture();
     snap.action = StitchAction::Waiting;
     snap.destination = brain->GetPosition();
+    // His AI does not step while he waits, so the last speed would keep the
+    // walk clip running in place: stop him, facing the player.
+    Vector3 toPlayer = player->GetPosition() - brain->GetPosition();
+    toPlayer.y = 0;
+    snap.movement.Reset(snap.movement.GetPosition(), toPlayer.Length() > 1
+                                                         ? std::atan2(toPlayer.x, toPlayer.z) * 57.2957795f
+                                                         : snap.movement.GetYaw());
     brain->Restore(snap);
   }
   s.doorWait += dt;
@@ -1049,6 +1104,36 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       ScenarioEvent("signal", "cargo");
     }
   }
+  // attack|<id>: each swing of the scripted smash lands like the smashloop
+  // swings (first strike at smashStrikeTime thuds, the camera shakes).
+  if (s.attackTime >= 0) {
+    if (!s.scriptMonster || brain->GetAction() != StitchAction::Smashing)
+      s.attackTime = -1;
+    else {
+      const float swing = std::max(.1f, config.smashTime);
+      const float before = std::fmod(s.attackTime, swing);
+      s.attackTime += dt;
+      const float now = std::fmod(s.attackTime, swing);
+      if ((before < config.smashStrikeTime && now >= config.smashStrikeTime) ||
+          (now < before && config.smashStrikeTime <= now)) {
+        Vector3 at = brain->GetPosition();
+        if (auto *t = ScenarioBinding(s.moveID))
+          at = t->item.transform.position;
+        StitchImpactShake(at, 0.75f);
+        PlayReplicatedCue("door_knock", at);
+      }
+    }
+  }
+  // Animated props that follow the scenario (a door's break or open clip).
+  for (const auto &object : world->GetGameObjects())
+    if (auto *prop = object->GetComponent<PropAnimationComponent>();
+        prop && prop->trigger == 2 && !prop->condition.empty() && !object->IsPendingDestroy())
+      prop->Follow(ScenarioCondition(prop->condition));
+  // Card readers that stay green once their step is done (V04 card reader lights).
+  for (const auto &object : world->GetGameObjects())
+    if (auto *reader = object->GetComponent<CardReaderComponent>();
+        reader && !reader->greenCondition.empty() && !object->IsPendingDestroy())
+      reader->Hold(ScenarioCondition(reader->greenCondition));
   // Door unlock condition (Inspector field): the door stays locked until the
   // condition holds, then unlocks once for good. The flag survives checkpoints.
   for (auto &b : contentScene->gameplay)
@@ -1426,6 +1511,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         auto snap = brain->Capture();
         snap.action = StitchAction::Smashing;
         brain->Restore(snap);
+        s.attackTime = 0;
       } else if (op == "break")
         ScenarioBreak(a(1));
       else if (op == "smashloop") {
@@ -1445,6 +1531,9 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
           auto walk = brain->Capture();
           walk.action = StitchAction::Moving; // not the scripted attack's Smash
           walk.actionTime = 0;
+          // A player sound held back during the scripted Smash would start a chase
+          // on the next step; the smash loop ignores player sounds.
+          if (walk.deferredSound && walk.deferredSound->player) { walk.deferredSound.reset(); }
           brain->Restore(walk);
           s.scriptMonster = false;
         }
