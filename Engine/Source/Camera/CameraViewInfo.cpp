@@ -47,3 +47,28 @@ bool CameraViewInfo::CalculateProjectionMatrix(float aspectRatio, Matrix4x4& out
 	outProjectionMatrix = Matrix4x4::CreatePerspectiveFieldOfView(verticalFovDegrees, aspectRatio, nearClipDistance, farClipDistance);
 	return true;
 }
+
+bool CameraViewInfo::ProjectWorldToScreen(const Vector3& worldPosition, const Vector2& screenSize, Vector2& outScreenPosition) const
+{
+	// 양수 비교로 0 이하인 크기와 NaN을 거른다.
+	if (!(screenSize.x > 0.0f) || !(screenSize.y > 0.0f)) { return false; }
+
+	Matrix4x4 projectionMatrix;
+	if (!CalculateProjectionMatrix(screenSize.x / screenSize.y, projectionMatrix)) { return false; }
+
+	// 카메라 공간은 +Z가 앞이다. 카메라 위치를 지나는 면 뒤쪽 점은 화면에 대응하지 않는다.
+	const Vector3 viewPosition = CalculateViewMatrix().TransformPoint(worldPosition);
+	if (!(viewPosition.z > 0.0f)) { return false; }
+
+	// TransformPoint는 w를 계산하지 않으므로 직접 곱한다. 원근은 w = z, 직교는 w = 1이다.
+	const Matrix4x4& p = projectionMatrix;
+	const float clipX = viewPosition.x * p.m[0][0] + viewPosition.y * p.m[1][0] + viewPosition.z * p.m[2][0] + p.m[3][0];
+	const float clipY = viewPosition.x * p.m[0][1] + viewPosition.y * p.m[1][1] + viewPosition.z * p.m[2][1] + p.m[3][1];
+	const float clipW = viewPosition.x * p.m[0][3] + viewPosition.y * p.m[1][3] + viewPosition.z * p.m[2][3] + p.m[3][3];
+
+	// 원근 나눗셈 결과는 -1~1이며 위쪽이 +Y다. 왼쪽 위 기준 화면 좌표로 바꾸려고 세로를 뒤집는다.
+	const float ndcX = clipX / clipW;
+	const float ndcY = clipY / clipW;
+	outScreenPosition = Vector2{ (ndcX + 1.0f) * 0.5f * screenSize.x, (1.0f - ndcY) * 0.5f * screenSize.y };
+	return true;
+}
