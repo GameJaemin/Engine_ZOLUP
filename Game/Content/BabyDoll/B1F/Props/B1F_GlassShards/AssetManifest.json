@@ -5,7 +5,8 @@
   "asset": "B1F_GlassShards",
   "blenderVersion": "5.2.3 LTS",
   "scriptHashes": {
-    "convert_asset.py": "5ecb0c8b2f1eb61ea723d0b6377682ce41a3bf344f99d962549d6018803b2825",
+    "collapse_uv_layers.py": "c1ad2452fee1ccfb6763c499402bc5aada052d0161c7300ed89b78ab00677b49",
+    "convert_asset.py": "e88f5937f2d3760c4732b59266fa39ad519a6ad3ad72a5c0afa7f5466a7e10e2",
     "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
   },
   "profile": {
@@ -31,7 +32,7 @@
       "sha256": "1c31a2cb5df82071595348ef3b750a1463eee8adbfca8956b3912f84bb74ecd9"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_GlassShards\\conversion-z6l1wm7e",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_GlassShards\\conversion-jdacbu2p",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_GlassShards",
   "warnings": [
     "MI_GlassShards_ClearBlueAndSilver: doubleSided is not represented by the engine material"

@@ -451,6 +451,12 @@ def Convert(recipePath, root, force):
                 bpy.data.objects.remove(obj, do_unlink=True)
             target.matrix_world = targetRestMatrices[target]
         SplitPrimitives(document)
+        # 엔진 GLTFLoader는 TEXCOORD_0만 읽어, 다른 UV를 쓰는 텍스처가 하나라도 있으면 모델 전체를 열지 못한다.
+        # 원본 사본에 Scripts/collapse_uv_layers.py를 실행해 재질의 UV를 첫 UV 레이어로 모은 뒤 다시 변환한다.
+        for material in document.data.get('materials', []):
+            infos = [material.get('pbrMetallicRoughness', {}).get(key) for key in ('baseColorTexture', 'metallicRoughnessTexture')]
+            infos += [material.get(key) for key in ('normalTexture', 'occlusionTexture', 'emissiveTexture')]
+            Require(all((info or {}).get('texCoord', 0) == 0 for info in infos), f'{material.get("name")}: texture uses a UV map other than the first; run Scripts/collapse_uv_layers.py on the source copy')
         # exporter의 URI 인코딩을 제거하고 충돌 없는 ASCII 리소스 이름을 만든다.
         for index, image in enumerate(document.data.get('images', [])):
             imagePath = ResourcePath(assetDirectory, image['uri'])

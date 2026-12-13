@@ -5,6 +5,7 @@
   "asset": "B1F_LV01Boxes",
   "blenderVersion": "5.2.3 LTS",
   "scriptHashes": {
+    "collapse_uv_layers.py": "c1ad2452fee1ccfb6763c499402bc5aada052d0161c7300ed89b78ab00677b49",
     "convert_asset.py": "e252fd7edb6b410941cf68fd1d155f8609333b07b713225496fbc3791b342c5d",
     "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
   },
@@ -28,10 +29,10 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_LV01Boxes\\B1F_LV01Boxes_Source.blend",
-      "sha256": "5a9be3505c660321c767c2ab4bbca6fa18bf8a4be821b4b28665f7950b103320"
+      "sha256": "bef0ca71bcfc946bb8374d8e281565eedafbb670b84c3757930b19800ca00df0"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_LV01Boxes\\conversion-4cub9j9j",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_LV01Boxes\\conversion-ng81hfh4",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_LV01Boxes",
   "warnings": [
     "Material.001: doubleSided is not represented by the engine material",
@@ -751,7 +752,7 @@
         "kind": "static"
       }
     ],
-    "vertices": 51658,
+    "vertices": 50901,
     "triangles": 39330,
     "skins": 0,
     "jointCounts": [],
@@ -770,8 +771,8 @@
   },
   "files": {
     "AssetDefinition.json": "135b7b72639eb8c03e268f3529a52df06617bbf9bc2b3ddbd657d44a70da46bf",
-    "B1F_LV01Boxes.bin": "cce36a32f86903ec30acd1c6dd370668537b52a17184b62b30b0af33aa335a01",
-    "B1F_LV01Boxes.gltf": "59999b2af54373f6f49a3a978633c424628f05abeb1329fdde4f1675d1ba9170",
+    "B1F_LV01Boxes.bin": "9a8735090cb6c1e2b4b778089c8e44a0ec4a1499c84a3453e2b11cc54477a814",
+    "B1F_LV01Boxes.gltf": "7c615fee302905127172f5205062d3e3855a006ace1dd705f1b797ebb0d0b8ee",
     "Textures/Texture0.png": "dd71e4ec00df33fdfd55df0335908dc2e3ccd636da61e2663475a3a80a0ae395",
     "Textures/Texture1.png": "8467454321f5fb3b2349c2071fe171b25d72ee26df89f484654ebed4c0590958",
     "Textures/Texture2.png": "8a0e0e3bcc545f622813dc418148ac5fb0f44f67feebeac4d5b2668ff8ca5e4b",

@@ -5,6 +5,7 @@
   "asset": "B1F_StorageRackA",
   "blenderVersion": "5.2.3 LTS",
   "scriptHashes": {
+    "collapse_uv_layers.py": "c1ad2452fee1ccfb6763c499402bc5aada052d0161c7300ed89b78ab00677b49",
     "convert_asset.py": "e252fd7edb6b410941cf68fd1d155f8609333b07b713225496fbc3791b342c5d",
     "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
   },
@@ -28,10 +29,10 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_StorageRackA\\B1F_StorageRackA_Source.blend",
-      "sha256": "14538266f9b39fe72bea241b2212e16c1186df47375a0102c63244cac0f61036"
+      "sha256": "9df2d4e6c8adccaef5788129fc8f760a7174e8b1066396bbbbdbfc982d782a11"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_StorageRackA\\conversion-0651mqtt",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_StorageRackA\\conversion-6qvpb97p",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_StorageRackA",
   "warnings": [
     "M_B1F_Shelf_OxidizedSteel: doubleSided is not represented by the engine material",
@@ -369,7 +370,7 @@
         "kind": "static"
       }
     ],
-    "vertices": 60279,
+    "vertices": 56597,
     "triangles": 37384,
     "skins": 0,
     "jointCounts": [],
@@ -381,8 +382,8 @@
   },
   "files": {
     "AssetDefinition.json": "3968d42d249c001c8c43772ea88e875eeacf217bd78ebac75755f2b49b11a6da",
-    "B1F_StorageRackA.bin": "cb6e18ebf4bffc50403169ac2f92886bd342ecb7aa38190458a0c2535f0c9bc1",
-    "B1F_StorageRackA.gltf": "cb6ac95d7adee9d6762d1e41fd86f3d457af2a9afa831adfd62aa2561f7c64ba",
+    "B1F_StorageRackA.bin": "f5c4e2b20a0660e8891210d28407197fe9e60e8d340fad98ebe67d136304ecc4",
+    "B1F_StorageRackA.gltf": "114e4d407bb69dedd7d9ca92334bfcc0768908cdab2e218b8ec197c8fa787c24",
     "Textures/Texture0.png": "415d1f6552755f9ac35ebcda86f77a3cba35b11a8cb8fa3ad89b03109ea8352e",
     "Textures/Texture1.png": "2f40f4b6556f136149d4751169c9e0b1fbb0563df133a7ad6c95032d7da2a7e5",
     "Textures/Texture2.png": "606a54f7ef89048f4cbe72dc6038d40eda2529f77fe716908ef9f4f2c3ded531",
