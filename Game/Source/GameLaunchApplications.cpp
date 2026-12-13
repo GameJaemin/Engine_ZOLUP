@@ -1,6 +1,8 @@
 #include "GameLaunch.h"
 #include "Engine.h"
+#if SE_WITH_EDITOR
 #include "EditorApplication.h"
+#endif
 #include "GameApplication.h"
 #include "BabyDoll/GameStartApplication.h"
 #include "BabyDoll/PrototypeMapComponent.h"
@@ -31,12 +33,14 @@ int RunGameStart(Engine& engine, const BabyDollOnlineLaunch& launch)
 	try { return engine.Run(app); }
 	catch (...) { app.OnShutdown(); throw; }
 }
+#if SE_WITH_EDITOR
 int RunEditor(Engine& engine, const BabyDollOnlineLaunch& launch)
 {
 	OnlineLaunchScope online(launch);
 	EditorApplication editor(&RegisterEditorExtensions);
 	return engine.Run(editor);
 }
+#endif
 int RunThirdPerson(Engine& engine)
 {
 	GameApplication app;

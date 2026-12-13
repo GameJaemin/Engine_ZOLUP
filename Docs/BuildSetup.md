@@ -15,7 +15,7 @@ Visual Studio Installer에서 워크로드와 해당 구성 요소를 설치합�
 ## 빌드 방법
 
 1. Visual Studio에서 저장소 루트의 `SeonEngine.slnx`를 엽니다.
-2. 구성을 `Debug` 또는 `Release`, 플랫폼을 `x64`로 선택합니다.
+2. 구성을 `Debug` 또는 `Release`, 플랫폼을 `x64`로 선택합니다. 에디터 없는 게임 배포 빌드는 `ReleaseGame`을 선택합니다(아래 "게임 배포 구성").
 3. **빌드 -> 솔루션 빌드**를 실행합니다.
 
 ## Visual Studio에서 실행
@@ -26,9 +26,18 @@ Debug 및 Release x64에서 로컬 Windows 디버거로 F5를 누르면 기본 �
 
 ## 소스와 헤더 경로
 
-프로세스 진입점은 `Game/Source/GameMain.cpp`에 둡니다. 인자 없이 실행하거나 `--editor` 또는 `--asset-editor`를 지정하면 최신 에디터가 열립니다. Content Browser에서 `Game/Content/Maps/Map_Prototype.level.json`을 열고 툴바의 Play로 v4 프로토타입을 실행합니다. 구형 `--contents` 장면과 전용 편집기·변환 명령은 제거했습니다. [맵 편집과 실행](MapPrototype.md)을 참고합니다. 하나의 실행 프로젝트에서 `Engine/Source`, `Game/Source` 및 `Editor/Source`의 소스를 함께 빌드합니다.
+프로세스 진입점은 `Game/Source/GameMain.cpp`에 둡니다. 인자 없이 실행하면 게임이 타이틀에서 전체 화면으로 시작하며 `--windowed`로 창 모드로 시작합니다. `--editor` 또는 `--asset-editor`를 지정하면 최신 에디터가 열립니다. `ReleaseGame`에서는 이 두 인자를 무시하고 게임을 시작합니다. Content Browser에서 `Game/Content/Maps/Map_Prototype.level.json`을 열고 툴바의 Play로 v4 프로토타입을 실행합니다. 구형 `--contents` 장면과 전용 편집기·변환 명령은 제거했습니다. [맵 편집과 실행](MapPrototype.md)을 참고합니다. 하나의 실행 프로젝트에서 `Engine/Source`, `Game/Source` 및 `Editor/Source`의 소스를 함께 빌드합니다.
 
-Debug, Release의 추가 포함 디렉터리에 `$(ProjectDir)Engine\Source`와 `$(ProjectDir)Editor\Source`를 지정합니다. 엔진 공용 수학 코드는 `Engine/Source/Core/Math`에 두고, 다른 폴더에서 사용할 때는 `#include "Core/Math/Vector3.h"`처럼 소스 루트 기준 경로로 포함합니다.
+Debug, Release의 추가 포함 디렉터리에 `$(ProjectDir)Engine\Source`와 `$(ProjectDir)Editor\Source`를 지정합니다. `ReleaseGame`에는 `Editor\Source`가 없습니다. 엔진 공용 수학 코드는 `Engine/Source/Core/Math`에 두고, 다른 폴더에서 사용할 때는 `#include "Core/Math/Vector3.h"`처럼 소스 루트 기준 경로로 포함합니다.
+
+## 게임 배포 구성
+
+`ReleaseGame`은 Release와 같은 최적화 설정으로 에디터를 빼고 빌드하는 게임 배포 구성입니다. 배포 패키지(`Tools/AssetPipeline/PackageBabyDoll.ps1`, `UpdateBabyDoll.ps1`)는 이 구성의 출력을 씁니다.
+
+- 전처리 정의 `SE_WITH_EDITOR`는 Debug, Release에서 `1`, `ReleaseGame`에서 `0`입니다. 에디터 실행 경로(`GameMain.cpp`, `GameLaunch.h`, `GameLaunchApplications.cpp`)는 `#if SE_WITH_EDITOR`로 감쌉니다. `GameLaunch.h`는 정의가 없으면 컴파일 오류를 냅니다.
+- `ReleaseGame`은 `Editor/Source`의 모든 cpp와 게임의 에디터 전용 소스(`Game/Source/GameEditorRegistration.cpp`, `Game/Source/BabyDoll/InteractionVolumeVisualizer.cpp`)를 빌드하지 않습니다. 목록은 `SeonEngine.vcxproj` 맨 끝의 `ExcludedFromBuild` 항목입니다.
+- 게임 쪽에 에디터 헤더를 쓰는 소스를 새로 만들면 위 제외 목록에 추가합니다. 빠뜨리면 `ReleaseGame` 빌드에서 에디터 헤더를 찾지 못해 컴파일 오류가 납니다. Debug, Release에서는 드러나지 않으므로 에디터 관련 게임 코드를 바꾼 뒤에는 `ReleaseGame`도 빌드합니다.
+- vcpkg는 구성 이름이 `Release`로 시작하는지로 Release 라이브러리를 고릅니다. 새 배포 구성을 만들 때도 이름을 `Release`로 시작하게 합니다.
 
 ## 외부 라이브러리
 

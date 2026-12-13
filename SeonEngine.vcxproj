@@ -9,6 +9,10 @@
       <Configuration>Release</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseGame|x64">
+      <Configuration>ReleaseGame</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Engine\Source\Camera\CameraViewInfo.cpp" />
@@ -481,6 +485,13 @@
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseGame|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>$(SEPlatformToolset)</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
   <!-- VS 2022의 설치 기본 MSVC를 사용해 최신 vcpkg 라이브러리와 STL 버전을 맞춘다. -->
   <Import Project="$(VsInstallRoot)\VC\Auxiliary\Build\Microsoft.VCToolsVersion.default.props" Condition="'$(VisualStudioVersion)' == '17.0' and '$(VCToolsVersion)' == '' and Exists('$(VsInstallRoot)\VC\Auxiliary\Build\Microsoft.VCToolsVersion.default.props')" />
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
@@ -494,7 +505,15 @@
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='ReleaseGame|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <!-- 에디터 포함 여부. ReleaseGame은 에디터 없는 게임 배포 구성이다. -->
+  <PropertyGroup>
+    <SEWithEditor>1</SEWithEditor>
+    <SEWithEditor Condition="'$(Configuration)'=='ReleaseGame'">0</SEWithEditor>
+  </PropertyGroup>
   <PropertyGroup>
     <LocalDebuggerCommandArguments>--editor</LocalDebuggerCommandArguments>
   </PropertyGroup>
@@ -535,10 +554,30 @@
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
   </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseGame|x64'">
+    <ClCompile>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)Engine\Source;$(ProjectDir)Engine\ThirdParty\RapidJSON\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+    <Manifest>
+      <EnableSegmentHeap>true</EnableSegmentHeap>
+    </Manifest>
+  </ItemDefinitionGroup>
   <ItemDefinitionGroup>
     <ClCompile>
       <!-- ImGui 렌더러 모듈 ON (imgui 패키지는 Engine/ThirdParty/vcpkg.json 매니페스트, include/lib는 vcpkg 자동 연결) -->
-      <PreprocessorDefinitions>RENDER_IMGUI_MODE=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>RENDER_IMGUI_MODE=1;SE_WITH_EDITOR=$(SEWithEditor);%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>$(ProjectDir)Engine\Renderer\Data\public;$(ProjectDir)Engine\Renderer\Render\public;$(ProjectDir)Engine\Renderer\Core\private\D3D12;$(ProjectDir)Engine\Renderer\Core\private\Thread;$(ProjectDir)Engine\Renderer\Render\private\D3D12;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <MultiProcessorCompilation Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</MultiProcessorCompilation>
     </ClCompile>
@@ -768,5 +807,11 @@
     <ClInclude Include="Game\Source\BabyDoll\TableExitRecovery.h" />
     <ClCompile Include="Game\Source\BabyDoll\TableExitRecovery.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\TableExit.cpp" />
+  </ItemGroup>
+  <!-- 에디터 없는 구성에서는 에디터 소스와 게임의 에디터 전용 소스를 빌드하지 않는다. Update는 앞에서 등록된 항목에만 적용되므로 파일 맨 끝에 둔다. -->
+  <ItemGroup>
+    <ClCompile Update="Editor\Source\**\*.cpp;Game\Source\GameEditorRegistration.cpp;Game\Source\BabyDoll\InteractionVolumeVisualizer.cpp">
+      <ExcludedFromBuild Condition="'$(SEWithEditor)' != '1'">true</ExcludedFromBuild>
+    </ClCompile>
   </ItemGroup>
 </Project>

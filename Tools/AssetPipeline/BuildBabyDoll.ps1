@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Debug', 'Release')][string]$Configuration = 'Debug',
+    [ValidateSet('Debug', 'Release', 'ReleaseGame')][string]$Configuration = 'Debug',
     [switch]$NoDebugSymbols,
     [string]$RuntimeDirectory
 )
