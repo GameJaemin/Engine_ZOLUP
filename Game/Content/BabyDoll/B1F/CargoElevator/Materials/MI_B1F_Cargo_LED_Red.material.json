@@ -1,0 +1,10 @@
+{
+  "baseColor": [
+    0.47999998927116394,
+    0.014000000432133675,
+    0.00800000037997961
+  ],
+  "roughness": 0.28999999165534973,
+  "metallic": 0,
+  "emissiveTexture": "Game/Content/BabyDoll/B1F/CargoElevator/Textures/T_B1F_Cargo_LED_Red_Emissive.png"
+}

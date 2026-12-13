@@ -1,0 +1,1891 @@
+{
+	"activeCamera": null,
+	"objects": [{
+			"id": "da96d34e-2c92-5313-8d32-f3c9eae9fe74",
+			"name": "B1F | Lighting",
+			"folder": "Lighting",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 2000.0, 0.0],
+						"rotationQuaternion": [0.4460149, -0.22957529, 0.11950933, 0.85678667],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SkyLightComponent",
+					"fields": {
+						"enabled": true,
+						"sourceType": 1,
+						"cubemap": null,
+						"color": [1.0, 1.0, 1.0],
+						"intensity": 0.3
+					}
+				}, {
+					"type": "DirectionalLightComponent",
+					"fields": {
+						"color": [1.0, 1.0, 1.0],
+						"intensity": 0.65,
+						"enabled": true
+					}
+				}]
+		}, {
+			"id": "2e9af09e-2a18-57a9-9393-e0d7a5643ebb",
+			"name": "Floor_L_메인 홀_7",
+			"folder": "B1F_Floor_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [755.0, -10.0, -1800.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M000_Floor_L___7"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [2215.0002, 10.0, 2709.9998]
+					}
+				}]
+		}, {
+			"id": "e6622620-ae41-579c-8542-9a34cd8bb5aa",
+			"name": "Floor_U_직원용 화물엘베",
+			"folder": "B1F_Floor_Upper",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1950.0, 690.0, 1660.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M001_Floor_U__"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [760.0, 10.0, 750.0]
+					}
+				}]
+		}, {
+			"id": "d83028fa-b3ff-503f-8395-570ea37520f6",
+			"name": "Floor_U_복도_0",
+			"folder": "B1F_Floor_Upper",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [635.0, 690.0, 572.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M002_Floor_U__0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [2075.0, 10.0, 337.5]
+					}
+				}]
+		}, {
+			"id": "9116d41d-e45d-5b47-a763-497fe7864321",
+			"name": "Floor_U_계단",
+			"folder": "B1F_Floor_Upper",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [175.2117, 690.0, 1360.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M003_Floor_U_"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [261.0, 10.0, 450.0]
+					}
+				}]
+		}, {
+			"id": "5a9f9375-c37b-5011-abfd-a4ae0a586536",
+			"name": "Wall_qqmvop_0_2",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2624.45, 320.0, -2235.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M004_Wall_qqmvop_0_2"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [65.5499, 320.0, 10.0]
+					}
+				}]
+		}, {
+			"id": "1ac56eea-9b2e-57f2-99d8-5d2906208d96",
+			"name": "Wall_qqmvop_1_0",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2408.9001, 480.0, -2235.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.1, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M005_Wall_qqmvop_1_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [150.0, 160.0, 10.0]
+					}
+				}]
+		}, {
+			"id": "b130883d-bd42-56a5-a0b0-8294fab53679",
+			"name": "Wall_qqmvop_4_1_1",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1335.0, 320.0001, -2235.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M006_Wall_qqmvop_4_1_1"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [755.0, 320.0001, 10.0]
+					}
+				}]
+		}, {
+			"id": "fd0511db-c382-5e86-9272-eae540548248",
+			"name": "Wall_omcg1r_0_0",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2100.0, 320.0, -3717.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M007_Wall_omcg1r_0_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 320.0, 182.5001]
+					}
+				}]
+		}, {
+			"id": "ef2063a3-33d1-5fdb-b744-ffcecc588041",
+			"name": "Wall_omcg1r_1_0",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2100.0, 420.0, -3465.0002],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M008_Wall_omcg1r_1_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 220.0, 69.9999]
+					}
+				}]
+		}, {
+			"id": "98927837-35fc-531d-acf9-909a91aafee6",
+			"name": "Wall_omcg1r_2_0",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2100.0, 320.0, -2820.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M009_Wall_omcg1r_2_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 320.0, 575.0]
+					}
+				}]
+		}, {
+			"id": "46a2c019-08e8-52e4-8cbc-4128eaa214d9",
+			"name": "Wall_9s1u6f_0_0",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [625.0, 320.0, -3900.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M010_Wall_9s1u6f_0_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [2065.0, 320.0, 9.9998]
+					}
+				}]
+		}, {
+			"id": "eb3bd568-2536-5398-86e0-4a34dac596a9",
+			"name": "Wall_480ka3_0_0_0",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1450.0, 550.0, -1499.9999],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M011_Wall_480ka3_0_0_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 550.0, 2409.9998]
+					}
+				}]
+		}, {
+			"id": "aa45ca12-7b70-5dfd-abe7-99d0fc1337ae",
+			"name": "Wall_0j57f3_0_0",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2830.0, 550.0, -4024.669],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M012_Wall_0j57f3_0_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [120.0, 550.0, 9.9998]
+					}
+				}]
+		}, {
+			"id": "53a0bee1-8953-5d00-88f5-b1aa28abd471",
+			"name": "Wall_oxi7l2_0_0_0",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2700.0, 550.0, -4137.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M013_Wall_oxi7l2_0_0_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 550.0, 372.4998]
+					}
+				}]
+		}, {
+			"id": "833549fc-ea98-5e94-ae01-6f8ad37b6f69",
+			"name": "Wall_wfyzhn_0_0",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2447.4998, 335.0, -450.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M014_Wall_wfyzhn_0_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [241.9, 335.0, 10.0]
+					}
+				}]
+		}, {
+			"id": "32cbb151-2ec8-52c8-b566-c5ad277aa4a3",
+			"name": "Wall_wfyzhn_1_0",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2065.3, 472.5, -450.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M015_Wall_wfyzhn_1_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [140.3, 197.5, 10.0]
+					}
+				}]
+		}, {
+			"id": "0db1e5ed-075f-5f3f-b813-c9248e6c8c26",
+			"name": "Wall_wfyzhn_2_0_0",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1857.5001, 335.0, -450.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M016_Wall_wfyzhn_2_0_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [67.5, 335.0, 10.0]
+					}
+				}]
+		}, {
+			"id": "5a0e72c5-4dd7-5d19-9522-a787c9811f80",
+			"name": "Wall_ghxlru_0_0_0",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1800.0, 335.0, -284.05],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M017_Wall_ghxlru_0_0_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 335.0, 155.95]
+					}
+				}]
+		}, {
+			"id": "098c4a7f-3c54-51a0-8291-143db77b467c",
+			"name": "Wall_ghxlru_1_0_0",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1800.0, 432.5, -51.55],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M018_Wall_ghxlru_1_0_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 237.5, 76.55]
+					}
+				}]
+		}, {
+			"id": "30d93637-cfe1-5876-a0ac-5117a6e8dc35",
+			"name": "Wall_ghxlru_2_0_0",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1800.0, 335.0, 120.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M019_Wall_ghxlru_2_0_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 335.0, 95.0]
+					}
+				}]
+		}, {
+			"id": "16022ec8-e122-5c58-845c-0ccbc19d8451",
+			"name": "Wall_northL_0_0",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [625.0, 350.0, 225.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M020_Wall_northL_0_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [2065.0, 350.0, 10.0]
+					}
+				}]
+		}, {
+			"id": "00b4bcab-1e24-5779-aa66-92416a62ce5d",
+			"name": "Wall_shaftW_0_0",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2960.0, 550.0, -1800.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M021_Wall_shaftW_0_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 550.0, 2709.9998]
+					}
+				}]
+		}, {
+			"id": "b9f7b24e-fc44-585f-a885-eb2af594267e",
+			"name": "Wall_86vn_L_1_0",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2700.0, 710.0, -3488.1],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M022_Wall_86vn_L_1_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 390.0, 276.9001]
+					}
+				}]
+		}, {
+			"id": "5e24461f-c72e-5aa6-9f2b-71d2c1e35f2c",
+			"name": "Wall_86vn_L_2_0_0",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2700.0, 550.0, -2224.4],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M023_Wall_86vn_L_2_0_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 550.0, 0.6]
+					}
+				}]
+		}, {
+			"id": "70fb8131-3241-5234-b079-958081bd22e4",
+			"name": "Wall_86vn_L_2_0_1",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2700.0, 550.0, -2718.1],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M024_Wall_86vn_L_2_0_1"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 550.0, 493.1]
+					}
+				}]
+		}, {
+			"id": "cfda49dd-cee2-53d3-bcd9-ff8548a12e64",
+			"name": "Wall_86vn_N_0_0_1",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2700.0, 550.0, -112.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M025_Wall_86vn_N_0_0_1"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 550.0, 347.5]
+					}
+				}]
+		}, {
+			"id": "c4321593-5f5d-52ee-b049-087ded050cc6",
+			"name": "Wall_qqmvop_4_4",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2686.25, 547.0, -1341.9001],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M026_Wall_qqmvop_4_4"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [36.35, 553.0, 881.9]
+					}
+				}]
+		}, {
+			"id": "1c747599-5210-5369-b666-9c0fb4eff14e",
+			"name": "Wall_ControlRoom_East",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [590.0, 320.0, -3314.73],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M027_Wall_ControlRoom_East"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 320.0, 575.27]
+					}
+				}]
+		}, {
+			"id": "5a674297-b365-5615-9a50-c6abeb5a3a0b",
+			"name": "Wall_qqmvop_0_2.001",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2174.45, 320.0001, -2235.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M028_Wall_qqmvop_0_2_001"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [84.4501, 320.0, 10.0]
+					}
+				}]
+		}, {
+			"id": "aad76da3-6073-5326-a510-156f3baa972d",
+			"name": "Wall_qqmvop_4_1_1.001",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [625.0, 870.0, -2235.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M029_Wall_qqmvop_4_1_1_001"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [2065.0, 230.0, 10.0]
+					}
+				}]
+		}, {
+			"id": "096c99a6-3e13-59ad-967f-f7f3b07c738b",
+			"name": "Wall_ControlRoom_East.001",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [590.0, 320.0, -2312.3647],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M030_Wall_ControlRoom_East_001"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 320.0, 67.3647]
+					}
+				}]
+		}, {
+			"id": "3b50ccb7-1131-54be-8254-065541587c94",
+			"name": "Wall_ControlRoom_East.002",
+			"folder": "B1F_Wall_Lower",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [590.0, 480.0, -2559.5947],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M031_Wall_ControlRoom_East_002"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 160.0, 179.8654]
+					}
+				}]
+		}, {
+			"id": "2213ca66-0f1d-5958-85ba-53c935903eb9",
+			"name": "Wall_ps6tie_0_0",
+			"folder": "B1F_Wall_Upper",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2614.2659, 900.0, 900.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M032_Wall_ps6tie_0_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [365.0, 200.0, 10.0]
+					}
+				}]
+		}, {
+			"id": "95e89f9d-e1a2-5c8d-b5ba-d5dfb915e377",
+			"name": "Wall_ps6tie_1_0",
+			"folder": "B1F_Wall_Upper",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1040.3545, 900.0, 900.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M033_Wall_ps6tie_1_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [621.8941, 200.0, 10.0]
+					}
+				}]
+		}, {
+			"id": "d4f785cc-d29e-5572-8911-4a95757989fb",
+			"name": "Wall_duzj3w_0_0",
+			"folder": "B1F_Wall_Upper",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2700.0, 900.0, 1660.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M034_Wall_duzj3w_0_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 200.0, 750.0]
+					}
+				}]
+		}, {
+			"id": "88c2d3c2-c4d2-52a5-8370-21e52b8b0924",
+			"name": "Wall_tzsq9e_0_0",
+			"folder": "B1F_Wall_Upper",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1950.0, 900.0, 2400.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M035_Wall_tzsq9e_0_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [740.0, 200.0, 10.0]
+					}
+				}]
+		}, {
+			"id": "46cd07f3-3207-51b3-a35b-eaefbea751bf",
+			"name": "Wall_2krv9k_0_0",
+			"folder": "B1F_Wall_Upper",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1200.0, 900.0, 1660.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M036_Wall_2krv9k_0_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 200.0, 750.0]
+					}
+				}]
+		}, {
+			"id": "24e271ee-65f8-545b-840c-4eea992c0258",
+			"name": "Wall_5la92k_0_0",
+			"folder": "B1F_Wall_Upper",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [408.4602, 900.0, 1350.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M037_Wall_5la92k_0_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 200.0, 460.0]
+					}
+				}]
+		}, {
+			"id": "c3a08ba1-330a-51cf-b67f-c060b75b7901",
+			"name": "Wall_qsatpu_0_0",
+			"folder": "B1F_Wall_Upper",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [175.2117, 900.0, 1800.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M038_Wall_qsatpu_0_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [241.0, 200.0, 10.0]
+					}
+				}]
+		}, {
+			"id": "c2b27d9b-0886-506e-aa38-3919ed0140aa",
+			"name": "Wall_upcdmc_0_0",
+			"folder": "B1F_Wall_Upper",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-75.7883, 900.0, 1350.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M039_Wall_upcdmc_0_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 200.0, 460.0]
+					}
+				}]
+		}, {
+			"id": "c7552e81-6dc8-5493-a866-e537c7c6d23d",
+			"name": "Wall_f8e5so_0_0",
+			"folder": "B1F_Wall_Upper",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2177.5, 900.0, 225.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M040_Wall_f8e5so_0_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [512.5, 200.0, 10.0]
+					}
+				}]
+		}, {
+			"id": "8a94eeeb-2546-575e-b792-83437e7a3d17",
+			"name": "Wall_ps6tie_2_0_1",
+			"folder": "B1F_Wall_Upper",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-762.8941, 900.0, 900.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M041_Wall_ps6tie_2_0_1"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [677.1059, 200.0, 10.0]
+					}
+				}]
+		}, {
+			"id": "7d9cb6e1-876a-5e7d-a14d-9b773bd28ad3",
+			"name": "UP_LowerVeil",
+			"folder": "B1F_Wall_Upper",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [112.5, 900.0, 225.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M042_UP_LowerVeil"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [1552.5, 200.0, 10.0]
+					}
+				}]
+		}, {
+			"id": "f065961e-10bc-5f5c-a62f-ebea3560d822",
+			"name": "Wall_CorridorWest_S",
+			"folder": "B1F_Wall_Upper",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2700.0, 900.0, 827.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M043_Wall_CorridorWest_S"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 200.0, 62.5]
+					}
+				}]
+		}, {
+			"id": "e57dc3ab-110a-545c-812d-4cc831b6ad49",
+			"name": "Wall_CorridorWest_N",
+			"folder": "B1F_Wall_Upper",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2700.0, 900.0, 335.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M044_Wall_CorridorWest_N"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 200.0, 100.0]
+					}
+				}]
+		}, {
+			"id": "bd7e1334-26f8-5514-8ba7-d68d23d1d87f",
+			"name": "Wall_CorridorWest_Top",
+			"folder": "B1F_Wall_Upper",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2700.0, 1067.5, 600.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M045_Wall_CorridorWest_Top"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 32.5, 165.0]
+					}
+				}]
+		}, {
+			"id": "8bde9a8c-adb4-5b8c-9a87-a2e7011471ea",
+			"name": "Ceil_U_직원용 화물엘베_2",
+			"folder": "B1F_Ceiling",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1950.0, 1072.22, 1660.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M046_Ceil_U___2"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [760.0, 10.0, 750.0]
+					}
+				}]
+		}, {
+			"id": "44caf5d8-fbf0-5d12-8f28-e0e95c1cf1a6",
+			"name": "Ceil_U_계단",
+			"folder": "B1F_Ceiling",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [175.2117, 1072.22, 1360.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M047_Ceil_U_"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [261.0, 10.0, 450.0]
+					}
+				}]
+		}, {
+			"id": "afc8a306-e8d5-50fc-8238-34bfbaf39e73",
+			"name": "Ceil_L_경비실(시큐리티실)_0",
+			"folder": "B1F_Ceiling",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2250.0, 660.0, -112.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M048_Ceil_L____0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [440.0, 10.0, 327.5]
+					}
+				}]
+		}, {
+			"id": "0dcd6ad6-3402-5bf8-a746-2566ff795642",
+			"name": "Ceil_Hall_10",
+			"folder": "B1F_Ceiling",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [614.9999, 1072.22, -667.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M049_Ceil_Hall_10"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [2075.0, 10.0, 1577.5001]
+					}
+				}]
+		}, {
+			"id": "1dab341d-751a-5cb1-b585-b4c3d916b69b",
+			"name": "Ceil_Shaft_0",
+			"folder": "B1F_Ceiling",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [3000.0, 1072.22, -1800.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M050_Ceil_Shaft_0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [309.9999, 10.0, 2709.9998]
+					}
+				}]
+		}, {
+			"id": "a3206aad-a68e-53c2-b402-52d43729528e",
+			"name": "Ceil_Hall_10.001",
+			"folder": "B1F_Ceiling",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [625.0, 650.0, -3067.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M051_Ceil_Hall_10_001"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [2065.0, 10.0, 842.4999]
+					}
+				}]
+		}, {
+			"id": "8698757a-de35-5104-bdab-4ffe44cd52ef",
+			"name": "Frame_Conveyor_JambS",
+			"folder": "B1F_DoorFrames",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2700.0, 860.0, 757.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M052_Frame_Conveyor_JambS"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [20.0001, 160.0, 7.5]
+					}
+				}]
+		}, {
+			"id": "a514927a-11c9-58e9-97de-66fc39afca80",
+			"name": "Frame_Conveyor_JambN",
+			"folder": "B1F_DoorFrames",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2700.0, 860.0, 442.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M053_Frame_Conveyor_JambN"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [20.0001, 160.0, 7.5]
+					}
+				}]
+		}, {
+			"id": "064b184a-4484-57a5-9d27-9790325bf397",
+			"name": "Frame_Conveyor_Head",
+			"folder": "B1F_DoorFrames",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2700.0, 1027.5, 600.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M054_Frame_Conveyor_Head"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [20.0001, 7.5, 165.0]
+					}
+				}]
+		}, {
+			"id": "96b6ce96-b547-5ec5-aa00-b14af8592d85",
+			"name": "Hiding Table (Break)",
+			"folder": "Assets/ControlRoom",
+			"children": ["0209efff-6886-58ca-bc6c-244f1522c383"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1400.0, 0.0, -3000.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 1,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 250.0,
+						"verticalCm": 300.0
+					}
+				}]
+		}, {
+			"id": "0209efff-6886-58ca-bc6c-244f1522c383",
+			"name": "Hiding Table (Break) | Model",
+			"prefab": "Game/Content/BabyDoll/B1F/HidingTable/SM_B1F_HidingTable_Voronoi_Break.gltf",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "3fbebab9-16d7-59b2-8bf1-cbbae45289a3",
+			"name": "CardKey LV01 Staff",
+			"folder": "Assets/ControlRoom",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1420.0, 121.2, -2990.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/CardKeys/SM_CardKey_LV01_Staff.gltf|SM_CardKey_LV01_Staff"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "ab4b7145-702b-50f7-a2b0-276ff2e770ce",
+			"name": "CardKey LV02 Service",
+			"folder": "Assets/ControlRoom",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1400.0, 121.2, -2990.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/CardKeys/SM_CardKey_LV02_Service.gltf|SM_CardKey_LV02_Service"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "1fcf9956-1321-5571-801e-259fd1318e68",
+			"name": "CardKey LV03 Control",
+			"folder": "Assets/ControlRoom",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1380.0, 121.2, -2990.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/CardKeys/SM_CardKey_LV03_Control.gltf|SM_CardKey_LV03_Control"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "fce45312-af64-4763-9d25-a5750105f91d",
+			"name": "Object UV Set (ControlPanel, Connector, Battery)",
+			"folder": "Assets/ControlRoom",
+			"prefab": "Game/Content/BabyDoll/B1F/Props/ObjectUVSet/ObjectUVSet.gltf",
+			"transform": {
+				"position": [1398.732, 0.0, -3780.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "9af90f2d-fbca-77a7-0826-1e40e9fa16c7",
+					"targetName": "ControlPanel",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [39.90271, 0.0, -49.16992]
+				}, {
+					"target": "9af90f2d-fbca-77a7-0826-1e40e9fa16c7",
+					"targetName": "ControlPanel",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [2.8138077, 2.8138077, 2.8138077]
+				}],
+			"removedObjects": [{
+					"target": "7119de73-3e7e-1577-8d1d-63f74dbd4fd0",
+					"targetName": "Connetor"
+				}, {
+					"target": "c993a2e2-4226-112c-0686-83d58498b1f3",
+					"targetName": "Battery_Part0"
+				}, {
+					"target": "82b78760-eb1e-84bd-0d7b-3e94e0a2bf60",
+					"targetName": "Battery_Part1"
+				}]
+		}, {
+			"id": "176adc44-c6a4-4cce-ab10-a7213f95065c",
+			"name": "Battery Connector (Anim)",
+			"folder": "Assets/ControlRoom",
+			"children": ["3b7c6d8d-ad4e-4496-91aa-07582c27a538"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-470.5826, 767.545, 863.3131],
+						"rotationQuaternion": [0.0, 1.0, -0.0, -4.371139e-8],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 1,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0
+					}
+				}]
+		}, {
+			"id": "3b7c6d8d-ad4e-4496-91aa-07582c27a538",
+			"name": "Battery Connector (Anim) | Model",
+			"prefab": "Game/Content/BabyDoll/B1F/Props/BatteryConnector/BatteryConnector.gltf",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "ae00a0c5-f412-4073-9f49-038ddac0ebea",
+			"name": "Generator",
+			"folder": "Assets/ControlRoom",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1250.1361, 698.7918, 544.1738],
+						"rotationQuaternion": [0.0, 0.70710677, 0.0, 0.70710677],
+						"scale": [2.5132, 2.5132, 2.5132]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Props/Generator/Generator.gltf|tripo_mesh_ec418e56_Part0"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "BlockAll",
+						"customCollision": [],
+						"localCenter": [3.0, 41.0, 0.0],
+						"localHalfExtents": [75.0, 41.0, 52.0]
+					}
+				}]
+		}, {
+			"id": "7d8785b2-0781-4b84-a728-d555c9e52c8b",
+			"name": "Reception radio",
+			"folder": "Gameplay",
+			"prefab": "Game/Content/Prefabs/Level_1F/Radio.prefab.json",
+			"transform": {
+				"position": [1276.315, -26.629913, -3283.2537],
+				"rotation": [0.0, 0.608761, 0.0, 0.793353],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "094fcdf8-817b-4885-8295-9142ae3c1eb7",
+					"targetName": "Reception radio",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "45d5f074-d574-b662-f92f-7cb018e1bb05"
+				}]
+		}, {
+			"id": "fe7600ce-968e-473b-b99a-4b99e38be023",
+			"name": "Reception radio",
+			"folder": "Gameplay",
+			"prefab": "Game/Content/Prefabs/Level_1F/Radio.prefab.json",
+			"transform": {
+				"position": [1276.315, -26.629913, -1469.8688],
+				"rotation": [0.0, 0.608761, 0.0, 0.793353],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "094fcdf8-817b-4885-8295-9142ae3c1eb7",
+					"targetName": "Reception radio",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "45d5f074-d574-b662-f92f-7cb018e1bb05"
+				}]
+		}, {
+			"id": "e330f18c-e73f-4c8c-9ddb-e7dee36d2eaf",
+			"name": "Reception radio",
+			"folder": "Gameplay",
+			"prefab": "Game/Content/Prefabs/Level_1F/Radio.prefab.json",
+			"transform": {
+				"position": [2464.6636, -26.629913, -3163.05],
+				"rotation": [0.0, 0.608761, 0.0, 0.793353],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "094fcdf8-817b-4885-8295-9142ae3c1eb7",
+					"targetName": "Reception radio",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "45d5f074-d574-b662-f92f-7cb018e1bb05"
+				}]
+		}, {
+			"id": "f9f26231-fe6a-4a01-bc99-c44e7afa9a14",
+			"name": "직원 휴게실 안쪽 카드 리더기 (LED)",
+			"folder": "Gameplay",
+			"prefab": "Game/Content/Prefabs/Level_1F/Card Reader Large (LED).prefab.json",
+			"transform": {
+				"position": [2691.5947, 774.39514, 391.75674],
+				"rotation": [0.0, -0.70710856, 0.0, 0.7071051],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "34704127-c6e4-4b5c-9f4a-c12292612b51",
+					"targetName": "직원 휴게실 안쪽 카드 리더기 (LED)",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "bc8be76c-3836-ceae-0512-18d6198b2cc7"
+				}]
+		}, {
+			"id": "8d29dc19-51ff-473c-821e-51d88e71ec19",
+			"name": "직원 휴게실 안쪽 카드 리더기 (LED)",
+			"folder": "Gameplay",
+			"prefab": "Game/Content/Prefabs/Level_1F/Card Reader Large (LED).prefab.json",
+			"transform": {
+				"position": [2291.741, 774.39514, 890.8074],
+				"rotation": [0.0, 1.0, -0.0, -4.371139e-8],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "34704127-c6e4-4b5c-9f4a-c12292612b51",
+					"targetName": "직원 휴게실 안쪽 카드 리더기 (LED)",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "bc8be76c-3836-ceae-0512-18d6198b2cc7"
+				}]
+		}, {
+			"id": "48bad52d-fdfb-4aa6-9805-70c88b1bb662",
+			"name": "직원 휴게실 안쪽 카드 리더기 (LED)",
+			"folder": "Gameplay",
+			"prefab": "Game/Content/Prefabs/Level_1F/Card Reader Large (LED).prefab.json",
+			"transform": {
+				"position": [1328.3499, 46.022583, -3839.8328],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "34704127-c6e4-4b5c-9f4a-c12292612b51",
+					"targetName": "직원 휴게실 안쪽 카드 리더기 (LED)",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "bc8be76c-3836-ceae-0512-18d6198b2cc7"
+				}]
+		}, {
+			"id": "294f0180-5904-43fe-83af-e296f67f6e33",
+			"name": "Battery Connector (Anim)",
+			"folder": "Assets/ControlRoom",
+			"children": ["34b7b232-69e0-4daa-9682-2dca88df9856"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-758.8298, 35.929127, -3864.5513],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 1,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0
+					}
+				}]
+		}, {
+			"id": "34b7b232-69e0-4daa-9682-2dca88df9856",
+			"name": "Battery Connector (Anim) | Model",
+			"prefab": "Game/Content/BabyDoll/B1F/Props/BatteryConnector/BatteryConnector.gltf",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}]
+}

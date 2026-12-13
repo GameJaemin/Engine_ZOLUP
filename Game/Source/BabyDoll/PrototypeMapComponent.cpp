@@ -2,8 +2,6 @@
 #include "InteractionTrigger.h"
 #include "InteractionVolumes.h"
 #include "Component/BoxColliderComponent.h"
-#include "GameKeyboardInput.h"
-#include "PlayerUi.h"
 #include "TriggerAuthoring.h"
 #include "HidingAuthoring.h"
 #include "ContentAuthoring.h"
@@ -11,9 +9,7 @@
 #include "GameRig.h"
 #include "AssetManager.h"
 #include "BabyDollApplication.h"
-#include "BabyDollV4.h"
 #include "BabyDollAudio.h"
-#include "Component/CameraComponent.h"
 #include "Component/PrefabInstanceComponent.h"
 #include "Component/LightComponent.h"
 #include "Component/SkyLightComponent.h"
@@ -29,12 +25,14 @@
 #include <rapidjson/writer.h>
 #include <rapidjson/stringbuffer.h>
 #include "World.h"
+#include <algorithm>
 #include <functional>
 #include <cmath>
 #include <imgui.h>
 #include <map>
 #include <set>
 #include <stdexcept>
+#include <utility>
 
 const PrototypePlacementComponent* PrototypePlacementComponent::LinkedContent(ObjectID id) const
 {
@@ -214,6 +212,8 @@ void ClearPlaceholderMeshes(GameObject& object)
 PrototypeMapComponent::PrototypeMapComponent()
 {
 	primaryTick.canEverTick = true;
+	// The session reads final physics positions, as it did when it ran after World::Update.
+	primaryTick.tickGroup = TickGroup::PostPhysics;
 }
 PrototypeMapComponent::~PrototypeMapComponent() = default;
 
@@ -229,56 +229,62 @@ void PrototypeEditorPreviewComponent::BeginPlay()
 	}
 }
 
+PrototypeMapComponent *PrototypeMap::Find(World &world)
+{
+	for (const auto &object : world.GetGameObjects())
+	{
+		if (object->IsPendingDestroy()) continue;
+		if (auto *runner = object->GetComponent<PrototypeMapComponent>()) return runner;
+	}
+	return nullptr;
+}
+
 void PrototypeMapComponent::BeginPlay()
 {
-	SceneCapture2DComponent::BeginPlay();
-	if (PrototypeMap::active && PrototypeMap::active != this)
-	{
-		Log::Write(LogLevel::Error, "MapPrototype", "Only one prototype session may play");
-		return;
-	}
-	PrototypeMap::active = this;
+	Component::BeginPlay();
+	// The engine draws it after the host's UI, also while paused. A second runner
+	// in the map is reported by Prepare's runner count.
+	guiSubscription = GetGameObject()->GetWorld().SubscribeGui([this] { DrawGui(); });
 }
 
 void PrototypeMapComponent::EndPlay()
 {
-	keyboard.reset();
 	if (session)
 	{
-		session->OnShutdown();
+		session->Shutdown();
 		session.reset();
 	}
-	if (PrototypeMap::active == this)
-	{
-		PrototypeMap::active = nullptr;
-	}
+	GetGameObject()->GetWorld().UnsubscribeGui(std::exchange(guiSubscription, 0));
 	ready = attempted = false;startupError.clear();
- showControls = true; wasCaptured = false; pendingDelta = 0;
-	SceneCapture2DComponent::EndPlay();
-}
-
-void PrototypeMapComponent::PrepareForEditorPlay()
-{
-	// The story scenario supplies the title menu; generic content maps and
-	// older rule sets keep their existing editor Play behavior.
-	startAtTitle = rulesVersion == 5;
-	Prepare();
+	Component::EndPlay();
 }
 
 void PrototypeMapComponent::Prepare()
 {
-	if (attempted || !HasBegunPlay() || !PrototypeMap::host)
+	if (attempted || !HasBegunPlay())
 	{
 		return;
 	}
 	attempted = true;
+	// A real game run (not editor Play): start at the title and never use the
+	// editor test state.
+	const bool standaloneGame = !GetGameObject()->GetWorld().IsPlayInEditor();
+	// A map opened by the session's floor change (World::OpenLevel) continues
+	// the run: no title, and options is the designID to arrive at (empty: the
+	// map's start). Editor Play and the first map have no request.
+	const LevelOpenRequest *openRequest = GetGameObject()->GetWorld().GetOpenRequest();
+	const bool continueRun = openRequest != nullptr;
+	// In the editor the story scenario supplies the title menu; generic content
+	// maps keep their existing editor Play behavior. The game launcher always
+	// starts at its own title (standaloneGame).
+	startAtTitle = !standaloneGame && rulesVersion == 5;
 	std::unique_ptr<BabyDollApplication> candidate;
 	try {
 	auto &world = GetGameObject()->GetWorld();
+	// 규칙 버전 4 이하의 옛 경로(BabyDollV4)는 지웠다. 그런 맵은 실행하지 않고 오류로 알린다.
+	if(rulesVersion<5)throw std::runtime_error("지원하지 않는 규칙 버전입니다 (rulesVersion "+std::to_string(rulesVersion)+"). 5 이상으로 설정하세요.");
 	int drivers=0;for(const auto& object:world.GetGameObjects())for(const auto& c:object->GetComponents())if(dynamic_cast<PrototypeMapComponent*>(c.get()))++drivers;
 	if(drivers!=1)throw std::runtime_error("맵 실행 컴포넌트는 하나만 배치하세요 (PrototypeMapComponent 또는 ContentMapComponent).");
-	// The game view is drawn through the camera on the runner's own object.
-	if(!GetGameObject()->GetComponent<CameraComponent>())throw std::runtime_error("맵 실행기(ContentMapComponent)와 같은 오브젝트에 CameraComponent를 붙이세요. 게임 화면을 이 카메라로 그립니다.");
 	// Kit prefabs stand a piece on the floor through a plain root (Transform only).
 	// Play places pieces by their world pose, so lift them out of such plain
 	// parents first, keeping where they are. Parents with a job (a patrol route,
@@ -305,22 +311,18 @@ void PrototypeMapComponent::Prepare()
 	}
 	const auto authoredSnapshot = CaptureWorld(world);
 	candidate = std::make_unique<BabyDollApplication>();
-	candidate->config.v4Rules = rulesVersion >= 4;
-	candidate->levelScenarioEnabled = rulesVersion >= 5;
 	candidate->genericContentMode = rulesVersion >= 6;
 	candidate->mapStartChapter = startChapter;
 	candidate->mapNextLevel = nextLevel;
 	candidate->mapFirstLevel = firstLevel;
-	candidate->mapStandalone = standaloneGame;
 	candidate->arrivalPending = continueRun;
-	candidate->arrivalID = continueRun ? arrivalID : std::string{};
+	candidate->arrivalID = continueRun ? openRequest->options : std::string{};
 	candidate->nativeScene = std::make_unique<ContentSceneState>();
 	candidate->contentScene = candidate->nativeScene.get();
 	auto &state = *candidate->contentScene;
 	if (continueRun) startAtTitle = false;
 	state.testing = !(standaloneGame || startAtTitle);
 	state.absolutePlacements = true;
-	state.document.independent = rulesVersion >= 5;
 	for(const auto& object:world.GetGameObjects())if(auto* rules=object->GetComponent<GameRulesComponent>()) {
 		if(!candidate->nativeRuleOverrides.empty())throw std::runtime_error("맵에는 GameRulesComponent를 하나만 배치하세요.");
 		candidate->nativeRuleOverrides=rules->values;
@@ -386,13 +388,13 @@ void PrototypeMapComponent::Prepare()
 		}
 	}
 	std::string error;
-	if (!ValidateContentDocument(state.document, error, rulesVersion >= 4))
+	if (!ValidateContentDocument(state.document, error))
 	{
 		Log::Write(LogLevel::Error, "MapPrototype", error);
 		return;
 	}
 	// Story maps: name every ID the 1F/B1F code needs but the map no longer has.
-	if (candidate->levelScenarioEnabled && !candidate->genericContentMode)
+	if (!candidate->genericContentMode)
 		if (const auto missing = StoryIDs::Missing(state.document, candidate->MapHasChapter(1), candidate->MapHasChapter(2)); !missing.empty())
 		{
 			std::string list;
@@ -416,26 +418,18 @@ void PrototypeMapComponent::Prepare()
 	// The stock editor's Play copy is used as it is: placed objects keep their
 	// own children, meshes and lights. Game code binds to them (placedRoots).
 	candidate->world.Borrow(&world);
-	if (!candidate->OnInitialize(*PrototypeMap::host))
+	if (!candidate->Initialize())
 	{
-		candidate->OnShutdown();
+		candidate->Shutdown();
 		startupError="콘텐츠 설정을 확인하세요. 자세한 원인은 에디터 로그에 표시됩니다.";
 		Log::Write(LogLevel::Error, "MapPrototype", "Prototype Play initialization failed");
 		return;
 	}
-	if (candidate->levelScenarioEnabled) candidate->CacheScenarioVisuals();
-	if (candidate->v4)
-	{
-		candidate->v4->assistMode = std::clamp(assistMode, 0, 2) + 1;
-		candidate->v4->assistDeathCount = std::clamp(assistDeathCount, 1.0f, 100.0f);
-		candidate->v4->assistIgnoreCount = std::clamp(assistIgnoreCount, 1.0f, 100.0f);
-		candidate->v4->assistWrongSoundScale = std::clamp(assistWrongSoundScale, 0.0f, 1.0f);
-		candidate->v4MapViewPause = mapViewPause;
-	}
+	candidate->CacheScenarioVisuals();
 	if (authoredSnapshot)
 	{
 		rapidjson::Document json; rapidjson::Value objects;
-		if (!WriteGameObjects(authoredSnapshot->objects, AssetManager::Get(), json.GetAllocator(), objects, "native LAN identity")) { candidate->OnShutdown(); return; }
+		if (!WriteGameObjects(authoredSnapshot->objects, AssetManager::Get(), json.GetAllocator(), objects, "native LAN identity")) { candidate->Shutdown(); return; }
 		rapidjson::StringBuffer buffer; rapidjson::Writer<rapidjson::StringBuffer> writer(buffer); objects.Accept(writer);
 		candidate->nativeNetworkIdentity.assign(buffer.GetString(), buffer.GetSize());
 	}
@@ -449,202 +443,40 @@ void PrototypeMapComponent::Prepare()
 	ready = true;
 	Log::Write(LogLevel::Info, "MapPrototype", "Native map Play ready (chapter " + std::to_string(startChapter) + (nextLevel.empty() ? "" : ", next " + nextLevel) + ")");
 	} catch(const std::exception& error) {
-		if(candidate)candidate->OnShutdown();startupError=error.what();ready=false;
+		if(candidate)candidate->Shutdown();startupError=error.what();ready=false;
 		Log::Write(LogLevel::Error,"MapPrototype",startupError);
-	}
-}
-
-PrototypeMapComponent::LevelRequest PrototypeMapComponent::TakeRequestedLevel()
-{
-	if (!ready || !session || session->requestedLevel.empty()) return {};
-	return {std::exchange(session->requestedLevel, {}), std::exchange(session->requestedArrival, {})};
-}
-
-void PrototypeMapComponent::RouteInput(const InputState &raw, bool physicalKeyboard)
-{
-	InputState game = raw;
-	if (physicalKeyboard && ready && ImGui::GetCurrentContext())
-	{
-		if (!keyboard) keyboard = std::make_unique<GameKeyboardInput>();
-		auto *viewport = ImGui::GetMainViewport();
-		if (!keyboard->Attach(viewport->PlatformHandleRaw ? viewport->PlatformHandleRaw : viewport->PlatformHandle))
-			throw std::runtime_error("게임 키보드 원시 입력을 등록하지 못했습니다.");
-		game = keyboard->Read(raw);
-	}
-	input = {};
-	if (ready && (standaloneGame || focused || session->captured || session->evacuationMapOpen || (session->levelScenario && !session->levelScenario->readID.empty())) && (!ImGui::GetCurrentContext() || !ImGui::GetIO().WantTextInput))
-	{
-		input = game;
 	}
 }
 
 void PrototypeMapComponent::Tick(float dt)
 {
-	if (!ready)
+	// The first Tick runs after every object began play, so Prepare may move,
+	// create and destroy objects (World defers destruction to the end of Update).
+	if (!attempted) { Prepare(); }
+	if (!ready) { return; }
+	const InputState& input = GetGameObject()->GetWorld().GetInput();
+	// A click in the game view takes the mouse (the editor gives input only to the focused Game panel).
+	const auto& events = input.GetFrameEvents();
+	const bool clicked = std::any_of(events.begin(), events.end(), [](const KeyEvent& e)
+		{ return e.type == KeyEventType::Pressed && e.key == Key::MouseLeft; });
+	if (clicked && session->CanCaptureOnClick())
 	{
-		return;
+		session->paused = false;
+		session->SetCaptured(true);
 	}
-	if (ImGui::GetCurrentContext())
-	{
-		lastTickFrame = ImGui::GetFrameCount();
-	}
-	pendingDelta += dt;
+	session->Update(input, dt);
+	session->UpdateScenarioWidgets();
+	session->ApplyCameraEffects();
 }
 
-void PrototypeMapComponent::Advance()
+void PrototypeMapComponent::DrawGui()
 {
-	// Run after World::Update finishes. CCTV/lure/capture effects can create or
-	// destroy objects, which must never invalidate World's component Tick loop.
-	if (!ready || pendingDelta <= 0)
+	if (!startupError.empty())
 	{
-		return;
+		ImGui::Begin("콘텐츠 설정 오류");
+		ImGui::TextWrapped("%s", startupError.c_str());
+		ImGui::TextWrapped("Play를 멈춘 뒤 대상 연결과 수치를 수정하세요.");
+		ImGui::End();
 	}
-	const float dt = std::exchange(pendingDelta, 0.0f);
-	session->OnUpdate(input, dt);
-	if (auto *camera = GetGameObject()->GetComponent<CameraComponent>())
-	{
-		// The runner follows the game camera every frame. Under a parent (the
-		// BabyDoll Game prefab) that would offset the view, so detach it in Play.
-		if (GetGameObject()->GetParent()) { (void)GetGameObject()->SetParent(nullptr); }
-		GetGameObject()->GetComponent<TransformComponent>()->SetTransform(session->camera->GetGameObject()->GetComponent<TransformComponent>()->GetWorldTransform());
-		(void)camera->SetVerticalFovDegrees(session->camera->GetVerticalFovDegrees());
-		(void)camera->SetClipDistances(session->camera->GetNearClipDistance(), session->camera->GetFarClipDistance());
-		if (const auto request = session->GetRenderRequest())
-		{
-			(void)camera->SetSaturation(request->saturation);
-			const auto &passes = request->postProcessPasses;
-			(void)camera->SetPostProcessShaderPath(passes.empty() ? "" : passes.front().shaderPath);
-			(void)camera->SetPostProcessParameters(passes.empty() ? std::vector<float>{} : passes.front().parameters);
-		}
-	}
-}
-
-void PrototypeMapComponent::DrawPanel()
-{
- if (!ready) { if(!startupError.empty()){ImGui::Begin("콘텐츠 설정 오류");ImGui::TextWrapped("%s",startupError.c_str());ImGui::TextWrapped("Play를 멈춘 뒤 대상 연결과 수치를 수정하세요.");ImGui::End();}return; }
- const bool running = lastTickFrame == ImGui::GetFrameCount();
- if (!running)
- {
-  session->audio.StopAll(); session->SetCaptured(false);
-  if (session->OnlineActive())
-  {
-   if (!networkEditorSuspended && session->OnlineGuest() && session->online->started && !session->paused)
-   {
-    NetWriter request; request.U8(static_cast<std::uint8_t>(OnlineMessage::PauseRequest)); session->online->net.Send(request.bytes);
-   }
-   networkEditorSuspended = true; session->paused = true; session->OnUpdate({}, 1.0f / 60.0f);
-  }
- }
- if (running) { networkEditorSuspended = false; }
- if (wasCaptured && !session->captured && !session->evacuationMapOpen && !(session->levelScenario && !session->levelScenario->readID.empty())) { showControls = true; }
- if (session->captured) { showControls = false; }
- if (!session->paused && session->levelScenario && !session->levelScenario->readID.empty()) showControls=false;
- if (session->levelScenario) showControls=false;
- ImGuiWindowFlags playFlags = 0;
- if (fullscreenPlay) {
-  const auto *vp = ImGui::GetMainViewport();
-  ImGui::SetNextWindowPos(vp->Pos,ImGuiCond_Always);
-  ImGui::SetNextWindowSize(vp->Size,ImGuiCond_Always);
-  playFlags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings;
-#ifdef IMGUI_HAS_DOCK
-  ImGui::SetNextWindowDockID(0,ImGuiCond_Always);
-  playFlags |= ImGuiWindowFlags_NoDocking;
-#endif
- } else if(resetPlayLayout) {
-  const auto *vp=ImGui::GetMainViewport();
-  ImGui::SetNextWindowPos({vp->WorkPos.x+30,vp->WorkPos.y+30},ImGuiCond_Always);
-  ImGui::SetNextWindowSize({(std::min)(1000.f,vp->WorkSize.x-60),(std::min)(680.f,vp->WorkSize.y-60)},ImGuiCond_Always);
- }
- resetPlayLayout=false;
- const bool visible = ImGui::Begin("Map_Prototype Play",nullptr,playFlags);
- bool gameVisible = false;
- if (visible)
- {
-  focused = ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows);
-  if (ImGui::Button("Game")) { showControls = false; }
-  ImGui::SameLine();
-  if (ImGui::Button("Controls / Settings")) { showControls = true; session->paused = true; session->SetCaptured(false); }
-  ImGui::SameLine();
-  if (ImGui::Button(fullscreenPlay ? "Editor view" : "Fill game view")) {
-    fullscreenPlay=!fullscreenPlay;resetPlayLayout=true;
-    session->paused=true;session->SetCaptured(false);showControls=true;
-  }
-  ImGui::SameLine();
-  ImGui::TextUnformatted(running ? "Esc: menu | Editor toolbar: Pause / Stop" : "Paused - resume with the editor toolbar");
-  if (showControls)
-  {
-   const float guideWidth=(std::min)(760.f,ImGui::GetContentRegionAvail().x);
-   if(fullscreenPlay)ImGui::SetCursorPosX(ImGui::GetCursorPosX()+(ImGui::GetContentRegionAvail().x-guideWidth)*.5f);
-   ImGui::BeginChild("Prototype controls", {fullscreenPlay?guideWidth:0.f, 0}, ImGuiChildFlags_Borders);
-   ImGui::PushItemWidth((std::max)(80.0f, ImGui::GetContentRegionAvail().x - 180.0f));
-   if (session->onlineMode) { session->DrawOnlinePanelContents(); }
-   else { session->DrawPanelContents(); }
-   if (session->showDebug) { ImGui::SeparatorText("Component diagnostics"); session->DrawDiagnosticsContents(); }
-   ImGui::PopItemWidth();
-   ImGui::EndChild();
-  }
-  else
-  {
-   auto size = ImGui::GetContentRegionAvail();
-   size.y = (std::max)(1.0f, (std::min)(size.y, size.x * 9.0f / 16.0f));
-   size.x = size.y * 16.0f / 9.0f;
-   const auto framebuffer = ImGui::GetIO().DisplayFramebufferScale;
-   const Vector2 pixelScale{(std::max)(1.f,framebuffer.x),(std::max)(1.f,framebuffer.y)};
-   if (session->playerUi && session->playerUi->resolution > 0)
-   {
-    const auto resolution=PlayerUi::Resolutions[session->playerUi->resolution];
-    const float fit=(std::min)({1.f,size.x*pixelScale.x/resolution[0],size.y*pixelScale.y/resolution[1]});
-    size={resolution[0]*fit/pixelScale.x,resolution[1]*fit/pixelScale.y};
-   }
-   // Rasterize text and icons at their displayed pixel size, rather than
-   // stretching the map's saved 1280x720 capture across the Game view.
-   size.x = std::floor(size.x*pixelScale.x)/pixelScale.x;
-   size.y = std::floor(size.y*pixelScale.y)/pixelScale.y;
-   if (size.x >= 320 && size.y >= 180)
-   {
-    const float pixelsX=size.x*pixelScale.x,pixelsY=size.y*pixelScale.y;
-    const float limit=(std::min)(1.f,float(MaxResolution)/(std::max)(pixelsX,pixelsY));
-    const auto width=static_cast<std::uint32_t>((std::max)(1.f,std::round(pixelsX*limit)));
-    const auto height=static_cast<std::uint32_t>((std::max)(1.f,std::round(pixelsY*limit)));
-    if ((GetWidth()!=width && !SetWidth(width)) || (GetHeight()!=height && !SetHeight(height)))
-     throw std::runtime_error("게임 화면의 표시 해상도를 적용하지 못했습니다.");
-   }
-   if (size.x < 320 || size.y < 180)
-   {
-    ImGui::TextWrapped("Enlarge the Game view to at least 320 x 180. Controls remain available in Controls / Settings.");
-    session->SetCaptured(false);
-   }
-   else if (const auto texture = GetRenderTarget().FindTextureID())
-   {
-    const auto available = ImGui::GetContentRegionAvail();
-    ImGui::SetCursorPos({ImGui::GetCursorPosX()+(available.x-size.x)*.5f,ImGui::GetCursorPosY()+(available.y-size.y)*.5f});
-    const auto cursor=ImGui::GetCursorScreenPos();
-    ImGui::SetCursorScreenPos({std::round(cursor.x*pixelScale.x)/pixelScale.x,std::round(cursor.y*pixelScale.y)/pixelScale.y});
-    const auto origin = ImGui::GetCursorScreenPos();
-    session->nativeUiRect = {origin.x, origin.y, size.x, size.y};
-    ImGui::Image(static_cast<ImTextureID>(texture), size);
-    gameVisible = true;
-    if (running && ImGui::IsItemClicked(ImGuiMouseButton_Left) &&
-        !(session->levelScenario && (session->StartScreenOpen() || session->scenarioEscMenu)) &&
-        !(session->levelScenario && !session->levelScenario->readID.empty()) && !session->evacuationMapOpen)
-    {
-     session->paused = false;
-     session->SetCaptured(true);
-    }
-   }
-  }
- }
- else { focused = false; session->SetCaptured(false); }
- ImGui::End();
- if (running && gameVisible)
- {
-  const ImGuiStyle style = ImGui::GetStyle();
-  auto* draw = ImGui::GetForegroundDrawList();
-  const auto& r = session->nativeUiRect;
-  draw->PushClipRect({r[0], r[1]}, {r[0] + r[2], r[1] + r[3]}, true);
-  session->OnGui();
-  draw->PopClipRect();
-  ImGui::GetStyle() = style;
- }
- wasCaptured = session->captured;
+	if (ready) { session->DrawDeveloperGui(); }
 }

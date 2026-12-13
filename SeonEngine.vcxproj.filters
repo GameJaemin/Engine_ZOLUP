@@ -97,6 +97,9 @@
     <ClCompile Include="Editor\Source\EditorApplication.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
+    <ClCompile Include="Editor\Source\EditorLayout.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
     <ClCompile Include="Editor\Source\EditorAssetPicker.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
@@ -230,6 +233,9 @@
       <Filter>Engine\Source\Texture</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\AssetManager.cpp">
+      <Filter>Engine\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\DisplaySettings.cpp">
       <Filter>Engine\Source</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Engine.cpp">
@@ -448,6 +454,12 @@
     <ClCompile Include="Engine\Source\Component\TransformComponent.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Core\Math\AABB.cpp">
+      <Filter>Engine\Source\Core\Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Core\Math\Frustum.cpp">
+      <Filter>Engine\Source\Core\Math</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Core\Math\Matrix4x4.cpp">
       <Filter>Engine\Source\Core\Math</Filter>
     </ClCompile>
@@ -555,10 +567,10 @@
     <ClInclude Include="Game\Source\ThirdPerson\ThirdPersonScene.h">
       <Filter>Game\Source\ThirdPerson</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Source\ThirdPerson\ThirdPersonTests.h">
-      <Filter>Game\Source\ThirdPerson</Filter>
-    </ClInclude>
     <ClInclude Include="Editor\Source\EditorApplication.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\EditorLayout.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\EditorAssetDragDrop.h">
@@ -676,6 +688,9 @@
       <Filter>Engine\Source\Image</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\AssetManager.h">
+      <Filter>Engine\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\DisplaySettings.h">
       <Filter>Engine\Source</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Engine.h">
@@ -985,6 +1000,12 @@
       <Filter>Engine\Source\Core\Math</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Core\Math\AABB.h">
+      <Filter>Engine\Source\Core\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Core\Math\Frustum.h">
+      <Filter>Engine\Source\Core\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Core\Math\Plane.h">
       <Filter>Engine\Source\Core\Math</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Animation\AnimationClip.h">
@@ -1341,28 +1362,20 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Game\Source\BabyDoll\BabyDollV4.cpp"><Filter>Game</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\BabyDollApplication.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClInclude Include="Game\Source\BabyDoll\BabyDollV4.h"><Filter>Game</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\BabyDollApplication.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClInclude Include="Game\Source\BabyDoll\HideSmashReviewTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClInclude Include="Game\Source\BabyDoll\StitchStuckTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\ContextWorld.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\BabyDollNet.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\BabyDollNet.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\BabyDollOnline.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\BabyDollOnline.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\ContentScene.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClInclude Include="Game\Source\BabyDoll\ContentSceneTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\ContentScene.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\ContentSceneRuntime.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\LureMotion.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\LurePathPreview.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\LureRuntime.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\HeldItemPlacement.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\HeldItemInteractionTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClInclude Include="Game\Source\BabyDoll\HeldItemInteractionTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClCompile Include="Game\Source\BabyDoll\LureMotionTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\BabyDollHud.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\GameplaySpace.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\GameplaySpace.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
@@ -1380,13 +1393,11 @@
     <ClInclude Include="Game\Source\BabyDoll\PlayerMoveComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\PoseAnimatorComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\PoseAnimatorComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClInclude Include="Game\Source\BabyDoll\PrototypeTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\PrototypeTypes.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\PrototypeInputAdapter.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\PrototypeTypes.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\StitchBrainComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\StitchCreatureAnimation.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\StitchCreatureAnimationTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\StitchCreatureAnimation.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\StitchBrainComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
   </ItemGroup>
@@ -1426,44 +1437,28 @@
     <ClInclude Include="Game\Source\BabyDoll\ContentSceneState.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\LureMotion.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\LurePathPreview.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClInclude Include="Game\Source\BabyDoll\LureMotionTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\PrototypeMapComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClInclude Include="Game\Source\BabyDoll\PrototypeMapViewport.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClInclude Include="Game\Source\BabyDoll\PrototypeMapTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\ChapterContent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\ChapterSave.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\CheckpointIO.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\CheckpointIO.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\StitchVisualComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\StitchVisualComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClInclude Include="Game\Source\BabyDoll\ChapterTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Game\Source\BabyDoll\BabyDollAudio.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\AudioAuthoringTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClInclude Include="Game\Source\BabyDoll\AudioAuthoringTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\BabyDollAudio.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\SoundVariation.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\SoundscapeMix.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClInclude Include="Game\Source\BabyDoll\BabyDollAudioTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Game\Source\BabyDoll\CheckpointWriter.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\CheckpointWriter.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClInclude Include="Game\Source\BabyDoll\CheckpointWriterTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Game\Source\GameLaunchApplications.cpp"><Filter>Game\Source</Filter></ClCompile>
-    <ClCompile Include="Game\Source\GameLaunchAuthoringTests.cpp"><Filter>Game\Source</Filter></ClCompile>
-    <ClCompile Include="Game\Source\GameLaunchContentKit.cpp"><Filter>Game\Source</Filter></ClCompile>
-    <ClCompile Include="Game\Source\GameLaunchMapTools.cpp"><Filter>Game\Source</Filter></ClCompile>
-    <ClCompile Include="Game\Source\GameLaunchPlayTests.cpp"><Filter>Game\Source</Filter></ClCompile>
-    <ClCompile Include="Game\Source\GameLaunchReviewTests.cpp"><Filter>Game\Source</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\HideSmashReviewTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\StitchStuckTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\GameLaunchScenarioTests.cpp"><Filter>Game\Source</Filter></ClCompile>
     <ClCompile Include="Game\Source\GameComponentRegistration.cpp"><Filter>Game\Source</Filter></ClCompile>
     <ClInclude Include="Game\Source\GameLaunch.h"><Filter>Game\Source</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\BabyDollOnlineLaunch.h"><Filter>Game\Source</Filter></ClInclude>
@@ -1479,29 +1474,14 @@
     <ClCompile Include="Game\Source\BabyDoll\HidingAuthoring.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\TriggerAuthoring.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\LevelScenario.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\ContentKitTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioFlowTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\PrefabizeLevel.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\PrototypeMapTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioGuide.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\PrototypeTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\ContentAuthoringTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\HidingAuthoringTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\LevelEditorPlayTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\TriggerAuthoringTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\ChapterTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\SpreadBasement.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\RenderMap1F.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\CardReaderComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\PropAnimationComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\CameraCeilingComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\LevelEditorPlayComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\LevelWalkApplication.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioRuntime.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioUi.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioGuideTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioPresentation.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1519,11 +1499,8 @@
   <ItemGroup>
     <ClInclude Include="Game\Source\BabyDoll\InteractionVolumeVisualizer.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\InteractionVolumeVisualizer.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClInclude Include="Game\Source\BabyDoll\InteractionVolumeTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClCompile Include="Game\Source\BabyDoll\InteractionVolumeTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Game\Source\BabyDoll\InteractionSelectionTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game\Source\BabyDoll\HudStyle.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
@@ -1537,14 +1514,14 @@
     <ClCompile Include="Game\Source\BabyDoll\BabyDollWidgetMenus.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Game\Source\BabyDoll\WidgetMenuTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game\Source\BabyDoll\PlayerGameHud.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\PlayerGameHud.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\BodyHeartVisual.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\BodyHeartVisualTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\BodyHeartVisual.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\HeartMonitorHud.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\HeartMonitorHud.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\BabyDollWidgetHud.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1553,46 +1530,29 @@
     <ClCompile Include="Game\Source\BabyDoll\BabyDollWidgetModals.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Game\Source\BabyDoll\PrototypeMapViewport.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Game\Source\BabyDoll\WidgetCaptureTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClCompile Include="Game\Source\BabyDoll\WidgetCaptureTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Game\Source\BabyDoll\StitchVisualTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClCompile Include="Game\Source\BabyDoll\StitchVisualTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Game\Source\BabyDoll\V5ItemTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClCompile Include="Game\Source\BabyDoll\V5ItemTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game\Source\BabyDoll\ScenarioStitchActors.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\ScenarioStitchActors.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Game\Source\BabyDoll\LevelScenarioFloorTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game\Source\BabyDoll\GameStartApplication.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\GameStartApplication.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Game\Source\BabyDoll\GameKeyboardInput.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClCompile Include="Game\Source\BabyDoll\GameKeyboardInput.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClInclude Include="Game\Source\BabyDoll\GameKeyboardInputTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClCompile Include="Game\Source\BabyDoll\GameKeyboardInputTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Game\Source\BabyDoll\EditorTitleTests.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
-    <ClCompile Include="Game\Source\BabyDoll\EditorTitleTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Game\Source\BabyDoll\InteractionSelection.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\CrawlInteractionTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\PrefabOverrideFieldTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\TableSmashStageTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game\Source\BabyDoll\GameKeyBindings.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
@@ -1604,13 +1564,10 @@
     <ClCompile Include="Game\Source\BabyDoll\PrototypeInputAdapter.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Game\Source\BabyDoll\PushOutRootMotionTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game\Source\BabyDoll\TableExitRecovery.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\TableExitRecovery.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\TableExit.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\TableExitRecoveryTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
-    <ClCompile Include="Game\Source\BabyDoll\PlayerSettingsIOTests.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
 </Project>

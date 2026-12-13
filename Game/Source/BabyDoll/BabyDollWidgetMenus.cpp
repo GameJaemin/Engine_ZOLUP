@@ -1,6 +1,5 @@
 #include "AssetManager.h"
 #include "BabyDollApplication.h"
-#include "BabyDollV4.h"
 #include "Component/CameraComponent.h"
 #include "Component/TransformComponent.h"
 #include "ContentSceneState.h"
@@ -14,7 +13,6 @@
 #include "PoseAnimatorComponent.h"
 #include "SettingsMenu.h"
 #include "UI/TextBlock.h"
-#include "imgui.h"
 #include <algorithm>
 #include <cstdio>
 namespace {
@@ -41,18 +39,14 @@ int MenuRowAt(Vector2 p, int count) {
   const int row = int((p.y - (MenuRowY - 8)) / MenuRowStep);
   return row < count ? row : -1;
 }
-// 창 좌표 마우스를 1920×1080 메뉴 캔버스 좌표로 바꾼다. 지도 화면과 같은 변환이다.
+// Viewport mouse position to the 1920x1080 menu artboard, through the menu
+// root's layout of the last drawn frame (same as the mini game cursor).
 std::optional<Vector2> MenuCursor(const InputState &input,
-                                  const ImGuiViewport *viewport) {
+                                  const BabyDoll::HudRoot &root) {
   const auto p = input.GetMousePosition();
-  if (!p || !viewport)
+  if (!p)
     return std::nullopt;
-  const float scale = (std::min)(viewport->WorkSize.x / 1920.f,
-                                 viewport->WorkSize.y / 1080.f);
-  if (scale <= 0)
-    return std::nullopt;
-  return Vector2{(p->x - viewport->WorkPos.x) / scale,
-                 (p->y - viewport->WorkPos.y) / scale};
+  return root.ToCanvas({float(p->x), float(p->y)});
 }
 } // namespace
 void BabyDollApplication::BeginWidgetRun(bool load) {
@@ -90,6 +84,7 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     playerUi->sensitivity = playerUi->defaultSensitivity =
         config.mouseSensitivity;
     playerUi->Load();
+    SettingsMenu::ApplyDisplay(*playerUi, true);
     // Editor/test sessions keep their explicit input profile on initialization.
     if (contentScene && contentScene->testing) {
       playerUi->soloControls = soloControls;
@@ -116,7 +111,7 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     arrivalFade = ArrivalFadeSeconds;
     paused = false;
     SetCaptured(true);
-    SaveCheckpoint(mapStandalone); // the game saves the arrival; editor Play keeps it in memory
+    SaveCheckpoint(!world->IsPlayInEditor()); // the game saves the arrival; editor Play keeps it in memory
   }
   if (OnlineActive()) {
     soloControls = freeMove = false;
@@ -128,9 +123,8 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
   rearCamEnabled = ui.rearCam; stitchRedLightEnabled = ui.stitchRedLight; smashShakeEnabled = ui.smashShake;
   config.mouseSensitivity = ui.sensitivity;
   config.invertMouseY = ui.invertY;
-  engine->GetAudioSystem().SetMasterVolume(ui.volume);
-  if (v4)
-    v4->assistEnabled = !ui.disableAssist;
+  if (auto *worldAudio = world ? world->GetAudioSystem() : nullptr)
+    worldAudio->SetMasterVolume(ui.volume);
   const bool fresh = StartScreenOpen(),
              clear = progress.stage == EscapeStage::Cleared;
   const bool menu = (paused || scenarioEscMenu || clear) && !captured &&
@@ -145,7 +139,7 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     ui.screen = ui.selected = 0;
   }
   const auto rows = MenuRows(fresh, clear, HasSavedRun());
-  const auto cursor = MenuCursor(input, HudViewport());
+  const auto cursor = MenuCursor(input, ui.hud);
   if (ui.screen == 3) {
     if (HandleKeyBindingMenu(ui, input, cursor) && !ui.Save()) {
       toast = "설정을 저장하지 못했다";
@@ -164,10 +158,10 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     rearCamEnabled = ui.rearCam; stitchRedLightEnabled = ui.stitchRedLight; smashShakeEnabled = ui.smashShake;
     config.mouseSensitivity = ui.sensitivity;
     config.invertMouseY = ui.invertY;
-    engine->GetAudioSystem().SetMasterVolume(ui.volume);
-    if (v4)
-      v4->assistEnabled = !ui.disableAssist;
+    if (auto *worldAudio = world ? world->GetAudioSystem() : nullptr)
+      worldAudio->SetMasterVolume(ui.volume);
     inputAdapter.keys = ui.bindings;
+    SettingsMenu::ApplyDisplay(ui, false);
     if (!ui.Save()) {
       toast = "설정을 저장하지 못했다";
       toastTime = 3;
@@ -347,8 +341,8 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
           ui.guideFromSettings = false;
         } else if (action == "게임 시작" || action == "다시 하기") {
           // A later floor map in the game launcher: a new game starts on 1F.
-          if (mapStandalone && !mapFirstLevel.empty())
-            requestedLevel = mapFirstLevel;
+          if (!world->IsPlayInEditor() && !mapFirstLevel.empty())
+            RequestLevel(mapFirstLevel, {});
           else
             BeginWidgetRun(false);
         }
@@ -363,8 +357,8 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
           scenarioEscMenu = false;
           SetCaptured(false);
           ui.screen = ui.selected = 0;
-        } else if (engine)
-          engine->RequestExit();
+        } else if (world)
+          world->RequestQuitGame(); // standalone: the program ends; editor Play: Play stops
       }
     }
   return true;
@@ -387,7 +381,7 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
   ui.hud.Fade(
       0); // reset retained widgets; Set below writes this frame's opacity.
   if (menu || fade > 0) {
-    ui.hud.Set(ui.shade, TitleShade(), {0, 0}, {1920, 1080}, {}, fade);
+    ui.hud.SetFill(ui.shade, TitleShade(), fade);
     ui.title.view->SetFont(AssetManager::Get().LoadFont(
         fresh && ui.screen == 0 ? TitleFont() : BodyFont()));
     ui.title.view->SetFontSize(fresh && ui.screen == 0 ? 108.f : Large);

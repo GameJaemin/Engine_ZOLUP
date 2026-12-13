@@ -1,6 +1,7 @@
 #include "WidgetRenderer.h"
 
 #include "Renderer/HakkoResources.h"
+#include "Renderer/TextureRenderTarget2D.h"
 #include "UI/GlyphCache.h"
 
 #include "DataHub.h"
@@ -66,8 +67,12 @@ void WidgetRenderer::Submit(const WidgetDrawList& drawList, std::uint8_t layer, 
 
 		// 텍스처가 같은 요소가 이어지는 동안, 렌더러 한계 개수까지 같은 묶음으로 둔다.
 		std::size_t end = begin + 1;
-		while (end < drawList.size() && end - begin < RENDER_SCREEN_INSTANCE_MAX && drawList[end].texture == drawList[begin].texture)
+		while (end < drawList.size())
 		{
+			const std::size_t batchSize = end - begin;
+			if (batchSize >= RENDER_SCREEN_INSTANCE_MAX) { break; }
+			if (drawList[end].texture != drawList[begin].texture) { break; }
+
 			++end;
 		}
 
@@ -164,6 +169,14 @@ bool WidgetRenderer::PrepareTexture(const WidgetTextureSource& source, Hakko::Da
 	{
 		if (*texture == nullptr) { return true; }
 		return HakkoResources::PrepareTexture2D(**texture, outTextureID);
+	}
+
+	if (const auto* renderTarget = std::get_if<std::shared_ptr<const TextureRenderTarget2D>>(&source))
+	{
+		if (*renderTarget == nullptr) { return true; }
+		// 아직 등록되지 않았거나 해제된 렌더 타깃을 흰색으로 그리지 않도록 이 요소를 건너뛴다.
+		outTextureID = (*renderTarget)->FindTextureID();
+		return outTextureID != 0;
 	}
 
 	const FontAtlasPage* page = std::get<const FontAtlasPage*>(source);

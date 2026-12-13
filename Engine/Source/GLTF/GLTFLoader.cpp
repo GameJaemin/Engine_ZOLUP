@@ -655,7 +655,11 @@ namespace
 		const std::size_t start = bufferView.byteOffset + accessor.byteOffset;
 
 		// 마지막 값의 끝이 버퍼 안에 있어야 한다.
-		if (accessor.count > 0 && start + stride * (accessor.count - 1) + elementSize > bytes.size()) { return false; }
+		if (accessor.count > 0)
+		{
+			const std::size_t endByteOffset = start + stride * (accessor.count - 1) + elementSize;
+			if (endByteOffset > bytes.size()) { return false; }
+		}
 
 		outFirstElement = bytes.data() + start;
 		outStride = stride;
@@ -1199,7 +1203,8 @@ namespace
 		// ----------
 		std::vector<float> values;
 		if (!ReadFloatAccessor(gltfDocument, sampler.output, componentCount, values)) { return false; }
-		if (values.size() != times.size() * componentCount) { return false; }
+		const std::size_t expectedValueCount = times.size() * componentCount;
+		if (values.size() != expectedValueCount) { return false; }
 
 		for (const float value : values)
 		{
@@ -1220,7 +1225,8 @@ namespace
 		for (std::size_t i = 0; i + 3 < values.size(); i += 4)
 		{
 			const float lengthSquared = values[i] * values[i] + values[i + 1] * values[i + 1] + values[i + 2] * values[i + 2] + values[i + 3] * values[i + 3];
-			if (std::abs(std::sqrt(lengthSquared) - 1.0f) > UnitLengthTolerance) { return false; }
+			const float unitLengthError = std::abs(std::sqrt(lengthSquared) - 1.0f);
+			if (unitLengthError > UnitLengthTolerance) { return false; }
 		}
 
 		return true;
@@ -1406,7 +1412,8 @@ namespace
 			if (!ReadFloatAccessor(gltfDocument, gltfSkin.inverseBindMatrices.value(), 16, values)) { return false; }
 
 			// i번째 행렬이 joints[i]의 것이다. 명세상 행렬 수는 joints 수 이상이며, 짝이 없는 남는 행렬은 쓰지 않는다.
-			if (values.size() < gltfSkin.joints.size() * 16) { return false; }
+			const std::size_t requiredMatrixValueCount = gltfSkin.joints.size() * 16;
+			if (values.size() < requiredMatrixValueCount) { return false; }
 
 			for (std::size_t i = 0; i < gltfSkin.joints.size(); ++i)
 			{
@@ -1459,7 +1466,8 @@ namespace
 		if (!ReadWeightAccessor(gltfDocument, weightAttribute->second, weights)) { return false; }
 
 		// 정점마다 숫자 4개씩이므로 다른 속성과 정점 수가 같아야 한다.
-		if (joints.size() != vertexCount * 4 || weights.size() != vertexCount * 4) { return false; }
+		const std::size_t expectedInfluenceCount = vertexCount * 4;
+		if (joints.size() != expectedInfluenceCount || weights.size() != expectedInfluenceCount) { return false; }
 
 		std::vector<SkinWeights> skinWeights(vertexCount);
 		for (std::size_t i = 0; i < vertexCount; ++i)
@@ -1534,8 +1542,11 @@ namespace
 
 		// 법선과 UV는 위치와 정점 수가 같아야 한다.
 		const std::size_t vertexCount = positions.size() / 3;
-		if (normals.size() != vertexCount * 3) { return false; }
-		if (!texcoords.empty() && texcoords.size() != vertexCount * 2) { return false; }
+		const std::size_t expectedNormalValueCount = vertexCount * 3;
+		if (normals.size() != expectedNormalValueCount) { return false; }
+
+		const std::size_t expectedUvValueCount = vertexCount * 2;
+		if (!texcoords.empty() && texcoords.size() != expectedUvValueCount) { return false; }
 
 		// 스킨 메시면 정점별 뼈 가중치를 읽는다. 없으면 비어 있다.
 		std::vector<SkinWeights> skinWeights;

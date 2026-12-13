@@ -160,7 +160,8 @@ FurRendering::FurBuffers FurRendering::CreateFurBuffers(std::wstring name, const
 	for (const std::size_t sectionIndex : sectionIndices)
 	{
 		const StaticMeshSection section = mesh.GetSection(sectionIndex);
-		for (std::uint32_t i = section.firstIndex; i < section.firstIndex + section.indexCount; ++i)
+		const std::uint32_t endIndex = section.firstIndex + section.indexCount;
+		for (std::uint32_t i = section.firstIndex; i < endIndex; ++i)
 		{
 			const std::uint32_t oldIndex = mesh.indices[i];
 			const auto [found, inserted] = newIndexByOldIndex.try_emplace(oldIndex, static_cast<Hakko::DataHub::VIndex>(vertices.size()));

@@ -78,17 +78,9 @@ class ReadableContentComponent final : public PrototypePlacementComponent {
 public:
   ReadableContentComponent();
 };
-class PlayerStartContentComponent;
-namespace PlayerStartRegistry {
-// Every registered Player Start (edit and Play worlds). Walk mode looks here.
-inline std::vector<PlayerStartContentComponent *> all;
-} // namespace PlayerStartRegistry
 class PlayerStartContentComponent final : public PrototypePlacementComponent {
 public:
   PlayerStartContentComponent();
-  ~PlayerStartContentComponent() override;
-  void OnRegister() override;
-  bool walkAttempted = false; // Play copy only: walk mode tried once
 };
 class EnemyStartContentComponent final : public PrototypePlacementComponent {
 public:
@@ -153,8 +145,6 @@ public:
 class SoundEmitterContentComponent final : public PrototypePlacementComponent {
 public:
   SoundEmitterContentComponent();
-  ~SoundEmitterContentComponent() override;
-  void OnRegister() override;
 };
 
 class TriggerActionComponent final : public Component {

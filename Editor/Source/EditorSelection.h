@@ -26,6 +26,9 @@ public:
 	 */
 	bool SetWorld(World* newWorld);
 
+	/** 관찰 중인 World다. 분리했으면 nullptr다. 비소유다. */
+	World* GetWorld() const { return observedWorld; }
+
 	/** 선택을 이 객체 하나로 바꾸고 폴더 선택은 비운다. 관찰 중인 World에 미등록이거나 삭제 예정이면 기존 선택을 유지하고 false를 반환한다. */
 	bool Select(GameObject* gameObject);
 

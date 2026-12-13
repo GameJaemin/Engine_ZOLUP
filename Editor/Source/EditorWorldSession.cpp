@@ -81,13 +81,24 @@ EditorWorldSession::EditorWorldSession(WorldContext& inEditContext, WorldContext
 	, playContext(inPlayContext)
 {
 	editContext.SetRunning(false);
-	editContext.SetWorld(std::make_unique<World>());
+	editContext.SetWorld(std::make_unique<World>(WorldType::Editor));
 	// 빈 World가 첫 상태가 된다.
 	undoRedo.Register(*this);
+	// 게임이 다음 맵을 열면 엔진이 Play 칸의 World를 바꾼다. 선택이 그 옛 World를 볼 때만 새 World로 옮긴다(빈 선택).
+	// Play 시작과 정지처럼 세션이 직접 바꾸는 경로는 선택을 먼저 옮기므로 이 알림을 받지 않는다.
+	playReplacingSubscription = playContext.SubscribeWorldReplacing([&selection = undoSelection](World& oldWorld, World& newWorld)
+		{
+			if (selection.GetWorld() != &oldWorld) { return; }
+			if (!selection.SetWorld(&newWorld)) { selection.SetWorld(nullptr); }
+		});
+	// 게임의 "나가기"는 프로그램이 아니라 Play만 끝낸다. 엔진이 World를 도는 중이므로 여기서는 표시만 한다.
+	playContext.SetQuitGameHandler([this] { quitGameRequested = true; });
 }
 
 EditorWorldSession::~EditorWorldSession()
 {
+	playContext.SetQuitGameHandler({});
+	playContext.UnsubscribeWorldReplacing(playReplacingSubscription);
 	undoRedo.Unregister(*this);
 }
 
@@ -96,7 +107,7 @@ bool EditorWorldSession::OpenLevel(const std::filesystem::path& levelPath, Edito
 	// Edit World를 바꾸면 Play World와 원본이 어긋나므로 Play 중에는 거절한다.
 	if (playState != EditorPlayState::Editing) { return false; }
 
-	std::unique_ptr<World> newWorld = std::make_unique<World>();
+	std::unique_ptr<World> newWorld = std::make_unique<World>(WorldType::Editor);
 	if (!LoadLevel(levelPath, *newWorld).has_value()) { return false; }
 	if (!selection.SetWorld(newWorld.get())) { return false; }
 
@@ -171,7 +182,7 @@ bool EditorWorldSession::CreatePrefab(const ObjectID& rootID, const std::string&
 	if (!ReplaceSubtreeWithInstance(*snapshot, rootID, *created, assets)) { return false; }
 
 	// 실패한 새 World는 한 번도 그리지 않았으므로 렌더 자원을 정리할 필요 없이 버린다.
-	std::unique_ptr<World> newWorld = std::make_unique<World>();
+	std::unique_ptr<World> newWorld = std::make_unique<World>(WorldType::Editor);
 	if (!RestoreWorld(*snapshot, *newWorld)) { return false; }
 
 	// 파일 저장보다 먼저 옮긴다. 저장 뒤에 실패하면 쓴 파일을 지워야 하지만, 지금 실패하면 선택이 기존 World에 그대로 있다.
@@ -297,7 +308,7 @@ bool EditorWorldSession::RestoreUndoState(const EditorUndoState& state)
 	const LevelUndoState& levelState = static_cast<const LevelUndoState&>(state);
 
 	// 실패한 새 World는 한 번도 그리지 않았으므로 렌더 자원을 정리할 필요 없이 버린다. 실패 이유는 RestoreWorld가 로그로 남긴다.
-	std::unique_ptr<World> newWorld = std::make_unique<World>();
+	std::unique_ptr<World> newWorld = std::make_unique<World>(WorldType::Editor);
 	if (!RestoreWorld(levelState.snapshot, *newWorld)) { return false; }
 
 	// 객체는 새로 만들어져 주소가 바뀌지만 ObjectID는 같으므로 ID로 다시 선택한다. 그 상태에 없는 객체만 선택에서 빠진다.
@@ -337,7 +348,7 @@ bool EditorWorldSession::ReimportAssetFile(std::string_view assetPath, EditorSel
 	std::optional<SceneSnapshot> reloaded = ReadLevelDocument(document, assets, context);
 	if (!reloaded.has_value()) { return false; }
 	if (!ExpandPrefabInstances(reloaded->objects, nullptr, assets, context)) { return false; }
-	std::unique_ptr<World> newWorld = std::make_unique<World>();
+	std::unique_ptr<World> newWorld = std::make_unique<World>(WorldType::Editor);
 	if (!RestoreWorld(*reloaded, *newWorld)) { return false; }
 
 	const SelectionRecord selectionRecord = RecordSelection(selection);
@@ -408,7 +419,7 @@ bool EditorWorldSession::ApplyPrefab(const ObjectID& rootID, EditorSelection& se
 	std::optional<SceneSnapshot> reloaded = ReadLevelDocument(document, assets, context);
 	if (!reloaded.has_value()) { return restorePreviousFile(); }
 	if (!ExpandPrefabInstances(reloaded->objects, nullptr, assets, context)) { return restorePreviousFile(); }
-	std::unique_ptr<World> newWorld = std::make_unique<World>();
+	std::unique_ptr<World> newWorld = std::make_unique<World>(WorldType::Editor);
 	if (!RestoreWorld(*reloaded, *newWorld)) { return restorePreviousFile(); }
 
 	const SelectionRecord selectionRecord = RecordSelection(selection);
@@ -434,7 +445,7 @@ bool EditorWorldSession::StartPlay(EditorSelection& selection)
 	if (!snapshot.has_value()) { return false; }
 
 	// 실패한 새 World는 한 번도 그리지 않았으므로 렌더 자원을 정리할 필요 없이 버린다.
-	std::unique_ptr<World> newWorld = std::make_unique<World>();
+	std::unique_ptr<World> newWorld = std::make_unique<World>(WorldType::PlayInEditor);
 	if (!RestoreWorld(*snapshot, *newWorld)) { return false; }
 
 	const SelectionRecord selectionRecord = RecordSelection(selection);
@@ -467,22 +478,6 @@ void EditorWorldSession::StopPlay(EditorSelection& selection)
 	// EndPlay와 조명 슬롯 비우기는 SetWorld가 한다. Edit World는 다음 그리기에서 슬롯을 다시 연결한다.
 	playContext.SetWorld(nullptr);
 	playState = EditorPlayState::Editing;
-}
-
-bool EditorWorldSession::ReplacePlayWorld(const std::filesystem::path& path, EditorSelection& selection)
-{
-	if (playState == EditorPlayState::Editing) { return false; }
-
-	// LoadLevel은 실패 이유를 로그로 남기고 새 World를 빈 채로 둔다. 한 번도 그리지 않았으므로 그대로 버린다.
-	std::unique_ptr<World> newWorld = std::make_unique<World>();
-	if (!LoadLevel(path, *newWorld)) { return false; }
-
-	// 파괴할 Play World의 객체를 계속 가리키지 않도록 선택을 새 World로 옮긴다(빈 선택).
-	if (!selection.SetWorld(newWorld.get())) { selection.SetWorld(nullptr); }
-
-	// 옛 Play World의 EndPlay와 조명 슬롯 비우기는 SetWorld가 한다. 새 World는 다음 엔진 갱신에서 BeginPlay를 받는다.
-	playContext.SetWorld(std::move(newWorld));
-	return true;
 }
 
 bool EditorWorldSession::SetPaused(bool paused)

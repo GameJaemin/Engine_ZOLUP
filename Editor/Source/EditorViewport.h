@@ -83,6 +83,9 @@ public:
 	 */
 	bool BuildAudioListener(AudioListenerPose& pose) override;
 
+	/** 에디터 카메라를 조작하는 중이면 Captured를 준다. 그 밖에는 GameView 역할이고 패널이 포커스를 가졌을 때만 World의 요청을 준다. */
+	bool BuildCursorMode(CursorMode& mode) override;
+
 	/** Play 중 EditorView 역할이면 false라 게임 UI는 게임 창에만 나온다. */
 	bool ShouldDrawWidgets() const override { return playRole != EditorViewportPlayRole::EditorView; }
 

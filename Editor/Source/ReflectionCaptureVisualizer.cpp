@@ -15,10 +15,10 @@ namespace
 	constexpr float LineThickness = 1.5f;
 
 	/** 반사 구슬 모양: 원 테두리와 왼쪽 위의 작은 하이라이트 */
-	void DrawReflectionCaptureIcon(ImDrawList& drawList, const ImVec2& center, ImU32 color)
+	void DrawReflectionCaptureIcon(ImDrawList& drawList, const ImVec2& center, ImU32 color, float scale)
 	{
-		drawList.AddCircle(center, 6.5f, color, 0, 1.5f);
-		drawList.AddCircleFilled(ImVec2{ center.x - 2.5f, center.y - 2.5f }, 2.0f, color);
+		drawList.AddCircle(center, 6.5f * scale, color, 0, 1.5f * scale);
+		drawList.AddCircleFilled(ImVec2{ center.x - 2.5f * scale, center.y - 2.5f * scale }, 2.0f * scale, color);
 	}
 
 	/** 선택한 객체의 선택 범위 상자를 그린다. 카메라가 이 상자 안에 있을 때 이 캡처가 IBL 후보가 된다(고르는 규칙은 RenderScene). 상자에는 객체의 위치, 회전, 배율이 적용된다. */

@@ -52,7 +52,7 @@ bool RegisterPrototypeMapComponents(TypeRegistry<Component> &registry)
 	if (!registry.Register<C, Component>("ContentPlacementData", {.isInternal = true, .description = "Saved data of every content component"}) ||
 		!registry.Register<LegacyPlacementComponent, C>("PrototypePlacementComponent", {.description = "BabyDoll prototype gameplay placement (all fields); edit pose with Transform"}) ||
 		!ContentAuthoring::RegisterViews(registry) ||
-		!registry.Register<PrototypeMapComponent, SceneCapture2DComponent>("PrototypeMapComponent"))
+		!registry.Register<PrototypeMapComponent, Component>("PrototypeMapComponent"))
 	{
 		return false;
 	}
@@ -62,11 +62,6 @@ bool RegisterPrototypeMapComponents(TypeRegistry<Component> &registry)
 	ok = registry.AddField<PrototypeMapComponent>("firstLevel", [](const PrototypeMapComponent& c) { return c.firstLevel; }, [](PrototypeMapComponent& c, const std::string& value) { c.firstLevel = value; }, {.displayName = "새 게임 시작 맵 (게임 실행기)"}) && ok;
 	ok = registry.AddField<PrototypeMapComponent>("startChapter", [](const PrototypeMapComponent& c) { return c.startChapter; }, [](PrototypeMapComponent& c, int value) { if (value < 1 || value > 2) { return false; } c.startChapter = value; return true; }, {.displayName = "시작 챕터 (1: 1층, 2: 지하 1층)"}) && ok;
 	ok = registry.AddField<PrototypeMapComponent>("soloControls", &PrototypeMapComponent::GetSoloControls, &PrototypeMapComponent::SetSoloControls) && ok;
-ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMapComponent& c) { return c.assistMode; }, [](PrototypeMapComponent& c, int value) { if (value < 0 || value > 2) { return false; } c.assistMode = value; return true; }, {.enumNames = {"A - Ignore mistakes", "B - Interaction sounds only", "C - Reduce mistake radius"}}) && ok;
-	ok = registry.AddField<PrototypeMapComponent>("assistDeathCount", [](const PrototypeMapComponent& c) { return c.assistDeathCount; }, [](PrototypeMapComponent& c, float value) { c.assistDeathCount = value; }) && ok;
-	ok = registry.AddField<PrototypeMapComponent>("assistIgnoreCount", [](const PrototypeMapComponent& c) { return c.assistIgnoreCount; }, [](PrototypeMapComponent& c, float value) { c.assistIgnoreCount = value; }) && ok;
-	ok = registry.AddField<PrototypeMapComponent>("assistWrongSoundScale", [](const PrototypeMapComponent& c) { return c.assistWrongSoundScale; }, [](PrototypeMapComponent& c, float value) { c.assistWrongSoundScale = value; }) && ok;
-	ok = registry.AddField<PrototypeMapComponent>("mapViewPause", [](const PrototypeMapComponent& c) { return c.mapViewPause; }, [](PrototypeMapComponent& c, bool value) { c.mapViewPause = value; }) && ok;
 	ok = registry.AddField<PrototypeMapComponent>("sceneryArtToCollisionPreview", [](const PrototypeMapComponent&) { return false; }, [](PrototypeMapComponent& c, bool run) { return run && c.GetGameObject() && ContentAuthoring::SceneryArtToCollisionPreview(c.GetGameObject()->GetWorld()) > 0; }, {.displayName = "배경 교체: 벽·바닥 아트 지우고 충돌 영역 표시"}, true) && ok;
 #define FIELD(name) ok = ContentFieldViews::Expose(registry, #name, [](const C &c) { return c.item.name; }, [](C &c, decltype(ContentItem::name) value) { c.item.name = value; }) && ok
 	FIELD(source);
@@ -99,7 +94,7 @@ ok = registry.AddField<PrototypeMapComponent>("assistMode", [](const PrototypeMa
 	// both mouths + body + 30cm; hiding spot: its entry side).
 	ok = ContentFieldViews::Expose(registry,"fitInteractionTrigger",[](const C&){return false;},[](C& c,bool run){
 		auto* object=c.GetGameObject();
-		if(!run||!object||object->GetWorld().HasBegunPlay())return run?false:true;
+		if(!run||!object||!object->GetWorld().IsEditorWorld())return run?false:true;
 		auto* trigger=InteractionTrigger::Find(*object);
 		if(!trigger)
 		{

@@ -4,8 +4,8 @@ auto ScenarioPresentation::FirstFloorGoal(const LevelScenario &s, bool inPassage
                            bool doorOpen, bool creatureInside) -> Goal {
   if (s.chapter != 1)
     return {!s.Flag("power")            ? "connector.slot"
-            : !s.Flag("confined")       ? "shutter.panel"
             : !s.Flag("elevator.power") ? "generator"
+            : !s.Flag("card2")          ? "L2:cardkey"
             : !s.Flag("belt.up")        ? "belt.panel"
                                         : "cargo.reader",
             11, 5};

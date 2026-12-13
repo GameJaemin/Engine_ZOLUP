@@ -22,7 +22,6 @@ std::string EncodePrototypeCheckpoint(const PrototypeCheckpoint& state)
 	writer.StartObject(); writer.Key("version"); writer.Int(2);
 	writer.Key("layout"); writer.String("babydoll-graybox-1");
 	writer.Key("contentRevision");writer.String(state.contentRevision.c_str());writer.Key("checkpointID");writer.String(state.checkpointID.c_str());
-	writer.Key("v4State"); writer.String(state.v4State.c_str());
 	writer.Key("scenarioState"); writer.String(state.scenarioState.c_str());
 	writer.Key("facingYaw");writer.Double(state.facingYaw);
 	array("player",{state.playerPosition.x,state.playerPosition.y,state.playerPosition.z,static_cast<double>(state.playerLastFoot),static_cast<double>(state.progress.stage)});
@@ -196,7 +195,6 @@ bool DecodePrototypeCheckpoint(std::string_view json, PrototypeCheckpoint& outpu
 			state.gameplay.push_back(std::move(item));
         }
     }
-    if (d.HasMember("v4State")) { if (!d["v4State"].IsString()) { return false; } state.v4State = d["v4State"].GetString(); }
 	if (d.HasMember("gameplay"))
 	{
 		for (rapidjson::SizeType i = 0; i < d["gameplay"].Size(); ++i)

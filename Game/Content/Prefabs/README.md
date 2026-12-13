@@ -88,14 +88,15 @@
 
 ## 소리 표시 (씬뷰)
 
-소리 줄(`ObjectSoundEventComponent`)이나 Ambient Sound(`SoundEmitterContentComponent`)가 붙은 오브젝트는 씬뷰에 스피커 아이콘이 뜬다. 아이콘을 클릭하면 그 소리 오브젝트가 선택된다.
+소리 줄(`ObjectSoundEventComponent`)이나 Ambient Sound(`SoundEmitterContentComponent`)가 붙은 오브젝트는 씬뷰에 스피커 아이콘이 뜬다. 아이콘을 클릭하면 그 소리 오브젝트가 선택되고, 선택한 동안 아래 반경 원이 보인다(라이트 범위와 같은 방식).
 
 - **빨간 원**: 스티치가 듣는 반경. 소리 줄의 `스티치가 듣는 반경 (cm)`. 스티치 반응이 Ignore이거나 `반경 무시`면 없다.
 - **파란 원**: 플레이어에게 들리는 거리. 효과음 ID의 `Config/AudioCues.json` `maxDistanceCm`, Ambient Sound는 `maxDistance`. 2D 소리(방 공기음 등)와 최대 거리가 없는 소리는 없다.
 - 원은 소리 오브젝트 높이의 수평면에 그린다. 값을 바꾸면 바로 따라간다.
-- 원을 끄려면: 소리 오브젝트의 `SoundIconMarkerComponent`에서 `반경 원 표시`를 끈다(오브젝트마다).
-- 아이콘(`SoundIconMarkerComponent`)은 에디터 표시용이다. 소리를 내지 않는다. Kit 소리 프리팹과 Radio에는 들어 있고, 다른 곳에 소리 줄을 붙이면 에디터가 자동으로 붙인다(맵에 저장됨).
-- 원은 화면에 그릴 때만 있고 맵 파일·Undo·Play에는 들어가지 않는다.
+- 원은 소리 줄 오브젝트 자체를 선택했을 때만 보인다. 부모(예: `Reception radio`)를 선택하면 보이지 않으니 아이콘이나 Hierarchy의 소리 줄을 선택한다. 여러 소리의 원을 함께 보려면 여러 개를 선택한다.
+- 선택해도 원을 숨기려면 뷰포트 `Show` 팝업에서 `소리 반경`을 끈다. 아이콘은 남는다.
+- 아이콘과 원은 소리 컴포넌트에 등록된 에디터 표시라서 컴포넌트를 따로 붙이지 않는다. 소리를 내지 않는다.
+- 원은 에디터 선으로 그려서 맵 파일, Undo, Play에 들어가지 않는다. 벽이나 바닥에 가려지지 않고 항상 위에 보인다.
 
 ## Common/
 
@@ -127,7 +128,7 @@
 | One-way Partition | 일방통행 (전시실→메인홀) | 한쪽으로만 지나감 |
 | Door Frame Sign | Door frame / destination sign | 문틀 위 행선 표지 (아트) |
 | Landmark Sign | 수장고 / landmark 등 | 방 랜드마크 표지 (아트) |
-| Broken Glass Patch | Broken glass patch (replaceable) | 깨진 유리 조각 5개 (아트) |
+| Broken Glass Patch | Broken glass patch (replaceable) | 깨진 유리 (SM_GlassShards_Only). 트리거 내장: 첫 밟음은 TRG01_08 돌파(TRG01_08 자체 진입 영역도 그대로 유지), 이후 밟을 때마다 그 유리 위치에 `glass_step` 소음. TRG01_08은 스티치를 바리케이드 앞에 두고 부순 뒤, 테이블을 부수고 실제로 밟은 유리 쪽으로 다가온다(스크립트의 `trigger` = 발동시킨 영역). 옮기거나 복사해도 그대로 동작한다. 크기를 바꿀 때는 기능의 halfExtents, 아트 scale(=2×반크기/63), 두 트리거의 halfExtents를 같이 맞춘다. 소리는 `Config/AudioCues.json`의 `glass_step` WAV를 교체한다 |
 | Museum Ceiling | Museum ceiling (Play only) | 1층 천장, Play에서만 보임 |
 | Radio Set Art | 라디오 | 라디오 모양 소품 (아트) |
 | Furniture Barricade | 가구 바리케이드 | 막힌 통로 소품 |

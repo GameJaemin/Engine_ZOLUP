@@ -5,6 +5,10 @@ namespace
 	constexpr float Radius = 60.0f;
 	constexpr float Height = 296.0f;
 	constexpr float ArrivalDistance = 18.0f;
+	// Shortcuts and look-ahead keep a few cm off walls: a line that only just
+	// clears a doorway corner at the exact body radius lets the turning agent
+	// clip the corner and grind against it for seconds.
+	float SteerRadius(const PrototypeConfig& config) { return config.monsterRadius + (config.monsterRadius < 60 ? 8.0f : 4.0f); }
 }
 
 void AgentMovement::Reset(const Vector3& spawn, float facingYaw)
@@ -35,7 +39,7 @@ void AgentMovement::Plan(const Vector3& goal, const GameplaySpace& space, const 
 		std::size_t furthest = first;
 		for (std::size_t candidate = first + 1; candidate < raw.size(); ++candidate)
 		{
-			if (space.CanTraverse(anchor, raw[candidate], config.monsterRadius + (config.monsterRadius<60?0.0f:4.0f), Height)) { furthest = candidate; }
+			if (space.CanTraverse(anchor, raw[candidate], SteerRadius(config), Height)) { furthest = candidate; }
 		}
 		path.push_back(raw[furthest]);
 		anchor = raw[furthest];
@@ -97,8 +101,8 @@ void AgentMovement::Step(const Vector3& goal, float targetSpeed, float deltaTime
 		pathIndex = 0;
 	}
 	// 같은 목적지의 경로를 주기적으로 초기화하지 않아 격자점 뒤로 되돌아가지 않는다.
-	if (!path.empty() && space.IsFree(goal, config.monsterRadius + (config.monsterRadius<60?0.0f:4.0f), Height) && space.CanTraverse(path.back(), goal, config.monsterRadius + (config.monsterRadius<60?0.0f:4.0f), Height)) { path.back() = goal; }
-	while (pathIndex + 1 < path.size() && space.CanTraverse(position, path[pathIndex + 1], config.monsterRadius + (config.monsterRadius<60?0.0f:4.0f), Height)) { ++pathIndex; }
+	if (!path.empty() && space.IsFree(goal, SteerRadius(config), Height) && space.CanTraverse(path.back(), goal, SteerRadius(config), Height)) { path.back() = goal; }
+	while (pathIndex + 1 < path.size() && space.CanTraverse(position, path[pathIndex + 1], SteerRadius(config), Height)) { ++pathIndex; }
 	if (pathIndex >= path.size()) { Stop(deltaTime, config, space); return; }
 	Vector3 aim = path[pathIndex];
 	float remaining = PrototypeMath::Distance(position, aim);
@@ -113,7 +117,7 @@ void AgentMovement::Step(const Vector3& goal, float targetSpeed, float deltaTime
 			if (length > 0.001f)
 			{
 				const Vector3 ahead = aim + next * ((std::min)(config.monsterLookAhead - distance, length) / length);
-				if (space.CanTraverse(position, ahead, config.monsterRadius + (config.monsterRadius<60?0.0f:4.0f), Height)) { aim = ahead; }
+				if (space.CanTraverse(position, ahead, SteerRadius(config), Height)) { aim = ahead; }
 			}
 		}
 	}

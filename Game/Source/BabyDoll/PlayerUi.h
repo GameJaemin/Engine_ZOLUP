@@ -12,7 +12,13 @@ struct PlayerUi {
   PlayerUi();
   PlayerGameHud game;
   PlayerModalHud modal;
-  BabyDoll::HudRoot hud;
+  // 메뉴는 1920×1080 한 장으로 짰으므로 화면 가운데 아트보드에 놓는다.
+  BabyDoll::HudRoot hud{BabyDoll::HudRoot::Layout::Artboard};
+  // Level change fade over the whole Game view. Attached after the other
+  // roots so it covers them.
+  BabyDoll::HudRoot levelFade;
+  BabyDoll::HudRoot::Image levelFadeShade;
+  BabyDoll::HudRoot::Text levelFadeText;
   BabyDoll::HudRoot::Image shade;
   BabyDoll::HudRoot::Text title, notice, hint;
   // 메뉴 줄 글자. 설정 화면에서는 rows가 항목 이름, values가 값 칸이다.
@@ -27,6 +33,14 @@ struct PlayerUi {
   float volume = 1, sensitivity = .1f;
   bool disableAssist = false, loaded = false;
   bool soloControls = false, soloWasd = false;
+  // 화면 오른쪽 아래 심박 표시(숫자 · 심전도). 기본은 켜짐.
+  bool heartMonitor = true;
+  // 캐릭터 가슴 위에서 뛰는 심장(BodyHeartVisual). 기본은 꺼짐.
+  bool heartVisual = false;
+  // 박동마다 나는 심장 소리. 기본은 켜짐.
+  bool heartSound = true;
+  // 발을 틀렸을 때 틀린 발 쪽 화면 절반에 번지는 붉은 효과. 기본은 꺼짐.
+  bool mistakeFlash = false;
   // 스티치 추격 중 화면 오른쪽 위 후방 CCTV 화면 표시.
   bool rearCam = false;
   // 스티치 앞의 빨간 불(정면 조명 + 보조 조명). 기본은 꺼짐.
@@ -48,9 +62,14 @@ struct PlayerUi {
   GameKeyBindings bindings;
   int captureBinding = -1;
   std::string bindingMessage;
-  // Physical Game view size. Auto fills the available editor Play area.
-  int resolution = 0;
-  static constexpr std::array<std::array<int, 2>, 5> Resolutions{
+  // 화면 모드. 켜면 테두리 없는 창으로 모니터 전체를 덮고, 끄면 창 모드(아래 해상도)다. 기본은 켜짐.
+  // 엔진 DisplaySettings가 게임 실행에서만 창에 적용하고 에디터 창은 바꾸지 않는다.
+  bool borderlessWindow = true;
+  // 창 모드 해상도(가로, 세로 클라이언트 실제 픽셀). 0 × 0은 창 크기를 바꾸지 않는다.
+  // 메뉴는 엔진이 알려 주는 모니터 지원 해상도에서 고른다(SettingsMenu::WindowSizes).
+  std::array<int, 2> windowSize{0, 0};
+  // 예전 설정 파일의 "resolution" 번호가 가리키던 크기다. 읽을 때만 쓴다.
+  static constexpr std::array<std::array<int, 2>, 5> LegacyResolutions{
       {{0, 0}, {1280, 720}, {1920, 1080}, {2560, 1440}, {3840, 2160}}};
   std::string settingsPath = "Game/Saved/BabyDoll/Settings.json";
   float transition = 0, transitionDuration = 1.8f;

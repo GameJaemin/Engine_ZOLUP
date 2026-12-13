@@ -24,12 +24,13 @@ namespace
 	// near부터 이 거리(cm)까지만 그린다. far가 더 가까우면 far까지 그린다.
 	constexpr float MaxDisplayDepth = 1000.0f;
 
-	void DrawCameraIcon(ImDrawList& drawList, const ImVec2& center, ImU32 color)
+	void DrawCameraIcon(ImDrawList& drawList, const ImVec2& center, ImU32 color, float scale)
 	{
 		const float x = center.x;
 		const float y = center.y;
-		drawList.AddRectFilled(ImVec2{ x - 7.0f, y - 4.0f }, ImVec2{ x + 2.0f, y + 4.0f }, color, 1.0f);
-		drawList.AddQuadFilled(ImVec2{ x + 2.0f, y - 2.0f }, ImVec2{ x + 7.0f, y - 4.0f }, ImVec2{ x + 7.0f, y + 4.0f }, ImVec2{ x + 2.0f, y + 2.0f }, color);
+		const float s = scale;
+		drawList.AddRectFilled(ImVec2{ x - 7.0f * s, y - 4.0f * s }, ImVec2{ x + 2.0f * s, y + 4.0f * s }, color, 1.0f * s);
+		drawList.AddQuadFilled(ImVec2{ x + 2.0f * s, y - 2.0f * s }, ImVec2{ x + 7.0f * s, y - 4.0f * s }, ImVec2{ x + 7.0f * s, y + 4.0f * s }, ImVec2{ x + 2.0f * s, y + 2.0f * s }, color);
 	}
 
 	/** 카메라 앞 depth(cm) 위치에 놓인 시야 사각형의 반폭과 반높이(cm)다. 직교 모드는 depth와 상관없다. */

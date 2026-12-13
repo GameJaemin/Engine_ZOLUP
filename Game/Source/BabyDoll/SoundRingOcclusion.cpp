@@ -1,25 +1,26 @@
 #include "SoundRingOcclusion.h"
 
+#include "Camera/CameraViewInfo.h"
 #include "Core/Math/Matrix4x4.h"
 #include "Core/Math/Vector3.h"
-#include "Renderer/SceneRenderRequest.h"
 #include <algorithm>
 #include <cmath>
 
-void AppendSoundRingOcclusion(SceneRenderRequest &request, const Vector3 &center,
+void AppendSoundRingOcclusion(std::string &shaderPath, std::vector<float> &parameters,
+                              const CameraViewInfo &view, const Vector3 &center,
                               float radius, const Vector3 &color, float opacity,
                               int style) {
   if (style == 3 || radius <= 1.f || opacity <= 0.f ||
-      request.camera.projectionMode != CameraProjectionMode::Perspective)
+      view.projectionMode != CameraProjectionMode::Perspective)
     return;
   // 맵 Play는 카메라의 단일 후처리를 쓰므로 추격 효과와 같은 패스에 합성한다.
-  if (request.postProcessPasses.empty())
-    request.postProcessPasses.push_back(
-        {"Game/Content/BabyDoll/Shaders/ChaseView_PS.hlsl", {0, 0, 0}});
-  auto &values = request.postProcessPasses.front().parameters;
+  if (shaderPath.empty()) {
+    shaderPath = "Game/Content/BabyDoll/Shaders/ChaseView_PS.hlsl";
+    parameters = {0, 0, 0};
+  }
+  auto &values = parameters;
   values.resize(3);
   values.push_back(float(std::clamp(style, 0, 2) + 1));
-  const auto &view = request.camera;
   const auto axes = Matrix4x4::CreateFromQuaternion(view.rotation);
   const float tanHalf = std::tan(view.verticalFovDegrees * .00872664626f);
   values.insert(values.end(), {

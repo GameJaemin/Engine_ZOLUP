@@ -9,12 +9,14 @@
 
 class FontAtlasPage;
 class Texture2D;
+class TextureRenderTarget2D;
 
 /**
  * 요소가 쓰는 텍스처다. 빈 shared_ptr 또는 nullptr이면 텍스처 없이 color만으로 채운다.
  * FontAtlasPage는 비소유이며 GlyphCache가 장을 지우지 않으므로 엔진이 끝날 때까지 유효하다.
+ * TextureRenderTarget2D는 이 목록이 위젯 제출이 끝날 때까지 살려 둔다. 아직 텍스처가 없거나 해제되었으면 그 요소는 그리지 않는다.
  */
-using WidgetTextureSource = std::variant<std::shared_ptr<const Texture2D>, const FontAtlasPage*>;
+using WidgetTextureSource = std::variant<std::shared_ptr<const Texture2D>, const FontAtlasPage*, std::shared_ptr<const TextureRenderTarget2D>>;
 
 /** 화면에 그릴 사각형 하나다. */
 struct WidgetDrawElement

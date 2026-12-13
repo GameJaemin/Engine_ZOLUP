@@ -65,7 +65,7 @@ std::optional<ContentSoundEvent> GetContentSoundEvent(ContentBehavior behavior)
 	}
 }
 
-bool ValidateContentDocument(const ContentDocument& doc, std::string& error, bool floorMonsters)
+bool ValidateContentDocument(const ContentDocument& doc, std::string& error)
 {
 	if (doc.items.size() > 4096)
 	{
@@ -89,12 +89,12 @@ bool ValidateContentDocument(const ContentDocument& doc, std::string& error, boo
 			!Finite(i.puzzleBallX)||i.puzzleBallX<=0||!Finite(i.puzzleBallY)||i.puzzleBallY<=0||!Finite(i.alarmSeconds)||i.alarmSeconds<0)) {
 			error="Invalid reusable puzzle values: "+i.name;return false;
 		}
-		if (doc.independent && (i.kind == ContentKind::Existing || !i.source.empty() || !i.templateSource.empty()))
+		if ((i.kind == ContentKind::Existing || !i.source.empty() || !i.templateSource.empty()))
 		{
 			error = "Independent maps cannot reference a Gallery placement: " + i.name;
 			return false;
 		}
-		if (i.kind == ContentKind::Exit && (!doc.independent || (i.enabled && ++exits > 1)))
+		if (i.kind == ContentKind::Exit && i.enabled && ++exits > 1)
 		{
 			error = "An independent map supports one active chapter exit.";
 			return false;
@@ -153,7 +153,7 @@ bool ValidateContentDocument(const ContentDocument& doc, std::string& error, boo
 		error = "Only one Player Start may be enabled; enabled now: " + playerNames + ". Disable or delete the others.";
 		return false;
 	}
-	if (monsters > (floorMonsters ? 2 : 1))
+	if (monsters > 2)
 	{
 		error = "Too many enabled Monster Starts: " + monsterNames + ". Disable or delete the extra ones.";
 		return false;
@@ -169,7 +169,8 @@ std::string EncodeContentDocument(const ContentDocument& doc)
 	w.Key("version");
 	w.Int(1);
 	w.Key("baseLayout");
-	w.String(doc.independent ? "babydoll-independent-1" : "babydoll-graybox-1");
+	// 지문 문자열을 유지해야 이전 체크포인트 파일 이름과 LAN 지문이 그대로 맞는다.
+	w.String("babydoll-independent-1");
 	w.Key("items");
 	w.StartArray();
 	for (const auto& i : doc.items)

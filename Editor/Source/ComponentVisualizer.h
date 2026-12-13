@@ -11,6 +11,7 @@
 #include <type_traits>
 #include <typeindex>
 #include <typeinfo>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -36,7 +37,11 @@ struct ComponentVisualizer
 	// Show 팝업에서 이 선 표시를 켜고 끄는 항목 이름이다. 같은 이름의 표시는 함께 켜지고 꺼진다. drawLines가 있으면 비워 두지 않는다.
 	std::string showName;
 	// 아이콘 모양을 center(ImGui 화면 좌표) 중심으로 그린다. 배경 원은 뷰포트가 그린다. 비어 있으면 아이콘이 없다.
-	std::function<void(ImDrawList&, const ImVec2& center, ImU32 color)> drawIcon;
+	// 모양 좌표와 굵기는 배율 100% 기준 픽셀로 적고 scale(모니터 DPI 배율)을 곱한다.
+	std::function<void(ImDrawList&, const ImVec2& center, ImU32 color, float scale)> drawIcon;
+	// 이 컴포넌트의 아이콘을 둘 객체를 outTargets에 더한다. 아이콘 위치는 항상 이 함수로 정해진다.
+	// 등록 때 비어 있으면 컴포넌트가 붙은 객체 하나를 더하는 함수로 채운다. drawIcon이 없으면 쓰지 않는다.
+	std::function<void(const Component&, std::vector<const GameObject*>& outTargets)> iconTargets;
 	// 선을 그린다. view는 이번 호출만의 복사본이라 색과 굵기를 정해서 그린다. 숨기거나 꺼진 객체에는 부르지 않는다. 비어 있으면 선이 없다.
 	std::function<void(const Component&, GizmoView view, VisualizerSelection)> drawLines;
 };
@@ -77,8 +82,11 @@ public:
 
 	// 조회
 public:
-	/** gameObject의 아이콘 표시다. 아이콘을 가진 표시가 여럿 맞으면 먼저 등록한 것이다. 없으면 nullptr이다. */
-	const ComponentVisualizer* FindIcon(const GameObject& gameObject) const;
+	/**
+	 * world에서 아이콘을 받을 객체와 그 표시를 모은다. 한 객체에 여럿이 맞으면 먼저 등록한 표시다.
+	 * 지울 예정인 객체의 컴포넌트는 건너뛴다. 대상 객체의 숨김, 꺼짐, 화면 밖 검사는 호출자가 한다.
+	 */
+	std::unordered_map<const GameObject*, const ComponentVisualizer*> CollectIcons(const World& world) const;
 
 	/** 선 표시의 showName을 등록 순서대로 중복 없이 돌려준다. Show 팝업이 이 순서로 나열한다. */
 	const std::vector<std::string>& GetShowNames() const { return showNames; }

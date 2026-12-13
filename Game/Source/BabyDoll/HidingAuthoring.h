@@ -1,4 +1,5 @@
 #pragma once
+#include "Component/StaticMeshComponent.h"
 #include "HideTableComponent.h"
 #include "Paths.h"
 #include "TriggerAuthoring.h"
@@ -127,6 +128,8 @@ void RefreshAll();
 
 namespace HidingAuthoring {
 const GameObject *SelectedRoot();
+// ImGui panel for editor worlds. Call every frame while the editor is editing
+// (not in Play): it also refreshes the marker states the viewport draws next frame.
 void DrawPanel();
 bool Register(TypeRegistry<Component> &r);
 } // namespace HidingAuthoring

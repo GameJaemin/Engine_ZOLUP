@@ -1,7 +1,9 @@
 #include "SettingsMenu.h"
+#include "DisplaySettings.h"
 #include "PlayerUi.h"
 #include <algorithm>
 #include <array>
+#include <optional>
 #include <cmath>
 #include <cstdio>
 namespace SettingsMenu {
@@ -18,9 +20,11 @@ const std::vector<Item> &Items(int tab) {
       std::vector<Item>{Item::KeyMapping, Item::Sensitivity, Item::InvertY,
                         Item::FootHint, Item::PlayMode, Item::SoloMove,
                         Item::Guide, Item::ResetDefaults},
-      std::vector<Item>{Item::Resolution, Item::RearCam, Item::StitchRedLight,
+      // 화면 모드와 창 모드 해상도. 에디터 Play에서도 보이고 값도 저장되지만 엔진이 에디터 창에는 적용하지 않는다.
+      std::vector<Item>{Item::WindowMode, Item::Resolution, Item::HeartMonitor, Item::HeartVisual,
+                        Item::MistakeFlash, Item::RearCam, Item::StitchRedLight,
                         Item::SmashShake, Item::SoundRingOcclusion},
-      std::vector<Item>{Item::Volume},
+      std::vector<Item>{Item::Volume, Item::HeartSound},
       std::vector<Item>{Item::Assist, Item::GodMode}};
   return tabs[std::clamp(tab, 0, TabCount - 1)];
 }
@@ -51,6 +55,11 @@ std::string Label(Item item) {
   case Item::Guide: return "조작 가이드 다시 보기";
   case Item::ResetDefaults: return "기본값으로 되돌리기";
   case Item::Resolution: return "해상도";
+  case Item::WindowMode: return "화면 모드";
+  case Item::HeartMonitor: return "심박 표시";
+  case Item::HeartVisual: return "심장 시각 효과";
+  case Item::HeartSound: return "심장 소리";
+  case Item::MistakeFlash: return "발 실수 붉은 화면";
   case Item::RearCam: return "추격 CCTV 화면";
   case Item::StitchRedLight: return "스티치 빨간 불";
   case Item::SmashShake: return "내려치기 화면 흔들림";
@@ -79,12 +88,16 @@ std::string Value(const PlayerUi &ui, Item item, bool godMode,
   case Item::PlayMode: return ui.soloControls ? "솔로" : "협동";
   case Item::SoloMove:
     return ui.soloWasd ? "방향 이동" : alternatingFeet + " 교대";
-  case Item::Resolution: {
-    const auto r = PlayerUi::Resolutions[ui.resolution];
-    return ui.resolution == 0 ? "자동 (화면에 맞춤)"
-                              : std::to_string(r[0]) + " × " +
-                                    std::to_string(r[1]);
-  }
+  case Item::Resolution:
+    return ui.windowSize[0] <= 0 ? "창 크기 유지"
+                                 : std::to_string(ui.windowSize[0]) + " × " +
+                                       std::to_string(ui.windowSize[1]);
+  case Item::WindowMode:
+    return ui.borderlessWindow ? "테두리 없는 창 (화면 해상도)" : "창 모드";
+  case Item::HeartMonitor: return OnOff(ui.heartMonitor);
+  case Item::HeartVisual: return OnOff(ui.heartVisual);
+  case Item::HeartSound: return OnOff(ui.heartSound);
+  case Item::MistakeFlash: return OnOff(ui.mistakeFlash);
   case Item::RearCam: return OnOff(ui.rearCam);
   case Item::StitchRedLight: return OnOff(ui.stitchRedLight);
   case Item::SmashShake: return OnOff(ui.smashShake);
@@ -123,6 +136,11 @@ bool Step(PlayerUi &ui, Item item, int sign) {
   case Item::FootHint: ui.footHint = !ui.footHint; return true;
   case Item::PlayMode: ui.soloControls = !ui.soloControls; return true;
   case Item::SoloMove: ui.soloWasd = !ui.soloWasd; return true;
+  case Item::WindowMode: ui.borderlessWindow = !ui.borderlessWindow; return true;
+  case Item::HeartMonitor: ui.heartMonitor = !ui.heartMonitor; return true;
+  case Item::HeartVisual: ui.heartVisual = !ui.heartVisual; return true;
+  case Item::HeartSound: ui.heartSound = !ui.heartSound; return true;
+  case Item::MistakeFlash: ui.mistakeFlash = !ui.mistakeFlash; return true;
   case Item::RearCam: ui.rearCam = !ui.rearCam; return true;
   case Item::StitchRedLight: ui.stitchRedLight = !ui.stitchRedLight; return true;
   case Item::SmashShake: ui.smashShake = !ui.smashShake; return true;
@@ -131,12 +149,51 @@ bool Step(PlayerUi &ui, Item item, int sign) {
     return true;
   case Item::Assist: ui.disableAssist = !ui.disableAssist; return true;
   case Item::Resolution: {
-    const int count = int(PlayerUi::Resolutions.size());
-    ui.resolution = (ui.resolution + (sign < 0 ? count - 1 : 1)) % count;
+    const auto sizes = WindowSizes();
+    if (sizes.size() < 2)
+      return false;
+    // 지금 값의 자리에서 한 칸 옮긴다. 목록에 없는 값(다른 모니터에서 고른 크기)이면
+    // 크기 순서로 그 사이 자리에서 시작한다.
+    const auto at = std::lower_bound(sizes.begin(), sizes.end(), ui.windowSize);
+    const int count = int(sizes.size());
+    int index = int(at - sizes.begin());
+    if (at == sizes.end() || *at != ui.windowSize)
+      index -= sign < 0 ? 0 : 1;
+    ui.windowSize = sizes[((index + (sign < 0 ? -1 : 1)) % count + count) % count];
     return true;
   }
   default: return false;
   }
+}
+std::vector<std::array<int, 2>> WindowSizes() {
+  std::vector<std::array<int, 2>> sizes{{0, 0}};
+  const auto *display = DisplaySettings::Get();
+  int maxWidth = 0, maxHeight = 0;
+  std::vector<ScreenResolution> supported;
+  if (!display || !display->GetMaxWindowedResolution(maxWidth, maxHeight) ||
+      !display->GetSupportedResolutions(supported))
+    return sizes;
+  // 엔진 목록은 작은 것부터 정렬되어 있다. 창 모드로 쓸 수 없는 모니터보다 큰 크기만 뺀다.
+  for (const auto &r : supported)
+    if (r.width <= maxWidth && r.height <= maxHeight)
+      sizes.push_back({r.width, r.height});
+  return sizes;
+}
+void ApplyDisplay(const PlayerUi &ui, bool loading) {
+  auto *display = DisplaySettings::Get();
+  if (!display)
+    return;
+  // 해상도를 먼저 넘겨 창 모드로 바뀔 때 바로 그 크기가 된다.
+  display->SetWindowedResolution(ui.windowSize[0], ui.windowSize[1]);
+  // 화면 모드는 고른 값이 바뀔 때만 창에 적용해 F11 전환을 설정 저장마다 되돌리지 않는다.
+  // 처음 읽을 때는 창 모드 저장값만 적용한다. 게임은 이미 테두리 없는 창으로 시작하고,
+  // --windowed로 연 창은 그대로 둔다.
+  static std::optional<bool> applied;
+  if (loading ? !applied && !ui.borderlessWindow
+              : applied != ui.borderlessWindow)
+    display->SetWindowMode(ui.borderlessWindow ? WindowMode::WindowedFullscreen
+                                               : WindowMode::Windowed);
+  applied = ui.borderlessWindow;
 }
 void ResetDefaults(PlayerUi &ui) {
   const PlayerUi defaults;
@@ -145,7 +202,12 @@ void ResetDefaults(PlayerUi &ui) {
   ui.invertY = defaults.invertY;
   ui.footHint = defaults.footHint;
   ui.volume = defaults.volume;
-  ui.resolution = defaults.resolution;
+  ui.windowSize = defaults.windowSize;
+  ui.borderlessWindow = defaults.borderlessWindow;
+  ui.heartMonitor = defaults.heartMonitor;
+  ui.heartVisual = defaults.heartVisual;
+  ui.heartSound = defaults.heartSound;
+  ui.mistakeFlash = defaults.mistakeFlash;
   ui.rearCam = defaults.rearCam;
   ui.stitchRedLight = defaults.stitchRedLight;
   ui.smashShake = defaults.smashShake;

@@ -26,15 +26,16 @@ namespace
 	constexpr float ArrowHeadRadius = 10.0f;
 
 	/** 해 모양: 가운데 원과 상하좌우 빛줄기 */
-	void DrawLightIcon(ImDrawList& drawList, const ImVec2& center, ImU32 color)
+	void DrawLightIcon(ImDrawList& drawList, const ImVec2& center, ImU32 color, float scale)
 	{
 		const float x = center.x;
 		const float y = center.y;
-		drawList.AddCircleFilled(ImVec2{ x, y }, 3.5f, color);
-		drawList.AddLine(ImVec2{ x, y - 8.0f }, ImVec2{ x, y - 5.5f }, color, 1.5f);
-		drawList.AddLine(ImVec2{ x, y + 5.5f }, ImVec2{ x, y + 8.0f }, color, 1.5f);
-		drawList.AddLine(ImVec2{ x - 8.0f, y }, ImVec2{ x - 5.5f, y }, color, 1.5f);
-		drawList.AddLine(ImVec2{ x + 5.5f, y }, ImVec2{ x + 8.0f, y }, color, 1.5f);
+		const float s = scale;
+		drawList.AddCircleFilled(ImVec2{ x, y }, 3.5f * s, color);
+		drawList.AddLine(ImVec2{ x, y - 8.0f * s }, ImVec2{ x, y - 5.5f * s }, color, 1.5f * s);
+		drawList.AddLine(ImVec2{ x, y + 5.5f * s }, ImVec2{ x, y + 8.0f * s }, color, 1.5f * s);
+		drawList.AddLine(ImVec2{ x - 8.0f * s, y }, ImVec2{ x - 5.5f * s, y }, color, 1.5f * s);
+		drawList.AddLine(ImVec2{ x + 5.5f * s, y }, ImVec2{ x + 8.0f * s, y }, color, 1.5f * s);
 	}
 
 	/** 길이 1인 direction과 수직이고 서로도 수직인 단위 벡터 두 개를 만든다. */

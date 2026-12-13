@@ -103,5 +103,3 @@ inline int FindEscapeInteraction(const EscapeProgress& progress, const EscapeLay
 	if (distance > 1.0f && space.CameraDistance(position + Vector3{0.0f, 65.0f, 0.0f}, delta / distance, distance, 0.0f, ignore) < distance - 5.0f) { return 0; }
 	return keyTarget ? 1 : progress.HasKey() ? 2 : 3;
 }
-
-bool LoadEscapeLayout(EscapeLayout& layout);

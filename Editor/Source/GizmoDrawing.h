@@ -17,8 +17,10 @@ struct GizmoView
 	// 비소유이며 이번 프레임의 ImGui가 소유한다.
 	ImDrawList* drawList = nullptr;
 	ImU32 color = 0;
-	// 선 굵기이며 단위는 픽셀이다.
+	// 선 굵기이며 단위는 배율 100% 기준 픽셀이다. 그릴 때 pixelScale을 곱하므로 시각화 코드는 곱하지 않는다.
 	float thickness = 1.0f;
+	// 모니터 DPI 배율(ImGui::GetStyle().FontScaleDpi)이다. MakeGizmoView가 채운다. 화면에 직접 그리는 픽셀 값(글자 상자 여백 등)도 이 값을 곱한다.
+	float pixelScale = 1.0f;
 };
 
 /** 장면 이미지 크기로 투영을 계산해 outView를 채운다. 이미지가 비었거나 투영에 실패하면 false. ImGui 창을 그리는 중에 호출한다. */

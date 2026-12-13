@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "name": "BatteryConnector",
+  "source": "../../../Intermediate/AssetPipeline/BatteryConnector/BatteryConnector_Source.blend",
+  "originalSource": "Selected objects (Battery, Connetor, Battery_LED_Strip_01-05) of C:/Users/User/Documents/카카오톡 받은 파일/Object UV Set.blend; unused missing Connector_Baked_CurrentColors.png node dropped",
+  "output": "Game/Content/BabyDoll/B1F/Props/BatteryConnector",
+  "sampleRate": 24,
+  "applyModifiers": ["BEVEL"]
+}

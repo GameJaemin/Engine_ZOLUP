@@ -107,9 +107,10 @@ public:
 	 * visibility에서 숨긴 객체는 아이콘을 그리지 않으며 아이콘 클릭과 사각형 판정에도 넣지 않는다.
 	 * gizmoSettings는 모든 뷰포트 창이 함께 쓰며 이 창의 모드와 스냅 버튼이 바꾼다.
 	 * isOpen이 nullptr면 닫기 버튼이 없다. 있으면 닫기 버튼을 누른 프레임에 false가 된다.
+	 * isMaximized가 true면 최대화 버튼을 복원 버튼으로 그리고, 최대화 공간의 칸을 GetDockID에 남기지 않는다.
 	 */
 	[[nodiscard]] std::optional<std::string> Draw(EditorViewport& viewport, ViewportGizmoSettings& gizmoSettings, bool* isOpen,
-		EditorSelection& selection, const EditorVisibility& visibility, const World* world);
+		EditorSelection& selection, const EditorVisibility& visibility, const World* world, bool isMaximized);
 
 	/** 바로 앞 Draw에서 장면 이미지 위의 오른쪽 버튼 또는 휠 버튼 누름을 감지했고 기즈모를 조작 중이 아니면 true다. */
 	bool WasImageCameraPressed() const { return wasImageCameraPressed; }
@@ -122,6 +123,9 @@ public:
 
 	/** 바로 앞 Draw에서 기즈모로 선택 객체의 Transform을 바꿨으면 true다. Draw를 시작할 때 비운다. */
 	bool DidModifyWorld() const { return didModifyWorld; }
+
+	/** 바로 앞 Draw에서 최대화 또는 복원 버튼을 눌렀으면 true다. */
+	bool WasMaximizeTogglePressed() const { return wasMaximizeTogglePressed; }
 
 	/** 기본 도킹 배치와 창 생성에서 같은 이름을 사용한다. 이 패널보다 오래 쓰지 않는다. */
 	const char* GetWindowName() const { return windowName.c_str(); }
@@ -145,4 +149,6 @@ private:
 	bool didDragPastThreshold = false;
 	// Draw 시작에서 비우고 기즈모가 Transform을 바꾸면 true로 둔다. 호출자가 세션에 알릴지 판단하는 데 쓴다.
 	bool didModifyWorld = false;
+	// Draw 시작에서 비우고 최대화 또는 복원 버튼을 누르면 true로 둔다.
+	bool wasMaximizeTogglePressed = false;
 };

@@ -50,7 +50,7 @@ bool MakeGizmoView(const CameraViewInfo& cameraViewInfo, const ImVec2& imageMin,
 	Matrix4x4 projection;
 	if (!cameraViewInfo.CalculateProjectionMatrix(imageSize.x / imageSize.y, projection)) { return false; }
 
-	outView = GizmoView{ cameraViewInfo.CalculateViewMatrix() * projection, imageMin, imageSize, ImGui::GetWindowDrawList(), color, thickness };
+	outView = GizmoView{ cameraViewInfo.CalculateViewMatrix() * projection, imageMin, imageSize, ImGui::GetWindowDrawList(), color, thickness, ImGui::GetStyle().FontScaleDpi };
 	return true;
 }
 
@@ -70,7 +70,7 @@ void DrawWorldLine(const GizmoView& view, const Vector3& start, const Vector3& e
 	}
 
 	if (!(a.w > 0.0f) || !(b.w > 0.0f)) { return; }
-	view.drawList->AddLine(ToScreenPoint(view, a), ToScreenPoint(view, b), view.color, view.thickness);
+	view.drawList->AddLine(ToScreenPoint(view, a), ToScreenPoint(view, b), view.color, view.thickness * view.pixelScale);
 }
 
 void DrawWorldArc(const GizmoView& view, const Vector3& center, const Vector3& axisA, const Vector3& axisB, float radius, float startAngle, float endAngle)

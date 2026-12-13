@@ -6,8 +6,8 @@
 #include <cstddef>
 #include <map>
 #include <string>
+#include <vector>
 
-struct DebugDrawList;
 class World;
 
 /** 외곽선 모양이다. 상호작용 안내 UI의 색 상태와 짝을 이룬다 (v5 4.8). */
@@ -31,7 +31,8 @@ struct InteractionHighlightTarget
 /**
  * 게임 오브젝트와 그 모든 자손의 메시에 외곽선을 두르는 요청을 모은다.
  * 요청은 owner(요청한 시스템의 이름)마다 하나이며 Hide할 때까지 유지된다. 상호작용 안내, 튜토리얼 등 여러 시스템이 서로의 요청을 지우지 않고 쓸 수 있다.
- * 오브젝트는 ObjectID로만 기억하고 메시는 그릴 때(AppendTo) World에서 찾는다. 그래서 요청한 오브젝트가 그사이 사라져도 안전하며 그 요청은 그리지 않는다.
+ * 오브젝트는 ObjectID로만 기억하고 메시는 Apply할 때 World에서 찾는다. 그래서 요청한 오브젝트가 그사이 사라져도 안전하며 그 요청은 두르지 않는다.
+ * Apply가 칠한 오브젝트 아래 메시의 외곽선 색(StaticMeshComponent::SetOutlineColor)은 이 클래스가 관리한다. 다른 코드가 같은 메시의 색을 바꾸지 않는다.
  * 메인 스레드에서 사용한다.
  */
 class InteractionHighlight
@@ -47,11 +48,11 @@ public:
 	const InteractionHighlightTarget* Find(const std::string& owner) const;
 
 	/**
-	 * world에서 요청한 오브젝트와 자손의 StaticMeshComponent를 찾아 debugDraws에 외곽선으로 넣고, 넣은 메시 수를 반환한다.
-	 * 엔진은 이번 프레임에 실제로 그려지는 메시에만 외곽선을 두르므로 꺼진 오브젝트나 메시가 비어 있는 컴포넌트는 넣어도 보이지 않는다.
-	 * 같은 메시를 여러 owner가 요청하면 owner 이름순으로 뒤의 색이 이긴다.
+	 * 지난 Apply에서 칠한 메시의 외곽선을 지우고, world에서 요청한 오브젝트와 자손의 메시에 외곽선 색을 넣는다. 칠한 메시 수를 반환한다.
+	 * Show, Hide, HideAll 뒤에 불러야 화면에 반영된다. 같은 메시를 여러 owner가 요청하면 owner 이름순으로 뒤의 색이 이긴다.
+	 * World를 놓기 전에 HideAll 뒤 Apply를 불러 남은 색을 지운다.
 	 */
-	std::size_t AppendTo(const World& world, DebugDrawList& debugDraws) const;
+	std::size_t Apply(World& world);
 
 	/**
 	 * style의 외곽선 색이다. 선형 RGB이며 각 성분은 0부터 1이다.
@@ -61,4 +62,6 @@ public:
 
 private:
 	std::map<std::string, InteractionHighlightTarget> targets;
+	// 지난 Apply에서 칠한 오브젝트다. 다음 Apply가 이 오브젝트 아래 메시의 색을 지운다.
+	std::vector<ObjectID> paintedRoots;
 };

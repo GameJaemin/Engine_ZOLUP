@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "generator": "SeonAssetPipeline",
+  "status": "passed",
+  "asset": "Generator",
+  "blenderVersion": "5.2.3 LTS",
+  "scriptHashes": {
+    "convert_asset.py": "687c4514b640b2485d5aad61e1f1931edb004ba38bb2926cba1c47ee0e4e0df7",
+    "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
+  },
+  "profile": {
+    "schemaVersion": 1,
+    "name": "SeonEngine",
+    "maxJoints": 512,
+    "maxInfluences": 4,
+    "animationInterpolation": "LINEAR",
+    "imageFormat": "PNG",
+    "skeletonTolerance": 0.0001
+  },
+  "recipe": {
+    "schemaVersion": 1,
+    "name": "Generator",
+    "source": "../../../Intermediate/AssetPipeline/Generator/Generator_Source_NoTex.blend",
+    "originalSource": "D:/Baby Doll/지하/Generator.fbx (missing texture Baked_Parts_CurrentColors.png; switch source back once found)",
+    "output": "Game/Content/BabyDoll/B1F/Props/Generator",
+    "sampleRate": 30
+  },
+  "sources": [
+    {
+      "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\Generator\\Generator_Source_NoTex.blend",
+      "sha256": "81f416473a6f28c174d0782b94735084317d58f039f11b40e2822526805c08be"
+    }
+  ],
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\Generator\\conversion-s4tt5o5j",
+  "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\Generator",
+  "warnings": [
+    "tripo_mat_ec418e56: doubleSided is not represented by the engine material"
+  ],
+  "sourceMeshes": [
+    {
+      "name": "SM_Generator",
+      "kind": "static",
+      "vertices": 5309
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "classification": "static",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "tripo_mesh_ec418e56_Part0",
+        "kind": "static"
+      }
+    ],
+    "vertices": 17336,
+    "triangles": 8906,
+    "skins": 0,
+    "jointCounts": [],
+    "animations": [],
+    "warnings": [
+      "tripo_mat_ec418e56: doubleSided is not represented by the engine material"
+    ]
+  },
+  "files": {
+    "AssetDefinition.json": "533bca9373e20a94136282ea6a760249c807c76eea729d679b00918b060eb8e8",
+    "Generator.bin": "4c07332755d300b43e64b2bee44bd48865ab7162c7faa2d4567b179e2598ffe1",
+    "Generator.gltf": "777e0ea7c6fb3c1f080ace1fee91b493273828ef60f1149db9f409ab61cb0e39"
+  }
+}

@@ -17,6 +17,9 @@ struct Run {
   float wait = 0;
   bool arrive = false;
   bool skipping = false; // cutscene skip in progress (transient, not saved)
+  // designID of the enter volume that started this run (e.g. the glass patch
+  // stepped on). Steps name it "trigger": noise|trigger, move|trigger.
+  std::string origin;
 };
 struct Shutter {
   bool closed = false, broken = false;
@@ -66,6 +69,9 @@ struct LevelScenario {
   int chapter = 1, stage = 1, sectionDeaths = 0;
   float time = 0, cut = 0, moveTimeout = 0, ride = 0, rideElapsed = 0,
         monsterBelt = -1, alarmTime = 0;
+  // Scenario time the player stepped off the up belt while Stitch still rides
+  // (-1: not yet). Not saved: a restore starts the landing grace again.
+  float beltLandTime = -1;
   bool visible = false, scriptMonster = true, moving = false,
        forceHeart = false, saveRequested = false, assist = false;
   std::string objective = "Follow the curtain light", subtitle, readID, moveID,

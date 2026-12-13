@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "model": "Game/Content/BabyDoll/B1F/Props/BatteryConnector/BatteryConnector.gltf",
+  "classification": "static",
+  "clips": {
+    "Animation": {
+      "animationName": "Animation",
+      "durationSeconds": 6.625
+    }
+  }
+}

@@ -21,6 +21,9 @@ struct SoundStimulus
 	bool ignoreRadius = false;
 	int priority = 0;
 	std::optional<StitchState> reaction;
+	// Heard through walls and closed doors like a lure, without a lure's rank
+	// (device alarms: 기획서 발전기 "거리와 관계없이", 4.5 사물 순위).
+	bool throughWalls = false;
 };
 
 /** 매 틱 BeginFrame -> Emit -> Hear 순서로 사용한다. 실제 음원 재생과 독립이다. */
@@ -29,15 +32,17 @@ class HearingComponent final : public Component
 public:
 	void BeginFrame() { stimuli.clear(); }
 	void Emit(const Vector3& position, float radius, SoundKind kind, bool player = true, int floor = 0,
-		bool crossFloor = false, bool ignoreRadius = false, int priority = 0, std::optional<StitchState> reaction = std::nullopt);
+		bool crossFloor = false, bool ignoreRadius = false, int priority = 0, std::optional<StitchState> reaction = std::nullopt,
+		bool throughWalls = false);
 	std::optional<SoundStimulus> Hear(const Vector3& listener, int floor = 0) const;
-	void SetV4Space(const GameplaySpace* value) { soundSpace = value; }
-	static int Rank(const SoundStimulus& value, bool v4) { return v4 && value.kind == SoundKind::Forced ? 3 : v4 && value.kind == SoundKind::Lure ? 2 : value.player ? 1 : 0; }
+	/** 벽이 소리를 가리는지 볼 공간이다. nullptr이면 가림 검사를 하지 않는다. 공간은 호출자가 소유하며 이 컴포넌트보다 오래 산다. */
+	void SetSoundSpace(const GameplaySpace* value) { soundSpace = value; }
+	static int Rank(const SoundStimulus& value) { return value.kind == SoundKind::Forced ? 3 : value.kind == SoundKind::Lure ? 2 : value.player ? 1 : 0; }
 	/** v5 4.5: rank (lure/radio > player > object), then the data Priority, then the sound nearest the listener;
 	 *  the newer sound only breaks an exact distance tie. True when candidate should replace current. */
-	static bool Prefer(const SoundStimulus& candidate, const SoundStimulus& current, const Vector3& listener, bool v4)
+	static bool Prefer(const SoundStimulus& candidate, const SoundStimulus& current, const Vector3& listener)
 	{
-		const int a = Rank(candidate, v4), b = Rank(current, v4);
+		const int a = Rank(candidate), b = Rank(current);
 		if (a != b) { return a > b; }
 		if (candidate.priority != current.priority) { return candidate.priority > current.priority; }
 		// Player sounds all come from the one player: the newest position is the true one.

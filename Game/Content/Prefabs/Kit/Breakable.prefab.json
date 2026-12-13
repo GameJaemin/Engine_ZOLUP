@@ -147,11 +147,6 @@
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
-					"type": "SoundIconMarkerComponent",
-					"fields": {
-						"showRings": true
-					}
-				}, {
 					"type": "ObjectSoundEventComponent",
 					"fields": {
 						"event": 2,

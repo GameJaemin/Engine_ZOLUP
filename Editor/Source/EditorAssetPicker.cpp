@@ -105,6 +105,12 @@ namespace
 	// Missing 에셋 칸의 글자색이다.
 	constexpr ImVec4 MissingTextColor(1.0f, 0.4f, 0.4f, 1.0f);
 
+	/** 다음 선택 목록 창의 높이를 제한한다. 최대 높이는 배율 100% 기준 400픽셀에 모니터 DPI 배율을 곱한다. */
+	void LimitNextListHeight()
+	{
+		ImGui::SetNextWindowSizeConstraints(ImVec2(0.0f, 0.0f), ImVec2(FLT_MAX, 400.0f * ImGui::GetStyle().FontScaleDpi));
+	}
+
 	/**
 	 * 에셋 칸의 글자다. 없으면 "없음", Missing이면 "Missing: 경로", 그 밖에는 "이름 (경로)"다.
 	 * 이름 없는 메시도 있어 경로를 함께 보여 준다.
@@ -142,7 +148,7 @@ namespace
 		}
 
 		// 목록이 길면 스크롤하도록 높이를 제한한다.
-		ImGui::SetNextWindowSizeConstraints(ImVec2(0.0f, 0.0f), ImVec2(FLT_MAX, 400.0f));
+		LimitNextListHeight();
 		if (!ImGui::BeginPopup(PopupID)) { return false; }
 
 		bool changed = false;
@@ -215,7 +221,7 @@ namespace
 		}
 
 		// 목록이 길면 스크롤하도록 높이를 제한한다.
-		ImGui::SetNextWindowSizeConstraints(ImVec2(0.0f, 0.0f), ImVec2(FLT_MAX, 400.0f));
+		LimitNextListHeight();
 		if (!ImGui::BeginPopup(PopupID)) { return false; }
 
 		bool changed = false;
@@ -302,7 +308,7 @@ namespace
 		}
 
 		// 목록이 길면 스크롤하도록 높이를 제한한다.
-		ImGui::SetNextWindowSizeConstraints(ImVec2(0.0f, 0.0f), ImVec2(FLT_MAX, 400.0f));
+		LimitNextListHeight();
 		if (!ImGui::BeginPopup(PopupID)) { return false; }
 
 		bool changed = false;
@@ -371,7 +377,7 @@ bool PickBaseMaterial(std::string_view currentPath, std::optional<std::string>& 
 	}
 
 	// 목록이 길면 스크롤하도록 높이를 제한한다.
-	ImGui::SetNextWindowSizeConstraints(ImVec2(0.0f, 0.0f), ImVec2(FLT_MAX, 400.0f));
+	LimitNextListHeight();
 	if (!ImGui::BeginPopup(PopupID)) { return false; }
 
 	bool chosen = false;
@@ -405,7 +411,7 @@ bool PickTextureFile(const Texture2D* current, const char* noneLabel, std::optio
 	}
 
 	// 목록이 길면 스크롤하도록 높이를 제한한다.
-	ImGui::SetNextWindowSizeConstraints(ImVec2(0.0f, 0.0f), ImVec2(FLT_MAX, 400.0f));
+	LimitNextListHeight();
 	if (!ImGui::BeginPopup(PopupID)) { return false; }
 
 	bool chosen = false;

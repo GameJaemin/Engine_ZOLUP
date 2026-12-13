@@ -40,21 +40,40 @@ bool ComponentVisualizerRegistry::AddEntry(std::type_index type, std::function<b
 	const bool isNewShowName = visualizer.drawLines && std::find(showNames.begin(), showNames.end(), visualizer.showName) == showNames.end();
 	if (isNewShowName) { showNames.push_back(visualizer.showName); }
 
+	// 대부분의 표시는 컴포넌트가 붙은 객체에 아이콘을 둔다. CollectIcons가 한 경로로 다루도록 기본 함수를 채운다.
+	if (visualizer.drawIcon && !visualizer.iconTargets)
+	{
+		visualizer.iconTargets = [](const Component& component, std::vector<const GameObject*>& outTargets) { outTargets.push_back(component.GetGameObject()); };
+	}
+
 	entries.push_back(Entry{ type, std::move(isInstance), std::move(visualizer) });
 	return true;
 }
 
-const ComponentVisualizer* ComponentVisualizerRegistry::FindIcon(const GameObject& gameObject) const
+std::unordered_map<const GameObject*, const ComponentVisualizer*> ComponentVisualizerRegistry::CollectIcons(const World& world) const
 {
+	std::unordered_map<const GameObject*, const ComponentVisualizer*> icons;
+	std::vector<const GameObject*> targets;
+	// 등록 순서대로 돌고 이미 받은 객체는 건너뛰므로 먼저 등록한 표시가 이긴다.
 	for (const Entry& entry : entries)
 	{
 		if (!entry.visualizer.drawIcon) { continue; }
-		for (const std::unique_ptr<Component>& component : gameObject.GetComponents())
+		for (const std::unique_ptr<GameObject>& object : world.GetGameObjects())
 		{
-			if (entry.isInstance(*component)) { return &entry.visualizer; }
+			if (object->IsPendingDestroy()) { continue; }
+			for (const std::unique_ptr<Component>& component : object->GetComponents())
+			{
+				if (!entry.isInstance(*component)) { continue; }
+				targets.clear();
+				entry.visualizer.iconTargets(*component, targets);
+				for (const GameObject* target : targets)
+				{
+					if (target != nullptr) { icons.try_emplace(target, &entry.visualizer); }
+				}
+			}
 		}
 	}
-	return nullptr;
+	return icons;
 }
 
 void ComponentVisualizerRegistry::DrawLines(const World& world, const EditorSelection& selection, const EditorVisibility& visibility,

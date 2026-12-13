@@ -4,10 +4,10 @@ PlayerGameHud::PlayerGameHud() : bodyHeart(root) {
   for (auto &v : errors)
     v = root.AddImage();
   rear = root.AddPanel();
+  rearVideo = root.AddImage();
   card = root.AddPanel();
   cardIcon = root.AddImage();
-  bpm = root.AddText(56);
-  bpmLabel = root.AddText(20);
+  heartMonitor.Build(root);
   held = root.AddText(20);
   subtitle = root.AddText();
   radio = root.AddText();
@@ -23,8 +23,6 @@ PlayerGameHud::PlayerGameHud() : bodyHeart(root) {
     v = root.AddImage();
   for (auto &v : footLabels)
     v = root.AddText(18);
-  for (auto &v : ecg)
-    v = root.AddImage();
   for (auto &v : crosshair)
     v = root.AddImage();
 }

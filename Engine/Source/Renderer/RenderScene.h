@@ -1,11 +1,12 @@
 #pragma once
 
+#include "Core/Math/AABB.h"
 #include "Core/Math/Vector3.h"
 #include "DataHub_RTB.h"
 #include "DataHub_Types.h"
 #include "Renderer/FurRendering.h"
 
-#include <DirectXCollision.h>
+#include <DirectXMath.h>
 
 #include <array>
 #include <cstddef>
@@ -33,6 +34,7 @@ class StaticMesh;
 class StaticMeshComponent;
 struct CameraViewInfo;
 struct DebugDrawList;
+struct Frustum;
 struct Matrix4x4;
 struct ParticleSettings;
 struct SceneRenderRequest;
@@ -326,9 +328,10 @@ private:
 	 * DataHub 초기화 후 Sketch 전에 호출해 지정한 레이어의 카메라 행렬과 월드 위치를 갱신한다.
 	 * 행렬은 현재 Hakko 셰이더의 열 단위 저장에 맞춰 전치해 전달한다.
 	 * aspectRatio는 최종 출력 대상의 너비를 높이로 나눈 값이다.
+	 * 성공하면 outViewProjection에 전치하기 전의 view * projection을 쓴다.
 	 * 투영 계산에 실패하면 기존 값을 유지하고 false를 반환한다.
 	 */
-	bool PrepareCamera(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, float aspectRatio, std::uint8_t layer);
+	bool PrepareCamera(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, float aspectRatio, Matrix4x4& outViewProjection, std::uint8_t layer);
 
 	// Hakko 전역 조명 준비
 	/**
@@ -378,8 +381,10 @@ private:
 	 * 새 텍스처와 조합의 업로드 요청은 같은 프레임에 렌더러가 처리해야 한다.
 	 * 경로 변환과 할당 실패 예외는 전파한다.
 	 * 재질 미지정은 오류용 조합 0을 사용한다. 색상 텍스처가 없는 재질은 기본 흰색에 재질 색상 계수를 적용한다.
+	 * cameraFrustum은 이 레이어 카메라의 시야 평면이다. 스킨과 털이 아닌 메시는 월드 경계 상자가 그 밖이면 메인, 투명 및 외곽선 요청을 보내지 않는다.
+	 * 이때도 방향광 그림자가 활성화되어 있으면 불투명 섹션의 그림자 요청은 보낸다.
 	 */
-	bool PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, bool hasDirectionalShadow, const DebugDrawList& debugDraws, const std::unordered_set<const GameObject*>& hiddenGameObjects, float furDeltaSeconds, PreComputeSlotAllocator& computeSlots, std::uint8_t layer);
+	bool PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, const Frustum& cameraFrustum, bool hasDirectionalShadow, const DebugDrawList& debugDraws, const std::unordered_set<const GameObject*>& hiddenGameObjects, float furDeltaSeconds, PreComputeSlotAllocator& computeSlots, std::uint8_t layer);
 
 	/** color의 디버그 색 데이터 ID를 찾고 없으면 등록한다. 등록에 실패하면 0을 반환한다. */
 	Hakko::DataHub::DataBoxID FindOrAddDebugColorId(const Vector3& color);
@@ -396,12 +401,14 @@ public:
 
 private:
 	// 각 레이어의 객체 데이터에 그 레이어의 조명 슬롯을 저장한다. 컴포넌트 키는 비소유다.
-	// 값은 섹션 번호 순서인 객체 데이터 ID이며, 메시를 바꿔 섹션이 줄어도 남은 ID는 컴포넌트를 제거할 때까지 보관한다.
+	// 값은 섹션 번호를 칸 번호로 쓰는 객체 데이터 ID이며, 0은 아직 ID를 받지 않은 칸이다.
+	// 메시를 바꿔 섹션이 줄어도 남은 ID는 컴포넌트를 제거할 때까지 보관한다.
 	std::array<std::unordered_map<const StaticMeshComponent*, std::vector<Hakko::DataHub::DataBoxID>>, RENDER_LAYER_MAX> objectDataIdsByLayer;
 	// 스킨 메시 컴포넌트별 뼈 행렬 데이터 ID다. 키는 비소유이며 컴포넌트 제거 시 항목도 제거해야 한다.
 	std::unordered_map<const StaticMeshComponent*, Hakko::DataHub::DataBoxID> boneDataIds;
-	// 조명 선택 및 투명 정렬에 쓰는 메시 로컬 경계 상자다. 스킨 메시는 원본 정점 기준이다.
-	std::unordered_map<Hakko::DataHub::MeshID, DirectX::BoundingBox> meshBounds;
+	// 시야 판정, 조명 선택 및 투명 정렬에 쓰는 메시 로컬 경계 상자다. 스킨 메시는 원본 정점 기준이다.
+	// 키는 StaticMesh::GetInstanceID()다. 리임포트로 새 에셋이 되면 새 항목을 만든다.
+	std::unordered_map<std::uint64_t, AABB> meshBounds;
 	// 색별 디버그 색 데이터 ID다. 색 종류가 적다고 보고 순서대로 찾으며 쓴 색의 종류만큼 커진다.
 	std::vector<std::pair<Vector3, Hakko::DataHub::DataBoxID>> debugColorIds;
 };

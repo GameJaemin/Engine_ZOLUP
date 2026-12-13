@@ -1,0 +1,14 @@
+{
+ "name": "Posters",
+ "meshes": [
+  "SM_Posters_00_Poster1",
+  "SM_Posters_01_Poster1_001",
+  "SM_Posters_02_Poster1_002",
+  "SM_Posters_03_Poster1_003"
+ ],
+ "size_m": [
+  1.1303794167361048e-07,
+  4.460175037384033,
+  1.5251402854919434
+ ]
+}

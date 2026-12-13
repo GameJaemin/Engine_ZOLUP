@@ -41,8 +41,10 @@ auto LevelDesign::MiniGame::Start(float seconds,int count) -> void {
       colors[i] = Next() % 2;
       permutation[i] = i;
     }
+    // 처음부터 꼬인 판: 어느 전선도 자기 줄의 끝 불로 곧장 가지 않는다
+    // (Sattolo 섞기는 한 바퀴 순환을 만들어 항상 이 조건을 지킨다).
     for (int i = count-1; i > 0; --i)
-      std::swap(permutation[i], permutation[Next() % (i + 1)]);
+      std::swap(permutation[i], permutation[Next() % i]);
   }
 
 auto LevelDesign::MiniGame::Input(int color, float seconds,int required,int mistakeLimit) -> int {
@@ -51,6 +53,7 @@ auto LevelDesign::MiniGame::Input(int color, float seconds,int required,int mist
       Start(seconds,required);
       return 0;
     }
+    // 틀려도 판과 지금 자를 차례는 그대로다. 실수 칸만 하나 찬다.
     if (colors[permutation[index]] != color)
       return Fail(mistakeLimit);
     if (++index == required) {
@@ -61,8 +64,6 @@ auto LevelDesign::MiniGame::Input(int color, float seconds,int required,int mist
   }
 
 auto LevelDesign::MiniGame::Fail(int mistakeLimit) -> int {
-    running = false;
-    index = 0;
     return ++misses >= mistakeLimit ? (misses = 0, -2) : -1;
   }
 
@@ -130,7 +131,9 @@ auto LevelScenario::Bind(const ContentDocument &document) -> void {
           if (args.size() > 1 &&
               (args[0] == "spawn" || args[0] == "move" || args[0] == "attack" ||
                args[0] == "break" || args[0] == "shot") &&
-              !Find(args[1]))
+              !Find(args[1]) &&
+              !((args[0] == "spawn" || args[0] == "move") &&
+                (args[1] == "trigger" || args[1] == "player")))
             throw std::runtime_error("Missing design reference: " + args[1]);
         }
     for(const auto& [id,item]:authored)if(item->reusableDevice)
@@ -215,6 +218,7 @@ auto LevelScenario::Encode() const -> std::string {
       for (auto &l : r.lines)
         w.String(l.c_str());
       w.EndArray();
+      w.String(r.origin.c_str());
       w.EndArray();
     }
     w.EndArray();
@@ -299,9 +303,9 @@ auto LevelScenario::Decode(const std::string &json) -> bool {
             !v[1].IsBool() || !v[2].IsBool() || !v[3].IsNumber())
           return false;
       for (auto &v : d["runs"].GetArray()) {
-        if (!v.IsArray() || v.Size() != 5 || !v[0].IsString() ||
+        if (!v.IsArray() || v.Size() < 5 || v.Size() > 6 || !v[0].IsString() ||
             !v[1].IsUint() || !v[2].IsNumber() || !v[3].IsBool() ||
-            !v[4].IsArray())
+            !v[4].IsArray() || (v.Size() > 5 && !v[5].IsString()))
           return false;
         for (auto &l : v[4].GetArray())
           if (!l.IsString())
@@ -361,6 +365,8 @@ auto LevelScenario::Decode(const std::string &json) -> bool {
         r.arrive = v[3].GetBool();
         for (auto &l : v[4].GetArray())
           r.lines.push_back(l.GetString());
+        if (v.Size() > 5 && v[5].IsString()) // older saves have no origin
+          r.origin = v[5].GetString();
         if (r.next > r.lines.size())
           return false;
         t.runs.push_back(r);

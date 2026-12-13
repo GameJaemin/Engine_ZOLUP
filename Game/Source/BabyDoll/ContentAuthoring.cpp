@@ -1,10 +1,10 @@
 #include "ContentAuthoring.h"
-#include "SoundAuthoringSources.h"
 #include "AssetManager.h"
 #include "Component/AnimationComponent.h"
 #include "Component/PrefabInstanceComponent.h"
 #include "Component/SkinComponent.h"
 #include "GameObject.h"
+#include "Mesh/StaticMesh.h"
 #include "Prefab/Prefab.h"
 #include "HidingAuthoring.h"
 #include "LevelScenario.h"
@@ -15,11 +15,6 @@
 #include <map>
 #include <unordered_map>
 #include <limits>
-
-auto SoundEmitterContentComponent::OnRegister() -> void {
-  PrototypePlacementComponent::OnRegister();
-  SoundAuthoring::AddSource(this);
-}
 
 auto ContentAuthoring::Rules() -> const std::vector<Rule> & {
   // Map-wide numbers first, then every designer-facing Prototype.json value
@@ -59,6 +54,8 @@ auto ContentAuthoring::Rules() -> const std::vector<Rule> & {
       {"beltDownSpeed", "벨트 / 하행 속도", 260.0f, .001f, 10000},
       {"beltUpSpeed", "벨트 / 상행 속도", 190.0f, .001f, 10000},
       {"monsterBeltSpeed", "벨트 / 적 이동 속도", 300.0f, .001f, 10000},
+      {"monsterBeltGap", "벨트 / 상행 중 적이 플레이어 뒤에 두는 최소 거리 cm", 600.0f, 0, 10000},
+      {"beltLandGraceSeconds", "벨트 / 플레이어가 내린 뒤 적이 벨트에서 내리기까지 초", 5.0f, 0, 600},
       {"beltAlarmInterval", "벨트 / 경보 간격 초", 1.15f, .001f, 10000},
       {"shutterBreakSeconds", "셔터 / 일반 경보 파괴 초", 3.2f, .001f, 10000},
       {"normalDoorBreakCount", "문 / 일반 문 파괴 두드림 횟수 (NormalDoorBreakCount)", 2.0f, 1, 1000},
@@ -202,14 +199,6 @@ PlayerStartContentComponent::PlayerStartContentComponent() {
     item.role = "start";
   }
 
-PlayerStartContentComponent::~PlayerStartContentComponent() { std::erase(PlayerStartRegistry::all, this); }
-
-auto PlayerStartContentComponent::OnRegister() -> void {
-    PrototypePlacementComponent::OnRegister();
-    if (GetGameObject())
-      PlayerStartRegistry::all.push_back(this);
-  }
-
 EnemyStartContentComponent::EnemyStartContentComponent() {
     item.kind = ContentKind::MonsterStart;
     item.role = "enemyStart";
@@ -291,8 +280,6 @@ SoundEmitterContentComponent::SoundEmitterContentComponent() {
     item.role = "sound";
     item.looping = true;
   }
-
-SoundEmitterContentComponent::~SoundEmitterContentComponent() { SoundAuthoring::RemoveSource(this); }
 
 auto TriggerActionComponent::TargetReference() const -> const PrototypePlacementComponent * {
     if (!GetGameObject() || !targetObject.IsValid())
@@ -429,7 +416,7 @@ auto ContentAuthoring::IsArtOnly(const GameObject &node) -> bool {
 
 auto ContentAuthoring::ReplaceArt(PrototypePlacementComponent &p, std::string path) -> bool {
   auto *root = p.GetGameObject();
-  if (path.empty() || !root || root->GetWorld().HasBegunPlay())
+  if (path.empty() || !root || !root->GetWorld().IsEditorWorld())
     return false;
   const auto prefab = AssetManager::Get().LoadPrefab(path);
   if (!prefab)
@@ -449,7 +436,7 @@ auto ContentAuthoring::ReplaceArt(PrototypePlacementComponent &p, std::string pa
       old.push_back(child);
   for (auto *child : old)
     world.DestroyGameObject(child);
-  if (auto *mesh = root->GetComponent<StaticMeshComponent>(); mesh && !dynamic_cast<PrototypeTriggerVolumeComponent *>(mesh))
+  if (auto *mesh = root->GetComponent<StaticMeshComponent>())
     mesh->SetStaticMesh(nullptr);
   if (!visual->SetParent(root))
     return false;
@@ -522,7 +509,7 @@ auto ContentAuthoring::ArtFromPrefab(GameObject &root) -> int {
 
 auto ContentAuthoring::ArtFromPrefabAction(PrototypePlacementComponent &p, bool run, bool everyInstance) -> bool {
   auto *root = p.GetGameObject() ? InstanceRootOf(p.GetGameObject()) : nullptr;
-  if (!run || !root || root->GetWorld().HasBegunPlay())
+  if (!run || !root || !root->GetWorld().IsEditorWorld())
     return false;
   if (!everyInstance)
     return ArtFromPrefab(*root) >= 0;
@@ -536,7 +523,7 @@ auto ContentAuthoring::ArtFromPrefabAction(PrototypePlacementComponent &p, bool 
 }
 
 auto ContentAuthoring::SceneryArtToCollisionPreview(World &world) -> int {
-  if (world.HasBegunPlay())
+  if (!world.IsEditorWorld())
     return 0;
   const auto mesh = AssetManager::Get().LoadStaticMesh("Game/Content/BabyDoll/TriggerAuthoring/Frame.gltf|#0");
   const auto material = AssetManager::Get().LoadMaterial("Game/Content/BabyDoll/TriggerAuthoring/Disabled.material.json");
@@ -582,7 +569,7 @@ auto ContentAuthoring::SceneryArtToCollisionPreview(World &world) -> int {
 
 auto ContentAuthoring::FitVisualBounds(PrototypePlacementComponent &p, bool fit) -> bool {
   auto *root = p.GetGameObject();
-  if (!fit || !root || root->GetWorld().HasBegunPlay())
+  if (!fit || !root || !root->GetWorld().IsEditorWorld())
     return false;
   Matrix4x4 inverse;
   if (!root->GetComponent<TransformComponent>()
@@ -601,8 +588,7 @@ auto ContentAuthoring::FitVisualBounds(PrototypePlacementComponent &p, bool fit)
     auto matrix = node->GetComponent<TransformComponent>()->GetWorldMatrix();
     for (const auto &component : node->GetComponents())
       if (auto *mesh = dynamic_cast<StaticMeshComponent *>(component.get());
-          mesh && !dynamic_cast<PrototypeTriggerVolumeComponent *>(mesh) &&
-          mesh->GetStaticMesh())
+          mesh && mesh->GetStaticMesh())
         for (const auto &vertex : mesh->GetStaticMesh()->vertices) {
           auto v =
               inverse.TransformPoint(matrix.TransformPoint(vertex.position));
@@ -723,7 +709,7 @@ auto ContentAuthoring::Parse(const std::string &line) -> std::unique_ptr<Trigger
 
 auto ContentAuthoring::AddStep(PrototypePlacementComponent &p, bool create) -> bool {
   if (!create || !p.GetGameObject() ||
-      p.GetGameObject()->GetWorld().HasBegunPlay())
+      !p.GetGameObject()->GetWorld().IsEditorWorld())
     return false;
   auto list = Steps(p.GetGameObject());
   if (list.empty() && !p.useStructuredSteps && !p.item.triggerActions.empty()) {

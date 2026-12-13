@@ -1,0 +1,427 @@
+{
+ "asset": {
+  "generator": "Khronos glTF Blender I/O v5.2.41",
+  "version": "2.0"
+ },
+ "extensionsUsed": [
+  "KHR_materials_specular"
+ ],
+ "scene": 0,
+ "scenes": [
+  {
+   "name": "__export",
+   "nodes": [
+    0,
+    1,
+    2
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "mesh": 0,
+   "name": "SM_Wire_00_Wire_End_Blue_001_m0"
+  },
+  {
+   "mesh": 1,
+   "name": "SM_Wire_01_Wire_End_Blue_001_m1"
+  },
+  {
+   "mesh": 2,
+   "name": "SM_Wire_02_Wire_End_Blue_001_m2"
+  }
+ ],
+ "materials": [
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.600000023841858,
+      1.600000023841858,
+      1.600000023841858
+     ]
+    }
+   },
+   "name": "MI_Wire_Wire_Blue_001",
+   "normalTexture": {
+    "index": 0
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 1
+    },
+    "metallicRoughnessTexture": {
+     "index": 2
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.600000023841858,
+      1.600000023841858,
+      1.600000023841858
+     ]
+    }
+   },
+   "name": "MI_Wire_Wire_Black_001",
+   "normalTexture": {
+    "index": 3
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 4
+    },
+    "metallicRoughnessTexture": {
+     "index": 5
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.600000023841858,
+      1.600000023841858,
+      1.600000023841858
+     ]
+    }
+   },
+   "name": "MI_Wire_Wire_Red_001",
+   "normalTexture": {
+    "index": 6
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 7
+    },
+    "metallicRoughnessTexture": {
+     "index": 8
+    }
+   }
+  }
+ ],
+ "meshes": [
+  {
+   "name": "SM_Wire_00_Wire_End_Blue_001_m0",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "indices": 3,
+     "material": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Wire_01_Wire_End_Blue_001_m1",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 4,
+      "NORMAL": 5,
+      "TEXCOORD_0": 6
+     },
+     "indices": 7,
+     "material": 1
+    }
+   ]
+  },
+  {
+   "name": "SM_Wire_02_Wire_End_Blue_001_m2",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 8,
+      "NORMAL": 9,
+      "TEXCOORD_0": 10
+     },
+     "indices": 11,
+     "material": 2
+    }
+   ]
+  }
+ ],
+ "textures": [
+  {
+   "sampler": 0,
+   "source": 0
+  },
+  {
+   "sampler": 0,
+   "source": 1
+  },
+  {
+   "sampler": 0,
+   "source": 2
+  },
+  {
+   "sampler": 0,
+   "source": 3
+  },
+  {
+   "sampler": 0,
+   "source": 4
+  },
+  {
+   "sampler": 0,
+   "source": 5
+  },
+  {
+   "sampler": 0,
+   "source": 6
+  },
+  {
+   "sampler": 0,
+   "source": 7
+  },
+  {
+   "sampler": 0,
+   "source": 8
+  }
+ ],
+ "images": [
+  {
+   "mimeType": "image/png",
+   "name": "Wire_Blue_Normal",
+   "uri": "Textures/Wire_Blue_Normal.png"
+  },
+  {
+   "mimeType": "image/png",
+   "name": "Base_Blue",
+   "uri": "Textures/Base_Blue.png"
+  },
+  {
+   "mimeType": "image/png",
+   "name": "Wire_Blue_Metallic-Wire_Blue_Roughness",
+   "uri": "Textures/Wire_Blue_Metallic-Wire_Blue_Roughness.png"
+  },
+  {
+   "mimeType": "image/png",
+   "name": "Wire_Black_Normal",
+   "uri": "Textures/Wire_Black_Normal.png"
+  },
+  {
+   "mimeType": "image/png",
+   "name": "Base_Black",
+   "uri": "Textures/Base_Black.png"
+  },
+  {
+   "mimeType": "image/png",
+   "name": "Wire_Black_Metallic-Wire_Black_Roughness",
+   "uri": "Textures/Wire_Black_Metallic-Wire_Black_Roughness.png"
+  },
+  {
+   "mimeType": "image/png",
+   "name": "Wire_Red_Normal",
+   "uri": "Textures/Wire_Red_Normal.png"
+  },
+  {
+   "mimeType": "image/png",
+   "name": "Base_Red",
+   "uri": "Textures/Base_Red.png"
+  },
+  {
+   "mimeType": "image/png",
+   "name": "Wire_Red_Metallic-Wire_Red_Roughness",
+   "uri": "Textures/Wire_Red_Metallic-Wire_Red_Roughness.png"
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 110,
+   "max": [
+    4.502162933349609,
+    2.190739870071411,
+    0.6619439125061035
+   ],
+   "min": [
+    -4.455377578735352,
+    0.3392496109008789,
+    -0.740107536315918
+   ],
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 110,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 110,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5123,
+   "count": 429,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 4,
+   "componentType": 5126,
+   "count": 508,
+   "max": [
+    5.0179009437561035,
+    6.251234531402588,
+    0.7889591455459595
+   ],
+   "min": [
+    -5.0179009437561035,
+    0,
+    -0.7889591455459595
+   ],
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 5,
+   "componentType": 5126,
+   "count": 508,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 6,
+   "componentType": 5126,
+   "count": 508,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 7,
+   "componentType": 5123,
+   "count": 2022,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 8,
+   "componentType": 5126,
+   "count": 112,
+   "max": [
+    4.502162933349609,
+    6.173071384429932,
+    0.6619439125061035
+   ],
+   "min": [
+    -4.455377578735352,
+    4.32158088684082,
+    -0.740107536315918
+   ],
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 9,
+   "componentType": 5126,
+   "count": 112,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 10,
+   "componentType": 5126,
+   "count": 112,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 11,
+   "componentType": 5123,
+   "count": 429,
+   "type": "SCALAR"
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteLength": 1320,
+   "byteOffset": 0,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 1320,
+   "byteOffset": 1320,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 880,
+   "byteOffset": 2640,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 858,
+   "byteOffset": 3520,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteLength": 6096,
+   "byteOffset": 4380,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 6096,
+   "byteOffset": 10476,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 4064,
+   "byteOffset": 16572,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 4044,
+   "byteOffset": 20636,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteLength": 1344,
+   "byteOffset": 24680,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 1344,
+   "byteOffset": 26024,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 896,
+   "byteOffset": 27368,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 858,
+   "byteOffset": 28264,
+   "target": 34963
+  }
+ ],
+ "samplers": [
+  {
+   "magFilter": 9729,
+   "minFilter": 9987
+  }
+ ],
+ "buffers": [
+  {
+   "byteLength": 29124,
+   "uri": "Wire.bin"
+  }
+ ]
+}

@@ -211,12 +211,13 @@ namespace
 					return false;
 				}
 
+				const std::uint32_t remainingWidth = width - x;
 				if (count > 128)
 				{
 					// 반복 구간: 다음 값 하나를 count - 128번 쓴다.
 					const std::uint32_t runLength = count - 128u;
 					std::uint8_t value = 0;
-					if (runLength > width - x)
+					if (runLength > remainingWidth)
 					{
 						Log::Write(LogLevel::Error, "HDRImageLoader", "Invalid HDR run length");
 						return false;
@@ -234,7 +235,7 @@ namespace
 				else
 				{
 					// 복사 구간: 다음 count개의 값을 그대로 쓴다. 0이면 x가 늘지 않아 끝나지 않으므로 잘못된 데이터로 본다.
-					if (count == 0 || count > width - x)
+					if (count == 0 || count > remainingWidth)
 					{
 						Log::Write(LogLevel::Error, "HDRImageLoader", "Invalid HDR run length");
 						return false;

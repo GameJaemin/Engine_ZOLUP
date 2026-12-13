@@ -1,0 +1,16 @@
+{
+ "name": "SignalTowerLight",
+ "meshes": [
+  "SM_SignalTowerLight_00_Cap_1",
+  "SM_SignalTowerLight_01_Red",
+  "SM_SignalTowerLight_02_Yellow",
+  "SM_SignalTowerLight_03_Green",
+  "SM_SignalTowerLight_04_Cap_2",
+  "SM_SignalTowerLight_05_Cylinder"
+ ],
+ "size_m": [
+  2.0,
+  2.0,
+  12.964282989501953
+ ]
+}

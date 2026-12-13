@@ -82,6 +82,11 @@ inline std::uint64_t Key(const GameplaySpace &s, float radius, float height) {
     add(o.navigationDynamic ? 2.f : (o.enabled ? 1.f : 0.f));
     add(o.groundOnly ? 1.f : 0.f);
     add(o.passHeight);
+    add(o.turned ? 1.f : 0.f);
+    add(o.axisX);
+    add(o.axisZ);
+    add(o.halfX);
+    add(o.halfZ);
   }
   for (auto &p : s.groundPatches) {
     vec(p.minimum);
@@ -133,8 +138,13 @@ inline Graph &Get(const GameplaySpace &space, float radius, float height) {
     std::vector<float> heights;
     if (space.baseGroundEnabled)
       heights.push_back(0);
+    // Two floor patches that meet on a grid line (one ends at x, the next
+    // starts at x) can leave a float hairline that holds neither: no node
+    // there cuts the doorway on that seam for good. Accept a 1 cm seam.
+    constexpr float Seam = 1.0f;
     for (auto &p : space.groundPatches)
-      if (p.Contains(point))
+      if (point.x >= p.minimum.x - Seam && point.x <= p.maximum.x + Seam &&
+          point.z >= p.minimum.z - Seam && point.z <= p.maximum.z + Seam)
         heights.push_back(p.Height(point));
     std::sort(heights.begin(), heights.end());
     heights.erase(std::unique(heights.begin(), heights.end()), heights.end());

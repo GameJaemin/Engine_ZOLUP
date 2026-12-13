@@ -64,7 +64,8 @@ std::optional<SceneSnapshot> ReadLevelDocument(const rapidjson::Value& json, Ass
 	const auto foldersJson = json.FindMember("folders");
 	const auto objectsJson = json.FindMember("objects");
 	const bool hasFolders = foldersJson != json.MemberEnd();
-	if (cameraJson == json.MemberEnd() || objectsJson == json.MemberEnd() || json.MemberCount() != (hasFolders ? 3u : 2u))
+	const rapidjson::SizeType expectedMemberCount = hasFolders ? 3u : 2u;
+	if (cameraJson == json.MemberEnd() || objectsJson == json.MemberEnd() || json.MemberCount() != expectedMemberCount)
 	{
 		LogLevelFileError(context, "top level must have activeCamera and objects, may have folders, and nothing else");
 		return std::nullopt;

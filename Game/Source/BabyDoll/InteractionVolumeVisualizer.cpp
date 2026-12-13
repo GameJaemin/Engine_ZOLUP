@@ -3,7 +3,9 @@
 #include "HidingAuthoring.h"
 #include "InteractionVolumes.h"
 #include "InteractionTrigger.h"
+#include "PatrolRouteAuthoring.h"
 #include "PrototypeMapComponent.h"
+#include "SoundAuthoring.h"
 #include "TriggerAuthoring.h"
 #include "ComponentVisualizer.h"
 #include "Component/TransformComponent.h"
@@ -15,6 +17,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace
 {
@@ -43,9 +46,11 @@ namespace
 		if(label&&*label&&view.drawList&&ToScreen(view,at+Vector3{0,48,0},screen))
 		{
 			const ImVec2 size=ImGui::CalcTextSize(label);
-			const ImVec2 min{screen.x-size.x*0.5f-4,screen.y-size.y-2};
-			view.drawList->AddRectFilled(min,{min.x+size.x+8,min.y+size.y+4},IM_COL32(0,0,0,170),3.0f);
-			view.drawList->AddText({min.x+4,min.y+2},color,label);
+			// Label box padding is in 100% pixels, scaled by the monitor DPI like the text.
+			const float s=view.pixelScale;
+			const ImVec2 min{screen.x-size.x*0.5f-4*s,screen.y-size.y-2*s};
+			view.drawList->AddRectFilled(min,{min.x+size.x+8*s,min.y+size.y+4*s},IM_COL32(0,0,0,170),3.0f*s);
+			view.drawList->AddText({min.x+4*s,min.y+2*s},color,label);
 		}
 	}
 
@@ -54,7 +59,7 @@ namespace
 	{
 		const auto& p=static_cast<const PrototypePlacementComponent&>(component);
 		const auto* object=p.GetGameObject();
-		if(selection==VisualizerSelection::None||!object||object->GetWorld().HasBegunPlay())return;
+		if(selection==VisualizerSelection::None||!object||!object->GetWorld().IsEditorWorld())return;
 		const auto* transform=object->GetComponent<TransformComponent>();
 		if(!transform)return;
 		const Matrix4x4 world=transform->GetWorldTransform().ToMatrix();
@@ -138,7 +143,7 @@ namespace
 	{
 		const auto& a=static_cast<const PrototypeHidingAnchorComponent&>(component);
 		const auto* object=a.GetGameObject();
-		if(!a.markerState||!object||object->GetWorld().HasBegunPlay())return;
+		if(!a.markerState||!object||!object->GetWorld().IsEditorWorld())return;
 		const auto* transform=object->GetComponent<TransformComponent>();
 		if(!transform)return;
 		const Vector3 at=transform->GetWorldPosition();
@@ -161,24 +166,115 @@ namespace
 		DrawMouth(view,at,color,selection==VisualizerSelection::None?"":text);
 	}
 
-	// Clickable viewport icon of a hiding marker: a small ring with a post.
-	void DrawHidingMarkerIcon(ImDrawList& drawList,const ImVec2& center,ImU32 color)
+	// Clickable viewport icon of a placed sound: the stock speaker shape (EditorComponentVisualizers.cpp).
+	void DrawSoundIcon(ImDrawList& drawList,const ImVec2& center,ImU32 color,float scale)
 	{
-		drawList.AddCircle(center,6.0f,color,16,1.5f);
-		drawList.AddLine({center.x,center.y-9.0f},{center.x,center.y+9.0f},color,1.5f);
+		const float x=center.x,y=center.y,s=scale;
+		drawList.AddRectFilled({x-6.0f*s,y-3.0f*s},{x-2.0f*s,y+3.0f*s},color);
+		drawList.AddQuadFilled({x-2.0f*s,y-3.0f*s},{x+4.0f*s,y-7.0f*s},{x+4.0f*s,y+7.0f*s},{x-2.0f*s,y+3.0f*s},color);
+	}
+
+	// Range circles of a placed sound in its object's XZ plane (see SoundAuthoring.h).
+	// Drawn only while that sound object is selected, like light ranges.
+	void DrawSoundRanges(const Component& source,GizmoView view,VisualizerSelection selection)
+	{
+		const GameObject* object=source.GetGameObject();
+		if(selection!=VisualizerSelection::Selected||!object||!object->GetWorld().IsEditorWorld())return;
+		const auto* transform=object->GetComponent<TransformComponent>();
+		if(!transform)return;
+		const SoundAuthoring::Ranges ranges=SoundAuthoring::RangesOf(source);
+		const Vector3 center=transform->GetWorldPosition();
+		view.thickness=2.0f;
+		if(ranges.hearing>0)
+		{
+			view.color=IM_COL32(255,31,20,255);
+			DrawWorldCircle(view,center,{1,0,0},{0,0,1},ranges.hearing);
+		}
+		if(ranges.audible>0)
+		{
+			view.color=IM_COL32(26,179,255,255);
+			DrawWorldCircle(view,center,{1,0,0},{0,0,1},ranges.audible);
+		}
+	}
+
+	// Clickable viewport icon of a hiding marker: a small ring with a post.
+	void DrawHidingMarkerIcon(ImDrawList& drawList,const ImVec2& center,ImU32 color,float scale)
+	{
+		drawList.AddCircle(center,6.0f*scale,color,16,1.5f*scale);
+		drawList.AddLine({center.x,center.y-9.0f*scale},{center.x,center.y+9.0f*scale},color,1.5f*scale);
+	}
+
+	// Clickable viewport icon of a trigger: a small square.
+	void DrawTriggerIcon(ImDrawList& drawList,const ImVec2& center,ImU32 color,float scale)
+	{
+		drawList.AddRect({center.x-6.0f*scale,center.y-6.0f*scale},{center.x+6.0f*scale,center.y+6.0f*scale},color,0.0f,0,1.5f*scale);
+	}
+
+	// Clickable viewport icon of a patrol point: a pin (round head on a short stem).
+	void DrawPatrolPointIcon(ImDrawList& drawList,const ImVec2& center,ImU32 color,float scale)
+	{
+		drawList.AddCircle({center.x,center.y-4.0f*scale},5.0f*scale,color,16,1.5f*scale);
+		drawList.AddLine({center.x,center.y+1.0f*scale},{center.x,center.y+9.0f*scale},color,1.5f*scale);
+	}
+
+	// Every point of the route gets the pin icon: the same children the game walks (Points).
+	void PatrolPointTargets(const Component& component,std::vector<const GameObject*>& outTargets)
+	{
+		for(const GameObject* point:PatrolRouteAuthoring::Points(static_cast<const PatrolRouteComponent&>(component)))
+			outTargets.push_back(point);
+	}
+
+	// A post on every point (first red, others orange, like the old pins) and the path in
+	// visiting order, closed back to the first point as Stitch walks it. Thicker while selected.
+	void DrawPatrolRoute(const Component& component,GizmoView view,VisualizerSelection selection)
+	{
+		const auto& route=static_cast<const PatrolRouteComponent&>(component);
+		const auto* object=route.GetGameObject();
+		if(!object||!object->GetWorld().IsEditorWorld())return;
+		const auto points=PatrolRouteAuthoring::Points(route);
+		view.thickness=selection==VisualizerSelection::Selected?3.0f:1.5f;
+		for(std::size_t n=0;n<points.size();++n)
+		{
+			const Vector3 at=points[n]->GetComponent<TransformComponent>()->GetWorldPosition();
+			view.color=n==0?IM_COL32(255,31,26,255):IM_COL32(255,115,26,255);
+			DrawWorldLine(view,at,at+Vector3{0,150,0});
+			if(points.size()<2)continue;
+			const Vector3 next=points[(n+1)%points.size()]->GetComponent<TransformComponent>()->GetWorldPosition();
+			view.color=IM_COL32(255,115,26,200);
+			DrawWorldLine(view,at,next);
+		}
+	}
+
+	// Trigger box: green enter area, orange event trigger, grey disabled. Thicker while selected.
+	void DrawTriggerBox(const Component& component,GizmoView view,VisualizerSelection selection)
+	{
+		const auto& trigger=static_cast<const PrototypeTriggerVolumeComponent&>(component);
+		if(!trigger.Shown())return;
+		const ContentItem* item=trigger.Item();
+		const auto* transform=trigger.GetGameObject()->GetComponent<TransformComponent>();
+		if(!item||!transform)return;
+		view.color=!item->enabled?IM_COL32(102,102,102,255)
+			:item->triggerEvent=="enter"?IM_COL32(38,255,166,255)
+			:IM_COL32(255,166,31,255);
+		view.thickness=selection==VisualizerSelection::Selected?3.0f:1.5f;
+		DrawWorldBox(view,transform->GetWorldMatrix(),item->halfExtents);
 	}
 }
 
 bool RegisterInteractionVolumeVisualizer(ComponentVisualizerRegistry& registry)
 {
 	if(!registry.Register<PassageContentComponent>({.showName="통로 입구/출구",.drawLines=DrawPassagePoints}))return false;
+	if(!registry.Register<ObjectSoundEventComponent>({.showName="소리 반경",.drawIcon=DrawSoundIcon,.drawLines=DrawSoundRanges}))return false;
+	if(!registry.Register<SoundEmitterContentComponent>({.showName="소리 반경",.drawIcon=DrawSoundIcon,.drawLines=DrawSoundRanges}))return false;
+	if(!registry.Register<PrototypeTriggerVolumeComponent>({.showName="트리거 영역",.drawIcon=DrawTriggerIcon,.drawLines=DrawTriggerBox}))return false;
 	if(!registry.Register<PrototypeHidingAnchorComponent>({.showName="은신 진입/숨기/탈출",.drawIcon=DrawHidingMarkerIcon,.drawLines=DrawHidingMarker}))return false;
+	if(!registry.Register<PatrolRouteComponent>({.showName="순찰 경로",.drawIcon=DrawPatrolPointIcon,.iconTargets=PatrolPointTargets,.drawLines=DrawPatrolRoute}))return false;
 	return registry.Register<PrototypePlacementComponent>({
 		.showName="상호작용 박스",
 		.drawLines=[](const Component& component,GizmoView view,VisualizerSelection)
 		{
 			const auto& p=static_cast<const PrototypePlacementComponent&>(component);
-			if(!TriggerAuthoring::panelOpen||!TriggerAuthoring::show||!p.GetGameObject()||p.GetGameObject()->GetWorld().HasBegunPlay())return;
+			if(!TriggerAuthoring::panelOpen||!TriggerAuthoring::show||!p.GetGameObject()||!p.GetGameObject()->GetWorld().IsEditorWorld())return;
 			auto item=p.Export();
 			item.transform=p.GetGameObject()->GetComponent<TransformComponent>()->GetWorldTransform();
 			if(!InteractionVolumes::IsTarget(item))return;

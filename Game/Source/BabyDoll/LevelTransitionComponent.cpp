@@ -41,9 +41,11 @@ void LevelTransitionComponent::BeginPlay() {
   }
   // The callback keeps no component pointer: it copies the values it needs.
   box->BindBeginOverlap([level = targetLevel, arrival = arrivalID, seconds = fadeSeconds](const OverlapInfo &info) {
-    if (!IsPlayerProbe(info.otherGameObject) || !PrototypeMap::active)
+    if (!IsPlayerProbe(info.otherGameObject))
       return;
-    if (auto *session = PrototypeMap::active->GetSession())
+    // The runner of the World the player is in (not a global): its session fades out.
+    auto *runner = PrototypeMap::Find(info.otherGameObject.GetWorld());
+    if (auto *session = runner ? runner->GetSession() : nullptr)
       session->BeginLevelTransition(level, arrival, seconds);
   });
 }

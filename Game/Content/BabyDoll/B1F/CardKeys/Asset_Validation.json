@@ -1,0 +1,47 @@
+{
+  "LV01": {
+    "gltf": "SM_CardKey_LV01_Staff.gltf",
+    "triangles": 124,
+    "texture_size": [
+      1024,
+      1024
+    ],
+    "size_mm": [
+      85.6,
+      54.0,
+      1.2
+    ],
+    "pivot": "bottom_center",
+    "status": "passed"
+  },
+  "LV02": {
+    "gltf": "SM_CardKey_LV02_Service.gltf",
+    "triangles": 124,
+    "texture_size": [
+      1024,
+      1024
+    ],
+    "size_mm": [
+      85.6,
+      54.0,
+      1.2
+    ],
+    "pivot": "bottom_center",
+    "status": "passed"
+  },
+  "LV03": {
+    "gltf": "SM_CardKey_LV03_Control.gltf",
+    "triangles": 124,
+    "texture_size": [
+      1024,
+      1024
+    ],
+    "size_mm": [
+      85.6,
+      54.0,
+      1.2
+    ],
+    "pivot": "bottom_center",
+    "status": "passed"
+  }
+}

@@ -203,34 +203,3 @@ bool LoadPrototypeConfig(PrototypeConfig& config)
 	Log::Write(LogLevel::Info, "BabyDoll", "Loaded prototype tuning");
 	return true;
 }
-
-bool LoadEscapeLayout(EscapeLayout& layout)
-{
-	std::filesystem::path path;
-	if (!Paths::GetAbsolutePath("Game/Content/BabyDoll/Config/Escape.json", path)) { return false; }
-	std::ifstream file(path);
-	if (!file) { return false; }
-	const std::string json((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-	rapidjson::Document document;
-	document.Parse(json.c_str());
-	if (document.HasParseError() || !document.IsObject()) { return false; }
-	EscapeLayout candidate = layout;
-	struct Field { const char* name; float* value; float minimum; float maximum; };
-	const Field fields[]{
-		{ "keyX", &candidate.keyPosition.x, -2000.0f, -1100.0f },
-		{ "keyZ", &candidate.keyPosition.z, 800.0f, 1500.0f },
-		{ "escapeX", &candidate.escapePosition.x, 1200.0f, 2000.0f },
-		{ "escapeZ", &candidate.escapePosition.z, -1300.0f, -900.0f },
-		{ "interactionDistance", &candidate.interactionDistance, 100.0f, 280.0f },
-		{ "escapeRadius", &candidate.escapeRadius, 80.0f, 250.0f }
-	};
-	for (const Field& field : fields)
-	{
-		if (!document.HasMember(field.name)) { continue; }
-		const auto& value = document[field.name];
-		if (!value.IsNumber() || !std::isfinite(value.GetFloat()) || value.GetFloat() < field.minimum || value.GetFloat() > field.maximum) { return false; }
-		*field.value = value.GetFloat();
-	}
-	layout = candidate;
-	return true;
-}

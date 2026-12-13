@@ -9,5 +9,5 @@ void BabyDollApplication::DrawScenario(){
   UpdateWidgetHud(.15f);UpdateWidgetModals(empty,0);
 }
 void BabyDollApplication::ReleaseScenarioUi(){
-  if(playerUi){playerUi->game.root.Detach();playerUi->modal.root.Detach();playerUi->hud.Detach();}
+  if(playerUi){playerUi->game.root.Detach();playerUi->modal.root.Detach();playerUi->hud.Detach();playerUi->levelFade.Detach();}
 }

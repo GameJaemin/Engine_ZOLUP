@@ -4,6 +4,7 @@
 
 #include <Windows.h>
 
+class InputState;
 struct ImGuiContext;
 
 /**
@@ -62,6 +63,21 @@ public:
 	/** 창 메시지로 오지 않은 커서 위치를 ImGui에 알린다. 클라이언트 좌표이며 BeginFrame 전에 호출한다. */
 	void SetMousePosition(int x, int y);
 
+	/**
+	 * ImGui 창이 마우스를 쓰는 중이면 마우스 버튼을, 글자를 입력받는 중이면 마우스 버튼이 아닌 키를 input에서 뺀다.
+	 * BeginFrame 뒤에 호출하며 그 프레임 시작의 ImGui 판단을 쓴다. 초기화 전이면 아무것도 하지 않는다.
+	 */
+	void ConsumeCapturedInput(InputState& input) const;
+
+	// 화면 배율
+public:
+	/**
+	 * 글자와 여백, 간격 등 ImGui 크기를 화면 배율에 맞춘다. 1이 100%다. BeginFrame 전에 호출하며, 지난번과 같은 값이면 아무것도 하지 않는다.
+	 * 기본 스타일에 배율을 곱해 다시 만들므로, 다른 코드가 바꾼 스타일 값은 배율이 바뀔 때 기본값으로 돌아간다.
+	 * ImGui 코드가 직접 적는 픽셀 값(너비, 굵기, 아이콘 좌표, 처음 창 크기)은 배율 100% 기준이며 ImGui::GetStyle().FontScaleDpi(이 값)를 곱해야 한다.
+	 */
+	void SetDpiScale(float scale);
+
 	// 렌더러 연결 확인
 public:
 	/** 렌더러 Init 뒤 호출한다. 렌더러가 이 Context에 ImGui 출력 백엔드를 등록했으면 true다. */
@@ -72,4 +88,6 @@ private:
 	ImGuiContext* context = nullptr;
 	// Win32 백엔드 연결에 성공했을 때만 true다. Context보다 먼저 정리한다.
 	bool isPlatformBackendInitialized = false;
+	// 지금 적용한 배율이다. 0이면 아직 적용하지 않았다.
+	float appliedDpiScale = 0.0f;
 };

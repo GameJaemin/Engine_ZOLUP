@@ -69,6 +69,8 @@ public:
   /** world의 위젯 층에 안내를 맞춘다. 보일 줄이 없으면 층에서 뺀다. world가
    * nullptr이면 아무것도 하지 않는다. */
   void Update(World *world, const InteractionPromptState &state);
+  // 안내를 놓는 화면 캔버스 크기(HudRoot::CanvasSize). interactAnchor 투영에 쓴다.
+  Vector2 CanvasSize() const;
 
   /** 붙인 World의 위젯 층에서 안내를 뺀다. 그 World가 아직 살아 있을 때
    * 호출한다. */

@@ -185,11 +185,6 @@
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
-					"type": "SoundIconMarkerComponent",
-					"fields": {
-						"showRings": true
-					}
-				}, {
 					"type": "ObjectSoundEventComponent",
 					"fields": {
 						"event": 7,
@@ -217,11 +212,6 @@
 						"position": [0.0, 0.0, 0.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SoundIconMarkerComponent",
-					"fields": {
-						"showRings": true
 					}
 				}, {
 					"type": "ObjectSoundEventComponent",

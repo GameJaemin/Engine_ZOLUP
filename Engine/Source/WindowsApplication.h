@@ -8,6 +8,8 @@
 
 #include <Windows.h>
 
+#include <vector>
+
 class WindowsFileDropTarget;
 
 /** 엔진보다 먼저 창 메시지를 보는 함수다. 엔진의 메시지 처리는 바꾸지 않는다. */
@@ -27,7 +29,9 @@ public:
 	WindowsApplication& operator=(WindowsApplication&&) = delete;
 
 	/**
+	 * 프로세스를 모니터별 화면 배율 인식으로 정해 모든 크기와 좌표를 실제 픽셀로 받게 한다. 그래서 프로세스의 첫 창보다 먼저 호출한다.
 	 * 창 클래스를 등록하고 창을 만들어 initialWindowMode로 보인다. 그 모드를 적용하지 못하면 경고를 남기고 Windowed로 보인다.
+	 * Windowed 창의 클라이언트 영역은 1280x720에 모니터 배율을 곱한 크기다.
 	 * 이미 등록했거나 종료를 시작한 객체의 재호출은 실패한다.
 	 * 호출한 스레드의 COM 방식을 STA로 정하므로, 같은 스레드에서 COM을 초기화하는 다른 코드보다 먼저 호출한다.
 	 */
@@ -65,8 +69,24 @@ public:
 	/** 클라이언트 영역 크기를 조회한다. 실패하면 출력값을 유지한다. */
 	bool GetClientSize(int& outWidth, int& outHeight) const;
 
+	/**
+	 * Windowed 창의 클라이언트 영역을 width x height 실제 픽셀로 바꾼다. 창의 왼쪽 위 위치를 유지하고, 작업 영역을 넘으면 안으로 옮긴다.
+	 * 작업 영역보다 큰 창은 작업 영역 왼쪽 위에 붙이며 아래쪽이나 오른쪽이 작업 표시줄 뒤나 화면 밖으로 넘친다. 최대화 상태면 먼저 푼다.
+	 * Windowed가 아니거나, 최소화 중이거나, 크기가 0 이하이거나, 클라이언트 크기가 모니터보다 크면 false이며 바꾸지 않는다.
+	 */
+	bool SetClientSize(int width, int height);
+
+	/** 창이 있는 모니터의 전체 크기(작업 표시줄 포함)를 실제 픽셀로 조회한다. 창이 없거나 실패하면 false이며 출력값을 유지한다. */
+	bool GetMonitorSize(int& outWidth, int& outHeight) const;
+
+	/** 창이 있는 모니터가 지원하는 표시 모드의 크기를 실제 픽셀로 조회한다. 주사율과 색 깊이만 다른 같은 크기도 그대로 들어 있다. 창이 없거나 실패하면 false이며 출력은 비운다. */
+	bool GetMonitorDisplayModes(std::vector<SIZE>& outModes) const;
+
 	/** 창의 최소화 상태를 조회한다. 창이 없으면 false다. */
 	bool IsMinimized() const;
+
+	/** 창이 놓인 모니터의 화면 배율이다. 1이 100%(96 DPI), 1.5가 150%다. 창이 없으면 1이다. */
+	float GetDpiScale() const;
 
 	/**
 	 * 창 모드를 바꾼다. WindowedFullscreen은 창이 있는 모니터 전체를 덮고, Windowed는 덮기 전의 위치, 크기, 최대화 상태로 되돌린다.
@@ -100,6 +120,9 @@ private:
 
 	/** 드롭 대상의 창 등록을 해제하고 객체를 놓는다. 등록하지 않았으면 아무것도 하지 않는다. */
 	void ReleaseFileDropTarget();
+
+	/** 창이 있는 모니터의 작업 영역과, Windowed 스타일과 지금 배율의 테두리 두께(가로, 세로 합)를 구한다. 실패하면 로그를 남기고 false다. */
+	bool GetWindowedFrameMetrics(RECT& outWorkRect, SIZE& outFrameSize) const;
 
 private:
 	HWND window = nullptr;

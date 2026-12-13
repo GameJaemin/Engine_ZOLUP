@@ -2,17 +2,17 @@
 #include "IApplication.h"
 #include <memory>
 class Engine;
-struct BabyDollOnlineLaunch;
 
 // Player launch: load the authored map and show its title, without the editor.
+// Online options are set by the launch function (GameLaunch::RunGameStart).
 class GameStartApplication final : public IApplication {
 public:
-  explicit GameStartApplication(const BabyDollOnlineLaunch &launch,
-                                bool test = false);
+  GameStartApplication();
   ~GameStartApplication() override;
   bool UsesGui() const noexcept override { return true; }
   bool OnInitialize(Engine &engine) override;
-  void OnUpdate(const InputState &input, float dt) override;
+  // Floor changes are opened by the Engine (World::OpenLevel); nothing to do here.
+  void OnUpdate(const InputState &, float) override {}
   void OnGui() override;
   void OnShutdown() noexcept override;
 
