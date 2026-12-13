@@ -295,6 +295,9 @@
     <ClCompile Include="Engine\Source\UI\WidgetLayer.cpp">
       <Filter>Engine\Source\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\UI\WorldWidgetScreenLayer.cpp">
+      <Filter>Engine\Source\UI</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\UI\ImageWidget.cpp">
       <Filter>Engine\Source\UI</Filter>
     </ClCompile>
@@ -452,6 +455,9 @@
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Component\TransformComponent.cpp">
+      <Filter>Engine\Source\Component</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Component\WidgetComponent.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Core\Math\AABB.cpp">
@@ -768,6 +774,9 @@
     <ClInclude Include="Engine\Source\UI\WidgetLayer.h">
       <Filter>Engine\Source\UI</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\UI\WorldWidgetScreenLayer.h">
+      <Filter>Engine\Source\UI</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\UI\WidgetDrawList.h">
       <Filter>Engine\Source\UI</Filter>
     </ClInclude>
@@ -973,6 +982,9 @@
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Component\TransformComponent.h">
+      <Filter>Engine\Source\Component</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Component\WidgetComponent.h">
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Core\Math\EulerAngles.h">

@@ -1063,6 +1063,10 @@ namespace
 		{
 			return std::make_shared<Font>(std::move(name), std::move(path), std::vector<std::byte>{});
 		}
+		else if constexpr (std::is_same_v<AssetType, WidgetTree>)
+		{
+			return std::make_shared<WidgetTree>(std::move(name), std::move(path), WidgetNodeData{});
+		}
 		else
 		{
 			return std::make_shared<AssetType>(std::move(name), std::move(path));
@@ -1108,7 +1112,7 @@ std::shared_ptr<const AssetType> AssetManager::GetMissingAsset(std::string_view 
 	return created;
 }
 
-// 템플릿 본문을 이 파일에 두므로, 저장할 수 있는 8개 타입만 여기서 만든다.
+// 템플릿 본문을 이 파일에 두므로, 저장할 수 있는 9개 타입만 여기서 만든다.
 template std::shared_ptr<const StaticMesh> AssetManager::GetMissingAsset<StaticMesh>(std::string_view, TextureFormat);
 template std::shared_ptr<const Material> AssetManager::GetMissingAsset<Material>(std::string_view, TextureFormat);
 template std::shared_ptr<const Texture2D> AssetManager::GetMissingAsset<Texture2D>(std::string_view, TextureFormat);
@@ -1117,3 +1121,4 @@ template std::shared_ptr<const Model> AssetManager::GetMissingAsset<Model>(std::
 template std::shared_ptr<const AudioClip> AssetManager::GetMissingAsset<AudioClip>(std::string_view, TextureFormat);
 template std::shared_ptr<const ParticleEffect> AssetManager::GetMissingAsset<ParticleEffect>(std::string_view, TextureFormat);
 template std::shared_ptr<const Font> AssetManager::GetMissingAsset<Font>(std::string_view, TextureFormat);
+template std::shared_ptr<const WidgetTree> AssetManager::GetMissingAsset<WidgetTree>(std::string_view, TextureFormat);
