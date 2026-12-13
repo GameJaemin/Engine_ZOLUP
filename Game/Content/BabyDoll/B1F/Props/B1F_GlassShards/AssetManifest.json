@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "generator": "SeonAssetPipeline",
+  "status": "passed",
+  "asset": "B1F_GlassShards",
+  "blenderVersion": "5.2.3 LTS",
+  "scriptHashes": {
+    "convert_asset.py": "5ecb0c8b2f1eb61ea723d0b6377682ce41a3bf344f99d962549d6018803b2825",
+    "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
+  },
+  "profile": {
+    "schemaVersion": 1,
+    "name": "SeonEngine",
+    "maxJoints": 512,
+    "maxInfluences": 4,
+    "animationInterpolation": "LINEAR",
+    "imageFormat": "PNG",
+    "skeletonTolerance": 0.0001
+  },
+  "recipe": {
+    "schemaVersion": 1,
+    "name": "B1F_GlassShards",
+    "source": "../../../Intermediate/AssetPipeline/B1F_GlassShards/B1F_GlassShards_Source.blend",
+    "originalSource": "Collection \"Glass\" of D:/Baby Doll/지하/B1F_SeonEngine.blend",
+    "output": "Game/Content/BabyDoll/B1F/Props/B1F_GlassShards",
+    "sampleRate": 24
+  },
+  "sources": [
+    {
+      "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_GlassShards\\B1F_GlassShards_Source.blend",
+      "sha256": "1c31a2cb5df82071595348ef3b750a1463eee8adbfca8956b3912f84bb74ecd9"
+    }
+  ],
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_GlassShards\\conversion-z6l1wm7e",
+  "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_GlassShards",
+  "warnings": [
+    "MI_GlassShards_ClearBlueAndSilver: doubleSided is not represented by the engine material"
+  ],
+  "sourceMeshes": [
+    {
+      "name": "SM_GlassShards_Only.005",
+      "kind": "static",
+      "vertices": 148
+    },
+    {
+      "name": "SM_GlassShards_Only.004",
+      "kind": "static",
+      "vertices": 148
+    },
+    {
+      "name": "SM_GlassShards_Only.003",
+      "kind": "static",
+      "vertices": 148
+    },
+    {
+      "name": "SM_GlassShards_Only.002",
+      "kind": "static",
+      "vertices": 148
+    },
+    {
+      "name": "SM_GlassShards_Only.001",
+      "kind": "static",
+      "vertices": 148
+    },
+    {
+      "name": "SM_GlassShards_Only",
+      "kind": "static",
+      "vertices": 148
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "classification": "static",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "SM_GlassShards_Only_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 1,
+        "name": "SM_GlassShards_Only.001_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 2,
+        "name": "SM_GlassShards_Only.002_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 3,
+        "name": "SM_GlassShards_Only.003_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 4,
+        "name": "SM_GlassShards_Only.004_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 5,
+        "name": "SM_GlassShards_Only.005_Part0",
+        "kind": "static"
+      }
+    ],
+    "vertices": 2664,
+    "triangles": 1248,
+    "skins": 0,
+    "jointCounts": [],
+    "animations": [],
+    "warnings": [
+      "MI_GlassShards_ClearBlueAndSilver: doubleSided is not represented by the engine material"
+    ]
+  },
+  "files": {
+    "AssetDefinition.json": "f7d5290bab579c317a3a39be5aea07fa7f8a952c8e175a2e5ca5cca832f4cc97",
+    "B1F_GlassShards.bin": "2525057fcc1565423cb635a678b69b9632a79727cb16320259daffdf05f3c557",
+    "B1F_GlassShards.gltf": "bdcded36f6795e4af1bd28e4d25c9a2733653246c193b3d3913c51d2876e89f8",
+    "Textures/Texture0.png": "4e6dc35af7ba6e93460503e55607b3725276eb6c3b00d9384d71537f5fae5793",
+    "Textures/Texture1.png": "07e8118bf2c004a23b17235ff629200faa7046a0f579a2acb6a2398b0353e95d"
+  }
+}

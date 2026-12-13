@@ -1,0 +1,786 @@
+{
+  "schemaVersion": 1,
+  "generator": "SeonAssetPipeline",
+  "status": "passed",
+  "asset": "B1F_LV01Boxes",
+  "blenderVersion": "5.2.3 LTS",
+  "scriptHashes": {
+    "convert_asset.py": "e252fd7edb6b410941cf68fd1d155f8609333b07b713225496fbc3791b342c5d",
+    "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
+  },
+  "profile": {
+    "schemaVersion": 1,
+    "name": "SeonEngine",
+    "maxJoints": 512,
+    "maxInfluences": 4,
+    "animationInterpolation": "LINEAR",
+    "imageFormat": "PNG",
+    "skeletonTolerance": 0.0001
+  },
+  "recipe": {
+    "schemaVersion": 1,
+    "name": "B1F_LV01Boxes",
+    "source": "../../../Intermediate/AssetPipeline/B1F_LV01Boxes/B1F_LV01Boxes_Source.blend",
+    "originalSource": "Collection \"LV01 상자 (붙여넣기)\" of D:/Baby Doll/지하/B1F_SeonEngine.blend",
+    "output": "Game/Content/BabyDoll/B1F/Props/B1F_LV01Boxes",
+    "sampleRate": 24
+  },
+  "sources": [
+    {
+      "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_LV01Boxes\\B1F_LV01Boxes_Source.blend",
+      "sha256": "5a9be3505c660321c767c2ab4bbca6fa18bf8a4be821b4b28665f7950b103320"
+    }
+  ],
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_LV01Boxes\\conversion-4cub9j9j",
+  "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_LV01Boxes",
+  "warnings": [
+    "Material.001: doubleSided is not represented by the engine material",
+    "Material.002: doubleSided is not represented by the engine material",
+    "Material.003: doubleSided is not represented by the engine material",
+    "Material.004: doubleSided is not represented by the engine material",
+    "Poster1: doubleSided is not represented by the engine material",
+    "Poster2: doubleSided is not represented by the engine material",
+    "Poster4: doubleSided is not represented by the engine material",
+    "Postet3: doubleSided is not represented by the engine material",
+    "Storage | Carton: doubleSided is not represented by the engine material"
+  ],
+  "sourceMeshes": [
+    {
+      "name": "삼색조명봉_10",
+      "kind": "static",
+      "vertices": 704
+    },
+    {
+      "name": "삼색조명봉_09",
+      "kind": "static",
+      "vertices": 704
+    },
+    {
+      "name": "삼색조명봉_08",
+      "kind": "static",
+      "vertices": 704
+    },
+    {
+      "name": "삼색조명봉_07",
+      "kind": "static",
+      "vertices": 704
+    },
+    {
+      "name": "삼색조명봉_06",
+      "kind": "static",
+      "vertices": 704
+    },
+    {
+      "name": "삼색조명봉_05",
+      "kind": "static",
+      "vertices": 704
+    },
+    {
+      "name": "삼색조명봉_04",
+      "kind": "static",
+      "vertices": 704
+    },
+    {
+      "name": "삼색조명봉_03",
+      "kind": "static",
+      "vertices": 704
+    },
+    {
+      "name": "삼색조명봉_02",
+      "kind": "static",
+      "vertices": 704
+    },
+    {
+      "name": "삼색조명봉_01",
+      "kind": "static",
+      "vertices": 704
+    },
+    {
+      "name": "Shipping crate N-11.009",
+      "kind": "static",
+      "vertices": 312
+    },
+    {
+      "name": "Shipping crate N-11.007",
+      "kind": "static",
+      "vertices": 632
+    },
+    {
+      "name": "Shipping crate N-11.004",
+      "kind": "static",
+      "vertices": 632
+    },
+    {
+      "name": "Shipping crate N-11.001",
+      "kind": "static",
+      "vertices": 312
+    },
+    {
+      "name": "Shipping crate N-11",
+      "kind": "static",
+      "vertices": 312
+    },
+    {
+      "name": "Shipping crate D-09.009",
+      "kind": "static",
+      "vertices": 320
+    },
+    {
+      "name": "Shipping crate D-09.007",
+      "kind": "static",
+      "vertices": 575
+    },
+    {
+      "name": "Shipping crate D-09.006",
+      "kind": "static",
+      "vertices": 887
+    },
+    {
+      "name": "Shipping crate D-09.005",
+      "kind": "static",
+      "vertices": 887
+    },
+    {
+      "name": "Shipping crate D-09.003",
+      "kind": "static",
+      "vertices": 575
+    },
+    {
+      "name": "Shipping crate D-09.002",
+      "kind": "static",
+      "vertices": 320
+    },
+    {
+      "name": "Shipping crate D-09.001",
+      "kind": "static",
+      "vertices": 719
+    },
+    {
+      "name": "Shipping crate D-09",
+      "kind": "static",
+      "vertices": 320
+    },
+    {
+      "name": "Poster1.003",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Poster1.002",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Poster1.001",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Poster1",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Fab carton.032",
+      "kind": "static",
+      "vertices": 255
+    },
+    {
+      "name": "Fab carton.031",
+      "kind": "static",
+      "vertices": 123
+    },
+    {
+      "name": "Fab carton.030",
+      "kind": "static",
+      "vertices": 132
+    },
+    {
+      "name": "Fab carton.029",
+      "kind": "static",
+      "vertices": 144
+    },
+    {
+      "name": "Fab carton.026",
+      "kind": "static",
+      "vertices": 1031
+    },
+    {
+      "name": "Fab carton.023",
+      "kind": "static",
+      "vertices": 399
+    },
+    {
+      "name": "Fab carton.019",
+      "kind": "static",
+      "vertices": 123
+    },
+    {
+      "name": "Fab carton.018",
+      "kind": "static",
+      "vertices": 132
+    },
+    {
+      "name": "Fab carton.015",
+      "kind": "static",
+      "vertices": 144
+    },
+    {
+      "name": "Fab carton.014",
+      "kind": "static",
+      "vertices": 144
+    },
+    {
+      "name": "Fab carton.012",
+      "kind": "static",
+      "vertices": 255
+    },
+    {
+      "name": "Fab carton.011",
+      "kind": "static",
+      "vertices": 144
+    },
+    {
+      "name": "Fab carton.008",
+      "kind": "static",
+      "vertices": 456
+    },
+    {
+      "name": "Fab carton.007",
+      "kind": "static",
+      "vertices": 567
+    },
+    {
+      "name": "Fab carton.001",
+      "kind": "static",
+      "vertices": 3745
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "classification": "static",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "평면_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 1,
+        "name": "평면.001_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 2,
+        "name": "평면.002_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 3,
+        "name": "평면.003_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 4,
+        "name": "SM_CardboardBox_03.074_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 5,
+        "name": "SM_CardboardBox_03.074_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 6,
+        "name": "SM_CardboardBox_03.074_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 7,
+        "name": "SM_CardboardBox_03.086_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 8,
+        "name": "SM_CardboardBox_03.086_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 9,
+        "name": "SM_CardboardBox_03.086_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 10,
+        "name": "SM_CardboardBox_01.066_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 11,
+        "name": "SM_CardboardBox_01.066_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 12,
+        "name": "SM_CardboardBox_01.066_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 13,
+        "name": "SM_CardboardBox_01.067_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 14,
+        "name": "SM_CardboardBox_02.093_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 15,
+        "name": "SM_CardboardBox_01.068_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 16,
+        "name": "SM_CardboardBox_01.063_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 17,
+        "name": "SM_CardboardBox_02.089_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 18,
+        "name": "SM_CardboardBox_03.084_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 19,
+        "name": "SM_CardboardBox_01.070_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 20,
+        "name": "SM_CardboardBox_01.071_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 21,
+        "name": "SM_CardboardBox_01.071_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 22,
+        "name": "SM_CardboardBox_01.071_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 23,
+        "name": "SM_CardboardBox_01.072_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 24,
+        "name": "SM_CardboardBox_02.098_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 25,
+        "name": "SM_CardboardBox_03.093_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 26,
+        "name": "SM_CardboardBox_03.094_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 27,
+        "name": "Storage crate | braced shared mesh.052_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 28,
+        "name": "Storage crate | braced shared mesh.052_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 29,
+        "name": "Storage crate | braced shared mesh.053_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 30,
+        "name": "Storage crate | braced shared mesh.053_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 31,
+        "name": "Storage crate | braced shared mesh.053_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 32,
+        "name": "Storage crate | braced shared mesh.054_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 33,
+        "name": "Storage crate | braced shared mesh.054_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 34,
+        "name": "Storage crate | braced shared mesh.055_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 35,
+        "name": "Storage crate | braced shared mesh.055_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 36,
+        "name": "Storage crate | braced shared mesh.055_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 37,
+        "name": "Storage crate | braced shared mesh.057_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 38,
+        "name": "Storage crate | braced shared mesh.057_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 39,
+        "name": "Storage crate | braced shared mesh.057_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 40,
+        "name": "Storage crate | braced shared mesh.058_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 41,
+        "name": "Storage crate | braced shared mesh.058_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 42,
+        "name": "Storage crate | braced shared mesh.058_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 43,
+        "name": "Storage crate | braced shared mesh.062_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 44,
+        "name": "Storage crate | braced shared mesh.062_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 45,
+        "name": "Storage crate | braced shared mesh.062_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 46,
+        "name": "Storage crate | braced shared mesh.061_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 47,
+        "name": "Storage crate | braced shared mesh.061_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 48,
+        "name": "Storage crate | plain shared mesh.067_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 49,
+        "name": "Storage crate | plain shared mesh.067_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 50,
+        "name": "Storage crate | plain shared mesh.068_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 51,
+        "name": "Storage crate | plain shared mesh.068_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 52,
+        "name": "Storage crate | plain shared mesh.071_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 53,
+        "name": "Storage crate | plain shared mesh.071_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 54,
+        "name": "Storage crate | plain shared mesh.074_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 55,
+        "name": "Storage crate | plain shared mesh.074_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 56,
+        "name": "Storage crate | plain shared mesh.076_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 57,
+        "name": "Storage crate | plain shared mesh.076_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 58,
+        "name": "삼색조명봉_01_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 59,
+        "name": "삼색조명봉_01_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 60,
+        "name": "삼색조명봉_01_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 61,
+        "name": "삼색조명봉_01_Part3",
+        "kind": "static"
+      },
+      {
+        "index": 62,
+        "name": "삼색조명봉_02_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 63,
+        "name": "삼색조명봉_02_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 64,
+        "name": "삼색조명봉_02_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 65,
+        "name": "삼색조명봉_02_Part3",
+        "kind": "static"
+      },
+      {
+        "index": 66,
+        "name": "삼색조명봉_03_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 67,
+        "name": "삼색조명봉_03_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 68,
+        "name": "삼색조명봉_03_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 69,
+        "name": "삼색조명봉_03_Part3",
+        "kind": "static"
+      },
+      {
+        "index": 70,
+        "name": "삼색조명봉_04_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 71,
+        "name": "삼색조명봉_04_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 72,
+        "name": "삼색조명봉_04_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 73,
+        "name": "삼색조명봉_04_Part3",
+        "kind": "static"
+      },
+      {
+        "index": 74,
+        "name": "삼색조명봉_05_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 75,
+        "name": "삼색조명봉_05_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 76,
+        "name": "삼색조명봉_05_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 77,
+        "name": "삼색조명봉_05_Part3",
+        "kind": "static"
+      },
+      {
+        "index": 78,
+        "name": "삼색조명봉_06_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 79,
+        "name": "삼색조명봉_06_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 80,
+        "name": "삼색조명봉_06_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 81,
+        "name": "삼색조명봉_06_Part3",
+        "kind": "static"
+      },
+      {
+        "index": 82,
+        "name": "삼색조명봉_07_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 83,
+        "name": "삼색조명봉_07_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 84,
+        "name": "삼색조명봉_07_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 85,
+        "name": "삼색조명봉_07_Part3",
+        "kind": "static"
+      },
+      {
+        "index": 86,
+        "name": "삼색조명봉_08_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 87,
+        "name": "삼색조명봉_08_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 88,
+        "name": "삼색조명봉_08_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 89,
+        "name": "삼색조명봉_08_Part3",
+        "kind": "static"
+      },
+      {
+        "index": 90,
+        "name": "삼색조명봉_09_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 91,
+        "name": "삼색조명봉_09_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 92,
+        "name": "삼색조명봉_09_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 93,
+        "name": "삼색조명봉_09_Part3",
+        "kind": "static"
+      },
+      {
+        "index": 94,
+        "name": "삼색조명봉_10_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 95,
+        "name": "삼색조명봉_10_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 96,
+        "name": "삼색조명봉_10_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 97,
+        "name": "삼색조명봉_10_Part3",
+        "kind": "static"
+      }
+    ],
+    "vertices": 51658,
+    "triangles": 39330,
+    "skins": 0,
+    "jointCounts": [],
+    "animations": [],
+    "warnings": [
+      "Material.001: doubleSided is not represented by the engine material",
+      "Material.002: doubleSided is not represented by the engine material",
+      "Material.003: doubleSided is not represented by the engine material",
+      "Material.004: doubleSided is not represented by the engine material",
+      "Poster1: doubleSided is not represented by the engine material",
+      "Poster2: doubleSided is not represented by the engine material",
+      "Poster4: doubleSided is not represented by the engine material",
+      "Postet3: doubleSided is not represented by the engine material",
+      "Storage | Carton: doubleSided is not represented by the engine material"
+    ]
+  },
+  "files": {
+    "AssetDefinition.json": "135b7b72639eb8c03e268f3529a52df06617bbf9bc2b3ddbd657d44a70da46bf",
+    "B1F_LV01Boxes.bin": "cce36a32f86903ec30acd1c6dd370668537b52a17184b62b30b0af33aa335a01",
+    "B1F_LV01Boxes.gltf": "59999b2af54373f6f49a3a978633c424628f05abeb1329fdde4f1675d1ba9170",
+    "Textures/Texture0.png": "dd71e4ec00df33fdfd55df0335908dc2e3ccd636da61e2663475a3a80a0ae395",
+    "Textures/Texture1.png": "8467454321f5fb3b2349c2071fe171b25d72ee26df89f484654ebed4c0590958",
+    "Textures/Texture2.png": "8a0e0e3bcc545f622813dc418148ac5fb0f44f67feebeac4d5b2668ff8ca5e4b",
+    "Textures/Texture3.png": "ac18a55d5c33c463c05bce5c92ba628b1691573b2fd54483d1f9e7bc394575e2",
+    "Textures/Texture4.png": "1dc141547d3ec6d69feb53c2781b3307c2d436b376eacd5916a8d0d065cd3f5b",
+    "Textures/Texture5.png": "7485a623ef1a413d0b307b658d1f52d8049e89f1470a50e14974084f2b26c543",
+    "Textures/Texture6.png": "13fe2f00bffceb2b167e4a50afd6f0ded1c9ffda6edea20ef932aff82add9358",
+    "Textures/Texture7.png": "415d1f6552755f9ac35ebcda86f77a3cba35b11a8cb8fa3ad89b03109ea8352e",
+    "Textures/Texture8.png": "2f40f4b6556f136149d4751169c9e0b1fbb0563df133a7ad6c95032d7da2a7e5",
+    "Textures/Texture9.png": "606a54f7ef89048f4cbe72dc6038d40eda2529f77fe716908ef9f4f2c3ded531"
+  }
+}

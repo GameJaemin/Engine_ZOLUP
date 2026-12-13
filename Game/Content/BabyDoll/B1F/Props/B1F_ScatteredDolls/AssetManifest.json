@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "generator": "SeonAssetPipeline",
+  "status": "passed",
+  "asset": "B1F_ScatteredDolls",
+  "blenderVersion": "5.2.3 LTS",
+  "scriptHashes": {
+    "convert_asset.py": "e252fd7edb6b410941cf68fd1d155f8609333b07b713225496fbc3791b342c5d",
+    "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
+  },
+  "profile": {
+    "schemaVersion": 1,
+    "name": "SeonEngine",
+    "maxJoints": 512,
+    "maxInfluences": 4,
+    "animationInterpolation": "LINEAR",
+    "imageFormat": "PNG",
+    "skeletonTolerance": 0.0001
+  },
+  "recipe": {
+    "schemaVersion": 1,
+    "name": "B1F_ScatteredDolls",
+    "source": "../../../Intermediate/AssetPipeline/B1F_ScatteredDolls/B1F_ScatteredDolls_Source.blend",
+    "originalSource": "Collection \"흩어진 인형\" of D:/Baby Doll/지하/B1F_SeonEngine.blend",
+    "output": "Game/Content/BabyDoll/B1F/Props/B1F_ScatteredDolls",
+    "sampleRate": 24
+  },
+  "sources": [
+    {
+      "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_ScatteredDolls\\B1F_ScatteredDolls_Source.blend",
+      "sha256": "e9132b24c0158f515a1720d9e799457edfa659181f6a2fdab0e6defd63b73a74"
+    }
+  ],
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_ScatteredDolls\\conversion-hi0hlw36",
+  "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_ScatteredDolls",
+  "warnings": [],
+  "sourceMeshes": [
+    {
+      "name": "SM_B1F_ToyLeg | scattered.005",
+      "kind": "static",
+      "vertices": 458
+    },
+    {
+      "name": "SM_B1F_ToyLeg | scattered.003",
+      "kind": "static",
+      "vertices": 458
+    },
+    {
+      "name": "SM_B1F_ToyHead | scattered.006",
+      "kind": "static",
+      "vertices": 727
+    },
+    {
+      "name": "SM_B1F_ToyHead | scattered.004",
+      "kind": "static",
+      "vertices": 727
+    },
+    {
+      "name": "SM_B1F_ToyHead | scattered.002",
+      "kind": "static",
+      "vertices": 727
+    },
+    {
+      "name": "SM_B1F_ToyHead | scattered",
+      "kind": "static",
+      "vertices": 727
+    },
+    {
+      "name": "SM_B1F_ToyArm | scattered.009",
+      "kind": "static",
+      "vertices": 427
+    },
+    {
+      "name": "SM_B1F_ToyArm | scattered.006",
+      "kind": "static",
+      "vertices": 427
+    },
+    {
+      "name": "SM_B1F_ToyArm | scattered.005",
+      "kind": "static",
+      "vertices": 427
+    },
+    {
+      "name": "SM_B1F_ToyArm | scattered.004",
+      "kind": "static",
+      "vertices": 427
+    },
+    {
+      "name": "SM_B1F_ToyArm | scattered.002",
+      "kind": "static",
+      "vertices": 427
+    },
+    {
+      "name": "SM_B1F_ToyArm | scattered",
+      "kind": "static",
+      "vertices": 427
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "classification": "static",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "SM_B1F_ToyArm_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 1,
+        "name": "SM_B1F_ToyHead_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 2,
+        "name": "SM_B1F_ToyLeg_Part0",
+        "kind": "static"
+      }
+    ],
+    "vertices": 2612,
+    "triangles": 3200,
+    "skins": 0,
+    "jointCounts": [],
+    "animations": [],
+    "warnings": []
+  },
+  "files": {
+    "AssetDefinition.json": "770736f9d7a6adbac414842dca0478ed712940c87be0b4d99b3aefcb1732cdb7",
+    "B1F_ScatteredDolls.bin": "d3391b46c77aee3f9be8c033db2fa375f0220f8525772d0d76325cbab1486639",
+    "B1F_ScatteredDolls.gltf": "96192f9597689226fdbe61e2614445803cca227974d1627316d111f96984a0bb",
+    "Textures/Texture0.png": "8a44e76462c13bd3bc54eb76d8c25a5e6c1ba5c6aa5074b3415b20b63fce616d",
+    "Textures/Texture1.png": "6e454119ff8105561711a2130966af74911abf9d2e0845c8ac620ecc4ab271b9",
+    "Textures/Texture2.png": "4fab9b2f1a6004db622d976557046746b7a633fc4c9c734ea72f4f45a00e2fce",
+    "Textures/Texture3.png": "58663729ec1f31911ebe80c64498526042d48e44da2c37b1dc4212f151d4344a",
+    "Textures/Texture4.png": "6e507d612743d78621def42fe41e6c1836762706455ed8ab5ad6e811425c2919",
+    "Textures/Texture5.png": "436c96af47f36e8c75a9c50641d7153168b0634169d2422a9ca3160884037150",
+    "Textures/Texture6.png": "f806eed6b58f0f9b47f17a286c7ede0992a4ed1e4978a3f2ffa3b9e650c77508",
+    "Textures/Texture7.png": "9d806c4664b87d4b573885df893dc31cc8b2ce0e67980666923a1c2495e2034c",
+    "Textures/Texture8.png": "be546fb9f9962d78ff79b4c579d24c9f1cd064ad9147f37270ffb21b5cf41a28"
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "generator": "SeonAssetPipeline",
+  "status": "passed",
+  "asset": "B1F_DoorBreak",
+  "blenderVersion": "5.2.3 LTS",
+  "scriptHashes": {
+    "convert_asset.py": "e252fd7edb6b410941cf68fd1d155f8609333b07b713225496fbc3791b342c5d",
+    "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
+  },
+  "profile": {
+    "schemaVersion": 1,
+    "name": "SeonEngine",
+    "maxJoints": 512,
+    "maxInfluences": 4,
+    "animationInterpolation": "LINEAR",
+    "imageFormat": "PNG",
+    "skeletonTolerance": 0.0001
+  },
+  "recipe": {
+    "schemaVersion": 1,
+    "name": "B1F_DoorBreak",
+    "source": "../../../Intermediate/AssetPipeline/B1F_DoorBreak/B1F_DoorBreak_Source.blend",
+    "originalSource": "Collection \"Door\" (Door_Break_Rig + frame; render-hidden hinge 경첩 left out) of D:/Baby Doll/지하/B1F_SeonEngine.blend",
+    "output": "Game/Content/BabyDoll/B1F/Props/B1F_DoorBreak",
+    "sampleRate": 24,
+    "includeSourceAnimations": false,
+    "clips": [
+      {
+        "name": "Door_Break",
+        "action": "Door_Break"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_DoorBreak\\B1F_DoorBreak_Source.blend",
+      "sha256": "d8c4803b8d90422d5647e2c73b804066e11a24abeada04e7b3c976b225b8a0c2"
+    }
+  ],
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_DoorBreak\\conversion-bz33gizn",
+  "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_DoorBreak",
+  "warnings": [
+    "Source FBX animations were explicitly excluded by includeSourceAnimations=false",
+    "DoorGlass: doubleSided is not represented by the engine material",
+    "dbe8ee5c_2beb_4505_909c_14f8db5151de: doubleSided is not represented by the engine material",
+    "dbe8ee5c_2beb_4505_909c_14f8db5151de: optional material extensions are not represented by the engine material"
+  ],
+  "sourceMeshes": [
+    {
+      "name": "문틀",
+      "kind": "static",
+      "vertices": 188
+    },
+    {
+      "name": "Door_Break_R",
+      "kind": "skeletal",
+      "vertices": 4397
+    },
+    {
+      "name": "Door_Break_L",
+      "kind": "skeletal",
+      "vertices": 4390
+    },
+    {
+      "name": "Door_Break_Hinges",
+      "kind": "skeletal",
+      "vertices": 252
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "classification": "mixed",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "Door_Break_Hinges_Part0",
+        "kind": "skeletal"
+      },
+      {
+        "index": 1,
+        "name": "Door_Break_L_Part0",
+        "kind": "skeletal"
+      },
+      {
+        "index": 2,
+        "name": "Door_Break_L_Part1",
+        "kind": "skeletal"
+      },
+      {
+        "index": 3,
+        "name": "Door_Break_R_Part0",
+        "kind": "skeletal"
+      },
+      {
+        "index": 4,
+        "name": "Door_Break_R_Part1",
+        "kind": "skeletal"
+      },
+      {
+        "index": 5,
+        "name": "dbe8ee5c_2beb_4505_909c_14f8db5151de.001_Part0",
+        "kind": "static"
+      }
+    ],
+    "vertices": 11325,
+    "triangles": 17774,
+    "skins": 1,
+    "jointCounts": [
+      12
+    ],
+    "animations": [
+      {
+        "name": "Door_Break",
+        "durationSeconds": 1.25,
+        "channels": 36
+      }
+    ],
+    "warnings": [
+      "DoorGlass: doubleSided is not represented by the engine material",
+      "dbe8ee5c_2beb_4505_909c_14f8db5151de: doubleSided is not represented by the engine material",
+      "dbe8ee5c_2beb_4505_909c_14f8db5151de: optional material extensions are not represented by the engine material"
+    ]
+  },
+  "files": {
+    "AssetDefinition.json": "7cdbc943b87b21a51c5edfe3f59bc35804bf3a6e215eebaabd0919a8c24be48c",
+    "B1F_DoorBreak.bin": "3534de7ae83287a2f28b4f2cc9eb687428619225823bb2436061d8ccbdfa0abc",
+    "B1F_DoorBreak.gltf": "22de75eded3950fe56539e708446b45818468fd60dda114d0c6b32dfd64689e9",
+    "Textures/Texture0.png": "762392432912d9a35fa1afa05386cb4692cb0a2a3b8c77cced8c53b785d65821",
+    "Textures/Texture1.png": "0d417e43cefc00497c5e7319c8fa5fa4bbd72e6ff17bbbc1e7e31632aa715a29",
+    "Textures/Texture2.png": "db1c8f1c1e97c9af5013d1b877b6afaf6306a04dcd766bcf7dc91917ac2531a0"
+  }
+}

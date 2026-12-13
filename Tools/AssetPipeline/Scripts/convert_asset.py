@@ -238,6 +238,42 @@ def Export(objects, path, animations):
     bpy.ops.export_scene.gltf(filepath=str(path), check_existing=False, export_format='GLTF_SEPARATE', use_selection=True, export_texcoords=True, export_normals=True, export_tangents=False, export_materials='EXPORT', export_image_format='AUTO', export_texture_dir='Textures', export_cameras=False, export_lights=False, export_yup=True, export_animations=animations, export_animation_mode='ACTIVE_ACTIONS', export_force_sampling=True, export_frame_step=1, export_frame_range=False, export_anim_slide_to_zero=True, export_optimize_animation_size=False, export_skins=True, export_influence_nb=4, export_all_influences=False, export_morph=False, export_morph_animation=False, export_try_sparse_sk=False, export_try_omit_sparse_sk=False, export_draco_mesh_compression_enable=False)
 
 
+def ObjectClipAssignments(clip, originalActions, nlaRecords, sourceActions):
+    """객체 클립의 (객체, 액션, 슬롯) 목록.
+    - nlaTrack: 이름이 같은 NLA 트랙의 스트립 액션을 객체마다 쓴다.
+    - action: 원래 활성 액션이 있던 객체마다 같은 식별자의 슬롯을 찾는다(복제·역재생 액션처럼 슬롯 구성이 같은 액션)."""
+    if clip.get('nlaTrack'):
+        records = nlaRecords.get(clip['nlaTrack'], [])
+        Require(records, f'NLA track not found in source .blend: {clip["nlaTrack"]}')
+        return records
+    action = bpy.data.actions.get(clip.get('action', ''))
+    Require(action is not None and action in sourceActions, f'Action not found in source .blend: {clip.get("action")}')
+    result = []
+    for obj, _, slot in originalActions:
+        match = [candidate for candidate in action.slots if candidate.identifier == slot.identifier]
+        if match:
+            result.append((obj, action, match[0]))
+    Require(result, f'{action.name}: no slot matches an animated object')
+    return result
+
+
+def MergeObjectClip(clip, objects, originalActions, nlaRecords, sourceActions, document, stage, sampleRate):
+    assignments = ObjectClipAssignments(clip, originalActions, nlaRecords, sourceActions)
+    for obj, action, slot in assignments:
+        obj.animation_data_create()
+        obj.animation_data.action = action
+        obj.animation_data.action_slot = slot
+    clipPath = stage / f'Clip{len(document.data.get("animations", []))}.gltf'
+    Export(objects, clipPath, True)
+    exported = Document(clipPath)
+    animations = exported.data.get('animations', [])
+    Require(len(animations) == 1, f'{clip["name"]}: expected one exported animation, got {len(animations)}')
+    MergeAnimation(document, exported, animations[0], clip['name'], None, sampleRate)
+    for obj, _, _ in assignments:
+        obj.animation_data_clear()
+    bpy.context.view_layer.update()
+
+
 def ResolveSource(value, recipeDirectory):
     path = Path(value)
     path = path if path.is_absolute() else recipeDirectory / path
@@ -270,7 +306,7 @@ def Convert(recipePath, root, force):
     source = ResolveSource(recipe['source'], recipePath.parent)
     # source가 없는 클립은 기준 .blend 안의 액션(action)을 그대로 쓴다.
     clipSources = [ResolveSource(clip['source'], recipePath.parent) if clip.get('source') else None for clip in clips]
-    Require(all(clipSource or (source.suffix.lower() == '.blend' and clip.get('action')) for clip, clipSource in zip(clips, clipSources)), 'Clips without source require a .blend base and an action name')
+    Require(all(clipSource or (source.suffix.lower() == '.blend' and (clip.get('action') or clip.get('nlaTrack'))) for clip, clipSource in zip(clips, clipSources)), 'Clips without source require a .blend base and an action name')
     profilePath = Path(__file__).resolve().parents[1] / 'Profiles/SeonEngine.json'
     profile = ReadJSON(profilePath)
     Require(profile['maxInfluences'] == 4 and profile['animationInterpolation'] == 'LINEAR', 'Unsupported exporter profile')
@@ -298,6 +334,14 @@ def Convert(recipePath, root, force):
         DropOpaqueAlpha(objects, report['warnings'])
         rigs = [obj for obj in objects if obj.type == 'ARMATURE']
         originalActions = []
+        # 객체 애니메이션 클립(nlaTrack)을 위해 지우기 전에 NLA 트랙의 액션과 슬롯을 기록한다.
+        nlaRecords = {}
+        for obj in objects:
+            if obj.animation_data:
+                for track in obj.animation_data.nla_tracks:
+                    for strip in track.strips:
+                        if strip.action:
+                            nlaRecords.setdefault(track.name, []).append((obj, strip.action, strip.action_slot))
         for obj in objects:
             if obj.animation_data and obj.animation_data.action:
                 action = obj.animation_data.action
@@ -332,6 +376,10 @@ def Convert(recipePath, root, force):
             for obj, _, _ in originalActions:
                 obj.animation_data_clear()
         for clip, clipSource in zip(clips, clipSources):
+            if clipSource is None and (clip.get('nlaTrack') or not rigs):
+                # 리그 없는 객체 애니메이션: 여러 객체의 액션을 한 클립으로 내보낸다.
+                MergeObjectClip(clip, objects, originalActions, nlaRecords, sourceActions, document, stage, sampleRate)
+                continue
             Require(len(rigs) == 1, 'External clips currently require exactly one target armature')
             target = rigs[0]
             # 이전 클립의 포즈가 다음 FBX import와 비교에 영향을 주지 않게 초기화한다.

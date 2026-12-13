@@ -1,0 +1,1699 @@
+{
+  "schemaVersion": 1,
+  "generator": "SeonAssetPipeline",
+  "status": "passed",
+  "asset": "B1F_Pipes",
+  "blenderVersion": "5.2.3 LTS",
+  "scriptHashes": {
+    "convert_asset.py": "e252fd7edb6b410941cf68fd1d155f8609333b07b713225496fbc3791b342c5d",
+    "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
+  },
+  "profile": {
+    "schemaVersion": 1,
+    "name": "SeonEngine",
+    "maxJoints": 512,
+    "maxInfluences": 4,
+    "animationInterpolation": "LINEAR",
+    "imageFormat": "PNG",
+    "skeletonTolerance": 0.0001
+  },
+  "recipe": {
+    "schemaVersion": 1,
+    "name": "B1F_Pipes",
+    "source": "../../../Intermediate/AssetPipeline/B1F_Pipes/B1F_Pipes_Source.blend",
+    "originalSource": "Collection \"배관\" (lines A/B/C) of D:/Baby Doll/지하/B1F_SeonEngine.blend",
+    "output": "Game/Content/BabyDoll/B1F/Props/B1F_Pipes",
+    "sampleRate": 24
+  },
+  "sources": [
+    {
+      "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Pipes\\B1F_Pipes_Source.blend",
+      "sha256": "1d0463fb41942daa3801f799fe06ca4d1301f2b53bb6d59faa55378926707b93"
+    }
+  ],
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Pipes\\conversion-vs488h7r",
+  "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_Pipes",
+  "warnings": [
+    "Wire,Red: doubleSided is not represented by the engine material",
+    "Wire,Red: optional material extensions are not represented by the engine material",
+    "Wire_Black: doubleSided is not represented by the engine material",
+    "Wire_Black: optional material extensions are not represented by the engine material",
+    "Wire_Blue: doubleSided is not represented by the engine material",
+    "Wire_Blue: optional material extensions are not represented by the engine material"
+  ],
+  "sourceMeshes": [
+    {
+      "name": "배관C_파랑_직선_42",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_41",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_40",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_39",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_38",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_37",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_36",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_35",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_34",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_33",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_32",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_31",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_30",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_29",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_28",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_27",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_26",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_25",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_24",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_23",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_22",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_21",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_20",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_19",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_18",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_17",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_16",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_15",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_14",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_13",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_12",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_11",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_10",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_09",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_08",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_07",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_06",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_05",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_04",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_03",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_02",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_직선_01",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_파랑_끝_02",
+      "kind": "static",
+      "vertices": 94
+    },
+    {
+      "name": "배관C_파랑_끝_01",
+      "kind": "static",
+      "vertices": 94
+    },
+    {
+      "name": "배관C_파랑_꺾임_02",
+      "kind": "static",
+      "vertices": 106
+    },
+    {
+      "name": "배관C_파랑_꺾임_01",
+      "kind": "static",
+      "vertices": 106
+    },
+    {
+      "name": "배관C_빨강_직선_42",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_41",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_40",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_39",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_38",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_37",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_36",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_35",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_34",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_33",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_32",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_31",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_30",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_29",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_28",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_27",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_26",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_25",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_24",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_23",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_22",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_21",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_20",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_19",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_18",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_17",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_16",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_15",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_14",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_13",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_12",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_11",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_10",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_09",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_08",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_07",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_06",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_05",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_04",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_03",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_02",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_직선_01",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관C_빨강_끝_02",
+      "kind": "static",
+      "vertices": 94
+    },
+    {
+      "name": "배관C_빨강_끝_01",
+      "kind": "static",
+      "vertices": 94
+    },
+    {
+      "name": "배관C_빨강_꺾임_02",
+      "kind": "static",
+      "vertices": 106
+    },
+    {
+      "name": "배관C_빨강_꺾임_01",
+      "kind": "static",
+      "vertices": 106
+    },
+    {
+      "name": "배관B_파랑_직선_62",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_61",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_60",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_59",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_58",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_57",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_56",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_55",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_54",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_53",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_52",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_51",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_50",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_49",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_48",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_47",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_46",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_45",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_44",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_43",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_42",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_41",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_40",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_39",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_38",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_37",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_36",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_35",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_34",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_33",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_32",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_31",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_30",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_29",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_28",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_27",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_26",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_25",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_24",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_23",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_22",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_21",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_20",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_19",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_18",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_17",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_16",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_15",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_14",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_13",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_12",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_11",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_10",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_09",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_08",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_07",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_06",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_05",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_04",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_03",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_02",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_직선_01",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_파랑_끝_01",
+      "kind": "static",
+      "vertices": 94
+    },
+    {
+      "name": "배관B_파랑_꺾임_04",
+      "kind": "static",
+      "vertices": 106
+    },
+    {
+      "name": "배관B_파랑_꺾임_03",
+      "kind": "static",
+      "vertices": 106
+    },
+    {
+      "name": "배관B_파랑_꺾임_02",
+      "kind": "static",
+      "vertices": 106
+    },
+    {
+      "name": "배관B_파랑_꺾임_01",
+      "kind": "static",
+      "vertices": 106
+    },
+    {
+      "name": "배관B_빨강_직선_62",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_61",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_60",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_59",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_58",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_57",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_56",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_55",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_54",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_53",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_52",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_51",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_50",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_49",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_48",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_47",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_46",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_45",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_44",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_43",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_42",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_41",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_40",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_39",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_38",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_37",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_36",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_35",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_34",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_33",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_32",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_31",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_30",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_29",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_28",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_27",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_26",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_25",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_24",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_23",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_22",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_21",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_20",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_19",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_18",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_17",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_16",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_15",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_14",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_13",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_12",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_11",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_10",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_09",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_08",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_07",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_06",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_05",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_04",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_03",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_02",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_직선_01",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관B_빨강_끝_01",
+      "kind": "static",
+      "vertices": 94
+    },
+    {
+      "name": "배관B_빨강_꺾임_04",
+      "kind": "static",
+      "vertices": 106
+    },
+    {
+      "name": "배관B_빨강_꺾임_03",
+      "kind": "static",
+      "vertices": 106
+    },
+    {
+      "name": "배관B_빨강_꺾임_02",
+      "kind": "static",
+      "vertices": 106
+    },
+    {
+      "name": "배관B_빨강_꺾임_01",
+      "kind": "static",
+      "vertices": 106
+    },
+    {
+      "name": "배관A_파랑_직선_26",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_25",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_24",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_23",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_22",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_21",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_20",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_19",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_18",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_17",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_16",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_15",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_14",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_13",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_12",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_11",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_10",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_09",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_08",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_07",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_06",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_05",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_04",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_03.004",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_03.003",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_03.002",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_03.001",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_직선_03",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_파랑_끝_03",
+      "kind": "static",
+      "vertices": 94
+    },
+    {
+      "name": "배관A_파랑_끝_02",
+      "kind": "static",
+      "vertices": 94
+    },
+    {
+      "name": "배관A_파랑_꺾임_05",
+      "kind": "static",
+      "vertices": 106
+    },
+    {
+      "name": "배관A_파랑_꺾임_04",
+      "kind": "static",
+      "vertices": 106
+    },
+    {
+      "name": "배관A_파랑_꺾임_03",
+      "kind": "static",
+      "vertices": 106
+    },
+    {
+      "name": "배관A_파랑_꺾임_02",
+      "kind": "static",
+      "vertices": 106
+    },
+    {
+      "name": "배관A_빨강_직선_28",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_27",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_26",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_25",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_24",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_23",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_22",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_21",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_20",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_19",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_18",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_17",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_16",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_15",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_14",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_13",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_12",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_11",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_10",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_09",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_08",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_07",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_06",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_05",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_04",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_03.004",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_03.003",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_03.002",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_03.001",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_직선_03",
+      "kind": "static",
+      "vertices": 46
+    },
+    {
+      "name": "배관A_빨강_끝_03",
+      "kind": "static",
+      "vertices": 94
+    },
+    {
+      "name": "배관A_빨강_끝_02",
+      "kind": "static",
+      "vertices": 94
+    },
+    {
+      "name": "배관A_빨강_꺾임_05",
+      "kind": "static",
+      "vertices": 106
+    },
+    {
+      "name": "배관A_빨강_꺾임_04",
+      "kind": "static",
+      "vertices": 106
+    },
+    {
+      "name": "배관A_빨강_꺾임_03",
+      "kind": "static",
+      "vertices": 106
+    },
+    {
+      "name": "배관A_빨강_꺾임_02",
+      "kind": "static",
+      "vertices": 106
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "classification": "static",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.003_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 1,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.003_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 2,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.005_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 3,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.005_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 4,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.001_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 5,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.001_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 6,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.002_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 7,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.002_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 8,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.006_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 9,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.006_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 10,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.008_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 11,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.008_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 12,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.013_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 13,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.013_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 14,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.010_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 15,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.010_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 16,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.011_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 17,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.011_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 18,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.009_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 19,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.009_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 20,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.004_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 21,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.004_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 22,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.007_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 23,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.007_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 24,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.012_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 25,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.012_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 26,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.014_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 27,
+        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.014_Part1",
+        "kind": "static"
+      }
+    ],
+    "vertices": 1388,
+    "triangles": 1664,
+    "skins": 0,
+    "jointCounts": [],
+    "animations": [],
+    "warnings": [
+      "Wire,Red: doubleSided is not represented by the engine material",
+      "Wire,Red: optional material extensions are not represented by the engine material",
+      "Wire_Black: doubleSided is not represented by the engine material",
+      "Wire_Black: optional material extensions are not represented by the engine material",
+      "Wire_Blue: doubleSided is not represented by the engine material",
+      "Wire_Blue: optional material extensions are not represented by the engine material"
+    ]
+  },
+  "files": {
+    "AssetDefinition.json": "c967e65f79357ac7c58bd315cbb503530c7abb06da66b54869d954c59ee75722",
+    "B1F_Pipes.bin": "0174452fe7adcf74f4fc7fe41224edc93ff65be34a3325a3690c48a15dd18ccd",
+    "B1F_Pipes.gltf": "101de68507f5f3f7a90552bad6f752028dcd0a43018a0d98148386481450c642",
+    "Textures/Texture0.png": "aebd0f8f392eabfb76f9712abea253fe0d0f81c3ce6dce602cd6c617a0194bf8",
+    "Textures/Texture1.png": "e279f6ea1c7624afb0307ce40a3826bf235085ac9f19a7f0289d0fe4f903e1fd",
+    "Textures/Texture2.png": "ef39fe61c61cf360bd2228705223c0c17e49bf7f6b603f6276b86deccd9a548f",
+    "Textures/Texture3.png": "648016c858e2c5f75db63d7480ac5c3de02639543297fa2eb04e2ca06e11b056",
+    "Textures/Texture4.png": "b266b358ebf0c9805c7ca9d68ef4ee5ff143671ddd955027dfeffbce6c7da2ef",
+    "Textures/Texture5.png": "0cd56a440cce3abfe5a9791f77296342dce978b7bff30900808f1ec89a5d2027",
+    "Textures/Texture6.png": "c2e2cb048012492f98c194eba13c9957b38b4d39a1baa355a251989404bf1b9e",
+    "Textures/Texture7.png": "ba0ffef785103acd5f5f4b65c68eebd3f5a85c9d0f31c29d002859690f40d80e",
+    "Textures/Texture8.png": "e489b3b0ccea771f770be13241f911630b83d4a15d35540229ca4f700ae409ad"
+  }
+}
