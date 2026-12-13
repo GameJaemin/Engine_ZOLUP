@@ -30,10 +30,10 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\Generator\\Generator_Source_Cellar.blend",
-      "sha256": "67010d6eb6b093fe425ab7dec99f9deb61898c79958cd35c3e40a7a71dae3992"
+      "sha256": "ff8d94df9dcbf36dcb851dcb77d9d2ee842d7d94ffce7a18ca80de5da403206b"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\Generator\\conversion-6kg5sxpf",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\Generator\\conversion-y96wwtkh",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\Generator",
   "warnings": [
     "SM_Generator_Baked: doubleSided is not represented by the engine material"
@@ -55,7 +55,7 @@
         "kind": "static"
       }
     ],
-    "vertices": 18292,
+    "vertices": 18270,
     "triangles": 8906,
     "skins": 0,
     "jointCounts": [],
@@ -66,10 +66,10 @@
   },
   "files": {
     "AssetDefinition.json": "533bca9373e20a94136282ea6a760249c807c76eea729d679b00918b060eb8e8",
-    "Generator.bin": "919dced7047ee7e031b4d785523d431c19b4c1d6257ba353d4d9e8b3841a3213",
-    "Generator.gltf": "9c2d70f8c668d2f6e48d9e53782db1cd33b3f5bdc7f02d3c7e1ff647fbb39b4e",
-    "Textures/Texture0.png": "b08bbb7105af6ddad7ab082529741969b4c5d27074597c6e562ab0c7b2dc104c",
-    "Textures/Texture1.png": "f1938660e6f20a8ff79f030117b0ae1e921ba59c847901015146c3fd85cafc23",
-    "Textures/Texture2.png": "02324060beb17b6ef5e2bf43ede464c585f8b76b922045a1429cd51a1475a448"
+    "Generator.bin": "10924f74b64a28405afe040fe818030970900b7a7e9719e978fe95d1a405fa42",
+    "Generator.gltf": "ee56585af152fc35f6634db55ab39e6a203e75d87e72b79e64a836ee72bfee01",
+    "Textures/Texture0.png": "4a95ce7eda31efa50a47ae4246bb48cb0eb667239d5305f459813af9c3f673b0",
+    "Textures/Texture1.png": "0150f87b059f77196d654541eec0b21e139df57f12f9d51bd339be6dc8288547",
+    "Textures/Texture2.png": "3ee26b68188aa9803fa0ae6aeecd063e9c92611bb418edf682e78e65264ea786"
   }
 }
