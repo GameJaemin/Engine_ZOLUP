@@ -413,7 +413,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M006_Wall_qqmvop_4_1_1"
 						},
-						"materials": []
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/B1F/Map/Materials/B1F_WallGlass.material.json"
+							}
+						]
 					}
 				},
 				{
@@ -1493,7 +1497,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M026_Wall_qqmvop_4_4"
 						},
-						"materials": []
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/B1F/Map/Materials/B1F_WallGlass.material.json"
+							}
+						]
 					}
 				},
 				{
@@ -2303,7 +2311,11 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M042_UP_LowerVeil"
 						},
-						"materials": []
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/B1F/Map/Materials/B1F_WallGlass.material.json"
+							}
+						]
 					}
 				},
 				{
