@@ -26,7 +26,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.55,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -61,7 +60,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.45,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -96,7 +94,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 1.0,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -131,7 +128,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 4.37,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -224,7 +220,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 1.36,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -258,7 +253,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.63,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -283,7 +277,7 @@
 					"fields": {
 						"enabled": true,
 						"color": [0.105000004, 0.164, 0.16337012],
-						"density": 0.06,
+						"density": 0.04,
 						"heightFalloff": 0.75,
 						"startDistance": 135.0,
 						"cutoffDistance": 0.0,
@@ -6929,7 +6923,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.823,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -6964,7 +6957,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.447,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -6999,7 +6991,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 2.35,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7034,7 +7025,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.34,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7069,7 +7059,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.102,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7085,7 +7074,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1897.3226, 253.0, 1953.0002],
+						"position": [-2030.6127, 253.0, 1953.0002],
 						"rotationQuaternion": [0.36225513, -0.6072653, 0.3622551, 0.6072654],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -7104,7 +7093,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.34,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7139,7 +7127,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.102,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7174,7 +7161,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.112,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7209,7 +7195,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.512,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7244,7 +7229,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.7,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7279,7 +7263,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.674,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7314,7 +7297,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.316,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7349,7 +7331,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.502,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7384,7 +7365,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.581,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7419,7 +7399,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.535,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7454,7 +7433,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.581,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7489,7 +7467,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.474,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7514,7 +7491,7 @@
 					"fields": {
 						"color": [1.0, 0.71, 0.43],
 						"intensity": 0.358,
-						"enabled": false,
+						"enabled": true,
 						"rangeCm": 365.0,
 						"outerConeAngleDegrees": 83.0
 					}
@@ -7524,7 +7501,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.358,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7559,7 +7535,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.395,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7594,7 +7569,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.098,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7629,7 +7603,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.098,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7664,7 +7637,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.098,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7699,7 +7671,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 1.093,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7724,7 +7695,7 @@
 					"fields": {
 						"color": [1.0, 0.67, 0.36],
 						"intensity": 0.579,
-						"enabled": false,
+						"enabled": true,
 						"rangeCm": 285.0
 					}
 				}, {
@@ -7733,7 +7704,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.579,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7758,7 +7728,7 @@
 					"fields": {
 						"color": [1.0, 0.67, 0.36],
 						"intensity": 0.579,
-						"enabled": false,
+						"enabled": true,
 						"rangeCm": 285.0
 					}
 				}, {
@@ -7767,7 +7737,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.579,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7802,7 +7771,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.107,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7837,7 +7805,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.107,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7872,7 +7839,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.056,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7907,7 +7873,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.056,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7942,7 +7907,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.088,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7977,7 +7941,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.405,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -8012,7 +7975,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 2.35,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -8047,7 +8009,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 1.442,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -8082,7 +8043,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.721,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -8116,7 +8076,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.171,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -8150,7 +8109,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.171,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -8174,8 +8132,8 @@
 					"type": "PointLightComponent",
 					"fields": {
 						"color": [1.0, 0.63, 0.37],
-						"intensity": 0.171,
-						"enabled": false,
+						"intensity": 0.25,
+						"enabled": true,
 						"rangeCm": 285.0
 					}
 				}, {
@@ -8184,7 +8142,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.171,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -8209,7 +8166,7 @@
 					"fields": {
 						"color": [1.0, 0.63, 0.37],
 						"intensity": 0.171,
-						"enabled": true,
+						"enabled": false,
 						"rangeCm": 285.0
 					}
 				}, {
@@ -8218,7 +8175,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.171,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -8252,7 +8208,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.474,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -8286,41 +8241,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.474,
-						"switchArt": false,
-						"reactToStitch": false,
-						"noiseWav": "",
-						"noiseVolume": 0.0,
-						"noiseMinDistanceCm": 200.0,
-						"noiseMaxDistanceCm": 1400.0,
-						"offMaterial": null
-					}
-				}]
-		}, {
-			"id": "dfa66801-17fb-5311-89a2-d97a176ca496",
-			"name": "LV01 Final | Warm lantern | Gallery north 3",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [1655.7971, 5.6217957, 3994.649],
-						"rotationQuaternion": [0.0, -0.70710695, 0.0, 0.7071066],
-						"scale": [2.0408163, 2.0408163, 2.0408163]
-					}
-				}, {
-					"type": "PointLightComponent",
-					"fields": {
-						"color": [1.0, 0.6, 0.29],
-						"intensity": 0.35,
-						"enabled": true,
-						"rangeCm": 375.0
-					}
-				}, {
-					"type": "ProximityLightComponent",
-					"fields": {
-						"mode": 0,
-						"darkRadiusCm": 1500.0,
-						"flickerTime": 0.6,
-						"baseIntensity": 0.35,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -8354,7 +8274,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.474,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -8388,7 +8307,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.474,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -9534,7 +9452,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.72,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -9568,7 +9485,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 1.04,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -9602,7 +9518,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.656,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -9636,7 +9551,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.752,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -9670,7 +9584,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.272,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -9704,7 +9617,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 1.296,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -9738,7 +9650,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.432,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -9772,7 +9683,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.424,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -9806,7 +9716,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.688,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -9840,7 +9749,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 1.2,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -10004,6 +9912,10 @@
 						"spawnFacing": -1.0,
 						"monsterCannotOpen": false,
 						"doorType": "",
+						"breakKnockCount": 0,
+						"knockInterval": 0.0,
+						"boardOnEnter": true,
+						"consumeOnUse": false,
 						"inventoryIcon": "",
 						"designID": "L1:map_stand",
 						"identityOwner": "5a95ebe2-0fba-2587-c694-43c716a41606",
@@ -13930,7 +13842,7 @@
 		}, {
 			"id": "fe27d671-7bc6-597f-9982-8528f815bbac",
 			"name": "Wall lantern | Gallery north 3.001",
-			"children": ["dfa66801-17fb-5311-89a2-d97a176ca496", "234be80e-256e-57d4-a6e1-4d34397745aa"],
+			"children": ["234be80e-256e-57d4-a6e1-4d34397745aa"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20058,6 +19970,10 @@
 						"cardDoorWaitSeconds": 3.0,
 						"cardDoorWaitRadius": 250.0,
 						"beltDownSpeed": 260.0,
+						"beltUpstreamAllowance": 260.0,
+						"beltWidth": 240.0,
+						"beltStepOffSeconds": 0.7,
+						"beltShredderMargin": 40.0,
 						"beltUpSpeed": 190.0,
 						"monsterBeltSpeed": 300.0,
 						"monsterBeltGap": 600.0,
@@ -21496,7 +21412,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.256,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -21531,7 +21446,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.432,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -21566,7 +21480,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.52,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -21601,7 +21514,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.368,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -21636,7 +21548,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.36,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -21671,7 +21582,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.416,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -21706,7 +21616,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.4,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -22588,7 +22497,7 @@
 					"fields": {
 						"color": [1.0, 1.0, 1.0],
 						"intensity": 1.3,
-						"enabled": true,
+						"enabled": false,
 						"rangeCm": 570.0,
 						"outerConeAngleDegrees": 59.0
 					}
@@ -22608,7 +22517,7 @@
 					"fields": {
 						"color": [1.0, 1.0, 1.0],
 						"intensity": 0.5,
-						"enabled": true,
+						"enabled": false,
 						"rangeCm": 590.0,
 						"outerConeAngleDegrees": 62.0
 					}
@@ -22648,9 +22557,9 @@
 					"fields": {
 						"color": [1.0, 1.0, 1.0],
 						"intensity": 0.35,
-						"enabled": true,
+						"enabled": false,
 						"rangeCm": 1000.0,
-						"outerConeAngleDegrees": 52.0
+						"outerConeAngleDegrees": 35.0
 					}
 				}]
 		}, {
@@ -22717,7 +22626,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 2.8,
 						"switchArt": true,
 						"reactToStitch": true,
 						"noiseWav": "",
@@ -22745,6 +22653,34 @@
 						"enabled": true,
 						"rangeCm": 595.0,
 						"outerConeAngleDegrees": 45.0
+					}
+				}]
+		}, {
+			"id": "e1194008-4a21-5f31-bf8d-6448bb6e6acc",
+			"name": "LV01 Lounge | Metal_Locker",
+			"folder": "Art (LV01 Lounge)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-867.3224, 0.0, 6100.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_StaffLounge_MetalLocker_20261214/StaffLounge_MetalLocker.gltf|SM_StaffLounge_MetalLocker"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 35.2895, 0.0],
+						"localHalfExtents": [100.0, 35.2895, 33.3659]
 					}
 				}]
 		}]
