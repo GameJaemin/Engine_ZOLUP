@@ -29,10 +29,10 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_MetalRocker\\B1F_MetalRocker_Source.blend",
-      "sha256": "b17860ae5773aeb03168ce5f54d76230dad763f800cccec303aaa4b4009fa6de"
+      "sha256": "e9040c1f77e07398ef02965c508fb4e56db1f81427911d19565bfa53ee61548c"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_MetalRocker\\conversion-9ez6aojn",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_MetalRocker\\conversion-fkh0t4mx",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_MetalRocker",
   "warnings": [
     "c7f65326_7906_4d75_9f8a_9c8a6b439945.001: doubleSided is not represented by the engine material",
@@ -67,8 +67,8 @@
   },
   "files": {
     "AssetDefinition.json": "6c2380a5b7d325d410efaf9daa6c7f811f4ac1d361f751443b1a2c23a3de2dba",
-    "B1F_MetalRocker.bin": "5112725615c8a7e25d3eb36b6e68e7a0d51eb31b87ea5b16a2dddf4eeea6acea",
-    "B1F_MetalRocker.gltf": "bc23ebee942b1827d339a2429bff342da28d66f38cf6b7a336f589dd1c6375a2",
+    "B1F_MetalRocker.bin": "bc52150e3a837483d6c68a23ffa49f31494f2d3f57f22f08375aded102c7e4ac",
+    "B1F_MetalRocker.gltf": "05e8efc36958fe70c89d8e255ac6d40159ca65280e7bc90838500dff22a34f8c",
     "Textures/Texture0.png": "a3cbde8c78caec5f454e8295ca463251afe790bf5a9b40842ee063fccec1d89a"
   }
 }
