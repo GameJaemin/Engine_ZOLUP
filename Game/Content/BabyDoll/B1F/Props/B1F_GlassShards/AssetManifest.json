@@ -5,6 +5,7 @@
   "asset": "B1F_GlassShards",
   "blenderVersion": "5.2.3 LTS",
   "scriptHashes": {
+    "bake_material_textures.py": "632ed8e9895c0b66630485d01270587106d9b424a0987614f45322f45c1b571b",
     "collapse_uv_layers.py": "c1ad2452fee1ccfb6763c499402bc5aada052d0161c7300ed89b78ab00677b49",
     "convert_asset.py": "e88f5937f2d3760c4732b59266fa39ad519a6ad3ad72a5c0afa7f5466a7e10e2",
     "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
@@ -29,10 +30,10 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_GlassShards\\B1F_GlassShards_Source.blend",
-      "sha256": "1c31a2cb5df82071595348ef3b750a1463eee8adbfca8956b3912f84bb74ecd9"
+      "sha256": "7a062c6272689fb9bdca93d447fac29e1204afc765bbc36d6ff81db31b7189a3"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_GlassShards\\conversion-jdacbu2p",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_GlassShards\\conversion-4zdhqwp5",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_GlassShards",
   "warnings": [
     "MI_GlassShards_ClearBlueAndSilver: doubleSided is not represented by the engine material"
@@ -116,7 +117,7 @@
   "files": {
     "AssetDefinition.json": "f7d5290bab579c317a3a39be5aea07fa7f8a952c8e175a2e5ca5cca832f4cc97",
     "B1F_GlassShards.bin": "2525057fcc1565423cb635a678b69b9632a79727cb16320259daffdf05f3c557",
-    "B1F_GlassShards.gltf": "bdcded36f6795e4af1bd28e4d25c9a2733653246c193b3d3913c51d2876e89f8",
+    "B1F_GlassShards.gltf": "eca05e91cd4c7a1cd1f2686c634e334044dcfae82e8abfdb11a8add51fda980d",
     "Textures/Texture0.png": "4e6dc35af7ba6e93460503e55607b3725276eb6c3b00d9384d71537f5fae5793",
     "Textures/Texture1.png": "07e8118bf2c004a23b17235ff629200faa7046a0f579a2acb6a2398b0353e95d"
   }

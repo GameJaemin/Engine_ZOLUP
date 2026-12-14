@@ -12,7 +12,8 @@
         7,
         11,
         15,
-        19
+        19,
+        23
       ]
     }
   ],
@@ -239,6 +240,57 @@
         -14.8008451461792,
         2.1261744499206543,
         -38.39389419555664
+      ]
+    },
+    {
+      "mesh": 15,
+      "name": "red_emergency_light_3d_model.006",
+      "translation": [
+        0.018492478877305984,
+        0.0418633408844471,
+        0.0006780805415473878
+      ]
+    },
+    {
+      "mesh": 16,
+      "name": "red_emergency_light_3d_model_001.006",
+      "translation": [
+        0,
+        0.17901696264743805,
+        0.0005636336281895638
+      ]
+    },
+    {
+      "mesh": 17,
+      "name": "red_emergency_light_3d_model_002.006",
+      "translation": [
+        0.004387631081044674,
+        0.13131417334079742,
+        0.0002870701428037137
+      ]
+    },
+    {
+      "children": [
+        20,
+        21,
+        22
+      ],
+      "name": "ParentNode.006",
+      "rotation": [
+        0.5,
+        0.5,
+        -0.5,
+        0.5
+      ],
+      "scale": [
+        1.600000023841858,
+        1.600000023841858,
+        1.600000023841858
+      ],
+      "translation": [
+        -26.910064697265625,
+        3.6882071495056152,
+        -34.85557556152344
       ]
     }
   ],
@@ -489,6 +541,48 @@
             "POSITION": 45,
             "NORMAL": 46,
             "TEXCOORD_0": 47
+          },
+          "indices": 11,
+          "material": 2
+        }
+      ]
+    },
+    {
+      "name": "red_emergency_light_3d_model.001_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 48,
+            "NORMAL": 49,
+            "TEXCOORD_0": 50
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "red_emergency_light_3d_model_001.001_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 51,
+            "NORMAL": 52,
+            "TEXCOORD_0": 53
+          },
+          "indices": 7,
+          "material": 1
+        }
+      ]
+    },
+    {
+      "name": "red_emergency_light_3d_model_002.001_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 54,
+            "NORMAL": 55,
+            "TEXCOORD_0": 56
           },
           "indices": 11,
           "material": 2
@@ -965,6 +1059,90 @@
       "componentType": 5126,
       "count": 1294,
       "type": "VEC2"
+    },
+    {
+      "bufferView": 48,
+      "componentType": 5126,
+      "count": 3406,
+      "max": [
+        0.13873781263828278,
+        0.024344300851225853,
+        0.15655024349689484
+      ],
+      "min": [
+        -0.1757214367389679,
+        -0.0418657511472702,
+        -0.15790937840938568
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 49,
+      "componentType": 5126,
+      "count": 3406,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 50,
+      "componentType": 5126,
+      "count": 3406,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 51,
+      "componentType": 5126,
+      "count": 877,
+      "max": [
+        0.13295847177505493,
+        0.06907559931278229,
+        0.1330067366361618
+      ],
+      "min": [
+        -0.13295698165893555,
+        -0.11665046215057373,
+        -0.13321614265441895
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 52,
+      "componentType": 5126,
+      "count": 877,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 53,
+      "componentType": 5126,
+      "count": 877,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 54,
+      "componentType": 5126,
+      "count": 1294,
+      "max": [
+        0.09185411036014557,
+        0.07929717749357224,
+        0.07951751351356506
+      ],
+      "min": [
+        -0.03810804337263107,
+        -0.07939182221889496,
+        -0.07947895675897598
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 55,
+      "componentType": 5126,
+      "count": 1294,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 56,
+      "componentType": 5126,
+      "count": 1294,
+      "type": "VEC2"
     }
   ],
   "bufferViews": [
@@ -1255,6 +1433,60 @@
       "byteLength": 10352,
       "byteOffset": 919792,
       "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 40872,
+      "byteOffset": 930144,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 40872,
+      "byteOffset": 971016,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 27248,
+      "byteOffset": 1011888,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 10524,
+      "byteOffset": 1039136,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 10524,
+      "byteOffset": 1049660,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 7016,
+      "byteOffset": 1060184,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 15528,
+      "byteOffset": 1067200,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 15528,
+      "byteOffset": 1082728,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 10352,
+      "byteOffset": 1098256,
+      "target": 34962
     }
   ],
   "samplers": [
@@ -1265,7 +1497,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 930144,
+      "byteLength": 1108608,
       "uri": "B1F_EmergencyLights.bin"
     }
   ]
