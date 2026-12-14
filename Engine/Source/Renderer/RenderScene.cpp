@@ -741,26 +741,80 @@ void RenderScene::UpdateParticleBursts(float deltaSeconds)
 	// 시간이 흐르지 않은 레이어(같은 프레임의 다음 레이어, 일시정지)는 상태를 그대로 둔다.
 	if (!(deltaSeconds > 0.0f)) { return; }
 
-	for (const ParticleSystemComponent* component : particleSystemComponents)
+	for (ParticleSystemComponent* component : particleSystemComponents)
 	{
 		const auto found = particleBuffers.find(component);
 		if (found == particleBuffers.end() || found->second.bufferCount == 0) { continue; }
 
 		ParticleBufferEntry& entry = found->second;
 		const ParticleSettings& settings = component->GetEffect()->settings;
-		entry.burstsThisFrame = false;
+		entry.burstCountThisFrame = 0;
 		if (entry.secondsSinceLastBurst.has_value()) { *entry.secondsSinceLastBurst += deltaSeconds; }
 
+		// 연결 방출기는 소스의 결과가 정해진 뒤 아래에서 따로 진행한다.
 		if (settings.emitMode != ParticleEmitMode::Burst || !component->IsEmitting()) { continue; }
+		if (entry.counterCount == 0 || settings.linkedBurstCount > 0) { continue; }
 
 		entry.secondsUntilNextBurst -= deltaSeconds;
 		if (entry.secondsUntilNextBurst > 0.0f) { continue; }
 
 		// 한 프레임에 간격이 여러 번 지나도 한 번만 내보낸다.
-		entry.burstsThisFrame = true;
+		entry.burstCountThisFrame = PickBurstCount(settings, 0);
 		entry.secondsSinceLastBurst = 0.0f;
+		entry.lastBurstStrong = settings.strongBurstCount > 0 && entry.burstCountThisFrame >= settings.strongBurstCount;
+		component->PlayBurstAudio();
 		entry.secondsUntilNextBurst = PickBurstInterval(settings);
 	}
+
+	// 독립 방출기의 결과를 먼저 계산해 객체 등록 순서와 관계없이 같은 프레임에 이어서 방출한다.
+	for (ParticleSystemComponent* component : particleSystemComponents)
+	{
+		const auto found = particleBuffers.find(component);
+		if (found == particleBuffers.end() || found->second.counterCount == 0 || !component->IsEmitting()) { continue; }
+		const ParticleSettings& settings = component->GetEffect()->settings;
+		if (settings.emitMode != ParticleEmitMode::Burst || settings.linkedBurstCount == 0) { continue; }
+
+		ParticleBufferEntry& entry = found->second;
+		const ParticleBufferEntry* source = FindParticleBurstSource(*component);
+		const bool sourceFired = source != nullptr && source->burstCountThisFrame > 0;
+		entry.secondsUntilNextBurst -= deltaSeconds;
+		if (!sourceFired && entry.secondsUntilNextBurst > 0.0f) { continue; }
+
+		// 소스가 터지면 연결 개수를, 자체 간격이 지났으면 개수 범위를 쓴다.
+		int countOverride = 0;
+		if (sourceFired)
+		{
+			countOverride = source->lastBurstStrong && settings.linkedStrongBurstCount > 0
+				? settings.linkedStrongBurstCount : settings.linkedBurstCount;
+		}
+		entry.burstCountThisFrame = PickBurstCount(settings, countOverride);
+		entry.secondsSinceLastBurst = 0.0f;
+		entry.lastBurstStrong = sourceFired && source->lastBurstStrong;
+		component->PlayBurstAudio();
+		entry.secondsUntilNextBurst = PickBurstInterval(settings);
+	}
+}
+
+const RenderScene::ParticleBufferEntry* RenderScene::FindParticleBurstSource(const ParticleSystemComponent& component) const
+{
+	const ParticleSystemComponent* source = component.GetBurstSource();
+	if (source == nullptr || source == &component) { return nullptr; }
+	const GameObject* owner = source->GetGameObject();
+	if (owner == nullptr || owner->IsPendingDestroy() || &owner->GetWorld() != &component.GetGameObject()->GetWorld()) { return nullptr; }
+	// 버퍼가 있으면 에셋이 쓸 수 있는 상태다(PrepareParticleBuffers가 보장한다).
+	const auto found = particleBuffers.find(source);
+	if (found == particleBuffers.end() || found->second.counterCount == 0) { return nullptr; }
+	const ParticleSettings& settings = source->GetEffect()->settings;
+	if (settings.emitMode != ParticleEmitMode::Burst || settings.linkedBurstCount > 0) { return nullptr; }
+	return &found->second;
+}
+
+int RenderScene::PickBurstCount(const ParticleSettings& settings, int countOverride)
+{
+	if (countOverride > 0) { return countOverride; }
+	if (settings.burstCountMin >= settings.burstCountMax) { return settings.burstCountMin; }
+	std::uniform_int_distribution<int> count(settings.burstCountMin, settings.burstCountMax);
+	return count(burstRandom);
 }
 
 float RenderScene::PickBurstInterval(const ParticleSettings& settings)
@@ -814,8 +868,8 @@ void RenderScene::PrepareParticles(const SceneView& view, const Matrix4x4& viewM
 			simulation.dt = deltaSeconds;
 			simulation.time = randomTime;
 			// 쏘지 않는 프레임에도 보낸다. spawnCount가 0이면 살아 있는 파티클만 움직인다.
-			const bool firesNow = simulates && component->IsEmitting() && entry.burstsThisFrame;
-			simulation.spawnCount = firesNow ? static_cast<std::uint32_t>(settings.burstCount) : 0;
+			const bool firesNow = simulates && component->IsEmitting() && entry.burstCountThisFrame > 0;
+			simulation.spawnCount = firesNow ? static_cast<std::uint32_t>(entry.burstCountThisFrame) : 0;
 			FillParticleSimulation(simulation, settings, emitPosition, emitDirection);
 
 			if (firesNow)
@@ -1695,7 +1749,8 @@ void RenderScene::AppendParticleFlashLights(std::vector<RenderSceneLocalLight>& 
 		if (transform == nullptr) { continue; }
 
 		const Vector3 position = transform->GetWorldPosition();
-		const Vector3 color = settings.flashColor * (settings.flashIntensity * fade);
+		const float intensity = settings.flashIntensity * (found->second.lastBurstStrong ? settings.strongFlashMultiplier : 1.0f);
+		const Vector3 color = settings.flashColor * (intensity * fade);
 		Hakko::DataHub::DataBox_RenderLight light{};
 		light.type = PointLightType;
 		light.range = settings.flashRange;

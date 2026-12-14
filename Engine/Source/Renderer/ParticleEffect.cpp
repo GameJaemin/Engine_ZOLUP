@@ -47,12 +47,18 @@ std::optional<std::string_view> FindInvalidParticleField(const ParticleSettings&
 	if (!IsUnitColor(settings.startColor)) { return "startColor"; }
 	if (!IsUnitColor(settings.endColor)) { return "endColor"; }
 	if (!IsFiniteNonNegative(settings.brightness)) { return "brightness"; }
-	if (settings.burstCount < 1 || settings.burstCount > MaxParticleCount) { return "burstCount"; }
+	if (settings.burstCountMin < 1 || settings.burstCountMin > MaxParticleCount) { return "burstCountMin"; }
+	if (settings.burstCountMax < settings.burstCountMin || settings.burstCountMax > MaxParticleCount) { return "burstCountMax"; }
 	if (!IsFinitePositive(settings.burstIntervalMin)) { return "burstIntervalMin"; }
 	if (!IsFinitePositive(settings.burstIntervalMax)) { return "burstIntervalMax"; }
+	if (settings.strongBurstCount < 0 || settings.strongBurstCount > MaxParticleCount) { return "strongBurstCount"; }
+	const bool isBurst = settings.emitMode == ParticleEmitMode::Burst;
+	if (settings.linkedBurstCount < 0 || settings.linkedBurstCount > MaxParticleCount || (settings.linkedBurstCount > 0 && !isBurst)) { return "linkedBurstCount"; }
+	if (settings.linkedStrongBurstCount < 0 || settings.linkedStrongBurstCount > MaxParticleCount || (settings.linkedStrongBurstCount > 0 && !isBurst)) { return "linkedStrongBurstCount"; }
 	if (!IsUnitColor(settings.flashColor)) { return "flashColor"; }
 	if (!IsFiniteNonNegative(settings.flashIntensity)) { return "flashIntensity"; }
 	if (!IsFiniteNonNegative(settings.flashRange)) { return "flashRange"; }
 	if (!IsFiniteNonNegative(settings.flashDuration)) { return "flashDuration"; }
+	if (!IsFiniteNonNegative(settings.strongFlashMultiplier)) { return "strongFlashMultiplier"; }
 	return std::nullopt;
 }
