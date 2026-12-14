@@ -30,10 +30,10 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_LargeCargo\\B1F_LargeCargo_Source.blend",
-      "sha256": "02026d99500847fd9843ee46d0e89992dba96d227ba34dc158b3c1dc07d1b418"
+      "sha256": "94aa432d4b38a3ed7467dde88302b4fbbd53b5e20e5d6b27ce75934933d4d545"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_LargeCargo\\conversion-7hrk1i_l",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_LargeCargo\\conversion-ufi45ehe",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_LargeCargo",
   "warnings": [],
   "sourceMeshes": [
@@ -96,20 +96,10 @@
         "index": 3,
         "name": "Storage crate | plain shared mesh.067_Part1",
         "kind": "static"
-      },
-      {
-        "index": 4,
-        "name": "Storage crate | plain shared mesh.001_Part0",
-        "kind": "static"
-      },
-      {
-        "index": 5,
-        "name": "Storage crate | plain shared mesh.001_Part1",
-        "kind": "static"
       }
     ],
-    "vertices": 3696,
-    "triangles": 1704,
+    "vertices": 2472,
+    "triangles": 1140,
     "skins": 0,
     "jointCounts": [],
     "animations": [],
@@ -117,8 +107,8 @@
   },
   "files": {
     "AssetDefinition.json": "0e24ef482957247677fddadec26c200bceb577f595a47117b7459baa173198c7",
-    "B1F_LargeCargo.bin": "3917b068fbbd891938c9d210d1f13bf4ea290279de1c10ff9069959ca3573a33",
-    "B1F_LargeCargo.gltf": "6d582a2d8d815797c7c50a7d9903057e305da362b4c31a10d9e0b128a24d430c",
+    "B1F_LargeCargo.bin": "e6a10d53962353f76b786421f80a4cfd8c03d01f2633f0c54a33bc14b22e7d69",
+    "B1F_LargeCargo.gltf": "3659a163526aaed05697fae554f3e9344cb223eb5f81dd33646ae5933384389d",
     "Textures/Texture0.png": "415d1f6552755f9ac35ebcda86f77a3cba35b11a8cb8fa3ad89b03109ea8352e",
     "Textures/Texture1.png": "2f40f4b6556f136149d4751169c9e0b1fbb0563df133a7ad6c95032d7da2a7e5",
     "Textures/Texture2.png": "606a54f7ef89048f4cbe72dc6038d40eda2529f77fe716908ef9f4f2c3ded531"

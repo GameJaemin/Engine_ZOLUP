@@ -234,13 +234,13 @@
       "uri": "Textures/Texture0.png"
     },
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/png",
       "name": "ShredderBlade_BaseColor",
       "uri": "Textures/Texture1.png"
     },
     {
       "mimeType": "image/png",
-      "name": "ShredderBlade_Metallic-ShredderBlade_Roughness",
+      "name": "B1F_ShredderBlade_Metallic-B1F_ShredderBlade_Roughness",
       "uri": "Textures/Texture2.png"
     },
     {
@@ -249,13 +249,13 @@
       "uri": "Textures/Texture3.png"
     },
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/png",
       "name": "ShredderHousing_BaseColor",
       "uri": "Textures/Texture4.png"
     },
     {
       "mimeType": "image/png",
-      "name": "ShredderHousing_Metallic-ShredderHousing_Roughness",
+      "name": "B1F_ShredderHousing_Metallic-B1F_ShredderHousing_Roughness",
       "uri": "Textures/Texture5.png"
     }
   ],

@@ -41,10 +41,10 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Conveyor\\B1F_Conveyor_Source.blend",
-      "sha256": "2e8f80b77270aa174ae820a9c63a26043074e73344facc3d7a6d871ad2f6a5dc"
+      "sha256": "9eb6041efbf1409ed66848725ca0806e1dfbff2acbb7208089835285eeaa8418"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Conveyor\\conversion-vq3x20vp",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Conveyor\\conversion-mm4nmd9d",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_Conveyor",
   "warnings": [
     "Source FBX animations were explicitly excluded by includeSourceAnimations=false",
@@ -857,9 +857,139 @@
       "vertices": 138
     },
     {
+      "name": "Conveyor Steel Module 26",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 25",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 24",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 23",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 22",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 21",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 20",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 19",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 18",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 17",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 16",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 15",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 14",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 13",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 12",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 11",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 10",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 09",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 08",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 07",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 06",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 05",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 04",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 03",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 02",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
+      "name": "Conveyor Steel Module 01",
+      "kind": "static",
+      "vertices": 1721
+    },
+    {
       "name": "Belt_mechanical_metal_bar",
       "kind": "static",
-      "vertices": 44746
+      "vertices": 0
     }
   ],
   "validation": {
@@ -883,152 +1013,162 @@
       },
       {
         "index": 3,
-        "name": "Conveyor_Base_Part0",
+        "name": "SM_B1F_Conveyor_SteelModule_01_Part0",
         "kind": "static"
       },
       {
         "index": 4,
-        "name": "Conveyor_RubberPad_Part0",
+        "name": "SM_B1F_Conveyor_SteelModule_01_Part1",
         "kind": "static"
       },
       {
         "index": 5,
-        "name": "Belt_mechanical_metal_bar.002_Part0",
+        "name": "SM_B1F_Conveyor_SteelModule_02_Part0",
         "kind": "static"
       },
       {
         "index": 6,
-        "name": "Belt_mechanical_metal_bar.002_Part1",
+        "name": "SM_B1F_Conveyor_SteelModule_02_Part1",
         "kind": "static"
       },
       {
         "index": 7,
-        "name": "SM_LockerDoor.002_Part0_Part0",
+        "name": "Conveyor_Base_Part0",
         "kind": "static"
       },
       {
         "index": 8,
-        "name": "SM_LockerDoor.001_Part0_Part0",
+        "name": "Conveyor_RubberPad_Part0",
         "kind": "static"
       },
       {
         "index": 9,
-        "name": "Fab SM_Locker | open passage casing_Part0_Part0",
+        "name": "SM_LockerDoor.002_Part0_Part0",
         "kind": "static"
       },
       {
         "index": 10,
-        "name": "SM_LockerDoor.002_Part0.001_Part0",
+        "name": "SM_LockerDoor.001_Part0_Part0",
         "kind": "static"
       },
       {
         "index": 11,
-        "name": "SM_LockerDoor.001_Part0.001_Part0",
+        "name": "Fab SM_Locker | open passage casing_Part0_Part0",
         "kind": "static"
       },
       {
         "index": 12,
-        "name": "Fab SM_Locker | open passage casing_Part0.001_Part0",
+        "name": "SM_LockerDoor.002_Part0.001_Part0",
         "kind": "static"
       },
       {
         "index": 13,
-        "name": "Shred_Puff_0_Part0",
+        "name": "SM_LockerDoor.001_Part0.001_Part0",
         "kind": "static"
       },
       {
         "index": 14,
-        "name": "Shred_Puff_1_Part0",
+        "name": "Fab SM_Locker | open passage casing_Part0.001_Part0",
         "kind": "static"
       },
       {
         "index": 15,
-        "name": "Shred_Puff_2_Part0",
+        "name": "Shred_Puff_0_Part0",
         "kind": "static"
       },
       {
         "index": 16,
-        "name": "Shred_Puff_3_Part0",
+        "name": "Shred_Puff_1_Part0",
         "kind": "static"
       },
       {
         "index": 17,
-        "name": "Shred_Puff_4_Part0",
+        "name": "Shred_Puff_2_Part0",
         "kind": "static"
       },
       {
         "index": 18,
-        "name": "Shred_Puff_5_Part0",
+        "name": "Shred_Puff_3_Part0",
         "kind": "static"
       },
       {
         "index": 19,
-        "name": "Shred_Puff_6_Part0",
+        "name": "Shred_Puff_4_Part0",
         "kind": "static"
       },
       {
         "index": 20,
-        "name": "Shred_Scrap_0_Part0",
+        "name": "Shred_Puff_5_Part0",
         "kind": "static"
       },
       {
         "index": 21,
-        "name": "Shred_Scrap_1_Part0",
+        "name": "Shred_Puff_6_Part0",
         "kind": "static"
       },
       {
         "index": 22,
-        "name": "Shred_Scrap_2_Part0",
+        "name": "Shred_Scrap_0_Part0",
         "kind": "static"
       },
       {
         "index": 23,
-        "name": "Shred_Scrap_3_Part0",
+        "name": "Shred_Scrap_1_Part0",
         "kind": "static"
       },
       {
         "index": 24,
-        "name": "Shred_Scrap_4_Part0",
+        "name": "Shred_Scrap_2_Part0",
         "kind": "static"
       },
       {
         "index": 25,
-        "name": "Shred_Scrap_5_Part0",
+        "name": "Shred_Scrap_3_Part0",
         "kind": "static"
       },
       {
         "index": 26,
-        "name": "Shred_Scrap_6_Part0",
+        "name": "Shred_Scrap_4_Part0",
         "kind": "static"
       },
       {
         "index": 27,
-        "name": "Shred_Scrap_7_Part0",
+        "name": "Shred_Scrap_5_Part0",
         "kind": "static"
       },
       {
         "index": 28,
-        "name": "Shred_Scrap_8_Part0",
+        "name": "Shred_Scrap_6_Part0",
         "kind": "static"
       },
       {
         "index": 29,
-        "name": "Shred_Scrap_9_Part0",
+        "name": "Shred_Scrap_7_Part0",
         "kind": "static"
       },
       {
         "index": 30,
-        "name": "Shred_Scrap_10_Part0",
+        "name": "Shred_Scrap_8_Part0",
         "kind": "static"
       },
       {
         "index": 31,
+        "name": "Shred_Scrap_9_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 32,
+        "name": "Shred_Scrap_10_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 33,
         "name": "SM_B1F_Conveyor_Entrance_Fitted_Part0",
         "kind": "static"
       }
     ],
-    "vertices": 100489,
-    "triangles": 87300,
+    "vertices": 15241,
+    "triangles": 12804,
     "skins": 0,
     "jointCounts": [],
     "animations": [
@@ -1059,14 +1199,14 @@
   },
   "files": {
     "AssetDefinition.json": "fb951d6af8426a72553784423d639394e4871631c29219de3e376fdd52082320",
-    "B1F_Conveyor.bin": "b63f9dba94d9c4c75c6be72f1d92b18a0b9176a950658ba442aa4f3338f46a25",
-    "B1F_Conveyor.gltf": "b89c6372e6be3eb048810ea216044b664e30878ae004d06461a79c7dd556be48",
+    "B1F_Conveyor.bin": "573b4a3a7c1d9d77da6dace1623b0290156b595e959647899b87df3824352c44",
+    "B1F_Conveyor.gltf": "eb04ef297595508ade900badf307d87a3ca6fd2815a921ac5cab19da6ecbccb5",
     "Textures/Texture0.png": "8a44e76462c13bd3bc54eb76d8c25a5e6c1ba5c6aa5074b3415b20b63fce616d",
     "Textures/Texture1.png": "6e454119ff8105561711a2130966af74911abf9d2e0845c8ac620ecc4ab271b9",
-    "Textures/Texture10.png": "40f2c7998caee72b903af58f57a26ba34af310f2bf57c873565563a54bcc6d5d",
-    "Textures/Texture11.png": "a58055c5221732c7d00d8473c39f526f027ca6e7db18d38afaf4fcfac8f95f66",
-    "Textures/Texture12.png": "fb12f30cc679d865d37ef81455a57ad6191ae9b531e89aa0ad5ab510b647525f",
-    "Textures/Texture13.png": "adbee837c86232b4fe8a0e66134f24091a83516bf4182728e8cc93806338e27e",
+    "Textures/Texture10.png": "adbee837c86232b4fe8a0e66134f24091a83516bf4182728e8cc93806338e27e",
+    "Textures/Texture11.png": "bc5a9bf93cf1356c65f5ba7f91b4a5ef052dfb721ac202cdbc43145489d43a67",
+    "Textures/Texture12.png": "40f2c7998caee72b903af58f57a26ba34af310f2bf57c873565563a54bcc6d5d",
+    "Textures/Texture13.png": "a58055c5221732c7d00d8473c39f526f027ca6e7db18d38afaf4fcfac8f95f66",
     "Textures/Texture14.png": "6480ae54cd68ae45a7f2306edeee2080cae22d5dba75d4ee8ca8add8f26ad43c",
     "Textures/Texture15.png": "43afbf30e0383376fcc853c857b629f75fa6d8d545be2ffdcdd05a404554e791",
     "Textures/Texture16.png": "044f1a4a5f5c9aa40a991812063fefbdcf0b10b567b5b61f971fb04717542911",
@@ -1095,6 +1235,6 @@
     "Textures/Texture6.png": "58663729ec1f31911ebe80c64498526042d48e44da2c37b1dc4212f151d4344a",
     "Textures/Texture7.png": "6e507d612743d78621def42fe41e6c1836762706455ed8ab5ad6e811425c2919",
     "Textures/Texture8.png": "436c96af47f36e8c75a9c50641d7153168b0634169d2422a9ca3160884037150",
-    "Textures/Texture9.png": "bc5a9bf93cf1356c65f5ba7f91b4a5ef052dfb721ac202cdbc43145489d43a67"
+    "Textures/Texture9.png": "fb12f30cc679d865d37ef81455a57ad6191ae9b531e89aa0ad5ab510b647525f"
   }
 }

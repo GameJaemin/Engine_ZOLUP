@@ -584,27 +584,27 @@
     },
     {
       "name": "SM_B1F_StorageRack_A | review.010_Part0",
-      "mesh": 49
+      "mesh": 24
     },
     {
       "name": "SM_B1F_StorageRack_A | review.010_Part1",
-      "mesh": 50
+      "mesh": 25
     },
     {
       "name": "SM_B1F_StorageRack_A | review.010_Part2",
-      "mesh": 51
+      "mesh": 26
     },
     {
       "name": "SM_B1F_StorageRack_A | review.010_Part3",
-      "mesh": 52
+      "mesh": 27
     },
     {
       "name": "SM_B1F_StorageRack_A | review.010_Part4",
-      "mesh": 53
+      "mesh": 28
     },
     {
       "name": "SM_B1F_StorageRack_A | review.010_Part5",
-      "mesh": 54
+      "mesh": 29
     }
   ],
   "materials": [
@@ -1445,90 +1445,6 @@
             "POSITION": 169,
             "NORMAL": 170,
             "TEXCOORD_0": 171
-          },
-          "indices": 47,
-          "material": 5
-        }
-      ]
-    },
-    {
-      "name": "SM_B1F_StorageRack_A.002_Part0",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 172,
-            "NORMAL": 173,
-            "TEXCOORD_0": 174
-          },
-          "indices": 74,
-          "material": 7
-        }
-      ]
-    },
-    {
-      "name": "SM_B1F_StorageRack_A.002_Part1",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 175,
-            "NORMAL": 176,
-            "TEXCOORD_0": 177
-          },
-          "indices": 78,
-          "material": 1
-        }
-      ]
-    },
-    {
-      "name": "SM_B1F_StorageRack_A.002_Part2",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 178,
-            "NORMAL": 179,
-            "TEXCOORD_0": 180
-          },
-          "indices": 82,
-          "material": 2
-        }
-      ]
-    },
-    {
-      "name": "SM_B1F_StorageRack_A.002_Part3",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 181,
-            "NORMAL": 182,
-            "TEXCOORD_0": 183
-          },
-          "indices": 105,
-          "material": 3
-        }
-      ]
-    },
-    {
-      "name": "SM_B1F_StorageRack_A.002_Part4",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 184,
-            "NORMAL": 185,
-            "TEXCOORD_0": 186
-          },
-          "indices": 43,
-          "material": 4
-        }
-      ]
-    },
-    {
-      "name": "SM_B1F_StorageRack_A.002_Part5",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 187,
-            "NORMAL": 188,
-            "TEXCOORD_0": 189
           },
           "indices": 47,
           "material": 5
@@ -3260,174 +3176,6 @@
       "componentType": 5126,
       "count": 1200,
       "type": "VEC2"
-    },
-    {
-      "bufferView": 172,
-      "componentType": 5126,
-      "count": 2314,
-      "max": [
-        1.2600001096725464,
-        3.799999952316284,
-        0.44950070977211
-      ],
-      "min": [
-        -1.2599998712539673,
-        0,
-        -0.4495001435279846
-      ],
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 173,
-      "componentType": 5126,
-      "count": 2314,
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 174,
-      "componentType": 5126,
-      "count": 2314,
-      "type": "VEC2"
-    },
-    {
-      "bufferView": 175,
-      "componentType": 5126,
-      "count": 185,
-      "max": [
-        -0.06744241714477539,
-        1.3619999885559082,
-        0.4148330092430115
-      ],
-      "min": [
-        -1.1325573921203613,
-        0.6439999938011169,
-        -0.3826736807823181
-      ],
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 176,
-      "componentType": 5126,
-      "count": 185,
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 177,
-      "componentType": 5126,
-      "count": 185,
-      "type": "VEC2"
-    },
-    {
-      "bufferView": 178,
-      "componentType": 5126,
-      "count": 1209,
-      "max": [
-        -0.02149343490600586,
-        1.3914999961853027,
-        0.42862260341644287
-      ],
-      "min": [
-        -1.1785063743591309,
-        0.6179999709129333,
-        -0.42862260341644287
-      ],
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 179,
-      "componentType": 5126,
-      "count": 1209,
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 180,
-      "componentType": 5126,
-      "count": 1209,
-      "type": "VEC2"
-    },
-    {
-      "bufferView": 181,
-      "componentType": 5126,
-      "count": 1060,
-      "max": [
-        1.0034748315811157,
-        4.401699542999268,
-        0.3053158223628998
-      ],
-      "min": [
-        -1.015532374382019,
-        0.6549643278121948,
-        -0.3611905574798584
-      ],
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 182,
-      "componentType": 5126,
-      "count": 1060,
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 183,
-      "componentType": 5126,
-      "count": 1060,
-      "type": "VEC2"
-    },
-    {
-      "bufferView": 184,
-      "componentType": 5126,
-      "count": 24,
-      "max": [
-        0.9255936741828918,
-        2.9996395111083984,
-        0.18627774715423584
-      ],
-      "min": [
-        -0.07207804918289185,
-        2.6139235496520996,
-        -0.2793349027633667
-      ],
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 185,
-      "componentType": 5126,
-      "count": 24,
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 186,
-      "componentType": 5126,
-      "count": 24,
-      "type": "VEC2"
-    },
-    {
-      "bufferView": 187,
-      "componentType": 5126,
-      "count": 1200,
-      "max": [
-        1.0333075523376465,
-        3.025038242340088,
-        0.23455706238746643
-      ],
-      "min": [
-        -0.17979192733764648,
-        2.591538190841675,
-        -0.3276142179965973
-      ],
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 188,
-      "componentType": 5126,
-      "count": 1200,
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 189,
-      "componentType": 5126,
-      "count": 1200,
-      "type": "VEC2"
     }
   ],
   "bufferViews": [
@@ -4462,114 +4210,6 @@
       "byteLength": 9600,
       "byteOffset": 1886908,
       "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 27768,
-      "byteOffset": 1896508,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 27768,
-      "byteOffset": 1924276,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 18512,
-      "byteOffset": 1952044,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 2220,
-      "byteOffset": 1970556,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 2220,
-      "byteOffset": 1972776,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 1480,
-      "byteOffset": 1974996,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 14508,
-      "byteOffset": 1976476,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 14508,
-      "byteOffset": 1990984,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 9672,
-      "byteOffset": 2005492,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 12720,
-      "byteOffset": 2015164,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 12720,
-      "byteOffset": 2027884,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 8480,
-      "byteOffset": 2040604,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 288,
-      "byteOffset": 2049084,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 288,
-      "byteOffset": 2049372,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 192,
-      "byteOffset": 2049660,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 14400,
-      "byteOffset": 2049852,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 14400,
-      "byteOffset": 2064252,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 9600,
-      "byteOffset": 2078652,
-      "target": 34962
     }
   ],
   "samplers": [
@@ -4580,7 +4220,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 2088252,
+      "byteLength": 1896508,
       "uri": "B1F_StorageRackA.bin"
     }
   ]

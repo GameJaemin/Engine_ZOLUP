@@ -67,7 +67,8 @@
 							1.0
 						],
 						"intensity": 0.65,
-						"enabled": false
+						"enabled": false,
+						"castShadow": true
 					}
 				}
 			]
@@ -104,7 +105,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M000_Floor_L___7"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -158,7 +160,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M001_Floor_U__"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -212,7 +215,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M002_Floor_U__0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -266,7 +270,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M004_Wall_qqmvop_0_2"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -320,7 +325,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M005_Wall_qqmvop_1_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -378,7 +384,8 @@
 							{
 								"path": "Game/Content/BabyDoll/B1F/Map/Materials/B1F_WallGlass.material.json"
 							}
-						]
+						],
+						"castShadow": true
 					}
 				},
 				{
@@ -432,7 +439,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M007_Wall_omcg1r_0_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -486,7 +494,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M008_Wall_omcg1r_1_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -540,7 +549,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M009_Wall_omcg1r_2_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -594,7 +604,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M010_Wall_9s1u6f_0_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -648,7 +659,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M011_Wall_480ka3_0_0_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -702,7 +714,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M012_Wall_0j57f3_0_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -756,7 +769,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M013_Wall_oxi7l2_0_0_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -810,7 +824,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M014_Wall_wfyzhn_0_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -864,7 +879,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M015_Wall_wfyzhn_1_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -918,7 +934,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M016_Wall_wfyzhn_2_0_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -972,7 +989,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M017_Wall_ghxlru_0_0_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -1026,7 +1044,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M018_Wall_ghxlru_1_0_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -1080,7 +1099,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M019_Wall_ghxlru_2_0_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -1134,7 +1154,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M020_Wall_northL_0_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -1188,7 +1209,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M021_Wall_shaftW_0_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -1242,7 +1264,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M022_Wall_86vn_L_1_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -1296,7 +1319,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M023_Wall_86vn_L_2_0_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -1350,7 +1374,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M024_Wall_86vn_L_2_0_1"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -1404,7 +1429,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M025_Wall_86vn_N_0_0_1"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -1462,7 +1488,8 @@
 							{
 								"path": "Game/Content/BabyDoll/B1F/Map/Materials/B1F_WallGlass.material.json"
 							}
-						]
+						],
+						"castShadow": true
 					}
 				},
 				{
@@ -1516,7 +1543,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M030_Wall_ControlRoom_East_001"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -1570,7 +1598,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M031_Wall_ControlRoom_East_002"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -1624,7 +1653,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M032_Wall_ps6tie_0_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -1678,7 +1708,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M033_Wall_ps6tie_1_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -1732,7 +1763,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M034_Wall_duzj3w_0_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -1786,7 +1818,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M035_Wall_tzsq9e_0_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -1840,7 +1873,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M036_Wall_2krv9k_0_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -1894,7 +1928,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M037_Wall_5la92k_0_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -1948,7 +1983,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M038_Wall_qsatpu_0_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -2002,7 +2038,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M039_Wall_upcdmc_0_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -2056,7 +2093,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M040_Wall_f8e5so_0_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -2110,7 +2148,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M041_Wall_ps6tie_2_0_1"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -2168,7 +2207,8 @@
 							{
 								"path": "Game/Content/BabyDoll/B1F/Map/Materials/B1F_WallGlass.material.json"
 							}
-						]
+						],
+						"castShadow": true
 					}
 				},
 				{
@@ -2222,7 +2262,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M043_Wall_CorridorWest_S"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -2276,7 +2317,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M044_Wall_CorridorWest_N"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -2330,7 +2372,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M045_Wall_CorridorWest_Top"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -2384,7 +2427,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M046_Ceil_U___2"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -2438,7 +2482,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M047_Ceil_U_"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -2492,7 +2537,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M048_Ceil_L____0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -2546,7 +2592,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M049_Ceil_Hall_10"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -2600,7 +2647,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M050_Ceil_Shaft_0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -2632,7 +2680,7 @@
 					"fields": {
 						"position": [
 							625.0,
-							650.0,
+							1072.22,
 							-3067.4999
 						],
 						"rotationQuaternion": [
@@ -2654,7 +2702,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M051_Ceil_Hall_10_001"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -2708,7 +2757,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M052_Frame_Conveyor_JambS"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -2762,7 +2812,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M053_Frame_Conveyor_JambN"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -2816,7 +2867,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M054_Frame_Conveyor_Head"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -2872,6 +2924,8 @@
 					"fields": {
 						"clip": "",
 						"trigger": 1,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": false,
 						"replay": false,
 						"radiusCm": 250.0,
@@ -2935,7 +2989,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/CardKeys/SM_CardKey_LV01_Staff.gltf|SM_CardKey_LV01_Staff"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				}
 			]
@@ -2972,7 +3027,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/CardKeys/SM_CardKey_LV02_Service.gltf|SM_CardKey_LV02_Service"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				}
 			]
@@ -3009,7 +3065,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/CardKeys/SM_CardKey_LV03_Control.gltf|SM_CardKey_LV03_Control"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				}
 			]
@@ -3110,6 +3167,8 @@
 					"fields": {
 						"clip": "",
 						"trigger": 1,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": false,
 						"replay": false,
 						"radiusCm": 400.0,
@@ -3173,7 +3232,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Props/Generator/Generator.gltf|tripo_mesh_ec418e56_Part0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -3328,6 +3388,8 @@
 					"fields": {
 						"clip": "",
 						"trigger": 1,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": false,
 						"replay": false,
 						"radiusCm": 400.0,
@@ -3391,7 +3453,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Props/Generator/Generator.gltf|tripo_mesh_ec418e56_Part0"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -3447,6 +3510,8 @@
 					"fields": {
 						"clip": "",
 						"trigger": 1,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": false,
 						"replay": false,
 						"radiusCm": 250.0,
@@ -3512,6 +3577,8 @@
 					"fields": {
 						"clip": "",
 						"trigger": 1,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": false,
 						"replay": false,
 						"radiusCm": 250.0,
@@ -3577,6 +3644,8 @@
 					"fields": {
 						"clip": "",
 						"trigger": 1,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": false,
 						"replay": false,
 						"radiusCm": 250.0,
@@ -3642,6 +3711,8 @@
 					"fields": {
 						"clip": "",
 						"trigger": 1,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": false,
 						"replay": false,
 						"radiusCm": 250.0,
@@ -3707,6 +3778,8 @@
 					"fields": {
 						"clip": "",
 						"trigger": 1,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": false,
 						"replay": false,
 						"radiusCm": 250.0,
@@ -3772,6 +3845,8 @@
 					"fields": {
 						"clip": "",
 						"trigger": 1,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": false,
 						"replay": false,
 						"radiusCm": 250.0,
@@ -3837,6 +3912,8 @@
 					"fields": {
 						"clip": "",
 						"trigger": 1,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": false,
 						"replay": false,
 						"radiusCm": 250.0,
@@ -3902,6 +3979,8 @@
 					"fields": {
 						"clip": "",
 						"trigger": 1,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": false,
 						"replay": false,
 						"radiusCm": 250.0,
@@ -3967,6 +4046,8 @@
 					"fields": {
 						"clip": "",
 						"trigger": 1,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": false,
 						"replay": false,
 						"radiusCm": 250.0,
@@ -4032,6 +4113,8 @@
 					"fields": {
 						"clip": "",
 						"trigger": 1,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": false,
 						"replay": false,
 						"radiusCm": 250.0,
@@ -4097,6 +4180,8 @@
 					"fields": {
 						"clip": "",
 						"trigger": 1,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": false,
 						"replay": false,
 						"radiusCm": 250.0,
@@ -4164,6 +4249,7 @@
 						],
 						"intensity": 0.5,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 2655.0,
 						"outerConeAngleDegrees": 90.0
 					}
@@ -4206,6 +4292,7 @@
 						],
 						"intensity": 0.7,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 625.0,
 						"outerConeAngleDegrees": 74.5
 					}
@@ -4248,6 +4335,7 @@
 						],
 						"intensity": 0.7,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 995.0,
 						"outerConeAngleDegrees": 90.0
 					}
@@ -4290,6 +4378,7 @@
 						],
 						"intensity": 0.65,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 1295.0,
 						"outerConeAngleDegrees": 90.0
 					}
@@ -4332,6 +4421,7 @@
 						],
 						"intensity": 0.65,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 1295.0,
 						"outerConeAngleDegrees": 90.0
 					}
@@ -4374,6 +4464,7 @@
 						],
 						"intensity": 0.65,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 1295.0,
 						"outerConeAngleDegrees": 90.0
 					}
@@ -4412,7 +4503,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M063_Wall_omcg1r_0_0_001"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -4466,7 +4558,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M064_Wall_omcg1r_0_0_002"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -4520,7 +4613,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M065_Wall_omcg1r_0_0_003"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -4574,7 +4668,8 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M066_Wall_omcg1r_1_0_001"
 						},
-						"materials": []
+						"materials": [],
+						"castShadow": true
 					}
 				},
 				{
@@ -4630,6 +4725,8 @@
 					"fields": {
 						"clip": "",
 						"trigger": 1,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": false,
 						"replay": false,
 						"radiusCm": 250.0,
@@ -4695,6 +4792,8 @@
 					"fields": {
 						"clip": "",
 						"trigger": 1,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": false,
 						"replay": false,
 						"radiusCm": 250.0,
@@ -5087,6 +5186,30 @@
 			}
 		},
 		{
+			"id": "2911c355-ce41-58c8-ac3b-9579a0ae6597",
+			"name": "철제 흔들 목마",
+			"folder": "B1F_Props",
+			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_MetalRocker/B1F_MetalRocker.gltf",
+			"transform": {
+				"position": [
+					0.0,
+					0.0,
+					0.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			}
+		},
+		{
 			"id": "08e325ec-ea6f-5220-9228-0fbb3fd3a875",
 			"name": "컨베이어 벨트 (Down/Up)",
 			"folder": "B1F_Animated",
@@ -5197,6 +5320,71 @@
 			"id": "8cb6734e-d3a5-544f-b6db-73d4e9e1d723",
 			"name": "파쇄기 (날 회전) | Model",
 			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_ShredderLoop/B1F_ShredderLoop.gltf",
+			"transform": {
+				"position": [
+					-2830.0,
+					-3.37586,
+					3824.31177
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			}
+		},
+		{
+			"id": "b1732952-58f8-55b8-9835-184156b0bf2f",
+			"name": "파쇄기 안개 (3D)",
+			"folder": "B1F_Animated",
+			"children": [
+				"3016405b-5d0e-5d6d-94ed-f1d571d7ac11"
+			],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2830.0,
+							3.37586,
+							-3824.31177
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							1.0,
+							1.0,
+							1.0
+						]
+					}
+				},
+				{
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "FogLoop",
+						"trigger": 0,
+						"loop": true,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0
+					}
+				}
+			]
+		},
+		{
+			"id": "3016405b-5d0e-5d6d-94ed-f1d571d7ac11",
+			"name": "파쇄기 안개 (3D) | Model",
+			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_ShredderFog/B1F_ShredderFog.gltf",
 			"transform": {
 				"position": [
 					-2830.0,

@@ -30,10 +30,10 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_GlassShards\\B1F_GlassShards_Source.blend",
-      "sha256": "7a062c6272689fb9bdca93d447fac29e1204afc765bbc36d6ff81db31b7189a3"
+      "sha256": "2eca15b1399d064ff003dd41e827edd1fe30988889d78462e0a7d50cb7c7b930"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_GlassShards\\conversion-4zdhqwp5",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_GlassShards\\conversion-v9hcoc4m",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_GlassShards",
   "warnings": [
     "MI_GlassShards_ClearBlueAndSilver: doubleSided is not represented by the engine material"
@@ -76,37 +76,12 @@
     "meshes": [
       {
         "index": 0,
-        "name": "SM_GlassShards_Only_Part0",
-        "kind": "static"
-      },
-      {
-        "index": 1,
-        "name": "SM_GlassShards_Only.001_Part0",
-        "kind": "static"
-      },
-      {
-        "index": 2,
-        "name": "SM_GlassShards_Only.002_Part0",
-        "kind": "static"
-      },
-      {
-        "index": 3,
-        "name": "SM_GlassShards_Only.003_Part0",
-        "kind": "static"
-      },
-      {
-        "index": 4,
-        "name": "SM_GlassShards_Only.004_Part0",
-        "kind": "static"
-      },
-      {
-        "index": 5,
         "name": "SM_GlassShards_Only.005_Part0",
         "kind": "static"
       }
     ],
-    "vertices": 2664,
-    "triangles": 1248,
+    "vertices": 444,
+    "triangles": 208,
     "skins": 0,
     "jointCounts": [],
     "animations": [],
@@ -116,8 +91,8 @@
   },
   "files": {
     "AssetDefinition.json": "f7d5290bab579c317a3a39be5aea07fa7f8a952c8e175a2e5ca5cca832f4cc97",
-    "B1F_GlassShards.bin": "2525057fcc1565423cb635a678b69b9632a79727cb16320259daffdf05f3c557",
-    "B1F_GlassShards.gltf": "eca05e91cd4c7a1cd1f2686c634e334044dcfae82e8abfdb11a8add51fda980d",
+    "B1F_GlassShards.bin": "beff3513c62a208b9189925107377c0c755a2d7275e0d05384a4baf92465b63b",
+    "B1F_GlassShards.gltf": "c6ee2672d1a5979f4c80e2de2266b607f85f6c04fdccbc21430e98a8e0dfa271",
     "Textures/Texture0.png": "4e6dc35af7ba6e93460503e55607b3725276eb6c3b00d9384d71537f5fae5793",
     "Textures/Texture1.png": "07e8118bf2c004a23b17235ff629200faa7046a0f579a2acb6a2398b0353e95d"
   }

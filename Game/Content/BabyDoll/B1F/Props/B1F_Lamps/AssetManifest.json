@@ -30,10 +30,10 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Lamps\\B1F_Lamps_Source.blend",
-      "sha256": "b09e6fede4275e26c503e278643fab88d08aeb7f870400ea1d65fa75f2aa4748"
+      "sha256": "cb16161cac743ecf276ce280ef6466afcb090de62734679889dfcb5e7fb4f475"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Lamps\\conversion-becnofr_",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Lamps\\conversion-tcpj8nal",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_Lamps",
   "warnings": [
     "Filament support: doubleSided is not represented by the engine material",

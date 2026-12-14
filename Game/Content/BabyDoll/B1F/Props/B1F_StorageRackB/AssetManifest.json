@@ -30,10 +30,10 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_StorageRackB\\B1F_StorageRackB_Source.blend",
-      "sha256": "eb452ae05c0ce8d10bf083e39092c0c3d1f892d16ee4d23d9e949251822194e0"
+      "sha256": "31a3a121eed419955cc86c0a4a8af5da63db760aba47251701d5ca980f7811a5"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_StorageRackB\\conversion-1wgnx7h2",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_StorageRackB\\conversion-hfuq0yl9",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_StorageRackB",
   "warnings": [
     "M_B1F_Shelf_Rust_B_V1_Clean_Baked: doubleSided is not represented by the engine material",

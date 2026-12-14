@@ -251,7 +251,7 @@
   ],
   "meshes": [
     {
-      "name": "Door_Break_Hinges_Part0",
+      "name": "Door_Break_Hinges.002_Part0",
       "primitives": [
         {
           "attributes": {
@@ -267,7 +267,7 @@
       ]
     },
     {
-      "name": "Door_Break_L_Part0",
+      "name": "Door_Break_L.002_Part0",
       "primitives": [
         {
           "attributes": {
@@ -283,7 +283,7 @@
       ]
     },
     {
-      "name": "Door_Break_L_Part1",
+      "name": "Door_Break_L.002_Part1",
       "primitives": [
         {
           "attributes": {
@@ -299,7 +299,7 @@
       ]
     },
     {
-      "name": "Door_Break_R_Part0",
+      "name": "Door_Break_R.002_Part0",
       "primitives": [
         {
           "attributes": {
@@ -315,7 +315,7 @@
       ]
     },
     {
-      "name": "Door_Break_R_Part1",
+      "name": "Door_Break_R.002_Part1",
       "primitives": [
         {
           "attributes": {
@@ -331,7 +331,7 @@
       ]
     },
     {
-      "name": "dbe8ee5c_2beb_4505_909c_14f8db5151de.001_Part0",
+      "name": "dbe8ee5c_2beb_4505_909c_14f8db5151de.006_Part0",
       "primitives": [
         {
           "attributes": {
@@ -380,7 +380,7 @@
       "uri": "Textures/Texture2.png"
     },
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/png",
       "name": "rusty_metal_door_kit_3d_model_basecolor",
       "uri": "Textures/Texture3.png"
     }

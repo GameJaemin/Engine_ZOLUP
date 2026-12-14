@@ -30,10 +30,10 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_LV01Boxes\\B1F_LV01Boxes_Source.blend",
-      "sha256": "8c06dafd270cdc097bd7504409ce78d0cfd84a1818d77aac28252498d4712ea0"
+      "sha256": "38a285d0996dca11ee9bf8b281007edba22f5e55c8e8aaecbfa6df97f4c607b0"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_LV01Boxes\\conversion-vs2gqrby",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_LV01Boxes\\conversion-rq2d42hr",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_LV01Boxes",
   "warnings": [
     "Material.001: doubleSided is not represented by the engine material",
@@ -248,7 +248,7 @@
       },
       {
         "index": 12,
-        "name": "SM_CardboardBox_01.067_Part0",
+        "name": "SM_CardboardBox_01.068_Part0",
         "kind": "static"
       },
       {
@@ -258,207 +258,182 @@
       },
       {
         "index": 14,
-        "name": "SM_CardboardBox_01.068_Part0",
-        "kind": "static"
-      },
-      {
-        "index": 15,
         "name": "SM_CardboardBox_01.070_Part0",
         "kind": "static"
       },
       {
-        "index": 16,
+        "index": 15,
         "name": "SM_CardboardBox_01.071_Part0",
         "kind": "static"
       },
       {
-        "index": 17,
+        "index": 16,
         "name": "SM_CardboardBox_01.071_Part1",
         "kind": "static"
       },
       {
-        "index": 18,
+        "index": 17,
         "name": "SM_CardboardBox_01.071_Part2",
         "kind": "static"
       },
       {
-        "index": 19,
+        "index": 18,
         "name": "SM_CardboardBox_01.072_Part0",
         "kind": "static"
       },
       {
-        "index": 20,
+        "index": 19,
         "name": "SM_CardboardBox_02.098_Part0",
         "kind": "static"
       },
       {
-        "index": 21,
+        "index": 20,
         "name": "SM_CardboardBox_03.093_Part0",
         "kind": "static"
       },
       {
-        "index": 22,
+        "index": 21,
         "name": "SM_CardboardBox_03.094_Part0",
         "kind": "static"
       },
       {
-        "index": 23,
+        "index": 22,
         "name": "Storage crate | braced shared mesh.053_Part0",
         "kind": "static"
       },
       {
-        "index": 24,
+        "index": 23,
         "name": "Storage crate | braced shared mesh.053_Part1",
         "kind": "static"
       },
       {
-        "index": 25,
+        "index": 24,
         "name": "Storage crate | braced shared mesh.053_Part2",
         "kind": "static"
       },
       {
+        "index": 25,
+        "name": "Storage crate | braced shared mesh.052_Part0",
+        "kind": "static"
+      },
+      {
         "index": 26,
-        "name": "Storage crate | braced shared mesh.054_Part0",
+        "name": "Storage crate | braced shared mesh.052_Part1",
         "kind": "static"
       },
       {
         "index": 27,
-        "name": "Storage crate | braced shared mesh.054_Part1",
-        "kind": "static"
-      },
-      {
-        "index": 28,
         "name": "Storage crate | braced shared mesh.055_Part0",
         "kind": "static"
       },
       {
-        "index": 29,
+        "index": 28,
         "name": "Storage crate | braced shared mesh.055_Part1",
         "kind": "static"
       },
       {
-        "index": 30,
+        "index": 29,
         "name": "Storage crate | braced shared mesh.055_Part2",
         "kind": "static"
       },
       {
-        "index": 31,
+        "index": 30,
         "name": "Storage crate | braced shared mesh.057_Part0",
         "kind": "static"
       },
       {
-        "index": 32,
+        "index": 31,
         "name": "Storage crate | braced shared mesh.057_Part1",
         "kind": "static"
       },
       {
-        "index": 33,
+        "index": 32,
         "name": "Storage crate | braced shared mesh.057_Part2",
         "kind": "static"
       },
       {
-        "index": 34,
+        "index": 33,
         "name": "Storage crate | braced shared mesh.058_Part0",
         "kind": "static"
       },
       {
-        "index": 35,
+        "index": 34,
         "name": "Storage crate | braced shared mesh.058_Part1",
         "kind": "static"
       },
       {
-        "index": 36,
+        "index": 35,
         "name": "Storage crate | braced shared mesh.058_Part2",
         "kind": "static"
       },
       {
-        "index": 37,
+        "index": 36,
         "name": "Storage crate | braced shared mesh.062_Part0",
         "kind": "static"
       },
       {
-        "index": 38,
+        "index": 37,
         "name": "Storage crate | braced shared mesh.062_Part1",
         "kind": "static"
       },
       {
-        "index": 39,
+        "index": 38,
         "name": "Storage crate | braced shared mesh.062_Part2",
         "kind": "static"
       },
       {
-        "index": 40,
-        "name": "Storage crate | braced shared mesh.061_Part0",
-        "kind": "static"
-      },
-      {
-        "index": 41,
-        "name": "Storage crate | braced shared mesh.061_Part1",
-        "kind": "static"
-      },
-      {
-        "index": 42,
-        "name": "Storage crate | plain shared mesh.068_Part0",
-        "kind": "static"
-      },
-      {
-        "index": 43,
-        "name": "Storage crate | plain shared mesh.068_Part1",
-        "kind": "static"
-      },
-      {
-        "index": 44,
-        "name": "Storage crate | plain shared mesh.071_Part0",
-        "kind": "static"
-      },
-      {
-        "index": 45,
-        "name": "Storage crate | plain shared mesh.071_Part1",
-        "kind": "static"
-      },
-      {
-        "index": 46,
-        "name": "Storage crate | plain shared mesh.074_Part0",
-        "kind": "static"
-      },
-      {
-        "index": 47,
-        "name": "Storage crate | plain shared mesh.074_Part1",
-        "kind": "static"
-      },
-      {
-        "index": 48,
+        "index": 39,
         "name": "Storage crate | plain shared mesh.076_Part0",
         "kind": "static"
       },
       {
-        "index": 49,
+        "index": 40,
         "name": "Storage crate | plain shared mesh.076_Part1",
         "kind": "static"
       },
       {
-        "index": 50,
+        "index": 41,
+        "name": "Storage crate | plain shared mesh.071_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 42,
+        "name": "Storage crate | plain shared mesh.071_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 43,
+        "name": "Storage crate | plain shared mesh.074_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 44,
+        "name": "Storage crate | plain shared mesh.074_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 45,
         "name": "삼색조명봉_02.001_Part0",
         "kind": "static"
       },
       {
-        "index": 51,
+        "index": 46,
         "name": "삼색조명봉_02.001_Part1",
         "kind": "static"
       },
       {
-        "index": 52,
+        "index": 47,
         "name": "삼색조명봉_02.001_Part2",
         "kind": "static"
       },
       {
-        "index": 53,
+        "index": 48,
         "name": "삼색조명봉_02.001_Part3",
         "kind": "static"
       }
     ],
-    "vertices": 43675,
-    "triangles": 31390,
+    "vertices": 40964,
+    "triangles": 29970,
     "skins": 0,
     "jointCounts": [],
     "animations": [],
@@ -475,8 +450,8 @@
   },
   "files": {
     "AssetDefinition.json": "135b7b72639eb8c03e268f3529a52df06617bbf9bc2b3ddbd657d44a70da46bf",
-    "B1F_LV01Boxes.bin": "dc2d4da2a51afa710e5c938bc6357788323d6eb81e71a78f02caced45b9aa4c3",
-    "B1F_LV01Boxes.gltf": "3132d191f17929dba6acbf21f000e1ae988aa7a0683420e1fe790eddb7cedf30",
+    "B1F_LV01Boxes.bin": "afd86f692d254d719749bee933e6c73734a88240d51b04b373c76e811af51f51",
+    "B1F_LV01Boxes.gltf": "003d21f187d41f72fe207e58103f0e12f753db8f4db9e91d7e6ab172c9420bcc",
     "Textures/Texture0.png": "8467454321f5fb3b2349c2071fe171b25d72ee26df89f484654ebed4c0590958",
     "Textures/Texture1.png": "8a0e0e3bcc545f622813dc418148ac5fb0f44f67feebeac4d5b2668ff8ca5e4b",
     "Textures/Texture2.png": "ac18a55d5c33c463c05bce5c92ba628b1691573b2fd54483d1f9e7bc394575e2",

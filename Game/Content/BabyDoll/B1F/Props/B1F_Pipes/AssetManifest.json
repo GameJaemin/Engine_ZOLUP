@@ -30,10 +30,10 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Pipes\\B1F_Pipes_Source.blend",
-      "sha256": "2ddc4e1f7b8d9148ef56e76086b69bda0e2074aa54f0c29b97972448a594f2a6"
+      "sha256": "09d07f0c9fea83c4bbdf69aa8d82a6c9b3baeb13319c9e9f2b5341e6412d9360"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Pipes\\conversion-9z1ssb7a",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Pipes\\conversion-gba2g6ga",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_Pipes",
   "warnings": [
     "Wire,Red_Baked: doubleSided is not represented by the engine material",
@@ -1558,117 +1558,37 @@
       },
       {
         "index": 6,
-        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.002_Part0",
-        "kind": "static"
-      },
-      {
-        "index": 7,
-        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.002_Part1",
-        "kind": "static"
-      },
-      {
-        "index": 8,
-        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.006_Part0",
-        "kind": "static"
-      },
-      {
-        "index": 9,
-        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.006_Part1",
-        "kind": "static"
-      },
-      {
-        "index": 10,
-        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.008_Part0",
-        "kind": "static"
-      },
-      {
-        "index": 11,
-        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.008_Part1",
-        "kind": "static"
-      },
-      {
-        "index": 12,
-        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.013_Part0",
-        "kind": "static"
-      },
-      {
-        "index": 13,
-        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.013_Part1",
-        "kind": "static"
-      },
-      {
-        "index": 14,
         "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.010_Part0",
         "kind": "static"
       },
       {
-        "index": 15,
+        "index": 7,
         "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.010_Part1",
         "kind": "static"
       },
       {
-        "index": 16,
+        "index": 8,
         "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.011_Part0",
         "kind": "static"
       },
       {
-        "index": 17,
+        "index": 9,
         "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.011_Part1",
         "kind": "static"
       },
       {
-        "index": 18,
+        "index": 10,
         "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.009_Part0",
         "kind": "static"
       },
       {
-        "index": 19,
+        "index": 11,
         "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.009_Part1",
-        "kind": "static"
-      },
-      {
-        "index": 20,
-        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.004_Part0",
-        "kind": "static"
-      },
-      {
-        "index": 21,
-        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.004_Part1",
-        "kind": "static"
-      },
-      {
-        "index": 22,
-        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.007_Part0",
-        "kind": "static"
-      },
-      {
-        "index": 23,
-        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.007_Part1",
-        "kind": "static"
-      },
-      {
-        "index": 24,
-        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.012_Part0",
-        "kind": "static"
-      },
-      {
-        "index": 25,
-        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.012_Part1",
-        "kind": "static"
-      },
-      {
-        "index": 26,
-        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.014_Part0",
-        "kind": "static"
-      },
-      {
-        "index": 27,
-        "name": "tripo_310db670_88ce_437d_96f2_b0345adc80b2.014_Part1",
         "kind": "static"
       }
     ],
-    "vertices": 1388,
-    "triangles": 1664,
+    "vertices": 780,
+    "triangles": 960,
     "skins": 0,
     "jointCounts": [],
     "animations": [],
@@ -1680,8 +1600,8 @@
   },
   "files": {
     "AssetDefinition.json": "c967e65f79357ac7c58bd315cbb503530c7abb06da66b54869d954c59ee75722",
-    "B1F_Pipes.bin": "0174452fe7adcf74f4fc7fe41224edc93ff65be34a3325a3690c48a15dd18ccd",
-    "B1F_Pipes.gltf": "57d091bc3f5dcdcdccf76d093d7ce08dce567b89324d62264efa3fbce0d83060",
+    "B1F_Pipes.bin": "5a2bf2e7b2e4a36f391deb0fdbf13c823303cf82baa437d2068332c3949e2747",
+    "B1F_Pipes.gltf": "19c5ef3a02776139e92dfb5c80dfbcd39b3f283b78c95295e9300ad619b59907",
     "Textures/Texture0.png": "6ae4b7ed95443967e86be89db24525fafa9bcc140ca6f68c268ca6a6199745a0",
     "Textures/Texture1.png": "083ed6279dd0d7a812f4d652a0cfae07350ac2af3be0043d0576a4d6594e76f6",
     "Textures/Texture2.png": "e66e28702eaefd71b5b44fdea243aeabfd0dfcf053b221210848f01094be1733",

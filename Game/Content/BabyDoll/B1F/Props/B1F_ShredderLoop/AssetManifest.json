@@ -30,10 +30,10 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_ShredderLoop\\B1F_ShredderLoop_Source.blend",
-      "sha256": "a03cc5623c4fbf700bbc287014ccafea0271fb35bd0d9daaf6c222091f39d99e"
+      "sha256": "b5753fe545fef9ab5856bd5f58c4862372677854a2f74def2485de88a2e3c585"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_ShredderLoop\\conversion-2whbqmk7",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_ShredderLoop\\conversion-zgycnzxt",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_ShredderLoop",
   "warnings": [
     "e7cc3fd8_a58b_4402_9f27_d82c600f899f: doubleSided is not represented by the engine material",
@@ -109,7 +109,7 @@
   "files": {
     "AssetDefinition.json": "841074fc36eb075ad33c9163f2b8bfe2a2cf5f12014c9fa49a793ea907822e39",
     "B1F_ShredderLoop.bin": "4df8d3b918305d97d48808499fb32fdab85ad7f91be19bf0a0539d5185744301",
-    "B1F_ShredderLoop.gltf": "bdd8e623834483ed1c7d69fda27eaede8ad549c3db1ab718e8c7851d99a4fe46",
+    "B1F_ShredderLoop.gltf": "a0e6987d440bd9755f6232cd3112291bdc24f6f8d3bfd530df36676b67084f69",
     "Textures/Texture0.png": "5e35310a9aa656d2fa6142e392104d98865f41d24ac02abc3cd413555ee9c1df",
     "Textures/Texture1.png": "59778a0c67a31a443d223026fae1a2b98d69e964c2c2fb3f94921a9ee0b11c9a",
     "Textures/Texture2.png": "c35c69f06d00d6004c4bf3ea17ccf1d9e7b3204da00100e921a01a45417a06e4",
