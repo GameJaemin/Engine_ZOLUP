@@ -1841,6 +1841,14 @@
 						"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/PlayCopy1214_CornerTrim.gltf|PlayCopy1214_CornerTrim"
 					}
 				}, {
+					"target": "6dd18ca6-e6a1-7705-bcd6-d3735da9c3eb",
+					"targetName": "Main Hall | one face sage tiles.001",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [{
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallFloor_Matte"
+						}]
+				}, {
 					"target": "06113af1-f55d-8987-c0a6-dac75389bf51",
 					"targetName": "Rabbit.001",
 					"component": "TransformComponent",
@@ -3247,6 +3255,14 @@
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
+					"target": "b7262083-74b2-8c0c-1b4b-8c4a8e6a7574",
+					"targetName": "Lamp | opal diffuser.003",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [{
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_WallOpal.gltf|MI_PlayCopy_WallOpal_Dim"
+						}]
+				}, {
 					"target": "687fb6bd-6503-5db2-9d8b-bda08cc7227f",
 					"targetName": "Restrooms | continuous ceiling.001",
 					"component": "TransformComponent",
@@ -4369,6 +4385,15 @@
 				"rotation": [0.0, 1.0, 0.0, 0.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
+			"overrides": [{
+					"target": "496cb676-9415-91f5-f397-d4cb398783d0",
+					"targetName": "Lamp | opal diffuser.003",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [{
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_WallOpal.gltf|MI_PlayCopy_WallOpal_Dim"
+						}]
+				}],
 			"removedObjects": [{
 					"target": "73c0a19b-f01a-a8e2-02f3-ec99a6cd518b",
 					"targetName": "Cabinet | floor inset.003"
@@ -8406,6 +8431,38 @@
 						"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_016"
 					}
 				}, {
+					"target": "fc978c1f-4c08-86e2-084a-36d8cd7d1629",
+					"targetName": "Museum brass wall light / K16_Wall_Sconce_Lamp_Glass.004",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [{
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
+						}]
+				}, {
+					"target": "8cacb5b7-f163-3865-62b5-fe90b1c9f410",
+					"targetName": "Museum brass wall light / K16_Wall_Sconce_Lamp_Glass.005",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [{
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
+						}]
+				}, {
+					"target": "b04ccb93-ac94-742b-b8aa-1c460a15a64c",
+					"targetName": "Museum brass wall light / K16_Wall_Sconce_Lamp_Glass.006",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [{
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
+						}]
+				}, {
+					"target": "6a9fc808-357a-ac4b-7a49-0e1997c81ff8",
+					"targetName": "Museum brass wall light / K16_Wall_Sconce_Lamp_Glass.007",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [{
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
+						}]
+				}, {
 					"target": "f31a5182-55ac-33b5-d057-5e0d9dcab74e",
 					"targetName": "Museum display cabinet / K10_Tall_Glass_Cabinet_Glass.001",
 					"component": "TransformComponent",
@@ -10764,7 +10821,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"materials": []
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
+							}]
 					}
 				}]
 		}, {
@@ -11263,7 +11322,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"materials": []
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
+							}]
 					}
 				}]
 		}, {
@@ -11574,7 +11635,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"materials": []
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
+							}]
 					}
 				}]
 		}, {
@@ -11593,7 +11656,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_117"
 						},
-						"materials": []
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/MI_PlayCopy_DeskLamp_Dim.material.json"
+							}]
 					}
 				}]
 		}, {
@@ -11650,7 +11715,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"materials": []
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
+							}]
 					}
 				}]
 		}, {
@@ -12001,7 +12068,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"materials": []
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
+							}]
 					}
 				}]
 		}, {
@@ -12058,7 +12127,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"materials": []
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
+							}]
 					}
 				}]
 		}, {
@@ -12550,7 +12621,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"materials": []
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
+							}]
 					}
 				}]
 		}, {
@@ -12729,7 +12802,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"materials": []
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
+							}]
 					}
 				}]
 		}, {
@@ -12787,7 +12862,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"materials": []
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
+							}]
 					}
 				}]
 		}, {
@@ -12902,7 +12979,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"materials": []
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
+							}]
 					}
 				}]
 		}, {
@@ -12940,7 +13019,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"materials": []
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
+							}]
 					}
 				}]
 		}, {
@@ -13485,7 +13566,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"materials": []
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
+							}]
 					}
 				}]
 		}, {
@@ -13778,7 +13861,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_126"
 						},
-						"materials": []
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/MI_PlayCopy_DeskLamp_Dim.material.json"
+							}]
 					}
 				}]
 		}, {
@@ -14082,7 +14167,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"materials": []
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
+							}]
 					}
 				}]
 		}, {
@@ -14166,7 +14253,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"materials": []
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
+							}]
 					}
 				}]
 		}, {
@@ -14430,7 +14519,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"materials": []
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
+							}]
 					}
 				}]
 		}, {
@@ -14487,7 +14578,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"materials": []
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
+							}]
 					}
 				}]
 		}, {
@@ -14667,7 +14760,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"materials": []
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
+							}]
 					}
 				}]
 		}, {
@@ -22459,7 +22554,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"materials": []
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
+							}]
 					}
 				}]
 		}, {
@@ -22578,7 +22675,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
 						},
-						"materials": []
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
+							}]
 					}
 				}]
 		}, {
