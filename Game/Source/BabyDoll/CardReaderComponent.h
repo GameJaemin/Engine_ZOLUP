@@ -15,6 +15,7 @@ class GameObject;
  * LED는 이 오브젝트 아래에서 이름에 redName / greenName이 들어간 객체의 메시다.
  * LED 아래(또는 LED 자신)의 조명 컴포넌트도 함께 켜고 끈다.
  * 판정은 게임이 한다: linkedID(상호작용한 배치의 designID)로 Notify가 불린다.
+ * greenCondition(레벨 시나리오 조건)이 있으면 그 조건이 참인 동안 초록으로 계속 켜 둔다. 게임이 매 프레임 Hold로 알려 준다.
  */
 class CardReaderComponent final : public Component {
 public:
@@ -26,6 +27,7 @@ public:
   std::string redName = "LED_Red";
   std::string greenName = "LED_Green";
   float showSeconds = 1.5f;
+  std::string greenCondition; // 참인 동안 초록을 유지하는 시나리오 조건 (예: fired:TRG02_15)
 
   ~CardReaderComponent() override;
   void BeginPlay() override;
@@ -35,6 +37,8 @@ public:
   // accepted: 카드 인식(초록) / 거부(빨강)
   void Show(bool accepted);
   int GetState() const { return state; } // 0 평상시(빨강), 1 거부(빨강), 2 초록
+  // greenCondition이 참이면 초록을 유지하고, 거짓으로 돌아가면 평상시로 되돌린다.
+  void Hold(bool on);
 
   // Play 중인 모든 리더기 중 linkedID가 id인 것에 결과를 보여 준다. 반응한 리더기 수를 반환한다.
   static int Notify(const std::string &id, bool accepted);
@@ -46,5 +50,6 @@ private:
   int state = 0;
   float remaining = 0;
   bool collected = false;
+  bool held = false;
   std::vector<GameObject *> reds, greens;
 };

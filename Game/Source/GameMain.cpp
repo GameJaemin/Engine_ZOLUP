@@ -9,7 +9,9 @@
 
 int wmain(int argc, wchar_t* argv[])
 {
+#if SE_WITH_EDITOR
 	bool runEditor = false;
+#endif
 	bool startFullscreen = true;
 	bool runThirdPerson = false;
 	BabyDollOnlineLaunch onlineLaunch;
@@ -32,10 +34,12 @@ int wmain(int argc, wchar_t* argv[])
 		{
 			runThirdPerson = true;
 		}
+#if SE_WITH_EDITOR
 		if (argument == L"--editor" || argument == L"--asset-editor")
 		{
 			runEditor = true;
 		}
+#endif
 	}
 
 	// 실행할 것을 먼저 고르고 Engine은 그 뒤에 만든다. 시작 창 모드를 Engine 생성자로 넘겨 창이 처음부터 그 모드로 보이게 하기 위해서다.
@@ -49,12 +53,15 @@ int wmain(int argc, wchar_t* argv[])
 			catch (const std::exception& error) { std::fprintf(stderr, "%s\n", error.what()); return 1; }
 		};
 	};
+#if SE_WITH_EDITOR
 	if (runEditor)
 	{
 		// 편집하려고 여는 실행이라 창 모드로 시작한다. 전체 화면은 F11로 켠다.
 		run = [&](Engine& e) { return GameLaunch::RunEditor(e, onlineLaunch); };
 	}
-	else if (runThirdPerson) { run = [](Engine& e) { return GameLaunch::RunThirdPerson(e); }; }
+	else
+#endif
+	if (runThirdPerson) { run = [](Engine& e) { return GameLaunch::RunThirdPerson(e); }; }
 	else
 	{
 		// 인수 없는 실행과 온라인 실행은 게임 시작이다. 전체 화면으로 시작하며 --windowed로 끈다. 에디터는 --editor로 연다.

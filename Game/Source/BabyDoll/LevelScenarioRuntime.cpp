@@ -2,6 +2,7 @@
 #define NOMINMAX
 #endif
 #include "BabyDollApplication.h"
+#include "PropAnimationComponent.h"
 #include "CardReaderComponent.h"
 #include "CameraCeilingComponent.h"
 #include "LureMotion.h"
@@ -65,6 +66,7 @@
 
 #include <cstdio>
 #include <algorithm>
+#include <cmath>
 #include <fstream>
 #include <iterator>
 #include <limits>
@@ -399,23 +401,73 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
   if (role == "card1" || role == "card2") {
     s.flags[role] = true;
     b.acquired = true;
-    s.subtitle = role == "card1"
-                     ? "임시 직원 카드를 얻었다"
-                     : "마스터 카드 권한을 얻었다 (손은 비어 있다)";
+    // B1F LV02: card1 is the LV2 card (conveyor door), card2 the LV3 card
+    // (control panel and cargo elevator). 1F keeps the staff card wording.
+    if (s.chapter == 2)
+      s.subtitle = role == "card1" ? "LV2 카드키를 얻었다"
+                                   : "LV3 카드키를 얻었다 (손은 비어 있다)";
+    else
+      s.subtitle = role == "card1"
+                       ? "임시 직원 카드를 얻었다"
+                       : "마스터 카드 권한을 얻었다 (손은 비어 있다)";
     s.saveRequested = true;
     return true;
   }
   if (role == "slot") {
-    if (s.Flag("power")) {
+    // A slot with its own completionFlag is a placed device (B1F upper battery
+    // slot): keyID names the part it takes, the flag records the connection
+    // and successSignal runs its triggers. Without one it is the lower
+    // connector slot, which signals "power".
+    const bool placed = !i.completionFlag.empty();
+    if (s.Flag(placed ? i.completionFlag : "power")) {
       s.subtitle = "회로는 이미 연결되어 있다";
       return true;
     }
-    if (!inventory->Contains(102)) {
-      s.subtitle = "연결 부품을 끊어진 전선 끝으로 가져가자";
+    if (!inventory->Contains(placed ? i.keyID : 102)) {
+      s.subtitle = placed ? "배터리 커넥터를 들고 와 끊어진 전선 사이에 끼우자"
+                          : "연결 부품을 끊어진 전선 끝으로 가져가자";
       return true;
     }
     inventory->Consume();
+    if (placed) {
+      s.flags[i.completionFlag] = true;
+      if (!i.successSignal.empty())
+        ScenarioEvent("signal", i.successSignal);
+      return true;
+    }
     ScenarioEvent("signal", "power");
+    return true;
+  }
+  // B1F V04 LV02_09 / TRG02_15: a card reader that opens the door whose
+  // openedBy names it (the conveyor door). It needs its activationCondition
+  // (power and the LV2 card); the prompt already refuses when that fails.
+  if (role == "doorReader") {
+    ContentGameplayBinding *door = nullptr;
+    for (auto &other : contentScene->gameplay)
+      if (other.door && !other.destroyed && other.item.openedBy == i.designID)
+        door = &other;
+    if (!door)
+      return true;
+    if (!ScenarioCondition(i.activationCondition)) {
+      CardReaderComponent::Notify(i.designID, false);
+      return true;
+    }
+    CardReaderComponent::Notify(i.designID, true);
+    // Design doc C5: a story card this reader needs (named in its
+    // activationCondition) leaves the card slot when its consumeOnUse is on.
+    for (const auto &token : LevelDesign::Split(i.activationCondition, ','))
+      if (token == "card1" || token == "card2")
+        for (const auto &card : contentScene->gameplay)
+          if (card.item.role == token && card.item.consumeOnUse)
+            s.flags[token] = false;
+    if (!door->door->state.broken && !door->door->state.targetOpen) {
+      s.flags["unlocked:" + door->item.designID] = true;
+      door->door->SetState(false, true, door->door->state.opening);
+      door->door->state.unlockedOnce = true;
+      objectSounds->Trigger(door->item.id, "door", "Open",
+                            door->item.transform.position);
+      ScenarioEvent("open", door->item.designID);
+    }
     return true;
   }
   // Decided 2026-12-08: the staff room keycard door opens only from its inner
@@ -545,6 +597,8 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
     s.ride = role == "beltDown" ? 1.f : 2.f;
     s.rideID = i.designID;
     s.rideElapsed = 0;
+    s.beltS = -1; // StepBeltRide starts from where the player stands
+    s.beltU = 0;
     s.alarmCount = 0;
     s.stage = s.ride == 1 ? 4 : 18;
     s.scriptMonster = true;
@@ -864,15 +918,36 @@ void BabyDollApplication::StepBarrierWait(float dt) {
         break;
       }
     }
+  bool nearEntrance = false;
   if (pursuing && blockingID.empty())
     if (const auto *room = StitchNoEntryRoom(player->GetPosition());
         room && config.FloorAt(player->GetPosition().y) == config.FloorAt(brain->GetPosition().y) &&
-        !InStitchNoEntry(brain->GetPosition()) &&
-        PrototypeMath::Distance(brain->GetPosition(), StitchApproach(player->GetPosition())) <=
-            s.Tune("noEntryWaitRadius", 60)) {
-      blockingID = room->designID.empty() ? std::string("noentry") : room->designID;
-      giveUp = "noentry.giveup";
+        !InStitchNoEntry(brain->GetPosition())) {
+      const Vector3 at = brain->GetPosition();
+      const float toEntrance = PrototypeMath::Distance(at, StitchApproach(player->GetPosition()));
+      // A door frame or prop can keep him short of the entrance spot, where he
+      // would walk in place against it. Near the entrance, half a second without
+      // moving 20 cm counts as arrived: he stands and waits instead.
+      nearEntrance = toEntrance <= s.Tune("noEntryStallRadius", 300);
+      if (nearEntrance) {
+        Vector3 moved = at - s.noEntryStallFrom;
+        moved.y = 0;
+        if (moved.Length() > 20) {
+          s.noEntryStallFrom = at;
+          s.noEntryStall = 0;
+        } else
+          s.noEntryStall += dt;
+      }
+      if (toEntrance <= s.Tune("noEntryWaitRadius", 60) ||
+          (nearEntrance && s.noEntryStall >= s.Tune("noEntryStallSeconds", .5f))) {
+        blockingID = room->designID.empty() ? std::string("noentry") : room->designID;
+        giveUp = "noentry.giveup";
+      }
     }
+  if (!nearEntrance) {
+    s.noEntryStallFrom = brain->GetPosition();
+    s.noEntryStall = 0;
+  }
   if (blockingID.empty()) {
     s.doorWaitID.clear();
     s.doorWait = 0;
@@ -884,6 +959,13 @@ void BabyDollApplication::StepBarrierWait(float dt) {
     auto snap = brain->Capture();
     snap.action = StitchAction::Waiting;
     snap.destination = brain->GetPosition();
+    // His AI does not step while he waits, so the last speed would keep the
+    // walk clip running in place: stop him, facing the player.
+    Vector3 toPlayer = player->GetPosition() - brain->GetPosition();
+    toPlayer.y = 0;
+    snap.movement.Reset(snap.movement.GetPosition(), toPlayer.Length() > 1
+                                                         ? std::atan2(toPlayer.x, toPlayer.z) * 57.2957795f
+                                                         : snap.movement.GetYaw());
     brain->Restore(snap);
   }
   s.doorWait += dt;
@@ -919,7 +1001,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       player->GetMode() == PlayerMode::Moving && !traversal->IsActive()) {
     for (const char *id : {"belt.top", "belt.bottom"}) {
       auto *belt = ScenarioBinding(id);
-      if (!belt || !belt->item.enabled)
+      // boardOnEnter off (design doc C4): this belt boards only through [타기].
+      if (!belt || !belt->item.enabled || !belt->item.boardOnEnter)
         continue;
       Matrix4x4 inverse;
       if (!belt->item.transform.ToMatrix().GetAffineInverse(inverse))
@@ -1031,6 +1114,48 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       ScenarioEvent("signal", "cargo");
     }
   }
+  // knock|<id>: one thud and shake per knockInterval until the count is done.
+  if (!s.knockScriptID.empty()) {
+    s.knockScriptTime += dt;
+    const int due = (std::min)(s.knockScriptCount, int(s.knockScriptTime / s.knockScriptInterval));
+    while (s.knockScriptDone < due) {
+      ++s.knockScriptDone;
+      PlayReplicatedCue("door_knock", point(s.knockScriptID));
+      StitchImpactShake(point(s.knockScriptID), 0.75f);
+    }
+    if (s.knockScriptDone >= s.knockScriptCount)
+      s.knockScriptID.clear();
+  }
+  // attack|<id>: each swing of the scripted smash lands like the smashloop
+  // swings (first strike at smashStrikeTime thuds, the camera shakes).
+  if (s.attackTime >= 0) {
+    if (!s.scriptMonster || brain->GetAction() != StitchAction::Smashing)
+      s.attackTime = -1;
+    else {
+      const float swing = std::max(.1f, config.smashTime);
+      const float before = std::fmod(s.attackTime, swing);
+      s.attackTime += dt;
+      const float now = std::fmod(s.attackTime, swing);
+      if ((before < config.smashStrikeTime && now >= config.smashStrikeTime) ||
+          (now < before && config.smashStrikeTime <= now)) {
+        Vector3 at = brain->GetPosition();
+        if (auto *t = ScenarioBinding(s.moveID))
+          at = t->item.transform.position;
+        StitchImpactShake(at, 0.75f);
+        PlayReplicatedCue("door_knock", at);
+      }
+    }
+  }
+  // Animated props that follow the scenario (a door's break or open clip).
+  for (const auto &object : world->GetGameObjects())
+    if (auto *prop = object->GetComponent<PropAnimationComponent>();
+        prop && prop->trigger == 2 && !prop->condition.empty() && !object->IsPendingDestroy())
+      prop->Follow(ScenarioCondition(prop->condition));
+  // Card readers that stay green once their step is done (V04 card reader lights).
+  for (const auto &object : world->GetGameObjects())
+    if (auto *reader = object->GetComponent<CardReaderComponent>();
+        reader && !reader->greenCondition.empty() && !object->IsPendingDestroy())
+      reader->Hold(ScenarioCondition(reader->greenCondition));
   // Door unlock condition (Inspector field): the door stays locked until the
   // condition holds, then unlocks once for good. The flag survives checkpoints.
   for (auto &b : contentScene->gameplay)
@@ -1100,10 +1225,15 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     }
   }
   if (!s.readID.empty()) {
-    if (command.interact && M.mode == "generator")
-      s.intents.push_back("press");
-    else if (command.interact &&
-             (M.mode == "pamphlet" || M.mode == "sign" || M.mode == "map"))
+    // 발전기: P1의 발 버튼(왼발, S)이 판정이고 사용 키(T)는 닫기다
+    // (UI 기획 '미니게임 화면 ① 발전기').
+    if (M.mode == "generator")
+      for (int foot : command.feet)
+        if (foot == 0)
+          s.intents.push_back("press");
+    if (command.interact && (M.mode == "generator" || M.mode == "convpanel" ||
+                             M.mode == "pamphlet" || M.mode == "sign" ||
+                             M.mode == "map"))
       s.intents.push_back("close");
     if (M.mode == "convpanel")
       for (int foot : command.feet)
@@ -1127,9 +1257,14 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       s.alarmTime = device.reusableDevice?device.alarmSeconds:2.4f;s.alarmSource=M.source;
       s.flags["alarm.generator"] = true;
     }
+    // UI 기획 '미니게임 화면 ② 컨베이어 제어판': 열면 바로 시작한다.
+    if (M.mode == "convpanel" && !M.running)
+      M.Start(device.mechanismSeconds, device.puzzleCount);
     if (M.mode == "convpanel" && M.running) {
       M.time -= dt;
       if (M.time <= 0) {
+        // 시간 초과는 실수 1칸 (판과 차례는 그대로, 시간만 다시 채운다).
+        M.time = device.mechanismSeconds;
         int result = M.Fail(device.puzzleMistakes);
         if(device.reusableDevice)s.deviceMisses[M.source]=M.misses;
         if (result == -2) {
@@ -1143,9 +1278,10 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       return true;
   }
   // Cutscene skip (Space / Enter while the view is locked). Every run that holds
-  // a shot is fast-forwarded to its end in this tick: shots and waits end, moves
-  // place Stitch on their goal. Flags, breaks, patrols and checkpoints still run
-  // in order, so the story state is the same as watching the cutscene.
+  // a shot is fast-forwarded in this tick: shots and waits end, moves with a
+  // shot place Stitch on their goal. Flags, breaks, patrols and checkpoints still
+  // run in order, so the story state is the same as watching the cutscene. The
+  // fast-forward stops at a plain move| (no shot): that walk is played.
   // Walk the scripted move to its end at once, with the same pathing and
   // collision as the watched move (never teleport into furniture).
   auto placeMonster = [&](Vector3 goal) {
@@ -1376,6 +1512,12 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         s.scriptMonster = true;
       } else if (op == "move") {
         s.moveID = where(a(1));
+        // A plain move (no shot of its own) is gameplay, not cutscene: the
+        // player walks while Stitch does. A skip ends before it, so Stitch
+        // walks there as when the cutscene is watched instead of appearing
+        // at its goal at once (TRG01_08: the table next to the stepped glass).
+        if (run.skipping && args.size() <= 2)
+          run.skipping = false;
         if (run.skipping) {
           placeMonster(point(s.moveID));
           s.scriptMonster = true;
@@ -1398,6 +1540,39 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         auto snap = brain->Capture();
         snap.action = StitchAction::Smashing;
         brain->Restore(snap);
+        s.attackTime = 0;
+      } else if (op == "knock") {
+        // knock|<door or shutter id>[|count] (design doc 2.4, C3): Stitch,
+        // already spawned in front of it, knocks count times, one every
+        // knockInterval, each with a thud and a shake. count defaults to the
+        // object's inspector value breakKnockCount, else its kind's GameRules
+        // count. The run waits for the last knock; break|<id> follows it.
+        const auto *target = s.Find(a(1));
+        int count = int(num(2, 0) + .5f);
+        if (count <= 0 && target)
+          count = target->breakKnockCount;
+        if (count <= 0) {
+          auto *b = ScenarioBinding(a(1));
+          count = b && b->door ? ScenarioDoorBreakKnocks(*b->door)
+                               : int(s.Tune("reinforcedDoorBreakCount", 10) + .5f);
+        }
+        const float interval = (std::max)(.05f, target && target->knockInterval > 0
+                                                    ? target->knockInterval
+                                                    : s.Tune("doorKnockInterval", 1));
+        if (run.skipping)
+          continue;
+        s.scriptMonster = true;
+        s.moveID = a(1);
+        auto snap = brain->Capture();
+        snap.action = StitchAction::Smashing;
+        brain->Restore(snap);
+        s.knockScriptID = a(1);
+        s.knockScriptTime = 0;
+        s.knockScriptInterval = interval;
+        s.knockScriptCount = (std::max)(1, count);
+        s.knockScriptDone = 0;
+        run.wait = s.knockScriptCount * interval + .05f;
+        break;
       } else if (op == "break")
         ScenarioBreak(a(1));
       else if (op == "smashloop") {
@@ -1417,6 +1592,9 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
           auto walk = brain->Capture();
           walk.action = StitchAction::Moving; // not the scripted attack's Smash
           walk.actionTime = 0;
+          // A player sound held back during the scripted Smash would start a chase
+          // on the next step; the smash loop ignores player sounds.
+          if (walk.deferredSound && walk.deferredSound->player) { walk.deferredSound.reset(); }
           brain->Restore(walk);
           s.scriptMonster = false;
         }
@@ -1443,9 +1621,12 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         brain->Restore(patrol);
         s.scriptMonster = false;
       } else if (op == "noise") {
-        // noise|point|radius|cue : cue defaults to glass_step; radius 0 = sound only.
+        // noise|point|radius|cue : cue defaults to glass_step; radius 0 = sound only;
+        // cue "-" = no sound effect, only the stimulus Stitch hears (a lure to a spot
+        // whose sound already played, e.g. the stepped glass at the end of TRG01_08).
         // point "player" = where the player stands; "trigger" = the volume that started the run.
-        PlayReplicatedCue(a(3).empty() ? "glass_step" : a(3), point(where(a(1))));
+        if (a(3) != "-")
+          PlayReplicatedCue(a(3).empty() ? "glass_step" : a(3), point(where(a(1))));
         if (num(2, 1500) > 0)
           hearing->Emit(point(where(a(1))), num(2, 1500), SoundKind::Forced, false,
                         config.FloorAt(player->GetPosition().y), false, false, 10,
@@ -1510,16 +1691,29 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       if(t>=1){s.ride=0;if(!device->completionFlag.empty())s.flags[device->completionFlag]=true;if(!device->successSignal.empty())ScenarioEvent("signal",device->successSignal);}
     }
   }
-  if (s.ride > 0 && s.ride<3) {
+  // Stepping off the down belt (ride 4): a short walk from the belt edge to
+  // the landing spot, input held, then the usual arrival.
+  if (s.ride == 4) {
+    command = {};
     s.rideElapsed += dt;
-    const bool up = s.ride == 2;
-    auto a = point(up ? "belt.finish" : "belt.start"),
-         b = point(up ? "belt.start" : "belt.finish");
-    float duration = BeltPath::Length(a,b) / (up ? s.Tune("beltUpSpeed", 190)
-                                            : s.Tune("beltDownSpeed", 260));
-    float alpha = std::clamp(s.rideElapsed / duration, 0.f, 1.f);
-    player->Teleport(BeltPath::Position(a, b, alpha));
-    if (up) {
+    const float seconds = (std::max)(.1f, s.Tune("beltStepOffSeconds", .7f));
+    const float t = std::clamp(s.rideElapsed / seconds, 0.f, 1.f);
+    const Vector3 travel = s.beltStepTo - s.beltStepFrom;
+    const float eased = t * t * (3 - 2 * t);
+    if (std::hypot(travel.x, travel.z) > 1)
+      player->SetYaw(PrototypeMath::ApproachAngle(player->GetYaw(),
+                                                  std::atan2(travel.x, travel.z) * 57.2957795f,
+                                                  PrototypeMath::Response(14.f, dt)));
+    player->Place(s.beltStepFrom + travel * eased,
+                  t < 1 ? std::hypot(travel.x, travel.z) / seconds : 0.f);
+    if (t >= 1)
+      FinishBeltRide(s.beltStepUp, &s.beltStepTo);
+  }
+  // Both belts are walked on freely (StepBeltRide, after the player's own
+  // step). Here the up ride (ride 2) only counts its warning lights.
+  if (s.ride == 2) {
+    s.rideElapsed += dt;
+    {
       int count =
           std::min(5, int(s.rideElapsed / s.Tune("beltAlarmInterval", 1.15f)));
       while (s.alarmCount < count) {
@@ -1527,33 +1721,55 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         ScenarioEvent("signal", "belt.warning");
         if (s.alarmCount == 5) {
           s.monsterBelt = 0;
+          s.beltLandTime = -1;
           ScenarioEvent("signal", "belt.monster");
         }
       }
-    }
-    if (alpha >= 1) {
-      s.ride = 0;
-      player->Teleport(point(up ? "b1.top" : "b1.landing"));
-      s.stage = up ? 21 : 5;
-      s.scriptMonster = false;
-      s.objective = up ? "전원이 들어온 화물 엘리베이터로 달아나자"
-                       : "Learn the security panel, then connect the power";
-      s.saveRequested = !up;
     }
   }
   if (s.monsterBelt >= 0) {
     s.monsterBelt += dt;
     auto a = point("belt.finish"), b = point("belt.start");
-    float alpha = std::clamp(
-        s.monsterBelt / (BeltPath::Length(a,b) / s.Tune("monsterBeltSpeed", 300)),
-        0.f, 1.f);
+    const float length = BeltPath::Length(a, b),
+                speed = s.Tune("monsterBeltSpeed", 300);
+    // CS02_03: Stitch rides up fast behind the player but never passes him.
+    // While the player still rides up, Stitch stays monsterBeltGap cm behind
+    // the player's belt distance, so he reaches b1.top only after the player
+    // has stepped off (at least gap / speed seconds later).
+    if (s.ride == 2 || (s.ride == 4 && s.beltStepUp)) {
+      const float playerDistance = (std::max)(0.f, s.beltS);
+      const float limit = (std::max)(
+          0.f, playerDistance - s.Tune("monsterBeltGap", 600));
+      s.monsterBelt = (std::min)(s.monsterBelt, limit / speed);
+    } else if (s.ride <= 0) {
+      // Landing grace: Stitch steps off the belt only beltLandGraceSeconds
+      // after the player did, so the player is not caught right at the top.
+      // He slows to reach the end exactly when the grace runs out.
+      if (s.beltLandTime < 0)
+        s.beltLandTime = s.time;
+      const float wait = s.Tune("beltLandGraceSeconds", 5) - (s.time - s.beltLandTime);
+      if (wait > 0) {
+        const float before = (std::max)(0.f, s.monsterBelt - dt) * speed,
+                    remaining = (std::max)(0.f, length - before),
+                    step = (std::min)(dt * speed, remaining * dt / (std::max)(wait, dt));
+        s.monsterBelt = (std::min)(s.monsterBelt,
+                                   (std::min)(before + step, length - 1.f) / speed);
+      }
+    }
+    float alpha = std::clamp(s.monsterBelt / (length / speed), 0.f, 1.f);
     auto snap = brain->Capture();
-    snap.movement.Reset(BeltPath::Position(a, b, alpha), 180);
+    // He rides up facing the player (yaw = atan2(x, z) in degrees).
+    const Vector3 stitchAt = BeltPath::Position(a, b, alpha),
+                  toPlayer = player->GetPosition() - stitchAt;
+    snap.movement.Reset(stitchAt, std::hypot(toPlayer.x, toPlayer.z) > 1
+                                      ? std::atan2(toPlayer.x, toPlayer.z) * 57.2957795f
+                                      : snap.movement.GetYaw());
     brain->Restore(snap);
     s.visible = true;
     s.scriptMonster = true;
     if (alpha >= 1) {
       s.monsterBelt = -1;
+      s.beltLandTime = -1;
       brain->Reset(point("b1.top"));
       brain->ChangeState(StitchState::Chase);
       s.flags["chase"] = true;
@@ -1614,7 +1830,9 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       } else {
         snap.action = StitchAction::Smashing;
         s.knockTime += dt;
-        int count = int(s.knockTime / std::max(.01f, s.Tune("doorKnockInterval", 1)));
+        const float interval = b->door->knockIntervalOverride > 0 ? b->door->knockIntervalOverride
+                                                                  : s.Tune("doorKnockInterval", 1);
+        int count = int(s.knockTime / std::max(.01f, interval));
         if (count > s.knockCount) {
           s.knockCount = count;
           PlayReplicatedCue("door_knock", point(s.knockID));
@@ -1661,9 +1879,13 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     auto target = point(s.alarmSource.empty()?(s.Flag("alarm.generator") ? "generator" : "belt.panel"):s.alarmSource);
     if (s.alarmTime > 0) {
       s.alarmTime -= dt;
-      hearing->Emit(target, 99999, SoundKind::Forced, false,
-                    config.FloorAt(target.y), false, false, 100,
-                    StitchState::Suspicious);
+      // 기획서 4.5: 유인용 인형·라디오 > 플레이어 > 사물(발전기 등). 장치 경보는
+      // 사물 소리 순위라 유인용 인형이 먼저 끌고, 들리는 플레이어 소리도
+      // 먼저 쫓는다. 들리는 범위는 그대로 같은 층 전체이며 벽에 막히지 않는다
+      // (발전기: "거리와 관계없이 발전실로 의심 이동").
+      hearing->Emit(target, 99999, SoundKind::Object, false,
+                    config.FloorAt(target.y), false, true, 100,
+                    StitchState::Suspicious, true);
     }
     for (auto &[id, sh] : s.shutters)
       if (sh.closed && !sh.broken) {
@@ -1891,8 +2113,159 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   RefreshScenarioVisuals();
   // Do not release the player before the radio attack is armed, even if a
   // designer changes the cinematic route or speed beyond its nominal shot.
-  return s.cut > 0 || (s.moving && s.moveID == "radio.target") || s.ride > 0 ||
+  return s.cut > 0 || (s.moving && s.moveID == "radio.target") || (s.ride > 0 && s.ride != 1 && s.ride != 2) ||
          progress.stage == EscapeStage::Cleared;
+}
+// LV02 down belt (design doc 2.3, C1). The player walks on the belt himself.
+// It pushes him toward the shredder at beltDownSpeed; walking up cancels at
+// most beltUpstreamAllowance of that, so he can hold his place but never climb.
+// Sideways he moves freely within beltWidth. Stepping over the side inside the
+// belt.side.exit volume gets off at b1.landing; reaching the end of the path
+// (ue.belt.0, 1, 2 ... in order, else belt.start -> belt.finish) is the shredder.
+void BabyDollApplication::StepBeltRide(float dt) {
+  if (!levelScenario || (levelScenario->ride != 1 && levelScenario->ride != 2) ||
+      player->GetMode() != PlayerMode::Moving || dt <= 0)
+    return;
+  auto &s = *levelScenario;
+  // The up belt (ride 2) runs the same path the other way, carrying the
+  // player to the top at beltUpSpeed; at the top he steps off to b1.top.
+  const bool up = s.ride == 2;
+  std::vector<Vector3> path;
+  for (int n = 0; n < 32; ++n) {
+    const auto *m = s.Find("ue.belt." + std::to_string(n));
+    if (!m)
+      break;
+    path.push_back(m->transform.position);
+  }
+  if (path.size() < 2) {
+    const auto *a = s.Find("belt.start"), *b = s.Find("belt.finish");
+    if (!a || !b) {
+      FinishBeltRide(false);
+      return;
+    }
+    path = {a->transform.position, b->transform.position};
+  }
+  if (up)
+    std::reverse(path.begin(), path.end());
+  float total = 0;
+  for (std::size_t n = 1; n < path.size(); ++n)
+    total += (path[n] - path[n - 1]).Length();
+  // Point on the path at distance d, and the belt's level running direction there.
+  const auto at = [&](float d, Vector3 &forward) {
+    for (std::size_t n = 1; n < path.size(); ++n) {
+      const Vector3 segment = path[n] - path[n - 1];
+      const float length = segment.Length();
+      if (d <= length || n + 1 == path.size()) {
+        const Vector3 level{segment.x, 0, segment.z};
+        if (level.Length() > .001f)
+          forward = level / level.Length();
+        return path[n - 1] + segment * std::clamp(length > .001f ? d / length : 1.f, 0.f, 1.f);
+      }
+      d -= length;
+    }
+    return path.back();
+  };
+  if (s.beltS < 0) {
+    // Just boarded (walked in or [타기]): start from the nearest point on the
+    // path and the player's own sideways offset, so boarding does not snap.
+    const Vector3 p = player->GetPosition();
+    float best = 1e30f, travelled = 0;
+    s.beltS = 0;
+    s.beltU = 0;
+    for (std::size_t n = 1; n < path.size(); ++n) {
+      const Vector3 segment = path[n] - path[n - 1];
+      const float length = segment.Length();
+      const float t = length > .001f ? std::clamp((p - path[n - 1]).Dot(segment) / (length * length), 0.f, 1.f) : 0.f;
+      const Vector3 q = path[n - 1] + segment * t;
+      if (const float d = (p - q).Dot(p - q); d < best) {
+        best = d;
+        s.beltS = travelled + t * length;
+        const Vector3 level{segment.x, 0, segment.z};
+        const Vector3 f = level.Length() > .001f ? level / level.Length() : Vector3{0, 0, -1};
+        s.beltU = (p - q).Dot(Vector3{-f.z, 0, f.x});
+      }
+      travelled += length;
+    }
+  }
+  Vector3 forward{0, 0, -1};
+  at(s.beltS, forward);
+  const Vector3 side{-forward.z, 0, forward.x};
+  const Vector3 walk = player->GetVelocity();
+  const float push = up ? s.Tune("beltUpSpeed", 190) : s.Tune("beltDownSpeed", 260);
+  const float along = (std::max)(walk.Dot(forward), -s.Tune("beltUpstreamAllowance", push)) + push;
+  s.beltS = (std::max)(0.f, s.beltS + along * dt);
+  const Vector3 centre = at(s.beltS, forward);
+  float sideways = s.beltU + walk.Dot(side) * dt;
+  const float half = (std::max)(0.f, s.Tune("beltWidth", 240) * .5f - config.playerRadius);
+  if (std::abs(sideways) > half) {
+    const auto *exit = up ? nullptr : s.Find("belt.side.exit");
+    if (exit && ScenarioContains(*exit, centre + side * sideways)) {
+      // Step off over beltStepOffSeconds to belt.side.exit.land (else
+      // b1.landing) instead of appearing there (ride 4, StepScenario).
+      const auto *land = s.Find("belt.side.exit.land");
+      if (!land)
+        land = s.Find("b1.landing");
+      s.ride = 4;
+      s.rideElapsed = 0;
+      s.beltStepUp = false;
+      s.beltStepFrom = centre + side * std::clamp(sideways, -half, half);
+      s.beltStepTo = land ? land->transform.position : s.beltStepFrom;
+      player->Place(s.beltStepFrom, std::hypot(walk.x, walk.z));
+      return;
+    }
+    sideways = std::clamp(sideways, -half, half);
+  }
+  s.beltU = sideways;
+  const float walkSpeed = std::hypot(walk.x, walk.z);
+  player->Place(centre + side * sideways, walkSpeed);
+  // The player's own step turns the body from how far it moved, which the belt
+  // overrides; turn it toward the walking direction here instead.
+  if (walkSpeed > 2.f)
+    player->SetYaw(PrototypeMath::ApproachAngle(player->GetYaw(),
+                                                std::atan2(walk.x, walk.z) * 57.2957795f,
+                                                PrototypeMath::Response(14.f, dt)));
+  if (up && s.beltS >= total - 1) {
+    // Top of the up belt: walk off to b1.top (ride 4) instead of appearing there.
+    const auto *top = s.Find("b1.top");
+    s.ride = 4;
+    s.rideElapsed = 0;
+    s.beltStepUp = true;
+    s.beltStepFrom = player->GetPosition();
+    s.beltStepTo = top ? top->transform.position : s.beltStepFrom;
+    return;
+  }
+  if (!up && s.beltS >= total - s.Tune("beltShredderMargin", 40)) {
+    s.ride = 0;
+    BeginHazardDeath();
+  }
+}
+void BabyDollApplication::FinishBeltRide(bool up, const Vector3 *at) {
+  auto &s = *levelScenario;
+  s.ride = 0;
+  // Step off at the arrival marker. A marker that overlaps a prop would
+  // leave the player stuck (every step stays blocked), so the nearest free
+  // spot around it is used instead.
+  const auto *marker = s.Find(up ? "b1.top" : "b1.landing");
+  Vector3 arrival = at ? *at : marker ? marker->transform.position : player->GetPosition();
+  if (!space.IsFree(arrival, config.playerRadius, config.playerHeight)) {
+    bool found = false;
+    for (float r = 20; r <= 300 && !found; r += 20)
+      for (int n = 0; n < 16 && !found; ++n) {
+        const Vector3 c = arrival + PrototypeMath::Direction(n * 22.5f) * r;
+        if (space.IsFree(c, config.playerRadius, config.playerHeight)) {
+          arrival = c;
+          found = true;
+        }
+      }
+  }
+  player->Teleport(arrival);
+  s.stage = up ? 21 : 5;
+  s.scriptMonster = false;
+  s.objective = up ? "전원이 들어온 화물 엘리베이터로 달아나자"
+                   : "플레이어 전용 통로로 제어실에 피하자";
+  s.saveRequested = !up;
+  if (!up)
+    s.flags["belt.exited"] = true;
 }
 void BabyDollApplication::CacheScenarioVisuals() {
   scenarioVisualCache.clear();
@@ -1923,11 +2296,18 @@ void BabyDollApplication::CacheScenarioVisuals() {
           mesh && mesh->GetStaticMesh())
         entry.meshes.push_back(
             {nodes[n]->GetObjectID(), mesh->GetStaticMesh()});
+      if (auto *prop = nodes[n]->GetComponent<PropAnimationComponent>();
+          prop && !item.designID.empty() && prop->condition == "broken:" + item.designID)
+        entry.keepBroken = true;
       for (auto *child : nodes[n]->GetChildren())
         nodes.push_back(child);
     }
   }
   RefreshScenarioVisuals();
+}
+bool BabyDollApplication::KeepsBrokenArt(const std::string &designID) const {
+  const auto found = scenarioVisualCache.find(designID);
+  return found != scenarioVisualCache.end() && found->second.keepBroken;
 }
 void BabyDollApplication::RefreshScenarioVisuals() {
   ScenarioPerformance::Scope profile("Visuals");
@@ -1948,7 +2328,9 @@ void BabyDollApplication::RefreshScenarioVisuals() {
       continue;
     bool hide = item.role == "trigger" || item.role == "marker" ||
                 item.role == "patrol2" || item.role == "room" ||
-                item.role == "oneway" || (s.Flag("broken:" + item.designID) && item.behavior!=ContentBehavior::Hiding) ||
+                item.role == "oneway" ||
+                (s.Flag("broken:" + item.designID) && item.behavior != ContentBehavior::Hiding &&
+                 !KeepsBrokenArt(item.designID)) ||
                 (item.role == "endingArt" && !s.Flag("ending")) ||
                 (item.role == "headProp" && !s.Flag("head.severed"));
     if (item.role == "stateVisual" && !ScenarioCondition(item.triggerCondition)) hide = true;
@@ -2035,7 +2417,11 @@ void BabyDollApplication::RefreshScenarioVisuals() {
             s.Flag(item.role == "powerIndicator" ? "power" : "elevator.power")
                 ? Vector3{.05f, 1, .1f}
                 : Vector3{1, .05f, .02f});
-      } else if (InBasement(item.transform.position))
+      } else if (item.role == "light" && !item.triggerCondition.empty())
+        // A placed room light with a condition follows it (B1F LV02: upper
+        // east end lit from the start, the rest after each generator).
+        light->SetEnabled(ScenarioCondition(item.triggerCondition));
+      else if (InBasement(item.transform.position))
         light->SetEnabled(s.Flag("power"));
       else
         light->SetEnabled(true);
@@ -2147,8 +2533,7 @@ void BabyDollApplication::EnterBasementChapter() {
   }
   config.patrolSpeed = s.Tune("patrol2", 160);
   config.chaseSpeed = s.Tune("chase2", 320);
-  s.objective =
-      "화물 엘리베이터를 확인하고 하행 벨트를 타자";
+  s.objective = "복도 끝 불빛이 있는 발전기로 가자";
 }
 
 float BabyDollApplication::LevelFadeAlpha() const {

@@ -16,6 +16,12 @@ public:
 	/** 두 입력이 모두 유효할 때만 로컬 중심과 반크기를 함께 저장한다. */
 	[[nodiscard]] bool SetLocalBox(const Vector3& newCenter, const Vector3& newHalfExtents);
 
+	/**
+	 * 같은 객체 StaticMeshComponent의 메시 로컬 경계 상자에 중심과 반크기를 맞춘다.
+	 * 메시가 없으면 false이고 기존 박스를 유지한다. 두께가 0인 축은 0.1cm로 한다.
+	 */
+	bool FitToStaticMesh();
+
 	/** 객체 원점에서 로컬 박스 중심까지의 오프셋을 cm 단위로 반환한다. */
 	Vector3 GetLocalCenter() const { return localCenter; }
 

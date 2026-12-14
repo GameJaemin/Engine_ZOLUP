@@ -48,7 +48,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500,
 						"flickerTime": 0.6,
-						"baseIntensity": 1.2,
 						"switchArt": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,

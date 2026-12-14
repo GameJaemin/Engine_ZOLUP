@@ -234,6 +234,17 @@ auto HidingAuthoring::Rebuild(const World &world) -> void {
       scene.document.items.push_back(i);
       objects.push_back(o.get());
     }
+  // Walls, floors and props on map art (Scenery* BoxColliders) block hiding
+  // exits in the editor exactly as in Play.
+  scene.scenery = SceneryCollision::Collect(world);
+  for (const auto &o : scene.scenery.obstacles) {
+    vector(o.minimum);
+    vector(o.maximum);
+  }
+  for (const auto &g : scene.scenery.ground) {
+    vector(g.minimum);
+    vector(g.maximum);
+  }
   auto radius = FindMapRule(world,"playerRadius").value_or(Radius());
   combine(std::bit_cast<unsigned>(radius));
   auto &cache = caches[&world];
@@ -349,9 +360,11 @@ auto HidingAuthoring::SelectedRoot() -> const GameObject * {
 }
 
 auto HidingAuthoring::DrawPanel() -> void {
+  // Before the owner check: anchors left without an owner still need their
+  // marker state.
+  RefreshAll();
   if (owners.empty())
     return;
-  RefreshAll();
   if (ImGui::IsKeyPressed(ImGuiKey_F8, false))
     panelOpen = !panelOpen;
   if (!panelOpen)

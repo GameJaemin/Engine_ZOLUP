@@ -1,0 +1,182 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "BabyDoll - Hall 1214 / copy only"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "PlayCopy1214_LiftHousing",
+      "mesh": 0
+    }
+  ],
+  "meshes": [
+    {
+      "name": "PlayCopy1214_LiftHousing",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2,
+            "TANGENT": 3
+          },
+          "indices": 4,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "name": "MI_LV01_ExhibitionElevator_Atlas",
+      "normalTexture": {
+        "index": 0
+      },
+      "occlusionTexture": {
+        "index": 1
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 2
+        },
+        "metallicRoughnessTexture": {
+          "index": 3
+        }
+      }
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 82224,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 82224,
+      "byteLength": 82224,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 164448,
+      "byteLength": 54816,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 219264,
+      "byteLength": 109632,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 328896,
+      "byteLength": 31704,
+      "target": 34963
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 6852,
+      "max": [
+        1.381500005722046,
+        4.305555820465088,
+        1.381500005722046
+      ],
+      "min": [
+        -1.381500005722046,
+        -0.04800000041723251,
+        -1.381500005722046
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 6852,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 6852,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5126,
+      "count": 6852,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5123,
+      "count": 15852,
+      "type": "SCALAR"
+    }
+  ],
+  "buffers": [
+    {
+      "uri": "PlayCopy1214_LiftHousing.bin",
+      "byteLength": 360600
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    },
+    {
+      "sampler": 0,
+      "source": 3
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "T_LV01_ExhibitionElevator_Normal",
+      "uri": "Textures/T_LV01_ExhibitionElevator_Normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_LV01_ExhibitionElevator_ORM",
+      "uri": "Textures/T_LV01_ExhibitionElevator_ORM.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_LV01_ExhibitionElevator_BaseColor",
+      "uri": "Textures/T_LV01_ExhibitionElevator_BaseColor.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_LV01_ExhibitionElevator_ORM",
+      "uri": "Textures/T_LV01_ExhibitionElevator_ORM.png"
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ]
+}

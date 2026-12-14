@@ -59,11 +59,37 @@ bool ProximityLightComponent::SetFlickerTime(float value)
 	flickerTime = value;
 	return true;
 }
+float ProximityLightComponent::GetBaseIntensity() const
+{
+	if (!driving && GetGameObject())
+	{
+		if (const LightComponent* light = GetGameObject()->GetComponent<LightComponent>()) { return light->GetIntensity(); }
+	}
+	return baseIntensity;
+}
 bool ProximityLightComponent::SetBaseIntensity(float value)
 {
 	if (!std::isfinite(value) || value < 0.0f || value > 20.0f) { return false; }
+	// 조명의 Intensity가 기준이라 둘을 함께 바꾼다. 깜빡이는 중이면 끝난 뒤 돌아갈 값만 바꾼다.
+	// 이 속성은 저장하지 않는다(isTransient). 값은 조명의 intensity에 저장되므로 불러오는 순서와 상관없다.
 	baseIntensity = value;
+	if (driving || !GetGameObject()) { return true; }
+	if (LightComponent* light = GetGameObject()->GetComponent<LightComponent>()) { light->SetIntensity(value); }
 	return true;
+}
+void ProximityLightComponent::BeginDrive()
+{
+	if (driving) { return; }
+	baseIntensity = GetBaseIntensity();
+	driving = true;
+}
+void ProximityLightComponent::ApplyNetwork(const ProximityLightNetState& state)
+{
+	// 쉬는 상태(깜빡임 전)는 조명 세기를 건드리지 않는다.
+	if (state.elapsed <= 0.0f && !state.dark) { Reset(); return; }
+	BeginDrive();
+	elapsed = state.elapsed; outputIntensity = state.intensity; dark = state.dark;
+	ApplyOutput();
 }
 bool ProximityLightComponent::SetMode(int value)
 {
@@ -95,6 +121,16 @@ void ProximityLightComponent::Reset()
 {
 	elapsed = 0.0f;
 	dark = false;
+	if (driving)
+	{
+		// 깜빡이기 전 세기로 조명을 한 번 되돌리고, 다시 조명 Intensity를 기준으로 둔다.
+		if (GetGameObject())
+		{
+			if (LightComponent* light = GetGameObject()->GetComponent<LightComponent>()) { light->SetIntensity(baseIntensity); }
+		}
+		driving = false;
+	}
+	baseIntensity = GetBaseIntensity();
 	outputIntensity = baseIntensity;
 	ApplyOutput();
 }
@@ -162,7 +198,10 @@ int ProximityLightComponent::BindArtVisual()
 void ProximityLightComponent::ApplyOutput()
 {
 	if (!GetGameObject()) { return; }
-	if (LightComponent* light = GetGameObject()->GetComponent<LightComponent>()) { light->SetIntensity(outputIntensity); }
+	if (driving)
+	{
+		if (LightComponent* light = GetGameObject()->GetComponent<LightComponent>()) { light->SetIntensity(outputIntensity); }
+	}
 	if (visualMeshes.empty()) { return; }
 	World& world = GetGameObject()->GetWorld();
 	if (artVisual)
@@ -208,6 +247,7 @@ void ProximityLightComponent::Step(const Vector3& monster, float deltaTime, bool
 	if (!proximityEnabled || !reactToStitch || !enabled || !inRange) { Reset(); }
 	else
 	{
+		BeginDrive();
 		elapsed += deltaTime;
 		dark = elapsed >= flickerTime;
 		const int phase = static_cast<int>(elapsed * 20.0f);
@@ -223,7 +263,7 @@ bool RegisterPrototypeLightType()
 	if (!registry.AddField<ProximityLightComponent>("mode", &ProximityLightComponent::GetMode, &ProximityLightComponent::SetMode, { .displayName = "Dark By", .enumNames = { "Radius (around the light)", "Room (same Room Area)" } })) { return false; }
 	if (!registry.AddField<ProximityLightComponent>("darkRadiusCm", &ProximityLightComponent::GetDarkRadius, &ProximityLightComponent::SetDarkRadius, { .displayName = "Dark Radius (cm)", .dragSpeed = 10.0f, .minValue = 50.0f, .maxValue = 5000.0f })) { return false; }
 	if (!registry.AddField<ProximityLightComponent>("flickerTime", &ProximityLightComponent::GetFlickerTime, &ProximityLightComponent::SetFlickerTime, { .minValue = 0.05f, .maxValue = 5.0f })) { return false; }
-	if (!registry.AddField<ProximityLightComponent>("baseIntensity", &ProximityLightComponent::GetBaseIntensity, &ProximityLightComponent::SetBaseIntensity, { .minValue = 0.0f, .maxValue = 20.0f })) { return false; }
+	if (!registry.AddField<ProximityLightComponent>("baseIntensity", &ProximityLightComponent::GetBaseIntensity, &ProximityLightComponent::SetBaseIntensity, { .displayName = "Base Intensity (= Light Intensity)", .minValue = 0.0f, .maxValue = 20.0f }, true)) { return false; }
 	if (!registry.AddField<ProximityLightComponent>("switchArt", &ProximityLightComponent::GetSwitchArt, &ProximityLightComponent::SetSwitchArt, { .displayName = "Switch Art Mesh" })) { return false; }
 	if (!registry.AddField<ProximityLightComponent>("reactToStitch", &ProximityLightComponent::GetReactToStitch, &ProximityLightComponent::SetReactToStitch, { .displayName = "React To Stitch" })) { return false; }
 	if (!registry.AddField<ProximityLightComponent>("noiseWav", &ProximityLightComponent::GetNoiseWav, &ProximityLightComponent::SetNoiseWav, { .displayName = "조명 WAV (비우면 기본 LampNoise.wav)" })) { return false; }

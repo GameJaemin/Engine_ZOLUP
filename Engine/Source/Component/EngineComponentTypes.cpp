@@ -26,9 +26,12 @@
 #include "Component/SkinComponent.h"
 #include "Component/SkyboxComponent.h"
 #include "Component/SkyLightComponent.h"
+#include "Component/SplineAnimateComponent.h"
+#include "Component/SplineComponent.h"
 #include "Component/SpotLightComponent.h"
 #include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
+#include "Component/WidgetComponent.h"
 #include "Reflection/TypeRegistry.h"
 // 에셋 참조 속성은 typeid로 에셋 타입을 구분하므로 전방 선언이 아닌 전체 정의가 필요하다. Model은 AssetManager.h에 있다.
 #include "AssetManager.h"
@@ -36,6 +39,7 @@
 #include "Renderer/Material.h"
 #include "Texture/Texture2D.h"
 #include "Texture/TextureCube.h"
+#include "UI/WidgetTree.h"
 #include "Core/Log.h"
 #include "Physics/CollisionProfile.h"
 
@@ -88,6 +92,96 @@ namespace
 	{
 		if (value != static_cast<int>(KeyInterpolation::Step) && value != static_cast<int>(KeyInterpolation::Linear)) { return false; }
 		curve.SetInterpolation(static_cast<KeyInterpolation>(value));
+		return true;
+	}
+
+	/** 경로 시간 방식을 int로 읽는다. 0은 Time, 1은 Speed다. */
+	int GetSplineAnimateMethod(const SplineAnimateComponent& animate)
+	{
+		return static_cast<int>(animate.GetAnimationMethod());
+	}
+
+	/** int 값을 경로 시간 방식으로 쓴다. 범위 밖이면 거부한다. */
+	bool SetSplineAnimateMethod(SplineAnimateComponent& animate, int value)
+	{
+		if (value < static_cast<int>(SplineAnimateMethod::Time) || value > static_cast<int>(SplineAnimateMethod::Speed)) { return false; }
+		animate.SetAnimationMethod(static_cast<SplineAnimateMethod>(value));
+		return true;
+	}
+
+	/** 경로 Easing을 int로 읽는다. 0부터 None, EaseIn, EaseOut, EaseInOut이다. */
+	int GetSplineAnimateEasing(const SplineAnimateComponent& animate)
+	{
+		return static_cast<int>(animate.GetEasing());
+	}
+
+	/** int 값을 경로 Easing으로 쓴다. 범위 밖이면 거부한다. */
+	bool SetSplineAnimateEasing(SplineAnimateComponent& animate, int value)
+	{
+		if (value < static_cast<int>(SplineAnimateEasingMode::None) || value > static_cast<int>(SplineAnimateEasingMode::EaseInOut)) { return false; }
+		animate.SetEasing(static_cast<SplineAnimateEasingMode>(value));
+		return true;
+	}
+
+	/** 경로 반복 방식을 int로 읽는다. 0부터 Once, Loop, LoopEaseInOnce, PingPong이다. */
+	int GetSplineAnimateLoop(const SplineAnimateComponent& animate)
+	{
+		return static_cast<int>(animate.GetLoop());
+	}
+
+	/** int 값을 경로 반복 방식으로 쓴다. 범위 밖이면 거부한다. */
+	bool SetSplineAnimateLoop(SplineAnimateComponent& animate, int value)
+	{
+		if (value < static_cast<int>(SplineAnimateLoopMode::Once) || value > static_cast<int>(SplineAnimateLoopMode::PingPong)) { return false; }
+		animate.SetLoop(static_cast<SplineAnimateLoopMode>(value));
+		return true;
+	}
+
+	/** 경로 회전 기준을 int로 읽는다. 0부터 None, SplineElement, SplineObject, World다. */
+	int GetSplineAnimateAlignment(const SplineAnimateComponent& animate)
+	{
+		return static_cast<int>(animate.GetAlignment());
+	}
+
+	/** int 값을 경로 회전 기준으로 쓴다. 범위 밖이면 거부한다. */
+	bool SetSplineAnimateAlignment(SplineAnimateComponent& animate, int value)
+	{
+		if (value < static_cast<int>(SplineAnimateAlignmentMode::None) || value > static_cast<int>(SplineAnimateAlignmentMode::World)) { return false; }
+		animate.SetAlignment(static_cast<SplineAnimateAlignmentMode>(value));
+		return true;
+	}
+
+	/** int가 객체 축 열거형 범위 안인지 본다. 0부터 XAxis, YAxis, ZAxis, NegativeXAxis, NegativeYAxis, NegativeZAxis다. */
+	bool IsSplineAnimateAlignAxis(int value)
+	{
+		return value >= static_cast<int>(SplineAnimateAlignAxis::XAxis) && value <= static_cast<int>(SplineAnimateAlignAxis::NegativeZAxis);
+	}
+
+	/** 맞춘 방향을 향할 객체 축을 int로 읽는다. */
+	int GetSplineAnimateForwardAxis(const SplineAnimateComponent& animate)
+	{
+		return static_cast<int>(animate.GetObjectForwardAxis());
+	}
+
+	/** int 값을 맞춘 방향을 향할 객체 축으로 쓴다. 범위 밖이면 거부한다. */
+	bool SetSplineAnimateForwardAxis(SplineAnimateComponent& animate, int value)
+	{
+		if (!IsSplineAnimateAlignAxis(value)) { return false; }
+		animate.SetObjectForwardAxis(static_cast<SplineAnimateAlignAxis>(value));
+		return true;
+	}
+
+	/** 맞춘 위쪽을 향할 객체 축을 int로 읽는다. */
+	int GetSplineAnimateUpAxis(const SplineAnimateComponent& animate)
+	{
+		return static_cast<int>(animate.GetObjectUpAxis());
+	}
+
+	/** int 값을 맞춘 위쪽을 향할 객체 축으로 쓴다. 범위 밖이면 거부한다. */
+	bool SetSplineAnimateUpAxis(SplineAnimateComponent& animate, int value)
+	{
+		if (!IsSplineAnimateAlignAxis(value)) { return false; }
+		animate.SetObjectUpAxis(static_cast<SplineAnimateAlignAxis>(value));
 		return true;
 	}
 
@@ -303,6 +397,7 @@ bool RegisterEngineComponentTypes(TypeRegistry<Component>& registry)
 	if (!registry.AddField<StaticMeshComponent>("mesh", &StaticMeshComponent::GetStaticMesh, &StaticMeshComponent::SetStaticMesh)) { return false; }
 	// 원소 번호가 재질 슬롯 번호다. 끝쪽의 덮어쓰지 않은 슬롯은 저장하지 않는다. 에디터는 메시 슬롯 이름과 함께 슬롯마다 줄을 그리는 전용 칸으로 보여 준다.
 	if (!registry.AddField<StaticMeshComponent>("materials", &StaticMeshComponent::GetMaterials, &StaticMeshComponent::SetMaterials, { .visibility = FieldVisibility::Hidden })) { return false; }
+	if (!registry.AddField<StaticMeshComponent>("castShadow", &StaticMeshComponent::CastsShadow, &StaticMeshComponent::SetCastShadow, { .displayName = "Cast Shadow" })) { return false; }
 
 	if (registry.Register<SkyboxComponent, Component>("SkyboxComponent", { .description = "World 배경으로 쓸 큐브 에셋 또는 큐브맵 6면을 지정한다." }) == nullptr) { return false; }
 	if (!registry.AddField<SkyboxComponent>("enabled", &SkyboxComponent::IsEnabled, &SkyboxComponent::SetEnabled)) { return false; }
@@ -417,6 +512,7 @@ bool RegisterEngineComponentTypes(TypeRegistry<Component>& registry)
 	if (!registry.AddField<LightComponent>("color", &LightComponent::GetColor, &LightComponent::SetColor, { .isColor = true })) { return false; }
 	if (!registry.AddField<LightComponent>("intensity", &LightComponent::GetIntensity, &LightComponent::SetIntensity, { .dragSpeed = 0.05f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
 	if (!registry.AddField<LightComponent>("enabled", &LightComponent::IsEnabled, &LightComponent::SetEnabled)) { return false; }
+	if (!registry.AddField<LightComponent>("castShadow", &LightComponent::CastsShadow, &LightComponent::SetCastShadow, { .displayName = "Cast Shadow" })) { return false; }
 
 	if (registry.Register<DirectionalLightComponent, LightComponent>("DirectionalLightComponent", { .description = "객체의 전방 방향으로 장면 전체를 비추는 평행광이다. World에서 켜진 첫 컴포넌트만 쓴다." }) == nullptr) { return false; }
 
@@ -435,6 +531,30 @@ bool RegisterEngineComponentTypes(TypeRegistry<Component>& registry)
 	if (!registry.AddField<FloatCurveComponent>("looping", &FloatCurveComponent::IsLooping, &FloatCurveComponent::SetLooping)) { return false; }
 	if (!registry.AddField<FloatCurveComponent>("targetComponent", &FloatCurveComponent::GetTargetComponent, &FloatCurveComponent::SetTargetComponent, { .displayName = "Target Component" })) { return false; }
 	if (!registry.AddField<FloatCurveComponent>("targetField", &FloatCurveComponent::GetTargetField, &FloatCurveComponent::SetTargetField, { .displayName = "Target Field" })) { return false; }
+
+	if (registry.Register<SplineComponent, Component>("SplineComponent", { .description = "점 객체 목록을 순서대로 지나는 경로다. 점 객체를 Hierarchy에서 Points 칸으로 끌어 놓는다." }) == nullptr) { return false; }
+	// 경로 순서의 점 목록이다. 칸을 늘린 뒤 Hierarchy의 객체를 끌어 놓아 채운다.
+	if (!registry.AddField<SplineComponent>("points", &SplineComponent::GetPoints, &SplineComponent::SetPoints, { .canResize = true })) { return false; }
+
+	if (registry.Register<SplineAnimateComponent, Component>("SplineAnimateComponent", { .description = "플레이 중 SplineComponent 경로를 따라 객체를 옮긴다. 빛, 파티클 같은 컴포넌트와 같은 객체에 붙인다." }) == nullptr) { return false; }
+	if (!registry.AddField<SplineAnimateComponent>("spline", &SplineAnimateComponent::GetSpline, &SplineAnimateComponent::SetSpline)) { return false; }
+	if (!registry.AddField<SplineAnimateComponent>("animationMethod", &GetSplineAnimateMethod, &SetSplineAnimateMethod, { .enumNames = { "Time", "Speed" } })) { return false; }
+	if (!registry.AddField<SplineAnimateComponent>("duration", &SplineAnimateComponent::GetDuration, &SplineAnimateComponent::SetDuration, { .displayName = "Duration (s)", .dragSpeed = 0.01f, .minValue = 0.01f, .maxValue = FLT_MAX })) { return false; }
+	if (!registry.AddField<SplineAnimateComponent>("maxSpeed", &SplineAnimateComponent::GetMaxSpeed, &SplineAnimateComponent::SetMaxSpeed, { .displayName = "Max Speed (cm/s)", .dragSpeed = 1.0f, .minValue = 0.01f, .maxValue = FLT_MAX })) { return false; }
+	if (!registry.AddField<SplineAnimateComponent>("easing", &GetSplineAnimateEasing, &SetSplineAnimateEasing, { .enumNames = { "None", "EaseIn", "EaseOut", "EaseInOut" } })) { return false; }
+	if (!registry.AddField<SplineAnimateComponent>("loop", &GetSplineAnimateLoop, &SetSplineAnimateLoop, { .enumNames = { "Once", "Loop", "LoopEaseInOnce", "PingPong" } })) { return false; }
+	if (!registry.AddField<SplineAnimateComponent>("startOffset", &SplineAnimateComponent::GetStartOffset, &SplineAnimateComponent::SetStartOffset, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 1.0f })) { return false; }
+	if (!registry.AddField<SplineAnimateComponent>("autoPlay", &SplineAnimateComponent::IsAutoPlay, &SplineAnimateComponent::SetAutoPlay)) { return false; }
+	if (!registry.AddField<SplineAnimateComponent>("alignment", &GetSplineAnimateAlignment, &SetSplineAnimateAlignment, { .enumNames = { "None", "SplineElement", "SplineObject", "World" } })) { return false; }
+	if (!registry.AddField<SplineAnimateComponent>("objectForwardAxis", &GetSplineAnimateForwardAxis, &SetSplineAnimateForwardAxis, { .enumNames = { "XAxis", "YAxis", "ZAxis", "NegativeXAxis", "NegativeYAxis", "NegativeZAxis" } })) { return false; }
+	if (!registry.AddField<SplineAnimateComponent>("objectUpAxis", &GetSplineAnimateUpAxis, &SetSplineAnimateUpAxis, { .enumNames = { "XAxis", "YAxis", "ZAxis", "NegativeXAxis", "NegativeYAxis", "NegativeZAxis" } })) { return false; }
+
+	if (registry.Register<WidgetComponent, Component>("WidgetComponent", { .description = "플레이 중 UI 파일의 위젯을 객체 위치에 맞춰 화면에 띄운다. 이름표나 머리 위 표시에 쓴다. HUD 아래에 그려지고 클릭은 받지 않는다." }) == nullptr) { return false; }
+	if (!registry.AddField<WidgetComponent>("enabled", &WidgetComponent::IsEnabled, &WidgetComponent::SetEnabled)) { return false; }
+	if (!registry.AddField<WidgetComponent>("widgetTree", &WidgetComponent::GetWidgetTree, &WidgetComponent::SetWidgetTree, { .displayName = "Widget" })) { return false; }
+	if (!registry.AddField<WidgetComponent>("offset", &WidgetComponent::GetOffset, &WidgetComponent::SetOffset, { .displayName = "Offset (cm)", .dragSpeed = 1.0f })) { return false; }
+	if (!registry.AddField<WidgetComponent>("drawSize", &WidgetComponent::GetDrawSize, &WidgetComponent::SetDrawSize, { .displayName = "Draw Size (0 = desired)", .dragSpeed = 1.0f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
+	if (!registry.AddField<WidgetComponent>("pivot", &WidgetComponent::GetPivot, &WidgetComponent::SetPivot, { .dragSpeed = 0.01f })) { return false; }
 
 	return true;
 }

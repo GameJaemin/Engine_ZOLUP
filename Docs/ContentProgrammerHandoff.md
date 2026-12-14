@@ -235,7 +235,7 @@ F7에서 트리거 상자(에디터 선)·층 필터·조건/실행 설명을 �
 | 기본 효과음 재생 | `Game/Content/BabyDoll/Config/AudioCues.json` | 듣는 판정 자체와 구분 |
 | 사물 기본 소리 규칙 | `Game/Content/BabyDoll/Config/ObjectSounds.json` | 개별 소리 줄의 설정도 함께 확인 |
 
-씬뷰의 스피커 아이콘은 선택용이다. 빨간 원은 스티치가 듣는 반경, 파란 원은 플레이어 최대 청취 거리다. 2D 소리·거리 미지정·Ignore 등의 설정에 따라 원이 없을 수 있다. SoundIconMarker의 반경 원 표시를 끌 수 있으며 아이콘 자체는 소리를 내지 않는다. Loop 소리 줄은 콘텐츠 부모 아래에 유지한다.
+씬뷰의 스피커 아이콘은 선택용이다. 빨간 원은 스티치가 듣는 반경, 파란 원은 플레이어 최대 청취 거리다. 2D 소리·거리 미지정·Ignore 등의 설정에 따라 원이 없을 수 있다. 원은 소리 줄 오브젝트를 선택했을 때만 보이고, 뷰포트 Show 팝업의 소리 반경으로 원을 끌 수 있다. 아이콘 자체는 소리를 내지 않는다. Loop 소리 줄은 콘텐츠 부모 아래에 유지한다.
 
 L_1F의 라디오는 Hierarchy의 `Reception radio` 아래 `Sound: radio static` / `Sound: radio broadcast`에서 편집한다. `ObjectSoundEventComponent`의 **WAV 교체**가 비어 있으면 효과음 ID의 기본 파일을 쓰고, **음량 배율**은 AudioCues의 음량에 곱한다(0이면 무음). **Loop 재생 조건**으로 재생 시점을 정한다. WAV는 모노 파일을 지정한다. 같은 효과음 ID를 쓰는 여러 소리 줄도 각각 독립적으로 재생한다. Loop는 플레이어에게 들리는 표현용이며 스티치 청각 자극을 만들지 않는다. 음량·WAV·조건은 실행 중에도 읽지만, 편집 맵에 남길 값은 Stop 후 수정하고 저장한다.
 

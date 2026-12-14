@@ -4,26 +4,15 @@
 namespace BabyDoll {
 std::optional<Vector2> ProjectToHud(CameraComponent &camera, Vector3 source,
                                     Vector2 canvas) {
-  if (canvas.x <= 0 || canvas.y <= 0)
-    return {};
   CameraViewInfo view;
-  Matrix4x4 projection;
+  Vector2 p;
   if (!camera.GetCameraViewInfo(view) ||
-      !view.CalculateProjectionMatrix(canvas.x / canvas.y, projection))
+      !view.ProjectWorldToScreen(source, canvas, p))
     return {};
-  const auto m = view.CalculateViewMatrix() * projection;
-  float w = source.x * m.m[0][3] + source.y * m.m[1][3] + source.z * m.m[2][3] +
-            m.m[3][3];
-  if (w <= .01f)
+  // 화면 가장자리에 걸친 표시는 숨긴다(게임 규칙). 가운데가 0, 끝이 1인 거리로 비교한다.
+  if (std::abs(p.x / canvas.x * 2 - 1) > .94f ||
+      std::abs(p.y / canvas.y * 2 - 1) > .9f)
     return {};
-  float x = (source.x * m.m[0][0] + source.y * m.m[1][0] +
-             source.z * m.m[2][0] + m.m[3][0]) /
-            w,
-        y = (source.x * m.m[0][1] + source.y * m.m[1][1] +
-             source.z * m.m[2][1] + m.m[3][1]) /
-            w;
-  if (std::abs(x) > .94f || std::abs(y) > .9f)
-    return {};
-  return Vector2{(x + 1) * canvas.x * .5f, (1 - y) * canvas.y * .5f};
+  return p;
 }
 } // namespace BabyDoll

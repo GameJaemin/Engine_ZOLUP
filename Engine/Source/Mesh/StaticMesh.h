@@ -9,6 +9,7 @@
 #include <vector>
 
 class Material;
+struct AABB;
 
 /** 한 재질로 그리는 인덱스 구간이다. 렌더러의 SubMesh 하나이며, 렌더러 요청의 subMeshId는 섹션 번호다. */
 struct StaticMeshSection
@@ -44,6 +45,9 @@ public:
 
 	/** 재질 슬롯 수다. 코드로 만든 메시처럼 materials가 비어 있어도 슬롯 0은 있으므로 1 이상이다. */
 	std::size_t GetMaterialSlotCount() const;
+
+	/** 모든 정점 위치를 감싸는 로컬 경계 상자(cm)를 계산해 반환한다. 정점이 없으면 크기 0인 원점 상자다. 호출마다 정점 전체를 읽는다. */
+	AABB CalculateLocalBounds() const;
 
 public:
 	std::vector<MeshVertex> vertices;

@@ -1,0 +1,185 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v5.2.40",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Main hall grand entrance export",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "SM_LV01_MainHall_GrandEntrance",
+      "translation": [
+        3.9567747116088867,
+        0.0,
+        -32.900001525878906
+      ],
+      "rotation": [
+        0.0,
+        0.7071067811865476,
+        0.0,
+        0.7071067811865476
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "name": "MI_LV01_MainHall_GrandEntrance_Atlas",
+      "normalTexture": {
+        "index": 0
+      },
+      "occlusionTexture": {
+        "index": 1
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 2
+        },
+        "metallicRoughnessTexture": {
+          "index": 1
+        }
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "SM_LV01_MainHall_GrandEntrance",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2,
+            "TANGENT": 3
+          },
+          "indices": 4,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "T_LV01_ExhibitionElevator_Normal",
+      "uri": "Textures/T_LV01_ExhibitionElevator_Normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_LV01_ExhibitionElevator_ORM",
+      "uri": "Textures/T_LV01_ExhibitionElevator_ORM.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_LV01_ExhibitionElevator_BaseColor",
+      "uri": "Textures/T_LV01_ExhibitionElevator_BaseColor.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 10644,
+      "max": [
+        2.5199999809265137,
+        3.2709999084472656,
+        0.2949271500110626
+      ],
+      "min": [
+        -2.5199999809265137,
+        -0.013000000268220901,
+        -0.2949271500110626
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 10644,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 10644,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5126,
+      "count": 10644,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5123,
+      "count": 21360,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 127728,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 127728,
+      "byteOffset": 127728,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 85152,
+      "byteOffset": 255456,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 170304,
+      "byteOffset": 340608,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 42720,
+      "byteOffset": 510912,
+      "target": 34963
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 553632,
+      "uri": "SM_LV01_MainHall_GrandEntrance.bin"
+    }
+  ]
+}

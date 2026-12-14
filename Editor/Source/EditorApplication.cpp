@@ -18,7 +18,6 @@
 #include "Renderer/RenderScene.h"
 #include "SelectionBounds.h"
 #include "SelectionHighlight.h"
-#include "WidgetPreviewViewport.h"
 #include "World.h"
 #include "WorldContext.h"
 
@@ -31,7 +30,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
-#include <limits>
 #include <memory>
 #include <optional>
 #include <span>
@@ -45,34 +43,13 @@ namespace
 	// 도킹하지 않는 고정 줄이다. 옛 이름 "Play Toolbar"는 저장된 배치의 도킹 칸을 가리키므로 쓰지 않는다.
 	constexpr const char* PlayToolbarWindowName = "##PlayToolbar";
 
-	void LoadEditorFont()
+	// 아이콘 글자를 엔진 기본 글꼴에 합쳐 Hierarchy 라벨 문자열 안에서 바로 쓸 수 있게 한다. 실패해도 글자만 빈 칸으로 보인다.
+	void LoadEditorIconFont()
 	{
-		const std::shared_ptr<const Font> editorFont = AssetManager::Get().LoadFont("Editor/Content/Fonts/NotoSansCJKkr-Regular.otf");
-		if (editorFont == nullptr) { return; }
-
-		const std::span<const std::byte> bytes = editorFont->GetBytes();
-		if (bytes.size() > static_cast<std::size_t>((std::numeric_limits<int>::max)()))
-		{
-			Log::Write(LogLevel::Warning, "Editor", "Editor font exceeds the size supported by ImGui");
-			return;
-		}
-
+		// 엔진 기본 글꼴 등록에 실패했으면 합칠 대상이 없다.
 		ImGuiIO& io = ImGui::GetIO();
-		ImFontConfig config;
-		// AssetManager의 캐시가 ImGui Context가 파괴될 때까지 원본 바이트를 보관한다.
-		config.FontDataOwnedByAtlas = false;
-		config.Flags |= ImFontFlags_NoLoadError;
+		if (io.FontDefault == nullptr) { return; }
 
-		ImFont* font = io.Fonts->AddFontFromMemoryTTF(const_cast<std::byte*>(bytes.data()), static_cast<int>(bytes.size()), 0.0f, &config);
-		if (font == nullptr)
-		{
-			Log::Write(LogLevel::Warning, "Editor", "Failed to register the editor font");
-			return;
-		}
-
-		io.FontDefault = font;
-
-		// 아이콘 글자를 기본 폰트에 합쳐 Hierarchy 라벨 문자열 안에서 바로 쓸 수 있게 한다. 실패해도 글자만 빈 칸으로 보인다.
 		const std::shared_ptr<const Font> iconFont = AssetManager::Get().LoadFont("Editor/Content/Fonts/FontAwesome/Font Awesome 7 Free-Solid-900.otf");
 		if (iconFont == nullptr) { return; }
 
@@ -348,14 +325,23 @@ namespace
 	}
 }
 
+EditorApplication::EditorApplication(EditorExtensionRegistration registerExtensions) : registerExtensions(registerExtensions)
+{
+}
+
 bool EditorApplication::OnInitialize(Engine& inEngine)
 {
 	engine = &inEngine;
 
 	// 에디터 표시를 먼저 등록해야 게임 표시보다 아이콘 우선순위가 앞선다.
-	if (!RegisterEditorComponentVisualizers(componentVisualizers))
+	if (!RegisterEditorComponentVisualizers(extensions.GetVisualizers()))
 	{
 		Log::Write(LogLevel::Error, "Editor", "Component visualizer registration failed");
+		return false;
+	}
+	if (registerExtensions != nullptr && !registerExtensions(extensions))
+	{
+		Log::Write(LogLevel::Error, "Editor", "Editor extension registration failed");
 		return false;
 	}
 
@@ -376,14 +362,9 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 		slot.isOpen = i == 0;
 	}
 
-	// 위젯 디자이너 미리보기용 칸이다. 위젯 층만 쓰므로 갱신하지 않고 BeginPlay도 부르지 않는다.
-	WorldContext& widgetPreviewContext = engine->CreateWorldContext();
-	widgetPreviewContext.SetRunning(false);
-	widgetPreviewContext.SetWorld(std::make_unique<World>(WorldType::Inactive));
-	std::unique_ptr<WidgetPreviewViewport> widgetPreviewViewport = std::make_unique<WidgetPreviewViewport>();
-	widgetPreviewViewport->SetWorldContext(&widgetPreviewContext);
-	widgetDesignerPanel.Initialize(widgetPreviewContext, *widgetPreviewViewport, undoRedo);
-	engine->AddViewport(std::move(widgetPreviewViewport));
+	widgetDesignerPanel.Initialize(*engine, undoRedo);
+	materialEditorPanel.Initialize(*engine);
+	particleEditorPanel.Initialize(*engine);
 
 	// 실패해도 드롭만 못 쓸 뿐이므로 계속한다. 실패 이유는 창이 로그로 남긴다.
 	if (!inEngine.SetFileDropEnabled(true))
@@ -395,7 +376,7 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 	layout.Initialize();
 	// 떠 있는 창은 본문을 끌어도 움직이므로, 떠 있는 Viewport에서 선택 사각형을 끌면 창이 따라 움직인다. 제목 막대로만 옮기게 한다.
 	ImGui::GetIO().ConfigWindowsMoveFromTitleBarOnly = true;
-	LoadEditorFont();
+	LoadEditorIconFont();
 
 	if (!selection.SetWorld(worldSession->GetEditWorld())) { return false; }
 
@@ -438,6 +419,8 @@ void EditorApplication::OnUpdate(const InputState& input, float deltaTime)
 	const bool isPlaying = worldSession->GetPlayState() != EditorPlayState::Editing;
 	// 편집 World는 엔진이 갱신하지 않으므로 파티클 미리보기 시간만 에디터가 흘린다. 일시정지한 Play World는 흘리지 않는다.
 	if (!isPlaying) { worldSession->GetEditWorld()->GetRenderScene().AdvanceParticleTime(deltaTime); }
+	// 파티클 창 미리보기는 Play와 상관없는 별도 장면이라 Play 중에도 흘린다.
+	particleEditorPanel.Update(deltaTime);
 	for (int i = 0; i < MaxViewportCount; ++i)
 	{
 		ViewportSlot& slot = viewportSlots[i];
@@ -458,6 +441,14 @@ void EditorApplication::OnGui()
 	{
 		const bool windowed = engine->GetWindowMode() == WindowMode::Windowed;
 		engine->SetWindowMode(windowed ? WindowMode::WindowedFullscreen : WindowMode::Windowed);
+	}
+
+	// Play 중 게임이 잡은 마우스를 에디터로 되찾는다. 게임 창 포커스를 빼면 프레임 끝에 커서가 풀리고 게임 입력도 끊긴다.
+	// 게임 창을 다시 클릭하면 게임이 다시 잡는다.
+	if (worldSession->GetPlayState() != EditorPlayState::Editing
+		&& ImGui::Shortcut(ImGuiMod_Shift | ImGuiKey_F1, ImGuiInputFlags_RouteGlobal))
+	{
+		ImGui::SetWindowFocus(nullptr);
 	}
 
 	ImGuizmo::BeginFrame();
@@ -633,6 +624,9 @@ void EditorApplication::OnGui()
 	materialEditorPanel.Draw();
 	particleEditorPanel.Draw();
 
+	// 확장 패널은 편집 중에만 그린다. Play 중에는 엔진이 Play World의 GUI를 그린다(World::SubscribeGui).
+	if (worldSession->GetPlayState() == EditorPlayState::Editing) { extensions.DrawEditingPanels(); }
+
 	// Inspector가 남긴 컴포넌트 추가 또는 제거를 패널 순회가 끝난 뒤 적용한다.
 	const bool componentChangeApplied = inspectorPanel.ApplyPendingComponentChange(*world);
 	if (componentChangeApplied) { worldSession->NotifyWorldModified(*world); }
@@ -666,6 +660,8 @@ void EditorApplication::OnShutdown() noexcept
 
 	contentBrowserPanel.ShutdownThumbnails();
 	widgetDesignerPanel.Shutdown();
+	materialEditorPanel.Shutdown();
+	particleEditorPanel.Shutdown();
 
 	selection.SetWorld(nullptr);
 	worldSession.reset();
@@ -1140,11 +1136,6 @@ bool EditorApplication::SaveCurrentLevel()
 	}
 	Log::Write(LogLevel::Info, "Editor", "Saved map: " + pathString);
 	return true;
-}
-
-EditorPlayState EditorApplication::GetPlayState() const
-{
-	return worldSession ? worldSession->GetPlayState() : EditorPlayState::Editing;
 }
 
 void EditorApplication::ProcessPlayRequest()

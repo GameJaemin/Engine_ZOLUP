@@ -53,4 +53,14 @@ public:
 
 private:
 	bool isEnabled = true;
+
+	// 그림자
+public:
+	bool CastsShadow() const { return castShadow; }
+
+	/** 이 조명이 그림자를 만들지 정한다. 기본값은 true다. */
+	void SetCastShadow(bool newCastShadow) { castShadow = newCastShadow; }
+
+private:
+	bool castShadow = true;
 };

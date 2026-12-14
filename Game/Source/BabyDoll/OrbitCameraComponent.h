@@ -32,6 +32,9 @@ public:
 	const Vector3& GetPosition() const { return position; }
 	float GetFov() const { return fov; }
 	void SetFixedBlendSeconds(float seconds);
+	/** The next return from a fixed shot to the orbit view (only that one) takes
+	    this long and turns evenly with the move, e.g. leaving a crawl's exit shot. */
+	void SetReleaseBlendSeconds(float seconds);
 	float GetArmLength() const { return armLength; }
 	/** Mouse left alone while walking: after the delay, turn back behind the
 	    character and level the view (config.cameraRecenterDelay 0 = off). */
@@ -52,6 +55,7 @@ private:
 	float runBlend = 0.0f;
 	float fixedBlend = 0.0f;
 	float fixedBlendSeconds = .5f;
+	float releaseBlendSeconds = 0.0f; // > 0: a slow, even return is under way
 	float fixedArmLength = 0.0f;
 	Vector3 fixedPosition;
 	Vector3 fixedTarget; // what the fixed shot looks at

@@ -1,5 +1,4 @@
 #include "ContentAuthoring.h"
-#include "SoundAuthoringSources.h"
 #include "AssetManager.h"
 #include "Component/AnimationComponent.h"
 #include "Component/PrefabInstanceComponent.h"
@@ -16,11 +15,6 @@
 #include <map>
 #include <unordered_map>
 #include <limits>
-
-auto SoundEmitterContentComponent::OnRegister() -> void {
-  PrototypePlacementComponent::OnRegister();
-  SoundAuthoring::AddSource(this);
-}
 
 auto ContentAuthoring::Rules() -> const std::vector<Rule> & {
   // Map-wide numbers first, then every designer-facing Prototype.json value
@@ -57,9 +51,15 @@ auto ContentAuthoring::Rules() -> const std::vector<Rule> & {
       {"smashLoopRest", "라디오 / 계속 내려치기 사이에 쉬는 초", 0.8f, 0.f, 10},
       {"cardDoorWaitSeconds", "적 / 카드키 문 앞 대기 후 순찰 복귀 초", 3.0f, .001f, 600},
       {"cardDoorWaitRadius", "적 / 카드키 문 앞 대기 판정 거리 cm", 250.0f, .001f, 10000},
-      {"beltDownSpeed", "벨트 / 하행 속도", 260.0f, .001f, 10000},
+      {"beltDownSpeed", "벨트 / 하행 벨트가 미는 속도 cm/s", 260.0f, .001f, 10000},
+      {"beltUpstreamAllowance", "벨트 / 하행 중 거슬러 걸어 상쇄하는 최대 속도 (미는 속도 이하면 오르지 못함)", 260.0f, 0, 10000},
+      {"beltWidth", "벨트 / 하행 벨트 폭 cm (옆으로 움직이는 범위)", 240.0f, 1, 2000},
+      {"beltStepOffSeconds", "벨트 / 옆으로 내려서는 데 걸리는 초", 0.7f, .1f, 5},
+      {"beltShredderMargin", "벨트 / 벨트 끝(파쇄기) 몇 cm 앞에서 사망", 40.0f, 0, 2000},
       {"beltUpSpeed", "벨트 / 상행 속도", 190.0f, .001f, 10000},
       {"monsterBeltSpeed", "벨트 / 적 이동 속도", 300.0f, .001f, 10000},
+      {"monsterBeltGap", "벨트 / 상행 중 적이 플레이어 뒤에 두는 최소 거리 cm", 600.0f, 0, 10000},
+      {"beltLandGraceSeconds", "벨트 / 플레이어가 내린 뒤 적이 벨트에서 내리기까지 초", 5.0f, 0, 600},
       {"beltAlarmInterval", "벨트 / 경보 간격 초", 1.15f, .001f, 10000},
       {"shutterBreakSeconds", "셔터 / 일반 경보 파괴 초", 3.2f, .001f, 10000},
       {"normalDoorBreakCount", "문 / 일반 문 파괴 두드림 횟수 (NormalDoorBreakCount)", 2.0f, 1, 1000},
@@ -284,8 +284,6 @@ SoundEmitterContentComponent::SoundEmitterContentComponent() {
     item.role = "sound";
     item.looping = true;
   }
-
-SoundEmitterContentComponent::~SoundEmitterContentComponent() { SoundAuthoring::RemoveSource(this); }
 
 auto TriggerActionComponent::TargetReference() const -> const PrototypePlacementComponent * {
     if (!GetGameObject() || !targetObject.IsValid())

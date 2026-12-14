@@ -2,10 +2,10 @@
 #include "GameplaySpace.h"
 
 void HearingComponent::Emit(const Vector3& position, float radius, SoundKind kind, bool player, int floor,
-	bool crossFloor, bool ignoreRadius, int priority, std::optional<StitchState> reaction)
+	bool crossFloor, bool ignoreRadius, int priority, std::optional<StitchState> reaction, bool throughWalls)
 {
 	if (radius <= 0.0f && !ignoreRadius) { return; }
-	stimuli.push_back({ position, radius, kind, floor, player, ++sequence, crossFloor, ignoreRadius, priority, reaction });
+	stimuli.push_back({ position, radius, kind, floor, player, ++sequence, crossFloor, ignoreRadius, priority, reaction, throughWalls });
 }
 
 std::optional<SoundStimulus> HearingComponent::Hear(const Vector3& listener, int floor) const
@@ -14,7 +14,7 @@ std::optional<SoundStimulus> HearingComponent::Hear(const Vector3& listener, int
 	for (const SoundStimulus& stimulus : stimuli)
 	{
 		if ((!stimulus.crossFloor && stimulus.floor != floor) || (!stimulus.ignoreRadius && PrototypeMath::Distance(listener, stimulus.position) > stimulus.radius)) { continue; }
-		if (soundSpace && stimulus.kind != SoundKind::Lure && stimulus.kind != SoundKind::Forced)
+		if (soundSpace && stimulus.kind != SoundKind::Lure && stimulus.kind != SoundKind::Forced && !stimulus.throughWalls)
 		{
 			bool blocked = false;
 			const Vector3 from = stimulus.position + Vector3{0, 100, 0};

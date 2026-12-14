@@ -1,0 +1,295 @@
+{
+  "root": {
+    "type": "CanvasPanel",
+    "name": "GalleryRearCam",
+    "fields": {},
+    "children": [
+      {
+        "type": "CanvasPanel",
+        "name": "RearCam",
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [
+              1,
+              0
+            ],
+            "anchorMaximum": [
+              1,
+              0
+            ],
+            "alignment": [
+              0,
+              0
+            ],
+            "offsets": [
+              -640,
+              64,
+              576,
+              340
+            ],
+            "sizeToContent": false
+          }
+        },
+        "fields": {},
+        "children": [
+          {
+            "type": "ImageWidget",
+            "name": "SimulatedVideo",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  16,
+                  44,
+                  544,
+                  262
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/RearCam_StaticPreview.png",
+                "format": "RGBA8SRGB"
+              },
+              "imageSize": [
+                544,
+                262
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "MonitorFrame",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  0,
+                  0,
+                  576,
+                  340
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/RearCam_Frame_576x340.png",
+                "format": "RGBA8SRGB"
+              },
+              "imageSize": [
+                576,
+                340
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "Scanlines",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  16,
+                  44,
+                  544,
+                  262
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/RearCam_Scanlines_544x262.png",
+                "format": "RGBA8SRGB"
+              },
+              "imageSize": [
+                544,
+                262
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "CameraTitle",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  19,
+                  9,
+                  250,
+                  28
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "후방 카메라",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 19,
+              "color": [
+                0.533276,
+                0.651406,
+                0.496933
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "SignalLabel",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  519,
+                  9,
+                  49,
+                  26
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "수신",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 16,
+              "color": [
+                0.533276,
+                0.651406,
+                0.496933
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "CameraDirection",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  18,
+                  317,
+                  230,
+                  22
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "수장고 방향",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 14,
+              "color": [
+                0.473531,
+                0.48515,
+                0.417885
+              ],
+              "alpha": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

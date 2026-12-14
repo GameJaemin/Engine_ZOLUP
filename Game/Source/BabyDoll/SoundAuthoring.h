@@ -1,35 +1,22 @@
 #pragma once
-// Editor display for placed sounds: a speaker icon in the scene view and range
-// circles around the sound object.
-//  - Icon: SoundIconMarkerComponent is an AudioComponent with no clip, so the
-//    stock editor draws its speaker icon (click it to select the sound). It
-//    never plays anything.
+// Range numbers of placed sounds for the editor display. The "소리 반경"
+// component visualizer (InteractionVolumeVisualizer.cpp) puts a speaker icon on
+// every ObjectSoundEventComponent and SoundEmitterContentComponent object and,
+// while that object is selected, draws these ranges as circles:
 //  - Red circle: how far Stitch hears it (ObjectSoundEventComponent radius,
 //    unless the row is "Ignore" or "ignore radius").
 //  - Blue circle: how far the player hears it (the cue's maxDistanceCm in
 //    Config/AudioCues.json, or an Ambient Sound's maxDistance). 2D cues and
 //    cues without a max distance have no blue circle.
-// The circles are editor lines drawn by the icon's component visualizer
-// (InteractionVolumeVisualizer.cpp), so the World never holds them and the map
-// file holds only the icon. Nothing here changes how a sound plays.
-#include "Component/AudioComponent.h"
-#include "Reflection/TypeRegistry.h"
-#include "GameObject.h"
+// Nothing here is saved or changes how a sound plays.
 #include "ObjectSoundAuthoring.h"
 #include "Paths.h"
 #include "PrototypeMapComponent.h"
-#include "SoundAuthoringSources.h"
-#include "World.h"
 #include <filesystem>
 #include <fstream>
 #include <rapidjson/document.h>
 #include <string>
 #include <unordered_map>
-
-class SoundIconMarkerComponent final : public AudioComponent {
-public:
-  bool showRings = true;
-};
 
 namespace SoundAuthoring {
 struct Ranges {
@@ -77,43 +64,5 @@ inline Ranges RangesOf(const Component &source) {
     r.audible = emitter->item.maxDistance;
   }
   return r;
-}
-
-// First registered sound source on the object (the one whose ranges are drawn),
-// or nullptr.
-inline const Component *FirstSourceOn(const GameObject &object) {
-  for (const Component *source : sources)
-    if (source->GetGameObject() == &object)
-      return source;
-  return nullptr;
-}
-
-// Adds the speaker icon (saved with the map, like the patrol pins) to every
-// sound source in an edit World that has none. Call after the editor UI so undo
-// and saves have already run. Returns how many icons it added.
-inline int AddMissingIcons() {
-  int added = 0;
-  const auto now = sources; // adding components may register more
-  for (auto *source : now) {
-    auto *object = source->GetGameObject();
-    if (!object || object->IsPendingDestroy() || !object->GetWorld().IsEditorWorld())
-      continue;
-    if (object->GetComponent<SoundIconMarkerComponent>())
-      continue;
-    if (object->AddComponent(std::make_unique<SoundIconMarkerComponent>()))
-      ++added;
-  }
-  return added;
-}
-
-inline bool Register(TypeRegistry<Component> &r) {
-  if (!r.Register<SoundIconMarkerComponent, AudioComponent>(
-          "SoundIconMarkerComponent",
-          {.isInternal = true, .description = "소리 아이콘 (에디터 전용 · 재생하지 않음)"}))
-    return false;
-  return r.AddField<SoundIconMarkerComponent>(
-      "showRings", [](const SoundIconMarkerComponent &s) { return s.showRings; },
-      [](SoundIconMarkerComponent &s, bool v) { s.showRings = v; },
-      {.displayName = "반경 원 표시 (빨강: 스티치가 듣는 반경 / 파랑: 플레이어에게 들리는 거리)"});
 }
 } // namespace SoundAuthoring

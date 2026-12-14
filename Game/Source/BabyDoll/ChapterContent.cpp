@@ -15,24 +15,7 @@
 #include "VoxelDollComponent.h"
 #include "PoseAnimatorComponent.h"
 #include "Core/Log.h"
-
-void BabyDollApplication::TeleportForTest(const Vector3& position)
-{
-	audio.Reset();
-	traversal->Reset(config.hangDuration); player->Reset(position); previousPlayerPosition=position; previousPlayerYaw=0.0f;
-	if (doll) { doll->Reset(position); }
-	playerActionRemaining = 0; doorCooldownRemaining = 0; doorCooldownIndex = -1;
-	orbit->Reset(position+Vector3{0.0f,config.cameraAimHeight,0.0f},0.0f,config);
-	inspect=paused=false; SetCaptured(true);
-	// Interaction reach is engine triggers switched on near the player; their
-	// overlap events arrive with physics steps, as after any teleport in play.
-	for (int step = 0; step < 2 && interactionOverlaps; ++step)
-	{
-		if (scenarioOverlaps) { scenarioOverlaps->MovePlayer(position); }
-		interactionOverlaps->Synchronize(position);
-		(void)world->GetPhysicsScene().Update(1.0f / 60.0f);
-	}
-}
+#include <algorithm>
 
 BabyDollApplication::InteractionTarget BabyDollApplication::SelectInteractionPreview() const
 {
@@ -108,10 +91,21 @@ std::string BabyDollApplication::InteractionActionLabel(const InteractionTarget&
 			return "카드키 사용";
 		}
 		if (role == "card1" || role == "card2") { return "들기"; }
+		if (role == "doorReader")
+		{
+			// 이 리더기로만 열리는 문(openedBy)이 열려 있으면 더 할 일이 없다.
+			const auto door = std::find_if(contentScene->gameplay.begin(), contentScene->gameplay.end(),
+				[&](const ContentGameplayBinding& o) { return o.door && !o.destroyed && o.item.openedBy == item.designID; });
+			if (door == contentScene->gameplay.end() || door->door->state.targetOpen || door->door->state.broken) { return hide(); }
+			if (ScenarioCondition(item.activationCondition)) { return "카드키 사용"; }
+			return deny(flag("card1") ? "전원이 필요하다" : LockedCardLabel());
+		}
 		if (role == "slot")
 		{
-			if (flag("power")) { return hide(); }
-			if (!inventory->Contains(102)) { return deny("연결 부품 필요"); }
+			// completionFlag 가 있는 연결부는 배치된 장치다(B1F 상층 배터리 연결부). keyID 부품을 받는다.
+			const bool placed = !item.completionFlag.empty();
+			if (flag(placed ? item.completionFlag.c_str() : "power")) { return hide(); }
+			if (!inventory->Contains(placed ? item.keyID : 102)) { return deny(placed ? "배터리 커넥터 필요" : "연결 부품 필요"); }
 			return "연결하기";
 		}
 		if (role == "pamphlet" || role == "map") { return "지도 보기"; }

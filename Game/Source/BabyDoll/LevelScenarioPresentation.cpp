@@ -4,15 +4,17 @@ auto ScenarioPresentation::FirstFloorGoal(const LevelScenario &s, bool inPassage
                            bool doorOpen, bool creatureInside) -> Goal {
   if (s.chapter != 1)
     return {!s.Flag("power")            ? "connector.slot"
-            : !s.Flag("confined")       ? "shutter.panel"
             : !s.Flag("elevator.power") ? "generator"
+            : !s.Flag("card2")          ? "L2:cardkey"
             : !s.Flag("belt.up")        ? "belt.panel"
                                         : "cargo.reader",
             11, 5};
   if (!s.fired.contains("TRG01_02"))
     return {"L1:ul10we2moal6m", 0, 0};
+  // L_1F: the hall map stand starts TRG01_04 (the pamphlet is decoration).
+  // Older combined maps without it still use the pamphlet.
   if (!s.fired.contains("TRG01_04"))
-    return {"pamphlet", 1, 4};
+    return {s.Find("L1:map_stand") ? "L1:map_stand" : "pamphlet", 1, 4};
   if (!s.Flag("toilet.visited"))
     return {"toilet.m", 2, 0};
   if (s.stage <= 7) {

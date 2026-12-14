@@ -61,26 +61,6 @@
 					}
 				}]
 		}, {
-			"id": "d9f4176e-6993-54e5-9ea4-643ffcb5d312",
-			"name": "Lighting | cabinet side key",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [142.0, 163.0, 530.0],
-						"rotationQuaternion": [0.34770137, 0.44262108, -0.19139692, 0.80408806],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [0.88, 0.66, 0.45],
-						"intensity": 4.37,
-						"enabled": false,
-						"rangeCm": 245.0,
-						"outerConeAngleDegrees": 30.0
-					}
-				}]
-		}, {
 			"id": "f3fe70a3-04e3-505b-8274-0a6a073355f1",
 			"name": "Camera | Storage player eye",
 			"components": [{
@@ -908,14 +888,6 @@
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
-					"target": "769e4f54-776c-00ae-fe38-1ec25a2f892e",
-					"targetName": "Painted castle backdrop.001",
-					"component": "StaticMeshComponent",
-					"field": "mesh",
-					"value": {
-						"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_014"
-					}
-				}, {
 					"target": "ceb8847d-6041-f66c-75ed-83d987ccac7d",
 					"targetName": "Photo Zone | uniform stone tiles.001",
 					"component": "TransformComponent",
@@ -947,13 +919,47 @@
 					"target": "42636f03-99c1-b3b4-811e-9f4ce1568d56",
 					"targetName": "Backdrop | tied side drape.003"
 				}, {
+					"target": "1a7416f5-3789-eea4-d0b2-a4a9032e55c8",
+					"targetName": "Low timber stage.001"
+				}, {
+					"target": "769e4f54-776c-00ae-fe38-1ec25a2f892e",
+					"targetName": "Painted castle backdrop.001"
+				}, {
+					"target": "80edd4fd-0c65-4e71-e59e-79e2e3c65970",
+					"targetName": "Party cake (dried).001"
+				}, {
+					"target": "643b5505-1d1c-6c24-4f9b-24e0cb2d9f6e",
+					"targetName": "Party gift box.001"
+				}, {
+					"target": "9dd3da81-5e1b-ad91-9872-254f0544ce40",
+					"targetName": "Party table stem.001"
+				}, {
+					"target": "4f5a51e9-468d-ec28-f8e8-364e19f96ad6",
+					"targetName": "Party table top.001"
+				}, {
+					"target": "088595ab-2305-efcd-f8e3-f8b61a1bbb8c",
+					"targetName": "Photo Zone | Giant teddy bear.001"
+				}, {
+					"target": "052f5d8a-cd38-3b80-bb00-efdf66b9b85e",
+					"targetName": "Photo Zone | shared brass stanchion 01.001"
+				}, {
+					"target": "6cf7481e-a9fa-98fc-c4dd-5a9e521dcdaf",
+					"targetName": "Photo Zone | shared brass stanchion 02.001"
+				}, {
+					"target": "3263087d-f985-15f1-28bc-8aad3ff97347",
+					"targetName": "Photo Zone | shared brass stanchion 03.001"
+				}, {
+					"target": "b69076eb-e081-15d3-876b-e209a6ece4c3",
+					"targetName": "Prop | vintage parcel.001"
+				}, {
 					"target": "230147d8-b511-713b-e0f4-4873622c3e48",
 					"targetName": "SM_PhotoZone_Sign.001"
-				}],
-			"addedObjects": [{
-					"target": "769e4f54-776c-00ae-fe38-1ec25a2f892e",
-					"targetName": "Painted castle backdrop.001",
-					"children": ["719ba37c-1880-5b7f-9566-1ab50a121914"]
+				}, {
+					"target": "56595c4e-c71b-6cd2-f16d-26d9a057eaf0",
+					"targetName": "Velvet exhibit cord.002"
+				}, {
+					"target": "e2d97140-4d3b-98e0-4adc-c9ede84454a0",
+					"targetName": "Velvet exhibit cord.003"
 				}]
 		}, {
 			"id": "9a132861-0c05-5b90-b579-05c74752bd7a",
@@ -1187,6 +1193,9 @@
 					"target": "7a45f8c7-ced5-e0cb-7ebf-53921c9894d1",
 					"targetName": "Elevator brass mullion 7.001"
 				}, {
+					"target": "82a47b8f-2194-add3-4aaa-3981b0c65964",
+					"targetName": "Elevator cab floor (parked high).001"
+				}, {
 					"target": "3cd62139-045c-0567-48f2-99e8240abb5a",
 					"targetName": "Elevator cab floor ring (parked high).001"
 				}, {
@@ -1201,6 +1210,9 @@
 				}, {
 					"target": "daa18bf6-f02b-645d-09a0-e983a89c112d",
 					"targetName": "Elevator call panel.001"
+				}, {
+					"target": "71f0d0ec-9e98-c578-8696-adddc02e0766",
+					"targetName": "Elevator floor plinth.001"
 				}, {
 					"target": "fea1e3bb-0cb3-9890-2cde-d1a847a35c3e",
 					"targetName": "Elevator front railing W (Fab).001"
@@ -2054,14 +2066,6 @@
 					"targetName": "Desk_Countertop.001",
 					"children": ["b031cce5-b4a5-56f7-a95d-aa68dec63413", "bce2853c-c551-5860-9833-c0b9cdcb097b", "20e4660f-13ff-5019-848f-6409631c8f81", "02c70b01-1186-5e6b-af54-d19eaf71689c"]
 				}, {
-					"target": "82a47b8f-2194-add3-4aaa-3981b0c65964",
-					"targetName": "Elevator cab floor (parked high).001",
-					"children": ["6337d8ef-b0f6-5e22-b50e-36f429ee4c11"]
-				}, {
-					"target": "71f0d0ec-9e98-c578-8696-adddc02e0766",
-					"targetName": "Elevator floor plinth.001",
-					"children": ["19a60c88-01ab-5989-b550-a76d030b49e6"]
-				}, {
 					"target": "5736ccc8-7e1a-91f0-2944-82080fff5454",
 					"targetName": "Hall | east partition.004",
 					"children": ["43b5da21-9e69-5b68-9a66-a8823ad90d90", "d3351cfe-503b-5c41-a67f-a066ce981a28", "4a0c0431-c0c1-529c-b3f8-2c0ba2486a6c", "6b7be637-fab0-5ba4-bb80-86b9a7af35c4"]
@@ -2074,6 +2078,24 @@
 					"targetName": "Hall | west staff corridor wall.002",
 					"children": ["b6cb8785-2619-5e51-a7c7-2cc448d04f48", "9091de4f-10c3-5fce-9374-14db50c356e6", "3d461d10-fc9a-551c-8927-2fb84208fae4", "6ff1ca20-b974-5f97-89b2-4a5c10425c00", "9abaadb5-f84c-5e74-87ad-c37896f114a1"]
 				}]
+		}, {
+			"id": "eeb0afb9-e944-546f-8cf8-3f83803cb12f",
+			"name": "LV01 | Exhibition elevator",
+			"prefab": "Game/Content/BabyDoll/LV01_MainHall_EntranceLift/SM_LV01_ExhibitionElevator.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}, {
+			"id": "0dcced40-4400-5879-a684-07397b3da5f9",
+			"name": "LV01 | Main hall grand entrance",
+			"prefab": "Game/Content/BabyDoll/LV01_MainHall_EntranceLift/SM_LV01_MainHall_GrandEntrance_CeilingFit.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
 		}, {
 			"id": "bf70c7a9-d06a-5e59-a6ab-72b02ddb240c",
 			"name": "LV01 Final | 04_West_Restroom",
@@ -2903,9 +2925,11 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_087"
+							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Narrow"
 						},
-						"materials": []
+						"materials": [null, null, null, {
+								"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"
+							}]
 					}
 				}, {
 					"target": "c53fa01d-dc5f-4234-fc59-6fa24cea72cd",
@@ -2913,9 +2937,11 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_088"
+							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Wide"
 						},
-						"materials": []
+						"materials": [null, null, null, {
+								"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"
+							}]
 					}
 				}, {
 					"target": "a122fa6d-dc86-daf8-08b7-c40160e11ed3",
@@ -2933,9 +2959,11 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_090"
+							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Narrow"
 						},
-						"materials": []
+						"materials": [null, null, null, {
+								"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"
+							}]
 					}
 				}, {
 					"target": "6fa40116-d1dc-053c-485c-c059159cb803",
@@ -2943,9 +2971,11 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_091"
+							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Wide"
 						},
-						"materials": []
+						"materials": [null, null, null, {
+								"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"
+							}]
 					}
 				}, {
 					"target": "b682d5b3-a950-4ed8-bb16-93d3f388d487",
@@ -2953,9 +2983,11 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_092"
+							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Wide"
 						},
-						"materials": []
+						"materials": [null, null, null, {
+								"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"
+							}]
 					}
 				}, {
 					"target": "82676195-c209-ec92-88a8-c10bb5f45041",
@@ -2963,9 +2995,11 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_093"
+							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Wide"
 						},
-						"materials": []
+						"materials": [null, null, null, {
+								"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"
+							}]
 					}
 				}, {
 					"target": "4937730e-d133-7192-9b16-6a42d383c912",
@@ -2973,9 +3007,11 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_094"
+							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Wide"
 						},
-						"materials": []
+						"materials": [null, null, null, {
+								"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"
+							}]
 					}
 				}, {
 					"target": "f0563536-8294-b169-aa73-1172f080e97d",
@@ -2983,9 +3019,11 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_095"
+							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Wide"
 						},
-						"materials": []
+						"materials": [null, null, null, {
+								"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"
+							}]
 					}
 				}, {
 					"target": "ae8da663-bbd7-6d7f-ffc8-547ffb0bde94",
@@ -3232,37 +3270,17 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [27.6775, 201.0, 1909.0],
-						"rotationQuaternion": [0.15119974, -0.76520044, 0.19452107, 0.5947844],
+						"rotationQuaternion": [0.07322799, -0.9201548, 0.20842923, 0.32328013],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
 						"color": [1.0, 0.69, 0.42],
-						"intensity": 0.823,
+						"intensity": 0.58,
 						"enabled": true,
-						"rangeCm": 365.0,
-						"outerConeAngleDegrees": 83.0
-					}
-				}]
-		}, {
-			"id": "a964ef9d-e0e1-574d-a889-217ebcad2a29",
-			"name": "LV01 Final | Booth | silk edge",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-65.3225, 222.0, 1642.0001],
-						"rotationQuaternion": [0.19448511, -0.41142914, 0.090327024, 0.88585705],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [0.76, 0.48, 0.39],
-						"intensity": 0.447,
-						"enabled": true,
-						"rangeCm": 365.0,
-						"outerConeAngleDegrees": 83.0
+						"rangeCm": 345.0,
+						"outerConeAngleDegrees": 90.0
 					}
 				}]
 		}, {
@@ -3711,18 +3729,18 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-572.3226, 397.0, 2898.0002],
-						"rotationQuaternion": [0.70710677, 0.0, 0.0, 0.70710677],
+						"position": [-478.0, 401.0, 2636.0],
+						"rotationQuaternion": [0.7525485, 0.02781494, 0.0, 0.6579491],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [0.44, 0.65, 0.76],
-						"intensity": 1.093,
+						"color": [0.48, 0.72, 0.7],
+						"intensity": 2.35,
 						"enabled": true,
-						"rangeCm": 555.0,
-						"outerConeAngleDegrees": 83.0
+						"rangeCm": 725.0,
+						"outerConeAngleDegrees": 52.0
 					}
 				}]
 		}, {
@@ -3731,17 +3749,17 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-692.1003, 67.167, 2679.7578],
+						"position": [-687.0, 77.0, 2673.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.67, 0.36],
-						"intensity": 0.579,
-						"enabled": false,
-						"rangeCm": 285.0
+						"color": [1.0, 0.71, 0.43],
+						"intensity": 1.28,
+						"enabled": true,
+						"rangeCm": 230.0
 					}
 				}]
 		}, {
@@ -3750,17 +3768,17 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-323.4346, 61.752373, 2892.41],
+						"position": [-318.0, 77.0, 2886.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.67, 0.36],
-						"intensity": 0.579,
-						"enabled": false,
-						"rangeCm": 285.0
+						"color": [1.0, 0.68, 0.4],
+						"intensity": 1.16,
+						"enabled": true,
+						"rangeCm": 215.0
 					}
 				}]
 		}, {
@@ -3858,7 +3876,7 @@
 					"fields": {
 						"color": [0.79, 0.79, 0.68],
 						"intensity": 0.056,
-						"enabled": true,
+						"enabled": false,
 						"rangeCm": 365.0,
 						"outerConeAngleDegrees": 42.0
 					}
@@ -3898,7 +3916,7 @@
 					"fields": {
 						"color": [0.42, 0.59, 0.69],
 						"intensity": 0.088,
-						"enabled": true,
+						"enabled": false,
 						"rangeCm": 365.0,
 						"outerConeAngleDegrees": 83.0
 					}
@@ -3958,7 +3976,7 @@
 					"fields": {
 						"color": [0.44, 0.64, 0.73],
 						"intensity": 1.442,
-						"enabled": true,
+						"enabled": false,
 						"rangeCm": 555.0,
 						"outerConeAngleDegrees": 53.0
 					}
@@ -4015,10 +4033,10 @@
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.63, 0.37],
-						"intensity": 0.171,
-						"enabled": false,
-						"rangeCm": 285.0
+						"color": [1.0, 0.69, 0.45],
+						"intensity": 0.52,
+						"enabled": true,
+						"rangeCm": 180.0
 					}
 				}]
 		}, {
@@ -4111,7 +4129,7 @@
 					"type": "PointLightComponent",
 					"fields": {
 						"color": [1.0, 0.6, 0.29],
-						"intensity": 0.35,
+						"intensity": 1.05,
 						"enabled": true,
 						"rangeCm": 375.0
 					}
@@ -4353,29 +4371,59 @@
 						"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_016"
 					}
 				}, {
-					"target": "66e231cb-24d4-afde-1d00-d8b9579697c9",
-					"targetName": "Guest rug perimeter.001",
+					"target": "f31a5182-55ac-33b5-d057-5e0d9dcab74e",
+					"targetName": "Museum display cabinet / K10_Tall_Glass_Cabinet_Glass.001",
 					"component": "TransformComponent",
 					"field": "position",
-					"value": [1836.0497, -0.40000153, -5076.556]
+					"value": [2323.0425, 42.76, -5057.0]
 				}, {
-					"target": "66e231cb-24d4-afde-1d00-d8b9579697c9",
-					"targetName": "Guest rug perimeter.001",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [1.8700001, 1.87, 1.8700001]
-				}, {
-					"target": "4b5c09b4-2e2a-0f37-be76-55740c52c288",
-					"targetName": "Guest velvet booth.001",
+					"target": "4bc04fb8-fa53-f5c2-0ee7-b8677586a49a",
+					"targetName": "Museum display cabinet / K10_Tall_Glass_Cabinet_Shelves.001",
 					"component": "TransformComponent",
 					"field": "position",
-					"value": [1729.3224, 0.0, -4898.7397]
+					"value": [2324.3025, 70.2, -5057.0]
 				}, {
-					"target": "4b5c09b4-2e2a-0f37-be76-55740c52c288",
-					"targetName": "Guest velvet booth.001",
+					"target": "3be4674b-2277-7421-7f56-794da85a5d9c",
+					"targetName": "Museum display cabinet / K10_Tall_Glass_Cabinet_Wood_Frame.001",
 					"component": "TransformComponent",
-					"field": "scale",
-					"value": [1.73, 1.73, 1.73]
+					"field": "position",
+					"value": [2323.6604, 0.2, -5057.0]
+				}, {
+					"target": "3a3c359a-294c-0de5-866d-4ea3a776f505",
+					"targetName": "Museum exhibition doll / K15_Sage_Sailor_Doll_Outfit.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [2314.6858, 75.56, -5056.9995]
+				}, {
+					"target": "df549809-0b0f-a892-2278-02090fb61bb3",
+					"targetName": "Museum exhibition doll / K15_Sage_Sailor_Doll_Shared_Porcelain_Body.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [2314.9458, 71.0, -5056.9995]
+				}, {
+					"target": "145a0a3d-507e-4191-16dc-938aab0fa569",
+					"targetName": "Pendant 5.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [699.3224, 259.5084, -5723.0005]
+				}, {
+					"target": "d6f865b4-fe5f-9cf5-bf08-f4e613e329f8",
+					"targetName": "Pendant 6.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [2161.3225, 259.5084, -5338.0]
+				}, {
+					"target": "fbe7d212-3149-4db9-693b-bf83627e8a82",
+					"targetName": "Pendant warm diffuser.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [699.3224, 267.0, -5723.0005]
+				}, {
+					"target": "4d04470a-4c23-88a2-bae1-8fcae514998e",
+					"targetName": "Pendant warm diffuser.002",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [2161.3225, 267.0, -5338.0]
 				}, {
 					"target": "0ea7122f-0ac6-1798-7bc6-fe01ed93d779",
 					"targetName": "Tall north gifts.001",
@@ -4534,11 +4582,47 @@
 					"target": "3e98a94a-80fa-9be2-28db-322d62563f2e",
 					"targetName": "Guest east return | walnut rail.001"
 				}, {
+					"target": "4a4075ed-31a0-9b96-a24b-84ab19ad39c9",
+					"targetName": "Guest empty package base.001"
+				}, {
+					"target": "20c554a3-5424-0782-cf68-f914df9c3eaf",
+					"targetName": "Guest instruction sheet.001"
+				}, {
 					"target": "4bda8e12-0209-c269-4e8a-ce1672637fdc",
 					"targetName": "Guest Lounge | ceiling.001"
 				}, {
+					"target": "b7c42836-38fb-6c9e-9411-f8c4e0c21e37",
+					"targetName": "Guest mug.001"
+				}, {
+					"target": "5e2e5ce8-bbe7-209e-f15b-df8adc6a1a60",
+					"targetName": "Guest package backing.001"
+				}, {
+					"target": "da235829-e6f1-8442-503c-998e47a71a49",
+					"targetName": "Guest package canopy.001"
+				}, {
+					"target": "eda06c91-733e-c7d5-de16-e80d2eabce47",
+					"targetName": "Guest package side.002"
+				}, {
+					"target": "2a9a7fb9-a534-73ad-fe4c-ffaa9429792c",
+					"targetName": "Guest package side.003"
+				}, {
+					"target": "d1cf8399-90fc-789b-a81a-9e67e74b6dd9",
+					"targetName": "Guest poster frame.001"
+				}, {
+					"target": "66e231cb-24d4-afde-1d00-d8b9579697c9",
+					"targetName": "Guest rug perimeter.001"
+				}, {
 					"target": "a4e42802-21a5-62d6-f690-2ccd69f3e836",
 					"targetName": "Guest rug.001"
+				}, {
+					"target": "23e9285e-aff9-e121-d006-8319577c46a8",
+					"targetName": "Guest saucer.001"
+				}, {
+					"target": "18290693-1a9a-5c32-5c2f-bf5baf743791",
+					"targetName": "Guest side table.001"
+				}, {
+					"target": "4b5c09b4-2e2a-0f37-be76-55740c52c288",
+					"targetName": "Guest velvet booth.001"
 				}, {
 					"target": "0b9a05b6-c8b7-cd0d-9deb-dc963c660d8d",
 					"targetName": "Locked staff corridor | ceiling.001"
@@ -4567,6 +4651,12 @@
 					"target": "2da54f2e-0b95-c05e-9426-e5c6857a7ccc",
 					"targetName": "Pass-through cabinet East.001"
 				}, {
+					"target": "ad60756a-d8ad-6b2f-a1b5-e0719d6c44e1",
+					"targetName": "Pass-through cabinet West.001"
+				}, {
+					"target": "9f2d5be2-85d8-570b-1832-b384a9814746",
+					"targetName": "Staff board frame.001"
+				}, {
 					"target": "79235302-cb9e-f956-523a-2d64ff14550b",
 					"targetName": "Staff board.001"
 				}, {
@@ -4588,11 +4678,41 @@
 					"target": "72f9bb83-f584-78c0-28aa-7fef26307ab8",
 					"targetName": "Staff card lock (LV01_16) | leaf.001"
 				}, {
+					"target": "1d896326-64bf-caf9-a6e7-2c4fd756153d",
+					"targetName": "Staff card stripe.001"
+				}, {
+					"target": "4b188938-3fec-ac67-c8b7-9cc8d3f95b8a",
+					"targetName": "Staff card.001"
+				}, {
+					"target": "ac6ab25a-e782-d835-87f3-e888d17b9b12",
+					"targetName": "Staff chair 1.001"
+				}, {
+					"target": "4931b704-7ae9-27cd-1713-9578709a13e2",
+					"targetName": "Staff chair 2.001"
+				}, {
+					"target": "517221a2-7c77-06af-7bc2-bad7108534a2",
+					"targetName": "Staff chair 3.001"
+				}, {
+					"target": "4b080dba-4f95-0f99-c591-2389cbf65bf2",
+					"targetName": "Staff coffee mug.001"
+				}, {
 					"target": "214c1ae0-9b58-4173-1eed-587ea1f731a2",
 					"targetName": "Staff east outer wall | green dado.001"
 				}, {
 					"target": "cc9e2f5d-357b-0293-f074-d605a100faa8",
 					"targetName": "Staff east outer wall | walnut rail.001"
+				}, {
+					"target": "a7e67349-ac54-6482-15a0-000a405259f5",
+					"targetName": "Staff Locker L.001"
+				}, {
+					"target": "193549e5-1bce-f616-9d58-bdf3508022e1",
+					"targetName": "Staff Locker L_HingeDoor_1.001"
+				}, {
+					"target": "8fb3617f-d391-5481-0ac4-dd15ed591491",
+					"targetName": "Staff Locker L_HingeDoor_2.001"
+				}, {
+					"target": "47dcc706-9429-d672-97e6-60ee2382a9d4",
+					"targetName": "Staff Locker L_HingeDoor_3.001"
 				}, {
 					"target": "46ecf652-035c-6075-96d0-b29915470332",
 					"targetName": "Staff Lounge door wall | jamb A | green dado.001"
@@ -4627,6 +4747,12 @@
 					"target": "7f802015-2785-1361-c7ea-c39576601137",
 					"targetName": "Staff Lounge | ceiling.001"
 				}, {
+					"target": "a6555212-cc2d-ea02-6a58-c57b1cedab06",
+					"targetName": "Staff meal and staff-card table.001"
+				}, {
+					"target": "00a9efe2-1dd6-e77c-b319-519a2a0322fc",
+					"targetName": "Staff mug saucer.001"
+				}, {
 					"target": "451c49aa-99ed-6866-1bcf-01a26607cf98",
 					"targetName": "Staff north return | green dado.001"
 				}, {
@@ -4639,6 +4765,9 @@
 					"target": "3870d0f6-1634-0397-7c98-acecf38454e8",
 					"targetName": "Staff south outer wall | walnut rail.001"
 				}, {
+					"target": "58daf151-752d-ada2-e82f-331554b40c01",
+					"targetName": "Staff utility shelves.001"
+				}, {
 					"target": "f6a08d4c-8d4f-eac7-f1c9-b26dbcf1c758",
 					"targetName": "Upper return east of elevator | green dado.001"
 				}, {
@@ -4647,6 +4776,9 @@
 				}, {
 					"target": "b2c240c9-268c-4b23-e609-102ed9b5d6f0",
 					"targetName": "Upper return east of elevator.001"
+				}, {
+					"target": "ed212806-971a-bc05-0f8d-7d84f2b70fb5",
+					"targetName": "Wind-up packaging artwork.001"
 				}, {
 					"target": "54e39153-5c31-df3f-032b-9c69fb1c9f5f",
 					"targetName": "Display 01.001_Part0"
@@ -4830,10 +4962,6 @@
 					"targetName": "North continuous outer wall.001",
 					"children": ["790fa783-d979-5ca2-8f0c-7313468f948f", "8d17fcf2-a962-5e9e-8692-ab7d16432b9e", "5261629c-231a-5784-bed2-6016d460048c", "e5139935-13b0-557a-9f35-c2ce6bdae40c", "8960849b-4dca-56ec-97d2-109a7170520c", "ebd32e0c-6675-5a62-a640-dc46de3d35f8", "164e37fa-5746-5485-83d6-4290815339d6", "7535d24c-0249-59ed-b975-c7c4ad38bbe4"]
 				}, {
-					"target": "ad60756a-d8ad-6b2f-a1b5-e0719d6c44e1",
-					"targetName": "Pass-through cabinet West.001",
-					"children": ["23ea75df-778d-501c-ae14-7b4d895e8a97", "48ba6646-33ef-5952-a4ca-18d5bbb6f147", "a12b3b94-8422-5b59-b184-2451e211c0dd", "b8d36d69-5156-5f5b-8617-532c8dfbdfb4"]
-				}, {
 					"target": "9fb27a66-1104-e696-abdb-2bd7a8aa396f",
 					"targetName": "Staff east outer wall.001",
 					"children": ["51972b3d-f1d1-55a4-a576-fa087c9b0e2c", "ebf39e01-4276-5cff-aef7-a86d83f5053a"]
@@ -4852,7 +4980,7 @@
 				}, {
 					"target": "68a358dd-104c-4a4a-24f0-ca26edb7271a",
 					"targetName": "Staff south outer wall.001",
-					"children": ["f211f460-3abb-564a-b3a8-d23e0f33c463", "dd4fafc8-5847-5178-954d-67c05182e1f7", "011de9d6-a63c-53af-9eaf-16287747b0ed", "8424620c-dffc-5016-b855-60329a7611cd", "fc327454-ad06-5c34-aea9-accf936d68e0", "87310d03-e569-59f5-bdf9-bfe86646c61b", "bb4bc0a0-abc3-5b76-993f-c98ae9e5d051"]
+					"children": ["f211f460-3abb-564a-b3a8-d23e0f33c463", "dd4fafc8-5847-5178-954d-67c05182e1f7", "8424620c-dffc-5016-b855-60329a7611cd", "fc327454-ad06-5c34-aea9-accf936d68e0", "87310d03-e569-59f5-bdf9-bfe86646c61b", "bb4bc0a0-abc3-5b76-993f-c98ae9e5d051"]
 				}]
 		}, {
 			"id": "127e5fec-ad34-5d7f-a9ad-67857b7cf2dd",
@@ -4955,17 +5083,17 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-2116.3225, 175.0, 5323.0],
+						"position": [-2129.3225, 169.4, 5446.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.77, 0.53],
-						"intensity": 1.168,
+						"color": [1.0, 0.75, 0.5],
+						"intensity": 1.296,
 						"enabled": true,
-						"rangeCm": 350.0
+						"rangeCm": 365.0
 					}
 				}]
 		}, {
@@ -4974,17 +5102,17 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1702.3224, 190.0, 5208.0],
+						"position": [-1893.3224, 154.00002, 5282.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [0.56, 0.73, 0.57],
-						"intensity": 0.736,
+						"color": [0.61, 0.86, 0.72],
+						"intensity": 0.432,
 						"enabled": true,
-						"rangeCm": 350.0
+						"rangeCm": 245.0
 					}
 				}]
 		}, {
@@ -5012,17 +5140,17 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1062.3223, 186.0, 5938.0005],
+						"position": [-1027.3224, 173.0, 5870.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [0.62, 0.78, 0.61],
-						"intensity": 0.392,
+						"color": [0.61, 0.85, 0.77],
+						"intensity": 0.688,
 						"enabled": true,
-						"rangeCm": 350.0
+						"rangeCm": 285.0
 					}
 				}]
 		}, {
@@ -5031,17 +5159,17 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-629.3223, 174.0, 5740.0],
+						"position": [-667.3224, 170.29999, 5831.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.74, 0.43],
-						"intensity": 1.048,
+						"color": [1.0, 0.79, 0.52],
+						"intensity": 1.2,
 						"enabled": true,
-						"rangeCm": 350.0
+						"rangeCm": 365.0
 					}
 				}]
 		}, {
@@ -6042,25 +6170,6 @@
 					}
 				}]
 		}, {
-			"id": "0a054f29-686e-5acd-9a35-90198a016cef",
-			"name": "Elevator shaft above ceiling.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-0.0004390221, 449.99997, -0.0000757376],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator shaft above ceiling %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
 			"id": "dec3ef73-7526-55b0-b05f-989c219c144f",
 			"name": "Guest / shop acoustic partition | walnut rail.001",
 			"components": [{
@@ -6463,25 +6572,6 @@
 					}
 				}]
 		}, {
-			"id": "b0f0e055-9127-5f96-b8a8-8b35d2430192",
-			"name": "Elevator brass mullion 2.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [31.379961, -14.999992, -75.75824],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator brass mullion 0 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
 			"id": "de1dc7cf-310d-5747-8c29-c9d5935c628b",
 			"name": "Wall lantern | Atrium | reused warm wall sconce.004",
 			"children": ["34743908-8a56-544e-9e11-858f668fa5ad", "7ca05c05-bb71-5a04-bdfd-0798eb56f0b6"],
@@ -6616,23 +6706,17 @@
 					}
 				}]
 		}, {
-			"id": "719ba37c-1880-5b7f-9566-1ab50a121914",
-			"name": "SM_PhotoZone_Sign.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0002874987, 252.70792, -37.499928],
-						"rotationQuaternion": [0.0, 1.0, 0.0, 5.0065154e-8],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_115"
-						},
-						"materials": []
-					}
+			"id": "463d370b-1c84-57b9-91e8-d663d6b0a3bb",
+			"name": "LV01 | Vintage photo booth",
+			"prefab": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf",
+			"transform": {
+				"position": [32.0, -86.0, 108.00001],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"removedObjects": [{
+					"target": "984f635a-d8ad-f2f8-57ad-28f18cb74141",
+					"targetName": "PZ | Umbrella and studio stand.001"
 				}]
 		}, {
 			"id": "0d4bae00-df66-5626-8d64-7891fe9079ea",
@@ -6745,25 +6829,6 @@
 					"fields": {
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared wall lamp body %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
-			"id": "6337d8ef-b0f6-5e22-b50e-36f429ee4c11",
-			"name": "Elevator cab floor ring (parked high).001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-0.0004390221, -0.25527954, -0.0000757376],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Torus.012 %7C bottom pivot.001_Part0"
 						},
 						"materials": []
 					}
@@ -7074,25 +7139,6 @@
 					}
 				}]
 		}, {
-			"id": "a12b3b94-8422-5b59-b184-2451e211c0dd",
-			"name": "Cabinet header trim.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-49.499985, 123.99999, -17.000103],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Cabinet header trim.001 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
 			"id": "d3b648ac-2a74-5a06-ac71-201e27de8365",
 			"name": "Duct seam | vertical.016",
 			"components": [{
@@ -7164,25 +7210,6 @@
 					"fields": {
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery east %7C thin brass trim.004 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
-			"id": "4e51e3c8-3bc9-53d0-aaa9-a91714499ba5",
-			"name": "Elevator brass band 3.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-0.0004390221, 312.1468, -0.0000757376],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Torus.007 %7C bottom pivot.001_Part0"
 						},
 						"materials": []
 					}
@@ -7493,25 +7520,6 @@
 					}
 				}]
 		}, {
-			"id": "1e17b215-f518-504a-b9be-b28036c6636a",
-			"name": "Elevator brass mullion 3.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [75.75787, -14.999992, -31.380175],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator brass mullion 0 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
 			"id": "9895bdec-dce0-5f25-aa14-d796527b33ac",
 			"name": "Curtain strips | R05.001",
 			"components": [{
@@ -7583,44 +7591,6 @@
 					"fields": {
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery east %7C thin brass trim.007 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
-			"id": "7c60c06a-7a88-5e93-ace5-4ae2c765042a",
-			"name": "Elevator brass band 4.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-0.0004390221, 442.1468, -0.0000757376],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Torus.007 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
-			"id": "1480cd65-9606-55cb-ab25-0b0a0c4e03b2",
-			"name": "Elevator brass mullion 7.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-75.75826, -14.999992, 31.379902],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator brass mullion 0 %7C bottom pivot.001_Part0"
 						},
 						"materials": []
 					}
@@ -7759,25 +7729,6 @@
 					}
 				}]
 		}, {
-			"id": "48ba6646-33ef-5952-a4ca-18d5bbb6f147",
-			"name": "Pass-through cabinet cap.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-48.89989, 126.99999, 0.89992183],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Pass-through cabinet cap.001 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
 			"id": "7a992d14-9251-59cf-abab-d63f92426e4f",
 			"name": "Card locked corridor wall | jamb A | walnut rail.001",
 			"components": [{
@@ -7792,25 +7743,6 @@
 					"fields": {
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Card locked corridor wall %7C jamb A %7C walnut rail %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
-			"id": "23ea75df-778d-501c-ae14-7b4d895e8a97",
-			"name": "Pass-through cabinet East.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-99.00048, -0.0000076293945, -0.00012116297],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Pass-through cabinet West.001 %7C bottom pivot.001_Part0"
 						},
 						"materials": []
 					}
@@ -7906,25 +7838,6 @@
 					"fields": {
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|South gallery west %7C low plinth %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
-			"id": "1f6be90b-936c-5f63-bb8c-e7d0ea82b73e",
-			"name": "Elevator brass band 1.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-0.0004390221, 82.146805, -0.0000757376],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Torus.007 %7C bottom pivot.001_Part0"
 						},
 						"materials": []
 					}
@@ -8178,25 +8091,6 @@
 					}
 				}]
 		}, {
-			"id": "dc91a8e6-e84c-5ba7-b2d5-fb753d7c1a67",
-			"name": "Elevator brass mullion 4.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [75.75785, -14.999992, 31.379957],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator brass mullion 0 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
 			"id": "6cf6bf1e-46ed-5bf6-99c9-701b3d6f8ecf",
 			"name": "South gallery west | thin brass trim.024",
 			"components": [{
@@ -8403,25 +8297,6 @@
 					"fields": {
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|Cube.077_Part0.001 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
-			"id": "2f643512-dc46-5a32-b214-280674bcc7f3",
-			"name": "Elevator brass mullion 0.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-75.75824, -14.999992, -31.38023],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator brass mullion 0 %7C bottom pivot.001_Part0"
 						},
 						"materials": []
 					}
@@ -8849,25 +8724,6 @@
 					}
 				}]
 		}, {
-			"id": "b8d36d69-5156-5f5b-8617-532c8dfbdfb4",
-			"name": "Cabinet open door.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-97.49998, 64.99999, -33.30017],
-						"rotationQuaternion": [0.0, -0.12186956, 0.0, 0.99254614],
-						"scale": [1.0000001, 1.0, 1.0000001]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Cabinet open door.002_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
 			"id": "38b99279-66f0-5827-ac30-924f9eb2579a",
 			"name": "Blocked stand A | exhibit.001",
 			"components": [{
@@ -9211,25 +9067,6 @@
 					}
 				}]
 		}, {
-			"id": "d7daa37b-c2b6-52a4-abc6-25e0a83e1fea",
-			"name": "Elevator brass mullion 1.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-31.380293, -14.999992, -75.75826],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator brass mullion 0 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
 			"id": "fe27d671-7bc6-597f-9982-8528f815bbac",
 			"name": "Wall lantern | Gallery north 3.001",
 			"children": ["dfa66801-17fb-5311-89a2-d97a176ca496", "234be80e-256e-57d4-a6e1-4d34397745aa"],
@@ -9283,25 +9120,6 @@
 					"fields": {
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cube.081_Part0 %7C bottom pivot.002_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
-			"id": "8477ffd8-33c6-5342-aea0-dfb57cfc7c01",
-			"name": "Elevator brass band 0.002",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-0.0004390221, -5.853195, -0.0000757376],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Torus.007 %7C bottom pivot.001_Part0"
 						},
 						"materials": []
 					}
@@ -9378,25 +9196,6 @@
 					"fields": {
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_128"
-						},
-						"materials": []
-					}
-				}]
-		}, {
-			"id": "011de9d6-a63c-53af-9eaf-16287747b0ed",
-			"name": "Staff board.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-65.90954, 134.5, -21.480043],
-						"rotationQuaternion": [0.0, 1.0, 0.0, 3.7140336e-7],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|BD decal Staff_Board %7C bottom pivot.001_Part0"
 						},
 						"materials": []
 					}
@@ -10012,25 +9811,6 @@
 					}
 				}]
 		}, {
-			"id": "9ef9f050-60e4-55a7-bd59-a7c2ad482c1f",
-			"name": "Elevator cable 1.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-25.000427, 85.00001, -30.000208],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator cable -1 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
 			"id": "46f1616c-7cc0-5d4e-bdc2-4de092904615",
 			"name": "Gallery | Museum framed artwork 06.001",
 			"components": [{
@@ -10045,45 +9825,6 @@
 					"fields": {
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_131"
-						},
-						"materials": []
-					}
-				}]
-		}, {
-			"id": "0b54da2f-5b71-57d9-97a5-aecfd8120b2b",
-			"name": "Elevator cable -1.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [24.999573, 85.00001, -30.000189],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator cable -1 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
-			"id": "19a60c88-01ab-5989-b550-a76d030b49e6",
-			"name": "Elevator glass tube.001",
-			"children": ["8477ffd8-33c6-5342-aea0-dfb57cfc7c01", "1f6be90b-936c-5f63-bb8c-e7d0ea82b73e", "62adb8b0-0fb0-55d9-88d5-65368c323a64", "4e51e3c8-3bc9-53d0-aaa9-a91714499ba5", "7c60c06a-7a88-5e93-ace5-4ae2c765042a", "2f643512-dc46-5a32-b214-280674bcc7f3", "d7daa37b-c2b6-52a4-abc6-25e0a83e1fea", "b0f0e055-9127-5f96-b8a8-8b35d2430192", "1e17b215-f518-504a-b9be-b28036c6636a", "dc91a8e6-e84c-5ba7-b2d5-fb753d7c1a67", "1480cd65-9606-55cb-ab25-0b0a0c4e03b2", "0a054f29-686e-5acd-9a35-90198a016cef", "0b54da2f-5b71-57d9-97a5-aecfd8120b2b", "9ef9f050-60e4-55a7-bd59-a7c2ad482c1f"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-0.0004390221, 14.999977, -0.0000757376],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Elevator glass tube %7C bottom pivot.001_Part0"
 						},
 						"materials": []
 					}
@@ -10185,25 +9926,6 @@
 					}
 				}]
 		}, {
-			"id": "62adb8b0-0fb0-55d9-88d5-65368c323a64",
-			"name": "Elevator brass band 2.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-0.0004390221, 202.14682, -0.0000757376],
-						"rotationQuaternion": [0.0, 1.4210855e-14, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|Torus.007 %7C bottom pivot.001_Part0"
-						},
-						"materials": []
-					}
-				}]
-		}, {
 			"id": "caa1c2a7-0fa7-58a3-9752-40e491cb7856",
 			"name": "Crawl lining | side.006",
 			"components": [{
@@ -10291,15 +10013,15 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [891.82245, 0.0, -5290.0],
-						"rotationQuaternion": [0.0, -0.7071066, 0.0, 0.70710695],
-						"scale": [0.99999994, 1.0, 0.99999994]
+						"position": [796.5224, 0.0, -5290.0],
+						"rotationQuaternion": [0.0, -0.70710677, 0.0, 0.70710677],
+						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_006"
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_DoorFrame"
 						},
 						"materials": []
 					}
@@ -10310,15 +10032,15 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-0.0006948076, -0.0000076293945, 101.20002],
-						"rotationQuaternion": [0.0, -0.70710695, 0.0, 0.7071066],
-						"scale": [1.0000001, 1.0, 1.0000001]
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, -0.12186934, 0.0, 0.9925462],
+						"scale": [0.9999999, 1.0, 0.9999999]
 					}
 				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_007"
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_DoorLeaf"
 						},
 						"materials": []
 					}
@@ -10388,15 +10110,15 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [101.19934, -0.0000076293945, -0.0000028591603],
-						"rotationQuaternion": [0.0, -0.70710695, 0.0, 0.7071066],
-						"scale": [1.0000001, 1.0, 1.0000001]
+						"position": [101.20021, 0.0, 0.00005],
+						"rotationQuaternion": [0.0, 0.1564342, 0.0, 0.9876884],
+						"scale": [0.9999999, 1.0, 0.9999999]
 					}
 				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_011"
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_B1_StairDoorLeaf"
 						},
 						"materials": []
 					}
@@ -10502,9 +10224,651 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_095"
+							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Narrow"
+						},
+						"materials": [null, null, null, {
+								"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"
+							}]
+					}
+				}]
+		}, {
+			"id": "136c9e4c-6111-58d9-bf53-b1fac65d069f",
+			"name": "LV01 Lounge | Guest_Settee",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1978.3224, -86.0, 5596.1997],
+						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Guest_Settee"
 						},
 						"materials": []
+					}
+				}]
+		}, {
+			"id": "4696776e-1f1b-52cf-92dd-603ce591a761",
+			"name": "LV01 Lounge | Guest_SideTable",
+			"children": ["eabdd084-6036-5720-84a4-84e59de8e0a7"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2231.8225, -86.0, 5391.0],
+						"rotationQuaternion": [0.0, 0.70710677, 0.0, 0.70710677],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Guest_SideTable"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "891e915e-036b-5794-a3be-1b9a57ddc352",
+			"name": "LV01 Lounge | Guest_SideTable_Sofa",
+			"children": ["b5f5ab67-b838-5409-8c6b-4575cfac4486", "b0e180ab-9597-5b79-af2b-874d92a024d2"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2129.8225, -86.0, 5594.0],
+						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Guest_SideTable"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "b5f5ab67-b838-5409-8c6b-4575cfac4486",
+			"name": "LV01 Lounge | Guest_CupSet",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [18.8999, 57.2, -10.0],
+						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Guest_CupSet"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "cea46232-8c67-5a7c-9ca4-dd52da492889",
+			"name": "LV01 Lounge | Guest_Rug",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1982.8224, -85.1, 5496.5],
+						"rotationQuaternion": [0.0, 0.70710677, 0.0, 0.70710677],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Guest_Rug"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "eabdd084-6036-5720-84a4-84e59de8e0a7",
+			"name": "LV01 Lounge | Guest_DuckPackage",
+			"children": ["f4d0d072-752b-592c-a026-fbd98b1d3bde"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-0.00146, 62.0, -2.50146],
+						"rotationQuaternion": [0.0, 0.3502074, 0.0, 0.9366722],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Guest_DuckPackage"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "b0e180ab-9597-5b79-af2b-874d92a024d2",
+			"name": "LV01 Lounge | Guest_Instructions",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-20.80005, 57.2, 0.5],
+						"rotationQuaternion": [-0.4497753, -0.545621, -0.545621, 0.4497752],
+						"scale": [0.9999997, 0.9999997, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Guest_Instructions"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "3ba00c97-49f6-5427-a951-85108d2ad8e7",
+			"name": "LV01 Lounge | Guest_Poster",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1977.8224, 105.0, 5637.1],
+						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Guest_Poster"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "33d97f9a-6a1f-5cf4-a2ac-9a3e8b13a01f",
+			"name": "LV01 Lounge | Guest_DoorFrame",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2186.6226, -86.0, 4898.0],
+						"rotationQuaternion": [0.0, 1.6e-8, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Guest_DoorFrame"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "f77e6594-8c50-512a-bbe3-8f471c412a1a",
+			"name": "LV01 Lounge | Guest_Door_L",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2072.3225, -86.0, 4902.9],
+						"rotationQuaternion": [0.0, 0.6691306, 0.0, 0.7431448],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Guest_Door_L"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "3e3393ce-08ad-5c71-bb4f-d4d9bbb61d0e",
+			"name": "LV01 Lounge | Guest_Door_R",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2300.9224, -86.0, 4902.9],
+						"rotationQuaternion": [0.0, 0.7431448, 0.0, 0.6691306],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Guest_Door_L"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "2cb8426b-1401-5564-b3b1-ae705c79fe0a",
+			"name": "LV01 Lounge | Staff_Table",
+			"children": ["f6dbef66-56c7-51c5-80e7-98c3feebd10e", "3c32c7a1-d7de-5495-96de-167a62393a20"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-667.3224, -86.0, 5831.0],
+						"rotationQuaternion": [0.0, 1.35e-7, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_Table"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "32243402-d35d-5253-9eaa-fb101e7b1283",
+			"name": "LV01 Lounge | Staff_Chair_1",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-634.3224, -86.0, 5923.0],
+						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_Chair_1"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "e96d4a52-763a-5788-ab2c-e83a2df8fd92",
+			"name": "LV01 Lounge | Staff_Chair_2",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-706.3224, -86.0, 5923.0],
+						"rotationQuaternion": [0.0, 0.999097, 0.0, 0.042487103],
+						"scale": [0.9999999, 1.0, 0.9999999]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_Chair_1"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "bdc7c626-1b3b-5611-9263-42743abdd611",
+			"name": "LV01 Lounge | Staff_Chair_3",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-542.3224, -86.0, 5837.0],
+						"rotationQuaternion": [0.0, -0.68557864, 0.0, 0.7279986],
+						"scale": [0.9999998, 1.0, 0.9999998]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_Chair_1"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "3c32c7a1-d7de-5495-96de-167a62393a20",
+			"name": "LV01 Lounge | Staff_CupSet",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [39.546387, 79.6, 12.899911],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_CupSet"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "f6dbef66-56c7-51c5-80e7-98c3feebd10e",
+			"name": "LV01 Lounge | Staff_KeyCard",
+			"children": ["11e68b13-a5aa-50c1-a1c2-0eda157eef53"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-34.300045, 80.1, -18.800299],
+						"rotationQuaternion": [0.0, 0.16504753, 0.0, 0.98628557],
+						"scale": [0.9999999, 1.0, 0.9999999]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_KeyCard"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "7d66ed2d-67ed-53a9-9a28-562ddc8fd0b3",
+			"name": "LV01 Lounge | Staff_Locker",
+			"children": ["6fb30636-ffac-5c11-8f19-f06384edecf6", "982bb6f8-5193-5ec9-a5cf-fc628f1a646f", "ec65771b-9078-5395-917d-7fac56f9681a"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1051.3224, -86.0, 6103.0],
+						"rotationQuaternion": [0.0, 1.95e-7, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_Locker"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "6fb30636-ffac-5c11-8f19-f06384edecf6",
+			"name": "LV01 Lounge | Staff_Locker_Door_1",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [68.17994, 14.3, -16.280243],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_Locker_Door_1"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "982bb6f8-5193-5ec9-a5cf-fc628f1a646f",
+			"name": "LV01 Lounge | Staff_Locker_Door_2",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [22.220467, 14.3, -16.28026],
+						"rotationQuaternion": [0.0, -0.1391731, 0.0, 0.9902681],
+						"scale": [0.9999999, 1.0, 0.9999999]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_Locker_Door_1"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "ec65771b-9078-5395-917d-7fac56f9681a",
+			"name": "LV01 Lounge | Staff_Locker_Door_3",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-23.739004, 14.3, -16.28028],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_Locker_Door_1"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "e9253d8a-7c16-50b3-9ac5-fe2ff3b95117",
+			"name": "LV01 Lounge | Staff_Shelves",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-700.3224, 41.0, 6122.5],
+						"rotationQuaternion": [0.0, 1.0, 0.0, 6e-8],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_Shelves"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "a5dc242f-46c4-5c1d-bf30-52894031d1ce",
+			"name": "LV01 Lounge | Staff_Board",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-836.3224, 83.0, 6137.0],
+						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_Board"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "59133ebc-3116-5730-ae92-f22f3f86b0aa",
+			"name": "LV01 Lounge | PassThrough_Bookcase",
+			"children": ["fe7b368e-a95a-5a17-b870-b9b37dcd0595"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1350.7224, -86.0, 5535.5],
+						"rotationQuaternion": [-0.0, -0.70710677, -0.0, 0.70710677],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_PassThrough_Bookcase"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "6d35ea6c-0404-5937-8609-289102586c40",
+			"name": "LV01 Lounge | Guest Lounge | clue alcove",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2154.3225, 185.0, 5401.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.87, 0.66],
+						"intensity": 0.256,
+						"enabled": true,
+						"rangeCm": 245.0
+					}
+				}]
+		}, {
+			"id": "5d0a2370-9dd5-5662-a81c-c20e02175cc7",
+			"name": "LV01 Lounge | Guest Lounge | entry brass",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2125.3225, 187.0, 4811.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.78, 0.53],
+						"intensity": 0.432,
+						"enabled": true,
+						"rangeCm": 245.0
+					}
+				}]
+		}, {
+			"id": "7ddebc0f-efc1-5136-86b8-7c29f4a60e14",
+			"name": "LV01 Lounge | Staff Lounge | apron bounce",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-666.3224, 107.0, 5644.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [0.72, 0.88, 0.86],
+						"intensity": 0.52,
+						"enabled": true,
+						"rangeCm": 285.0
+					}
+				}]
+		}, {
+			"id": "763d4b11-bc47-560a-804a-1123c5ec1929",
+			"name": "LV01 Lounge | Staff Lounge | exit bounce",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-896.32245, 174.0, 5266.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [0.92, 0.79, 0.54],
+						"intensity": 0.368,
+						"enabled": true,
+						"rangeCm": 245.0
+					}
+				}]
+		}, {
+			"id": "4f59882c-0251-598b-879f-c14a7f177c04",
+			"name": "LV01 Lounge | Staff Lounge | inside release accent",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-877.3224, 147.0, 5560.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.84, 0.62],
+						"intensity": 0.36,
+						"enabled": true,
+						"rangeCm": 245.0
+					}
+				}]
+		}, {
+			"id": "98a93336-a1b7-5d6e-84a3-f2fcc7c76773",
+			"name": "LV01 Lounge | Guest Lounge | bookcase edge",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1460.3223, 178.0, 5402.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.75, 0.49],
+						"intensity": 0.416,
+						"enabled": true,
+						"rangeCm": 245.0
+					}
+				}]
+		}, {
+			"id": "53df9a21-349e-55c4-bc71-a8cad7f2898f",
+			"name": "LV01 Lounge | Staff Lounge | crawl landing",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1235.3223, 150.70001, 5553.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [0.58, 0.82, 0.73],
+						"intensity": 0.4,
+						"enabled": true,
+						"rangeCm": 245.0
+					}
+				}]
+		}, {
+			"id": "f4d0d072-752b-592c-a026-fbd98b1d3bde",
+			"name": "LV01 Lounge | Anchor | Ducky box",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.000127, 3.0, 2.182036],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "11e68b13-a5aa-50c1-a1c2-0eda157eef53",
+			"name": "LV01 Lounge | Anchor | Staff KeyCard",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.9, 0.0],
+						"rotationQuaternion": [0.0, -0.16504748, 0.0, 0.9862856],
+						"scale": [0.9999998, 1.0, 0.9999998]
+					}
+				}]
+		}, {
+			"id": "fe7b368e-a95a-5a17-b870-b9b37dcd0595",
+			"name": "LV01 Lounge | Anchor | Bookcase crawl",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 5.0, -28.40002],
+						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "660f119b-829c-5a2a-8c50-788743c738c8",
+			"name": "LV01 Lounge | Anchor | Staff door player stance",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-932.3378, -85.03528, 5433.784],
+						"rotationQuaternion": [0.0, 0.9063079, 0.0, 0.42261806],
+						"scale": [0.9868759, 0.9868761, 0.9868759]
 					}
 				}]
 		}]

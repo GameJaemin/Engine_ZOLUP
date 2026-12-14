@@ -9,6 +9,10 @@
       <Configuration>Release</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseGame|x64">
+      <Configuration>ReleaseGame</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Engine\Source\Camera\CameraViewInfo.cpp" />
@@ -31,6 +35,10 @@
     <ClCompile Include="Editor\Source\FieldEditor.cpp" />
     <ClCompile Include="Editor\Source\UnsavedChangesDialog.cpp" />
     <ClCompile Include="Editor\Source\WidgetPreviewViewport.cpp" />
+    <ClCompile Include="Editor\Source\AssetPreviewViewport.cpp" />
+    <ClCompile Include="Editor\Source\SubViewport.cpp" />
+    <ClCompile Include="Editor\Source\PreviewScene.cpp" />
+    <ClCompile Include="Editor\Source\SubViewportImage.cpp" />
     <ClCompile Include="Editor\Source\EditorUndoRedo.cpp" />
     <ClCompile Include="Editor\Source\EditorCamera.cpp" />
     <ClCompile Include="Editor\Source\EditorCameraController.cpp" />
@@ -38,6 +46,7 @@
     <ClCompile Include="Editor\Source\EditorVisibility.cpp" />
     <ClCompile Include="Editor\Source\EnvironmentBake.cpp" />
     <ClCompile Include="Editor\Source\SelectionHighlight.cpp" />
+    <ClCompile Include="Editor\Source\EditorGrid.cpp" />
     <ClCompile Include="Editor\Source\SelectionBounds.cpp" />
     <ClCompile Include="Editor\Source\LightVisualizer.cpp" />
     <ClCompile Include="Editor\Source\CameraVisualizer.cpp" />
@@ -46,6 +55,7 @@
     <ClCompile Include="Editor\Source\ComponentVisualizer.cpp" />
     <ClCompile Include="Editor\Source\EditorComponentVisualizers.cpp" />
     <ClCompile Include="Editor\Source\ReflectionCaptureVisualizer.cpp" />
+    <ClCompile Include="Editor\Source\SplineVisualizer.cpp" />
     <ClCompile Include="Editor\Source\EditorViewport.cpp" />
     <ClCompile Include="Editor\Source\EditorWorldSession.cpp" />
     <ClCompile Include="Editor\Source\Panels\ContentBrowserPanel.cpp" />
@@ -92,6 +102,7 @@
     <ClCompile Include="Engine\Source\UI\UIScale.cpp" />
     <ClCompile Include="Engine\Source\UI\Widget.cpp" />
     <ClCompile Include="Engine\Source\UI\WidgetLayer.cpp" />
+    <ClCompile Include="Engine\Source\UI\WorldWidgetScreenLayer.cpp" />
     <ClCompile Include="Engine\Source\UI\ImageWidget.cpp" />
     <ClCompile Include="Engine\Source\UI\GlyphCache.cpp" />
     <ClCompile Include="Engine\Source\UI\TextBlock.cpp" />
@@ -140,9 +151,12 @@
     <ClCompile Include="Engine\Source\Component\SkyboxComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\ReflectionCaptureComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\SkyLightComponent.cpp" />
+    <ClCompile Include="Engine\Source\Component\SplineAnimateComponent.cpp" />
+    <ClCompile Include="Engine\Source\Component\SplineComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\SpotLightComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\StaticMeshComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\TransformComponent.cpp" />
+    <ClCompile Include="Engine\Source\Component\WidgetComponent.cpp" />
     <ClCompile Include="Engine\Source\Core\Math\Vector3.cpp" />
     <ClCompile Include="Engine\Source\Core\Math\FloatCurve.cpp" />
     <ClCompile Include="Engine\Source\Component\ComponentReference.cpp" />
@@ -172,6 +186,7 @@
     <ClCompile Include="Engine\Source\Renderer\PostProcessPasses.cpp" />
     <ClCompile Include="Engine\Source\Renderer\PreComputeSlotAllocator.cpp" />
     <ClCompile Include="Engine\Source\Renderer\TextureRenderTarget2D.cpp" />
+    <ClCompile Include="Engine\Source\Renderer\ToonShadeFields.cpp" />
     <ClCompile Include="Engine\Source\Renderer\WidgetRenderer.cpp" />
     <ClCompile Include="Engine\Source\Renderer\MaterialFile.cpp" />
     <ClCompile Include="Engine\Source\Renderer\ParticleEffect.cpp" />
@@ -214,6 +229,7 @@
     <ClInclude Include="Engine\Source\UI\UIScale.h" />
     <ClInclude Include="Engine\Source\UI\Widget.h" />
     <ClInclude Include="Engine\Source\UI\WidgetLayer.h" />
+    <ClInclude Include="Engine\Source\UI\WorldWidgetScreenLayer.h" />
     <ClInclude Include="Engine\Source\UI\WidgetDrawList.h" />
     <ClInclude Include="Engine\Source\UI\ImageWidget.h" />
     <ClInclude Include="Engine\Source\UI\GlyphCache.h" />
@@ -252,6 +268,10 @@
     <ClInclude Include="Editor\Source\FieldEditor.h" />
     <ClInclude Include="Editor\Source\UnsavedChangesDialog.h" />
     <ClInclude Include="Editor\Source\WidgetPreviewViewport.h" />
+    <ClInclude Include="Editor\Source\AssetPreviewViewport.h" />
+    <ClInclude Include="Editor\Source\SubViewport.h" />
+    <ClInclude Include="Editor\Source\PreviewScene.h" />
+    <ClInclude Include="Editor\Source\SubViewportImage.h" />
     <ClInclude Include="Editor\Source\EditorUndoRedo.h" />
     <ClInclude Include="Editor\Source\EditorCamera.h" />
     <ClInclude Include="Editor\Source\EditorCameraController.h" />
@@ -259,14 +279,17 @@
     <ClInclude Include="Editor\Source\EditorVisibility.h" />
     <ClInclude Include="Editor\Source\EnvironmentBake.h" />
     <ClInclude Include="Editor\Source\SelectionHighlight.h" />
+    <ClInclude Include="Editor\Source\EditorGrid.h" />
     <ClInclude Include="Editor\Source\SelectionBounds.h" />
     <ClInclude Include="Editor\Source\LightVisualizer.h" />
     <ClInclude Include="Editor\Source\CameraVisualizer.h" />
     <ClInclude Include="Editor\Source\GizmoDrawing.h" />
     <ClInclude Include="Editor\Source\ColliderVisualizer.h" />
     <ClInclude Include="Editor\Source\ComponentVisualizer.h" />
+    <ClInclude Include="Editor\Source\EditorExtensionRegistry.h" />
     <ClInclude Include="Editor\Source\EditorComponentVisualizers.h" />
     <ClInclude Include="Editor\Source\ReflectionCaptureVisualizer.h" />
+    <ClInclude Include="Editor\Source\SplineVisualizer.h" />
     <ClInclude Include="Editor\Source\EditorViewport.h" />
     <ClInclude Include="Editor\Source\EditorWorldSession.h" />
     <ClInclude Include="Editor\Source\Panels\ContentBrowserPanel.h" />
@@ -306,9 +329,12 @@
     <ClInclude Include="Engine\Source\Component\SkyboxComponent.h" />
     <ClInclude Include="Engine\Source\Component\ReflectionCaptureComponent.h" />
     <ClInclude Include="Engine\Source\Component\SkyLightComponent.h" />
+    <ClInclude Include="Engine\Source\Component\SplineAnimateComponent.h" />
+    <ClInclude Include="Engine\Source\Component\SplineComponent.h" />
     <ClInclude Include="Engine\Source\Component\SpotLightComponent.h" />
     <ClInclude Include="Engine\Source\Component\StaticMeshComponent.h" />
     <ClInclude Include="Engine\Source\Component\TransformComponent.h" />
+    <ClInclude Include="Engine\Source\Component\WidgetComponent.h" />
     <ClInclude Include="Engine\Source\Core\Math\EulerAngles.h" />
     <ClInclude Include="Engine\Source\Core\Math\Matrix4x4.h" />
     <ClInclude Include="Engine\Source\Core\Math\Quaternion.h" />
@@ -338,6 +364,7 @@
     <ClInclude Include="Engine\Source\WindowMode.h" />
     <ClInclude Include="Engine\Source\WindowsApplication.h" />
     <ClInclude Include="Engine\Source\WindowsFileDropTarget.h" />
+    <ClInclude Include="Engine\Source\WeakObjectPtr.h" />
     <ClInclude Include="Engine\Source\World.h" />
     <ClInclude Include="Engine\Source\WorldContext.h" />
     <ClInclude Include="Engine\Source\Viewport.h" />
@@ -351,7 +378,9 @@
     <ClInclude Include="Engine\Source\Renderer\ParticleSettingsFields.h" />
     <ClInclude Include="Engine\Source\Renderer\RenderScene.h" />
     <ClInclude Include="Engine\Source\Renderer\SceneRenderRequest.h" />
+    <ClInclude Include="Engine\Source\Renderer\SceneShadowAtlases.h" />
     <ClInclude Include="Engine\Source\Renderer\TextureRenderTarget2D.h" />
+    <ClInclude Include="Engine\Source\Renderer\ToonShadeFields.h" />
     <ClInclude Include="Engine\Source\Renderer\ViewportRect.h" />
     <ClInclude Include="Engine\Source\Renderer\FurMaterialFields.h" />
     <ClInclude Include="Engine\Source\Renderer\FurRendering.h" />
@@ -476,6 +505,13 @@
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseGame|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>$(SEPlatformToolset)</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
   <!-- VS 2022의 설치 기본 MSVC를 사용해 최신 vcpkg 라이브러리와 STL 버전을 맞춘다. -->
   <Import Project="$(VsInstallRoot)\VC\Auxiliary\Build\Microsoft.VCToolsVersion.default.props" Condition="'$(VisualStudioVersion)' == '17.0' and '$(VCToolsVersion)' == '' and Exists('$(VsInstallRoot)\VC\Auxiliary\Build\Microsoft.VCToolsVersion.default.props')" />
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
@@ -489,7 +525,15 @@
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='ReleaseGame|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <!-- 에디터 포함 여부. ReleaseGame은 에디터 없는 게임 배포 구성이다. -->
+  <PropertyGroup>
+    <SEWithEditor>1</SEWithEditor>
+    <SEWithEditor Condition="'$(Configuration)'=='ReleaseGame'">0</SEWithEditor>
+  </PropertyGroup>
   <PropertyGroup>
     <LocalDebuggerCommandArguments>--editor</LocalDebuggerCommandArguments>
   </PropertyGroup>
@@ -530,10 +574,30 @@
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
   </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseGame|x64'">
+    <ClCompile>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)Engine\Source;$(ProjectDir)Engine\ThirdParty\RapidJSON\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+    <Manifest>
+      <EnableSegmentHeap>true</EnableSegmentHeap>
+    </Manifest>
+  </ItemDefinitionGroup>
   <ItemDefinitionGroup>
     <ClCompile>
       <!-- ImGui 렌더러 모듈 ON (imgui 패키지는 Engine/ThirdParty/vcpkg.json 매니페스트, include/lib는 vcpkg 자동 연결) -->
-      <PreprocessorDefinitions>RENDER_IMGUI_MODE=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>RENDER_IMGUI_MODE=1;SE_WITH_EDITOR=$(SEWithEditor);%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>$(ProjectDir)Engine\Renderer\Data\public;$(ProjectDir)Engine\Renderer\Render\public;$(ProjectDir)Engine\Renderer\Core\private\D3D12;$(ProjectDir)Engine\Renderer\Core\private\Thread;$(ProjectDir)Engine\Renderer\Render\private\D3D12;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <MultiProcessorCompilation Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</MultiProcessorCompilation>
     </ClCompile>
@@ -616,6 +680,7 @@
     <ClInclude Include="Game\Source\BabyDoll\CaughtCameraComponent.h" />
     <ClCompile Include="Game\Source\BabyDoll\CameraCeiling.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\CameraCeiling.h" />
+    <ClInclude Include="Game\Source\BabyDoll\SceneryCollision.h" />
     <ClCompile Include="Game\Source\BabyDoll\InteractionHighlight.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\InteractionHighlight.h" />
     <ClCompile Include="Game\Source\BabyDoll\HudProjection.cpp" />
@@ -650,6 +715,7 @@
   <ItemGroup>
     <ClCompile Include="Game\Source\GameLaunchApplications.cpp" />
     <ClCompile Include="Game\Source\GameComponentRegistration.cpp" />
+    <ClCompile Include="Game\Source\GameEditorRegistration.cpp" />
     <ClInclude Include="Game\Source\GameLaunch.h" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollOnlineLaunch.h" />
   </ItemGroup>
@@ -668,6 +734,7 @@
     <ClCompile Include="Game\Source\BabyDoll\CardReaderComponent.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\PropAnimationComponent.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\CameraCeilingComponent.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\SceneryCollision.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioRuntime.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioUi.cpp" />
   </ItemGroup>
@@ -762,5 +829,11 @@
     <ClInclude Include="Game\Source\BabyDoll\TableExitRecovery.h" />
     <ClCompile Include="Game\Source\BabyDoll\TableExitRecovery.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\TableExit.cpp" />
+  </ItemGroup>
+  <!-- 에디터 없는 구성에서는 에디터 소스와 게임의 에디터 전용 소스를 빌드하지 않는다. Update는 앞에서 등록된 항목에만 적용되므로 파일 맨 끝에 둔다. -->
+  <ItemGroup>
+    <ClCompile Update="Editor\Source\**\*.cpp;Game\Source\GameEditorRegistration.cpp;Game\Source\BabyDoll\InteractionVolumeVisualizer.cpp">
+      <ExcludedFromBuild Condition="'$(SEWithEditor)' != '1'">true</ExcludedFromBuild>
+    </ClCompile>
   </ItemGroup>
 </Project>

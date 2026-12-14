@@ -180,7 +180,8 @@ bool BabyDollApplication::ValidateStitchAccess() const {
   std::vector<std::string> errors;
   const auto check = [&](const Vector3 &p, const std::string &what) {
     if (const auto *room = StitchNoEntryRoom(p))
-      errors.push_back(what + " 지점이 스티치 진입 금지 방(" + room->designID + ") 안에 있다");
+      errors.push_back(what + " 지점(" + std::to_string(int(p.x)) + ", " + std::to_string(int(p.y)) + ", " +
+                       std::to_string(int(p.z)) + ")이 스티치 진입 금지 방(" + room->designID + ") 안에 있다");
   };
   for (const auto &object : world->GetGameObjects())
     if (const auto *route = object->GetComponent<PatrolRouteComponent>();

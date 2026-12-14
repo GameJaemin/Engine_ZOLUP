@@ -39,10 +39,8 @@
 #include "Component/AudioListenerComponent.h"
 #include "Component/CameraComponent.h"
 #include "Component/BoxColliderComponent.h"
-#include "Component/DirectionalLightComponent.h"
 #include "Component/PointLightComponent.h"
 #include "Component/SkyboxComponent.h"
-#include "Component/SkyLightComponent.h"
 #include "Component/SpotLightComponent.h"
 #include "Component/StaticMeshComponent.h"
 #include "Component/SkinComponent.h"
@@ -141,10 +139,6 @@ GameObject* BabyDollApplication::Box(const std::string& name, const Vector3& cen
 	if (object && parent) { object->SetParent(parent); }
 	if (object && collides) { Attach<BoxColliderComponent>(*object); }
 	if (object && !parent && collectingContent) { authoringRoots.push_back(object->GetObjectID()); }
-	if(object&&(name.find("ceiling")!=std::string::npos||name=="Upper floor around ladder opening"||(name=="Research room shell"&&size.y<100.0f)))
-	{
-		reviewRoofs.push_back({object->GetObjectID(),center});
-	}
 	return object;
 }
 
@@ -169,6 +163,67 @@ namespace
 			return false;
 		}
 		return true;
+	}
+
+	/**
+	 * character.materials(glTF 재질 이름 -> 재질 파일)를 InstantiateModel의 메시별 재질 덮어쓰기로 만든다.
+	 * 바꿀 재질이 없으면 빈 목록이다. 모델에 없는 재질 이름이나 불러오지 못한 재질 파일은 로그를 남기고 false를 반환한다.
+	 */
+	bool CharacterMaterialOverrides(const Model& model, const BabyDollCharacter& character, const std::string& name, std::vector<std::shared_ptr<const Material>>& outOverrides)
+	{
+		outOverrides.clear();
+		if (character.materials.empty()) { return true; }
+		outOverrides.resize(model.meshes.size());
+		for (const auto& [materialName, materialPath] : character.materials)
+		{
+			const std::string sourcePath = model.GetPath() + Paths::SubAssetSeparator + materialName;
+			const auto source = std::find_if(model.materials.begin(), model.materials.end(),
+				[&](const auto& material) { return material && material->GetPath() == sourcePath; });
+			if (source == model.materials.end())
+			{
+				Log::Write(LogLevel::Error, "BabyDoll Character", name + ": model has no material named " + materialName);
+				return false;
+			}
+			const std::shared_ptr<const Material> replacement = AssetManager::Get().LoadMaterial(materialPath);
+			if (!replacement)
+			{
+				Log::Write(LogLevel::Error, "BabyDoll Character", name + ": could not load material " + materialPath);
+				return false;
+			}
+			for (std::size_t meshIndex = 0; meshIndex < model.meshes.size(); ++meshIndex)
+			{
+				const auto& meshMaterials = model.meshes[meshIndex]->materials;
+				if (std::find(meshMaterials.begin(), meshMaterials.end(), *source) != meshMaterials.end()) { outOverrides[meshIndex] = replacement; }
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * root 아래 메시에서 character.materials에 적힌 glTF 재질 슬롯을 털 재질(furOn) 또는 모델 원래 재질로 바꾼다.
+	 * 원래 재질은 슬롯 덮어쓰기를 비워서 쓴다. 털 재질 파일을 읽지 못하면 그 슬롯은 원래 재질로 둔다.
+	 */
+	void ApplyCharacterFur(GameObject* root, const BabyDollCharacter& character, bool furOn)
+	{
+		if (!root || character.materials.empty()) { return; }
+		std::vector<GameObject*> pending{ root };
+		for (std::size_t index = 0; index < pending.size(); ++index)
+		{
+			const auto& children = pending[index]->GetChildren();
+			pending.insert(pending.end(), children.begin(), children.end());
+			auto* meshComponent = pending[index]->GetComponent<StaticMeshComponent>();
+			if (!meshComponent || !meshComponent->GetStaticMesh()) { continue; }
+			const auto& own = meshComponent->GetStaticMesh()->materials;
+			for (std::size_t slot = 0; slot < own.size(); ++slot)
+			{
+				if (!own[slot]) { continue; }
+				for (const auto& [materialName, materialPath] : character.materials)
+				{
+					if (own[slot]->GetPath() != character.modelPath + Paths::SubAssetSeparator + materialName) { continue; }
+					(void)meshComponent->SetMaterial(slot, furOn ? AssetManager::Get().LoadMaterial(materialPath) : nullptr);
+				}
+			}
+		}
 	}
 
 	void LogCharacter(const BabyDollCharacter& character, const std::string& name)
@@ -230,6 +285,16 @@ bool LoadBabyDollCharacters(const std::filesystem::path& path, BabyDollCharacter
 		}
 		for (const char* required : {"idle", "walk", "run"})
 			if (!character.clips.contains(required)) { return false; }
+		if (row.HasMember("materials"))
+		{
+			const auto& materials = row["materials"];
+			if (!materials.IsObject()) { return false; }
+			for (auto material = materials.MemberBegin(); material != materials.MemberEnd(); ++material)
+			{
+				if (!material->value.IsString() || material->value.GetStringLength() == 0
+					|| !character.materials.emplace(material->name.GetString(), material->value.GetString()).second) { return false; }
+			}
+		}
 		if (row.HasMember("anchor"))
 		{
 			if (!row["anchor"].IsString()) { return false; }
@@ -274,6 +339,7 @@ bool BabyDollApplication::LoadCharacterContent()
 
 bool BabyDollApplication::BuildPlayerCharacter()
 {
+	playerFurShown.reset();
 	const auto model = AssetManager::Get().LoadModel(playerCharacter.modelPath);
 	if (!model || !ValidateCharacterModel(*model, playerCharacter, "Player")) { return false; }
 	const auto [minimum, maximum] = CharacterBounds(*model);
@@ -284,11 +350,15 @@ bool BabyDollApplication::BuildPlayerCharacter()
 		-0.5f * (minimum.z + maximum.z) * scale};
 	transform.scale = {scale, scale, scale};
 	transform.rotation = Quaternion::CreateFromEulerAngles({0, playerCharacter.yaw, 0});
-	// A model already placed under the player visual (saved in the prefab) wins over building one.
+	// A model already placed under the player visual (saved in the Player prefab, so the editor shows it)
+	// is used as is; Characters.json still decides its size and offset.
 	GameObject* visual = GameRig::FindPart(playerVisual, "Authored Player model");
-	if (!visual)
+	if (visual) { visual->GetComponent<TransformComponent>()->SetTransform(transform); }
+	else
 	{
-		visual = InstantiateModel(*world, model, {}, {std::string("Authored Player model"), transform});
+		std::vector<std::shared_ptr<const Material>> materialOverrides;
+		if (!CharacterMaterialOverrides(*model, playerCharacter, "Player", materialOverrides)) { return false; }
+		visual = InstantiateModel(*world, model, materialOverrides, {std::string("Authored Player model"), transform});
 		if (!visual || !visual->SetParent(playerVisual)) { return false; }
 	}
 	// The placed voxel teddy stays in the map for editing; in play the authored model replaces it.
@@ -306,6 +376,8 @@ bool BabyDollApplication::BuildPlayerCharacter()
 	if (!playerHandAnchor || !playerHandAnchor->SetParent(playerObject)) { return false; }
 	playerHandAnchor->GetComponent<TransformComponent>()->SetPosition({31, 76, 0});
 	LogCharacter(playerCharacter, "Player");
+	Log::Write(LogLevel::Info, "BabyDoll Character", std::format("Player model transform: position ({:.4f}, {:.4f}, {:.4f}) scale {:.6f}",
+		transform.position.x, transform.position.y, transform.position.z, scale));
 	return true;
 }
 
@@ -469,6 +541,7 @@ void BabyDollApplication::PresentPlayerCharacter(float deltaTime, float speed)
 
 bool BabyDollApplication::BuildMonster(std::string_view role)
 {
+	stitchFurShown.reset();
 	monsterModel = AssetManager::Get().LoadModel(stitchCharacter.IsCustom() ? stitchCharacter.modelPath : "Game/Content/BabyDoll/Scissorman/Scissorman.gltf");
 	if (!monsterModel) { return false; }
 	if (stitchCharacter.IsCustom() && !ValidateCharacterModel(*monsterModel, stitchCharacter, "Stitch")) { return false; }
@@ -514,7 +587,9 @@ bool BabyDollApplication::BuildMonster(std::string_view role)
 	}
 	if (!monsterVisual)
 	{
-		monsterVisual = InstantiateModel(*world, monsterModel, {}, { std::string("ScissormanVisual"), Transform{} });
+		std::vector<std::shared_ptr<const Material>> materialOverrides;
+		if (stitchCharacter.IsCustom() && !CharacterMaterialOverrides(*monsterModel, stitchCharacter, "Stitch", materialOverrides)) { return false; }
+		monsterVisual = InstantiateModel(*world, monsterModel, materialOverrides, { std::string("ScissormanVisual"), Transform{} });
 		if (!monsterVisual || !monsterVisual->SetParent(monsterObject)) { return false; }
 	}
 	AnimationComponent* animation = monsterVisual->GetComponent<AnimationComponent>();
@@ -639,12 +714,20 @@ bool BabyDollApplication::Initialize()
 	if (!listenerTransform) { return false; }
 	GameObject* playerFillObject = GameRig::FindOrCreatePart(playerObject, "Player local fill", created);
 	if (!playerFillObject) { return false; }
+	// A map without a placed Player prefab gets this light from code: chest height above the feet.
+	if (created) { playerFillObject->GetComponent<TransformComponent>()->SetPosition({ 0.0f, 138.0f, 0.0f }); }
 	playerFillLight = GameRig::Ensure<PointLightComponent>(*playerFillObject, attached);
 	if (created || attached)
 	{
 		playerFillLight->SetColor({0.82f, 0.89f, 1.0f});
 		playerFillLight->SetIntensity(0.16f);
 		playerFillLight->SetRange(180.0f);
+	}
+	if (auto* fillTransform = playerFillObject->GetComponent<TransformComponent>())
+	{
+		playerFill.position = playerFill.appliedPosition = fillTransform->GetPosition();
+		playerFill.range = playerFill.appliedRange = playerFillLight->GetRange();
+		playerFill.enabled = playerFill.appliedEnabled = playerFillLight->IsEnabled();
 	}
 	player = Attach<PlayerMoveComponent>(*playerObject);
 	traversal = Attach<TraversalComponent>(*playerObject);
@@ -667,7 +750,9 @@ bool BabyDollApplication::Initialize()
 		caughtLight->SetIntensity(0.0f);
 	}
 	if (!world->SetActiveCamera(camera)) { Log::Write(LogLevel::Error, "BabyDoll", "Active camera registration failed"); return false; }
-	playerVisual = GameRig::FindOrCreatePart(playerObject, "Voxel teddy visual", created);
+	// "Player visual" in the Player prefab; older placed players named it "Voxel teddy visual".
+	playerVisual = GameRig::FindPart(playerObject, "Player visual");
+	if (!playerVisual) { playerVisual = GameRig::FindOrCreatePart(playerObject, "Voxel teddy visual", created); }
 	if (!playerVisual) { return false; }
 	if (playerCharacter.IsCustom())
 	{
@@ -772,7 +857,7 @@ bool BabyDollApplication::Initialize()
 
 void BabyDollApplication::SetCaptured(bool newCaptured)
 {
-	if (newCaptured) { grayboxReview = false; scenarioEscMenu = false; }
+	if (newCaptured) { scenarioEscMenu = false; }
 	captured = newCaptured;
 	justCaptured = newCaptured;
 	if (world) { world->SetCursorMode(newCaptured ? CursorMode::Captured : CursorMode::Visible); }
@@ -991,6 +1076,7 @@ namespace
 void BabyDollApplication::BeginCaught()
 {
 	if (player->GetMode() == PlayerMode::Caught) { return; }
+	caughtByHazard = false;
 	caughtCamera->Begin(brain->GetPosition(), player->GetPosition(), brain->GetYaw());
 	const bool creature=StitchCreatureAnimation::Supports(stitchCharacter);
 	if((useVoxelStitch && !stitchCharacter.IsCustom()) || creature)
@@ -1020,6 +1106,22 @@ void BabyDollApplication::BeginCaught()
 	toastTime = 0.0f;
 	if (StitchCreatureAnimation::Supports(stitchCharacter)) { creatureAnimation.PlayCatch(*animator, stitchCharacter); creatureAnimationTarget = animator; }
 	else animator->Play(stitchCharacter.IsCustom() ? stitchCharacter.Clip("catch") : "Scissorman_SimplesAttack", 0.06f, false, false, true);
+}
+
+void BabyDollApplication::BeginHazardDeath()
+{
+	// The belt shredder (design doc 2.3): the same death and checkpoint respawn
+	// as being caught, but Stitch plays no part and the camera stays put.
+	if (player->GetMode() == PlayerMode::Caught) { return; }
+	caughtByHazard = true;
+	player->SetMode(PlayerMode::Caught);
+	caughtTime = 0.0f;
+	++deaths;
+	if(levelScenario){++levelScenario->sectionDeaths;levelScenario->assist=levelScenario->sectionDeaths>=int(levelScenario->Tune("assistDeaths",5));}
+	pending = {};
+	rearView->Clear();
+	toastTime = 0.0f;
+	StitchImpactShake(player->GetPosition(), 1.0f);
 }
 
 void BabyDollApplication::StitchImpactShake(const Vector3& at, float scale)
@@ -1281,6 +1383,8 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 	if(!traversal->IsActive()) {player->Step(command, orbit->GetYaw(), deltaTime, config, space, freeMove);}
 	const bool crawlingBefore = traversal->IsActive() && traversal->GetLink() && traversal->GetLink()->kind == TraversalKind::Crawl;
 	traversal->Step(command, deltaTime, config, space, *player);
+	if (levelScenario) { StepBeltRide(deltaTime); }
+	if (player->GetMode() == PlayerMode::Caught) { return; } // the belt shredder
 	if (crawlingBefore && !traversal->IsActive() && !traversal->TurnedBack()) { passageUsed = true; } // the automatic crawl reached the far end
 	for (int mistakeFoot : {player->GetMistakeFoot(), traversal->GetMistakeFoot()})
 	{
@@ -1345,6 +1449,13 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 		observation.breakableTable = occupiedTable >= 0 && tables[occupiedTable]->IsBreakableOccupancy();
 		observation.heartBPM = heart->GetBPM();
 		observation.sound = hearing->Hear(brain->GetPosition(), monsterFloor);
+		// 1F: from the TRG01_04 cinematic (Stitch walks to the hall radio and smashes it)
+		// until TRG01_05 or toilet.arrival ends the smash loop, the radio outranks the
+		// player: footsteps, heartbeat and wrong steps do not pull him off it.
+		// Not gated on radio.broadcast: TRG01_03 sets it and may not have fired.
+		if (levelScenario && observation.sound && observation.sound->player && !levelScenario->Flag("broken:radio.target")
+			&& (levelScenario->Flag("smashloop:radio.target")
+				|| ((levelScenario->moving || levelScenario->scriptMonster) && levelScenario->moveID == "radio.target"))) { observation.sound.reset(); }
 		if(levelScenario && levelScenario->Flag("chase") && (levelScenario->cut>0 || levelScenario->moving || levelScenario->scriptMonster) && (!observation.sound || observation.sound->kind!=SoundKind::Lure)) observation.sound=SoundStimulus{player->GetPosition(),99999,SoundKind::Foot,playerFloor,true,hearing->GetSequence()+1,false,true,100,StitchState::Chase};
 		observation.inCrawl = traversal->GetLink()&&traversal->GetLink()->kind==TraversalKind::Crawl;
 		observation.onLadder = player->GetMode() == PlayerMode::Ladder;
@@ -1587,9 +1698,27 @@ void BabyDollApplication::Present(float deltaTime)
 	const bool lowPose = mode == PlayerMode::Hidden || mode == PlayerMode::Exiting
 		|| (traversal->GetLink() && traversal->GetLink()->kind == TraversalKind::Crawl);
 	auto* playerFillTransform = playerFillLight->GetGameObject()->GetComponent<TransformComponent>();
-	playerFillTransform->SetPosition({0.0f, lowPose ? 86.0f : 138.0f, 0.0f});
-	playerFillLight->SetRange(lowPose ? 125.0f : 180.0f);
-	playerFillLight->SetEnabled(!inspect && !grayboxReview && mode != PlayerMode::Caught);
+	// Height, range and on/off come from the prefab's Player local fill. Low poses keep the old
+	// proportions (138 -> 86 cm high, 180 -> 125 cm range). A value changed in the inspector since
+	// the last frame is taken as the new standing value, so the light can be tuned during Play.
+	constexpr float LowHeight = 86.0f / 138.0f, LowRange = 125.0f / 180.0f;
+	const Vector3 shownPosition = playerFillTransform->GetPosition();
+	if (PrototypeMath::Distance(shownPosition, playerFill.appliedPosition) > 0.01f)
+	{
+		playerFill.position = shownPosition;
+		if (lowPose) { playerFill.position.y /= LowHeight; }
+	}
+	if (std::abs(playerFillLight->GetRange() - playerFill.appliedRange) > 0.01f)
+	{
+		playerFill.range = playerFillLight->GetRange() / (lowPose ? LowRange : 1.0f);
+	}
+	if (playerFillLight->IsEnabled() != playerFill.appliedEnabled) { playerFill.enabled = playerFillLight->IsEnabled(); }
+	playerFill.appliedPosition = { playerFill.position.x, playerFill.position.y * (lowPose ? LowHeight : 1.0f), playerFill.position.z };
+	playerFill.appliedRange = playerFill.range * (lowPose ? LowRange : 1.0f);
+	playerFill.appliedEnabled = playerFill.enabled && !inspect && mode != PlayerMode::Caught;
+	playerFillTransform->SetPosition(playerFill.appliedPosition);
+	playerFillLight->SetRange(playerFill.appliedRange);
+	playerFillLight->SetEnabled(playerFill.appliedEnabled);
 	const float playerSpeed = traversal->IsActive() ? traversal->GetSpeed() : player->GetSpeed();
 	const float characterElapsed = !paused || (playerUi && (StartScreenOpen() || respawnWaiting)) ? deltaTime : 0.0f;
 	if (playerAnimator) { PresentPlayerCharacter(characterElapsed, playerSpeed); }
@@ -1599,7 +1728,7 @@ void BabyDollApplication::Present(float deltaTime)
 	monsterObject->GetComponent<TransformComponent>()->SetPosition(monsterPosition);
 	const float monsterYaw = PrototypeMath::ApproachAngle(previousMonsterYaw, brain->GetYaw(), interpolation);
 	const bool chasing = brain->GetState() == StitchState::Chase;
-	const bool showThreat = !inspect && !grayboxReview && mode != PlayerMode::Caught && progress.stage != EscapeStage::Cleared;
+	const bool showThreat = !inspect && mode != PlayerMode::Caught && progress.stage != EscapeStage::Cleared;
 	const float chaseTarget = chasing && showThreat ? 1.0f : 0.0f;
 	chaseViewWeight += (chaseTarget - chaseViewWeight) * PrototypeMath::Response(chaseTarget > chaseViewWeight ? 10.0f : 4.0f, deltaTime);
 	auto* frontLightTransform = monsterFrontLight->GetGameObject()->GetComponent<TransformComponent>();
@@ -1609,7 +1738,7 @@ void BabyDollApplication::Present(float deltaTime)
 	const float presentedMonsterYaw = mode == PlayerMode::Caught ? caughtCamera->GetFacingYaw() : monsterYaw;
 	auto* frontFillTransform = monsterFrontFill->GetGameObject()->GetComponent<TransformComponent>();
 	frontFillTransform->SetPosition(monsterPosition + PrototypeMath::Direction(presentedMonsterYaw) * 105.0f + Vector3{0.0f, 155.0f, 0.0f});
-	monsterFrontFill->SetEnabled(stitchRedLightEnabled && monsterFrontFillPlaced && (showThreat || (mode == PlayerMode::Caught && !inspect && !grayboxReview)));
+	monsterFrontFill->SetEnabled(stitchRedLightEnabled && monsterFrontFillPlaced && (showThreat || (mode == PlayerMode::Caught && !inspect)));
 	monsterObject->GetComponent<TransformComponent>()->SetRotation({ 0.0f, presentedMonsterYaw + visualYawOffset, 0.0f });
 	float playbackRate = 1.0f;
 	if (!inspect && mode != PlayerMode::Caught)
@@ -1711,7 +1840,7 @@ void BabyDollApplication::Present(float deltaTime)
 	}
 	PresentLurePath();
 	const Vector3 target = inspect ? monsterPosition + Vector3{ 0.0f, 155.0f, 0.0f } : playerPosition + Vector3{ 0.0f, config.cameraAimHeight, 0.0f };
-	if (mode == PlayerMode::Caught && !inspect)
+	if (mode == PlayerMode::Caught && !inspect && !caughtByHazard)
 	{
 		Vector3 head;
 		// 곰돌이는 촉수와 벌어진 몸을 담고, 가져온 모델은 애니메이션 머리를 추적한다.
@@ -1805,6 +1934,9 @@ void BabyDollApplication::Present(float deltaTime)
 			}
 			else
 			{
+				// Back to the player's view: a slow, even turn, not a snap (the exit
+				// shot can look from far to the side of where the orbit sits).
+				orbit->SetReleaseBlendSeconds(levelScenario ? levelScenario->Tune("crawlExitBlendTime", 1.2f) : 1.2f);
 				crawlExit = {};
 			}
 		}
@@ -1902,19 +2034,6 @@ void BabyDollApplication::Present(float deltaTime)
 		}
 	}
 	ApplyImpactShake(paused ? 0.0f : deltaTime);
-	if(grayboxReview)
-	{
-		auto* transform=camera->GetGameObject()->GetComponent<TransformComponent>();
-		transform->SetPosition({-2900.0f,4100.0f,-3200.0f});
-		transform->SetRotation({46.0f,42.0f,0.0f});
-		camera->SetVerticalFovDegrees(58.0f);
-	}
-	for(const auto& roof:reviewRoofs)
-	{
-		if(GameObject* object=world->FindGameObject(roof.first)) {object->GetComponent<TransformComponent>()->SetPosition(roof.second+(grayboxReview?Vector3{0.0f,-10000.0f,0.0f}:Vector3{}));}
-	}
-	if(sceneAmbient) {sceneAmbient->SetIntensity(grayboxReview?0.8f:config.ambientIntensity);}
-	if(sceneFill) {sceneFill->SetIntensity(grayboxReview?0.8f:config.directionalIntensity);}
 	caughtLight->SetIntensity(mode == PlayerMode::Caught && !inspect ? 1.5f : 0.0f);
 	if(!monsterPlaced){monsterObject->GetComponent<TransformComponent>()->SetScale({0.00001f,0.00001f,0.00001f});monsterFrontLight->SetEnabled(false);monsterFrontFill->SetEnabled(false);}
 	caughtLight->SetRange(voxelMonster?900.0f:400.0f);
@@ -1922,6 +2041,20 @@ void BabyDollApplication::Present(float deltaTime)
 	{
 		camera->GetGameObject()->GetComponent<TransformComponent>()->SetTransform(online->remoteCamera);
 		camera->SetVerticalFovDegrees(online->remoteFov);
+	}
+}
+
+void BabyDollApplication::ApplyFurSettings()
+{
+	if (playerFurShown != playerFurEnabled && playerCharacter.IsCustom())
+	{
+		ApplyCharacterFur(playerVisual, playerCharacter, playerFurEnabled);
+		playerFurShown = playerFurEnabled;
+	}
+	if (stitchFurShown != stitchFurEnabled && stitchCharacter.IsCustom())
+	{
+		ApplyCharacterFur(monsterVisual, stitchCharacter, stitchFurEnabled);
+		stitchFurShown = stitchFurEnabled;
 	}
 }
 
@@ -1995,9 +2128,9 @@ void BabyDollApplication::Update(const InputState& input, float deltaTime)
 		if (captured && runningScenario) { scenarioEscMenu = true; SetCaptured(false); }
 		else if (captured) { paused = true; SetCaptured(false); }
 		else if (scenarioEscMenu) { ResumeScenarioGuide(); }
-		else if (!inspect) { grayboxReview=false; paused = false; SetCaptured(true); }
+		else if (!inspect) { paused = false; SetCaptured(true); }
 	}
-	if (frame.toggleDiagnostics) { showDebug = !showDebug; }
+	if (frame.toggleDiagnostics) { ToggleDeveloperTools(); }
 	const bool orbitInput = captured && !justCaptured && (!playerUi || playerUi->transition <= 0);
 	if (!scenarioModal && player->GetMode() != PlayerMode::Caught && !traversal->UsesFixedCamera())
 	{
@@ -2036,6 +2169,7 @@ void BabyDollApplication::Update(const InputState& input, float deltaTime)
 	PresentScenarioCamera();
 	UpdateWidgetHud(elapsed);
 	UpdateWidgetMenus(input, elapsed);
+	ApplyFurSettings();
 	UpdateWidgetLevelFade();
 	UpdateInteractionPrompt();
 	CameraViewInfo audioView;
@@ -2190,16 +2324,16 @@ void BabyDollApplication::ApplyCameraEffects()
 {
 	if (!world || !camera || !player) { return; }
 	// Main layer uses the room lights. Default environment IBL otherwise lights the room even with all lamps off.
-	Hakko::DataHub::SetLayerEnvIntensity(grayboxReview || inspect ? 0.65f : 0.0f);
+	Hakko::DataHub::SetLayerEnvIntensity(inspect ? 0.65f : 0.0f);
 	constexpr const char* ChaseViewShader = "Game/Content/BabyDoll/Shaders/ChaseView_PS.hlsl";
 	std::string shader;
 	std::vector<float> parameters;
-	if (!inspect && !grayboxReview && player->GetMode() == PlayerMode::Caught)
+	if (!inspect && player->GetMode() == PlayerMode::Caught)
 	{
 		shader = ChaseViewShader;
 		parameters = { 0.0f, 0.82f * PrototypeMath::Response(15.0f, caughtTime), 0.0f };
 	}
-	else if (!inspect && !grayboxReview && progress.stage != EscapeStage::Cleared && chaseViewWeight > 0.005f)
+	else if (!inspect && progress.stage != EscapeStage::Cleared && chaseViewWeight > 0.005f)
 	{
 		shader = ChaseViewShader;
 		parameters = { 0.055f * chaseViewWeight, 0.76f * chaseViewWeight, std::floor(gameTime * 24.0f) };
@@ -2249,7 +2383,6 @@ void BabyDollApplication::Shutdown() noexcept
 	playerFillLight = nullptr;
 	lamps.clear();
 	lampRooms.clear();
-	sceneAmbient=nullptr; sceneFill=nullptr; reviewRoofs.clear();
 	player = nullptr;
 	heart = nullptr;
 	hearing = nullptr;

@@ -8,6 +8,7 @@
 #include "CheckpointWriter.h"
 #include "Component/BoxColliderComponent.h"
 #include "InteractionTrigger.h"
+#include "SceneryCollision.h"
 #include "HideTableStages.h"
 #include "Physics/CollisionProfile.h"
 #include "Component/CameraComponent.h"
@@ -50,7 +51,9 @@ namespace
 	// cost nothing at load; every other box collider is a permanent body.
 	bool CountsTowardPhysicsBudget(const GameObject& object)
 	{
-		return object.GetComponent<BoxColliderComponent>() && !InteractionTrigger::IsTriggerObject(object);
+		// Scenery colliders (walls, floors, props on map art) are game collision in
+		// GameplaySpace; their static bodies are cheap and are not counted.
+		return object.GetComponent<BoxColliderComponent>() && !InteractionTrigger::IsTriggerObject(object) && !SceneryCollision::IsScenery(object);
 	}
 
 	const ContentItem* SourceItem(const ContentDocument& document, const std::string& source)
@@ -432,6 +435,8 @@ namespace
 		constexpr float PlayerOnlyPassHeight = 200.0f;
 		for (const auto& [low, high] : monsterBlocked)
 			result.obstacles.push_back({low, high, true, false, PlayerOnlyPassHeight, false});
+		// Map art colliders come last, so no placement obstacle index moves.
+		SceneryCollision::Append(e.scenery, result);
 	}
 } // namespace
 
@@ -445,6 +450,8 @@ void BabyDollApplication::InitializeContentScene()
 	auto& e = *contentScene;
 	e.originalSpace = space;
 	e.originalTraversal = traversal->links;
+	e.scenery = SceneryCollision::Collect(*world);
+	Log::Write(LogLevel::Info, "SceneryCollision", "Map art colliders: " + std::to_string(e.scenery.obstacles.size()) + " obstacles, " + std::to_string(e.scenery.ground.size()) + " floors");
 	e.original = {};
 }
 
@@ -828,7 +835,13 @@ bool BabyDollApplication::ApplyContentScene()
 				}
 			}
 			} // generated fallback for placements without a map object
-			if (added)
+			// The Player prefab is its own Player Start. The player shows and lights itself: the
+			// scenario's marker hiding (it blanks a marker's meshes) must not reach the character.
+			if (added && added == playerObject)
+			{
+				added->GetComponent<TransformComponent>()->SetTransform(i.transform);
+			}
+			else if (added)
 			{
 				e.runtimeRoots[i.id] = added->GetObjectID();
 				added->GetComponent<TransformComponent>()->SetTransform(i.transform);
@@ -1403,6 +1416,8 @@ void BabyDollApplication::BuildContentGameplay()
 			binding.door = Add<DoorComponent>(*root);
 			binding.door->keyID = item.requiredKeyID;
 			binding.door->kind = ParseDoorKind(item.doorType);
+			binding.door->breakKnocksOverride = item.breakKnockCount;
+			binding.door->knockIntervalOverride = item.knockInterval;
 			binding.door->useDuration = item.openSeconds;
 			binding.door->Restore({item.initiallyLocked && item.requiredKeyID != 0, false, 0});
 		}
@@ -1668,7 +1683,7 @@ void BabyDollApplication::StepContentGameplay(float dt)
 			if (hand >= 0)
 			{
 				// 미끼(오리·라디오)는 늘 머리 위에, 다른 물건은 통로를 기어갈 때만 머리 위에 얹는다.
-				const bool headCarry=item.behavior==ContentBehavior::Lure||(traversal->GetLink()&&traversal->GetLink()->kind==TraversalKind::Crawl);
+				const bool headCarry=CarriedOnHead(item)||(traversal->GetLink()&&traversal->GetLink()->kind==TraversalKind::Crawl);
 				transform.position = headCarry?Vector3{0,item.halfExtents.y,0}:Vector3{0,-32,12};
 				transform.rotation = {};
 				if(item.role=="radio"&&camera){auto* anchor=GetPlayerHandAnchor(hand);if(anchor){const auto parent=anchor->GetComponent<TransformComponent>()->GetWorldTransform();const auto eye=camera->GetGameObject()->GetComponent<TransformComponent>()->GetWorldPosition();const auto direction=eye-parent.ToMatrix().TransformPoint(transform.position);Matrix4x4 inverse;if(Matrix4x4::CreateFromQuaternion(parent.rotation).GetAffineInverse(inverse)){const auto wanted=Quaternion::CreateFromEulerAngles({0,std::atan2(direction.x,direction.z)*57.2957795f,0});transform.rotation=Quaternion::CreateFromRotationMatrix(Matrix4x4::CreateFromQuaternion(wanted)*inverse);}}}

@@ -70,6 +70,10 @@ void PlayerUi::Load() {
     rearCam = d["rearCam"].GetBool();
   if (d.HasMember("stitchRedLight") && d["stitchRedLight"].IsBool())
     stitchRedLight = d["stitchRedLight"].GetBool();
+  if (d.HasMember("playerFur") && d["playerFur"].IsBool())
+    playerFur = d["playerFur"].GetBool();
+  if (d.HasMember("stitchFur") && d["stitchFur"].IsBool())
+    stitchFur = d["stitchFur"].GetBool();
   if (d.HasMember("smashShake") && d["smashShake"].IsBool())
     smashShake = d["smashShake"].GetBool();
   if (d.HasMember("invertY") && d["invertY"].IsBool())
@@ -127,6 +131,8 @@ bool PlayerUi::Save() const {
     << ",\"mistakeFlash\":" << (mistakeFlash ? "true" : "false")
     << ",\"rearCam\":" << (rearCam ? "true" : "false")
     << ",\"stitchRedLight\":" << (stitchRedLight ? "true" : "false")
+    << ",\"playerFur\":" << (playerFur ? "true" : "false")
+    << ",\"stitchFur\":" << (stitchFur ? "true" : "false")
     << ",\"smashShake\":" << (smashShake ? "true" : "false")
     << ",\"invertY\":" << (invertY ? "true" : "false")
     << ",\"footHint\":" << (footHint ? "true" : "false")

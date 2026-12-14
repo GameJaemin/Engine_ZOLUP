@@ -87,5 +87,5 @@ namespace
 
 bool RegisterColliderVisualizer(ComponentVisualizerRegistry& registry)
 {
-	return registry.Register<ColliderComponent>({ .showName = "Collider", .drawLines = DrawColliderLines });
+	return registry.Register<ColliderComponent>({ .showName = "Collider", .showCategory = "Components", .drawLines = DrawColliderLines });
 }

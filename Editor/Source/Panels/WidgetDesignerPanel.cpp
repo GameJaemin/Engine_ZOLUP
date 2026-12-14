@@ -12,9 +12,9 @@
 #include "UI/Widget.h"
 #include "UI/WidgetLayer.h"
 #include "UI/WidgetTreeFile.h"
+#include "SubViewportImage.h"
 #include "WidgetPreviewViewport.h"
 #include "World.h"
-#include "WorldContext.h"
 
 #include <imgui.h>
 #include <imgui_stdlib.h>
@@ -69,10 +69,11 @@ namespace
 	}
 }
 
-void WidgetDesignerPanel::Initialize(WorldContext& newPreviewContext, WidgetPreviewViewport& newPreviewViewport, EditorUndoRedo& newUndoRedo)
+void WidgetDesignerPanel::Initialize(Engine& engine, EditorUndoRedo& newUndoRedo)
 {
-	previewContext = &newPreviewContext;
-	previewViewport = &newPreviewViewport;
+	std::unique_ptr<WidgetPreviewViewport> viewport = std::make_unique<WidgetPreviewViewport>();
+	previewViewport = viewport.get();
+	previewScene.Initialize(engine, std::move(viewport));
 	undoRedo = &newUndoRedo;
 }
 
@@ -244,10 +245,7 @@ bool WidgetDesignerPanel::TakeCloseRequest()
 void WidgetDesignerPanel::Shutdown()
 {
 	if (undoRedo != nullptr) { undoRedo->Unregister(*this); }
-	if (previewViewport != nullptr && !previewViewport->ShutdownRenderTarget())
-	{
-		Log::Write(LogLevel::Error, "Editor", "Failed to request widget preview render target release");
-	}
+	previewScene.Shutdown();
 	// 미리보기 World는 엔진이 파괴하므로 떼지 않고 잊는다.
 	previewRoot = nullptr;
 }
@@ -517,25 +515,11 @@ void WidgetDesignerPanel::DrawPreview()
 	// 정수 픽셀로 바꿨을 때 너비와 높이가 모두 1 이상인 경우만 준비한다.
 	if (width < 1.0f || height < 1.0f) { return; }
 
-	const std::uint32_t pixelWidth = static_cast<std::uint32_t>(width);
-	const std::uint32_t pixelHeight = static_cast<std::uint32_t>(height);
-	if (!previewViewport->PrepareRenderTarget(pixelWidth, pixelHeight))
-	{
-		ImGui::TextUnformatted("Could not prepare the preview render target.");
-		return;
-	}
-
-	const Hakko::DataHub::TexID textureID = previewViewport->GetRenderTarget()->FindTextureID();
-	if (textureID == 0) { return; }
-
 	// 남는 쪽을 반씩 비워 가운데에 둔다.
 	const ImVec2 cursor = ImGui::GetCursorPos();
 	ImGui::SetCursorPos(ImVec2{ cursor.x + (available.x - width) * 0.5f, cursor.y + (available.y - height) * 0.5f });
-	const ImVec2 imageSize{ static_cast<float>(pixelWidth), static_cast<float>(pixelHeight) };
-	// 보이지 않는 버튼이 마우스를 받아, 이미지 위에서 끌 때 창이 함께 움직이지 않게 한다. 이미지는 그 자리에 그린다.
-	ImGui::InvisibleButton("##PreviewInput", imageSize);
+	if (!DrawSubViewportImage(*previewViewport, static_cast<std::uint32_t>(width), static_cast<std::uint32_t>(height), "##PreviewInput")) { return; }
 	const ImVec2 imageMin = ImGui::GetItemRectMin();
-	ImGui::GetWindowDrawList()->AddImage(static_cast<ImTextureID>(textureID), imageMin, ImVec2{ imageMin.x + imageSize.x, imageMin.y + imageSize.y });
 
 	// 이미지는 렌더 타깃과 같은 픽셀 크기로 그리므로, 이미지 안 픽셀 좌표가 곧 위젯의 절대 좌표다.
 	HandlePreviewMouse(Vector2{ imageMin.x, imageMin.y });
@@ -766,7 +750,7 @@ void WidgetDesignerPanel::RebuildPreview()
 	// 끌던 위젯이 파괴되므로 끌기를 버린다.
 	previewDrag.reset();
 	ClearPreview();
-	World* world = previewContext->GetWorld();
+	World* world = previewScene.GetWorld();
 	if (world == nullptr) { return; }
 
 	// 만들 수 없으면 원인을 로그로 남기고 nullptr이다. AddRootWidget은 nullptr을 받지 않고 nullptr을 돌려준다.
@@ -775,7 +759,7 @@ void WidgetDesignerPanel::RebuildPreview()
 
 void WidgetDesignerPanel::ClearPreview()
 {
-	World* world = previewContext->GetWorld();
+	World* world = previewScene.GetWorld();
 	if (previewRoot != nullptr && world != nullptr)
 	{
 		// 돌려받은 위젯은 여기서 파괴된다.

@@ -1,5 +1,6 @@
 #include "Engine.h"
 
+#include "AssetManager.h"
 #include "Core/FrameTimer.h"
 #include "Core/Log.h"
 #include "Core/Math/Vector2.h"
@@ -32,6 +33,9 @@
 
 namespace
 {
+	// 에디터와 게임이 함께 쓰는 ImGui 기본 글꼴이다. ImGui 내장 글꼴에는 한글이 없다.
+	constexpr const char* DefaultGuiFontPath = "Engine/Content/Fonts/NotoSansCJKkr-Regular.otf";
+
 	// 후처리 슬롯 0에 ACES 톤매핑을 설정한다. saturation은 0이면 흑백, 1이면 기본 채도다.
 	void ConfigureTonemap(std::uint8_t layer, float saturation)
 	{
@@ -82,7 +86,7 @@ namespace
 		}
 	}
 
-	FramePreparationResult PrepareRenderRequest(const SceneRenderRequest& request, const ViewportRect& renderArea, const Hakko::DataHub::ShadowAtlas& shadowAtlas, std::uint8_t layer, float elapsedSeconds)
+	FramePreparationResult PrepareRenderRequest(const SceneRenderRequest& request, const ViewportRect& renderArea, const SceneShadowAtlases& shadowAtlases, std::uint8_t layer, float elapsedSeconds)
 	{
 		float projectionAspectRatio = renderArea.width / renderArea.height;
 		Hakko::DataHub::ViewTarget output{};
@@ -106,7 +110,7 @@ namespace
 		}
 
 		RenderScene& scene = request.scene.get();
-		const FramePreparationResult result = scene.PrepareFrame(request.camera, renderArea, projectionAspectRatio, shadowAtlas, request.debugDraws, request.hiddenGameObjects, layer);
+		const FramePreparationResult result = scene.PrepareFrame(request.view, renderArea, projectionAspectRatio, shadowAtlases, layer);
 		if (result == FramePreparationResult::Ready)
 		{
 			Hakko::DataHub::SetLayerCompositeTarget(output, layer);
@@ -117,8 +121,8 @@ namespace
 			Hakko::DataHub::SendRTB(time, layer);
 
 			// 요청마다 채도와 후처리 목록이 다를 수 있어 매 프레임 그 요청이 쓰는 레이어에 보낸다.
-			ConfigureTonemap(layer, request.saturation);
-			PostProcessPasses::Configure(layer, request.postProcessPasses);
+			ConfigureTonemap(layer, request.view.saturation);
+			PostProcessPasses::Configure(layer, request.view.postProcessPasses);
 		}
 
 		return result;
@@ -134,11 +138,7 @@ namespace
 		SceneView view;
 		if (!viewport.BuildSceneView(view)) { return std::nullopt; }
 
-		SceneRenderRequest request{ world->GetRenderScene(), view.camera, viewport.GetRenderTarget(), view.saturation };
-		request.postProcessPasses = std::move(view.postProcessPasses);
-		request.debugDraws = std::move(view.debugDraws);
-		request.hiddenGameObjects = std::move(view.hiddenGameObjects);
-		return request;
+		return SceneRenderRequest{ world->GetRenderScene(), viewport.GetRenderTarget(), std::move(view) };
 	}
 
 	// 뷰포트가 그려지는 출력 대상의 픽셀 크기다. 출력 대상이 없으면 창 크기(clientSize)다.
@@ -151,6 +151,12 @@ namespace
 		return clientSize;
 	}
 
+	// 뷰포트 출력 대상 전체를 덮는 UI 루트다. 절대 좌표는 출력 대상의 왼쪽 위가 (0, 0)이다.
+	Geometry MakeViewportRootGeometry(const Vector2& outputSize)
+	{
+		return MakeRootGeometry(Vector2{ 0.0f, 0.0f }, outputSize, ComputeUIScale(outputSize, UIDesignSize));
+	}
+
 	// 뷰포트가 보여 주는 World의 위젯 층을 출력 대상 크기(outputSize)에 맞춰 배치한다.
 	void LayoutViewportWidgets(Viewport& viewport, const Vector2& outputSize)
 	{
@@ -158,9 +164,19 @@ namespace
 		World* world = context != nullptr ? context->GetWorld() : nullptr;
 		if (world == nullptr) { return; }
 
-		// 위젯의 절대 좌표는 출력 대상의 왼쪽 위가 (0, 0)이다.
-		const float uiScale = ComputeUIScale(outputSize, UIDesignSize);
-		world->GetWidgetLayer().Layout(MakeRootGeometry(Vector2{ 0.0f, 0.0f }, outputSize, uiScale));
+		world->GetWidgetLayer().Layout(MakeViewportRootGeometry(outputSize));
+	}
+
+	// 뷰포트가 보여 주는 World의 WidgetComponent 위젯을 camera로 투영해 배치하고 drawList 뒤에 넣는다. HUD보다 먼저 불러 아래에 그린다.
+	void LayoutAndPaintWorldWidgets(Viewport& viewport, const Vector2& outputSize, const CameraViewInfo& camera, WidgetDrawList& drawList)
+	{
+		WorldContext* context = viewport.GetWorldContext();
+		World* world = context != nullptr ? context->GetWorld() : nullptr;
+		if (world == nullptr) { return; }
+
+		WorldWidgetScreenLayer& layer = world->GetWorldWidgetScreenLayer();
+		layer.Layout(MakeViewportRootGeometry(outputSize), camera);
+		layer.Paint(drawList);
 	}
 
 	// 뷰포트가 보여 주는 World의 위젯 층이 그릴 요소를 drawList 뒤에 넣는다. LayoutViewportWidgets 뒤에 호출한다.
@@ -334,7 +350,8 @@ bool Engine::Initialize(bool enableGui)
 	// 렌더러는 Init 중 현재 ImGui Context에 출력 백엔드를 등록하므로 Context를 먼저 만든다.
 	if (enableGui)
 	{
-		if (!imguiSystem.Initialize(windowsApplication.GetWindowHandle()))
+		// 읽기 실패 이유는 LoadFont가 로그로 남긴다. 글꼴이 없어도 GUI는 영문으로 동작한다.
+		if (!imguiSystem.Initialize(windowsApplication.GetWindowHandle(), AssetManager::Get().LoadFont(DefaultGuiFontPath)))
 		{
 			Log::Write(LogLevel::Error, "Engine", "ImGui initialization failed");
 			return false;
@@ -382,10 +399,9 @@ bool Engine::Initialize(bool enableGui)
 		}
 	}
 
-	directionalShadowAtlas = Hakko::DataHub::CreateShadowAtlas(L"DirectionalShadow", 2048);
-	if (directionalShadowAtlas.size == 0)
+	if (!RenderScene::CreateShadowAtlases(shadowAtlases))
 	{
-		Log::Write(LogLevel::Error, "Engine", "Directional shadow atlas registration failed");
+		Log::Write(LogLevel::Error, "Engine", "Shadow atlas registration failed");
 		return false;
 	}
 
@@ -501,9 +517,15 @@ int Engine::RunFrameLoop(IApplication& application)
 		Hakko::DataHub::ClearDebugDrawRequests();
 		Hakko::DataHub::ClearDebugMaskDrawRequests();
 		// 그리기 요청을 비운 뒤에도 남는 깊이 출력과 캐스케이드 범위를 초기화한다.
-		Hakko::DataHub::RTB_SetShadowCascade shadow{};
-		shadow.enable = false;
-		Hakko::DataHub::SendRTB(shadow);
+		for (std::uint8_t cascade = 0; cascade < RENDER_BUILTIN_CSM_MAX; ++cascade)
+		{
+			Hakko::DataHub::RTB_SetShadowCascade shadow{};
+			shadow.enable = false;
+			shadow.cascade = cascade;
+			Hakko::DataHub::SendRTB(shadow);
+		}
+		// 로컬 그림자 출력도 장면이 매 프레임 다시 켜므로 모두 끈다. 장면이 없는 프레임에 빈 깊이 맵을 지우지 않게 한다.
+		for (Hakko::DataHub::RTB_ActionDraw& action : Hakko::DataHub::LayerList[0].actionLocalSDWs) { action.output.useDS = false; }
 		Hakko::DataHub::SetLayerBackground(0);
 		Hakko::DataHub::SetLayerCompositeTarget({});
 		Hakko::DataHub::SetLayerViewport(Hakko::DataHub::Layer_Viewport{ renderArea.x, renderArea.y, renderArea.width, renderArea.height });
@@ -516,8 +538,14 @@ int Engine::RunFrameLoop(IApplication& application)
 		std::vector<SceneRenderRequest> captureRequests;
 		// 캡처를 이미 모은 장면이다. 같은 World를 여러 뷰포트가 보여도 캡처는 한 번만 그린다.
 		std::vector<const RenderScene*> capturedScenes;
-		// 장면 준비에 성공한 뷰포트와 그 렌더 레이어다. UI를 같은 레이어에 그린다.
-		std::vector<std::pair<Viewport*, std::uint8_t>> renderedViewports;
+		// 장면 준비에 성공한 뷰포트다. UI를 같은 레이어에, 장면과 같은 카메라로 그린다.
+		struct RenderedViewport
+		{
+			Viewport* viewport = nullptr;
+			std::uint8_t layer = 0U;
+			CameraViewInfo camera;
+		};
+		std::vector<RenderedViewport> renderedViewports;
 		for (const std::unique_ptr<Viewport>& viewport : viewports)
 		{
 			std::optional<SceneRenderRequest> request = BuildSceneRenderRequest(*viewport);
@@ -529,10 +557,10 @@ int Engine::RunFrameLoop(IApplication& application)
 			}
 
 			ResizeRenderLayers(nextLayer + 1U);
-			const FramePreparationResult result = PrepareRenderRequest(*request, renderArea, directionalShadowAtlas, nextLayer, static_cast<float>(elapsedSeconds));
+			const FramePreparationResult result = PrepareRenderRequest(*request, renderArea, shadowAtlases, nextLayer, static_cast<float>(elapsedSeconds));
 			if (result == FramePreparationResult::Failed) { return 1; }
 			if (result != FramePreparationResult::Ready) { continue; }
-			renderedViewports.emplace_back(viewport.get(), nextLayer);
+			renderedViewports.push_back({ viewport.get(), nextLayer, request->view.camera });
 			++nextLayer;
 
 			// 그린 World의 캡처를 함께 그린다. 게임과 에디터 Play가 같은 경로를 쓴다.
@@ -559,7 +587,7 @@ int Engine::RunFrameLoop(IApplication& application)
 			}
 
 			ResizeRenderLayers(nextLayer + 1U);
-			const FramePreparationResult result = PrepareRenderRequest(capture, renderArea, directionalShadowAtlas, nextLayer, static_cast<float>(elapsedSeconds));
+			const FramePreparationResult result = PrepareRenderRequest(capture, renderArea, shadowAtlases, nextLayer, static_cast<float>(elapsedSeconds));
 			if (result == FramePreparationResult::Failed) { return 1; }
 			if (result == FramePreparationResult::Ready)
 			{
@@ -578,21 +606,22 @@ int Engine::RunFrameLoop(IApplication& application)
 		// 같은 World를 여러 뷰포트가 보면 배치 결과를 서로 덮어쓰므로, 뷰포트마다 배치한 직후에 그린다.
 		const Vector2 clientSize{ static_cast<float>(clientWidth), static_cast<float>(clientHeight) };
 		WidgetDrawList widgetDrawList;
-		for (const std::pair<Viewport*, std::uint8_t>& rendered : renderedViewports)
+		for (const RenderedViewport& rendered : renderedViewports)
 		{
-			Viewport& viewport = *rendered.first;
+			Viewport& viewport = *rendered.viewport;
 			const Vector2 outputSize = GetViewportOutputSize(viewport, clientSize);
 			// 그리지 않는 뷰포트도 빈 목록으로 Submit해야 지난 프레임에 이 레이어에 보낸 UI 요청이 비워진다.
 			widgetDrawList.clear();
 			if (viewport.ShouldDrawWidgets())
 			{
+				LayoutAndPaintWorldWidgets(viewport, outputSize, rendered.camera, widgetDrawList);
 				LayoutViewportWidgets(viewport, outputSize);
 				PaintViewportWidgets(viewport, widgetDrawList);
 			}
 
 			// 레이어는 창 크기로 그려진 뒤 출력 대상 크기로 늘려진다. 출력 대상의 픽셀을 창의 픽셀로 바꿔 보낸다.
 			const Vector2 outputToLayerScale{ clientSize.x / outputSize.x, clientSize.y / outputSize.y };
-			widgetRenderer.Submit(widgetDrawList, rendered.second, outputToLayerScale);
+			widgetRenderer.Submit(widgetDrawList, rendered.layer, outputToLayerScale);
 		}
 
 		// 장면이 없어도 같은 프레임의 자원 요청과 GUI를 처리한다.
@@ -709,7 +738,7 @@ bool Engine::Shutdown()
 	if (shouldFinalizeDataHub)
 	{
 		Hakko::DataHub::Finalize();
-		directionalShadowAtlas = {};
+		shadowAtlases = {};
 		shouldFinalizeDataHub = false;
 	}
 	renderer.reset();

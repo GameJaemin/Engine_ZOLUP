@@ -1,0 +1,171 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v5.2.40",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Metal Locker",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "SM_StaffLounge_MetalLocker"
+    }
+  ],
+  "materials": [
+    {
+      "name": "c7f65326_7906_4d75_9f8a_9c8a6b439945",
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicRoughnessTexture": {
+          "index": 2
+        }
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "SM_StaffLounge_MetalLocker",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2,
+            "TANGENT": 3
+          },
+          "indices": 4,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "Locker_Normal",
+      "uri": "Locker_Normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "Metal_Locker_BaseColor",
+      "uri": "Metal_Locker_BaseColor.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "Locker_Metallic-Locker_Roughness",
+      "uri": "Locker_Metallic-Locker_Roughness.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 1330,
+      "max": [
+        1,
+        0.7057901620864868,
+        0.3336590826511383
+      ],
+      "min": [
+        -1,
+        1.3277645649623082e-09,
+        -0.33365902304649353
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 1330,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 1330,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5126,
+      "count": 1330,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5123,
+      "count": 2886,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 15960,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 15960,
+      "byteOffset": 15960,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 10640,
+      "byteOffset": 31920,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 21280,
+      "byteOffset": 42560,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 5772,
+      "byteOffset": 63840,
+      "target": 34963
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 69612,
+      "uri": "StaffLounge_MetalLocker.bin"
+    }
+  ]
+}

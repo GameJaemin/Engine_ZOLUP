@@ -1,0 +1,204 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v4.5.47",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Music Box Teddy",
+      "nodes": [
+        1
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "Music Box | Teddy"
+    },
+    {
+      "name": "Music Box | Pivot",
+      "children": [
+        0
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "MI_PlayCopy_MusicBoxTeddy",
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.8100000023841858
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "PlayCopy1214_MusicBoxTeddy",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "PlayCopy1214_MusicBoxTeddy_Normal",
+      "uri": "PlayCopy1214_MusicBoxTeddy_Normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "PlayCopy1214_MusicBoxTeddy_BaseColor",
+      "uri": "PlayCopy1214_MusicBoxTeddy_BaseColor.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 2507,
+      "max": [
+        0.21287523210048676,
+        0.9173306226730347,
+        0.33711233735084534
+      ],
+      "min": [
+        -0.22707468271255493,
+        0,
+        -0.25021594762802124
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 2507,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 2507,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 7842,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 5,
+      "type": "SCALAR",
+      "min": [
+        0.0
+      ],
+      "max": [
+        12.0
+      ]
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 5,
+      "type": "VEC4"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 30084,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 30084,
+      "byteOffset": 30084,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 20056,
+      "byteOffset": 60168,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 15684,
+      "byteOffset": 80224,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 95908,
+      "byteLength": 20
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 95928,
+      "byteLength": 80
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 96008,
+      "uri": "PlayCopy1214_MusicBoxTeddy.bin"
+    }
+  ],
+  "animations": [
+    {
+      "name": "MusicBox_Teddy_SlowLoop",
+      "channels": [
+        {
+          "sampler": 0,
+          "target": {
+            "node": 1,
+            "path": "rotation"
+          }
+        }
+      ],
+      "samplers": [
+        {
+          "input": 4,
+          "output": 5,
+          "interpolation": "LINEAR"
+        }
+      ]
+    }
+  ]
+}

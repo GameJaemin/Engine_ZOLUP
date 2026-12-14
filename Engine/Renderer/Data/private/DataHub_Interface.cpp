@@ -402,6 +402,33 @@ namespace Hakko::DataHub
 
     #pragma region SetActionData
 
+    static void ResetEditAction(RTB_ActionEdit& action)
+    {
+        const DataBoxTID keptTypeId = action.actionDataBoxTypeId;
+        const DataBoxID keptId = action.actionDataBoxId;
+
+        action = RTB_ActionEdit();
+        action.actionDataBoxTypeId = keptTypeId;
+        action.actionDataBoxId = keptId;
+    }
+
+    static void ResetComputeAction(RTB_ActionCompute& action)
+    {
+        const DataBoxTID keptTypeId = action.actionDataBoxTypeId;
+        const DataBoxID keptId = action.actionDataBoxId;
+
+        action = RTB_ActionCompute();
+        action.actionDataBoxTypeId = keptTypeId;
+        action.actionDataBoxId = keptId;
+    }
+
+    static void ResetPPAction(RTB_ActionEdit& action)
+    {
+        ResetEditAction(action);
+        action.inputs[0].DSInputType = Action_Input_OrderOnly;
+        action.output.useRT[0] = true;
+    }
+
     static void SetEditActionData(RTB_ActionEdit& action, DrawPropID drawProp, const DtB_EditCustom& data)
     {
         action.drawProp = drawProp;
@@ -430,19 +457,34 @@ namespace Hakko::DataHub
         RTB_ActionEdit& action = LayerList[layer].actionPPs[RTB.ppSlot];
         if (!RTB.enable)
         {
-            action.drawProp = 0;
+            ResetPPAction(action);
             return;
         }
+
+        const float balanceR = 1.0f + RTB.temperature * 0.2f + RTB.tint * 0.1f;
+        const float balanceG = 1.0f - RTB.tint * 0.2f;
+        const float balanceB = 1.0f - RTB.temperature * 0.2f + RTB.tint * 0.1f;
+        const float balanceLuma = balanceR * 0.2126f + balanceG * 0.7152f + balanceB * 0.0722f;
 
         DtB_EditCustom data = DtB_EditCustom();
         data.values[0] = RTB.exposureEV;
         data.values[1] = (float)RTB.mode;
-        data.values[2] = RTB.gainR;
-        data.values[3] = RTB.gainG;
-        data.values[4] = RTB.gainB;
+        data.values[2] = RTB.gainR * balanceR / balanceLuma;
+        data.values[3] = RTB.gainG * balanceG / balanceLuma;
+        data.values[4] = RTB.gainB * balanceB / balanceLuma;
         data.values[5] = RTB.contrast;
         data.values[6] = RTB.saturation;
         data.values[7] = RTB.gamma;
+        data.values[8] = RTB.vibrance;
+        data.values[9] = RTB.shadows.x;
+        data.values[10] = RTB.shadows.y;
+        data.values[11] = RTB.shadows.z;
+        data.values[12] = RTB.midtones.x;
+        data.values[13] = RTB.midtones.y;
+        data.values[14] = RTB.midtones.z;
+        data.values[15] = RTB.highlights.x;
+        data.values[16] = RTB.highlights.y;
+        data.values[17] = RTB.highlights.z;
 
         SetEditActionData(action, RESERVED_DRAWPROP_TONEMAP_ID, data);
     }
@@ -465,7 +507,7 @@ namespace Hakko::DataHub
         RTB_ActionEdit& action = LayerList[layer].actionPPs[RTB.ppSlot];
         if (!RTB.enable)
         {
-            action.drawProp = 0;
+            ResetPPAction(action);
             return;
         }
 
@@ -474,6 +516,271 @@ namespace Hakko::DataHub
         data.values[1] = RTB.spanMaxScale;
 
         SetEditActionData(action, RESERVED_DRAWPROP_FXAA_ID, data);
+    }
+
+    template <>
+    void DataHub::SendRTB<DataHub::RTB_SetFXAAQuality>(const RTB_SetFXAAQuality& RTB, uint8_t layer)
+    {
+        if (layer >= LayerList.size())
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SendRTB: 레이어 범위 밖");
+            return;
+        }
+
+        if (RTB.ppSlot >= RENDER_BUILTIN_PP_MAX)
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SetFXAAQuality: PP 칸 범위 밖");
+            return;
+        }
+
+        RTB_ActionEdit& action = LayerList[layer].actionPPs[RTB.ppSlot];
+        if (!RTB.enable)
+        {
+            ResetPPAction(action);
+            return;
+        }
+
+        DtB_EditCustom data = DtB_EditCustom();
+        data.values[0] = RTB.edgeThresholdScale;
+        data.values[1] = RTB.subPixel;
+
+        SetEditActionData(action, RESERVED_DRAWPROP_FXAA_QUALITY_ID, data);
+    }
+
+    template <>
+    void DataHub::SendRTB<DataHub::RTB_SetSharpen>(const RTB_SetSharpen& RTB, uint8_t layer)
+    {
+        if (layer >= LayerList.size())
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SendRTB: 레이어 범위 밖");
+            return;
+        }
+
+        if (RTB.ppSlot >= RENDER_BUILTIN_PP_MAX)
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SetSharpen: PP 칸 범위 밖");
+            return;
+        }
+
+        RTB_ActionEdit& action = LayerList[layer].actionPPs[RTB.ppSlot];
+        if (!RTB.enable)
+        {
+            ResetPPAction(action);
+            return;
+        }
+
+        DtB_EditCustom data = DtB_EditCustom();
+        data.values[0] = RTB.sharpness;
+
+        SetEditActionData(action, RESERVED_DRAWPROP_SHARPEN_ID, data);
+    }
+
+    template <>
+    void DataHub::SendRTB<DataHub::RTB_SetDoF>(const RTB_SetDoF& RTB, uint8_t layer)
+    {
+        if (layer >= LayerList.size())
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SendRTB: 레이어 범위 밖");
+            return;
+        }
+
+        if (RTB.ppSlot >= RENDER_BUILTIN_PP_MAX)
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SetDoF: PP 칸 범위 밖");
+            return;
+        }
+
+        RTB_ActionEdit& action = LayerList[layer].actionPPs[RTB.ppSlot];
+        if (!RTB.enable)
+        {
+            ResetPPAction(action);
+            return;
+        }
+
+        action.inputs[0].DSInputType = Action_InputType_Convert;
+
+        DtB_EditCustom data = DtB_EditCustom();
+        data.values[0] = RTB.maxBlur;
+        data.values[1] = RTB.focusDistance;
+        data.values[2] = RTB.focusRange;
+        data.values[3] = RTB.nearRange;
+        data.values[4] = RTB.farRange;
+
+        SetEditActionData(action, RESERVED_DRAWPROP_DOF_ID, data);
+    }
+
+    template <>
+    void DataHub::SendRTB<DataHub::RTB_SetGodray>(const RTB_SetGodray& RTB, uint8_t layer)
+    {
+        if (layer >= LayerList.size())
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SendRTB: 레이어 범위 밖");
+            return;
+        }
+
+        if (RTB.ppSlot >= RENDER_BUILTIN_PP_MAX)
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SetGodray: PP 칸 범위 밖");
+            return;
+        }
+
+        RTB_ActionEdit& action = LayerList[layer].actionPPs[RTB.ppSlot];
+        if (!RTB.enable)
+        {
+            ResetPPAction(action);
+            return;
+        }
+
+        action.inputs[0].DSInputType = Action_InputType_Convert;
+
+        DtB_EditCustom data = DtB_EditCustom();
+        data.values[0] = RTB.intensity;
+        data.values[1] = RTB.length;
+        data.values[2] = RTB.decay;
+        data.values[3] = RTB.threshold;
+        data.values[4] = RTB.sunSize;
+        data.values[5] = RTB.sourceRadius;
+
+        SetEditActionData(action, RESERVED_DRAWPROP_GODRAY_ID, data);
+    }
+
+    template <>
+    void DataHub::SendRTB<DataHub::RTB_SetRadialBlur>(const RTB_SetRadialBlur& RTB, uint8_t layer)
+    {
+        if (layer >= LayerList.size())
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SendRTB: 레이어 범위 밖");
+            return;
+        }
+
+        if (RTB.ppSlot >= RENDER_BUILTIN_PP_MAX)
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SetRadialBlur: PP 칸 범위 밖");
+            return;
+        }
+
+        RTB_ActionEdit& action = LayerList[layer].actionPPs[RTB.ppSlot];
+        if (!RTB.enable)
+        {
+            ResetPPAction(action);
+            return;
+        }
+
+        DtB_EditCustom data = DtB_EditCustom();
+        data.values[0] = RTB.zoom;
+        data.values[1] = RTB.spin;
+        data.values[2] = RTB.clearRadius;
+        data.values[3] = RTB.clearFade;
+        data.values[4] = RTB.center.x;
+        data.values[5] = RTB.center.y;
+
+        SetEditActionData(action, RESERVED_DRAWPROP_RADIAL_BLUR_ID, data);
+    }
+
+    template <>
+    void DataHub::SendRTB<DataHub::RTB_SetGlitch>(const RTB_SetGlitch& RTB, uint8_t layer)
+    {
+        if (layer >= LayerList.size())
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SendRTB: 레이어 범위 밖");
+            return;
+        }
+
+        if (RTB.ppSlot >= RENDER_BUILTIN_PP_MAX)
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SetGlitch: PP 칸 범위 밖");
+            return;
+        }
+
+        RTB_ActionEdit& action = LayerList[layer].actionPPs[RTB.ppSlot];
+        if (!RTB.enable)
+        {
+            ResetPPAction(action);
+            return;
+        }
+
+        DtB_EditCustom data = DtB_EditCustom();
+        data.values[0] = RTB.blockShift;
+        data.values[1] = RTB.blockHeight;
+        data.values[2] = RTB.wave;
+        data.values[3] = RTB.waveScale;
+        data.values[4] = RTB.colorSplit;
+        data.values[5] = RTB.scanline;
+        data.values[6] = RTB.rate;
+        data.values[7] = RTB.chance;
+
+        SetEditActionData(action, RESERVED_DRAWPROP_GLITCH_ID, data);
+    }
+
+    template <>
+    void DataHub::SendRTB<DataHub::RTB_SetLens>(const RTB_SetLens& RTB, uint8_t layer)
+    {
+        if (layer >= LayerList.size())
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SendRTB: 레이어 범위 밖");
+            return;
+        }
+
+        if (RTB.ppSlot >= RENDER_BUILTIN_PP_MAX)
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SetLens: PP 칸 범위 밖");
+            return;
+        }
+
+        RTB_ActionEdit& action = LayerList[layer].actionPPs[RTB.ppSlot];
+        if (!RTB.enable)
+        {
+            ResetPPAction(action);
+            return;
+        }
+
+        DtB_EditCustom data = DtB_EditCustom();
+        data.values[0] = RTB.distortion;
+        data.values[1] = RTB.chromaStrength;
+        data.values[2] = RTB.chromaEdge;
+        data.values[3] = RTB.center.x;
+        data.values[4] = RTB.center.y;
+
+        SetEditActionData(action, RESERVED_DRAWPROP_LENS_ID, data);
+    }
+
+    template <>
+    void DataHub::SendRTB<DataHub::RTB_SetFinish>(const RTB_SetFinish& RTB, uint8_t layer)
+    {
+        if (layer >= LayerList.size())
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SendRTB: 레이어 범위 밖");
+            return;
+        }
+
+        if (RTB.ppSlot >= RENDER_BUILTIN_PP_MAX)
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SetFinish: PP 칸 범위 밖");
+            return;
+        }
+
+        RTB_ActionEdit& action = LayerList[layer].actionPPs[RTB.ppSlot];
+        if (!RTB.enable)
+        {
+            ResetPPAction(action);
+            return;
+        }
+
+        DtB_EditCustom data = DtB_EditCustom();
+        data.values[0] = RTB.vignetteIntensity;
+        data.values[1] = RTB.vignetteRadius;
+        data.values[2] = RTB.vignetteSoftness;
+        data.values[3] = RTB.vignetteRound;
+        data.values[4] = RTB.fadeColor.x;
+        data.values[5] = RTB.fadeColor.y;
+        data.values[6] = RTB.fadeColor.z;
+        data.values[7] = RTB.fadeAmount;
+        data.values[8] = RTB.grainIntensity;
+        data.values[9] = RTB.grainSize;
+        data.values[10] = RTB.grainFps;
+        data.values[11] = RTB.ditherBits;
+
+        SetEditActionData(action, RESERVED_DRAWPROP_FINISH_ID, data);
     }
 
     template <>
@@ -488,7 +795,10 @@ namespace Hakko::DataHub
         RTB_ActionEdit& action = LayerList[layer].actionAO;
         if (!RTB.enable)
         {
-            action.drawProp = 0;
+            ResetEditAction(action);
+            action.output.useRT[RENDER_BUILTIN_AO_SLOT] = true;
+            action.output.useDS = true;
+            action.output.depthOpt = Action_Output_DepthOption_ForceDepthRead;
             return;
         }
 
@@ -512,7 +822,10 @@ namespace Hakko::DataHub
         RTB_ActionEdit& action = LayerList[layer].actionAOBlur;
         if (!RTB.enable)
         {
-            action.drawProp = 0;
+            ResetEditAction(action);
+            action.output.useRT[RENDER_BUILTIN_AO_SLOT] = true;
+            action.output.useDS = true;
+            action.output.depthOpt = Action_Output_DepthOption_ForceDepthRead;
             return;
         }
 
@@ -536,7 +849,13 @@ namespace Hakko::DataHub
 
         if (!RTB.enable)
         {
-            action.drawProp = 0;
+            ResetEditAction(action);
+            action.inputs[0].RTInputType.fill(Action_InputType_NoConvert);
+            action.inputs[0].RTInputType[RENDER_BUILTIN_AO_SLOT] = Action_Input_OrderOnly;
+            action.inputs[0].DSInputType = Action_InputType_Convert;
+            action.output.useRT[0] = true;
+            action.output.useDS = true;
+            action.output.depthOpt = Action_Output_DepthOption_ForceDepthRead;
             condition.fog_Density = 0.0f;
             return;
         }
@@ -607,8 +926,8 @@ namespace Hakko::DataHub
 
         if (!RTB.enable)
         {
-            lightAction.csId = 0;
-            integrateAction.csId = 0;
+            ResetComputeAction(lightAction);
+            ResetComputeAction(integrateAction);
             LayerList[layer].volumeTexId = 0;
             condition.fog_VolumeDistance = 0.0f;
             return;
@@ -766,7 +1085,7 @@ namespace Hakko::DataHub
         if (!RTB.enable)
         {
             for (uint32_t i = first; i <= last; i++)
-                SetBloomNode(pps[i], 0, 0, RTB.chain, levels, 0, false);
+                ResetPPAction(pps[i]);
             return;
         }
 
@@ -831,7 +1150,14 @@ namespace Hakko::DataHub
         maskAction.output.useRT[RENDER_BUILTIN_DEBUG_MASK_SLOT] = RTB.enable;
         if (!RTB.enable)
         {
-            action.drawProp = 0;
+            ResetEditAction(action);
+            action.inputs[0].RTInputType.fill(Action_InputType_NoConvert);
+            action.inputs[0].DSInputType = Action_Input_OrderOnly;
+            action.inputs[1].RTInputType.fill(Action_Input_OrderOnly);
+            action.inputs[1].RTInputType[RENDER_BUILTIN_DEBUG_MASK_SLOT] = Action_InputType_Convert;
+            action.inputs[1].DSInputType = Action_Input_OrderOnly;
+            action.output.useRT[0] = true;
+            action.output.blendOpt[0] = Action_Output_BlendOption_ForceAlpha;
             return;
         }
 
@@ -1164,6 +1490,31 @@ namespace Hakko::DataHub
         return buffer;
     }
 
+    static void BindParticleAction(RTB_ActionCompute& action, ShaderID csId, const ParticleBuffer& buffer, CSBufferID bufferId, CSBufferID counterId, const DtB_EditCustom& data)
+    {
+        action.csId = csId;
+        action.dispatchX = buffer.count / RENDER_PARTICLE_GROUP;
+        action.dispatchY = 1;
+        action.dispatchZ = 1;
+        action.writes.fill({});
+        action.reads.fill({});
+        action.writes[0] = ActionCompute_Binding{ActionCompute_Binding_Type_Buffer, bufferId};
+
+        if (counterId != 0)
+            action.writes[1] = ActionCompute_Binding{ActionCompute_Binding_Type_Buffer, counterId};
+
+        if (action.actionDataBoxTypeId != DataBoxType_DtB_EditCustom)
+        {
+            action.actionDataBoxTypeId = DataBoxType_DtB_EditCustom;
+            action.actionDataBoxId = 0;
+        }
+
+        if (action.actionDataBoxId == 0)
+            action.actionDataBoxId = AddDataBox(data);
+        else
+            UpdateDataBox(action.actionDataBoxId, data);
+    }
+
     template <>
     void DataHub::SendRTB<DataHub::RTB_SetParticle>(const RTB_SetParticle& RTB, uint8_t layer)
     {
@@ -1183,7 +1534,7 @@ namespace Hakko::DataHub
 
         if (!RTB.enable)
         {
-            action.csId = 0;
+            ResetComputeAction(action);
             return;
         }
 
@@ -1228,24 +1579,124 @@ namespace Hakko::DataHub
         data.values[33] = RTB.colorEnd.y;
         data.values[34] = RTB.colorEnd.z;
 
-        action.csId = RESERVED_SHADER_PARTICLE_CS_ID;
-        action.dispatchX = RTB.buffer.count / RENDER_PARTICLE_GROUP;
-        action.dispatchY = 1;
-        action.dispatchZ = 1;
-        action.writes.fill({});
-        action.reads.fill({});
-        action.writes[0] = ActionCompute_Binding{ActionCompute_Binding_Type_Buffer, bufferId};
+        BindParticleAction(action, RESERVED_SHADER_PARTICLE_CS_ID, RTB.buffer, bufferId, 0, data);
+    }
 
-        if (action.actionDataBoxTypeId != DataBoxType_DtB_EditCustom)
+    ParticleCounter CreateParticleCounter(const wchar_t* name, uint32_t count)
+    {
+        ParticleCounter counter;
+
+        if (name == nullptr || count == 0)
         {
-            action.actionDataBoxTypeId = DataBoxType_DtB_EditCustom;
-            action.actionDataBoxId = 0;
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] CreateParticleCounter: 이름 / 칸 수가 잘못됨");
+            return counter;
         }
 
-        if (action.actionDataBoxId == 0)
-            action.actionDataBoxId = AddDataBox(data);
-        else
-            UpdateDataBox(action.actionDataBoxId, data);
+        ComputeBuffer desc;
+        desc.stride = sizeof(uint32_t);
+        desc.count = count;
+        desc.data.resize((size_t)desc.stride * desc.count);
+        desc.isDynamic = true;
+
+        if (CreateComputeBuffer(name, desc) == 0)
+            return counter;
+
+        counter.name = name;
+        counter.count = count;
+
+        return counter;
+    }
+
+    bool ResetParticleCounter(const ParticleCounter& counter)
+    {
+        if (counter.count == 0)
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] ResetParticleCounter: 빈 번호표 버퍼");
+            return false;
+        }
+
+        ComputeBuffer desc;
+        desc.stride = sizeof(uint32_t);
+        desc.count = counter.count;
+        desc.data.resize((size_t)desc.stride * desc.count);
+
+        return UpdateDynamicComputeBuffer(counter.name, std::move(desc));
+    }
+
+    template <>
+    void DataHub::SendRTB<DataHub::RTB_SetParticleBurst>(const RTB_SetParticleBurst& RTB, uint8_t layer)
+    {
+        if (layer >= LayerList.size())
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SendRTB: 레이어 범위 밖");
+            return;
+        }
+
+        if (RTB.computeSlot >= RENDER_BUILTIN_PRECOMPUTE_MAX)
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SetParticleBurst: 컴퓨트 선계산 칸 범위 밖 (무시됨)");
+            return;
+        }
+
+        RTB_ActionCompute& action = LayerList[layer].actionPreComputes[RTB.computeSlot];
+
+        if (!RTB.enable)
+        {
+            ResetComputeAction(action);
+            return;
+        }
+
+        const CSBufferID bufferId = GetComputeBufferId(RTB.buffer.name);
+
+        if (bufferId == 0 || RTB.buffer.count == 0 || RTB.buffer.count % RENDER_PARTICLE_GROUP != 0)
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SetParticleBurst: 파티클 버퍼가 비었거나 칸 수가 그룹 배수가 아님 (무시됨)");
+            return;
+        }
+
+        const CSBufferID counterId = GetComputeBufferId(RTB.counter.name);
+
+        if (counterId == 0 || RTB.counterIndex >= RTB.counter.count)
+        {
+            Internal::PushHubReport(HubReport_Contract, L"[Hub] SetParticleBurst: 번호표 버퍼가 없거나 칸 번호가 범위 밖 (무시됨)");
+            return;
+        }
+
+        DtB_EditCustom data = DtB_EditCustom();
+        data.values[0] = RTB.dt;
+        data.values[1] = RTB.time;
+        data.values[3] = (float)RTB.shape;
+        data.values[4] = RTB.emitPos.x;
+        data.values[5] = RTB.emitPos.y;
+        data.values[6] = RTB.emitPos.z;
+        data.values[7] = RTB.coneAngle;
+        data.values[8] = RTB.emitDir.x;
+        data.values[9] = RTB.emitDir.y;
+        data.values[10] = RTB.emitDir.z;
+        data.values[11] = RTB.drag;
+        data.values[12] = RTB.shapeSize.x;
+        data.values[13] = RTB.shapeSize.y;
+        data.values[14] = RTB.shapeSize.z;
+        data.values[15] = (float)RTB.spawnCount;
+        data.values[16] = RTB.accel.x;
+        data.values[17] = RTB.accel.y;
+        data.values[18] = RTB.accel.z;
+        data.values[19] = (float)RTB.counterIndex;
+        data.values[20] = RTB.speedMin;
+        data.values[21] = RTB.speedMax;
+        data.values[22] = RTB.lifeMin;
+        data.values[23] = RTB.lifeMax;
+        data.values[24] = RTB.sizeMin;
+        data.values[25] = RTB.sizeMax;
+        data.values[26] = RTB.sizeEnd;
+        data.values[28] = RTB.colorStart.x;
+        data.values[29] = RTB.colorStart.y;
+        data.values[30] = RTB.colorStart.z;
+        data.values[32] = RTB.colorEnd.x;
+        data.values[33] = RTB.colorEnd.y;
+        data.values[34] = RTB.colorEnd.z;
+
+        BindParticleAction(action, RESERVED_SHADER_PARTICLE_BURST_CS_ID, RTB.buffer, bufferId, counterId, data);
     }
 
     RTB_DrawTP MakeParticleRequest(const ParticleBuffer& buffer, DrawPropID drawProp, TexPropID texProp)
@@ -1368,7 +1819,7 @@ namespace Hakko::DataHub
 
         if (!RTB.enable)
         {
-            action.csId = 0;
+            ResetComputeAction(action);
             return;
         }
 

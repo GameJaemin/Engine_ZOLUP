@@ -1,0 +1,10 @@
+{
+  "baseColor": [
+    0.05,
+    1.0,
+    0.25
+  ],
+  "roughness": 0.6,
+  "metallic": 0.0,
+  "emissiveTexture": "Game/Content/BabyDoll/LevelDesign/B1Slots/Textures/T_Emissive_Green.png"
+}

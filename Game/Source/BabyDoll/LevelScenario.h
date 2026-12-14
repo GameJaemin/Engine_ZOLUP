@@ -69,6 +69,20 @@ struct LevelScenario {
   int chapter = 1, stage = 1, sectionDeaths = 0;
   float time = 0, cut = 0, moveTimeout = 0, ride = 0, rideElapsed = 0,
         monsterBelt = -1, alarmTime = 0;
+  // Scenario time the player stepped off the up belt while Stitch still rides
+  // (-1: not yet). Not saved: a restore starts the landing grace again.
+  float beltLandTime = -1;
+  // Down belt (ride 1): distance travelled along the belt path and sideways
+  // offset from its centre line (cm). Transient: a save never happens mid-ride.
+  // beltS < 0: just boarded, taken from where the player stands on the belt.
+  float beltS = 0, beltU = 0;
+  // Stepping off the down belt (ride 4): from the belt edge to the landing spot.
+  Vector3 beltStepFrom, beltStepTo;
+  bool beltStepUp = false; // the step-off ends the up ride (b1.top) rather than the down one
+  // knock|<id>: scripted knocks on a door or shutter (transient; the run waits).
+  std::string knockScriptID;
+  float knockScriptTime = -1, knockScriptInterval = 1;
+  int knockScriptCount = 0, knockScriptDone = 0;
   bool visible = false, scriptMonster = true, moving = false,
        forceHeart = false, saveRequested = false, assist = false;
   std::string objective = "Follow the curtain light", subtitle, readID, moveID,
@@ -84,6 +98,7 @@ struct LevelScenario {
   // smashloop: seconds into the current strike at the target (-1 idle).
   // The target itself is the saved flag "smashloop:<id>".
   float smashLoopTime = -1;
+  float attackTime = -1; // attack|<id>: time into the scripted smash (strikes thud like smashloop)
   // Card door stand-off (monsterCannotOpen): door Stitch waits at, and for how long.
   // checkpoint|yaw : respawn facing for the pending save (v5 SpawnFacing). -1 = player yaw.
   float saveFacing = -1;
@@ -98,6 +113,10 @@ struct LevelScenario {
   float radioSaySince = -100;
   std::string doorWaitID;
   float doorWait = 0;
+  // No-entry room (1F toilets): near its entrance, where Stitch last moved and
+  // seconds since. Stuck against the frame he stands and waits (transient).
+  Vector3 noEntryStallFrom{};
+  float noEntryStall = 0;
   // Cargo card read in progress (transient): seconds held and reader id.
   float cargoRead = 0;
   std::string cargoReader;

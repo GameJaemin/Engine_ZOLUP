@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ComponentVisualizer.h"
+#include "EditorExtensionRegistry.h"
 #include "EditorSelection.h"
 #include "EditorViewport.h"
 #include "EditorLayout.h"
@@ -30,6 +30,9 @@ class GameObject;
 class EditorApplication final : public IApplication
 {
 public:
+	/** registerExtensions는 OnInitialize에서 기본 표시를 등록한 뒤 한 번 부른다. 비어 있으면 확장 없이 시작한다. */
+	explicit EditorApplication(EditorExtensionRegistration registerExtensions = nullptr);
+
 	// 패널 UI가 에디터의 핵심 기능이므로 GUI 준비를 요구한다.
 	bool UsesGui() const noexcept override { return true; }
 
@@ -38,9 +41,6 @@ public:
 	void OnUpdate(const InputState& input, float deltaTime) override;
 	void OnGui() override;
 	void OnShutdown() noexcept override;
-
-	/** 편집 중인지, Play 중인지, 일시정지인지다. 게임의 에디터 도구가 편집 중에만 패널을 그릴 때 쓴다. */
-	EditorPlayState GetPlayState() const;
 
 private:
 	// 저장 확인을 거쳐 실행하는 작업의 종류다.
@@ -158,8 +158,11 @@ private:
 	// OnInitialize에서 빌리고 OnShutdown에서 비운다. 소유하지 않는다.
 	Engine* engine = nullptr;
 
-	// 뷰포트 아이콘과 선 표시의 등록부다. 패널보다 먼저 만들어지고 늦게 파괴되도록 앞에 둔다. 게임은 OnInitialize 뒤에 Get으로 등록한다.
-	ComponentVisualizerRegistry componentVisualizers;
+	// 생성자에서 받아 OnInitialize에서 한 번 부른다.
+	EditorExtensionRegistration registerExtensions = nullptr;
+
+	// 컴포넌트 표시와 편집 중 패널의 등록부다. 패널보다 먼저 만들어지고 늦게 파괴되도록 앞에 둔다.
+	EditorExtensionRegistry extensions;
 
 	// 에디터 전체의 편집 이력이다. 등록된 문서보다 늦게 파괴되도록 worldSession보다 앞에 둔다.
 	EditorUndoRedo undoRedo;

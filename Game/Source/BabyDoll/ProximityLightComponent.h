@@ -48,10 +48,7 @@ public:
 	void Step(const Vector3& monster, float deltaTime, bool enabled, const PrototypeConfig& config = {}, int monsterRoom = -1);
 	void Reset();
 	ProximityLightNetState CaptureNetwork() const { return {elapsed, outputIntensity, dark}; }
-	void ApplyNetwork(const ProximityLightNetState& state)
-	{
-		elapsed = state.elapsed; outputIntensity = state.intensity; dark = state.dark; ApplyOutput();
-	}
+	void ApplyNetwork(const ProximityLightNetState& state);
 	/** 같은 월드의 발광 메시를 연결한다. 재질 순서는 소등/약광/점등이며 상태 변경 때만 교체한다. */
 	bool BindEmissiveVisual(GameObject& visual, const std::array<std::shared_ptr<const Material>, 3>& materials);
 	/**
@@ -62,7 +59,11 @@ public:
 	bool HasVisual() const { return !visualMeshes.empty(); }
 	float GetDarkRadius() const { return darkRadius; }
 	float GetFlickerTime() const { return flickerTime; }
-	float GetBaseIntensity() const { return baseIntensity; }
+	/**
+	 * 평소 세기. 조명(Point/Spot Light)의 Intensity가 기준이다. 깜빡이거나 꺼져 있는 동안에는
+	 * 깜빡이기 직전에 잡아 둔 값을 돌려준다.
+	 */
+	float GetBaseIntensity() const;
 	bool SetDarkRadius(float value);
 	bool SetFlickerTime(float value);
 	bool SetBaseIntensity(float value);
@@ -93,6 +94,10 @@ public:
 private:
 	bool proximityEnabled=true;
 	void ApplyOutput();
+	/** 깜빡임·소등을 시작하기 전에 조명의 현재 세기를 평소 세기로 잡아 두고, 이후 조명 세기를 이 컴포넌트가 쓴다. */
+	void BeginDrive();
+	// true인 동안만 조명 세기를 덮어쓴다. 평소에는 조명의 Intensity를 그대로 둔다(인스펙터 수정이 바로 보인다).
+	bool driving = false;
 	std::vector<ObjectID> visualMeshes;
 	// 3재질 모드(그레이박스 램프)면 visualMaterials, 아트 모드면 메시별 원래 덮어쓴 재질 목록(artOnMaterials, 원소는 슬롯 순서).
 	std::array<std::shared_ptr<const Material>, 3> visualMaterials;

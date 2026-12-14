@@ -80,10 +80,10 @@ std::optional<SceneRenderRequest> SceneCapture2DComponent::BuildRenderRequest()
 	const CameraComponent* camera = FindCaptureCamera();
 	if (camera == nullptr) { return std::nullopt; }
 
-	CameraViewInfo cameraViewInfo;
-	if (!camera->GetCameraViewInfo(cameraViewInfo)) { return std::nullopt; }
+	SceneView view;
+	if (!camera->GetCameraViewInfo(view.camera)) { return std::nullopt; }
 
-	SceneRenderRequest request{ owner->GetWorld().GetRenderScene(), cameraViewInfo, renderTarget.get(), camera->GetSaturation() };
-	request.postProcessPasses = camera->MakePostProcessPasses();
-	return request;
+	view.saturation = camera->GetSaturation();
+	view.postProcessPasses = camera->MakePostProcessPasses();
+	return SceneRenderRequest{ owner->GetWorld().GetRenderScene(), renderTarget.get(), std::move(view) };
 }

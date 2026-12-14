@@ -2,6 +2,7 @@
 
 #include "Core/Math/Matrix4x4.h"
 #include "Core/Math/Quaternion.h"
+#include "Core/Math/Vector2.h"
 #include "Core/Math/Vector3.h"
 
 /** 카메라 공간 좌표를 화면으로 옮기는 방식이다. */
@@ -51,4 +52,10 @@ struct CameraViewInfo
 	 * CameraProjection의 검사 조건을 따른다. 조건을 벗어나면 출력값을 유지하고 false를 반환한다.
 	 */
 	bool CalculateProjectionMatrix(float aspectRatio, Matrix4x4& outProjectionMatrix) const;
+
+	/**
+	 * 월드 위치(cm)를 크기가 screenSize인 화면의 좌표로 옮긴다. 왼쪽 위가 (0, 0)이며 결과 단위는 screenSize와 같고, 화면 밖이면 범위를 벗어난다.
+	 * screenSize의 두 값은 양수여야 한다. 카메라 위치를 지나는 면보다 뒤에 있거나 투영 행렬을 만들 수 없으면 출력값을 유지하고 false를 반환한다.
+	 */
+	bool ProjectWorldToScreen(const Vector3& worldPosition, const Vector2& screenSize, Vector2& outScreenPosition) const;
 };

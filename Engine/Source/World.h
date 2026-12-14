@@ -8,6 +8,7 @@
 #include "Physics/JoltPhysicsScene.h"
 #include "TickGroup.h"
 #include "UI/WidgetLayer.h"
+#include "UI/WorldWidgetScreenLayer.h"
 
 #include <array>
 #include <cstdint>
@@ -32,12 +33,6 @@ struct GameObjectDestroyingSubscription
 {
 	std::uint64_t id;
 	std::function<void(const GameObject&)> callback;
-};
-
-struct ComponentRemovingSubscription
-{
-	std::uint64_t id;
-	std::function<void(const Component&)> callback;
 };
 
 struct GuiSubscription
@@ -261,16 +256,6 @@ public:
 	void UnsubscribeGameObjectDestroying(std::uint64_t subscriptionId);
 
 	/**
-	 * 컴포넌트 제거 알림을 구독한다. World 안에서 유효한 구독 번호를 반환하며, 빈 콜백, 알림 처리 중 또는 번호 소진 시 0을 반환한다.
-	 * GameObject::RemoveComponent가 컴포넌트를 파괴하기 직전에 알린다. 객체 삭제로 함께 파괴되는 컴포넌트는 알리지 않으므로 객체 삭제 알림도 함께 쓴다.
-	 * 콜백은 참조를 보관하거나, 컴포넌트를 추가 또는 제거하거나, 예외를 밖으로 내보내지 않는다.
-	 */
-	std::uint64_t SubscribeComponentRemoving(std::function<void(const Component&)> callback);
-
-	/** 해제는 알림 중에도 즉시 적용한다. 0이나 이미 해제된 번호는 무시한다. */
-	void UnsubscribeComponentRemoving(std::uint64_t subscriptionId);
-
-	/**
 	 * 이 World에 등록된 객체인지 확인한다. nullptr는 false다.
 	 * nullptr이거나 살아 있는 객체만 받는다. 이미 파괴된 객체의 주소는 넘기지 않는다.
 	 */
@@ -299,17 +284,10 @@ private:
 
 	void NotifyGameObjectsDestroying() noexcept;
 
-	// RemoveComponent가 파괴 직전에 알림을 부르도록 허용한다.
+	// SetActive와 SetParent가 NotifyActiveChanged를 부르도록 허용한다.
 	friend class GameObject;
-	/** 구독자에게 component가 곧 파괴됨을 등록 순서대로 알린다. GameObject::RemoveComponent만 부른다. */
-	void NotifyComponentRemoving(const Component& component) noexcept;
 
 private:
-	std::vector<ComponentRemovingSubscription> componentRemovingSubscriptions;
-	std::uint64_t nextComponentRemovingSubscriptionId = 1;
-	// 알림 중에는 구독 목록이 늘거나 줄지 않게 해제는 번호만 0으로 바꾸고 끝난 뒤 지운다.
-	bool isNotifyingComponentRemoving = false;
-
 	// World가 소유 중인 삭제 대상의 주소를 빌린다. 실제 파괴 전에 목록을 비운다.
 	std::vector<GameObject*> pendingDestroyGameObjects;
 	std::vector<GameObjectDestroyingSubscription> destroyingSubscriptions;
@@ -323,6 +301,9 @@ private:
 public:
 	/** 이 World에 속한 최상위 위젯 층을 빌려준다. World와 함께 파괴되므로 이 World의 객체를 가리키는 위젯을 둔다. */
 	WidgetLayer& GetWidgetLayer() { return widgetLayer; }
+
+	/** 이 World의 WidgetComponent 위젯을 배치하는 층을 빌려준다. World와 함께 파괴된다. */
+	WorldWidgetScreenLayer& GetWorldWidgetScreenLayer() { return worldWidgetScreenLayer; }
 
 	/**
 	 * 엔진의 GUI 단계에 부를 함수를 구독한다. 플레이를 시작한 World(일시정지 포함)에만 부르며 ImGui 창을 그려도 된다.
@@ -342,6 +323,8 @@ private:
 
 	// gameObjects보다 나중에 선언해 먼저 파괴한다. 위젯이 소멸하는 동안 가리키던 게임 객체가 남아 있게 하기 위해서다.
 	WidgetLayer widgetLayer;
+	// 비소유 목록이다. 컴포넌트는 EndPlay에서 빠지고 ~World가 객체 파괴 전에 EndPlay를 부르므로, 파괴될 때는 비어 있다.
+	WorldWidgetScreenLayer worldWidgetScreenLayer;
 	std::vector<GuiSubscription> guiSubscriptions;
 	std::uint64_t nextGuiSubscriptionId = 1;
 	// 알림 중 해제는 번호만 0으로 바꾸고 끝난 뒤 지운다.

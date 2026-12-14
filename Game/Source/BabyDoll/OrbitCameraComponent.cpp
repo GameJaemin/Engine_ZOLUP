@@ -19,6 +19,7 @@ void OrbitCameraComponent::Reset(const Vector3& target, float initialYaw, const 
 }
 
 void OrbitCameraComponent::SetFixedBlendSeconds(float seconds){if(std::isfinite(seconds)&&seconds>0)fixedBlendSeconds=seconds;}
+void OrbitCameraComponent::SetReleaseBlendSeconds(float seconds){if(std::isfinite(seconds)&&seconds>0&&fixedBlend>0.0f)releaseBlendSeconds=seconds;}
 void OrbitCameraComponent::BlendFixed(CameraComponent& camera, const std::optional<Vector3>& requested, const Vector3& target, float deltaTime, float requestedFov, const GameplaySpace* space, float framingHeight)
 {
 	bool cutNow = false;
@@ -59,7 +60,10 @@ void OrbitCameraComponent::BlendFixed(CameraComponent& camera, const std::option
 	}
 	// A cut is a cut: no half-way picture between two fixed shots.
 	if (requested && cutNow) { fixedBlend = 1.0f; }
-	fixedBlend = std::clamp(fixedBlend + (requested ? 1.0f : -1.0f) * deltaTime / fixedBlendSeconds, 0.0f, 1.0f);
+	if (requested) { releaseBlendSeconds = 0.0f; }
+	const bool slowRelease = !requested && releaseBlendSeconds > 0.0f;
+	fixedBlend = std::clamp(fixedBlend + (requested ? 1.0f : -1.0f) * deltaTime / (slowRelease ? releaseBlendSeconds : fixedBlendSeconds), 0.0f, 1.0f);
+	if (fixedBlend <= 0.0f) { releaseBlendSeconds = 0.0f; }
 	const float blend = fixedBlend * fixedBlend * (3.0f - 2.0f * fixedBlend);
 	if (blend <= 0.0f) { return; }
 	TransformComponent* transform = camera.GetGameObject()->GetComponent<TransformComponent>();
@@ -92,7 +96,9 @@ void OrbitCameraComponent::BlendFixed(CameraComponent& camera, const std::option
 		// camera; its arm origin may be right next to a pulled-in camera).
 		const float yaw = view.yaw * 0.01745329252f, pitch = view.pitch * 0.01745329252f;
 		const Vector3 orbitLook = position + Vector3{ std::sin(yaw) * std::cos(pitch), -std::sin(pitch), std::cos(yaw) * std::cos(pitch) } * 300.0f;
-		const Vector3 look = Vector3::Lerp(orbitLook, fixedTarget, (std::min)(1.0f, blend * 4.0f)) - blended;
+		// A slow release (leaving a crawl's exit shot) turns with the move all the
+		// way, instead of holding on the fixed target and swinging round at the end.
+		const Vector3 look = Vector3::Lerp(orbitLook, fixedTarget, slowRelease ? blend : (std::min)(1.0f, blend * 4.0f)) - blended;
 		const float flat = std::hypot(look.x, look.z);
 		if (PrototypeMath::Length(look) > 1.0f)
 		{

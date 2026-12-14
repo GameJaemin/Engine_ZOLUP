@@ -45,8 +45,6 @@ struct ImVec2;
 class CaughtCameraComponent;
 class PointLightComponent;
 class SpotLightComponent;
-class SkyLightComponent;
-class DirectionalLightComponent;
 class Model;
 class Material;
 class StaticMesh;
@@ -124,6 +122,8 @@ public:
 	void ApplyCameraEffects();
 	/** Tab 개발자 도구(소리 값, 개발자 도구 창)를 ImGui로 그린다. 앱 OnGui 시간에만 부른다. */
 	void DrawDeveloperGui();
+	/** Tab: 개발자 도구를 켜고 끈다. 켤 때 잡힌 커서를 풀어 버튼을 누를 수 있게 하고, 끌 때 켜기 전에 잡혀 있었으면 다시 잡는다. */
+	void ToggleDeveloperTools();
 	/** 게임 화면에서 클릭하면 마우스를 잡아도 되는 상태면 true다. 메뉴, 읽기 화면, 일시정지 중에는 false다. */
 	bool CanCaptureOnClick() const;
 	void Shutdown() noexcept;
@@ -136,6 +136,8 @@ public:
 	// this map; the new map's runner arrives at arrival (designID, empty: its
 	// start). Only the first request counts.
 	void RequestLevel(const std::string& level, const std::string& arrival);
+	/** RequestLevel의 arrival 자리에 넣으면 그 레벨을 이어서 하지 않고 타이틀 화면으로 연다. */
+	static constexpr const char* OpenAtTitle = "@title";
 
 private:
 	bool HandleWidgetMenu(const InputState& input, float elapsed);
@@ -219,7 +221,6 @@ private:
 	std::optional<ObjectID> FindInteractionRoot(const InteractionTarget& target) const;
 	/** 상호작용 안내(흰 점·키 안내)를 붙일 대상의 월드 위치다. 대상이 없으면 nullopt다. */
 	std::optional<Vector3> InteractionAnchor(const InteractionTarget& target) const;
-	void TeleportForTest(const Vector3& position);
 	void SaveCheckpoint(bool writeDisk = true);
 	bool LoadCheckpoint();
 	void SetCaptured(bool captured);
@@ -227,6 +228,13 @@ private:
 	void ClearCheckpointFile();
 	void RestoreCheckpoint();
 	void BeginCaught();
+	// Death without Stitch (the belt shredder): same respawn, camera stays on the player.
+	void BeginHazardDeath();
+	// Down belt (ride 1): the player walks freely on the belt while it pushes him
+	// toward the shredder; runs after the player's own step (BeltRide.cpp).
+	void StepBeltRide(float deltaTime);
+	// Steps off the belt at the arrival marker (b1.landing / b1.top), or at a given spot.
+	void FinishBeltRide(bool up, const Vector3* at = nullptr);
 	void ApplyProgressVisuals();
 	int FindObjectiveInteraction() const;
 	void Simulate(const PrototypeCommand& command, float deltaTime);
@@ -241,7 +249,6 @@ private:
 	bool AdvanceTableExit(float deltaTime);
 	void ApplyTableVisuals();
 	void DrawPanelContents();
-	void DrawDiagnosticsContents();
 	int FindInteraction() const;
 
 private:
@@ -313,8 +320,11 @@ private:
  struct ScenarioVisualEntry {
    std::vector<std::pair<ObjectID,std::shared_ptr<const StaticMesh>>> meshes;
    bool visible=true;
+   // Its art plays its own break clip (PropAnimation condition broken:<id>), so it stays visible once broken.
+   bool keepBroken=false;
  };
  std::map<std::string,ScenarioVisualEntry> scenarioVisualCache;
+ bool KeepsBrokenArt(const std::string& designID) const;
  /** 카메라 팔이 뚫지 않도록 모은 천장(playCeiling) 삼각형. orbit이 참조한다. */
  CameraCeiling cameraCeiling;
  /** Crawl exit shot: a camera in the room the passage opens into, looking at
@@ -414,7 +424,7 @@ private:
 		const ContentGameplayBinding* replacing = nullptr, const HideTableComponent* hidingTable = nullptr) const;
 	bool PlaceHeldItem(Vector3 position, bool activate);
 	bool SwapHeldItem(ContentGameplayBinding& target);
-	/** 손에 든 물건이 머리 위에 얹는 미끼(오리·라디오 등 Lure)인지. */
+	/** 손에 든 물건이 머리 위에 얹는 물건(미끼, B1F 배터리)인지. CarriedOnHead 참고. */
 	bool HeldItemOnHead() const;
 	void ScenarioBreak(const std::string& id);
 	void RefreshScenarioVisuals();
@@ -508,6 +518,17 @@ private:
 	// 맵(에디터)에서 빨간 불 조명의 Enabled를 켜 두었는지. 게임은 매 프레임 조명을 켜고 끄므로 시작할 때 읽어 둔다.
 	bool monsterFrontLightPlaced = true, monsterFrontFillPlaced = true;
 	PointLightComponent* playerFillLight = nullptr;
+	/** Player local fill as authored on Player.prefab.json (standing pose). Low poses (hidden, crawling)
+	    scale its height and range down. Edits made in the inspector during Play become the new standing values. */
+	struct PlayerFillAuthored
+	{
+		Vector3 position;
+		float range = 180.0f;
+		bool enabled = true;
+		Vector3 appliedPosition;
+		float appliedRange = 180.0f;
+		bool appliedEnabled = true;
+	} playerFill;
 	float chaseViewWeight = 0.0f;
 	std::vector<ProximityLightComponent*> lamps;
 	std::vector<ProximityLightRoom> lampRooms;
@@ -547,6 +568,7 @@ private:
 	float gameTime = 0.0f;
 	float exitTime = 0.0f;
 	float caughtTime = 0.0f;
+	bool caughtByHazard = false;
 	float footRadius = 0.0f;
 	float soundRadius = 0.0f;
 	float monsterScale = 1.0f;
@@ -583,6 +605,8 @@ private:
 	bool physicsHealthy = true;
 	bool dropPropsRequested = false;
 	bool showDebug = false;
+	// 개발자 도구를 켤 때 커서가 잡혀 있었는지다. 끌 때 되돌리는 데만 쓴다.
+	bool capturedBeforeDeveloperTools = false;
 	bool aiEnabled = true;
 	bool godMode = false;
 	// 설정: 추격 중 후방 CCTV 화면을 띄울지. 끄면 캡처도 만들지 않는다.
@@ -591,10 +615,11 @@ private:
 	bool stitchRedLightEnabled = false;
 	// 설정 "내려치기 화면 흔들림"(PlayerUi::smashShake). 기본 켜짐.
 	bool smashShakeEnabled = true;
+	// 설정 "플레이어 털"·"스티치 털"(PlayerUi::playerFur · stitchFur). 기본 켜짐.
+	// ...Shown은 지금 모델에 적용된 상태다. 모델을 새로 만들면 비워서 다음 프레임에 다시 적용한다.
+	bool playerFurEnabled = true, stitchFurEnabled = true;
+	std::optional<bool> playerFurShown, stitchFurShown;
+	void ApplyFurSettings();
 	bool resetRequested = false;
 	bool previewCaughtRequested = false;
-	bool grayboxReview = false;
-	SkyLightComponent* sceneAmbient = nullptr;
-	DirectionalLightComponent* sceneFill = nullptr;
-	std::vector<std::pair<ObjectID,Vector3>> reviewRoofs;
 };

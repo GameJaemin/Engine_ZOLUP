@@ -1,0 +1,66 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "BabyDoll 1F PlayCopy - hall material overrides"
+  },
+  "materials": [
+    {
+      "doubleSided": true,
+      "emissiveFactor": [
+        0.2,
+        0.2,
+        0.2
+      ],
+      "emissiveTexture": {
+        "index": 0
+      },
+      "name": "MI_PlayCopy_HallShade_Dim",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.8999999761581421
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "MI_PlayCopy_HallFloor_Matte",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.8
+      }
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "tripo_rgb_cd92aaa2-24d4-4f7d-82ef-b5608e71dd77",
+      "uri": "Textures/tripo_rgb_cd92aaa2-24d4-4f7d-82ef-b5608e71dd77.jpg.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "Material_tile_5",
+      "uri": "Textures/Material_tile_5.png"
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    }
+  ]
+}

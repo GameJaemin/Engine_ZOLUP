@@ -35,6 +35,24 @@ int PlayUnder(GameObject &node, const std::string &name, bool loop) {
   return started;
 }
 
+// Stops every clip below node and puts its nodes back to the model's rest pose.
+void RewindUnder(GameObject &node) {
+  if (auto *animation = node.GetComponent<AnimationComponent>()) {
+    animation->Play(nullptr, false);
+    animation->SetPose(animation->GetRestPose());
+  }
+  for (auto *child : node.GetChildren())
+    if (!child->IsPendingDestroy())
+      RewindUnder(*child);
+}
+
+// Shows or hides the children (the model) while this object keeps running.
+void ShowChildren(GameObject &owner, bool on) {
+  for (auto *child : owner.GetChildren())
+    if (!child->IsPendingDestroy())
+      child->SetActive(on);
+}
+
 // Where the player is: the placed/created player rig, else the camera the world renders from.
 std::optional<Vector3> PlayerPosition(World &world) {
   if (auto *player = GameRig::Find(world, "player"))
@@ -59,10 +77,29 @@ int PropAnimationComponent::Fire() {
   return started;
 }
 
+void PropAnimationComponent::Follow(bool holds) {
+  GameObject *owner = GetGameObject();
+  if (!HasBegunPlay() || trigger != 2 || !owner)
+    return;
+  if (holds && !fired) {
+    if (hiddenUntil)
+      ShowChildren(*owner, true);
+    Fire();
+  } else if (!holds && fired) {
+    fired = false;
+    RewindUnder(*owner);
+    if (hiddenUntil)
+      ShowChildren(*owner, false);
+  }
+}
+
 void PropAnimationComponent::BeginPlay() {
   Component::BeginPlay();
   inside = false;
   fired = false;
+  if (trigger == 2 && hiddenUntil)
+    if (GameObject *owner = GetGameObject())
+      ShowChildren(*owner, false);
   if (trigger == 0)
     Fire();
 }
@@ -87,7 +124,7 @@ bool PropAnimationComponent::Register(TypeRegistry<Component> &r) {
   using C = PropAnimationComponent;
   bool ok = r.Register<C, Component>(
       "PropAnimationComponent",
-      {.description = "애니메이션 소품 재생 · 이 오브젝트와 자손 glTF 모델의 클립을 Play 시작 때나 플레이어가 다가오면 재생한다"});
+      {.description = "애니메이션 소품 재생 · 이 오브젝트와 자손 glTF 모델의 클립을 Play 시작 때, 플레이어가 다가오면, 또는 시나리오 조건이 참이 되면 재생한다"});
   ok = r.AddField<C>(
            "clip", [](const C &c) { return c.clip; },
            [](C &c, std::string v) { c.clip = std::move(v); return true; },
@@ -95,12 +132,20 @@ bool PropAnimationComponent::Register(TypeRegistry<Component> &r) {
   ok = r.AddField<C>(
            "trigger", [](const C &c) { return c.trigger; },
            [](C &c, int v) {
-             if (v < 0 || v > 1)
+             if (v < 0 || v > 2)
                return false;
              c.trigger = v;
              return true;
            },
-           {.displayName = "재생 조건", .enumNames = {"Play 시작 시", "플레이어가 다가오면"}}) && ok;
+           {.displayName = "재생 조건", .enumNames = {"Play 시작 시", "플레이어가 다가오면", "시나리오 조건이 참이 되면"}}) && ok;
+  ok = r.AddField<C>(
+           "condition", [](const C &c) { return c.condition; },
+           [](C &c, std::string v) { c.condition = std::move(v); return true; },
+           {.displayName = "시나리오 조건 (예: broken:doll.shutter, cargo.started)"}) && ok;
+  ok = r.AddField<C>(
+           "hiddenUntil", [](const C &c) { return c.hiddenUntil; },
+           [](C &c, bool v) { c.hiddenUntil = v; return true; },
+           {.displayName = "조건이 참이 되기 전에는 숨김"}) && ok;
   ok = r.AddField<C>(
            "loop", [](const C &c) { return c.loop; }, [](C &c, bool v) { c.loop = v; return true; },
            {.displayName = "반복 재생"}) && ok;

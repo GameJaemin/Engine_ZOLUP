@@ -12,6 +12,7 @@
 #include "Texture/Texture2D.h"
 #include "Texture/TextureCube.h"
 #include "Texture/TexturePixelData.h"
+#include "UI/WidgetTree.h"
 
 #include <imgui.h>
 
@@ -356,6 +357,7 @@ bool PickAsset(AssetReference& edited)
 	// 선택기는 필드가 원하는 형식을 모르므로 색 이미지(sRGB)로 불러온다. UI 이미지와 파티클 텍스처가 색 이미지다.
 	if (edited.GetType() == typeid(Texture2D)) { return PickAssetFile(edited, { ".png" }, ContentFolders, [](const std::string& path) { return AssetReference(AssetManager::Get().LoadTexture2D(path, TextureFormat::RGBA8SRGB)); }); }
 	if (edited.GetType() == typeid(Font)) { return PickAssetFile(edited, { ".ttf", ".otf" }, FontFolders, [](const std::string& path) { return AssetReference(AssetManager::Get().LoadFont(path)); }); }
+	if (edited.GetType() == typeid(WidgetTree)) { return PickAssetFile(edited, { ".widget.json" }, ContentFolders, [](const std::string& path) { return AssetReference(AssetManager::Get().LoadWidgetTree(path)); }); }
 	if (edited.GetType() == typeid(Material)) { return PickMaterial(edited); }
 
 	// 아직 고르는 창이 없는 타입은 지정 여부만 읽기 전용으로 보여 준다.

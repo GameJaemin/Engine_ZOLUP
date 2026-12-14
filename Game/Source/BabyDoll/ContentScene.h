@@ -74,6 +74,16 @@ struct ContentItem
 	float alarmSeconds = 4.5f;
 	std::string ownerRoom,monitoredShutter;
 	float shutterBreakSeconds=0,generatorShutterBreakSeconds=0;
+	// Door / shutter: Stitch's knocks that break it (0 = the door kind's GameRules
+	// count: normal 2, reinforced/keycard 10) and seconds between knocks
+	// (0 = GameRules doorKnockInterval). Used by chase knocks and knock|<id>.
+	int breakKnockCount = 0;
+	float knockInterval = 0;
+	// Belt (beltDown / beltUp): walking into it boards it. Off = [타기] only.
+	bool boardOnEnter = true;
+	// Story card (role card1 / card2): a card reader that needs it takes it
+	// out of the card slot (LV2 true, LV3 false).
+	bool consumeOnUse = false;
 	// Copies refer to the pristine base assembly, independently of the original placement.
 	std::string templateSource;
 	ContentKind kind = ContentKind::Box;
@@ -133,6 +143,8 @@ struct ContentDocument
 };
 
 bool IsContentKey(const ContentItem& item);
+/** 손에 들면 머리 위에 얹는 물건인가: 미끼(오리·라디오)와 B1F 배터리(battery, connector 역할). */
+bool CarriedOnHead(const ContentItem& item);
 bool IsContentDoor(const ContentItem& item);
 bool IsContentExit(const ContentItem& item);
 bool ValidateContentDocument(const ContentDocument& document, std::string& error);

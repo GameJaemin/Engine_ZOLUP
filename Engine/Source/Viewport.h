@@ -2,34 +2,11 @@
 
 #include "Camera/CameraViewInfo.h"
 #include "CursorMode.h"
-#include "Renderer/DebugDrawList.h"
 #include "Renderer/SceneRenderRequest.h"
 
-#include <unordered_set>
-#include <vector>
-
-class GameObject;
 class InputState;
 class TextureRenderTarget2D;
 class WorldContext;
-
-/** 뷰포트가 이번 프레임의 장면을 그리는 데 쓰는 값이다. Viewport::BuildSceneView가 프레임마다 새로 채운다. */
-struct SceneView
-{
-	CameraViewInfo camera;
-
-	// 0은 흑백, 1은 기본 채도다.
-	float saturation = 1.0f;
-
-	// 내장 후처리 뒤에 순서대로 실행한다.
-	std::vector<PostProcessPass> postProcessPasses;
-
-	// 이 뷰포트의 시점에만 덧그린다.
-	DebugDrawList debugDraws;
-
-	// 이 뷰포트에서만 메시를 그리지 않을 객체다. 비소유이며 같은 프레임의 렌더 제출 처리가 끝날 때까지 살아 있어야 한다.
-	std::unordered_set<const GameObject*> hiddenGameObjects;
-};
 
 /** 뷰포트가 이번 프레임에 소리를 듣는 위치와 방향이다. Viewport::BuildAudioListener가 채운다. */
 struct AudioListenerPose

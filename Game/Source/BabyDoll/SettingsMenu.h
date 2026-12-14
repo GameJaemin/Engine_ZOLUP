@@ -29,7 +29,9 @@ enum class Item {
   SoundRingOcclusion,
   Volume,
   Assist,
-  GodMode
+  GodMode,
+  PlayerFur,
+  StitchFur
 };
 inline constexpr int TabCount = 4;
 const char *TabName(int tab);
