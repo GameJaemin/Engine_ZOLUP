@@ -52,18 +52,15 @@ namespace
 }
 
 EditorViewport::EditorViewport(const EditorSelection& inSelection, const EditorVisibility& inVisibility, int index)
-	: selection(inSelection)
+	: SubViewport(L"Editor.SceneViewport" + std::to_wstring(index + 1))
+	, selection(inSelection)
 	, visibility(inVisibility)
-	, renderTargetName(L"Editor.SceneViewport" + std::to_wstring(index + 1))
 {
-	SetRenderTarget(&renderTarget);
 }
 
-bool EditorViewport::BuildSceneView(SceneView& view)
+bool EditorViewport::BuildVisibleSceneView(SceneView& view)
 {
 	isShowingGameCamera = false;
-	// 패널이 이번 프레임에 렌더 타깃을 준비했을 때만 그린다.
-	if (!shouldRenderScene) { return false; }
 
 	// 게임 창은 게임 화면 그대로 보여 주므로 에디터 표시를 넣지 않는다. 활성 카메라가 없으면 아래 에디터 카메라로 본다.
 	if (playRole == EditorViewportPlayRole::GameView && Viewport::BuildSceneView(view))
@@ -73,6 +70,7 @@ bool EditorViewport::BuildSceneView(SceneView& view)
 	}
 
 	view.camera = camera.GetCameraViewInfo();
+	view.showFurMask = showFlags.furMask;
 	if (showFlags.selectionOutline) { AppendSelectionHighlight(selection, view.debugDraws); }
 
 	// 자신이나 조상이 숨겨진 객체를 모두 넣어, 렌더러는 목록에 있는지만 보면 되게 한다.
@@ -279,27 +277,9 @@ void EditorViewport::UpdateFocusTransition(float deltaTime)
 
 void EditorViewport::ResetPanelFrameState()
 {
-	shouldRenderScene = false;
+	// 아직 지난 프레임의 준비 여부다. 지난 프레임을 그리지 않았으면 게임 카메라로 그린 것도 아니다.
+	if (!IsPreparedThisFrame()) { isShowingGameCamera = false; }
+	ResetFrameState();
 	isPanelFocused = false;
 	isImageHovered = false;
-}
-
-bool EditorViewport::PrepareRenderTarget(std::uint32_t width, std::uint32_t height)
-{
-	if (renderTarget.GetName().empty())
-	{
-		shouldRenderScene = renderTarget.Initialize(renderTargetName, width, height);
-	}
-	else
-	{
-		shouldRenderScene = renderTarget.Resize(width, height);
-	}
-
-	return shouldRenderScene;
-}
-
-bool EditorViewport::ShutdownRenderTarget()
-{
-	shouldRenderScene = false;
-	return renderTarget.Shutdown();
 }

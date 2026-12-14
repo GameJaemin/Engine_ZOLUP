@@ -680,7 +680,7 @@ bool HakkoResources::PrepareMaterialDrawProp(const Material* material, bool isSk
 {
 	outDrawPropID = 0;
 
-	const bool isBlended = material != nullptr && material->parameters.alphaMode == MaterialAlphaMode::Blend;
+	const bool isBlended = material != nullptr && material->parameters.UsesAlphaBlend();
 	if (material == nullptr || material->parameters.pixelShaderPath.empty())
 	{
 		if (isBlended) { outDrawPropID = isSkinned ? RESERVED_DRAWPROP_TRANSLUCENT_SKINNED_ID : RESERVED_DRAWPROP_TRANSLUCENT_ID; }

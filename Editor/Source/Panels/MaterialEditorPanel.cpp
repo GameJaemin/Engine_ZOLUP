@@ -1,19 +1,25 @@
 #include "MaterialEditorPanel.h"
 
 #include "AssetManager.h"
+#include "AssetPreviewViewport.h"
+#include "Component/StaticMeshComponent.h"
 #include "Core/Log.h"
+#include "Core/Math/Transform.h"
 #include "EditorAssetPicker.h"
 #include "FieldEditor.h"
+#include "GameObject.h"
 #include "Renderer/FurMaterialFields.h"
 #include "Paths.h"
 #include "Renderer/Material.h"
 #include "Renderer/MaterialFile.h"
+#include "Renderer/ToonShadeFields.h"
+#include "SubViewportImage.h"
+#include "World.h"
 
 #include <imgui.h>
 
 #include <cfloat>
 #include <filesystem>
-#include <format>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -21,6 +27,20 @@
 namespace
 {
 	constexpr const char* WindowName = "Material Editor";
+	// 반지름 50cm이고 원점이 중심인 구다. 첫 메시의 슬롯 0에 연 재질을 씌운다.
+	constexpr const char* PreviewSpherePath = "Engine/Content/EditorMeshes/Sphere.gltf";
+
+	/** 미리보기 구 메시다. 캐시에 있으면 다시 읽지 않는다. 없으면 경고를 남기고 nullptr이다(읽지 못한 이유는 LoadModel이 남김). */
+	std::shared_ptr<const StaticMesh> LoadPreviewSphere()
+	{
+		const std::shared_ptr<const Model> model = AssetManager::Get().LoadModel(PreviewSpherePath);
+		if (model == nullptr || model->meshes.empty())
+		{
+			Log::Write(LogLevel::Warning, "Editor", std::string("Material preview sphere is not available: ") + PreviewSpherePath);
+			return nullptr;
+		}
+		return model->meshes[0];
+	}
 
 	/** GetFurMaterialFields의 원소 주소를 목록 순서대로 담는다. 원본 목록이 프로그램 끝까지 살아 있어 주소가 유효하다. */
 	const std::vector<const FieldInfo<FurMaterialParameters>*>& GetFurMaterialFieldPointers()
@@ -33,6 +53,30 @@ namespace
 		}();
 		return pointers;
 	}
+
+	/** GetToonShadeFields의 원소 주소를 목록 순서대로 담는다. 원본 목록이 프로그램 끝까지 살아 있어 주소가 유효하다. */
+	const std::vector<const FieldInfo<ToonShadeParameters>*>& GetToonShadeFieldPointers()
+	{
+		static const std::vector<const FieldInfo<ToonShadeParameters>*> pointers = []
+		{
+			std::vector<const FieldInfo<ToonShadeParameters>*> result;
+			for (const FieldInfo<ToonShadeParameters>& field : GetToonShadeFields()) { result.push_back(&field); }
+			return result;
+		}();
+		return pointers;
+	}
+}
+
+void MaterialEditorPanel::Initialize(Engine& engine)
+{
+	std::unique_ptr<AssetPreviewViewport> viewport = std::make_unique<AssetPreviewViewport>(L"Editor.MaterialPreview");
+	previewViewport = viewport.get();
+	previewScene.Initialize(engine, std::move(viewport));
+}
+
+void MaterialEditorPanel::Shutdown()
+{
+	previewScene.Shutdown();
 }
 
 void MaterialEditorPanel::Open(const std::string& relativePath)
@@ -47,8 +91,9 @@ void MaterialEditorPanel::Open(const std::string& relativePath)
 
 	material = std::move(opened);
 	basePathCache.reset();
-	isFurEdited = false;
+	isModelValueEdited = false;
 	shouldFocusWindow = true;
+	ShowInPreview();
 }
 
 void MaterialEditorPanel::ReopenAfterAssetReload()
@@ -67,11 +112,14 @@ void MaterialEditorPanel::ReopenAfterAssetReload()
 	material = std::move(reloaded);
 	// base 경로와 털 값 사본은 옛 파일 내용에서 왔으므로 새 객체에서 다시 채운다.
 	basePathCache.reset();
-	isFurEdited = false;
+	isModelValueEdited = false;
+	ShowInPreview();
 }
 
 void MaterialEditorPanel::Draw()
 {
+	// 창이 닫혔거나 접혔거나 가려지면 이번 프레임에 미리보기를 그리지 않는다.
+	previewViewport->ResetFrameState();
 	if (material == nullptr) { return; }
 
 	if (shouldFocusWindow)
@@ -84,7 +132,7 @@ void MaterialEditorPanel::Draw()
 	const std::string title = std::string(WindowName) + " - " + material->GetPath() + "###MaterialEditor";
 	// 처음 열 때 크기다. 배율 100% 기준 픽셀에 모니터 DPI 배율을 곱한다.
 	const float dpi = ImGui::GetStyle().FontScaleDpi;
-	ImGui::SetNextWindowSize(ImVec2{ 420.0f * dpi, 220.0f * dpi }, ImGuiCond_FirstUseEver);
+	ImGui::SetNextWindowSize(ImVec2{ 820.0f * dpi, 420.0f * dpi }, ImGuiCond_FirstUseEver);
 	bool isOpen = true;
 	const bool isVisible = ImGui::Begin(title.c_str(), &isOpen);
 	if (!isOpen)
@@ -99,6 +147,9 @@ void MaterialEditorPanel::Draw()
 		return;
 	}
 
+	DrawAssetPreviewPane(*previewViewport);
+	ImGui::BeginChild("Properties");
+
 	// 칸 이름, 지금 텍스처, 재질 파일 항목이다.
 	struct TextureSlot
 	{
@@ -108,19 +159,26 @@ void MaterialEditorPanel::Draw()
 	};
 	const MaterialParameters& parameters = material->parameters;
 	const bool isFur = parameters.shadingModel == MaterialShadingModel::Fur;
-	// 모델이 쓰는 칸만 보인다. 두 모델 모두 색상 텍스처를 쓴다.
-	std::vector<TextureSlot> slots = { { "색상", parameters.baseColorTexture.get(), &MaterialFileDefinition::baseColorTexturePath } };
+	const bool isToon = parameters.shadingModel == MaterialShadingModel::Toon;
+	// 모델이 쓰는 칸만 보인다. 모든 모델이 색상, 노멀, ORM 텍스처를 쓰고, Fur만 발광 대신 털 마스크를 쓴다.
+	std::vector<TextureSlot> slots = {
+		{ "색상", parameters.baseColorTexture.get(), &MaterialFileDefinition::baseColorTexturePath },
+		{ "노멀", parameters.normalTexture.get(), &MaterialFileDefinition::normalTexturePath },
+		{ "ORM", parameters.ormTexture.get(), &MaterialFileDefinition::ormTexturePath }
+	};
 	if (isFur)
 	{
 		slots.push_back({ "털 마스크", parameters.furMaskTexture.get(), &MaterialFileDefinition::furMaskTexturePath });
 	}
 	else
 	{
-		slots.push_back({ "노멀", parameters.normalTexture.get(), &MaterialFileDefinition::normalTexturePath });
-		slots.push_back({ "ORM", parameters.ormTexture.get(), &MaterialFileDefinition::ormTexturePath });
 		slots.push_back({ "발광", parameters.emissiveTexture.get(), &MaterialFileDefinition::emissiveTexturePath });
 	}
-	if (!isFurEdited) { editedFur = parameters.fur; }
+	if (!isModelValueEdited)
+	{
+		editedFur = parameters.fur;
+		editedToon = parameters.toon;
+	}
 
 	const std::optional<std::string>& currentBase = GetCachedBasePath();
 	bool baseChosen = false;
@@ -147,7 +205,7 @@ void MaterialEditorPanel::Draw()
 		ImGui::TableSetColumnIndex(1);
 		ImGui::SetNextItemWidth(-FLT_MIN);
 		int modelIndex = static_cast<int>(parameters.shadingModel);
-		if (ImGui::Combo("##ShadingModel", &modelIndex, "DefaultLit\0Fur\0") && modelIndex != static_cast<int>(parameters.shadingModel))
+		if (ImGui::Combo("##ShadingModel", &modelIndex, "DefaultLit\0Fur\0Toon\0") && modelIndex != static_cast<int>(parameters.shadingModel))
 		{
 			chosenModel = static_cast<MaterialShadingModel>(modelIndex);
 		}
@@ -167,26 +225,24 @@ void MaterialEditorPanel::Draw()
 		ImGui::EndTable();
 	}
 
+	if (isFur || isToon) { ImGui::Separator(); }
 	if (isFur)
 	{
-		ImGui::Separator();
-		EditFieldList("FurFields", GetFurMaterialFieldPointers(), editedFur, nullptr, [this](const FieldInfo<FurMaterialParameters>&) { isFurEdited = true; }, [](std::string_view) {});
+		EditFieldList("FurFields", GetFurMaterialFieldPointers(), editedFur, nullptr, [this](const FieldInfo<FurMaterialParameters>&) { isModelValueEdited = true; }, [](std::string_view) {});
 	}
+	// 툰 명암 값은 Toon 모델과, 털 조명이 Toon인 Fur 모델만 쓰므로 그때만 보인다.
+	if (isToon || (isFur && editedFur.lightingStyle == FurLightingStyle::Toon))
+	{
+		EditFieldList("ToonFields", GetToonShadeFieldPointers(), editedToon, nullptr, [this](const FieldInfo<ToonShadeParameters>&) { isModelValueEdited = true; }, [](std::string_view) {});
+	}
+	ImGui::EndChild();
 	ImGui::End();
 
 	// 드래그 중에는 쓰지 않고, 입력 칸을 모두 놓은 뒤 한 번 쓴다.
-	const bool shouldWriteFur = isFurEdited && !ImGui::IsAnyItemActive();
-	if (!baseChosen && chosenSlot == nullptr && !chosenModel.has_value() && !shouldWriteFur) { return; }
-	if (shouldWriteFur)
-	{
-		isFurEdited = false;
-		// 드래그 범위를 벗어나게 직접 입력한 값은 쓰지 않고 다음 프레임에 재질 값으로 되돌린다.
-		if (const std::optional<std::string_view> invalidField = FindInvalidFurMaterialField(editedFur))
-		{
-			Log::Write(LogLevel::Warning, "Editor", std::format("Fur value '{}' is out of range and was not saved", *invalidField));
-			return;
-		}
-	}
+	const bool shouldWriteModelValues = isModelValueEdited && !ImGui::IsAnyItemActive();
+	if (!baseChosen && chosenSlot == nullptr && !chosenModel.has_value() && !shouldWriteModelValues) { return; }
+	// 드래그 범위를 벗어나게 직접 입력한 값은 WriteMaterialFileDefinition이 쓰지 않으며, 다음 프레임에 재질 값으로 되돌아간다.
+	if (shouldWriteModelValues) { isModelValueEdited = false; }
 
 	// 실패 이유는 읽기, 쓰기, 다시 읽기 함수가 남긴다.
 	std::filesystem::path absolutePath;
@@ -196,17 +252,56 @@ void MaterialEditorPanel::Draw()
 	else if (chosenSlot != nullptr) { definition.*(chosenSlot->path) = chosenPath; }
 	else if (chosenModel.has_value())
 	{
-		// DefaultLit은 항목을 쓰지 않는 기본값이다. Fur로 바꾸면 털 값을 기본값으로 채우고, 새 모델이 쓰지 않는 항목은 지운다.
+		// DefaultLit은 항목을 쓰지 않는 기본값이다. 새 모델이 쓰는 털 값과 툰 값은 없으면 기본값으로 채우고, 쓰지 않는 항목은 지운다.
 		const bool toFur = *chosenModel == MaterialShadingModel::Fur;
-		definition.shadingModel = toFur ? std::optional<MaterialShadingModel>(MaterialShadingModel::Fur) : std::nullopt;
+		const bool toToon = *chosenModel == MaterialShadingModel::Toon;
+		definition.shadingModel = *chosenModel == MaterialShadingModel::DefaultLit ? std::nullopt : std::optional<MaterialShadingModel>(*chosenModel);
 		if (toFur && !definition.fur.has_value()) { definition.fur = FurMaterialParameters{}; }
+		if ((toFur || toToon) && !definition.toon.has_value()) { definition.toon = ToonShadeParameters{}; }
 		RemoveValuesUnusedByShadingModel(definition);
 	}
-	else { definition.fur = editedFur; }
+	else
+	{
+		// 모델 값 편집은 Fur와 Toon에서만 일어난다. 모델이 쓰지 않는 값을 쓰면 파일 검사에서 실패하므로 털 값은 Fur만 쓴다.
+		if (isFur) { definition.fur = editedFur; }
+		definition.toon = editedToon;
+	}
 	if (!WriteMaterialFileDefinition(absolutePath, definition)) { return; }
 	if (baseChosen) { basePathCache.emplace(chosenBase); }
 	// 같은 객체의 값이 바뀌므로 이 재질을 쥔 곳은 다시 지정하지 않아도 다음 프레임부터 새 텍스처로 그린다.
 	AssetManager::Get().ReloadMaterialFile(material->GetPath());
+}
+
+void MaterialEditorPanel::ShowInPreview()
+{
+	// 리임포트로 캐시가 바뀐 뒤에도 새 메시를 받도록 부를 때마다 찾는다.
+	std::shared_ptr<const StaticMesh> sphereMesh = LoadPreviewSphere();
+	if (previewMesh != nullptr)
+	{
+		previewMesh->SetStaticMesh(std::move(sphereMesh));
+		// 잘못된 값이면 덮어쓰기가 풀리고 메시 자신의 재질로 그린다.
+		if (!previewMesh->SetMaterial(0, material))
+		{
+			Log::Write(LogLevel::Warning, "Editor", "Material preview could not use the values of " + material->GetPath());
+		}
+		return;
+	}
+
+	World* world = previewScene.GetWorld();
+	if (world == nullptr) { return; }
+	previewScene.AddDefaultEnvironment();
+	GameObject* sphere = world->CreateGameObject("Preview Sphere", Transform{});
+	if (sphere == nullptr) { return; }
+
+	// 값은 붙이기 전에 채운다(GameObject::AddComponent 계약).
+	std::unique_ptr<StaticMeshComponent> component = std::make_unique<StaticMeshComponent>();
+	component->SetStaticMesh(std::move(sphereMesh));
+	if (!component->SetMaterial(0, material))
+	{
+		Log::Write(LogLevel::Warning, "Editor", "Material preview could not use the values of " + material->GetPath());
+	}
+	previewMesh = component.get();
+	sphere->AddComponent(std::move(component));
 }
 
 const std::optional<std::string>& MaterialEditorPanel::GetCachedBasePath()

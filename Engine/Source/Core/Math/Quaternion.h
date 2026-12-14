@@ -1,7 +1,10 @@
 #pragma once
 
+#include <optional>
+
 struct EulerAngles;
 struct Matrix4x4;
+struct Vector3;
 
 /**
  * 회전을 나타내는 단위 쿼터니언이다. x, y, z는 회전축 방향 성분이고 w는 회전 각도의 절반에 대한 cos이다.
@@ -22,6 +25,12 @@ struct Quaternion
 	 * 크기나 거울이 섞이지 않은 행렬을 넣어야 하며, 마지막 행의 이동 성분은 쓰지 않는다.
 	 */
 	static Quaternion CreateFromRotationMatrix(const Matrix4x4& rotation);
+
+	/**
+	 * 로컬 +Z가 forward, 로컬 +Y가 up 쪽을 향하는 회전을 만든다. up은 forward와 직각이 되게 다듬는다.
+	 * forward가 0이거나 up이 forward와 평행하면 nullopt를 반환한다.
+	 */
+	static std::optional<Quaternion> CreateFromLookRotation(const Vector3& forward, const Vector3& up);
 
 	/**
 	 * 도 단위 오일러 각으로 바꾼다. pitch는 -90~90, yaw와 roll은 -180~180 범위로 나오므로

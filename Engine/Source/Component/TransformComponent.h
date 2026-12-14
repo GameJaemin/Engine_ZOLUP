@@ -35,6 +35,9 @@ public:
 
 	void SetPosition(const Vector3& newPosition);
 
+	/** 월드 위치가 newWorldPosition(cm)이 되도록 부모 기준 위치를 바꾼다. 부모 행렬의 역이 없으면(크기 0) 바꾸지 않고 false를 반환한다. */
+	bool SetWorldPosition(const Vector3& newWorldPosition);
+
 	/**
 	 * 부모 기준 회전을 도 단위 오일러 각으로 바꿔 반환한다. 내부는 쿼터니언으로 저장하므로
 	 * 설정한 값과 같은 회전을 나타내는 다른 각도일 수 있다. 범위는 Quaternion::ToEulerAngles를 따른다.
@@ -49,6 +52,12 @@ public:
 
 	/** 부모 기준 회전을 쿼터니언으로 설정한다. 유한하고 길이가 1에 가까울 때만 받아 그대로 저장하며, 아니면 기존 값을 유지하고 false를 반환한다. */
 	bool SetRotationQuaternion(const Quaternion& newRotation);
+
+	/**
+	 * 월드 회전이 newWorldRotation이 되도록 부모 기준 회전을 바꾼다. 유한한 단위 쿼터니언이어야 한다.
+	 * 부모의 크기가 축마다 다르면 GetWorldTransform처럼 근삿값이다.
+	 */
+	void SetWorldRotation(const Quaternion& newWorldRotation);
 
 	/**
 	 * GetWorldTransform()이 월드 행렬에서 추출한 회전으로 로컬 +Z를 돌려 전방 방향을 구한다.

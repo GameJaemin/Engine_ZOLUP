@@ -1,9 +1,9 @@
 // 털 껍질 PS 공용 (조명 스타일마다 PS 파일이 따로, 여기는 같이 쓰는 것만)
-//   털 설정 CB (칸 2), 마스크 읽기 (FurMask), 뭉치 판정 + clip (FurClip), 표면색 (FurSurface)
+//   털 설정 CB (칸 2), 마스크 읽기 (FurMask), 뭉치 판정 + clip (FurClip), 표면색 (FurSurface), 민둥 자리 재질 (FurSkin)
 //   DepthOnly (EarlyZ / 섀도우) / GBuffer 변형의 PSMain 도 여기 (스타일과 상관없이 같음)
 //   Color 변형일 때만 FUR_SHELL_COLOR_PASS 가 정의됨 -> include 한 PS 가 자기 조명으로 PSMain 을 씀
 // 출력 레이아웃 변형 (렌더러가 -D 로 넣음): OUTPUT_COLOR (기본) / OUTPUT_GBUFFER / OUTPUT_DEPTHONLY
-// 텍스처: 0 = 베이스 컬러 (sRGB), 3 (FUR_MAP_TEX) = 털 마스크 (리니어, 값 = 털 길이 배율, 0 = 민둥. R / G / B 중 가장 큰 값을 읽으므로 회색조든 한 채널이든 같음)
+// 텍스처: 0 = 베이스 컬러 (sRGB), 1 = 노멀 / 2 = ORM (민둥 자리 재질, FurSkin), 3 (FUR_MAP_TEX) = 털 마스크 (리니어, 값 = 털 길이 배율, 0 = 민둥. R / G / B 중 가장 큰 값을 읽으므로 회색조든 한 채널이든 같음)
 // 털 색   = 틴트 (뿌리색 -> 끝색) x 물체 색, FUR_FLAG_TEX_BLEND 면 뭉치 중심의 베이스 컬러도 곱함
 //           뭉치 하나는 뭉치 중심의 색 하나로 칠해짐 (무늬 경계가 뭉치 모양을 따라감)
 // 피부 색 = 민둥 자리는 베이스 컬러 그대로, 털 자리는 털 색 + 뿌리 그늘 (픽셀 자리의 마스크 값으로 섞음)
@@ -153,6 +153,57 @@ void FurSurface(FurPSInput input, FurHit hit, out float3 albedo, out float ao)
     ao = lerp(1.0f - fur_RootDarkness * cover, 1.0f, input.shell);
 }
 
+// 피부 (shell 0) 의 민둥 자리에 먹이는 재질: 털 아닌 면과 같은 텍스처 칸 (0 베이스 컬러 / 1 노멀 / 2 ORM) 을 같은 뜻으로 읽음
+//   weight = 재질을 얼마나 섞을지 = 1 - 픽셀 자리의 마스크 값 (털 겹 / 마스크 1 인 자리 / 마스크 안 쓰는 재질은 0 -> 텍스처도 안 읽음)
+//   털 메쉬는 Tangent 칸이 털끝이라 정점 탄젠트가 없음 -> 화면 미분으로 구함 (u 가 늘어나는 방향, 삼각형마다 하나)
+//   화면 미분 (ddx / ddy) 을 쓰니까 분기 밖에서 부를 것
+struct FurSkinMaterial
+{
+    float  weight;
+    float3 albedo;
+    float3 normal;
+    float  occlusion;
+    float  rough;
+    float  metal;
+};
+
+FurSkinMaterial FurSkin(FurPSInput input, FurHit hit)
+{
+    const float3 N = normalize(input.normal);
+
+    const float3 dPdx = ddx(input.worldPos);
+    const float3 dPdy = ddy(input.worldPos);
+    const float2 duvdx = ddx(input.uv);
+    const float2 duvdy = ddy(input.uv);
+
+    const float det = duvdx.x * duvdy.y - duvdx.y * duvdy.x;
+    const float3 tangent = (dPdx * duvdy.y - dPdy * duvdx.y) * (det < 0.0f ? -1.0f : 1.0f);
+    const float mirror = UVMirrorSign(input.worldPos, input.uv, N, tangent);
+
+    FurSkinMaterial skin;
+    skin.weight = input.shell <= 0.0f ? 1.0f - hit.cover : 0.0f;
+    skin.albedo = 0.0f.xxx;
+    skin.normal = N;
+    skin.occlusion = 1.0f;
+    skin.rough = 1.0f;
+    skin.metal = 0.0f;
+
+    if (skin.weight > 0.0f)
+    {
+        const float3 texColor = g_Tex[0].SampleGrad(g_SamplerAnisoWrap, input.uv, duvdx, duvdy).rgb;
+        const float3 normalVal = g_Tex[1].SampleGrad(g_SamplerAnisoWrap, input.uv, duvdx, duvdy).xyz;
+        const float3 orm = g_Tex[2].SampleGrad(g_SamplerAnisoWrap, input.uv, duvdx, duvdy).rgb;
+
+        skin.albedo = texColor * obj_Col.rgb;
+        skin.normal = NormalMapToWorld(normalVal, N, tangent, mirror);
+        skin.occlusion = orm.r;
+        skin.rough = clamp(orm.g * obj_Rough, 0.04f, 1.0f);
+        skin.metal = saturate(orm.b * obj_Metal);
+    }
+
+    return skin;
+}
+
 
 #if defined(OUTPUT_DEPTHONLY)
 
@@ -178,10 +229,14 @@ PSOutput PSMain(FurPSInput input)
     float3 albedo; float ao;
     FurSurface(input, hit, albedo, ao);
 
+    const FurSkinMaterial skin = FurSkin(input, hit);
+    const float3 normal = normalize(lerp(normalize(input.normal), skin.normal, skin.weight));
+    const float skinRough = SpecularAA(skin.normal, skin.rough);
+
     PSOutput o;
-    o.albedo   = float4(albedo, 0.0f);
-    o.normal   = float4(normalize(input.normal) * 0.5f + 0.5f, 0.0f);
-    o.orm      = float4(ao, 1.0f, 0.0f, (float)obj_ShadowPreset);
+    o.albedo   = float4(lerp(albedo, skin.albedo, skin.weight), 0.0f);
+    o.normal   = float4(normal * 0.5f + 0.5f, 0.0f);
+    o.orm      = float4(lerp(ao, skin.occlusion, skin.weight), lerp(1.0f, skinRough, skin.weight), skin.metal * skin.weight, (float)obj_ShadowPreset);
     o.emission = float4(0.0f, 0.0f, 0.0f, 0.0f);
     return o;
 }

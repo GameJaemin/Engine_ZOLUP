@@ -170,6 +170,7 @@ namespace
 		// 모델이 쓰지 않는 값은 ReadMaterialFileDefinition이 이미 거부했다.
 		if (definition.shadingModel.has_value()) { parameters.shadingModel = *definition.shadingModel; }
 		if (definition.fur.has_value()) { parameters.fur = *definition.fur; }
+		if (definition.toon.has_value()) { parameters.toon = *definition.toon; }
 
 		if (definition.pixelShaderPath.has_value())
 		{

@@ -1,0 +1,26 @@
+{
+  "asset": {
+    "version": "2.0"
+  },
+  "materials": [
+    {
+      "doubleSided": true,
+      "emissiveFactor": [
+        0.2,
+        0.144,
+        0.072
+      ],
+      "name": "MI_PlayCopy_WallOpal_Dim",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.49000000953674316,
+          0.3199999928474426,
+          0.12999999523162842,
+          1
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 0.4300000071525574
+      }
+    }
+  ]
+}

@@ -3,40 +3,10 @@
 #include "AssetManager.h"
 #include "Component/AnimationComponent.h"
 #include "Core/Math/Transform.h"
-#include "GameObject.h"
 #include "Mesh/Skin.h"
-#include "World.h"
 
 #include <optional>
 #include <utility>
-
-SkinComponent::~SkinComponent()
-{
-	if (destroyingWorld != nullptr)
-	{
-		destroyingWorld->UnsubscribeGameObjectDestroying(destroyingSubscriptionId);
-		destroyingWorld->UnsubscribeComponentRemoving(removingSubscriptionId);
-	}
-}
-
-void SkinComponent::OnRegister()
-{
-	GameObject* owner = GetGameObject();
-	if (owner == nullptr) { return; }
-
-	World& world = owner->GetWorld();
-	// 알림은 실제 파괴 전에 오므로 재생 컴포넌트가 살아 있을 때 비교하고 지운다.
-	destroyingSubscriptionId = world.SubscribeGameObjectDestroying([this](const GameObject& destroyed) noexcept
-	{
-		if (animation != nullptr && animation->GetGameObject() == &destroyed) { animation = nullptr; }
-	});
-	// 객체는 남고 재생 컴포넌트만 떼는 경우(Inspector의 Remove Component)도 비운다.
-	removingSubscriptionId = world.SubscribeComponentRemoving([this](const Component& removed) noexcept
-	{
-		if (animation == &removed) { animation = nullptr; }
-	});
-	destroyingWorld = &world;
-}
 
 void SkinComponent::SetSkin(std::shared_ptr<const Model> newModel, std::size_t newNodeIndex, const AnimationComponent* newAnimation)
 {
@@ -68,7 +38,8 @@ bool SkinComponent::CalculateBoneMatrices(std::vector<Matrix4x4>& outBoneMatrice
 	if (!skinIndex.has_value()) { return false; }
 
 	// 포즈는 재생 컴포넌트 모델의 노드 번호 순서라, 같은 모델이어야 이 스킨의 노드 번호와 맞는다.
-	if (animation != nullptr && animation->GetModel() != model) { return false; }
+	const AnimationComponent* poseSource = animation.Get();
+	if (poseSource != nullptr && poseSource->GetModel() != model) { return false; }
 
 	// 스킨 번호와 joints 번호의 범위는 로더가 확인했다.
 	const Skin& skin = *model->skins[*skinIndex];
@@ -91,7 +62,7 @@ bool SkinComponent::CalculateBoneMatrices(std::vector<Matrix4x4>& outBoneMatrice
 
 const Transform& SkinComponent::GetNodeTransform(std::size_t node) const
 {
-	if (animation != nullptr) { return animation->GetPose()[node]; }
+	if (const AnimationComponent* poseSource = animation.Get()) { return poseSource->GetPose()[node]; }
 	return model->sceneNodes[node].localTransform;
 }
 

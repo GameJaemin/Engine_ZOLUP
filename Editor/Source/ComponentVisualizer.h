@@ -36,6 +36,8 @@ struct ComponentVisualizer
 {
 	// Show 팝업에서 이 선 표시를 켜고 끄는 항목 이름이다. 같은 이름의 표시는 함께 켜지고 꺼진다. drawLines가 있으면 비워 두지 않는다.
 	std::string showName;
+	// Show 팝업에서 이 선 표시가 들어갈 묶음 제목이다. 같은 showName의 표시는 같은 묶음이어야 한다. drawLines가 있으면 비워 두지 않는다.
+	std::string showCategory;
 	// 아이콘 모양을 center(ImGui 화면 좌표) 중심으로 그린다. 배경 원은 뷰포트가 그린다. 비어 있으면 아이콘이 없다.
 	// 모양 좌표와 굵기는 배율 100% 기준 픽셀로 적고 scale(모니터 DPI 배율)을 곱한다.
 	std::function<void(ImDrawList&, const ImVec2& center, ImU32 color, float scale)> drawIcon;
@@ -44,6 +46,14 @@ struct ComponentVisualizer
 	std::function<void(const Component&, std::vector<const GameObject*>& outTargets)> iconTargets;
 	// 선을 그린다. view는 이번 호출만의 복사본이라 색과 굵기를 정해서 그린다. 숨기거나 꺼진 객체에는 부르지 않는다. 비어 있으면 선이 없다.
 	std::function<void(const Component&, GizmoView view, VisualizerSelection)> drawLines;
+};
+
+/** Show 팝업의 선 표시 묶음 하나다. */
+struct VisualizerShowGroup
+{
+	std::string category;
+	// 이 묶음의 showName을 처음 등록된 순서로 중복 없이 담는다.
+	std::vector<std::string> showNames;
 };
 
 /**
@@ -76,7 +86,10 @@ private:
 
 	// 등록
 public:
-	/** T이거나 T의 파생인 컴포넌트에 visualizer를 쓴다. 같은 T를 두 번 등록했거나, 둘 다 비었거나, 선이 있는데 showName이 비었으면 false다. */
+	/**
+	 * T이거나 T의 파생인 컴포넌트에 visualizer를 쓴다. 같은 T를 두 번 등록했거나, 둘 다 비었거나,
+	 * 선이 있는데 showName이나 showCategory가 비었거나, 이미 있는 showName을 다른 묶음으로 등록하면 false다.
+	 */
 	template <typename T>
 	bool Register(ComponentVisualizer visualizer);
 
@@ -88,8 +101,8 @@ public:
 	 */
 	std::unordered_map<const GameObject*, const ComponentVisualizer*> CollectIcons(const World& world) const;
 
-	/** 선 표시의 showName을 등록 순서대로 중복 없이 돌려준다. Show 팝업이 이 순서로 나열한다. */
-	const std::vector<std::string>& GetShowNames() const { return showNames; }
+	/** 선 표시를 묶음별로 돌려준다. 묶음과 이름 모두 처음 등록된 순서이며 Show 팝업이 이 순서로 나열한다. */
+	const std::vector<VisualizerShowGroup>& GetShowGroups() const { return showGroups; }
 
 	// 그리기
 public:
@@ -114,8 +127,8 @@ private:
 
 	// 등록 순서다. 아이콘이 여럿 맞을 때 앞의 것이 이긴다.
 	std::vector<Entry> entries;
-	// 선 표시의 showName을 처음 등록된 순서로 한 번씩 담는다. AddEntry가 채운다.
-	std::vector<std::string> showNames;
+	// 선 표시의 묶음과 showName을 처음 등록된 순서로 한 번씩 담는다. AddEntry가 채운다.
+	std::vector<VisualizerShowGroup> showGroups;
 };
 
 template <typename T>

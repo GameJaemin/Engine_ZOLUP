@@ -59,6 +59,23 @@ void TransformComponent::SetPosition(const Vector3& newPosition)
 	transform.position = newPosition;
 }
 
+bool TransformComponent::SetWorldPosition(const Vector3& newWorldPosition)
+{
+	const GameObject* owner = GetGameObject();
+	const GameObject* parent = owner != nullptr ? owner->GetParent() : nullptr;
+	if (parent == nullptr)
+	{
+		transform.position = newWorldPosition;
+		return true;
+	}
+
+	// 월드 위치 = 로컬 위치 * 부모 월드 행렬이므로, 부모 월드 행렬의 역을 곱하면 로컬 위치가 된다.
+	Matrix4x4 parentInverse;
+	if (!parent->GetComponent<TransformComponent>()->GetWorldMatrix().GetAffineInverse(parentInverse)) { return false; }
+	transform.position = parentInverse.TransformPoint(newWorldPosition);
+	return true;
+}
+
 EulerAngles TransformComponent::GetRotation() const
 {
 	return transform.rotation.ToEulerAngles();
@@ -87,6 +104,22 @@ bool TransformComponent::SetRotationQuaternion(const Quaternion& newRotation)
 
 	transform.rotation = newRotation;
 	return true;
+}
+
+void TransformComponent::SetWorldRotation(const Quaternion& newWorldRotation)
+{
+	const GameObject* owner = GetGameObject();
+	const GameObject* parent = owner != nullptr ? owner->GetParent() : nullptr;
+	if (parent == nullptr)
+	{
+		transform.rotation = newWorldRotation;
+		return;
+	}
+
+	// 월드 회전 = 로컬 회전 * 부모 월드 회전(행 벡터 규칙)이므로, 부모 월드 회전의 역을 오른쪽에 곱하면 로컬 회전이 된다.
+	const Quaternion parentRotation = parent->GetComponent<TransformComponent>()->GetWorldTransform().rotation;
+	const Matrix4x4 localRotation = Matrix4x4::CreateFromQuaternion(newWorldRotation) * Matrix4x4::CreateFromQuaternion(parentRotation.GetInverse());
+	transform.rotation = Quaternion::CreateFromRotationMatrix(localRotation);
 }
 
 Vector3 TransformComponent::GetForwardVector() const

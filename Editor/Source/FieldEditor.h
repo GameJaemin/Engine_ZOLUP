@@ -30,8 +30,11 @@ namespace FieldEditorInternal
 /** camelCase 속성 이름을 화면 표시용으로 바꾼다. 첫 글자를 대문자로 하고 대문자 앞에 공백을 넣는다. 예: verticalFovDegrees -> Vertical Fov Degrees */
 std::string MakeFieldDisplayName(std::string_view fieldName);
 
-/** reference가 가리키는 객체를 owner의 World에서 찾아 이름을 읽기 전용으로 보여 준다. owner가 nullptr이거나 찾지 못하면 None이다. */
-void DrawComponentReferenceName(const Component* owner, const ComponentReference& reference);
+/**
+ * edited가 가리키는 객체 이름을 보여 주고, 그 칸에 Hierarchy 객체를 놓으면 그 객체를 가리키게 바꾸고 true를 반환한다.
+ * 여러 개를 끌면 첫 객체만 쓴다. 가리킬 수 있는 객체인지는 필드의 setter가 판단한다.
+ */
+bool PickComponentReference(const Component* owner, ComponentReference& edited);
 
 /**
  * 값 하나를 종류에 맞는 입력 칸으로 그리고 바뀌면 true를 반환한다. 칸 폭은 부르는 쪽이 정한다. 목록은 다루지 않는다.
@@ -127,8 +130,7 @@ bool EditValue(const FieldDisplay& display, const Component* owner, Value& edite
 	}
 	else if constexpr (std::is_same_v<Value, ComponentReference>)
 	{
-		DrawComponentReferenceName(owner, edited);
-		return false;
+		return PickComponentReference(owner, edited);
 	}
 	else if constexpr (std::is_same_v<Value, std::string>)
 	{

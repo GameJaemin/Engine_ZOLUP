@@ -3,6 +3,7 @@
 #include "Core/Math/EulerAngles.h"
 #include "Core/Math/MathUtility.h"
 #include "Core/Math/Matrix4x4.h"
+#include "Core/Math/Vector3.h"
 
 #include <algorithm>
 #include <cmath>
@@ -89,6 +90,21 @@ Quaternion Quaternion::CreateFromRotationMatrix(const Matrix4x4& rotation)
 	}
 
 	return result;
+}
+
+std::optional<Quaternion> Quaternion::CreateFromLookRotation(const Vector3& forward, const Vector3& up)
+{
+	// 회전 행렬의 각 행은 회전된 X, Y, Z 축이다. Z는 forward, X는 up과 Z에 모두 직각인 방향이다.
+	const Vector3 axisZ = forward.Normalized();
+	const Vector3 axisX = up.Cross(axisZ).Normalized();
+	if (axisZ.Dot(axisZ) == 0.0f || axisX.Dot(axisX) == 0.0f) { return std::nullopt; }
+	const Vector3 axisY = axisZ.Cross(axisX);
+
+	Matrix4x4 rotation;
+	rotation.m[0][0] = axisX.x; rotation.m[0][1] = axisX.y; rotation.m[0][2] = axisX.z;
+	rotation.m[1][0] = axisY.x; rotation.m[1][1] = axisY.y; rotation.m[1][2] = axisY.z;
+	rotation.m[2][0] = axisZ.x; rotation.m[2][1] = axisZ.y; rotation.m[2][2] = axisZ.z;
+	return CreateFromRotationMatrix(rotation);
 }
 
 EulerAngles Quaternion::ToEulerAngles() const

@@ -1,0 +1,254 @@
+{
+  "root": {
+    "type": "CanvasPanel",
+    "name": "PhotoZoneThreat",
+    "fields": {},
+    "children": [
+      {
+        "type": "CanvasPanel",
+        "name": "HeartHUD",
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [
+              1,
+              1
+            ],
+            "anchorMaximum": [
+              1,
+              1
+            ],
+            "alignment": [
+              0,
+              0
+            ],
+            "offsets": [
+              -344,
+              -174,
+              280,
+              110
+            ],
+            "sizeToContent": false
+          }
+        },
+        "fields": {},
+        "children": [
+          {
+            "type": "ImageWidget",
+            "name": "HeartPlate",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  0,
+                  0,
+                  280,
+                  110
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Heart_Plate_Danger_280x110.png",
+                "format": "RGBA8SRGB"
+              },
+              "imageSize": [
+                280,
+                110
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "PulseWave",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  134,
+                  31,
+                  130,
+                  44
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/ECG_Danger_130x44.png",
+                "format": "RGBA8SRGB"
+              },
+              "imageSize": [
+                130,
+                44
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "BPMValue",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  16,
+                  15,
+                  96,
+                  66
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "143",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Fonts/BarlowCondensed-SemiBold.ttf"
+              },
+              "fontSize": 54,
+              "color": [
+                0.83077,
+                0.323143,
+                0.246201
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "BPMUnits",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  16,
+                  66,
+                  43,
+                  30
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "BPM",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Fonts/BarlowCondensed-SemiBold.ttf"
+              },
+              "fontSize": 22,
+              "color": [
+                0.814847,
+                0.775822,
+                0.679542
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "DangerIcon",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  61,
+                  69,
+                  18,
+                  16
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Danger_Icon_18x16.png",
+                "format": "RGBA8SRGB"
+              },
+              "imageSize": [
+                18,
+                16
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
