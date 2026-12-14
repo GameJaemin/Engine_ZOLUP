@@ -297,7 +297,7 @@ private:
 	 * entry를 털로 그릴 수 있으면 값을 갱신하고 필요할 때 계산 칸을 받아 털 계산을 꽂은 뒤 셸 요청을 보내고 true를 반환한다.
 	 * 계산은 시간이 흐른 레이어(deltaSeconds가 양수), 결과가 아직 없거나 리셋을 요청했을 때, 시간이 멈췄는데 객체가 움직였을 때 한다.
 	 * boneDataId가 0이 아니면(스킨 메시) 그 밖의 레이어에서도 털끝은 두고 피부 위치만 다시 계산한다. 아니면 같은 결과를 그리기만 한다.
-	 * shadowTargets의 그림자 액션(캐스케이드 0, 로컬 조명 칸)에 셸을 재질의 shadowCast 범위로 보낸다. 그림자를 보내지 못해도 셸은 그린 것으로 본다.
+	 * shadowTargets의 그림자 액션(해 그림자 캐스케이드, 로컬 조명 칸)에 셸을 재질의 shadowCast 범위로 보낸다. 그림자를 보내지 못해도 셸은 그린 것으로 본다.
 	 * drawBodyShadow면 털 몸통 그림자 맵에 피부 겹만 보낸다.
 	 * showFurMask면 털 값의 마스크 보기 비트를 켜서 셸을 마스크 흑백으로 그린다. 그림자는 깊이만 쓰므로 영향이 없다.
 	 * 버퍼, DrawProp, 텍스처 조합, 계산 칸 중 하나라도 없으면 false를 반환하며 부르는 쪽이 털 없이 일반 재질로 그린다.
@@ -346,7 +346,7 @@ public:
 	/**
 	 * DataHub 초기화 후 지정한 레이어의 장면을 view의 시점으로 준비한다. viewport는 중간 렌더 타깃 안에서 그릴 픽셀 영역이다.
 	 * projectionAspectRatio는 최종 출력 대상의 너비를 높이로 나눈 값이다.
-	 * shadowAtlases는 CreateShadowAtlases로 만든 텍스처이며 레이어 0에서만 쓴다. 레이어 0을 준비하기 전에 캐스케이드 0과 로컬 그림자 출력을 꺼 둔다.
+	 * shadowAtlases는 CreateShadowAtlases로 만든 텍스처이며 레이어 0에서만 쓴다. 레이어 0을 준비하기 전에 모든 캐스케이드와 로컬 그림자 출력을 꺼 둔다.
 	 * view.debugDraws는 이 레이어에만 덧그리며 같은 프레임의 렌더러 요청 소비까지만 쓴다.
 	 * view.hiddenGameObjects에 든 객체의 메시는 이 레이어에서 그리지 않는다.
 	 * 파티클은 AdvanceParticleTime으로 쌓인 시간을 이 프레임에 처음 준비하는 레이어에서 진행한다.
@@ -385,11 +385,15 @@ private:
 	 */
 	std::optional<Vector3> PrepareGlobalLight(std::uint8_t layer);
 
-	/** 선택한 방향광으로 기본 레이어의 캐스케이드 0을 준비한다. splitEnd는 화면 카메라 공간의 깊이 끝이며 단위는 cm다. */
-	bool PrepareDirectionalShadow(const CameraViewInfo& cameraViewInfo, const Vector3& lightDirection, float splitEnd, const Hakko::DataHub::ShadowAtlas& shadowAtlas, DirectX::XMMATRIX& outLightViewProj);
+	/**
+	 * 선택한 방향광으로 레이어 0의 해 그림자 캐스케이드를 모두 준비한다. shadowDistance는 그림자를 그리는 카메라 깊이의 끝(cm)이며 aspectRatio는 화면 비율이다.
+	 * 성공하면 outPasses에 캐스케이드 수와 캐스케이드별 조명 시야를 기록한다. outFurBodyLightViewProj에는 캐스케이드와 별도로 그림자 거리 전체를 덮는 조명 행렬을 쓴다.
+	 * 한 캐스케이드라도 켜지 못하면 false를 반환하며 outPasses의 캐스케이드 수는 바꾸지 않는다.
+	 */
+	bool PrepareDirectionalShadow(const CameraViewInfo& cameraViewInfo, float aspectRatio, const Vector3& lightDirection, float shadowDistance, const Hakko::DataHub::ShadowAtlas& shadowAtlas, FrameShadowPasses& outPasses, DirectX::XMMATRIX& outFurBodyLightViewProj);
 
 	/**
-	 * 레이어 0의 털 몸통 그림자 구역(로컬 아틀라스 오른쪽 아래 4 x 4 칸)과 그림자 프리셋 칸 1을 lightViewProj로 설정한다. enable이 거짓이면 아무것도 켜지 않는다(로컬 그림자는 프레임 시작에 Engine이 끈다).
+	 * 레이어 0의 털 몸통 그림자 구역(로컬 아틀라스 오른쪽 아래 2 x 2 칸)과 그림자 프리셋 칸 1을 lightViewProj로 설정한다. enable이 거짓이면 아무것도 켜지 않는다(로컬 그림자는 프레임 시작에 Engine이 끈다).
 	 * 프리셋 칸 1에는 기본 프리셋의 로컬 조명 칸도 복사하므로 PrepareLocalShadows 뒤에 호출한다.
 	 * 아틀라스나 프리셋 상자가 없어 켜지 못했으면 false를 반환하며, 부르는 쪽은 그 프레임에 몸통 그림자 요청과 프리셋 지정을 하지 않는다.
 	 */
@@ -428,7 +432,7 @@ private:
 	 * 메시 ID는 에셋 경로로 매번 조회하며 재질의 텍스처 조합을 준비해 요청에 연결한다.
 	 * 투명 및 포워드 불투명 요청은 경계 상자에 대한 기여도가 큰 로컬 조명을 최대 8개 사용한다.
 	 * 투명 요청은 메시 경계 상자 중심의 카메라 공간 Z를 near부터 far 범위의 16비트 정렬 키로 변환한다.
-	 * shadowPasses에 방향광이나 로컬 조명 그림자가 있으면 그림자를 드리우는 컴포넌트(CastsShadow)의 불투명 요청을 캐스케이드 0과, 경계 상자가 조명 시야에 닿는 로컬 조명 칸에도 제출한다.
+	 * shadowPasses에 방향광이나 로컬 조명 그림자가 있으면 그림자를 드리우는 컴포넌트(CastsShadow)의 불투명 요청을 경계 상자가 캐스케이드 조명 시야에 닿는 해 그림자 캐스케이드와, 경계 상자가 조명 시야에 닿는 로컬 조명 칸에도 제출한다.
 	 * view.debugDraws의 메시 외곽선은 그 컴포넌트의 요청을 제출할 때 같은 객체 데이터로 마스크 요청을 추가하며 깊이 검사 없이 그린다.
 	 * view.hiddenGameObjects에 든 객체의 메시는 요청을 만들지 않으므로 그림자와 외곽선도 그리지 않는다.
 	 * 지정한 레이어의 외곽선 기능은 외곽선이 있을 때만 켠다. 외곽선 색 데이터 등록에 실패하면 경고를 남기고 그 외곽선만 건너뛴다.

@@ -517,9 +517,13 @@ int Engine::RunFrameLoop(IApplication& application)
 		Hakko::DataHub::ClearDebugDrawRequests();
 		Hakko::DataHub::ClearDebugMaskDrawRequests();
 		// 그리기 요청을 비운 뒤에도 남는 깊이 출력과 캐스케이드 범위를 초기화한다.
-		Hakko::DataHub::RTB_SetShadowCascade shadow{};
-		shadow.enable = false;
-		Hakko::DataHub::SendRTB(shadow);
+		for (std::uint8_t cascade = 0; cascade < RENDER_BUILTIN_CSM_MAX; ++cascade)
+		{
+			Hakko::DataHub::RTB_SetShadowCascade shadow{};
+			shadow.enable = false;
+			shadow.cascade = cascade;
+			Hakko::DataHub::SendRTB(shadow);
+		}
 		// 로컬 그림자 출력도 장면이 매 프레임 다시 켜므로 모두 끈다. 장면이 없는 프레임에 빈 깊이 맵을 지우지 않게 한다.
 		for (Hakko::DataHub::RTB_ActionDraw& action : Hakko::DataHub::LayerList[0].actionLocalSDWs) { action.output.useDS = false; }
 		Hakko::DataHub::SetLayerBackground(0);
