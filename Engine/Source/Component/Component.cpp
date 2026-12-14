@@ -51,3 +51,8 @@ void Component::Tick(float)
 {
 
 }
+
+std::weak_ptr<const void> Component::GetAliveFlag() const
+{
+	return aliveFlag;
+}

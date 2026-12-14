@@ -349,6 +349,7 @@
     <ClInclude Include="Engine\Source\WindowMode.h" />
     <ClInclude Include="Engine\Source\WindowsApplication.h" />
     <ClInclude Include="Engine\Source\WindowsFileDropTarget.h" />
+    <ClInclude Include="Engine\Source\WeakObjectPtr.h" />
     <ClInclude Include="Engine\Source\World.h" />
     <ClInclude Include="Engine\Source\WorldContext.h" />
     <ClInclude Include="Engine\Source\Viewport.h" />

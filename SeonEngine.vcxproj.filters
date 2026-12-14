@@ -837,6 +837,9 @@
     <ClInclude Include="Engine\Source\ImGuiSystem.h">
       <Filter>Engine\Source</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\WeakObjectPtr.h">
+      <Filter>Engine\Source</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\World.h">
       <Filter>Engine\Source</Filter>
     </ClInclude>
