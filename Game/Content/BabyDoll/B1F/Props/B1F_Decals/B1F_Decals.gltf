@@ -1175,9 +1175,13 @@
   "materials": [
     {
       "doubleSided": true,
-      "name": "BD Uniform sage stone tile",
+      "name": "B1F_StairLanding_LV01Tile",
       "pbrMetallicRoughness": {
-        "metallicFactor": 0
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.699999988079071
       }
     },
     {
@@ -1199,15 +1203,15 @@
       "doubleSided": true,
       "name": "M_Decal_RoadDebris_Baked",
       "normalTexture": {
-        "index": 0
+        "index": 1
       },
       "pbrMetallicRoughness": {
         "baseColorTexture": {
-          "index": 1
+          "index": 2
         },
         "metallicFactor": 0,
         "metallicRoughnessTexture": {
-          "index": 2
+          "index": 3
         }
       }
     },
@@ -1216,15 +1220,15 @@
       "doubleSided": true,
       "name": "M_Decal_ConcreteDamage_Baked",
       "normalTexture": {
-        "index": 3
+        "index": 4
       },
       "pbrMetallicRoughness": {
         "baseColorTexture": {
-          "index": 4
+          "index": 5
         },
         "metallicFactor": 0,
         "metallicRoughnessTexture": {
-          "index": 5
+          "index": 6
         }
       }
     }
@@ -1703,38 +1707,47 @@
     {
       "sampler": 0,
       "source": 5
+    },
+    {
+      "sampler": 0,
+      "source": 6
     }
   ],
   "images": [
     {
       "mimeType": "image/png",
-      "name": "B1F_M_Decal_RoadDebris_Normal",
+      "name": "Material_tile_2",
       "uri": "Textures/Texture0.png"
     },
     {
       "mimeType": "image/png",
-      "name": "B1F_M_Decal_RoadDebris_BaseColorA",
+      "name": "B1F_M_Decal_RoadDebris_Normal",
       "uri": "Textures/Texture1.png"
     },
     {
       "mimeType": "image/png",
-      "name": "B1F_M_Decal_RoadDebris_Roughness",
+      "name": "B1F_M_Decal_RoadDebris_BaseColorA",
       "uri": "Textures/Texture2.png"
     },
     {
       "mimeType": "image/png",
-      "name": "B1F_M_Decal_ConcreteDamage_Normal",
+      "name": "B1F_M_Decal_RoadDebris_Roughness",
       "uri": "Textures/Texture3.png"
     },
     {
       "mimeType": "image/png",
-      "name": "B1F_M_Decal_ConcreteDamage_BaseColorA",
+      "name": "B1F_M_Decal_ConcreteDamage_Normal",
       "uri": "Textures/Texture4.png"
     },
     {
       "mimeType": "image/png",
-      "name": "B1F_M_Decal_ConcreteDamage_Roughness",
+      "name": "B1F_M_Decal_ConcreteDamage_BaseColorA",
       "uri": "Textures/Texture5.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "B1F_M_Decal_ConcreteDamage_Roughness",
+      "uri": "Textures/Texture6.png"
     }
   ],
   "accessors": [

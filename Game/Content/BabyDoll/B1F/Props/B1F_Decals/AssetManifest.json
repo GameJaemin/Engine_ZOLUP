@@ -30,13 +30,13 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Decals\\B1F_Decals_Source.blend",
-      "sha256": "7b0f49026dbc0910a56e802a499e8df6104de9f7784122608f4a5ae752b8e50b"
+      "sha256": "83843ab331c7a0782cac98a8ed73985ce85b4f0a6e36d02d0f202ccf690e7485"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Decals\\conversion-co_kqfgs",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Decals\\conversion-k6fap5k9",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_Decals",
   "warnings": [
-    "BD Uniform sage stone tile: doubleSided is not represented by the engine material",
+    "B1F_StairLanding_LV01Tile: doubleSided is not represented by the engine material",
     "BDV_Walnut_Shadow: doubleSided is not represented by the engine material",
     "M_Decal_ConcreteDamage_Baked: doubleSided is not represented by the engine material",
     "M_Decal_RoadDebris_Baked: doubleSided is not represented by the engine material"
@@ -509,7 +509,7 @@
     "jointCounts": [],
     "animations": [],
     "warnings": [
-      "BD Uniform sage stone tile: doubleSided is not represented by the engine material",
+      "B1F_StairLanding_LV01Tile: doubleSided is not represented by the engine material",
       "BDV_Walnut_Shadow: doubleSided is not represented by the engine material",
       "M_Decal_ConcreteDamage_Baked: doubleSided is not represented by the engine material",
       "M_Decal_RoadDebris_Baked: doubleSided is not represented by the engine material"
@@ -517,13 +517,14 @@
   },
   "files": {
     "AssetDefinition.json": "0bc030ab19546f285103839fe86da770a1f727d1c3be7b2d553498d1475b5d05",
-    "B1F_Decals.bin": "001cf4b0da5a3941c96b0b89154f1281dbcf54598e0257cd28584cd8fdfef92f",
-    "B1F_Decals.gltf": "7c3fb812ef76d396d6ad238be24abba45c2b2933224fe942a6cc044e66cf1768",
-    "Textures/Texture0.png": "010eae95705aac2935bbbe4de17c001685597f703126928183be169f87a3576c",
-    "Textures/Texture1.png": "538797456f01d03d54be63ea3c235591e830c3abcdeacdbce7d655b6f8545586",
-    "Textures/Texture2.png": "069e364c2d7412e9e71fa04a8ed076c04562417f9efcdd14cfd009afb394590a",
-    "Textures/Texture3.png": "98937a65d03815b4e7ad031f168351e08ac8e2538ce6dbe88c6e8149cd6c056a",
-    "Textures/Texture4.png": "317484477e36e02a85beb914e6f0d9fc9038f7f8d7b2e40421a651f7bec915c2",
-    "Textures/Texture5.png": "9c171d824eb7b2c2f1d33264fa5c43333331e11239861e8af6a560232aa7e200"
+    "B1F_Decals.bin": "200dfd719f14eeef8b43bb007347b5fb3e3f570d83eeaf33991a398e67ef7670",
+    "B1F_Decals.gltf": "3ae353c0d9fe001bc57bdd1dc286eb3ee134ee6504bf08d716ab3fdfceaf597d",
+    "Textures/Texture0.png": "d5605cefea689be8308ebd7c7c1c57bf0f479e309b884a46887153cc985f3276",
+    "Textures/Texture1.png": "010eae95705aac2935bbbe4de17c001685597f703126928183be169f87a3576c",
+    "Textures/Texture2.png": "538797456f01d03d54be63ea3c235591e830c3abcdeacdbce7d655b6f8545586",
+    "Textures/Texture3.png": "069e364c2d7412e9e71fa04a8ed076c04562417f9efcdd14cfd009afb394590a",
+    "Textures/Texture4.png": "98937a65d03815b4e7ad031f168351e08ac8e2538ce6dbe88c6e8149cd6c056a",
+    "Textures/Texture5.png": "317484477e36e02a85beb914e6f0d9fc9038f7f8d7b2e40421a651f7bec915c2",
+    "Textures/Texture6.png": "9c171d824eb7b2c2f1d33264fa5c43333331e11239861e8af6a560232aa7e200"
   }
 }
