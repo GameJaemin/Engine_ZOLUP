@@ -5,7 +5,9 @@
   "asset": "B1F_ShredderLoop",
   "blenderVersion": "5.2.3 LTS",
   "scriptHashes": {
-    "convert_asset.py": "5ecb0c8b2f1eb61ea723d0b6377682ce41a3bf344f99d962549d6018803b2825",
+    "bake_material_textures.py": "632ed8e9895c0b66630485d01270587106d9b424a0987614f45322f45c1b571b",
+    "collapse_uv_layers.py": "c1ad2452fee1ccfb6763c499402bc5aada052d0161c7300ed89b78ab00677b49",
+    "convert_asset.py": "e88f5937f2d3760c4732b59266fa39ad519a6ad3ad72a5c0afa7f5466a7e10e2",
     "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
   },
   "profile": {
@@ -28,10 +30,10 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_ShredderLoop\\B1F_ShredderLoop_Source.blend",
-      "sha256": "d94b0b9c9e4510fb754b79b8b50928a82ba34d4b3562cb512492640484cdcca8"
+      "sha256": "a03cc5623c4fbf700bbc287014ccafea0271fb35bd0d9daaf6c222091f39d99e"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_ShredderLoop\\conversion-xbtod_dl",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_ShredderLoop\\conversion-2whbqmk7",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_ShredderLoop",
   "warnings": [
     "e7cc3fd8_a58b_4402_9f27_d82c600f899f: doubleSided is not represented by the engine material",
@@ -106,8 +108,8 @@
   },
   "files": {
     "AssetDefinition.json": "841074fc36eb075ad33c9163f2b8bfe2a2cf5f12014c9fa49a793ea907822e39",
-    "B1F_ShredderLoop.bin": "a96015bcf67db75a931cf86b2434eb77ef59c17782f8d28532eace0acaf6a68f",
-    "B1F_ShredderLoop.gltf": "f9d8ccd4cf40a1f57dab6cec8e365363ed9366149e61da9917f84f6b4a3d36a9",
+    "B1F_ShredderLoop.bin": "4df8d3b918305d97d48808499fb32fdab85ad7f91be19bf0a0539d5185744301",
+    "B1F_ShredderLoop.gltf": "bdd8e623834483ed1c7d69fda27eaede8ad549c3db1ab718e8c7851d99a4fe46",
     "Textures/Texture0.png": "5e35310a9aa656d2fa6142e392104d98865f41d24ac02abc3cd413555ee9c1df",
     "Textures/Texture1.png": "59778a0c67a31a443d223026fae1a2b98d69e964c2c2fb3f94921a9ee0b11c9a",
     "Textures/Texture2.png": "c35c69f06d00d6004c4bf3ea17ccf1d9e7b3204da00100e921a01a45417a06e4",
