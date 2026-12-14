@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "generator": "SeonAssetPipeline",
+  "status": "passed",
+  "asset": "B1F_WindupDuck",
+  "blenderVersion": "5.2.3 LTS",
+  "scriptHashes": {
+    "bake_material_textures.py": "632ed8e9895c0b66630485d01270587106d9b424a0987614f45322f45c1b571b",
+    "collapse_uv_layers.py": "c1ad2452fee1ccfb6763c499402bc5aada052d0161c7300ed89b78ab00677b49",
+    "convert_asset.py": "e88f5937f2d3760c4732b59266fa39ad519a6ad3ad72a5c0afa7f5466a7e10e2",
+    "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
+  },
+  "profile": {
+    "schemaVersion": 1,
+    "name": "SeonEngine",
+    "maxJoints": 512,
+    "maxInfluences": 4,
+    "animationInterpolation": "LINEAR",
+    "imageFormat": "PNG",
+    "skeletonTolerance": 0.0001
+  },
+  "recipe": {
+    "schemaVersion": 1,
+    "name": "B1F_WindupDuck",
+    "source": "../../../Intermediate/AssetPipeline/B1F_WindupDuck/B1F_WindupDuck_Source.blend",
+    "originalSource": "SM_WindupDuck_MoodLamp (empty -> 01 Key Spin_Rig -> mesh) of D:/Baby Doll/지하/B1F_SeonEngine000.blend, root at identity; placed per duck by the map",
+    "output": "Game/Content/BabyDoll/B1F/Props/B1F_WindupDuck",
+    "sampleRate": 24,
+    "includeSourceAnimations": false,
+    "clips": [
+      {
+        "name": "WindUp_KeySpin",
+        "action": "WindUp_KeySpin"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_WindupDuck\\B1F_WindupDuck_Source.blend",
+      "sha256": "5c92abc31facea6c3046d7a2628fade99ceebd26b5b511b75c237fc234b5cdcc"
+    }
+  ],
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_WindupDuck\\conversion-8d8fx8_r",
+  "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_WindupDuck",
+  "warnings": [
+    "Source FBX animations were explicitly excluded by includeSourceAnimations=false",
+    "Duck_Brass axle: doubleSided is not represented by the engine material",
+    "Duck_Rounded antique brass key: doubleSided is not represented by the engine material",
+    "tripo_part_0_material: doubleSided is not represented by the engine material",
+    "tripo_part_17_material: doubleSided is not represented by the engine material",
+    "tripo_part_2_material: doubleSided is not represented by the engine material",
+    "tripo_part_3_material: doubleSided is not represented by the engine material",
+    "tripo_part_4_material: doubleSided is not represented by the engine material",
+    "tripo_part_6_material: doubleSided is not represented by the engine material"
+  ],
+  "sourceMeshes": [
+    {
+      "name": "SM_WindupDuck | original material",
+      "kind": "skeletal",
+      "vertices": 1679
+    },
+    {
+      "name": "Icosphere.001",
+      "kind": "static",
+      "vertices": 42
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "classification": "mixed",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "Icosphere.001_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 1,
+        "name": "tripo_part_2.001_Clean topology_Part0_Part0",
+        "kind": "skeletal"
+      },
+      {
+        "index": 2,
+        "name": "tripo_part_2.001_Clean topology_Part0_Part1",
+        "kind": "skeletal"
+      },
+      {
+        "index": 3,
+        "name": "tripo_part_2.001_Clean topology_Part0_Part2",
+        "kind": "skeletal"
+      },
+      {
+        "index": 4,
+        "name": "tripo_part_2.001_Clean topology_Part0_Part3",
+        "kind": "skeletal"
+      },
+      {
+        "index": 5,
+        "name": "tripo_part_2.001_Clean topology_Part0_Part4",
+        "kind": "skeletal"
+      },
+      {
+        "index": 6,
+        "name": "tripo_part_2.001_Clean topology_Part0_Part5",
+        "kind": "skeletal"
+      },
+      {
+        "index": 7,
+        "name": "tripo_part_2.001_Clean topology_Part0_Part6",
+        "kind": "skeletal"
+      },
+      {
+        "index": 8,
+        "name": "tripo_part_2.001_Clean topology_Part0_Part7",
+        "kind": "skeletal"
+      }
+    ],
+    "vertices": 1975,
+    "triangles": 2646,
+    "skins": 1,
+    "jointCounts": [
+      5
+    ],
+    "animations": [
+      {
+        "name": "WindUp_KeySpin",
+        "durationSeconds": 2.0833332538604736,
+        "channels": 15
+      }
+    ],
+    "warnings": [
+      "Duck_Brass axle: doubleSided is not represented by the engine material",
+      "Duck_Rounded antique brass key: doubleSided is not represented by the engine material",
+      "tripo_part_0_material: doubleSided is not represented by the engine material",
+      "tripo_part_17_material: doubleSided is not represented by the engine material",
+      "tripo_part_2_material: doubleSided is not represented by the engine material",
+      "tripo_part_3_material: doubleSided is not represented by the engine material",
+      "tripo_part_4_material: doubleSided is not represented by the engine material",
+      "tripo_part_6_material: doubleSided is not represented by the engine material"
+    ]
+  },
+  "files": {
+    "AssetDefinition.json": "4314534dd7a1ec350f837f8be3547320ffaf23792c845368815603575e75ebe9",
+    "B1F_WindupDuck.bin": "7bd9b17bbaedd7cb5c9dca33b9426144f7acd638b77dfef02e506906248bd714",
+    "B1F_WindupDuck.gltf": "a6f735f981c81e9ca017bc02adc5c83a9f05682752bc8940f8c9ccea57e444a3",
+    "Textures/Texture0.png": "55fd187477a0fe94bddb7b178c17c7cd3757430d42ed9316c2095b0f973e7293",
+    "Textures/Texture1.png": "94d08e512ba6fbdfcd87719bc48c7a8a7f3bc36ab8084cb64057e193fec32591",
+    "Textures/Texture2.png": "dc8d72cb556b82c1571bf69d1774982a3481c49a1cf3f43529fe022f78ab2b6a",
+    "Textures/Texture3.png": "8ed1984050d18ffc746222e503d0dbbb3f02e36049941852adc4c38b391f418d",
+    "Textures/Texture4.png": "766a3328f828319d24c14b4b5f67b3106d0165b2ffaf2187cf701876910bc996",
+    "Textures/Texture5.png": "fa55682bcf04947ac69244c0b6aa1ddcb353408718cb061eeb4c6bdb83d07ef0"
+  }
+}

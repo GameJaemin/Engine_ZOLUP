@@ -1,0 +1,8 @@
+{
+    "schemaVersion":  1,
+    "name":  "B1F_CeilingBeams",
+    "source":  "../../../Intermediate/AssetPipeline/B1F_CeilingBeams/B1F_CeilingBeams_Source.blend",
+    "originalSource":  "Collection \"콘크리트 보\" (Concrete_Ceiling_Beam copies) of D:/Baby Doll/지하/B1F_SeonEngine000.blend",
+    "output":  "Game/Content/BabyDoll/B1F/Props/B1F_CeilingBeams",
+    "sampleRate":  24
+}

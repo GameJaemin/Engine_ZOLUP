@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "generator": "SeonAssetPipeline",
+  "status": "passed",
+  "asset": "B1F_ConcretePillars",
+  "blenderVersion": "5.2.3 LTS",
+  "scriptHashes": {
+    "bake_material_textures.py": "632ed8e9895c0b66630485d01270587106d9b424a0987614f45322f45c1b571b",
+    "collapse_uv_layers.py": "c1ad2452fee1ccfb6763c499402bc5aada052d0161c7300ed89b78ab00677b49",
+    "convert_asset.py": "e88f5937f2d3760c4732b59266fa39ad519a6ad3ad72a5c0afa7f5466a7e10e2",
+    "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
+  },
+  "profile": {
+    "schemaVersion": 1,
+    "name": "SeonEngine",
+    "maxJoints": 512,
+    "maxInfluences": 4,
+    "animationInterpolation": "LINEAR",
+    "imageFormat": "PNG",
+    "skeletonTolerance": 0.0001
+  },
+  "recipe": {
+    "schemaVersion": 1,
+    "name": "B1F_ConcretePillars",
+    "source": "../../../Intermediate/AssetPipeline/B1F_ConcretePillars/B1F_ConcretePillars_Source.blend",
+    "originalSource": "Collection \"콘크리트 기둥\" (Fab Quixel Concrete_Pillar, textures cut to 2K) of D:/Baby Doll/지하/B1F_SeonEngine000.blend",
+    "output": "Game/Content/BabyDoll/B1F/Props/B1F_ConcretePillars",
+    "sampleRate": 24
+  },
+  "sources": [
+    {
+      "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_ConcretePillars\\B1F_ConcretePillars_Source.blend",
+      "sha256": "6720cc15f3c41d6f04834aa9300f518d5ff119df347b21db0e985263a9654795"
+    }
+  ],
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_ConcretePillars\\conversion-bh5h3rw7",
+  "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_ConcretePillars",
+  "warnings": [
+    "M_Concrete_Pillar: doubleSided is not represented by the engine material"
+  ],
+  "sourceMeshes": [
+    {
+      "name": "Concrete_Pillar.002",
+      "kind": "static",
+      "vertices": 2386
+    },
+    {
+      "name": "Concrete_Pillar.001",
+      "kind": "static",
+      "vertices": 2386
+    },
+    {
+      "name": "Concrete_Pillar",
+      "kind": "static",
+      "vertices": 2386
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "classification": "static",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "SM_Concrete_Pillar_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 1,
+        "name": "SM_Concrete_Pillar.001_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 2,
+        "name": "SM_Concrete_Pillar.002_Part0",
+        "kind": "static"
+      }
+    ],
+    "vertices": 7158,
+    "triangles": 13554,
+    "skins": 0,
+    "jointCounts": [],
+    "animations": [],
+    "warnings": [
+      "M_Concrete_Pillar: doubleSided is not represented by the engine material"
+    ]
+  },
+  "files": {
+    "AssetDefinition.json": "6bc7f3e33d7579c7750cdc7216a0b61194cd6b2a4a6a81ab77797e23bafdb77f",
+    "B1F_ConcretePillars.bin": "f3771a8a9a497216ab464fe890a35c9c276f269d89b2e0c73db280e8b9573e48",
+    "B1F_ConcretePillars.gltf": "3447c29f81783d48992a08f0a6cd6787307bfbbac96a22cf8926712dbf9d29e2",
+    "Textures/Texture0.png": "2993b015204fa77299b676626d0a89be892d432cd14d586df273b29b022ad2d2",
+    "Textures/Texture1.png": "5e05e1a792dce6e698b5d4e6b1012bb0f086034ba57f8dc2cd93cd8d5e26ca08",
+    "Textures/Texture2.png": "1a225d1f9b98f06717c2e621c8850647be66b392c64836214d66e502edd1219c"
+  }
+}

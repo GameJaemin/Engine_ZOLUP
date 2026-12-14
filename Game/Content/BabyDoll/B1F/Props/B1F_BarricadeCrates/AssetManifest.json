@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "generator": "SeonAssetPipeline",
+  "status": "passed",
+  "asset": "B1F_BarricadeCrates",
+  "blenderVersion": "5.2.3 LTS",
+  "scriptHashes": {
+    "bake_material_textures.py": "632ed8e9895c0b66630485d01270587106d9b424a0987614f45322f45c1b571b",
+    "collapse_uv_layers.py": "c1ad2452fee1ccfb6763c499402bc5aada052d0161c7300ed89b78ab00677b49",
+    "convert_asset.py": "e88f5937f2d3760c4732b59266fa39ad519a6ad3ad72a5c0afa7f5466a7e10e2",
+    "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
+  },
+  "profile": {
+    "schemaVersion": 1,
+    "name": "SeonEngine",
+    "maxJoints": 512,
+    "maxInfluences": 4,
+    "animationInterpolation": "LINEAR",
+    "imageFormat": "PNG",
+    "skeletonTolerance": 0.0001
+  },
+  "recipe": {
+    "schemaVersion": 1,
+    "name": "B1F_BarricadeCrates",
+    "source": "../../../Intermediate/AssetPipeline/B1F_BarricadeCrates/B1F_BarricadeCrates_Source.blend",
+    "originalSource": "Collection \"바리케이드 상자\" of D:/Baby Doll/지하/B1F_SeonEngine000.blend",
+    "output": "Game/Content/BabyDoll/B1F/Props/B1F_BarricadeCrates",
+    "sampleRate": 24
+  },
+  "sources": [
+    {
+      "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_BarricadeCrates\\B1F_BarricadeCrates_Source.blend",
+      "sha256": "d1a3e8278d33ba3b36c3a75215b77b6fd5604c7eee3beac02c3876021d90129e"
+    }
+  ],
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_BarricadeCrates\\conversion-b_3pikc2",
+  "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_BarricadeCrates",
+  "warnings": [],
+  "sourceMeshes": [
+    {
+      "name": "Barricade_Crate_08",
+      "kind": "static",
+      "vertices": 312
+    },
+    {
+      "name": "Barricade_Crate_07",
+      "kind": "static",
+      "vertices": 320
+    },
+    {
+      "name": "Barricade_Crate_06",
+      "kind": "static",
+      "vertices": 312
+    },
+    {
+      "name": "Barricade_Crate_05",
+      "kind": "static",
+      "vertices": 320
+    },
+    {
+      "name": "Barricade_Crate_04",
+      "kind": "static",
+      "vertices": 320
+    },
+    {
+      "name": "Barricade_Crate_03",
+      "kind": "static",
+      "vertices": 312
+    },
+    {
+      "name": "Barricade_Crate_02",
+      "kind": "static",
+      "vertices": 312
+    },
+    {
+      "name": "Barricade_Crate_01",
+      "kind": "static",
+      "vertices": 320
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "classification": "static",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "Storage crate | braced shared mesh.052_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 1,
+        "name": "Storage crate | braced shared mesh.052_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 2,
+        "name": "Storage crate | plain shared mesh.067_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 3,
+        "name": "Storage crate | plain shared mesh.067_Part1",
+        "kind": "static"
+      }
+    ],
+    "vertices": 2472,
+    "triangles": 1140,
+    "skins": 0,
+    "jointCounts": [],
+    "animations": [],
+    "warnings": []
+  },
+  "files": {
+    "AssetDefinition.json": "bb4e23d3117dfafaa1610fcf6618d30913177dbe810a577433c4616f7dd2bee2",
+    "B1F_BarricadeCrates.bin": "e6a10d53962353f76b786421f80a4cfd8c03d01f2633f0c54a33bc14b22e7d69",
+    "B1F_BarricadeCrates.gltf": "fc0d8619a3d4238c39d358f67d9eb5d9f114dc1cc97ef510100d24f0b7803b27",
+    "Textures/Texture0.png": "415d1f6552755f9ac35ebcda86f77a3cba35b11a8cb8fa3ad89b03109ea8352e",
+    "Textures/Texture1.png": "2f40f4b6556f136149d4751169c9e0b1fbb0563df133a7ad6c95032d7da2a7e5",
+    "Textures/Texture2.png": "606a54f7ef89048f4cbe72dc6038d40eda2529f77fe716908ef9f4f2c3ded531"
+  }
+}

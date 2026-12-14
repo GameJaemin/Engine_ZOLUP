@@ -1,0 +1,478 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v5.2.41",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "Concrete_Ceiling_Beam",
+      "translation": [
+        11.742159843444824,
+        10.26168155670166,
+        -16.268192291259766
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "Concrete_Ceiling_Beam.001",
+      "rotation": [
+        0,
+        0.7071068286895752,
+        0,
+        0.7071068286895752
+      ],
+      "translation": [
+        -23.098840713500977,
+        10.26168155670166,
+        -19.458545684814453
+      ]
+    },
+    {
+      "mesh": 2,
+      "name": "Concrete_Ceiling_Beam.002",
+      "translation": [
+        12.698969841003418,
+        9.881115913391113,
+        -38.61743927001953
+      ]
+    },
+    {
+      "mesh": 3,
+      "name": "Concrete_Ceiling_Beam.003",
+      "translation": [
+        12.698969841003418,
+        9.881115913391113,
+        -27.30538558959961
+      ]
+    },
+    {
+      "mesh": 4,
+      "name": "Concrete_Ceiling_Beam.004",
+      "translation": [
+        11.742159843444824,
+        10.26168155670166,
+        -6.247537612915039
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "M_Concrete_Ceiling_Beam",
+      "normalTexture": {
+        "index": 0
+      },
+      "occlusionTexture": {
+        "index": 1
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 2
+        },
+        "metallicFactor": 0,
+        "metallicRoughnessTexture": {
+          "index": 1
+        }
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "SM_Concrete_Ceiling_Beam.001_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "SM_Concrete_Ceiling_Beam.007_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 4,
+            "NORMAL": 5,
+            "TEXCOORD_0": 6
+          },
+          "indices": 7,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "SM_Concrete_Ceiling_Beam.009_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 8,
+            "NORMAL": 9,
+            "TEXCOORD_0": 10
+          },
+          "indices": 11,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "SM_Concrete_Ceiling_Beam.006_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 12,
+            "NORMAL": 13,
+            "TEXCOORD_0": 14
+          },
+          "indices": 11,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "SM_Concrete_Ceiling_Beam.008_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 15,
+            "NORMAL": 16,
+            "TEXCOORD_0": 17
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/jpeg",
+      "name": "T_CeilingBeam_2",
+      "uri": "Textures/Texture0.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_CeilingBeam_1",
+      "uri": "Textures/Texture1.png"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "T_CeilingBeam_0",
+      "uri": "Textures/Texture2.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 21070,
+      "max": [
+        2.891031503677368,
+        0.738318145275116,
+        0.2540673613548279
+      ],
+      "min": [
+        -34.630611419677734,
+        0,
+        -0.2540673613548279
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 21070,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 21070,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 120708,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 15050,
+      "max": [
+        2.891031503677368,
+        0.738318145275116,
+        0.2540673613548279
+      ],
+      "min": [
+        -21.740556716918945,
+        0,
+        -0.2540673613548279
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 15050,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 15050,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5123,
+      "count": 86220,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5126,
+      "count": 24080,
+      "max": [
+        2.891031503677368,
+        0.738318145275116,
+        0.2540673613548279
+      ],
+      "min": [
+        -42.151241302490234,
+        0,
+        -0.2540673613548279
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 9,
+      "componentType": 5126,
+      "count": 24080,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 10,
+      "componentType": 5126,
+      "count": 24080,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5123,
+      "count": 137952,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 12,
+      "componentType": 5126,
+      "count": 24080,
+      "max": [
+        2.891031503677368,
+        0.738318145275116,
+        0.2540673613548279
+      ],
+      "min": [
+        -42.151241302490234,
+        0,
+        -0.2540673613548279
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 13,
+      "componentType": 5126,
+      "count": 24080,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 14,
+      "componentType": 5126,
+      "count": 24080,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 15,
+      "componentType": 5126,
+      "count": 21070,
+      "max": [
+        2.891031503677368,
+        0.738318145275116,
+        0.2540673613548279
+      ],
+      "min": [
+        -34.630611419677734,
+        0,
+        -0.2540673613548279
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 16,
+      "componentType": 5126,
+      "count": 21070,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 17,
+      "componentType": 5126,
+      "count": 21070,
+      "type": "VEC2"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 252840,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 252840,
+      "byteOffset": 252840,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 168560,
+      "byteOffset": 505680,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 241416,
+      "byteOffset": 674240,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 180600,
+      "byteOffset": 915656,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 180600,
+      "byteOffset": 1096256,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 120400,
+      "byteOffset": 1276856,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 172440,
+      "byteOffset": 1397256,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 288960,
+      "byteOffset": 1569696,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 288960,
+      "byteOffset": 1858656,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 192640,
+      "byteOffset": 2147616,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 275904,
+      "byteOffset": 2340256,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 288960,
+      "byteOffset": 2616160,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 288960,
+      "byteOffset": 2905120,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 192640,
+      "byteOffset": 3194080,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 252840,
+      "byteOffset": 3386720,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 252840,
+      "byteOffset": 3639560,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 168560,
+      "byteOffset": 3892400,
+      "target": 34962
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 4060960,
+      "uri": "B1F_CeilingBeams.bin"
+    }
+  ]
+}

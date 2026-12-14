@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "generator": "SeonAssetPipeline",
+  "status": "passed",
+  "asset": "B1F_EmergencyLights",
+  "blenderVersion": "5.2.3 LTS",
+  "scriptHashes": {
+    "convert_asset.py": "e252fd7edb6b410941cf68fd1d155f8609333b07b713225496fbc3791b342c5d",
+    "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
+  },
+  "profile": {
+    "schemaVersion": 1,
+    "name": "SeonEngine",
+    "maxJoints": 512,
+    "maxInfluences": 4,
+    "animationInterpolation": "LINEAR",
+    "imageFormat": "PNG",
+    "skeletonTolerance": 0.0001
+  },
+  "recipe": {
+    "schemaVersion": 1,
+    "name": "B1F_EmergencyLights",
+    "source": "../../../Intermediate/AssetPipeline/B1F_EmergencyLights/B1F_EmergencyLights_Source.blend",
+    "originalSource": "Collection \"ParentNode\" of D:/Baby Doll/지하/B1F_SeonEngine.blend",
+    "output": "Game/Content/BabyDoll/B1F/Props/B1F_EmergencyLights",
+    "sampleRate": 24
+  },
+  "sources": [
+    {
+      "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_EmergencyLights\\B1F_EmergencyLights_Source.blend",
+      "sha256": "33eb2f35712edfbd4f784805db7c35d825e445a4cd6c052f54acc14f6e717bc1"
+    }
+  ],
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_EmergencyLights\\conversion-32_mwhaa",
+  "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_EmergencyLights",
+  "warnings": [
+    "red_emergency_light_3d_model_001_material: doubleSided is not represented by the engine material",
+    "red_emergency_light_3d_model_002_material: doubleSided is not represented by the engine material",
+    "red_emergency_light_3d_model_material: doubleSided is not represented by the engine material"
+  ],
+  "sourceMeshes": [
+    {
+      "name": "red_emergency_light_3d_model_002.005",
+      "kind": "static",
+      "vertices": 739
+    },
+    {
+      "name": "red_emergency_light_3d_model_002.004",
+      "kind": "static",
+      "vertices": 739
+    },
+    {
+      "name": "red_emergency_light_3d_model_002.003",
+      "kind": "static",
+      "vertices": 739
+    },
+    {
+      "name": "red_emergency_light_3d_model_002.002",
+      "kind": "static",
+      "vertices": 739
+    },
+    {
+      "name": "red_emergency_light_3d_model_002.001",
+      "kind": "static",
+      "vertices": 739
+    },
+    {
+      "name": "red_emergency_light_3d_model_001.005",
+      "kind": "static",
+      "vertices": 705
+    },
+    {
+      "name": "red_emergency_light_3d_model_001.004",
+      "kind": "static",
+      "vertices": 705
+    },
+    {
+      "name": "red_emergency_light_3d_model_001.003",
+      "kind": "static",
+      "vertices": 705
+    },
+    {
+      "name": "red_emergency_light_3d_model_001.002",
+      "kind": "static",
+      "vertices": 705
+    },
+    {
+      "name": "red_emergency_light_3d_model_001.001",
+      "kind": "static",
+      "vertices": 705
+    },
+    {
+      "name": "red_emergency_light_3d_model.005",
+      "kind": "static",
+      "vertices": 1738
+    },
+    {
+      "name": "red_emergency_light_3d_model.004",
+      "kind": "static",
+      "vertices": 1738
+    },
+    {
+      "name": "red_emergency_light_3d_model.003",
+      "kind": "static",
+      "vertices": 1738
+    },
+    {
+      "name": "red_emergency_light_3d_model.002",
+      "kind": "static",
+      "vertices": 1738
+    },
+    {
+      "name": "red_emergency_light_3d_model.001",
+      "kind": "static",
+      "vertices": 1738
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "classification": "static",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "red_emergency_light_3d_model.002_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 1,
+        "name": "red_emergency_light_3d_model_001.002_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 2,
+        "name": "red_emergency_light_3d_model_002.002_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 3,
+        "name": "red_emergency_light_3d_model.003_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 4,
+        "name": "red_emergency_light_3d_model_001.003_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 5,
+        "name": "red_emergency_light_3d_model_002.003_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 6,
+        "name": "red_emergency_light_3d_model.004_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 7,
+        "name": "red_emergency_light_3d_model_001.004_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 8,
+        "name": "red_emergency_light_3d_model_002.004_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 9,
+        "name": "red_emergency_light_3d_model.005_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 10,
+        "name": "red_emergency_light_3d_model_001.005_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 11,
+        "name": "red_emergency_light_3d_model_002.005_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 12,
+        "name": "red_emergency_light_3d_model.006_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 13,
+        "name": "red_emergency_light_3d_model_001.006_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 14,
+        "name": "red_emergency_light_3d_model_002.006_Part0",
+        "kind": "static"
+      }
+    ],
+    "vertices": 27885,
+    "triangles": 31520,
+    "skins": 0,
+    "jointCounts": [],
+    "animations": [],
+    "warnings": [
+      "red_emergency_light_3d_model_001_material: doubleSided is not represented by the engine material",
+      "red_emergency_light_3d_model_002_material: doubleSided is not represented by the engine material",
+      "red_emergency_light_3d_model_material: doubleSided is not represented by the engine material"
+    ]
+  },
+  "files": {
+    "AssetDefinition.json": "eafebf2a8dc6b49cd3885d798a61ea7c5525a174a95ff9706decfa8b359fff03",
+    "B1F_EmergencyLights.bin": "7af5b4981d8052fc964d69f49ea357ca74f8fe4b0fe310546b850f556ec1e4ce",
+    "B1F_EmergencyLights.gltf": "0f1a6d541fcaa2c2a851e402025e8e4a0a1d44e7f779081b3b9d9a24cbece633",
+    "Textures/Texture0.png": "01a187376b973777421ae5f522016cb325d7e78840e587bdc70f85afc38704c0",
+    "Textures/Texture1.png": "b79a0a92503b1d46ee6f0de60e880444989475c1a50b00c3e0c02e9c23dfb439",
+    "Textures/Texture2.png": "14be7fc8d0d78748da03671df29b4b852a86cff8227846162b0ce4de9d2e8135"
+  }
+}

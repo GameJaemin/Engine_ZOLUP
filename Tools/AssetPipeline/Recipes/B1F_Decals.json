@@ -1,0 +1,8 @@
+{
+    "schemaVersion":  1,
+    "name":  "B1F_Decals",
+    "source":  "../../../Intermediate/AssetPipeline/B1F_Decals/B1F_Decals_Source.blend",
+    "originalSource":  "Collection \"Quixel 데칼\" (alpha decals with opacity baked into base color alpha, basement stair) without the windup duck of D:/Baby Doll/지하/B1F_SeonEngine000.blend",
+    "output":  "Game/Content/BabyDoll/B1F/Props/B1F_Decals",
+    "sampleRate":  24
+}

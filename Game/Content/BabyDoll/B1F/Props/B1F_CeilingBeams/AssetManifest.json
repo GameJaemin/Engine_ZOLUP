@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "generator": "SeonAssetPipeline",
+  "status": "passed",
+  "asset": "B1F_CeilingBeams",
+  "blenderVersion": "5.2.3 LTS",
+  "scriptHashes": {
+    "bake_material_textures.py": "632ed8e9895c0b66630485d01270587106d9b424a0987614f45322f45c1b571b",
+    "collapse_uv_layers.py": "c1ad2452fee1ccfb6763c499402bc5aada052d0161c7300ed89b78ab00677b49",
+    "convert_asset.py": "e88f5937f2d3760c4732b59266fa39ad519a6ad3ad72a5c0afa7f5466a7e10e2",
+    "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
+  },
+  "profile": {
+    "schemaVersion": 1,
+    "name": "SeonEngine",
+    "maxJoints": 512,
+    "maxInfluences": 4,
+    "animationInterpolation": "LINEAR",
+    "imageFormat": "PNG",
+    "skeletonTolerance": 0.0001
+  },
+  "recipe": {
+    "schemaVersion": 1,
+    "name": "B1F_CeilingBeams",
+    "source": "../../../Intermediate/AssetPipeline/B1F_CeilingBeams/B1F_CeilingBeams_Source.blend",
+    "originalSource": "Collection \"콘크리트 보\" (Concrete_Ceiling_Beam copies) of D:/Baby Doll/지하/B1F_SeonEngine000.blend",
+    "output": "Game/Content/BabyDoll/B1F/Props/B1F_CeilingBeams",
+    "sampleRate": 24
+  },
+  "sources": [
+    {
+      "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_CeilingBeams\\B1F_CeilingBeams_Source.blend",
+      "sha256": "e8b4e147b416687c0d34ae0e75b4a30874593eb7262b6fbfb84283e2a6b62169"
+    }
+  ],
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_CeilingBeams\\conversion-uyejknu8",
+  "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_CeilingBeams",
+  "warnings": [
+    "M_Concrete_Ceiling_Beam: doubleSided is not represented by the engine material"
+  ],
+  "sourceMeshes": [
+    {
+      "name": "Concrete_Ceiling_Beam.004",
+      "kind": "static",
+      "vertices": 21070
+    },
+    {
+      "name": "Concrete_Ceiling_Beam.003",
+      "kind": "static",
+      "vertices": 24080
+    },
+    {
+      "name": "Concrete_Ceiling_Beam.002",
+      "kind": "static",
+      "vertices": 24080
+    },
+    {
+      "name": "Concrete_Ceiling_Beam.001",
+      "kind": "static",
+      "vertices": 15050
+    },
+    {
+      "name": "Concrete_Ceiling_Beam",
+      "kind": "static",
+      "vertices": 21070
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "classification": "static",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "SM_Concrete_Ceiling_Beam.001_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 1,
+        "name": "SM_Concrete_Ceiling_Beam.007_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 2,
+        "name": "SM_Concrete_Ceiling_Beam.009_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 3,
+        "name": "SM_Concrete_Ceiling_Beam.006_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 4,
+        "name": "SM_Concrete_Ceiling_Beam.008_Part0",
+        "kind": "static"
+      }
+    ],
+    "vertices": 105350,
+    "triangles": 201180,
+    "skins": 0,
+    "jointCounts": [],
+    "animations": [],
+    "warnings": [
+      "M_Concrete_Ceiling_Beam: doubleSided is not represented by the engine material"
+    ]
+  },
+  "files": {
+    "AssetDefinition.json": "4a96125190b7fa64d676330244bb42e9bdb7b6aaba55439010803082150b78d6",
+    "B1F_CeilingBeams.bin": "46d996bd7a5c8e5c8c88b8b0de96df1c3750f63f51d5716a3a631e0664c41dbc",
+    "B1F_CeilingBeams.gltf": "81baa34a1e785238f5db94fcceae4212bd0540225b5818e33f0484a19927f8ae",
+    "Textures/Texture0.png": "1b5dca6b8e5721d3a275e9a3404063290e4572ea3da3564ca28250d46031800f",
+    "Textures/Texture1.png": "7eb8b5731e8e08c65e45c15a07e6ccf8fc9ab89c4154fc775fa6aa05a72a4336",
+    "Textures/Texture2.png": "f46fc82efdf1f67a8c8acb2168d61e5ff5e7f551c4dcf0eef22a6ba4b54fcece"
+  }
+}

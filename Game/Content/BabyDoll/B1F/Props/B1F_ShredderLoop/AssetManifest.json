@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "generator": "SeonAssetPipeline",
+  "status": "passed",
+  "asset": "B1F_ShredderLoop",
+  "blenderVersion": "5.2.3 LTS",
+  "scriptHashes": {
+    "convert_asset.py": "5ecb0c8b2f1eb61ea723d0b6377682ce41a3bf344f99d962549d6018803b2825",
+    "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
+  },
+  "profile": {
+    "schemaVersion": 1,
+    "name": "SeonEngine",
+    "maxJoints": 512,
+    "maxInfluences": 4,
+    "animationInterpolation": "LINEAR",
+    "imageFormat": "PNG",
+    "skeletonTolerance": 0.0001
+  },
+  "recipe": {
+    "schemaVersion": 1,
+    "name": "B1F_ShredderLoop",
+    "source": "../../../Intermediate/AssetPipeline/B1F_ShredderLoop/B1F_ShredderLoop_Source.blend",
+    "originalSource": "Shredder + Shredder Blade1-3 (collection \"벨트 (합침)\") of D:/Baby Doll/지하/B1F_SeonEngine.blend",
+    "output": "Game/Content/BabyDoll/B1F/Props/B1F_ShredderLoop",
+    "sampleRate": 24
+  },
+  "sources": [
+    {
+      "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_ShredderLoop\\B1F_ShredderLoop_Source.blend",
+      "sha256": "d94b0b9c9e4510fb754b79b8b50928a82ba34d4b3562cb512492640484cdcca8"
+    }
+  ],
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_ShredderLoop\\conversion-xbtod_dl",
+  "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_ShredderLoop",
+  "warnings": [
+    "e7cc3fd8_a58b_4402_9f27_d82c600f899f: doubleSided is not represented by the engine material",
+    "e7cc3fd8_a58b_4402_9f27_d82c600f899f: optional material extensions are not represented by the engine material",
+    "tripo_361b23fe_a195_4f41_a30e_99510ca3b837: doubleSided is not represented by the engine material",
+    "tripo_361b23fe_a195_4f41_a30e_99510ca3b837: optional material extensions are not represented by the engine material"
+  ],
+  "sourceMeshes": [
+    {
+      "name": "Shredder Blade3",
+      "kind": "static",
+      "vertices": 1822
+    },
+    {
+      "name": "Shredder Blade2",
+      "kind": "static",
+      "vertices": 1822
+    },
+    {
+      "name": "Shredder Blade1",
+      "kind": "static",
+      "vertices": 1822
+    },
+    {
+      "name": "Shredder",
+      "kind": "static",
+      "vertices": 562
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "classification": "static",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "e7cc3fd8_a58b_4402_9f27_d82c600f899f_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 1,
+        "name": "e7cc3fd8_a58b_4402_9f27_d82c600f899f.001_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 2,
+        "name": "e7cc3fd8_a58b_4402_9f27_d82c600f899f.002_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 3,
+        "name": "tripo_361b23fe_a195_4f41_a30e_99510ca3b837_Part0",
+        "kind": "static"
+      }
+    ],
+    "vertices": 12950,
+    "triangles": 11767,
+    "skins": 0,
+    "jointCounts": [],
+    "animations": [
+      {
+        "name": "Animation",
+        "durationSeconds": 1.9583333730697632,
+        "channels": 6
+      }
+    ],
+    "warnings": [
+      "e7cc3fd8_a58b_4402_9f27_d82c600f899f: doubleSided is not represented by the engine material",
+      "e7cc3fd8_a58b_4402_9f27_d82c600f899f: optional material extensions are not represented by the engine material",
+      "tripo_361b23fe_a195_4f41_a30e_99510ca3b837: doubleSided is not represented by the engine material",
+      "tripo_361b23fe_a195_4f41_a30e_99510ca3b837: optional material extensions are not represented by the engine material"
+    ]
+  },
+  "files": {
+    "AssetDefinition.json": "841074fc36eb075ad33c9163f2b8bfe2a2cf5f12014c9fa49a793ea907822e39",
+    "B1F_ShredderLoop.bin": "a96015bcf67db75a931cf86b2434eb77ef59c17782f8d28532eace0acaf6a68f",
+    "B1F_ShredderLoop.gltf": "f9d8ccd4cf40a1f57dab6cec8e365363ed9366149e61da9917f84f6b4a3d36a9",
+    "Textures/Texture0.png": "5e35310a9aa656d2fa6142e392104d98865f41d24ac02abc3cd413555ee9c1df",
+    "Textures/Texture1.png": "59778a0c67a31a443d223026fae1a2b98d69e964c2c2fb3f94921a9ee0b11c9a",
+    "Textures/Texture2.png": "c35c69f06d00d6004c4bf3ea17ccf1d9e7b3204da00100e921a01a45417a06e4",
+    "Textures/Texture3.png": "b7966b06e9dc7eae0b3d99ae8d8e1da032be9d36049f87a7f5ec694db49863f6",
+    "Textures/Texture4.png": "d477032173010691ffca94c88d843f0020282b84ba2727658a880034729d24d5",
+    "Textures/Texture5.png": "943d8cc984b45987fcffcb3653d46fe0daede7e179c306d7b207e7fe0ba44d63"
+  }
+}
