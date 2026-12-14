@@ -162,6 +162,19 @@ void BabyDollApplication::DrawDeveloperGui()
 	ImGui::End();
 }
 
+void BabyDollApplication::ToggleDeveloperTools()
+{
+	showDebug = !showDebug;
+	if (showDebug)
+	{
+		capturedBeforeDeveloperTools = captured;
+		if (captured) { SetCaptured(false); }
+		return;
+	}
+	// 연 사이에 일시정지하거나 메뉴를 열었으면 잡지 않는다. 이미 게임 화면을 클릭해 잡았으면 CanCaptureOnClick이 false다.
+	if (capturedBeforeDeveloperTools && !paused && CanCaptureOnClick()) { SetCaptured(true); }
+}
+
 bool BabyDollApplication::CanCaptureOnClick() const
 {
 	if (!world || !player || captured) { return false; }
