@@ -5,10 +5,8 @@
 #include "EditorCamera.h"
 #include "EditorCameraController.h"
 #include "Renderer/SceneRenderRequest.h"
-#include "Renderer/TextureRenderTarget2D.h"
-#include "Viewport.h"
+#include "SubViewport.h"
 
-#include <cstdint>
 #include <optional>
 #include <set>
 #include <string>
@@ -58,23 +56,19 @@ struct EditorShowFlags
 	bool selectionOutline = true;
 	// 월드 Y=0 바닥의 1m 격자다. 물체 위로 비쳐 보인다.
 	bool grid = true;
+	// 털 섹션을 조명 없이 털 마스크 값으로 그린다. 다른 Show 칸처럼 저장하지 않는다.
+	bool furMask = false;
 };
 
 /** 에디터의 장면 패널에 World를 에디터 카메라로 보여 주는 뷰포트다. Play 중 GameView 역할이면 게임 카메라로 보여 준다. */
-class EditorViewport final : public Viewport
+class EditorViewport final : public SubViewport
 {
 public:
 	/**
-	 * 자기 렌더 타깃을 출력 대상으로 지정한다. inSelection과 inVisibility는 이 뷰포트보다 오래 살아야 한다.
+	 * inSelection과 inVisibility는 이 뷰포트보다 오래 살아야 한다.
 	 * index는 0부터인 창 번호이며 렌더 타깃 등록 이름을 창마다 다르게 만든다.
 	 */
 	EditorViewport(const EditorSelection& inSelection, const EditorVisibility& inVisibility, int index);
-
-	/**
-	 * 패널이 이번 프레임에 렌더 타깃을 준비했을 때만 채운다. GameView 역할이고 World에 활성 카메라가 있으면 그 카메라로만 채운다.
-	 * 아니면 에디터 카메라, 선택 외곽선(showFlags.selectionOutline이 켜졌을 때) 및 에디터 숨김 객체로 채운다.
-	 */
-	bool BuildSceneView(SceneView& view) override;
 
 	/** EditorView 역할이 아니고 에디터 카메라를 조작하는 중이 아닐 때, 장면 패널이 포커스를 가졌으면 준다. 마우스를 누른 프레임은 포커스 대신 이미지 위에서 눌렀는지로 판단한다. */
 	bool BuildGameInput(const InputState& windowInput, InputState& gameInput) override;
@@ -92,8 +86,15 @@ public:
 	bool ShouldDrawWidgets() const override { return playRole != EditorViewportPlayRole::EditorView; }
 
 	void SetPlayRole(EditorViewportPlayRole role) { playRole = role; }
-	/** 마지막 BuildSceneView가 World의 활성 카메라로 채웠으면 true다. 이때 패널은 에디터 표시와 조작을 건너뛴다. */
+	/** 마지막 프레임을 World의 활성 카메라로 그렸으면 true다. 그 프레임을 그리지 않았으면 false다. 이때 패널은 에디터 표시와 조작을 건너뛴다. */
 	bool IsShowingGameCamera() const { return isShowingGameCamera; }
+
+protected:
+	/**
+	 * GameView 역할이고 World에 활성 카메라가 있으면 그 카메라로만 채운다.
+	 * 아니면 에디터 카메라, 선택 외곽선(showFlags.selectionOutline이 켜졌을 때) 및 에디터 숨김 객체로 채운다.
+	 */
+	bool BuildVisibleSceneView(SceneView& view) override;
 
 private:
 	// 선택 외곽선을 그릴 때 읽는다. 비소유다.
@@ -101,7 +102,7 @@ private:
 	// 이 뷰포트에서 그리지 않을 객체를 고를 때 읽는다. 비소유다.
 	const EditorVisibility& visibility;
 	EditorViewportPlayRole playRole = EditorViewportPlayRole::Editing;
-	// BuildSceneView가 렌더 단계에서 정하므로 다음 프레임의 입력과 패널이 읽는다.
+	// BuildVisibleSceneView가 렌더 단계에서 정하고, 그리지 않은 프레임 뒤에는 ResetPanelFrameState가 끈다. 다음 프레임의 입력과 패널이 읽는다.
 	bool isShowingGameCamera = false;
 
 public:
@@ -162,7 +163,7 @@ private:
 	bool isViewportCameraActive = false;
 
 public:
-	/** 패널을 그리기 전에 호출해 패널이 프레임마다 알려 주는 값(렌더 타깃 준비 여부, 포커스, 이미지 hover)을 초기화한다. */
+	/** 패널을 그리기 전에 호출해 패널이 프레임마다 알려 주는 값(렌더 타깃 준비 여부, 포커스, 이미지 hover)을 초기화한다. ResetFrameState도 여기서 부른다. */
 	void ResetPanelFrameState();
 	/** 패널이 그릴 때마다 포커스를 가졌는지 알린다. */
 	void SetPanelFocused(bool focused) { isPanelFocused = focused; }
@@ -172,18 +173,8 @@ public:
 	void SetImageHovered(bool hovered) { isImageHovered = hovered; }
 	/** 패널이 그릴 때마다 장면 이미지 왼쪽 위의 창 클라이언트 좌표를 알린다. */
 	void SetImageOrigin(const Vector2& origin) { imageOrigin = origin; }
-	/** DataHub 초기화 후 양수인 픽셀 크기로 호출한다. true는 준비 요청 접수를 뜻한다. */
-	bool PrepareRenderTarget(std::uint32_t width, std::uint32_t height);
-	/** DataHub 종료 전에 호출한다. 해제 요청이 실패하면 타깃 상태를 유지한다. */
-	bool ShutdownRenderTarget();
 
 private:
-	// 렌더 타깃 등록 이름이다. 창 번호를 붙여 창끼리 겹치지 않게 한다.
-	std::wstring renderTargetName;
-
-	// 기반 Viewport의 출력 대상으로 지정한 렌더 타깃이다.
-	TextureRenderTarget2D renderTarget;
-	bool shouldRenderScene = false;
 	// 장면 패널이 지난번에 그려질 때 포커스를 갖고 있었으면 true다.
 	bool isPanelFocused = false;
 	// 장면 패널이 지난번에 그려질 때 마우스가 장면 이미지 위에 있었으면 true다.

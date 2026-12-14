@@ -623,9 +623,9 @@ void RenderScene::PrepareParticleBuffers()
 
 		const ParticleSettings& settings = component->GetEffect()->settings;
 		const int requestedCount = settings.maxParticles;
-		if (found != particleBuffers.end() && found->second.requestedCount == requestedCount && found->second.emitMode == settings.emitMode) { continue; }
+		if (found != particleBuffers.end() && !found->second.needsRebuild && found->second.requestedCount == requestedCount && found->second.emitMode == settings.emitMode) { continue; }
 
-		// 크기나 방출 방식이 바뀌었으면 이전 버퍼를 먼저 해제한다.
+		// 크기, 방출 방식이 바뀌었거나 다시 시작을 요청했으면 이전 버퍼를 먼저 해제한다.
 		if (found != particleBuffers.end()) { ReleaseParticleEntry(found->second); }
 
 		ParticleBufferEntry entry;
@@ -1133,6 +1133,14 @@ void RenderScene::ReleaseFurBufferEntries(const std::vector<FurBufferEntry>& ent
 		Hakko::DataHub::DataBoxCustomizer::RemoveDataBox<DtB_FurSim>(entry.simId);
 		Hakko::DataHub::DataBoxCustomizer::RemoveDataBox<DtB_FurSim>(entry.skinOnlySimId);
 	}
+}
+
+void RenderScene::ResetParticleSimulation(const ParticleSystemComponent* component)
+{
+	const auto found = particleBuffers.find(component);
+	if (found == particleBuffers.end()) { return; }
+
+	found->second.needsRebuild = true;
 }
 
 void RenderScene::ResetFurSimulation(const StaticMeshComponent* component)

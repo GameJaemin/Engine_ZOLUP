@@ -93,6 +93,9 @@ public:
 	/** component의 털 묶음이 다음 계산에서 털끝을 쉬는 자리에 놓게 한다. 털 묶음이 없으면 아무것도 하지 않는다. */
 	void ResetFurSimulation(const StaticMeshComponent* component);
 
+	/** component의 파티클과 Burst 대기를 다음 PrepareParticleBuffers에서 버리고 빈 버퍼로 다시 시작하게 한다. 버퍼가 없으면 아무것도 하지 않는다. */
+	void ResetParticleSimulation(const ParticleSystemComponent* component);
+
 private:
 	// 비소유이며 추가한 순서를 유지한다.
 	std::vector<StaticMeshComponent*> staticMeshComponents;
@@ -204,6 +207,8 @@ private:
 		std::optional<float> secondsSinceLastBurst;
 		// 이번 프레임에 Burst를 내보내면 true다. 시뮬레이션하는 레이어에서만 의미가 있다.
 		bool burstsThisFrame = false;
+		// ResetParticleSimulation을 불렀으면 true다. 다음 PrepareParticleBuffers가 이 버퍼를 해제하고 새로 만든다.
+		bool needsRebuild = false;
 	};
 
 	/**
@@ -211,6 +216,7 @@ private:
 	 * maxParticles가 바뀌었으면 이전 버퍼를 해제하고 새로 만든다. 실패하면 경고를 남기고 그 방출기만 건너뛴다.
 	 * 꺼진 객체의 방출기는 버퍼를 해제하므로 다시 켜면 빈 버퍼에서 시작한다.
 	 * Burst 방출기는 번호표 버퍼도 함께 만들며, 방출 방식이 바뀌어도 다시 만든다.
+	 * ResetParticleSimulation으로 다시 시작을 요청한 방출기도 다시 만든다.
 	 */
 	void PrepareParticleBuffers();
 

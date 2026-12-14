@@ -35,6 +35,10 @@
     <ClCompile Include="Editor\Source\FieldEditor.cpp" />
     <ClCompile Include="Editor\Source\UnsavedChangesDialog.cpp" />
     <ClCompile Include="Editor\Source\WidgetPreviewViewport.cpp" />
+    <ClCompile Include="Editor\Source\AssetPreviewViewport.cpp" />
+    <ClCompile Include="Editor\Source\SubViewport.cpp" />
+    <ClCompile Include="Editor\Source\PreviewScene.cpp" />
+    <ClCompile Include="Editor\Source\SubViewportImage.cpp" />
     <ClCompile Include="Editor\Source\EditorUndoRedo.cpp" />
     <ClCompile Include="Editor\Source\EditorCamera.cpp" />
     <ClCompile Include="Editor\Source\EditorCameraController.cpp" />
@@ -264,6 +268,10 @@
     <ClInclude Include="Editor\Source\FieldEditor.h" />
     <ClInclude Include="Editor\Source\UnsavedChangesDialog.h" />
     <ClInclude Include="Editor\Source\WidgetPreviewViewport.h" />
+    <ClInclude Include="Editor\Source\AssetPreviewViewport.h" />
+    <ClInclude Include="Editor\Source\SubViewport.h" />
+    <ClInclude Include="Editor\Source\PreviewScene.h" />
+    <ClInclude Include="Editor\Source\SubViewportImage.h" />
     <ClInclude Include="Editor\Source\EditorUndoRedo.h" />
     <ClInclude Include="Editor\Source\EditorCamera.h" />
     <ClInclude Include="Editor\Source\EditorCameraController.h" />
