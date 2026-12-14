@@ -85,8 +85,11 @@ std::optional<Vector3> BabyDollApplication::FindItemPlacement(
             candidate.z > o.minimum.z-size.radius && candidate.z < o.maximum.z+size.radius) return {};
       }
     }
+    // Reachability only needs a body-sized sweep: the item is set down, not
+    // pushed there. A wider item (battery, r 51) swept from the player's feet
+    // beside a desk would hit the desk at once and never find a spot.
     if (!space.IsFree(candidate,size.radius,height) ||
-        !space.CanTraverse(feet,candidate,size.radius,height)) return {};
+        !space.CanTraverse(feet,candidate,(std::min)(size.radius,config.playerRadius),height)) return {};
     auto center = candidate+Vector3{0,20,0};
     if (occupied(center)) return {};
     return center;
@@ -150,6 +153,11 @@ bool BabyDollApplication::DropScenarioItem(bool activate, const HideTableCompone
       preferred = candidates[table->EntryDirection(player->GetPosition())].position;
     }
     if (auto spot = FindItemPlacement(b,preferred,nullptr,table)) return PlaceHeldItem(*spot,activate);
+    // Hiding never fails for lack of floor space: the item is left where the
+    // player stood, as the duck and radio are, even if it brushes the desk.
+    if (table)
+      if (const auto ground = space.GroundHeight(player->GetPosition(), player->GetPosition().y))
+        return PlaceHeldItem({player->GetPosition().x, *ground + 20, player->GetPosition().z}, activate);
     toast = "아이템을 내려놓을 공간이 없다"; toastTime = 2;
     return false;
   }

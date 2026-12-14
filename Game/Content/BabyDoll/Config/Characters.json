@@ -60,6 +60,10 @@
       "tentacleLoop": "Tentacle_Loop",
       "tentacleIn": "Tentacle_In"
     },
+    "materials": {
+      "Creature.001": "Game/Content/Characters/Creature/Stitch_Body_Fur.material.json",
+      "Creature.002": "Game/Content/Characters/Creature/Stitch_Belly_Fur.material.json"
+    },
     "anchor": "Head",
     "height": 307,
     "yaw": 0,

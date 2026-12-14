@@ -205,6 +205,33 @@ namespace
 		return true;
 	}
 
+	/**
+	 * root 아래 메시에서 character.materials에 적힌 glTF 재질 슬롯을 털 재질(furOn) 또는 모델 원래 재질로 바꾼다.
+	 * 원래 재질은 슬롯 덮어쓰기를 비워서 쓴다. 털 재질 파일을 읽지 못하면 그 슬롯은 원래 재질로 둔다.
+	 */
+	void ApplyCharacterFur(GameObject* root, const BabyDollCharacter& character, bool furOn)
+	{
+		if (!root || character.materials.empty()) { return; }
+		std::vector<GameObject*> pending{ root };
+		for (std::size_t index = 0; index < pending.size(); ++index)
+		{
+			const auto& children = pending[index]->GetChildren();
+			pending.insert(pending.end(), children.begin(), children.end());
+			auto* meshComponent = pending[index]->GetComponent<StaticMeshComponent>();
+			if (!meshComponent || !meshComponent->GetStaticMesh()) { continue; }
+			const auto& own = meshComponent->GetStaticMesh()->materials;
+			for (std::size_t slot = 0; slot < own.size(); ++slot)
+			{
+				if (!own[slot]) { continue; }
+				for (const auto& [materialName, materialPath] : character.materials)
+				{
+					if (own[slot]->GetPath() != character.modelPath + Paths::SubAssetSeparator + materialName) { continue; }
+					(void)meshComponent->SetMaterial(slot, furOn ? AssetManager::Get().LoadMaterial(materialPath) : nullptr);
+				}
+			}
+		}
+	}
+
 	void LogCharacter(const BabyDollCharacter& character, const std::string& name)
 	{
 		Log::Write(LogLevel::Info, "BabyDoll Character", name + " model: " + character.modelPath);
@@ -318,6 +345,7 @@ bool BabyDollApplication::LoadCharacterContent()
 
 bool BabyDollApplication::BuildPlayerCharacter()
 {
+	playerFurShown.reset();
 	const auto model = AssetManager::Get().LoadModel(playerCharacter.modelPath);
 	if (!model || !ValidateCharacterModel(*model, playerCharacter, "Player")) { return false; }
 	const auto [minimum, maximum] = CharacterBounds(*model);
@@ -519,6 +547,7 @@ void BabyDollApplication::PresentPlayerCharacter(float deltaTime, float speed)
 
 bool BabyDollApplication::BuildMonster(std::string_view role)
 {
+	stitchFurShown.reset();
 	monsterModel = AssetManager::Get().LoadModel(stitchCharacter.IsCustom() ? stitchCharacter.modelPath : "Game/Content/BabyDoll/Scissorman/Scissorman.gltf");
 	if (!monsterModel) { return false; }
 	if (stitchCharacter.IsCustom() && !ValidateCharacterModel(*monsterModel, stitchCharacter, "Stitch")) { return false; }
@@ -564,7 +593,9 @@ bool BabyDollApplication::BuildMonster(std::string_view role)
 	}
 	if (!monsterVisual)
 	{
-		monsterVisual = InstantiateModel(*world, monsterModel, {}, { std::string("ScissormanVisual"), Transform{} });
+		std::vector<std::shared_ptr<const Material>> materialOverrides;
+		if (stitchCharacter.IsCustom() && !CharacterMaterialOverrides(*monsterModel, stitchCharacter, "Stitch", materialOverrides)) { return false; }
+		monsterVisual = InstantiateModel(*world, monsterModel, materialOverrides, { std::string("ScissormanVisual"), Transform{} });
 		if (!monsterVisual || !monsterVisual->SetParent(monsterObject)) { return false; }
 	}
 	AnimationComponent* animation = monsterVisual->GetComponent<AnimationComponent>();
@@ -1051,6 +1082,7 @@ namespace
 void BabyDollApplication::BeginCaught()
 {
 	if (player->GetMode() == PlayerMode::Caught) { return; }
+	caughtByHazard = false;
 	caughtCamera->Begin(brain->GetPosition(), player->GetPosition(), brain->GetYaw());
 	const bool creature=StitchCreatureAnimation::Supports(stitchCharacter);
 	if((useVoxelStitch && !stitchCharacter.IsCustom()) || creature)
@@ -1080,6 +1112,22 @@ void BabyDollApplication::BeginCaught()
 	toastTime = 0.0f;
 	if (StitchCreatureAnimation::Supports(stitchCharacter)) { creatureAnimation.PlayCatch(*animator, stitchCharacter); creatureAnimationTarget = animator; }
 	else animator->Play(stitchCharacter.IsCustom() ? stitchCharacter.Clip("catch") : "Scissorman_SimplesAttack", 0.06f, false, false, true);
+}
+
+void BabyDollApplication::BeginHazardDeath()
+{
+	// The belt shredder (design doc 2.3): the same death and checkpoint respawn
+	// as being caught, but Stitch plays no part and the camera stays put.
+	if (player->GetMode() == PlayerMode::Caught) { return; }
+	caughtByHazard = true;
+	player->SetMode(PlayerMode::Caught);
+	caughtTime = 0.0f;
+	++deaths;
+	if(levelScenario){++levelScenario->sectionDeaths;levelScenario->assist=levelScenario->sectionDeaths>=int(levelScenario->Tune("assistDeaths",5));}
+	pending = {};
+	rearView->Clear();
+	toastTime = 0.0f;
+	StitchImpactShake(player->GetPosition(), 1.0f);
 }
 
 void BabyDollApplication::StitchImpactShake(const Vector3& at, float scale)
@@ -1341,6 +1389,8 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 	if(!traversal->IsActive()) {player->Step(command, orbit->GetYaw(), deltaTime, config, space, freeMove);}
 	const bool crawlingBefore = traversal->IsActive() && traversal->GetLink() && traversal->GetLink()->kind == TraversalKind::Crawl;
 	traversal->Step(command, deltaTime, config, space, *player);
+	if (levelScenario) { StepBeltRide(deltaTime); }
+	if (player->GetMode() == PlayerMode::Caught) { return; } // the belt shredder
 	if (crawlingBefore && !traversal->IsActive() && !traversal->TurnedBack()) { passageUsed = true; } // the automatic crawl reached the far end
 	for (int mistakeFoot : {player->GetMistakeFoot(), traversal->GetMistakeFoot()})
 	{
@@ -1796,7 +1846,7 @@ void BabyDollApplication::Present(float deltaTime)
 	}
 	PresentLurePath();
 	const Vector3 target = inspect ? monsterPosition + Vector3{ 0.0f, 155.0f, 0.0f } : playerPosition + Vector3{ 0.0f, config.cameraAimHeight, 0.0f };
-	if (mode == PlayerMode::Caught && !inspect)
+	if (mode == PlayerMode::Caught && !inspect && !caughtByHazard)
 	{
 		Vector3 head;
 		// 곰돌이는 촉수와 벌어진 몸을 담고, 가져온 모델은 애니메이션 머리를 추적한다.
@@ -2013,6 +2063,20 @@ void BabyDollApplication::Present(float deltaTime)
 	}
 }
 
+void BabyDollApplication::ApplyFurSettings()
+{
+	if (playerFurShown != playerFurEnabled && playerCharacter.IsCustom())
+	{
+		ApplyCharacterFur(playerVisual, playerCharacter, playerFurEnabled);
+		playerFurShown = playerFurEnabled;
+	}
+	if (stitchFurShown != stitchFurEnabled && stitchCharacter.IsCustom())
+	{
+		ApplyCharacterFur(monsterVisual, stitchCharacter, stitchFurEnabled);
+		stitchFurShown = stitchFurEnabled;
+	}
+}
+
 void BabyDollApplication::Update(const InputState& input, float deltaTime)
 {
 	if (!world || !std::isfinite(deltaTime) || deltaTime <= 0.0f) { return; }
@@ -2124,6 +2188,7 @@ void BabyDollApplication::Update(const InputState& input, float deltaTime)
 	PresentScenarioCamera();
 	UpdateWidgetHud(elapsed);
 	UpdateWidgetMenus(input, elapsed);
+	ApplyFurSettings();
 	UpdateWidgetLevelFade();
 	UpdateInteractionPrompt();
 	CameraViewInfo audioView;

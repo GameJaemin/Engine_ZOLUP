@@ -113,7 +113,7 @@ auto LevelScenario::Bind(const ContentDocument &document) -> void {
         "flag",  "say",    "objective",  "stage",   "wait",   "shot",
         "spawn", "move",   "attack",     "break",   "patrol", "noise",
         "heart", "checkpoint", "chapter", "clear",  "roar", "signal", "door", "enable", "shutter", "objectiveCustom",
-        "radiosay", "lightsout", "darken", "level", "smashloop"};
+        "radiosay", "lightsout", "darken", "level", "smashloop", "knock"};
     for (const auto &[id, item] : authored)
       if (!item->triggerEvent.empty())
         for (const auto &line :
@@ -130,7 +130,7 @@ auto LevelScenario::Bind(const ContentDocument &document) -> void {
           }
           if (args.size() > 1 &&
               (args[0] == "spawn" || args[0] == "move" || args[0] == "attack" ||
-               args[0] == "break" || args[0] == "shot") &&
+               args[0] == "break" || args[0] == "shot" || args[0] == "knock") &&
               !Find(args[1]) &&
               !((args[0] == "spawn" || args[0] == "move") &&
                 (args[1] == "trigger" || args[1] == "player")))

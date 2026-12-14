@@ -72,6 +72,17 @@ struct LevelScenario {
   // Scenario time the player stepped off the up belt while Stitch still rides
   // (-1: not yet). Not saved: a restore starts the landing grace again.
   float beltLandTime = -1;
+  // Down belt (ride 1): distance travelled along the belt path and sideways
+  // offset from its centre line (cm). Transient: a save never happens mid-ride.
+  // beltS < 0: just boarded, taken from where the player stands on the belt.
+  float beltS = 0, beltU = 0;
+  // Stepping off the down belt (ride 4): from the belt edge to the landing spot.
+  Vector3 beltStepFrom, beltStepTo;
+  bool beltStepUp = false; // the step-off ends the up ride (b1.top) rather than the down one
+  // knock|<id>: scripted knocks on a door or shutter (transient; the run waits).
+  std::string knockScriptID;
+  float knockScriptTime = -1, knockScriptInterval = 1;
+  int knockScriptCount = 0, knockScriptDone = 0;
   bool visible = false, scriptMonster = true, moving = false,
        forceHeart = false, saveRequested = false, assist = false;
   std::string objective = "Follow the curtain light", subtitle, readID, moveID,

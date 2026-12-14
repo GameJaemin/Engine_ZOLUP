@@ -73,8 +73,12 @@ public:
 	bool MonsterCanBreak() const { return state.broken || kind != DoorKind::Keycard || state.unlockedOnce; }
 	int BreakKnocks(int normalCount, int reinforcedCount) const
 	{
+		if (breakKnocksOverride > 0) { return breakKnocksOverride; }
 		return kind == DoorKind::Normal ? normalCount : reinforcedCount;
 	}
+	// This door's own knock count and interval from the inspector (0 = GameRules).
+	int breakKnocksOverride = 0;
+	float knockIntervalOverride = 0.0f;
 	// Lands one knock. Returns true when this knock breaks the door.
 	bool Knock(int breakKnocks)
 	{

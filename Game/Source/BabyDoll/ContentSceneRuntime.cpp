@@ -1416,6 +1416,8 @@ void BabyDollApplication::BuildContentGameplay()
 			binding.door = Add<DoorComponent>(*root);
 			binding.door->keyID = item.requiredKeyID;
 			binding.door->kind = ParseDoorKind(item.doorType);
+			binding.door->breakKnocksOverride = item.breakKnockCount;
+			binding.door->knockIntervalOverride = item.knockInterval;
 			binding.door->useDuration = item.openSeconds;
 			binding.door->Restore({item.initiallyLocked && item.requiredKeyID != 0, false, 0});
 		}

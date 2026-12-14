@@ -1942,6 +1942,16 @@
 						0.0
 					]
 				}
+			],
+			"addedObjects": [
+				{
+					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
+					"targetName": "Crawl Passage · 기능",
+					"children": [
+						"f807fe6c-ad1f-7e72-6184-c7736305bdef",
+						"c211f6a0-78bb-a0a7-1933-44a72c6e803c"
+					]
+				}
 			]
 		},
 		{
@@ -2277,6 +2287,16 @@
 						90.0
 					]
 				}
+			],
+			"addedObjects": [
+				{
+					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
+					"targetName": "Crawl Passage · 기능",
+					"children": [
+						"c789cfbe-59bd-bd59-3095-cd8c8e618aa7",
+						"b282aacc-3655-b106-eef5-27bfaffd32fd"
+					]
+				}
 			]
 		},
 		{
@@ -2490,17 +2510,6 @@
 					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
 					"targetName": "Shutter · 기능",
 					"component": "ShutterContentComponent",
-					"field": "openOffset",
-					"value": [
-						-105.000015,
-						0.0,
-						-96.05932
-					]
-				},
-				{
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "ShutterContentComponent",
 					"field": "halfExtents",
 					"value": [
 						19.0,
@@ -2609,6 +2618,38 @@
 					"component": "ShutterContentComponent",
 					"field": "breakable",
 					"value": false
+				},
+				{
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "breakKnockCount",
+					"value": 10
+				},
+				{
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "openYaw",
+					"value": 0.0
+				},
+				{
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "openOffset",
+					"value": [
+						0.0,
+						0.0,
+						0.0
+					]
+				},
+				{
+					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
+					"targetName": "Shutter · 기능",
+					"component": "ShutterContentComponent",
+					"field": "unlockCondition",
+					"value": "broken:doll.shutter"
 				}
 			],
 			"removedObjects": [
@@ -5462,6 +5503,16 @@
 						0.0
 					]
 				}
+			],
+			"addedObjects": [
+				{
+					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
+					"targetName": "Crawl Passage · 기능",
+					"children": [
+						"2c82cf09-222d-9da1-5377-9e8f7a14d5a5",
+						"a6b11047-f457-9010-bcb1-b495e3992a64"
+					]
+				}
 			]
 		},
 		{
@@ -6085,6 +6136,13 @@
 							"path": "Game/Content/BabyDoll/LevelDesign/Presentation/B1/Atlas.material.json"
 						}
 					]
+				},
+				{
+					"target": "44e02bf8-bc35-4d7d-9954-3cff8c585592",
+					"targetName": "Conveyor · 기능",
+					"component": "ConveyorContentComponent",
+					"field": "boardOnEnter",
+					"value": true
 				}
 			],
 			"removedObjects": [
@@ -7721,9 +7779,9 @@
 			"prefab": "Game/Content/Prefabs/Kit/Pickup.prefab.json",
 			"transform": {
 				"position": [
-					1003.664,
-					90.0,
-					-2412.314
+					1440.0,
+					120.0,
+					-2985.0
 				],
 				"rotation": [
 					0.0,
@@ -8409,6 +8467,20 @@
 						3.0,
 						3.0
 					]
+				},
+				{
+					"target": "9aae6e4a-7776-40e7-896b-a07317e2f180",
+					"targetName": "Master Card Key · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "consumeOnUse",
+					"value": false
+				},
+				{
+					"target": "9aae6e4a-7776-40e7-896b-a07317e2f180",
+					"targetName": "Master Card Key · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "inventoryIcon",
+					"value": "Game/Content/BabyDoll/UI/keycard_LV3.png"
 				}
 			],
 			"removedObjects": [
@@ -12203,6 +12275,15 @@
 					"field": "identityOwner",
 					"value": "daf4bcc8-2d6d-4070-aace-798446df8c2f"
 				}
+			],
+			"addedObjects": [
+				{
+					"target": "e29bddf7-e980-413f-9671-3dfa3d57acdf",
+					"targetName": "Belt Warning Light",
+					"children": [
+						"b23ed3fc-1ce4-8666-28de-6ac399155c58"
+					]
+				}
 			]
 		},
 		{
@@ -12302,6 +12383,15 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "67b2645e-5114-4d57-9bc9-d7546a815c02"
+				}
+			],
+			"addedObjects": [
+				{
+					"target": "e29bddf7-e980-413f-9671-3dfa3d57acdf",
+					"targetName": "Belt Warning Light",
+					"children": [
+						"e89319b2-49fa-607d-3a73-3e9fb222a330"
+					]
 				}
 			]
 		},
@@ -12403,6 +12493,15 @@
 					"field": "identityOwner",
 					"value": "2fa87037-d703-4a50-bef5-28adcfbe1c53"
 				}
+			],
+			"addedObjects": [
+				{
+					"target": "e29bddf7-e980-413f-9671-3dfa3d57acdf",
+					"targetName": "Belt Warning Light",
+					"children": [
+						"6ecd41a4-578e-3361-a6f4-73752f510d2d"
+					]
+				}
 			]
 		},
 		{
@@ -12503,6 +12602,15 @@
 					"field": "identityOwner",
 					"value": "6b3749b5-73cc-4a65-bdaa-8fa1740372ad"
 				}
+			],
+			"addedObjects": [
+				{
+					"target": "e29bddf7-e980-413f-9671-3dfa3d57acdf",
+					"targetName": "Belt Warning Light",
+					"children": [
+						"ad496935-d966-9e0a-06ff-042bc0da0e4f"
+					]
+				}
 			]
 		},
 		{
@@ -12588,6 +12696,15 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "d9babdb8-5d8d-4fb8-b130-3227473f2ea5"
+				}
+			],
+			"addedObjects": [
+				{
+					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
+					"targetName": "Status Light",
+					"children": [
+						"3c048e80-5815-cc2e-e2d7-1d01c30fb5b6"
+					]
 				}
 			]
 		},
@@ -12797,6 +12914,15 @@
 					"field": "triggerCondition",
 					"value": "upper.generator.on"
 				}
+			],
+			"addedObjects": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"children": [
+						"844635f0-7a15-3752-8455-b6ee55a89e62"
+					]
+				}
 			]
 		},
 		{
@@ -12857,6 +12983,15 @@
 					"field": "intensity",
 					"value": 0.45
 				}
+			],
+			"addedObjects": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"children": [
+						"77713ead-0f06-a3e2-7eea-2fd85bdce925"
+					]
+				}
 			]
 		},
 		{
@@ -12902,6 +13037,15 @@
 					"component": "PrototypePlacementComponent",
 					"field": "triggerCondition",
 					"value": "upper.generator.on"
+				}
+			],
+			"addedObjects": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"children": [
+						"55b4b014-c3b5-87c6-902e-523e23fde3cb"
+					]
 				}
 			]
 		},
@@ -12949,6 +13093,15 @@
 					"field": "triggerCondition",
 					"value": "upper.generator.on"
 				}
+			],
+			"addedObjects": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"children": [
+						"637827a9-5628-13b3-6f57-36afc4f6ed56"
+					]
+				}
 			]
 		},
 		{
@@ -12994,6 +13147,15 @@
 					"component": "PrototypePlacementComponent",
 					"field": "triggerCondition",
 					"value": "elevator.power"
+				}
+			],
+			"addedObjects": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"children": [
+						"e0323319-683d-2ae8-925b-0c1444038aac"
+					]
 				}
 			]
 		},
@@ -14139,6 +14301,15 @@
 					"field": "rangeCm",
 					"value": 240.0
 				}
+			],
+			"addedObjects": [
+				{
+					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
+					"targetName": "Status Light",
+					"children": [
+						"2ce148ac-f2b9-03a3-8e34-486cdabefebf"
+					]
+				}
 			]
 		},
 		{
@@ -14247,6 +14418,15 @@
 					"field": "rangeCm",
 					"value": 240.0
 				}
+			],
+			"addedObjects": [
+				{
+					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
+					"targetName": "Status Light",
+					"children": [
+						"631f15a4-5305-0c2a-7647-73975c9c0c3e"
+					]
+				}
 			]
 		},
 		{
@@ -14354,6 +14534,15 @@
 					"component": "PointLightComponent",
 					"field": "rangeCm",
 					"value": 240.0
+				}
+			],
+			"addedObjects": [
+				{
+					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
+					"targetName": "Status Light",
+					"children": [
+						"446a818c-5297-7c3d-3cd6-5be570510176"
+					]
 				}
 			]
 		},
@@ -14528,71 +14717,6 @@
 					"component": "PrototypePlacementComponent",
 					"field": "triggerCondition",
 					"value": "shutterClosed:L2:0vjzctb9mrbl8"
-				},
-				{
-					"target": "67334a8e-0040-45a1-b430-c39533e27eae",
-					"targetName": "Fire Shutter Art",
-					"component": "StaticMeshComponent",
-					"field": "mesh",
-					"value": null
-				}
-			]
-		},
-		{
-			"id": "24bf10bd-1be3-4f1e-9039-4365ef79ce20",
-			"name": "Fire shutter / 인형창고 문",
-			"folder": "B1 Presentation",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Fire Shutter Art.prefab.json",
-			"transform": {
-				"position": [
-					2408.899,
-					150.0,
-					-2226.058
-				],
-				"rotation": [
-					0.0,
-					-1.0,
-					0.0,
-					0.0
-				],
-				"scale": [
-					1.5000002,
-					1.0,
-					1.2630824
-				]
-			},
-			"overrides": [
-				{
-					"target": "67334a8e-0040-45a1-b430-c39533e27eae",
-					"targetName": "Fire Shutter Art",
-					"component": "PrototypePlacementComponent",
-					"field": "exitPoint",
-					"value": [
-						0.0,
-						0.0,
-						-290.50894
-					]
-				},
-				{
-					"target": "67334a8e-0040-45a1-b430-c39533e27eae",
-					"targetName": "Fire Shutter Art",
-					"component": "PrototypePlacementComponent",
-					"field": "designID",
-					"value": "presentation.b1.shutter.doll.shutter"
-				},
-				{
-					"target": "67334a8e-0040-45a1-b430-c39533e27eae",
-					"targetName": "Fire Shutter Art",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "24bf10bd-1be3-4f1e-9039-4365ef79ce20"
-				},
-				{
-					"target": "67334a8e-0040-45a1-b430-c39533e27eae",
-					"targetName": "Fire Shutter Art",
-					"component": "PrototypePlacementComponent",
-					"field": "triggerCondition",
-					"value": "shutterClosed:doll.shutter"
 				},
 				{
 					"target": "67334a8e-0040-45a1-b430-c39533e27eae",
@@ -14828,6 +14952,15 @@
 					"field": "identityOwner",
 					"value": "925d0f84-55aa-4716-be64-a923bff5ebc1"
 				}
+			],
+			"addedObjects": [
+				{
+					"target": "e29bddf7-e980-413f-9671-3dfa3d57acdf",
+					"targetName": "Belt Warning Light",
+					"children": [
+						"6c24663f-7d91-1129-ef00-b1299e803926"
+					]
+				}
 			]
 		},
 		{
@@ -14906,6 +15039,15 @@
 					"field": "triggerCondition",
 					"value": "upper.generator.on"
 				}
+			],
+			"addedObjects": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"children": [
+						"be8cc4fe-31b4-e844-94df-8839d844d825"
+					]
+				}
 			]
 		},
 		{
@@ -14951,6 +15093,15 @@
 					"component": "PrototypePlacementComponent",
 					"field": "triggerCondition",
 					"value": "upper.generator.on"
+				}
+			],
+			"addedObjects": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"children": [
+						"2c96083d-ae3f-218a-cc36-d5cbf092f4f4"
+					]
 				}
 			]
 		},
@@ -17246,6 +17397,15 @@
 					"field": "rangeCm",
 					"value": 240.0
 				}
+			],
+			"addedObjects": [
+				{
+					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
+					"targetName": "Status Light",
+					"children": [
+						"402ac675-394b-b018-25d3-75234e5e021b"
+					]
+				}
 			]
 		},
 		{
@@ -17343,7 +17503,16 @@
 					"value": 900.0
 				}
 			],
-			"folder": "B1 LV02 V04/Upper"
+			"folder": "B1 LV02 V04/Upper",
+			"addedObjects": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"children": [
+						"616d23fe-e1af-4a2c-9aea-f00e460f3613"
+					]
+				}
+			]
 		},
 		{
 			"id": "797d3e09-164a-5880-965c-3493fa8a1d09",
@@ -17639,6 +17808,20 @@
 							"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/CardLV2.material.json"
 						}
 					]
+				},
+				{
+					"target": "9aae6e4a-7776-40e7-896b-a07317e2f180",
+					"targetName": "Master Card Key · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "consumeOnUse",
+					"value": true
+				},
+				{
+					"target": "9aae6e4a-7776-40e7-896b-a07317e2f180",
+					"targetName": "Master Card Key · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "inventoryIcon",
+					"value": "Game/Content/BabyDoll/UI/keycard_LV2.png"
 				}
 			],
 			"folder": "B1 LV02 V04/Upper",
@@ -19045,7 +19228,16 @@
 					"value": 900.0
 				}
 			],
-			"folder": "B1 LV02 V04/Lower"
+			"folder": "B1 LV02 V04/Lower",
+			"addedObjects": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"children": [
+						"a86a3d7d-bdd2-e149-c834-cb8c19f4778d"
+					]
+				}
+			]
 		},
 		{
 			"id": "e84ab3d8-2b95-5a4a-ad1b-6869e0fd0bbf",
@@ -19142,7 +19334,16 @@
 					"value": 700.0
 				}
 			],
-			"folder": "B1 LV02 V04/Lower"
+			"folder": "B1 LV02 V04/Lower",
+			"addedObjects": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"children": [
+						"20c748ea-c26a-ca37-be57-25f574b54bb3"
+					]
+				}
+			]
 		},
 		{
 			"id": "38542abc-e9b8-56ae-8840-ef6722e3cefe",
@@ -19239,7 +19440,16 @@
 					"value": 700.0
 				}
 			],
-			"folder": "B1 LV02 V04/Lower"
+			"folder": "B1 LV02 V04/Lower",
+			"addedObjects": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"children": [
+						"c318d806-f667-ac98-3e03-4d96493e65e1"
+					]
+				}
+			]
 		},
 		{
 			"id": "0aa92279-31ff-56a5-b617-4b9a80bab366",
@@ -19336,7 +19546,16 @@
 					"value": 700.0
 				}
 			],
-			"folder": "B1 LV02 V04/Lower"
+			"folder": "B1 LV02 V04/Lower",
+			"addedObjects": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"children": [
+						"51355652-168a-365c-dd8e-e663114bf1e7"
+					]
+				}
+			]
 		},
 		{
 			"id": "e36a01df-77d2-51d1-bc56-d90e30368be7",
@@ -19433,7 +19652,16 @@
 					"value": 700.0
 				}
 			],
-			"folder": "B1 LV02 V04/Lower"
+			"folder": "B1 LV02 V04/Lower",
+			"addedObjects": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"children": [
+						"90be34fe-2d59-c1c5-f6fb-2513ad693441"
+					]
+				}
+			]
 		},
 		{
 			"id": "0aabe65b-f469-5e08-8a06-c0917eb13381",
@@ -19530,7 +19758,16 @@
 					"value": 700.0
 				}
 			],
-			"folder": "B1 LV02 V04/Lower"
+			"folder": "B1 LV02 V04/Lower",
+			"addedObjects": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"children": [
+						"3c67f1bd-a15f-3fc6-8b38-b79b2af57b89"
+					]
+				}
+			]
 		},
 		{
 			"id": "db5102a6-a394-5274-9ea9-24e627458271",
@@ -19627,7 +19864,16 @@
 					"value": 700.0
 				}
 			],
-			"folder": "B1 LV02 V04/Lower"
+			"folder": "B1 LV02 V04/Lower",
+			"addedObjects": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"children": [
+						"6d3c47bf-8e8f-2bed-2c1a-d90d06693d8d"
+					]
+				}
+			]
 		},
 		{
 			"id": "91cc8376-a0d2-5dba-8114-66f91acdbb89",
@@ -19724,7 +19970,16 @@
 					"value": 700.0
 				}
 			],
-			"folder": "B1 LV02 V04/Lower"
+			"folder": "B1 LV02 V04/Lower",
+			"addedObjects": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"children": [
+						"394e7467-493f-55c0-dbd3-6f4879af36a6"
+					]
+				}
+			]
 		},
 		{
 			"id": "fd86869a-6d20-519c-af59-a19d6b044a83",
@@ -19821,7 +20076,16 @@
 					"value": 700.0
 				}
 			],
-			"folder": "B1 LV02 V04/Lower"
+			"folder": "B1 LV02 V04/Lower",
+			"addedObjects": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"children": [
+						"c6f5b666-f67c-fa17-a474-388e9c44fc8c"
+					]
+				}
+			]
 		},
 		{
 			"id": "be6436d6-eb04-5562-a732-688891920c98",
@@ -19918,7 +20182,16 @@
 					"value": 700.0
 				}
 			],
-			"folder": "B1 LV02 V04/Lower"
+			"folder": "B1 LV02 V04/Lower",
+			"addedObjects": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"children": [
+						"6b851493-5247-5edb-eb56-18f8f566db94"
+					]
+				}
+			]
 		},
 		{
 			"id": "3a4c4fff-f895-59d2-bc5b-24c357c48416",
@@ -20015,7 +20288,16 @@
 					"value": 700.0
 				}
 			],
-			"folder": "B1 LV02 V04/Lower"
+			"folder": "B1 LV02 V04/Lower",
+			"addedObjects": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"children": [
+						"d76071cc-4be6-4165-8c1a-cabbf02c8a6d"
+					]
+				}
+			]
 		},
 		{
 			"id": "158bbde8-d64f-5379-8fb5-0830b8ff3673",
@@ -20830,15 +21112,15 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
-					"field": "triggerActions",
-					"value": "flag|conveyor.open|1\nflag|card1|0\nsay|리더기가 초록으로 바뀌고 출입문이 열렸다\nobjective|급식엘베 앞 하행 벨트를 타고 하층부로 내려가자\ncheckpoint"
+					"field": "useStructuredSteps",
+					"value": false
 				},
 				{
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
-					"field": "useStructuredSteps",
-					"value": false
+					"field": "triggerActions",
+					"value": "flag|conveyor.open|1\nsay|리더기가 초록으로 바뀌고 출입문이 열렸다\nobjective|급식엘베 앞 하행 벨트를 타고 하층부로 내려가자\ncheckpoint"
 				}
 			],
 			"removedObjects": [
@@ -20940,15 +21222,15 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
-					"field": "triggerActions",
-					"value": "spawn|doll.door.front\nattack|doll.shutter\nsay|컨베이어 입구 비상등이 빨갛게 돌며 경보가 울린다! 무언가가 강화문을 쾅쾅 두드린다\nobjective|강화문이 버티는 동안 플레이어 전용 통로로 제어실에 피하자\nwait|12\nshutter|doll.shutter|open\nbreak|doll.shutter\nsay|강화문이 부서졌다!\nflag|chase|1"
+					"field": "useStructuredSteps",
+					"value": false
 				},
 				{
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
-					"field": "useStructuredSteps",
-					"value": false
+					"field": "triggerActions",
+					"value": "spawn|doll.door.front\nsay|컨베이어 입구 비상등이 빨갛게 돌며 경보가 울린다! 무언가가 강화문을 쾅쾅 두드린다\nobjective|강화문이 버티는 동안 플레이어 전용 통로로 제어실에 피하자\nknock|doll.shutter\nshutter|doll.shutter|open\nbreak|doll.shutter\nsay|강화문이 부서졌다!\nflag|chase|1"
 				}
 			],
 			"removedObjects": [
@@ -30440,6 +30722,3961 @@
 					}
 				}
 			]
+		},
+		{
+			"id": "3c048e80-5815-cc2e-e2d7-1d01c30fb5b6",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "844635f0-7a15-3752-8455-b6ee55a89e62",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "77713ead-0f06-a3e2-7eea-2fd85bdce925",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "55b4b014-c3b5-87c6-902e-523e23fde3cb",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "637827a9-5628-13b3-6f57-36afc4f6ed56",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "e0323319-683d-2ae8-925b-0c1444038aac",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "2ce148ac-f2b9-03a3-8e34-486cdabefebf",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "631f15a4-5305-0c2a-7647-73975c9c0c3e",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "446a818c-5297-7c3d-3cd6-5be570510176",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "be8cc4fe-31b4-e844-94df-8839d844d825",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "2c96083d-ae3f-218a-cc36-d5cbf092f4f4",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "402ac675-394b-b018-25d3-75234e5e021b",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "616d23fe-e1af-4a2c-9aea-f00e460f3613",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "a86a3d7d-bdd2-e149-c834-cb8c19f4778d",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "20c748ea-c26a-ca37-be57-25f574b54bb3",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "c318d806-f667-ac98-3e03-4d96493e65e1",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "51355652-168a-365c-dd8e-e663114bf1e7",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "90be34fe-2d59-c1c5-f6fb-2513ad693441",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "3c67f1bd-a15f-3fc6-8b38-b79b2af57b89",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "6d3c47bf-8e8f-2bed-2c1a-d90d06693d8d",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "394e7467-493f-55c0-dbd3-6f4879af36a6",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "c6f5b666-f67c-fa17-a474-388e9c44fc8c",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "6b851493-5247-5edb-eb56-18f8f566db94",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "d76071cc-4be6-4165-8c1a-cabbf02c8a6d",
+			"name": "[slot] Art fixture (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							14.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.3,
+							0.08,
+							0.3
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "f807fe6c-ad1f-7e72-6184-c7736305bdef",
+			"name": "[slot] Art entrance A (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-115.0,
+							60.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.2,
+							0.2,
+							1.8
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "c211f6a0-78bb-a0a7-1933-44a72c6e803c",
+			"name": "[slot] Art entrance B (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							115.0,
+							60.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.2,
+							0.2,
+							1.8
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "c789cfbe-59bd-bd59-3095-cd8c8e618aa7",
+			"name": "[slot] Art entrance A (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-115.0,
+							60.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.2,
+							0.2,
+							1.8
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "b282aacc-3655-b106-eef5-27bfaffd32fd",
+			"name": "[slot] Art entrance B (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							115.0,
+							60.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.2,
+							0.2,
+							1.8
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "2c82cf09-222d-9da1-5377-9e8f7a14d5a5",
+			"name": "[slot] Art entrance A (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-115.0,
+							60.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.2,
+							0.2,
+							1.8
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "a6b11047-f457-9010-bcb1-b495e3992a64",
+			"name": "[slot] Art entrance B (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							115.0,
+							60.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.2,
+							0.2,
+							1.8
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "d6214924-0ede-6da1-3e02-17f13e963f61",
+			"name": "[slot] Art tower (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							-45.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.16,
+							0.9,
+							0.16
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "456f49f6-bb42-d924-2e2b-74cca314a80b",
+			"name": "[slot] Art cell green (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.2,
+							0.14,
+							0.2
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/Emissive_Green.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "4c86a851-018d-52ba-66f3-fb75477a96d2",
+			"name": "[slot] Art cell orange (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.2,
+							0.14,
+							0.2
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/Emissive_Orange.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "7bbca93a-6b8d-b591-3f75-14cafe09b674",
+			"name": "[slot] Art cell red (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							22.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.2,
+							0.14,
+							0.2
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/Emissive_Red.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "fc859ebd-3279-4291-5559-5e31661ae422",
+			"name": "[slot] 신호탑 1 초록 (!belt.tower.1)",
+			"children": [
+				"456f49f6-bb42-d924-2e2b-74cca314a80b"
+			],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							-22.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							1.0,
+							1.0,
+							1.0
+						]
+					}
+				},
+				{
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 2,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0,
+						"condition": "!belt.tower.1",
+						"hiddenUntil": true
+					}
+				}
+			]
+		},
+		{
+			"id": "f79285fd-c3ef-3487-8956-6c561008d1bd",
+			"name": "[slot] 신호탑 1 주황 (belt.tower.1)",
+			"children": [
+				"4c86a851-018d-52ba-66f3-fb75477a96d2"
+			],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							1.0,
+							1.0,
+							1.0
+						]
+					}
+				},
+				{
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 2,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0,
+						"condition": "belt.tower.1",
+						"hiddenUntil": true
+					}
+				}
+			]
+		},
+		{
+			"id": "b23ed3fc-1ce4-8666-28de-6ac399155c58",
+			"name": "[slot] 신호탑 1 (하행 초록→주황, 상행 빨강은 기존 beltAlarm 빛)",
+			"children": [
+				"d6214924-0ede-6da1-3e02-17f13e963f61",
+				"fc859ebd-3279-4291-5559-5e31661ae422",
+				"f79285fd-c3ef-3487-8956-6c561008d1bd",
+				"7bbca93a-6b8d-b591-3f75-14cafe09b674"
+			],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							1.0,
+							1.0,
+							1.0
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "01338160-fe46-efeb-0a56-9467aff6c3ab",
+			"name": "[slot] Art tower (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							-45.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.16,
+							0.9,
+							0.16
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "19815512-72f1-76be-fc8b-000ffad4b136",
+			"name": "[slot] Art cell green (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.2,
+							0.14,
+							0.2
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/Emissive_Green.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "229a9f3f-3733-00b7-3335-21b9043fc0f6",
+			"name": "[slot] Art cell orange (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.2,
+							0.14,
+							0.2
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/Emissive_Orange.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "3c280267-d72c-b3c2-e355-db1195d95912",
+			"name": "[slot] Art cell red (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							22.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.2,
+							0.14,
+							0.2
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/Emissive_Red.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "edbc97c1-063f-05c6-7159-a2552f7dd0ca",
+			"name": "[slot] 신호탑 2 초록 (!belt.tower.2)",
+			"children": [
+				"19815512-72f1-76be-fc8b-000ffad4b136"
+			],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							-22.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							1.0,
+							1.0,
+							1.0
+						]
+					}
+				},
+				{
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 2,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0,
+						"condition": "!belt.tower.2",
+						"hiddenUntil": true
+					}
+				}
+			]
+		},
+		{
+			"id": "249043cf-631b-3221-bc1d-47d7cf7ccefb",
+			"name": "[slot] 신호탑 2 주황 (belt.tower.2)",
+			"children": [
+				"229a9f3f-3733-00b7-3335-21b9043fc0f6"
+			],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							1.0,
+							1.0,
+							1.0
+						]
+					}
+				},
+				{
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 2,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0,
+						"condition": "belt.tower.2",
+						"hiddenUntil": true
+					}
+				}
+			]
+		},
+		{
+			"id": "e89319b2-49fa-607d-3a73-3e9fb222a330",
+			"name": "[slot] 신호탑 2 (하행 초록→주황, 상행 빨강은 기존 beltAlarm 빛)",
+			"children": [
+				"01338160-fe46-efeb-0a56-9467aff6c3ab",
+				"edbc97c1-063f-05c6-7159-a2552f7dd0ca",
+				"249043cf-631b-3221-bc1d-47d7cf7ccefb",
+				"3c280267-d72c-b3c2-e355-db1195d95912"
+			],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							1.0,
+							1.0,
+							1.0
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "4c3e4f3f-df5b-20d4-fdd5-1258d6166aa3",
+			"name": "[slot] Art tower (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							-45.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.16,
+							0.9,
+							0.16
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "0f4c4505-3d95-5986-4531-b414f5ca6078",
+			"name": "[slot] Art cell green (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.2,
+							0.14,
+							0.2
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/Emissive_Green.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "f7099f4e-79f5-08a4-de83-52cb8be47965",
+			"name": "[slot] Art cell orange (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.2,
+							0.14,
+							0.2
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/Emissive_Orange.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "bc899ccf-e6f3-0add-714c-97d7a527b71a",
+			"name": "[slot] Art cell red (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							22.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.2,
+							0.14,
+							0.2
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/Emissive_Red.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "f953f564-d407-7645-84c9-e185f21d398f",
+			"name": "[slot] 신호탑 3 초록 (!belt.tower.3)",
+			"children": [
+				"0f4c4505-3d95-5986-4531-b414f5ca6078"
+			],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							-22.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							1.0,
+							1.0,
+							1.0
+						]
+					}
+				},
+				{
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 2,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0,
+						"condition": "!belt.tower.3",
+						"hiddenUntil": true
+					}
+				}
+			]
+		},
+		{
+			"id": "03681710-a764-4bed-a834-163ea2cef121",
+			"name": "[slot] 신호탑 3 주황 (belt.tower.3)",
+			"children": [
+				"f7099f4e-79f5-08a4-de83-52cb8be47965"
+			],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							1.0,
+							1.0,
+							1.0
+						]
+					}
+				},
+				{
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 2,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0,
+						"condition": "belt.tower.3",
+						"hiddenUntil": true
+					}
+				}
+			]
+		},
+		{
+			"id": "6ecd41a4-578e-3361-a6f4-73752f510d2d",
+			"name": "[slot] 신호탑 3 (하행 초록→주황, 상행 빨강은 기존 beltAlarm 빛)",
+			"children": [
+				"4c3e4f3f-df5b-20d4-fdd5-1258d6166aa3",
+				"f953f564-d407-7645-84c9-e185f21d398f",
+				"03681710-a764-4bed-a834-163ea2cef121",
+				"bc899ccf-e6f3-0add-714c-97d7a527b71a"
+			],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							1.0,
+							1.0,
+							1.0
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "fae62725-bfca-5704-8aa2-9d3da44fdf30",
+			"name": "[slot] Art tower (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							-45.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.16,
+							0.9,
+							0.16
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "dfd3073a-04f8-ad22-646a-a144bf1b9d6b",
+			"name": "[slot] Art cell green (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.2,
+							0.14,
+							0.2
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/Emissive_Green.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "e3a81ec0-c0f2-217f-4b41-43f2490a44b0",
+			"name": "[slot] Art cell orange (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.2,
+							0.14,
+							0.2
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/Emissive_Orange.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "550e0e49-98f1-f8df-04fd-60b1983042a1",
+			"name": "[slot] Art cell red (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							22.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.2,
+							0.14,
+							0.2
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/Emissive_Red.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "8d6446d1-e9b3-3667-8bfe-2a43689068ab",
+			"name": "[slot] 신호탑 4 초록 (!belt.tower.4)",
+			"children": [
+				"dfd3073a-04f8-ad22-646a-a144bf1b9d6b"
+			],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							-22.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							1.0,
+							1.0,
+							1.0
+						]
+					}
+				},
+				{
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 2,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0,
+						"condition": "!belt.tower.4",
+						"hiddenUntil": true
+					}
+				}
+			]
+		},
+		{
+			"id": "4ce79090-bdf8-f3ac-ec09-fb4acac32b8e",
+			"name": "[slot] 신호탑 4 주황 (belt.tower.4)",
+			"children": [
+				"e3a81ec0-c0f2-217f-4b41-43f2490a44b0"
+			],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							1.0,
+							1.0,
+							1.0
+						]
+					}
+				},
+				{
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 2,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0,
+						"condition": "belt.tower.4",
+						"hiddenUntil": true
+					}
+				}
+			]
+		},
+		{
+			"id": "ad496935-d966-9e0a-06ff-042bc0da0e4f",
+			"name": "[slot] 신호탑 4 (하행 초록→주황, 상행 빨강은 기존 beltAlarm 빛)",
+			"children": [
+				"fae62725-bfca-5704-8aa2-9d3da44fdf30",
+				"8d6446d1-e9b3-3667-8bfe-2a43689068ab",
+				"4ce79090-bdf8-f3ac-ec09-fb4acac32b8e",
+				"550e0e49-98f1-f8df-04fd-60b1983042a1"
+			],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							1.0,
+							1.0,
+							1.0
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "86057d7e-0ec7-b578-ee9a-7d9cca26dfdf",
+			"name": "[slot] Art tower (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							-45.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.16,
+							0.9,
+							0.16
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "d42e2ff5-3285-df6a-1055-f2536c1b163d",
+			"name": "[slot] Art cell green (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.2,
+							0.14,
+							0.2
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/Emissive_Green.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "05e084c9-7155-6eef-c001-2ec9053d0480",
+			"name": "[slot] Art cell orange (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.2,
+							0.14,
+							0.2
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/Emissive_Orange.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "948576ca-2a4e-a905-13a9-ee1da0ef2793",
+			"name": "[slot] Art cell red (replaceable)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							22.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							0.2,
+							0.14,
+							0.2
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/Emissive_Red.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "a3e0ce76-2941-4241-272f-3fd51576e67a",
+			"name": "[slot] 신호탑 5 초록 (!belt.tower.5)",
+			"children": [
+				"d42e2ff5-3285-df6a-1055-f2536c1b163d"
+			],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							-22.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							1.0,
+							1.0,
+							1.0
+						]
+					}
+				},
+				{
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 2,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0,
+						"condition": "!belt.tower.5",
+						"hiddenUntil": true
+					}
+				}
+			]
+		},
+		{
+			"id": "db59f62a-39c9-f3f3-8ade-8113593995cf",
+			"name": "[slot] 신호탑 5 주황 (belt.tower.5)",
+			"children": [
+				"05e084c9-7155-6eef-c001-2ec9053d0480"
+			],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							1.0,
+							1.0,
+							1.0
+						]
+					}
+				},
+				{
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 2,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0,
+						"condition": "belt.tower.5",
+						"hiddenUntil": true
+					}
+				}
+			]
+		},
+		{
+			"id": "6c24663f-7d91-1129-ef00-b1299e803926",
+			"name": "[slot] 신호탑 5 (하행 초록→주황, 상행 빨강은 기존 beltAlarm 빛)",
+			"children": [
+				"86057d7e-0ec7-b578-ee9a-7d9cca26dfdf",
+				"a3e0ce76-2941-4241-272f-3fd51576e67a",
+				"db59f62a-39c9-f3f3-8ade-8113593995cf",
+				"948576ca-2a4e-a905-13a9-ee1da0ef2793"
+			],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							1.0,
+							1.0,
+							1.0
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "bd681b8e-fec0-dd48-dc54-e8cfc8e69452",
+			"name": "[slot] belt.seg.1",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [
+					2830.0,
+					479.8867,
+					-1280.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					2.6,
+					3.0,
+					1.2
+				]
+			},
+			"overrides": [
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "bd681b8e-fec0-dd48-dc54-e8cfc8e69452"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "belt.seg.1"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [
+						50.0,
+						50.0,
+						50.0
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "enter"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": ""
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "!belt.up"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerOnce",
+					"value": true
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "flag|belt.tower.1|1"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}
+			],
+			"removedObjects": [
+				{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}
+			],
+			"folder": "B1 LV02 V04/Art Slots (임시 큐브)"
+		},
+		{
+			"id": "2a65a3df-2cc8-507b-4cc7-4576514f3cda",
+			"name": "[slot] belt.seg.2",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [
+					2830.0,
+					235.463,
+					-2457.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					2.6,
+					3.0,
+					1.2
+				]
+			},
+			"overrides": [
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "2a65a3df-2cc8-507b-4cc7-4576514f3cda"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "belt.seg.2"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [
+						50.0,
+						50.0,
+						50.0
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "enter"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": ""
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "!belt.up"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerOnce",
+					"value": true
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "flag|belt.tower.2|1"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}
+			],
+			"removedObjects": [
+				{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}
+			],
+			"folder": "B1 LV02 V04/Art Slots (임시 큐브)"
+		},
+		{
+			"id": "06d5eac4-eca5-89d2-3da7-079751f0a428",
+			"name": "[slot] belt.seg.3",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [
+					2830.0,
+					389.8,
+					-1713.804
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					2.6,
+					3.0,
+					1.2
+				]
+			},
+			"overrides": [
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "06d5eac4-eca5-89d2-3da7-079751f0a428"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "belt.seg.3"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [
+						50.0,
+						50.0,
+						50.0
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "enter"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": ""
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "!belt.up"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerOnce",
+					"value": true
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "flag|belt.tower.3|1"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}
+			],
+			"removedObjects": [
+				{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}
+			],
+			"folder": "B1 LV02 V04/Art Slots (임시 큐브)"
+		},
+		{
+			"id": "bc8b34a1-4d13-c98f-50ee-c0d41691820d",
+			"name": "[slot] belt.seg.4",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [
+					2830.0,
+					685.8401,
+					-288.25
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					2.6,
+					3.0,
+					1.2
+				]
+			},
+			"overrides": [
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "bc8b34a1-4d13-c98f-50ee-c0d41691820d"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "belt.seg.4"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [
+						50.0,
+						50.0,
+						50.0
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "enter"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": ""
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "!belt.up"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerOnce",
+					"value": true
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "flag|belt.tower.4|1"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}
+			],
+			"removedObjects": [
+				{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}
+			],
+			"folder": "B1 LV02 V04/Art Slots (임시 큐브)"
+		},
+		{
+			"id": "07f90f85-1519-2f1b-bc79-65b3230809ac",
+			"name": "[slot] belt.seg.5",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [
+					2830.0,
+					708.943,
+					-177.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					2.6,
+					3.0,
+					1.2
+				]
+			},
+			"overrides": [
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "07f90f85-1519-2f1b-bc79-65b3230809ac"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "belt.seg.5"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [
+						50.0,
+						50.0,
+						50.0
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "enter"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": ""
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "!belt.up"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerOnce",
+					"value": true
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "flag|belt.tower.5|1"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}
+			],
+			"removedObjects": [
+				{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}
+			],
+			"folder": "B1 LV02 V04/Art Slots (임시 큐브)"
+		},
+		{
+			"id": "e659f94d-dce0-e96f-a93e-8adae59923da",
+			"name": "[slot] Art belt segment 0 (replaceable) ue.belt.0→1",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2830.0,
+							702.0,
+							570.0
+						],
+						"rotationQuaternion": [
+							-1.0,
+							0.0,
+							0.0,
+							6.123233995736766e-17
+						],
+						"scale": [
+							2.4,
+							0.1,
+							5.4
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "000d1df3-1f30-91fa-75a3-cd907dc7a75b",
+			"name": "[slot] Art belt segment 1 (replaceable) ue.belt.1→2",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2830.0,
+							390.5,
+							-1200.0
+						],
+						"rotationQuaternion": [
+							0.9947639294604658,
+							0.0,
+							0.0,
+							0.1021994356362773
+						],
+						"scale": [
+							2.4,
+							0.1,
+							30.640053851127615
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "61324e8b-2f0b-b559-7c69-563e45a40871",
+			"name": "[slot] Art belt segment 2 (replaceable) ue.belt.2→3",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2830.0,
+							79.0,
+							-3200.0
+						],
+						"rotationQuaternion": [
+							-1.0,
+							0.0,
+							0.0,
+							6.123233995736766e-17
+						],
+						"scale": [
+							2.4,
+							0.1,
+							10.0
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "e248fa7e-5545-e9f1-078b-d45da8a2ad23",
+			"name": "[slot] 하행 벨트 아트 자리 (P3)",
+			"children": [
+				"e659f94d-dce0-e96f-a93e-8adae59923da",
+				"000d1df3-1f30-91fa-75a3-cd907dc7a75b",
+				"61324e8b-2f0b-b559-7c69-563e45a40871"
+			],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							1.0,
+							1.0,
+							1.0
+						]
+					}
+				}
+			],
+			"folder": "B1 LV02 V04/Art Slots (임시 큐브)"
+		},
+		{
+			"id": "542b4d10-226a-fbdc-2a42-b4ad7103442a",
+			"name": "[slot] Art shredder (replaceable) Shredder_Anim",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0.0,
+							150.0,
+							0.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							2.4,
+							3.0,
+							2.0
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/Geometry/Box.gltf|#0"
+						},
+						"materials": [
+							{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Slots/TempSlot.material.json"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "40aaefa2-cd81-56f8-b98d-b14ecb05c253",
+			"name": "[slot] 파쇄기 아트 자리 (Shredder_Blades_Loop)",
+			"children": [
+				"542b4d10-226a-fbdc-2a42-b4ad7103442a"
+			],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2830.0,
+							0.0,
+							-3810.0
+						],
+						"rotationQuaternion": [
+							0.0,
+							0.0,
+							0.0,
+							1.0
+						],
+						"scale": [
+							1.0,
+							1.0,
+							1.0
+						]
+					}
+				},
+				{
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "Shredder_Blades_Loop",
+						"trigger": 0,
+						"loop": true,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0,
+						"condition": "",
+						"hiddenUntil": false
+					}
+				}
+			],
+			"folder": "B1 LV02 V04/Art Slots (임시 큐브)"
+		},
+		{
+			"id": "4da10892-4fa5-ac2b-e88d-be689794fb33",
+			"name": "벨트 옆 하차 구역 (belt.side.exit)",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [
+					2670.0,
+					85.0,
+					-3540.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0,
+					1.0
+				],
+				"scale": [
+					1.5,
+					3.0,
+					1.5
+				]
+			},
+			"overrides": [
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "4da10892-4fa5-ac2b-e88d-be689794fb33"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "belt.side.exit"
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [
+						50.0,
+						50.0,
+						50.0
+					]
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": ""
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": ""
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": ""
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": ""
+				},
+				{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}
+			],
+			"removedObjects": [
+				{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}
+			],
+			"folder": "B1 LV02 V04/Triggers"
+		},
+		{
+			"id": "8941f0df-4afb-f896-b2c4-1f023cb0b073",
+			"name": "벨트에서 내려서는 자리 (belt.side.exit.land)",
+			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
+			"transform": {
+				"position": [
+					2560.0,
+					0.0,
+					-3540.0
+				],
+				"rotation": [
+					0.0,
+					-1.0,
+					0.0,
+					0.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "halfExtents",
+					"value": [
+						15.0,
+						15.0,
+						15.0
+					]
+				},
+				{
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "designID",
+					"value": "belt.side.exit.land"
+				},
+				{
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "identityOwner",
+					"value": "8941f0df-4afb-f896-b2c4-1f023cb0b073"
+				}
+			],
+			"folder": "B1 LV02 V04/Triggers"
+		},
+		{
+			"id": "b8c5a3c1-1c8b-7af8-63f7-26103d6e60f8",
+			"name": "신호탑 1 옆 주황 조명 (belt.tower.1)",
+			"prefab": "Game/Content/Prefabs/Level_B1F/Room Light.prefab.json",
+			"transform": {
+				"position": [
+					3101.0,
+					579.887,
+					-1280.0
+				],
+				"rotation": [
+					0.0,
+					-1.0,
+					0.0,
+					0.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "b8c5a3c1-1c8b-7af8-63f7-26103d6e60f8"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "light.2.belt.1"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "belt.tower.1"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.55,
+						0.2
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "intensity",
+					"value": 0.5
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "range",
+					"value": 450.0
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.55,
+						0.2
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "intensity",
+					"value": 0.5
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "rangeCm",
+					"value": 450.0
+				}
+			],
+			"folder": "B1 LV02 V04/Lower"
+		},
+		{
+			"id": "f232972d-d95a-4a28-1fc0-0123ada550dd",
+			"name": "신호탑 2 옆 주황 조명 (belt.tower.2)",
+			"prefab": "Game/Content/Prefabs/Level_B1F/Room Light.prefab.json",
+			"transform": {
+				"position": [
+					2989.0,
+					335.463,
+					-2457.0
+				],
+				"rotation": [
+					0.0,
+					-1.0,
+					0.0,
+					0.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "f232972d-d95a-4a28-1fc0-0123ada550dd"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "light.2.belt.2"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "belt.tower.2"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.55,
+						0.2
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "intensity",
+					"value": 0.5
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "range",
+					"value": 450.0
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.55,
+						0.2
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "intensity",
+					"value": 0.5
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "rangeCm",
+					"value": 450.0
+				}
+			],
+			"folder": "B1 LV02 V04/Lower"
+		},
+		{
+			"id": "a63ed3e6-db64-1b24-9b49-a9b141f52410",
+			"name": "신호탑 3 옆 주황 조명 (belt.tower.3)",
+			"prefab": "Game/Content/Prefabs/Level_B1F/Room Light.prefab.json",
+			"transform": {
+				"position": [
+					2989.0,
+					489.8,
+					-1713.804
+				],
+				"rotation": [
+					0.0,
+					-1.0,
+					0.0,
+					0.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "a63ed3e6-db64-1b24-9b49-a9b141f52410"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "light.2.belt.3"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "belt.tower.3"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.55,
+						0.2
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "intensity",
+					"value": 0.5
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "range",
+					"value": 450.0
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.55,
+						0.2
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "intensity",
+					"value": 0.5
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "rangeCm",
+					"value": 450.0
+				}
+			],
+			"folder": "B1 LV02 V04/Lower"
+		},
+		{
+			"id": "6a88120f-ffae-8998-3c66-d3532e563608",
+			"name": "신호탑 4 옆 주황 조명 (belt.tower.4)",
+			"prefab": "Game/Content/Prefabs/Level_B1F/Room Light.prefab.json",
+			"transform": {
+				"position": [
+					3101.0,
+					785.84,
+					-288.25
+				],
+				"rotation": [
+					0.0,
+					-1.0,
+					0.0,
+					0.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "6a88120f-ffae-8998-3c66-d3532e563608"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "light.2.belt.4"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "belt.tower.4"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.55,
+						0.2
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "intensity",
+					"value": 0.5
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "range",
+					"value": 450.0
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.55,
+						0.2
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "intensity",
+					"value": 0.5
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "rangeCm",
+					"value": 450.0
+				}
+			],
+			"folder": "B1 LV02 V04/Lower"
+		},
+		{
+			"id": "2aa7d6ea-f88c-2208-bd14-58e6dafefa6c",
+			"name": "신호탑 5 옆 주황 조명 (belt.tower.5)",
+			"prefab": "Game/Content/Prefabs/Level_B1F/Room Light.prefab.json",
+			"transform": {
+				"position": [
+					3101.0,
+					808.943,
+					-177.0
+				],
+				"rotation": [
+					0.0,
+					-1.0,
+					0.0,
+					0.0
+				],
+				"scale": [
+					1.0,
+					1.0,
+					1.0
+				]
+			},
+			"overrides": [
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "2aa7d6ea-f88c-2208-bd14-58e6dafefa6c"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "light.2.belt.5"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerCondition",
+					"value": "belt.tower.5"
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.55,
+						0.2
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "intensity",
+					"value": 0.5
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PrototypePlacementComponent",
+					"field": "range",
+					"value": 450.0
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "color",
+					"value": [
+						1.0,
+						0.55,
+						0.2
+					]
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "intensity",
+					"value": 0.5
+				},
+				{
+					"target": "f8afab78-8444-438a-8d1e-ebb28613ed86",
+					"targetName": "Room Light",
+					"component": "PointLightComponent",
+					"field": "rangeCm",
+					"value": 450.0
+				}
+			],
+			"folder": "B1 LV02 V04/Lower"
 		}
 	],
 	"folders": [
@@ -30468,6 +34705,7 @@
 		"B1F Shell/DoorFrames",
 		"B1F Props/ControlRoom",
 		"B1F Props/Gameplay",
-		"B1F Props/Doors"
+		"B1F Props/Doors",
+		"B1 LV02 V04/Art Slots (임시 큐브)"
 	]
 }
