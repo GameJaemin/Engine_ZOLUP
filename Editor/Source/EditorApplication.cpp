@@ -443,6 +443,14 @@ void EditorApplication::OnGui()
 		engine->SetWindowMode(windowed ? WindowMode::WindowedFullscreen : WindowMode::Windowed);
 	}
 
+	// Play 중 게임이 잡은 마우스를 에디터로 되찾는다. 게임 창 포커스를 빼면 프레임 끝에 커서가 풀리고 게임 입력도 끊긴다.
+	// 게임 창을 다시 클릭하면 게임이 다시 잡는다.
+	if (worldSession->GetPlayState() != EditorPlayState::Editing
+		&& ImGui::Shortcut(ImGuiMod_Shift | ImGuiKey_F1, ImGuiInputFlags_RouteGlobal))
+	{
+		ImGui::SetWindowFocus(nullptr);
+	}
+
 	ImGuizmo::BeginFrame();
 
 	// 메뉴 막대와 Play 툴바가 창 위쪽을 먼저 차지해야 아래 도킹 공간과 기본 배치가 그 아래 영역(WorkPos, WorkSize)을 기준으로 잡힌다.
