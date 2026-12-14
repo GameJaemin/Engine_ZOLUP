@@ -32,6 +32,24 @@ enum class FurLightingStyle
 	Toon
 };
 
+/** 털 부위가 그림자에 넣는 범위다. 그림자를 드리울지 자체는 이 값이 정하지 않는다. */
+enum class FurShadowCast
+{
+	// 털 겹까지 넣는다. 털 가장자리 모양이 드러나고, 겹 수만큼 그림자 그리기가 늘어난다.
+	Full,
+	// 피부 겹만 넣는다. 그림자가 일반 메시처럼 피부 윤곽을 따른다.
+	Body
+};
+
+/** 털 물체가 받는 해 그림자에 자기 털을 어디까지 넣는지다. shadowCast가 Full일 때만 뜻이 있다. */
+enum class FurSelfShadow
+{
+	// 바닥과 같은 그림자를 받는다. 털 위에 셸 깊이의 얼룩이 질 수 있다.
+	Full,
+	// 자기 털은 몸통만 그림자로 받는다. 다른 물체의 그림자는 그대로 받는다.
+	Body
+};
+
 /**
  * Fur 셰이딩 모델의 값이다. 이름은 렌더러 DtB_Fur, DtB_FurSim 필드와 같고 범위는 FindInvalidFurMaterialField(FurMaterialFields.h)가 정한다.
  * 길이 단위는 cm이고 시간 단위는 초다. 밀도는 UV 0부터 1 사이의 털 개수다.
@@ -83,6 +101,10 @@ struct FurMaterialParameters
 	float rimPower = 3.0f;
 	float backStrength = 0.6f;
 	float backPower = 4.0f;
+	// 그림자에 넣는 털 범위다.
+	FurShadowCast shadowCast = FurShadowCast::Full;
+	// 털 물체가 받는 그림자에 자기 털을 넣는 범위다.
+	FurSelfShadow selfShadow = FurSelfShadow::Full;
 
 	// 시뮬레이션: 원래 방향으로 돌아가는 힘(1/s^2)과 흔들림 감쇠(1/s)다.
 	float stiffness = 60.0f;

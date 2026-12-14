@@ -891,6 +891,9 @@
     <ClInclude Include="Engine\Source\Renderer\SceneRenderRequest.h">
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\Renderer\SceneShadowAtlases.h">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\TextureRenderTarget2D.h">
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>

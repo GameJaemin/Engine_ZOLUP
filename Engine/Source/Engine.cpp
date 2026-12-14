@@ -86,7 +86,7 @@ namespace
 		}
 	}
 
-	FramePreparationResult PrepareRenderRequest(const SceneRenderRequest& request, const ViewportRect& renderArea, const Hakko::DataHub::ShadowAtlas& shadowAtlas, std::uint8_t layer, float elapsedSeconds)
+	FramePreparationResult PrepareRenderRequest(const SceneRenderRequest& request, const ViewportRect& renderArea, const SceneShadowAtlases& shadowAtlases, std::uint8_t layer, float elapsedSeconds)
 	{
 		float projectionAspectRatio = renderArea.width / renderArea.height;
 		Hakko::DataHub::ViewTarget output{};
@@ -110,7 +110,7 @@ namespace
 		}
 
 		RenderScene& scene = request.scene.get();
-		const FramePreparationResult result = scene.PrepareFrame(request.camera, renderArea, projectionAspectRatio, shadowAtlas, request.debugDraws, request.hiddenGameObjects, layer);
+		const FramePreparationResult result = scene.PrepareFrame(request.view, renderArea, projectionAspectRatio, shadowAtlases, layer);
 		if (result == FramePreparationResult::Ready)
 		{
 			Hakko::DataHub::SetLayerCompositeTarget(output, layer);
@@ -121,8 +121,8 @@ namespace
 			Hakko::DataHub::SendRTB(time, layer);
 
 			// 요청마다 채도와 후처리 목록이 다를 수 있어 매 프레임 그 요청이 쓰는 레이어에 보낸다.
-			ConfigureTonemap(layer, request.saturation);
-			PostProcessPasses::Configure(layer, request.postProcessPasses);
+			ConfigureTonemap(layer, request.view.saturation);
+			PostProcessPasses::Configure(layer, request.view.postProcessPasses);
 		}
 
 		return result;
@@ -138,11 +138,7 @@ namespace
 		SceneView view;
 		if (!viewport.BuildSceneView(view)) { return std::nullopt; }
 
-		SceneRenderRequest request{ world->GetRenderScene(), view.camera, viewport.GetRenderTarget(), view.saturation };
-		request.postProcessPasses = std::move(view.postProcessPasses);
-		request.debugDraws = std::move(view.debugDraws);
-		request.hiddenGameObjects = std::move(view.hiddenGameObjects);
-		return request;
+		return SceneRenderRequest{ world->GetRenderScene(), viewport.GetRenderTarget(), std::move(view) };
 	}
 
 	// 뷰포트가 그려지는 출력 대상의 픽셀 크기다. 출력 대상이 없으면 창 크기(clientSize)다.
@@ -403,10 +399,9 @@ bool Engine::Initialize(bool enableGui)
 		}
 	}
 
-	directionalShadowAtlas = Hakko::DataHub::CreateShadowAtlas(L"DirectionalShadow", 2048);
-	if (directionalShadowAtlas.size == 0)
+	if (!RenderScene::CreateShadowAtlases(shadowAtlases))
 	{
-		Log::Write(LogLevel::Error, "Engine", "Directional shadow atlas registration failed");
+		Log::Write(LogLevel::Error, "Engine", "Shadow atlas registration failed");
 		return false;
 	}
 
@@ -525,6 +520,8 @@ int Engine::RunFrameLoop(IApplication& application)
 		Hakko::DataHub::RTB_SetShadowCascade shadow{};
 		shadow.enable = false;
 		Hakko::DataHub::SendRTB(shadow);
+		// 로컬 그림자 출력도 장면이 매 프레임 다시 켜므로 모두 끈다. 장면이 없는 프레임에 빈 깊이 맵을 지우지 않게 한다.
+		for (Hakko::DataHub::RTB_ActionDraw& action : Hakko::DataHub::LayerList[0].actionLocalSDWs) { action.output.useDS = false; }
 		Hakko::DataHub::SetLayerBackground(0);
 		Hakko::DataHub::SetLayerCompositeTarget({});
 		Hakko::DataHub::SetLayerViewport(Hakko::DataHub::Layer_Viewport{ renderArea.x, renderArea.y, renderArea.width, renderArea.height });
@@ -556,10 +553,10 @@ int Engine::RunFrameLoop(IApplication& application)
 			}
 
 			ResizeRenderLayers(nextLayer + 1U);
-			const FramePreparationResult result = PrepareRenderRequest(*request, renderArea, directionalShadowAtlas, nextLayer, static_cast<float>(elapsedSeconds));
+			const FramePreparationResult result = PrepareRenderRequest(*request, renderArea, shadowAtlases, nextLayer, static_cast<float>(elapsedSeconds));
 			if (result == FramePreparationResult::Failed) { return 1; }
 			if (result != FramePreparationResult::Ready) { continue; }
-			renderedViewports.push_back({ viewport.get(), nextLayer, request->camera });
+			renderedViewports.push_back({ viewport.get(), nextLayer, request->view.camera });
 			++nextLayer;
 
 			// 그린 World의 캡처를 함께 그린다. 게임과 에디터 Play가 같은 경로를 쓴다.
@@ -586,7 +583,7 @@ int Engine::RunFrameLoop(IApplication& application)
 			}
 
 			ResizeRenderLayers(nextLayer + 1U);
-			const FramePreparationResult result = PrepareRenderRequest(capture, renderArea, directionalShadowAtlas, nextLayer, static_cast<float>(elapsedSeconds));
+			const FramePreparationResult result = PrepareRenderRequest(capture, renderArea, shadowAtlases, nextLayer, static_cast<float>(elapsedSeconds));
 			if (result == FramePreparationResult::Failed) { return 1; }
 			if (result == FramePreparationResult::Ready)
 			{
@@ -737,7 +734,7 @@ bool Engine::Shutdown()
 	if (shouldFinalizeDataHub)
 	{
 		Hakko::DataHub::Finalize();
-		directionalShadowAtlas = {};
+		shadowAtlases = {};
 		shouldFinalizeDataHub = false;
 	}
 	renderer.reset();

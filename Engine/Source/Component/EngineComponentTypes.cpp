@@ -397,6 +397,7 @@ bool RegisterEngineComponentTypes(TypeRegistry<Component>& registry)
 	if (!registry.AddField<StaticMeshComponent>("mesh", &StaticMeshComponent::GetStaticMesh, &StaticMeshComponent::SetStaticMesh)) { return false; }
 	// 원소 번호가 재질 슬롯 번호다. 끝쪽의 덮어쓰지 않은 슬롯은 저장하지 않는다. 에디터는 메시 슬롯 이름과 함께 슬롯마다 줄을 그리는 전용 칸으로 보여 준다.
 	if (!registry.AddField<StaticMeshComponent>("materials", &StaticMeshComponent::GetMaterials, &StaticMeshComponent::SetMaterials, { .visibility = FieldVisibility::Hidden })) { return false; }
+	if (!registry.AddField<StaticMeshComponent>("castShadow", &StaticMeshComponent::CastsShadow, &StaticMeshComponent::SetCastShadow, { .displayName = "Cast Shadow" })) { return false; }
 
 	if (registry.Register<SkyboxComponent, Component>("SkyboxComponent", { .description = "World 배경으로 쓸 큐브 에셋 또는 큐브맵 6면을 지정한다." }) == nullptr) { return false; }
 	if (!registry.AddField<SkyboxComponent>("enabled", &SkyboxComponent::IsEnabled, &SkyboxComponent::SetEnabled)) { return false; }
@@ -511,6 +512,7 @@ bool RegisterEngineComponentTypes(TypeRegistry<Component>& registry)
 	if (!registry.AddField<LightComponent>("color", &LightComponent::GetColor, &LightComponent::SetColor, { .isColor = true })) { return false; }
 	if (!registry.AddField<LightComponent>("intensity", &LightComponent::GetIntensity, &LightComponent::SetIntensity, { .dragSpeed = 0.05f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
 	if (!registry.AddField<LightComponent>("enabled", &LightComponent::IsEnabled, &LightComponent::SetEnabled)) { return false; }
+	if (!registry.AddField<LightComponent>("castShadow", &LightComponent::CastsShadow, &LightComponent::SetCastShadow, { .displayName = "Cast Shadow" })) { return false; }
 
 	if (registry.Register<DirectionalLightComponent, LightComponent>("DirectionalLightComponent", { .description = "객체의 전방 방향으로 장면 전체를 비추는 평행광이다. World에서 켜진 첫 컴포넌트만 쓴다." }) == nullptr) { return false; }
 

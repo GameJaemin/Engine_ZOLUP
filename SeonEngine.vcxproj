@@ -369,6 +369,7 @@
     <ClInclude Include="Engine\Source\Renderer\ParticleSettingsFields.h" />
     <ClInclude Include="Engine\Source\Renderer\RenderScene.h" />
     <ClInclude Include="Engine\Source\Renderer\SceneRenderRequest.h" />
+    <ClInclude Include="Engine\Source\Renderer\SceneShadowAtlases.h" />
     <ClInclude Include="Engine\Source\Renderer\TextureRenderTarget2D.h" />
     <ClInclude Include="Engine\Source\Renderer\ViewportRect.h" />
     <ClInclude Include="Engine\Source\Renderer\FurMaterialFields.h" />

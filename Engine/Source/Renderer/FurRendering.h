@@ -159,7 +159,8 @@ namespace FurRendering
 		Hakko::DataHub::TexPropID texProp = 0;
 		// FindShellDrawProp의 결과다.
 		Hakko::DataHub::DrawPropID drawProp = 0;
-		// DtB_Fur::shellCount와 같아야 한다. 인스턴스 0은 피부이고 1부터 털 겹이다.
+		// 보낼 인스턴스 수 - 1이다. 인스턴스 0은 피부이고 1부터 털 겹이다.
+		// 셸 그리기는 DtB_Fur::shellCount와 같아야 한다. 그림자에서 피부만 보낼 때는 0을 쓴다. 겹 높이는 셰이더가 DtB_Fur 값으로 계산한다.
 		std::uint32_t shellCount = 0;
 	};
 

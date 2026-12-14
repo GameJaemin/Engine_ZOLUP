@@ -217,6 +217,20 @@ namespace
 				valid = text == "Lit" || text == "Toon";
 				if (valid) { fur.lightingStyle = text == "Toon" ? FurLightingStyle::Toon : FurLightingStyle::Lit; }
 			}
+			if (!known && name == "shadowCast")
+			{
+				known = true;
+				const std::string_view text = member.value.IsString() ? std::string_view(member.value.GetString(), member.value.GetStringLength()) : std::string_view();
+				valid = text == "Full" || text == "Body";
+				if (valid) { fur.shadowCast = text == "Body" ? FurShadowCast::Body : FurShadowCast::Full; }
+			}
+			if (!known && name == "selfShadow")
+			{
+				known = true;
+				const std::string_view text = member.value.IsString() ? std::string_view(member.value.GetString(), member.value.GetStringLength()) : std::string_view();
+				valid = text == "Full" || text == "Body";
+				if (valid) { fur.selfShadow = text == "Body" ? FurSelfShadow::Body : FurSelfShadow::Full; }
+			}
 
 			if (!known)
 			{
@@ -253,6 +267,8 @@ namespace
 		for (const FurMember<Vector3>& member : FurVectorMembers) { object.AddMember(rapidjson::StringRef(member.name), MakeVector3Json(fur.*(member.member), allocator), allocator); }
 		for (const FurMember<bool>& member : FurBoolMembers) { object.AddMember(rapidjson::StringRef(member.name), fur.*(member.member), allocator); }
 		object.AddMember("lightingStyle", rapidjson::StringRef(fur.lightingStyle == FurLightingStyle::Toon ? "Toon" : "Lit"), allocator);
+		object.AddMember("shadowCast", rapidjson::StringRef(fur.shadowCast == FurShadowCast::Body ? "Body" : "Full"), allocator);
+		object.AddMember("selfShadow", rapidjson::StringRef(fur.selfShadow == FurSelfShadow::Body ? "Body" : "Full"), allocator);
 		return object;
 	}
 }

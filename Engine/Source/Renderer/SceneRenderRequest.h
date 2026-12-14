@@ -26,27 +26,36 @@ struct PostProcessPass
 	std::vector<float> parameters;
 };
 
-/** 이번 프레임에 그릴 장면, 카메라, 출력 대상, 채도, 후처리 설정 및 디버그 그리기 목록이다. */
-struct SceneRenderRequest
+/** 한 시점으로 장면을 그리는 데 쓰는 값이다. 뷰포트와 장면 캡처가 프레임마다 채우고 RenderScene이 읽는다. */
+struct SceneView
 {
-	// 같은 프레임의 렌더 제출 처리가 끝날 때까지 빌린다.
-	std::reference_wrapper<RenderScene> scene;
-
-	// 요청을 만들 때의 카메라 값을 복사한다.
 	CameraViewInfo camera;
 
-	// nullptr면 백버퍼다. 지정한 객체는 렌더 제출 처리가 끝날 때까지 빌린다.
-	const TextureRenderTarget2D* target = nullptr;
-
-	// 요청을 만들 때의 채도다. 0은 흑백, 1은 기본 채도다.
+	// 0은 흑백, 1은 기본 채도다.
 	float saturation = 1.0f;
 
 	// 내장 후처리 뒤에 순서대로 실행한다. 비어 있으면 추가 후처리가 없다.
 	std::vector<PostProcessPass> postProcessPasses;
 
-	// 이 요청의 시점에만 덧그린다. 비어 있으면 디버그 그리기가 없다.
+	// 이 시점에만 덧그린다. 비어 있으면 디버그 그리기가 없다.
 	DebugDrawList debugDraws;
 
-	// 이 요청에서만 메시를 그리지 않을 객체다. 비소유이며 같은 프레임의 렌더 제출 처리가 끝날 때까지 살아 있어야 한다.
+	// 이 시점에서만 메시를 그리지 않을 객체다. 비소유이며 같은 프레임의 렌더 제출 처리가 끝날 때까지 살아 있어야 한다.
 	std::unordered_set<const GameObject*> hiddenGameObjects;
+
+	// true면 털 섹션을 조명 없이 털 마스크 값(흰색 = 털, 검은색 = 털 없음)으로 그린다. 확인용이다.
+	bool showFurMask = false;
+};
+
+/** 이번 프레임에 그릴 장면, 출력 대상 및 그 시점의 값이다. */
+struct SceneRenderRequest
+{
+	// 같은 프레임의 렌더 제출 처리가 끝날 때까지 빌린다.
+	std::reference_wrapper<RenderScene> scene;
+
+	// nullptr면 백버퍼다. 지정한 객체는 렌더 제출 처리가 끝날 때까지 빌린다.
+	const TextureRenderTarget2D* target = nullptr;
+
+	// 요청을 만들 때의 값을 복사하거나 옮겨 받는다.
+	SceneView view;
 };
