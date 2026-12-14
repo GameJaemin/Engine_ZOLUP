@@ -4,6 +4,9 @@
 
 #include <Windows.h>
 
+#include <memory>
+
+class Font;
 class InputState;
 struct ImGuiContext;
 
@@ -25,10 +28,11 @@ public:
 	ImGuiSystem& operator=(ImGuiSystem&&) = delete;
 
 	/**
-	 * Context를 만들어 현재 Context로 두고 window에 Win32 백엔드를 연결한다. 렌더러 Init 전에 호출한다.
+	 * Context를 만들어 현재 Context로 두고, font를 기본 글꼴로 등록한 뒤 window에 Win32 백엔드를 연결한다. 렌더러 Init 전에 호출한다.
+	 * font가 nullptr이거나 등록에 실패하면 경고만 남기고 ImGui 내장 글꼴(영문만)로 계속한다.
 	 * 실패하면 만든 것만 정리하고 false를 반환한다. 이미 초기화했으면 false다.
 	 */
-	bool Initialize(HWND window);
+	bool Initialize(HWND window, std::shared_ptr<const Font> font);
 
 	/** 렌더러 Finalize 뒤, 창 파괴 전에 호출한다. 부분 초기화와 반복 호출에 안전하다. 소멸자도 호출한다. */
 	void Shutdown();
@@ -84,8 +88,13 @@ public:
 	bool IsRendererBackendReady() const;
 
 private:
+	/** font를 현재 Context의 기본 글꼴로 등록하고 성공하면 defaultFont에 보관한다. 실패하면 경고만 남긴다. */
+	void RegisterDefaultFont(std::shared_ptr<const Font> font);
+
 	// 이 객체가 만든 Context다. nullptr이면 정리할 것이 없다.
 	ImGuiContext* context = nullptr;
+	// ImGui 글꼴 아틀라스가 복사하지 않고 가리키는 원본 바이트다. Context를 파괴한 뒤에 놓는다.
+	std::shared_ptr<const Font> defaultFont;
 	// Win32 백엔드 연결에 성공했을 때만 true다. Context보다 먼저 정리한다.
 	bool isPlatformBackendInitialized = false;
 	// 지금 적용한 배율이다. 0이면 아직 적용하지 않았다.
