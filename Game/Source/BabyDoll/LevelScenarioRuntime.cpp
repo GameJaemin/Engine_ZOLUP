@@ -1278,9 +1278,10 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       return true;
   }
   // Cutscene skip (Space / Enter while the view is locked). Every run that holds
-  // a shot is fast-forwarded to its end in this tick: shots and waits end, moves
-  // place Stitch on their goal. Flags, breaks, patrols and checkpoints still run
-  // in order, so the story state is the same as watching the cutscene.
+  // a shot is fast-forwarded in this tick: shots and waits end, moves with a
+  // shot place Stitch on their goal. Flags, breaks, patrols and checkpoints still
+  // run in order, so the story state is the same as watching the cutscene. The
+  // fast-forward stops at a plain move| (no shot): that walk is played.
   // Walk the scripted move to its end at once, with the same pathing and
   // collision as the watched move (never teleport into furniture).
   auto placeMonster = [&](Vector3 goal) {
@@ -1511,6 +1512,12 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         s.scriptMonster = true;
       } else if (op == "move") {
         s.moveID = where(a(1));
+        // A plain move (no shot of its own) is gameplay, not cutscene: the
+        // player walks while Stitch does. A skip ends before it, so Stitch
+        // walks there as when the cutscene is watched instead of appearing
+        // at its goal at once (TRG01_08: the table next to the stepped glass).
+        if (run.skipping && args.size() <= 2)
+          run.skipping = false;
         if (run.skipping) {
           placeMonster(point(s.moveID));
           s.scriptMonster = true;
