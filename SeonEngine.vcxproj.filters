@@ -133,6 +133,9 @@
     <ClCompile Include="Editor\Source\SelectionHighlight.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
+    <ClCompile Include="Editor\Source\EditorGrid.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
     <ClCompile Include="Editor\Source\SelectionBounds.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
@@ -616,6 +619,9 @@
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\SelectionHighlight.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\EditorGrid.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\SelectionBounds.h">

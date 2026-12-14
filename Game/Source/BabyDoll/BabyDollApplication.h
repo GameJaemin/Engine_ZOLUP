@@ -124,6 +124,8 @@ public:
 	void ApplyCameraEffects();
 	/** Tab 개발자 도구(소리 값, 개발자 도구 창)를 ImGui로 그린다. 앱 OnGui 시간에만 부른다. */
 	void DrawDeveloperGui();
+	/** Tab: 개발자 도구를 켜고 끈다. 켤 때 잡힌 커서를 풀어 버튼을 누를 수 있게 하고, 끌 때 켜기 전에 잡혀 있었으면 다시 잡는다. */
+	void ToggleDeveloperTools();
 	/** 게임 화면에서 클릭하면 마우스를 잡아도 되는 상태면 true다. 메뉴, 읽기 화면, 일시정지 중에는 false다. */
 	bool CanCaptureOnClick() const;
 	void Shutdown() noexcept;
@@ -596,6 +598,8 @@ private:
 	bool physicsHealthy = true;
 	bool dropPropsRequested = false;
 	bool showDebug = false;
+	// 개발자 도구를 켤 때 커서가 잡혀 있었는지다. 끌 때 되돌리는 데만 쓴다.
+	bool capturedBeforeDeveloperTools = false;
 	bool aiEnabled = true;
 	bool godMode = false;
 	// 설정: 추격 중 후방 CCTV 화면을 띄울지. 끄면 캡처도 만들지 않는다.

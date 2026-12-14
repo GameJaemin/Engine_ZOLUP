@@ -31,7 +31,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
-#include <limits>
 #include <memory>
 #include <optional>
 #include <span>
@@ -45,34 +44,13 @@ namespace
 	// 도킹하지 않는 고정 줄이다. 옛 이름 "Play Toolbar"는 저장된 배치의 도킹 칸을 가리키므로 쓰지 않는다.
 	constexpr const char* PlayToolbarWindowName = "##PlayToolbar";
 
-	void LoadEditorFont()
+	// 아이콘 글자를 엔진 기본 글꼴에 합쳐 Hierarchy 라벨 문자열 안에서 바로 쓸 수 있게 한다. 실패해도 글자만 빈 칸으로 보인다.
+	void LoadEditorIconFont()
 	{
-		const std::shared_ptr<const Font> editorFont = AssetManager::Get().LoadFont("Editor/Content/Fonts/NotoSansCJKkr-Regular.otf");
-		if (editorFont == nullptr) { return; }
-
-		const std::span<const std::byte> bytes = editorFont->GetBytes();
-		if (bytes.size() > static_cast<std::size_t>((std::numeric_limits<int>::max)()))
-		{
-			Log::Write(LogLevel::Warning, "Editor", "Editor font exceeds the size supported by ImGui");
-			return;
-		}
-
+		// 엔진 기본 글꼴 등록에 실패했으면 합칠 대상이 없다.
 		ImGuiIO& io = ImGui::GetIO();
-		ImFontConfig config;
-		// AssetManager의 캐시가 ImGui Context가 파괴될 때까지 원본 바이트를 보관한다.
-		config.FontDataOwnedByAtlas = false;
-		config.Flags |= ImFontFlags_NoLoadError;
+		if (io.FontDefault == nullptr) { return; }
 
-		ImFont* font = io.Fonts->AddFontFromMemoryTTF(const_cast<std::byte*>(bytes.data()), static_cast<int>(bytes.size()), 0.0f, &config);
-		if (font == nullptr)
-		{
-			Log::Write(LogLevel::Warning, "Editor", "Failed to register the editor font");
-			return;
-		}
-
-		io.FontDefault = font;
-
-		// 아이콘 글자를 기본 폰트에 합쳐 Hierarchy 라벨 문자열 안에서 바로 쓸 수 있게 한다. 실패해도 글자만 빈 칸으로 보인다.
 		const std::shared_ptr<const Font> iconFont = AssetManager::Get().LoadFont("Editor/Content/Fonts/FontAwesome/Font Awesome 7 Free-Solid-900.otf");
 		if (iconFont == nullptr) { return; }
 
@@ -404,7 +382,7 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 	layout.Initialize();
 	// 떠 있는 창은 본문을 끌어도 움직이므로, 떠 있는 Viewport에서 선택 사각형을 끌면 창이 따라 움직인다. 제목 막대로만 옮기게 한다.
 	ImGui::GetIO().ConfigWindowsMoveFromTitleBarOnly = true;
-	LoadEditorFont();
+	LoadEditorIconFont();
 
 	if (!selection.SetWorld(worldSession->GetEditWorld())) { return false; }
 

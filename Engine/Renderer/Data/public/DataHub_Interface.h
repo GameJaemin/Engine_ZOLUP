@@ -169,6 +169,7 @@ namespace Hakko::DataHub
 
 
     // SendRTB 로 전송: 빌트인 Edit 액션에 기본 제공 셰이더를 꽂고 (노드가 켜짐) 액션 데이터를 채움
+    // 공통: enable = false 면 그 칸을 레이어 기본값으로 되돌림 (입출력 / 뷰포트 설정까지, 액션 데이터 박스만 남음)
     #pragma region ActionCommand
 
     enum Tonemap_Mode
@@ -176,6 +177,9 @@ namespace Hakko::DataHub
         Tonemap_Mode_ACES,
         Tonemap_Mode_Reinhard,
         Tonemap_Mode_None,      // 곡선 없음 (0~1 로 자르기만)
+        Tonemap_Mode_AgX,       // 밝은 원색이 틀어지지 않고 하양으로 빠짐
+        Tonemap_Mode_Neutral,   // PBR 재질의 베이스 컬러를 그대로 (암부가 조금 내려감)
+        Tonemap_Mode_GT,        // 중간 톤은 입력 그대로, 밝은 쪽만 누름 (툰 등)
     };
 
     struct RenderTransferBox_SetActionTonemap : public RTB
@@ -191,6 +195,12 @@ namespace Hakko::DataHub
         float contrast = 1.0f;
         float saturation = 1.0f;    // 0 = 흑백
         float gamma = 1.0f;
+        float vibrance = 0.0f;      // 연한 색일수록 더 올리는 채도 (0 = 그대로, -1 ~ 1)
+        float temperature = 0.0f;   // 색온도 (0 = 그대로, + 따뜻하게 / - 차갑게, -1 ~ 1). gain 에 곱해짐
+        float tint = 0.0f;          // 틴트 (0 = 그대로, + 자홍 / - 초록, -1 ~ 1). gain 에 곱해짐
+        DirectX::XMFLOAT3 shadows = {0.0f, 0.0f, 0.0f};        // 암부에 더하는 색 (0 = 그대로)
+        DirectX::XMFLOAT3 midtones = {1.0f, 1.0f, 1.0f};       // 중간 톤 감마, 채널별 (1 = 그대로)
+        DirectX::XMFLOAT3 highlights = {1.0f, 1.0f, 1.0f};     // 명부 배율 (1 = 그대로)
     };
     typedef RenderTransferBox_SetActionTonemap RTB_SetActionTonemap, RTB_SetTonemap;
 
@@ -204,6 +214,127 @@ namespace Hakko::DataHub
         float spanMaxScale = 1.0f;
     };
     typedef RenderTransferBox_SetActionFXAA RTB_SetActionFXAA, RTB_SetFXAA;
+
+
+    // 긴 계단까지 펴는 FXAA (RTB_SetFXAA 대신, 둘 중 하나만)
+    struct RenderTransferBox_SetActionFXAAQuality : public RTB
+    {
+        bool enable = true;
+        uint8_t ppSlot = 0;                 // actionPPs 칸 번호
+
+        float edgeThresholdScale = 1.0f;
+        float subPixel = 0.75f;
+    };
+    typedef RenderTransferBox_SetActionFXAAQuality RTB_SetActionFXAAQuality, RTB_SetFXAAQuality;
+
+
+    // 선명도 (FXAA 뒤 칸에)
+    struct RenderTransferBox_SetActionSharpen : public RTB
+    {
+        bool enable = true;
+        uint8_t ppSlot = 0;         // actionPPs 칸 번호
+
+        float sharpness = 0.5f;
+    };
+    typedef RenderTransferBox_SetActionSharpen RTB_SetActionSharpen, RTB_SetSharpen;
+
+
+    // 심도 (블룸 앞 칸에). 뎁스를 읽음: 꽂는 칸의 DS 입력을 Convert 로 바꿈
+    struct RenderTransferBox_SetActionDoF : public RTB
+    {
+        bool enable = true;
+        uint8_t ppSlot = 0;             // actionPPs 칸 번호
+
+        float maxBlur = 0.015f;
+        float focusDistance = 10.0f;
+        float focusRange = 1.0f;
+        float nearRange = 5.0f;
+        float farRange = 10.0f;
+    };
+    typedef RenderTransferBox_SetActionDoF RTB_SetActionDoF, RTB_SetDoF;
+
+
+    // 빛줄기 (블룸 앞 칸에), 전역조명 방향 / 색을 씀. 뎁스를 읽음: 꽂는 칸의 DS 입력을 Convert 로 바꿈
+    struct RenderTransferBox_SetActionGodray : public RTB
+    {
+        bool enable = true;
+        uint8_t ppSlot = 0;             // actionPPs 칸 번호
+
+        float intensity = 1.0f;
+        float length = 0.8f;
+        float decay = 0.95f;
+        float threshold = 0.6f;
+        float sunSize = 0.15f;
+        float sourceRadius = 0.6f;
+    };
+    typedef RenderTransferBox_SetActionGodray RTB_SetActionGodray, RTB_SetGodray;
+
+
+    // 방사형 블러 (블룸 뒤, 톤맵 앞 칸에)
+    struct RenderTransferBox_SetActionRadialBlur : public RTB
+    {
+        bool enable = true;
+        uint8_t ppSlot = 0;             // actionPPs 칸 번호
+
+        float zoom = 0.1f;
+        float spin = 0.0f;
+        float clearRadius = 0.1f;
+        float clearFade = 0.3f;
+        DirectX::XMFLOAT2 center = {0.0f, 0.0f};
+    };
+    typedef RenderTransferBox_SetActionRadialBlur RTB_SetActionRadialBlur, RTB_SetRadialBlur;
+
+
+    // 글리치 (톤맵 뒤 칸에). 시간을 읽음: RTB_SetTime 을 매 프레임 보낼 것
+    struct RenderTransferBox_SetActionGlitch : public RTB
+    {
+        bool enable = true;
+        uint8_t ppSlot = 0;             // actionPPs 칸 번호
+
+        float blockShift = 0.05f;
+        float blockHeight = 0.08f;
+        float wave = 0.01f;
+        float waveScale = 40.0f;
+        float colorSplit = 0.004f;
+        float scanline = 0.15f;
+        float rate = 12.0f;
+        float chance = 0.3f;
+    };
+    typedef RenderTransferBox_SetActionGlitch RTB_SetActionGlitch, RTB_SetGlitch;
+
+
+    // 렌즈 왜곡 / 색수차 (블룸 뒤, 톤맵 앞 칸에)
+    struct RenderTransferBox_SetActionLens : public RTB
+    {
+        bool enable = true;
+        uint8_t ppSlot = 0;             // actionPPs 칸 번호
+
+        float distortion = 0.0f;
+        float chromaStrength = 0.01f;
+        float chromaEdge = 1.0f;
+        DirectX::XMFLOAT2 center = {0.0f, 0.0f};
+    };
+    typedef RenderTransferBox_SetActionLens RTB_SetActionLens, RTB_SetLens;
+
+
+    // 마무리: 비네트 / 페이드 / 필름 노이즈 / 디더 (맨 마지막 칸에). 필름 노이즈는 시간을 읽음: RTB_SetTime 을 매 프레임 보낼 것
+    struct RenderTransferBox_SetActionFinish : public RTB
+    {
+        bool enable = true;
+        uint8_t ppSlot = 0;                 // actionPPs 칸 번호
+
+        float vignetteIntensity = 0.3f;
+        float vignetteRadius = 0.5f;
+        float vignetteSoftness = 0.8f;
+        float vignetteRound = 0.0f;
+        DirectX::XMFLOAT3 fadeColor = {0.0f, 0.0f, 0.0f};
+        float fadeAmount = 0.0f;
+        float grainIntensity = 0.0f;
+        float grainSize = 1.0f;
+        float grainFps = 24.0f;
+        float ditherBits = 0.0f;
+    };
+    typedef RenderTransferBox_SetActionFinish RTB_SetActionFinish, RTB_SetFinish;
 
 
     // actionAO 에 꽂음
@@ -414,11 +545,11 @@ namespace Hakko::DataHub
     #pragma endregion
 
 
-    #pragma region DebugCommand
-
     // 디버그 하이라이트 (외곽선): actionDebugMask 의 마스크 칸을 켜고 actionDebugHighlight 에 꽂음
     // 외곽선을 두를 물체는 MakeDebugMaskRequest 로 만들어 SendRTB (색은 요청마다 DataBox_RenderDebugColor 로)
     // enable = false 면 두 액션 다 끔
+    #pragma region DebugCommand
+
     struct RenderTransferBox_SetActionDebugHighlight : public RTB
     {
         bool enable = true;
@@ -486,6 +617,52 @@ namespace Hakko::DataHub
         DirectX::XMFLOAT3 colorEnd = {0.0f, 0.0f, 0.0f};        // 수명이 끝날 때의 색 (가산 블렌드라 검정 = 사라짐)
     };
     typedef RenderTransferBox_SetActionParticle RTB_SetActionParticle, RTB_SetParticle;
+
+    // 버스트용 번호표 버퍼: 방출기마다 칸 하나. 쏘는 프레임에 Reset + RTBCMD_Update_Dynamic
+    struct ParticleCounter
+    {
+        std::wstring_view name;
+        uint32_t count = 0;         // 칸 수
+    };
+
+    // 실패하면 count 0
+    ParticleCounter CreateParticleCounter(const wchar_t* name, uint32_t count);
+    bool ResetParticleCounter(const ParticleCounter& counter);
+
+    // SendRTB 로 전송: actionPreComputes[computeSlot] 에 버스트 시뮬을 꽂음 (보낸 프레임에 spawnCount 개가 한꺼번에 태어남)
+    // 설명 없는 칸은 RTB_SetParticle 과 같음
+    struct RenderTransferBox_SetActionParticleBurst : public RTB
+    {
+        bool enable = true;
+        uint8_t computeSlot = 0;
+
+        ParticleBuffer buffer;
+        ParticleCounter counter;
+        uint32_t counterIndex = 0;      // 번호표 버퍼에서 쓸 칸
+
+        float dt = 0.0f;
+        float time = 0.0f;
+        uint32_t spawnCount = 0;        // 이번 프레임에 태어날 개수 (쏜 다음 프레임엔 0 으로)
+
+        Particle_Shape shape = Particle_Shape_Cone;
+        DirectX::XMFLOAT3 emitPos = {0.0f, 0.0f, 0.0f};
+        DirectX::XMFLOAT3 emitDir = {0.0f, 1.0f, 0.0f};
+        float coneAngle = 0.34f;
+        DirectX::XMFLOAT3 shapeSize = {0.0f, 0.0f, 0.0f};
+
+        DirectX::XMFLOAT3 accel = {0.0f, -3.0f, 0.0f};
+        float drag = 0.0f;
+        float speedMin = 1.8f;
+        float speedMax = 3.0f;
+        float lifeMin = 1.0f;
+        float lifeMax = 2.0f;
+        float sizeMin = 0.02f;
+        float sizeMax = 0.04f;
+        float sizeEnd = 1.0f;
+        DirectX::XMFLOAT3 colorStart = {4.0f, 1.6f, 0.4f};
+        DirectX::XMFLOAT3 colorEnd = {0.0f, 0.0f, 0.0f};
+    };
+    typedef RenderTransferBox_SetActionParticleBurst RTB_SetActionParticleBurst, RTB_SetParticleBurst;
 
     // (반투명)파티클 그리기 요청
     // drawProp 0 = 발광 (RESERVED_DRAWPROP_PARTICLE_NAME, 가산 블렌드) / 먼지 = RESERVED_DRAWPROP_PARTICLE_DUST_NAME (색 = 파티클 색 x 받은 빛)
@@ -740,6 +917,30 @@ template <>
 void DataHub::SendRTB<DataHub::RTB_SetFXAA>(const RTB_SetFXAA& RTB, uint8_t layer);
 
 template <>
+void DataHub::SendRTB<DataHub::RTB_SetFXAAQuality>(const RTB_SetFXAAQuality& RTB, uint8_t layer);
+
+template <>
+void DataHub::SendRTB<DataHub::RTB_SetSharpen>(const RTB_SetSharpen& RTB, uint8_t layer);
+
+template <>
+void DataHub::SendRTB<DataHub::RTB_SetDoF>(const RTB_SetDoF& RTB, uint8_t layer);
+
+template <>
+void DataHub::SendRTB<DataHub::RTB_SetGodray>(const RTB_SetGodray& RTB, uint8_t layer);
+
+template <>
+void DataHub::SendRTB<DataHub::RTB_SetRadialBlur>(const RTB_SetRadialBlur& RTB, uint8_t layer);
+
+template <>
+void DataHub::SendRTB<DataHub::RTB_SetGlitch>(const RTB_SetGlitch& RTB, uint8_t layer);
+
+template <>
+void DataHub::SendRTB<DataHub::RTB_SetLens>(const RTB_SetLens& RTB, uint8_t layer);
+
+template <>
+void DataHub::SendRTB<DataHub::RTB_SetFinish>(const RTB_SetFinish& RTB, uint8_t layer);
+
+template <>
 void DataHub::SendRTB<DataHub::RTB_SetSSAO>(const RTB_SetSSAO& RTB, uint8_t layer);
 
 template <>
@@ -771,6 +972,9 @@ void DataHub::SendRTB<DataHub::RTB_SetDebugHighlight>(const RTB_SetDebugHighligh
 
 template <>
 void DataHub::SendRTB<DataHub::RTB_SetParticle>(const RTB_SetParticle& RTB, uint8_t layer);
+
+template <>
+void DataHub::SendRTB<DataHub::RTB_SetParticleBurst>(const RTB_SetParticleBurst& RTB, uint8_t layer);
 
 template <>
 void DataHub::SendRTB<DataHub::RTB_SetSkinning>(const RTB_SetSkinning& RTB, uint8_t layer);

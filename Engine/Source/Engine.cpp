@@ -1,5 +1,6 @@
 #include "Engine.h"
 
+#include "AssetManager.h"
 #include "Core/FrameTimer.h"
 #include "Core/Log.h"
 #include "Core/Math/Vector2.h"
@@ -32,6 +33,9 @@
 
 namespace
 {
+	// 에디터와 게임이 함께 쓰는 ImGui 기본 글꼴이다. ImGui 내장 글꼴에는 한글이 없다.
+	constexpr const char* DefaultGuiFontPath = "Engine/Content/Fonts/NotoSansCJKkr-Regular.otf";
+
 	// 후처리 슬롯 0에 ACES 톤매핑을 설정한다. saturation은 0이면 흑백, 1이면 기본 채도다.
 	void ConfigureTonemap(std::uint8_t layer, float saturation)
 	{
@@ -350,7 +354,8 @@ bool Engine::Initialize(bool enableGui)
 	// 렌더러는 Init 중 현재 ImGui Context에 출력 백엔드를 등록하므로 Context를 먼저 만든다.
 	if (enableGui)
 	{
-		if (!imguiSystem.Initialize(windowsApplication.GetWindowHandle()))
+		// 읽기 실패 이유는 LoadFont가 로그로 남긴다. 글꼴이 없어도 GUI는 영문으로 동작한다.
+		if (!imguiSystem.Initialize(windowsApplication.GetWindowHandle(), AssetManager::Get().LoadFont(DefaultGuiFontPath)))
 		{
 			Log::Write(LogLevel::Error, "Engine", "ImGui initialization failed");
 			return false;

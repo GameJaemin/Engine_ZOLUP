@@ -1,10 +1,14 @@
 #include "ImGuiSystem.h"
 
 #include "Core/Log.h"
+#include "Font.h"
 #include "Input/InputState.h"
 #include "Input/Key.h"
 
 #include <cstddef>
+#include <limits>
+#include <span>
+#include <utility>
 #include <imgui.h>
 #include <imgui_impl_win32.h>
 
@@ -39,7 +43,7 @@ ImGuiSystem::~ImGuiSystem()
 	Shutdown();
 }
 
-bool ImGuiSystem::Initialize(HWND window)
+bool ImGuiSystem::Initialize(HWND window, std::shared_ptr<const Font> font)
 {
 	if (context != nullptr) { return false; }
 
@@ -55,6 +59,8 @@ bool ImGuiSystem::Initialize(HWND window)
 	// 커서 모양과 표시는 엔진의 WindowsApplication이 정한다. ImGui가 원하는 모양은
 	// GetRequestedCursorShape로 읽어 엔진에 넘기므로 백엔드가 커서를 직접 바꾸지 않게 한다.
 	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
+
+	RegisterDefaultFont(std::move(font));
 
 	if (!ImGui_ImplWin32_Init(window))
 	{
@@ -82,6 +88,37 @@ void ImGuiSystem::Shutdown()
 
 	ImGui::DestroyContext(context);
 	context = nullptr;
+	defaultFont.reset();
+}
+
+void ImGuiSystem::RegisterDefaultFont(std::shared_ptr<const Font> font)
+{
+	if (font == nullptr)
+	{
+		Log::Write(LogLevel::Warning, "ImGui", "Default font is missing; using the built-in font");
+		return;
+	}
+
+	const std::span<const std::byte> bytes = font->GetBytes();
+	if (bytes.size() > static_cast<std::size_t>((std::numeric_limits<int>::max)()))
+	{
+		Log::Write(LogLevel::Warning, "ImGui", "Default font exceeds the size supported by ImGui");
+		return;
+	}
+
+	ImGuiIO& io = ImGui::GetIO();
+	ImFontConfig config;
+	config.FontDataOwnedByAtlas = false;
+	config.Flags |= ImFontFlags_NoLoadError;
+	ImFont* imguiFont = io.Fonts->AddFontFromMemoryTTF(const_cast<std::byte*>(bytes.data()), static_cast<int>(bytes.size()), 0.0f, &config);
+	if (imguiFont == nullptr)
+	{
+		Log::Write(LogLevel::Warning, "ImGui", "Failed to register the default font");
+		return;
+	}
+
+	io.FontDefault = imguiFont;
+	defaultFont = std::move(font);
 }
 
 void ImGuiSystem::BeginFrame()
