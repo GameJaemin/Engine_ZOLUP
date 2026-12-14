@@ -453,6 +453,13 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
       return true;
     }
     CardReaderComponent::Notify(i.designID, true);
+    // Design doc C5: a story card this reader needs (named in its
+    // activationCondition) leaves the card slot when its consumeOnUse is on.
+    for (const auto &token : LevelDesign::Split(i.activationCondition, ','))
+      if (token == "card1" || token == "card2")
+        for (const auto &card : contentScene->gameplay)
+          if (card.item.role == token && card.item.consumeOnUse)
+            s.flags[token] = false;
     if (!door->door->state.broken && !door->door->state.targetOpen) {
       s.flags["unlocked:" + door->item.designID] = true;
       door->door->SetState(false, true, door->door->state.opening);
@@ -590,6 +597,8 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
     s.ride = role == "beltDown" ? 1.f : 2.f;
     s.rideID = i.designID;
     s.rideElapsed = 0;
+    s.beltS = -1; // StepBeltRide starts from where the player stands
+    s.beltU = 0;
     s.alarmCount = 0;
     s.stage = s.ride == 1 ? 4 : 18;
     s.scriptMonster = true;
@@ -992,7 +1001,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       player->GetMode() == PlayerMode::Moving && !traversal->IsActive()) {
     for (const char *id : {"belt.top", "belt.bottom"}) {
       auto *belt = ScenarioBinding(id);
-      if (!belt || !belt->item.enabled)
+      // boardOnEnter off (design doc C4): this belt boards only through [타기].
+      if (!belt || !belt->item.enabled || !belt->item.boardOnEnter)
         continue;
       Matrix4x4 inverse;
       if (!belt->item.transform.ToMatrix().GetAffineInverse(inverse))
@@ -1103,6 +1113,18 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       s.subtitle = "카드가 인식되었다";
       ScenarioEvent("signal", "cargo");
     }
+  }
+  // knock|<id>: one thud and shake per knockInterval until the count is done.
+  if (!s.knockScriptID.empty()) {
+    s.knockScriptTime += dt;
+    const int due = (std::min)(s.knockScriptCount, int(s.knockScriptTime / s.knockScriptInterval));
+    while (s.knockScriptDone < due) {
+      ++s.knockScriptDone;
+      PlayReplicatedCue("door_knock", point(s.knockScriptID));
+      StitchImpactShake(point(s.knockScriptID), 0.75f);
+    }
+    if (s.knockScriptDone >= s.knockScriptCount)
+      s.knockScriptID.clear();
   }
   // attack|<id>: each swing of the scripted smash lands like the smashloop
   // swings (first strike at smashStrikeTime thuds, the camera shakes).
@@ -1512,6 +1534,38 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         snap.action = StitchAction::Smashing;
         brain->Restore(snap);
         s.attackTime = 0;
+      } else if (op == "knock") {
+        // knock|<door or shutter id>[|count] (design doc 2.4, C3): Stitch,
+        // already spawned in front of it, knocks count times, one every
+        // knockInterval, each with a thud and a shake. count defaults to the
+        // object's inspector value breakKnockCount, else its kind's GameRules
+        // count. The run waits for the last knock; break|<id> follows it.
+        const auto *target = s.Find(a(1));
+        int count = int(num(2, 0) + .5f);
+        if (count <= 0 && target)
+          count = target->breakKnockCount;
+        if (count <= 0) {
+          auto *b = ScenarioBinding(a(1));
+          count = b && b->door ? ScenarioDoorBreakKnocks(*b->door)
+                               : int(s.Tune("reinforcedDoorBreakCount", 10) + .5f);
+        }
+        const float interval = (std::max)(.05f, target && target->knockInterval > 0
+                                                    ? target->knockInterval
+                                                    : s.Tune("doorKnockInterval", 1));
+        if (run.skipping)
+          continue;
+        s.scriptMonster = true;
+        s.moveID = a(1);
+        auto snap = brain->Capture();
+        snap.action = StitchAction::Smashing;
+        brain->Restore(snap);
+        s.knockScriptID = a(1);
+        s.knockScriptTime = 0;
+        s.knockScriptInterval = interval;
+        s.knockScriptCount = (std::max)(1, count);
+        s.knockScriptDone = 0;
+        run.wait = s.knockScriptCount * interval + .05f;
+        break;
       } else if (op == "break")
         ScenarioBreak(a(1));
       else if (op == "smashloop") {
@@ -1630,16 +1684,29 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       if(t>=1){s.ride=0;if(!device->completionFlag.empty())s.flags[device->completionFlag]=true;if(!device->successSignal.empty())ScenarioEvent("signal",device->successSignal);}
     }
   }
-  if (s.ride > 0 && s.ride<3) {
+  // Stepping off the down belt (ride 4): a short walk from the belt edge to
+  // the landing spot, input held, then the usual arrival.
+  if (s.ride == 4) {
+    command = {};
     s.rideElapsed += dt;
-    const bool up = s.ride == 2;
-    auto a = point(up ? "belt.finish" : "belt.start"),
-         b = point(up ? "belt.start" : "belt.finish");
-    float duration = BeltPath::Length(a,b) / (up ? s.Tune("beltUpSpeed", 190)
-                                            : s.Tune("beltDownSpeed", 260));
-    float alpha = std::clamp(s.rideElapsed / duration, 0.f, 1.f);
-    player->Teleport(BeltPath::Position(a, b, alpha));
-    if (up) {
+    const float seconds = (std::max)(.1f, s.Tune("beltStepOffSeconds", .7f));
+    const float t = std::clamp(s.rideElapsed / seconds, 0.f, 1.f);
+    const Vector3 travel = s.beltStepTo - s.beltStepFrom;
+    const float eased = t * t * (3 - 2 * t);
+    if (std::hypot(travel.x, travel.z) > 1)
+      player->SetYaw(PrototypeMath::ApproachAngle(player->GetYaw(),
+                                                  std::atan2(travel.x, travel.z) * 57.2957795f,
+                                                  PrototypeMath::Response(14.f, dt)));
+    player->Place(s.beltStepFrom + travel * eased,
+                  t < 1 ? std::hypot(travel.x, travel.z) / seconds : 0.f);
+    if (t >= 1)
+      FinishBeltRide(s.beltStepUp, &s.beltStepTo);
+  }
+  // Both belts are walked on freely (StepBeltRide, after the player's own
+  // step). Here the up ride (ride 2) only counts its warning lights.
+  if (s.ride == 2) {
+    s.rideElapsed += dt;
+    {
       int count =
           std::min(5, int(s.rideElapsed / s.Tune("beltAlarmInterval", 1.15f)));
       while (s.alarmCount < count) {
@@ -1652,30 +1719,6 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         }
       }
     }
-    if (alpha >= 1) {
-      s.ride = 0;
-      // Step off at the arrival marker. A marker that overlaps a prop would
-      // leave the player stuck (every step stays blocked), so the nearest free
-      // spot around it is used instead.
-      Vector3 arrival = point(up ? "b1.top" : "b1.landing");
-      if (!space.IsFree(arrival, config.playerRadius, config.playerHeight)) {
-        bool found = false;
-        for (float r = 20; r <= 300 && !found; r += 20)
-          for (int n = 0; n < 16 && !found; ++n) {
-            const Vector3 c = arrival + PrototypeMath::Direction(n * 22.5f) * r;
-            if (space.IsFree(c, config.playerRadius, config.playerHeight)) {
-              arrival = c;
-              found = true;
-            }
-          }
-      }
-      player->Teleport(arrival);
-      s.stage = up ? 21 : 5;
-      s.scriptMonster = false;
-      s.objective = up ? "전원이 들어온 화물 엘리베이터로 달아나자"
-                       : "플레이어 전용 통로로 제어실에 피하자";
-      s.saveRequested = !up;
-    }
   }
   if (s.monsterBelt >= 0) {
     s.monsterBelt += dt;
@@ -1686,9 +1729,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     // While the player still rides up, Stitch stays monsterBeltGap cm behind
     // the player's belt distance, so he reaches b1.top only after the player
     // has stepped off (at least gap / speed seconds later).
-    if (s.ride == 2) {
-      const float playerDistance =
-          s.rideElapsed * s.Tune("beltUpSpeed", 190);
+    if (s.ride == 2 || (s.ride == 4 && s.beltStepUp)) {
+      const float playerDistance = (std::max)(0.f, s.beltS);
       const float limit = (std::max)(
           0.f, playerDistance - s.Tune("monsterBeltGap", 600));
       s.monsterBelt = (std::min)(s.monsterBelt, limit / speed);
@@ -1781,7 +1823,9 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       } else {
         snap.action = StitchAction::Smashing;
         s.knockTime += dt;
-        int count = int(s.knockTime / std::max(.01f, s.Tune("doorKnockInterval", 1)));
+        const float interval = b->door->knockIntervalOverride > 0 ? b->door->knockIntervalOverride
+                                                                  : s.Tune("doorKnockInterval", 1);
+        int count = int(s.knockTime / std::max(.01f, interval));
         if (count > s.knockCount) {
           s.knockCount = count;
           PlayReplicatedCue("door_knock", point(s.knockID));
@@ -2062,8 +2106,159 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   RefreshScenarioVisuals();
   // Do not release the player before the radio attack is armed, even if a
   // designer changes the cinematic route or speed beyond its nominal shot.
-  return s.cut > 0 || (s.moving && s.moveID == "radio.target") || s.ride > 0 ||
+  return s.cut > 0 || (s.moving && s.moveID == "radio.target") || (s.ride > 0 && s.ride != 1 && s.ride != 2) ||
          progress.stage == EscapeStage::Cleared;
+}
+// LV02 down belt (design doc 2.3, C1). The player walks on the belt himself.
+// It pushes him toward the shredder at beltDownSpeed; walking up cancels at
+// most beltUpstreamAllowance of that, so he can hold his place but never climb.
+// Sideways he moves freely within beltWidth. Stepping over the side inside the
+// belt.side.exit volume gets off at b1.landing; reaching the end of the path
+// (ue.belt.0, 1, 2 ... in order, else belt.start -> belt.finish) is the shredder.
+void BabyDollApplication::StepBeltRide(float dt) {
+  if (!levelScenario || (levelScenario->ride != 1 && levelScenario->ride != 2) ||
+      player->GetMode() != PlayerMode::Moving || dt <= 0)
+    return;
+  auto &s = *levelScenario;
+  // The up belt (ride 2) runs the same path the other way, carrying the
+  // player to the top at beltUpSpeed; at the top he steps off to b1.top.
+  const bool up = s.ride == 2;
+  std::vector<Vector3> path;
+  for (int n = 0; n < 32; ++n) {
+    const auto *m = s.Find("ue.belt." + std::to_string(n));
+    if (!m)
+      break;
+    path.push_back(m->transform.position);
+  }
+  if (path.size() < 2) {
+    const auto *a = s.Find("belt.start"), *b = s.Find("belt.finish");
+    if (!a || !b) {
+      FinishBeltRide(false);
+      return;
+    }
+    path = {a->transform.position, b->transform.position};
+  }
+  if (up)
+    std::reverse(path.begin(), path.end());
+  float total = 0;
+  for (std::size_t n = 1; n < path.size(); ++n)
+    total += (path[n] - path[n - 1]).Length();
+  // Point on the path at distance d, and the belt's level running direction there.
+  const auto at = [&](float d, Vector3 &forward) {
+    for (std::size_t n = 1; n < path.size(); ++n) {
+      const Vector3 segment = path[n] - path[n - 1];
+      const float length = segment.Length();
+      if (d <= length || n + 1 == path.size()) {
+        const Vector3 level{segment.x, 0, segment.z};
+        if (level.Length() > .001f)
+          forward = level / level.Length();
+        return path[n - 1] + segment * std::clamp(length > .001f ? d / length : 1.f, 0.f, 1.f);
+      }
+      d -= length;
+    }
+    return path.back();
+  };
+  if (s.beltS < 0) {
+    // Just boarded (walked in or [타기]): start from the nearest point on the
+    // path and the player's own sideways offset, so boarding does not snap.
+    const Vector3 p = player->GetPosition();
+    float best = 1e30f, travelled = 0;
+    s.beltS = 0;
+    s.beltU = 0;
+    for (std::size_t n = 1; n < path.size(); ++n) {
+      const Vector3 segment = path[n] - path[n - 1];
+      const float length = segment.Length();
+      const float t = length > .001f ? std::clamp((p - path[n - 1]).Dot(segment) / (length * length), 0.f, 1.f) : 0.f;
+      const Vector3 q = path[n - 1] + segment * t;
+      if (const float d = (p - q).Dot(p - q); d < best) {
+        best = d;
+        s.beltS = travelled + t * length;
+        const Vector3 level{segment.x, 0, segment.z};
+        const Vector3 f = level.Length() > .001f ? level / level.Length() : Vector3{0, 0, -1};
+        s.beltU = (p - q).Dot(Vector3{-f.z, 0, f.x});
+      }
+      travelled += length;
+    }
+  }
+  Vector3 forward{0, 0, -1};
+  at(s.beltS, forward);
+  const Vector3 side{-forward.z, 0, forward.x};
+  const Vector3 walk = player->GetVelocity();
+  const float push = up ? s.Tune("beltUpSpeed", 190) : s.Tune("beltDownSpeed", 260);
+  const float along = (std::max)(walk.Dot(forward), -s.Tune("beltUpstreamAllowance", push)) + push;
+  s.beltS = (std::max)(0.f, s.beltS + along * dt);
+  const Vector3 centre = at(s.beltS, forward);
+  float sideways = s.beltU + walk.Dot(side) * dt;
+  const float half = (std::max)(0.f, s.Tune("beltWidth", 240) * .5f - config.playerRadius);
+  if (std::abs(sideways) > half) {
+    const auto *exit = up ? nullptr : s.Find("belt.side.exit");
+    if (exit && ScenarioContains(*exit, centre + side * sideways)) {
+      // Step off over beltStepOffSeconds to belt.side.exit.land (else
+      // b1.landing) instead of appearing there (ride 4, StepScenario).
+      const auto *land = s.Find("belt.side.exit.land");
+      if (!land)
+        land = s.Find("b1.landing");
+      s.ride = 4;
+      s.rideElapsed = 0;
+      s.beltStepUp = false;
+      s.beltStepFrom = centre + side * std::clamp(sideways, -half, half);
+      s.beltStepTo = land ? land->transform.position : s.beltStepFrom;
+      player->Place(s.beltStepFrom, std::hypot(walk.x, walk.z));
+      return;
+    }
+    sideways = std::clamp(sideways, -half, half);
+  }
+  s.beltU = sideways;
+  const float walkSpeed = std::hypot(walk.x, walk.z);
+  player->Place(centre + side * sideways, walkSpeed);
+  // The player's own step turns the body from how far it moved, which the belt
+  // overrides; turn it toward the walking direction here instead.
+  if (walkSpeed > 2.f)
+    player->SetYaw(PrototypeMath::ApproachAngle(player->GetYaw(),
+                                                std::atan2(walk.x, walk.z) * 57.2957795f,
+                                                PrototypeMath::Response(14.f, dt)));
+  if (up && s.beltS >= total - 1) {
+    // Top of the up belt: walk off to b1.top (ride 4) instead of appearing there.
+    const auto *top = s.Find("b1.top");
+    s.ride = 4;
+    s.rideElapsed = 0;
+    s.beltStepUp = true;
+    s.beltStepFrom = player->GetPosition();
+    s.beltStepTo = top ? top->transform.position : s.beltStepFrom;
+    return;
+  }
+  if (!up && s.beltS >= total - s.Tune("beltShredderMargin", 40)) {
+    s.ride = 0;
+    BeginHazardDeath();
+  }
+}
+void BabyDollApplication::FinishBeltRide(bool up, const Vector3 *at) {
+  auto &s = *levelScenario;
+  s.ride = 0;
+  // Step off at the arrival marker. A marker that overlaps a prop would
+  // leave the player stuck (every step stays blocked), so the nearest free
+  // spot around it is used instead.
+  const auto *marker = s.Find(up ? "b1.top" : "b1.landing");
+  Vector3 arrival = at ? *at : marker ? marker->transform.position : player->GetPosition();
+  if (!space.IsFree(arrival, config.playerRadius, config.playerHeight)) {
+    bool found = false;
+    for (float r = 20; r <= 300 && !found; r += 20)
+      for (int n = 0; n < 16 && !found; ++n) {
+        const Vector3 c = arrival + PrototypeMath::Direction(n * 22.5f) * r;
+        if (space.IsFree(c, config.playerRadius, config.playerHeight)) {
+          arrival = c;
+          found = true;
+        }
+      }
+  }
+  player->Teleport(arrival);
+  s.stage = up ? 21 : 5;
+  s.scriptMonster = false;
+  s.objective = up ? "전원이 들어온 화물 엘리베이터로 달아나자"
+                   : "플레이어 전용 통로로 제어실에 피하자";
+  s.saveRequested = !up;
+  if (!up)
+    s.flags["belt.exited"] = true;
 }
 void BabyDollApplication::CacheScenarioVisuals() {
   scenarioVisualCache.clear();
@@ -2094,11 +2289,18 @@ void BabyDollApplication::CacheScenarioVisuals() {
           mesh && mesh->GetStaticMesh())
         entry.meshes.push_back(
             {nodes[n]->GetObjectID(), mesh->GetStaticMesh()});
+      if (auto *prop = nodes[n]->GetComponent<PropAnimationComponent>();
+          prop && !item.designID.empty() && prop->condition == "broken:" + item.designID)
+        entry.keepBroken = true;
       for (auto *child : nodes[n]->GetChildren())
         nodes.push_back(child);
     }
   }
   RefreshScenarioVisuals();
+}
+bool BabyDollApplication::KeepsBrokenArt(const std::string &designID) const {
+  const auto found = scenarioVisualCache.find(designID);
+  return found != scenarioVisualCache.end() && found->second.keepBroken;
 }
 void BabyDollApplication::RefreshScenarioVisuals() {
   ScenarioPerformance::Scope profile("Visuals");
@@ -2119,7 +2321,9 @@ void BabyDollApplication::RefreshScenarioVisuals() {
       continue;
     bool hide = item.role == "trigger" || item.role == "marker" ||
                 item.role == "patrol2" || item.role == "room" ||
-                item.role == "oneway" || (s.Flag("broken:" + item.designID) && item.behavior!=ContentBehavior::Hiding) ||
+                item.role == "oneway" ||
+                (s.Flag("broken:" + item.designID) && item.behavior != ContentBehavior::Hiding &&
+                 !KeepsBrokenArt(item.designID)) ||
                 (item.role == "endingArt" && !s.Flag("ending")) ||
                 (item.role == "headProp" && !s.Flag("head.severed"));
     if (item.role == "stateVisual" && !ScenarioCondition(item.triggerCondition)) hide = true;

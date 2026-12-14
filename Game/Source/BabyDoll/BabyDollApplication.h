@@ -229,6 +229,13 @@ private:
 	void ClearCheckpointFile();
 	void RestoreCheckpoint();
 	void BeginCaught();
+	// Death without Stitch (the belt shredder): same respawn, camera stays on the player.
+	void BeginHazardDeath();
+	// Down belt (ride 1): the player walks freely on the belt while it pushes him
+	// toward the shredder; runs after the player's own step (BeltRide.cpp).
+	void StepBeltRide(float deltaTime);
+	// Steps off the belt at the arrival marker (b1.landing / b1.top), or at a given spot.
+	void FinishBeltRide(bool up, const Vector3* at = nullptr);
 	void ApplyProgressVisuals();
 	int FindObjectiveInteraction() const;
 	void Simulate(const PrototypeCommand& command, float deltaTime);
@@ -315,8 +322,11 @@ private:
  struct ScenarioVisualEntry {
    std::vector<std::pair<ObjectID,std::shared_ptr<const StaticMesh>>> meshes;
    bool visible=true;
+   // Its art plays its own break clip (PropAnimation condition broken:<id>), so it stays visible once broken.
+   bool keepBroken=false;
  };
  std::map<std::string,ScenarioVisualEntry> scenarioVisualCache;
+ bool KeepsBrokenArt(const std::string& designID) const;
  /** 카메라 팔이 뚫지 않도록 모은 천장(playCeiling) 삼각형. orbit이 참조한다. */
  CameraCeiling cameraCeiling;
  /** Crawl exit shot: a camera in the room the passage opens into, looking at
@@ -560,6 +570,7 @@ private:
 	float gameTime = 0.0f;
 	float exitTime = 0.0f;
 	float caughtTime = 0.0f;
+	bool caughtByHazard = false;
 	float footRadius = 0.0f;
 	float soundRadius = 0.0f;
 	float monsterScale = 1.0f;
@@ -604,6 +615,11 @@ private:
 	bool stitchRedLightEnabled = false;
 	// 설정 "내려치기 화면 흔들림"(PlayerUi::smashShake). 기본 켜짐.
 	bool smashShakeEnabled = true;
+	// 설정 "플레이어 털"·"스티치 털"(PlayerUi::playerFur · stitchFur). 기본 켜짐.
+	// ...Shown은 지금 모델에 적용된 상태다. 모델을 새로 만들면 비워서 다음 프레임에 다시 적용한다.
+	bool playerFurEnabled = true, stitchFurEnabled = true;
+	std::optional<bool> playerFurShown, stitchFurShown;
+	void ApplyFurSettings();
 	bool resetRequested = false;
 	bool previewCaughtRequested = false;
 	bool grayboxReview = false;

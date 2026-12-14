@@ -300,6 +300,10 @@ std::string EncodeContentDocument(const ContentDocument& doc)
 		if (i.monsterBlocked) { boolean("monsterBlocked", true); }
 		if (i.monsterCannotOpen) { boolean("monsterCannotOpen", true); }
 		if (!i.doorType.empty()) { str("doorType", i.doorType); }
+		if (i.breakKnockCount > 0) { w.Key("breakKnockCount"); w.Int(i.breakKnockCount); }
+		if (i.knockInterval > 0.0f) { number("knockInterval", i.knockInterval); }
+		if (!i.boardOnEnter) { boolean("boardOnEnter", false); }
+		if (i.consumeOnUse) { boolean("consumeOnUse", true); }
 		if (i.spawnFacing >= 0.0f) { number("spawnFacing", i.spawnFacing); }
 		if (!i.inventoryIcon.empty()) { str("inventoryIcon", i.inventoryIcon); }
 		w.EndObject();

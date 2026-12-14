@@ -25,7 +25,7 @@ const std::vector<Item> &Items(int tab) {
                         Item::MistakeFlash, Item::RearCam, Item::StitchRedLight,
                         Item::SmashShake, Item::SoundRingOcclusion},
       std::vector<Item>{Item::Volume, Item::HeartSound},
-      std::vector<Item>{Item::Assist, Item::GodMode}};
+      std::vector<Item>{Item::Assist, Item::GodMode, Item::PlayerFur, Item::StitchFur}};
   return tabs[std::clamp(tab, 0, TabCount - 1)];
 }
 int TabOf(Item item) {
@@ -62,6 +62,8 @@ std::string Label(Item item) {
   case Item::MistakeFlash: return "발 실수 붉은 화면";
   case Item::RearCam: return "추격 CCTV 화면";
   case Item::StitchRedLight: return "스티치 빨간 불";
+  case Item::PlayerFur: return "플레이어 털";
+  case Item::StitchFur: return "스티치 털";
   case Item::SmashShake: return "내려치기 화면 흔들림";
   case Item::SoundRingOcclusion: return "벽 뒤 사운드링";
   case Item::Volume: return "전체 볼륨";
@@ -100,6 +102,8 @@ std::string Value(const PlayerUi &ui, Item item, bool godMode,
   case Item::MistakeFlash: return OnOff(ui.mistakeFlash);
   case Item::RearCam: return OnOff(ui.rearCam);
   case Item::StitchRedLight: return OnOff(ui.stitchRedLight);
+  case Item::PlayerFur: return OnOff(ui.playerFur);
+  case Item::StitchFur: return OnOff(ui.stitchFur);
   case Item::SmashShake: return OnOff(ui.smashShake);
   case Item::SoundRingOcclusion: {
     constexpr const char *styles[] = {"점선", "흐린 윤곽", "점 입자", "기본 (벽 뒤 숨김)"};
@@ -143,6 +147,8 @@ bool Step(PlayerUi &ui, Item item, int sign) {
   case Item::MistakeFlash: ui.mistakeFlash = !ui.mistakeFlash; return true;
   case Item::RearCam: ui.rearCam = !ui.rearCam; return true;
   case Item::StitchRedLight: ui.stitchRedLight = !ui.stitchRedLight; return true;
+  case Item::PlayerFur: ui.playerFur = !ui.playerFur; return true;
+  case Item::StitchFur: ui.stitchFur = !ui.stitchFur; return true;
   case Item::SmashShake: ui.smashShake = !ui.smashShake; return true;
   case Item::SoundRingOcclusion:
     ui.soundRingOcclusion = (ui.soundRingOcclusion + (sign < 0 ? 3 : 1)) % 4;
@@ -210,6 +216,8 @@ void ResetDefaults(PlayerUi &ui) {
   ui.mistakeFlash = defaults.mistakeFlash;
   ui.rearCam = defaults.rearCam;
   ui.stitchRedLight = defaults.stitchRedLight;
+  ui.playerFur = defaults.playerFur;
+  ui.stitchFur = defaults.stitchFur;
   ui.smashShake = defaults.smashShake;
   ui.soundRingOcclusion = defaults.soundRingOcclusion;
   ui.disableAssist = defaults.disableAssist;

@@ -53,8 +53,9 @@ inline Names Profile(std::string_view type) {
     return join({&Common(), &SoundEvent()},
                 {"requiredKeyObject", "requiredKeyID", "initiallyLocked", "unlockCondition", "openedBy", "openOffset",
                  "openSeconds", "openYaw", "interactionRadius", "doorOpenWav", "doorCloseWav", "breakable",
-                 "soundPassThrough", "monsterCannotOpen", "doorType"});
+                 "soundPassThrough", "monsterCannotOpen", "doorType", "breakKnockCount", "knockInterval"});
   if (type == "ShutterContentComponent")
+    // breakKnockCount / knockInterval come from DoorContentComponent (the base type).
     return {"ownerRoomObject", "ownerRoom", "shutterBreakSeconds", "generatorShutterBreakSeconds"};
   if (type == "HidingContentComponent")
     return WithTrigger(join({&Common()}, {"fitInteractionTrigger", "entryPoint", "hidePoint", "exitPoint", "hidingUses", "hidingCameraHeight", "hidingAimHeight",
@@ -91,7 +92,7 @@ inline Names Profile(std::string_view type) {
     return join({&Common()}, {"interactionRadius", "monitoredShutterObject", "monitoredShutter"});
   if (type == "ConveyorContentComponent")
     return join({&Common()}, {"entryPoint", "exitPoint", "mechanismSeconds", "interactionRadius",
-                              "activationCondition", "completionFlag", "successSignal"});
+                              "activationCondition", "completionFlag", "successSignal", "boardOnEnter"});
   if (type == "AreaContentComponent")
     return join({&Common()}, {"monsterBlocked"});
   if (type == "MarkerContentComponent")

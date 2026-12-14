@@ -19,6 +19,9 @@ public:
 	void Step(const PrototypeCommand& command, float viewYaw, float deltaTime, const PrototypeConfig& config, const GameplaySpace& space, bool freeMove);
 	void SetMode(PlayerMode newMode);
 	void Teleport(const Vector3& destination);
+	/** Moves the body without stopping it (belt riding): velocity and momentum carry on. speed drives animation and footsteps. */
+	void Place(const Vector3& destination, float speed) { position = destination; actualSpeed = speed; }
+	const Vector3& GetVelocity() const { return velocity; }
 	PlayerMode GetMode() const { return mode; }
 	const Vector3& GetPosition() const { return position; }
 	float GetSpeed() const { return actualSpeed; }
