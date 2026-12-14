@@ -302,7 +302,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							2353.4859,
+							2353.4858,
 							796.3246,
 							-2279.6753
 						],
@@ -418,7 +418,7 @@
 						"position": [
 							2054.9978,
 							550.0,
-							-3717.4999
+							-3717.5
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -691,9 +691,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							2829.9999,
+							2830.0,
 							550.0,
-							-4050.3181
+							-4050.318
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -801,7 +801,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							2601.6899,
+							2601.69,
 							335.0,
 							-403.6111
 						],
@@ -856,7 +856,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							2277.3243,
+							2277.3242,
 							577.288,
 							-403.6111
 						],
@@ -1243,7 +1243,7 @@
 						"position": [
 							2700.0,
 							710.0,
-							-3488.1001
+							-3488.1
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -1298,7 +1298,7 @@
 						"position": [
 							2700.0,
 							550.0,
-							-2224.3999
+							-2224.4
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -1353,7 +1353,7 @@
 						"position": [
 							2700.0,
 							550.0,
-							-2772.7753
+							-2772.7754
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -1630,7 +1630,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							2614.2658,
+							2614.2659,
 							900.0,
 							900.0
 						],
@@ -2681,7 +2681,7 @@
 						"position": [
 							625.0,
 							1072.22,
-							-3067.4999
+							-3067.5
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -3441,9 +3441,9 @@
 							0.0
 						],
 						"scale": [
-							1.0,
-							1.0,
-							1.0
+							2.513,
+							2.513,
+							2.513
 						]
 					}
 				},
@@ -3522,73 +3522,6 @@
 		},
 		{
 			"id": "4547b9fa-8a68-46d7-8d1c-8b9885c6c275",
-			"name": "Hiding Table (Break) | Model",
-			"prefab": "Game/Content/BabyDoll/B1F/HidingTable/SM_B1F_HidingTable_Voronoi_Break.gltf",
-			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
-			}
-		},
-		{
-			"id": "02c852b2-a29f-447a-b796-eb96fe5f071d",
-			"name": "Hiding Table (Break)",
-			"folder": "Assets/ControlRoom",
-			"children": [
-				"8fce4b67-8dbe-48a4-94ef-1f5346325f88"
-			],
-			"components": [
-				{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [
-							2181.996,
-							0.0,
-							73.88734
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
-					}
-				},
-				{
-					"type": "PropAnimationComponent",
-					"fields": {
-						"clip": "",
-						"trigger": 1,
-						"condition": "",
-						"hiddenUntil": false,
-						"loop": false,
-						"replay": false,
-						"radiusCm": 250.0,
-						"verticalCm": 300.0
-					}
-				}
-			]
-		},
-		{
-			"id": "8fce4b67-8dbe-48a4-94ef-1f5346325f88",
 			"name": "Hiding Table (Break) | Model",
 			"prefab": "Game/Content/BabyDoll/B1F/HidingTable/SM_B1F_HidingTable_Voronoi_Break.gltf",
 			"transform": {
@@ -4482,7 +4415,7 @@
 						"position": [
 							636.2676,
 							550.0,
-							-3717.4999
+							-3717.5
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -4537,7 +4470,7 @@
 						"position": [
 							636.2676,
 							550.0,
-							-2983.2298
+							-2983.2297
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -4592,7 +4525,7 @@
 						"position": [
 							636.2676,
 							550.0,
-							-3249.7303
+							-3249.7302
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -5221,9 +5154,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							2830.15723,
+							2830.1572,
 							56.10078,
-							-3293.01025
+							-3293.0103
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -5243,6 +5176,8 @@
 					"fields": {
 						"clip": "Conveyor_Down",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 400.0,
@@ -5257,9 +5192,9 @@
 			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_Conveyor/B1F_Conveyor.gltf",
 			"transform": {
 				"position": [
-					-2830.15723,
+					-2830.1572,
 					-56.10078,
-					3293.01025
+					3293.0103
 				],
 				"rotation": [
 					0.0,
@@ -5288,7 +5223,7 @@
 						"position": [
 							2830.0,
 							3.37586,
-							-3824.31177
+							-3824.3118
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -5308,6 +5243,8 @@
 					"fields": {
 						"clip": "Animation",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 400.0,
@@ -5324,7 +5261,7 @@
 				"position": [
 					-2830.0,
 					-3.37586,
-					3824.31177
+					3824.3118
 				],
 				"rotation": [
 					0.0,
@@ -5353,7 +5290,7 @@
 						"position": [
 							2830.0,
 							3.37586,
-							-3824.31177
+							-3824.3118
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -5373,6 +5310,8 @@
 					"fields": {
 						"clip": "FogLoop",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 400.0,
@@ -5389,7 +5328,7 @@
 				"position": [
 					-2830.0,
 					-3.37586,
-					3824.31177
+					3824.3118
 				],
 				"rotation": [
 					0.0,
@@ -5438,6 +5377,8 @@
 					"fields": {
 						"clip": "B1F_Cargo_Doors_Open",
 						"trigger": 1,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": false,
 						"replay": false,
 						"radiusCm": 400.0,
@@ -5481,7 +5422,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							2591.83008,
+							2591.83,
 							-251.36507,
 							-2278.6416
 						],
@@ -5503,6 +5444,8 @@
 					"fields": {
 						"clip": "Door_Break",
 						"trigger": 1,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": false,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -5548,7 +5491,7 @@
 						"position": [
 							634.81085,
 							-251.36507,
-							-2383.72046
+							-2383.7205
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -5568,6 +5511,8 @@
 					"fields": {
 						"clip": "Door_Break",
 						"trigger": 1,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": false,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -5611,9 +5556,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							2037.91748,
+							2037.9175,
 							-251.36507,
-							-405.55231
+							-405.5523
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -5633,6 +5578,8 @@
 					"fields": {
 						"clip": "Door_Break",
 						"trigger": 1,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": false,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -5676,9 +5623,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							1141.27039,
+							1141.2704,
 							158.74998,
-							-419.56271
+							-419.5627
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -5698,6 +5645,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -5741,7 +5690,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							1191.20435,
+							1191.2043,
 							158.74998,
 							-456.78302
 						],
@@ -5763,6 +5712,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -5806,9 +5757,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							1800.02307,
+							1800.0231,
 							158.74998,
-							-3860.43555
+							-3860.4355
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -5828,6 +5779,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -5871,9 +5824,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							1767.30811,
+							1767.3081,
 							228.74998,
-							-1323.03003
+							-1323.03
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -5893,6 +5846,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -5936,9 +5891,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							2615.30908,
+							2615.309,
 							127.74999,
-							-2600.50439
+							-2600.5044
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -5958,6 +5913,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -6001,9 +5958,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							2668.59912,
+							2668.599,
 							35.75,
-							-2560.10718
+							-2560.1072
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -6023,6 +5980,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -6066,9 +6025,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							1920.71973,
+							1920.7197,
 							127.75,
-							-3021.55884
+							-3021.5588
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -6088,6 +6047,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -6131,9 +6092,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							1920.71973,
+							1920.7197,
 							228.74998,
-							-2935.49902
+							-2935.499
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -6153,6 +6114,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -6196,9 +6159,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							1920.71973,
+							1920.7197,
 							228.74998,
-							-3012.91699
+							-3012.917
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -6218,6 +6181,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -6261,9 +6226,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							2419.53516,
+							2419.5352,
 							0.1,
-							-3708.88477
+							-3708.8848
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -6283,6 +6248,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -6326,9 +6293,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							2541.69141,
+							2541.6914,
 							0.0,
-							-2969.81348
+							-2969.8135
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -6348,6 +6315,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -6391,7 +6360,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							2566.66089,
+							2566.661,
 							0.0,
 							-2996.0437
 						],
@@ -6413,6 +6382,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -6456,9 +6427,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							2297.70996,
+							2297.71,
 							0.0,
-							-3041.45776
+							-3041.4578
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -6478,6 +6449,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -6521,7 +6494,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							2285.82129,
+							2285.8213,
 							0.0,
 							-2961.7417
 						],
@@ -6543,6 +6516,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -6586,9 +6561,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							-268.07321,
+							-268.0732,
 							0.0,
-							-2211.17041
+							-2211.1704
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -6608,6 +6583,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -6651,7 +6628,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							-700.31927,
+							-700.3193,
 							0.1,
 							-217.16084
 						],
@@ -6673,6 +6650,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -6718,7 +6697,7 @@
 						"position": [
 							241.56158,
 							0.0,
-							-4088.48828
+							-4088.4883
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -6738,6 +6717,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -6783,7 +6764,7 @@
 						"position": [
 							-999.24927,
 							0.1,
-							-1564.58679
+							-1564.5868
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -6803,6 +6784,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -6848,7 +6831,7 @@
 						"position": [
 							-287.14514,
 							0.0,
-							-3508.53955
+							-3508.5396
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -6868,6 +6851,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -6911,9 +6896,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							-1091.22412,
+							-1091.2241,
 							0.1,
-							-2282.01782
+							-2282.0178
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -6933,6 +6918,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -6976,9 +6963,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							2247.50488,
+							2247.505,
 							0.0,
-							-1364.36133
+							-1364.3613
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -6998,6 +6985,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -7063,6 +7052,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -7128,6 +7119,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -7193,6 +7186,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -7258,6 +7253,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -7323,6 +7320,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -7388,6 +7387,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -7453,6 +7454,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -7518,6 +7521,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -7583,6 +7588,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -7648,6 +7655,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -7713,6 +7722,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -7778,6 +7789,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -7823,7 +7836,7 @@
 						"position": [
 							432.9935,
 							68.2,
-							-1777.24243
+							-1777.2424
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -7843,6 +7856,8 @@
 					"fields": {
 						"clip": "WindUp_KeySpin",
 						"trigger": 0,
+						"condition": "",
+						"hiddenUntil": false,
 						"loop": true,
 						"replay": false,
 						"radiusCm": 300.0,
@@ -7910,6 +7925,7 @@
 						],
 						"intensity": 1.0,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 975.5
 					}
 				}
@@ -7951,6 +7967,7 @@
 						],
 						"intensity": 1.0,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 865.5
 					}
 				}
@@ -7992,6 +8009,7 @@
 						],
 						"intensity": 1.0,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 945.5
 					}
 				}
@@ -8008,7 +8026,7 @@
 						"position": [
 							1700.0,
 							695.50006,
-							-3861.50024
+							-3861.5002
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -8033,6 +8051,7 @@
 						],
 						"intensity": 1.0,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 995.5
 					}
 				}
@@ -8049,7 +8068,7 @@
 						"position": [
 							-550.0,
 							660.5,
-							-3861.50024
+							-3861.5002
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -8074,6 +8093,7 @@
 						],
 						"intensity": 1.0,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 960.5
 					}
 				}
@@ -8115,6 +8135,7 @@
 						],
 						"intensity": 0.6,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 470.0,
 						"outerConeAngleDegrees": 41.5
 					}
@@ -8157,6 +8178,7 @@
 						],
 						"intensity": 0.52,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 552.7,
 						"outerConeAngleDegrees": 41.5
 					}
@@ -8199,6 +8221,7 @@
 						],
 						"intensity": 0.56,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 470.0,
 						"outerConeAngleDegrees": 41.5
 					}
@@ -8241,6 +8264,7 @@
 						],
 						"intensity": 0.6,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 490.0,
 						"outerConeAngleDegrees": 41.5
 					}
@@ -8283,6 +8307,7 @@
 						],
 						"intensity": 0.44,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 503.3,
 						"outerConeAngleDegrees": 41.5
 					}
@@ -8325,6 +8350,7 @@
 						],
 						"intensity": 0.44,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 504.6,
 						"outerConeAngleDegrees": 41.5
 					}
@@ -8367,6 +8393,7 @@
 						],
 						"intensity": 0.6,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 545.0,
 						"outerConeAngleDegrees": 41.5
 					}
@@ -8384,7 +8411,7 @@
 						"position": [
 							2830.0,
 							330.00003,
-							-3790.00024
+							-3790.0002
 						],
 						"rotationQuaternion": [
 							0.70711,
@@ -8409,6 +8436,7 @@
 						],
 						"intensity": 0.4,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 450.0,
 						"outerConeAngleDegrees": 41.5
 					}
@@ -8451,6 +8479,7 @@
 						],
 						"intensity": 0.2,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 520.0,
 						"outerConeAngleDegrees": 41.5
 					}
@@ -8493,6 +8522,7 @@
 						],
 						"intensity": 0.2,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 520.0,
 						"outerConeAngleDegrees": 41.5
 					}
@@ -8535,6 +8565,7 @@
 						],
 						"intensity": 0.2,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 520.0,
 						"outerConeAngleDegrees": 41.5
 					}
@@ -8577,6 +8608,7 @@
 						],
 						"intensity": 0.2,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 520.0,
 						"outerConeAngleDegrees": 41.5
 					}
@@ -8619,6 +8651,7 @@
 						],
 						"intensity": 0.2,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 540.0,
 						"outerConeAngleDegrees": 41.5
 					}
@@ -8661,6 +8694,7 @@
 						],
 						"intensity": 0.2,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 540.0,
 						"outerConeAngleDegrees": 41.5
 					}
@@ -8703,6 +8737,7 @@
 						],
 						"intensity": 0.2,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 540.0,
 						"outerConeAngleDegrees": 41.5
 					}
@@ -8745,6 +8780,7 @@
 						],
 						"intensity": 0.2,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 540.0,
 						"outerConeAngleDegrees": 41.5
 					}
@@ -8787,6 +8823,7 @@
 						],
 						"intensity": 0.2,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 420.0,
 						"outerConeAngleDegrees": 41.5
 					}
@@ -8829,6 +8866,7 @@
 						],
 						"intensity": 0.2,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 420.0,
 						"outerConeAngleDegrees": 41.5
 					}
@@ -8871,6 +8909,7 @@
 						],
 						"intensity": 0.2,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 340.0,
 						"outerConeAngleDegrees": 41.5
 					}
@@ -8913,6 +8952,7 @@
 						],
 						"intensity": 0.2,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 150.0,
 						"outerConeAngleDegrees": 41.5
 					}
@@ -8930,7 +8970,7 @@
 						"position": [
 							-1295.8905,
 							918.81085,
-							533.27112
+							533.2711
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -8955,6 +8995,7 @@
 						],
 						"intensity": 0.4,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 200.0
 					}
 				}
@@ -8969,7 +9010,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							673.16107,
+							673.1611,
 							218.80888,
 							118.76694
 						],
@@ -8996,6 +9037,7 @@
 						],
 						"intensity": 0.4,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 200.0
 					}
 				}
@@ -9010,9 +9052,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							1441.89478,
+							1441.8948,
 							225.74425,
-							-3842.51562
+							-3842.5156
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -9037,6 +9079,7 @@
 						],
 						"intensity": 0.4,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 200.0
 					}
 				}
@@ -9051,9 +9094,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							1403.90381,
+							1403.9038,
 							225.74425,
-							-3842.51562
+							-3842.5156
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -9078,6 +9121,7 @@
 						],
 						"intensity": 0.4,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 200.0
 					}
 				}
@@ -9092,9 +9136,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							1480.05383,
+							1480.0538,
 							225.74425,
-							-3842.51562
+							-3842.5156
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -9119,6 +9163,7 @@
 						],
 						"intensity": 0.4,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 200.0
 					}
 				}
@@ -9135,7 +9180,7 @@
 						"position": [
 							2830.0,
 							35.0,
-							-3790.00024
+							-3790.0002
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -9160,6 +9205,7 @@
 						],
 						"intensity": 0.63,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 245.0
 					}
 				}
@@ -9201,6 +9247,7 @@
 						],
 						"intensity": 0.45,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 300.0
 					}
 				}
@@ -9242,6 +9289,7 @@
 						],
 						"intensity": 0.45,
 						"enabled": true,
+						"castShadow": true,
 						"rangeCm": 300.0
 					}
 				}
