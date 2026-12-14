@@ -92,7 +92,7 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 1323,
+      "count": 2914,
       "max": [
         1.5017303228378296,
         0.5229797959327698,
@@ -108,45 +108,45 @@
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 1323,
+      "count": 2914,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 1323,
+      "count": 2914,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 2886,
+      "count": 5772,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 15876,
+      "byteLength": 34968,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 15876,
-      "byteOffset": 15876,
+      "byteLength": 34968,
+      "byteOffset": 34968,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 10584,
-      "byteOffset": 31752,
+      "byteLength": 23312,
+      "byteOffset": 69936,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 5772,
-      "byteOffset": 42336,
+      "byteLength": 11544,
+      "byteOffset": 93248,
       "target": 34963
     }
   ],
@@ -158,7 +158,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 48108,
+      "byteLength": 104792,
       "uri": "B1F_MetalRocker.bin"
     }
   ]

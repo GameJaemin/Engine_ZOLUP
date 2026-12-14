@@ -29,10 +29,10 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_MetalRocker\\B1F_MetalRocker_Source.blend",
-      "sha256": "c44a41e7c1832829d182cfbce7e0d6985ab6661d468873af25d50eee0a777599"
+      "sha256": "b17860ae5773aeb03168ce5f54d76230dad763f800cccec303aaa4b4009fa6de"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_MetalRocker\\conversion-_ltsu084",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_MetalRocker\\conversion-9ez6aojn",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_MetalRocker",
   "warnings": [
     "c7f65326_7906_4d75_9f8a_9c8a6b439945.001: doubleSided is not represented by the engine material",
@@ -42,7 +42,7 @@
     {
       "name": "Metal_Rocker",
       "kind": "static",
-      "vertices": 613
+      "vertices": 1226
     }
   ],
   "validation": {
@@ -55,8 +55,8 @@
         "kind": "static"
       }
     ],
-    "vertices": 1323,
-    "triangles": 962,
+    "vertices": 2914,
+    "triangles": 1924,
     "skins": 0,
     "jointCounts": [],
     "animations": [],
@@ -67,8 +67,8 @@
   },
   "files": {
     "AssetDefinition.json": "6c2380a5b7d325d410efaf9daa6c7f811f4ac1d361f751443b1a2c23a3de2dba",
-    "B1F_MetalRocker.bin": "6614232421f982ba3464fb60451469dd09e031359e3f064c0edea496bbeb52f2",
-    "B1F_MetalRocker.gltf": "d937f15f8ba5b2c023c82a721743fa2e44530444f295d1e1fce51766b7d86440",
+    "B1F_MetalRocker.bin": "5112725615c8a7e25d3eb36b6e68e7a0d51eb31b87ea5b16a2dddf4eeea6acea",
+    "B1F_MetalRocker.gltf": "bc23ebee942b1827d339a2429bff342da28d66f38cf6b7a336f589dd1c6375a2",
     "Textures/Texture0.png": "a3cbde8c78caec5f454e8295ca463251afe790bf5a9b40842ee063fccec1d89a"
   }
 }
