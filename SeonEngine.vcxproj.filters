@@ -112,6 +112,18 @@
     <ClCompile Include="Editor\Source\WidgetPreviewViewport.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
+    <ClCompile Include="Editor\Source\AssetPreviewViewport.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Editor\Source\SubViewport.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Editor\Source\PreviewScene.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Editor\Source\SubViewportImage.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
     <ClCompile Include="Editor\Source\EditorUndoRedo.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
@@ -158,6 +170,9 @@
       <Filter>Editor\Source</Filter>
     </ClCompile>
     <ClCompile Include="Editor\Source\ReflectionCaptureVisualizer.cpp">
+      <Filter>Editor\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Editor\Source\SplineVisualizer.cpp">
       <Filter>Editor\Source</Filter>
     </ClCompile>
     <ClCompile Include="Editor\Source\EditorViewport.cpp">
@@ -367,6 +382,9 @@
     <ClCompile Include="Engine\Source\Renderer\TextureRenderTarget2D.cpp">
       <Filter>Engine\Source\Renderer</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Renderer\ToonShadeFields.cpp">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Renderer\WidgetRenderer.cpp">
       <Filter>Engine\Source\Renderer</Filter>
     </ClCompile>
@@ -449,6 +467,12 @@
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Component\SkyLightComponent.cpp">
+      <Filter>Engine\Source\Component</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Component\SplineAnimateComponent.cpp">
+      <Filter>Engine\Source\Component</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Component\SplineComponent.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Component\SpotLightComponent.cpp">
@@ -600,6 +624,18 @@
     <ClInclude Include="Editor\Source\WidgetPreviewViewport.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
+    <ClInclude Include="Editor\Source\AssetPreviewViewport.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\SubViewport.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\PreviewScene.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\SubViewportImage.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
     <ClInclude Include="Editor\Source\EditorUndoRedo.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
@@ -649,6 +685,9 @@
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\ReflectionCaptureVisualizer.h">
+      <Filter>Editor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\SplineVisualizer.h">
       <Filter>Editor\Source</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\EditorViewport.h">
@@ -837,6 +876,9 @@
     <ClInclude Include="Engine\Source\ImGuiSystem.h">
       <Filter>Engine\Source</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\WeakObjectPtr.h">
+      <Filter>Engine\Source</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\World.h">
       <Filter>Engine\Source</Filter>
     </ClInclude>
@@ -876,7 +918,13 @@
     <ClInclude Include="Engine\Source\Renderer\SceneRenderRequest.h">
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\Renderer\SceneShadowAtlases.h">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\TextureRenderTarget2D.h">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Renderer\ToonShadeFields.h">
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\ViewportRect.h">
@@ -979,6 +1027,12 @@
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Component\SkyLightComponent.h">
+      <Filter>Engine\Source\Component</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Component\SplineAnimateComponent.h">
+      <Filter>Engine\Source\Component</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Component\SplineComponent.h">
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Component\SpotLightComponent.h">

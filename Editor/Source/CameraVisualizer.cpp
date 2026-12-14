@@ -87,7 +87,7 @@ namespace
 
 bool RegisterCameraVisualizer(ComponentVisualizerRegistry& registry)
 {
-	ComponentVisualizer camera{ .showName = ShowName, .drawIcon = DrawCameraIcon };
+	ComponentVisualizer camera{ .showName = ShowName, .showCategory = "Components", .drawIcon = DrawCameraIcon };
 	camera.drawLines = [](const Component& component, GizmoView view, VisualizerSelection selection)
 	{
 		if (selection != VisualizerSelection::Selected) { return; }

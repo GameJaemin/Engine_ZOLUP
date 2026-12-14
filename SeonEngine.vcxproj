@@ -35,6 +35,10 @@
     <ClCompile Include="Editor\Source\FieldEditor.cpp" />
     <ClCompile Include="Editor\Source\UnsavedChangesDialog.cpp" />
     <ClCompile Include="Editor\Source\WidgetPreviewViewport.cpp" />
+    <ClCompile Include="Editor\Source\AssetPreviewViewport.cpp" />
+    <ClCompile Include="Editor\Source\SubViewport.cpp" />
+    <ClCompile Include="Editor\Source\PreviewScene.cpp" />
+    <ClCompile Include="Editor\Source\SubViewportImage.cpp" />
     <ClCompile Include="Editor\Source\EditorUndoRedo.cpp" />
     <ClCompile Include="Editor\Source\EditorCamera.cpp" />
     <ClCompile Include="Editor\Source\EditorCameraController.cpp" />
@@ -51,6 +55,7 @@
     <ClCompile Include="Editor\Source\ComponentVisualizer.cpp" />
     <ClCompile Include="Editor\Source\EditorComponentVisualizers.cpp" />
     <ClCompile Include="Editor\Source\ReflectionCaptureVisualizer.cpp" />
+    <ClCompile Include="Editor\Source\SplineVisualizer.cpp" />
     <ClCompile Include="Editor\Source\EditorViewport.cpp" />
     <ClCompile Include="Editor\Source\EditorWorldSession.cpp" />
     <ClCompile Include="Editor\Source\Panels\ContentBrowserPanel.cpp" />
@@ -146,6 +151,8 @@
     <ClCompile Include="Engine\Source\Component\SkyboxComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\ReflectionCaptureComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\SkyLightComponent.cpp" />
+    <ClCompile Include="Engine\Source\Component\SplineAnimateComponent.cpp" />
+    <ClCompile Include="Engine\Source\Component\SplineComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\SpotLightComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\StaticMeshComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\TransformComponent.cpp" />
@@ -179,6 +186,7 @@
     <ClCompile Include="Engine\Source\Renderer\PostProcessPasses.cpp" />
     <ClCompile Include="Engine\Source\Renderer\PreComputeSlotAllocator.cpp" />
     <ClCompile Include="Engine\Source\Renderer\TextureRenderTarget2D.cpp" />
+    <ClCompile Include="Engine\Source\Renderer\ToonShadeFields.cpp" />
     <ClCompile Include="Engine\Source\Renderer\WidgetRenderer.cpp" />
     <ClCompile Include="Engine\Source\Renderer\MaterialFile.cpp" />
     <ClCompile Include="Engine\Source\Renderer\ParticleEffect.cpp" />
@@ -260,6 +268,10 @@
     <ClInclude Include="Editor\Source\FieldEditor.h" />
     <ClInclude Include="Editor\Source\UnsavedChangesDialog.h" />
     <ClInclude Include="Editor\Source\WidgetPreviewViewport.h" />
+    <ClInclude Include="Editor\Source\AssetPreviewViewport.h" />
+    <ClInclude Include="Editor\Source\SubViewport.h" />
+    <ClInclude Include="Editor\Source\PreviewScene.h" />
+    <ClInclude Include="Editor\Source\SubViewportImage.h" />
     <ClInclude Include="Editor\Source\EditorUndoRedo.h" />
     <ClInclude Include="Editor\Source\EditorCamera.h" />
     <ClInclude Include="Editor\Source\EditorCameraController.h" />
@@ -277,6 +289,7 @@
     <ClInclude Include="Editor\Source\EditorExtensionRegistry.h" />
     <ClInclude Include="Editor\Source\EditorComponentVisualizers.h" />
     <ClInclude Include="Editor\Source\ReflectionCaptureVisualizer.h" />
+    <ClInclude Include="Editor\Source\SplineVisualizer.h" />
     <ClInclude Include="Editor\Source\EditorViewport.h" />
     <ClInclude Include="Editor\Source\EditorWorldSession.h" />
     <ClInclude Include="Editor\Source\Panels\ContentBrowserPanel.h" />
@@ -316,6 +329,8 @@
     <ClInclude Include="Engine\Source\Component\SkyboxComponent.h" />
     <ClInclude Include="Engine\Source\Component\ReflectionCaptureComponent.h" />
     <ClInclude Include="Engine\Source\Component\SkyLightComponent.h" />
+    <ClInclude Include="Engine\Source\Component\SplineAnimateComponent.h" />
+    <ClInclude Include="Engine\Source\Component\SplineComponent.h" />
     <ClInclude Include="Engine\Source\Component\SpotLightComponent.h" />
     <ClInclude Include="Engine\Source\Component\StaticMeshComponent.h" />
     <ClInclude Include="Engine\Source\Component\TransformComponent.h" />
@@ -349,6 +364,7 @@
     <ClInclude Include="Engine\Source\WindowMode.h" />
     <ClInclude Include="Engine\Source\WindowsApplication.h" />
     <ClInclude Include="Engine\Source\WindowsFileDropTarget.h" />
+    <ClInclude Include="Engine\Source\WeakObjectPtr.h" />
     <ClInclude Include="Engine\Source\World.h" />
     <ClInclude Include="Engine\Source\WorldContext.h" />
     <ClInclude Include="Engine\Source\Viewport.h" />
@@ -362,7 +378,9 @@
     <ClInclude Include="Engine\Source\Renderer\ParticleSettingsFields.h" />
     <ClInclude Include="Engine\Source\Renderer\RenderScene.h" />
     <ClInclude Include="Engine\Source\Renderer\SceneRenderRequest.h" />
+    <ClInclude Include="Engine\Source\Renderer\SceneShadowAtlases.h" />
     <ClInclude Include="Engine\Source\Renderer\TextureRenderTarget2D.h" />
+    <ClInclude Include="Engine\Source\Renderer\ToonShadeFields.h" />
     <ClInclude Include="Engine\Source\Renderer\ViewportRect.h" />
     <ClInclude Include="Engine\Source\Renderer\FurMaterialFields.h" />
     <ClInclude Include="Engine\Source\Renderer\FurRendering.h" />

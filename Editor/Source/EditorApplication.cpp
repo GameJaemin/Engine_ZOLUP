@@ -18,7 +18,6 @@
 #include "Renderer/RenderScene.h"
 #include "SelectionBounds.h"
 #include "SelectionHighlight.h"
-#include "WidgetPreviewViewport.h"
 #include "World.h"
 #include "WorldContext.h"
 
@@ -363,14 +362,9 @@ bool EditorApplication::OnInitialize(Engine& inEngine)
 		slot.isOpen = i == 0;
 	}
 
-	// 위젯 디자이너 미리보기용 칸이다. 위젯 층만 쓰므로 갱신하지 않고 BeginPlay도 부르지 않는다.
-	WorldContext& widgetPreviewContext = engine->CreateWorldContext();
-	widgetPreviewContext.SetRunning(false);
-	widgetPreviewContext.SetWorld(std::make_unique<World>(WorldType::Inactive));
-	std::unique_ptr<WidgetPreviewViewport> widgetPreviewViewport = std::make_unique<WidgetPreviewViewport>();
-	widgetPreviewViewport->SetWorldContext(&widgetPreviewContext);
-	widgetDesignerPanel.Initialize(widgetPreviewContext, *widgetPreviewViewport, undoRedo);
-	engine->AddViewport(std::move(widgetPreviewViewport));
+	widgetDesignerPanel.Initialize(*engine, undoRedo);
+	materialEditorPanel.Initialize(*engine);
+	particleEditorPanel.Initialize(*engine);
 
 	// 실패해도 드롭만 못 쓸 뿐이므로 계속한다. 실패 이유는 창이 로그로 남긴다.
 	if (!inEngine.SetFileDropEnabled(true))
@@ -425,6 +419,8 @@ void EditorApplication::OnUpdate(const InputState& input, float deltaTime)
 	const bool isPlaying = worldSession->GetPlayState() != EditorPlayState::Editing;
 	// 편집 World는 엔진이 갱신하지 않으므로 파티클 미리보기 시간만 에디터가 흘린다. 일시정지한 Play World는 흘리지 않는다.
 	if (!isPlaying) { worldSession->GetEditWorld()->GetRenderScene().AdvanceParticleTime(deltaTime); }
+	// 파티클 창 미리보기는 Play와 상관없는 별도 장면이라 Play 중에도 흘린다.
+	particleEditorPanel.Update(deltaTime);
 	for (int i = 0; i < MaxViewportCount; ++i)
 	{
 		ViewportSlot& slot = viewportSlots[i];
@@ -445,6 +441,14 @@ void EditorApplication::OnGui()
 	{
 		const bool windowed = engine->GetWindowMode() == WindowMode::Windowed;
 		engine->SetWindowMode(windowed ? WindowMode::WindowedFullscreen : WindowMode::Windowed);
+	}
+
+	// Play 중 게임이 잡은 마우스를 에디터로 되찾는다. 게임 창 포커스를 빼면 프레임 끝에 커서가 풀리고 게임 입력도 끊긴다.
+	// 게임 창을 다시 클릭하면 게임이 다시 잡는다.
+	if (worldSession->GetPlayState() != EditorPlayState::Editing
+		&& ImGui::Shortcut(ImGuiMod_Shift | ImGuiKey_F1, ImGuiInputFlags_RouteGlobal))
+	{
+		ImGui::SetWindowFocus(nullptr);
 	}
 
 	ImGuizmo::BeginFrame();
@@ -656,6 +660,8 @@ void EditorApplication::OnShutdown() noexcept
 
 	contentBrowserPanel.ShutdownThumbnails();
 	widgetDesignerPanel.Shutdown();
+	materialEditorPanel.Shutdown();
+	particleEditorPanel.Shutdown();
 
 	selection.SetWorld(nullptr);
 	worldSession.reset();

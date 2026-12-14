@@ -1,0 +1,458 @@
+{
+  "root": {
+    "type": "CanvasPanel",
+    "name": "ReaderHold",
+    "fields": {},
+    "children": [
+      {
+        "type": "CanvasPanel",
+        "name": "ReaderHint",
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [
+              0.72,
+              0.57
+            ],
+            "anchorMaximum": [
+              0.72,
+              0.57
+            ],
+            "alignment": [
+              0,
+              0
+            ],
+            "offsets": [
+              -55,
+              -42,
+              348,
+              84
+            ],
+            "sizeToContent": false
+          }
+        },
+        "fields": {},
+        "children": [
+          {
+            "type": "ImageWidget",
+            "name": "FocusMarker",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  0,
+                  24,
+                  36,
+                  36
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Focus_Marker_36x36.png",
+                "format": "RGBA8SRGB"
+              },
+              "imageSize": [
+                36,
+                36
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "HintPlate",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  36,
+                  0,
+                  312,
+                  84
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Interaction_Plate_312x84.png",
+                "format": "RGBA8SRGB"
+              },
+              "imageSize": [
+                312,
+                84
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "KeyBacking",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  47,
+                  14,
+                  56,
+                  56
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Hold_Base_56x56.png",
+                "format": "RGBA8SRGB"
+              },
+              "imageSize": [
+                56,
+                56
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "HoldProgress",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  47,
+                  14,
+                  56,
+                  56
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Hold_Progress_62pct_56x56.png",
+                "format": "RGBA8SRGB"
+              },
+              "imageSize": [
+                56,
+                56
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "KeyLetter",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  68,
+                  20,
+                  20,
+                  42
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "T",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Fonts/BarlowCondensed-SemiBold.ttf"
+              },
+              "fontSize": 31,
+              "color": [
+                0.814847,
+                0.775822,
+                0.679542
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "ActionLabel",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  118,
+                  11,
+                  218,
+                  34
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "카드키 사용",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 25,
+              "color": [
+                0.814847,
+                0.775822,
+                0.679542
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "HoldLabel",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  118,
+                  50,
+                  208,
+                  28
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "누르고 있기",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 20,
+              "color": [
+                0.473531,
+                0.48515,
+                0.417885
+              ],
+              "alpha": 1
+            }
+          }
+        ]
+      },
+      {
+        "type": "CanvasPanel",
+        "name": "InventorySlot",
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [
+              0,
+              1
+            ],
+            "anchorMaximum": [
+              0,
+              1
+            ],
+            "alignment": [
+              0,
+              0
+            ],
+            "offsets": [
+              64,
+              -168,
+              124,
+              104
+            ],
+            "sizeToContent": false
+          }
+        },
+        "fields": {},
+        "children": [
+          {
+            "type": "ImageWidget",
+            "name": "InventoryPlate",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  0,
+                  0,
+                  124,
+                  104
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Inventory_Slot_124x104.png",
+                "format": "RGBA8SRGB"
+              },
+              "imageSize": [
+                124,
+                104
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "CardArt",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  16,
+                  14,
+                  92,
+                  76
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/CardKey_LV01.png",
+                "format": "RGBA8SRGB"
+              },
+              "imageSize": [
+                92,
+                76
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

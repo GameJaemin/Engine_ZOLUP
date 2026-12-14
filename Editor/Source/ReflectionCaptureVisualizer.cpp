@@ -39,6 +39,7 @@ bool RegisterReflectionCaptureVisualizer(ComponentVisualizerRegistry& registry)
 {
 	return registry.Register<ReflectionCaptureComponent>({
 		.showName = "Reflection Capture",
+		.showCategory = "Components",
 		.drawIcon = DrawReflectionCaptureIcon,
 		.drawLines = DrawReflectionCaptureLines,
 	});

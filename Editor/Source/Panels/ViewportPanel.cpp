@@ -679,20 +679,28 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, Viewpor
 	{
 		// Checkbox는 눌러도 팝업을 닫지 않아 여러 항목을 한 번에 바꿀 수 있다.
 		EditorShowFlags& showFlags = viewport.GetShowFlags();
-		ImGui::Checkbox("Icons", &showFlags.icons);
-		for (const std::string& name : ComponentVisualizerRegistry::Get().GetShowNames())
-		{
-			// 체크박스는 bool이 필요해서, 집합에 없으면 켜진 것으로 바꿔 넘긴 뒤 바뀐 값을 집합에 되돌린다.
-			bool isShown = !showFlags.hiddenVisualizers.contains(name);
-			if (ImGui::Checkbox(name.c_str(), &isShown))
-			{
-				if (isShown) { showFlags.hiddenVisualizers.erase(name); }
-				else { showFlags.hiddenVisualizers.insert(name); }
-			}
-		}
+		// Editor와 Debug View는 뷰포트가 가진 칸이고, 그 사이 묶음은 선 표시 등록부가 정한다.
+		ImGui::SeparatorText("Editor");
 		ImGui::Checkbox("Transform", &showFlags.transformGizmo);
 		ImGui::Checkbox("Selection Outline", &showFlags.selectionOutline);
 		ImGui::Checkbox("Grid", &showFlags.grid);
+		ImGui::Checkbox("Icons", &showFlags.icons);
+		for (const VisualizerShowGroup& group : ComponentVisualizerRegistry::Get().GetShowGroups())
+		{
+			ImGui::SeparatorText(group.category.c_str());
+			for (const std::string& name : group.showNames)
+			{
+				// 체크박스는 bool이 필요해서, 집합에 없으면 켜진 것으로 바꿔 넘긴 뒤 바뀐 값을 집합에 되돌린다.
+				bool isShown = !showFlags.hiddenVisualizers.contains(name);
+				if (ImGui::Checkbox(name.c_str(), &isShown))
+				{
+					if (isShown) { showFlags.hiddenVisualizers.erase(name); }
+					else { showFlags.hiddenVisualizers.insert(name); }
+				}
+			}
+		}
+		ImGui::SeparatorText("Debug View");
+		ImGui::Checkbox("Fur Mask", &showFlags.furMask);
 		ImGui::EndPopup();
 	}
 

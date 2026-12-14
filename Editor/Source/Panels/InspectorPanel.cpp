@@ -1,5 +1,6 @@
 #include "InspectorPanel.h"
 
+#include "Component/BoxColliderComponent.h"
 #include "Component/ColliderComponent.h"
 #include "Component/Component.h"
 #include "Reflection/TypeRegistry.h"
@@ -141,7 +142,8 @@ namespace
 
 	/**
 	 * component가 ColliderComponent면 프리셋, 채널, 채널별 응답을 드롭다운으로 그리고 편집을 적용한다.
-	 * 프리셋을 쓰는 동안 채널과 응답은 잠긴다. 값을 하나라도 바꿨으면 true를 반환한다.
+	 * 프리셋을 쓰는 동안 채널과 응답은 잠긴다. BoxColliderComponent면 메시 크기에 맞추는 버튼도 그린다.
+	 * 값을 하나라도 바꿨으면 true를 반환한다.
 	 */
 	bool EditCollisionSettings(Component& component)
 	{
@@ -241,6 +243,16 @@ namespace
 
 		if (locked) { ImGui::EndDisabled(); }
 		ImGui::EndTable();
+
+		if (auto* box = dynamic_cast<BoxColliderComponent*>(collider))
+		{
+			// 같은 객체에 메시가 없으면 맞출 대상이 없으므로 버튼을 잠근다.
+			const GameObject* object = box->GetGameObject();
+			const StaticMeshComponent* meshComponent = object != nullptr ? object->GetComponent<StaticMeshComponent>() : nullptr;
+			ImGui::BeginDisabled(meshComponent == nullptr || meshComponent->GetStaticMesh() == nullptr);
+			if (ImGui::Button("Fit to Mesh")) { modified |= box->FitToStaticMesh(); }
+			ImGui::EndDisabled();
+		}
 		return modified;
 	}
 
@@ -420,6 +432,8 @@ bool InspectorPanel::ApplyPendingComponentChange(World& world)
 		}
 		// 참조는 대상 World에서 객체를 찾으므로 붙인 뒤에 쓴다.
 		if (change->values.has_value()) { PasteComponentFields(*change->type, *change->values, *added, PasteFields::ReferenceOnly); }
+		// 새로 붙인 박스는 메시 크기에 맞춰 시작한다. 붙여넣은 값은 덮어쓰지 않고, 메시가 없으면 기본 크기로 둔다.
+		else if (auto* box = dynamic_cast<BoxColliderComponent*>(added)) { box->FitToStaticMesh(); }
 		return true;
 	}
 

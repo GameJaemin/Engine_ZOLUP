@@ -1,0 +1,254 @@
+{
+  "root": {
+    "type": "CanvasPanel",
+    "name": "ReaderLocked",
+    "fields": {},
+    "children": [
+      {
+        "type": "CanvasPanel",
+        "name": "ReaderHint",
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [
+              0.72,
+              0.57
+            ],
+            "anchorMaximum": [
+              0.72,
+              0.57
+            ],
+            "alignment": [
+              0,
+              0
+            ],
+            "offsets": [
+              -55,
+              -42,
+              348,
+              84
+            ],
+            "sizeToContent": false
+          }
+        },
+        "fields": {},
+        "children": [
+          {
+            "type": "ImageWidget",
+            "name": "FocusMarker",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  0,
+                  24,
+                  36,
+                  36
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Focus_Marker_36x36.png",
+                "format": "RGBA8SRGB"
+              },
+              "imageSize": [
+                36,
+                36
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "HintPlate",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  36,
+                  0,
+                  312,
+                  84
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Interaction_Plate_312x84.png",
+                "format": "RGBA8SRGB"
+              },
+              "imageSize": [
+                312,
+                84
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "LockIcon",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  62,
+                  30,
+                  24,
+                  24
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Lock_Icon_24x24.png",
+                "format": "RGBA8SRGB"
+              },
+              "imageSize": [
+                24,
+                24
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "ActionState",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  109,
+                  11,
+                  220,
+                  34
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "잠김",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 27,
+              "color": [
+                0.814847,
+                0.775822,
+                0.679542
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "LockReason",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  109,
+                  50,
+                  210,
+                  28
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "카드키 필요",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 20,
+              "color": [
+                0.473531,
+                0.48515,
+                0.417885
+              ],
+              "alpha": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

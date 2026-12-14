@@ -3,6 +3,7 @@
 #include "Core/Math/Margin.h"
 #include "Core/Math/Vector2.h"
 #include "EditorUndoRedo.h"
+#include "PreviewScene.h"
 #include "UI/WidgetTree.h"
 
 #include <cstddef>
@@ -12,9 +13,9 @@
 #include <string_view>
 #include <vector>
 
+class Engine;
 class Widget;
 class WidgetPreviewViewport;
-class WorldContext;
 
 /**
  * UI 파일(.widget.json) 하나를 열어 위젯 트리와 미리보기를 보여 주는 창이다. 한 번에 파일 하나만 연다.
@@ -25,11 +26,8 @@ class WorldContext;
 class WidgetDesignerPanel : public EditorUndoTarget
 {
 public:
-	/**
-	 * 미리보기 칸, 뷰포트, 편집 이력을 받는다. 칸과 뷰포트는 엔진이 소유하며, 셋 모두 Shutdown까지 살아 있어야 한다.
-	 * 칸에는 World가 있어야 한다.
-	 */
-	void Initialize(WorldContext& newPreviewContext, WidgetPreviewViewport& newPreviewViewport, EditorUndoRedo& newUndoRedo);
+	/** 미리보기 칸과 뷰포트를 엔진에 만들고 편집 이력을 받는다. 편집 이력은 Shutdown까지 살아 있어야 한다. OnInitialize에서 한 번 부른다. */
+	void Initialize(Engine& engine, EditorUndoRedo& newUndoRedo);
 
 	/** 저장소 기준 UTF-8 상대 경로의 UI 파일을 디스크에서 읽어 연다. 실패하면 로그를 남기고 열려 있던 파일을 그대로 둔다. */
 	bool Open(const std::string& newRelativePath);
@@ -111,10 +109,10 @@ private:
 	void ClearPreview();
 
 private:
-	// 모두 비소유다.
-	WorldContext* previewContext = nullptr;
+	PreviewScene previewScene;
+	// previewScene이 엔진에 넘긴 뷰포트다. Engine이 소유한다.
 	WidgetPreviewViewport* previewViewport = nullptr;
-	// 편집 번호, 저장 시점, Undo 기록을 맡는다. 파일을 연 동안만 이 패널이 등록되어 있다.
+	// 비소유다. 편집 번호, 저장 시점, Undo 기록을 맡는다. 파일을 연 동안만 이 패널이 등록되어 있다.
 	EditorUndoRedo* undoRedo = nullptr;
 
 	// 열린 파일의 저장소 기준 경로다. 비어 있으면 열린 파일이 없다.

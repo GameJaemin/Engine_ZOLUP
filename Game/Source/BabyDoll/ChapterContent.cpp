@@ -17,24 +17,6 @@
 #include "Core/Log.h"
 #include <algorithm>
 
-void BabyDollApplication::TeleportForTest(const Vector3& position)
-{
-	audio.Reset();
-	traversal->Reset(config.hangDuration); player->Reset(position); previousPlayerPosition=position; previousPlayerYaw=0.0f;
-	if (doll) { doll->Reset(position); }
-	playerActionRemaining = 0; doorCooldownRemaining = 0; doorCooldownIndex = -1;
-	orbit->Reset(position+Vector3{0.0f,config.cameraAimHeight,0.0f},0.0f,config);
-	inspect=paused=false; SetCaptured(true);
-	// Interaction reach is engine triggers switched on near the player; their
-	// overlap events arrive with physics steps, as after any teleport in play.
-	for (int step = 0; step < 2 && interactionOverlaps; ++step)
-	{
-		if (scenarioOverlaps) { scenarioOverlaps->MovePlayer(position); }
-		interactionOverlaps->Synchronize(position);
-		(void)world->GetPhysicsScene().Update(1.0f / 60.0f);
-	}
-}
-
 BabyDollApplication::InteractionTarget BabyDollApplication::SelectInteractionPreview() const
 {
 	if (!levelScenario) { return {}; }

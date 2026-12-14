@@ -665,7 +665,8 @@ void HierarchyPanel::Draw(World& world, EditorSelection& selection, EditorVisibi
 			// 시작 줄이 검색 결과에 남으면 같은 시작 줄을 쓰도록 Search ID 밖에서 연다.
 			const int selectionSize = static_cast<int>(selection.GetSelectedGameObjects().size() + selection.GetSelectedFolderPaths().size());
 			// 빈 곳 클릭(보조 키 없이)은 모두 해제를, 목록 포커스 중 Ctrl+A는 모두 선택을 요청한다.
-			const ImGuiMultiSelectIO* beginIO = ImGui::BeginMultiSelect(ImGuiMultiSelectFlags_ClearOnClickVoid, selectionSize);
+			// 선택되지 않은 줄은 마우스를 뗄 때 선택해, 그 줄을 끄는 동안(Inspector 참조 칸에 놓기 등) 선택과 Inspector가 바뀌지 않게 한다.
+			const ImGuiMultiSelectIO* beginIO = ImGui::BeginMultiSelect(ImGuiMultiSelectFlags_ClearOnClickVoid | ImGuiMultiSelectFlags_SelectOnClickRelease, selectionSize);
 			// Begin의 요청은 첫 줄이 같은 IO를 비우기 전에 복사하고, 순회 뒤 End의 요청보다 먼저 반영한다.
 			// Begin의 "모두 해제"는 화살표 이동(옮긴 줄 선택이 End 요청으로 뒤따른다)과 F2 입력 칸으로 포커스가 옮겨 갈 때 온다.
 			// 이름을 고치는 중에는 뒤의 경우이므로 해제를 버려 선택과 입력 칸을 지킨다.

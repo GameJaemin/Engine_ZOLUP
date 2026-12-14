@@ -4,8 +4,6 @@
 #include "AssetManager.h"
 #include "Component/TransformComponent.h"
 #include "GLTF/GLTFSceneNode.h"
-#include "GameObject.h"
-#include "World.h"
 
 #include <algorithm>
 #include <cmath>
@@ -17,31 +15,6 @@ AnimationComponent::AnimationComponent()
 	// 이동과 물리가 끝난 뒤의 값으로 포즈를 진행한다.
 	primaryTick.canEverTick = true;
 	primaryTick.tickGroup = TickGroup::PostPhysics;
-}
-
-AnimationComponent::~AnimationComponent()
-{
-	if (destroyingWorld != nullptr)
-	{
-		destroyingWorld->UnsubscribeGameObjectDestroying(destroyingSubscriptionId);
-	}
-}
-
-void AnimationComponent::OnRegister()
-{
-	GameObject* owner = GetGameObject();
-	if (owner == nullptr) { return; }
-
-	World& world = owner->GetWorld();
-	// 알림은 실제 파괴 전에 오므로 노드가 살아 있을 때 비교하고 지운다.
-	destroyingSubscriptionId = world.SubscribeGameObjectDestroying([this](const GameObject& destroyed) noexcept
-	{
-		for (TransformComponent*& node : nodeTransforms)
-		{
-			if (node != nullptr && node->GetGameObject() == &destroyed) { node = nullptr; }
-		}
-	});
-	destroyingWorld = &world;
 }
 
 void AnimationComponent::SetModel(std::shared_ptr<const Model> newModel)
@@ -70,8 +43,16 @@ bool AnimationComponent::SetNodeTransforms(std::vector<TransformComponent*> newN
 	// 모델이 Missing이면 노드 수를 알 수 없다. 저장할 때 연결을 잃지 않도록 길이를 검사하지 않고 그대로 보관한다.
 	const bool isModelMissing = model != nullptr && model->IsMissing();
 	if (!isModelMissing && newNodeTransforms.size() != restPose.size()) { return false; }
-	nodeTransforms = std::move(newNodeTransforms);
+	nodeTransforms.assign(newNodeTransforms.begin(), newNodeTransforms.end());
 	return true;
+}
+
+std::vector<TransformComponent*> AnimationComponent::GetNodeTransforms() const
+{
+	std::vector<TransformComponent*> result;
+	result.reserve(nodeTransforms.size());
+	for (const WeakObjectPtr<TransformComponent>& node : nodeTransforms) { result.push_back(node.Get()); }
+	return result;
 }
 
 void AnimationComponent::SetPose(std::vector<Transform> newPose)
@@ -85,8 +66,7 @@ void AnimationComponent::ApplyPoseToNodes()
 	// 객체로 만든 노드에만 쓴다. 두 목록 중 짧은 쪽까지만 쓰며, 뼈 노드(nullptr)는 포즈에만 남는다.
 	for (std::size_t node = 0; node < pose.size() && node < nodeTransforms.size(); ++node)
 	{
-		if (nodeTransforms[node] == nullptr) { continue; }
-		nodeTransforms[node]->SetTransform(pose[node]);
+		if (TransformComponent* nodeTransform = nodeTransforms[node].Get()) { nodeTransform->SetTransform(pose[node]); }
 	}
 }
 
@@ -144,10 +124,10 @@ void AnimationComponent::Tick(float deltaTime)
 	// 2) 트랙이 있는 노드만 노드 객체에 반영한다. 게임 코드가 다른 노드에 넣은 값은 덮어쓰지 않는다.
 	for (const AnimationNodeTrack& track : clip->tracks)
 	{
-		if (track.node >= pose.size() || track.node >= nodeTransforms.size() || nodeTransforms[track.node] == nullptr)
+		if (track.node >= pose.size() || track.node >= nodeTransforms.size())
 		{
 			continue;
 		}
-		nodeTransforms[track.node]->SetTransform(pose[track.node]);
+		if (TransformComponent* nodeTransform = nodeTransforms[track.node].Get()) { nodeTransform->SetTransform(pose[track.node]); }
 	}
 }

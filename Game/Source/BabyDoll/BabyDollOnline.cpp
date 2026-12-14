@@ -223,7 +223,6 @@ void BabyDollApplication::StartOnlineRun()
 {
 	BabyDollOnline& o = *online;
 	ResetRun(false);
-	grayboxReview = false;
 	inspect = false;
 	paused = false;
 	o.started = true;

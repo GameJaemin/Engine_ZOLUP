@@ -30,7 +30,7 @@ public:
 	void SetEmitting(bool emitting);
 	bool IsEmitting() const { return isEmitting; }
 
-	/** 재생할 파티클 에셋이다. 비어 있으면 아무것도 뿜지 않는다. */
+	/** 재생할 파티클 에셋이다. 비어 있으면 아무것도 뿜지 않는다. 다른 효과로 바꾸면 처음부터 다시 시작하고, 같은 효과면 아무것도 하지 않는다. */
 	void SetEffect(std::shared_ptr<const ParticleEffect> newEffect);
 	const std::shared_ptr<const ParticleEffect>& GetEffect() const noexcept { return effect; }
 
