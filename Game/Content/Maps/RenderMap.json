@@ -61,26 +61,6 @@
 					}
 				}]
 		}, {
-			"id": "d9f4176e-6993-54e5-9ea4-643ffcb5d312",
-			"name": "Lighting | cabinet side key",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [142.0, 163.0, 530.0],
-						"rotationQuaternion": [0.34770137, 0.44262108, -0.19139692, 0.80408806],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [0.88, 0.66, 0.45],
-						"intensity": 4.37,
-						"enabled": false,
-						"rangeCm": 245.0,
-						"outerConeAngleDegrees": 30.0
-					}
-				}]
-		}, {
 			"id": "f3fe70a3-04e3-505b-8274-0a6a073355f1",
 			"name": "Camera | Storage player eye",
 			"components": [{
@@ -2947,7 +2927,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Narrow"
 						},
-						"materials": [null, null, null, {"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"}]
+						"materials": [null, null, null, {
+								"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"
+							}]
 					}
 				}, {
 					"target": "c53fa01d-dc5f-4234-fc59-6fa24cea72cd",
@@ -2957,7 +2939,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Wide"
 						},
-						"materials": [null, null, null, {"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"}]
+						"materials": [null, null, null, {
+								"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"
+							}]
 					}
 				}, {
 					"target": "a122fa6d-dc86-daf8-08b7-c40160e11ed3",
@@ -2977,7 +2961,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Narrow"
 						},
-						"materials": [null, null, null, {"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"}]
+						"materials": [null, null, null, {
+								"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"
+							}]
 					}
 				}, {
 					"target": "6fa40116-d1dc-053c-485c-c059159cb803",
@@ -2987,7 +2973,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Wide"
 						},
-						"materials": [null, null, null, {"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"}]
+						"materials": [null, null, null, {
+								"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"
+							}]
 					}
 				}, {
 					"target": "b682d5b3-a950-4ed8-bb16-93d3f388d487",
@@ -2997,7 +2985,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Wide"
 						},
-						"materials": [null, null, null, {"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"}]
+						"materials": [null, null, null, {
+								"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"
+							}]
 					}
 				}, {
 					"target": "82676195-c209-ec92-88a8-c10bb5f45041",
@@ -3007,7 +2997,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Wide"
 						},
-						"materials": [null, null, null, {"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"}]
+						"materials": [null, null, null, {
+								"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"
+							}]
 					}
 				}, {
 					"target": "4937730e-d133-7192-9b16-6a42d383c912",
@@ -3017,7 +3009,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Wide"
 						},
-						"materials": [null, null, null, {"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"}]
+						"materials": [null, null, null, {
+								"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"
+							}]
 					}
 				}, {
 					"target": "f0563536-8294-b169-aa73-1172f080e97d",
@@ -3027,7 +3021,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Wide"
 						},
-						"materials": [null, null, null, {"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"}]
+						"materials": [null, null, null, {
+								"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"
+							}]
 					}
 				}, {
 					"target": "ae8da663-bbd7-6d7f-ffc8-547ffb0bde94",
@@ -3274,37 +3270,17 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [27.6775, 201.0, 1909.0],
-						"rotationQuaternion": [0.15119974, -0.76520044, 0.19452107, 0.5947844],
+						"rotationQuaternion": [0.07322799, -0.9201548, 0.20842923, 0.32328013],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
 						"color": [1.0, 0.69, 0.42],
-						"intensity": 0.823,
+						"intensity": 0.58,
 						"enabled": true,
-						"rangeCm": 365.0,
-						"outerConeAngleDegrees": 83.0
-					}
-				}]
-		}, {
-			"id": "a964ef9d-e0e1-574d-a889-217ebcad2a29",
-			"name": "LV01 Final | Booth | silk edge",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-65.3225, 222.0, 1642.0001],
-						"rotationQuaternion": [0.19448511, -0.41142914, 0.090327024, 0.88585705],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [0.76, 0.48, 0.39],
-						"intensity": 0.447,
-						"enabled": true,
-						"rangeCm": 365.0,
-						"outerConeAngleDegrees": 83.0
+						"rangeCm": 345.0,
+						"outerConeAngleDegrees": 90.0
 					}
 				}]
 		}, {
@@ -3753,18 +3729,18 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-572.3226, 397.0, 2898.0002],
-						"rotationQuaternion": [0.70710677, 0.0, 0.0, 0.70710677],
+						"position": [-478.0, 401.0, 2636.0],
+						"rotationQuaternion": [0.7525485, 0.02781494, 0.0, 0.6579491],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [0.44, 0.65, 0.76],
-						"intensity": 1.093,
+						"color": [0.48, 0.72, 0.7],
+						"intensity": 2.35,
 						"enabled": true,
-						"rangeCm": 555.0,
-						"outerConeAngleDegrees": 83.0
+						"rangeCm": 725.0,
+						"outerConeAngleDegrees": 52.0
 					}
 				}]
 		}, {
@@ -3773,17 +3749,17 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-692.1003, 67.167, 2679.7578],
+						"position": [-687.0, 77.0, 2673.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.67, 0.36],
-						"intensity": 0.579,
-						"enabled": false,
-						"rangeCm": 285.0
+						"color": [1.0, 0.71, 0.43],
+						"intensity": 1.28,
+						"enabled": true,
+						"rangeCm": 230.0
 					}
 				}]
 		}, {
@@ -3792,17 +3768,17 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-323.4346, 61.752373, 2892.41],
+						"position": [-318.0, 77.0, 2886.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.67, 0.36],
-						"intensity": 0.579,
-						"enabled": false,
-						"rangeCm": 285.0
+						"color": [1.0, 0.68, 0.4],
+						"intensity": 1.16,
+						"enabled": true,
+						"rangeCm": 215.0
 					}
 				}]
 		}, {
@@ -3900,7 +3876,7 @@
 					"fields": {
 						"color": [0.79, 0.79, 0.68],
 						"intensity": 0.056,
-						"enabled": true,
+						"enabled": false,
 						"rangeCm": 365.0,
 						"outerConeAngleDegrees": 42.0
 					}
@@ -3940,7 +3916,7 @@
 					"fields": {
 						"color": [0.42, 0.59, 0.69],
 						"intensity": 0.088,
-						"enabled": true,
+						"enabled": false,
 						"rangeCm": 365.0,
 						"outerConeAngleDegrees": 83.0
 					}
@@ -4000,7 +3976,7 @@
 					"fields": {
 						"color": [0.44, 0.64, 0.73],
 						"intensity": 1.442,
-						"enabled": true,
+						"enabled": false,
 						"rangeCm": 555.0,
 						"outerConeAngleDegrees": 53.0
 					}
@@ -4057,10 +4033,10 @@
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.63, 0.37],
-						"intensity": 0.171,
-						"enabled": false,
-						"rangeCm": 285.0
+						"color": [1.0, 0.69, 0.45],
+						"intensity": 0.52,
+						"enabled": true,
+						"rangeCm": 180.0
 					}
 				}]
 		}, {
@@ -4153,7 +4129,7 @@
 					"type": "PointLightComponent",
 					"fields": {
 						"color": [1.0, 0.6, 0.29],
-						"intensity": 0.35,
+						"intensity": 1.05,
 						"enabled": true,
 						"rangeCm": 375.0
 					}
@@ -4395,65 +4371,65 @@
 						"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_016"
 					}
 				}, {
-					"target": "0ea7122f-0ac6-1798-7bc6-fe01ed93d779",
-					"targetName": "Tall north gifts.001",
-					"component": "TransformComponent",
-					"field": "position",
-					"value": [1954.3225, 0.0, -4365.0]
-				}, {
 					"target": "f31a5182-55ac-33b5-d057-5e0d9dcab74e",
 					"targetName": "Museum display cabinet / K10_Tall_Glass_Cabinet_Glass.001",
 					"component": "TransformComponent",
 					"field": "position",
-					"value": [2323.0425, 42.76, -5056.99997]
+					"value": [2323.0425, 42.76, -5057.0]
 				}, {
 					"target": "4bc04fb8-fa53-f5c2-0ee7-b8677586a49a",
 					"targetName": "Museum display cabinet / K10_Tall_Glass_Cabinet_Shelves.001",
 					"component": "TransformComponent",
 					"field": "position",
-					"value": [2324.3025, 70.2, -5056.99997]
+					"value": [2324.3025, 70.2, -5057.0]
 				}, {
 					"target": "3be4674b-2277-7421-7f56-794da85a5d9c",
 					"targetName": "Museum display cabinet / K10_Tall_Glass_Cabinet_Wood_Frame.001",
 					"component": "TransformComponent",
 					"field": "position",
-					"value": [2323.66048, 0.2, -5056.99997]
+					"value": [2323.6604, 0.2, -5057.0]
 				}, {
 					"target": "3a3c359a-294c-0de5-866d-4ea3a776f505",
 					"targetName": "Museum exhibition doll / K15_Sage_Sailor_Doll_Outfit.001",
 					"component": "TransformComponent",
 					"field": "position",
-					"value": [2314.68584, 75.56, -5056.99959]
+					"value": [2314.6858, 75.56, -5056.9995]
 				}, {
 					"target": "df549809-0b0f-a892-2278-02090fb61bb3",
 					"targetName": "Museum exhibition doll / K15_Sage_Sailor_Doll_Shared_Porcelain_Body.001",
 					"component": "TransformComponent",
 					"field": "position",
-					"value": [2314.94581, 71.0, -5056.99959]
+					"value": [2314.9458, 71.0, -5056.9995]
 				}, {
 					"target": "145a0a3d-507e-4191-16dc-938aab0fa569",
 					"targetName": "Pendant 5.001",
 					"component": "TransformComponent",
 					"field": "position",
-					"value": [699.32236, 259.5084, -5723.00034]
-				}, {
-					"target": "fbe7d212-3149-4db9-693b-bf83627e8a82",
-					"targetName": "Pendant warm diffuser.001",
-					"component": "TransformComponent",
-					"field": "position",
-					"value": [699.32236, 267.00001, -5723.00034]
+					"value": [699.3224, 259.5084, -5723.0005]
 				}, {
 					"target": "d6f865b4-fe5f-9cf5-bf08-f4e613e329f8",
 					"targetName": "Pendant 6.001",
 					"component": "TransformComponent",
 					"field": "position",
-					"value": [2161.32239, 259.5084, -5338.00011]
+					"value": [2161.3225, 259.5084, -5338.0]
+				}, {
+					"target": "fbe7d212-3149-4db9-693b-bf83627e8a82",
+					"targetName": "Pendant warm diffuser.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [699.3224, 267.0, -5723.0005]
 				}, {
 					"target": "4d04470a-4c23-88a2-bae1-8fcae514998e",
 					"targetName": "Pendant warm diffuser.002",
 					"component": "TransformComponent",
 					"field": "position",
-					"value": [2161.32239, 267.00001, -5338.00011]
+					"value": [2161.3225, 267.0, -5338.0]
+				}, {
+					"target": "0ea7122f-0ac6-1798-7bc6-fe01ed93d779",
+					"targetName": "Tall north gifts.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1954.3225, 0.0, -4365.0]
 				}],
 			"removedObjects": [{
 					"target": "c8b73dbe-04ef-af3a-3144-82dfa6dd7fb6",
@@ -4606,11 +4582,47 @@
 					"target": "3e98a94a-80fa-9be2-28db-322d62563f2e",
 					"targetName": "Guest east return | walnut rail.001"
 				}, {
+					"target": "4a4075ed-31a0-9b96-a24b-84ab19ad39c9",
+					"targetName": "Guest empty package base.001"
+				}, {
+					"target": "20c554a3-5424-0782-cf68-f914df9c3eaf",
+					"targetName": "Guest instruction sheet.001"
+				}, {
 					"target": "4bda8e12-0209-c269-4e8a-ce1672637fdc",
 					"targetName": "Guest Lounge | ceiling.001"
 				}, {
+					"target": "b7c42836-38fb-6c9e-9411-f8c4e0c21e37",
+					"targetName": "Guest mug.001"
+				}, {
+					"target": "5e2e5ce8-bbe7-209e-f15b-df8adc6a1a60",
+					"targetName": "Guest package backing.001"
+				}, {
+					"target": "da235829-e6f1-8442-503c-998e47a71a49",
+					"targetName": "Guest package canopy.001"
+				}, {
+					"target": "eda06c91-733e-c7d5-de16-e80d2eabce47",
+					"targetName": "Guest package side.002"
+				}, {
+					"target": "2a9a7fb9-a534-73ad-fe4c-ffaa9429792c",
+					"targetName": "Guest package side.003"
+				}, {
+					"target": "d1cf8399-90fc-789b-a81a-9e67e74b6dd9",
+					"targetName": "Guest poster frame.001"
+				}, {
+					"target": "66e231cb-24d4-afde-1d00-d8b9579697c9",
+					"targetName": "Guest rug perimeter.001"
+				}, {
 					"target": "a4e42802-21a5-62d6-f690-2ccd69f3e836",
 					"targetName": "Guest rug.001"
+				}, {
+					"target": "23e9285e-aff9-e121-d006-8319577c46a8",
+					"targetName": "Guest saucer.001"
+				}, {
+					"target": "18290693-1a9a-5c32-5c2f-bf5baf743791",
+					"targetName": "Guest side table.001"
+				}, {
+					"target": "4b5c09b4-2e2a-0f37-be76-55740c52c288",
+					"targetName": "Guest velvet booth.001"
 				}, {
 					"target": "0b9a05b6-c8b7-cd0d-9deb-dc963c660d8d",
 					"targetName": "Locked staff corridor | ceiling.001"
@@ -4639,6 +4651,12 @@
 					"target": "2da54f2e-0b95-c05e-9426-e5c6857a7ccc",
 					"targetName": "Pass-through cabinet East.001"
 				}, {
+					"target": "ad60756a-d8ad-6b2f-a1b5-e0719d6c44e1",
+					"targetName": "Pass-through cabinet West.001"
+				}, {
+					"target": "9f2d5be2-85d8-570b-1832-b384a9814746",
+					"targetName": "Staff board frame.001"
+				}, {
 					"target": "79235302-cb9e-f956-523a-2d64ff14550b",
 					"targetName": "Staff board.001"
 				}, {
@@ -4660,11 +4678,41 @@
 					"target": "72f9bb83-f584-78c0-28aa-7fef26307ab8",
 					"targetName": "Staff card lock (LV01_16) | leaf.001"
 				}, {
+					"target": "1d896326-64bf-caf9-a6e7-2c4fd756153d",
+					"targetName": "Staff card stripe.001"
+				}, {
+					"target": "4b188938-3fec-ac67-c8b7-9cc8d3f95b8a",
+					"targetName": "Staff card.001"
+				}, {
+					"target": "ac6ab25a-e782-d835-87f3-e888d17b9b12",
+					"targetName": "Staff chair 1.001"
+				}, {
+					"target": "4931b704-7ae9-27cd-1713-9578709a13e2",
+					"targetName": "Staff chair 2.001"
+				}, {
+					"target": "517221a2-7c77-06af-7bc2-bad7108534a2",
+					"targetName": "Staff chair 3.001"
+				}, {
+					"target": "4b080dba-4f95-0f99-c591-2389cbf65bf2",
+					"targetName": "Staff coffee mug.001"
+				}, {
 					"target": "214c1ae0-9b58-4173-1eed-587ea1f731a2",
 					"targetName": "Staff east outer wall | green dado.001"
 				}, {
 					"target": "cc9e2f5d-357b-0293-f074-d605a100faa8",
 					"targetName": "Staff east outer wall | walnut rail.001"
+				}, {
+					"target": "a7e67349-ac54-6482-15a0-000a405259f5",
+					"targetName": "Staff Locker L.001"
+				}, {
+					"target": "193549e5-1bce-f616-9d58-bdf3508022e1",
+					"targetName": "Staff Locker L_HingeDoor_1.001"
+				}, {
+					"target": "8fb3617f-d391-5481-0ac4-dd15ed591491",
+					"targetName": "Staff Locker L_HingeDoor_2.001"
+				}, {
+					"target": "47dcc706-9429-d672-97e6-60ee2382a9d4",
+					"targetName": "Staff Locker L_HingeDoor_3.001"
 				}, {
 					"target": "46ecf652-035c-6075-96d0-b29915470332",
 					"targetName": "Staff Lounge door wall | jamb A | green dado.001"
@@ -4699,6 +4747,12 @@
 					"target": "7f802015-2785-1361-c7ea-c39576601137",
 					"targetName": "Staff Lounge | ceiling.001"
 				}, {
+					"target": "a6555212-cc2d-ea02-6a58-c57b1cedab06",
+					"targetName": "Staff meal and staff-card table.001"
+				}, {
+					"target": "00a9efe2-1dd6-e77c-b319-519a2a0322fc",
+					"targetName": "Staff mug saucer.001"
+				}, {
 					"target": "451c49aa-99ed-6866-1bcf-01a26607cf98",
 					"targetName": "Staff north return | green dado.001"
 				}, {
@@ -4711,6 +4765,9 @@
 					"target": "3870d0f6-1634-0397-7c98-acecf38454e8",
 					"targetName": "Staff south outer wall | walnut rail.001"
 				}, {
+					"target": "58daf151-752d-ada2-e82f-331554b40c01",
+					"targetName": "Staff utility shelves.001"
+				}, {
 					"target": "f6a08d4c-8d4f-eac7-f1c9-b26dbcf1c758",
 					"targetName": "Upper return east of elevator | green dado.001"
 				}, {
@@ -4719,6 +4776,9 @@
 				}, {
 					"target": "b2c240c9-268c-4b23-e609-102ed9b5d6f0",
 					"targetName": "Upper return east of elevator.001"
+				}, {
+					"target": "ed212806-971a-bc05-0f8d-7d84f2b70fb5",
+					"targetName": "Wind-up packaging artwork.001"
 				}, {
 					"target": "54e39153-5c31-df3f-032b-9c69fb1c9f5f",
 					"targetName": "Display 01.001_Part0"
@@ -4785,90 +4845,6 @@
 				}, {
 					"target": "d55edda6-5d03-f3a9-2101-4bebd1001f00",
 					"targetName": "Right tile wall | rear return.002 | rear seam closure.001_Part1"
-				}, {
-					"target": "4b5c09b4-2e2a-0f37-be76-55740c52c288",
-					"targetName": "Guest velvet booth.001"
-				}, {
-					"target": "18290693-1a9a-5c32-5c2f-bf5baf743791",
-					"targetName": "Guest side table.001"
-				}, {
-					"target": "b7c42836-38fb-6c9e-9411-f8c4e0c21e37",
-					"targetName": "Guest mug.001"
-				}, {
-					"target": "23e9285e-aff9-e121-d006-8319577c46a8",
-					"targetName": "Guest saucer.001"
-				}, {
-					"target": "66e231cb-24d4-afde-1d00-d8b9579697c9",
-					"targetName": "Guest rug perimeter.001"
-				}, {
-					"target": "4a4075ed-31a0-9b96-a24b-84ab19ad39c9",
-					"targetName": "Guest empty package base.001"
-				}, {
-					"target": "5e2e5ce8-bbe7-209e-f15b-df8adc6a1a60",
-					"targetName": "Guest package backing.001"
-				}, {
-					"target": "da235829-e6f1-8442-503c-998e47a71a49",
-					"targetName": "Guest package canopy.001"
-				}, {
-					"target": "eda06c91-733e-c7d5-de16-e80d2eabce47",
-					"targetName": "Guest package side.002"
-				}, {
-					"target": "2a9a7fb9-a534-73ad-fe4c-ffaa9429792c",
-					"targetName": "Guest package side.003"
-				}, {
-					"target": "ed212806-971a-bc05-0f8d-7d84f2b70fb5",
-					"targetName": "Wind-up packaging artwork.001"
-				}, {
-					"target": "20c554a3-5424-0782-cf68-f914df9c3eaf",
-					"targetName": "Guest instruction sheet.001"
-				}, {
-					"target": "d1cf8399-90fc-789b-a81a-9e67e74b6dd9",
-					"targetName": "Guest poster frame.001"
-				}, {
-					"target": "a6555212-cc2d-ea02-6a58-c57b1cedab06",
-					"targetName": "Staff meal and staff-card table.001"
-				}, {
-					"target": "ac6ab25a-e782-d835-87f3-e888d17b9b12",
-					"targetName": "Staff chair 1.001"
-				}, {
-					"target": "4931b704-7ae9-27cd-1713-9578709a13e2",
-					"targetName": "Staff chair 2.001"
-				}, {
-					"target": "517221a2-7c77-06af-7bc2-bad7108534a2",
-					"targetName": "Staff chair 3.001"
-				}, {
-					"target": "00a9efe2-1dd6-e77c-b319-519a2a0322fc",
-					"targetName": "Staff mug saucer.001"
-				}, {
-					"target": "4b080dba-4f95-0f99-c591-2389cbf65bf2",
-					"targetName": "Staff coffee mug.001"
-				}, {
-					"target": "4b188938-3fec-ac67-c8b7-9cc8d3f95b8a",
-					"targetName": "Staff card.001"
-				}, {
-					"target": "1d896326-64bf-caf9-a6e7-2c4fd756153d",
-					"targetName": "Staff card stripe.001"
-				}, {
-					"target": "a7e67349-ac54-6482-15a0-000a405259f5",
-					"targetName": "Staff Locker L.001"
-				}, {
-					"target": "193549e5-1bce-f616-9d58-bdf3508022e1",
-					"targetName": "Staff Locker L_HingeDoor_1.001"
-				}, {
-					"target": "8fb3617f-d391-5481-0ac4-dd15ed591491",
-					"targetName": "Staff Locker L_HingeDoor_2.001"
-				}, {
-					"target": "47dcc706-9429-d672-97e6-60ee2382a9d4",
-					"targetName": "Staff Locker L_HingeDoor_3.001"
-				}, {
-					"target": "58daf151-752d-ada2-e82f-331554b40c01",
-					"targetName": "Staff utility shelves.001"
-				}, {
-					"target": "9f2d5be2-85d8-570b-1832-b384a9814746",
-					"targetName": "Staff board frame.001"
-				}, {
-					"target": "ad60756a-d8ad-6b2f-a1b5-e0719d6c44e1",
-					"targetName": "Pass-through cabinet West.001"
 				}],
 			"addedComponents": [{
 					"target": "18ad2cd8-a488-b0a2-2dd3-dc53c661d35f",
@@ -5107,7 +5083,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-2129.32251, 169.39999, 5446.0],
+						"position": [-2129.3225, 169.4, 5446.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -5126,14 +5102,14 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1893.32239, 154.00002, 5282.0],
+						"position": [-1893.3224, 154.00002, 5282.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [0.6100000143051147, 0.8600000143051147, 0.7200000286102295],
+						"color": [0.61, 0.86, 0.72],
 						"intensity": 0.432,
 						"enabled": true,
 						"rangeCm": 245.0
@@ -5164,14 +5140,14 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1027.32239, 173.0, 5870.0],
+						"position": [-1027.3224, 173.0, 5870.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [0.6100000143051147, 0.8500000238418579, 0.7699999809265137],
+						"color": [0.61, 0.85, 0.77],
 						"intensity": 0.688,
 						"enabled": true,
 						"rangeCm": 285.0
@@ -5183,14 +5159,14 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-667.32239, 170.29999, 5831.0],
+						"position": [-667.3224, 170.29999, 5831.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.7900000214576721, 0.5199999809265137],
+						"color": [1.0, 0.79, 0.52],
 						"intensity": 1.2,
 						"enabled": true,
 						"rangeCm": 365.0
@@ -6737,7 +6713,11 @@
 				"position": [32.0, -86.0, 108.00001],
 				"rotation": [0.0, 1.0, 0.0, 0.0],
 				"scale": [1.0, 1.0, 1.0]
-			}
+			},
+			"removedObjects": [{
+					"target": "984f635a-d8ad-f2f8-57ad-28f18cb74141",
+					"targetName": "PZ | Umbrella and studio stand.001"
+				}]
 		}, {
 			"id": "0d4bae00-df66-5626-8d64-7891fe9079ea",
 			"name": "South gallery west | panel field.007",
@@ -10033,8 +10013,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [796.5224, 0.0, -5289.99999],
-						"rotationQuaternion": [0.0, -0.707106769, 0.0, 0.707106769],
+						"position": [796.5224, 0.0, -5290.0],
+						"rotationQuaternion": [0.0, -0.70710677, 0.0, 0.70710677],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -10053,7 +10033,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, -0.12186934037797831, 0.0, 0.9925461863373688],
+						"rotationQuaternion": [0.0, -0.12186934, 0.0, 0.9925462],
 						"scale": [0.9999999, 1.0, 0.9999999]
 					}
 				}, {
@@ -10130,8 +10110,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [101.20021, 0.0, 5e-05],
-						"rotationQuaternion": [0.0, 0.15643419013591064, 0.0, 0.9876884219722311],
+						"position": [101.20021, 0.0, 0.00005],
+						"rotationQuaternion": [0.0, 0.1564342, 0.0, 0.9876884],
 						"scale": [0.9999999, 1.0, 0.9999999]
 					}
 				}, {
@@ -10246,7 +10226,9 @@
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/SM_LV01_Etched_Partitions.gltf|SM_LV01_Etched_Partition_Narrow"
 						},
-						"materials": [null, null, null, {"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"}]
+						"materials": [null, null, null, {
+								"path": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/MI_LV01_PrivacyGlass.material.json"
+							}]
 					}
 				}]
 		}, {
@@ -10255,7 +10237,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1978.32239, -86.0, 5596.19971],
+						"position": [-1978.3224, -86.0, 5596.1997],
 						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -10271,11 +10253,12 @@
 		}, {
 			"id": "4696776e-1f1b-52cf-92dd-603ce591a761",
 			"name": "LV01 Lounge | Guest_SideTable",
+			"children": ["eabdd084-6036-5720-84a4-84e59de8e0a7"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-2231.82251, -86.0, 5391.0],
-						"rotationQuaternion": [0.0, 0.707106769, 0.0, 0.707106769],
+						"position": [-2231.8225, -86.0, 5391.0],
+						"rotationQuaternion": [0.0, 0.70710677, 0.0, 0.70710677],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -10286,15 +10269,15 @@
 						},
 						"materials": []
 					}
-				}],
-			"children": ["eabdd084-6036-5720-84a4-84e59de8e0a7"]
+				}]
 		}, {
 			"id": "891e915e-036b-5794-a3be-1b9a57ddc352",
 			"name": "LV01 Lounge | Guest_SideTable_Sofa",
+			"children": ["b5f5ab67-b838-5409-8c6b-4575cfac4486", "b0e180ab-9597-5b79-af2b-874d92a024d2"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-2129.82251, -86.0, 5594.0],
+						"position": [-2129.8225, -86.0, 5594.0],
 						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -10306,8 +10289,7 @@
 						},
 						"materials": []
 					}
-				}],
-			"children": ["b5f5ab67-b838-5409-8c6b-4575cfac4486", "b0e180ab-9597-5b79-af2b-874d92a024d2"]
+				}]
 		}, {
 			"id": "b5f5ab67-b838-5409-8c6b-4575cfac4486",
 			"name": "LV01 Lounge | Guest_CupSet",
@@ -10315,7 +10297,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [18.8999, 57.2, -10.0],
-						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.707106888],
+						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -10333,8 +10315,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1982.82239, -85.1, 5496.5],
-						"rotationQuaternion": [0.0, 0.707106769, 0.0, 0.707106769],
+						"position": [-1982.8224, -85.1, 5496.5],
+						"rotationQuaternion": [0.0, 0.70710677, 0.0, 0.70710677],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -10349,11 +10331,12 @@
 		}, {
 			"id": "eabdd084-6036-5720-84a4-84e59de8e0a7",
 			"name": "LV01 Lounge | Guest_DuckPackage",
+			"children": ["f4d0d072-752b-592c-a026-fbd98b1d3bde"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
 						"position": [-0.00146, 62.0, -2.50146],
-						"rotationQuaternion": [0.0, 0.35020739453871774, 0.0, 0.9366721931143044],
+						"rotationQuaternion": [0.0, 0.3502074, 0.0, 0.9366722],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -10364,8 +10347,7 @@
 						},
 						"materials": []
 					}
-				}],
-			"children": ["f4d0d072-752b-592c-a026-fbd98b1d3bde"]
+				}]
 		}, {
 			"id": "b0e180ab-9597-5b79-af2b-874d92a024d2",
 			"name": "LV01 Lounge | Guest_Instructions",
@@ -10373,7 +10355,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [-20.80005, 57.2, 0.5],
-						"rotationQuaternion": [-0.44977530800000004, -0.545620978, -0.545620978, 0.4497751890000001],
+						"rotationQuaternion": [-0.4497753, -0.545621, -0.545621, 0.4497752],
 						"scale": [0.9999997, 0.9999997, 1.0]
 					}
 				}, {
@@ -10391,7 +10373,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1977.82239, 105.0, 5637.1001],
+						"position": [-1977.8224, 105.0, 5637.1],
 						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -10410,8 +10392,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-2186.62256, -86.0, 4898.0],
-						"rotationQuaternion": [0.0, 1.6e-08, 0.0, 1.0],
+						"position": [-2186.6226, -86.0, 4898.0],
+						"rotationQuaternion": [0.0, 1.6e-8, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -10429,8 +10411,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-2072.32251, -86.0, 4902.8999],
-						"rotationQuaternion": [0.0, 0.669130623, 0.0, 0.74314481],
+						"position": [-2072.3225, -86.0, 4902.9],
+						"rotationQuaternion": [0.0, 0.6691306, 0.0, 0.7431448],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -10448,8 +10430,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-2300.92236, -86.0, 4902.8999],
-						"rotationQuaternion": [0.0, 0.74314481, 0.0, 0.669130623],
+						"position": [-2300.9224, -86.0, 4902.9],
+						"rotationQuaternion": [0.0, 0.7431448, 0.0, 0.6691306],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -10464,11 +10446,12 @@
 		}, {
 			"id": "2cb8426b-1401-5564-b3b1-ae705c79fe0a",
 			"name": "LV01 Lounge | Staff_Table",
+			"children": ["f6dbef66-56c7-51c5-80e7-98c3feebd10e", "3c32c7a1-d7de-5495-96de-167a62393a20"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-667.32239, -86.0, 5831.0],
-						"rotationQuaternion": [0.0, 1.35e-07, 0.0, 1.0],
+						"position": [-667.3224, -86.0, 5831.0],
+						"rotationQuaternion": [0.0, 1.35e-7, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -10479,15 +10462,14 @@
 						},
 						"materials": []
 					}
-				}],
-			"children": ["f6dbef66-56c7-51c5-80e7-98c3feebd10e", "3c32c7a1-d7de-5495-96de-167a62393a20"]
+				}]
 		}, {
 			"id": "32243402-d35d-5253-9eaa-fb101e7b1283",
 			"name": "LV01 Lounge | Staff_Chair_1",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-634.32239, -86.0, 5923.0],
+						"position": [-634.3224, -86.0, 5923.0],
 						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -10506,8 +10488,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-706.32239, -86.0, 5923.0],
-						"rotationQuaternion": [0.0, 0.99909699, 0.0, 0.042487103],
+						"position": [-706.3224, -86.0, 5923.0],
+						"rotationQuaternion": [0.0, 0.999097, 0.0, 0.042487103],
 						"scale": [0.9999999, 1.0, 0.9999999]
 					}
 				}, {
@@ -10525,8 +10507,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-542.32239, -86.0, 5837.0],
-						"rotationQuaternion": [0.0, -0.685578644, 0.0, 0.727998614],
+						"position": [-542.3224, -86.0, 5837.0],
+						"rotationQuaternion": [0.0, -0.68557864, 0.0, 0.7279986],
 						"scale": [0.9999998, 1.0, 0.9999998]
 					}
 				}, {
@@ -10545,7 +10527,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [39.546387, 79.6, 12.899911],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.000000000000009],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -10560,11 +10542,12 @@
 		}, {
 			"id": "f6dbef66-56c7-51c5-80e7-98c3feebd10e",
 			"name": "LV01 Lounge | Staff_KeyCard",
+			"children": ["11e68b13-a5aa-50c1-a1c2-0eda157eef53"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
 						"position": [-34.300045, 80.1, -18.800299],
-						"rotationQuaternion": [0.0, 0.16504752685144697, 0.0, 0.9862855892814252],
+						"rotationQuaternion": [0.0, 0.16504753, 0.0, 0.98628557],
 						"scale": [0.9999999, 1.0, 0.9999999]
 					}
 				}, {
@@ -10575,16 +10558,16 @@
 						},
 						"materials": []
 					}
-				}],
-			"children": ["11e68b13-a5aa-50c1-a1c2-0eda157eef53"]
+				}]
 		}, {
 			"id": "7d66ed2d-67ed-53a9-9a28-562ddc8fd0b3",
 			"name": "LV01 Lounge | Staff_Locker",
+			"children": ["6fb30636-ffac-5c11-8f19-f06384edecf6", "982bb6f8-5193-5ec9-a5cf-fc628f1a646f", "ec65771b-9078-5395-917d-7fac56f9681a"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1051.32239, -86.0, 6103.0],
-						"rotationQuaternion": [0.0, 1.95e-07, 0.0, 1.0],
+						"position": [-1051.3224, -86.0, 6103.0],
+						"rotationQuaternion": [0.0, 1.95e-7, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -10595,16 +10578,15 @@
 						},
 						"materials": []
 					}
-				}],
-			"children": ["6fb30636-ffac-5c11-8f19-f06384edecf6", "982bb6f8-5193-5ec9-a5cf-fc628f1a646f", "ec65771b-9078-5395-917d-7fac56f9681a"]
+				}]
 		}, {
 			"id": "6fb30636-ffac-5c11-8f19-f06384edecf6",
 			"name": "LV01 Lounge | Staff_Locker_Door_1",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [68.179936, 14.3, -16.280243],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.000000000000019],
+						"position": [68.17994, 14.3, -16.280243],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -10622,8 +10604,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [22.220466, 14.3, -16.280261],
-						"rotationQuaternion": [0.0, -0.139173105102279, 0.0, 0.9902680838612634],
+						"position": [22.220467, 14.3, -16.28026],
+						"rotationQuaternion": [0.0, -0.1391731, 0.0, 0.9902681],
 						"scale": [0.9999999, 1.0, 0.9999999]
 					}
 				}, {
@@ -10641,8 +10623,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-23.739004, 14.3, -16.280279],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.000000000000019],
+						"position": [-23.739004, 14.3, -16.28028],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -10660,8 +10642,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-700.32239, 41.0, 6122.5],
-						"rotationQuaternion": [0.0, 1.0, 0.0, 6e-08],
+						"position": [-700.3224, 41.0, 6122.5],
+						"rotationQuaternion": [0.0, 1.0, 0.0, 6e-8],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -10679,7 +10661,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-836.32239, 83.0, 6137.0],
+						"position": [-836.3224, 83.0, 6137.0],
 						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -10695,11 +10677,12 @@
 		}, {
 			"id": "59133ebc-3116-5730-ae92-f22f3f86b0aa",
 			"name": "LV01 Lounge | PassThrough_Bookcase",
+			"children": ["fe7b368e-a95a-5a17-b870-b9b37dcd0595"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1350.72241, -86.0, 5535.5],
-						"rotationQuaternion": [-0.0, -0.707106769, -0.0, 0.707106769],
+						"position": [-1350.7224, -86.0, 5535.5],
+						"rotationQuaternion": [-0.0, -0.70710677, -0.0, 0.70710677],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -10710,22 +10693,21 @@
 						},
 						"materials": []
 					}
-				}],
-			"children": ["fe7b368e-a95a-5a17-b870-b9b37dcd0595"]
+				}]
 		}, {
 			"id": "6d35ea6c-0404-5937-8609-289102586c40",
 			"name": "LV01 Lounge | Guest Lounge | clue alcove",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-2154.32251, 185.0, 5401.0],
-						"rotationQuaternion": [0, 0, 0, 1],
-						"scale": [1, 1, 1]
+						"position": [-2154.3225, 185.0, 5401.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.8700000047683716, 0.6600000262260437],
+						"color": [1.0, 0.87, 0.66],
 						"intensity": 0.256,
 						"enabled": true,
 						"rangeCm": 245.0
@@ -10737,14 +10719,14 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-2125.32251, 187.0, 4811.0],
-						"rotationQuaternion": [0, 0, 0, 1],
-						"scale": [1, 1, 1]
+						"position": [-2125.3225, 187.0, 4811.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.7799999713897705, 0.5299999713897705],
+						"color": [1.0, 0.78, 0.53],
 						"intensity": 0.432,
 						"enabled": true,
 						"rangeCm": 245.0
@@ -10756,14 +10738,14 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-666.32239, 107.0, 5644.0],
-						"rotationQuaternion": [0, 0, 0, 1],
-						"scale": [1, 1, 1]
+						"position": [-666.3224, 107.0, 5644.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [0.7200000286102295, 0.8799999952316284, 0.8600000143051147],
+						"color": [0.72, 0.88, 0.86],
 						"intensity": 0.52,
 						"enabled": true,
 						"rangeCm": 285.0
@@ -10776,13 +10758,13 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [-896.32245, 174.0, 5266.0],
-						"rotationQuaternion": [0, 0, 0, 1],
-						"scale": [1, 1, 1]
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [0.9200000166893005, 0.7900000214576721, 0.5400000214576721],
+						"color": [0.92, 0.79, 0.54],
 						"intensity": 0.368,
 						"enabled": true,
 						"rangeCm": 245.0
@@ -10794,14 +10776,14 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-877.32239, 147.0, 5560.0],
-						"rotationQuaternion": [0, 0, 0, 1],
-						"scale": [1, 1, 1]
+						"position": [-877.3224, 147.0, 5560.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.8399999737739563, 0.6200000047683716],
+						"color": [1.0, 0.84, 0.62],
 						"intensity": 0.36,
 						"enabled": true,
 						"rangeCm": 245.0
@@ -10813,14 +10795,14 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1460.32227, 178.0, 5402.0],
-						"rotationQuaternion": [0, 0, 0, 1],
-						"scale": [1, 1, 1]
+						"position": [-1460.3223, 178.0, 5402.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.75, 0.49000000953674316],
+						"color": [1.0, 0.75, 0.49],
 						"intensity": 0.416,
 						"enabled": true,
 						"rangeCm": 245.0
@@ -10832,14 +10814,14 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1235.32227, 150.70001, 5553.0],
-						"rotationQuaternion": [0, 0, 0, 1],
-						"scale": [1, 1, 1]
+						"position": [-1235.3223, 150.70001, 5553.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [0.5799999833106995, 0.8199999928474426, 0.7300000190734863],
+						"color": [0.58, 0.82, 0.73],
 						"intensity": 0.4,
 						"enabled": true,
 						"rangeCm": 245.0
@@ -10852,7 +10834,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [0.000127, 3.0, 2.182036],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0000000082715788],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}]
@@ -10863,7 +10845,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [0.0, 0.9, 0.0],
-						"rotationQuaternion": [0.0, -0.16504747971191314, 0.0, 0.9862856226473042],
+						"rotationQuaternion": [0.0, -0.16504748, 0.0, 0.9862856],
 						"scale": [0.9999998, 1.0, 0.9999998]
 					}
 				}]
@@ -10874,7 +10856,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [0.0, 5.0, -28.40002],
-						"rotationQuaternion": [0.0, 0.9999999827656193, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}]
@@ -10884,8 +10866,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-932.33783, -85.03528, 5433.78418],
-						"rotationQuaternion": [0.0, 0.906307876, 0.0, 0.422618061],
+						"position": [-932.3378, -85.03528, 5433.784],
+						"rotationQuaternion": [0.0, 0.9063079, 0.0, 0.42261806],
 						"scale": [0.9868759, 0.9868761, 0.9868759]
 					}
 				}]
