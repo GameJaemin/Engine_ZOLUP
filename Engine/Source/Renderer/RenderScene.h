@@ -124,8 +124,8 @@ public:
 	void RemoveSkyboxComponent(SkyboxComponent* component);
 
 private:
-	/** Sketch 전에 큐브맵 준비에 처음 성공한 활성 후보를 등록 순서대로 찾아 지정한 레이어에 적용한다. 후보가 없으면 단색 배경을 사용한다. */
-	void PrepareBackground(std::uint8_t layer) const;
+	/** Sketch 전에 큐브맵 준비에 처음 성공한 활성 후보를 등록 순서대로 찾아 지정한 레이어에 적용한다. 후보가 없으면 backgroundColor(RGB, 0~1)로 채운다. */
+	void PrepareBackground(const Vector3& backgroundColor, std::uint8_t layer) const;
 
 	// 비소유이며 등록 순서를 유지한다. 각 컴포넌트는 소멸 시 목록에서 자신을 제거한다.
 	std::vector<SkyboxComponent*> skyboxComponents;

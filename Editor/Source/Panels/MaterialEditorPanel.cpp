@@ -147,7 +147,7 @@ void MaterialEditorPanel::Draw()
 		return;
 	}
 
-	DrawAssetPreviewPane(*previewViewport);
+	DrawAssetPreviewPane(previewScene, *previewViewport);
 	ImGui::BeginChild("Properties");
 
 	// 칸 이름, 지금 텍스처, 재질 파일 항목이다.

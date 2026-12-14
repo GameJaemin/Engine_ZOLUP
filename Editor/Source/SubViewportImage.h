@@ -3,6 +3,7 @@
 #include <cstdint>
 
 class AssetPreviewViewport;
+class PreviewScene;
 class SubViewport;
 
 /**
@@ -16,7 +17,7 @@ bool DrawSubViewportImage(SubViewport& viewport, std::uint32_t width, std::uint3
 void DrawAssetPreviewImage(AssetPreviewViewport& viewport, float width, float height);
 
 /**
- * 지금 창의 남은 너비 중 절반을 차지하는 미리보기 칸을 DrawAssetPreviewImage로 그리고, 같은 줄의 오른쪽으로 커서를 옮긴다.
- * 부르는 쪽은 이어서 자기 칸(BeginChild)을 연다.
+ * 지금 창의 남은 너비 중 절반을 차지하는 미리보기 칸에 배경 선택 줄(scene의 하늘, viewport의 배경 색)과
+ * DrawAssetPreviewImage를 그리고, 같은 줄의 오른쪽으로 커서를 옮긴다. 부르는 쪽은 이어서 자기 칸(BeginChild)을 연다.
  */
-void DrawAssetPreviewPane(AssetPreviewViewport& viewport);
+void DrawAssetPreviewPane(PreviewScene& scene, AssetPreviewViewport& viewport);

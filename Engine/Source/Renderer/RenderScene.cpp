@@ -899,7 +899,7 @@ void RenderScene::CollectCaptureRequests(std::vector<SceneRenderRequest>& outReq
 	}
 }
 
-void RenderScene::PrepareBackground(std::uint8_t layer) const
+void RenderScene::PrepareBackground(const Vector3& backgroundColor, std::uint8_t layer) const
 {
 	Hakko::DataHub::TexID skyboxTextureID = 0;
 	// 배경을 그리게 된 컴포넌트다. 이 GameObject의 회전으로 배경을 돌린다.
@@ -938,7 +938,7 @@ void RenderScene::PrepareBackground(std::uint8_t layer) const
 	if (chosenComponent == nullptr)
 	{
 		Hakko::DataHub::SetLayerBackground(RESERVED_TEX_NONE_DIFFUSE_ID, 0.0f, layer);
-		Hakko::DataHub::SetLayerBackgroundColor(0.3f, 0.05f, 0.1f, 1.0f, layer);
+		Hakko::DataHub::SetLayerBackgroundColor(backgroundColor.x, backgroundColor.y, backgroundColor.z, 1.0f, layer);
 		return;
 	}
 
@@ -1062,7 +1062,7 @@ FramePreparationResult RenderScene::PrepareFrame(const SceneView& view, const Vi
 		return FramePreparationResult::SkipFrame;
 	}
 
-	PrepareBackground(layer);
+	PrepareBackground(view.backgroundColor, layer);
 	PrepareEnvironmentLighting(view.camera.position, layer);
 	PrepareFog(layer);
 	const std::optional<Vector3> shadowDirection = PrepareGlobalLight(layer);
