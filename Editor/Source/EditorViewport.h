@@ -56,6 +56,8 @@ struct EditorShowFlags
 	// 끄면 기즈모로 Transform을 바꿀 수 없고 이미지 클릭은 모두 선택에 쓴다.
 	bool transformGizmo = true;
 	bool selectionOutline = true;
+	// 월드 Y=0 바닥의 1m 격자다. 물체 위로 비쳐 보인다.
+	bool grid = true;
 };
 
 /** 에디터의 장면 패널에 World를 에디터 카메라로 보여 주는 뷰포트다. Play 중 GameView 역할이면 게임 카메라로 보여 준다. */
@@ -127,6 +129,8 @@ public:
 	/** 이 뷰포트의 표시 설정이다. 패널이 바꾸고, 패널과 BuildSceneView가 읽는다. */
 	EditorShowFlags& GetShowFlags() { return showFlags; }
 	const EditorShowFlags& GetShowFlags() const { return showFlags; }
+	/** 이 뷰포트의 카메라 조작 설정이다. 패널이 이동 속도를 읽고 바꾼다. */
+	EditorCameraController& GetCameraController() { return cameraController; }
 
 private:
 	struct FocusTransition
