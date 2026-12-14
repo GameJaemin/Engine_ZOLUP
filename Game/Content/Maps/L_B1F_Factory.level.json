@@ -4788,7 +4788,8 @@
 					"children": [
 						"21307923-eb7a-5aec-b23d-37598f65538d",
 						"3cebd310-df1c-5bba-92f9-ab00f4ead04f",
-						"4beb767b-253b-54b2-be3b-c27b20f92dae"
+						"4beb767b-253b-54b2-be3b-c27b20f92dae",
+						"94c645cd-a56a-50ef-8ee7-c562efeaf946"
 					]
 				}
 			]
@@ -5173,7 +5174,11 @@
 					"target": "e3c90f22-3b89-4929-8263-48a10b6d4ad3",
 					"targetName": "Generator Puzzle · 기능",
 					"children": [
-						"b8e7380e-41c4-5855-bcab-f34258a40bf2"
+						"b8e7380e-41c4-5855-bcab-f34258a40bf2",
+						"f5785389-03c8-4b64-b086-01b856783c16",
+						"dd110cc0-1818-4107-8862-83dae169b980",
+						"23bfa674-321f-4b72-8451-728842ff1108",
+						"7c28cf9a-98a4-43f1-a80e-6803c8ab9107"
 					]
 				}
 			]
@@ -7768,7 +7773,9 @@
 					"target": "5c3c02c2-2771-4020-b816-be391359092b",
 					"targetName": "Connector Slot · 기능",
 					"children": [
-						"d8a544ee-39c9-51ad-a2ca-d71d28713471"
+						"d8a544ee-39c9-51ad-a2ca-d71d28713471",
+						"0d814218-7ad0-546d-8bae-a1a6278cb4eb",
+						"1d59b8ad-93e9-439f-bf80-3426ecc4be52"
 					]
 				}
 			]
@@ -8241,15 +8248,15 @@
 			"prefab": "Game/Content/Prefabs/Level_B1F/Red Warning Lamp.prefab.json",
 			"transform": {
 				"position": [
-					-1197.321,
-					0.0,
-					-3554.162
+					-60.0,
+					195.0,
+					120.0
 				],
 				"rotation": [
 					0.0,
-					-1.0,
 					0.0,
-					0.0
+					0.0,
+					1.0
 				],
 				"scale": [
 					1.0,
@@ -13632,19 +13639,18 @@
 		{
 			"id": "f5785389-03c8-4b64-b086-01b856783c16",
 			"name": "generator.off / state sign",
-			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/State Sign.prefab.json",
 			"transform": {
 				"position": [
-					-1197.321,
-					179.0,
-					-3418.824
+					90.0,
+					165.0,
+					0.0
 				],
 				"rotation": [
 					0.0,
-					-1.0,
 					0.0,
-					0.0
+					0.0,
+					1.0
 				],
 				"scale": [
 					1.0,
@@ -13687,19 +13693,18 @@
 		{
 			"id": "dd110cc0-1818-4107-8862-83dae169b980",
 			"name": "generator.on / state sign",
-			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/State Sign.prefab.json",
 			"transform": {
 				"position": [
-					-1197.321,
-					179.0,
-					-3418.824
+					90.0,
+					165.0,
+					0.0
 				],
 				"rotation": [
 					0.0,
-					-1.0,
 					0.0,
-					0.0
+					0.0,
+					1.0
 				],
 				"scale": [
 					1.0,
@@ -13826,19 +13831,18 @@
 		{
 			"id": "1d59b8ad-93e9-439f-bf80-3426ecc4be52",
 			"name": "Inserted connector",
-			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/State Sign.prefab.json",
 			"transform": {
 				"position": [
-					-312.946,
-					29.0,
-					-2379.186
+					0.0,
+					-30.0,
+					0.0
 				],
 				"rotation": [
 					0.0,
-					-1.0,
 					0.0,
-					0.0
+					0.0,
+					1.0
 				],
 				"scale": [
 					1.0,
@@ -14315,19 +14319,18 @@
 		{
 			"id": "23bfa674-321f-4b72-8451-728842ff1108",
 			"name": "B1 generator.alarm",
-			"folder": "B1 Presentation",
 			"prefab": "Game/Content/Prefabs/Level_B1F/Status Light.prefab.json",
 			"transform": {
 				"position": [
-					-1197.321,
+					0.0,
 					220.0,
-					-3049.722
+					0.0
 				],
 				"rotation": [
 					0.0,
-					-1.0,
 					0.0,
-					0.0
+					0.0,
+					1.0
 				],
 				"scale": [
 					1.0,
@@ -17585,7 +17588,9 @@
 					"target": "5c3c02c2-2771-4020-b816-be391359092b",
 					"targetName": "Connector Slot · 기능",
 					"children": [
-						"1754f908-9879-5f97-b3bf-3c6761a7ea77"
+						"1754f908-9879-5f97-b3bf-3c6761a7ea77",
+						"d60cd446-c448-5a14-b04c-b9083a158e43",
+						"f2c8483b-b336-51a4-b8d5-9a7129b06494"
 					]
 				}
 			]
@@ -17593,13 +17598,12 @@
 		{
 			"id": "f2c8483b-b336-51a4-b8d5-9a7129b06494",
 			"name": "끼운 배터리 커넥터 / state sign",
-			"folder": "B1 LV02 V04/Upper",
 			"prefab": "Game/Content/Prefabs/Level_B1F/State Sign.prefab.json",
 			"transform": {
 				"position": [
-					-940.0,
-					785.0,
-					845.0
+					0.0,
+					-30.0,
+					0.0
 				],
 				"rotation": [
 					0.0,
@@ -26401,7 +26405,6 @@
 		{
 			"id": "94c645cd-a56a-50ef-8ee7-c562efeaf946",
 			"name": "카드 리더기 (LED) · belt.panel",
-			"folder": "B1F Props/Gameplay",
 			"children": [
 				"53f530c8-1a91-54a1-85fb-c4fe7d6f485d",
 				"90d4946f-8d28-5f65-a8cf-69b80a5721ce",
@@ -26415,15 +26418,15 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							1328.3499,
-							46.02258,
-							-3846.3328
+							110.28481,
+							36.02258,
+							-89.0
 						],
 						"rotationQuaternion": [
 							0.0,
+							1.0,
 							0.0,
-							0.0,
-							1.0
+							0.0
 						],
 						"scale": [
 							1.0,
@@ -26458,7 +26461,7 @@
 						"position": [
 							110.28481,
 							36.02258,
-							17.16288
+							-89.0
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -26494,7 +26497,7 @@
 						"position": [
 							110.28481,
 							36.02258,
-							17.16288
+							-89.0
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -26591,7 +26594,6 @@
 		{
 			"id": "d60cd446-c448-5a14-b04c-b9083a158e43",
 			"name": "연결부에 끼운 배터리 (upper.power)",
-			"folder": "B1F Props/ControlRoom",
 			"children": [
 				"e00aa01d-d4ae-5b3d-b429-141d2aaef868"
 			],
@@ -26600,9 +26602,9 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							-940.0,
-							700.0,
-							845.0
+							0.0,
+							-115.0,
+							0.0
 						],
 						"rotationQuaternion": [
 							0.0,
@@ -26703,7 +26705,6 @@
 		{
 			"id": "0d814218-7ad0-546d-8bae-a1a6278cb4eb",
 			"name": "연결부에 끼운 배터리 (power)",
-			"folder": "B1F Props/ControlRoom",
 			"children": [
 				"7db55e1d-e667-539d-b104-aced1f05c829"
 			],
@@ -26712,15 +26713,15 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [
-							-1053.301,
 							0.0,
-							-3850.0
+							-115.0,
+							0.0
 						],
 						"rotationQuaternion": [
 							0.0,
+							1.0,
 							0.0,
-							0.0,
-							1.0
+							0.0
 						],
 						"scale": [
 							1.0,
