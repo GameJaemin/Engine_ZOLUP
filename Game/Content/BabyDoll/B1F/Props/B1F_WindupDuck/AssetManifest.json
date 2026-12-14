@@ -37,10 +37,10 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_WindupDuck\\B1F_WindupDuck_Source.blend",
-      "sha256": "5c92abc31facea6c3046d7a2628fade99ceebd26b5b511b75c237fc234b5cdcc"
+      "sha256": "633cf9ba63a45b8426b574470e2210d69025a761fe9cc2a1cb347755dd769290"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_WindupDuck\\conversion-aaj3gs07",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_WindupDuck\\conversion-49bbpqzz",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_WindupDuck",
   "warnings": [
     "Source FBX animations were explicitly excluded by includeSourceAnimations=false",
@@ -58,65 +58,55 @@
       "name": "SM_WindupDuck | original material",
       "kind": "skeletal",
       "vertices": 1679
-    },
-    {
-      "name": "Icosphere.001",
-      "kind": "static",
-      "vertices": 42
     }
   ],
   "validation": {
     "status": "passed",
-    "classification": "mixed",
+    "classification": "skeletal",
     "meshes": [
       {
         "index": 0,
-        "name": "Icosphere.001_Part0",
-        "kind": "static"
-      },
-      {
-        "index": 1,
         "name": "tripo_part_2.001_Clean topology_Part0_Part0",
         "kind": "skeletal"
       },
       {
-        "index": 2,
+        "index": 1,
         "name": "tripo_part_2.001_Clean topology_Part0_Part1",
         "kind": "skeletal"
       },
       {
-        "index": 3,
+        "index": 2,
         "name": "tripo_part_2.001_Clean topology_Part0_Part2",
         "kind": "skeletal"
       },
       {
-        "index": 4,
+        "index": 3,
         "name": "tripo_part_2.001_Clean topology_Part0_Part3",
         "kind": "skeletal"
       },
       {
-        "index": 5,
+        "index": 4,
         "name": "tripo_part_2.001_Clean topology_Part0_Part4",
         "kind": "skeletal"
       },
       {
-        "index": 6,
+        "index": 5,
         "name": "tripo_part_2.001_Clean topology_Part0_Part5",
         "kind": "skeletal"
       },
       {
-        "index": 7,
+        "index": 6,
         "name": "tripo_part_2.001_Clean topology_Part0_Part6",
         "kind": "skeletal"
       },
       {
-        "index": 8,
+        "index": 7,
         "name": "tripo_part_2.001_Clean topology_Part0_Part7",
         "kind": "skeletal"
       }
     ],
-    "vertices": 1975,
-    "triangles": 2646,
+    "vertices": 1735,
+    "triangles": 2566,
     "skins": 1,
     "jointCounts": [
       5
@@ -140,9 +130,9 @@
     ]
   },
   "files": {
-    "AssetDefinition.json": "4314534dd7a1ec350f837f8be3547320ffaf23792c845368815603575e75ebe9",
-    "B1F_WindupDuck.bin": "7bd9b17bbaedd7cb5c9dca33b9426144f7acd638b77dfef02e506906248bd714",
-    "B1F_WindupDuck.gltf": "a6f735f981c81e9ca017bc02adc5c83a9f05682752bc8940f8c9ccea57e444a3",
+    "AssetDefinition.json": "d9de168f7fedb3926e66834dc028cd83688ed28135947c9061012302028961b9",
+    "B1F_WindupDuck.bin": "186ce42ca2c625e7020d44d1489400c3ee296330699005a74815adc1d608ae11",
+    "B1F_WindupDuck.gltf": "48cad45b6fac397cb268abbf662b9e677780b3f519a2296d6f6a1a25492e15ee",
     "Textures/Texture0.png": "55fd187477a0fe94bddb7b178c17c7cd3757430d42ed9316c2095b0f973e7293",
     "Textures/Texture1.png": "94d08e512ba6fbdfcd87719bc48c7a8a7f3bc36ab8084cb64057e193fec32591",
     "Textures/Texture2.png": "dc8d72cb556b82c1571bf69d1774982a3481c49a1cf3f43529fe022f78ab2b6a",
