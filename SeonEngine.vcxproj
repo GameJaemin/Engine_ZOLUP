@@ -51,6 +51,7 @@
     <ClCompile Include="Editor\Source\ComponentVisualizer.cpp" />
     <ClCompile Include="Editor\Source\EditorComponentVisualizers.cpp" />
     <ClCompile Include="Editor\Source\ReflectionCaptureVisualizer.cpp" />
+    <ClCompile Include="Editor\Source\SplineVisualizer.cpp" />
     <ClCompile Include="Editor\Source\EditorViewport.cpp" />
     <ClCompile Include="Editor\Source\EditorWorldSession.cpp" />
     <ClCompile Include="Editor\Source\Panels\ContentBrowserPanel.cpp" />
@@ -146,6 +147,8 @@
     <ClCompile Include="Engine\Source\Component\SkyboxComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\ReflectionCaptureComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\SkyLightComponent.cpp" />
+    <ClCompile Include="Engine\Source\Component\SplineAnimateComponent.cpp" />
+    <ClCompile Include="Engine\Source\Component\SplineComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\SpotLightComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\StaticMeshComponent.cpp" />
     <ClCompile Include="Engine\Source\Component\TransformComponent.cpp" />
@@ -277,6 +280,7 @@
     <ClInclude Include="Editor\Source\EditorExtensionRegistry.h" />
     <ClInclude Include="Editor\Source\EditorComponentVisualizers.h" />
     <ClInclude Include="Editor\Source\ReflectionCaptureVisualizer.h" />
+    <ClInclude Include="Editor\Source\SplineVisualizer.h" />
     <ClInclude Include="Editor\Source\EditorViewport.h" />
     <ClInclude Include="Editor\Source\EditorWorldSession.h" />
     <ClInclude Include="Editor\Source\Panels\ContentBrowserPanel.h" />
@@ -316,6 +320,8 @@
     <ClInclude Include="Engine\Source\Component\SkyboxComponent.h" />
     <ClInclude Include="Engine\Source\Component\ReflectionCaptureComponent.h" />
     <ClInclude Include="Engine\Source\Component\SkyLightComponent.h" />
+    <ClInclude Include="Engine\Source\Component\SplineAnimateComponent.h" />
+    <ClInclude Include="Engine\Source\Component\SplineComponent.h" />
     <ClInclude Include="Engine\Source\Component\SpotLightComponent.h" />
     <ClInclude Include="Engine\Source\Component\StaticMeshComponent.h" />
     <ClInclude Include="Engine\Source\Component\TransformComponent.h" />

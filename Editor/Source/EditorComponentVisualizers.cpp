@@ -8,6 +8,7 @@
 #include "ComponentVisualizer.h"
 #include "LightVisualizer.h"
 #include "ReflectionCaptureVisualizer.h"
+#include "SplineVisualizer.h"
 
 #include <imgui.h>
 
@@ -62,5 +63,6 @@ bool RegisterEditorComponentVisualizers(ComponentVisualizerRegistry& registry)
 	if (!registry.Register<AudioComponent>({ .drawIcon = DrawAudioIcon })) { return false; }
 	if (!registry.Register<ParticleSystemComponent>({ .drawIcon = DrawParticleSystemIcon })) { return false; }
 	if (!RegisterReflectionCaptureVisualizer(registry)) { return false; }
+	if (!RegisterSplineVisualizer(registry)) { return false; }
 	return RegisterColliderVisualizer(registry);
 }

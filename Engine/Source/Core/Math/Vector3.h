@@ -76,6 +76,12 @@ struct Vector3
 		return from * (1.0f - alpha) + to * alpha;
 	}
 
+	/**
+	 * p1에서 p2까지의 구심 Catmull-Rom 곡선 위 점을 반환한다. alpha가 0이면 p1, 1이면 p2다.
+	 * p0과 p3는 앞뒤 점이며 휘는 방향만 정한다. 이웃한 두 점이 겹치면 p1과 p2를 직선으로 잇는다.
+	 */
+	static Vector3 CatmullRom(const Vector3& p0, const Vector3& p1, const Vector3& p2, const Vector3& p3, float alpha);
+
 	float x = 0.0f;
 	float y = 0.0f;
 	float z = 0.0f;
