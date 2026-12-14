@@ -182,6 +182,7 @@
     <ClCompile Include="Engine\Source\Renderer\PostProcessPasses.cpp" />
     <ClCompile Include="Engine\Source\Renderer\PreComputeSlotAllocator.cpp" />
     <ClCompile Include="Engine\Source\Renderer\TextureRenderTarget2D.cpp" />
+    <ClCompile Include="Engine\Source\Renderer\ToonShadeFields.cpp" />
     <ClCompile Include="Engine\Source\Renderer\WidgetRenderer.cpp" />
     <ClCompile Include="Engine\Source\Renderer\MaterialFile.cpp" />
     <ClCompile Include="Engine\Source\Renderer\ParticleEffect.cpp" />
@@ -371,6 +372,7 @@
     <ClInclude Include="Engine\Source\Renderer\SceneRenderRequest.h" />
     <ClInclude Include="Engine\Source\Renderer\SceneShadowAtlases.h" />
     <ClInclude Include="Engine\Source\Renderer\TextureRenderTarget2D.h" />
+    <ClInclude Include="Engine\Source\Renderer\ToonShadeFields.h" />
     <ClInclude Include="Engine\Source\Renderer\ViewportRect.h" />
     <ClInclude Include="Engine\Source\Renderer\FurMaterialFields.h" />
     <ClInclude Include="Engine\Source\Renderer\FurRendering.h" />

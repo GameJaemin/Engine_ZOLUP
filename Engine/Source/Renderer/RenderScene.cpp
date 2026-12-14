@@ -497,6 +497,14 @@ void RenderScene::RemoveStaticMeshComponent(StaticMeshComponent* component)
 		boneDataIds.erase(boneData);
 	}
 
+	const auto toonParams = toonParamsIds.find(component);
+	if (toonParams != toonParamsIds.end())
+	{
+		// 0이면 아무것도 하지 않는다.
+		for (const Hakko::DataHub::DataBoxID id : toonParams->second) { Hakko::DataHub::DataBoxCustomizer::RemoveDataBox<DtB_Fur>(id); }
+		toonParamsIds.erase(toonParams);
+	}
+
 	const auto fur = furBuffers.find(component);
 	if (fur != furBuffers.end())
 	{
@@ -1121,7 +1129,7 @@ void RenderScene::ReleaseFurBufferEntries(const std::vector<FurBufferEntry>& ent
 	{
 		FurRendering::ReleaseFurBuffers(entry.buffers);
 		// 0이면 아무것도 하지 않는다.
-		Hakko::DataHub::DataBoxCustomizer::RemoveDataBox<DtB_Fur>(entry.furParamsId);
+		for (const Hakko::DataHub::DataBoxID furParamsId : entry.furParamsIdsByLayer) { Hakko::DataHub::DataBoxCustomizer::RemoveDataBox<DtB_Fur>(furParamsId); }
 		Hakko::DataHub::DataBoxCustomizer::RemoveDataBox<DtB_FurSim>(entry.simId);
 		Hakko::DataHub::DataBoxCustomizer::RemoveDataBox<DtB_FurSim>(entry.skinOnlySimId);
 	}
@@ -1135,12 +1143,33 @@ void RenderScene::ResetFurSimulation(const StaticMeshComponent* component)
 	for (FurBufferEntry& entry : found->second) { entry.needsReset = true; }
 }
 
+Hakko::DataHub::DataBoxID RenderScene::PrepareToonDraw(const StaticMeshComponent* component, std::size_t sectionIndex, std::size_t sectionCount, const ToonShadeParameters& toon, bool isSkinned, Hakko::DataHub::DrawPropID& outDrawPropID)
+{
+	outDrawPropID = FurRendering::FindPlainToonDrawProp(isSkinned);
+	if (outDrawPropID == 0)
+	{
+		Log::Write(LogLevel::Warning, "RenderScene", "Toon draw setting is missing, drawing with the default material");
+		return 0;
+	}
+
+	// 섹션을 건너뛰어도 칸이 어긋나지 않게 섹션 수만큼 미리 늘려 둔다.
+	std::vector<Hakko::DataHub::DataBoxID>& ids = toonParamsIds[component];
+	if (ids.size() < sectionCount) { ids.resize(sectionCount, 0); }
+	Hakko::DataHub::DataBoxID& id = ids[sectionIndex];
+	if (!StoreCustomDataBox(id, FurRendering::MakePlainToonParams(toon)))
+	{
+		Log::Write(LogLevel::Warning, "RenderScene", "Failed to store toon material data, drawing with the default material");
+		return 0;
+	}
+	return id;
+}
+
 bool RenderScene::HasFurBodySelfShadow(const std::vector<FurBufferEntry>& entries)
 {
 	return std::ranges::any_of(entries, [](const FurBufferEntry& entry) { return entry.material != nullptr && UsesFurBodySelfShadow(entry.material->parameters.fur); });
 }
 
-bool RenderScene::PrepareFurDraw(FurBufferEntry& entry, Hakko::DataHub::DataBoxID generalId, Hakko::DataHub::DataBoxID boneDataId, const DirectX::XMMATRIX& shaderWorldMatrix, float deltaSeconds, const ShadowCasterTargets& shadowTargets, bool drawBodyShadow, PreComputeSlotAllocator& computeSlots, std::uint8_t layer)
+bool RenderScene::PrepareFurDraw(FurBufferEntry& entry, Hakko::DataHub::DataBoxID generalId, Hakko::DataHub::DataBoxID boneDataId, const DirectX::XMMATRIX& shaderWorldMatrix, float deltaSeconds, const ShadowCasterTargets& shadowTargets, bool drawBodyShadow, bool showFurMask, PreComputeSlotAllocator& computeSlots, std::uint8_t layer)
 {
 	if (entry.buffers.bufferCount == 0) { return false; }
 
@@ -1153,7 +1182,8 @@ bool RenderScene::PrepareFurDraw(FurBufferEntry& entry, Hakko::DataHub::DataBoxI
 	Hakko::DataHub::TexPropID texProp = 0;
 	if (!HakkoResources::PrepareFurTextureProp(entry.material.get(), texProp)) { return false; }
 
-	if (!StoreCustomDataBox(entry.furParamsId, FurRendering::MakeFurParams(parameters.fur, parameters.furMaskTexture != nullptr)))
+	Hakko::DataHub::DataBoxID& furParamsId = entry.furParamsIdsByLayer[layer];
+	if (!StoreCustomDataBox(furParamsId, FurRendering::MakeFurParams(parameters.fur, parameters.toon, parameters.furMaskTexture != nullptr, showFurMask)))
 	{
 		Log::Write(LogLevel::Warning, "RenderScene", "Failed to store fur material data");
 		return false;
@@ -1204,7 +1234,7 @@ bool RenderScene::PrepareFurDraw(FurBufferEntry& entry, Hakko::DataHub::DataBoxI
 
 	FurRendering::ShellDraw draw;
 	draw.generalId = generalId;
-	draw.furParamsId = entry.furParamsId;
+	draw.furParamsId = furParamsId;
 	draw.texProp = texProp;
 	draw.drawProp = drawProp;
 	draw.shellCount = static_cast<std::uint32_t>(parameters.fur.shellCount);
@@ -1733,7 +1763,7 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 		{
 			const StaticMeshSection section = mesh->GetSection(sectionIndex);
 			const std::shared_ptr<const Material>& material = component->GetActiveMaterial(section.materialIndex);
-			const bool isBlended = material != nullptr && material->parameters.alphaMode == MaterialAlphaMode::Blend;
+			const bool isBlended = material != nullptr && material->parameters.UsesAlphaBlend();
 			// 투명 섹션은 그림자를 만들지 않는다. 화면 밖이면서 그림자도 필요 없는 섹션은 데이터도 준비하지 않는다.
 			const bool drawSectionShadow = castShadow && !isBlended;
 			if (!drawCamera && !drawSectionShadow) { continue; }
@@ -1804,7 +1834,7 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 					FurDrawState& state = furDrawStates[static_cast<std::size_t>(furEntry - furEntries->begin())];
 					if (state == FurDrawState::Undecided)
 					{
-						state = PrepareFurDraw(*furEntry, objectDataId, boneDataId, shaderWorldMatrix, furDeltaSeconds, shadowTargets, castBodyShadow, computeSlots, layer) ? FurDrawState::Shell : FurDrawState::Fallback;
+						state = PrepareFurDraw(*furEntry, objectDataId, boneDataId, shaderWorldMatrix, furDeltaSeconds, shadowTargets, castBodyShadow, view.showFurMask, computeSlots, layer) ? FurDrawState::Shell : FurDrawState::Fallback;
 						if (state == FurDrawState::Shell)
 						{
 							// 외곽선은 털끝이 아니라 피부 윤곽이다. 털 계산이 스키닝한 일반 결과 메시라 정적 정점용 채우기로 그린다.
@@ -1819,9 +1849,15 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 				}
 			}
 
-			// 실패 이유는 PrepareMaterialDrawProp이 먼저 남긴다.
+			// Toon 재질은 툰 값 상자를 칸 FurParamsSlot에 꽂아 그린다. 준비에 실패하면 0이며 아래에서 기본 재질로 그린다.
 			Hakko::DataHub::DrawPropID drawPropID = 0;
-			if (!HakkoResources::PrepareMaterialDrawProp(material.get(), isSkinned, drawPropID))
+			Hakko::DataHub::DataBoxID toonParamsId = 0;
+			if (material != nullptr && material->parameters.shadingModel == MaterialShadingModel::Toon)
+			{
+				toonParamsId = PrepareToonDraw(component, sectionIndex, mesh->GetSectionCount(), material->parameters.toon, isSkinned, drawPropID);
+			}
+			// 실패 이유는 PrepareMaterialDrawProp이 먼저 남긴다.
+			if (toonParamsId == 0 && !HakkoResources::PrepareMaterialDrawProp(material.get(), isSkinned, drawPropID))
 			{
 				ClearDrawRequests(layer);
 				return false;
@@ -1854,7 +1890,8 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 				request.optionalId = boneDataId;
 				if (drawCamera)
 				{
-					Hakko::DataHub::SendRTB(request, layer);
+					if (toonParamsId != 0) { FurRendering::SendPlainToonDraw(request, toonParamsId, layer); }
+					else { Hakko::DataHub::SendRTB(request, layer); }
 					SendMeshOutline(request, isSkinned, component, outlineColorIds, layer);
 				}
 
@@ -1922,6 +1959,7 @@ void RenderScene::ClearObjectDataIds()
 	boneDataIds.clear();
 	particleBuffers.clear();
 	furBuffers.clear();
+	toonParamsIds.clear();
 	meshBounds.clear();
 	debugColorIds.clear();
 }

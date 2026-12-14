@@ -370,6 +370,9 @@
     <ClCompile Include="Engine\Source\Renderer\TextureRenderTarget2D.cpp">
       <Filter>Engine\Source\Renderer</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Renderer\ToonShadeFields.cpp">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Renderer\WidgetRenderer.cpp">
       <Filter>Engine\Source\Renderer</Filter>
     </ClCompile>
@@ -895,6 +898,9 @@
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\TextureRenderTarget2D.h">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Renderer\ToonShadeFields.h">
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\ViewportRect.h">

@@ -36,6 +36,7 @@ struct FrameShadowPasses;
 struct Frustum;
 struct Matrix4x4;
 struct ShadowCasterTargets;
+struct ToonShadeParameters;
 struct ParticleSettings;
 struct SceneRenderRequest;
 struct SceneView;
@@ -260,8 +261,10 @@ private:
 		std::vector<std::size_t> sectionIndices;
 		// bufferCount가 0이면 만들기에 실패한 것이며 메시, 재질 및 섹션이 바뀔 때까지 다시 시도하지 않는다.
 		FurRendering::FurBuffers buffers;
-		// 재질 값(DtB_Fur)과 계산 값(DtB_FurSim) DataBox다. 0이면 아직 만들지 않았다. 버퍼를 해제할 때 함께 지운다.
-		Hakko::DataHub::DataBoxID furParamsId = 0;
+		// 재질 값 DtB_Fur다. 렌더러는 모든 레이어를 준비한 뒤 그리므로, 뷰마다 다른 값을 쓸 수 있게 레이어 번호마다 둔다.
+		// 0이면 그 레이어에서 아직 만들지 않았다. 버퍼를 해제할 때 함께 지운다.
+		std::array<Hakko::DataHub::DataBoxID, RENDER_LAYER_MAX> furParamsIdsByLayer{};
+		// 계산 값 DtB_FurSim이다. 0이면 아직 만들지 않았다. 버퍼를 해제할 때 함께 지운다.
 		Hakko::DataHub::DataBoxID simId = 0;
 		// 스킨 메시에서 피부 위치만 다시 계산하는 DtB_FurSim이다(dt 0, reset 0). simId와 나눠 같은 프레임 다른 레이어의 시간 값을 덮지 않는다.
 		Hakko::DataHub::DataBoxID skinOnlySimId = 0;
@@ -290,13 +293,24 @@ private:
 	 * boneDataId가 0이 아니면(스킨 메시) 그 밖의 레이어에서도 털끝은 두고 피부 위치만 다시 계산한다. 아니면 같은 결과를 그리기만 한다.
 	 * shadowTargets의 그림자 액션(캐스케이드 0, 로컬 조명 칸)에 셸을 재질의 shadowCast 범위로 보낸다. 그림자를 보내지 못해도 셸은 그린 것으로 본다.
 	 * drawBodyShadow면 털 몸통 그림자 맵에 피부 겹만 보낸다.
+	 * showFurMask면 털 값의 마스크 보기 비트를 켜서 셸을 마스크 흑백으로 그린다. 그림자는 깊이만 쓰므로 영향이 없다.
 	 * 버퍼, DrawProp, 텍스처 조합, 계산 칸 중 하나라도 없으면 false를 반환하며 부르는 쪽이 털 없이 일반 재질로 그린다.
 	 * generalId는 그 레이어 첫 털 섹션의 객체 데이터다. 월드 행렬이 객체마다 하나라 계산과 셸 그리기에 같이 쓴다.
 	 */
-	bool PrepareFurDraw(FurBufferEntry& entry, Hakko::DataHub::DataBoxID generalId, Hakko::DataHub::DataBoxID boneDataId, const DirectX::XMMATRIX& shaderWorldMatrix, float deltaSeconds, const ShadowCasterTargets& shadowTargets, bool drawBodyShadow, PreComputeSlotAllocator& computeSlots, std::uint8_t layer);
+	bool PrepareFurDraw(FurBufferEntry& entry, Hakko::DataHub::DataBoxID generalId, Hakko::DataHub::DataBoxID boneDataId, const DirectX::XMMATRIX& shaderWorldMatrix, float deltaSeconds, const ShadowCasterTargets& shadowTargets, bool drawBodyShadow, bool showFurMask, PreComputeSlotAllocator& computeSlots, std::uint8_t layer);
 
 	// 키는 비소유다. 컴포넌트를 제거할 때 버퍼를 해제하고 항목도 지운다. 값은 재질이 처음 나온 섹션 순서다.
 	std::unordered_map<const StaticMeshComponent*, std::vector<FurBufferEntry>> furBuffers;
+
+	/**
+	 * Toon 재질 섹션의 툰 값 상자(DtB_Fur)를 toon 값으로 채우고 정점 종류에 맞는 그리기 설정을 outDrawPropID에 넣는다.
+	 * 성공하면 상자 ID를, 그리기 설정이나 상자가 없으면 경고를 남기고 0을 반환한다. 0이면 부르는 쪽이 기본 재질 그리기로 그린다.
+	 */
+	Hakko::DataHub::DataBoxID PrepareToonDraw(const StaticMeshComponent* component, std::size_t sectionIndex, std::size_t sectionCount, const ToonShadeParameters& toon, bool isSkinned, Hakko::DataHub::DrawPropID& outDrawPropID);
+
+	// Toon 재질 섹션의 DtB_Fur ID다. 섹션 번호가 칸 번호이고 0은 아직 만들지 않은 칸이다. 뷰마다 달라지는 값이 없어 레이어로 나누지 않는다.
+	// 키는 비소유다. 객체 데이터처럼 메시를 바꿔 섹션이 줄어도 컴포넌트를 제거할 때까지 보관한다.
+	std::unordered_map<const StaticMeshComponent*, std::vector<Hakko::DataHub::DataBoxID>> toonParamsIds;
 
 	// 털 몸통 자기 그림자 프리셋(DtB_ShadowPreset) ID다. 처음 켤 때 만들고 ReleaseLightData에서 레이어 칸을 비운 뒤 지운다. 0이면 아직 없다.
 	Hakko::DataHub::DataBoxID furBodyShadowPresetId = 0;

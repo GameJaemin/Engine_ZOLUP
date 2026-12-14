@@ -11,10 +11,12 @@
 
 class StaticMesh;
 struct FurMaterialParameters;
+struct ToonShadeParameters;
 
 namespace Hakko::DataHub
 {
 	struct RenderTransferBox_ActionDraw;
+	struct RenderTransferBox_DrawRequestOpaque;
 }
 
 // 털 셰이더(Engine/Content/Shaders/Fur/fur.hlsli)의 FUR_PARAMS와 같은 배치다. 필드 이름과 순서를 셰이더와 맞춘다.
@@ -54,7 +56,7 @@ struct alignas(256) DtB_Fur : Hakko::DataHub::DataBox_Custom
 	float rimPower;
 	float backStrength;
 	float backPower;
-	// 털이 아닌 면의 툰 조명(plainToon_PS)용 자리다. 엔진은 그 셰이더를 쓰지 않아 털에서는 읽지 않는다.
+	// 툰 조명에서 털 마스크가 비는 맨살 자리의 하이라이트와 금속 반사 세기다. 털에는 쓰지 않는다.
 	float specStrength;
 	float pad2;
 	float pad3;
@@ -97,12 +99,14 @@ namespace FurRendering
 	inline constexpr const char* ShellDrawPropName = "Fur_Shell";
 	inline constexpr const char* ShellToonDrawPropName = "Fur_Shell_Toon";
 	inline constexpr const char* ShellShadowDrawPropName = "Fur_Shell_Shadow";
+	inline constexpr const char* PlainToonDrawPropName = "Fur_PlainToon";
+	inline constexpr const char* PlainToonSkinnedDrawPropName = "Fur_PlainToon_Skinned";
 
 	/** 털 DataBox 타입을 등록한다. 렌더러 Init 전에 한 번 부른다. Init 뒤에 등록한 타입의 칸은 렌더러가 무시한다. */
 	void RegisterDataBoxTypes();
 
 	/**
-	 * 털 셰이더 다섯 개와 DrawProp 세 개를 등록한다. DataHub 초기화 뒤 메인 스레드에서 부른다.
+	 * 털 셰이더 다섯 개, Toon 재질 셰이더(plainToon_PS)와 DrawProp 다섯 개를 등록한다. DataHub 초기화 뒤 메인 스레드에서 부른다.
 	 * 실패하면 로그를 남기고 false를 반환한다. 털만 쓸 수 없게 되며, 이후 단계는 DrawProp이 없으면 털 없이 그린다.
 	 */
 	bool RegisterShaders();
@@ -132,8 +136,8 @@ namespace FurRendering
 	/** bufferCount가 0이 아니면 연결 메시 두 개와 버퍼 세 개를 해제하고 해제 명령을 보낸다. 실제 해제는 같은 프레임의 렌더러 처리에서 일어난다. */
 	void ReleaseFurBuffers(const FurBuffers& buffers);
 
-	/** 재질 값을 셰이더 배치로 옮긴다. hasMask면 털 마스크(텍스처 칸 3)를 읽게 한다. */
-	DtB_Fur MakeFurParams(const FurMaterialParameters& fur, bool hasMask);
+	/** 털 값과 툰 명암 값을 셰이더 배치로 옮긴다. hasMask면 털 마스크(텍스처 칸 3)를 읽게 한다. showMask면 셰이더가 조명 없이 마스크 값을 출력한다. */
+	DtB_Fur MakeFurParams(const FurMaterialParameters& fur, const ToonShadeParameters& toon, bool hasMask, bool showMask);
 
 	/** 계산 값을 만든다. deltaSeconds(초)는 이번 계산에서 흐른 시간이고, reset이면 털끝을 쉬는 자리에 놓는다. */
 	DtB_FurSim MakeFurSim(const FurMaterialParameters& fur, std::uint32_t vertexCount, float deltaSeconds, bool reset);
@@ -169,6 +173,15 @@ namespace FurRendering
 
 	/** buffers의 셸을 털 그림자 DrawProp으로 shadowAction에 보낸다. 털 겹까지 그림자에 들어간다. 메시나 DrawProp이 없으면 false다. */
 	bool SendShellShadow(const FurBuffers& buffers, const ShellDraw& draw, Hakko::DataHub::RenderTransferBox_ActionDraw& shadowAction);
+
+	/** Toon 재질용 DtB_Fur다. 툰 명암 값만 채우고 나머지는 0이다. plainToon_PS는 툰 값만 읽는다. */
+	DtB_Fur MakePlainToonParams(const ToonShadeParameters& toon);
+
+	/** Toon 재질의 그리기 설정이다. 정점 종류만 다르다. 등록에 실패했으면 0이다. */
+	Hakko::DataHub::DrawPropID FindPlainToonDrawProp(bool isSkinned);
+
+	/** opaque를 칸 FurParamsSlot에 toonParamsId를 꽂아 layer의 불투명 액션에 보낸다. 디퍼드는 GBuffer, 포워드는 EarlyZ와 OPQ다. 레이어가 없으면 false다. */
+	bool SendPlainToonDraw(const Hakko::DataHub::RenderTransferBox_DrawRequestOpaque& opaque, Hakko::DataHub::DataBoxID toonParamsId, std::uint8_t layer);
 
 	/** buffers의 일반 결과 메시 ID다. 털 계산이 스키닝만 한 털 섹션의 피부 표면이며 서브메시 0 하나다. 없으면 0이다. */
 	Hakko::DataHub::MeshID FindPlainMeshId(const FurBuffers& buffers);

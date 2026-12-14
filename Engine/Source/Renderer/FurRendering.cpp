@@ -91,6 +91,26 @@ namespace
 		Log::Write(LogLevel::Error, "Fur", std::string("Failed to create fur draw setting: ") + name);
 		return false;
 	}
+
+	/** opaque를 칸 FurParamsSlot에 furParamsId를 꽂아 layer의 불투명 액션에 보낸다. 디퍼드는 GBuffer, 포워드는 EarlyZ와 OPQ다. 레이어가 없으면 false다. */
+	bool SendOpaqueWithFurParams(const Hakko::DataHub::RTB_DrawOPQ& opaque, Hakko::DataHub::DataBoxID furParamsId, std::uint8_t layer)
+	{
+		if (layer >= Hakko::DataHub::LayerList.size()) { return false; }
+
+		// 칸 FurParamsSlot을 채우려고 기본 SendRTB(RTB_DrawOPQ) 대신 요청을 직접 만들어 같은 액션에 넣는다.
+		Hakko::DataHub::RTB_DrawRequest request = Hakko::DataHub::MakeDrawRequest(opaque);
+		request.dataBoxIds[FurRendering::FurParamsSlot] = furParamsId;
+
+		Hakko::DataHub::RTB_Layer& target = Hakko::DataHub::LayerList[layer];
+		if (target.pipelineType == Hakko::DataHub::Layer_PipelineType_Deferred)
+		{
+			Hakko::DataHub::SendRTB(request, target.actionGBuffer);
+			return true;
+		}
+		if (target.actionEarlyZ.output.useDS) { Hakko::DataHub::SendRTB(request, target.actionEarlyZ); }
+		Hakko::DataHub::SendRTB(request, target.actionOPQ);
+		return true;
+	}
 }
 
 namespace FurRendering
@@ -109,7 +129,8 @@ namespace FurRendering
 		const Hakko::DataHub::ShaderID shadowVS = RegisterFurShader("furShellShadow_VS.hlsl", Hakko::DataHub::ShaderType_VS);
 		const Hakko::DataHub::ShaderID shellPS = RegisterFurShader("furShell_PS.hlsl", Hakko::DataHub::ShaderType_PS);
 		const Hakko::DataHub::ShaderID shellToonPS = RegisterFurShader("furShellToon_PS.hlsl", Hakko::DataHub::ShaderType_PS);
-		if (simulationCS == 0 || shellVS == 0 || shadowVS == 0 || shellPS == 0 || shellToonPS == 0) { return false; }
+		const Hakko::DataHub::ShaderID plainToonPS = RegisterFurShader("plainToon_PS.hlsl", Hakko::DataHub::ShaderType_PS);
+		if (simulationCS == 0 || shellVS == 0 || shadowVS == 0 || shellPS == 0 || shellToonPS == 0 || plainToonPS == 0) { return false; }
 
 		// 털 셸은 털 사이를 잘라 내므로 AlphaClip으로 그린다. 정점은 털 컴퓨트 결과 버퍼를 정적 정점으로 읽는다.
 		Hakko::DataHub::DrawProp shell{};
@@ -127,10 +148,27 @@ namespace FurRendering
 		shellShadow.VSId = shadowVS;
 		shellShadow.depthBias = Hakko::DataHub::DrawProp_DepthBias_ShadowCaster;
 
-		// 실패한 것을 모두 로그로 남기려고 &&가 아니라 &로 이어 셋 다 만들어 본다.
+		// Toon 재질은 렌더러 기본 월드 VS로 일반 메시를 불투명하게 그린다. 정적과 스킨 메시는 정점 종류만 다르다.
+		Hakko::DataHub::DrawProp plainToon{};
+		plainToon.depthUsage = Hakko::DataHub::DrawProp_DepthUsage_Opaque;
+		plainToon.cullType = Hakko::DataHub::DrawProp_CullType_Back;
+		plainToon.blendType = Hakko::DataHub::DrawProp_BlendType_None;
+		plainToon.fillType = Hakko::DataHub::DrawProp_FillType_Solid;
+		plainToon.depthBias = Hakko::DataHub::DrawProp_DepthBias_None;
+		plainToon.topology = Hakko::DataHub::DrawProp_Topology_TriangleList;
+		plainToon.vertexType = Hakko::DataHub::VertexType_Static;
+		plainToon.VSId = RESERVED_SHADER_WORLD_VS_ID;
+		plainToon.PSId = plainToonPS;
+
+		Hakko::DataHub::DrawProp plainToonSkinned = plainToon;
+		plainToonSkinned.vertexType = Hakko::DataHub::VertexType_Skinned;
+
+		// 실패한 것을 모두 로그로 남기려고 &&가 아니라 &로 이어 모두 만들어 본다.
 		const bool created = CreateFurDrawProp(ShellDrawPropName, shell)
 			& CreateFurDrawProp(ShellToonDrawPropName, shellToon)
-			& CreateFurDrawProp(ShellShadowDrawPropName, shellShadow);
+			& CreateFurDrawProp(ShellShadowDrawPropName, shellShadow)
+			& CreateFurDrawProp(PlainToonDrawPropName, plainToon)
+			& CreateFurDrawProp(PlainToonSkinnedDrawPropName, plainToonSkinned);
 		return created;
 	}
 
@@ -250,7 +288,7 @@ void FurRendering::ReleaseFurBuffers(const FurBuffers& buffers)
 	Hakko::DataHub::SendRTB(release);
 }
 
-DtB_Fur FurRendering::MakeFurParams(const FurMaterialParameters& fur, bool hasMask)
+DtB_Fur FurRendering::MakeFurParams(const FurMaterialParameters& fur, const ToonShadeParameters& toon, bool hasMask, bool showMask)
 {
 	DtB_Fur params{};
 	params.length = fur.length;
@@ -269,18 +307,19 @@ DtB_Fur FurRendering::MakeFurParams(const FurMaterialParameters& fur, bool hasMa
 	params.colorJitter = fur.colorJitter;
 	params.fineDensity = fur.fineDensity;
 	params.fineVariation = fur.fineVariation;
-	params.flags = (hasMask ? FurFlag_UseMap : 0U) | (fur.multiplyBaseColorTexture ? FurFlag_TexBlend : 0U);
+	params.flags = (hasMask ? FurFlag_UseMap : 0U) | (fur.multiplyBaseColorTexture ? FurFlag_TexBlend : 0U) | (showMask ? FurFlag_ShowMask : 0U);
 	params.wrap = fur.wrap;
-	params.shadeColor = ToFloat3(fur.shadeColor);
-	params.shadeStrength = fur.shadeStrength;
-	params.shadeThreshold = fur.shadeThreshold;
-	params.shadeSoftness = fur.shadeSoftness;
+	params.shadeColor = ToFloat3(toon.shadeColor);
+	params.shadeStrength = toon.shadeStrength;
+	params.shadeThreshold = toon.shadeThreshold;
+	params.shadeSoftness = toon.shadeSoftness;
 	params.shadeJitter = fur.shadeJitter;
-	params.envAmount = fur.envAmount;
-	params.rimStrength = fur.rimStrength;
-	params.rimPower = fur.rimPower;
+	params.envAmount = toon.envAmount;
+	params.rimStrength = toon.rimStrength;
+	params.rimPower = toon.rimPower;
 	params.backStrength = fur.backStrength;
 	params.backPower = fur.backPower;
+	params.specStrength = toon.specStrength;
 	return params;
 }
 
@@ -342,24 +381,33 @@ bool FurRendering::SetCompute(const FurBuffers& buffers, std::uint8_t layer, std
 
 bool FurRendering::SendShellDraw(const FurBuffers& buffers, const ShellDraw& draw, std::uint8_t layer)
 {
-	if (layer >= Hakko::DataHub::LayerList.size()) { return false; }
-
 	Hakko::DataHub::RTB_DrawOPQ opaque{};
 	if (!MakeShellOpaque(buffers, draw, opaque)) { return false; }
+	return SendOpaqueWithFurParams(opaque, draw.furParamsId, layer);
+}
 
-	// 칸 FurParamsSlot을 채우려고 기본 SendRTB(RTB_DrawOPQ) 대신 요청을 직접 만들어 같은 액션에 넣는다.
-	Hakko::DataHub::RTB_DrawRequest request = Hakko::DataHub::MakeDrawRequest(opaque);
-	request.dataBoxIds[FurParamsSlot] = draw.furParamsId;
+DtB_Fur FurRendering::MakePlainToonParams(const ToonShadeParameters& toon)
+{
+	DtB_Fur params{};
+	params.shadeColor = ToFloat3(toon.shadeColor);
+	params.shadeStrength = toon.shadeStrength;
+	params.shadeThreshold = toon.shadeThreshold;
+	params.shadeSoftness = toon.shadeSoftness;
+	params.envAmount = toon.envAmount;
+	params.rimStrength = toon.rimStrength;
+	params.rimPower = toon.rimPower;
+	params.specStrength = toon.specStrength;
+	return params;
+}
 
-	Hakko::DataHub::RTB_Layer& target = Hakko::DataHub::LayerList[layer];
-	if (target.pipelineType == Hakko::DataHub::Layer_PipelineType_Deferred)
-	{
-		Hakko::DataHub::SendRTB(request, target.actionGBuffer);
-		return true;
-	}
-	if (target.actionEarlyZ.output.useDS) { Hakko::DataHub::SendRTB(request, target.actionEarlyZ); }
-	Hakko::DataHub::SendRTB(request, target.actionOPQ);
-	return true;
+Hakko::DataHub::DrawPropID FurRendering::FindPlainToonDrawProp(bool isSkinned)
+{
+	return Hakko::DataHub::GetDrawPropId(isSkinned ? PlainToonSkinnedDrawPropName : PlainToonDrawPropName);
+}
+
+bool FurRendering::SendPlainToonDraw(const Hakko::DataHub::RTB_DrawOPQ& opaque, Hakko::DataHub::DataBoxID toonParamsId, std::uint8_t layer)
+{
+	return SendOpaqueWithFurParams(opaque, toonParamsId, layer);
 }
 
 bool FurRendering::SendShellShadow(const FurBuffers& buffers, const ShellDraw& draw, Hakko::DataHub::RenderTransferBox_ActionDraw& shadowAction)

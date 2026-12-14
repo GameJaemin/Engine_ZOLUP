@@ -89,14 +89,7 @@ namespace
 
 		fields.push_back(MakeFieldInfo<Fur, Fur>("lightingStyle", &GetLightingStyle, &SetLightingStyle, { .enumNames = { "Lit", "Toon" }, .category = "Lighting" }));
 		fields.push_back(MakeMemberField("wrap", &Fur::wrap, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 2.0f, .category = "Lighting", .visibleWhen = litOnly }));
-		fields.push_back(MakeMemberField("shadeColor", &Fur::shadeColor, { .isColor = true, .category = "Lighting", .visibleWhen = toonOnly }));
-		fields.push_back(MakeMemberField("shadeStrength", &Fur::shadeStrength, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 1.0f, .category = "Lighting", .visibleWhen = toonOnly }));
-		fields.push_back(MakeMemberField("shadeThreshold", &Fur::shadeThreshold, { .dragSpeed = 0.01f, .minValue = -1.0f, .maxValue = 1.0f, .category = "Lighting", .visibleWhen = toonOnly }));
-		fields.push_back(MakeMemberField("shadeSoftness", &Fur::shadeSoftness, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 1.0f, .category = "Lighting", .visibleWhen = toonOnly }));
 		fields.push_back(MakeMemberField("shadeJitter", &Fur::shadeJitter, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 1.0f, .category = "Lighting", .visibleWhen = toonOnly }));
-		fields.push_back(MakeMemberField("envAmount", &Fur::envAmount, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 2.0f, .category = "Lighting", .visibleWhen = toonOnly }));
-		fields.push_back(MakeMemberField("rimStrength", &Fur::rimStrength, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 2.0f, .category = "Lighting", .visibleWhen = toonOnly }));
-		fields.push_back(MakeMemberField("rimPower", &Fur::rimPower, { .dragSpeed = 0.01f, .minValue = 0.5f, .maxValue = 8.0f, .category = "Lighting", .visibleWhen = toonOnly }));
 		fields.push_back(MakeMemberField("backStrength", &Fur::backStrength, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 3.0f, .category = "Lighting", .visibleWhen = toonOnly }));
 		fields.push_back(MakeMemberField("backPower", &Fur::backPower, { .dragSpeed = 0.05f, .minValue = 0.5f, .maxValue = 16.0f, .category = "Lighting", .visibleWhen = toonOnly }));
 		fields.push_back(MakeFieldInfo<Fur, Fur>("shadowCast", &GetShadowCast, &SetShadowCast, { .enumNames = { "Full", "Body" }, .category = "Lighting" }));
@@ -173,14 +166,7 @@ std::optional<std::string_view> FindInvalidFurMaterialField(const FurMaterialPar
 	if (!IsInRange(fur.rootDarkness, 0.0f, 1.0f)) { return "rootDarkness"; }
 	if (!IsInRange(fur.colorJitter, 0.0f, 1.0f)) { return "colorJitter"; }
 	if (!IsFiniteNonNegative(fur.wrap)) { return "wrap"; }
-	if (!IsUnitColor(fur.shadeColor)) { return "shadeColor"; }
-	if (!IsInRange(fur.shadeStrength, 0.0f, 1.0f)) { return "shadeStrength"; }
-	if (!IsInRange(fur.shadeThreshold, -1.0f, 1.0f)) { return "shadeThreshold"; }
-	if (!IsInRange(fur.shadeSoftness, 0.0f, 1.0f)) { return "shadeSoftness"; }
 	if (!IsInRange(fur.shadeJitter, 0.0f, 1.0f)) { return "shadeJitter"; }
-	if (!IsFiniteNonNegative(fur.envAmount)) { return "envAmount"; }
-	if (!IsFiniteNonNegative(fur.rimStrength)) { return "rimStrength"; }
-	if (!IsFinitePositive(fur.rimPower)) { return "rimPower"; }
 	if (!IsFiniteNonNegative(fur.backStrength)) { return "backStrength"; }
 	if (!IsFinitePositive(fur.backPower)) { return "backPower"; }
 	if (!IsFinitePositive(fur.stiffness)) { return "stiffness"; }
