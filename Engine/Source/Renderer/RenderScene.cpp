@@ -153,24 +153,6 @@ namespace
 		Hakko::DataHub::SendRTB(Hakko::DataHub::MakeDebugMaskRequest(request, found->second, fillDrawPropID), layer);
 	}
 
-	AABB CalculateLocalBounds(const StaticMesh& mesh)
-	{
-		if (mesh.vertices.empty()) { return AABB{}; }
-
-		AABB bounds{ mesh.vertices.front().position, mesh.vertices.front().position };
-		for (const MeshVertex& vertex : mesh.vertices)
-		{
-			const Vector3& position = vertex.position;
-			bounds.minimum.x = (std::min)(bounds.minimum.x, position.x);
-			bounds.minimum.y = (std::min)(bounds.minimum.y, position.y);
-			bounds.minimum.z = (std::min)(bounds.minimum.z, position.z);
-			bounds.maximum.x = (std::max)(bounds.maximum.x, position.x);
-			bounds.maximum.y = (std::max)(bounds.maximum.y, position.y);
-			bounds.maximum.z = (std::max)(bounds.maximum.z, position.z);
-		}
-		return bounds;
-	}
-
 	float LightBrightness(const Hakko::DataHub::DataBox_RenderLight& light)
 	{
 		const float luminance = light.color.x * 0.2126f + light.color.y * 0.7152f + light.color.z * 0.0722f;
@@ -1348,7 +1330,7 @@ bool RenderScene::PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, cons
 		const auto bounds = meshBounds.try_emplace(mesh->GetInstanceID());
 		if (bounds.second)
 		{
-			bounds.first->second = CalculateLocalBounds(*mesh);
+			bounds.first->second = mesh->CalculateLocalBounds();
 		}
 		const AABB& localBounds = bounds.first->second;
 		const AABB worldBounds = localBounds.Transformed(worldMatrix);
