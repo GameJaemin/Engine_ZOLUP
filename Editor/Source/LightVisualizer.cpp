@@ -122,7 +122,7 @@ bool RegisterLightVisualizers(ComponentVisualizerRegistry& registry)
 {
 	if (!registry.Register<LightComponent>({ .drawIcon = DrawLightIcon })) { return false; }
 
-	ComponentVisualizer point{ .showName = ShowName };
+	ComponentVisualizer point{ .showName = ShowName, .showCategory = "Components" };
 	point.drawLines = [](const Component& component, GizmoView view, VisualizerSelection selection)
 	{
 		if (!ShouldDraw(selection, view)) { return; }
@@ -130,7 +130,7 @@ bool RegisterLightVisualizers(ComponentVisualizerRegistry& registry)
 	};
 	if (!registry.Register<PointLightComponent>(std::move(point))) { return false; }
 
-	ComponentVisualizer spot{ .showName = ShowName };
+	ComponentVisualizer spot{ .showName = ShowName, .showCategory = "Components" };
 	spot.drawLines = [](const Component& component, GizmoView view, VisualizerSelection selection)
 	{
 		if (!ShouldDraw(selection, view)) { return; }
@@ -138,7 +138,7 @@ bool RegisterLightVisualizers(ComponentVisualizerRegistry& registry)
 	};
 	if (!registry.Register<SpotLightComponent>(std::move(spot))) { return false; }
 
-	ComponentVisualizer directional{ .showName = ShowName };
+	ComponentVisualizer directional{ .showName = ShowName, .showCategory = "Components" };
 	directional.drawLines = [](const Component& component, GizmoView view, VisualizerSelection selection)
 	{
 		if (!ShouldDraw(selection, view)) { return; }

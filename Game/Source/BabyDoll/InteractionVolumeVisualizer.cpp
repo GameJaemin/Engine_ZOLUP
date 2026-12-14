@@ -263,14 +263,15 @@ namespace
 
 bool RegisterInteractionVolumeVisualizer(ComponentVisualizerRegistry& registry)
 {
-	if(!registry.Register<PassageContentComponent>({.showName="통로 입구/출구",.drawLines=DrawPassagePoints}))return false;
-	if(!registry.Register<ObjectSoundEventComponent>({.showName="소리 반경",.drawIcon=DrawSoundIcon,.drawLines=DrawSoundRanges}))return false;
-	if(!registry.Register<SoundEmitterContentComponent>({.showName="소리 반경",.drawIcon=DrawSoundIcon,.drawLines=DrawSoundRanges}))return false;
-	if(!registry.Register<PrototypeTriggerVolumeComponent>({.showName="트리거 영역",.drawIcon=DrawTriggerIcon,.drawLines=DrawTriggerBox}))return false;
-	if(!registry.Register<PrototypeHidingAnchorComponent>({.showName="은신 진입/숨기/탈출",.drawIcon=DrawHidingMarkerIcon,.drawLines=DrawHidingMarker}))return false;
-	if(!registry.Register<PatrolRouteComponent>({.showName="순찰 경로",.drawIcon=DrawPatrolPointIcon,.iconTargets=PatrolPointTargets,.drawLines=DrawPatrolRoute}))return false;
+	if(!registry.Register<PassageContentComponent>({.showName="통로 입구/출구",.showCategory="Game",.drawLines=DrawPassagePoints}))return false;
+	if(!registry.Register<ObjectSoundEventComponent>({.showName="소리 반경",.showCategory="Game",.drawIcon=DrawSoundIcon,.drawLines=DrawSoundRanges}))return false;
+	if(!registry.Register<SoundEmitterContentComponent>({.showName="소리 반경",.showCategory="Game",.drawIcon=DrawSoundIcon,.drawLines=DrawSoundRanges}))return false;
+	if(!registry.Register<PrototypeTriggerVolumeComponent>({.showName="트리거 영역",.showCategory="Game",.drawIcon=DrawTriggerIcon,.drawLines=DrawTriggerBox}))return false;
+	if(!registry.Register<PrototypeHidingAnchorComponent>({.showName="은신 진입/숨기/탈출",.showCategory="Game",.drawIcon=DrawHidingMarkerIcon,.drawLines=DrawHidingMarker}))return false;
+	if(!registry.Register<PatrolRouteComponent>({.showName="순찰 경로",.showCategory="Game",.drawIcon=DrawPatrolPointIcon,.iconTargets=PatrolPointTargets,.drawLines=DrawPatrolRoute}))return false;
 	return registry.Register<PrototypePlacementComponent>({
 		.showName="상호작용 박스",
+		.showCategory="Game",
 		.drawLines=[](const Component& component,GizmoView view,VisualizerSelection)
 		{
 			const auto& p=static_cast<const PrototypePlacementComponent&>(component);

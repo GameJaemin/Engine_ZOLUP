@@ -33,5 +33,5 @@ namespace
 
 bool RegisterSplineVisualizer(ComponentVisualizerRegistry& registry)
 {
-	return registry.Register<SplineComponent>({ .showName = ShowName, .drawLines = DrawSplineLines });
+	return registry.Register<SplineComponent>({ .showName = ShowName, .showCategory = "Components", .drawLines = DrawSplineLines });
 }
