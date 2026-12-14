@@ -3,7 +3,7 @@
 	"objects": [{
 			"id": "e4a778d8-c9c8-4b52-b584-388efc6be0f9",
 			"name": "새 맵 시작 세트",
-			"children": ["3997556d-807a-4256-97ea-715280e0499c", "43978d65-974e-45fb-8ec0-2e4798931766", "1e0a432f-7b37-4b79-a75d-5ee7d4fb493b", "f383f2dd-1a3a-42d1-8ad4-a8ccfc41fa2b", "9c4081a0-35d9-477a-8a8a-2baa0692cdf7", "d5bcd700-ac77-472c-a150-c409bb9298d8"],
+			"children": ["3997556d-807a-4256-97ea-715280e0499c", "43978d65-974e-45fb-8ec0-2e4798931766", "f383f2dd-1a3a-42d1-8ad4-a8ccfc41fa2b", "9c4081a0-35d9-477a-8a8a-2baa0692cdf7", "d5bcd700-ac77-472c-a150-c409bb9298d8"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -25,15 +25,6 @@
 			"id": "43978d65-974e-45fb-8ec0-2e4798931766",
 			"name": "Player",
 			"prefab": "Game/Content/Prefabs/Characters/Player.prefab.json",
-			"transform": {
-				"position": [0.0, 0.0, -500.0],
-				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [1.0, 1.0, 1.0]
-			}
-		}, {
-			"id": "1e0a432f-7b37-4b79-a75d-5ee7d4fb493b",
-			"name": "플레이어 시작",
-			"prefab": "Game/Content/Prefabs/Kit/Player Start.prefab.json",
 			"transform": {
 				"position": [0.0, 0.0, -500.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],

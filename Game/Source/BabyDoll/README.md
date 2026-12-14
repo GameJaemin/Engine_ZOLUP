@@ -342,7 +342,19 @@ Binaries/v143/x64/Release/SeonEngine.exe --level-scenario-net-test --net-join=12
 
 **캐릭터 3인칭 카메라 (ThirdPersonCameraComponent)**
 
-`Prefabs/Characters/Player`의 루트에 `ThirdPersonCameraComponent`가 들어 있다. Play는 배치된 플레이어(GameRig 역할 player)에서 이 컴포넌트를 읽고, 그 값이 맵의 GameRules 카메라 값보다 우선한다. 컴포넌트가 없는 플레이어(예: 기존 Map_Prototype의 프리팹이 아닌 플레이어)는 GameRules 값을 그대로 쓰고 아래 편의 기능은 꺼진다. 같은 동작이 필요하면 Inspector에서 컴포넌트를 추가한다.
+**플레이어 프리팹 (Wendy + Teddy, 2026-12-14)**
+
+`Prefabs/Characters/Player`는 플레이어 시작 지점이자 캐릭터 그 자체다. 맵에 하나 놓으면 에디터에서 바로 모습이 보이고 Play는 그 자리에서 시작한다(별도 Player Start를 함께 두지 않는다).
+
+| 오브젝트 | 내용 |
+| --- | --- |
+| Player (루트) | GameRig 역할 player, PlayerStartContentComponent(시작 지점, 식별 ID는 맵에서 지정, L_1F는 `player.start`) |
+| Player visual / Authored Player model | Doll.gltf 인스턴스. 털 재질(Doll_Fur)은 `Doll_low_Part1` 덮어쓰기로 들어 있다. 크기·위치는 Play 때 Characters.json(키 120 등)이 정한다. |
+| Player local fill | 캐릭터 보조광(점광원). 색·세기·범위·높이·켜짐을 인스펙터에서 고치면 Play가 그 값을 쓴다. 숨기·기어가기 같은 낮은 자세에서는 높이 0.62배, 범위 0.69배로 줄인다. Play 중 인스펙터에서 바꾼 값도 바로 반영된다. |
+
+예전 복셀 곰인형 부품, 들고 있는 열쇠, 병아리 모자는 프리팹에서 뺐다(열쇠와 모자는 Play 때 코드가 만든다). 플레이어 오브젝트는 시나리오의 marker 숨김(메시 비우기) 대상에서 빠진다.
+
+`ThirdPersonCameraComponent`는 L_1F 카메라를 그대로 두려고 플레이어 프리팹에서 뺐다. Play는 배치된 플레이어(GameRig 역할 player)에 이 컴포넌트가 있으면 읽고, 그 값이 맵의 GameRules 카메라 값보다 우선한다. 컴포넌트가 없는 플레이어는 GameRules 값을 그대로 쓰고 아래 편의 기능은 꺼진다. 필요하면 Inspector에서 컴포넌트를 추가한다.
 
 | 묶음 | 필드 | 설명 |
 | --- | --- | --- |
