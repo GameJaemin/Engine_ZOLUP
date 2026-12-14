@@ -5,7 +5,9 @@
   "asset": "B1F_Conveyor",
   "blenderVersion": "5.2.3 LTS",
   "scriptHashes": {
-    "convert_asset.py": "e252fd7edb6b410941cf68fd1d155f8609333b07b713225496fbc3791b342c5d",
+    "bake_material_textures.py": "632ed8e9895c0b66630485d01270587106d9b424a0987614f45322f45c1b571b",
+    "collapse_uv_layers.py": "c1ad2452fee1ccfb6763c499402bc5aada052d0161c7300ed89b78ab00677b49",
+    "convert_asset.py": "e88f5937f2d3760c4732b59266fa39ad519a6ad3ad72a5c0afa7f5466a7e10e2",
     "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
   },
   "profile": {
@@ -39,17 +41,22 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Conveyor\\B1F_Conveyor_Source.blend",
-      "sha256": "1c612a2934d37250132d949e5e907996473ea3f7ff79b01736d18f02cba9083e"
+      "sha256": "2e8f80b77270aa174ae820a9c63a26043074e73344facc3d7a6d871ad2f6a5dc"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Conveyor\\conversion-poutniuh",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Conveyor\\conversion-vq3x20vp",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_Conveyor",
   "warnings": [
     "Source FBX animations were explicitly excluded by includeSourceAnimations=false",
-    "Conveyor_Base_Metal: doubleSided is not represented by the engine material",
+    "B1F_Conveyor_SidePanel_Baked: doubleSided is not represented by the engine material",
+    "B1F_Locker_North_vented_door_001_Baked: doubleSided is not represented by the engine material",
+    "B1F_Locker_North_vented_door_002_Baked: doubleSided is not represented by the engine material",
+    "B1F_Locker_South_vented_door_001_Baked: doubleSided is not represented by the engine material",
+    "B1F_Locker_South_vented_door_002_Baked: doubleSided is not represented by the engine material",
+    "B1F_Locker_cabinet_body_001_Baked: doubleSided is not represented by the engine material",
+    "B1F_Locker_cabinet_body_002_Baked: doubleSided is not represented by the engine material",
     "Conveyor_Rubber: doubleSided is not represented by the engine material",
     "Shred_Stuffing: doubleSided is not represented by the engine material",
-    "Shredder_Fog: doubleSided is not represented by the engine material",
     "mechanical_metal_bar_3d_model_001_material.001: doubleSided is not represented by the engine material",
     "mechanical_metal_bar_3d_model_material.001: doubleSided is not represented by the engine material"
   ],
@@ -118,26 +125,6 @@
       "name": "SM_B1F_Conveyor_Entrance_Fitted",
       "kind": "static",
       "vertices": 3415
-    },
-    {
-      "name": "Shredder_Fog_4",
-      "kind": "static",
-      "vertices": 4
-    },
-    {
-      "name": "Shredder_Fog_3",
-      "kind": "static",
-      "vertices": 4
-    },
-    {
-      "name": "Shredder_Fog_2",
-      "kind": "static",
-      "vertices": 4
-    },
-    {
-      "name": "Shredder_Fog_1",
-      "kind": "static",
-      "vertices": 4
     },
     {
       "name": "Shred_Scrap_11",
@@ -228,6 +215,36 @@
       "name": "Shred_Puff_01",
       "kind": "static",
       "vertices": 12
+    },
+    {
+      "name": "Fab SM_LockerDoor | South vented door.002",
+      "kind": "static",
+      "vertices": 118
+    },
+    {
+      "name": "Fab SM_LockerDoor | South vented door.001",
+      "kind": "static",
+      "vertices": 118
+    },
+    {
+      "name": "Fab SM_LockerDoor | North vented door.002",
+      "kind": "static",
+      "vertices": 118
+    },
+    {
+      "name": "Fab SM_LockerDoor | North vented door.001",
+      "kind": "static",
+      "vertices": 118
+    },
+    {
+      "name": "Fab SM_Locker | cabinet body.002",
+      "kind": "static",
+      "vertices": 616
+    },
+    {
+      "name": "Fab SM_Locker | cabinet body.001",
+      "kind": "static",
+      "vertices": 616
     },
     {
       "name": "Conveyor_RubberPad_120",
@@ -837,7 +854,7 @@
     {
       "name": "Conveyor_Base",
       "kind": "static",
-      "vertices": 120
+      "vertices": 138
     },
     {
       "name": "Belt_mechanical_metal_bar",
@@ -886,148 +903,198 @@
       },
       {
         "index": 7,
-        "name": "Shred_Puff_0_Part0",
+        "name": "SM_LockerDoor.002_Part0_Part0",
         "kind": "static"
       },
       {
         "index": 8,
-        "name": "Shred_Puff_1_Part0",
+        "name": "SM_LockerDoor.001_Part0_Part0",
         "kind": "static"
       },
       {
         "index": 9,
-        "name": "Shred_Puff_2_Part0",
+        "name": "Fab SM_Locker | open passage casing_Part0_Part0",
         "kind": "static"
       },
       {
         "index": 10,
-        "name": "Shred_Puff_3_Part0",
+        "name": "SM_LockerDoor.002_Part0.001_Part0",
         "kind": "static"
       },
       {
         "index": 11,
-        "name": "Shred_Puff_4_Part0",
+        "name": "SM_LockerDoor.001_Part0.001_Part0",
         "kind": "static"
       },
       {
         "index": 12,
-        "name": "Shred_Puff_5_Part0",
+        "name": "Fab SM_Locker | open passage casing_Part0.001_Part0",
         "kind": "static"
       },
       {
         "index": 13,
-        "name": "Shred_Puff_6_Part0",
+        "name": "Shred_Puff_0_Part0",
         "kind": "static"
       },
       {
         "index": 14,
-        "name": "Shred_Scrap_0_Part0",
+        "name": "Shred_Puff_1_Part0",
         "kind": "static"
       },
       {
         "index": 15,
-        "name": "Shred_Scrap_1_Part0",
+        "name": "Shred_Puff_2_Part0",
         "kind": "static"
       },
       {
         "index": 16,
-        "name": "Shred_Scrap_2_Part0",
+        "name": "Shred_Puff_3_Part0",
         "kind": "static"
       },
       {
         "index": 17,
-        "name": "Shred_Scrap_3_Part0",
+        "name": "Shred_Puff_4_Part0",
         "kind": "static"
       },
       {
         "index": 18,
-        "name": "Shred_Scrap_4_Part0",
+        "name": "Shred_Puff_5_Part0",
         "kind": "static"
       },
       {
         "index": 19,
-        "name": "Shred_Scrap_5_Part0",
+        "name": "Shred_Puff_6_Part0",
         "kind": "static"
       },
       {
         "index": 20,
-        "name": "Shred_Scrap_6_Part0",
+        "name": "Shred_Scrap_0_Part0",
         "kind": "static"
       },
       {
         "index": 21,
-        "name": "Shred_Scrap_7_Part0",
+        "name": "Shred_Scrap_1_Part0",
         "kind": "static"
       },
       {
         "index": 22,
-        "name": "Shred_Scrap_8_Part0",
+        "name": "Shred_Scrap_2_Part0",
         "kind": "static"
       },
       {
         "index": 23,
-        "name": "Shred_Scrap_9_Part0",
+        "name": "Shred_Scrap_3_Part0",
         "kind": "static"
       },
       {
         "index": 24,
-        "name": "Shred_Scrap_10_Part0",
+        "name": "Shred_Scrap_4_Part0",
         "kind": "static"
       },
       {
         "index": 25,
-        "name": "Shredder_Fog_Card_Part0",
+        "name": "Shred_Scrap_5_Part0",
         "kind": "static"
       },
       {
         "index": 26,
+        "name": "Shred_Scrap_6_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 27,
+        "name": "Shred_Scrap_7_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 28,
+        "name": "Shred_Scrap_8_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 29,
+        "name": "Shred_Scrap_9_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 30,
+        "name": "Shred_Scrap_10_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 31,
         "name": "SM_B1F_Conveyor_Entrance_Fitted_Part0",
         "kind": "static"
       }
     ],
-    "vertices": 98969,
-    "triangles": 86178,
+    "vertices": 100489,
+    "triangles": 87300,
     "skins": 0,
     "jointCounts": [],
     "animations": [
       {
         "name": "Conveyor_Down",
         "durationSeconds": 80.66666412353516,
-        "channels": 465
+        "channels": 453
       },
       {
         "name": "Conveyor_Up",
         "durationSeconds": 80.66666412353516,
-        "channels": 465
+        "channels": 453
       }
     ],
     "warnings": [
-      "Conveyor_Base_Metal: doubleSided is not represented by the engine material",
+      "B1F_Conveyor_SidePanel_Baked: doubleSided is not represented by the engine material",
+      "B1F_Locker_North_vented_door_001_Baked: doubleSided is not represented by the engine material",
+      "B1F_Locker_North_vented_door_002_Baked: doubleSided is not represented by the engine material",
+      "B1F_Locker_South_vented_door_001_Baked: doubleSided is not represented by the engine material",
+      "B1F_Locker_South_vented_door_002_Baked: doubleSided is not represented by the engine material",
+      "B1F_Locker_cabinet_body_001_Baked: doubleSided is not represented by the engine material",
+      "B1F_Locker_cabinet_body_002_Baked: doubleSided is not represented by the engine material",
       "Conveyor_Rubber: doubleSided is not represented by the engine material",
       "Shred_Stuffing: doubleSided is not represented by the engine material",
-      "Shredder_Fog: doubleSided is not represented by the engine material",
       "mechanical_metal_bar_3d_model_001_material.001: doubleSided is not represented by the engine material",
       "mechanical_metal_bar_3d_model_material.001: doubleSided is not represented by the engine material"
     ]
   },
   "files": {
     "AssetDefinition.json": "fb951d6af8426a72553784423d639394e4871631c29219de3e376fdd52082320",
-    "B1F_Conveyor.bin": "3055a1ce437d6a1d14fab1989a9368cafe53903de641fe7668eef8d6f345149c",
-    "B1F_Conveyor.gltf": "6370c6666afcbaff8e0be2c456fbfa0b0d6510e0d3bbff55b006793a6293bbde",
+    "B1F_Conveyor.bin": "b63f9dba94d9c4c75c6be72f1d92b18a0b9176a950658ba442aa4f3338f46a25",
+    "B1F_Conveyor.gltf": "b89c6372e6be3eb048810ea216044b664e30878ae004d06461a79c7dd556be48",
     "Textures/Texture0.png": "8a44e76462c13bd3bc54eb76d8c25a5e6c1ba5c6aa5074b3415b20b63fce616d",
     "Textures/Texture1.png": "6e454119ff8105561711a2130966af74911abf9d2e0845c8ac620ecc4ab271b9",
-    "Textures/Texture10.png": "adbee837c86232b4fe8a0e66134f24091a83516bf4182728e8cc93806338e27e",
-    "Textures/Texture11.png": "fc4404fbd2e65e2091fa5d9a3fdb2161b3934d23c98e5ca4baf11268eb26b01f",
-    "Textures/Texture12.png": "241f697425c04f874913d2ebc4505edf0d0c34441d927afd744a9bc7ede81dde",
-    "Textures/Texture13.png": "f6f5fccd7beb2a06c4b8e7197eac13221742d2c8abe493a00e9d341f017b3db7",
-    "Textures/Texture14.png": "b3b9b4e29b87dafebed3766de78bdc7b103a2331878a7b9e4a8528dbcb53c9d7",
+    "Textures/Texture10.png": "40f2c7998caee72b903af58f57a26ba34af310f2bf57c873565563a54bcc6d5d",
+    "Textures/Texture11.png": "a58055c5221732c7d00d8473c39f526f027ca6e7db18d38afaf4fcfac8f95f66",
+    "Textures/Texture12.png": "fb12f30cc679d865d37ef81455a57ad6191ae9b531e89aa0ad5ab510b647525f",
+    "Textures/Texture13.png": "adbee837c86232b4fe8a0e66134f24091a83516bf4182728e8cc93806338e27e",
+    "Textures/Texture14.png": "6480ae54cd68ae45a7f2306edeee2080cae22d5dba75d4ee8ca8add8f26ad43c",
+    "Textures/Texture15.png": "43afbf30e0383376fcc853c857b629f75fa6d8d545be2ffdcdd05a404554e791",
+    "Textures/Texture16.png": "044f1a4a5f5c9aa40a991812063fefbdcf0b10b567b5b61f971fb04717542911",
+    "Textures/Texture17.png": "fb6d73c51968b9929cd85333dfb194b46e1310f3732e763c180577a9097452af",
+    "Textures/Texture18.png": "30c2c6e2daf9b7a9bcdf399e7ff7e946f0e479530584a1d15c37e247cb3d6c24",
+    "Textures/Texture19.png": "bf8cf53a6b0deca008fba18f626e1d630ac76e6febbc30110bdb23ac20c3b092",
     "Textures/Texture2.png": "4fab9b2f1a6004db622d976557046746b7a633fc4c9c734ea72f4f45a00e2fce",
+    "Textures/Texture20.png": "ec8162e542014d0781ff98c90543aea66c74eee32c8424373a2871d2393d6b17",
+    "Textures/Texture21.png": "2ddd2c94f10289f93cb313f7632053141e1fdbd5c822def436d4f945b8a43082",
+    "Textures/Texture22.png": "1339f11919e0f7ed22b531bfbb7adccc60c042da5e931e2d6aa85ab6530c38fa",
+    "Textures/Texture23.png": "71501de6d24bd3968fa29cf586492b6375c2c38efe500aa07d5aa94eff695e21",
+    "Textures/Texture24.png": "3e946e84f4ecbd70ba0a8ef3c2b3f2a8ecb4e600db272a4ef8d22c2da4340d7a",
+    "Textures/Texture25.png": "a30ee50620ef8e342ec739af1821acb965c5865a116e726be94afb7946452cc5",
+    "Textures/Texture26.png": "12452eca31e62f638f72dec82de45e1a0eb1c90c3d7400b5f5d48ba983813861",
+    "Textures/Texture27.png": "504d810be30b405ea53b228f8282e26576bffab26724fd40cf17c27b62563681",
+    "Textures/Texture28.png": "63e339969ab8756689b3409b4d3d4139aeaeb2d4f10c97d0554678e6153a4d7f",
+    "Textures/Texture29.png": "5436da62a16c62665e167178e33fed5036b48a4e1b4fa58ce7dc8bbaf9e78fb0",
     "Textures/Texture3.png": "f806eed6b58f0f9b47f17a286c7ede0992a4ed1e4978a3f2ffa3b9e650c77508",
+    "Textures/Texture30.png": "7f1c43f3282a51246618b03d0a8304debfab16871b096debb5d4cd079c663e48",
+    "Textures/Texture31.png": "3279425ecafba669b2cd4bf6deeb56d67f7ddfd2e4f8df220d19168ec0b8d6ad",
+    "Textures/Texture32.png": "241f697425c04f874913d2ebc4505edf0d0c34441d927afd744a9bc7ede81dde",
+    "Textures/Texture33.png": "f6f5fccd7beb2a06c4b8e7197eac13221742d2c8abe493a00e9d341f017b3db7",
+    "Textures/Texture34.png": "b3b9b4e29b87dafebed3766de78bdc7b103a2331878a7b9e4a8528dbcb53c9d7",
     "Textures/Texture4.png": "9d806c4664b87d4b573885df893dc31cc8b2ce0e67980666923a1c2495e2034c",
     "Textures/Texture5.png": "be546fb9f9962d78ff79b4c579d24c9f1cd064ad9147f37270ffb21b5cf41a28",
     "Textures/Texture6.png": "58663729ec1f31911ebe80c64498526042d48e44da2c37b1dc4212f151d4344a",
     "Textures/Texture7.png": "6e507d612743d78621def42fe41e6c1836762706455ed8ab5ad6e811425c2919",
     "Textures/Texture8.png": "436c96af47f36e8c75a9c50641d7153168b0634169d2422a9ca3160884037150",
-    "Textures/Texture9.png": "fb12f30cc679d865d37ef81455a57ad6191ae9b531e89aa0ad5ab510b647525f"
+    "Textures/Texture9.png": "bc5a9bf93cf1356c65f5ba7f91b4a5ef052dfb721ac202cdbc43145489d43a67"
   }
 }

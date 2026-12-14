@@ -3,9 +3,6 @@
     "generator": "Khronos glTF Blender I/O v5.2.41",
     "version": "2.0"
   },
-  "extensionsUsed": [
-    "KHR_materials_specular"
-  ],
   "scene": 0,
   "scenes": [
     {
@@ -9176,16 +9173,7 @@
   "materials": [
     {
       "doubleSided": true,
-      "extensions": {
-        "KHR_materials_specular": {
-          "specularColorFactor": [
-            1.600000023841858,
-            1.600000023841858,
-            1.600000023841858
-          ]
-        }
-      },
-      "name": "Wire,Red",
+      "name": "Wire,Red_Baked",
       "normalTexture": {
         "index": 0
       },
@@ -9200,16 +9188,7 @@
     },
     {
       "doubleSided": true,
-      "extensions": {
-        "KHR_materials_specular": {
-          "specularColorFactor": [
-            1.600000023841858,
-            1.600000023841858,
-            1.600000023841858
-          ]
-        }
-      },
-      "name": "Wire_Black",
+      "name": "Wire_Black_Baked",
       "normalTexture": {
         "index": 3
       },
@@ -9224,16 +9203,7 @@
     },
     {
       "doubleSided": true,
-      "extensions": {
-        "KHR_materials_specular": {
-          "specularColorFactor": [
-            1.600000023841858,
-            1.600000023841858,
-            1.600000023841858
-          ]
-        }
-      },
-      "name": "Wire_Blue",
+      "name": "Wire_Blue_Baked",
       "normalTexture": {
         "index": 6
       },
@@ -9682,47 +9652,47 @@
   "images": [
     {
       "mimeType": "image/png",
-      "name": "Wire_Red_Normal",
+      "name": "B1F_Wire_Red_Normal",
       "uri": "Textures/Texture0.png"
     },
     {
       "mimeType": "image/png",
-      "name": "Base_Red",
+      "name": "B1F_Wire_Red_BaseColor",
       "uri": "Textures/Texture1.png"
     },
     {
       "mimeType": "image/png",
-      "name": "Wire_Red_Metallic-Wire_Red_Roughness",
+      "name": "B1F_Wire_Red_Metallic-B1F_Wire_Red_Roughness",
       "uri": "Textures/Texture2.png"
     },
     {
       "mimeType": "image/png",
-      "name": "Wire_Black_Normal",
+      "name": "B1F_Wire_Black_Normal",
       "uri": "Textures/Texture3.png"
     },
     {
       "mimeType": "image/png",
-      "name": "Base_Black",
+      "name": "B1F_Wire_Black_BaseColor",
       "uri": "Textures/Texture4.png"
     },
     {
       "mimeType": "image/png",
-      "name": "Wire_Black_Metallic-Wire_Black_Roughness",
+      "name": "B1F_Wire_Black_Metallic-B1F_Wire_Black_Roughness",
       "uri": "Textures/Texture5.png"
     },
     {
       "mimeType": "image/png",
-      "name": "Wire_Blue_Normal",
+      "name": "B1F_Wire_Blue_Normal",
       "uri": "Textures/Texture6.png"
     },
     {
       "mimeType": "image/png",
-      "name": "Base_Blue",
+      "name": "B1F_Wire_Blue_BaseColor",
       "uri": "Textures/Texture7.png"
     },
     {
       "mimeType": "image/png",
-      "name": "Wire_Blue_Metallic-Wire_Blue_Roughness",
+      "name": "B1F_Wire_Blue_Metallic-B1F_Wire_Blue_Roughness",
       "uri": "Textures/Texture8.png"
     }
   ],

@@ -5,7 +5,9 @@
   "asset": "B1F_ScatteredDolls",
   "blenderVersion": "5.2.3 LTS",
   "scriptHashes": {
-    "convert_asset.py": "e252fd7edb6b410941cf68fd1d155f8609333b07b713225496fbc3791b342c5d",
+    "bake_material_textures.py": "632ed8e9895c0b66630485d01270587106d9b424a0987614f45322f45c1b571b",
+    "collapse_uv_layers.py": "c1ad2452fee1ccfb6763c499402bc5aada052d0161c7300ed89b78ab00677b49",
+    "convert_asset.py": "e88f5937f2d3760c4732b59266fa39ad519a6ad3ad72a5c0afa7f5466a7e10e2",
     "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
   },
   "profile": {
@@ -28,10 +30,10 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_ScatteredDolls\\B1F_ScatteredDolls_Source.blend",
-      "sha256": "e9132b24c0158f515a1720d9e799457edfa659181f6a2fdab0e6defd63b73a74"
+      "sha256": "f4b4085544f7e47656eb77ebdedc8acfa67644a24e141d763ed00faa3f8e1d1c"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_ScatteredDolls\\conversion-hi0hlw36",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_ScatteredDolls\\conversion-e5qkf7ys",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_ScatteredDolls",
   "warnings": [],
   "sourceMeshes": [
@@ -126,7 +128,7 @@
   "files": {
     "AssetDefinition.json": "770736f9d7a6adbac414842dca0478ed712940c87be0b4d99b3aefcb1732cdb7",
     "B1F_ScatteredDolls.bin": "d3391b46c77aee3f9be8c033db2fa375f0220f8525772d0d76325cbab1486639",
-    "B1F_ScatteredDolls.gltf": "96192f9597689226fdbe61e2614445803cca227974d1627316d111f96984a0bb",
+    "B1F_ScatteredDolls.gltf": "db51176384e8b56f81478a7baff1544b9c8a6c2b0361103f458bce54cc51f0f4",
     "Textures/Texture0.png": "8a44e76462c13bd3bc54eb76d8c25a5e6c1ba5c6aa5074b3415b20b63fce616d",
     "Textures/Texture1.png": "6e454119ff8105561711a2130966af74911abf9d2e0845c8ac620ecc4ab271b9",
     "Textures/Texture2.png": "4fab9b2f1a6004db622d976557046746b7a633fc4c9c734ea72f4f45a00e2fce",

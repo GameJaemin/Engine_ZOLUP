@@ -5,7 +5,9 @@
   "asset": "B1F_DoorBreak",
   "blenderVersion": "5.2.3 LTS",
   "scriptHashes": {
-    "convert_asset.py": "e252fd7edb6b410941cf68fd1d155f8609333b07b713225496fbc3791b342c5d",
+    "bake_material_textures.py": "632ed8e9895c0b66630485d01270587106d9b424a0987614f45322f45c1b571b",
+    "collapse_uv_layers.py": "c1ad2452fee1ccfb6763c499402bc5aada052d0161c7300ed89b78ab00677b49",
+    "convert_asset.py": "e88f5937f2d3760c4732b59266fa39ad519a6ad3ad72a5c0afa7f5466a7e10e2",
     "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
   },
   "profile": {
@@ -35,16 +37,15 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_DoorBreak\\B1F_DoorBreak_Source.blend",
-      "sha256": "d8c4803b8d90422d5647e2c73b804066e11a24abeada04e7b3c976b225b8a0c2"
+      "sha256": "0bed3e03182e38ee52e24587e92e3b69edc58793b3728b30d540db42c53da4e4"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_DoorBreak\\conversion-bz33gizn",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_DoorBreak\\conversion-cl73qciq",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_DoorBreak",
   "warnings": [
     "Source FBX animations were explicitly excluded by includeSourceAnimations=false",
     "DoorGlass: doubleSided is not represented by the engine material",
-    "dbe8ee5c_2beb_4505_909c_14f8db5151de: doubleSided is not represented by the engine material",
-    "dbe8ee5c_2beb_4505_909c_14f8db5151de: optional material extensions are not represented by the engine material"
+    "dbe8ee5c_2beb_4505_909c_14f8db5151de_Baked: doubleSided is not represented by the engine material"
   ],
   "sourceMeshes": [
     {
@@ -118,16 +119,16 @@
     ],
     "warnings": [
       "DoorGlass: doubleSided is not represented by the engine material",
-      "dbe8ee5c_2beb_4505_909c_14f8db5151de: doubleSided is not represented by the engine material",
-      "dbe8ee5c_2beb_4505_909c_14f8db5151de: optional material extensions are not represented by the engine material"
+      "dbe8ee5c_2beb_4505_909c_14f8db5151de_Baked: doubleSided is not represented by the engine material"
     ]
   },
   "files": {
     "AssetDefinition.json": "7cdbc943b87b21a51c5edfe3f59bc35804bf3a6e215eebaabd0919a8c24be48c",
-    "B1F_DoorBreak.bin": "3534de7ae83287a2f28b4f2cc9eb687428619225823bb2436061d8ccbdfa0abc",
-    "B1F_DoorBreak.gltf": "22de75eded3950fe56539e708446b45818468fd60dda114d0c6b32dfd64689e9",
-    "Textures/Texture0.png": "762392432912d9a35fa1afa05386cb4692cb0a2a3b8c77cced8c53b785d65821",
-    "Textures/Texture1.png": "0d417e43cefc00497c5e7319c8fa5fa4bbd72e6ff17bbbc1e7e31632aa715a29",
-    "Textures/Texture2.png": "db1c8f1c1e97c9af5013d1b877b6afaf6306a04dcd766bcf7dc91917ac2531a0"
+    "B1F_DoorBreak.bin": "b3d81327b0abf98b424bb18b9f194c15ceb6527ce062bd373e82ca7a12396151",
+    "B1F_DoorBreak.gltf": "0591257a992a4d1ede2b47e6535247d2eff4078da9fafe435608424cd92e203e",
+    "Textures/Texture0.png": "ba5e9b57331079f6ec45ee4d5829c7b62f0f4e609770cf9a55f5d2e2fde3890c",
+    "Textures/Texture1.png": "89381f06874f4e5046e60fe373022bee053c0e13dae710a9f0df13cae289d6f3",
+    "Textures/Texture2.png": "1f587958ea6a6177238ffc94612fdf789e932f22e4683823af2c69a8b3bca3db",
+    "Textures/Texture3.png": "0d417e43cefc00497c5e7319c8fa5fa4bbd72e6ff17bbbc1e7e31632aa715a29"
   }
 }

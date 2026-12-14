@@ -5,7 +5,9 @@
   "asset": "B1F_Pipes",
   "blenderVersion": "5.2.3 LTS",
   "scriptHashes": {
-    "convert_asset.py": "e252fd7edb6b410941cf68fd1d155f8609333b07b713225496fbc3791b342c5d",
+    "bake_material_textures.py": "632ed8e9895c0b66630485d01270587106d9b424a0987614f45322f45c1b571b",
+    "collapse_uv_layers.py": "c1ad2452fee1ccfb6763c499402bc5aada052d0161c7300ed89b78ab00677b49",
+    "convert_asset.py": "e88f5937f2d3760c4732b59266fa39ad519a6ad3ad72a5c0afa7f5466a7e10e2",
     "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
   },
   "profile": {
@@ -28,18 +30,15 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Pipes\\B1F_Pipes_Source.blend",
-      "sha256": "1d0463fb41942daa3801f799fe06ca4d1301f2b53bb6d59faa55378926707b93"
+      "sha256": "2ddc4e1f7b8d9148ef56e76086b69bda0e2074aa54f0c29b97972448a594f2a6"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Pipes\\conversion-vs488h7r",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Pipes\\conversion-9z1ssb7a",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_Pipes",
   "warnings": [
-    "Wire,Red: doubleSided is not represented by the engine material",
-    "Wire,Red: optional material extensions are not represented by the engine material",
-    "Wire_Black: doubleSided is not represented by the engine material",
-    "Wire_Black: optional material extensions are not represented by the engine material",
-    "Wire_Blue: doubleSided is not represented by the engine material",
-    "Wire_Blue: optional material extensions are not represented by the engine material"
+    "Wire,Red_Baked: doubleSided is not represented by the engine material",
+    "Wire_Black_Baked: doubleSided is not represented by the engine material",
+    "Wire_Blue_Baked: doubleSided is not represented by the engine material"
   ],
   "sourceMeshes": [
     {
@@ -1674,26 +1673,23 @@
     "jointCounts": [],
     "animations": [],
     "warnings": [
-      "Wire,Red: doubleSided is not represented by the engine material",
-      "Wire,Red: optional material extensions are not represented by the engine material",
-      "Wire_Black: doubleSided is not represented by the engine material",
-      "Wire_Black: optional material extensions are not represented by the engine material",
-      "Wire_Blue: doubleSided is not represented by the engine material",
-      "Wire_Blue: optional material extensions are not represented by the engine material"
+      "Wire,Red_Baked: doubleSided is not represented by the engine material",
+      "Wire_Black_Baked: doubleSided is not represented by the engine material",
+      "Wire_Blue_Baked: doubleSided is not represented by the engine material"
     ]
   },
   "files": {
     "AssetDefinition.json": "c967e65f79357ac7c58bd315cbb503530c7abb06da66b54869d954c59ee75722",
     "B1F_Pipes.bin": "0174452fe7adcf74f4fc7fe41224edc93ff65be34a3325a3690c48a15dd18ccd",
-    "B1F_Pipes.gltf": "101de68507f5f3f7a90552bad6f752028dcd0a43018a0d98148386481450c642",
-    "Textures/Texture0.png": "aebd0f8f392eabfb76f9712abea253fe0d0f81c3ce6dce602cd6c617a0194bf8",
-    "Textures/Texture1.png": "e279f6ea1c7624afb0307ce40a3826bf235085ac9f19a7f0289d0fe4f903e1fd",
-    "Textures/Texture2.png": "ef39fe61c61cf360bd2228705223c0c17e49bf7f6b603f6276b86deccd9a548f",
-    "Textures/Texture3.png": "648016c858e2c5f75db63d7480ac5c3de02639543297fa2eb04e2ca06e11b056",
-    "Textures/Texture4.png": "b266b358ebf0c9805c7ca9d68ef4ee5ff143671ddd955027dfeffbce6c7da2ef",
-    "Textures/Texture5.png": "0cd56a440cce3abfe5a9791f77296342dce978b7bff30900808f1ec89a5d2027",
-    "Textures/Texture6.png": "c2e2cb048012492f98c194eba13c9957b38b4d39a1baa355a251989404bf1b9e",
-    "Textures/Texture7.png": "ba0ffef785103acd5f5f4b65c68eebd3f5a85c9d0f31c29d002859690f40d80e",
-    "Textures/Texture8.png": "e489b3b0ccea771f770be13241f911630b83d4a15d35540229ca4f700ae409ad"
+    "B1F_Pipes.gltf": "57d091bc3f5dcdcdccf76d093d7ce08dce567b89324d62264efa3fbce0d83060",
+    "Textures/Texture0.png": "6ae4b7ed95443967e86be89db24525fafa9bcc140ca6f68c268ca6a6199745a0",
+    "Textures/Texture1.png": "083ed6279dd0d7a812f4d652a0cfae07350ac2af3be0043d0576a4d6594e76f6",
+    "Textures/Texture2.png": "e66e28702eaefd71b5b44fdea243aeabfd0dfcf053b221210848f01094be1733",
+    "Textures/Texture3.png": "00497ab68ca7f6370f60b815f28600ea0239a089ec15f167fa01fe9aaba2ccdc",
+    "Textures/Texture4.png": "2972fbe4cb58e30ea9245c0cdf36c9167642c3d8cf5c3ea019b6063152f73bd8",
+    "Textures/Texture5.png": "88ee8c0741760fd2f5b59cae070e41c8e47ea6956d5258f45cfac9e02f09fda2",
+    "Textures/Texture6.png": "135a8192e5c6973c9fb5631e26d89a1989f3d0bbd13966630a25f134dbab93cb",
+    "Textures/Texture7.png": "8646eb12a2adec10d3c86758d72704b8a2809cb173f73f08bd05f715b91f42f8",
+    "Textures/Texture8.png": "df0ec5e549b9943f2bc54224dc20f744f30665cb75f15b7c8d7ece7e8dfd430e"
   }
 }
