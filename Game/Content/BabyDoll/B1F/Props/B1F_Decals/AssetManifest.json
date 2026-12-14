@@ -30,10 +30,10 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Decals\\B1F_Decals_Source.blend",
-      "sha256": "877de29222010dffedde543f2ffa377f34690e19f1c2b0c1da30361283a8f21f"
+      "sha256": "bbe32b49754c3c77a26987bad9d4c36f3f9ff638aaf6cacfd1af4cd81b18c5d0"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Decals\\conversion-crsaepmd",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Decals\\conversion-ku5j_fov",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_Decals",
   "warnings": [
     "B1F_StairLanding_LV01Tile: doubleSided is not represented by the engine material",
@@ -440,11 +440,11 @@
     "B1F_Decals.bin": "615ffff69a10b7400af9969011416f44b37ebc957fca542a76506922fc9fbe35",
     "B1F_Decals.gltf": "17c0552d6edf25c76bfe436c4a1fbc7c04b335e5c5fab35d2ce731ce27bb828d",
     "Textures/Texture0.png": "d5605cefea689be8308ebd7c7c1c57bf0f479e309b884a46887153cc985f3276",
-    "Textures/Texture1.png": "762586d74e2de4c830d49562b8d9341dd3b42dd72bd7fa744ff43558772f46f6",
-    "Textures/Texture2.png": "c0a7f97b73c44a8fb60ab4e1d746407c2546cbe6d591bc5ce8d1e60016c8c1fa",
-    "Textures/Texture3.png": "70b95e5de4640711f41ed019a6c1f66042e8db70b3956abe3624a6476918d1d9",
-    "Textures/Texture4.png": "762586d74e2de4c830d49562b8d9341dd3b42dd72bd7fa744ff43558772f46f6",
-    "Textures/Texture5.png": "54f3800cc8a4315626f934c3d9e925973b8c1198768daf5a0402c95176485e9d",
-    "Textures/Texture6.png": "70b95e5de4640711f41ed019a6c1f66042e8db70b3956abe3624a6476918d1d9"
+    "Textures/Texture1.png": "010eae95705aac2935bbbe4de17c001685597f703126928183be169f87a3576c",
+    "Textures/Texture2.png": "538797456f01d03d54be63ea3c235591e830c3abcdeacdbce7d655b6f8545586",
+    "Textures/Texture3.png": "069e364c2d7412e9e71fa04a8ed076c04562417f9efcdd14cfd009afb394590a",
+    "Textures/Texture4.png": "98937a65d03815b4e7ad031f168351e08ac8e2538ce6dbe88c6e8149cd6c056a",
+    "Textures/Texture5.png": "317484477e36e02a85beb914e6f0d9fc9038f7f8d7b2e40421a651f7bec915c2",
+    "Textures/Texture6.png": "9c171d824eb7b2c2f1d33264fa5c43333331e11239861e8af6a560232aa7e200"
   }
 }

@@ -299,12 +299,9 @@
       "doubleSided": true,
       "name": "red_emergency_light_3d_model_material",
       "pbrMetallicRoughness": {
-        "baseColorFactor": [
-          0.15000000596046448,
-          0.13099999725818634,
-          0.11100000143051147,
-          1
-        ],
+        "baseColorTexture": {
+          "index": 0
+        },
         "metallicFactor": 0,
         "roughnessFactor": 0.8999999761581421
       }
@@ -320,11 +317,14 @@
       "name": "red_emergency_light_3d_model_001_material",
       "pbrMetallicRoughness": {
         "baseColorFactor": [
-          0.3199999928474426,
-          0.019999999552965164,
-          0.013000000268220901,
+          1,
+          1,
+          1,
           0.5074626803398132
         ],
+        "baseColorTexture": {
+          "index": 1
+        },
         "metallicFactor": 0,
         "roughnessFactor": 0.8999999761581421
       }
@@ -333,12 +333,9 @@
       "doubleSided": true,
       "name": "red_emergency_light_3d_model_002_material",
       "pbrMetallicRoughness": {
-        "baseColorFactor": [
-          0.15000000596046448,
-          0.13099999725818634,
-          0.11100000143051147,
-          1
-        ],
+        "baseColorTexture": {
+          "index": 2
+        },
         "metallicFactor": 0,
         "roughnessFactor": 0.8999999761581421
       }
@@ -428,6 +425,37 @@
           "material": 2
         }
       ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/jpeg",
+      "name": "red_emergency_light_3d_model_base_color",
+      "uri": "Textures/Texture0.png"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "red_emergency_light_3d_model_001_base_color",
+      "uri": "Textures/Texture1.png"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "red_emergency_light_3d_model_002_base_color",
+      "uri": "Textures/Texture2.png"
     }
   ],
   "accessors": [
@@ -744,6 +772,12 @@
       "byteLength": 10352,
       "byteOffset": 384400,
       "target": 34962
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
     }
   ],
   "buffers": [

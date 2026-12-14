@@ -30,10 +30,10 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_EmergencyLights\\B1F_EmergencyLights_Source.blend",
-      "sha256": "fba7d3578267ea672ed96fe0083df6349bde69108420206a08ba07d8e1405f7a"
+      "sha256": "312feb8fba8db79e12c29df3719c271013f858c035c5c8a05a7462035407dd00"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_EmergencyLights\\conversion-dq5q0mbr",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_EmergencyLights\\conversion-ykn2gukh",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_EmergencyLights",
   "warnings": [
     "red_emergency_light_3d_model_001_material: doubleSided is not represented by the engine material",
@@ -181,6 +181,9 @@
   "files": {
     "AssetDefinition.json": "eafebf2a8dc6b49cd3885d798a61ea7c5525a174a95ff9706decfa8b359fff03",
     "B1F_EmergencyLights.bin": "e87f8f13a43fc7fe749f527c1059b4bb4e30630b2efdf0dbe145564040f5eea7",
-    "B1F_EmergencyLights.gltf": "6266336857a0c41163fec85c104dcd97d6f475815f313b227c1a58573e0aefc3"
+    "B1F_EmergencyLights.gltf": "1401fdf459a72199dd707df0db63cd291b86c4202482517e4569fe585e8c6b74",
+    "Textures/Texture0.png": "01a187376b973777421ae5f522016cb325d7e78840e587bdc70f85afc38704c0",
+    "Textures/Texture1.png": "b79a0a92503b1d46ee6f0de60e880444989475c1a50b00c3e0c02e9c23dfb439",
+    "Textures/Texture2.png": "14be7fc8d0d78748da03671df29b4b852a86cff8227846162b0ce4de9d2e8135"
   }
 }
