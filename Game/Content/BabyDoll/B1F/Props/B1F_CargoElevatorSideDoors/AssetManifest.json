@@ -5,7 +5,9 @@
   "asset": "B1F_CargoElevatorSideDoors",
   "blenderVersion": "5.2.3 LTS",
   "scriptHashes": {
-    "convert_asset.py": "e252fd7edb6b410941cf68fd1d155f8609333b07b713225496fbc3791b342c5d",
+    "bake_material_textures.py": "632ed8e9895c0b66630485d01270587106d9b424a0987614f45322f45c1b571b",
+    "collapse_uv_layers.py": "c1ad2452fee1ccfb6763c499402bc5aada052d0161c7300ed89b78ab00677b49",
+    "convert_asset.py": "e88f5937f2d3760c4732b59266fa39ad519a6ad3ad72a5c0afa7f5466a7e10e2",
     "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
   },
   "profile": {
@@ -39,10 +41,10 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_CargoElevatorSideDoors\\B1F_CargoElevatorSideDoors_Source.blend",
-      "sha256": "18a2f6fb85cb47a36ca724fe5252d3b613a12505f25a7914e6b6c86eade827ae"
+      "sha256": "bcecb534497505f82b85a3bd21f7493800c9675c18988a5e7ee329bbb069f152"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_CargoElevatorSideDoors\\conversion-wqxfqy6_",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_CargoElevatorSideDoors\\conversion-_vh58sew",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_CargoElevatorSideDoors",
   "warnings": [
     "Source FBX animations were explicitly excluded by includeSourceAnimations=false"
@@ -195,7 +197,7 @@
   "files": {
     "AssetDefinition.json": "438868ff2f96b57d28d0b048e35d66938281091fbe13bff94ce4d725bd40207e",
     "B1F_CargoElevatorSideDoors.bin": "ce3e1209e916003b77d3d1fdd327a6c1bfb794e8315db957f6f238a966ef47cf",
-    "B1F_CargoElevatorSideDoors.gltf": "4a44d7c54714a62983f3033c16185933e99ea75e13dd4263d93114c29cdea308",
+    "B1F_CargoElevatorSideDoors.gltf": "191b0acd88d370005eb0e2a82e6770354e0e358fbd45b22bca263761f10e5dd3",
     "Textures/Texture0.png": "86e2f438c71904fec2ef86f1c7574e39d96c4e56f716c72e8afe7027dde044c4",
     "Textures/Texture1.png": "87d97015c999c30c7841bd1973cbabea25c08c5f6f5fbfe04acfd0279817495c",
     "Textures/Texture2.png": "67cc11236337cb2eb3534fc8c7cbf7353b5dd38ca9dfb128a73c94556ab32f57"

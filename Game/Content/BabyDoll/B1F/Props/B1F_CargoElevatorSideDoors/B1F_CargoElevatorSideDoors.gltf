@@ -26,34 +26,34 @@
       "translation": [
         0.2670009732246399,
         0.2259998321533203,
-        0.05199986696243286
+        0.051999833434820175
       ]
     },
     {
       "mesh": 2,
       "name": "SM_B1F_CargoElevator_SideDoors_Signed_Door_L_Panel_02",
       "translation": [
+        -0.6799995303153992,
         0,
-        0,
-        -0.0500003919005394
+        -0.05000048503279686
       ]
     },
     {
       "mesh": 3,
       "name": "SM_B1F_CargoElevator_SideDoors_Signed_Door_L_Panel_03",
       "translation": [
+        -1.3599997758865356,
         0,
-        0,
-        -0.10000058263540268
+        -0.09999977797269821
       ]
     },
     {
       "mesh": 4,
       "name": "SM_B1F_CargoElevator_SideDoors_Signed_Door_L_Panel_04",
       "translation": [
+        -2.0400002002716064,
         0,
-        0,
-        -0.14999982714653015
+        -0.15000003576278687
       ]
     },
     {
@@ -66,9 +66,9 @@
       "mesh": 5,
       "name": "SM_B1F_CargoElevator_SideDoors_Signed_Door_L",
       "translation": [
-        0,
+        -0.35899847745895386,
         1.6040000915527344,
-        -0.22799989581108093
+        -0.22799992561340332
       ]
     },
     {
@@ -76,34 +76,34 @@
       "translation": [
         -0.26699942350387573,
         0.2259998321533203,
-        0.05199981853365898
+        0.05199985206127167
       ]
     },
     {
       "mesh": 6,
       "name": "SM_B1F_CargoElevator_SideDoors_Signed_Door_R_Panel_02",
       "translation": [
+        0.6800010800361633,
         0,
-        0,
-        -0.0500003919005394
+        -0.050000302493572235
       ]
     },
     {
       "mesh": 7,
       "name": "SM_B1F_CargoElevator_SideDoors_Signed_Door_R_Panel_03",
       "translation": [
+        1.3600014448165894,
         0,
-        0,
-        -0.10000058263540268
+        -0.10000043362379074
       ]
     },
     {
       "mesh": 8,
       "name": "SM_B1F_CargoElevator_SideDoors_Signed_Door_R_Panel_04",
       "translation": [
+        2.040001630783081,
         0,
-        0,
-        -0.14999982714653015
+        -0.15000057220458984
       ]
     },
     {
@@ -116,9 +116,9 @@
       "mesh": 9,
       "name": "SM_B1F_CargoElevator_SideDoors_Signed_Door_R",
       "translation": [
-        0,
+        0.359000027179718,
         1.6040000915527344,
-        -0.22799989581108093
+        -0.22799985110759735
       ]
     },
     {
