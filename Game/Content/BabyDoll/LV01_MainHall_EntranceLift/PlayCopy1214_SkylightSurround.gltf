@@ -1,0 +1,141 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "BabyDoll - Hall 1214 / copy only"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "PlayCopy1214_SkylightSurround",
+      "mesh": 0
+    }
+  ],
+  "meshes": [
+    {
+      "name": "PlayCopy1214_SkylightSurround",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2,
+            "TANGENT": 3
+          },
+          "indices": 4,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "extensions": {
+        "KHR_materials_specular": {
+          "specularFactor": 0.5600000023841858
+        }
+      },
+      "name": "LV01 | Gallery ceiling - smooth smoked olive plaster.001",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.06499999761581421,
+          0.09200000017881393,
+          0.07199999690055847,
+          1
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 0.8100000023841858
+      }
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 14544,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 14544,
+      "byteLength": 14544,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 29088,
+      "byteLength": 9696,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 38784,
+      "byteLength": 19392,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 58176,
+      "byteLength": 6528,
+      "target": 34963
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 1212,
+      "max": [
+        15.0,
+        0.12999999523162842,
+        10.0
+      ],
+      "min": [
+        -15.0,
+        0.0,
+        -10.0
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 1212,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 1212,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5126,
+      "count": 1212,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5123,
+      "count": 3264,
+      "type": "SCALAR"
+    }
+  ],
+  "buffers": [
+    {
+      "uri": "PlayCopy1214_SkylightSurround.bin",
+      "byteLength": 64704
+    }
+  ],
+  "extensionsUsed": [
+    "KHR_materials_specular"
+  ]
+}

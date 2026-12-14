@@ -26,7 +26,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.55,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -61,7 +60,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.45,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -96,7 +94,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 1.0,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -131,7 +128,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 4.37,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -165,7 +161,7 @@
 				}]
 		}, {
 			"id": "dad8c06b-8fc6-40d2-b3a7-3df8ea2eff27",
-			"name": "Empty Object",
+			"name": "Hdri",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -224,7 +220,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 1.36,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -258,7 +253,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.63,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -283,7 +277,7 @@
 					"fields": {
 						"enabled": true,
 						"color": [0.105000004, 0.164, 0.16337012],
-						"density": 0.042,
+						"density": 0.04,
 						"heightFalloff": 0.75,
 						"startDistance": 135.0,
 						"cutoffDistance": 0.0,
@@ -1395,6 +1389,326 @@
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
+					"target": "877136c0-f7bf-c259-9f65-d9261c40cc4c",
+					"targetName": "Atrium | authored cabinet right.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1055.2421, 0.0, -3302.849]
+				}, {
+					"target": "877136c0-f7bf-c259-9f65-d9261c40cc4c",
+					"targetName": "Atrium | authored cabinet right.001",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.7474437, 0.0, 0.6643252]
+				}, {
+					"target": "be88aad5-6dc0-1f77-bc87-e22fd80eeaba",
+					"targetName": "Atrium | authored walnut cabinet.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [830.5105, 0.0, -2514.2454]
+				}, {
+					"target": "be88aad5-6dc0-1f77-bc87-e22fd80eeaba",
+					"targetName": "Atrium | authored walnut cabinet.001",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.8437359, 0.0, 0.5367586]
+				}, {
+					"target": "b7176c8e-8c03-6351-bd8c-be72211aacbf",
+					"targetName": "Atrium | banner rod.003",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [-1128.7926, 0.0, -3620.3135]
+				}, {
+					"target": "b7176c8e-8c03-6351-bd8c-be72211aacbf",
+					"targetName": "Atrium | banner rod.003",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "7a77eaff-0bfd-e55a-6154-377eddcce532",
+					"targetName": "Atrium | banner rod.004",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [-1128.7926, 0.0, -3620.3135]
+				}, {
+					"target": "7a77eaff-0bfd-e55a-6154-377eddcce532",
+					"targetName": "Atrium | banner rod.004",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "36b9a95d-1056-be1a-595a-478de087bf68",
+					"targetName": "Atrium | banner rod.005",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [-1128.7926, 0.0, -3620.3135]
+				}, {
+					"target": "36b9a95d-1056-be1a-595a-478de087bf68",
+					"targetName": "Atrium | banner rod.005",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "ecf83a31-2887-6689-4494-6bc0f167578c",
+					"targetName": "Atrium | bear crest banner 3.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1179.9242, 183.42001, -2840.9949]
+				}, {
+					"target": "ecf83a31-2887-6689-4494-6bc0f167578c",
+					"targetName": "Atrium | bear crest banner 3.001",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.7981425, 0.0, 0.6024687]
+				}, {
+					"target": "b003b8b4-9ea5-6a4f-091a-2b4a748850f9",
+					"targetName": "Atrium | brass arch fillet.002",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [-1128.7926, 0.0, -3620.3135]
+				}, {
+					"target": "b003b8b4-9ea5-6a4f-091a-2b4a748850f9",
+					"targetName": "Atrium | brass arch fillet.002",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "0d282d22-d056-4167-0ee4-c59933e49531",
+					"targetName": "Atrium | brass arch fillet.003",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [-1128.7926, 0.0, -3620.3135]
+				}, {
+					"target": "0d282d22-d056-4167-0ee4-c59933e49531",
+					"targetName": "Atrium | brass arch fillet.003",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "e888850e-f398-914e-cf56-f5782def6042",
+					"targetName": "Atrium | ceiling around Museum skylight.001",
+					"component": "StaticMeshComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/LV01_MainHall_EntranceLift/PlayCopy1214_SkylightSurround.gltf|PlayCopy1214_SkylightSurround"
+					}
+				}, {
+					"target": "627549eb-0298-9700-1383-df29b77faf11",
+					"targetName": "Atrium | linked-look upper balusters.002",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [486.5494, 320.0, -2629.9421]
+				}, {
+					"target": "627549eb-0298-9700-1383-df29b77faf11",
+					"targetName": "Atrium | linked-look upper balusters.002",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "a46d2349-ae5e-645d-d041-175192303cb2",
+					"targetName": "Atrium | linked-look upper balusters.003",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [701.9627, 320.0, -3385.8477]
+				}, {
+					"target": "a46d2349-ae5e-645d-d041-175192303cb2",
+					"targetName": "Atrium | linked-look upper balusters.003",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "cd0dad74-172b-8e4f-b527-f1e87bec7055",
+					"targetName": "Atrium | Museum SM_Column01.004",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [101.62774, 0.0, -2784.3467]
+				}, {
+					"target": "cd0dad74-172b-8e4f-b527-f1e87bec7055",
+					"targetName": "Atrium | Museum SM_Column01.004",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.79814243, 0.0, 0.6024688]
+				}, {
+					"target": "016a1cb8-599f-2d69-ef81-8aa73476a126",
+					"targetName": "Atrium | Museum SM_Column01.005",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [293.47168, 0.0, -3457.545]
+				}, {
+					"target": "016a1cb8-599f-2d69-ef81-8aa73476a126",
+					"targetName": "Atrium | Museum SM_Column01.005",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.79814243, 0.0, 0.6024688]
+				}, {
+					"target": "2771694f-79ef-50bc-910a-0edee7e1ca87",
+					"targetName": "Atrium | Museum SM_Column01.006",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [871.47046, 0.0, -2475.5376]
+				}, {
+					"target": "2771694f-79ef-50bc-910a-0edee7e1ca87",
+					"targetName": "Atrium | Museum SM_Column01.006",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.79814243, 0.0, 0.6024688]
+				}, {
+					"target": "5a04afcf-2303-161b-bf46-7771ed094bd6",
+					"targetName": "Atrium | Museum SM_Column01.007",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1110.4534, 0.0, -3314.1504]
+				}, {
+					"target": "5a04afcf-2303-161b-bf46-7771ed094bd6",
+					"targetName": "Atrium | Museum SM_Column01.007",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.79814243, 0.0, 0.6024688]
+				}, {
+					"target": "0152a444-3e43-767d-1455-3fa854110d95",
+					"targetName": "Atrium | Museum vaulted skylight SM_window_05.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [569.3228, 465.0, -3015.0002]
+				}, {
+					"target": "0152a444-3e43-767d-1455-3fa854110d95",
+					"targetName": "Atrium | Museum vaulted skylight SM_window_05.001",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.79814243, 0.0, 0.6024688]
+				}, {
+					"target": "c927c898-2c00-3002-766d-22152093647b",
+					"targetName": "Atrium | pendant top fixing.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [-1128.7926, 0.0, -3620.3135]
+				}, {
+					"target": "c927c898-2c00-3002-766d-22152093647b",
+					"targetName": "Atrium | pendant top fixing.001",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "78e0b291-9887-cf86-01eb-72d6cc508e2d",
+					"targetName": "Atrium | side gallery cornice.002",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [-1128.7926, 0.0, -3620.3135]
+				}, {
+					"target": "78e0b291-9887-cf86-01eb-72d6cc508e2d",
+					"targetName": "Atrium | side gallery cornice.002",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "ea464175-61a7-663e-02ab-3627d4696320",
+					"targetName": "Atrium | side gallery cornice.003",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [-1128.7926, 0.0, -3620.3135]
+				}, {
+					"target": "ea464175-61a7-663e-02ab-3627d4696320",
+					"targetName": "Atrium | side gallery cornice.003",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "91d38a3c-7432-c55f-0847-a27f54b87d81",
+					"targetName": "Atrium | stone arch rib.002",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [-1128.7926, 0.0, -3620.3135]
+				}, {
+					"target": "91d38a3c-7432-c55f-0847-a27f54b87d81",
+					"targetName": "Atrium | stone arch rib.002",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "6e9c9ad5-3569-a87f-5acd-e84c2a225199",
+					"targetName": "Atrium | stone arch rib.003",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [-1128.7926, 0.0, -3620.3135]
+				}, {
+					"target": "6e9c9ad5-3569-a87f-5acd-e84c2a225199",
+					"targetName": "Atrium | stone arch rib.003",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "08f7c4f9-1bd3-755d-462d-5fec5486aac5",
+					"targetName": "Atrium | upper wrought iron rail.004",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [-1128.7926, 0.0, -3620.3135]
+				}, {
+					"target": "08f7c4f9-1bd3-755d-462d-5fec5486aac5",
+					"targetName": "Atrium | upper wrought iron rail.004",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "cc0f9bda-e274-67bd-0778-d365da1b4104",
+					"targetName": "Atrium | upper wrought iron rail.005",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [-1128.7926, 0.0, -3620.3135]
+				}, {
+					"target": "cc0f9bda-e274-67bd-0778-d365da1b4104",
+					"targetName": "Atrium | upper wrought iron rail.005",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "d2d7fa3c-fcc4-32b1-b886-9329bbe86d02",
+					"targetName": "Atrium | upper wrought iron rail.006",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [-1128.7926, 0.0, -3620.3135]
+				}, {
+					"target": "d2d7fa3c-fcc4-32b1-b886-9329bbe86d02",
+					"targetName": "Atrium | upper wrought iron rail.006",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "5e96830b-5a14-853c-a0d2-ef4ddeff7b30",
+					"targetName": "Atrium | upper wrought iron rail.007",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [-1128.7926, 0.0, -3620.3135]
+				}, {
+					"target": "5e96830b-5a14-853c-a0d2-ef4ddeff7b30",
+					"targetName": "Atrium | upper wrought iron rail.007",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "5b24644d-3862-abcd-e2f8-dd4e759f377a",
+					"targetName": "Central_Eight_Arm_Chandelier.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [569.3228, 313.812, -3015.0002]
+				}, {
+					"target": "5b24644d-3862-abcd-e2f8-dd4e759f377a",
+					"targetName": "Central_Eight_Arm_Chandelier.001",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "12d8bc2e-0bf3-b089-0266-fee4fe93958e",
+					"targetName": "Desk_Countertop.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [561.05804, 88.27, -3017.3555]
+				}, {
+					"target": "12d8bc2e-0bf3-b089-0266-fee4fe93958e",
+					"targetName": "Desk_Countertop.001",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.79814243, 0.0, 0.6024688]
+				}, {
 					"target": "12d8bc2e-0bf3-b089-0266-fee4fe93958e",
 					"targetName": "Desk_Countertop.001",
 					"component": "StaticMeshComponent",
@@ -1403,11 +1717,89 @@
 						"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_012"
 					}
 				}, {
+					"target": "1dbe5cd9-abd6-2153-5722-27a9ec28304f",
+					"targetName": "Entry_Vitrine_East_Glass.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [237.61273, 61.8516, -3389.2383]
+				}, {
+					"target": "1dbe5cd9-abd6-2153-5722-27a9ec28304f",
+					"targetName": "Entry_Vitrine_East_Glass.001",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "49072b12-bd5f-3aed-ff93-322681fd8410",
+					"targetName": "Entry_Vitrine_East_Trim.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [237.61273, 0.0, -3389.2383]
+				}, {
+					"target": "49072b12-bd5f-3aed-ff93-322681fd8410",
+					"targetName": "Entry_Vitrine_East_Trim.001",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "89ef3f0f-a2e0-5a5f-5d75-1806ebb786fc",
+					"targetName": "Entry_Vitrine_West_Glass.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [90.16691, 61.8516, -2871.8374]
+				}, {
+					"target": "89ef3f0f-a2e0-5a5f-5d75-1806ebb786fc",
+					"targetName": "Entry_Vitrine_West_Glass.001",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "99f1eba8-2c2c-39a9-e2bd-bda25d04b1ca",
+					"targetName": "Entry_Vitrine_West_Trim.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [90.16691, 0.0, -2871.8374]
+				}, {
+					"target": "99f1eba8-2c2c-39a9-e2bd-bda25d04b1ca",
+					"targetName": "Entry_Vitrine_West_Trim.001",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "e414864f-fbba-5826-2064-9910189ca356",
+					"targetName": "Gallery bear | Entry_Teddy_East.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [236.60892, 77.77465, -3394.108]
+				}, {
+					"target": "e414864f-fbba-5826-2064-9910189ca356",
+					"targetName": "Gallery bear | Entry_Teddy_East.001",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.6825016, 0.0, 0.7308841]
+				}, {
+					"target": "e0551609-2cef-0189-7f62-9125abc430f0",
+					"targetName": "Gallery bear | Entry_Teddy_West.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [88.15826, 77.77465, -2873.5808]
+				}, {
+					"target": "e0551609-2cef-0189-7f62-9125abc430f0",
+					"targetName": "Gallery bear | Entry_Teddy_West.001",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.87091464, 0.0, 0.4914343]
+				}, {
 					"target": "b3982eb2-bce7-7cc9-5f23-c5ec6662783c",
 					"targetName": "Hall bench W (asset bench_001).001",
 					"component": "TransformComponent",
 					"field": "position",
-					"value": [529.06366, 0.0, -2091.3586]
+					"value": [-86.10551, 0.0, -2928.3093]
+				}, {
+					"target": "b3982eb2-bce7-7cc9-5f23-c5ec6662783c",
+					"targetName": "Hall bench W (asset bench_001).001",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.76703405, 0.0, 0.64160633]
 				}, {
 					"target": "469679d4-18db-8445-4f62-de3b9bb39107",
 					"targetName": "Hall | east partition.003",
@@ -1446,8 +1838,80 @@
 					"component": "StaticMeshComponent",
 					"field": "mesh",
 					"value": {
-						"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_021"
+						"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/PlayCopy1214_CornerTrim.gltf|PlayCopy1214_CornerTrim"
 					}
+				}, {
+					"target": "06113af1-f55d-8987-c0a6-dac75389bf51",
+					"targetName": "Rabbit.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [565.9245, 55.13496, -3022.1682]
+				}, {
+					"target": "06113af1-f55d-8987-c0a6-dac75389bf51",
+					"targetName": "Rabbit.001",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.6658851, 0.0, 0.74605435]
+				}, {
+					"target": "022ef48e-eac2-ab75-9948-76a9c3ad8ddf",
+					"targetName": "Radio | walnut side console leg.004",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [930.76685, 0.0, -3394.4404]
+				}, {
+					"target": "022ef48e-eac2-ab75-9948-76a9c3ad8ddf",
+					"targetName": "Radio | walnut side console leg.004",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "6e6f073e-356f-7aec-7e0b-f07ed62a7ec4",
+					"targetName": "Radio | walnut side console leg.005",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [940.0055, 0.0, -3357.5806]
+				}, {
+					"target": "6e6f073e-356f-7aec-7e0b-f07ed62a7ec4",
+					"targetName": "Radio | walnut side console leg.005",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "6931882f-bc6b-d492-c2dd-d85291883616",
+					"targetName": "Radio | walnut side console leg.006",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [998.6666, 0.0, -3411.459]
+				}, {
+					"target": "6931882f-bc6b-d492-c2dd-d85291883616",
+					"targetName": "Radio | walnut side console leg.006",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "6f4a981d-f467-e5dd-91ba-f6d7735cc75d",
+					"targetName": "Radio | walnut side console leg.007",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1007.9053, 0.0, -3374.599]
+				}, {
+					"target": "6f4a981d-f467-e5dd-91ba-f6d7735cc75d",
+					"targetName": "Radio | walnut side console leg.007",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
+				}, {
+					"target": "f192bcfd-1d93-895d-857c-d478e2889941",
+					"targetName": "Radio | walnut side console top.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [969.33624, 96.0, -3384.5198]
+				}, {
+					"target": "f192bcfd-1d93-895d-857c-d478e2889941",
+					"targetName": "Radio | walnut side console top.001",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.99247056, 0.0, 0.12248316]
 				}, {
 					"target": "a91d0da9-e3aa-618d-93b2-df6cf41bc3fc",
 					"targetName": "Staff corridor | closed door.001",
@@ -1456,6 +1920,9 @@
 					"value": [1.0, 2.1650314, 1.0]
 				}],
 			"removedObjects": [{
+					"target": "788eb1d8-3761-2a34-fe4c-ca20728fb8fc",
+					"targetName": "Atrium | bear crest banner 2.001"
+				}, {
 					"target": "9387d5c1-3162-2ca8-4207-27c9a721b592",
 					"targetName": "Atrium | restored ornate display table right.001"
 				}, {
@@ -2014,12 +2481,6 @@
 					"target": "51ce0739-b4a1-d30a-6e08-296fcc35c511",
 					"targetName": "Atrium | authored walnut cabinet.001_Part1"
 				}, {
-					"target": "ba6b839d-c2fa-50a9-6ac0-0a450260119a",
-					"targetName": "Atrium | bear crest banner 2.001_Part0"
-				}, {
-					"target": "5b986eba-f76e-fa68-9e89-79c6f22f5a9a",
-					"targetName": "Atrium | bear crest banner 2.001_Part1"
-				}, {
 					"target": "0fff6817-7fd0-d705-3729-483b06a8a41b",
 					"targetName": "Atrium | bear crest banner 3.001_Part0"
 				}, {
@@ -2232,16 +2693,6 @@
 					"fields": {
 						"mesh": {
 							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_059"
-						},
-						"materials": []
-					}
-				}, {
-					"target": "788eb1d8-3761-2a34-fe4c-ca20728fb8fc",
-					"targetName": "Atrium | bear crest banner 2.001",
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_060"
 						},
 						"materials": []
 					}
@@ -2776,7 +3227,7 @@
 				}, {
 					"target": "5736ccc8-7e1a-91f0-2944-82080fff5454",
 					"targetName": "Hall | east partition.004",
-					"children": ["43b5da21-9e69-5b68-9a66-a8823ad90d90", "d3351cfe-503b-5c41-a67f-a066ce981a28", "4a0c0431-c0c1-529c-b3f8-2c0ba2486a6c", "6b7be637-fab0-5ba4-bb80-86b9a7af35c4"]
+					"children": ["43b5da21-9e69-5b68-9a66-a8823ad90d90", "d3351cfe-503b-5c41-a67f-a066ce981a28", "4a0c0431-c0c1-529c-b3f8-2c0ba2486a6c", "6b7be637-fab0-5ba4-bb80-86b9a7af35c4", "375a7a70-b52e-49ab-8493-29d8c3040984"]
 				}, {
 					"target": "eef6bbd0-4c93-8dca-c0ad-f00ba6f52905",
 					"targetName": "Hall | south past entrance.001",
@@ -2784,7 +3235,7 @@
 				}, {
 					"target": "a93f3226-2a55-772c-d6ba-0ca69ba55520",
 					"targetName": "Hall | west staff corridor wall.002",
-					"children": ["b6cb8785-2619-5e51-a7c7-2cc448d04f48", "9091de4f-10c3-5fce-9374-14db50c356e6", "3d461d10-fc9a-551c-8927-2fb84208fae4", "6ff1ca20-b974-5f97-89b2-4a5c10425c00", "9abaadb5-f84c-5e74-87ad-c37896f114a1"]
+					"children": ["b6cb8785-2619-5e51-a7c7-2cc448d04f48", "9091de4f-10c3-5fce-9374-14db50c356e6", "3d461d10-fc9a-551c-8927-2fb84208fae4", "6ff1ca20-b974-5f97-89b2-4a5c10425c00", "9abaadb5-f84c-5e74-87ad-c37896f114a1", "a85d794c-6904-4616-87f8-ac91497cd1f2"]
 				}]
 		}, {
 			"id": "bf70c7a9-d06a-5e59-a6ab-72b02ddb240c",
@@ -5127,6 +5578,18 @@
 					"component": "TransformComponent",
 					"field": "position",
 					"value": [1753.3226, 0.0, -3040.0002]
+				}, {
+					"target": "d4f74204-4163-1b5e-74c7-47821d6987df",
+					"targetName": "Main Hall | Tripo royal chair - reception.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [569.32263, 0.0, -3015.0002]
+				}, {
+					"target": "d4f74204-4163-1b5e-74c7-47821d6987df",
+					"targetName": "Main Hall | Tripo royal chair - reception.001",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.8410415, 0.0, 0.5409706]
 				}],
 			"removedObjects": [{
 					"target": "df953eca-63cd-f690-10b7-5036f2f13e2e",
@@ -6441,7 +6904,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [27.6775, 287.0, 1909.0],
+						"position": [27.6775, 287.0, 1722.0],
 						"rotationQuaternion": [0.15119974, -0.76520044, 0.19452107, 0.5947844],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -6460,7 +6923,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.823,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -6476,7 +6938,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-65.3225, 308.0, 1642.0001],
+						"position": [-65.3225, 308.0, 1455.0001],
 						"rotationQuaternion": [0.19448511, -0.41142914, 0.090327024, 0.88585705],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -6495,7 +6957,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.447,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -6519,8 +6980,8 @@
 					"type": "SpotLightComponent",
 					"fields": {
 						"color": [0.38, 0.52, 0.75],
-						"intensity": 2.35,
-						"enabled": false,
+						"intensity": 2.3,
+						"enabled": true,
 						"rangeCm": 365.0,
 						"outerConeAngleDegrees": 34.0
 					}
@@ -6530,42 +6991,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 2.35,
-						"switchArt": false,
-						"reactToStitch": false,
-						"noiseWav": "",
-						"noiseVolume": 0.0,
-						"noiseMinDistanceCm": 200.0,
-						"noiseMaxDistanceCm": 1400.0,
-						"offMaterial": null
-					}
-				}]
-		}, {
-			"id": "014abcc4-bff8-5fe0-82f1-3b6f7926297f",
-			"name": "LV01 Final | Restroom entrance | amber wall pool",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-1452.3226, 278.0, 1578.0001],
-						"rotationQuaternion": [0.38087925, -0.5957608, 0.38087922, 0.5957609],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [1.0, 0.71, 0.47],
-						"intensity": 0.419,
-						"enabled": true,
-						"rangeCm": 365.0,
-						"outerConeAngleDegrees": 83.0
-					}
-				}, {
-					"type": "ProximityLightComponent",
-					"fields": {
-						"mode": 0,
-						"darkRadiusCm": 1500.0,
-						"flickerTime": 0.6,
-						"baseIntensity": 0.419,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -6600,7 +7025,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.34,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -6635,42 +7059,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.102,
-						"switchArt": false,
-						"reactToStitch": false,
-						"noiseWav": "",
-						"noiseVolume": 0.0,
-						"noiseMinDistanceCm": 200.0,
-						"noiseMaxDistanceCm": 1400.0,
-						"offMaterial": null
-					}
-				}]
-		}, {
-			"id": "68eb4735-287e-5c1e-83b5-a4db08f16c2d",
-			"name": "LV01 Final | Restroom entrance | amber wall pool.001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-1452.3226, 278.0, 1953.0002],
-						"rotationQuaternion": [0.38087925, -0.5957608, 0.38087922, 0.5957609],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [1.0, 0.71, 0.47],
-						"intensity": 0.419,
-						"enabled": true,
-						"rangeCm": 365.0,
-						"outerConeAngleDegrees": 83.0
-					}
-				}, {
-					"type": "ProximityLightComponent",
-					"fields": {
-						"mode": 0,
-						"darkRadiusCm": 1500.0,
-						"flickerTime": 0.6,
-						"baseIntensity": 0.419,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -6686,7 +7074,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1897.3226, 253.0, 1953.0002],
+						"position": [-2030.6127, 253.0, 1953.0002],
 						"rotationQuaternion": [0.36225513, -0.6072653, 0.3622551, 0.6072654],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -6705,7 +7093,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.34,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -6740,7 +7127,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.102,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -6765,7 +7151,7 @@
 					"fields": {
 						"color": [0.46, 0.63, 0.7],
 						"intensity": 0.112,
-						"enabled": false,
+						"enabled": true,
 						"rangeCm": 365.0,
 						"outerConeAngleDegrees": 83.0
 					}
@@ -6775,7 +7161,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.112,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -6810,7 +7195,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.512,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -6845,7 +7229,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.7,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -6880,7 +7263,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.674,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -6915,7 +7297,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.316,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -6950,7 +7331,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.502,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -6985,7 +7365,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.581,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7020,7 +7399,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.535,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7055,7 +7433,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.581,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7090,7 +7467,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.474,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7115,7 +7491,7 @@
 					"fields": {
 						"color": [1.0, 0.71, 0.43],
 						"intensity": 0.358,
-						"enabled": false,
+						"enabled": true,
 						"rangeCm": 365.0,
 						"outerConeAngleDegrees": 83.0
 					}
@@ -7125,7 +7501,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.358,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7160,7 +7535,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.395,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7195,7 +7569,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.098,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7230,7 +7603,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.098,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7265,7 +7637,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.098,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7281,8 +7652,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-572.3226, 483.0, 2898.0002],
-						"rotationQuaternion": [0.70710677, 0.0, 0.0, 0.70710677],
+						"position": [-537.3229, 483.0, 3123.0002],
+						"rotationQuaternion": [0.5574768, -0.4349938, 0.4349938, 0.5574768],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -7300,7 +7671,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 1.093,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7316,8 +7686,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-692.1003, 153.167, 2679.7578],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"position": [-354.74918, 153.167, 2953.7568],
+						"rotationQuaternion": [0.0, -0.6151742, 0.0, 0.78839123],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -7325,7 +7695,7 @@
 					"fields": {
 						"color": [1.0, 0.67, 0.36],
 						"intensity": 0.579,
-						"enabled": false,
+						"enabled": true,
 						"rangeCm": 285.0
 					}
 				}, {
@@ -7334,7 +7704,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.579,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7350,8 +7719,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-323.4346, 147.7524, 2892.41],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"position": [-471.39035, 147.7524, 3363.0613],
+						"rotationQuaternion": [0.0, -0.6151742, 0.0, 0.78839123],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -7359,7 +7728,7 @@
 					"fields": {
 						"color": [1.0, 0.67, 0.36],
 						"intensity": 0.579,
-						"enabled": false,
+						"enabled": true,
 						"rangeCm": 285.0
 					}
 				}, {
@@ -7368,7 +7737,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.579,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7380,12 +7748,12 @@
 				}]
 		}, {
 			"id": "a1fd2814-8be8-55ee-85ac-add87a81cdad",
-			"name": "LV01 Final | Atrium | warm exhibit 1",
+			"name": "awaw",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-543.2137, 302.0, 2295.3513],
-						"rotationQuaternion": [0.5141181, -0.41104043, 0.30754623, 0.6871271],
+						"position": [54.32108, 302.0, 3004.7188],
+						"rotationQuaternion": [0.21613172, -0.7467635, 0.55873895, 0.28886354],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -7403,7 +7771,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.107,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7419,8 +7786,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-65.2302, 302.0, 2571.0598],
-						"rotationQuaternion": [0.5990084, 0.012729512, -0.009524392, 0.8005849],
+						"position": [-96.90694, 302.0, 3535.3914],
+						"rotationQuaternion": [0.47811213, -0.4824633, 0.36098552, 0.639005],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -7428,76 +7795,6 @@
 					"fields": {
 						"color": [0.79, 0.79, 0.68],
 						"intensity": 0.107,
-						"enabled": false,
-						"rangeCm": 365.0,
-						"outerConeAngleDegrees": 42.0
-					}
-				}, {
-					"type": "ProximityLightComponent",
-					"fields": {
-						"mode": 0,
-						"darkRadiusCm": 1500.0,
-						"flickerTime": 0.6,
-						"baseIntensity": 0.107,
-						"switchArt": false,
-						"reactToStitch": false,
-						"noiseWav": "",
-						"noiseVolume": 0.0,
-						"noiseMinDistanceCm": 200.0,
-						"noiseMaxDistanceCm": 1400.0,
-						"offMaterial": null
-					}
-				}]
-		}, {
-			"id": "7003ffc2-023c-5cca-b9a8-09ff2bdd157e",
-			"name": "LV01 Final | Atrium | warm exhibit 3",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-736.1551, 302.0, 2478.4402],
-						"rotationQuaternion": [0.48839045, -0.4531207, 0.33119786, 0.66818],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [0.79, 0.79, 0.68],
-						"intensity": 0.056,
-						"enabled": false,
-						"rangeCm": 365.0,
-						"outerConeAngleDegrees": 42.0
-					}
-				}, {
-					"type": "ProximityLightComponent",
-					"fields": {
-						"mode": 0,
-						"darkRadiusCm": 1500.0,
-						"flickerTime": 0.6,
-						"baseIntensity": 0.056,
-						"switchArt": false,
-						"reactToStitch": false,
-						"noiseWav": "",
-						"noiseVolume": 0.0,
-						"noiseMinDistanceCm": 200.0,
-						"noiseMaxDistanceCm": 1400.0,
-						"offMaterial": null
-					}
-				}]
-		}, {
-			"id": "cdfb05b7-ab4d-549d-bd0b-f8edff022e7b",
-			"name": "LV01 Final | Atrium | warm exhibit 4",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-127.1116, 302.0, 2829.746],
-						"rotationQuaternion": [0.58854, 0.05864739, -0.0428669, 0.8051979],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [0.79, 0.79, 0.68],
-						"intensity": 1.0,
 						"enabled": true,
 						"rangeCm": 365.0,
 						"outerConeAngleDegrees": 42.0
@@ -7508,7 +7805,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.056,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7524,8 +7820,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1055.0055, 302.0, 3004.4988],
-						"rotationQuaternion": [0.48393857, -0.45989898, 0.33465058, 0.6650604],
+						"position": [-757.9766, 302.0, 2680.692],
+						"rotationQuaternion": [0.17566454, -0.7717083, 0.5615421, 0.24140984],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -7543,7 +7839,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.056,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7559,8 +7854,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-422.8338, 302.0, 3369.1455],
-						"rotationQuaternion": [0.586409, 0.066077396, -0.048081923, 0.8058824],
+						"position": [-957.98785, 302.0, 3382.5493],
+						"rotationQuaternion": [0.49189848, -0.44366318, 0.32283628, 0.6759997],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -7568,7 +7863,7 @@
 					"fields": {
 						"color": [0.79, 0.79, 0.68],
 						"intensity": 0.056,
-						"enabled": false,
+						"enabled": true,
 						"rangeCm": 365.0,
 						"outerConeAngleDegrees": 42.0
 					}
@@ -7578,7 +7873,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.056,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7594,16 +7888,16 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-246.7618, 269.0, 2333.5896],
-						"rotationQuaternion": [0.3387815, -0.24219812, 0.0907034, 0.9046215],
+						"position": [89.30393, 269.0, 3301.5725],
+						"rotationQuaternion": [0.21129398, -0.74744666, 0.2799194, 0.56420165],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
 						"color": [0.42, 0.59, 0.69],
-						"intensity": 1.0,
-						"enabled": true,
+						"intensity": 8.05,
+						"enabled": false,
 						"rangeCm": 365.0,
 						"outerConeAngleDegrees": 83.0
 					}
@@ -7613,7 +7907,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.088,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7629,8 +7922,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-927.7956, 419.0, 3424.2056],
-						"rotationQuaternion": [0.19562355, 0.79601, -0.46439746, 0.33531255],
+						"position": [-1120.2212, 419.0, 2906.1248],
+						"rotationQuaternion": [0.4399132, 0.4212917, -0.24578434, 0.75404227],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -7638,7 +7931,7 @@
 					"fields": {
 						"color": [0.44, 0.6, 0.65],
 						"intensity": 0.405,
-						"enabled": false,
+						"enabled": true,
 						"rangeCm": 365.0,
 						"outerConeAngleDegrees": 83.0
 					}
@@ -7648,7 +7941,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.405,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7664,8 +7956,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-542.7911, 536.5603, 3078.964],
-						"rotationQuaternion": [0.058538295, 0.9023564, -0.40677175, 0.1298576],
+						"position": [-705.67725, 536.5603, 3195.6418],
+						"rotationQuaternion": [0.29638654, 0.63152486, -0.28468403, 0.6574849],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -7673,7 +7965,7 @@
 					"fields": {
 						"color": [0.53, 0.76, 0.84],
 						"intensity": 2.35,
-						"enabled": true,
+						"enabled": false,
 						"rangeCm": 555.0,
 						"outerConeAngleDegrees": 43.0
 					}
@@ -7683,7 +7975,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 2.35,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7699,8 +7990,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-754.3135, 526.0, 2997.3596],
-						"rotationQuaternion": [0.09969013, -0.78887975, 0.59166116, 0.13291988],
+						"position": [-677.94696, 526.0, 2970.6262],
+						"rotationQuaternion": [-0.28537983, -0.7037148, 0.52778727, -0.38050556],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -7708,7 +7999,7 @@
 					"fields": {
 						"color": [0.44, 0.64, 0.73],
 						"intensity": 1.442,
-						"enabled": true,
+						"enabled": false,
 						"rangeCm": 555.0,
 						"outerConeAngleDegrees": 53.0
 					}
@@ -7718,7 +8009,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 1.442,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7734,8 +8024,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-286.2781, 262.0, 2526.1836],
-						"rotationQuaternion": [0.2753029, -0.3741947, 0.11736725, 0.87773097],
+						"position": [-107.11872, 262.0, 3310.0654],
+						"rotationQuaternion": [0.14484508, -0.83496916, 0.26189053, 0.4618005],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -7743,7 +8033,7 @@
 					"fields": {
 						"color": [0.46, 0.66, 0.76],
 						"intensity": 0.721,
-						"enabled": false,
+						"enabled": true,
 						"rangeCm": 365.0,
 						"outerConeAngleDegrees": 62.0
 					}
@@ -7753,7 +8043,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.721,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7778,7 +8067,7 @@
 					"fields": {
 						"color": [1.0, 0.63, 0.37],
 						"intensity": 0.171,
-						"enabled": true,
+						"enabled": false,
 						"rangeCm": 285.0
 					}
 				}, {
@@ -7787,7 +8076,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.171,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7812,7 +8100,7 @@
 					"fields": {
 						"color": [1.0, 0.63, 0.37],
 						"intensity": 0.171,
-						"enabled": true,
+						"enabled": false,
 						"rangeCm": 285.0
 					}
 				}, {
@@ -7821,7 +8109,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.171,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7845,8 +8132,8 @@
 					"type": "PointLightComponent",
 					"fields": {
 						"color": [1.0, 0.63, 0.37],
-						"intensity": 0.171,
-						"enabled": false,
+						"intensity": 0.25,
+						"enabled": true,
 						"rangeCm": 285.0
 					}
 				}, {
@@ -7855,7 +8142,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.171,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7889,7 +8175,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.171,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7923,7 +8208,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.474,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -7957,41 +8241,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.474,
-						"switchArt": false,
-						"reactToStitch": false,
-						"noiseWav": "",
-						"noiseVolume": 0.0,
-						"noiseMinDistanceCm": 200.0,
-						"noiseMaxDistanceCm": 1400.0,
-						"offMaterial": null
-					}
-				}]
-		}, {
-			"id": "dfa66801-17fb-5311-89a2-d97a176ca496",
-			"name": "LV01 Final | Warm lantern | Gallery north 3",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [1655.7971, 5.6217957, 3994.649],
-						"rotationQuaternion": [0.0, -0.70710695, 0.0, 0.7071066],
-						"scale": [2.0408163, 2.0408163, 2.0408163]
-					}
-				}, {
-					"type": "PointLightComponent",
-					"fields": {
-						"color": [1.0, 0.6, 0.29],
-						"intensity": 0.35,
-						"enabled": true,
-						"rangeCm": 375.0
-					}
-				}, {
-					"type": "ProximityLightComponent",
-					"fields": {
-						"mode": 0,
-						"darkRadiusCm": 1500.0,
-						"flickerTime": 0.6,
-						"baseIntensity": 0.35,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -8025,7 +8274,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.474,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -8059,7 +8307,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.474,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -9196,7 +9443,7 @@
 					"fields": {
 						"color": [1.0, 0.78, 0.52],
 						"intensity": 0.72,
-						"enabled": true,
+						"enabled": false,
 						"rangeCm": 350.0
 					}
 				}, {
@@ -9205,7 +9452,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.72,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -9230,7 +9476,7 @@
 					"fields": {
 						"color": [1.0, 0.75, 0.48],
 						"intensity": 1.04,
-						"enabled": true,
+						"enabled": false,
 						"rangeCm": 350.0
 					}
 				}, {
@@ -9239,7 +9485,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 1.04,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -9264,7 +9509,7 @@
 					"fields": {
 						"color": [0.82, 0.88, 0.66],
 						"intensity": 0.656,
-						"enabled": true,
+						"enabled": false,
 						"rangeCm": 350.0
 					}
 				}, {
@@ -9273,7 +9518,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.656,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -9298,7 +9542,7 @@
 					"fields": {
 						"color": [1.0, 0.75, 0.5],
 						"intensity": 0.752,
-						"enabled": true,
+						"enabled": false,
 						"rangeCm": 350.0
 					}
 				}, {
@@ -9307,7 +9551,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.752,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -9332,7 +9575,7 @@
 					"fields": {
 						"color": [1.0, 0.77, 0.56],
 						"intensity": 0.272,
-						"enabled": true,
+						"enabled": false,
 						"rangeCm": 350.0
 					}
 				}, {
@@ -9341,7 +9584,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.272,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -9366,7 +9608,7 @@
 					"fields": {
 						"color": [1.0, 0.75, 0.5],
 						"intensity": 1.296,
-						"enabled": true,
+						"enabled": false,
 						"rangeCm": 365.0
 					}
 				}, {
@@ -9375,7 +9617,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 1.296,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -9400,7 +9641,7 @@
 					"fields": {
 						"color": [0.61, 0.86, 0.72],
 						"intensity": 0.432,
-						"enabled": true,
+						"enabled": false,
 						"rangeCm": 245.0
 					}
 				}, {
@@ -9409,7 +9650,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.432,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -9434,7 +9674,7 @@
 					"fields": {
 						"color": [1.0, 0.67, 0.38],
 						"intensity": 0.424,
-						"enabled": true,
+						"enabled": false,
 						"rangeCm": 350.0
 					}
 				}, {
@@ -9443,7 +9683,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.424,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -9477,7 +9716,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.688,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -9511,7 +9749,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 1.2,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -9675,6 +9912,10 @@
 						"spawnFacing": -1.0,
 						"monsterCannotOpen": false,
 						"doorType": "",
+						"breakKnockCount": 0,
+						"knockInterval": 0.0,
+						"boardOnEnter": true,
+						"consumeOnUse": false,
 						"inventoryIcon": "",
 						"designID": "L1:map_stand",
 						"identityOwner": "5a95ebe2-0fba-2587-c694-43c716a41606",
@@ -13601,7 +13842,7 @@
 		}, {
 			"id": "fe27d671-7bc6-597f-9982-8528f815bbac",
 			"name": "Wall lantern | Gallery north 3.001",
-			"children": ["dfa66801-17fb-5311-89a2-d97a176ca496", "234be80e-256e-57d4-a6e1-4d34397745aa"],
+			"children": ["234be80e-256e-57d4-a6e1-4d34397745aa"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -15640,8 +15881,8 @@
 			"folder": "Gameplay",
 			"prefab": "Game/Content/Prefabs/Kit/Hiding Spot.prefab.json",
 			"transform": {
-				"position": [-857.64703, 0.0, 2485.1643],
-				"rotation": [0.0, 0.306581, 0.0, -0.951845],
+				"position": [-211.16869, 0.0, 2805.2192],
+				"rotation": [0.0, 0.8272559, 0.0, -0.56182534],
 				"scale": [1.3, 1.0, 1.5]
 			},
 			"overrides": [{
@@ -15823,8 +16064,8 @@
 			"folder": "Gameplay",
 			"prefab": "Game/Content/Prefabs/Kit/Hiding Spot.prefab.json",
 			"transform": {
-				"position": [-117.067, 0.0, 2899.05],
-				"rotation": [0.0, 0.210023, 0.0, -0.977696],
+				"position": [-427.67838, 0.0, 3564.9717],
+				"rotation": [0.0, 0.76703393, 0.0, -0.6416065],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
@@ -16552,7 +16793,7 @@
 			"folder": "Gameplay",
 			"prefab": "Game/Content/Prefabs/Kit/Door.prefab.json",
 			"transform": {
-				"position": [-1362.0, 0.0, 4148.0],
+				"position": [-1341.5226, 0.0, 4148.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -16561,7 +16802,7 @@
 					"targetName": "Door · 기능",
 					"component": "TransformComponent",
 					"field": "position",
-					"value": [0.0, 160.9, 0.0]
+					"value": [0.0, 173.772, 0.0]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
@@ -16591,7 +16832,7 @@
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "halfExtents",
-					"value": [10.0, 160.9, 94.2333]
+					"value": [12.4, 173.772, 116.84929]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
@@ -17264,8 +17505,8 @@
 			"folder": "Gameplay",
 			"prefab": "Game/Content/Prefabs/Level_1F/Pamphlet.prefab.json",
 			"transform": {
-				"position": [-808.355, 100.2, 2976.37],
-				"rotation": [0.0, 0.945584, 0.0, 0.325379],
+				"position": [-670.72577, 100.2, 2913.103],
+				"rotation": [0.0, 0.5453252, 0.0, 0.83822453],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
@@ -17287,8 +17528,8 @@
 			"folder": "Gameplay",
 			"prefab": "Game/Content/Prefabs/Level_1F/Radio.prefab.json",
 			"transform": {
-				"position": [-311.142, 78.5, 3375.85],
-				"rotation": [0.0, 0.608761, 0.0, 0.793353],
+				"position": [-937.33655, 78.5, 3492.5198],
+				"rotation": [0.0, -0.00810841, 0.0, 0.99996716],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
@@ -18157,8 +18398,8 @@
 			"folder": "Gameplay",
 			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
 			"transform": {
-				"position": [-494.7273, 150.0, 2958.0],
-				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"position": [-576.6573, 150.0, 3212.8545],
+				"rotation": [0.0, -0.6151742, 0.0, 0.78839123],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
@@ -19729,6 +19970,10 @@
 						"cardDoorWaitSeconds": 3.0,
 						"cardDoorWaitRadius": 250.0,
 						"beltDownSpeed": 260.0,
+						"beltUpstreamAllowance": 260.0,
+						"beltWidth": 240.0,
+						"beltStepOffSeconds": 0.7,
+						"beltShredderMargin": 40.0,
 						"beltUpSpeed": 190.0,
 						"monsterBeltSpeed": 300.0,
 						"monsterBeltGap": 600.0,
@@ -21059,7 +21304,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1469.5233, 0.0, 4027.9568],
+						"position": [-1474.8514, 0.0, 3999.1465],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -21068,8 +21313,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 160.9, 0.0],
-						"localHalfExtents": [104.8596, 160.9, 7.0]
+						"localCenter": [0.0, 173.772, 0.0],
+						"localHalfExtents": [130.0259, 173.772, 8.68]
 					}
 				}]
 		}, {
@@ -21079,7 +21324,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1469.5233, 0.0, 4268.0435],
+						"position": [-1474.8514, 0.0, 4296.854],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -21088,8 +21333,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 160.9, 0.0],
-						"localHalfExtents": [104.8596, 160.9, 7.0]
+						"localCenter": [0.0, 173.772, 0.0],
+						"localHalfExtents": [130.0259, 173.772, 8.68]
 					}
 				}]
 		}, {
@@ -21099,7 +21344,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1567.3828, 0.0, 4148.0],
+						"position": [-1596.1973, 0.0, 4148.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -21108,8 +21353,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 160.9, 0.0],
-						"localHalfExtents": [7.0, 160.9, 127.0433]
+						"localCenter": [0.0, 173.772, 0.0],
+						"localHalfExtents": [8.68, 173.772, 157.53369]
 					}
 				}]
 		}, {
@@ -21167,7 +21412,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.256,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -21202,7 +21446,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.432,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -21237,7 +21480,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.52,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -21272,7 +21514,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.368,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -21307,7 +21548,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.36,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -21342,7 +21582,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.416,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -21377,7 +21616,6 @@
 						"mode": 0,
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
-						"baseIntensity": 0.4,
 						"switchArt": false,
 						"reactToStitch": false,
 						"noiseWav": "",
@@ -22004,7 +22242,22 @@
 				"position": [32.0, 0.0, 108.00001],
 				"rotation": [0.0, 1.0, 0.0, 0.0],
 				"scale": [1.0, 1.0, 1.0]
-			}
+			},
+			"overrides": [{
+					"target": "3626d2b0-3e62-e47f-5c6c-8e5914792e0e",
+					"targetName": "SM_LV01_ExhibitionElevator_Housing",
+					"component": "StaticMeshComponent",
+					"field": "mesh",
+					"value": {
+						"path": "Game/Content/BabyDoll/LV01_MainHall_EntranceLift/PlayCopy1214_LiftHousing.gltf|PlayCopy1214_LiftHousing"
+					}
+				}, {
+					"target": "ef68a951-5e56-63dc-f79c-a37faf077a4a",
+					"targetName": "SM_LV01_ExhibitionElevator",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.24, 1.08, 1.24]
+				}]
 		}, {
 			"id": "0dcced40-4400-5879-a684-07397b3da5f9",
 			"name": "LV01 | Main hall grand entrance",
@@ -22019,10 +22272,77 @@
 			"name": "LV01 | Vintage photo booth",
 			"prefab": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf",
 			"transform": {
-				"position": [32.0, 0.0, 108.00001],
+				"position": [32.0, 0.0, -79.0],
 				"rotation": [0.0, 1.0, 0.0, 0.0],
 				"scale": [1.0, 1.0, 1.0]
-			}
+			},
+			"overrides": [{
+					"target": "1bb28a03-da6d-c11c-c0ff-5a45db282955",
+					"targetName": "PZ | AntiqueChair",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [260.32285, 21.8, -1788.9999]
+				}, {
+					"target": "1bb28a03-da6d-c11c-c0ff-5a45db282955",
+					"targetName": "PZ | AntiqueChair",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.8723021, 0.0, -0.48896727]
+				}, {
+					"target": "721748cc-574e-ebd9-3469-2f229636d38f",
+					"targetName": "PZ | Bear",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [256.82272, 21.8, -1659.5001]
+				}, {
+					"target": "251bbe49-139e-ace3-b05d-6047bb3fb418",
+					"targetName": "PZ | Bellows camera and tripod.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [-255.22113, 84.82266, -1995.6503]
+				}, {
+					"target": "1fc0f215-c818-3c5d-49a7-0decb2b77873",
+					"targetName": "PZ | GoldStar",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [325.26712, 178.83704, -1815.9609]
+				}, {
+					"target": "86ca408e-812c-314e-1490-e741229b1a9f",
+					"targetName": "PZ | Ribbon-tied balloons.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [250.22672, 67.82715, -1560.5093]
+				}, {
+					"target": "bd5660c7-ae08-52ca-7e54-67f544b24893",
+					"targetName": "PZ | Signboard",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [139.32265, 0.92, -1892.0001]
+				}, {
+					"target": "bd5660c7-ae08-52ca-7e54-67f544b24893",
+					"targetName": "PZ | Signboard",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.6156615, 0.0, 0.7880107]
+				}, {
+					"target": "97303981-c848-daac-938f-386d04814c01",
+					"targetName": "PZ | Stacked vintage gifts.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [230.60739, 58.6, -1562.6533]
+				}, {
+					"target": "984f635a-d8ad-f2f8-57ad-28f18cb74141",
+					"targetName": "PZ | Umbrella and studio stand.001",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [244.81194, 21.88723, -1886.3047]
+				}, {
+					"target": "984f635a-d8ad-f2f8-57ad-28f18cb74141",
+					"targetName": "PZ | Umbrella and studio stand.001",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, -0.7547096, 0.0, 0.65605897]
+				}]
 		}, {
 			"id": "9f63efbd-4627-596c-d5a1-b56bcc465623",
 			"name": "Collider | Main hall grand entrance",
@@ -22050,7 +22370,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-320.4227, 0.0, 1827.0001],
+						"position": [-320.4227, 0.0, 1640.0001],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -22070,7 +22390,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [45.6692, 0.9565, 2099.9902],
+						"position": [45.6692, 0.9565, 1912.9902],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -22090,7 +22410,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-79.2873, 0.9207, 1609.027],
+						"position": [-107.32264, 0.92, 1813.0001],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -22099,8 +22419,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.64, 0.0],
-						"localHalfExtents": [45.8868, 47.6396, 47.4491]
+						"localCenter": [0.0, 47.63964, 0.0],
+						"localHalfExtents": [45.38592, 47.63964, 46.99527]
 					}
 				}]
 		}, {
@@ -22110,7 +22430,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-241.3227, 0.0, 1827.0001],
+						"position": [-241.3227, 0.0, 1640.0001],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -22121,6 +22441,246 @@
 						"customCollision": [],
 						"localCenter": [0.0, 75.0, 0.0],
 						"localHalfExtents": [65.0001, 75.0, 209.0]
+					}
+				}]
+		}, {
+			"id": "9e5b339b-aa90-48c8-b623-0b47abaf8cf1",
+			"name": "Wall lantern | Victorian sconce | wall mounted.007 | textured shade.001",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.21105957, 48.804504, 21.29248],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "375a7a70-b52e-49ab-8493-29d8c3040984",
+			"name": "Wall lantern | Victorian sconce | wall mounted.015",
+			"children": ["9e5b339b-aa90-48c8-b623-0b47abaf8cf1"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [402.0758, 216.00002, 27.734375],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [0.57, 0.57, 0.57]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared wall lamp body %7C bottom pivot.001_Part0"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "f29b711f-3a54-4f8c-8a8a-78ac11ed456d",
+			"name": "LV01 Final | Elevator wall 001",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1098.4338, 304.46872, 4369.5776],
+						"rotationQuaternion": [-0.89493436, 0.0000012203806, -0.0000012203806, -0.4461978],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 1.0, 1.0],
+						"intensity": 1.3,
+						"enabled": false,
+						"rangeCm": 570.0,
+						"outerConeAngleDegrees": 59.0
+					}
+				}]
+		}, {
+			"id": "6e4a57c8-dcc5-48a6-89c4-edde4f707633",
+			"name": "LV01 Final | Elevator wall 002",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-729.98035, 314.42764, 4309.7427],
+						"rotationQuaternion": [-0.796002, 0.0000012751274, -0.0000012751274, -0.605294],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 1.0, 1.0],
+						"intensity": 0.5,
+						"enabled": false,
+						"rangeCm": 590.0,
+						"outerConeAngleDegrees": 62.0
+					}
+				}]
+		}, {
+			"id": "de846168-f135-4ed8-bcef-919540753ee5",
+			"name": "LV01 Final | Elevator wall 003",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-375.16544, 314.42764, 4309.7427],
+						"rotationQuaternion": [-0.796002, 0.0000012751274, -0.0000012751274, -0.605294],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 1.0, 1.0],
+						"intensity": 0.5,
+						"enabled": false,
+						"rangeCm": 590.0,
+						"outerConeAngleDegrees": 62.0
+					}
+				}]
+		}, {
+			"id": "1ee82197-9fb5-46ed-bb17-20adc0e20e03",
+			"name": "LV01 Final Main Hall Main Light 001",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-515.01764, 479.69968, 3094.164],
+						"rotationQuaternion": [0.70710677, 0.0, 0.0, 0.70710677],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 1.0, 1.0],
+						"intensity": 0.35,
+						"enabled": false,
+						"rangeCm": 1000.0,
+						"outerConeAngleDegrees": 35.0
+					}
+				}]
+		}, {
+			"id": "2c9174fa-78aa-482c-ab98-859e3c7d34bf",
+			"name": "Wall lantern | Victorian sconce | wall mounted.005 | textured shade.001",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.21104436, 48.804504, 21.2926],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared authored wall shade %7C bottom pivot.001_Part0"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "a85d794c-6904-4616-87f8-ac91497cd1f2",
+			"name": "Wall lantern | Victorian sconce | wall mounted.013",
+			"children": ["2c9174fa-78aa-482c-ab98-859e3c7d34bf"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [499.10864, 216.00002, -350.25964],
+						"rotationQuaternion": [0.0, -0.70710677, 0.0, 0.70710677],
+						"scale": [0.57, 0.57, 0.57]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/03_MainHall_and_Linkage.gltf|LV01 %7C Shared wall lamp body %7C bottom pivot.001_Part0"
+						},
+						"materials": []
+					}
+				}]
+		}, {
+			"id": "ca89bb34-4b1d-4dc8-a502-09e5675ec629",
+			"name": "LV01 Final Lighting Restroom Entrance 001",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1379.1539, 633.2469, 1918.766],
+						"rotationQuaternion": [0.70710677, 0.0, 0.0, 0.70710677],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.70980394, 0.47058824],
+						"intensity": 1.4,
+						"enabled": true,
+						"rangeCm": 835.0,
+						"outerConeAngleDegrees": 35.0
+					}
+				}, {
+					"type": "ProximityLightComponent",
+					"fields": {
+						"mode": 0,
+						"darkRadiusCm": 1500.0,
+						"flickerTime": 0.6,
+						"switchArt": true,
+						"reactToStitch": true,
+						"noiseWav": "",
+						"noiseVolume": 0.22,
+						"noiseMinDistanceCm": 200.0,
+						"noiseMaxDistanceCm": 1400.0,
+						"offMaterial": null
+					}
+				}]
+		}, {
+			"id": "4e040ab2-f805-4a3f-9474-0977527ef5f4",
+			"name": "LV01 Final Lighting Restroom Entrance 002",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1025.1979, 474.0791, 2242.266],
+						"rotationQuaternion": [0.4851124, 0.50257456, -0.4217028, 0.57814485],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.70980394, 0.47058824],
+						"intensity": 6.0,
+						"enabled": true,
+						"rangeCm": 595.0,
+						"outerConeAngleDegrees": 45.0
+					}
+				}]
+		}, {
+			"id": "e1194008-4a21-5f31-bf8d-6448bb6e6acc",
+			"name": "LV01 Lounge | Metal_Locker",
+			"folder": "Art (LV01 Lounge)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-867.3224, 0.0, 6100.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_StaffLounge_MetalLocker_20261214/StaffLounge_MetalLocker.gltf|SM_StaffLounge_MetalLocker"
+						},
+						"materials": []
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 35.2895, 0.0],
+						"localHalfExtents": [100.0, 35.2895, 33.3659]
 					}
 				}]
 		}]
