@@ -21935,7 +21935,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M000_Floor_L___7"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M000_Floor_L___7"
 						},
 						"materials": []
 					}
@@ -21989,7 +21989,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M001_Floor_U__"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M001_Floor_U__"
 						},
 						"materials": []
 					}
@@ -22043,7 +22043,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M002_Floor_U__0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M002_Floor_U__0"
 						},
 						"materials": []
 					}
@@ -22097,7 +22097,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M003_Floor_U_"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M003_Floor_U_"
 						},
 						"materials": []
 					}
@@ -22151,7 +22151,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M004_Wall_qqmvop_0_2"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M004_Wall_qqmvop_0_2"
 						},
 						"materials": []
 					}
@@ -22205,7 +22205,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M005_Wall_qqmvop_1_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M005_Wall_qqmvop_1_0"
 						},
 						"materials": []
 					}
@@ -22259,7 +22259,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M006_Wall_qqmvop_4_1_1"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M006_Wall_qqmvop_4_1_1"
 						},
 						"materials": []
 					}
@@ -22313,7 +22313,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M007_Wall_omcg1r_0_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M007_Wall_omcg1r_0_0"
 						},
 						"materials": []
 					}
@@ -22367,7 +22367,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M008_Wall_omcg1r_1_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M008_Wall_omcg1r_1_0"
 						},
 						"materials": []
 					}
@@ -22421,7 +22421,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M009_Wall_omcg1r_2_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M009_Wall_omcg1r_2_0"
 						},
 						"materials": []
 					}
@@ -22475,7 +22475,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M010_Wall_9s1u6f_0_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M010_Wall_9s1u6f_0_0"
 						},
 						"materials": []
 					}
@@ -22529,7 +22529,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M011_Wall_480ka3_0_0_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M011_Wall_480ka3_0_0_0"
 						},
 						"materials": []
 					}
@@ -22583,7 +22583,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M012_Wall_0j57f3_0_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M012_Wall_0j57f3_0_0"
 						},
 						"materials": []
 					}
@@ -22637,7 +22637,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M013_Wall_oxi7l2_0_0_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M013_Wall_oxi7l2_0_0_0"
 						},
 						"materials": []
 					}
@@ -22691,7 +22691,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M014_Wall_wfyzhn_0_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M014_Wall_wfyzhn_0_0"
 						},
 						"materials": []
 					}
@@ -22745,7 +22745,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M015_Wall_wfyzhn_1_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M015_Wall_wfyzhn_1_0"
 						},
 						"materials": []
 					}
@@ -22799,7 +22799,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M016_Wall_wfyzhn_2_0_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M016_Wall_wfyzhn_2_0_0"
 						},
 						"materials": []
 					}
@@ -22853,7 +22853,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M017_Wall_ghxlru_0_0_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M017_Wall_ghxlru_0_0_0"
 						},
 						"materials": []
 					}
@@ -22907,7 +22907,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M018_Wall_ghxlru_1_0_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M018_Wall_ghxlru_1_0_0"
 						},
 						"materials": []
 					}
@@ -22961,7 +22961,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M019_Wall_ghxlru_2_0_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M019_Wall_ghxlru_2_0_0"
 						},
 						"materials": []
 					}
@@ -23015,7 +23015,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M020_Wall_northL_0_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M020_Wall_northL_0_0"
 						},
 						"materials": []
 					}
@@ -23069,7 +23069,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M021_Wall_shaftW_0_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M021_Wall_shaftW_0_0"
 						},
 						"materials": []
 					}
@@ -23123,7 +23123,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M022_Wall_86vn_L_1_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M022_Wall_86vn_L_1_0"
 						},
 						"materials": []
 					}
@@ -23177,7 +23177,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M023_Wall_86vn_L_2_0_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M023_Wall_86vn_L_2_0_0"
 						},
 						"materials": []
 					}
@@ -23231,7 +23231,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M024_Wall_86vn_L_2_0_1"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M024_Wall_86vn_L_2_0_1"
 						},
 						"materials": []
 					}
@@ -23285,7 +23285,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M025_Wall_86vn_N_0_0_1"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M025_Wall_86vn_N_0_0_1"
 						},
 						"materials": []
 					}
@@ -23339,7 +23339,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M026_Wall_qqmvop_4_4"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M026_Wall_qqmvop_4_4"
 						},
 						"materials": []
 					}
@@ -23393,7 +23393,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M027_Wall_ControlRoom_East"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M027_Wall_ControlRoom_East"
 						},
 						"materials": []
 					}
@@ -23447,7 +23447,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M028_Wall_qqmvop_0_2_001"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M028_Wall_qqmvop_0_2_001"
 						},
 						"materials": []
 					}
@@ -23501,7 +23501,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M029_Wall_qqmvop_4_1_1_001"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M029_Wall_qqmvop_4_1_1_001"
 						},
 						"materials": []
 					}
@@ -23555,7 +23555,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M030_Wall_ControlRoom_East_001"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M030_Wall_ControlRoom_East_001"
 						},
 						"materials": []
 					}
@@ -23609,7 +23609,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M031_Wall_ControlRoom_East_002"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M031_Wall_ControlRoom_East_002"
 						},
 						"materials": []
 					}
@@ -23663,7 +23663,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M032_Wall_ps6tie_0_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M032_Wall_ps6tie_0_0"
 						},
 						"materials": []
 					}
@@ -23717,7 +23717,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M033_Wall_ps6tie_1_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M033_Wall_ps6tie_1_0"
 						},
 						"materials": []
 					}
@@ -23771,7 +23771,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M034_Wall_duzj3w_0_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M034_Wall_duzj3w_0_0"
 						},
 						"materials": []
 					}
@@ -23825,7 +23825,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M035_Wall_tzsq9e_0_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M035_Wall_tzsq9e_0_0"
 						},
 						"materials": []
 					}
@@ -23879,7 +23879,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M036_Wall_2krv9k_0_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M036_Wall_2krv9k_0_0"
 						},
 						"materials": []
 					}
@@ -23933,7 +23933,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M037_Wall_5la92k_0_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M037_Wall_5la92k_0_0"
 						},
 						"materials": []
 					}
@@ -23987,7 +23987,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M038_Wall_qsatpu_0_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M038_Wall_qsatpu_0_0"
 						},
 						"materials": []
 					}
@@ -24041,7 +24041,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M039_Wall_upcdmc_0_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M039_Wall_upcdmc_0_0"
 						},
 						"materials": []
 					}
@@ -24095,7 +24095,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M040_Wall_f8e5so_0_0"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M040_Wall_f8e5so_0_0"
 						},
 						"materials": []
 					}
@@ -24149,7 +24149,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M041_Wall_ps6tie_2_0_1"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M041_Wall_ps6tie_2_0_1"
 						},
 						"materials": []
 					}
@@ -24203,7 +24203,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M042_UP_LowerVeil"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M042_UP_LowerVeil"
 						},
 						"materials": []
 					}
@@ -24257,7 +24257,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M043_Wall_CorridorWest_S"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M043_Wall_CorridorWest_S"
 						},
 						"materials": []
 					}
@@ -24311,7 +24311,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M044_Wall_CorridorWest_N"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M044_Wall_CorridorWest_N"
 						},
 						"materials": []
 					}
@@ -24365,7 +24365,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M045_Wall_CorridorWest_Top"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M045_Wall_CorridorWest_Top"
 						},
 						"materials": []
 					}
@@ -24451,7 +24451,7 @@
 					"component": "StaticMeshComponent",
 					"field": "mesh",
 					"value": {
-						"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M046_Ceil_U___2"
+						"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M046_Ceil_U___2"
 					}
 				},
 				{
@@ -24526,7 +24526,7 @@
 					"component": "StaticMeshComponent",
 					"field": "mesh",
 					"value": {
-						"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M047_Ceil_U_"
+						"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M047_Ceil_U_"
 					}
 				},
 				{
@@ -24601,7 +24601,7 @@
 					"component": "StaticMeshComponent",
 					"field": "mesh",
 					"value": {
-						"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M048_Ceil_L____0"
+						"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M048_Ceil_L____0"
 					}
 				},
 				{
@@ -24676,7 +24676,7 @@
 					"component": "StaticMeshComponent",
 					"field": "mesh",
 					"value": {
-						"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M049_Ceil_Hall_10"
+						"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M049_Ceil_Hall_10"
 					}
 				},
 				{
@@ -24751,7 +24751,7 @@
 					"component": "StaticMeshComponent",
 					"field": "mesh",
 					"value": {
-						"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M050_Ceil_Shaft_0"
+						"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M050_Ceil_Shaft_0"
 					}
 				},
 				{
@@ -24826,7 +24826,7 @@
 					"component": "StaticMeshComponent",
 					"field": "mesh",
 					"value": {
-						"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M051_Ceil_Hall_10_001"
+						"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M051_Ceil_Hall_10_001"
 					}
 				},
 				{
@@ -24869,7 +24869,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M052_Frame_Conveyor_JambS"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M052_Frame_Conveyor_JambS"
 						},
 						"materials": []
 					}
@@ -24923,7 +24923,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M053_Frame_Conveyor_JambN"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M053_Frame_Conveyor_JambN"
 						},
 						"materials": []
 					}
@@ -24977,7 +24977,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M054_Frame_Conveyor_Head"
+							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender_LB1F.gltf|M054_Frame_Conveyor_Head"
 						},
 						"materials": []
 					}
@@ -25183,7 +25183,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/ObjectUVSet/ObjectUVSet.gltf|Battery_Part0"
+							"path": "Game/Content/BabyDoll/B1F/Props/ObjectUVSet/ObjectUVSet_LB1F.gltf|Battery_Part0"
 						},
 						"materials": []
 					}
@@ -25219,7 +25219,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/ObjectUVSet/ObjectUVSet.gltf|Battery_Part0"
+							"path": "Game/Content/BabyDoll/B1F/Props/ObjectUVSet/ObjectUVSet_LB1F.gltf|Battery_Part0"
 						},
 						"materials": []
 					}
@@ -25433,7 +25433,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/ObjectUVSet/ObjectUVSet.gltf|ControlPanel_Part0"
+							"path": "Game/Content/BabyDoll/B1F/Props/ObjectUVSet/ObjectUVSet_LB1F.gltf|ControlPanel_Part0"
 						},
 						"materials": []
 					}
@@ -26552,7 +26552,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/ObjectUVSet/ObjectUVSet.gltf|tripo_mesh_f4629af0_Part0"
+							"path": "Game/Content/BabyDoll/B1F/Props/ObjectUVSet/ObjectUVSet_LB1F.gltf|tripo_mesh_f4629af0_Part0"
 						},
 						"materials": []
 					}
@@ -26663,7 +26663,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/B1F/Props/ObjectUVSet/ObjectUVSet.gltf|tripo_mesh_f4629af0_Part0"
+							"path": "Game/Content/BabyDoll/B1F/Props/ObjectUVSet/ObjectUVSet_LB1F.gltf|tripo_mesh_f4629af0_Part0"
 						},
 						"materials": []
 					}

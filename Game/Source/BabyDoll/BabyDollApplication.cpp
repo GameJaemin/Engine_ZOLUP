@@ -1077,6 +1077,9 @@ void BabyDollApplication::BeginCaught()
 {
 	if (player->GetMode() == PlayerMode::Caught) { return; }
 	caughtByHazard = false;
+	// 점프스케어는 UI 없이 보여 준다. 발전기 같은 조작판이 열린 채 잡히면 조용히 닫는다
+	// (readClose 이벤트는 보내지 않는다: 죽음이 체크포인트로 되돌린다).
+	if (levelScenario && !levelScenario->readID.empty()) { levelScenario->readID.clear(); levelScenario->mini.mode.clear(); SetCaptured(true); }
 	caughtCamera->Begin(brain->GetPosition(), player->GetPosition(), brain->GetYaw());
 	const bool creature=StitchCreatureAnimation::Supports(stitchCharacter);
 	if((useVoxelStitch && !stitchCharacter.IsCustom()) || creature)
