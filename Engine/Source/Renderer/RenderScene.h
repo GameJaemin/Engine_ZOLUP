@@ -39,6 +39,7 @@ struct Matrix4x4;
 struct ParticleSettings;
 struct SceneRenderRequest;
 struct ViewportRect;
+enum class ParticleEmitMode;
 
 namespace Hakko::DataHub
 {
@@ -187,6 +188,12 @@ private:
 		int requestedCount = 0;
 		// 렌더러가 64의 배수로 올린 실제 칸 수다. 0이면 생성에 실패한 것이며 요청 수가 바뀔 때까지 다시 시도하지 않는다.
 		std::uint32_t bufferCount = 0;
+		// 버퍼를 만들 때의 방출 방식이다(0 = Continuous). 에셋 값과 다르면 다시 만든다. Burst만 번호표 버퍼가 있다.
+		ParticleEmitMode emitMode{};
+		// Burst 방출기의 번호표 버퍼 이름이다. 셰이더가 이번 Burst에 태어난 수를 세는 정수 하나다.
+		std::wstring counterName;
+		// 번호표 버퍼의 칸 수다. 0이면 없거나 생성에 실패한 것이며, 그 Burst 방출기는 시뮬레이션하지도 그리지도 않는다.
+		std::uint32_t counterCount = 0;
 		// Burst까지 남은 시간(초)이다. 버퍼를 만들 때 간격 하나를 골라 방출기마다 처음 터지는 때가 다르다.
 		float secondsUntilNextBurst = 0.0f;
 		// 마지막 Burst 뒤 흐른 시간(초)이다. 아직 터진 적이 없으면 비어 있다.
@@ -199,8 +206,12 @@ private:
 	 * DataHub 초기화 후 Sketch 전에 호출한다. 등록된 방출기마다 버퍼가 없으면 만들고,
 	 * maxParticles가 바뀌었으면 이전 버퍼를 해제하고 새로 만든다. 실패하면 경고를 남기고 그 방출기만 건너뛴다.
 	 * 꺼진 객체의 방출기는 버퍼를 해제하므로 다시 켜면 빈 버퍼에서 시작한다.
+	 * Burst 방출기는 번호표 버퍼도 함께 만들며, 방출 방식이 바뀌어도 다시 만든다.
 	 */
 	void PrepareParticleBuffers();
+
+	/** 항목이 만든 파티클 버퍼와 번호표 버퍼를 해제한다. 생성에 실패한 버퍼는 건너뛴다. */
+	static void ReleaseParticleEntry(const ParticleBufferEntry& entry);
 
 	/**
 	 * 버퍼가 있는 방출기의 Burst 타이머를 deltaSeconds(초)만큼 진행하고 이번 프레임에 내보낼지 정한다.
@@ -214,7 +225,7 @@ private:
 	/**
 	 * 버퍼를 만든 방출기를 등록 순서대로 computeSlots에서 칸을 받아 지정한 레이어에 그린다. 칸을 받지 못한 방출기는 경고 후 그리지 않는다.
 	 * deltaSeconds(초)가 양수면 이번 레이어에서 시뮬레이션 칸을 켜고, 아니면 칸을 끄고 그리기만 한다.
-	 * Emitting이 꺼진 방출기는 새로 내보내지 않는다. Burst 방출기는 burstsThisFrame인 프레임에만 내보낸다.
+	 * Emitting이 꺼진 방출기는 새로 내보내지 않는다. Burst 방출기는 burstsThisFrame인 프레임에 burstCount개를 한꺼번에 내보낸다.
 	 * hiddenGameObjects에 든 객체는 시뮬레이션은 하고 그리지만 않는다.
 	 * 쓰지 않은 칸은 부르는 쪽이 computeSlots.DisableUnused로 끈다.
 	 */

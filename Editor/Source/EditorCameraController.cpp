@@ -71,7 +71,13 @@ namespace
 	}
 }
 
-void EditorCameraController::Update(EditorCamera& camera, const InputState& input, float deltaTime, bool allowDrag, bool allowWheel) const
+void EditorCameraController::SetMoveSpeed(float speed)
+{
+	if (!std::isfinite(speed)) { return; }
+	moveSpeed = std::clamp(speed, MinMoveSpeed, MaxMoveSpeed);
+}
+
+void EditorCameraController::Update(EditorCamera& camera, const InputState& input, float deltaTime, bool allowDrag, bool allowWheel)
 {
 	const CameraViewInfo view = camera.GetCameraViewInfo();
 	// 직교 뷰는 정해진 방향을 유지해야 하므로 오른쪽 드래그도 회전 대신 평행 이동으로 쓴다.
@@ -108,7 +114,12 @@ void EditorCameraController::Update(EditorCamera& camera, const InputState& inpu
 
 	if (wheelDelta != 0.0f)
 	{
-		if (view.projectionMode == CameraProjectionMode::Perspective)
+		if (isLooking)
+		{
+			// 회전하며 날아다니는 동안은 앞뒤 이동 대신 이동 속도를 바꾼다. 배율이라 느릴 때와 빠를 때의 체감 변화가 비슷하다.
+			SetMoveSpeed(moveSpeed * std::pow(moveSpeedFactorPerNotch, wheelDelta));
+		}
+		else if (view.projectionMode == CameraProjectionMode::Perspective)
 		{
 			positionDelta += forward * (wheelDelta * dollyDistancePerNotch);
 		}

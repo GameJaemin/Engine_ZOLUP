@@ -104,6 +104,31 @@ namespace
 		Hakko::DataHub::SendRTB(release);
 	}
 
+	// RTB_SetParticle과 RTB_SetParticleBurst가 같은 이름으로 가진 칸(방출 모양, 움직임, 수명, 크기, 색)을 채운다.
+	template <typename SimulationRTB>
+	void FillParticleSimulation(SimulationRTB& simulation, const ParticleSettings& settings, const Vector3& emitPosition, const Vector3& emitDirection)
+	{
+		const Vector3 startColor = settings.startColor * settings.brightness;
+		const Vector3 endColor = settings.endColor * settings.brightness;
+
+		simulation.shape = static_cast<Hakko::DataHub::Particle_Shape>(settings.shape);
+		simulation.emitPos = { emitPosition.x, emitPosition.y, emitPosition.z };
+		simulation.emitDir = { emitDirection.x, emitDirection.y, emitDirection.z };
+		simulation.coneAngle = Math::DegreesToRadians(settings.coneAngleDegrees);
+		simulation.shapeSize = { settings.shapeSize.x, settings.shapeSize.y, settings.shapeSize.z };
+		simulation.accel = { settings.acceleration.x, settings.acceleration.y, settings.acceleration.z };
+		simulation.drag = settings.drag;
+		simulation.speedMin = settings.speedMin;
+		simulation.speedMax = settings.speedMax;
+		simulation.lifeMin = settings.lifeMin;
+		simulation.lifeMax = settings.lifeMax;
+		simulation.sizeMin = settings.sizeMin;
+		simulation.sizeMax = settings.sizeMax;
+		simulation.sizeEnd = settings.sizeEnd;
+		simulation.colorStart = { startColor.x, startColor.y, startColor.z };
+		simulation.colorEnd = { endColor.x, endColor.y, endColor.z };
+	}
+
 	void ClearDrawRequests(std::uint8_t layer)
 	{
 		Hakko::DataHub::ClearOpaqueDrawRequests(layer);
@@ -472,8 +497,7 @@ void RenderScene::RemoveParticleSystemComponent(ParticleSystemComponent* compone
 	const auto found = particleBuffers.find(component);
 	if (found != particleBuffers.end())
 	{
-		// 생성에 실패한 항목은 DataHub에 없으므로 해제하지 않는다.
-		if (found->second.bufferCount != 0) { ReleaseParticleBuffer(found->second.name); }
+		ReleaseParticleEntry(found->second);
 		particleBuffers.erase(found);
 	}
 
@@ -491,36 +515,41 @@ void RenderScene::PrepareParticleBuffers()
 			// 꺼진 객체나 에셋이 없는 방출기의 파티클은 바로 사라지고, 다시 켜거나 에셋을 지정하면 빈 버퍼에서 새로 시작한다.
 			if (found != particleBuffers.end())
 			{
-				if (found->second.bufferCount != 0) { ReleaseParticleBuffer(found->second.name); }
+				ReleaseParticleEntry(found->second);
 				particleBuffers.erase(found);
 			}
 			continue;
 		}
 
-		const int requestedCount = component->GetEffect()->settings.maxParticles;
-		if (found != particleBuffers.end() && found->second.requestedCount == requestedCount) { continue; }
+		const ParticleSettings& settings = component->GetEffect()->settings;
+		const int requestedCount = settings.maxParticles;
+		if (found != particleBuffers.end() && found->second.requestedCount == requestedCount && found->second.emitMode == settings.emitMode) { continue; }
 
-		// 크기가 바뀌었으면 이전 버퍼를 먼저 해제한다.
-		if (found != particleBuffers.end() && found->second.bufferCount != 0)
-		{
-			ReleaseParticleBuffer(found->second.name);
-		}
+		// 크기나 방출 방식이 바뀌었으면 이전 버퍼를 먼저 해제한다.
+		if (found != particleBuffers.end()) { ReleaseParticleEntry(found->second); }
 
 		ParticleBufferEntry entry;
 		entry.name = L"ParticleSystem_" + std::to_wstring(nextParticleBufferNumber++);
 		entry.requestedCount = requestedCount;
-		entry.secondsUntilNextBurst = PickBurstInterval(component->GetEffect()->settings);
+		entry.emitMode = settings.emitMode;
+		entry.secondsUntilNextBurst = PickBurstInterval(settings);
 
 		const Hakko::DataHub::ParticleBuffer buffer = Hakko::DataHub::CreateParticleBuffer(entry.name.c_str(), static_cast<std::uint32_t>(requestedCount));
-		if (buffer.count == 0)
-		{
-			Log::Write(LogLevel::Warning, "RenderScene", "Failed to create particle buffer");
-		}
-		else
-		{
-			entry.bufferCount = buffer.count;
+		if (buffer.count == 0) { Log::Write(LogLevel::Warning, "RenderScene", "Failed to create particle buffer"); }
+		entry.bufferCount = buffer.count;
 
-			// 만든 프레임에 업로드 명령을 보내야 이후 해제로 ID가 어긋나지 않는다.
+		if (settings.emitMode == ParticleEmitMode::Burst)
+		{
+			entry.counterName = L"ParticleCounter_" + std::to_wstring(nextParticleBufferNumber++);
+			// 방출기마다 따로 두므로 칸은 하나다.
+			const Hakko::DataHub::ParticleCounter counter = Hakko::DataHub::CreateParticleCounter(entry.counterName.c_str(), 1);
+			if (counter.count == 0) { Log::Write(LogLevel::Warning, "RenderScene", "Failed to create particle counter"); }
+			entry.counterCount = counter.count;
+		}
+
+		// 만든 프레임에 업로드 명령을 보내야 이후 해제로 ID가 어긋나지 않는다. 한 번 보내면 이 프레임에 만든 버퍼가 모두 올라간다.
+		if (entry.bufferCount != 0 || entry.counterCount != 0)
+		{
 			Hakko::DataHub::RTB_UpdateResources upload{};
 			upload.command = Hakko::DataHub::RTBCMD_Upload_Resource;
 			Hakko::DataHub::SendRTB(upload);
@@ -528,6 +557,14 @@ void RenderScene::PrepareParticleBuffers()
 
 		particleBuffers.insert_or_assign(component, std::move(entry));
 	}
+}
+
+void RenderScene::ReleaseParticleEntry(const ParticleBufferEntry& entry)
+{
+	// 생성에 실패한 버퍼는 DataHub에 없으므로 해제하지 않는다.
+	if (entry.bufferCount != 0) { ReleaseParticleBuffer(entry.name); }
+	// 번호표 버퍼도 컴퓨트 버퍼라 같은 해제 경로를 쓴다.
+	if (entry.counterCount != 0) { ReleaseParticleBuffer(entry.counterName); }
 }
 
 void RenderScene::AdvanceParticleTime(float deltaSeconds)
@@ -586,6 +623,11 @@ void RenderScene::PrepareParticles(const CameraViewInfo& cameraViewInfo, const M
 		const auto found = particleBuffers.find(component);
 		if (found == particleBuffers.end() || found->second.bufferCount == 0) { continue; }
 
+		const ParticleSettings& settings = component->GetEffect()->settings;
+		const ParticleBufferEntry& entry = found->second;
+		// 번호표 버퍼가 없는 Burst 방출기는 Burst 셰이더를 쓸 수 없다. 생성 실패는 이미 경고했다.
+		if (settings.emitMode == ParticleEmitMode::Burst && entry.counterCount == 0) { continue; }
+
 		const TransformComponent* transform = component->GetGameObject()->GetComponent<TransformComponent>();
 		if (transform == nullptr) { continue; }
 
@@ -596,47 +638,52 @@ void RenderScene::PrepareParticles(const CameraViewInfo& cameraViewInfo, const M
 			continue;
 		}
 
-		const ParticleSettings& settings = component->GetEffect()->settings;
-		const ParticleBufferEntry& entry = found->second;
 		const Hakko::DataHub::ParticleBuffer buffer{ entry.name, entry.bufferCount };
 		const Vector3 emitPosition = transform->GetWorldPosition();
 		const Vector3 emitDirection = transform->GetUpVector();
-		const Vector3 startColor = settings.startColor * settings.brightness;
-		const Vector3 endColor = settings.endColor * settings.brightness;
-
-		Hakko::DataHub::RTB_SetParticle simulation{};
-		simulation.enable = simulates;
-		simulation.computeSlot = *slot;
-		simulation.buffer = buffer;
-		simulation.dt = deltaSeconds;
 		// 난수 씨앗으로만 쓰므로 프레임마다 달라지기만 하면 된다.
-		simulation.time = static_cast<float>(totalParticleSeconds);
-		// 0이면 새로 내보내지 않고, 살아 있는 파티클은 수명대로 사라진다.
-		float emitRatio = 0.0f;
-		if (component->IsEmitting())
+		const float randomTime = static_cast<float>(totalParticleSeconds);
+
+		if (settings.emitMode == ParticleEmitMode::Burst)
 		{
-			if (settings.emitMode == ParticleEmitMode::Continuous) { emitRatio = 1.0f; }
-			// 임시: 렌더러가 생성 개수를 지원하면 spawnCount = burstCount로 바꾼다. 지금은 빈 칸 중 이 비율만 다시 태어나 개수가 대략만 맞는다.
-			else if (entry.burstsThisFrame) { emitRatio = (std::min)(1.0f, static_cast<float>(settings.burstCount) / static_cast<float>(entry.bufferCount)); }
+			Hakko::DataHub::RTB_SetParticleBurst simulation{};
+			simulation.enable = simulates;
+			simulation.computeSlot = *slot;
+			simulation.buffer = buffer;
+			simulation.counter = { entry.counterName, entry.counterCount };
+			simulation.counterIndex = 0;
+			simulation.dt = deltaSeconds;
+			simulation.time = randomTime;
+			// 쏘지 않는 프레임에도 보낸다. spawnCount가 0이면 살아 있는 파티클만 움직인다.
+			const bool firesNow = simulates && component->IsEmitting() && entry.burstsThisFrame;
+			simulation.spawnCount = firesNow ? static_cast<std::uint32_t>(settings.burstCount) : 0;
+			FillParticleSimulation(simulation, settings, emitPosition, emitDirection);
+
+			if (firesNow)
+			{
+				// 번호표를 0으로 되돌린다. 되돌리지 않으면 지난 Burst 번호부터 이어 세서 새로 태어나지 않는다.
+				if (Hakko::DataHub::ResetParticleCounter(simulation.counter))
+				{
+					Hakko::DataHub::RTB_UpdateResources update{};
+					update.command = Hakko::DataHub::RTBCMD_Update_Dynamic;
+					Hakko::DataHub::SendRTB(update);
+				}
+			}
+			Hakko::DataHub::SendRTB(simulation, layer);
 		}
-		simulation.emitRatio = emitRatio;
-		simulation.shape = static_cast<Hakko::DataHub::Particle_Shape>(settings.shape);
-		simulation.emitPos = { emitPosition.x, emitPosition.y, emitPosition.z };
-		simulation.emitDir = { emitDirection.x, emitDirection.y, emitDirection.z };
-		simulation.coneAngle = Math::DegreesToRadians(settings.coneAngleDegrees);
-		simulation.shapeSize = { settings.shapeSize.x, settings.shapeSize.y, settings.shapeSize.z };
-		simulation.accel = { settings.acceleration.x, settings.acceleration.y, settings.acceleration.z };
-		simulation.drag = settings.drag;
-		simulation.speedMin = settings.speedMin;
-		simulation.speedMax = settings.speedMax;
-		simulation.lifeMin = settings.lifeMin;
-		simulation.lifeMax = settings.lifeMax;
-		simulation.sizeMin = settings.sizeMin;
-		simulation.sizeMax = settings.sizeMax;
-		simulation.sizeEnd = settings.sizeEnd;
-		simulation.colorStart = { startColor.x, startColor.y, startColor.z };
-		simulation.colorEnd = { endColor.x, endColor.y, endColor.z };
-		Hakko::DataHub::SendRTB(simulation, layer);
+		else
+		{
+			Hakko::DataHub::RTB_SetParticle simulation{};
+			simulation.enable = simulates;
+			simulation.computeSlot = *slot;
+			simulation.buffer = buffer;
+			simulation.dt = deltaSeconds;
+			simulation.time = randomTime;
+			// 0이면 새로 내보내지 않고, 살아 있는 파티클은 수명대로 사라진다.
+			simulation.emitRatio = component->IsEmitting() ? 1.0f : 0.0f;
+			FillParticleSimulation(simulation, settings, emitPosition, emitDirection);
+			Hakko::DataHub::SendRTB(simulation, layer);
+		}
 
 		// 숨긴 객체는 이 레이어에서 그리지만 않는다. 칸은 그대로 써서 다른 뷰포트와 시간이 어긋나지 않는다.
 		if (!hiddenGameObjects.contains(component->GetGameObject()))

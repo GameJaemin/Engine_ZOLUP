@@ -491,7 +491,7 @@ void BabyDollApplication::UpdateOnline(const PrototypeInputFrame& frame, float e
 		HandleOnlineMessage(message);
 		if (!online) { return; }
 	}
-	if (frame.toggleDiagnostics) { showDebug = !showDebug; }
+	if (frame.toggleDiagnostics) { ToggleDeveloperTools(); }
 
 	if (OnlineGuest()) { UpdateOnlineGuest(frame, elapsed); }
 	else { UpdateOnlineHost(frame, elapsed); }

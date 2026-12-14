@@ -30,7 +30,7 @@ $required = @(
     "$repositoryRoot/Game/Content/BabyDoll/Scissorman/Scissorman.gltf",
     "$repositoryRoot/Game/Content/BabyDoll/Config/Prototype.json",
     "$repositoryRoot/Game/Content/Maps/L_1F_Exhibition.level.json",
-    "$repositoryRoot/Editor/Content/Fonts/NotoSansCJKkr-Regular.otf",
+    "$repositoryRoot/Engine/Content/Fonts/NotoSansCJKkr-Regular.otf",
     "$repositoryRoot/Game/Content/BabyDoll/Config/Escape.json",
     "$repositoryRoot/Game/Content/BabyDoll/Config/ObjectSounds.json",
     "$repositoryRoot/Game/Content/BabyDoll/VoxelDoll/Body.gltf",

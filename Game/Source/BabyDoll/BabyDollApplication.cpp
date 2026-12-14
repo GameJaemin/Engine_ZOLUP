@@ -2149,7 +2149,7 @@ void BabyDollApplication::Update(const InputState& input, float deltaTime)
 		else if (scenarioEscMenu) { ResumeScenarioGuide(); }
 		else if (!inspect) { grayboxReview=false; paused = false; SetCaptured(true); }
 	}
-	if (frame.toggleDiagnostics) { showDebug = !showDebug; }
+	if (frame.toggleDiagnostics) { ToggleDeveloperTools(); }
 	const bool orbitInput = captured && !justCaptured && (!playerUi || playerUi->transition <= 0);
 	if (!scenarioModal && player->GetMode() != PlayerMode::Caught && !traversal->UsesFixedCamera())
 	{

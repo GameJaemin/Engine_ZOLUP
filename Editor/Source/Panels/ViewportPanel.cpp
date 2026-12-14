@@ -9,6 +9,7 @@
 #include "Core/Math/Vector3.h"
 #include "DataHub_Resource.h"
 #include "EditorAssetDragDrop.h"
+#include "EditorGrid.h"
 #include "EditorSelection.h"
 #include "EditorViewport.h"
 #include "EditorVisibility.h"
@@ -18,6 +19,7 @@
 #include "World.h"
 
 #include <imgui.h>
+#include <imgui_internal.h>
 #include <ImGuizmo.h>
 
 #include <algorithm>
@@ -614,6 +616,9 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, Viewpor
 	DrawSnapControl("ScaleSnap", gizmoSettings.scaleSnap, ScaleSnapSteps);
 
 	ImGui::SameLine(0.0f, modeGroupSpacing);
+	// 기즈모 모드와 스냅 묶음, 카메라 설정(뷰 종류, 속도) 묶음을 세로선으로 나눈다.
+	ImGui::SeparatorEx(ImGuiSeparatorFlags_Vertical);
+	ImGui::SameLine(0.0f, modeGroupSpacing);
 	// 카메라를 조작하는 도중에는 시점이 갑자기 바뀌지 않게 막는다.
 	ImGui::BeginDisabled(viewport.IsCameraControlActive());
 	const EditorViewType currentViewType = viewport.GetViewType();
@@ -627,6 +632,36 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, Viewpor
 		ImGui::EndCombo();
 	}
 	ImGui::EndDisabled();
+
+	// 키 이동 속도(cm/초)다. 직교 뷰는 키로 이동하지 않으므로 막는다. ### 뒤는 ID라서 숫자가 바뀌어도 같은 버튼이다.
+	ImGui::SameLine();
+	EditorCameraController& cameraController = viewport.GetCameraController();
+	ImGui::BeginDisabled(viewport.GetCameraViewInfo().projectionMode == CameraProjectionMode::Orthographic);
+	char speedLabel[48];
+	std::snprintf(speedLabel, sizeof(speedLabel), "Speed %.0f###CameraSpeed", cameraController.GetMoveSpeed());
+	if (ImGui::Button(speedLabel)) { ImGui::OpenPopup("CameraSpeed"); }
+	ImGui::EndDisabled();
+	if (ImGui::BeginPopup("CameraSpeed"))
+	{
+		// 범위가 넓어 로그 눈금을 써야 느린 속도도 세밀하게 고를 수 있다.
+		float moveSpeed = cameraController.GetMoveSpeed();
+		ImGui::SetNextItemWidth(ImGui::GetFontSize() * 12.0f);
+		if (ImGui::SliderFloat("##SpeedSlider", &moveSpeed, EditorCameraController::MinMoveSpeed, EditorCameraController::MaxMoveSpeed, "%.0f", ImGuiSliderFlags_Logarithmic))
+		{
+			cameraController.SetMoveSpeed(moveSpeed);
+		}
+
+		// 직접 입력이다. 범위 밖 값은 SetMoveSpeed가 끝값으로 자른다.
+		// 입력 중에도 바로 반영해야 팝업 밖을 눌러 닫았을 때 친 값이 사라지지 않는다.
+		ImGui::SameLine();
+		float typedSpeed = cameraController.GetMoveSpeed();
+		ImGui::SetNextItemWidth(ImGui::GetFontSize() * 4.0f);
+		if (ImGui::InputFloat("cm/s", &typedSpeed, 0.0f, 0.0f, "%.0f"))
+		{
+			cameraController.SetMoveSpeed(typedSpeed);
+		}
+		ImGui::EndPopup();
+	}
 
 	// Maximize와 Show를 한 묶음으로 툴바 오른쪽 끝에 붙인다. 창이 좁아 앞 항목과 겹치면 View 종류 바로 뒤에 둔다.
 	// ### 뒤는 ID라서 글자가 Restore로 바뀌어도 같은 버튼이다.
@@ -657,6 +692,7 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, Viewpor
 		}
 		ImGui::Checkbox("Transform", &showFlags.transformGizmo);
 		ImGui::Checkbox("Selection Outline", &showFlags.selectionOutline);
+		ImGui::Checkbox("Grid", &showFlags.grid);
 		ImGui::EndPopup();
 	}
 
@@ -723,6 +759,7 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, Viewpor
 				const EditorShowFlags& showFlags = viewport.GetShowFlags();
 				// 아이콘, 선, 기즈모와 클릭 선택은 에디터 카메라 기준이라 게임 카메라 화면에서는 모두 건너뛴다.
 				const bool showsEditorOverlay = !viewport.IsShowingGameCamera();
+				if (showFlags.grid && showsEditorOverlay) { DrawFloorGrid(viewport.GetCameraViewInfo(), imageMin, imageMax); }
 				// world가 nullptr이면 아이콘을 모으지 않으므로 클릭과 사각형 판정에서도 함께 빠진다.
 				const std::vector<ObjectIcon> icons = CollectObjectIcons(showFlags.icons && showsEditorOverlay ? world : nullptr, visibility, viewport.GetCameraViewInfo(), imageMin, imageMax);
 				DrawObjectIcons(icons, imageMin, imageMax);
