@@ -2,6 +2,8 @@
 
 #include "TickFunction.h"
 
+#include <memory>
+
 class GameObject;
 
 class Component
@@ -69,4 +71,16 @@ public:
 
 	/** 이 컴포넌트의 Tick 설정이다. 단계는 primaryTick.tickGroup이고 기본은 PrePhysics다. */
 	ComponentTickFunction primaryTick;
+
+	// 수명
+private:
+	// GetAliveFlag는 WeakObjectPtr만 부를 수 있다. WeakObjectPtr는 받은 표시를 바라보기만 하고 소유하지 않는다.
+	template <typename> friend class WeakObjectPtr;
+
+	/** 이 컴포넌트가 파괴되면 만료되는 표시를 바라보는 참조를 준다. */
+	std::weak_ptr<const void> GetAliveFlag() const;
+
+	// 이 컴포넌트가 살아 있는 동안만 존재하는 표시다. 안의 값은 쓰지 않는다.
+	// 이 멤버가 유일한 소유자라서 컴포넌트가 파괴되면 표시도 사라진다.
+	const std::shared_ptr<const void> aliveFlag = std::make_shared<char>(0);
 };

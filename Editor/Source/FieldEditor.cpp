@@ -1,6 +1,7 @@
 #include "FieldEditor.h"
 
 #include "Component/Component.h"
+#include "EditorAssetDragDrop.h"
 #include "GameObject.h"
 #include "World.h"
 
@@ -75,11 +76,28 @@ std::string MakeFieldDisplayName(std::string_view fieldName)
 	return displayName;
 }
 
-void DrawComponentReferenceName(const Component* owner, const ComponentReference& reference)
+bool PickComponentReference(const Component* owner, ComponentReference& edited)
 {
 	const GameObject* ownerObject = owner != nullptr ? owner->GetGameObject() : nullptr;
-	const GameObject* target = (ownerObject != nullptr && reference.objectID.IsValid()) ? ownerObject->GetWorld().FindGameObject(reference.objectID) : nullptr;
+	const GameObject* target = (ownerObject != nullptr && edited.objectID.IsValid()) ? ownerObject->GetWorld().FindGameObject(edited.objectID) : nullptr;
 	ImGui::TextDisabled("%s", target != nullptr ? target->GetName().c_str() : "None");
+
+	// 이름 글자는 ID가 없는 항목이지만 ImGui가 그 영역으로 놓을 자리 ID를 만든다.
+	if (!ImGui::BeginDragDropTarget()) { return false; }
+
+	bool dropped = false;
+	if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(GameObjectDragPayloadType))
+	{
+		const std::vector<ObjectID> droppedIDs = ReadDraggedObjectIDs(*payload);
+		if (!droppedIDs.empty())
+		{
+			// 맞는 타입의 컴포넌트가 없는 객체면 setter가 거부해 원래 값이 남는다.
+			edited.objectID = droppedIDs.front();
+			dropped = true;
+		}
+	}
+	ImGui::EndDragDropTarget();
+	return dropped;
 }
 
 bool EditFieldValue(const FieldDisplay& display, const std::optional<FieldScalar>& elementPrototype, const Component* owner, FieldValue& value)

@@ -2,15 +2,14 @@
 
 #include "Component.h"
 #include "Core/Math/Transform.h"
+#include "WeakObjectPtr.h"
 
-#include <cstdint>
 #include <memory>
 #include <vector>
 
 class AnimationClip;
 class Model;
 class TransformComponent;
-class World;
 
 /**
  * 클립 하나의 재생 시각을 재고, 매 프레임 트랙 값을 노드 객체의 TransformComponent에 넣는다.
@@ -21,20 +20,6 @@ class AnimationComponent : public Component
 	// 생성과 소멸
 public:
 	AnimationComponent();
-
-	/** 구독한 World가 있으면 객체 삭제 알림 구독을 해제한다. */
-	~AnimationComponent() override;
-
-	// 등록
-public:
-	/** 소속 World의 객체 삭제 알림을 구독한다. GameObject::AddComponent가 호출하며 World의 삭제 처리 중에는 부착하지 않는다. */
-	void OnRegister() override;
-
-private:
-	// 소멸 시 구독을 해제하려고 보관한다. 비소유이며 World가 이 컴포넌트보다 오래 산다.
-	World* destroyingWorld = nullptr;
-	// 0이면 구독하지 않았다.
-	std::uint64_t destroyingSubscriptionId = 0;
 
 	// 모델
 public:
@@ -62,12 +47,12 @@ public:
 	 */
 	bool SetNodeTransforms(std::vector<TransformComponent*> newNodeTransforms);
 
-	/** 클립 node 번호 순서의 노드 TransformComponent 목록을 빌려준다. 객체가 없는 노드(뼈)는 nullptr다. */
-	const std::vector<TransformComponent*>& GetNodeTransforms() const { return nodeTransforms; }
+	/** 클립 node 번호 순서의 노드 TransformComponent 목록을 복사해 준다. 객체가 없거나 삭제된 노드(뼈)는 nullptr다. */
+	std::vector<TransformComponent*> GetNodeTransforms() const;
 
 private:
 	// 클립 node 번호 순서. 비소유이며 자손 객체의 컴포넌트를 가리킨다.
-	std::vector<TransformComponent*> nodeTransforms;
+	std::vector<WeakObjectPtr<TransformComponent>> nodeTransforms;
 
 	// 포즈
 public:

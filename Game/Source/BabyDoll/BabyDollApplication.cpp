@@ -39,10 +39,8 @@
 #include "Component/AudioListenerComponent.h"
 #include "Component/CameraComponent.h"
 #include "Component/BoxColliderComponent.h"
-#include "Component/DirectionalLightComponent.h"
 #include "Component/PointLightComponent.h"
 #include "Component/SkyboxComponent.h"
-#include "Component/SkyLightComponent.h"
 #include "Component/SpotLightComponent.h"
 #include "Component/StaticMeshComponent.h"
 #include "Component/SkinComponent.h"
@@ -141,10 +139,6 @@ GameObject* BabyDollApplication::Box(const std::string& name, const Vector3& cen
 	if (object && parent) { object->SetParent(parent); }
 	if (object && collides) { Attach<BoxColliderComponent>(*object); }
 	if (object && !parent && collectingContent) { authoringRoots.push_back(object->GetObjectID()); }
-	if(object&&(name.find("ceiling")!=std::string::npos||name=="Upper floor around ladder opening"||(name=="Research room shell"&&size.y<100.0f)))
-	{
-		reviewRoofs.push_back({object->GetObjectID(),center});
-	}
 	return object;
 }
 
@@ -863,7 +857,7 @@ bool BabyDollApplication::Initialize()
 
 void BabyDollApplication::SetCaptured(bool newCaptured)
 {
-	if (newCaptured) { grayboxReview = false; scenarioEscMenu = false; }
+	if (newCaptured) { scenarioEscMenu = false; }
 	captured = newCaptured;
 	justCaptured = newCaptured;
 	if (world) { world->SetCursorMode(newCaptured ? CursorMode::Captured : CursorMode::Visible); }
@@ -1721,7 +1715,7 @@ void BabyDollApplication::Present(float deltaTime)
 	if (playerFillLight->IsEnabled() != playerFill.appliedEnabled) { playerFill.enabled = playerFillLight->IsEnabled(); }
 	playerFill.appliedPosition = { playerFill.position.x, playerFill.position.y * (lowPose ? LowHeight : 1.0f), playerFill.position.z };
 	playerFill.appliedRange = playerFill.range * (lowPose ? LowRange : 1.0f);
-	playerFill.appliedEnabled = playerFill.enabled && !inspect && !grayboxReview && mode != PlayerMode::Caught;
+	playerFill.appliedEnabled = playerFill.enabled && !inspect && mode != PlayerMode::Caught;
 	playerFillTransform->SetPosition(playerFill.appliedPosition);
 	playerFillLight->SetRange(playerFill.appliedRange);
 	playerFillLight->SetEnabled(playerFill.appliedEnabled);
@@ -1734,7 +1728,7 @@ void BabyDollApplication::Present(float deltaTime)
 	monsterObject->GetComponent<TransformComponent>()->SetPosition(monsterPosition);
 	const float monsterYaw = PrototypeMath::ApproachAngle(previousMonsterYaw, brain->GetYaw(), interpolation);
 	const bool chasing = brain->GetState() == StitchState::Chase;
-	const bool showThreat = !inspect && !grayboxReview && mode != PlayerMode::Caught && progress.stage != EscapeStage::Cleared;
+	const bool showThreat = !inspect && mode != PlayerMode::Caught && progress.stage != EscapeStage::Cleared;
 	const float chaseTarget = chasing && showThreat ? 1.0f : 0.0f;
 	chaseViewWeight += (chaseTarget - chaseViewWeight) * PrototypeMath::Response(chaseTarget > chaseViewWeight ? 10.0f : 4.0f, deltaTime);
 	auto* frontLightTransform = monsterFrontLight->GetGameObject()->GetComponent<TransformComponent>();
@@ -1744,7 +1738,7 @@ void BabyDollApplication::Present(float deltaTime)
 	const float presentedMonsterYaw = mode == PlayerMode::Caught ? caughtCamera->GetFacingYaw() : monsterYaw;
 	auto* frontFillTransform = monsterFrontFill->GetGameObject()->GetComponent<TransformComponent>();
 	frontFillTransform->SetPosition(monsterPosition + PrototypeMath::Direction(presentedMonsterYaw) * 105.0f + Vector3{0.0f, 155.0f, 0.0f});
-	monsterFrontFill->SetEnabled(stitchRedLightEnabled && monsterFrontFillPlaced && (showThreat || (mode == PlayerMode::Caught && !inspect && !grayboxReview)));
+	monsterFrontFill->SetEnabled(stitchRedLightEnabled && monsterFrontFillPlaced && (showThreat || (mode == PlayerMode::Caught && !inspect)));
 	monsterObject->GetComponent<TransformComponent>()->SetRotation({ 0.0f, presentedMonsterYaw + visualYawOffset, 0.0f });
 	float playbackRate = 1.0f;
 	if (!inspect && mode != PlayerMode::Caught)
@@ -2040,19 +2034,6 @@ void BabyDollApplication::Present(float deltaTime)
 		}
 	}
 	ApplyImpactShake(paused ? 0.0f : deltaTime);
-	if(grayboxReview)
-	{
-		auto* transform=camera->GetGameObject()->GetComponent<TransformComponent>();
-		transform->SetPosition({-2900.0f,4100.0f,-3200.0f});
-		transform->SetRotation({46.0f,42.0f,0.0f});
-		camera->SetVerticalFovDegrees(58.0f);
-	}
-	for(const auto& roof:reviewRoofs)
-	{
-		if(GameObject* object=world->FindGameObject(roof.first)) {object->GetComponent<TransformComponent>()->SetPosition(roof.second+(grayboxReview?Vector3{0.0f,-10000.0f,0.0f}:Vector3{}));}
-	}
-	if(sceneAmbient) {sceneAmbient->SetIntensity(grayboxReview?0.8f:config.ambientIntensity);}
-	if(sceneFill) {sceneFill->SetIntensity(grayboxReview?0.8f:config.directionalIntensity);}
 	caughtLight->SetIntensity(mode == PlayerMode::Caught && !inspect ? 1.5f : 0.0f);
 	if(!monsterPlaced){monsterObject->GetComponent<TransformComponent>()->SetScale({0.00001f,0.00001f,0.00001f});monsterFrontLight->SetEnabled(false);monsterFrontFill->SetEnabled(false);}
 	caughtLight->SetRange(voxelMonster?900.0f:400.0f);
@@ -2147,7 +2128,7 @@ void BabyDollApplication::Update(const InputState& input, float deltaTime)
 		if (captured && runningScenario) { scenarioEscMenu = true; SetCaptured(false); }
 		else if (captured) { paused = true; SetCaptured(false); }
 		else if (scenarioEscMenu) { ResumeScenarioGuide(); }
-		else if (!inspect) { grayboxReview=false; paused = false; SetCaptured(true); }
+		else if (!inspect) { paused = false; SetCaptured(true); }
 	}
 	if (frame.toggleDiagnostics) { ToggleDeveloperTools(); }
 	const bool orbitInput = captured && !justCaptured && (!playerUi || playerUi->transition <= 0);
@@ -2343,16 +2324,16 @@ void BabyDollApplication::ApplyCameraEffects()
 {
 	if (!world || !camera || !player) { return; }
 	// Main layer uses the room lights. Default environment IBL otherwise lights the room even with all lamps off.
-	Hakko::DataHub::SetLayerEnvIntensity(grayboxReview || inspect ? 0.65f : 0.0f);
+	Hakko::DataHub::SetLayerEnvIntensity(inspect ? 0.65f : 0.0f);
 	constexpr const char* ChaseViewShader = "Game/Content/BabyDoll/Shaders/ChaseView_PS.hlsl";
 	std::string shader;
 	std::vector<float> parameters;
-	if (!inspect && !grayboxReview && player->GetMode() == PlayerMode::Caught)
+	if (!inspect && player->GetMode() == PlayerMode::Caught)
 	{
 		shader = ChaseViewShader;
 		parameters = { 0.0f, 0.82f * PrototypeMath::Response(15.0f, caughtTime), 0.0f };
 	}
-	else if (!inspect && !grayboxReview && progress.stage != EscapeStage::Cleared && chaseViewWeight > 0.005f)
+	else if (!inspect && progress.stage != EscapeStage::Cleared && chaseViewWeight > 0.005f)
 	{
 		shader = ChaseViewShader;
 		parameters = { 0.055f * chaseViewWeight, 0.76f * chaseViewWeight, std::floor(gameTime * 24.0f) };
@@ -2402,7 +2383,6 @@ void BabyDollApplication::Shutdown() noexcept
 	playerFillLight = nullptr;
 	lamps.clear();
 	lampRooms.clear();
-	sceneAmbient=nullptr; sceneFill=nullptr; reviewRoofs.clear();
 	player = nullptr;
 	heart = nullptr;
 	hearing = nullptr;

@@ -18,7 +18,7 @@ const std::vector<FieldInfo<FurMaterialParameters>>& GetFurMaterialFields();
 
 /**
  * 범위를 벗어난 첫 값의 이름을, 모두 올바르면 nullopt를 반환한다. 모든 값은 유한해야 한다.
- * shellCount는 1 이상 MaxFurShellCount 이하, 비율 값과 색 성분은 0 이상 1 이하, shadeThreshold는 -1 이상 1 이하,
+ * shellCount는 1 이상 MaxFurShellCount 이하, 비율 값과 색 성분은 0 이상 1 이하,
  * 길이, 밀도, 굵기, 휨, 몸통, 뾰족함, 집중도, 강도는 양수, 나머지 세기와 감쇠는 0 이상, fineDensity는 1 이상이다.
  */
 std::optional<std::string_view> FindInvalidFurMaterialField(const FurMaterialParameters& fur);

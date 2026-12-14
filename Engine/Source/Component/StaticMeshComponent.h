@@ -87,6 +87,15 @@ public:
 	/** 다음 털 계산에서 털끝을 쉬는 자리에 놓는다. 순간이동처럼 지난 움직임을 이어받으면 안 될 때 부른다. 털 재질이 없으면 아무 일도 없다. */
 	void ResetFurSimulation();
 
+	// 그림자
+public:
+	/** true면 방향광 그림자에 이 메시를 넣는다. 털 섹션도 따른다. 털을 그림자에 얼마나 넣을지는 털 재질의 shadowCast가 정한다. */
+	void SetCastShadow(bool newCastShadow) { castShadow = newCastShadow; }
+	bool CastsShadow() const { return castShadow; }
+
+private:
+	bool castShadow = true;
+
 	// 외곽선
 public:
 	/**

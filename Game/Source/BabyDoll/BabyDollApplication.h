@@ -45,8 +45,6 @@ struct ImVec2;
 class CaughtCameraComponent;
 class PointLightComponent;
 class SpotLightComponent;
-class SkyLightComponent;
-class DirectionalLightComponent;
 class Model;
 class Material;
 class StaticMesh;
@@ -223,7 +221,6 @@ private:
 	std::optional<ObjectID> FindInteractionRoot(const InteractionTarget& target) const;
 	/** 상호작용 안내(흰 점·키 안내)를 붙일 대상의 월드 위치다. 대상이 없으면 nullopt다. */
 	std::optional<Vector3> InteractionAnchor(const InteractionTarget& target) const;
-	void TeleportForTest(const Vector3& position);
 	void SaveCheckpoint(bool writeDisk = true);
 	bool LoadCheckpoint();
 	void SetCaptured(bool captured);
@@ -252,7 +249,6 @@ private:
 	bool AdvanceTableExit(float deltaTime);
 	void ApplyTableVisuals();
 	void DrawPanelContents();
-	void DrawDiagnosticsContents();
 	int FindInteraction() const;
 
 private:
@@ -626,8 +622,4 @@ private:
 	void ApplyFurSettings();
 	bool resetRequested = false;
 	bool previewCaughtRequested = false;
-	bool grayboxReview = false;
-	SkyLightComponent* sceneAmbient = nullptr;
-	DirectionalLightComponent* sceneFill = nullptr;
-	std::vector<std::pair<ObjectID,Vector3>> reviewRoofs;
 };

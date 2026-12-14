@@ -3,7 +3,7 @@
 	"shadingModel": "Fur",
 	"fur": {
 		"shellCount": 27,
-		"length": 2.2,
+		"length": 17.0,
 		"densityU": 82.0,
 		"densityV": 38.0,
 		"thickness": 1.562,
@@ -17,23 +17,25 @@
 		"rootDarkness": 0.45,
 		"colorJitter": 0.4,
 		"wrap": 0.5,
-		"shadeStrength": 0.85,
-		"shadeThreshold": 0.0,
-		"shadeSoftness": 0.12,
 		"shadeJitter": 0.3,
-		"envAmount": 0.5,
-		"rimStrength": 0.35,
-		"rimPower": 3.0,
 		"backStrength": 0.6,
 		"backPower": 4.0,
 		"stiffness": 60.0,
 		"damping": 5.0,
 		"rootColor": [0.525, 0.306, 0.18],
 		"tipColor": [0.949, 0.78, 0.549],
-		"shadeColor": [0.42, 0.3, 0.36],
-		"gravity": [0.0, -43.0, 0.0],
+		"gravity": [0.0, -330.0, 0.0],
 		"comb": [0.0, -0.8, 0.0],
 		"multiplyBaseColorTexture": true,
 		"lightingStyle": "Lit"
+	},
+	"toon": {
+		"shadeColor": [0.42, 0.3, 0.36],
+		"shadeStrength": 0.85,
+		"shadeThreshold": 0.0,
+		"shadeSoftness": 0.12,
+		"envAmount": 0.5,
+		"rimStrength": 0.35,
+		"rimPower": 3.0
 	}
 }

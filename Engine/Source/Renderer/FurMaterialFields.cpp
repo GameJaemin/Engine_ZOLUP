@@ -32,11 +32,39 @@ namespace
 		return true;
 	}
 
+	// 그림자 범위도 드롭다운(int)으로 편집한다. 값 0, 1이 열거형 순서와 같고, 목록 밖 값은 거부한다.
+	int GetShadowCast(const FurMaterialParameters& fur)
+	{
+		return static_cast<int>(fur.shadowCast);
+	}
+
+	bool SetShadowCast(FurMaterialParameters& fur, int value)
+	{
+		if (value != static_cast<int>(FurShadowCast::Full) && value != static_cast<int>(FurShadowCast::Body)) { return false; }
+		fur.shadowCast = static_cast<FurShadowCast>(value);
+		return true;
+	}
+
+	// 자기 그림자 범위도 같은 방식의 드롭다운이다.
+	int GetSelfShadow(const FurMaterialParameters& fur)
+	{
+		return static_cast<int>(fur.selfShadow);
+	}
+
+	bool SetSelfShadow(FurMaterialParameters& fur, int value)
+	{
+		if (value != static_cast<int>(FurSelfShadow::Full) && value != static_cast<int>(FurSelfShadow::Body)) { return false; }
+		fur.selfShadow = static_cast<FurSelfShadow>(value);
+		return true;
+	}
+
 	std::vector<FieldInfo<FurMaterialParameters>> MakeFurMaterialFields()
 	{
 		using Fur = FurMaterialParameters;
 		const FieldCondition litOnly{ "lightingStyle", { static_cast<int>(FurLightingStyle::Lit) } };
 		const FieldCondition toonOnly{ "lightingStyle", { static_cast<int>(FurLightingStyle::Toon) } };
+		// 털 겹을 그림자에 넣을 때만 자기 그림자에서 뺄 털이 있다.
+		const FieldCondition fullCastOnly{ "shadowCast", { static_cast<int>(FurShadowCast::Full) } };
 
 		// 묶음 순서와 드래그 범위는 FurViewer 편집 화면을 따랐다. 길이와 중력만 cm에 맞췄다.
 		std::vector<FieldInfo<Fur>> fields;
@@ -61,16 +89,11 @@ namespace
 
 		fields.push_back(MakeFieldInfo<Fur, Fur>("lightingStyle", &GetLightingStyle, &SetLightingStyle, { .enumNames = { "Lit", "Toon" }, .category = "Lighting" }));
 		fields.push_back(MakeMemberField("wrap", &Fur::wrap, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 2.0f, .category = "Lighting", .visibleWhen = litOnly }));
-		fields.push_back(MakeMemberField("shadeColor", &Fur::shadeColor, { .isColor = true, .category = "Lighting", .visibleWhen = toonOnly }));
-		fields.push_back(MakeMemberField("shadeStrength", &Fur::shadeStrength, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 1.0f, .category = "Lighting", .visibleWhen = toonOnly }));
-		fields.push_back(MakeMemberField("shadeThreshold", &Fur::shadeThreshold, { .dragSpeed = 0.01f, .minValue = -1.0f, .maxValue = 1.0f, .category = "Lighting", .visibleWhen = toonOnly }));
-		fields.push_back(MakeMemberField("shadeSoftness", &Fur::shadeSoftness, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 1.0f, .category = "Lighting", .visibleWhen = toonOnly }));
 		fields.push_back(MakeMemberField("shadeJitter", &Fur::shadeJitter, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 1.0f, .category = "Lighting", .visibleWhen = toonOnly }));
-		fields.push_back(MakeMemberField("envAmount", &Fur::envAmount, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 2.0f, .category = "Lighting", .visibleWhen = toonOnly }));
-		fields.push_back(MakeMemberField("rimStrength", &Fur::rimStrength, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 2.0f, .category = "Lighting", .visibleWhen = toonOnly }));
-		fields.push_back(MakeMemberField("rimPower", &Fur::rimPower, { .dragSpeed = 0.01f, .minValue = 0.5f, .maxValue = 8.0f, .category = "Lighting", .visibleWhen = toonOnly }));
 		fields.push_back(MakeMemberField("backStrength", &Fur::backStrength, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 3.0f, .category = "Lighting", .visibleWhen = toonOnly }));
 		fields.push_back(MakeMemberField("backPower", &Fur::backPower, { .dragSpeed = 0.05f, .minValue = 0.5f, .maxValue = 16.0f, .category = "Lighting", .visibleWhen = toonOnly }));
+		fields.push_back(MakeFieldInfo<Fur, Fur>("shadowCast", &GetShadowCast, &SetShadowCast, { .enumNames = { "Full", "Body" }, .category = "Lighting" }));
+		fields.push_back(MakeFieldInfo<Fur, Fur>("selfShadow", &GetSelfShadow, &SetSelfShadow, { .enumNames = { "Full", "Body" }, .category = "Lighting", .visibleWhen = fullCastOnly }));
 
 		fields.push_back(MakeMemberField("stiffness", &Fur::stiffness, { .dragSpeed = 0.5f, .minValue = 1.0f, .maxValue = 300.0f, .category = "Simulation" }));
 		fields.push_back(MakeMemberField("damping", &Fur::damping, { .dragSpeed = 0.1f, .minValue = 0.0f, .maxValue = 30.0f, .category = "Simulation" }));
@@ -143,14 +166,7 @@ std::optional<std::string_view> FindInvalidFurMaterialField(const FurMaterialPar
 	if (!IsInRange(fur.rootDarkness, 0.0f, 1.0f)) { return "rootDarkness"; }
 	if (!IsInRange(fur.colorJitter, 0.0f, 1.0f)) { return "colorJitter"; }
 	if (!IsFiniteNonNegative(fur.wrap)) { return "wrap"; }
-	if (!IsUnitColor(fur.shadeColor)) { return "shadeColor"; }
-	if (!IsInRange(fur.shadeStrength, 0.0f, 1.0f)) { return "shadeStrength"; }
-	if (!IsInRange(fur.shadeThreshold, -1.0f, 1.0f)) { return "shadeThreshold"; }
-	if (!IsInRange(fur.shadeSoftness, 0.0f, 1.0f)) { return "shadeSoftness"; }
 	if (!IsInRange(fur.shadeJitter, 0.0f, 1.0f)) { return "shadeJitter"; }
-	if (!IsFiniteNonNegative(fur.envAmount)) { return "envAmount"; }
-	if (!IsFiniteNonNegative(fur.rimStrength)) { return "rimStrength"; }
-	if (!IsFinitePositive(fur.rimPower)) { return "rimPower"; }
 	if (!IsFiniteNonNegative(fur.backStrength)) { return "backStrength"; }
 	if (!IsFinitePositive(fur.backPower)) { return "backPower"; }
 	if (!IsFinitePositive(fur.stiffness)) { return "stiffness"; }

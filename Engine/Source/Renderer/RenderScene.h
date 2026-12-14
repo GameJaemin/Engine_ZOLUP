@@ -5,6 +5,7 @@
 #include "DataHub_RTB.h"
 #include "DataHub_Types.h"
 #include "Renderer/FurRendering.h"
+#include "Renderer/SceneShadowAtlases.h"
 
 #include <DirectXMath.h>
 
@@ -16,12 +17,10 @@
 #include <random>
 #include <string>
 #include <unordered_map>
-#include <unordered_set>
 #include <utility>
 #include <vector>
 
 class ExponentialHeightFogComponent;
-class GameObject;
 class LightComponent;
 class Material;
 class ParticleSystemComponent;
@@ -33,18 +32,16 @@ class SkyLightComponent;
 class StaticMesh;
 class StaticMeshComponent;
 struct CameraViewInfo;
-struct DebugDrawList;
+struct FrameShadowPasses;
 struct Frustum;
 struct Matrix4x4;
+struct ShadowCasterTargets;
+struct ToonShadeParameters;
 struct ParticleSettings;
 struct SceneRenderRequest;
+struct SceneView;
 struct ViewportRect;
 enum class ParticleEmitMode;
-
-namespace Hakko::DataHub
-{
-	struct ShadowAtlas;
-}
 
 enum class FramePreparationResult
 {
@@ -53,11 +50,18 @@ enum class FramePreparationResult
 	Failed
 };
 
+struct RenderSceneLocalLight
+{
+	Hakko::DataHub::DataBox_RenderLight data;
+	// LightComponent::CastsShadow다. 파티클 Burst 섬광은 false다.
+	bool castShadow = false;
+};
+
 struct RenderSceneLayerLightData
 {
 	// 슬롯 0은 빈 조명이다. 인덱스 i의 ID와 조명은 슬롯 i + 1에 대응한다.
 	std::array<Hakko::DataHub::DataBoxID, RENDER_LIGHT_MAX - 1> ids{};
-	std::vector<Hakko::DataHub::DataBox_RenderLight> lights;
+	std::vector<RenderSceneLocalLight> lights;
 };
 
 /**
@@ -88,6 +92,9 @@ public:
 
 	/** component의 털 묶음이 다음 계산에서 털끝을 쉬는 자리에 놓게 한다. 털 묶음이 없으면 아무것도 하지 않는다. */
 	void ResetFurSimulation(const StaticMeshComponent* component);
+
+	/** component의 파티클과 Burst 대기를 다음 PrepareParticleBuffers에서 버리고 빈 버퍼로 다시 시작하게 한다. 버퍼가 없으면 아무것도 하지 않는다. */
+	void ResetParticleSimulation(const ParticleSystemComponent* component);
 
 private:
 	// 비소유이며 추가한 순서를 유지한다.
@@ -200,6 +207,8 @@ private:
 		std::optional<float> secondsSinceLastBurst;
 		// 이번 프레임에 Burst를 내보내면 true다. 시뮬레이션하는 레이어에서만 의미가 있다.
 		bool burstsThisFrame = false;
+		// ResetParticleSimulation을 불렀으면 true다. 다음 PrepareParticleBuffers가 이 버퍼를 해제하고 새로 만든다.
+		bool needsRebuild = false;
 	};
 
 	/**
@@ -207,6 +216,7 @@ private:
 	 * maxParticles가 바뀌었으면 이전 버퍼를 해제하고 새로 만든다. 실패하면 경고를 남기고 그 방출기만 건너뛴다.
 	 * 꺼진 객체의 방출기는 버퍼를 해제하므로 다시 켜면 빈 버퍼에서 시작한다.
 	 * Burst 방출기는 번호표 버퍼도 함께 만들며, 방출 방식이 바뀌어도 다시 만든다.
+	 * ResetParticleSimulation으로 다시 시작을 요청한 방출기도 다시 만든다.
 	 */
 	void PrepareParticleBuffers();
 
@@ -226,10 +236,10 @@ private:
 	 * 버퍼를 만든 방출기를 등록 순서대로 computeSlots에서 칸을 받아 지정한 레이어에 그린다. 칸을 받지 못한 방출기는 경고 후 그리지 않는다.
 	 * deltaSeconds(초)가 양수면 이번 레이어에서 시뮬레이션 칸을 켜고, 아니면 칸을 끄고 그리기만 한다.
 	 * Emitting이 꺼진 방출기는 새로 내보내지 않는다. Burst 방출기는 burstsThisFrame인 프레임에 burstCount개를 한꺼번에 내보낸다.
-	 * hiddenGameObjects에 든 객체는 시뮬레이션은 하고 그리지만 않는다.
+	 * view.hiddenGameObjects에 든 객체는 시뮬레이션은 하고 그리지만 않는다.
 	 * 쓰지 않은 칸은 부르는 쪽이 computeSlots.DisableUnused로 끈다.
 	 */
-	void PrepareParticles(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, const std::unordered_set<const GameObject*>& hiddenGameObjects, float deltaSeconds, PreComputeSlotAllocator& computeSlots, std::uint8_t layer);
+	void PrepareParticles(const SceneView& view, const Matrix4x4& viewMatrix, float deltaSeconds, PreComputeSlotAllocator& computeSlots, std::uint8_t layer);
 
 	// 아직 시뮬레이션에 쓰지 않은 파티클 시간(초)이다. 이번 프레임에 처음 준비하는 레이어가 가져가고 0으로 비운다.
 	float pendingParticleSeconds = 0.0f;
@@ -257,8 +267,10 @@ private:
 		std::vector<std::size_t> sectionIndices;
 		// bufferCount가 0이면 만들기에 실패한 것이며 메시, 재질 및 섹션이 바뀔 때까지 다시 시도하지 않는다.
 		FurRendering::FurBuffers buffers;
-		// 재질 값(DtB_Fur)과 계산 값(DtB_FurSim) DataBox다. 0이면 아직 만들지 않았다. 버퍼를 해제할 때 함께 지운다.
-		Hakko::DataHub::DataBoxID furParamsId = 0;
+		// 재질 값 DtB_Fur다. 렌더러는 모든 레이어를 준비한 뒤 그리므로, 뷰마다 다른 값을 쓸 수 있게 레이어 번호마다 둔다.
+		// 0이면 그 레이어에서 아직 만들지 않았다. 버퍼를 해제할 때 함께 지운다.
+		std::array<Hakko::DataHub::DataBoxID, RENDER_LAYER_MAX> furParamsIdsByLayer{};
+		// 계산 값 DtB_FurSim이다. 0이면 아직 만들지 않았다. 버퍼를 해제할 때 함께 지운다.
 		Hakko::DataHub::DataBoxID simId = 0;
 		// 스킨 메시에서 피부 위치만 다시 계산하는 DtB_FurSim이다(dt 0, reset 0). simId와 나눠 같은 프레임 다른 레이어의 시간 값을 덮지 않는다.
 		Hakko::DataHub::DataBoxID skinOnlySimId = 0;
@@ -278,18 +290,36 @@ private:
 	/** entries의 버퍼와 DataBox를 모두 해제한다. */
 	static void ReleaseFurBufferEntries(const std::vector<FurBufferEntry>& entries);
 
+	/** entries 중 바닥에는 털 모양을 드리우고 자기에게는 몸통 그림자만 받는 털 재질(shadowCast Full, selfShadow Body)이 있는지다. */
+	static bool HasFurBodySelfShadow(const std::vector<FurBufferEntry>& entries);
+
 	/**
 	 * entry를 털로 그릴 수 있으면 값을 갱신하고 필요할 때 계산 칸을 받아 털 계산을 꽂은 뒤 셸 요청을 보내고 true를 반환한다.
 	 * 계산은 시간이 흐른 레이어(deltaSeconds가 양수), 결과가 아직 없거나 리셋을 요청했을 때, 시간이 멈췄는데 객체가 움직였을 때 한다.
 	 * boneDataId가 0이 아니면(스킨 메시) 그 밖의 레이어에서도 털끝은 두고 피부 위치만 다시 계산한다. 아니면 같은 결과를 그리기만 한다.
-	 * hasDirectionalShadow면 셸을 털 겹까지 캐스케이드 0 그림자에도 보낸다. 그림자를 보내지 못해도 셸은 그린 것으로 본다.
+	 * shadowTargets의 그림자 액션(캐스케이드 0, 로컬 조명 칸)에 셸을 재질의 shadowCast 범위로 보낸다. 그림자를 보내지 못해도 셸은 그린 것으로 본다.
+	 * drawBodyShadow면 털 몸통 그림자 맵에 피부 겹만 보낸다.
+	 * showFurMask면 털 값의 마스크 보기 비트를 켜서 셸을 마스크 흑백으로 그린다. 그림자는 깊이만 쓰므로 영향이 없다.
 	 * 버퍼, DrawProp, 텍스처 조합, 계산 칸 중 하나라도 없으면 false를 반환하며 부르는 쪽이 털 없이 일반 재질로 그린다.
 	 * generalId는 그 레이어 첫 털 섹션의 객체 데이터다. 월드 행렬이 객체마다 하나라 계산과 셸 그리기에 같이 쓴다.
 	 */
-	bool PrepareFurDraw(FurBufferEntry& entry, Hakko::DataHub::DataBoxID generalId, Hakko::DataHub::DataBoxID boneDataId, const DirectX::XMMATRIX& shaderWorldMatrix, float deltaSeconds, bool hasDirectionalShadow, PreComputeSlotAllocator& computeSlots, std::uint8_t layer);
+	bool PrepareFurDraw(FurBufferEntry& entry, Hakko::DataHub::DataBoxID generalId, Hakko::DataHub::DataBoxID boneDataId, const DirectX::XMMATRIX& shaderWorldMatrix, float deltaSeconds, const ShadowCasterTargets& shadowTargets, bool drawBodyShadow, bool showFurMask, PreComputeSlotAllocator& computeSlots, std::uint8_t layer);
 
 	// 키는 비소유다. 컴포넌트를 제거할 때 버퍼를 해제하고 항목도 지운다. 값은 재질이 처음 나온 섹션 순서다.
 	std::unordered_map<const StaticMeshComponent*, std::vector<FurBufferEntry>> furBuffers;
+
+	/**
+	 * Toon 재질 섹션의 툰 값 상자(DtB_Fur)를 toon 값으로 채우고 정점 종류에 맞는 그리기 설정을 outDrawPropID에 넣는다.
+	 * 성공하면 상자 ID를, 그리기 설정이나 상자가 없으면 경고를 남기고 0을 반환한다. 0이면 부르는 쪽이 기본 재질 그리기로 그린다.
+	 */
+	Hakko::DataHub::DataBoxID PrepareToonDraw(const StaticMeshComponent* component, std::size_t sectionIndex, std::size_t sectionCount, const ToonShadeParameters& toon, bool isSkinned, Hakko::DataHub::DrawPropID& outDrawPropID);
+
+	// Toon 재질 섹션의 DtB_Fur ID다. 섹션 번호가 칸 번호이고 0은 아직 만들지 않은 칸이다. 뷰마다 달라지는 값이 없어 레이어로 나누지 않는다.
+	// 키는 비소유다. 객체 데이터처럼 메시를 바꿔 섹션이 줄어도 컴포넌트를 제거할 때까지 보관한다.
+	std::unordered_map<const StaticMeshComponent*, std::vector<Hakko::DataHub::DataBoxID>> toonParamsIds;
+
+	// 털 몸통 자기 그림자 프리셋(DtB_ShadowPreset) ID다. 처음 켤 때 만들고 ReleaseLightData에서 레이어 칸을 비운 뒤 지운다. 0이면 아직 없다.
+	Hakko::DataHub::DataBoxID furBodyShadowPresetId = 0;
 	// 계산 칸이 모자라 털을 털 없이 그렸다고 경고했으면 true다. 장면마다 한 번만 경고한다.
 	bool hasWarnedFurSlotLimit = false;
 
@@ -310,19 +340,22 @@ private:
 
 	// Hakko 프레임 준비
 public:
+	/** DataHub 초기화 후 한 번 호출해 그림자 아틀라스를 만든다. 하나라도 만들지 못하면 false를 반환한다. */
+	static bool CreateShadowAtlases(SceneShadowAtlases& outAtlases);
+
 	/**
-	 * DataHub 초기화 후 지정한 레이어의 장면을 준비한다. viewport는 중간 렌더 타깃 안에서 그릴 픽셀 영역이다.
+	 * DataHub 초기화 후 지정한 레이어의 장면을 view의 시점으로 준비한다. viewport는 중간 렌더 타깃 안에서 그릴 픽셀 영역이다.
 	 * projectionAspectRatio는 최종 출력 대상의 너비를 높이로 나눈 값이다.
-	 * shadowAtlas는 레이어 0에서 사용하는 등록된 방향광 깊이 텍스처다. 레이어 0을 준비하기 전에 캐스케이드 0을 꺼 둔다.
-	 * debugDraws는 이 레이어에만 덧그리며 같은 프레임의 렌더러 요청 소비까지만 쓴다.
-	 * hiddenGameObjects에 든 객체의 메시는 이 레이어에서 그리지 않는다.
+	 * shadowAtlases는 CreateShadowAtlases로 만든 텍스처이며 레이어 0에서만 쓴다. 레이어 0을 준비하기 전에 캐스케이드 0과 로컬 그림자 출력을 꺼 둔다.
+	 * view.debugDraws는 이 레이어에만 덧그리며 같은 프레임의 렌더러 요청 소비까지만 쓴다.
+	 * view.hiddenGameObjects에 든 객체의 메시는 이 레이어에서 그리지 않는다.
 	 * 파티클은 AdvanceParticleTime으로 쌓인 시간을 이 프레임에 처음 준비하는 레이어에서 진행한다.
 	 * 영역 크기가 양수가 아니거나, 투영 비율이 유한한 양수가 아니거나,
 	 * 카메라 투영 계산에 실패하면 SkipFrame을 반환한다.
 	 * 레이어가 등록되지 않았거나 조명, 리소스 또는 그리기 요청 준비에 실패하면 Failed를 반환한다.
 	 * Ready를 반환한 프레임은 Sketch에서 준비한 요청을 소비해야 한다.
 	 */
-	FramePreparationResult PrepareFrame(const CameraViewInfo& cameraViewInfo, const ViewportRect& viewport, float projectionAspectRatio, const Hakko::DataHub::ShadowAtlas& shadowAtlas, const DebugDrawList& debugDraws, const std::unordered_set<const GameObject*>& hiddenGameObjects, std::uint8_t layer);
+	FramePreparationResult PrepareFrame(const SceneView& view, const ViewportRect& viewport, float projectionAspectRatio, const SceneShadowAtlases& shadowAtlases, std::uint8_t layer);
 
 	// Hakko 메시 등록
 private:
@@ -348,12 +381,19 @@ private:
 	/**
 	 * DataHub 초기화 후 Sketch 전에 지정한 레이어의 방향광과 환경광을 갱신한다.
 	 * 등록 순서상 처음 방향 조회에 성공한 활성 방향광과 첫 활성 환경광을 각각 사용한다.
-	 * 사용할 조명이 없는 종류는 해당 색상의 RGB를 0으로 설정한다. 선택한 방향광이 있으면 그 방향을 반환한다.
+	 * 사용할 조명이 없는 종류는 해당 색상의 RGB를 0으로 설정한다. 선택한 방향광의 그림자가 켜져 있으면 그 방향을 반환한다.
 	 */
 	std::optional<Vector3> PrepareGlobalLight(std::uint8_t layer);
 
 	/** 선택한 방향광으로 기본 레이어의 캐스케이드 0을 준비한다. splitEnd는 화면 카메라 공간의 깊이 끝이며 단위는 cm다. */
-	bool PrepareDirectionalShadow(const CameraViewInfo& cameraViewInfo, const Vector3& lightDirection, float splitEnd, const Hakko::DataHub::ShadowAtlas& shadowAtlas);
+	bool PrepareDirectionalShadow(const CameraViewInfo& cameraViewInfo, const Vector3& lightDirection, float splitEnd, const Hakko::DataHub::ShadowAtlas& shadowAtlas, DirectX::XMMATRIX& outLightViewProj);
+
+	/**
+	 * 레이어 0의 털 몸통 그림자 구역(로컬 아틀라스 오른쪽 아래 4 x 4 칸)과 그림자 프리셋 칸 1을 lightViewProj로 설정한다. enable이 거짓이면 아무것도 켜지 않는다(로컬 그림자는 프레임 시작에 Engine이 끈다).
+	 * 프리셋 칸 1에는 기본 프리셋의 로컬 조명 칸도 복사하므로 PrepareLocalShadows 뒤에 호출한다.
+	 * 아틀라스나 프리셋 상자가 없어 켜지 못했으면 false를 반환하며, 부르는 쪽은 그 프레임에 몸통 그림자 요청과 프리셋 지정을 하지 않는다.
+	 */
+	bool PrepareFurBodyShadow(bool enable, const DirectX::XMMATRIX& lightViewProj, const Hakko::DataHub::ShadowAtlas& localShadowAtlas);
 
 	/**
 	 * Point와 Spot을 지정한 레이어의 1번부터 63번까지 공유 슬롯에 연결한다.
@@ -364,10 +404,17 @@ private:
 	bool PrepareLocalLights(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, float aspectRatio, std::uint8_t layer);
 
 	/**
-	 * 마지막 Burst 뒤 flashDuration이 지나지 않은 방출기마다 그 위치에 점광원 하나를 lights에 더한다.
+	 * 마지막 Burst 뒤 flashDuration이 지나지 않은 방출기마다 그 위치에 점광원 하나를 lights에 더한다. 섬광은 그림자를 만들지 않는다.
 	 * 세기는 Burst 순간 flashIntensity에서 flashDuration 동안 선형으로 0이 된다. flashIntensity가 0이면 더하지 않는다.
 	 */
-	void AppendParticleFlashLights(std::vector<Hakko::DataHub::DataBox_RenderLight>& lights) const;
+	void AppendParticleFlashLights(std::vector<RenderSceneLocalLight>& lights) const;
+
+	/**
+	 * PrepareLocalLights 뒤 레이어 0에서 호출한다. 기본 그림자 프리셋 0의 로컬 칸을 모두 비운 뒤,
+	 * castShadow가 켜지고 범위가 카메라 시야에 닿는 Spot과 Point를 밝기와 거리 점수 순으로 최대 8개(Point는 6개까지) 골라 아틀라스 칸과 프리셋 칸을 채운다.
+	 * 채운 칸의 번호와 조명 시야를 outPasses.locals에 기록한다. Point는 6면을 면마다 기록한다. 칸을 켜지 못한 조명은 기록하지 않는다.
+	 */
+	void PrepareLocalShadows(const CameraViewInfo& cameraViewInfo, const Frustum& cameraFrustum, const Hakko::DataHub::ShadowAtlas& localShadowAtlas, FrameShadowPasses& outPasses);
 
 private:
 	// 모든 레이어의 요청을 준비한 뒤 Sketch가 읽으므로 레이어마다 등록 ID를 따로 보관한다.
@@ -381,9 +428,9 @@ private:
 	 * 메시 ID는 에셋 경로로 매번 조회하며 재질의 텍스처 조합을 준비해 요청에 연결한다.
 	 * 투명 및 포워드 불투명 요청은 경계 상자에 대한 기여도가 큰 로컬 조명을 최대 8개 사용한다.
 	 * 투명 요청은 메시 경계 상자 중심의 카메라 공간 Z를 near부터 far 범위의 16비트 정렬 키로 변환한다.
-	 * 지정한 레이어에 방향광 그림자가 활성화되면 불투명 요청을 그 레이어의 캐스케이드 0에도 제출한다.
-	 * debugDraws의 메시 외곽선은 그 컴포넌트의 요청을 제출할 때 같은 객체 데이터로 마스크 요청을 추가하며 깊이 검사 없이 그린다.
-	 * hiddenGameObjects에 든 객체의 메시는 요청을 만들지 않으므로 그림자와 외곽선도 그리지 않는다.
+	 * shadowPasses에 방향광이나 로컬 조명 그림자가 있으면 그림자를 드리우는 컴포넌트(CastsShadow)의 불투명 요청을 캐스케이드 0과, 경계 상자가 조명 시야에 닿는 로컬 조명 칸에도 제출한다.
+	 * view.debugDraws의 메시 외곽선은 그 컴포넌트의 요청을 제출할 때 같은 객체 데이터로 마스크 요청을 추가하며 깊이 검사 없이 그린다.
+	 * view.hiddenGameObjects에 든 객체의 메시는 요청을 만들지 않으므로 그림자와 외곽선도 그리지 않는다.
 	 * 지정한 레이어의 외곽선 기능은 외곽선이 있을 때만 켠다. 외곽선 색 데이터 등록에 실패하면 경고를 남기고 그 외곽선만 건너뛴다.
 	 * 털 섹션은 PrepareFurDraw가 성공하면 재질 묶음마다 셸 요청 하나와 털 그림자로 그리고, 외곽선은 털 계산의 일반 결과 메시(피부 윤곽)로 한 번 보낸다.
 	 * furDeltaSeconds(초)는 이 레이어의 털 계산 시간이고, 계산 칸은 computeSlots에서 받는다.
@@ -393,19 +440,20 @@ private:
 	 * 경로 변환과 할당 실패 예외는 전파한다.
 	 * 재질 미지정은 오류용 조합 0을 사용한다. 색상 텍스처가 없는 재질은 기본 흰색에 재질 색상 계수를 적용한다.
 	 * cameraFrustum은 이 레이어 카메라의 시야 평면이다. 스킨과 털이 아닌 메시는 월드 경계 상자가 그 밖이면 메인, 투명 및 외곽선 요청을 보내지 않는다.
-	 * 이때도 방향광 그림자가 활성화되어 있으면 불투명 섹션의 그림자 요청은 보낸다.
+	 * 이때도 그림자를 보낼 대상이 있으면 불투명 섹션의 그림자 요청은 보낸다.
+	 * shadowPasses.furBody면 그림자 요청을 털 몸통 그림자 맵에도 보내고(털은 몸통만), 몸통 자기 그림자를 고른 털 컴포넌트의 섹션은 그 맵을 읽게 한다.
 	 */
-	bool PrepareDrawRequests(const CameraViewInfo& cameraViewInfo, const Matrix4x4& viewMatrix, const Frustum& cameraFrustum, bool hasDirectionalShadow, const DebugDrawList& debugDraws, const std::unordered_set<const GameObject*>& hiddenGameObjects, float furDeltaSeconds, PreComputeSlotAllocator& computeSlots, std::uint8_t layer);
+	bool PrepareDrawRequests(const SceneView& view, const Matrix4x4& viewMatrix, const Frustum& cameraFrustum, const FrameShadowPasses& shadowPasses, float furDeltaSeconds, PreComputeSlotAllocator& computeSlots, std::uint8_t layer);
 
 	/** color의 디버그 색 데이터 ID를 찾고 없으면 등록한다. 등록에 실패하면 0을 반환한다. */
 	Hakko::DataHub::DataBoxID FindOrAddDebugColorId(const Vector3& color);
 
 public:
-	/** 이 장면을 교체할 때 활성 DataHub의 로컬 조명 슬롯을 비우고 재사용하던 ID를 반환한다. */
+	/** 이 장면을 교체할 때 활성 DataHub의 로컬 조명 슬롯과 털 몸통 그림자 프리셋 칸을 비우고 재사용하던 ID를 반환한다. */
 	void ReleaseLightData();
 
 	/**
-	 * 종료 시 장면 제출을 중단한 뒤 객체, 뼈 행렬 및 디버그 색 데이터 ID, 파티클과 털 버퍼 목록과 메시 경계 상자 캐시를 비운다. 이후 이 장면을 제출하지 않는다.
+	 * 종료 시 장면 제출을 중단한 뒤 객체, 뼈 행렬, 툰 값 및 디버그 색 데이터 ID, 파티클과 털 버퍼 목록과 메시 경계 상자 캐시를 비운다. 이후 이 장면을 제출하지 않는다.
 	 * 실제 객체 데이터, 파티클과 털 버퍼는 DataHub에 남으며 GPU 작업 완료 뒤 DataHub 종료에서 정리한다.
 	 */
 	void ClearObjectDataIds();

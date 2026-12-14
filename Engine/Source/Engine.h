@@ -8,6 +8,7 @@
 #include "ImGuiSystem.h"
 #include "Physics/CollisionProfile.h"
 #include "Physics/JoltRuntime.h"
+#include "Renderer/SceneShadowAtlases.h"
 #include "Renderer/WidgetRenderer.h"
 #include "UI/GlyphCache.h"
 #include "WindowsApplication.h"
@@ -169,8 +170,8 @@ private:
 	// 초기화에 성공한 렌더러만 소유한다. nullptr이면 Finalize할 렌더러가 없다.
 	std::unique_ptr<Hakko::D3D12Renderer> renderer;
 
-	// DataHub가 소유하는 방향광 깊이 텍스처다. 창 크기와 무관하게 재사용한다.
-	Hakko::DataHub::ShadowAtlas directionalShadowAtlas;
+	// DataHub가 소유하는 그림자 깊이 텍스처다. 창 크기와 무관하게 모든 장면이 재사용한다.
+	SceneShadowAtlases shadowAtlases;
 
 	// 위젯 그리기 요소를 렌더러에 보낸다. DataBox는 DataHub 종료에서 정리되므로 소멸 순서 제약이 없다.
 	WidgetRenderer widgetRenderer;

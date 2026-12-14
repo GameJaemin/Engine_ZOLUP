@@ -19,10 +19,13 @@ enum class MaterialAlphaMode
 /** 표면을 그리는 셰이더 묶음이다. 모델마다 쓰는 값이 다르며, 재질 파일에는 그 모델이 쓰는 값만 적는다. */
 enum class MaterialShadingModel
 {
-	// 렌더러 기본 PBR 셰이더다. fur와 furMaskTexture는 쓰지 않는다.
+	// 렌더러 기본 PBR 셰이더다. fur, toon과 furMaskTexture는 쓰지 않는다.
 	DefaultLit,
-	// 셸 퍼 셰이더다. 기존 값 중 baseColorTexture만 쓰고, 털 모양과 색은 fur 값으로 정한다.
-	Fur
+	// 셸 퍼 셰이더다. 털 모양과 색은 fur 값으로 정하고, 털 색에는 baseColor와 baseColorTexture를 곱한다.
+	// 노멀, ORM 텍스처와 roughness, metallic은 털 마스크가 비는 맨살 자리에만 쓴다. 발광은 쓰지 않는다.
+	Fur,
+	// 털과 같은 툰 명암으로 그린다(plainToon). toon 값과 색상, 노멀, ORM, 발광 텍스처, baseColor, roughness, metallic을 쓰고 늘 불투명이다.
+	Toon
 };
 
 /** 털의 조명 방식이다. 바뀌는 것은 털 픽셀 셰이더뿐이다. */
@@ -30,6 +33,24 @@ enum class FurLightingStyle
 {
 	Lit,
 	Toon
+};
+
+/** 털 부위가 그림자에 넣는 범위다. 그림자를 드리울지 자체는 이 값이 정하지 않는다. */
+enum class FurShadowCast
+{
+	// 털 겹까지 넣는다. 털 가장자리 모양이 드러나고, 겹 수만큼 그림자 그리기가 늘어난다.
+	Full,
+	// 피부 겹만 넣는다. 그림자가 일반 메시처럼 피부 윤곽을 따른다.
+	Body
+};
+
+/** 털 물체가 받는 해 그림자에 자기 털을 어디까지 넣는지다. shadowCast가 Full일 때만 뜻이 있다. */
+enum class FurSelfShadow
+{
+	// 바닥과 같은 그림자를 받는다. 털 위에 셸 깊이의 얼룩이 질 수 있다.
+	Full,
+	// 자기 털은 몸통만 그림자로 받는다. 다른 물체의 그림자는 그대로 받는다.
+	Body
 };
 
 /**
@@ -68,21 +89,19 @@ struct FurMaterialParameters
 	// true면 털 색에 baseColorTexture를 곱한다.
 	bool multiplyBaseColorTexture = true;
 
+	// Toon이면 MaterialParameters::toon의 명암 값과 아래 털 전용 Toon 값을 함께 쓴다.
 	FurLightingStyle lightingStyle = FurLightingStyle::Lit;
 	// Lit: 빛이 닿지 않는 쪽까지 밝기를 감싸는 정도다.
 	float wrap = 0.5f;
-	// Toon: 그늘 색, 세기, 경계 위치(-1부터 1), 경계 부드러움, 경계 흔들림이다.
-	Vector3 shadeColor = { 0.42f, 0.3f, 0.36f };
-	float shadeStrength = 0.85f;
-	float shadeThreshold = 0.0f;
-	float shadeSoftness = 0.12f;
+	// Toon(털 전용): 명암 경계를 가닥마다 흔드는 정도(0부터 1)다.
 	float shadeJitter = 0.3f;
-	// Toon: 환경광 양, 가장자리 빛과 역광의 세기와 집중도다.
-	float envAmount = 0.5f;
-	float rimStrength = 0.35f;
-	float rimPower = 3.0f;
+	// Toon(털 전용): 털끝 역광의 세기와 집중도다.
 	float backStrength = 0.6f;
 	float backPower = 4.0f;
+	// 그림자에 넣는 털 범위다.
+	FurShadowCast shadowCast = FurShadowCast::Full;
+	// 털 물체가 받는 그림자에 자기 털을 넣는 범위다.
+	FurSelfShadow selfShadow = FurSelfShadow::Full;
 
 	// 시뮬레이션: 원래 방향으로 돌아가는 힘(1/s^2)과 흔들림 감쇠(1/s)다.
 	float stiffness = 60.0f;
@@ -92,6 +111,25 @@ struct FurMaterialParameters
 	Vector3 gravity = { 0.0f, -43.0f, 0.0f };
 	// 시뮬레이션: 빗질 방향이다. 길이가 클수록 표면 쪽으로 많이 눕는다.
 	Vector3 comb = { 0.0f, -0.8f, 0.0f };
+};
+
+/**
+ * 툰 명암 값이다. Fur 재질의 Toon 조명이 털과 맨살 자리에 쓴다. 이름은 렌더러 DtB_Fur 필드와 같고 범위는 FindInvalidToonShadeField(ToonShadeFields.h)가 정한다.
+ */
+struct ToonShadeParameters
+{
+	// 그늘의 선형 RGB 색과 세기(0부터 1)다.
+	Vector3 shadeColor = { 0.42f, 0.3f, 0.36f };
+	float shadeStrength = 0.85f;
+	// 명암 경계 위치(-1부터 1)와 경계 부드러움(0부터 1)이다.
+	float shadeThreshold = 0.0f;
+	float shadeSoftness = 0.12f;
+	// 환경광 양, 가장자리 빛의 세기와 집중도다.
+	float envAmount = 0.5f;
+	float rimStrength = 0.35f;
+	float rimPower = 3.0f;
+	// 털이 아닌 면(맨살 자리)의 하이라이트와 금속 반사 세기다. 털에는 쓰지 않는다.
+	float specStrength = 0.5f;
 };
 
 /** 표면 텍스처와 텍스처 값에 곱할 계수다. 값이라 자유롭게 복사해 다른 재질을 만들 때 쓴다. */
@@ -141,6 +179,12 @@ struct MaterialParameters
 
 	// Fur: 털 모양, 색, 조명과 시뮬레이션 값이다.
 	FurMaterialParameters fur;
+
+	// Fur(Toon 조명), Toon: 툰 명암 값이다.
+	ToonShadeParameters toon;
+
+	/** 알파로 배경과 합성하는지다. alphaMode는 DefaultLit만 쓰므로, base에서 Blend를 받아도 다른 모델은 불투명이다. */
+	bool UsesAlphaBlend() const { return shadingModel == MaterialShadingModel::DefaultLit && alphaMode == MaterialAlphaMode::Blend; }
 };
 
 /**

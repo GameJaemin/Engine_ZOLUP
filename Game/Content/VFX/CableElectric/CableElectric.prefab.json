@@ -1,0 +1,354 @@
+{
+	"rootObject": "aecd693c-c3be-404e-b1c1-9df10ec05a6d",
+	"objects": [
+		{
+			"id": "aecd693c-c3be-404e-b1c1-9df10ec05a6d",
+			"name": "Cable Electric",
+			"children": ["b94d150c-bbbd-4ed0-a067-1ec3a78613a4", "36f50691-b763-48e1-80bf-d76209d8dc86", "20272222-763e-5d00-b46f-781d6661c08d"],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0, 0, 0],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				}
+			]
+		},
+		{
+			"id": "b94d150c-bbbd-4ed0-a067-1ec3a78613a4",
+			"name": "Pipe Surface Path",
+			"children": ["28eed0cc-d4c9-4d9a-8d84-35088b1db3a5", "eea3b973-a37e-4568-b3ae-10a438b665e4", "cf938d52-f978-4766-b660-267bbe5a470d", "612afba0-94e9-469f-82e9-530baf1c02d4", "d70e00f4-54ff-5868-a41c-cdc9f9004eed", "254c8d90-3a75-5659-9154-a039566a86ec", "3dccaf29-045b-5cfa-9583-eda7fff8a262", "4db45a16-f67d-56b2-ab33-48cdbc59f504", "d05081eb-b660-587c-a68a-6858e3e174ba", "48824b35-7ea8-53a1-b3b4-fdfeee579e04", "5c1e6bff-affb-5d04-8922-7334e7377ba4", "daed551e-feac-51aa-9d9c-ccecec67fb8e"],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0, 0, 0],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				},
+				{
+					"type": "SplineComponent",
+					"fields": {
+						"points": ["28eed0cc-d4c9-4d9a-8d84-35088b1db3a5", "eea3b973-a37e-4568-b3ae-10a438b665e4", "cf938d52-f978-4766-b660-267bbe5a470d", "612afba0-94e9-469f-82e9-530baf1c02d4", "d70e00f4-54ff-5868-a41c-cdc9f9004eed", "254c8d90-3a75-5659-9154-a039566a86ec", "3dccaf29-045b-5cfa-9583-eda7fff8a262", "4db45a16-f67d-56b2-ab33-48cdbc59f504", "d05081eb-b660-587c-a68a-6858e3e174ba", "48824b35-7ea8-53a1-b3b4-fdfeee579e04", "5c1e6bff-affb-5d04-8922-7334e7377ba4", "daed551e-feac-51aa-9d9c-ccecec67fb8e", "28eed0cc-d4c9-4d9a-8d84-35088b1db3a5"]
+					}
+				}
+			]
+		},
+		{
+			"id": "28eed0cc-d4c9-4d9a-8d84-35088b1db3a5",
+			"name": "Surface Point 01",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 16.0, -61.0],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				}
+			]
+		},
+		{
+			"id": "eea3b973-a37e-4568-b3ae-10a438b665e4",
+			"name": "Surface Point 02",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [54.5, 16.0, -52.8275],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				}
+			]
+		},
+		{
+			"id": "cf938d52-f978-4766-b660-267bbe5a470d",
+			"name": "Surface Point 03",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [94.3968, 16.0, -30.5],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				}
+			]
+		},
+		{
+			"id": "612afba0-94e9-469f-82e9-530baf1c02d4",
+			"name": "Surface Point 04",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [109.0, 16.0, -0.0],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				}
+			]
+		},
+		{
+			"id": "d70e00f4-54ff-5868-a41c-cdc9f9004eed",
+			"name": "Surface Point 05",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [94.3968, 16.0, 30.5],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				}
+			]
+		},
+		{
+			"id": "254c8d90-3a75-5659-9154-a039566a86ec",
+			"name": "Surface Point 06",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [54.5, 16.0, 52.8275],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				}
+			]
+		},
+		{
+			"id": "3dccaf29-045b-5cfa-9583-eda7fff8a262",
+			"name": "Surface Point 07",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 16.0, 61.0],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				}
+			]
+		},
+		{
+			"id": "4db45a16-f67d-56b2-ab33-48cdbc59f504",
+			"name": "Surface Point 08",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-54.5, 16.0, 52.8275],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				}
+			]
+		},
+		{
+			"id": "d05081eb-b660-587c-a68a-6858e3e174ba",
+			"name": "Surface Point 09",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-94.3968, 16.0, 30.5],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				}
+			]
+		},
+		{
+			"id": "48824b35-7ea8-53a1-b3b4-fdfeee579e04",
+			"name": "Surface Point 10",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-109.0, 16.0, 0.0],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				}
+			]
+		},
+		{
+			"id": "5c1e6bff-affb-5d04-8922-7334e7377ba4",
+			"name": "Surface Point 11",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-94.3968, 16.0, -30.5],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				}
+			]
+		},
+		{
+			"id": "daed551e-feac-51aa-9d9c-ccecec67fb8e",
+			"name": "Surface Point 12",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-54.5, 16.0, -52.8275],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				}
+			]
+		},
+		{
+			"id": "36f50691-b763-48e1-80bf-d76209d8dc86",
+			"name": "Moving Light",
+			"children": ["feb84390-8c89-4bc5-aa7d-0629989fd5c5", "07b72996-3685-48a6-9869-1ce742a2bcde", "f0ef35d9-aba4-404d-8bf2-5c925a955485"],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 16.0, -61.0],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				},
+				{
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "b94d150c-bbbd-4ed0-a067-1ec3a78613a4",
+						"animationMethod": 1,
+						"maxSpeed": 120,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.009,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1, 1, 1],
+						"intensity": 0.6,
+						"rangeCm": 70
+					}
+				}
+			]
+		},
+		{
+			"id": "feb84390-8c89-4bc5-aa7d-0629989fd5c5",
+			"name": "Head",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0, 0, 0],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				},
+				{
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableHead.particle.json"
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "07b72996-3685-48a6-9869-1ce742a2bcde",
+			"name": "Tail",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0, 0, 0],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				},
+				{
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableGlow.particle.json"
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "f0ef35d9-aba4-404d-8bf2-5c925a955485",
+			"name": "Arc",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0, 0, 0],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				},
+				{
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "20272222-763e-5d00-b46f-781d6661c08d",
+			"name": "Tail Arc",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 16.0, -61.0],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				},
+				{
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "b94d150c-bbbd-4ed0-a067-1ec3a78613a4",
+						"animationMethod": 1,
+						"maxSpeed": 120,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				},
+				{
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableTailArc.particle.json"
+						}
+					}
+				}
+			]
+		}
+	]
+}

@@ -31,5 +31,9 @@ void ParticleSystemComponent::SetEmitting(bool emitting)
 
 void ParticleSystemComponent::SetEffect(std::shared_ptr<const ParticleEffect> newEffect)
 {
+	if (newEffect == effect) { return; }
+
 	effect = std::move(newEffect);
+	// 이전 효과의 파티클과 Burst 대기가 새 효과로 이어지지 않게 한다.
+	if (registeredRenderScene != nullptr) { registeredRenderScene->ResetParticleSimulation(this); }
 }

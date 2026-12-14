@@ -2,16 +2,15 @@
 
 #include "Component.h"
 #include "Core/Math/Matrix4x4.h"
+#include "WeakObjectPtr.h"
 
 #include <cstddef>
-#include <cstdint>
 #include <memory>
 #include <vector>
 
 class Model;
 struct Transform;
 class AnimationComponent;
-class World;
 
 /**
  * 같은 객체의 StaticMeshComponent가 그리는 스킨 메시를 모델의 뼈 포즈로 휘게 하는 연결이다.
@@ -23,28 +22,12 @@ class SkinComponent : public Component
 public:
 	SkinComponent() = default;
 
-	/** 구독한 World가 있으면 객체 삭제 알림 구독을 해제한다. */
-	~SkinComponent() override;
-
-	// 등록
-public:
-	/** 소속 World의 객체 삭제 알림과 컴포넌트 제거 알림을 구독한다. GameObject::AddComponent가 호출하며 World의 삭제 처리 중에는 부착하지 않는다. */
-	void OnRegister() override;
-
-private:
-	// 소멸 시 구독을 해제하려고 보관한다. 비소유이며 World가 이 컴포넌트보다 오래 산다.
-	World* destroyingWorld = nullptr;
-	// 0이면 구독하지 않았다.
-	std::uint64_t destroyingSubscriptionId = 0;
-	// animation만 따로 제거될 때 비우려는 구독이다. 0이면 구독하지 않았다. World는 destroyingWorld와 같다.
-	std::uint64_t removingSubscriptionId = 0;
-
 	// 스킨 연결
 public:
 	/**
 	 * model의 nodeIndex번 노드(스킨이 붙은 메시 노드)로 연결한다. 스킨은 그 노드의 skin 번호로 찾는다.
 	 * animation은 같은 World에 있는 같은 모델 노드의 포즈를 가진 재생 컴포넌트이며, nullptr면 배치표의 원래 값을 포즈로 쓴다.
-	 * 부착 후 animation을 가진 객체가 삭제되면 nullptr로 바뀌어 원래 값을 쓴다.
+	 * 부착 후 animation이 파괴되면(객체 삭제나 컴포넌트 제거) nullptr로 보고 원래 값을 쓴다.
 	 */
 	void SetSkin(std::shared_ptr<const Model> newModel, std::size_t newNodeIndex, const AnimationComponent* newAnimation);
 
@@ -60,15 +43,15 @@ public:
 	/** 포즈를 읽을 재생 컴포넌트만 바꾼다. nullptr면 배치표의 원래 값을 쓴다. 같은 World의 컴포넌트여야 한다. */
 	void SetAnimation(const AnimationComponent* newAnimation);
 	/** 포즈를 읽는 재생 컴포넌트다. 없으면 nullptr다. */
-	const AnimationComponent* GetAnimation() const { return animation; }
+	const AnimationComponent* GetAnimation() const { return animation.Get(); }
 
 private:
 	// 배치표(부모 번호, 원래 값)와 스킨을 가진 원본. 같은 프리팹을 놓은 여러 객체가 함께 읽는다.
 	std::shared_ptr<const Model> model;
 	// 이 객체가 된 메시 노드의 배치표 번호
 	std::size_t nodeIndex = 0;
-	// 포즈를 읽을 재생 컴포넌트. 비소유이며 없으면 nullptr다.
-	const AnimationComponent* animation = nullptr;
+	// 포즈를 읽을 재생 컴포넌트. 비소유이며 없거나 파괴됐으면 Get이 nullptr다.
+	WeakObjectPtr<const AnimationComponent> animation;
 
 	// 뼈 행렬
 public:

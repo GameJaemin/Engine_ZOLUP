@@ -166,9 +166,6 @@ bool GameObject::RemoveComponent(Component* component)
 	const auto found = std::ranges::find(components, component, &std::unique_ptr<Component>::get);
 	if (found == components.end()) { return false; }
 
-	// 다른 컴포넌트가 이 컴포넌트를 가리키면 알림을 받고 비운다. 아직 살아 있을 때 비교할 수 있게 파괴 전에 알린다.
-	world.NotifyComponentRemoving(*component);
-
 	// 목록에서 먼저 꺼낸 뒤 파괴한다. 소멸자가 World 등록을 푸는 동안 다른 코드가 목록에서 이 컴포넌트를 찾지 않게 하기 위해서다.
 	std::unique_ptr<Component> removed = std::move(*found);
 	components.erase(found);

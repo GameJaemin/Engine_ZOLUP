@@ -509,7 +509,7 @@ auto BabyDollApplication::ResumeScenarioGuide() -> void {
   scenarioDeveloper = false;
   pending = {};
   accumulator = 0;
-  inspect = paused = grayboxReview = false;
+  inspect = paused = false;
   SetCaptured(!levelScenario || levelScenario->readID.empty());
 }
 

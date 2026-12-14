@@ -693,6 +693,7 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, Viewpor
 		ImGui::Checkbox("Transform", &showFlags.transformGizmo);
 		ImGui::Checkbox("Selection Outline", &showFlags.selectionOutline);
 		ImGui::Checkbox("Grid", &showFlags.grid);
+		ImGui::Checkbox("Fur Mask", &showFlags.furMask);
 		ImGui::EndPopup();
 	}
 
