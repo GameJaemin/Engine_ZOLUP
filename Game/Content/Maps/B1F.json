@@ -1,33 +1,17 @@
 {
 	"activeCamera": null,
-	"objects": [
-		{
+	"objects": [{
 			"id": "da96d34e-2c92-5313-8d32-f3c9eae9fe74",
 			"name": "B1F | Lighting",
 			"folder": "Lighting",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							0.0,
-							2000.0,
-							0.0
-						],
-						"rotationQuaternion": [
-							0.4460149,
-							-0.22957529,
-							0.11950933,
-							0.85678667
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [0.0, 2000.0, 0.0],
+						"rotationQuaternion": [0.4460149, -0.22957529, 0.11950933, 0.85678667],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "SkyLightComponent",
 					"fields": {
 						"enabled": true,
@@ -35,55 +19,43 @@
 						"cubemap": {
 							"path": "Game/Content/Hdr/night_free_Env.hdr"
 						},
-						"color": [
-							1.0,
-							1.0,
-							1.0
-						],
+						"color": [1.0, 1.0, 1.0],
 						"intensity": 0.1
 					}
-				},
-				{
+				}, {
+					"type": "SkyboxComponent",
+					"fields": {
+						"enabled": true,
+						"cubemap": {
+							"path": "Game/Content/Hdr/night_free_Env.hdr"
+						},
+						"facePositiveX": null,
+						"faceNegativeX": null,
+						"facePositiveY": null,
+						"faceNegativeY": null,
+						"facePositiveZ": null,
+						"faceNegativeZ": null
+					}
+				}, {
 					"type": "DirectionalLightComponent",
 					"fields": {
-						"color": [
-							1.0,
-							1.0,
-							1.0
-						],
+						"color": [1.0, 1.0, 1.0],
 						"intensity": 0.65,
 						"enabled": false
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "2e9af09e-2a18-57a9-9393-e0d7a5643ebb",
 			"name": "Floor_L_메인 홀_7",
 			"folder": "B1F_Floor_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							755.0,
-							-10.0,
-							-1800.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [755.0, -10.0, -1800.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -91,53 +63,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							2215.0002,
-							10.0,
-							2709.9998
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [2215.0002, 10.0, 2709.9998]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "e6622620-ae41-579c-8542-9a34cd8bb5aa",
 			"name": "Floor_U_직원용 화물엘베",
 			"folder": "B1F_Floor_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1950.0,
-							690.0,
-							1660.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1950.0, 690.0, 1660.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -145,53 +91,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							760.0,
-							10.0,
-							750.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [760.0, 10.0, 750.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "d83028fa-b3ff-503f-8395-570ea37520f6",
 			"name": "Floor_U_복도_0",
 			"folder": "B1F_Floor_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							635.0,
-							690.0,
-							572.5
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [635.0, 690.0, 572.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -199,53 +119,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							2075.0,
-							10.0,
-							337.5
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [2075.0, 10.0, 337.5]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "9116d41d-e45d-5b47-a763-497fe7864321",
 			"name": "Floor_U_계단",
 			"folder": "B1F_Floor_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							175.2117,
-							690.0,
-							1360.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [175.2117, 690.0, 1360.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -253,53 +147,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							261.0,
-							10.0,
-							450.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [261.0, 10.0, 450.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "5a9f9375-c37b-5011-abfd-a4ae0a586536",
 			"name": "Wall_qqmvop_0_2",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2624.45,
-							320.0,
-							-2235.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2624.45, 320.0, -2235.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -307,53 +175,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							65.5499,
-							320.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [65.5499, 320.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "1ac56eea-9b2e-57f2-99d8-5d2906208d96",
 			"name": "Wall_qqmvop_1_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2408.9001,
-							480.0,
-							-2235.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.1,
-							1.0
-						]
+						"position": [2408.9001, 480.0, -2235.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.1, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -361,111 +203,57 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							150.0,
-							160.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [150.0, 160.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "b130883d-bd42-56a5-a0b0-8294fab53679",
 			"name": "Wall_qqmvop_4_1_1",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1335.0,
-							320.0001,
-							-2235.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1335.0, 320.0001, -2235.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M006_Wall_qqmvop_4_1_1"
 						},
-						"materials": [
-							{
+						"materials": [{
 								"path": "Game/Content/BabyDoll/B1F/Map/Materials/B1F_WallGlass.material.json"
-							}
-						]
+							}]
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							755.0,
-							320.0001,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [755.0, 320.0001, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "fd0511db-c382-5e86-9272-eae540548248",
 			"name": "Wall_omcg1r_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2100.0,
-							320.0,
-							-3717.5
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2100.0, 320.0, -3717.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -473,53 +261,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							320.0,
-							182.5001
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 320.0, 182.5001]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "ef2063a3-33d1-5fdb-b744-ffcecc588041",
 			"name": "Wall_omcg1r_1_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2100.0,
-							420.0,
-							-3465.0002
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2100.0, 420.0, -3465.0002],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -527,53 +289,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							220.0,
-							69.9999
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 220.0, 69.9999]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "98927837-35fc-531d-acf9-909a91aafee6",
 			"name": "Wall_omcg1r_2_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2100.0,
-							320.0,
-							-2820.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2100.0, 320.0, -2820.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -581,53 +317,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							320.0,
-							575.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 320.0, 575.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "46a2c019-08e8-52e4-8cbc-4128eaa214d9",
 			"name": "Wall_9s1u6f_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							625.0,
-							320.0,
-							-3900.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [625.0, 320.0, -3900.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -635,53 +345,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							2065.0,
-							320.0,
-							9.9998
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [2065.0, 320.0, 9.9998]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "eb3bd568-2536-5398-86e0-4a34dac596a9",
 			"name": "Wall_480ka3_0_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							-1450.0,
-							550.0,
-							-1499.9999
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [-1450.0, 550.0, -1499.9999],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -689,53 +373,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							550.0,
-							2409.9998
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 550.0, 2409.9998]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "aa45ca12-7b70-5dfd-abe7-99d0fc1337ae",
 			"name": "Wall_0j57f3_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2830.0,
-							550.0,
-							-4050.318
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2830.0, 550.0, -4050.318],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -743,53 +401,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							120.0,
-							550.0,
-							9.9998
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [120.0, 550.0, 9.9998]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "53a0bee1-8953-5d00-88f5-b1aa28abd471",
 			"name": "Wall_oxi7l2_0_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							550.0,
-							-4137.5
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 550.0, -4137.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -797,53 +429,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							550.0,
-							372.4998
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 550.0, 372.4998]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "833549fc-ea98-5e94-ae01-6f8ad37b6f69",
 			"name": "Wall_wfyzhn_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2447.4998,
-							335.0,
-							-450.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2447.4998, 335.0, -450.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -851,53 +457,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							241.9,
-							335.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [241.9, 335.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "32cbb151-2ec8-52c8-b566-c5ad277aa4a3",
 			"name": "Wall_wfyzhn_1_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2065.3,
-							472.5,
-							-450.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2065.3, 472.5, -450.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -905,53 +485,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							140.3,
-							197.5,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [140.3, 197.5, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "0db1e5ed-075f-5f3f-b813-c9248e6c8c26",
 			"name": "Wall_wfyzhn_2_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1857.5001,
-							335.0,
-							-450.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1857.5001, 335.0, -450.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -959,53 +513,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							67.5,
-							335.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [67.5, 335.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "5a0e72c5-4dd7-5d19-9522-a787c9811f80",
 			"name": "Wall_ghxlru_0_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1800.0,
-							335.0,
-							-284.05
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1800.0, 335.0, -284.05],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1013,53 +541,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							335.0,
-							155.95
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 335.0, 155.95]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "098c4a7f-3c54-51a0-8291-143db77b467c",
 			"name": "Wall_ghxlru_1_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1800.0,
-							432.5,
-							-51.55
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1800.0, 432.5, -51.55],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1067,53 +569,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							237.5,
-							76.55
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 237.5, 76.55]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "30d93637-cfe1-5876-a0ac-5117a6e8dc35",
 			"name": "Wall_ghxlru_2_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1800.0,
-							335.0,
-							120.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1800.0, 335.0, 120.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1121,53 +597,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							335.0,
-							95.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 335.0, 95.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "16022ec8-e122-5c58-845c-0ccbc19d8451",
 			"name": "Wall_northL_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							625.0,
-							350.0,
-							225.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [625.0, 350.0, 225.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1175,53 +625,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							2065.0,
-							350.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [2065.0, 350.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "00b4bcab-1e24-5779-aa66-92416a62ce5d",
 			"name": "Wall_shaftW_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2960.0,
-							550.0,
-							-1800.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2960.0, 550.0, -1800.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1229,53 +653,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							550.0,
-							2709.9998
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 550.0, 2709.9998]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "b9f7b24e-fc44-585f-a885-eb2af594267e",
 			"name": "Wall_86vn_L_1_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							710.0,
-							-3488.1
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 710.0, -3488.1],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1283,53 +681,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							390.0,
-							276.9001
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 390.0, 276.9001]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "5e24461f-c72e-5aa6-9f2b-71d2c1e35f2c",
 			"name": "Wall_86vn_L_2_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							550.0,
-							-2224.4
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 550.0, -2224.4],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1337,53 +709,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							550.0,
-							0.6
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 550.0, 0.6]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "70fb8131-3241-5234-b079-958081bd22e4",
 			"name": "Wall_86vn_L_2_0_1",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							550.0,
-							-2718.1
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 550.0, -2718.1],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1391,53 +737,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							550.0,
-							493.1
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 550.0, 493.1]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "cfda49dd-cee2-53d3-bcd9-ff8548a12e64",
 			"name": "Wall_86vn_N_0_0_1",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							550.0,
-							-112.5
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 550.0, -112.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1445,111 +765,57 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							550.0,
-							347.5
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 550.0, 347.5]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "c4321593-5f5d-52ee-b049-087ded050cc6",
 			"name": "Wall_qqmvop_4_4",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2673.18,
-							547.0,
-							-1341.9
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2673.18, 547.0, -1341.9],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M026_Wall_qqmvop_4_4"
 						},
-						"materials": [
-							{
+						"materials": [{
 								"path": "Game/Content/BabyDoll/B1F/Map/Materials/B1F_WallGlass.material.json"
-							}
-						]
+							}]
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							36.35,
-							553.0,
-							881.9
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [36.35, 553.0, 881.9]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "5a674297-b365-5615-9a50-c6abeb5a3a0b",
 			"name": "Wall_qqmvop_0_2.001",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2174.45,
-							320.0001,
-							-2235.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2174.45, 320.0001, -2235.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1557,53 +823,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							84.4501,
-							320.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [84.4501, 320.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "aad76da3-6073-5326-a510-156f3baa972d",
 			"name": "Wall_qqmvop_4_1_1.001",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							625.0,
-							870.0,
-							-2235.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [625.0, 870.0, -2235.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1611,53 +851,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							2065.0,
-							230.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [2065.0, 230.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "096c99a6-3e13-59ad-967f-f7f3b07c738b",
 			"name": "Wall_ControlRoom_East.001",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							590.0,
-							320.0,
-							-2312.3647
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [590.0, 320.0, -2312.3647],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1665,53 +879,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							320.0,
-							67.3647
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 320.0, 67.3647]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "3b50ccb7-1131-54be-8254-065541587c94",
 			"name": "Wall_ControlRoom_East.002",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							590.0,
-							480.0,
-							-2559.5947
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [590.0, 480.0, -2559.5947],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1719,53 +907,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							160.0,
-							179.8654
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 160.0, 179.8654]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "2213ca66-0f1d-5958-85ba-53c935903eb9",
 			"name": "Wall_ps6tie_0_0",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2614.2659,
-							900.0,
-							900.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2614.2659, 900.0, 900.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1773,53 +935,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							365.0,
-							200.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [365.0, 200.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "95e89f9d-e1a2-5c8d-b5ba-d5dfb915e377",
 			"name": "Wall_ps6tie_1_0",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1040.3545,
-							900.0,
-							900.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1040.3545, 900.0, 900.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1827,53 +963,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							621.8941,
-							200.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [621.8941, 200.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "d4f785cc-d29e-5572-8911-4a95757989fb",
 			"name": "Wall_duzj3w_0_0",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							900.0,
-							1660.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 900.0, 1660.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1881,53 +991,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							200.0,
-							750.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 200.0, 750.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "88c2d3c2-c4d2-52a5-8370-21e52b8b0924",
 			"name": "Wall_tzsq9e_0_0",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1950.0,
-							900.0,
-							2400.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1950.0, 900.0, 2400.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1935,53 +1019,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							740.0,
-							200.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [740.0, 200.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "46cd07f3-3207-51b3-a35b-eaefbea751bf",
 			"name": "Wall_2krv9k_0_0",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1200.0,
-							900.0,
-							1660.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1200.0, 900.0, 1660.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -1989,53 +1047,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							200.0,
-							750.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 200.0, 750.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "24e271ee-65f8-545b-840c-4eea992c0258",
 			"name": "Wall_5la92k_0_0",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							408.4602,
-							900.0,
-							1350.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [408.4602, 900.0, 1350.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2043,53 +1075,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							200.0,
-							460.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 200.0, 460.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "c3a08ba1-330a-51cf-b67f-c060b75b7901",
 			"name": "Wall_qsatpu_0_0",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							175.2117,
-							900.0,
-							1800.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [175.2117, 900.0, 1800.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2097,53 +1103,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							241.0,
-							200.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [241.0, 200.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "c2b27d9b-0886-506e-aa38-3919ed0140aa",
 			"name": "Wall_upcdmc_0_0",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							-75.7883,
-							900.0,
-							1350.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [-75.7883, 900.0, 1350.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2151,53 +1131,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							200.0,
-							460.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 200.0, 460.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "c7552e81-6dc8-5493-a866-e537c7c6d23d",
 			"name": "Wall_f8e5so_0_0",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2177.5,
-							900.0,
-							225.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2177.5, 900.0, 225.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2205,53 +1159,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							512.5,
-							200.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [512.5, 200.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "8a94eeeb-2546-575e-b792-83437e7a3d17",
 			"name": "Wall_ps6tie_2_0_1",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							-762.8941,
-							900.0,
-							900.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [-762.8941, 900.0, 900.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2259,111 +1187,57 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							677.1059,
-							200.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [677.1059, 200.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "7d9cb6e1-876a-5e7d-a14d-9b773bd28ad3",
 			"name": "UP_LowerVeil",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							112.5,
-							900.0,
-							225.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [112.5, 900.0, 225.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
 							"path": "Game/Content/BabyDoll/B1F/Map/B1F_Blender.gltf|M042_UP_LowerVeil"
 						},
-						"materials": [
-							{
+						"materials": [{
 								"path": "Game/Content/BabyDoll/B1F/Map/Materials/B1F_WallGlass.material.json"
-							}
-						]
+							}]
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							1552.5,
-							200.0,
-							10.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [1552.5, 200.0, 10.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "f065961e-10bc-5f5c-a62f-ebea3560d822",
 			"name": "Wall_CorridorWest_S",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							900.0,
-							827.5
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 900.0, 827.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2371,53 +1245,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							200.0,
-							62.5
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 200.0, 62.5]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "e57dc3ab-110a-545c-812d-4cc831b6ad49",
 			"name": "Wall_CorridorWest_N",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							900.0,
-							335.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 900.0, 335.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2425,53 +1273,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							200.0,
-							100.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 200.0, 100.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "bd7e1334-26f8-5514-8ba7-d68d23d1d87f",
 			"name": "Wall_CorridorWest_Top",
 			"folder": "B1F_Wall_Upper",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							1067.5,
-							600.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 1067.5, 600.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2479,53 +1301,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							32.5,
-							165.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 32.5, 165.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "8bde9a8c-adb4-5b8c-9a87-a2e7011471ea",
 			"name": "Ceil_U_직원용 화물엘베_2",
 			"folder": "B1F_Ceiling",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1950.0,
-							1072.22,
-							1660.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1950.0, 1072.22, 1660.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2533,53 +1329,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							760.0,
-							10.0,
-							750.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [760.0, 10.0, 750.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "44caf5d8-fbf0-5d12-8f28-e0e95c1cf1a6",
 			"name": "Ceil_U_계단",
 			"folder": "B1F_Ceiling",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							175.2117,
-							1072.22,
-							1360.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [175.2117, 1072.22, 1360.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2587,53 +1357,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							261.0,
-							10.0,
-							450.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [261.0, 10.0, 450.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "afc8a306-e8d5-50fc-8238-34bfbaf39e73",
 			"name": "Ceil_L_경비실(시큐리티실)_0",
 			"folder": "B1F_Ceiling",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2250.0,
-							660.0,
-							-112.5
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2250.0, 660.0, -112.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2641,53 +1385,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							440.0,
-							10.0,
-							327.5
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [440.0, 10.0, 327.5]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "0dcd6ad6-3402-5bf8-a746-2566ff795642",
 			"name": "Ceil_Hall_10",
 			"folder": "B1F_Ceiling",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							614.9999,
-							1072.22,
-							-667.5
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [614.9999, 1072.22, -667.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2695,53 +1413,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							2075.0,
-							10.0,
-							1577.5001
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [2075.0, 10.0, 1577.5001]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "1dab341d-751a-5cb1-b585-b4c3d916b69b",
 			"name": "Ceil_Shaft_0",
 			"folder": "B1F_Ceiling",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							3000.0,
-							1072.22,
-							-1800.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [3000.0, 1072.22, -1800.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2749,53 +1441,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							309.9999,
-							10.0,
-							2709.9998
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [309.9999, 10.0, 2709.9998]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "a3206aad-a68e-53c2-b402-52d43729528e",
 			"name": "Ceil_Hall_10.001",
 			"folder": "B1F_Ceiling",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							625.0,
-							650.0,
-							-3067.5
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [625.0, 650.0, -3067.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2803,53 +1469,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							2065.0,
-							10.0,
-							842.4999
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [2065.0, 10.0, 842.4999]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "8698757a-de35-5104-bdab-4ffe44cd52ef",
 			"name": "Frame_Conveyor_JambS",
 			"folder": "B1F_DoorFrames",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							860.0,
-							757.5
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 860.0, 757.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2857,53 +1497,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							20.0001,
-							160.0,
-							7.5
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [20.0001, 160.0, 7.5]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "a514927a-11c9-58e9-97de-66fc39afca80",
 			"name": "Frame_Conveyor_JambN",
 			"folder": "B1F_DoorFrames",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							860.0,
-							442.5
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 860.0, 442.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2911,53 +1525,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							20.0001,
-							160.0,
-							7.5
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [20.0001, 160.0, 7.5]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "064b184a-4484-57a5-9d27-9790325bf397",
 			"name": "Frame_Conveyor_Head",
 			"folder": "B1F_DoorFrames",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2700.0,
-							1027.5,
-							600.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2700.0, 1027.5, 600.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -2965,56 +1553,28 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							20.0001,
-							7.5,
-							165.0
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [20.0001, 7.5, 165.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "96b6ce96-b547-5ec5-aa00-b14af8592d85",
 			"name": "Hiding Table (Break)",
 			"folder": "Assets/ControlRoom",
-			"children": [
-				"0209efff-6886-58ca-bc6c-244f1522c383"
-			],
-			"components": [
-				{
+			"children": ["0209efff-6886-58ca-bc6c-244f1522c383"],
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1400.0,
-							0.0,
-							-3000.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1400.0, 0.0, -3000.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PropAnimationComponent",
 					"fields": {
 						"clip": "",
@@ -3024,59 +1584,28 @@
 						"radiusCm": 250.0,
 						"verticalCm": 300.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "0209efff-6886-58ca-bc6c-244f1522c383",
 			"name": "Hiding Table (Break) | Model",
 			"prefab": "Game/Content/BabyDoll/B1F/HidingTable/SM_B1F_HidingTable_Voronoi_Break.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "3fbebab9-16d7-59b2-8bf1-cbbae45289a3",
 			"name": "CardKey LV01 Staff",
 			"folder": "Assets/ControlRoom",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1420.0,
-							121.2,
-							-2990.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1420.0, 121.2, -2990.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -3084,36 +1613,19 @@
 						},
 						"materials": []
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "ab4b7145-702b-50f7-a2b0-276ff2e770ce",
 			"name": "CardKey LV02 Service",
 			"folder": "Assets/ControlRoom",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1400.0,
-							121.2,
-							-2990.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1400.0, 121.2, -2990.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -3121,36 +1633,19 @@
 						},
 						"materials": []
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "1fcf9956-1321-5571-801e-259fd1318e68",
 			"name": "CardKey LV03 Control",
 			"folder": "Assets/ControlRoom",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1380.0,
-							121.2,
-							-2990.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1380.0, 121.2, -2990.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -3158,101 +1653,53 @@
 						},
 						"materials": []
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "fce45312-af64-4763-9d25-a5750105f91d",
 			"name": "Object UV Set (ControlPanel, Connector, Battery)",
 			"folder": "Assets/ControlRoom",
 			"prefab": "Game/Content/BabyDoll/B1F/Props/ObjectUVSet/ObjectUVSet.gltf",
 			"transform": {
-				"position": [
-					1398.732,
-					0.0,
-					-3752.397
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [1398.732, 0.0, -3752.397],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			},
-			"overrides": [
-				{
+			"overrides": [{
 					"target": "9af90f2d-fbca-77a7-0826-1e40e9fa16c7",
 					"targetName": "ControlPanel",
 					"component": "TransformComponent",
 					"field": "position",
-					"value": [
-						39.90271,
-						0.0,
-						-49.16992
-					]
-				},
-				{
+					"value": [39.90271, 0.0, -49.16992]
+				}, {
 					"target": "9af90f2d-fbca-77a7-0826-1e40e9fa16c7",
 					"targetName": "ControlPanel",
 					"component": "TransformComponent",
 					"field": "scale",
-					"value": [
-						2.8138077,
-						2.8138077,
-						2.8138077
-					]
-				}
-			],
-			"removedObjects": [
-				{
+					"value": [2.8138077, 2.8138077, 2.8138077]
+				}],
+			"removedObjects": [{
 					"target": "7119de73-3e7e-1577-8d1d-63f74dbd4fd0",
 					"targetName": "Connetor"
-				},
-				{
+				}, {
 					"target": "c993a2e2-4226-112c-0686-83d58498b1f3",
 					"targetName": "Battery_Part0"
-				},
-				{
+				}, {
 					"target": "82b78760-eb1e-84bd-0d7b-3e94e0a2bf60",
 					"targetName": "Battery_Part1"
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "176adc44-c6a4-4cce-ab10-a7213f95065c",
 			"name": "Battery Connector (Anim)",
 			"folder": "Assets/ControlRoom",
-			"children": [
-				"3b7c6d8d-ad4e-4496-91aa-07582c27a538"
-			],
-			"components": [
-				{
+			"children": ["3b7c6d8d-ad4e-4496-91aa-07582c27a538"],
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							-470.5826,
-							767.545,
-							863.3131
-						],
-						"rotationQuaternion": [
-							0.0,
-							1.0,
-							-0.0,
-							-4.371139e-08
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [-470.5826, 767.545, 863.3131],
+						"rotationQuaternion": [0.0, 1.0, -0.0, -4.371139e-8],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PropAnimationComponent",
 					"fields": {
 						"clip": "",
@@ -3262,59 +1709,28 @@
 						"radiusCm": 400.0,
 						"verticalCm": 300.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "3b7c6d8d-ad4e-4496-91aa-07582c27a538",
 			"name": "Battery Connector (Anim) | Model",
 			"prefab": "Game/Content/BabyDoll/B1F/Props/BatteryConnector/BatteryConnector.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "ae00a0c5-f412-4073-9f49-038ddac0ebea",
 			"name": "Generator",
 			"folder": "Assets/ControlRoom",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							-1250.1361,
-							698.7918,
-							544.1738
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.70710677,
-							0.0,
-							0.70710677
-						],
-						"scale": [
-							2.5132,
-							2.5132,
-							2.5132
-						]
+						"position": [-1250.1361, 698.7918, 544.1738],
+						"rotationQuaternion": [0.0, 0.70710677, 0.0, 0.70710677],
+						"scale": [2.5132, 2.5132, 2.5132]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -3322,155 +1738,79 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							3.0,
-							41.0,
-							0.0
-						],
-						"localHalfExtents": [
-							75.0,
-							41.0,
-							52.0
-						]
+						"localCenter": [3.0, 41.0, 0.0],
+						"localHalfExtents": [75.0, 41.0, 52.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "7d8785b2-0781-4b84-a728-d555c9e52c8b",
 			"name": "Reception radio",
 			"folder": "Gameplay",
 			"prefab": "Game/Content/Prefabs/Level_1F/Radio.prefab.json",
 			"transform": {
-				"position": [
-					1276.315,
-					-26.629913,
-					-3283.2537
-				],
-				"rotation": [
-					0.0,
-					0.608761,
-					0.0,
-					0.793353
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [1276.315, -26.629913, -3283.2537],
+				"rotation": [0.0, 0.608761, 0.0, 0.793353],
+				"scale": [1.0, 1.0, 1.0]
 			},
-			"overrides": [
-				{
+			"overrides": [{
 					"target": "094fcdf8-817b-4885-8295-9142ae3c1eb7",
 					"targetName": "Reception radio",
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "45d5f074-d574-b662-f92f-7cb018e1bb05"
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "fe7600ce-968e-473b-b99a-4b99e38be023",
 			"name": "Reception radio",
 			"folder": "Gameplay",
 			"prefab": "Game/Content/Prefabs/Level_1F/Radio.prefab.json",
 			"transform": {
-				"position": [
-					1276.315,
-					-26.629913,
-					-1469.8688
-				],
-				"rotation": [
-					0.0,
-					0.608761,
-					0.0,
-					0.793353
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [1276.315, -26.629913, -1469.8688],
+				"rotation": [0.0, 0.608761, 0.0, 0.793353],
+				"scale": [1.0, 1.0, 1.0]
 			},
-			"overrides": [
-				{
+			"overrides": [{
 					"target": "094fcdf8-817b-4885-8295-9142ae3c1eb7",
 					"targetName": "Reception radio",
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "45d5f074-d574-b662-f92f-7cb018e1bb05"
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "e330f18c-e73f-4c8c-9ddb-e7dee36d2eaf",
 			"name": "Reception radio",
 			"folder": "Gameplay",
 			"prefab": "Game/Content/Prefabs/Level_1F/Radio.prefab.json",
 			"transform": {
-				"position": [
-					2464.6636,
-					-26.629913,
-					-3163.05
-				],
-				"rotation": [
-					0.0,
-					0.608761,
-					0.0,
-					0.793353
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [2464.6636, -26.629913, -3163.05],
+				"rotation": [0.0, 0.608761, 0.0, 0.793353],
+				"scale": [1.0, 1.0, 1.0]
 			},
-			"overrides": [
-				{
+			"overrides": [{
 					"target": "094fcdf8-817b-4885-8295-9142ae3c1eb7",
 					"targetName": "Reception radio",
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "45d5f074-d574-b662-f92f-7cb018e1bb05"
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "294f0180-5904-43fe-83af-e296f67f6e33",
 			"name": "Battery Connector (Anim)",
 			"folder": "Assets/ControlRoom",
-			"children": [
-				"34b7b232-69e0-4daa-9682-2dca88df9856"
-			],
-			"components": [
-				{
+			"children": ["34b7b232-69e0-4daa-9682-2dca88df9856"],
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							-758.8298,
-							35.929127,
-							-3864.5513
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [-758.8298, 35.929127, -3864.5513],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PropAnimationComponent",
 					"fields": {
 						"clip": "",
@@ -3480,59 +1820,28 @@
 						"radiusCm": 400.0,
 						"verticalCm": 300.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "34b7b232-69e0-4daa-9682-2dca88df9856",
 			"name": "Battery Connector (Anim) | Model",
 			"prefab": "Game/Content/BabyDoll/B1F/Props/BatteryConnector/BatteryConnector.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "5eeb70c2-a8fa-442e-9dc0-e654b2ee1cb4",
 			"name": "Generator",
 			"folder": "Assets/ControlRoom",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							676.9942,
-							0.0,
-							74.50502
-						],
-						"rotationQuaternion": [
-							0.0,
-							-1.0,
-							0.0,
-							0.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [676.9942, 0.0, 74.50502],
+						"rotationQuaternion": [0.0, -1.0, 0.0, 0.0],
+						"scale": [2.513, 2.513, 2.513]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -3540,56 +1849,28 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							3.0,
-							41.0,
-							0.0
-						],
-						"localHalfExtents": [
-							75.0,
-							41.0,
-							52.0
-						]
+						"localCenter": [3.0, 41.0, 0.0],
+						"localHalfExtents": [75.0, 41.0, 52.0]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "514419e1-24e1-4169-86cb-51235bdae5cc",
 			"name": "Hiding Table (Break)",
 			"folder": "Assets/ControlRoom",
-			"children": [
-				"4547b9fa-8a68-46d7-8d1c-8b9885c6c275"
-			],
-			"components": [
-				{
+			"children": ["4547b9fa-8a68-46d7-8d1c-8b9885c6c275"],
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							-707.9856,
-							700.0,
-							321.8552
-						],
-						"rotationQuaternion": [
-							0.0,
-							1.0,
-							0.0,
-							0.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [-707.9856, 700.0, 321.8552],
+						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PropAnimationComponent",
 					"fields": {
 						"clip": "",
@@ -3599,62 +1880,29 @@
 						"radiusCm": 250.0,
 						"verticalCm": 300.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "4547b9fa-8a68-46d7-8d1c-8b9885c6c275",
 			"name": "Hiding Table (Break) | Model",
 			"prefab": "Game/Content/BabyDoll/B1F/HidingTable/SM_B1F_HidingTable_Voronoi_Break.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "02c852b2-a29f-447a-b796-eb96fe5f071d",
 			"name": "Hiding Table (Break)",
 			"folder": "Assets/ControlRoom",
-			"children": [
-				"8fce4b67-8dbe-48a4-94ef-1f5346325f88"
-			],
-			"components": [
-				{
+			"children": ["8fce4b67-8dbe-48a4-94ef-1f5346325f88"],
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2181.996,
-							0.0,
-							73.88734
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2181.996, 0.0, 73.88734],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PropAnimationComponent",
 					"fields": {
 						"clip": "",
@@ -3664,62 +1912,29 @@
 						"radiusCm": 250.0,
 						"verticalCm": 300.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "8fce4b67-8dbe-48a4-94ef-1f5346325f88",
 			"name": "Hiding Table (Break) | Model",
 			"prefab": "Game/Content/BabyDoll/B1F/HidingTable/SM_B1F_HidingTable_Voronoi_Break.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "a0826370-ff3a-483a-9f8b-22faa4ee0581",
 			"name": "Hiding Table (Break)",
 			"folder": "Assets/ControlRoom",
-			"children": [
-				"05dc1450-0158-4614-98ae-cec6ecb964ae"
-			],
-			"components": [
-				{
+			"children": ["05dc1450-0158-4614-98ae-cec6ecb964ae"],
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							77.87218,
-							0.0,
-							-3000.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [77.87218, 0.0, -3000.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PropAnimationComponent",
 					"fields": {
 						"clip": "",
@@ -3729,62 +1944,29 @@
 						"radiusCm": 250.0,
 						"verticalCm": 300.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "05dc1450-0158-4614-98ae-cec6ecb964ae",
 			"name": "Hiding Table (Break) | Model",
 			"prefab": "Game/Content/BabyDoll/B1F/HidingTable/SM_B1F_HidingTable_Voronoi_Break.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "694e32f1-7b94-4642-8b26-99cdfd64b428",
 			"name": "Hiding Table (Break)",
 			"folder": "Assets/ControlRoom",
-			"children": [
-				"02f56bb6-76ac-4f88-97fa-571d9f69aa08"
-			],
-			"components": [
-				{
+			"children": ["02f56bb6-76ac-4f88-97fa-571d9f69aa08"],
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							437.5348,
-							0.0,
-							-2880.763
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.7104431,
-							0.0,
-							0.7037547
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [437.5348, 0.0, -2880.763],
+						"rotationQuaternion": [0.0, 0.7104431, 0.0, 0.7037547],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PropAnimationComponent",
 					"fields": {
 						"clip": "",
@@ -3794,62 +1976,29 @@
 						"radiusCm": 250.0,
 						"verticalCm": 300.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "02f56bb6-76ac-4f88-97fa-571d9f69aa08",
 			"name": "Hiding Table (Break) | Model",
 			"prefab": "Game/Content/BabyDoll/B1F/HidingTable/SM_B1F_HidingTable_Voronoi_Break.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "f9df9635-8ed8-48c6-8b46-cab10603efdd",
 			"name": "Hiding Table (Break)",
 			"folder": "Assets/ControlRoom",
-			"children": [
-				"274eae1b-8c46-4314-8a77-5f1236ab489b"
-			],
-			"components": [
-				{
+			"children": ["274eae1b-8c46-4314-8a77-5f1236ab489b"],
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							-992.2541,
-							0.0,
-							-2582.241
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [-992.2541, 0.0, -2582.241],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PropAnimationComponent",
 					"fields": {
 						"clip": "",
@@ -3859,62 +2008,29 @@
 						"radiusCm": 250.0,
 						"verticalCm": 300.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "274eae1b-8c46-4314-8a77-5f1236ab489b",
 			"name": "Hiding Table (Break) | Model",
 			"prefab": "Game/Content/BabyDoll/B1F/HidingTable/SM_B1F_HidingTable_Voronoi_Break.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "e4788a5a-5888-4d71-be5b-2dba37e6d587",
 			"name": "Hiding Table (Break)",
 			"folder": "Assets/ControlRoom",
-			"children": [
-				"da5b39d2-d512-4e99-ac4a-fa87eb580ab6"
-			],
-			"components": [
-				{
+			"children": ["da5b39d2-d512-4e99-ac4a-fa87eb580ab6"],
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							-767.7285,
-							0.0,
-							-3014.97
-						],
-						"rotationQuaternion": [
-							0.0,
-							-0.7071068,
-							0.0,
-							0.7071068
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [-767.7285, 0.0, -3014.97],
+						"rotationQuaternion": [0.0, -0.7071068, 0.0, 0.7071068],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PropAnimationComponent",
 					"fields": {
 						"clip": "",
@@ -3924,62 +2040,29 @@
 						"radiusCm": 250.0,
 						"verticalCm": 300.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "da5b39d2-d512-4e99-ac4a-fa87eb580ab6",
 			"name": "Hiding Table (Break) | Model",
 			"prefab": "Game/Content/BabyDoll/B1F/HidingTable/SM_B1F_HidingTable_Voronoi_Break.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "8ed801a5-4755-4d97-b235-49fe5f4a9bea",
 			"name": "Hiding Table (Break)",
 			"folder": "Assets/ControlRoom",
-			"children": [
-				"f627b175-4013-4a1f-a215-28604385f9aa"
-			],
-			"components": [
-				{
+			"children": ["f627b175-4013-4a1f-a215-28604385f9aa"],
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							-1027.414,
-							0.0,
-							-598.9946
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [-1027.414, 0.0, -598.9946],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PropAnimationComponent",
 					"fields": {
 						"clip": "",
@@ -3989,62 +2072,29 @@
 						"radiusCm": 250.0,
 						"verticalCm": 300.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "f627b175-4013-4a1f-a215-28604385f9aa",
 			"name": "Hiding Table (Break) | Model",
 			"prefab": "Game/Content/BabyDoll/B1F/HidingTable/SM_B1F_HidingTable_Voronoi_Break.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "542f9fba-45c9-4873-8f18-e40101e78b26",
 			"name": "Hiding Table (Break)",
 			"folder": "Assets/ControlRoom",
-			"children": [
-				"5a32a5c2-9daf-44be-bd74-07b9a21fead4"
-			],
-			"components": [
-				{
+			"children": ["5a32a5c2-9daf-44be-bd74-07b9a21fead4"],
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							125.28,
-							0.0,
-							-325.8908
-						],
-						"rotationQuaternion": [
-							0.0,
-							1.0,
-							0.0,
-							0.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [125.28, 0.0, -325.8908],
+						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PropAnimationComponent",
 					"fields": {
 						"clip": "",
@@ -4054,62 +2104,29 @@
 						"radiusCm": 250.0,
 						"verticalCm": 300.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "5a32a5c2-9daf-44be-bd74-07b9a21fead4",
 			"name": "Hiding Table (Break) | Model",
 			"prefab": "Game/Content/BabyDoll/B1F/HidingTable/SM_B1F_HidingTable_Voronoi_Break.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "2c479596-c699-46da-9f3f-52871d362663",
 			"name": "Hiding Table (Break)",
 			"folder": "Assets/ControlRoom",
-			"children": [
-				"274cb6b5-e179-4c4c-8d18-bd3be494ab3e"
-			],
-			"components": [
-				{
+			"children": ["274cb6b5-e179-4c4c-8d18-bd3be494ab3e"],
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1273.138,
-							0.0,
-							-156.4046
-						],
-						"rotationQuaternion": [
-							0.0,
-							-0.7071068,
-							0.0,
-							0.7071068
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1273.138, 0.0, -156.4046],
+						"rotationQuaternion": [0.0, -0.7071068, 0.0, 0.7071068],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PropAnimationComponent",
 					"fields": {
 						"clip": "",
@@ -4119,62 +2136,29 @@
 						"radiusCm": 250.0,
 						"verticalCm": 300.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "274cb6b5-e179-4c4c-8d18-bd3be494ab3e",
 			"name": "Hiding Table (Break) | Model",
 			"prefab": "Game/Content/BabyDoll/B1F/HidingTable/SM_B1F_HidingTable_Voronoi_Break.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "8a39aa98-fdaf-405c-a1b5-edab86102e0d",
 			"name": "Hiding Table (Break)",
 			"folder": "Assets/ControlRoom",
-			"children": [
-				"a2d12aa8-407c-4b8d-a93a-9546b55580fd"
-			],
-			"components": [
-				{
+			"children": ["a2d12aa8-407c-4b8d-a93a-9546b55580fd"],
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							686.7461,
-							0.0,
-							-1876.698
-						],
-						"rotationQuaternion": [
-							0.0,
-							-0.7071068,
-							0.0,
-							0.7071068
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [686.7461, 0.0, -1876.698],
+						"rotationQuaternion": [0.0, -0.7071068, 0.0, 0.7071068],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PropAnimationComponent",
 					"fields": {
 						"clip": "",
@@ -4184,62 +2168,29 @@
 						"radiusCm": 250.0,
 						"verticalCm": 300.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "a2d12aa8-407c-4b8d-a93a-9546b55580fd",
 			"name": "Hiding Table (Break) | Model",
 			"prefab": "Game/Content/BabyDoll/B1F/HidingTable/SM_B1F_HidingTable_Voronoi_Break.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "0b9710d6-2df2-434c-9426-93853b6e67ca",
 			"name": "Hiding Table (Break)",
 			"folder": "Assets/ControlRoom",
-			"children": [
-				"2da321b6-0ed7-48f7-b0f2-697a57ca3810"
-			],
-			"components": [
-				{
+			"children": ["2da321b6-0ed7-48f7-b0f2-697a57ca3810"],
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2107.334,
-							0.0,
-							-1504.159
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.7071068,
-							0.0,
-							0.7071068
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2107.334, 0.0, -1504.159],
+						"rotationQuaternion": [0.0, 0.7071068, 0.0, 0.7071068],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PropAnimationComponent",
 					"fields": {
 						"clip": "",
@@ -4249,59 +2200,28 @@
 						"radiusCm": 250.0,
 						"verticalCm": 300.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "2da321b6-0ed7-48f7-b0f2-697a57ca3810",
 			"name": "Hiding Table (Break) | Model",
 			"prefab": "Game/Content/BabyDoll/B1F/HidingTable/SM_B1F_HidingTable_Voronoi_Break.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "d49ececf-9464-428d-9373-407737fc083f",
 			"name": "Wall_omcg1r_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							590.0,
-							320.0,
-							-3717.5
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [590.0, 320.0, -3717.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -4309,53 +2229,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							320.0,
-							182.5001
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 320.0, 182.5001]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "67174e73-282b-4245-84df-890798dd7497",
 			"name": "Wall_omcg1r_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							590.0,
-							320.0,
-							-2921.96
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [590.0, 320.0, -2921.96],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -4363,53 +2257,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							320.0,
-							182.5001
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 320.0, 182.5001]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "af7fb4ae-a8c5-432e-bbe5-1cf807691b03",
 			"name": "Wall_omcg1r_0_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							590.0,
-							320.0,
-							-3212.5
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [590.0, 320.0, -3212.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -4417,53 +2285,27 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							320.0,
-							182.5001
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 320.0, 182.5001]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "3034cc03-9888-404e-b694-13e3e0e49ccd",
 			"name": "Wall_omcg1r_1_0",
 			"folder": "B1F_Wall_Lower",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							590.0,
-							420.0,
-							-3465.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [590.0, 420.0, -3465.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -4471,248 +2313,121 @@
 						},
 						"materials": []
 					}
-				},
-				{
+				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "BlockAll",
 						"customCollision": [],
-						"localCenter": [
-							0.0,
-							0.0,
-							0.0
-						],
-						"localHalfExtents": [
-							10.0,
-							220.0,
-							69.9999
-						]
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.0, 220.0, 69.9999]
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "888cc070-e27f-52fb-b185-7040c0e18a5e",
 			"name": "카드 리더기 (블렌더)",
 			"folder": "B1F_Props",
 			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_CardReaders/B1F_CardReaders.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
-			}
-		},
-		{
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "fb645e83-0003-9ad9-17ab-ecd1795aa05d",
+					"targetName": "CardReader_LED_Green | review",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [-0.03540039, 15.449999, 3.951]
+				}, {
+					"target": "11f4f140-76ff-189b-d58b-3a42518f6de2",
+					"targetName": "CardReader_LED_Red | review",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [-0.03540039, 15.449999, 3.951]
+				}]
+		}, {
 			"id": "9b4bf7cd-3b67-520a-82f3-00dbca161888",
 			"name": "선반 A (블렌더)",
 			"folder": "B1F_Props",
 			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_StorageRackA/B1F_StorageRackA.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "b9da0073-feb2-5635-ab1a-97f7e448ae60",
 			"name": "선반 B (블렌더)",
 			"folder": "B1F_Props",
 			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_StorageRackB/B1F_StorageRackB.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "0adeb846-ace0-55d1-9fa8-dc4340062429",
 			"name": "LV01 상자 · 포스터 · 삼색조명봉",
 			"folder": "B1F_Props",
 			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_LV01Boxes/B1F_LV01Boxes.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "4689c803-a13b-59a9-991e-d201dcb554db",
 			"name": "비상등 (붉은 경광등)",
 			"folder": "B1F_Props",
 			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_EmergencyLights/B1F_EmergencyLights.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "162005dd-1285-59b7-9700-f7115a3b601a",
 			"name": "유리 파편",
 			"folder": "B1F_Props",
 			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_GlassShards/B1F_GlassShards.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "b395e8dd-0b84-5bca-a626-c936816c452d",
 			"name": "흩어진 인형",
 			"folder": "B1F_Props",
 			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_ScatteredDolls/B1F_ScatteredDolls.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "459f0e76-0b48-50ef-902a-54129821c203",
 			"name": "배관 (A 발전기 · B 엘베 · C 하층)",
 			"folder": "B1F_Pipes",
 			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_Pipes/B1F_Pipes.gltf",
 			"transform": {
-				"position": [
-					0.0,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "08e325ec-ea6f-5220-9228-0fbb3fd3a875",
 			"name": "컨베이어 벨트 (Down/Up)",
 			"folder": "B1F_Animated",
-			"children": [
-				"5e749540-7c80-5201-9ddd-b8a54530287b"
-			],
-			"components": [
-				{
+			"children": ["5e749540-7c80-5201-9ddd-b8a54530287b"],
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2830.15723,
-							56.10078,
-							-3293.01025
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2830.1572, 56.10078, -3293.0103],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PropAnimationComponent",
 					"fields": {
 						"clip": "Conveyor_Down",
@@ -4722,62 +2437,29 @@
 						"radiusCm": 400.0,
 						"verticalCm": 300.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "5e749540-7c80-5201-9ddd-b8a54530287b",
 			"name": "컨베이어 벨트 (Down/Up) | Model",
 			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_Conveyor/B1F_Conveyor.gltf",
 			"transform": {
-				"position": [
-					-2830.15723,
-					-56.10078,
-					3293.01025
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [-2830.1572, -56.10078, 3293.0103],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "41d0cbf3-f59c-57c8-a1da-b04595901caf",
 			"name": "파쇄기 (날 회전)",
 			"folder": "B1F_Animated",
-			"children": [
-				"8cb6734e-d3a5-544f-b6db-73d4e9e1d723"
-			],
-			"components": [
-				{
+			"children": ["8cb6734e-d3a5-544f-b6db-73d4e9e1d723"],
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2830.0,
-							-1.25,
-							-3789.15723
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2830.0, -1.25, -3789.1572],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PropAnimationComponent",
 					"fields": {
 						"clip": "Animation",
@@ -4787,62 +2469,29 @@
 						"radiusCm": 400.0,
 						"verticalCm": 300.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "8cb6734e-d3a5-544f-b6db-73d4e9e1d723",
 			"name": "파쇄기 (날 회전) | Model",
 			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_ShredderLoop/B1F_ShredderLoop.gltf",
 			"transform": {
-				"position": [
-					-2830.0,
-					1.25,
-					3789.15723
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [-2830.0, 1.25, 3789.1572],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "d7b7aea7-fd67-5230-a2e7-fff3163c2bd2",
 			"name": "화물 엘리베이터 (문 열림)",
 			"folder": "B1F_Animated",
-			"children": [
-				"857fdae1-b43f-5f94-89e1-fce0b3c48e8f"
-			],
-			"components": [
-				{
+			"children": ["857fdae1-b43f-5f94-89e1-fce0b3c48e8f"],
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1950.0,
-							700.0,
-							875.46594
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1950.0, 700.0, 875.46594],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PropAnimationComponent",
 					"fields": {
 						"clip": "B1F_Cargo_Doors_Open",
@@ -4852,62 +2501,29 @@
 						"radiusCm": 400.0,
 						"verticalCm": 300.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "857fdae1-b43f-5f94-89e1-fce0b3c48e8f",
 			"name": "화물 엘리베이터 (문 열림) | Model",
 			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_CargoElevatorSideDoors/B1F_CargoElevatorSideDoors.gltf",
 			"transform": {
-				"position": [
-					-1950.0,
-					-700.0,
-					-875.46594
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [-1950.0, -700.0, -875.46594],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "9cca9ab6-9d01-55e7-8e83-310a55440bde",
 			"name": "부서지는 문",
 			"folder": "B1F_Animated",
-			"children": [
-				"3dbe22e0-9452-5850-ab70-da7196d271fd"
-			],
-			"components": [
-				{
+			"children": ["3dbe22e0-9452-5850-ab70-da7196d271fd"],
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							-3355.95972,
-							0.0,
-							0.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [-3355.9597, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PropAnimationComponent",
 					"fields": {
 						"clip": "Door_Break",
@@ -4917,1243 +2533,618 @@
 						"radiusCm": 300.0,
 						"verticalCm": 300.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "3dbe22e0-9452-5850-ab70-da7196d271fd",
 			"name": "부서지는 문 | Model",
 			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_DoorBreak/B1F_DoorBreak.gltf",
 			"transform": {
-				"position": [
-					3355.95972,
-					0.0,
-					0.0
-				],
-				"rotation": [
-					0.0,
-					0.0,
-					0.0,
-					1.0
-				],
-				"scale": [
-					1.0,
-					1.0,
-					1.0
-				]
+				"position": [3355.9597, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
 			}
-		},
-		{
+		}, {
 			"id": "fdb2d725-4a85-5b8d-8f81-be68c9abe6ce",
 			"name": "Lighting | RM_웜풀_제어실_숨는테이블",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1400.0,
-							350.0,
-							-3000.0
-						],
-						"rotationQuaternion": [
-							0.70711,
-							0.0,
-							0.0,
-							0.70711
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1400.0, 350.0, -3000.0],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [
-							1.0,
-							0.71,
-							0.45
-						],
+						"color": [1.0, 0.71, 0.45],
 						"intensity": 0.6,
 						"enabled": true,
 						"rangeCm": 470.0,
 						"outerConeAngleDegrees": 41.5
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "54d98b54-d299-5ddb-b0a4-45e9c8631a46",
 			"name": "Lighting | RM_웜풀_제어판",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1400.0,
-							360.0,
-							-3620.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.88167,
-							-0.47186,
-							0.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1400.0, 360.0, -3620.0],
+						"rotationQuaternion": [0.0, 0.88167, -0.47186, 0.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [
-							1.0,
-							0.71,
-							0.45
-						],
+						"color": [1.0, 0.71, 0.45],
 						"intensity": 0.52,
 						"enabled": true,
 						"rangeCm": 552.7,
 						"outerConeAngleDegrees": 41.5
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "d42f1a26-a402-5f59-97a3-93c97915554e",
 			"name": "Lighting | RM_웜풀_경비실_숨는테이블",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2182.0,
-							350.0,
-							74.0
-						],
-						"rotationQuaternion": [
-							0.70711,
-							0.0,
-							0.0,
-							0.70711
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2182.0, 350.0, 74.0],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [
-							1.0,
-							0.71,
-							0.45
-						],
+						"color": [1.0, 0.71, 0.45],
 						"intensity": 0.56,
 						"enabled": true,
 						"rangeCm": 470.0,
 						"outerConeAngleDegrees": 41.5
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "74d28843-1e08-5004-b72e-ccfa2aad996d",
 			"name": "Lighting | RM_웜풀_상층_발전기",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							-1260.0,
-							1070.0,
-							550.0
-						],
-						"rotationQuaternion": [
-							0.70711,
-							0.0,
-							0.0,
-							0.70711
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [-1260.0, 1070.0, 550.0],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [
-							1.0,
-							0.71,
-							0.45
-						],
+						"color": [1.0, 0.71, 0.45],
 						"intensity": 0.6,
 						"enabled": true,
 						"rangeCm": 490.0,
 						"outerConeAngleDegrees": 41.5
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "23041e85-7b2e-5f04-8aa1-edd971f8ab6c",
 			"name": "Lighting | RM_웜풀_상층_커넥터",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							-469.99997,
-							1010.00006,
-							700.00006
-						],
-						"rotationQuaternion": [
-							0.45378,
-							0.0,
-							-0.0,
-							0.89111
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [-469.99997, 1010.00006, 700.00006],
+						"rotationQuaternion": [0.45378, 0.0, -0.0, 0.89111],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [
-							1.0,
-							0.75,
-							0.56
-						],
+						"color": [1.0, 0.75, 0.56],
 						"intensity": 0.44,
 						"enabled": true,
 						"rangeCm": 503.3,
 						"outerConeAngleDegrees": 41.5
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "7344deae-1b53-5bc1-8b95-50d3fc232520",
 			"name": "Lighting | RM_웜풀_하층_커넥터",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							-760.0,
-							320.0,
-							-3700.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.88167,
-							-0.47186,
-							0.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [-760.0, 320.0, -3700.0],
+						"rotationQuaternion": [0.0, 0.88167, -0.47186, 0.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [
-							1.0,
-							0.75,
-							0.56
-						],
+						"color": [1.0, 0.75, 0.56],
 						"intensity": 0.44,
 						"enabled": true,
 						"rangeCm": 504.6,
 						"outerConeAngleDegrees": 41.5
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "32a9f652-14cc-58cf-bd84-63094a5357bc",
 			"name": "Lighting | RM_웜풀_하층_발전기",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							680.0,
-							340.0,
-							-90.0
-						],
-						"rotationQuaternion": [
-							0.44721,
-							0.0,
-							-0.0,
-							0.89443
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [680.0, 340.0, -90.0],
+						"rotationQuaternion": [0.44721, 0.0, -0.0, 0.89443],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [
-							1.0,
-							0.71,
-							0.45
-						],
+						"color": [1.0, 0.71, 0.45],
 						"intensity": 0.6,
 						"enabled": true,
 						"rangeCm": 545.0,
 						"outerConeAngleDegrees": 41.5
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "5d3b02b5-4b6b-59a4-9180-1b0a5d5b3704",
 			"name": "Lighting | RM_웜풀_파쇄기",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2830.0,
-							330.00003,
-							-3790.00024
-						],
-						"rotationQuaternion": [
-							0.70711,
-							0.0,
-							0.0,
-							0.70711
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2830.0, 330.00003, -3790.0002],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [
-							1.0,
-							0.71,
-							0.45
-						],
+						"color": [1.0, 0.71, 0.45],
 						"intensity": 0.4,
 						"enabled": true,
 						"rangeCm": 450.0,
 						"outerConeAngleDegrees": 41.5
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "29f34249-2bda-5295-a885-8d860e902eba",
 			"name": "Lighting | RM_쿨필_01",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1400.0,
-							400.0,
-							-600.0
-						],
-						"rotationQuaternion": [
-							0.70711,
-							0.0,
-							0.0,
-							0.70711
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1400.0, 400.0, -600.0],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [
-							0.46,
-							0.63,
-							0.7
-						],
+						"color": [0.46, 0.63, 0.7],
 						"intensity": 0.2,
 						"enabled": true,
 						"rangeCm": 520.0,
 						"outerConeAngleDegrees": 41.5
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "1c12d28b-c49f-52f8-bde7-decf546ccb90",
 			"name": "Lighting | RM_쿨필_02",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							-200.0,
-							400.0,
-							-800.0
-						],
-						"rotationQuaternion": [
-							0.70711,
-							0.0,
-							0.0,
-							0.70711
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [-200.0, 400.0, -800.0],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [
-							0.47,
-							0.7,
-							0.6
-						],
+						"color": [0.47, 0.7, 0.6],
 						"intensity": 0.2,
 						"enabled": true,
 						"rangeCm": 520.0,
 						"outerConeAngleDegrees": 41.5
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "a4c941bf-786e-51c1-b735-58eeb762a524",
 			"name": "Lighting | RM_쿨필_03",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							800.0,
-							400.0,
-							-1700.0
-						],
-						"rotationQuaternion": [
-							0.70711,
-							0.0,
-							0.0,
-							0.70711
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [800.0, 400.0, -1700.0],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [
-							0.46,
-							0.63,
-							0.7
-						],
+						"color": [0.46, 0.63, 0.7],
 						"intensity": 0.2,
 						"enabled": true,
 						"rangeCm": 520.0,
 						"outerConeAngleDegrees": 41.5
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "7c5b013c-f01e-5ffc-bc8c-57dfd0c1dda3",
 			"name": "Lighting | RM_쿨필_04",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							-800.0,
-							400.0,
-							-2000.0
-						],
-						"rotationQuaternion": [
-							0.70711,
-							0.0,
-							0.0,
-							0.70711
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [-800.0, 400.0, -2000.0],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [
-							0.47,
-							0.7,
-							0.6
-						],
+						"color": [0.47, 0.7, 0.6],
 						"intensity": 0.2,
 						"enabled": true,
 						"rangeCm": 520.0,
 						"outerConeAngleDegrees": 41.5
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "76f7d049-eae1-55f7-9993-e2d205532bc6",
 			"name": "Lighting | RM_쿨필_05",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2400.0,
-							419.99997,
-							-3000.0
-						],
-						"rotationQuaternion": [
-							0.70711,
-							0.0,
-							0.0,
-							0.70711
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2400.0, 419.99997, -3000.0],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [
-							0.47,
-							0.7,
-							0.6
-						],
+						"color": [0.47, 0.7, 0.6],
 						"intensity": 0.2,
 						"enabled": true,
 						"rangeCm": 540.0,
 						"outerConeAngleDegrees": 41.5
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "20e6a190-e1d3-567c-afec-6d1b605ae228",
 			"name": "Lighting | RM_쿨필_06",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							100.0,
-							419.99997,
-							-3000.0
-						],
-						"rotationQuaternion": [
-							0.70711,
-							0.0,
-							0.0,
-							0.70711
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [100.0, 419.99997, -3000.0],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [
-							0.46,
-							0.63,
-							0.7
-						],
+						"color": [0.46, 0.63, 0.7],
 						"intensity": 0.2,
 						"enabled": true,
 						"rangeCm": 540.0,
 						"outerConeAngleDegrees": 41.5
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "501cb804-8a68-57e0-85c6-ec92b998a4bb",
 			"name": "Lighting | RM_쿨필_07",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							-1000.0,
-							419.99997,
-							-3100.0
-						],
-						"rotationQuaternion": [
-							0.70711,
-							0.0,
-							0.0,
-							0.70711
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [-1000.0, 419.99997, -3100.0],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [
-							0.47,
-							0.7,
-							0.6
-						],
+						"color": [0.47, 0.7, 0.6],
 						"intensity": 0.2,
 						"enabled": true,
 						"rangeCm": 540.0,
 						"outerConeAngleDegrees": 41.5
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "9c2b067f-00a6-59eb-8791-1c4932e46602",
 			"name": "Lighting | RM_쿨필_08",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2250.0,
-							419.99997,
-							-120.00001
-						],
-						"rotationQuaternion": [
-							0.70711,
-							0.0,
-							0.0,
-							0.70711
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2250.0, 419.99997, -120.00001],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [
-							0.46,
-							0.63,
-							0.7
-						],
+						"color": [0.46, 0.63, 0.7],
 						"intensity": 0.2,
 						"enabled": true,
 						"rangeCm": 540.0,
 						"outerConeAngleDegrees": 41.5
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "5a9df721-e1f4-58e8-a486-fdbce4d07f23",
 			"name": "Lighting | RM_쿨필_09",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1800.0,
-							1000.0,
-							560.0
-						],
-						"rotationQuaternion": [
-							0.70711,
-							0.0,
-							0.0,
-							0.70711
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1800.0, 1000.0, 560.0],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [
-							0.46,
-							0.63,
-							0.7
-						],
+						"color": [0.46, 0.63, 0.7],
 						"intensity": 0.2,
 						"enabled": true,
 						"rangeCm": 420.0,
 						"outerConeAngleDegrees": 41.5
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "736bcaf9-8804-5173-8ffa-bb6c1d4292a4",
 			"name": "Lighting | RM_쿨필_10",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							400.0,
-							1000.0,
-							560.0
-						],
-						"rotationQuaternion": [
-							0.70711,
-							0.0,
-							0.0,
-							0.70711
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [400.0, 1000.0, 560.0],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [
-							0.47,
-							0.7,
-							0.6
-						],
+						"color": [0.47, 0.7, 0.6],
 						"intensity": 0.2,
 						"enabled": true,
 						"rangeCm": 420.0,
 						"outerConeAngleDegrees": 41.5
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "db9641cc-af99-5c42-8fc7-d3f4cfdf84f6",
 			"name": "Lighting | RM_쿨필_11",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2830.0,
-							920.0,
-							-400.0
-						],
-						"rotationQuaternion": [
-							0.70711,
-							0.0,
-							0.0,
-							0.70711
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2830.0, 920.0, -400.0],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [
-							0.46,
-							0.63,
-							0.7
-						],
+						"color": [0.46, 0.63, 0.7],
 						"intensity": 0.2,
 						"enabled": true,
 						"rangeCm": 340.0,
 						"outerConeAngleDegrees": 41.5
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "9c40199e-ed18-5743-aac6-dc29e35377e2",
 			"name": "Lighting | RM_쿨필_12",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2830.0,
-							650.0,
-							-2400.0
-						],
-						"rotationQuaternion": [
-							0.70711,
-							0.0,
-							0.0,
-							0.70711
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2830.0, 650.0, -2400.0],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [
-							0.47,
-							0.7,
-							0.6
-						],
+						"color": [0.47, 0.7, 0.6],
 						"intensity": 0.2,
 						"enabled": true,
 						"rangeCm": 150.0,
 						"outerConeAngleDegrees": 41.5
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "4eac98e5-fa50-52be-9986-bcaca298e316",
 			"name": "Lighting | RM_붉은점_01",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							-1295.8905,
-							918.81085,
-							533.27112
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [-1295.8905, 918.81085, 533.2711],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [
-							0.97,
-							0.2,
-							0.2
-						],
+						"color": [0.97, 0.2, 0.2],
 						"intensity": 0.4,
 						"enabled": true,
 						"rangeCm": 200.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "9cc404fa-82d6-57e0-bb04-12ac80418409",
 			"name": "Lighting | RM_붉은점_02",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							673.16107,
-							218.80888,
-							118.76694
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [673.1611, 218.80888, 118.76694],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [
-							0.97,
-							0.2,
-							0.2
-						],
+						"color": [0.97, 0.2, 0.2],
 						"intensity": 0.4,
 						"enabled": true,
 						"rangeCm": 200.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "ceac0343-fcd2-5b03-a818-ab8f785c4e06",
 			"name": "Lighting | RM_붉은점_03",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1441.89478,
-							225.74425,
-							-3842.51562
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1441.8948, 225.74425, -3842.5156],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [
-							0.97,
-							0.2,
-							0.2
-						],
+						"color": [0.97, 0.2, 0.2],
 						"intensity": 0.4,
 						"enabled": true,
 						"rangeCm": 200.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "2a568b1e-cd7d-5289-9669-1cf87137fcb3",
 			"name": "Lighting | RM_붉은점_04",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1403.90381,
-							225.74425,
-							-3842.51562
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1403.9038, 225.74425, -3842.5156],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [
-							0.97,
-							0.2,
-							0.2
-						],
+						"color": [0.97, 0.2, 0.2],
 						"intensity": 0.4,
 						"enabled": true,
 						"rangeCm": 200.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "89358cd7-b4f2-5a7b-bcab-e8b658817dd3",
 			"name": "Lighting | RM_붉은점_05",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1480.05383,
-							225.74425,
-							-3842.51562
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [1480.0538, 225.74425, -3842.5156],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [
-							0.97,
-							0.2,
-							0.2
-						],
+						"color": [0.97, 0.2, 0.2],
 						"intensity": 0.4,
 						"enabled": true,
 						"rangeCm": 200.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "5f8c8a88-3fa2-52f6-8b8b-fade4ba505ae",
 			"name": "Lighting | RM_파쇄기_붉은반사",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							2830.0,
-							35.0,
-							-3790.00024
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [2830.0, 35.0, -3790.0002],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [
-							0.97,
-							0.2,
-							0.2
-						],
+						"color": [0.97, 0.2, 0.2],
 						"intensity": 0.63,
 						"enabled": true,
 						"rangeCm": 245.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "b1a5e618-c21e-5716-89c9-5a8b3a4d49f7",
 			"name": "Lighting | RM_랜턴_상층발전기",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							-1260.0,
-							830.0,
-							320.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [-1260.0, 830.0, 320.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [
-							1.0,
-							0.62,
-							0.33
-						],
+						"color": [1.0, 0.62, 0.33],
 						"intensity": 0.45,
 						"enabled": true,
 						"rangeCm": 300.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "b0db7c87-9b6d-5153-9f87-84351a77ce9c",
 			"name": "Lighting | RM_랜턴_하층발전기",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							680.0,
-							170.0,
-							-90.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [680.0, 170.0, -90.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [
-							1.0,
-							0.62,
-							0.33
-						],
+						"color": [1.0, 0.62, 0.33],
 						"intensity": 0.45,
 						"enabled": true,
 						"rangeCm": 300.0
 					}
-				}
-			]
-		},
-		{
+				}]
+		}, {
 			"id": "3d20d08f-6f64-5709-83d1-996b49b0b6d1",
 			"name": "Atmosphere | B1F low haze (RenderMap)",
 			"folder": "B1F_Lighting_RenderMap",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							200.0,
-							0.0,
-							-1500.0
-						],
-						"rotationQuaternion": [
-							0.0,
-							0.0,
-							0.0,
-							1.0
-						],
-						"scale": [
-							1.0,
-							1.0,
-							1.0
-						]
+						"position": [200.0, 0.0, -1500.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "ExponentialHeightFogComponent",
 					"fields": {
 						"enabled": true,
-						"color": [
-							0.105,
-							0.164,
-							0.16337
-						],
+						"color": [0.105, 0.164, 0.16337],
 						"density": 0.112,
 						"heightFalloff": 0.75,
 						"startDistance": 135.0,
 						"cutoffDistance": 0.0,
 						"maxOpacity": 0.17
 					}
-				}
-			]
-		}
-	]
+				}]
+		}]
 }
