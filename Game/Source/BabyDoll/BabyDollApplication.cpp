@@ -328,9 +328,11 @@ bool BabyDollApplication::BuildPlayerCharacter()
 		-0.5f * (minimum.z + maximum.z) * scale};
 	transform.scale = {scale, scale, scale};
 	transform.rotation = Quaternion::CreateFromEulerAngles({0, playerCharacter.yaw, 0});
-	// A model already placed under the player visual (saved in the prefab) wins over building one.
+	// A model already placed under the player visual (saved in the Player prefab, so the editor shows it)
+	// is used as is; Characters.json still decides its size and offset.
 	GameObject* visual = GameRig::FindPart(playerVisual, "Authored Player model");
-	if (!visual)
+	if (visual) { visual->GetComponent<TransformComponent>()->SetTransform(transform); }
+	else
 	{
 		std::vector<std::shared_ptr<const Material>> materialOverrides;
 		if (!CharacterMaterialOverrides(*model, playerCharacter, "Player", materialOverrides)) { return false; }
@@ -352,6 +354,8 @@ bool BabyDollApplication::BuildPlayerCharacter()
 	if (!playerHandAnchor || !playerHandAnchor->SetParent(playerObject)) { return false; }
 	playerHandAnchor->GetComponent<TransformComponent>()->SetPosition({31, 76, 0});
 	LogCharacter(playerCharacter, "Player");
+	Log::Write(LogLevel::Info, "BabyDoll Character", std::format("Player model transform: position ({:.4f}, {:.4f}, {:.4f}) scale {:.6f}",
+		transform.position.x, transform.position.y, transform.position.z, scale));
 	return true;
 }
 
@@ -685,12 +689,20 @@ bool BabyDollApplication::Initialize()
 	if (!listenerTransform) { return false; }
 	GameObject* playerFillObject = GameRig::FindOrCreatePart(playerObject, "Player local fill", created);
 	if (!playerFillObject) { return false; }
+	// A map without a placed Player prefab gets this light from code: chest height above the feet.
+	if (created) { playerFillObject->GetComponent<TransformComponent>()->SetPosition({ 0.0f, 138.0f, 0.0f }); }
 	playerFillLight = GameRig::Ensure<PointLightComponent>(*playerFillObject, attached);
 	if (created || attached)
 	{
 		playerFillLight->SetColor({0.82f, 0.89f, 1.0f});
 		playerFillLight->SetIntensity(0.16f);
 		playerFillLight->SetRange(180.0f);
+	}
+	if (auto* fillTransform = playerFillObject->GetComponent<TransformComponent>())
+	{
+		playerFill.position = playerFill.appliedPosition = fillTransform->GetPosition();
+		playerFill.range = playerFill.appliedRange = playerFillLight->GetRange();
+		playerFill.enabled = playerFill.appliedEnabled = playerFillLight->IsEnabled();
 	}
 	player = Attach<PlayerMoveComponent>(*playerObject);
 	traversal = Attach<TraversalComponent>(*playerObject);
@@ -713,7 +725,9 @@ bool BabyDollApplication::Initialize()
 		caughtLight->SetIntensity(0.0f);
 	}
 	if (!world->SetActiveCamera(camera)) { Log::Write(LogLevel::Error, "BabyDoll", "Active camera registration failed"); return false; }
-	playerVisual = GameRig::FindOrCreatePart(playerObject, "Voxel teddy visual", created);
+	// "Player visual" in the Player prefab; older placed players named it "Voxel teddy visual".
+	playerVisual = GameRig::FindPart(playerObject, "Player visual");
+	if (!playerVisual) { playerVisual = GameRig::FindOrCreatePart(playerObject, "Voxel teddy visual", created); }
 	if (!playerVisual) { return false; }
 	if (playerCharacter.IsCustom())
 	{
@@ -1640,9 +1654,27 @@ void BabyDollApplication::Present(float deltaTime)
 	const bool lowPose = mode == PlayerMode::Hidden || mode == PlayerMode::Exiting
 		|| (traversal->GetLink() && traversal->GetLink()->kind == TraversalKind::Crawl);
 	auto* playerFillTransform = playerFillLight->GetGameObject()->GetComponent<TransformComponent>();
-	playerFillTransform->SetPosition({0.0f, lowPose ? 86.0f : 138.0f, 0.0f});
-	playerFillLight->SetRange(lowPose ? 125.0f : 180.0f);
-	playerFillLight->SetEnabled(!inspect && !grayboxReview && mode != PlayerMode::Caught);
+	// Height, range and on/off come from the prefab's Player local fill. Low poses keep the old
+	// proportions (138 -> 86 cm high, 180 -> 125 cm range). A value changed in the inspector since
+	// the last frame is taken as the new standing value, so the light can be tuned during Play.
+	constexpr float LowHeight = 86.0f / 138.0f, LowRange = 125.0f / 180.0f;
+	const Vector3 shownPosition = playerFillTransform->GetPosition();
+	if (PrototypeMath::Distance(shownPosition, playerFill.appliedPosition) > 0.01f)
+	{
+		playerFill.position = shownPosition;
+		if (lowPose) { playerFill.position.y /= LowHeight; }
+	}
+	if (std::abs(playerFillLight->GetRange() - playerFill.appliedRange) > 0.01f)
+	{
+		playerFill.range = playerFillLight->GetRange() / (lowPose ? LowRange : 1.0f);
+	}
+	if (playerFillLight->IsEnabled() != playerFill.appliedEnabled) { playerFill.enabled = playerFillLight->IsEnabled(); }
+	playerFill.appliedPosition = { playerFill.position.x, playerFill.position.y * (lowPose ? LowHeight : 1.0f), playerFill.position.z };
+	playerFill.appliedRange = playerFill.range * (lowPose ? LowRange : 1.0f);
+	playerFill.appliedEnabled = playerFill.enabled && !inspect && !grayboxReview && mode != PlayerMode::Caught;
+	playerFillTransform->SetPosition(playerFill.appliedPosition);
+	playerFillLight->SetRange(playerFill.appliedRange);
+	playerFillLight->SetEnabled(playerFill.appliedEnabled);
 	const float playerSpeed = traversal->IsActive() ? traversal->GetSpeed() : player->GetSpeed();
 	const float characterElapsed = !paused || (playerUi && (StartScreenOpen() || respawnWaiting)) ? deltaTime : 0.0f;
 	if (playerAnimator) { PresentPlayerCharacter(characterElapsed, playerSpeed); }

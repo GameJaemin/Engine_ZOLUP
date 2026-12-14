@@ -835,7 +835,13 @@ bool BabyDollApplication::ApplyContentScene()
 				}
 			}
 			} // generated fallback for placements without a map object
-			if (added)
+			// The Player prefab is its own Player Start. The player shows and lights itself: the
+			// scenario's marker hiding (it blanks a marker's meshes) must not reach the character.
+			if (added && added == playerObject)
+			{
+				added->GetComponent<TransformComponent>()->SetTransform(i.transform);
+			}
+			else if (added)
 			{
 				e.runtimeRoots[i.id] = added->GetObjectID();
 				added->GetComponent<TransformComponent>()->SetTransform(i.transform);

@@ -510,6 +510,17 @@ private:
 	// 맵(에디터)에서 빨간 불 조명의 Enabled를 켜 두었는지. 게임은 매 프레임 조명을 켜고 끄므로 시작할 때 읽어 둔다.
 	bool monsterFrontLightPlaced = true, monsterFrontFillPlaced = true;
 	PointLightComponent* playerFillLight = nullptr;
+	/** Player local fill as authored on Player.prefab.json (standing pose). Low poses (hidden, crawling)
+	    scale its height and range down. Edits made in the inspector during Play become the new standing values. */
+	struct PlayerFillAuthored
+	{
+		Vector3 position;
+		float range = 180.0f;
+		bool enabled = true;
+		Vector3 appliedPosition;
+		float appliedRange = 180.0f;
+		bool appliedEnabled = true;
+	} playerFill;
 	float chaseViewWeight = 0.0f;
 	std::vector<ProximityLightComponent*> lamps;
 	std::vector<ProximityLightRoom> lampRooms;

@@ -17962,39 +17962,39 @@
 			"id": "59fb003d-6624-4e91-9b85-b072aa4d83bd",
 			"name": "Wendy + Teddy",
 			"folder": "Gameplay",
-			"prefab": "Game/Content/Prefabs/Kit/Player Start.prefab.json",
+			"prefab": "Game/Content/Prefabs/Characters/Player.prefab.json",
 			"transform": {
 				"position": [90.0, 0.0, 480.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
-					"target": "2200e63a-dd67-4dfe-90bb-a12b75d74930",
-					"targetName": "Player Start",
+					"target": "cd448e76-a252-4f63-a769-d47189fe7feb",
+					"targetName": "Player",
 					"component": "PlayerStartContentComponent",
 					"field": "color",
 					"value": [0.35, 0.4, 0.45]
 				}, {
-					"target": "2200e63a-dd67-4dfe-90bb-a12b75d74930",
-					"targetName": "Player Start",
+					"target": "cd448e76-a252-4f63-a769-d47189fe7feb",
+					"targetName": "Player",
 					"component": "PlayerStartContentComponent",
 					"field": "halfExtents",
 					"value": [15.0, 60.0, 15.0]
 				}, {
-					"target": "2200e63a-dd67-4dfe-90bb-a12b75d74930",
-					"targetName": "Player Start",
+					"target": "cd448e76-a252-4f63-a769-d47189fe7feb",
+					"targetName": "Player",
 					"component": "PlayerStartContentComponent",
 					"field": "designID",
 					"value": "player.start"
 				}, {
-					"target": "2200e63a-dd67-4dfe-90bb-a12b75d74930",
-					"targetName": "Player Start",
+					"target": "cd448e76-a252-4f63-a769-d47189fe7feb",
+					"targetName": "Player",
 					"component": "PlayerStartContentComponent",
 					"field": "identityOwner",
 					"value": "59fb003d-6624-4e91-9b85-b072aa4d83bd"
 				}, {
-					"target": "2200e63a-dd67-4dfe-90bb-a12b75d74930",
-					"targetName": "Player Start",
+					"target": "cd448e76-a252-4f63-a769-d47189fe7feb",
+					"targetName": "Player",
 					"component": "PlayerStartContentComponent",
 					"field": "role",
 					"value": "marker"
