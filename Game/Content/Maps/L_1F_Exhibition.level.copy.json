@@ -1765,18 +1765,6 @@
 					"field": "rotationQuaternion",
 					"value": [0.0, -0.99247056, 0.0, 0.12248316]
 				}, {
-					"target": "e414864f-fbba-5826-2064-9910189ca356",
-					"targetName": "Gallery bear | Entry_Teddy_East.001",
-					"component": "TransformComponent",
-					"field": "position",
-					"value": [236.60892, 77.77465, -3394.108]
-				}, {
-					"target": "e414864f-fbba-5826-2064-9910189ca356",
-					"targetName": "Gallery bear | Entry_Teddy_East.001",
-					"component": "TransformComponent",
-					"field": "rotationQuaternion",
-					"value": [0.0, -0.6825016, 0.0, 0.7308841]
-				}, {
 					"target": "e0551609-2cef-0189-7f62-9125abc430f0",
 					"targetName": "Gallery bear | Entry_Teddy_West.001",
 					"component": "TransformComponent",
@@ -2683,6 +2671,9 @@
 				}, {
 					"target": "97781eeb-03f9-21a1-a6c6-5452b40c88ed",
 					"targetName": "West restroom return | outer facing 04.001_Part2"
+				}, {
+					"target": "e414864f-fbba-5826-2064-9910189ca356",
+					"targetName": "Gallery bear | Entry_Teddy_East.001"
 				}],
 			"addedComponents": [{
 					"target": "877136c0-f7bf-c259-9f65-d9261c40cc4c",
@@ -3244,6 +3235,10 @@
 					"target": "a93f3226-2a55-772c-d6ba-0ca69ba55520",
 					"targetName": "Hall | west staff corridor wall.002",
 					"children": ["b6cb8785-2619-5e51-a7c7-2cc448d04f48", "9091de4f-10c3-5fce-9374-14db50c356e6", "3d461d10-fc9a-551c-8927-2fb84208fae4", "6ff1ca20-b974-5f97-89b2-4a5c10425c00", "9abaadb5-f84c-5e74-87ad-c37896f114a1", "a85d794c-6904-4616-87f8-ac91497cd1f2"]
+				}, {
+					"target": "49072b12-bd5f-3aed-ff93-322681fd8410",
+					"targetName": "Entry_Vitrine_East_Trim.001",
+					"children": ["e7706fcc-cdc3-0e33-d250-152fa3f1b6f4"]
 				}]
 		}, {
 			"id": "bf70c7a9-d06a-5e59-a6ab-72b02ddb240c",
@@ -14956,7 +14951,7 @@
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_009"
+							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_B1_StairDoorLeaf"
 						},
 						"materials": []
 					}
@@ -16553,7 +16548,7 @@
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "collisionOffset",
-					"value": [-100.5001, 105.75, -3.0]
+					"value": [-101.2, 107.5, -3.23207]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
@@ -16589,7 +16584,7 @@
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "halfExtents",
-					"value": [100.5001, 105.75, 6.75]
+					"value": [100.5, 104.0, 10.33197]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
@@ -22437,6 +22432,37 @@
 					"component": "TransformComponent",
 					"field": "rotationQuaternion",
 					"value": [0.0, -0.7547096, 0.0, 0.65605897]
+				}],
+			"addedComponents": [{
+					"target": "1bb28a03-da6d-c11c-c0ff-5a45db282955",
+					"targetName": "PZ | AntiqueChair",
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.01462, 55.5, -1.94567],
+						"localHalfExtents": [41.19074, 55.5, 34.90069]
+					}
+				}, {
+					"target": "721748cc-574e-ebd9-3469-2f229636d38f",
+					"targetName": "PZ | Bear",
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 49.90234, 0.0],
+						"localHalfExtents": [39.55078, 49.90234, 32.12891]
+					}
+				}, {
+					"target": "97303981-c848-daac-938f-386d04814c01",
+					"targetName": "PZ | Stacked vintage gifts.001",
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [-0.8173, -6.25508, -3.23332],
+						"localHalfExtents": [30.36076, 30.51385, 22.16605]
+					}
 				}]
 		}, {
 			"id": "9f63efbd-4627-596c-d5a1-b56bcc465623",
@@ -22485,7 +22511,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [45.6692, 0.9565, 1912.9902],
+						"position": [287.22113, 0.95653, 1916.6503],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -22495,7 +22521,7 @@
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
 						"localCenter": [0.0, 77.547, 0.0],
-						"localHalfExtents": [57.8343, 77.547, 57.2476]
+						"localHalfExtents": [57.83431, 77.547, 57.24757]
 					}
 				}]
 		}, {
@@ -22525,17 +22551,17 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-241.3227, 0.0, 1640.0001],
+						"position": [-241.3227, 0.8, 1640.00005],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
-						"collisionPreset": "SceneryProp",
+						"collisionPreset": "SceneryFloor",
 						"customCollision": [],
-						"localCenter": [0.0, 75.0, 0.0],
-						"localHalfExtents": [65.0001, 75.0, 209.0]
+						"localCenter": [0.0, 10.5, 0.0],
+						"localHalfExtents": [65.00007, 10.5, 209.0]
 					}
 				}]
 		}, {
@@ -22782,5 +22808,33 @@
 						"localHalfExtents": [100.0, 35.2895, 33.3659]
 					}
 				}]
+		}, {
+			"id": "e7706fcc-cdc3-0e33-d250-152fa3f1b6f4",
+			"name": "East vitrine | Music box teddy",
+			"children": ["0e59cdd1-7a90-e5d9-cacd-86a9c284e72b"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0001913838358205274, 130.1449801238053, -0.00010736384812079985],
+						"rotationQuaternion": [-0.0, -0.12248316386126347, -0.0, 0.9924705912874874],
+						"scale": [1.5852885004613029, 1.6733601540943683, 1.5852885004613029]
+					}
+				}, {
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "MusicBox_Teddy_SlowLoop",
+						"trigger": 0,
+						"loop": true
+					}
+				}]
+		}, {
+			"id": "0e59cdd1-7a90-e5d9-cacd-86a9c284e72b",
+			"name": "Music Box Teddy | Animated model",
+			"prefab": "Game/Content/BabyDoll/LV01_PlayCopy_1214_MusicBox/PlayCopy1214_MusicBoxTeddy.gltf",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
 		}]
 }
