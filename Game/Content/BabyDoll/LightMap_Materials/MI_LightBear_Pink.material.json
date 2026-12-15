@@ -1,0 +1,10 @@
+{
+  "baseColor": [
+    0.768,
+    0.127,
+    0.31
+  ],
+  "roughness": 0.97,
+  "metallic": 0.0,
+  "alphaMode": "Opaque"
+}

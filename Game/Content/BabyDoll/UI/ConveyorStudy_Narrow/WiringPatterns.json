@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Wiring01",
+    "outputRows": [
+      1,
+      5,
+      2,
+      4,
+      3
+    ]
+  },
+  {
+    "name": "Wiring02",
+    "outputRows": [
+      3,
+      1,
+      2,
+      5,
+      4
+    ]
+  },
+  {
+    "name": "Wiring03",
+    "outputRows": [
+      3,
+      5,
+      2,
+      1,
+      4
+    ]
+  },
+  {
+    "name": "Wiring04",
+    "outputRows": [
+      3,
+      4,
+      2,
+      1,
+      5
+    ]
+  }
+]

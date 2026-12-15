@@ -1,0 +1,2111 @@
+{
+  "root": {
+    "type": "CanvasPanel",
+    "name": "WBP_ControlGuide_C_Type",
+    "fields": {},
+    "children": [
+      {
+        "type": "CanvasPanel",
+        "name": "Ui",
+        "fields": {},
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [
+              0,
+              0
+            ],
+            "anchorMaximum": [
+              0,
+              0
+            ],
+            "offsets": [
+              112,
+              112,
+              1020,
+              550.906
+            ],
+            "alignment": [
+              0,
+              0
+            ],
+            "sizeToContent": false
+          }
+        },
+        "children": [
+          {
+            "type": "CanvasPanel",
+            "name": "Page_heading",
+            "fields": {},
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  0,
+                  0,
+                  1020,
+                  73.906
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "children": [
+              {
+                "type": "TextBlock",
+                "name": "Label",
+                "fields": {
+                  "text": "조작 가이드",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 60,
+                  "color": [
+                    0.846873,
+                    0.921582,
+                    0.879622
+                  ],
+                  "alpha": 1.0
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      -2,
+                      -10,
+                      306.25,
+                      96
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "CanvasPanel",
+            "name": "Guide_list",
+            "fields": {},
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  0,
+                  97.906,
+                  1020,
+                  453
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "children": [
+              {
+                "type": "CanvasPanel",
+                "name": "Guide_line",
+                "fields": {},
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      0,
+                      0.0,
+                      1020,
+                      85
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ImageWidget",
+                    "name": "PanelArtwork_3",
+                    "fields": {
+                      "imageSize": [
+                        1020,
+                        85
+                      ],
+                      "color": [
+                        1.0,
+                        1.0,
+                        1.0
+                      ],
+                      "alpha": 1.0,
+                      "texture": {
+                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_f3264e431e5b.png",
+                        "format": "RGBA8SRGB"
+                      }
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          0,
+                          0,
+                          1020,
+                          85
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  },
+                  {
+                    "type": "CanvasPanel",
+                    "name": "Guide_keys",
+                    "fields": {},
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          24,
+                          23.0,
+                          345,
+                          38
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "CanvasPanel",
+                        "name": "Kbd",
+                        "fields": {},
+                        "slot": {
+                          "type": "CanvasPanelSlot",
+                          "fields": {
+                            "anchorMinimum": [
+                              0,
+                              0
+                            ],
+                            "anchorMaximum": [
+                              0,
+                              0
+                            ],
+                            "offsets": [
+                              0,
+                              0.0,
+                              46,
+                              38
+                            ],
+                            "alignment": [
+                              0,
+                              0
+                            ],
+                            "sizeToContent": false
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "ImageWidget",
+                            "name": "PanelArtwork",
+                            "fields": {
+                              "imageSize": [
+                                46,
+                                38
+                              ],
+                              "color": [
+                                1.0,
+                                1.0,
+                                1.0
+                              ],
+                              "alpha": 1.0,
+                              "texture": {
+                                "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_58c5005048c7.png",
+                                "format": "RGBA8SRGB"
+                              }
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0,
+                                  0
+                                ],
+                                "anchorMaximum": [
+                                  0,
+                                  0
+                                ],
+                                "offsets": [
+                                  0,
+                                  0,
+                                  46,
+                                  38
+                                ],
+                                "alignment": [
+                                  0,
+                                  0
+                                ],
+                                "sizeToContent": false
+                              }
+                            }
+                          },
+                          {
+                            "type": "TextBlock",
+                            "name": "Label_2",
+                            "fields": {
+                              "text": "S",
+                              "font": {
+                                "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Fonts/IBM Plex Sans Condensed/IBMPlexSansCondensed-Regular.ttf"
+                              },
+                              "fontSize": 25,
+                              "color": [
+                                0.846873,
+                                0.921582,
+                                0.879622
+                              ],
+                              "alpha": 1.0
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0,
+                                  0
+                                ],
+                                "anchorMaximum": [
+                                  0,
+                                  0
+                                ],
+                                "offsets": [
+                                  16.5,
+                                  1.094,
+                                  15,
+                                  33
+                                ],
+                                "alignment": [
+                                  0,
+                                  0
+                                ],
+                                "sizeToContent": false
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "CanvasPanel",
+                        "name": "Kbd_2",
+                        "fields": {},
+                        "slot": {
+                          "type": "CanvasPanelSlot",
+                          "fields": {
+                            "anchorMinimum": [
+                              0,
+                              0
+                            ],
+                            "anchorMaximum": [
+                              0,
+                              0
+                            ],
+                            "offsets": [
+                              56,
+                              0.0,
+                              46,
+                              38
+                            ],
+                            "alignment": [
+                              0,
+                              0
+                            ],
+                            "sizeToContent": false
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "ImageWidget",
+                            "name": "PanelArtwork_2",
+                            "fields": {
+                              "imageSize": [
+                                46,
+                                38
+                              ],
+                              "color": [
+                                1.0,
+                                1.0,
+                                1.0
+                              ],
+                              "alpha": 1.0,
+                              "texture": {
+                                "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_58c5005048c7.png",
+                                "format": "RGBA8SRGB"
+                              }
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0,
+                                  0
+                                ],
+                                "anchorMaximum": [
+                                  0,
+                                  0
+                                ],
+                                "offsets": [
+                                  0,
+                                  0,
+                                  46,
+                                  38
+                                ],
+                                "alignment": [
+                                  0,
+                                  0
+                                ],
+                                "sizeToContent": false
+                              }
+                            }
+                          },
+                          {
+                            "type": "TextBlock",
+                            "name": "Label_3",
+                            "fields": {
+                              "text": "D",
+                              "font": {
+                                "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Fonts/IBM Plex Sans Condensed/IBMPlexSansCondensed-Regular.ttf"
+                              },
+                              "fontSize": 25,
+                              "color": [
+                                0.846873,
+                                0.921582,
+                                0.879622
+                              ],
+                              "alpha": 1.0
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0,
+                                  0
+                                ],
+                                "anchorMaximum": [
+                                  0,
+                                  0
+                                ],
+                                "offsets": [
+                                  15.0,
+                                  1.094,
+                                  16,
+                                  33
+                                ],
+                                "alignment": [
+                                  0,
+                                  0
+                                ],
+                                "sizeToContent": false
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "CanvasPanel",
+                    "name": "Span",
+                    "fields": {},
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          391,
+                          21.0,
+                          605,
+                          42
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "TextBlock",
+                        "name": "Label_4",
+                        "fields": {
+                          "text": "양발 번갈아 걷기",
+                          "font": {
+                            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                          },
+                          "fontSize": 28,
+                          "color": [
+                            0.846873,
+                            0.921582,
+                            0.879622
+                          ],
+                          "alpha": 1.0
+                        },
+                        "slot": {
+                          "type": "CanvasPanelSlot",
+                          "fields": {
+                            "anchorMinimum": [
+                              0,
+                              0
+                            ],
+                            "anchorMaximum": [
+                              0,
+                              0
+                            ],
+                            "offsets": [
+                              -1,
+                              -0.906,
+                              196,
+                              40
+                            ],
+                            "alignment": [
+                              0,
+                              0
+                            ],
+                            "sizeToContent": false
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "CanvasPanel",
+                "name": "Guide_line_2",
+                "fields": {},
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      0,
+                      92.0,
+                      1020,
+                      85
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ImageWidget",
+                    "name": "PanelArtwork_5",
+                    "fields": {
+                      "imageSize": [
+                        1020,
+                        85
+                      ],
+                      "color": [
+                        1.0,
+                        1.0,
+                        1.0
+                      ],
+                      "alpha": 1.0,
+                      "texture": {
+                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_f3264e431e5b.png",
+                        "format": "RGBA8SRGB"
+                      }
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          0,
+                          0,
+                          1020,
+                          85
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  },
+                  {
+                    "type": "CanvasPanel",
+                    "name": "Guide_keys_2",
+                    "fields": {},
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          24,
+                          23.0,
+                          345,
+                          38
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "CanvasPanel",
+                        "name": "Kr",
+                        "fields": {},
+                        "slot": {
+                          "type": "CanvasPanelSlot",
+                          "fields": {
+                            "anchorMinimum": [
+                              0,
+                              0
+                            ],
+                            "anchorMaximum": [
+                              0,
+                              0
+                            ],
+                            "offsets": [
+                              0,
+                              0.0,
+                              79.203,
+                              38
+                            ],
+                            "alignment": [
+                              0,
+                              0
+                            ],
+                            "sizeToContent": false
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "ImageWidget",
+                            "name": "PanelArtwork_4",
+                            "fields": {
+                              "imageSize": [
+                                79.203,
+                                38
+                              ],
+                              "color": [
+                                1.0,
+                                1.0,
+                                1.0
+                              ],
+                              "alpha": 1.0,
+                              "texture": {
+                                "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_ab8e6d6f681b.png",
+                                "format": "RGBA8SRGB"
+                              }
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0,
+                                  0
+                                ],
+                                "anchorMaximum": [
+                                  0,
+                                  0
+                                ],
+                                "offsets": [
+                                  0,
+                                  0,
+                                  79.203,
+                                  38
+                                ],
+                                "alignment": [
+                                  0,
+                                  0
+                                ],
+                                "sizeToContent": false
+                              }
+                            }
+                          },
+                          {
+                            "type": "TextBlock",
+                            "name": "Label_5",
+                            "fields": {
+                              "text": "마우스",
+                              "font": {
+                                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                              },
+                              "fontSize": 20,
+                              "color": [
+                                0.846873,
+                                0.921582,
+                                0.879622
+                              ],
+                              "alpha": 1.0
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0,
+                                  0
+                                ],
+                                "anchorMaximum": [
+                                  0,
+                                  0
+                                ],
+                                "offsets": [
+                                  12.102,
+                                  3.094,
+                                  56,
+                                  29
+                                ],
+                                "alignment": [
+                                  0,
+                                  0
+                                ],
+                                "sizeToContent": false
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "CanvasPanel",
+                    "name": "Span_2",
+                    "fields": {},
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          391,
+                          21.0,
+                          605,
+                          42
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "TextBlock",
+                        "name": "Label_6",
+                        "fields": {
+                          "text": "시야 돌리기",
+                          "font": {
+                            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                          },
+                          "fontSize": 28,
+                          "color": [
+                            0.846873,
+                            0.921582,
+                            0.879622
+                          ],
+                          "alpha": 1.0
+                        },
+                        "slot": {
+                          "type": "CanvasPanelSlot",
+                          "fields": {
+                            "anchorMinimum": [
+                              0,
+                              0
+                            ],
+                            "anchorMaximum": [
+                              0,
+                              0
+                            ],
+                            "offsets": [
+                              -1,
+                              -0.906,
+                              136.641,
+                              40
+                            ],
+                            "alignment": [
+                              0,
+                              0
+                            ],
+                            "sizeToContent": false
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "CanvasPanel",
+                "name": "Guide_line_3",
+                "fields": {},
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      0,
+                      184.0,
+                      1020,
+                      85
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ImageWidget",
+                    "name": "PanelArtwork_7",
+                    "fields": {
+                      "imageSize": [
+                        1020,
+                        85
+                      ],
+                      "color": [
+                        1.0,
+                        1.0,
+                        1.0
+                      ],
+                      "alpha": 1.0,
+                      "texture": {
+                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_f3264e431e5b.png",
+                        "format": "RGBA8SRGB"
+                      }
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          0,
+                          0,
+                          1020,
+                          85
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  },
+                  {
+                    "type": "CanvasPanel",
+                    "name": "Guide_keys_3",
+                    "fields": {},
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          24,
+                          23.0,
+                          345,
+                          38
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "CanvasPanel",
+                        "name": "Kr_2",
+                        "fields": {},
+                        "slot": {
+                          "type": "CanvasPanelSlot",
+                          "fields": {
+                            "anchorMinimum": [
+                              0,
+                              0
+                            ],
+                            "anchorMaximum": [
+                              0,
+                              0
+                            ],
+                            "offsets": [
+                              0,
+                              0.0,
+                              140,
+                              38
+                            ],
+                            "alignment": [
+                              0,
+                              0
+                            ],
+                            "sizeToContent": false
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "ImageWidget",
+                            "name": "PanelArtwork_6",
+                            "fields": {
+                              "imageSize": [
+                                140,
+                                38
+                              ],
+                              "color": [
+                                1.0,
+                                1.0,
+                                1.0
+                              ],
+                              "alpha": 1.0,
+                              "texture": {
+                                "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_a83e9dba83db.png",
+                                "format": "RGBA8SRGB"
+                              }
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0,
+                                  0
+                                ],
+                                "anchorMaximum": [
+                                  0,
+                                  0
+                                ],
+                                "offsets": [
+                                  0,
+                                  0,
+                                  140,
+                                  38
+                                ],
+                                "alignment": [
+                                  0,
+                                  0
+                                ],
+                                "sizeToContent": false
+                              }
+                            }
+                          },
+                          {
+                            "type": "TextBlock",
+                            "name": "Label_7",
+                            "fields": {
+                              "text": "마우스 우클릭",
+                              "font": {
+                                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                              },
+                              "fontSize": 20,
+                              "color": [
+                                0.846873,
+                                0.921582,
+                                0.879622
+                              ],
+                              "alpha": 1.0
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0,
+                                  0
+                                ],
+                                "anchorMaximum": [
+                                  0,
+                                  0
+                                ],
+                                "offsets": [
+                                  14.5,
+                                  3.094,
+                                  116,
+                                  29
+                                ],
+                                "alignment": [
+                                  0,
+                                  0
+                                ],
+                                "sizeToContent": false
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "CanvasPanel",
+                    "name": "Span_3",
+                    "fields": {},
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          391,
+                          21.0,
+                          605,
+                          42
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "TextBlock",
+                        "name": "Label_8",
+                        "fields": {
+                          "text": "상호작용 / 아이템 내려놓기",
+                          "font": {
+                            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                          },
+                          "fontSize": 28,
+                          "color": [
+                            0.846873,
+                            0.921582,
+                            0.879622
+                          ],
+                          "alpha": 1.0
+                        },
+                        "slot": {
+                          "type": "CanvasPanelSlot",
+                          "fields": {
+                            "anchorMinimum": [
+                              0,
+                              0
+                            ],
+                            "anchorMaximum": [
+                              0,
+                              0
+                            ],
+                            "offsets": [
+                              -1,
+                              -0.906,
+                              317.891,
+                              40
+                            ],
+                            "alignment": [
+                              0,
+                              0
+                            ],
+                            "sizeToContent": false
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "CanvasPanel",
+                "name": "Guide_line_4",
+                "fields": {},
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      0,
+                      276.0,
+                      1020,
+                      85
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ImageWidget",
+                    "name": "PanelArtwork_10",
+                    "fields": {
+                      "imageSize": [
+                        1020,
+                        85
+                      ],
+                      "color": [
+                        1.0,
+                        1.0,
+                        1.0
+                      ],
+                      "alpha": 1.0,
+                      "texture": {
+                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_f3264e431e5b.png",
+                        "format": "RGBA8SRGB"
+                      }
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          0,
+                          0,
+                          1020,
+                          85
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  },
+                  {
+                    "type": "CanvasPanel",
+                    "name": "Guide_keys_4",
+                    "fields": {},
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          24,
+                          23.0,
+                          345,
+                          38
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "CanvasPanel",
+                        "name": "Kr_3",
+                        "fields": {},
+                        "slot": {
+                          "type": "CanvasPanelSlot",
+                          "fields": {
+                            "anchorMinimum": [
+                              0,
+                              0
+                            ],
+                            "anchorMaximum": [
+                              0,
+                              0
+                            ],
+                            "offsets": [
+                              0,
+                              0.0,
+                              140,
+                              38
+                            ],
+                            "alignment": [
+                              0,
+                              0
+                            ],
+                            "sizeToContent": false
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "ImageWidget",
+                            "name": "PanelArtwork_8",
+                            "fields": {
+                              "imageSize": [
+                                140,
+                                38
+                              ],
+                              "color": [
+                                1.0,
+                                1.0,
+                                1.0
+                              ],
+                              "alpha": 1.0,
+                              "texture": {
+                                "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_a83e9dba83db.png",
+                                "format": "RGBA8SRGB"
+                              }
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0,
+                                  0
+                                ],
+                                "anchorMaximum": [
+                                  0,
+                                  0
+                                ],
+                                "offsets": [
+                                  0,
+                                  0,
+                                  140,
+                                  38
+                                ],
+                                "alignment": [
+                                  0,
+                                  0
+                                ],
+                                "sizeToContent": false
+                              }
+                            }
+                          },
+                          {
+                            "type": "TextBlock",
+                            "name": "Label_9",
+                            "fields": {
+                              "text": "마우스 우클릭",
+                              "font": {
+                                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                              },
+                              "fontSize": 20,
+                              "color": [
+                                0.846873,
+                                0.921582,
+                                0.879622
+                              ],
+                              "alpha": 1.0
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0,
+                                  0
+                                ],
+                                "anchorMaximum": [
+                                  0,
+                                  0
+                                ],
+                                "offsets": [
+                                  14.5,
+                                  3.094,
+                                  116,
+                                  29
+                                ],
+                                "alignment": [
+                                  0,
+                                  0
+                                ],
+                                "sizeToContent": false
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "CanvasPanel",
+                        "name": "Kr_4",
+                        "fields": {},
+                        "slot": {
+                          "type": "CanvasPanelSlot",
+                          "fields": {
+                            "anchorMinimum": [
+                              0,
+                              0
+                            ],
+                            "anchorMaximum": [
+                              0,
+                              0
+                            ],
+                            "offsets": [
+                              150,
+                              0.0,
+                              121.609,
+                              38
+                            ],
+                            "alignment": [
+                              0,
+                              0
+                            ],
+                            "sizeToContent": false
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "ImageWidget",
+                            "name": "PanelArtwork_9",
+                            "fields": {
+                              "imageSize": [
+                                121.609,
+                                38
+                              ],
+                              "color": [
+                                1.0,
+                                1.0,
+                                1.0
+                              ],
+                              "alpha": 1.0,
+                              "texture": {
+                                "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_82a28e79a112.png",
+                                "format": "RGBA8SRGB"
+                              }
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0,
+                                  0
+                                ],
+                                "anchorMaximum": [
+                                  0,
+                                  0
+                                ],
+                                "offsets": [
+                                  0,
+                                  0,
+                                  121.609,
+                                  38
+                                ],
+                                "alignment": [
+                                  0,
+                                  0
+                                ],
+                                "sizeToContent": false
+                              }
+                            }
+                          },
+                          {
+                            "type": "TextBlock",
+                            "name": "Label_10",
+                            "fields": {
+                              "text": "누르고 있기",
+                              "font": {
+                                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                              },
+                              "fontSize": 20,
+                              "color": [
+                                0.846873,
+                                0.921582,
+                                0.879622
+                              ],
+                              "alpha": 1.0
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0,
+                                  0
+                                ],
+                                "anchorMaximum": [
+                                  0,
+                                  0
+                                ],
+                                "offsets": [
+                                  14.305,
+                                  3.094,
+                                  97.609,
+                                  29
+                                ],
+                                "alignment": [
+                                  0,
+                                  0
+                                ],
+                                "sizeToContent": false
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "CanvasPanel",
+                    "name": "Span_4",
+                    "fields": {},
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          391,
+                          21.0,
+                          605,
+                          42
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "TextBlock",
+                        "name": "Label_11",
+                        "fields": {
+                          "text": "테이블 아래 숨기 · 떼면 나옴",
+                          "font": {
+                            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                          },
+                          "fontSize": 28,
+                          "color": [
+                            0.846873,
+                            0.921582,
+                            0.879622
+                          ],
+                          "alpha": 1.0
+                        },
+                        "slot": {
+                          "type": "CanvasPanelSlot",
+                          "fields": {
+                            "anchorMinimum": [
+                              0,
+                              0
+                            ],
+                            "anchorMaximum": [
+                              0,
+                              0
+                            ],
+                            "offsets": [
+                              -2,
+                              -0.906,
+                              336.703,
+                              40
+                            ],
+                            "alignment": [
+                              0,
+                              0
+                            ],
+                            "sizeToContent": false
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "CanvasPanel",
+                "name": "Guide_line_5",
+                "fields": {},
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      0,
+                      368.0,
+                      1020,
+                      85
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ImageWidget",
+                    "name": "PanelArtwork_12",
+                    "fields": {
+                      "imageSize": [
+                        1020,
+                        85
+                      ],
+                      "color": [
+                        1.0,
+                        1.0,
+                        1.0
+                      ],
+                      "alpha": 1.0,
+                      "texture": {
+                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_f3264e431e5b.png",
+                        "format": "RGBA8SRGB"
+                      }
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          0,
+                          0,
+                          1020,
+                          85
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  },
+                  {
+                    "type": "CanvasPanel",
+                    "name": "Guide_keys_5",
+                    "fields": {},
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          24,
+                          23.0,
+                          345,
+                          38
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "CanvasPanel",
+                        "name": "Kbd_3",
+                        "fields": {},
+                        "slot": {
+                          "type": "CanvasPanelSlot",
+                          "fields": {
+                            "anchorMinimum": [
+                              0,
+                              0
+                            ],
+                            "anchorMaximum": [
+                              0,
+                              0
+                            ],
+                            "offsets": [
+                              0,
+                              0.0,
+                              59.484,
+                              38
+                            ],
+                            "alignment": [
+                              0,
+                              0
+                            ],
+                            "sizeToContent": false
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "ImageWidget",
+                            "name": "PanelArtwork_11",
+                            "fields": {
+                              "imageSize": [
+                                59.484,
+                                38
+                              ],
+                              "color": [
+                                1.0,
+                                1.0,
+                                1.0
+                              ],
+                              "alpha": 1.0,
+                              "texture": {
+                                "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_8e162216bb8d.png",
+                                "format": "RGBA8SRGB"
+                              }
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0,
+                                  0
+                                ],
+                                "anchorMaximum": [
+                                  0,
+                                  0
+                                ],
+                                "offsets": [
+                                  0,
+                                  0,
+                                  59.484,
+                                  38
+                                ],
+                                "alignment": [
+                                  0,
+                                  0
+                                ],
+                                "sizeToContent": false
+                              }
+                            }
+                          },
+                          {
+                            "type": "TextBlock",
+                            "name": "Label_12",
+                            "fields": {
+                              "text": "Esc",
+                              "font": {
+                                "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Fonts/IBM Plex Sans Condensed/IBMPlexSansCondensed-Regular.ttf"
+                              },
+                              "fontSize": 25,
+                              "color": [
+                                0.846873,
+                                0.921582,
+                                0.879622
+                              ],
+                              "alpha": 1.0
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0,
+                                  0
+                                ],
+                                "anchorMaximum": [
+                                  0,
+                                  0
+                                ],
+                                "offsets": [
+                                  11.242,
+                                  1.094,
+                                  37,
+                                  33
+                                ],
+                                "alignment": [
+                                  0,
+                                  0
+                                ],
+                                "sizeToContent": false
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "CanvasPanel",
+                    "name": "Span_5",
+                    "fields": {},
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          391,
+                          21.0,
+                          605,
+                          42
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "TextBlock",
+                        "name": "Label_13",
+                        "fields": {
+                          "text": "메뉴 / 열린 화면 닫기",
+                          "font": {
+                            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                          },
+                          "fontSize": 28,
+                          "color": [
+                            0.846873,
+                            0.921582,
+                            0.879622
+                          ],
+                          "alpha": 1.0
+                        },
+                        "slot": {
+                          "type": "CanvasPanelSlot",
+                          "fields": {
+                            "anchorMinimum": [
+                              0,
+                              0
+                            ],
+                            "anchorMaximum": [
+                              0,
+                              0
+                            ],
+                            "offsets": [
+                              -2,
+                              -0.906,
+                              248.453,
+                              40
+                            ],
+                            "alignment": [
+                              0,
+                              0
+                            ],
+                            "sizeToContent": false
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Button",
+        "name": "CloseMenu",
+        "fields": {
+          "alpha": 1.0,
+          "enabled": true,
+          "normalColor": [
+            1,
+            1,
+            1
+          ],
+          "hoveredColor": [
+            1,
+            1,
+            1
+          ],
+          "pressedColor": [
+            0.82,
+            0.82,
+            0.82
+          ],
+          "disabledColor": [
+            0.65,
+            0.65,
+            0.65
+          ],
+          "texture": {
+            "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_e141ca8c1e13.png",
+            "format": "RGBA8SRGB"
+          }
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [
+              1,
+              1
+            ],
+            "anchorMaximum": [
+              1,
+              1
+            ],
+            "offsets": [
+              -223,
+              -127,
+              159,
+              63
+            ],
+            "alignment": [
+              0,
+              0
+            ],
+            "sizeToContent": false
+          }
+        },
+        "children": [
+          {
+            "type": "CanvasPanel",
+            "name": "CloseMenu_Content",
+            "fields": {},
+            "slot": {
+              "type": "ButtonSlot",
+              "fields": {
+                "padding": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "horizontalAlignment": 0,
+                "verticalAlignment": 0
+              }
+            },
+            "children": [
+              {
+                "type": "CanvasPanel",
+                "name": "Kbd_4",
+                "fields": {},
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      11,
+                      10.5,
+                      62,
+                      42
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ImageWidget",
+                    "name": "PanelArtwork_13",
+                    "fields": {
+                      "imageSize": [
+                        62,
+                        42
+                      ],
+                      "color": [
+                        1.0,
+                        1.0,
+                        1.0
+                      ],
+                      "alpha": 1.0,
+                      "texture": {
+                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_325b6aa579de.png",
+                        "format": "RGBA8SRGB"
+                      }
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          0,
+                          0,
+                          62,
+                          42
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  },
+                  {
+                    "type": "TextBlock",
+                    "name": "Label_14",
+                    "fields": {
+                      "text": "Esc",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Fonts/IBM Plex Sans Condensed/IBMPlexSansCondensed-Regular.ttf"
+                      },
+                      "fontSize": 25,
+                      "color": [
+                        0.846873,
+                        0.921582,
+                        0.879622
+                      ],
+                      "alpha": 1.0
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          12.5,
+                          3.5,
+                          37,
+                          33
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "CanvasPanel",
+                "name": "Span_6",
+                "fields": {},
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      88,
+                      12.75,
+                      46,
+                      37.5
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "children": [
+                  {
+                    "type": "TextBlock",
+                    "name": "Label_15",
+                    "fields": {
+                      "text": "닫기",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                      },
+                      "fontSize": 25,
+                      "color": [
+                        0.730461,
+                        0.83077,
+                        0.775822
+                      ],
+                      "alpha": 1.0
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          -2,
+                          -0.75,
+                          46,
+                          36
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

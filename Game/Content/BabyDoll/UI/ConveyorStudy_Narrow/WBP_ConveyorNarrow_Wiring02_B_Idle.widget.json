@@ -1,0 +1,2081 @@
+{
+  "root": {
+    "type": "CanvasPanel",
+    "name": "WBP_ConveyorNarrow_Wiring02_B_Idle",
+    "fields": {},
+    "children": [
+      {
+        "type": "CanvasPanel",
+        "name": "ControlPanel",
+        "fields": {},
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [
+              0.5,
+              0
+            ],
+            "anchorMaximum": [
+              0.5,
+              0
+            ],
+            "offsets": [
+              0,
+              0,
+              1920,
+              998.63
+            ],
+            "alignment": [
+              0.5,
+              0
+            ],
+            "sizeToContent": false
+          }
+        },
+        "children": [
+          {
+            "type": "ImageWidget",
+            "name": "Cabinet",
+            "fields": {
+              "imageSize": [
+                1920,
+                998.63
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1,
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Cabinet_Wiring02_FactoryKeys.png",
+                "format": "RGBA8SRGB"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  0,
+                  0,
+                  1920,
+                  998.63
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "Timer",
+            "fields": {
+              "imageSize": [
+                206.667,
+                78.904
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1,
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Timer_0_Factory.png",
+                "format": "RGBA8SRGB"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  848.0,
+                  306.986,
+                  206.667,
+                  78.904
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "OutputLed01",
+            "fields": {
+              "imageSize": [
+                21.333,
+                23.425
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1,
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputLed01_FactoryKeys.png",
+                "format": "RGBA8SRGB"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1265.333,
+                  442.603,
+                  21.333,
+                  23.425
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Output01",
+            "fields": {
+              "enabled": true,
+              "alpha": 1,
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1,
+                1,
+                1
+              ],
+              "pressedColor": [
+                0.85,
+                0.85,
+                0.85
+              ],
+              "disabledColor": [
+                0.6,
+                0.6,
+                0.6
+              ],
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputKey01_FactoryKeys.png",
+                "format": "RGBA8SRGB"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1322.667,
+                  416.712,
+                  77.333,
+                  76.438
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "children": [
+              {
+                "type": "CanvasPanel",
+                "name": "Output01Content",
+                "fields": {},
+                "slot": {
+                  "type": "ButtonSlot",
+                  "fields": {
+                    "padding": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "horizontalAlignment": 0,
+                    "verticalAlignment": 0
+                  }
+                },
+                "children": [
+                  {
+                    "type": "TextBlock",
+                    "name": "OutputKeyLabel01",
+                    "fields": {
+                      "text": "S",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Fonts/BarlowCondensed-SemiBold.ttf"
+                      },
+                      "fontSize": 50,
+                      "color": [
+                        0.003677,
+                        0.008023,
+                        0.026241
+                      ],
+                      "alpha": 1
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          27.141,
+                          2.715,
+                          26.0,
+                          60
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "ImageWidget",
+            "name": "OutputLed02",
+            "fields": {
+              "imageSize": [
+                21.333,
+                23.425
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1,
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputLed02_FactoryKeys.png",
+                "format": "RGBA8SRGB"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1265.333,
+                  537.534,
+                  21.333,
+                  23.425
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Output02",
+            "fields": {
+              "enabled": true,
+              "alpha": 1,
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1,
+                1,
+                1
+              ],
+              "pressedColor": [
+                0.85,
+                0.85,
+                0.85
+              ],
+              "disabledColor": [
+                0.6,
+                0.6,
+                0.6
+              ],
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputKey02_FactoryKeys.png",
+                "format": "RGBA8SRGB"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1321.333,
+                  509.178,
+                  78.667,
+                  77.671
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "children": [
+              {
+                "type": "CanvasPanel",
+                "name": "Output02Content",
+                "fields": {},
+                "slot": {
+                  "type": "ButtonSlot",
+                  "fields": {
+                    "padding": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "horizontalAlignment": 0,
+                    "verticalAlignment": 0
+                  }
+                },
+                "children": [
+                  {
+                    "type": "TextBlock",
+                    "name": "OutputKeyLabel02",
+                    "fields": {
+                      "text": "S",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Fonts/BarlowCondensed-SemiBold.ttf"
+                      },
+                      "fontSize": 50,
+                      "color": [
+                        0.003677,
+                        0.008023,
+                        0.026241
+                      ],
+                      "alpha": 1
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          28.134,
+                          4.401,
+                          26.0,
+                          60
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "ImageWidget",
+            "name": "OutputLed03",
+            "fields": {
+              "imageSize": [
+                21.333,
+                23.425
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1,
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputLed03_FactoryKeys.png",
+                "format": "RGBA8SRGB"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1264.0,
+                  631.233,
+                  21.333,
+                  23.425
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Output03",
+            "fields": {
+              "enabled": true,
+              "alpha": 1,
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1,
+                1,
+                1
+              ],
+              "pressedColor": [
+                0.85,
+                0.85,
+                0.85
+              ],
+              "disabledColor": [
+                0.6,
+                0.6,
+                0.6
+              ],
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputKey03_FactoryKeys.png",
+                "format": "RGBA8SRGB"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1322.667,
+                  605.342,
+                  76.0,
+                  76.438
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "children": [
+              {
+                "type": "CanvasPanel",
+                "name": "Output03Content",
+                "fields": {},
+                "slot": {
+                  "type": "ButtonSlot",
+                  "fields": {
+                    "padding": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "horizontalAlignment": 0,
+                    "verticalAlignment": 0
+                  }
+                },
+                "children": [
+                  {
+                    "type": "TextBlock",
+                    "name": "OutputKeyLabel03",
+                    "fields": {
+                      "text": ".",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Fonts/BarlowCondensed-SemiBold.ttf"
+                      },
+                      "fontSize": 76,
+                      "color": [
+                        0.003677,
+                        0.008023,
+                        0.026241
+                      ],
+                      "alpha": 1
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          29.461,
+                          -35.112,
+                          20.0,
+                          92
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "ImageWidget",
+            "name": "OutputLed04",
+            "fields": {
+              "imageSize": [
+                21.333,
+                23.425
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1,
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputLed04_FactoryKeys.png",
+                "format": "RGBA8SRGB"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1264.0,
+                  724.932,
+                  21.333,
+                  23.425
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Output04",
+            "fields": {
+              "enabled": true,
+              "alpha": 1,
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1,
+                1,
+                1
+              ],
+              "pressedColor": [
+                0.85,
+                0.85,
+                0.85
+              ],
+              "disabledColor": [
+                0.6,
+                0.6,
+                0.6
+              ],
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputKey04_FactoryKeys.png",
+                "format": "RGBA8SRGB"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1321.333,
+                  697.808,
+                  78.667,
+                  77.671
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "children": [
+              {
+                "type": "CanvasPanel",
+                "name": "Output04Content",
+                "fields": {},
+                "slot": {
+                  "type": "ButtonSlot",
+                  "fields": {
+                    "padding": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "horizontalAlignment": 0,
+                    "verticalAlignment": 0
+                  }
+                },
+                "children": [
+                  {
+                    "type": "TextBlock",
+                    "name": "OutputKeyLabel04",
+                    "fields": {
+                      "text": "S",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Fonts/BarlowCondensed-SemiBold.ttf"
+                      },
+                      "fontSize": 50,
+                      "color": [
+                        0.003677,
+                        0.008023,
+                        0.026241
+                      ],
+                      "alpha": 1
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          27.454,
+                          4.074,
+                          26.0,
+                          60
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "ImageWidget",
+            "name": "OutputLed05",
+            "fields": {
+              "imageSize": [
+                21.333,
+                23.425
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1,
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputLed05_FactoryKeys.png",
+                "format": "RGBA8SRGB"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1264.0,
+                  818.63,
+                  21.333,
+                  23.425
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Output05",
+            "fields": {
+              "enabled": true,
+              "alpha": 1,
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1,
+                1,
+                1
+              ],
+              "pressedColor": [
+                0.85,
+                0.85,
+                0.85
+              ],
+              "disabledColor": [
+                0.6,
+                0.6,
+                0.6
+              ],
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputKey05_FactoryKeys.png",
+                "format": "RGBA8SRGB"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1321.333,
+                  791.507,
+                  77.333,
+                  77.671
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "children": [
+              {
+                "type": "CanvasPanel",
+                "name": "Output05Content",
+                "fields": {},
+                "slot": {
+                  "type": "ButtonSlot",
+                  "fields": {
+                    "padding": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "horizontalAlignment": 0,
+                    "verticalAlignment": 0
+                  }
+                },
+                "children": [
+                  {
+                    "type": "TextBlock",
+                    "name": "OutputKeyLabel05",
+                    "fields": {
+                      "text": ".",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Fonts/BarlowCondensed-SemiBold.ttf"
+                      },
+                      "fontSize": 76,
+                      "color": [
+                        0.003677,
+                        0.008023,
+                        0.026241
+                      ],
+                      "alpha": 1
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          30.114,
+                          -32.973,
+                          20.0,
+                          92
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "name": "Contact01",
+            "fields": {
+              "enabled": true,
+              "alpha": 1,
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1,
+                1,
+                1
+              ],
+              "pressedColor": [
+                0.85,
+                0.85,
+                0.85
+              ],
+              "disabledColor": [
+                0.6,
+                0.6,
+                0.6
+              ],
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Contact01_neutral_Factory.png",
+                "format": "RGBA8SRGB"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  466.667,
+                  408.082,
+                  178.667,
+                  92.466
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "children": [
+              {
+                "type": "CanvasPanel",
+                "name": "Contact01Content",
+                "fields": {},
+                "slot": {
+                  "type": "ButtonSlot",
+                  "fields": {
+                    "padding": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "horizontalAlignment": 0,
+                    "verticalAlignment": 0
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ImageWidget",
+                    "name": "NumberInset01",
+                    "fields": {
+                      "imageSize": [
+                        87,
+                        57
+                      ],
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "alpha": 1,
+                      "texture": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/NumberInset_Factory.png",
+                        "format": "RGBA8SRGB"
+                      }
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          45.491,
+                          16.239,
+                          87,
+                          57
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  },
+                  {
+                    "type": "TextBlock",
+                    "name": "Number01",
+                    "fields": {
+                      "text": "01",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Fonts/BarlowCondensed-SemiBold.ttf"
+                      },
+                      "fontSize": 53,
+                      "color": [
+                        0.417885,
+                        0.491021,
+                        0.630757
+                      ],
+                      "alpha": 1
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          69.491,
+                          10.739,
+                          43.0,
+                          64
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "name": "Contact02",
+            "fields": {
+              "enabled": true,
+              "alpha": 1,
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1,
+                1,
+                1
+              ],
+              "pressedColor": [
+                0.85,
+                0.85,
+                0.85
+              ],
+              "disabledColor": [
+                0.6,
+                0.6,
+                0.6
+              ],
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Contact02_neutral_Factory.png",
+                "format": "RGBA8SRGB"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  466.667,
+                  500.548,
+                  177.333,
+                  93.699
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "children": [
+              {
+                "type": "CanvasPanel",
+                "name": "Contact02Content",
+                "fields": {},
+                "slot": {
+                  "type": "ButtonSlot",
+                  "fields": {
+                    "padding": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "horizontalAlignment": 0,
+                    "verticalAlignment": 0
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ImageWidget",
+                    "name": "NumberInset02",
+                    "fields": {
+                      "imageSize": [
+                        87,
+                        57
+                      ],
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "alpha": 1,
+                      "texture": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/NumberInset_Factory.png",
+                        "format": "RGBA8SRGB"
+                      }
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          45.835,
+                          17.896,
+                          87,
+                          57
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  },
+                  {
+                    "type": "TextBlock",
+                    "name": "Number02",
+                    "fields": {
+                      "text": "02",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Fonts/BarlowCondensed-SemiBold.ttf"
+                      },
+                      "fontSize": 53,
+                      "color": [
+                        0.417885,
+                        0.491021,
+                        0.630757
+                      ],
+                      "alpha": 1
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          65.835,
+                          12.396,
+                          51.0,
+                          64
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "name": "Contact03",
+            "fields": {
+              "enabled": true,
+              "alpha": 1,
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1,
+                1,
+                1
+              ],
+              "pressedColor": [
+                0.85,
+                0.85,
+                0.85
+              ],
+              "disabledColor": [
+                0.6,
+                0.6,
+                0.6
+              ],
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Contact03_neutral_Factory.png",
+                "format": "RGBA8SRGB"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  466.667,
+                  595.479,
+                  178.667,
+                  93.699
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "children": [
+              {
+                "type": "CanvasPanel",
+                "name": "Contact03Content",
+                "fields": {},
+                "slot": {
+                  "type": "ButtonSlot",
+                  "fields": {
+                    "padding": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "horizontalAlignment": 0,
+                    "verticalAlignment": 0
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ImageWidget",
+                    "name": "NumberInset03",
+                    "fields": {
+                      "imageSize": [
+                        87,
+                        57
+                      ],
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "alpha": 1,
+                      "texture": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/NumberInset_Factory.png",
+                        "format": "RGBA8SRGB"
+                      }
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          46.179,
+                          17.088,
+                          87,
+                          57
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  },
+                  {
+                    "type": "TextBlock",
+                    "name": "Number03",
+                    "fields": {
+                      "text": "03",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Fonts/BarlowCondensed-SemiBold.ttf"
+                      },
+                      "fontSize": 53,
+                      "color": [
+                        0.417885,
+                        0.491021,
+                        0.630757
+                      ],
+                      "alpha": 1
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          66.179,
+                          11.588,
+                          51.0,
+                          64
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "name": "Contact04",
+            "fields": {
+              "enabled": true,
+              "alpha": 1,
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1,
+                1,
+                1
+              ],
+              "pressedColor": [
+                0.85,
+                0.85,
+                0.85
+              ],
+              "disabledColor": [
+                0.6,
+                0.6,
+                0.6
+              ],
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Contact04_neutral_Factory.png",
+                "format": "RGBA8SRGB"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  468.0,
+                  689.178,
+                  177.333,
+                  93.699
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "children": [
+              {
+                "type": "CanvasPanel",
+                "name": "Contact04Content",
+                "fields": {},
+                "slot": {
+                  "type": "ButtonSlot",
+                  "fields": {
+                    "padding": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "horizontalAlignment": 0,
+                    "verticalAlignment": 0
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ImageWidget",
+                    "name": "NumberInset04",
+                    "fields": {
+                      "imageSize": [
+                        87,
+                        57
+                      ],
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "alpha": 1,
+                      "texture": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/NumberInset_Factory.png",
+                        "format": "RGBA8SRGB"
+                      }
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          45.189,
+                          17.513,
+                          87,
+                          57
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  },
+                  {
+                    "type": "TextBlock",
+                    "name": "Number04",
+                    "fields": {
+                      "text": "04",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Fonts/BarlowCondensed-SemiBold.ttf"
+                      },
+                      "fontSize": 53,
+                      "color": [
+                        0.417885,
+                        0.491021,
+                        0.630757
+                      ],
+                      "alpha": 1
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          64.689,
+                          12.013,
+                          52.0,
+                          64
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "name": "Contact05",
+            "fields": {
+              "enabled": true,
+              "alpha": 1,
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1,
+                1,
+                1
+              ],
+              "pressedColor": [
+                0.85,
+                0.85,
+                0.85
+              ],
+              "disabledColor": [
+                0.6,
+                0.6,
+                0.6
+              ],
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Contact05_neutral_Factory.png",
+                "format": "RGBA8SRGB"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  468.0,
+                  782.877,
+                  177.333,
+                  93.699
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "children": [
+              {
+                "type": "CanvasPanel",
+                "name": "Contact05Content",
+                "fields": {},
+                "slot": {
+                  "type": "ButtonSlot",
+                  "fields": {
+                    "padding": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "horizontalAlignment": 0,
+                    "verticalAlignment": 0
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ImageWidget",
+                    "name": "NumberInset05",
+                    "fields": {
+                      "imageSize": [
+                        87,
+                        57
+                      ],
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "alpha": 1,
+                      "texture": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/NumberInset_Factory.png",
+                        "format": "RGBA8SRGB"
+                      }
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          45.533,
+                          17.938,
+                          87,
+                          57
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  },
+                  {
+                    "type": "TextBlock",
+                    "name": "Number05",
+                    "fields": {
+                      "text": "05",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Fonts/BarlowCondensed-SemiBold.ttf"
+                      },
+                      "fontSize": 53,
+                      "color": [
+                        0.417885,
+                        0.491021,
+                        0.630757
+                      ],
+                      "alpha": 1
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          65.533,
+                          12.438,
+                          51.0,
+                          64
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "ImageWidget",
+            "name": "FocusBracket",
+            "fields": {
+              "imageSize": [
+                178.667,
+                87.534
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1,
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Bracket01_Factory.png",
+                "format": "RGBA8SRGB"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  466.667,
+                  410.548,
+                  178.667,
+                  87.534
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "CanvasPanel",
+        "name": "Footer",
+        "fields": {},
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [
+              0,
+              1
+            ],
+            "anchorMaximum": [
+              1,
+              1
+            ],
+            "offsets": [
+              0,
+              -81.37,
+              0,
+              81.37
+            ],
+            "alignment": [
+              0,
+              0
+            ],
+            "sizeToContent": false
+          }
+        },
+        "children": [
+          {
+            "type": "ImageWidget",
+            "name": "FooterSurface",
+            "fields": {
+              "imageSize": [
+                1920,
+                81.37
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1,
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/FooterMatte_Factory.png",
+                "format": "RGBA8SRGB"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  1,
+                  1
+                ],
+                "offsets": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Close",
+            "fields": {
+              "enabled": true,
+              "alpha": 1,
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1,
+                1,
+                1
+              ],
+              "pressedColor": [
+                0.85,
+                0.85,
+                0.85
+              ],
+              "disabledColor": [
+                0.6,
+                0.6,
+                0.6
+              ],
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/CloseSurface_Factory.png",
+                "format": "RGBA8SRGB"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  1,
+                  0
+                ],
+                "anchorMaximum": [
+                  1,
+                  0
+                ],
+                "offsets": [
+                  -168,
+                  13.185,
+                  146,
+                  55
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "children": [
+              {
+                "type": "CanvasPanel",
+                "name": "CloseContent",
+                "fields": {},
+                "slot": {
+                  "type": "ButtonSlot",
+                  "fields": {
+                    "padding": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "horizontalAlignment": 0,
+                    "verticalAlignment": 0
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ImageWidget",
+                    "name": "CloseKeycap",
+                    "fields": {
+                      "imageSize": [
+                        48,
+                        43
+                      ],
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "alpha": 1,
+                      "texture": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/CloseKeycap_Factory.png",
+                        "format": "RGBA8SRGB"
+                      }
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          10,
+                          6,
+                          48,
+                          43
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  },
+                  {
+                    "type": "TextBlock",
+                    "name": "CloseKeyLabel",
+                    "fields": {
+                      "text": "Esc",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Fonts/BarlowCondensed-SemiBold.ttf"
+                      },
+                      "fontSize": 23,
+                      "color": [
+                        0.854993,
+                        0.838799,
+                        0.715694
+                      ],
+                      "alpha": 1
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          19.5,
+                          12.0,
+                          33.0,
+                          28
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  },
+                  {
+                    "type": "TextBlock",
+                    "name": "CloseText",
+                    "fields": {
+                      "text": "닫기",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                      },
+                      "fontSize": 24,
+                      "color": [
+                        0.854993,
+                        0.838799,
+                        0.715694
+                      ],
+                      "alpha": 1
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          79.0,
+                          8.0,
+                          48.0,
+                          35
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
