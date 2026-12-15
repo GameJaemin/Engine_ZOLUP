@@ -13,6 +13,9 @@ struct Box
 constexpr float PassageMargin = 30.0f;
 bool IsTarget(const ContentItem& item);
 bool IsExplicit(const ContentItem& item);
+// The LV1/LV2 key cards (role card1/card2): picked up from around the card,
+// not from an authored front point.
+bool IsPickupCard(const ContentItem& item);
 // Automatic passage trigger: wraps entry, exit and body plus PassageMargin.
 Box PassageDefault(const ContentItem& item);
 // Boxes are in placement-local coordinates. Empty extents request a role default.

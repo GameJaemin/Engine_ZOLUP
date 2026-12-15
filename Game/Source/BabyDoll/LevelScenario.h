@@ -87,6 +87,10 @@ struct LevelScenario {
        forceHeart = false, saveRequested = false, assist = false;
   std::string objective = "Follow the curtain light", subtitle, readID, moveID,
               cameraID, knockID, closedID, rideID;
+  // break|<hiding table>: the scripted walk ends at the spot beside the table
+  // (moveGoal) instead of the table itself (transient; the run waits on it).
+  Vector3 moveGoal;
+  bool moveToGoal = false;
   Vector3 knockPoint;
   float knockTime = 0;
   // Walking to the knock spot: the nearest he has come, and seconds without
@@ -144,6 +148,12 @@ struct LevelScenario {
   bool Flag(const std::string &name) const {
     auto it = flags.find(name);
     return it != flags.end() && it->second;
+  }
+  // 1F TRG01_08: Stitch has broken the exhibition table he smashes in the
+  // cutscene. It is the first (tutorial) table now; older maps break the
+  // dedicated "break.table".
+  bool ExhibitTableBroken() const {
+    return Flag("broken:L1:lv4qmw2wxfogo") || Flag("broken:break.table");
   }
   std::string Encode() const;
   bool Decode(const std::string &json);

@@ -280,12 +280,25 @@ std::vector<Vector3> ReachableScenarioPatrol(const GameplaySpace &space,
                                              const std::vector<Vector3> &points,
                                              float radius) {
   auto floor = LayerNavigation::AgentFloor(space, start.y, radius);
+  // A point placed in the editor beside a table, a glass case or a wall (closer
+  // than his body radius) is still a patrol point: his walk ends at the free
+  // spot next to it, as it does for any goal. Only a point with no route at
+  // all is left out. Demanding an exact free end point dropped most of the
+  // special exhibition's points (tables and cases stand all over it) and left
+  // him a one-point route, or none, to stand on.
+  const float reach = radius + floor.navigationCell;
   std::vector<Vector3> result;
   for (const auto &point : points) {
-    if (std::abs(point.y - start.y) > 1 || !floor.IsFree(point, radius, 296))
+    // Another floor (stairs are a long detour, the other route covers it). The
+    // agent's height follows the ground, so allow a step's difference, not 1 cm.
+    if (std::abs(point.y - start.y) > 60)
       continue;
     const auto path = floor.FindPath(start, point, radius, 296);
-    if (!path.empty() && (path.back() - point).Length() < .01f)
+    if (path.empty())
+      continue;
+    Vector3 gap = path.back() - point;
+    gap.y = 0;
+    if (gap.Length() <= reach)
       result.push_back(point);
   }
   return result;
@@ -446,7 +459,12 @@ void BabyDollApplication::FilterScenarioPatrol() {
   }
   topology ^= std::bit_cast<std::uint32_t>(config.monsterRadius);
   topology ^= std::uint64_t(config.FloorAt(brain->GetPosition().y)) << 32;
-  if (!changed && topology == actor.topology)
+  // After a fallback (below), check again once he has moved or a moment passed.
+  const bool retry =
+      actor.fallback &&
+      ((brain->GetPosition() - actor.fallbackFrom).Length() > 100 ||
+       levelScenario->time - actor.fallbackTime >= 1.0f);
+  if (!changed && topology == actor.topology && !retry)
     return;
   // The same rule his patrol walk uses: a point is kept only if he can
   // really path to it (closed ordinary doors open on arrival; never-opened
@@ -454,6 +472,18 @@ void BabyDollApplication::FilterScenarioPatrol() {
   const GameplaySpace patrol = StitchNavigation(StitchState::Patrol);
   actor.appliedRoute = ReachableScenarioPatrol(
       patrol, brain->GetPosition(), actor.authoredRoute, config.monsterRadius);
+  // No point reachable from the spot he stands on right now (pressed against a
+  // table he just smashed, a corner off the navigation grid). Replacing the
+  // route with that spot froze him there until some door changed: in the
+  // special exhibition he stood still for good. Keep the placed route (his
+  // walk gives up on a point it cannot reach after a moment and moves on) and
+  // filter again shortly.
+  actor.fallback = actor.appliedRoute.empty() && !actor.authoredRoute.empty();
+  if (actor.fallback) {
+    actor.appliedRoute = actor.authoredRoute;
+    actor.fallbackFrom = brain->GetPosition();
+    actor.fallbackTime = levelScenario->time;
+  }
   if (actor.appliedRoute.empty())
     actor.appliedRoute.push_back(brain->GetPosition());
   // Rechecking connectivity must not restart an unchanged patrol at point 0.
