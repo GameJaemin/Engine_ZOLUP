@@ -48,6 +48,13 @@ std::optional<Vector2> MenuCursor(const InputState &input,
     return std::nullopt;
   return root.ToCanvas({float(p->x), float(p->y)});
 }
+// 새 메뉴 화면(WidgetLogic/Menu)은 뷰포트 마우스 위치를 그대로 받아 위젯 배치로 칸을 찾는다.
+std::optional<Vector2> ViewportCursor(const InputState &input) {
+  const auto p = input.GetMousePosition();
+  if (!p)
+    return std::nullopt;
+  return Vector2{float(p->x), float(p->y)};
+}
 } // namespace
 void BabyDollApplication::BeginWidgetRun(bool load) {
   auto *t = camera->GetGameObject()->GetComponent<TransformComponent>();
@@ -141,9 +148,33 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     ui.screen = ui.selected = 0;
   }
   const auto rows = MenuRows(fresh, clear, HasSavedRun());
-  const auto cursor = MenuCursor(input, ui.hud);
+  // 새 메뉴 화면이 떠 있으면 그 화면의 지난 프레임 배치로, 아니면 옛 화면
+  // 좌표(1920×1080)로 마우스 아래 칸을 찾는다. 고르고 바꾸는 규칙은 같다.
+  const bool widgetMenu = menuScreens.Shown() != BabyDoll::WidgetLogic::MenuPage::None;
+  const auto cursor = widgetMenu ? ViewportCursor(input) : MenuCursor(input, ui.hud);
+  const auto menuRowAt = [&](Vector2 p, int count) {
+    return widgetMenu ? menuScreens.MenuRowAt(p, count) : MenuRowAt(p, count);
+  };
+  const auto settingsTabAt = [&](Vector2 p) {
+    return widgetMenu ? menuScreens.SettingsTabAt(p) : SettingsMenu::TabAt(p);
+  };
+  const auto settingsRowAt = [&](Vector2 p, int count) {
+    return widgetMenu ? menuScreens.SettingsRowAt(p, count) : SettingsMenu::RowAt(p, count);
+  };
+  const auto settingsSliderAt = [&](Vector2 p, int row) {
+    return widgetMenu ? menuScreens.SettingsSliderAt(p, row) : SettingsMenu::SliderAt(p, row);
+  };
   if (ui.screen == 3) {
-    if (HandleKeyBindingMenu(ui, input, cursor) && !ui.Save()) {
+    std::function<int(Vector2)> keyRowAt;
+    std::function<bool(Vector2)> closeAt;
+    if (widgetMenu) {
+      keyRowAt = [this](Vector2 p) {
+        const int action = menuScreens.KeyActionAt(p);
+        return action < 0 ? -1 : KeyBindingLayout::RowOf(action);
+      };
+      closeAt = [this](Vector2 p) { return menuScreens.CloseAt(p); };
+    }
+    if (HandleKeyBindingMenu(ui, input, cursor, keyRowAt, closeAt) && !ui.Save()) {
       toast = "설정을 저장하지 못했다";
       toastTime = 3;
     }
@@ -245,9 +276,9 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
   };
   if (ui.screen == 1) {
     const auto &items = SettingsMenu::Items(ui.settingsTab);
-    const int hoveredTab = cursor ? SettingsMenu::TabAt(*cursor) : -1;
+    const int hoveredTab = cursor ? settingsTabAt(*cursor) : -1;
     const int hoveredRow =
-        cursor ? SettingsMenu::RowAt(*cursor, int(items.size())) : -1;
+        cursor ? settingsRowAt(*cursor, int(items.size())) : -1;
     if (moved && hoveredRow >= 0 && ui.selected != hoveredRow + 1) {
       ui.selected = hoveredRow + 1;
       ui.resetArmed = false;
@@ -255,7 +286,7 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     // 슬라이더는 누른 채 끌어서 값을 바꾼다.
     if (cursor && hoveredRow >= 0 && input.IsKeyDown(Key::MouseLeft) &&
         SettingsMenu::IsSlider(items[hoveredRow]))
-      if (const auto t = SettingsMenu::SliderAt(*cursor, hoveredRow)) {
+      if (const auto t = settingsSliderAt(*cursor, hoveredRow)) {
         const float before = SettingsMenu::SliderValue(ui, items[hoveredRow]);
         SettingsMenu::SetSlider(ui, items[hoveredRow], *t);
         if (SettingsMenu::SliderValue(ui, items[hoveredRow]) != before)
@@ -267,12 +298,15 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
                     : ui.screen == 2 ? 1
                                      : int(rows.size());
   const int hoveredMenu =
-      ui.screen == 0 && cursor ? MenuRowAt(*cursor, count) : -1;
+      ui.screen == 0 && cursor ? menuRowAt(*cursor, count) : -1;
   if (moved && hoveredMenu >= 0)
     ui.selected = hoveredMenu;
   for (const auto &e : input.GetFrameEvents())
     if (e.type == KeyEventType::Pressed) {
       auto key = e.key;
+      // 새 메뉴 화면의 "Esc 닫기" 칸 클릭은 Esc와 같다.
+      if (key == Key::MouseLeft && cursor && widgetMenu && menuScreens.CloseAt(*cursor))
+        key = Key::Escape;
       if (key == Key::Escape) {
         if (ui.screen == 2)
           leaveGuide();
@@ -295,14 +329,14 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
           key = Key::Enter;
         } else if (ui.screen == 1) {
           const auto &items = SettingsMenu::Items(ui.settingsTab);
-          if (const int tab = SettingsMenu::TabAt(*cursor); tab >= 0) {
+          if (const int tab = settingsTabAt(*cursor); tab >= 0) {
             ui.settingsTab = tab;
             ui.selected = 0;
             ui.resetArmed = false;
             ui.settingsMessage.clear();
             continue;
           }
-          const int row = SettingsMenu::RowAt(*cursor, int(items.size()));
+          const int row = settingsRowAt(*cursor, int(items.size()));
           if (row < 0)
             continue;
           ui.selected = row + 1;
@@ -385,8 +419,11 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
 }
 void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
                                             float elapsed) {
-  if (!playerUi || !levelScenario || OnlineActive())
+  if (!playerUi || !levelScenario || OnlineActive()) {
+    // LAN 중에는 위젯 메뉴를 그리지 않는다.
+    menuScreens.Hide();
     return;
+  }
   auto &ui = *playerUi;
   using namespace BabyDollHudStyle;
   ui.hud.Attach(GetWidgetWorld());
@@ -400,7 +437,10 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
                         0.f, 1.f);
   ui.hud.Fade(
       0); // reset retained widgets; Set below writes this frame's opacity.
-  if (menu || fade > 0) {
+  // 새 메뉴 화면(WidgetLogic/Menu)이 그렸으면 아래 옛 화면은 건너뛴다.
+  const bool widgetScreens =
+      UpdateMenuScreens(input, menu, fade, MenuRows(fresh, clear, HasSavedRun()));
+  if (!widgetScreens && (menu || fade > 0)) {
     ui.hud.SetFill(ui.shade, TitleShade(), fade);
     ui.title.view->SetFont(AssetManager::Get().LoadFont(
         fresh && ui.screen == 0 ? TitleFont() : BodyFont()));

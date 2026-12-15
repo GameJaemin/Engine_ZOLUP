@@ -1,6 +1,6 @@
 # 메뉴 위젯 원본 기록
 
-게임이 읽을 파일은 이 폴더의 위젯 5장이다. 아트 폴더는 읽지 않는다.
+게임이 읽을 파일은 이 폴더의 위젯 6장이다. 아트 폴더는 읽지 않는다.
 아트가 원본을 고치면 아래 대응표로 칸을 찾아 텍스처와 위치 값만 손으로 옮긴다.
 
 | 우리 파일 | 화면 | 원본 |
@@ -10,6 +10,7 @@
 | `WBP_Settings.widget.json` | 설정 (탭 4개) | `Settings/WBP_BD_SettingsControls` · `Display` · `Sound` · `Game` |
 | `WBP_KeyMapping.widget.json` | 키 매핑 (+ 입력 대기) | `Settings/WBP_BD_KeyMapping` (+ `WBP_BD_KeyCapture`) |
 | `WBP_Guide.widget.json` | 조작 가이드 | `Settings/WBP_BD_ControlGuide` |
+| `WBP_Clear.widget.json` | 클리어 (탈출 성공) | 원본 없음. 우리 `WBP_Esc` + `WBP_Settings`의 `Heading`으로 만들었다 (아래 "WBP_Clear") |
 
 ## 가져온 곳
 | 항목 | 값 |
@@ -32,8 +33,8 @@
 ## 원본에 없는 칸 (우리가 넣음)
 | 칸 | 위젯 | 내용 |
 |---|---|---|
-| `Shade` | 5장 모두 | 위 설명 |
-| `ControlHint` | 5장 모두 | 지금 메뉴의 화면 아래 조작 안내 줄. 왼쪽 아래, 안전 영역 64 위로 자란다. 2줄이면 위로 늘어난다 |
+| `Shade` | 6장 모두 | 위 설명 |
+| `ControlHint` | 6장 모두 | 지금 메뉴의 화면 아래 조작 안내 줄. 왼쪽 아래, 안전 영역 64 위로 자란다. 2줄이면 위로 늘어난다 |
 | `ControlKeys`, `ControlKeys_Key1~6`, `_Label` | Title | 지금 시작 메뉴의 키 아이콘 줄(KenneyInput 아이콘, y 920). 색은 지금 코드(HudStyle) 값 |
 | `Notice`, `Notice_Text`, `Notice_Marker` | Title | 조작 모드 안내(예: "협동 · S / . 교대 이동 · T 상호작용"). Esc의 `Status_line` 모양을 메뉴 끝 + 28 자리에 복사했다. 3줄일 때 코드가 위로 올린다 |
 | `Message` | Settings | 원본 `Settings_hint`는 빈 칸이다. 글자 모양은 키 매핑 안내 글자를 따른다. 코드가 줄 수에 맞춰 y를 옮긴다(줄 끝 + 19) |
@@ -149,4 +150,37 @@
 - `WBP_BD_Title_First`: `Title_Saved`와 줄 위치가 같아서 한 장으로 합쳤다.
 - `WBP_BD_KeyCapture`: 위 "입력 대기" 참고.
 - `Fonts/ProtestRevolution`: 로고가 그림(`Logo.png`)이라 안 쓴다. `Fonts/NotoSansCJKkr-OFL.txt`: 공용 Noto를 쓴다.
-- 클리어 화면("탈출 성공"): 원본에 없다. 2026-12-15 결정으로 새 메뉴에서 뺐다. 엔딩 뒤 흐름(지금은 이 화면에서 다시 하기·타이틀로)은 코드 연결 때 정한다.
+- 클리어 화면("탈출 성공"): 원본에 없다. 2026-12-15 결정으로 Esc 메뉴와 떼어 따로 만들었다(`WBP_Clear`, 아래).
+
+## WBP_Clear (원본 없음)
+지금 코드에서는 타이틀·Esc·클리어가 메뉴 코드 한 벌(context 0/1/2)을 같이 써서 클리어 화면이 Esc 메뉴처럼 보였다. 새 위젯에서는 따로 둔다. 아트가 클리어 화면을 주면 이 파일을 그걸로 바꾼다.
+
+| 우리 | 가져온 곳 | 바꾼 점 |
+|---|---|---|
+| `Clear` | 우리 `WBP_Esc`의 `Esc` | 이름만 |
+| `Shade`, `Ui`, `Logo` | `WBP_Esc` 그대로 | `Ui`는 기록 줄까지 들어가게 높이만 바꿈(545) |
+| `Heading` | 우리 `WBP_Settings`의 `Heading` (Noto 66, 제목색) | 글자 "탈출 성공", 로고 아래 y 206, 크기 자동 |
+| `MenuList`, `Row1~2` | `WBP_Esc`의 `Row1~2` | 줄 2개("다시 하기" / "타이틀로"), y 330 |
+| `Notice`, `Notice_Text`, `Notice_Marker` | `WBP_Esc`의 `Notice` | 클리어 기록 한 줄. 견본 글자 "클리어 시간 00:00 · 잡힌 횟수 0"은 코드가 채운다. 메뉴 끝 + 28 |
+| `ControlHint` | `WBP_Esc` | "Esc 돌아가기"를 뺐다. 클리어에서는 Esc가 안 먹는다 |
+
+뺀 것: `Close`(Esc 닫기 배지). 같은 이유다.
+
+## 코드 연결
+화면 연결 코드는 `Game/Source/BabyDoll/WidgetLogic/Menu/`에 있다. 칸 이름을 바꾸면 이 코드도 같이 바꿔야 한다(못 찾으면 로그를 남기고 옛 메뉴 화면이 나온다).
+
+| 코드 | 위젯 | 바꾸는 칸 |
+|---|---|---|
+| `MenuListView` | Title, Esc, Clear | `RowN_Text` 글자·색, `RowN_Highlight`, `Notice`(위치·글자), `ControlKeys_KeyN`(그림·알파), `ControlHint` |
+| `SettingsView` | Settings | `TabN_Plate`(Tab_On/Off), `TabN_Text` 색, `RowN_*` 전부, `Message`(글자·위치), `ControlHint` |
+| `KeyMappingView` | KeyMapping | `Key_*_Highlight`, `Key_*_Label` 색, `Key_*_Cap*`(판·폭·글자), `Reset_Highlight`, `Reset_Text` 색, `Message`, `ControlHint` |
+| `GuideView` | Guide | `LineN_KeyM*`(판·폭·글자·위치), `LineN_Text`, `ControlHint` |
+| `MenuParts` | 공용 | 상태 색 값, "Esc 닫기"(`Close`) 클릭 판정, 키캡 폭 고르기 |
+| `MenuScreens` | 공용 | 화면 하나만 띄우기, 마우스 아래 칸 찾기 |
+
+코드에 있는 배치 값:
+- 값 칸 폭 = 글자 앞 여백(14) + 글자 폭 + 화살표 자리 30. `Reset`(되돌리기) 줄은 글자를 가운데에 둔다.
+- 키캡 폭 = 글자 폭 + 16. 폭별 그림 중 그보다 넓은 가장 좁은 것을 쓰고, 없으면 가장 넓은 그림을 늘린다.
+- 설정 `Message` 위치 = 마지막 줄 끝 + (위젯 견본 8줄 기준 간격 19).
+- 조작 가이드 키캡 간격은 `Line1_Key1`·`Line1_Key2` 자리에서 잰다(10).
+- 화면 전체 흐리게(시작 메뉴 → 게임 전환)는 모든 칸 알파 × fade로 한다. 위젯 파일 알파가 기준이다.

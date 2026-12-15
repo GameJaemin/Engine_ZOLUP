@@ -5,6 +5,7 @@
 #include "HideTableComponent.h"
 #include "InteractionHighlight.h"
 #include "InteractionPromptUi.h"
+#include "WidgetLogic/Menu/MenuScreens.h"
 #include "WidgetLogic/Minigame/MinigameScreens.h"
 #include "PrototypeInputAdapter.h"
 #include "PhysicsProps.h"
@@ -144,6 +145,8 @@ public:
 private:
 	bool HandleWidgetMenu(const InputState& input, float elapsed);
 	void UpdateWidgetMenus(const InputState& input, float elapsed);
+	// 메뉴 화면(WidgetLogic/Menu)을 띄운다. rows는 시작·Esc·클리어 메뉴 줄이다. 새 화면으로 그렸으면 true다.
+	bool UpdateMenuScreens(const InputState& input, bool menu, float fade, const std::vector<std::string>& rows);
 	void UpdateWidgetHud(float elapsed);
 	void UpdateWidgetModals(const InputState& input, float elapsed);
 	// 미니게임 화면(WidgetLogic/Minigame)을 띄운다. 새 화면으로 그렸으면 true다.
@@ -447,6 +450,7 @@ private:
 	PrototypeInputAdapter inputAdapter;
 	InteractionPromptUi interactionPrompt;
 	BabyDoll::WidgetLogic::MinigameScreens minigameScreens;
+	BabyDoll::WidgetLogic::MenuScreens menuScreens;
 	// 대상 외곽선 요청이다. Apply가 World의 메시 컴포넌트 외곽선 값에 넣는다. 상호작용 안내는 InteractionPromptHighlightOwner 칸을 쓴다.
 	InteractionHighlight interactionHighlight;
 	static constexpr const char* InteractionPromptHighlightOwner = "interaction";
@@ -601,6 +605,8 @@ private:
 	bool freeMove = false;
 	// 개발자 도구: 위젯 파일 미니게임 화면 대신 옛 코드 화면을 그린다. 새 화면 시험이 끝나면 옛 화면과 함께 지운다.
 	bool legacyMinigameUi = false;
+	// 개발자 도구: 위젯 파일 메뉴 화면(시작·Esc·클리어·설정·키 매핑·조작 가이드) 대신 옛 코드 화면을 그린다.
+	bool legacyMenuUi = false;
 	float footClipRate = 1.0f;
 	// v5 7.2·7.3 crawl/hide clips: Crawl_Enter before Hide_Idle / Crawl_Loop, Crawl_Exit after.
 	float crawlEnterRemaining = 0.0f, crawlExitRemaining = 0.0f;

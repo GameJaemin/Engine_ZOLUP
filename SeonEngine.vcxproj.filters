@@ -4,6 +4,7 @@
     <Filter Include="Game\Source\BabyDoll"><UniqueIdentifier>{db267647-4237-4ddb-8cd2-2a8205d629ae}</UniqueIdentifier></Filter>
     <Filter Include="Game\Source\BabyDoll\WidgetLogic"><UniqueIdentifier>{2addaab3-5dc8-48bd-8b96-569fca1835c1}</UniqueIdentifier></Filter>
     <Filter Include="Game\Source\BabyDoll\WidgetLogic\Common"><UniqueIdentifier>{cd74c2c8-c3ff-4c90-8f09-5d1f0515e307}</UniqueIdentifier></Filter>
+    <Filter Include="Game\Source\BabyDoll\WidgetLogic\Menu"><UniqueIdentifier>{f15cbb46-348e-4f23-b4cd-fe617c2ff6af}</UniqueIdentifier></Filter>
     <Filter Include="Game\Source\BabyDoll\WidgetLogic\Minigame"><UniqueIdentifier>{fe1d846b-abf9-44fc-bf78-a6197b45a8e3}</UniqueIdentifier></Filter>
     <Filter Include="Engine">
       <UniqueIdentifier>{f8b23e92-c7f9-412a-ace9-3c42c08fa714}</UniqueIdentifier>
@@ -1528,6 +1529,19 @@
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\GeneratorView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\MinigameScreens.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\MinigameScreens.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClInclude>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\MenuFrame.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\GuideView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\GuideView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\KeyMappingView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\KeyMappingView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\MenuListView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\MenuListView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\MenuParts.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\MenuParts.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\MenuScreens.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\MenuScreens.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\SettingsView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\SettingsView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\VoxelDollComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\VoxelDollComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
   </ItemGroup>
