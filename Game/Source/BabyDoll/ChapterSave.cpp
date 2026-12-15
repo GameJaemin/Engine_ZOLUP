@@ -26,16 +26,7 @@ void BabyDollApplication::SaveCheckpoint(bool writeDisk)
 	checkpoint.monster=brain->Capture(); checkpoint.heart=heart->Capture(); checkpoint.soundSequence=hearing->GetSequence();
 	checkpoint.tables.clear();for(const HideTableComponent* table:tables)checkpoint.tables.push_back(table->Capture()); checkpoint.props=physicsProps.Capture(*world);
 	checkpoint.gameplay=CaptureContentGameplay();
-	if(levelScenario)
-	{
-		// Lights shattered by a scripted event (lightsout|, the TRG01_08 glass
-		// step in the special exhibition) stay dark for this run, but a restart
-		// from the checkpoint begins with them lit again. The event that broke
-		// them is already done (its trigger fired), so they do not go out again.
-		LevelScenario saved=*levelScenario;
-		std::erase_if(saved.flags,[](const auto& flag){return flag.first.starts_with("lightsout:");});
-		checkpoint.scenarioState=saved.Encode();
-	}
+	if(levelScenario)checkpoint.scenarioState=levelScenario->Encode();
 	// 온라인 판의 체크포인트는 두 PC 메모리에만 둔다. 각자의 로컬 저장을 덮어쓰지 않는다.
 	if(!writeDisk||online)return;
 	std::filesystem::path path;
