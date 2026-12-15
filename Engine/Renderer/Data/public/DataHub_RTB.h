@@ -475,7 +475,8 @@ namespace Hakko::DataHub
     #define RENDER_LIGHT_MAX 64
     #define RENDER_SHADOW_PRESET_MAX 16     // 레이어당 그림자 프리셋 칸 수 (8 의 배수)
 
-    #define RENDER_BUILTIN_PRECOMPUTE_MAX 8
+    #define RENDER_BUILTIN_PRECOMPUTE_BASE_MAX 8
+    #define RENDER_BUILTIN_PRECOMPUTE_MAX (RENDER_BUILTIN_PRECOMPUTE_BASE_MAX + RENDER_BUILTIN_PRECOMPUTE_BASE_MAX * RENDER_ACTION_NODE_MAX)
     #define RENDER_BUILTIN_FOG_COMPUTE_MAX 2
     #define RENDER_BUILTIN_LOCAL_SDW_MAX (RENDER_SHADOW_PRESET_MAX * (RENDER_SHADOW_PRESET_LOCAL_MAX + 1))
     #define RENDER_BUILTIN_PP_MAX 16
@@ -605,7 +606,7 @@ namespace Hakko::DataHub
 
 
         // EarlyZ | GBuffer: 줄의 시작, inputs[k] = PreCompute 칸 전부 (순서만 지정, 아무것도 안 받음)
-        for (size_t k = 0; k < RENDER_BUILTIN_PRECOMPUTE_MAX; k++)
+        for (size_t k = 0; k < RENDER_BUILTIN_PRECOMPUTE_BASE_MAX; k++)
         {
             actionEarlyZ.inputs[k].RTInputType.fill(Action_Input_OrderOnly);
             actionEarlyZ.inputs[k].DSInputType = Action_Input_OrderOnly;
@@ -617,7 +618,7 @@ namespace Hakko::DataHub
         actionEarlyZ.dataBoxTypeIds[0] = DataBoxType_DataBox_Render3DGeneral;
         actionEarlyZ.dataBoxTypeIds[1] = DataBoxType_DataBox_Render3DOptional;
 
-        for (size_t k = 0; k < RENDER_BUILTIN_PRECOMPUTE_MAX; k++)
+        for (size_t k = 0; k < RENDER_BUILTIN_PRECOMPUTE_BASE_MAX; k++)
         {
             actionGBuffer.inputs[k].RTInputType.fill(Action_Input_OrderOnly);
             actionGBuffer.inputs[k].DSInputType = Action_Input_OrderOnly;
@@ -800,7 +801,7 @@ namespace Hakko::DataHub
         // 피킹용 id 그리기: inputs[k] = PreCompute 칸 전부 (순서만 지정, 아무것도 안 받음)
         // 섀도우처럼 기본 출력 없음! id 텍스처 (정수 포맷 RT) 와 DS 텍스처를 직접 넣고, useRT[0] / useDS 를 켜세요
         // 요청의 데이터 칸 2 = DataBox_RenderPickId (그 물체의 id)
-        for (size_t k = 0; k < RENDER_BUILTIN_PRECOMPUTE_MAX; k++)
+        for (size_t k = 0; k < RENDER_BUILTIN_PRECOMPUTE_BASE_MAX; k++)
         {
             actionPick.inputs[k].RTInputType.fill(Action_Input_OrderOnly);
             actionPick.inputs[k].DSInputType = Action_Input_OrderOnly;

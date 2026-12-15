@@ -434,8 +434,9 @@ struct DX12_RenderActionNode{
 
 enum DX12_BuiltinActionId : uint32_t{
 	DX12_BuiltinActionId_Base = 0,
-	DX12_BuiltinActionId_PreCompute0,
-	DX12_BuiltinActionId_EarlyZ = DX12_BuiltinActionId_PreCompute0 + RENDER_BUILTIN_PRECOMPUTE_MAX,
+	DX12_BuiltinActionId_PreComputeFront0,
+	DX12_BuiltinActionId_PreCompute0 = DX12_BuiltinActionId_PreComputeFront0 + (RENDER_BUILTIN_PRECOMPUTE_MAX - RENDER_BUILTIN_PRECOMPUTE_BASE_MAX),
+	DX12_BuiltinActionId_EarlyZ = DX12_BuiltinActionId_PreCompute0 + RENDER_BUILTIN_PRECOMPUTE_BASE_MAX,
 	DX12_BuiltinActionId_GBuffer,
 	DX12_BuiltinActionId_Pick,
 	DX12_BuiltinActionId_AO,
@@ -456,6 +457,14 @@ enum DX12_BuiltinActionId : uint32_t{
 
 	DX12_BuiltinActionId_Count,
 };
+
+inline static uint32_t GetPreComputeSlot(uint32_t actionId)
+{
+	if (actionId >= DX12_BuiltinActionId_PreCompute0)
+		return actionId - DX12_BuiltinActionId_PreCompute0;
+
+	return actionId - DX12_BuiltinActionId_PreComputeFront0 + RENDER_BUILTIN_PRECOMPUTE_BASE_MAX;
+}
 
 
 #define CS_SLOT_WRITE0 0
@@ -675,7 +684,7 @@ inline static void GetActionMarkerName(uint32_t actionId, wchar_t* out, size_t o
 	else if (actionId >= DX12_BuiltinActionId_Pick)			swprintf_s(out, outCount, L"Pick");
 	else if (actionId >= DX12_BuiltinActionId_GBuffer)		swprintf_s(out, outCount, L"GBuffer");
 	else if (actionId >= DX12_BuiltinActionId_EarlyZ)		swprintf_s(out, outCount, L"EarlyZ");
-	else if (actionId >= DX12_BuiltinActionId_PreCompute0)	swprintf_s(out, outCount, L"PreCompute %u", actionId - DX12_BuiltinActionId_PreCompute0);
+	else if (actionId >= DX12_BuiltinActionId_PreComputeFront0)	swprintf_s(out, outCount, L"PreCompute %u", GetPreComputeSlot(actionId));
 	else													swprintf_s(out, outCount, L"Base");
 }
 
