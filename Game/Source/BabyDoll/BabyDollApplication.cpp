@@ -1372,6 +1372,8 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 		if (caughtTime >= config.caughtDuration)
 		{
 			RestoreCheckpoint();
+			// 엑셀 U3: 체크포인트 재시작 임팩트(2D). 리스폰 대기 화면에서도 들리게 메뉴 소리로 낸다.
+			audio.PlayInterface("checkpoint_restart");
 			ApplyFirstFootRule();
 			// v5 4.14·8.7: after a death the doll sits at the checkpoint
 			// (Wake_Sit) until any key; then Wake_Up plays with input locked.
@@ -1508,6 +1510,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 	soundFrame.monsterState = brain->GetState();
 	soundFrame.bpm = heart->GetBPM();
 	soundFrame.heartbeat = !playerUi || playerUi->heartSound;
+	soundFrame.basement = levelScenario && levelScenario->chapter >= 2;
 	soundFrame.strideCm = config.dollStrideLength;
 	soundFrame.ladderStepCm = config.ladderStep;
 	soundFrame.maxSpeed = config.maxSpeed;
