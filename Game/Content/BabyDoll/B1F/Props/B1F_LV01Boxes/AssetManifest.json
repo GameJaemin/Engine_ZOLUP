@@ -30,10 +30,10 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_LV01Boxes\\B1F_LV01Boxes_Source.blend",
-      "sha256": "38a285d0996dca11ee9bf8b281007edba22f5e55c8e8aaecbfa6df97f4c607b0"
+      "sha256": "e73d8c0f0c3319c04d872f749a457798f8ce5daac5642d8674285d9cbdfb1b25"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_LV01Boxes\\conversion-rq2d42hr",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_LV01Boxes\\conversion-pqde_kiv",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_LV01Boxes",
   "warnings": [
     "Material.001: doubleSided is not represented by the engine material",
@@ -451,7 +451,7 @@
   "files": {
     "AssetDefinition.json": "135b7b72639eb8c03e268f3529a52df06617bbf9bc2b3ddbd657d44a70da46bf",
     "B1F_LV01Boxes.bin": "afd86f692d254d719749bee933e6c73734a88240d51b04b373c76e811af51f51",
-    "B1F_LV01Boxes.gltf": "003d21f187d41f72fe207e58103f0e12f753db8f4db9e91d7e6ab172c9420bcc",
+    "B1F_LV01Boxes.gltf": "9612f1389a5804ca84ded6251bc3b69b187d8cee31f94898cfc84b6a59974f9f",
     "Textures/Texture0.png": "8467454321f5fb3b2349c2071fe171b25d72ee26df89f484654ebed4c0590958",
     "Textures/Texture1.png": "8a0e0e3bcc545f622813dc418148ac5fb0f44f67feebeac4d5b2668ff8ca5e4b",
     "Textures/Texture2.png": "ac18a55d5c33c463c05bce5c92ba628b1691573b2fd54483d1f9e7bc394575e2",
