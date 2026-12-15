@@ -2119,7 +2119,9 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   // Engine Begin/EndOverlap owns contact state. Consume it in document order
   // on the simulation tick, keeping cut/ride deferral and checkpoint inside
   // state separate from physical contact state. Never run scripts in callbacks.
-  if (s.cut <= 0 && s.ride <= 0)
+  // The down belt (ride 1) is walked freely, so the volumes along it (belt.seg
+  // -> signal tower lights) must fire while the player passes them.
+  if (s.cut <= 0 && (s.ride <= 0 || s.ride == 1))
     for (const auto &item : contentScene->document.items) {
       if (item.triggerEvent != "enter" || !item.enabled || s.Flag("disabled:"+item.designID))
         continue;
