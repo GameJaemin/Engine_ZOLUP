@@ -432,6 +432,8 @@ private:
 	/** 손에 든 물건이 머리 위에 얹는 물건(미끼, B1F 배터리)인지. CarriedOnHead 참고. */
 	bool HeldItemOnHead() const;
 	void ScenarioBreak(const std::string& id);
+	void ScenarioRepair(const std::string& id);
+	void ApplyRestartPrelude(std::size_t firstRun);
 	void RefreshScenarioVisuals();
 	void DrawScenario();
 	void PresentScenarioCamera();

@@ -1016,6 +1016,10 @@ void BabyDollApplication::RestoreCheckpoint()
 		// him right beside the respawn, still chasing: every restart was another
 		// death. Restart him in patrol, away from the respawn when too close.
 		if(monsterPlaced)brain->Reset(SafeScenarioRestart(brain->GetPosition(),checkpoint.playerPosition));
+		// "restart" triggers replay what the save was taken after (e.g. repair + knock the B1 doll-room door).
+		const std::size_t restartRuns = levelScenario->runs.size();
+		ScenarioEvent("restart");
+		ApplyRestartPrelude(restartRuns);
 		RefreshScenarioVisuals();}
 	previousMonsterPosition = brain->GetPosition();
 	previousMonsterYaw = brain->GetYaw();

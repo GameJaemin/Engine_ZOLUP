@@ -1,0 +1,22 @@
+{
+	"maxParticles": 1,
+	"emitMode": "Burst",
+	"burstCount": 1,
+	"burstIntervalMin": 0.001,
+	"burstIntervalMax": 0.001,
+	"shape": "Sphere",
+	"speedMin": 0.0,
+	"speedMax": 0.0,
+	"lifeMin": 0.001,
+	"lifeMax": 0.001,
+	"sizeMin": 13.0,
+	"sizeMax": 13.0,
+	"sizeEnd": 3.0,
+	"acceleration": [0.0, 0.0, 0.0],
+	"startColor": [0.6, 0.85, 1.0],
+	"endColor": [0.6, 0.85, 1.0],
+	"brightness": 3.2,
+	"blendMode": "Additive",
+	"flashIntensity": 0.0,
+	"texture": "Game/Content/VFX/CableElectric/T_CableStar.png"
+}

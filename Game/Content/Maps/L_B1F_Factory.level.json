@@ -1,6 +1,6 @@
 {
 	"activeCamera": null,
-	"folders": ["Lighting", "B1F_Floor_Lower", "B1F_Floor_Upper", "B1F_Wall_Lower", "B1F_Wall_Upper", "B1F_Ceiling", "B1F_DoorFrames", "B1F_Lighting_RenderMap", "B1F_Props", "B1F_Pipes", "B1F_Lamps", "B1F_Animated", "B1F_Ducks", "Game Settings", "Actors", "B1F Props/Gameplay", "B1 Presentation", "B1 Navigation", "Unreal/B1F Exit", "Unreal/B1F Start", "Unreal/B1F Belt", "B1 LV02 V04/Upper", "B1 LV02 V04/Lower", "B1 LV02 V04/Triggers", "B1 LV02 V04/상층부", "B1 LV02 V04/Art Slots (임시 큐브)", "B1F Props/Hiding Tables", "B1 LV02 V04", "B1F_Props/유리 파편"],
+	"folders": ["Lighting", "B1F_Floor_Lower", "B1F_Floor_Upper", "B1F_Wall_Lower", "B1F_Wall_Upper", "B1F_Ceiling", "B1F_DoorFrames", "B1F_Lighting_RenderMap", "B1F_Props", "B1F_Pipes", "B1F_Lamps", "B1F_Animated", "B1F_Ducks", "Game Settings", "Actors", "B1F Props/Gameplay", "B1 Presentation", "B1 Navigation", "Unreal/B1F Exit", "Unreal/B1F Start", "Unreal/B1F Belt", "B1 LV02 V04/Upper", "B1 LV02 V04/Lower", "B1 LV02 V04/Triggers", "B1 LV02 V04/상층부", "B1 LV02 V04/Art Slots (임시 큐브)", "B1F Props/Hiding Tables", "B1 LV02 V04", "B1F_Props/유리 파편", "B1F_PowerFlow"],
 	"objects": [{
 			"id": "da96d34e-2c92-5313-8d32-f3c9eae9fe74",
 			"name": "B1F | Lighting",
@@ -266,7 +266,7 @@
 				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
-						"collisionPreset": "BlockAll",
+						"collisionPreset": "SceneryWall",
 						"customCollision": [],
 						"localCenter": [0.0, 0.0, 0.0],
 						"localHalfExtents": [653.7303, 550.0001, 10.000038]
@@ -13871,6 +13871,75 @@
 					"targetName": "트리거 실행 단계"
 				}]
 		}, {
+			"id": "e566a1fb-2d4f-5222-8143-3e0034300641",
+			"name": "TRG_BOARD 컨베이어 출입문 열림 → 하행 벨트 바로 탑승",
+			"folder": "B1 LV02 V04/Triggers",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [2700.0, 800.0, 700.0],
+				"rotation": [0.0, -0.7071068, 0.0, 0.7071068],
+				"scale": [5.6, 3.0, 2.2]
+			},
+			"overrides": [{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [0.35, 0.4, 0.45]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [50.0, 50.0, 50.0]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "TRG_BOARD"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "e566a1fb-2d4f-5222-8143-3e0034300641"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "open"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": "conveyor.door"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "!belt.up"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "board|belt.top"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}],
+			"removedObjects": [{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}]
+		}, {
 			"id": "416f9614-ff24-544d-a703-a67480e7b8fb",
 			"name": "TRG02_15",
 			"folder": "B1 LV02 V04/Triggers",
@@ -13985,6 +14054,69 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
+				}],
+			"removedObjects": [{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}]
+		}, {
+			"id": "0a6807bd-79f2-5a61-b39e-949709449c31",
+			"name": "TRG02_16R 재시작 · 강화문 다시 두드림",
+			"folder": "B1 LV02 V04/Triggers",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [2415.0, 100.0, -3150.0],
+				"rotation": [0.0, -0.7071068, 0.0, 0.7071068],
+				"scale": [3.2, 3.0, 3.2]
+			},
+			"overrides": [{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [0.35, 0.4, 0.45]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [50.0, 50.0, 50.0]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "TRG02_16R"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "0a6807bd-79f2-5a61-b39e-949709449c31"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "broken:doll.shutter,!power"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "repair|doll.shutter\nspawn|doll.door.front\nsay|무언가가 강화문을 쾅쾅 두드리고 있다\nknock|doll.shutter\nshutter|doll.shutter|open\nbreak|doll.shutter\nsay|강화문이 부서졌다!\nflag|chase|1"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "restart"
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -19107,5 +19239,5214 @@
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			}
+		}, {
+			"id": "a7040319-edb7-4288-820e-c21a2444bad6",
+			"name": "상층 조명 (상층 발전기 후 켜짐 · upper.generator.on)",
+			"folder": "B1F_Lighting_RenderMap",
+			"children": ["23041e85-7b2e-5f04-8aa1-edd971f8ab6c", "736bcaf9-8804-5173-8ffa-bb6c1d4292a4", "5a9df721-e1f4-58e8-a486-fdbce4d07f23", "2c3b79cb-ead1-4a29-a107-76087c324817", "a1933812-dbe5-4fb3-a828-d85aa7d081ef"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 2,
+						"condition": "upper.generator.on",
+						"hiddenUntil": true,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0
+					}
+				}]
+		}, {
+			"id": "3ab8cff1-f5a6-5fb2-9813-9e8137eaf3e6",
+			"name": "전류 흐름 · 상층 배터리 → 상층 발전기 (upper.power)",
+			"folder": "B1F_PowerFlow",
+			"children": ["8c57f4ba-522d-5a3a-863c-ed9f76f3c186", "0600da49-db1a-5d01-933a-72b3e30e7c4d", "19a490cb-cf59-5587-bbfc-ba8e83ada859"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 2,
+						"condition": "upper.power,!upper.generator.on",
+						"hiddenUntil": true,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0
+					}
+				}]
+		}, {
+			"id": "8c57f4ba-522d-5a3a-863c-ed9f76f3c186",
+			"name": "전류 경로 (배관 표면)",
+			"children": ["6256e3f6-8d2f-5cf6-9de3-20c9fbd7549d", "bcf6241a-e310-5aa7-a53b-6a7642dc966c", "511def04-49cc-5938-9610-33367fd1ffde", "6cabd23f-e676-545d-9b22-5e82184829b2", "150b635d-da10-50c5-aa47-30b8d03d6891", "1a1d290e-b525-57e6-a973-4e4404cc43dd", "086be8bb-d779-5ed6-9c48-3adfc0311b96", "b79a92d9-4f28-5bd1-a48d-e4ab89a980c7", "84b0d65c-80c8-59fc-8739-06c3e0de3fd2", "a47b3a35-ec95-5aab-93c3-10a1cee59d39", "c202f41e-7d92-52ef-8ab1-90c6deaa2eee", "06f20376-bc54-51d8-ae8a-bc8bab88feee", "a2472e78-66e1-57ac-9787-ea2fdafbb2d3", "bacf566d-593b-5efb-9ac8-2e2ef4c4c058", "3974f67c-87b0-574b-afef-cf31a784f6f7", "56ec3e06-5869-5485-b0cd-dd0f6a4a8583", "bfc85da3-1a42-57d6-aab6-b910ee870b93", "908b8c63-f056-5d62-9843-a9c4ffc6896a", "305ab0e5-24a9-58d2-85a3-91cdc3140811"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineComponent",
+					"fields": {
+						"points": ["6256e3f6-8d2f-5cf6-9de3-20c9fbd7549d", "bcf6241a-e310-5aa7-a53b-6a7642dc966c", "511def04-49cc-5938-9610-33367fd1ffde", "6cabd23f-e676-545d-9b22-5e82184829b2", "150b635d-da10-50c5-aa47-30b8d03d6891", "1a1d290e-b525-57e6-a973-4e4404cc43dd", "086be8bb-d779-5ed6-9c48-3adfc0311b96", "b79a92d9-4f28-5bd1-a48d-e4ab89a980c7", "84b0d65c-80c8-59fc-8739-06c3e0de3fd2", "a47b3a35-ec95-5aab-93c3-10a1cee59d39", "c202f41e-7d92-52ef-8ab1-90c6deaa2eee", "06f20376-bc54-51d8-ae8a-bc8bab88feee", "a2472e78-66e1-57ac-9787-ea2fdafbb2d3", "bacf566d-593b-5efb-9ac8-2e2ef4c4c058", "3974f67c-87b0-574b-afef-cf31a784f6f7", "56ec3e06-5869-5485-b0cd-dd0f6a4a8583", "bfc85da3-1a42-57d6-aab6-b910ee870b93", "908b8c63-f056-5d62-9843-a9c4ffc6896a", "305ab0e5-24a9-58d2-85a3-91cdc3140811"]
+					}
+				}]
+		}, {
+			"id": "6256e3f6-8d2f-5cf6-9de3-20c9fbd7549d",
+			"name": "경로 점 01",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-545.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "bcf6241a-e310-5aa7-a53b-6a7642dc966c",
+			"name": "경로 점 02",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-570.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "511def04-49cc-5938-9610-33367fd1ffde",
+			"name": "경로 점 03",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-595.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "6cabd23f-e676-545d-9b22-5e82184829b2",
+			"name": "경로 점 04",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-645.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "150b635d-da10-50c5-aa47-30b8d03d6891",
+			"name": "경로 점 05",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-745.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "1a1d290e-b525-57e6-a973-4e4404cc43dd",
+			"name": "경로 점 06",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-945.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "086be8bb-d779-5ed6-9c48-3adfc0311b96",
+			"name": "경로 점 07",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-947.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "b79a92d9-4f28-5bd1-a48d-e4ab89a980c7",
+			"name": "경로 점 08",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1147.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "84b0d65c-80c8-59fc-8739-06c3e0de3fd2",
+			"name": "경로 점 09",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1247.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "a47b3a35-ec95-5aab-93c3-10a1cee59d39",
+			"name": "경로 점 10",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1297.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "c202f41e-7d92-52ef-8ab1-90c6deaa2eee",
+			"name": "경로 점 11",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1322.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "06f20376-bc54-51d8-ae8a-bc8bab88feee",
+			"name": "경로 점 12",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "a2472e78-66e1-57ac-9787-ea2fdafbb2d3",
+			"name": "경로 점 13",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 830.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "bacf566d-593b-5efb-9ac8-2e2ef4c4c058",
+			"name": "경로 점 14",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 805.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "3974f67c-87b0-574b-afef-cf31a784f6f7",
+			"name": "경로 점 15",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 755.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "56ec3e06-5869-5485-b0cd-dd0f6a4a8583",
+			"name": "경로 점 16",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 750.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "bfc85da3-1a42-57d6-aab6-b910ee870b93",
+			"name": "경로 점 17",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 700.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "908b8c63-f056-5d62-9843-a9c4ffc6896a",
+			"name": "경로 점 18",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 675.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "305ab0e5-24a9-58d2-85a3-91cdc3140811",
+			"name": "경로 점 19",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 650.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "0600da49-db1a-5d01-933a-72b3e30e7c4d",
+			"name": "전류 1",
+			"children": ["a8a65fd5-1749-5403-a838-9a93c2f59687", "8cc2d9c7-a24b-5efa-8ccd-a5292c14b74e", "e5969388-0aff-573b-afe7-2d3d217fb95a"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-545.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "8c57f4ba-522d-5a3a-863c-ed9f76f3c186",
+						"animationMethod": 1,
+						"maxSpeed": 700.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.0,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}, {
+					"type": "AudioComponent",
+					"fields": {
+						"clip": {
+							"path": "Game/Content/VFX/CableElectric/CableCurrentHum.wav"
+						},
+						"volume": 0.16,
+						"looping": true,
+						"autoPlay": true,
+						"attenuationDistances": [80.0, 700.0]
+					}
+				}]
+		}, {
+			"id": "a8a65fd5-1749-5403-a838-9a93c2f59687",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "8cc2d9c7-a24b-5efa-8ccd-a5292c14b74e",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "e5969388-0aff-573b-afe7-2d3d217fb95a",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "19a490cb-cf59-5587-bbfc-ba8e83ada859",
+			"name": "전류 2",
+			"children": ["5cb903ca-d989-5f1c-a4aa-58f9c4427a65", "4b1bcea4-413a-5e56-88f8-2a1614ad93d2", "c8565f5a-40c1-536f-a2b2-872a37cb578a"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-545.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "8c57f4ba-522d-5a3a-863c-ed9f76f3c186",
+						"animationMethod": 1,
+						"maxSpeed": 700.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.5,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}]
+		}, {
+			"id": "5cb903ca-d989-5f1c-a4aa-58f9c4427a65",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "4b1bcea4-413a-5e56-88f8-2a1614ad93d2",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "c8565f5a-40c1-536f-a2b2-872a37cb578a",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "f7c53011-6c50-5e0f-8676-8491b3a72326",
+			"name": "전류 흐름 · 상층 발전기 → 후방 → 하층 연결부 (upper.generator.on)",
+			"folder": "B1F_PowerFlow",
+			"children": ["04bfe7ae-a84c-5263-9966-7f7a6a3eea61", "ecf8c6d7-a592-5670-bbd4-3b65bcdda464", "ff1e83d6-3c70-5561-8cff-22c81bc38c0c", "edf8826c-dc80-50cf-8bf9-269c892a1977", "2bd0cb11-9c18-5eb8-af32-4602d251288c", "c1154338-e451-5b2f-a498-6068d66f9071", "f0bde177-fc94-5adc-bf3e-548fe78a00db", "aa7f7729-b10b-5d5d-97dd-6a2b89023b8f", "dcb17bad-660f-568e-a0d1-08ee5a18fd7b", "63bdb021-060a-53ff-a529-e92dda63c98b", "23faf20b-dd42-53ff-b88d-170f1ab85e26", "3deb7ddf-7dad-5934-9c0f-72c739c0be5b", "1bc0a7b5-1a32-598f-93de-86a509e00f0f"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 2,
+						"condition": "upper.generator.on",
+						"hiddenUntil": true,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0
+					}
+				}]
+		}, {
+			"id": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
+			"name": "전류 경로 (배관 표면)",
+			"children": ["a603b31e-d27e-5502-ba95-981db6eebb12", "98011d2f-03ac-539a-b12c-f9b874d0e6c3", "5c00340c-a043-5b31-b83f-c043ac5ad323", "ab8913d6-0e92-5ce8-bae2-867bae104880", "0d838f44-9043-5d6b-b330-3080eb74ee5f", "85b674d2-f031-58cd-8af4-98dcb2e46db0", "399dd44b-24fe-5a32-aa24-eb53c9ec24bb", "8558e6fa-dc55-54a9-9c08-11f277f6a403", "7020032c-f633-5c18-8eb9-bdd74cc5c2aa", "25b180bb-852f-572a-8184-40718f31e680", "66917962-0cf0-5684-b107-2d6a7a8dceb6", "7a7f1df0-d787-5623-97e1-4a2a1a06ac33", "0a3a15be-9ca8-5603-819e-b6ed432b7ed5", "cb21852e-0bad-5cc2-b120-5c16d99c5782", "0e1555b8-34f6-5d83-b57b-dfc06e6a2fcd", "b2da8697-69e7-5bda-bcb7-6dcf6dfd4327", "9899d6bf-1f3a-5de3-8855-2d9a508ee697", "55af9cf2-0466-5c39-96c2-1c9f2c5040ce", "4739e9d7-39b1-598c-8ddc-c8c39c717c0e", "27604fb1-9a20-5c26-8763-5ec33496fa20", "7334d83c-a17c-5697-9d5e-1f9801f3a349", "14085478-3ba6-5835-98c6-58473d6c6784", "14a1b624-0dd5-5e24-9d78-1f0cc7a56d5e", "f17b31d2-948e-5ce1-a44c-f7e78e2b1789", "bd2f4085-1440-5503-9a2d-053ad5612336", "03f12150-64f8-5cdd-9f01-fc620a7363e8", "608d02b3-b787-5d8e-9d56-21acd96b4114", "02a3629c-9384-59b3-9fbe-f630e21303d8", "63d34d4b-096f-5ff6-a644-25ed7d6d11b9", "d13a05b5-bc04-5710-9ccc-c7391e295282", "d2f90832-04ef-5952-a8b3-e466df287ec0", "88f61c40-9bf5-55be-8991-8e3ab0e82565", "ceb74cc6-a0c1-517d-9e21-84637ddbe18c", "1b4d5419-f98f-514c-9887-510b2fc97a1d", "fcdfe013-caca-5e41-aa08-b2dc8aa81c33", "29992269-3cd3-519b-b7a0-bcd11b62bfd8", "a94db7a0-4289-5a8f-b66e-3e56cd4c5356", "6935ccdc-f185-5832-ba00-86a72bec65e7", "6df840b5-3145-5f02-abe2-494eb46b335a", "41018178-0836-5088-a70c-9305acbc265d", "1fd993e3-7b32-567b-9b12-ff9b824af9bb", "5a481651-5437-5b68-859d-ff93a5bb09a4", "84092247-27b5-59c4-968a-b0a8e7642f57", "f1fa53df-865d-56b6-bfcc-c67e2fcdb0df", "26d50b5e-e577-575b-bb26-04aac05ff454", "e08a9900-7dda-5d66-baea-8ea20474f744", "84a0dbd1-7625-52fc-9ec8-43a682b0f55f", "b458560a-0201-5cc7-af9d-54ffd0a2f76c", "dc874b38-874c-5a13-8fb1-03e48224e274", "54776caa-a8f2-5d84-86a0-6a7af1620be4", "e4d9f3c5-8530-5c79-a279-013eda67a9a0", "7f5639af-1353-5d15-b1f2-119e03a9b9bb", "cd7da580-2a61-5da7-bc52-f3567afed674", "2c3a6690-749b-5502-a3b8-1a7f2b5de8ef", "1140abdc-6e52-5114-b116-c40edf943fc0", "8dd6d9c5-248f-5c2c-8c08-9e766676daf3", "c934b393-7f92-5925-9385-5e7e3cfecff8", "59eddf98-71bc-531c-87f3-c3ab40fbd6ee", "af84aaec-2ab0-535d-a1e0-a21fe2acc8c1", "236cc7ea-18a6-549e-9ac1-cd17ab86c1cb", "ee41eae0-6366-5b6e-9afa-6305dc0c793f", "7035d98c-8824-53ca-ac3f-e1eed8d0b46a", "77c238ca-8ffa-56d9-be10-fe256e63690d", "ed1f0590-cb69-50aa-becc-5e1e98078780", "ffd0dc1d-44c9-540a-a9bc-7889ca6b1699", "3ce1ce66-f170-5dbd-9819-5348c34d905b", "e55b6f18-375d-558d-a5f1-641ad3b75615", "7bd900d9-0746-56df-ba86-00912cceb8ad", "62443ae8-f4a6-51d1-a0e5-9e5ab5fa7973", "4a887677-e1a0-5824-9334-1f3f81391704", "337448f3-5a09-591c-ab20-a54a98fe18fd", "1d49d067-8880-510e-ae6e-5219b3b9af0c", "b2629dd3-a0c7-5102-9fe2-00331f9562bc", "2d65cea3-09b7-5138-8feb-46b7d0596df0", "f669add4-9b12-5bd7-b9f9-f06c207df289", "4e9fd3de-cf8e-5ebe-8338-dd362cc8efb0", "a6b49fd9-017a-5b95-9fdc-41b87c3dec0a", "1d3be8aa-7639-5f87-8d0d-0df15db1cf02", "950755c3-2e72-5056-9f9a-4c36b11199b1", "2b889407-5f5a-5b52-bc22-e17a18979f33", "29416e49-b6ba-580a-afb8-0c589a8a3df1", "9ab265a4-2f29-5bfb-9fd4-ec06c60039fb", "7f059398-4327-5c3b-9d73-136e0f456a12", "cc552f93-514e-540b-a3df-569d531db0a4", "5612a9f2-6608-5124-8e20-114a3e6af61e", "214f67d3-70f7-5674-8fa9-90b068a0e40b", "5c5f3566-15ae-5d48-97c9-16d78f9578ba", "8bbe7d51-f17f-5296-81fd-1a7d6981126f", "3ab21faa-869f-59bc-b758-022186ecf734", "61f26ab6-baf2-5c55-b4f8-74379747073e", "f58082a1-578b-5d2e-bb08-4a241c895263", "28b187fc-edbe-5655-a96e-de7c6665f3b0", "9e73e506-4efa-54c5-974a-0f6cde334cbc", "aee386c7-4de2-5ef8-b8bb-0a186af48b3a", "42b79e88-5673-52a9-b2a0-4ca434d09795", "8b73df4e-5625-58ae-a109-09627afffa8c", "eacd3479-3ecd-5715-a136-4155bbbd50ca", "a75fc134-1b90-5bbc-bc0b-4430c765204d", "40e9a4d7-854a-5b5d-af5e-f48546ca59b1", "1acb791a-1bf4-54c6-ac25-5e951ff01c12", "625b35d2-c29c-5579-81d8-ff5a45ae4172", "f230fd00-2f75-573b-bf25-592b5f5fbc99", "a1a9e6e0-7b5f-584e-ae3b-1fd3392faab2", "598f91ca-6389-5f51-9f8a-323d7971a9c6", "a1e1fbd9-5cfa-594b-b994-0748fad2db13", "dea06ea2-2314-5736-9816-dc97e2ea786d", "ab3f219d-0e2b-551b-b656-263b8f1ac460", "e120cfd8-2d5e-50c2-b18d-69c39cac0873", "e5ccb6ba-0704-5bac-bc62-01084416a844", "b29b4fb2-2924-5dff-9580-1716aa2941b0", "866ac6c9-054e-5d57-bb39-2e32839c407d", "8195242a-44f2-54a7-bbb2-077d7d145d50", "4705f929-8699-5e95-bf33-3f46bd2a2898", "cbec1e6b-7c38-5e8a-b4ca-2a27ba86b7f9", "31dc620f-f564-5ef7-be25-d21eb193bb67", "5684a3a3-ad6e-58fb-9e1a-51269a39668a", "1215418e-c6c1-5290-b491-fb72efae3c97", "87cf2cdd-d108-569c-9beb-5b1eecd1aea2", "674ef365-0096-5003-95c2-9ac2bf508835", "2fc7462f-39b9-5eab-9c48-ef8a6310c03d", "c241c953-cb2b-58e8-836c-872f7a044c8f", "eef18ef0-392e-5f43-bb97-d37997d81414", "d17b0393-abb2-5a50-b6ce-b973ff0a6407", "b3ee1e54-f9e4-5cc6-987d-48d2b162fc47", "141933e8-cc34-5d4e-a456-dc7eca793459", "655589ad-548a-5661-87fc-04d64a46bd30", "7b448abf-3cb1-54dc-8a4e-0de028dfab06", "1f0e20e6-1b97-5f9c-9fc6-87d0bd04d0f2", "3fe8f555-dd73-5ae7-ad3a-25dca6a8fb12", "dea62758-9103-54f1-8b77-7970066bb7e1"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineComponent",
+					"fields": {
+						"points": ["a603b31e-d27e-5502-ba95-981db6eebb12", "98011d2f-03ac-539a-b12c-f9b874d0e6c3", "5c00340c-a043-5b31-b83f-c043ac5ad323", "ab8913d6-0e92-5ce8-bae2-867bae104880", "0d838f44-9043-5d6b-b330-3080eb74ee5f", "85b674d2-f031-58cd-8af4-98dcb2e46db0", "399dd44b-24fe-5a32-aa24-eb53c9ec24bb", "8558e6fa-dc55-54a9-9c08-11f277f6a403", "7020032c-f633-5c18-8eb9-bdd74cc5c2aa", "25b180bb-852f-572a-8184-40718f31e680", "66917962-0cf0-5684-b107-2d6a7a8dceb6", "7a7f1df0-d787-5623-97e1-4a2a1a06ac33", "0a3a15be-9ca8-5603-819e-b6ed432b7ed5", "cb21852e-0bad-5cc2-b120-5c16d99c5782", "0e1555b8-34f6-5d83-b57b-dfc06e6a2fcd", "b2da8697-69e7-5bda-bcb7-6dcf6dfd4327", "9899d6bf-1f3a-5de3-8855-2d9a508ee697", "55af9cf2-0466-5c39-96c2-1c9f2c5040ce", "4739e9d7-39b1-598c-8ddc-c8c39c717c0e", "27604fb1-9a20-5c26-8763-5ec33496fa20", "7334d83c-a17c-5697-9d5e-1f9801f3a349", "14085478-3ba6-5835-98c6-58473d6c6784", "14a1b624-0dd5-5e24-9d78-1f0cc7a56d5e", "f17b31d2-948e-5ce1-a44c-f7e78e2b1789", "bd2f4085-1440-5503-9a2d-053ad5612336", "03f12150-64f8-5cdd-9f01-fc620a7363e8", "608d02b3-b787-5d8e-9d56-21acd96b4114", "02a3629c-9384-59b3-9fbe-f630e21303d8", "63d34d4b-096f-5ff6-a644-25ed7d6d11b9", "d13a05b5-bc04-5710-9ccc-c7391e295282", "d2f90832-04ef-5952-a8b3-e466df287ec0", "88f61c40-9bf5-55be-8991-8e3ab0e82565", "ceb74cc6-a0c1-517d-9e21-84637ddbe18c", "1b4d5419-f98f-514c-9887-510b2fc97a1d", "fcdfe013-caca-5e41-aa08-b2dc8aa81c33", "29992269-3cd3-519b-b7a0-bcd11b62bfd8", "a94db7a0-4289-5a8f-b66e-3e56cd4c5356", "6935ccdc-f185-5832-ba00-86a72bec65e7", "6df840b5-3145-5f02-abe2-494eb46b335a", "41018178-0836-5088-a70c-9305acbc265d", "1fd993e3-7b32-567b-9b12-ff9b824af9bb", "5a481651-5437-5b68-859d-ff93a5bb09a4", "84092247-27b5-59c4-968a-b0a8e7642f57", "f1fa53df-865d-56b6-bfcc-c67e2fcdb0df", "26d50b5e-e577-575b-bb26-04aac05ff454", "e08a9900-7dda-5d66-baea-8ea20474f744", "84a0dbd1-7625-52fc-9ec8-43a682b0f55f", "b458560a-0201-5cc7-af9d-54ffd0a2f76c", "dc874b38-874c-5a13-8fb1-03e48224e274", "54776caa-a8f2-5d84-86a0-6a7af1620be4", "e4d9f3c5-8530-5c79-a279-013eda67a9a0", "7f5639af-1353-5d15-b1f2-119e03a9b9bb", "cd7da580-2a61-5da7-bc52-f3567afed674", "2c3a6690-749b-5502-a3b8-1a7f2b5de8ef", "1140abdc-6e52-5114-b116-c40edf943fc0", "8dd6d9c5-248f-5c2c-8c08-9e766676daf3", "c934b393-7f92-5925-9385-5e7e3cfecff8", "59eddf98-71bc-531c-87f3-c3ab40fbd6ee", "af84aaec-2ab0-535d-a1e0-a21fe2acc8c1", "236cc7ea-18a6-549e-9ac1-cd17ab86c1cb", "ee41eae0-6366-5b6e-9afa-6305dc0c793f", "7035d98c-8824-53ca-ac3f-e1eed8d0b46a", "77c238ca-8ffa-56d9-be10-fe256e63690d", "ed1f0590-cb69-50aa-becc-5e1e98078780", "ffd0dc1d-44c9-540a-a9bc-7889ca6b1699", "3ce1ce66-f170-5dbd-9819-5348c34d905b", "e55b6f18-375d-558d-a5f1-641ad3b75615", "7bd900d9-0746-56df-ba86-00912cceb8ad", "62443ae8-f4a6-51d1-a0e5-9e5ab5fa7973", "4a887677-e1a0-5824-9334-1f3f81391704", "337448f3-5a09-591c-ab20-a54a98fe18fd", "1d49d067-8880-510e-ae6e-5219b3b9af0c", "b2629dd3-a0c7-5102-9fe2-00331f9562bc", "2d65cea3-09b7-5138-8feb-46b7d0596df0", "f669add4-9b12-5bd7-b9f9-f06c207df289", "4e9fd3de-cf8e-5ebe-8338-dd362cc8efb0", "a6b49fd9-017a-5b95-9fdc-41b87c3dec0a", "1d3be8aa-7639-5f87-8d0d-0df15db1cf02", "950755c3-2e72-5056-9f9a-4c36b11199b1", "2b889407-5f5a-5b52-bc22-e17a18979f33", "29416e49-b6ba-580a-afb8-0c589a8a3df1", "9ab265a4-2f29-5bfb-9fd4-ec06c60039fb", "7f059398-4327-5c3b-9d73-136e0f456a12", "cc552f93-514e-540b-a3df-569d531db0a4", "5612a9f2-6608-5124-8e20-114a3e6af61e", "214f67d3-70f7-5674-8fa9-90b068a0e40b", "5c5f3566-15ae-5d48-97c9-16d78f9578ba", "8bbe7d51-f17f-5296-81fd-1a7d6981126f", "3ab21faa-869f-59bc-b758-022186ecf734", "61f26ab6-baf2-5c55-b4f8-74379747073e", "f58082a1-578b-5d2e-bb08-4a241c895263", "28b187fc-edbe-5655-a96e-de7c6665f3b0", "9e73e506-4efa-54c5-974a-0f6cde334cbc", "aee386c7-4de2-5ef8-b8bb-0a186af48b3a", "42b79e88-5673-52a9-b2a0-4ca434d09795", "8b73df4e-5625-58ae-a109-09627afffa8c", "eacd3479-3ecd-5715-a136-4155bbbd50ca", "a75fc134-1b90-5bbc-bc0b-4430c765204d", "40e9a4d7-854a-5b5d-af5e-f48546ca59b1", "1acb791a-1bf4-54c6-ac25-5e951ff01c12", "625b35d2-c29c-5579-81d8-ff5a45ae4172", "f230fd00-2f75-573b-bf25-592b5f5fbc99", "a1a9e6e0-7b5f-584e-ae3b-1fd3392faab2", "598f91ca-6389-5f51-9f8a-323d7971a9c6", "a1e1fbd9-5cfa-594b-b994-0748fad2db13", "dea06ea2-2314-5736-9816-dc97e2ea786d", "ab3f219d-0e2b-551b-b656-263b8f1ac460", "e120cfd8-2d5e-50c2-b18d-69c39cac0873", "e5ccb6ba-0704-5bac-bc62-01084416a844", "b29b4fb2-2924-5dff-9580-1716aa2941b0", "866ac6c9-054e-5d57-bb39-2e32839c407d", "8195242a-44f2-54a7-bbb2-077d7d145d50", "4705f929-8699-5e95-bf33-3f46bd2a2898", "cbec1e6b-7c38-5e8a-b4ca-2a27ba86b7f9", "31dc620f-f564-5ef7-be25-d21eb193bb67", "5684a3a3-ad6e-58fb-9e1a-51269a39668a", "1215418e-c6c1-5290-b491-fb72efae3c97", "87cf2cdd-d108-569c-9beb-5b1eecd1aea2", "674ef365-0096-5003-95c2-9ac2bf508835", "2fc7462f-39b9-5eab-9c48-ef8a6310c03d", "c241c953-cb2b-58e8-836c-872f7a044c8f", "eef18ef0-392e-5f43-bb97-d37997d81414", "d17b0393-abb2-5a50-b6ce-b973ff0a6407", "b3ee1e54-f9e4-5cc6-987d-48d2b162fc47", "141933e8-cc34-5d4e-a456-dc7eca793459", "655589ad-548a-5661-87fc-04d64a46bd30", "7b448abf-3cb1-54dc-8a4e-0de028dfab06", "1f0e20e6-1b97-5f9c-9fc6-87d0bd04d0f2", "3fe8f555-dd73-5ae7-ad3a-25dca6a8fb12", "dea62758-9103-54f1-8b77-7970066bb7e1"]
+					}
+				}]
+		}, {
+			"id": "a603b31e-d27e-5502-ba95-981db6eebb12",
+			"name": "경로 점 01",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 650.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "98011d2f-03ac-539a-b12c-f9b874d0e6c3",
+			"name": "경로 점 02",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 675.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "5c00340c-a043-5b31-b83f-c043ac5ad323",
+			"name": "경로 점 03",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 700.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "ab8913d6-0e92-5ce8-bae2-867bae104880",
+			"name": "경로 점 04",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 750.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "0d838f44-9043-5d6b-b330-3080eb74ee5f",
+			"name": "경로 점 05",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 755.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "85b674d2-f031-58cd-8af4-98dcb2e46db0",
+			"name": "경로 점 06",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 805.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "399dd44b-24fe-5a32-aa24-eb53c9ec24bb",
+			"name": "경로 점 07",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 830.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "8558e6fa-dc55-54a9-9c08-11f277f6a403",
+			"name": "경로 점 08",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "7020032c-f633-5c18-8eb9-bdd74cc5c2aa",
+			"name": "경로 점 09",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1322.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "25b180bb-852f-572a-8184-40718f31e680",
+			"name": "경로 점 10",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1297.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "66917962-0cf0-5684-b107-2d6a7a8dceb6",
+			"name": "경로 점 11",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1247.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "7a7f1df0-d787-5623-97e1-4a2a1a06ac33",
+			"name": "경로 점 12",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1147.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "0a3a15be-9ca8-5603-819e-b6ed432b7ed5",
+			"name": "경로 점 13",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-947.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "cb21852e-0bad-5cc2-b120-5c16d99c5782",
+			"name": "경로 점 14",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-600.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "0e1555b8-34f6-5d83-b57b-dfc06e6a2fcd",
+			"name": "경로 점 15",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-400.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "b2da8697-69e7-5bda-bcb7-6dcf6dfd4327",
+			"name": "경로 점 16",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-300.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "9899d6bf-1f3a-5de3-8855-2d9a508ee697",
+			"name": "경로 점 17",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-250.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "55af9cf2-0466-5c39-96c2-1c9f2c5040ce",
+			"name": "경로 점 18",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-225.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "4739e9d7-39b1-598c-8ddc-c8c39c717c0e",
+			"name": "경로 점 19",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-200.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "27604fb1-9a20-5c26-8763-5ec33496fa20",
+			"name": "경로 점 20",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-167.0, 840.0, 880.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "7334d83c-a17c-5697-9d5e-1f9801f3a349",
+			"name": "경로 점 21",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-167.0, 865.0, 880.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "14085478-3ba6-5835-98c6-58473d6c6784",
+			"name": "경로 점 22",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-167.0, 890.0, 880.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "14a1b624-0dd5-5e24-9d78-1f0cc7a56d5e",
+			"name": "경로 점 23",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-167.0, 905.0, 880.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "f17b31d2-948e-5ce1-a44c-f7e78e2b1789",
+			"name": "경로 점 24",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-167.0, 930.0, 880.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "bd2f4085-1440-5503-9a2d-053ad5612336",
+			"name": "경로 점 25",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-167.0, 955.0, 880.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "03f12150-64f8-5cdd-9f01-fc620a7363e8",
+			"name": "경로 점 26",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-167.0, 966.18, 857.64],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "608d02b3-b787-5d8e-9d56-21acd96b4114",
+			"name": "경로 점 27",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-167.0, 968.82, 852.36],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "02a3629c-9384-59b3-9fbe-f630e21303d8",
+			"name": "경로 점 28",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-167.0, 980.0, 830.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "63d34d4b-096f-5ff6-a644-25ed7d6d11b9",
+			"name": "경로 점 29",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-167.0, 980.0, 805.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "d13a05b5-bc04-5710-9ccc-c7391e295282",
+			"name": "경로 점 30",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-167.0, 980.0, 780.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "d2f90832-04ef-5952-a8b3-e466df287ec0",
+			"name": "경로 점 31",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-167.0, 980.0, 730.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "88f61c40-9bf5-55be-8991-8e3ab0e82565",
+			"name": "경로 점 32",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-167.0, 980.0, 630.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "ceb74cc6-a0c1-517d-9e21-84637ddbe18c",
+			"name": "경로 점 33",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-167.0, 980.0, 530.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "1b4d5419-f98f-514c-9887-510b2fc97a1d",
+			"name": "경로 점 34",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-167.0, 980.0, 430.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "fcdfe013-caca-5e41-aa08-b2dc8aa81c33",
+			"name": "경로 점 35",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-167.0, 980.0, 380.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "29992269-3cd3-519b-b7a0-bcd11b62bfd8",
+			"name": "경로 점 36",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-167.0, 980.0, 355.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "a94db7a0-4289-5a8f-b66e-3e56cd4c5356",
+			"name": "경로 점 37",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-167.0, 980.0, 330.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "6935ccdc-f185-5832-ba00-86a72bec65e7",
+			"name": "경로 점 38",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-140.0, 980.0, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "6df840b5-3145-5f02-abe2-494eb46b335a",
+			"name": "경로 점 39",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-115.0, 980.0, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "41018178-0836-5088-a70c-9305acbc265d",
+			"name": "경로 점 40",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-90.0, 980.0, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "1fd993e3-7b32-567b-9b12-ff9b824af9bb",
+			"name": "경로 점 41",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-40.0, 980.0, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "5a481651-5437-5b68-859d-ff93a5bb09a4",
+			"name": "경로 점 42",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [60.0, 980.0, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "84092247-27b5-59c4-968a-b0a8e7642f57",
+			"name": "경로 점 43",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [260.0, 980.0, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "f1fa53df-865d-56b6-bfcc-c67e2fcdb0df",
+			"name": "경로 점 44",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [660.0, 980.0, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "26d50b5e-e577-575b-bb26-04aac05ff454",
+			"name": "경로 점 45",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1060.0, 980.0, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "e08a9900-7dda-5d66-baea-8ea20474f744",
+			"name": "경로 점 46",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1460.0, 980.0, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "84a0dbd1-7625-52fc-9ec8-43a682b0f55f",
+			"name": "경로 점 47",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1860.0, 980.0, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "b458560a-0201-5cc7-af9d-54ffd0a2f76c",
+			"name": "경로 점 48",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1900.0, 980.0, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "dc874b38-874c-5a13-8fb1-03e48224e274",
+			"name": "경로 점 49",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2300.0, 980.0, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "54776caa-a8f2-5d84-86a0-6a7af1620be4",
+			"name": "경로 점 50",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2500.0, 980.0, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "e4d9f3c5-8530-5c79-a279-013eda67a9a0",
+			"name": "경로 점 51",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2600.0, 980.0, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "7f5639af-1353-5d15-b1f2-119e03a9b9bb",
+			"name": "경로 점 52",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2650.0, 980.0, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "cd7da580-2a61-5da7-bc52-f3567afed674",
+			"name": "경로 점 53",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2675.0, 980.0, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "2c3a6690-749b-5502-a3b8-1a7f2b5de8ef",
+			"name": "경로 점 54",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2700.0, 980.0, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "1140abdc-6e52-5114-b116-c40edf943fc0",
+			"name": "경로 점 55",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2724.88, 982.49, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "8dd6d9c5-248f-5c2c-8c08-9e766676daf3",
+			"name": "경로 점 56",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2749.75, 984.98, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "c934b393-7f92-5925-9385-5e7e3cfecff8",
+			"name": "경로 점 57",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2799.5, 989.95, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "59eddf98-71bc-531c-87f3-c3ab40fbd6ee",
+			"name": "경로 점 58",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2820.5, 992.05, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "af84aaec-2ab0-535d-a1e0-a21fe2acc8c1",
+			"name": "경로 점 59",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2870.25, 997.02, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "236cc7ea-18a6-549e-9ac1-cd17ab86c1cb",
+			"name": "경로 점 60",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2895.12, 999.51, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "ee41eae0-6366-5b6e-9afa-6305dc0c793f",
+			"name": "경로 점 61",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 1002.0, 303.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "7035d98c-8824-53ca-ac3f-e1eed8d0b46a",
+			"name": "경로 점 62",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 1002.0, 278.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "77c238ca-8ffa-56d9-be10-fe256e63690d",
+			"name": "경로 점 63",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 1002.0, 253.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "ed1f0590-cb69-50aa-becc-5e1e98078780",
+			"name": "경로 점 64",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 1002.0, 203.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "ffd0dc1d-44c9-540a-a9bc-7889ca6b1699",
+			"name": "경로 점 65",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 1002.0, 80.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "3ce1ce66-f170-5dbd-9819-5348c34d905b",
+			"name": "경로 점 66",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 1002.0, 30.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "e55b6f18-375d-558d-a5f1-641ad3b75615",
+			"name": "경로 점 67",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 1002.0, 5.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "7bd900d9-0746-56df-ba86-00912cceb8ad",
+			"name": "경로 점 68",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 1002.0, -20.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "62443ae8-f4a6-51d1-a0e5-9e5ab5fa7973",
+			"name": "경로 점 69",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 997.43, -44.58],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "4a887677-e1a0-5824-9334-1f3f81391704",
+			"name": "경로 점 70",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 992.85, -69.16],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "337448f3-5a09-591c-ab20-a54a98fe18fd",
+			"name": "경로 점 71",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 983.7, -118.31],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "1d49d067-8880-510e-ae6e-5219b3b9af0c",
+			"name": "경로 점 72",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 965.4, -216.62],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "b2629dd3-a0c7-5102-9fe2-00331f9562bc",
+			"name": "경로 점 73",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 928.81, -413.25],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "2d65cea3-09b7-5138-8feb-46b7d0596df0",
+			"name": "경로 점 74",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 855.61, -806.49],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "f669add4-9b12-5bd7-b9f9-f06c207df289",
+			"name": "경로 점 75",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 782.42, -1199.74],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "4e9fd3de-cf8e-5ebe-8338-dd362cc8efb0",
+			"name": "경로 점 76",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 709.23, -1592.99],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "a6b49fd9-017a-5b95-9fdc-41b87c3dec0a",
+			"name": "경로 점 77",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 636.03, -1986.23],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "1d3be8aa-7639-5f87-8d0d-0df15db1cf02",
+			"name": "경로 점 78",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 598.39, -2188.51],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "950755c3-2e72-5056-9f9a-4c36b11199b1",
+			"name": "경로 점 79",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 525.19, -2581.75],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "2b889407-5f5a-5b52-bc22-e17a18979f33",
+			"name": "경로 점 80",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 488.6, -2778.38],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "29416e49-b6ba-580a-afb8-0c589a8a3df1",
+			"name": "경로 점 81",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 470.3, -2876.69],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "9ab265a4-2f29-5bfb-9fd4-ec06c60039fb",
+			"name": "경로 점 82",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 461.15, -2925.84],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "7f059398-4327-5c3b-9d73-136e0f456a12",
+			"name": "경로 점 83",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 456.57, -2950.42],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "cc552f93-514e-540b-a3df-569d531db0a4",
+			"name": "경로 점 84",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 452.0, -2975.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "5612a9f2-6608-5124-8e20-114a3e6af61e",
+			"name": "경로 점 85",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 452.0, -3000.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "214f67d3-70f7-5674-8fa9-90b068a0e40b",
+			"name": "경로 점 86",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 452.0, -3025.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "5c5f3566-15ae-5d48-97c9-16d78f9578ba",
+			"name": "경로 점 87",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 452.0, -3075.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "8bbe7d51-f17f-5296-81fd-1a7d6981126f",
+			"name": "경로 점 88",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 452.0, -3175.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "3ab21faa-869f-59bc-b758-022186ecf734",
+			"name": "경로 점 89",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 452.0, -3375.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "61f26ab6-baf2-5c55-b4f8-74379747073e",
+			"name": "경로 점 90",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 452.0, -3430.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "f58082a1-578b-5d2e-bb08-4a241c895263",
+			"name": "경로 점 91",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 452.0, -3630.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "28b187fc-edbe-5655-a96e-de7c6665f3b0",
+			"name": "경로 점 92",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 452.0, -3730.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "9e73e506-4efa-54c5-974a-0f6cde334cbc",
+			"name": "경로 점 93",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 452.0, -3780.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "aee386c7-4de2-5ef8-b8bb-0a186af48b3a",
+			"name": "경로 점 94",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 452.0, -3805.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "42b79e88-5673-52a9-b2a0-4ca434d09795",
+			"name": "경로 점 95",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2920.0, 452.0, -3830.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "8b73df4e-5625-58ae-a109-09627afffa8c",
+			"name": "경로 점 96",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2895.0, 452.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "eacd3479-3ecd-5715-a136-4155bbbd50ca",
+			"name": "경로 점 97",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2870.0, 452.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "a75fc134-1b90-5bbc-bc0b-4430c765204d",
+			"name": "경로 점 98",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2845.0, 452.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "40e9a4d7-854a-5b5d-af5e-f48546ca59b1",
+			"name": "경로 점 99",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2795.0, 452.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "1acb791a-1bf4-54c6-ac25-5e951ff01c12",
+			"name": "경로 점 100",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2695.0, 452.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "625b35d2-c29c-5579-81d8-ff5a45ae4172",
+			"name": "경로 점 101",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2495.0, 452.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "f230fd00-2f75-573b-bf25-592b5f5fbc99",
+			"name": "경로 점 102",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2095.0, 452.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "a1a9e6e0-7b5f-584e-ae3b-1fd3392faab2",
+			"name": "경로 점 103",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1695.0, 452.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "598f91ca-6389-5f51-9f8a-323d7971a9c6",
+			"name": "경로 점 104",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1295.0, 452.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "a1e1fbd9-5cfa-594b-b994-0748fad2db13",
+			"name": "경로 점 105",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [895.0, 452.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "dea06ea2-2314-5736-9816-dc97e2ea786d",
+			"name": "경로 점 106",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [770.0, 452.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "ab3f219d-0e2b-551b-b656-263b8f1ac460",
+			"name": "경로 점 107",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [370.0, 452.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "e120cfd8-2d5e-50c2-b18d-69c39cac0873",
+			"name": "경로 점 108",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [170.0, 452.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "e5ccb6ba-0704-5bac-bc62-01084416a844",
+			"name": "경로 점 109",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [70.0, 452.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "b29b4fb2-2924-5dff-9580-1716aa2941b0",
+			"name": "경로 점 110",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [20.0, 452.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "866ac6c9-054e-5d57-bb39-2e32839c407d",
+			"name": "경로 점 111",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-5.0, 452.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "8195242a-44f2-54a7-bbb2-077d7d145d50",
+			"name": "경로 점 112",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-30.0, 452.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "4705f929-8699-5e95-bf33-3f46bd2a2898",
+			"name": "경로 점 113",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-57.0, 430.0, -3830.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "cbec1e6b-7c38-5e8a-b4ca-2a27ba86b7f9",
+			"name": "경로 점 114",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-57.0, 405.0, -3830.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "31dc620f-f564-5ef7-be25-d21eb193bb67",
+			"name": "경로 점 115",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-57.0, 380.0, -3830.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "5684a3a3-ad6e-58fb-9e1a-51269a39668a",
+			"name": "경로 점 116",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-57.0, 330.0, -3830.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "1215418e-c6c1-5290-b491-fb72efae3c97",
+			"name": "경로 점 117",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-57.0, 230.0, -3830.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "87cf2cdd-d108-569c-9beb-5b1eecd1aea2",
+			"name": "경로 점 118",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-57.0, 180.0, -3830.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "674ef365-0096-5003-95c2-9ac2bf508835",
+			"name": "경로 점 119",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-57.0, 155.0, -3830.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "2fc7462f-39b9-5eab-9c48-ef8a6310c03d",
+			"name": "경로 점 120",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-57.0, 130.0, -3830.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "c241c953-cb2b-58e8-836c-872f7a044c8f",
+			"name": "경로 점 121",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-80.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "eef18ef0-392e-5f43-bb97-d37997d81414",
+			"name": "경로 점 122",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-105.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "d17b0393-abb2-5a50-b6ce-b973ff0a6407",
+			"name": "경로 점 123",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-130.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "b3ee1e54-f9e4-5cc6-987d-48d2b162fc47",
+			"name": "경로 점 124",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-180.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "141933e8-cc34-5d4e-a456-dc7eca793459",
+			"name": "경로 점 125",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-280.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "655589ad-548a-5661-87fc-04d64a46bd30",
+			"name": "경로 점 126",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-386.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "7b448abf-3cb1-54dc-8a4e-0de028dfab06",
+			"name": "경로 점 127",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-486.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "1f0e20e6-1b97-5f9c-9fc6-87d0bd04d0f2",
+			"name": "경로 점 128",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-536.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "3fe8f555-dd73-5ae7-ad3a-25dca6a8fb12",
+			"name": "경로 점 129",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-561.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "dea62758-9103-54f1-8b77-7970066bb7e1",
+			"name": "경로 점 130",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-586.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "ecf8c6d7-a592-5670-bbd4-3b65bcdda464",
+			"name": "전류 1",
+			"children": ["dd8b27e9-86e1-51f2-85f9-a80adad1f8ab", "c84a61a3-3aec-5c5a-a096-72ec9fde38bb", "ef38d128-a2fc-533e-a6a6-55cba1c08e23"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 650.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.0,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}, {
+					"type": "AudioComponent",
+					"fields": {
+						"clip": {
+							"path": "Game/Content/VFX/CableElectric/CableCurrentHum.wav"
+						},
+						"volume": 0.16,
+						"looping": true,
+						"autoPlay": true,
+						"attenuationDistances": [80.0, 700.0]
+					}
+				}]
+		}, {
+			"id": "dd8b27e9-86e1-51f2-85f9-a80adad1f8ab",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "c84a61a3-3aec-5c5a-a096-72ec9fde38bb",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "ef38d128-a2fc-533e-a6a6-55cba1c08e23",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "ff1e83d6-3c70-5561-8cff-22c81bc38c0c",
+			"name": "전류 2",
+			"children": ["2ba668bd-a165-52f4-9b7b-639f41c26ebd", "c5c4e083-53fe-5091-b52e-d2942346cf7a", "d6c211cd-04dc-55d2-8237-ad619e43d774"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 650.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.0833,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}]
+		}, {
+			"id": "2ba668bd-a165-52f4-9b7b-639f41c26ebd",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "c5c4e083-53fe-5091-b52e-d2942346cf7a",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "d6c211cd-04dc-55d2-8237-ad619e43d774",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "edf8826c-dc80-50cf-8bf9-269c892a1977",
+			"name": "전류 3",
+			"children": ["8ff7c296-e418-5057-8041-e4f4d40bc8d3", "ed46a243-9755-5f33-97e3-b839a20a7822", "b5322dad-b6ae-5be0-b291-c2f1f888dd28"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 650.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.1667,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}]
+		}, {
+			"id": "8ff7c296-e418-5057-8041-e4f4d40bc8d3",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "ed46a243-9755-5f33-97e3-b839a20a7822",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "b5322dad-b6ae-5be0-b291-c2f1f888dd28",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "2bd0cb11-9c18-5eb8-af32-4602d251288c",
+			"name": "전류 4",
+			"children": ["d7e17b10-6f32-5457-97bb-93a413017edf", "3357fcfc-4aea-5b01-b233-2856eadf3f22", "658dad2f-33ea-5a5d-80c0-502760944f5d"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 650.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.25,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}]
+		}, {
+			"id": "d7e17b10-6f32-5457-97bb-93a413017edf",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "3357fcfc-4aea-5b01-b233-2856eadf3f22",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "658dad2f-33ea-5a5d-80c0-502760944f5d",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "c1154338-e451-5b2f-a498-6068d66f9071",
+			"name": "전류 5",
+			"children": ["afb05271-20f3-5510-9611-884cbc3ce764", "9725d986-2f44-5ccb-9247-7ac203860467", "1d3b7715-4d89-526c-a3fe-aeae26b8c7b8"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 650.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.3333,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}]
+		}, {
+			"id": "afb05271-20f3-5510-9611-884cbc3ce764",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "9725d986-2f44-5ccb-9247-7ac203860467",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "1d3b7715-4d89-526c-a3fe-aeae26b8c7b8",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "f0bde177-fc94-5adc-bf3e-548fe78a00db",
+			"name": "전류 6",
+			"children": ["5baea360-aabb-57e2-97c9-856662c42bb2", "f8fb5de8-176b-508a-afc0-8ce8ab1ea4ff", "8f5dbeba-4ea6-5501-8879-1a7eebd1ec49"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 650.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.4167,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}]
+		}, {
+			"id": "5baea360-aabb-57e2-97c9-856662c42bb2",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "f8fb5de8-176b-508a-afc0-8ce8ab1ea4ff",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "8f5dbeba-4ea6-5501-8879-1a7eebd1ec49",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "aa7f7729-b10b-5d5d-97dd-6a2b89023b8f",
+			"name": "전류 7",
+			"children": ["d604359f-010f-5adb-87d0-9551e6ae4b43", "aa056153-2f95-5388-9e79-7752ac0fb05d", "927d4856-9427-5dcd-ad8c-c80e45326fa0"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 650.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.5,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}]
+		}, {
+			"id": "d604359f-010f-5adb-87d0-9551e6ae4b43",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "aa056153-2f95-5388-9e79-7752ac0fb05d",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "927d4856-9427-5dcd-ad8c-c80e45326fa0",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "dcb17bad-660f-568e-a0d1-08ee5a18fd7b",
+			"name": "전류 8",
+			"children": ["e27c303d-42cb-52ab-b478-941416bd3438", "4329576a-4f34-5b0b-b63e-eb9f03f9779e", "17526178-bf51-5703-8453-ee806a07342f"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 650.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.5833,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}]
+		}, {
+			"id": "e27c303d-42cb-52ab-b478-941416bd3438",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "4329576a-4f34-5b0b-b63e-eb9f03f9779e",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "17526178-bf51-5703-8453-ee806a07342f",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "63bdb021-060a-53ff-a529-e92dda63c98b",
+			"name": "전류 9",
+			"children": ["2a3e4749-036a-5599-b822-2624dcede0ad", "16127cac-4bf8-5e5d-b2b0-00bf4bce7f63", "3f3d7b1f-0f20-5eca-8a5a-aa81a1e5088f"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 650.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.6667,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}]
+		}, {
+			"id": "2a3e4749-036a-5599-b822-2624dcede0ad",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "16127cac-4bf8-5e5d-b2b0-00bf4bce7f63",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "3f3d7b1f-0f20-5eca-8a5a-aa81a1e5088f",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "23faf20b-dd42-53ff-b88d-170f1ab85e26",
+			"name": "전류 10",
+			"children": ["7d0cb671-1ead-540c-a8d4-baa444c5157a", "9de813d4-e91c-5afb-99c4-30a2dcf2006b", "e26da2d0-27ec-51a0-abc9-ab2f90c8b45f"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 650.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.75,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}]
+		}, {
+			"id": "7d0cb671-1ead-540c-a8d4-baa444c5157a",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "9de813d4-e91c-5afb-99c4-30a2dcf2006b",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "e26da2d0-27ec-51a0-abc9-ab2f90c8b45f",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "3deb7ddf-7dad-5934-9c0f-72c739c0be5b",
+			"name": "전류 11",
+			"children": ["a69d0302-0100-52ef-9315-749de9528e1c", "30dd1103-5b7e-5c29-8088-cfaf6039b4e0", "6f1880e2-82ba-54bf-b852-523d996d95ca"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 650.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.8333,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}]
+		}, {
+			"id": "a69d0302-0100-52ef-9315-749de9528e1c",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "30dd1103-5b7e-5c29-8088-cfaf6039b4e0",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "6f1880e2-82ba-54bf-b852-523d996d95ca",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "1bc0a7b5-1a32-598f-93de-86a509e00f0f",
+			"name": "전류 12",
+			"children": ["42395690-2be5-5f3b-aa1c-08ba179f5b13", "ba587d75-6613-5e47-874e-f411fb77a50d", "a7823bde-d908-52fb-9f74-df96238361fd"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 650.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.9167,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}]
+		}, {
+			"id": "42395690-2be5-5f3b-aa1c-08ba179f5b13",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "ba587d75-6613-5e47-874e-f411fb77a50d",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "a7823bde-d908-52fb-9f74-df96238361fd",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "d9e1754f-bd76-5582-a9c7-91546af07697",
+			"name": "전류 흐름 · 동력 발전기 → 파란 배관 (elevator.power)",
+			"folder": "B1F_PowerFlow",
+			"children": ["5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba", "fe885b3c-c995-523e-9401-ace4ec6fd118", "cd672c2e-9930-5652-9c63-37d68703203b", "e53438bb-c906-53aa-8711-a89d711e2917", "d0e95b62-7489-5944-909f-b457b7e29657", "81df30ef-40d3-5867-a472-129c14072627", "ab28de43-28d3-5c4b-b824-14f54d9f6cb3"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 2,
+						"condition": "elevator.power",
+						"hiddenUntil": true,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0
+					}
+				}]
+		}, {
+			"id": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba",
+			"name": "전류 경로 (배관 표면)",
+			"children": ["66c676c1-65ca-5098-b510-76213e7fb4f2", "063d76de-0f5b-5229-a251-ef96ec401f74", "13e2a805-65c0-5827-9a0d-bf188de2732d", "3dd88207-67df-51dc-a3c4-b82820d57040", "9e4844e2-3105-5ab7-b76b-0df96649b4f5", "e654ee51-3484-579d-998b-c49c209fecd3", "4d1a1361-3ee6-5d77-8d6a-5cb8d6a95f16", "d6eb55a5-4f92-5c68-b47d-925fa1083204", "110b470d-ed92-5ee8-b4c6-23818274b09d", "e614305f-c4c1-5d79-8542-3b5a03d39b98", "4281ed99-183e-5d66-958a-49c41658133d", "ec970c2c-9590-5caa-929a-b3f24f9513d4", "74c8f760-85c8-54fb-9ce0-4cc624adf191", "bb1bd587-f71d-56bd-8a8f-cfb5d4681ebb", "0d957cb7-769f-5acd-84b4-ce8639346a15", "e668d0ac-986e-5eb9-9bf2-7365932d0f09", "20cd5d05-e555-5197-9fdc-a23fa3718420", "e5adb7ac-a3b7-51da-aaae-55a551e0aa57", "3807c17e-cb98-5b37-9778-87158323ae4d", "4ae51f90-ad49-553e-bcc6-e0d731ab0090", "397de648-0474-5872-804b-c9ad12598db4", "1c5663bb-62f4-5249-b75d-5ad58accb281", "5c66665b-9f04-58f3-adce-75e08dd07312", "6c9e2eb2-e46a-599c-8f55-79c6eff18a87", "d3c87101-ef76-5615-a089-0da9307bc701", "b75b2a22-6647-5704-8177-0ef042c52e9a", "2af9d333-915f-5546-8849-7a3950ba41dd", "53e452ee-b40d-5394-8293-283ae5ff52e3", "c793e825-783d-504f-8040-d5473aec9a55", "25200a4c-7bc9-5b54-b4c0-7da33c419836", "559840f4-a81d-5be3-9e7b-e5b6d8d73742", "656a3838-e617-5bd5-b15e-9d4497b1f399", "326cc0b6-b486-5369-85c3-716a92f20a05", "b19d44fb-31f8-56eb-a544-6de557ae900d", "2e63c9bb-4271-5059-b0e0-fa1e91bf9811", "4660889e-4a21-5b0e-8d20-6873a7c043f2", "2f248699-eab4-5476-936f-6368702843d1", "debe76c7-3963-5f3e-81b3-1c8ebe4a4abf", "4c9319fc-f9f3-51ec-adaa-a4053b504e24"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineComponent",
+					"fields": {
+						"points": ["66c676c1-65ca-5098-b510-76213e7fb4f2", "063d76de-0f5b-5229-a251-ef96ec401f74", "13e2a805-65c0-5827-9a0d-bf188de2732d", "3dd88207-67df-51dc-a3c4-b82820d57040", "9e4844e2-3105-5ab7-b76b-0df96649b4f5", "e654ee51-3484-579d-998b-c49c209fecd3", "4d1a1361-3ee6-5d77-8d6a-5cb8d6a95f16", "d6eb55a5-4f92-5c68-b47d-925fa1083204", "110b470d-ed92-5ee8-b4c6-23818274b09d", "e614305f-c4c1-5d79-8542-3b5a03d39b98", "4281ed99-183e-5d66-958a-49c41658133d", "ec970c2c-9590-5caa-929a-b3f24f9513d4", "74c8f760-85c8-54fb-9ce0-4cc624adf191", "bb1bd587-f71d-56bd-8a8f-cfb5d4681ebb", "0d957cb7-769f-5acd-84b4-ce8639346a15", "e668d0ac-986e-5eb9-9bf2-7365932d0f09", "20cd5d05-e555-5197-9fdc-a23fa3718420", "e5adb7ac-a3b7-51da-aaae-55a551e0aa57", "3807c17e-cb98-5b37-9778-87158323ae4d", "4ae51f90-ad49-553e-bcc6-e0d731ab0090", "397de648-0474-5872-804b-c9ad12598db4", "1c5663bb-62f4-5249-b75d-5ad58accb281", "5c66665b-9f04-58f3-adce-75e08dd07312", "6c9e2eb2-e46a-599c-8f55-79c6eff18a87", "d3c87101-ef76-5615-a089-0da9307bc701", "b75b2a22-6647-5704-8177-0ef042c52e9a", "2af9d333-915f-5546-8849-7a3950ba41dd", "53e452ee-b40d-5394-8293-283ae5ff52e3", "c793e825-783d-504f-8040-d5473aec9a55", "25200a4c-7bc9-5b54-b4c0-7da33c419836", "559840f4-a81d-5be3-9e7b-e5b6d8d73742", "656a3838-e617-5bd5-b15e-9d4497b1f399", "326cc0b6-b486-5369-85c3-716a92f20a05", "b19d44fb-31f8-56eb-a544-6de557ae900d", "2e63c9bb-4271-5059-b0e0-fa1e91bf9811", "4660889e-4a21-5b0e-8d20-6873a7c043f2", "2f248699-eab4-5476-936f-6368702843d1", "debe76c7-3963-5f3e-81b3-1c8ebe4a4abf", "4c9319fc-f9f3-51ec-adaa-a4053b504e24"]
+					}
+				}]
+		}, {
+			"id": "66c676c1-65ca-5098-b510-76213e7fb4f2",
+			"name": "경로 점 01",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [470.0, 32.0, 155.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "063d76de-0f5b-5229-a251-ef96ec401f74",
+			"name": "경로 점 02",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [445.0, 32.0, 155.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "13e2a805-65c0-5827-9a0d-bf188de2732d",
+			"name": "경로 점 03",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [420.0, 32.0, 155.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "3dd88207-67df-51dc-a3c4-b82820d57040",
+			"name": "경로 점 04",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [370.0, 32.0, 155.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "9e4844e2-3105-5ab7-b76b-0df96649b4f5",
+			"name": "경로 점 05",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [270.0, 32.0, 155.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "e654ee51-3484-579d-998b-c49c209fecd3",
+			"name": "경로 점 06",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [70.0, 32.0, 155.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "4d1a1361-3ee6-5d77-8d6a-5cb8d6a95f16",
+			"name": "경로 점 07",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-330.0, 32.0, 155.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "d6eb55a5-4f92-5c68-b47d-925fa1083204",
+			"name": "경로 점 08",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-585.0, 32.0, 155.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "110b470d-ed92-5ee8-b4c6-23818274b09d",
+			"name": "경로 점 09",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-985.0, 32.0, 155.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "e614305f-c4c1-5d79-8542-3b5a03d39b98",
+			"name": "경로 점 10",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1185.0, 32.0, 155.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "4281ed99-183e-5d66-958a-49c41658133d",
+			"name": "경로 점 11",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1285.0, 32.0, 155.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "ec970c2c-9590-5caa-929a-b3f24f9513d4",
+			"name": "경로 점 12",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1335.0, 32.0, 155.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "74c8f760-85c8-54fb-9ce0-4cc624adf191",
+			"name": "경로 점 13",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1360.0, 32.0, 155.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "bb1bd587-f71d-56bd-8a8f-cfb5d4681ebb",
+			"name": "경로 점 14",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1385.0, 32.0, 155.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "0d957cb7-769f-5acd-84b4-ce8639346a15",
+			"name": "경로 점 15",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1385.0, 32.0, 130.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "e668d0ac-986e-5eb9-9bf2-7365932d0f09",
+			"name": "경로 점 16",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1385.0, 32.0, 105.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "20cd5d05-e555-5197-9fdc-a23fa3718420",
+			"name": "경로 점 17",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1385.0, 32.0, 55.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "e5adb7ac-a3b7-51da-aaae-55a551e0aa57",
+			"name": "경로 점 18",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1385.0, 32.0, -45.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "3807c17e-cb98-5b37-9778-87158323ae4d",
+			"name": "경로 점 19",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1385.0, 32.0, -245.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "4ae51f90-ad49-553e-bcc6-e0d731ab0090",
+			"name": "경로 점 20",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1385.0, 32.0, -645.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "397de648-0474-5872-804b-c9ad12598db4",
+			"name": "경로 점 21",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1385.0, 32.0, -1445.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "1c5663bb-62f4-5249-b75d-5ad58accb281",
+			"name": "경로 점 22",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1385.0, 32.0, -1845.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "5c66665b-9f04-58f3-adce-75e08dd07312",
+			"name": "경로 점 23",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1385.0, 32.0, -2230.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "6c9e2eb2-e46a-599c-8f55-79c6eff18a87",
+			"name": "경로 점 24",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1385.0, 32.0, -3030.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "d3c87101-ef76-5615-a089-0da9307bc701",
+			"name": "경로 점 25",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1385.0, 32.0, -3430.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "b75b2a22-6647-5704-8177-0ef042c52e9a",
+			"name": "경로 점 26",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1385.0, 32.0, -3630.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "2af9d333-915f-5546-8849-7a3950ba41dd",
+			"name": "경로 점 27",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1385.0, 32.0, -3730.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "53e452ee-b40d-5394-8293-283ae5ff52e3",
+			"name": "경로 점 28",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1385.0, 32.0, -3780.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "c793e825-783d-504f-8040-d5473aec9a55",
+			"name": "경로 점 29",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1385.0, 32.0, -3805.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "25200a4c-7bc9-5b54-b4c0-7da33c419836",
+			"name": "경로 점 30",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1385.0, 32.0, -3830.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "559840f4-a81d-5be3-9e7b-e5b6d8d73742",
+			"name": "경로 점 31",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1360.0, 32.0, -3830.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "656a3838-e617-5bd5-b15e-9d4497b1f399",
+			"name": "경로 점 32",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1335.0, 32.0, -3830.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "326cc0b6-b486-5369-85c3-716a92f20a05",
+			"name": "경로 점 33",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1285.0, 32.0, -3830.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "b19d44fb-31f8-56eb-a544-6de557ae900d",
+			"name": "경로 점 34",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1185.0, 32.0, -3830.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "2e63c9bb-4271-5059-b0e0-fa1e91bf9811",
+			"name": "경로 점 35",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1030.0, 32.0, -3830.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "4660889e-4a21-5b0e-8d20-6873a7c043f2",
+			"name": "경로 점 36",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-930.0, 32.0, -3830.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "2f248699-eab4-5476-936f-6368702843d1",
+			"name": "경로 점 37",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-880.0, 32.0, -3830.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "debe76c7-3963-5f3e-81b3-1c8ebe4a4abf",
+			"name": "경로 점 38",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-855.0, 32.0, -3830.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "4c9319fc-f9f3-51ec-adaa-a4053b504e24",
+			"name": "경로 점 39",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-830.0, 32.0, -3830.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "fe885b3c-c995-523e-9401-ace4ec6fd118",
+			"name": "전류 1",
+			"children": ["1ee8655b-0c5d-5d18-a664-be2a70dddedc", "c84b8d64-a8fc-59ed-91af-0a7ee3dc2b7f", "57026f74-f493-5c8c-9430-77a7a9747811"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [470.0, 32.0, 155.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.0,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}, {
+					"type": "AudioComponent",
+					"fields": {
+						"clip": {
+							"path": "Game/Content/VFX/CableElectric/CableCurrentHum.wav"
+						},
+						"volume": 0.16,
+						"looping": true,
+						"autoPlay": true,
+						"attenuationDistances": [80.0, 700.0]
+					}
+				}]
+		}, {
+			"id": "1ee8655b-0c5d-5d18-a664-be2a70dddedc",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "c84b8d64-a8fc-59ed-91af-0a7ee3dc2b7f",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "57026f74-f493-5c8c-9430-77a7a9747811",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "cd672c2e-9930-5652-9c63-37d68703203b",
+			"name": "전류 2",
+			"children": ["f2a65b6d-a33e-5927-9daf-b8297fa6ea16", "69b46a0b-44a9-5996-9017-04bf12a17f9a", "19e0df3e-c49b-5610-801b-d51831ff7579"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [470.0, 32.0, 155.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.1667,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}]
+		}, {
+			"id": "f2a65b6d-a33e-5927-9daf-b8297fa6ea16",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "69b46a0b-44a9-5996-9017-04bf12a17f9a",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "19e0df3e-c49b-5610-801b-d51831ff7579",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "e53438bb-c906-53aa-8711-a89d711e2917",
+			"name": "전류 3",
+			"children": ["bf2ef40b-b5a3-5148-b7a7-592daa71443d", "a772e7ee-6bec-539c-9d6d-382a60ef607b", "53cad65a-f90d-5e2f-9ddf-8bfc3af6f435"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [470.0, 32.0, 155.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.3333,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}]
+		}, {
+			"id": "bf2ef40b-b5a3-5148-b7a7-592daa71443d",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "a772e7ee-6bec-539c-9d6d-382a60ef607b",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "53cad65a-f90d-5e2f-9ddf-8bfc3af6f435",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "d0e95b62-7489-5944-909f-b457b7e29657",
+			"name": "전류 4",
+			"children": ["990a6772-9701-5275-adfb-500e18958b20", "4005f5a1-e295-5d58-b0e2-bf316fce16c0", "2bdefb4a-add8-5dc0-a12e-7ea909d4b081"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [470.0, 32.0, 155.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.5,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}]
+		}, {
+			"id": "990a6772-9701-5275-adfb-500e18958b20",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "4005f5a1-e295-5d58-b0e2-bf316fce16c0",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "2bdefb4a-add8-5dc0-a12e-7ea909d4b081",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "81df30ef-40d3-5867-a472-129c14072627",
+			"name": "전류 5",
+			"children": ["62a086a4-f0f7-5bb1-8dbb-c8850aa81f1d", "38433457-ecf8-5bea-b6d9-48c8fe3b7c64", "929de37b-08a6-5864-ad01-9ce197bd418c"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [470.0, 32.0, 155.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.6667,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}]
+		}, {
+			"id": "62a086a4-f0f7-5bb1-8dbb-c8850aa81f1d",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "38433457-ecf8-5bea-b6d9-48c8fe3b7c64",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "929de37b-08a6-5864-ad01-9ce197bd418c",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "ab28de43-28d3-5c4b-b824-14f54d9f6cb3",
+			"name": "전류 6",
+			"children": ["ed74282b-8660-5686-a42b-4b37f29ad868", "a2e62c67-ae50-5f35-9205-9db8a06363c9", "3368cbf3-097a-5349-89c4-92cf319418a0"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [470.0, 32.0, 155.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.8333,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}]
+		}, {
+			"id": "ed74282b-8660-5686-a42b-4b37f29ad868",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "a2e62c67-ae50-5f35-9205-9db8a06363c9",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "3368cbf3-097a-5349-89c4-92cf319418a0",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "a1c1a606-0bd8-5a4b-904f-3b19952a4046",
+			"name": "전류 흐름 · 하층 연결부 → 동력 발전기 (power)",
+			"folder": "B1F_PowerFlow",
+			"children": ["3c21afec-1b88-578a-a8f0-ff7d0830f824", "28ea2375-f734-527b-a6d7-694da80363b7", "3bf75136-e190-5e91-b72c-6c0a972252dc", "a3def96f-226a-5d98-81de-119a449aa5ad", "713aee3c-38ae-5b18-b6f8-9681cf68808e", "0184a9fd-a348-5e07-94d1-c9c8075087a0", "5764bec1-708c-5075-a70c-f6117fec04d9"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 2,
+						"condition": "power",
+						"hiddenUntil": true,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0
+					}
+				}]
+		}, {
+			"id": "3c21afec-1b88-578a-a8f0-ff7d0830f824",
+			"name": "전류 경로 (배관 표면)",
+			"children": ["fb6cf0cf-feba-5225-aff9-8c2b5aade22b", "9cc380d4-f262-5bc7-9417-8a5c61259021", "eb17b183-ea95-5b9d-a431-442d6d50ada3", "92bbad4d-2d66-5f43-a009-35a6faaa8b1e", "d23cac74-ebe5-585d-9aaa-fde95ef2a782", "be6993cd-ff71-5ac6-bd13-80afb15db8f3", "2e400fe2-9cc1-5659-bc6b-a04cfa4efd54", "b8f27ac0-3247-5622-9649-8c1a0685b7d5", "748516b1-a5fe-5ba2-8eda-da7c5471e822", "ec4cdead-ef20-5c65-abb5-14cea6e3489f", "7bc18903-0d94-57fb-907d-f29883f5dc29", "decd9701-9b9d-51cc-a3e9-0c6af79ff9fe", "ae48eaf4-a9d5-5b5f-9d5f-74ecf3b74245", "c619c441-a6d3-51ee-9657-fe038fb9f875", "00c2bcc9-7f56-5784-b837-ab3cb192485b", "968fb05f-11a5-5ad8-9481-ddc79d897801", "b77a9c16-de4e-5729-a4c7-1df404671cd6", "7261c8a6-95e4-5a93-af41-19408a208a40", "1c594ab9-ca90-56a2-a38f-9c9deee9392e", "15709f66-fd42-5c6e-aaab-56d6e99be7ea", "57a916f2-a55e-5a47-a047-97b440ede0da", "04194ef2-873b-5b31-a463-2aac6dc1c387", "4f664757-9b78-5125-b8af-b56d1201f206", "cb8ea11c-b74f-53e4-b0e0-ca1b891aef17", "d7923662-a0bd-5f02-8efd-25a54ffe4b48", "b5670849-c8f2-56ea-b709-7d91d6d9a887", "dcc39839-086e-56d2-a002-2d0607429ba0", "3c9e93a5-c0b7-5295-883c-0836111310c9", "aefba393-f53e-56da-8f32-34ecbbfa1c54", "8530039c-fa75-5740-bee2-50817593a59a", "c74b20a0-ef19-5989-9c21-5e5a323e8615", "4fec3b1d-09c6-542b-b37d-9436a0140c7b", "ed4832f7-3e36-5edd-97c2-0678e672fd8f", "6735db35-2245-561d-a771-ef549665615b", "f4cc5934-0608-5e43-aa61-7df932cd74f2", "8959cb54-a7eb-563e-bd01-d0edad13ff48", "8fb61640-0e22-589b-9597-a1d4369a0682", "e80316a7-5491-58f6-8799-798df3a80440", "cb19ced7-169c-5158-89f0-906d0bcf322f", "6a18eaa9-da7a-5e8f-8621-a1f3d76d83aa"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineComponent",
+					"fields": {
+						"points": ["fb6cf0cf-feba-5225-aff9-8c2b5aade22b", "9cc380d4-f262-5bc7-9417-8a5c61259021", "eb17b183-ea95-5b9d-a431-442d6d50ada3", "92bbad4d-2d66-5f43-a009-35a6faaa8b1e", "d23cac74-ebe5-585d-9aaa-fde95ef2a782", "be6993cd-ff71-5ac6-bd13-80afb15db8f3", "2e400fe2-9cc1-5659-bc6b-a04cfa4efd54", "b8f27ac0-3247-5622-9649-8c1a0685b7d5", "748516b1-a5fe-5ba2-8eda-da7c5471e822", "ec4cdead-ef20-5c65-abb5-14cea6e3489f", "7bc18903-0d94-57fb-907d-f29883f5dc29", "decd9701-9b9d-51cc-a3e9-0c6af79ff9fe", "ae48eaf4-a9d5-5b5f-9d5f-74ecf3b74245", "c619c441-a6d3-51ee-9657-fe038fb9f875", "00c2bcc9-7f56-5784-b837-ab3cb192485b", "968fb05f-11a5-5ad8-9481-ddc79d897801", "b77a9c16-de4e-5729-a4c7-1df404671cd6", "7261c8a6-95e4-5a93-af41-19408a208a40", "1c594ab9-ca90-56a2-a38f-9c9deee9392e", "15709f66-fd42-5c6e-aaab-56d6e99be7ea", "57a916f2-a55e-5a47-a047-97b440ede0da", "04194ef2-873b-5b31-a463-2aac6dc1c387", "4f664757-9b78-5125-b8af-b56d1201f206", "cb8ea11c-b74f-53e4-b0e0-ca1b891aef17", "d7923662-a0bd-5f02-8efd-25a54ffe4b48", "b5670849-c8f2-56ea-b709-7d91d6d9a887", "dcc39839-086e-56d2-a002-2d0607429ba0", "3c9e93a5-c0b7-5295-883c-0836111310c9", "aefba393-f53e-56da-8f32-34ecbbfa1c54", "8530039c-fa75-5740-bee2-50817593a59a", "c74b20a0-ef19-5989-9c21-5e5a323e8615", "4fec3b1d-09c6-542b-b37d-9436a0140c7b", "ed4832f7-3e36-5edd-97c2-0678e672fd8f", "6735db35-2245-561d-a771-ef549665615b", "f4cc5934-0608-5e43-aa61-7df932cd74f2", "8959cb54-a7eb-563e-bd01-d0edad13ff48", "8fb61640-0e22-589b-9597-a1d4369a0682", "e80316a7-5491-58f6-8799-798df3a80440", "cb19ced7-169c-5158-89f0-906d0bcf322f", "6a18eaa9-da7a-5e8f-8621-a1f3d76d83aa"]
+					}
+				}]
+		}, {
+			"id": "fb6cf0cf-feba-5225-aff9-8c2b5aade22b",
+			"name": "경로 점 01",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-830.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "9cc380d4-f262-5bc7-9417-8a5c61259021",
+			"name": "경로 점 02",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-855.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "eb17b183-ea95-5b9d-a431-442d6d50ada3",
+			"name": "경로 점 03",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-880.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "92bbad4d-2d66-5f43-a009-35a6faaa8b1e",
+			"name": "경로 점 04",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-930.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "d23cac74-ebe5-585d-9aaa-fde95ef2a782",
+			"name": "경로 점 05",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1030.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "be6993cd-ff71-5ac6-bd13-80afb15db8f3",
+			"name": "경로 점 06",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1210.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "2e400fe2-9cc1-5659-bc6b-a04cfa4efd54",
+			"name": "경로 점 07",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1310.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "b8f27ac0-3247-5622-9649-8c1a0685b7d5",
+			"name": "경로 점 08",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1360.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "748516b1-a5fe-5ba2-8eda-da7c5471e822",
+			"name": "경로 점 09",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1385.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "ec4cdead-ef20-5c65-abb5-14cea6e3489f",
+			"name": "경로 점 10",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1410.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "7bc18903-0d94-57fb-907d-f29883f5dc29",
+			"name": "경로 점 11",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1410.0, 112.0, -3830.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "decd9701-9b9d-51cc-a3e9-0c6af79ff9fe",
+			"name": "경로 점 12",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1410.0, 112.0, -3805.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "ae48eaf4-a9d5-5b5f-9d5f-74ecf3b74245",
+			"name": "경로 점 13",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1410.0, 112.0, -3755.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "c619c441-a6d3-51ee-9657-fe038fb9f875",
+			"name": "경로 점 14",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1410.0, 112.0, -3655.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "00c2bcc9-7f56-5784-b837-ab3cb192485b",
+			"name": "경로 점 15",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1410.0, 112.0, -3455.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "968fb05f-11a5-5ad8-9481-ddc79d897801",
+			"name": "경로 점 16",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1410.0, 112.0, -3055.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "b77a9c16-de4e-5729-a4c7-1df404671cd6",
+			"name": "경로 점 17",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1410.0, 112.0, -2255.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "7261c8a6-95e4-5a93-af41-19408a208a40",
+			"name": "경로 점 18",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1410.0, 112.0, -1855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "1c594ab9-ca90-56a2-a38f-9c9deee9392e",
+			"name": "경로 점 19",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1410.0, 112.0, -1455.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "15709f66-fd42-5c6e-aaab-56d6e99be7ea",
+			"name": "경로 점 20",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1410.0, 112.0, -1420.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "57a916f2-a55e-5a47-a047-97b440ede0da",
+			"name": "경로 점 21",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1410.0, 112.0, -620.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "04194ef2-873b-5b31-a463-2aac6dc1c387",
+			"name": "경로 점 22",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1410.0, 112.0, -220.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "4f664757-9b78-5125-b8af-b56d1201f206",
+			"name": "경로 점 23",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1410.0, 112.0, -20.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "cb8ea11c-b74f-53e4-b0e0-ca1b891aef17",
+			"name": "경로 점 24",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1410.0, 112.0, 80.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "d7923662-a0bd-5f02-8efd-25a54ffe4b48",
+			"name": "경로 점 25",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1410.0, 112.0, 130.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "b5670849-c8f2-56ea-b709-7d91d6d9a887",
+			"name": "경로 점 26",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1410.0, 112.0, 155.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "dcc39839-086e-56d2-a002-2d0607429ba0",
+			"name": "경로 점 27",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1410.0, 112.0, 180.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "3c9e93a5-c0b7-5295-883c-0836111310c9",
+			"name": "경로 점 28",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1385.0, 112.0, 180.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "aefba393-f53e-56da-8f32-34ecbbfa1c54",
+			"name": "경로 점 29",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1360.0, 112.0, 180.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "8530039c-fa75-5740-bee2-50817593a59a",
+			"name": "경로 점 30",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1310.0, 112.0, 180.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "c74b20a0-ef19-5989-9c21-5e5a323e8615",
+			"name": "경로 점 31",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1210.0, 112.0, 180.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "4fec3b1d-09c6-542b-b37d-9436a0140c7b",
+			"name": "경로 점 32",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1010.0, 112.0, 180.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "ed4832f7-3e36-5edd-97c2-0678e672fd8f",
+			"name": "경로 점 33",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-610.0, 112.0, 180.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "6735db35-2245-561d-a771-ef549665615b",
+			"name": "경로 점 34",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-330.0, 112.0, 180.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "f4cc5934-0608-5e43-aa61-7df932cd74f2",
+			"name": "경로 점 35",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [70.0, 112.0, 180.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "8959cb54-a7eb-563e-bd01-d0edad13ff48",
+			"name": "경로 점 36",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [270.0, 112.0, 180.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "8fb61640-0e22-589b-9597-a1d4369a0682",
+			"name": "경로 점 37",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [370.0, 112.0, 180.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "e80316a7-5491-58f6-8799-798df3a80440",
+			"name": "경로 점 38",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [420.0, 112.0, 180.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "cb19ced7-169c-5158-89f0-906d0bcf322f",
+			"name": "경로 점 39",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [445.0, 112.0, 180.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "6a18eaa9-da7a-5e8f-8621-a1f3d76d83aa",
+			"name": "경로 점 40",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [470.0, 112.0, 180.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "28ea2375-f734-527b-a6d7-694da80363b7",
+			"name": "전류 1",
+			"children": ["a3cd516a-1865-5756-823b-cbfc2b892dc3", "174423e9-0178-5d3f-91e5-e73c6671b7d1", "fbb07346-b943-53d8-b8f9-c6dbd50a17f4"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-830.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "3c21afec-1b88-578a-a8f0-ff7d0830f824",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.0,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}, {
+					"type": "AudioComponent",
+					"fields": {
+						"clip": {
+							"path": "Game/Content/VFX/CableElectric/CableCurrentHum.wav"
+						},
+						"volume": 0.16,
+						"looping": true,
+						"autoPlay": true,
+						"attenuationDistances": [80.0, 700.0]
+					}
+				}]
+		}, {
+			"id": "a3cd516a-1865-5756-823b-cbfc2b892dc3",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "174423e9-0178-5d3f-91e5-e73c6671b7d1",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "fbb07346-b943-53d8-b8f9-c6dbd50a17f4",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "3bf75136-e190-5e91-b72c-6c0a972252dc",
+			"name": "전류 2",
+			"children": ["c574b16e-13f5-5b55-9e45-a4c4f9799972", "aab5d3b0-2278-5f6b-b072-ec6af7adf94a", "15fe0e86-03ef-5a16-8c6e-7e1dbf175c2f"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-830.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "3c21afec-1b88-578a-a8f0-ff7d0830f824",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.1667,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}]
+		}, {
+			"id": "c574b16e-13f5-5b55-9e45-a4c4f9799972",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "aab5d3b0-2278-5f6b-b072-ec6af7adf94a",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "15fe0e86-03ef-5a16-8c6e-7e1dbf175c2f",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "a3def96f-226a-5d98-81de-119a449aa5ad",
+			"name": "전류 3",
+			"children": ["e341c841-13a7-54b1-b7e7-f894145b67a1", "0d2a89b5-c009-5633-8f91-77e9258721b9", "86d50452-da20-58bc-9a5f-5ba8b13e82e3"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-830.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "3c21afec-1b88-578a-a8f0-ff7d0830f824",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.3333,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}]
+		}, {
+			"id": "e341c841-13a7-54b1-b7e7-f894145b67a1",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "0d2a89b5-c009-5633-8f91-77e9258721b9",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "86d50452-da20-58bc-9a5f-5ba8b13e82e3",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "713aee3c-38ae-5b18-b6f8-9681cf68808e",
+			"name": "전류 4",
+			"children": ["3737a459-1290-5a27-bc9f-f7c205d764f2", "dd033e92-4967-5e74-9d41-cf914a81d763", "c900cd9a-0f1b-57ed-9266-90893c05277c"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-830.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "3c21afec-1b88-578a-a8f0-ff7d0830f824",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.5,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}]
+		}, {
+			"id": "3737a459-1290-5a27-bc9f-f7c205d764f2",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "dd033e92-4967-5e74-9d41-cf914a81d763",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "c900cd9a-0f1b-57ed-9266-90893c05277c",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "0184a9fd-a348-5e07-94d1-c9c8075087a0",
+			"name": "전류 5",
+			"children": ["3e03fdc2-2bda-5be3-91f3-325201d3430f", "f0b0688f-6a9d-5395-b907-3cb9d304274c", "356b2182-3d36-59c1-a0d8-c0a605ca0ab6"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-830.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "3c21afec-1b88-578a-a8f0-ff7d0830f824",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.6667,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}]
+		}, {
+			"id": "3e03fdc2-2bda-5be3-91f3-325201d3430f",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "f0b0688f-6a9d-5395-b907-3cb9d304274c",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "356b2182-3d36-59c1-a0d8-c0a605ca0ab6",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "5764bec1-708c-5075-a70c-f6117fec04d9",
+			"name": "전류 6",
+			"children": ["c43f6279-67a2-5f3d-bfb6-89e92c329473", "cc82f9b0-770c-5ac1-ba41-f90320f69517", "7161ee2d-d3a3-56d8-aec3-d895c6a318ed"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-830.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SplineAnimateComponent",
+					"fields": {
+						"spline": "3c21afec-1b88-578a-a8f0-ff7d0830f824",
+						"animationMethod": 1,
+						"maxSpeed": 900.0,
+						"easing": 0,
+						"loop": 1,
+						"startOffset": 0.8333,
+						"autoPlay": true,
+						"alignment": 1,
+						"objectForwardAxis": 2,
+						"objectUpAxis": 1
+					}
+				}]
+		}, {
+			"id": "c43f6279-67a2-5f3d-bfb6-89e92c329473",
+			"name": "Head",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "cc82f9b0-770c-5ac1-ba41-f90320f69517",
+			"name": "Trail",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
+						}
+					}
+				}]
+		}, {
+			"id": "7161ee2d-d3a3-56d8-aec3-d895c6a318ed",
+			"name": "Arc",
+			"children": [],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+						}
+					}
+				}]
 		}]
 }

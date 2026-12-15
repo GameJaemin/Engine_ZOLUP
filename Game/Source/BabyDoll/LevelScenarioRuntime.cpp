@@ -388,6 +388,61 @@ void BabyDollApplication::ScenarioBreak(const std::string &id) {
   }
   PlayReplicatedCue("table_break", at);
 }
+// repair|<id>: undoes break|<id>. A "restart" trigger uses it to replay a
+// scripted break the checkpoint was saved after (the B1 doll-room door).
+void BabyDollApplication::ScenarioRepair(const std::string &id) {
+  auto &s = *levelScenario;
+  s.flags.erase("broken:" + id);
+  auto *b = ScenarioBinding(id);
+  if (!b)
+    return;
+  b->destroyed = false;
+  if (b->door) {
+    b->door->Restore({b->item.role == "shutter", false, 0.f});
+    if (b->item.role == "shutter") {
+      auto &sh = s.shutters[id];
+      sh.closed = true;
+      sh.broken = false;
+      sh.bash = 0;
+    }
+  }
+  if (b->obstacle < space.obstacles.size())
+    space.obstacles[b->obstacle].enabled = true;
+}
+// The scenario does not step while the respawn waits for a key, so the
+// leading repair|/spawn| lines of the "restart" runs (from firstRun on) apply
+// here at once: the door and Stitch are in place on the waiting screen. A
+// knock| right after leaves him already raising his arm at the door; the knock
+// line itself still runs once play resumes.
+void BabyDollApplication::ApplyRestartPrelude(std::size_t firstRun) {
+  auto &s = *levelScenario;
+  for (std::size_t index = firstRun; index < s.runs.size(); ++index) {
+    auto &run = s.runs[index];
+    for (; run.next < run.lines.size(); ++run.next) {
+      const auto args = LevelDesign::Split(run.lines[run.next]);
+      if (args.size() < 2)
+        break;
+      if (args[0] == "repair")
+        ScenarioRepair(args[1]);
+      else if (args[0] == "spawn" && args[1] != "trigger" && args[1] != "player") {
+        const auto *at = s.Find(args[1]);
+        if (!at)
+          break;
+        brain->Reset(at->transform.position);
+        s.visible = true;
+        s.flags["monster.active"] = true;
+        s.scriptMonster = true;
+      } else
+        break;
+    }
+    if (run.next < run.lines.size() && run.lines[run.next].starts_with("knock|")) {
+      auto snap = brain->Capture();
+      snap.action = StitchAction::Smashing;
+      brain->Restore(snap);
+    }
+  }
+  StepContentGameplay(0);
+}
 bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
   auto &s = *levelScenario;
   const auto &i = b.item;
@@ -1063,8 +1118,15 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         continue;
       const Vector3 q = inverse.TransformPoint(player->GetPosition());
       const auto &h = belt->item.halfExtents;
-      const bool inside = std::abs(q.x) <= h.x && std::abs(q.z) <= h.z &&
-                          std::abs(q.y) <= (std::max)(h.y, 150.f);
+      // The descending belt (the first ride) also boards anywhere its [타기]
+      // prompt reaches: walking up to the feed-elevator mouth is enough.
+      Vector3 flat = player->GetPosition() - belt->item.transform.position;
+      const float rise = std::abs(flat.y);
+      flat.y = 0;
+      const bool inside = (std::abs(q.x) <= h.x && std::abs(q.z) <= h.z &&
+                           std::abs(q.y) <= (std::max)(h.y, 150.f)) ||
+                          (belt->item.role == "beltDown" && rise <= 150.f &&
+                           flat.Length() <= belt->item.interactionRadius);
       const std::string edge = std::string("belt.edge:") + id;
       if (!inside) {
         s.flags[edge] = false;
@@ -1647,6 +1709,31 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         break;
       } else if (op == "break")
         ScenarioBreak(a(1));
+      else if (op == "repair")
+        ScenarioRepair(a(1));
+      else if (op == "board") {
+        // board|<belt id>: put the player on the belt's first path point
+        // (ue.belt.0, else belt.start / belt.finish for the up belt) facing
+        // down it, and start the ride (the conveyor door opening boards the
+        // first descending ride at once).
+        auto *belt = ScenarioBinding(a(1));
+        if (!belt || s.ride > 0)
+          continue;
+        const bool up = belt->item.role == "beltUp";
+        const auto *from = s.Find(up ? "belt.finish" : "ue.belt.0");
+        if (!from)
+          from = s.Find(up ? "belt.finish" : "belt.start");
+        const auto *next = up ? nullptr : s.Find("ue.belt.1");
+        if (from) {
+          player->Teleport(from->transform.position);
+          if (next) {
+            const Vector3 heading = next->transform.position - from->transform.position;
+            if (heading.x * heading.x + heading.z * heading.z > 1)
+              player->SetYaw(std::atan2(heading.x, heading.z) * 57.2957795f);
+          }
+        }
+        UseScenarioInteraction(*belt);
+      }
       else if (op == "smashloop") {
         // smashloop|<id>[|0]: Stitch stays at <id> (the broken hall radio)
         // and keeps smashing it on his own AI until patrol| or |0 ends it.
