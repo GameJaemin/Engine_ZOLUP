@@ -65,8 +65,12 @@ void BabyDollApplication::BeginWidgetRun(bool load) {
     toastTime = 3;
     return;
   }
-  if (!load)
+  if (!load) {
     ResetRun();
+    // 새 게임에서만 초반 조작 안내를 띄운다(UI 기획서 v2 9장). 이어하기는
+    // LoadCheckpoint → RestoreCheckpoint가 끈다.
+    StartTutorialGuide();
+  }
   auto &ui = *playerUi;
   ui.screen = ui.selected = 0;
   ui.transitionFrom = from;
@@ -110,6 +114,8 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     if (mapStartChapter == 2) {
       playerUi->transition = 0;
       playerWakeRemaining = wakeLockRemaining = 0;
+      // 층 이동은 새 게임이 아니므로 초반 조작 안내를 다시 띄우지 않는다.
+      tutorialGuide.Stop();
     }
     // Arrive where the level step asked (a marker or start in this map).
     if (const auto *spot = arrivalID.empty() ? nullptr : levelScenario->Find(arrivalID)) {

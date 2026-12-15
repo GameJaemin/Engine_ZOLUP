@@ -695,6 +695,14 @@
     <ClInclude Include="Game\Source\BabyDoll\InteractionPromptUi.h" />
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Common\WidgetScreen.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Common\WidgetScreen.h" />
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Hud\FootTurnView.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Hud\FootTurnView.h" />
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Hud\KeyGlyph.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Hud\KeyGlyph.h" />
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Hud\TutorialGuide.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Hud\TutorialGuide.h" />
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Hud\TutorialView.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Hud\TutorialView.h" />
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorPuzzle.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorPuzzle.h" />
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorView.cpp" />

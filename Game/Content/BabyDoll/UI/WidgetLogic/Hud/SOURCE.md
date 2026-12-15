@@ -1,0 +1,84 @@
+# HUD 위젯 원본 기록
+
+게임이 읽는 파일은 이 폴더의 위젯 파일이다. 아트 폴더는 읽지 않는다.
+아트가 원본을 고치면 아래 대응표로 칸을 찾아 텍스처와 위치 값만 손으로 옮긴다.
+
+| 우리 파일 | 화면 | 원본 |
+|---|---|---|
+| `WBP_FootTurn.widget.json` | 발 차례 버튼 (화면 아래 가운데) | `InGameReview/WBP_BD_FootTurn_*` 7장 |
+| `WBP_Tutorial.widget.json` | 초반 조작 안내 (발 버튼 위 판) | `InGameReview/WBP_BD_Tutorial_*` 3장 |
+
+## 가져온 곳
+| 항목 | 값 |
+|---|---|
+| 원본 폴더 | `Game/Content/BabyDoll/UI/InGameReview/` |
+| 가져온 커밋 | c5acbd9 (원본은 옛 `texture` 표기, 우리 파일은 `sprite` 표기) |
+| 바뀐 값 보기 | `git diff c5acbd9 -- Game/Content/BabyDoll/UI/InGameReview` |
+| 그림 | `Textures/` (원본 `InGameReview/Textures/`의 `Key_*` 8장 + `TutorialPanel`·`TutorialKeyP1`·`TutorialKeyP2`·`Mouse` 4장을 같은 이름으로 복사) |
+| 글꼴 | 키 글자: `WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf` · 이름표·한글 키: 공용 `Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf` (둘 다 원본 `InGameReview/Fonts/`와 같은 파일) |
+
+## WBP_FootTurn
+
+원본 7장은 칸이 같고 그림·색만 다르다. 우리 파일은 `Blue`(P1 차례)를 바탕으로 칸을 합쳤고, 상태는 코드(`Game/Source/BabyDoll/WidgetLogic/Hud/FootTurnView.cpp`)가 그림·색·알파를 바꿔 만든다.
+
+| 원본 상태 | 뜻 | 코드에서 |
+|---|---|---|
+| `Blue` / `Pink` | P1 / P2 차례 | 차례인 키 Active, 아닌 키 Idle |
+| `Reset` | 어느 발이든 됨 (멈추거나 행동한 뒤) | 두 키 Active. 설정 "발 차례 안내 표시"를 끈 때도 이 모양 (2026-12-16 결정) |
+| `Correct` / `CorrectP2` | 맞게 누름 | 누른 키 Pressed + `Key_Correct_Rim` 0.15초 |
+| `MistakeP1` / `MistakeP2` | 같은 발 두 번 | 그 키 `Key_Mistake_Rim` 0.26초 (키는 Idle 그대로) |
+
+### 이름 대응표 (우리 ← 원본)
+`PN`은 P1(왼발) · P2(오른발)이다.
+
+| 우리 | 원본 | 바꾼 점 |
+|---|---|---|
+| `FootTurn` | `WBP_BD_FootTurn_Blue` | |
+| `Artboard` | `DesignCanvas` | 화면 가운데 → **아래 가운데**에 붙임(앵커·정렬 0.5, 1). 16:10처럼 세로가 긴 화면에서도 버튼이 바닥에서 뜨지 않게 |
+| `PNKeycap` | 같은 이름 | 그림은 코드가 Idle · Active · Pressed로 바꾼다 |
+| `PNFeedback` | `Correct`·`Mistake`의 `PNFeedback` | 평소 알파 0. 그림은 코드가 Correct · Mistake 테두리로 바꾼다 |
+| `PNGlyph` | `P1Glyph` ("S", 45) | 가로 가운데 정렬 + 내용 크기로 바꿈(키 이름이 바뀌어도 가운데). 가운데 x = 키캡 왼쪽 + 52 (원본 두 키 모두 같음) |
+| `PNGlyphDot` | `P2Glyph` (".", 53) | 마침표는 아트가 크기·높이를 따로 맞춰서 칸을 따로 둠 |
+| `PNGlyphWide` | 원본 없음 | 한글·화살표 키 이름(좌클릭, ↑ 등)용 Noto 24. Barlow에 한글이 없다 |
+| `PNLabel` | 같은 이름 | 가로 가운데 정렬로 바꿈(혼자 하기 이름표 "왼발 / 오른발"도 가운데). 가운데 x는 키 글자와 같다 |
+
+### 코드에 있는 값 (위젯 기본값에 없는 것)
+색은 원본 7장의 값(선형)이다.
+
+| 값 | 내용 |
+|---|---|
+| 키 글자 색 | Active 키 위 어둡게 `0.006049, 0.01096, 0.014444` · Idle·Pressed 키 위 밝게 `0.913099, 0.904661, 0.854993` |
+| 이름표 색 | 차례·누름이면 P1 `0.283149, 0.658375, 0.930111` / P2 `0.896269, 0.412543, 0.584078`, 차례 아님·실수면 회색 `0.491021, 0.552011, 0.552011` |
+| 깜빡임 | 정답 0.15초 · 오답 0.26초 (시안 뷰어 `BabyDoll__UI__.html` 동작) |
+| 혼자 하기 이름표 | "왼발" / "오른발" (원본에 없음, 우리가 정함) |
+| 키 글자 줄이기 | 이름이 70px보다 넓으면(Shift, 휠 클릭 등) 70px에 맞게 줄임, 최소 16. 칸 위쪽을 내려 보이는 가운데를 지킴 |
+
+## WBP_Tutorial
+
+원본 3장은 같은 칸에 알파만 다르다: `Start`(안내 1) · `Half`(안내 칸만 0.5) · `Hidden`(안내 칸 없음). 세 장 모두 발 버튼(FootTurn과 같은 좌표)이 같이 그려져 있는데, 발 버튼은 `WBP_FootTurn`이 그리므로 우리 파일에는 **안내 칸만** 옮겼다(2026-12-16, 관리를 위해 발 차례와 위젯을 나눔).
+알파·시간은 코드(`Game/Source/BabyDoll/WidgetLogic/Hud/TutorialGuide.cpp`, 화면은 `TutorialView.cpp`)가 정한다.
+
+| 원본 상태 | 코드에서 |
+|---|---|
+| `Start` | 나타나서 맞게 걸은 걸음이 `tutorialHalfSteps`(기본 4) 전이면 알파 1 |
+| `Half` | `tutorialHalfSteps` 이상이면 0.5 |
+| `Hidden` | `tutorialHideSteps`(기본 8) 이상이면 0, 그 뒤 화면을 뗀다 |
+
+### 이름 대응표 (우리 ← 원본)
+| 우리 | 원본 | 바꾼 점 |
+|---|---|---|
+| `Tutorial` | `WBP_BD_Tutorial_Start` | |
+| `Artboard` | `DesignCanvas` | `WBP_FootTurn`과 같이 **아래 가운데**에 붙임. 좌표는 원본 그대로라 발 버튼과의 간격이 유지된다 |
+| `TutorialPlate`, `WalkLeftKey`, `WalkRightKey`, `MouseIcon`, `WalkInstruction`, `LookInstruction` | 같은 이름 | 그대로 |
+| `WalkLeftGlyph` / `WalkRightGlyph` | `WalkLeftGlyph` ("S", 23) | 가로 가운데 정렬 + 내용 크기. 가운데 x = 작은 키 왼쪽 + 19 (원본 두 글자 모두 같음). 오른쪽 칸은 기본 알파 0 |
+| `WalkLeftGlyphDot` / `WalkRightGlyphDot` | `WalkRightGlyph` (".", 28) | 마침표 칸. 왼쪽 칸은 기본 알파 0 |
+| `WalkLeftGlyphWide` / `WalkRightGlyphWide` | 원본 없음 | 한글·화살표 키 이름용 Noto 12, 칸 위쪽 773.5(Barlow 대문자 가운데에 맞춘 계산값) |
+
+### 코드·맵 수치에 있는 값
+| 값 | 내용 |
+|---|---|
+| 뜨는 때 | 새 게임 시작 후 `tutorialDelay`초(기본 4.5, 시작 자막 4초 뒤), 조작 잠금이 풀린 뒤. 맵 공통 수치(GameRulesComponent)에서 바꾼다 |
+| 사라지는 걸음 | `tutorialHalfSteps` 4 · `tutorialHideSteps` 8 (UI 기획서 v2 31장 TutorialFadeSteps, 제안 값) |
+| 알파 바뀌는 시간 | 0.3초 (우리가 정함) |
+| 작은 키 글자 줄이기 | 이름이 22px보다 넓으면 줄임, 최소 8 (발 차례 버튼과 같은 비율) |
+| 안 뜨는 때 | 이어하기·체크포인트 재시작, 지하 도착(층 이동), 혼자 하기 WASD 자유 이동, 개발자 도구 "옛 HUD 화면" |

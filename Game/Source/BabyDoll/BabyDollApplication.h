@@ -5,6 +5,9 @@
 #include "HideTableComponent.h"
 #include "InteractionHighlight.h"
 #include "InteractionPromptUi.h"
+#include "WidgetLogic/Hud/FootTurnView.h"
+#include "WidgetLogic/Hud/TutorialGuide.h"
+#include "WidgetLogic/Hud/TutorialView.h"
 #include "WidgetLogic/Menu/MenuScreens.h"
 #include "WidgetLogic/Minigame/MinigameScreens.h"
 #include "PrototypeInputAdapter.h"
@@ -148,6 +151,13 @@ private:
 	// 메뉴 화면(WidgetLogic/Menu)을 띄운다. rows는 시작·Esc·클리어 메뉴 줄이다. 새 화면으로 그렸으면 true다.
 	bool UpdateMenuScreens(const InputState& input, bool menu, float fade, const std::vector<std::string>& rows);
 	void UpdateWidgetHud(float elapsed);
+	// 발 차례 버튼(WidgetLogic/Hud)을 HUD 페이드 fade로 맞춘다. shown이 false면 숨긴다. 새 화면이 맡았으면 true이고, false면 옛 버튼을 그린다.
+	bool UpdateFootTurnScreen(float elapsed, float fade, bool shown);
+	// 초반 조작 안내(WidgetLogic/Hud/TutorialView). Start를 부르면 맵 수치 tutorialDelay 뒤에 뜨고 걸음 수에 따라 사라진다.
+	void StartTutorialGuide();
+	void UpdateTutorialScreen(float elapsed, float fade, bool shown);
+	// HUD 위젯을 새로 붙인 뒤, 원래 그 위에 있던 층(맵 이동 어둡게 칸, 상호작용 안내)을 다시 올린다.
+	void RaiseLayersOverHud();
 	void UpdateWidgetModals(const InputState& input, float elapsed);
 	// 미니게임 화면(WidgetLogic/Minigame)을 띄운다. 새 화면으로 그렸으면 true다.
 	bool UpdateMinigameScreens(const InputState& input, float elapsed);
@@ -447,6 +457,9 @@ private:
 	InteractionPromptUi interactionPrompt;
 	BabyDoll::WidgetLogic::MinigameScreens minigameScreens;
 	BabyDoll::WidgetLogic::MenuScreens menuScreens;
+	BabyDoll::WidgetLogic::FootTurnView footTurnScreen;
+	BabyDoll::WidgetLogic::TutorialView tutorialScreen;
+	BabyDoll::WidgetLogic::TutorialGuide tutorialGuide;
 	// 대상 외곽선 요청이다. Apply가 World의 메시 컴포넌트 외곽선 값에 넣는다. 상호작용 안내는 InteractionPromptHighlightOwner 칸을 쓴다.
 	InteractionHighlight interactionHighlight;
 	static constexpr const char* InteractionPromptHighlightOwner = "interaction";
@@ -601,6 +614,8 @@ private:
 	bool legacyMinigameUi = false;
 	// 개발자 도구: 위젯 파일 메뉴 화면(시작·Esc·클리어·설정·키 매핑·조작 가이드) 대신 옛 코드 화면을 그린다.
 	bool legacyMenuUi = false;
+	// 개발자 도구: 위젯 파일 HUD 화면(지금은 발 차례 버튼) 대신 옛 코드 화면을 그린다.
+	bool legacyHudUi = false;
 	float footClipRate = 1.0f;
 	// v5 7.2·7.3 crawl/hide clips: Crawl_Enter before Hide_Idle / Crawl_Loop, Crawl_Exit after.
 	float crawlEnterRemaining = 0.0f, crawlExitRemaining = 0.0f;

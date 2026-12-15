@@ -955,6 +955,8 @@ void BabyDollApplication::ApplyProgressVisuals()
 
 void BabyDollApplication::RestoreCheckpoint()
 {
+	// 체크포인트에서 다시 시작(사망·이어하기)할 때는 초반 조작 안내를 띄우지 않는다(UI 기획서 v2 9장).
+	tutorialGuide.Stop();
 	if (levelScenario && !checkpoint.scenarioState.empty()) {
 		LevelScenario saved = *levelScenario;
 		if (saved.Decode(checkpoint.scenarioState)) SelectScenarioStitch(saved.chapter);
@@ -2402,6 +2404,8 @@ void BabyDollApplication::Shutdown() noexcept
 	interactionPrompt.Detach();
 	minigameScreens.Hide();
 	menuScreens.Hide();
+	footTurnScreen.Hide();
+	tutorialScreen.Hide();
 	if (playerUi) { playerUi->game.root.Detach(); playerUi->modal.root.Detach(); playerUi->hud.Detach(); playerUi->levelFade.Detach(); playerUi.reset(); }
 	// 빌린 Play World는 앱보다 오래 살 수 있으므로 메시에 남긴 외곽선 색을 지운다.
 	if (world) { interactionHighlight.HideAll(); interactionHighlight.Apply(*world); }

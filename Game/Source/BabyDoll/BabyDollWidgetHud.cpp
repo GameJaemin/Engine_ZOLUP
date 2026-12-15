@@ -31,8 +31,12 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
                        progress.stage != EscapeStage::Cleared &&
                        s.readID.empty();
   h.fade = std::clamp(h.fade + (visible ? elapsed : -elapsed) / .15f, 0.f, 1.f);
-  if (!visible && h.fade <= 0)
+  if (!visible && h.fade <= 0) {
+    // 위젯 파일 발 버튼·초반 조작 안내는 이 루트 밖에 있으므로 따로 숨긴다.
+    UpdateFootTurnScreen(elapsed, 0, false);
+    UpdateTutorialScreen(elapsed, 0, false);
     return;
+  }
   // 설정 "심장 시각 효과"를 켰을 때만 가슴 위 심장을 그린다.
   if (visible && playerUi->heartVisual && !respawnWaiting && !characterHiddenByCamera &&
       player->GetMode() != PlayerMode::Caught)
@@ -52,7 +56,12 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
   const bool footHint = !playerUi || playerUi->footHint;
   const bool wasd = soloControls && freeMove && !OnlineActive();
   h.root.Set(h.movement, inputAdapter.keys.Movement(), {0, -100}, {.5f, 1}, {.5f, .5f}, wasd ? 1.f : 0.f);
-  for (int i = 0; i < 2; ++i) {
+  // 발 차례 버튼은 위젯 파일 화면(WidgetLogic/Hud/FootTurnView)이 그린다. 그 화면을
+  // 못 쓰거나 개발자 도구 '옛 HUD 화면'이 켜져 있으면 아래 옛 버튼을 그린다.
+  const bool widgetFeet = UpdateFootTurnScreen(elapsed, h.fade, !wasd);
+  // 초반 조작 안내(발 버튼 위 판). 새 게임에서만 뜨고, WASD 자유 이동에는 뜨지 않는다.
+  UpdateTutorialScreen(elapsed, h.fade, !wasd);
+  for (int i = 0; !widgetFeet && i < 2; ++i) {
     Key key = i == 0 ? inputAdapter.keys[GameKeyBindings::LeftFoot] : inputAdapter.keys.RightFoot(soloControls);
     // 설정 "발 차례 안내 표시"를 끄면 차례 강조(색 · 흐림) 없이 두 버튼을 똑같이 보여 준다.
     const bool turn = !footHint || next < 0 || next == i;
