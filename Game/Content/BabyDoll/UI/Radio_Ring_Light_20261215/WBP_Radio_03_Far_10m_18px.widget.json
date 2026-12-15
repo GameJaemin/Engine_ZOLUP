@@ -1,0 +1,1075 @@
+{
+  "root": {
+    "type": "CanvasPanel",
+    "name": "WBP_Radio_03_Far_10m_18px",
+    "fields": {},
+    "children": [
+      {
+        "type": "TextBlock",
+        "name": "Far_L1_Stroke_01",
+        "fields": {
+          "text": "해피 버스데이 인형 박물관에",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              -2,
+              -13.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L1_Stroke_02",
+        "fields": {
+          "text": "해피 버스데이 인형 박물관에",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              -2,
+              -12.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L1_Stroke_03",
+        "fields": {
+          "text": "해피 버스데이 인형 박물관에",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              -2,
+              -11.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L1_Stroke_04",
+        "fields": {
+          "text": "해피 버스데이 인형 박물관에",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              -1,
+              -14.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L1_Stroke_05",
+        "fields": {
+          "text": "해피 버스데이 인형 박물관에",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              -1,
+              -10.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L1_Stroke_06",
+        "fields": {
+          "text": "해피 버스데이 인형 박물관에",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              0,
+              -14.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L1_Stroke_07",
+        "fields": {
+          "text": "해피 버스데이 인형 박물관에",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              0,
+              -10.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L1_Stroke_08",
+        "fields": {
+          "text": "해피 버스데이 인형 박물관에",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              1,
+              -14.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L1_Stroke_09",
+        "fields": {
+          "text": "해피 버스데이 인형 박물관에",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              1,
+              -10.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L1_Stroke_10",
+        "fields": {
+          "text": "해피 버스데이 인형 박물관에",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              2,
+              -13.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L1_Stroke_11",
+        "fields": {
+          "text": "해피 버스데이 인형 박물관에",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              2,
+              -12.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L1_Stroke_12",
+        "fields": {
+          "text": "해피 버스데이 인형 박물관에",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              2,
+              -11.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L1_Text",
+        "fields": {
+          "text": "해피 버스데이 인형 박물관에",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              0,
+              -12.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L2_Stroke_01",
+        "fields": {
+          "text": "오신 것을 환영합니다",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              -2,
+              11.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L2_Stroke_02",
+        "fields": {
+          "text": "오신 것을 환영합니다",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              -2,
+              12.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L2_Stroke_03",
+        "fields": {
+          "text": "오신 것을 환영합니다",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              -2,
+              13.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L2_Stroke_04",
+        "fields": {
+          "text": "오신 것을 환영합니다",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              -1,
+              10.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L2_Stroke_05",
+        "fields": {
+          "text": "오신 것을 환영합니다",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              -1,
+              14.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L2_Stroke_06",
+        "fields": {
+          "text": "오신 것을 환영합니다",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              0,
+              10.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L2_Stroke_07",
+        "fields": {
+          "text": "오신 것을 환영합니다",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              0,
+              14.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L2_Stroke_08",
+        "fields": {
+          "text": "오신 것을 환영합니다",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              1,
+              10.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L2_Stroke_09",
+        "fields": {
+          "text": "오신 것을 환영합니다",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              1,
+              14.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L2_Stroke_10",
+        "fields": {
+          "text": "오신 것을 환영합니다",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              2,
+              11.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L2_Stroke_11",
+        "fields": {
+          "text": "오신 것을 환영합니다",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              2,
+              12.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L2_Stroke_12",
+        "fields": {
+          "text": "오신 것을 환영합니다",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              2,
+              13.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Far_L2_Text",
+        "fields": {
+          "text": "오신 것을 환영합니다",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 18,
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              0,
+              12.0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": true
+          }
+        }
+      }
+    ]
+  }
+}

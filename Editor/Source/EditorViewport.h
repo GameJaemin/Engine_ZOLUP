@@ -130,6 +130,9 @@ public:
 	/** 이 뷰포트의 표시 설정이다. 패널이 바꾸고, 패널과 BuildSceneView가 읽는다. */
 	EditorShowFlags& GetShowFlags() { return showFlags; }
 	const EditorShowFlags& GetShowFlags() const { return showFlags; }
+	/** 에디터 카메라로 그릴 때의 뷰 모드다. GameView 역할로 게임 카메라를 보여 줄 때는 쓰지 않고 Lit으로 그린다. */
+	void SetViewMode(SceneViewMode newViewMode) { viewMode = newViewMode; }
+	SceneViewMode GetViewMode() const { return viewMode; }
 	/** 이 뷰포트의 카메라 조작 설정이다. 패널이 이동 속도를 읽고 바꾼다. */
 	EditorCameraController& GetCameraController() { return cameraController; }
 
@@ -156,6 +159,8 @@ private:
 	Quaternion savedPerspectiveRotation;
 
 	EditorShowFlags showFlags;
+	// Show 칸과 같은 규칙으로 저장하지 않으며 에디터를 다시 켜면 Lit이다.
+	SceneViewMode viewMode = SceneViewMode::Lit;
 
 	// 이번 입력 갱신에서 받은 오른쪽 버튼 또는 휠 버튼 누름을 같은 프레임의 이미지 클릭과 대조한다.
 	bool hasViewportCameraPress = false;

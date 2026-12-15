@@ -576,9 +576,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P1_Blue_A_Default.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P1_Blue_A_Default.png"
               }
             },
             "slot": {
@@ -702,9 +701,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P1.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P1.png"
               }
             },
             "slot": {
@@ -818,9 +816,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P1_Blue_A_Holding_Muted.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P1_Blue_A_Holding_Muted.png"
               }
             },
             "slot": {
@@ -985,9 +982,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P1.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P1.png"
               }
             },
             "slot": {
@@ -1101,9 +1097,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P2_Pink_A_Default.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P2_Pink_A_Default.png"
               }
             },
             "slot": {
@@ -1227,9 +1222,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P2.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P2.png"
               }
             },
             "slot": {
@@ -1343,9 +1337,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P2_Pink_A_Holding_Muted.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P2_Pink_A_Holding_Muted.png"
               }
             },
             "slot": {
@@ -1510,9 +1503,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P2.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P2.png"
               }
             },
             "slot": {
@@ -1707,9 +1699,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Panel_P1_270x76_Default.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Panel_P1_270x76_Default.png"
               }
             },
             "slot": {
@@ -1751,9 +1742,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P1_Blue_B_Default.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P1_Blue_B_Default.png"
               }
             },
             "slot": {
@@ -1877,9 +1867,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P1.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P1.png"
               }
             },
             "slot": {
@@ -1993,9 +1982,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Panel_P1_264x92_Holding_Muted.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Panel_P1_264x92_Holding_Muted.png"
               }
             },
             "slot": {
@@ -2037,9 +2025,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P1_Blue_B_Holding_Muted.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P1_Blue_B_Holding_Muted.png"
               }
             },
             "slot": {
@@ -2204,9 +2191,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P1.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P1.png"
               }
             },
             "slot": {
@@ -2320,9 +2306,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Panel_P2_270x76_Default.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Panel_P2_270x76_Default.png"
               }
             },
             "slot": {
@@ -2364,9 +2349,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P2_Pink_B_Default.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P2_Pink_B_Default.png"
               }
             },
             "slot": {
@@ -2490,9 +2474,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P2.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P2.png"
               }
             },
             "slot": {
@@ -2606,9 +2589,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Panel_P2_264x92_Holding_Muted.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Panel_P2_264x92_Holding_Muted.png"
               }
             },
             "slot": {
@@ -2650,9 +2632,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P2_Pink_B_Holding_Muted.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P2_Pink_B_Holding_Muted.png"
               }
             },
             "slot": {
@@ -2817,9 +2798,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P2.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P2.png"
               }
             },
             "slot": {
@@ -3014,9 +2994,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P1_Blue_C_Default.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P1_Blue_C_Default.png"
               }
             },
             "slot": {
@@ -3140,9 +3119,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P1.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P1.png"
               }
             },
             "slot": {
@@ -3256,9 +3234,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P1_Blue_C_Holding_Muted.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P1_Blue_C_Holding_Muted.png"
               }
             },
             "slot": {
@@ -3423,9 +3400,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P1.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P1.png"
               }
             },
             "slot": {
@@ -3539,9 +3515,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P2_Pink_C_Default.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P2_Pink_C_Default.png"
               }
             },
             "slot": {
@@ -3665,9 +3640,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P2.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P2.png"
               }
             },
             "slot": {
@@ -3781,9 +3755,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P2_Pink_C_Holding_Muted.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P2_Pink_C_Holding_Muted.png"
               }
             },
             "slot": {
@@ -3948,9 +3921,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P2.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P2.png"
               }
             },
             "slot": {
@@ -4198,9 +4170,8 @@
             1.0
           ],
           "alpha": 1,
-          "texture": {
-            "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P1_Blue_B_Default.png",
-            "format": "RGBA8SRGB"
+          "sprite": {
+            "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P1_Blue_B_Default.png"
           }
         },
         "slot": {
@@ -4324,9 +4295,8 @@
             1.0
           ],
           "alpha": 1,
-          "texture": {
-            "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P1_Blue_B_Pressed_Muted.png",
-            "format": "RGBA8SRGB"
+          "sprite": {
+            "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P1_Blue_B_Pressed_Muted.png"
           }
         },
         "slot": {
@@ -4491,9 +4461,8 @@
             1.0
           ],
           "alpha": 1,
-          "texture": {
-            "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P2_Pink_B_Default.png",
-            "format": "RGBA8SRGB"
+          "sprite": {
+            "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P2_Pink_B_Default.png"
           }
         },
         "slot": {
@@ -4617,9 +4586,8 @@
             1.0
           ],
           "alpha": 1,
-          "texture": {
-            "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P2_Pink_B_Pressed_Muted.png",
-            "format": "RGBA8SRGB"
+          "sprite": {
+            "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P2_Pink_B_Pressed_Muted.png"
           }
         },
         "slot": {

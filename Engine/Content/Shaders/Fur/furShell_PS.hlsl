@@ -12,7 +12,7 @@ float3 FurShade(float3 P, float3 N, float3 V, float3 albedo, float ao)
     const float3 L = normalize(-g_LDir);
     const float wrapped = saturate((dot(N, L) + fur_Wrap) / (1.0f + fur_Wrap));
 
-    float3 color = albedo * g_LCol.rgb * wrapped * GlobalShadowPreset(P, preset);
+    float3 color = albedo * g_LCol.rgb * wrapped * GlobalShadowPresetSoft(P, N, preset, FUR_SHADOW_TAPS, FUR_SHADOW_RADIUS_TEXELS);
 
     const uint2 presetMask = PresetLightMask(preset);
 
@@ -35,6 +35,9 @@ float4 PSMain(FurPSInput input) : SV_TARGET
 
     float3 albedo; float ao;
     FurSurface(input, hit, albedo, ao);
+
+    if ((fur_Flags & FUR_FLAG_UNLIT) != 0)
+        return float4(FurUnlitColor(input, hit, albedo), 1.0f);
 
     const FurSkinMaterial skin = FurSkin(input, hit);
     const float skinRough = SpecularAA(skin.normal, skin.rough);

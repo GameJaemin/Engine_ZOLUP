@@ -45,6 +45,8 @@ auto TriggerAuthoring::EventName(const std::string &event) -> std::string {
     return "문을 닫았을 때";
   if (event == "signal")
     return "게임 신호를 받았을 때";
+  if (event == "restart")
+    return "체크포인트에서 다시 시작할 때";
   return "사용자 정의 이벤트: " + event;
 }
 

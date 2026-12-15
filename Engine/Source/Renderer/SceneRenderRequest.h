@@ -27,10 +27,21 @@ struct PostProcessPass
 	std::vector<float> parameters;
 };
 
+/** 장면을 그리는 방식이다. 둘 중 하나만 고른다. */
+enum class SceneViewMode
+{
+	Lit,
+	// 조명, 그림자, 안개, 톤맵 곡선과 사용자 후처리 없이 기본 색과 발광만 그린다. 확인용이다.
+	// 털 셸은 털 색과 민둥 자리 기본 색만 그린다. 셰이더를 직접 지정한 재질과 파티클은 Lit과 같게 그린다.
+	Unlit
+};
+
 /** 한 시점으로 장면을 그리는 데 쓰는 값이다. 뷰포트와 장면 캡처가 프레임마다 채우고 RenderScene이 읽는다. */
 struct SceneView
 {
 	CameraViewInfo camera;
+
+	SceneViewMode viewMode = SceneViewMode::Lit;
 
 	// 0은 흑백, 1은 기본 채도다.
 	float saturation = 1.0f;

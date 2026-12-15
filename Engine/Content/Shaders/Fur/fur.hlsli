@@ -59,6 +59,7 @@
 #define FUR_FLAG_USE_MAP     1  // 털 마스크 (텍스처 FUR_MAP_TEX) 를 읽음. 꺼져 있으면 전부 털, 길이 배율 1
 #define FUR_FLAG_TEX_BLEND   2  // 털 색에 베이스 텍스처 (텍스처 0) 를 곱함. 꺼져 있으면 털 색은 틴트만
 #define FUR_FLAG_SHOW_MASK   4  // 확인용: 조명 없이 마스크 값을 그대로 출력
+#define FUR_FLAG_UNLIT       8  // 언릿 뷰 모드: 조명 없이 털 색과 민둥 자리 기본 색만 출력 (SHOW_MASK 가 먼저)
 
 // 껍질 VS 출력. 앞 셋 (position, uv, shell) 은 섀도우 VS 출력과 DepthOnly PS 입력이 같이 씀
 struct FurPSInput

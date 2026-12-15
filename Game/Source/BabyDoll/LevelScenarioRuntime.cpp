@@ -326,6 +326,8 @@ void BabyDollApplication::ApplyFirstFootRule() {
 void BabyDollApplication::CloseScenarioRead() {
   auto &s = *levelScenario;
   auto id = s.readID;
+  if (s.mini.mode == "pamphlet" || s.mini.mode == "sign" || s.mini.mode == "map")
+    audio.PlayInterface("paper_close"); // 읽기 창이 닫히는 순간(일시정지 판정과 무관하게 들리게)
   s.readID.clear();
   s.mini.mode.clear();
   ScenarioEvent("readClose", id);
@@ -385,8 +387,72 @@ void BabyDollApplication::ScenarioBreak(const std::string &id) {
       objectSounds->Trigger(b->item.id, soundKind, "Break", at);
       return;
     }
+    // 문·셔터는 부수고 들어오는 소리, 바리케이드는 박스·유리·판자가 무너지는 소리.
+    if (b->door) {
+      PlayReplicatedCue("door_break", at);
+      return;
+    }
+    if (id.find("barricade") != std::string::npos) {
+      PlayReplicatedCue("barricade_break", at);
+      return;
+    }
   }
   PlayReplicatedCue("table_break", at);
+}
+// repair|<id>: undoes break|<id>. A "restart" trigger uses it to replay a
+// scripted break the checkpoint was saved after (the B1 doll-room door).
+void BabyDollApplication::ScenarioRepair(const std::string &id) {
+  auto &s = *levelScenario;
+  s.flags.erase("broken:" + id);
+  auto *b = ScenarioBinding(id);
+  if (!b)
+    return;
+  b->destroyed = false;
+  if (b->door) {
+    b->door->Restore({b->item.role == "shutter", false, 0.f});
+    if (b->item.role == "shutter") {
+      auto &sh = s.shutters[id];
+      sh.closed = true;
+      sh.broken = false;
+      sh.bash = 0;
+    }
+  }
+  if (b->obstacle < space.obstacles.size())
+    space.obstacles[b->obstacle].enabled = true;
+}
+// The scenario does not step while the respawn waits for a key, so the
+// leading repair|/spawn| lines of the "restart" runs (from firstRun on) apply
+// here at once: the door and Stitch are in place on the waiting screen. A
+// knock| right after leaves him already raising his arm at the door; the knock
+// line itself still runs once play resumes.
+void BabyDollApplication::ApplyRestartPrelude(std::size_t firstRun) {
+  auto &s = *levelScenario;
+  for (std::size_t index = firstRun; index < s.runs.size(); ++index) {
+    auto &run = s.runs[index];
+    for (; run.next < run.lines.size(); ++run.next) {
+      const auto args = LevelDesign::Split(run.lines[run.next]);
+      if (args.size() < 2)
+        break;
+      if (args[0] == "repair")
+        ScenarioRepair(args[1]);
+      else if (args[0] == "spawn" && args[1] != "trigger" && args[1] != "player") {
+        const auto *at = s.Find(args[1]);
+        if (!at)
+          break;
+        brain->Reset(at->transform.position);
+        s.visible = true;
+        s.flags["monster.active"] = true;
+        s.scriptMonster = true;
+      } else
+        break;
+    }
+    if (run.next < run.lines.size() && run.lines[run.next].starts_with("knock|")) {
+      auto snap = brain->Capture();
+      snap.action = StitchAction::Smashing;
+      brain->Restore(snap);
+    }
+  }
+  StepContentGameplay(0);
 }
 bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
   auto &s = *levelScenario;
@@ -412,6 +478,7 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
   if (role == "card1" || role == "card2") {
     s.flags[role] = true;
     b.acquired = true;
+    PlayReplicatedCue("pickup_card", player->GetPosition());
     // B1F LV02: card1 is the LV2 card (conveyor door), card2 the LV3 card
     // (control panel and cargo elevator). 1F keeps the staff card wording.
     if (s.chapter == 2)
@@ -461,9 +528,11 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
       return true;
     if (!ScenarioCondition(i.activationCondition)) {
       CardReaderComponent::Notify(i.designID, false);
+      PlayReplicatedCue("door_locked", i.transform.position);
       return true;
     }
     CardReaderComponent::Notify(i.designID, true);
+    PlayReplicatedCue("card_accept", i.transform.position);
     // Design doc C5: a story card this reader needs (named in its
     // activationCondition) leaves the card slot when its consumeOnUse is on.
     for (const auto &token : LevelDesign::Split(i.activationCondition, ','))
@@ -493,10 +562,12 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
     }
     if (!s.Flag("card1") && !s.Flag("stairs.unlocked")) {
       CardReaderComponent::Notify(i.designID, false);
+      PlayReplicatedCue("door_locked", i.transform.position);
       s.subtitle = "임시 직원 카드가 필요하다";
       return true;
     }
     CardReaderComponent::Notify(i.designID, true);
+    PlayReplicatedCue("card_accept", i.transform.position);
     if (auto *door = ScenarioBinding("staff.door"); door && door->door) {
       if (!door->door->state.broken && !door->door->state.targetOpen) {
         door->door->SetState(false, true, door->door->state.opening);
@@ -528,10 +599,12 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
     }
     if (!s.Flag("card1")) {
       CardReaderComponent::Notify(i.designID, false);
+      PlayReplicatedCue("door_locked", i.transform.position);
       s.subtitle = "임시 직원 카드가 필요하다";
       return true;
     }
     CardReaderComponent::Notify(i.designID, true);
+    PlayReplicatedCue("card_accept", i.transform.position);
     s.flags["card1"] = false;
     s.flags["stairs.unlocked"] = true;
     // The card unlock is this keycard door's first unlock (v5 5.1.3).
@@ -574,6 +647,8 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
     if (role == "convpanel" && s.Flag("belt.up"))
       return true;
     s.readID = i.designID;
+    if (role == "pamphlet" || role == "sign" || role == "map")
+      audio.PlayInterface("paper_open"); // 지도 보기는 게임을 멈추므로 메뉴 소리로 낸다
     if (role == "sign" && i.designID == "L2:qi7yxytpniozg")
       s.flags["poster.read"] = true; // LV02_06 -> LV02_07
     if (role == "secpanel" && i.monitoredShutter.empty()) s.flags["security.learned"] = true; // story lesson only
@@ -629,10 +704,12 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
     if (!i.unlockCondition.empty() && !s.Flag("unlocked:" + i.designID) &&
         !ScenarioCondition(i.unlockCondition)) {
       s.subtitle = "잠겨 있다. 먼저 다른 일이 일어나야 한다";
+      PlayReplicatedCue("door_locked", i.transform.position);
       return true;
     }
     if (!b.door->Use(inventory->Get(1))) {
       s.subtitle = "잠겨 있다";
+      PlayReplicatedCue("door_locked", i.transform.position);
       return true;
     }
     objectSounds->Trigger(i.id, "door", wasOpen ? "Close" : "Open",
@@ -1063,8 +1140,15 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         continue;
       const Vector3 q = inverse.TransformPoint(player->GetPosition());
       const auto &h = belt->item.halfExtents;
-      const bool inside = std::abs(q.x) <= h.x && std::abs(q.z) <= h.z &&
-                          std::abs(q.y) <= (std::max)(h.y, 150.f);
+      // The descending belt (the first ride) also boards anywhere its [타기]
+      // prompt reaches: walking up to the feed-elevator mouth is enough.
+      Vector3 flat = player->GetPosition() - belt->item.transform.position;
+      const float rise = std::abs(flat.y);
+      flat.y = 0;
+      const bool inside = (std::abs(q.x) <= h.x && std::abs(q.z) <= h.z &&
+                           std::abs(q.y) <= (std::max)(h.y, 150.f)) ||
+                          (belt->item.role == "beltDown" && rise <= 150.f &&
+                           flat.Length() <= belt->item.interactionRadius);
       const std::string edge = std::string("belt.edge:") + id;
       if (!inside) {
         s.flags[edge] = false;
@@ -1165,6 +1249,9 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       s.flags["cargo.started"] = true;
       s.scriptMonster = true;
       s.subtitle = "카드가 인식되었다";
+      // 카드 승인 → 화물 엘리베이터 작동·멈춤·딩·문 열림 (05_Event Elevator_Arrive_02, 주차장식 슬라이드 문)
+      PlayReplicatedCue("card_accept", point(s.cargoReader));
+      PlayReplicatedCue("elevator_cargo", point(s.cargoReader));
       ScenarioEvent("signal", "cargo");
     }
   }
@@ -1533,7 +1620,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         // lightsout|pointID|radius : lights around the point shatter and
         // stay off (v5 5.5). Kept as a flag so checkpoints restore it.
         s.flags["lightsout:" + a(1) + ":" + std::to_string(int(num(2, 1200)))] = true;
-        PlayReplicatedCue("glass_step", point(a(1)));
+        // 엑셀 A4: 형광등이 팡 터지며 깨진다.
+        PlayReplicatedCue("lamp_burst", point(a(1)));
       } else if (op == "darken")
         // darken : every light in the map goes out (v5 5.5, TRG01_14).
         s.flags["lights.darken"] = true;
@@ -1647,6 +1735,31 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         break;
       } else if (op == "break")
         ScenarioBreak(a(1));
+      else if (op == "repair")
+        ScenarioRepair(a(1));
+      else if (op == "board") {
+        // board|<belt id>: put the player on the belt's first path point
+        // (ue.belt.0, else belt.start / belt.finish for the up belt) facing
+        // down it, and start the ride (the conveyor door opening boards the
+        // first descending ride at once).
+        auto *belt = ScenarioBinding(a(1));
+        if (!belt || s.ride > 0)
+          continue;
+        const bool up = belt->item.role == "beltUp";
+        const auto *from = s.Find(up ? "belt.finish" : "ue.belt.0");
+        if (!from)
+          from = s.Find(up ? "belt.finish" : "belt.start");
+        const auto *next = up ? nullptr : s.Find("ue.belt.1");
+        if (from) {
+          player->Teleport(from->transform.position);
+          if (next) {
+            const Vector3 heading = next->transform.position - from->transform.position;
+            if (heading.x * heading.x + heading.z * heading.z > 1)
+              player->SetYaw(std::atan2(heading.x, heading.z) * 57.2957795f);
+          }
+        }
+        UseScenarioInteraction(*belt);
+      }
       else if (op == "smashloop") {
         // smashloop|<id>[|0]: Stitch stays at <id> (the broken hall radio)
         // and keeps smashing it on his own AI until patrol| or |0 ends it.
@@ -1830,11 +1943,14 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     }
     float alpha = std::clamp(s.monsterBelt / (length / speed), 0.f, 1.f);
     auto snap = brain->Capture();
-    // He rides up facing the player (yaw = atan2(x, z) in degrees).
+    // He climbs facing up the belt, toward the player riding ahead of him
+    // (yaw = atan2(x, z) in degrees). The Climb clip plants his hands on the
+    // shaft walls at his sides, so he keeps the belt's heading even after the
+    // player has stepped off sideways at the top.
     const Vector3 stitchAt = BeltPath::Position(a, b, alpha),
-                  toPlayer = player->GetPosition() - stitchAt;
-    snap.movement.Reset(stitchAt, std::hypot(toPlayer.x, toPlayer.z) > 1
-                                      ? std::atan2(toPlayer.x, toPlayer.z) * 57.2957795f
+                  heading = b - a;
+    snap.movement.Reset(stitchAt, std::hypot(heading.x, heading.z) > 1
+                                      ? std::atan2(heading.x, heading.z) * 57.2957795f
                                       : snap.movement.GetYaw());
     brain->Restore(snap);
     s.visible = true;
@@ -2028,6 +2144,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         PrototypeMath::Distance(brain->GetPosition(), b->lurePosition) <=
             s.Tune("lureBreakDistance", 130)) {
       b->lureRemaining = 0; // the sound stops as he raises his arm
+      audio.StopCue(l.radio ? "radio_loop" : "lure_duck");
+      audio.StopCue("radio_on");
       l.smash = 0;
       auto strike = brain->Capture();
       const Vector3 toLure = b->lurePosition - strike.movement.GetPosition();
@@ -2061,6 +2179,10 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     // After the sound stops he keeps that target (it still outranks the
     // player's noises) until he reaches it or lureInvestigateSeconds pass.
     if (l.elapsed >= b->item.mechanismSeconds || b->destroyed) {
+      // The radio broadcast (19.8 s) is longer than its play time: cut it as
+      // the lure falls silent. The duck's own run already winds down.
+      if (l.radio && l.elapsed - dt < b->item.mechanismSeconds)
+        audio.StopCue("radio_loop");
       Vector3 toLure = brain->GetDestination() - b->lurePosition;
       toLure.y = 0;
       if (!l.investigating && brain->GetState() == StitchState::Suspicious &&
@@ -2081,9 +2203,11 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     // follow its sound start.
     if (l.radio && l.elapsed - soundStart < s.Tune("radioCrackleSeconds", 3.2f)) {
       if (l.next <= 0 && l.crackles < 5) {
-        ++l.crackles;
-        l.next = s.Tune("radioCrackleSeconds", 3.2f) / 5;
-        PlayReplicatedCue("cymbal_toy", b->lurePosition);
+        // 라디오 켜기(다이얼 딸깍 → 치지직 2.4초) 한 번이 치지직 구간을 채운다.
+        if (l.crackles == 0)
+          PlayReplicatedCue("radio_on", b->lurePosition);
+        l.crackles = 5;
+        l.next = s.Tune("radioCrackleSeconds", 3.2f);
       }
       continue;
     }
@@ -2093,9 +2217,12 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
                     StitchState::Suspicious);
     if (l.next <= 0) {
       // A lure's own Sound Wav / Sound Volume replace the shared tick.
-      if (l.radio) {
-        l.next = 1;
-        PlayReplicatedCue("lure_tick", b->lurePosition);
+      // Without one: the radio plays its music-box broadcast, the duck its
+      // wind-up run (태엽 → 꽥 반복 → 풀림), once each; both stop when the
+      // lure ends or breaks (StopCue in the smash and lure-end paths).
+      if (l.radio || b->item.sound.wav.empty()) {
+        l.next = 1e6f;
+        PlayReplicatedCue(l.radio ? "radio_loop" : "lure_duck", b->lurePosition, l.radio ? 1.0f : b->item.sound.volume);
       } else {
         l.next = ResolveLure(b->item).soundInterval;
         PlayReplicatedCue("lure_tick", b->lurePosition, b->item.sound.volume, b->item.sound.wav);

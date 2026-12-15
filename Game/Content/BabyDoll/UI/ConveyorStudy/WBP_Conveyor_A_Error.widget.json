@@ -47,9 +47,8 @@
                 1
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Cabinet.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Cabinet.png"
               }
             },
             "slot": {
@@ -91,9 +90,8 @@
                 1
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/WarningLampGlow01.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/WarningLampGlow01.png"
               }
             },
             "slot": {
@@ -135,9 +133,8 @@
                 1
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Timer_2.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Timer_2.png"
               }
             },
             "slot": {
@@ -179,9 +176,8 @@
                 1
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Output01_teddy.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Output01_teddy.png"
               }
             },
             "slot": {
@@ -223,9 +219,8 @@
                 1
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Output02_teddy.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Output02_teddy.png"
               }
             },
             "slot": {
@@ -267,9 +262,8 @@
                 1
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Output03_wendy.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Output03_wendy.png"
               }
             },
             "slot": {
@@ -311,9 +305,8 @@
                 1
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Output04_teddy.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Output04_teddy.png"
               }
             },
             "slot": {
@@ -355,9 +348,8 @@
                 1
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Output05_wendy.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Output05_wendy.png"
               }
             },
             "slot": {
@@ -411,9 +403,8 @@
                 0.6,
                 0.6
               ],
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Contact01_neutral.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Contact01_neutral.png"
               }
             },
             "slot": {
@@ -530,9 +521,8 @@
                 0.6,
                 0.6
               ],
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Contact02_teddy.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Contact02_teddy.png"
               }
             },
             "slot": {
@@ -649,9 +639,8 @@
                 0.6,
                 0.6
               ],
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Contact03_neutral.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Contact03_neutral.png"
               }
             },
             "slot": {
@@ -752,9 +741,8 @@
                         1
                       ],
                       "alpha": 1,
-                      "texture": {
-                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/ErrorInset.png",
-                        "format": "RGBA8SRGB"
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/ErrorInset.png"
                       }
                     },
                     "slot": {
@@ -853,9 +841,8 @@
                 0.6,
                 0.6
               ],
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Contact04_wendy.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Contact04_wendy.png"
               }
             },
             "slot": {
@@ -972,9 +959,8 @@
                 0.6,
                 0.6
               ],
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Contact05_neutral.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Contact05_neutral.png"
               }
             },
             "slot": {
@@ -1079,9 +1065,8 @@
                 1
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Bracket03.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Bracket03.png"
               }
             },
             "slot": {
@@ -1154,9 +1139,8 @@
                 1
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/FooterMatte.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/FooterMatte.png"
               }
             },
             "slot": {
@@ -1239,9 +1223,8 @@
                 1
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Key_teddy.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Key_teddy.png"
               }
             },
             "slot": {
@@ -1365,9 +1348,8 @@
                 1
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Key_wendy.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/Key_wendy.png"
               }
             },
             "slot": {
@@ -1462,9 +1444,8 @@
                 0.6,
                 0.6
               ],
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/CloseSurface.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/CloseSurface.png"
               }
             },
             "slot": {
@@ -1524,9 +1505,8 @@
                         1
                       ],
                       "alpha": 1,
-                      "texture": {
-                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/CloseKeycap.png",
-                        "format": "RGBA8SRGB"
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy/Textures/CloseKeycap.png"
                       }
                     },
                     "slot": {

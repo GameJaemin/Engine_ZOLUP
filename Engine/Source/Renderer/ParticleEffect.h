@@ -13,6 +13,8 @@ class Texture2D;
 
 // 렌더러가 버퍼 칸 수를 64의 배수로 올린 값이 16비트를 넘지 않는 최대 수다.
 constexpr int MaxParticleCount = 65472;
+// 아틀라스 열과 행 수의 최대값이다. 셰이더가 열과 행을 16비트씩 한 값에 담으므로 그 안에 든다.
+constexpr int MaxParticleAtlasDivisions = 64;
 
 /** 파티클이 태어나는 자리와 방향이다. 렌더러의 방출 모양과 같은 순서다. */
 enum class ParticleEmitShape
@@ -34,13 +36,24 @@ enum class ParticleBlendMode
 	Lit
 };
 
+/** 파티클 사각형의 모양이다. */
+enum class ParticleRenderMode
+{
+	// 카메라를 향한 사각형이다.
+	Billboard,
+	// 화면에서 날아가는 방향으로 늘린 사각형이다. 꼬리 길이는 streakSpeedScale로 정한다.
+	StretchedBillboard
+};
+
 /** 새 파티클을 내보내는 방식이다. */
 enum class ParticleEmitMode
 {
 	// 죽은 칸이 계속 다시 태어난다.
 	Continuous,
 	// burstInterval 간격마다 burstCount 범위의 개수를 한 번에 내보낸다.
-	Burst
+	Burst,
+	// 입자 하나를 늘 그린다. burstSource가 터지면 최대 크기와 밝기로 커졌다가 pulseDuration 동안 평소 모습으로 돌아간다.
+	Pulse
 };
 
 /**
@@ -75,7 +88,18 @@ struct ParticleSettings
 	Vector3 endColor = { 0.0f, 0.0f, 0.0f };
 	// 두 색에 곱하는 HDR 배율이다.
 	float brightness = 4.0f;
+	// 입자마다 태어날 때 고르는 밝기 배율 범위(0~1)다. 실제 색은 brightness와 이 값을 곱한다. 두 값이 1이면 모든 입자가 같은 밝기다.
+	float brightnessScaleMin = 1.0f;
+	float brightnessScaleMax = 1.0f;
 	ParticleBlendMode blendMode = ParticleBlendMode::Additive;
+	ParticleRenderMode renderMode = ParticleRenderMode::Billboard;
+	// 꼬리 길이는 화면 평면에서의 속력에 이 시간(초)을 곱한 값이다. 입자마다 두 값 사이에서 골라 수명 동안 유지한다. StretchedBillboard에서만 쓴다.
+	float streakSpeedScaleMin = 0.05f;
+	float streakSpeedScaleMax = 0.05f;
+	// 수명 중 이 비율이 지나면 꼬리를 머리 쪽으로 0까지 줄인다(0~1). 1이면 줄이지 않는다. StretchedBillboard에서만 쓴다.
+	float streakTaperStart = 1.0f;
+	// 펼치는 시간(초)이다. 0이면 전체가 바로 보인다. StretchedBillboard에서만 쓴다.
+	float streakRevealDuration = 0.0f;
 	ParticleEmitMode emitMode = ParticleEmitMode::Continuous;
 	// Burst 한 번에 내보낼 수의 범위다. 매번 두 값 사이에서 고르며, 실제 수는 그 순간의 빈 칸 수를 넘지 않는다.
 	int burstCountMin = 32;
@@ -89,6 +113,25 @@ struct ParticleSettings
 	int linkedBurstCount = 0;
 	// burstSource의 Burst가 강한 Burst일 때 linkedBurstCount 대신 쓰는 수다. 0이면 linkedBurstCount를 쓴다.
 	int linkedStrongBurstCount = 0;
+	// burstSource가 터져 함께 내보낸 Burst의 입자 밝기에 곱한다. 1이면 바꾸지 않는다. 연결 방출기(linkedBurstCount > 0)에서만 쓴다.
+	float linkedBurstBrightness = 1.0f;
+	// 한 Burst에서 고르는 출발점(컴포넌트의 burstPoints) 사이의 최소 거리(cm)다. 0이면 거리를 보지 않는다.
+	float burstPointSeparation = 0.0f;
+	// Burst 한 번을 나눌 물결 수다. 1이면 모두 바로 태어난다. 물결 k는 앞 물결보다 간격 하나만큼 늦게 태어난다.
+	int burstWaveCount = 1;
+	// 물결 사이 간격(초)이다. 물결마다 두 값 사이에서 고르므로 크기 순서는 요구하지 않는다.
+	float burstWaveIntervalMin = 0.05f;
+	float burstWaveIntervalMax = 0.1f;
+	// 켜면 한 Burst의 속력과 수명을 개수만큼 나눈 구간에서 하나씩 골라, 개수가 적어도 가깝고 먼 입자가 고르게 섞인다.
+	// 속력과 수명은 같은 위치를 써서 빠른 입자가 오래 산다. 끄면 둘을 따로 무작위로 고른다.
+	bool burstStratifySpeedLife = false;
+	// Pulse가 최대 모습에서 평소 모습으로 돌아가는 시간(초)이다. 나누는 값이라 양수여야 한다.
+	float pulseDuration = 0.15f;
+	// Pulse 평소 크기(반 변 길이, cm)와 HDR 밝기다. 최대 크기는 sizeMin~sizeMax에서, 최대 밝기는 brightness다. 색은 startColor다.
+	float pulseIdleSize = 4.0f;
+	float pulseIdleBrightness = 0.5f;
+	// 소스 Burst가 강한 Burst일 때의 최대 크기(cm)다. 0이면 강한 Burst도 sizeMin~sizeMax를 쓴다.
+	float pulseStrongSize = 0.0f;
 	// Burst 순간 방출 위치에 켜는 점광원의 선형 RGB 색이다.
 	Vector3 flashColor = { 1.0f, 0.8f, 0.5f };
 	// 섬광 세기다. 0이면 섬광을 켜지 않는다.
@@ -101,14 +144,22 @@ struct ParticleSettings
 	float strongFlashMultiplier = 1.0f;
 	// 저장소 루트 기준 .png 경로다. 없으면 둥근 점으로 그린다. 파일이 있는지는 AssetManager가 불러올 때 본다.
 	std::optional<std::string> texturePath;
+	// texturePath를 열 x 행 칸으로 나눈 아틀라스로 쓴다. 입자마다 태어날 때 칸 하나를 골라 수명 동안 유지한다.
+	// 1 x 1이면 텍스처 전체를 쓴다. 텍스처 크기가 열과 행 수로 나누어떨어져야 칸 경계가 깨끗하다.
+	int atlasColumns = 1;
+	int atlasRows = 1;
+	// 켜면 한 Burst 안에서 아틀라스 칸이 겹치지 않게 칸 번호를 섞어 나눠 주고, 직전 Burst의 첫 칸과 다른 칸부터 시작한다.
+	// 끄면 입자마다 따로 무작위로 고른다. 칸이 2개 이상인 Burst에서만 쓴다.
+	bool burstShuffleAtlas = false;
 };
 
 /**
  * 범위를 벗어난 첫 필드의 이름(파티클 파일의 항목 이름)을 반환하고, 모두 맞으면 nullopt를 반환한다.
  * maxParticles는 1 이상 MaxParticleCount 이하, coneAngle은 0 이상 180 이하, 수명은 유한한 양수,
  * burstCountMin은 1 이상, burstCountMax는 burstCountMin 이상이며 둘 다 MaxParticleCount 이하, burstInterval은 유한한 양수,
- * strongBurstCount와 두 연결 개수는 0 이상 MaxParticleCount 이하이고 연결 개수는 Burst에서만 쓴다,
- * acceleration은 유한한 값, 세 색은 0 이상 1 이하, 나머지 실수는 유한한 0 이상이다. 열거형 값은 검사하지 않는다.
+ * strongBurstCount와 두 연결 개수는 0 이상 MaxParticleCount 이하이고 연결 개수는 Burst에서만 쓴다, burstWaveCount는 1 이상 MaxParticleCount 이하,
+ * atlasColumns와 atlasRows는 1 이상 MaxParticleAtlasDivisions 이하,
+ * pulseDuration은 유한한 양수, acceleration은 유한한 값, 세 색, 밝기 배율 범위와 streakTaperStart는 0 이상 1 이하, 나머지 실수는 유한한 0 이상이다. 열거형 값은 검사하지 않는다.
  */
 std::optional<std::string_view> FindInvalidParticleField(const ParticleSettings& settings);
 

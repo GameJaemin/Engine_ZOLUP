@@ -47,9 +47,8 @@
                 1.0
               ],
               "alpha": 1.0,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/A_BABY_DOLL_Protest_Revolution.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/A_BABY_DOLL_Protest_Revolution.png"
               }
             },
             "slot": {
@@ -132,9 +131,8 @@
                     0.65,
                     0.65
                   ],
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/Plate_78a74bb72f97.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/Plate_78a74bb72f97.png"
                   }
                 },
                 "slot": {
@@ -251,9 +249,8 @@
                     0.65,
                     0.65
                   ],
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/Plate_78a74bb72f97.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/Plate_78a74bb72f97.png"
                   }
                 },
                 "slot": {
@@ -370,9 +367,8 @@
                     0.65,
                     0.65
                   ],
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/Plate_78a74bb72f97.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/Plate_78a74bb72f97.png"
                   }
                 },
                 "slot": {
@@ -489,9 +485,8 @@
                     0.65,
                     0.65
                   ],
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/Plate_78a74bb72f97.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/Plate_78a74bb72f97.png"
                   }
                 },
                 "slot": {

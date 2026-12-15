@@ -1,0 +1,632 @@
+{
+  "root": {
+    "type": "CanvasPanel",
+    "name": "WBP_BD_Tutorial_Half",
+    "fields": {},
+    "children": [
+      {
+        "type": "CanvasPanel",
+        "name": "DesignCanvas",
+        "fields": {},
+        "children": [
+          {
+            "type": "ImageWidget",
+            "name": "TutorialPlate",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  784,
+                  750,
+                  352,
+                  104
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/InGameReview/Textures/TutorialPanel.png",
+                "format": "RGBA8SRGB"
+              },
+              "imageSize": [
+                352,
+                104
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 0.5
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "WalkLeftKey",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  833,
+                  769,
+                  30,
+                  28
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/InGameReview/Textures/TutorialKeyP1.png",
+                "format": "RGBA8SRGB"
+              },
+              "imageSize": [
+                30,
+                28
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 0.5
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "WalkRightKey",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  870,
+                  769,
+                  30,
+                  28
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/InGameReview/Textures/TutorialKeyP2.png",
+                "format": "RGBA8SRGB"
+              },
+              "imageSize": [
+                30,
+                28
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 0.5
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "WalkLeftGlyph",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  843.0,
+                  768.0,
+                  18,
+                  34.5
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "S",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/InGameReview/Fonts/BarlowCondensed-SemiBold.ttf"
+              },
+              "fontSize": 23,
+              "color": [
+                0.283149,
+                0.658375,
+                0.930111
+              ],
+              "alpha": 0.5
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "WalkRightGlyph",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  882.0,
+                  757.5,
+                  14,
+                  42.0
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": ".",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/InGameReview/Fonts/BarlowCondensed-SemiBold.ttf"
+              },
+              "fontSize": 28,
+              "color": [
+                0.896269,
+                0.412543,
+                0.584078
+              ],
+              "alpha": 0.5
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "WalkInstruction",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  913,
+                  761.5,
+                  195,
+                  40.5
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "번갈아 눌러 걷기",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/InGameReview/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 27,
+              "color": [
+                0.913099,
+                0.904661,
+                0.854993
+              ],
+              "alpha": 0.5
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "MouseIcon",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  872,
+                  812,
+                  24,
+                  26
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/InGameReview/Textures/Mouse.png",
+                "format": "RGBA8SRGB"
+              },
+              "imageSize": [
+                24,
+                26
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 0.5
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "LookInstruction",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  902,
+                  806.0,
+                  173,
+                  33
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "마우스로 둘러보기",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/InGameReview/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 22,
+              "color": [
+                0.491021,
+                0.552011,
+                0.552011
+              ],
+              "alpha": 0.5
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "P1Keycap",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  850,
+                  883,
+                  96,
+                  96
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/InGameReview/Textures/Key_P1_Active.png",
+                "format": "RGBA8SRGB"
+              },
+              "imageSize": [
+                96,
+                96
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "P1Glyph",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  888.0,
+                  894.5,
+                  28,
+                  67.5
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "S",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/InGameReview/Fonts/BarlowCondensed-SemiBold.ttf"
+              },
+              "fontSize": 45,
+              "color": [
+                0.006049,
+                0.01096,
+                0.014444
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "P1Label",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  855.5,
+                  981.5,
+                  93,
+                  32
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "P1 · 왼발",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/InGameReview/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 21,
+              "color": [
+                0.283149,
+                0.658375,
+                0.930111
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "P2Keycap",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  974,
+                  883,
+                  96,
+                  96
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/InGameReview/Textures/Key_P2_Idle.png",
+                "format": "RGBA8SRGB"
+              },
+              "imageSize": [
+                96,
+                96
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "P2Glyph",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  1016.5,
+                  875.0,
+                  19,
+                  79.5
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": ".",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/InGameReview/Fonts/BarlowCondensed-SemiBold.ttf"
+              },
+              "fontSize": 53,
+              "color": [
+                0.913099,
+                0.904661,
+                0.854993
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "P2Label",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  970.0,
+                  981.5,
+                  112,
+                  32
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "P2 · 오른발",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/InGameReview/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 21,
+              "color": [
+                0.491021,
+                0.552011,
+                0.552011
+              ],
+              "alpha": 1
+            }
+          }
+        ],
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": false
+          }
+        }
+      }
+    ]
+  }
+}

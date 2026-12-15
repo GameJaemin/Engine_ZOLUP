@@ -2,7 +2,7 @@
 
 #include "Font.h"
 #include "Reflection/TypeRegistry.h"
-#include "Texture/Texture2D.h"
+#include "Texture/Sprite.h"
 #include "UI/Button.h"
 #include "UI/ButtonSlot.h"
 #include "UI/CanvasPanel.h"
@@ -50,11 +50,11 @@ namespace
 		return true;
 	}
 
-	// 필드는 에디터 Details에 등록 순서대로 보인다. 내용, 그릴 재료(텍스처, 폰트), 크기, 색, 투명도, 동작 순으로 등록한다.
+	// 필드는 에디터 Details에 등록 순서대로 보인다. 내용, 그릴 재료(스프라이트, 폰트), 크기, 색, 투명도, 동작 순으로 등록한다.
 	bool RegisterWidgets(TypeRegistry<Widget>& registry)
 	{
 		if (registry.Register<ImageWidget, Widget>("ImageWidget") == nullptr) { return false; }
-		if (!registry.AddField<ImageWidget>("texture", &ImageWidget::GetTexture, &ImageWidget::SetTexture)) { return false; }
+		if (!registry.AddField<ImageWidget>("sprite", &ImageWidget::GetSprite, &ImageWidget::SetSprite)) { return false; }
 		if (!registry.AddField<ImageWidget>("imageSize", &ImageWidget::GetImageSize, &ImageWidget::SetImageSize, { .dragSpeed = 1.0f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
 		if (!registry.AddField<ImageWidget>("color", &ImageWidget::GetColor, &ImageWidget::SetColor, { .isColor = true })) { return false; }
 		if (!registry.AddField<ImageWidget>("alpha", &ImageWidget::GetAlpha, &ImageWidget::SetAlpha, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 1.0f })) { return false; }
@@ -69,7 +69,7 @@ namespace
 		if (registry.Register<CanvasPanel, Widget>("CanvasPanel") == nullptr) { return false; }
 
 		if (registry.Register<Button, Widget>("Button") == nullptr) { return false; }
-		if (!registry.AddField<Button>("texture", &Button::GetTexture, &Button::SetTexture)) { return false; }
+		if (!registry.AddField<Button>("sprite", &Button::GetSprite, &Button::SetSprite)) { return false; }
 		if (!registry.AddField<Button>("normalColor", &Button::GetNormalColor, &Button::SetNormalColor, { .isColor = true })) { return false; }
 		if (!registry.AddField<Button>("hoveredColor", &Button::GetHoveredColor, &Button::SetHoveredColor, { .isColor = true })) { return false; }
 		if (!registry.AddField<Button>("pressedColor", &Button::GetPressedColor, &Button::SetPressedColor, { .isColor = true })) { return false; }

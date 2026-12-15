@@ -34,9 +34,8 @@
 							"imageSize": [818.453, 178.0],
 							"color": [1.0, 1.0, 1.0],
 							"alpha": 1.0,
-							"texture": {
-								"path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/A_BABY_DOLL_Protest_Revolution.png",
-								"format": "RGBA8SRGB"
+							"sprite": {
+								"path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/A_BABY_DOLL_Protest_Revolution.png"
 							}
 						}
 					}, {
@@ -73,9 +72,8 @@
 									"hoveredColor": [1.0, 1.0, 1.0],
 									"pressedColor": [0.82, 0.82, 0.82],
 									"disabledColor": [0.65, 0.65, 0.65],
-									"texture": {
-										"path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/Plate_78a74bb72f97.png",
-										"format": "RGBA8SRGB"
+									"sprite": {
+										"path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/Plate_78a74bb72f97.png"
 									}
 								},
 								"children": [{
@@ -134,9 +132,8 @@
 									"hoveredColor": [1.0, 1.0, 1.0],
 									"pressedColor": [0.82, 0.82, 0.82],
 									"disabledColor": [0.65, 0.65, 0.65],
-									"texture": {
-										"path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/Plate_78a74bb72f97.png",
-										"format": "RGBA8SRGB"
+									"sprite": {
+										"path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/Plate_78a74bb72f97.png"
 									}
 								},
 								"children": [{
@@ -195,9 +192,8 @@
 									"hoveredColor": [1.0, 1.0, 1.0],
 									"pressedColor": [0.82, 0.82, 0.82],
 									"disabledColor": [0.65, 0.65, 0.65],
-									"texture": {
-										"path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/Plate_78a74bb72f97.png",
-										"format": "RGBA8SRGB"
+									"sprite": {
+										"path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/Plate_78a74bb72f97.png"
 									}
 								},
 								"children": [{
@@ -256,9 +252,8 @@
 									"hoveredColor": [1.0, 1.0, 1.0],
 									"pressedColor": [0.82, 0.82, 0.82],
 									"disabledColor": [0.65, 0.65, 0.65],
-									"texture": {
-										"path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/Plate_78a74bb72f97.png",
-										"format": "RGBA8SRGB"
+									"sprite": {
+										"path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/Plate_78a74bb72f97.png"
 									}
 								},
 								"children": [{
@@ -319,9 +314,8 @@
 					"hoveredColor": [1.0, 1.0, 1.0],
 					"pressedColor": [0.82, 0.82, 0.82],
 					"disabledColor": [0.65, 0.65, 0.65],
-					"texture": {
-						"path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/Plate_fbfb4621c638.png",
-						"format": "RGBA8SRGB"
+					"sprite": {
+						"path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/Plate_fbfb4621c638.png"
 					}
 				},
 				"children": [{
@@ -367,9 +361,8 @@
 											"imageSize": [62.0, 42.0],
 											"color": [1.0, 1.0, 1.0],
 											"alpha": 1.0,
-											"texture": {
-												"path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/Plate_73e056ab989f.png",
-												"format": "RGBA8SRGB"
+											"sprite": {
+												"path": "Game/Content/BabyDoll/UI/EscMenu_AC_20261214/Textures/Plate_73e056ab989f.png"
 											}
 										}
 									}, {
