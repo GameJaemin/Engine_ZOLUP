@@ -292,6 +292,9 @@ private:
 	std::unordered_set<const GameObject*> searchShownObjects;
 	// 선택된 객체의 조상이다. 접힌 줄 안에 선택 객체가 있는지 알려 주는 데 쓴다. 이 Draw 동안만 빌려 쓴다.
 	std::unordered_set<const GameObject*> selectedAncestors;
+	// 지금 그리는 줄을 감싼, 펼쳐진 Prefab 인스턴스 루트마다 안쪽 객체 ID다. 루트를 펼칠 때 넣고 자식을 다 그린 뒤 뺀다.
+	// nullopt는 원본을 읽지 못한 루트이며, IsInsidePrefabInstance처럼 그 아래를 모두 안쪽으로 본다.
+	std::vector<std::optional<std::unordered_set<ObjectID>>> prefabInnerIDStack;
 	// 걸린 객체의 루트 조상이 든 폴더와 그 위쪽 폴더의 정리된 경로다.
 	std::unordered_set<std::string> searchShownFolders;
 	// Draw 시작에서 비우고 편집이 적용되면 true로 둔다. 호출자가 세션에 알릴지 판단하는 데 쓴다.
