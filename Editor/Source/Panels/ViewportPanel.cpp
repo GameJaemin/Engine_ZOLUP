@@ -294,6 +294,19 @@ namespace
 		return "Perspective";
 	}
 
+	// 뷰 모드 콤보에 나열하는 순서다.
+	constexpr SceneViewMode ViewModes[] = { SceneViewMode::Lit, SceneViewMode::Unlit };
+
+	const char* GetViewModeName(SceneViewMode viewMode)
+	{
+		switch (viewMode)
+		{
+		case SceneViewMode::Unlit: return "Unlit";
+		case SceneViewMode::Lit: break;
+		}
+		return "Lit";
+	}
+
 	/** 앞 항목과 같은 줄에 라벨 없는 스냅 체크박스, 간격 입력칸, 프리셋 콤보를 그린다. id는 창 안에서 고유해야 한다. */
 	void DrawSnapControl(const char* id, ViewportSnapSetting& setting, std::span<const float> steps)
 	{
@@ -619,17 +632,25 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, Viewpor
 	// 기즈모 모드와 스냅 묶음, 카메라 설정(뷰 종류, 속도) 묶음을 세로선으로 나눈다.
 	ImGui::SeparatorEx(ImGuiSeparatorFlags_Vertical);
 	ImGui::SameLine(0.0f, modeGroupSpacing);
-	// 카메라를 조작하는 도중에는 시점이 갑자기 바뀌지 않게 막는다.
+	// 뷰 종류다. Show처럼 버튼 + 팝업이며 버튼 글자는 현재 종류다. ### 뒤는 ID라서 글자가 바뀌어도 같은 버튼이다.
+	// 카메라를 조작하는 도중에는 시점이 갑자기 바뀌지 않게 버튼과 팝업 항목을 함께 막는다.
 	ImGui::BeginDisabled(viewport.IsCameraControlActive());
 	const EditorViewType currentViewType = viewport.GetViewType();
-	ImGui::SetNextItemWidth(ImGui::GetFontSize() * 7.0f);
-	if (ImGui::BeginCombo("##ViewType", GetViewTypeName(currentViewType)))
+	char viewTypeLabel[32];
+	std::snprintf(viewTypeLabel, sizeof(viewTypeLabel), "%s###ViewType", GetViewTypeName(currentViewType));
+	if (ImGui::Button(viewTypeLabel)) { ImGui::OpenPopup("ViewTypes"); }
+	if (ImGui::BeginPopup("ViewTypes"))
 	{
+		// 하나만 고르는 값이라 라디오 버튼이며, 고르면 닫는다.
 		for (const EditorViewType viewType : ViewTypes)
 		{
-			if (ImGui::Selectable(GetViewTypeName(viewType), viewType == currentViewType)) { viewport.SetViewType(viewType); }
+			if (ImGui::RadioButton(GetViewTypeName(viewType), viewType == currentViewType))
+			{
+				viewport.SetViewType(viewType);
+				ImGui::CloseCurrentPopup();
+			}
 		}
-		ImGui::EndCombo();
+		ImGui::EndPopup();
 	}
 	ImGui::EndDisabled();
 
@@ -663,16 +684,38 @@ std::optional<std::string> ViewportPanel::Draw(EditorViewport& viewport, Viewpor
 		ImGui::EndPopup();
 	}
 
-	// Maximize와 Show를 한 묶음으로 툴바 오른쪽 끝에 붙인다. 창이 좁아 앞 항목과 겹치면 View 종류 바로 뒤에 둔다.
+	// Maximize, 뷰 모드, Show를 한 묶음으로 툴바 오른쪽 끝에 붙인다. 창이 좁아 앞 항목과 겹치면 Speed 바로 뒤에 둔다.
+	// 뷰 모드와 Show는 둘 다 보여 주는 방식을 정하므로 나란히 둔다.
 	// ### 뒤는 ID라서 글자가 Restore로 바뀌어도 같은 버튼이다.
 	ImGui::SameLine(0.0f, modeGroupSpacing);
 	const char* maximizeLabel = isMaximized ? "Restore###Maximize" : "Maximize###Maximize";
 	const ImGuiStyle& style = ImGui::GetStyle();
 	const float maximizeButtonWidth = ImGui::CalcTextSize(maximizeLabel, nullptr, true).x + style.FramePadding.x * 2.0f;
+	// 뷰 모드도 Show처럼 버튼 + 팝업이며 버튼 글자는 현재 모드다.
+	const SceneViewMode currentViewMode = viewport.GetViewMode();
+	char viewModeLabel[32];
+	std::snprintf(viewModeLabel, sizeof(viewModeLabel), "%s###ViewMode", GetViewModeName(currentViewMode));
+	const float viewModeButtonWidth = ImGui::CalcTextSize(viewModeLabel, nullptr, true).x + style.FramePadding.x * 2.0f;
 	const float showButtonWidth = ImGui::CalcTextSize("Show").x + style.FramePadding.x * 2.0f;
-	const float rightAlignOffset = ImGui::GetContentRegionAvail().x - (maximizeButtonWidth + style.ItemSpacing.x + showButtonWidth);
+	const float rightAlignOffset = ImGui::GetContentRegionAvail().x
+		- (maximizeButtonWidth + style.ItemSpacing.x + viewModeButtonWidth + style.ItemSpacing.x + showButtonWidth);
 	if (rightAlignOffset > 0.0f) { ImGui::SetCursorPosX(ImGui::GetCursorPosX() + rightAlignOffset); }
 	if (ImGui::Button(maximizeLabel)) { wasMaximizeTogglePressed = true; }
+	ImGui::SameLine();
+	if (ImGui::Button(viewModeLabel)) { ImGui::OpenPopup("ViewModes"); }
+	if (ImGui::BeginPopup("ViewModes"))
+	{
+		// 하나만 고르는 값이라 라디오 버튼이며, 고르면 닫는다.
+		for (const SceneViewMode viewMode : ViewModes)
+		{
+			if (ImGui::RadioButton(GetViewModeName(viewMode), viewMode == currentViewMode))
+			{
+				viewport.SetViewMode(viewMode);
+				ImGui::CloseCurrentPopup();
+			}
+		}
+		ImGui::EndPopup();
+	}
 	ImGui::SameLine();
 	if (ImGui::Button("Show")) { ImGui::OpenPopup("ShowFlags"); }
 	if (ImGui::BeginPopup("ShowFlags"))

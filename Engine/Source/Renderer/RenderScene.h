@@ -42,6 +42,7 @@ struct ToonShadeParameters;
 struct ParticleSettings;
 struct SceneRenderRequest;
 struct SceneView;
+enum class SceneViewMode;
 struct ViewportRect;
 enum class ParticleEmitMode;
 
@@ -167,8 +168,8 @@ public:
 	void RemoveExponentialHeightFogComponent(ExponentialHeightFogComponent* component);
 
 private:
-	/** 등록 순서대로 켜진 첫 안개 컴포넌트의 값을 지정한 레이어의 높이 안개로 적용한다. 없으면 안개를 끈다. */
-	void PrepareFog(std::uint8_t layer) const;
+	/** 등록 순서대로 켜진 첫 안개 컴포넌트의 값을 지정한 레이어의 높이 안개로 적용한다. 없거나 viewMode가 Unlit이면 안개를 끈다. */
+	void PrepareFog(SceneViewMode viewMode, std::uint8_t layer) const;
 
 	// 비소유이며 등록 순서를 유지한다. 각 컴포넌트는 소멸 시 목록에서 자신을 제거한다.
 	std::vector<ExponentialHeightFogComponent*> exponentialHeightFogComponents;
@@ -336,11 +337,11 @@ private:
 	 * boneDataId가 0이 아니면(스킨 메시) 그 밖의 레이어에서도 털끝은 두고 피부 위치만 다시 계산한다. 아니면 같은 결과를 그리기만 한다.
 	 * shadowTargets의 그림자 액션(해 그림자 캐스케이드, 로컬 조명 칸)에 셸을 재질의 shadowCast 범위로 보낸다. 그림자를 보내지 못해도 셸은 그린 것으로 본다.
 	 * drawBodyShadow면 털 몸통 그림자 맵에 피부 겹만 보낸다.
-	 * showFurMask면 털 값의 마스크 보기 비트를 켜서 셸을 마스크 흑백으로 그린다. 그림자는 깊이만 쓰므로 영향이 없다.
+	 * furViewFlags는 털 값에 더할 보기 비트다. FurFlag_ShowMask면 셸을 마스크 흑백으로, FurFlag_Unlit이면 조명 없이 그린다. 그림자는 깊이만 쓰므로 영향이 없다.
 	 * 버퍼, DrawProp, 텍스처 조합, 계산 칸 중 하나라도 없으면 false를 반환하며 부르는 쪽이 털 없이 일반 재질로 그린다.
 	 * generalId는 그 레이어 첫 털 섹션의 객체 데이터다. 월드 행렬이 객체마다 하나라 계산과 셸 그리기에 같이 쓴다.
 	 */
-	bool PrepareFurDraw(FurBufferEntry& entry, Hakko::DataHub::DataBoxID generalId, Hakko::DataHub::DataBoxID boneDataId, const DirectX::XMMATRIX& shaderWorldMatrix, float deltaSeconds, const ShadowCasterTargets& shadowTargets, bool drawBodyShadow, bool showFurMask, PreComputeSlotAllocator& computeSlots, std::uint8_t layer);
+	bool PrepareFurDraw(FurBufferEntry& entry, Hakko::DataHub::DataBoxID generalId, Hakko::DataHub::DataBoxID boneDataId, const DirectX::XMMATRIX& shaderWorldMatrix, float deltaSeconds, const ShadowCasterTargets& shadowTargets, bool drawBodyShadow, std::uint32_t furViewFlags, PreComputeSlotAllocator& computeSlots, std::uint8_t layer);
 
 	// 키는 비소유다. 컴포넌트를 제거할 때 버퍼를 해제하고 항목도 지운다. 값은 재질이 처음 나온 섹션 순서다.
 	std::unordered_map<const StaticMeshComponent*, std::vector<FurBufferEntry>> furBuffers;

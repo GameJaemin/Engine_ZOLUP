@@ -1130,15 +1130,18 @@ void RenderScene::PrepareEnvironmentLighting(const Vector3& viewPosition, std::u
 	Hakko::DataHub::SetLayerEnv(intensity, rotationY, layer);
 }
 
-void RenderScene::PrepareFog(std::uint8_t layer) const
+void RenderScene::PrepareFog(SceneViewMode viewMode, std::uint8_t layer) const
 {
 	// 컴포넌트의 density와 heightFalloff를 cm당 값으로 바꾸는 배율이다.
 	constexpr float FogValueScale = 0.001f;
 
 	Hakko::DataHub::RTB_SetFog fog{};
 	fog.enable = false;
+	// 언릿은 안개 컴포넌트를 보지 않고 끈 값을 보낸다.
+	const bool usesFog = viewMode == SceneViewMode::Lit;
 	for (const ExponentialHeightFogComponent* component : exponentialHeightFogComponents)
 	{
+		if (!usesFog) { break; }
 		if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
 		const TransformComponent* transform = component->GetGameObject()->GetComponent<TransformComponent>();
 		if (transform == nullptr) { continue; }
@@ -1193,7 +1196,7 @@ FramePreparationResult RenderScene::PrepareFrame(const SceneView& view, const Vi
 
 	PrepareBackground(view.backgroundColor, layer);
 	PrepareEnvironmentLighting(view.camera.position, layer);
-	PrepareFog(layer);
+	PrepareFog(view.viewMode, layer);
 	const std::optional<Vector3> shadowDirection = PrepareGlobalLight(layer);
 
 	// Burst 결정을 조명 준비 전에 해서 섬광과 불꽃이 같은 시간을 쓰게 한다. 버퍼 준비는 조명에 의존하지 않는다.
@@ -1364,7 +1367,7 @@ bool RenderScene::HasFurBodySelfShadow(const std::vector<FurBufferEntry>& entrie
 	return std::ranges::any_of(entries, [](const FurBufferEntry& entry) { return entry.material != nullptr && UsesFurBodySelfShadow(entry.material->parameters.fur); });
 }
 
-bool RenderScene::PrepareFurDraw(FurBufferEntry& entry, Hakko::DataHub::DataBoxID generalId, Hakko::DataHub::DataBoxID boneDataId, const DirectX::XMMATRIX& shaderWorldMatrix, float deltaSeconds, const ShadowCasterTargets& shadowTargets, bool drawBodyShadow, bool showFurMask, PreComputeSlotAllocator& computeSlots, std::uint8_t layer)
+bool RenderScene::PrepareFurDraw(FurBufferEntry& entry, Hakko::DataHub::DataBoxID generalId, Hakko::DataHub::DataBoxID boneDataId, const DirectX::XMMATRIX& shaderWorldMatrix, float deltaSeconds, const ShadowCasterTargets& shadowTargets, bool drawBodyShadow, std::uint32_t furViewFlags, PreComputeSlotAllocator& computeSlots, std::uint8_t layer)
 {
 	if (entry.buffers.bufferCount == 0) { return false; }
 
@@ -1378,7 +1381,7 @@ bool RenderScene::PrepareFurDraw(FurBufferEntry& entry, Hakko::DataHub::DataBoxI
 	if (!HakkoResources::PrepareFurTextureProp(entry.material.get(), texProp)) { return false; }
 
 	Hakko::DataHub::DataBoxID& furParamsId = entry.furParamsIdsByLayer[layer];
-	if (!StoreCustomDataBox(furParamsId, FurRendering::MakeFurParams(parameters.fur, parameters.toon, parameters.furMaskTexture != nullptr, showFurMask)))
+	if (!StoreCustomDataBox(furParamsId, FurRendering::MakeFurParams(parameters.fur, parameters.toon, parameters.furMaskTexture != nullptr, furViewFlags)))
 	{
 		Log::Write(LogLevel::Warning, "RenderScene", "Failed to store fur material data");
 		return false;
@@ -1868,6 +1871,11 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 	highlight.enable = !outlineColorIds.empty();
 	Hakko::DataHub::SendRTB(highlight, layer);
 
+	// 언릿은 그림자를 쓰지 않으므로 그림자 요청을 보내지 않는다. 그림자 맵 준비는 Lit과 같게 두어 비어 있게 한다.
+	const bool isUnlit = view.viewMode == SceneViewMode::Unlit;
+	// 털 셸에 넘길 보기 비트다. 마스크 보기가 언릿보다 먼저다.
+	const std::uint32_t furViewFlags = (view.showFurMask ? FurFlag_ShowMask : 0U) | (isUnlit ? FurFlag_Unlit : 0U);
+
 	for (const StaticMeshComponent* component : staticMeshComponents)
 	{
 		// 요청이 지정한 객체는 그리지 않는다. 그림자와 외곽선도 이 요청을 따라가므로 함께 빠진다.
@@ -1900,7 +1908,7 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 		// 해 그림자 캐스케이드도 같은 방식으로 경계 상자가 캐스케이드 조명 시야에 닿는 장에만 보낸다.
 		// 스킨과 털은 카메라 판정과 같은 이유로 조명 시야 판정 없이 모든 칸과 모든 캐스케이드에 보낸다.
 		ShadowCasterTargets shadowTargets;
-		if (component->CastsShadow())
+		if (component->CastsShadow() && !isUnlit)
 		{
 			for (std::uint8_t cascade = 0; cascade < shadowPasses.cascadeCount; ++cascade)
 			{
@@ -1915,7 +1923,7 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 			}
 		}
 		// 몸통 그림자 맵은 해 시점이라 방향광 그림자가 있을 때만(furBody) 넣는다. 캐스케이드와 따로 80 m 영역을 그리므로 캐스케이드 판정과 상관없이 그림자를 드리우는 물체를 모두 넣는다.
-		const bool castBodyShadow = component->CastsShadow() && shadowPasses.furBody;
+		const bool castBodyShadow = component->CastsShadow() && !isUnlit && shadowPasses.furBody;
 		const bool castShadow = shadowTargets.Any() || castBodyShadow;
 		if (!drawCamera && !castShadow) { continue; }
 
@@ -2069,7 +2077,7 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 					FurDrawState& state = furDrawStates[static_cast<std::size_t>(furEntry - furEntries->begin())];
 					if (state == FurDrawState::Undecided)
 					{
-						state = PrepareFurDraw(*furEntry, objectDataId, boneDataId, shaderWorldMatrix, furDeltaSeconds, shadowTargets, castBodyShadow, view.showFurMask, computeSlots, layer) ? FurDrawState::Shell : FurDrawState::Fallback;
+						state = PrepareFurDraw(*furEntry, objectDataId, boneDataId, shaderWorldMatrix, furDeltaSeconds, shadowTargets, castBodyShadow, furViewFlags, computeSlots, layer) ? FurDrawState::Shell : FurDrawState::Fallback;
 						if (state == FurDrawState::Shell)
 						{
 							// 외곽선은 털끝이 아니라 피부 윤곽이다. 털 계산이 스키닝한 일반 결과 메시라 정적 정점용 채우기로 그린다.
@@ -2084,18 +2092,32 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 				}
 			}
 
+			// 언릿은 셰이더를 직접 지정하지 않은 재질(DefaultLit, Toon)을 언릿 셰이더로 그린다. 툰 값 상자는 만들지 않는다.
 			// Toon 재질은 툰 값 상자를 칸 FurParamsSlot에 꽂아 그린다. 준비에 실패하면 0이며 아래에서 기본 재질로 그린다.
 			Hakko::DataHub::DrawPropID drawPropID = 0;
 			Hakko::DataHub::DataBoxID toonParamsId = 0;
-			if (material != nullptr && material->parameters.shadingModel == MaterialShadingModel::Toon)
+			const bool useUnlit = isUnlit && (material == nullptr || material->parameters.pixelShaderPath.empty());
+			if (useUnlit)
 			{
-				toonParamsId = PrepareToonDraw(component, sectionIndex, mesh->GetSectionCount(), material->parameters.toon, isSkinned, drawPropID);
+				// 실패 이유는 PrepareUnlitDrawProp이 먼저 남긴다.
+				if (!HakkoResources::PrepareUnlitDrawProp(isBlended, isSkinned, drawPropID))
+				{
+					ClearDrawRequests(layer);
+					return false;
+				}
 			}
-			// 실패 이유는 PrepareMaterialDrawProp이 먼저 남긴다.
-			if (toonParamsId == 0 && !HakkoResources::PrepareMaterialDrawProp(material.get(), isSkinned, drawPropID))
+			else
 			{
-				ClearDrawRequests(layer);
-				return false;
+				if (material != nullptr && material->parameters.shadingModel == MaterialShadingModel::Toon)
+				{
+					toonParamsId = PrepareToonDraw(component, sectionIndex, mesh->GetSectionCount(), material->parameters.toon, isSkinned, drawPropID);
+				}
+				// 실패 이유는 PrepareMaterialDrawProp이 먼저 남긴다.
+				if (toonParamsId == 0 && !HakkoResources::PrepareMaterialDrawProp(material.get(), isSkinned, drawPropID))
+				{
+					ClearDrawRequests(layer);
+					return false;
+				}
 			}
 
 			// 렌더러의 서브메시 번호가 섹션 번호다(HakkoResources::PrepareStaticMesh).

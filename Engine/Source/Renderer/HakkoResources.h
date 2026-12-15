@@ -66,6 +66,12 @@ namespace HakkoResources
 	bool PrepareMaterialDrawProp(const Material* material, bool isSkinned, Hakko::DataHub::DrawPropID& outDrawPropID);
 
 	/**
+	 * DataHub 초기화 후 메인 스레드에서 호출한다. 언릿 뷰 모드에서 일반 재질 섹션을 그릴 그리기 설정 ID를 출력한다.
+	 * isBlended는 재질의 UsesAlphaBlend다. 처음 쓸 때 등록하고 이후 재사용한다. 실패하면 false를 반환하고 출력값은 0이다.
+	 */
+	bool PrepareUnlitDrawProp(bool isBlended, bool isSkinned, Hakko::DataHub::DrawPropID& outDrawPropID);
+
+	/**
 	 * DataHub 초기화 후 메인 스레드에서 호출한다. Texture2D를 Hakko 텍스처로 등록하고 현재 ID를 출력한다. 같은 객체는 등록된 ID를 재사용한다.
 	 * 텍스처 해제로 ID가 바뀔 수 있으므로 프레임 사이에 저장하지 않는다. 실패하면 outTextureID는 0이다. 성공은 GPU 업로드 완료를 뜻하지 않는다.
 	 */

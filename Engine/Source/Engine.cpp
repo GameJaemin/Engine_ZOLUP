@@ -37,14 +37,29 @@ namespace
 	// 에디터와 게임이 함께 쓰는 ImGui 기본 글꼴이다. ImGui 내장 글꼴에는 한글이 없다.
 	constexpr const char* DefaultGuiFontPath = "Engine/Content/Fonts/NotoSansCJKkr-Regular.otf";
 
-	// 후처리 슬롯 0에 ACES 톤매핑을 설정한다. saturation은 0이면 흑백, 1이면 기본 채도다.
-	void ConfigureTonemap(std::uint8_t layer, float saturation)
+	// 후처리 슬롯 0에 톤매핑을 설정한다. saturation은 0이면 흑백, 1이면 기본 채도다.
+	void ConfigureTonemap(std::uint8_t layer, Hakko::DataHub::Tonemap_Mode mode, float saturation)
 	{
 		Hakko::DataHub::RTB_SetTonemap tonemap{};
 		tonemap.ppSlot = 0;
-		tonemap.mode = Hakko::DataHub::Tonemap_Mode_ACES;
+		tonemap.mode = mode;
 		tonemap.saturation = saturation;
 		Hakko::DataHub::SendRTB(tonemap, layer);
+	}
+
+	// 요청의 뷰 모드에 맞춰 톤맵과 사용자 후처리를 설정한다.
+	// 언릿은 톤맵 곡선과 색 보정 없이 0~1로 자르기만 하고 사용자 후처리를 건너뛴다. FXAA(슬롯 1)는 그대로 둔다.
+	void ConfigureViewPostProcess(std::uint8_t layer, const SceneView& view)
+	{
+		if (view.viewMode == SceneViewMode::Unlit)
+		{
+			ConfigureTonemap(layer, Hakko::DataHub::Tonemap_Mode_None, 1.0f);
+			PostProcessPasses::Configure(layer, {});
+			return;
+		}
+
+		ConfigureTonemap(layer, Hakko::DataHub::Tonemap_Mode_ACES, view.saturation);
+		PostProcessPasses::Configure(layer, view.postProcessPasses);
 	}
 
 	// 후처리 설정은 레이어마다 따로 저장되므로 새로 만든 레이어에도 같은 설정을 보낸다.
@@ -69,7 +84,7 @@ namespace
 		Hakko::DataHub::SendRTB(ambientOcclusionBlur, layer);
 
 		// 슬롯 순서에 따라 톤매핑 결과에 FXAA를 적용한다.
-		ConfigureTonemap(layer, 1.0f);
+		ConfigureTonemap(layer, Hakko::DataHub::Tonemap_Mode_ACES, 1.0f);
 
 		Hakko::DataHub::RTB_SetFXAA antialiasing{};
 		antialiasing.ppSlot = 1;
@@ -121,9 +136,8 @@ namespace
 			time.totalTime = elapsedSeconds;
 			Hakko::DataHub::SendRTB(time, layer);
 
-			// 요청마다 채도와 후처리 목록이 다를 수 있어 매 프레임 그 요청이 쓰는 레이어에 보낸다.
-			ConfigureTonemap(layer, request.view.saturation);
-			PostProcessPasses::Configure(layer, request.view.postProcessPasses);
+			// 요청마다 뷰 모드, 채도와 후처리 목록이 다를 수 있어 매 프레임 그 요청이 쓰는 레이어에 보낸다.
+			ConfigureViewPostProcess(layer, request.view);
 		}
 
 		return result;
