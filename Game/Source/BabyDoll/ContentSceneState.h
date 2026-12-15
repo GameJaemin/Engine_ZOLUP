@@ -46,6 +46,9 @@ struct ContentGameplayBinding
 	// Hiding table smash stage last shown (-1 = not yet: the next one is shown
 	// without replaying its clip) and whether art filled that stage.
 	int tableStage = -1;
+	// Double-door leaves (item.leafOpenYaw): swing side chosen when opening
+	// starts (+1/-1 along the art's local z, 0 = closed) and the opening shown.
+	float leafSide = 0.0f, leafShown = -1.0f;
 	bool tableStageArt = false;
 };
 struct ContentSceneState

@@ -23,6 +23,7 @@
 
 #include <array>
 #include <filesystem>
+#include <map>
 #include <set>
 #include <memory>
 #include <optional>
@@ -384,6 +385,10 @@ private:
 	int ScenarioDoorBreakKnocks(const DoorComponent& door) const;
 	/** v5 5.5: true when a scenario event broke this light (lightsout|point|radius, or darken). */
 	bool ScenarioLightBroken(const Vector3& lamp) const;
+	/** lightoff|<light object id>: true when a scenario switched this light off. */
+	bool ScenarioLightSwitchedOff(const GameObject& light) const;
+	/** skylight|<id>|<intensity>, fog|<id>|<density>: applies the scenario's values, or the map's own once no flag asks for one (checkpoint restore). */
+	void ApplyScenarioEnvironment();
 	void ChaseAfterKnock();
 	bool ScenarioContains(const ContentItem& item, const Vector3& point) const;
 	ContentGameplayBinding* ScenarioBinding(const std::string& id);
@@ -447,6 +452,8 @@ private:
 	bool respawnWaiting = false;
 	// v5 5.5: seconds since each scenario-broken light began to fail (-1 = intact).
 	std::vector<float> lampBrokenTime;
+	// Map values of the sky lights and fogs a scenario changed ("skylight:<id>" / "fog:<id>").
+	std::map<std::string, float> scenarioEnvironmentDefaults;
 	/** v5 4.14: the start screen (first menu before Start) is showing. */
 	bool StartScreenOpen() const;
 	/** A saved run for this map exists on disk (start screen Continue). */

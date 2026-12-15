@@ -1659,6 +1659,7 @@ void BabyDollApplication::Present(float deltaTime)
 	{
 		toast = "후방 카메라를 준비하지 못했다"; toastTime = 3.0f;
 	}
+	ApplyScenarioEnvironment();
 	for (std::size_t index = 0; index < lamps.size(); ++index)
 	{
 		ProximityLightComponent* lamp = lamps[index];
@@ -1672,7 +1673,13 @@ void BabyDollApplication::Present(float deltaTime)
 			// flicker as if shattered, then stay off for good.
 			const Vector3 lampAt = lamp->GetGameObject()->GetComponent<TransformComponent>()->GetWorldPosition();
 			if (lampBrokenTime.size() < lamps.size()) { lampBrokenTime.resize(lamps.size(), -1.0f); }
-			if (levelScenario && ScenarioLightBroken(lampAt))
+			if (ScenarioLightSwitchedOff(*lamp->GetGameObject()))
+			{
+				// lightoff: switched off at once, no flicker.
+				lampBrokenTime[index] = -1.0f;
+				lamp->ApplyNetwork({ 1.0f, 0.0f, true });
+			}
+			else if (levelScenario && ScenarioLightBroken(lampAt))
 			{
 				// Same flicker as the proximity rule, then dark for good. Works
 				// on every light, proximity reaction on or off.
