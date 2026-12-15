@@ -1,0 +1,1123 @@
+[
+	{
+		"source": "01_Creature/01_Patrol_D/SFX_Creature_01_Patrol_Step_01.wav",
+		"output": "Creature/SFX_Creature_01_Patrol_Step_01.wav",
+		"channels": 1,
+		"seconds": 0.752,
+		"peak": 0.56
+	},
+	{
+		"source": "Creature/SFX_Creature_01_Patrol_Step_01.wav",
+		"output": "Creature/SFX_Creature_01_Patrol_Step_01_wall.wav",
+		"process": "lowpass 650Hz x2"
+	},
+	{
+		"source": "01_Creature/01_Patrol_D/SFX_Creature_01_Patrol_Step_02.wav",
+		"output": "Creature/SFX_Creature_01_Patrol_Step_02.wav",
+		"channels": 1,
+		"seconds": 0.752,
+		"peak": 0.611
+	},
+	{
+		"source": "Creature/SFX_Creature_01_Patrol_Step_02.wav",
+		"output": "Creature/SFX_Creature_01_Patrol_Step_02_wall.wav",
+		"process": "lowpass 650Hz x2"
+	},
+	{
+		"source": "01_Creature/01_Patrol_D/SFX_Creature_01_Patrol_Step_03.wav",
+		"output": "Creature/SFX_Creature_01_Patrol_Step_03.wav",
+		"channels": 1,
+		"seconds": 0.752,
+		"peak": 0.611
+	},
+	{
+		"source": "Creature/SFX_Creature_01_Patrol_Step_03.wav",
+		"output": "Creature/SFX_Creature_01_Patrol_Step_03_wall.wav",
+		"process": "lowpass 650Hz x2"
+	},
+	{
+		"source": "01_Creature/01_Patrol_D/SFX_Creature_01_Patrol_Step_04.wav",
+		"output": "Creature/SFX_Creature_01_Patrol_Step_04.wav",
+		"channels": 1,
+		"seconds": 0.752,
+		"peak": 0.611
+	},
+	{
+		"source": "Creature/SFX_Creature_01_Patrol_Step_04.wav",
+		"output": "Creature/SFX_Creature_01_Patrol_Step_04_wall.wav",
+		"process": "lowpass 650Hz x2"
+	},
+	{
+		"source": "01_Creature/01_Patrol_D/SFX_Creature_01_Patrol_Step_05.wav",
+		"output": "Creature/SFX_Creature_01_Patrol_Step_05.wav",
+		"channels": 1,
+		"seconds": 0.752,
+		"peak": 0.611
+	},
+	{
+		"source": "Creature/SFX_Creature_01_Patrol_Step_05.wav",
+		"output": "Creature/SFX_Creature_01_Patrol_Step_05_wall.wav",
+		"process": "lowpass 650Hz x2"
+	},
+	{
+		"source": "01_Creature/01_Patrol_D/SFX_Creature_01_Patrol_Step_06.wav",
+		"output": "Creature/SFX_Creature_01_Patrol_Step_06.wav",
+		"channels": 1,
+		"seconds": 0.752,
+		"peak": 0.611
+	},
+	{
+		"source": "Creature/SFX_Creature_01_Patrol_Step_06.wav",
+		"output": "Creature/SFX_Creature_01_Patrol_Step_06_wall.wav",
+		"process": "lowpass 650Hz x2"
+	},
+	{
+		"source": "01_Creature/01_Patrol_D/SFX_Creature_01_Patrol_Breath_Loop.wav",
+		"output": "Creature/SFX_Creature_01_Patrol_Breath_Loop.wav",
+		"channels": 1,
+		"seconds": 13.86,
+		"peak": 0.355
+	},
+	{
+		"source": "01_Creature/02_Chase_E/SFX_Creature_02_Chase_Step_01.wav",
+		"output": "Creature/SFX_Creature_02_Chase_Step_01.wav",
+		"channels": 1,
+		"seconds": 0.654,
+		"peak": 0.871
+	},
+	{
+		"source": "Creature/SFX_Creature_02_Chase_Step_01.wav",
+		"output": "Creature/SFX_Creature_02_Chase_Step_01_wall.wav",
+		"process": "lowpass 650Hz x2"
+	},
+	{
+		"source": "01_Creature/02_Chase_E/SFX_Creature_02_Chase_Step_02.wav",
+		"output": "Creature/SFX_Creature_02_Chase_Step_02.wav",
+		"channels": 1,
+		"seconds": 0.654,
+		"peak": 0.871
+	},
+	{
+		"source": "Creature/SFX_Creature_02_Chase_Step_02.wav",
+		"output": "Creature/SFX_Creature_02_Chase_Step_02_wall.wav",
+		"process": "lowpass 650Hz x2"
+	},
+	{
+		"source": "01_Creature/02_Chase_E/SFX_Creature_02_Chase_Step_03.wav",
+		"output": "Creature/SFX_Creature_02_Chase_Step_03.wav",
+		"channels": 1,
+		"seconds": 0.654,
+		"peak": 0.719
+	},
+	{
+		"source": "Creature/SFX_Creature_02_Chase_Step_03.wav",
+		"output": "Creature/SFX_Creature_02_Chase_Step_03_wall.wav",
+		"process": "lowpass 650Hz x2"
+	},
+	{
+		"source": "01_Creature/02_Chase_E/SFX_Creature_02_Chase_Step_04.wav",
+		"output": "Creature/SFX_Creature_02_Chase_Step_04.wav",
+		"channels": 1,
+		"seconds": 0.689,
+		"peak": 0.871
+	},
+	{
+		"source": "Creature/SFX_Creature_02_Chase_Step_04.wav",
+		"output": "Creature/SFX_Creature_02_Chase_Step_04_wall.wav",
+		"process": "lowpass 650Hz x2"
+	},
+	{
+		"source": "01_Creature/02_Chase_E/SFX_Creature_02_Chase_Step_05.wav",
+		"output": "Creature/SFX_Creature_02_Chase_Step_05.wav",
+		"channels": 1,
+		"seconds": 0.689,
+		"peak": 0.871
+	},
+	{
+		"source": "Creature/SFX_Creature_02_Chase_Step_05.wav",
+		"output": "Creature/SFX_Creature_02_Chase_Step_05_wall.wav",
+		"process": "lowpass 650Hz x2"
+	},
+	{
+		"source": "01_Creature/02_Chase_E/SFX_Creature_02_Chase_Step_06.wav",
+		"output": "Creature/SFX_Creature_02_Chase_Step_06.wav",
+		"channels": 1,
+		"seconds": 0.689,
+		"peak": 0.871
+	},
+	{
+		"source": "Creature/SFX_Creature_02_Chase_Step_06.wav",
+		"output": "Creature/SFX_Creature_02_Chase_Step_06_wall.wav",
+		"process": "lowpass 650Hz x2"
+	},
+	{
+		"source": "01_Creature/02_Chase_E/SFX_Creature_02_Chase_Whip_01.wav",
+		"output": "Creature/SFX_Creature_02_Chase_Whip_01.wav",
+		"channels": 1,
+		"seconds": 1.895,
+		"peak": 0.871
+	},
+	{
+		"source": "Creature/SFX_Creature_02_Chase_Whip_01.wav",
+		"output": "Creature/SFX_Creature_02_Chase_Whip_01_wall.wav",
+		"process": "lowpass 650Hz x2"
+	},
+	{
+		"source": "01_Creature/02_Chase_E/SFX_Creature_02_Chase_Whip_02.wav",
+		"output": "Creature/SFX_Creature_02_Chase_Whip_02.wav",
+		"channels": 1,
+		"seconds": 0.985,
+		"peak": 0.871
+	},
+	{
+		"source": "Creature/SFX_Creature_02_Chase_Whip_02.wav",
+		"output": "Creature/SFX_Creature_02_Chase_Whip_02_wall.wav",
+		"process": "lowpass 650Hz x2"
+	},
+	{
+		"source": "01_Creature/02_Chase_E/SFX_Creature_02_Chase_Whip_03.wav",
+		"output": "Creature/SFX_Creature_02_Chase_Whip_03.wav",
+		"channels": 1,
+		"seconds": 1.983,
+		"peak": 0.871
+	},
+	{
+		"source": "Creature/SFX_Creature_02_Chase_Whip_03.wav",
+		"output": "Creature/SFX_Creature_02_Chase_Whip_03_wall.wav",
+		"process": "lowpass 650Hz x2"
+	},
+	{
+		"source": "01_Creature/02_Chase_E/SFX_Creature_02_Chase_Whip_04.wav",
+		"output": "Creature/SFX_Creature_02_Chase_Whip_04.wav",
+		"channels": 1,
+		"seconds": 0.584,
+		"peak": 0.871
+	},
+	{
+		"source": "Creature/SFX_Creature_02_Chase_Whip_04.wav",
+		"output": "Creature/SFX_Creature_02_Chase_Whip_04_wall.wav",
+		"process": "lowpass 650Hz x2"
+	},
+	{
+		"source": "01_Creature/02_Chase_E/SFX_Creature_02_Chase_Breath_Loop.wav",
+		"output": "Creature/SFX_Creature_02_Chase_Breath_Loop.wav",
+		"channels": 1,
+		"seconds": 9.78,
+		"peak": 0.661
+	},
+	{
+		"source": "01_Creature/03_Roar/SFX_Creature_03_Roar_01.wav",
+		"output": "Creature/SFX_Creature_03_Roar_01.wav",
+		"channels": 1,
+		"seconds": 2.677,
+		"peak": 0.871
+	},
+	{
+		"source": "Creature/SFX_Creature_03_Roar_01.wav",
+		"output": "Creature/SFX_Creature_03_Roar_01_wall.wav",
+		"process": "lowpass 650Hz x2"
+	},
+	{
+		"source": "01_Creature/03_Roar/SFX_Creature_03_Roar_03.wav",
+		"output": "Creature/SFX_Creature_03_Roar_03.wav",
+		"channels": 1,
+		"seconds": 2.515,
+		"peak": 0.871
+	},
+	{
+		"source": "Creature/SFX_Creature_03_Roar_03.wav",
+		"output": "Creature/SFX_Creature_03_Roar_03_wall.wav",
+		"process": "lowpass 650Hz x2"
+	},
+	{
+		"source": "01_Creature/03_Roar/SFX_Creature_03_Roar_05.wav",
+		"output": "Creature/SFX_Creature_03_Roar_05.wav",
+		"channels": 1,
+		"seconds": 2.16,
+		"peak": 0.871
+	},
+	{
+		"source": "Creature/SFX_Creature_03_Roar_05.wav",
+		"output": "Creature/SFX_Creature_03_Roar_05_wall.wav",
+		"process": "lowpass 650Hz x2"
+	},
+	{
+		"source": "01_Creature/03_Roar/SFX_Creature_03_Roar_06.wav",
+		"output": "Creature/SFX_Creature_03_Roar_06.wav",
+		"channels": 1,
+		"seconds": 1.275,
+		"peak": 0.871
+	},
+	{
+		"source": "Creature/SFX_Creature_03_Roar_06.wav",
+		"output": "Creature/SFX_Creature_03_Roar_06_wall.wav",
+		"process": "lowpass 650Hz x2"
+	},
+	{
+		"source": "01_Creature/04_Knock/SFX_Creature_04_Pound_02.wav",
+		"output": "Creature/SFX_Creature_04_Pound_02.wav",
+		"channels": 1,
+		"seconds": 1.808,
+		"peak": 0.871
+	},
+	{
+		"source": "01_Creature/04_Knock/SFX_Creature_04_Pound_04.wav",
+		"output": "Creature/SFX_Creature_04_Pound_04.wav",
+		"channels": 1,
+		"seconds": 1.888,
+		"peak": 0.871
+	},
+	{
+		"source": "01_Creature/04_Knock/SFX_Creature_04_Pound_05.wav",
+		"output": "Creature/SFX_Creature_04_Pound_05.wav",
+		"channels": 1,
+		"seconds": 2.041,
+		"peak": 0.871
+	},
+	{
+		"source": "01_Creature/04_Knock/SFX_Creature_04_Handle_Jiggle_01.wav",
+		"output": "Creature/SFX_Creature_04_Handle_Jiggle_01.wav",
+		"channels": 1,
+		"seconds": 2.582,
+		"peak": 0.62
+	},
+	{
+		"source": "01_Creature/04_Knock/SFX_Creature_04_Door_Break_01.wav",
+		"output": "Creature/SFX_Creature_04_Door_Break_01.wav",
+		"channels": 1,
+		"seconds": 2.223,
+		"peak": 0.871
+	},
+	{
+		"source": "01_Creature/04_Knock/SFX_Creature_04_Door_Break_02.wav",
+		"output": "Creature/SFX_Creature_04_Door_Break_02.wav",
+		"channels": 1,
+		"seconds": 2.913,
+		"peak": 0.871
+	},
+	{
+		"source": "01_Creature/05_Table/SFX_Creature_05_Table_Hit_01.wav",
+		"output": "Creature/SFX_Creature_05_Table_Hit_01.wav",
+		"channels": 1,
+		"seconds": 1.465,
+		"peak": 0.871
+	},
+	{
+		"source": "01_Creature/05_Table/SFX_Creature_05_Table_Hit_02.wav",
+		"output": "Creature/SFX_Creature_05_Table_Hit_02.wav",
+		"channels": 1,
+		"seconds": 0.849,
+		"peak": 0.871
+	},
+	{
+		"source": "01_Creature/05_Table/SFX_Creature_05_Table_Hit_03.wav",
+		"output": "Creature/SFX_Creature_05_Table_Hit_03.wav",
+		"channels": 1,
+		"seconds": 0.931,
+		"peak": 0.774
+	},
+	{
+		"source": "01_Creature/05_Table/SFX_Creature_05_Table_Hit_04.wav",
+		"output": "Creature/SFX_Creature_05_Table_Hit_04.wav",
+		"channels": 1,
+		"seconds": 1.606,
+		"peak": 0.871
+	},
+	{
+		"source": "01_Creature/05_Table/SFX_Creature_05_Table_Break_01.wav",
+		"output": "Creature/SFX_Creature_05_Table_Break_01.wav",
+		"channels": 1,
+		"seconds": 2.005,
+		"peak": 0.871
+	},
+	{
+		"source": "01_Creature/05_Table/SFX_Creature_05_Table_Break_02.wav",
+		"output": "Creature/SFX_Creature_05_Table_Break_02.wav",
+		"channels": 1,
+		"seconds": 1.603,
+		"peak": 0.871
+	},
+	{
+		"source": "01_Creature/06_Catch/SFX_Creature_06_Catch_Full_02.wav",
+		"output": "Creature/SFX_Creature_06_Catch_Full_02.wav",
+		"channels": 1,
+		"seconds": 4.116,
+		"peak": 0.871
+	},
+	{
+		"source": "02_Player/01_Heartbeat/SFX_Player_01_Heartbeat_Single_01.wav",
+		"output": "Player/SFX_Player_01_Heartbeat_Single_01.wav",
+		"channels": 1,
+		"seconds": 0.432,
+		"peak": 0.871
+	},
+	{
+		"source": "02_Player/01_Heartbeat/SFX_Player_01_Heartbeat_Single_02.wav",
+		"output": "Player/SFX_Player_01_Heartbeat_Single_02.wav",
+		"channels": 1,
+		"seconds": 0.394,
+		"peak": 0.871
+	},
+	{
+		"source": "02_Player/01_Heartbeat/SFX_Player_01_Heartbeat_Single_03.wav",
+		"output": "Player/SFX_Player_01_Heartbeat_Single_03.wav",
+		"channels": 1,
+		"seconds": 0.35,
+		"peak": 0.871
+	},
+	{
+		"source": "02_Player/02_Footstep_C/SFX_Player_02_Foot_L_Marble_01.wav",
+		"output": "Player/SFX_Player_02_Foot_L_Marble_01.wav",
+		"channels": 1,
+		"seconds": 0.069,
+		"peak": 0.219
+	},
+	{
+		"source": "02_Player/02_Footstep_C/SFX_Player_02_Foot_L_Marble_02.wav",
+		"output": "Player/SFX_Player_02_Foot_L_Marble_02.wav",
+		"channels": 1,
+		"seconds": 0.066,
+		"peak": 0.198
+	},
+	{
+		"source": "02_Player/02_Footstep_C/SFX_Player_02_Foot_L_Marble_03.wav",
+		"output": "Player/SFX_Player_02_Foot_L_Marble_03.wav",
+		"channels": 1,
+		"seconds": 0.063,
+		"peak": 0.196
+	},
+	{
+		"source": "02_Player/02_Footstep_C/SFX_Player_02_Foot_L_Marble_04.wav",
+		"output": "Player/SFX_Player_02_Foot_L_Marble_04.wav",
+		"channels": 1,
+		"seconds": 0.071,
+		"peak": 0.181
+	},
+	{
+		"source": "02_Player/02_Footstep_C/SFX_Player_02_Foot_L_Marble_05.wav",
+		"output": "Player/SFX_Player_02_Foot_L_Marble_05.wav",
+		"channels": 1,
+		"seconds": 0.067,
+		"peak": 0.188
+	},
+	{
+		"source": "02_Player/02_Footstep_C/SFX_Player_02_Foot_L_Concrete_01.wav",
+		"output": "Player/SFX_Player_02_Foot_L_Concrete_01.wav",
+		"channels": 1,
+		"seconds": 0.07,
+		"peak": 0.216
+	},
+	{
+		"source": "02_Player/02_Footstep_C/SFX_Player_02_Foot_L_Concrete_02.wav",
+		"output": "Player/SFX_Player_02_Foot_L_Concrete_02.wav",
+		"channels": 1,
+		"seconds": 0.066,
+		"peak": 0.197
+	},
+	{
+		"source": "02_Player/02_Footstep_C/SFX_Player_02_Foot_L_Concrete_03.wav",
+		"output": "Player/SFX_Player_02_Foot_L_Concrete_03.wav",
+		"channels": 1,
+		"seconds": 0.065,
+		"peak": 0.194
+	},
+	{
+		"source": "02_Player/02_Footstep_C/SFX_Player_02_Foot_L_Concrete_04.wav",
+		"output": "Player/SFX_Player_02_Foot_L_Concrete_04.wav",
+		"channels": 1,
+		"seconds": 0.07,
+		"peak": 0.185
+	},
+	{
+		"source": "02_Player/02_Footstep_C/SFX_Player_02_Foot_L_Concrete_05.wav",
+		"output": "Player/SFX_Player_02_Foot_L_Concrete_05.wav",
+		"channels": 1,
+		"seconds": 0.07,
+		"peak": 0.188
+	},
+	{
+		"source": "02_Player/02_Footstep_C/SFX_Player_02_Foot_R_Marble_01.wav",
+		"output": "Player/SFX_Player_02_Foot_R_Marble_01.wav",
+		"channels": 1,
+		"seconds": 0.126,
+		"peak": 0.265
+	},
+	{
+		"source": "02_Player/02_Footstep_C/SFX_Player_02_Foot_R_Marble_02.wav",
+		"output": "Player/SFX_Player_02_Foot_R_Marble_02.wav",
+		"channels": 1,
+		"seconds": 0.122,
+		"peak": 0.281
+	},
+	{
+		"source": "02_Player/02_Footstep_C/SFX_Player_02_Foot_R_Marble_03.wav",
+		"output": "Player/SFX_Player_02_Foot_R_Marble_03.wav",
+		"channels": 1,
+		"seconds": 0.13,
+		"peak": 0.21
+	},
+	{
+		"source": "02_Player/02_Footstep_C/SFX_Player_02_Foot_R_Marble_04.wav",
+		"output": "Player/SFX_Player_02_Foot_R_Marble_04.wav",
+		"channels": 1,
+		"seconds": 0.123,
+		"peak": 0.257
+	},
+	{
+		"source": "02_Player/02_Footstep_C/SFX_Player_02_Foot_R_Marble_05.wav",
+		"output": "Player/SFX_Player_02_Foot_R_Marble_05.wav",
+		"channels": 1,
+		"seconds": 0.122,
+		"peak": 0.309
+	},
+	{
+		"source": "02_Player/02_Footstep_C/SFX_Player_02_Foot_R_Concrete_01.wav",
+		"output": "Player/SFX_Player_02_Foot_R_Concrete_01.wav",
+		"channels": 1,
+		"seconds": 0.121,
+		"peak": 0.299
+	},
+	{
+		"source": "02_Player/02_Footstep_C/SFX_Player_02_Foot_R_Concrete_02.wav",
+		"output": "Player/SFX_Player_02_Foot_R_Concrete_02.wav",
+		"channels": 1,
+		"seconds": 0.123,
+		"peak": 0.285
+	},
+	{
+		"source": "02_Player/02_Footstep_C/SFX_Player_02_Foot_R_Concrete_03.wav",
+		"output": "Player/SFX_Player_02_Foot_R_Concrete_03.wav",
+		"channels": 1,
+		"seconds": 0.13,
+		"peak": 0.211
+	},
+	{
+		"source": "02_Player/02_Footstep_C/SFX_Player_02_Foot_R_Concrete_04.wav",
+		"output": "Player/SFX_Player_02_Foot_R_Concrete_04.wav",
+		"channels": 1,
+		"seconds": 0.119,
+		"peak": 0.254
+	},
+	{
+		"source": "02_Player/02_Footstep_C/SFX_Player_02_Foot_R_Concrete_05.wav",
+		"output": "Player/SFX_Player_02_Foot_R_Concrete_05.wav",
+		"channels": 1,
+		"seconds": 0.119,
+		"peak": 0.3
+	},
+	{
+		"source": "02_Player/03_Fall/SFX_Player_03_Fall_06.wav",
+		"output": "Player/SFX_Player_03_Fall_06.wav",
+		"channels": 1,
+		"seconds": 0.79,
+		"peak": 0.438
+	},
+	{
+		"source": "02_Player/04_Hide_B/SFX_Player_04_Hide_In_01.wav",
+		"output": "Player/SFX_Player_04_Hide_In_01.wav",
+		"channels": 1,
+		"seconds": 1.048,
+		"peak": 0.19
+	},
+	{
+		"source": "02_Player/04_Hide_B/SFX_Player_04_Hide_In_02.wav",
+		"output": "Player/SFX_Player_04_Hide_In_02.wav",
+		"channels": 1,
+		"seconds": 1.07,
+		"peak": 0.18
+	},
+	{
+		"source": "02_Player/04_Hide_B/SFX_Player_04_Hide_In_03.wav",
+		"output": "Player/SFX_Player_04_Hide_In_03.wav",
+		"channels": 1,
+		"seconds": 0.972,
+		"peak": 0.288
+	},
+	{
+		"source": "02_Player/04_Hide_B/SFX_Player_04_Hide_Out_01.wav",
+		"output": "Player/SFX_Player_04_Hide_Out_01.wav",
+		"channels": 1,
+		"seconds": 0.63,
+		"peak": 0.325
+	},
+	{
+		"source": "02_Player/04_Hide_B/SFX_Player_04_Hide_Out_02.wav",
+		"output": "Player/SFX_Player_04_Hide_Out_02.wav",
+		"channels": 1,
+		"seconds": 0.686,
+		"peak": 0.297
+	},
+	{
+		"source": "02_Player/04_Hide_B/SFX_Player_04_Hide_Out_03.wav",
+		"output": "Player/SFX_Player_04_Hide_Out_03.wav",
+		"channels": 1,
+		"seconds": 0.645,
+		"peak": 0.184
+	},
+	{
+		"source": "02_Player/05_Crawl_B/SFX_Player_05_Crawl_L_01.wav",
+		"output": "Player/SFX_Player_05_Crawl_L_01.wav",
+		"channels": 1,
+		"seconds": 0.862,
+		"peak": 0.075
+	},
+	{
+		"source": "02_Player/05_Crawl_B/SFX_Player_05_Crawl_L_02.wav",
+		"output": "Player/SFX_Player_05_Crawl_L_02.wav",
+		"channels": 1,
+		"seconds": 0.813,
+		"peak": 0.066
+	},
+	{
+		"source": "02_Player/05_Crawl_B/SFX_Player_05_Crawl_L_03.wav",
+		"output": "Player/SFX_Player_05_Crawl_L_03.wav",
+		"channels": 1,
+		"seconds": 0.907,
+		"peak": 0.086
+	},
+	{
+		"source": "02_Player/05_Crawl_B/SFX_Player_05_Crawl_L_04.wav",
+		"output": "Player/SFX_Player_05_Crawl_L_04.wav",
+		"channels": 1,
+		"seconds": 0.895,
+		"peak": 0.096
+	},
+	{
+		"source": "02_Player/05_Crawl_B/SFX_Player_05_Crawl_R_01.wav",
+		"output": "Player/SFX_Player_05_Crawl_R_01.wav",
+		"channels": 1,
+		"seconds": 0.856,
+		"peak": 0.086
+	},
+	{
+		"source": "02_Player/05_Crawl_B/SFX_Player_05_Crawl_R_02.wav",
+		"output": "Player/SFX_Player_05_Crawl_R_02.wav",
+		"channels": 1,
+		"seconds": 0.916,
+		"peak": 0.122
+	},
+	{
+		"source": "02_Player/05_Crawl_B/SFX_Player_05_Crawl_R_03.wav",
+		"output": "Player/SFX_Player_05_Crawl_R_03.wav",
+		"channels": 1,
+		"seconds": 0.898,
+		"peak": 0.118
+	},
+	{
+		"source": "02_Player/05_Crawl_B/SFX_Player_05_Crawl_R_04.wav",
+		"output": "Player/SFX_Player_05_Crawl_R_04.wav",
+		"channels": 1,
+		"seconds": 0.932,
+		"peak": 0.156
+	},
+	{
+		"source": "02_Player/06_ChaseStinger/SFX_Player_06_ChaseStinger_01.wav",
+		"output": "UI/SFX_UI_03_Checkpoint_Restart_01.wav",
+		"channels": 1,
+		"seconds": 3.728,
+		"peak": 0.773
+	},
+	{
+		"source": "03_Item/01_Pickup/SFX_Item_01_Pickup_Duck_Card.wav",
+		"output": "Item/SFX_Item_01_Pickup_Duck_Card.wav",
+		"channels": 1,
+		"seconds": 0.627,
+		"peak": 0.701
+	},
+	{
+		"source": "03_Item/01_Pickup/SFX_Item_01_Pickup_Fuse.wav",
+		"output": "Item/SFX_Item_01_Pickup_Fuse.wav",
+		"channels": 1,
+		"seconds": 0.668,
+		"peak": 0.841
+	},
+	{
+		"source": "03_Item/02_DuckLure/SFX_Item_02_DuckLure_Full_01.wav",
+		"output": "Item/SFX_Item_02_DuckLure_Full_01.wav",
+		"channels": 1,
+		"seconds": 14.791,
+		"peak": 0.871
+	},
+	{
+		"source": "03_Item/03_Paper/SFX_Item_03_Paper_Open_01.wav",
+		"output": "Item/SFX_Item_03_Paper_Open_01.wav",
+		"channels": 1,
+		"seconds": 1.007,
+		"peak": 0.525
+	},
+	{
+		"source": "03_Item/03_Paper/SFX_Item_03_Paper_Open_02.wav",
+		"output": "Item/SFX_Item_03_Paper_Open_02.wav",
+		"channels": 1,
+		"seconds": 0.783,
+		"peak": 0.672
+	},
+	{
+		"source": "03_Item/03_Paper/SFX_Item_03_Paper_Open_03.wav",
+		"output": "Item/SFX_Item_03_Paper_Open_03.wav",
+		"channels": 1,
+		"seconds": 0.565,
+		"peak": 0.488
+	},
+	{
+		"source": "03_Item/03_Paper/SFX_Item_03_Paper_PageTurn_01.wav",
+		"output": "Item/SFX_Item_03_Paper_PageTurn_01.wav",
+		"channels": 1,
+		"seconds": 0.36,
+		"peak": 0.708
+	},
+	{
+		"source": "03_Item/03_Paper/SFX_Item_03_Paper_PageTurn_02.wav",
+		"output": "Item/SFX_Item_03_Paper_PageTurn_02.wav",
+		"channels": 1,
+		"seconds": 0.361,
+		"peak": 0.318
+	},
+	{
+		"source": "03_Item/03_Paper/SFX_Item_03_Paper_Close_01.wav",
+		"output": "Item/SFX_Item_03_Paper_Close_01.wav",
+		"channels": 1,
+		"seconds": 0.661,
+		"peak": 0.708
+	},
+	{
+		"source": "03_Item/03_Paper/SFX_Item_03_Paper_Close_02.wav",
+		"output": "Item/SFX_Item_03_Paper_Close_02.wav",
+		"channels": 1,
+		"seconds": 0.636,
+		"peak": 0.708
+	},
+	{
+		"source": "04_Door/01_DoorOpen/SFX_Door_01_Door_Open_01.wav",
+		"output": "Door/SFX_Door_01_Door_Open_01.wav",
+		"channels": 1,
+		"seconds": 1.297,
+		"peak": 0.367
+	},
+	{
+		"source": "04_Door/01_DoorOpen/SFX_Door_01_Door_Open_02.wav",
+		"output": "Door/SFX_Door_01_Door_Open_02.wav",
+		"channels": 1,
+		"seconds": 1.155,
+		"peak": 0.687
+	},
+	{
+		"source": "04_Door/01_DoorOpen/SFX_Door_01_Door_Open_03.wav",
+		"output": "Door/SFX_Door_01_Door_Open_03.wav",
+		"channels": 1,
+		"seconds": 1.187,
+		"peak": 0.33
+	},
+	{
+		"source": "04_Door/01_DoorOpen/SFX_Door_01_Door_Close_01.wav",
+		"output": "Door/SFX_Door_01_Door_Close_01.wav",
+		"channels": 1,
+		"seconds": 0.596,
+		"peak": 0.777
+	},
+	{
+		"source": "04_Door/01_DoorOpen/SFX_Door_01_Door_Close_02.wav",
+		"output": "Door/SFX_Door_01_Door_Close_02.wav",
+		"channels": 1,
+		"seconds": 0.689,
+		"peak": 0.841
+	},
+	{
+		"source": "04_Door/01_DoorOpen/SFX_Door_01_Door_Close_03.wav",
+		"output": "Door/SFX_Door_01_Door_Close_03.wav",
+		"channels": 1,
+		"seconds": 0.685,
+		"peak": 0.841
+	},
+	{
+		"source": "04_Door/02_Locked/SFX_Door_02_Locked_01.wav",
+		"output": "Door/SFX_Door_02_Locked_01.wav",
+		"channels": 1,
+		"seconds": 0.5,
+		"peak": 0.664
+	},
+	{
+		"source": "04_Door/02_Locked/SFX_Door_02_Locked_02.wav",
+		"output": "Door/SFX_Door_02_Locked_02.wav",
+		"channels": 1,
+		"seconds": 0.619,
+		"peak": 0.671
+	},
+	{
+		"source": "04_Door/02_Locked/SFX_Door_02_Locked_03.wav",
+		"output": "Door/SFX_Door_02_Locked_03.wav",
+		"channels": 1,
+		"seconds": 0.619,
+		"peak": 0.571
+	},
+	{
+		"source": "04_Door/02_Locked/SFX_Door_02_Locked_04.wav",
+		"output": "Door/SFX_Door_02_Locked_04.wav",
+		"channels": 1,
+		"seconds": 0.75,
+		"peak": 0.522
+	},
+	{
+		"source": "04_Door/03_CardReader/SFX_Door_03_Card_Accept_01.wav",
+		"output": "Door/SFX_Door_03_Card_Accept_01.wav",
+		"channels": 1,
+		"seconds": 1.063,
+		"peak": 0.841
+	},
+	{
+		"source": "04_Door/03_CardReader/SFX_Door_03_Card_Accept_02.wav",
+		"output": "Door/SFX_Door_03_Card_Accept_02.wav",
+		"channels": 1,
+		"seconds": 1.212,
+		"peak": 0.841
+	},
+	{
+		"source": "04_Door/03_CardReader/SFX_Door_03_Card_Accept_03.wav",
+		"output": "Door/SFX_Door_03_Card_Accept_03.wav",
+		"channels": 1,
+		"seconds": 0.972,
+		"peak": 0.765
+	},
+	{
+		"source": "04_Door/04_Cabinet/SFX_Door_04_Cabinet_Open_01.wav",
+		"output": "Door/SFX_Door_04_Cabinet_Open_01.wav",
+		"channels": 1,
+		"seconds": 1.443,
+		"peak": 0.346
+	},
+	{
+		"source": "04_Door/04_Cabinet/SFX_Door_04_Cabinet_Open_02.wav",
+		"output": "Door/SFX_Door_04_Cabinet_Open_02.wav",
+		"channels": 1,
+		"seconds": 1.361,
+		"peak": 0.362
+	},
+	{
+		"source": "04_Door/04_Cabinet/SFX_Door_04_Cabinet_Open_03.wav",
+		"output": "Door/SFX_Door_04_Cabinet_Open_03.wav",
+		"channels": 1,
+		"seconds": 1.307,
+		"peak": 0.375
+	},
+	{
+		"source": "04_Door/04_Cabinet/SFX_Door_04_Cabinet_Close_01.wav",
+		"output": "Door/SFX_Door_04_Cabinet_Close_01.wav",
+		"channels": 1,
+		"seconds": 1.166,
+		"peak": 0.841
+	},
+	{
+		"source": "04_Door/04_Cabinet/SFX_Door_04_Cabinet_Close_02.wav",
+		"output": "Door/SFX_Door_04_Cabinet_Close_02.wav",
+		"channels": 1,
+		"seconds": 1.244,
+		"peak": 0.841
+	},
+	{
+		"source": "04_Door/04_Cabinet/SFX_Door_04_Cabinet_Close_03.wav",
+		"output": "Door/SFX_Door_04_Cabinet_Close_03.wav",
+		"channels": 1,
+		"seconds": 1.076,
+		"peak": 0.568
+	},
+	{
+		"source": "05_Event/01_Radio/SFX_Event_01_Radio_On_01.wav",
+		"output": "Event/SFX_Event_01_Radio_On_01.wav",
+		"channels": 1,
+		"seconds": 2.35,
+		"peak": 0.667
+	},
+	{
+		"source": "05_Event/01_Radio/SFX_Event_01_Radio_Loop_01.wav",
+		"output": "Event/SFX_Event_01_Radio_Loop_01.wav",
+		"channels": 1,
+		"seconds": 19.799,
+		"peak": 0.871
+	},
+	{
+		"source": "05_Event/01_Radio/SFX_Event_01_Radio_BreakOff_01.wav",
+		"output": "Event/SFX_Event_01_Radio_BreakOff_01.wav",
+		"channels": 1,
+		"seconds": 1.878,
+		"peak": 0.817
+	},
+	{
+		"source": "05_Event/01_Radio/SFX_Event_01_Radio_BreakOff_02.wav",
+		"output": "Event/SFX_Event_01_Radio_BreakOff_02.wav",
+		"channels": 1,
+		"seconds": 1.88,
+		"peak": 0.763
+	},
+	{
+		"source": "05_Event/02_Elevator/SFX_Event_02_Elevator_Arrive_01.wav",
+		"output": "Event/SFX_Event_02_Elevator_Arrive_01.wav",
+		"channels": 1,
+		"seconds": 15.107,
+		"peak": 0.871
+	},
+	{
+		"source": "05_Event/02_Elevator/SFX_Event_02_Elevator_Arrive_02.wav",
+		"output": "Event/SFX_Event_02_Elevator_Arrive_02.wav",
+		"channels": 1,
+		"seconds": 14.507,
+		"peak": 0.871
+	},
+	{
+		"source": "05_Event/03_GlassShard/SFX_Event_03_GlassShard_01.wav",
+		"output": "Event/SFX_Event_03_GlassShard_01.wav",
+		"channels": 1,
+		"seconds": 0.31,
+		"peak": 0.322
+	},
+	{
+		"source": "05_Event/03_GlassShard/SFX_Event_03_GlassShard_03.wav",
+		"output": "Event/SFX_Event_03_GlassShard_03.wav",
+		"channels": 1,
+		"seconds": 0.31,
+		"peak": 0.552
+	},
+	{
+		"source": "05_Event/03_GlassShard/SFX_Event_03_GlassShard_05.wav",
+		"output": "Event/SFX_Event_03_GlassShard_05.wav",
+		"channels": 1,
+		"seconds": 0.41,
+		"peak": 0.55
+	},
+	{
+		"source": "05_Event/03_GlassShard/SFX_Event_03_GlassShard_07.wav",
+		"output": "Event/SFX_Event_03_GlassShard_07.wav",
+		"channels": 1,
+		"seconds": 0.41,
+		"peak": 0.286
+	},
+	{
+		"source": "05_Event/03_GlassShard/SFX_Event_03_GlassShard_08.wav",
+		"output": "Event/SFX_Event_03_GlassShard_08.wav",
+		"channels": 1,
+		"seconds": 0.41,
+		"peak": 0.533
+	},
+	{
+		"source": "05_Event/04_Barricade/SFX_Event_04_Barricade_Hit_01.wav",
+		"output": "Event/SFX_Event_04_Barricade_Hit_01.wav",
+		"channels": 1,
+		"seconds": 0.627,
+		"peak": 0.843
+	},
+	{
+		"source": "05_Event/04_Barricade/SFX_Event_04_Barricade_Hit_02.wav",
+		"output": "Event/SFX_Event_04_Barricade_Hit_02.wav",
+		"channels": 1,
+		"seconds": 0.601,
+		"peak": 0.871
+	},
+	{
+		"source": "05_Event/04_Barricade/SFX_Event_04_Barricade_Hit_03.wav",
+		"output": "Event/SFX_Event_04_Barricade_Hit_03.wav",
+		"channels": 1,
+		"seconds": 0.852,
+		"peak": 0.871
+	},
+	{
+		"source": "05_Event/04_Barricade/SFX_Event_04_Barricade_Hit_04.wav",
+		"output": "Event/SFX_Event_04_Barricade_Hit_04.wav",
+		"channels": 1,
+		"seconds": 1.098,
+		"peak": 0.871
+	},
+	{
+		"source": "05_Event/04_Barricade/SFX_Event_04_Barricade_Break_01.wav",
+		"output": "Event/SFX_Event_04_Barricade_Break_01.wav",
+		"channels": 1,
+		"seconds": 2.252,
+		"peak": 0.871
+	},
+	{
+		"source": "05_Event/04_Barricade/SFX_Event_04_Barricade_Break_02.wav",
+		"output": "Event/SFX_Event_04_Barricade_Break_02.wav",
+		"channels": 1,
+		"seconds": 1.803,
+		"peak": 0.871
+	},
+	{
+		"source": "06_Ambience/01_Ambience/SFX_Amb_01_Ambience_01_Loop.wav",
+		"output": "Ambience/SFX_Amb_01_Ambience_01_Loop.wav",
+		"channels": 1,
+		"seconds": 64,
+		"peak": 0.185
+	},
+	{
+		"source": "06_Ambience/01_Ambience/SFX_Amb_01_Ambience_02_Loop.wav",
+		"output": "Ambience/SFX_Amb_01_Ambience_02_Loop.wav",
+		"channels": 1,
+		"seconds": 64,
+		"peak": 0.203
+	},
+	{
+		"source": "06_Ambience/02_WaterDrip/SFX_Amb_02_WaterDrip_01_Loop.wav",
+		"output": "Ambience/SFX_Amb_02_WaterDrip_01_Loop.wav",
+		"channels": 1,
+		"seconds": 30,
+		"peak": 0.251
+	},
+	{
+		"source": "06_Ambience/02_WaterDrip/SFX_Amb_02_WaterDrip_02_Loop.wav",
+		"output": "Ambience/SFX_Amb_02_WaterDrip_02_Loop.wav",
+		"channels": 1,
+		"seconds": 30,
+		"peak": 0.251
+	},
+	{
+		"source": "06_Ambience/04_Spark/SFX_Amb_04_Spark_01.wav",
+		"output": "Ambience/SFX_Amb_04_Spark_01.wav",
+		"channels": 1,
+		"seconds": 0.72,
+		"peak": 0.329
+	},
+	{
+		"source": "06_Ambience/04_Spark/SFX_Amb_04_Spark_02.wav",
+		"output": "Ambience/SFX_Amb_04_Spark_02.wav",
+		"channels": 1,
+		"seconds": 1.072,
+		"peak": 0.355
+	},
+	{
+		"source": "06_Ambience/04_Spark/SFX_Amb_04_Spark_03.wav",
+		"output": "Ambience/SFX_Amb_04_Spark_03.wav",
+		"channels": 1,
+		"seconds": 1.274,
+		"peak": 0.355
+	},
+	{
+		"source": "06_Ambience/04_Spark/SFX_Amb_04_Spark_04.wav",
+		"output": "Ambience/SFX_Amb_04_Spark_04.wav",
+		"channels": 1,
+		"seconds": 1.024,
+		"peak": 0.355
+	},
+	{
+		"source": "06_Ambience/04_Spark/SFX_Amb_04_Spark_Loop_01.wav",
+		"output": "Ambience/SFX_Amb_04_Spark_Loop_01.wav",
+		"channels": 1,
+		"seconds": 20,
+		"peak": 0.282
+	},
+	{
+		"source": "06_Ambience/04_Spark/SFX_Amb_04_Explode_01.wav",
+		"output": "Ambience/SFX_Amb_04_Explode_01.wav",
+		"channels": 1,
+		"seconds": 1.002,
+		"peak": 0.708
+	},
+	{
+		"source": "06_Ambience/04_Spark/SFX_Amb_04_Explode_02.wav",
+		"output": "Ambience/SFX_Amb_04_Explode_02.wav",
+		"channels": 1,
+		"seconds": 1.595,
+		"peak": 0.708
+	},
+	{
+		"source": "06_Ambience/04_Spark/SFX_Amb_04_Explode_03.wav",
+		"output": "Ambience/SFX_Amb_04_Explode_03.wav",
+		"channels": 1,
+		"seconds": 1.778,
+		"peak": 0.708
+	},
+	{
+		"source": "07_Music/M1_평소-드론/M1_05_순수-드론-다크-앰비언트_Ossuary-6---Air_icUSUAN1500048.wav",
+		"output": "Music/MUS_Drone_1F_Loop.wav",
+		"channels": 2,
+		"seconds": 100,
+		"peak": 0.527,
+		"loop": [
+			30,
+			130,
+			4
+		]
+	},
+	{
+		"source": "07_Music/M1_평소-드론/M1_06_순수-드론-다크-앰비언트_Echoes-of-Time-v2_icUSUAN1300030.wav",
+		"output": "Music/MUS_Drone_B1F_Loop.wav",
+		"channels": 2,
+		"seconds": 100,
+		"peak": 0.448,
+		"loop": [
+			30,
+			130,
+			4
+		]
+	},
+	{
+		"source": "07_Music/M2_추격/M2_05_Pixabay_Horror-Clocks_px571882.wav",
+		"output": "Music/MUS_Chase_Loop.wav",
+		"channels": 2,
+		"seconds": 8,
+		"peak": 0.542,
+		"loop": [
+			0.45,
+			8.45,
+			0.03
+		]
+	},
+	{
+		"source": "07_Music/M3_오르골-테마/M3_03_원곡-소스_Happy-Birthday-Music-Box-Loop_px94061.wav",
+		"output": "Music/MUS_MusicBox_PhotoZone_Loop.wav",
+		"channels": 1,
+		"seconds": 45.636,
+		"peak": 0.265
+	},
+	{
+		"source": "07_Music/M1_평소-드론/M1_01_오르골-느낌이-있는-드론_Cracked-Music-Box-Horror-Ambient_px590141.wav",
+		"output": "Music/MUS_Title_Loop.wav",
+		"channels": 2,
+		"seconds": 100,
+		"peak": 0.521,
+		"loop": [
+			10,
+			110,
+			4
+		]
+	},
+	{
+		"source": "07_Music/M5_추격-전환음/M5_01_시작-심장-쿵-스팅거_Heartbeat-Stinger_px421685.wav",
+		"output": "Music/MUS_Chase_Start.wav",
+		"channels": 2,
+		"seconds": 2.04,
+		"peak": 0.541
+	},
+	{
+		"source": "07_Music/M5_추격-전환음/M5_08_종료-저음-꼬리음-하나_Suspenseful-Boom_px451863.wav",
+		"output": "Music/MUS_Chase_End.wav",
+		"channels": 2,
+		"seconds": 3.024,
+		"peak": 0.458
+	},
+	{
+		"source": "08_UI/01_Button_Move/SFX_UI_01_Move_01.wav",
+		"output": "UI/SFX_UI_01_Move_01.wav",
+		"channels": 1,
+		"seconds": 0.16,
+		"peak": 0.427
+	},
+	{
+		"source": "08_UI/02_Button_Select/SFX_UI_02_Select_01.wav",
+		"output": "UI/SFX_UI_02_Select_01.wav",
+		"channels": 1,
+		"seconds": 0.03,
+		"peak": 0.662
+	},
+	{
+		"source": "08_UI/02_Button_Select/SFX_UI_02_Select_02.wav",
+		"output": "UI/SFX_UI_02_Select_02.wav",
+		"channels": 1,
+		"seconds": 0.033,
+		"peak": 0.708
+	},
+	{
+		"source": "08_UI/02_Button_Select/SFX_UI_02_Select_01.wav + 08_UI/02_Button_Select/SFX_UI_02_Select_02.wav",
+		"output": "UI/SFX_UI_02_Select_Double.wav",
+		"channels": 1,
+		"seconds": 0.078,
+		"peak": 0.708
+	}
+]

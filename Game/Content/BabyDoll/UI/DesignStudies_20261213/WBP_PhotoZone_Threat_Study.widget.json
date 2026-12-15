@@ -61,9 +61,8 @@
               }
             },
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Heart_Plate_Danger_280x110.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Heart_Plate_Danger_280x110.png"
               },
               "imageSize": [
                 280,
@@ -105,9 +104,8 @@
               }
             },
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/ECG_Danger_130x44.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/ECG_Danger_130x44.png"
               },
               "imageSize": [
                 130,
@@ -231,9 +229,8 @@
               }
             },
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Danger_Icon_18x16.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Danger_Icon_18x16.png"
               },
               "imageSize": [
                 18,

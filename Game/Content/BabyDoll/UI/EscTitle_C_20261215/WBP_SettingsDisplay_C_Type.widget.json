@@ -148,9 +148,8 @@
                     1.0
                   ],
                   "alpha": 1.0,
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_d534931e29e6.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_d534931e29e6.png"
                   }
                 },
                 "slot": {
@@ -204,9 +203,8 @@
                     0.65,
                     0.65
                   ],
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_6001ec466317.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_6001ec466317.png"
                   }
                 },
                 "slot": {
@@ -323,9 +321,8 @@
                     0.65,
                     0.65
                   ],
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_2a80122615fa.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_2a80122615fa.png"
                   }
                 },
                 "slot": {
@@ -442,9 +439,8 @@
                     0.65,
                     0.65
                   ],
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_6001ec466317.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_6001ec466317.png"
                   }
                 },
                 "slot": {
@@ -561,9 +557,8 @@
                     0.65,
                     0.65
                   ],
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_6001ec466317.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_6001ec466317.png"
                   }
                 },
                 "slot": {
@@ -728,9 +723,8 @@
                         1.0
                       ],
                       "alpha": 1.0,
-                      "texture": {
-                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_b602c6c8b58d.png",
-                        "format": "RGBA8SRGB"
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_b602c6c8b58d.png"
                       }
                     },
                     "slot": {
@@ -885,9 +879,8 @@
                             0.65,
                             0.65
                           ],
-                          "texture": {
-                            "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_e2cf919e4371.png",
-                            "format": "RGBA8SRGB"
+                          "sprite": {
+                            "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_e2cf919e4371.png"
                           }
                         },
                         "slot": {
@@ -1128,9 +1121,8 @@
                         1.0
                       ],
                       "alpha": 1.0,
-                      "texture": {
-                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_1559e7e0bd2f.png",
-                        "format": "RGBA8SRGB"
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_1559e7e0bd2f.png"
                       }
                     },
                     "slot": {
@@ -1285,9 +1277,8 @@
                             0.65,
                             0.65
                           ],
-                          "texture": {
-                            "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_5d87b98d1819.png",
-                            "format": "RGBA8SRGB"
+                          "sprite": {
+                            "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_5d87b98d1819.png"
                           }
                         },
                         "slot": {
@@ -1528,9 +1519,8 @@
                         1.0
                       ],
                       "alpha": 1.0,
-                      "texture": {
-                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_1559e7e0bd2f.png",
-                        "format": "RGBA8SRGB"
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_1559e7e0bd2f.png"
                       }
                     },
                     "slot": {
@@ -1685,9 +1675,8 @@
                             0.65,
                             0.65
                           ],
-                          "texture": {
-                            "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_c2aab45c4209.png",
-                            "format": "RGBA8SRGB"
+                          "sprite": {
+                            "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_c2aab45c4209.png"
                           }
                         },
                         "slot": {
@@ -1928,9 +1917,8 @@
                         1.0
                       ],
                       "alpha": 1.0,
-                      "texture": {
-                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_1559e7e0bd2f.png",
-                        "format": "RGBA8SRGB"
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_1559e7e0bd2f.png"
                       }
                     },
                     "slot": {
@@ -2085,9 +2073,8 @@
                             0.65,
                             0.65
                           ],
-                          "texture": {
-                            "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_c2aab45c4209.png",
-                            "format": "RGBA8SRGB"
+                          "sprite": {
+                            "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_c2aab45c4209.png"
                           }
                         },
                         "slot": {
@@ -2328,9 +2315,8 @@
                         1.0
                       ],
                       "alpha": 1.0,
-                      "texture": {
-                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_1559e7e0bd2f.png",
-                        "format": "RGBA8SRGB"
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_1559e7e0bd2f.png"
                       }
                     },
                     "slot": {
@@ -2485,9 +2471,8 @@
                             0.65,
                             0.65
                           ],
-                          "texture": {
-                            "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_c2aab45c4209.png",
-                            "format": "RGBA8SRGB"
+                          "sprite": {
+                            "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_c2aab45c4209.png"
                           }
                         },
                         "slot": {
@@ -2728,9 +2713,8 @@
                         1.0
                       ],
                       "alpha": 1.0,
-                      "texture": {
-                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_1559e7e0bd2f.png",
-                        "format": "RGBA8SRGB"
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_1559e7e0bd2f.png"
                       }
                     },
                     "slot": {
@@ -2885,9 +2869,8 @@
                             0.65,
                             0.65
                           ],
-                          "texture": {
-                            "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_c2aab45c4209.png",
-                            "format": "RGBA8SRGB"
+                          "sprite": {
+                            "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_c2aab45c4209.png"
                           }
                         },
                         "slot": {
@@ -3128,9 +3111,8 @@
                         1.0
                       ],
                       "alpha": 1.0,
-                      "texture": {
-                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_1559e7e0bd2f.png",
-                        "format": "RGBA8SRGB"
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_1559e7e0bd2f.png"
                       }
                     },
                     "slot": {
@@ -3285,9 +3267,8 @@
                             0.65,
                             0.65
                           ],
-                          "texture": {
-                            "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_c2aab45c4209.png",
-                            "format": "RGBA8SRGB"
+                          "sprite": {
+                            "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_c2aab45c4209.png"
                           }
                         },
                         "slot": {
@@ -3528,9 +3509,8 @@
                         1.0
                       ],
                       "alpha": 1.0,
-                      "texture": {
-                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_1559e7e0bd2f.png",
-                        "format": "RGBA8SRGB"
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_1559e7e0bd2f.png"
                       }
                     },
                     "slot": {
@@ -3685,9 +3665,8 @@
                             0.65,
                             0.65
                           ],
-                          "texture": {
-                            "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_c2aab45c4209.png",
-                            "format": "RGBA8SRGB"
+                          "sprite": {
+                            "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_c2aab45c4209.png"
                           }
                         },
                         "slot": {
@@ -3928,9 +3907,8 @@
                         1.0
                       ],
                       "alpha": 1.0,
-                      "texture": {
-                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_77905115ad17.png",
-                        "format": "RGBA8SRGB"
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_77905115ad17.png"
                       }
                     },
                     "slot": {
@@ -4085,9 +4063,8 @@
                             0.65,
                             0.65
                           ],
-                          "texture": {
-                            "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_c2aab45c4209.png",
-                            "format": "RGBA8SRGB"
+                          "sprite": {
+                            "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_c2aab45c4209.png"
                           }
                         },
                         "slot": {
@@ -4344,9 +4321,8 @@
             0.65,
             0.65
           ],
-          "texture": {
-            "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_e141ca8c1e13.png",
-            "format": "RGBA8SRGB"
+          "sprite": {
+            "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_e141ca8c1e13.png"
           }
         },
         "slot": {
@@ -4435,9 +4411,8 @@
                         1.0
                       ],
                       "alpha": 1.0,
-                      "texture": {
-                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_325b6aa579de.png",
-                        "format": "RGBA8SRGB"
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/EscTitle_C_20261215/Textures/Plate_325b6aa579de.png"
                       }
                     },
                     "slot": {

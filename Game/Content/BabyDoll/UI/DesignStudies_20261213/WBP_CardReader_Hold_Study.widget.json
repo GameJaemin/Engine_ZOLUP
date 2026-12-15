@@ -61,9 +61,8 @@
               }
             },
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Focus_Marker_36x36.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Focus_Marker_36x36.png"
               },
               "imageSize": [
                 36,
@@ -105,9 +104,8 @@
               }
             },
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Interaction_Plate_312x84.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Interaction_Plate_312x84.png"
               },
               "imageSize": [
                 312,
@@ -149,9 +147,8 @@
               }
             },
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Hold_Base_56x56.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Hold_Base_56x56.png"
               },
               "imageSize": [
                 56,
@@ -193,9 +190,8 @@
               }
             },
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Hold_Progress_62pct_56x56.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Hold_Progress_62pct_56x56.png"
               },
               "imageSize": [
                 56,
@@ -391,9 +387,8 @@
               }
             },
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Inventory_Slot_124x104.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Inventory_Slot_124x104.png"
               },
               "imageSize": [
                 124,
@@ -435,9 +430,8 @@
               }
             },
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/CardKey_LV01.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/CardKey_LV01.png"
               },
               "imageSize": [
                 92,

@@ -432,6 +432,8 @@ private:
 	/** 손에 든 물건이 머리 위에 얹는 물건(미끼, B1F 배터리)인지. CarriedOnHead 참고. */
 	bool HeldItemOnHead() const;
 	void ScenarioBreak(const std::string& id);
+	void ScenarioRepair(const std::string& id);
+	void ApplyRestartPrelude(std::size_t firstRun);
 	void RefreshScenarioVisuals();
 	void DrawScenario();
 	void PresentScenarioCamera();
@@ -564,6 +566,10 @@ private:
 	Vector3 previousMonsterPosition;
 	float previousMonsterYaw = 180.0f;
 	float monsterAnimationSpeed = 0.0f;
+	// 상행 벨트 등반(Climb) 재생 속도용: 표시 위치로 잰 실제 이동 속도.
+	Vector3 climbLastPosition;
+	float climbSpeed = 0.0f;
+	bool climbWasClimbing = false;
 	float audioObstructionTimer = 0.0f;
 	bool monsterAudioOccluded = false;
 	bool monsterLocomoting = false;

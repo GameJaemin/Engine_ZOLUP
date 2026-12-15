@@ -8,7 +8,9 @@
 #include "Audio/SoundID.h"
 
 #include <array>
+#include <chrono>
 #include <cmath>
+#include <utility>
 #include <memory>
 #include <optional>
 #include <random>
@@ -54,6 +56,7 @@ struct BabyDollSoundCue
 struct BabyDollSoundVoice
 {
 	SoundID id;
+	bool spatial = true;
 	bool followsMonster = false;
 	float heightCm = 0.0f;
 	std::string cueID;
@@ -93,6 +96,12 @@ public:
 	void UpdateLoop(std::string_view cueID, const Vector3& position, bool enabled,
 		float volumeScale = 1.0f, std::string_view wav = {}, std::string_view source = {});
 	bool Play(std::string_view cueID, const Vector3& position = {}, float volumeScale = 1.0f, std::string_view wav = {});
+	/** 재생 중인 cueID 소리를 짧게 줄여 끈다(유인 오리·라디오가 끝나거나 부서질 때). */
+	void StopCue(std::string_view cueID) { RetireCue(cueID); }
+	/** 메뉴·타이틀 소리. 일시정지 중 StopAll이 끄지 않으며 2D 큐만 재생한다. */
+	bool PlayInterface(std::string_view cueID);
+	/** 타이틀 음악처럼 메뉴에서 도는 2D 루프. enabled가 거짓이면 페이드아웃한다. */
+	void UpdateInterfaceLoop(std::string_view cueID, bool enabled);
 	/** 화면에 표시하는 보간 위치로 재생 중인 괴물 부착 음원을 이동한다. */
 	void UpdateMonsterPosition(const Vector3& position);
 	/** 고정 시뮬레이션 틱에서 실제 이동량과 BPM을 전달한다. deltaTime은 초다. */
@@ -127,6 +136,12 @@ private:
 	std::unordered_map<std::string, BabyDollSoundCue> cues;
 	std::vector<BabyDollSoundVoice> playing;
 	std::vector<BabyDollPendingSound> pending;
+	// 메뉴 소리와 타이틀 루프. playing과 따로 두어 일시정지 중 StopAll에도 남는다.
+	std::vector<SoundID> interfaceVoices;
+	std::optional<SoundID> interfaceLoop;
+	std::vector<std::pair<SoundID, std::chrono::steady_clock::time_point>> retiringInterfaceLoops;
+	std::string interfaceLoopCue;
+	bool leftFoot = true;
 	std::mt19937 random{ std::random_device{}() };
 	FootstepSoundClock playerSteps;
 	FootstepSoundClock monsterSteps;

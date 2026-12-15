@@ -199,9 +199,8 @@
             "type": "Button",
             "name": "Input_Blank_Idle",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_Blank_Idle.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_Blank_Idle.png"
               },
               "normalColor": [
                 1,
@@ -255,9 +254,8 @@
             "type": "Button",
             "name": "Input_01_Idle",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_01_Idle.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_01_Idle.png"
               },
               "normalColor": [
                 1,
@@ -311,9 +309,8 @@
             "type": "Button",
             "name": "Input_02_Idle",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_02_Idle.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_02_Idle.png"
               },
               "normalColor": [
                 1,
@@ -367,9 +364,8 @@
             "type": "Button",
             "name": "Input_03_Idle",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_03_Idle.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_03_Idle.png"
               },
               "normalColor": [
                 1,
@@ -423,9 +419,8 @@
             "type": "Button",
             "name": "Input_04_Idle",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_04_Idle.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_04_Idle.png"
               },
               "normalColor": [
                 1,
@@ -479,9 +474,8 @@
             "type": "Button",
             "name": "Input_05_Idle",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_05_Idle.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_05_Idle.png"
               },
               "normalColor": [
                 1,
@@ -576,9 +570,8 @@
             "type": "Button",
             "name": "Input_Blank_Correct",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_Blank_Correct.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_Blank_Correct.png"
               },
               "normalColor": [
                 1,
@@ -632,9 +625,8 @@
             "type": "Button",
             "name": "Input_01_Correct",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_01_Correct.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_01_Correct.png"
               },
               "normalColor": [
                 1,
@@ -688,9 +680,8 @@
             "type": "Button",
             "name": "Input_02_Correct",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_02_Correct.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_02_Correct.png"
               },
               "normalColor": [
                 1,
@@ -744,9 +735,8 @@
             "type": "Button",
             "name": "Input_03_Correct",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_03_Correct.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_03_Correct.png"
               },
               "normalColor": [
                 1,
@@ -800,9 +790,8 @@
             "type": "Button",
             "name": "Input_04_Correct",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_04_Correct.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_04_Correct.png"
               },
               "normalColor": [
                 1,
@@ -856,9 +845,8 @@
             "type": "Button",
             "name": "Input_05_Correct",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_05_Correct.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_05_Correct.png"
               },
               "normalColor": [
                 1,
@@ -953,9 +941,8 @@
             "type": "Button",
             "name": "Input_Blank_Wrong",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_Blank_Wrong.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_Blank_Wrong.png"
               },
               "normalColor": [
                 1,
@@ -1009,9 +996,8 @@
             "type": "Button",
             "name": "Input_01_Wrong",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_01_Wrong.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_01_Wrong.png"
               },
               "normalColor": [
                 1,
@@ -1065,9 +1051,8 @@
             "type": "Button",
             "name": "Input_02_Wrong",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_02_Wrong.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_02_Wrong.png"
               },
               "normalColor": [
                 1,
@@ -1121,9 +1106,8 @@
             "type": "Button",
             "name": "Input_03_Wrong",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_03_Wrong.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_03_Wrong.png"
               },
               "normalColor": [
                 1,
@@ -1177,9 +1161,8 @@
             "type": "Button",
             "name": "Input_04_Wrong",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_04_Wrong.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_04_Wrong.png"
               },
               "normalColor": [
                 1,
@@ -1233,9 +1216,8 @@
             "type": "Button",
             "name": "Input_05_Wrong",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_05_Wrong.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_05_Wrong.png"
               },
               "normalColor": [
                 1,
@@ -1330,9 +1312,8 @@
             "type": "Button",
             "name": "Key_Blue",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_R_Blue_KeyS.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_R_Blue_KeyS.png"
               },
               "normalColor": [
                 1,
@@ -1386,9 +1367,8 @@
             "type": "Button",
             "name": "Empty_Blue",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_R_Blue_Blank.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_R_Blue_Blank.png"
               },
               "normalColor": [
                 1,
@@ -1452,9 +1432,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_LED_Blue.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_LED_Blue.png"
               }
             },
             "slot": {
@@ -1527,9 +1506,8 @@
             "type": "Button",
             "name": "Key_Pink",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_R_Pink_KeyPeriod.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_R_Pink_KeyPeriod.png"
               },
               "normalColor": [
                 1,
@@ -1583,9 +1561,8 @@
             "type": "Button",
             "name": "Empty_Pink",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_R_Pink_Blank.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_R_Pink_Blank.png"
               },
               "normalColor": [
                 1,
@@ -1649,9 +1626,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_LED_Pink.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_LED_Pink.png"
               }
             },
             "slot": {

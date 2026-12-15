@@ -1301,14 +1301,24 @@ bool IsInsidePrefabInstance(const GameObject& object, AssetManager& assets)
 	// 안쪽 객체는 원본 계층을 따라 인스턴스 루트 아래에 있으므로 조상만 보면 된다. ID로 비교해, 나중에 붙인 객체는 안쪽으로 보지 않는다.
 	for (const GameObject* ancestor = object.GetParent(); ancestor != nullptr; ancestor = ancestor->GetParent())
 	{
-		const PrefabInstanceComponent* marker = ancestor->GetComponent<PrefabInstanceComponent>();
-		if (marker == nullptr) { continue; }
+		if (ancestor->GetComponent<PrefabInstanceComponent>() == nullptr) { continue; }
 
 		// 원본을 읽지 못하면 안쪽인지 알 수 없다. 풀기가 바깥 인스턴스의 저장을 깨지 않도록 안쪽으로 본다.
-		const std::optional<std::unordered_set<ObjectID>> innerIDs = CollectInstanceInnerIDs(ancestor->GetObjectID(), marker->GetPrefabPath(), ancestor->GetName(), assets);
+		const std::optional<std::unordered_set<ObjectID>> innerIDs = CollectPrefabInstanceInnerIDs(*ancestor, assets);
 		if (!innerIDs.has_value() || innerIDs->contains(object.GetObjectID())) { return true; }
 	}
 	return false;
+}
+
+std::optional<std::unordered_set<ObjectID>> CollectPrefabInstanceInnerIDs(const GameObject& instanceRoot, AssetManager& assets)
+{
+	const PrefabInstanceComponent* marker = instanceRoot.GetComponent<PrefabInstanceComponent>();
+	if (marker == nullptr)
+	{
+		Log::Write(LogLevel::Warning, "Prefab", std::format("{}: not a prefab instance root", instanceRoot.GetName()));
+		return std::nullopt;
+	}
+	return CollectInstanceInnerIDs(instanceRoot.GetObjectID(), marker->GetPrefabPath(), instanceRoot.GetName(), assets);
 }
 
 bool UnpackPrefabInstance(GameObject& root, PrefabUnpackMode mode, AssetManager& assets)

@@ -4,7 +4,7 @@
 
 #include <algorithm>
 
-enum class BabyDollSoundBus { Player, Threat, World, Heart, Room, Impact };
+enum class BabyDollSoundBus { Player, Threat, World, Heart, Room, Impact, Music };
 
 struct BabyDollAudioFrame
 {
@@ -23,6 +23,8 @@ struct BabyDollAudioFrame
 	bool sameFloor = true;
 	// 설정 "심장 소리". 꺼도 박동 위상은 계속 흘러 다시 켜면 박자가 맞는다.
 	bool heartbeat = true;
+	// B1F(지하 공장): 콘크리트 발소리, 지하 앰비언스·드론. 아니면 1F 전시관(대리석).
+	bool basement = false;
 };
 
 struct SoundscapeMix
@@ -33,6 +35,7 @@ struct SoundscapeMix
 	float heart = 0.6f;
 	float room = 0.8f;
 	float impact = 1.0f;
+	float music = 0.8f;
 };
 
 inline SoundscapeMix CalculateSoundscapeMix(const BabyDollAudioFrame& frame, float impactFocus)
@@ -40,21 +43,22 @@ inline SoundscapeMix CalculateSoundscapeMix(const BabyDollAudioFrame& frame, flo
 	SoundscapeMix mix;
 	if (frame.monsterState == StitchState::Chase)
 	{
-		mix.player = 0.62f; mix.threat = 1.0f; mix.world = 0.62f; mix.heart = 0.8f; mix.room = 0.35f;
+		mix.player = 0.62f; mix.threat = 1.0f; mix.world = 0.62f; mix.heart = 0.8f; mix.room = 0.35f; mix.music = 0.9f;
 	}
 	if (frame.hidden)
 	{
-		mix.player = 0.45f; mix.world = 0.7f; mix.threat = 1.0f; mix.heart = 1.0f; mix.room = 0.5f;
+		mix.player = 0.45f; mix.world = 0.7f; mix.threat = 1.0f; mix.heart = 1.0f; mix.room = 0.5f; mix.music = 0.6f;
 	}
 	if (frame.mode == PlayerMode::Caught)
 	{
-		mix.player = mix.heart = 0.0f; mix.world = 0.15f; mix.threat = 0.8f; mix.room = 0.25f;
+		mix.player = mix.heart = mix.music = 0.0f; mix.world = 0.15f; mix.threat = 0.8f; mix.room = 0.25f;
 	}
 	const float focus = std::clamp(impactFocus, 0.0f, 1.0f);
 	mix.player *= 1.0f - 0.4f * focus;
 	mix.world *= 1.0f - 0.35f * focus;
 	mix.heart *= 1.0f - 0.5f * focus;
 	mix.room *= 1.0f - 0.65f * focus;
+	mix.music *= 1.0f - 0.3f * focus;
 	return mix;
 }
 
@@ -68,6 +72,7 @@ inline float SoundscapeBusGain(BabyDollSoundBus bus, const SoundscapeMix& mix)
 	case BabyDollSoundBus::Heart: return mix.heart;
 	case BabyDollSoundBus::Room: return mix.room;
 	case BabyDollSoundBus::Impact: return mix.impact;
+	case BabyDollSoundBus::Music: return mix.music;
 	}
 	return 1.0f;
 }

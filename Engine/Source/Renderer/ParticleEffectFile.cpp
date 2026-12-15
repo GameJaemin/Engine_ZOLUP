@@ -54,6 +54,12 @@ namespace
 		return value.GetInt();
 	}
 
+	std::optional<bool> ReadBool(const rapidjson::Value& value)
+	{
+		if (!value.IsBool()) { return std::nullopt; }
+		return value.GetBool();
+	}
+
 	std::optional<ParticleEmitShape> ReadShape(const rapidjson::Value& value)
 	{
 		if (!value.IsString()) { return std::nullopt; }
@@ -75,6 +81,16 @@ namespace
 		return std::nullopt;
 	}
 
+	std::optional<ParticleRenderMode> ReadRenderMode(const rapidjson::Value& value)
+	{
+		if (!value.IsString()) { return std::nullopt; }
+
+		const std::string_view text(value.GetString(), value.GetStringLength());
+		if (text == "Billboard") { return ParticleRenderMode::Billboard; }
+		if (text == "StretchedBillboard") { return ParticleRenderMode::StretchedBillboard; }
+		return std::nullopt;
+	}
+
 	std::optional<ParticleEmitMode> ReadEmitMode(const rapidjson::Value& value)
 	{
 		if (!value.IsString()) { return std::nullopt; }
@@ -82,6 +98,7 @@ namespace
 		const std::string_view text(value.GetString(), value.GetStringLength());
 		if (text == "Continuous") { return ParticleEmitMode::Continuous; }
 		if (text == "Burst") { return ParticleEmitMode::Burst; }
+		if (text == "Pulse") { return ParticleEmitMode::Pulse; }
 		return std::nullopt;
 	}
 
@@ -105,7 +122,12 @@ namespace
 
 	const char* GetEmitModeName(ParticleEmitMode emitMode)
 	{
-		return emitMode == ParticleEmitMode::Burst ? "Burst" : "Continuous";
+		switch (emitMode)
+		{
+		case ParticleEmitMode::Burst: return "Burst";
+		case ParticleEmitMode::Pulse: return "Pulse";
+		default: return "Continuous";
+		}
 	}
 
 	/** 읽은 값을 target에 넣는다. 값이 없으면(잘못된 값) false를 반환한다. */
@@ -181,7 +203,14 @@ bool ReadParticleEffectFile(const std::filesystem::path& absolutePath, ParticleS
 		else if (name == "startColor") { assigned = Assign(settings.startColor, ReadVector3(value)); }
 		else if (name == "endColor") { assigned = Assign(settings.endColor, ReadVector3(value)); }
 		else if (name == "brightness") { assigned = Assign(settings.brightness, ReadFloat(value)); }
+		else if (name == "brightnessScaleMin") { assigned = Assign(settings.brightnessScaleMin, ReadFloat(value)); }
+		else if (name == "brightnessScaleMax") { assigned = Assign(settings.brightnessScaleMax, ReadFloat(value)); }
 		else if (name == "blendMode") { assigned = Assign(settings.blendMode, ReadBlendMode(value)); }
+		else if (name == "renderMode") { assigned = Assign(settings.renderMode, ReadRenderMode(value)); }
+		else if (name == "streakSpeedScaleMin") { assigned = Assign(settings.streakSpeedScaleMin, ReadFloat(value)); }
+		else if (name == "streakSpeedScaleMax") { assigned = Assign(settings.streakSpeedScaleMax, ReadFloat(value)); }
+		else if (name == "streakTaperStart") { assigned = Assign(settings.streakTaperStart, ReadFloat(value)); }
+		else if (name == "streakRevealDuration") { assigned = Assign(settings.streakRevealDuration, ReadFloat(value)); }
 		else if (name == "emitMode") { assigned = Assign(settings.emitMode, ReadEmitMode(value)); }
 		else if (name == "burstCount") { fixedBurstCount = ReadInt(value); assigned = fixedBurstCount.has_value(); }
 		else if (name == "burstCountMin") { assigned = Assign(settings.burstCountMin, ReadInt(value)); }
@@ -191,12 +220,25 @@ bool ReadParticleEffectFile(const std::filesystem::path& absolutePath, ParticleS
 		else if (name == "strongBurstCount") { assigned = Assign(settings.strongBurstCount, ReadInt(value)); }
 		else if (name == "linkedBurstCount") { assigned = Assign(settings.linkedBurstCount, ReadInt(value)); }
 		else if (name == "linkedStrongBurstCount") { assigned = Assign(settings.linkedStrongBurstCount, ReadInt(value)); }
+		else if (name == "linkedBurstBrightness") { assigned = Assign(settings.linkedBurstBrightness, ReadFloat(value)); }
+		else if (name == "burstPointSeparation") { assigned = Assign(settings.burstPointSeparation, ReadFloat(value)); }
+		else if (name == "burstWaveCount") { assigned = Assign(settings.burstWaveCount, ReadInt(value)); }
+		else if (name == "burstWaveIntervalMin") { assigned = Assign(settings.burstWaveIntervalMin, ReadFloat(value)); }
+		else if (name == "burstWaveIntervalMax") { assigned = Assign(settings.burstWaveIntervalMax, ReadFloat(value)); }
+		else if (name == "burstStratifySpeedLife") { assigned = Assign(settings.burstStratifySpeedLife, ReadBool(value)); }
+		else if (name == "pulseDuration") { assigned = Assign(settings.pulseDuration, ReadFloat(value)); }
+		else if (name == "pulseIdleSize") { assigned = Assign(settings.pulseIdleSize, ReadFloat(value)); }
+		else if (name == "pulseIdleBrightness") { assigned = Assign(settings.pulseIdleBrightness, ReadFloat(value)); }
+		else if (name == "pulseStrongSize") { assigned = Assign(settings.pulseStrongSize, ReadFloat(value)); }
 		else if (name == "flashColor") { assigned = Assign(settings.flashColor, ReadVector3(value)); }
 		else if (name == "flashIntensity") { assigned = Assign(settings.flashIntensity, ReadFloat(value)); }
 		else if (name == "flashRange") { assigned = Assign(settings.flashRange, ReadFloat(value)); }
 		else if (name == "flashDuration") { assigned = Assign(settings.flashDuration, ReadFloat(value)); }
 		else if (name == "strongFlashMultiplier") { assigned = Assign(settings.strongFlashMultiplier, ReadFloat(value)); }
 		else if (name == "texture") { assigned = Assign(settings.texturePath, ReadTexturePath(value)); }
+		else if (name == "atlasColumns") { assigned = Assign(settings.atlasColumns, ReadInt(value)); }
+		else if (name == "atlasRows") { assigned = Assign(settings.atlasRows, ReadInt(value)); }
+		else if (name == "burstShuffleAtlas") { assigned = Assign(settings.burstShuffleAtlas, ReadBool(value)); }
 		else
 		{
 			LogFailure(pathText, std::format("unknown member '{}'", name));
@@ -245,6 +287,9 @@ bool WriteParticleEffectFile(const std::filesystem::path& absolutePath, const Pa
 		document.AddMember(rapidjson::StringRef(name), array, allocator);
 	};
 
+	// 기본값이면 쓰지 않는 항목의 기본값은 ParticleSettings 선언 하나에서 가져온다.
+	const ParticleSettings defaults;
+
 	document.AddMember("maxParticles", settings.maxParticles, allocator);
 	document.AddMember("shape", rapidjson::StringRef(GetShapeName(settings.shape)), allocator);
 	addFloat("coneAngle", settings.coneAngleDegrees);
@@ -261,7 +306,14 @@ bool WriteParticleEffectFile(const std::filesystem::path& absolutePath, const Pa
 	addVector3("startColor", settings.startColor);
 	addVector3("endColor", settings.endColor);
 	addFloat("brightness", settings.brightness);
+	if (settings.brightnessScaleMin != defaults.brightnessScaleMin) { addFloat("brightnessScaleMin", settings.brightnessScaleMin); }
+	if (settings.brightnessScaleMax != defaults.brightnessScaleMax) { addFloat("brightnessScaleMax", settings.brightnessScaleMax); }
 	document.AddMember("blendMode", rapidjson::StringRef(settings.blendMode == ParticleBlendMode::Lit ? "Lit" : "Additive"), allocator);
+	if (settings.renderMode != defaults.renderMode) { document.AddMember("renderMode", rapidjson::StringRef(settings.renderMode == ParticleRenderMode::StretchedBillboard ? "StretchedBillboard" : "Billboard"), allocator); }
+	if (settings.streakSpeedScaleMin != defaults.streakSpeedScaleMin) { addFloat("streakSpeedScaleMin", settings.streakSpeedScaleMin); }
+	if (settings.streakSpeedScaleMax != defaults.streakSpeedScaleMax) { addFloat("streakSpeedScaleMax", settings.streakSpeedScaleMax); }
+	if (settings.streakTaperStart != defaults.streakTaperStart) { addFloat("streakTaperStart", settings.streakTaperStart); }
+	if (settings.streakRevealDuration != defaults.streakRevealDuration) { addFloat("streakRevealDuration", settings.streakRevealDuration); }
 	document.AddMember("emitMode", rapidjson::StringRef(GetEmitModeName(settings.emitMode)), allocator);
 	if (settings.burstCountMin == settings.burstCountMax)
 	{
@@ -278,6 +330,16 @@ bool WriteParticleEffectFile(const std::filesystem::path& absolutePath, const Pa
 	if (settings.strongBurstCount != 0) { document.AddMember("strongBurstCount", settings.strongBurstCount, allocator); }
 	if (settings.linkedBurstCount != 0) { document.AddMember("linkedBurstCount", settings.linkedBurstCount, allocator); }
 	if (settings.linkedStrongBurstCount != 0) { document.AddMember("linkedStrongBurstCount", settings.linkedStrongBurstCount, allocator); }
+	if (settings.linkedBurstBrightness != defaults.linkedBurstBrightness) { addFloat("linkedBurstBrightness", settings.linkedBurstBrightness); }
+	if (settings.burstPointSeparation != 0.0f) { addFloat("burstPointSeparation", settings.burstPointSeparation); }
+	if (settings.burstWaveCount != defaults.burstWaveCount) { document.AddMember("burstWaveCount", settings.burstWaveCount, allocator); }
+	if (settings.burstWaveIntervalMin != defaults.burstWaveIntervalMin) { addFloat("burstWaveIntervalMin", settings.burstWaveIntervalMin); }
+	if (settings.burstWaveIntervalMax != defaults.burstWaveIntervalMax) { addFloat("burstWaveIntervalMax", settings.burstWaveIntervalMax); }
+	if (settings.burstStratifySpeedLife != defaults.burstStratifySpeedLife) { document.AddMember("burstStratifySpeedLife", settings.burstStratifySpeedLife, allocator); }
+	if (settings.pulseDuration != defaults.pulseDuration) { addFloat("pulseDuration", settings.pulseDuration); }
+	if (settings.pulseIdleSize != defaults.pulseIdleSize) { addFloat("pulseIdleSize", settings.pulseIdleSize); }
+	if (settings.pulseIdleBrightness != defaults.pulseIdleBrightness) { addFloat("pulseIdleBrightness", settings.pulseIdleBrightness); }
+	if (settings.pulseStrongSize != defaults.pulseStrongSize) { addFloat("pulseStrongSize", settings.pulseStrongSize); }
 	addVector3("flashColor", settings.flashColor);
 	addFloat("flashIntensity", settings.flashIntensity);
 	addFloat("flashRange", settings.flashRange);
@@ -287,6 +349,9 @@ bool WriteParticleEffectFile(const std::filesystem::path& absolutePath, const Pa
 	rapidjson::Value texture;
 	if (settings.texturePath.has_value()) { texture.SetString(settings.texturePath->c_str(), static_cast<rapidjson::SizeType>(settings.texturePath->size()), allocator); }
 	document.AddMember("texture", texture, allocator);
+	if (settings.atlasColumns != defaults.atlasColumns) { document.AddMember("atlasColumns", settings.atlasColumns, allocator); }
+	if (settings.atlasRows != defaults.atlasRows) { document.AddMember("atlasRows", settings.atlasRows, allocator); }
+	if (settings.burstShuffleAtlas != defaults.burstShuffleAtlas) { document.AddMember("burstShuffleAtlas", settings.burstShuffleAtlas, allocator); }
 
 	// 실패 이유는 WriteJsonFile이 남긴다.
 	return WriteJsonFile(absolutePath, document, PathToText(absolutePath));

@@ -1451,9 +1451,9 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1400.0, 0.0, -3000.0],
+						"position": [1167.0833, 0.0, -2329.0244],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.2, 1.2, 1.2]
+						"scale": [1.6, 1.2, 1.4]
 					}
 				}, {
 					"type": "PropAnimationComponent",
@@ -2105,7 +2105,7 @@
 					"type": "SpotLightComponent",
 					"fields": {
 						"color": [1.0, 0.71, 0.45],
-						"intensity": 0.5,
+						"intensity": 0.01,
 						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 2655.0,
@@ -2128,7 +2128,7 @@
 					"fields": {
 						"color": [1.0, 0.71, 0.45],
 						"intensity": 0.7,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 625.0,
 						"outerConeAngleDegrees": 74.5
@@ -2149,7 +2149,7 @@
 					"type": "SpotLightComponent",
 					"fields": {
 						"color": [1.0, 0.71, 0.45],
-						"intensity": 0.7,
+						"intensity": 0.01,
 						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 995.0,
@@ -2170,8 +2170,8 @@
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [1.0, 0.71, 0.45],
-						"intensity": 0.65,
+						"color": [0.06902635, 0.08281332, 0.25790757],
+						"intensity": 0.01,
 						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 1295.0,
@@ -2193,7 +2193,7 @@
 					"type": "SpotLightComponent",
 					"fields": {
 						"color": [1.0, 0.71, 0.45],
-						"intensity": 0.65,
+						"intensity": 0.01,
 						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 1295.0,
@@ -2215,7 +2215,7 @@
 					"type": "SpotLightComponent",
 					"fields": {
 						"color": [1.0, 0.71, 0.45],
-						"intensity": 0.65,
+						"intensity": 0.01,
 						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 1295.0,
@@ -2555,7 +2555,38 @@
 				"position": [0.0, 0.0, 0.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
-			}
+			},
+			"overrides": [{
+					"target": "1e34ca01-67d4-f32b-cfc1-1ab6c3f24a37",
+					"targetName": "Lamp_B1F_04.002",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [2398.7505, 630.0, -3507.3813]
+				}, {
+					"target": "b136e699-4743-a36b-0e2f-fd874211bbac",
+					"targetName": "Lamp_B1F_05",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1362.6819, 686.66144, -3467.4067]
+				}, {
+					"target": "859c1586-2fad-b13a-2a21-e8e90e065d38",
+					"targetName": "Lamp_Cable_B1F_04.002",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [2398.7505, 701.9236, -3507.3813]
+				}, {
+					"target": "595f09e3-2074-448c-13ff-5ac0da60a803",
+					"targetName": "Lamp_Cable_B1F_05",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1362.6819, 759.36145, -3467.4067]
+				}, {
+					"target": "d97f9adc-841c-22cf-ea99-7f783384c838",
+					"targetName": "Lamp_B1F_04.002_Part0",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [0.0, -0.7764282, 0.0]
+				}]
 		}, {
 			"id": "2911c355-ce41-58c8-ac3b-9579a0ae6597",
 			"name": "철제 흔들 목마",
@@ -4010,7 +4041,7 @@
 					"fields": {
 						"color": [1.0, 0.6, 0.27],
 						"intensity": 1.0,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 975.5
 					}
@@ -4031,7 +4062,7 @@
 					"fields": {
 						"color": [1.0, 0.6, 0.27],
 						"intensity": 1.0,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 865.5
 					}
@@ -4052,30 +4083,9 @@
 					"fields": {
 						"color": [1.0, 0.6, 0.27],
 						"intensity": 1.0,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 945.5
-					}
-				}]
-		}, {
-			"id": "8a01f092-e97f-553d-a436-54a0079e9dd1",
-			"name": "Lighting | Lamp_B1F_05",
-			"folder": "B1F_Lamps",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [1700.0, 695.50006, -3842.0024],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "PointLightComponent",
-					"fields": {
-						"color": [1.0, 0.6, 0.27],
-						"intensity": 1.0,
-						"enabled": true,
-						"castShadow": true,
-						"rangeCm": 995.5
 					}
 				}]
 		}, {
@@ -4094,19 +4104,19 @@
 					"fields": {
 						"color": [1.0, 0.6, 0.27],
 						"intensity": 1.0,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 960.5
 					}
 				}]
 		}, {
 			"id": "fdb2d725-4a85-5b8d-8f81-be68c9abe6ce",
-			"name": "Lighting | RM_웜풀_제어실_숨는테이블",
+			"name": "Lighting008",
 			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1400.0, 350.0, -3000.0],
+						"position": [1159.7701, 649.0567, -2334.3652],
 						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -4117,19 +4127,19 @@
 						"intensity": 0.6,
 						"enabled": true,
 						"castShadow": true,
-						"rangeCm": 470.0,
-						"outerConeAngleDegrees": 41.5
+						"rangeCm": 680.0,
+						"outerConeAngleDegrees": 18.0
 					}
 				}]
 		}, {
 			"id": "54d98b54-d299-5ddb-b0a4-45e9c8631a46",
-			"name": "Lighting | RM_웜풀_제어판",
+			"name": "Lighting006",
 			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1400.0, 360.0, -3620.0],
-						"rotationQuaternion": [0.0, 0.88167, -0.47186, 0.0],
+						"position": [1363.4288, 694.01733, -3468.7854],
+						"rotationQuaternion": [0.0, 0.84515595, -0.53452, 0.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -4139,8 +4149,8 @@
 						"intensity": 0.52,
 						"enabled": true,
 						"castShadow": true,
-						"rangeCm": 552.7,
-						"outerConeAngleDegrees": 41.5
+						"rangeCm": 922.7,
+						"outerConeAngleDegrees": 25.5
 					}
 				}]
 		}, {
@@ -4159,7 +4169,7 @@
 					"fields": {
 						"color": [1.0, 0.71, 0.45],
 						"intensity": 0.56,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 470.0,
 						"outerConeAngleDegrees": 41.5
@@ -4181,7 +4191,7 @@
 					"fields": {
 						"color": [1.0, 0.71, 0.45],
 						"intensity": 0.6,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 490.0,
 						"outerConeAngleDegrees": 41.5
@@ -4203,7 +4213,7 @@
 					"fields": {
 						"color": [1.0, 0.75, 0.56],
 						"intensity": 0.44,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 503.3,
 						"outerConeAngleDegrees": 41.5
@@ -4225,7 +4235,7 @@
 					"fields": {
 						"color": [1.0, 0.75, 0.56],
 						"intensity": 0.44,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 504.6,
 						"outerConeAngleDegrees": 41.5
@@ -4247,31 +4257,9 @@
 					"fields": {
 						"color": [1.0, 0.71, 0.45],
 						"intensity": 0.6,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 545.0,
-						"outerConeAngleDegrees": 41.5
-					}
-				}]
-		}, {
-			"id": "5d3b02b5-4b6b-59a4-9180-1b0a5d5b3704",
-			"name": "Lighting | RM_웜풀_파쇄기",
-			"folder": "B1F_Lighting_RenderMap",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [2830.0, 330.00003, -3790.0002],
-						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [1.0, 0.71, 0.45],
-						"intensity": 0.4,
-						"enabled": true,
-						"castShadow": true,
-						"rangeCm": 450.0,
 						"outerConeAngleDegrees": 41.5
 					}
 				}]
@@ -4291,7 +4279,7 @@
 					"fields": {
 						"color": [0.46, 0.63, 0.7],
 						"intensity": 0.2,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 520.0,
 						"outerConeAngleDegrees": 41.5
@@ -4313,7 +4301,7 @@
 					"fields": {
 						"color": [0.47, 0.7, 0.6],
 						"intensity": 0.2,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 520.0,
 						"outerConeAngleDegrees": 41.5
@@ -4335,7 +4323,7 @@
 					"fields": {
 						"color": [0.46, 0.63, 0.7],
 						"intensity": 0.2,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 520.0,
 						"outerConeAngleDegrees": 41.5
@@ -4357,7 +4345,7 @@
 					"fields": {
 						"color": [0.47, 0.7, 0.6],
 						"intensity": 0.2,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 520.0,
 						"outerConeAngleDegrees": 41.5
@@ -4379,7 +4367,7 @@
 					"fields": {
 						"color": [0.47, 0.7, 0.6],
 						"intensity": 0.2,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 540.0,
 						"outerConeAngleDegrees": 41.5
@@ -4401,7 +4389,7 @@
 					"fields": {
 						"color": [0.46, 0.63, 0.7],
 						"intensity": 0.2,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 540.0,
 						"outerConeAngleDegrees": 41.5
@@ -4423,7 +4411,7 @@
 					"fields": {
 						"color": [0.47, 0.7, 0.6],
 						"intensity": 0.2,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 540.0,
 						"outerConeAngleDegrees": 41.5
@@ -4445,7 +4433,7 @@
 					"fields": {
 						"color": [0.46, 0.63, 0.7],
 						"intensity": 0.2,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 540.0,
 						"outerConeAngleDegrees": 41.5
@@ -4467,7 +4455,7 @@
 					"fields": {
 						"color": [0.46, 0.63, 0.7],
 						"intensity": 0.2,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 420.0,
 						"outerConeAngleDegrees": 41.5
@@ -4489,7 +4477,7 @@
 					"fields": {
 						"color": [0.47, 0.7, 0.6],
 						"intensity": 0.2,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 420.0,
 						"outerConeAngleDegrees": 41.5
@@ -4511,7 +4499,7 @@
 					"fields": {
 						"color": [0.46, 0.63, 0.7],
 						"intensity": 0.2,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 340.0,
 						"outerConeAngleDegrees": 41.5
@@ -4533,7 +4521,7 @@
 					"fields": {
 						"color": [0.47, 0.7, 0.6],
 						"intensity": 0.2,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 150.0,
 						"outerConeAngleDegrees": 41.5
@@ -4555,7 +4543,7 @@
 					"fields": {
 						"color": [0.97, 0.2, 0.2],
 						"intensity": 0.4,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 200.0
 					}
@@ -4576,7 +4564,7 @@
 					"fields": {
 						"color": [0.97, 0.2, 0.2],
 						"intensity": 0.4,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 200.0
 					}
@@ -4597,7 +4585,7 @@
 					"fields": {
 						"color": [0.97, 0.2, 0.2],
 						"intensity": 0.4,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 200.0
 					}
@@ -4618,7 +4606,7 @@
 					"fields": {
 						"color": [0.97, 0.2, 0.2],
 						"intensity": 0.4,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 200.0
 					}
@@ -4639,7 +4627,7 @@
 					"fields": {
 						"color": [0.97, 0.2, 0.2],
 						"intensity": 0.4,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 200.0
 					}
@@ -4660,7 +4648,7 @@
 					"fields": {
 						"color": [0.97, 0.2, 0.2],
 						"intensity": 0.63,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 245.0
 					}
@@ -4681,7 +4669,7 @@
 					"fields": {
 						"color": [1.0, 0.62, 0.33],
 						"intensity": 0.45,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 300.0
 					}
@@ -4702,7 +4690,7 @@
 					"fields": {
 						"color": [1.0, 0.62, 0.33],
 						"intensity": 0.45,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 300.0
 					}
@@ -4746,7 +4734,7 @@
 					"fields": {
 						"color": [1.0, 0.6, 0.27],
 						"intensity": 1.0,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 1006.2
 					}
@@ -4767,7 +4755,7 @@
 					"fields": {
 						"color": [1.0, 0.6, 0.27],
 						"intensity": 1.0,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 975.5
 					}
@@ -4788,7 +4776,7 @@
 					"fields": {
 						"color": [1.0, 0.6, 0.27],
 						"intensity": 1.0,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 872.2
 					}
@@ -4809,28 +4797,7 @@
 					"fields": {
 						"color": [1.0, 0.6, 0.27],
 						"intensity": 1.0,
-						"enabled": true,
-						"castShadow": true,
-						"rangeCm": 945.5
-					}
-				}]
-		}, {
-			"id": "537c16f6-c861-5dfe-b834-2322ca0fbf2e",
-			"name": "Lighting | Lamp_B1F_04.002",
-			"folder": "B1F_Lamps",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [2398.7505, 645.50006, -2730.5],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "PointLightComponent",
-					"fields": {
-						"color": [1.0, 0.6, 0.27],
-						"intensity": 1.0,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 945.5
 					}
@@ -6094,9 +6061,141 @@
 					"fields": {
 						"color": [1.0, 0.6, 0.27],
 						"intensity": 1.0,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 945.5
+					}
+				}]
+		}, {
+			"id": "0db4fe87-7c3d-45b1-84d1-0332de47f075",
+			"name": "Lighting001",
+			"folder": "B1F_Lighting_RenderMap",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2830.0, 405.45865, -3679.4497],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.19436304, 0.21416429, 0.5547445],
+						"intensity": 2.45,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 730.0,
+						"outerConeAngleDegrees": 90.0
+					}
+				}]
+		}, {
+			"id": "c6deee7a-6d65-47e5-9e3b-c838bd85a26b",
+			"name": "Lighting004",
+			"folder": "B1F_Lighting_RenderMap",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2338.6912, 650.0, -2712.721],
+						"rotationQuaternion": [0.38394675, 0.0, 0.0, 0.92335534],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.0, 0.0],
+						"intensity": 10.95,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 691.0,
+						"outerConeAngleDegrees": 37.5
+					}
+				}]
+		}, {
+			"id": "c1d3a040-986c-4617-ae82-d817cf2efe73",
+			"name": "Lighting005",
+			"folder": "B1F_Lighting_RenderMap",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2338.6912, 650.0, -1874.5522],
+						"rotationQuaternion": [0.9146504, 0.0, 0.0, 0.40424594],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.56690997, 0.56690997, 0.56690997],
+						"intensity": 10.95,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 691.0,
+						"outerConeAngleDegrees": 37.5
+					}
+				}]
+		}, {
+			"id": "f6865bb9-680e-4f6d-ab2e-bbc928bb9fb4",
+			"name": "Lighting003",
+			"folder": "B1F_Lighting_RenderMap",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2338.6912, 564.91754, -3486.751],
+						"rotationQuaternion": [0.6989263, -0.10724843, -0.10724839, 0.69892603],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.0, 0.23357677, 1.0],
+						"intensity": 4.15,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 691.0,
+						"outerConeAngleDegrees": 21.5
+					}
+				}]
+		}, {
+			"id": "36ece640-a9a6-41d1-a630-34ee51248374",
+			"name": "Lighting002",
+			"folder": "B1F_Lighting_RenderMap",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2401.2314, 642.7261, -3486.751],
+						"rotationQuaternion": [0.7071067, -2.9802322e-8, 2.9802322e-8, 0.7071067],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.0, 0.08627451, 1.0],
+						"intensity": 1.65,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 791.0,
+						"outerConeAngleDegrees": 38.5
+					}
+				}]
+		}, {
+			"id": "57b85756-c2ab-4164-8dae-5f466f81336a",
+			"name": "Lighting007",
+			"folder": "B1F_Lighting_RenderMap",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [807.46075, 721.32104, -3466.3445],
+						"rotationQuaternion": [-0.49999937, -0.5000006, 0.5000006, -0.49999937],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.71, 0.45],
+						"intensity": 0.52,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 862.7,
+						"outerConeAngleDegrees": 19.0
 					}
 				}]
 		}]

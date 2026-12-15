@@ -14,6 +14,7 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 class AssetManager;
@@ -151,6 +152,12 @@ enum class PrefabUnpackMode
  * 조상 중 표시가 붙은 루트마다 원본을 불러와 안쪽 ID를 계산해 비교한다. 원본을 읽지 못하면 로그를 남기고 true를 반환한다.
  */
 bool IsInsidePrefabInstance(const GameObject& object, AssetManager& assets);
+
+/**
+ * instanceRoot(PrefabInstanceComponent가 붙은 루트)의 안쪽 객체 ID를 모은다. 루트와 나중에 붙인 객체는 들지 않는다.
+ * 표시가 없거나 원본을 읽지 못하면 로그를 남기고 nullopt를 반환한다.
+ */
+std::optional<std::unordered_set<ObjectID>> CollectPrefabInstanceInnerIDs(const GameObject& instanceRoot, AssetManager& assets);
 
 /**
  * root의 Prefab 인스턴스 연결을 끊어 일반 객체로 바꾼다. 객체, ID, 값은 그대로이고 PrefabInstanceComponent만 떼므로 다음 저장부터 일반 객체로 저장된다.

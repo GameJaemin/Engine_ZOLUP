@@ -1,6 +1,7 @@
 #include "ParticleSystemComponent.h"
 
 #include "Component/AudioComponent.h"
+#include "Component/TransformComponent.h"
 #include "GameObject.h"
 #include "Renderer/RenderScene.h"
 #include "World.h"
@@ -49,6 +50,19 @@ void ParticleSystemComponent::SetBurstSource(ParticleSystemComponent* source)
 ParticleSystemComponent* ParticleSystemComponent::GetBurstSource() const
 {
 	return burstSource.Get();
+}
+
+void ParticleSystemComponent::SetBurstPoints(std::vector<TransformComponent*> newPoints)
+{
+	burstPoints.assign(newPoints.begin(), newPoints.end());
+}
+
+std::vector<TransformComponent*> ParticleSystemComponent::GetBurstPoints() const
+{
+	std::vector<TransformComponent*> result;
+	result.reserve(burstPoints.size());
+	for (const WeakObjectPtr<TransformComponent>& point : burstPoints) { result.push_back(point.Get()); }
+	return result;
 }
 
 void ParticleSystemComponent::PlayBurstAudio()
