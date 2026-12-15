@@ -52,7 +52,7 @@ inline Names Profile(std::string_view type) {
   if (type == "DoorContentComponent")
     return join({&Common(), &SoundEvent()},
                 {"requiredKeyObject", "requiredKeyID", "initiallyLocked", "unlockCondition", "openedBy", "openOffset",
-                 "openSeconds", "openYaw", "interactionRadius", "doorOpenWav", "doorCloseWav", "breakable",
+                 "openSeconds", "openYaw", "leafOpenYaw", "interactionRadius", "doorOpenWav", "doorCloseWav", "breakable",
                  "soundPassThrough", "monsterCannotOpen", "doorType", "breakKnockCount", "knockInterval"});
   if (type == "ShutterContentComponent")
     // breakKnockCount / knockInterval come from DoorContentComponent (the base type).
