@@ -7816,7 +7816,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-537.3229, 523.04266, 3123.0002],
+						"position": [-537.3229, 483.0, 3123.0002],
 						"rotationQuaternion": [0.5574768, -0.4349938, 0.4349938, 0.5574768],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -7824,10 +7824,10 @@
 					"type": "SpotLightComponent",
 					"fields": {
 						"color": [0.44, 0.65, 0.76],
-						"intensity": 1.893,
+						"intensity": 1.093,
 						"enabled": true,
-						"castShadow": false,
-						"rangeCm": 945.0,
+						"castShadow": true,
+						"rangeCm": 555.0,
 						"outerConeAngleDegrees": 83.0
 					}
 				}, {
@@ -7851,7 +7851,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-354.74918, 153.167, 2953.1245],
+						"position": [-354.74918, 153.167, 2953.7568],
 						"rotationQuaternion": [0.0, -0.6151742, 0.0, 0.78839123],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -7859,9 +7859,9 @@
 					"type": "PointLightComponent",
 					"fields": {
 						"color": [1.0, 0.67, 0.36],
-						"intensity": 0.45,
+						"intensity": 0.579,
 						"enabled": true,
-						"castShadow": false,
+						"castShadow": true,
 						"rangeCm": 285.0
 					}
 				}, {
@@ -8344,7 +8344,7 @@
 					"type": "PointLightComponent",
 					"fields": {
 						"color": [1.0, 0.63, 0.37],
-						"intensity": 0.571,
+						"intensity": 0.171,
 						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 285.0
@@ -17734,6 +17734,18 @@
 					"field": "identityOwner",
 					"value": "45d5f074-d574-b662-f92f-7cb018e1bb05"
 				}, {
+					"target": "36e04f38-2749-40d2-859d-0d59efdeabb4",
+					"targetName": "Art: SM_Radio_Part0 (body)",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [3.069397, 5.0, 6.3120117]
+				}, {
+					"target": "36e04f38-2749-40d2-859d-0d59efdeabb4",
+					"targetName": "Art: SM_Radio_Part0 (body)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.5, 1.5]
+				}, {
 					"target": "b8663cfe-792b-4f24-8f1b-e8706f098fde",
 					"targetName": "Art: SM_Radio_Part2 (dial emissive)",
 					"component": "StaticMeshComponent",
@@ -22767,7 +22779,7 @@
 						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 1000.0,
-						"outerConeAngleDegrees": 53.5
+						"outerConeAngleDegrees": 35.0
 					}
 				}]
 		}, {
@@ -34967,17 +34979,13 @@
 			"id": "78409742-10db-4017-8a72-078571ad8141",
 			"name": "LV01 Lounge | Staff | SM_ExhibitionShelf_Duct",
 			"folder": "Art (LV01 Lounge)",
-			"children": [
-				"db1d0cab-f766-4429-950f-0517712e1e6f",
-				"0c00ec9e-31f4-4f94-b310-d2623d371e77",
-				"86c5fec4-2edd-46d5-99c7-92fd50c0e90e"
-			],
+			"children": ["db1d0cab-f766-4429-950f-0517712e1e6f", "0c00ec9e-31f4-4f94-b310-d2623d371e77", "86c5fec4-2edd-46d5-99c7-92fd50c0e90e"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1281.6, 0, 5535.5],
-						"rotationQuaternion": [0, 0.70710677, 0, 0.70710677],
-						"scale": [1, 0.99, 1]
+						"position": [-1281.6, 0.0, 5535.5],
+						"rotationQuaternion": [0.0, 0.70710677, 0.0, 0.70710677],
+						"scale": [1.0, 0.99, 1.0]
 					}
 				}, {
 					"type": "StaticMeshComponent",
@@ -35000,17 +35008,17 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0, 90, -0.12],
-						"rotationQuaternion": [0, -2e-7, 0, 1],
-						"scale": [1, 1, 1]
+						"position": [0.0, 90.0, -0.12],
+						"rotationQuaternion": [0.0, -2e-7, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0, 111, 0],
-						"localHalfExtents": [100.5, 111, 33.38]
+						"localCenter": [0.0, 111.0, 0.0],
+						"localHalfExtents": [100.5, 111.0, 33.38]
 					}
 				}]
 		}, {
@@ -35019,17 +35027,17 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-66.84, 0, -0.12],
-						"rotationQuaternion": [0, -2e-7, 0, 1],
-						"scale": [1, 1, 1]
+						"position": [-66.84, 0.0, -0.12],
+						"rotationQuaternion": [0.0, -2e-7, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0, 45, 0],
-						"localHalfExtents": [33.66, 45, 33.38]
+						"localCenter": [0.0, 45.0, 0.0],
+						"localHalfExtents": [33.66, 45.0, 33.38]
 					}
 				}]
 		}, {
@@ -35038,17 +35046,17 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [66.66, 0, -0.12],
-						"rotationQuaternion": [0, -2e-7, 0, 1],
-						"scale": [1, 1, 1]
+						"position": [66.66, 0.0, -0.12],
+						"rotationQuaternion": [0.0, -2e-7, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0, 45, 0],
-						"localHalfExtents": [33.84, 45, 33.38]
+						"localCenter": [0.0, 45.0, 0.0],
+						"localHalfExtents": [33.84, 45.0, 33.38]
 					}
 				}]
 		}]

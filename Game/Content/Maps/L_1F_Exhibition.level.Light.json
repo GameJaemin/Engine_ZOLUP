@@ -1998,6 +1998,12 @@
 					"value": [1.0, 2.1650314, 1.0]
 				}],
 			"removedObjects": [{
+					"target": "877136c0-f7bf-c259-9f65-d9261c40cc4c",
+					"targetName": "Atrium | authored cabinet right.001"
+				}, {
+					"target": "be88aad5-6dc0-1f77-bc87-e22fd80eeaba",
+					"targetName": "Atrium | authored walnut cabinet.001"
+				}, {
 					"target": "788eb1d8-3761-2a34-fe4c-ca20728fb8fc",
 					"targetName": "Atrium | bear crest banner 2.001"
 				}, {
@@ -2546,12 +2552,6 @@
 				}, {
 					"target": "e9d7de80-c813-6fcb-6d9e-0bf847f0fae4",
 					"targetName": "West gallery | thin brass trim.031"
-				}, {
-					"target": "877136c0-f7bf-c259-9f65-d9261c40cc4c",
-					"targetName": "Atrium | authored cabinet right.001"
-				}, {
-					"target": "be88aad5-6dc0-1f77-bc87-e22fd80eeaba",
-					"targetName": "Atrium | authored walnut cabinet.001"
 				}, {
 					"target": "0fff6817-7fd0-d705-3729-483b06a8a41b",
 					"targetName": "Atrium | bear crest banner 3.001_Part0"
@@ -17750,6 +17750,18 @@
 					"field": "identityOwner",
 					"value": "45d5f074-d574-b662-f92f-7cb018e1bb05"
 				}, {
+					"target": "36e04f38-2749-40d2-859d-0d59efdeabb4",
+					"targetName": "Art: SM_Radio_Part0 (body)",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [3.069397, 5.0, 6.3120117]
+				}, {
+					"target": "36e04f38-2749-40d2-859d-0d59efdeabb4",
+					"targetName": "Art: SM_Radio_Part0 (body)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.5, 1.5]
+				}, {
 					"target": "b8663cfe-792b-4f24-8f1b-e8706f098fde",
 					"targetName": "Art: SM_Radio_Part2 (dial emissive)",
 					"component": "StaticMeshComponent",
@@ -22402,7 +22414,7 @@
 					"fields": {
 						"position": [0.0, -1.75, 0.0],
 						"rotationQuaternion": [0.0, -0.9862856, 0.0, 0.1650477],
-						"scale": [1.18, 1.0, 1.18]
+						"scale": [2.0, 1.5, 2.0]
 					}
 				}, {
 					"type": "StaticMeshComponent",
@@ -35008,17 +35020,13 @@
 			"id": "78409742-10db-4017-8a72-078571ad8141",
 			"name": "LV01 Lounge | Staff | SM_ExhibitionShelf_Duct",
 			"folder": "Art (LV01 Lounge)",
-			"children": [
-				"db1d0cab-f766-4429-950f-0517712e1e6f",
-				"0c00ec9e-31f4-4f94-b310-d2623d371e77",
-				"86c5fec4-2edd-46d5-99c7-92fd50c0e90e"
-			],
+			"children": ["db1d0cab-f766-4429-950f-0517712e1e6f", "0c00ec9e-31f4-4f94-b310-d2623d371e77", "86c5fec4-2edd-46d5-99c7-92fd50c0e90e"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1281.6, 0, 5535.5],
-						"rotationQuaternion": [0, 0.70710677, 0, 0.70710677],
-						"scale": [1, 0.99, 1]
+						"position": [-1281.6, 0.0, 5535.5],
+						"rotationQuaternion": [0.0, 0.70710677, 0.0, 0.70710677],
+						"scale": [1.0, 0.99, 1.0]
 					}
 				}, {
 					"type": "StaticMeshComponent",
@@ -35041,17 +35049,17 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0, 90, -0.12],
-						"rotationQuaternion": [0, -2e-7, 0, 1],
-						"scale": [1, 1, 1]
+						"position": [0.0, 90.0, -0.12],
+						"rotationQuaternion": [0.0, -2e-7, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0, 111, 0],
-						"localHalfExtents": [100.5, 111, 33.38]
+						"localCenter": [0.0, 111.0, 0.0],
+						"localHalfExtents": [100.5, 111.0, 33.38]
 					}
 				}]
 		}, {
@@ -35060,17 +35068,17 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-66.84, 0, -0.12],
-						"rotationQuaternion": [0, -2e-7, 0, 1],
-						"scale": [1, 1, 1]
+						"position": [-66.84, 0.0, -0.12],
+						"rotationQuaternion": [0.0, -2e-7, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0, 45, 0],
-						"localHalfExtents": [33.66, 45, 33.38]
+						"localCenter": [0.0, 45.0, 0.0],
+						"localHalfExtents": [33.66, 45.0, 33.38]
 					}
 				}]
 		}, {
@@ -35079,17 +35087,17 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [66.66, 0, -0.12],
-						"rotationQuaternion": [0, -2e-7, 0, 1],
-						"scale": [1, 1, 1]
+						"position": [66.66, 0.0, -0.12],
+						"rotationQuaternion": [0.0, -2e-7, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "BoxColliderComponent",
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0, 45, 0],
-						"localHalfExtents": [33.84, 45, 33.38]
+						"localCenter": [0.0, 45.0, 0.0],
+						"localHalfExtents": [33.84, 45.0, 33.38]
 					}
 				}]
 		}]
